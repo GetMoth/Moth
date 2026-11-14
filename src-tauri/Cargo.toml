@@ -67,7 +67,7 @@ dbus-secret-service = { version = "4.1", default-features = false }
 keyring = { version = "3.6", default-features = false, features = ["sync-secret-service", "crypto-rust", "windows-native", "apple-native"] }
 
 [target.'cfg(windows)'.dependencies]
-windows-sys = { version = "0.59", features = ["Win32_UI_Input_KeyboardAndMouse", "Win32_System_SystemInformation", "Win32_UI_WindowsAndMessaging", "Win32_System_JobObjects", "Win32_Foundation", "Win32_Security"] }
+windows-sys = { version = "0.61", features = ["Win32_UI_Input_KeyboardAndMouse", "Win32_System_SystemInformation", "Win32_UI_WindowsAndMessaging", "Win32_System_JobObjects", "Win32_Foundation", "Win32_Security"] }
 
 # Phase 12f: cross-crate inlining for the release binary. No `panic = "abort"`: the watcher's
 # supervisor catches a panicked poll and restarts it.

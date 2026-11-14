@@ -2616,7 +2616,7 @@ dependencies = [
  "uuid",
  "wayland-client",
  "wayland-protocols",
- "windows-sys 0.59.0",
+ "windows-sys 0.61.2",
  "x11rb",
 ]
 
