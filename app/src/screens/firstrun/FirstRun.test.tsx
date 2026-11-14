@@ -1,0 +1,155 @@
+import { screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { DEFAULT_PREFS } from "../../shell/prefs";
+import { fixtureApi } from "../../api/fixture";
+import { renderApp, type Overrides } from "../../testApp";
+
+const DUE = { display: DEFAULT_PREFS, onboarding_done: false, first_run_due: true, language: "en", rtl: false };
+
+afterEach(() => {
+  document.documentElement.removeAttribute("data-motion");
+});
+
+async function open(overrides: Overrides = {}, prefs = DUE) {
+  const view = renderApp("tonight", overrides, prefs);
+  const dialog = await screen.findByRole("dialog", { name: "Set up Moth" });
+  await within(dialog).findAllByRole("heading");
+  return { ...view, dialog };
+}
+
+describe("first run: gating", () => {
+  it("is not shown when first run is not due, and Replay setup brings it back at Hello", async () => {
+    const user = userEvent.setup();
+    const { api } = renderApp("settings", {}, { ...DUE, first_run_due: false, onboarding_done: true });
+    const replay = vi.spyOn(api, "replaySetup");
+    expect(screen.queryByRole("dialog", { name: "Set up Moth" })).not.toBeInTheDocument();
+    await user.click(await screen.findByRole("button", { name: /^Your data/ }));
+    await user.click(await screen.findByRole("button", { name: "Replay setup" }));
+    expect(replay).toHaveBeenCalled();
+    const dialog = await screen.findByRole("dialog", { name: "Set up Moth" });
+    expect(await within(dialog).findByRole("heading", { level: 1 })).toHaveTextContent("Drawn to");
+  });
+
+  it("onboarding_done alone does not decide: first_run_due does", async () => {
+    renderApp("tonight", {}, { ...DUE, onboarding_done: true });
+    expect(await screen.findByRole("dialog", { name: "Set up Moth" })).toBeInTheDocument();
+  });
+});
+
+describe("first run: Hello", () => {
+  it("takes every word from the API, records the step", async () => {
+    const { api, dialog } = await open();
+    const copy = await api.getFirstRunCopy();
+    expect(within(dialog).getByRole("heading", { level: 1 })).toHaveTextContent(`${copy.hello.headline_top}${copy.hello.headline_lit}`);
+    expect(within(dialog).getByText(copy.hello.body)).toBeInTheDocument();
+    expect(within(dialog).getByText(copy.hello.local_line)).toBeInTheDocument();
+    expect(within(dialog).getByRole("button", { name: copy.hello.primary })).toHaveFocus();
+    expect(within(dialog).getByRole("img", { name: /Moth mark/ })).toBeInTheDocument();
+    expect(dialog.querySelector(".fr-host")).toBeNull();
+    expect(within(dialog).queryByRole("button", { name: /sign in/i })).not.toBeInTheDocument();
+  });
+
+  it("calls setFirstRunStep for Hello on entry", async () => {
+    const set = vi.fn(() => Promise.resolve({ step: 0, hours_set: false, finished: false }));
+    await open({ setFirstRunStep: set });
+    expect(set).toHaveBeenCalledWith(0);
+  });
+
+  it("shows no exclamation mark in any copy", async () => {
+    const user = userEvent.setup();
+    const { dialog } = await open();
+    expect(dialog.textContent).not.toContain("!");
+    await user.click(within(dialog).getByRole("button", { name: /Bring in my games/ }));
+    await within(dialog).findByRole("heading", { name: "Where do you play?" });
+    expect(dialog.textContent).not.toContain("!");
+  });
+});
+
+describe("first run: router", () => {
+  it("walks Hello, Stores, Sources and Evenings; every screen is recorded", async () => {
+    const user = userEvent.setup();
+    const set = vi.fn((step: number) => Promise.resolve({ step, hours_set: false, finished: false }));
+    const { dialog } = await open({ setFirstRunStep: set });
+    await user.click(within(dialog).getByRole("button", { name: /Bring in my games/ }));
+    expect(await within(dialog).findByRole("heading", { name: "Where do you play?" })).toBeInTheDocument();
+    expect(dialog.querySelectorAll(".fr-dots span")).toHaveLength(7);
+    expect(dialog.querySelectorAll('.fr-dots span[data-dot="current"], .fr-dots span[data-dot="done"]')).toHaveLength(2);
+    await user.click(within(dialog).getByRole("button", { name: "Continue" }));
+    expect(await within(dialog).findByRole("heading", { name: "Anywhere else?" })).toBeInTheDocument();
+    await user.click(within(dialog).getByRole("button", { name: "Continue" }));
+    expect(await within(dialog).findByRole("heading", { name: "Your evenings" })).toBeInTheDocument();
+    expect(set.mock.calls.map((c) => c[0])).toEqual([0, 1, 2, 3]);
+  });
+
+  it("resumes from the stored step and Back and Escape go to the screen before", async () => {
+    const user = userEvent.setup();
+    const { dialog } = await open({ getFirstRunStep: () => Promise.resolve({ step: 3, hours_set: true, finished: false }) });
+    expect(await within(dialog).findByRole("heading", { name: "Your evenings" })).toBeInTheDocument();
+    await user.click(within(dialog).getByRole("button", { name: "Back" }));
+    expect(await within(dialog).findByRole("heading", { name: "Anywhere else?" })).toBeInTheDocument();
+    await user.click(within(dialog).getByRole("button", { name: /^Continue/ }));
+    await within(dialog).findByRole("heading", { name: "Your evenings" });
+    await user.keyboard("{Escape}");
+    expect(await within(dialog).findByRole("heading", { name: "Anywhere else?" })).toBeInTheDocument();
+  });
+
+  it("a stored step the view cannot show lands on the next one", async () => {
+    const withoutSources = async () => {
+      const v = await fixtureApi().getFirstRunView();
+      return { ...v, steps: v.steps.filter((s) => s !== "sources") };
+    };
+    const { dialog } = await open({ getFirstRunView: withoutSources, getFirstRunStep: () => Promise.resolve({ step: 2, hours_set: false, finished: false }) });
+    expect(await within(dialog).findByRole("heading", { name: "Your evenings" })).toBeInTheDocument();
+  });
+
+  it("Evenings sends the hours and week start when it continues", async () => {
+    const user = userEvent.setup();
+    const set = vi.fn((step: number) => Promise.resolve({ step, hours_set: true, finished: false }));
+    const { dialog } = await open({ setFirstRunStep: set, getFirstRunStep: () => Promise.resolve({ step: 3, hours_set: true, finished: false }) });
+    await within(dialog).findByRole("heading", { name: "Your evenings" });
+    await user.click(within(dialog).getByRole("button", { name: "Continue" }));
+    await within(dialog).findByRole("heading", { name: "Your library is lighting up" });
+    expect(set).toHaveBeenLastCalledWith(4, { hoursPerWeek: 8, weekStart: "monday" });
+  });
+
+  it("Look around first finishes with the three picks, no start, the landing toast, and closes", async () => {
+    const user = userEvent.setup();
+    const { dialog, api } = await open({ getFirstRunStep: () => Promise.resolve({ step: 6, hours_set: true, finished: false }) });
+    const finish = vi.spyOn(api, "finishFirstRun");
+    await within(dialog).findByRole("heading", { name: "Your first three" });
+    await user.click(within(dialog).getByRole("button", { name: "Look around first" }));
+    expect(finish).toHaveBeenCalledWith(["653530", "1135690", "1145360"], false, 8, "monday");
+    expect(await screen.findByText(/Up next and your plan are ready/)).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Set up Moth" })).not.toBeInTheDocument());
+  });
+});
+
+describe("first run: load failure", () => {
+  it("shows the error with Retry and Skip setup when the view cannot be read, and Retry loads it", async () => {
+    const user = userEvent.setup();
+    let calls = 0;
+    const fixture = fixtureApi();
+    renderApp(
+      "tonight",
+      {
+        getFirstRunView: () => (++calls === 1 ? Promise.reject(new Error("The library file is locked.")) : fixture.getFirstRunView()),
+      },
+      DUE,
+    );
+    const dialog = await screen.findByRole("dialog", { name: "Set up Moth" });
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent("The library file is locked.");
+    await user.click(within(dialog).getByRole("button", { name: "Retry" }));
+    expect(await within(dialog).findByRole("heading", { level: 1 })).toHaveTextContent("Drawn to");
+  });
+
+  it("Skip setup leaves first run when nothing can be read", async () => {
+    const user = userEvent.setup();
+    const skip = vi.fn(() => Promise.resolve());
+    renderApp("tonight", { getFirstRunView: () => Promise.reject(new Error("No view.")), skipFirstRun: skip }, DUE);
+    const dialog = await screen.findByRole("dialog", { name: "Set up Moth" });
+    await user.click(await within(dialog).findByRole("button", { name: "Skip setup" }));
+    expect(skip).toHaveBeenCalledOnce();
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Set up Moth" })).not.toBeInTheDocument());
+  });
+});

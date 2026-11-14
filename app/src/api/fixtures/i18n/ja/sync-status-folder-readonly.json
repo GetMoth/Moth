@@ -1,0 +1,107 @@
+{
+  "status": "ok",
+  "back_label": "設定 · デバイス",
+  "title": "すべてのデバイスが最新です",
+  "sub": "最終同期：2 分前",
+  "progress": null,
+  "sync_now_label": "今すぐ同期",
+  "sync_now_enabled": true,
+  "pair_label": "デバイスをペアにする",
+  "devices_heading": "デバイス",
+  "devices_sub": "ペアリング済みのデバイスは、同じライブラリ、プレイ、リストを保ちます。",
+  "devices": [
+    {
+      "id": "this",
+      "name": "Mira's PC",
+      "icon": "desktop",
+      "this_device": true,
+      "sub": "Linux · このデバイス",
+      "state": "ok",
+      "chip": {
+        "label": "このデバイス",
+        "tone": "plain"
+      },
+      "link": null,
+      "note": null,
+      "facts": [
+        {
+          "label": "プラットフォーム",
+          "value": "Linux"
+        },
+        {
+          "label": "状態",
+          "value": "このデバイス"
+        }
+      ],
+      "forget": null
+    },
+    {
+      "id": "db",
+      "name": "Mira's phone",
+      "icon": "device-mobile",
+      "this_device": false,
+      "sub": "Android · 同じネットワーク · 最終確認 たった今",
+      "state": "ok",
+      "chip": {
+        "label": "最新です",
+        "tone": "good"
+      },
+      "link": "ok",
+      "note": null,
+      "facts": [
+        {
+          "label": "プラットフォーム",
+          "value": "Android"
+        },
+        {
+          "label": "最終確認",
+          "value": "たった今"
+        },
+        {
+          "label": "経由",
+          "value": "同じネットワーク"
+        },
+        {
+          "label": "状態",
+          "value": "最新です"
+        }
+      ],
+      "forget": {
+        "label": "このデバイスを削除",
+        "title": "Mira's phone を削除しますか？",
+        "text": "このデバイスはそれとの同期を停止します。どちらのデバイスでも何も削除されません。",
+        "confirm": "削除",
+        "cancel": "キャンセル"
+      }
+    }
+  ],
+  "decisions": 1,
+  "ways": {
+    "heading": "デバイス同士が見つけ合う仕組み",
+    "sub": "直接、またはデバイスがすでに共有しているフォルダー経由で行います。サーバーは経由しません。",
+    "network": {
+      "title": "同じネットワーク",
+      "sub": "自動です。同じ Wi-Fi 上の他のデバイスにある Moth を見つけます。",
+      "on": true,
+      "status": "処理中 · Mira's phone を検出"
+    },
+    "folder": {
+      "title": "共有フォルダー",
+      "on": true,
+      "path": "~/Dropbox/Moth",
+      "change_label": "変更",
+      "status": "読み取り専用",
+      "notice": {
+        "title": "同期フォルダーに書き込めません",
+        "text": "Moth は読み取れますが、保存はできません。フォルダーの権限を確認するか、別のフォルダーを選んでください。"
+      },
+      "suggestion": null
+    }
+  },
+  "advanced": {
+    "label": "詳細設定",
+    "code_line": "このデバイスの同期コードは 00112233 に終了します",
+    "copy_label": "同期コードをコピー"
+  },
+  "offline": null
+}

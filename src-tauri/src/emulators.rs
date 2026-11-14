@@ -1,0 +1,771 @@
+//! Emulated games (Phase 14e): the person's game folders per system, the emulators found on this
+//! computer, starting a game in one, and libretro box art. The words and presets are
+//! `moth_core::emulation`'s; this reads folders, finds programs and keeps the tables. See
+//! src-tauri/README.md "Emulated games".
+
+use crate::ipc::IpcResult;
+use std::path::{Path, PathBuf};
+
+use moth_core::emulation::{self, Emulator, EmulationView, FolderIn, System, SystemIn};
+use rusqlite::{params, Connection, OptionalExtension};
+use serde::Serialize;
+use tauri::{AppHandle, Emitter, Manager, State};
+
+use crate::commands::AppState;
+use crate::repo;
+
+/// How deep and how wide a folder scan looks: enough for `Disc sets/Game/Game (Disc 1).cue`,
+/// bounded for a huge collection.
+const SCAN_DEPTH: usize = 3;
+pub const SCAN_FILES: usize = 100_000;
+
+/// How an emulator is run.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Run {
+    Program(PathBuf),
+    /// `flatpak run <id>`.
+    Flatpak { flatpak: PathBuf, id: &'static str },
+}
+
+impl Run {
+    /// The program and the arguments that come before the emulator's own.
+    pub fn command(&self) -> (String, Vec<String>) {
+        match self {
+            Run::Program(p) => (p.to_string_lossy().into_owned(), vec![]),
+            Run::Flatpak { flatpak, id } => (flatpak.to_string_lossy().into_owned(), vec!["run".into(), (*id).to_string()]),
+        }
+    }
+}
+
+fn home() -> Option<PathBuf> {
+    std::env::var_os(if cfg!(windows) { "USERPROFILE" } else { "HOME" }).filter(|h| !h.is_empty()).map(PathBuf::from)
+}
+
+fn flatpak_installed(id: &str) -> bool {
+    let user = home().map(|h| h.join(".local/share/flatpak/app").join(id));
+    [Some(PathBuf::from("/var/lib/flatpak/app").join(id)), user].into_iter().flatten().any(|p| p.is_dir())
+}
+
+/// Where this emulator is: on PATH, at its Windows installer's default place, or as a Flatpak.
+pub fn find(emulator: Emulator) -> Option<Run> {
+    if let Some(p) = emulator.programs().iter().find_map(|name| crate::proton_run::find_program(name)) {
+        return Some(Run::Program(p));
+    }
+    if cfg!(windows) {
+        if let Some(p) = emulator.windows_paths().iter().map(PathBuf::from).find(|p| p.is_file()) {
+            return Some(Run::Program(p));
+        }
+    }
+    if cfg!(target_os = "linux") && flatpak_installed(emulator.flatpak()) {
+        let flatpak = crate::proton_run::find_program("flatpak")?;
+        return Some(Run::Flatpak { flatpak, id: emulator.flatpak() });
+    }
+    None
+}
+
+/// RetroArch's installed cores: its own `cores` folder, the Flatpak's, and the distribution's.
+pub fn retroarch_cores(run: &Run) -> Vec<String> {
+    let mut dirs: Vec<PathBuf> = vec![];
+    if let Some(h) = home() {
+        dirs.push(h.join(".config/retroarch/cores"));
+        dirs.push(h.join(".var/app/org.libretro.RetroArch/config/retroarch/cores"));
+        dirs.push(h.join("AppData/Roaming/RetroArch/cores"));
+    }
+    if let Run::Program(p) = run {
+        if let Some(parent) = p.parent() {
+            dirs.push(parent.join("cores"));
+        }
+    }
+    dirs.extend(["/usr/lib/libretro", "/usr/lib64/libretro", "/usr/lib/x86_64-linux-gnu/libretro", "/usr/local/lib/libretro"].map(PathBuf::from));
+    dirs.iter()
+        .filter_map(|d| std::fs::read_dir(d).ok())
+        .flat_map(|e| e.flatten())
+        .map(|e| e.path())
+        .filter(|p| p.file_name().is_some_and(|n| n.to_string_lossy().contains("_libretro.")))
+        .map(|p| p.to_string_lossy().into_owned())
+        .collect()
+}
+
+pub fn load_folders(conn: &Connection) -> rusqlite::Result<Vec<(String, System)>> {
+    let mut stmt = conn.prepare("SELECT path, system FROM emu_folders ORDER BY added_at, path")?;
+    let rows = stmt.query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?)))?.collect::<rusqlite::Result<Vec<_>>>()?;
+    Ok(rows.into_iter().filter_map(|(p, s)| System::from_id(&s).map(|s| (p, s))).collect())
+}
+
+fn chosen(conn: &Connection, system: System) -> rusqlite::Result<Option<Emulator>> {
+    let id: Option<String> = conn.query_row("SELECT emulator FROM emu_choice WHERE system = ?1", [system.id()], |r| r.get(0)).optional()?;
+    Ok(id.and_then(|i| Emulator::from_id(&i)))
+}
+
+/// What this computer has for a system: the emulators found, the person's choice, RetroArch's core.
+pub fn system_in(conn: &Connection, system: System) -> rusqlite::Result<(SystemIn, Vec<(Emulator, Run)>)> {
+    let found: Vec<(Emulator, Run)> = system.emulators().iter().filter_map(|e| find(*e).map(|r| (*e, r))).collect();
+    let mut s = SystemIn { system, found: found.iter().map(|(e, _)| *e).collect(), chosen: chosen(conn, system)?, core: None };
+    if s.used() == Some(Emulator::RetroArch) {
+        let run = &found.iter().find(|(e, _)| *e == Emulator::RetroArch).map(|(_, r)| r.clone()).unwrap_or(Run::Program(PathBuf::new()));
+        s.core = emulation::pick_core(system, &retroarch_cores(run)).cloned();
+    }
+    Ok((s, found))
+}
+
+fn games_per_folder(conn: &Connection, folder: &str) -> u32 {
+    conn.query_row("SELECT COUNT(*) FROM emu_games WHERE folder = ?1", [folder], |r| r.get::<_, i64>(0)).unwrap_or(0) as u32
+}
+
+pub fn view(conn: &Connection) -> Result<EmulationView, String> {
+    let folders = load_folders(conn).map_err(|e| e.to_string())?;
+    let rows: Vec<FolderIn> = folders.iter().map(|(p, s)| FolderIn { path: p.clone(), system: *s, games: games_per_folder(conn, p) }).collect();
+    let mut systems: Vec<System> = folders.iter().map(|(_, s)| *s).collect();
+    systems.sort();
+    systems.dedup();
+    let systems: Vec<SystemIn> = systems.into_iter().map(|s| system_in(conn, s).map(|(si, _)| si)).collect::<rusqlite::Result<_>>().map_err(|e| e.to_string())?;
+    Ok(emulation::view(crate::repo::language(conn), &rows, &systems))
+}
+
+/// Whether the folder is a mount point: on another device than the folder holding it. An unmounted
+/// drive's mount point is an ordinary empty directory on its parent's device.
+#[cfg(unix)]
+fn is_mount(root: &Path) -> bool {
+    use std::os::unix::fs::MetadataExt;
+    let (Ok(own), Some(Ok(parent))) = (std::fs::metadata(root), root.parent().map(std::fs::metadata)) else { return false };
+    own.dev() != parent.dev()
+}
+
+#[cfg(not(unix))]
+fn is_mount(_root: &Path) -> bool {
+    false
+}
+
+/// What a walk saw of a folder.
+#[derive(Debug, Default, PartialEq, Eq)]
+pub struct Walked {
+    /// The files, relative and `/`-separated, in a fixed order (hidden folders skipped).
+    pub files: Vec<String>,
+    /// Everything under the folder was seen. False when a folder couldn't be read or the file limit
+    /// was reached, so a game missing from `files` may still be there.
+    pub complete: bool,
+    pub hit_limit: bool,
+}
+
+/// Walks a folder depth-first in name order, so the same folder always gives the same files even
+/// when the limit cuts it short.
+pub fn walk(root: &Path) -> Walked {
+    walk_limited(root, SCAN_FILES)
+}
+
+fn walk_limited(root: &Path, limit: usize) -> Walked {
+    let mut out = Walked { complete: true, ..Default::default() };
+    let mut stack = vec![(root.to_path_buf(), 0usize)];
+    while let Some((dir, depth)) = stack.pop() {
+        let Ok(entries) = std::fs::read_dir(&dir) else {
+            out.complete = false;
+            continue;
+        };
+        let mut entries: Vec<_> = entries.flatten().collect();
+        entries.sort_by_key(|e| e.file_name());
+        let mut dirs = Vec::new();
+        for entry in entries {
+            let path = entry.path();
+            let name = entry.file_name().to_string_lossy().into_owned();
+            let Ok(kind) = entry.file_type() else { continue };
+            if kind.is_dir() {
+                if depth + 1 < SCAN_DEPTH && !name.starts_with('.') {
+                    dirs.push((path, depth + 1));
+                }
+            } else if kind.is_file() {
+                if out.files.len() >= limit {
+                    out.complete = false;
+                    out.hit_limit = true;
+                    return out;
+                }
+                out.files.push(path.strip_prefix(root).map(|r| r.to_string_lossy().replace('\\', "/")).unwrap_or(name));
+            }
+        }
+        stack.extend(dirs.into_iter().rev());
+    }
+    out
+}
+
+/// What a scan did, for the toast.
+#[derive(Debug, Default, PartialEq, Eq)]
+pub struct ScanReport {
+    pub games: u32,
+    pub read: u32,
+    /// Folders that weren't there, or looked empty although they held games before (an unplugged
+    /// drive): their games were kept.
+    pub unavailable: Vec<String>,
+    /// Folders too big to read in full or partly unreadable: games found were added, none removed.
+    pub partial: Vec<String>,
+}
+
+impl ScanReport {
+    /// Words about folders the scan couldn't trust, appended to the usual toast.
+    pub fn note(&self) -> Option<String> {
+        let name = |p: &String| Path::new(p).file_name().map_or_else(|| p.clone(), |n| n.to_string_lossy().into_owned());
+        let mut parts = Vec::new();
+        if !self.unavailable.is_empty() {
+            let names: Vec<String> = self.unavailable.iter().map(name).collect();
+            parts.push(format!("{} not available right now, so its games were kept.", names.join(", ")));
+        }
+        if !self.partial.is_empty() {
+            let names: Vec<String> = self.partial.iter().map(name).collect();
+            parts.push(format!("{} has more than Moth reads at once ({} files), so nothing was removed from it.", names.join(", "), SCAN_FILES));
+        }
+        (!parts.is_empty()).then(|| parts.join(" "))
+    }
+}
+
+/// Reads every folder and records its games: each one a Library game (`emu:` appid) and a row in
+/// `emu_games`. A game whose file is gone from a folder that was read in full is dropped from
+/// `emu_games`; its sessions stay. A folder that is missing, unreadable, cut short by the file limit,
+/// or empty because the drive under it is no longer mounted is never used to drop games; a folder
+/// that lists fine and is empty (the person deleted the files) is.
+pub fn scan_report(conn: &Connection) -> Result<ScanReport, String> {
+    scan_with_limit(conn, SCAN_FILES)
+}
+
+fn scan_with_limit(conn: &Connection, limit: usize) -> Result<ScanReport, String> {
+    scan_with(conn, limit, is_mount)
+}
+
+fn scan_with(conn: &Connection, limit: usize, mount_check: fn(&Path) -> bool) -> Result<ScanReport, String> {
+    crate::db::write_msg(conn, |tx| {
+    let folders = load_folders(tx).map_err(|e| e.to_string())?;
+    let mut report = ScanReport::default();
+    for (folder, system) in &folders {
+        let root = Path::new(folder);
+        let before: Vec<(String, String)> = {
+            let mut stmt = tx.prepare("SELECT appid, file FROM emu_games WHERE folder = ?1").map_err(|e| e.to_string())?;
+            let rows = stmt.query_map([folder], |r| Ok((r.get(0)?, r.get(1)?))).map_err(|e| e.to_string())?.collect::<rusqlite::Result<_>>().map_err(|e| e.to_string())?;
+            rows
+        };
+        if !root.is_dir() || std::fs::read_dir(root).is_err() {
+            report.unavailable.push(folder.clone());
+            continue;
+        }
+        report.read += 1;
+        let walked = walk_limited(root, limit);
+        let mut found = emulation::games_in(*system, &walked.files);
+        for g in &mut found {
+            let file = root.join(&g.file).to_string_lossy().into_owned();
+            if let Some((appid, _)) = before.iter().find(|(_, f)| *f == file) {
+                g.appid = appid.clone();
+            }
+        }
+        let mut claimed: std::collections::HashSet<String> = found.iter().map(|g| g.appid.clone()).collect();
+        for g in &mut found {
+            let tail = g.region.as_deref().map(|r| format!(" {r}")).unwrap_or_default();
+            let old = emulation::appid(*system, &emulation::legacy_slug(&format!("{}{tail}", g.name), 60, false));
+            if old == g.appid || claimed.contains(&old) {
+                continue;
+            }
+            let stored: Option<String> = tx.query_row("SELECT name FROM local_games WHERE appid = ?1", [&old], |r| r.get(0)).optional().map_err(|e| e.to_string())?;
+            if stored.is_some_and(|n| emulation::name_key(&n) == emulation::name_key(&g.name)) {
+                claimed.remove(&g.appid);
+                claimed.insert(old.clone());
+                g.appid = old;
+            }
+        }
+        let was_mount: bool = tx.query_row("SELECT was_mount FROM emu_folders WHERE path = ?1", [folder], |r| r.get(0)).unwrap_or(false);
+        let mounted_now = mount_check(root);
+        let emptied = found.is_empty() && !before.is_empty() && was_mount && !mounted_now;
+        if !emptied {
+            tx.execute("UPDATE emu_folders SET was_mount = ?2 WHERE path = ?1", params![folder, mounted_now]).map_err(|e| e.to_string())?;
+        }
+        if emptied {
+            report.unavailable.push(folder.clone());
+        } else if !walked.complete {
+            report.partial.push(folder.clone());
+        }
+        if walked.complete && !emptied {
+            let kept: std::collections::HashSet<&str> = found.iter().map(|g| g.appid.as_str()).collect();
+            for (gone, _) in before.iter().filter(|(a, _)| !kept.contains(a.as_str())) {
+                tx.execute("DELETE FROM emu_games WHERE appid = ?1", [gone]).map_err(|e| e.to_string())?;
+            }
+        }
+        for g in &found {
+            let file = root.join(&g.file).to_string_lossy().into_owned();
+            repo::insert_local_game(tx, &g.appid, &g.name).map_err(|e| e.to_string())?;
+            tx.execute(
+                "INSERT INTO emu_games (appid, system, folder, file, original, region, discs) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)
+                 ON CONFLICT(appid) DO UPDATE SET system = excluded.system, folder = excluded.folder, file = excluded.file, original = excluded.original, region = excluded.region, discs = excluded.discs",
+                params![g.appid, g.system.id(), folder, file, g.original, g.region, g.discs],
+            )
+            .map_err(|e| e.to_string())?;
+            report.games += 1;
+        }
+    }
+    Ok(report)
+    })
+}
+
+/// `scan_report` as (games, folders read).
+pub fn scan(conn: &Connection) -> Result<(u32, u32), String> {
+    scan_report(conn).map(|r| (r.games, r.read))
+}
+
+/// One emulated game as recorded.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct EmuGameRow {
+    pub system: System,
+    pub folder: String,
+    pub file: String,
+    pub original: String,
+    pub emulator: Option<Emulator>,
+}
+
+pub fn game(conn: &Connection, appid: &str) -> rusqlite::Result<Option<EmuGameRow>> {
+    let row: Option<(String, String, String, String, Option<String>)> =
+        conn.query_row("SELECT system, folder, file, original, emulator FROM emu_games WHERE appid = ?1", [appid], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?))).optional()?;
+    Ok(row.and_then(|(s, folder, file, original, emulator)| Some(EmuGameRow { system: System::from_id(&s)?, folder, file, original, emulator: emulator.and_then(|e| Emulator::from_id(&e)) })))
+}
+
+/// Every emulated game's file, for the watcher: an emulator whose command line names one is that game.
+pub fn files(conn: &Connection) -> rusqlite::Result<Vec<(String, String)>> {
+    let mut stmt = conn.prepare("SELECT appid, file FROM emu_games")?;
+    let rows = stmt.query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?.collect();
+    rows
+}
+
+/// What Play needs to start an emulated game: the emulator command with `{file}` where the game's
+/// file goes (filled in after the file is checked inside its folder), and how it's described.
+#[derive(Debug, Clone)]
+pub struct EmuStart {
+    pub program: String,
+    pub args: Vec<String>,
+    pub file: String,
+    pub folder: String,
+    pub emulator: Emulator,
+}
+
+pub fn start_for(conn: &Connection, appid: &str) -> Result<Option<EmuStart>, String> {
+    let Some(g) = game(conn, appid).map_err(|e| e.to_string())? else { return Ok(None) };
+    let (mut si, found) = system_in(conn, g.system).map_err(|e| e.to_string())?;
+    if let Some(own) = g.emulator.filter(|e| si.found.contains(e)) {
+        si.chosen = Some(own);
+        if own == Emulator::RetroArch && si.core.is_none() {
+            si.core = found.iter().find(|(e, _)| *e == Emulator::RetroArch).and_then(|(_, r)| emulation::pick_core(g.system, &retroarch_cores(r)).cloned());
+        }
+    }
+    let Some(emulator) = si.used() else { return Ok(None) };
+    let Some((_, run)) = found.iter().find(|(e, _)| *e == emulator) else { return Ok(None) };
+    let Some(own_args) = emulation::arguments(emulator, si.core.as_deref(), "{file}") else { return Ok(None) };
+    let (program, mut args) = run.command();
+    args.extend(own_args);
+    Ok(Some(EmuStart { program, args, file: g.file, folder: g.folder, emulator }))
+}
+
+/// The card's line, the emulators the game may choose from, and its own choice.
+pub type EmuDescription = (String, Vec<emulation::EmuChoice>, Option<String>);
+
+/// The card's "How it starts" for an emulated game, and the emulators it may choose from.
+pub fn describe(conn: &Connection, appid: &str) -> Result<Option<EmuDescription>, String> {
+    let Some(g) = game(conn, appid).map_err(|e| e.to_string())? else { return Ok(None) };
+    let (mut si, _) = system_in(conn, g.system).map_err(|e| e.to_string())?;
+    if let Some(own) = g.emulator.filter(|e| si.found.contains(e)) {
+        si.chosen = Some(own);
+    }
+    let choices = si.found.iter().map(|e| emulation::EmuChoice { id: e.id().into(), label: e.name().into() }).collect();
+    Ok(Some((emulation::system_line(crate::repo::language(conn), &si), choices, g.emulator.map(|e| e.id().to_string()))))
+}
+
+#[derive(Debug, Serialize)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub struct EmulationChange {
+    pub view: EmulationView,
+    pub toast: Option<String>,
+}
+
+fn changed(app: &AppHandle, conn: &mut Connection, toast: Option<String>) -> Result<EmulationChange, String> {
+    let report = scan_report(conn)?;
+    fetch_covers_later(app.clone());
+    let _ = app.emit(crate::events::INSTALLED_CHANGED, ());
+    let toast = toast.or_else(|| Some(emulation::scan_toast(crate::repo::language(conn), report.games, report.read))).map(|t| match report.note() {
+        Some(note) => format!("{t} {note}"),
+        None => t,
+    });
+    Ok(EmulationChange { view: view(conn)?, toast })
+}
+
+#[tauri::command(async)]
+pub fn get_emulation(state: State<AppState>) -> IpcResult<EmulationView> {
+    Ok(view(&state.open_read()?)?)
+}
+
+/// Opens the native folder dialog (the page never supplies a path) and adds it for `system`.
+#[tauri::command]
+pub async fn add_emu_folder(app: AppHandle, system: String) -> IpcResult<EmulationChange> {
+    let system = System::from_id(&system).ok_or("Unknown system.")?;
+    let state = app.state::<AppState>();
+    let mut conn = state.open()?;
+    let dialog_app = app.clone();
+    let picked = tauri::async_runtime::spawn_blocking(move || crate::platform::pick_folder(&dialog_app)).await.map_err(|e| e.to_string())?;
+    let Some(picked) = picked else { return Ok(EmulationChange { view: view(&conn)?, toast: None }) };
+    let home = home().map(|h| h.to_string_lossy().into_owned());
+    let path = crate::installed_scan::check_folder(&picked.into_path().map_err(|e| e.to_string())?, home.as_deref()).map_err(|p| p.message().to_string())?;
+    conn.execute(
+        "INSERT INTO emu_folders (path, system, added_at) VALUES (?1, ?2, ?3) ON CONFLICT(path) DO UPDATE SET system = excluded.system",
+        params![path, system.id(), chrono::Utc::now().to_rfc3339()],
+    )
+    .map_err(|e| e.to_string())?;
+    Ok(changed(&app, &mut conn, None)?)
+}
+
+#[tauri::command(async)]
+pub fn remove_emu_folder(app: AppHandle, state: State<AppState>, path: String) -> IpcResult<EmulationChange> {
+    let mut conn = state.open()?;
+    conn.execute("DELETE FROM emu_folders WHERE path = ?1", [&path]).map_err(|e| e.to_string())?;
+    conn.execute("DELETE FROM emu_games WHERE folder = ?1", [&path]).map_err(|e| e.to_string())?;
+    Ok(changed(&app, &mut conn, Some("Folder removed. Its games and their play stay in your Library.".into()))?)
+}
+
+#[tauri::command(async)]
+pub fn set_emu_default(state: State<AppState>, system: String, emulator: String) -> IpcResult<EmulationChange> {
+    let system = System::from_id(&system).ok_or("Unknown system.")?;
+    let emulator = Emulator::from_id(&emulator).filter(|e| system.emulators().contains(e)).ok_or("That emulator doesn't run this system.")?;
+    let conn = state.open()?;
+    conn.execute("INSERT INTO emu_choice (system, emulator) VALUES (?1, ?2) ON CONFLICT(system) DO UPDATE SET emulator = excluded.emulator", params![system.id(), emulator.id()]).map_err(|e| e.to_string())?;
+    Ok(EmulationChange { view: view(&conn)?, toast: Some(moth_core::i18n::tr_with(crate::repo::language(&conn), "{} games start in {} now.", &[system.name(), emulator.name()])) })
+}
+
+/// A game's own emulator ("How it starts"); `None` goes back to its system's.
+#[tauri::command(async)]
+pub fn set_emu_game_emulator(state: State<AppState>, appid: String, emulator: Option<String>) -> IpcResult<String> {
+    let conn = state.open()?;
+    let g = game(&conn, &appid).map_err(|e| e.to_string())?.ok_or("That isn't an emulated game.")?;
+    let chosen = match emulator.as_deref() {
+        Some(id) => Some(Emulator::from_id(id).filter(|e| g.system.emulators().contains(e)).ok_or("That emulator doesn't run this system.")?),
+        None => None,
+    };
+    conn.execute("UPDATE emu_games SET emulator = ?2 WHERE appid = ?1", params![appid, chosen.map(Emulator::id)]).map_err(|e| e.to_string())?;
+    Ok(match chosen {
+        Some(e) => format!("This game starts in {} now.", e.name()),
+        None => format!("This game starts like the other {} games.", g.system.name()),
+    })
+}
+
+#[tauri::command(async)]
+pub fn scan_emulated(app: AppHandle, state: State<AppState>) -> IpcResult<EmulationChange> {
+    let mut conn = state.open()?;
+    Ok(changed(&app, &mut conn, None)?)
+}
+
+/// Box art from libretro-thumbnails for emulated games that have none yet, behind the same switch
+/// as other lookups that send a game's name off this computer.
+fn fetch_covers_later(app: AppHandle) {
+    let Some(tasks) = crate::tasks::Tasks::of(&app) else { return };
+    tasks.spawn_job("emulator_covers", move |_| {
+        let Some(state) = app.try_state::<AppState>() else { return };
+        let Ok(conn) = state.open() else { return };
+        let art_dir = state.data_dir.join("art");
+        if fetch_covers_if_allowed(&conn, &art_dir, &crate::art_net::HttpFetcher::new()) > 0 {
+            let _ = app.emit(crate::events::COVERS_CHANGED, ());
+        }
+    });
+}
+
+/// `fetch_covers` behind the lookup switch, which an unreadable database counts as off.
+pub fn fetch_covers_if_allowed(conn: &Connection, art_dir: &Path, fetcher: &dyn crate::art_net::Fetcher) -> usize {
+    if !crate::covers::lookup_allowed(conn) {
+        return 0;
+    }
+    fetch_covers(conn, art_dir, fetcher)
+}
+
+/// Fetches missing covers; answers how many were stored.
+pub fn fetch_covers(conn: &Connection, art_dir: &Path, fetcher: &dyn crate::art_net::Fetcher) -> usize {
+    use moth_core::covers::ArtKind;
+    let Ok(mut stmt) = conn.prepare("SELECT appid, system, original FROM emu_games") else { return 0 };
+    let Ok(rows) = stmt.query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?, r.get::<_, String>(2)?))).and_then(|r| r.collect::<rusqlite::Result<Vec<_>>>()) else { return 0 };
+    let index = crate::cover_files::ArtIndex::scan(art_dir);
+    let mut stored = 0;
+    for (appid, system, original) in rows {
+        let (Some(system), Some(key)) = (System::from_id(&system), crate::cover_files::key_of(&appid)) else { continue };
+        if [ArtKind::Custom, ArtKind::Cover].iter().any(|k| index.file(&key, *k).is_some()) || index.miss(&key, crate::cover_files::MissKind::Store).is_some() {
+            continue;
+        }
+        let found = emulation::thumbnail_urls(system, &original).iter().find_map(|url| match crate::art_fetch::get_image(fetcher, url) {
+            crate::art_fetch::Net::Got(f) => Some(f),
+            _ => None,
+        });
+        match found {
+            Some(f) if crate::cover_files::store_kind(art_dir, &key, ArtKind::Cover, f.ext, &f.bytes) => stored += 1,
+            Some(_) => {}
+            None => crate::cover_files::mark_miss(art_dir, &key, crate::cover_files::MissKind::Store),
+        }
+        std::thread::sleep(std::time::Duration::from_millis(200));
+    }
+    stored
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn temp(tag: &str) -> PathBuf {
+        let dir = std::env::temp_dir().join(format!("moth-emu-{tag}-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir_all(&dir).unwrap();
+        dir
+    }
+
+    #[test]
+    fn a_folder_scan_records_each_game_once_and_drops_files_that_are_gone() {
+        let dir = temp("scan");
+        std::fs::create_dir_all(dir.join("RPG")).unwrap();
+        for f in ["Chrono Trigger (USA).sfc", "RPG/EarthBound (USA).sfc", "Chrono Trigger (USA).srm"] {
+            std::fs::write(dir.join(f), b"x").unwrap();
+        }
+        let conn = crate::db::open(Path::new(":memory:")).unwrap();
+        conn.execute("INSERT INTO emu_folders (path, system, added_at) VALUES (?1, 'snes', 'x')", [dir.to_string_lossy()]).unwrap();
+        assert_eq!(scan(&conn).unwrap(), (2, 1));
+        let g = game(&conn, "emu:snes:chrono-trigger-usa").unwrap().unwrap();
+        assert_eq!((g.system, g.original.as_str()), (System::Snes, "Chrono Trigger (USA)"));
+        assert!(g.file.ends_with("Chrono Trigger (USA).sfc"));
+        assert_eq!(repo::load_local_games(&conn).unwrap().get("emu:snes:earthbound-usa").map(String::as_str), Some("EarthBound"));
+        std::fs::remove_file(dir.join("RPG/EarthBound (USA).sfc")).unwrap();
+        assert_eq!(scan(&conn).unwrap(), (1, 1));
+        assert!(game(&conn, "emu:snes:earthbound-usa").unwrap().is_none());
+        assert!(repo::load_local_games(&conn).unwrap().contains_key("emu:snes:earthbound-usa"), "the game and its play stay");
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    fn add_folder(conn: &Connection, dir: &Path) {
+        conn.execute("INSERT INTO emu_folders (path, system, added_at) VALUES (?1, 'snes', 'x')", [dir.to_string_lossy()]).unwrap();
+    }
+
+    fn rows(conn: &Connection) -> Vec<String> {
+        let mut stmt = conn.prepare("SELECT appid FROM emu_games ORDER BY appid").unwrap();
+        stmt.query_map([], |r| r.get(0)).unwrap().map(|r| r.unwrap()).collect()
+    }
+
+    #[test]
+    fn a_folder_that_is_gone_or_empty_like_an_unplugged_drive_keeps_its_games_and_its_choices() {
+        let dir = temp("unmounted");
+        std::fs::write(dir.join("Chrono Trigger (USA).sfc"), b"x").unwrap();
+        let conn = crate::db::open(Path::new(":memory:")).unwrap();
+        add_folder(&conn, &dir);
+        scan(&conn).unwrap();
+        conn.execute("UPDATE emu_games SET emulator = 'retroarch'", []).unwrap();
+
+        std::fs::remove_file(dir.join("Chrono Trigger (USA).sfc")).unwrap();
+        conn.execute("UPDATE emu_folders SET was_mount = 1", []).unwrap();
+        let report = scan_report(&conn).unwrap();
+        assert_eq!(rows(&conn), ["emu:snes:chrono-trigger-usa"], "the mount point is there but empty");
+        assert_eq!(report.unavailable, [dir.to_string_lossy().to_string()]);
+        assert!(report.note().unwrap().contains("not available right now"));
+
+        let gone = dir.join("missing");
+        conn.execute("UPDATE emu_folders SET path = ?1", [gone.to_string_lossy()]).unwrap();
+        conn.execute("UPDATE emu_games SET folder = ?1", [gone.to_string_lossy()]).unwrap();
+        let report = scan_report(&conn).unwrap();
+        assert_eq!((rows(&conn).len(), report.read, report.unavailable.len()), (1, 0, 1), "a folder that isn't there");
+
+        conn.execute("UPDATE emu_folders SET path = ?1", [dir.to_string_lossy()]).unwrap();
+        conn.execute("UPDATE emu_games SET folder = ?1", [dir.to_string_lossy()]).unwrap();
+        std::fs::write(dir.join("Chrono Trigger (USA).sfc"), b"x").unwrap();
+        scan(&conn).unwrap();
+        assert_eq!(game(&conn, "emu:snes:chrono-trigger-usa").unwrap().unwrap().emulator, Some(Emulator::RetroArch), "mounted again: the choice is still there");
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn deliberately_emptying_a_folder_prunes_it_but_an_emptied_mount_point_does_not() {
+        let dir = temp("emptied");
+        std::fs::write(dir.join("Chrono Trigger (USA).sfc"), b"x").unwrap();
+        let conn = crate::db::open(Path::new(":memory:")).unwrap();
+        add_folder(&conn, &dir);
+        scan_with(&conn, SCAN_FILES, |_| false).unwrap();
+        std::fs::remove_file(dir.join("Chrono Trigger (USA).sfc")).unwrap();
+        let report = scan_with(&conn, SCAN_FILES, |_| false).unwrap();
+        assert!(rows(&conn).is_empty() && report.unavailable.is_empty(), "an ordinary folder the person emptied");
+
+        std::fs::write(dir.join("Chrono Trigger (USA).sfc"), b"x").unwrap();
+        scan_with(&conn, SCAN_FILES, |_| true).unwrap();
+        std::fs::remove_file(dir.join("Chrono Trigger (USA).sfc")).unwrap();
+        let report = scan_with(&conn, SCAN_FILES, |_| false).unwrap();
+        assert_eq!((rows(&conn).len(), report.unavailable.len()), (1, 1), "it was a mount and is now a plain empty folder: unplugged");
+        let report = scan_with(&conn, SCAN_FILES, |_| true).unwrap();
+        assert!(rows(&conn).is_empty() && report.unavailable.is_empty(), "mounted and listing empty: the files were deleted");
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn revisions_of_one_game_are_one_row_pointing_at_the_latest_and_counted_once() {
+        let dir = temp("revisions");
+        for f in ["Chrono Trigger (USA).sfc", "Chrono Trigger (USA) (Rev 1).sfc", "Chrono Trigger (Europe).sfc"] {
+            std::fs::write(dir.join(f), b"x").unwrap();
+        }
+        let conn = crate::db::open(Path::new(":memory:")).unwrap();
+        add_folder(&conn, &dir);
+        let report = scan_report(&conn).unwrap();
+        assert_eq!(report.games, 2);
+        assert_eq!(rows(&conn).len(), 2);
+        let usa = game(&conn, "emu:snes:chrono-trigger-usa").unwrap().unwrap();
+        assert!(usa.file.ends_with("Chrono Trigger (USA) (Rev 1).sfc"), "{}", usa.file);
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn a_folder_cut_short_by_the_limit_adds_games_but_removes_none() {
+        let dir = temp("limit");
+        for n in 0..6 {
+            std::fs::write(dir.join(format!("Game {n} (USA).sfc")), b"x").unwrap();
+        }
+        let conn = crate::db::open(Path::new(":memory:")).unwrap();
+        add_folder(&conn, &dir);
+        scan(&conn).unwrap();
+        assert_eq!(rows(&conn).len(), 6);
+        std::fs::remove_file(dir.join("Game 5 (USA).sfc")).unwrap();
+        let report = scan_with_limit(&conn, 3).unwrap();
+        assert_eq!(rows(&conn).len(), 6, "games past the limit were not seen, not gone");
+        assert_eq!(report.partial.len(), 1);
+        assert!(report.note().unwrap().contains("more than Moth reads at once"));
+        scan(&conn).unwrap();
+        assert_eq!(rows(&conn).len(), 5, "a full read drops the one that is gone");
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn a_walk_cut_short_always_cuts_in_the_same_place() {
+        let dir = temp("order");
+        std::fs::create_dir_all(dir.join("b")).unwrap();
+        std::fs::create_dir_all(dir.join("a")).unwrap();
+        for f in ["z.sfc", "a/2.sfc", "a/1.sfc", "b/1.sfc", "m.sfc"] {
+            std::fs::write(dir.join(f), b"x").unwrap();
+        }
+        let first = walk_limited(&dir, 4);
+        assert!(first.hit_limit && !first.complete);
+        assert_eq!(first.files, ["m.sfc", "z.sfc", "a/1.sfc", "a/2.sfc"]);
+        assert_eq!(walk_limited(&dir, 4), first);
+        let all = walk_limited(&dir, 10);
+        assert!(all.complete && all.files.len() == 5);
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_subfolder_that_cannot_be_read_keeps_the_games_it_may_hold() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = temp("unreadable");
+        std::fs::create_dir_all(dir.join("RPG")).unwrap();
+        std::fs::write(dir.join("RPG/EarthBound (USA).sfc"), b"x").unwrap();
+        std::fs::write(dir.join("Chrono Trigger (USA).sfc"), b"x").unwrap();
+        let conn = crate::db::open(Path::new(":memory:")).unwrap();
+        add_folder(&conn, &dir);
+        scan(&conn).unwrap();
+        std::fs::set_permissions(dir.join("RPG"), std::fs::Permissions::from_mode(0o000)).unwrap();
+        if std::fs::read_dir(dir.join("RPG")).is_ok() {
+            std::fs::set_permissions(dir.join("RPG"), std::fs::Permissions::from_mode(0o755)).unwrap();
+            return;
+        }
+        let report = scan_report(&conn).unwrap();
+        std::fs::set_permissions(dir.join("RPG"), std::fs::Permissions::from_mode(0o755)).unwrap();
+        assert_eq!(rows(&conn).len(), 2);
+        assert_eq!(report.partial.len(), 1);
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn two_roms_whose_names_have_no_ascii_letters_are_two_games_and_old_ids_stay() {
+        let dir = temp("japanese");
+        std::fs::write(dir.join("ゲーム A (Japan).sfc"), b"x").unwrap();
+        std::fs::write(dir.join("ゲーム B (Japan).sfc"), b"x").unwrap();
+        let conn = crate::db::open(Path::new(":memory:")).unwrap();
+        add_folder(&conn, &dir);
+        conn.execute("INSERT INTO emu_games (appid, system, folder, file, original) VALUES ('emu:snes:japan', 'snes', ?1, ?2, 'old')", params![dir.to_string_lossy(), dir.join("ゲーム A (Japan).sfc").to_string_lossy()]).unwrap();
+        assert_eq!(scan(&conn).unwrap(), (2, 1));
+        let ids = rows(&conn);
+        assert_eq!(ids.len(), 2);
+        assert!(ids.contains(&"emu:snes:japan".to_string()), "the game already stored under the old id keeps it");
+        scan(&conn).unwrap();
+        assert_eq!(rows(&conn), ids, "idempotent");
+        assert_eq!(repo::load_local_games(&conn).unwrap().len(), 2);
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn games_scanned_by_an_earlier_moth_keep_their_id_history_and_choice_when_the_slug_rules_grew() {
+        for (tag, file) in [("nfc", "Pok\u{e9}mon Emerald (USA).sfc"), ("nfd", "Poke\u{301}mon Emerald (USA).sfc")] {
+            let dir = temp(tag);
+            std::fs::write(dir.join(file), b"x").unwrap();
+            let conn = crate::db::open(Path::new(":memory:")).unwrap();
+            let old = emulation::appid(System::Snes, &emulation::legacy_slug("Pok\u{e9}mon Emerald USA", 60, false));
+            let old = if tag == "nfd" { emulation::appid(System::Snes, &emulation::legacy_slug("Poke\u{301}mon Emerald USA", 60, false)) } else { old };
+            repo::insert_local_game(&conn, &old, if tag == "nfd" { "Poke\u{301}mon Emerald" } else { "Pok\u{e9}mon Emerald" }).unwrap();
+            conn.execute("INSERT INTO emu_games (appid, system, folder, file, original, emulator) VALUES (?1, 'snes', ?2, ?3, 'x', 'retroarch')", params![old, dir.to_string_lossy(), dir.join(file).to_string_lossy()]).unwrap();
+            add_folder(&conn, &dir);
+            scan(&conn).unwrap();
+            assert_eq!(rows(&conn), std::slice::from_ref(&old), "{tag}: same id, no duplicate");
+            assert_eq!(game(&conn, &old).unwrap().unwrap().emulator, Some(Emulator::RetroArch));
+            assert_eq!(repo::load_local_games(&conn).unwrap().len(), 1);
+            conn.execute("DELETE FROM emu_games", []).unwrap();
+            scan(&conn).unwrap();
+            assert_eq!(rows(&conn), std::slice::from_ref(&old), "{tag}: found again by name after its row was lost");
+            std::fs::remove_dir_all(dir).ok();
+        }
+    }
+
+    struct CountingFetcher(std::sync::atomic::AtomicUsize);
+
+    impl crate::art_net::Fetcher for CountingFetcher {
+        fn get(&self, _url: &str, _want: crate::art_net::Want) -> crate::art_net::Reply {
+            self.0.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+            crate::art_net::Reply::NotFound
+        }
+    }
+
+    #[test]
+    fn rom_names_are_sent_only_when_the_lookup_switch_is_known_to_be_on() {
+        let art = temp("cover-gate");
+        let conn = crate::db::open(Path::new(":memory:")).unwrap();
+        conn.execute("INSERT INTO emu_games (appid, system, folder, file, original) VALUES ('emu:snes:ct', 'snes', '/r', 'ct.sfc', 'Chrono Trigger')", []).unwrap();
+        let fetcher = CountingFetcher(Default::default());
+        let sent = || fetcher.0.load(std::sync::atomic::Ordering::SeqCst);
+        conn.execute("DROP TABLE settings_toggles", []).unwrap();
+        assert_eq!(fetch_covers_if_allowed(&conn, &art, &fetcher), 0);
+        assert_eq!(sent(), 0, "an unreadable switch sends nothing");
+        let conn = crate::db::open(Path::new(":memory:")).unwrap();
+        conn.execute("INSERT INTO emu_games (appid, system, folder, file, original) VALUES ('emu:snes:ct', 'snes', '/r', 'ct.sfc', 'Chrono Trigger')", []).unwrap();
+        let user = repo::current_user(&conn).unwrap();
+        repo::set_settings_toggle(&conn, &user, "art_lookup", false).unwrap();
+        fetch_covers_if_allowed(&conn, &art, &fetcher);
+        assert_eq!(sent(), 0, "off sends nothing");
+        repo::set_settings_toggle(&conn, &user, "art_lookup", true).unwrap();
+        fetch_covers_if_allowed(&conn, &art, &fetcher);
+        assert!(sent() > 0, "on sends");
+        std::fs::remove_dir_all(art).ok();
+    }
+
+    #[test]
+    fn a_rescan_keeps_each_games_own_emulator_choice() {
+        let dir = temp("keep");
+        let other = temp("keep-other");
+        std::fs::write(dir.join("Chrono Trigger (USA).sfc"), b"x").unwrap();
+        std::fs::write(dir.join("EarthBound (USA).sfc"), b"x").unwrap();
+        let conn = crate::db::open(Path::new(":memory:")).unwrap();
+        conn.execute("INSERT INTO emu_folders (path, system, added_at) VALUES (?1, 'snes', 'x')", [dir.to_string_lossy()]).unwrap();
+        scan(&conn).unwrap();
+        conn.execute("UPDATE emu_games SET emulator = 'retroarch' WHERE appid = 'emu:snes:chrono-trigger-usa'", []).unwrap();
+        conn.execute("UPDATE emu_games SET emulator = 'retroarch' WHERE appid = 'emu:snes:earthbound-usa'", []).unwrap();
+        let chosen = |conn: &Connection, id: &str| game(conn, id).unwrap().map(|g| g.emulator);
+        scan(&conn).unwrap();
+        assert_eq!(chosen(&conn, "emu:snes:chrono-trigger-usa"), Some(Some(Emulator::RetroArch)));
+        conn.execute("INSERT INTO emu_folders (path, system, added_at) VALUES (?1, 'snes', 'x')", [other.to_string_lossy()]).unwrap();
+        scan(&conn).unwrap();
+        conn.execute("DELETE FROM emu_folders WHERE path = ?1", [other.to_string_lossy()]).unwrap();
+        scan(&conn).unwrap();
+        assert_eq!(chosen(&conn, "emu:snes:chrono-trigger-usa"), Some(Some(Emulator::RetroArch)));
+        std::fs::remove_file(dir.join("EarthBound (USA).sfc")).unwrap();
+        scan(&conn).unwrap();
+        assert_eq!(chosen(&conn, "emu:snes:earthbound-usa"), None, "a vanished file is dropped");
+        assert_eq!(chosen(&conn, "emu:snes:chrono-trigger-usa"), Some(Some(Emulator::RetroArch)));
+        std::fs::remove_dir_all(dir).ok();
+        std::fs::remove_dir_all(other).ok();
+    }
+
+    #[test]
+    fn flatpak_emulators_run_through_flatpak() {
+        let run = Run::Flatpak { flatpak: PathBuf::from("/usr/bin/flatpak"), id: "org.DolphinEmu.dolphin-emu" };
+        assert_eq!(run.command(), ("/usr/bin/flatpak".to_string(), vec!["run".to_string(), "org.DolphinEmu.dolphin-emu".to_string()]));
+    }
+}

@@ -1,0 +1,27 @@
+{
+  "title": "Játék hozzáadása",
+  "body": "Keress név szerint, vagy add hozzá a sajátodat.",
+  "placeholder": "Játék neve",
+  "query": "",
+  "hits": [],
+  "manual_name": null,
+  "add_label": "Hozzáadás a Könyvtárhoz",
+  "wishlist_label": "Hozzáadás a kívánságlistához",
+  "blocked": null,
+  "location_hint": "Nem kötelező: hol található, hogy a Moth rögzíthesse.",
+  "folder_label": "Mappa kiválasztása…",
+  "program_label": "Program kiválasztása…",
+  "clear_label": "Töröl",
+  "scan": {
+    "label": "Játékok automatikus keresése",
+    "scanning_label": "Keresés…",
+    "phone_sub": "Megkeresi a telefonra telepített játékokat",
+    "pc_sub": "Átnézi ezt a gépet és a játékmappáidat",
+    "divider": "vagy adj hozzá egyet név szerint",
+    "empty_title": "Nincs semmi új ezen a telefonon",
+    "empty_sub": "A Moth által látott játékok már a Könyvtáradban vannak.",
+    "no_access_title": "A Moth még nem látja az alkalmazásaidat",
+    "no_access_sub": "Engedélyezd a használati hozzáférést a Beállításokban, a Követés alatt.",
+    "again_label": "Újabb beolvasás"
+  }
+}

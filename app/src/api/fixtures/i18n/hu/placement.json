@@ -1,0 +1,258 @@
+{
+  "groups": [
+    {
+      "key": "acct|2026-09-14|2026-09-24",
+      "store": "Steam",
+      "title": "A(z) Steam szerint 7 ó 30 p van 2 játék között szept. 14. és szept. 24. között, amit a Moth nem látott.",
+      "interval_label": "szept. 14. és szept. 24.",
+      "questions": [
+        {
+          "id": "acct|1030300|2026-09-14|2026-09-24",
+          "appid": "1030300",
+          "game": "Hollow Knight: Silksong",
+          "store": "Steam",
+          "title": "A(z) Steam szerint 6 ó a(z) Hollow Knight: Silksong-ból szept. 14. és szept. 24. között, amit a Moth nem látott.",
+          "interval_label": "szept. 14. és szept. 24.",
+          "hours_label": "6 ó",
+          "minutes": 360,
+          "basis_note": "Előre kitöltve azokkal a napokkal, amelyeken nincs rögzített játék.",
+          "days": [
+            {
+              "date": "2026-09-14",
+              "label": "hé szept. 14.",
+              "minutes": 40,
+              "start_time": "20:00"
+            },
+            {
+              "date": "2026-09-15",
+              "label": "ke szept. 15.",
+              "minutes": 40,
+              "start_time": "20:00"
+            },
+            {
+              "date": "2026-09-16",
+              "label": "sze szept. 16.",
+              "minutes": 40,
+              "start_time": "20:00"
+            },
+            {
+              "date": "2026-09-17",
+              "label": "cs szept. 17.",
+              "minutes": 40,
+              "start_time": "20:00"
+            },
+            {
+              "date": "2026-09-18",
+              "label": "pé szept. 18.",
+              "minutes": 40,
+              "start_time": "20:00"
+            },
+            {
+              "date": "2026-09-20",
+              "label": "vas szept. 20.",
+              "minutes": 40,
+              "start_time": "20:00"
+            },
+            {
+              "date": "2026-09-22",
+              "label": "ke szept. 22.",
+              "minutes": 40,
+              "start_time": "20:00"
+            },
+            {
+              "date": "2026-09-23",
+              "label": "sze szept. 23.",
+              "minutes": 40,
+              "start_time": "20:00"
+            },
+            {
+              "date": "2026-09-24",
+              "label": "cs szept. 24.",
+              "minutes": 40,
+              "start_time": "20:00"
+            }
+          ],
+          "other_days": [
+            {
+              "date": "2026-09-19",
+              "label": "szo szept. 19.",
+              "start_time": "19:30"
+            },
+            {
+              "date": "2026-09-21",
+              "label": "hé szept. 21.",
+              "start_time": "19:00"
+            }
+          ],
+          "total_label": "6 ó / 6 ó"
+        },
+        {
+          "id": "acct|753640|2026-09-14|2026-09-24",
+          "appid": "753640",
+          "game": "Outer Wilds",
+          "store": "Steam",
+          "title": "A(z) Steam szerint 1 ó 30 p a(z) Outer Wilds-ból szept. 14. és szept. 24. között, amit a Moth nem látott.",
+          "interval_label": "szept. 14. és szept. 24.",
+          "hours_label": "1 ó 30 p",
+          "minutes": 90,
+          "basis_note": "Előre kitöltve azokkal a napokkal, amelyeken nincs rögzített játék.",
+          "days": [
+            {
+              "date": "2026-09-14",
+              "label": "hé szept. 14.",
+              "minutes": 30,
+              "start_time": "20:00"
+            },
+            {
+              "date": "2026-09-17",
+              "label": "cs szept. 17.",
+              "minutes": 30,
+              "start_time": "20:00"
+            },
+            {
+              "date": "2026-09-22",
+              "label": "ke szept. 22.",
+              "minutes": 30,
+              "start_time": "20:00"
+            }
+          ],
+          "other_days": [
+            {
+              "date": "2026-09-15",
+              "label": "ke szept. 15.",
+              "start_time": "20:00"
+            },
+            {
+              "date": "2026-09-16",
+              "label": "sze szept. 16.",
+              "start_time": "20:00"
+            },
+            {
+              "date": "2026-09-18",
+              "label": "pé szept. 18.",
+              "start_time": "20:00"
+            },
+            {
+              "date": "2026-09-19",
+              "label": "szo szept. 19.",
+              "start_time": "19:30"
+            },
+            {
+              "date": "2026-09-20",
+              "label": "vas szept. 20.",
+              "start_time": "20:00"
+            },
+            {
+              "date": "2026-09-21",
+              "label": "hé szept. 21.",
+              "start_time": "19:00"
+            },
+            {
+              "date": "2026-09-23",
+              "label": "sze szept. 23.",
+              "start_time": "20:00"
+            },
+            {
+              "date": "2026-09-24",
+              "label": "cs szept. 24.",
+              "start_time": "20:00"
+            }
+          ],
+          "total_label": "1 ó 30 p / 1 ó 30 p"
+        }
+      ]
+    },
+    {
+      "key": "acct|2026-09-02|2026-09-14",
+      "store": "Steam",
+      "title": "A(z) Steam szerint 45 p a(z) Pentiment-ból szept. 2. és szept. 14. között, amit a Moth nem látott.",
+      "interval_label": "szept. 2. és szept. 14.",
+      "questions": [
+        {
+          "id": "acct|1205520|2026-09-02|2026-09-14",
+          "appid": "1205520",
+          "game": "Pentiment",
+          "store": "Steam",
+          "title": "A(z) Steam szerint 45 p a(z) Pentiment-ból szept. 2. és szept. 14. között, amit a Moth nem látott.",
+          "interval_label": "szept. 2. és szept. 14.",
+          "hours_label": "45 p",
+          "minutes": 45,
+          "basis_note": "Előre kitöltve azokkal a napokkal, amelyeken nincs rögzített játék.",
+          "days": [
+            {
+              "date": "2026-09-02",
+              "label": "sze szept. 2.",
+              "minutes": 45,
+              "start_time": "20:00"
+            }
+          ],
+          "other_days": [
+            {
+              "date": "2026-09-03",
+              "label": "cs szept. 3.",
+              "start_time": "20:00"
+            },
+            {
+              "date": "2026-09-04",
+              "label": "pé szept. 4.",
+              "start_time": "20:00"
+            },
+            {
+              "date": "2026-09-05",
+              "label": "szo szept. 5.",
+              "start_time": "20:00"
+            },
+            {
+              "date": "2026-09-06",
+              "label": "vas szept. 6.",
+              "start_time": "20:00"
+            },
+            {
+              "date": "2026-09-07",
+              "label": "hé szept. 7.",
+              "start_time": "20:00"
+            },
+            {
+              "date": "2026-09-08",
+              "label": "ke szept. 8.",
+              "start_time": "20:00"
+            },
+            {
+              "date": "2026-09-09",
+              "label": "sze szept. 9.",
+              "start_time": "20:00"
+            },
+            {
+              "date": "2026-09-10",
+              "label": "cs szept. 10.",
+              "start_time": "20:00"
+            },
+            {
+              "date": "2026-09-11",
+              "label": "pé szept. 11.",
+              "start_time": "20:00"
+            },
+            {
+              "date": "2026-09-12",
+              "label": "szo szept. 12.",
+              "start_time": "20:00"
+            },
+            {
+              "date": "2026-09-13",
+              "label": "vas szept. 13.",
+              "start_time": "20:00"
+            },
+            {
+              "date": "2026-09-14",
+              "label": "hé szept. 14.",
+              "start_time": "20:00"
+            }
+          ],
+          "total_label": "45 p / 45 p"
+        }
+      ]
+    }
+  ],
+  "pending": 3,
+  "notes": []
+}

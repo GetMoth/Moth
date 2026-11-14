@@ -1,0 +1,628 @@
+{
+  "appid": "1205520",
+  "header": {
+    "appid": "1205520",
+    "name": "Pentiment",
+    "glow": {
+      "brightness": 0.9097999999999999,
+      "saturate": 0.878,
+      "ring": "strong",
+      "pool": 0.63,
+      "pull": 0.63,
+      "moths": [
+        {
+          "duration_s": 2.6,
+          "delay_s": -0.0,
+          "reverse": false,
+          "size_px": 3.6,
+          "colour": "#ffd08c",
+          "flutter_s": 0.6
+        },
+        {
+          "duration_s": 3.4,
+          "delay_s": -1.1,
+          "reverse": true,
+          "size_px": 3.1,
+          "colour": "#c3aeff",
+          "flutter_s": 0.8
+        }
+      ]
+    },
+    "status": "playing",
+    "status_label": "Playing",
+    "status_icon": "play-circle",
+    "live": false,
+    "meta": "—",
+    "copies": null
+  },
+  "actions": {
+    "play": {
+      "kind": "start",
+      "label": "Start session",
+      "icon": "play"
+    },
+    "status_options": [
+      {
+        "status": "playing",
+        "label": "Playing",
+        "icon": "play-circle",
+        "current": true,
+        "enabled": true
+      },
+      {
+        "status": "endless",
+        "label": "Endless",
+        "icon": "infinity",
+        "current": false,
+        "enabled": true
+      },
+      {
+        "status": "never",
+        "label": "Never played",
+        "icon": "circle-dashed",
+        "current": false,
+        "enabled": false
+      },
+      {
+        "status": "finished",
+        "label": "Finished",
+        "icon": "flag-checkered",
+        "current": false,
+        "enabled": true
+      },
+      {
+        "status": "aside",
+        "label": "Set aside",
+        "icon": "moon",
+        "current": false,
+        "enabled": true
+      },
+      {
+        "status": "dropped",
+        "label": "Dropped",
+        "icon": "x-circle",
+        "current": false,
+        "enabled": true
+      }
+    ],
+    "up_next": {
+      "on": true,
+      "position": 2,
+      "label": "Up next · 2",
+      "short_label": "Up next",
+      "long_label": "In Up next. Click to remove"
+    },
+    "extra": {
+      "kind": "log_time",
+      "label": "Log time"
+    },
+    "finished_before_moth": null,
+    "hidden": false,
+    "hide_reason": null,
+    "is_wishlist": false,
+    "goal_before": null
+  },
+  "alerts": [],
+  "same_game": {
+    "label": "Same game as…",
+    "copies": []
+  },
+  "tabs": [
+    {
+      "key": "overview",
+      "label": "Overview"
+    },
+    {
+      "key": "sessions",
+      "label": "Sessions"
+    },
+    {
+      "key": "details",
+      "label": "Details"
+    }
+  ],
+  "overview": {
+    "stats": [
+      {
+        "label": "Played",
+        "value": "3.2h",
+        "tone": "plain"
+      },
+      {
+        "label": "Left for you",
+        "value": "~11.8h",
+        "tone": "plain"
+      },
+      {
+        "label": "Done around",
+        "value": "8 Oct",
+        "tone": "good"
+      }
+    ],
+    "bar": {
+      "segments": [
+        {
+          "label": "Steam",
+          "width": 0.10592519033432639,
+          "colour_key": "copy_0"
+        }
+      ],
+      "marks": [
+        {
+          "name": "Main story",
+          "hours_label": "15h",
+          "at": 0.4965243296921549,
+          "colour_key": "main"
+        },
+        {
+          "name": "With extras",
+          "hours_label": "21h",
+          "at": 0.6951340615690169,
+          "colour_key": "extras"
+        },
+        {
+          "name": "100%",
+          "hours_label": "28.5h",
+          "at": 0.9433962264150944,
+          "colour_key": "full"
+        }
+      ]
+    },
+    "sentence": [
+      {
+        "text": "Expect ",
+        "mono": false
+      },
+      {
+        "text": "12.8h",
+        "mono": true
+      },
+      {
+        "text": "–",
+        "mono": false
+      },
+      {
+        "text": "18h",
+        "mono": true
+      },
+      {
+        "text": " in total, going by HowLongToBeat's main story.",
+        "mono": false
+      },
+      {
+        "text": " ",
+        "mono": false
+      },
+      {
+        "text": "The date assumes ",
+        "mono": false
+      },
+      {
+        "text": "7h",
+        "mono": true
+      },
+      {
+        "text": " a week on this game, its share of your plan.",
+        "mono": false
+      }
+    ],
+    "plan": {
+      "status_label": "On track · 28 days to spare",
+      "tone": "good",
+      "slots": [
+        {
+          "label": "Auto",
+          "lane": null,
+          "on": true
+        },
+        {
+          "label": "1",
+          "lane": 0,
+          "on": false
+        },
+        {
+          "label": "2",
+          "lane": 1,
+          "on": false
+        }
+      ],
+      "finish_by": "2026-11-05",
+      "finish_by_chips": [
+        {
+          "key": "week",
+          "label": "This week",
+          "date": "2026-09-27"
+        },
+        {
+          "key": "next",
+          "label": "Next week",
+          "date": "2026-10-04"
+        },
+        {
+          "key": "two",
+          "label": "In 2 weeks",
+          "date": "2026-10-11"
+        },
+        {
+          "key": "month",
+          "label": "In a month",
+          "date": "2026-10-26"
+        }
+      ],
+      "week_choices": [
+        {
+          "value": "2026-09-27",
+          "label": "This week · ends Sun 27 Sep"
+        },
+        {
+          "value": "2026-10-04",
+          "label": "Week of 28 Sep · ends Sun 4 Oct"
+        },
+        {
+          "value": "2026-10-11",
+          "label": "Week of 5 Oct · ends Sun 11 Oct"
+        },
+        {
+          "value": "2026-10-18",
+          "label": "Week of 12 Oct · ends Sun 18 Oct"
+        },
+        {
+          "value": "2026-10-25",
+          "label": "Week of 19 Oct · ends Sun 25 Oct"
+        },
+        {
+          "value": "2026-11-01",
+          "label": "Week of 26 Oct · ends Sun 1 Nov"
+        },
+        {
+          "value": "2026-11-08",
+          "label": "Week of 2 Nov · ends Sun 8 Nov"
+        },
+        {
+          "value": "2026-11-15",
+          "label": "Week of 9 Nov · ends Sun 15 Nov"
+        },
+        {
+          "value": "2026-11-22",
+          "label": "Week of 16 Nov · ends Sun 22 Nov"
+        },
+        {
+          "value": "2026-11-29",
+          "label": "Week of 23 Nov · ends Sun 29 Nov"
+        },
+        {
+          "value": "2026-12-06",
+          "label": "Week of 30 Nov · ends Sun 6 Dec"
+        },
+        {
+          "value": "2026-12-13",
+          "label": "Week of 7 Dec · ends Sun 13 Dec"
+        }
+      ],
+      "late": null,
+      "goal": {
+        "active": null,
+        "modes": [
+          {
+            "key": "finish_run",
+            "label": "Finish my run",
+            "on": true
+          },
+          {
+            "key": "new_run",
+            "label": "A new run",
+            "on": false
+          }
+        ],
+        "lengths": [
+          {
+            "key": "main",
+            "label": "Main · 15h",
+            "on": true
+          },
+          {
+            "key": "extras",
+            "label": "+ extras · 21h",
+            "on": false
+          },
+          {
+            "key": "complete",
+            "label": "All · 28.5h",
+            "on": false
+          }
+        ]
+      },
+      "release": {
+        "date_label": "A date",
+        "release_label": "Before a release",
+        "options": [
+          {
+            "appid": "2778800",
+            "name": "Hades II DLC",
+            "date_label": "10 Dec",
+            "when_label": "In 75 days",
+            "verdict": {
+              "label": "63 days to spare",
+              "tone": "good"
+            },
+            "pickable": true
+          },
+          {
+            "appid": "1030300",
+            "name": "Silksong Sea of Sorrow",
+            "date_label": "No date yet",
+            "when_label": "On your wishlist",
+            "verdict": null,
+            "pickable": false
+          },
+          {
+            "appid": "2868840",
+            "name": "Slay the Spire 2",
+            "date_label": "No date yet",
+            "when_label": "On your wishlist",
+            "verdict": null,
+            "pickable": false
+          }
+        ],
+        "chosen": {
+          "appid": "2868840",
+          "name": "Slay the Spire 2",
+          "title": "5 Nov",
+          "date_label": "5 Nov",
+          "sub": "Slay the Spire 2 has no date now",
+          "has_date": false,
+          "track": null,
+          "moved": null
+        }
+      }
+    },
+    "where_hours": null,
+    "achievements": null
+  },
+  "sessions": {
+    "count": 0,
+    "count_label": "0 sessions",
+    "last_line": "Last played 9 days ago",
+    "months": [
+      {
+        "letter": "O",
+        "height": 0.0,
+        "tier": "empty",
+        "tip": "Oct · 0h"
+      },
+      {
+        "letter": "N",
+        "height": 0.0,
+        "tier": "empty",
+        "tip": "Nov · 0h"
+      },
+      {
+        "letter": "D",
+        "height": 0.0,
+        "tier": "empty",
+        "tip": "Dec · 0h"
+      },
+      {
+        "letter": "J",
+        "height": 0.0,
+        "tier": "empty",
+        "tip": "Jan · 0h"
+      },
+      {
+        "letter": "F",
+        "height": 0.0,
+        "tier": "empty",
+        "tip": "Feb · 0h"
+      },
+      {
+        "letter": "M",
+        "height": 0.0,
+        "tier": "empty",
+        "tip": "Mar · 0h"
+      },
+      {
+        "letter": "A",
+        "height": 0.0,
+        "tier": "empty",
+        "tip": "Apr · 0h"
+      },
+      {
+        "letter": "M",
+        "height": 0.0,
+        "tier": "empty",
+        "tip": "May · 0h"
+      },
+      {
+        "letter": "J",
+        "height": 0.0,
+        "tier": "empty",
+        "tip": "Jun · 0h"
+      },
+      {
+        "letter": "J",
+        "height": 0.0,
+        "tier": "empty",
+        "tip": "Jul · 0h"
+      },
+      {
+        "letter": "A",
+        "height": 0.0,
+        "tier": "empty",
+        "tip": "Aug · 0h"
+      },
+      {
+        "letter": "S",
+        "height": 0.0,
+        "tier": "empty",
+        "tip": "Sep · 0h"
+      }
+    ],
+    "recent": [],
+    "days": [],
+    "more_label": null,
+    "busiest_month": null,
+    "earlier_label": null,
+    "fix": {
+      "modes": [
+        {
+          "id": "before",
+          "label": "Before Moth",
+          "note": "Hours you played before Moth was watching, like 600h of a game you started years ago. They add to this game's total, not to any month or year."
+        },
+        {
+          "id": "session",
+          "label": "A missed session",
+          "note": "Play Moth didn't see. It counts toward that day's month and year, like a recorded session."
+        }
+      ],
+      "value": 3.2,
+      "step": 0.5,
+      "can_step_down": true,
+      "has_adjustment": false,
+      "tracked_hours": 3.2,
+      "note": "Tracked by Moth. Fix it if a store missed time."
+    }
+  },
+  "achievements": null,
+  "details": {
+    "sections": {
+      "computer": {
+        "installed": true,
+        "summary": "Installed · Steam · Pentiment",
+        "store": "Steam",
+        "launcher": "Steam",
+        "folder": "Pentiment",
+        "size_label": null
+      },
+      "copies": {
+        "count_label": "1 copy",
+        "rows": [
+          {
+            "appid": "1205520",
+            "store": "Steam",
+            "hours": 3.2,
+            "hours_label": "3.2h",
+            "ownership": "digital",
+            "ownership_label": "Digital",
+            "ownership_icon": "download-simple",
+            "role_label": ""
+          }
+        ],
+        "options": [
+          {
+            "key": "digital",
+            "label": "Digital",
+            "icon": "download-simple"
+          },
+          {
+            "key": "physical",
+            "label": "Physical",
+            "icon": "disc"
+          },
+          {
+            "key": "game_pass",
+            "label": "Game Pass",
+            "icon": "xbox-logo"
+          },
+          {
+            "key": "ps_plus",
+            "label": "PS Plus",
+            "icon": "playstation-logo"
+          },
+          {
+            "key": "borrowed",
+            "label": "Borrowed",
+            "icon": "hand-arrow-down"
+          }
+        ],
+        "merged_line": null,
+        "can_split": false,
+        "can_add_copy": true
+      },
+      "about": {
+        "source_label": null,
+        "rows": [
+          {
+            "label": "Genres",
+            "value": "Adventure, RPG"
+          }
+        ],
+        "empty_line": null,
+        "can_look_up": true
+      },
+      "in_moth": {
+        "cover_appid": "1205520",
+        "can_change_cover": true
+      }
+    },
+    "ownership": [
+      {
+        "key": "digital",
+        "label": "Digital",
+        "icon": "download-simple",
+        "on": true
+      },
+      {
+        "key": "physical",
+        "label": "Physical",
+        "icon": "disc",
+        "on": false
+      },
+      {
+        "key": "game_pass",
+        "label": "Game Pass",
+        "icon": "xbox-logo",
+        "on": false
+      },
+      {
+        "key": "ps_plus",
+        "label": "PS Plus",
+        "icon": "playstation-logo",
+        "on": false
+      },
+      {
+        "key": "borrowed",
+        "label": "Borrowed",
+        "icon": "hand-arrow-down",
+        "on": false
+      }
+    ],
+    "kind": {
+      "label": "Game",
+      "note": "Moth counts this as a game.",
+      "includes": null,
+      "actions": [
+        {
+          "label": "Not a game",
+          "choice": "not_game"
+        }
+      ]
+    },
+    "ownership_note": null,
+    "install_line": "Installed · Steam · Pentiment",
+    "wishlist_line": null,
+    "rows": [
+      {
+        "label": "Developer",
+        "value": "—"
+      },
+      {
+        "label": "Released",
+        "value": "—"
+      },
+      {
+        "label": "Genres",
+        "value": "Adventure, RPG"
+      },
+      {
+        "label": "Critics",
+        "value": "—"
+      },
+      {
+        "label": "Latest update",
+        "value": "—"
+      }
+    ],
+    "source_line": "Times from HowLongToBeat."
+  }
+}

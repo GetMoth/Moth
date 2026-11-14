@@ -1,0 +1,161 @@
+{
+  "heading": "يحتاج قرارك",
+  "intro": "سجّل جهازان اللحظة نفسها. اختر ما تريد إبقاءه.",
+  "done": "تم. سيصل هذا إلى الجهازين.",
+  "empty": "لا شيء يحتاج قرارك.",
+  "rows": [
+    {
+      "key": "da:9|db:14|dc:2",
+      "title": "جلسة · Hollow Knight · 17 أكتوبر، 20:00",
+      "covers": [
+        "367520"
+      ],
+      "sides": [
+        {
+          "event_id": "da:9",
+          "device": "Mira's PC",
+          "appid": "367520",
+          "game": "Hollow Knight",
+          "length": "1 س"
+        },
+        {
+          "event_id": "db:14",
+          "device": "Mira's phone",
+          "appid": "367520",
+          "game": "Hollow Knight",
+          "length": "1 س"
+        },
+        {
+          "event_id": "dc:2",
+          "device": "Steam Deck",
+          "appid": "367520",
+          "game": "Hollow Knight",
+          "length": "58 د"
+        }
+      ],
+      "chip": "المقترح: إبقاء الاثنين",
+      "suggest_merge": false,
+      "diff": "⁨Mira's PC⁩ يقول: ⁨1 س⁩، ⁨Mira's phone⁩ يقول: ⁨1 س⁩، ⁨Steam Deck⁩ يقول: ⁨58 د⁩.",
+      "keeps": "يُبقي الدمج ⁨1 س⁩ من ⁨Mira's PC⁩ ويحذف الاثنين الآخرين.",
+      "can_merge": true,
+      "merge_label": "دمج الكل في واحد",
+      "keep_label": "إبقاء الكل",
+      "remove": null,
+      "offline": null
+    },
+    {
+      "key": "da:8|db:13",
+      "title": "جلسة · 16 أكتوبر، 19:30",
+      "covers": [
+        "2379780",
+        "504230"
+      ],
+      "sides": [
+        {
+          "event_id": "da:8",
+          "device": "Mira's PC",
+          "appid": "2379780",
+          "game": "Balatro",
+          "length": "45 د"
+        },
+        {
+          "event_id": "db:13",
+          "device": "Mira's phone",
+          "appid": "504230",
+          "game": "Celeste",
+          "length": "50 د"
+        }
+      ],
+      "chip": null,
+      "suggest_merge": false,
+      "diff": "⁨Mira's PC⁩ يقول: ⁨Balatro⁩، ⁨Mira's phone⁩ يقول: ⁨Celeste⁩.",
+      "keeps": "لا يمكن دمج ألعاب مختلفة.",
+      "can_merge": false,
+      "merge_label": "دمج في جلسة واحدة",
+      "keep_label": "إبقاء الاثنين",
+      "remove": {
+        "label": "إزالة واحد",
+        "title": "أي جلسة تريد إزالتها؟",
+        "note": "إذا لعب شخص آخر على أحد هذين الجهازين، فأزل جلسته. تُحذف من كل الأجهزة.",
+        "options": [
+          {
+            "event_id": "da:8",
+            "device": "Mira's PC",
+            "text": "Balatro · 45 د"
+          },
+          {
+            "event_id": "db:13",
+            "device": "Mira's phone",
+            "text": "Celeste · 50 د"
+          }
+        ]
+      },
+      "offline": null
+    },
+    {
+      "key": "da:7|db:12",
+      "title": "جلسة · Silksong · 15 أكتوبر، 21:00",
+      "covers": [
+        "1030300"
+      ],
+      "sides": [
+        {
+          "event_id": "da:7",
+          "device": "Mira's PC",
+          "appid": "1030300",
+          "game": "Silksong",
+          "length": "40 د"
+        },
+        {
+          "event_id": "db:12",
+          "device": "Mira's phone",
+          "appid": "1030300",
+          "game": "Silksong",
+          "length": "2 س 10 د"
+        }
+      ],
+      "chip": "المقترح: إبقاء الاثنين",
+      "suggest_merge": false,
+      "diff": "⁨Mira's PC⁩ يقول: ⁨40 د⁩، ⁨Mira's phone⁩ يقول: ⁨2 س 10 د⁩.",
+      "keeps": "يُبقي الدمج ⁨40 د⁩ من ⁨Mira's PC⁩.",
+      "can_merge": true,
+      "merge_label": "دمج في جلسة واحدة",
+      "keep_label": "إبقاء الاثنين",
+      "remove": null,
+      "offline": null
+    },
+    {
+      "key": "da:4|db:9",
+      "title": "جلسة · Hades · 14 أكتوبر، 21:02",
+      "covers": [
+        "1145360"
+      ],
+      "sides": [
+        {
+          "event_id": "da:4",
+          "device": "Mira's PC",
+          "appid": "1145360",
+          "game": "Hades",
+          "length": "1 س 20 د"
+        },
+        {
+          "event_id": "db:9",
+          "device": "Mira's phone",
+          "appid": "1145360",
+          "game": "Hades",
+          "length": "1 س 5 د"
+        }
+      ],
+      "chip": "المقترح: إبقاء الاثنين",
+      "suggest_merge": false,
+      "diff": "⁨Mira's PC⁩ يقول: ⁨1 س 20 د⁩، ⁨Mira's phone⁩ يقول: ⁨1 س 5 د⁩.",
+      "keeps": "يُبقي الدمج ⁨1 س 20 د⁩ من ⁨Mira's PC⁩.",
+      "can_merge": true,
+      "merge_label": "دمج في جلسة واحدة",
+      "keep_label": "إبقاء الاثنين",
+      "remove": null,
+      "offline": null
+    }
+  ],
+  "merge_all": null
+}

@@ -1,0 +1,41 @@
+{
+  "title": "Mitä pelaat?",
+  "body": "Moth pitää ajastimen käynnissä ja siirtää tämän session valitsemallesi pelille.",
+  "current": {
+    "appid": "1030300",
+    "name": "Hollow Knight: Silksong",
+    "label": "Tallennetaan nyt"
+  },
+  "candidates": [
+    {
+      "appid": "2379780",
+      "name": "Balatro",
+      "meta": "Steam · eilen"
+    },
+    {
+      "appid": "local:zenless-zone-zero",
+      "name": "Zenless Zone Zero",
+      "meta": "Local · 2 päivää sitten"
+    },
+    {
+      "appid": "753640",
+      "name": "Outer Wilds",
+      "meta": "Steam · 3 päivää sitten"
+    },
+    {
+      "appid": "1205520",
+      "name": "Pentiment",
+      "meta": "Steam · 9 päivää sitten"
+    },
+    {
+      "appid": "646570",
+      "name": "Slay the Spire",
+      "meta": "Steam · 11 päivää sitten"
+    },
+    {
+      "appid": "413150",
+      "name": "Stardew Valley",
+      "meta": "Steam · 14 päivää sitten"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "items": [
+    {
+      "id": "/home/mira/Games/Heroic/Tunic",
+      "name": "Tunic",
+      "title": "A Moth azt látta, hogy a(z) Tunic 2 ó 5 p ideje fut. Melyik játék ez?",
+      "sub": "Itt található: /home/mira/Games/Heroic/Tunic",
+      "add_label": "Hozzáad",
+      "ignore_label": "Mellőzés"
+    },
+    {
+      "id": "/home/mira/Games/Itch/Unpacking",
+      "name": "Unpacking",
+      "title": "A Moth azt látta, hogy a(z) Unpacking 35 p ideje fut. Melyik játék ez?",
+      "sub": "Itt található: /home/mira/Games/Itch/Unpacking",
+      "add_label": "Hozzáad",
+      "ignore_label": "Mellőzés"
+    }
+  ]
+}

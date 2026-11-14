@@ -1,0 +1,49 @@
+{
+  "title": "Same game as…",
+  "body": "Pick the game Hollow Knight: Silksong is another copy of. Their hours and sessions will be counted together.",
+  "placeholder": "Search your games",
+  "empty_text": "No game matches “a”.",
+  "confirm_label": "Same game",
+  "results": [
+    {
+      "appid": "813230",
+      "name": "Animal Well",
+      "meta": "Steam"
+    },
+    {
+      "appid": "2379780",
+      "name": "Balatro",
+      "meta": "Steam"
+    },
+    {
+      "appid": "1086940",
+      "name": "Baldur's Gate 3",
+      "meta": "Steam"
+    },
+    {
+      "appid": "1868140",
+      "name": "Dave the Diver",
+      "meta": "Steam · Local"
+    },
+    {
+      "appid": "588650",
+      "name": "Dead Cells",
+      "meta": "Steam"
+    },
+    {
+      "appid": "548430",
+      "name": "Deep Rock Galactic",
+      "meta": "Steam"
+    },
+    {
+      "appid": "1145360",
+      "name": "Hades",
+      "meta": "Steam · GOG"
+    },
+    {
+      "appid": "653530",
+      "name": "Return of the Obra Dinn",
+      "meta": "Steam"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "title": "Add a game",
+  "body": "Search by name, or add your own.",
+  "placeholder": "Game name",
+  "query": "",
+  "hits": [],
+  "manual_name": null,
+  "add_label": "Add to Library",
+  "wishlist_label": "Add to wishlist",
+  "blocked": null,
+  "location_hint": "Optional: where it lives, so Moth can record it.",
+  "folder_label": "Choose folder…",
+  "program_label": "Choose program…",
+  "clear_label": "Clear",
+  "scan": {
+    "label": "Scan games automatically",
+    "scanning_label": "Scanning…",
+    "phone_sub": "Finds games installed on this phone",
+    "pc_sub": "Looks through this PC and your game folders",
+    "divider": "or add one by name",
+    "empty_title": "Nothing new on this phone",
+    "empty_sub": "The games Moth can see are already in your Library.",
+    "no_access_title": "Moth can't see your apps yet",
+    "no_access_sub": "Allow usage access in Settings, under Tracking.",
+    "again_label": "Scan again"
+  }
+}

@@ -1,0 +1,2131 @@
+{
+  "title": "設定",
+  "nav": [
+    {
+      "id": "profile",
+      "title": "プロフィール",
+      "icon": "user-circle",
+      "sections": [
+        "profile"
+      ],
+      "alert": null
+    },
+    {
+      "id": "stores",
+      "title": "ストア",
+      "icon": "storefront",
+      "sections": [
+        "stores"
+      ],
+      "alert": null
+    },
+    {
+      "id": "devices",
+      "title": "デバイス",
+      "icon": "devices",
+      "sections": [
+        "devices"
+      ],
+      "alert": null
+    },
+    {
+      "id": "tracking",
+      "title": "トラッキング",
+      "icon": "record",
+      "sections": [
+        "tracking"
+      ],
+      "alert": null
+    },
+    {
+      "id": "display",
+      "title": "表示",
+      "icon": "monitor",
+      "sections": [
+        "display",
+        "week"
+      ],
+      "alert": null
+    },
+    {
+      "id": "notifications",
+      "title": "通知",
+      "icon": "bell",
+      "sections": [
+        "notifications"
+      ],
+      "alert": null
+    },
+    {
+      "id": "privacy",
+      "title": "プライバシー",
+      "icon": "lock-simple",
+      "sections": [
+        "privacy",
+        "share"
+      ],
+      "alert": null
+    },
+    {
+      "id": "data",
+      "title": "あなたのデータ",
+      "icon": "database",
+      "sections": [
+        "data",
+        "keeps"
+      ],
+      "alert": null
+    },
+    {
+      "id": "help",
+      "title": "ヘルプと概要",
+      "icon": "question",
+      "sections": [
+        "help",
+        "about"
+      ],
+      "alert": null
+    }
+  ],
+  "subtitle": "変更は自動的に保存されます。",
+  "banner": null,
+  "stores": {
+    "head": {
+      "id": "stores",
+      "title": "ストア",
+      "description": "接続したストアからライブラリとプレイ履歴を取り込みます。"
+    },
+    "status": {
+      "ok": true,
+      "title": "すべて最新です",
+      "sub": "2 個のストア に接続しました",
+      "review": null,
+      "sync_all": "すべてのストアを再読み込み",
+      "cancel": "キャンセル",
+      "sync_all_off": null,
+      "sync_command": "すべてのストアを再読み込み",
+      "cancel_command": "再読み込みをキャンセル"
+    },
+    "rows": [
+      {
+        "id": "steam",
+        "name": "Steam",
+        "initial": "S",
+        "sub": "902本 · today を再読み込みしました",
+        "connected": true,
+        "by_hand": false,
+        "health": {
+          "label": "最新です",
+          "tone": "good"
+        },
+        "connect_flow": "steam_keys",
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [
+          {
+            "kind": "sync",
+            "label": "Steam を再読み込み"
+          },
+          {
+            "kind": "change_key",
+            "label": "キーを変更"
+          },
+          {
+            "kind": "disconnect",
+            "label": "切断"
+          }
+        ],
+        "experimental": false,
+        "off": false,
+        "line": {
+          "state": "connected",
+          "icon": "check-circle",
+          "tone": "good",
+          "text": "902本 · 再読み込み たった今",
+          "action": null,
+          "sync_now": false,
+          "why": null,
+          "inbox": null
+        },
+        "account": null,
+        "key_field": {
+          "label": "Steam Web API キー",
+          "tag": "任意",
+          "placeholder": "キーを貼り付け",
+          "save_label": "キーを保存",
+          "hint": "より正確なプレイ時間と実績を取得できます。システムのキーリングに保存され、同期されません。",
+          "link_label": "Steam からキーを取得",
+          "link_url": "https://steamcommunity.com/dev/apikey",
+          "profile_name": null,
+          "saved": false
+        }
+      },
+      {
+        "id": "gog",
+        "name": "GOG",
+        "initial": "G",
+        "sub": "94本 · today を再読み込みしました",
+        "connected": true,
+        "by_hand": false,
+        "health": {
+          "label": "最新です",
+          "tone": "good"
+        },
+        "connect_flow": "login_window",
+        "code_dialog": {
+          "title": "GOGを接続",
+          "step_open": "1. このアドレスをブラウザーで開いて、GOGにサインインします。",
+          "address_aria": "GOGのサインインアドレス",
+          "open_label": "サインインページを開く",
+          "step_paste": "2. コードか、表示されたページのアドレス全体を、ここに貼り付けます。",
+          "code_label": "コード",
+          "cancel": "キャンセル",
+          "connect": "接続"
+        },
+        "login_window": {
+          "title": "GOGを接続",
+          "waiting": "GOGのログインを待っています…",
+          "hint": "開いたウィンドウでサインインしてください。完了するとMothが自動で認識します。",
+          "cancel": "キャンセル",
+          "fallback": "サインインできませんか？ 代わりにコードを貼り付けてください"
+        },
+        "actions": [
+          {
+            "kind": "sync",
+            "label": "GOG を再読み込み"
+          },
+          {
+            "kind": "turn_off",
+            "label": "再読み込みを停止"
+          },
+          {
+            "kind": "disconnect",
+            "label": "切断"
+          }
+        ],
+        "experimental": true,
+        "off": false,
+        "line": {
+          "state": "connected",
+          "icon": "check-circle",
+          "tone": "good",
+          "text": "94本 · 再読み込み たった今",
+          "action": null,
+          "sync_now": false,
+          "why": null,
+          "inbox": null
+        },
+        "account": null,
+        "key_field": null
+      },
+      {
+        "id": "xbox",
+        "name": "Xbox",
+        "initial": "X",
+        "sub": "未接続 · OpenXBL 経由のゲームと実績",
+        "connected": false,
+        "by_hand": false,
+        "health": null,
+        "connect_flow": "api_key",
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [
+          {
+            "kind": "connect",
+            "label": "接続"
+          }
+        ],
+        "experimental": false,
+        "off": false,
+        "line": {
+          "state": "not_connected",
+          "icon": null,
+          "tone": "plain",
+          "text": "未接続",
+          "action": null,
+          "sync_now": false,
+          "why": null,
+          "inbox": null
+        },
+        "account": null,
+        "key_field": null
+      },
+      {
+        "id": "playstation",
+        "name": "PlayStation",
+        "initial": "P",
+        "sub": "手動で記録 · Sony にはライブラリ用の API がありません",
+        "connected": false,
+        "by_hand": true,
+        "health": null,
+        "connect_flow": null,
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [],
+        "experimental": false,
+        "off": false,
+        "line": null,
+        "account": null,
+        "key_field": null
+      },
+      {
+        "id": "epic",
+        "name": "Epic",
+        "initial": "E",
+        "sub": "未接続",
+        "connected": false,
+        "by_hand": false,
+        "health": null,
+        "connect_flow": "login_window",
+        "code_dialog": {
+          "title": "Epicを接続",
+          "step_open": "1. このアドレスをブラウザーで開いて、Epicにサインインします。",
+          "address_aria": "Epicのサインインアドレス",
+          "open_label": "サインインページを開く",
+          "step_paste": "2. コードか、表示されたページのテキスト全体をコピーして、ここに貼り付けます。",
+          "code_label": "コード",
+          "cancel": "キャンセル",
+          "connect": "接続"
+        },
+        "login_window": {
+          "title": "Epicを接続",
+          "waiting": "Epicのログインを待っています…",
+          "hint": "開いたウィンドウでサインインしてください。完了するとMothが自動で認識します。",
+          "cancel": "キャンセル",
+          "fallback": "サインインできませんか？ 代わりにコードを貼り付けてください"
+        },
+        "actions": [
+          {
+            "kind": "connect",
+            "label": "接続"
+          }
+        ],
+        "experimental": true,
+        "off": false,
+        "line": {
+          "state": "not_connected",
+          "icon": null,
+          "tone": "plain",
+          "text": "未接続",
+          "action": null,
+          "sync_now": false,
+          "why": null,
+          "inbox": null
+        },
+        "account": null,
+        "key_field": null
+      },
+      {
+        "id": "nintendo",
+        "name": "Nintendo",
+        "initial": "N",
+        "sub": "手動で記録 · Nintendo にはプレイ履歴の API がありません",
+        "connected": false,
+        "by_hand": true,
+        "health": null,
+        "connect_flow": null,
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [],
+        "experimental": false,
+        "off": false,
+        "line": null,
+        "account": null,
+        "key_field": null
+      },
+      {
+        "id": "battlenet",
+        "name": "Battle.net",
+        "initial": "B",
+        "sub": "手動で記録 · Blizzard には公開ライブラリ API がありません",
+        "connected": false,
+        "by_hand": true,
+        "health": null,
+        "connect_flow": null,
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [],
+        "experimental": false,
+        "off": false,
+        "line": null,
+        "account": null,
+        "key_field": null
+      },
+      {
+        "id": "ea",
+        "name": "EA app",
+        "initial": "E",
+        "sub": "手動で記録 · EA には公開ライブラリ API がありません",
+        "connected": false,
+        "by_hand": true,
+        "health": null,
+        "connect_flow": null,
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [],
+        "experimental": false,
+        "off": false,
+        "line": null,
+        "account": null,
+        "key_field": null
+      },
+      {
+        "id": "ubisoft",
+        "name": "Ubisoft Connect",
+        "initial": "U",
+        "sub": "手動で記録 · Ubisoft には公開ライブラリ API がありません",
+        "connected": false,
+        "by_hand": true,
+        "health": null,
+        "connect_flow": null,
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [],
+        "experimental": false,
+        "off": false,
+        "line": null,
+        "account": null,
+        "key_field": null
+      },
+      {
+        "id": "amazon",
+        "name": "Amazon Games",
+        "initial": "A",
+        "sub": "手動で記録 · Amazon Games には公開ライブラリ API がありません",
+        "connected": false,
+        "by_hand": true,
+        "health": null,
+        "connect_flow": null,
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [],
+        "experimental": false,
+        "off": false,
+        "line": null,
+        "account": null,
+        "key_field": null
+      },
+      {
+        "id": "itch",
+        "name": "itch.io",
+        "initial": "i",
+        "sub": "未接続 · 所有ゲームのみ、プレイ時間なし",
+        "connected": false,
+        "by_hand": false,
+        "health": null,
+        "connect_flow": "api_key",
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [
+          {
+            "kind": "connect",
+            "label": "接続"
+          }
+        ],
+        "experimental": false,
+        "off": false,
+        "line": {
+          "state": "not_connected",
+          "icon": null,
+          "tone": "plain",
+          "text": "未接続",
+          "action": null,
+          "sync_now": false,
+          "why": null,
+          "inbox": null
+        },
+        "account": null,
+        "key_field": null
+      },
+      {
+        "id": "humble",
+        "name": "Humble",
+        "initial": "H",
+        "sub": "手動で記録 · Humble にはライブラリ用の API がありません",
+        "connected": false,
+        "by_hand": true,
+        "health": null,
+        "connect_flow": null,
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [],
+        "experimental": false,
+        "off": false,
+        "line": null,
+        "account": null,
+        "key_field": null
+      },
+      {
+        "id": "riot",
+        "name": "Riot",
+        "initial": "R",
+        "sub": "手動で記録 · Riot にはライブラリ用の API がありません",
+        "connected": false,
+        "by_hand": true,
+        "health": null,
+        "connect_flow": null,
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [],
+        "experimental": false,
+        "off": false,
+        "line": null,
+        "account": null,
+        "key_field": null
+      },
+      {
+        "id": "googleplay",
+        "name": "Google Play",
+        "initial": "G",
+        "sub": "手動で記録 · Google Play にはライブラリ API がありません",
+        "connected": false,
+        "by_hand": true,
+        "health": null,
+        "connect_flow": null,
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [],
+        "experimental": false,
+        "off": false,
+        "line": null,
+        "account": null,
+        "key_field": null
+      },
+      {
+        "id": "applearcade",
+        "name": "Apple Arcade",
+        "initial": "A",
+        "sub": "手動で記録 · Apple はプレイ履歴を共有しません。iOS の Moth ウィジェットも使えます",
+        "connected": false,
+        "by_hand": true,
+        "health": null,
+        "connect_flow": null,
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [],
+        "experimental": false,
+        "off": false,
+        "line": null,
+        "account": null,
+        "key_field": null
+      },
+      {
+        "id": "quest",
+        "name": "Meta Quest",
+        "initial": "M",
+        "sub": "手動で記録 · Meta にはライブラリやプレイ時間の API がありません",
+        "connected": false,
+        "by_hand": true,
+        "health": null,
+        "connect_flow": null,
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [],
+        "experimental": false,
+        "off": false,
+        "line": null,
+        "account": null,
+        "key_field": null
+      }
+    ],
+    "by_hand_line": {
+      "title": "手動で記録",
+      "names": "PlayStation, Nintendo, Battle.net ほか 8 件",
+      "sub": "これらのストアには API がありません。「逃した時間を記録」でプレイを記録してください。",
+      "show": "表示",
+      "hide": "隠す"
+    }
+  },
+  "devices": {
+    "head": {
+      "id": "devices",
+      "title": "デバイス",
+      "description": "Moth はデバイスをまたいで、ゲームごとにプレイ時間を合算します。"
+    },
+    "status": {
+      "title": "デバイスの時計がずれています",
+      "sub": "Moth は、時計が一致するまで最新のプレイを保留します。",
+      "open_label": "同期の状況を開く",
+      "ok": false
+    },
+    "rows": [
+      {
+        "id": "this",
+        "name": "Mira's PC",
+        "icon": "desktop",
+        "sub": "ゲームの起動時に記録します",
+        "label": "このデバイス",
+        "inert": false,
+        "clock_hint": null
+      },
+      {
+        "id": "peer0",
+        "name": "Mira's phone",
+        "icon": "device-mobile",
+        "sub": "最終同期：2 分前",
+        "label": "",
+        "inert": false,
+        "clock_hint": {
+          "text": "この時計は約 8 分 進んでいます。",
+          "fix_label": "直し方",
+          "fix": "設定、システム、日付と時刻の順に開き、「時刻を自動設定」をオンにしてください。"
+        }
+      },
+      {
+        "id": "peer1",
+        "name": "Steam Deck",
+        "icon": "game-controller",
+        "sub": "最終同期：2 時間前",
+        "label": "",
+        "inert": false,
+        "clock_hint": null
+      }
+    ],
+    "decisions": "2 件の判断が必要です",
+    "pair_label": "デバイスをペアにする",
+    "sync_title": "同期"
+  },
+  "groups": [
+    {
+      "id": "tracking",
+      "title": "トラッキング",
+      "rows": [
+        {
+          "key": "detect_games",
+          "label": "ゲームを自動検出",
+          "sub": "接続したストアのゲームが始まったときに記録します。",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "オフ",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "オン",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": true
+        },
+        {
+          "key": "idle_minutes",
+          "label": "アイドル時に記録を停止",
+          "sub": "この時間入力がないと、セッションを終了します。",
+          "kind": "segments",
+          "options": [
+            {
+              "value": "15",
+              "label": "15分",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "30",
+              "label": "30分",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "45",
+              "label": "45分",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "60",
+              "label": "60分",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": true
+        },
+        {
+          "key": "start_at_login",
+          "label": "ログイン時に Moth を起動",
+          "sub": "トレイで開くため、最初のゲームも記録されます。",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "オフ",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "オン",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": true
+        },
+        {
+          "key": "track_other_accounts",
+          "label": "他のアカウントで起動したゲームも記録",
+          "sub": "共有コンピューター向けです。オフの場合、ゲームフォルダーにあるそれらのゲームは「要確認」で待機します。",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "オフ",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "オン",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "allow_manual_sessions",
+          "label": "手動セッションを許可",
+          "sub": "Moth が把握できないコンソールや携帯機でのプレイ向けです。",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "オフ",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "オン",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "auto_sync",
+          "label": "ストアを自動で再読み込み",
+          "sub": "Moth の実行中、数時間ごとです。",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "オフ",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "オン",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "sync_achievements",
+          "label": "実績を表示",
+          "sub": "共有しているストアから、解除済みの実績を表示します。",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "オフ",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "オン",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "check_store_hours",
+          "label": "ストアの営業時間を確認",
+          "sub": "Moth と各ストアを比較し、見つからなかったものを追加する前に確認します。",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "オフ",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "オン",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "card_housekeeping",
+          "label": "ゲームカードのフォルダーとアンインストール",
+          "sub": "ゲームのフォルダーを開くか、ランチャーからアンインストールします。",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "オフ",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "オン",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        }
+      ]
+    },
+    {
+      "id": "display",
+      "title": "表示",
+      "rows": [
+        {
+          "key": "language",
+          "label": "言語",
+          "sub": "メニュー、日付、数値。ゲーム名はストアの表記のままです。",
+          "kind": "list",
+          "options": [
+            {
+              "value": "auto",
+              "label": "このデバイスと同じ",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "en",
+              "label": "English",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "de",
+              "label": "Deutsch",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "fr",
+              "label": "Français",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "es",
+              "label": "Español",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "pt",
+              "label": "Português",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "it",
+              "label": "Italiano",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "nl",
+              "label": "Nederlands",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "pl",
+              "label": "Polski",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "cs",
+              "label": "Čeština",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "sv",
+              "label": "Svenska",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "nb",
+              "label": "Norsk",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "da",
+              "label": "Dansk",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "fi",
+              "label": "Suomi",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "tr",
+              "label": "Türkçe",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "ru",
+              "label": "Русский",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "uk",
+              "label": "Українська",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "sr",
+              "label": "Srpski",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "ja",
+              "label": "日本語",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "ko",
+              "label": "한국어",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "zh",
+              "label": "简体中文",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "ar",
+              "label": "العربية",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "he",
+              "label": "עברית",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "id",
+              "label": "Bahasa Indonesia",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "vi",
+              "label": "Tiếng Việt",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "hu",
+              "label": "Magyar",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "lv",
+              "label": "Latviešu",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "et",
+              "label": "Eesti",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": true
+        },
+        {
+          "key": "theme",
+          "label": "テーマ",
+          "sub": "アプリ全体の色を変えます。どの色の意味も変わりません。",
+          "kind": "cards",
+          "options": [
+            {
+              "value": "night",
+              "label": "夜",
+              "on": true,
+              "hint": "デフォルト：バイオレットの夜とアンバーのランプ",
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "void",
+              "label": "Void",
+              "on": false,
+              "hint": "ランプは消えました：漆黒の宇宙、銀色の星明かり、ライブ中のものを示す赤い光がひとつ。OLED のスマートフォンやテレビでバッテリーを節約します",
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "arctic",
+              "label": "Arctic",
+              "on": false,
+              "hint": "ランプは凍りつきました：白い氷、コバルト、オーロラの光、プレイ中のゲームに広がる霜",
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "sweetheart",
+              "label": "Sweetheart",
+              "on": false,
+              "hint": "砂糖とハート：ブラッシュピンク、ラズベリーの光、プレイ中のゲームを包むグリッター",
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "christmas",
+              "label": "Christmas",
+              "on": false,
+              "hint": "クリスマスイブ：パインのグリーン、クランベリー、ゴールド、プレイ中のゲームを囲むイルミネーション",
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": true
+        },
+        {
+          "key": "screen",
+          "label": "画面",
+          "sub": "自動ではコンソールとスマートテレビで TV レイアウトを使います。",
+          "kind": "segments",
+          "options": [
+            {
+              "value": "auto",
+              "label": "自動",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "desktop",
+              "label": "デスクトップ",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "tv",
+              "label": "TV",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": true
+        },
+        {
+          "key": "text_scale",
+          "label": "文字サイズ",
+          "sub": "文字とコントロールを大きくします。",
+          "kind": "segments",
+          "options": [
+            {
+              "value": "1",
+              "label": "デフォルト",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "1.12",
+              "label": "大",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "1.25",
+              "label": "さらに大",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": true
+        },
+        {
+          "key": "high_contrast",
+          "label": "ハイコントラスト",
+          "sub": "グレーの文字を明るくし、区切り線を強くします。",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "オフ",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "オン",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "effects",
+          "label": "エフェクト",
+          "sub": "輝き、パーティクル、動く光です。Moth の動作が重いときや Deck のバッテリー駆動時は、自動で控えめになります。",
+          "kind": "segments",
+          "options": [
+            {
+              "value": "auto",
+              "label": "自動",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "full",
+              "label": "フル",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "balanced",
+              "label": "バランス",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "lite",
+              "label": "ライト",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": true
+        },
+        {
+          "key": "button_prompts",
+          "label": "ボタンの表示",
+          "sub": "自動では接続中のコントローラーに合わせます。",
+          "kind": "segments",
+          "options": [
+            {
+              "value": "auto",
+              "label": "自動",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "xbox",
+              "label": "Xbox",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "playstation",
+              "label": "PlayStation",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "deck",
+              "label": "Steam Deck",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "switch",
+              "label": "切り替え",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": true
+        },
+        {
+          "key": "reduce_motion",
+          "label": "モーションを減らす",
+          "sub": "切り替えを穏やかにし、漂う光を止めます。",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "オフ",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "オン",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": true
+        },
+        {
+          "key": "show_covers",
+          "label": "ゲームのカバーを表示",
+          "sub": "オフにすると、テキストのみで高速なライブラリになります。",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "オフ",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "オン",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "lit_by_play",
+          "label": "プレイで点灯",
+          "sub": "プレイするとカバーが明るくなり、遊ばなくなると暗くなります。",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "オフ",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "オン",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        }
+      ]
+    },
+    {
+      "id": "week",
+      "title": "あなたの週",
+      "rows": [
+        {
+          "key": "week_start",
+          "label": "週の始まり",
+          "sub": "今夜と年間まとめに反映されます。",
+          "kind": "segments",
+          "options": [
+            {
+              "value": "monday",
+              "label": "月曜日",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "sunday",
+              "label": "日曜日",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "weekly_goal",
+          "label": "週の目標",
+          "sub": "クリア日の推定に使われます。",
+          "kind": "segments",
+          "options": [
+            {
+              "value": "7",
+              "label": "7時間",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "10",
+              "label": "10時間",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "14",
+              "label": "14時間",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "20",
+              "label": "20時間",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "30",
+              "label": "30時間",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "goals_and_streaks",
+          "label": "目標と連続記録",
+          "sub": "週間の目標と夜の連続記録を表示します。",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "オフ",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "オン",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        }
+      ]
+    },
+    {
+      "id": "notifications",
+      "title": "通知",
+      "rows": [
+        {
+          "key": "notify_release_alerts",
+          "label": "発売アラート",
+          "sub": "ウォッチ中のゲームの発売前日にお知らせします。",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "オフ",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "オン",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "notify_times_up",
+          "label": "時間切れ",
+          "sub": "今夜で選んだ時間をプレイしたら、静かに 1 件お知らせします。",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "オフ",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "オン",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "notify_recording",
+          "label": "記録メモ",
+          "sub": "スマートフォンで、ここまたはペアリング済みのデバイスでゲームを記録している間、控えめな 1 行を表示します。",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "オフ",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "オン",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "notify_sunday_recap",
+          "label": "日曜日のまとめ",
+          "sub": "日曜日の夜に、1 週間を短く振り返ります。",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "オフ",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "オン",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "notify_free_nights",
+          "label": "フリーナイトのリマインダー",
+          "sub": "お尋ねになった夜に、いつも始める時刻にお知らせします。",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "オフ",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "オン",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "notify_store_mismatches",
+          "label": "ストアの不一致",
+          "sub": "ストアが、Moth が記録していないプレイ時間を報告したとき。",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "オフ",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "オン",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        }
+      ]
+    },
+    {
+      "id": "privacy",
+      "title": "プライバシー",
+      "rows": [
+        {
+          "key": "offer_crash_reports",
+          "label": "クラッシュの報告を提案する",
+          "sub": "クラッシュ後に Moth がレポートを提案します。送信しない限り、何も外部には出ません。",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "オフ",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "オン",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "auto_reports",
+          "label": "問題レポートを自動送信",
+          "sub": "クラッシュ、修復、同期の問題。問題ごとに 1 日 1 回までです。",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "オフ",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "オン",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": true
+        },
+        {
+          "key": "art_lookup",
+          "label": "足りないカバーアートをオンラインで検索",
+          "sub": "ストアのカバーがないゲームについては、ゲーム名だけを lutris.net に送ります。SteamGridDB のキーがある場合は、先に steamgriddb.com に名前とキーを送って問い合わせます。",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "オフ",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "オン",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "public_rewind_link",
+          "label": "振り返りの公開リンク",
+          "sub": "リンクを知っている人は、共有を選んだカードを見ることができます。",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "オフ",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "オン",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        }
+      ]
+    }
+  ],
+  "share": {
+    "head": {
+      "id": "share",
+      "title": "振り返りで共有",
+      "description": "振り返りのリンクや画像に表示される内容です。それ以外がこのデバイスから出ることはありません。"
+    },
+    "toggles": [
+      {
+        "key": "share_hours",
+        "label": "プレイ時間",
+        "icon": "clock",
+        "on": true
+      },
+      {
+        "key": "share_top",
+        "label": "トップゲーム",
+        "icon": "trophy",
+        "on": true
+      },
+      {
+        "key": "share_type",
+        "label": "あなたのタイプ",
+        "icon": "sparkle",
+        "on": true
+      },
+      {
+        "key": "share_genres",
+        "label": "ジャンル",
+        "icon": "chart-bar",
+        "on": true
+      },
+      {
+        "key": "share_achievements",
+        "label": "実績",
+        "icon": "trophy",
+        "on": true
+      },
+      {
+        "key": "share_dropped",
+        "label": "保留にしたゲーム",
+        "icon": "moon",
+        "on": false
+      }
+    ]
+  },
+  "profile": {
+    "head": {
+      "id": "profile",
+      "title": "プロフィール",
+      "description": "お使いのデバイスの外には出ません。"
+    },
+    "initial": "M",
+    "avatar_url": null,
+    "handle": "@mira.plays",
+    "name": {
+      "label": "表示名",
+      "value": "Mira",
+      "placeholder": "あなた",
+      "hint": "振り返りカードに表示されます。",
+      "save_label": "保存"
+    },
+    "handle_field": {
+      "label": "ハンドル",
+      "value": "mira.plays",
+      "placeholder": "your.handle",
+      "hint": "3 〜 30 文字の英数字、ドット、アンダースコア。",
+      "save_label": "保存",
+      "min": 3,
+      "max": 30
+    },
+    "menu": {
+      "aria_label": "あなたのプロフィール",
+      "who": "Mira",
+      "sub": "@mira.plays",
+      "items": [
+        {
+          "id": "search",
+          "label": "検索",
+          "icon": "magnifying-glass",
+          "mobile_only": true
+        },
+        {
+          "id": "year",
+          "label": "あなたの1年",
+          "icon": "chart-line-up",
+          "mobile_only": false
+        },
+        {
+          "id": "rewinds",
+          "label": "あなたの振り返り",
+          "icon": "film-reel",
+          "mobile_only": false
+        },
+        {
+          "id": "public_page",
+          "label": "公開ページ",
+          "icon": "globe-simple",
+          "mobile_only": false
+        },
+        {
+          "id": "settings",
+          "label": "設定",
+          "icon": "gear-six",
+          "mobile_only": false
+        }
+      ]
+    }
+  },
+  "data": {
+    "head": {
+      "id": "data",
+      "title": "あなたのデータ",
+      "description": "バックアップ、エクスポート、他のトラッカーからのゲームの読み込みができます。"
+    },
+    "exports": [
+      {
+        "id": "export_full",
+        "label": "フルバックアップ",
+        "sub": "プロフィール画像以外のすべてを JSON で書き出します。",
+        "icon": "file-arrow-down",
+        "cta": null
+      },
+      {
+        "id": "export_sessions",
+        "label": "セッション CSV",
+        "sub": "307セッション。日付、開始、ゲーム、ストア、デバイス、時間を含みます。",
+        "icon": "table",
+        "cta": null
+      },
+      {
+        "id": "export_library",
+        "label": "ライブラリ CSV",
+        "sub": "30本。ステータス、プレイ時間、ストア、クリア見込みを含みます。",
+        "icon": "books",
+        "cta": null
+      }
+    ],
+    "import": {
+      "id": "import",
+      "label": "読み込む",
+      "sub": "Moth のバックアップ、Playnite のライブラリエクスポート（JSON）、Backloggd や HowLongToBeat の CSV、または Name か Title 列のあるシートを読み込めます。元に戻せます。",
+      "icon": "upload-simple",
+      "cta": null
+    },
+    "import_choices": [
+      {
+        "kind": "moth_json",
+        "label": "Moth バックアップ（.json）"
+      },
+      {
+        "kind": "csv",
+        "label": "CSV"
+      },
+      {
+        "kind": "playnite",
+        "label": "Playnite エクスポート（.json）"
+      }
+    ],
+    "links": [
+      {
+        "id": "replay_setup",
+        "label": "セットアップをやり直す",
+        "icon": "arrow-counter-clockwise"
+      }
+    ],
+    "backups_note": "Moth はさらに 1 日 1 回データをコピーし、直近 7 件を保管します。",
+    "playnite_help_title": "Playnite からエクスポートする方法",
+    "playnite_help": [
+      "Playnite has no export button of its own. Install a JSON export add-on from Playnite's Add-ons window (Browse, Generic), for example \"playnite-json\", and run it from the Playnite menu.",
+      "It saves a games_export.json file. Pick that file with Playnite export (.json) above.",
+      "A list with a completion status brings Completed and Beaten over as Finished, Abandoned as Dropped and On Hold as Set aside. Other lists bring hours only.",
+      "Moth only reads the file. It never opens Playnite's own library, and Undo import removes everything the file added."
+    ]
+  },
+  "keeps": {
+    "head": {
+      "id": "keeps",
+      "title": "Moth が保持するもの",
+      "description": "すべてを削除する方法も説明します。"
+    },
+    "rows": [
+      {
+        "icon": "game-controller",
+        "title": "プレイセッション",
+        "sub": "ゲーム、開始時刻、長さ、デバイス。見積もり、今夜のおすすめ、年間まとめに使われます。"
+      },
+      {
+        "icon": "books",
+        "title": "ライブラリとプレイ時間",
+        "sub": "接続したストアから取得します。Moth が支払い情報を見ることはなく、ストアのログイン情報はこのデバイスに残ります。"
+      },
+      {
+        "icon": "cloud",
+        "title": "同期済みコピー",
+        "sub": "暗号化されます。デバイスで同期を設定した場合のみです。"
+      }
+    ],
+    "delete": {
+      "title": "すべてのデータを削除",
+      "sub": "このデバイス上のすべてを削除します。ストアのアカウントには影響しません。",
+      "cta": "削除…"
+    },
+    "dialog": {
+      "title": "すべてのデータを削除しますか？",
+      "body": "このデバイスで Moth が保持するすべてを削除します。セッション、棚、プレイ時間の修正、設定、ストアのログイン情報、そして Moth が起動した Windows ゲームの Proton ファイルが対象です。それらの Proton プレフィックス内のゲームのセーブデータは、削除されずに、安全バックアップの隣のフォルダーへ移動されます。Moth は先にフルバックアップを保存し、両方の場所をお知らせします。ストアのアカウントには影響しません。この操作は元に戻せません。",
+      "backup_link": "先にバックアップをダウンロード",
+      "confirm_label": "確認のため DELETE と入力してください",
+      "confirm_word": "DELETE",
+      "cancel": "キャンセル",
+      "go": "すべて削除"
+    }
+  },
+  "help": {
+    "head": {
+      "id": "help",
+      "title": "ヘルプ",
+      "description": "不具合の内容やご希望を開発者にお知らせください。"
+    },
+    "rows": [
+      {
+        "id": "noticed",
+        "icon": "eye",
+        "label": "Moth が気づいたこと",
+        "sub": "過去 30 日間に 2 件。",
+        "cta": "表示"
+      },
+      {
+        "id": "send",
+        "icon": "paper-plane-tilt",
+        "label": "レポートを送信",
+        "sub": "個人情報を除いた短い説明です。送信前に内容をそのまま確認できます。",
+        "cta": "レポートを送信"
+      },
+      {
+        "id": "feature",
+        "icon": "lightbulb",
+        "label": "機能をリクエスト",
+        "sub": "GitHub の短いフォームが開きます。",
+        "cta": "機能をリクエスト"
+      },
+      {
+        "id": "shortcuts",
+        "icon": "keyboard",
+        "label": "ショートカット",
+        "sub": "Moth が反応するすべてのキーとボタンです。",
+        "cta": "開く"
+      }
+    ],
+    "problems_line": "Moth は過去 30 日間に 2 件の問題を記録しました。レポートに含まれます。",
+    "keychain_note": null
+  },
+  "about": {
+    "head": {
+      "id": "about",
+      "title": "概要",
+      "description": "どのビルドかを示します。"
+    },
+    "headline": "Moth 0.1.0",
+    "installed_line": "14 Oct 2026 をインストールしました。 The first version of Moth.",
+    "whats_new_label": "このバージョンの新機能",
+    "links": [
+      {
+        "id": "licence",
+        "label": "ライセンス",
+        "url": "https://github.com/GetMoth/Moth/blob/main/LICENSE"
+      },
+      {
+        "id": "open_source",
+        "label": "オープンソースライセンス",
+        "url": "https://github.com/GetMoth/Moth/blob/main/THIRD_PARTY_LICENSES.md"
+      },
+      {
+        "id": "source",
+        "label": "ソースコード",
+        "url": "https://github.com/GetMoth/Moth"
+      }
+    ],
+    "rows": [
+      {
+        "id": "version",
+        "label": "バージョン",
+        "value": "0.1.0"
+      },
+      {
+        "id": "build",
+        "label": "ビルド",
+        "value": "0123456"
+      },
+      {
+        "id": "built",
+        "label": "ビルド日",
+        "value": "14 Oct 2026"
+      }
+    ],
+    "status": {
+      "kind": "up_to_date",
+      "text": "最新です",
+      "tone": "good"
+    },
+    "command_label": "アップデートコマンド",
+    "command": "moth-update",
+    "copy_cta": "コマンドをコピー",
+    "copied": "コピーしました。ターミナルに貼り付けて、Moth を再起動してください。",
+    "rollback_label": "ロールバック",
+    "rollback_command": "nix profile rollback"
+  },
+  "display": {
+    "reduce_motion": false,
+    "screen": "auto",
+    "theme": "night",
+    "text_scale": 1.0,
+    "high_contrast": false,
+    "show_covers": true,
+    "lit_by_play": true,
+    "effects": "auto",
+    "button_prompts": "auto"
+  },
+  "phone": false,
+  "computer_note": null
+}

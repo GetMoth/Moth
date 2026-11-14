@@ -1,0 +1,35 @@
+/* TV mode floor (Phase 13d step 8): the audit's last word on size. Every rule is under html[data-tv="1"], so the desktop does not read it.
+   Text that the desktop draws at 12 to 14 px and that is still under 24 px here (18 on a Deck) is lifted to --tv-body; badges and
+   chart axis ticks stay as drawn. Targets are at least --tv-target. app/README.md, "Controller and TV mode", has the rule. */
+
+html[data-tv="1"] :is(.btn, .tvbar-brand, .m-pal-search, .lb-shelf-form .input, .lb-shelf-form .btn, .rw-btn) { min-height: var(--tv-target); }
+html[data-tv="1"] :is(.btn.btn-icon, .btn.btn-sm.btn-icon, .btn.btn-xs.btn-icon, .btn.btn-sm, .btn.btn-xs) { min-width: var(--tv-target); min-height: var(--tv-target); height: auto; }
+html[data-tv="1"] .tn-stepper { height: auto; min-height: var(--tv-target); }
+html[data-tv="1"] .tn-stepper .btn { width: var(--tv-target) !important; height: var(--tv-target) !important; min-height: var(--tv-target) !important; }
+html[data-tv="1"] .lb-shelf-form :is(.input, .btn) { height: auto; }
+html[data-tv="1"] .m-switch { box-sizing: content-box; border: calc((var(--tv-target) - 44 * var(--tv-u)) / 2) solid transparent; background-clip: padding-box; }
+html[data-tv="1"] .tn-track { height: calc(var(--tv-target) + 8 * var(--tv-u)); }
+html[data-tv="1"] .tn-bar-item { top: calc(4 * var(--tv-u)); bottom: calc(4 * var(--tv-u)); }
+html[data-tv="1"] :is(.yr-span-name, .yr-lib-row, .yr-hl-top button) { min-height: var(--tv-target); }
+
+html[data-tv="1"] :is(
+  .tn-streak, .tn-card-note, .tn-stepper-label, .tn-pill, .tn-tick, .tn-lane-label, .tn-goal-label, .tn-goal-value, .tn-total-vs, .tn-wk-dow, .tn-wk-hours, .tn-wk-note, .pn-bar-text, .pn-list-title, .pn-list-name, .pn-list-val,
+  .tn-radar-mon, .tn-radar-when, .tn-kicker-since, .pn-title, .pn-title button, .tn-nights .yr-row-text > div:first-child > :first-child,
+  .lbtv-pos, .lbtv-meta, .lb-check-count, .lb-shelf-form .btn, .m-pal-sub, .pad-day-sub,
+  .cd-legend-item b, .cd-last, .cd-session-what, .cd-session em, .cd-session-len, .cd-fix-mode-note, .cd-fix-text b, .cd-fix-text span, .cd-badge, .cd-own, .cd-line-text span, .cd-about dt, .cd-about dd, .cd-ach-sub, .cd-ach-more, .cd-pop-row, .cd-pop-hint, .cd-count-small, .cd-install,
+  .yr-kicker, .yr-range, .yr-delta, .yr-delta-row, .yr-sentence, .yr-fan-lead, .yr-fan-lead b, .yr-fan-lead span, .yr-card-stat span, .yr-month-name, .yr-month-hours,
+  .yr-chapter-kicker, .yr-chapter-stats span, .yr-went-h, .yr-went-text span, .yr-glance-k, .yr-glance-line, .yr-glance-cta, .yr-bal-line, .yr-bal-bars, .yr-range-mono, .m-key-figure-label, .yr-week-label,
+  .yr-key span, .yr-untracked-row span, .yr-day-head span, .yr-row-text span, .yr-row-line span, .yr-legend span, .yr-bar span, .yr-bar-labels span, .yr-parts span,
+  .yr-dow span, .yr-len span, .yr-len-legend span, .yr-record-label, .yr-record-sub, .yr-comeback-gap, .yr-comeback-name, .yr-comeback-back, .yr-tile-name,
+  .yr-tile-hours, .yr-span-name, .yr-hl-top button, .yr-sum-kicker, .yr-sum-stats span, .yr-flow-label, .yr-era-label, .yr-wait-game span, .yr-wait-label,
+  .yr-people-label, .yr-people-sub, .yr-people-hours, .yr-gauge-label, .yr-gauge span, .yr-store-name, .yr-store-stats span, .yr-device-top span, .yr-device-sub,
+  .yr-device-sit, .yr-lib-name, .yr-lib-cell, .yr-lib-rate, .yr-status-head, .yr-taste-kicker, .yr-tag, .yr-genre-name, .yr-genre-hours, .yr-match, .yr-wish-name, .yr-wish-why,
+  .st-title p, .st-section-head p, .st-row-sub, .st-health, .st-note, .st-note code, .pad-select span, .st-folder-name, .st-chip, .m-field label, .m-field-hint,
+  .st-device-label, .st-export span, .st-del-btn, .st-about dt, .st-about dd, .st-about-status, .st-about-code,
+  .rw-brand span, .rwa-mo-name, .rwb-dv-total, .rwb-cell-more, .rwc-yoy-delta,
+  .fr-tile-name, .fr-sp, .fr-reveal-kicker, .fr-lit-kicker, .fr-pick-tag, .fr-pick-source, .fr-emptyslot span, .fr-field > span
+) { font-size: var(--tv-body); }
+
+html[data-tv="1"] :is(.lbtv-panel, .dialog, .dialog-body, .m-sheet, .m-sheet-body) { scroll-padding-bottom: calc(var(--tv-bar-h) + var(--tv-vsafe) + 32 * var(--tv-u)); }
+html[data-tv="1"] :is(.cd-ach-band, .cd-ach-name, .cd-ach-pct, .cd-ach-tag, .cd-ach-sub, .cd-ach-more) { font-size: var(--tv-body); }
+html[data-tv="1"] .pn-list-row { height: auto; min-height: var(--tv-target); }

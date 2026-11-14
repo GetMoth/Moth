@@ -1,0 +1,56 @@
+/* Rewind v4, chapter 16 share builder, phone (390x844) and TV (1920x1080) layers. Loaded after rewind-a/b/c. */
+
+.rw-card-id { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.rw-card-id > :first-child { font: 600 22px / 1.1 var(--font-heading); letter-spacing: -0.03em; color: var(--c-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rw-card-id > :last-child { font: 500 13px var(--font-mono); color: var(--p-mist-17); }
+.rw-share-opts { display: flex; flex-direction: column; gap: 24px; }
+.rw-choice small { margin-inline-start: 8px; font: 500 12px var(--font-mono); color: var(--p-mist-16); }
+.rw-choice:focus-visible, .rw-customise:focus-visible { outline: 2px solid var(--c-amber-light); outline-offset: 2px; }
+
+.rw-sheet-wrap { position: fixed; inset: 0; z-index: 20; display: flex; align-items: flex-end; }
+.rw-sheet-backdrop { position: absolute; inset: 0; background: color-mix(in srgb, var(--c-bg) 60%, transparent); }
+.rw-sheet { position: relative; width: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px; padding: 12px 20px calc(20px + env(safe-area-inset-bottom, 0px)); max-height: 85%; overflow-y: auto; border-radius: 22px 22px 0 0; background: var(--c-surface); box-shadow: 0 -1px 0 var(--c-strong-ring), 0 -30px 80px -20px color-mix(in srgb, var(--p-night-1) 80%, transparent); outline: none; animation: rwSheet 0.35s var(--rw-ease, cubic-bezier(0.2, 0.8, 0.2, 1)) both; }
+.rw-sheet-grip { align-self: center; width: 40px; height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--c-text) 25%, transparent); }
+.rw-sheet .rw-switch-row { max-width: none; min-height: 44px; }
+.rw-sheet-done { align-self: stretch; }
+@keyframes rwSheet { from { transform: translateY(100%); } to { transform: none; } }
+[data-motion="reduce"] .rw-sheet { animation: none; }
+
+@media (max-width: 719px) {
+  .rw-share { gap: 20px; }
+  .rw-share-left { flex-basis: 100%; max-width: none; gap: 16px; }
+  .rw-share-card { order: -1; }
+  .rw-choice { min-height: 44px; }
+  .rw-actions .btn, .rw-customise { min-height: 48px; }
+  .rw-customise { width: 100%; justify-content: center; }
+}
+
+.rw-bar { display: flex; gap: 10px; }
+@media (max-width: 719px) {
+  .rw .btn { min-height: 44px; }
+  .rw-bar { position: fixed; z-index: 8; inset-inline-start: 0; inset-inline-end: 0; bottom: 0; padding: 14px 20px calc(14px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(0deg, var(--c-bg) 60%, color-mix(in srgb, var(--c-bg) 0%, transparent)); }
+  .rw-bar .btn { flex: 1 1 0; min-height: 48px; justify-content: center; }
+  .rw-share { padding-bottom: 72px; }
+  .rw-customise { width: auto; }
+}
+@media (max-width: 719px) { .rw-choice small { display: none; } }
+@media (max-width: 719px) { .rwc-ti-row { flex: none; min-height: 72px; } .rwc-ti-list { flex: none; } }
+
+/* TV (1920x1080 at ui-zoom 1.5; Steam Deck is the same layout at 0.75 scale with no overscan margin). Sizes are real pixels divided by the zoom. */
+[data-tv="1"] .rwa-podium { --u: min(15vw, 26vh); justify-content: flex-end; }
+[data-tv="1"] .rw .btn { min-height: calc(64px / var(--ui-zoom, 1)); padding-inline: calc(28px / var(--ui-zoom, 1)); font-size: calc(24px / var(--ui-zoom, 1)); }
+[data-tv="1"] .rw .btn i { font-size: calc(26px / var(--ui-zoom, 1)); }
+[data-tv="1"] .rw .btn:focus-visible, [data-tv="1"] .rw-choice:focus-visible { outline: calc(4px / var(--ui-zoom, 1)) solid var(--c-amber-light); outline-offset: calc(4px / var(--ui-zoom, 1)); }
+[data-tv="1"] .rw-share { gap: calc(48px / var(--ui-zoom, 1)); flex-wrap: nowrap; }
+[data-tv="1"] .rw-share-left { max-width: none; flex: 1 1 0; gap: calc(28px / var(--ui-zoom, 1)); }
+[data-tv="1"] .rw-share-left .rw-col { display: none; }
+[data-tv="1"] .rw-share-opts { gap: calc(22px / var(--ui-zoom, 1)); }
+[data-tv="1"] .rw-opt { gap: calc(10px / var(--ui-zoom, 1)); }
+[data-tv="1"] .rw-opt > span, [data-tv="1"] .rw-switch-row, [data-tv="1"] .rw-note { font-size: calc(24px / var(--ui-zoom, 1)); }
+[data-tv="1"] .rw-choice { height: calc(60px / var(--ui-zoom, 1)); padding: 0 calc(22px / var(--ui-zoom, 1)); font-size: calc(24px / var(--ui-zoom, 1)); }
+[data-tv="1"] .rw-choice small { font-size: calc(24px / var(--ui-zoom, 1)); }
+[data-tv="1"] .rw-switch-row { max-width: none; justify-content: flex-start; gap: calc(24px / var(--ui-zoom, 1)); }
+[data-tv="1"] .rw-share-card { zoom: 0.86; }
+[data-tv="1"] .rw-nudge { display: none; }
+[data-tv="1"] .rwc-end-actions { padding-top: calc(24px / var(--ui-zoom, 1)); gap: calc(20px / var(--ui-zoom, 1)); }
+[data-tv="1"] .rwc-end-mark { --mk: min(26vw, 30vh); }

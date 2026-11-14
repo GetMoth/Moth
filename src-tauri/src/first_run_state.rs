@@ -1,0 +1,98 @@
+//! Where the person is in first run, so a closed window resumes on the same screen and a library
+//! that filled up mid-run still counts as first run. One row per profile in `first_run_state`;
+//! see src-tauri/README.md "First run".
+
+use anyhow::Result;
+use rusqlite::{params, Connection, OptionalExtension};
+use serde::Serialize;
+
+pub const MAX_STEP: u8 = 7;
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Row {
+    pub step: u8,
+    pub hours_set: bool,
+    pub started_at: String,
+    pub finished_at: Option<String>,
+}
+
+/// What the page needs to resume: the `FirstRunStep` ordinal (hello 0 ... starts-tonight 7), the
+/// whether the evenings default has been written.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub struct FirstRunResume {
+    pub step: u8,
+    pub hours_set: bool,
+    pub finished: bool,
+}
+
+impl From<Option<&Row>> for FirstRunResume {
+    fn from(row: Option<&Row>) -> Self {
+        row.map_or(FirstRunResume { step: 0, hours_set: false, finished: false }, |r| FirstRunResume {
+            step: r.step,
+            hours_set: r.hours_set,
+            finished: r.finished_at.is_some(),
+        })
+    }
+}
+
+pub fn load(conn: &Connection, uuid: &str) -> Result<Option<Row>> {
+    Ok(conn
+        .query_row("SELECT step, hours_set, started_at, finished_at FROM first_run_state WHERE uuid = ?1", params![uuid], |r| {
+            Ok(Row { step: r.get::<_, i64>(0)?.clamp(0, i64::from(MAX_STEP)) as u8, hours_set: r.get::<_, i64>(1)? != 0, started_at: r.get(2)?, finished_at: r.get(3)? })
+        })
+        .optional()?)
+}
+
+pub fn save(conn: &Connection, uuid: &str, row: &Row) -> Result<()> {
+    conn.execute(
+        "INSERT INTO first_run_state (uuid, step, hours_set, started_at, finished_at) VALUES (?1, ?2, ?3, ?4, ?5)
+         ON CONFLICT(uuid) DO UPDATE SET step = excluded.step, hours_set = excluded.hours_set, started_at = excluded.started_at, finished_at = excluded.finished_at",
+        params![uuid, i64::from(row.step), row.hours_set, row.started_at, row.finished_at],
+    )?;
+    Ok(())
+}
+
+pub fn delete(conn: &Connection, uuid: &str) -> Result<()> {
+    conn.execute("DELETE FROM first_run_state WHERE uuid = ?1", params![uuid])?;
+    Ok(())
+}
+
+/// Puts the row back to what an undo snapshot holds (or removes it).
+pub fn restore(conn: &Connection, uuid: &str, before: &Option<Row>) -> Result<()> {
+    match before {
+        Some(row) => save(conn, uuid, row),
+        None => delete(conn, uuid),
+    }
+}
+
+pub fn validate(step: u8) -> Result<(), String> {
+    if step > MAX_STEP {
+        return Err(format!("step {step} is outside 0..={MAX_STEP}"));
+    }
+    Ok(())
+}
+
+/// Records the screen the person is on. A first call starts the run; `hours_set` only ever turns on.
+pub fn set_step(conn: &Connection, uuid: &str, step: u8, now: &str) -> Result<Row> {
+    let mut row = load(conn, uuid)?.unwrap_or(Row { step: 0, hours_set: false, started_at: now.to_string(), finished_at: None });
+    row.step = step;
+    save(conn, uuid, &row)?;
+    Ok(row)
+}
+
+/// Replay setup: first run starts again from Hello, and the person's weekly hours are not reset.
+pub fn start_replay(conn: &Connection, uuid: &str, now: &str) -> Result<()> {
+    save(conn, uuid, &Row { step: 0, hours_set: true, started_at: now.to_string(), finished_at: None })
+}
+
+pub fn mark_finished(conn: &Connection, uuid: &str, now: &str) -> Result<()> {
+    let mut row = load(conn, uuid)?.unwrap_or(Row { step: MAX_STEP, hours_set: true, started_at: now.to_string(), finished_at: None });
+    row.finished_at = Some(now.to_string());
+    save(conn, uuid, &row)
+}
+
+/// A run is open when a row exists and is not finished.
+pub fn is_open(row: Option<&Row>) -> bool {
+    row.is_some_and(|r| r.finished_at.is_none())
+}

@@ -1,0 +1,107 @@
+{
+  "status": "ok",
+  "back_label": "Settings · Devices",
+  "title": "All your devices are up to date",
+  "sub": "Last synced 2 min ago",
+  "progress": null,
+  "sync_now_label": "Sync now",
+  "sync_now_enabled": true,
+  "pair_label": "Pair a device",
+  "devices_heading": "Devices",
+  "devices_sub": "Paired devices keep the same library, play and lists.",
+  "devices": [
+    {
+      "id": "this",
+      "name": "Mira's PC",
+      "icon": "desktop",
+      "this_device": true,
+      "sub": "Linux · this device",
+      "state": "ok",
+      "chip": {
+        "label": "This device",
+        "tone": "plain"
+      },
+      "link": null,
+      "note": null,
+      "facts": [
+        {
+          "label": "Platform",
+          "value": "Linux"
+        },
+        {
+          "label": "State",
+          "value": "This device"
+        }
+      ],
+      "forget": null
+    },
+    {
+      "id": "db",
+      "name": "Mira's phone",
+      "icon": "device-mobile",
+      "this_device": false,
+      "sub": "Android · Same network · last seen just now",
+      "state": "ok",
+      "chip": {
+        "label": "Up to date",
+        "tone": "good"
+      },
+      "link": "ok",
+      "note": null,
+      "facts": [
+        {
+          "label": "Platform",
+          "value": "Android"
+        },
+        {
+          "label": "Last seen",
+          "value": "just now"
+        },
+        {
+          "label": "Reached through",
+          "value": "Same network"
+        },
+        {
+          "label": "State",
+          "value": "Up to date"
+        }
+      ],
+      "forget": {
+        "label": "Forget this device",
+        "title": "Forget Mira's phone?",
+        "text": "This device stops syncing with it. Nothing is deleted on either device.",
+        "confirm": "Forget",
+        "cancel": "Cancel"
+      }
+    }
+  ],
+  "decisions": 1,
+  "ways": {
+    "heading": "How devices find each other",
+    "sub": "Directly, or through a folder your devices already share. Nothing goes through a server.",
+    "network": {
+      "title": "Same network",
+      "sub": "Automatic. Finds Moth on other devices on this Wi-Fi.",
+      "on": true,
+      "status": "Working · found Mira's phone"
+    },
+    "folder": {
+      "title": "Shared folder",
+      "on": true,
+      "path": "~/Dropbox/Moth",
+      "change_label": "Change",
+      "status": "Read-only",
+      "notice": {
+        "title": "Can't write to the sync folder",
+        "text": "Moth can read it but not save into it. Check the folder's permissions, or choose another."
+      },
+      "suggestion": null
+    }
+  },
+  "advanced": {
+    "label": "Advanced",
+    "code_line": "Sync code on this device ends 00112233",
+    "copy_label": "Copy sync code"
+  },
+  "offline": null
+}

@@ -1,0 +1,148 @@
+{
+  "title": "Hamarosan",
+  "note": "Kívánságlistás játékok és DLC-k a birtokolt játékaidhoz, hónapok szerint.",
+  "filters": [
+    {
+      "key": "all",
+      "label": "Összes 3"
+    },
+    {
+      "key": "wishlist",
+      "label": "Kívánságlista 3"
+    },
+    {
+      "key": "dlc",
+      "label": "DLC 0"
+    }
+  ],
+  "months": [
+    {
+      "label": "szeptember 2026",
+      "items": [
+        {
+          "appid": "1145350",
+          "name": "Hades II",
+          "glow": {
+            "brightness": 1.034,
+            "saturate": 1.04,
+            "ring": "strong",
+            "pool": 0.9,
+            "pull": 0.9,
+            "moths": [
+              {
+                "duration_s": 2.6,
+                "delay_s": -0.0,
+                "reverse": false,
+                "size_px": 3.6,
+                "colour": "#ffd08c",
+                "flutter_s": 0.6
+              },
+              {
+                "duration_s": 3.4,
+                "delay_s": -1.1,
+                "reverse": true,
+                "size_px": 3.1,
+                "colour": "#c3aeff",
+                "flutter_s": 0.8
+              },
+              {
+                "duration_s": 4.2,
+                "delay_s": -2.2,
+                "reverse": false,
+                "size_px": 2.6,
+                "colour": "#ffb347",
+                "flutter_s": 1.0
+              }
+            ]
+          },
+          "date": "2026-09-25",
+          "day_of_month": 25,
+          "month": "szept.",
+          "out": true,
+          "days_until": -1,
+          "when": "Tegnap jelent meg",
+          "line": "~26h",
+          "in_up_next": false,
+          "alert": false,
+          "dlc_of": null
+        }
+      ]
+    },
+    {
+      "label": "október 2026",
+      "items": [
+        {
+          "appid": "2868840",
+          "name": "Slay the Spire 2",
+          "glow": {
+            "brightness": 0.9217600000000001,
+            "saturate": 0.8936000000000001,
+            "ring": "strong",
+            "pool": 0.6560000000000001,
+            "pull": 0.6560000000000001,
+            "moths": [
+              {
+                "duration_s": 2.6,
+                "delay_s": -0.0,
+                "reverse": false,
+                "size_px": 3.6,
+                "colour": "#ffd08c",
+                "flutter_s": 0.6
+              },
+              {
+                "duration_s": 3.4,
+                "delay_s": -1.1,
+                "reverse": true,
+                "size_px": 3.1,
+                "colour": "#c3aeff",
+                "flutter_s": 0.8
+              }
+            ]
+          },
+          "date": "2026-10-14",
+          "day_of_month": 14,
+          "month": "okt.",
+          "out": false,
+          "days_until": 18,
+          "when": "18 nap múlva",
+          "line": "",
+          "in_up_next": false,
+          "alert": false,
+          "dlc_of": null
+        },
+        {
+          "appid": "1663850",
+          "name": "Replaced",
+          "glow": {
+            "brightness": 0.86288,
+            "saturate": 0.8168,
+            "ring": "soft",
+            "pool": 0.5279999999999999,
+            "pull": 0.5279999999999999,
+            "moths": [
+              {
+                "duration_s": 2.6,
+                "delay_s": -0.0,
+                "reverse": false,
+                "size_px": 3.6,
+                "colour": "#ffd08c",
+                "flutter_s": 0.6
+              }
+            ]
+          },
+          "date": "2026-10-30",
+          "day_of_month": 30,
+          "month": "okt.",
+          "out": false,
+          "days_until": 34,
+          "when": "34 nap múlva",
+          "line": "~8h",
+          "in_up_next": false,
+          "alert": false,
+          "dlc_of": null
+        }
+      ]
+    }
+  ],
+  "empty": "Még nincs semmi a kívánságlistán vagy bejelentve."
+}

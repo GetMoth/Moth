@@ -1,0 +1,47 @@
+.pair-dialog { width: min(560px, calc(100vw - 32px)); }
+.pair { display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; min-height: 120px; }
+.pair-body { margin: 0; font: 400 15px / 1.5 var(--font-body); color: var(--c-text-2); max-width: 44ch; }
+.pair-quiet { font-size: 13px; }
+.pair-choices { display: flex; flex-direction: column; gap: 10px; width: 100%; text-align: start; }
+.pair-choice { display: flex; align-items: center; gap: 14px; padding: 16px; border: 0; border-radius: 12px; cursor: pointer; color: var(--c-text); background: var(--c-surface); box-shadow: inset 0 0 0 1px var(--c-control-ring); font: inherit; }
+.pair-choice:hover, .pair-choice:focus-visible { box-shadow: inset 0 0 0 2px var(--color-accent); outline: none; }
+.pair-choice strong { display: block; font: 600 15px / 1.3 var(--font-body); }
+.pair-choice small { display: block; margin-top: 2px; font: 400 13px / 1.4 var(--font-body); color: var(--c-text-2); }
+.pair-qr { padding: 10px; border-radius: 14px; background: var(--p-amber-7); box-sizing: border-box; }
+.pair-qr svg { display: block; width: 100%; height: 100%; }
+.pair-code { font: 500 28px / 1.2 var(--font-mono); letter-spacing: 0.08em; }
+.pair-expires { font: 400 13px / 1.4 var(--font-mono); color: var(--c-text-2); }
+.pair-or { font: 500 12px / 1 var(--font-body); letter-spacing: 0; color: var(--c-text-2); }
+.pair-devices { display: flex; align-items: center; gap: 16px; }
+.pair-device { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 130px; padding: 16px; border-radius: 12px; background: var(--c-surface); box-shadow: inset 0 0 0 1px var(--c-control-ring); }
+.pair-device-name { font: 600 15px / 1.3 var(--font-body); }
+.pair-device-platform, .pair-device-tag { font: 400 12px / 1.3 var(--font-body); color: var(--c-text-2); }
+.pair-link { color: var(--color-accent); }
+.pair-numbers { display: flex; align-items: center; justify-content: center; gap: 18px; }
+.pair-numbers > div { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.pair-count { font: 600 40px / 1.1 var(--font-display); font-variant-numeric: tabular-nums; }
+.pair-count-label { font: 400 13px / 1.3 var(--font-body); color: var(--c-text-2); }
+.pair-form { width: 100%; max-width: 320px; }
+.pair-input { font-family: var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; }
+.pair-viewfinder { display: grid; place-items: center; width: 240px; height: 240px; border-radius: 16px; color: var(--c-text-2); background: var(--p-night-1); box-shadow: inset 0 0 0 1px var(--c-control-ring); }
+.pair-slots { display: flex; gap: 6px; }
+.pair-slot { display: grid; place-items: center; width: 34px; height: 44px; border-radius: 8px; font: 500 22px / 1 var(--font-mono); background: color-mix(in srgb, var(--c-text) 6%, transparent); box-shadow: inset 0 0 0 1px var(--c-control-ring); }
+.pair-slot[data-gap="1"] { margin-inline-start: 14px; }
+.pair-keypad { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.pair-keys { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; }
+.pair-key { min-width: 48px; min-height: 48px; border: 0; border-radius: 8px; cursor: pointer; color: var(--c-text); font: 500 20px / 1 var(--font-mono); background: var(--c-surface); box-shadow: inset 0 0 0 1px var(--c-control-ring); }
+.pair-key:focus-visible, .pair-key:hover { outline: none; box-shadow: inset 0 0 0 2px var(--color-accent); }
+.pair-hints { display: flex; align-items: center; gap: 16px; font: 400 13px / 1 var(--font-body); color: var(--c-text-2); }
+
+@media (max-width: 719px) {
+  .pair-dialog { width: 100vw; max-width: none; height: 100dvh; max-height: none; border-radius: 0; }
+  .pair-dialog .btn { min-height: 48px; }
+  .pair-viewfinder { width: min(80vw, 300px); height: min(80vw, 300px); }
+  .pair-devices { flex-direction: column; }
+}
+
+[data-tv="1"] .pair-dialog { width: min(1100px, 92vw); }
+[data-tv="1"] .pair-body { font-size: 22px; max-width: 60ch; }
+[data-tv="1"] .pair-code { font-size: 56px; }
+[data-tv="1"] .pair-key { min-width: 72px; min-height: 72px; font-size: 28px; }
+[data-tv="1"] .pair[data-layout="tv"][data-step="showing"] { gap: 24px; }

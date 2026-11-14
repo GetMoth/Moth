@@ -1,0 +1,64 @@
+{
+  "status": "empty",
+  "back_label": "設定 · デバイス",
+  "title": "このデバイスのみ",
+  "sub": "同期するものはまだありません",
+  "progress": null,
+  "sync_now_label": "今すぐ同期",
+  "sync_now_enabled": false,
+  "pair_label": "デバイスをペアにする",
+  "devices_heading": "デバイス",
+  "devices_sub": "ペアリング済みのデバイスは、同じライブラリ、プレイ、リストを保ちます。",
+  "devices": [
+    {
+      "id": "this",
+      "name": "Mira's PC",
+      "icon": "desktop",
+      "this_device": true,
+      "sub": "Linux · このデバイス",
+      "state": "ok",
+      "chip": {
+        "label": "このデバイス",
+        "tone": "plain"
+      },
+      "link": null,
+      "note": null,
+      "facts": [
+        {
+          "label": "プラットフォーム",
+          "value": "Linux"
+        },
+        {
+          "label": "状態",
+          "value": "このデバイス"
+        }
+      ],
+      "forget": null
+    }
+  ],
+  "decisions": 0,
+  "ways": {
+    "heading": "デバイス同士が見つけ合う仕組み",
+    "sub": "直接、またはデバイスがすでに共有しているフォルダー経由で行います。サーバーは経由しません。",
+    "network": {
+      "title": "同じネットワーク",
+      "sub": "自動です。同じ Wi-Fi 上の他のデバイスにある Moth を見つけます。",
+      "on": true,
+      "status": "今は何も見つかりません"
+    },
+    "folder": {
+      "title": "共有フォルダー",
+      "on": false,
+      "path": "未選択",
+      "change_label": "フォルダーを選択",
+      "status": "オフ",
+      "notice": null,
+      "suggestion": {
+        "label": "~/Dropbox を使う",
+        "path": "~/Dropbox"
+      }
+    }
+  },
+  "advanced": null,
+  "offline": null
+}

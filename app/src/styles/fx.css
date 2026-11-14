@@ -1,0 +1,100 @@
+@keyframes mothGrain { 0% { transform: translate(0, 0); } 17% { transform: translate(-4%, 3%); } 33% { transform: translate(3%, -5%); } 50% { transform: translate(-6%, -2%); } 67% { transform: translate(5%, 4%); } 83% { transform: translate(-2%, 6%); } 100% { transform: translate(0, 0); } }
+
+[data-motion="reduce"] *, [data-motion="reduce"] *::before, [data-motion="reduce"] *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition: none !important; }
+
+.fx-flare-dot {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--c-flare-core) 30%, var(--c-amber-light) 65%, var(--c-amber));
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--c-amber-highlight) 30%, transparent), 0 0 10px 2px color-mix(in srgb, var(--c-amber-light) 95%, transparent), 0 0 24px 6px color-mix(in srgb, var(--c-amber) 50%, transparent);
+}
+.fx-flare-badge { position: relative; isolation: isolate; display: block; flex: none; width: 7px; height: 7px; pointer-events: none; }
+
+.fx-ignite {
+  position: fixed;
+  width: 150vmax;
+  height: 150vmax;
+  margin-inline-start: -75vmax;
+  margin-top: -75vmax;
+  border-radius: 50%;
+  z-index: 116;
+  pointer-events: none;
+  background: radial-gradient(closest-side, rgba(255, 200, 120, 0.6), rgba(255, 160, 70, 0.2) 28%, rgba(169, 139, 255, 0.1) 52%, transparent 70%);
+  mix-blend-mode: screen;
+  animation: mothIgnite 1.5s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
+.fx-year { position: relative; isolation: isolate; border-radius: 22px; padding: 1.5px; box-shadow: 0 50px 120px -50px color-mix(in srgb, var(--c-violet-deep) 75%, transparent), 0 30px 90px -60px color-mix(in srgb, var(--c-amber) 55%, transparent); }
+.fx-year-foil {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  border-radius: 22px;
+}
+.fx-year-foil::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, var(--c-amber-light), var(--c-amber) 14%, var(--c-pink) 30%, var(--c-violet) 46%, var(--c-violet-deep) 60%, var(--c-control-ring) 76%, var(--c-amber-light));
+}
+.fx-year-card { position: relative; border-radius: 20px; overflow: hidden; background: var(--c-panel); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--c-amber-highlight) 20%, transparent); }
+.fx-year-layer { position: absolute; pointer-events: none; }
+.fx-year-wall {
+  will-change: transform;
+  inset: -40% -16%;
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 14px;
+  align-content: start;
+  transform: rotate(-9deg);
+  opacity: 0.12;
+  mask-image: linear-gradient(90deg, transparent 35%, var(--p-night-1) 75%);
+}
+.fx-year-wall > span { display: block; aspect-ratio: 2 / 3; border-radius: 8px; background: center / cover no-repeat var(--c-surface); }
+.fx-year-wash {
+  inset: 0;
+  background: radial-gradient(70% 90% at 0% 0%, color-mix(in srgb, var(--c-amber) 16%, transparent), transparent 60%), radial-gradient(60% 80% at 100% 100%, color-mix(in srgb, var(--c-violet-deep) 30%, transparent), transparent 60%), linear-gradient(90deg, color-mix(in srgb, var(--c-panel) 95%, transparent) 0%, color-mix(in srgb, var(--c-panel) 84%, transparent) 48%, color-mix(in srgb, var(--c-panel) 58%, transparent) 100%);
+}
+.fx-year-holo {
+  inset: 0 0 0 46%;
+  mask-image: linear-gradient(90deg, transparent, var(--p-night-1) 30%), linear-gradient(0deg, transparent 110px, var(--p-night-1) 220px);
+  mask-composite: intersect;
+  background-image: repeating-linear-gradient(115deg, color-mix(in srgb, var(--c-amber-light) 0%, transparent) 0%, color-mix(in srgb, var(--c-amber-light) 14%, transparent) 6%, color-mix(in srgb, var(--c-pink) 17%, transparent) 11%, color-mix(in srgb, var(--c-violet) 17%, transparent) 16%, color-mix(in srgb, var(--c-violet-deep) 0%, transparent) 24%);
+  background-size: 220% 220%;
+  background-position: var(--hx, 40%) var(--hy, 40%);
+  will-change: background-position;
+  opacity: var(--ho, 0.3);
+  transition: opacity 0.4s;
+}
+.fx-year-light { inset: 0; background: radial-gradient(circle at var(--mx, 18%) var(--my, 0%), color-mix(in srgb, var(--c-flare-core) 7%, transparent), transparent 36%); }
+.fx-year-body { position: relative; z-index: 1; }
+
+.fx-marquee {
+  position: absolute;
+  inset: -12% -30%;
+  z-index: -1;
+  opacity: 0.42;
+  mask-image: radial-gradient(42% 50% at 50% 50%, transparent 30%, var(--p-night-1) 85%);
+  pointer-events: none;
+}
+.fx-marquee-tilt { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: 20px; transform: rotate(-9deg); }
+.fx-marquee-row { display: flex; gap: 20px; width: max-content; will-change: transform; }
+.fx-marquee-row > span { flex: none; width: clamp(96px, 9vw, 140px); aspect-ratio: 2 / 3; border-radius: 12px; background: center / cover no-repeat var(--c-surface); }
+
+.fx-grain { position: fixed; inset: -50%; z-index: 119; pointer-events: none; opacity: 0.06; mix-blend-mode: overlay; background-size: 200px 200px; animation: mothGrain 1s steps(6) infinite; }
+
+.fx-orb { position: absolute; pointer-events: none; border-radius: 50%; scale: 1.09; will-change: transform; animation: mothDrift var(--dur) ease-in-out infinite var(--dir); }
+.fx-orb[data-still="true"] { animation: none; will-change: auto; }
+
+:root[data-perf="balanced"] .fx-orb, :root[data-perf="lite"] .fx-orb { animation: none; will-change: auto; }
+:root[data-perf="balanced"] .fx-marquee-row:nth-child(n + 2), :root[data-perf="lite"] .fx-marquee { display: none; }
+:root[data-perf="lite"] .rw-card-sweep { animation: none; }
+:root[data-perf="lite"] .flare-live::after, :root[data-perf="lite"] .tn-bar-sheen { animation: none; will-change: auto; }
+
+:root[data-away] .fx-grain, :root[data-away] .fx-orb, :root[data-away] .rw-card-sweep, :root[data-away] .flare-live::after, :root[data-away] .tn-bar-sheen { animation-play-state: paused; }
+:root[data-away] .fx-grain { animation: none; }

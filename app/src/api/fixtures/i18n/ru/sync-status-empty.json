@@ -1,0 +1,64 @@
+{
+  "status": "empty",
+  "back_label": "Настройки · Устройства",
+  "title": "Только на этом устройстве",
+  "sub": "Синхронизировать пока нечего",
+  "progress": null,
+  "sync_now_label": "Синхронизировать",
+  "sync_now_enabled": false,
+  "pair_label": "Сопрячь устройство",
+  "devices_heading": "Устройства",
+  "devices_sub": "Сопряжённые устройства хранят одну и ту же библиотеку, игру и списки.",
+  "devices": [
+    {
+      "id": "this",
+      "name": "Mira's PC",
+      "icon": "desktop",
+      "this_device": true,
+      "sub": "Linux · это устройство",
+      "state": "ok",
+      "chip": {
+        "label": "Это устройство",
+        "tone": "plain"
+      },
+      "link": null,
+      "note": null,
+      "facts": [
+        {
+          "label": "Платформа",
+          "value": "Linux"
+        },
+        {
+          "label": "Состояние",
+          "value": "Это устройство"
+        }
+      ],
+      "forget": null
+    }
+  ],
+  "decisions": 0,
+  "ways": {
+    "heading": "Как устройства находят друг друга",
+    "sub": "Напрямую или через папку, которую твои устройства уже делят. Ничего не проходит через сервер.",
+    "network": {
+      "title": "Та же сеть",
+      "sub": "Автоматически. Находит Moth на других устройствах в этой Wi-Fi-сети.",
+      "on": true,
+      "status": "Сейчас ничего не найдено"
+    },
+    "folder": {
+      "title": "Общая папка",
+      "on": false,
+      "path": "Не выбрано",
+      "change_label": "Выбрать папку",
+      "status": "Выкл.",
+      "notice": null,
+      "suggestion": {
+        "label": "Использовать ~/Dropbox",
+        "path": "~/Dropbox"
+      }
+    }
+  },
+  "advanced": null,
+  "offline": null
+}

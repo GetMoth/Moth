@@ -1,0 +1,104 @@
+{
+  "status": "waiting",
+  "back_label": "Настройки · Устройства",
+  "title": "Ожидание Mira's phone",
+  "sub": "В ней есть изменения, которых у других ещё нет",
+  "progress": null,
+  "sync_now_label": "Синхронизировать",
+  "sync_now_enabled": true,
+  "pair_label": "Сопрячь устройство",
+  "devices_heading": "Устройства",
+  "devices_sub": "Сопряжённые устройства хранят одну и ту же библиотеку, игру и списки.",
+  "devices": [
+    {
+      "id": "this",
+      "name": "Mira's PC",
+      "icon": "desktop",
+      "this_device": true,
+      "sub": "Linux · это устройство",
+      "state": "ok",
+      "chip": {
+        "label": "Это устройство",
+        "tone": "plain"
+      },
+      "link": null,
+      "note": null,
+      "facts": [
+        {
+          "label": "Платформа",
+          "value": "Linux"
+        },
+        {
+          "label": "Состояние",
+          "value": "Это устройство"
+        }
+      ],
+      "forget": null
+    },
+    {
+      "id": "db",
+      "name": "Mira's phone",
+      "icon": "device-mobile",
+      "this_device": false,
+      "sub": "Android · Та же сеть · замечено 1 день назад",
+      "state": "waiting",
+      "chip": {
+        "label": "Ожидание",
+        "tone": "plain"
+      },
+      "link": "behind",
+      "note": "Часы Mira's phone спешат на 3 часа. Его новейшие изменения придерживаются, пока время не догонит.",
+      "facts": [
+        {
+          "label": "Платформа",
+          "value": "Android"
+        },
+        {
+          "label": "Последний раз замечено",
+          "value": "1 день назад"
+        },
+        {
+          "label": "Достигнуто через",
+          "value": "Та же сеть"
+        },
+        {
+          "label": "Состояние",
+          "value": "Ожидание"
+        }
+      ],
+      "forget": {
+        "label": "Забыть это устройство",
+        "title": "Забыть Mira's phone?",
+        "text": "Это устройство перестанет с ним синхронизироваться. Ничего не удаляется ни на одном устройстве.",
+        "confirm": "Забыть",
+        "cancel": "Отмена"
+      }
+    }
+  ],
+  "decisions": 1,
+  "ways": {
+    "heading": "Как устройства находят друг друга",
+    "sub": "Напрямую или через папку, которую твои устройства уже делят. Ничего не проходит через сервер.",
+    "network": {
+      "title": "Та же сеть",
+      "sub": "Автоматически. Находит Moth на других устройствах в этой Wi-Fi-сети.",
+      "on": true,
+      "status": "В работе · найдено Mira's phone"
+    },
+    "folder": {
+      "title": "Общая папка",
+      "on": true,
+      "path": "~/Dropbox/Moth",
+      "change_label": "Изменить",
+      "status": "В работе · Steam Deck последний раз писал 1 ч назад",
+      "notice": null,
+      "suggestion": null
+    }
+  },
+  "advanced": {
+    "label": "Дополнительно",
+    "code_line": "Код синхронизации на этом устройстве истекает 00112233",
+    "copy_label": "Копировать код синхронизации"
+  },
+  "offline": "Mira's phone не в сети."
+}

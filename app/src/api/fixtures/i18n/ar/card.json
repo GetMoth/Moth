@@ -1,0 +1,1414 @@
+{
+  "appid": "1030300",
+  "header": {
+    "appid": "1030300",
+    "name": "Hollow Knight: Silksong",
+    "glow": {
+      "brightness": 1.08,
+      "saturate": 1.1,
+      "ring": "strong",
+      "pool": 1.0,
+      "pull": 1.0,
+      "moths": [
+        {
+          "duration_s": 2.6,
+          "delay_s": -0.0,
+          "reverse": false,
+          "size_px": 3.6,
+          "colour": "#ffd08c",
+          "flutter_s": 0.6
+        },
+        {
+          "duration_s": 3.4,
+          "delay_s": -1.1,
+          "reverse": true,
+          "size_px": 3.1,
+          "colour": "#c3aeff",
+          "flutter_s": 0.8
+        },
+        {
+          "duration_s": 4.2,
+          "delay_s": -2.2,
+          "reverse": false,
+          "size_px": 2.6,
+          "colour": "#ffb347",
+          "flutter_s": 1.0
+        }
+      ]
+    },
+    "status": "playing",
+    "status_label": "يُسجَّل الآن",
+    "status_icon": "play-circle",
+    "live": true,
+    "meta": "Team Cherry · 2025",
+    "copies": null
+  },
+  "actions": {
+    "play": {
+      "kind": "pause",
+      "label": "إيقاف مؤقت",
+      "icon": "pause"
+    },
+    "status_options": [
+      {
+        "status": "playing",
+        "label": "قيد اللعب",
+        "icon": "play-circle",
+        "current": true,
+        "enabled": true
+      },
+      {
+        "status": "endless",
+        "label": "بلا نهاية",
+        "icon": "infinity",
+        "current": false,
+        "enabled": true
+      },
+      {
+        "status": "never",
+        "label": "لم تُلعب أبدًا",
+        "icon": "circle-dashed",
+        "current": false,
+        "enabled": false
+      },
+      {
+        "status": "finished",
+        "label": "منتهية",
+        "icon": "flag-checkered",
+        "current": false,
+        "enabled": true
+      },
+      {
+        "status": "aside",
+        "label": "مؤجّلة",
+        "icon": "moon",
+        "current": false,
+        "enabled": true
+      },
+      {
+        "status": "dropped",
+        "label": "مُتخلَّى عنها",
+        "icon": "x-circle",
+        "current": false,
+        "enabled": true
+      }
+    ],
+    "up_next": {
+      "on": true,
+      "position": 1,
+      "label": "التالي للعب · 1",
+      "short_label": "التالي للعب",
+      "long_label": "في «التالي للعب». انقر للإزالة"
+    },
+    "extra": {
+      "kind": "log_time",
+      "label": "سجّل وقتًا"
+    },
+    "finished_before_moth": null,
+    "hidden": false,
+    "hide_reason": null,
+    "is_wishlist": false,
+    "goal_before": null
+  },
+  "alerts": [],
+  "same_game": {
+    "label": "Same game as…",
+    "copies": []
+  },
+  "tabs": [
+    {
+      "key": "overview",
+      "label": "نظرة عامة"
+    },
+    {
+      "key": "sessions",
+      "label": "الجلسات"
+    },
+    {
+      "key": "achievements",
+      "label": "الإنجازات"
+    },
+    {
+      "key": "details",
+      "label": "التفاصيل"
+    }
+  ],
+  "overview": {
+    "stats": [
+      {
+        "label": "لُعبت",
+        "value": "28.5h",
+        "tone": "plain"
+      },
+      {
+        "label": "المتبقي لك",
+        "value": "~3.5h",
+        "tone": "plain"
+      },
+      {
+        "label": "الانتهاء تقريبًا",
+        "value": "6 أكتوبر",
+        "tone": "good"
+      }
+    ],
+    "bar": {
+      "segments": [
+        {
+          "label": "Steam",
+          "width": 0.4341144248326233,
+          "colour_key": "copy_0"
+        }
+      ],
+      "marks": [
+        {
+          "name": "القصة الرئيسية",
+          "hours_label": "32h",
+          "at": 0.48691418137553255,
+          "colour_key": "main"
+        },
+        {
+          "name": "مع الإضافات",
+          "hours_label": "45h",
+          "at": 0.6847230675593426,
+          "colour_key": "extras"
+        },
+        {
+          "name": "100%",
+          "hours_label": "62h",
+          "at": 0.9433962264150944,
+          "colour_key": "full"
+        }
+      ]
+    },
+    "sentence": [
+      {
+        "text": "توقّع ",
+        "mono": false
+      },
+      {
+        "text": "28.8h",
+        "mono": true
+      },
+      {
+        "text": "–",
+        "mono": false
+      },
+      {
+        "text": "38.4h",
+        "mono": true
+      },
+      {
+        "text": " في المجموع، بحسب القصة الرئيسية في HowLongToBeat.",
+        "mono": false
+      },
+      {
+        "text": " ",
+        "mono": false
+      },
+      {
+        "text": "يفترض التاريخ ",
+        "mono": false
+      },
+      {
+        "text": "7h",
+        "mono": true
+      },
+      {
+        "text": " في الأسبوع لهذه اللعبة، وهي حصتها من خطتك.",
+        "mono": false
+      }
+    ],
+    "plan": {
+      "status_label": "الخانة 1 · انتهت 6 أكتوبر",
+      "tone": "plain",
+      "slots": [
+        {
+          "label": "تلقائي",
+          "lane": null,
+          "on": true
+        },
+        {
+          "label": "1",
+          "lane": 0,
+          "on": false
+        },
+        {
+          "label": "2",
+          "lane": 1,
+          "on": false
+        }
+      ],
+      "finish_by": null,
+      "finish_by_chips": [
+        {
+          "key": "week",
+          "label": "هذا الأسبوع",
+          "date": "2026-09-27"
+        },
+        {
+          "key": "next",
+          "label": "الأسبوع القادم",
+          "date": "2026-10-04"
+        },
+        {
+          "key": "two",
+          "label": "بعد أسبوعين",
+          "date": "2026-10-11"
+        },
+        {
+          "key": "month",
+          "label": "بعد شهر",
+          "date": "2026-10-26"
+        }
+      ],
+      "week_choices": [
+        {
+          "value": "2026-09-27",
+          "label": "هذا الأسبوع · تنتهي الأحد 27 سبتمبر"
+        },
+        {
+          "value": "2026-10-04",
+          "label": "أسبوع 28 سبتمبر · تنتهي الأحد 4 أكتوبر"
+        },
+        {
+          "value": "2026-10-11",
+          "label": "أسبوع 5 أكتوبر · تنتهي الأحد 11 أكتوبر"
+        },
+        {
+          "value": "2026-10-18",
+          "label": "أسبوع 12 أكتوبر · تنتهي الأحد 18 أكتوبر"
+        },
+        {
+          "value": "2026-10-25",
+          "label": "أسبوع 19 أكتوبر · تنتهي الأحد 25 أكتوبر"
+        },
+        {
+          "value": "2026-11-01",
+          "label": "أسبوع 26 أكتوبر · تنتهي الأحد 1 نوفمبر"
+        },
+        {
+          "value": "2026-11-08",
+          "label": "أسبوع 2 نوفمبر · تنتهي الأحد 8 نوفمبر"
+        },
+        {
+          "value": "2026-11-15",
+          "label": "أسبوع 9 نوفمبر · تنتهي الأحد 15 نوفمبر"
+        },
+        {
+          "value": "2026-11-22",
+          "label": "أسبوع 16 نوفمبر · تنتهي الأحد 22 نوفمبر"
+        },
+        {
+          "value": "2026-11-29",
+          "label": "أسبوع 23 نوفمبر · تنتهي الأحد 29 نوفمبر"
+        },
+        {
+          "value": "2026-12-06",
+          "label": "أسبوع 30 نوفمبر · تنتهي الأحد 6 ديسمبر"
+        },
+        {
+          "value": "2026-12-13",
+          "label": "أسبوع 7 ديسمبر · تنتهي الأحد 13 ديسمبر"
+        }
+      ],
+      "late": null,
+      "goal": {
+        "active": null,
+        "modes": [
+          {
+            "key": "finish_run",
+            "label": "أنهِ جولتي",
+            "on": true
+          },
+          {
+            "key": "new_run",
+            "label": "جولة جديدة",
+            "on": false
+          }
+        ],
+        "lengths": [
+          {
+            "key": "main",
+            "label": "الرئيسية · 32h",
+            "on": true
+          },
+          {
+            "key": "extras",
+            "label": "+ الإضافات · 45h",
+            "on": false
+          },
+          {
+            "key": "complete",
+            "label": "الكل · 62h",
+            "on": false
+          }
+        ]
+      },
+      "release": null
+    },
+    "where_hours": {
+      "bar": [
+        {
+          "kind": "before_moth",
+          "logo": null,
+          "label": "قبل Moth",
+          "hours_label": "3.6h",
+          "share_label": "13%",
+          "flex": 3.6000000000000014,
+          "colour_key": "before_moth",
+          "role": null,
+          "icon": null,
+          "tag": null
+        },
+        {
+          "kind": "device",
+          "logo": "pc",
+          "label": "PC",
+          "hours_label": "17.4h",
+          "share_label": "61%",
+          "flex": 17.43,
+          "colour_key": "pc",
+          "role": null,
+          "icon": "desktop",
+          "tag": null
+        },
+        {
+          "kind": "device",
+          "logo": "steam_deck",
+          "label": "Steam Deck",
+          "hours_label": "7.5h",
+          "share_label": "26%",
+          "flex": 7.5,
+          "colour_key": "steam_deck",
+          "role": null,
+          "icon": "game-controller",
+          "tag": null
+        }
+      ],
+      "rows": [
+        {
+          "label": "الأجهزة",
+          "parts": [
+            {
+              "kind": "device",
+              "logo": "pc",
+              "label": "PC",
+              "hours_label": "21h",
+              "share_label": "74%",
+              "flex": 21.03,
+              "colour_key": "pc",
+              "role": null,
+              "icon": "desktop",
+              "tag": null
+            },
+            {
+              "kind": "device",
+              "logo": "steam_deck",
+              "label": "Steam Deck",
+              "hours_label": "7.5h",
+              "share_label": "26%",
+              "flex": 7.5,
+              "colour_key": "steam_deck",
+              "role": null,
+              "icon": "game-controller",
+              "tag": null
+            }
+          ]
+        }
+      ],
+      "note": "تشمل 3.6h من قبل Moth، مأخوذة من وقت لعبك Steam ومحسوبة على أنها PC. تُوزَّع الجلسات المسجّلة بحسب الجهاز الذي أبلغ عنه كل متجر."
+    },
+    "achievements": {
+      "earned": 23,
+      "total": 46,
+      "line": "23 / 46",
+      "percent": 50,
+      "latest": [],
+      "rarest": {
+        "id": "",
+        "name": null,
+        "unlocked": true,
+        "percent": 2.0,
+        "percent_label": "2.0%",
+        "unlocked_on": null,
+        "rarest": true
+      },
+      "all": [
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 2.0,
+          "percent_label": "2.0%",
+          "unlocked_on": null,
+          "rarest": true
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 8.0,
+          "percent_label": "8.0%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 8.1,
+          "percent_label": "8.1%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 8.2,
+          "percent_label": "8.2%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 8.3,
+          "percent_label": "8.3%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 24.0,
+          "percent_label": "24.0%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 24.1,
+          "percent_label": "24.1%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 24.2,
+          "percent_label": "24.2%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 24.3,
+          "percent_label": "24.3%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 24.4,
+          "percent_label": "24.4%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 24.5,
+          "percent_label": "24.5%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 24.6,
+          "percent_label": "24.6%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 24.7,
+          "percent_label": "24.7%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 62.0,
+          "percent_label": "62.0%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 62.1,
+          "percent_label": "62.1%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 62.2,
+          "percent_label": "62.2%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 62.3,
+          "percent_label": "62.3%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 62.4,
+          "percent_label": "62.4%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 62.5,
+          "percent_label": "62.5%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 62.6,
+          "percent_label": "62.6%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 62.7,
+          "percent_label": "62.7%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 62.8,
+          "percent_label": "62.8%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 62.9,
+          "percent_label": "62.9%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 2.1,
+          "percent_label": "2.1%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 2.2,
+          "percent_label": "2.2%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 2.3,
+          "percent_label": "2.3%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 2.4,
+          "percent_label": "2.4%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 8.4,
+          "percent_label": "8.4%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 8.5,
+          "percent_label": "8.5%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 8.6,
+          "percent_label": "8.6%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 8.7,
+          "percent_label": "8.7%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 8.8,
+          "percent_label": "8.8%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 8.9,
+          "percent_label": "8.9%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 24.8,
+          "percent_label": "24.8%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 24.9,
+          "percent_label": "24.9%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 25.0,
+          "percent_label": "25.0%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 25.1,
+          "percent_label": "25.1%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 25.2,
+          "percent_label": "25.2%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 63.0,
+          "percent_label": "63.0%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 63.1,
+          "percent_label": "63.1%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 63.2,
+          "percent_label": "63.2%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 63.3,
+          "percent_label": "63.3%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 63.4,
+          "percent_label": "63.4%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 63.5,
+          "percent_label": "63.5%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 63.6,
+          "percent_label": "63.6%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 63.7,
+          "percent_label": "63.7%",
+          "unlocked_on": null,
+          "rarest": false
+        }
+      ],
+      "see_all_label": "عرض كل 46",
+      "source": "من Steam"
+    }
+  },
+  "sessions": {
+    "count": 13,
+    "count_label": "13 جلسة",
+    "last_line": "يُلعب الآن",
+    "months": [
+      {
+        "letter": "أ",
+        "height": 0.0,
+        "tier": "empty",
+        "tip": "أكتوبر · 0h"
+      },
+      {
+        "letter": "ن",
+        "height": 0.0,
+        "tier": "empty",
+        "tip": "نوفمبر · 0h"
+      },
+      {
+        "letter": "د",
+        "height": 0.0,
+        "tier": "empty",
+        "tip": "ديسمبر · 0h"
+      },
+      {
+        "letter": "ي",
+        "height": 0.0,
+        "tier": "empty",
+        "tip": "يناير · 0h"
+      },
+      {
+        "letter": "ف",
+        "height": 0.0,
+        "tier": "empty",
+        "tip": "فبراير · 0h"
+      },
+      {
+        "letter": "م",
+        "height": 0.0,
+        "tier": "empty",
+        "tip": "مارس · 0h"
+      },
+      {
+        "letter": "أ",
+        "height": 0.0,
+        "tier": "empty",
+        "tip": "أبريل · 0h"
+      },
+      {
+        "letter": "م",
+        "height": 0.0,
+        "tier": "empty",
+        "tip": "مايو · 0h"
+      },
+      {
+        "letter": "ي",
+        "height": 34.0,
+        "tier": "other",
+        "tip": "يونيو · 2.6h"
+      },
+      {
+        "letter": "ي",
+        "height": 79.0,
+        "tier": "other",
+        "tip": "يوليو · 5.9h"
+      },
+      {
+        "letter": "أ",
+        "height": 100.0,
+        "tier": "top",
+        "tip": "أغسطس · 7.5h"
+      },
+      {
+        "letter": "س",
+        "height": 100.0,
+        "tier": "top",
+        "tip": "سبتمبر · 7.5h"
+      }
+    ],
+    "recent": [
+      {
+        "day_label": "السبت 12 سبتمبر",
+        "time": "20:24",
+        "device": "PC",
+        "icon": "desktop",
+        "length_label": "1h"
+      },
+      {
+        "day_label": "الأربعاء 9 سبتمبر",
+        "time": "22:17",
+        "device": "PC",
+        "icon": "desktop",
+        "length_label": "2h 45m"
+      },
+      {
+        "day_label": "الأحد 6 سبتمبر",
+        "time": "21:10",
+        "device": "Steam Deck",
+        "icon": "game-controller",
+        "length_label": "2h 10m"
+      },
+      {
+        "day_label": "الخميس 3 سبتمبر",
+        "time": "20:03",
+        "device": "PC",
+        "icon": "desktop",
+        "length_label": "1h 35m"
+      },
+      {
+        "day_label": "الأربعاء 12 أغسطس",
+        "time": "22:56",
+        "device": "PC",
+        "icon": "desktop",
+        "length_label": "1h"
+      }
+    ],
+    "days": [
+      {
+        "day": "2026-09-12",
+        "day_label": "السبت 12 سبتمبر",
+        "total_label": "1h",
+        "sessions": [
+          {
+            "time": "20:24",
+            "device": "PC",
+            "logo": "pc",
+            "icon": "desktop",
+            "kind": "recorded",
+            "kind_label": "مُسجَّلة",
+            "length_label": "1h",
+            "minutes": 60.0
+          }
+        ]
+      },
+      {
+        "day": "2026-09-09",
+        "day_label": "الأربعاء 9 سبتمبر",
+        "total_label": "2h 45m",
+        "sessions": [
+          {
+            "time": "22:17",
+            "device": "PC",
+            "logo": "pc",
+            "icon": "desktop",
+            "kind": "recorded",
+            "kind_label": "مُسجَّلة",
+            "length_label": "2h 45m",
+            "minutes": 165.0
+          }
+        ]
+      },
+      {
+        "day": "2026-09-06",
+        "day_label": "الأحد 6 سبتمبر",
+        "total_label": "2h 10m",
+        "sessions": [
+          {
+            "time": "21:10",
+            "device": "Steam Deck",
+            "logo": "steam_deck",
+            "icon": "game-controller",
+            "kind": "recorded",
+            "kind_label": "مُسجَّلة",
+            "length_label": "2h 10m",
+            "minutes": 130.0
+          }
+        ]
+      },
+      {
+        "day": "2026-09-03",
+        "day_label": "الخميس 3 سبتمبر",
+        "total_label": "1h 35m",
+        "sessions": [
+          {
+            "time": "20:03",
+            "device": "PC",
+            "logo": "pc",
+            "icon": "desktop",
+            "kind": "recorded",
+            "kind_label": "مُسجَّلة",
+            "length_label": "1h 35m",
+            "minutes": 95.0
+          }
+        ]
+      },
+      {
+        "day": "2026-08-12",
+        "day_label": "الأربعاء 12 أغسطس",
+        "total_label": "1h",
+        "sessions": [
+          {
+            "time": "22:56",
+            "device": "PC",
+            "logo": "pc",
+            "icon": "desktop",
+            "kind": "recorded",
+            "kind_label": "مُسجَّلة",
+            "length_label": "1h",
+            "minutes": 60.0
+          }
+        ]
+      },
+      {
+        "day": "2026-08-09",
+        "day_label": "الأحد 9 أغسطس",
+        "total_label": "2h 45m",
+        "sessions": [
+          {
+            "time": "21:49",
+            "device": "Steam Deck",
+            "logo": "steam_deck",
+            "icon": "game-controller",
+            "kind": "recorded",
+            "kind_label": "مُسجَّلة",
+            "length_label": "2h 45m",
+            "minutes": 165.0
+          }
+        ]
+      },
+      {
+        "day": "2026-08-06",
+        "day_label": "الخميس 6 أغسطس",
+        "total_label": "2h 10m",
+        "sessions": [
+          {
+            "time": "20:42",
+            "device": "PC",
+            "logo": "pc",
+            "icon": "desktop",
+            "kind": "recorded",
+            "kind_label": "مُسجَّلة",
+            "length_label": "2h 10m",
+            "minutes": 130.0
+          }
+        ]
+      },
+      {
+        "day": "2026-08-03",
+        "day_label": "الإثنين 3 أغسطس",
+        "total_label": "1h 35m",
+        "sessions": [
+          {
+            "time": "22:35",
+            "device": "PC",
+            "logo": "pc",
+            "icon": "desktop",
+            "kind": "recorded",
+            "kind_label": "مُسجَّلة",
+            "length_label": "1h 35m",
+            "minutes": 95.0
+          }
+        ]
+      },
+      {
+        "day": "2026-07-09",
+        "day_label": "الخميس 9 يوليو",
+        "total_label": "1h",
+        "sessions": [
+          {
+            "time": "21:28",
+            "device": "Steam Deck",
+            "logo": "steam_deck",
+            "icon": "game-controller",
+            "kind": "recorded",
+            "kind_label": "مُسجَّلة",
+            "length_label": "1h",
+            "minutes": 60.0
+          }
+        ]
+      },
+      {
+        "day": "2026-07-06",
+        "day_label": "الإثنين 6 يوليو",
+        "total_label": "2h 45m",
+        "sessions": [
+          {
+            "time": "20:21",
+            "device": "PC",
+            "logo": "pc",
+            "icon": "desktop",
+            "kind": "recorded",
+            "kind_label": "مُسجَّلة",
+            "length_label": "2h 45m",
+            "minutes": 165.0
+          }
+        ]
+      },
+      {
+        "day": "2026-07-03",
+        "day_label": "الجمعة 3 يوليو",
+        "total_label": "2h 10m",
+        "sessions": [
+          {
+            "time": "22:14",
+            "device": "PC",
+            "logo": "pc",
+            "icon": "desktop",
+            "kind": "recorded",
+            "kind_label": "مُسجَّلة",
+            "length_label": "2h 10m",
+            "minutes": 130.0
+          }
+        ]
+      },
+      {
+        "day": "2026-06-06",
+        "day_label": "السبت 6 يونيو",
+        "total_label": "1h 35m",
+        "sessions": [
+          {
+            "time": "21:07",
+            "device": "Steam Deck",
+            "logo": "steam_deck",
+            "icon": "game-controller",
+            "kind": "recorded",
+            "kind_label": "مُسجَّلة",
+            "length_label": "1h 35m",
+            "minutes": 95.0
+          }
+        ]
+      },
+      {
+        "day": "2026-06-03",
+        "day_label": "الأربعاء 3 يونيو",
+        "total_label": "1h",
+        "sessions": [
+          {
+            "time": "20:00",
+            "device": "PC",
+            "logo": "pc",
+            "icon": "desktop",
+            "kind": "recorded",
+            "kind_label": "مُسجَّلة",
+            "length_label": "1h",
+            "minutes": 60.0
+          }
+        ]
+      }
+    ],
+    "more_label": null,
+    "busiest_month": 10,
+    "earlier_label": "8 جلسات قبل ذلك",
+    "fix": {
+      "modes": [
+        {
+          "id": "before",
+          "label": "قبل Moth",
+          "note": "الساعات التي لعبتها قبل أن يراقب Moth، مثل 600h من لعبة بدأتها قبل سنوات. تُضاف إلى إجمالي هذه اللعبة، لا إلى أي شهر أو سنة."
+        },
+        {
+          "id": "session",
+          "label": "جلسة فائتة",
+          "note": "لعب لم يره Moth. يُحتسب في شهر ذلك اليوم وسنته مثل الجلسة المسجّلة."
+        }
+      ],
+      "value": 28.5,
+      "step": 0.5,
+      "can_step_down": true,
+      "has_adjustment": false,
+      "tracked_hours": 27.1,
+      "note": "مُسجَّل بواسطة Moth. صحّحه إن فاتت المتجرَ ساعات. يشمل 1h 26m يُسجَّل الآن."
+    }
+  },
+  "achievements": {
+    "line": "23 من 46",
+    "percent_label": "50%",
+    "percent": 50,
+    "bands": [
+      {
+        "key": "common",
+        "label": "شائع",
+        "range": "أكثر من 50%",
+        "count_label": "10/18",
+        "fill": 0.5555555555555556
+      },
+      {
+        "key": "uncommon",
+        "label": "غير شائع",
+        "range": "20–50%",
+        "count_label": "8/13",
+        "fill": 0.6153846153846154
+      },
+      {
+        "key": "rare",
+        "label": "نادر",
+        "range": "5–20%",
+        "count_label": "4/10",
+        "fill": 0.4
+      },
+      {
+        "key": "ultra_rare",
+        "label": "نادر جدًا",
+        "range": "أقل من 5%",
+        "count_label": "1/5",
+        "fill": 0.2
+      }
+    ],
+    "rarest": "2.0% من اللاعبين يملكونها",
+    "next_easiest": "13 إنجازًا يملكها أكثر من 20% من اللاعبين",
+    "last": "فُتحت قبل 2 يومان",
+    "source": "من Steam"
+  },
+  "details": {
+    "sections": {
+      "computer": {
+        "installed": true,
+        "summary": "مثبّتة · Steam · Hollow Knight Silksong",
+        "store": "Steam",
+        "launcher": "Steam",
+        "folder": "Hollow Knight Silksong",
+        "size_label": null
+      },
+      "copies": {
+        "count_label": "1 نسخة",
+        "rows": [
+          {
+            "appid": "1030300",
+            "store": "Steam",
+            "hours": 28.53,
+            "hours_label": "28.5h",
+            "ownership": "digital",
+            "ownership_label": "رقمية",
+            "ownership_icon": "download-simple",
+            "role_label": ""
+          }
+        ],
+        "options": [
+          {
+            "key": "digital",
+            "label": "رقمية",
+            "icon": "download-simple"
+          },
+          {
+            "key": "physical",
+            "label": "مادية",
+            "icon": "disc"
+          },
+          {
+            "key": "game_pass",
+            "label": "Game Pass",
+            "icon": "xbox-logo"
+          },
+          {
+            "key": "ps_plus",
+            "label": "PS Plus",
+            "icon": "playstation-logo"
+          },
+          {
+            "key": "borrowed",
+            "label": "مُستعارة",
+            "icon": "hand-arrow-down"
+          }
+        ],
+        "merged_line": null,
+        "can_split": false,
+        "can_add_copy": true
+      },
+      "about": {
+        "source_label": null,
+        "rows": [
+          {
+            "label": "المطوّر",
+            "value": "Team Cherry"
+          },
+          {
+            "label": "صدرت",
+            "value": "4 سبتمبر 2025"
+          },
+          {
+            "label": "الأنواع",
+            "value": "Platformer, Action"
+          },
+          {
+            "label": "النقاد",
+            "value": "88 on IGDB"
+          },
+          {
+            "label": "آخر تحديث",
+            "value": "v1.0.2 · 6 days ago"
+          }
+        ],
+        "empty_line": null,
+        "can_look_up": true
+      },
+      "in_moth": {
+        "cover_appid": "1030300",
+        "can_change_cover": true
+      }
+    },
+    "ownership": [
+      {
+        "key": "digital",
+        "label": "رقمية",
+        "icon": "download-simple",
+        "on": true
+      },
+      {
+        "key": "physical",
+        "label": "مادية",
+        "icon": "disc",
+        "on": false
+      },
+      {
+        "key": "game_pass",
+        "label": "Game Pass",
+        "icon": "xbox-logo",
+        "on": false
+      },
+      {
+        "key": "ps_plus",
+        "label": "PS Plus",
+        "icon": "playstation-logo",
+        "on": false
+      },
+      {
+        "key": "borrowed",
+        "label": "مُستعارة",
+        "icon": "hand-arrow-down",
+        "on": false
+      }
+    ],
+    "kind": {
+      "label": "Game",
+      "note": "يعدّ Moth هذه لعبة.",
+      "includes": null,
+      "actions": [
+        {
+          "label": "ليست لعبة",
+          "choice": "not_game"
+        }
+      ]
+    },
+    "ownership_note": null,
+    "install_line": "مثبّتة · Steam · Hollow Knight Silksong",
+    "wishlist_line": null,
+    "rows": [
+      {
+        "label": "المطوّر",
+        "value": "Team Cherry"
+      },
+      {
+        "label": "صدرت",
+        "value": "4 سبتمبر 2025"
+      },
+      {
+        "label": "الأنواع",
+        "value": "Platformer, Action"
+      },
+      {
+        "label": "النقاد",
+        "value": "88 on IGDB"
+      },
+      {
+        "label": "آخر تحديث",
+        "value": "v1.0.2 · 6 days ago"
+      }
+    ],
+    "source_line": "الأوقات من HowLongToBeat."
+  }
+}

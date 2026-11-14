@@ -1,0 +1,7 @@
+/* Store sign-in on a TV (frame 1t): the 84 px store tile, a 40 px title, 26 px text, 76 px buttons. Under [data-tv] only. */
+[data-tv="1"] .dialog.tv-signin { width: min(calc(1040 * var(--tv-u)), 100%); box-sizing: border-box; padding: calc(56 * var(--tv-u)) calc(64 * var(--tv-u)); border-radius: calc(26 * var(--tv-u)); gap: calc(32 * var(--tv-u)); }
+[data-tv="1"] .tv-signin .dialog-title { font: 600 calc(40 * var(--tv-u)) / 1.15 var(--font-heading); letter-spacing: -0.02em; text-wrap: balance; }
+.tv-signin-body { display: flex; flex-direction: column; align-items: flex-start; gap: calc(24 * var(--tv-u, 1px)); }
+.tv-signin-body p { margin: 0; font: 400 calc(26 * var(--tv-u, 1px)) / 1.45 var(--font-body); color: var(--c-text-2); text-wrap: pretty; }
+[data-tv="1"] .tv-signin .dialog-actions { justify-content: flex-start; gap: calc(20 * var(--tv-u)); }
+[data-tv="1"] .tv-signin .dialog-actions .btn { min-height: calc(76 * var(--tv-u)); font-size: calc(28 * var(--tv-u)); padding-inline: calc(34 * var(--tv-u)); }

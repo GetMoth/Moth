@@ -1,0 +1,611 @@
+use std::collections::{HashMap, HashSet};
+use std::time::Duration;
+
+use anyhow::Result;
+use regex::Regex;
+use rusqlite::Connection;
+use serde_json::{json, Value};
+
+use crate::sync_control::Gate;
+
+const BASE_URL: &str = "https://howlongtobeat.com/";
+const STATIC_SEARCH_PATH: &str = "api/s/";
+const CONFIDENCE_FLOOR: f64 = 0.85;
+const MINIMUM_SIMILARITY: f64 = 0.4;
+
+// A small pool of realistic desktop browser user-agents, rotated per
+// search -- same anti-bot-detection spirit as howlongtobeatpy's
+// fake_useragent dependency, without pulling in a whole package for it.
+const USER_AGENTS: &[&str] = &[
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36",
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Safari/605.1.15",
+    "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36",
+];
+
+fn random_user_agent() -> &'static str {
+    use std::time::{SystemTime, UNIX_EPOCH};
+    let nanos = SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.subsec_nanos() as usize).unwrap_or(0);
+    USER_AGENTS[nanos % USER_AGENTS.len()]
+}
+
+/// Ratcliff/Obershelp ratio at Unicode-codepoint granularity, matching
+/// Python's `difflib.SequenceMatcher(None, a, b).ratio()` (verified against
+/// real Python output for several game-name pairs, not just assumed).
+fn sequence_ratio(a: &str, b: &str) -> f64 {
+    let a_chars: Vec<char> = a.chars().collect();
+    let b_chars: Vec<char> = b.chars().collect();
+    let mut matcher = difflib::sequencematcher::SequenceMatcher::new(&a_chars, &b_chars);
+    matcher.ratio() as f64
+}
+
+fn extract_numbers(name: &str) -> Vec<String> {
+    name.split(' ').filter(|w| !w.is_empty() && w.chars().all(|c| c.is_ascii_digit())).map(String::from).collect()
+}
+
+/// Port of JSONResultParser.similar: SequenceMatcher ratio, minus a 0.1
+/// penalty if the candidate name has none of the query's standalone
+/// numbers in it (so "Hades" doesn't confidently match "Hades 2" over
+/// "Hades", but a query with no numbers isn't penalized at all).
+fn similar(a: &str, b: Option<&str>, numbers: &[String], case_sensitive: bool) -> f64 {
+    let Some(b) = b else { return 0.0 };
+    let (a_cmp, b_cmp) = if case_sensitive { (a.to_string(), b.to_string()) } else { (a.to_lowercase(), b.to_lowercase()) };
+    let mut similarity = sequence_ratio(&a_cmp, &b_cmp);
+    if !numbers.is_empty() {
+        let cleaned: String = b.chars().filter(|c| c.is_whitespace() || c.is_alphanumeric()).collect();
+        let number_found = cleaned.split(' ').any(|word| !word.is_empty() && word.chars().all(|c| c.is_ascii_digit()) && numbers.iter().any(|n| n == word));
+        if !number_found {
+            similarity -= 0.1;
+        }
+    }
+    similarity
+}
+
+pub struct HltbEntry {
+    pub game_name: String,
+    pub main_story: Option<f64>,
+    pub main_extra: Option<f64>,
+    pub completionist: Option<f64>,
+    pub similarity: f64,
+}
+
+fn parse_entry(elem: &Value, query: &str, numbers: &[String]) -> Option<HltbEntry> {
+    let game_name = elem.get("game_name").and_then(Value::as_str)?.to_string();
+    let game_alias = elem.get("game_alias").and_then(Value::as_str);
+    let similarity = similar(query, Some(&game_name), numbers, true).max(similar(query, game_alias, numbers, true));
+
+    let hours = |field: &str| elem.get(field).and_then(Value::as_f64).filter(|s| *s > 0.0).map(|s| crate::numeric::round(s / 3600.0, 2));
+    Some(HltbEntry { game_name, main_story: hours("comp_main"), main_extra: hours("comp_plus"), completionist: hours("comp_100"), similarity })
+}
+
+fn extract_search_url(script_content: &str) -> Option<String> {
+    let re = Regex::new(r#"(?is)fetch\s*\(\s*["']/api/([a-zA-Z0-9_/]+)[^"']*["']\s*,\s*\{[^}]*method:\s*["']POST["'][^}]*\}"#).ok()?;
+    let caps = re.captures(script_content)?;
+    let path_suffix = caps.get(1)?.as_str();
+    let base_path = path_suffix.split('/').next().unwrap_or(path_suffix);
+    // BASE_URL always ends in "/" here, so the returned path is
+    // deliberately relative (no leading slash) -- matches
+    // SearchInformations' lstrip("/") in the Python source.
+    Some(format!("api/{base_path}"))
+}
+
+fn find_app_scripts(html: &str, only_app_bundle: bool) -> Vec<String> {
+    let Ok(re) = Regex::new(r#"<script[^>]+src="([^"]*)""#) else { return vec![] };
+    re.captures_iter(html)
+        .filter_map(|c| c.get(1).map(|m| m.as_str().to_string()))
+        .filter(|s| !only_app_bundle || s.contains("_app-"))
+        .collect()
+}
+
+fn discover_search_endpoint(client: &reqwest::blocking::Client, base: &str, user_agent: &str, only_app_bundle: bool) -> Option<String> {
+    let resp = client.get(base).header("User-Agent", user_agent).header("Referer", base).timeout(Duration::from_secs(60)).send().ok()?;
+    if !resp.status().is_success() {
+        return None;
+    }
+    let html = resp.text().ok()?;
+    for script_src in find_app_scripts(&html, only_app_bundle) {
+        let script_url = format!("{base}{}", script_src.trim_start_matches('/'));
+        let Ok(script_resp) = client.get(&script_url).header("User-Agent", user_agent).header("Referer", base).timeout(Duration::from_secs(60)).send() else { continue };
+        if !script_resp.status().is_success() {
+            continue;
+        }
+        let Ok(script_text) = script_resp.text() else { continue };
+        if let Some(search_url) = extract_search_url(&script_text) {
+            return Some(search_url);
+        }
+    }
+    None
+}
+
+struct AuthToken {
+    token: Option<String>,
+    key: Option<String>,
+    value: Option<String>,
+}
+
+fn extract_auth_fields(payload: &Value) -> (Option<String>, Option<String>) {
+    let mut key = None;
+    let mut value = None;
+    if let Some(obj) = payload.as_object() {
+        for (field_name, field_value) in obj {
+            let lower = field_name.to_lowercase();
+            if lower.contains("key") {
+                key = field_value.as_str().map(String::from);
+            } else if lower.contains("val") {
+                value = field_value.as_str().map(String::from);
+            }
+        }
+    }
+    (key, value)
+}
+
+fn fetch_auth_token(client: &reqwest::blocking::Client, base: &str, user_agent: &str, search_url: Option<&str>) -> Option<AuthToken> {
+    let path = search_url.unwrap_or("api/s");
+    let url = format!("{base}{path}/init");
+    let timestamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).ok()?.as_millis().to_string();
+    let resp = client.get(&url).query(&[("t", timestamp.as_str())]).header("User-Agent", user_agent).header("Referer", base).timeout(Duration::from_secs(60)).send().ok()?;
+    if !resp.status().is_success() {
+        return None;
+    }
+    let payload: Value = resp.json().ok()?;
+    let token = payload.get("token").and_then(Value::as_str).map(String::from);
+    let (key, value) = extract_auth_fields(&payload);
+    Some(AuthToken { token, key, value })
+}
+
+fn build_search_payload(game_name: &str, auth: Option<&AuthToken>) -> Value {
+    let mut payload = json!({
+        "searchType": "games",
+        "searchTerms": game_name.split_whitespace().collect::<Vec<_>>(),
+        "searchPage": 1,
+        "size": 20,
+        "searchOptions": {
+            "games": {
+                "userId": 0, "platform": "", "sortCategory": "popular", "rangeCategory": "main",
+                "rangeTime": {"min": 0, "max": 0},
+                "gameplay": {"perspective": "", "flow": "", "genre": "", "difficulty": ""},
+                "rangeYear": {"max": "", "min": ""},
+                "modifier": "",
+            },
+            "users": {"sortCategory": "postcount"},
+            "lists": {"sortCategory": "follows"},
+            "filter": "", "sort": 0, "randomizer": 0,
+        },
+        "useCache": true,
+    });
+    if let Some(auth) = auth {
+        if let (Some(key), Some(value)) = (&auth.key, &auth.value) {
+            payload[key] = json!(value);
+        }
+    }
+    payload
+}
+
+/// The discovery + auth-token dance resolved once and reused for every
+/// search in a batch. Doing this per-search (as an earlier version of this
+/// module did) means 3 setup requests to howlongtobeat.com before every
+/// single game's actual search -- for a 60-game library that's 180+ rapid
+/// requests just to *start* searching, which reliably gets the account/IP
+/// rate-limited partway through (surfacing as a wall of spurious "no
+/// match" results, not an error) and is simply rude to a real site that
+/// already tries hard to make this difficult. One session per fill_times
+/// run, like a browser tab would do it.
+pub struct HltbSession {
+    base: String,
+    user_agent: &'static str,
+    search_url: String,
+    auth: Option<AuthToken>,
+}
+
+pub fn establish_session(client: &reqwest::blocking::Client) -> HltbSession {
+    establish_session_at(client, BASE_URL)
+}
+
+/// `base` ends in a slash.
+pub fn establish_session_at(client: &reqwest::blocking::Client, base: &str) -> HltbSession {
+    let user_agent = random_user_agent();
+    let search_path = discover_search_endpoint(client, base, user_agent, true).or_else(|| discover_search_endpoint(client, base, user_agent, false));
+    let auth = fetch_auth_token(client, base, user_agent, search_path.as_deref());
+    let search_url = format!("{base}{}", search_path.as_deref().unwrap_or(STATIC_SEARCH_PATH));
+    HltbSession { base: base.to_string(), user_agent, search_url, auth }
+}
+
+/// Searches HowLongToBeat for a game by name using an already-established
+/// session (see `establish_session`) -- just the one POST request per game
+/// from here, matching howlongtobeatpy's actual per-search cost once the
+/// session dance is out of the way.
+pub fn search(client: &reqwest::blocking::Client, session: &HltbSession, game_name: &str) -> Result<Vec<HltbEntry>> {
+    let payload = build_search_payload(game_name, session.auth.as_ref());
+    let mut req = client
+        .post(&session.search_url)
+        .timeout(Duration::from_secs(60))
+        .header("content-type", "application/json")
+        .header("accept", "*/*")
+        .header("User-Agent", session.user_agent)
+        .header("Referer", &session.base)
+        .header("Origin", &session.base);
+    if let Some(auth) = &session.auth {
+        req = req
+            .header("x-auth-token", auth.token.clone().unwrap_or_default())
+            .header("x-hp-key", auth.key.clone().unwrap_or_default())
+            .header("x-hp-val", auth.value.clone().unwrap_or_default());
+    }
+    let resp = req.body(payload.to_string()).send()?;
+    if !resp.status().is_success() {
+        anyhow::bail!("HTTP {}", resp.status().as_u16());
+    }
+    let body: Value = resp.json()?;
+    let numbers = extract_numbers(game_name);
+    let entries = body
+        .get("data")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(|elem| parse_entry(elem, game_name, &numbers))
+        .filter(|e| e.similarity >= MINIMUM_SIMILARITY)
+        .collect();
+    Ok(entries)
+}
+
+pub struct FillTimesSummary {
+    pub looked_up: usize,
+    pub found: usize,
+    pub flagged: usize,
+    pub unmatched: usize,
+    pub failed: usize,
+    pub stopped_after_errors: bool,
+}
+
+impl FillTimesSummary {
+    /// Counts only: no game names.
+    pub fn log_line(&self) -> String {
+        let mut line = format!("hltb: {} looked up, {} found, {} flagged", self.looked_up, self.found - self.flagged, self.flagged);
+        if self.unmatched > 0 {
+            line.push_str(&format!(", {} without a match", self.unmatched));
+        }
+        if self.failed > 0 && !self.stopped_after_errors {
+            line.push_str(&format!(", {} failed", self.failed));
+        }
+        if self.stopped_after_errors {
+            line.push_str(&format!(", stopped after {MAX_CONSECUTIVE_ERRORS} errors"));
+        }
+        line
+    }
+}
+
+/// Where the lookups go and how fast.
+pub struct HltbEndpoints {
+    pub base: String,
+    pub pace: Duration,
+}
+
+impl HltbEndpoints {
+    pub fn production() -> Self {
+        Self { base: BASE_URL.to_string(), pace: LOOKUP_PACE }
+    }
+}
+
+const LOOKUP_PACE: Duration = Duration::from_millis(1200);
+const MAX_CONSECUTIVE_ERRORS: usize = 5;
+
+enum Outcome {
+    Found { flagged: bool },
+    NoMatch,
+    Failed,
+}
+
+fn record_lookup(conn: &Connection, appid: &str, results: Result<Vec<HltbEntry>>) -> Result<Outcome> {
+    let Ok(results) = results else { return Ok(Outcome::Failed) };
+    let Some(best) = results.iter().max_by(|a, b| a.similarity.partial_cmp(&b.similarity).unwrap_or(std::cmp::Ordering::Equal)) else {
+        return Ok(Outcome::NoMatch);
+    };
+    let flagged = best.similarity < CONFIDENCE_FLOOR;
+    crate::repo::upsert_hltb_time(conn, appid, best.main_story, best.main_extra, best.completionist, flagged)?;
+    Ok(Outcome::Found { flagged })
+}
+
+/// Games with play time or a finish first, then by name, so a run that is cut short has done the
+/// games that matter most.
+fn lookup_order<'a>(missing: Vec<(&'a String, &'a crate::repo::OwnedGame)>, finished: &HashSet<String>) -> Vec<(&'a String, &'a crate::repo::OwnedGame)> {
+    let mut missing = missing;
+    missing.sort_by_cached_key(|(appid, g)| (!(g.playtime_minutes > 0 || finished.contains(appid.as_str())), g.name.to_lowercase(), (*appid).clone()));
+    missing
+}
+
+pub struct FillRun<'a> {
+    pub endpoints: &'a HltbEndpoints,
+    pub gate: &'a Gate,
+    pub finished: &'a HashSet<String>,
+    pub limit: Option<usize>,
+}
+
+/// Looks up every game with no main_hours yet, in `lookup_order`, one request at a time with
+/// `endpoints.pace` between them. Existing rows with hours (including manual corrections) are left
+/// alone, and every missing appid gets a needs_review placeholder up front so the app always has
+/// something to show. A configured `limit` is honoured; with none the run goes to the end, unless
+/// the site refuses `MAX_CONSECUTIVE_ERRORS` requests in a row or Cancel arrives.
+pub fn fill_times(conn: &Connection, games: &HashMap<String, crate::repo::OwnedGame>, run: &FillRun) -> Result<FillTimesSummary> {
+    let existing = crate::repo::load_hltb_times(conn)?;
+    let missing: Vec<_> = games.iter().filter(|(appid, _)| existing.get(appid.as_str()).map(|e| e.main.is_none()).unwrap_or(true)).collect();
+
+    for (appid, _) in &missing {
+        if !existing.contains_key(appid.as_str()) {
+            crate::repo::upsert_hltb_time(conn, appid, None, None, None, true)?;
+        }
+    }
+
+    let mut queue = lookup_order(missing, run.finished);
+    queue.truncate(run.limit.unwrap_or(usize::MAX));
+    let mut summary = FillTimesSummary { looked_up: 0, found: 0, flagged: 0, unmatched: 0, failed: 0, stopped_after_errors: false };
+    if queue.is_empty() {
+        return Ok(summary);
+    }
+
+    let client = reqwest::blocking::Client::new();
+    let session = establish_session_at(&client, &run.endpoints.base);
+    let mut in_a_row = 0;
+    for (n, (appid, g)) in queue.into_iter().enumerate() {
+        if run.gate.check().is_err() {
+            break;
+        }
+        if n > 0 {
+            std::thread::sleep(run.endpoints.pace);
+        }
+        summary.looked_up += 1;
+        match record_lookup(conn, appid, search(&client, &session, &g.name))? {
+            Outcome::Found { flagged } => {
+                in_a_row = 0;
+                summary.found += 1;
+                summary.flagged += usize::from(flagged);
+            }
+            Outcome::NoMatch => {
+                in_a_row = 0;
+                summary.unmatched += 1;
+            }
+            Outcome::Failed => {
+                in_a_row += 1;
+                summary.failed += 1;
+                if in_a_row >= MAX_CONSECUTIVE_ERRORS {
+                    summary.stopped_after_errors = true;
+                    break;
+                }
+            }
+        }
+    }
+    Ok(summary)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // Reference values computed directly from Python's real difflib
+    // (files/.venv), not assumed -- see the session notes for the exact
+    // command. f32-vs-f64 precision differences are expected and fine:
+    // fetch.py rounds similarity to 2 decimal places before ever using it.
+    #[test]
+    fn sequence_ratio_matches_python_difflib_reference_values() {
+        assert!((sequence_ratio("Hades", "Hades") - 1.0).abs() < 1e-6);
+        assert!((sequence_ratio("Hades", "Hades II") - 0.7692307692307693).abs() < 1e-4);
+        assert!((sequence_ratio("Split Fiction", "A Way Out") - 0.09090909090909091).abs() < 1e-4);
+        assert!((sequence_ratio("The Witcher 3", "The Witcher 3: Wild Hunt") - 0.7027027027027027).abs() < 1e-4);
+        assert!((sequence_ratio("", "") - 1.0).abs() < 1e-6);
+        assert!((sequence_ratio("abc", "") - 0.0).abs() < 1e-6);
+    }
+
+    #[test]
+    fn extract_numbers_keeps_only_all_digit_tokens() {
+        assert_eq!(extract_numbers("Hades 2"), vec!["2".to_string()]);
+        assert_eq!(extract_numbers("The Witcher 3: Wild Hunt"), Vec::<String>::new());
+        assert_eq!(extract_numbers("Persona 5 Royal"), vec!["5".to_string()]);
+    }
+
+    #[test]
+    fn similar_penalizes_missing_query_number_in_candidate() {
+        let numbers = extract_numbers("Hades 2");
+        let with_number = similar("Hades 2", Some("Hades 2"), &numbers, true);
+        let without_number = similar("Hades 2", Some("Hades"), &numbers, true);
+        assert!(with_number > without_number);
+        assert!((with_number - without_number - 0.0).abs() > 0.05, "penalty should meaningfully separate the two");
+    }
+
+    #[test]
+    fn similar_no_query_numbers_means_no_penalty_possible() {
+        let numbers = extract_numbers("Hades");
+        assert!(numbers.is_empty());
+        let sim = similar("Hades", Some("Hades: Reckoning"), &numbers, true);
+        assert!((sim - sequence_ratio("Hades", "Hades: Reckoning")).abs() < 1e-9);
+    }
+
+    #[test]
+    fn similar_none_candidate_is_zero() {
+        assert_eq!(similar("Hades", None, &[], true), 0.0);
+    }
+
+    #[test]
+    fn extract_search_url_finds_post_fetch_endpoint() {
+        let script = r#"something(); fetch("/api/search/v2?x=1", {method: "POST", headers: {}}); other();"#;
+        assert_eq!(extract_search_url(script), Some("api/search".to_string()));
+    }
+
+    #[test]
+    fn extract_search_url_ignores_get_fetch_calls() {
+        let script = r#"fetch("/api/other", {method: "GET"});"#;
+        assert_eq!(extract_search_url(script), None);
+    }
+
+    #[test]
+    fn extract_search_url_no_match_returns_none() {
+        assert_eq!(extract_search_url("no fetch calls here at all"), None);
+    }
+
+    #[test]
+    fn find_app_scripts_filters_to_app_bundle_when_requested() {
+        let html = r#"<script src="/_next/static/chunks/_app-abc123.js"></script><script src="/_next/static/chunks/other.js"></script>"#;
+        assert_eq!(find_app_scripts(html, true), vec!["/_next/static/chunks/_app-abc123.js".to_string()]);
+        assert_eq!(find_app_scripts(html, false).len(), 2);
+    }
+
+    #[test]
+    fn parse_entry_converts_seconds_to_hours() {
+        let elem = json!({"game_name": "Hades", "comp_main": 5400, "comp_plus": 10800, "comp_100": 36000});
+        let entry = parse_entry(&elem, "Hades", &[]).unwrap();
+        assert_eq!(entry.main_story, Some(1.5));
+        assert_eq!(entry.main_extra, Some(3.0));
+        assert_eq!(entry.completionist, Some(10.0));
+        assert!((entry.similarity - 1.0).abs() < 1e-6);
+    }
+
+    #[test]
+    fn parse_entry_missing_game_name_is_none() {
+        let elem = json!({"comp_main": 5400});
+        assert!(parse_entry(&elem, "Hades", &[]).is_none());
+    }
+
+    #[test]
+    fn parse_entry_a_zero_time_is_no_time() {
+        let elem = json!({"game_name": "Rocket League", "comp_main": 0, "comp_plus": 0, "comp_100": 7200});
+        let entry = parse_entry(&elem, "Rocket League", &[]).unwrap();
+        assert_eq!((entry.main_story, entry.main_extra, entry.completionist), (None, None, Some(2.0)));
+    }
+
+    #[test]
+    fn parse_entry_missing_time_fields_are_none_not_zero() {
+        let elem = json!({"game_name": "Hades"});
+        let entry = parse_entry(&elem, "Hades", &[]).unwrap();
+        assert_eq!(entry.main_story, None);
+        assert_eq!(entry.main_extra, None);
+        assert_eq!(entry.completionist, None);
+    }
+
+    fn game(name: &str, minutes: i64) -> crate::repo::OwnedGame {
+        crate::repo::OwnedGame { name: name.to_string(), playtime_minutes: minutes, installed: None }
+    }
+
+    fn library(list: &[(&str, &str, i64)]) -> HashMap<String, crate::repo::OwnedGame> {
+        list.iter().map(|(a, n, m)| (a.to_string(), game(n, *m))).collect()
+    }
+
+    fn answering(status: u16) -> crate::stub_http::Stub {
+        crate::stub_http::serve(move |target| if target.starts_with("/api/s") && status == 200 { (200, r#"{"data":[{"game_name":"Alpha","comp_main":36000}]}"#.to_string()) } else if target.starts_with("/api/s") { (status, "{}".to_string()) } else { (404, "{}".to_string()) })
+    }
+
+    fn run<'a>(_stub: &crate::stub_http::Stub, gate: &'a Gate, finished: &'a HashSet<String>, limit: Option<usize>, endpoints: &'a HltbEndpoints) -> FillRun<'a> {
+        FillRun { endpoints, gate, finished, limit }
+    }
+
+    fn endpoints(stub: &crate::stub_http::Stub) -> HltbEndpoints {
+        HltbEndpoints { base: format!("{}/", stub.base), pace: Duration::ZERO }
+    }
+
+    fn searched(stub: &crate::stub_http::Stub) -> Vec<String> {
+        stub.heads()
+            .iter()
+            .filter(|h| h.starts_with("POST"))
+            .map(|h| {
+                let body = h.split("\r\n\r\n").nth(1).unwrap_or_default();
+                serde_json::from_str::<Value>(body).unwrap()["searchTerms"].as_array().unwrap().iter().filter_map(Value::as_str).collect::<Vec<_>>().join(" ")
+            })
+            .collect()
+    }
+
+    fn conn() -> Connection {
+        crate::db::open(std::path::Path::new(":memory:")).unwrap()
+    }
+
+    #[test]
+    fn games_with_play_time_or_a_finish_go_first_then_by_name() {
+        let stub = answering(200);
+        let ep = endpoints(&stub);
+        let games = library(&[("1", "bravo", 0), ("2", "Alpha", 0), ("3", "zulu", 90), ("4", "mike", 0), ("5", "Yankee", 0)]);
+        let finished: HashSet<String> = ["4".to_string()].into();
+        let gate = Gate::default();
+        fill_times(&conn(), &games, &run(&stub, &gate, &finished, None, &ep)).unwrap();
+        assert_eq!(searched(&stub), ["mike", "zulu", "Alpha", "bravo", "Yankee"]);
+    }
+
+    #[test]
+    fn a_big_library_is_looked_up_in_full() {
+        let stub = answering(200);
+        let ep = endpoints(&stub);
+        let list: Vec<(String, String)> = (0..45).map(|n| (n.to_string(), format!("Game {n:02}"))).collect();
+        let games: HashMap<_, _> = list.iter().map(|(a, n)| (a.clone(), game(n, 0))).collect();
+        let c = conn();
+        let summary = fill_times(&c, &games, &run(&stub, &Gate::default(), &HashSet::new(), None, &ep)).unwrap();
+        assert_eq!(summary.looked_up, 45);
+        assert_eq!(searched(&stub).len(), 45);
+    }
+
+    #[test]
+    fn a_configured_limit_is_still_honoured() {
+        let stub = answering(200);
+        let ep = endpoints(&stub);
+        let games = library(&[("1", "a", 0), ("2", "b", 0), ("3", "c", 0)]);
+        let c = conn();
+        let summary = fill_times(&c, &games, &run(&stub, &Gate::default(), &HashSet::new(), Some(2), &ep)).unwrap();
+        assert_eq!(summary.looked_up, 2);
+        assert!(crate::repo::load_hltb_times(&c).unwrap()["3"].needs_review, "the game the run did not reach keeps its placeholder");
+    }
+
+    #[test]
+    fn five_refused_requests_in_a_row_stop_the_run() {
+        let stub = answering(429);
+        let ep = endpoints(&stub);
+        let list: Vec<(String, String)> = (0..12).map(|n| (n.to_string(), format!("Game {n:02}"))).collect();
+        let games: HashMap<_, _> = list.iter().map(|(a, n)| (a.clone(), game(n, 0))).collect();
+        let c = conn();
+        let summary = fill_times(&c, &games, &run(&stub, &Gate::default(), &HashSet::new(), None, &ep)).unwrap();
+        assert_eq!(searched(&stub).len(), 5);
+        assert!(summary.stopped_after_errors);
+        assert_eq!(summary.log_line(), "hltb: 5 looked up, 0 found, 0 flagged, stopped after 5 errors");
+        assert_eq!(crate::repo::load_hltb_times(&c).unwrap().len(), 12, "every game still has a placeholder");
+    }
+
+    #[test]
+    fn a_found_game_between_errors_resets_the_count() {
+        let hits = std::sync::Arc::new(std::sync::atomic::AtomicUsize::new(0));
+        let seen = hits.clone();
+        let stub = crate::stub_http::serve(move |target| {
+            if !target.starts_with("/api/s") || target.contains("init") {
+                return (404, "{}".to_string());
+            }
+            let n = seen.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+            if n % 5 == 4 { (200, r#"{"data":[]}"#.to_string()) } else { (500, "{}".to_string()) }
+        });
+        let ep = endpoints(&stub);
+        let list: Vec<(String, String)> = (0..14).map(|n| (n.to_string(), format!("Game {n:02}"))).collect();
+        let games: HashMap<_, _> = list.iter().map(|(a, n)| (a.clone(), game(n, 0))).collect();
+        let summary = fill_times(&conn(), &games, &run(&stub, &Gate::default(), &HashSet::new(), None, &ep)).unwrap();
+        assert!(!summary.stopped_after_errors);
+        assert_eq!((summary.looked_up, summary.unmatched, summary.failed), (14, 2, 12));
+    }
+
+    #[test]
+    fn manual_corrections_are_never_looked_up_or_overwritten() {
+        let stub = answering(200);
+        let ep = endpoints(&stub);
+        let c = conn();
+        crate::repo::upsert_hltb_time(&c, "1", Some(7.5), None, None, false).unwrap();
+        let games = library(&[("1", "Alpha", 0), ("2", "Alpha Two", 0)]);
+        fill_times(&c, &games, &run(&stub, &Gate::default(), &HashSet::new(), None, &ep)).unwrap();
+        assert_eq!(searched(&stub), ["Alpha Two"]);
+        assert_eq!(crate::repo::load_hltb_times(&c).unwrap()["1"].main, Some(7.5));
+    }
+
+    #[test]
+    fn a_cancelled_run_looks_nothing_up() {
+        let stub = answering(200);
+        let ep = endpoints(&stub);
+        let gate = Gate::default();
+        gate.cancel();
+        let games = library(&[("1", "Alpha", 0)]);
+        let summary = fill_times(&conn(), &games, &run(&stub, &gate, &HashSet::new(), None, &ep)).unwrap();
+        assert_eq!(summary.looked_up, 0);
+        assert!(searched(&stub).is_empty());
+    }
+
+    #[test]
+    fn the_log_line_has_counts_only() {
+        let s = FillTimesSummary { looked_up: 143, found: 143, flagged: 23, unmatched: 0, failed: 0, stopped_after_errors: false };
+        assert_eq!(s.log_line(), "hltb: 143 looked up, 120 found, 23 flagged");
+    }
+}

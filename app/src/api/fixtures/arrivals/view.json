@@ -1,0 +1,12 @@
+{
+  "prompts": [
+    {
+      "id": "Epic|2026-09-01",
+      "title": "3 games arrived from Epic",
+      "body": "Did you buy them now, or did you have them before? Buying them now counts them in this year's new games; having them before keeps them out.",
+      "bought_label": "Bought now",
+      "before_label": "Had them before",
+      "later_label": "Decide later"
+    }
+  ]
+}

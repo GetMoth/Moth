@@ -1,0 +1,20 @@
+{
+  "items": [
+    {
+      "id": "/home/mira/Games/Heroic/Tunic",
+      "name": "Tunic",
+      "title": "Moth заметил, что Tunic работает уже 2 ч 5 мин. Что это за игра?",
+      "sub": "Найдено в /home/mira/Games/Heroic/Tunic",
+      "add_label": "Добавить",
+      "ignore_label": "Игнорировать"
+    },
+    {
+      "id": "/home/mira/Games/Itch/Unpacking",
+      "name": "Unpacking",
+      "title": "Moth заметил, что Unpacking работает уже 35 мин. Что это за игра?",
+      "sub": "Найдено в /home/mira/Games/Itch/Unpacking",
+      "add_label": "Добавить",
+      "ignore_label": "Игнорировать"
+    }
+  ]
+}

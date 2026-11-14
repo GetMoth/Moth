@@ -1,0 +1,244 @@
+{
+  "title": "0 games",
+  "sub": "",
+  "total": 0,
+  "band": [
+    {
+      "key": "playing",
+      "label": "Playing",
+      "colour_key": "playing",
+      "count": 0,
+      "share": 0.0,
+      "count_label": "0",
+      "share_label": "0% of library"
+    },
+    {
+      "key": "queue",
+      "label": "Up next",
+      "colour_key": "queue",
+      "count": 0,
+      "share": 0.0,
+      "count_label": "0",
+      "share_label": "0% of library"
+    },
+    {
+      "key": "finished",
+      "label": "Finished",
+      "colour_key": "finished",
+      "count": 0,
+      "share": 0.0,
+      "count_label": "0",
+      "share_label": "0% of library"
+    },
+    {
+      "key": "endless",
+      "label": "Endless",
+      "colour_key": "endless",
+      "count": 0,
+      "share": 0.0,
+      "count_label": "0",
+      "share_label": "0% of library"
+    },
+    {
+      "key": "aside",
+      "label": "Set aside",
+      "colour_key": "aside",
+      "count": 0,
+      "share": 0.0,
+      "count_label": "0",
+      "share_label": "0% of library"
+    },
+    {
+      "key": "dropped",
+      "label": "Dropped",
+      "colour_key": "dropped",
+      "count": 0,
+      "share": 0.0,
+      "count_label": "0",
+      "share_label": "0% of library"
+    },
+    {
+      "key": "never",
+      "label": "Not started",
+      "colour_key": "never",
+      "count": 0,
+      "share": 0.0,
+      "count_label": "0",
+      "share_label": "0% of library"
+    }
+  ],
+  "installed": {
+    "key": "installed",
+    "label": "Installed",
+    "colour_key": "installed",
+    "count": 0,
+    "share": 0.0,
+    "count_label": "0",
+    "share_label": "0% of library"
+  },
+  "phone": {
+    "key": "phone",
+    "label": "This phone",
+    "colour_key": "phone",
+    "count": 0,
+    "share": 0.0,
+    "count_label": "0",
+    "share_label": "0% of library"
+  },
+  "phone_elsewhere": "On your phone",
+  "tiles": [],
+  "filters": {
+    "statuses": [
+      {
+        "key": "all",
+        "label": "All",
+        "count": 0,
+        "count_label": "0"
+      },
+      {
+        "key": "installed",
+        "label": "Installed",
+        "count": 0,
+        "count_label": "0"
+      },
+      {
+        "key": "playing",
+        "label": "Playing",
+        "count": 0,
+        "count_label": "0"
+      },
+      {
+        "key": "queue",
+        "label": "Up next",
+        "count": 0,
+        "count_label": "0"
+      },
+      {
+        "key": "endless",
+        "label": "Endless",
+        "count": 0,
+        "count_label": "0"
+      },
+      {
+        "key": "never",
+        "label": "Never played",
+        "count": 0,
+        "count_label": "0"
+      },
+      {
+        "key": "finished",
+        "label": "Finished",
+        "count": 0,
+        "count_label": "0"
+      },
+      {
+        "key": "aside",
+        "label": "Set aside",
+        "count": 0,
+        "count_label": "0"
+      },
+      {
+        "key": "dropped",
+        "label": "Dropped",
+        "count": 0,
+        "count_label": "0"
+      },
+      {
+        "key": "wish",
+        "label": "Wishlist",
+        "count": 0,
+        "count_label": "0"
+      },
+      {
+        "key": "hidden",
+        "label": "Hidden",
+        "count": 0,
+        "count_label": "0"
+      },
+      {
+        "key": "notgame",
+        "label": "Not games",
+        "count": 0,
+        "count_label": "0"
+      }
+    ],
+    "shelves": [],
+    "time_for_you": [
+      {
+        "bucket": null,
+        "label": "Any length",
+        "count": 0
+      },
+      {
+        "bucket": "under_5",
+        "label": "Under 5h",
+        "count": 0
+      },
+      {
+        "bucket": "5_to_15",
+        "label": "5 to 15h",
+        "count": 0
+      },
+      {
+        "bucket": "15_to_30",
+        "label": "15 to 30h",
+        "count": 0
+      },
+      {
+        "bucket": "over_30",
+        "label": "Over 30h",
+        "count": 0
+      }
+    ],
+    "stores": [],
+    "platforms": [],
+    "genres": [],
+    "features": []
+  },
+  "sorts": [
+    {
+      "key": "suggested",
+      "label": "Suggested first"
+    },
+    {
+      "key": "installed",
+      "label": "Installed first"
+    },
+    {
+      "key": "recent",
+      "label": "Recently played"
+    },
+    {
+      "key": "least_left",
+      "label": "Least time left"
+    },
+    {
+      "key": "most_played",
+      "label": "Most played"
+    },
+    {
+      "key": "a_to_z",
+      "label": "A to Z"
+    },
+    {
+      "key": "z_to_a",
+      "label": "Z to A"
+    }
+  ],
+  "texts": {
+    "search_placeholder": "Game, genre, store, status or shelf",
+    "match_one": "{n} match",
+    "match_many": "{n} matches",
+    "empty_filtered": "Nothing matches. Try a different filter, or",
+    "empty_title": "Your library is empty",
+    "empty_body": "Connect your stores on your computer and they show up here. Or add the game you're playing now.",
+    "add_game": "Add a game",
+    "clear_all": "clear them all",
+    "footer": "Times come from HowLongToBeat.",
+    "footer_wishlist": "Release dates come from Steam. Turn on alerts from a game's card.",
+    "coming_up": "See all upcoming",
+    "shelf_hint": "Select games in the grid to put them on a shelf.",
+    "not_games_note": "Moth keeps soundtracks, DLC, tools and engines out of your games. Open one and choose This is a game if it belongs.",
+    "new_shelf_placeholder": "New shelf"
+  }
+}

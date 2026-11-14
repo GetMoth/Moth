@@ -1,0 +1,258 @@
+{
+  "groups": [
+    {
+      "key": "acct|2026-09-14|2026-09-24",
+      "store": "Steam",
+      "title": "Steamによると、Mothが見ていないプレイが7時間30分あり、2本にわたって、9月14日から9月24日の間にあります。",
+      "interval_label": "9月14日と9月24日",
+      "questions": [
+        {
+          "id": "acct|1030300|2026-09-14|2026-09-24",
+          "appid": "1030300",
+          "game": "Hollow Knight: Silksong",
+          "store": "Steam",
+          "title": "Steamによると、Mothが見ていないプレイが6時間あり（Hollow Knight: Silksongのうち）、9月14日から9月24日の間にあります。",
+          "interval_label": "9月14日と9月24日",
+          "hours_label": "6時間",
+          "minutes": 360,
+          "basis_note": "記録されたプレイがない日が事前に入力されています。",
+          "days": [
+            {
+              "date": "2026-09-14",
+              "label": "9月14日 月",
+              "minutes": 40,
+              "start_time": "20:00"
+            },
+            {
+              "date": "2026-09-15",
+              "label": "9月15日 火",
+              "minutes": 40,
+              "start_time": "20:00"
+            },
+            {
+              "date": "2026-09-16",
+              "label": "9月16日 水",
+              "minutes": 40,
+              "start_time": "20:00"
+            },
+            {
+              "date": "2026-09-17",
+              "label": "9月17日 木",
+              "minutes": 40,
+              "start_time": "20:00"
+            },
+            {
+              "date": "2026-09-18",
+              "label": "9月18日 金",
+              "minutes": 40,
+              "start_time": "20:00"
+            },
+            {
+              "date": "2026-09-20",
+              "label": "9月20日 日",
+              "minutes": 40,
+              "start_time": "20:00"
+            },
+            {
+              "date": "2026-09-22",
+              "label": "9月22日 火",
+              "minutes": 40,
+              "start_time": "20:00"
+            },
+            {
+              "date": "2026-09-23",
+              "label": "9月23日 水",
+              "minutes": 40,
+              "start_time": "20:00"
+            },
+            {
+              "date": "2026-09-24",
+              "label": "9月24日 木",
+              "minutes": 40,
+              "start_time": "20:00"
+            }
+          ],
+          "other_days": [
+            {
+              "date": "2026-09-19",
+              "label": "9月19日 土",
+              "start_time": "19:30"
+            },
+            {
+              "date": "2026-09-21",
+              "label": "9月21日 月",
+              "start_time": "19:00"
+            }
+          ],
+          "total_label": "6時間 / 6時間"
+        },
+        {
+          "id": "acct|753640|2026-09-14|2026-09-24",
+          "appid": "753640",
+          "game": "Outer Wilds",
+          "store": "Steam",
+          "title": "Steamによると、Mothが見ていないプレイが1時間30分あり（Outer Wildsのうち）、9月14日から9月24日の間にあります。",
+          "interval_label": "9月14日と9月24日",
+          "hours_label": "1時間30分",
+          "minutes": 90,
+          "basis_note": "記録されたプレイがない日が事前に入力されています。",
+          "days": [
+            {
+              "date": "2026-09-14",
+              "label": "9月14日 月",
+              "minutes": 30,
+              "start_time": "20:00"
+            },
+            {
+              "date": "2026-09-17",
+              "label": "9月17日 木",
+              "minutes": 30,
+              "start_time": "20:00"
+            },
+            {
+              "date": "2026-09-22",
+              "label": "9月22日 火",
+              "minutes": 30,
+              "start_time": "20:00"
+            }
+          ],
+          "other_days": [
+            {
+              "date": "2026-09-15",
+              "label": "9月15日 火",
+              "start_time": "20:00"
+            },
+            {
+              "date": "2026-09-16",
+              "label": "9月16日 水",
+              "start_time": "20:00"
+            },
+            {
+              "date": "2026-09-18",
+              "label": "9月18日 金",
+              "start_time": "20:00"
+            },
+            {
+              "date": "2026-09-19",
+              "label": "9月19日 土",
+              "start_time": "19:30"
+            },
+            {
+              "date": "2026-09-20",
+              "label": "9月20日 日",
+              "start_time": "20:00"
+            },
+            {
+              "date": "2026-09-21",
+              "label": "9月21日 月",
+              "start_time": "19:00"
+            },
+            {
+              "date": "2026-09-23",
+              "label": "9月23日 水",
+              "start_time": "20:00"
+            },
+            {
+              "date": "2026-09-24",
+              "label": "9月24日 木",
+              "start_time": "20:00"
+            }
+          ],
+          "total_label": "1時間30分 / 1時間30分"
+        }
+      ]
+    },
+    {
+      "key": "acct|2026-09-02|2026-09-14",
+      "store": "Steam",
+      "title": "Steamによると、Mothが見ていないプレイが45分あり（Pentimentのうち）、9月2日から9月14日の間にあります。",
+      "interval_label": "9月2日と9月14日",
+      "questions": [
+        {
+          "id": "acct|1205520|2026-09-02|2026-09-14",
+          "appid": "1205520",
+          "game": "Pentiment",
+          "store": "Steam",
+          "title": "Steamによると、Mothが見ていないプレイが45分あり（Pentimentのうち）、9月2日から9月14日の間にあります。",
+          "interval_label": "9月2日と9月14日",
+          "hours_label": "45分",
+          "minutes": 45,
+          "basis_note": "記録されたプレイがない日が事前に入力されています。",
+          "days": [
+            {
+              "date": "2026-09-02",
+              "label": "9月2日 水",
+              "minutes": 45,
+              "start_time": "20:00"
+            }
+          ],
+          "other_days": [
+            {
+              "date": "2026-09-03",
+              "label": "9月3日 木",
+              "start_time": "20:00"
+            },
+            {
+              "date": "2026-09-04",
+              "label": "9月4日 金",
+              "start_time": "20:00"
+            },
+            {
+              "date": "2026-09-05",
+              "label": "9月5日 土",
+              "start_time": "20:00"
+            },
+            {
+              "date": "2026-09-06",
+              "label": "9月6日 日",
+              "start_time": "20:00"
+            },
+            {
+              "date": "2026-09-07",
+              "label": "9月7日 月",
+              "start_time": "20:00"
+            },
+            {
+              "date": "2026-09-08",
+              "label": "9月8日 火",
+              "start_time": "20:00"
+            },
+            {
+              "date": "2026-09-09",
+              "label": "9月9日 水",
+              "start_time": "20:00"
+            },
+            {
+              "date": "2026-09-10",
+              "label": "9月10日 木",
+              "start_time": "20:00"
+            },
+            {
+              "date": "2026-09-11",
+              "label": "9月11日 金",
+              "start_time": "20:00"
+            },
+            {
+              "date": "2026-09-12",
+              "label": "9月12日 土",
+              "start_time": "20:00"
+            },
+            {
+              "date": "2026-09-13",
+              "label": "9月13日 日",
+              "start_time": "20:00"
+            },
+            {
+              "date": "2026-09-14",
+              "label": "9月14日 月",
+              "start_time": "20:00"
+            }
+          ],
+          "total_label": "45分 / 45分"
+        }
+      ]
+    }
+  ],
+  "pending": 3,
+  "notes": []
+}

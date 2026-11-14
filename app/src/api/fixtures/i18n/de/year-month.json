@@ -1,0 +1,3709 @@
+{
+  "window": {
+    "window": "month",
+    "month": 0,
+    "has_data": true,
+    "prev_month_available": true
+  },
+  "watching_note": null,
+  "card": {
+    "kicker": "Deine Monatskarte",
+    "identity": {
+      "name": "Du",
+      "initial": "D",
+      "handle": null,
+      "can_share": false,
+      "avatar_url": null
+    },
+    "hours_label": "57 h",
+    "range_label": "September bisher · 1 – 26. Sep",
+    "delta": {
+      "label": "+23.7h",
+      "note": "vor diesem Punkt in September 2025",
+      "ahead": true
+    },
+    "sentence": "Verteilt auf 12 Spiele auf 22 Tage. 1 zurückgestellt und das meiste nach neun Uhr abends. Hollow Knight: Silksong hatte die meisten deiner Nächte.",
+    "top": [
+      {
+        "rank": 1,
+        "appid": "1030300",
+        "name": "Hollow Knight: Silksong",
+        "hours_label": "32h"
+      },
+      {
+        "rank": 2,
+        "appid": "813230",
+        "name": "Animal Well",
+        "hours_label": "5.2h"
+      },
+      {
+        "rank": 3,
+        "appid": "local:zzz",
+        "name": "Zenless Zone Zero",
+        "hours_label": "4.3h"
+      }
+    ],
+    "stats": [
+      {
+        "value": "22",
+        "label": "Gespielte Tage",
+        "sub": "von 26 bisher"
+      },
+      {
+        "value": "38",
+        "label": "Sitzungen",
+        "sub": "etwa 1.5h pro Spiel"
+      },
+      {
+        "value": "12",
+        "label": "Gespielte Spiele",
+        "sub": ""
+      },
+      {
+        "value": "0",
+        "label": "Durchgespielt",
+        "sub": "1 zurückgestellt"
+      }
+    ],
+    "rewind": {
+      "playable": true,
+      "label": "Rückblick auf August abspielen",
+      "scope": {
+        "kind": "month",
+        "year": 2026,
+        "month": 8
+      }
+    }
+  },
+  "overview": {
+    "lead": "7–13 Sep war mit 19.9h deine hellste Woche.",
+    "heading": "Tag für Tag · September",
+    "months": [
+      {
+        "month": 9,
+        "label": "1–6",
+        "hours_label": "17.3h",
+        "top": {
+          "appid": "1030300",
+          "name": "Hollow Knight: Silksong"
+        },
+        "lit": true,
+        "empty": false,
+        "fraction": 0.8671691792294809,
+        "best": false,
+        "selected": false,
+        "aria": "1–6 Sep, 17.3h, meist Hollow Knight: Silksong",
+        "rewind": null,
+        "kind": "week",
+        "games": 5,
+        "sessions": 11,
+        "top3": [
+          {
+            "appid": "1030300",
+            "name": "Hollow Knight: Silksong"
+          },
+          {
+            "appid": "813230",
+            "name": "Animal Well"
+          },
+          {
+            "appid": "753640",
+            "name": "Outer Wilds"
+          }
+        ],
+        "peak_label": "Mi 2. Sep · 5.3h",
+        "range_label": "1–6 Sep",
+        "from": "2026-09-01",
+        "partial": true,
+        "running": false
+      },
+      {
+        "month": 9,
+        "label": "7–13",
+        "hours_label": "19.9h",
+        "top": {
+          "appid": "1030300",
+          "name": "Hollow Knight: Silksong"
+        },
+        "lit": true,
+        "empty": false,
+        "fraction": 1.0,
+        "best": true,
+        "selected": false,
+        "aria": "7–13 Sep, 19.9h, meist Hollow Knight: Silksong",
+        "rewind": null,
+        "kind": "week",
+        "games": 4,
+        "sessions": 11,
+        "top3": [
+          {
+            "appid": "1030300",
+            "name": "Hollow Knight: Silksong"
+          },
+          {
+            "appid": "813230",
+            "name": "Animal Well"
+          },
+          {
+            "appid": "1092790",
+            "name": "Inscryption"
+          }
+        ],
+        "peak_label": "Mo 7. Sep · 6.3h",
+        "range_label": "7–13 Sep",
+        "from": "2026-09-07",
+        "partial": false,
+        "running": false
+      },
+      {
+        "month": 9,
+        "label": "14–20",
+        "hours_label": "8.5h",
+        "top": {
+          "appid": "1030300",
+          "name": "Hollow Knight: Silksong"
+        },
+        "lit": true,
+        "empty": false,
+        "fraction": 0.42688442211055283,
+        "best": false,
+        "selected": false,
+        "aria": "14–20 Sep, 8.5h, meist Hollow Knight: Silksong",
+        "rewind": null,
+        "kind": "week",
+        "games": 4,
+        "sessions": 6,
+        "top3": [
+          {
+            "appid": "1030300",
+            "name": "Hollow Knight: Silksong"
+          },
+          {
+            "appid": "553420",
+            "name": "Tunic"
+          },
+          {
+            "appid": "local:zzz",
+            "name": "Zenless Zone Zero"
+          }
+        ],
+        "peak_label": "So 20. Sep · 4.6h",
+        "range_label": "14–20 Sep",
+        "from": "2026-09-14",
+        "partial": false,
+        "running": false
+      },
+      {
+        "month": 9,
+        "label": "21–27",
+        "hours_label": "11.2h",
+        "top": null,
+        "lit": false,
+        "empty": false,
+        "fraction": 0.5621440536013401,
+        "best": false,
+        "selected": false,
+        "aria": "21–27 Sep, 11.2h",
+        "rewind": null,
+        "kind": "week",
+        "games": 7,
+        "sessions": 10,
+        "top3": [
+          {
+            "appid": "1030300",
+            "name": "Hollow Knight: Silksong"
+          },
+          {
+            "appid": "548430",
+            "name": "Deep Rock Galactic"
+          },
+          {
+            "appid": "2379780",
+            "name": "Balatro"
+          }
+        ],
+        "peak_label": "Do 24. Sep · 3.3h",
+        "range_label": "21–27 Sep",
+        "from": "2026-09-21",
+        "partial": false,
+        "running": true
+      },
+      {
+        "month": 9,
+        "label": "28–30",
+        "hours_label": "",
+        "top": null,
+        "lit": false,
+        "empty": true,
+        "fraction": 0.0,
+        "best": false,
+        "selected": false,
+        "aria": "28–30 Sep, steht noch aus",
+        "rewind": null,
+        "kind": "week",
+        "games": 0,
+        "sessions": 0,
+        "top3": [],
+        "peak_label": "",
+        "range_label": "28–30 Sep",
+        "from": "2026-09-28",
+        "partial": true,
+        "running": false
+      }
+    ],
+    "progress": {
+      "kind": "days",
+      "progress": 0.8666666666666667,
+      "step_label": "Tag 26 von 30",
+      "stats": [
+        {
+          "value": "65.6h",
+          "label": "im Plan"
+        },
+        {
+          "value": "6.3h",
+          "label": "am hellsten · Mo 7"
+        }
+      ],
+      "list_title": "Top-Spiel jeder Woche",
+      "groups": [
+        {
+          "label": "1–6 Sep",
+          "hours_label": "17.3h",
+          "month": 0,
+          "pickable": false,
+          "selected": false,
+          "now": false,
+          "top": {
+            "appid": "1030300",
+            "name": "Hollow Knight: Silksong"
+          },
+          "top_hours_label": "8.3h",
+          "units": [
+            {
+              "label": "Di 1",
+              "short": "1",
+              "hours_label": "17m",
+              "fraction": 0.04558629776021081,
+              "top": {
+                "appid": "local:zzz",
+                "name": "Zenless Zone Zero"
+              },
+              "now": false,
+              "best": false,
+              "aria": "Di 1, 17m, meist Zenless Zone Zero"
+            },
+            {
+              "label": "Mi 2",
+              "short": "2",
+              "hours_label": "5.3h",
+              "fraction": 0.8440052700922267,
+              "top": {
+                "appid": "813230",
+                "name": "Animal Well"
+              },
+              "now": false,
+              "best": false,
+              "aria": "Mi 2, 5.3h, meist Animal Well"
+            },
+            {
+              "label": "Do 3",
+              "short": "3",
+              "hours_label": "19m",
+              "fraction": 0.04953886693017129,
+              "top": {
+                "appid": "local:zzz",
+                "name": "Zenless Zone Zero"
+              },
+              "now": false,
+              "best": false,
+              "aria": "Do 3, 19m, meist Zenless Zone Zero"
+            },
+            {
+              "label": "Fr 4",
+              "short": "4",
+              "hours_label": "1.8h",
+              "fraction": 0.2766798418972332,
+              "top": {
+                "appid": "1030300",
+                "name": "Hollow Knight: Silksong"
+              },
+              "now": false,
+              "best": false,
+              "aria": "Fr 4, 1.8h, meist Hollow Knight: Silksong"
+            },
+            {
+              "label": "Sa 5",
+              "short": "5",
+              "hours_label": "4.2h",
+              "fraction": 0.6698287220026352,
+              "top": {
+                "appid": "1030300",
+                "name": "Hollow Knight: Silksong"
+              },
+              "now": false,
+              "best": false,
+              "aria": "Sa 5, 4.2h, meist Hollow Knight: Silksong"
+            },
+            {
+              "label": "So 6",
+              "short": "6",
+              "hours_label": "5.3h",
+              "fraction": 0.8426877470355733,
+              "top": {
+                "appid": "753640",
+                "name": "Outer Wilds"
+              },
+              "now": false,
+              "best": false,
+              "aria": "So 6, 5.3h, meist Outer Wilds"
+            }
+          ]
+        },
+        {
+          "label": "7–13 Sep",
+          "hours_label": "19.9h",
+          "month": 0,
+          "pickable": false,
+          "selected": false,
+          "now": false,
+          "top": {
+            "appid": "1030300",
+            "name": "Hollow Knight: Silksong"
+          },
+          "top_hours_label": "16.1h",
+          "units": [
+            {
+              "label": "Mo 7",
+              "short": "7",
+              "hours_label": "6.3h",
+              "fraction": 1.0,
+              "top": {
+                "appid": "1030300",
+                "name": "Hollow Knight: Silksong"
+              },
+              "now": false,
+              "best": true,
+              "aria": "Mo 7, 6.3h, meist Hollow Knight: Silksong"
+            },
+            {
+              "label": "Di 8",
+              "short": "8",
+              "hours_label": "3h",
+              "fraction": 0.4785243741765481,
+              "top": {
+                "appid": "1030300",
+                "name": "Hollow Knight: Silksong"
+              },
+              "now": false,
+              "best": false,
+              "aria": "Di 8, 3h, meist Hollow Knight: Silksong"
+            },
+            {
+              "label": "Mi 9",
+              "short": "9",
+              "hours_label": "1.4h",
+              "fraction": 0.21660079051383405,
+              "top": {
+                "appid": "1092790",
+                "name": "Inscryption"
+              },
+              "now": false,
+              "best": false,
+              "aria": "Mi 9, 1.4h, meist Inscryption"
+            },
+            {
+              "label": "Do 10",
+              "short": "10",
+              "hours_label": "3.5h",
+              "fraction": 0.5480895915678525,
+              "top": {
+                "appid": "1030300",
+                "name": "Hollow Knight: Silksong"
+              },
+              "now": false,
+              "best": false,
+              "aria": "Do 10, 3.5h, meist Hollow Knight: Silksong"
+            },
+            {
+              "label": "Fr 11",
+              "short": "11",
+              "hours_label": "17m",
+              "fraction": 0.044005270092226614,
+              "top": {
+                "appid": "local:zzz",
+                "name": "Zenless Zone Zero"
+              },
+              "now": false,
+              "best": false,
+              "aria": "Fr 11, 17m, meist Zenless Zone Zero"
+            },
+            {
+              "label": "Sa 12",
+              "short": "12",
+              "hours_label": "5.1h",
+              "fraction": 0.799209486166008,
+              "top": {
+                "appid": "1030300",
+                "name": "Hollow Knight: Silksong"
+              },
+              "now": false,
+              "best": false,
+              "aria": "Sa 12, 5.1h, meist Hollow Knight: Silksong"
+            },
+            {
+              "label": "So 13",
+              "short": "13",
+              "hours_label": "23m",
+              "fraction": 0.05981554677206851,
+              "top": {
+                "appid": "local:zzz",
+                "name": "Zenless Zone Zero"
+              },
+              "now": false,
+              "best": false,
+              "aria": "So 13, 23m, meist Zenless Zone Zero"
+            }
+          ]
+        },
+        {
+          "label": "14–20 Sep",
+          "hours_label": "8.5h",
+          "month": 0,
+          "pickable": false,
+          "selected": false,
+          "now": false,
+          "top": {
+            "appid": "1030300",
+            "name": "Hollow Knight: Silksong"
+          },
+          "top_hours_label": "3.5h",
+          "units": [
+            {
+              "label": "Mo 14",
+              "short": "14",
+              "hours_label": "1h",
+              "fraction": 0.16416337285902505,
+              "top": {
+                "appid": "1030300",
+                "name": "Hollow Knight: Silksong"
+              },
+              "now": false,
+              "best": false,
+              "aria": "Mo 14, 1h, meist Hollow Knight: Silksong"
+            },
+            {
+              "label": "Di 15",
+              "short": "15",
+              "hours_label": "2.5h",
+              "fraction": 0.39288537549407115,
+              "top": {
+                "appid": "1030300",
+                "name": "Hollow Knight: Silksong"
+              },
+              "now": false,
+              "best": false,
+              "aria": "Di 15, 2.5h, meist Hollow Knight: Silksong"
+            },
+            {
+              "label": "Mi 16",
+              "short": "16",
+              "hours_label": "0h",
+              "fraction": -0.0,
+              "top": null,
+              "now": false,
+              "best": false,
+              "aria": "Mi 16, 0h"
+            },
+            {
+              "label": "Do 17",
+              "short": "17",
+              "hours_label": "0h",
+              "fraction": -0.0,
+              "top": null,
+              "now": false,
+              "best": false,
+              "aria": "Do 17, 0h"
+            },
+            {
+              "label": "Fr 18",
+              "short": "18",
+              "hours_label": "24m",
+              "fraction": 0.06297760210803689,
+              "top": {
+                "appid": "local:zzz",
+                "name": "Zenless Zone Zero"
+              },
+              "now": false,
+              "best": false,
+              "aria": "Fr 18, 24m, meist Zenless Zone Zero"
+            },
+            {
+              "label": "Sa 19",
+              "short": "19",
+              "hours_label": "0h",
+              "fraction": -0.0,
+              "top": null,
+              "now": false,
+              "best": false,
+              "aria": "Sa 19, 0h"
+            },
+            {
+              "label": "So 20",
+              "short": "20",
+              "hours_label": "4.6h",
+              "fraction": 0.723056653491436,
+              "top": {
+                "appid": "553420",
+                "name": "Tunic"
+              },
+              "now": false,
+              "best": false,
+              "aria": "So 20, 4.6h, meist Tunic"
+            }
+          ]
+        },
+        {
+          "label": "21–27 Sep",
+          "hours_label": "11.2h",
+          "month": 0,
+          "pickable": false,
+          "selected": false,
+          "now": true,
+          "top": {
+            "appid": "1030300",
+            "name": "Hollow Knight: Silksong"
+          },
+          "top_hours_label": "4.1h",
+          "units": [
+            {
+              "label": "Mo 21",
+              "short": "21",
+              "hours_label": "2.2h",
+              "fraction": 0.355467720685112,
+              "top": {
+                "appid": "548430",
+                "name": "Deep Rock Galactic"
+              },
+              "now": false,
+              "best": false,
+              "aria": "Mo 21, 2.2h, meist Deep Rock Galactic"
+            },
+            {
+              "label": "Di 22",
+              "short": "22",
+              "hours_label": "1h",
+              "fraction": 0.1604743083003953,
+              "top": {
+                "appid": "1868140",
+                "name": "Dave the Diver"
+              },
+              "now": false,
+              "best": false,
+              "aria": "Di 22, 1h, meist Dave the Diver"
+            },
+            {
+              "label": "Mi 23",
+              "short": "23",
+              "hours_label": "3h",
+              "fraction": 0.47272727272727283,
+              "top": {
+                "appid": "1030300",
+                "name": "Hollow Knight: Silksong"
+              },
+              "now": false,
+              "best": false,
+              "aria": "Mi 23, 3h, meist Hollow Knight: Silksong"
+            },
+            {
+              "label": "Do 24",
+              "short": "24",
+              "hours_label": "3.3h",
+              "fraction": 0.5235836627140975,
+              "top": {
+                "appid": "2379780",
+                "name": "Balatro"
+              },
+              "now": false,
+              "best": false,
+              "aria": "Do 24, 3.3h, meist Balatro"
+            },
+            {
+              "label": "Fr 25",
+              "short": "25",
+              "hours_label": "1.6h",
+              "fraction": 0.25638998682476943,
+              "top": {
+                "appid": "367520",
+                "name": "Hollow Knight"
+              },
+              "now": false,
+              "best": false,
+              "aria": "Fr 25, 1.6h, meist Hollow Knight"
+            },
+            {
+              "label": "Sa 26",
+              "short": "26",
+              "hours_label": "0h",
+              "fraction": -0.0,
+              "top": null,
+              "now": true,
+              "best": false,
+              "aria": "Sa 26, 0h"
+            }
+          ]
+        }
+      ],
+      "same_top": {
+        "cover": {
+          "appid": "1030300",
+          "name": "Hollow Knight: Silksong"
+        },
+        "line": "Hollow Knight: Silksong war in allen 4 Wochen ganz oben",
+        "hours_label": "32h"
+      },
+      "zoom": null
+    },
+    "chapter": {
+      "month": 9,
+      "kicker": "Kapitel 9 · September",
+      "title": "Der Hollow Knight: Silksong-Monat",
+      "line": [
+        {
+          "text": "56.8h",
+          "mono": true
+        },
+        {
+          "text": " über ",
+          "mono": false
+        },
+        {
+          "text": "22",
+          "mono": true
+        },
+        {
+          "text": " Nächte.",
+          "mono": false
+        },
+        {
+          "text": " Deine größte Nacht war ",
+          "mono": false
+        },
+        {
+          "text": "Mo 7. Sep",
+          "mono": true
+        },
+        {
+          "text": ", ",
+          "mono": false
+        },
+        {
+          "text": "6.3h",
+          "mono": true
+        },
+        {
+          "text": " von Hollow Knight: Silksong.",
+          "mono": false
+        }
+      ],
+      "stats": [
+        {
+          "value": "56.8h",
+          "label": "gespielt",
+          "sub": ""
+        },
+        {
+          "value": "22",
+          "label": "Nächte",
+          "sub": ""
+        },
+        {
+          "value": "12",
+          "label": "Spiele",
+          "sub": ""
+        },
+        {
+          "value": "0",
+          "label": "durchgespielt",
+          "sub": ""
+        }
+      ],
+      "stats_repeat_card": true,
+      "hero": {
+        "appid": "1030300",
+        "name": "Hollow Knight: Silksong"
+      },
+      "finished": [],
+      "started": [],
+      "games": [
+        {
+          "appid": "1030300",
+          "name": "Hollow Knight: Silksong",
+          "hours_label": "32h",
+          "share_label": "56%",
+          "fraction": 1.0,
+          "top": true
+        },
+        {
+          "appid": "813230",
+          "name": "Animal Well",
+          "hours_label": "5.2h",
+          "share_label": "9%",
+          "fraction": 0.16399082568807338,
+          "top": false
+        },
+        {
+          "appid": "local:zzz",
+          "name": "Zenless Zone Zero",
+          "hours_label": "4.3h",
+          "share_label": "8%",
+          "fraction": 0.134070058381985,
+          "top": false
+        },
+        {
+          "appid": "553420",
+          "name": "Tunic",
+          "hours_label": "3.4h",
+          "share_label": "6%",
+          "fraction": 0.10592160133444536,
+          "top": false
+        },
+        {
+          "appid": "753640",
+          "name": "Outer Wilds",
+          "hours_label": "2.7h",
+          "share_label": "5%",
+          "fraction": 0.08491451209341119,
+          "top": false
+        }
+      ],
+      "prev": {
+        "month": 8,
+        "label": "Aug"
+      },
+      "next": null
+    },
+    "kind": {
+      "name": "Der Marathonläufer",
+      "why": "Deine mittlere Sitzung dauert 105 Minuten, lange Sitzungen, keine kurzen Check-ins."
+    },
+    "glance": [
+      {
+        "key": "device",
+        "tab": "time",
+        "kicker": "Wo du spielst",
+        "big": "92%",
+        "line": "am PC, 52.6h von 56.8h",
+        "cta": "Zeit",
+        "cover": null,
+        "device": "PC"
+      },
+      {
+        "key": "top",
+        "tab": "games",
+        "kicker": "Top-Spiel",
+        "big": "32h",
+        "line": "Hollow Knight: Silksong",
+        "cta": "Spiele",
+        "cover": {
+          "appid": "1030300",
+          "name": "Hollow Knight: Silksong"
+        },
+        "device": null
+      },
+      {
+        "key": "finishing",
+        "tab": "games",
+        "kicker": "Fertigstellung",
+        "big": "0%",
+        "line": "0 von 12 Spielen, die du gespielt hast",
+        "cta": "Spiele",
+        "cover": null,
+        "device": null
+      },
+      {
+        "key": "night",
+        "tab": "time",
+        "kicker": "Deine Nacht",
+        "big": "So",
+        "line": "3.4h im Schnitt, deine größte Nacht der Woche",
+        "cta": "Zeit",
+        "cover": null,
+        "device": null
+      }
+    ],
+    "balance": null,
+    "empty_note": "In diesem Zeitraum wurde noch nichts gespielt. Moth füllt das, während du spielst.",
+    "add_missed": "Verpasste Zeit eintragen"
+  },
+  "sessions": {
+    "week": {
+      "title": "Diese Woche",
+      "range": "21. Sep – 27. Sep",
+      "offset": 0,
+      "has_prev": true,
+      "has_next": false,
+      "key": {
+        "value": "11.2h",
+        "label": "gespielt"
+      },
+      "columns": [
+        {
+          "date": "2026-09-21",
+          "label": "Mo",
+          "hours_label": "2.2h",
+          "fraction": 0.5567086059386008,
+          "today": false,
+          "best": false,
+          "tip": "Mo 21. Sep · 2.2h",
+          "parts": [
+            {
+              "appid": "548430",
+              "name": "Deep Rock Galactic",
+              "hours_label": "1.9h",
+              "hours": 1.9,
+              "slot": 1
+            },
+            {
+              "appid": "local:zzz",
+              "name": "Zenless Zone Zero",
+              "hours_label": "21m",
+              "hours": 0.34833333333333333,
+              "slot": 3
+            }
+          ]
+        },
+        {
+          "date": "2026-09-22",
+          "label": "Di",
+          "hours_label": "1h",
+          "fraction": 0.2513236034222446,
+          "today": false,
+          "best": false,
+          "tip": "Di 22. Sep · 1h",
+          "parts": [
+            {
+              "appid": "1868140",
+              "name": "Dave the Diver",
+              "hours_label": "46m",
+              "hours": 0.76,
+              "slot": 5
+            },
+            {
+              "appid": "local:zzz",
+              "name": "Zenless Zone Zero",
+              "hours_label": "15m",
+              "hours": 0.255,
+              "slot": 3
+            }
+          ]
+        },
+        {
+          "date": "2026-09-23",
+          "label": "Mi",
+          "hours_label": "3h",
+          "fraction": 0.7403522898842476,
+          "today": false,
+          "best": false,
+          "tip": "Mi 23. Sep · 3h",
+          "parts": [
+            {
+              "appid": "1030300",
+              "name": "Hollow Knight: Silksong",
+              "hours_label": "3h",
+              "hours": 2.99,
+              "slot": 0
+            }
+          ]
+        },
+        {
+          "date": "2026-09-24",
+          "label": "Do",
+          "hours_label": "3.3h",
+          "fraction": 0.82,
+          "today": false,
+          "best": true,
+          "tip": "Do 24. Sep · 3.3h",
+          "parts": [
+            {
+              "appid": "2379780",
+              "name": "Balatro",
+              "hours_label": "1.8h",
+              "hours": 1.8,
+              "slot": 2
+            },
+            {
+              "appid": "1030300",
+              "name": "Hollow Knight: Silksong",
+              "hours_label": "1.1h",
+              "hours": 1.1116666666666668,
+              "slot": 0
+            },
+            {
+              "appid": "local:zzz",
+              "name": "Zenless Zone Zero",
+              "hours_label": "24m",
+              "hours": 0.4,
+              "slot": 3
+            }
+          ]
+        },
+        {
+          "date": "2026-09-25",
+          "label": "Fr",
+          "hours_label": "1.6h",
+          "fraction": 0.4015400100654252,
+          "today": false,
+          "best": false,
+          "tip": "Fr 25. Sep · 1.6h",
+          "parts": [
+            {
+              "appid": "367520",
+              "name": "Hollow Knight",
+              "hours_label": "55m",
+              "hours": 0.9183333333333333,
+              "slot": 4
+            },
+            {
+              "appid": "813230",
+              "name": "Animal Well",
+              "hours_label": "42m",
+              "hours": 0.7033333333333334,
+              "slot": 6
+            }
+          ]
+        },
+        {
+          "date": "2026-09-26",
+          "label": "Sa",
+          "hours_label": "–",
+          "fraction": -0.0,
+          "today": true,
+          "best": false,
+          "tip": "Sa 26. Sep · nicht gespielt",
+          "parts": []
+        },
+        {
+          "date": "2026-09-27",
+          "label": "So",
+          "hours_label": "–",
+          "fraction": -0.0,
+          "today": false,
+          "best": false,
+          "tip": "So 27. Sep · nicht gespielt",
+          "parts": []
+        }
+      ],
+      "palette": [
+        {
+          "appid": "1030300",
+          "name": "Hollow Knight: Silksong",
+          "hours_label": "4.1h",
+          "slot": 0
+        },
+        {
+          "appid": "548430",
+          "name": "Deep Rock Galactic",
+          "hours_label": "1.9h",
+          "slot": 1
+        },
+        {
+          "appid": "2379780",
+          "name": "Balatro",
+          "hours_label": "1.8h",
+          "slot": 2
+        },
+        {
+          "appid": "local:zzz",
+          "name": "Zenless Zone Zero",
+          "hours_label": "1h",
+          "slot": 3
+        },
+        {
+          "appid": "367520",
+          "name": "Hollow Knight",
+          "hours_label": "55m",
+          "slot": 4
+        },
+        {
+          "appid": "1868140",
+          "name": "Dave the Diver",
+          "hours_label": "46m",
+          "slot": 5
+        }
+      ],
+      "stats": [
+        {
+          "value": "11.2h",
+          "label": "Gespielt",
+          "sub": "Ziel 14 h"
+        },
+        {
+          "value": "10",
+          "label": "Sitzungen",
+          "sub": "etwa 1.1h pro Spiel"
+        },
+        {
+          "value": "5 von 7",
+          "label": "Gespielte Tage",
+          "sub": ""
+        },
+        {
+          "value": "+2.7h",
+          "label": "Gegenüber letzter Woche",
+          "sub": "letzte Woche 8.5h"
+        }
+      ],
+      "show_stats": false
+    },
+    "untracked": [
+      {
+        "id": "acct|1030300|2026-09-14|2026-09-24",
+        "group": "acct|2026-09-14|2026-09-24",
+        "appid": "1030300",
+        "name": "Hollow Knight: Silksong",
+        "title": "Steam sagt 6h von Hollow Knight: Silksong zwischen 14. und 24. Sep, die Moth nicht gesehen hat.",
+        "line": "6h von Steam zwischen 14. und 24. Sep",
+        "status": "pending",
+        "action": "Tage wählen"
+      },
+      {
+        "id": "acct|548430|2026-09-14|2026-09-24",
+        "group": "acct|2026-09-14|2026-09-24",
+        "appid": "548430",
+        "name": "Deep Rock Galactic",
+        "title": "Steam sagt 1h 54m von Deep Rock Galactic zwischen 14. und 24. Sep, die Moth nicht gesehen hat.",
+        "line": "1h 54m von Steam auf 1 Tag gelegt zwischen 14. und 24. Sep",
+        "status": "placed",
+        "action": null
+      }
+    ],
+    "days": [
+      {
+        "date": "2026-09-25",
+        "label": "Gestern",
+        "total_label": "1.6h",
+        "items": [
+          {
+            "id": 551,
+            "appid": "367520",
+            "name": "Hollow Knight",
+            "start": "2026-09-25T21:46",
+            "end": "2026-09-25T22:41",
+            "minutes": 55.1,
+            "time_label": "21:46 – 22:41",
+            "length_label": "55m",
+            "device": "PC",
+            "device_icon": "desktop",
+            "kind": "auto",
+            "detail": "Steam",
+            "edited": false,
+            "live": false
+          },
+          {
+            "id": 552,
+            "appid": "813230",
+            "name": "Animal Well",
+            "start": "2026-09-25T19:48",
+            "end": "2026-09-25T20:30",
+            "minutes": 42.2,
+            "time_label": "19:48 – 20:30",
+            "length_label": "42m",
+            "device": "PC",
+            "device_icon": "desktop",
+            "kind": "auto",
+            "detail": "Steam",
+            "edited": false,
+            "live": false
+          }
+        ]
+      },
+      {
+        "date": "2026-09-24",
+        "label": "Do 24. Sep",
+        "total_label": "3.3h",
+        "items": [
+          {
+            "id": 553,
+            "appid": "2379780",
+            "name": "Balatro",
+            "start": "2026-09-24T22:30",
+            "end": "2026-09-25T00:18",
+            "minutes": 108.0,
+            "time_label": "22:30 – 00:18",
+            "length_label": "1h 48m",
+            "device": "PC",
+            "device_icon": "desktop",
+            "kind": "manual",
+            "detail": "Steam · von dir hinzugefügt",
+            "edited": false,
+            "live": false
+          },
+          {
+            "id": 549,
+            "appid": "1030300",
+            "name": "Hollow Knight: Silksong",
+            "start": "2026-09-24T21:03",
+            "end": "2026-09-24T22:09",
+            "minutes": 66.7,
+            "time_label": "21:03 – 22:09",
+            "length_label": "1h 7m",
+            "device": "PC",
+            "device_icon": "desktop",
+            "kind": "auto",
+            "detail": "Steam",
+            "edited": false,
+            "live": false
+          },
+          {
+            "id": 550,
+            "appid": "local:zzz",
+            "name": "Zenless Zone Zero",
+            "start": "2026-09-24T08:05",
+            "end": "2026-09-24T08:29",
+            "minutes": 24.0,
+            "time_label": "08:05 – 08:29",
+            "length_label": "24m",
+            "device": "Phone",
+            "device_icon": "device-mobile",
+            "kind": "auto",
+            "detail": "Phone",
+            "edited": false,
+            "live": false
+          }
+        ]
+      },
+      {
+        "date": "2026-09-23",
+        "label": "Mi 23. Sep",
+        "total_label": "3h",
+        "items": [
+          {
+            "id": 548,
+            "appid": "1030300",
+            "name": "Hollow Knight: Silksong",
+            "start": "2026-09-23T19:29",
+            "end": "2026-09-23T22:28",
+            "minutes": 179.4,
+            "time_label": "19:29 – 22:28",
+            "length_label": "2h 59m",
+            "device": "PC",
+            "device_icon": "desktop",
+            "kind": "auto",
+            "detail": "Steam · bearbeitet",
+            "edited": true,
+            "live": false
+          }
+        ]
+      },
+      {
+        "date": "2026-09-22",
+        "label": "Di 22. Sep",
+        "total_label": "1h",
+        "items": [
+          {
+            "id": 546,
+            "appid": "1868140",
+            "name": "Dave the Diver",
+            "start": "2026-09-22T22:57",
+            "end": "2026-09-22T23:42",
+            "minutes": 45.6,
+            "time_label": "22:57 – 23:42",
+            "length_label": "46m",
+            "device": "PC",
+            "device_icon": "desktop",
+            "kind": "auto",
+            "detail": "Steam",
+            "edited": false,
+            "live": false
+          },
+          {
+            "id": 547,
+            "appid": "local:zzz",
+            "name": "Zenless Zone Zero",
+            "start": "2026-09-22T08:11",
+            "end": "2026-09-22T08:26",
+            "minutes": 15.3,
+            "time_label": "08:11 – 08:26",
+            "length_label": "15m",
+            "device": "Phone",
+            "device_icon": "device-mobile",
+            "kind": "auto",
+            "detail": "Phone",
+            "edited": false,
+            "live": false
+          }
+        ]
+      },
+      {
+        "date": "2026-09-21",
+        "label": "Mo 21. Sep",
+        "total_label": "2.2h",
+        "items": [
+          {
+            "id": 554,
+            "appid": "548430",
+            "name": "Deep Rock Galactic",
+            "start": "2026-09-21T20:10",
+            "end": "2026-09-21T22:04",
+            "minutes": 114.0,
+            "time_label": "20:10 – 22:04",
+            "length_label": "1h 54m",
+            "device": "PC",
+            "device_icon": "desktop",
+            "kind": "untracked",
+            "detail": "Steam · aus Store-Stunden",
+            "edited": false,
+            "live": false
+          },
+          {
+            "id": 545,
+            "appid": "local:zzz",
+            "name": "Zenless Zone Zero",
+            "start": "2026-09-21T08:22",
+            "end": "2026-09-21T08:42",
+            "minutes": 20.9,
+            "time_label": "08:22 – 08:42",
+            "length_label": "21m",
+            "device": "Phone",
+            "device_icon": "device-mobile",
+            "kind": "auto",
+            "detail": "Phone",
+            "edited": false,
+            "live": false
+          }
+        ]
+      }
+    ],
+    "empty_note": null
+  },
+  "time": {
+    "heat": {
+      "key": {
+        "value": "22 von 26",
+        "label": "gespielte Tage"
+      },
+      "note": "Du hast an 22 von 26 Tagen diesen Monat gespielt. Die hellsten Lichter sind deine langen Nächte.",
+      "weeks": [
+        {
+          "label": "Sep",
+          "cells": [
+            {
+              "date": "2026-08-31",
+              "tier": 0,
+              "today": false,
+              "blank": true,
+              "tip": ""
+            },
+            {
+              "date": "2026-09-01",
+              "tier": 1,
+              "today": false,
+              "blank": false,
+              "tip": "Di 1. Sep · 17m"
+            },
+            {
+              "date": "2026-09-02",
+              "tier": 5,
+              "today": false,
+              "blank": false,
+              "tip": "Mi 2. Sep · 5.3h"
+            },
+            {
+              "date": "2026-09-03",
+              "tier": 1,
+              "today": false,
+              "blank": false,
+              "tip": "Do 3. Sep · 19m"
+            },
+            {
+              "date": "2026-09-04",
+              "tier": 3,
+              "today": false,
+              "blank": false,
+              "tip": "Fr 4. Sep · 1.8h"
+            },
+            {
+              "date": "2026-09-05",
+              "tier": 5,
+              "today": false,
+              "blank": false,
+              "tip": "Sa 5. Sep · 4.2h"
+            },
+            {
+              "date": "2026-09-06",
+              "tier": 5,
+              "today": false,
+              "blank": false,
+              "tip": "So 6. Sep · 5.3h"
+            }
+          ]
+        },
+        {
+          "label": "",
+          "cells": [
+            {
+              "date": "2026-09-07",
+              "tier": 5,
+              "today": false,
+              "blank": false,
+              "tip": "Mo 7. Sep · 6.3h"
+            },
+            {
+              "date": "2026-09-08",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "Di 8. Sep · 3h"
+            },
+            {
+              "date": "2026-09-09",
+              "tier": 3,
+              "today": false,
+              "blank": false,
+              "tip": "Mi 9. Sep · 1.4h"
+            },
+            {
+              "date": "2026-09-10",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "Do 10. Sep · 3.5h"
+            },
+            {
+              "date": "2026-09-11",
+              "tier": 1,
+              "today": false,
+              "blank": false,
+              "tip": "Fr 11. Sep · 17m"
+            },
+            {
+              "date": "2026-09-12",
+              "tier": 5,
+              "today": false,
+              "blank": false,
+              "tip": "Sa 12. Sep · 5.1h"
+            },
+            {
+              "date": "2026-09-13",
+              "tier": 1,
+              "today": false,
+              "blank": false,
+              "tip": "So 13. Sep · 23m"
+            }
+          ]
+        },
+        {
+          "label": "",
+          "cells": [
+            {
+              "date": "2026-09-14",
+              "tier": 3,
+              "today": false,
+              "blank": false,
+              "tip": "Mo 14. Sep · 1h"
+            },
+            {
+              "date": "2026-09-15",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "Di 15. Sep · 2.5h"
+            },
+            {
+              "date": "2026-09-16",
+              "tier": 0,
+              "today": false,
+              "blank": false,
+              "tip": "Mi 16. Sep · nicht gespielt"
+            },
+            {
+              "date": "2026-09-17",
+              "tier": 0,
+              "today": false,
+              "blank": false,
+              "tip": "Do 17. Sep · nicht gespielt"
+            },
+            {
+              "date": "2026-09-18",
+              "tier": 1,
+              "today": false,
+              "blank": false,
+              "tip": "Fr 18. Sep · 24m"
+            },
+            {
+              "date": "2026-09-19",
+              "tier": 0,
+              "today": false,
+              "blank": false,
+              "tip": "Sa 19. Sep · nicht gespielt"
+            },
+            {
+              "date": "2026-09-20",
+              "tier": 5,
+              "today": false,
+              "blank": false,
+              "tip": "So 20. Sep · 4.6h"
+            }
+          ]
+        },
+        {
+          "label": "",
+          "cells": [
+            {
+              "date": "2026-09-21",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "Mo 21. Sep · 2.2h"
+            },
+            {
+              "date": "2026-09-22",
+              "tier": 3,
+              "today": false,
+              "blank": false,
+              "tip": "Di 22. Sep · 1h"
+            },
+            {
+              "date": "2026-09-23",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "Mi 23. Sep · 3h"
+            },
+            {
+              "date": "2026-09-24",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "Do 24. Sep · 3.3h"
+            },
+            {
+              "date": "2026-09-25",
+              "tier": 3,
+              "today": false,
+              "blank": false,
+              "tip": "Fr 25. Sep · 1.6h"
+            },
+            {
+              "date": "2026-09-26",
+              "tier": 0,
+              "today": true,
+              "blank": false,
+              "tip": "Sa 26. Sep · nicht gespielt"
+            },
+            {
+              "date": "2026-09-27",
+              "tier": 0,
+              "today": false,
+              "blank": true,
+              "tip": ""
+            }
+          ]
+        }
+      ],
+      "legend_min": "Keine",
+      "legend_max": "3,5 h und mehr",
+      "caption": "Ein Licht pro Tag, die Wochen laufen von links nach rechts. Je heller das Licht, desto länger hast du gespielt."
+    },
+    "running": {
+      "key": {
+        "value": "+71%",
+        "label": "gegenüber letztem Jahr"
+      },
+      "note": "56.8h bisher, 23.7h vor dem letzten Jahr zu diesem Datum.",
+      "foot": "Die leuchtende Linie summiert jede Stunde, die du diesen Monat gespielt hast. Die gestrichelte Linie ist das letzte Jahr zum selben Datum.",
+      "points": [
+        {
+          "x": 0.0,
+          "y": 0.004831302371108253
+        },
+        {
+          "x": 0.12,
+          "y": 0.1288533476317542
+        },
+        {
+          "x": 0.24,
+          "y": 0.39513351010873216
+        },
+        {
+          "x": 0.36,
+          "y": 0.5268912244838115
+        },
+        {
+          "x": 0.48,
+          "y": 0.6225956939970368
+        },
+        {
+          "x": 0.6,
+          "y": 0.6816325333757817
+        },
+        {
+          "x": 0.72,
+          "y": 0.6883069915647694
+        },
+        {
+          "x": 0.84,
+          "y": 0.8196178802870295
+        },
+        {
+          "x": 0.96,
+          "y": 0.9523809523809523
+        },
+        {
+          "x": 1.0,
+          "y": 0.9523809523809523
+        }
+      ],
+      "last_year": [
+        {
+          "x": 0.0,
+          "y": 0.0
+        },
+        {
+          "x": 0.12,
+          "y": 0.0621925455517808
+        },
+        {
+          "x": 0.24,
+          "y": 0.10355184504086358
+        },
+        {
+          "x": 0.36,
+          "y": 0.1694027756251021
+        },
+        {
+          "x": 0.48,
+          "y": 0.219140056104546
+        },
+        {
+          "x": 0.6,
+          "y": 0.3206811857077229
+        },
+        {
+          "x": 0.72,
+          "y": 0.3950776569021297
+        },
+        {
+          "x": 0.84,
+          "y": 0.49097761263846346
+        },
+        {
+          "x": 0.96,
+          "y": 0.5560186717269671
+        },
+        {
+          "x": 1.0,
+          "y": 0.5560186717269671
+        }
+      ],
+      "axis": [
+        {
+          "label": "1. Sep",
+          "x": 0.0
+        },
+        {
+          "label": "8. Sep",
+          "x": 0.28
+        },
+        {
+          "label": "15. Sep",
+          "x": 0.56
+        },
+        {
+          "label": "22. Sep",
+          "x": 0.84
+        }
+      ],
+      "this_label": "56.8h",
+      "last_label": "33.2h",
+      "this_name": "Diesen Monat"
+    },
+    "months": {
+      "key": {
+        "value": "74.5h",
+        "label": "in Jul"
+      },
+      "note": "Dieses Jahr: Jul war mit 74.5h dein größter Monat.",
+      "foot": "Die Balken zeigen dieses Jahr. Die türkise Linie darauf ist derselbe Monat im Vorjahr. Violett markiert deinen größten Monat; Bernstein ist dieser Monat, noch laufend.",
+      "bars": [
+        {
+          "label": "Jan",
+          "hours_label": "70.7h",
+          "fraction": 0.9492371023312007,
+          "last_year": 0.49456351514609154,
+          "tone": "normal",
+          "tip": "Jan · 70.7h (letztes Jahr 36.8h)"
+        },
+        {
+          "label": "Feb",
+          "hours_label": "64.8h",
+          "fraction": 0.8700836726475455,
+          "last_year": 0.6153966620430443,
+          "tone": "normal",
+          "tip": "Feb · 64.8h (letztes Jahr 45.8h)"
+        },
+        {
+          "label": "Mär",
+          "hours_label": "58.9h",
+          "fraction": 0.7902143272629647,
+          "last_year": 0.6505883932166986,
+          "tone": "normal",
+          "tip": "Mär · 58.9h (letztes Jahr 48.5h)"
+        },
+        {
+          "label": "Apr",
+          "hours_label": "61.5h",
+          "fraction": 0.8254060584366192,
+          "last_year": 0.5838739988366369,
+          "tone": "normal",
+          "tip": "Apr · 61.5h (letztes Jahr 43.5h)"
+        },
+        {
+          "label": "Mai",
+          "hours_label": "50.9h",
+          "fraction": 0.6834310259966889,
+          "last_year": 0.5164213163899951,
+          "tone": "normal",
+          "tip": "Mai · 50.9h (letztes Jahr 38.5h)"
+        },
+        {
+          "label": "Jun",
+          "hours_label": "61.5h",
+          "fraction": 0.8252047071457338,
+          "last_year": 0.4099959729741822,
+          "tone": "normal",
+          "tip": "Jun · 61.5h (letztes Jahr 30.5h)"
+        },
+        {
+          "label": "Jul",
+          "hours_label": "74.5h",
+          "fraction": 1.0,
+          "last_year": 0.5729339120318583,
+          "tone": "biggest",
+          "tip": "Jul · 74.5h (letztes Jahr 42.7h)"
+        },
+        {
+          "label": "Aug",
+          "hours_label": "52.4h",
+          "fraction": 0.7034095485256612,
+          "last_year": 0.49554789923486503,
+          "tone": "normal",
+          "tip": "Aug · 52.4h (letztes Jahr 36.9h)"
+        },
+        {
+          "label": "Sep",
+          "hours_label": "56.8h",
+          "fraction": 0.7629647858964607,
+          "last_year": 0.5174057004787685,
+          "tone": "current",
+          "tip": "Sep · 56.8h (letztes Jahr 38.5h)"
+        }
+      ]
+    },
+    "hours": {
+      "key": {
+        "value": "69%",
+        "label": "nach 21 Uhr"
+      },
+      "note": "Du kommst um 22:00 zum Leben. 69% deines Spiels passiert nach neun.",
+      "foot": "Jede Stunde, die du gespielt hast, auf einer 24-Stunden-Uhr verteilt. Der hellste Keil ist, wann du am meisten spielst.",
+      "peak_label": "22:00",
+      "hours": [
+        {
+          "hour": 0,
+          "fraction": 0.508721349286435,
+          "peak": false,
+          "tip": "00:00 · 5.9h"
+        },
+        {
+          "hour": 1,
+          "fraction": 0.03056076113593772,
+          "peak": false,
+          "tip": "01:00 · 21m"
+        },
+        {
+          "hour": 2,
+          "fraction": 0.0,
+          "peak": false,
+          "tip": "02:00 · 0h"
+        },
+        {
+          "hour": 3,
+          "fraction": 0.0,
+          "peak": false,
+          "tip": "03:00 · 0h"
+        },
+        {
+          "hour": 4,
+          "fraction": 0.0,
+          "peak": false,
+          "tip": "04:00 · 0h"
+        },
+        {
+          "hour": 5,
+          "fraction": 0.0,
+          "peak": false,
+          "tip": "05:00 · 0h"
+        },
+        {
+          "hour": 6,
+          "fraction": 0.0,
+          "peak": false,
+          "tip": "06:00 · 0h"
+        },
+        {
+          "hour": 7,
+          "fraction": 0.0,
+          "peak": false,
+          "tip": "07:00 · 0h"
+        },
+        {
+          "hour": 8,
+          "fraction": 0.37076546057373505,
+          "peak": false,
+          "tip": "08:00 · 4.3h"
+        },
+        {
+          "hour": 9,
+          "fraction": 0.0,
+          "peak": false,
+          "tip": "09:00 · 0h"
+        },
+        {
+          "hour": 10,
+          "fraction": 0.0,
+          "peak": false,
+          "tip": "10:00 · 0h"
+        },
+        {
+          "hour": 11,
+          "fraction": 0.0,
+          "peak": false,
+          "tip": "11:00 · 0h"
+        },
+        {
+          "hour": 12,
+          "fraction": 0.0,
+          "peak": false,
+          "tip": "12:00 · 0h"
+        },
+        {
+          "hour": 13,
+          "fraction": 0.0562202681274326,
+          "peak": false,
+          "tip": "13:00 · 39m"
+        },
+        {
+          "hour": 14,
+          "fraction": 0.16577771370909614,
+          "peak": false,
+          "tip": "14:00 · 1.9h"
+        },
+        {
+          "hour": 15,
+          "fraction": 0.1257027533515929,
+          "peak": false,
+          "tip": "15:00 · 1.5h"
+        },
+        {
+          "hour": 16,
+          "fraction": 0.00562202681274326,
+          "peak": false,
+          "tip": "16:00 · 4m"
+        },
+        {
+          "hour": 17,
+          "fraction": 0.0,
+          "peak": false,
+          "tip": "17:00 · 0h"
+        },
+        {
+          "hour": 18,
+          "fraction": 0.0,
+          "peak": false,
+          "tip": "18:00 · 0h"
+        },
+        {
+          "hour": 19,
+          "fraction": 0.1946086204411129,
+          "peak": false,
+          "tip": "19:00 · 2.3h"
+        },
+        {
+          "hour": 20,
+          "fraction": 0.5844024794579789,
+          "peak": false,
+          "tip": "20:00 · 6.8h"
+        },
+        {
+          "hour": 21,
+          "fraction": 0.8927490269568976,
+          "peak": false,
+          "tip": "21:00 · 10.3h"
+        },
+        {
+          "hour": 22,
+          "fraction": 1.0,
+          "peak": true,
+          "tip": "22:00 · 11.6h"
+        },
+        {
+          "hour": 23,
+          "fraction": 0.9809716015568688,
+          "peak": false,
+          "tip": "23:00 · 11.3h"
+        }
+      ],
+      "parts": [
+        {
+          "label": "Morgen 06–12",
+          "share_label": "8%",
+          "fraction": 0.07541858487523094
+        },
+        {
+          "label": "Nachmittag 12–18",
+          "share_label": "7%",
+          "fraction": 0.071870509925813
+        },
+        {
+          "label": "Abend 18–22",
+          "share_label": "34%",
+          "fraction": 0.3400580594082633
+        },
+        {
+          "label": "Spätnacht 22–06",
+          "share_label": "51%",
+          "fraction": 0.5126528457906929
+        }
+      ]
+    },
+    "week": {
+      "key": {
+        "value": "So",
+        "label": "3.4h im Schnitt"
+      },
+      "note": "Sonntag ist deine große Nacht mit durchschnittlich 3.4h. Wochenenden sind 42 % länger als Wochentage.",
+      "foot": "Durchschnittliche Stunden an jedem Wochentag. Je größer die Markierung, desto länger die Nacht.",
+      "circles": [
+        {
+          "label": "Mo",
+          "hours_label": "3.2h",
+          "size_px": 109,
+          "scale": 0.9668688989004067,
+          "fraction": 0.9348,
+          "weekend": false,
+          "best": false,
+          "tip": "Montag · 3.2h im Schnitt"
+        },
+        {
+          "label": "Di",
+          "hours_label": "1.7h",
+          "size_px": 87,
+          "scale": 0.7050692946979202,
+          "fraction": 0.4971,
+          "weekend": false,
+          "best": false,
+          "tip": "Dienstag · 1.7h im Schnitt"
+        },
+        {
+          "label": "Mi",
+          "hours_label": "2.4h",
+          "size_px": 99,
+          "scale": 0.8410995975433102,
+          "fraction": 0.7074,
+          "weekend": false,
+          "best": false,
+          "tip": "Mittwoch · 2.4h im Schnitt"
+        },
+        {
+          "label": "Do",
+          "hours_label": "1.8h",
+          "size_px": 88,
+          "scale": 0.7192386691855094,
+          "fraction": 0.5173,
+          "weekend": false,
+          "best": false,
+          "tip": "Donnerstag · 1.8h im Schnitt"
+        },
+        {
+          "label": "Fr",
+          "hours_label": "1h",
+          "size_px": 74,
+          "scale": 0.5434217340764201,
+          "fraction": 0.2953,
+          "weekend": false,
+          "best": false,
+          "tip": "Freitag · 1h im Schnitt"
+        },
+        {
+          "label": "Sa",
+          "hours_label": "2.3h",
+          "size_px": 97,
+          "scale": 0.8232764309141959,
+          "fraction": 0.6778,
+          "weekend": true,
+          "best": false,
+          "tip": "Samstag · 2.3h im Schnitt"
+        },
+        {
+          "label": "So",
+          "hours_label": "3.4h",
+          "size_px": 112,
+          "scale": 1.0,
+          "fraction": 1.0,
+          "weekend": true,
+          "best": true,
+          "tip": "Sonntag · 3.4h im Schnitt"
+        }
+      ]
+    },
+    "lengths": {
+      "key": {
+        "value": "Unter 30 Min.",
+        "label": "meiste Sitzungen"
+      },
+      "note": "Die meisten deiner Sitzungen dauern unter 30 Minuten. Deine längste war 3.5h von Hollow Knight: Silksong.",
+      "foot": "Jede Sitzung diesen Monat, links kurz, rechts lang. Moth nutzt deine übliche Länge, um Spiele für Heute Abend auszuwählen.",
+      "buckets": [
+        {
+          "label": "Unter 30 Min.",
+          "short_label": "Unter 30 Min.",
+          "count": 12,
+          "share": 0.3157894736842105,
+          "share_label": "32%",
+          "legend": "12 · 32%",
+          "most_common": true
+        },
+        {
+          "label": "30 Min. bis 1 h",
+          "short_label": "30 Min.–1 h",
+          "count": 5,
+          "share": 0.13157894736842105,
+          "share_label": "13%",
+          "legend": "5 · 13%",
+          "most_common": false
+        },
+        {
+          "label": "1 bis 2 h",
+          "short_label": "1–2 h",
+          "count": 8,
+          "share": 0.21052631578947367,
+          "share_label": "21%",
+          "legend": "8 · 21%",
+          "most_common": false
+        },
+        {
+          "label": "2 bis 3 h",
+          "short_label": "2–3 h",
+          "count": 7,
+          "share": 0.18421052631578946,
+          "share_label": "18%",
+          "legend": "7 · 18%",
+          "most_common": false
+        },
+        {
+          "label": "Über 3 h",
+          "short_label": "3 h+",
+          "count": 6,
+          "share": 0.15789473684210525,
+          "share_label": "16%",
+          "legend": "6 · 16%",
+          "most_common": false
+        }
+      ]
+    },
+    "devices": {
+      "title": "Wo du gespielt hast",
+      "key": {
+        "value": "92%",
+        "label": "auf PC"
+      },
+      "note": "Phone ist, wo die kurzen Sitzungen stattfinden: 21m pro Sitzung, gegenüber 2h am PC.",
+      "definition": "Geräte sind die mit der App verbundenen Moth-Installationen. Stores sind die Quelle des Spiels: Steam, GOG, Epic, Google Play (Android), PlayStation, Xbox, Switch oder Sonstige.",
+      "rows": [
+        {
+          "name": "PC",
+          "icon": "desktop",
+          "color": "#c3aeff",
+          "hours": 52.55166666666667,
+          "hours_label": "52.6h",
+          "line": "52.6h · 92% der Stunden",
+          "share": 0.9245814151247692,
+          "fraction": 1.0,
+          "sessions_label": "26 Sitzungen",
+          "sitting_label": "2h",
+          "top": true
+        },
+        {
+          "name": "Phone",
+          "icon": "device-mobile",
+          "color": "#ebe4ff",
+          "hours": 4.286666666666667,
+          "hours_label": "4.3h",
+          "line": "4.3h · 8% der Stunden",
+          "share": 0.07541858487523093,
+          "fraction": 0.08157051790301609,
+          "sessions_label": "12 Sitzungen",
+          "sitting_label": "21m",
+          "top": false
+        }
+      ],
+      "caption": "Das Gerät, auf dem jede Sitzung lief, wie der Store es meldet. Stunden aus der Zeit vor Moth haben kein Gerät und fehlen hier."
+    }
+  },
+  "games": {
+    "records": {
+      "lead": "Deine Bestwerte diesen Monat.",
+      "cards": [
+        {
+          "key": "longest_sitting",
+          "label": "Längste Sitzung am Stück",
+          "icon": "hourglass-high",
+          "value": "3.5h",
+          "sub": "Hollow Knight: Silksong · 10. Sep",
+          "appid": "1030300"
+        },
+        {
+          "key": "biggest_day",
+          "label": "Größter Tag",
+          "icon": "sun-horizon",
+          "value": "6.3h",
+          "sub": "Mo 7. Sep · meist Hollow Knight: Silksong",
+          "appid": "1030300"
+        },
+        {
+          "key": "longest_streak",
+          "label": "Längste Serie",
+          "icon": "fire",
+          "value": "7 Tage",
+          "sub": "4. Sep – 10. Sep",
+          "appid": "1030300"
+        },
+        {
+          "key": "latest_night",
+          "label": "Späteste Nacht",
+          "icon": "moon-stars",
+          "value": "01:14",
+          "sub": "Hollow Knight: Silksong · 7. Sep",
+          "appid": "1030300"
+        },
+        {
+          "key": "most_returned",
+          "label": "Am häufigsten zurückgekehrt",
+          "icon": "arrows-clockwise",
+          "value": "14 Sitzungen",
+          "sub": "Hollow Knight: Silksong · 32h",
+          "appid": "1030300"
+        }
+      ],
+      "note": "Öffne einen Eintrag, um das Spiel dahinter zu sehen."
+    },
+    "comebacks": {
+      "lead": "Spiele, die du einen Monat oder länger liegen ließest und dann wieder aufgenommen hast.",
+      "items": [
+        {
+          "game": {
+            "appid": "1145360",
+            "name": "Hades"
+          },
+          "gap_label": "189 Tage entfernt",
+          "back_label": "Zurück am 5. Sep"
+        },
+        {
+          "game": {
+            "appid": "1030300",
+            "name": "Hollow Knight: Silksong"
+          },
+          "gap_label": "120 Tage entfernt",
+          "back_label": "Zurück am 2. Sep"
+        },
+        {
+          "game": {
+            "appid": "553420",
+            "name": "Tunic"
+          },
+          "gap_label": "101 Tage entfernt",
+          "back_label": "Zurück am 20. Sep"
+        },
+        {
+          "game": {
+            "appid": "653530",
+            "name": "Return of the Obra Dinn"
+          },
+          "gap_label": "68 Tage entfernt",
+          "back_label": "Zurück am 20. Sep"
+        }
+      ]
+    },
+    "treemap": {
+      "key": {
+        "value": "73%",
+        "label": "in deinen Top 3"
+      },
+      "note": "Hollow Knight: Silksong brauchte am meisten Zeit, 32h. Deine Top drei machen 73% deines Monats aus.",
+      "aspect": 3.6,
+      "tiles": [
+        {
+          "game": {
+            "appid": "1030300",
+            "name": "Hollow Knight: Silksong"
+          },
+          "hours": 31.973333333333333,
+          "hours_label": "32h",
+          "share_label": "56%",
+          "x": 0.0,
+          "y": 0.0,
+          "w": 0.5877811140388505,
+          "h": 1.0,
+          "weight": 1.0,
+          "peak": true
+        },
+        {
+          "game": {
+            "appid": "813230",
+            "name": "Animal Well"
+          },
+          "hours": 5.243333333333333,
+          "hours_label": "5.2h",
+          "share_label": "9%",
+          "x": 0.5877811140388505,
+          "y": 0.0,
+          "w": 0.13064498149124198,
+          "h": 0.7378064516129033,
+          "weight": 0.16399082568807338,
+          "peak": false
+        },
+        {
+          "game": {
+            "appid": "local:zzz",
+            "name": "Zenless Zone Zero"
+          },
+          "hours": 4.286666666666667,
+          "hours_label": "4.3h",
+          "share_label": "8%",
+          "x": 0.7184260955300925,
+          "y": 0.0,
+          "w": 0.10680829383200079,
+          "h": 0.7378064516129033,
+          "weight": 0.134070058381985,
+          "peak": false
+        },
+        {
+          "game": {
+            "appid": "553420",
+            "name": "Tunic"
+          },
+          "hours": 3.3866666666666663,
+          "hours_label": "3.4h",
+          "share_label": "6%",
+          "x": 0.5877811140388505,
+          "y": 0.7378064516129033,
+          "w": 0.23745327532324279,
+          "h": 0.26219354838709674,
+          "weight": 0.10592160133444536,
+          "peak": false
+        },
+        {
+          "game": {
+            "appid": "753640",
+            "name": "Outer Wilds"
+          },
+          "hours": 2.7150000000000003,
+          "hours_label": "2.7h",
+          "share_label": "5%",
+          "x": 0.8252343893620933,
+          "y": 0.0,
+          "w": 0.1028144383276093,
+          "h": 0.48544880785413747,
+          "weight": 0.08491451209341119,
+          "peak": false
+        },
+        {
+          "game": {
+            "appid": "548430",
+            "name": "Deep Rock Galactic"
+          },
+          "hours": 1.9,
+          "hours_label": "1.9h",
+          "share_label": "3%",
+          "x": 0.9280488276897025,
+          "y": 0.0,
+          "w": 0.07195117231029745,
+          "h": 0.48544880785413747,
+          "weight": 0.05942452043369474,
+          "peak": false
+        },
+        {
+          "game": {
+            "appid": "2379780",
+            "name": "Balatro"
+          },
+          "hours": 1.8,
+          "hours_label": "1.8h",
+          "share_label": "3%",
+          "x": 0.8252343893620933,
+          "y": 0.48544880785413747,
+          "w": 0.17476561063790674,
+          "h": 0.18934081346423562,
+          "weight": 0.05629691409507923,
+          "peak": false
+        },
+        {
+          "game": {
+            "appid": "1145360",
+            "name": "Hades"
+          },
+          "hours": 1.7216666666666667,
+          "hours_label": "1.7h",
+          "share_label": "3%",
+          "x": 0.8252343893620933,
+          "y": 0.6747896213183731,
+          "w": 0.09732230500752435,
+          "h": 0.32521037868162694,
+          "weight": 0.053846955796497085,
+          "peak": false
+        },
+        {
+          "game": {
+            "appid": "1092790",
+            "name": "Inscryption"
+          },
+          "hours": 1.37,
+          "hours_label": "1.4h",
+          "share_label": "2%",
+          "x": 0.9225566943696176,
+          "y": 0.6747896213183731,
+          "w": 0.07744330563038239,
+          "h": 0.32521037868162694,
+          "weight": 0.04284820683903253,
+          "peak": false
+        }
+      ],
+      "caption": "Jede Kachel ist ein Spiel, so groß wie die Stunden, die du ihm diesen Monat gegeben hast."
+    },
+    "spans": {
+      "key": {
+        "value": "12",
+        "label": "Spiele"
+      },
+      "note": "12 Spiele diesen Monat. Die Farbe zeigt, wo jedes heute steht.",
+      "legend": [
+        {
+          "key": "finished",
+          "label": "Durchgespielte Spiele",
+          "color": "#7fd4c4",
+          "count": 5
+        },
+        {
+          "key": "playing",
+          "label": "Spielt noch",
+          "color": "#e7a6d8",
+          "count": 3
+        },
+        {
+          "key": "endless",
+          "label": "Endlos",
+          "color": "#8f6bff",
+          "count": 3
+        },
+        {
+          "key": "aside",
+          "label": "Zurückgestellt",
+          "color": "#6d6786",
+          "count": 1
+        }
+      ],
+      "axis": [
+        {
+          "label": "1. Sep",
+          "x": 0.0
+        },
+        {
+          "label": "8. Sep",
+          "x": 0.28
+        },
+        {
+          "label": "15. Sep",
+          "x": 0.56
+        },
+        {
+          "label": "22. Sep",
+          "x": 0.84
+        }
+      ],
+      "rows": [
+        {
+          "game": {
+            "appid": "local:zzz",
+            "name": "Zenless Zone Zero"
+          },
+          "hours_label": "4.3h",
+          "start": 0.0,
+          "end": 0.92,
+          "status": "endless",
+          "color": "#8f6bff",
+          "lit": false,
+          "tip": "Zenless Zone Zero · 4.3h · 1. Sep – 24. Sep"
+        },
+        {
+          "game": {
+            "appid": "1030300",
+            "name": "Hollow Knight: Silksong"
+          },
+          "hours_label": "32h",
+          "start": 0.04,
+          "end": 0.92,
+          "status": "playing",
+          "color": "#e7a6d8",
+          "lit": true,
+          "tip": "Hollow Knight: Silksong · 32h · 2. Sep – 24. Sep"
+        },
+        {
+          "game": {
+            "appid": "813230",
+            "name": "Animal Well"
+          },
+          "hours_label": "5.2h",
+          "start": 0.04,
+          "end": 0.96,
+          "status": "finished",
+          "color": "#7fd4c4",
+          "lit": false,
+          "tip": "Animal Well · 5.2h · 2. Sep – 25. Sep"
+        },
+        {
+          "game": {
+            "appid": "1145360",
+            "name": "Hades"
+          },
+          "hours_label": "1.7h",
+          "start": 0.16,
+          "end": 0.166,
+          "status": "finished",
+          "color": "#7fd4c4",
+          "lit": false,
+          "tip": "Hades · 1.7h · 5. Sep – 5. Sep"
+        },
+        {
+          "game": {
+            "appid": "753640",
+            "name": "Outer Wilds"
+          },
+          "hours_label": "2.7h",
+          "start": 0.2,
+          "end": 0.20600000000000002,
+          "status": "playing",
+          "color": "#e7a6d8",
+          "lit": true,
+          "tip": "Outer Wilds · 2.7h · 6. Sep – 6. Sep"
+        },
+        {
+          "game": {
+            "appid": "1092790",
+            "name": "Inscryption"
+          },
+          "hours_label": "1.4h",
+          "start": 0.32,
+          "end": 0.326,
+          "status": "finished",
+          "color": "#7fd4c4",
+          "lit": false,
+          "tip": "Inscryption · 1.4h · 9. Sep – 9. Sep"
+        },
+        {
+          "game": {
+            "appid": "553420",
+            "name": "Tunic"
+          },
+          "hours_label": "3.4h",
+          "start": 0.76,
+          "end": 0.766,
+          "status": "playing",
+          "color": "#e7a6d8",
+          "lit": true,
+          "tip": "Tunic · 3.4h · 20. Sep – 20. Sep"
+        },
+        {
+          "game": {
+            "appid": "653530",
+            "name": "Return of the Obra Dinn"
+          },
+          "hours_label": "46m",
+          "start": 0.76,
+          "end": 0.766,
+          "status": "finished",
+          "color": "#7fd4c4",
+          "lit": false,
+          "tip": "Return of the Obra Dinn · 46m · 20. Sep – 20. Sep"
+        },
+        {
+          "game": {
+            "appid": "548430",
+            "name": "Deep Rock Galactic"
+          },
+          "hours_label": "1.9h",
+          "start": 0.8,
+          "end": 0.806,
+          "status": "endless",
+          "color": "#8f6bff",
+          "lit": false,
+          "tip": "Deep Rock Galactic · 1.9h · 21. Sep – 21. Sep"
+        },
+        {
+          "game": {
+            "appid": "1868140",
+            "name": "Dave the Diver"
+          },
+          "hours_label": "46m",
+          "start": 0.84,
+          "end": 0.846,
+          "status": "aside",
+          "color": "#6d6786",
+          "lit": false,
+          "tip": "Dave the Diver · 46m · 22. Sep – 22. Sep"
+        },
+        {
+          "game": {
+            "appid": "2379780",
+            "name": "Balatro"
+          },
+          "hours_label": "1.8h",
+          "start": 0.92,
+          "end": 0.926,
+          "status": "endless",
+          "color": "#8f6bff",
+          "lit": false,
+          "tip": "Balatro · 1.8h · 24. Sep – 24. Sep"
+        },
+        {
+          "game": {
+            "appid": "367520",
+            "name": "Hollow Knight"
+          },
+          "hours_label": "55m",
+          "start": 0.96,
+          "end": 0.966,
+          "status": "finished",
+          "color": "#7fd4c4",
+          "lit": false,
+          "tip": "Hollow Knight · 55m · 25. Sep – 25. Sep"
+        }
+      ],
+      "caption": "Jede Linie läuft vom ersten bis zum letzten Tag, an dem du ein Spiel diesen Monat gespielt hast. Die Farbe zeigt, wo es heute steht."
+    },
+    "hltb": null
+  },
+  "collection": {
+    "summary": {
+      "kicker": "Deine Sammlung diesen Monat",
+      "lead": "diesen Monat kamen keine neuen Spiele dazu. Du hast noch keins durchgespielt diesen Monat.",
+      "stats": [
+        {
+          "value": "0",
+          "label": "hinzugefügte Spiele",
+          "color": "#e7a6d8"
+        },
+        {
+          "value": "0",
+          "label": "davon gestartet",
+          "color": "#c3aeff"
+        },
+        {
+          "value": "0",
+          "label": "diesen Monat durchgespielt",
+          "color": "#7fd4c4"
+        },
+        {
+          "value": "+0",
+          "label": "zum Stapel",
+          "color": "#eeeaf7"
+        }
+      ],
+      "limits": "8 Spiele waren schon in deiner Bibliothek, als Moth ihren Store zum ersten Mal las, deshalb zählen sie nicht als hinzugefügt."
+    },
+    "flow": {
+      "key": {
+        "value": "10%",
+        "label": "waren Neuerscheinungen"
+      },
+      "note": "Dieses Jahr: Februar brachte am meisten, 3 Spiele. 1 der 10 hinzugefügten Spiele erschienen 2025 oder 2026; die anderen 9 waren ältere Spiele.",
+      "new_label": "Hinzugefügt, erschienen 2025–26",
+      "older_label": "Hinzugefügt, ältere Spiele",
+      "months": [
+        {
+          "month": 1,
+          "label": "Jan",
+          "added": 1,
+          "new_release": 0,
+          "older": 1,
+          "finished": 0,
+          "new_fraction": 0.0,
+          "older_fraction": 0.3333333333333333,
+          "finished_fraction": 0.0,
+          "tip": "Jan: 1 hinzugefügt (0 Neuerscheinungen), 0 durchgespielt"
+        },
+        {
+          "month": 2,
+          "label": "Feb",
+          "added": 3,
+          "new_release": 1,
+          "older": 2,
+          "finished": 1,
+          "new_fraction": 0.3333333333333333,
+          "older_fraction": 0.6666666666666666,
+          "finished_fraction": 0.3333333333333333,
+          "tip": "Feb: 3 hinzugefügt (1 Neuerscheinungen), 1 durchgespielt"
+        },
+        {
+          "month": 3,
+          "label": "Mär",
+          "added": 2,
+          "new_release": 0,
+          "older": 2,
+          "finished": 1,
+          "new_fraction": 0.0,
+          "older_fraction": 0.6666666666666666,
+          "finished_fraction": 0.3333333333333333,
+          "tip": "Mär: 2 hinzugefügt (0 Neuerscheinungen), 1 durchgespielt"
+        },
+        {
+          "month": 4,
+          "label": "Apr",
+          "added": 1,
+          "new_release": 0,
+          "older": 1,
+          "finished": 2,
+          "new_fraction": 0.0,
+          "older_fraction": 0.3333333333333333,
+          "finished_fraction": 0.6666666666666666,
+          "tip": "Apr: 1 hinzugefügt (0 Neuerscheinungen), 2 durchgespielt"
+        },
+        {
+          "month": 5,
+          "label": "Mai",
+          "added": 1,
+          "new_release": 0,
+          "older": 1,
+          "finished": 1,
+          "new_fraction": 0.0,
+          "older_fraction": 0.3333333333333333,
+          "finished_fraction": 0.3333333333333333,
+          "tip": "Mai: 1 hinzugefügt (0 Neuerscheinungen), 1 durchgespielt"
+        },
+        {
+          "month": 6,
+          "label": "Jun",
+          "added": 1,
+          "new_release": 0,
+          "older": 1,
+          "finished": 1,
+          "new_fraction": 0.0,
+          "older_fraction": 0.3333333333333333,
+          "finished_fraction": 0.3333333333333333,
+          "tip": "Jun: 1 hinzugefügt (0 Neuerscheinungen), 1 durchgespielt"
+        },
+        {
+          "month": 7,
+          "label": "Jul",
+          "added": 0,
+          "new_release": 0,
+          "older": 0,
+          "finished": 0,
+          "new_fraction": 0.0,
+          "older_fraction": 0.0,
+          "finished_fraction": 0.0,
+          "tip": "Jul: 0 hinzugefügt (0 Neuerscheinungen), 0 durchgespielt"
+        },
+        {
+          "month": 8,
+          "label": "Aug",
+          "added": 1,
+          "new_release": 0,
+          "older": 1,
+          "finished": 0,
+          "new_fraction": 0.0,
+          "older_fraction": 0.3333333333333333,
+          "finished_fraction": 0.0,
+          "tip": "Aug: 1 hinzugefügt (0 Neuerscheinungen), 0 durchgespielt"
+        }
+      ],
+      "caption": "Spiele, die nach Moths erstem Lesen ihres Stores auftauchten, stehen über der Linie, nach Erscheinungsjahr aufgeteilt. Durchgespielte Spiele stehen darunter."
+    },
+    "era": {
+      "key": {
+        "value": "2,4 J.",
+        "label": "Alter dessen, was du gespielt hast"
+      },
+      "note": "Die Spiele, die du gespielt hast, waren im Schnitt 2,4 Jahre alt, mit 61 % deiner Stunden bei 2025 und 2026 Releases. Das älteste war Hollow Knight, von 2017. Spiele ohne Erscheinungsjahr fehlen bei den Altersangaben.",
+      "columns": [
+        {
+          "label": "'17",
+          "year": 2017,
+          "added": 0,
+          "dots": 0,
+          "hours": 0.9183333333333333,
+          "hours_label": "55m",
+          "fraction": 0.02872185154295246,
+          "new_release": false,
+          "cover": {
+            "appid": "367520",
+            "name": "Hollow Knight"
+          },
+          "tip": "2017: 0 hinzugefügt, 55m gespielt"
+        },
+        {
+          "label": "'18",
+          "year": 2018,
+          "added": 0,
+          "dots": 0,
+          "hours": 0.7633333333333333,
+          "hours_label": "46m",
+          "fraction": 0.023874061718098416,
+          "new_release": false,
+          "cover": {
+            "appid": "653530",
+            "name": "Return of the Obra Dinn"
+          },
+          "tip": "2018: 0 hinzugefügt, 46m gespielt"
+        },
+        {
+          "label": "'19",
+          "year": 2019,
+          "added": 0,
+          "dots": 0,
+          "hours": 2.7150000000000003,
+          "hours_label": "2.7h",
+          "fraction": 0.08491451209341119,
+          "new_release": false,
+          "cover": {
+            "appid": "753640",
+            "name": "Outer Wilds"
+          },
+          "tip": "2019: 0 hinzugefügt, 2.7h gespielt"
+        },
+        {
+          "label": "'20",
+          "year": 2020,
+          "added": 0,
+          "dots": 0,
+          "hours": 3.6216666666666666,
+          "hours_label": "3.6h",
+          "fraction": 0.11327147623019182,
+          "new_release": false,
+          "cover": {
+            "appid": "548430",
+            "name": "Deep Rock Galactic"
+          },
+          "tip": "2020: 0 hinzugefügt, 3.6h gespielt"
+        },
+        {
+          "label": "'21",
+          "year": 2021,
+          "added": 0,
+          "dots": 0,
+          "hours": 1.37,
+          "hours_label": "1.4h",
+          "fraction": 0.04284820683903253,
+          "new_release": false,
+          "cover": {
+            "appid": "1092790",
+            "name": "Inscryption"
+          },
+          "tip": "2021: 0 hinzugefügt, 1.4h gespielt"
+        },
+        {
+          "label": "'22",
+          "year": 2022,
+          "added": 0,
+          "dots": 0,
+          "hours": 3.3866666666666663,
+          "hours_label": "3.4h",
+          "fraction": 0.10592160133444536,
+          "new_release": false,
+          "cover": {
+            "appid": "553420",
+            "name": "Tunic"
+          },
+          "tip": "2022: 0 hinzugefügt, 3.4h gespielt"
+        },
+        {
+          "label": "'23",
+          "year": 2023,
+          "added": 0,
+          "dots": 0,
+          "hours": 0.76,
+          "hours_label": "46m",
+          "fraction": 0.0237698081734779,
+          "new_release": false,
+          "cover": {
+            "appid": "1868140",
+            "name": "Dave the Diver"
+          },
+          "tip": "2023: 0 hinzugefügt, 46m gespielt"
+        },
+        {
+          "label": "'24",
+          "year": 2024,
+          "added": 0,
+          "dots": 0,
+          "hours": 7.043333333333333,
+          "hours_label": "7h",
+          "fraction": 0.2202877397831526,
+          "new_release": false,
+          "cover": {
+            "appid": "813230",
+            "name": "Animal Well"
+          },
+          "tip": "2024: 0 hinzugefügt, 7h gespielt"
+        },
+        {
+          "label": "'25",
+          "year": 2025,
+          "added": 0,
+          "dots": 0,
+          "hours": 31.973333333333333,
+          "hours_label": "32h",
+          "fraction": 1.0,
+          "new_release": true,
+          "cover": {
+            "appid": "1030300",
+            "name": "Hollow Knight: Silksong"
+          },
+          "tip": "2025: 0 hinzugefügt, 32h gespielt"
+        },
+        {
+          "label": "'26",
+          "year": 2026,
+          "added": 0,
+          "dots": 0,
+          "hours": 0.0,
+          "hours_label": "",
+          "fraction": 0.0,
+          "new_release": true,
+          "cover": null,
+          "tip": "2026: 0 hinzugefügt, nichts gespielt"
+        },
+        {
+          "label": "—",
+          "year": null,
+          "added": 0,
+          "dots": 0,
+          "hours": 4.286666666666667,
+          "hours_label": "4.3h",
+          "fraction": 0.134070058381985,
+          "new_release": false,
+          "cover": {
+            "appid": "local:zzz",
+            "name": "Zenless Zone Zero"
+          },
+          "tip": "Kein Erscheinungsjahr: 0 hinzugefügt, 4.3h gespielt"
+        }
+      ],
+      "caption": "Jede Spalte ist ein Erscheinungsjahr, von Steam. Punkte über der Linie sind Spiele, die du diesen Monat hinzugefügt hast; Balken darunter sind die gespielten Stunden. Das Cover ist dein meistgespieltes Spiel aus diesem Jahr. Spiele ohne Datum von Steam stehen unter „—“.",
+      "added_legend": "Ein Spiel hinzugefügt diesen Monat",
+      "hours_legend": "Gespielte Stunden diesen Monat"
+    },
+    "shelf": null,
+    "people": {
+      "key": {
+        "value": "100%",
+        "label": "für alte Freunde"
+      },
+      "note": "Alte Freunde nahmen 100% deiner Stunden ein, der Backlog 0%.",
+      "groups": [
+        {
+          "key": "fresh",
+          "label": "Neu diesen Monat",
+          "sub": "Hinzugefügt und erstmals gespielt diesen Monat",
+          "color": "#e7a6d8",
+          "share": -0.0,
+          "share_label": "0%",
+          "hours_label": "0h · 0 Spiele",
+          "games": []
+        },
+        {
+          "key": "dig",
+          "label": "Aus dem Backlog",
+          "sub": "Schon besessen, erstmals gespielt diesen Monat",
+          "color": "#c3aeff",
+          "share": -0.0,
+          "share_label": "0%",
+          "hours_label": "0h · 0 Spiele",
+          "games": []
+        },
+        {
+          "key": "back",
+          "label": "Alte Freunde",
+          "sub": "Spiele, die du vor diesen Monat schon gespielt hattest",
+          "color": "#7fd4c4",
+          "share": 1.0,
+          "share_label": "100%",
+          "hours_label": "56.8h · 12 Spiele",
+          "games": [
+            {
+              "appid": "1030300",
+              "name": "Hollow Knight: Silksong"
+            },
+            {
+              "appid": "813230",
+              "name": "Animal Well"
+            },
+            {
+              "appid": "local:zzz",
+              "name": "Zenless Zone Zero"
+            },
+            {
+              "appid": "553420",
+              "name": "Tunic"
+            }
+          ]
+        }
+      ],
+      "caption": "Stunden aus der Zeit, bevor Moth zuschaute, haben kein Datum, deshalb zählt ein Spiel mit älteren Stunden als alter Freund."
+    },
+    "lengths": {
+      "key": {
+        "value": "100%",
+        "label": "kurze Spiele durchgespielt"
+      },
+      "note": "Am häufigsten spielst du kurze Spiele durch, 100% davon. Lange Spiele: 100%.",
+      "groups": [
+        {
+          "key": "short",
+          "label": "Kurz",
+          "sub": "unter 12 h",
+          "color": "#7fd4c4",
+          "count": 1,
+          "finished": 1,
+          "rate": 1.0,
+          "rate_label": "100%",
+          "line": "1 von 1 durchgespielt"
+        },
+        {
+          "key": "medium",
+          "label": "Mittel",
+          "sub": "12 bis 30 h",
+          "color": "#c3aeff",
+          "count": 6,
+          "finished": 2,
+          "rate": 0.3333333333333333,
+          "rate_label": "33%",
+          "line": "2 von 6 durchgespielt"
+        },
+        {
+          "key": "long",
+          "label": "Lang",
+          "sub": "30 h und mehr",
+          "color": "#e7a6d8",
+          "count": 2,
+          "finished": 2,
+          "rate": 1.0,
+          "rate_label": "100%",
+          "line": "2 von 2 durchgespielt"
+        }
+      ],
+      "caption": "Spiele, die du diesen Monat gespielt hast, gruppiert nach HowLongToBeat-Länge der Hauptgeschichte. Endlose Spiele und Spiele ohne Länge fehlen."
+    }
+  },
+  "platforms": {
+    "window_label": "diesen Monat",
+    "stores": {
+      "key": {
+        "value": "79%",
+        "label": "auf Steam"
+      },
+      "note": "Steam trug 79% deiner Stunden diesen Monat bei. GOG kommt als Nächstes mit 9%.",
+      "definition": "Geräte sind die mit der App verbundenen Moth-Installationen. Stores sind die Quelle des Spiels: Steam, GOG, Epic, Google Play (Android), PlayStation, Xbox, Switch oder Sonstige.",
+      "cards": [
+        {
+          "name": "Steam",
+          "color": "#c3aeff",
+          "hours": 44.74833333333334,
+          "hours_label": "44.7h",
+          "share": 0.7872914406357214,
+          "share_label": "79%",
+          "sessions": 21,
+          "sessions_word": "Sitzungen",
+          "games": 8,
+          "games_word": "Spiele",
+          "sitting_label": "2.1h",
+          "covers": [
+            {
+              "appid": "1030300",
+              "name": "Hollow Knight: Silksong"
+            },
+            {
+              "appid": "553420",
+              "name": "Tunic"
+            },
+            {
+              "appid": "753640",
+              "name": "Outer Wilds"
+            },
+            {
+              "appid": "548430",
+              "name": "Deep Rock Galactic"
+            },
+            {
+              "appid": "1145360",
+              "name": "Hades"
+            }
+          ],
+          "top": true
+        },
+        {
+          "name": "GOG",
+          "color": "#e7a6d8",
+          "hours": 5.243333333333333,
+          "hours_label": "5.2h",
+          "share": 0.09224994868486644,
+          "share_label": "9%",
+          "sessions": 3,
+          "sessions_word": "Sitzungen",
+          "games": 1,
+          "games_word": "Spiel",
+          "sitting_label": "1.7h",
+          "covers": [
+            {
+              "appid": "813230",
+              "name": "Animal Well"
+            }
+          ],
+          "top": false
+        },
+        {
+          "name": "Other",
+          "color": "#857f9d",
+          "hours": 4.286666666666667,
+          "hours_label": "4.3h",
+          "share": 0.07541858487523093,
+          "share_label": "8%",
+          "sessions": 12,
+          "sessions_word": "Sitzungen",
+          "games": 1,
+          "games_word": "Spiel",
+          "sitting_label": "21m",
+          "covers": [
+            {
+              "appid": "local:zzz",
+              "name": "Zenless Zone Zero"
+            }
+          ],
+          "top": false,
+          "hint": "Spiele ohne eigenen Store: von Hand hinzugefügt, von STOVE oder miHoYo oder über einen Emulator gespielt."
+        },
+        {
+          "name": "Von Hand eingetragen",
+          "color": "#4a4560",
+          "hours": 1.8,
+          "hours_label": "1.8h",
+          "share": 0.03166876814356508,
+          "share_label": "3%",
+          "sessions": 1,
+          "sessions_word": "Sitzung",
+          "games": 1,
+          "games_word": "Spiel",
+          "sitting_label": "1.8h",
+          "covers": [
+            {
+              "appid": "2379780",
+              "name": "Balatro"
+            }
+          ],
+          "top": false
+        },
+        {
+          "name": "Epic",
+          "color": "#8fb3ff",
+          "hours": 0.76,
+          "hours_label": "46m",
+          "share": 0.013371257660616368,
+          "share_label": "1%",
+          "sessions": 1,
+          "sessions_word": "Sitzung",
+          "games": 1,
+          "games_word": "Spiel",
+          "sitting_label": "46m",
+          "covers": [
+            {
+              "appid": "1868140",
+              "name": "Dave the Diver"
+            }
+          ],
+          "top": false
+        }
+      ],
+      "caption": "Von Moth aufgezeichnete Stunden, aufgeteilt nach dem Store, aus dem jedes Spiel gestartet wurde. Von Hand eingetragene Zeit hat eine eigene Karte."
+    },
+    "devices": {
+      "title": "Wo du gespielt hast",
+      "key": {
+        "value": "92%",
+        "label": "auf PC"
+      },
+      "note": "Phone ist, wo die kurzen Sitzungen stattfinden: 21m pro Sitzung, gegenüber 2h am PC.",
+      "definition": "Geräte sind die mit der App verbundenen Moth-Installationen. Stores sind die Quelle des Spiels: Steam, GOG, Epic, Google Play (Android), PlayStation, Xbox, Switch oder Sonstige.",
+      "rows": [
+        {
+          "name": "PC",
+          "icon": "desktop",
+          "color": "#c3aeff",
+          "hours": 52.55166666666667,
+          "hours_label": "52.6h",
+          "line": "52.6h · 92% der Stunden",
+          "share": 0.9245814151247692,
+          "fraction": 1.0,
+          "sessions_label": "26 Sitzungen",
+          "sitting_label": "2h",
+          "top": true
+        },
+        {
+          "name": "Phone",
+          "icon": "device-mobile",
+          "color": "#ebe4ff",
+          "hours": 4.286666666666667,
+          "hours_label": "4.3h",
+          "line": "4.3h · 8% der Stunden",
+          "share": 0.07541858487523093,
+          "fraction": 0.08157051790301609,
+          "sessions_label": "12 Sitzungen",
+          "sitting_label": "21m",
+          "top": false
+        }
+      ],
+      "caption": "Das Gerät, auf dem jede Sitzung lief, wie der Store es meldet. Stunden aus der Zeit vor Moth haben kein Gerät und fehlen hier."
+    },
+    "library": {
+      "key": {
+        "value": "35%",
+        "label": "Abschlussquote"
+      },
+      "note": "Du spielst 35% der Spiele durch, die du anfängst. Steam ist am höchsten bei 42%, GOG am niedrigsten bei 33%. 4 Spiele wurden nie geöffnet, alle auf Steam.",
+      "legend": [
+        {
+          "key": "finished",
+          "label": "Durchgespielte Spiele",
+          "color": "#7fd4c4",
+          "count": 6
+        },
+        {
+          "key": "playing",
+          "label": "Spielt noch",
+          "color": "#e7a6d8",
+          "count": 4
+        },
+        {
+          "key": "endless",
+          "label": "Endlos",
+          "color": "#8f6bff",
+          "count": 4
+        },
+        {
+          "key": "aside",
+          "label": "Zurückgestellt",
+          "color": "#6d6786",
+          "count": 2
+        },
+        {
+          "key": "dropped",
+          "label": "Abgebrochen",
+          "color": "#e38fa0",
+          "count": 1
+        },
+        {
+          "key": "never",
+          "label": "Nie gespielt",
+          "color": "#2a2740",
+          "count": 4
+        }
+      ],
+      "rows": [
+        {
+          "name": "Steam",
+          "owned": 16,
+          "owned_label": "16 besessen",
+          "opened_label": "75% geöffnet",
+          "rate": 0.4166666666666667,
+          "rate_label": "42%",
+          "segments": [
+            {
+              "status": "finished",
+              "color": "#7fd4c4",
+              "count": 5,
+              "fraction": 0.3125
+            },
+            {
+              "status": "playing",
+              "color": "#e7a6d8",
+              "count": 3,
+              "fraction": 0.1875
+            },
+            {
+              "status": "endless",
+              "color": "#8f6bff",
+              "count": 3,
+              "fraction": 0.1875
+            },
+            {
+              "status": "aside",
+              "color": "#6d6786",
+              "count": 0,
+              "fraction": 0.0
+            },
+            {
+              "status": "dropped",
+              "color": "#e38fa0",
+              "count": 1,
+              "fraction": 0.0625
+            },
+            {
+              "status": "never",
+              "color": "#2a2740",
+              "count": 4,
+              "fraction": 0.25
+            }
+          ]
+        },
+        {
+          "name": "GOG",
+          "owned": 3,
+          "owned_label": "3 besessen",
+          "opened_label": "100% geöffnet",
+          "rate": 0.3333333333333333,
+          "rate_label": "33%",
+          "segments": [
+            {
+              "status": "finished",
+              "color": "#7fd4c4",
+              "count": 1,
+              "fraction": 0.3333333333333333
+            },
+            {
+              "status": "playing",
+              "color": "#e7a6d8",
+              "count": 1,
+              "fraction": 0.3333333333333333
+            },
+            {
+              "status": "endless",
+              "color": "#8f6bff",
+              "count": 0,
+              "fraction": 0.0
+            },
+            {
+              "status": "aside",
+              "color": "#6d6786",
+              "count": 1,
+              "fraction": 0.3333333333333333
+            },
+            {
+              "status": "dropped",
+              "color": "#e38fa0",
+              "count": 0,
+              "fraction": 0.0
+            },
+            {
+              "status": "never",
+              "color": "#2a2740",
+              "count": 0,
+              "fraction": 0.0
+            }
+          ]
+        },
+        {
+          "name": "Epic",
+          "owned": 1,
+          "owned_label": "1 besessen",
+          "opened_label": "100% geöffnet",
+          "rate": 0.0,
+          "rate_label": "0%",
+          "segments": [
+            {
+              "status": "finished",
+              "color": "#7fd4c4",
+              "count": 0,
+              "fraction": 0.0
+            },
+            {
+              "status": "playing",
+              "color": "#e7a6d8",
+              "count": 0,
+              "fraction": 0.0
+            },
+            {
+              "status": "endless",
+              "color": "#8f6bff",
+              "count": 0,
+              "fraction": 0.0
+            },
+            {
+              "status": "aside",
+              "color": "#6d6786",
+              "count": 1,
+              "fraction": 1.0
+            },
+            {
+              "status": "dropped",
+              "color": "#e38fa0",
+              "count": 0,
+              "fraction": 0.0
+            },
+            {
+              "status": "never",
+              "color": "#2a2740",
+              "count": 0,
+              "fraction": 0.0
+            }
+          ]
+        },
+        {
+          "name": "Other",
+          "owned": 1,
+          "owned_label": "1 besessen",
+          "opened_label": "100% geöffnet",
+          "rate": 0.0,
+          "rate_label": "0%",
+          "segments": [
+            {
+              "status": "finished",
+              "color": "#7fd4c4",
+              "count": 0,
+              "fraction": 0.0
+            },
+            {
+              "status": "playing",
+              "color": "#e7a6d8",
+              "count": 0,
+              "fraction": 0.0
+            },
+            {
+              "status": "endless",
+              "color": "#8f6bff",
+              "count": 1,
+              "fraction": 1.0
+            },
+            {
+              "status": "aside",
+              "color": "#6d6786",
+              "count": 0,
+              "fraction": 0.0
+            },
+            {
+              "status": "dropped",
+              "color": "#e38fa0",
+              "count": 0,
+              "fraction": 0.0
+            },
+            {
+              "status": "never",
+              "color": "#2a2740",
+              "count": 0,
+              "fraction": 0.0
+            }
+          ]
+        }
+      ],
+      "caption": "Jedes Spiel, das du besitzt, aufgeteilt nach Kaufort und aktuellem Stand. Ein Spiel in zwei Stores erscheint bei beiden."
+    },
+    "games": {
+      "kicker": "Spiele dieses Monats",
+      "key": {
+        "value": "12",
+        "label": "gespielte Spiele"
+      },
+      "note": "Du hast 12 Spiele diesen Monat gespielt. 5 durchgespielt, 1 zurückgestellt, 3 läuft noch und 3 endlose, zu denen du immer wieder zurückkehrst.",
+      "groups": [
+        {
+          "status": {
+            "key": "playing",
+            "label": "Spielt noch",
+            "color": "#e7a6d8",
+            "count": 3
+          },
+          "lit": true,
+          "games": [
+            {
+              "game": {
+                "appid": "1030300",
+                "name": "Hollow Knight: Silksong"
+              },
+              "tip": "Hollow Knight: Silksong · 32h"
+            },
+            {
+              "game": {
+                "appid": "553420",
+                "name": "Tunic"
+              },
+              "tip": "Tunic · 3.4h"
+            },
+            {
+              "game": {
+                "appid": "753640",
+                "name": "Outer Wilds"
+              },
+              "tip": "Outer Wilds · 2.7h"
+            }
+          ]
+        },
+        {
+          "status": {
+            "key": "finished",
+            "label": "Durchgespielte Spiele",
+            "color": "#7fd4c4",
+            "count": 5
+          },
+          "lit": false,
+          "games": [
+            {
+              "game": {
+                "appid": "813230",
+                "name": "Animal Well"
+              },
+              "tip": "Animal Well · 5.2h"
+            },
+            {
+              "game": {
+                "appid": "1145360",
+                "name": "Hades"
+              },
+              "tip": "Hades · 1.7h"
+            },
+            {
+              "game": {
+                "appid": "1092790",
+                "name": "Inscryption"
+              },
+              "tip": "Inscryption · 1.4h"
+            },
+            {
+              "game": {
+                "appid": "367520",
+                "name": "Hollow Knight"
+              },
+              "tip": "Hollow Knight · 55m"
+            },
+            {
+              "game": {
+                "appid": "653530",
+                "name": "Return of the Obra Dinn"
+              },
+              "tip": "Return of the Obra Dinn · 46m"
+            }
+          ]
+        },
+        {
+          "status": {
+            "key": "endless",
+            "label": "Endlos",
+            "color": "#8f6bff",
+            "count": 3
+          },
+          "lit": false,
+          "games": [
+            {
+              "game": {
+                "appid": "local:zzz",
+                "name": "Zenless Zone Zero"
+              },
+              "tip": "Zenless Zone Zero · 4.3h"
+            },
+            {
+              "game": {
+                "appid": "548430",
+                "name": "Deep Rock Galactic"
+              },
+              "tip": "Deep Rock Galactic · 1.9h"
+            },
+            {
+              "game": {
+                "appid": "2379780",
+                "name": "Balatro"
+              },
+              "tip": "Balatro · 1.8h"
+            }
+          ]
+        },
+        {
+          "status": {
+            "key": "aside",
+            "label": "Zurückgestellt",
+            "color": "#6d6786",
+            "count": 1
+          },
+          "lit": false,
+          "games": [
+            {
+              "game": {
+                "appid": "1868140",
+                "name": "Dave the Diver"
+              },
+              "tip": "Dave the Diver · 46m"
+            }
+          ]
+        }
+      ],
+      "caption": "Jedes Spiel, das du in diesem Zeitraum gespielt hast, gruppiert nach aktuellem Stand. Leuchtende Cover sind die, die du noch spielst."
+    }
+  },
+  "taste": {
+    "hero": {
+      "kicker": "Dein Geschmack diesen Monat",
+      "sentence": "Meist action und platformer Spiele, dicht gefolgt von adventure.",
+      "tags": [
+        {
+          "label": "Hand-drawn",
+          "color": "#c3aeff"
+        },
+        {
+          "label": "Metroidvania",
+          "color": "#e7a6d8"
+        },
+        {
+          "label": "Mystery",
+          "color": "#7fd4c4"
+        },
+        {
+          "label": "Short and dense",
+          "color": "#8fb3ff"
+        },
+        {
+          "label": "Co-op nights",
+          "color": "#e38fa0"
+        }
+      ],
+      "fan": [
+        {
+          "game": {
+            "appid": "local:zzz",
+            "name": "Zenless Zone Zero"
+          },
+          "slot": "left"
+        },
+        {
+          "game": {
+            "appid": "1030300",
+            "name": "Hollow Knight: Silksong"
+          },
+          "slot": "centre"
+        },
+        {
+          "game": {
+            "appid": "548430",
+            "name": "Deep Rock Galactic"
+          },
+          "slot": "right"
+        }
+      ],
+      "backdrop": {
+        "appid": "1030300",
+        "name": "Hollow Knight: Silksong"
+      }
+    },
+    "genres": {
+      "key": {
+        "value": "36%",
+        "label": "Action"
+      },
+      "note": "Action nahm 36% deiner Stunden ein, mehr als jedes andere Genre.",
+      "tiles": [
+        {
+          "genre": "Action",
+          "hours": 20.4,
+          "hours_label": "20.4h",
+          "share": 0.3589127056270709,
+          "share_label": "36%",
+          "color": "#c3aeff",
+          "top": true,
+          "lead": true,
+          "games": [
+            {
+              "appid": "1030300",
+              "name": "Hollow Knight: Silksong"
+            },
+            {
+              "appid": "local:zzz",
+              "name": "Zenless Zone Zero"
+            },
+            {
+              "appid": "548430",
+              "name": "Deep Rock Galactic"
+            },
+            {
+              "appid": "1145360",
+              "name": "Hades"
+            }
+          ]
+        },
+        {
+          "genre": "Platformer",
+          "hours": 16.445833333333333,
+          "hours_label": "16.4h",
+          "share": 0.28934404597835967,
+          "share_label": "29%",
+          "color": "#e7a6d8",
+          "top": false,
+          "lead": true,
+          "games": [
+            {
+              "appid": "1030300",
+              "name": "Hollow Knight: Silksong"
+            },
+            {
+              "appid": "367520",
+              "name": "Hollow Knight"
+            }
+          ]
+        },
+        {
+          "genre": "Adventure",
+          "hours": 6.434166666666666,
+          "hours_label": "6.4h",
+          "share": 0.11320118464651203,
+          "share_label": "11%",
+          "color": "#7fd4c4",
+          "top": false,
+          "lead": false,
+          "games": [
+            {
+              "appid": "813230",
+              "name": "Animal Well"
+            },
+            {
+              "appid": "553420",
+              "name": "Tunic"
+            }
+          ]
+        },
+        {
+          "genre": "Puzzle",
+          "hours": 3.6883333333333335,
+          "hours_label": "3.7h",
+          "share": 0.06489165176084216,
+          "share_label": "6%",
+          "color": "#8fb3ff",
+          "top": false,
+          "lead": false,
+          "games": [
+            {
+              "appid": "813230",
+              "name": "Animal Well"
+            },
+            {
+              "appid": "1092790",
+              "name": "Inscryption"
+            }
+          ]
+        },
+        {
+          "genre": "Indie",
+          "hours": 3.0508333333333333,
+          "hours_label": "3.1h",
+          "share": 0.05367562970999619,
+          "share_label": "5%",
+          "color": "#e38fa0",
+          "top": false,
+          "lead": false,
+          "games": [
+            {
+              "appid": "553420",
+              "name": "Tunic"
+            },
+            {
+              "appid": "753640",
+              "name": "Outer Wilds"
+            }
+          ]
+        },
+        {
+          "genre": "RPG",
+          "hours": 2.1433333333333335,
+          "hours_label": "2.1h",
+          "share": 0.03770929243761546,
+          "share_label": "4%",
+          "color": "#b98ad8",
+          "top": false,
+          "lead": false,
+          "games": [
+            {
+              "appid": "local:zzz",
+              "name": "Zenless Zone Zero"
+            }
+          ]
+        },
+        {
+          "genre": "Roguelike",
+          "hours": 1.7608333333333333,
+          "hours_label": "1.8h",
+          "share": 0.03097967920710788,
+          "share_label": "3%",
+          "color": "#a09ab8",
+          "top": false,
+          "lead": false,
+          "games": [
+            {
+              "appid": "2379780",
+              "name": "Balatro"
+            },
+            {
+              "appid": "1145360",
+              "name": "Hades"
+            }
+          ]
+        }
+      ],
+      "caption": "Stunden diesen Monat nach Genre, von Steam. Kacheln sind nach Anteil dimensioniert. Ein Spiel mit zwei Genres zählt seine Zeit je zur Hälfte."
+    },
+    "backlog": {
+      "lead": "Spiele, die du besitzt, aber nicht begonnen hast, geordnet danach, wie gut sie zu dem passen, was du diesen Monat gespielt hast.",
+      "cards": [
+        {
+          "game": {
+            "appid": "814380",
+            "name": "Sekiro: Shadows Die Twice"
+          },
+          "match_pct": 47,
+          "match_label": "47 % Übereinstimmung",
+          "why": "Weil du Action spielst",
+          "why_color": "#c3aeff"
+        },
+        {
+          "game": {
+            "appid": "1091500",
+            "name": "Cyberpunk 2077"
+          },
+          "match_pct": 40,
+          "match_label": "40 % Übereinstimmung",
+          "why": "Weil du Action spielst",
+          "why_color": "#c3aeff"
+        },
+        {
+          "game": {
+            "appid": "1245620",
+            "name": "Elden Ring"
+          },
+          "match_pct": 40,
+          "match_label": "40 % Übereinstimmung",
+          "why": "Weil du Action spielst",
+          "why_color": "#c3aeff"
+        },
+        {
+          "game": {
+            "appid": "1627720",
+            "name": "Lies of P"
+          },
+          "match_pct": 40,
+          "match_label": "40 % Übereinstimmung",
+          "why": "Weil du Action spielst",
+          "why_color": "#c3aeff"
+        }
+      ]
+    }
+  },
+  "empty": {
+    "games": "Noch keine Spiele zum Darstellen. Dieser Tab füllt sich, sobald Moth dich in diesem Zeitraum etwas spielen sah.",
+    "collection": "Seit Moth zuschaut, ist in deinen Stores nichts Neues aufgetaucht.",
+    "platforms": "Noch keine Stores oder Geräte zum Vergleichen. Dieser Tab füllt sich, sobald Moth dort Spielzeit gesehen hat.",
+    "taste": "Noch nicht genug Spielzeit, um einen Geschmack abzulesen. Genres und dein Backlog erscheinen, sobald Moth weiß, was du spielst."
+  }
+}

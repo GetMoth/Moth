@@ -1,0 +1,161 @@
+{
+  "heading": "Tarvitsee päätöksesi",
+  "intro": "Kaksi laitetta tallensi saman hetken. Valitse, mikä säilytetään.",
+  "done": "Valmis. Molemmat laitteet saavat tämän.",
+  "empty": "Mikään ei tarvitse päätöstäsi.",
+  "rows": [
+    {
+      "key": "da:9|db:14|dc:2",
+      "title": "Sessio · Hollow Knight · 17. loka, 20:00",
+      "covers": [
+        "367520"
+      ],
+      "sides": [
+        {
+          "event_id": "da:9",
+          "device": "Mira's PC",
+          "appid": "367520",
+          "game": "Hollow Knight",
+          "length": "1h"
+        },
+        {
+          "event_id": "db:14",
+          "device": "Mira's phone",
+          "appid": "367520",
+          "game": "Hollow Knight",
+          "length": "1h"
+        },
+        {
+          "event_id": "dc:2",
+          "device": "Steam Deck",
+          "appid": "367520",
+          "game": "Hollow Knight",
+          "length": "58m"
+        }
+      ],
+      "chip": "Ehdotus: säilytä molemmat",
+      "suggest_merge": false,
+      "diff": "Mira's PC sanoo 1h, Mira's phone sanoo 1h, Steam Deck sanoo 58m.",
+      "keeps": "Yhdistäminen säilyttää session (1h), laite: Mira's PC, ja poistaa kaksi muuta.",
+      "can_merge": true,
+      "merge_label": "Yhdistä kaikki yhdeksi",
+      "keep_label": "Säilytä kaikki",
+      "remove": null,
+      "offline": null
+    },
+    {
+      "key": "da:8|db:13",
+      "title": "Sessio · 16. loka, 19:30",
+      "covers": [
+        "2379780",
+        "504230"
+      ],
+      "sides": [
+        {
+          "event_id": "da:8",
+          "device": "Mira's PC",
+          "appid": "2379780",
+          "game": "Balatro",
+          "length": "45m"
+        },
+        {
+          "event_id": "db:13",
+          "device": "Mira's phone",
+          "appid": "504230",
+          "game": "Celeste",
+          "length": "50m"
+        }
+      ],
+      "chip": null,
+      "suggest_merge": false,
+      "diff": "Mira's PC sanoo Balatro, Mira's phone sanoo Celeste.",
+      "keeps": "Eri pelejä ei voi yhdistää.",
+      "can_merge": false,
+      "merge_label": "Yhdistä yhdeksi sessioksi",
+      "keep_label": "Säilytä molemmat",
+      "remove": {
+        "label": "Poista yksi",
+        "title": "Mikä sessio poistetaan?",
+        "note": "Jos joku muu pelasi jollakin näistä laitteista, poista hänen sessionsa. Se poistetaan kaikilta laitteilta.",
+        "options": [
+          {
+            "event_id": "da:8",
+            "device": "Mira's PC",
+            "text": "Balatro · 45m"
+          },
+          {
+            "event_id": "db:13",
+            "device": "Mira's phone",
+            "text": "Celeste · 50m"
+          }
+        ]
+      },
+      "offline": null
+    },
+    {
+      "key": "da:7|db:12",
+      "title": "Sessio · Silksong · 15. loka, 21:00",
+      "covers": [
+        "1030300"
+      ],
+      "sides": [
+        {
+          "event_id": "da:7",
+          "device": "Mira's PC",
+          "appid": "1030300",
+          "game": "Silksong",
+          "length": "40m"
+        },
+        {
+          "event_id": "db:12",
+          "device": "Mira's phone",
+          "appid": "1030300",
+          "game": "Silksong",
+          "length": "2h 10m"
+        }
+      ],
+      "chip": "Ehdotus: säilytä molemmat",
+      "suggest_merge": false,
+      "diff": "Mira's PC sanoo 40m, Mira's phone sanoo 2h 10m.",
+      "keeps": "Yhdistäminen säilyttää session (40m), laite: Mira's PC.",
+      "can_merge": true,
+      "merge_label": "Yhdistä yhdeksi sessioksi",
+      "keep_label": "Säilytä molemmat",
+      "remove": null,
+      "offline": null
+    },
+    {
+      "key": "da:4|db:9",
+      "title": "Sessio · Hades · 14. loka, 21:02",
+      "covers": [
+        "1145360"
+      ],
+      "sides": [
+        {
+          "event_id": "da:4",
+          "device": "Mira's PC",
+          "appid": "1145360",
+          "game": "Hades",
+          "length": "1h 20m"
+        },
+        {
+          "event_id": "db:9",
+          "device": "Mira's phone",
+          "appid": "1145360",
+          "game": "Hades",
+          "length": "1h 5m"
+        }
+      ],
+      "chip": "Ehdotus: säilytä molemmat",
+      "suggest_merge": false,
+      "diff": "Mira's PC sanoo 1h 20m, Mira's phone sanoo 1h 5m.",
+      "keeps": "Yhdistäminen säilyttää session (1h 20m), laite: Mira's PC.",
+      "can_merge": true,
+      "merge_label": "Yhdistä yhdeksi sessioksi",
+      "keep_label": "Säilytä molemmat",
+      "remove": null,
+      "offline": null
+    }
+  ],
+  "merge_all": null
+}

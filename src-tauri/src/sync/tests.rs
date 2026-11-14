@@ -1,0 +1,393 @@
+use std::cell::RefCell;
+use std::path::PathBuf;
+use std::time::Duration;
+
+use super::*;
+use crate::stub_http::{serve, serve_raw, Answer, Stub};
+
+pub(super) const KEY: &str = "KEYSECRET0123456789ABCDEF012345";
+pub(super) const STEAM_ID: &str = "76561190000000000";
+
+pub(super) struct World {
+    pub(super) repo: PathBuf,
+    pub(super) data: PathBuf,
+}
+
+pub(super) fn world() -> World {
+    let root = std::env::temp_dir().join(format!("moth_sync_{}", uuid::Uuid::new_v4()));
+    let (repo, data) = (root.join("repo"), root.join("data"));
+    std::fs::create_dir_all(&data).unwrap();
+    let config = serde_json::json!({"steam_id": STEAM_ID, "lookup_limit_per_run": 0, "achievements_limit_per_run": 100});
+    std::fs::create_dir_all(repo.join("files")).unwrap();
+    crate::json_io::write_json(&crate::paths::config_path(&repo), &config).unwrap();
+    crate::secrets::save(&crate::steam_setup::key_path(&data), KEY.as_bytes()).unwrap();
+    World { repo, data }
+}
+
+fn id_in(target: &str) -> String {
+    target.split(['?', '&']).find_map(|p| p.strip_prefix("appid=").or_else(|| p.strip_prefix("gameid="))).unwrap_or_default().to_string()
+}
+
+/// Owns 10 (achievements), 20 (private profile) and 30 (no stats).
+pub(super) fn steam() -> Stub {
+    serve(steam_answer)
+}
+
+pub(super) fn steam_answer(target: &str) -> (u16, String) {
+    if target.contains("GetOwnedGames") {
+        return (200, r#"{"response":{"games":[{"appid":10,"name":"Ten","playtime_forever":500},{"appid":20,"name":"Twenty","playtime_forever":400},{"appid":30,"name":"Thirty","playtime_forever":300}]}}"#.into());
+    }
+    if target.contains("GetPlayerSummaries") {
+        return (200, r#"{"response":{"players":[]}}"#.into());
+    }
+    let appid = id_in(target);
+    if target.contains("GetPlayerAchievements") {
+        return match appid.as_str() {
+            "10" => (200, r#"{"playerstats":{"achievements":[{"apiname":"A","achieved":1},{"apiname":"B","achieved":0}]}}"#.into()),
+            "20" => (403, "{}".into()),
+            _ => (400, r#"{"playerstats":{"error":"Requested app has no stats","success":false}}"#.into()),
+        };
+    }
+    (200, r#"{"achievementpercentages":{"achievements":[{"name":"A","percent":4.0},{"name":"B","percent":40.0}]}}"#.into())
+}
+
+fn net(base: &str) -> SteamNet {
+    SteamNet { base: base.into(), community: base.into(), delay: Duration::ZERO, timeout: Duration::from_secs(5) }
+}
+
+pub(super) fn sync(w: &World, base: &str, gate: &Gate, scope: Option<Store>, on: &dyn Fn(SyncProgress)) -> Result<SyncSummary, String> {
+    let net = net(base);
+    let connectors = crate::key_http::ConnectorNet { itch: base.into(), xbox: base.into(), timeout: Duration::from_secs(5) };
+    run(&SyncEnv { repo_root: &w.repo, data_dir: &w.data, net: &net, connectors: &connectors, gate }, scope, on)
+}
+
+pub(super) fn owned(w: &World) -> Vec<String> {
+    let conn = crate::db::open(&w.data.join("moth.sqlite3")).unwrap();
+    let mut ids: Vec<String> = repo::load_owned_games(&conn, STEAM_ID).unwrap().into_keys().collect();
+    ids.sort();
+    ids
+}
+
+pub(super) fn sync_state(w: &World) -> HashMap<String, crate::sync_state::StoreSync> {
+    crate::sync_state::load(&crate::db::open(&w.data.join("moth.sqlite3")).unwrap()).unwrap()
+}
+
+#[test]
+fn a_steam_sync_stores_games_and_rarity_and_reports_progress_in_order() {
+    let (w, stub) = (world(), steam());
+    let events = RefCell::new(vec![]);
+    let s = sync(&w, &stub.base, &Gate::default(), Some(Store::Steam), &|p| events.borrow_mut().push((p.phase, p.text))).unwrap();
+    assert_eq!(s.outcome, SyncOutcome::Done);
+    assert_eq!((s.counts.games, s.counts.games_added, s.counts.rarity_filled, s.counts.achievements_private, s.counts.achievements_none), (3, 3, 1, 1, 1));
+    assert_eq!(s.notes, vec!["1 game has private achievements"]);
+    assert_eq!(s.toast, "Steam refreshed: 3 games, 3 new · rarity for 1 game");
+    assert_eq!(owned(&w), ["10", "20", "30"]);
+    let phases: Vec<SyncPhase> = events.borrow().iter().map(|(p, _)| *p).collect();
+    assert_eq!(phases, [SyncPhase::Library, SyncPhase::Achievements, SyncPhase::Achievements, SyncPhase::Achievements, SyncPhase::Rarity, SyncPhase::Achievements]);
+    assert_eq!(events.borrow().last().map(|e| e.1.as_str()), Some("Achievements 1 of 1"));
+    let doc = crate::json_io::read_json(&w.data.join("achievements.json")).unwrap();
+    assert_eq!(crate::steam_stats::parse_list(&doc["10"])[0].percent, Some(4.0));
+    let state = &sync_state(&w)["steam"];
+    assert!(state.last_sync_at.is_some() && state.last_error.is_none());
+}
+
+#[test]
+fn a_per_store_sync_touches_only_its_store() {
+    let (w, stub) = (world(), steam());
+    let conn = crate::db::open(&w.data.join("moth.sqlite3")).unwrap();
+    let kept: HashMap<String, OwnedGame> = [("gog:1".to_string(), OwnedGame { name: "Kept".into(), playtime_minutes: 0, installed: None })].into();
+    repo::replace_owned_games(&{ conn }, STEAM_ID, &kept).unwrap();
+
+    sync(&w, &stub.base, &Gate::default(), Some(Store::Steam), &|_| {}).unwrap();
+    assert_eq!(owned(&w), ["10", "20", "30", "gog:1"], "the GOG row survives a Steam sync");
+
+    let before = stub.requests().len();
+    let s = sync(&w, &stub.base, &Gate::default(), Some(Store::Gog), &|_| {}).unwrap();
+    assert_eq!((s.outcome, stub.requests().len()), (SyncOutcome::Done, before), "a GOG sync (not connected) makes no Steam call");
+    assert_eq!(owned(&w), ["10", "20", "30", "gog:1"]);
+    assert!(!sync_state(&w).contains_key("gog"), "a store that was not read records nothing");
+}
+
+#[test]
+fn a_local_sync_needs_no_network_and_records_itself() {
+    let (w, stub) = (world(), steam());
+    let s = sync(&w, &stub.base, &Gate::default(), Some(Store::Local), &|_| {}).unwrap();
+    assert_eq!((s.outcome, stub.requests().len()), (SyncOutcome::Done, 0));
+    assert!(sync_state(&w)["local"].last_sync_at.is_some());
+}
+
+#[test]
+fn cancel_keeps_what_was_fetched_and_the_next_sync_resumes() {
+    let (w, stub) = (world(), steam());
+    let control = SyncControl::default();
+    let gate = control.gate(&Wiping::default());
+    let _guard = control.begin("steam").unwrap();
+    let s = sync(&w, &stub.base, &gate, Some(Store::Steam), &|p| {
+        if p.phase == SyncPhase::Achievements && p.done == 1 {
+            control.cancel();
+        }
+    })
+    .unwrap();
+    assert_eq!(s.outcome, SyncOutcome::Cancelled);
+    assert!(s.toast.starts_with("Refresh stopped."));
+    assert_eq!(owned(&w), ["10", "20", "30"], "the library was already saved");
+    assert!(!sync_state(&w).contains_key("steam"), "a stopped sync is not recorded as a sync");
+    let doc = crate::json_io::read_json(&w.data.join("achievements.json")).unwrap();
+    assert!(doc.get("10").is_some() && doc.get("20").is_none());
+
+    drop(_guard);
+    let before = stub.count("GetPlayerAchievements");
+    let again = sync(&w, &stub.base, &control.gate(&Wiping::default()), Some(Store::Steam), &|_| {}).unwrap();
+    assert_eq!(again.outcome, SyncOutcome::Done);
+    assert_eq!(stub.count("GetPlayerAchievements") - before, 2, "only the games not yet fetched");
+    assert_eq!(again.counts.rarity_filled, 1);
+}
+
+#[test]
+fn a_second_sync_is_refused_while_one_runs() {
+    let control = SyncControl::default();
+    let first = control.begin("all").unwrap();
+    assert!(control.begin("steam").is_none());
+    let refused = already_running("steam");
+    assert_eq!((refused.outcome, refused.toast.as_str()), (SyncOutcome::AlreadyRunning, "A refresh is already running."));
+    drop(first);
+    assert!(control.begin("steam").is_some());
+}
+
+#[test]
+fn a_wipe_refuses_the_sync_and_nothing_is_asked_or_written() {
+    let (w, stub) = (world(), steam());
+    let wiping = Wiping::default();
+    wiping.begin();
+    let err = sync(&w, &stub.base, &SyncControl::default().gate(&wiping), None, &|_| {}).unwrap_err();
+    assert!(err.contains("deleting its data"), "{err}");
+    assert!(stub.requests().is_empty() && !w.data.join("moth.sqlite3").exists());
+}
+
+#[test]
+fn a_down_steam_gives_a_key_free_error_and_marks_the_chip() {
+    let w = world();
+    let err = sync(&w, "http://127.0.0.1:1", &Gate::default(), Some(Store::Steam), &|_| {}).unwrap_err();
+    assert!(!err.contains(KEY) && !err.contains("key="), "{err}");
+    let state = &sync_state(&w)["steam"];
+    let stored = state.last_error.clone().unwrap();
+    assert!(!stored.contains(KEY) && !stored.contains("key="), "{stored}");
+    assert!(state.last_sync_at.is_none());
+}
+
+#[test]
+fn a_full_sync_with_steam_down_finishes_with_a_failure_line() {
+    let w = world();
+    let s = sync(&w, "http://127.0.0.1:1", &Gate::default(), None, &|_| {}).unwrap();
+    assert_eq!(s.outcome, SyncOutcome::Done);
+    assert_eq!(s.failures.len(), 1);
+    assert!(s.failures[0].starts_with("Steam: ") && !s.failures[0].contains(KEY), "{:?}", s.failures);
+    assert!(s.toast.ends_with("1 failed"));
+}
+
+#[test]
+fn only_known_stores_can_be_synced() {
+    let scope = |id: &str| serde_json::from_value::<SyncScope>(serde_json::json!(id)).map(SyncScope::store);
+    assert_eq!(scope("all").unwrap(), None);
+    assert_eq!(scope("hoyoverse").unwrap(), Some(Store::Local));
+    assert_eq!(scope("epic").unwrap(), Some(Store::Epic));
+    assert_eq!((scope("xbox").unwrap(), scope("itch").unwrap()), (Some(Store::Xbox), Some(Store::Itch)));
+    for refused in ["playstation", "battlenet", "../x", ""] {
+        assert!(scope(refused).is_err(), "{refused}");
+    }
+}
+
+#[test]
+fn steam_without_keys_is_a_plain_message() {
+    let w = world();
+    crate::json_io::write_json(&crate::paths::config_path(&w.repo), &serde_json::json!({})).unwrap();
+    assert_eq!(sync(&w, "http://127.0.0.1:1", &Gate::default(), Some(Store::Steam), &|_| {}).unwrap_err(), "Steam isn't connected yet.");
+}
+
+#[test]
+fn the_steam_lookup_limit_throttles_steam_art_but_not_epic_art() {
+    let w = world();
+    let write = |config: serde_json::Value| crate::json_io::write_json(&crate::paths::config_path(&w.repo), &config).unwrap();
+    write(serde_json::json!({"lookup_limit_per_run": 60}));
+    let c = read_config(&w.repo, &w.data, &crate::db::open(&w.data.join("moth.sqlite3")).unwrap()).unwrap();
+    assert_eq!((c.art, c.epic_art), (Some(60), None));
+    write(serde_json::json!({"lookup_limit_per_run": 60, "art_limit_per_run": 20}));
+    let c = read_config(&w.repo, &w.data, &crate::db::open(&w.data.join("moth.sqlite3")).unwrap()).unwrap();
+    assert_eq!((c.art, c.epic_art), (Some(20), Some(20)));
+}
+
+#[test]
+fn a_gog_or_epic_only_user_syncs_under_their_own_bucket_and_steam_says_what_is_missing() {
+    let account = |id, scope, cloud, key| library_account(id, scope, cloud, key);
+    assert_eq!(account(None, Some(Store::Gog), true, false), Ok(Some(repo::CLOUD_BUCKET.to_string())));
+    assert_eq!(account(None, Some(Store::Epic), true, false), Ok(Some(repo::CLOUD_BUCKET.to_string())));
+    assert_eq!(account(None, None, true, false), Ok(Some(repo::CLOUD_BUCKET.to_string())));
+    assert_eq!(account(Some("7656"), Some(Store::Gog), true, false), Ok(Some("7656".to_string())));
+    assert_eq!(account(None, None, false, true), Ok(None), "a key store alone skips the Steam bucket");
+    assert_eq!(account(None, Some(Store::Steam), false, false).unwrap_err(), "Steam isn't connected yet.");
+    assert!(account(None, None, false, false).unwrap_err().contains("Nothing is connected"));
+}
+
+#[test]
+fn a_single_gog_or_epic_sync_that_is_not_connected_is_a_plain_message() {
+    let w = world();
+    crate::json_io::write_json(&crate::paths::config_path(&w.repo), &serde_json::json!({})).unwrap();
+    assert_eq!(sync(&w, "http://127.0.0.1:1", &Gate::default(), Some(Store::Gog), &|_| {}).unwrap_err(), "GOG isn't connected yet.");
+    assert_eq!(sync(&w, "http://127.0.0.1:1", &Gate::default(), Some(Store::Epic), &|_| {}).unwrap_err(), "Epic isn't connected yet.");
+}
+
+#[test]
+fn the_cloud_bucket_is_shown_without_steam_and_moves_under_the_steam_id_once_linked() {
+    let conn = crate::db::open(std::path::Path::new(":memory:")).unwrap();
+    let game = OwnedGame { name: "G".into(), playtime_minutes: 5, installed: None };
+    let conn = conn;
+    repo::replace_owned_games(&conn, repo::CLOUD_BUCKET, &[("gog:1".to_string(), game.clone())].into()).unwrap();
+    assert!(repo::shown_buckets(&conn, None).unwrap().contains(&repo::CLOUD_BUCKET.to_string()));
+    repo::adopt_cloud_bucket(&conn, STEAM_ID).unwrap();
+    assert!(repo::load_owned_games(&conn, repo::CLOUD_BUCKET).unwrap().is_empty());
+    assert_eq!(repo::load_owned_games(&conn, STEAM_ID).unwrap().len(), 1);
+    assert_eq!(repo::shown_buckets(&conn, Some(STEAM_ID)).unwrap(), vec![STEAM_ID.to_string()]);
+}
+
+fn keyless(w: &World) {
+    crate::secrets::remove(&crate::steam_setup::key_path(&w.data)).unwrap();
+    std::fs::write(crate::steam_setup::profile_marker(&w.data), format!("{STEAM_ID}\nMira")).unwrap();
+}
+
+const PUBLIC_ID: &str = "76561190000000000";
+
+#[test]
+fn a_steam_connected_without_a_key_reads_its_library_from_the_public_profile() {
+    let w = world();
+    keyless(&w);
+    let body = "<gamesList><games><game><appID>10</appID><name>Ten</name><hoursOnRecord>2</hoursOnRecord></game><game><appID>20</appID><name>Twenty</name></game></games></gamesList>";
+    let stub = serve(move |t| if t.starts_with(&format!("/profiles/{PUBLIC_ID}/games/")) { (200, body.to_string()) } else { (500, String::new()) });
+    let s = sync(&w, &stub.base, &Gate::default(), Some(Store::Steam), &|_| {}).unwrap();
+    assert_eq!(s.counts.games, 2);
+    assert_eq!(owned(&w), ["10", "20"]);
+    let conn = crate::db::open(&w.data.join("moth.sqlite3")).unwrap();
+    assert_eq!(repo::load_owned_games(&conn, STEAM_ID).unwrap()["10"].playtime_minutes, 120);
+    assert!(stub.requests().iter().all(|r| !r.contains("key=") && !r.contains("IPlayerService")), "no key and no Web API call");
+}
+
+#[test]
+fn a_private_public_profile_records_the_private_error_and_keeps_the_library() {
+    let w = world();
+    keyless(&w);
+    let conn = crate::db::open(&w.data.join("moth.sqlite3")).unwrap();
+    let kept: HashMap<String, OwnedGame> = [("10".to_string(), OwnedGame { name: "Kept".into(), playtime_minutes: 0, installed: None })].into();
+    repo::replace_owned_games(&conn, STEAM_ID, &kept).unwrap();
+    let stub = serve_raw(|_| Answer { status: 302, body: vec![], content_type: "text/html", location: Some("/login/home".into()) });
+    let _ = sync(&w, &stub.base, &Gate::default(), Some(Store::Steam), &|_| {});
+    assert_eq!(owned(&w), ["10"]);
+    assert_eq!(sync_state(&w)["steam"].last_error.as_deref(), Some(moth_core::steam_public::PRIVATE_ERROR));
+}
+
+#[test]
+fn a_library_read_that_was_overtaken_by_an_unlink_writes_nothing() {
+    let w = world();
+    let db = w.data.join("moth.sqlite3");
+    {
+        let conn = crate::db::open(&db).unwrap();
+        let uuid = repo::current_user(&conn).unwrap();
+        conn.execute("INSERT INTO linked_accounts (uuid, platform, external_id) VALUES (?1, 'steam', ?2)", rusqlite::params![uuid, STEAM_ID]).unwrap();
+    }
+    let unlink_at = db.clone();
+    let stub = serve(move |target| {
+        if target.contains("GetOwnedGames") {
+            crate::db::open(&unlink_at).unwrap().execute("DELETE FROM linked_accounts WHERE platform = 'steam'", []).unwrap();
+        }
+        steam_answer(target)
+    });
+    let control = SyncControl::default();
+    let gate = control.gate(&Wiping::default());
+    let _guard = control.begin("steam").unwrap();
+    assert!(sync(&w, &stub.base, &gate, Some(Store::Steam), &|_| {}).unwrap_err().contains("changed during the sync"));
+    assert!(owned(&w).is_empty(), "the read belonged to the account that was unlinked while it ran");
+}
+
+fn seed_snapshot(w: &World, day: &str, games: &[(&str, i64)]) {
+    let conn = crate::db::open(&w.data.join("moth.sqlite3")).unwrap();
+    repo::record_snapshot(&conn, STEAM_ID, day, &games.iter().map(|(a, m)| (a.to_string(), *m)).collect()).unwrap();
+}
+
+fn snapshots(w: &World) -> Vec<moth_core::domain::Snapshot> {
+    repo::load_snapshots(&crate::db::open(&w.data.join("moth.sqlite3")).unwrap(), STEAM_ID).unwrap()
+}
+
+#[test]
+fn a_library_read_that_failed_leaves_no_snapshot_and_a_private_profile_none_either() {
+    let w = world();
+    let _ = sync(&w, "http://127.0.0.1:1", &Gate::default(), None, &|_| {});
+    assert!(snapshots(&w).is_empty(), "Steam was down: nothing was read, so nothing is recorded");
+
+    seed_snapshot(&w, "2026-01-01", &[("10", 400)]);
+    let _ = sync(&w, "http://127.0.0.1:1", &Gate::default(), None, &|_| {});
+    assert_eq!(snapshots(&w).len(), 1, "a second failed read adds no copy of the old minutes");
+
+    keyless(&w);
+    let stub = serve_raw(|_| Answer { status: 302, body: vec![], content_type: "text/html", location: Some("/login/home".into()) });
+    let _ = sync(&w, &stub.base, &Gate::default(), Some(Store::Steam), &|_| {});
+    assert_eq!(snapshots(&w).len(), 1, "a private profile is not a read either");
+}
+
+#[test]
+fn a_snapshot_lists_only_the_stores_that_were_read_and_the_planner_pairs_each_game_with_its_last_listing() {
+    let w = world();
+    let stub = steam();
+    {
+        let conn = crate::db::open(&w.data.join("moth.sqlite3")).unwrap();
+        let kept: HashMap<String, OwnedGame> = [("gog:1".to_string(), OwnedGame { name: "Kept".into(), playtime_minutes: 60, installed: None })].into();
+        repo::replace_owned_games(&conn, STEAM_ID, &kept).unwrap();
+    }
+    seed_snapshot(&w, "2026-01-01", &[("10", 400), ("gog:1", 60)]);
+    sync(&w, &stub.base, &Gate::default(), Some(Store::Steam), &|_| {}).unwrap();
+
+    let all = snapshots(&w);
+    assert_eq!(all.len(), 2);
+    let mut today: Vec<_> = all[1].games.keys().cloned().collect();
+    today.sort();
+    assert_eq!(today, ["10", "20", "30"], "GOG was not read, so today's snapshot does not repeat its saved minutes");
+    assert_eq!(all[0].games.get("gog:1"), Some(&60));
+
+    let offers = moth_core::planner::span_openings(&all, &[]);
+    assert!(offers.iter().all(|o| o.appid != "gog:1"), "no span for a game nobody listed twice");
+    let ten = offers.iter().find(|o| o.appid == "10").unwrap();
+    assert_eq!((ten.span_start.as_str(), ten.untracked_minutes), ("2026-01-01", 100.0));
+}
+
+#[test]
+fn a_public_profile_snapshot_lists_every_game_it_names_but_measures_none_without_hours() {
+    let w = world();
+    keyless(&w);
+    {
+        let conn = crate::db::open(&w.data.join("moth.sqlite3")).unwrap();
+        let saved: HashMap<String, OwnedGame> = [("10".to_string(), OwnedGame { name: "Ten".into(), playtime_minutes: 500, installed: None }), ("20".to_string(), OwnedGame { name: "Twenty".into(), playtime_minutes: 0, installed: None })].into();
+        repo::replace_owned_games(&conn, STEAM_ID, &saved).unwrap();
+    }
+    let body = "<gamesList><games><game><appID>10</appID><name>Ten</name></game><game><appID>20</appID><name>Twenty</name></game><game><appID>30</appID><name>Thirty</name></game></games></gamesList>";
+    let stub = serve(move |t| if t.starts_with(&format!("/profiles/{PUBLIC_ID}/games/")) { (200, body.to_string()) } else { (500, String::new()) });
+    sync(&w, &stub.base, &Gate::default(), Some(Store::Steam), &|_| {}).unwrap();
+    let mut listed: Vec<_> = snapshots(&w)[0].games.keys().cloned().collect();
+    listed.sort();
+    assert_eq!(listed, ["10", "20", "30"], "every game the answer names is listed");
+    let snap = &snapshots(&w)[0];
+    let measured: Vec<_> = ["10", "20", "30"].iter().map(|id| snap.read(id).measured).collect();
+    assert_eq!(measured, [false, false, false], "a public answer without hours cannot tell 0 from hidden, so none of the three was measured");
+}
+
+#[test]
+fn a_cut_short_public_list_does_not_list_the_saved_games_it_never_reached() {
+    let w = world();
+    keyless(&w);
+    {
+        let conn = crate::db::open(&w.data.join("moth.sqlite3")).unwrap();
+        let saved: HashMap<String, OwnedGame> = [("10".to_string(), OwnedGame { name: "Ten".into(), playtime_minutes: 0, installed: None }), ("20".to_string(), OwnedGame { name: "Twenty".into(), playtime_minutes: 0, installed: None })].into();
+        repo::replace_owned_games(&conn, STEAM_ID, &saved).unwrap();
+    }
+    let body = "<gamesList><games><game><appID>10</appID><name>Ten</name><hoursOnRecord>1</hoursOnRecord></game>";
+    let stub = serve(move |t| if t.starts_with(&format!("/profiles/{PUBLIC_ID}/games/")) { (200, body.to_string()) } else { (500, String::new()) });
+    sync(&w, &stub.base, &Gate::default(), Some(Store::Steam), &|_| {}).unwrap();
+    let listed: Vec<_> = snapshots(&w)[0].games.keys().cloned().collect();
+    assert_eq!(listed, ["10"], "game 20 sat past the cut and was never sent");
+}

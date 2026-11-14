@@ -1,0 +1,1414 @@
+{
+  "appid": "1030300",
+  "header": {
+    "appid": "1030300",
+    "name": "Hollow Knight: Silksong",
+    "glow": {
+      "brightness": 1.08,
+      "saturate": 1.1,
+      "ring": "strong",
+      "pool": 1.0,
+      "pull": 1.0,
+      "moths": [
+        {
+          "duration_s": 2.6,
+          "delay_s": -0.0,
+          "reverse": false,
+          "size_px": 3.6,
+          "colour": "#ffd08c",
+          "flutter_s": 0.6
+        },
+        {
+          "duration_s": 3.4,
+          "delay_s": -1.1,
+          "reverse": true,
+          "size_px": 3.1,
+          "colour": "#c3aeff",
+          "flutter_s": 0.8
+        },
+        {
+          "duration_s": 4.2,
+          "delay_s": -2.2,
+          "reverse": false,
+          "size_px": 2.6,
+          "colour": "#ffb347",
+          "flutter_s": 1.0
+        }
+      ]
+    },
+    "status": "playing",
+    "status_label": "Felvétel folyamatban",
+    "status_icon": "play-circle",
+    "live": true,
+    "meta": "Team Cherry · 2025",
+    "copies": null
+  },
+  "actions": {
+    "play": {
+      "kind": "pause",
+      "label": "Szünet",
+      "icon": "pause"
+    },
+    "status_options": [
+      {
+        "status": "playing",
+        "label": "Játékban",
+        "icon": "play-circle",
+        "current": true,
+        "enabled": true
+      },
+      {
+        "status": "endless",
+        "label": "Végtelen",
+        "icon": "infinity",
+        "current": false,
+        "enabled": true
+      },
+      {
+        "status": "never",
+        "label": "Sosem játszottad",
+        "icon": "circle-dashed",
+        "current": false,
+        "enabled": false
+      },
+      {
+        "status": "finished",
+        "label": "Befejezve",
+        "icon": "flag-checkered",
+        "current": false,
+        "enabled": true
+      },
+      {
+        "status": "aside",
+        "label": "Félretéve",
+        "icon": "moon",
+        "current": false,
+        "enabled": true
+      },
+      {
+        "status": "dropped",
+        "label": "Abbahagyva",
+        "icon": "x-circle",
+        "current": false,
+        "enabled": true
+      }
+    ],
+    "up_next": {
+      "on": true,
+      "position": 1,
+      "label": "Következők · 1",
+      "short_label": "Következők",
+      "long_label": "A Következők közt van. Kattints az eltávolításhoz"
+    },
+    "extra": {
+      "kind": "log_time",
+      "label": "Idő naplózása"
+    },
+    "finished_before_moth": null,
+    "hidden": false,
+    "hide_reason": null,
+    "is_wishlist": false,
+    "goal_before": null
+  },
+  "alerts": [],
+  "same_game": {
+    "label": "Same game as…",
+    "copies": []
+  },
+  "tabs": [
+    {
+      "key": "overview",
+      "label": "Áttekintés"
+    },
+    {
+      "key": "sessions",
+      "label": "Menetek"
+    },
+    {
+      "key": "achievements",
+      "label": "Trófeák"
+    },
+    {
+      "key": "details",
+      "label": "Részletek"
+    }
+  ],
+  "overview": {
+    "stats": [
+      {
+        "label": "Játszva",
+        "value": "28.5h",
+        "tone": "plain"
+      },
+      {
+        "label": "Hátralévő neked",
+        "value": "~3.5h",
+        "tone": "plain"
+      },
+      {
+        "label": "Kb. ekkor végzel",
+        "value": "okt. 6.",
+        "tone": "good"
+      }
+    ],
+    "bar": {
+      "segments": [
+        {
+          "label": "Steam",
+          "width": 0.4341144248326233,
+          "colour_key": "copy_0"
+        }
+      ],
+      "marks": [
+        {
+          "name": "Fő történet",
+          "hours_label": "32h",
+          "at": 0.48691418137553255,
+          "colour_key": "main"
+        },
+        {
+          "name": "Extrákkal",
+          "hours_label": "45h",
+          "at": 0.6847230675593426,
+          "colour_key": "extras"
+        },
+        {
+          "name": "100%",
+          "hours_label": "62h",
+          "at": 0.9433962264150944,
+          "colour_key": "full"
+        }
+      ]
+    },
+    "sentence": [
+      {
+        "text": "Összesen ",
+        "mono": false
+      },
+      {
+        "text": "28.8h",
+        "mono": true
+      },
+      {
+        "text": "–",
+        "mono": false
+      },
+      {
+        "text": "38.4h",
+        "mono": true
+      },
+      {
+        "text": " várható a HowLongToBeat fő története szerint.",
+        "mono": false
+      },
+      {
+        "text": " ",
+        "mono": false
+      },
+      {
+        "text": "A dátum heti ",
+        "mono": false
+      },
+      {
+        "text": "7h",
+        "mono": true
+      },
+      {
+        "text": "-t feltételez erre a játékra, ez a részesedése a tervedből.",
+        "mono": false
+      }
+    ],
+    "plan": {
+      "status_label": "1. hely · kész: okt. 6.",
+      "tone": "plain",
+      "slots": [
+        {
+          "label": "Automatikus",
+          "lane": null,
+          "on": true
+        },
+        {
+          "label": "1",
+          "lane": 0,
+          "on": false
+        },
+        {
+          "label": "2",
+          "lane": 1,
+          "on": false
+        }
+      ],
+      "finish_by": null,
+      "finish_by_chips": [
+        {
+          "key": "week",
+          "label": "Ez a hét",
+          "date": "2026-09-27"
+        },
+        {
+          "key": "next",
+          "label": "Következő hét",
+          "date": "2026-10-04"
+        },
+        {
+          "key": "two",
+          "label": "2 hét múlva",
+          "date": "2026-10-11"
+        },
+        {
+          "key": "month",
+          "label": "1 hónap múlva",
+          "date": "2026-10-26"
+        }
+      ],
+      "week_choices": [
+        {
+          "value": "2026-09-27",
+          "label": "Ez a hét · vége: vas szept. 27."
+        },
+        {
+          "value": "2026-10-04",
+          "label": "szept. 28. hete · vége: vas okt. 4."
+        },
+        {
+          "value": "2026-10-11",
+          "label": "okt. 5. hete · vége: vas okt. 11."
+        },
+        {
+          "value": "2026-10-18",
+          "label": "okt. 12. hete · vége: vas okt. 18."
+        },
+        {
+          "value": "2026-10-25",
+          "label": "okt. 19. hete · vége: vas okt. 25."
+        },
+        {
+          "value": "2026-11-01",
+          "label": "okt. 26. hete · vége: vas nov. 1."
+        },
+        {
+          "value": "2026-11-08",
+          "label": "nov. 2. hete · vége: vas nov. 8."
+        },
+        {
+          "value": "2026-11-15",
+          "label": "nov. 9. hete · vége: vas nov. 15."
+        },
+        {
+          "value": "2026-11-22",
+          "label": "nov. 16. hete · vége: vas nov. 22."
+        },
+        {
+          "value": "2026-11-29",
+          "label": "nov. 23. hete · vége: vas nov. 29."
+        },
+        {
+          "value": "2026-12-06",
+          "label": "nov. 30. hete · vége: vas dec. 6."
+        },
+        {
+          "value": "2026-12-13",
+          "label": "dec. 7. hete · vége: vas dec. 13."
+        }
+      ],
+      "late": null,
+      "goal": {
+        "active": null,
+        "modes": [
+          {
+            "key": "finish_run",
+            "label": "Befejezem a végigjátszást",
+            "on": true
+          },
+          {
+            "key": "new_run",
+            "label": "Új végigjátszás",
+            "on": false
+          }
+        ],
+        "lengths": [
+          {
+            "key": "main",
+            "label": "Fő navigáció · 32h",
+            "on": true
+          },
+          {
+            "key": "extras",
+            "label": "+ extrák · 45h",
+            "on": false
+          },
+          {
+            "key": "complete",
+            "label": "Mind · 62h",
+            "on": false
+          }
+        ]
+      },
+      "release": null
+    },
+    "where_hours": {
+      "bar": [
+        {
+          "kind": "before_moth",
+          "logo": null,
+          "label": "A Moth előtt",
+          "hours_label": "3.6h",
+          "share_label": "13%",
+          "flex": 3.6000000000000014,
+          "colour_key": "before_moth",
+          "role": null,
+          "icon": null,
+          "tag": null
+        },
+        {
+          "kind": "device",
+          "logo": "pc",
+          "label": "PC",
+          "hours_label": "17.4h",
+          "share_label": "61%",
+          "flex": 17.43,
+          "colour_key": "pc",
+          "role": null,
+          "icon": "desktop",
+          "tag": null
+        },
+        {
+          "kind": "device",
+          "logo": "steam_deck",
+          "label": "Steam Deck",
+          "hours_label": "7.5h",
+          "share_label": "26%",
+          "flex": 7.5,
+          "colour_key": "steam_deck",
+          "role": null,
+          "icon": "game-controller",
+          "tag": null
+        }
+      ],
+      "rows": [
+        {
+          "label": "Eszközök",
+          "parts": [
+            {
+              "kind": "device",
+              "logo": "pc",
+              "label": "PC",
+              "hours_label": "21h",
+              "share_label": "74%",
+              "flex": 21.03,
+              "colour_key": "pc",
+              "role": null,
+              "icon": "desktop",
+              "tag": null
+            },
+            {
+              "kind": "device",
+              "logo": "steam_deck",
+              "label": "Steam Deck",
+              "hours_label": "7.5h",
+              "share_label": "26%",
+              "flex": 7.5,
+              "colour_key": "steam_deck",
+              "role": null,
+              "icon": "game-controller",
+              "tag": null
+            }
+          ]
+        }
+      ],
+      "note": "Tartalmaz 3.6h Moth előtti időt, a(z) Steam játékidődből véve, és így számolva: PC. A rögzített menetek az egyes áruházak által jelentett eszköz szerint vannak bontva."
+    },
+    "achievements": {
+      "earned": 23,
+      "total": 46,
+      "line": "23 / 46",
+      "percent": 50,
+      "latest": [],
+      "rarest": {
+        "id": "",
+        "name": null,
+        "unlocked": true,
+        "percent": 2.0,
+        "percent_label": "2,0%",
+        "unlocked_on": null,
+        "rarest": true
+      },
+      "all": [
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 2.0,
+          "percent_label": "2,0%",
+          "unlocked_on": null,
+          "rarest": true
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 8.0,
+          "percent_label": "8,0%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 8.1,
+          "percent_label": "8,1%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 8.2,
+          "percent_label": "8,2%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 8.3,
+          "percent_label": "8,3%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 24.0,
+          "percent_label": "24,0%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 24.1,
+          "percent_label": "24,1%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 24.2,
+          "percent_label": "24,2%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 24.3,
+          "percent_label": "24,3%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 24.4,
+          "percent_label": "24,4%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 24.5,
+          "percent_label": "24,5%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 24.6,
+          "percent_label": "24,6%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 24.7,
+          "percent_label": "24,7%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 62.0,
+          "percent_label": "62,0%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 62.1,
+          "percent_label": "62,1%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 62.2,
+          "percent_label": "62,2%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 62.3,
+          "percent_label": "62,3%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 62.4,
+          "percent_label": "62,4%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 62.5,
+          "percent_label": "62,5%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 62.6,
+          "percent_label": "62,6%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 62.7,
+          "percent_label": "62,7%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 62.8,
+          "percent_label": "62,8%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 62.9,
+          "percent_label": "62,9%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 2.1,
+          "percent_label": "2,1%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 2.2,
+          "percent_label": "2,2%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 2.3,
+          "percent_label": "2,3%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 2.4,
+          "percent_label": "2,4%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 8.4,
+          "percent_label": "8,4%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 8.5,
+          "percent_label": "8,5%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 8.6,
+          "percent_label": "8,6%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 8.7,
+          "percent_label": "8,7%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 8.8,
+          "percent_label": "8,8%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 8.9,
+          "percent_label": "8,9%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 24.8,
+          "percent_label": "24,8%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 24.9,
+          "percent_label": "24,9%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 25.0,
+          "percent_label": "25,0%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 25.1,
+          "percent_label": "25,1%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 25.2,
+          "percent_label": "25,2%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 63.0,
+          "percent_label": "63,0%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 63.1,
+          "percent_label": "63,1%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 63.2,
+          "percent_label": "63,2%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 63.3,
+          "percent_label": "63,3%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 63.4,
+          "percent_label": "63,4%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 63.5,
+          "percent_label": "63,5%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 63.6,
+          "percent_label": "63,6%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 63.7,
+          "percent_label": "63,7%",
+          "unlocked_on": null,
+          "rarest": false
+        }
+      ],
+      "see_all_label": "Összes 46 megtekintése",
+      "source": "Innen: Steam"
+    }
+  },
+  "sessions": {
+    "count": 13,
+    "count_label": "13 menet",
+    "last_line": "Épp játszol",
+    "months": [
+      {
+        "letter": "o",
+        "height": 0.0,
+        "tier": "empty",
+        "tip": "okt. · 0h"
+      },
+      {
+        "letter": "n",
+        "height": 0.0,
+        "tier": "empty",
+        "tip": "nov. · 0h"
+      },
+      {
+        "letter": "d",
+        "height": 0.0,
+        "tier": "empty",
+        "tip": "dec. · 0h"
+      },
+      {
+        "letter": "j",
+        "height": 0.0,
+        "tier": "empty",
+        "tip": "jan. · 0h"
+      },
+      {
+        "letter": "f",
+        "height": 0.0,
+        "tier": "empty",
+        "tip": "febr. · 0h"
+      },
+      {
+        "letter": "m",
+        "height": 0.0,
+        "tier": "empty",
+        "tip": "márc. · 0h"
+      },
+      {
+        "letter": "á",
+        "height": 0.0,
+        "tier": "empty",
+        "tip": "ápr. · 0h"
+      },
+      {
+        "letter": "m",
+        "height": 0.0,
+        "tier": "empty",
+        "tip": "máj. · 0h"
+      },
+      {
+        "letter": "j",
+        "height": 34.0,
+        "tier": "other",
+        "tip": "jún. · 2.6h"
+      },
+      {
+        "letter": "j",
+        "height": 79.0,
+        "tier": "other",
+        "tip": "júl. · 5.9h"
+      },
+      {
+        "letter": "a",
+        "height": 100.0,
+        "tier": "top",
+        "tip": "aug. · 7.5h"
+      },
+      {
+        "letter": "s",
+        "height": 100.0,
+        "tier": "top",
+        "tip": "szept. · 7.5h"
+      }
+    ],
+    "recent": [
+      {
+        "day_label": "szo szept. 12.",
+        "time": "20:24",
+        "device": "PC",
+        "icon": "desktop",
+        "length_label": "1h"
+      },
+      {
+        "day_label": "sze szept. 9.",
+        "time": "22:17",
+        "device": "PC",
+        "icon": "desktop",
+        "length_label": "2h 45m"
+      },
+      {
+        "day_label": "vas szept. 6.",
+        "time": "21:10",
+        "device": "Steam Deck",
+        "icon": "game-controller",
+        "length_label": "2h 10m"
+      },
+      {
+        "day_label": "cs szept. 3.",
+        "time": "20:03",
+        "device": "PC",
+        "icon": "desktop",
+        "length_label": "1h 35m"
+      },
+      {
+        "day_label": "sze aug. 12.",
+        "time": "22:56",
+        "device": "PC",
+        "icon": "desktop",
+        "length_label": "1h"
+      }
+    ],
+    "days": [
+      {
+        "day": "2026-09-12",
+        "day_label": "szo szept. 12.",
+        "total_label": "1h",
+        "sessions": [
+          {
+            "time": "20:24",
+            "device": "PC",
+            "logo": "pc",
+            "icon": "desktop",
+            "kind": "recorded",
+            "kind_label": "Rögzítve",
+            "length_label": "1h",
+            "minutes": 60.0
+          }
+        ]
+      },
+      {
+        "day": "2026-09-09",
+        "day_label": "sze szept. 9.",
+        "total_label": "2h 45m",
+        "sessions": [
+          {
+            "time": "22:17",
+            "device": "PC",
+            "logo": "pc",
+            "icon": "desktop",
+            "kind": "recorded",
+            "kind_label": "Rögzítve",
+            "length_label": "2h 45m",
+            "minutes": 165.0
+          }
+        ]
+      },
+      {
+        "day": "2026-09-06",
+        "day_label": "vas szept. 6.",
+        "total_label": "2h 10m",
+        "sessions": [
+          {
+            "time": "21:10",
+            "device": "Steam Deck",
+            "logo": "steam_deck",
+            "icon": "game-controller",
+            "kind": "recorded",
+            "kind_label": "Rögzítve",
+            "length_label": "2h 10m",
+            "minutes": 130.0
+          }
+        ]
+      },
+      {
+        "day": "2026-09-03",
+        "day_label": "cs szept. 3.",
+        "total_label": "1h 35m",
+        "sessions": [
+          {
+            "time": "20:03",
+            "device": "PC",
+            "logo": "pc",
+            "icon": "desktop",
+            "kind": "recorded",
+            "kind_label": "Rögzítve",
+            "length_label": "1h 35m",
+            "minutes": 95.0
+          }
+        ]
+      },
+      {
+        "day": "2026-08-12",
+        "day_label": "sze aug. 12.",
+        "total_label": "1h",
+        "sessions": [
+          {
+            "time": "22:56",
+            "device": "PC",
+            "logo": "pc",
+            "icon": "desktop",
+            "kind": "recorded",
+            "kind_label": "Rögzítve",
+            "length_label": "1h",
+            "minutes": 60.0
+          }
+        ]
+      },
+      {
+        "day": "2026-08-09",
+        "day_label": "vas aug. 9.",
+        "total_label": "2h 45m",
+        "sessions": [
+          {
+            "time": "21:49",
+            "device": "Steam Deck",
+            "logo": "steam_deck",
+            "icon": "game-controller",
+            "kind": "recorded",
+            "kind_label": "Rögzítve",
+            "length_label": "2h 45m",
+            "minutes": 165.0
+          }
+        ]
+      },
+      {
+        "day": "2026-08-06",
+        "day_label": "cs aug. 6.",
+        "total_label": "2h 10m",
+        "sessions": [
+          {
+            "time": "20:42",
+            "device": "PC",
+            "logo": "pc",
+            "icon": "desktop",
+            "kind": "recorded",
+            "kind_label": "Rögzítve",
+            "length_label": "2h 10m",
+            "minutes": 130.0
+          }
+        ]
+      },
+      {
+        "day": "2026-08-03",
+        "day_label": "hé aug. 3.",
+        "total_label": "1h 35m",
+        "sessions": [
+          {
+            "time": "22:35",
+            "device": "PC",
+            "logo": "pc",
+            "icon": "desktop",
+            "kind": "recorded",
+            "kind_label": "Rögzítve",
+            "length_label": "1h 35m",
+            "minutes": 95.0
+          }
+        ]
+      },
+      {
+        "day": "2026-07-09",
+        "day_label": "cs júl. 9.",
+        "total_label": "1h",
+        "sessions": [
+          {
+            "time": "21:28",
+            "device": "Steam Deck",
+            "logo": "steam_deck",
+            "icon": "game-controller",
+            "kind": "recorded",
+            "kind_label": "Rögzítve",
+            "length_label": "1h",
+            "minutes": 60.0
+          }
+        ]
+      },
+      {
+        "day": "2026-07-06",
+        "day_label": "hé júl. 6.",
+        "total_label": "2h 45m",
+        "sessions": [
+          {
+            "time": "20:21",
+            "device": "PC",
+            "logo": "pc",
+            "icon": "desktop",
+            "kind": "recorded",
+            "kind_label": "Rögzítve",
+            "length_label": "2h 45m",
+            "minutes": 165.0
+          }
+        ]
+      },
+      {
+        "day": "2026-07-03",
+        "day_label": "pé júl. 3.",
+        "total_label": "2h 10m",
+        "sessions": [
+          {
+            "time": "22:14",
+            "device": "PC",
+            "logo": "pc",
+            "icon": "desktop",
+            "kind": "recorded",
+            "kind_label": "Rögzítve",
+            "length_label": "2h 10m",
+            "minutes": 130.0
+          }
+        ]
+      },
+      {
+        "day": "2026-06-06",
+        "day_label": "szo jún. 6.",
+        "total_label": "1h 35m",
+        "sessions": [
+          {
+            "time": "21:07",
+            "device": "Steam Deck",
+            "logo": "steam_deck",
+            "icon": "game-controller",
+            "kind": "recorded",
+            "kind_label": "Rögzítve",
+            "length_label": "1h 35m",
+            "minutes": 95.0
+          }
+        ]
+      },
+      {
+        "day": "2026-06-03",
+        "day_label": "sze jún. 3.",
+        "total_label": "1h",
+        "sessions": [
+          {
+            "time": "20:00",
+            "device": "PC",
+            "logo": "pc",
+            "icon": "desktop",
+            "kind": "recorded",
+            "kind_label": "Rögzítve",
+            "length_label": "1h",
+            "minutes": 60.0
+          }
+        ]
+      }
+    ],
+    "more_label": null,
+    "busiest_month": 10,
+    "earlier_label": "8 korábbi menet",
+    "fix": {
+      "modes": [
+        {
+          "id": "before",
+          "label": "A Moth előtt",
+          "note": "Azok az órák, amiket még azelőtt játszottál, hogy a Moth figyelt volna, például 600h egy évekkel ezelőtt kezdett játékból. Ezek a játék összegét növelik, nem egyik hónapét vagy évét sem."
+        },
+        {
+          "id": "session",
+          "label": "Kihagyott menet",
+          "note": "Olyan játék, amit a Moth nem látott. Az adott nap hónapjába és évébe számít, mint egy rögzített menet."
+        }
+      ],
+      "value": 28.5,
+      "step": 0.5,
+      "can_step_down": true,
+      "has_adjustment": false,
+      "tracked_hours": 27.1,
+      "note": "A Moth rögzítette. Javítsd, ha egy áruház kihagyott időt. Tartalmazza a most felvett 1h 26m-t."
+    }
+  },
+  "achievements": {
+    "line": "23 / 46",
+    "percent_label": "50%",
+    "percent": 50,
+    "bands": [
+      {
+        "key": "common",
+        "label": "Gyakori",
+        "range": "50% felett",
+        "count_label": "10/18",
+        "fill": 0.5555555555555556
+      },
+      {
+        "key": "uncommon",
+        "label": "Nem gyakori",
+        "range": "20–50%",
+        "count_label": "8/13",
+        "fill": 0.6153846153846154
+      },
+      {
+        "key": "rare",
+        "label": "Ritka",
+        "range": "5–20%",
+        "count_label": "4/10",
+        "fill": 0.4
+      },
+      {
+        "key": "ultra_rare",
+        "label": "Ultra ritka",
+        "range": "5% alatt",
+        "count_label": "1/5",
+        "fill": 0.2
+      }
+    ],
+    "rarest": "a játékosok 2,0%-ának megvan",
+    "next_easiest": "13 trófea, amit a játékosok több mint 20%-a megszerzett",
+    "last": "2 napja feloldva",
+    "source": "Innen: Steam"
+  },
+  "details": {
+    "sections": {
+      "computer": {
+        "installed": true,
+        "summary": "Telepítve · Steam · Hollow Knight Silksong",
+        "store": "Steam",
+        "launcher": "Steam",
+        "folder": "Hollow Knight Silksong",
+        "size_label": null
+      },
+      "copies": {
+        "count_label": "1 példány",
+        "rows": [
+          {
+            "appid": "1030300",
+            "store": "Steam",
+            "hours": 28.53,
+            "hours_label": "28.5h",
+            "ownership": "digital",
+            "ownership_label": "Digitális",
+            "ownership_icon": "download-simple",
+            "role_label": ""
+          }
+        ],
+        "options": [
+          {
+            "key": "digital",
+            "label": "Digitális",
+            "icon": "download-simple"
+          },
+          {
+            "key": "physical",
+            "label": "Fizikai",
+            "icon": "disc"
+          },
+          {
+            "key": "game_pass",
+            "label": "Game Pass",
+            "icon": "xbox-logo"
+          },
+          {
+            "key": "ps_plus",
+            "label": "PS Plus",
+            "icon": "playstation-logo"
+          },
+          {
+            "key": "borrowed",
+            "label": "Kölcsönkapott",
+            "icon": "hand-arrow-down"
+          }
+        ],
+        "merged_line": null,
+        "can_split": false,
+        "can_add_copy": true
+      },
+      "about": {
+        "source_label": null,
+        "rows": [
+          {
+            "label": "Fejlesztő",
+            "value": "Team Cherry"
+          },
+          {
+            "label": "Megjelent",
+            "value": "2025. szept. 4."
+          },
+          {
+            "label": "Műfajok",
+            "value": "Platformer, Action"
+          },
+          {
+            "label": "Kritikusok",
+            "value": "88 on IGDB"
+          },
+          {
+            "label": "Legutóbbi frissítés",
+            "value": "v1.0.2 · 6 days ago"
+          }
+        ],
+        "empty_line": null,
+        "can_look_up": true
+      },
+      "in_moth": {
+        "cover_appid": "1030300",
+        "can_change_cover": true
+      }
+    },
+    "ownership": [
+      {
+        "key": "digital",
+        "label": "Digitális",
+        "icon": "download-simple",
+        "on": true
+      },
+      {
+        "key": "physical",
+        "label": "Fizikai",
+        "icon": "disc",
+        "on": false
+      },
+      {
+        "key": "game_pass",
+        "label": "Game Pass",
+        "icon": "xbox-logo",
+        "on": false
+      },
+      {
+        "key": "ps_plus",
+        "label": "PS Plus",
+        "icon": "playstation-logo",
+        "on": false
+      },
+      {
+        "key": "borrowed",
+        "label": "Kölcsönkapott",
+        "icon": "hand-arrow-down",
+        "on": false
+      }
+    ],
+    "kind": {
+      "label": "Game",
+      "note": "A Moth ezt játéknak számolja.",
+      "includes": null,
+      "actions": [
+        {
+          "label": "Nem játék",
+          "choice": "not_game"
+        }
+      ]
+    },
+    "ownership_note": null,
+    "install_line": "Telepítve · Steam · Hollow Knight Silksong",
+    "wishlist_line": null,
+    "rows": [
+      {
+        "label": "Fejlesztő",
+        "value": "Team Cherry"
+      },
+      {
+        "label": "Megjelent",
+        "value": "2025. szept. 4."
+      },
+      {
+        "label": "Műfajok",
+        "value": "Platformer, Action"
+      },
+      {
+        "label": "Kritikusok",
+        "value": "88 on IGDB"
+      },
+      {
+        "label": "Legutóbbi frissítés",
+        "value": "v1.0.2 · 6 days ago"
+      }
+    ],
+    "source_line": "Az időket a HowLongToBeat adja."
+  }
+}

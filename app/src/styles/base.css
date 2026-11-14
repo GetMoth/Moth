@@ -1,0 +1,81 @@
+html {
+  zoom: var(--ui-zoom, 1);
+  background: var(--color-bg);
+}
+
+button, input, select, textarea { word-spacing: inherit; }
+
+body {
+  word-spacing: 0.08em;
+  min-height: 100vh;
+  overflow-x: clip;
+  font-size: 14px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "cv11", "ss01";
+}
+
+a { color: var(--color-accent); text-decoration: none; }
+a:hover { color: var(--color-accent-300); }
+button { font-family: inherit; }
+h1, h2, h3, h4, h5, h6 { text-wrap: balance; }
+p { text-wrap: pretty; }
+input[type="time"]::-webkit-calendar-picker-indicator { filter: invert(0.7); }
+
+.t-rewind-hours { font: var(--type-rewind-hours); letter-spacing: var(--ls-rewind-hours); }
+.t-year-hours { font: var(--type-year-hours); letter-spacing: var(--ls-year-hours); background: var(--grad-year-hours); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.t-live-clock { font: var(--type-live-clock); letter-spacing: var(--ls-live-clock); font-variant-numeric: tabular-nums; }
+.t-rewind-h2 { font: var(--type-rewind-h2); letter-spacing: var(--ls-rewind-h2); }
+.t-month-title { font: var(--type-month-title); letter-spacing: var(--ls-month-title); }
+.t-hero-game { font: var(--type-hero-game); letter-spacing: var(--ls-hero-game); }
+.t-page-h1 { font: var(--type-page-h1); letter-spacing: var(--ls-page-h1); }
+.t-section-h2 { font: var(--type-section-h2); letter-spacing: var(--ls-section-h2); }
+.t-lead { font: var(--type-lead); }
+.t-key-figure { font: var(--type-key-figure); letter-spacing: var(--ls-key-figure); }
+.t-row-title { font: var(--type-row-title); }
+.t-body { font: var(--type-body); }
+.t-label { font: var(--type-label); }
+.t-meta { font: var(--type-meta); }
+.t-wordmark { font: var(--type-wordmark); letter-spacing: var(--ls-wordmark); text-transform: none; }
+
+.flare {
+  position: relative;
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--flare-bg);
+  box-shadow: var(--flare-glow);
+}
+.flare-live { isolation: isolate; box-shadow: none; }
+.flare-live::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 50%; background: color-mix(in srgb, var(--color-accent) 65%, transparent); opacity: 0; animation: mothPulse 1.8s ease-out infinite; will-change: transform, opacity; pointer-events: none; }
+
+@keyframes mothPulse { 0% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(3.25); } }
+@keyframes mothRise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes mothFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes lampOn { 0% { opacity: 0.15; filter: brightness(0.3); } 55% { opacity: 1; filter: brightness(1.35); } 72% { filter: brightness(0.85); } 100% { opacity: 1; filter: none; } }
+@keyframes mothSheet { from { transform: translateX(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes mothIgnite { 0% { opacity: 0; transform: scale(0.12); } 14% { opacity: 1; } 100% { opacity: 0; transform: scale(1); } }
+@keyframes mothPop { from { opacity: 0; transform: translateY(24px) scale(0.94); filter: brightness(0.4); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes mothDrop { from { opacity: 0; transform: translateY(-24px); } to { opacity: 1; transform: none; } }
+@keyframes mothBadge { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: none; } }
+@keyframes mothGrow { from { transform: scaleY(0); } to { transform: none; } }
+@keyframes mothGrowX { from { transform: scaleX(0); } to { transform: none; } }
+@keyframes mothShine { from { background-position: 0% 50%; } to { background-position: 200% 50%; } }
+@keyframes mothSheen { to { transform: translateX(-50%); } }
+@keyframes mothSweep { 0% { transform: translateX(-120%) skewX(-18deg); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateX(160%) skewX(-18deg); opacity: 0; } }
+@keyframes mothMarqL { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes mothMarqR { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+@keyframes mothBeam { 0%, 100% { transform: rotate(-9deg); } 50% { transform: rotate(9deg); } }
+@keyframes mothDrift { 0% { transform: translate(0, 0); } 100% { transform: translate(7%, -6%); } }
+@keyframes mothFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(5px); } }
+@keyframes mothSpin { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition: none !important; }
+}
+
+.shell { padding: 33.6px clamp(16px, 4vw, 56px) 120px; }
+.shell p { color: var(--c-text-3); }
+
+html[data-style] ::selection { background: color-mix(in srgb, var(--c-text) 26%, transparent); }

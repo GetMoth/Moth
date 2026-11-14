@@ -1,0 +1,107 @@
+{
+  "status": "ok",
+  "back_label": "Beállítások · Eszközök",
+  "title": "Minden eszközöd naprakész",
+  "sub": "Utolsó szinkron: 2 perce",
+  "progress": null,
+  "sync_now_label": "Szinkronizálás most",
+  "sync_now_enabled": true,
+  "pair_label": "Eszköz párosítása",
+  "devices_heading": "Eszközök",
+  "devices_sub": "A párosított eszközökön ugyanaz a könyvtár, játék és lista van.",
+  "devices": [
+    {
+      "id": "this",
+      "name": "Mira's PC",
+      "icon": "desktop",
+      "this_device": true,
+      "sub": "Linux · ez az eszköz",
+      "state": "ok",
+      "chip": {
+        "label": "Ez az eszköz",
+        "tone": "plain"
+      },
+      "link": null,
+      "note": null,
+      "facts": [
+        {
+          "label": "Platform",
+          "value": "Linux"
+        },
+        {
+          "label": "Állapot",
+          "value": "Ez az eszköz"
+        }
+      ],
+      "forget": null
+    },
+    {
+      "id": "db",
+      "name": "Mira's phone",
+      "icon": "device-mobile",
+      "this_device": false,
+      "sub": "Android · Ugyanaz a hálózat · utoljára látva: éppen most",
+      "state": "ok",
+      "chip": {
+        "label": "Naprakész",
+        "tone": "good"
+      },
+      "link": "ok",
+      "note": null,
+      "facts": [
+        {
+          "label": "Platform",
+          "value": "Android"
+        },
+        {
+          "label": "Utoljára látva",
+          "value": "éppen most"
+        },
+        {
+          "label": "Ezen át érhető el",
+          "value": "Ugyanaz a hálózat"
+        },
+        {
+          "label": "Állapot",
+          "value": "Naprakész"
+        }
+      ],
+      "forget": {
+        "label": "Eszköz elfelejtése",
+        "title": "Elfelejted: Mira's phone?",
+        "text": "Ez az eszköz leáll a szinkronnal vele. Egyik eszközön sem törlődik semmi.",
+        "confirm": "Elfelejtés",
+        "cancel": "Mégse"
+      }
+    }
+  ],
+  "decisions": 1,
+  "ways": {
+    "heading": "Hogyan találják meg egymást az eszközök",
+    "sub": "Közvetlenül, vagy egy mappán át, amit az eszközeid már megosztanak. Semmi nem megy át szerveren.",
+    "network": {
+      "title": "Ugyanaz a hálózat",
+      "sub": "Automatikus. Megtalálja a Mothot a Wi-Fi-n lévő többi eszközön.",
+      "on": true,
+      "status": "Működik · megtalálva: Mira's phone"
+    },
+    "folder": {
+      "title": "Megosztott mappa",
+      "on": true,
+      "path": "~/Dropbox/Moth",
+      "change_label": "Módosít",
+      "status": "Csak olvasható",
+      "notice": {
+        "title": "Nem lehet írni a szinkronmappába",
+        "text": "A Moth olvasni tudja, de menteni nem. Ellenőrizd a mappa jogosultságait, vagy válassz másikat."
+      },
+      "suggestion": null
+    }
+  },
+  "advanced": {
+    "label": "Speciális",
+    "code_line": "Az eszköz szinkronkódja lejár: 00112233",
+    "copy_label": "Szinkronkód másolása"
+  },
+  "offline": null
+}

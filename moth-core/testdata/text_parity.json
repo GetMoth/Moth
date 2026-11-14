@@ -1,0 +1,43 @@
+{
+ "search": [
+  ["a b c", "c a", true],
+  ["a b c", "c z", false],
+  ["hades roguelike steam", "", true],
+  ["hades roguelike steam", "  HADES   steam ", true],
+  ["hades roguelike steam", "hades gog", false],
+  ["co-op couch", "co-op", true],
+  ["a b", "\tb\n a", true],
+  ["hollow knight", "holow", true],
+  ["hollow knight", "hollow knigth", true],
+  ["hades", "kades", false],
+  ["hades", "hdes", true],
+  ["hades", "hax", false],
+  ["ori and the will of the wisps", "wsips", true],
+  ["hollow knight silksong", "silksnog", true],
+  ["hades", "zagreus", false]
+ ],
+ "hours": [
+  ["12", 12],
+  [" 7,5 ", 7.5],
+  ["0.5", 0.5],
+  [",5", 0.5],
+  ["10000", 10000],
+  ["12.", 12],
+  ["1.234,5", 1234.5],
+  ["1,234.5", 1234.5],
+  ["1,234,567", null],
+  ["", null],
+  ["0", null],
+  ["-3", null],
+  ["10001", null],
+  ["abc", null],
+  ["0x10", null],
+  ["1,2,3", null],
+  ["Infinity", null],
+  ["1,500", 1500],
+  ["1,5", 1.5],
+  ["0,500", 0.5],
+  ["1.500", 1.5],
+  ["12.346", 12.35]
+ ]
+}

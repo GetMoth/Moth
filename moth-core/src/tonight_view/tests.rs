@@ -1,0 +1,464 @@
+use std::collections::{BTreeMap, HashMap};
+
+use chrono::NaiveDate;
+
+use crate::estimate::Estimate;
+use crate::glow::PullStatus;
+
+use super::*;
+
+fn est(total: f64, played: f64) -> Estimate {
+    Estimate { total, left: (total - played).max(0.0), low: total, high: total, basis: "HowLongToBeat main story".into(), step: None }
+}
+
+fn game(id: &str, played: f64, total: f64) -> ViewGame {
+    ViewGame { appid: id.into(), name: id.to_uppercase(), store: "Steam".into(), played_hours: played, estimate: Some(est(total, played)), days_quiet: Some(2), status: PullStatus::Other, pick_candidate: true, ..Default::default() }
+}
+
+fn input() -> TonightInput {
+    TonightInput {
+        lang: crate::i18n::Lang::English,
+        dlc: Vec::new(),
+        today: NaiveDate::from_ymd_opt(2026, 9, 26).unwrap(),
+        hour: 21,
+        minute: 14,
+        goals_on: true,
+        goal_hours: 14.0,
+        lanes: 2,
+        week_starts_sunday: false,
+        games: vec![game("a", 30.0, 40.0), game("b", 0.0, 20.0), game("c", 5.0, 30.0)],
+        queue: vec!["a".into(), "b".into(), "c".into()],
+        live: None,
+        elsewhere_appid: None,
+        day_hours: BTreeMap::new(),
+        day_games: BTreeMap::new(),
+        total_session_hours: 14.0,
+        session_count: 10,
+        last_played_appid: Some("c".into()),
+        reminders: HashMap::new(),
+        chosen_label: None,
+        goals: Vec::new(),
+        recent_hours_per_week: 0.0,
+    }
+}
+
+fn d(day: u32) -> NaiveDate {
+    NaiveDate::from_ymd_opt(2026, 9, day).unwrap()
+}
+
+#[test]
+fn night_label_follows_the_hour() {
+    assert_eq!(night_title(Lang::English, d(26), 21), "Saturday night");
+    assert_eq!(night_title(Lang::English, d(26), 2), "Saturday night");
+    assert_eq!(night_title(Lang::English, d(26), 13), "Saturday afternoon");
+    assert_eq!(night_title(Lang::English, d(26), 8), "Saturday morning");
+}
+
+#[test]
+fn idle_hero_shows_the_last_played_game_with_the_plan_date() {
+    let v = build(&input());
+    assert_eq!(v.now.state, NowState::Idle);
+    let g = v.now.game.unwrap();
+    assert_eq!(g.appid, "c");
+    assert_eq!(v.now.last_played_ago.as_deref(), Some("2 days ago"));
+    assert_eq!(g.percent, Some(17));
+    assert!(g.estimate.in_plan);
+    assert_eq!(g.estimate.weekly_hours, 7.0);
+}
+
+#[test]
+fn recording_hero_uses_live_hours_and_lane_zero() {
+    let mut inp = input();
+    inp.live = Some(LiveIn { appid: "a".into(), paused: false, started_clock: "20:14".into(), source_label: "Steam".into(), played_secs: 3600.0 });
+    let v = build(&inp);
+    assert_eq!(v.now.state, NowState::Recording);
+    assert_eq!(v.now.since.as_deref(), Some("20:14"));
+    let g = v.now.game.unwrap();
+    assert_eq!(g.played_label, "31h played");
+    assert_eq!(v.now.played_label.as_deref(), Some("1h"));
+    assert_eq!(g.estimate.left_hours, Some(9.0));
+    assert_eq!(v.plan.lane_rows[0].bars[0].appid, "a");
+    assert!(v.plan.lane_rows[0].bars[0].live);
+}
+
+#[test]
+fn past_every_estimate_and_endless_have_their_own_kinds() {
+    let mut inp = input();
+    inp.games[0].estimate = Some(est(30.0, 30.0));
+    inp.last_played_appid = Some("a".into());
+    assert_eq!(build(&inp).now.game.unwrap().estimate.kind, EstimateKind::PastEstimate);
+    inp.games[0].endless = true;
+    let g = build(&inp).now.game.unwrap();
+    assert_eq!((g.estimate.kind, g.percent), (EstimateKind::Endless, None));
+}
+
+#[test]
+fn hero_sentence_comes_as_text_and_mono_parts() {
+    let v = build(&input());
+    let parts = v.now.game.unwrap().estimate.parts;
+    let text: String = parts.iter().map(|p| p.text.as_str()).collect();
+    assert_eq!(text, "About 25h left for you. At 7h a week you'll see the credits around 31 Oct.");
+    assert_eq!(parts.iter().filter(|p| p.mono).map(|p| p.text.as_str()).collect::<Vec<_>>(), ["25h", "7h", "31 Oct"]);
+    let mut inp = input();
+    inp.games[2].estimate = Some(Estimate { step: Some("main story".into()), ..est(30.0, 5.0) });
+    let text: String = build(&inp).now.game.unwrap().estimate.parts.iter().map(|p| p.text.as_str()).collect();
+    assert!(text.contains("left for you (main story). At"));
+}
+
+#[test]
+fn hero_progress_labels() {
+    let mut inp = input();
+    inp.games[2].session_count = 1;
+    inp.last_played_appid = Some("c".into());
+    let g = build(&inp).now.game.unwrap();
+    assert_eq!((g.played_label.as_str(), g.percent_label.as_str()), ("5h played over 1 session", "17% to credits"));
+    inp.games[2].session_count = 6;
+    assert_eq!(build(&inp).now.game.unwrap().played_label, "5h played over 6 sessions");
+    inp.games[2].endless = true;
+    assert_eq!(build(&inp).now.game.unwrap().percent_label, "No finish line");
+}
+
+#[test]
+fn the_chip_picked_this_evening_comes_back_as_the_chosen_slot() {
+    let mut i = input();
+    assert_eq!(build(&i).picks.chosen, None);
+    let label = build(&i).picks.slots[2].label.clone();
+    i.chosen_label = Some(label);
+    assert_eq!(build(&i).picks.chosen, Some(2));
+    i.chosen_label = Some("a length that is gone".into());
+    assert_eq!(build(&i).picks.chosen, None);
+}
+
+#[test]
+fn all_four_slots_carry_up_to_three_picks() {
+    let v = build(&input());
+    assert_eq!(v.picks.slots.len(), 4);
+    assert!(v.picks.slots.iter().all(|s| s.picks.len() <= 3 && !s.picks.is_empty()));
+    assert_eq!(v.picks.usual_label, "1.4h");
+}
+
+#[test]
+fn a_queue_that_fits_in_one_week_says_week_not_weeks() {
+    let mut i = input();
+    i.goal_hours = 100.0;
+    let v = build(&i);
+    assert!(v.up_next.summary.contains("Roughly 1 week at 100h a week."), "{}", v.up_next.summary);
+}
+
+#[test]
+fn up_next_lists_position_meta_and_summary() {
+    let v = build(&input());
+    let items = &v.up_next.items;
+    assert_eq!(items.iter().map(|i| i.position).collect::<Vec<_>>(), [1, 2, 3]);
+    assert_eq!(items[0].meta, "~10h left");
+    assert_eq!(items[1].line, "~20h left for you · not started");
+    assert!(v.up_next.summary.starts_with("3 games, about 55h left for you. Roughly 4 weeks at 14h a week."));
+    assert_eq!(items[1].done_label.as_deref(), Some("done ~6 Oct"));
+}
+
+#[test]
+fn install_data_labels_up_next_and_picks_but_never_touches_the_plan() {
+    let plain = build(&input());
+    assert!(plain.up_next.items.iter().all(|i| i.install_note.is_none()), "nothing scanned: nothing labelled");
+    let mut inp = input();
+    inp.games[0].installed = Some(true);
+    inp.games[1].installed = Some(false);
+    inp.games[2].installed = Some(false);
+    inp.games[2].wishlist = true;
+    let v = build(&inp);
+    let notes: Vec<Option<&str>> = v.up_next.items.iter().map(|i| i.install_note.as_deref()).collect();
+    assert_eq!(notes, [None, Some("Not installed"), None], "installed and wishlist games carry no chip");
+    let one_hour = &v.picks.slots[1].picks;
+    assert!(one_hour.iter().any(|p| p.appid == "b" && p.why.ends_with("Not installed.")));
+    assert!(one_hour.iter().filter(|p| p.appid == "b").all(|p| p.not_installed), "a not-installed pick says so, so the screen has no Play for it");
+    assert!(one_hour.iter().filter(|p| p.appid == "a").all(|p| !p.not_installed));
+    assert_eq!(serde_json::to_string(&v.plan).unwrap(), serde_json::to_string(&plain.plan).unwrap(), "the plan is unchanged");
+}
+
+#[test]
+fn a_queued_game_with_no_estimate_is_planned_as_a_guess_not_dropped() {
+    let mut inp = input();
+    inp.games[0].estimate = None;
+    let v = build(&inp);
+    assert_eq!(v.plan.games_planned, 3);
+    let bar = v.plan.lane_rows.iter().flat_map(|l| &l.bars).find(|b| b.appid == "a").unwrap();
+    assert!((bar.left_hours - 10.0).abs() < f64::EPSILON);
+    assert!(bar.tip.contains("no estimate yet"));
+}
+
+#[test]
+fn plan_flags_late_deadlines_and_reports_the_note_numbers() {
+    let mut inp = input();
+    inp.games[1].due = Some(d(30));
+    let v = build(&inp);
+    assert_eq!(v.plan.lanes, 2);
+    assert_eq!(v.plan.games_planned, 3);
+    assert_eq!(v.plan.late_count, 1);
+    assert_eq!(v.plan.late_label.as_deref(), Some("1 game misses its deadline"));
+    let flag = &v.plan.lane_rows.iter().flat_map(|l| &l.deadlines).next().unwrap();
+    assert!(flag.late && flag.at > 0.0 && flag.at < 1.0);
+    assert!(v.plan.note.starts_with("Your 14h a week, split evenly across 2 games at once, so each gets about 7h a week."));
+    assert_eq!(v.plan.footer, "3 games planned");
+    assert!(v.plan.done_line.starts_with("Everything done by ") && v.plan.done_line.ends_with(" at 14h a week, 2 games side by side"), "{}", v.plan.done_line);
+    let bar = &v.plan.lane_rows[0].bars[0];
+    assert!(bar.start_at < bar.end_at);
+}
+
+#[test]
+fn the_plan_carries_the_pace_sliders_range_and_marks() {
+    let mut inp = input();
+    let plain = build(&inp).plan;
+    assert_eq!((plain.min_hours, plain.max_hours), (GOAL_MIN_HOURS, GOAL_MAX_HOURS));
+    assert_eq!(plain.on_time_hours, None, "nothing has a date");
+    inp.games[1].due = Some(inp.today + chrono::Duration::days(14));
+    let late = build(&inp).plan;
+    let need = late.on_time_hours.expect("a pace that makes the date");
+    assert!(need > 14.0 && need <= GOAL_MAX_HOURS, "{need}");
+    inp.goal_hours = need;
+    assert_eq!(build(&inp).plan.late_count, 0);
+    inp.goal_hours = need - 1.0;
+    assert_eq!(build(&inp).plan.late_count, 1);
+    inp.games[1].due = Some(inp.today);
+    assert_eq!(build(&inp).plan.on_time_hours, None, "no pace in range makes a date that is today");
+    inp.day_hours = (1..=40).map(|i| (inp.today - chrono::Duration::days(i), 6.0 / 7.0)).collect();
+    assert_eq!(build(&inp).plan.recent_hours, Some(6.0));
+    inp.day_hours = (1..=20).map(|i| (inp.today - chrono::Duration::days(i), 6.0 / 7.0)).collect();
+    assert_eq!(build(&inp).plan.recent_hours, None, "under four weeks of history");
+}
+
+#[test]
+fn week_tiles_honour_week_start_and_show_totals() {
+    let mut inp = input();
+    inp.day_hours.insert(d(22), 2.0);
+    inp.day_hours.insert(d(26), 1.0);
+    inp.day_games.insert(d(22), vec![("a".into(), 2.0)]);
+    inp.day_hours.insert(d(17), 1.0);
+    let v = build(&inp).week;
+    assert_eq!(v.tiles[0].date, "2026-09-21");
+    assert_eq!(v.tiles[1].state, TileState::Played);
+    assert_eq!(v.tiles[0].state, TileState::Empty);
+    assert!(v.tiles[5].today);
+    assert_eq!(v.tiles[5].state, TileState::Planned);
+    assert_eq!(v.total_label, "3h");
+    assert_eq!(v.tiles[1].hours_label, "2h");
+    assert_eq!(v.tiles[0].hours_label, "–");
+    assert_eq!(v.tiles[5].hours_label, "A");
+    assert_eq!(v.vs_last_label, "+2h vs last week");
+    assert_eq!(v.of_label, "of 14h played");
+    assert_eq!(v.note, "11h to go, 2 days left.");
+    assert_eq!(v.goal.unwrap().label, "14h");
+    inp.week_starts_sunday = true;
+    assert_eq!(build(&inp).week.tiles[0].date, "2026-09-20");
+}
+
+#[test]
+fn week_without_goals_has_no_goal_and_counts_nights() {
+    let mut inp = input();
+    inp.goals_on = false;
+    let w = build(&inp).week;
+    assert!(w.goal.is_none());
+    assert_eq!(w.of_label, "played · 1 night left");
+    assert_eq!(w.note, "2 days left this week.");
+}
+
+#[test]
+fn planned_nights_know_their_reminder() {
+    let mut inp = input();
+    let planned = build(&inp).week.tiles[6].game.clone().unwrap();
+    inp.reminders.insert("2026-09-27".into(), planned.appid);
+    let t = &build(&inp).week.tiles[6];
+    assert!(t.can_remind && t.reminder);
+}
+
+#[test]
+fn streak_needs_goals_and_two_nights() {
+    let mut inp = input();
+    inp.day_hours.insert(d(25), 1.0);
+    assert!(build(&inp).header.streak.is_none());
+    inp.day_hours.insert(d(24), 1.0);
+    assert_eq!(build(&inp).header.streak.unwrap().label, "2 nights in a row");
+    inp.goals_on = false;
+    assert!(build(&inp).header.streak.is_none());
+}
+
+#[test]
+fn radar_orders_by_release_and_marks_queue_and_alerts() {
+    let mut inp = input();
+    let wish = |id: &str, days: i64| ViewGame { wishlist: true, release_in_days: Some(days), hltb_main: Some(12.0), pick_candidate: false, ..game(id, 0.0, 12.0) };
+    inp.games.extend([wish("w1", 21), wish("w2", -1), wish("w3", -60), wish("w4", 1)]);
+    inp.games.last_mut().unwrap().has_alert = true;
+    inp.queue.push("w2".into());
+    let r = build(&inp).radar;
+    let names: Vec<_> = r.items.iter().map(|i| (i.appid.as_str(), i.when.as_str())).collect();
+    assert_eq!(names, [("w2", "Out yesterday"), ("w4", "Tomorrow"), ("w1", "In 21 days")]);
+    assert!(r.items[0].in_up_next && r.items[1].alert);
+    assert_eq!(r.items[0].line, "~12h");
+    assert!(r.subtitle.ends_with("next is W4 in 1 day."));
+    assert_eq!(r.total, 3);
+}
+
+#[test]
+fn radar_mixes_dlc_of_owned_games_in_by_date_and_names_the_game_it_belongs_to() {
+    let mut inp = input();
+    let wish = |id: &str, days: i64| ViewGame { wishlist: true, release_in_days: Some(days), pick_candidate: false, ..game(id, 0.0, 12.0) };
+    inp.games.push(wish("w1", 10));
+    inp.dlc = vec![
+        DlcIn { appid: "d1".into(), name: "Expansion".into(), parent_appid: "p1".into(), parent_name: "Parent".into(), release_in_days: 3 },
+        DlcIn { appid: "d2".into(), name: "Old pack".into(), parent_appid: "p1".into(), parent_name: "Parent".into(), release_in_days: -90 },
+    ];
+    let r = build(&inp).radar;
+    let ids: Vec<_> = r.items.iter().map(|i| i.appid.as_str()).collect();
+    assert_eq!(ids, ["d1", "w1"]);
+    let dlc = r.items[0].dlc_of.as_ref().unwrap();
+    assert_eq!((dlc.appid.as_str(), dlc.name.as_str()), ("p1", "Parent"));
+    assert!(!r.items[0].alert && !r.items[0].in_up_next && r.items[1].dlc_of.is_none());
+    assert!(r.subtitle.contains("Expansion in 3 days"));
+}
+
+#[test]
+fn reorder_keeps_hidden_entries_in_place() {
+    let selected: Vec<String> = ["a", "x", "b", "c"].iter().map(|s| s.to_string()).collect();
+    let shown = |a: &str| a != "x";
+    assert_eq!(reorder_queue(&selected, shown, "c", 0), ["c", "x", "a", "b"]);
+    assert_eq!(reorder_queue(&selected, shown, "a", 99), ["b", "x", "c", "a"]);
+    assert_eq!(reorder_queue(&selected, shown, "zzz", 0), selected);
+}
+
+#[test]
+fn the_plan_offers_real_weekly_hours_only_when_they_are_far_off() {
+    let today = NaiveDate::from_ymd_opt(2026, 10, 15).unwrap();
+    let days = |per_day: f64, n: i64| -> BTreeMap<NaiveDate, f64> { (1..=n).map(|i| (today - chrono::Duration::days(i), per_day)).collect() };
+    let check = reality_check(Lang::English, &days(6.0 / 7.0, 40), today, 14.0).expect("6h against 14h");
+    assert_eq!((check.text.as_str(), check.action.as_str(), check.hours), ("Your plan uses 14h a week. The last 4 weeks averaged 6h.", "Use 6h", 6));
+    assert!(reality_check(Lang::English, &days(12.0 / 7.0, 40), today, 14.0).is_none(), "12h is close enough to 14h");
+    assert!(reality_check(Lang::English, &days(6.0 / 7.0, 20), today, 14.0).is_none(), "under four weeks of history");
+    assert!(reality_check(Lang::English, &BTreeMap::new(), today, 14.0).is_none());
+}
+
+#[test]
+fn radar_more_lists_the_wishlist_past_the_radar_and_lately_ranks_recent_hours() {
+    let mut inp = input();
+    inp.games = [(5, "w1"), (9, "w2"), (20, "w3"), (40, "w4"), (-60, "w5"), (0, "w6")]
+        .iter()
+        .map(|(days, id)| ViewGame { wishlist: true, release_in_days: Some(*days), ..game(id, 0.0, 10.0) })
+        .chain([ViewGame { wishlist: true, release_in_days: None, ..game("w7", 0.0, 10.0) }])
+        .chain([ViewGame { hours_last_14_days: 3.5, ..game("p1", 9.0, 20.0) }, ViewGame { hours_last_14_days: 6.0, ..game("p2", 9.0, 20.0) }, game("p3", 9.0, 20.0)])
+        .collect();
+    let v = build(&inp);
+    assert_eq!(v.radar.items.len(), 3);
+    let more: Vec<(&str, &str)> = v.radar.more.iter().map(|m| (m.appid.as_str(), m.value.as_str())).collect();
+    assert_eq!(more, [("w3", "16 Oct"), ("w4", "5 Nov"), ("w5", "Out now"), ("w7", "TBA")]);
+    let lately: Vec<(&str, &str)> = v.lately.iter().map(|l| (l.appid.as_str(), l.hours_label.as_str())).collect();
+    assert_eq!(lately, [("p2", "6h in 2 weeks"), ("p1", "3.5h in 2 weeks")]);
+}
+
+#[test]
+fn lately_skips_games_already_played_this_week_and_empty_states_have_lines() {
+    let mut inp = input();
+    inp.games = vec![ViewGame { hours_last_14_days: 5.0, ..game("a", 9.0, 20.0) }, ViewGame { hours_last_14_days: 2.0, ..game("b", 9.0, 20.0) }];
+    inp.day_games.insert(d(26), vec![("A".to_string(), 1.0)]);
+    let v = build(&inp);
+    assert_eq!(v.lately.iter().map(|l| l.appid.as_str()).collect::<Vec<_>>(), ["b"]);
+    assert_eq!(v.radar.subtitle, "Nothing wishlisted is coming soon.");
+    assert!(v.picks.empty_note.is_none());
+    inp.games.clear();
+    inp.queue.clear();
+    assert!(build(&inp).picks.empty_note.is_some());
+}
+
+#[test]
+fn a_live_app_with_no_card_adds_its_hours_to_no_other_game() {
+    let mut inp = input();
+    let before = build(&inp).now.game.unwrap().played_label;
+    inp.live = Some(LiveIn { appid: "nocard".into(), paused: false, started_clock: "20:14".into(), source_label: "Steam".into(), played_secs: 7200.0 });
+    let now = build(&inp).now;
+    assert_eq!(now.game.unwrap().played_label, before);
+}
+
+fn note_ids(inp: &TonightInput) -> Vec<(String, NoteKind)> {
+    build(inp).notes.into_iter().map(|n| (n.appid, n.kind)).collect()
+}
+
+#[test]
+fn notes_cover_just_out_near_the_end_going_dark_and_gone_quiet() {
+    let mut inp = input();
+    let wish = |id: &str, days: i64| ViewGame { wishlist: true, release_in_days: Some(days), hltb_main: Some(12.0), pick_candidate: false, ..game(id, 0.0, 12.0) };
+    inp.games = vec![
+        ViewGame { days_quiet: Some(5), ..game("near", 18.5, 20.0) },
+        ViewGame { days_quiet: Some(25), ..game("dark", 5.0, 40.0) },
+        ViewGame { days_quiet: Some(60), ..game("quiet", 5.0, 40.0) },
+        ViewGame { days_quiet: Some(60), ..game("unqueued", 5.0, 40.0) },
+        wish("w1", -1),
+        wish("w2", -10),
+        wish("w3", 2),
+    ];
+    inp.queue = vec!["dark".into(), "quiet".into()];
+    let v = build(&inp);
+    let ids: Vec<_> = v.notes.iter().map(|n| (n.appid.as_str(), n.kind)).collect();
+    assert_eq!(ids, [("w1", NoteKind::JustOut), ("near", NoteKind::NearEnd), ("dark", NoteKind::GoingDark), ("quiet", NoteKind::GoneQuiet)]);
+    assert_eq!(v.notes[0].title, "W1 is out");
+    let text = |n: &NoteItem| n.line.iter().map(|p| p.text.as_str()).collect::<String>();
+    assert_eq!(text(&v.notes[0]), "Released yesterday. About 12h to beat.");
+    assert_eq!(v.notes[1].title, "NEAR is 1.5h from the end");
+    assert_eq!(text(&v.notes[2]), "25 days since you played, 5h in. Relight it, or set it aside with no guilt.");
+    assert_eq!(v.notes[3].title, "QUIET hasn't been touched in 60 days");
+    assert_eq!(text(&v.notes[3]), "It's still in your queue with about 35h left for you. Keep it there, or set it aside.");
+    assert!(v.notes[2].line[0].mono && !v.notes[2].line[1].mono);
+}
+
+#[test]
+fn notes_skip_live_queued_wishlist_finished_and_played_today() {
+    let mut inp = input();
+    inp.games = vec![
+        ViewGame { days_quiet: Some(30), ..game("live", 5.0, 40.0) },
+        ViewGame { days_quiet: Some(30), played_today: true, ..game("today", 5.0, 40.0) },
+        ViewGame { days_quiet: Some(30), status: PullStatus::SetAside, ..game("aside", 5.0, 40.0) },
+        ViewGame { wishlist: true, release_in_days: Some(0), pick_candidate: false, ..game("queued", 0.0, 10.0) },
+    ];
+    inp.queue = vec!["live".into(), "today".into(), "aside".into(), "queued".into()];
+    inp.live = Some(LiveIn { appid: "live".into(), paused: false, started_clock: "20:00".into(), source_label: "Steam".into(), played_secs: 60.0 });
+    assert!(note_ids(&inp).is_empty());
+}
+
+#[test]
+fn notes_are_capped_and_one_per_game() {
+    let mut inp = input();
+    inp.games = (0..20).map(|i| ViewGame { days_quiet: Some(45), ..game(&format!("g{i}"), 5.0, 40.0) }).collect();
+    inp.queue = inp.games.iter().map(|g| g.appid.clone()).collect();
+    assert_eq!(build(&inp).notes.len(), 12);
+    inp.games = vec![ViewGame { days_quiet: Some(25), ..game("a", 19.0, 20.0) }];
+    inp.queue = vec!["a".into()];
+    assert_eq!(note_ids(&inp), [("a".to_string(), NoteKind::NearEnd)]);
+}
+
+#[test]
+fn a_game_recorded_on_another_device_gets_its_own_progress_unless_this_device_records_it() {
+    let mut inp = input();
+    inp.elsewhere_appid = Some("a".into());
+    let v = build(&inp);
+    let e = v.now.elsewhere.expect("shown");
+    assert_eq!(e.appid, "a");
+    assert!(e.percent.is_some());
+    inp.live = Some(LiveIn { appid: "a".into(), paused: false, started_clock: "20:00".into(), source_label: "Steam".into(), played_secs: 60.0 });
+    assert!(build(&inp).now.elsewhere.is_none());
+    inp.live = None;
+    inp.elsewhere_appid = Some("gone".into());
+    assert!(build(&inp).now.elsewhere.is_none());
+}
+
+#[test]
+fn coming_up_groups_by_month_then_later_then_undated_and_counts_the_filters() {
+    let mut inp = input();
+    let wish = |id: &str, days: Option<i64>| ViewGame { wishlist: true, release_in_days: days, pick_candidate: false, ..game(id, 0.0, 12.0) };
+    inp.games.push(wish("w1", Some(2)));
+    inp.games.push(wish("w2", Some(400)));
+    inp.games.push(wish("w3", None));
+    inp.dlc = vec![DlcIn { appid: "d1".into(), name: "Expansion".into(), parent_appid: "p1".into(), parent_name: "Parent".into(), release_in_days: 3 }];
+    let v = coming_up_view(&inp);
+    let shape: Vec<(String, Vec<&str>)> = v.months.iter().map(|m| (m.label.clone(), m.items.iter().map(|i| i.appid.as_str()).collect())).collect();
+    assert_eq!(shape.first().unwrap().1, ["w1", "d1"]);
+    assert!(shape.iter().any(|(l, ids)| l.starts_with("Later in") && ids == &["w2"]));
+    assert_eq!(shape.last().unwrap(), &("No date yet".to_string(), vec!["w3"]));
+    let labels: Vec<&str> = v.filters.iter().map(|f| f.label.as_str()).collect();
+    assert_eq!(labels, ["All 4", "Wishlist 3", "DLC 1"]);
+}

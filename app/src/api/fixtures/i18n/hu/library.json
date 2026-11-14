@@ -1,0 +1,2697 @@
+{
+  "title": "28 játék",
+  "sub": "Innen: GOG, Local és Steam.",
+  "total": 28,
+  "band": [
+    {
+      "key": "playing",
+      "label": "Játékban",
+      "colour_key": "playing",
+      "count": 7,
+      "share": 0.25,
+      "count_label": "7",
+      "share_label": "A könyvtár 25%-a"
+    },
+    {
+      "key": "queue",
+      "label": "Következők",
+      "colour_key": "queue",
+      "count": 5,
+      "share": 0.17857142857142858,
+      "count_label": "5",
+      "share_label": "A könyvtár 18%-a"
+    },
+    {
+      "key": "finished",
+      "label": "Befejezve",
+      "colour_key": "finished",
+      "count": 7,
+      "share": 0.25,
+      "count_label": "7",
+      "share_label": "A könyvtár 25%-a"
+    },
+    {
+      "key": "endless",
+      "label": "Végtelen",
+      "colour_key": "endless",
+      "count": 5,
+      "share": 0.17857142857142858,
+      "count_label": "5",
+      "share_label": "A könyvtár 18%-a"
+    },
+    {
+      "key": "aside",
+      "label": "Félretéve",
+      "colour_key": "aside",
+      "count": 2,
+      "share": 0.07142857142857142,
+      "count_label": "2",
+      "share_label": "A könyvtár 7%-a"
+    },
+    {
+      "key": "dropped",
+      "label": "Abbahagyva",
+      "colour_key": "dropped",
+      "count": 1,
+      "share": 0.03571428571428571,
+      "count_label": "1",
+      "share_label": "A könyvtár 4%-a"
+    },
+    {
+      "key": "never",
+      "label": "Nincs elkezdve",
+      "colour_key": "never",
+      "count": 6,
+      "share": 0.21428571428571427,
+      "count_label": "6",
+      "share_label": "A könyvtár 21%-a"
+    }
+  ],
+  "installed": {
+    "key": "installed",
+    "label": "Telepítve",
+    "colour_key": "installed",
+    "count": 8,
+    "share": 0.2857142857142857,
+    "count_label": "8",
+    "share_label": "A könyvtár 29%-a"
+  },
+  "phone": {
+    "key": "phone",
+    "label": "Ez a telefon",
+    "colour_key": "phone",
+    "count": 1,
+    "share": 0.03571428571428571,
+    "count_label": "1",
+    "share_label": "A könyvtár 4%-a"
+  },
+  "phone_elsewhere": "A telefonodon",
+  "tiles": [
+    {
+      "appid": "1030300",
+      "name": "Hollow Knight: Silksong",
+      "status": "playing",
+      "status_label": "Játékban",
+      "badge_label": "Élő",
+      "live": true,
+      "wishlist": false,
+      "hidden": false,
+      "installed": true,
+      "installed_label": "Telepítve · Steam",
+      "phone_play": false,
+      "not_game": false,
+      "hide_reason": null,
+      "kind_label": null,
+      "glow": {
+        "brightness": 1.08,
+        "saturate": 1.1,
+        "ring": "strong",
+        "pool": 1.0,
+        "pull": 1.0,
+        "moths": [
+          {
+            "duration_s": 2.6,
+            "delay_s": -0.0,
+            "reverse": false,
+            "size_px": 3.6,
+            "colour": "#ffd08c",
+            "flutter_s": 0.6
+          },
+          {
+            "duration_s": 3.4,
+            "delay_s": -1.1,
+            "reverse": true,
+            "size_px": 3.1,
+            "colour": "#c3aeff",
+            "flutter_s": 0.8
+          },
+          {
+            "duration_s": 4.2,
+            "delay_s": -2.2,
+            "reverse": false,
+            "size_px": 2.6,
+            "colour": "#ffb347",
+            "flutter_s": 1.0
+          }
+        ]
+      },
+      "up_next": 1,
+      "up_next_label": "#1",
+      "meta": "11.7h van hátra · 70%",
+      "sub": "Platformer · Action · Steam",
+      "played_hours": 27.3,
+      "percent": 70,
+      "time_bucket": "over_30",
+      "stores": [
+        "Steam"
+      ],
+      "genres": [
+        "Platformer",
+        "Action",
+        "Fantasy",
+        "Metroidvania"
+      ],
+      "features": [
+        "Controller Support",
+        "Single Player"
+      ],
+      "platforms": [
+        "Windows",
+        "Mac",
+        "Linux"
+      ],
+      "shelves": [
+        "Short evenings"
+      ],
+      "copies": 1,
+      "filter_keys": [
+        "all",
+        "playing",
+        "queue",
+        "installed"
+      ],
+      "search_text": "hollow knight: silksong platformer action fantasy metroidvania controller support single player steam játékban short evenings",
+      "ranks": {
+        "suggested": 0,
+        "recent": 0,
+        "least_left": 4,
+        "most_played": 8,
+        "a_to_z": 15,
+        "z_to_a": 17,
+        "installed": 2,
+        "release": null
+      }
+    },
+    {
+      "appid": "1205520",
+      "name": "Pentiment",
+      "status": "playing",
+      "status_label": "Játékban",
+      "badge_label": "Játékban",
+      "live": false,
+      "wishlist": false,
+      "hidden": false,
+      "installed": true,
+      "installed_label": "Telepítve · Steam",
+      "phone_play": false,
+      "not_game": false,
+      "hide_reason": null,
+      "kind_label": null,
+      "glow": {
+        "brightness": 0.9097999999999999,
+        "saturate": 0.878,
+        "ring": "strong",
+        "pool": 0.63,
+        "pull": 0.63,
+        "moths": [
+          {
+            "duration_s": 2.6,
+            "delay_s": -0.0,
+            "reverse": false,
+            "size_px": 3.6,
+            "colour": "#ffd08c",
+            "flutter_s": 0.6
+          },
+          {
+            "duration_s": 3.4,
+            "delay_s": -1.1,
+            "reverse": true,
+            "size_px": 3.1,
+            "colour": "#c3aeff",
+            "flutter_s": 0.8
+          }
+        ]
+      },
+      "up_next": 2,
+      "up_next_label": "#2",
+      "meta": "11.8h van hátra · 21%",
+      "sub": "Adventure · RPG · Steam",
+      "played_hours": 3.2,
+      "percent": 21,
+      "time_bucket": "15_to_30",
+      "stores": [
+        "Steam"
+      ],
+      "genres": [
+        "Adventure",
+        "RPG",
+        "Historical",
+        "Mystery",
+        "Point and Click"
+      ],
+      "features": [
+        "Single Player"
+      ],
+      "platforms": [
+        "Windows"
+      ],
+      "shelves": [],
+      "copies": 1,
+      "filter_keys": [
+        "all",
+        "playing",
+        "queue",
+        "installed"
+      ],
+      "search_text": "pentiment adventure rpg historical mystery point and click single player steam játékban",
+      "ranks": {
+        "suggested": 4,
+        "recent": 4,
+        "least_left": 5,
+        "most_played": 21,
+        "a_to_z": 21,
+        "z_to_a": 11,
+        "installed": 4,
+        "release": null
+      }
+    },
+    {
+      "appid": "632470",
+      "name": "Disco Elysium",
+      "status": "never",
+      "status_label": "Sosem játszottad",
+      "badge_label": "Sosem játszottad",
+      "live": false,
+      "wishlist": false,
+      "hidden": false,
+      "installed": false,
+      "installed_label": null,
+      "phone_play": false,
+      "not_game": false,
+      "hide_reason": null,
+      "kind_label": null,
+      "glow": {
+        "brightness": 0.6890000000000001,
+        "saturate": 0.59,
+        "ring": "none",
+        "pool": 0.0,
+        "pull": 0.15000000000000002,
+        "moths": []
+      },
+      "up_next": 3,
+      "up_next_label": "#3",
+      "meta": "Soha nem játszottál vele · ~24h",
+      "sub": "RPG · Mystery · Steam",
+      "played_hours": 0.0,
+      "percent": 0,
+      "time_bucket": "15_to_30",
+      "stores": [
+        "Steam"
+      ],
+      "genres": [
+        "RPG",
+        "Mystery",
+        "Drama"
+      ],
+      "features": [
+        "Achievements",
+        "Single Player"
+      ],
+      "platforms": [
+        "Windows",
+        "Mac"
+      ],
+      "shelves": [],
+      "copies": 1,
+      "filter_keys": [
+        "all",
+        "never",
+        "queue"
+      ],
+      "search_text": "disco elysium rpg mystery drama achievements single player steam sosem játszottad",
+      "ranks": {
+        "suggested": 13,
+        "recent": 23,
+        "least_left": 7,
+        "most_played": 23,
+        "a_to_z": 9,
+        "z_to_a": 23,
+        "installed": 16,
+        "release": null
+      }
+    },
+    {
+      "appid": "753640",
+      "name": "Outer Wilds",
+      "status": "playing",
+      "status_label": "Játékban",
+      "badge_label": "Játékban",
+      "live": false,
+      "wishlist": false,
+      "hidden": false,
+      "installed": true,
+      "installed_label": "Telepítve · Steam",
+      "phone_play": false,
+      "not_game": false,
+      "hide_reason": null,
+      "kind_label": null,
+      "glow": {
+        "brightness": 1.0248,
+        "saturate": 1.028,
+        "ring": "strong",
+        "pool": 0.88,
+        "pull": 0.88,
+        "moths": [
+          {
+            "duration_s": 2.6,
+            "delay_s": -0.0,
+            "reverse": false,
+            "size_px": 3.6,
+            "colour": "#ffd08c",
+            "flutter_s": 0.6
+          },
+          {
+            "duration_s": 3.4,
+            "delay_s": -1.1,
+            "reverse": true,
+            "size_px": 3.1,
+            "colour": "#c3aeff",
+            "flutter_s": 0.8
+          },
+          {
+            "duration_s": 4.2,
+            "delay_s": -2.2,
+            "reverse": false,
+            "size_px": 2.6,
+            "colour": "#ffb347",
+            "flutter_s": 1.0
+          }
+        ]
+      },
+      "up_next": 4,
+      "up_next_label": "#4",
+      "meta": "8.5h van hátra · 53%",
+      "sub": "Adventure · Indie · Steam",
+      "played_hours": 9.5,
+      "percent": 53,
+      "time_bucket": "15_to_30",
+      "stores": [
+        "Steam"
+      ],
+      "genres": [
+        "Adventure",
+        "Indie",
+        "Sci-Fi",
+        "Exploration",
+        "Space"
+      ],
+      "features": [
+        "Single Player"
+      ],
+      "platforms": [
+        "Windows"
+      ],
+      "shelves": [],
+      "copies": 1,
+      "filter_keys": [
+        "all",
+        "playing",
+        "queue",
+        "installed"
+      ],
+      "search_text": "outer wilds adventure indie sci-fi exploration space single player steam játékban",
+      "ranks": {
+        "suggested": 1,
+        "recent": 3,
+        "least_left": 3,
+        "most_played": 16,
+        "a_to_z": 20,
+        "z_to_a": 12,
+        "installed": 3,
+        "release": null
+      }
+    },
+    {
+      "appid": "1086940",
+      "name": "Baldur's Gate 3",
+      "status": "playing",
+      "status_label": "Játékban",
+      "badge_label": "Játékban",
+      "live": false,
+      "wishlist": false,
+      "hidden": false,
+      "installed": false,
+      "installed_label": null,
+      "phone_play": false,
+      "not_game": false,
+      "hide_reason": null,
+      "kind_label": null,
+      "glow": {
+        "brightness": 0.6867,
+        "saturate": 0.587,
+        "ring": "none",
+        "pool": 0.0,
+        "pull": 0.145,
+        "moths": []
+      },
+      "up_next": 5,
+      "up_next_label": "#5",
+      "meta": "49h van hátra · 55%",
+      "sub": "RPG · Strategy · Steam",
+      "played_hours": 61.0,
+      "percent": 55,
+      "time_bucket": "over_30",
+      "stores": [
+        "Steam"
+      ],
+      "genres": [
+        "RPG",
+        "Strategy"
+      ],
+      "features": [
+        "Single Player"
+      ],
+      "platforms": [
+        "Windows"
+      ],
+      "shelves": [],
+      "copies": 1,
+      "filter_keys": [
+        "all",
+        "playing",
+        "queue"
+      ],
+      "search_text": "baldur's gate 3 rpg strategy single player steam játékban",
+      "ranks": {
+        "suggested": 14,
+        "recent": 10,
+        "least_left": 11,
+        "most_played": 4,
+        "a_to_z": 2,
+        "z_to_a": 30,
+        "installed": 9,
+        "release": null
+      }
+    },
+    {
+      "appid": "2379780",
+      "name": "Balatro",
+      "status": "endless",
+      "status_label": "Végtelen",
+      "badge_label": "Végtelen",
+      "live": false,
+      "wishlist": false,
+      "hidden": false,
+      "installed": true,
+      "installed_label": "Telepítve · Steam",
+      "phone_play": false,
+      "not_game": false,
+      "hide_reason": null,
+      "kind_label": null,
+      "glow": {
+        "brightness": 0.9811,
+        "saturate": 0.9709999999999999,
+        "ring": "strong",
+        "pool": 0.7849999999999999,
+        "pull": 0.7849999999999999,
+        "moths": [
+          {
+            "duration_s": 2.6,
+            "delay_s": -0.0,
+            "reverse": false,
+            "size_px": 3.6,
+            "colour": "#ffd08c",
+            "flutter_s": 0.6
+          },
+          {
+            "duration_s": 3.4,
+            "delay_s": -1.1,
+            "reverse": true,
+            "size_px": 3.1,
+            "colour": "#c3aeff",
+            "flutter_s": 0.8
+          }
+        ]
+      },
+      "up_next": null,
+      "up_next_label": null,
+      "meta": "14h játszva",
+      "sub": "Roguelike · Card Game · Steam",
+      "played_hours": 14.0,
+      "percent": 100,
+      "time_bucket": null,
+      "stores": [
+        "Steam"
+      ],
+      "genres": [
+        "Roguelike",
+        "Card Game"
+      ],
+      "features": [
+        "Single Player"
+      ],
+      "platforms": [
+        "Windows"
+      ],
+      "shelves": [],
+      "copies": 1,
+      "filter_keys": [
+        "all",
+        "endless",
+        "installed"
+      ],
+      "search_text": "balatro roguelike card game single player steam végtelen",
+      "ranks": {
+        "suggested": 2,
+        "recent": 1,
+        "least_left": 16,
+        "most_played": 10,
+        "a_to_z": 1,
+        "z_to_a": 31,
+        "installed": 0,
+        "release": null
+      }
+    },
+    {
+      "appid": "1145360",
+      "name": "Hades",
+      "status": "finished",
+      "status_label": "Befejezve",
+      "badge_label": "Befejezve",
+      "live": false,
+      "wishlist": false,
+      "hidden": false,
+      "installed": true,
+      "installed_label": "Telepítve · GOG",
+      "phone_play": false,
+      "not_game": false,
+      "hide_reason": null,
+      "kind_label": null,
+      "glow": {
+        "brightness": 0.62,
+        "saturate": 0.5,
+        "ring": "none",
+        "pool": 0.0,
+        "pull": 0.0,
+        "moths": []
+      },
+      "up_next": null,
+      "up_next_label": null,
+      "meta": "Befejezve: 31.9h",
+      "sub": "Roguelike · Action · Steam, GOG",
+      "played_hours": 31.9,
+      "percent": 100,
+      "time_bucket": "15_to_30",
+      "stores": [
+        "Steam",
+        "GOG"
+      ],
+      "genres": [
+        "Roguelike",
+        "Action",
+        "Fantasy",
+        "Hack and Slash"
+      ],
+      "features": [
+        "Achievements",
+        "Controller Support",
+        "Single Player"
+      ],
+      "platforms": [
+        "Windows",
+        "Mac"
+      ],
+      "shelves": [
+        "Couch co-op"
+      ],
+      "copies": 2,
+      "filter_keys": [
+        "all",
+        "finished",
+        "installed"
+      ],
+      "search_text": "hades roguelike action fantasy hack and slash achievements controller support single player steam gog befejezve couch co-op",
+      "ranks": {
+        "suggested": 7,
+        "recent": 12,
+        "least_left": 20,
+        "most_played": 7,
+        "a_to_z": 11,
+        "z_to_a": 21,
+        "installed": 1,
+        "release": null
+      }
+    },
+    {
+      "appid": "588650",
+      "name": "Dead Cells",
+      "status": "dropped",
+      "status_label": "Abbahagyva",
+      "badge_label": "Abbahagyva",
+      "live": false,
+      "wishlist": false,
+      "hidden": false,
+      "installed": false,
+      "installed_label": null,
+      "phone_play": false,
+      "not_game": false,
+      "hide_reason": null,
+      "kind_label": null,
+      "glow": {
+        "brightness": 0.62,
+        "saturate": 0.5,
+        "ring": "none",
+        "pool": 0.0,
+        "pull": 0.0,
+        "moths": []
+      },
+      "up_next": null,
+      "up_next_label": null,
+      "meta": "Elhagyva: 12h",
+      "sub": "Roguelike · Action · Steam",
+      "played_hours": 12.0,
+      "percent": 40,
+      "time_bucket": "over_30",
+      "stores": [
+        "Steam"
+      ],
+      "genres": [
+        "Roguelike",
+        "Action"
+      ],
+      "features": [
+        "Achievements",
+        "Controller Support",
+        "Single Player"
+      ],
+      "platforms": [
+        "Windows",
+        "Mac"
+      ],
+      "shelves": [],
+      "copies": 1,
+      "filter_keys": [
+        "all",
+        "dropped"
+      ],
+      "search_text": "dead cells roguelike action achievements controller support single player steam abbahagyva",
+      "ranks": {
+        "suggested": 21,
+        "recent": 21,
+        "least_left": 18,
+        "most_played": 14,
+        "a_to_z": 7,
+        "z_to_a": 25,
+        "installed": 14,
+        "release": null
+      }
+    },
+    {
+      "appid": "413150",
+      "name": "Stardew Valley",
+      "status": "endless",
+      "status_label": "Végtelen",
+      "badge_label": "Végtelen",
+      "live": false,
+      "wishlist": false,
+      "hidden": false,
+      "installed": true,
+      "installed_label": "Telepítve · Steam",
+      "phone_play": false,
+      "not_game": false,
+      "hide_reason": null,
+      "kind_label": null,
+      "glow": {
+        "brightness": 0.7303999999999999,
+        "saturate": 0.644,
+        "ring": "none",
+        "pool": 0.0,
+        "pull": 0.24,
+        "moths": []
+      },
+      "up_next": null,
+      "up_next_label": null,
+      "meta": "160.7h játszva",
+      "sub": "Simulation · Indie · Steam",
+      "played_hours": 160.7,
+      "percent": 100,
+      "time_bucket": null,
+      "stores": [
+        "Steam"
+      ],
+      "genres": [
+        "Simulation",
+        "Indie",
+        "Sandbox"
+      ],
+      "features": [
+        "Co-op",
+        "Controller Support",
+        "Local Multiplayer",
+        "Multiplayer",
+        "Online Multiplayer",
+        "Remote Play Together",
+        "Single Player",
+        "Split Screen"
+      ],
+      "platforms": [
+        "Windows",
+        "Mac",
+        "Linux"
+      ],
+      "shelves": [],
+      "copies": 1,
+      "filter_keys": [
+        "all",
+        "endless",
+        "installed"
+      ],
+      "search_text": "stardew valley simulation indie sandbox co-op controller support local multiplayer multiplayer online multiplayer remote play together single player split screen steam végtelen",
+      "ranks": {
+        "suggested": 5,
+        "recent": 6,
+        "least_left": 30,
+        "most_played": 1,
+        "a_to_z": 28,
+        "z_to_a": 4,
+        "installed": 5,
+        "release": null
+      }
+    },
+    {
+      "appid": "646570",
+      "name": "Slay the Spire",
+      "status": "endless",
+      "status_label": "Végtelen",
+      "badge_label": "Végtelen",
+      "live": false,
+      "wishlist": false,
+      "hidden": false,
+      "installed": false,
+      "installed_label": null,
+      "phone_play": false,
+      "not_game": false,
+      "hide_reason": null,
+      "kind_label": null,
+      "glow": {
+        "brightness": 0.9121,
+        "saturate": 0.881,
+        "ring": "strong",
+        "pool": 0.635,
+        "pull": 0.635,
+        "moths": [
+          {
+            "duration_s": 2.6,
+            "delay_s": -0.0,
+            "reverse": false,
+            "size_px": 3.6,
+            "colour": "#ffd08c",
+            "flutter_s": 0.6
+          },
+          {
+            "duration_s": 3.4,
+            "delay_s": -1.1,
+            "reverse": true,
+            "size_px": 3.1,
+            "colour": "#c3aeff",
+            "flutter_s": 0.8
+          }
+        ]
+      },
+      "up_next": null,
+      "up_next_label": null,
+      "meta": "210h játszva",
+      "sub": "Roguelike · Card Game · Steam",
+      "played_hours": 210.0,
+      "percent": 100,
+      "time_bucket": null,
+      "stores": [
+        "Steam"
+      ],
+      "genres": [
+        "Roguelike",
+        "Card Game",
+        "Fantasy",
+        "Turn-Based Strategy"
+      ],
+      "features": [
+        "Controller Support",
+        "Single Player"
+      ],
+      "platforms": [
+        "Windows",
+        "Mac",
+        "Linux"
+      ],
+      "shelves": [
+        "Couch co-op"
+      ],
+      "copies": 1,
+      "filter_keys": [
+        "all",
+        "endless"
+      ],
+      "search_text": "slay the spire roguelike card game fantasy turn-based strategy controller support single player steam végtelen couch co-op",
+      "ranks": {
+        "suggested": 10,
+        "recent": 5,
+        "least_left": 28,
+        "most_played": 0,
+        "a_to_z": 26,
+        "z_to_a": 6,
+        "installed": 29,
+        "release": null
+      }
+    },
+    {
+      "appid": "504230",
+      "name": "Celeste",
+      "status": "aside",
+      "status_label": "Félretéve",
+      "badge_label": "Félretéve",
+      "live": false,
+      "wishlist": false,
+      "hidden": false,
+      "installed": false,
+      "installed_label": null,
+      "phone_play": false,
+      "not_game": false,
+      "hide_reason": null,
+      "kind_label": null,
+      "glow": {
+        "brightness": 0.62,
+        "saturate": 0.5,
+        "ring": "none",
+        "pool": 0.0,
+        "pull": 0.0,
+        "moths": []
+      },
+      "up_next": null,
+      "up_next_label": null,
+      "meta": "Félretéve: 8h",
+      "sub": "Platformer · Indie · Steam",
+      "played_hours": 8.0,
+      "percent": 89,
+      "time_bucket": "5_to_15",
+      "stores": [
+        "Steam"
+      ],
+      "genres": [
+        "Platformer",
+        "Indie"
+      ],
+      "features": [
+        "Single Player"
+      ],
+      "platforms": [
+        "Windows"
+      ],
+      "shelves": [],
+      "copies": 1,
+      "filter_keys": [
+        "all",
+        "aside"
+      ],
+      "search_text": "celeste platformer indie single player steam félretéve",
+      "ranks": {
+        "suggested": 17,
+        "recent": 15,
+        "least_left": 0,
+        "most_played": 18,
+        "a_to_z": 3,
+        "z_to_a": 29,
+        "installed": 10,
+        "release": null
+      }
+    },
+    {
+      "appid": "367520",
+      "name": "Hollow Knight",
+      "status": "finished",
+      "status_label": "Befejezve",
+      "badge_label": "Befejezve",
+      "live": false,
+      "wishlist": false,
+      "hidden": false,
+      "installed": false,
+      "installed_label": null,
+      "phone_play": false,
+      "not_game": false,
+      "hide_reason": null,
+      "kind_label": null,
+      "glow": {
+        "brightness": 0.62,
+        "saturate": 0.5,
+        "ring": "none",
+        "pool": 0.0,
+        "pull": 0.0,
+        "moths": []
+      },
+      "up_next": null,
+      "up_next_label": null,
+      "meta": "Befejezve: 41h",
+      "sub": "Platformer · Action · Steam",
+      "played_hours": 41.0,
+      "percent": 100,
+      "time_bucket": "over_30",
+      "stores": [
+        "Steam"
+      ],
+      "genres": [
+        "Platformer",
+        "Action"
+      ],
+      "features": [
+        "Single Player"
+      ],
+      "platforms": [
+        "Windows"
+      ],
+      "shelves": [],
+      "copies": 1,
+      "filter_keys": [
+        "all",
+        "finished"
+      ],
+      "search_text": "hollow knight platformer action single player steam befejezve",
+      "ranks": {
+        "suggested": 24,
+        "recent": 19,
+        "least_left": 23,
+        "most_played": 6,
+        "a_to_z": 14,
+        "z_to_a": 18,
+        "installed": 20,
+        "release": null
+      }
+    },
+    {
+      "appid": "1245620",
+      "name": "Elden Ring",
+      "status": "never",
+      "status_label": "Sosem játszottad",
+      "badge_label": "Sosem játszottad",
+      "live": false,
+      "wishlist": false,
+      "hidden": false,
+      "installed": false,
+      "installed_label": null,
+      "phone_play": false,
+      "not_game": false,
+      "hide_reason": null,
+      "kind_label": null,
+      "glow": {
+        "brightness": 0.62,
+        "saturate": 0.5,
+        "ring": "none",
+        "pool": 0.0,
+        "pull": 0.0,
+        "moths": []
+      },
+      "up_next": null,
+      "up_next_label": null,
+      "meta": "Soha nem játszottál vele · ~60h",
+      "sub": "Action · RPG · Steam",
+      "played_hours": 0.0,
+      "percent": 0,
+      "time_bucket": "over_30",
+      "stores": [
+        "Steam"
+      ],
+      "genres": [
+        "Action",
+        "RPG"
+      ],
+      "features": [
+        "Single Player"
+      ],
+      "platforms": [
+        "Windows"
+      ],
+      "shelves": [],
+      "copies": 1,
+      "filter_keys": [
+        "all",
+        "never"
+      ],
+      "search_text": "elden ring action rpg single player steam sosem játszottad",
+      "ranks": {
+        "suggested": 22,
+        "recent": 24,
+        "least_left": 13,
+        "most_played": 24,
+        "a_to_z": 10,
+        "z_to_a": 22,
+        "installed": 17,
+        "release": null
+      }
+    },
+    {
+      "appid": "1091500",
+      "name": "Cyberpunk 2077",
+      "status": "never",
+      "status_label": "Sosem játszottad",
+      "badge_label": "Sosem játszottad",
+      "live": false,
+      "wishlist": false,
+      "hidden": false,
+      "installed": false,
+      "installed_label": null,
+      "phone_play": false,
+      "not_game": false,
+      "hide_reason": null,
+      "kind_label": null,
+      "glow": {
+        "brightness": 0.62,
+        "saturate": 0.5,
+        "ring": "none",
+        "pool": 0.0,
+        "pull": 0.0,
+        "moths": []
+      },
+      "up_next": null,
+      "up_next_label": null,
+      "meta": "Soha nem játszottál vele · ~51h",
+      "sub": "Action · RPG · Steam",
+      "played_hours": 0.0,
+      "percent": 0,
+      "time_bucket": "over_30",
+      "stores": [
+        "Steam"
+      ],
+      "genres": [
+        "Action",
+        "RPG"
+      ],
+      "features": [
+        "Single Player"
+      ],
+      "platforms": [
+        "Windows"
+      ],
+      "shelves": [],
+      "copies": 1,
+      "filter_keys": [
+        "all",
+        "never"
+      ],
+      "search_text": "cyberpunk 2077 action rpg single player steam sosem játszottad",
+      "ranks": {
+        "suggested": 19,
+        "recent": 22,
+        "least_left": 12,
+        "most_played": 22,
+        "a_to_z": 5,
+        "z_to_a": 27,
+        "installed": 12,
+        "release": null
+      }
+    },
+    {
+      "appid": "814380",
+      "name": "Sekiro: Shadows Die Twice",
+      "status": "never",
+      "status_label": "Sosem játszottad",
+      "badge_label": "Sosem játszottad",
+      "live": false,
+      "wishlist": false,
+      "hidden": false,
+      "installed": false,
+      "installed_label": null,
+      "phone_play": false,
+      "not_game": false,
+      "hide_reason": null,
+      "kind_label": null,
+      "glow": {
+        "brightness": 0.62,
+        "saturate": 0.5,
+        "ring": "none",
+        "pool": 0.0,
+        "pull": 0.0,
+        "moths": []
+      },
+      "up_next": null,
+      "up_next_label": null,
+      "meta": "Soha nem játszottál vele · ~32h",
+      "sub": "Action · Steam",
+      "played_hours": 0.0,
+      "percent": 0,
+      "time_bucket": "over_30",
+      "stores": [
+        "Steam"
+      ],
+      "genres": [
+        "Action"
+      ],
+      "features": [
+        "Single Player"
+      ],
+      "platforms": [
+        "Windows"
+      ],
+      "shelves": [],
+      "copies": 1,
+      "filter_keys": [
+        "all",
+        "never"
+      ],
+      "search_text": "sekiro: shadows die twice action single player steam sosem játszottad",
+      "ranks": {
+        "suggested": 31,
+        "recent": 31,
+        "least_left": 9,
+        "most_played": 31,
+        "a_to_z": 25,
+        "z_to_a": 7,
+        "installed": 28,
+        "release": null
+      }
+    },
+    {
+      "appid": "1244090",
+      "name": "Sea of Stars",
+      "status": "never",
+      "status_label": "Sosem játszottad",
+      "badge_label": "Sosem játszottad",
+      "live": false,
+      "wishlist": false,
+      "hidden": false,
+      "installed": false,
+      "installed_label": null,
+      "phone_play": false,
+      "not_game": false,
+      "hide_reason": null,
+      "kind_label": null,
+      "glow": {
+        "brightness": 0.62,
+        "saturate": 0.5,
+        "ring": "none",
+        "pool": 0.0,
+        "pull": 0.0,
+        "moths": []
+      },
+      "up_next": null,
+      "up_next_label": null,
+      "meta": "Soha nem játszottál vele · ~30h",
+      "sub": "RPG · Indie · Steam",
+      "played_hours": 0.0,
+      "percent": 0,
+      "time_bucket": "over_30",
+      "stores": [
+        "Steam"
+      ],
+      "genres": [
+        "RPG",
+        "Indie"
+      ],
+      "features": [
+        "Single Player"
+      ],
+      "platforms": [
+        "Windows"
+      ],
+      "shelves": [],
+      "copies": 1,
+      "filter_keys": [
+        "all",
+        "never"
+      ],
+      "search_text": "sea of stars rpg indie single player steam sosem játszottad",
+      "ranks": {
+        "suggested": 30,
+        "recent": 30,
+        "least_left": 8,
+        "most_played": 30,
+        "a_to_z": 24,
+        "z_to_a": 8,
+        "installed": 27,
+        "release": null
+      }
+    },
+    {
+      "appid": "1627720",
+      "name": "Lies of P",
+      "status": "never",
+      "status_label": "Sosem játszottad",
+      "badge_label": "Sosem játszottad",
+      "live": false,
+      "wishlist": false,
+      "hidden": false,
+      "installed": false,
+      "installed_label": null,
+      "phone_play": false,
+      "not_game": false,
+      "hide_reason": null,
+      "kind_label": null,
+      "glow": {
+        "brightness": 0.62,
+        "saturate": 0.5,
+        "ring": "none",
+        "pool": 0.0,
+        "pull": 0.0,
+        "moths": []
+      },
+      "up_next": null,
+      "up_next_label": null,
+      "meta": "Soha nem játszottál vele · ~35h",
+      "sub": "Action · RPG · Steam",
+      "played_hours": 0.0,
+      "percent": 0,
+      "time_bucket": "over_30",
+      "stores": [
+        "Steam"
+      ],
+      "genres": [
+        "Action",
+        "RPG"
+      ],
+      "features": [
+        "Single Player"
+      ],
+      "platforms": [
+        "Windows"
+      ],
+      "shelves": [],
+      "copies": 1,
+      "filter_keys": [
+        "all",
+        "never"
+      ],
+      "search_text": "lies of p action rpg single player steam sosem játszottad",
+      "ranks": {
+        "suggested": 26,
+        "recent": 27,
+        "least_left": 10,
+        "most_played": 27,
+        "a_to_z": 17,
+        "z_to_a": 15,
+        "installed": 22,
+        "release": null
+      }
+    },
+    {
+      "appid": "553420",
+      "name": "Tunic",
+      "status": "playing",
+      "status_label": "Játékban",
+      "badge_label": "Játékban",
+      "live": false,
+      "wishlist": false,
+      "hidden": false,
+      "installed": true,
+      "installed_label": "Telepítve · Heroic",
+      "phone_play": false,
+      "not_game": false,
+      "hide_reason": null,
+      "kind_label": null,
+      "glow": {
+        "brightness": 0.6890000000000001,
+        "saturate": 0.59,
+        "ring": "none",
+        "pool": 0.0,
+        "pull": 0.15000000000000002,
+        "moths": []
+      },
+      "up_next": null,
+      "up_next_label": null,
+      "meta": "1.9h van hátra · 86%",
+      "sub": "Adventure · Indie · Steam",
+      "played_hours": 12.1,
+      "percent": 86,
+      "time_bucket": "5_to_15",
+      "stores": [
+        "Steam"
+      ],
+      "genres": [
+        "Adventure",
+        "Indie"
+      ],
+      "features": [
+        "Single Player"
+      ],
+      "platforms": [
+        "Windows"
+      ],
+      "shelves": [],
+      "copies": 1,
+      "filter_keys": [
+        "all",
+        "playing",
+        "installed"
+      ],
+      "search_text": "tunic adventure indie single player steam játékban",
+      "ranks": {
+        "suggested": 6,
+        "recent": 8,
+        "least_left": 1,
+        "most_played": 13,
+        "a_to_z": 31,
+        "z_to_a": 1,
+        "installed": 6,
+        "release": null
+      }
+    },
+    {
+      "appid": "1497440",
+      "name": "Cocoon",
+      "status": "finished",
+      "status_label": "Befejezve",
+      "badge_label": "Befejezve",
+      "live": false,
+      "wishlist": false,
+      "hidden": false,
+      "installed": false,
+      "installed_label": null,
+      "phone_play": false,
+      "not_game": false,
+      "hide_reason": null,
+      "kind_label": null,
+      "glow": {
+        "brightness": 0.62,
+        "saturate": 0.5,
+        "ring": "none",
+        "pool": 0.0,
+        "pull": 0.0,
+        "moths": []
+      },
+      "up_next": null,
+      "up_next_label": null,
+      "meta": "Befejezve: 5.4h",
+      "sub": "Adventure · Puzzle · Steam",
+      "played_hours": 5.4,
+      "percent": 100,
+      "time_bucket": "5_to_15",
+      "stores": [
+        "Steam"
+      ],
+      "genres": [
+        "Adventure",
+        "Puzzle"
+      ],
+      "features": [
+        "Single Player"
+      ],
+      "platforms": [
+        "Windows"
+      ],
+      "shelves": [],
+      "copies": 1,
+      "filter_keys": [
+        "all",
+        "finished"
+      ],
+      "search_text": "cocoon adventure puzzle single player steam befejezve",
+      "ranks": {
+        "suggested": 18,
+        "recent": 14,
+        "least_left": 17,
+        "most_played": 20,
+        "a_to_z": 4,
+        "z_to_a": 28,
+        "installed": 11,
+        "release": null
+      }
+    },
+    {
+      "appid": "813230",
+      "name": "Animal Well",
+      "status": "finished",
+      "status_label": "Befejezve",
+      "badge_label": "Befejezve",
+      "live": false,
+      "wishlist": false,
+      "hidden": false,
+      "installed": false,
+      "installed_label": null,
+      "phone_play": false,
+      "not_game": false,
+      "hide_reason": null,
+      "kind_label": null,
+      "glow": {
+        "brightness": 0.62,
+        "saturate": 0.5,
+        "ring": "none",
+        "pool": 0.0,
+        "pull": 0.0,
+        "moths": []
+      },
+      "up_next": null,
+      "up_next_label": null,
+      "meta": "Befejezve: 7.5h",
+      "sub": "Adventure · Puzzle · Steam",
+      "played_hours": 7.5,
+      "percent": 100,
+      "time_bucket": "5_to_15",
+      "stores": [
+        "Steam"
+      ],
+      "genres": [
+        "Adventure",
+        "Puzzle"
+      ],
+      "features": [
+        "Single Player"
+      ],
+      "platforms": [
+        "Windows"
+      ],
+      "shelves": [],
+      "copies": 1,
+      "filter_keys": [
+        "all",
+        "finished"
+      ],
+      "search_text": "animal well adventure puzzle single player steam befejezve",
+      "ranks": {
+        "suggested": 16,
+        "recent": 17,
+        "least_left": 15,
+        "most_played": 19,
+        "a_to_z": 0,
+        "z_to_a": 32,
+        "installed": 8,
+        "release": null
+      }
+    },
+    {
+      "appid": "1868140",
+      "name": "Dave the Diver",
+      "status": "aside",
+      "status_label": "Félretéve",
+      "badge_label": "Félretéve",
+      "live": false,
+      "wishlist": false,
+      "hidden": false,
+      "installed": false,
+      "installed_label": null,
+      "phone_play": false,
+      "not_game": false,
+      "hide_reason": null,
+      "kind_label": null,
+      "glow": {
+        "brightness": 0.62,
+        "saturate": 0.5,
+        "ring": "none",
+        "pool": 0.0,
+        "pull": 0.0,
+        "moths": []
+      },
+      "up_next": null,
+      "up_next_label": null,
+      "meta": "Félretéve: 14h",
+      "sub": "Adventure · Simulation · Steam, Local",
+      "played_hours": 14.0,
+      "percent": 70,
+      "time_bucket": "15_to_30",
+      "stores": [
+        "Steam",
+        "Local"
+      ],
+      "genres": [
+        "Adventure",
+        "Simulation"
+      ],
+      "features": [
+        "Single Player"
+      ],
+      "platforms": [
+        "Windows"
+      ],
+      "shelves": [],
+      "copies": 2,
+      "filter_keys": [
+        "all",
+        "aside"
+      ],
+      "search_text": "dave the diver adventure simulation single player steam local félretéve",
+      "ranks": {
+        "suggested": 20,
+        "recent": 13,
+        "least_left": 2,
+        "most_played": 11,
+        "a_to_z": 6,
+        "z_to_a": 26,
+        "installed": 13,
+        "release": null
+      }
+    },
+    {
+      "appid": "1809540",
+      "name": "Nine Sols",
+      "status": "playing",
+      "status_label": "Játékban",
+      "badge_label": "Játékban",
+      "live": false,
+      "wishlist": false,
+      "hidden": false,
+      "installed": false,
+      "installed_label": null,
+      "phone_play": false,
+      "not_game": false,
+      "hide_reason": null,
+      "kind_label": null,
+      "glow": {
+        "brightness": 0.62,
+        "saturate": 0.5,
+        "ring": "none",
+        "pool": 0.0,
+        "pull": 0.0,
+        "moths": []
+      },
+      "up_next": null,
+      "up_next_label": null,
+      "meta": "17h van hátra · 47%",
+      "sub": "Action · Platformer · Steam",
+      "played_hours": 15.0,
+      "percent": 47,
+      "time_bucket": "over_30",
+      "stores": [
+        "Steam"
+      ],
+      "genres": [
+        "Action",
+        "Platformer"
+      ],
+      "features": [
+        "Single Player"
+      ],
+      "platforms": [
+        "Windows"
+      ],
+      "shelves": [],
+      "copies": 1,
+      "filter_keys": [
+        "all",
+        "playing"
+      ],
+      "search_text": "nine sols action platformer single player steam játékban",
+      "ranks": {
+        "suggested": 28,
+        "recent": 11,
+        "least_left": 6,
+        "most_played": 9,
+        "a_to_z": 19,
+        "z_to_a": 13,
+        "installed": 24,
+        "release": null
+      }
+    },
+    {
+      "appid": "292030",
+      "name": "The Witcher 3: Wild Hunt",
+      "status": "playing",
+      "status_label": "Játékban",
+      "badge_label": "Játékban",
+      "live": false,
+      "wishlist": false,
+      "hidden": false,
+      "installed": false,
+      "installed_label": null,
+      "phone_play": false,
+      "not_game": false,
+      "hide_reason": null,
+      "kind_label": null,
+      "glow": {
+        "brightness": 0.7028,
+        "saturate": 0.608,
+        "ring": "none",
+        "pool": 0.0,
+        "pull": 0.18000000000000002,
+        "moths": []
+      },
+      "up_next": null,
+      "up_next_label": null,
+      "meta": "105.1h van hátra · 30%",
+      "sub": "RPG · Steam",
+      "played_hours": 44.9,
+      "percent": 30,
+      "time_bucket": "over_30",
+      "stores": [
+        "Steam"
+      ],
+      "genres": [
+        "RPG"
+      ],
+      "features": [
+        "Single Player"
+      ],
+      "platforms": [
+        "Windows"
+      ],
+      "shelves": [],
+      "copies": 1,
+      "filter_keys": [
+        "all",
+        "playing"
+      ],
+      "search_text": "the witcher 3: wild hunt rpg single player steam játékban",
+      "ranks": {
+        "suggested": 12,
+        "recent": 7,
+        "least_left": 14,
+        "most_played": 5,
+        "a_to_z": 30,
+        "z_to_a": 2,
+        "installed": 32,
+        "release": null
+      }
+    },
+    {
+      "appid": "548430",
+      "name": "Deep Rock Galactic",
+      "status": "endless",
+      "status_label": "Végtelen",
+      "badge_label": "Végtelen",
+      "live": false,
+      "wishlist": false,
+      "hidden": false,
+      "installed": false,
+      "installed_label": null,
+      "phone_play": false,
+      "not_game": false,
+      "hide_reason": null,
+      "kind_label": null,
+      "glow": {
+        "brightness": 0.6545,
+        "saturate": 0.545,
+        "ring": "none",
+        "pool": 0.0,
+        "pull": 0.07499999999999998,
+        "moths": []
+      },
+      "up_next": null,
+      "up_next_label": null,
+      "meta": "142.5h játszva",
+      "sub": "Action · Sci-Fi · Steam",
+      "played_hours": 142.5,
+      "percent": 100,
+      "time_bucket": null,
+      "stores": [
+        "Steam"
+      ],
+      "genres": [
+        "Action",
+        "Sci-Fi",
+        "Shooter"
+      ],
+      "features": [
+        "Co-op",
+        "Controller Support",
+        "Mod Support",
+        "Multiplayer",
+        "Online Multiplayer",
+        "Single Player"
+      ],
+      "platforms": [
+        "Windows"
+      ],
+      "shelves": [],
+      "copies": 1,
+      "filter_keys": [
+        "all",
+        "endless"
+      ],
+      "search_text": "deep rock galactic action sci-fi shooter co-op controller support mod support multiplayer online multiplayer single player steam végtelen",
+      "ranks": {
+        "suggested": 15,
+        "recent": 9,
+        "least_left": 19,
+        "most_played": 2,
+        "a_to_z": 8,
+        "z_to_a": 24,
+        "installed": 15,
+        "release": null
+      }
+    },
+    {
+      "appid": "653530",
+      "name": "Return of the Obra Dinn",
+      "status": "finished",
+      "status_label": "Befejezve",
+      "badge_label": "Befejezve",
+      "live": false,
+      "wishlist": false,
+      "hidden": false,
+      "installed": false,
+      "installed_label": null,
+      "phone_play": false,
+      "not_game": false,
+      "hide_reason": null,
+      "kind_label": null,
+      "glow": {
+        "brightness": 0.62,
+        "saturate": 0.5,
+        "ring": "none",
+        "pool": 0.0,
+        "pull": 0.0,
+        "moths": []
+      },
+      "up_next": null,
+      "up_next_label": null,
+      "meta": "Befejezve: 8.2h",
+      "sub": "Puzzle · Adventure · Steam",
+      "played_hours": 8.2,
+      "percent": 100,
+      "time_bucket": "5_to_15",
+      "stores": [
+        "Steam"
+      ],
+      "genres": [
+        "Puzzle",
+        "Adventure"
+      ],
+      "features": [
+        "Single Player"
+      ],
+      "platforms": [
+        "Windows"
+      ],
+      "shelves": [],
+      "copies": 1,
+      "filter_keys": [
+        "all",
+        "finished"
+      ],
+      "search_text": "return of the obra dinn puzzle adventure single player steam befejezve",
+      "ranks": {
+        "suggested": 29,
+        "recent": 20,
+        "least_left": 27,
+        "most_played": 17,
+        "a_to_z": 23,
+        "z_to_a": 9,
+        "installed": 26,
+        "release": null
+      }
+    },
+    {
+      "appid": "local:zenless-zone-zero",
+      "name": "Zenless Zone Zero",
+      "status": "endless",
+      "status_label": "Végtelen",
+      "badge_label": "Végtelen",
+      "live": false,
+      "wishlist": false,
+      "hidden": false,
+      "installed": true,
+      "installed_label": "Telepítve · Added by hand",
+      "phone_play": true,
+      "not_game": false,
+      "hide_reason": null,
+      "kind_label": null,
+      "glow": {
+        "brightness": 0.9742,
+        "saturate": 0.962,
+        "ring": "strong",
+        "pool": 0.77,
+        "pull": 0.77,
+        "moths": [
+          {
+            "duration_s": 2.6,
+            "delay_s": -0.0,
+            "reverse": false,
+            "size_px": 3.6,
+            "colour": "#ffd08c",
+            "flutter_s": 0.6
+          },
+          {
+            "duration_s": 3.4,
+            "delay_s": -1.1,
+            "reverse": true,
+            "size_px": 3.1,
+            "colour": "#c3aeff",
+            "flutter_s": 0.8
+          }
+        ]
+      },
+      "up_next": null,
+      "up_next_label": null,
+      "meta": "Phone + PC · 120h",
+      "sub": "Action · Gacha · Local",
+      "played_hours": 120.0,
+      "percent": 100,
+      "time_bucket": null,
+      "stores": [
+        "Local"
+      ],
+      "genres": [
+        "Action",
+        "Gacha"
+      ],
+      "features": [],
+      "platforms": [],
+      "shelves": [],
+      "copies": 1,
+      "filter_keys": [
+        "all",
+        "endless",
+        "installed",
+        "phone"
+      ],
+      "search_text": "zenless zone zero action gacha local végtelen",
+      "ranks": {
+        "suggested": 3,
+        "recent": 2,
+        "least_left": 32,
+        "most_played": 3,
+        "a_to_z": 32,
+        "z_to_a": 0,
+        "installed": 7,
+        "release": null
+      }
+    },
+    {
+      "appid": "1092790",
+      "name": "Inscryption",
+      "status": "finished",
+      "status_label": "Befejezve",
+      "badge_label": "Befejezve",
+      "live": false,
+      "wishlist": false,
+      "hidden": false,
+      "installed": false,
+      "installed_label": null,
+      "phone_play": false,
+      "not_game": false,
+      "hide_reason": null,
+      "kind_label": null,
+      "glow": {
+        "brightness": 0.62,
+        "saturate": 0.5,
+        "ring": "none",
+        "pool": 0.0,
+        "pull": 0.0,
+        "moths": []
+      },
+      "up_next": null,
+      "up_next_label": null,
+      "meta": "Befejezve: 14h",
+      "sub": "Roguelike · Card Game · Steam",
+      "played_hours": 14.0,
+      "percent": 100,
+      "time_bucket": "5_to_15",
+      "stores": [
+        "Steam"
+      ],
+      "genres": [
+        "Roguelike",
+        "Card Game"
+      ],
+      "features": [
+        "Single Player"
+      ],
+      "platforms": [
+        "Windows"
+      ],
+      "shelves": [],
+      "copies": 1,
+      "filter_keys": [
+        "all",
+        "finished"
+      ],
+      "search_text": "inscryption roguelike card game single player steam befejezve",
+      "ranks": {
+        "suggested": 25,
+        "recent": 16,
+        "least_left": 24,
+        "most_played": 12,
+        "a_to_z": 16,
+        "z_to_a": 16,
+        "installed": 21,
+        "release": null
+      }
+    },
+    {
+      "appid": "1677770",
+      "name": "The Case of the Golden Idol",
+      "status": "finished",
+      "status_label": "Befejezve",
+      "badge_label": "Befejezve",
+      "live": false,
+      "wishlist": false,
+      "hidden": false,
+      "installed": false,
+      "installed_label": null,
+      "phone_play": false,
+      "not_game": false,
+      "hide_reason": null,
+      "kind_label": null,
+      "glow": {
+        "brightness": 0.62,
+        "saturate": 0.5,
+        "ring": "none",
+        "pool": 0.0,
+        "pull": 0.0,
+        "moths": []
+      },
+      "up_next": null,
+      "up_next_label": null,
+      "meta": "Befejezve: 9.8h",
+      "sub": "Puzzle · Adventure · Steam",
+      "played_hours": 9.8,
+      "percent": 100,
+      "time_bucket": "5_to_15",
+      "stores": [
+        "Steam"
+      ],
+      "genres": [
+        "Puzzle",
+        "Adventure"
+      ],
+      "features": [
+        "Single Player"
+      ],
+      "platforms": [
+        "Windows"
+      ],
+      "shelves": [],
+      "copies": 1,
+      "filter_keys": [
+        "all",
+        "finished"
+      ],
+      "search_text": "the case of the golden idol puzzle adventure single player steam befejezve",
+      "ranks": {
+        "suggested": 32,
+        "recent": 18,
+        "least_left": 31,
+        "most_played": 15,
+        "a_to_z": 29,
+        "z_to_a": 3,
+        "installed": 31,
+        "release": null
+      }
+    },
+    {
+      "appid": "1145350",
+      "name": "Hades II",
+      "status": "wishlist",
+      "status_label": "Kívánságlista",
+      "badge_label": "Már kapható",
+      "live": false,
+      "wishlist": true,
+      "hidden": false,
+      "installed": false,
+      "installed_label": null,
+      "phone_play": false,
+      "not_game": false,
+      "hide_reason": null,
+      "kind_label": null,
+      "glow": {
+        "brightness": 1.034,
+        "saturate": 1.04,
+        "ring": "strong",
+        "pool": 0.9,
+        "pull": 0.9,
+        "moths": [
+          {
+            "duration_s": 2.6,
+            "delay_s": -0.0,
+            "reverse": false,
+            "size_px": 3.6,
+            "colour": "#ffd08c",
+            "flutter_s": 0.6
+          },
+          {
+            "duration_s": 3.4,
+            "delay_s": -1.1,
+            "reverse": true,
+            "size_px": 3.1,
+            "colour": "#c3aeff",
+            "flutter_s": 0.8
+          },
+          {
+            "duration_s": 4.2,
+            "delay_s": -2.2,
+            "reverse": false,
+            "size_px": 2.6,
+            "colour": "#ffb347",
+            "flutter_s": 1.0
+          }
+        ]
+      },
+      "up_next": null,
+      "up_next_label": null,
+      "meta": "Már megjelent · 82% egyezés",
+      "sub": "Roguelike · Action · Steam",
+      "played_hours": 0.0,
+      "percent": 0,
+      "time_bucket": null,
+      "stores": [
+        "Steam"
+      ],
+      "genres": [
+        "Roguelike",
+        "Action"
+      ],
+      "features": [
+        "Single Player"
+      ],
+      "platforms": [
+        "Windows"
+      ],
+      "shelves": [],
+      "copies": 1,
+      "filter_keys": [
+        "wish"
+      ],
+      "search_text": "hades ii roguelike action single player steam kívánságlista",
+      "ranks": {
+        "suggested": 8,
+        "recent": 25,
+        "least_left": 21,
+        "most_played": 25,
+        "a_to_z": 12,
+        "z_to_a": 20,
+        "installed": 18,
+        "release": 0
+      }
+    },
+    {
+      "appid": "2868840",
+      "name": "Slay the Spire 2",
+      "status": "wishlist",
+      "status_label": "Kívánságlista",
+      "badge_label": "Megjelenés: okt. 14.",
+      "live": false,
+      "wishlist": true,
+      "hidden": false,
+      "installed": false,
+      "installed_label": null,
+      "phone_play": false,
+      "not_game": false,
+      "hide_reason": null,
+      "kind_label": null,
+      "glow": {
+        "brightness": 0.9217600000000001,
+        "saturate": 0.8936000000000001,
+        "ring": "strong",
+        "pool": 0.6560000000000001,
+        "pull": 0.6560000000000001,
+        "moths": [
+          {
+            "duration_s": 2.6,
+            "delay_s": -0.0,
+            "reverse": false,
+            "size_px": 3.6,
+            "colour": "#ffd08c",
+            "flutter_s": 0.6
+          },
+          {
+            "duration_s": 3.4,
+            "delay_s": -1.1,
+            "reverse": true,
+            "size_px": 3.1,
+            "colour": "#c3aeff",
+            "flutter_s": 0.8
+          }
+        ]
+      },
+      "up_next": null,
+      "up_next_label": null,
+      "meta": "Megjelenés: okt. 14. · 18 nap múlva",
+      "sub": "Roguelike · Card Game · Steam",
+      "played_hours": 0.0,
+      "percent": null,
+      "time_bucket": null,
+      "stores": [
+        "Steam"
+      ],
+      "genres": [
+        "Roguelike",
+        "Card Game"
+      ],
+      "features": [
+        "Single Player"
+      ],
+      "platforms": [
+        "Windows"
+      ],
+      "shelves": [],
+      "copies": 1,
+      "filter_keys": [
+        "wish"
+      ],
+      "search_text": "slay the spire 2 roguelike card game single player steam kívánságlista",
+      "ranks": {
+        "suggested": 9,
+        "recent": 32,
+        "least_left": 29,
+        "most_played": 32,
+        "a_to_z": 27,
+        "z_to_a": 5,
+        "installed": 30,
+        "release": 1
+      }
+    },
+    {
+      "appid": "1663850",
+      "name": "Replaced",
+      "status": "wishlist",
+      "status_label": "Kívánságlista",
+      "badge_label": "Megjelenés: okt. 30.",
+      "live": false,
+      "wishlist": true,
+      "hidden": false,
+      "installed": false,
+      "installed_label": null,
+      "phone_play": false,
+      "not_game": false,
+      "hide_reason": null,
+      "kind_label": null,
+      "glow": {
+        "brightness": 0.86288,
+        "saturate": 0.8168,
+        "ring": "soft",
+        "pool": 0.5279999999999999,
+        "pull": 0.5279999999999999,
+        "moths": [
+          {
+            "duration_s": 2.6,
+            "delay_s": -0.0,
+            "reverse": false,
+            "size_px": 3.6,
+            "colour": "#ffd08c",
+            "flutter_s": 0.6
+          }
+        ]
+      },
+      "up_next": null,
+      "up_next_label": null,
+      "meta": "Megjelenés: okt. 30. · 34 nap múlva",
+      "sub": "Platformer · Action · Steam",
+      "played_hours": 0.0,
+      "percent": 0,
+      "time_bucket": null,
+      "stores": [
+        "Steam"
+      ],
+      "genres": [
+        "Platformer",
+        "Action"
+      ],
+      "features": [
+        "Single Player"
+      ],
+      "platforms": [
+        "Windows"
+      ],
+      "shelves": [],
+      "copies": 1,
+      "filter_keys": [
+        "wish"
+      ],
+      "search_text": "replaced platformer action single player steam kívánságlista",
+      "ranks": {
+        "suggested": 11,
+        "recent": 29,
+        "least_left": 26,
+        "most_played": 29,
+        "a_to_z": 22,
+        "z_to_a": 10,
+        "installed": 25,
+        "release": 2
+      }
+    },
+    {
+      "appid": "1250410",
+      "name": "Microsoft Flight Simulator",
+      "status": "never",
+      "status_label": "Sosem játszottad",
+      "badge_label": "Sosem játszottad",
+      "live": false,
+      "wishlist": false,
+      "hidden": true,
+      "installed": false,
+      "installed_label": null,
+      "phone_play": false,
+      "not_game": false,
+      "hide_reason": "dont_want",
+      "kind_label": null,
+      "glow": {
+        "brightness": 0.62,
+        "saturate": 0.5,
+        "ring": "none",
+        "pool": 0.0,
+        "pull": 0.0,
+        "moths": []
+      },
+      "up_next": null,
+      "up_next_label": null,
+      "meta": "Sosem játszottad",
+      "sub": "Simulation · Steam",
+      "played_hours": 0.0,
+      "percent": null,
+      "time_bucket": null,
+      "stores": [
+        "Steam"
+      ],
+      "genres": [
+        "Simulation"
+      ],
+      "features": [
+        "Single Player"
+      ],
+      "platforms": [
+        "Windows"
+      ],
+      "shelves": [],
+      "copies": 1,
+      "filter_keys": [
+        "hidden"
+      ],
+      "search_text": "microsoft flight simulator simulation single player steam sosem játszottad",
+      "ranks": {
+        "suggested": 27,
+        "recent": 28,
+        "least_left": 25,
+        "most_played": 28,
+        "a_to_z": 18,
+        "z_to_a": 14,
+        "installed": 23,
+        "release": null
+      }
+    },
+    {
+      "appid": "1145361",
+      "name": "Hades Soundtrack",
+      "status": "never",
+      "status_label": "Sosem játszottad",
+      "badge_label": "Soundtrack",
+      "live": false,
+      "wishlist": false,
+      "hidden": false,
+      "installed": false,
+      "installed_label": null,
+      "phone_play": false,
+      "not_game": true,
+      "hide_reason": "not_a_game",
+      "kind_label": "Soundtrack",
+      "glow": {
+        "brightness": 0.62,
+        "saturate": 0.5,
+        "ring": "none",
+        "pool": 0.0,
+        "pull": 0.0,
+        "moths": []
+      },
+      "up_next": null,
+      "up_next_label": null,
+      "meta": "Nem számít játéknak",
+      "sub": "Soundtrack · Steam",
+      "played_hours": 0.0,
+      "percent": null,
+      "time_bucket": null,
+      "stores": [
+        "Steam"
+      ],
+      "genres": [],
+      "features": [
+        "Single Player"
+      ],
+      "platforms": [
+        "Windows"
+      ],
+      "shelves": [],
+      "copies": 1,
+      "filter_keys": [
+        "notgame"
+      ],
+      "search_text": "hades soundtrack single player steam sosem játszottad soundtrack",
+      "ranks": {
+        "suggested": 23,
+        "recent": 26,
+        "least_left": 22,
+        "most_played": 26,
+        "a_to_z": 13,
+        "z_to_a": 19,
+        "installed": 19,
+        "release": null
+      }
+    }
+  ],
+  "filters": {
+    "statuses": [
+      {
+        "key": "all",
+        "label": "Mind",
+        "count": 28,
+        "count_label": "28"
+      },
+      {
+        "key": "installed",
+        "label": "Telepítve",
+        "count": 8,
+        "count_label": "8"
+      },
+      {
+        "key": "playing",
+        "label": "Játékban",
+        "count": 7,
+        "count_label": "7"
+      },
+      {
+        "key": "queue",
+        "label": "Következők",
+        "count": 5,
+        "count_label": "5"
+      },
+      {
+        "key": "endless",
+        "label": "Végtelen",
+        "count": 5,
+        "count_label": "5"
+      },
+      {
+        "key": "never",
+        "label": "Sosem játszottad",
+        "count": 6,
+        "count_label": "6"
+      },
+      {
+        "key": "finished",
+        "label": "Befejezve",
+        "count": 7,
+        "count_label": "7"
+      },
+      {
+        "key": "aside",
+        "label": "Félretéve",
+        "count": 2,
+        "count_label": "2"
+      },
+      {
+        "key": "dropped",
+        "label": "Abbahagyva",
+        "count": 1,
+        "count_label": "1"
+      },
+      {
+        "key": "wish",
+        "label": "Kívánságlista",
+        "count": 3,
+        "count_label": "3"
+      },
+      {
+        "key": "hidden",
+        "label": "Rejtve",
+        "count": 1,
+        "count_label": "1"
+      },
+      {
+        "key": "notgame",
+        "label": "Nem játékok",
+        "count": 1,
+        "count_label": "1"
+      }
+    ],
+    "shelves": [
+      {
+        "value": "Couch co-op",
+        "label": "Couch co-op",
+        "count": 2
+      },
+      {
+        "value": "Short evenings",
+        "label": "Short evenings",
+        "count": 1
+      },
+      {
+        "value": "Someday",
+        "label": "Someday",
+        "count": 0
+      }
+    ],
+    "time_for_you": [
+      {
+        "bucket": null,
+        "label": "Bármilyen hossz",
+        "count": 28
+      },
+      {
+        "bucket": "under_5",
+        "label": "5 óra alatt",
+        "count": 0
+      },
+      {
+        "bucket": "5_to_15",
+        "label": "5–15 óra",
+        "count": 7
+      },
+      {
+        "bucket": "15_to_30",
+        "label": "15–30 óra",
+        "count": 5
+      },
+      {
+        "bucket": "over_30",
+        "label": "30 óra felett",
+        "count": 11
+      }
+    ],
+    "stores": [
+      {
+        "value": "GOG",
+        "label": "GOG",
+        "count": 1
+      },
+      {
+        "value": "Local",
+        "label": "Local",
+        "count": 2
+      },
+      {
+        "value": "Steam",
+        "label": "Steam",
+        "count": 27
+      }
+    ],
+    "platforms": [
+      {
+        "value": "Windows",
+        "label": "Windows",
+        "count": 27
+      },
+      {
+        "value": "Mac",
+        "label": "Mac",
+        "count": 6
+      },
+      {
+        "value": "Linux",
+        "label": "Linux",
+        "count": 3
+      }
+    ],
+    "genres": [
+      {
+        "value": "Action",
+        "label": "Action",
+        "count": 11
+      },
+      {
+        "value": "Adventure",
+        "label": "Adventure",
+        "count": 8
+      },
+      {
+        "value": "Card Game",
+        "label": "Card Game",
+        "count": 3
+      },
+      {
+        "value": "Drama",
+        "label": "Drama",
+        "count": 1
+      },
+      {
+        "value": "Exploration",
+        "label": "Exploration",
+        "count": 1
+      },
+      {
+        "value": "Fantasy",
+        "label": "Fantasy",
+        "count": 3
+      },
+      {
+        "value": "Gacha",
+        "label": "Gacha",
+        "count": 1
+      },
+      {
+        "value": "Hack and Slash",
+        "label": "Hack and Slash",
+        "count": 1
+      },
+      {
+        "value": "Historical",
+        "label": "Historical",
+        "count": 1
+      },
+      {
+        "value": "Indie",
+        "label": "Indie",
+        "count": 5
+      },
+      {
+        "value": "Metroidvania",
+        "label": "Metroidvania",
+        "count": 1
+      },
+      {
+        "value": "Mystery",
+        "label": "Mystery",
+        "count": 2
+      },
+      {
+        "value": "Platformer",
+        "label": "Platformer",
+        "count": 4
+      },
+      {
+        "value": "Point and Click",
+        "label": "Point and Click",
+        "count": 1
+      },
+      {
+        "value": "Puzzle",
+        "label": "Puzzle",
+        "count": 4
+      },
+      {
+        "value": "RPG",
+        "label": "RPG",
+        "count": 8
+      },
+      {
+        "value": "Roguelike",
+        "label": "Roguelike",
+        "count": 5
+      },
+      {
+        "value": "Sandbox",
+        "label": "Sandbox",
+        "count": 1
+      },
+      {
+        "value": "Sci-Fi",
+        "label": "Sci-Fi",
+        "count": 2
+      },
+      {
+        "value": "Shooter",
+        "label": "Shooter",
+        "count": 1
+      },
+      {
+        "value": "Simulation",
+        "label": "Simulation",
+        "count": 2
+      },
+      {
+        "value": "Space",
+        "label": "Space",
+        "count": 1
+      },
+      {
+        "value": "Strategy",
+        "label": "Strategy",
+        "count": 1
+      },
+      {
+        "value": "Turn-Based Strategy",
+        "label": "Turn-Based Strategy",
+        "count": 1
+      }
+    ],
+    "features": [
+      {
+        "value": "Achievements",
+        "label": "Achievements",
+        "count": 3
+      },
+      {
+        "value": "Co-op",
+        "label": "Co-op",
+        "count": 2
+      },
+      {
+        "value": "Controller Support",
+        "label": "Controller Support",
+        "count": 6
+      },
+      {
+        "value": "Local Multiplayer",
+        "label": "Local Multiplayer",
+        "count": 1
+      },
+      {
+        "value": "Mod Support",
+        "label": "Mod Support",
+        "count": 1
+      },
+      {
+        "value": "Multiplayer",
+        "label": "Multiplayer",
+        "count": 2
+      },
+      {
+        "value": "Online Multiplayer",
+        "label": "Online Multiplayer",
+        "count": 2
+      },
+      {
+        "value": "Remote Play Together",
+        "label": "Remote Play Together",
+        "count": 1
+      },
+      {
+        "value": "Single Player",
+        "label": "Single Player",
+        "count": 27
+      },
+      {
+        "value": "Split Screen",
+        "label": "Split Screen",
+        "count": 1
+      }
+    ]
+  },
+  "sorts": [
+    {
+      "key": "suggested",
+      "label": "Először javasolt"
+    },
+    {
+      "key": "installed",
+      "label": "Először telepítve"
+    },
+    {
+      "key": "recent",
+      "label": "Nemrég játszott"
+    },
+    {
+      "key": "least_left",
+      "label": "Legkevesebb hátralévő idő"
+    },
+    {
+      "key": "most_played",
+      "label": "Legtöbbet játszott"
+    },
+    {
+      "key": "a_to_z",
+      "label": "A–Z"
+    },
+    {
+      "key": "z_to_a",
+      "label": "Z–A"
+    }
+  ],
+  "texts": {
+    "search_placeholder": "Játék, műfaj, áruház, állapot vagy polc",
+    "match_one": "{n} találat",
+    "match_many": "{n} találat",
+    "empty_filtered": "Semmi nem egyezik. Próbálj másik szűrőt, vagy",
+    "empty_title": "A könyvtárad üres",
+    "empty_body": "Csatlakoztasd az áruházaidat a számítógépeden, és itt megjelennek. Vagy add hozzá a játékot, amivel most játszol.",
+    "add_game": "Játék hozzáadása",
+    "clear_all": "mind törlése",
+    "footer": "Az időket a HowLongToBeat adja.",
+    "footer_wishlist": "A megjelenési dátumok a Steamtől jönnek. Kapcsold be az értesítéseket a játék kártyáján.",
+    "coming_up": "Összes közelgő megtekintése",
+    "shelf_hint": "Jelölj ki játékokat a rácsban, hogy polcra tedd őket.",
+    "not_games_note": "A Moth a hangsávokat, DLC-ket, eszközöket és motorokat kívül tartja a játékaidon. Nyiss meg egyet, és válaszd a Ez egy játék gombot, ha idetartozik.",
+    "new_shelf_placeholder": "Új polc"
+  }
+}

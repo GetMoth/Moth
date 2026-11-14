@@ -1,0 +1,33 @@
+files/__pycache__/
+files/.venv/
+files/config.json
+files/data/
+.repowise/
+files/.obsidian/
+files/.trash/
+.direnv/
+
+# nix build output symlink
+result
+result-*
+
+# Playwright MCP screenshots and logs
+.playwright-mcp/
+
+# Delete account and data safety backups
+files/moth-backup-*/
+
+# Dev data root (debug builds), see src-tauri/README.md "Install paths"
+/.dev-app/
+src-tauri/google_client.json
+
+.wrangler/
+.dev.vars
+.dev.vars.*
+.env
+.env.*
+
+# ts-rs export lands in app/src/bindings only (see .cargo/config.toml)
+/bindings/
+moth-core/bindings/
+src-tauri/bindings/

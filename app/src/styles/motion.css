@@ -1,0 +1,36 @@
+:root {
+  --m-fast: 120ms;
+  --m-med: 200ms;
+  --m-slow: 280ms;
+  --m-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@keyframes mScreen { from { opacity: 0; transform: translateY(6px); } }
+@keyframes mFade { from { opacity: 0; } }
+@keyframes mPanel { from { opacity: 0; transform: translateY(8px); } }
+@keyframes mPop { from { opacity: 0; transform: translateY(-4px); } }
+
+.tn, .lb, .yr, .st-page, .lbtv { animation: mScreen var(--m-slow) var(--m-ease) both; }
+.yr-tab .pg > [data-panel] { animation: mPanel var(--m-slow) var(--m-ease) both; }
+.yr-tab .pg > [data-panel]:nth-child(2) { animation-delay: 30ms; }
+.yr-tab .pg > [data-panel]:nth-child(3) { animation-delay: 60ms; }
+.yr-tab .pg > [data-panel]:nth-child(4) { animation-delay: 90ms; }
+.yr-tab .pg > [data-panel]:nth-child(n + 5) { animation-delay: 120ms; }
+.st-group { animation: mFade var(--m-med) ease-out; }
+.lb-grid, .lb-list { animation: mFade var(--m-med) ease-out; }
+.lb-side-slot { animation: mFade var(--m-med) ease-out; }
+.yr-chart-body:not([hidden]) { animation: mFade var(--m-med) ease-out; }
+.cd-pop, .pn-about, .cd-rl-options, .cd-rl-moved { animation: mPop var(--m-med) var(--m-ease); }
+
+.btn { transition: background var(--m-fast) ease, color var(--m-fast) ease, box-shadow var(--m-fast) ease, transform var(--m-fast) ease, opacity var(--m-fast) ease; }
+.btn:active:not(:disabled) { transform: scale(0.98); }
+.cd-slots button, .pad-day, .cd-rl-option, .cd-pop-row, .seg-opt, .m-nav-item, .lb-check, .st-link { transition: background var(--m-fast) ease, color var(--m-fast) ease, box-shadow var(--m-fast) ease; }
+.yr-wk-bar, .yr-bar, .yp-bar i, .tn-wk-bar { transition: height var(--m-slow) var(--m-ease), background var(--m-med) ease; }
+
+.m-exit, .m-exit * { pointer-events: none !important; animation: none !important; transition: none !important; }
+
+:root[data-perf="lite"] :is(.tn, .lb, .yr, .st-page, .lbtv, .yr-tab .pg > [data-panel], .st-group, .lb-grid, .lb-list, .lb-side-slot, .yr-chart-body, .cd-pop, .pn-about, .cd-rl-options, .cd-rl-moved) { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  :is(.tn, .lb, .yr, .st-page, .lbtv, .yr-tab .pg > [data-panel], .st-group, .lb-grid, .lb-list, .lb-side-slot, .yr-chart-body, .cd-pop, .pn-about, .cd-rl-options, .cd-rl-moved) { animation: none; }
+  .btn:active:not(:disabled) { transform: none; }
+}

@@ -1,0 +1,161 @@
+{
+  "heading": "Braucht deine Entscheidung",
+  "intro": "Zwei Geräte haben denselben Moment aufgezeichnet. Wähle, was bleibt.",
+  "done": "Fertig. Beide Geräte bekommen das.",
+  "empty": "Nichts braucht deine Entscheidung.",
+  "rows": [
+    {
+      "key": "da:9|db:14|dc:2",
+      "title": "Sitzung · Hollow Knight · 17. Okt, 20:00",
+      "covers": [
+        "367520"
+      ],
+      "sides": [
+        {
+          "event_id": "da:9",
+          "device": "Mira's PC",
+          "appid": "367520",
+          "game": "Hollow Knight",
+          "length": "1 h"
+        },
+        {
+          "event_id": "db:14",
+          "device": "Mira's phone",
+          "appid": "367520",
+          "game": "Hollow Knight",
+          "length": "1 h"
+        },
+        {
+          "event_id": "dc:2",
+          "device": "Steam Deck",
+          "appid": "367520",
+          "game": "Hollow Knight",
+          "length": "58 min"
+        }
+      ],
+      "chip": "Vorschlag: beide behalten",
+      "suggest_merge": false,
+      "diff": "Mira's PC meldet 1 h, Mira's phone meldet 1 h, Steam Deck meldet 58 min.",
+      "keeps": "Beim Zusammenführen bleibt 1 h von Mira's PC erhalten, die anderen beiden entfallen.",
+      "can_merge": true,
+      "merge_label": "Alle zu einer zusammenführen",
+      "keep_label": "Alle behalten",
+      "remove": null,
+      "offline": null
+    },
+    {
+      "key": "da:8|db:13",
+      "title": "Sitzung · 16. Okt, 19:30",
+      "covers": [
+        "2379780",
+        "504230"
+      ],
+      "sides": [
+        {
+          "event_id": "da:8",
+          "device": "Mira's PC",
+          "appid": "2379780",
+          "game": "Balatro",
+          "length": "45 min"
+        },
+        {
+          "event_id": "db:13",
+          "device": "Mira's phone",
+          "appid": "504230",
+          "game": "Celeste",
+          "length": "50 min"
+        }
+      ],
+      "chip": null,
+      "suggest_merge": false,
+      "diff": "Mira's PC meldet Balatro, Mira's phone meldet Celeste.",
+      "keeps": "Verschiedene Spiele lassen sich nicht zusammenführen.",
+      "can_merge": false,
+      "merge_label": "Zu einer Sitzung zusammenführen",
+      "keep_label": "Beide behalten",
+      "remove": {
+        "label": "Eine entfernen",
+        "title": "Welche Sitzung entfernen?",
+        "note": "Falls jemand anderes auf einem dieser Geräte gespielt hat, entferne seine Sitzung. Sie wird auf jedem Gerät gelöscht.",
+        "options": [
+          {
+            "event_id": "da:8",
+            "device": "Mira's PC",
+            "text": "Balatro · 45 min"
+          },
+          {
+            "event_id": "db:13",
+            "device": "Mira's phone",
+            "text": "Celeste · 50 min"
+          }
+        ]
+      },
+      "offline": null
+    },
+    {
+      "key": "da:7|db:12",
+      "title": "Sitzung · Silksong · 15. Okt, 21:00",
+      "covers": [
+        "1030300"
+      ],
+      "sides": [
+        {
+          "event_id": "da:7",
+          "device": "Mira's PC",
+          "appid": "1030300",
+          "game": "Silksong",
+          "length": "40 min"
+        },
+        {
+          "event_id": "db:12",
+          "device": "Mira's phone",
+          "appid": "1030300",
+          "game": "Silksong",
+          "length": "2 h 10 min"
+        }
+      ],
+      "chip": "Vorschlag: beide behalten",
+      "suggest_merge": false,
+      "diff": "Mira's PC meldet 40 min, Mira's phone meldet 2 h 10 min.",
+      "keeps": "Beim Zusammenführen bleibt 40 min von Mira's PC erhalten.",
+      "can_merge": true,
+      "merge_label": "Zu einer Sitzung zusammenführen",
+      "keep_label": "Beide behalten",
+      "remove": null,
+      "offline": null
+    },
+    {
+      "key": "da:4|db:9",
+      "title": "Sitzung · Hades · 14. Okt, 21:02",
+      "covers": [
+        "1145360"
+      ],
+      "sides": [
+        {
+          "event_id": "da:4",
+          "device": "Mira's PC",
+          "appid": "1145360",
+          "game": "Hades",
+          "length": "1 h 20 min"
+        },
+        {
+          "event_id": "db:9",
+          "device": "Mira's phone",
+          "appid": "1145360",
+          "game": "Hades",
+          "length": "1 h 5 min"
+        }
+      ],
+      "chip": "Vorschlag: beide behalten",
+      "suggest_merge": false,
+      "diff": "Mira's PC meldet 1 h 20 min, Mira's phone meldet 1 h 5 min.",
+      "keeps": "Beim Zusammenführen bleibt 1 h 20 min von Mira's PC erhalten.",
+      "can_merge": true,
+      "merge_label": "Zu einer Sitzung zusammenführen",
+      "keep_label": "Beide behalten",
+      "remove": null,
+      "offline": null
+    }
+  ],
+  "merge_all": null
+}

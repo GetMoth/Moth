@@ -1,0 +1,135 @@
+use std::collections::HashMap;
+
+use rusqlite::Connection;
+use sysinfo::{Pid, System};
+
+use moth_core::process_match::{resolve_running_matches, ProcessList};
+
+use crate::repo;
+
+pub fn running_processes(sys: &System) -> ProcessList {
+    ProcessList::from_pairs(sys.processes().iter().map(|(pid, proc)| {
+        let cmd: Vec<String> = proc.cmd().iter().map(|s| s.to_string_lossy().to_string()).collect();
+        let cmdline = if cmd.is_empty() { proc.name().to_string_lossy().to_string() } else { cmd.join(" ") };
+        (pid.as_u32() as i32, cmdline)
+    }))
+}
+
+pub fn own_user(sys: &System) -> Option<sysinfo::Uid> {
+    sysinfo::get_current_pid().ok().and_then(|pid| sys.process(pid)).and_then(|p| p.user_id()).cloned()
+}
+
+pub fn is_other_account(own: &Option<sysinfo::Uid>, proc: &sysinfo::Process) -> bool {
+    matches!((own, proc.user_id()), (Some(me), Some(owner)) if me != owner)
+}
+
+/// The processes the watcher may count as play: this account's own, and, when the person switched on
+/// "Also track games run by other accounts" or added the game's folder from a question, other accounts' too.
+pub fn trackable_processes(sys: &System, track_other_accounts: bool, trusted_dirs: &[String]) -> ProcessList {
+    let own = own_user(sys);
+    ProcessList::from_pairs(sys.processes().iter().filter_map(|(pid, proc)| {
+        let cmd: Vec<String> = proc.cmd().iter().map(|s| s.to_string_lossy().to_string()).collect();
+        let cmdline = if cmd.is_empty() { proc.name().to_string_lossy().to_string() } else { cmd.join(" ") };
+        let theirs = is_other_account(&own, proc);
+        (!theirs || track_other_accounts || moth_core::process_match::inside_any_dir(&cmdline, trusted_dirs)).then_some((pid.as_u32() as i32, cmdline))
+    }))
+}
+
+pub(super) fn focused_appid(sys: &System, win_pid: i32, pid_appid: &HashMap<i32, String>) -> Option<String> {
+    let mut pid = Pid::from_u32(win_pid as u32);
+    for _ in 0..25 {
+        if let Some(appid) = pid_appid.get(&(pid.as_u32() as i32)) {
+            return Some(appid.clone());
+        }
+        pid = sys.process(pid)?.parent()?;
+        if pid.as_u32() == 1 {
+            break;
+        }
+    }
+    None
+}
+
+pub(super) fn process_cpu_and_parents(sys: &System) -> (HashMap<i32, f32>, HashMap<i32, i32>) {
+    let mut cpu = HashMap::new();
+    let mut parents = HashMap::new();
+    for (pid, proc) in sys.processes() {
+        let id = pid.as_u32() as i32;
+        cpu.insert(id, proc.cpu_usage());
+        if let Some(parent) = proc.parent() {
+            parents.insert(id, parent.as_u32() as i32);
+        }
+    }
+    (cpu, parents)
+}
+
+/// What the watcher reads from each process: its command line and program (read again every pass: a program can exec into the game and keep its pid), its
+/// parent and CPU. No threads: they were 60% of the entries, doubled every game's CPU in the
+/// tie-break, and made each refresh about ten times slower (src-tauri/README.md "Watcher scan").
+fn process_refresh() -> sysinfo::ProcessRefreshKind {
+    sysinfo::ProcessRefreshKind::nothing().with_cmd(sysinfo::UpdateKind::Always).with_exe(sysinfo::UpdateKind::Always).with_user(sysinfo::UpdateKind::OnlyIfNotSet).with_cpu().without_tasks()
+}
+
+pub fn refresh_processes(sys: &mut System) {
+    sys.refresh_processes_specifics(sysinfo::ProcessesToUpdate::All, true, process_refresh());
+}
+
+/// The programs the watcher matches by name: each game's registered executable and, for emulated
+/// games, the game file an emulator's command line names (Phase 14e). The emulator files are rows of
+/// `emu_games`, written when a folder is added or refreshed, so reading them costs one query per
+/// poll and never walks a game folder.
+pub(super) fn with_emulator_files(conn: &Connection, mut exe_paths: HashMap<String, String>) -> anyhow::Result<HashMap<String, String>> {
+    exe_paths.extend(crate::emulators::files(conn)?);
+    Ok(exe_paths)
+}
+
+/// Tracked games running now by name or folder, whether or not "Detect games" is on.
+pub(super) fn matched_games(conn: &Connection, sys: &System) -> anyhow::Result<HashMap<String, String>> {
+    let processes = running_processes(sys);
+    let exe_paths = with_emulator_files(conn, repo::load_exe_paths(conn)?)?;
+    Ok(resolve_running_matches(&exe_paths, &repo::load_game_dirs(conn)?, &processes))
+}
+
+#[cfg(test)]
+mod tests {
+    use moth_core::process_match::with_launched_pids;
+
+    use super::*;
+    use crate::watch::test_support::{emu_db, running_for};
+
+    #[test]
+    fn a_retroarch_started_outside_moth_is_recorded_as_the_game_whose_file_it_names() {
+        let conn = emu_db();
+        let found = running_for(&conn, &["retroarch -L /usr/lib/libretro/snes9x_libretro.so /roms/snes/Chrono Trigger (USA).sfc", "firefox"]);
+        assert_eq!(found, ["local:chrono"]);
+    }
+
+    #[test]
+    fn an_emulator_naming_a_file_outside_the_game_folders_matches_nothing() {
+        let conn = emu_db();
+        assert!(running_for(&conn, &["retroarch -L core.so /home/me/Downloads/Unknown Game.sfc", "retroarch"]).is_empty());
+        assert!(running_for(&conn, &["retroarch -L core.so /roms/snes/Chrono Trigger (Japan).sfc"]).is_empty(), "another file of the same name stem is another game");
+    }
+
+    #[test]
+    fn two_emulators_running_two_games_are_both_found() {
+        let conn = emu_db();
+        let found = running_for(&conn, &["retroarch -L snes9x.so /roms/snes/Chrono Trigger (USA).sfc", "mupen64plus --fullscreen /roms/n64/Super Mario 64 (USA).z64"]);
+        assert_eq!(found, ["local:chrono", "local:mario"]);
+    }
+
+    #[test]
+    fn emulator_files_do_not_hide_unrecognized_programs_from_the_pending_list() {
+        let conn = emu_db();
+        let registered = repo::load_exe_paths(&conn).unwrap();
+        let merged = with_emulator_files(&conn, registered.clone()).unwrap();
+        assert_eq!(merged.len(), 2);
+        assert!(registered.is_empty(), "known folders come from registered executables only");
+    }
+
+    #[test]
+    fn focus_on_a_launched_games_window_process_is_attributed_to_it() {
+        let pid_appid = with_launched_pids(HashMap::new(), [(std::process::id() as i32, "gog:1".to_string())].into());
+        let sys = System::new_all();
+        assert_eq!(focused_appid(&sys, std::process::id() as i32, &pid_appid).as_deref(), Some("gog:1"));
+    }
+}

@@ -1,0 +1,373 @@
+//! One store connector's state and the words its row and inbox item use (v22 request 08). Plain
+//! data in, plain data out: the caller passes how long ago the last good sync was, so the same
+//! row reads "Refreshed just now" and then "Last refreshed 3 h ago" without a clock in here.
+//! Rationale in src-tauri/README.md, "Connector rows".
+
+use serde::Serialize;
+
+use crate::error_catalog::{classify, CatalogKind, Source};
+use crate::game_card::Tone;
+use crate::i18n::{self, tr, tr_plural, tr_with, Lang};
+
+/// A refresh older than this reads "Last refreshed" and offers a quiet Refresh.
+pub const STALE_AFTER_SECS: i64 = 3600;
+/// A failing sync whose last good run is older than this is "keeps failing" and reaches the inbox.
+pub const KEEPS_FAILING_AFTER_SECS: i64 = 24 * 3600;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[cfg_attr(any(test, feature = "ts"), derive(ts_rs::TS), ts(export))]
+#[serde(rename_all = "snake_case")]
+pub enum ConnectorState {
+    NotConnected,
+    Connecting,
+    Connected,
+    Syncing,
+    LastSynced,
+    Failed,
+    KeepsFailing,
+    LoginExpired,
+    KeyringLocked,
+    TurnedOffByUser,
+    TurnedOffRemote,
+}
+
+/// What the caller knows about one connector.
+#[derive(Debug, Clone, Default)]
+pub struct StateIn {
+    pub name: String,
+    pub connected: bool,
+    /// A sign-in window or paste is open.
+    pub connecting: bool,
+    pub syncing: bool,
+    /// Games done and games in total while a sync runs, when the store gives a total.
+    pub progress: Option<(u32, u32)>,
+    pub games: u32,
+    /// Seconds since the last good sync; none when it never synced.
+    pub last_sync_secs: Option<i64>,
+    pub last_error: Option<String>,
+    /// The keyring holding the sign-in is locked.
+    pub locked: bool,
+    pub off_by_user: bool,
+    /// The update manifest turned this source off for everyone.
+    pub off_by_moth: bool,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[cfg_attr(any(test, feature = "ts"), derive(ts_rs::TS), ts(export))]
+#[serde(rename_all = "snake_case")]
+pub enum LineActionKind {
+    Connect,
+    Cancel,
+    Retry,
+    TryAgain,
+    Reconnect,
+}
+
+#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+#[cfg_attr(any(test, feature = "ts"), derive(ts_rs::TS), ts(export))]
+pub struct LineAction {
+    pub kind: LineActionKind,
+    pub label: String,
+}
+
+/// The "Why?" popover on a source Moth turned off.
+#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+#[cfg_attr(any(test, feature = "ts"), derive(ts_rs::TS), ts(export))]
+pub struct WhyCopy {
+    pub button: String,
+    pub title: String,
+    pub body: String,
+}
+
+/// The inbox item a state earns: login expired, keyring locked, or failing for over a day.
+#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+#[cfg_attr(any(test, feature = "ts"), derive(ts_rs::TS), ts(export))]
+pub struct LineInbox {
+    pub title: String,
+    pub sub: String,
+    pub action: LineAction,
+}
+
+#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+#[cfg_attr(any(test, feature = "ts"), derive(ts_rs::TS), ts(export))]
+pub struct ConnectorLine {
+    pub state: ConnectorState,
+    /// Phosphor icon name (without `ph-`) beside the line; none for a plain "Not connected".
+    pub icon: Option<String>,
+    pub tone: Tone,
+    pub text: String,
+    /// The state's own button: Connect, Cancel, Retry, Try again or Reconnect.
+    pub action: Option<LineAction>,
+    /// The quiet Sync now beside a line that is over an hour old.
+    pub sync_now: bool,
+    pub why: Option<WhyCopy>,
+    pub inbox: Option<LineInbox>,
+}
+
+/// "just now", "20 min ago", "3 h ago", "2 days ago".
+pub fn relative_age(lang: Lang, secs: i64) -> String {
+    let secs = secs.max(0);
+    if secs < 90 {
+        tr(lang, "just now")
+    } else if secs < 3600 {
+        tr_with(lang, "{} min ago", &[&((secs + 30) / 60).to_string()])
+    } else if secs < 86_400 {
+        tr_with(lang, "{} h ago", &[&(secs / 3600).to_string()])
+    } else {
+        tr_plural(lang, secs / 86_400, "{} day ago", "{} days ago")
+    }
+}
+
+fn login_expired(error: &str) -> bool {
+    classify(error, Source::Store) == Some(CatalogKind::StoreLoginExpired)
+}
+
+pub fn derive(i: &StateIn) -> ConnectorState {
+    use ConnectorState as S;
+    if i.off_by_moth {
+        return S::TurnedOffRemote;
+    }
+    if i.off_by_user {
+        return S::TurnedOffByUser;
+    }
+    if i.locked {
+        return S::KeyringLocked;
+    }
+    if i.connecting {
+        return S::Connecting;
+    }
+    if !i.connected {
+        return if i.last_error.is_some() { S::Failed } else { S::NotConnected };
+    }
+    if i.syncing {
+        return S::Syncing;
+    }
+    if let Some(err) = &i.last_error {
+        if login_expired(err) {
+            return S::LoginExpired;
+        }
+        return if i.last_sync_secs.is_some_and(|s| s >= KEEPS_FAILING_AFTER_SECS) { S::KeepsFailing } else { S::Failed };
+    }
+    if i.last_sync_secs.is_some_and(|s| s >= STALE_AFTER_SECS) { S::LastSynced } else { S::Connected }
+}
+
+pub(crate) fn plural_grouped(lang: Lang, n: i64, one: &str, other: &str) -> String {
+    let text = tr_plural(lang, n, one, other);
+    if n.abs() < 1000 {
+        return text;
+    }
+    text.replacen(&n.to_string(), &i18n::group(lang, n), 1)
+}
+
+fn games_prefix(lang: Lang, games: u32) -> String {
+    if games == 0 {
+        String::new()
+    } else {
+        format!("{} \u{b7} ", plural_grouped(lang, i64::from(games), "{} game", "{} games"))
+    }
+}
+
+fn action(lang: Lang, kind: LineActionKind, label: &str) -> LineAction {
+    LineAction { kind, label: tr(lang, label) }
+}
+
+fn days_phrase(lang: Lang, secs: i64) -> String {
+    let days = secs / 86_400;
+    if days <= 1 { tr(lang, "a day") } else { tr_with(lang, "{} days", &[&days.to_string()]) }
+}
+
+pub fn line(lang: Lang, i: &StateIn) -> ConnectorLine {
+    use ConnectorState as S;
+    let state = derive(i);
+    let name = i.name.as_str();
+    let age = i.last_sync_secs.map(|s| relative_age(lang, s));
+    let mut out = ConnectorLine { state, icon: None, tone: Tone::Plain, text: String::new(), action: None, sync_now: false, why: None, inbox: None };
+    match state {
+        S::NotConnected => out.text = tr(lang, "Not connected"),
+        S::Connecting => {
+            out.icon = Some("hourglass".into());
+            out.text = tr(lang, "Waiting for the store window");
+            out.action = Some(action(lang, LineActionKind::Cancel, "Cancel"));
+        }
+        S::Connected => {
+            out.icon = Some("check-circle".into());
+            out.tone = Tone::Good;
+            out.text = tr_with(lang, "{}Refreshed {}", &[&games_prefix(lang, i.games), &age.unwrap_or_else(|| tr(lang, "just now"))]);
+        }
+        S::LastSynced => {
+            out.icon = Some("clock".into());
+            out.text = tr_with(lang, "{}Last refreshed {}", &[&games_prefix(lang, i.games), &age.unwrap_or_default()]);
+            out.sync_now = true;
+        }
+        S::Syncing => {
+            out.icon = Some("arrows-clockwise".into());
+            out.text = match i.progress {
+                Some((done, total)) if total > 0 => tr_with(lang, "Refreshing \u{b7} {} of {} games", &[&done.to_string(), &total.to_string()]),
+                _ => tr(lang, "Refreshing"),
+            };
+        }
+        S::Failed => {
+            out.icon = Some("warning-circle".into());
+            out.tone = Tone::Late;
+            out.text = if i.connected { tr(lang, "Couldn't refresh. Try again") } else { tr(lang, "Couldn't connect. Try again") };
+            out.action = Some(action(lang, LineActionKind::Retry, "Retry"));
+        }
+        S::KeepsFailing => {
+            out.icon = Some("warning-circle".into());
+            out.tone = Tone::Late;
+            let secs = i.last_sync_secs.unwrap_or(KEEPS_FAILING_AFTER_SECS);
+            out.text = tr_with(lang, "Hasn't refreshed for {}. Try again?", &[&days_phrase(lang, secs)]);
+            let again = action(lang, LineActionKind::TryAgain, "Try again");
+            out.inbox = Some(LineInbox { title: tr_with(lang, "{} hasn't refreshed for {}", &[name, &days_phrase(lang, secs)]), sub: tr(lang, "It keeps failing. Try again?"), action: again.clone() });
+            out.action = Some(again);
+        }
+        S::LoginExpired => {
+            out.icon = Some("warning-circle".into());
+            out.tone = Tone::Late;
+            out.text = tr_with(lang, "Your {} login ran out. Your library keeps working with the last data.", &[name]);
+            let reconnect = action(lang, LineActionKind::Reconnect, "Reconnect");
+            out.inbox = Some(LineInbox { title: tr_with(lang, "Your {} login ran out", &[name]), sub: tr(lang, "Your library keeps working with the last data."), action: reconnect.clone() });
+            out.action = Some(reconnect);
+        }
+        S::KeyringLocked => {
+            out.icon = Some("lock-key".into());
+            out.tone = Tone::Late;
+            out.text = tr(lang, "Your system keyring is locked. Moth can't read your saved logins. Unlock your keyring, then retry.");
+            let retry = action(lang, LineActionKind::Retry, "Retry");
+            out.inbox = Some(LineInbox { title: tr(lang, "Your system keyring is locked"), sub: tr_with(lang, "{} can't sign in until it's unlocked.", &[name]), action: retry.clone() });
+            out.action = Some(retry);
+        }
+        S::TurnedOffByUser => {
+            out.icon = Some("pause-circle".into());
+            out.text = tr(lang, "Refreshing paused");
+        }
+        S::TurnedOffRemote => {
+            out.icon = Some("pause-circle".into());
+            out.text = tr(lang, "Turned off for now. This source stopped working and we're fixing it.");
+            out.why = Some(WhyCopy {
+                button: tr(lang, "Why?"),
+                title: tr_with(lang, "Why is {} turned off?", &[name]),
+                body: tr_with(lang, "{} changed something on its side and this source stopped working. Moth has paused it for everyone until it's fixed, then it comes back on its own. What's already in your library stays.", &[name]),
+            });
+        }
+    }
+    out
+}
+
+/// Whether a store id is on the manifest's remote off list.
+pub fn is_remotely_off(disabled: &[String], store: &str) -> bool {
+    disabled.iter().any(|d| d.eq_ignore_ascii_case(store))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use ConnectorState as S;
+
+    fn base() -> StateIn {
+        StateIn { name: "Epic".into(), connected: true, games: 1032, last_sync_secs: Some(5), ..Default::default() }
+    }
+
+    #[test]
+    fn age_reads_in_plain_steps() {
+        assert_eq!(relative_age(Lang::English, 10), "just now");
+        assert_eq!(relative_age(Lang::English, 20 * 60), "20 min ago");
+        assert_eq!(relative_age(Lang::English, 3 * 3600 + 100), "3 h ago");
+        assert_eq!(relative_age(Lang::English, 2 * 86_400 + 5), "2 days ago");
+        assert_eq!(relative_age(Lang::English, 86_400), "1 day ago");
+        assert_eq!(relative_age(Lang::English, -4), "just now");
+    }
+
+    #[test]
+    fn under_an_hour_has_no_button_and_over_an_hour_gets_a_quiet_one() {
+        let fresh = line(Lang::English, &base());
+        assert_eq!((fresh.state, fresh.text.as_str(), fresh.sync_now), (S::Connected, "1,032 games \u{b7} Refreshed just now", false));
+        let twenty = line(Lang::English, &StateIn { last_sync_secs: Some(1200), ..base() });
+        assert_eq!((twenty.state, twenty.text.as_str(), twenty.sync_now), (S::Connected, "1,032 games \u{b7} Refreshed 20 min ago", false));
+        let stale = line(Lang::English, &StateIn { last_sync_secs: Some(3 * 3600), games: 64, ..base() });
+        assert_eq!((stale.state, stale.text.as_str(), stale.sync_now), (S::LastSynced, "64 games \u{b7} Last refreshed 3 h ago", true));
+        assert_eq!(derive(&StateIn { last_sync_secs: Some(3599), ..base() }), S::Connected);
+        assert_eq!(derive(&StateIn { last_sync_secs: Some(3600), ..base() }), S::LastSynced);
+    }
+
+    #[test]
+    fn a_running_sync_names_the_count_only_when_the_store_gave_a_total() {
+        assert_eq!(line(Lang::English, &StateIn { syncing: true, progress: Some((18, 48)), ..base() }).text, "Refreshing \u{b7} 18 of 48 games");
+        assert_eq!(line(Lang::English, &StateIn { syncing: true, ..base() }).text, "Refreshing");
+        assert_eq!(line(Lang::English, &StateIn { syncing: true, progress: Some((3, 0)), ..base() }).text, "Refreshing");
+    }
+
+    #[test]
+    fn connecting_and_not_connected_and_failed_to_connect() {
+        let idle = StateIn { connected: false, ..base() };
+        assert_eq!(line(Lang::English, &idle).text, "Not connected");
+        assert!(line(Lang::English, &idle).icon.is_none());
+        let waiting = line(Lang::English, &StateIn { connecting: true, ..idle.clone() });
+        assert_eq!((waiting.state, waiting.action.map(|a| a.label)), (S::Connecting, Some("Cancel".into())));
+        let failed = line(Lang::English, &StateIn { last_error: Some("HTTP 500".into()), ..idle });
+        assert_eq!((failed.state, failed.text.as_str()), (S::Failed, "Couldn't connect. Try again"));
+        assert!(failed.inbox.is_none());
+    }
+
+    #[test]
+    fn a_failure_is_quiet_until_it_has_lasted_a_day() {
+        let soon = line(Lang::English, &StateIn { last_error: Some("HTTP 500".into()), last_sync_secs: Some(3 * 3600), ..base() });
+        assert_eq!((soon.state, soon.text.as_str()), (S::Failed, "Couldn't refresh. Try again"));
+        assert!(soon.inbox.is_none());
+        let long = line(Lang::English, &StateIn { name: "Xbox".into(), last_error: Some("HTTP 500".into()), last_sync_secs: Some(2 * 86_400 + 60), ..base() });
+        assert_eq!((long.state, long.text.as_str()), (S::KeepsFailing, "Hasn't refreshed for 2 days. Try again?"));
+        let inbox = long.inbox.expect("inbox");
+        assert_eq!((inbox.title.as_str(), inbox.sub.as_str(), inbox.action.label.as_str()), ("Xbox hasn't refreshed for 2 days", "It keeps failing. Try again?", "Try again"));
+        assert_eq!(derive(&StateIn { last_error: Some("HTTP 500".into()), last_sync_secs: Some(86_400), ..base() }), S::KeepsFailing);
+        assert_eq!(derive(&StateIn { last_error: Some("HTTP 500".into()), last_sync_secs: None, ..base() }), S::Failed);
+    }
+
+    #[test]
+    fn an_expired_login_asks_for_reconnect_and_reaches_the_inbox() {
+        let l = line(Lang::English, &StateIn { last_error: Some("couldn't refresh the Epic sign-in (it may have expired)".into()), ..base() });
+        assert_eq!(l.state, S::LoginExpired);
+        assert_eq!(l.text, "Your Epic login ran out. Your library keeps working with the last data.");
+        assert_eq!(l.action.map(|a| (a.kind, a.label)), Some((LineActionKind::Reconnect, "Reconnect".into())));
+        let inbox = l.inbox.expect("inbox");
+        assert_eq!((inbox.title.as_str(), inbox.sub.as_str()), ("Your Epic login ran out", "Your library keeps working with the last data."));
+    }
+
+    #[test]
+    fn a_locked_keyring_wins_over_a_missing_connection() {
+        let l = line(Lang::English, &StateIn { name: "GOG".into(), connected: false, locked: true, ..base() });
+        assert_eq!(l.state, S::KeyringLocked);
+        let inbox = l.inbox.expect("inbox");
+        assert_eq!((inbox.title.as_str(), inbox.sub.as_str(), inbox.action.label.as_str()), ("Your system keyring is locked", "GOG can't sign in until it's unlocked.", "Retry"));
+    }
+
+    #[test]
+    fn turned_off_by_you_and_by_moth() {
+        let by_you = line(Lang::English, &StateIn { off_by_user: true, ..base() });
+        assert_eq!((by_you.state, by_you.text.as_str(), by_you.why.is_none()), (S::TurnedOffByUser, "Refreshing paused", true));
+        let by_moth = line(Lang::English, &StateIn { name: "Nintendo".into(), off_by_moth: true, off_by_user: true, ..base() });
+        assert_eq!(by_moth.state, S::TurnedOffRemote);
+        assert_eq!(by_moth.text, "Turned off for now. This source stopped working and we're fixing it.");
+        let why = by_moth.why.expect("why");
+        assert_eq!(why.title, "Why is Nintendo turned off?");
+        assert!(why.body.starts_with("Nintendo changed something on its side"));
+        assert!(by_moth.inbox.is_none());
+    }
+
+    #[test]
+    fn only_three_states_reach_the_inbox() {
+        let inboxed = |i: StateIn| line(Lang::English, &i).inbox.is_some();
+        assert!(!inboxed(base()));
+        assert!(!inboxed(StateIn { syncing: true, ..base() }));
+        assert!(!inboxed(StateIn { last_sync_secs: Some(9 * 3600), ..base() }));
+        assert!(!inboxed(StateIn { off_by_user: true, ..base() }));
+        assert!(inboxed(StateIn { locked: true, ..base() }));
+    }
+
+    #[test]
+    fn the_remote_list_matches_ids_without_regard_to_case() {
+        let list = vec!["Nintendo".to_string()];
+        assert!(is_remotely_off(&list, "nintendo"));
+        assert!(!is_remotely_off(&list, "epic"));
+        assert!(!is_remotely_off(&[], "epic"));
+    }
+}

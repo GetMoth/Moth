@@ -1,0 +1,569 @@
+use super::*;
+use crate::repo::{self, NewSession, KIND_MANUAL};
+
+const WITHIN_HORIZON_MS: i64 = 4 * 60 * 1000;
+
+fn mem() -> Connection {
+    crate::db::open(Path::new(":memory:")).unwrap()
+}
+
+fn folder(name: &str) -> PathBuf {
+    let d = std::env::temp_dir().join(format!("moth-adv-{name}-{}-{}", std::process::id(), Uuid::new_v4().simple()));
+    let _ = std::fs::remove_dir_all(&d);
+    std::fs::create_dir_all(&d).unwrap();
+    d
+}
+
+fn key(n: u8) -> SyncKey {
+    SyncKey::from_bytes([n; 32])
+}
+
+fn manual(conn: &Connection, appid: &str, start: &str) {
+    repo::append_session(conn, &NewSession { appid, start, end: "2026-10-01T21:00:00+02:00", minutes: 60.0, source: Some("manual"), edited: false, kind: KIND_MANUAL, device: Some("PC") }).unwrap();
+}
+
+fn sessions(conn: &Connection) -> i64 {
+    conn.query_row("SELECT count(*) FROM sessions", [], |r| r.get(0)).unwrap()
+}
+
+fn fix_of(conn: &Connection, appid: &str) -> Option<f64> {
+    let uuid = repo::current_user(conn).unwrap();
+    repo::load_prefs(conn, &uuid).unwrap().hour_fixes.get(appid).copied()
+}
+
+fn set_fix(conn: &mut Connection, appid: &str, hours: f64) {
+    let uuid = repo::current_user(conn).unwrap();
+    let mut prefs = repo::load_prefs(conn, &uuid).unwrap();
+    prefs.hour_fixes.insert(appid.into(), hours);
+    repo::save_prefs(conn, &uuid, &prefs).unwrap();
+}
+
+fn shift_log(conn: &Connection, ms: i64) {
+    conn.execute("UPDATE event_log SET wall_ms = wall_ms + ?1, json = json_set(json, '$.hlc.wall_ms', wall_ms + ?1)", [ms]).unwrap();
+}
+
+fn newest_stamp(conn: &Connection) -> (i64, i64) {
+    conn.query_row("SELECT wall_ms, counter FROM event_log ORDER BY wall_ms DESC, counter DESC LIMIT 1", [], |r| Ok((r.get(0)?, r.get(1)?))).unwrap()
+}
+
+fn chunks_of(dir: &Path, conn: &Connection) -> Vec<(u64, u64, PathBuf)> {
+    let id = session_events::device_id(conn).unwrap();
+    chunk_files(&devices_dir(dir).join(id.as_str()))
+}
+
+fn round(conns: &[&Connection], dir: &Path, k: &SyncKey) {
+    for _ in 0..3 {
+        for c in conns {
+            sync_folder(c, dir, k).unwrap();
+        }
+    }
+}
+
+#[test]
+fn three_devices_that_set_the_same_value_at_the_same_instant_all_end_on_one_winner() {
+    let (mut a, mut b, mut c, dir) = (mem(), mem(), mem(), folder("tie"));
+    let at = session_events::now_ms() as i64 + 60_000;
+    for (conn, hours) in [(&mut a, 11.0), (&mut b, 22.0), (&mut c, 33.0)] {
+        set_fix(conn, "730", hours);
+        set_events::sync_lists(conn).unwrap();
+        conn.execute("UPDATE event_log SET wall_ms = ?1, counter = 0, json = json_set(json, '$.hlc.wall_ms', ?1, '$.hlc.counter', 0) WHERE seq = (SELECT max(seq) FROM event_log WHERE json LIKE '%730%' AND json LIKE '%\"kind\":\"set\"%')", [at]).unwrap();
+        conn.execute("UPDATE set_latest SET wall_ms = ?1, counter = 0 WHERE key LIKE '%730%'", [at]).unwrap();
+    }
+    round(&[&a, &b, &c], &dir, &key(1));
+    let seen = [fix_of(&a, "730"), fix_of(&b, "730"), fix_of(&c, "730")];
+    assert!(seen[0].is_some(), "{seen:?}");
+    assert_eq!(seen[0], seen[1], "{seen:?}");
+    assert_eq!(seen[1], seen[2], "{seen:?}");
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
+fn a_device_whose_clock_was_corrected_backwards_still_stamps_after_what_it_wrote() {
+    let (mut a, b, dir) = (mem(), mem(), folder("rewound"));
+    set_fix(&mut a, "730", 10.0);
+    set_events::sync_lists(&a).unwrap();
+    shift_log(&a, WITHIN_HORIZON_MS);
+    sync_folder(&a, &dir, &key(1)).unwrap();
+    let before = newest_stamp(&a);
+    set_fix(&mut a, "730", 20.0);
+    sync_folder(&a, &dir, &key(1)).unwrap();
+    assert!(newest_stamp(&a) > before, "a clock put back must not stamp under its own earlier events");
+    round(&[&a, &b], &dir, &key(1));
+    assert_eq!(fix_of(&b, "730"), Some(20.0), "the later edit wins everywhere, not the one with the bigger clock reading");
+    assert_eq!(fix_of(&a, "730"), Some(20.0));
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
+fn an_edit_made_after_receiving_wins_even_when_the_editors_clock_is_behind() {
+    let (mut a, mut b, dir) = (mem(), mem(), folder("behind"));
+    set_fix(&mut a, "730", 10.0);
+    set_events::sync_lists(&a).unwrap();
+    shift_log(&a, WITHIN_HORIZON_MS);
+    sync_folder(&a, &dir, &key(1)).unwrap();
+    sync_folder(&b, &dir, &key(1)).unwrap();
+    assert_eq!(fix_of(&b, "730"), Some(10.0));
+    set_fix(&mut b, "730", 99.0);
+    round(&[&a, &b], &dir, &key(1));
+    assert_eq!(fix_of(&a, "730"), Some(99.0), "B's clock is two hours behind A's stamp, but B saw A's value first");
+    assert_eq!(fix_of(&b, "730"), Some(99.0));
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
+fn an_edit_made_before_receiving_by_a_device_two_hours_behind_loses_and_everyone_agrees() {
+    let (mut a, mut b, dir) = (mem(), mem(), folder("blind"));
+    set_fix(&mut b, "730", 99.0);
+    set_events::sync_lists(&b).unwrap();
+    set_fix(&mut a, "730", 10.0);
+    set_events::sync_lists(&a).unwrap();
+    shift_log(&a, WITHIN_HORIZON_MS);
+    round(&[&a, &b], &dir, &key(1));
+    assert_eq!(fix_of(&a, "730"), fix_of(&b, "730"), "concurrent edits resolve the same on both");
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
+fn a_forgotten_device_keeps_writing_and_nothing_is_taken_or_skipped_until_it_is_welcomed_back() {
+    let (a, b, dir) = (mem(), mem(), folder("forgotten"));
+    manual(&b, "440", "2026-10-02T20:00:00+02:00");
+    round(&[&a, &b], &dir, &key(1));
+    let b_id = session_events::device_id(&b).unwrap();
+    assert_eq!(sessions(&a), 1);
+    crate::sync_peers::forget(&a, b_id.as_str()).unwrap();
+    manual(&b, "730", "2026-10-03T20:00:00+02:00");
+    round(&[&a, &b], &dir, &key(1));
+    assert_eq!(sessions(&a), 1, "a forgotten device's new sessions are not taken in");
+    assert_eq!(sessions(&b), 2);
+    let held_at = have_up_to(&a, &b_id).unwrap();
+    crate::sync_peers::forget_none(&a).unwrap();
+    round(&[&a, &b], &dir, &key(1));
+    assert_eq!(sessions(&a), 2, "welcomed back, the sessions written meanwhile arrive");
+    assert!(have_up_to(&a, &b_id).unwrap() > held_at, "the read position did not run past what was refused");
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
+fn a_third_device_joining_late_gets_both_histories_once_and_then_changes_nothing() {
+    let (mut a, b, dir) = (mem(), mem(), folder("late_third"));
+    manual(&a, "730", "2026-10-01T20:00:00+02:00");
+    manual(&b, "440", "2026-10-02T20:00:00+02:00");
+    set_fix(&mut a, "730", 12.0);
+    round(&[&a, &b], &dir, &key(1));
+    let c = mem();
+    round(&[&c], &dir, &key(1));
+    assert_eq!(sessions(&c), 2);
+    assert_eq!(fix_of(&c, "730"), Some(12.0));
+    round(&[&a, &b, &c], &dir, &key(1));
+    for _ in 0..2 {
+        for conn in [&a, &b, &c] {
+            assert_eq!(sync_folder(conn, &dir, &key(1)).unwrap().imported, 0);
+        }
+    }
+    manual(&c, "10", "2026-10-04T20:00:00+02:00");
+    round(&[&a, &b, &c], &dir, &key(1));
+    assert_eq!((sessions(&a), sessions(&b), sessions(&c)), (3, 3, 3));
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
+fn a_device_with_another_key_in_the_same_folder_changes_nothing_and_blocks_nobody() {
+    let (a, b, stranger, dir) = (mem(), mem(), mem(), folder("stranger"));
+    manual(&stranger, "999", "2026-10-05T20:00:00+02:00");
+    manual(&a, "730", "2026-10-01T20:00:00+02:00");
+    sync_folder(&stranger, &dir, &key(2)).unwrap();
+    round(&[&a, &b], &dir, &key(1));
+    assert_eq!((sessions(&a), sessions(&b)), (1, 1), "the stranger's session never lands");
+    assert_eq!(sessions(&stranger), 1, "and the stranger gets nothing of ours");
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
+fn an_old_chunk_moved_over_a_newer_name_is_refused_and_the_real_one_still_arrives() {
+    let (a, b, dir) = (mem(), mem(), folder("replay"));
+    manual(&a, "730", "2026-10-01T20:00:00+02:00");
+    sync_folder(&a, &dir, &key(1)).unwrap();
+    sync_folder(&b, &dir, &key(1)).unwrap();
+    let old = std::fs::read(&chunks_of(&dir, &a)[0].2).unwrap();
+    manual(&a, "440", "2026-10-02T20:00:00+02:00");
+    sync_folder(&a, &dir, &key(1)).unwrap();
+    let files = chunks_of(&dir, &a);
+    let newest = files.last().unwrap().2.clone();
+    let real = std::fs::read(&newest).unwrap();
+    assert_ne!(files.len(), 0);
+    std::fs::write(&newest, &old).unwrap();
+    let report = sync_folder(&b, &dir, &key(1)).unwrap();
+    assert_eq!(sessions(&b), 1, "a replayed chunk adds nothing");
+    assert!(report.rejected > 0 || report.imported == 0);
+    std::fs::write(&newest, real).unwrap();
+    sync_folder(&b, &dir, &key(1)).unwrap();
+    assert_eq!(sessions(&b), 2, "put back, the real chunk is taken");
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
+fn a_flipped_byte_in_a_chunk_is_refused_without_a_partial_import() {
+    let (a, b, dir) = (mem(), mem(), folder("flip"));
+    manual(&a, "730", "2026-10-01T20:00:00+02:00");
+    manual(&a, "440", "2026-10-02T20:00:00+02:00");
+    sync_folder(&a, &dir, &key(1)).unwrap();
+    let path = chunks_of(&dir, &a)[0].2.clone();
+    let good = std::fs::read(&path).unwrap();
+    for at in [good.len() - 1, good.len() / 2, 30.min(good.len() - 1)] {
+        let mut bad = good.clone();
+        bad[at] ^= 0x01;
+        std::fs::write(&path, bad).unwrap();
+        let report = sync_folder(&b, &dir, &key(1)).unwrap();
+        assert_eq!((sessions(&b), report.imported), (0, 0), "byte {at}");
+    }
+    std::fs::write(&path, good).unwrap();
+    sync_folder(&b, &dir, &key(1)).unwrap();
+    assert_eq!(sessions(&b), 2);
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+fn count(conn: &Connection, sql: &str) -> i64 {
+    conn.query_row(sql, [], |r| r.get(0)).unwrap()
+}
+
+fn import(conn: &Connection, appid: &str, hours: f64) {
+    let uuid = repo::current_user(conn).unwrap();
+    crate::imported_hours::upsert(conn, &uuid, &crate::imported_hours::ImportedRow { appid: appid.into(), hours, source: "csv".into(), imported_at: "2026-10-01".into() }).unwrap();
+}
+
+#[test]
+fn a_hand_added_game_and_its_imported_hours_reach_the_other_device_and_a_removal_follows() {
+    let (a, b, dir) = (mem(), mem(), folder("hand-added"));
+    repo::insert_local_game(&a, "local:celeste", "Celeste").unwrap();
+    import(&a, "local:celeste", 7.5);
+    round(&[&a, &b], &dir, &key(1));
+    let name: String = b.query_row("SELECT name FROM local_games WHERE appid = 'local:celeste'", [], |r| r.get(0)).unwrap();
+    let hours: f64 = b.query_row("SELECT hours FROM imported_hours WHERE appid = 'local:celeste'", [], |r| r.get(0)).unwrap();
+    assert_eq!((name.as_str(), hours), ("Celeste", 7.5));
+    repo::remove_local_games(&a, &["local:celeste".to_string()]).unwrap();
+    let ua = repo::current_user(&a).unwrap();
+    crate::imported_hours::restore(&a, &ua, &["local:celeste".to_string()], &[]).unwrap();
+    round(&[&a, &b], &dir, &key(1));
+    assert_eq!(count(&b, "SELECT (SELECT count(*) FROM local_games) + (SELECT count(*) FROM imported_hours)"), 0);
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
+fn emulator_games_stay_on_the_device_that_found_them() {
+    let (a, b, dir) = (mem(), mem(), folder("emu-games"));
+    repo::insert_local_game(&a, "emu:snes:chrono-trigger", "Chrono Trigger").unwrap();
+    repo::insert_local_game(&a, "local:celeste", "Celeste").unwrap();
+    round(&[&a, &b], &dir, &key(1));
+    assert_eq!(count(&b, "SELECT count(*) FROM local_games WHERE appid LIKE 'emu:%'"), 0);
+    assert_eq!(count(&b, "SELECT count(*) FROM local_games WHERE appid = 'local:celeste'"), 1);
+    assert_eq!(count(&a, "SELECT count(*) FROM local_games WHERE appid LIKE 'emu:%'"), 1);
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
+fn a_game_added_between_two_passes_survives_the_next_chunk_that_is_applied() {
+    let (a, b, dir) = (mem(), mem(), folder("between-passes"));
+    repo::insert_local_game(&b, "local:other", "Other").unwrap();
+    round(&[&a, &b], &dir, &key(1));
+    repo::insert_local_game(&a, "local:fresh", "Fresh").unwrap();
+    import(&a, "local:fresh", 3.0);
+    let ua = repo::current_user(&a).unwrap();
+    crate::set_events::apply_remote(&a, &ua).unwrap();
+    assert_eq!(count(&a, "SELECT count(*) FROM local_games WHERE appid = 'local:fresh'"), 1);
+    assert_eq!(count(&a, "SELECT count(*) FROM imported_hours WHERE appid = 'local:fresh'"), 1);
+    round(&[&a, &b], &dir, &key(1));
+    assert_eq!(count(&b, "SELECT count(*) FROM local_games"), 2);
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
+fn a_device_that_updates_later_takes_in_the_other_devices_games_before_it_records_its_own() {
+    let (a, b, dir) = (mem(), mem(), folder("upgrade-order"));
+    repo::insert_local_game(&a, "local:from-a", "From A").unwrap();
+    import(&a, "local:from-a", 4.0);
+    round(&[&a, &b], &dir, &key(1));
+    b.execute("DELETE FROM local_games", []).unwrap();
+    b.execute("DELETE FROM imported_hours", []).unwrap();
+    b.execute("DELETE FROM set_adopted", []).unwrap();
+    b.execute("INSERT INTO local_games (appid, name) VALUES ('local:from-b', 'From B')", []).unwrap();
+    crate::set_events::migrate(&b).unwrap();
+    assert_eq!(count(&b, "SELECT count(*) FROM local_games WHERE appid = 'local:from-a'"), 1, "the other device's game is written first");
+    assert_eq!(count(&b, "SELECT count(*) FROM imported_hours WHERE appid = 'local:from-a'"), 1);
+    round(&[&a, &b], &dir, &key(1));
+    for conn in [&a, &b] {
+        assert_eq!(count(conn, "SELECT count(*) FROM local_games"), 2, "nothing was removed on either device");
+        assert_eq!(count(conn, "SELECT count(*) FROM imported_hours"), 1);
+    }
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
+fn undoing_an_import_leaves_a_number_the_other_device_changed_since() {
+    let (a, b, dir) = (mem(), mem(), folder("undo-since"));
+    import(&a, "local:celeste", 7.5);
+    import(&a, "local:hades", 2.0);
+    round(&[&a, &b], &dir, &key(1));
+    import(&b, "local:celeste", 20.0);
+    round(&[&a, &b], &dir, &key(1));
+    let ua = repo::current_user(&a).unwrap();
+    crate::imported_hours::restore(&a, &ua, &["local:celeste".to_string(), "local:hades".to_string()], &[]).unwrap();
+    let hours: f64 = a.query_row("SELECT hours FROM imported_hours WHERE appid = 'local:celeste'", [], |r| r.get(0)).unwrap();
+    assert_eq!(hours, 20.0, "the other device's number stays");
+    assert_eq!(count(&a, "SELECT count(*) FROM imported_hours WHERE appid = 'local:hades'"), 0);
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
+fn a_merge_on_one_device_leaves_the_other_with_the_main_games_name_and_the_summed_hours_and_no_alias() {
+    let (a, b, dir) = (mem(), mem(), folder("merge-names"));
+    repo::insert_local_game(&a, "local:hades", "Hades").unwrap();
+    import(&a, "local:hades", 3.0);
+    import(&a, "gog:9", 4.0);
+    round(&[&a, &b], &dir, &key(1));
+    crate::merge::merge_games(&a, "local:hades", "gog:9").unwrap();
+    round(&[&a, &b], &dir, &key(1));
+    round(&[&a, &b], &dir, &key(1));
+    for c in [&a, &b] {
+        assert_eq!(count(c, "SELECT count(*) FROM local_games WHERE appid = 'local:hades'"), 0);
+        assert_eq!(count(c, "SELECT count(*) FROM local_games WHERE appid = 'gog:9'"), 1);
+        assert_eq!(count(c, "SELECT count(*) FROM imported_hours WHERE appid = 'local:hades'"), 0);
+        let hours: f64 = c.query_row("SELECT hours FROM imported_hours WHERE appid = 'gog:9'", [], |r| r.get(0)).unwrap();
+        assert_eq!(hours, 7.0);
+    }
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
+fn a_device_with_sessions_keeps_a_game_name_the_other_device_removed_and_gives_it_back_once() {
+    let (a, b, dir) = (mem(), mem(), folder("played-guard"));
+    repo::insert_local_game(&a, "local:celeste", "Celeste").unwrap();
+    round(&[&a, &b], &dir, &key(1));
+    manual(&b, "local:celeste", "2026-10-01T10:00:00");
+    repo::remove_local_games(&a, &["local:celeste".to_string()]).unwrap();
+    round(&[&a, &b], &dir, &key(1));
+    round(&[&a, &b], &dir, &key(1));
+    for c in [&a, &b] {
+        assert_eq!(count(c, "SELECT count(*) FROM local_games WHERE appid = 'local:celeste'"), 1);
+    }
+    let events = |c: &Connection| count(c, "SELECT count(*) FROM event_log");
+    let (ea, eb) = (events(&a), events(&b));
+    round(&[&a, &b], &dir, &key(1));
+    assert_eq!((events(&a), events(&b)), (ea, eb));
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
+fn the_games_a_pc_owns_reach_a_phone_with_no_store_and_a_dropped_game_follows() {
+    let (a, b, dir) = (mem(), mem(), folder("shared-games"));
+    let owned = |n: &str| repo::OwnedGame { name: n.into(), playtime_minutes: 120, installed: None };
+    repo::replace_owned_games(&a, "7656", &[("10".to_string(), owned("Ten")), ("20".to_string(), owned("Twenty"))].into()).unwrap();
+    round(&[&a, &b], &dir, &key(1));
+    assert_eq!(count(&b, "SELECT count(*) FROM shared_games"), 2);
+    assert_eq!(count(&b, "SELECT count(*) FROM owned_games"), 0);
+    let name: String = b.query_row("SELECT name FROM shared_games WHERE appid = '10'", [], |r| r.get(0)).unwrap();
+    assert_eq!(name, "Ten");
+    repo::replace_owned_games(&a, "7656", &[("10".to_string(), owned("Ten Renamed"))].into()).unwrap();
+    round(&[&a, &b], &dir, &key(1));
+    assert_eq!(count(&b, "SELECT count(*) FROM shared_games WHERE appid = '20'"), 0);
+    let name: String = b.query_row("SELECT name FROM shared_games WHERE appid = '10'", [], |r| r.get(0)).unwrap();
+    assert_eq!(name, "Ten Renamed");
+    round(&[&a, &b], &dir, &key(1));
+    assert_eq!(count(&a, "SELECT count(*) FROM shared_games"), 1, "the phone's copy of a row is never recorded as a removal");
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
+fn a_phone_that_already_held_the_games_log_still_keeps_them_when_it_updates_and_syncs() {
+    let (a, b, dir) = (mem(), mem(), folder("shared-games-adopt"));
+    repo::replace_owned_games(&a, "7656", &[("10".to_string(), repo::OwnedGame { name: "Ten".into(), playtime_minutes: 0, installed: None })].into()).unwrap();
+    round(&[&a], &dir, &key(1));
+    b.execute("DELETE FROM set_adopted WHERE list = 'shared_games'", []).unwrap();
+    round(&[&b, &a], &dir, &key(1));
+    assert_eq!(count(&b, "SELECT count(*) FROM shared_games"), 1);
+    assert_eq!(count(&a, "SELECT count(*) FROM shared_games"), 1);
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+mod profile {
+    use super::*;
+    use crate::undo::UndoStore;
+    use moth_core::events::Fact;
+    use serde_json::json;
+
+    fn device(dir: &Path) -> Connection {
+        std::fs::create_dir_all(dir).unwrap();
+        crate::db::open(&dir.join("moth.sqlite3")).unwrap()
+    }
+
+    fn picture(seed: u8) -> Vec<u8> {
+        let rgb = image::ImageBuffer::from_fn(300, 300, |x, y| image::Rgb([(x as u8).wrapping_mul(seed), (y as u8) ^ seed, seed]));
+        let mut out = std::io::Cursor::new(Vec::new());
+        image::DynamicImage::ImageRgb8(rgb).write_to(&mut out, image::ImageFormat::Png).unwrap();
+        crate::avatar::process(&out.into_inner()).unwrap()
+    }
+
+    fn set_picture(conn: &Connection, dir: &Path, png: &[u8]) {
+        crate::avatar::store(dir, png).unwrap();
+        crate::avatar::record(conn, dir).unwrap();
+    }
+
+    fn name(conn: &Connection) -> Option<String> {
+        repo::load_profile(conn).unwrap().display_name
+    }
+
+    fn handle(conn: &Connection) -> Option<String> {
+        crate::profile::load_handle(conn, &repo::current_user(conn).unwrap()).unwrap()
+    }
+
+    fn events(conn: &Connection) -> i64 {
+        conn.query_row("SELECT count(*) FROM event_log", [], |r| r.get(0)).unwrap()
+    }
+
+    fn rename(conn: &Connection, to: &str) {
+        crate::profile::set_name(conn, &UndoStore::default(), to).unwrap().unwrap();
+    }
+
+    #[test]
+    fn name_handle_and_picture_reach_the_other_device_and_the_newer_edit_wins_both_ways() {
+        let (dir_a, dir_b, share) = (folder("profile-a"), folder("profile-b"), folder("profile-share"));
+        let (a, b) = (device(&dir_a), device(&dir_b));
+        rename(&a, "Mira");
+        crate::profile::set_handle(&a, &UndoStore::default(), "mira.plays").unwrap().unwrap();
+        let original = picture(7);
+        set_picture(&a, &dir_a, &original);
+        round(&[&a, &b], &share, &key(1));
+        assert_eq!((name(&b).as_deref(), handle(&b).as_deref()), (Some("Mira"), Some("mira.plays")));
+        let arrived = crate::avatar::current(&dir_b).expect("the picture arrives");
+        let small = image::load_from_memory(&arrived).unwrap();
+        assert_eq!((small.width(), small.height()), (128, 128));
+        assert_eq!(crate::avatar::current(&dir_a).unwrap(), original, "the sender keeps its full-size original");
+
+        rename(&b, "Nora");
+        set_picture(&b, &dir_b, &picture(90));
+        round(&[&a, &b], &share, &key(1));
+        assert_eq!(name(&a).as_deref(), Some("Nora"));
+        assert_ne!(crate::avatar::current(&dir_a).unwrap(), original);
+        assert_eq!(image::load_from_memory(&crate::avatar::current(&dir_a).unwrap()).unwrap().width(), 128);
+
+        rename(&a, "Mira again");
+        round(&[&a, &b], &share, &key(1));
+        assert_eq!((name(&a).as_deref(), name(&b).as_deref()), (Some("Mira again"), Some("Mira again")));
+
+        let (ea, eb) = (events(&a), events(&b));
+        round(&[&a, &b], &share, &key(1));
+        assert_eq!((events(&a), events(&b)), (ea, eb), "an adopted value is never recorded back as a new edit");
+        for d in [dir_a, dir_b, share] {
+            let _ = std::fs::remove_dir_all(d);
+        }
+    }
+
+    #[test]
+    fn removing_the_picture_removes_it_on_the_other_device() {
+        let (dir_a, dir_b, share) = (folder("profile-rm-a"), folder("profile-rm-b"), folder("profile-rm-share"));
+        let (a, b) = (device(&dir_a), device(&dir_b));
+        set_picture(&a, &dir_a, &picture(3));
+        round(&[&a, &b], &share, &key(1));
+        assert!(crate::avatar::current(&dir_b).is_some());
+        crate::avatar::remove(&dir_a);
+        crate::avatar::record(&a, &dir_a).unwrap();
+        round(&[&a, &b], &share, &key(1));
+        assert!(crate::avatar::current(&dir_b).is_none());
+        for d in [dir_a, dir_b, share] {
+            let _ = std::fs::remove_dir_all(d);
+        }
+    }
+
+    #[test]
+    fn a_name_on_only_one_device_wins_and_two_names_leave_both_devices_with_the_same_one() {
+        let (dir_a, dir_b, share) = (folder("profile-first-a"), folder("profile-first-b"), folder("profile-first-share"));
+        let (a, b) = (device(&dir_a), device(&dir_b));
+        rename(&a, "Mira");
+        round(&[&a, &b], &share, &key(1));
+        assert_eq!((name(&a).as_deref(), name(&b).as_deref()), (Some("Mira"), Some("Mira")));
+
+        let (dir_c, dir_d, share2) = (folder("profile-both-c"), folder("profile-both-d"), folder("profile-both-share"));
+        let (c, d) = (device(&dir_c), device(&dir_d));
+        rename(&c, "Ana");
+        rename(&d, "Dee");
+        set_picture(&c, &dir_c, &picture(5));
+        round(&[&c, &d], &share2, &key(2));
+        assert!(name(&c).is_some());
+        assert_eq!(name(&c), name(&d));
+        assert!(crate::avatar::current(&dir_c).is_some(), "the device that had a picture keeps one");
+        assert_eq!(crate::avatar::current(&dir_c).is_some(), crate::avatar::current(&dir_d).is_some());
+        for x in [dir_a, dir_b, share, dir_c, dir_d, share2] {
+            let _ = std::fs::remove_dir_all(x);
+        }
+    }
+
+    #[test]
+    fn a_bad_picture_or_name_from_a_peer_is_refused_and_changes_nothing() {
+        let (dir, _) = (folder("profile-bad"), ());
+        let conn = device(&dir);
+        rename(&conn, "Mira");
+        let kept = picture(11);
+        set_picture(&conn, &dir, &kept);
+        let uuid = repo::current_user(&conn).unwrap();
+        let png_of = |side: u32| {
+            let img = image::DynamicImage::ImageRgba8(image::ImageBuffer::from_pixel(side, side, image::Rgba([1, 2, 3, 255])));
+            let mut out = std::io::Cursor::new(Vec::new());
+            img.write_to(&mut out, image::ImageFormat::Png).unwrap();
+            base64::Engine::encode(&base64::engine::general_purpose::STANDARD, out.into_inner())
+        };
+        let bad = [
+            ("avatar", json!("not base64 !!")),
+            ("avatar", json!(base64::Engine::encode(&base64::engine::general_purpose::STANDARD, b"GIF89a-not-a-png"))),
+            ("avatar", json!("x".repeat(200_000))),
+            ("avatar", json!(png_of(2000))),
+            ("avatar", json!(png_of(4))),
+            ("avatar", json!(5)),
+            ("name", json!("x".repeat(100))),
+            ("name", json!("")),
+            ("handle", json!("has space")),
+        ];
+        for (field, value) in bad {
+            let key = moth_core::events::sets::pref_key("profile", &[field.to_string()]);
+            crate::session_events::emit(&conn, Fact::Set { key, value }, Some("manual")).unwrap();
+        }
+        set_events::apply_remote(&conn, &uuid).unwrap();
+        assert_eq!(name(&conn).as_deref(), Some("Mira"));
+        assert_eq!(handle(&conn), None);
+        assert_eq!(crate::avatar::current(&dir), Some(kept));
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn the_synced_copy_of_a_busy_picture_stays_small_enough_to_travel() {
+        let noisy: Vec<u8> = {
+            let mut x = 12345u32;
+            let img = image::ImageBuffer::from_fn(256, 256, |_, _| {
+                x = x.wrapping_mul(1664525).wrapping_add(1013904223);
+                image::Rgba([(x >> 8) as u8, (x >> 16) as u8, (x >> 24) as u8, 255])
+            });
+            let mut out = std::io::Cursor::new(Vec::new());
+            image::DynamicImage::ImageRgba8(img).write_to(&mut out, image::ImageFormat::Png).unwrap();
+            out.into_inner()
+        };
+        let copy = crate::avatar::synced_copy(&noisy).expect("fits");
+        assert!(copy.len() < 128 * 1024 && crate::avatar::synced_valid(&copy));
+    }
+
+    #[test]
+    fn the_first_open_that_knows_the_synced_profile_keeps_what_is_here_and_fills_only_what_is_missing() {
+        let dir = folder("profile-adopt");
+        let conn = device(&dir);
+        let uuid = repo::current_user(&conn).unwrap();
+        conn.execute("UPDATE profiles SET display_name = 'Mine' WHERE uuid = ?1", [&uuid]).unwrap();
+        crate::avatar::store(&dir, &picture(9)).unwrap();
+        for (field, value) in [("name", "Theirs"), ("handle", "theirs")] {
+            let key = moth_core::events::sets::pref_key("profile", &[field.to_string()]);
+            crate::session_events::emit(&conn, Fact::Set { key, value: json!(value) }, Some("manual")).unwrap();
+        }
+        conn.execute_batch("DELETE FROM set_adopted WHERE list = 'profile'; DELETE FROM profile_avatar;").unwrap();
+        set_events::adopt_profile(&conn, Some(&dir)).unwrap();
+        assert_eq!((name(&conn).as_deref(), handle(&conn).as_deref()), (Some("Mine"), Some("theirs")));
+        assert_eq!(count(&conn, "SELECT count(*) FROM profile_avatar WHERE data <> ''"), 1, "the picture already here becomes its synced copy");
+        assert!(crate::avatar::current(&dir).is_some());
+        let _ = std::fs::remove_dir_all(dir);
+    }
+}

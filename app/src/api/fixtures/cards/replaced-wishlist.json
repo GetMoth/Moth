@@ -1,0 +1,203 @@
+{
+  "appid": "1663850",
+  "header": {
+    "appid": "1663850",
+    "name": "Replaced",
+    "glow": {
+      "brightness": 0.86288,
+      "saturate": 0.8168,
+      "ring": "soft",
+      "pool": 0.5279999999999999,
+      "pull": 0.5279999999999999,
+      "moths": [
+        {
+          "duration_s": 2.6,
+          "delay_s": -0.0,
+          "reverse": false,
+          "size_px": 3.6,
+          "colour": "#ffd08c",
+          "flutter_s": 0.6
+        }
+      ]
+    },
+    "status": "wishlist",
+    "status_label": "Wishlist",
+    "status_icon": "bookmark-simple",
+    "live": false,
+    "meta": "Sad Cat Studios · 2026",
+    "copies": null
+  },
+  "actions": {
+    "play": null,
+    "status_options": [],
+    "up_next": null,
+    "extra": {
+      "kind": "bell",
+      "on": false,
+      "label": "Alert me on release",
+      "icon": "bell"
+    },
+    "finished_before_moth": null,
+    "hidden": false,
+    "hide_reason": null,
+    "is_wishlist": true,
+    "goal_before": "Set a goal"
+  },
+  "alerts": [],
+  "same_game": null,
+  "tabs": [
+    {
+      "key": "overview",
+      "label": "Overview"
+    },
+    {
+      "key": "details",
+      "label": "Details"
+    }
+  ],
+  "overview": {
+    "stats": [
+      {
+        "label": "Played",
+        "value": "0h",
+        "tone": "plain"
+      },
+      {
+        "label": "Left for you",
+        "value": "–",
+        "tone": "plain"
+      },
+      {
+        "label": "Last played",
+        "value": "Never",
+        "tone": "plain"
+      }
+    ],
+    "bar": {
+      "segments": [],
+      "marks": [
+        {
+          "name": "Main story",
+          "hours_label": "8h",
+          "at": 0.496524329692155,
+          "colour_key": "main"
+        },
+        {
+          "name": "With extras",
+          "hours_label": "11.2h",
+          "at": 0.6951340615690169,
+          "colour_key": "extras"
+        },
+        {
+          "name": "100%",
+          "hours_label": "15.2h",
+          "at": 0.9433962264150944,
+          "colour_key": "full"
+        }
+      ]
+    },
+    "sentence": [],
+    "plan": null,
+    "where_hours": null,
+    "achievements": null
+  },
+  "sessions": null,
+  "achievements": null,
+  "details": {
+    "sections": {
+      "computer": {
+        "installed": false,
+        "summary": "Not installed",
+        "store": null,
+        "launcher": null,
+        "folder": null,
+        "size_label": null
+      },
+      "copies": {
+        "count_label": "0 copies",
+        "rows": [],
+        "options": [
+          {
+            "key": "digital",
+            "label": "Digital",
+            "icon": "download-simple"
+          },
+          {
+            "key": "physical",
+            "label": "Physical",
+            "icon": "disc"
+          },
+          {
+            "key": "game_pass",
+            "label": "Game Pass",
+            "icon": "xbox-logo"
+          },
+          {
+            "key": "ps_plus",
+            "label": "PS Plus",
+            "icon": "playstation-logo"
+          },
+          {
+            "key": "borrowed",
+            "label": "Borrowed",
+            "icon": "hand-arrow-down"
+          }
+        ],
+        "merged_line": null,
+        "can_split": false,
+        "can_add_copy": false
+      },
+      "about": {
+        "source_label": null,
+        "rows": [
+          {
+            "label": "Developer",
+            "value": "Sad Cat Studios"
+          },
+          {
+            "label": "Released",
+            "value": "30 Oct"
+          },
+          {
+            "label": "Genres",
+            "value": "Platformer, Action"
+          }
+        ],
+        "empty_line": null,
+        "can_look_up": true
+      },
+      "in_moth": {
+        "cover_appid": "1663850",
+        "can_change_cover": true
+      }
+    },
+    "ownership": [],
+    "kind": null,
+    "ownership_note": null,
+    "install_line": null,
+    "wishlist_line": "Steam wishlist",
+    "rows": [
+      {
+        "label": "Developer",
+        "value": "Sad Cat Studios"
+      },
+      {
+        "label": "Released",
+        "value": "30 Oct"
+      },
+      {
+        "label": "Genres",
+        "value": "Platformer, Action"
+      },
+      {
+        "label": "Critics",
+        "value": "—"
+      },
+      {
+        "label": "Latest update",
+        "value": "—"
+      }
+    ],
+    "source_line": "Times from HowLongToBeat."
+  }
+}

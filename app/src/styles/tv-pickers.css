@@ -1,0 +1,75 @@
+/* Pad pickers (Phase 13d step 5): the list that replaces a select, the day row, week chips, steppers and chip rows, and the TV
+   Log missed time dialog (frame 1n). Lengths are N * --tv-u, so they draw at N real pixels on a TV and at 0.75 N on a Deck. */
+
+[data-tv="1"] .dialog.pad-choice { width: min(calc(820 * var(--tv-u)), 100%); }
+.pad-choice-list { display: flex; flex-direction: column; gap: calc(6 * var(--tv-u, 1px)); max-height: calc(640 * var(--tv-u, 1px)); overflow-y: auto; padding: calc(16 * var(--tv-u, 1px)); margin: calc(-16 * var(--tv-u, 1px)); }
+.pad-choice-row {
+  display: flex; align-items: center; gap: calc(20 * var(--tv-u, 1px)); min-height: max(var(--tv-target, 64px), calc(76 * var(--tv-u, 1px))); padding: calc(10 * var(--tv-u, 1px)) calc(20 * var(--tv-u, 1px)); box-sizing: border-box;
+  border: 0; border-radius: calc(14 * var(--tv-u, 1px)); background: transparent; color: var(--c-text); text-align: start; cursor: pointer; font-family: var(--font-body);
+}
+.pad-choice-row:disabled { opacity: 0.4; cursor: default; }
+.pad-choice-row[aria-selected="true"] { background: color-mix(in srgb, var(--c-text) 6%, transparent); }
+.pad-choice-icon { flex: none; display: inline-flex; justify-content: center; width: calc(36 * var(--tv-u, 1px)); font-size: calc(30 * var(--tv-u, 1px)); }
+.pad-choice-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: calc(6 * var(--tv-u, 1px)); }
+.pad-choice-label { font: 600 calc(26 * var(--tv-u, 1px)) / 1.1 var(--font-body); }
+.pad-choice-hint { font: 400 calc(22 * var(--tv-u, 1px)) / 1.25 var(--font-body); color: var(--c-text-3); }
+.pad-choice-mark { flex: none; font-size: calc(28 * var(--tv-u, 1px)); color: var(--c-text); }
+
+/* A select on a pad: a button showing the choice. */
+.pad-select { display: flex; align-items: center; justify-content: space-between; gap: calc(12 * var(--tv-u, 1px)); width: 100%; min-height: var(--tv-target, 64px); text-align: start; cursor: pointer; font-size: var(--tv-body, 24px); }
+.pad-select > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pad-select i { flex: none; color: var(--c-text-3); }
+
+/* Day chips and week chips. */
+.pad-days { display: flex; flex-wrap: nowrap; gap: calc(12 * var(--tv-u, 1px)); }
+.pad-day {
+  flex: 1 1 0; min-width: calc(100 * var(--tv-u, 1px)); max-width: calc(140 * var(--tv-u, 1px)); height: calc(84 * var(--tv-u, 1px)); min-height: var(--tv-target, 64px); display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(8 * var(--tv-u, 1px));
+  padding: 0; border: 0; border-radius: min(calc(16 * var(--tv-u, 1px)), var(--radius-tv-btn, 18px)); background: transparent; box-shadow: inset 0 0 0 1px var(--c-control-ring); color: var(--c-text-2); cursor: pointer;
+}
+.pad-day-top { font: 500 calc(24 * var(--tv-u, 1px)) / 1 var(--font-body); }
+.pad-day-sub { font: 500 calc(22 * var(--tv-u, 1px)) / 1 var(--font-mono); color: var(--p-mist-16); }
+.pad-days:not(.pad-finish) > .pad-day:first-child .pad-day-top { color: var(--c-amber-light); }
+.pad-day[aria-checked="true"] { background: var(--sel-bg); box-shadow: var(--sel-ring); color: var(--sel-text); }
+.pad-day[aria-checked="true"] .pad-day-top { font-weight: 600; color: var(--c-text); }
+.pad-days.pad-finish { flex-wrap: wrap; }
+.pad-finish .pad-day { flex: none; max-width: none; min-width: calc(150 * var(--tv-u, 1px)); padding: 0 calc(22 * var(--tv-u, 1px)); }
+
+/* Chip rows (Game, Where). */
+.pad-chips { display: flex; flex-wrap: wrap; gap: calc(12 * var(--tv-u, 1px)); }
+.pad-chip {
+  height: calc(64 * var(--tv-u, 1px)); min-height: var(--tv-target, 64px); display: inline-flex; align-items: center; gap: calc(12 * var(--tv-u, 1px)); padding: 0 calc(24 * var(--tv-u, 1px)); border: 0; border-radius: calc(14 * var(--tv-u, 1px));
+  background: transparent; box-shadow: inset 0 0 0 1px var(--c-control-ring); color: var(--c-text-2); font: 500 calc(24 * var(--tv-u, 1px)) / 1 var(--font-body); cursor: pointer;
+}
+.pad-chip i { font-size: calc(26 * var(--tv-u, 1px)); }
+.pad-chip:has(.m-cover-wrap) { height: calc(72 * var(--tv-u, 1px)); padding: 0 calc(22 * var(--tv-u, 1px)) 0 calc(10 * var(--tv-u, 1px)); }
+.pad-chip .m-cover-wrap { flex: none; }
+.pad-chip-text { max-width: calc(280 * var(--tv-u, 1px)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pad-chip[aria-checked="true"] { background: var(--sel-bg); box-shadow: var(--sel-ring); color: var(--sel-text); font-weight: var(--sel-weight); }
+
+/* Stepper (frame 1n): minus, the value, plus. */
+.pad-stepper-wrap { display: flex; align-items: center; flex-wrap: wrap; gap: calc(12 * var(--tv-u, 1px)) calc(32 * var(--tv-u, 1px)); }
+.pad-stepper { display: flex; align-items: center; gap: calc(20 * var(--tv-u, 1px)); }
+.pad-stepper-btn {
+  width: calc(84 * var(--tv-u, 1px)); height: calc(84 * var(--tv-u, 1px)); display: grid; place-items: center; padding: 0; border: 0; border-radius: calc(18 * var(--tv-u, 1px));
+  background: transparent; box-shadow: inset 0 0 0 1.5px var(--c-strong-ring); color: var(--c-text); font-size: calc(34 * var(--tv-u, 1px)); cursor: pointer;
+}
+.pad-stepper-btn[aria-disabled="true"] { opacity: 0.4; }
+.pad-stepper-value { min-width: calc(220 * var(--tv-u, 1px)); text-align: center; font: 500 calc(52 * var(--tv-u, 1px)) / 1 var(--font-mono); letter-spacing: -0.02em; }
+.pad-stepper-note { font: 400 calc(24 * var(--tv-u, 1px)) / 1 var(--font-body); color: var(--c-text-3); }
+.pad-datetime { display: flex; flex-wrap: wrap; align-items: center; gap: calc(16 * var(--tv-u, 1px)) calc(32 * var(--tv-u, 1px)); }
+.pad-datetime .pad-stepper-value, .dg-day-tv .pad-stepper-value { min-width: calc(150 * var(--tv-u, 1px)); font-size: calc(34 * var(--tv-u, 1px)); }
+.pad-datetime .pad-stepper-btn, .dg-day-tv .pad-stepper-btn { width: var(--tv-target, 64px); height: var(--tv-target, 64px); font-size: calc(28 * var(--tv-u, 1px)); }
+.dg-day-tv { display: flex; flex-wrap: wrap; align-items: center; gap: calc(12 * var(--tv-u, 1px)) calc(28 * var(--tv-u, 1px)); }
+.cd-stepper-value { min-width: calc(120 * var(--tv-u, 1px)); text-align: center; font: 500 calc(34 * var(--tv-u, 1px)) / 1 var(--font-mono); }
+
+/* Log missed time (frame 1n, Deck 1z). */
+[data-tv="1"] .dialog.dg-log-tv { width: min(calc(1320 * var(--tv-u)), 100%); box-sizing: border-box; padding: calc(52 * var(--tv-u)) calc(60 * var(--tv-u)) calc(44 * var(--tv-u)); border-radius: calc(26 * var(--tv-u)); gap: calc(30 * var(--tv-u)); }
+[data-tv="1"] .dg-log-tv .dialog-title { font: 600 calc(40 * var(--tv-u)) / 1.1 var(--font-heading); letter-spacing: -0.02em; }
+.dg-log-lead { margin: 0 0 calc(30 * var(--tv-u, 1px)); font: 400 calc(26 * var(--tv-u, 1px)) / 1.4 var(--font-body); color: var(--c-text-3); }
+.dg-log-grid { display: grid; grid-template-columns: calc(180 * var(--tv-u, 1px)) minmax(0, 1fr); gap: calc(28 * var(--tv-u, 1px)) calc(32 * var(--tv-u, 1px)); align-items: center; }
+.dg-log-label { font: 500 calc(24 * var(--tv-u, 1px)) / 1 var(--font-body); color: var(--c-text-3); }
+[data-tv="1"] .dg-log-tv .dialog-actions { justify-content: flex-start; align-items: center; gap: calc(20 * var(--tv-u)); padding-top: calc(14 * var(--tv-u)); }
+[data-tv="1"] .dg-log-tv .dialog-actions .btn { min-height: calc(76 * var(--tv-u)); font-size: calc(28 * var(--tv-u)); padding-inline: calc(36 * var(--tv-u)); }
+.dg-log-summary { margin-inline-start: auto; font: 400 calc(24 * var(--tv-u, 1px)) / 1.3 var(--font-body); color: var(--c-text-3); }
+[data-deck="1"] .dg-log-tv .dg-log-grid { grid-template-columns: calc(170 * var(--tv-u, 1px)) minmax(0, 1fr); }
+.pad-chip:has(.m-brand-tile) { padding: 0 calc(24 * var(--tv-u, 1px)) 0 calc(14 * var(--tv-u, 1px)); }

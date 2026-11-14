@@ -1,0 +1,1875 @@
+{
+  "title": "الإعدادات",
+  "nav": [
+    {
+      "id": "profile",
+      "title": "الملف الشخصي",
+      "icon": "user-circle",
+      "sections": [
+        "profile"
+      ],
+      "alert": null
+    },
+    {
+      "id": "stores",
+      "title": "المتاجر",
+      "icon": "storefront",
+      "sections": [
+        "stores"
+      ],
+      "alert": null
+    },
+    {
+      "id": "devices",
+      "title": "الأجهزة",
+      "icon": "devices",
+      "sections": [
+        "devices"
+      ],
+      "alert": null
+    },
+    {
+      "id": "tracking",
+      "title": "التتبع",
+      "icon": "record",
+      "sections": [
+        "tracking"
+      ],
+      "alert": null
+    },
+    {
+      "id": "display",
+      "title": "العرض",
+      "icon": "monitor",
+      "sections": [
+        "display",
+        "week"
+      ],
+      "alert": null
+    },
+    {
+      "id": "notifications",
+      "title": "الإشعارات",
+      "icon": "bell",
+      "sections": [
+        "notifications"
+      ],
+      "alert": null
+    },
+    {
+      "id": "privacy",
+      "title": "الخصوصية",
+      "icon": "lock-simple",
+      "sections": [
+        "privacy",
+        "share"
+      ],
+      "alert": null
+    },
+    {
+      "id": "data",
+      "title": "بياناتك",
+      "icon": "database",
+      "sections": [
+        "data",
+        "keeps"
+      ],
+      "alert": null
+    },
+    {
+      "id": "help",
+      "title": "المساعدة وحول",
+      "icon": "question",
+      "sections": [
+        "help",
+        "about"
+      ],
+      "alert": null
+    }
+  ],
+  "subtitle": "تُحفظ التغييرات تلقائيًا.",
+  "banner": null,
+  "stores": {
+    "head": {
+      "id": "stores",
+      "title": "المتاجر",
+      "description": "تجلب المتاجر المتصلة مكتبتك وسجل لعبك."
+    },
+    "status": {
+      "ok": true,
+      "title": "كل شيء محدّث",
+      "sub": "2 متجران متصل",
+      "review": null,
+      "sync_all": "تحديث كل المتاجر",
+      "cancel": "إلغاء",
+      "sync_all_off": null,
+      "sync_command": "تحديث كل المتاجر",
+      "cancel_command": "إلغاء التحديث"
+    },
+    "rows": [
+      {
+        "id": "steam",
+        "name": "Steam",
+        "initial": "S",
+        "sub": "902 لعبة · حُدّث today",
+        "connected": true,
+        "by_hand": false,
+        "health": {
+          "label": "محدّث",
+          "tone": "good"
+        },
+        "connect_flow": "steam_keys",
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [
+          {
+            "kind": "sync",
+            "label": "تحديث Steam"
+          },
+          {
+            "kind": "change_key",
+            "label": "تغيير المفتاح"
+          },
+          {
+            "kind": "disconnect",
+            "label": "فصل"
+          }
+        ],
+        "experimental": false,
+        "off": false,
+        "line": {
+          "state": "connected",
+          "icon": "check-circle",
+          "tone": "good",
+          "text": "902 لعبة · حُدّث الآن",
+          "action": null,
+          "sync_now": false,
+          "why": null,
+          "inbox": null
+        },
+        "account": null,
+        "key_field": {
+          "label": "مفتاح Steam Web API",
+          "tag": "اختياري",
+          "placeholder": "الصق مفتاحك",
+          "save_label": "حفظ المفتاح",
+          "hint": "يضيف وقت لعب وإنجازات أدق. يُحفظ في سلسلة مفاتيح نظامك ولا يُزامن أبدًا.",
+          "link_label": "احصل على مفتاح من Steam",
+          "link_url": "https://steamcommunity.com/dev/apikey",
+          "profile_name": null,
+          "saved": false
+        }
+      },
+      {
+        "id": "gog",
+        "name": "GOG",
+        "initial": "G",
+        "sub": "94 لعبة · حُدّث today",
+        "connected": true,
+        "by_hand": false,
+        "health": {
+          "label": "محدّث",
+          "tone": "good"
+        },
+        "connect_flow": "code_paste",
+        "code_dialog": {
+          "title": "ربط GOG",
+          "step_open": "1. افتح هذا العنوان في المتصفح وسجّل الدخول إلى GOG.",
+          "address_aria": "عنوان تسجيل الدخول إلى GOG",
+          "open_label": "افتح صفحة تسجيل الدخول",
+          "step_paste": "2. الصق الرمز، أو عنوان الصفحة التي تصل إليها كاملًا، هنا.",
+          "code_label": "الرمز",
+          "cancel": "إلغاء",
+          "connect": "ربط"
+        },
+        "login_window": null,
+        "actions": [
+          {
+            "kind": "sync",
+            "label": "تحديث GOG"
+          },
+          {
+            "kind": "turn_off",
+            "label": "إيقاف التحديث"
+          },
+          {
+            "kind": "disconnect",
+            "label": "فصل"
+          }
+        ],
+        "experimental": true,
+        "off": false,
+        "line": {
+          "state": "connected",
+          "icon": "check-circle",
+          "tone": "good",
+          "text": "94 لعبة · حُدّث الآن",
+          "action": null,
+          "sync_now": false,
+          "why": null,
+          "inbox": null
+        },
+        "account": null,
+        "key_field": null
+      },
+      {
+        "id": "xbox",
+        "name": "Xbox",
+        "initial": "X",
+        "sub": "غير متصل · الألعاب والإنجازات عبر OpenXBL",
+        "connected": false,
+        "by_hand": false,
+        "health": null,
+        "connect_flow": "api_key",
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [
+          {
+            "kind": "connect",
+            "label": "ربط"
+          }
+        ],
+        "experimental": false,
+        "off": false,
+        "line": {
+          "state": "not_connected",
+          "icon": null,
+          "tone": "plain",
+          "text": "غير متصل",
+          "action": null,
+          "sync_now": false,
+          "why": null,
+          "inbox": null
+        },
+        "account": null,
+        "key_field": null
+      },
+      {
+        "id": "playstation",
+        "name": "PlayStation",
+        "initial": "P",
+        "sub": "تسجيل يدوي · لا توجد واجهة برمجية لمكتبتك في Sony",
+        "connected": false,
+        "by_hand": true,
+        "health": null,
+        "connect_flow": null,
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [],
+        "experimental": false,
+        "off": false,
+        "line": null,
+        "account": null,
+        "key_field": null
+      },
+      {
+        "id": "epic",
+        "name": "Epic",
+        "initial": "E",
+        "sub": "غير متصل",
+        "connected": false,
+        "by_hand": false,
+        "health": null,
+        "connect_flow": "code_paste",
+        "code_dialog": {
+          "title": "ربط Epic",
+          "step_open": "1. افتح هذا العنوان في المتصفح وسجّل الدخول إلى Epic.",
+          "address_aria": "عنوان تسجيل الدخول إلى Epic",
+          "open_label": "افتح صفحة تسجيل الدخول",
+          "step_paste": "2. انسخ الرمز، أو نص الصفحة التي تصل إليها كاملًا، والصقه هنا.",
+          "code_label": "الرمز",
+          "cancel": "إلغاء",
+          "connect": "ربط"
+        },
+        "login_window": null,
+        "actions": [
+          {
+            "kind": "connect",
+            "label": "ربط"
+          }
+        ],
+        "experimental": true,
+        "off": false,
+        "line": {
+          "state": "not_connected",
+          "icon": null,
+          "tone": "plain",
+          "text": "غير متصل",
+          "action": null,
+          "sync_now": false,
+          "why": null,
+          "inbox": null
+        },
+        "account": null,
+        "key_field": null
+      },
+      {
+        "id": "nintendo",
+        "name": "Nintendo",
+        "initial": "N",
+        "sub": "تسجيل يدوي · لا توجد واجهة برمجية لسجل اللعب في Nintendo",
+        "connected": false,
+        "by_hand": true,
+        "health": null,
+        "connect_flow": null,
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [],
+        "experimental": false,
+        "off": false,
+        "line": null,
+        "account": null,
+        "key_field": null
+      },
+      {
+        "id": "battlenet",
+        "name": "Battle.net",
+        "initial": "B",
+        "sub": "تسجيل يدوي · لا توجد واجهة برمجية عامة لمكتبة Blizzard",
+        "connected": false,
+        "by_hand": true,
+        "health": null,
+        "connect_flow": null,
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [],
+        "experimental": false,
+        "off": false,
+        "line": null,
+        "account": null,
+        "key_field": null
+      },
+      {
+        "id": "ea",
+        "name": "EA app",
+        "initial": "E",
+        "sub": "تسجيل يدوي · لا توجد واجهة برمجية عامة لمكتبة EA",
+        "connected": false,
+        "by_hand": true,
+        "health": null,
+        "connect_flow": null,
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [],
+        "experimental": false,
+        "off": false,
+        "line": null,
+        "account": null,
+        "key_field": null
+      },
+      {
+        "id": "ubisoft",
+        "name": "Ubisoft Connect",
+        "initial": "U",
+        "sub": "تسجيل يدوي · لا توجد واجهة برمجية عامة لمكتبة Ubisoft",
+        "connected": false,
+        "by_hand": true,
+        "health": null,
+        "connect_flow": null,
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [],
+        "experimental": false,
+        "off": false,
+        "line": null,
+        "account": null,
+        "key_field": null
+      },
+      {
+        "id": "amazon",
+        "name": "Amazon Games",
+        "initial": "A",
+        "sub": "تسجيل يدوي · لا توجد واجهة برمجية عامة لمكتبة Amazon Games",
+        "connected": false,
+        "by_hand": true,
+        "health": null,
+        "connect_flow": null,
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [],
+        "experimental": false,
+        "off": false,
+        "line": null,
+        "account": null,
+        "key_field": null
+      },
+      {
+        "id": "itch",
+        "name": "itch.io",
+        "initial": "i",
+        "sub": "غير متصل · الألعاب المملوكة، بلا وقت لعب",
+        "connected": false,
+        "by_hand": false,
+        "health": null,
+        "connect_flow": "api_key",
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [
+          {
+            "kind": "connect",
+            "label": "ربط"
+          }
+        ],
+        "experimental": false,
+        "off": false,
+        "line": {
+          "state": "not_connected",
+          "icon": null,
+          "tone": "plain",
+          "text": "غير متصل",
+          "action": null,
+          "sync_now": false,
+          "why": null,
+          "inbox": null
+        },
+        "account": null,
+        "key_field": null
+      },
+      {
+        "id": "humble",
+        "name": "Humble",
+        "initial": "H",
+        "sub": "تسجيل يدوي · لا توجد واجهة برمجية لمكتبتك في Humble",
+        "connected": false,
+        "by_hand": true,
+        "health": null,
+        "connect_flow": null,
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [],
+        "experimental": false,
+        "off": false,
+        "line": null,
+        "account": null,
+        "key_field": null
+      },
+      {
+        "id": "riot",
+        "name": "Riot",
+        "initial": "R",
+        "sub": "تسجيل يدوي · لا توجد واجهة برمجية لمكتبتك في Riot",
+        "connected": false,
+        "by_hand": true,
+        "health": null,
+        "connect_flow": null,
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [],
+        "experimental": false,
+        "off": false,
+        "line": null,
+        "account": null,
+        "key_field": null
+      },
+      {
+        "id": "googleplay",
+        "name": "Google Play",
+        "initial": "G",
+        "sub": "تسجيل يدوي · لا توجد واجهة برمجية لمكتبة Google Play",
+        "connected": false,
+        "by_hand": true,
+        "health": null,
+        "connect_flow": null,
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [],
+        "experimental": false,
+        "off": false,
+        "line": null,
+        "account": null,
+        "key_field": null
+      },
+      {
+        "id": "applearcade",
+        "name": "Apple Arcade",
+        "initial": "A",
+        "sub": "تسجيل يدوي · لا تشارك Apple سجل اللعب، أو استخدم أداة Moth على iOS",
+        "connected": false,
+        "by_hand": true,
+        "health": null,
+        "connect_flow": null,
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [],
+        "experimental": false,
+        "off": false,
+        "line": null,
+        "account": null,
+        "key_field": null
+      },
+      {
+        "id": "quest",
+        "name": "Meta Quest",
+        "initial": "M",
+        "sub": "تسجيل يدوي · لا توجد واجهة برمجية للمكتبة أو وقت اللعب في Meta",
+        "connected": false,
+        "by_hand": true,
+        "health": null,
+        "connect_flow": null,
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [],
+        "experimental": false,
+        "off": false,
+        "line": null,
+        "account": null,
+        "key_field": null
+      }
+    ],
+    "by_hand_line": {
+      "title": "تسجيل يدوي",
+      "names": "PlayStation, Nintendo, Battle.net و8 أخرى",
+      "sub": "ليس لهذه المتاجر واجهة برمجية. سجّل لعبها عبر «تسجيل وقت فائت».",
+      "show": "إظهار",
+      "hide": "إخفاء"
+    }
+  },
+  "devices": {
+    "head": {
+      "id": "devices",
+      "title": "الأجهزة",
+      "description": "يجمع Moth كل لعبة عبر أجهزتك."
+    },
+    "status": {
+      "title": "ساعة أحد الأجهزة غير مضبوطة",
+      "sub": "يحجب Moth أحدث جلسات اللعب إلى أن تتفق الساعات.",
+      "open_label": "افتح حالة المزامنة",
+      "ok": false
+    },
+    "rows": [
+      {
+        "id": "this",
+        "name": "Mira's PC",
+        "icon": "desktop",
+        "sub": "يسجّل الألعاب عند تشغيلها",
+        "label": "هذا الجهاز",
+        "inert": false,
+        "clock_hint": null
+      },
+      {
+        "id": "peer0",
+        "name": "Mira's phone",
+        "icon": "device-mobile",
+        "sub": "آخر مزامنة قبل 2 د",
+        "label": "",
+        "inert": false,
+        "clock_hint": {
+          "text": "هذه الساعة متقدمة بنحو 8 د.",
+          "fix_label": "كيفية الإصلاح",
+          "fix": "افتح الإعدادات، ثم النظام، ثم التاريخ والوقت، وفعّل «ضبط الوقت تلقائيًا»."
+        }
+      },
+      {
+        "id": "peer1",
+        "name": "Steam Deck",
+        "icon": "game-controller",
+        "sub": "آخر مزامنة قبل 2 س",
+        "label": "",
+        "inert": false,
+        "clock_hint": null
+      }
+    ],
+    "decisions": "2 يحتاجان قرارك",
+    "pair_label": "اقتران جهاز",
+    "sync_title": "مزامنة"
+  },
+  "groups": [
+    {
+      "id": "tracking",
+      "title": "التتبع",
+      "rows": [
+        {
+          "key": "allow_manual_sessions",
+          "label": "السماح بالجلسات اليدوية",
+          "sub": "للعب على جهاز ألعاب أو محمول لا يراه Moth.",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "متوقف",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "قيد التشغيل",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "auto_sync",
+          "label": "تحديث المتاجر تلقائيًا",
+          "sub": "كل بضع ساعات أثناء تشغيل Moth.",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "متوقف",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "قيد التشغيل",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "sync_achievements",
+          "label": "عرض الإنجازات",
+          "sub": "يعرض الإنجازات المفتوحة من المتاجر التي تشاركها.",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "متوقف",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "قيد التشغيل",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "check_store_hours",
+          "label": "التحقق من ساعات المتجر",
+          "sub": "يقارن Moth مع كل متجر ويسألك قبل إضافة ما فاته.",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "متوقف",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "قيد التشغيل",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        }
+      ]
+    },
+    {
+      "id": "display",
+      "title": "العرض",
+      "rows": [
+        {
+          "key": "language",
+          "label": "اللغة",
+          "sub": "القوائم والتواريخ والأرقام. تبقى أسماء الألعاب كما تكتبها المتاجر.",
+          "kind": "list",
+          "options": [
+            {
+              "value": "auto",
+              "label": "مثل هذا الجهاز",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "en",
+              "label": "English",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "de",
+              "label": "Deutsch",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "fr",
+              "label": "Français",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "es",
+              "label": "Español",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "pt",
+              "label": "Português",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "it",
+              "label": "Italiano",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "nl",
+              "label": "Nederlands",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "pl",
+              "label": "Polski",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "cs",
+              "label": "Čeština",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "sv",
+              "label": "Svenska",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "nb",
+              "label": "Norsk",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "da",
+              "label": "Dansk",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "fi",
+              "label": "Suomi",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "tr",
+              "label": "Türkçe",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "ru",
+              "label": "Русский",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "uk",
+              "label": "Українська",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "sr",
+              "label": "Srpski",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "ja",
+              "label": "日本語",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "ko",
+              "label": "한국어",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "zh",
+              "label": "简体中文",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "ar",
+              "label": "العربية",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "he",
+              "label": "עברית",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "id",
+              "label": "Bahasa Indonesia",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "vi",
+              "label": "Tiếng Việt",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "hu",
+              "label": "Magyar",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "lv",
+              "label": "Latviešu",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "et",
+              "label": "Eesti",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": true
+        },
+        {
+          "key": "theme",
+          "label": "السمة",
+          "sub": "يغيّر ألوان التطبيق كله. يحتفظ كل لون بمعناه.",
+          "kind": "cards",
+          "options": [
+            {
+              "value": "night",
+              "label": "Night",
+              "on": true,
+              "hint": "الافتراضي: ليل بنفسجي ومصباح كهرماني",
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "void",
+              "label": "Void",
+              "on": false,
+              "hint": "المصباح مطفأ: فضاء أسود وضوء نجوم فضي وضوء أحمر واحد لما هو مباشر. يوفّر البطارية على هواتف OLED والتلفزيونات",
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "arctic",
+              "label": "Arctic",
+              "on": false,
+              "hint": "المصباح متجمّد: جليد أبيض وكوبالت وضوء الشفق، وصقيع ينمو فوق اللعبة التي تلعبها",
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "sweetheart",
+              "label": "Sweetheart",
+              "on": false,
+              "hint": "سكر وقلوب: وردي خجول وضوء توت أحمر، وبريق يكسو اللعبة التي تلعبها",
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "christmas",
+              "label": "Christmas",
+              "on": false,
+              "hint": "ليلة عيد الميلاد: أخضر الصنوبر والتوت البري والذهبي، وأضواء خرافية حول اللعبة التي تلعبها",
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": true
+        },
+        {
+          "key": "text_scale",
+          "label": "حجم النص",
+          "sub": "يكبّر النص وعناصر التحكم.",
+          "kind": "segments",
+          "options": [
+            {
+              "value": "1",
+              "label": "افتراضي",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "1.12",
+              "label": "كبير",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "1.25",
+              "label": "أكبر",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": true
+        },
+        {
+          "key": "high_contrast",
+          "label": "تباين عالٍ",
+          "sub": "نص رمادي أفتح وفواصل أقوى.",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "متوقف",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "قيد التشغيل",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "effects",
+          "label": "المؤثرات",
+          "sub": "توهجات وجسيمات وضوء متحرك. يخفّضها «تلقائي» عندما يبطؤ Moth أو يعمل Deck على البطارية.",
+          "kind": "segments",
+          "options": [
+            {
+              "value": "auto",
+              "label": "تلقائي",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "full",
+              "label": "كامل",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "balanced",
+              "label": "متوازن",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "lite",
+              "label": "خفيف",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": true
+        },
+        {
+          "key": "reduce_motion",
+          "label": "تقليل الحركة",
+          "sub": "يلطّف الانتقالات ويوقف التوهجات المتحركة.",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "متوقف",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "قيد التشغيل",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": true
+        },
+        {
+          "key": "show_covers",
+          "label": "عرض أغلفة الألعاب",
+          "sub": "أوقفه لمكتبة نصية فقط وأسرع.",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "متوقف",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "قيد التشغيل",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "lit_by_play",
+          "label": "مضاءة باللعب",
+          "sub": "تسطع الأغلفة مع اللعب وتخفت عندما تهدأ اللعبة.",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "متوقف",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "قيد التشغيل",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        }
+      ]
+    },
+    {
+      "id": "week",
+      "title": "أسبوعك",
+      "rows": [
+        {
+          "key": "week_start",
+          "label": "يبدأ الأسبوع يوم",
+          "sub": "يؤثر على «الليلة» و«عامك».",
+          "kind": "segments",
+          "options": [
+            {
+              "value": "monday",
+              "label": "الاثنين",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "sunday",
+              "label": "الأحد",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "weekly_goal",
+          "label": "الهدف الأسبوعي",
+          "sub": "يُستخدم لتقدير تواريخ الإنهاء.",
+          "kind": "segments",
+          "options": [
+            {
+              "value": "7",
+              "label": "7 س",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "10",
+              "label": "10 س",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "14",
+              "label": "14 س",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "20",
+              "label": "20 س",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "30",
+              "label": "30 س",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "goals_and_streaks",
+          "label": "الأهداف والسلاسل",
+          "sub": "يعرض هدفًا أسبوعيًا وسلاسل الليالي.",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "متوقف",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "قيد التشغيل",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        }
+      ]
+    },
+    {
+      "id": "notifications",
+      "title": "الإشعارات",
+      "rows": [
+        {
+          "key": "notify_release_alerts",
+          "label": "تنبيهات الإصدار",
+          "sub": "تنبيه قبل يوم من صدور لعبة تتابعها.",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "متوقف",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "قيد التشغيل",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "notify_times_up",
+          "label": "انتهى الوقت",
+          "sub": "ملاحظة هادئة واحدة بعد أن تلعب المدة التي اخترتها في «الليلة».",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "متوقف",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "قيد التشغيل",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "notify_recording",
+          "label": "ملاحظة التسجيل",
+          "sub": "على الهاتف، سطر هادئ أثناء تسجيل Moth للعبة، هنا أو على جهاز مقترن.",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "متوقف",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "قيد التشغيل",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "notify_sunday_recap",
+          "label": "ملخص الأحد",
+          "sub": "نظرة قصيرة على أسبوعك، مساء الأحد.",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "متوقف",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "قيد التشغيل",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "notify_free_nights",
+          "label": "تذكيرات الليالي الحرة",
+          "sub": "في ليلة سألت عنها، تنبيه في الوقت الذي تبدأ فيه عادةً.",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "متوقف",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "قيد التشغيل",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "notify_store_mismatches",
+          "label": "عدم تطابق المتاجر",
+          "sub": "عندما يبلّغ متجر عن ساعات لم يسجّلها Moth.",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "متوقف",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "قيد التشغيل",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        }
+      ]
+    },
+    {
+      "id": "privacy",
+      "title": "الخصوصية",
+      "rows": [
+        {
+          "key": "offer_crash_reports",
+          "label": "عرض الإبلاغ عن الانهيارات",
+          "sub": "بعد أي انهيار، يعرض Moth تقريرًا. لا يغادر شيء جهازك ما لم ترسله.",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "متوقف",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "قيد التشغيل",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "auto_reports",
+          "label": "إرسال تقارير المشاكل تلقائيًا",
+          "sub": "الانهيارات والإصلاحات ومشاكل المزامنة، مرة واحدة كحد أقصى في اليوم لكل مشكلة.",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "متوقف",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "قيد التشغيل",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": true
+        },
+        {
+          "key": "art_lookup",
+          "label": "ابحث عن أغلفة ناقصة عبر الإنترنت",
+          "sub": "للألعاب التي ليس لها غلاف متجر، يرسل Moth اسم اللعبة فقط إلى lutris.net. ومع مفتاح SteamGridDB يسأل steamgriddb.com أولًا، مرسلًا الاسم ومفتاحك.",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "متوقف",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "قيد التشغيل",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "public_rewind_link",
+          "label": "رابط الحصاد العام",
+          "sub": "يستطيع أي شخص لديه رابطك رؤية البطاقة التي اخترت مشاركتها.",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "متوقف",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "قيد التشغيل",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        }
+      ]
+    }
+  ],
+  "share": {
+    "head": {
+      "id": "share",
+      "title": "يُشارك في حصادك",
+      "description": "ما يعرضه رابط حصادك أو صورته. لا يغادر هذا الجهاز شيء غيره."
+    },
+    "toggles": [
+      {
+        "key": "share_hours",
+        "label": "الساعات الملعوبة",
+        "icon": "clock",
+        "on": true
+      },
+      {
+        "key": "share_top",
+        "label": "أفضل الألعاب",
+        "icon": "trophy",
+        "on": true
+      },
+      {
+        "key": "share_type",
+        "label": "نوعك",
+        "icon": "sparkle",
+        "on": true
+      },
+      {
+        "key": "share_genres",
+        "label": "الأنواع",
+        "icon": "chart-bar",
+        "on": true
+      },
+      {
+        "key": "share_achievements",
+        "label": "الإنجازات",
+        "icon": "trophy",
+        "on": true
+      },
+      {
+        "key": "share_dropped",
+        "label": "الألعاب الموضوعة جانبًا",
+        "icon": "moon",
+        "on": false
+      }
+    ]
+  },
+  "profile": {
+    "head": {
+      "id": "profile",
+      "title": "الملف الشخصي",
+      "description": "يبقى على أجهزتك."
+    },
+    "initial": "M",
+    "avatar_url": null,
+    "handle": "@mira.plays",
+    "name": {
+      "label": "الاسم الظاهر",
+      "value": "Mira",
+      "placeholder": "أنت",
+      "hint": "يظهر على بطاقة حصادك.",
+      "save_label": "حفظ"
+    },
+    "handle_field": {
+      "label": "المعرّف",
+      "value": "mira.plays",
+      "placeholder": "your.handle",
+      "hint": "من 3 إلى 30 من الحروف أو الأرقام أو النقاط أو الشرطات السفلية.",
+      "save_label": "حفظ",
+      "min": 3,
+      "max": 30
+    },
+    "menu": {
+      "aria_label": "ملفك الشخصي",
+      "who": "Mira",
+      "sub": "@mira.plays",
+      "items": [
+        {
+          "id": "search",
+          "label": "بحث",
+          "icon": "magnifying-glass",
+          "mobile_only": true
+        },
+        {
+          "id": "year",
+          "label": "سنتك",
+          "icon": "chart-line-up",
+          "mobile_only": false
+        },
+        {
+          "id": "rewinds",
+          "label": "حصاداتك",
+          "icon": "film-reel",
+          "mobile_only": false
+        },
+        {
+          "id": "public_page",
+          "label": "الصفحة العامة",
+          "icon": "globe-simple",
+          "mobile_only": false
+        },
+        {
+          "id": "settings",
+          "label": "الإعدادات",
+          "icon": "gear-six",
+          "mobile_only": false
+        }
+      ]
+    }
+  },
+  "data": {
+    "head": {
+      "id": "data",
+      "title": "بياناتك",
+      "description": "انسخ احتياطيًا، أو صدّر، أو أحضر ألعابًا من متتبع آخر."
+    },
+    "exports": [
+      {
+        "id": "export_full",
+        "label": "نسخة احتياطية كاملة",
+        "sub": "كل شيء ما عدا صورة ملفك الشخصي، بصيغة JSON.",
+        "icon": "file-arrow-down",
+        "cta": null
+      },
+      {
+        "id": "export_sessions",
+        "label": "CSV الجلسات",
+        "sub": "307 جلسات بالتاريخ والبدء واللعبة والمتجر والجهاز والساعات.",
+        "icon": "table",
+        "cta": null
+      },
+      {
+        "id": "export_library",
+        "label": "CSV المكتبة",
+        "sub": "30 لعبة بالحالة والساعات والمتجر وتقدير الإنهاء.",
+        "icon": "books",
+        "cta": null
+      }
+    ],
+    "import": {
+      "id": "import",
+      "label": "استيراد",
+      "sub": "نسخة Moth احتياطية، أو تصدير مكتبة Playnite (JSON)، أو ملف CSV من Backloggd أو HowLongToBeat أو أي جدول فيه عمود Name أو Title. يمكن التراجع عنه.",
+      "icon": "upload-simple",
+      "cta": null
+    },
+    "import_choices": [
+      {
+        "kind": "moth_json",
+        "label": "نسخة Moth الاحتياطية (.json)"
+      },
+      {
+        "kind": "csv",
+        "label": "CSV"
+      },
+      {
+        "kind": "playnite",
+        "label": "تصدير Playnite (.json)"
+      }
+    ],
+    "links": [
+      {
+        "id": "replay_setup",
+        "label": "إعادة تشغيل الإعداد",
+        "icon": "arrow-counter-clockwise"
+      }
+    ],
+    "backups_note": "ينسخ Moth بياناتك أيضًا مرة في اليوم ويحتفظ بآخر 7 نسخ.",
+    "playnite_help_title": "كيفية التصدير من Playnite",
+    "playnite_help": [
+      "Playnite has no export button of its own. Install a JSON export add-on from Playnite's Add-ons window (Browse, Generic), for example \"playnite-json\", and run it from the Playnite menu.",
+      "It saves a games_export.json file. Pick that file with Playnite export (.json) above.",
+      "A list with a completion status brings Completed and Beaten over as Finished, Abandoned as Dropped and On Hold as Set aside. Other lists bring hours only.",
+      "Moth only reads the file. It never opens Playnite's own library, and Undo import removes everything the file added."
+    ]
+  },
+  "keeps": {
+    "head": {
+      "id": "keeps",
+      "title": "ما يحتفظ به Moth",
+      "description": "وكيفية إزالتها كلها."
+    },
+    "rows": [
+      {
+        "icon": "game-controller",
+        "title": "جلسات اللعب",
+        "sub": "اللعبة ووقت البدء والمدة والجهاز. تُستخدم للتقديرات واختيارات «الليلة» و«عامك»."
+      },
+      {
+        "icon": "books",
+        "title": "المكتبة ووقت اللعب",
+        "sub": "تُجلب من المتاجر التي تربطها. لا يرى Moth تفاصيل الدفع أبدًا، وتبقى تسجيلات دخول المتاجر على هذا الجهاز."
+      },
+      {
+        "icon": "cloud",
+        "title": "نسخة متزامنة",
+        "sub": "مشفّرة، وفقط عندما تُعدّ المزامنة ضمن «الأجهزة»."
+      }
+    ],
+    "delete": {
+      "title": "حذف كل البيانات",
+      "sub": "يزيل كل شيء على هذا الجهاز. لا تُمس حسابات المتاجر.",
+      "cta": "حذف…"
+    },
+    "dialog": {
+      "title": "حذف كل بياناتك؟",
+      "body": "يزيل هذا كل ما يحتفظ به Moth على هذا الجهاز: الجلسات والرفوف وتصحيحات الساعات والإعدادات وتسجيلات دخول المتاجر، وملفات Proton لألعاب Windows التي بدأها Moth. تُنقل حفظات الألعاب في بادئات Proton تلك إلى مجلد بجوار النسخة الاحتياطية للأمان، ولا تُحذف. يحفظ Moth نسخة احتياطية كاملة أولًا ويخبرك بمكان الاثنتين. لا تُمس حسابات متاجرك. لا يمكن التراجع عن هذا.",
+      "backup_link": "نزّل نسخة احتياطية أولًا",
+      "confirm_label": "اكتب DELETE للتأكيد",
+      "confirm_word": "DELETE",
+      "cancel": "إلغاء",
+      "go": "حذف كل شيء"
+    }
+  },
+  "help": {
+    "head": {
+      "id": "help",
+      "title": "المساعدة",
+      "description": "أخبر المطوّر بما تعطّل أو بما تتمناه."
+    },
+    "rows": [
+      {
+        "id": "noticed",
+        "icon": "eye",
+        "label": "أشياء لاحظها Moth",
+        "sub": "2 شيئان في آخر 30 يومًا.",
+        "cta": "عرض"
+      },
+      {
+        "id": "send",
+        "icon": "paper-plane-tilt",
+        "label": "إرسال تقرير",
+        "sub": "وصف قصير ومنقّح. تقرأ بالضبط ما سيُرسل قبل الإرسال.",
+        "cta": "إرسال تقرير"
+      },
+      {
+        "id": "feature",
+        "icon": "lightbulb",
+        "label": "اطلب ميزة",
+        "sub": "يفتح نموذجًا قصيرًا على GitHub.",
+        "cta": "اطلب ميزة"
+      }
+    ],
+    "problems_line": "سجّل Moth 2 مشاكل في آخر 30 يومًا. يتضمنها التقرير.",
+    "keychain_note": null
+  },
+  "about": {
+    "head": {
+      "id": "about",
+      "title": "حول",
+      "description": "أي بناء هذا."
+    },
+    "headline": "Moth 0.1.0",
+    "installed_line": "ثُبّت 14 Oct 2026. The first version of Moth.",
+    "whats_new_label": "الجديد في هذا الإصدار",
+    "links": [
+      {
+        "id": "licence",
+        "label": "الترخيص",
+        "url": "https://github.com/GetMoth/Moth/blob/main/LICENSE"
+      },
+      {
+        "id": "open_source",
+        "label": "تراخيص المصدر المفتوح",
+        "url": "https://github.com/GetMoth/Moth/blob/main/THIRD_PARTY_LICENSES.md"
+      },
+      {
+        "id": "source",
+        "label": "الشفرة المصدرية",
+        "url": "https://github.com/GetMoth/Moth"
+      }
+    ],
+    "rows": [
+      {
+        "id": "version",
+        "label": "الإصدار",
+        "value": "0.1.0"
+      },
+      {
+        "id": "build",
+        "label": "الإصدار",
+        "value": "0123456"
+      },
+      {
+        "id": "built",
+        "label": "بُني في",
+        "value": "14 Oct 2026"
+      }
+    ],
+    "status": {
+      "kind": "up_to_date",
+      "text": "محدّث",
+      "tone": "good"
+    },
+    "command_label": "أمر الترقية",
+    "command": "moth-update",
+    "copy_cta": "نسخ الأمر",
+    "copied": "تم النسخ. الصقه في الطرفية، ثم أعد تشغيل Moth.",
+    "rollback_label": "التراجع",
+    "rollback_command": "nix profile rollback"
+  },
+  "display": {
+    "reduce_motion": false,
+    "screen": "auto",
+    "theme": "night",
+    "text_scale": 1.0,
+    "high_contrast": false,
+    "show_covers": true,
+    "lit_by_play": true,
+    "effects": "auto",
+    "button_prompts": "auto"
+  },
+  "phone": true,
+  "computer_note": "المزيد من الإعدادات على حاسوبك: التسجيل على الحاسوب، والبدء عند تسجيل الدخول، الملفات على القرص وتخطيط التلفاز وإرشادات وحدة التحكم."
+}

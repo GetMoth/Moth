@@ -1,0 +1,64 @@
+{
+  "status": "empty",
+  "back_label": "Beállítások · Eszközök",
+  "title": "Csak ezen az eszközön",
+  "sub": "Még nincs mit szinkronizálni",
+  "progress": null,
+  "sync_now_label": "Szinkronizálás most",
+  "sync_now_enabled": false,
+  "pair_label": "Eszköz párosítása",
+  "devices_heading": "Eszközök",
+  "devices_sub": "A párosított eszközökön ugyanaz a könyvtár, játék és lista van.",
+  "devices": [
+    {
+      "id": "this",
+      "name": "Mira's PC",
+      "icon": "desktop",
+      "this_device": true,
+      "sub": "Linux · ez az eszköz",
+      "state": "ok",
+      "chip": {
+        "label": "Ez az eszköz",
+        "tone": "plain"
+      },
+      "link": null,
+      "note": null,
+      "facts": [
+        {
+          "label": "Platform",
+          "value": "Linux"
+        },
+        {
+          "label": "Állapot",
+          "value": "Ez az eszköz"
+        }
+      ],
+      "forget": null
+    }
+  ],
+  "decisions": 0,
+  "ways": {
+    "heading": "Hogyan találják meg egymást az eszközök",
+    "sub": "Közvetlenül, vagy egy mappán át, amit az eszközeid már megosztanak. Semmi nem megy át szerveren.",
+    "network": {
+      "title": "Ugyanaz a hálózat",
+      "sub": "Automatikus. Megtalálja a Mothot a Wi-Fi-n lévő többi eszközön.",
+      "on": true,
+      "status": "Most nem található semmi"
+    },
+    "folder": {
+      "title": "Megosztott mappa",
+      "on": false,
+      "path": "Nincs kiválasztva",
+      "change_label": "Mappa kiválasztása",
+      "status": "Ki",
+      "notice": null,
+      "suggestion": {
+        "label": "~/Dropbox használata",
+        "path": "~/Dropbox"
+      }
+    }
+  },
+  "advanced": null,
+  "offline": null
+}

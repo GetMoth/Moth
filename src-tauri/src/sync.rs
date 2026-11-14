@@ -1,0 +1,574 @@
+//! A library sync: the steps in order, for every store or for one, with progress and Cancel.
+//! `run` is plain Rust (tests drive it against a local stub server); the Tauri commands at the
+//! bottom put it on a worker thread and turn progress into `sync-progress` events.
+//! See src-tauri/README.md "Background sync".
+
+use crate::ipc::IpcResult;
+use std::collections::HashMap;
+use std::path::Path;
+
+use moth_core::stores::Store;
+use moth_core::sync::{progress, summary, SyncCounts, SyncOutcome, SyncPhase, SyncProgress, SyncSummary};
+use rusqlite::Connection;
+use tauri::{Emitter, State};
+
+use crate::commands::AppState;
+use crate::fetch;
+use crate::key_http::ConnectorNet;
+use crate::library_update::{connected_key_stores, is_steam_bucket, login_moved, stores_in, update_key_store, update_library, LibraryEnv, LibraryUpdate};
+use crate::repo::{self, OwnedGame};
+use crate::steam_stats::{fetch_steam_stats, StatsRun, SteamNet};
+use crate::sync_control::{Gate, Stop, SyncControl};
+use crate::wiping::Wiping;
+
+
+pub struct SyncEnv<'a> {
+    pub repo_root: &'a Path,
+    pub data_dir: &'a Path,
+    pub net: &'a SteamNet,
+    pub connectors: &'a ConnectorNet,
+    pub gate: &'a Gate,
+}
+
+struct Config {
+    key: Option<String>,
+    steam_id: Option<String>,
+    linked: bool,
+    /// The SteamID of a Steam connected without a key.
+    public_id: Option<String>,
+    lookup: Option<usize>,
+    genres: Option<usize>,
+    achievements: Option<usize>,
+    art: Option<usize>,
+    epic_art: Option<usize>,
+}
+
+fn read_config(repo_root: &Path, data_dir: &Path, conn: &Connection) -> Result<Config, String> {
+    let doc = crate::json_io::read_json(&crate::paths::config_path(repo_root)).map_err(|e| e.to_string())?;
+    let text = |k: &str| doc.get(k).and_then(|v| v.as_str()).filter(|s| !s.is_empty()).map(String::from);
+    let limit = |k: &str| doc.get(k).and_then(|v| v.as_u64()).map(|n| n as usize);
+    let lookup = limit("lookup_limit_per_run");
+    let linked = crate::repo::linked_steam_id(conn).map_err(|e| e.to_string())?;
+    Ok(Config {
+        key: crate::steam_setup::steam_key(repo_root, data_dir),
+        linked: linked.is_some(),
+        steam_id: linked.or_else(|| text("steam_id")),
+        public_id: crate::steam_setup::public_steam_id(data_dir),
+        lookup,
+        genres: limit("genre_limit_per_run").or(lookup),
+        achievements: limit("achievements_limit_per_run").or(lookup),
+        art: limit("art_limit_per_run").or(lookup),
+        epic_art: limit("art_limit_per_run"),
+    })
+}
+
+/// One sync in flight. Steps add to `counts` and `failures`; `stop` is set when Cancel or a wipe ends it.
+struct Run<'a> {
+    env: &'a SyncEnv<'a>,
+    scope: Option<Store>,
+    emit: &'a dyn Fn(SyncProgress),
+    config: Config,
+    conn: Connection,
+    counts: SyncCounts,
+    failures: Vec<(Store, String)>,
+    stop: Option<Stop>,
+    update: LibraryUpdate,
+    steam_off: bool,
+}
+
+/// A saved GOG or Epic sign-in (they need no Steam account).
+fn cloud_login(data_dir: &Path) -> Result<bool, String> {
+    let mut locked = None;
+    for file in ["gog_auth.json", "epic_auth.json"] {
+        match crate::secrets::present(&data_dir.join(file)) {
+            Ok(true) => return Ok(true),
+            Ok(false) => {}
+            Err(e) => locked = Some(e.to_string()),
+        }
+    }
+    locked.map_or(Ok(false), Err)
+}
+
+/// Which `owned_games` bucket the Steam/GOG/Epic step writes to, `None` to skip it. Only a Steam-only sync
+/// truly needs a SteamID; GOG and Epic sync under their own bucket until one is linked.
+fn library_account(steam_id: Option<&str>, scope: Option<Store>, cloud_login: bool, key_store: bool) -> Result<Option<String>, String> {
+    match (steam_id, scope) {
+        (Some(id), _) => Ok(Some(id.to_string())),
+        (None, Some(Store::Steam)) => Err("Steam isn't connected yet.".to_string()),
+        (None, Some(Store::Gog | Store::Epic)) => Ok(Some(repo::CLOUD_BUCKET.to_string())),
+        (None, None) if cloud_login => Ok(Some(repo::CLOUD_BUCKET.to_string())),
+        (None, None) if key_store => Ok(None),
+        (None, _) => Err("Nothing is connected yet. Connect a store in Settings first.".to_string()),
+    }
+}
+
+fn in_scope(scope: Option<Store>, store: Store) -> bool {
+    scope.is_none_or(|s| s == store)
+}
+
+fn scoped(owned: &HashMap<String, OwnedGame>, scope: Option<Store>) -> HashMap<String, OwnedGame> {
+    owned.iter().filter(|(a, _)| scope.is_none_or(|s| Store::of(a) == s)).map(|(a, g)| (a.clone(), g.clone())).collect()
+}
+
+fn library_env<'e>(env: &'e SyncEnv<'e>, steam: Option<&'e (String, String)>, public: Option<&'e str>) -> LibraryEnv<'e> {
+    LibraryEnv { repo_root: env.repo_root, data_dir: env.data_dir, net: env.net, connectors: env.connectors, steam: steam.map(|(k, i)| (k.as_str(), i.as_str())), steam_public: public, gate: env.gate }
+}
+
+impl Run<'_> {
+    fn scope_id(&self) -> &'static str {
+        self.scope.map_or("all", Store::id)
+    }
+
+    fn steam_pair(&self) -> Option<(&str, &str)> {
+        Some((self.config.key.as_deref()?, self.config.steam_id.as_deref()?))
+    }
+
+    fn steam_failed(&self) -> bool {
+        self.steam_off || self.failures.iter().any(|(s, _)| *s == Store::Steam)
+    }
+
+    fn halted(&mut self) -> bool {
+        if self.stop.is_none() {
+            self.stop = self.env.gate.check().err();
+        }
+        self.stop.is_some()
+    }
+
+    /// Steam, GOG and Epic: one bucket under the SteamID.
+    fn steam_bucket_library(&mut self, account: &str) -> Result<(), String> {
+        if self.config.key.is_none() && in_scope(self.scope, Store::Steam) && !self.steam_off {
+            if let Err(e) = crate::secrets::present(&crate::steam_setup::key_path(self.env.data_dir)) {
+                self.failures.push((Store::Steam, moth_core::sync::short_reason(&e.to_string())));
+            }
+        }
+        let steam = self.steam_pair().map(|(k, i)| (k.to_string(), i.to_string()));
+        let public = if steam.is_none() { self.config.public_id.as_deref() } else { None };
+        let env = library_env(self.env, steam.as_ref(), public);
+        let update = update_library(&mut self.conn, &env, account, self.scope, self.config.steam_id.clone().filter(|_| self.config.linked)).map_err(|e| e.to_string())?;
+        self.update.absorb(update);
+        Ok(())
+    }
+
+    /// itch.io and Xbox: each has its own bucket and is read only when its key is saved.
+    fn key_store_libraries(&mut self) -> Result<(), String> {
+        for store in connected_key_stores(self.env.data_dir, self.scope) {
+            if self.halted() {
+                break;
+            }
+            let env = library_env(self.env, None, None);
+            let update = update_key_store(&mut self.conn, &env, store).map_err(|e| e.to_string())?;
+            self.update.absorb(update);
+        }
+        Ok(())
+    }
+
+    /// The bucket the Steam, GOG and Epic games live in: the SteamID, or the GOG/Epic bucket while there is none.
+    /// A sync with nothing at all connected says so instead of failing on a missing SteamID.
+    fn steam_account(&self) -> Result<Option<String>, String> {
+        if self.config.steam_id.is_some() {
+            return library_account(self.config.steam_id.as_deref(), self.scope, false, false);
+        }
+        let cloud = cloud_login(self.env.data_dir)?;
+        let mut key_store = !connected_key_stores(self.env.data_dir, None).is_empty();
+        if !key_store && !cloud {
+            for store in [Store::Itch, Store::Xbox].into_iter().filter(|s| in_scope(self.scope, *s)) {
+                key_store |= crate::secrets::present(&crate::key_connector::auth_path(self.env.data_dir, store)).map_err(|e| e.to_string())?;
+            }
+        }
+        library_account(None, self.scope, cloud, key_store)
+    }
+
+    fn check_link(&self) -> Result<(), String> {
+        let linked = repo::linked_steam_id(&self.conn).map_err(|e| e.to_string())?;
+        let moved = match self.config.steam_id.as_deref() {
+            Some(id) => linked.as_deref().is_some_and(|l| l != id) || (linked.is_none() && self.config.linked),
+            None => linked.is_some(),
+        };
+        if moved {
+            return Err("The Steam account changed during the sync; run it again.".to_string());
+        }
+        Ok(())
+    }
+
+    fn library(&mut self) -> Result<(), String> {
+        (self.emit)(progress(self.scope_id(), SyncPhase::Library, 0, 0));
+        if self.scope == Some(Store::Local) {
+            self.counts.games = repo::load_local_games(&self.conn).map_err(|e| e.to_string())?.len() as u32;
+            return Ok(());
+        }
+        if self.scope.is_none_or(is_steam_bucket) {
+            if let Some(account) = self.steam_account()? {
+                let _linking = crate::disconnect::guard();
+                self.check_link()?;
+                if let Some(id) = self.config.steam_id.as_deref() {
+                    crate::db::write_msg(&self.conn, |c| repo::adopt_cloud_bucket(c, id).map_err(|e| e.to_string()))?;
+                }
+                drop(_linking);
+                self.steam_bucket_library(&account)?;
+                self.check_link()?;
+            }
+        }
+        self.key_store_libraries()?;
+        self.classify()?;
+        self.stop = self.stop.or(self.update.stop);
+        self.failures.extend(self.update.failures.iter().cloned());
+        let update = &self.update;
+        self.counts.games = stores_in(self.scope).iter().filter(|s| update.fetched.contains(s)).map(|s| update.counts.get(s).copied().unwrap_or(0) as u32).sum();
+        self.counts.games_added = update.games_added as u32;
+        self.counts.total_hours = update.total_hours;
+        self.counts.achievements_checked += update.achievements_written;
+        Ok(())
+    }
+
+    /// Tells games from soundtracks, DLC and tools; offline apart from the metadata the fetch brought.
+    fn classify(&self) -> Result<(), String> {
+        crate::game_kinds::reclassify(&self.conn, self.env.data_dir, &self.update.metas).map_err(|e| e.to_string())
+    }
+
+    /// Reports the entries newly kept out of the Library and takes them out of the game count.
+    fn settle_kinds(&mut self) -> Result<(), String> {
+        let user = repo::current_user(&self.conn).map_err(|e| e.to_string())?;
+        let prefs = repo::load_prefs(&self.conn, &user).map_err(|e| e.to_string())?;
+        self.counts.non_games_hidden = crate::game_kinds::announce(&self.conn, &prefs).map_err(|e| e.to_string())?;
+        let hidden = crate::game_kinds::hidden_by_store(&self.conn, &prefs).map_err(|e| e.to_string())?;
+        let out: usize = stores_in(self.scope).iter().filter(|s| self.update.fetched.contains(s)).map(|s| hidden.get(s).copied().unwrap_or(0)).sum();
+        self.counts.games = self.counts.games.saturating_sub(out as u32);
+        Ok(())
+    }
+
+    /// Drops the refreshed sign-in of a store whose login was removed or replaced since the sync began, so the
+    /// steps after the library read cannot send an old account's token.
+    fn forget_disconnected(&mut self) {
+        let _held = crate::disconnect::guard();
+        for store in [Store::Gog, Store::Epic] {
+            if self.update.auth_generations.get(&store).is_some_and(|seen| login_moved(self.env.data_dir, store, *seen)) {
+                self.update.auths.remove(&store);
+                self.update.auth_generations.remove(&store);
+            }
+        }
+    }
+
+    /// Each connected store's wishlist into Moth's; failures are logged by the step and never reach the sync.
+    fn wishlists(&mut self) {
+        if self.halted() {
+            return;
+        }
+        self.forget_disconnected();
+        let stores: Vec<Store> = moth_core::wishlist_import::STORES.into_iter().filter(|s| in_scope(self.scope, *s)).collect();
+        let steam = if self.steam_off { None } else { self.config.key.as_deref().zip(self.config.steam_id.as_deref()) };
+        let connected = crate::wishlist_import::Connected { steam, steam_id: self.config.steam_id.as_deref(), auths: &self.update.auths };
+        let ep = crate::wishlist_import::Endpoints::following(self.env.net);
+        crate::wishlist_import::import_all(&mut self.conn, &ep, &stores, &connected, self.env.gate, &self.env.repo_root.join("logs"));
+    }
+
+    fn owned(&self) -> Result<HashMap<String, OwnedGame>, String> {
+        let account = self.config.steam_id.as_deref().unwrap_or(repo::CLOUD_BUCKET);
+        repo::load_owned_games(&self.conn, account).map_err(|e| e.to_string())
+    }
+
+    fn enrich(&mut self, owned: &HashMap<String, OwnedGame>) -> Result<(), String> {
+        if self.halted() {
+            return Ok(());
+        }
+        self.hltb(owned)?;
+        if !in_scope(self.scope, Store::Steam) || self.steam_failed() || self.halted() {
+            return Ok(());
+        }
+        let mut targets = scoped(owned, self.scope);
+        let parents = targets.clone();
+        let uuid = repo::current_user(&self.conn).map_err(|e| e.to_string())?;
+        for appid in repo::load_prefs(&self.conn, &uuid).map_err(|e| e.to_string())?.wishlist {
+            targets.entry(appid.clone()).or_insert_with(|| OwnedGame { name: appid, playtime_minutes: 0, installed: None });
+        }
+        fetch::fetch_appdetails_cache(self.env.data_dir, &targets, self.config.genres, self.env.gate).map_err(|e| e.to_string())?;
+        if !self.halted() {
+            let known = targets.keys().cloned().collect();
+            if let Err(e) = crate::dlc_releases::fetch_dlc_releases(self.env.data_dir, &parents, &known, self.config.genres, self.env.gate) {
+                log::warn!("DLC release lookup failed: {e}");
+            }
+        }
+        crate::finish_release::follow(&self.conn, self.env.data_dir, chrono::Local::now().date_naive()).map_err(|e| e.to_string())?;
+        self.classify()
+    }
+
+    fn hltb(&mut self, owned: &HashMap<String, OwnedGame>) -> Result<(), String> {
+        let uuid = repo::current_user(&self.conn).map_err(|e| e.to_string())?;
+        let finished = repo::load_prefs(&self.conn, &uuid).map_err(|e| e.to_string())?.completed.into_keys().collect();
+        let run = crate::hltb::FillRun { endpoints: &crate::hltb::HltbEndpoints::production(), gate: self.env.gate, finished: &finished, limit: self.config.lookup };
+        let summary = crate::hltb::fill_times(&self.conn, &scoped(owned, self.scope), &run).map_err(|e| e.to_string())?;
+        if summary.looked_up > 0 {
+            crate::store_playtime::append_line(&self.env.repo_root.join("logs"), &summary.log_line());
+        }
+        Ok(())
+    }
+
+    /// Genres, themes and modes from GOG's GamesDB for the games in scope; a failure here only means
+    /// fewer filters, so it is logged and the sync goes on.
+    fn tags(&mut self, owned: &HashMap<String, OwnedGame>) {
+        if self.halted() {
+            return;
+        }
+        if let Err(e) = crate::game_tags::fill(self.env.data_dir, &scoped(owned, self.scope), self.config.genres, self.env.gate) {
+            log::warn!("game tags: {e:#}");
+        }
+    }
+
+    fn steam_achievements(&mut self, owned: &HashMap<String, OwnedGame>) -> Result<(), String> {
+        let Some((key, steam_id)) = self.steam_pair().map(|(k, i)| (k.to_string(), i.to_string())) else { return Ok(()) };
+        let run = StatsRun { net: self.env.net, key: &key, steam_id: &steam_id, gate: self.env.gate, progress: self.emit, today: chrono::Local::now().date_naive(), limit: self.config.achievements, verified: self.update.fetched.contains(&Store::Steam) };
+        let out = fetch_steam_stats(&run, self.env.data_dir, owned).map_err(|e| e.to_string())?;
+        let c = &mut self.counts;
+        (c.achievements_checked, c.achievements_private, c.achievements_none, c.achievements_failed, c.rarity_filled) = (out.checked, out.private, out.none, out.failed, out.rarity_filled);
+        self.stop = self.stop.or(out.stop);
+        if let Some(why) = out.aborted.as_deref().or(if out.failed > 0 { out.error() } else { None }) {
+            self.failures.push((Store::Steam, moth_core::sync::short_reason(why)));
+        }
+        Ok(())
+    }
+
+    fn gog_achievements(&mut self, owned: &HashMap<String, OwnedGame>) -> Result<(), String> {
+        self.forget_disconnected();
+        let Some(auth) = self.update.auths.get(&Store::Gog) else { return Ok(()) };
+        let ids: Vec<String> = owned.keys().filter(|a| Store::of(a) == Store::Gog).cloned().collect();
+        let (checked, stop) = fetch::fetch_gog_achievements(self.env.data_dir, auth, &ids, self.config.achievements, self.env.gate, self.emit).map_err(|e| e.to_string())?;
+        self.counts.achievements_checked += checked as u32;
+        self.stop = self.stop.or(stop);
+        Ok(())
+    }
+
+    fn achievements(&mut self, owned: &HashMap<String, OwnedGame>) -> Result<(), String> {
+        if in_scope(self.scope, Store::Steam) && !self.steam_failed() && !self.halted() {
+            self.check_link()?;
+            self.steam_achievements(owned)?;
+        }
+        if in_scope(self.scope, Store::Gog) && !self.halted() {
+            self.gog_achievements(owned)?;
+        }
+        Ok(())
+    }
+
+    fn art(&mut self, owned: &HashMap<String, OwnedGame>) -> Result<(), String> {
+        if in_scope(self.scope, Store::Steam) && !self.steam_failed() && !self.halted() {
+            let art = fetch::fetch_art(self.env.data_dir, owned, self.config.art, self.env.gate, self.emit).map_err(|e| e.to_string())?;
+            self.counts.art_checked = art.checked as u32;
+            self.stop = self.stop.or(art.stop);
+        }
+        if in_scope(self.scope, Store::Epic) && !self.halted() && !repo::connector_off(&self.conn, "epic") {
+            self.forget_disconnected();
+            let epic = self.update.auths.get(&Store::Epic);
+            fetch::fetch_epic_art(self.env.data_dir, &fetch::EpicEndpoints::production(), epic, owned, self.config.epic_art, self.env.gate, self.emit).map_err(|e| e.to_string())?;
+        }
+        Ok(())
+    }
+
+    fn profile(&mut self) {
+        if !in_scope(self.scope, Store::Steam) || self.halted() || self.steam_failed() {
+            return;
+        }
+        if let Some((key, id)) = self.steam_pair() {
+            let _ = fetch::fetch_profile(&self.conn, &self.env.net.base, key, id);
+        }
+    }
+
+    /// Records each store's outcome for its health chip. A cancelled sync records nothing.
+    fn record(&self) {
+        let at = chrono::Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Secs, true);
+        for store in stores_in(self.scope).into_iter().chain((self.scope == Some(Store::Local)).then_some(Store::Local)) {
+            let failure = self.failures.iter().find(|(s, _)| *s == store);
+            let _ = match failure {
+                Some((_, why)) => {
+                    crate::problems::record_classified(moth_core::problem_report::ProblemKind::Sync, &format!("{} sync failed: {why}", store.id()), moth_core::error_catalog::Source::Store);
+                    crate::sync_state::record_error(&self.conn, store.id(), why)
+                }
+                None if self.update.fetched.contains(&store) || store == Store::Local => {
+                    crate::problems::mark_fixed(moth_core::error_catalog::CatalogKind::StoreLoginExpired, Some(&format!("{} sync failed", store.id())));
+                    crate::sync_state::record_success(&self.conn, store.id(), &at)
+                }
+                None => Ok(()),
+            };
+        }
+    }
+}
+
+fn wipe_message(gate: &Gate) -> String {
+    gate.wiping_flag().check().err().unwrap_or_else(|| "Moth is deleting its data, so this was stopped.".to_string())
+}
+
+fn fail_lines(failures: &[(Store, String)]) -> Vec<String> {
+    failures.iter().map(|(s, why)| format!("{}: {why}", s.name())).collect()
+}
+
+fn open_run<'a>(env: &'a SyncEnv<'a>, scope: Option<Store>, emit: &'a dyn Fn(SyncProgress)) -> Result<Run<'a>, String> {
+    env.gate.check().map_err(|_| wipe_message(env.gate))?;
+    let conn = crate::db::open(&env.data_dir.join("moth.sqlite3")).map_err(|e| e.to_string())?;
+    let config = read_config(env.repo_root, env.data_dir, &conn)?;
+    if scope == Some(Store::Steam) && ((config.key.is_none() && config.public_id.is_none()) || config.steam_id.is_none()) {
+        crate::secrets::present(&crate::steam_setup::key_path(env.data_dir)).map_err(|e| e.to_string())?;
+        return Err("Steam isn't connected yet.".to_string());
+    }
+    if let Some(store @ (Store::Gog | Store::Epic)) = scope {
+        if repo::connector_off(&conn, store.id()) {
+            return Err(moth_core::unofficial::turned_off_message(store.name()));
+        }
+        let file = if store == Store::Gog { "gog_auth.json" } else { "epic_auth.json" };
+        if config.steam_id.is_none() && !crate::secrets::present(&env.data_dir.join(file)).map_err(|e| e.to_string())? {
+            return Err(format!("{} isn't connected yet.", store.name()));
+        }
+    }
+    if let Some(store @ (Store::Steam | Store::Itch | Store::Xbox)) = scope {
+        if repo::connector_off(&conn, store.id()) {
+            return Err(moth_core::unofficial::turned_off_message(store.name()));
+        }
+    }
+    if let Some(store @ (Store::Itch | Store::Xbox)) = scope {
+        if connected_key_stores(env.data_dir, scope).is_empty() {
+            crate::secrets::present(&crate::key_connector::auth_path(env.data_dir, store)).map_err(|e| e.to_string())?;
+            return Err(format!("{} isn't connected yet.", store.name()));
+        }
+    }
+    let steam_off = repo::connector_off(&conn, "steam");
+    Ok(Run { env, scope, emit, config, conn, counts: SyncCounts::default(), failures: vec![], stop: None, update: LibraryUpdate::default(), steam_off })
+}
+
+fn finish(mut run: Run) -> Result<SyncSummary, String> {
+    let label = run.scope_id();
+    if run.stop == Some(Stop::Wiping) {
+        return Err(wipe_message(run.env.gate));
+    }
+    if run.stop == Some(Stop::Cancelled) {
+        return Ok(summary(SyncOutcome::Cancelled, label, run.counts, fail_lines(&run.failures)));
+    }
+    run.record();
+    let _ = run.settle_kinds();
+    if run.scope.is_some() && run.update.fetched.is_empty() && !run.failures.is_empty() && run.scope != Some(Store::Local) {
+        return Err(run.failures[0].1.clone());
+    }
+    Ok(summary(SyncOutcome::Done, label, run.counts, fail_lines(&run.failures)))
+}
+
+/// Syncs every cloud store (`scope` None) or one store: library, hours and genres, achievements and
+/// rarity, art. Errors are only for what stops the whole sync (no Steam ID, a wipe, a refused single store).
+pub fn run(env: &SyncEnv, scope: Option<Store>, emit: &dyn Fn(SyncProgress)) -> Result<SyncSummary, String> {
+    let mut sync = open_run(env, scope, emit)?;
+    sync.library()?;
+    sync.wishlists();
+    if matches!(scope, Some(Store::Local | Store::Itch | Store::Xbox)) {
+        return finish(sync);
+    }
+    let owned = sync.owned()?;
+    sync.enrich(&owned)?;
+    sync.tags(&owned);
+    sync.achievements(&owned)?;
+    sync.art(&owned)?;
+    sync.profile();
+    finish(sync)
+}
+
+/// What one sync covers; `hoyoverse` is a legacy alias of `local`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize)]
+#[cfg_attr(test, derive(serde::Serialize, ts_rs::TS), ts(export))]
+#[serde(rename_all = "snake_case")]
+pub enum SyncScope {
+    All,
+    Steam,
+    Gog,
+    Epic,
+    Itch,
+    Xbox,
+    Local,
+    Hoyoverse,
+}
+
+impl SyncScope {
+    fn store(self) -> Option<Store> {
+        match self {
+            SyncScope::All => None,
+            SyncScope::Steam => Some(Store::Steam),
+            SyncScope::Gog => Some(Store::Gog),
+            SyncScope::Epic => Some(Store::Epic),
+            SyncScope::Itch => Some(Store::Itch),
+            SyncScope::Xbox => Some(Store::Xbox),
+            SyncScope::Local | SyncScope::Hoyoverse => Some(Store::Local),
+        }
+    }
+}
+
+/// What a refused second sync gets back instead of an error.
+fn already_running(label: &str) -> SyncSummary {
+    summary(SyncOutcome::AlreadyRunning, label, SyncCounts::default(), vec![])
+}
+
+async fn start(app: tauri::AppHandle, state: &AppState, control: &SyncControl, wiping: &Wiping, scope: Option<Store>) -> Result<SyncSummary, String> {
+    let label = scope.map_or("all", Store::id);
+    let Some(guard) = control.begin(label) else { return Ok(already_running(label)) };
+    let tasks = crate::tasks::Tasks::of(&app);
+    let work = match tasks.as_ref().map(|t| t.enter("library_sync")).transpose() {
+        Ok(work) => work,
+        Err(moth_core::background::Refusal::Wiping) => return Err(wiping.check().err().unwrap_or_default()),
+        Err(_) => return Err("Moth is restoring or closing, so this sync was not started.".to_string()),
+    };
+    let (repo_root, data_dir, gate, emitter) = (state.repo_root.clone(), state.data_dir.clone(), control.gate(wiping).with_background(tasks), app.clone());
+    let result = tauri::async_runtime::spawn_blocking(move || {
+        let _guard = guard;
+        let _work = work;
+        let (net, connectors) = (SteamNet::default(), ConnectorNet::default());
+        let env = SyncEnv { repo_root: &repo_root, data_dir: &data_dir, net: &net, connectors: &connectors, gate: &gate };
+        run(&env, scope, &|p| {
+            let _ = emitter.emit(crate::events::SYNC_PROGRESS, p);
+        })
+    })
+    .await
+    .map_err(|e| e.to_string());
+    crate::covers::spawn_fill(app.clone());
+    let result = result??;
+    if result.outcome == SyncOutcome::Done {
+        crate::installed_run::request(&app, crate::installed_run::Trigger::AfterSync);
+    }
+    Ok(result)
+}
+
+/// The automatic sync (`routines`): the same full sync, one at a time with any the person starts.
+pub async fn start_background(app: tauri::AppHandle) -> Result<(), String> {
+    use tauri::Manager;
+    let (state, control, wiping) = (app.state::<AppState>(), app.state::<SyncControl>(), app.state::<Wiping>());
+    start(app.clone(), &state, &control, &wiping, None).await.map(|_| ())
+}
+
+/// Syncs every connected store. Runs on a worker thread; progress arrives as `sync-progress` events.
+#[tauri::command]
+pub async fn sync_library(app: tauri::AppHandle, state: State<'_, AppState>, control: State<'_, SyncControl>, wiping: State<'_, Wiping>) -> IpcResult<SyncSummary> {
+    Ok(start(app, &state, &control, &wiping, None).await?)
+}
+
+/// Syncs one store (`steam`, `gog`, `epic`, `itch`, `xbox` or `local`) with the same steps as the full sync.
+#[tauri::command]
+pub async fn sync_store(app: tauri::AppHandle, state: State<'_, AppState>, control: State<'_, SyncControl>, wiping: State<'_, Wiping>, store: SyncScope) -> IpcResult<SyncSummary> {
+    Ok(start(app, &state, &control, &wiping, store.store()).await?)
+}
+
+/// Asks the running sync to stop after the call in flight; what it fetched is kept.
+#[tauri::command]
+pub fn cancel_sync(control: State<'_, SyncControl>) -> bool {
+    control.cancel()
+}
+
+#[cfg(test)]
+mod key_tests;
+#[cfg(test)]
+mod kind_tests;
+#[cfg(test)]
+mod tests;
+#[cfg(test)]
+mod fill_scan {
+    #[test]
+    fn a_finished_sync_asks_for_a_cover_fill() {
+        let src = include_str!("sync.rs");
+        let body = crate::test_support::body_of(src, "fn start(");
+        let (joined, spawned, propagated) = (body.find(".map_err(|e| e.to_string());").expect("join result kept"), body.find("spawn_fill(").expect("sync's start must spawn a cover fill"), body.find("result??").expect("error propagated"));
+        assert!(joined < spawned && spawned < propagated, "a sync that wrote games and then failed or was cancelled still asks for a fill");
+        let between = &body[joined..spawned];
+        assert!(!between.contains("if ") && !between.contains("match "), "the fill is asked for unconditionally");
+    }
+}
+#[cfg(test)]
+mod wishlist_tests;

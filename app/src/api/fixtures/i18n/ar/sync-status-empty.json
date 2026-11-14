@@ -1,0 +1,64 @@
+{
+  "status": "empty",
+  "back_label": "الإعدادات · الأجهزة",
+  "title": "على هذا الجهاز فقط",
+  "sub": "لا شيء للمزامنة بعد",
+  "progress": null,
+  "sync_now_label": "زامن الآن",
+  "sync_now_enabled": false,
+  "pair_label": "اقتران جهاز",
+  "devices_heading": "الأجهزة",
+  "devices_sub": "الأجهزة المقترنة تحتفظ بالمكتبة واللعب والقوائم نفسها.",
+  "devices": [
+    {
+      "id": "this",
+      "name": "Mira's PC",
+      "icon": "desktop",
+      "this_device": true,
+      "sub": "Linux · هذا الجهاز",
+      "state": "ok",
+      "chip": {
+        "label": "هذا الجهاز",
+        "tone": "plain"
+      },
+      "link": null,
+      "note": null,
+      "facts": [
+        {
+          "label": "المنصة",
+          "value": "Linux"
+        },
+        {
+          "label": "الحالة",
+          "value": "هذا الجهاز"
+        }
+      ],
+      "forget": null
+    }
+  ],
+  "decisions": 0,
+  "ways": {
+    "heading": "كيف تجد الأجهزة بعضها",
+    "sub": "مباشرةً، أو عبر مجلد تتشاركه أجهزتك أصلًا. لا يمر شيء عبر خادم.",
+    "network": {
+      "title": "الشبكة نفسها",
+      "sub": "تلقائي. يعثر على Moth على الأجهزة الأخرى في شبكة Wi-Fi هذه.",
+      "on": true,
+      "status": "لا شيء الآن"
+    },
+    "folder": {
+      "title": "مجلد مشترك",
+      "on": false,
+      "path": "لم يُختر شيء",
+      "change_label": "اختر مجلدًا",
+      "status": "متوقف",
+      "notice": null,
+      "suggestion": {
+        "label": "استخدم ~/Dropbox",
+        "path": "~/Dropbox"
+      }
+    }
+  },
+  "advanced": null,
+  "offline": null
+}

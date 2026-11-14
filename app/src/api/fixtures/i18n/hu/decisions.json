@@ -1,0 +1,161 @@
+{
+  "heading": "Rád vár a döntés",
+  "intro": "Két eszköz ugyanazt a pillanatot rögzítette. Válaszd ki, mi maradjon.",
+  "done": "Kész. Mindkét eszköz megkapja.",
+  "empty": "Semmi sem vár döntésre.",
+  "rows": [
+    {
+      "key": "da:9|db:14|dc:2",
+      "title": "Menet · Hollow Knight · okt. 17., 20:00",
+      "covers": [
+        "367520"
+      ],
+      "sides": [
+        {
+          "event_id": "da:9",
+          "device": "Mira's PC",
+          "appid": "367520",
+          "game": "Hollow Knight",
+          "length": "1 ó"
+        },
+        {
+          "event_id": "db:14",
+          "device": "Mira's phone",
+          "appid": "367520",
+          "game": "Hollow Knight",
+          "length": "1 ó"
+        },
+        {
+          "event_id": "dc:2",
+          "device": "Steam Deck",
+          "appid": "367520",
+          "game": "Hollow Knight",
+          "length": "58 p"
+        }
+      ],
+      "chip": "Javasolt: mindkettő marad",
+      "suggest_merge": false,
+      "diff": "Mira's PC szerint 1 ó, Mira's phone szerint 1 ó, Steam Deck szerint 58 p.",
+      "keeps": "Az egyesítés ezt tartja meg: 1 ó (innen: Mira's PC), a másik kettőt eldobja.",
+      "can_merge": true,
+      "merge_label": "Mind egyesítése eggyé",
+      "keep_label": "Mind marad",
+      "remove": null,
+      "offline": null
+    },
+    {
+      "key": "da:8|db:13",
+      "title": "Menet · okt. 16., 19:30",
+      "covers": [
+        "2379780",
+        "504230"
+      ],
+      "sides": [
+        {
+          "event_id": "da:8",
+          "device": "Mira's PC",
+          "appid": "2379780",
+          "game": "Balatro",
+          "length": "45 p"
+        },
+        {
+          "event_id": "db:13",
+          "device": "Mira's phone",
+          "appid": "504230",
+          "game": "Celeste",
+          "length": "50 p"
+        }
+      ],
+      "chip": null,
+      "suggest_merge": false,
+      "diff": "Mira's PC szerint Balatro, Mira's phone szerint Celeste.",
+      "keeps": "Különböző játékokat nem lehet egyesíteni.",
+      "can_merge": false,
+      "merge_label": "Egyesítés egy menetté",
+      "keep_label": "Mindkettő marad",
+      "remove": {
+        "label": "Az egyik törlése",
+        "title": "Melyik menetet töröljük?",
+        "note": "Ha valaki más játszott az egyik eszközön, töröld a menetét. Minden eszközről törlődik.",
+        "options": [
+          {
+            "event_id": "da:8",
+            "device": "Mira's PC",
+            "text": "Balatro · 45 p"
+          },
+          {
+            "event_id": "db:13",
+            "device": "Mira's phone",
+            "text": "Celeste · 50 p"
+          }
+        ]
+      },
+      "offline": null
+    },
+    {
+      "key": "da:7|db:12",
+      "title": "Menet · Silksong · okt. 15., 21:00",
+      "covers": [
+        "1030300"
+      ],
+      "sides": [
+        {
+          "event_id": "da:7",
+          "device": "Mira's PC",
+          "appid": "1030300",
+          "game": "Silksong",
+          "length": "40 p"
+        },
+        {
+          "event_id": "db:12",
+          "device": "Mira's phone",
+          "appid": "1030300",
+          "game": "Silksong",
+          "length": "2 ó 10 p"
+        }
+      ],
+      "chip": "Javasolt: mindkettő marad",
+      "suggest_merge": false,
+      "diff": "Mira's PC szerint 40 p, Mira's phone szerint 2 ó 10 p.",
+      "keeps": "Az egyesítés ezt tartja meg: 40 p (innen: Mira's PC).",
+      "can_merge": true,
+      "merge_label": "Egyesítés egy menetté",
+      "keep_label": "Mindkettő marad",
+      "remove": null,
+      "offline": null
+    },
+    {
+      "key": "da:4|db:9",
+      "title": "Menet · Hades · okt. 14., 21:02",
+      "covers": [
+        "1145360"
+      ],
+      "sides": [
+        {
+          "event_id": "da:4",
+          "device": "Mira's PC",
+          "appid": "1145360",
+          "game": "Hades",
+          "length": "1 ó 20 p"
+        },
+        {
+          "event_id": "db:9",
+          "device": "Mira's phone",
+          "appid": "1145360",
+          "game": "Hades",
+          "length": "1 ó 5 p"
+        }
+      ],
+      "chip": "Javasolt: mindkettő marad",
+      "suggest_merge": false,
+      "diff": "Mira's PC szerint 1 ó 20 p, Mira's phone szerint 1 ó 5 p.",
+      "keeps": "Az egyesítés ezt tartja meg: 1 ó 20 p (innen: Mira's PC).",
+      "can_merge": true,
+      "merge_label": "Egyesítés egy menetté",
+      "keep_label": "Mindkettő marad",
+      "remove": null,
+      "offline": null
+    }
+  ],
+  "merge_all": null
+}

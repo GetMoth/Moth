@@ -1,0 +1,364 @@
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
+import App from "../../App";
+import { ApiContext, type MothApi } from "../../api";
+import { fixtureApi } from "../../api/fixture";
+import type { NightsView } from "../../bindings/NightsView";
+import { ToastProvider } from "../../components/Toast";
+import idleView from "../../api/fixtures/tonight/idle.json";
+import recordingView from "../../api/fixtures/tonight/recording.json";
+import { paceAt } from "./paceScale";
+import type { TonightView } from "../../bindings/TonightView";
+
+function setup(overrides: Partial<MothApi> = {}) {
+  const base = fixtureApi();
+  const api: MothApi = {
+    ...base,
+    getLiveStatus: () => Promise.resolve({ alive: true, open_sessions: [], live: null, elsewhere: null, detection_paused_until: null }),
+    getTonightView: vi.fn(base.getTonightView.bind(base)),
+    queueMove: vi.fn(base.queueMove.bind(base)),
+    undo: vi.fn(base.undo.bind(base)),
+    setGamesAtOnce: vi.fn(base.setGamesAtOnce.bind(base)),
+    setNightReminder: vi.fn(base.setNightReminder.bind(base)),
+    ...overrides,
+  };
+  render(
+    <ApiContext.Provider value={api}>
+      <ToastProvider>
+        <App showSplash={false} />
+      </ToastProvider>
+    </ApiContext.Provider>,
+  );
+  return api;
+}
+
+describe("Tonight", () => {
+  it("holds the layout with skeleton rows while the first load runs", async () => {
+    setup({ getTonightView: () => new Promise(() => undefined) });
+    const heading = await screen.findByRole("heading", { name: "Tonight" });
+    const page = heading.closest("section")!;
+    expect(page).toHaveAttribute("aria-busy", "true");
+    expect(page.querySelectorAll(".tn-skel > *")).toHaveLength(4);
+  });
+
+  it("says Tonight couldn't load, as an alert, and Retry loads it again", async () => {
+    const base = fixtureApi();
+    let fail = true;
+    setup({ getTonightView: vi.fn((...a: Parameters<MothApi["getTonightView"]>) => (fail ? Promise.reject(new Error("Disk busy.")) : base.getTonightView(...a))) });
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("Tonight couldn't load. Disk busy.");
+    fail = false;
+    await userEvent.click(within(alert).getByRole("button", { name: "Retry" }));
+    expect(await screen.findByRole("heading", { name: "Saturday night" })).toBeInTheDocument();
+  });
+
+  it("renders the recording scene", async () => {
+    setup();
+    expect(await screen.findByRole("heading", { name: "Saturday night" })).toBeInTheDocument();
+    expect(screen.getByText("Recording")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Stop and save" })).toBeInTheDocument();
+    expect(screen.getByText("Something else tonight?")).toBeInTheDocument();
+    expect(within(screen.getByRole("region", { name: "Up next" })).getByRole("button", { name: "Plan" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Release radar" })).toBeInTheDocument();
+    expect(screen.getByText("Also played lately")).toBeInTheDocument();
+  });
+
+  it("renders the paused and idle scenes", async () => {
+    const user = userEvent.setup();
+    setup();
+    await user.click(await screen.findByRole("button", { name: "Pause" }));
+    expect(await screen.findByText("Paused")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Resume" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Stop and save" }));
+    expect(await screen.findByText(/Last played/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Log a session" })).toBeInTheDocument();
+    expect(screen.getByText("How long have you got?")).toBeInTheDocument();
+  });
+
+  it("shows a game a paired device is recording, ticking from its start, with Game card and no Stop", async () => {
+    const start = new Date(Date.now() - 42 * 60_000);
+    setup({
+      getTonightView: () => {
+        const v = structuredClone(idleView) as unknown as TonightView;
+        v.now.elsewhere = v.now.game;
+        return Promise.resolve(v);
+      },
+      getLiveStatus: () => Promise.resolve({ alive: true, open_sessions: [], live: null, elsewhere: { appid: "1030300", name: "Hollow Knight: Silksong", start: start.toISOString(), device: "Mira's PC" }, detection_paused_until: null }),
+    });
+    const now = await screen.findByRole("region", { name: "Now" });
+    await waitFor(() => expect(now).toHaveAttribute("data-elsewhere", "true"));
+    const hhmm = `${String(start.getHours()).padStart(2, "0")}:${String(start.getMinutes()).padStart(2, "0")}`;
+    expect(within(now).getByText("Recording")).toBeInTheDocument();
+    expect(within(now).getByText((_, el) => el?.className === "tn-kicker-since" && el.textContent === `on Mira's PC · since ${hhmm}`)).toBeInTheDocument();
+    expect(within(now).getByLabelText("Session time")).toHaveTextContent(/^00:4[23]:\d\d$/);
+    expect(within(now).getByText("27.3h played over 13 sessions")).toBeInTheDocument();
+    expect(within(now).queryByRole("button", { name: "Stop and save" })).toBeNull();
+    expect(within(now).queryByRole("button", { name: "Pause" })).toBeNull();
+    expect(within(now).getByRole("button", { name: "Game card" })).toBeInTheDocument();
+  });
+
+  it("Remove session works while paused and leaves the idle scene", async () => {
+    const user = userEvent.setup();
+    setup();
+    await user.click(await screen.findByRole("button", { name: "Pause" }));
+    await user.click(await screen.findByRole("button", { name: "Remove session" }));
+    expect(await screen.findByText(/Last played/)).toBeInTheDocument();
+    expect(await screen.findByText(/^Removed the session of /)).toBeInTheDocument();
+  });
+
+  it("switches pick slots without refetching", async () => {
+    const user = userEvent.setup();
+    const api = setup();
+    const group = await screen.findByRole("radiogroup", { name: "Time you have tonight" });
+    const calls = vi.mocked(api.getTonightView).mock.calls.length;
+    await user.click(within(group).getByLabelText("30 min"));
+    expect(within(group).getByLabelText("30 min")).toBeChecked();
+    expect(vi.mocked(api.getTonightView).mock.calls.length).toBe(calls);
+  });
+
+  it("offers the real weekly hours under the plan when they are far off, and Use sets them", async () => {
+    const user = userEvent.setup();
+    const base = fixtureApi();
+    const setGoalHours = vi.fn(base.setGoalHours.bind(base));
+    setup({
+      setGoalHours,
+      getTonightView: async () => {
+        const v = await base.getTonightView();
+        return { ...v, plan: { ...v.plan, reality: { text: "Your plan uses 14h a week. The last 4 weeks averaged 6h.", action: "Use 6h", hours: 6 } } };
+      },
+    });
+    const line = await screen.findByTestId("plan-reality");
+    expect(line).toHaveTextContent("The last 4 weeks averaged 6h.");
+    await user.click(within(line).getByRole("button", { name: "Use 6h" }));
+    expect(setGoalHours).toHaveBeenCalledWith(6);
+  });
+
+  it("tells Rust the length picked for the Time's up note, and All evening asks for none", async () => {
+    const user = userEvent.setup();
+    const setTonightBudget = vi.fn(() => Promise.resolve());
+    setup({ setTonightBudget });
+    const group = await screen.findByRole("radiogroup", { name: "Time you have tonight" });
+    expect(setTonightBudget).not.toHaveBeenCalled();
+    await user.click(within(group).getByLabelText("2 hours"));
+    expect(setTonightBudget).toHaveBeenLastCalledWith(2, "2 hours");
+    await user.click(within(group).getByLabelText("All evening"));
+    expect(setTonightBudget).toHaveBeenLastCalledWith(0, "All evening");
+  });
+
+  it("reorders Up next with the buttons and Undo calls api.undo", async () => {
+    const user = userEvent.setup();
+    const api = setup();
+    await user.click(await screen.findByRole("button", { name: "Reorder" }));
+    await user.click((await screen.findAllByRole("button", { name: /Move .* later/ }))[0]!);
+    await waitFor(() => expect(api.queueMove).toHaveBeenCalledWith(expect.any(String), 1));
+    await user.click(await screen.findByRole("button", { name: "Undo" }));
+    await waitFor(() => expect(api.undo).toHaveBeenCalledTimes(1));
+  });
+
+  it("Move earlier on the first and Move later on the last stay focusable and do nothing", async () => {
+    const user = userEvent.setup();
+    const api = setup();
+    await user.click(await screen.findByRole("button", { name: "Reorder" }));
+    const earlier = (await screen.findAllByRole("button", { name: /Move .* earlier/ }))[0]!;
+    const later = screen.getAllByRole("button", { name: /Move .* later/ }).at(-1)!;
+    for (const button of [earlier, later]) {
+      expect(button).not.toBeDisabled();
+      expect(button).toHaveAttribute("aria-disabled", "true");
+      act(() => button.focus());
+      await user.click(button);
+      expect(document.activeElement).toBe(button);
+    }
+    expect(api.queueMove).not.toHaveBeenCalled();
+    expect(screen.getAllByRole("button", { name: /Move .* later/ })[0]).not.toHaveAttribute("aria-disabled");
+  });
+
+  it("a move the app answers with no undo token shows no toast", async () => {
+    const user = userEvent.setup();
+    const base = fixtureApi();
+    const api = setup({ queueMove: vi.fn(async (a: string, i: number) => ({ ...(await base.queueMove(a, i)), toast: "", undo: "" })) });
+    await user.click(await screen.findByRole("button", { name: "Reorder" }));
+    await user.click((await screen.findAllByRole("button", { name: /Move .* later/ }))[0]!);
+    await waitFor(() => expect(api.queueMove).toHaveBeenCalled());
+    expect(screen.queryByRole("button", { name: "Undo" })).not.toBeInTheDocument();
+  });
+
+  it("keeps games at once within 1 to 4", async () => {
+    const user = userEvent.setup();
+    const api = setup();
+    await user.click(within(await screen.findByRole("region", { name: "Up next" })).getByRole("button", { name: "Plan" }));
+    const more = await screen.findByRole("button", { name: "More games at once" });
+    await user.click(more);
+    await waitFor(() => expect(api.setGamesAtOnce).toHaveBeenCalledWith(3));
+    await user.click(await screen.findByRole("button", { name: "More games at once" }));
+    await waitFor(() => expect(api.setGamesAtOnce).toHaveBeenCalledWith(4));
+    await waitFor(() => expect(screen.getByRole("button", { name: "More games at once" })).toBeDisabled());
+    for (const n of [3, 2, 1]) {
+      await user.click(screen.getByRole("button", { name: "Fewer games at once" }));
+      await waitFor(() => expect(api.setGamesAtOnce).toHaveBeenLastCalledWith(n));
+    }
+    await waitFor(() => expect(screen.getByRole("button", { name: "Fewer games at once" })).toBeDisabled());
+  });
+
+  it("the pace slider previews the plan while it moves and saves once when let go", async () => {
+    const base = fixtureApi();
+    const api = setup({ previewPlan: vi.fn(base.previewPlan.bind(base)), setGoalHours: vi.fn(base.setGoalHours.bind(base)) });
+    const up = await screen.findByRole("region", { name: "Up next" });
+    await userEvent.click(within(up).getByRole("button", { name: "Plan" }));
+    const slider = within(up).getByRole("slider", { name: "Hours a week" });
+    const range = { min: recordingView.plan.min_hours, max: recordingView.plan.max_hours };
+    const at = (hours: number) => String(Math.round(paceAt(hours, range) * 1000));
+    expect(slider).toHaveValue(at(14));
+    expect(slider).toHaveAttribute("aria-valuetext", "14h");
+    fireEvent.input(slider, { target: { value: at(30) } });
+    expect(api.previewPlan).toHaveBeenLastCalledWith(30, 2);
+    expect(await within(up).findByText(/at 30h a week, 2 games side by side$/)).toBeInTheDocument();
+    expect(api.setGoalHours).not.toHaveBeenCalled();
+    expect(within(screen.getByRole("group", { name: "Weekly goal" })).getByText("14h")).toBeInTheDocument();
+    fireEvent.change(slider, { target: { value: at(30) } });
+    expect(api.setGoalHours).toHaveBeenCalledExactlyOnceWith(30);
+    expect(await within(screen.getByRole("group", { name: "Weekly goal" })).findByText("30h")).toBeInTheDocument();
+    expect(within(up).getByText(/at 30h a week, 2 games side by side$/)).toBeInTheDocument();
+  });
+
+  it("the slider's marks set the pace they name, and the arrow keys move one hour", async () => {
+    const base = fixtureApi();
+    const api = setup({ setGoalHours: vi.fn(base.setGoalHours.bind(base)) });
+    const up = await screen.findByRole("region", { name: "Up next" });
+    await userEvent.click(within(up).getByRole("button", { name: "Plan" }));
+    await userEvent.click(within(up).getByRole("button", { name: "Every goal on time · 6h" }));
+    expect(api.setGoalHours).toHaveBeenLastCalledWith(6);
+    expect(await within(up).findByText(/at 6h a week/)).toBeInTheDocument();
+    expect(within(up).getByRole("button", { name: "Your last 4 weeks · 9h" })).toHaveAttribute("aria-pressed", "false");
+    const slider = within(up).getByRole("slider", { name: "Hours a week" });
+    slider.focus();
+    await userEvent.keyboard("{ArrowRight}");
+    await waitFor(() => expect(api.setGoalHours).toHaveBeenLastCalledWith(7));
+    expect(await within(up).findByText(/at 7h a week/)).toBeInTheDocument();
+  });
+
+  it("shows the offline banner on the offline event", async () => {
+    setup();
+    await screen.findByRole("heading", { name: "Saturday night" });
+    expect(screen.queryByText(/You're offline/)).not.toBeInTheDocument();
+    act(() => {
+      window.dispatchEvent(new Event("offline"));
+    });
+    expect(screen.getByText(/You're offline/)).toBeInTheDocument();
+  });
+
+  it("toggles a night reminder", async () => {
+    const user = userEvent.setup();
+    const api = setup();
+    const bell = await screen.findByRole("button", { name: /Remind me .* evening/ });
+    await user.click(bell);
+    await user.click(await screen.findByRole("button", { name: "Allow" }));
+    await waitFor(() => expect(api.setNightReminder).toHaveBeenCalledWith(expect.any(String), expect.any(String)));
+    await waitFor(() => expect(screen.getByRole("button", { name: /Remind me .* evening/ })).toHaveAttribute("aria-pressed", "true"));
+    await user.click(screen.getByRole("button", { name: /Remind me .* evening/ }));
+    await waitFor(() => expect(api.setNightReminder).toHaveBeenLastCalledWith(expect.any(String), null));
+  });
+
+  it("says Not installed in a pick's reason and on a quiet Up next chip, and nowhere on installed games", async () => {
+    setup();
+    const upNext = await screen.findByRole("region", { name: "Up next" });
+    await waitFor(() => expect(within(upNext).getAllByText("Not installed")).toHaveLength(2));
+    const picks = screen.getByRole("region", { name: "Tonight's picks" });
+    expect(within(picks).queryByText(/Not installed\./)).toBeNull();
+  });
+
+  it("refetches Tonight when the installed list changes", async () => {
+    let fire: () => void = () => undefined;
+    const base = fixtureApi();
+    const api = setup({ getTonightView: vi.fn(base.getTonightView.bind(base)), onInstalledChanged: (cb) => ((fire = cb), () => undefined) });
+    await screen.findByRole("heading", { name: "Saturday night" });
+    const before = vi.mocked(api.getTonightView).mock.calls.length;
+    act(() => fire());
+    await waitFor(() => expect(vi.mocked(api.getTonightView).mock.calls.length).toBeGreaterThan(before));
+  });
+});
+
+describe("Last 7 nights", () => {
+  function nights(patch: (view: NightsView) => NightsView = (v) => v) {
+    const base = fixtureApi();
+    const api = setup({
+      getNightsView: vi.fn((week) => base.getNightsView(week).then(patch)),
+      editYearSession: vi.fn(base.editYearSession.bind(base)),
+      getPendingPlacements: vi.fn(base.getPendingPlacements.bind(base)),
+    });
+    return api;
+  }
+  const panel = async () => within(await screen.findByRole("region", { name: "Last 7 nights" }));
+
+  it("deleting a session toasts and Undo calls api.undo", async () => {
+    const user = userEvent.setup();
+    const api = nights();
+    const del = (await (await panel()).findAllByRole("button", { name: /^Delete .* session$/ }))[0];
+    if (!del) throw new Error("no session rows");
+    await user.click(del);
+    expect(api.editYearSession).toHaveBeenCalledWith(expect.objectContaining({ action: "delete" }), expect.anything());
+    const toast = await screen.findByText(/^Deleted .+ \(.+\)\.$/);
+    await user.click(within(toast.parentElement!).getByRole("button", { name: "Undo" }));
+    expect(api.undo).toHaveBeenCalled();
+  });
+
+  it("opens the placement dialog of an untracked row, and shows answered rows as info", async () => {
+    const user = userEvent.setup();
+    const api = nights();
+    const p = await panel();
+    const { untracked } = (await api.getNightsView()).sessions;
+    const pending = untracked.find((r) => r.status === "pending");
+    const placed = untracked.find((r) => r.status === "placed");
+    if (!pending || !placed) throw new Error("the fixture week needs a pending and a placed row");
+    expect(await p.findAllByRole("button", { name: pending.action ?? "" })).toHaveLength(1);
+    expect(p.getByText(placed.line)).toBeInTheDocument();
+    await user.click(p.getByRole("button", { name: pending.action ?? "" }));
+    expect(await screen.findByRole("button", { name: "Place the hours" })).toBeInTheDocument();
+  });
+
+  it("shows the running session in the timeline without edit tools", async () => {
+    nights((v) => {
+      const item = v.sessions.days[0]?.items[0];
+      if (item) v.sessions.days[0]!.items[0] = { ...item, id: -1, live: true, time_label: "20:00 – now", name: "Running now" };
+      return v;
+    });
+    const p = await panel();
+    await p.findByText("Running now");
+    expect(p.queryByRole("button", { name: "Edit Running now session" })).toBeNull();
+    expect(p.queryByRole("button", { name: "Delete Running now session" })).toBeNull();
+    expect(p.getAllByRole("button", { name: /^Delete .* session$/ }).length).toBeGreaterThan(0);
+  });
+
+  it("splits a session by id", async () => {
+    const user = userEvent.setup();
+    const api = nights();
+    const p = await panel();
+    await user.click((await p.findAllByRole("button", { name: /^Split .* session$/ }))[0]!);
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    expect(api.editYearSession).toHaveBeenCalledWith(expect.objectContaining({ action: "split", id: expect.any(Number) }), expect.anything());
+  });
+
+  it("merges the picked sessions by their ids", async () => {
+    const user = userEvent.setup();
+    const api = nights();
+    const p = await panel();
+    const boxes = await p.findAllByRole("checkbox");
+    await user.click(boxes[0]!);
+    await user.click(boxes[1]!);
+    await user.click(p.getByRole("button", { name: /^Merge 2 sessions/ }));
+    expect(api.editYearSession).toHaveBeenCalledWith({ action: "merge", ids: [expect.any(Number), expect.any(Number)] }, expect.anything());
+  });
+
+  it("drops the picked sessions when the week changes, so Merge cannot take rows from another week", async () => {
+    const user = userEvent.setup();
+    nights((v) => ({ ...v, sessions: { ...v.sessions, week: { ...v.sessions.week, has_prev: true } } }));
+    const p = await panel();
+    const boxes = await p.findAllByRole("checkbox");
+    await user.click(boxes[0]!);
+    await user.click(boxes[1]!);
+    expect(p.getByRole("button", { name: /^Merge 2 sessions/ })).toBeInTheDocument();
+    await user.click(p.getByRole("button", { name: "Previous week" }));
+    await waitFor(() => expect(p.queryByRole("button", { name: /^Merge \d+ sessions/ })).toBeNull());
+    for (const box of await p.findAllByRole("checkbox")) expect(box).not.toBeChecked();
+  });
+});

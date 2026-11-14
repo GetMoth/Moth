@@ -1,0 +1,1226 @@
+{
+  "scope": {
+    "kind": "month",
+    "year": 2026,
+    "month": 8
+  },
+  "title": "8月 2026の振り返り",
+  "period_label": "8月 2026",
+  "chapters": [
+    {
+      "id": 1,
+      "index": 1,
+      "counter": "1 / 13",
+      "label": "今月",
+      "kicker": "@mira.plays · あなたの8月",
+      "headline": "52",
+      "background": 1,
+      "body": {
+        "kind": "opening",
+        "hours": 52.0,
+        "hours_label": "52時間",
+        "unit": "時間のプレイ、Mira。",
+        "stats": [
+          {
+            "key": "games",
+            "value": 9,
+            "label": "プレイしたゲーム"
+          },
+          {
+            "key": "nights",
+            "value": 19,
+            "label": "夜"
+          },
+          {
+            "key": "platforms",
+            "value": 2,
+            "label": "プラットフォーム"
+          }
+        ],
+        "marquee": [
+          {
+            "appid": "local:zzz",
+            "name": "Zenless Zone Zero"
+          },
+          {
+            "appid": "548430",
+            "name": "Deep Rock Galactic"
+          },
+          {
+            "appid": "292030",
+            "name": "The Witcher 3: Wild Hunt"
+          },
+          {
+            "appid": "813230",
+            "name": "Animal Well"
+          },
+          {
+            "appid": "1868140",
+            "name": "Dave the Diver"
+          },
+          {
+            "appid": "588650",
+            "name": "Dead Cells"
+          },
+          {
+            "appid": "367520",
+            "name": "Hollow Knight"
+          },
+          {
+            "appid": "753640",
+            "name": "Outer Wilds"
+          },
+          {
+            "appid": "1092790",
+            "name": "Inscryption"
+          }
+        ]
+      }
+    },
+    {
+      "id": 2,
+      "index": 2,
+      "counter": "2 / 13",
+      "label": "あなたのナンバーワン",
+      "kicker": "あなたのナンバーワン",
+      "headline": "Zenless Zone Zero",
+      "background": 2,
+      "body": {
+        "kind": "number_one",
+        "game": {
+          "appid": "local:zzz",
+          "name": "Zenless Zone Zero"
+        },
+        "hours_label": "34.9h",
+        "share_label": "今月の67%"
+      }
+    },
+    {
+      "id": 3,
+      "index": 3,
+      "counter": "3 / 13",
+      "label": "トップ3",
+      "kicker": "あなたのトップ3",
+      "headline": "灯りを守った3本",
+      "background": 3,
+      "body": {
+        "kind": "podium",
+        "games": [
+          {
+            "rank": 1,
+            "game": {
+              "appid": "local:zzz",
+              "name": "Zenless Zone Zero"
+            },
+            "hours_label": "34.9h",
+            "share_label": "67%"
+          },
+          {
+            "rank": 2,
+            "game": {
+              "appid": "548430",
+              "name": "Deep Rock Galactic"
+            },
+            "hours_label": "4.7h",
+            "share_label": "9%"
+          },
+          {
+            "rank": 3,
+            "game": {
+              "appid": "292030",
+              "name": "The Witcher 3: Wild Hunt"
+            },
+            "hours_label": "3.5h",
+            "share_label": "7%"
+          }
+        ],
+        "line": "合わせて43.1時間。全体の82%です"
+      }
+    },
+    {
+      "id": 5,
+      "index": 4,
+      "counter": "4 / 13",
+      "label": "最長の夜",
+      "kicker": "いちばん長い夜",
+      "headline": "1日で4.6h",
+      "background": 5,
+      "body": {
+        "kind": "night",
+        "date_label": "8月15日 土",
+        "duration_label": "4h 38m",
+        "span_label": "08:23まであと23:30",
+        "main": {
+          "appid": "292030",
+          "name": "The Witcher 3: Wild Hunt"
+        },
+        "sessions": [
+          {
+            "cover": {
+              "appid": "local:zzz",
+              "name": "Zenless Zone Zero"
+            },
+            "start": "08:23",
+            "end": "08:48",
+            "minutes": 25.3,
+            "hours_label": "25m"
+          },
+          {
+            "cover": {
+              "appid": "292030",
+              "name": "The Witcher 3: Wild Hunt"
+            },
+            "start": "20:30",
+            "end": "22:58",
+            "minutes": 148.0,
+            "hours_label": "2.5h"
+          },
+          {
+            "cover": {
+              "appid": "813230",
+              "name": "Animal Well"
+            },
+            "start": "21:45",
+            "end": "23:30",
+            "minutes": 105.0,
+            "hours_label": "1.8h"
+          }
+        ]
+      }
+    },
+    {
+      "id": 6,
+      "index": 5,
+      "counter": "5 / 13",
+      "label": "瞬間",
+      "kicker": "残しておきたい瞬間",
+      "headline": "今月のできごと",
+      "background": 6,
+      "body": {
+        "kind": "moments",
+        "items": [
+          {
+            "date": "2026-08-01",
+            "date_label": "8月1日",
+            "text": "今月の最初のセッション：Zenless Zone Zero。"
+          },
+          {
+            "date": "2026-08-06",
+            "date_label": "8月6日",
+            "text": "10時間を超えました。"
+          },
+          {
+            "date": "2026-08-14",
+            "date_label": "8月14日",
+            "text": "25時間を超えました。"
+          },
+          {
+            "date": "2026-08-15",
+            "date_label": "8月15日",
+            "text": "いちばん長い夜：1日で4.6h。"
+          },
+          {
+            "date": "2026-08-17",
+            "date_label": "8月17日",
+            "text": "いちばん長い連続プレイ：3.4h（Deep Rock Galactic）。"
+          },
+          {
+            "date": "2026-08-29",
+            "date_label": "8月29日",
+            "text": "50時間を超えました。"
+          }
+        ],
+        "count_label": "6場面"
+      }
+    },
+    {
+      "id": 7,
+      "index": 6,
+      "counter": "6 / 13",
+      "label": "あなたのリズム",
+      "kicker": "あなたのリズム",
+      "headline": "22:00に目が冴えます",
+      "background": 7,
+      "body": {
+        "kind": "rhythm",
+        "peak_label": "22:00",
+        "hours": [
+          {
+            "hour": 0,
+            "fraction": 0.19053808162204317,
+            "peak": false,
+            "tip": "00:00 · 2.4h"
+          },
+          {
+            "hour": 1,
+            "fraction": 0.034312451260722646,
+            "peak": false,
+            "tip": "01:00 · 26m"
+          },
+          {
+            "hour": 2,
+            "fraction": 0.0,
+            "peak": false,
+            "tip": "02:00 · 0h"
+          },
+          {
+            "hour": 3,
+            "fraction": 0.0,
+            "peak": false,
+            "tip": "03:00 · 0h"
+          },
+          {
+            "hour": 4,
+            "fraction": 0.0,
+            "peak": false,
+            "tip": "04:00 · 0h"
+          },
+          {
+            "hour": 5,
+            "fraction": 0.0,
+            "peak": false,
+            "tip": "05:00 · 0h"
+          },
+          {
+            "hour": 6,
+            "fraction": 0.0,
+            "peak": false,
+            "tip": "06:00 · 0h"
+          },
+          {
+            "hour": 7,
+            "fraction": 0.0,
+            "peak": false,
+            "tip": "07:00 · 0h"
+          },
+          {
+            "hour": 8,
+            "fraction": 0.3943332466857292,
+            "peak": false,
+            "tip": "08:00 · 5.1h"
+          },
+          {
+            "hour": 9,
+            "fraction": 0.0,
+            "peak": false,
+            "tip": "09:00 · 0h"
+          },
+          {
+            "hour": 10,
+            "fraction": 0.0,
+            "peak": false,
+            "tip": "10:00 · 0h"
+          },
+          {
+            "hour": 11,
+            "fraction": 0.0,
+            "peak": false,
+            "tip": "11:00 · 0h"
+          },
+          {
+            "hour": 12,
+            "fraction": 0.0,
+            "peak": false,
+            "tip": "12:00 · 0h"
+          },
+          {
+            "hour": 13,
+            "fraction": 0.028593709383935538,
+            "peak": false,
+            "tip": "13:00 · 22m"
+          },
+          {
+            "hour": 14,
+            "fraction": 0.1849493111515467,
+            "peak": false,
+            "tip": "14:00 · 2.4h"
+          },
+          {
+            "hour": 15,
+            "fraction": 0.1950870808422147,
+            "peak": false,
+            "tip": "15:00 · 2.5h"
+          },
+          {
+            "hour": 16,
+            "fraction": 0.1286716922277099,
+            "peak": false,
+            "tip": "16:00 · 1.7h"
+          },
+          {
+            "hour": 17,
+            "fraction": 0.1559656875487393,
+            "peak": false,
+            "tip": "17:00 · 2h"
+          },
+          {
+            "hour": 18,
+            "fraction": 0.09149987002859372,
+            "peak": false,
+            "tip": "18:00 · 1.2h"
+          },
+          {
+            "hour": 19,
+            "fraction": 0.10163763971926176,
+            "peak": false,
+            "tip": "19:00 · 1.3h"
+          },
+          {
+            "hour": 20,
+            "fraction": 0.3704185079282558,
+            "peak": false,
+            "tip": "20:00 · 4.8h"
+          },
+          {
+            "hour": 21,
+            "fraction": 0.6022874967507148,
+            "peak": false,
+            "tip": "21:00 · 7.7h"
+          },
+          {
+            "hour": 22,
+            "fraction": 1.0,
+            "peak": true,
+            "tip": "22:00 · 12.8h"
+          },
+          {
+            "hour": 23,
+            "fraction": 0.6081362100337927,
+            "peak": false,
+            "tip": "23:00 · 7.8h"
+          }
+        ],
+        "week": [
+          {
+            "label": "月",
+            "hours_label": "2.1h",
+            "size_px": 101,
+            "scale": 0.8681534279879716,
+            "fraction": 0.7537,
+            "weekend": false,
+            "best": false,
+            "tip": "月曜日 · 平均2.1h"
+          },
+          {
+            "label": "火",
+            "hours_label": "2.7h",
+            "size_px": 111,
+            "scale": 0.9917618453474765,
+            "fraction": 0.9836,
+            "weekend": false,
+            "best": false,
+            "tip": "火曜日 · 平均2.7h"
+          },
+          {
+            "label": "水",
+            "hours_label": "0h",
+            "size_px": 28,
+            "scale": 0.0,
+            "fraction": 0.0,
+            "weekend": false,
+            "best": false,
+            "tip": "水曜日 · 平均0h"
+          },
+          {
+            "label": "木",
+            "hours_label": "42m",
+            "size_px": 71,
+            "scale": 0.5082580219815769,
+            "fraction": 0.2583,
+            "weekend": false,
+            "best": false,
+            "tip": "木曜日 · 平均42m"
+          },
+          {
+            "label": "金",
+            "hours_label": "1.3h",
+            "size_px": 87,
+            "scale": 0.6989945549321639,
+            "fraction": 0.4886,
+            "weekend": false,
+            "best": false,
+            "tip": "金曜日 · 平均1.3h"
+          },
+          {
+            "label": "土",
+            "hours_label": "2.7h",
+            "size_px": 112,
+            "scale": 1.0,
+            "fraction": 1.0,
+            "weekend": true,
+            "best": true,
+            "tip": "土曜日 · 平均2.7h"
+          },
+          {
+            "label": "日",
+            "hours_label": "1.9h",
+            "size_px": 98,
+            "scale": 0.8352079277296125,
+            "fraction": 0.6976,
+            "weekend": true,
+            "best": false,
+            "tip": "日曜日 · 平均1.9h"
+          }
+        ],
+        "top_night": "土",
+        "line": [
+          {
+            "text": "60%",
+            "mono": true
+          },
+          {
+            "text": " の時間は夜9時以降でした。たいてい ",
+            "mono": false
+          },
+          {
+            "text": "1.3h",
+            "mono": true
+          },
+          {
+            "text": " ずつ。",
+            "mono": false
+          }
+        ],
+        "streak": [
+          {
+            "text": "いちばん長い連続は ",
+            "mono": false
+          },
+          {
+            "text": "4",
+            "mono": true
+          },
+          {
+            "text": " 夜連続、 ",
+            "mono": false
+          },
+          {
+            "text": "8月22日",
+            "mono": true
+          },
+          {
+            "text": " 〜 ",
+            "mono": false
+          },
+          {
+            "text": "8月25日",
+            "mono": true
+          },
+          {
+            "text": ".",
+            "mono": false
+          }
+        ]
+      }
+    },
+    {
+      "id": 8,
+      "index": 7,
+      "counter": "7 / 13",
+      "label": "プレイした場所",
+      "kicker": "プレイした場所",
+      "headline": "47.3h（あなたのPC）",
+      "background": 8,
+      "body": {
+        "kind": "devices",
+        "rows": [
+          {
+            "name": "PC",
+            "icon": "desktop",
+            "logo": "pc",
+            "color": "#c3aeff",
+            "hours": 47.345000000000006,
+            "hours_label": "47.3h",
+            "top_game": {
+              "appid": "local:zzz",
+              "name": "Zenless Zone Zero"
+            },
+            "top_game_hours_label": "29.9h",
+            "source_label": "記録済み",
+            "share_label": "90%",
+            "fraction": 1.0,
+            "detail": "47.3h · 1回あたり1.9h",
+            "top": true
+          },
+          {
+            "name": "Phone",
+            "icon": "device-mobile",
+            "logo": "android",
+            "color": "#ebe4ff",
+            "hours": 5.0566666666666675,
+            "hours_label": "5.1h",
+            "top_game": {
+              "appid": "local:zzz",
+              "name": "Zenless Zone Zero"
+            },
+            "top_game_hours_label": "5.1h",
+            "source_label": "記録済み",
+            "share_label": "10%",
+            "fraction": 0.10680466082303658,
+            "detail": "5.1h · 1回あたり20m",
+            "top": false
+          }
+        ],
+        "line": "短いセッションはPhoneにあり、1回あたり約20mでした。Mothはゲームごとにすべて合算します。",
+        "store_strip": [
+          {
+            "key": "local",
+            "name": "Other",
+            "logo": "generic",
+            "color": "#857f9d",
+            "hours": 34.934999999999995,
+            "hours_label": "34.9h",
+            "owned_games": 1
+          },
+          {
+            "key": "steam",
+            "name": "Steam",
+            "logo": "steam",
+            "color": "#c3aeff",
+            "hours": 9.548333333333334,
+            "hours_label": "9.5h",
+            "owned_games": 16
+          },
+          {
+            "key": "gog",
+            "name": "GOG",
+            "logo": "gog",
+            "color": "#e7a6d8",
+            "hours": 6.171666666666667,
+            "hours_label": "6.2h",
+            "owned_games": 3
+          },
+          {
+            "key": "epic",
+            "name": "Epic",
+            "logo": "epic",
+            "color": "#8fb3ff",
+            "hours": 1.7466666666666666,
+            "hours_label": "1.7h",
+            "owned_games": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": 9,
+      "index": 8,
+      "counter": "8 / 13",
+      "label": "あなたの棚",
+      "kicker": "あなたの棚",
+      "headline": "1本を追加",
+      "background": 9,
+      "body": {
+        "kind": "shelf",
+        "added_label": "8月に追加",
+        "owned_label": "所有済み",
+        "rows": [
+          {
+            "key": "going",
+            "label": "進行中",
+            "added": {
+              "count": 0,
+              "covers": [],
+              "lit": false
+            },
+            "owned": {
+              "count": 4,
+              "covers": [
+                {
+                  "cover": {
+                    "appid": "548430",
+                    "name": "Deep Rock Galactic"
+                  },
+                  "note": null
+                },
+                {
+                  "cover": {
+                    "appid": "292030",
+                    "name": "The Witcher 3: Wild Hunt"
+                  },
+                  "note": null
+                },
+                {
+                  "cover": {
+                    "appid": "588650",
+                    "name": "Dead Cells"
+                  },
+                  "note": null
+                }
+              ],
+              "lit": false
+            }
+          },
+          {
+            "key": "finished",
+            "label": "完了",
+            "added": {
+              "count": 0,
+              "covers": [],
+              "lit": false
+            },
+            "owned": {
+              "count": 0,
+              "covers": [],
+              "lit": false
+            }
+          },
+          {
+            "key": "not_started",
+            "label": "未開始",
+            "added": {
+              "count": 1,
+              "covers": [
+                {
+                  "cover": {
+                    "appid": "814380",
+                    "name": "Sekiro: Shadows Die Twice"
+                  },
+                  "note": null
+                }
+              ],
+              "lit": false
+            },
+            "owned": {
+              "count": 0,
+              "covers": [],
+              "lit": false
+            }
+          }
+        ],
+        "line": "今月は1本を追加しました。",
+        "note": "「追加」は、Mothが監視を始めた後のストアの再読み込みで初めてそのゲームを確認したことを意味します。発売年はストアから取得します。"
+      }
+    },
+    {
+      "id": 11,
+      "index": 9,
+      "counter": "9 / 13",
+      "label": "実績",
+      "kicker": "実績",
+      "headline": "100%のゲーム1本",
+      "background": 11,
+      "body": {
+        "kind": "achievements",
+        "unlocked": 0,
+        "perfect": 1,
+        "line": "Mothが確認した日で数えているため、いくつか見逃すことがあります。",
+        "games": [
+          {
+            "game": {
+              "appid": "367520",
+              "name": "Hollow Knight"
+            },
+            "line": "100%",
+            "tally": "63/63",
+            "fraction": 1.0
+          }
+        ]
+      }
+    },
+    {
+      "id": 14,
+      "index": 10,
+      "counter": "10 / 13",
+      "label": "称号",
+      "kicker": "称号",
+      "headline": "今月は3個の称号を獲得しました",
+      "background": 14,
+      "body": {
+        "kind": "titles",
+        "lead": {
+          "key": "night_owl",
+          "name": "夜型",
+          "why": "9時以降が時間の60%",
+          "category": "習慣",
+          "icon": "moon-stars",
+          "color": "#c3aeff",
+          "cover": {
+            "appid": "local:zzz",
+            "name": "Zenless Zone Zero"
+          },
+          "figure": "60%"
+        },
+        "list": [
+          {
+            "key": "devoted",
+            "name": "熱中",
+            "why": "Zenless Zone Zeroがあなたの今年の67%を占めました",
+            "category": "忠誠",
+            "icon": "heart",
+            "color": "#f0b8e4",
+            "cover": {
+              "appid": "local:zzz",
+              "name": "Zenless Zone Zero"
+            },
+            "figure": "67%"
+          },
+          {
+            "key": "explorer",
+            "name": "探検家",
+            "why": "今年は10ジャンル",
+            "category": "好奇心",
+            "icon": "compass",
+            "color": "#b98ad8",
+            "cover": null,
+            "figure": "10ジャンル"
+          }
+        ],
+        "count_label": "1 / 3"
+      }
+    },
+    {
+      "id": 15,
+      "index": 11,
+      "counter": "11 / 13",
+      "label": "これからの予定",
+      "kicker": "これからの予定",
+      "headline": "リストの次",
+      "background": 15,
+      "body": {
+        "kind": "up_next",
+        "items": [
+          {
+            "position": 1,
+            "game": {
+              "appid": "1030300",
+              "name": "Hollow Knight: Silksong"
+            },
+            "when": "You'll likely see the end around 2 Oct",
+            "est_date_label": "~2 Oct",
+            "hours_left_label": "残り約10.3h",
+            "nearest": false
+          },
+          {
+            "position": 2,
+            "game": {
+              "appid": "1205520",
+              "name": "Pentiment"
+            },
+            "when": "You'll likely see the end around 2 Oct",
+            "est_date_label": "~2 Oct",
+            "hours_left_label": "残り約11.8h",
+            "nearest": false
+          },
+          {
+            "position": 3,
+            "game": {
+              "appid": "632470",
+              "name": "Disco Elysium"
+            },
+            "when": "You'll likely see the end around 8 Oct",
+            "est_date_label": "~8 Oct",
+            "hours_left_label": "残り約24h",
+            "nearest": false
+          },
+          {
+            "position": 4,
+            "game": {
+              "appid": "753640",
+              "name": "Outer Wilds"
+            },
+            "when": "You'll likely see the end around 1 Oct",
+            "est_date_label": "~1 Oct",
+            "hours_left_label": "残り約8.5h",
+            "nearest": true
+          }
+        ],
+        "cta": "今夜を開く"
+      }
+    },
+    {
+      "id": 16,
+      "index": 12,
+      "counter": "12 / 13",
+      "label": "共有",
+      "kicker": "今月をシェア",
+      "headline": "自分好みにして、シェアしよう",
+      "background": 16,
+      "body": {
+        "kind": "share",
+        "name": "Mira",
+        "handle": "mira.plays",
+        "period_label": "8月 2026",
+        "note": "設定で選んだものだけがカードに載ります。",
+        "default_lead": "hours",
+        "leads": [
+          {
+            "key": "hours",
+            "label": "時間",
+            "kicker": "プレイ時間",
+            "big": "52",
+            "sub": "9本にわたって",
+            "stats": [
+              {
+                "value": "9",
+                "label": "ゲーム"
+              },
+              {
+                "value": "19",
+                "label": "夜"
+              },
+              {
+                "value": "1",
+                "label": "追加"
+              },
+              {
+                "value": "22:00",
+                "label": "ピークの時間帯"
+              },
+              {
+                "value": "4",
+                "label": "夜連続"
+              },
+              {
+                "value": "40",
+                "label": "sessions"
+              }
+            ],
+            "footer": "コレクター · Action"
+          },
+          {
+            "key": "game",
+            "label": "トップゲーム",
+            "kicker": "今月の私のゲーム",
+            "big": "Zenless Zone Zero",
+            "sub": "合わせて34.9h",
+            "stats": [
+              {
+                "value": "52.4h",
+                "label": "プレイ済み"
+              },
+              {
+                "value": "9",
+                "label": "ゲーム"
+              },
+              {
+                "value": "19",
+                "label": "夜"
+              },
+              {
+                "value": "1",
+                "label": "追加"
+              },
+              {
+                "value": "22:00",
+                "label": "ピークの時間帯"
+              },
+              {
+                "value": "4",
+                "label": "夜連続"
+              }
+            ],
+            "footer": "コレクター · Action"
+          },
+          {
+            "key": "title",
+            "label": "タイトル",
+            "kicker": "今月の私のタイトル",
+            "big": "夜型",
+            "sub": "9時以降が時間の60%",
+            "stats": [
+              {
+                "value": "52.4h",
+                "label": "プレイ済み"
+              },
+              {
+                "value": "9",
+                "label": "ゲーム"
+              },
+              {
+                "value": "19",
+                "label": "夜"
+              },
+              {
+                "value": "1",
+                "label": "追加"
+              },
+              {
+                "value": "22:00",
+                "label": "ピークの時間帯"
+              },
+              {
+                "value": "4",
+                "label": "夜連続"
+              }
+            ],
+            "footer": "コレクター · Action"
+          },
+          {
+            "key": "type",
+            "label": "あなたのタイプ",
+            "kicker": "今月の私は",
+            "big": "コレクター",
+            "sub": "暗闇で52.4h",
+            "stats": [
+              {
+                "value": "52.4h",
+                "label": "プレイ済み"
+              },
+              {
+                "value": "9",
+                "label": "ゲーム"
+              },
+              {
+                "value": "19",
+                "label": "夜"
+              },
+              {
+                "value": "1",
+                "label": "追加"
+              },
+              {
+                "value": "22:00",
+                "label": "ピークの時間帯"
+              },
+              {
+                "value": "4",
+                "label": "夜連続"
+              }
+            ],
+            "footer": "ほぼ action"
+          }
+        ],
+        "mosaic": [
+          {
+            "appid": "local:zzz",
+            "name": "Zenless Zone Zero"
+          },
+          {
+            "appid": "548430",
+            "name": "Deep Rock Galactic"
+          },
+          {
+            "appid": "292030",
+            "name": "The Witcher 3: Wild Hunt"
+          },
+          {
+            "appid": "813230",
+            "name": "Animal Well"
+          },
+          {
+            "appid": "1868140",
+            "name": "Dave the Diver"
+          },
+          {
+            "appid": "588650",
+            "name": "Dead Cells"
+          },
+          {
+            "appid": "367520",
+            "name": "Hollow Knight"
+          },
+          {
+            "appid": "753640",
+            "name": "Outer Wilds"
+          },
+          {
+            "appid": "1092790",
+            "name": "Inscryption"
+          }
+        ],
+        "covers_allowed": true,
+        "show_nudge": true,
+        "nudge": [
+          {
+            "text": "Mothは ",
+            "mono": false
+          },
+          {
+            "text": "52時間",
+            "mono": true
+          },
+          {
+            "text": " 分のプレイを今月見守りました。コーヒー一杯の価値があるなら、灯りをともし続けられます。",
+            "mono": false
+          }
+        ],
+        "nudge_cta": "灯りをともし続ける"
+      }
+    },
+    {
+      "id": 17,
+      "index": 13,
+      "counter": "13 / 13",
+      "label": "終わり",
+      "kicker": "終わり",
+      "headline": "これがあなたの1か月でした",
+      "background": 17,
+      "body": {
+        "kind": "end",
+        "covers": [
+          {
+            "appid": "local:zzz",
+            "name": "Zenless Zone Zero"
+          },
+          {
+            "appid": "548430",
+            "name": "Deep Rock Galactic"
+          },
+          {
+            "appid": "292030",
+            "name": "The Witcher 3: Wild Hunt"
+          },
+          {
+            "appid": "813230",
+            "name": "Animal Well"
+          },
+          {
+            "appid": "1868140",
+            "name": "Dave the Diver"
+          },
+          {
+            "appid": "588650",
+            "name": "Dead Cells"
+          },
+          {
+            "appid": "367520",
+            "name": "Hollow Knight"
+          },
+          {
+            "appid": "753640",
+            "name": "Outer Wilds"
+          },
+          {
+            "appid": "1092790",
+            "name": "Inscryption"
+          }
+        ],
+        "tagline": "暗闇の中の光。",
+        "farewell": "また来月。",
+        "watch_again": "もう一度見る",
+        "back": "Mothに戻る"
+      }
+    }
+  ],
+  "content_chapters": 10,
+  "playable": true,
+  "action_label": "今月の振り返りを再生",
+  "copy": {
+    "scroll_cue": "スクロールして開始",
+    "hours_axis": [
+      "00:00",
+      "06:00",
+      "12:00",
+      "18:00",
+      "24:00"
+    ],
+    "play": "プレイ",
+    "pause": "一時停止",
+    "previous": "前の章",
+    "next": "次の章",
+    "close": "振り返りを閉じる",
+    "close_title": "閉じる（Esc）",
+    "share": {
+      "look": "表示",
+      "looks": [
+        {
+          "key": "dusk",
+          "label": "夕暮れ"
+        },
+        {
+          "key": "ember",
+          "label": "残り火"
+        },
+        {
+          "key": "aurora",
+          "label": "オーロラ"
+        }
+      ],
+      "theme_looks": [
+        {
+          "theme": "void",
+          "looks": [
+            {
+              "key": "dusk",
+              "label": "星明かり"
+            },
+            {
+              "key": "ember",
+              "label": "赤色巨星"
+            },
+            {
+              "key": "aurora",
+              "label": "白色矮星"
+            }
+          ]
+        },
+        {
+          "theme": "arctic",
+          "looks": [
+            {
+              "key": "dusk",
+              "label": "氷河"
+            },
+            {
+              "key": "ember",
+              "label": "黄昏"
+            },
+            {
+              "key": "aurora",
+              "label": "ポーラー"
+            }
+          ]
+        },
+        {
+          "theme": "sweetheart",
+          "looks": [
+            {
+              "key": "dusk",
+              "label": "キャンディ"
+            },
+            {
+              "key": "ember",
+              "label": "ピーチ"
+            },
+            {
+              "key": "aurora",
+              "label": "ライラック"
+            }
+          ]
+        },
+        {
+          "theme": "christmas",
+          "looks": [
+            {
+              "key": "dusk",
+              "label": "常緑"
+            },
+            {
+              "key": "ember",
+              "label": "クランベリー"
+            },
+            {
+              "key": "aurora",
+              "label": "降雪"
+            }
+          ]
+        }
+      ],
+      "shape": "形",
+      "shapes": [
+        {
+          "key": "story",
+          "label": "ストーリー"
+        },
+        {
+          "key": "square",
+          "label": "四角"
+        },
+        {
+          "key": "wide",
+          "label": "ワイド"
+        }
+      ],
+      "lead_with": "先頭に出す",
+      "show_covers": "カバーを表示",
+      "save_image": "画像を保存",
+      "copy_image": "画像をコピー",
+      "watch_again": "もう一度見る",
+      "saved": "振り返りカードを保存しました。",
+      "copied": "振り返りカードをクリップボードにコピーしました。",
+      "render_failed": "カードを画像にできませんでした。",
+      "no_canvas": "この端末ではカードを描画できません。"
+    }
+  }
+}

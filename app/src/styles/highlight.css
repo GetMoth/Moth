@@ -1,0 +1,30 @@
+/* Highlight: the third colour role. Primary and secondary carry the page; the highlight marks the one point in a chart that matters (the biggest month, the best night, the peak hour, the top genre, the most common session length, the leading game or device). Amber in Night, a lighter red in Void. */
+:root {
+  --c-highlight: var(--c-amber);
+  --c-highlight-deep: var(--c-ember);
+  --c-highlight-light: var(--c-amber-light);
+  --c-highlight-rgb: 255, 179, 71;
+  --c-highlight-ink: #150c02;
+}
+html[data-style] .yr-device[data-top="true"] .yr-hbar > span { background: var(--c-highlight); }
+html[data-style] .yr-bar[data-tone="biggest"], html[data-style] .m-shell:not([data-phone]) .yr-bar[data-tone="biggest"] { background: linear-gradient(to top, var(--c-highlight-deep), var(--c-highlight)); box-shadow: 0 0 22px rgba(var(--c-highlight-rgb), 0.3); }
+html[data-style] .yr-bar[data-tone="biggest"] > span { color: var(--c-highlight); }
+html[data-style] .yr-wk > div[data-best="true"] .yr-wk-bar, html[data-style] .yr-wk > [data-weekend="true"][data-best="true"] .yr-wk-bar { background: var(--c-highlight); }
+html[data-style] .yr-wk > div[data-best="true"] > :nth-child(2), html[data-style] .yr-wk > div[data-best="true"] .yr-mono { color: var(--c-highlight); }
+html[data-style] .yr-dow > div[data-best="true"] .yr-dow-slot > span, html[data-style] .yr-dow > div[data-best="true"][data-weekend="true"] .yr-dow-slot > span { background: radial-gradient(circle at 35% 30%, var(--c-highlight-light), var(--c-highlight) 60%); box-shadow: 0 0 28px rgba(var(--c-highlight-rgb), 0.5); }
+html[data-style] :is(.yr-week-col[data-best="true"] > .yr-mono, .yr-week-col[data-best="true"] .yr-week-label) { color: var(--c-highlight); }
+html[data-style] .yr-clock path[data-peak="true"] { fill: var(--c-highlight); filter: drop-shadow(0 0 8px rgba(var(--c-highlight-rgb), 0.8)); }
+html[data-style] .yr-parts > div[data-top="true"] .yr-part-bar > span { background: var(--c-highlight); }
+html[data-style] .yr-parts > div[data-top="true"] .yr-mono { color: var(--c-highlight); }
+html[data-style] .yr-len > span[data-common="true"] { background: var(--c-highlight); color: var(--c-highlight-ink); box-shadow: none; }
+html[data-style] .yr-len-legend > div[data-common="true"] > span[data-step] { background: var(--c-highlight); }
+html[data-style] :is(.yr-went-bar, .m-shell:not([data-phone]) .yr-went-bar)[data-top="true"] > span { background: var(--c-highlight); }
+html[data-style] .yr-genre[data-top="true"] { background: linear-gradient(160deg, rgba(var(--c-highlight-rgb), 0.3), rgba(var(--c-highlight-rgb), 0.18)); box-shadow: inset 0 0 0 1px rgba(var(--c-highlight-rgb), 0.55); }
+html[data-style] .yr-genre[data-top="true"] { color: var(--c-text); }
+html[data-style] .yr-genre[data-top="true"] .yr-genre-share { color: var(--c-highlight-light); }
+html[data-style] :is(.yr-store, .yr-tile)[data-top="true"], html[data-style] .yr-tile[data-peak="true"] { box-shadow: inset 0 0 0 2px rgba(var(--c-highlight-rgb), 0.6); }
+html[data-style] .cd-month[data-busiest="true"] span:first-child { background: var(--c-highlight); }
+html[data-style] .rwb-bars-week .rwb-col[data-best="true"] .rwb-bar { background: var(--c-highlight); color: var(--c-highlight-ink); }
+html[data-style] .rwb-cell[data-lit="true"] { box-shadow: inset 0 0 0 1.5px rgba(var(--c-highlight-rgb), 0.85), 0 30px 80px -16px rgba(var(--c-highlight-rgb), 0.5); }
+html[data-style] .rwb-cell[data-lit="true"] .rwb-cell-n { color: var(--c-highlight); }
+html[data-style] :is(.rwb-cell[data-lit="true"] .rwb-cell-cover, .rwb-fn-item[data-lit="true"] .rwb-fn-cover).rw-cover { box-shadow: 0 0 0 1.5px rgba(var(--c-highlight-rgb), 0.85), 0 24px 70px -10px rgba(var(--c-highlight-rgb), 0.5); }

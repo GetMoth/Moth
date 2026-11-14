@@ -1,0 +1,80 @@
+import { useEffect, useRef, useState } from "react";
+import { useApi } from "../../api";
+import type { CardActions } from "../../bindings/CardActions";
+import type { CardHeader } from "../../bindings/CardHeader";
+import { Button } from "../../components/Button";
+import { Icon } from "../../components/Icon";
+import { Switch } from "../../components/Switch";
+import { useDisplay } from "../../shell/display";
+import { useUndoable } from "../../shell/useUndoable";
+import { GoalPicker } from "../tonight/GoalPicker";
+import { MoreMenu } from "./MoreMenu";
+import type { CardMutations } from "./useCardMutations";
+import { t } from "../../i18n/t";
+
+type Props = { header: CardHeader; actions: CardActions; mutations: CardMutations; onAddCloud: () => void };
+
+const slot = (tv: boolean, name: string) => (tv ? { "data-slot": name } : {});
+
+function Extra({ extra, mutations, tv }: { extra: CardActions["extra"]; mutations: CardMutations; tv: boolean }) {
+  if (extra.kind === "bell") {
+    return (
+      <Button variant="secondary" icon={extra.icon} aria-pressed={extra.on} onClick={mutations.toggleBell} {...slot(tv, "extra")}>
+        {extra.label}
+      </Button>
+    );
+  }
+  return (
+    <Button variant="secondary" icon="clock-counter-clockwise" onClick={mutations.logTime} {...(tv ? { "data-slot": "extra" } : {})}>
+      {tv ? t("Log missed time") : t("Log time")}
+    </Button>
+  );
+}
+
+/**
+ * Play, then Up next, Log missed time (a bell and Set a goal on a wishlist game not out yet) and `···`: Play has its own row on desktop and phone, one row on TV (frame 1a, TV 2b). The status chip is in the
+ * header on a desktop and under the cover on a TV.
+ */
+export function CardActionBar({ header, actions, mutations, onAddCloud }: Props) {
+  const upNext = actions.up_next;
+  const play = useRef<HTMLButtonElement>(null);
+  const bar = useRef<HTMLDivElement>(null);
+  const { tv } = useDisplay();
+  const hasPlay = !!actions.play;
+  useEffect(() => {
+    if (tv) (hasPlay ? play.current : bar.current?.querySelector("button"))?.focus();
+  }, [tv, hasPlay]);
+  const wishlist = actions.is_wishlist;
+  const api = useApi();
+  const undoable = useUndoable();
+  const [picking, setPicking] = useState(false);
+  return (
+    <div ref={bar} className="cd-actions">
+      {actions.play && (
+        <Button ref={play} variant="primary" className="cd-play" icon={actions.play.icon} iconFill onClick={mutations.play} {...(tv ? { "data-pad-start": "", "data-slot": "play" } : {})}>
+          {actions.play.label}
+        </Button>
+      )}
+      {tv && actions.finished_before_moth !== null && (
+        <label className="cd-before-moth">
+          <span>{t("Finished before Moth")}</span>
+          <Switch checked={actions.finished_before_moth} label={t("Finished before Moth")} onChange={mutations.setFinishedBeforeMoth} />
+        </label>
+      )}
+      {upNext && (
+        <Button variant="secondary" aria-pressed={upNext.on} title={upNext.long_label} onClick={mutations.toggleUpNext} {...slot(tv, "upnext")}>
+          <Icon name={upNext.on ? "check" : "list-plus"} />
+          {upNext.label}
+        </Button>
+      )}
+      <Extra extra={actions.extra} mutations={mutations} tv={tv} />
+      {actions.goal_before && (
+        <Button variant="secondary" icon="flag-banner" aria-haspopup="dialog" onClick={() => setPicking(true)} {...slot(tv, "goal")}>
+          {actions.goal_before}
+        </Button>
+      )}
+      {picking && <GoalPicker item={{ appid: header.appid, name: header.name }} onClose={() => setPicking(false)} onPick={(appid) => void undoable(() => api.setGoalBefore(appid, header.appid))} />}
+      <MoreMenu appid={header.appid} name={header.name} hidden={actions.hidden || actions.hide_reason !== null} wishlist={wishlist} scope="card" mutations={mutations} onAddCloud={onAddCloud} />
+    </div>
+  );
+}

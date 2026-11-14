@@ -1,0 +1,163 @@
+import type { FirstRunCopy } from "../bindings/FirstRunCopy";
+import type { FirstRunEvenings } from "../bindings/FirstRunEvenings";
+import type { FirstRunResume } from "../bindings/FirstRunResume";
+import type { FirstRunView } from "../bindings/FirstRunView";
+import type { StoreConnected } from "../bindings/StoreConnected";
+import type { PlayResult } from "../bindings/PlayResult";
+import type { SyncProgress } from "../bindings/SyncProgress";
+import type { MothApi } from "./MothApi";
+
+/**
+ * First run for the dev fixture. Every view is `moth_core::first_run::build` generated
+ * (fixtures/first_run/*.json, written by moth-core's `fixture_first_run` test), so no label or rule
+ * lives here. `?firstrun=usual|huge|tiny|no_hours|no_stores|store_failed|estimates_loading` makes
+ * first run due on that scene, and `?firstrun=sources_idle|waiting|connected|importing|failed|locked|private|other_*` opens
+ * the Stores or Sources screen on one of the v22 frames (`&firstrunstep=N` opens it at step N; `&land=MS` on `store_failed`
+ * lets the failed store land after MS milliseconds, sending a sync-progress event, so the numbers can be watched updating in
+ * place); without the parameter it is never due. Mutations only move the resume step and flip flags; the Steam sign-in
+ * answers at once and shows `sources_connected`. Only imported behind `import.meta.env.DEV`.
+ */
+
+import { inLang } from "./fixtureLang";
+const files = import.meta.glob<unknown>("./fixtures/first_run/*.json", { eager: true, import: "default" });
+
+export const FIRST_RUN_SCENES = [
+  "usual",
+  "huge",
+  "tiny",
+  "no_hours",
+  "no_stores",
+  "store_failed",
+  "estimates_loading",
+  "sources_idle",
+  "sources_waiting",
+  "sources_connected",
+  "sources_importing",
+  "sources_failed",
+  "sources_locked",
+  "sources_private",
+  "sources_other_connected",
+  "sources_other_off",
+  "sources_other_moth_off",
+  "sources_other_folder",
+  "sources_other_folder_chosen",
+  "sources_other_nearby",
+] as const;
+type Scene = (typeof FIRST_RUN_SCENES)[number];
+
+function load<T>(name: string): T {
+  const found = inLang<unknown>(`first_run-${name}`) ?? files[`./fixtures/first_run/${name}.json`];
+  if (!found) throw new Error(`fixture scene first_run/${name} is missing; run moth-core's tests`);
+  return structuredClone(found) as T;
+}
+
+function sceneParam(): Scene | null {
+  if (typeof location === "undefined") return null;
+  const wanted = new URLSearchParams(location.search).get("firstrun");
+  if (wanted === null) return null;
+  return (FIRST_RUN_SCENES as readonly string[]).includes(wanted) ? (wanted as Scene) : "usual";
+}
+
+type Api = Pick<
+  MothApi,
+  "getFirstRunCopy" | "getFirstRunView" | "getFirstRunStep" | "getFirstRunEvenings" | "setFirstRunStep" | "steamLoginStart" | "steamLoginCancel" | "steamConnectProfile" | "finishFirstRun" | "skipFirstRun"
+>;
+
+const sceneStep = (scene: Scene | null): number => (scene?.startsWith("sources_other_") ? 2 : scene?.startsWith("sources_") ? 1 : 0);
+
+const LANDED_SCENE: Scene = "usual";
+
+type Fixture = { api: Api; due(): boolean; replay(): void; owns(token: string): boolean; undo(token: string): Promise<void>; onProgress(cb: (p: SyncProgress) => void): () => void; land(): void };
+
+export function firstRunFixture(play: (appid: string) => Promise<PlayResult>): Fixture {
+  const scene = sceneParam();
+  const at = typeof location === "undefined" ? null : new URLSearchParams(location.search).get("firstrunstep");
+  let signedIn = false;
+  let resume: FirstRunResume = { step: at === null ? sceneStep(scene) : Number(at) || 0, hours_set: false, finished: false };
+  let weekStart: "monday" | "sunday" = "monday";
+  let hours = 8;
+  const tokens = new Set<string>();
+  const listeners = new Set<(p: SyncProgress) => void>();
+  let landed = false;
+  const land = () => {
+    if (landed || scene !== "store_failed") return;
+    landed = true;
+    for (const cb of listeners) cb({ store: "epic", phase: "library", done: 1, total: 1, text: "", chip: "" });
+  };
+  const landAfter = typeof location === "undefined" ? 0 : Number(new URLSearchParams(location.search).get("land"));
+  if (scene === "store_failed" && landAfter > 0) setTimeout(land, landAfter);
+  let n = 0;
+
+  const api: Api = {
+    getFirstRunCopy: () => {
+      const { hello, dots, landing_toast } = load<FirstRunCopy>("shared");
+      return Promise.resolve({ hello, dots, landing_toast });
+    },
+    getFirstRunView: () => {
+      const name = landed ? LANDED_SCENE : signedIn ? "sources_connected" : (scene ?? "usual");
+      const view = name.startsWith("sources_") ? { ...load<FirstRunView>(LANDED_SCENE), ...load<Pick<FirstRunView, "stores" | "sources">>(name) } : load<FirstRunView>(name);
+      if (hours !== view.evenings.stepper.hours) view.evenings = load<Record<string, FirstRunEvenings>>("evenings")[String(hours)] ?? view.evenings;
+      for (const w of view.evenings.week) w.on = w.value === weekStart;
+      return Promise.resolve(view);
+    },
+    getFirstRunEvenings: (hours, week) => {
+      const view = load<Record<string, FirstRunEvenings>>("evenings")[String(hours)];
+      if (!view) return Promise.reject(new Error(`${hours} hours a week is outside 2..=40`));
+      return Promise.resolve({ ...view, week: view.week.map((w) => ({ ...w, on: w.value === week })) });
+    },
+    getFirstRunStep: () => Promise.resolve({ ...resume }),
+    setFirstRunStep: (step, options) => {
+      if (!Number.isInteger(step) || step < 0 || step > 7) return Promise.reject(new Error(`step ${step} is outside 0..=7`));
+      const h = options?.hoursPerWeek;
+      if (h !== undefined && (!Number.isInteger(h) || h < 2 || h > 40)) return Promise.reject(new Error(`${h} hours a week is outside 2..=40`));
+      if (options?.weekStart) weekStart = options.weekStart;
+      if (h !== undefined) hours = h;
+      resume = { ...resume, step, hours_set: resume.hours_set || h !== undefined || step >= 3 };
+      return Promise.resolve({ ...resume });
+    },
+    steamLoginStart: () => Promise.resolve(),
+    steamLoginCancel: () => Promise.resolve(),
+    steamConnectProfile: (input) => {
+      if (!input.trim()) return Promise.reject(new Error("That is not a Steam profile."));
+      signedIn = true;
+      const result: StoreConnected = { store: "steam", ok: true, message: "Steam connected." };
+      return Promise.resolve(result);
+    },
+    finishFirstRun: async (picks, startFirst, hoursPerWeek, week) => {
+      if (picks.length > 3 || new Set(picks).size !== picks.length) throw new Error("first run starts with at most 3 different games");
+      if (!Number.isInteger(hoursPerWeek) || hoursPerWeek < 2 || hoursPerWeek > 40) throw new Error(`${hoursPerWeek} hours a week is outside 2..=40`);
+      if (startFirst && picks.length === 0) throw new Error("there is no game to start");
+      weekStart = week;
+      hours = hoursPerWeek;
+      resume = { ...resume, step: 6, hours_set: true, finished: true };
+      const token = `firstrun-${++n}`;
+      tokens.add(token);
+      const first = picks[0];
+      const result = startFirst && first ? await play(first) : null;
+      return { toast: load<FirstRunCopy>("shared").landing_toast, undo: token, play: result, play_error: null };
+    },
+    skipFirstRun: () => {
+      resume = { ...resume, hours_set: true, finished: true };
+      return Promise.resolve();
+    },
+  };
+
+  return {
+    api,
+    land,
+    onProgress: (cb) => {
+      listeners.add(cb);
+      return () => void listeners.delete(cb);
+    },
+    due: () => scene !== null && !resume.finished,
+    replay: () => {
+      resume = { step: 0, hours_set: true, finished: false };
+    },
+    owns: (token) => token.startsWith("firstrun-"),
+    undo: (token) => {
+      if (!tokens.delete(token)) return Promise.reject(new Error("Nothing to undo: that change is too old or was already undone."));
+      resume = { ...resume, step: 6, finished: false };
+      return Promise.resolve();
+    },
+  };
+}

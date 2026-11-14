@@ -1,0 +1,170 @@
+/* TV and controller mode (Phase 13d). Everything here is under [data-tv]; the desktop UI does not read this file.
+   --ui-zoom is what the shell scales a TV by, so a length written as calc(N * var(--tv-u)) draws at N real pixels on a TV and
+   at 0.75 N on a Steam Deck (the TV layout at 0.75). Rationale in app/README.md, "Controller input (13d)". */
+
+html { --tv-k: 1; }
+html[data-deck="1"] { --tv-k: 0.75; }
+[data-tv="1"] {
+  --tv-u: calc(1px * var(--tv-k) / var(--ui-zoom, 1));
+  --tv-safe: calc(96px / var(--ui-zoom, 1));
+  --tv-vsafe: calc(54px / var(--ui-zoom, 1));
+  --tv-target: calc(64px / var(--ui-zoom, 1));
+  --tv-body: calc(24px * var(--tv-k) / var(--ui-zoom, 1));
+  --tv-ring: #eeeaf7;
+  --tv-ring-gap: #100e1a;
+  --tv-ring-inset: rgba(238, 234, 247, 0.35);
+}
+html[data-tv="1"] { --tv-bar-h: calc(72 * var(--tv-u)); }
+html[data-deck="1"] { --tv-target: calc(57px / var(--ui-zoom, 1)); --tv-safe: calc(48px / var(--ui-zoom, 1)); --tv-vsafe: calc(40px / var(--ui-zoom, 1)); }
+[data-a11y="hc"] { --tv-ring: #ffffff; --tv-ring-inset: rgba(255, 255, 255, 0.6); --tv-ring-gap: #000000; }
+
+/* Focus ring: neutral, never amber (amber stays "now"). It shows only after a pad press; the mouse brings the hover states back. */
+[data-tv="1"][data-input="pad"] :is(button, a, input, select, textarea, label, summary, [role="switch"], [role="tab"], [role="option"], [tabindex]:not([tabindex="-1"])):focus {
+  outline: none !important;
+  box-shadow: inset 0 0 0 1.5px var(--tv-ring-inset), 0 0 0 calc(4 * var(--tv-u)) var(--tv-ring-gap), 0 0 0 calc(7 * var(--tv-u)) var(--tv-ring) !important;
+  position: relative;
+  z-index: 2;
+}
+[data-tv="1"][data-input="pad"] :is(button, a, [role="switch"], [role="tab"], [role="option"]):focus {
+  transform: scale(1.04);
+  transition: transform 0.12s ease-out;
+}
+[data-tv="1"][data-input="pad"] :is(.m-cover, .lb-tile, .tn-pick-cover, .tn-card-cover, .tn-hero-cover, .yr-art, .dg-cover):focus {
+  transform: scale(1.06);
+}
+[data-tv="1"][data-input="pad"] :is(input, select, textarea, .m-pal-item, .m-tabs-nav > button):focus { transform: none; }
+[data-motion="reduce"][data-tv="1"] :is(button, a, [role="switch"], [role="tab"], [role="option"]):focus,
+[data-motion="reduce"][data-tv="1"][data-input="pad"] :is(button, a, [role="switch"], [role="tab"], [role="option"], .m-cover, .lb-tile):focus { transform: none !important; transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  [data-tv="1"][data-input="pad"] :is(button, a, [role="switch"], [role="tab"], [role="option"], .m-cover, .lb-tile):focus { transform: none !important; transition: none; }
+}
+
+/* The screen keeps the overscan margin and leaves room for the prompt bar. */
+html[data-tv="1"] { scroll-padding-bottom: calc(var(--tv-bar-h) + var(--tv-vsafe) + 48 * var(--tv-u)); }
+[data-tv="1"] .m-main { padding-inline: var(--tv-safe); padding-bottom: calc(var(--tv-bar-h) + var(--tv-vsafe)); max-width: none; }
+[data-tv="1"] .m-shell { font-size: var(--tv-body); }
+
+/* Targets: at least 64 px (57 on a Deck) and 24 px text on the pieces TV mode draws. */
+[data-tv="1"] :is(.btn, .tvbar-tab, .tvbar-btn, .m-bell, .m-pal-item, .st-nav-item, .tn-card-btn, .tn-hero-btn, .tn-pick-play, .lb-chip, .seg-opt) { min-height: var(--tv-target); }
+[data-tv="1"] :is(.btn, .tvbar-tab, .tvbar-btn, .m-bell, .m-pal-item, .st-nav-item, .tn-card-btn, .tn-pick-play, .lb-chip, .seg-opt) { font-size: var(--tv-body); }
+[data-tv="1"] .btn { border-radius: calc(18 * var(--tv-u)); }
+[data-tv="1"] .btn.btn-primary { min-height: calc(76 * var(--tv-u)); }
+[data-tv="1"] .btn i { font-size: calc(26 * var(--tv-u)); }
+[data-tv="1"] :is(.btn-icon, .btn.btn-icon, .m-bell, .tvbar-btn) { min-width: var(--tv-target); }
+[data-tv="1"] :is(.tn-sub, .tn-say, .tn-hint, .tn-meta, .tn-kicker, .tn-pick-why, .tn-pick-tag, .tn-pick-name, .tn-card-name, .tn-card-meta, .tn-bar-name, .tn-bar-sub, .tn-plan-note, .tn-empty, .tn-progress-labels, .tn-progress-right, .tn-radar-name, .tn-tile-dow, .tn-tile-date, .tn-tile-hours, .tn-legend, .tn-plan-foot, .tn-offline) { font-size: var(--tv-body); }
+[data-tv="1"] :is(.lb-name, .lb-meta, .lb-sub, .lb-hint, .lb-note, .lb-match, .lb-tile-name, .lb-row-name, .lb-row-sub, .lb-row-meta, .lb-row-status, .lb-count, .lb-stat-label, .lb-section-head, .lb-empty) { font-size: var(--tv-body); }
+[data-tv="1"] :is(.dg-title, .dg-sub, .dg-meta, .dg-note, .dg-row, .dg-label) { font-size: var(--tv-body); }
+[data-tv="1"] :is(.m-inbox-title, .m-inbox-sub, .m-inbox-kind, .m-inbox-head, .m-pal-label, .m-pal-sub, .m-pal-hint, .m-pal-empty, .dialog-body, .dialog-title) { font-size: var(--tv-body); }
+[data-tv="1"] .m-inbox-actions:not([data-labelled="true"]) .btn { width: var(--tv-target); height: var(--tv-target); }
+[data-tv="1"] .m-inbox-actions[data-labelled="true"] .btn { height: var(--tv-target); width: auto; padding-inline: calc(24 * var(--tv-u)); white-space: nowrap; }
+
+/* Top bar (frame "Moth TV Top"). */
+.tvbar { display: none; }
+[data-tv="1"] .tvbar {
+  position: sticky; top: 0; z-index: var(--z-header); display: grid; grid-template-columns: minmax(auto, 1fr) auto auto; align-items: center; gap: calc(32 * var(--tv-u)); min-height: calc(72 * var(--tv-u));
+  padding: var(--tv-vsafe) var(--tv-safe) 0; box-sizing: content-box; background: var(--color-bg); color: var(--c-text); font-family: var(--font-body);
+}
+.tvbar-side { min-width: 0; display: flex; align-items: center; gap: calc(14 * var(--tv-u)); min-width: 0; }
+.tvbar-right { justify-content: flex-end; gap: calc(18 * var(--tv-u)); }
+.tvbar-brand { display: flex; align-items: center; gap: calc(14 * var(--tv-u)); padding: 0; border: 0; background: none; color: inherit; cursor: pointer; border-radius: calc(14 * var(--tv-u)); }
+.tvbar-brand .t-wordmark { font: 600 calc(28 * var(--tv-u)) / 1 var(--font-heading); letter-spacing: -0.02em; }
+.tvbar-brand .m-logo-mark { width: calc(40 * var(--tv-u)); height: calc(40 * var(--tv-u)); }
+.tvbar-tabs { display: flex; align-items: center; gap: calc(6 * var(--tv-u)); padding: calc(6 * var(--tv-u)) calc(12 * var(--tv-u)); border-radius: calc(20 * var(--tv-u)); box-shadow: inset 0 0 0 1px var(--c-hairline, var(--c-control-ring)); }
+.tvbar-tab { display: flex; align-items: center; gap: calc(12 * var(--tv-u)); height: calc(56 * var(--tv-u)); padding: 0 calc(24 * var(--tv-u)); border: 0; border-radius: calc(14 * var(--tv-u)); background: transparent; color: var(--c-text-3); font: 500 calc(26 * var(--tv-u)) / 1 var(--font-body); cursor: pointer; }
+.tvbar-tab i { font-size: calc(28 * var(--tv-u)); }
+.tvbar-tab[aria-current="page"] { color: var(--sel-text); font-weight: var(--sel-weight); background: var(--sel-bg); box-shadow: var(--sel-ring); }
+.tvbar-clock { font: 500 calc(26 * var(--tv-u)) / 1 var(--font-mono); color: var(--c-text-2); white-space: nowrap; }
+.tvbar-btn, [data-tv="1"] .tvbar .m-bell {
+  position: relative; display: grid; place-items: center; width: calc(56 * var(--tv-u)); height: calc(56 * var(--tv-u)); padding: 0; border: 0; border-radius: calc(14 * var(--tv-u));
+  background: transparent; color: var(--c-text-2); box-shadow: inset 0 0 0 1px var(--c-hairline, var(--c-control-ring)); cursor: pointer;
+}
+.tvbar-btn i, [data-tv="1"] .tvbar .m-bell i { font-size: calc(28 * var(--tv-u)); }
+[data-tv="1"] .tvbar :is(.tvbar-btn, .m-bell) { min-width: var(--tv-target); min-height: var(--tv-target); width: var(--tv-target); height: var(--tv-target); }
+.tvbar-btn[data-current="true"] { color: var(--sel-text); box-shadow: var(--sel-ring); background: var(--sel-bg); }
+.m-bell-count { position: absolute; top: calc(6 * var(--tv-u)); inset-inline-end: calc(6 * var(--tv-u)); min-width: calc(24 * var(--tv-u)); height: calc(24 * var(--tv-u)); padding: 0 calc(6 * var(--tv-u)); box-sizing: border-box; border-radius: calc(12 * var(--tv-u)); background: var(--c-amber-light, var(--c-amber-light)); color: var(--p-night-2); font: 700 calc(16 * var(--tv-u)) / calc(24 * var(--tv-u)) var(--font-body); text-align: center; }
+[data-tv="1"] .tvbar .m-inbox-anchor { position: relative; }
+[data-tv="1"] .tvbar .m-live-pill { height: calc(56 * var(--tv-u)); gap: calc(8 * var(--tv-u)); padding: 0 calc(12 * var(--tv-u)) 0 calc(10 * var(--tv-u)); border-radius: calc(14 * var(--tv-u)); }
+[data-tv="1"] .tvbar .m-live-pill-main { gap: calc(14 * var(--tv-u)); padding: 0; min-height: 0; }
+[data-tv="1"] .tvbar .m-live-pill-cover { width: calc(28 * var(--tv-u)); height: calc(40 * var(--tv-u)); border-radius: calc(5 * var(--tv-u)); }
+[data-tv="1"] .tvbar .m-live-pill-name, [data-tv="1"] .tvbar .m-live-pill-clock { font-size: var(--tv-body); }
+[data-tv="1"] .tvbar .m-live-pill-name { max-width: calc(150 * var(--tv-u)); }
+
+/* Button pictures (Moth TV Prompts): neutral light pills in every set. */
+.pad-glyph {
+  --g: calc(42 * var(--tv-u, 1px)); flex: none; min-width: var(--g); height: var(--g); padding: 0 calc(11 * var(--tv-u, 1px)); box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center;
+  border-radius: calc(var(--g) / 2); background: var(--c-text); color: var(--c-bg); font: 700 calc(19 * var(--tv-u, 1px)) / 1 var(--font-body); white-space: nowrap;
+}
+.pad-glyph[data-size="32"] { --g: calc(56 * var(--tv-u, 1px)); font-size: calc(25 * var(--tv-u, 1px)); }
+.pad-glyph i { font-size: calc(22 * var(--tv-u, 1px)); }
+.pad-glyph-shape { width: calc(20 * var(--tv-u, 1px)); height: calc(20 * var(--tv-u, 1px)); }
+.pad-glyph[data-outline="true"] { --g: calc(36 * var(--tv-u, 1px)); min-width: calc(48 * var(--tv-u, 1px)); padding: 0 calc(10 * var(--tv-u, 1px)); border-radius: calc(10 * var(--tv-u, 1px)); background: transparent; color: var(--c-text-2); box-shadow: inset 0 0 0 1.5px var(--status-set-aside); font-size: calc(18 * var(--tv-u, 1px)); }
+
+/* Prompt bar (frame "Moth TV Prompts"): the 96 px safe margin on the sides and bottom, 24 px text. */
+.pad-bar {
+  position: fixed; inset-inline-start: 0; inset-inline-end: 0; bottom: 0; z-index: var(--z-toast); display: flex; justify-content: flex-end; padding: calc(24 * var(--tv-u)) var(--tv-safe) var(--tv-vsafe);
+  box-sizing: border-box; pointer-events: none; font-family: var(--font-body);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c-bg) 0%, transparent), var(--c-bg) calc(24 * var(--tv-u)));
+}
+.pad-bar-list { display: flex; flex-wrap: wrap; row-gap: calc(12 * var(--tv-u)); align-items: center; justify-content: flex-end; gap: calc(24 * var(--tv-u)); margin: 0; padding: 0; list-style: none; min-height: calc(48 * var(--tv-u)); }
+.pad-bar-item { display: flex; align-items: center; gap: calc(12 * var(--tv-u)); font: 500 var(--tv-body) / 1 var(--font-body); color: var(--c-text-2); white-space: nowrap; }
+html:not([data-tv="1"]) .pad-bar { display: none; }
+
+/* The Undo toast sits above the prompt bar, not under it. */
+[data-tv="1"] .m-toast { bottom: calc(var(--tv-bar-h) + var(--tv-vsafe) + 24 * var(--tv-u)); font-size: var(--tv-body); }
+
+/* Sticky side panels stop under the taller top bar. */
+[data-tv="1"] :is(.st-nav, .lb-side) { top: calc(72 * var(--tv-u) + var(--tv-vsafe) + 24 * var(--tv-u)); }
+
+/* The Deck's top bar drops the clock and the names to fit 1280 px. */
+html[data-deck="1"] :is(.tvbar-clock, .tvbar .t-wordmark, .tvbar .m-live-pill-name) { display: none; }
+
+/* Move mode (frame 1b): the carried cover lifts and glows violet; "now" amber stays for live games. */
+[data-tv="1"] .tn-card[data-carried="true"] { z-index: 3; transform: translateY(calc(-10 * var(--tv-u))) scale(1.06); transition: transform 0.12s ease-out; filter: drop-shadow(0 0 calc(28 * var(--tv-u)) color-mix(in srgb, var(--c-violet-deep) 75%, transparent)); }
+[data-tv="1"] .tn-card[data-carried="true"] .tn-card-btn { box-shadow: 0 0 0 calc(3 * var(--tv-u)) var(--c-violet), 0 calc(24 * var(--tv-u)) calc(48 * var(--tv-u)) calc(-12 * var(--tv-u)) color-mix(in srgb, var(--c-violet-deep) 70%, transparent) !important; }
+[data-motion="reduce"][data-tv="1"] .tn-card[data-carried="true"] { transform: none; transition: none; }
+
+/* Up next menu (X on a queued cover). */
+.tn-qmenu-list { display: flex; flex-direction: column; gap: calc(12 * var(--tv-u, 1px)); min-width: min(100%, calc(420 * var(--tv-u, 1px))); }
+.tn-qmenu-list .btn { justify-content: flex-start; }
+
+/* Offline note (frame 1v): one 72 px row, 24 px text. */
+[data-tv="1"] .tn-offline { min-height: calc(72 * var(--tv-u)); padding: 0 calc(28 * var(--tv-u)); gap: calc(18 * var(--tv-u)); border-radius: calc(16 * var(--tv-u)); background: var(--c-surface); box-shadow: inset 0 0 0 1px var(--p-mist-3); font-size: var(--tv-body); color: var(--p-mist-16); }
+[data-tv="1"] .tn-offline strong { font-weight: 500; font-size: calc(26 * var(--tv-u)); color: var(--c-text); }
+[data-tv="1"] .tn-offline i { font-size: calc(30 * var(--tv-u)); }
+
+[data-tv="1"] .tn-now { gap: calc(24 * var(--tv-u)) calc(48 * var(--tv-u)); padding: 0; }
+[data-tv="1"] .tn-hero-cover { width: calc(250 * var(--tv-u)); margin: calc(8 * var(--tv-u)) calc(16 * var(--tv-u)); }
+[data-tv="1"] .tn-now-body { gap: calc(12 * var(--tv-u)); }
+[data-tv="1"] .tn-hero-title { font-size: calc(56 * var(--tv-u)); }
+[data-tv="1"] .tn-actions:has(> :nth-child(4)) { display: grid; grid-template-columns: repeat(2, max-content); justify-content: start; }
+[data-tv="1"] .tn-clock { font-size: calc(84 * var(--tv-u)); }
+
+html[data-tv="1"] .tn-lane-label { width: auto; min-width: calc(84 * var(--tv-u)); padding-inline-end: calc(12 * var(--tv-u)); white-space: nowrap; }
+@media (max-width: 1400px) { html[data-tv="1"] .tvbar-clock { display: none; } }
+@media (max-height: 820px) {
+  html[data-tv="1"] .tn-clock { font-size: calc(64 * var(--tv-u)); }
+  html[data-tv="1"] .tn-hero-cover { width: calc(200 * var(--tv-u)); }
+}
+html[data-tv="1"][data-input="pad"] .pn-title button:focus { transform: none; }
+html[data-tv="1"] .pn-title button { width: fit-content; }
+html[data-tv="1"] .pn-grip { display: none; }
+html[data-tv="1"] .pg > [data-panel]::after, html[data-tv="1"] .pg > [data-panel]::before { display: none; }
+
+html[data-tv="1"] :is(.tn-stepper, .tn-goal) { gap: calc(12 * var(--tv-u)); }
+html[data-tv="1"] .tn-stepper-value { min-width: calc(56 * var(--tv-u)); }
+
+html[data-tv="1"] .seg { height: auto; }
+html[data-tv="1"] { scroll-padding-top: calc(96 * var(--tv-u) + var(--tv-vsafe)); }
+html[data-tv="1"] .tn-pick-play { scroll-margin-top: min(calc(350 * var(--tv-u)), 30vh); }
+html[data-tv="1"] .tn-card-btn { scroll-margin: min(calc(250 * var(--tv-u)), 24vh) 0 calc(96 * var(--tv-u)); }
+@media (max-width: 1500px) { html[data-tv="1"] .tvbar-brand .t-wordmark { display: none; } }
+html[data-tv="1"] .tn-goal .btn { min-height: var(--tv-target); height: auto; }
+html[data-tv="1"] .tn-goal-value { min-width: calc(56 * var(--tv-u)); text-align: center; }
+html[data-tv="1"] .tn-qmenu-list .btn { min-height: var(--tv-target); padding-inline: calc(24 * var(--tv-u)); }
+
+html[data-tv="1"] .tn-tv-top { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: calc(40 * var(--tv-u)); align-items: start; }
+html[data-tv="1"] .tn-tv-top .tn-picks-grid { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 1500px) { [data-tv="1"] .tvbar .m-live-pill-name { display: none; } [data-tv="1"] .tvbar-tab { padding: 0 calc(16 * var(--tv-u)); } [data-tv="1"] .tvbar { gap: calc(20 * var(--tv-u)); } }
+[data-tv="1"] .tvbar-right { min-width: 0; }
+html[data-tv="1"] .pg > [data-panel][data-arranging="true"] { z-index: 6; box-shadow: 0 0 0 calc(4 * var(--tv-u)) var(--tv-ring-gap), 0 0 0 calc(8 * var(--tv-u)) var(--c-amber-light), 0 calc(30 * var(--tv-u)) calc(70 * var(--tv-u)) calc(-20 * var(--tv-u)) var(--p-night-1); }
+html[data-tv="1"] .pg[data-arranging="true"] > [data-panel]:not([data-arranging="true"]) { opacity: 0.55; }

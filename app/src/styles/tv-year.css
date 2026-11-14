@@ -1,0 +1,36 @@
+/* Year on the pad (Phase 13d step 6, frames 1o and 1p). Everything is under [data-tv]; the desktop Year is unchanged. */
+
+/* A segmented control's radios are 0x0 on the desktop; on a TV the input covers its chip so the D-pad can land on it and the chip draws the ring. */
+[data-tv="1"] .seg-opt input { inset: 0; width: 100%; height: 100%; pointer-events: auto; cursor: pointer; }
+[data-tv="1"][data-input="pad"] .seg-opt:has(input:focus) {
+  box-shadow: 0 0 0 calc(4 * var(--tv-u)) var(--tv-ring-gap), 0 0 0 calc(7 * var(--tv-u)) var(--tv-ring);
+  position: relative;
+  z-index: 2;
+}
+[data-tv="1"] .seg-opt { padding-inline: calc(24 * var(--tv-u)); }
+[data-tv="1"] .seg-opt input:focus-visible { outline: none; }
+
+/* Year: stops, targets and the readable size of a chart's numbers. */
+[data-tv="1"] .yr-month { min-height: var(--tv-target); }
+[data-tv="1"] .yr-fan-card { min-height: var(--tv-target); }
+[data-tv="1"] .yr-covers .yr-art { width: calc(64 * var(--tv-u)); }
+[data-tv="1"] .yr-chapter-nav .btn { min-height: var(--tv-target); }
+[data-tv="1"] :is(.yr-bar > span, .yr-bar-labels > span, .yr-week-col > .yr-mono, .yr-week-label, .yr-dow .yr-mono, .yr-dow > div > span:not(.yr-dow-slot), .yr-flow-label, .yr-era-label, .yr-era-bar-wrap .yr-mono, .yr-flow-up .yr-mono, .yr-flow-down .yr-mono, .yr-len > span, .yr-len-legend, .yr-clock-tick) { font-size: calc(22 * var(--tv-u)); }
+[data-tv="1"] .yr-chart-note, [data-tv="1"] .yr-lead, [data-tv="1"] .yr-foot { font-size: var(--tv-body); }
+[data-tv="1"] .m-key-figure-label { font-size: calc(22 * var(--tv-u)); }
+[data-tv="1"] .m-key-figure[data-following="true"] .m-key-figure-value { text-shadow: 0 0 calc(18 * var(--tv-u)) currentColor; }
+
+/* A bar with focus: lifted, with a hit area taller than the bar itself. */
+[data-tv="1"] [data-chart] { cursor: pointer; border-radius: calc(10 * var(--tv-u)); }
+[data-tv="1"] :is(.yr-bar-col, .yr-flow-col, .yr-era-col, .yr-week-col, .yr-dow > div) { min-width: calc(48 * var(--tv-u)); }
+[data-tv="1"] .yr-bar-col { min-height: var(--tv-target); }
+[data-tv="1"] .yr-len > span[data-chart] { min-height: var(--tv-target); display: flex; align-items: center; justify-content: center; }
+[data-tv="1"][data-input="pad"] .yr-heat[data-bars="compact"] .yr-heat-week > span[data-chart]:focus { transform: scale(1.7); }
+[data-tv="1"][data-input="pad"] path[data-chart]:focus { outline: none; stroke: var(--tv-ring); stroke-width: 3; opacity: 1; filter: drop-shadow(0 0 8px color-mix(in srgb, var(--c-text) 80%, transparent)); box-shadow: none !important; }
+[data-tv="1"][data-input="pad"] :is(.yr-bar-col, .yr-flow-col, .yr-era-col, .yr-week-col):focus { transform: none; }
+
+/* The focused bar's number, written next to the chart: it also covers the tiny day dots of the heat map. */
+.yr-readout { margin: 0; display: flex; gap: calc(12 * var(--tv-u, 1px)); align-items: baseline; font: 500 var(--tv-body, 16px) / 1.2 var(--font-body); color: var(--c-text-2); }
+.yr-readout b { font-weight: 600; font-size: calc(32 * var(--tv-u, 1px)); color: var(--c-text); }
+
+[data-tv="1"] .yr-toolbar { gap: calc(16 * var(--tv-u)) calc(32 * var(--tv-u)); }

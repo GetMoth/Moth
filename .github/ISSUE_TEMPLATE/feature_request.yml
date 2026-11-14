@@ -1,0 +1,19 @@
+name: Feature request
+description: An idea, or something you miss in Moth.
+labels: ["feature"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like?
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why would it help?
+      description: The evening, the situation or the problem it solves.
+  - type: input
+    id: version
+    attributes:
+      label: Moth version

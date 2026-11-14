@@ -1,0 +1,143 @@
+{
+  "status": "ok",
+  "back_label": "الإعدادات · الأجهزة",
+  "title": "كل أجهزتك محدّثة",
+  "sub": "آخر مزامنة قبل 2 د",
+  "progress": null,
+  "sync_now_label": "زامن الآن",
+  "sync_now_enabled": true,
+  "pair_label": "اقتران جهاز",
+  "devices_heading": "الأجهزة",
+  "devices_sub": "الأجهزة المقترنة تحتفظ بالمكتبة واللعب والقوائم نفسها.",
+  "devices": [
+    {
+      "id": "this",
+      "name": "Mira's PC",
+      "icon": "desktop",
+      "this_device": true,
+      "sub": "Linux · هذا الجهاز",
+      "state": "ok",
+      "chip": {
+        "label": "هذا الجهاز",
+        "tone": "plain"
+      },
+      "link": null,
+      "note": null,
+      "facts": [
+        {
+          "label": "المنصة",
+          "value": "Linux"
+        },
+        {
+          "label": "الحالة",
+          "value": "هذا الجهاز"
+        }
+      ],
+      "forget": null
+    },
+    {
+      "id": "db",
+      "name": "Mira's phone",
+      "icon": "device-mobile",
+      "this_device": false,
+      "sub": "Android · الشبكة نفسها · شوهد آخر مرة قبل 2 د",
+      "state": "ok",
+      "chip": {
+        "label": "محدّث",
+        "tone": "good"
+      },
+      "link": "ok",
+      "note": null,
+      "facts": [
+        {
+          "label": "المنصة",
+          "value": "Android"
+        },
+        {
+          "label": "شوهد آخر مرة",
+          "value": "قبل 2 د"
+        },
+        {
+          "label": "يُصل إليه عبر",
+          "value": "الشبكة نفسها"
+        },
+        {
+          "label": "الحالة",
+          "value": "محدّث"
+        }
+      ],
+      "forget": {
+        "label": "انسَ هذا الجهاز",
+        "title": "هل تنسى Mira's phone؟",
+        "text": "يتوقف هذا الجهاز عن المزامنة معه. لا يُحذف شيء على أي من الجهازين.",
+        "confirm": "نسيان",
+        "cancel": "إلغاء"
+      }
+    },
+    {
+      "id": "dc",
+      "name": "Steam Deck",
+      "icon": "game-controller",
+      "this_device": false,
+      "sub": "SteamOS · الشبكة نفسها · شوهد آخر مرة قبل 5 د",
+      "state": "ok",
+      "chip": {
+        "label": "محدّث",
+        "tone": "good"
+      },
+      "link": "ok",
+      "note": null,
+      "facts": [
+        {
+          "label": "المنصة",
+          "value": "SteamOS"
+        },
+        {
+          "label": "شوهد آخر مرة",
+          "value": "قبل 5 د"
+        },
+        {
+          "label": "يُصل إليه عبر",
+          "value": "الشبكة نفسها"
+        },
+        {
+          "label": "الحالة",
+          "value": "محدّث"
+        }
+      ],
+      "forget": {
+        "label": "انسَ هذا الجهاز",
+        "title": "هل تنسى Steam Deck؟",
+        "text": "يتوقف هذا الجهاز عن المزامنة معه. لا يُحذف شيء على أي من الجهازين.",
+        "confirm": "نسيان",
+        "cancel": "إلغاء"
+      }
+    }
+  ],
+  "decisions": 1,
+  "ways": {
+    "heading": "كيف تجد الأجهزة بعضها",
+    "sub": "مباشرةً، أو عبر مجلد تتشاركه أجهزتك أصلًا. لا يمر شيء عبر خادم.",
+    "network": {
+      "title": "الشبكة نفسها",
+      "sub": "تلقائي. يعثر على Moth على الأجهزة الأخرى في شبكة Wi-Fi هذه.",
+      "on": true,
+      "status": "يعمل · عُثر على Mira's phone"
+    },
+    "folder": {
+      "title": "مجلد مشترك",
+      "on": true,
+      "path": "~/Dropbox/Moth",
+      "change_label": "تغيير",
+      "status": "يعمل · آخر كتابة من Steam Deck قبل 1 س",
+      "notice": null,
+      "suggestion": null
+    }
+  },
+  "advanced": {
+    "label": "متقدم",
+    "code_line": "ينتهي رمز المزامنة على هذا الجهاز 00112233",
+    "copy_label": "نسخ رمز المزامنة"
+  },
+  "offline": null
+}

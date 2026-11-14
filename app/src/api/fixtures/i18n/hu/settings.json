@@ -1,0 +1,2131 @@
+{
+  "title": "Beállítások",
+  "nav": [
+    {
+      "id": "profile",
+      "title": "Profil",
+      "icon": "user-circle",
+      "sections": [
+        "profile"
+      ],
+      "alert": null
+    },
+    {
+      "id": "stores",
+      "title": "Áruházak",
+      "icon": "storefront",
+      "sections": [
+        "stores"
+      ],
+      "alert": null
+    },
+    {
+      "id": "devices",
+      "title": "Eszközök",
+      "icon": "devices",
+      "sections": [
+        "devices"
+      ],
+      "alert": null
+    },
+    {
+      "id": "tracking",
+      "title": "Követés",
+      "icon": "record",
+      "sections": [
+        "tracking"
+      ],
+      "alert": null
+    },
+    {
+      "id": "display",
+      "title": "Megjelenés",
+      "icon": "monitor",
+      "sections": [
+        "display",
+        "week"
+      ],
+      "alert": null
+    },
+    {
+      "id": "notifications",
+      "title": "Értesítések",
+      "icon": "bell",
+      "sections": [
+        "notifications"
+      ],
+      "alert": null
+    },
+    {
+      "id": "privacy",
+      "title": "Adatvédelem",
+      "icon": "lock-simple",
+      "sections": [
+        "privacy",
+        "share"
+      ],
+      "alert": null
+    },
+    {
+      "id": "data",
+      "title": "Az adataid",
+      "icon": "database",
+      "sections": [
+        "data",
+        "keeps"
+      ],
+      "alert": null
+    },
+    {
+      "id": "help",
+      "title": "Súgó és névjegy",
+      "icon": "question",
+      "sections": [
+        "help",
+        "about"
+      ],
+      "alert": null
+    }
+  ],
+  "subtitle": "A módosítások automatikusan mentődnek.",
+  "banner": null,
+  "stores": {
+    "head": {
+      "id": "stores",
+      "title": "Áruházak",
+      "description": "A csatlakoztatott áruházak behozzák a könyvtáradat és a játéktörténetedet."
+    },
+    "status": {
+      "ok": true,
+      "title": "Minden naprakész",
+      "sub": "2 áruház csatlakoztatva",
+      "review": null,
+      "sync_all": "Minden áruház újratöltése",
+      "cancel": "Mégse",
+      "sync_all_off": null,
+      "sync_command": "Minden áruház újratöltése",
+      "cancel_command": "Újratöltés megszakítása"
+    },
+    "rows": [
+      {
+        "id": "steam",
+        "name": "Steam",
+        "initial": "S",
+        "sub": "902 játék · újratöltve: today",
+        "connected": true,
+        "by_hand": false,
+        "health": {
+          "label": "Naprakész",
+          "tone": "good"
+        },
+        "connect_flow": "steam_keys",
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [
+          {
+            "kind": "sync",
+            "label": "Steam újratöltése"
+          },
+          {
+            "kind": "change_key",
+            "label": "Kulcs módosítása"
+          },
+          {
+            "kind": "disconnect",
+            "label": "Leválaszt"
+          }
+        ],
+        "experimental": false,
+        "off": false,
+        "line": {
+          "state": "connected",
+          "icon": "check-circle",
+          "tone": "good",
+          "text": "902 játék · Frissítve: éppen most",
+          "action": null,
+          "sync_now": false,
+          "why": null,
+          "inbox": null
+        },
+        "account": null,
+        "key_field": {
+          "label": "Steam Web API-kulcs",
+          "tag": "Nem kötelező",
+          "placeholder": "Illeszd be a kulcsod",
+          "save_label": "Kulcs mentése",
+          "hint": "Pontosabb játékidőt és trófeákat ad. A rendszer kulcstartójában tárolódik, soha nem szinkronizálódik.",
+          "link_label": "Kulcs kérése a Steamtől",
+          "link_url": "https://steamcommunity.com/dev/apikey",
+          "profile_name": null,
+          "saved": false
+        }
+      },
+      {
+        "id": "gog",
+        "name": "GOG",
+        "initial": "G",
+        "sub": "94 játék · újratöltve: today",
+        "connected": true,
+        "by_hand": false,
+        "health": {
+          "label": "Naprakész",
+          "tone": "good"
+        },
+        "connect_flow": "login_window",
+        "code_dialog": {
+          "title": "GOG csatlakoztatása",
+          "step_open": "1. Nyisd meg ezt a címet egy böngészőben, és jelentkezz be ide: GOG.",
+          "address_aria": "GOG bejelentkezési címe",
+          "open_label": "Bejelentkezési oldal megnyitása",
+          "step_paste": "2. Illeszd be ide a kódot, vagy a megnyíló oldal teljes címét.",
+          "code_label": "Kód",
+          "cancel": "Mégse",
+          "connect": "Csatlakoztat"
+        },
+        "login_window": {
+          "title": "GOG csatlakoztatása",
+          "waiting": "Várakozás a(z) GOG bejelentkezésre…",
+          "hint": "Jelentkezz be a megnyílt ablakban. A Moth magától átveszi, amint végeztél.",
+          "cancel": "Mégse",
+          "fallback": "Nem sikerül a bejelentkezés? Illessz be inkább egy kódot"
+        },
+        "actions": [
+          {
+            "kind": "sync",
+            "label": "GOG újratöltése"
+          },
+          {
+            "kind": "turn_off",
+            "label": "Újratöltés leállítása"
+          },
+          {
+            "kind": "disconnect",
+            "label": "Leválaszt"
+          }
+        ],
+        "experimental": true,
+        "off": false,
+        "line": {
+          "state": "connected",
+          "icon": "check-circle",
+          "tone": "good",
+          "text": "94 játék · Frissítve: éppen most",
+          "action": null,
+          "sync_now": false,
+          "why": null,
+          "inbox": null
+        },
+        "account": null,
+        "key_field": null
+      },
+      {
+        "id": "xbox",
+        "name": "Xbox",
+        "initial": "X",
+        "sub": "Nincs csatlakoztatva · játékok és trófeák az OpenXBL-en át",
+        "connected": false,
+        "by_hand": false,
+        "health": null,
+        "connect_flow": "api_key",
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [
+          {
+            "kind": "connect",
+            "label": "Csatlakoztat"
+          }
+        ],
+        "experimental": false,
+        "off": false,
+        "line": {
+          "state": "not_connected",
+          "icon": null,
+          "tone": "plain",
+          "text": "Nincs csatlakoztatva",
+          "action": null,
+          "sync_now": false,
+          "why": null,
+          "inbox": null
+        },
+        "account": null,
+        "key_field": null
+      },
+      {
+        "id": "playstation",
+        "name": "PlayStation",
+        "initial": "P",
+        "sub": "Rögzítés kézzel · a Sonynak nincs API-ja a könyvtáradhoz",
+        "connected": false,
+        "by_hand": true,
+        "health": null,
+        "connect_flow": null,
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [],
+        "experimental": false,
+        "off": false,
+        "line": null,
+        "account": null,
+        "key_field": null
+      },
+      {
+        "id": "epic",
+        "name": "Epic",
+        "initial": "E",
+        "sub": "Nincs csatlakoztatva",
+        "connected": false,
+        "by_hand": false,
+        "health": null,
+        "connect_flow": "login_window",
+        "code_dialog": {
+          "title": "Epic csatlakoztatása",
+          "step_open": "1. Nyisd meg ezt a címet egy böngészőben, és jelentkezz be ide: Epic.",
+          "address_aria": "Epic bejelentkezési címe",
+          "open_label": "Bejelentkezési oldal megnyitása",
+          "step_paste": "2. Másold ki a kódot, vagy a megnyíló oldal teljes szövegét, és illeszd be ide.",
+          "code_label": "Kód",
+          "cancel": "Mégse",
+          "connect": "Csatlakoztat"
+        },
+        "login_window": {
+          "title": "Epic csatlakoztatása",
+          "waiting": "Várakozás a(z) Epic bejelentkezésre…",
+          "hint": "Jelentkezz be a megnyílt ablakban. A Moth magától átveszi, amint végeztél.",
+          "cancel": "Mégse",
+          "fallback": "Nem sikerül a bejelentkezés? Illessz be inkább egy kódot"
+        },
+        "actions": [
+          {
+            "kind": "connect",
+            "label": "Csatlakoztat"
+          }
+        ],
+        "experimental": true,
+        "off": false,
+        "line": {
+          "state": "not_connected",
+          "icon": null,
+          "tone": "plain",
+          "text": "Nincs csatlakoztatva",
+          "action": null,
+          "sync_now": false,
+          "why": null,
+          "inbox": null
+        },
+        "account": null,
+        "key_field": null
+      },
+      {
+        "id": "nintendo",
+        "name": "Nintendo",
+        "initial": "N",
+        "sub": "Rögzítés kézzel · a Nintendónak nincs játéktörténet-API-ja",
+        "connected": false,
+        "by_hand": true,
+        "health": null,
+        "connect_flow": null,
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [],
+        "experimental": false,
+        "off": false,
+        "line": null,
+        "account": null,
+        "key_field": null
+      },
+      {
+        "id": "battlenet",
+        "name": "Battle.net",
+        "initial": "B",
+        "sub": "Rögzítés kézzel · a Blizzardnak nincs nyilvános könyvtár-API-ja",
+        "connected": false,
+        "by_hand": true,
+        "health": null,
+        "connect_flow": null,
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [],
+        "experimental": false,
+        "off": false,
+        "line": null,
+        "account": null,
+        "key_field": null
+      },
+      {
+        "id": "ea",
+        "name": "EA app",
+        "initial": "E",
+        "sub": "Rögzítés kézzel · az EA-nek nincs nyilvános könyvtár-API-ja",
+        "connected": false,
+        "by_hand": true,
+        "health": null,
+        "connect_flow": null,
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [],
+        "experimental": false,
+        "off": false,
+        "line": null,
+        "account": null,
+        "key_field": null
+      },
+      {
+        "id": "ubisoft",
+        "name": "Ubisoft Connect",
+        "initial": "U",
+        "sub": "Rögzítés kézzel · az Ubisoftnak nincs nyilvános könyvtár-API-ja",
+        "connected": false,
+        "by_hand": true,
+        "health": null,
+        "connect_flow": null,
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [],
+        "experimental": false,
+        "off": false,
+        "line": null,
+        "account": null,
+        "key_field": null
+      },
+      {
+        "id": "amazon",
+        "name": "Amazon Games",
+        "initial": "A",
+        "sub": "Rögzítés kézzel · az Amazon Games-nek nincs nyilvános könyvtár-API-ja",
+        "connected": false,
+        "by_hand": true,
+        "health": null,
+        "connect_flow": null,
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [],
+        "experimental": false,
+        "off": false,
+        "line": null,
+        "account": null,
+        "key_field": null
+      },
+      {
+        "id": "itch",
+        "name": "itch.io",
+        "initial": "i",
+        "sub": "Nincs csatlakoztatva · birtokolt játékok, játékidő nélkül",
+        "connected": false,
+        "by_hand": false,
+        "health": null,
+        "connect_flow": "api_key",
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [
+          {
+            "kind": "connect",
+            "label": "Csatlakoztat"
+          }
+        ],
+        "experimental": false,
+        "off": false,
+        "line": {
+          "state": "not_connected",
+          "icon": null,
+          "tone": "plain",
+          "text": "Nincs csatlakoztatva",
+          "action": null,
+          "sync_now": false,
+          "why": null,
+          "inbox": null
+        },
+        "account": null,
+        "key_field": null
+      },
+      {
+        "id": "humble",
+        "name": "Humble",
+        "initial": "H",
+        "sub": "Rögzítés kézzel · a Humble-nek nincs API-ja a könyvtáradhoz",
+        "connected": false,
+        "by_hand": true,
+        "health": null,
+        "connect_flow": null,
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [],
+        "experimental": false,
+        "off": false,
+        "line": null,
+        "account": null,
+        "key_field": null
+      },
+      {
+        "id": "riot",
+        "name": "Riot",
+        "initial": "R",
+        "sub": "Rögzítés kézzel · a Riotnak nincs API-ja a könyvtáradhoz",
+        "connected": false,
+        "by_hand": true,
+        "health": null,
+        "connect_flow": null,
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [],
+        "experimental": false,
+        "off": false,
+        "line": null,
+        "account": null,
+        "key_field": null
+      },
+      {
+        "id": "googleplay",
+        "name": "Google Play",
+        "initial": "G",
+        "sub": "Rögzítés kézzel · a Google Playnek nincs könyvtár-API-ja",
+        "connected": false,
+        "by_hand": true,
+        "health": null,
+        "connect_flow": null,
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [],
+        "experimental": false,
+        "off": false,
+        "line": null,
+        "account": null,
+        "key_field": null
+      },
+      {
+        "id": "applearcade",
+        "name": "Apple Arcade",
+        "initial": "A",
+        "sub": "Rögzítés kézzel · az Apple nem oszt meg játéktörténetet, vagy használd a Moth widgetet iOS-en",
+        "connected": false,
+        "by_hand": true,
+        "health": null,
+        "connect_flow": null,
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [],
+        "experimental": false,
+        "off": false,
+        "line": null,
+        "account": null,
+        "key_field": null
+      },
+      {
+        "id": "quest",
+        "name": "Meta Quest",
+        "initial": "M",
+        "sub": "Rögzítés kézzel · a Metának nincs könyvtár- vagy játékidő-API-ja",
+        "connected": false,
+        "by_hand": true,
+        "health": null,
+        "connect_flow": null,
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [],
+        "experimental": false,
+        "off": false,
+        "line": null,
+        "account": null,
+        "key_field": null
+      }
+    ],
+    "by_hand_line": {
+      "title": "Rögzítés kézzel",
+      "names": "PlayStation, Nintendo, Battle.net és még 8",
+      "sub": "Ezeknek az áruházaknak nincs API-juk. A játékukat a Kihagyott idő rögzítésével vidd fel.",
+      "show": "Megjelenít",
+      "hide": "Elrejt"
+    }
+  },
+  "devices": {
+    "head": {
+      "id": "devices",
+      "title": "Eszközök",
+      "description": "A Moth összeadja az egyes játékokat az eszközeiden át."
+    },
+    "status": {
+      "title": "Egy eszköz órája eltér",
+      "sub": "A Moth visszatartja a legújabb játékmeneteket, amíg az órák egyeznek.",
+      "open_label": "Szinkronállapot megnyitása",
+      "ok": false
+    },
+    "rows": [
+      {
+        "id": "this",
+        "name": "Mira's PC",
+        "icon": "desktop",
+        "sub": "Rögzíti a játékokat indításkor",
+        "label": "Ez az eszköz",
+        "inert": false,
+        "clock_hint": null
+      },
+      {
+        "id": "peer0",
+        "name": "Mira's phone",
+        "icon": "device-mobile",
+        "sub": "Utolsó szinkron: 2 perce",
+        "label": "",
+        "inert": false,
+        "clock_hint": {
+          "text": "Ez az óra kb. 8 perc előre jár.",
+          "fix_label": "Hogyan javítsd",
+          "fix": "Nyisd meg a Beállítások, majd a Rendszer, majd a Dátum és idő részt, és kapcsold be az Idő automatikus beállítását."
+        }
+      },
+      {
+        "id": "peer1",
+        "name": "Steam Deck",
+        "icon": "game-controller",
+        "sub": "Utolsó szinkron: 2 h ezelőtt",
+        "label": "",
+        "inert": false,
+        "clock_hint": null
+      }
+    ],
+    "decisions": "2 döntésedre vár",
+    "pair_label": "Eszköz párosítása",
+    "sync_title": "Szinkron"
+  },
+  "groups": [
+    {
+      "id": "tracking",
+      "title": "Követés",
+      "rows": [
+        {
+          "key": "detect_games",
+          "label": "Játékok automatikus felismerése",
+          "sub": "Rögzíti, amikor egy csatlakoztatott áruház játéka elindul.",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Ki",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "Be",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": true
+        },
+        {
+          "key": "idle_minutes",
+          "label": "Rögzítés leállítása tétlenség esetén",
+          "sub": "Ennyi ideig tartó bevitel nélkül a menet véget ér.",
+          "kind": "segments",
+          "options": [
+            {
+              "value": "15",
+              "label": "15 perc",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "30",
+              "label": "30 perc",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "45",
+              "label": "45 perc",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "60",
+              "label": "60 perc",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": true
+        },
+        {
+          "key": "start_at_login",
+          "label": "A Moth indítása bejelentkezéskor",
+          "sub": "A tálcán nyílik meg, így az első játék is rögzítésre kerül.",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Ki",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "Be",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": true
+        },
+        {
+          "key": "track_other_accounts",
+          "label": "Más fiókok által indított játékok követése is",
+          "sub": "Közös számítógéphez. Kikapcsolva ezek a játékok a Rád vár részben várnak, ha a játékmappáidban vannak.",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Ki",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "Be",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "allow_manual_sessions",
+          "label": "Kézi menetek engedélyezése",
+          "sub": "Konzolos vagy kézi gépes játékhoz, amit a Moth nem lát.",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Ki",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "Be",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "auto_sync",
+          "label": "Áruházak újratöltése magától",
+          "sub": "Néhány óránként, amíg a Moth fut.",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Ki",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "Be",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "sync_achievements",
+          "label": "Trófeák megjelenítése",
+          "sub": "Megmutatja a feloldott trófeákat azokból az áruházakból, amelyek megosztják őket.",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Ki",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "Be",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "check_store_hours",
+          "label": "Áruházi órák ellenőrzése",
+          "sub": "Összeveti a Mothot az egyes áruházakkal, és megkérdezi, mielőtt hozzáadja, amit kihagyott.",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Ki",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "Be",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "card_housekeeping",
+          "label": "Mappa és Eltávolítás a játékkártyán",
+          "sub": "Nyisd meg egy játék mappáját, vagy távolítsd el az indítóján át.",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Ki",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "Be",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        }
+      ]
+    },
+    {
+      "id": "display",
+      "title": "Megjelenés",
+      "rows": [
+        {
+          "key": "language",
+          "label": "Nyelv",
+          "sub": "Menük, dátumok és számok. A játékok neve úgy marad, ahogy az áruházak írják.",
+          "kind": "list",
+          "options": [
+            {
+              "value": "auto",
+              "label": "Ahogy ezen az eszközön",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "en",
+              "label": "English",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "de",
+              "label": "Deutsch",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "fr",
+              "label": "Français",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "es",
+              "label": "Español",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "pt",
+              "label": "Português",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "it",
+              "label": "Italiano",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "nl",
+              "label": "Nederlands",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "pl",
+              "label": "Polski",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "cs",
+              "label": "Čeština",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "sv",
+              "label": "Svenska",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "nb",
+              "label": "Norsk",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "da",
+              "label": "Dansk",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "fi",
+              "label": "Suomi",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "tr",
+              "label": "Türkçe",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "ru",
+              "label": "Русский",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "uk",
+              "label": "Українська",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "sr",
+              "label": "Srpski",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "ja",
+              "label": "日本語",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "ko",
+              "label": "한국어",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "zh",
+              "label": "简体中文",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "ar",
+              "label": "العربية",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "he",
+              "label": "עברית",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "id",
+              "label": "Bahasa Indonesia",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "vi",
+              "label": "Tiếng Việt",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "hu",
+              "label": "Magyar",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "lv",
+              "label": "Latviešu",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "et",
+              "label": "Eesti",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": true
+        },
+        {
+          "key": "theme",
+          "label": "Téma",
+          "sub": "Megváltoztatja az egész alkalmazás színeit. Minden szín megtartja a jelentését.",
+          "kind": "cards",
+          "options": [
+            {
+              "value": "night",
+              "label": "Éjszaka",
+              "on": true,
+              "hint": "Az alapértelmezett: ibolyaszínű éjszaka és borostyán lámpa",
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "void",
+              "label": "Üres",
+              "on": false,
+              "hint": "A lámpa kialudt: fekete űr, ezüst csillagfény és egyetlen vörös fény az élőnek. Akkumulátort spórol OLED telefonokon és TV-ken",
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "arctic",
+              "label": "Sarkvidék",
+              "on": false,
+              "hint": "A lámpa befagyott: fehér jég, kobalt és sarki fény, és dér, ami benövi a játszott játékot",
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "sweetheart",
+              "label": "Szívecske",
+              "on": false,
+              "hint": "Cukor és szívek: pirosas rózsaszín, málnás fény és csillogás, ami bevonja a játszott játékot",
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "christmas",
+              "label": "Karácsony",
+              "on": false,
+              "hint": "Szenteste: fenyőzöld, vörösáfonya és arany, a játszott játék körül fényfüzérrel",
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": true
+        },
+        {
+          "key": "screen",
+          "label": "Képernyő",
+          "sub": "Az Auto a TV-elrendezést használja konzolokon és okos TV-ken.",
+          "kind": "segments",
+          "options": [
+            {
+              "value": "auto",
+              "label": "Automatikus",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "desktop",
+              "label": "Asztali",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "tv",
+              "label": "TV",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": true
+        },
+        {
+          "key": "text_scale",
+          "label": "Szövegméret",
+          "sub": "Nagyobbá teszi a szöveget és a vezérlőket.",
+          "kind": "segments",
+          "options": [
+            {
+              "value": "1",
+              "label": "Alapértelmezett",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "1.12",
+              "label": "Nagy",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "1.25",
+              "label": "Nagyobb",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": true
+        },
+        {
+          "key": "high_contrast",
+          "label": "Magas kontraszt",
+          "sub": "Világosabb szürke szöveg és erősebb elválasztók.",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Ki",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "Be",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "effects",
+          "label": "Effektek",
+          "sub": "Ragyogás, részecskék és mozgó fény. Az Auto csökkenti őket, ha a Moth lassan fut, vagy a Deck akkumulátorról megy.",
+          "kind": "segments",
+          "options": [
+            {
+              "value": "auto",
+              "label": "Automatikus",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "full",
+              "label": "Teljes",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "balanced",
+              "label": "Kiegyensúlyozott",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "lite",
+              "label": "Lite",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": true
+        },
+        {
+          "key": "button_prompts",
+          "label": "Gombfeliratok",
+          "sub": "Az Auto a csatlakoztatott kontrollert követi.",
+          "kind": "segments",
+          "options": [
+            {
+              "value": "auto",
+              "label": "Automatikus",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "xbox",
+              "label": "Xbox",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "playstation",
+              "label": "PlayStation",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "deck",
+              "label": "Steam Deck",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "switch",
+              "label": "Váltás",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": true
+        },
+        {
+          "key": "reduce_motion",
+          "label": "Mozgás csökkentése",
+          "sub": "Lágyítja az átmeneteket, és leállítja a sodródó ragyogást.",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Ki",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "Be",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": true
+        },
+        {
+          "key": "show_covers",
+          "label": "Játékborítók megjelenítése",
+          "sub": "Kapcsold ki egy csak szöveges, gyorsabb Könyvtárért.",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Ki",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "Be",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "lit_by_play",
+          "label": "A játék világítja meg",
+          "sub": "A borítók világosodnak a játéktól, és elhalványulnak, ha egy játék elcsendesedik.",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Ki",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "Be",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        }
+      ]
+    },
+    {
+      "id": "week",
+      "title": "A heted",
+      "rows": [
+        {
+          "key": "week_start",
+          "label": "A hét kezdete",
+          "sub": "Hatással van a Ma estére és az Évedre.",
+          "kind": "segments",
+          "options": [
+            {
+              "value": "monday",
+              "label": "Hétfő",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "sunday",
+              "label": "Vasárnap",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "weekly_goal",
+          "label": "Heti cél",
+          "sub": "A befejezési dátumok becslésére szolgál.",
+          "kind": "segments",
+          "options": [
+            {
+              "value": "7",
+              "label": "7 ó",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "10",
+              "label": "10 ó",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "14",
+              "label": "14 ó",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "20",
+              "label": "20 ó",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "30",
+              "label": "30 ó",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "goals_and_streaks",
+          "label": "Célok és sorozatok",
+          "sub": "Heti célt és éjszakai sorozatokat mutat.",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Ki",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "Be",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        }
+      ]
+    },
+    {
+      "id": "notifications",
+      "title": "Értesítések",
+      "rows": [
+        {
+          "key": "notify_release_alerts",
+          "label": "Megjelenési értesítések",
+          "sub": "Értesítés egy nappal azelőtt, hogy egy figyelt játék megjelenik.",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Ki",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "Be",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "notify_times_up",
+          "label": "Lejárt az idő",
+          "sub": "Egy halk jelzés, amikor lejátszottad a Ma estén választott időt.",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Ki",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "Be",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "notify_recording",
+          "label": "Rögzítési megjegyzés",
+          "sub": "Telefonon halk sor, amíg a Moth rögzít egy játékot, itt vagy egy párosított eszközön.",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Ki",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "Be",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "notify_sunday_recap",
+          "label": "Vasárnapi összefoglaló",
+          "sub": "Rövid visszatekintés a hetedre, vasárnap este.",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Ki",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "Be",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "notify_free_nights",
+          "label": "Ingyenes éjszakák emlékeztetői",
+          "sub": "Egy általad kért estén jelzés abban az időben, amikor általában elkezded.",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Ki",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "Be",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "notify_store_mismatches",
+          "label": "Áruházi eltérések",
+          "sub": "Amikor egy áruház olyan órákat jelent, amiket a Moth nem rögzített.",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Ki",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "Be",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        }
+      ]
+    },
+    {
+      "id": "privacy",
+      "title": "Adatvédelem",
+      "rows": [
+        {
+          "key": "offer_crash_reports",
+          "label": "Összeomlások jelentésének felajánlása",
+          "sub": "Összeomlás után a Moth jelentést ajánl fel. Semmi nem megy el, amíg el nem küldöd.",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Ki",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "Be",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "auto_reports",
+          "label": "Problémajelentések automatikus küldése",
+          "sub": "Összeomlások, javítások és szinkronproblémák, problémánként legfeljebb naponta egyszer.",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Ki",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "Be",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": true
+        },
+        {
+          "key": "art_lookup",
+          "label": "Hiányzó borítók keresése online",
+          "sub": "Az áruházi borító nélküli játékoknál a Moth csak a játék nevét küldi el a lutris.net-nek. SteamGridDB-kulccsal előbb a steamgriddb.com-tól kérdez, elküldve a nevet és a kulcsodat.",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Ki",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "Be",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "public_rewind_link",
+          "label": "Nyilvános Visszatekintő-link",
+          "sub": "A linkeddel bárki láthatja a megosztásra kiválasztott kártyát.",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Ki",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "Be",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        }
+      ]
+    }
+  ],
+  "share": {
+    "head": {
+      "id": "share",
+      "title": "Megosztva a Visszatekintődben",
+      "description": "Amit a Visszatekintő-linked vagy -képed mutat. Semmi más nem hagyja el ezt az eszközt."
+    },
+    "toggles": [
+      {
+        "key": "share_hours",
+        "label": "Játszott órák",
+        "icon": "clock",
+        "on": true
+      },
+      {
+        "key": "share_top",
+        "label": "Legjobb játékok",
+        "icon": "trophy",
+        "on": true
+      },
+      {
+        "key": "share_type",
+        "label": "A te típusod",
+        "icon": "sparkle",
+        "on": true
+      },
+      {
+        "key": "share_genres",
+        "label": "Műfajok",
+        "icon": "chart-bar",
+        "on": true
+      },
+      {
+        "key": "share_achievements",
+        "label": "Trófeák",
+        "icon": "trophy",
+        "on": true
+      },
+      {
+        "key": "share_dropped",
+        "label": "Félretett játékok",
+        "icon": "moon",
+        "on": false
+      }
+    ]
+  },
+  "profile": {
+    "head": {
+      "id": "profile",
+      "title": "Profil",
+      "description": "Az eszközeiden marad."
+    },
+    "initial": "M",
+    "avatar_url": null,
+    "handle": "@mira.plays",
+    "name": {
+      "label": "Megjelenített név",
+      "value": "Mira",
+      "placeholder": "Te",
+      "hint": "Megjelenik a Visszatekintő-kártyádon.",
+      "save_label": "Mentés"
+    },
+    "handle_field": {
+      "label": "Azonosító",
+      "value": "mira.plays",
+      "placeholder": "your.handle",
+      "hint": "3–30 betű, szám, pont vagy aláhúzás.",
+      "save_label": "Mentés",
+      "min": 3,
+      "max": 30
+    },
+    "menu": {
+      "aria_label": "A profilod",
+      "who": "Mira",
+      "sub": "@mira.plays",
+      "items": [
+        {
+          "id": "search",
+          "label": "Keresés",
+          "icon": "magnifying-glass",
+          "mobile_only": true
+        },
+        {
+          "id": "year",
+          "label": "Az éved",
+          "icon": "chart-line-up",
+          "mobile_only": false
+        },
+        {
+          "id": "rewinds",
+          "label": "A Visszatekintőid",
+          "icon": "film-reel",
+          "mobile_only": false
+        },
+        {
+          "id": "public_page",
+          "label": "Nyilvános oldal",
+          "icon": "globe-simple",
+          "mobile_only": false
+        },
+        {
+          "id": "settings",
+          "label": "Beállítások",
+          "icon": "gear-six",
+          "mobile_only": false
+        }
+      ]
+    }
+  },
+  "data": {
+    "head": {
+      "id": "data",
+      "title": "Az adataid",
+      "description": "Mentés, exportálás, vagy játékok behozása egy másik követőből."
+    },
+    "exports": [
+      {
+        "id": "export_full",
+        "label": "Teljes mentés",
+        "sub": "Minden, a profilképed kivételével, JSON-ként.",
+        "icon": "file-arrow-down",
+        "cta": null
+      },
+      {
+        "id": "export_sessions",
+        "label": "Menetek CSV",
+        "sub": "307 menet dátummal, kezdéssel, játékkal, áruházzal, eszközzel és órákkal.",
+        "icon": "table",
+        "cta": null
+      },
+      {
+        "id": "export_library",
+        "label": "Könyvtár CSV",
+        "sub": "30 játék állapottal, órákkal, áruházzal és befejezési becsléssel.",
+        "icon": "books",
+        "cta": null
+      }
+    ],
+    "import": {
+      "id": "import",
+      "label": "Importálás",
+      "sub": "Moth-mentés, Playnite-könyvtárexport (JSON), vagy CSV a Backloggd-ból, a HowLongToBeat-ből vagy bármilyen táblázatból, amiben van Name vagy Title oszlop. Visszavonható.",
+      "icon": "upload-simple",
+      "cta": null
+    },
+    "import_choices": [
+      {
+        "kind": "moth_json",
+        "label": "Moth-mentés (.json)"
+      },
+      {
+        "kind": "csv",
+        "label": "CSV"
+      },
+      {
+        "kind": "playnite",
+        "label": "Playnite-export (.json)"
+      }
+    ],
+    "links": [
+      {
+        "id": "replay_setup",
+        "label": "Beállítás újrajátszása",
+        "icon": "arrow-counter-clockwise"
+      }
+    ],
+    "backups_note": "A Moth naponta egyszer le is másolja az adataidat, és megtartja az utolsó 7 másolatot.",
+    "playnite_help_title": "Exportálás a Playnite-ból",
+    "playnite_help": [
+      "Playnite has no export button of its own. Install a JSON export add-on from Playnite's Add-ons window (Browse, Generic), for example \"playnite-json\", and run it from the Playnite menu.",
+      "It saves a games_export.json file. Pick that file with Playnite export (.json) above.",
+      "A list with a completion status brings Completed and Beaten over as Finished, Abandoned as Dropped and On Hold as Set aside. Other lists bring hours only.",
+      "Moth only reads the file. It never opens Playnite's own library, and Undo import removes everything the file added."
+    ]
+  },
+  "keeps": {
+    "head": {
+      "id": "keeps",
+      "title": "Mit őriz a Moth",
+      "description": "És hogyan távolíthatod el az egészet."
+    },
+    "rows": [
+      {
+        "icon": "game-controller",
+        "title": "Játékmenetek",
+        "sub": "Játék, kezdési idő, hossz és eszköz. Becslésekhez, a Ma esti ajánlásokhoz és az Évedhez használjuk."
+      },
+      {
+        "icon": "books",
+        "title": "Könyvtár és játékidő",
+        "sub": "A csatlakoztatott áruházakból húzva. A Moth soha nem lát fizetési adatokat, az áruházi bejelentkezések ezen az eszközön maradnak."
+      },
+      {
+        "icon": "cloud",
+        "title": "Szinkronizált másolat",
+        "sub": "Titkosított, és csak akkor, ha az Eszközök alatt beállítod a szinkront."
+      }
+    ],
+    "delete": {
+      "title": "Minden adat törlése",
+      "sub": "Mindent töröl ezen az eszközön. Az áruházi fiókokat nem érinti.",
+      "cta": "Törlés…"
+    },
+    "dialog": {
+      "title": "Törlöd az összes adatodat?",
+      "body": "Ez mindent eltávolít, amit a Moth ezen az eszközön tart: a meneteket, polcokat, óramódosításokat, beállításokat és áruházi bejelentkezéseket, valamint a Moth által indított Windowsos játékok Proton-fájljait. A Proton-prefixekben lévő játékmentések a biztonsági mentés melletti mappába kerülnek, nem törlődnek. A Moth előbb teljes mentést készít, és megmondja, hol van mindkettő. Az áruházi fiókjaidat nem érinti. Ez nem vonható vissza.",
+      "backup_link": "Előbb töltsd le a mentést",
+      "confirm_label": "A megerősítéshez írd be: DELETE",
+      "confirm_word": "DELETE",
+      "cancel": "Mégse",
+      "go": "Mindent töröl"
+    }
+  },
+  "help": {
+    "head": {
+      "id": "help",
+      "title": "Súgó",
+      "description": "Mondd el a fejlesztőnek, mi romlott el, vagy mit szeretnél."
+    },
+    "rows": [
+      {
+        "id": "noticed",
+        "icon": "eye",
+        "label": "Amit a Moth észrevett",
+        "sub": "2 dolog az elmúlt 30 napban.",
+        "cta": "Nézet"
+      },
+      {
+        "id": "send",
+        "icon": "paper-plane-tilt",
+        "label": "Jelentés küldése",
+        "sub": "Rövid, megtisztított leírás. Pontosan azt olvasod, ami elküldés előtt benne van.",
+        "cta": "Jelentés küldése"
+      },
+      {
+        "id": "feature",
+        "icon": "lightbulb",
+        "label": "Funkció kérése",
+        "sub": "Egy rövid űrlapot nyit meg a GitHubon.",
+        "cta": "Funkció kérése"
+      },
+      {
+        "id": "shortcuts",
+        "icon": "keyboard",
+        "label": "Billentyűparancsok",
+        "sub": "Minden billentyű és gomb, amire a Moth válaszol.",
+        "cta": "Megnyit"
+      }
+    ],
+    "problems_line": "A Moth 2 problémát rögzített az elmúlt 30 napban. A jelentés tartalmazza őket.",
+    "keychain_note": null
+  },
+  "about": {
+    "head": {
+      "id": "about",
+      "title": "Névjegy",
+      "description": "Melyik build ez."
+    },
+    "headline": "Moth 0.1.0",
+    "installed_line": "14 Oct 2026 telepítve. The first version of Moth.",
+    "whats_new_label": "Újdonságok ebben a verzióban",
+    "links": [
+      {
+        "id": "licence",
+        "label": "Licenc",
+        "url": "https://github.com/GetMoth/Moth/blob/main/LICENSE"
+      },
+      {
+        "id": "open_source",
+        "label": "Nyílt forráskódú licencek",
+        "url": "https://github.com/GetMoth/Moth/blob/main/THIRD_PARTY_LICENSES.md"
+      },
+      {
+        "id": "source",
+        "label": "Forráskód",
+        "url": "https://github.com/GetMoth/Moth"
+      }
+    ],
+    "rows": [
+      {
+        "id": "version",
+        "label": "Verzió",
+        "value": "0.1.0"
+      },
+      {
+        "id": "build",
+        "label": "Build",
+        "value": "0123456"
+      },
+      {
+        "id": "built",
+        "label": "Építve",
+        "value": "14 Oct 2026"
+      }
+    ],
+    "status": {
+      "kind": "up_to_date",
+      "text": "Naprakész",
+      "tone": "good"
+    },
+    "command_label": "Frissítési parancs",
+    "command": "moth-update",
+    "copy_cta": "Parancs másolása",
+    "copied": "Másolva. Illeszd be egy terminálba, aztán indítsd újra a Mothot.",
+    "rollback_label": "Visszagörgetés",
+    "rollback_command": "nix profile rollback"
+  },
+  "display": {
+    "reduce_motion": false,
+    "screen": "auto",
+    "theme": "night",
+    "text_scale": 1.0,
+    "high_contrast": false,
+    "show_covers": true,
+    "lit_by_play": true,
+    "effects": "auto",
+    "button_prompts": "auto"
+  },
+  "phone": false,
+  "computer_note": null
+}

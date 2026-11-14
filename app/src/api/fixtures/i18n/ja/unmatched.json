@@ -1,0 +1,20 @@
+{
+  "items": [
+    {
+      "id": "/home/mira/Games/Heroic/Tunic",
+      "name": "Tunic",
+      "title": "Moth は Tunic が 2時間5分 動いているのを見つけました。どのゲームですか？",
+      "sub": "/home/mira/Games/Heroic/Tunic で見つかりました",
+      "add_label": "追加",
+      "ignore_label": "無視"
+    },
+    {
+      "id": "/home/mira/Games/Itch/Unpacking",
+      "name": "Unpacking",
+      "title": "Moth は Unpacking が 35分 動いているのを見つけました。どのゲームですか？",
+      "sub": "/home/mira/Games/Itch/Unpacking で見つかりました",
+      "add_label": "追加",
+      "ignore_label": "無視"
+    }
+  ]
+}

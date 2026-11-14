@@ -1,0 +1,64 @@
+{
+  "status": "empty",
+  "back_label": "Asetukset · Laitteet",
+  "title": "Vain tällä laitteella",
+  "sub": "Ei vielä synkronoitavaa",
+  "progress": null,
+  "sync_now_label": "Synkronoi nyt",
+  "sync_now_enabled": false,
+  "pair_label": "Pariuta laite",
+  "devices_heading": "Laitteet",
+  "devices_sub": "Pariliitetyillä laitteilla on sama kirjasto, pelaaminen ja listat.",
+  "devices": [
+    {
+      "id": "this",
+      "name": "Mira's PC",
+      "icon": "desktop",
+      "this_device": true,
+      "sub": "Linux · tämä laite",
+      "state": "ok",
+      "chip": {
+        "label": "Tämä laite",
+        "tone": "plain"
+      },
+      "link": null,
+      "note": null,
+      "facts": [
+        {
+          "label": "Alusta",
+          "value": "Linux"
+        },
+        {
+          "label": "Tila",
+          "value": "Tämä laite"
+        }
+      ],
+      "forget": null
+    }
+  ],
+  "decisions": 0,
+  "ways": {
+    "heading": "Miten laitteet löytävät toisensa",
+    "sub": "Suoraan tai kansion kautta, jota laitteesi jo jakavat. Mitään ei kulje palvelimen kautta.",
+    "network": {
+      "title": "Sama verkko",
+      "sub": "Automaattinen. Löytää Mothin muilta tämän Wi-Fin laitteilta.",
+      "on": true,
+      "status": "Mitään ei löydy juuri nyt"
+    },
+    "folder": {
+      "title": "Jaettu kansio",
+      "on": false,
+      "path": "Ei valittu",
+      "change_label": "Valitse kansio",
+      "status": "Pois",
+      "notice": null,
+      "suggestion": {
+        "label": "Käytä ~/Dropbox",
+        "path": "~/Dropbox"
+      }
+    }
+  },
+  "advanced": null,
+  "offline": null
+}

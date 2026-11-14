@@ -1,0 +1,104 @@
+{
+  "status": "ok",
+  "back_label": "Asetukset · Laitteet",
+  "title": "Kaikki laitteesi ovat ajan tasalla",
+  "sub": "Synkronoitu viimeksi 2 min sitten",
+  "progress": null,
+  "sync_now_label": "Synkronoi nyt",
+  "sync_now_enabled": true,
+  "pair_label": "Pariuta laite",
+  "devices_heading": "Laitteet",
+  "devices_sub": "Pariliitetyillä laitteilla on sama kirjasto, pelaaminen ja listat.",
+  "devices": [
+    {
+      "id": "this",
+      "name": "Mira's PC",
+      "icon": "desktop",
+      "this_device": true,
+      "sub": "Linux · tämä laite",
+      "state": "ok",
+      "chip": {
+        "label": "Tämä laite",
+        "tone": "plain"
+      },
+      "link": null,
+      "note": null,
+      "facts": [
+        {
+          "label": "Alusta",
+          "value": "Linux"
+        },
+        {
+          "label": "Tila",
+          "value": "Tämä laite"
+        }
+      ],
+      "forget": null
+    },
+    {
+      "id": "db",
+      "name": "Mira's phone",
+      "icon": "device-mobile",
+      "this_device": false,
+      "sub": "Android · Sama verkko · nähty viimeksi 2 päivää sitten",
+      "state": "ok",
+      "chip": {
+        "label": "Ajan tasalla",
+        "tone": "good"
+      },
+      "link": "ok",
+      "note": null,
+      "facts": [
+        {
+          "label": "Alusta",
+          "value": "Android"
+        },
+        {
+          "label": "Nähty viimeksi",
+          "value": "2 päivää sitten"
+        },
+        {
+          "label": "Tavoitettu kautta",
+          "value": "Sama verkko"
+        },
+        {
+          "label": "Tila",
+          "value": "Ajan tasalla"
+        }
+      ],
+      "forget": {
+        "label": "Unohda tämä laite",
+        "title": "Unohdetaanko Mira's phone?",
+        "text": "Tämä laite lopettaa synkronoinnin sen kanssa. Kummallakaan laitteella ei poisteta mitään.",
+        "confirm": "Unohda",
+        "cancel": "Peruuta"
+      }
+    }
+  ],
+  "decisions": 1,
+  "ways": {
+    "heading": "Miten laitteet löytävät toisensa",
+    "sub": "Suoraan tai kansion kautta, jota laitteesi jo jakavat. Mitään ei kulje palvelimen kautta.",
+    "network": {
+      "title": "Sama verkko",
+      "sub": "Automaattinen. Löytää Mothin muilta tämän Wi-Fin laitteilta.",
+      "on": true,
+      "status": "Toimii · löytyi Mira's phone"
+    },
+    "folder": {
+      "title": "Jaettu kansio",
+      "on": true,
+      "path": "~/Dropbox/Moth",
+      "change_label": "Muuta",
+      "status": "Toimii · Steam Deck kirjoitti viimeksi 1 h sitten",
+      "notice": null,
+      "suggestion": null
+    }
+  },
+  "advanced": {
+    "label": "Lisäasetukset",
+    "code_line": "Tämän laitteen synkronointikoodi päättyy 00112233",
+    "copy_label": "Kopioi synkronointikoodi"
+  },
+  "offline": "Mira's phone on offline-tilassa."
+}

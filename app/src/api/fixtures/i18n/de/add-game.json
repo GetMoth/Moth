@@ -1,0 +1,27 @@
+{
+  "title": "Spiel hinzufügen",
+  "body": "Suche nach Namen oder füge dein eigenes hinzu.",
+  "placeholder": "Spielname",
+  "query": "",
+  "hits": [],
+  "manual_name": null,
+  "add_label": "Zur Bibliothek hinzufügen",
+  "wishlist_label": "Zur Wunschliste hinzufügen",
+  "blocked": null,
+  "location_hint": "Optional: wo es liegt, damit Moth es aufzeichnen kann.",
+  "folder_label": "Ordner wählen…",
+  "program_label": "Programm wählen…",
+  "clear_label": "Leeren",
+  "scan": {
+    "label": "Spiele automatisch scannen",
+    "scanning_label": "Scanne…",
+    "phone_sub": "Findet auf diesem Telefon installierte Spiele",
+    "pc_sub": "Durchsucht diesen PC und deine Spielordner",
+    "divider": "oder füge eines per Name hinzu",
+    "empty_title": "Nichts Neues auf diesem Telefon",
+    "empty_sub": "Die Spiele, die Moth sehen kann, sind schon in deiner Bibliothek.",
+    "no_access_title": "Moth sieht deine Apps noch nicht",
+    "no_access_sub": "Erlaube den Nutzungszugriff in den Einstellungen unter Tracking.",
+    "again_label": "Erneut scannen"
+  }
+}

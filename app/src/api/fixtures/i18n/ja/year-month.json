@@ -1,0 +1,3709 @@
+{
+  "window": {
+    "window": "month",
+    "month": 0,
+    "has_data": true,
+    "prev_month_available": true
+  },
+  "watching_note": null,
+  "card": {
+    "kicker": "あなたの月間カード",
+    "identity": {
+      "name": "あなた",
+      "initial": "あ",
+      "handle": null,
+      "can_share": false,
+      "avatar_url": null
+    },
+    "hours_label": "57時間",
+    "range_label": "9月ここまで · 1 – 9月26日",
+    "delta": {
+      "label": "+23.7h",
+      "note": "9月 2025のこの時点より先行",
+      "ahead": true
+    },
+    "sentence": "12本にまたがり、22日で。 1本を保留、そしてほとんどが夜9時以降。 Hollow Knight: Silksongがあなたの夜の大半を占めています。",
+    "top": [
+      {
+        "rank": 1,
+        "appid": "1030300",
+        "name": "Hollow Knight: Silksong",
+        "hours_label": "32h"
+      },
+      {
+        "rank": 2,
+        "appid": "813230",
+        "name": "Animal Well",
+        "hours_label": "5.2h"
+      },
+      {
+        "rank": 3,
+        "appid": "local:zzz",
+        "name": "Zenless Zone Zero",
+        "hours_label": "4.3h"
+      }
+    ],
+    "stats": [
+      {
+        "value": "22",
+        "label": "プレイした日数",
+        "sub": "ここまでの26のうち"
+      },
+      {
+        "value": "38",
+        "label": "セッション",
+        "sub": "1本あたり約1.5h"
+      },
+      {
+        "value": "12",
+        "label": "プレイしたゲーム",
+        "sub": ""
+      },
+      {
+        "value": "0",
+        "label": "完了",
+        "sub": "1本を保留"
+      }
+    ],
+    "rewind": {
+      "playable": true,
+      "label": "8月の振り返りを再生",
+      "scope": {
+        "kind": "month",
+        "year": 2026,
+        "month": 8
+      }
+    }
+  },
+  "overview": {
+    "lead": "7～13 9月がいちばん明るい週で、19.9hでした。",
+    "heading": "日ごと · 9月",
+    "months": [
+      {
+        "month": 9,
+        "label": "1–6",
+        "hours_label": "17.3h",
+        "top": {
+          "appid": "1030300",
+          "name": "Hollow Knight: Silksong"
+        },
+        "lit": true,
+        "empty": false,
+        "fraction": 0.8671691792294809,
+        "best": false,
+        "selected": false,
+        "aria": "1～6 9月、17.3h、ほとんどがHollow Knight: Silksong",
+        "rewind": null,
+        "kind": "week",
+        "games": 5,
+        "sessions": 11,
+        "top3": [
+          {
+            "appid": "1030300",
+            "name": "Hollow Knight: Silksong"
+          },
+          {
+            "appid": "813230",
+            "name": "Animal Well"
+          },
+          {
+            "appid": "753640",
+            "name": "Outer Wilds"
+          }
+        ],
+        "peak_label": "9月2日 水 · 5.3h",
+        "range_label": "1～6 9月",
+        "from": "2026-09-01",
+        "partial": true,
+        "running": false
+      },
+      {
+        "month": 9,
+        "label": "7–13",
+        "hours_label": "19.9h",
+        "top": {
+          "appid": "1030300",
+          "name": "Hollow Knight: Silksong"
+        },
+        "lit": true,
+        "empty": false,
+        "fraction": 1.0,
+        "best": true,
+        "selected": false,
+        "aria": "7～13 9月、19.9h、ほとんどがHollow Knight: Silksong",
+        "rewind": null,
+        "kind": "week",
+        "games": 4,
+        "sessions": 11,
+        "top3": [
+          {
+            "appid": "1030300",
+            "name": "Hollow Knight: Silksong"
+          },
+          {
+            "appid": "813230",
+            "name": "Animal Well"
+          },
+          {
+            "appid": "1092790",
+            "name": "Inscryption"
+          }
+        ],
+        "peak_label": "9月7日 月 · 6.3h",
+        "range_label": "7～13 9月",
+        "from": "2026-09-07",
+        "partial": false,
+        "running": false
+      },
+      {
+        "month": 9,
+        "label": "14–20",
+        "hours_label": "8.5h",
+        "top": {
+          "appid": "1030300",
+          "name": "Hollow Knight: Silksong"
+        },
+        "lit": true,
+        "empty": false,
+        "fraction": 0.42688442211055283,
+        "best": false,
+        "selected": false,
+        "aria": "14～20 9月、8.5h、ほとんどがHollow Knight: Silksong",
+        "rewind": null,
+        "kind": "week",
+        "games": 4,
+        "sessions": 6,
+        "top3": [
+          {
+            "appid": "1030300",
+            "name": "Hollow Knight: Silksong"
+          },
+          {
+            "appid": "553420",
+            "name": "Tunic"
+          },
+          {
+            "appid": "local:zzz",
+            "name": "Zenless Zone Zero"
+          }
+        ],
+        "peak_label": "9月20日 日 · 4.6h",
+        "range_label": "14～20 9月",
+        "from": "2026-09-14",
+        "partial": false,
+        "running": false
+      },
+      {
+        "month": 9,
+        "label": "21–27",
+        "hours_label": "11.2h",
+        "top": null,
+        "lit": false,
+        "empty": false,
+        "fraction": 0.5621440536013401,
+        "best": false,
+        "selected": false,
+        "aria": "21～27 9月、11.2h",
+        "rewind": null,
+        "kind": "week",
+        "games": 7,
+        "sessions": 10,
+        "top3": [
+          {
+            "appid": "1030300",
+            "name": "Hollow Knight: Silksong"
+          },
+          {
+            "appid": "548430",
+            "name": "Deep Rock Galactic"
+          },
+          {
+            "appid": "2379780",
+            "name": "Balatro"
+          }
+        ],
+        "peak_label": "9月24日 木 · 3.3h",
+        "range_label": "21～27 9月",
+        "from": "2026-09-21",
+        "partial": false,
+        "running": true
+      },
+      {
+        "month": 9,
+        "label": "28–30",
+        "hours_label": "",
+        "top": null,
+        "lit": false,
+        "empty": true,
+        "fraction": 0.0,
+        "best": false,
+        "selected": false,
+        "aria": "28～30 9月、これから",
+        "rewind": null,
+        "kind": "week",
+        "games": 0,
+        "sessions": 0,
+        "top3": [],
+        "peak_label": "",
+        "range_label": "28～30 9月",
+        "from": "2026-09-28",
+        "partial": true,
+        "running": false
+      }
+    ],
+    "progress": {
+      "kind": "days",
+      "progress": 0.8666666666666667,
+      "step_label": "26日目（全30日）",
+      "stats": [
+        {
+          "value": "65.6h",
+          "label": "順調"
+        },
+        {
+          "value": "6.3h",
+          "label": "いちばん明るい · 月 7"
+        }
+      ],
+      "list_title": "毎週のトップゲーム",
+      "groups": [
+        {
+          "label": "1–6 9月",
+          "hours_label": "17.3h",
+          "month": 0,
+          "pickable": false,
+          "selected": false,
+          "now": false,
+          "top": {
+            "appid": "1030300",
+            "name": "Hollow Knight: Silksong"
+          },
+          "top_hours_label": "8.3h",
+          "units": [
+            {
+              "label": "火 1",
+              "short": "1",
+              "hours_label": "17m",
+              "fraction": 0.04558629776021081,
+              "top": {
+                "appid": "local:zzz",
+                "name": "Zenless Zone Zero"
+              },
+              "now": false,
+              "best": false,
+              "aria": "火 1、17m、ほとんどがZenless Zone Zero"
+            },
+            {
+              "label": "水 2",
+              "short": "2",
+              "hours_label": "5.3h",
+              "fraction": 0.8440052700922267,
+              "top": {
+                "appid": "813230",
+                "name": "Animal Well"
+              },
+              "now": false,
+              "best": false,
+              "aria": "水 2、5.3h、ほとんどがAnimal Well"
+            },
+            {
+              "label": "木 3",
+              "short": "3",
+              "hours_label": "19m",
+              "fraction": 0.04953886693017129,
+              "top": {
+                "appid": "local:zzz",
+                "name": "Zenless Zone Zero"
+              },
+              "now": false,
+              "best": false,
+              "aria": "木 3、19m、ほとんどがZenless Zone Zero"
+            },
+            {
+              "label": "金 4",
+              "short": "4",
+              "hours_label": "1.8h",
+              "fraction": 0.2766798418972332,
+              "top": {
+                "appid": "1030300",
+                "name": "Hollow Knight: Silksong"
+              },
+              "now": false,
+              "best": false,
+              "aria": "金 4、1.8h、ほとんどがHollow Knight: Silksong"
+            },
+            {
+              "label": "土 5",
+              "short": "5",
+              "hours_label": "4.2h",
+              "fraction": 0.6698287220026352,
+              "top": {
+                "appid": "1030300",
+                "name": "Hollow Knight: Silksong"
+              },
+              "now": false,
+              "best": false,
+              "aria": "土 5、4.2h、ほとんどがHollow Knight: Silksong"
+            },
+            {
+              "label": "日 6",
+              "short": "6",
+              "hours_label": "5.3h",
+              "fraction": 0.8426877470355733,
+              "top": {
+                "appid": "753640",
+                "name": "Outer Wilds"
+              },
+              "now": false,
+              "best": false,
+              "aria": "日 6、5.3h、ほとんどがOuter Wilds"
+            }
+          ]
+        },
+        {
+          "label": "7–13 9月",
+          "hours_label": "19.9h",
+          "month": 0,
+          "pickable": false,
+          "selected": false,
+          "now": false,
+          "top": {
+            "appid": "1030300",
+            "name": "Hollow Knight: Silksong"
+          },
+          "top_hours_label": "16.1h",
+          "units": [
+            {
+              "label": "月 7",
+              "short": "7",
+              "hours_label": "6.3h",
+              "fraction": 1.0,
+              "top": {
+                "appid": "1030300",
+                "name": "Hollow Knight: Silksong"
+              },
+              "now": false,
+              "best": true,
+              "aria": "月 7、6.3h、ほとんどがHollow Knight: Silksong"
+            },
+            {
+              "label": "火 8",
+              "short": "8",
+              "hours_label": "3h",
+              "fraction": 0.4785243741765481,
+              "top": {
+                "appid": "1030300",
+                "name": "Hollow Knight: Silksong"
+              },
+              "now": false,
+              "best": false,
+              "aria": "火 8、3h、ほとんどがHollow Knight: Silksong"
+            },
+            {
+              "label": "水 9",
+              "short": "9",
+              "hours_label": "1.4h",
+              "fraction": 0.21660079051383405,
+              "top": {
+                "appid": "1092790",
+                "name": "Inscryption"
+              },
+              "now": false,
+              "best": false,
+              "aria": "水 9、1.4h、ほとんどがInscryption"
+            },
+            {
+              "label": "木 10",
+              "short": "10",
+              "hours_label": "3.5h",
+              "fraction": 0.5480895915678525,
+              "top": {
+                "appid": "1030300",
+                "name": "Hollow Knight: Silksong"
+              },
+              "now": false,
+              "best": false,
+              "aria": "木 10、3.5h、ほとんどがHollow Knight: Silksong"
+            },
+            {
+              "label": "金 11",
+              "short": "11",
+              "hours_label": "17m",
+              "fraction": 0.044005270092226614,
+              "top": {
+                "appid": "local:zzz",
+                "name": "Zenless Zone Zero"
+              },
+              "now": false,
+              "best": false,
+              "aria": "金 11、17m、ほとんどがZenless Zone Zero"
+            },
+            {
+              "label": "土 12",
+              "short": "12",
+              "hours_label": "5.1h",
+              "fraction": 0.799209486166008,
+              "top": {
+                "appid": "1030300",
+                "name": "Hollow Knight: Silksong"
+              },
+              "now": false,
+              "best": false,
+              "aria": "土 12、5.1h、ほとんどがHollow Knight: Silksong"
+            },
+            {
+              "label": "日 13",
+              "short": "13",
+              "hours_label": "23m",
+              "fraction": 0.05981554677206851,
+              "top": {
+                "appid": "local:zzz",
+                "name": "Zenless Zone Zero"
+              },
+              "now": false,
+              "best": false,
+              "aria": "日 13、23m、ほとんどがZenless Zone Zero"
+            }
+          ]
+        },
+        {
+          "label": "14–20 9月",
+          "hours_label": "8.5h",
+          "month": 0,
+          "pickable": false,
+          "selected": false,
+          "now": false,
+          "top": {
+            "appid": "1030300",
+            "name": "Hollow Knight: Silksong"
+          },
+          "top_hours_label": "3.5h",
+          "units": [
+            {
+              "label": "月 14",
+              "short": "14",
+              "hours_label": "1h",
+              "fraction": 0.16416337285902505,
+              "top": {
+                "appid": "1030300",
+                "name": "Hollow Knight: Silksong"
+              },
+              "now": false,
+              "best": false,
+              "aria": "月 14、1h、ほとんどがHollow Knight: Silksong"
+            },
+            {
+              "label": "火 15",
+              "short": "15",
+              "hours_label": "2.5h",
+              "fraction": 0.39288537549407115,
+              "top": {
+                "appid": "1030300",
+                "name": "Hollow Knight: Silksong"
+              },
+              "now": false,
+              "best": false,
+              "aria": "火 15、2.5h、ほとんどがHollow Knight: Silksong"
+            },
+            {
+              "label": "水 16",
+              "short": "16",
+              "hours_label": "0h",
+              "fraction": -0.0,
+              "top": null,
+              "now": false,
+              "best": false,
+              "aria": "水 16、0h"
+            },
+            {
+              "label": "木 17",
+              "short": "17",
+              "hours_label": "0h",
+              "fraction": -0.0,
+              "top": null,
+              "now": false,
+              "best": false,
+              "aria": "木 17、0h"
+            },
+            {
+              "label": "金 18",
+              "short": "18",
+              "hours_label": "24m",
+              "fraction": 0.06297760210803689,
+              "top": {
+                "appid": "local:zzz",
+                "name": "Zenless Zone Zero"
+              },
+              "now": false,
+              "best": false,
+              "aria": "金 18、24m、ほとんどがZenless Zone Zero"
+            },
+            {
+              "label": "土 19",
+              "short": "19",
+              "hours_label": "0h",
+              "fraction": -0.0,
+              "top": null,
+              "now": false,
+              "best": false,
+              "aria": "土 19、0h"
+            },
+            {
+              "label": "日 20",
+              "short": "20",
+              "hours_label": "4.6h",
+              "fraction": 0.723056653491436,
+              "top": {
+                "appid": "553420",
+                "name": "Tunic"
+              },
+              "now": false,
+              "best": false,
+              "aria": "日 20、4.6h、ほとんどがTunic"
+            }
+          ]
+        },
+        {
+          "label": "21–27 9月",
+          "hours_label": "11.2h",
+          "month": 0,
+          "pickable": false,
+          "selected": false,
+          "now": true,
+          "top": {
+            "appid": "1030300",
+            "name": "Hollow Knight: Silksong"
+          },
+          "top_hours_label": "4.1h",
+          "units": [
+            {
+              "label": "月 21",
+              "short": "21",
+              "hours_label": "2.2h",
+              "fraction": 0.355467720685112,
+              "top": {
+                "appid": "548430",
+                "name": "Deep Rock Galactic"
+              },
+              "now": false,
+              "best": false,
+              "aria": "月 21、2.2h、ほとんどがDeep Rock Galactic"
+            },
+            {
+              "label": "火 22",
+              "short": "22",
+              "hours_label": "1h",
+              "fraction": 0.1604743083003953,
+              "top": {
+                "appid": "1868140",
+                "name": "Dave the Diver"
+              },
+              "now": false,
+              "best": false,
+              "aria": "火 22、1h、ほとんどがDave the Diver"
+            },
+            {
+              "label": "水 23",
+              "short": "23",
+              "hours_label": "3h",
+              "fraction": 0.47272727272727283,
+              "top": {
+                "appid": "1030300",
+                "name": "Hollow Knight: Silksong"
+              },
+              "now": false,
+              "best": false,
+              "aria": "水 23、3h、ほとんどがHollow Knight: Silksong"
+            },
+            {
+              "label": "木 24",
+              "short": "24",
+              "hours_label": "3.3h",
+              "fraction": 0.5235836627140975,
+              "top": {
+                "appid": "2379780",
+                "name": "Balatro"
+              },
+              "now": false,
+              "best": false,
+              "aria": "木 24、3.3h、ほとんどがBalatro"
+            },
+            {
+              "label": "金 25",
+              "short": "25",
+              "hours_label": "1.6h",
+              "fraction": 0.25638998682476943,
+              "top": {
+                "appid": "367520",
+                "name": "Hollow Knight"
+              },
+              "now": false,
+              "best": false,
+              "aria": "金 25、1.6h、ほとんどがHollow Knight"
+            },
+            {
+              "label": "土 26",
+              "short": "26",
+              "hours_label": "0h",
+              "fraction": -0.0,
+              "top": null,
+              "now": true,
+              "best": false,
+              "aria": "土 26、0h"
+            }
+          ]
+        }
+      ],
+      "same_top": {
+        "cover": {
+          "appid": "1030300",
+          "name": "Hollow Knight: Silksong"
+        },
+        "line": "Hollow Knight: Silksongが全4週でトップでした",
+        "hours_label": "32h"
+      },
+      "zoom": null
+    },
+    "chapter": {
+      "month": 9,
+      "kicker": "第9章 · 9月",
+      "title": "Hollow Knight: Silksongの月",
+      "line": [
+        {
+          "text": "56.8h",
+          "mono": true
+        },
+        {
+          "text": "を",
+          "mono": false
+        },
+        {
+          "text": "22",
+          "mono": true
+        },
+        {
+          "text": "夜で。",
+          "mono": false
+        },
+        {
+          "text": " いちばん長い夜は",
+          "mono": false
+        },
+        {
+          "text": "9月7日 月",
+          "mono": true
+        },
+        {
+          "text": "、",
+          "mono": false
+        },
+        {
+          "text": "6.3h",
+          "mono": true
+        },
+        {
+          "text": "（Hollow Knight: Silksong）でした。",
+          "mono": false
+        }
+      ],
+      "stats": [
+        {
+          "value": "56.8h",
+          "label": "プレイ済み",
+          "sub": ""
+        },
+        {
+          "value": "22",
+          "label": "夜",
+          "sub": ""
+        },
+        {
+          "value": "12",
+          "label": "ゲーム",
+          "sub": ""
+        },
+        {
+          "value": "0",
+          "label": "クリア済み",
+          "sub": ""
+        }
+      ],
+      "stats_repeat_card": true,
+      "hero": {
+        "appid": "1030300",
+        "name": "Hollow Knight: Silksong"
+      },
+      "finished": [],
+      "started": [],
+      "games": [
+        {
+          "appid": "1030300",
+          "name": "Hollow Knight: Silksong",
+          "hours_label": "32h",
+          "share_label": "56%",
+          "fraction": 1.0,
+          "top": true
+        },
+        {
+          "appid": "813230",
+          "name": "Animal Well",
+          "hours_label": "5.2h",
+          "share_label": "9%",
+          "fraction": 0.16399082568807338,
+          "top": false
+        },
+        {
+          "appid": "local:zzz",
+          "name": "Zenless Zone Zero",
+          "hours_label": "4.3h",
+          "share_label": "8%",
+          "fraction": 0.134070058381985,
+          "top": false
+        },
+        {
+          "appid": "553420",
+          "name": "Tunic",
+          "hours_label": "3.4h",
+          "share_label": "6%",
+          "fraction": 0.10592160133444536,
+          "top": false
+        },
+        {
+          "appid": "753640",
+          "name": "Outer Wilds",
+          "hours_label": "2.7h",
+          "share_label": "5%",
+          "fraction": 0.08491451209341119,
+          "top": false
+        }
+      ],
+      "prev": {
+        "month": 8,
+        "label": "8月"
+      },
+      "next": null
+    },
+    "kind": {
+      "name": "マラソンランナー",
+      "why": "セッションの中央値は105分です。さっと確認するのではなく、じっくり腰を据えて遊ぶタイプです。"
+    },
+    "glance": [
+      {
+        "key": "device",
+        "tab": "time",
+        "kicker": "プレイする場所",
+        "big": "92%",
+        "line": "PCに、52.6hのうち56.8h",
+        "cta": "時間",
+        "cover": null,
+        "device": "PC"
+      },
+      {
+        "key": "top",
+        "tab": "games",
+        "kicker": "トップゲーム",
+        "big": "32h",
+        "line": "Hollow Knight: Silksong",
+        "cta": "ゲーム",
+        "cover": {
+          "appid": "1030300",
+          "name": "Hollow Knight: Silksong"
+        },
+        "device": null
+      },
+      {
+        "key": "finishing",
+        "tab": "games",
+        "kicker": "完了中",
+        "big": "0%",
+        "line": "プレイしたゲーム0/12本",
+        "cta": "ゲーム",
+        "cover": null,
+        "device": null
+      },
+      {
+        "key": "night",
+        "tab": "time",
+        "kicker": "あなたの夜",
+        "big": "日",
+        "line": "平均3.4h、週でいちばん長い夜",
+        "cta": "時間",
+        "cover": null,
+        "device": null
+      }
+    ],
+    "balance": null,
+    "empty_note": "この期間にプレイしたものはまだありません。プレイするとMothが埋めていきます。",
+    "add_missed": "抜けた時間を追加"
+  },
+  "sessions": {
+    "week": {
+      "title": "今週",
+      "range": "9月21日 – 9月27日",
+      "offset": 0,
+      "has_prev": true,
+      "has_next": false,
+      "key": {
+        "value": "11.2h",
+        "label": "プレイ済み"
+      },
+      "columns": [
+        {
+          "date": "2026-09-21",
+          "label": "月",
+          "hours_label": "2.2h",
+          "fraction": 0.5567086059386008,
+          "today": false,
+          "best": false,
+          "tip": "9月21日 月 · 2.2h",
+          "parts": [
+            {
+              "appid": "548430",
+              "name": "Deep Rock Galactic",
+              "hours_label": "1.9h",
+              "hours": 1.9,
+              "slot": 1
+            },
+            {
+              "appid": "local:zzz",
+              "name": "Zenless Zone Zero",
+              "hours_label": "21m",
+              "hours": 0.34833333333333333,
+              "slot": 3
+            }
+          ]
+        },
+        {
+          "date": "2026-09-22",
+          "label": "火",
+          "hours_label": "1h",
+          "fraction": 0.2513236034222446,
+          "today": false,
+          "best": false,
+          "tip": "9月22日 火 · 1h",
+          "parts": [
+            {
+              "appid": "1868140",
+              "name": "Dave the Diver",
+              "hours_label": "46m",
+              "hours": 0.76,
+              "slot": 5
+            },
+            {
+              "appid": "local:zzz",
+              "name": "Zenless Zone Zero",
+              "hours_label": "15m",
+              "hours": 0.255,
+              "slot": 3
+            }
+          ]
+        },
+        {
+          "date": "2026-09-23",
+          "label": "水",
+          "hours_label": "3h",
+          "fraction": 0.7403522898842476,
+          "today": false,
+          "best": false,
+          "tip": "9月23日 水 · 3h",
+          "parts": [
+            {
+              "appid": "1030300",
+              "name": "Hollow Knight: Silksong",
+              "hours_label": "3h",
+              "hours": 2.99,
+              "slot": 0
+            }
+          ]
+        },
+        {
+          "date": "2026-09-24",
+          "label": "木",
+          "hours_label": "3.3h",
+          "fraction": 0.82,
+          "today": false,
+          "best": true,
+          "tip": "9月24日 木 · 3.3h",
+          "parts": [
+            {
+              "appid": "2379780",
+              "name": "Balatro",
+              "hours_label": "1.8h",
+              "hours": 1.8,
+              "slot": 2
+            },
+            {
+              "appid": "1030300",
+              "name": "Hollow Knight: Silksong",
+              "hours_label": "1.1h",
+              "hours": 1.1116666666666668,
+              "slot": 0
+            },
+            {
+              "appid": "local:zzz",
+              "name": "Zenless Zone Zero",
+              "hours_label": "24m",
+              "hours": 0.4,
+              "slot": 3
+            }
+          ]
+        },
+        {
+          "date": "2026-09-25",
+          "label": "金",
+          "hours_label": "1.6h",
+          "fraction": 0.4015400100654252,
+          "today": false,
+          "best": false,
+          "tip": "9月25日 金 · 1.6h",
+          "parts": [
+            {
+              "appid": "367520",
+              "name": "Hollow Knight",
+              "hours_label": "55m",
+              "hours": 0.9183333333333333,
+              "slot": 4
+            },
+            {
+              "appid": "813230",
+              "name": "Animal Well",
+              "hours_label": "42m",
+              "hours": 0.7033333333333334,
+              "slot": 6
+            }
+          ]
+        },
+        {
+          "date": "2026-09-26",
+          "label": "土",
+          "hours_label": "–",
+          "fraction": -0.0,
+          "today": true,
+          "best": false,
+          "tip": "9月26日 土 · プレイなし",
+          "parts": []
+        },
+        {
+          "date": "2026-09-27",
+          "label": "日",
+          "hours_label": "–",
+          "fraction": -0.0,
+          "today": false,
+          "best": false,
+          "tip": "9月27日 日 · プレイなし",
+          "parts": []
+        }
+      ],
+      "palette": [
+        {
+          "appid": "1030300",
+          "name": "Hollow Knight: Silksong",
+          "hours_label": "4.1h",
+          "slot": 0
+        },
+        {
+          "appid": "548430",
+          "name": "Deep Rock Galactic",
+          "hours_label": "1.9h",
+          "slot": 1
+        },
+        {
+          "appid": "2379780",
+          "name": "Balatro",
+          "hours_label": "1.8h",
+          "slot": 2
+        },
+        {
+          "appid": "local:zzz",
+          "name": "Zenless Zone Zero",
+          "hours_label": "1h",
+          "slot": 3
+        },
+        {
+          "appid": "367520",
+          "name": "Hollow Knight",
+          "hours_label": "55m",
+          "slot": 4
+        },
+        {
+          "appid": "1868140",
+          "name": "Dave the Diver",
+          "hours_label": "46m",
+          "slot": 5
+        }
+      ],
+      "stats": [
+        {
+          "value": "11.2h",
+          "label": "プレイ済み",
+          "sub": "目標14時間"
+        },
+        {
+          "value": "10",
+          "label": "セッション",
+          "sub": "1本あたり約1.1h"
+        },
+        {
+          "value": "7日中5日",
+          "label": "プレイした日数",
+          "sub": ""
+        },
+        {
+          "value": "+2.7h",
+          "label": "先週との比較",
+          "sub": "先週8.5h"
+        }
+      ],
+      "show_stats": false
+    },
+    "untracked": [
+      {
+        "id": "acct|1030300|2026-09-14|2026-09-24",
+        "group": "acct|2026-09-14|2026-09-24",
+        "appid": "1030300",
+        "name": "Hollow Knight: Silksong",
+        "title": "Steamによると、Mothが見ていないプレイが6hあり（Hollow Knight: Silksongのうち）、9月14日から9月24日の間にあります。",
+        "line": "6h（Steamのうち）9月14日から9月24日の間",
+        "status": "pending",
+        "action": "日を選ぶ"
+      },
+      {
+        "id": "acct|548430|2026-09-14|2026-09-24",
+        "group": "acct|2026-09-14|2026-09-24",
+        "appid": "548430",
+        "name": "Deep Rock Galactic",
+        "title": "Steamによると、Mothが見ていないプレイが1h 54mあり（Deep Rock Galacticのうち）、9月14日から9月24日の間にあります。",
+        "line": "1h 54m（Steamのうち）を1日に配置9月14日から9月24日の間",
+        "status": "placed",
+        "action": null
+      }
+    ],
+    "days": [
+      {
+        "date": "2026-09-25",
+        "label": "昨日",
+        "total_label": "1.6h",
+        "items": [
+          {
+            "id": 551,
+            "appid": "367520",
+            "name": "Hollow Knight",
+            "start": "2026-09-25T21:46",
+            "end": "2026-09-25T22:41",
+            "minutes": 55.1,
+            "time_label": "21:46 – 22:41",
+            "length_label": "55m",
+            "device": "PC",
+            "device_icon": "desktop",
+            "kind": "auto",
+            "detail": "Steam",
+            "edited": false,
+            "live": false
+          },
+          {
+            "id": 552,
+            "appid": "813230",
+            "name": "Animal Well",
+            "start": "2026-09-25T19:48",
+            "end": "2026-09-25T20:30",
+            "minutes": 42.2,
+            "time_label": "19:48 – 20:30",
+            "length_label": "42m",
+            "device": "PC",
+            "device_icon": "desktop",
+            "kind": "auto",
+            "detail": "Steam",
+            "edited": false,
+            "live": false
+          }
+        ]
+      },
+      {
+        "date": "2026-09-24",
+        "label": "9月24日 木",
+        "total_label": "3.3h",
+        "items": [
+          {
+            "id": 553,
+            "appid": "2379780",
+            "name": "Balatro",
+            "start": "2026-09-24T22:30",
+            "end": "2026-09-25T00:18",
+            "minutes": 108.0,
+            "time_label": "22:30 – 00:18",
+            "length_label": "1h 48m",
+            "device": "PC",
+            "device_icon": "desktop",
+            "kind": "manual",
+            "detail": "Steam · 自分で追加",
+            "edited": false,
+            "live": false
+          },
+          {
+            "id": 549,
+            "appid": "1030300",
+            "name": "Hollow Knight: Silksong",
+            "start": "2026-09-24T21:03",
+            "end": "2026-09-24T22:09",
+            "minutes": 66.7,
+            "time_label": "21:03 – 22:09",
+            "length_label": "1h 7m",
+            "device": "PC",
+            "device_icon": "desktop",
+            "kind": "auto",
+            "detail": "Steam",
+            "edited": false,
+            "live": false
+          },
+          {
+            "id": 550,
+            "appid": "local:zzz",
+            "name": "Zenless Zone Zero",
+            "start": "2026-09-24T08:05",
+            "end": "2026-09-24T08:29",
+            "minutes": 24.0,
+            "time_label": "08:05 – 08:29",
+            "length_label": "24m",
+            "device": "Phone",
+            "device_icon": "device-mobile",
+            "kind": "auto",
+            "detail": "Phone",
+            "edited": false,
+            "live": false
+          }
+        ]
+      },
+      {
+        "date": "2026-09-23",
+        "label": "9月23日 水",
+        "total_label": "3h",
+        "items": [
+          {
+            "id": 548,
+            "appid": "1030300",
+            "name": "Hollow Knight: Silksong",
+            "start": "2026-09-23T19:29",
+            "end": "2026-09-23T22:28",
+            "minutes": 179.4,
+            "time_label": "19:29 – 22:28",
+            "length_label": "2h 59m",
+            "device": "PC",
+            "device_icon": "desktop",
+            "kind": "auto",
+            "detail": "Steam · 編集済み",
+            "edited": true,
+            "live": false
+          }
+        ]
+      },
+      {
+        "date": "2026-09-22",
+        "label": "9月22日 火",
+        "total_label": "1h",
+        "items": [
+          {
+            "id": 546,
+            "appid": "1868140",
+            "name": "Dave the Diver",
+            "start": "2026-09-22T22:57",
+            "end": "2026-09-22T23:42",
+            "minutes": 45.6,
+            "time_label": "22:57 – 23:42",
+            "length_label": "46m",
+            "device": "PC",
+            "device_icon": "desktop",
+            "kind": "auto",
+            "detail": "Steam",
+            "edited": false,
+            "live": false
+          },
+          {
+            "id": 547,
+            "appid": "local:zzz",
+            "name": "Zenless Zone Zero",
+            "start": "2026-09-22T08:11",
+            "end": "2026-09-22T08:26",
+            "minutes": 15.3,
+            "time_label": "08:11 – 08:26",
+            "length_label": "15m",
+            "device": "Phone",
+            "device_icon": "device-mobile",
+            "kind": "auto",
+            "detail": "Phone",
+            "edited": false,
+            "live": false
+          }
+        ]
+      },
+      {
+        "date": "2026-09-21",
+        "label": "9月21日 月",
+        "total_label": "2.2h",
+        "items": [
+          {
+            "id": 554,
+            "appid": "548430",
+            "name": "Deep Rock Galactic",
+            "start": "2026-09-21T20:10",
+            "end": "2026-09-21T22:04",
+            "minutes": 114.0,
+            "time_label": "20:10 – 22:04",
+            "length_label": "1h 54m",
+            "device": "PC",
+            "device_icon": "desktop",
+            "kind": "untracked",
+            "detail": "Steam · ストアの時間から",
+            "edited": false,
+            "live": false
+          },
+          {
+            "id": 545,
+            "appid": "local:zzz",
+            "name": "Zenless Zone Zero",
+            "start": "2026-09-21T08:22",
+            "end": "2026-09-21T08:42",
+            "minutes": 20.9,
+            "time_label": "08:22 – 08:42",
+            "length_label": "21m",
+            "device": "Phone",
+            "device_icon": "device-mobile",
+            "kind": "auto",
+            "detail": "Phone",
+            "edited": false,
+            "live": false
+          }
+        ]
+      }
+    ],
+    "empty_note": null
+  },
+  "time": {
+    "heat": {
+      "key": {
+        "value": "22 / 26",
+        "label": "プレイした日数"
+      },
+      "note": "22日プレイしました（26日今月）。いちばん明るい灯りは長く遊んだ夜です。",
+      "weeks": [
+        {
+          "label": "9月",
+          "cells": [
+            {
+              "date": "2026-08-31",
+              "tier": 0,
+              "today": false,
+              "blank": true,
+              "tip": ""
+            },
+            {
+              "date": "2026-09-01",
+              "tier": 1,
+              "today": false,
+              "blank": false,
+              "tip": "9月1日 火 · 17m"
+            },
+            {
+              "date": "2026-09-02",
+              "tier": 5,
+              "today": false,
+              "blank": false,
+              "tip": "9月2日 水 · 5.3h"
+            },
+            {
+              "date": "2026-09-03",
+              "tier": 1,
+              "today": false,
+              "blank": false,
+              "tip": "9月3日 木 · 19m"
+            },
+            {
+              "date": "2026-09-04",
+              "tier": 3,
+              "today": false,
+              "blank": false,
+              "tip": "9月4日 金 · 1.8h"
+            },
+            {
+              "date": "2026-09-05",
+              "tier": 5,
+              "today": false,
+              "blank": false,
+              "tip": "9月5日 土 · 4.2h"
+            },
+            {
+              "date": "2026-09-06",
+              "tier": 5,
+              "today": false,
+              "blank": false,
+              "tip": "9月6日 日 · 5.3h"
+            }
+          ]
+        },
+        {
+          "label": "",
+          "cells": [
+            {
+              "date": "2026-09-07",
+              "tier": 5,
+              "today": false,
+              "blank": false,
+              "tip": "9月7日 月 · 6.3h"
+            },
+            {
+              "date": "2026-09-08",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "9月8日 火 · 3h"
+            },
+            {
+              "date": "2026-09-09",
+              "tier": 3,
+              "today": false,
+              "blank": false,
+              "tip": "9月9日 水 · 1.4h"
+            },
+            {
+              "date": "2026-09-10",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "9月10日 木 · 3.5h"
+            },
+            {
+              "date": "2026-09-11",
+              "tier": 1,
+              "today": false,
+              "blank": false,
+              "tip": "9月11日 金 · 17m"
+            },
+            {
+              "date": "2026-09-12",
+              "tier": 5,
+              "today": false,
+              "blank": false,
+              "tip": "9月12日 土 · 5.1h"
+            },
+            {
+              "date": "2026-09-13",
+              "tier": 1,
+              "today": false,
+              "blank": false,
+              "tip": "9月13日 日 · 23m"
+            }
+          ]
+        },
+        {
+          "label": "",
+          "cells": [
+            {
+              "date": "2026-09-14",
+              "tier": 3,
+              "today": false,
+              "blank": false,
+              "tip": "9月14日 月 · 1h"
+            },
+            {
+              "date": "2026-09-15",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "9月15日 火 · 2.5h"
+            },
+            {
+              "date": "2026-09-16",
+              "tier": 0,
+              "today": false,
+              "blank": false,
+              "tip": "9月16日 水 · プレイなし"
+            },
+            {
+              "date": "2026-09-17",
+              "tier": 0,
+              "today": false,
+              "blank": false,
+              "tip": "9月17日 木 · プレイなし"
+            },
+            {
+              "date": "2026-09-18",
+              "tier": 1,
+              "today": false,
+              "blank": false,
+              "tip": "9月18日 金 · 24m"
+            },
+            {
+              "date": "2026-09-19",
+              "tier": 0,
+              "today": false,
+              "blank": false,
+              "tip": "9月19日 土 · プレイなし"
+            },
+            {
+              "date": "2026-09-20",
+              "tier": 5,
+              "today": false,
+              "blank": false,
+              "tip": "9月20日 日 · 4.6h"
+            }
+          ]
+        },
+        {
+          "label": "",
+          "cells": [
+            {
+              "date": "2026-09-21",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "9月21日 月 · 2.2h"
+            },
+            {
+              "date": "2026-09-22",
+              "tier": 3,
+              "today": false,
+              "blank": false,
+              "tip": "9月22日 火 · 1h"
+            },
+            {
+              "date": "2026-09-23",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "9月23日 水 · 3h"
+            },
+            {
+              "date": "2026-09-24",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "9月24日 木 · 3.3h"
+            },
+            {
+              "date": "2026-09-25",
+              "tier": 3,
+              "today": false,
+              "blank": false,
+              "tip": "9月25日 金 · 1.6h"
+            },
+            {
+              "date": "2026-09-26",
+              "tier": 0,
+              "today": true,
+              "blank": false,
+              "tip": "9月26日 土 · プレイなし"
+            },
+            {
+              "date": "2026-09-27",
+              "tier": 0,
+              "today": false,
+              "blank": true,
+              "tip": ""
+            }
+          ]
+        }
+      ],
+      "legend_min": "なし",
+      "legend_max": "3.5h以上",
+      "caption": "1日につき1つの灯り、週は左から右へ。灯りが明るいほど、長く遊んだ日です。"
+    },
+    "running": {
+      "key": {
+        "value": "+71%",
+        "label": "昨年比"
+      },
+      "note": "ここまで56.8h、昨年の同じ日付より23.7h先行しています。",
+      "foot": "点灯したラインは、今月にプレイしたすべての時間の合計です。 破線は昨年の同じ日付です。",
+      "points": [
+        {
+          "x": 0.0,
+          "y": 0.004831302371108253
+        },
+        {
+          "x": 0.12,
+          "y": 0.1288533476317542
+        },
+        {
+          "x": 0.24,
+          "y": 0.39513351010873216
+        },
+        {
+          "x": 0.36,
+          "y": 0.5268912244838115
+        },
+        {
+          "x": 0.48,
+          "y": 0.6225956939970368
+        },
+        {
+          "x": 0.6,
+          "y": 0.6816325333757817
+        },
+        {
+          "x": 0.72,
+          "y": 0.6883069915647694
+        },
+        {
+          "x": 0.84,
+          "y": 0.8196178802870295
+        },
+        {
+          "x": 0.96,
+          "y": 0.9523809523809523
+        },
+        {
+          "x": 1.0,
+          "y": 0.9523809523809523
+        }
+      ],
+      "last_year": [
+        {
+          "x": 0.0,
+          "y": 0.0
+        },
+        {
+          "x": 0.12,
+          "y": 0.0621925455517808
+        },
+        {
+          "x": 0.24,
+          "y": 0.10355184504086358
+        },
+        {
+          "x": 0.36,
+          "y": 0.1694027756251021
+        },
+        {
+          "x": 0.48,
+          "y": 0.219140056104546
+        },
+        {
+          "x": 0.6,
+          "y": 0.3206811857077229
+        },
+        {
+          "x": 0.72,
+          "y": 0.3950776569021297
+        },
+        {
+          "x": 0.84,
+          "y": 0.49097761263846346
+        },
+        {
+          "x": 0.96,
+          "y": 0.5560186717269671
+        },
+        {
+          "x": 1.0,
+          "y": 0.5560186717269671
+        }
+      ],
+      "axis": [
+        {
+          "label": "9月1日",
+          "x": 0.0
+        },
+        {
+          "label": "9月8日",
+          "x": 0.28
+        },
+        {
+          "label": "9月15日",
+          "x": 0.56
+        },
+        {
+          "label": "9月22日",
+          "x": 0.84
+        }
+      ],
+      "this_label": "56.8h",
+      "last_label": "33.2h",
+      "this_name": "今月"
+    },
+    "months": {
+      "key": {
+        "value": "74.5h",
+        "label": "7月で"
+      },
+      "note": "今年：7月が最も長かった月で、74.5hでした。",
+      "foot": "バーは今年の分です。各バーの青緑の線は昨年の同じ月です。紫は最も長い月、琥珀色は今月（継続中）です。",
+      "bars": [
+        {
+          "label": "1月",
+          "hours_label": "70.7h",
+          "fraction": 0.9492371023312007,
+          "last_year": 0.49456351514609154,
+          "tone": "normal",
+          "tip": "1月 · 70.7h（昨年36.8h）"
+        },
+        {
+          "label": "2月",
+          "hours_label": "64.8h",
+          "fraction": 0.8700836726475455,
+          "last_year": 0.6153966620430443,
+          "tone": "normal",
+          "tip": "2月 · 64.8h（昨年45.8h）"
+        },
+        {
+          "label": "3月",
+          "hours_label": "58.9h",
+          "fraction": 0.7902143272629647,
+          "last_year": 0.6505883932166986,
+          "tone": "normal",
+          "tip": "3月 · 58.9h（昨年48.5h）"
+        },
+        {
+          "label": "4月",
+          "hours_label": "61.5h",
+          "fraction": 0.8254060584366192,
+          "last_year": 0.5838739988366369,
+          "tone": "normal",
+          "tip": "4月 · 61.5h（昨年43.5h）"
+        },
+        {
+          "label": "5月",
+          "hours_label": "50.9h",
+          "fraction": 0.6834310259966889,
+          "last_year": 0.5164213163899951,
+          "tone": "normal",
+          "tip": "5月 · 50.9h（昨年38.5h）"
+        },
+        {
+          "label": "6月",
+          "hours_label": "61.5h",
+          "fraction": 0.8252047071457338,
+          "last_year": 0.4099959729741822,
+          "tone": "normal",
+          "tip": "6月 · 61.5h（昨年30.5h）"
+        },
+        {
+          "label": "7月",
+          "hours_label": "74.5h",
+          "fraction": 1.0,
+          "last_year": 0.5729339120318583,
+          "tone": "biggest",
+          "tip": "7月 · 74.5h（昨年42.7h）"
+        },
+        {
+          "label": "8月",
+          "hours_label": "52.4h",
+          "fraction": 0.7034095485256612,
+          "last_year": 0.49554789923486503,
+          "tone": "normal",
+          "tip": "8月 · 52.4h（昨年36.9h）"
+        },
+        {
+          "label": "9月",
+          "hours_label": "56.8h",
+          "fraction": 0.7629647858964607,
+          "last_year": 0.5174057004787685,
+          "tone": "current",
+          "tip": "9月 · 56.8h（昨年38.5h）"
+        }
+      ]
+    },
+    "hours": {
+      "key": {
+        "value": "69%",
+        "label": "午後9時以降"
+      },
+      "note": "22:00に目が冴えます。プレイの69%は9時以降です。",
+      "foot": "プレイしたすべての時間を24時間の時計に配置したものです。最も明るい扇形が最もよく遊ぶ時間帯です。",
+      "peak_label": "22:00",
+      "hours": [
+        {
+          "hour": 0,
+          "fraction": 0.508721349286435,
+          "peak": false,
+          "tip": "00:00 · 5.9h"
+        },
+        {
+          "hour": 1,
+          "fraction": 0.03056076113593772,
+          "peak": false,
+          "tip": "01:00 · 21m"
+        },
+        {
+          "hour": 2,
+          "fraction": 0.0,
+          "peak": false,
+          "tip": "02:00 · 0h"
+        },
+        {
+          "hour": 3,
+          "fraction": 0.0,
+          "peak": false,
+          "tip": "03:00 · 0h"
+        },
+        {
+          "hour": 4,
+          "fraction": 0.0,
+          "peak": false,
+          "tip": "04:00 · 0h"
+        },
+        {
+          "hour": 5,
+          "fraction": 0.0,
+          "peak": false,
+          "tip": "05:00 · 0h"
+        },
+        {
+          "hour": 6,
+          "fraction": 0.0,
+          "peak": false,
+          "tip": "06:00 · 0h"
+        },
+        {
+          "hour": 7,
+          "fraction": 0.0,
+          "peak": false,
+          "tip": "07:00 · 0h"
+        },
+        {
+          "hour": 8,
+          "fraction": 0.37076546057373505,
+          "peak": false,
+          "tip": "08:00 · 4.3h"
+        },
+        {
+          "hour": 9,
+          "fraction": 0.0,
+          "peak": false,
+          "tip": "09:00 · 0h"
+        },
+        {
+          "hour": 10,
+          "fraction": 0.0,
+          "peak": false,
+          "tip": "10:00 · 0h"
+        },
+        {
+          "hour": 11,
+          "fraction": 0.0,
+          "peak": false,
+          "tip": "11:00 · 0h"
+        },
+        {
+          "hour": 12,
+          "fraction": 0.0,
+          "peak": false,
+          "tip": "12:00 · 0h"
+        },
+        {
+          "hour": 13,
+          "fraction": 0.0562202681274326,
+          "peak": false,
+          "tip": "13:00 · 39m"
+        },
+        {
+          "hour": 14,
+          "fraction": 0.16577771370909614,
+          "peak": false,
+          "tip": "14:00 · 1.9h"
+        },
+        {
+          "hour": 15,
+          "fraction": 0.1257027533515929,
+          "peak": false,
+          "tip": "15:00 · 1.5h"
+        },
+        {
+          "hour": 16,
+          "fraction": 0.00562202681274326,
+          "peak": false,
+          "tip": "16:00 · 4m"
+        },
+        {
+          "hour": 17,
+          "fraction": 0.0,
+          "peak": false,
+          "tip": "17:00 · 0h"
+        },
+        {
+          "hour": 18,
+          "fraction": 0.0,
+          "peak": false,
+          "tip": "18:00 · 0h"
+        },
+        {
+          "hour": 19,
+          "fraction": 0.1946086204411129,
+          "peak": false,
+          "tip": "19:00 · 2.3h"
+        },
+        {
+          "hour": 20,
+          "fraction": 0.5844024794579789,
+          "peak": false,
+          "tip": "20:00 · 6.8h"
+        },
+        {
+          "hour": 21,
+          "fraction": 0.8927490269568976,
+          "peak": false,
+          "tip": "21:00 · 10.3h"
+        },
+        {
+          "hour": 22,
+          "fraction": 1.0,
+          "peak": true,
+          "tip": "22:00 · 11.6h"
+        },
+        {
+          "hour": 23,
+          "fraction": 0.9809716015568688,
+          "peak": false,
+          "tip": "23:00 · 11.3h"
+        }
+      ],
+      "parts": [
+        {
+          "label": "朝 06–12",
+          "share_label": "8%",
+          "fraction": 0.07541858487523094
+        },
+        {
+          "label": "午後 12–18",
+          "share_label": "7%",
+          "fraction": 0.071870509925813
+        },
+        {
+          "label": "夜の18–22",
+          "share_label": "34%",
+          "fraction": 0.3400580594082633
+        },
+        {
+          "label": "深夜 22–06",
+          "share_label": "51%",
+          "fraction": 0.5126528457906929
+        }
+      ]
+    },
+    "week": {
+      "key": {
+        "value": "日",
+        "label": "平均3.4h"
+      },
+      "note": "日曜日はあなたの大きな夜で、平均3.4hです。 週末は平日より42%長くなります。",
+      "foot": "曜日ごとの平均時間。印が大きいほど、夜は長くなります。",
+      "circles": [
+        {
+          "label": "月",
+          "hours_label": "3.2h",
+          "size_px": 109,
+          "scale": 0.9668688989004067,
+          "fraction": 0.9348,
+          "weekend": false,
+          "best": false,
+          "tip": "月曜日 · 平均3.2h"
+        },
+        {
+          "label": "火",
+          "hours_label": "1.7h",
+          "size_px": 87,
+          "scale": 0.7050692946979202,
+          "fraction": 0.4971,
+          "weekend": false,
+          "best": false,
+          "tip": "火曜日 · 平均1.7h"
+        },
+        {
+          "label": "水",
+          "hours_label": "2.4h",
+          "size_px": 99,
+          "scale": 0.8410995975433102,
+          "fraction": 0.7074,
+          "weekend": false,
+          "best": false,
+          "tip": "水曜日 · 平均2.4h"
+        },
+        {
+          "label": "木",
+          "hours_label": "1.8h",
+          "size_px": 88,
+          "scale": 0.7192386691855094,
+          "fraction": 0.5173,
+          "weekend": false,
+          "best": false,
+          "tip": "木曜日 · 平均1.8h"
+        },
+        {
+          "label": "金",
+          "hours_label": "1h",
+          "size_px": 74,
+          "scale": 0.5434217340764201,
+          "fraction": 0.2953,
+          "weekend": false,
+          "best": false,
+          "tip": "金曜日 · 平均1h"
+        },
+        {
+          "label": "土",
+          "hours_label": "2.3h",
+          "size_px": 97,
+          "scale": 0.8232764309141959,
+          "fraction": 0.6778,
+          "weekend": true,
+          "best": false,
+          "tip": "土曜日 · 平均2.3h"
+        },
+        {
+          "label": "日",
+          "hours_label": "3.4h",
+          "size_px": 112,
+          "scale": 1.0,
+          "fraction": 1.0,
+          "weekend": true,
+          "best": true,
+          "tip": "日曜日 · 平均3.4h"
+        }
+      ]
+    },
+    "lengths": {
+      "key": {
+        "value": "30分未満",
+        "label": "セッションが最も多い"
+      },
+      "note": "セッションの大半は30分未満です。最長は3.5h（Hollow Knight: Silksong）でした。",
+      "foot": "今月のすべてのセッションを、短いものが左、長いものが右に並べています。Mothは普段の長さを使って今夜のゲームを選びます。",
+      "buckets": [
+        {
+          "label": "30分未満",
+          "short_label": "30分未満",
+          "count": 12,
+          "share": 0.3157894736842105,
+          "share_label": "32%",
+          "legend": "12 · 32%",
+          "most_common": true
+        },
+        {
+          "label": "30m〜1h",
+          "short_label": "30m–1h",
+          "count": 5,
+          "share": 0.13157894736842105,
+          "share_label": "13%",
+          "legend": "5 · 13%",
+          "most_common": false
+        },
+        {
+          "label": "1〜2h",
+          "short_label": "1–2h",
+          "count": 8,
+          "share": 0.21052631578947367,
+          "share_label": "21%",
+          "legend": "8 · 21%",
+          "most_common": false
+        },
+        {
+          "label": "2〜3h",
+          "short_label": "2–3h",
+          "count": 7,
+          "share": 0.18421052631578946,
+          "share_label": "18%",
+          "legend": "7 · 18%",
+          "most_common": false
+        },
+        {
+          "label": "3h超",
+          "short_label": "3h+",
+          "count": 6,
+          "share": 0.15789473684210525,
+          "share_label": "16%",
+          "legend": "6 · 16%",
+          "most_common": false
+        }
+      ]
+    },
+    "devices": {
+      "title": "プレイした場所",
+      "key": {
+        "value": "92%",
+        "label": "PC で"
+      },
+      "note": "短いセッションが起きるのはPhoneです。1回あたり21mで、2hのPCと比べてそうです。",
+      "definition": "デバイスはアプリに接続されたMothのインストール先です。ストアはゲームの入手元です：Steam、GOG、Epic、Google Play（Android）、PlayStation、Xbox、Switch、その他。",
+      "rows": [
+        {
+          "name": "PC",
+          "icon": "desktop",
+          "color": "#c3aeff",
+          "hours": 52.55166666666667,
+          "hours_label": "52.6h",
+          "line": "52.6h · 時間の92%",
+          "share": 0.9245814151247692,
+          "fraction": 1.0,
+          "sessions_label": "26セッション",
+          "sitting_label": "2h",
+          "top": true
+        },
+        {
+          "name": "Phone",
+          "icon": "device-mobile",
+          "color": "#ebe4ff",
+          "hours": 4.286666666666667,
+          "hours_label": "4.3h",
+          "line": "4.3h · 時間の8%",
+          "share": 0.07541858487523093,
+          "fraction": 0.08157051790301609,
+          "sessions_label": "12セッション",
+          "sitting_label": "21m",
+          "top": false
+        }
+      ],
+      "caption": "各セッションを実行したデバイス（ストアの報告による）。Moth以前の時間にはデバイスがないため、含めていません。"
+    }
+  },
+  "games": {
+    "records": {
+      "lead": "あなたの自己ベスト今月。",
+      "cards": [
+        {
+          "key": "longest_sitting",
+          "label": "最長の連続プレイ",
+          "icon": "hourglass-high",
+          "value": "3.5h",
+          "sub": "Hollow Knight: Silksong · 9月10日",
+          "appid": "1030300"
+        },
+        {
+          "key": "biggest_day",
+          "label": "最長の日",
+          "icon": "sun-horizon",
+          "value": "6.3h",
+          "sub": "9月7日 月 · ほとんどがHollow Knight: Silksong",
+          "appid": "1030300"
+        },
+        {
+          "key": "longest_streak",
+          "label": "最長の連続記録",
+          "icon": "fire",
+          "value": "7日",
+          "sub": "9月4日 – 9月10日",
+          "appid": "1030300"
+        },
+        {
+          "key": "latest_night",
+          "label": "最も遅い夜",
+          "icon": "moon-stars",
+          "value": "01:14",
+          "sub": "Hollow Knight: Silksong · 9月7日",
+          "appid": "1030300"
+        },
+        {
+          "key": "most_returned",
+          "label": "最もよく戻ったゲーム",
+          "icon": "arrows-clockwise",
+          "value": "14セッション",
+          "sub": "Hollow Knight: Silksong · 32h",
+          "appid": "1030300"
+        }
+      ],
+      "note": "記録を開くと、その元のゲームが見られます。"
+    },
+    "comebacks": {
+      "lead": "1か月以上離れてから、また遊び始めたゲーム。",
+      "items": [
+        {
+          "game": {
+            "appid": "1145360",
+            "name": "Hades"
+          },
+          "gap_label": "あと189日",
+          "back_label": "9月5日に復帰"
+        },
+        {
+          "game": {
+            "appid": "1030300",
+            "name": "Hollow Knight: Silksong"
+          },
+          "gap_label": "あと120日",
+          "back_label": "9月2日に復帰"
+        },
+        {
+          "game": {
+            "appid": "553420",
+            "name": "Tunic"
+          },
+          "gap_label": "あと101日",
+          "back_label": "9月20日に復帰"
+        },
+        {
+          "game": {
+            "appid": "653530",
+            "name": "Return of the Obra Dinn"
+          },
+          "gap_label": "あと68日",
+          "back_label": "9月20日に復帰"
+        }
+      ]
+    },
+    "treemap": {
+      "key": {
+        "value": "73%",
+        "label": "トップ3入り"
+      },
+      "note": "Hollow Knight: Silksongが最も時間を使いました、32h。上位3本で今月の73%を占めます。",
+      "aspect": 3.6,
+      "tiles": [
+        {
+          "game": {
+            "appid": "1030300",
+            "name": "Hollow Knight: Silksong"
+          },
+          "hours": 31.973333333333333,
+          "hours_label": "32h",
+          "share_label": "56%",
+          "x": 0.0,
+          "y": 0.0,
+          "w": 0.5877811140388505,
+          "h": 1.0,
+          "weight": 1.0,
+          "peak": true
+        },
+        {
+          "game": {
+            "appid": "813230",
+            "name": "Animal Well"
+          },
+          "hours": 5.243333333333333,
+          "hours_label": "5.2h",
+          "share_label": "9%",
+          "x": 0.5877811140388505,
+          "y": 0.0,
+          "w": 0.13064498149124198,
+          "h": 0.7378064516129033,
+          "weight": 0.16399082568807338,
+          "peak": false
+        },
+        {
+          "game": {
+            "appid": "local:zzz",
+            "name": "Zenless Zone Zero"
+          },
+          "hours": 4.286666666666667,
+          "hours_label": "4.3h",
+          "share_label": "8%",
+          "x": 0.7184260955300925,
+          "y": 0.0,
+          "w": 0.10680829383200079,
+          "h": 0.7378064516129033,
+          "weight": 0.134070058381985,
+          "peak": false
+        },
+        {
+          "game": {
+            "appid": "553420",
+            "name": "Tunic"
+          },
+          "hours": 3.3866666666666663,
+          "hours_label": "3.4h",
+          "share_label": "6%",
+          "x": 0.5877811140388505,
+          "y": 0.7378064516129033,
+          "w": 0.23745327532324279,
+          "h": 0.26219354838709674,
+          "weight": 0.10592160133444536,
+          "peak": false
+        },
+        {
+          "game": {
+            "appid": "753640",
+            "name": "Outer Wilds"
+          },
+          "hours": 2.7150000000000003,
+          "hours_label": "2.7h",
+          "share_label": "5%",
+          "x": 0.8252343893620933,
+          "y": 0.0,
+          "w": 0.1028144383276093,
+          "h": 0.48544880785413747,
+          "weight": 0.08491451209341119,
+          "peak": false
+        },
+        {
+          "game": {
+            "appid": "548430",
+            "name": "Deep Rock Galactic"
+          },
+          "hours": 1.9,
+          "hours_label": "1.9h",
+          "share_label": "3%",
+          "x": 0.9280488276897025,
+          "y": 0.0,
+          "w": 0.07195117231029745,
+          "h": 0.48544880785413747,
+          "weight": 0.05942452043369474,
+          "peak": false
+        },
+        {
+          "game": {
+            "appid": "2379780",
+            "name": "Balatro"
+          },
+          "hours": 1.8,
+          "hours_label": "1.8h",
+          "share_label": "3%",
+          "x": 0.8252343893620933,
+          "y": 0.48544880785413747,
+          "w": 0.17476561063790674,
+          "h": 0.18934081346423562,
+          "weight": 0.05629691409507923,
+          "peak": false
+        },
+        {
+          "game": {
+            "appid": "1145360",
+            "name": "Hades"
+          },
+          "hours": 1.7216666666666667,
+          "hours_label": "1.7h",
+          "share_label": "3%",
+          "x": 0.8252343893620933,
+          "y": 0.6747896213183731,
+          "w": 0.09732230500752435,
+          "h": 0.32521037868162694,
+          "weight": 0.053846955796497085,
+          "peak": false
+        },
+        {
+          "game": {
+            "appid": "1092790",
+            "name": "Inscryption"
+          },
+          "hours": 1.37,
+          "hours_label": "1.4h",
+          "share_label": "2%",
+          "x": 0.9225566943696176,
+          "y": 0.6747896213183731,
+          "w": 0.07744330563038239,
+          "h": 0.32521037868162694,
+          "weight": 0.04284820683903253,
+          "peak": false
+        }
+      ],
+      "caption": "各タイルは1本のゲームで、今月に費やした時間で大きさが決まります。"
+    },
+    "spans": {
+      "key": {
+        "value": "12",
+        "label": "ゲーム"
+      },
+      "note": "12本 今月。色は、それぞれが今どこにあるかを示します。",
+      "legend": [
+        {
+          "key": "finished",
+          "label": "完了したゲーム",
+          "color": "#7fd4c4",
+          "count": 5
+        },
+        {
+          "key": "playing",
+          "label": "まだ遊んでいます",
+          "color": "#e7a6d8",
+          "count": 3
+        },
+        {
+          "key": "endless",
+          "label": "エンドレス",
+          "color": "#8f6bff",
+          "count": 3
+        },
+        {
+          "key": "aside",
+          "label": "保留",
+          "color": "#6d6786",
+          "count": 1
+        }
+      ],
+      "axis": [
+        {
+          "label": "9月1日",
+          "x": 0.0
+        },
+        {
+          "label": "9月8日",
+          "x": 0.28
+        },
+        {
+          "label": "9月15日",
+          "x": 0.56
+        },
+        {
+          "label": "9月22日",
+          "x": 0.84
+        }
+      ],
+      "rows": [
+        {
+          "game": {
+            "appid": "local:zzz",
+            "name": "Zenless Zone Zero"
+          },
+          "hours_label": "4.3h",
+          "start": 0.0,
+          "end": 0.92,
+          "status": "endless",
+          "color": "#8f6bff",
+          "lit": false,
+          "tip": "Zenless Zone Zero · 4.3h · 9月1日 – 9月24日"
+        },
+        {
+          "game": {
+            "appid": "1030300",
+            "name": "Hollow Knight: Silksong"
+          },
+          "hours_label": "32h",
+          "start": 0.04,
+          "end": 0.92,
+          "status": "playing",
+          "color": "#e7a6d8",
+          "lit": true,
+          "tip": "Hollow Knight: Silksong · 32h · 9月2日 – 9月24日"
+        },
+        {
+          "game": {
+            "appid": "813230",
+            "name": "Animal Well"
+          },
+          "hours_label": "5.2h",
+          "start": 0.04,
+          "end": 0.96,
+          "status": "finished",
+          "color": "#7fd4c4",
+          "lit": false,
+          "tip": "Animal Well · 5.2h · 9月2日 – 9月25日"
+        },
+        {
+          "game": {
+            "appid": "1145360",
+            "name": "Hades"
+          },
+          "hours_label": "1.7h",
+          "start": 0.16,
+          "end": 0.166,
+          "status": "finished",
+          "color": "#7fd4c4",
+          "lit": false,
+          "tip": "Hades · 1.7h · 9月5日 – 9月5日"
+        },
+        {
+          "game": {
+            "appid": "753640",
+            "name": "Outer Wilds"
+          },
+          "hours_label": "2.7h",
+          "start": 0.2,
+          "end": 0.20600000000000002,
+          "status": "playing",
+          "color": "#e7a6d8",
+          "lit": true,
+          "tip": "Outer Wilds · 2.7h · 9月6日 – 9月6日"
+        },
+        {
+          "game": {
+            "appid": "1092790",
+            "name": "Inscryption"
+          },
+          "hours_label": "1.4h",
+          "start": 0.32,
+          "end": 0.326,
+          "status": "finished",
+          "color": "#7fd4c4",
+          "lit": false,
+          "tip": "Inscryption · 1.4h · 9月9日 – 9月9日"
+        },
+        {
+          "game": {
+            "appid": "553420",
+            "name": "Tunic"
+          },
+          "hours_label": "3.4h",
+          "start": 0.76,
+          "end": 0.766,
+          "status": "playing",
+          "color": "#e7a6d8",
+          "lit": true,
+          "tip": "Tunic · 3.4h · 9月20日 – 9月20日"
+        },
+        {
+          "game": {
+            "appid": "653530",
+            "name": "Return of the Obra Dinn"
+          },
+          "hours_label": "46m",
+          "start": 0.76,
+          "end": 0.766,
+          "status": "finished",
+          "color": "#7fd4c4",
+          "lit": false,
+          "tip": "Return of the Obra Dinn · 46m · 9月20日 – 9月20日"
+        },
+        {
+          "game": {
+            "appid": "548430",
+            "name": "Deep Rock Galactic"
+          },
+          "hours_label": "1.9h",
+          "start": 0.8,
+          "end": 0.806,
+          "status": "endless",
+          "color": "#8f6bff",
+          "lit": false,
+          "tip": "Deep Rock Galactic · 1.9h · 9月21日 – 9月21日"
+        },
+        {
+          "game": {
+            "appid": "1868140",
+            "name": "Dave the Diver"
+          },
+          "hours_label": "46m",
+          "start": 0.84,
+          "end": 0.846,
+          "status": "aside",
+          "color": "#6d6786",
+          "lit": false,
+          "tip": "Dave the Diver · 46m · 9月22日 – 9月22日"
+        },
+        {
+          "game": {
+            "appid": "2379780",
+            "name": "Balatro"
+          },
+          "hours_label": "1.8h",
+          "start": 0.92,
+          "end": 0.926,
+          "status": "endless",
+          "color": "#8f6bff",
+          "lit": false,
+          "tip": "Balatro · 1.8h · 9月24日 – 9月24日"
+        },
+        {
+          "game": {
+            "appid": "367520",
+            "name": "Hollow Knight"
+          },
+          "hours_label": "55m",
+          "start": 0.96,
+          "end": 0.966,
+          "status": "finished",
+          "color": "#7fd4c4",
+          "lit": false,
+          "tip": "Hollow Knight · 55m · 9月25日 – 9月25日"
+        }
+      ],
+      "caption": "各線は、今月にゲームを最初にプレイした日から最後の日までです。色は現在の状態を示します。"
+    },
+    "hltb": null
+  },
+  "collection": {
+    "summary": {
+      "kicker": "今月のコレクション",
+      "lead": "今月に新しいゲームは入っていません。今月まだクリアしたものはありません。",
+      "stats": [
+        {
+          "value": "0",
+          "label": "追加したゲーム",
+          "color": "#e7a6d8"
+        },
+        {
+          "value": "0",
+          "label": "始めたもの",
+          "color": "#c3aeff"
+        },
+        {
+          "value": "0",
+          "label": "今月にクリア",
+          "color": "#7fd4c4"
+        },
+        {
+          "value": "+0",
+          "label": "積みゲーへ",
+          "color": "#eeeaf7"
+        }
+      ],
+      "limits": "8本は、Mothが初めてストアを読み取ったときにすでにライブラリにあったため、追加として数えません。"
+    },
+    "flow": {
+      "key": {
+        "value": "10%",
+        "label": "新作でした"
+      },
+      "note": "今年：2月が最多で、3本でした。1本（追加した10本のうち）が2025または2026に発売され、残りの9本は古いゲームでした。",
+      "new_label": "追加、2025〜26年発売",
+      "older_label": "追加、古いゲーム",
+      "months": [
+        {
+          "month": 1,
+          "label": "1月",
+          "added": 1,
+          "new_release": 0,
+          "older": 1,
+          "finished": 0,
+          "new_fraction": 0.0,
+          "older_fraction": 0.3333333333333333,
+          "finished_fraction": 0.0,
+          "tip": "1月：追加1（新作0）、クリア0"
+        },
+        {
+          "month": 2,
+          "label": "2月",
+          "added": 3,
+          "new_release": 1,
+          "older": 2,
+          "finished": 1,
+          "new_fraction": 0.3333333333333333,
+          "older_fraction": 0.6666666666666666,
+          "finished_fraction": 0.3333333333333333,
+          "tip": "2月：追加3（新作1）、クリア1"
+        },
+        {
+          "month": 3,
+          "label": "3月",
+          "added": 2,
+          "new_release": 0,
+          "older": 2,
+          "finished": 1,
+          "new_fraction": 0.0,
+          "older_fraction": 0.6666666666666666,
+          "finished_fraction": 0.3333333333333333,
+          "tip": "3月：追加2（新作0）、クリア1"
+        },
+        {
+          "month": 4,
+          "label": "4月",
+          "added": 1,
+          "new_release": 0,
+          "older": 1,
+          "finished": 2,
+          "new_fraction": 0.0,
+          "older_fraction": 0.3333333333333333,
+          "finished_fraction": 0.6666666666666666,
+          "tip": "4月：追加1（新作0）、クリア2"
+        },
+        {
+          "month": 5,
+          "label": "5月",
+          "added": 1,
+          "new_release": 0,
+          "older": 1,
+          "finished": 1,
+          "new_fraction": 0.0,
+          "older_fraction": 0.3333333333333333,
+          "finished_fraction": 0.3333333333333333,
+          "tip": "5月：追加1（新作0）、クリア1"
+        },
+        {
+          "month": 6,
+          "label": "6月",
+          "added": 1,
+          "new_release": 0,
+          "older": 1,
+          "finished": 1,
+          "new_fraction": 0.0,
+          "older_fraction": 0.3333333333333333,
+          "finished_fraction": 0.3333333333333333,
+          "tip": "6月：追加1（新作0）、クリア1"
+        },
+        {
+          "month": 7,
+          "label": "7月",
+          "added": 0,
+          "new_release": 0,
+          "older": 0,
+          "finished": 0,
+          "new_fraction": 0.0,
+          "older_fraction": 0.0,
+          "finished_fraction": 0.0,
+          "tip": "7月：追加0（新作0）、クリア0"
+        },
+        {
+          "month": 8,
+          "label": "8月",
+          "added": 1,
+          "new_release": 0,
+          "older": 1,
+          "finished": 0,
+          "new_fraction": 0.0,
+          "older_fraction": 0.3333333333333333,
+          "finished_fraction": 0.0,
+          "tip": "8月：追加1（新作0）、クリア0"
+        }
+      ],
+      "caption": "Mothが各ストアを初めて読み取った後に現れたゲームは線の上に、発売時期別に分けて表示されます。完了したゲームは下です。"
+    },
+    "era": {
+      "key": {
+        "value": "2.4年",
+        "label": "プレイしたゲームの古さ"
+      },
+      "note": "プレイしたゲームは平均で2.4年前のもので、時間の61%が2025、2026本のリリースでした。 最も古いのはHollow Knight、2017のものでした。 発売年のないゲームは、年齢の集計から除外されます。",
+      "columns": [
+        {
+          "label": "'17",
+          "year": 2017,
+          "added": 0,
+          "dots": 0,
+          "hours": 0.9183333333333333,
+          "hours_label": "55m",
+          "fraction": 0.02872185154295246,
+          "new_release": false,
+          "cover": {
+            "appid": "367520",
+            "name": "Hollow Knight"
+          },
+          "tip": "2017：追加0、プレイ55m"
+        },
+        {
+          "label": "'18",
+          "year": 2018,
+          "added": 0,
+          "dots": 0,
+          "hours": 0.7633333333333333,
+          "hours_label": "46m",
+          "fraction": 0.023874061718098416,
+          "new_release": false,
+          "cover": {
+            "appid": "653530",
+            "name": "Return of the Obra Dinn"
+          },
+          "tip": "2018：追加0、プレイ46m"
+        },
+        {
+          "label": "'19",
+          "year": 2019,
+          "added": 0,
+          "dots": 0,
+          "hours": 2.7150000000000003,
+          "hours_label": "2.7h",
+          "fraction": 0.08491451209341119,
+          "new_release": false,
+          "cover": {
+            "appid": "753640",
+            "name": "Outer Wilds"
+          },
+          "tip": "2019：追加0、プレイ2.7h"
+        },
+        {
+          "label": "'20",
+          "year": 2020,
+          "added": 0,
+          "dots": 0,
+          "hours": 3.6216666666666666,
+          "hours_label": "3.6h",
+          "fraction": 0.11327147623019182,
+          "new_release": false,
+          "cover": {
+            "appid": "548430",
+            "name": "Deep Rock Galactic"
+          },
+          "tip": "2020：追加0、プレイ3.6h"
+        },
+        {
+          "label": "'21",
+          "year": 2021,
+          "added": 0,
+          "dots": 0,
+          "hours": 1.37,
+          "hours_label": "1.4h",
+          "fraction": 0.04284820683903253,
+          "new_release": false,
+          "cover": {
+            "appid": "1092790",
+            "name": "Inscryption"
+          },
+          "tip": "2021：追加0、プレイ1.4h"
+        },
+        {
+          "label": "'22",
+          "year": 2022,
+          "added": 0,
+          "dots": 0,
+          "hours": 3.3866666666666663,
+          "hours_label": "3.4h",
+          "fraction": 0.10592160133444536,
+          "new_release": false,
+          "cover": {
+            "appid": "553420",
+            "name": "Tunic"
+          },
+          "tip": "2022：追加0、プレイ3.4h"
+        },
+        {
+          "label": "'23",
+          "year": 2023,
+          "added": 0,
+          "dots": 0,
+          "hours": 0.76,
+          "hours_label": "46m",
+          "fraction": 0.0237698081734779,
+          "new_release": false,
+          "cover": {
+            "appid": "1868140",
+            "name": "Dave the Diver"
+          },
+          "tip": "2023：追加0、プレイ46m"
+        },
+        {
+          "label": "'24",
+          "year": 2024,
+          "added": 0,
+          "dots": 0,
+          "hours": 7.043333333333333,
+          "hours_label": "7h",
+          "fraction": 0.2202877397831526,
+          "new_release": false,
+          "cover": {
+            "appid": "813230",
+            "name": "Animal Well"
+          },
+          "tip": "2024：追加0、プレイ7h"
+        },
+        {
+          "label": "'25",
+          "year": 2025,
+          "added": 0,
+          "dots": 0,
+          "hours": 31.973333333333333,
+          "hours_label": "32h",
+          "fraction": 1.0,
+          "new_release": true,
+          "cover": {
+            "appid": "1030300",
+            "name": "Hollow Knight: Silksong"
+          },
+          "tip": "2025：追加0、プレイ32h"
+        },
+        {
+          "label": "'26",
+          "year": 2026,
+          "added": 0,
+          "dots": 0,
+          "hours": 0.0,
+          "hours_label": "",
+          "fraction": 0.0,
+          "new_release": true,
+          "cover": null,
+          "tip": "2026：追加0、プレイなし"
+        },
+        {
+          "label": "—",
+          "year": null,
+          "added": 0,
+          "dots": 0,
+          "hours": 4.286666666666667,
+          "hours_label": "4.3h",
+          "fraction": 0.134070058381985,
+          "new_release": false,
+          "cover": {
+            "appid": "local:zzz",
+            "name": "Zenless Zone Zero"
+          },
+          "tip": "発売年なし：追加0、プレイ4.3h"
+        }
+      ],
+      "caption": "各列は発売年（Steamより）です。線の上の点は今月に追加したゲーム、下のバーはプレイ時間です。カバーはその年で最もプレイしたゲームです。Steamに日付がないゲームは「—」の下に入ります。",
+      "added_legend": "今月に追加されたゲームは1本",
+      "hours_legend": "今月にプレイした時間"
+    },
+    "shelf": null,
+    "people": {
+      "key": {
+        "value": "100%",
+        "label": "昔なじみのゲームに"
+      },
+      "note": "昔なじみがあなたの時間の100%、積みゲーが0%を占めました。",
+      "groups": [
+        {
+          "key": "fresh",
+          "label": "新規 今月",
+          "sub": "追加され、今月に初プレイ",
+          "color": "#e7a6d8",
+          "share": -0.0,
+          "share_label": "0%",
+          "hours_label": "0h · 0本",
+          "games": []
+        },
+        {
+          "key": "dig",
+          "label": "積みゲーから",
+          "sub": "以前から所有、今月に初プレイ",
+          "color": "#c3aeff",
+          "share": -0.0,
+          "share_label": "0%",
+          "hours_label": "0h · 0本",
+          "games": []
+        },
+        {
+          "key": "back",
+          "label": "昔なじみ",
+          "sub": "今月より前にプレイしていたゲーム",
+          "color": "#7fd4c4",
+          "share": 1.0,
+          "share_label": "100%",
+          "hours_label": "56.8h · 12本",
+          "games": [
+            {
+              "appid": "1030300",
+              "name": "Hollow Knight: Silksong"
+            },
+            {
+              "appid": "813230",
+              "name": "Animal Well"
+            },
+            {
+              "appid": "local:zzz",
+              "name": "Zenless Zone Zero"
+            },
+            {
+              "appid": "553420",
+              "name": "Tunic"
+            }
+          ]
+        }
+      ],
+      "caption": "Mothが監視を始める前の時間には日付がないため、それより古い時間があるゲームは「昔なじみ」として数えられます。"
+    },
+    "lengths": {
+      "key": {
+        "value": "100%",
+        "label": "クリアした短いゲーム"
+      },
+      "note": "最もよくクリアするのは短いゲームで、100%本です。 長いゲーム：100%。",
+      "groups": [
+        {
+          "key": "short",
+          "label": "短い",
+          "sub": "12時間未満",
+          "color": "#7fd4c4",
+          "count": 1,
+          "finished": 1,
+          "rate": 1.0,
+          "rate_label": "100%",
+          "line": "1 / 1 クリア"
+        },
+        {
+          "key": "medium",
+          "label": "中くらい",
+          "sub": "12〜30h",
+          "color": "#c3aeff",
+          "count": 6,
+          "finished": 2,
+          "rate": 0.3333333333333333,
+          "rate_label": "33%",
+          "line": "2 / 6 クリア"
+        },
+        {
+          "key": "long",
+          "label": "長い",
+          "sub": "30h以上",
+          "color": "#e7a6d8",
+          "count": 2,
+          "finished": 2,
+          "rate": 1.0,
+          "rate_label": "100%",
+          "line": "2 / 2 クリア"
+        }
+      ],
+      "caption": "今月にプレイしたゲームを、HowLongToBeatのメインストーリーの長さでグループ化しています。エンドレスのゲームと長さのないゲームは除外されます。"
+    }
+  },
+  "platforms": {
+    "window_label": "今月",
+    "stores": {
+      "key": {
+        "value": "79%",
+        "label": "Steam で"
+      },
+      "note": "Steamがあなたの時間の79%を占めました今月。 次はGOGの9%です。",
+      "definition": "デバイスはアプリに接続されたMothのインストール先です。ストアはゲームの入手元です：Steam、GOG、Epic、Google Play（Android）、PlayStation、Xbox、Switch、その他。",
+      "cards": [
+        {
+          "name": "Steam",
+          "color": "#c3aeff",
+          "hours": 44.74833333333334,
+          "hours_label": "44.7h",
+          "share": 0.7872914406357214,
+          "share_label": "79%",
+          "sessions": 21,
+          "sessions_word": "セッション",
+          "games": 8,
+          "games_word": "ゲーム",
+          "sitting_label": "2.1h",
+          "covers": [
+            {
+              "appid": "1030300",
+              "name": "Hollow Knight: Silksong"
+            },
+            {
+              "appid": "553420",
+              "name": "Tunic"
+            },
+            {
+              "appid": "753640",
+              "name": "Outer Wilds"
+            },
+            {
+              "appid": "548430",
+              "name": "Deep Rock Galactic"
+            },
+            {
+              "appid": "1145360",
+              "name": "Hades"
+            }
+          ],
+          "top": true
+        },
+        {
+          "name": "GOG",
+          "color": "#e7a6d8",
+          "hours": 5.243333333333333,
+          "hours_label": "5.2h",
+          "share": 0.09224994868486644,
+          "share_label": "9%",
+          "sessions": 3,
+          "sessions_word": "セッション",
+          "games": 1,
+          "games_word": "ゲーム",
+          "sitting_label": "1.7h",
+          "covers": [
+            {
+              "appid": "813230",
+              "name": "Animal Well"
+            }
+          ],
+          "top": false
+        },
+        {
+          "name": "Other",
+          "color": "#857f9d",
+          "hours": 4.286666666666667,
+          "hours_label": "4.3h",
+          "share": 0.07541858487523093,
+          "share_label": "8%",
+          "sessions": 12,
+          "sessions_word": "セッション",
+          "games": 1,
+          "games_word": "ゲーム",
+          "sitting_label": "21m",
+          "covers": [
+            {
+              "appid": "local:zzz",
+              "name": "Zenless Zone Zero"
+            }
+          ],
+          "top": false,
+          "hint": "独自のストアを持たないゲーム：手動追加、STOVEやmiHoYo、エミュレーター経由でプレイしたもの。"
+        },
+        {
+          "name": "手動で記録",
+          "color": "#4a4560",
+          "hours": 1.8,
+          "hours_label": "1.8h",
+          "share": 0.03166876814356508,
+          "share_label": "3%",
+          "sessions": 1,
+          "sessions_word": "セッション",
+          "games": 1,
+          "games_word": "ゲーム",
+          "sitting_label": "1.8h",
+          "covers": [
+            {
+              "appid": "2379780",
+              "name": "Balatro"
+            }
+          ],
+          "top": false
+        },
+        {
+          "name": "Epic",
+          "color": "#8fb3ff",
+          "hours": 0.76,
+          "hours_label": "46m",
+          "share": 0.013371257660616368,
+          "share_label": "1%",
+          "sessions": 1,
+          "sessions_word": "セッション",
+          "games": 1,
+          "games_word": "ゲーム",
+          "sitting_label": "46m",
+          "covers": [
+            {
+              "appid": "1868140",
+              "name": "Dave the Diver"
+            }
+          ],
+          "top": false
+        }
+      ],
+      "caption": "Mothが記録した時間を、各ゲームを起動したストアごとに分けています。手動で記録した時間は別のカードにあります。"
+    },
+    "devices": {
+      "title": "プレイした場所",
+      "key": {
+        "value": "92%",
+        "label": "PC で"
+      },
+      "note": "短いセッションが起きるのはPhoneです。1回あたり21mで、2hのPCと比べてそうです。",
+      "definition": "デバイスはアプリに接続されたMothのインストール先です。ストアはゲームの入手元です：Steam、GOG、Epic、Google Play（Android）、PlayStation、Xbox、Switch、その他。",
+      "rows": [
+        {
+          "name": "PC",
+          "icon": "desktop",
+          "color": "#c3aeff",
+          "hours": 52.55166666666667,
+          "hours_label": "52.6h",
+          "line": "52.6h · 時間の92%",
+          "share": 0.9245814151247692,
+          "fraction": 1.0,
+          "sessions_label": "26セッション",
+          "sitting_label": "2h",
+          "top": true
+        },
+        {
+          "name": "Phone",
+          "icon": "device-mobile",
+          "color": "#ebe4ff",
+          "hours": 4.286666666666667,
+          "hours_label": "4.3h",
+          "line": "4.3h · 時間の8%",
+          "share": 0.07541858487523093,
+          "fraction": 0.08157051790301609,
+          "sessions_label": "12セッション",
+          "sitting_label": "21m",
+          "top": false
+        }
+      ],
+      "caption": "各セッションを実行したデバイス（ストアの報告による）。Moth以前の時間にはデバイスがないため、含めていません。"
+    },
+    "library": {
+      "key": {
+        "value": "35%",
+        "label": "完了率"
+      },
+      "note": "始めたゲームのうち35%をクリアしています。 Steamは42%が最高、GOGは33%が最低です。 4本が一度も開かれておらず、すべてSteamにあります。",
+      "legend": [
+        {
+          "key": "finished",
+          "label": "完了したゲーム",
+          "color": "#7fd4c4",
+          "count": 6
+        },
+        {
+          "key": "playing",
+          "label": "まだ遊んでいます",
+          "color": "#e7a6d8",
+          "count": 4
+        },
+        {
+          "key": "endless",
+          "label": "エンドレス",
+          "color": "#8f6bff",
+          "count": 4
+        },
+        {
+          "key": "aside",
+          "label": "保留",
+          "color": "#6d6786",
+          "count": 2
+        },
+        {
+          "key": "dropped",
+          "label": "中断",
+          "color": "#e38fa0",
+          "count": 1
+        },
+        {
+          "key": "never",
+          "label": "未プレイ",
+          "color": "#2a2740",
+          "count": 4
+        }
+      ],
+      "rows": [
+        {
+          "name": "Steam",
+          "owned": 16,
+          "owned_label": "所有16",
+          "opened_label": "75%を開封",
+          "rate": 0.4166666666666667,
+          "rate_label": "42%",
+          "segments": [
+            {
+              "status": "finished",
+              "color": "#7fd4c4",
+              "count": 5,
+              "fraction": 0.3125
+            },
+            {
+              "status": "playing",
+              "color": "#e7a6d8",
+              "count": 3,
+              "fraction": 0.1875
+            },
+            {
+              "status": "endless",
+              "color": "#8f6bff",
+              "count": 3,
+              "fraction": 0.1875
+            },
+            {
+              "status": "aside",
+              "color": "#6d6786",
+              "count": 0,
+              "fraction": 0.0
+            },
+            {
+              "status": "dropped",
+              "color": "#e38fa0",
+              "count": 1,
+              "fraction": 0.0625
+            },
+            {
+              "status": "never",
+              "color": "#2a2740",
+              "count": 4,
+              "fraction": 0.25
+            }
+          ]
+        },
+        {
+          "name": "GOG",
+          "owned": 3,
+          "owned_label": "所有3",
+          "opened_label": "100%を開封",
+          "rate": 0.3333333333333333,
+          "rate_label": "33%",
+          "segments": [
+            {
+              "status": "finished",
+              "color": "#7fd4c4",
+              "count": 1,
+              "fraction": 0.3333333333333333
+            },
+            {
+              "status": "playing",
+              "color": "#e7a6d8",
+              "count": 1,
+              "fraction": 0.3333333333333333
+            },
+            {
+              "status": "endless",
+              "color": "#8f6bff",
+              "count": 0,
+              "fraction": 0.0
+            },
+            {
+              "status": "aside",
+              "color": "#6d6786",
+              "count": 1,
+              "fraction": 0.3333333333333333
+            },
+            {
+              "status": "dropped",
+              "color": "#e38fa0",
+              "count": 0,
+              "fraction": 0.0
+            },
+            {
+              "status": "never",
+              "color": "#2a2740",
+              "count": 0,
+              "fraction": 0.0
+            }
+          ]
+        },
+        {
+          "name": "Epic",
+          "owned": 1,
+          "owned_label": "所有1",
+          "opened_label": "100%を開封",
+          "rate": 0.0,
+          "rate_label": "0%",
+          "segments": [
+            {
+              "status": "finished",
+              "color": "#7fd4c4",
+              "count": 0,
+              "fraction": 0.0
+            },
+            {
+              "status": "playing",
+              "color": "#e7a6d8",
+              "count": 0,
+              "fraction": 0.0
+            },
+            {
+              "status": "endless",
+              "color": "#8f6bff",
+              "count": 0,
+              "fraction": 0.0
+            },
+            {
+              "status": "aside",
+              "color": "#6d6786",
+              "count": 1,
+              "fraction": 1.0
+            },
+            {
+              "status": "dropped",
+              "color": "#e38fa0",
+              "count": 0,
+              "fraction": 0.0
+            },
+            {
+              "status": "never",
+              "color": "#2a2740",
+              "count": 0,
+              "fraction": 0.0
+            }
+          ]
+        },
+        {
+          "name": "Other",
+          "owned": 1,
+          "owned_label": "所有1",
+          "opened_label": "100%を開封",
+          "rate": 0.0,
+          "rate_label": "0%",
+          "segments": [
+            {
+              "status": "finished",
+              "color": "#7fd4c4",
+              "count": 0,
+              "fraction": 0.0
+            },
+            {
+              "status": "playing",
+              "color": "#e7a6d8",
+              "count": 0,
+              "fraction": 0.0
+            },
+            {
+              "status": "endless",
+              "color": "#8f6bff",
+              "count": 1,
+              "fraction": 1.0
+            },
+            {
+              "status": "aside",
+              "color": "#6d6786",
+              "count": 0,
+              "fraction": 0.0
+            },
+            {
+              "status": "dropped",
+              "color": "#e38fa0",
+              "count": 0,
+              "fraction": 0.0
+            },
+            {
+              "status": "never",
+              "color": "#2a2740",
+              "count": 0,
+              "fraction": 0.0
+            }
+          ]
+        }
+      ],
+      "caption": "所有しているすべてのゲームを、購入先と現在の状態で分けています。2つのストアにあるゲームは両方に表示されます。"
+    },
+    "games": {
+      "kicker": "今月のゲーム",
+      "key": {
+        "value": "12",
+        "label": "プレイしたゲーム"
+      },
+      "note": "12本を今月プレイしました。 クリア5, 1本を保留, 3本が進行中と何度も戻ってくる終わりのない3本.",
+      "groups": [
+        {
+          "status": {
+            "key": "playing",
+            "label": "まだ遊んでいます",
+            "color": "#e7a6d8",
+            "count": 3
+          },
+          "lit": true,
+          "games": [
+            {
+              "game": {
+                "appid": "1030300",
+                "name": "Hollow Knight: Silksong"
+              },
+              "tip": "Hollow Knight: Silksong · 32h"
+            },
+            {
+              "game": {
+                "appid": "553420",
+                "name": "Tunic"
+              },
+              "tip": "Tunic · 3.4h"
+            },
+            {
+              "game": {
+                "appid": "753640",
+                "name": "Outer Wilds"
+              },
+              "tip": "Outer Wilds · 2.7h"
+            }
+          ]
+        },
+        {
+          "status": {
+            "key": "finished",
+            "label": "完了したゲーム",
+            "color": "#7fd4c4",
+            "count": 5
+          },
+          "lit": false,
+          "games": [
+            {
+              "game": {
+                "appid": "813230",
+                "name": "Animal Well"
+              },
+              "tip": "Animal Well · 5.2h"
+            },
+            {
+              "game": {
+                "appid": "1145360",
+                "name": "Hades"
+              },
+              "tip": "Hades · 1.7h"
+            },
+            {
+              "game": {
+                "appid": "1092790",
+                "name": "Inscryption"
+              },
+              "tip": "Inscryption · 1.4h"
+            },
+            {
+              "game": {
+                "appid": "367520",
+                "name": "Hollow Knight"
+              },
+              "tip": "Hollow Knight · 55m"
+            },
+            {
+              "game": {
+                "appid": "653530",
+                "name": "Return of the Obra Dinn"
+              },
+              "tip": "Return of the Obra Dinn · 46m"
+            }
+          ]
+        },
+        {
+          "status": {
+            "key": "endless",
+            "label": "エンドレス",
+            "color": "#8f6bff",
+            "count": 3
+          },
+          "lit": false,
+          "games": [
+            {
+              "game": {
+                "appid": "local:zzz",
+                "name": "Zenless Zone Zero"
+              },
+              "tip": "Zenless Zone Zero · 4.3h"
+            },
+            {
+              "game": {
+                "appid": "548430",
+                "name": "Deep Rock Galactic"
+              },
+              "tip": "Deep Rock Galactic · 1.9h"
+            },
+            {
+              "game": {
+                "appid": "2379780",
+                "name": "Balatro"
+              },
+              "tip": "Balatro · 1.8h"
+            }
+          ]
+        },
+        {
+          "status": {
+            "key": "aside",
+            "label": "保留",
+            "color": "#6d6786",
+            "count": 1
+          },
+          "lit": false,
+          "games": [
+            {
+              "game": {
+                "appid": "1868140",
+                "name": "Dave the Diver"
+              },
+              "tip": "Dave the Diver · 46m"
+            }
+          ]
+        }
+      ],
+      "caption": "この期間にプレイしたすべてのゲームを、現在の状態でグループ化しています。明るいカバーは今もプレイ中のものです。"
+    }
+  },
+  "taste": {
+    "hero": {
+      "kicker": "今月のあなたの好み",
+      "sentence": "actionとplatformerのゲームが中心で、adventureがそれに続きます。",
+      "tags": [
+        {
+          "label": "Hand-drawn",
+          "color": "#c3aeff"
+        },
+        {
+          "label": "Metroidvania",
+          "color": "#e7a6d8"
+        },
+        {
+          "label": "Mystery",
+          "color": "#7fd4c4"
+        },
+        {
+          "label": "Short and dense",
+          "color": "#8fb3ff"
+        },
+        {
+          "label": "Co-op nights",
+          "color": "#e38fa0"
+        }
+      ],
+      "fan": [
+        {
+          "game": {
+            "appid": "local:zzz",
+            "name": "Zenless Zone Zero"
+          },
+          "slot": "left"
+        },
+        {
+          "game": {
+            "appid": "1030300",
+            "name": "Hollow Knight: Silksong"
+          },
+          "slot": "centre"
+        },
+        {
+          "game": {
+            "appid": "548430",
+            "name": "Deep Rock Galactic"
+          },
+          "slot": "right"
+        }
+      ],
+      "backdrop": {
+        "appid": "1030300",
+        "name": "Hollow Knight: Silksong"
+      }
+    },
+    "genres": {
+      "key": {
+        "value": "36%",
+        "label": "Action"
+      },
+      "note": "Actionが時間の36%を占め、どのジャンルよりも多くなりました。",
+      "tiles": [
+        {
+          "genre": "Action",
+          "hours": 20.4,
+          "hours_label": "20.4h",
+          "share": 0.3589127056270709,
+          "share_label": "36%",
+          "color": "#c3aeff",
+          "top": true,
+          "lead": true,
+          "games": [
+            {
+              "appid": "1030300",
+              "name": "Hollow Knight: Silksong"
+            },
+            {
+              "appid": "local:zzz",
+              "name": "Zenless Zone Zero"
+            },
+            {
+              "appid": "548430",
+              "name": "Deep Rock Galactic"
+            },
+            {
+              "appid": "1145360",
+              "name": "Hades"
+            }
+          ]
+        },
+        {
+          "genre": "Platformer",
+          "hours": 16.445833333333333,
+          "hours_label": "16.4h",
+          "share": 0.28934404597835967,
+          "share_label": "29%",
+          "color": "#e7a6d8",
+          "top": false,
+          "lead": true,
+          "games": [
+            {
+              "appid": "1030300",
+              "name": "Hollow Knight: Silksong"
+            },
+            {
+              "appid": "367520",
+              "name": "Hollow Knight"
+            }
+          ]
+        },
+        {
+          "genre": "Adventure",
+          "hours": 6.434166666666666,
+          "hours_label": "6.4h",
+          "share": 0.11320118464651203,
+          "share_label": "11%",
+          "color": "#7fd4c4",
+          "top": false,
+          "lead": false,
+          "games": [
+            {
+              "appid": "813230",
+              "name": "Animal Well"
+            },
+            {
+              "appid": "553420",
+              "name": "Tunic"
+            }
+          ]
+        },
+        {
+          "genre": "Puzzle",
+          "hours": 3.6883333333333335,
+          "hours_label": "3.7h",
+          "share": 0.06489165176084216,
+          "share_label": "6%",
+          "color": "#8fb3ff",
+          "top": false,
+          "lead": false,
+          "games": [
+            {
+              "appid": "813230",
+              "name": "Animal Well"
+            },
+            {
+              "appid": "1092790",
+              "name": "Inscryption"
+            }
+          ]
+        },
+        {
+          "genre": "Indie",
+          "hours": 3.0508333333333333,
+          "hours_label": "3.1h",
+          "share": 0.05367562970999619,
+          "share_label": "5%",
+          "color": "#e38fa0",
+          "top": false,
+          "lead": false,
+          "games": [
+            {
+              "appid": "553420",
+              "name": "Tunic"
+            },
+            {
+              "appid": "753640",
+              "name": "Outer Wilds"
+            }
+          ]
+        },
+        {
+          "genre": "RPG",
+          "hours": 2.1433333333333335,
+          "hours_label": "2.1h",
+          "share": 0.03770929243761546,
+          "share_label": "4%",
+          "color": "#b98ad8",
+          "top": false,
+          "lead": false,
+          "games": [
+            {
+              "appid": "local:zzz",
+              "name": "Zenless Zone Zero"
+            }
+          ]
+        },
+        {
+          "genre": "Roguelike",
+          "hours": 1.7608333333333333,
+          "hours_label": "1.8h",
+          "share": 0.03097967920710788,
+          "share_label": "3%",
+          "color": "#a09ab8",
+          "top": false,
+          "lead": false,
+          "games": [
+            {
+              "appid": "2379780",
+              "name": "Balatro"
+            },
+            {
+              "appid": "1145360",
+              "name": "Hades"
+            }
+          ]
+        }
+      ],
+      "caption": "今月のSteamジャンル別の時間。タイルの大きさは割合です。2つのジャンルを持つゲームは、時間を半分ずつ各ジャンルに数えます。"
+    },
+    "backlog": {
+      "lead": "持っているけれど未プレイのゲームを、今月にプレイしたものとの相性順に並べています。",
+      "cards": [
+        {
+          "game": {
+            "appid": "814380",
+            "name": "Sekiro: Shadows Die Twice"
+          },
+          "match_pct": 47,
+          "match_label": "一致度47%",
+          "why": "Actionをプレイしているから",
+          "why_color": "#c3aeff"
+        },
+        {
+          "game": {
+            "appid": "1091500",
+            "name": "Cyberpunk 2077"
+          },
+          "match_pct": 40,
+          "match_label": "一致度40%",
+          "why": "Actionをプレイしているから",
+          "why_color": "#c3aeff"
+        },
+        {
+          "game": {
+            "appid": "1245620",
+            "name": "Elden Ring"
+          },
+          "match_pct": 40,
+          "match_label": "一致度40%",
+          "why": "Actionをプレイしているから",
+          "why_color": "#c3aeff"
+        },
+        {
+          "game": {
+            "appid": "1627720",
+            "name": "Lies of P"
+          },
+          "match_pct": 40,
+          "match_label": "一致度40%",
+          "why": "Actionをプレイしているから",
+          "why_color": "#c3aeff"
+        }
+      ]
+    }
+  },
+  "empty": {
+    "games": "まだグラフにするゲームがありません。この期間にMothがプレイを確認すると、このタブが埋まります。",
+    "collection": "Mothが監視を始めてから、ストアに新しいものは現れていません。",
+    "platforms": "比較するストアやデバイスはまだありません。Mothがそこでのプレイを確認すると、このタブが埋まります。",
+    "taste": "好みを読み取るにはプレイがまだ足りません。Mothがプレイするものを把握すると、ジャンルと積みゲーが表示されます。"
+  }
+}

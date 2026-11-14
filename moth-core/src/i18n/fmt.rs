@@ -1,0 +1,99 @@
+use chrono::{Datelike, NaiveDate};
+
+use super::{tr, Lang};
+
+fn separators(lang: Lang) -> (&'static str, &'static str) {
+    match lang {
+        Lang::German | Lang::Spanish | Lang::Portuguese | Lang::Italian | Lang::Dutch | Lang::Turkish | Lang::Danish => (".", ","),
+        Lang::Indonesian | Lang::Vietnamese => (".", ","),
+        Lang::Hungarian | Lang::French | Lang::Polish | Lang::Czech | Lang::Swedish | Lang::Norwegian | Lang::Finnish | Lang::Russian | Lang::Ukrainian | Lang::Serbian | Lang::Latvian | Lang::Estonian => ("\u{202f}", ","),
+        _ => (",", "."),
+    }
+}
+
+pub fn group(lang: Lang, n: i64) -> String {
+    let (sep, _) = separators(lang);
+    let digits = n.unsigned_abs().to_string();
+    let mut out = String::new();
+    for (i, c) in digits.chars().enumerate() {
+        if i > 0 && (digits.len() - i) % 3 == 0 {
+            out.push_str(sep);
+        }
+        out.push(c);
+    }
+    if n < 0 { format!("-{out}") } else { out }
+}
+
+pub fn decimal(lang: Lang, value: f64, places: usize) -> String {
+    let (_, point) = separators(lang);
+    let text = format!("{:.*}", places, value);
+    let (whole, frac) = text.split_once('.').map_or((text.as_str(), None), |(w, f)| (w, Some(f)));
+    let whole: i64 = whole.parse().unwrap_or(0);
+    let negative_zero = value < 0.0 && whole == 0;
+    let mut out = group(lang, whole);
+    if negative_zero {
+        out.insert(0, '-');
+    }
+    if let Some(f) = frac {
+        out.push_str(point);
+        out.push_str(f);
+    }
+    out
+}
+
+const MONTHS: [&str; 12] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const WEEKDAYS: [&str; 7] = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+
+fn in_sentence(lang: Lang, word: String) -> String {
+    if lang == Lang::Finnish {
+        word.to_lowercase()
+    } else {
+        word
+    }
+}
+
+pub fn month_short(lang: Lang, date: NaiveDate) -> String {
+    in_sentence(lang, tr(lang, MONTHS[date.month0() as usize]))
+}
+
+pub fn weekday_short(lang: Lang, date: NaiveDate) -> String {
+    in_sentence(lang, tr(lang, WEEKDAYS[date.weekday().num_days_from_monday() as usize]))
+}
+
+fn cjk(lang: Lang) -> bool {
+    matches!(lang, Lang::Japanese | Lang::Chinese | Lang::Korean)
+}
+
+fn day_month(lang: Lang, date: NaiveDate) -> String {
+    let (d, m) = (date.day(), month_short(lang, date));
+    match lang {
+        Lang::Japanese | Lang::Chinese => format!("{m}{d}\u{65e5}"),
+        Lang::Korean => format!("{m} {d}\u{c77c}"),
+        Lang::Hungarian => format!("{m} {d}."),
+        Lang::German | Lang::Czech | Lang::Danish | Lang::Norwegian | Lang::Finnish | Lang::Serbian | Lang::Latvian | Lang::Estonian => format!("{d}. {m}"),
+        _ => format!("{d} {m}"),
+    }
+}
+
+pub fn day_label(lang: Lang, date: NaiveDate, this_year: i32) -> String {
+    let base = day_month(lang, date);
+    if date.year() == this_year {
+        return base;
+    }
+    let y = date.year();
+    match lang {
+        Lang::Japanese | Lang::Chinese => format!("{y}\u{5e74}{base}"),
+        Lang::Korean => format!("{y}\u{b144} {base}"),
+        Lang::Hungarian => format!("{y}. {base}"),
+        _ => format!("{base} {y}"),
+    }
+}
+
+pub fn day_label_dow(lang: Lang, date: NaiveDate, this_year: i32) -> String {
+    let (w, rest) = (weekday_short(lang, date), day_label(lang, date, this_year));
+    if cjk(lang) {
+        format!("{rest} {w}")
+    } else {
+        format!("{w} {rest}")
+    }
+}

@@ -1,0 +1,430 @@
+{
+  "title": "Sitzung eintragen",
+  "save_label": "Erfassen",
+  "games": [
+    {
+      "appid": "813230",
+      "name": "Animal Well",
+      "default_device": "PC",
+      "devices": [
+        "PC"
+      ]
+    },
+    {
+      "appid": "2379780",
+      "name": "Balatro",
+      "default_device": "PC",
+      "devices": [
+        "PC"
+      ]
+    },
+    {
+      "appid": "1086940",
+      "name": "Baldur's Gate 3",
+      "default_device": "PC",
+      "devices": [
+        "PC"
+      ]
+    },
+    {
+      "appid": "504230",
+      "name": "Celeste",
+      "default_device": "PC",
+      "devices": [
+        "PC"
+      ]
+    },
+    {
+      "appid": "1497440",
+      "name": "Cocoon",
+      "default_device": "PC",
+      "devices": [
+        "PC"
+      ]
+    },
+    {
+      "appid": "1091500",
+      "name": "Cyberpunk 2077",
+      "default_device": "PC",
+      "devices": [
+        "PC"
+      ]
+    },
+    {
+      "appid": "1868140",
+      "name": "Dave the Diver",
+      "default_device": "PC",
+      "devices": [
+        "PC"
+      ]
+    },
+    {
+      "appid": "588650",
+      "name": "Dead Cells",
+      "default_device": "PC",
+      "devices": [
+        "PC"
+      ]
+    },
+    {
+      "appid": "548430",
+      "name": "Deep Rock Galactic",
+      "default_device": "PC",
+      "devices": [
+        "PC"
+      ]
+    },
+    {
+      "appid": "632470",
+      "name": "Disco Elysium",
+      "default_device": "PC",
+      "devices": [
+        "PC"
+      ]
+    },
+    {
+      "appid": "1245620",
+      "name": "Elden Ring",
+      "default_device": "PC",
+      "devices": [
+        "PC"
+      ]
+    },
+    {
+      "appid": "1145360",
+      "name": "Hades",
+      "default_device": "PC",
+      "devices": [
+        "PC"
+      ]
+    },
+    {
+      "appid": "367520",
+      "name": "Hollow Knight",
+      "default_device": "PC",
+      "devices": [
+        "PC"
+      ]
+    },
+    {
+      "appid": "1030300",
+      "name": "Hollow Knight: Silksong",
+      "default_device": "PC",
+      "devices": [
+        "Steam Deck",
+        "PC"
+      ]
+    },
+    {
+      "appid": "1092790",
+      "name": "Inscryption",
+      "default_device": "PC",
+      "devices": [
+        "PC"
+      ]
+    },
+    {
+      "appid": "1627720",
+      "name": "Lies of P",
+      "default_device": "PC",
+      "devices": [
+        "PC"
+      ]
+    },
+    {
+      "appid": "1809540",
+      "name": "Nine Sols",
+      "default_device": "PC",
+      "devices": [
+        "PC"
+      ]
+    },
+    {
+      "appid": "753640",
+      "name": "Outer Wilds",
+      "default_device": "PC",
+      "devices": [
+        "PC"
+      ]
+    },
+    {
+      "appid": "1205520",
+      "name": "Pentiment",
+      "default_device": "PC",
+      "devices": [
+        "PC"
+      ]
+    },
+    {
+      "appid": "653530",
+      "name": "Return of the Obra Dinn",
+      "default_device": "PC",
+      "devices": [
+        "PC"
+      ]
+    },
+    {
+      "appid": "1244090",
+      "name": "Sea of Stars",
+      "default_device": "PC",
+      "devices": [
+        "PC"
+      ]
+    },
+    {
+      "appid": "814380",
+      "name": "Sekiro: Shadows Die Twice",
+      "default_device": "PC",
+      "devices": [
+        "PC"
+      ]
+    },
+    {
+      "appid": "646570",
+      "name": "Slay the Spire",
+      "default_device": "PC",
+      "devices": [
+        "PC"
+      ]
+    },
+    {
+      "appid": "413150",
+      "name": "Stardew Valley",
+      "default_device": "PC",
+      "devices": [
+        "PC"
+      ]
+    },
+    {
+      "appid": "1677770",
+      "name": "The Case of the Golden Idol",
+      "default_device": "PC",
+      "devices": [
+        "PC"
+      ]
+    },
+    {
+      "appid": "292030",
+      "name": "The Witcher 3: Wild Hunt",
+      "default_device": "PC",
+      "devices": [
+        "PC"
+      ]
+    },
+    {
+      "appid": "553420",
+      "name": "Tunic",
+      "default_device": "PC",
+      "devices": [
+        "PC"
+      ]
+    },
+    {
+      "appid": "local:zenless-zone-zero",
+      "name": "Zenless Zone Zero",
+      "default_device": "PC",
+      "devices": [
+        "PC"
+      ]
+    }
+  ],
+  "default_appid": "1030300",
+  "days": [
+    {
+      "date": "2026-09-26",
+      "label": "Heute"
+    },
+    {
+      "date": "2026-09-25",
+      "label": "Gestern"
+    },
+    {
+      "date": "2026-09-24",
+      "label": "Do 24. Sep"
+    },
+    {
+      "date": "2026-09-23",
+      "label": "Mi 23. Sep"
+    },
+    {
+      "date": "2026-09-22",
+      "label": "Di 22. Sep"
+    },
+    {
+      "date": "2026-09-21",
+      "label": "Mo 21. Sep"
+    },
+    {
+      "date": "2026-09-20",
+      "label": "So 20. Sep"
+    },
+    {
+      "date": "2026-09-19",
+      "label": "Sa 19. Sep"
+    },
+    {
+      "date": "2026-09-18",
+      "label": "Fr 18. Sep"
+    },
+    {
+      "date": "2026-09-17",
+      "label": "Do 17. Sep"
+    },
+    {
+      "date": "2026-09-16",
+      "label": "Mi 16. Sep"
+    },
+    {
+      "date": "2026-09-15",
+      "label": "Di 15. Sep"
+    },
+    {
+      "date": "2026-09-14",
+      "label": "Mo 14. Sep"
+    },
+    {
+      "date": "2026-09-13",
+      "label": "So 13. Sep"
+    }
+  ],
+  "earlier_weeks": [
+    {
+      "value": "2026-09-14",
+      "label": "Woche vom 14. Sep"
+    },
+    {
+      "value": "2026-09-07",
+      "label": "Woche vom 7. Sep"
+    },
+    {
+      "value": "2026-08-31",
+      "label": "Woche vom 31. Aug"
+    },
+    {
+      "value": "2026-08-24",
+      "label": "Woche vom 24. Aug"
+    },
+    {
+      "value": "2026-08-17",
+      "label": "Woche vom 17. Aug"
+    },
+    {
+      "value": "2026-08-10",
+      "label": "Woche vom 10. Aug"
+    },
+    {
+      "value": "2026-08-03",
+      "label": "Woche vom 3. Aug"
+    },
+    {
+      "value": "2026-07-27",
+      "label": "Woche vom 27. Jul"
+    }
+  ],
+  "default_day": "2026-09-26",
+  "default_from": "20:14",
+  "default_minutes": 60,
+  "min_minutes": 5,
+  "presets": [
+    {
+      "minutes": 30,
+      "label": "30 min"
+    },
+    {
+      "minutes": 60,
+      "label": "1 h"
+    },
+    {
+      "minutes": 120,
+      "label": "2 h"
+    },
+    {
+      "minutes": 180,
+      "label": "3 h"
+    }
+  ],
+  "stores": [
+    "Manual",
+    "Steam",
+    "GOG",
+    "Xbox",
+    "PlayStation",
+    "HoYoverse"
+  ],
+  "default_store": "Manual",
+  "devices": [
+    {
+      "value": "PC",
+      "icon": "desktop"
+    },
+    {
+      "value": "Steam Deck",
+      "icon": "game-controller"
+    },
+    {
+      "value": "Phone",
+      "icon": "device-mobile"
+    },
+    {
+      "value": "Switch",
+      "icon": "game-controller"
+    },
+    {
+      "value": "Xbox Series X",
+      "icon": "television-simple"
+    },
+    {
+      "value": "PS5",
+      "icon": "television-simple"
+    }
+  ],
+  "kinds": [
+    {
+      "key": "manual",
+      "label": "Gespielt, von Hand erfasst"
+    },
+    {
+      "key": "untracked",
+      "label": "Von Moth verpasstes Spielen"
+    }
+  ],
+  "recent": [
+    "1030300",
+    "1205520",
+    "753640",
+    "1086940",
+    "2379780",
+    "1145360",
+    "588650",
+    "413150"
+  ],
+  "last_log": {
+    "appid": "1030300",
+    "name": "Hollow Knight: Silksong",
+    "device": "Steam Deck",
+    "day": "2026-09-25",
+    "from": "20:14",
+    "minutes": 90,
+    "length_label": "1h 30m",
+    "when_label": "Gestern, 20:14"
+  },
+  "step_minutes": 15,
+  "whens": [
+    {
+      "key": "now",
+      "label": "Jetzt"
+    },
+    {
+      "key": "earlier",
+      "label": "Früher heute"
+    },
+    {
+      "key": "yesterday",
+      "label": "Gestern"
+    },
+    {
+      "key": "pick",
+      "label": "Tag wählen"
+    }
+  ]
+}
