@@ -56,7 +56,7 @@ syn = { version = "2", features = ["full"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
 # Same version GTK already pulls in: lets SIGTERM/SIGHUP/SIGINT close Moth cleanly (Phase 12e).
-glib = "0.18"
+glib = "0.22"
 wayland-client = "0.31"
 wayland-protocols = { version = "0.32", features = ["client", "staging"] }
 x11rb = { version = "0.13", features = ["screensaver"] }
