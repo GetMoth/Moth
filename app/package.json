@@ -24,7 +24,7 @@
     "@fontsource/geist-mono": "5.3.0",
     "@fontsource/instrument-sans": "5.3.0",
     "@fontsource/unbounded": "5.3.0",
-    "@phosphor-icons/web": "2.1.1",
+    "@phosphor-icons/web": "2.1.2",
     "@tauri-apps/api": "2.12.3",
     "qrcode-generator": "^1.4.4",
     "react": "19.3.0",
