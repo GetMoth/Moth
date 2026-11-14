@@ -27,7 +27,7 @@
     "@phosphor-icons/web": "2.1.1",
     "@tauri-apps/api": "2.12.3",
     "qrcode-generator": "^1.4.4",
-    "react": "19.3.0",
+    "react": "19.3.1",
     "react-dom": "19.3.0"
   },
   "devDependencies": {
