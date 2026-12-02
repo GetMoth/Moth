@@ -246,7 +246,7 @@ fn write_export(conn: &Connection, dir: &Path, removed: &RemovedData) -> Result<
 
 fn dump_rows(conn: &Connection, sql: &str) -> Result<Vec<Value>> {
     let mut stmt = conn.prepare(sql)?;
-    let names: Vec<String> = stmt.column_names().into_iter().map(String::from).collect();
+    let names: Vec<String> = stmt.column_names().map(String::from).collect();
     let mut rows = stmt.query([])?;
     let mut out = vec![];
     while let Some(row) = rows.next()? {

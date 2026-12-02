@@ -163,6 +163,7 @@ pub fn running_now() -> Vec<String> {
 /// Refreshes `sys` and runs `forget_finished` against that snapshot, stamped before the refresh as the
 /// watcher does, then `running_now`; for tests.
 #[cfg(test)]
+#[cfg_attr(windows, allow(dead_code))]
 pub(super) fn running(sys: &mut System) -> Vec<String> {
     let at = std::time::Instant::now();
     super::test_support::refreshed(sys);
@@ -297,7 +298,9 @@ mod tests {
         assert!(prefix_names(None).is_empty());
         let _ = std::fs::remove_dir_all(base);
     }
+    #[allow(unused_imports)]
     use moth_core::launch_plan::Program;
+    #[allow(unused_imports)]
     use std::process::Command;
     use crate::launcher::test_support::*;
 

@@ -435,7 +435,7 @@ const CLASH_TABLES: [(&str, &str); 3] = [("exe_paths", "program path"), ("launch
 
 fn row_json(conn: &Connection, table: &str, appid: &str) -> Result<Option<serde_json::Map<String, Value>>> {
     let mut stmt = conn.prepare(&format!("SELECT * FROM {table} WHERE appid = ?1"))?;
-    let names: Vec<String> = stmt.column_names().iter().map(|n| n.to_string()).collect();
+    let names: Vec<String> = stmt.column_names().map(|n| n.to_string()).collect();
     let row = stmt
         .query_row([appid], |r| {
             let mut map = serde_json::Map::new();

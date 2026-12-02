@@ -427,6 +427,7 @@ pub fn open_ludusavi_page() -> IpcResult<()> {
 mod tests {
     use super::*;
     use moth_core::live::{EndReason, LiveSource};
+    #[allow(unused_imports)]
     use moth_core::save_backup::{Failure, Outcome};
 
     fn temp(tag: &str) -> PathBuf {

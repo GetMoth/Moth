@@ -87,7 +87,9 @@ pub fn log_path(data_dir: &Path, appid: &str) -> PathBuf {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[allow(unused_imports)]
     use moth_core::launch_plan::Program;
+    #[allow(unused_imports)]
     use sysinfo::System;
     use crate::launcher::test_support::*;
 

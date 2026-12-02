@@ -44,6 +44,7 @@ pub(super) mod test_support {
         dir
     }
 
+    #[cfg_attr(windows, allow(dead_code))]
     pub(super) fn wait_for(what: &str, mut condition: impl FnMut() -> bool) {
         let deadline = Instant::now() + Duration::from_secs(20);
         while !condition() {
@@ -71,14 +72,17 @@ pub(super) mod test_support {
         started().retain(|s| s.prefix.as_deref() != Some(prefix));
     }
 
+    #[cfg_attr(windows, allow(dead_code))]
     pub(super) fn ended(appid: &str) -> bool {
         !started_appids().contains_key(appid)
     }
 
+    #[cfg_attr(windows, allow(dead_code))]
     pub(super) fn root_exited(appid: &str) -> bool {
         started().iter().any(|s| s.appid == appid && s.root_exited)
     }
 
+    #[cfg_attr(windows, allow(dead_code))]
     pub(super) fn refreshed(sys: &mut System) {
         crate::watch::refresh_processes(sys);
     }
@@ -93,6 +97,7 @@ pub(super) mod test_support {
     }
 
     impl ProcView {
+        #[cfg_attr(windows, allow(dead_code))]
         pub(super) fn clone_view(&self) -> ProcView {
             ProcView { pid: self.pid, parent: self.parent, cmdline: self.cmdline.clone(), marked: self.marked }
         }

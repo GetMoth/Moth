@@ -43,6 +43,7 @@ enum Backend {
     X11(Box<x11::Probe>),
     #[cfg(windows)]
     Windows,
+    #[cfg_attr(windows, allow(dead_code))]
     Unavailable(String),
     #[cfg(test)]
     Fixed(Option<f64>),

@@ -14,6 +14,8 @@ ignore = [
   { id = "RUSTSEC-2026-0370", reason = "zbus_names/zvariant/zvariant_derive unmaintained; transitive via tauri's zbus 5 on Linux (notifications/dialogs), nothing in this repo can bump them" },
   { id = "RUSTSEC-2026-0371", reason = "zbus_names/zvariant/zvariant_derive unmaintained; transitive via tauri's zbus 5 on Linux, nothing in this repo can bump them" },
   { id = "RUSTSEC-2026-0372", reason = "zbus_names/zvariant/zvariant_derive unmaintained; transitive via tauri's zbus 5 on Linux, nothing in this repo can bump them" },
+  { id = "RUSTSEC-2026-0543", reason = "chrono unmaintained with no replacement release; used for dates in moth-core, no known vulnerability, revisit when a maintained successor is chosen" },
+  { id = "RUSTSEC-2026-0620", reason = "curve25519-dalek AVX-512 backend bug; only reachable on nightly or a custom backend cfg, which no Moth build sets; upgrade needs ed25519-dalek 3 and spake2 releases, tracked as a dependency bump" },
 ]
 
 [licenses]

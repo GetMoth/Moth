@@ -206,6 +206,7 @@ fn abandon_start(token: &str, child: &Mutex<Option<std::process::Child>>, error:
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[allow(unused_imports)]
     use crate::launcher::test_support::*;
 
     #[cfg(target_os = "linux")]

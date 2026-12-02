@@ -1,3 +1,4 @@
+#[cfg(not(target_os = "android"))]
 use std::path::Path;
 
 /// Writes to a fresh, randomly named file next to the target and renames it over the target, so a
@@ -88,6 +89,7 @@ fn remove_stale_temps(target: &Path, name: &str) {
 
 #[cfg(test)]
 mod tests {
+    #[allow(unused_imports)]
     use super::*;
 
     #[cfg(all(unix, not(target_os = "android")))]

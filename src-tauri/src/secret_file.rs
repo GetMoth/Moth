@@ -26,6 +26,7 @@ pub fn save_atomically(path: &Path, tmp: &Path, bytes: &[u8]) -> Result<()> {
 
 #[cfg(test)]
 mod tests {
+    #[allow(unused_imports)]
     use super::*;
 
     #[cfg(unix)]
@@ -33,6 +34,7 @@ mod tests {
         std::os::unix::fs::PermissionsExt::mode(&std::fs::metadata(path).unwrap().permissions()) & 0o777
     }
 
+    #[cfg_attr(not(unix), allow(dead_code))]
     fn dir(name: &str) -> std::path::PathBuf {
         let d = std::env::temp_dir().join(format!("moth-secret-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&d);

@@ -16,6 +16,7 @@ use tauri::{Manager, PhysicalPosition, PhysicalSize};
 pub const START_AT_LOGIN_KEY: &str = "start_at_login";
 pub const HIDDEN_FLAG: &str = "--hidden";
 const WINDOW_FILE: &str = "window.json";
+#[cfg_attr(windows, allow(dead_code))]
 const ENTRY_NAME: &str = "moth.desktop";
 
 /// Whether this run was started with `--hidden` (by the login entry).
@@ -23,6 +24,7 @@ pub fn started_hidden() -> bool {
     std::env::args().any(|a| a == HIDDEN_FLAG)
 }
 
+#[cfg_attr(windows, allow(dead_code))]
 fn on_path(name: &str) -> Option<PathBuf> {
     let path = std::env::var_os("PATH")?;
     std::env::split_paths(&path).map(|d| d.join(name)).find(|p| p.is_file())
@@ -39,6 +41,7 @@ pub fn launch_program(appimage: Option<&Path>, on_path: Option<&Path>, current: 
     }
 }
 
+#[cfg_attr(windows, allow(dead_code))]
 fn running_program() -> Result<PathBuf, String> {
     let current = std::env::current_exe().map_err(|e| e.to_string())?;
     let appimage = crate::updates::running_appimage(&current.to_string_lossy()).map(PathBuf::from);
@@ -59,6 +62,7 @@ pub fn launch_agent_plist(program: &Path) -> String {
 /// with a reserved character in double quotes, where `"`, `` ` ``, `$` and `\` take a backslash
 /// (doubled again, as the string level of the file format escapes backslashes first). Line breaks
 /// and other control characters are dropped: they would end the line.
+#[cfg_attr(windows, allow(dead_code))]
 fn exec_quote(arg: &str) -> String {
     let arg: String = arg.chars().filter(|c| !c.is_control() || *c == ' ').collect();
     let plain = |c: char| c.is_ascii_alphanumeric() || "/._-+:@,=".contains(c);
