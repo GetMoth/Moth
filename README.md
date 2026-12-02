@@ -161,6 +161,6 @@ Text in the app follows [`COPY_GUIDE.md`](COPY_GUIDE.md). Before contributing, r
 
 - Code: GPL-3.0 ([`LICENSE`](LICENSE)).
 - The name Moth and the logo aren't covered by the code licence; see [`TRADEMARK.md`](TRADEMARK.md).
-- Third-party licences: [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md).
+- Third-party licences: [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
 - Security problems: report them privately as described in [`SECURITY.md`](SECURITY.md).
 - Contact: mothtracker@gmail.com

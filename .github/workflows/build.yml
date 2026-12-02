@@ -112,9 +112,6 @@ jobs:
       - name: node --test (worker, no dependencies)
         run: node --test
         working-directory: worker
-      - name: node --test (worker-licences, no dependencies)
-        run: node --test
-        working-directory: worker-licences
 
   gate-tests:
     runs-on: ubuntu-latest

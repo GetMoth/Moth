@@ -6,7 +6,7 @@
 // - Rust: `cargo metadata --locked` for moth-core and src-tauri, once per target in deny.toml's
 //   [graph] targets, keeping only normal (non-dev, non-build) dependencies reachable from the crate.
 //   Licence texts come from each crate's source folder in the cargo registry.
-// - npm: production packages in app/package-lock.json (worker/ and worker-licences/ must have no runtime
+// - npm: production packages in app/package-lock.json (worker/ must have no runtime
 //   dependencies; website/ has no package.json). Texts come from app/node_modules (run `npm ci` first).
 // - Assets that no package manifest describes (fonts copied into website/, store logos, Android libraries)
 //   are listed in ASSETS and ANDROID below; keep those lists in step with the tree.
@@ -26,7 +26,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = join(ROOT, "THIRD_PARTY_NOTICES.md");
 const CRATES = ["moth-core", "src-tauri"];
 const NPM_PROJECT = "app";
-const NPM_NO_RUNTIME_DEPS = ["worker", "worker-licences"];
+const NPM_NO_RUNTIME_DEPS = ["worker"];
 
 // SPDX ids whose terms let the code be combined with GPL-3.0 code (FSF list of GPL-compatible licences).
 const GPL3_COMPATIBLE = new Set([
@@ -328,7 +328,7 @@ function build() {
   L.push("");
 
   L.push(`## npm packages (${npm.length})`, "");
-  L.push("Production dependencies of the frontend (`app/`). `worker/` and `worker-licences/` have no runtime dependencies;");
+  L.push("Production dependencies of the frontend (`app/`). `worker/` has no runtime dependencies;");
   L.push("`website/` is static files.", "");
   L.push("| Package | Version | Licence | Source |", "|---|---|---|---|");
   for (const p of npm) L.push(`| ${esc(p.name)} | ${p.version} | ${esc(p.license ?? "none declared")} | ${esc(p.repo)} |`);
