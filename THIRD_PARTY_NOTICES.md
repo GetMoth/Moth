@@ -101,7 +101,7 @@ Normal dependencies of moth-core and src-tauri for the shipped targets (x86_64-u
 | arboard | 3.6.1 | MIT OR Apache-2.0 | src-tauri | https://github.com/1Password/arboard |
 | async-broadcast | 0.7.2 | MIT OR Apache-2.0 | src-tauri | https://github.com/smol-rs/async-broadcast |
 | async-channel | 2.5.0 | Apache-2.0 OR MIT | src-tauri | https://github.com/smol-rs/async-channel |
-| async-executor | 1.14.0 | Apache-2.0 OR MIT | src-tauri | https://github.com/smol-rs/async-executor |
+| async-executor | 1.14.1 | Apache-2.0 OR MIT | src-tauri | https://github.com/smol-rs/async-executor |
 | async-io | 2.6.0 | Apache-2.0 OR MIT | src-tauri | https://github.com/smol-rs/async-io |
 | async-lock | 3.4.2 | Apache-2.0 OR MIT | src-tauri | https://github.com/smol-rs/async-lock |
 | async-process | 2.5.0 | Apache-2.0 OR MIT | src-tauri | https://github.com/smol-rs/async-process |
@@ -147,7 +147,7 @@ Normal dependencies of moth-core and src-tauri for the shipped targets (x86_64-u
 | clipboard-win | 5.4.3 | BSL-1.0 | src-tauri | https://github.com/DoumanAsh/clipboard-win |
 | combine | 4.6.7 | MIT | src-tauri | https://github.com/Marwes/combine |
 | concurrent-queue | 2.5.0 | Apache-2.0 OR MIT | src-tauri | https://github.com/smol-rs/concurrent-queue |
-| cookie | 0.18.2 | MIT OR Apache-2.0 | src-tauri | https://github.com/SergioBenitez/cookie-rs |
+| cookie | 0.18.3 | MIT OR Apache-2.0 | src-tauri | https://github.com/SergioBenitez/cookie-rs |
 | cpufeatures | 0.2.17 | MIT OR Apache-2.0 | moth-core, src-tauri | https://github.com/RustCrypto/utils |
 | cpufeatures | 0.3.0 | MIT OR Apache-2.0 | src-tauri | https://github.com/RustCrypto/utils |
 | crc32fast | 1.5.1 | MIT OR Apache-2.0 | src-tauri | https://github.com/srijs/rust-crc32fast |
@@ -211,7 +211,7 @@ Normal dependencies of moth-core and src-tauri for the shipped targets (x86_64-u
 | fnv | 1.0.7 | Apache-2.0 / MIT | src-tauri | https://github.com/servo/rust-fnv |
 | foldhash | 0.1.5 | Zlib | src-tauri | https://github.com/orlp/foldhash |
 | foldhash | 0.2.0 | Zlib | src-tauri | https://github.com/orlp/foldhash |
-| form_urlencoded | 1.2.2 | MIT OR Apache-2.0 | moth-core, src-tauri | https://github.com/servo/rust-url |
+| form_urlencoded | 1.2.3 | MIT OR Apache-2.0 | moth-core, src-tauri | https://github.com/servo/rust-url |
 | futures-channel | 0.3.34 | MIT OR Apache-2.0 | src-tauri | https://github.com/rust-lang/futures-rs |
 | futures-core | 0.3.34 | MIT OR Apache-2.0 | src-tauri | https://github.com/rust-lang/futures-rs |
 | futures-executor | 0.3.34 | MIT OR Apache-2.0 | src-tauri | https://github.com/rust-lang/futures-rs |
@@ -305,7 +305,7 @@ Normal dependencies of moth-core and src-tauri for the shipped targets (x86_64-u
 | libc | 0.2.191 | MIT OR Apache-2.0 | moth-core | https://github.com/rust-lang/libc |
 | libdbus-sys | 0.2.7 | Apache-2.0/MIT | src-tauri | https://github.com/diwic/dbus-rs |
 | libloading | 0.7.4 | ISC | src-tauri | https://github.com/nagisa/rust_libloading/ |
-| libsqlite3-sys | 0.38.2 | MIT | src-tauri | https://github.com/rusqlite/rusqlite |
+| libsqlite3-sys | 0.39.1 | MIT | src-tauri | https://github.com/rusqlite/rusqlite |
 | linux-raw-sys | 0.12.1 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | src-tauri | https://github.com/sunfishcode/linux-raw-sys |
 | litemap | 0.8.3 | Unicode-3.0 | moth-core, src-tauri | https://github.com/unicode-org/icu4x |
 | lock_api | 0.4.14 | MIT OR Apache-2.0 | src-tauri | https://github.com/Amanieu/parking_lot |
@@ -356,7 +356,7 @@ Normal dependencies of moth-core and src-tauri for the shipped targets (x86_64-u
 | phf_generator | 0.13.1 | MIT | src-tauri | https://github.com/rust-phf/rust-phf |
 | phf_macros | 0.13.1 | MIT | src-tauri | https://github.com/rust-phf/rust-phf |
 | phf_shared | 0.13.1 | MIT | src-tauri | https://github.com/rust-phf/rust-phf |
-| pin-project-lite | 0.2.17 | Apache-2.0 OR MIT | src-tauri | https://github.com/taiki-e/pin-project-lite |
+| pin-project-lite | 0.2.19 | Apache-2.0 OR MIT | src-tauri | https://github.com/taiki-e/pin-project-lite |
 | piper | 0.2.5 | MIT OR Apache-2.0 | src-tauri | https://github.com/smol-rs/piper |
 | plist | 1.10.0 | MIT | src-tauri | https://github.com/ebarnard/rust-plist/ |
 | png | 0.17.16 | MIT OR Apache-2.0 | src-tauri | https://github.com/image-rs/image-png |
@@ -401,7 +401,7 @@ Normal dependencies of moth-core and src-tauri for the shipped targets (x86_64-u
 | rfd | 0.16.0 | MIT | src-tauri | https://github.com/PolyMeilex/rfd |
 | ring | 0.17.14 | Apache-2.0 AND ISC | src-tauri | https://github.com/briansmith/ring |
 | rsqlite-vfs | 0.1.1 | MIT | src-tauri |  |
-| rusqlite | 0.40.2 | MIT | src-tauri | https://github.com/rusqlite/rusqlite |
+| rusqlite | 0.41.1 | MIT | src-tauri | https://github.com/rusqlite/rusqlite |
 | rustc-hash | 2.1.3 | Apache-2.0 OR MIT | src-tauri | https://github.com/rust-lang/rustc-hash |
 | rustix | 1.1.4 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | src-tauri | https://github.com/bytecodealliance/rustix |
 | rustls | 0.23.46 | Apache-2.0 OR ISC OR MIT | src-tauri | https://github.com/rustls/rustls |
@@ -522,7 +522,7 @@ Normal dependencies of moth-core and src-tauri for the shipped targets (x86_64-u
 | unicode-segmentation | 1.13.3 | MIT OR Apache-2.0 | src-tauri | https://github.com/unicode-rs/unicode-segmentation |
 | universal-hash | 0.5.1 | MIT OR Apache-2.0 | moth-core, src-tauri | https://github.com/RustCrypto/traits |
 | untrusted | 0.9.0 | ISC | src-tauri | https://github.com/briansmith/untrusted |
-| url | 2.5.8 | MIT OR Apache-2.0 | moth-core, src-tauri | https://github.com/servo/rust-url |
+| url | 2.5.9 | MIT OR Apache-2.0 | moth-core, src-tauri | https://github.com/servo/rust-url |
 | urlpattern | 0.6.0 | MIT | src-tauri | https://github.com/denoland/rust-urlpattern |
 | utf16_iter | 1.0.5 | Apache-2.0 OR MIT | moth-core, src-tauri | https://github.com/hsivonen/utf16_iter |
 | utf8_iter | 1.0.4 | Apache-2.0 OR MIT | moth-core, src-tauri | https://github.com/hsivonen/utf8_iter |
@@ -663,7 +663,7 @@ Used by:
 - android_logger 0.15.1: Copyright (c) 2016 The android_logger Developers
 - anyhow 1.0.104
 - async-channel 2.5.0
-- async-executor 1.14.0
+- async-executor 1.14.1
 - async-io 2.6.0
 - async-lock 3.4.2
 - async-process 2.5.0
@@ -697,7 +697,7 @@ Used by:
 - chacha20poly1305 0.10.1: Copyright (c) 2019 The RustCrypto Project Developers
 - cipher 0.4.4: Copyright (c) 2016-2020 RustCrypto Developers
 - concurrent-queue 2.5.0
-- cookie 0.18.2: Copyright (c) 2017 Sergio Benitez; Copyright (c) 2014 Alex Crichton
+- cookie 0.18.3: Copyright (c) 2017 Sergio Benitez; Copyright (c) 2014 Alex Crichton
 - cpufeatures 0.2.17: Copyright (c) 2020-2025 The RustCrypto Project Developers
 - cpufeatures 0.3.0: Copyright (c) 2020-2025 The RustCrypto Project Developers
 - crypto-common 0.1.7: Copyright (c) 2021 RustCrypto Developers
@@ -733,7 +733,7 @@ Used by:
 - flate2 1.1.9: Copyright (c) 2014-2026 Alex Crichton
 - flume 0.12.0
 - fnv 1.0.7: Copyright (c) 2017 Contributors
-- form_urlencoded 1.2.2: Copyright (c) 2013-2016 The rust-url developers
+- form_urlencoded 1.2.3: Copyright (c) 2013-2016 The rust-url developers
 - futures-channel 0.3.34: Copyright (c) 2016 Alex Crichton; Copyright (c) 2017 The Tokio Authors
 - futures-core 0.3.34: Copyright (c) 2016 Alex Crichton; Copyright (c) 2017 The Tokio Authors
 - futures-executor 0.3.34: Copyright (c) 2016 Alex Crichton; Copyright (c) 2017 The Tokio Authors
@@ -797,7 +797,7 @@ Used by:
 - libc 0.2.189: Copyright (c) The Rust Project Developers
 - libc 0.2.191: Copyright (c) The Rust Project Developers
 - libdbus-sys 0.2.7: Copyright (c) 2014-2018 David Henningsson <diwic@ubuntu.com> and other contributors
-- libsqlite3-sys 0.38.2: Copyright (c) 2014 The rusqlite developers
+- libsqlite3-sys 0.39.1: Copyright (c) 2014 The rusqlite developers
 - linux-raw-sys 0.12.1
 - lock_api 0.4.14: Copyright (c) 2016 The Rust Project Developers
 - log 0.4.34: Copyright (c) 2014 The Rust Project Developers
@@ -829,7 +829,7 @@ Used by:
 - parking_lot_core 0.9.12: Copyright (c) 2016 The Rust Project Developers
 - percent-encoding 2.3.2: Copyright (c) 2013-2025 The rust-url developers
 - petgraph 0.8.3: Copyright (c) 2015
-- pin-project-lite 0.2.17
+- pin-project-lite 0.2.19
 - piper 0.2.5
 - plist 1.10.0: Copyright (c) 2015 Edward Barnard
 - png 0.17.16: Copyright (c) 2015 nwin
@@ -864,7 +864,7 @@ Used by:
 - regex-syntax 0.8.11: Copyright (c) 2014 The Rust Project Developers
 - reqwest 0.12.28: Copyright (c) 2016-2025 Sean McArthur
 - reqwest 0.13.4: Copyright (c) 2016-2026 Sean McArthur
-- rusqlite 0.40.2: Copyright (c) 2014 The rusqlite developers
+- rusqlite 0.41.1: Copyright (c) 2014 The rusqlite developers
 - rustc-hash 2.1.3
 - rustix 1.1.4
 - rustls 0.23.46: Copyright (c) 2016 Joseph Birr-Pixton <jpixton@gmail.com>
@@ -935,7 +935,7 @@ Used by:
 - unicode-ident 1.0.27
 - unicode-segmentation 1.13.3: Copyright (c) 2015 The Rust Project Developers
 - universal-hash 0.5.1: Copyright (c) 2019-2020 RustCrypto Developers
-- url 2.5.8: Copyright (c) 2013-2025 The rust-url developers
+- url 2.5.9: Copyright (c) 2013-2025 The rust-url developers
 - uuid 1.25.0: Copyright (c) 2014 The Rust Project Developers; Copyright (c) 2018 Ashley Mannix, Christopher Armstrong, Dylan DPC, Hunar Roop Kahlon
 - want 0.3.1: Copyright (c) 2018-2019 Sean McArthur
 - wasm-bindgen 0.2.127: Copyright (c) 2014 Alex Crichton
@@ -1015,7 +1015,7 @@ Used by:
 - aead 0.5.2
 - aes 0.8.4
 - async-channel 2.5.0
-- async-executor 1.14.0
+- async-executor 1.14.1
 - async-io 2.6.0
 - async-lock 3.4.2
 - async-process 2.5.0
@@ -1064,7 +1064,7 @@ Used by:
 - flate2 1.1.9
 - flume 0.12.0
 - fnv 1.0.7
-- form_urlencoded 1.2.2
+- form_urlencoded 1.2.3
 - futures-lite 2.6.1
 - gethostname 1.1.0
 - glob 0.3.4
@@ -1152,7 +1152,7 @@ Used by:
 - tray-icon 0.25.1
 - unicode-segmentation 1.13.3
 - universal-hash 0.5.1
-- url 2.5.8
+- url 2.5.9
 - utf16_iter 1.0.5
 - utf8_iter 1.0.4
 - uuid 1.25.0
@@ -1500,7 +1500,7 @@ Used by:
 - num_enum 0.7.6
 - num_enum_derive 0.7.6
 - num-conv 0.2.2
-- pin-project-lite 0.2.17
+- pin-project-lite 0.2.19
 - proc-macro2 1.0.107
 - quote 1.0.47
 - raw-window-handle 0.6.2
@@ -1730,7 +1730,7 @@ END OF TERMS AND CONDITIONS
 
 Used by:
 
-- cookie 0.18.2: Copyright 2017 Sergio Benitez; Copyright 2014 Alex Chricton
+- cookie 0.18.3: Copyright 2017 Sergio Benitez; Copyright 2014 Alex Chricton
 - deranged 0.5.8: Copyright 2024 Jacob Pratt et al.
 - ed25519 2.2.3: Copyright 2018-2022 RustCrypto Developers
 - futures-channel 0.3.34: Copyright (c) 2016 Alex Crichton; Copyright (c) 2017 The Tokio Authors
