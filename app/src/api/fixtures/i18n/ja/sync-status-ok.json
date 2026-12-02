@@ -1,0 +1,143 @@
+{
+  "status": "ok",
+  "back_label": "設定 · デバイス",
+  "title": "すべてのデバイスが最新です",
+  "sub": "最終同期：2 分前",
+  "progress": null,
+  "sync_now_label": "今すぐ同期",
+  "sync_now_enabled": true,
+  "pair_label": "デバイスをペアリング",
+  "devices_heading": "デバイス",
+  "devices_sub": "ペアリング済みのデバイスは、ライブラリ、プレイ、リストを共有します。",
+  "devices": [
+    {
+      "id": "this",
+      "name": "Mira's PC",
+      "icon": "desktop",
+      "this_device": true,
+      "sub": "Linux · このデバイス",
+      "state": "ok",
+      "chip": {
+        "label": "このデバイス",
+        "tone": "plain"
+      },
+      "link": null,
+      "note": null,
+      "facts": [
+        {
+          "label": "プラットフォーム",
+          "value": "Linux"
+        },
+        {
+          "label": "状態",
+          "value": "このデバイス"
+        }
+      ],
+      "forget": null
+    },
+    {
+      "id": "db",
+      "name": "Mira's phone",
+      "icon": "device-mobile",
+      "this_device": false,
+      "sub": "Android · 同じネットワーク · 最終確認 2 分前",
+      "state": "ok",
+      "chip": {
+        "label": "最新です",
+        "tone": "good"
+      },
+      "link": "ok",
+      "note": null,
+      "facts": [
+        {
+          "label": "プラットフォーム",
+          "value": "Android"
+        },
+        {
+          "label": "最終確認",
+          "value": "2 分前"
+        },
+        {
+          "label": "経由",
+          "value": "同じネットワーク"
+        },
+        {
+          "label": "状態",
+          "value": "最新です"
+        }
+      ],
+      "forget": {
+        "label": "このデバイスの登録を解除",
+        "title": "Mira's phone の登録を解除しますか？",
+        "text": "そのデバイスとの同期を停止します。何も削除されません。",
+        "confirm": "登録を解除",
+        "cancel": "キャンセル"
+      }
+    },
+    {
+      "id": "dc",
+      "name": "Steam Deck",
+      "icon": "game-controller",
+      "this_device": false,
+      "sub": "SteamOS · 同じネットワーク · 最終確認 5 分前",
+      "state": "ok",
+      "chip": {
+        "label": "最新です",
+        "tone": "good"
+      },
+      "link": "ok",
+      "note": null,
+      "facts": [
+        {
+          "label": "プラットフォーム",
+          "value": "SteamOS"
+        },
+        {
+          "label": "最終確認",
+          "value": "5 分前"
+        },
+        {
+          "label": "経由",
+          "value": "同じネットワーク"
+        },
+        {
+          "label": "状態",
+          "value": "最新です"
+        }
+      ],
+      "forget": {
+        "label": "このデバイスの登録を解除",
+        "title": "Steam Deck の登録を解除しますか？",
+        "text": "そのデバイスとの同期を停止します。何も削除されません。",
+        "confirm": "登録を解除",
+        "cancel": "キャンセル"
+      }
+    }
+  ],
+  "decisions": 1,
+  "ways": {
+    "heading": "デバイス同士が見つけ合う仕組み",
+    "sub": "直接、または共有フォルダー経由で行います。サーバーは使いません。",
+    "network": {
+      "title": "同じネットワーク",
+      "sub": "同じ Wi-Fi 上の他のデバイスにある Moth を見つけます。",
+      "on": true,
+      "status": "処理中 · Mira's phone を検出"
+    },
+    "folder": {
+      "title": "共有フォルダー",
+      "on": true,
+      "path": "~/Dropbox/Moth",
+      "change_label": "変更",
+      "status": "処理中 · Steam Deck が最後に 1 時間前 に書き込み",
+      "notice": null,
+      "suggestion": null
+    }
+  },
+  "advanced": {
+    "label": "詳細設定",
+    "code_line": "このデバイスの同期コードの末尾は 00112233 です",
+    "copy_label": "同期コードをコピー"
+  },
+  "offline": null
+}

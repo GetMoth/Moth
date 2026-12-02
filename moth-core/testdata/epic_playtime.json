@@ -1,0 +1,8 @@
+[
+  { "accountId": "fixtureaccount00000000000000001", "artifactId": "GoldenFixtureApp", "totalTime": 5430 },
+  { "accountId": "fixtureaccount00000000000000001", "artifactId": "GoldenFixtureSequel", "totalTime": 14 },
+  { "accountId": "fixtureaccount00000000000000001", "artifactId": "FixtureNotInTheLibrary", "totalTime": 360000 },
+  { "accountId": "fixtureaccount00000000000000002", "artifactId": "GoldenFixtureApp", "totalTime": 99999 },
+  { "accountId": "fixtureaccount00000000000000001", "artifactId": "GoldenFixtureOther", "totalTime": -60 },
+  { "accountId": "fixtureaccount00000000000000001", "artifactId": "GoldenFixtureOther", "totalTime": 120.5 }
+]

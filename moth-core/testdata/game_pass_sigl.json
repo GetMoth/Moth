@@ -1,0 +1,15 @@
+[
+  {
+    "siglId": "cc7fc951-d00f-410e-9e02-5e4628e04163",
+    "title": "Leaving soon",
+    "description": "Play these games before they leave Game Pass.",
+    "requiresShuffling": "False",
+    "imageUrl": "https://store-images.s-microsoft.com/image/apps.12345.example"
+  },
+  { "id": "9NBLGGH4R315" },
+  { "id": "9P4KMR76PLLQ" },
+  { "id": "C2C9S2B1VSDG" },
+  { "id": "9nblggh4r315" },
+  { "id": "not-an-id" },
+  { "title": "an entry without an id" }
+]

@@ -1,0 +1,60 @@
+{
+  "titles": [
+    {
+      "titleId": "PPSA00001_00",
+      "name": "Golden Fixture Odyssey",
+      "localizedName": "Golden Fixture Odyssey",
+      "imageUrl": "https://image.api.playstation.com/vulcan/fixture/00001.png",
+      "localizedImageUrl": "https://image.api.playstation.com/vulcan/fixture/00001.png",
+      "category": "ps5_native_game",
+      "service": "none_purchased",
+      "playCount": 12,
+      "concept": {
+        "id": 10000001,
+        "titleIds": ["PPSA00001_00", "PPSA00002_00"],
+        "name": "Golden Fixture Odyssey",
+        "media": { "audios": [], "videos": [], "images": [] },
+        "genres": ["ACTION"],
+        "localizedName": { "defaultLanguage": "en-US", "metadata": { "en-US": "Golden Fixture Odyssey" } },
+        "country": "US",
+        "language": "en"
+      },
+      "media": { "screenshotUrl": "https://image.api.playstation.com/vulcan/fixture/00001-shot.png" },
+      "firstPlayedDateTime": "2025-10-01T18:00:00.00Z",
+      "lastPlayedDateTime": "2025-11-20T21:00:00.00Z",
+      "playDuration": "PT27H31M10S"
+    },
+    {
+      "titleId": "CUSA00003_00",
+      "name": "Golden Fixture Classic",
+      "imageUrl": "https://image.api.playstation.com/cdn/fixture/00003.png",
+      "category": "ps4_game",
+      "service": "ps_plus",
+      "playCount": 3,
+      "firstPlayedDateTime": "2023-01-02T10:00:00.00Z",
+      "lastPlayedDateTime": "2023-02-02T10:00:00.00Z",
+      "playDuration": "P1DT2H5M"
+    },
+    {
+      "titleId": "PPSA00004_00",
+      "name": "Golden Fixture With A Garbled Duration",
+      "category": "ps5_native_game",
+      "playCount": 1,
+      "lastPlayedDateTime": "2025-11-01T10:00:00.00Z",
+      "playDuration": "about two hours"
+    },
+    {
+      "titleId": "PPSA00005_00",
+      "category": "ps5_native_game",
+      "playDuration": "PT1H"
+    },
+    {
+      "name": "Fixture Row Without A Title Id",
+      "category": "ps5_native_game",
+      "playDuration": "PT1H"
+    }
+  ],
+  "nextOffset": 5,
+  "previousOffset": 0,
+  "totalItemCount": 9
+}

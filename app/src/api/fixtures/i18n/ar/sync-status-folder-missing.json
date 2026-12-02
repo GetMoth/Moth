@@ -1,0 +1,107 @@
+{
+  "status": "folderMissing",
+  "back_label": "الإعدادات · الأجهزة",
+  "title": "مجلد المزامنة مفقود",
+  "sub": "الشبكة نفسها ما زالت تعمل",
+  "progress": null,
+  "sync_now_label": "زامن الآن",
+  "sync_now_enabled": true,
+  "pair_label": "اقتران جهاز",
+  "devices_heading": "الأجهزة",
+  "devices_sub": "الأجهزة المقترنة تتشارك المكتبة واللعب والقوائم.",
+  "devices": [
+    {
+      "id": "this",
+      "name": "Mira's PC",
+      "icon": "desktop",
+      "this_device": true,
+      "sub": "Linux · هذا الجهاز",
+      "state": "ok",
+      "chip": {
+        "label": "هذا الجهاز",
+        "tone": "plain"
+      },
+      "link": null,
+      "note": null,
+      "facts": [
+        {
+          "label": "المنصة",
+          "value": "Linux"
+        },
+        {
+          "label": "الحالة",
+          "value": "هذا الجهاز"
+        }
+      ],
+      "forget": null
+    },
+    {
+      "id": "db",
+      "name": "Mira's phone",
+      "icon": "device-mobile",
+      "this_device": false,
+      "sub": "Android · الشبكة نفسها · شوهد آخر مرة الآن",
+      "state": "ok",
+      "chip": {
+        "label": "محدّث",
+        "tone": "good"
+      },
+      "link": "ok",
+      "note": null,
+      "facts": [
+        {
+          "label": "المنصة",
+          "value": "Android"
+        },
+        {
+          "label": "شوهد آخر مرة",
+          "value": "الآن"
+        },
+        {
+          "label": "الوصول عبر",
+          "value": "الشبكة نفسها"
+        },
+        {
+          "label": "الحالة",
+          "value": "محدّث"
+        }
+      ],
+      "forget": {
+        "label": "انسَ هذا الجهاز",
+        "title": "نسيان Mira's phone؟",
+        "text": "يتوقف عن المزامنة معه. لا يُحذف شيء.",
+        "confirm": "نسيان",
+        "cancel": "إلغاء"
+      }
+    }
+  ],
+  "decisions": 1,
+  "ways": {
+    "heading": "كيف تجد الأجهزة بعضها",
+    "sub": "مباشرةً أو عبر مجلد مشترك. بلا خادم.",
+    "network": {
+      "title": "الشبكة نفسها",
+      "sub": "يجد Moth على الأجهزة الأخرى في شبكة Wi-Fi هذه.",
+      "on": true,
+      "status": "يعمل · عُثر على Mira's phone"
+    },
+    "folder": {
+      "title": "مجلد مشترك",
+      "on": true,
+      "path": "~/Dropbox/Moth",
+      "change_label": "تغيير",
+      "status": "غير موجود",
+      "notice": {
+        "title": "لم يُعثر على مجلد المزامنة",
+        "text": "نُقل المجلد أو القرص غير متصل. أعد توصيله أو اختر المجلد مجددًا."
+      },
+      "suggestion": null
+    }
+  },
+  "advanced": {
+    "label": "متقدم",
+    "code_line": "رمز المزامنة على هذا الجهاز ينتهي بـ 00112233",
+    "copy_label": "نسخ رمز المزامنة"
+  },
+  "offline": null
+}

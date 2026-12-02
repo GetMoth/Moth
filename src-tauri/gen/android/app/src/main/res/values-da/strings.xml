@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The widget's words for the launcher (MothWidget.kt); see src-tauri/README.md "Phone widget and playing line". -->
+<resources>
+    <string name="widget_name">I aften</string>
+    <string name="widget_description">Aftenens valg og ugens timer.</string>
+    <string name="widget_empty">Åbn Moth én gang for at udfylde dette.</string>
+</resources>

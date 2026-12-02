@@ -1,0 +1,12 @@
+{
+  "user": {
+    "id": 1000001,
+    "username": "golden-fixture",
+    "display_name": "Golden Fixture",
+    "url": "https://golden-fixture.itch.io",
+    "cover_url": null,
+    "gamer": true,
+    "developer": false,
+    "press_user": false
+  }
+}

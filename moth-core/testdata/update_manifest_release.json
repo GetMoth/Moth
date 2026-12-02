@@ -1,0 +1,31 @@
+{
+  "version": "1.2.0",
+  "assets": [
+    {
+      "kind": "windows_exe",
+      "url": "https://github.com/GetMoth/Moth/releases/download/v1.2.0/Moth_1.2.0_x64-setup.exe",
+      "sha256": "340d600392818df2413382dc7d8325c360d83ea49a262d31760348484bbc10b5",
+      "size": 7
+    },
+    {
+      "kind": "app_image",
+      "url": "https://github.com/GetMoth/Moth/releases/download/v1.2.0/Moth_1.2.0_amd64.AppImage",
+      "sha256": "8b408ed68dfd56d503752ff2ee2ecb3c0ffa55a26f6fa107bd4444c3943ee6e1",
+      "size": 8
+    },
+    {
+      "kind": "deb",
+      "url": "https://github.com/GetMoth/Moth/releases/download/v1.2.0/Moth_1.2.0_amd64.deb",
+      "sha256": "9cfa1468c93fc18652e34a000f0c6614b0fa18f6f4887477ad9b0d36ca6a7eaa",
+      "size": 3
+    }
+  ],
+  "notes": {
+    "version": "1.2.0",
+    "date": "2026-11-23",
+    "summary": "A test release.",
+    "changes": [
+      "One change."
+    ]
+  }
+}

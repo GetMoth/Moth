@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The widget's words for the launcher (MothWidget.kt); see src-tauri/README.md "Phone widget and playing line". -->
+<resources>
+    <string name="widget_name">Esta noche</string>
+    <string name="widget_description">La elección de esta noche y las horas de esta semana.</string>
+    <string name="widget_empty">Abre Moth una vez para rellenar esto.</string>
+</resources>

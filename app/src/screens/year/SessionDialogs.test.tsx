@@ -1,0 +1,51 @@
+import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import { ApiContext } from "../../api";
+import { fixtureApi } from "../../api/fixture";
+import type { SessionItem } from "../../bindings/SessionItem";
+import { ToastProvider } from "../../components/Toast";
+import { mountPad } from "../../pad/padHarness";
+import { SessionDialog } from "./SessionDialogs";
+
+const ITEM = { id: "s1", appid: "not-in-list", name: "Gone Game", start: "2026-09-24T20:00", end: "2026-09-24T21:30", minutes: 90, time_label: "Thu 20:00", length_label: "1h 30m" } as unknown as SessionItem;
+
+function open(kind: "edit" | "move", item: SessionItem = ITEM) {
+  const change = vi.fn(() => Promise.resolve(true));
+  mountPad(
+    <ApiContext.Provider value={fixtureApi()}>
+      <ToastProvider>
+        <SessionDialog pending={{ kind, item }} change={change} onClose={() => {}} />
+      </ToastProvider>
+    </ApiContext.Provider>,
+    { tv: false },
+  );
+  return change;
+}
+
+describe("edit session", () => {
+  it("keeps Save disabled until a time changes, and ignores seconds on an unchanged value", () => {
+    open("edit", { ...ITEM, start: "2026-09-24T20:00:30" } as SessionItem);
+    const save = screen.getByRole("button", { name: "Save" });
+    expect(save).toBeDisabled();
+    const started = screen.getByLabelText("Started") as HTMLInputElement;
+    fireEvent.change(started, { target: { value: "2026-09-24T20:00" } });
+    expect(save).toBeDisabled();
+    fireEvent.change(started, { target: { value: "2026-09-24T19:45" } });
+    expect(save).toBeEnabled();
+  });
+});
+
+describe("move session", () => {
+  it("shows the session's own game when it is not in the list, and picking another enables Save", async () => {
+    const change = open("move");
+    const select = (await screen.findByLabelText("Game")) as HTMLSelectElement;
+    await waitFor(() => expect(select.options.length).toBeGreaterThan(1));
+    expect(select.value).toBe("not-in-list");
+    expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
+    fireEvent.change(select, { target: { value: select.options[1]!.value } });
+    const save = screen.getByRole("button", { name: "Save" });
+    expect(save).toBeEnabled();
+    fireEvent.click(save);
+    expect(change).toHaveBeenCalledWith({ action: "move", id: "s1", appid: select.options[1]!.value });
+  });
+});

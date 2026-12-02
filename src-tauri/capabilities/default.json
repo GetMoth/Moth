@@ -1,0 +1,16 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "the main window listens for backend events; its commands are the app's own and need no plugin permission",
+  "windows": [
+    "main"
+  ],
+  "permissions": [
+    "core:event:allow-listen",
+    "core:event:allow-unlisten"
+  ],
+  "platforms": [
+    "linux",
+    "windows"
+  ]
+}

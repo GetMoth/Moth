@@ -1,0 +1,20 @@
+{
+  "items": [
+    {
+      "id": "/home/mira/Games/Heroic/Tunic",
+      "name": "Tunic",
+      "title": "رأى Moth أن Tunic يعمل منذ 2 س 5 د. أي لعبة هذه؟",
+      "sub": "وُجد في /home/mira/Games/Heroic/Tunic",
+      "add_label": "إضافة",
+      "ignore_label": "تجاهل"
+    },
+    {
+      "id": "/home/mira/Games/Itch/Unpacking",
+      "name": "Unpacking",
+      "title": "رأى Moth أن Unpacking يعمل منذ 35 د. أي لعبة هذه؟",
+      "sub": "وُجد في /home/mira/Games/Itch/Unpacking",
+      "add_label": "إضافة",
+      "ignore_label": "تجاهل"
+    }
+  ]
+}

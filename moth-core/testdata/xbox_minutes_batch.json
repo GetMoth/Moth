@@ -1,0 +1,50 @@
+{
+  "groups": [],
+  "statlistscollection": [
+    {
+      "arrangebyfield": "xuid",
+      "arrangebyfieldid": "2535400000000001",
+      "stats": [
+        {
+          "groupproperties": {},
+          "xuid": "2535400000000001",
+          "scid": "00000000-0000-0000-0000-00003b9aca01",
+          "titleid": "1000000001",
+          "name": "MinutesPlayed",
+          "type": "Integer",
+          "value": "754",
+          "properties": {}
+        },
+        {
+          "groupproperties": {},
+          "xuid": "2535400000000001",
+          "scid": "00000000-0000-0000-0000-00003b9aca02",
+          "titleid": "1000000002",
+          "name": "MinutesPlayed",
+          "type": "Integer",
+          "value": "61",
+          "properties": {}
+        },
+        {
+          "groupproperties": {},
+          "xuid": "2535400000000001",
+          "scid": "00000000-0000-0000-0000-00003b9aca04",
+          "titleid": "1000000004",
+          "name": "MinutesPlayed",
+          "type": "Integer",
+          "properties": {}
+        },
+        {
+          "groupproperties": {},
+          "xuid": "2535400000000001",
+          "scid": "00000000-0000-0000-0000-00003b9aca01",
+          "titleid": "1000000001",
+          "name": "HoursPlayed",
+          "type": "Integer",
+          "value": "12",
+          "properties": {}
+        }
+      ]
+    }
+  ]
+}

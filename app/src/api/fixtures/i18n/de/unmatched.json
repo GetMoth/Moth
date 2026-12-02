@@ -1,0 +1,20 @@
+{
+  "items": [
+    {
+      "id": "/home/mira/Games/Heroic/Tunic",
+      "name": "Tunic",
+      "title": "Moth hat gesehen, dass Tunic 2 h 5 min lang lief. Welches Spiel ist das?",
+      "sub": "Gefunden in /home/mira/Games/Heroic/Tunic",
+      "add_label": "Hinzufügen",
+      "ignore_label": "Ignorieren"
+    },
+    {
+      "id": "/home/mira/Games/Itch/Unpacking",
+      "name": "Unpacking",
+      "title": "Moth hat gesehen, dass Unpacking 35 min lang lief. Welches Spiel ist das?",
+      "sub": "Gefunden in /home/mira/Games/Itch/Unpacking",
+      "add_label": "Hinzufügen",
+      "ignore_label": "Ignorieren"
+    }
+  ]
+}

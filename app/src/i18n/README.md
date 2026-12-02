@@ -1,0 +1,28 @@
+# Frontend texts
+
+Most words on screen come from Rust views. Some are written in the components: button labels, aria-labels, tooltips and headings. Those go through `t()` so they can be translated.
+
+## Writing a text
+
+- `t("Move earlier")` gives the translation for the chosen language, or the English text when there is none.
+- `t("Move {} earlier", item.name)` fills `{}` slots in order. A translation may number them (`{2} … {1}`) when its word order differs.
+- `tp(n, "{} game", "{} games")` is for text that changes with a count. The count fills the first slot. A translation adds one key per plural category, `"{} games|few"`, `"{} games|many"` and so on, the same as moth-core's `tr_plural`. The category comes from the browser's `Intl.PluralRules`.
+- The English text is the key, so the call must use a string literal. `keys.test.ts` fails on a variable key.
+- Call `t()` while rendering, never at module top level: a module constant would be built before the translations load and stay English.
+- A sentence built from data, like "Everything done by 3 March at 6h a week", belongs in the Rust view, not in `t()`.
+- Names, numbers and dates that come from Rust are already in the right language; don't wrap them.
+- Numbers formatted in TS use `num(n, options)`, the browser's `Intl.NumberFormat` for the chosen language, never `toLocaleString("en-GB")`.
+- Dates formatted in TS (`pad/dates.ts`, the TV clock) keep Moth's own short English forms ("Sun 3 Mar") in English. Other languages get `dateIn(date, options)`, the browser's `Intl.DateTimeFormat`, which knows each language's day and month words and their order. Clocks stay 24-hour `HH:MM`.
+
+## Where the keys and translations live
+
+- `moth-core/src/i18n/ui_keys.json` lists every key. After adding or changing a `t()` text, run `UPDATE_UI_KEYS=1 npx vitest run src/i18n` in `app/`. Without it the keys test fails.
+- Translations are in `moth-core/src/i18n/catalogues/ui/<code>.json`. Rust copy has its own files one folder up, so the two never conflict.
+- Every language must translate every key. `keys.test.ts` fails when a UI catalogue misses one, and moth-core's `every_catalogue_has_every_rust_and_ui_key` fails for Rust and UI keys alike. Machine drafts are fine; they improve from user feedback. Before 2026-12-02 nothing checked this and 13 keys slipped through in every language.
+- At startup `main.tsx` loads `api.uiCopy()`: the entries for the chosen language. Changing the language reloads the app.
+
+## Checking layouts
+
+In `npm run dev`:
+- `?lang=long` stretches every untranslated text by about 40% and adds accents, which shows where longer languages (German, Finnish) will overflow.
+- `?dir=rtl` turns the page right to left.

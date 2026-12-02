@@ -1,0 +1,51 @@
+{
+  "achievements": [
+    {
+      "id": "1",
+      "serviceConfigId": "00000000-0000-0000-0000-00003b9aca01",
+      "name": "First Light",
+      "titleAssociations": [{ "name": "Golden Fixture Quest", "id": 1000000001 }],
+      "progressState": "Achieved",
+      "progression": {
+        "requirements": [],
+        "timeUnlocked": "2025-11-01T20:00:00.0000000Z"
+      },
+      "mediaAssets": [{ "name": "icon", "type": "Icon", "url": "https://images-eds-ssl.xboxlive.com/image?url=fixture1" }],
+      "platforms": ["XboxOne", "WindowsOneCore"],
+      "isSecret": false,
+      "description": "Finished the fixture's first chapter.",
+      "lockedDescription": "Finish the first chapter.",
+      "productId": "00000000-0000-0000-0000-000000000001",
+      "achievementType": "Persistent",
+      "participationType": "Individual",
+      "timeWindow": null,
+      "rewards": [{ "name": null, "description": null, "value": "10", "type": "Gamerscore", "mediaAsset": null, "valueType": "Int" }],
+      "estimatedTime": "00:00:00",
+      "deeplink": null,
+      "isRevoked": false,
+      "rarity": { "currentCategory": "Common", "currentPercentage": 61.2 }
+    },
+    {
+      "id": "2",
+      "serviceConfigId": "00000000-0000-0000-0000-00003b9aca01",
+      "name": "Long Road",
+      "progressState": "NotStarted",
+      "progression": { "requirements": [], "timeUnlocked": "0001-01-01T00:00:00.0000000Z" },
+      "isSecret": false,
+      "description": "Walked the whole road.",
+      "lockedDescription": "Walk the whole road.",
+      "achievementType": "Persistent",
+      "rewards": [{ "value": "50", "type": "Gamerscore" }],
+      "rarity": { "currentCategory": "Rare", "currentPercentage": 4.5 }
+    },
+    {
+      "id": "1",
+      "name": "First Light (repeated row)",
+      "progressState": "Achieved"
+    }
+  ],
+  "pagingInfo": {
+    "continuationToken": "2",
+    "totalRecords": 3
+  }
+}

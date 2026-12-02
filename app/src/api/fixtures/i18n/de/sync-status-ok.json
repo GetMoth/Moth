@@ -1,0 +1,143 @@
+{
+  "status": "ok",
+  "back_label": "Einstellungen · Geräte",
+  "title": "Alle deine Geräte sind auf dem neuesten Stand",
+  "sub": "Zuletzt synchronisiert: Vor 2 Min.",
+  "progress": null,
+  "sync_now_label": "Jetzt synchronisieren",
+  "sync_now_enabled": true,
+  "pair_label": "Gerät koppeln",
+  "devices_heading": "Geräte",
+  "devices_sub": "Gekoppelte Geräte teilen Bibliothek, Spielzeit und Listen.",
+  "devices": [
+    {
+      "id": "this",
+      "name": "Mira's PC",
+      "icon": "desktop",
+      "this_device": true,
+      "sub": "Linux · dieses Gerät",
+      "state": "ok",
+      "chip": {
+        "label": "Dieses Gerät",
+        "tone": "plain"
+      },
+      "link": null,
+      "note": null,
+      "facts": [
+        {
+          "label": "Plattform",
+          "value": "Linux"
+        },
+        {
+          "label": "Status",
+          "value": "Dieses Gerät"
+        }
+      ],
+      "forget": null
+    },
+    {
+      "id": "db",
+      "name": "Mira's phone",
+      "icon": "device-mobile",
+      "this_device": false,
+      "sub": "Android · Gleiches Netzwerk · zuletzt gesehen Vor 2 Min.",
+      "state": "ok",
+      "chip": {
+        "label": "Auf dem neuesten Stand",
+        "tone": "good"
+      },
+      "link": "ok",
+      "note": null,
+      "facts": [
+        {
+          "label": "Plattform",
+          "value": "Android"
+        },
+        {
+          "label": "Zuletzt gesehen",
+          "value": "Vor 2 Min."
+        },
+        {
+          "label": "Erreicht über",
+          "value": "Gleiches Netzwerk"
+        },
+        {
+          "label": "Status",
+          "value": "Auf dem neuesten Stand"
+        }
+      ],
+      "forget": {
+        "label": "Dieses Gerät vergessen",
+        "title": "Mira's phone vergessen?",
+        "text": "Beendet den Sync damit. Nichts wird gelöscht.",
+        "confirm": "Vergessen",
+        "cancel": "Abbrechen"
+      }
+    },
+    {
+      "id": "dc",
+      "name": "Steam Deck",
+      "icon": "game-controller",
+      "this_device": false,
+      "sub": "SteamOS · Gleiches Netzwerk · zuletzt gesehen Vor 5 Min.",
+      "state": "ok",
+      "chip": {
+        "label": "Auf dem neuesten Stand",
+        "tone": "good"
+      },
+      "link": "ok",
+      "note": null,
+      "facts": [
+        {
+          "label": "Plattform",
+          "value": "SteamOS"
+        },
+        {
+          "label": "Zuletzt gesehen",
+          "value": "Vor 5 Min."
+        },
+        {
+          "label": "Erreicht über",
+          "value": "Gleiches Netzwerk"
+        },
+        {
+          "label": "Status",
+          "value": "Auf dem neuesten Stand"
+        }
+      ],
+      "forget": {
+        "label": "Dieses Gerät vergessen",
+        "title": "Steam Deck vergessen?",
+        "text": "Beendet den Sync damit. Nichts wird gelöscht.",
+        "confirm": "Vergessen",
+        "cancel": "Abbrechen"
+      }
+    }
+  ],
+  "decisions": 1,
+  "ways": {
+    "heading": "Wie sich Geräte finden",
+    "sub": "Direkt oder über einen geteilten Ordner. Kein Server.",
+    "network": {
+      "title": "Gleiches Netzwerk",
+      "sub": "Findet Moth auf anderen Geräten in diesem WLAN.",
+      "on": true,
+      "status": "Läuft · Mira's phone gefunden"
+    },
+    "folder": {
+      "title": "Geteilter Ordner",
+      "on": true,
+      "path": "~/Dropbox/Moth",
+      "change_label": "Ändern",
+      "status": "Läuft · Steam Deck schrieb zuletzt Vor 1 Std.",
+      "notice": null,
+      "suggestion": null
+    }
+  },
+  "advanced": {
+    "label": "Erweitert",
+    "code_line": "Der Sync-Code auf diesem Gerät endet auf 00112233",
+    "copy_label": "Sync-Code kopieren"
+  },
+  "offline": null
+}

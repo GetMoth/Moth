@@ -1,0 +1,1 @@
+{"errors":[{"message":"Cannot query field \"ownedGameProducts\" on type \"User\".","locations":[{"line":1,"column":46}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}

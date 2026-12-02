@@ -1,0 +1,15 @@
+{
+  "data": {
+    "me": {
+      "ownedGameProducts": {
+        "next": null,
+        "items": [
+          {
+            "originOfferId": "Origin.OFR.50.0004207",
+            "product": { "name": null, "gameSlug": "mass-effect-legendary-edition", "baseItem": { "gameType": "BASE_GAME", "title": "Mass Effect Legendary Edition" } }
+          }
+        ]
+      }
+    }
+  }
+}

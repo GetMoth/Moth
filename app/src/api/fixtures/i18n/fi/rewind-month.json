@@ -1,0 +1,1328 @@
+{
+  "scope": {
+    "kind": "month",
+    "year": 2026,
+    "month": 8
+  },
+  "title": "Kuukausikatsaus elokuu 2026",
+  "period_label": "elokuu 2026",
+  "chapters": [
+    {
+      "id": 1,
+      "index": 1,
+      "counter": "1 / 13",
+      "label": "Kuukausi",
+      "kicker": "@mira.plays · sinun elokuu",
+      "headline": "52",
+      "background": 1,
+      "body": {
+        "kind": "opening",
+        "hours": 52.0,
+        "hours_label": "52 h",
+        "unit": "tuntia pelaamista, Mira.",
+        "stats": [
+          {
+            "key": "games",
+            "value": 9,
+            "label": "pelattua peliä"
+          },
+          {
+            "key": "days",
+            "value": 19,
+            "label": "päivää"
+          },
+          {
+            "key": "platforms",
+            "value": 2,
+            "label": "alustaa"
+          }
+        ],
+        "marquee": [
+          {
+            "appid": "local:zzz",
+            "name": "Zenless Zone Zero"
+          },
+          {
+            "appid": "548430",
+            "name": "Deep Rock Galactic"
+          },
+          {
+            "appid": "292030",
+            "name": "The Witcher 3: Wild Hunt"
+          },
+          {
+            "appid": "813230",
+            "name": "Animal Well"
+          },
+          {
+            "appid": "1868140",
+            "name": "Dave the Diver"
+          },
+          {
+            "appid": "588650",
+            "name": "Dead Cells"
+          },
+          {
+            "appid": "367520",
+            "name": "Hollow Knight"
+          },
+          {
+            "appid": "753640",
+            "name": "Outer Wilds"
+          },
+          {
+            "appid": "1092790",
+            "name": "Inscryption"
+          }
+        ]
+      }
+    },
+    {
+      "id": 2,
+      "index": 2,
+      "counter": "2 / 13",
+      "label": "Suosituin peli",
+      "kicker": "Suosituin peli",
+      "headline": "Zenless Zone Zero",
+      "background": 2,
+      "body": {
+        "kind": "number_one",
+        "game": {
+          "appid": "local:zzz",
+          "name": "Zenless Zone Zero"
+        },
+        "hours_label": "34.9h",
+        "share_label": "67 % kuukaudestasi"
+      }
+    },
+    {
+      "id": 3,
+      "index": 3,
+      "counter": "3 / 13",
+      "label": "Kolme parasta",
+      "kicker": "Kolme parasta",
+      "headline": "Kolme parasta",
+      "background": 3,
+      "body": {
+        "kind": "podium",
+        "games": [
+          {
+            "rank": 1,
+            "game": {
+              "appid": "local:zzz",
+              "name": "Zenless Zone Zero"
+            },
+            "hours_label": "34.9h",
+            "share_label": "67%"
+          },
+          {
+            "rank": 2,
+            "game": {
+              "appid": "548430",
+              "name": "Deep Rock Galactic"
+            },
+            "hours_label": "4.7h",
+            "share_label": "9%"
+          },
+          {
+            "rank": 3,
+            "game": {
+              "appid": "292030",
+              "name": "The Witcher 3: Wild Hunt"
+            },
+            "hours_label": "3.5h",
+            "share_label": "7%"
+          }
+        ],
+        "line": "43.1 tuntia yhteensä, 82 % kokonaismäärästä"
+      }
+    },
+    {
+      "id": 5,
+      "index": 4,
+      "counter": "4 / 13",
+      "label": "Suurin päivä",
+      "kicker": "Suurin päivä",
+      "headline": "4.6h yhdessä päivässä",
+      "background": 5,
+      "body": {
+        "kind": "night",
+        "date_label": "la 15. elo",
+        "duration_label": "4h 38m",
+        "span_label": "08:23 – 23:30",
+        "main": {
+          "appid": "292030",
+          "name": "The Witcher 3: Wild Hunt"
+        },
+        "sessions": [
+          {
+            "cover": {
+              "appid": "local:zzz",
+              "name": "Zenless Zone Zero"
+            },
+            "start": "08:23",
+            "end": "08:48",
+            "minutes": 25.3,
+            "hours_label": "25m"
+          },
+          {
+            "cover": {
+              "appid": "292030",
+              "name": "The Witcher 3: Wild Hunt"
+            },
+            "start": "20:30",
+            "end": "22:58",
+            "minutes": 148.0,
+            "hours_label": "2.5h"
+          },
+          {
+            "cover": {
+              "appid": "813230",
+              "name": "Animal Well"
+            },
+            "start": "21:45",
+            "end": "23:30",
+            "minutes": 105.0,
+            "hours_label": "1.8h"
+          }
+        ]
+      }
+    },
+    {
+      "id": 6,
+      "index": 5,
+      "counter": "5 / 13",
+      "label": "Kohokohdat",
+      "kicker": "Kohokohdat",
+      "headline": "Kuukauden kohokohdat",
+      "background": 6,
+      "body": {
+        "kind": "moments",
+        "items": [
+          {
+            "date": "2026-08-01",
+            "date_label": "1. elo",
+            "text": "Ensimmäinen sessiosi tässä kuussa: Zenless Zone Zero."
+          },
+          {
+            "date": "2026-08-06",
+            "date_label": "6. elo",
+            "text": "Ylitti 10 tuntia."
+          },
+          {
+            "date": "2026-08-14",
+            "date_label": "14. elo",
+            "text": "Ylitti 25 tuntia."
+          },
+          {
+            "date": "2026-08-15",
+            "date_label": "15. elo",
+            "text": "Suurin päiväsi: 4.6h."
+          },
+          {
+            "date": "2026-08-17",
+            "date_label": "17. elo",
+            "text": "Pisin sessiosi: 3.4h pelissä Deep Rock Galactic."
+          },
+          {
+            "date": "2026-08-29",
+            "date_label": "29. elo",
+            "text": "Ylitti 50 tuntia."
+          }
+        ],
+        "count_label": "6 hetkeä"
+      }
+    },
+    {
+      "id": 7,
+      "index": 6,
+      "counter": "6 / 13",
+      "label": "Milloin pelaat",
+      "kicker": "Milloin pelaat",
+      "headline": "Pelaat eniten klo 22:00",
+      "background": 7,
+      "body": {
+        "kind": "rhythm",
+        "peak_label": "22:00",
+        "hours": [
+          {
+            "hour": 0,
+            "fraction": 0.19053808162204317,
+            "peak": false,
+            "tip": "00:00 · 2.4h"
+          },
+          {
+            "hour": 1,
+            "fraction": 0.034312451260722646,
+            "peak": false,
+            "tip": "01:00 · 26m"
+          },
+          {
+            "hour": 2,
+            "fraction": 0.0,
+            "peak": false,
+            "tip": "02:00 · 0h"
+          },
+          {
+            "hour": 3,
+            "fraction": 0.0,
+            "peak": false,
+            "tip": "03:00 · 0h"
+          },
+          {
+            "hour": 4,
+            "fraction": 0.0,
+            "peak": false,
+            "tip": "04:00 · 0h"
+          },
+          {
+            "hour": 5,
+            "fraction": 0.0,
+            "peak": false,
+            "tip": "05:00 · 0h"
+          },
+          {
+            "hour": 6,
+            "fraction": 0.0,
+            "peak": false,
+            "tip": "06:00 · 0h"
+          },
+          {
+            "hour": 7,
+            "fraction": 0.0,
+            "peak": false,
+            "tip": "07:00 · 0h"
+          },
+          {
+            "hour": 8,
+            "fraction": 0.3943332466857292,
+            "peak": false,
+            "tip": "08:00 · 5.1h"
+          },
+          {
+            "hour": 9,
+            "fraction": 0.0,
+            "peak": false,
+            "tip": "09:00 · 0h"
+          },
+          {
+            "hour": 10,
+            "fraction": 0.0,
+            "peak": false,
+            "tip": "10:00 · 0h"
+          },
+          {
+            "hour": 11,
+            "fraction": 0.0,
+            "peak": false,
+            "tip": "11:00 · 0h"
+          },
+          {
+            "hour": 12,
+            "fraction": 0.0,
+            "peak": false,
+            "tip": "12:00 · 0h"
+          },
+          {
+            "hour": 13,
+            "fraction": 0.028593709383935538,
+            "peak": false,
+            "tip": "13:00 · 22m"
+          },
+          {
+            "hour": 14,
+            "fraction": 0.1849493111515467,
+            "peak": false,
+            "tip": "14:00 · 2.4h"
+          },
+          {
+            "hour": 15,
+            "fraction": 0.1950870808422147,
+            "peak": false,
+            "tip": "15:00 · 2.5h"
+          },
+          {
+            "hour": 16,
+            "fraction": 0.1286716922277099,
+            "peak": false,
+            "tip": "16:00 · 1.7h"
+          },
+          {
+            "hour": 17,
+            "fraction": 0.1559656875487393,
+            "peak": false,
+            "tip": "17:00 · 2h"
+          },
+          {
+            "hour": 18,
+            "fraction": 0.09149987002859372,
+            "peak": false,
+            "tip": "18:00 · 1.2h"
+          },
+          {
+            "hour": 19,
+            "fraction": 0.10163763971926176,
+            "peak": false,
+            "tip": "19:00 · 1.3h"
+          },
+          {
+            "hour": 20,
+            "fraction": 0.3704185079282558,
+            "peak": false,
+            "tip": "20:00 · 4.8h"
+          },
+          {
+            "hour": 21,
+            "fraction": 0.6022874967507148,
+            "peak": false,
+            "tip": "21:00 · 7.7h"
+          },
+          {
+            "hour": 22,
+            "fraction": 1.0,
+            "peak": true,
+            "tip": "22:00 · 12.8h"
+          },
+          {
+            "hour": 23,
+            "fraction": 0.6081362100337927,
+            "peak": false,
+            "tip": "23:00 · 7.8h"
+          }
+        ],
+        "week": [
+          {
+            "label": "Ma",
+            "hours_label": "2.1h",
+            "size_px": 101,
+            "scale": 0.8681534279879716,
+            "fraction": 0.7537,
+            "weekend": false,
+            "best": false,
+            "tip": "Maanantai · 2.1h keskimäärin"
+          },
+          {
+            "label": "Ti",
+            "hours_label": "2.7h",
+            "size_px": 111,
+            "scale": 0.9917618453474765,
+            "fraction": 0.9836,
+            "weekend": false,
+            "best": false,
+            "tip": "Tiistai · 2.7h keskimäärin"
+          },
+          {
+            "label": "Ke",
+            "hours_label": "0h",
+            "size_px": 28,
+            "scale": 0.0,
+            "fraction": 0.0,
+            "weekend": false,
+            "best": false,
+            "tip": "Keskiviikko · 0h keskimäärin"
+          },
+          {
+            "label": "To",
+            "hours_label": "42m",
+            "size_px": 71,
+            "scale": 0.5082580219815769,
+            "fraction": 0.2583,
+            "weekend": false,
+            "best": false,
+            "tip": "Torstai · 42m keskimäärin"
+          },
+          {
+            "label": "Pe",
+            "hours_label": "1.3h",
+            "size_px": 87,
+            "scale": 0.6989945549321639,
+            "fraction": 0.4886,
+            "weekend": false,
+            "best": false,
+            "tip": "Perjantai · 1.3h keskimäärin"
+          },
+          {
+            "label": "La",
+            "hours_label": "2.7h",
+            "size_px": 112,
+            "scale": 1.0,
+            "fraction": 1.0,
+            "weekend": true,
+            "best": true,
+            "tip": "Lauantai · 2.7h keskimäärin"
+          },
+          {
+            "label": "Su",
+            "hours_label": "1.9h",
+            "size_px": 98,
+            "scale": 0.8352079277296125,
+            "fraction": 0.6976,
+            "weekend": true,
+            "best": false,
+            "tip": "Sunnuntai · 1.9h keskimäärin"
+          }
+        ],
+        "top_night": "La",
+        "line": [
+          {
+            "text": "60%",
+            "mono": true
+          },
+          {
+            "text": " tunneistasi kertyi klo 21:n jälkeen. Yleensä ",
+            "mono": false
+          },
+          {
+            "text": "1.3h",
+            "mono": true
+          },
+          {
+            "text": " kerrallaan.",
+            "mono": false
+          }
+        ],
+        "streak": [
+          {
+            "text": "Pisin putkesi oli ",
+            "mono": false
+          },
+          {
+            "text": "4",
+            "mono": true
+          },
+          {
+            "text": " päivää peräkkäin, ",
+            "mono": false
+          },
+          {
+            "text": "22. elo",
+            "mono": true
+          },
+          {
+            "text": "–",
+            "mono": false
+          },
+          {
+            "text": "25. elo",
+            "mono": true
+          },
+          {
+            "text": ".",
+            "mono": false
+          }
+        ]
+      }
+    },
+    {
+      "id": 8,
+      "index": 7,
+      "counter": "7 / 13",
+      "label": "Laitteet",
+      "kicker": "Laitteet",
+      "headline": "47.3h laitteella PC",
+      "background": 8,
+      "body": {
+        "kind": "devices",
+        "rows": [
+          {
+            "name": "PC",
+            "icon": "desktop",
+            "logo": "pc",
+            "color": "#c3aeff",
+            "hours": 47.345000000000006,
+            "hours_label": "47.3h",
+            "top_game": {
+              "appid": "local:zzz",
+              "name": "Zenless Zone Zero"
+            },
+            "top_game_hours_label": "29.9h",
+            "source_label": "Tallennettu",
+            "share_label": "90%",
+            "fraction": 1.0,
+            "detail": "47.3h · 1.9h sessiota kohden",
+            "top": true
+          },
+          {
+            "name": "Phone",
+            "icon": "device-mobile",
+            "logo": "android",
+            "color": "#ebe4ff",
+            "hours": 5.0566666666666675,
+            "hours_label": "5.1h",
+            "top_game": {
+              "appid": "local:zzz",
+              "name": "Zenless Zone Zero"
+            },
+            "top_game_hours_label": "5.1h",
+            "source_label": "Tallennettu",
+            "share_label": "10%",
+            "fraction": 0.10680466082303658,
+            "detail": "5.1h · 20m sessiota kohden",
+            "top": false
+          }
+        ],
+        "line": "Lyhyet sessiot laitteella Phone, noin 20m kukin.",
+        "store_strip": [
+          {
+            "key": "local",
+            "name": "Other",
+            "logo": "generic",
+            "color": "#857f9d",
+            "hours": 34.934999999999995,
+            "hours_label": "34.9h",
+            "owned_games": 1
+          },
+          {
+            "key": "steam",
+            "name": "Steam",
+            "logo": "steam",
+            "color": "#c3aeff",
+            "hours": 9.548333333333334,
+            "hours_label": "9.5h",
+            "owned_games": 16
+          },
+          {
+            "key": "gog",
+            "name": "GOG",
+            "logo": "gog",
+            "color": "#e7a6d8",
+            "hours": 6.171666666666667,
+            "hours_label": "6.2h",
+            "owned_games": 3
+          },
+          {
+            "key": "epic",
+            "name": "Epic",
+            "logo": "epic",
+            "color": "#8fb3ff",
+            "hours": 1.7466666666666666,
+            "hours_label": "1.7h",
+            "owned_games": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": 9,
+      "index": 8,
+      "counter": "8 / 13",
+      "label": "Pelirästi",
+      "kicker": "Pelirästi",
+      "headline": "1 peli lisätty",
+      "background": 9,
+      "body": {
+        "kind": "shelf",
+        "added_label": "Lisätty: elokuu",
+        "owned_label": "Jo omistettu",
+        "rows": [
+          {
+            "key": "going",
+            "label": "Yhä käynnissä",
+            "added": {
+              "count": 0,
+              "covers": [],
+              "lit": false
+            },
+            "owned": {
+              "count": 4,
+              "covers": [
+                {
+                  "cover": {
+                    "appid": "548430",
+                    "name": "Deep Rock Galactic"
+                  },
+                  "note": null
+                },
+                {
+                  "cover": {
+                    "appid": "292030",
+                    "name": "The Witcher 3: Wild Hunt"
+                  },
+                  "note": null
+                },
+                {
+                  "cover": {
+                    "appid": "588650",
+                    "name": "Dead Cells"
+                  },
+                  "note": null
+                }
+              ],
+              "lit": false
+            }
+          },
+          {
+            "key": "finished",
+            "label": "Läpäisty",
+            "added": {
+              "count": 0,
+              "covers": [],
+              "lit": false
+            },
+            "owned": {
+              "count": 0,
+              "covers": [],
+              "lit": false
+            }
+          },
+          {
+            "key": "not_started",
+            "label": "Aloittamatta",
+            "added": {
+              "count": 1,
+              "covers": [
+                {
+                  "cover": {
+                    "appid": "814380",
+                    "name": "Sekiro: Shadows Die Twice"
+                  },
+                  "note": null
+                }
+              ],
+              "lit": false
+            },
+            "owned": {
+              "count": 0,
+              "covers": [],
+              "lit": false
+            }
+          }
+        ],
+        "line": "1 peli lisätty tässä kuussa.",
+        "note": "Lisätty tarkoittaa, että Moth löysi pelin ensimmäisen kerran kaupan uudelleenhaussa. Julkaisuvuodet tulevat kaupasta."
+      }
+    },
+    {
+      "id": 11,
+      "index": 9,
+      "counter": "9 / 13",
+      "label": "Saavutukset",
+      "kicker": "Saavutukset",
+      "headline": "1 peli 100 %:ssa",
+      "background": 11,
+      "body": {
+        "kind": "achievements",
+        "unlocked": 0,
+        "perfect": 1,
+        "line": "Lasketaan päiviltä, jolloin Moth tarkisti, joten joitakin voi puuttua.",
+        "games": [
+          {
+            "game": {
+              "appid": "367520",
+              "name": "Hollow Knight"
+            },
+            "line": "100%",
+            "tally": "63/63",
+            "fraction": 1.0
+          }
+        ]
+      }
+    },
+    {
+      "id": 14,
+      "index": 10,
+      "counter": "10 / 13",
+      "label": "Tittelit",
+      "kicker": "Tittelit",
+      "headline": "Sait tässä kuussa 3 titteliä",
+      "background": 14,
+      "body": {
+        "kind": "titles",
+        "lead": {
+          "key": "night_owl",
+          "name": "Yökukkuja",
+          "why": "60 % tunneistasi klo 21:n jälkeen",
+          "category": "Rituaali",
+          "icon": "moon-stars",
+          "color": "#c3aeff",
+          "cover": {
+            "appid": "local:zzz",
+            "name": "Zenless Zone Zero"
+          },
+          "figure": "60%"
+        },
+        "list": [
+          {
+            "key": "devoted",
+            "name": "Omistautunut",
+            "why": "Zenless Zone Zero vei 67 % vuodestasi",
+            "category": "Uskollisuus",
+            "icon": "heart",
+            "color": "#f0b8e4",
+            "cover": {
+              "appid": "local:zzz",
+              "name": "Zenless Zone Zero"
+            },
+            "figure": "67%"
+          },
+          {
+            "key": "explorer",
+            "name": "Tutkija",
+            "why": "10 lajityyppiä tänä vuonna",
+            "category": "Uteliaisuus",
+            "icon": "compass",
+            "color": "#b98ad8",
+            "cover": null,
+            "figure": "10 lajityyppiä"
+          }
+        ],
+        "count_label": "1 / 3"
+      }
+    },
+    {
+      "id": 15,
+      "index": 11,
+      "counter": "11 / 13",
+      "label": "Mitä on tulossa",
+      "kicker": "Mitä on tulossa",
+      "headline": "Seuraava jonossa",
+      "background": 15,
+      "body": {
+        "kind": "up_next",
+        "items": [
+          {
+            "position": 1,
+            "game": {
+              "appid": "1030300",
+              "name": "Hollow Knight: Silksong"
+            },
+            "when": "You'll likely finish around 2 Oct",
+            "est_date_label": "~2 Oct",
+            "hours_left_label": "~10.3h jäljellä",
+            "nearest": false
+          },
+          {
+            "position": 2,
+            "game": {
+              "appid": "1205520",
+              "name": "Pentiment"
+            },
+            "when": "You'll likely finish around 2 Oct",
+            "est_date_label": "~2 Oct",
+            "hours_left_label": "~11.8h jäljellä",
+            "nearest": false
+          },
+          {
+            "position": 3,
+            "game": {
+              "appid": "632470",
+              "name": "Disco Elysium"
+            },
+            "when": "You'll likely finish around 8 Oct",
+            "est_date_label": "~8 Oct",
+            "hours_left_label": "~24h jäljellä",
+            "nearest": false
+          },
+          {
+            "position": 4,
+            "game": {
+              "appid": "753640",
+              "name": "Outer Wilds"
+            },
+            "when": "You'll likely finish around 1 Oct",
+            "est_date_label": "~1 Oct",
+            "hours_left_label": "~8.5h jäljellä",
+            "nearest": true
+          }
+        ],
+        "cta": "Avaa Suunnitelma"
+      }
+    },
+    {
+      "id": 16,
+      "index": 12,
+      "counter": "12 / 13",
+      "label": "Jaa",
+      "kicker": "Jaa kuukautesi",
+      "headline": "Muokkaa korttiasi ja jaa se",
+      "background": 16,
+      "body": {
+        "kind": "share",
+        "name": "Mira",
+        "handle": "mira.plays",
+        "period_label": "elokuu 2026",
+        "note": "Vain Asetuksissa valitsemasi näkyy.",
+        "default_lead": "hours",
+        "leads": [
+          {
+            "key": "hours",
+            "label": "Tunnit",
+            "kicker": "pelattuja tunteja",
+            "big": "52",
+            "sub": "9 pelissä",
+            "stats": [
+              {
+                "value": "9",
+                "label": "pelit"
+              },
+              {
+                "value": "19",
+                "label": "päivää"
+              },
+              {
+                "value": "1",
+                "label": "lisätty"
+              },
+              {
+                "value": "22:00",
+                "label": "huipputunti"
+              },
+              {
+                "value": "4",
+                "label": "päivän putki"
+              },
+              {
+                "value": "40",
+                "label": "sessions"
+              }
+            ],
+            "footer": "Keräilijä · Action"
+          },
+          {
+            "key": "game",
+            "label": "Suosituin peli",
+            "kicker": "kuukauden pelini",
+            "big": "Zenless Zone Zero",
+            "sub": "34.9h yhteensä",
+            "stats": [
+              {
+                "value": "52.4h",
+                "label": "pelattu"
+              },
+              {
+                "value": "9",
+                "label": "pelit"
+              },
+              {
+                "value": "19",
+                "label": "päivää"
+              },
+              {
+                "value": "1",
+                "label": "lisätty"
+              },
+              {
+                "value": "22:00",
+                "label": "huipputunti"
+              },
+              {
+                "value": "4",
+                "label": "päivän putki"
+              }
+            ],
+            "footer": "Keräilijä · Action"
+          },
+          {
+            "key": "title",
+            "label": "Titteli",
+            "kicker": "kuukauden titteli",
+            "big": "Yökukkuja",
+            "sub": "60 % tunneistasi klo 21:n jälkeen",
+            "stats": [
+              {
+                "value": "52.4h",
+                "label": "pelattu"
+              },
+              {
+                "value": "9",
+                "label": "pelit"
+              },
+              {
+                "value": "19",
+                "label": "päivää"
+              },
+              {
+                "value": "1",
+                "label": "lisätty"
+              },
+              {
+                "value": "22:00",
+                "label": "huipputunti"
+              },
+              {
+                "value": "4",
+                "label": "päivän putki"
+              }
+            ],
+            "footer": "Keräilijä · Action"
+          },
+          {
+            "key": "type",
+            "label": "Pelityyppi",
+            "kicker": "tässä kuussa olin",
+            "big": "Keräilijä",
+            "sub": "52.4h pelattu",
+            "stats": [
+              {
+                "value": "52.4h",
+                "label": "pelattu"
+              },
+              {
+                "value": "9",
+                "label": "pelit"
+              },
+              {
+                "value": "19",
+                "label": "päivää"
+              },
+              {
+                "value": "1",
+                "label": "lisätty"
+              },
+              {
+                "value": "22:00",
+                "label": "huipputunti"
+              },
+              {
+                "value": "4",
+                "label": "päivän putki"
+              }
+            ],
+            "footer": "Enimmäkseen action"
+          }
+        ],
+        "mosaic": [
+          {
+            "appid": "local:zzz",
+            "name": "Zenless Zone Zero"
+          },
+          {
+            "appid": "548430",
+            "name": "Deep Rock Galactic"
+          },
+          {
+            "appid": "292030",
+            "name": "The Witcher 3: Wild Hunt"
+          },
+          {
+            "appid": "813230",
+            "name": "Animal Well"
+          },
+          {
+            "appid": "1868140",
+            "name": "Dave the Diver"
+          },
+          {
+            "appid": "588650",
+            "name": "Dead Cells"
+          },
+          {
+            "appid": "367520",
+            "name": "Hollow Knight"
+          },
+          {
+            "appid": "753640",
+            "name": "Outer Wilds"
+          },
+          {
+            "appid": "1092790",
+            "name": "Inscryption"
+          }
+        ],
+        "covers_allowed": true,
+        "show_nudge": true,
+        "nudge": [
+          {
+            "text": "Moth tallensi ",
+            "mono": false
+          },
+          {
+            "text": "52 h",
+            "mono": true
+          },
+          {
+            "text": " pelaamista tässä kuussa. Voit tukea Mothia.",
+            "mono": false
+          }
+        ],
+        "nudge_cta": "Tue Mothia"
+      }
+    },
+    {
+      "id": 17,
+      "index": 13,
+      "counter": "13 / 13",
+      "label": "Loppu",
+      "kicker": "Loppu",
+      "headline": "Se oli kuukautesi",
+      "background": 17,
+      "body": {
+        "kind": "end",
+        "covers": [
+          {
+            "appid": "local:zzz",
+            "name": "Zenless Zone Zero"
+          },
+          {
+            "appid": "548430",
+            "name": "Deep Rock Galactic"
+          },
+          {
+            "appid": "292030",
+            "name": "The Witcher 3: Wild Hunt"
+          },
+          {
+            "appid": "813230",
+            "name": "Animal Well"
+          },
+          {
+            "appid": "1868140",
+            "name": "Dave the Diver"
+          },
+          {
+            "appid": "588650",
+            "name": "Dead Cells"
+          },
+          {
+            "appid": "367520",
+            "name": "Hollow Knight"
+          },
+          {
+            "appid": "753640",
+            "name": "Outer Wilds"
+          },
+          {
+            "appid": "1092790",
+            "name": "Inscryption"
+          }
+        ],
+        "tagline": "Katsauksen loppu.",
+        "farewell": "Seuraava katsaus tulee ensi kuussa.",
+        "watch_again": "Pelaa uudelleen",
+        "back": "Takaisin Mothiin"
+      }
+    }
+  ],
+  "content_chapters": 10,
+  "playable": true,
+  "action_label": "Toista tämän kuun katsaus",
+  "copy": {
+    "scroll_cue": "Vieritä aloittaaksesi",
+    "hours_axis": [
+      "00:00",
+      "06:00",
+      "12:00",
+      "18:00",
+      "24:00"
+    ],
+    "play": "Toista katsaus",
+    "pause": "Keskeytä",
+    "previous": "Edellinen osio",
+    "next": "Seuraava osio",
+    "close": "Sulje katsaus",
+    "close_title": "Sulje (Esc)",
+    "share": {
+      "look": "Ulkoasu",
+      "looks": [
+        {
+          "key": "dusk",
+          "label": "Hämärä"
+        },
+        {
+          "key": "ember",
+          "label": "Hiillos"
+        },
+        {
+          "key": "aurora",
+          "label": "Aurora"
+        }
+      ],
+      "theme_looks": [
+        {
+          "theme": "void",
+          "looks": [
+            {
+              "key": "dusk",
+              "label": "Tähtivalo"
+            },
+            {
+              "key": "ember",
+              "label": "Punainen jättiläinen"
+            },
+            {
+              "key": "aurora",
+              "label": "Valkoinen kääpiö"
+            }
+          ]
+        },
+        {
+          "theme": "arctic",
+          "looks": [
+            {
+              "key": "dusk",
+              "label": "Jäätikkö"
+            },
+            {
+              "key": "ember",
+              "label": "Hämärä"
+            },
+            {
+              "key": "aurora",
+              "label": "Aurora"
+            }
+          ]
+        },
+        {
+          "theme": "sweetheart",
+          "looks": [
+            {
+              "key": "dusk",
+              "label": "Karkki"
+            },
+            {
+              "key": "ember",
+              "label": "Persikka"
+            },
+            {
+              "key": "aurora",
+              "label": "Syreeni"
+            }
+          ]
+        },
+        {
+          "theme": "christmas",
+          "looks": [
+            {
+              "key": "dusk",
+              "label": "Ikivihreä"
+            },
+            {
+              "key": "ember",
+              "label": "Karpalo"
+            },
+            {
+              "key": "aurora",
+              "label": "Lumisade"
+            }
+          ]
+        },
+        {
+          "theme": "coffee",
+          "looks": [
+            {
+              "key": "dusk",
+              "label": "Espresso"
+            },
+            {
+              "key": "ember",
+              "label": "Karamelli"
+            },
+            {
+              "key": "aurora",
+              "label": "Emali"
+            }
+          ]
+        },
+        {
+          "theme": "paper",
+          "looks": [
+            {
+              "key": "dusk",
+              "label": "Grafiitti"
+            },
+            {
+              "key": "ember",
+              "label": "Tiili"
+            },
+            {
+              "key": "aurora",
+              "label": "Pellava"
+            }
+          ]
+        },
+        {
+          "theme": "cassette",
+          "looks": [
+            {
+              "key": "dusk",
+              "label": "Kromi"
+            },
+            {
+              "key": "ember",
+              "label": "Auringonlasku"
+            },
+            {
+              "key": "aurora",
+              "label": "Sinivihreä"
+            }
+          ]
+        },
+        {
+          "theme": "polar",
+          "looks": [
+            {
+              "key": "dusk",
+              "label": "Revontulet"
+            },
+            {
+              "key": "ember",
+              "label": "Keskiyö"
+            },
+            {
+              "key": "aurora",
+              "label": "Jää"
+            }
+          ]
+        },
+        {
+          "theme": "crt",
+          "looks": [
+            {
+              "key": "dusk",
+              "label": "Teksti-TV"
+            },
+            {
+              "key": "ember",
+              "label": "Fosfori"
+            },
+            {
+              "key": "aurora",
+              "label": "Testikuva"
+            }
+          ]
+        },
+        {
+          "theme": "reef",
+          "looks": [
+            {
+              "key": "dusk",
+              "label": "Laguuni"
+            },
+            {
+              "key": "ember",
+              "label": "Koralli"
+            },
+            {
+              "key": "aurora",
+              "label": "Avomeri"
+            }
+          ]
+        }
+      ],
+      "shape": "Muoto",
+      "shapes": [
+        {
+          "key": "story",
+          "label": "Tarina"
+        },
+        {
+          "key": "square",
+          "label": "Neliö"
+        },
+        {
+          "key": "wide",
+          "label": "Leveä"
+        }
+      ],
+      "lead_with": "Kärjessä",
+      "show_covers": "Näytä kansisi",
+      "save_image": "Tallenna kuva",
+      "copy_image": "Kopioi kuva",
+      "watch_again": "Pelaa uudelleen",
+      "saved": "Katsauskortti tallennettu.",
+      "copied": "Katsauskortti kopioitu leikepöydälle.",
+      "render_failed": "Moth ei voinut piirtää kuvaa. Yritä uudelleen.",
+      "no_canvas": "Tämä laite ei voi piirtää kuvaa."
+    }
+  }
+}

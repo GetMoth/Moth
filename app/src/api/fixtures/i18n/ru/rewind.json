@@ -1,0 +1,1881 @@
+{
+  "scope": {
+    "kind": "year",
+    "year": 2026
+  },
+  "title": "Итоги месяца: 2026",
+  "period_label": "2026",
+  "chapters": [
+    {
+      "id": 1,
+      "index": 1,
+      "counter": "1 из 17",
+      "label": "Этот год",
+      "kicker": "@mira.plays · твой 2026",
+      "headline": "552",
+      "background": 1,
+      "body": {
+        "kind": "opening",
+        "hours": 552.0,
+        "hours_label": "552 ч",
+        "unit": "ч игры, Mira.",
+        "stats": [
+          {
+            "key": "games",
+            "value": 17,
+            "label": "игр сыграно"
+          },
+          {
+            "key": "days",
+            "value": 203,
+            "label": "дней"
+          },
+          {
+            "key": "finished",
+            "value": 6,
+            "label": "пройдено"
+          },
+          {
+            "key": "platforms",
+            "value": 2,
+            "label": "платформ"
+          }
+        ],
+        "marquee": [
+          {
+            "appid": "1145360",
+            "name": "Hades"
+          },
+          {
+            "appid": "413150",
+            "name": "Stardew Valley"
+          },
+          {
+            "appid": "local:zzz",
+            "name": "Zenless Zone Zero"
+          },
+          {
+            "appid": "753640",
+            "name": "Outer Wilds"
+          },
+          {
+            "appid": "1092790",
+            "name": "Inscryption"
+          },
+          {
+            "appid": "588650",
+            "name": "Dead Cells"
+          },
+          {
+            "appid": "1868140",
+            "name": "Dave the Diver"
+          },
+          {
+            "appid": "1030300",
+            "name": "Hollow Knight: Silksong"
+          },
+          {
+            "appid": "548430",
+            "name": "Deep Rock Galactic"
+          },
+          {
+            "appid": "292030",
+            "name": "The Witcher 3: Wild Hunt"
+          },
+          {
+            "appid": "813230",
+            "name": "Animal Well"
+          },
+          {
+            "appid": "367520",
+            "name": "Hollow Knight"
+          },
+          {
+            "appid": "504230",
+            "name": "Celeste"
+          },
+          {
+            "appid": "2379780",
+            "name": "Balatro"
+          },
+          {
+            "appid": "553420",
+            "name": "Tunic"
+          },
+          {
+            "appid": "653530",
+            "name": "Return of the Obra Dinn"
+          },
+          {
+            "appid": "1497440",
+            "name": "Cocoon"
+          }
+        ]
+      }
+    },
+    {
+      "id": 2,
+      "index": 2,
+      "counter": "2 из 17",
+      "label": "Главная игра",
+      "kicker": "Главная игра",
+      "headline": "Hades",
+      "background": 2,
+      "body": {
+        "kind": "number_one",
+        "game": {
+          "appid": "1145360",
+          "name": "Hades"
+        },
+        "hours_label": "85.3h",
+        "share_label": "15% твоего года"
+      }
+    },
+    {
+      "id": 3,
+      "index": 3,
+      "counter": "3 из 17",
+      "label": "Первая тройка",
+      "kicker": "Первая тройка",
+      "headline": "Первая тройка",
+      "background": 3,
+      "body": {
+        "kind": "podium",
+        "games": [
+          {
+            "rank": 1,
+            "game": {
+              "appid": "1145360",
+              "name": "Hades"
+            },
+            "hours_label": "85.3h",
+            "share_label": "15%"
+          },
+          {
+            "rank": 2,
+            "game": {
+              "appid": "413150",
+              "name": "Stardew Valley"
+            },
+            "hours_label": "60.4h",
+            "share_label": "11%"
+          },
+          {
+            "rank": 3,
+            "game": {
+              "appid": "local:zzz",
+              "name": "Zenless Zone Zero"
+            },
+            "hours_label": "59.5h",
+            "share_label": "11%"
+          }
+        ],
+        "line": "Вместе 205.2 ч, 37% от общего"
+      }
+    },
+    {
+      "id": 4,
+      "index": 4,
+      "counter": "4 из 17",
+      "label": "Месяц за месяцем",
+      "kicker": "Месяц за месяцем",
+      "headline": "Пока девять месяцев",
+      "background": 4,
+      "body": {
+        "kind": "months",
+        "cards": [
+          {
+            "month": 1,
+            "label": "янв",
+            "hours_label": "70.7h",
+            "title": "Главная игра: Hades",
+            "cover": {
+              "appid": "1145360",
+              "name": "Hades"
+            },
+            "fraction": 0.9492371023312007,
+            "best": false
+          },
+          {
+            "month": 2,
+            "label": "фев",
+            "hours_label": "64.8h",
+            "title": "Главная игра: Hades",
+            "cover": {
+              "appid": "1145360",
+              "name": "Hades"
+            },
+            "fraction": 0.8700836726475455,
+            "best": false
+          },
+          {
+            "month": 3,
+            "label": "мар",
+            "hours_label": "58.9h",
+            "title": "Главная игра: Dead Cells",
+            "cover": {
+              "appid": "588650",
+              "name": "Dead Cells"
+            },
+            "fraction": 0.7902143272629647,
+            "best": false
+          },
+          {
+            "month": 4,
+            "label": "апр",
+            "hours_label": "61.5h",
+            "title": "Главная игра: Inscryption",
+            "cover": {
+              "appid": "1092790",
+              "name": "Inscryption"
+            },
+            "fraction": 0.8254060584366192,
+            "best": false
+          },
+          {
+            "month": 5,
+            "label": "май",
+            "hours_label": "50.9h",
+            "title": "Главная игра: Outer Wilds",
+            "cover": {
+              "appid": "753640",
+              "name": "Outer Wilds"
+            },
+            "fraction": 0.6834310259966889,
+            "best": false
+          },
+          {
+            "month": 6,
+            "label": "июн",
+            "hours_label": "61.5h",
+            "title": "Главная игра: Dave the Diver",
+            "cover": {
+              "appid": "1868140",
+              "name": "Dave the Diver"
+            },
+            "fraction": 0.8252047071457338,
+            "best": false
+          },
+          {
+            "month": 7,
+            "label": "июл",
+            "hours_label": "74.5h",
+            "title": "Главная игра: Stardew Valley",
+            "cover": {
+              "appid": "413150",
+              "name": "Stardew Valley"
+            },
+            "fraction": 1.0,
+            "best": true
+          },
+          {
+            "month": 8,
+            "label": "авг",
+            "hours_label": "52.4h",
+            "title": "Главная игра: Zenless Zone Zero",
+            "cover": {
+              "appid": "local:zzz",
+              "name": "Zenless Zone Zero"
+            },
+            "fraction": 0.7034095485256612,
+            "best": false
+          },
+          {
+            "month": 9,
+            "label": "сен",
+            "hours_label": "56.8h",
+            "title": "Главная игра: Hollow Knight: Silksong",
+            "cover": {
+              "appid": "1030300",
+              "name": "Hollow Knight: Silksong"
+            },
+            "fraction": 0.7629647858964607,
+            "best": false
+          }
+        ],
+        "line": [
+          {
+            "text": "Твой рекордный месяц — июль, ",
+            "mono": false
+          },
+          {
+            "text": "74.5h",
+            "mono": true
+          },
+          {
+            "text": ". Каждая обложка — главная игра этого месяца.",
+            "mono": false
+          }
+        ]
+      }
+    },
+    {
+      "id": 5,
+      "index": 5,
+      "counter": "5 из 17",
+      "label": "Рекордный день",
+      "kicker": "Рекордный день",
+      "headline": "6.9h за один день",
+      "background": 5,
+      "body": {
+        "kind": "night",
+        "date_label": "пт 19 июн",
+        "duration_label": "6h 51m",
+        "span_label": "08:08 до 01:08",
+        "main": {
+          "appid": "1868140",
+          "name": "Dave the Diver"
+        },
+        "sessions": [
+          {
+            "cover": {
+              "appid": "local:zzz",
+              "name": "Zenless Zone Zero"
+            },
+            "start": "08:08",
+            "end": "08:31",
+            "minutes": 23.7,
+            "hours_label": "24m"
+          },
+          {
+            "cover": {
+              "appid": "1868140",
+              "name": "Dave the Diver"
+            },
+            "start": "21:41",
+            "end": "01:08",
+            "minutes": 207.0,
+            "hours_label": "3.5h"
+          },
+          {
+            "cover": {
+              "appid": "548430",
+              "name": "Deep Rock Galactic"
+            },
+            "start": "22:04",
+            "end": "01:04",
+            "minutes": 180.7,
+            "hours_label": "3h"
+          }
+        ]
+      }
+    },
+    {
+      "id": 6,
+      "index": 6,
+      "counter": "6 из 17",
+      "label": "Главное",
+      "kicker": "Главное",
+      "headline": "Главное за год",
+      "background": 6,
+      "body": {
+        "kind": "moments",
+        "items": [
+          {
+            "date": "2026-01-01",
+            "date_label": "1 янв",
+            "text": "Твоя первая сессия года: Hades."
+          },
+          {
+            "date": "2026-02-22",
+            "date_label": "22 фев",
+            "text": "Первая пройденная игра года: Hades."
+          },
+          {
+            "date": "2026-03-29",
+            "date_label": "29 мар",
+            "text": "Твоя самая долгая сессия: 3.5h в Dave the Diver."
+          },
+          {
+            "date": "2026-05-28",
+            "date_label": "28 май",
+            "text": "Пройдена отметка в 300 часов."
+          },
+          {
+            "date": "2026-06-19",
+            "date_label": "19 июн",
+            "text": "Твой рекордный день: 6.9h."
+          },
+          {
+            "date": "2026-07-10",
+            "date_label": "10 июл",
+            "text": "Пройдена отметка в 400 часов."
+          },
+          {
+            "date": "2026-09-02",
+            "date_label": "2 сен",
+            "text": "Пройдена отметка в 500 часов."
+          },
+          {
+            "date": "2026-09-05",
+            "date_label": "5 сен",
+            "text": "Вернулся к Hades через 189 дней перерыва."
+          }
+        ],
+        "count_label": "8 моментов"
+      }
+    },
+    {
+      "id": 7,
+      "index": 7,
+      "counter": "7 из 17",
+      "label": "Когда ты играешь",
+      "kicker": "Когда ты играешь",
+      "headline": "Больше всего ты играешь в 22:00",
+      "background": 7,
+      "body": {
+        "kind": "rhythm",
+        "peak_label": "22:00",
+        "hours": [
+          {
+            "hour": 0,
+            "fraction": 0.3856660969005736,
+            "peak": false,
+            "tip": "00:00 · 42.5h"
+          },
+          {
+            "hour": 1,
+            "fraction": 0.07200229923308478,
+            "peak": false,
+            "tip": "01:00 · 7.9h"
+          },
+          {
+            "hour": 2,
+            "fraction": 0.002813535222133145,
+            "peak": false,
+            "tip": "02:00 · 19m"
+          },
+          {
+            "hour": 3,
+            "fraction": 0.0,
+            "peak": false,
+            "tip": "03:00 · 0h"
+          },
+          {
+            "hour": 4,
+            "fraction": 0.0,
+            "peak": false,
+            "tip": "04:00 · 0h"
+          },
+          {
+            "hour": 5,
+            "fraction": 0.0,
+            "peak": false,
+            "tip": "05:00 · 0h"
+          },
+          {
+            "hour": 6,
+            "fraction": 0.0,
+            "peak": false,
+            "tip": "06:00 · 0h"
+          },
+          {
+            "hour": 7,
+            "fraction": 0.0,
+            "peak": false,
+            "tip": "07:00 · 0h"
+          },
+          {
+            "hour": 8,
+            "fraction": 0.15851094404695285,
+            "peak": false,
+            "tip": "08:00 · 17.5h"
+          },
+          {
+            "hour": 9,
+            "fraction": 0.0,
+            "peak": false,
+            "tip": "09:00 · 0h"
+          },
+          {
+            "hour": 10,
+            "fraction": 0.0,
+            "peak": false,
+            "tip": "10:00 · 0h"
+          },
+          {
+            "hour": 11,
+            "fraction": 0.0,
+            "peak": false,
+            "tip": "11:00 · 0h"
+          },
+          {
+            "hour": 12,
+            "fraction": 0.0,
+            "peak": false,
+            "tip": "12:00 · 0h"
+          },
+          {
+            "hour": 13,
+            "fraction": 0.0588422151295588,
+            "peak": false,
+            "tip": "13:00 · 6.5h"
+          },
+          {
+            "hour": 14,
+            "fraction": 0.20652256122464432,
+            "peak": false,
+            "tip": "14:00 · 22.8h"
+          },
+          {
+            "hour": 15,
+            "fraction": 0.2386966978777475,
+            "peak": false,
+            "tip": "15:00 · 26.3h"
+          },
+          {
+            "hour": 16,
+            "fraction": 0.21680860397222776,
+            "peak": false,
+            "tip": "16:00 · 23.9h"
+          },
+          {
+            "hour": 17,
+            "fraction": 0.19489025699980345,
+            "peak": false,
+            "tip": "17:00 · 21.5h"
+          },
+          {
+            "hour": 18,
+            "fraction": 0.10599161990046746,
+            "peak": false,
+            "tip": "18:00 · 11.7h"
+          },
+          {
+            "hour": 19,
+            "fraction": 0.21263368073938504,
+            "peak": false,
+            "tip": "19:00 · 23.4h"
+          },
+          {
+            "hour": 20,
+            "fraction": 0.5175997216717848,
+            "peak": false,
+            "tip": "20:00 · 57h"
+          },
+          {
+            "hour": 21,
+            "fraction": 0.8142461692054037,
+            "peak": false,
+            "tip": "21:00 · 89.7h"
+          },
+          {
+            "hour": 22,
+            "fraction": 1.0,
+            "peak": true,
+            "tip": "22:00 · 110.2h"
+          },
+          {
+            "hour": 23,
+            "fraction": 0.8248347426220334,
+            "peak": false,
+            "tip": "23:00 · 90.9h"
+          }
+        ],
+        "week": [
+          {
+            "label": "пн",
+            "hours_label": "1.6h",
+            "size_px": 106,
+            "scale": 0.9325387320491006,
+            "fraction": 0.8696,
+            "weekend": false,
+            "best": false,
+            "tip": "Понедельник · 1.6h в среднем"
+          },
+          {
+            "label": "вт",
+            "hours_label": "1.5h",
+            "size_px": 104,
+            "scale": 0.9009056812528525,
+            "fraction": 0.8116,
+            "weekend": false,
+            "best": false,
+            "tip": "Вторник · 1.5h в среднем"
+          },
+          {
+            "label": "ср",
+            "hours_label": "1.7h",
+            "size_px": 108,
+            "scale": 0.9512274724993336,
+            "fraction": 0.9048,
+            "weekend": false,
+            "best": false,
+            "tip": "Среда · 1.7h в среднем"
+          },
+          {
+            "label": "чт",
+            "hours_label": "1.3h",
+            "size_px": 100,
+            "scale": 0.859271552101091,
+            "fraction": 0.7383,
+            "weekend": false,
+            "best": false,
+            "tip": "Четверг · 1.3h в среднем"
+          },
+          {
+            "label": "пт",
+            "hours_label": "1.4h",
+            "size_px": 102,
+            "scale": 0.8791981932307248,
+            "fraction": 0.773,
+            "weekend": false,
+            "best": false,
+            "tip": "Пятница · 1.4h в среднем"
+          },
+          {
+            "label": "сб",
+            "hours_label": "1.3h",
+            "size_px": 98,
+            "scale": 0.8338483368683322,
+            "fraction": 0.6953,
+            "weekend": true,
+            "best": false,
+            "tip": "Суббота · 1.3h в среднем"
+          },
+          {
+            "label": "вс",
+            "hours_label": "1.8h",
+            "size_px": 112,
+            "scale": 1.0,
+            "fraction": 1.0,
+            "weekend": true,
+            "best": true,
+            "tip": "Воскресенье · 1.8h в среднем"
+          }
+        ],
+        "top_night": "вс",
+        "line": [
+          {
+            "text": "62%",
+            "mono": true
+          },
+          {
+            "text": " твоих часов пришлось на время после 21:00. Обычно ",
+            "mono": false
+          },
+          {
+            "text": "1.8h",
+            "mono": true
+          },
+          {
+            "text": " за раз.",
+            "mono": false
+          }
+        ],
+        "streak": [
+          {
+            "text": "Твоя самая долгая серия — ",
+            "mono": false
+          },
+          {
+            "text": "22",
+            "mono": true
+          },
+          {
+            "text": " дня подряд, с ",
+            "mono": false
+          },
+          {
+            "text": "8 фев",
+            "mono": true
+          },
+          {
+            "text": " по ",
+            "mono": false
+          },
+          {
+            "text": "1 мар",
+            "mono": true
+          },
+          {
+            "text": ".",
+            "mono": false
+          }
+        ]
+      }
+    },
+    {
+      "id": 8,
+      "index": 8,
+      "counter": "8 из 17",
+      "label": "Устройства",
+      "kicker": "Устройства",
+      "headline": "534.6h на PC",
+      "background": 8,
+      "body": {
+        "kind": "devices",
+        "rows": [
+          {
+            "name": "PC",
+            "icon": "desktop",
+            "logo": "pc",
+            "color": "#c3aeff",
+            "hours": 534.5516666666666,
+            "hours_label": "534.6h",
+            "top_game": {
+              "appid": "1145360",
+              "name": "Hades"
+            },
+            "top_game_hours_label": "85.3h",
+            "source_label": "Записано",
+            "share_label": "97%",
+            "fraction": 1.0,
+            "detail": "534.6h · 2h за сессию",
+            "top": true
+          },
+          {
+            "name": "Phone",
+            "icon": "device-mobile",
+            "logo": "android",
+            "color": "#ebe4ff",
+            "hours": 17.465,
+            "hours_label": "17.5h",
+            "top_game": {
+              "appid": "local:zzz",
+              "name": "Zenless Zone Zero"
+            },
+            "top_game_hours_label": "17.5h",
+            "source_label": "Записано",
+            "share_label": "3%",
+            "fraction": 0.032672239353227474,
+            "detail": "17.5h · 20m за сессию",
+            "top": false
+          }
+        ],
+        "line": "Короткие сессии на Phone, примерно по 20m каждая.",
+        "store_strip": [
+          {
+            "key": "steam",
+            "name": "Steam",
+            "logo": "steam",
+            "color": "#c3aeff",
+            "hours": 408.31500000000017,
+            "hours_label": "408.3h",
+            "owned_games": 16
+          },
+          {
+            "key": "local",
+            "name": "Other",
+            "logo": "generic",
+            "color": "#857f9d",
+            "hours": 59.48833333333335,
+            "hours_label": "59.5h",
+            "owned_games": 1
+          },
+          {
+            "key": "epic",
+            "name": "Epic",
+            "logo": "epic",
+            "color": "#8fb3ff",
+            "hours": 42.82,
+            "hours_label": "42.8h",
+            "owned_games": 1
+          },
+          {
+            "key": "gog",
+            "name": "GOG",
+            "logo": "gog",
+            "color": "#e7a6d8",
+            "hours": 39.593333333333334,
+            "hours_label": "39.6h",
+            "owned_games": 3
+          },
+          {
+            "key": "manual",
+            "name": "Внесено вручную",
+            "logo": "manual",
+            "color": "#4a4560",
+            "hours": 1.8,
+            "hours_label": "1.8h",
+            "owned_games": null
+          }
+        ]
+      }
+    },
+    {
+      "id": 9,
+      "index": 9,
+      "counter": "9 из 17",
+      "label": "Бэклог",
+      "kicker": "Бэклог",
+      "headline": "2 пройденные игры, которые уже были у тебя",
+      "background": 9,
+      "body": {
+        "kind": "shelf",
+        "added_label": "Добавлено за 2026",
+        "owned_label": "Уже есть",
+        "rows": [
+          {
+            "key": "going",
+            "label": "Ещё идёт",
+            "added": {
+              "count": 2,
+              "covers": [
+                {
+                  "cover": {
+                    "appid": "1030300",
+                    "name": "Hollow Knight: Silksong"
+                  },
+                  "note": null
+                },
+                {
+                  "cover": {
+                    "appid": "553420",
+                    "name": "Tunic"
+                  },
+                  "note": null
+                }
+              ],
+              "lit": false
+            },
+            "owned": {
+              "count": 6,
+              "covers": [
+                {
+                  "cover": {
+                    "appid": "413150",
+                    "name": "Stardew Valley"
+                  },
+                  "note": null
+                },
+                {
+                  "cover": {
+                    "appid": "588650",
+                    "name": "Dead Cells"
+                  },
+                  "note": null
+                },
+                {
+                  "cover": {
+                    "appid": "548430",
+                    "name": "Deep Rock Galactic"
+                  },
+                  "note": null
+                }
+              ],
+              "lit": false
+            }
+          },
+          {
+            "key": "finished",
+            "label": "Пройдено",
+            "added": {
+              "count": 4,
+              "covers": [
+                {
+                  "cover": {
+                    "appid": "1092790",
+                    "name": "Inscryption"
+                  },
+                  "note": null
+                },
+                {
+                  "cover": {
+                    "appid": "813230",
+                    "name": "Animal Well"
+                  },
+                  "note": null
+                },
+                {
+                  "cover": {
+                    "appid": "653530",
+                    "name": "Return of the Obra Dinn"
+                  },
+                  "note": null
+                }
+              ],
+              "lit": false
+            },
+            "owned": {
+              "count": 2,
+              "covers": [
+                {
+                  "cover": {
+                    "appid": "1145360",
+                    "name": "Hades"
+                  },
+                  "note": "вышла в 2020"
+                },
+                {
+                  "cover": {
+                    "appid": "367520",
+                    "name": "Hollow Knight"
+                  },
+                  "note": "вышла в 2017"
+                }
+              ],
+              "lit": true
+            }
+          },
+          {
+            "key": "not_started",
+            "label": "Не начато",
+            "added": {
+              "count": 4,
+              "covers": [
+                {
+                  "cover": {
+                    "appid": "1091500",
+                    "name": "Cyberpunk 2077"
+                  },
+                  "note": null
+                },
+                {
+                  "cover": {
+                    "appid": "1245620",
+                    "name": "Elden Ring"
+                  },
+                  "note": null
+                },
+                {
+                  "cover": {
+                    "appid": "1627720",
+                    "name": "Lies of P"
+                  },
+                  "note": null
+                }
+              ],
+              "lit": false
+            },
+            "owned": {
+              "count": 0,
+              "covers": [],
+              "lit": false
+            }
+          }
+        ],
+        "line": "В этом году добавлено 10 игр. 2 пройденные игры уже были у тебя.",
+        "note": "«Добавлено» значит, что Moth впервые нашёл игру при повторной загрузке магазина. Годы выхода берутся из магазина."
+      }
+    },
+    {
+      "id": 10,
+      "index": 10,
+      "counter": "10 из 17",
+      "label": "Пройдено",
+      "kicker": "Пройдено",
+      "headline": "6 игр пройдено",
+      "background": 10,
+      "body": {
+        "kind": "finished",
+        "games": [
+          {
+            "cover": {
+              "appid": "1145360",
+              "name": "Hades"
+            },
+            "date_label": "22 фев",
+            "hours_label": "85.3h"
+          },
+          {
+            "cover": {
+              "appid": "367520",
+              "name": "Hollow Knight"
+            },
+            "date_label": "28 мар",
+            "hours_label": "13.1h"
+          },
+          {
+            "cover": {
+              "appid": "1497440",
+              "name": "Cocoon"
+            },
+            "date_label": "10 апр",
+            "hours_label": "3.3h"
+          },
+          {
+            "cover": {
+              "appid": "1092790",
+              "name": "Inscryption"
+            },
+            "date_label": "30 апр",
+            "hours_label": "50h"
+          },
+          {
+            "cover": {
+              "appid": "813230",
+              "name": "Animal Well"
+            },
+            "date_label": "18 май",
+            "hours_label": "13.2h"
+          },
+          {
+            "cover": {
+              "appid": "653530",
+              "name": "Return of the Obra Dinn"
+            },
+            "date_label": "21 июн",
+            "hours_label": "7.1h"
+          }
+        ],
+        "note": "2 игры отложены. Они остаются в библиотеке."
+      }
+    },
+    {
+      "id": 11,
+      "index": 11,
+      "counter": "11 из 17",
+      "label": "Достижения",
+      "kicker": "Достижения",
+      "headline": "146 достижений открыто",
+      "background": 11,
+      "body": {
+        "kind": "achievements",
+        "unlocked": 146,
+        "perfect": 1,
+        "line": "1 игра на 100%. Считается по дням, когда Moth проверял; часть может быть пропущена.",
+        "games": [
+          {
+            "game": {
+              "appid": "367520",
+              "name": "Hollow Knight"
+            },
+            "line": "43 за год",
+            "tally": "63/63",
+            "fraction": 1.0
+          },
+          {
+            "game": {
+              "appid": "1145360",
+              "name": "Hades"
+            },
+            "line": "38 за год",
+            "tally": "41/49",
+            "fraction": 0.8367346938775511
+          },
+          {
+            "game": {
+              "appid": "1092790",
+              "name": "Inscryption"
+            },
+            "line": "34 за год",
+            "tally": "38/41",
+            "fraction": 0.926829268292683
+          }
+        ]
+      }
+    },
+    {
+      "id": 12,
+      "index": 12,
+      "counter": "12 из 17",
+      "label": "Год за годом",
+      "kicker": "Год за годом",
+      "headline": "+6 пройдено больше, чем в 2025 году",
+      "background": 12,
+      "body": {
+        "kind": "year_on_year",
+        "big": "+6",
+        "line": "пройдено больше, чем в 2025 году",
+        "negative": false,
+        "this_label": "2026",
+        "last_label": "2025",
+        "sub_line": "6 игр пройдено в этом году, 0 — в прошлом",
+        "rows": [
+          {
+            "key": "hours",
+            "label": "Часы",
+            "this_label": "552h",
+            "last_label": "483.3h",
+            "delta_label": "+68.7h",
+            "this_fraction": 1.0,
+            "last_fraction": 0.875523082032548,
+            "down": false
+          },
+          {
+            "key": "games",
+            "label": "Игры",
+            "this_label": "17 игр",
+            "last_label": "5 игр",
+            "delta_label": "+12",
+            "this_fraction": 1.0,
+            "last_fraction": 0.29411764705882354,
+            "down": false
+          },
+          {
+            "key": "days",
+            "label": "Дни",
+            "this_label": "203 дня",
+            "last_label": "241 день",
+            "delta_label": "−38",
+            "this_fraction": 0.8423236514522822,
+            "last_fraction": 1.0,
+            "down": true
+          },
+          {
+            "key": "finished",
+            "label": "Пройдено",
+            "this_label": "6",
+            "last_label": "0",
+            "delta_label": "+6",
+            "this_fraction": 1.0,
+            "last_fraction": 0.0,
+            "down": false
+          },
+          {
+            "key": "streak",
+            "label": "Самая длинная серия",
+            "this_label": "22 дня",
+            "last_label": "13 дней",
+            "delta_label": "+9",
+            "this_fraction": 1.0,
+            "last_fraction": 0.5909090909090909,
+            "down": false
+          }
+        ]
+      }
+    },
+    {
+      "id": 13,
+      "index": 13,
+      "counter": "13 из 17",
+      "label": "За всё время",
+      "kicker": "За всё время",
+      "headline": "1 305 ч",
+      "background": 13,
+      "body": {
+        "kind": "all_time",
+        "total_hours": 1305.3200000000002,
+        "total_label": "1 305 ч",
+        "line": "Каждый сыгранный тобой час, Mira.",
+        "before_hours": 270.0,
+        "before_label": "270 ч",
+        "before_fraction": 0.2068458309073637,
+        "with_moth_hours": 1035.3200000000002,
+        "with_moth_label": "1 035 ч",
+        "joined_label": "с тех пор, как ты начал пользоваться Moth 1 янв 2025",
+        "provenance_note": "Из Steam и GOG, учтено до Moth",
+        "years": [
+          {
+            "label": "2025",
+            "hours": 483.3033333333336,
+            "hours_label": "483 ч",
+            "fraction": 0.37025659097641467,
+            "current": false
+          },
+          {
+            "label": "2026",
+            "hours": 552.0166666666665,
+            "hours_label": "552 ч",
+            "fraction": 0.4228975781162217,
+            "current": true
+          }
+        ],
+        "library": 21,
+        "library_at_join": 8,
+        "added_since": 12,
+        "finished_total": 6,
+        "finished_by_year": [
+          {
+            "label": "2026",
+            "count": 6
+          }
+        ],
+        "most_played": {
+          "cover": {
+            "appid": "413150",
+            "name": "Stardew Valley"
+          },
+          "total_label": "301.7h",
+          "before_label": "120h"
+        }
+      }
+    },
+    {
+      "id": 14,
+      "index": 14,
+      "counter": "14 из 17",
+      "label": "Титулы",
+      "kicker": "Титулы",
+      "headline": "В этом году ты получил 5 титулов",
+      "background": 14,
+      "body": {
+        "kind": "titles",
+        "lead": {
+          "key": "finisher",
+          "name": "Завершитель",
+          "why": "6 игр пройдено",
+          "category": "Завершение",
+          "icon": "flag-checkered",
+          "color": "#7fd4c4",
+          "cover": {
+            "appid": "1145360",
+            "name": "Hades"
+          },
+          "figure": "6 игр"
+        },
+        "list": [
+          {
+            "key": "streak_keeper",
+            "name": "Хранитель серии",
+            "why": "22 дня подряд",
+            "category": "Серия",
+            "icon": "fire",
+            "color": "#e38fa0",
+            "cover": null,
+            "figure": "22 дня"
+          },
+          {
+            "key": "night_owl",
+            "name": "Сова",
+            "why": "62% твоих часов — после 21:00",
+            "category": "Ритуал",
+            "icon": "moon-stars",
+            "color": "#c3aeff",
+            "cover": {
+              "appid": "1092790",
+              "name": "Inscryption"
+            },
+            "figure": "62%"
+          },
+          {
+            "key": "comeback",
+            "name": "Вернувшийся",
+            "why": "Возврат к Hades через 189 дней",
+            "category": "Возвращение",
+            "icon": "arrow-u-up-left",
+            "color": "#8fb3ff",
+            "cover": {
+              "appid": "1145360",
+              "name": "Hades"
+            },
+            "figure": "189 дней"
+          },
+          {
+            "key": "explorer",
+            "name": "Исследователь",
+            "why": "10 жанров в этом году",
+            "category": "Любопытство",
+            "icon": "compass",
+            "color": "#b98ad8",
+            "cover": null,
+            "figure": "10 жанров"
+          }
+        ],
+        "count_label": "1 из 5"
+      }
+    },
+    {
+      "id": 15,
+      "index": 15,
+      "counter": "15 из 17",
+      "label": "Что скоро",
+      "kicker": "Что скоро",
+      "headline": "Следующая в очереди",
+      "background": 15,
+      "body": {
+        "kind": "up_next",
+        "items": [
+          {
+            "position": 1,
+            "game": {
+              "appid": "1030300",
+              "name": "Hollow Knight: Silksong"
+            },
+            "when": "You'll likely finish around 2 Oct",
+            "est_date_label": "~2 Oct",
+            "hours_left_label": "осталось ~10.3h",
+            "nearest": false
+          },
+          {
+            "position": 2,
+            "game": {
+              "appid": "1205520",
+              "name": "Pentiment"
+            },
+            "when": "You'll likely finish around 2 Oct",
+            "est_date_label": "~2 Oct",
+            "hours_left_label": "осталось ~11.8h",
+            "nearest": false
+          },
+          {
+            "position": 3,
+            "game": {
+              "appid": "632470",
+              "name": "Disco Elysium"
+            },
+            "when": "You'll likely finish around 8 Oct",
+            "est_date_label": "~8 Oct",
+            "hours_left_label": "осталось ~24h",
+            "nearest": false
+          },
+          {
+            "position": 4,
+            "game": {
+              "appid": "753640",
+              "name": "Outer Wilds"
+            },
+            "when": "You'll likely finish around 1 Oct",
+            "est_date_label": "~1 Oct",
+            "hours_left_label": "осталось ~8.5h",
+            "nearest": true
+          }
+        ],
+        "cta": "Открыть «План»"
+      }
+    },
+    {
+      "id": 16,
+      "index": 16,
+      "counter": "16 из 17",
+      "label": "Поделиться",
+      "kicker": "Поделиться годом",
+      "headline": "Настрой карточку и поделись ею",
+      "background": 16,
+      "body": {
+        "kind": "share",
+        "name": "Mira",
+        "handle": "mira.plays",
+        "period_label": "2026",
+        "note": "Показано только то, что ты выбрал в настройках.",
+        "default_lead": "hours",
+        "leads": [
+          {
+            "key": "hours",
+            "label": "Часы",
+            "kicker": "часов сыграно",
+            "big": "552",
+            "sub": "в 17 играх",
+            "stats": [
+              {
+                "value": "17",
+                "label": "игр"
+              },
+              {
+                "value": "6",
+                "label": "пройдено"
+              },
+              {
+                "value": "203",
+                "label": "дней"
+              },
+              {
+                "value": "10",
+                "label": "добавлено"
+              },
+              {
+                "value": "22:00",
+                "label": "пиковый час"
+              },
+              {
+                "value": "22",
+                "label": "дней подряд"
+              }
+            ],
+            "footer": "Марафонец · Action"
+          },
+          {
+            "key": "game",
+            "label": "Главная игра",
+            "kicker": "моя игра года",
+            "big": "Hades",
+            "sub": "85.3h вместе",
+            "stats": [
+              {
+                "value": "552h",
+                "label": "сыграно"
+              },
+              {
+                "value": "17",
+                "label": "игр"
+              },
+              {
+                "value": "6",
+                "label": "пройдено"
+              },
+              {
+                "value": "203",
+                "label": "дней"
+              },
+              {
+                "value": "10",
+                "label": "добавлено"
+              },
+              {
+                "value": "22:00",
+                "label": "пиковый час"
+              }
+            ],
+            "footer": "Марафонец · Action"
+          },
+          {
+            "key": "title",
+            "label": "Титул",
+            "kicker": "мой титул года",
+            "big": "Завершитель",
+            "sub": "6 игр пройдено",
+            "stats": [
+              {
+                "value": "552h",
+                "label": "сыграно"
+              },
+              {
+                "value": "17",
+                "label": "игр"
+              },
+              {
+                "value": "6",
+                "label": "пройдено"
+              },
+              {
+                "value": "203",
+                "label": "дней"
+              },
+              {
+                "value": "10",
+                "label": "добавлено"
+              },
+              {
+                "value": "22:00",
+                "label": "пиковый час"
+              }
+            ],
+            "footer": "Марафонец · Action"
+          },
+          {
+            "key": "finished",
+            "label": "Пройдено",
+            "kicker": "игр пройдено",
+            "big": "6",
+            "sub": "Hades, Hollow Knight и другие",
+            "stats": [
+              {
+                "value": "552h",
+                "label": "сыграно"
+              },
+              {
+                "value": "17",
+                "label": "игр"
+              },
+              {
+                "value": "203",
+                "label": "дней"
+              },
+              {
+                "value": "10",
+                "label": "добавлено"
+              },
+              {
+                "value": "22:00",
+                "label": "пиковый час"
+              },
+              {
+                "value": "22",
+                "label": "дней подряд"
+              }
+            ],
+            "footer": "Марафонец · Action"
+          },
+          {
+            "key": "type",
+            "label": "Тип игры",
+            "kicker": "в этом году я был",
+            "big": "Марафонец",
+            "sub": "552h сыграно",
+            "stats": [
+              {
+                "value": "552h",
+                "label": "сыграно"
+              },
+              {
+                "value": "17",
+                "label": "игр"
+              },
+              {
+                "value": "6",
+                "label": "пройдено"
+              },
+              {
+                "value": "203",
+                "label": "дней"
+              },
+              {
+                "value": "10",
+                "label": "добавлено"
+              },
+              {
+                "value": "22:00",
+                "label": "пиковый час"
+              }
+            ],
+            "footer": "В основном action"
+          }
+        ],
+        "mosaic": [
+          {
+            "appid": "1145360",
+            "name": "Hades"
+          },
+          {
+            "appid": "413150",
+            "name": "Stardew Valley"
+          },
+          {
+            "appid": "local:zzz",
+            "name": "Zenless Zone Zero"
+          },
+          {
+            "appid": "753640",
+            "name": "Outer Wilds"
+          },
+          {
+            "appid": "1092790",
+            "name": "Inscryption"
+          },
+          {
+            "appid": "588650",
+            "name": "Dead Cells"
+          },
+          {
+            "appid": "1868140",
+            "name": "Dave the Diver"
+          },
+          {
+            "appid": "1030300",
+            "name": "Hollow Knight: Silksong"
+          },
+          {
+            "appid": "548430",
+            "name": "Deep Rock Galactic"
+          }
+        ],
+        "covers_allowed": true,
+        "show_nudge": true,
+        "nudge": [
+          {
+            "text": "Moth записал ",
+            "mono": false
+          },
+          {
+            "text": "552 ч",
+            "mono": true
+          },
+          {
+            "text": " игры в этом году. Ты можешь поддержать Moth.",
+            "mono": false
+          }
+        ],
+        "nudge_cta": "Поддержать Moth"
+      }
+    },
+    {
+      "id": 17,
+      "index": 17,
+      "counter": "17 из 17",
+      "label": "Конец",
+      "kicker": "Конец",
+      "headline": "Вот и весь твой год",
+      "background": 17,
+      "body": {
+        "kind": "end",
+        "covers": [
+          {
+            "appid": "1145360",
+            "name": "Hades"
+          },
+          {
+            "appid": "413150",
+            "name": "Stardew Valley"
+          },
+          {
+            "appid": "local:zzz",
+            "name": "Zenless Zone Zero"
+          },
+          {
+            "appid": "753640",
+            "name": "Outer Wilds"
+          },
+          {
+            "appid": "1092790",
+            "name": "Inscryption"
+          },
+          {
+            "appid": "588650",
+            "name": "Dead Cells"
+          },
+          {
+            "appid": "1868140",
+            "name": "Dave the Diver"
+          },
+          {
+            "appid": "1030300",
+            "name": "Hollow Knight: Silksong"
+          },
+          {
+            "appid": "548430",
+            "name": "Deep Rock Galactic"
+          },
+          {
+            "appid": "292030",
+            "name": "The Witcher 3: Wild Hunt"
+          },
+          {
+            "appid": "813230",
+            "name": "Animal Well"
+          },
+          {
+            "appid": "367520",
+            "name": "Hollow Knight"
+          },
+          {
+            "appid": "504230",
+            "name": "Celeste"
+          },
+          {
+            "appid": "2379780",
+            "name": "Balatro"
+          },
+          {
+            "appid": "553420",
+            "name": "Tunic"
+          },
+          {
+            "appid": "653530",
+            "name": "Return of the Obra Dinn"
+          },
+          {
+            "appid": "1497440",
+            "name": "Cocoon"
+          }
+        ],
+        "tagline": "Конец итогов.",
+        "farewell": "Следующие итоги — в 2027 году.",
+        "watch_again": "Играть снова",
+        "back": "Назад в Moth"
+      }
+    }
+  ],
+  "content_chapters": 14,
+  "playable": true,
+  "action_label": "Показать итоги месяца",
+  "copy": {
+    "scroll_cue": "Прокрути, чтобы начать",
+    "hours_axis": [
+      "00:00",
+      "06:00",
+      "12:00",
+      "18:00",
+      "24:00"
+    ],
+    "play": "Показать итоги",
+    "pause": "Пауза",
+    "previous": "Предыдущий раздел",
+    "next": "Следующий раздел",
+    "close": "Закрыть итоги",
+    "close_title": "Закрыть (Esc)",
+    "share": {
+      "look": "Вид",
+      "looks": [
+        {
+          "key": "dusk",
+          "label": "Сумерки"
+        },
+        {
+          "key": "ember",
+          "label": "Уголь"
+        },
+        {
+          "key": "aurora",
+          "label": "Аврора"
+        }
+      ],
+      "theme_looks": [
+        {
+          "theme": "void",
+          "looks": [
+            {
+              "key": "dusk",
+              "label": "Звёздный свет"
+            },
+            {
+              "key": "ember",
+              "label": "Красный гигант"
+            },
+            {
+              "key": "aurora",
+              "label": "Белый карлик"
+            }
+          ]
+        },
+        {
+          "theme": "arctic",
+          "looks": [
+            {
+              "key": "dusk",
+              "label": "Ледник"
+            },
+            {
+              "key": "ember",
+              "label": "Сумерки"
+            },
+            {
+              "key": "aurora",
+              "label": "Аврора"
+            }
+          ]
+        },
+        {
+          "theme": "sweetheart",
+          "looks": [
+            {
+              "key": "dusk",
+              "label": "Леденец"
+            },
+            {
+              "key": "ember",
+              "label": "Персик"
+            },
+            {
+              "key": "aurora",
+              "label": "Сирень"
+            }
+          ]
+        },
+        {
+          "theme": "christmas",
+          "looks": [
+            {
+              "key": "dusk",
+              "label": "Вечнозелёный"
+            },
+            {
+              "key": "ember",
+              "label": "Клюква"
+            },
+            {
+              "key": "aurora",
+              "label": "Снегопад"
+            }
+          ]
+        },
+        {
+          "theme": "coffee",
+          "looks": [
+            {
+              "key": "dusk",
+              "label": "Эспрессо"
+            },
+            {
+              "key": "ember",
+              "label": "Карамель"
+            },
+            {
+              "key": "aurora",
+              "label": "Эмаль"
+            }
+          ]
+        },
+        {
+          "theme": "paper",
+          "looks": [
+            {
+              "key": "dusk",
+              "label": "Графит"
+            },
+            {
+              "key": "ember",
+              "label": "Кирпич"
+            },
+            {
+              "key": "aurora",
+              "label": "Лён"
+            }
+          ]
+        },
+        {
+          "theme": "cassette",
+          "looks": [
+            {
+              "key": "dusk",
+              "label": "Хром"
+            },
+            {
+              "key": "ember",
+              "label": "Закат"
+            },
+            {
+              "key": "aurora",
+              "label": "Бирюзовый"
+            }
+          ]
+        },
+        {
+          "theme": "polar",
+          "looks": [
+            {
+              "key": "dusk",
+              "label": "Северное сияние"
+            },
+            {
+              "key": "ember",
+              "label": "Полночь"
+            },
+            {
+              "key": "aurora",
+              "label": "Лёд"
+            }
+          ]
+        },
+        {
+          "theme": "crt",
+          "looks": [
+            {
+              "key": "dusk",
+              "label": "Телетекст"
+            },
+            {
+              "key": "ember",
+              "label": "Люминофор"
+            },
+            {
+              "key": "aurora",
+              "label": "Тестовая таблица"
+            }
+          ]
+        },
+        {
+          "theme": "reef",
+          "looks": [
+            {
+              "key": "dusk",
+              "label": "Лагуна"
+            },
+            {
+              "key": "ember",
+              "label": "Коралл"
+            },
+            {
+              "key": "aurora",
+              "label": "Открытое море"
+            }
+          ]
+        }
+      ],
+      "shape": "Форма",
+      "shapes": [
+        {
+          "key": "story",
+          "label": "История"
+        },
+        {
+          "key": "square",
+          "label": "Квадрат"
+        },
+        {
+          "key": "wide",
+          "label": "Широкий"
+        }
+      ],
+      "lead_with": "Начать с",
+      "show_covers": "Показать обложки",
+      "save_image": "Сохранить изображение",
+      "copy_image": "Копировать изображение",
+      "watch_again": "Играть снова",
+      "saved": "Карточка итогов сохранена.",
+      "copied": "Карточка итогов скопирована в буфер обмена.",
+      "render_failed": "Moth не смог создать изображение. Повтори.",
+      "no_canvas": "Это устройство не может создать изображение."
+    }
+  }
+}

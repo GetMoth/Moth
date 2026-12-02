@@ -1,0 +1,1 @@
+{"id":{"device":"golden-pc","seq":1},"hlc":{"wall_ms":1764000000000,"counter":0,"device":"golden-pc"},"source":"android_usage","precision":"measured","attribution":"unattributed","schema":1,"payload":{"data":{"answer":42,"note":"kept as written"},"kind":"golden_future_kind"}}

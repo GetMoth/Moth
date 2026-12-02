@@ -1,0 +1,41 @@
+{
+  "title": "何を遊んでいますか？",
+  "body": "タイマーは動き続けます。このセッションは選んだゲームに移ります。",
+  "current": {
+    "appid": "1030300",
+    "name": "Hollow Knight: Silksong",
+    "label": "記録中"
+  },
+  "candidates": [
+    {
+      "appid": "2379780",
+      "name": "Balatro",
+      "meta": "Steam · 昨日"
+    },
+    {
+      "appid": "local:zenless-zone-zero",
+      "name": "Zenless Zone Zero",
+      "meta": "Local · 2 日前"
+    },
+    {
+      "appid": "753640",
+      "name": "Outer Wilds",
+      "meta": "Steam · 3 日前"
+    },
+    {
+      "appid": "1205520",
+      "name": "Pentiment",
+      "meta": "Steam · 9 日前"
+    },
+    {
+      "appid": "646570",
+      "name": "Slay the Spire",
+      "meta": "Steam · 11 日前"
+    },
+    {
+      "appid": "413150",
+      "name": "Stardew Valley",
+      "meta": "Steam · 14 日前"
+    }
+  ]
+}

@@ -1,0 +1,3709 @@
+{
+  "window": {
+    "window": "month",
+    "month": 0,
+    "has_data": true,
+    "prev_month_available": true
+  },
+  "watching_note": null,
+  "card": {
+    "kicker": "بطاقة الشهر",
+    "identity": {
+      "name": "أنت",
+      "initial": "أ",
+      "handle": null,
+      "can_share": false,
+      "avatar_url": null
+    },
+    "hours_label": "57 س",
+    "range_label": "سبتمبر حتى الآن · 1 – 26 سبتمبر",
+    "delta": {
+      "label": "+23.7h",
+      "note": "أسبق من هذه النقطة في سبتمبر 2025",
+      "ahead": true
+    },
+    "sentence": "عبر 12 لعبة على 22 يومًا. 1 مؤجَّلة، ومعظمه بعد 21:00. Hollow Knight: Silksong حظيت بمعظم أيام لعبك.",
+    "top": [
+      {
+        "rank": 1,
+        "appid": "1030300",
+        "name": "Hollow Knight: Silksong",
+        "hours_label": "32h"
+      },
+      {
+        "rank": 2,
+        "appid": "813230",
+        "name": "Animal Well",
+        "hours_label": "5.2h"
+      },
+      {
+        "rank": 3,
+        "appid": "local:zzz",
+        "name": "Zenless Zone Zero",
+        "hours_label": "4.3h"
+      }
+    ],
+    "stats": [
+      {
+        "value": "22",
+        "label": "أيام اللعب",
+        "sub": "من 26 حتى الآن"
+      },
+      {
+        "value": "38",
+        "label": "الجلسات",
+        "sub": "نحو 1.5h لكل واحدة"
+      },
+      {
+        "value": "12",
+        "label": "الألعاب التي لعبتها",
+        "sub": ""
+      },
+      {
+        "value": "0",
+        "label": "منتهية",
+        "sub": "1 مؤجَّلة"
+      }
+    ],
+    "rewind": {
+      "playable": true,
+      "label": "شغّل ملخص أغسطس",
+      "scope": {
+        "kind": "month",
+        "year": 2026,
+        "month": 8
+      }
+    }
+  },
+  "overview": {
+    "lead": "7–13 سبتمبر كان أكبر أسبوع لك، بـ 19.9h.",
+    "heading": "يومًا بيوم · سبتمبر",
+    "months": [
+      {
+        "month": 9,
+        "label": "1–6",
+        "hours_label": "17.3h",
+        "top": {
+          "appid": "1030300",
+          "name": "Hollow Knight: Silksong"
+        },
+        "lit": true,
+        "empty": false,
+        "fraction": 0.8671691792294809,
+        "best": false,
+        "selected": false,
+        "aria": "1–6 سبتمبر، 17.3h، معظمها Hollow Knight: Silksong",
+        "rewind": null,
+        "kind": "week",
+        "games": 5,
+        "sessions": 11,
+        "top3": [
+          {
+            "appid": "1030300",
+            "name": "Hollow Knight: Silksong"
+          },
+          {
+            "appid": "813230",
+            "name": "Animal Well"
+          },
+          {
+            "appid": "753640",
+            "name": "Outer Wilds"
+          }
+        ],
+        "peak_label": "الأربعاء 2 سبتمبر · 5.3h",
+        "range_label": "1–6 سبتمبر",
+        "from": "2026-09-01",
+        "partial": true,
+        "running": false
+      },
+      {
+        "month": 9,
+        "label": "7–13",
+        "hours_label": "19.9h",
+        "top": {
+          "appid": "1030300",
+          "name": "Hollow Knight: Silksong"
+        },
+        "lit": true,
+        "empty": false,
+        "fraction": 1.0,
+        "best": true,
+        "selected": false,
+        "aria": "7–13 سبتمبر، 19.9h، معظمها Hollow Knight: Silksong",
+        "rewind": null,
+        "kind": "week",
+        "games": 4,
+        "sessions": 11,
+        "top3": [
+          {
+            "appid": "1030300",
+            "name": "Hollow Knight: Silksong"
+          },
+          {
+            "appid": "813230",
+            "name": "Animal Well"
+          },
+          {
+            "appid": "1092790",
+            "name": "Inscryption"
+          }
+        ],
+        "peak_label": "الاثنين 7 سبتمبر · 6.3h",
+        "range_label": "7–13 سبتمبر",
+        "from": "2026-09-07",
+        "partial": false,
+        "running": false
+      },
+      {
+        "month": 9,
+        "label": "14–20",
+        "hours_label": "8.5h",
+        "top": {
+          "appid": "1030300",
+          "name": "Hollow Knight: Silksong"
+        },
+        "lit": true,
+        "empty": false,
+        "fraction": 0.42688442211055283,
+        "best": false,
+        "selected": false,
+        "aria": "14–20 سبتمبر، 8.5h، معظمها Hollow Knight: Silksong",
+        "rewind": null,
+        "kind": "week",
+        "games": 4,
+        "sessions": 6,
+        "top3": [
+          {
+            "appid": "1030300",
+            "name": "Hollow Knight: Silksong"
+          },
+          {
+            "appid": "553420",
+            "name": "Tunic"
+          },
+          {
+            "appid": "local:zzz",
+            "name": "Zenless Zone Zero"
+          }
+        ],
+        "peak_label": "الأحد 20 سبتمبر · 4.6h",
+        "range_label": "14–20 سبتمبر",
+        "from": "2026-09-14",
+        "partial": false,
+        "running": false
+      },
+      {
+        "month": 9,
+        "label": "21–27",
+        "hours_label": "11.2h",
+        "top": null,
+        "lit": false,
+        "empty": false,
+        "fraction": 0.5621440536013401,
+        "best": false,
+        "selected": false,
+        "aria": "21–27 سبتمبر، 11.2h",
+        "rewind": null,
+        "kind": "week",
+        "games": 7,
+        "sessions": 10,
+        "top3": [
+          {
+            "appid": "1030300",
+            "name": "Hollow Knight: Silksong"
+          },
+          {
+            "appid": "548430",
+            "name": "Deep Rock Galactic"
+          },
+          {
+            "appid": "2379780",
+            "name": "Balatro"
+          }
+        ],
+        "peak_label": "الخميس 24 سبتمبر · 3.3h",
+        "range_label": "21–27 سبتمبر",
+        "from": "2026-09-21",
+        "partial": false,
+        "running": true
+      },
+      {
+        "month": 9,
+        "label": "28–30",
+        "hours_label": "",
+        "top": null,
+        "lit": false,
+        "empty": true,
+        "fraction": 0.0,
+        "best": false,
+        "selected": false,
+        "aria": "28–30 سبتمبر، قادمة قريبًا",
+        "rewind": null,
+        "kind": "week",
+        "games": 0,
+        "sessions": 0,
+        "top3": [],
+        "peak_label": "",
+        "range_label": "28–30 سبتمبر",
+        "from": "2026-09-28",
+        "partial": true,
+        "running": false
+      }
+    ],
+    "progress": {
+      "kind": "days",
+      "progress": 0.8666666666666667,
+      "step_label": "اليوم 26 من 30",
+      "stats": [
+        {
+          "value": "65.6h",
+          "label": "على المسار"
+        },
+        {
+          "value": "6.3h",
+          "label": "الأكبر · الاثنين 7"
+        }
+      ],
+      "list_title": "أفضل لعبة في كل أسبوع",
+      "groups": [
+        {
+          "label": "1–6 سبتمبر",
+          "hours_label": "17.3h",
+          "month": 0,
+          "pickable": false,
+          "selected": false,
+          "now": false,
+          "top": {
+            "appid": "1030300",
+            "name": "Hollow Knight: Silksong"
+          },
+          "top_hours_label": "8.3h",
+          "units": [
+            {
+              "label": "الثلاثاء 1",
+              "short": "1",
+              "hours_label": "17m",
+              "fraction": 0.04558629776021081,
+              "top": {
+                "appid": "local:zzz",
+                "name": "Zenless Zone Zero"
+              },
+              "now": false,
+              "best": false,
+              "aria": "الثلاثاء 1، 17m، معظمها Zenless Zone Zero"
+            },
+            {
+              "label": "الأربعاء 2",
+              "short": "2",
+              "hours_label": "5.3h",
+              "fraction": 0.8440052700922267,
+              "top": {
+                "appid": "813230",
+                "name": "Animal Well"
+              },
+              "now": false,
+              "best": false,
+              "aria": "الأربعاء 2، 5.3h، معظمها Animal Well"
+            },
+            {
+              "label": "الخميس 3",
+              "short": "3",
+              "hours_label": "19m",
+              "fraction": 0.04953886693017129,
+              "top": {
+                "appid": "local:zzz",
+                "name": "Zenless Zone Zero"
+              },
+              "now": false,
+              "best": false,
+              "aria": "الخميس 3، 19m، معظمها Zenless Zone Zero"
+            },
+            {
+              "label": "الجمعة 4",
+              "short": "4",
+              "hours_label": "1.8h",
+              "fraction": 0.2766798418972332,
+              "top": {
+                "appid": "1030300",
+                "name": "Hollow Knight: Silksong"
+              },
+              "now": false,
+              "best": false,
+              "aria": "الجمعة 4، 1.8h، معظمها Hollow Knight: Silksong"
+            },
+            {
+              "label": "السبت 5",
+              "short": "5",
+              "hours_label": "4.2h",
+              "fraction": 0.6698287220026352,
+              "top": {
+                "appid": "1030300",
+                "name": "Hollow Knight: Silksong"
+              },
+              "now": false,
+              "best": false,
+              "aria": "السبت 5، 4.2h، معظمها Hollow Knight: Silksong"
+            },
+            {
+              "label": "الأحد 6",
+              "short": "6",
+              "hours_label": "5.3h",
+              "fraction": 0.8426877470355733,
+              "top": {
+                "appid": "753640",
+                "name": "Outer Wilds"
+              },
+              "now": false,
+              "best": false,
+              "aria": "الأحد 6، 5.3h، معظمها Outer Wilds"
+            }
+          ]
+        },
+        {
+          "label": "7–13 سبتمبر",
+          "hours_label": "19.9h",
+          "month": 0,
+          "pickable": false,
+          "selected": false,
+          "now": false,
+          "top": {
+            "appid": "1030300",
+            "name": "Hollow Knight: Silksong"
+          },
+          "top_hours_label": "16.1h",
+          "units": [
+            {
+              "label": "الاثنين 7",
+              "short": "7",
+              "hours_label": "6.3h",
+              "fraction": 1.0,
+              "top": {
+                "appid": "1030300",
+                "name": "Hollow Knight: Silksong"
+              },
+              "now": false,
+              "best": true,
+              "aria": "الاثنين 7، 6.3h، معظمها Hollow Knight: Silksong"
+            },
+            {
+              "label": "الثلاثاء 8",
+              "short": "8",
+              "hours_label": "3h",
+              "fraction": 0.4785243741765481,
+              "top": {
+                "appid": "1030300",
+                "name": "Hollow Knight: Silksong"
+              },
+              "now": false,
+              "best": false,
+              "aria": "الثلاثاء 8، 3h، معظمها Hollow Knight: Silksong"
+            },
+            {
+              "label": "الأربعاء 9",
+              "short": "9",
+              "hours_label": "1.4h",
+              "fraction": 0.21660079051383405,
+              "top": {
+                "appid": "1092790",
+                "name": "Inscryption"
+              },
+              "now": false,
+              "best": false,
+              "aria": "الأربعاء 9، 1.4h، معظمها Inscryption"
+            },
+            {
+              "label": "الخميس 10",
+              "short": "10",
+              "hours_label": "3.5h",
+              "fraction": 0.5480895915678525,
+              "top": {
+                "appid": "1030300",
+                "name": "Hollow Knight: Silksong"
+              },
+              "now": false,
+              "best": false,
+              "aria": "الخميس 10، 3.5h، معظمها Hollow Knight: Silksong"
+            },
+            {
+              "label": "الجمعة 11",
+              "short": "11",
+              "hours_label": "17m",
+              "fraction": 0.044005270092226614,
+              "top": {
+                "appid": "local:zzz",
+                "name": "Zenless Zone Zero"
+              },
+              "now": false,
+              "best": false,
+              "aria": "الجمعة 11، 17m، معظمها Zenless Zone Zero"
+            },
+            {
+              "label": "السبت 12",
+              "short": "12",
+              "hours_label": "5.1h",
+              "fraction": 0.799209486166008,
+              "top": {
+                "appid": "1030300",
+                "name": "Hollow Knight: Silksong"
+              },
+              "now": false,
+              "best": false,
+              "aria": "السبت 12، 5.1h، معظمها Hollow Knight: Silksong"
+            },
+            {
+              "label": "الأحد 13",
+              "short": "13",
+              "hours_label": "23m",
+              "fraction": 0.05981554677206851,
+              "top": {
+                "appid": "local:zzz",
+                "name": "Zenless Zone Zero"
+              },
+              "now": false,
+              "best": false,
+              "aria": "الأحد 13، 23m، معظمها Zenless Zone Zero"
+            }
+          ]
+        },
+        {
+          "label": "14–20 سبتمبر",
+          "hours_label": "8.5h",
+          "month": 0,
+          "pickable": false,
+          "selected": false,
+          "now": false,
+          "top": {
+            "appid": "1030300",
+            "name": "Hollow Knight: Silksong"
+          },
+          "top_hours_label": "3.5h",
+          "units": [
+            {
+              "label": "الاثنين 14",
+              "short": "14",
+              "hours_label": "1h",
+              "fraction": 0.16416337285902505,
+              "top": {
+                "appid": "1030300",
+                "name": "Hollow Knight: Silksong"
+              },
+              "now": false,
+              "best": false,
+              "aria": "الاثنين 14، 1h، معظمها Hollow Knight: Silksong"
+            },
+            {
+              "label": "الثلاثاء 15",
+              "short": "15",
+              "hours_label": "2.5h",
+              "fraction": 0.39288537549407115,
+              "top": {
+                "appid": "1030300",
+                "name": "Hollow Knight: Silksong"
+              },
+              "now": false,
+              "best": false,
+              "aria": "الثلاثاء 15، 2.5h، معظمها Hollow Knight: Silksong"
+            },
+            {
+              "label": "الأربعاء 16",
+              "short": "16",
+              "hours_label": "0h",
+              "fraction": -0.0,
+              "top": null,
+              "now": false,
+              "best": false,
+              "aria": "الأربعاء 16، 0h"
+            },
+            {
+              "label": "الخميس 17",
+              "short": "17",
+              "hours_label": "0h",
+              "fraction": -0.0,
+              "top": null,
+              "now": false,
+              "best": false,
+              "aria": "الخميس 17، 0h"
+            },
+            {
+              "label": "الجمعة 18",
+              "short": "18",
+              "hours_label": "24m",
+              "fraction": 0.06297760210803689,
+              "top": {
+                "appid": "local:zzz",
+                "name": "Zenless Zone Zero"
+              },
+              "now": false,
+              "best": false,
+              "aria": "الجمعة 18، 24m، معظمها Zenless Zone Zero"
+            },
+            {
+              "label": "السبت 19",
+              "short": "19",
+              "hours_label": "0h",
+              "fraction": -0.0,
+              "top": null,
+              "now": false,
+              "best": false,
+              "aria": "السبت 19، 0h"
+            },
+            {
+              "label": "الأحد 20",
+              "short": "20",
+              "hours_label": "4.6h",
+              "fraction": 0.723056653491436,
+              "top": {
+                "appid": "553420",
+                "name": "Tunic"
+              },
+              "now": false,
+              "best": false,
+              "aria": "الأحد 20، 4.6h، معظمها Tunic"
+            }
+          ]
+        },
+        {
+          "label": "21–27 سبتمبر",
+          "hours_label": "11.2h",
+          "month": 0,
+          "pickable": false,
+          "selected": false,
+          "now": true,
+          "top": {
+            "appid": "1030300",
+            "name": "Hollow Knight: Silksong"
+          },
+          "top_hours_label": "4.1h",
+          "units": [
+            {
+              "label": "الاثنين 21",
+              "short": "21",
+              "hours_label": "2.2h",
+              "fraction": 0.355467720685112,
+              "top": {
+                "appid": "548430",
+                "name": "Deep Rock Galactic"
+              },
+              "now": false,
+              "best": false,
+              "aria": "الاثنين 21، 2.2h، معظمها Deep Rock Galactic"
+            },
+            {
+              "label": "الثلاثاء 22",
+              "short": "22",
+              "hours_label": "1h",
+              "fraction": 0.1604743083003953,
+              "top": {
+                "appid": "1868140",
+                "name": "Dave the Diver"
+              },
+              "now": false,
+              "best": false,
+              "aria": "الثلاثاء 22، 1h، معظمها Dave the Diver"
+            },
+            {
+              "label": "الأربعاء 23",
+              "short": "23",
+              "hours_label": "3h",
+              "fraction": 0.47272727272727283,
+              "top": {
+                "appid": "1030300",
+                "name": "Hollow Knight: Silksong"
+              },
+              "now": false,
+              "best": false,
+              "aria": "الأربعاء 23، 3h، معظمها Hollow Knight: Silksong"
+            },
+            {
+              "label": "الخميس 24",
+              "short": "24",
+              "hours_label": "3.3h",
+              "fraction": 0.5235836627140975,
+              "top": {
+                "appid": "2379780",
+                "name": "Balatro"
+              },
+              "now": false,
+              "best": false,
+              "aria": "الخميس 24، 3.3h، معظمها Balatro"
+            },
+            {
+              "label": "الجمعة 25",
+              "short": "25",
+              "hours_label": "1.6h",
+              "fraction": 0.25638998682476943,
+              "top": {
+                "appid": "367520",
+                "name": "Hollow Knight"
+              },
+              "now": false,
+              "best": false,
+              "aria": "الجمعة 25، 1.6h، معظمها Hollow Knight"
+            },
+            {
+              "label": "السبت 26",
+              "short": "26",
+              "hours_label": "0h",
+              "fraction": -0.0,
+              "top": null,
+              "now": true,
+              "best": false,
+              "aria": "السبت 26، 0h"
+            }
+          ]
+        }
+      ],
+      "same_top": {
+        "cover": {
+          "appid": "1030300",
+          "name": "Hollow Knight: Silksong"
+        },
+        "line": "Hollow Knight: Silksong تصدّر جميع الأسابيع الـ4",
+        "hours_label": "32h"
+      },
+      "zoom": null
+    },
+    "chapter": {
+      "month": 9,
+      "kicker": "سبتمبر",
+      "title": "اللعبة الأكثر لعبًا: Hollow Knight: Silksong",
+      "line": [
+        {
+          "text": "56.8h",
+          "mono": true
+        },
+        {
+          "text": " في أيام عددها ",
+          "mono": false
+        },
+        {
+          "text": "22",
+          "mono": true
+        },
+        {
+          "text": ".",
+          "mono": false
+        },
+        {
+          "text": " كان أكبر يوم لك ",
+          "mono": false
+        },
+        {
+          "text": "الاثنين 7 سبتمبر",
+          "mono": true
+        },
+        {
+          "text": "، ",
+          "mono": false
+        },
+        {
+          "text": "6.3h",
+          "mono": true
+        },
+        {
+          "text": " من Hollow Knight: Silksong.",
+          "mono": false
+        }
+      ],
+      "stats": [
+        {
+          "value": "56.8h",
+          "label": "لُعبت",
+          "sub": ""
+        },
+        {
+          "value": "22",
+          "label": "أيام",
+          "sub": ""
+        },
+        {
+          "value": "12",
+          "label": "ألعاب",
+          "sub": ""
+        },
+        {
+          "value": "0",
+          "label": "منتهية",
+          "sub": ""
+        }
+      ],
+      "stats_repeat_card": true,
+      "hero": {
+        "appid": "1030300",
+        "name": "Hollow Knight: Silksong"
+      },
+      "finished": [],
+      "started": [],
+      "games": [
+        {
+          "appid": "1030300",
+          "name": "Hollow Knight: Silksong",
+          "hours_label": "32h",
+          "share_label": "56%",
+          "fraction": 1.0,
+          "top": true
+        },
+        {
+          "appid": "813230",
+          "name": "Animal Well",
+          "hours_label": "5.2h",
+          "share_label": "9%",
+          "fraction": 0.16399082568807338,
+          "top": false
+        },
+        {
+          "appid": "local:zzz",
+          "name": "Zenless Zone Zero",
+          "hours_label": "4.3h",
+          "share_label": "8%",
+          "fraction": 0.134070058381985,
+          "top": false
+        },
+        {
+          "appid": "553420",
+          "name": "Tunic",
+          "hours_label": "3.4h",
+          "share_label": "6%",
+          "fraction": 0.10592160133444536,
+          "top": false
+        },
+        {
+          "appid": "753640",
+          "name": "Outer Wilds",
+          "hours_label": "2.7h",
+          "share_label": "5%",
+          "fraction": 0.08491451209341119,
+          "top": false
+        }
+      ],
+      "prev": {
+        "month": 8,
+        "label": "أغسطس"
+      },
+      "next": null
+    },
+    "kind": {
+      "name": "عدّاء الماراثون",
+      "why": "وسيط مدة جلساتك 105 دقائق. الجلسات طويلة."
+    },
+    "glance": [
+      {
+        "key": "device",
+        "tab": "time",
+        "kicker": "الجهاز الأكثر استخدامًا",
+        "big": "92%",
+        "line": "في PC، 52.6h من 56.8h",
+        "cta": "الوقت",
+        "cover": null,
+        "device": "PC"
+      },
+      {
+        "key": "top",
+        "tab": "games",
+        "kicker": "اللعبة الأكثر لعبًا",
+        "big": "32h",
+        "line": "Hollow Knight: Silksong",
+        "cta": "الألعاب",
+        "cover": {
+          "appid": "1030300",
+          "name": "Hollow Knight: Silksong"
+        },
+        "device": null
+      },
+      {
+        "key": "finishing",
+        "tab": "games",
+        "kicker": "قيد الإنهاء",
+        "big": "0%",
+        "line": "0 من أصل 12 من الألعاب التي لعبتها",
+        "cta": "الألعاب",
+        "cover": null,
+        "device": null
+      },
+      {
+        "key": "night",
+        "tab": "time",
+        "kicker": "أفضل يوم في الأسبوع",
+        "big": "الأحد",
+        "line": "3.4h في المتوسط، أكبر يوم لك في الأسبوع",
+        "cta": "الوقت",
+        "cover": null,
+        "device": null
+      }
+    ],
+    "balance": null,
+    "empty_note": "لا لعب في هذه الفترة بعد.",
+    "add_missed": "سجّل وقت لعب غير مسجَّل"
+  },
+  "sessions": {
+    "week": {
+      "title": "هذا الأسبوع",
+      "range": "21 سبتمبر – 27 سبتمبر",
+      "offset": 0,
+      "has_prev": true,
+      "has_next": false,
+      "key": {
+        "value": "11.2h",
+        "label": "لُعبت"
+      },
+      "columns": [
+        {
+          "date": "2026-09-21",
+          "label": "الاثنين",
+          "hours_label": "2.2h",
+          "fraction": 0.5567086059386008,
+          "today": false,
+          "best": false,
+          "tip": "الاثنين 21 سبتمبر · 2.2h",
+          "parts": [
+            {
+              "appid": "548430",
+              "name": "Deep Rock Galactic",
+              "hours_label": "1.9h",
+              "hours": 1.9,
+              "slot": 1
+            },
+            {
+              "appid": "local:zzz",
+              "name": "Zenless Zone Zero",
+              "hours_label": "21m",
+              "hours": 0.34833333333333333,
+              "slot": 3
+            }
+          ]
+        },
+        {
+          "date": "2026-09-22",
+          "label": "الثلاثاء",
+          "hours_label": "1h",
+          "fraction": 0.2513236034222446,
+          "today": false,
+          "best": false,
+          "tip": "الثلاثاء 22 سبتمبر · 1h",
+          "parts": [
+            {
+              "appid": "1868140",
+              "name": "Dave the Diver",
+              "hours_label": "46m",
+              "hours": 0.76,
+              "slot": 5
+            },
+            {
+              "appid": "local:zzz",
+              "name": "Zenless Zone Zero",
+              "hours_label": "15m",
+              "hours": 0.255,
+              "slot": 3
+            }
+          ]
+        },
+        {
+          "date": "2026-09-23",
+          "label": "الأربعاء",
+          "hours_label": "3h",
+          "fraction": 0.7403522898842476,
+          "today": false,
+          "best": false,
+          "tip": "الأربعاء 23 سبتمبر · 3h",
+          "parts": [
+            {
+              "appid": "1030300",
+              "name": "Hollow Knight: Silksong",
+              "hours_label": "3h",
+              "hours": 2.99,
+              "slot": 0
+            }
+          ]
+        },
+        {
+          "date": "2026-09-24",
+          "label": "الخميس",
+          "hours_label": "3.3h",
+          "fraction": 0.82,
+          "today": false,
+          "best": true,
+          "tip": "الخميس 24 سبتمبر · 3.3h",
+          "parts": [
+            {
+              "appid": "2379780",
+              "name": "Balatro",
+              "hours_label": "1.8h",
+              "hours": 1.8,
+              "slot": 2
+            },
+            {
+              "appid": "1030300",
+              "name": "Hollow Knight: Silksong",
+              "hours_label": "1.1h",
+              "hours": 1.1116666666666668,
+              "slot": 0
+            },
+            {
+              "appid": "local:zzz",
+              "name": "Zenless Zone Zero",
+              "hours_label": "24m",
+              "hours": 0.4,
+              "slot": 3
+            }
+          ]
+        },
+        {
+          "date": "2026-09-25",
+          "label": "الجمعة",
+          "hours_label": "1.6h",
+          "fraction": 0.4015400100654252,
+          "today": false,
+          "best": false,
+          "tip": "الجمعة 25 سبتمبر · 1.6h",
+          "parts": [
+            {
+              "appid": "367520",
+              "name": "Hollow Knight",
+              "hours_label": "55m",
+              "hours": 0.9183333333333333,
+              "slot": 4
+            },
+            {
+              "appid": "813230",
+              "name": "Animal Well",
+              "hours_label": "42m",
+              "hours": 0.7033333333333334,
+              "slot": 6
+            }
+          ]
+        },
+        {
+          "date": "2026-09-26",
+          "label": "السبت",
+          "hours_label": "–",
+          "fraction": -0.0,
+          "today": true,
+          "best": false,
+          "tip": "السبت 26 سبتمبر · لا لعب",
+          "parts": []
+        },
+        {
+          "date": "2026-09-27",
+          "label": "الأحد",
+          "hours_label": "–",
+          "fraction": -0.0,
+          "today": false,
+          "best": false,
+          "tip": "الأحد 27 سبتمبر · لا لعب",
+          "parts": []
+        }
+      ],
+      "palette": [
+        {
+          "appid": "1030300",
+          "name": "Hollow Knight: Silksong",
+          "hours_label": "4.1h",
+          "slot": 0
+        },
+        {
+          "appid": "548430",
+          "name": "Deep Rock Galactic",
+          "hours_label": "1.9h",
+          "slot": 1
+        },
+        {
+          "appid": "2379780",
+          "name": "Balatro",
+          "hours_label": "1.8h",
+          "slot": 2
+        },
+        {
+          "appid": "local:zzz",
+          "name": "Zenless Zone Zero",
+          "hours_label": "1h",
+          "slot": 3
+        },
+        {
+          "appid": "367520",
+          "name": "Hollow Knight",
+          "hours_label": "55m",
+          "slot": 4
+        },
+        {
+          "appid": "1868140",
+          "name": "Dave the Diver",
+          "hours_label": "46m",
+          "slot": 5
+        }
+      ],
+      "stats": [
+        {
+          "value": "11.2h",
+          "label": "لُعبت",
+          "sub": "الهدف 14 س"
+        },
+        {
+          "value": "10",
+          "label": "الجلسات",
+          "sub": "نحو 1.1h لكل واحدة"
+        },
+        {
+          "value": "5 من 7",
+          "label": "أيام اللعب",
+          "sub": ""
+        },
+        {
+          "value": "+2.7h",
+          "label": "مقارنةً بالأسبوع الماضي",
+          "sub": "الأسبوع الماضي 8.5h"
+        }
+      ],
+      "show_stats": false
+    },
+    "untracked": [
+      {
+        "id": "acct|1030300|2026-09-14|2026-09-24",
+        "group": "acct|2026-09-14|2026-09-24",
+        "appid": "1030300",
+        "name": "Hollow Knight: Silksong",
+        "title": "Steam يقول إن 6h من Hollow Knight: Silksong بين 14 و24 سبتمبر لم يرها Moth.",
+        "line": "6h من Steam بين 14 و24 سبتمبر",
+        "status": "pending",
+        "action": "اختر الأيام"
+      },
+      {
+        "id": "acct|548430|2026-09-14|2026-09-24",
+        "group": "acct|2026-09-14|2026-09-24",
+        "appid": "548430",
+        "name": "Deep Rock Galactic",
+        "title": "Steam يقول إن 1h 54m من Deep Rock Galactic بين 14 و24 سبتمبر لم يرها Moth.",
+        "line": "1h 54m من Steam وُضعت على 1 يوم بين 14 و24 سبتمبر",
+        "status": "placed",
+        "action": null
+      }
+    ],
+    "days": [
+      {
+        "date": "2026-09-25",
+        "label": "أمس",
+        "total_label": "1.6h",
+        "items": [
+          {
+            "id": 551,
+            "appid": "367520",
+            "name": "Hollow Knight",
+            "start": "2026-09-25T21:46",
+            "end": "2026-09-25T22:41",
+            "minutes": 55.1,
+            "time_label": "21:46 – 22:41",
+            "length_label": "55m",
+            "device": "PC",
+            "device_icon": "desktop",
+            "kind": "auto",
+            "detail": "Steam",
+            "edited": false,
+            "live": false
+          },
+          {
+            "id": 552,
+            "appid": "813230",
+            "name": "Animal Well",
+            "start": "2026-09-25T19:48",
+            "end": "2026-09-25T20:30",
+            "minutes": 42.2,
+            "time_label": "19:48 – 20:30",
+            "length_label": "42m",
+            "device": "PC",
+            "device_icon": "desktop",
+            "kind": "auto",
+            "detail": "Steam",
+            "edited": false,
+            "live": false
+          }
+        ]
+      },
+      {
+        "date": "2026-09-24",
+        "label": "الخميس 24 سبتمبر",
+        "total_label": "3.3h",
+        "items": [
+          {
+            "id": 553,
+            "appid": "2379780",
+            "name": "Balatro",
+            "start": "2026-09-24T22:30",
+            "end": "2026-09-25T00:18",
+            "minutes": 108.0,
+            "time_label": "22:30 – 00:18",
+            "length_label": "1h 48m",
+            "device": "PC",
+            "device_icon": "desktop",
+            "kind": "manual",
+            "detail": "Steam · أضفتها أنت",
+            "edited": false,
+            "live": false
+          },
+          {
+            "id": 549,
+            "appid": "1030300",
+            "name": "Hollow Knight: Silksong",
+            "start": "2026-09-24T21:03",
+            "end": "2026-09-24T22:09",
+            "minutes": 66.7,
+            "time_label": "21:03 – 22:09",
+            "length_label": "1h 7m",
+            "device": "PC",
+            "device_icon": "desktop",
+            "kind": "auto",
+            "detail": "Steam",
+            "edited": false,
+            "live": false
+          },
+          {
+            "id": 550,
+            "appid": "local:zzz",
+            "name": "Zenless Zone Zero",
+            "start": "2026-09-24T08:05",
+            "end": "2026-09-24T08:29",
+            "minutes": 24.0,
+            "time_label": "08:05 – 08:29",
+            "length_label": "24m",
+            "device": "Phone",
+            "device_icon": "device-mobile",
+            "kind": "auto",
+            "detail": "Phone",
+            "edited": false,
+            "live": false
+          }
+        ]
+      },
+      {
+        "date": "2026-09-23",
+        "label": "الأربعاء 23 سبتمبر",
+        "total_label": "3h",
+        "items": [
+          {
+            "id": 548,
+            "appid": "1030300",
+            "name": "Hollow Knight: Silksong",
+            "start": "2026-09-23T19:29",
+            "end": "2026-09-23T22:28",
+            "minutes": 179.4,
+            "time_label": "19:29 – 22:28",
+            "length_label": "2h 59m",
+            "device": "PC",
+            "device_icon": "desktop",
+            "kind": "auto",
+            "detail": "Steam · عُدِّلت",
+            "edited": true,
+            "live": false
+          }
+        ]
+      },
+      {
+        "date": "2026-09-22",
+        "label": "الثلاثاء 22 سبتمبر",
+        "total_label": "1h",
+        "items": [
+          {
+            "id": 546,
+            "appid": "1868140",
+            "name": "Dave the Diver",
+            "start": "2026-09-22T22:57",
+            "end": "2026-09-22T23:42",
+            "minutes": 45.6,
+            "time_label": "22:57 – 23:42",
+            "length_label": "46m",
+            "device": "PC",
+            "device_icon": "desktop",
+            "kind": "auto",
+            "detail": "Steam",
+            "edited": false,
+            "live": false
+          },
+          {
+            "id": 547,
+            "appid": "local:zzz",
+            "name": "Zenless Zone Zero",
+            "start": "2026-09-22T08:11",
+            "end": "2026-09-22T08:26",
+            "minutes": 15.3,
+            "time_label": "08:11 – 08:26",
+            "length_label": "15m",
+            "device": "Phone",
+            "device_icon": "device-mobile",
+            "kind": "auto",
+            "detail": "Phone",
+            "edited": false,
+            "live": false
+          }
+        ]
+      },
+      {
+        "date": "2026-09-21",
+        "label": "الاثنين 21 سبتمبر",
+        "total_label": "2.2h",
+        "items": [
+          {
+            "id": 554,
+            "appid": "548430",
+            "name": "Deep Rock Galactic",
+            "start": "2026-09-21T20:10",
+            "end": "2026-09-21T22:04",
+            "minutes": 114.0,
+            "time_label": "20:10 – 22:04",
+            "length_label": "1h 54m",
+            "device": "PC",
+            "device_icon": "desktop",
+            "kind": "untracked",
+            "detail": "Steam · من ساعات المتجر",
+            "edited": false,
+            "live": false
+          },
+          {
+            "id": 545,
+            "appid": "local:zzz",
+            "name": "Zenless Zone Zero",
+            "start": "2026-09-21T08:22",
+            "end": "2026-09-21T08:42",
+            "minutes": 20.9,
+            "time_label": "08:22 – 08:42",
+            "length_label": "21m",
+            "device": "Phone",
+            "device_icon": "device-mobile",
+            "kind": "auto",
+            "detail": "Phone",
+            "edited": false,
+            "live": false
+          }
+        ]
+      }
+    ],
+    "empty_note": null
+  },
+  "time": {
+    "heat": {
+      "key": {
+        "value": "22 من 26",
+        "label": "أيام اللعب"
+      },
+      "note": "أيام اللعب هذا الشهر: 22 من 26. أيام اللعب الأكثر مميّزة.",
+      "weeks": [
+        {
+          "label": "سبتمبر",
+          "cells": [
+            {
+              "date": "2026-08-31",
+              "tier": 0,
+              "today": false,
+              "blank": true,
+              "tip": ""
+            },
+            {
+              "date": "2026-09-01",
+              "tier": 1,
+              "today": false,
+              "blank": false,
+              "tip": "الثلاثاء 1 سبتمبر · 17m"
+            },
+            {
+              "date": "2026-09-02",
+              "tier": 5,
+              "today": false,
+              "blank": false,
+              "tip": "الأربعاء 2 سبتمبر · 5.3h"
+            },
+            {
+              "date": "2026-09-03",
+              "tier": 1,
+              "today": false,
+              "blank": false,
+              "tip": "الخميس 3 سبتمبر · 19m"
+            },
+            {
+              "date": "2026-09-04",
+              "tier": 3,
+              "today": false,
+              "blank": false,
+              "tip": "الجمعة 4 سبتمبر · 1.8h"
+            },
+            {
+              "date": "2026-09-05",
+              "tier": 5,
+              "today": false,
+              "blank": false,
+              "tip": "السبت 5 سبتمبر · 4.2h"
+            },
+            {
+              "date": "2026-09-06",
+              "tier": 5,
+              "today": false,
+              "blank": false,
+              "tip": "الأحد 6 سبتمبر · 5.3h"
+            }
+          ]
+        },
+        {
+          "label": "",
+          "cells": [
+            {
+              "date": "2026-09-07",
+              "tier": 5,
+              "today": false,
+              "blank": false,
+              "tip": "الاثنين 7 سبتمبر · 6.3h"
+            },
+            {
+              "date": "2026-09-08",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "الثلاثاء 8 سبتمبر · 3h"
+            },
+            {
+              "date": "2026-09-09",
+              "tier": 3,
+              "today": false,
+              "blank": false,
+              "tip": "الأربعاء 9 سبتمبر · 1.4h"
+            },
+            {
+              "date": "2026-09-10",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "الخميس 10 سبتمبر · 3.5h"
+            },
+            {
+              "date": "2026-09-11",
+              "tier": 1,
+              "today": false,
+              "blank": false,
+              "tip": "الجمعة 11 سبتمبر · 17m"
+            },
+            {
+              "date": "2026-09-12",
+              "tier": 5,
+              "today": false,
+              "blank": false,
+              "tip": "السبت 12 سبتمبر · 5.1h"
+            },
+            {
+              "date": "2026-09-13",
+              "tier": 1,
+              "today": false,
+              "blank": false,
+              "tip": "الأحد 13 سبتمبر · 23m"
+            }
+          ]
+        },
+        {
+          "label": "",
+          "cells": [
+            {
+              "date": "2026-09-14",
+              "tier": 3,
+              "today": false,
+              "blank": false,
+              "tip": "الاثنين 14 سبتمبر · 1h"
+            },
+            {
+              "date": "2026-09-15",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "الثلاثاء 15 سبتمبر · 2.5h"
+            },
+            {
+              "date": "2026-09-16",
+              "tier": 0,
+              "today": false,
+              "blank": false,
+              "tip": "الأربعاء 16 سبتمبر · لا لعب"
+            },
+            {
+              "date": "2026-09-17",
+              "tier": 0,
+              "today": false,
+              "blank": false,
+              "tip": "الخميس 17 سبتمبر · لا لعب"
+            },
+            {
+              "date": "2026-09-18",
+              "tier": 1,
+              "today": false,
+              "blank": false,
+              "tip": "الجمعة 18 سبتمبر · 24m"
+            },
+            {
+              "date": "2026-09-19",
+              "tier": 0,
+              "today": false,
+              "blank": false,
+              "tip": "السبت 19 سبتمبر · لا لعب"
+            },
+            {
+              "date": "2026-09-20",
+              "tier": 5,
+              "today": false,
+              "blank": false,
+              "tip": "الأحد 20 سبتمبر · 4.6h"
+            }
+          ]
+        },
+        {
+          "label": "",
+          "cells": [
+            {
+              "date": "2026-09-21",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "الاثنين 21 سبتمبر · 2.2h"
+            },
+            {
+              "date": "2026-09-22",
+              "tier": 3,
+              "today": false,
+              "blank": false,
+              "tip": "الثلاثاء 22 سبتمبر · 1h"
+            },
+            {
+              "date": "2026-09-23",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "الأربعاء 23 سبتمبر · 3h"
+            },
+            {
+              "date": "2026-09-24",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "الخميس 24 سبتمبر · 3.3h"
+            },
+            {
+              "date": "2026-09-25",
+              "tier": 3,
+              "today": false,
+              "blank": false,
+              "tip": "الجمعة 25 سبتمبر · 1.6h"
+            },
+            {
+              "date": "2026-09-26",
+              "tier": 0,
+              "today": true,
+              "blank": false,
+              "tip": "السبت 26 سبتمبر · لا لعب"
+            },
+            {
+              "date": "2026-09-27",
+              "tier": 0,
+              "today": false,
+              "blank": true,
+              "tip": ""
+            }
+          ]
+        }
+      ],
+      "legend_min": "لا شيء",
+      "legend_max": "3.5 س فأكثر",
+      "caption": "خلية لكل يوم، والأسابيع من اليسار إلى اليمين. الأفتح يعني لعبًا أطول."
+    },
+    "running": {
+      "key": {
+        "value": "+71%",
+        "label": "مقارنةً بالعام الماضي"
+      },
+      "note": "56.8h حتى الآن، متقدم بـ23.7h عن العام الماضي في هذا التاريخ.",
+      "foot": "يجمع الخط كل ساعة لعبتها هذا الشهر. الخط المتقطع هو العام الماضي في التاريخ نفسه.",
+      "points": [
+        {
+          "x": 0.0,
+          "y": 0.004831302371108253
+        },
+        {
+          "x": 0.12,
+          "y": 0.1288533476317542
+        },
+        {
+          "x": 0.24,
+          "y": 0.39513351010873216
+        },
+        {
+          "x": 0.36,
+          "y": 0.5268912244838115
+        },
+        {
+          "x": 0.48,
+          "y": 0.6225956939970368
+        },
+        {
+          "x": 0.6,
+          "y": 0.6816325333757817
+        },
+        {
+          "x": 0.72,
+          "y": 0.6883069915647694
+        },
+        {
+          "x": 0.84,
+          "y": 0.8196178802870295
+        },
+        {
+          "x": 0.96,
+          "y": 0.9523809523809523
+        },
+        {
+          "x": 1.0,
+          "y": 0.9523809523809523
+        }
+      ],
+      "last_year": [
+        {
+          "x": 0.0,
+          "y": 0.0
+        },
+        {
+          "x": 0.12,
+          "y": 0.0621925455517808
+        },
+        {
+          "x": 0.24,
+          "y": 0.10355184504086358
+        },
+        {
+          "x": 0.36,
+          "y": 0.1694027756251021
+        },
+        {
+          "x": 0.48,
+          "y": 0.219140056104546
+        },
+        {
+          "x": 0.6,
+          "y": 0.3206811857077229
+        },
+        {
+          "x": 0.72,
+          "y": 0.3950776569021297
+        },
+        {
+          "x": 0.84,
+          "y": 0.49097761263846346
+        },
+        {
+          "x": 0.96,
+          "y": 0.5560186717269671
+        },
+        {
+          "x": 1.0,
+          "y": 0.5560186717269671
+        }
+      ],
+      "axis": [
+        {
+          "label": "1 سبتمبر",
+          "x": 0.0
+        },
+        {
+          "label": "8 سبتمبر",
+          "x": 0.28
+        },
+        {
+          "label": "15 سبتمبر",
+          "x": 0.56
+        },
+        {
+          "label": "22 سبتمبر",
+          "x": 0.84
+        }
+      ],
+      "this_label": "56.8h",
+      "last_label": "33.2h",
+      "this_name": "هذا الشهر"
+    },
+    "months": {
+      "key": {
+        "value": "74.5h",
+        "label": "في يوليو"
+      },
+      "note": "هذه السنة: كان يوليو أكبر شهر لك، عند 74.5h.",
+      "foot": "الأعمدة هي هذه السنة. الخطوط هي الشهر نفسه في السنة الماضية. المميّز: أكبر شهر لك وهذا الشهر.",
+      "bars": [
+        {
+          "label": "يناير",
+          "hours_label": "70.7h",
+          "fraction": 0.9492371023312007,
+          "last_year": 0.49456351514609154,
+          "tone": "normal",
+          "tip": "يناير · 70.7h (السنة الماضية 36.8h)"
+        },
+        {
+          "label": "فبراير",
+          "hours_label": "64.8h",
+          "fraction": 0.8700836726475455,
+          "last_year": 0.6153966620430443,
+          "tone": "normal",
+          "tip": "فبراير · 64.8h (السنة الماضية 45.8h)"
+        },
+        {
+          "label": "مارس",
+          "hours_label": "58.9h",
+          "fraction": 0.7902143272629647,
+          "last_year": 0.6505883932166986,
+          "tone": "normal",
+          "tip": "مارس · 58.9h (السنة الماضية 48.5h)"
+        },
+        {
+          "label": "أبريل",
+          "hours_label": "61.5h",
+          "fraction": 0.8254060584366192,
+          "last_year": 0.5838739988366369,
+          "tone": "normal",
+          "tip": "أبريل · 61.5h (السنة الماضية 43.5h)"
+        },
+        {
+          "label": "مايو",
+          "hours_label": "50.9h",
+          "fraction": 0.6834310259966889,
+          "last_year": 0.5164213163899951,
+          "tone": "normal",
+          "tip": "مايو · 50.9h (السنة الماضية 38.5h)"
+        },
+        {
+          "label": "يونيو",
+          "hours_label": "61.5h",
+          "fraction": 0.8252047071457338,
+          "last_year": 0.4099959729741822,
+          "tone": "normal",
+          "tip": "يونيو · 61.5h (السنة الماضية 30.5h)"
+        },
+        {
+          "label": "يوليو",
+          "hours_label": "74.5h",
+          "fraction": 1.0,
+          "last_year": 0.5729339120318583,
+          "tone": "biggest",
+          "tip": "يوليو · 74.5h (السنة الماضية 42.7h)"
+        },
+        {
+          "label": "أغسطس",
+          "hours_label": "52.4h",
+          "fraction": 0.7034095485256612,
+          "last_year": 0.49554789923486503,
+          "tone": "normal",
+          "tip": "أغسطس · 52.4h (السنة الماضية 36.9h)"
+        },
+        {
+          "label": "سبتمبر",
+          "hours_label": "56.8h",
+          "fraction": 0.7629647858964607,
+          "last_year": 0.5174057004787685,
+          "tone": "current",
+          "tip": "سبتمبر · 56.8h (السنة الماضية 38.5h)"
+        }
+      ]
+    },
+    "hours": {
+      "key": {
+        "value": "69%",
+        "label": "بعد 21:00"
+      },
+      "note": "تلعب أكثر عند 22:00. و69% من لعبك بعد 21:00.",
+      "foot": "ساعات اللعب بحسب وقت اليوم. أكبر قطاع هو وقت لعبك الأكثر.",
+      "peak_label": "22:00",
+      "hours": [
+        {
+          "hour": 0,
+          "fraction": 0.508721349286435,
+          "peak": false,
+          "tip": "00:00 · 5.9h"
+        },
+        {
+          "hour": 1,
+          "fraction": 0.03056076113593772,
+          "peak": false,
+          "tip": "01:00 · 21m"
+        },
+        {
+          "hour": 2,
+          "fraction": 0.0,
+          "peak": false,
+          "tip": "02:00 · 0h"
+        },
+        {
+          "hour": 3,
+          "fraction": 0.0,
+          "peak": false,
+          "tip": "03:00 · 0h"
+        },
+        {
+          "hour": 4,
+          "fraction": 0.0,
+          "peak": false,
+          "tip": "04:00 · 0h"
+        },
+        {
+          "hour": 5,
+          "fraction": 0.0,
+          "peak": false,
+          "tip": "05:00 · 0h"
+        },
+        {
+          "hour": 6,
+          "fraction": 0.0,
+          "peak": false,
+          "tip": "06:00 · 0h"
+        },
+        {
+          "hour": 7,
+          "fraction": 0.0,
+          "peak": false,
+          "tip": "07:00 · 0h"
+        },
+        {
+          "hour": 8,
+          "fraction": 0.37076546057373505,
+          "peak": false,
+          "tip": "08:00 · 4.3h"
+        },
+        {
+          "hour": 9,
+          "fraction": 0.0,
+          "peak": false,
+          "tip": "09:00 · 0h"
+        },
+        {
+          "hour": 10,
+          "fraction": 0.0,
+          "peak": false,
+          "tip": "10:00 · 0h"
+        },
+        {
+          "hour": 11,
+          "fraction": 0.0,
+          "peak": false,
+          "tip": "11:00 · 0h"
+        },
+        {
+          "hour": 12,
+          "fraction": 0.0,
+          "peak": false,
+          "tip": "12:00 · 0h"
+        },
+        {
+          "hour": 13,
+          "fraction": 0.0562202681274326,
+          "peak": false,
+          "tip": "13:00 · 39m"
+        },
+        {
+          "hour": 14,
+          "fraction": 0.16577771370909614,
+          "peak": false,
+          "tip": "14:00 · 1.9h"
+        },
+        {
+          "hour": 15,
+          "fraction": 0.1257027533515929,
+          "peak": false,
+          "tip": "15:00 · 1.5h"
+        },
+        {
+          "hour": 16,
+          "fraction": 0.00562202681274326,
+          "peak": false,
+          "tip": "16:00 · 4m"
+        },
+        {
+          "hour": 17,
+          "fraction": 0.0,
+          "peak": false,
+          "tip": "17:00 · 0h"
+        },
+        {
+          "hour": 18,
+          "fraction": 0.0,
+          "peak": false,
+          "tip": "18:00 · 0h"
+        },
+        {
+          "hour": 19,
+          "fraction": 0.1946086204411129,
+          "peak": false,
+          "tip": "19:00 · 2.3h"
+        },
+        {
+          "hour": 20,
+          "fraction": 0.5844024794579789,
+          "peak": false,
+          "tip": "20:00 · 6.8h"
+        },
+        {
+          "hour": 21,
+          "fraction": 0.8927490269568976,
+          "peak": false,
+          "tip": "21:00 · 10.3h"
+        },
+        {
+          "hour": 22,
+          "fraction": 1.0,
+          "peak": true,
+          "tip": "22:00 · 11.6h"
+        },
+        {
+          "hour": 23,
+          "fraction": 0.9809716015568688,
+          "peak": false,
+          "tip": "23:00 · 11.3h"
+        }
+      ],
+      "parts": [
+        {
+          "label": "صباحًا 06–12",
+          "share_label": "8%",
+          "fraction": 0.07541858487523094
+        },
+        {
+          "label": "بعد الظهر 12–18",
+          "share_label": "7%",
+          "fraction": 0.071870509925813
+        },
+        {
+          "label": "مساءً 18–22",
+          "share_label": "34%",
+          "fraction": 0.3400580594082633
+        },
+        {
+          "label": "آخر الليل 22–06",
+          "share_label": "51%",
+          "fraction": 0.5126528457906929
+        }
+      ]
+    },
+    "week": {
+      "key": {
+        "value": "الأحد",
+        "label": "بمتوسط 3.4h"
+      },
+      "note": "الأحد هو أكبر أيامك، بمتوسط 3.4h. تطول عطلات نهاية الأسبوع 42% عن أيام العمل.",
+      "foot": "متوسط الساعات لكل يوم من الأسبوع. كلما كبرت العلامة زادت الساعات.",
+      "circles": [
+        {
+          "label": "الاثنين",
+          "hours_label": "3.2h",
+          "size_px": 109,
+          "scale": 0.9668688989004067,
+          "fraction": 0.9348,
+          "weekend": false,
+          "best": false,
+          "tip": "الاثنين · بمتوسط 3.2h"
+        },
+        {
+          "label": "الثلاثاء",
+          "hours_label": "1.7h",
+          "size_px": 87,
+          "scale": 0.7050692946979202,
+          "fraction": 0.4971,
+          "weekend": false,
+          "best": false,
+          "tip": "الثلاثاء · بمتوسط 1.7h"
+        },
+        {
+          "label": "الأربعاء",
+          "hours_label": "2.4h",
+          "size_px": 99,
+          "scale": 0.8410995975433102,
+          "fraction": 0.7074,
+          "weekend": false,
+          "best": false,
+          "tip": "الأربعاء · بمتوسط 2.4h"
+        },
+        {
+          "label": "الخميس",
+          "hours_label": "1.8h",
+          "size_px": 88,
+          "scale": 0.7192386691855094,
+          "fraction": 0.5173,
+          "weekend": false,
+          "best": false,
+          "tip": "الخميس · بمتوسط 1.8h"
+        },
+        {
+          "label": "الجمعة",
+          "hours_label": "1h",
+          "size_px": 74,
+          "scale": 0.5434217340764201,
+          "fraction": 0.2953,
+          "weekend": false,
+          "best": false,
+          "tip": "الجمعة · بمتوسط 1h"
+        },
+        {
+          "label": "السبت",
+          "hours_label": "2.3h",
+          "size_px": 97,
+          "scale": 0.8232764309141959,
+          "fraction": 0.6778,
+          "weekend": true,
+          "best": false,
+          "tip": "السبت · بمتوسط 2.3h"
+        },
+        {
+          "label": "الأحد",
+          "hours_label": "3.4h",
+          "size_px": 112,
+          "scale": 1.0,
+          "fraction": 1.0,
+          "weekend": true,
+          "best": true,
+          "tip": "الأحد · بمتوسط 3.4h"
+        }
+      ]
+    },
+    "lengths": {
+      "key": {
+        "value": "أقل من 30 دقيقة",
+        "label": "أكثر الجلسات"
+      },
+      "note": "معظم جلساتك تدوم أقل من 30 دقيقة. وأطولها كانت 3.5h من Hollow Knight: Silksong.",
+      "foot": "كل جلسة هذا الشهر، من القصيرة يسارًا إلى الطويلة يمينًا.",
+      "buckets": [
+        {
+          "label": "أقل من 30 دقيقة",
+          "short_label": "أقل من 30 دقيقة",
+          "count": 12,
+          "share": 0.3157894736842105,
+          "share_label": "32%",
+          "legend": "12 · 32%",
+          "most_common": true
+        },
+        {
+          "label": "من 30 د إلى 1 س",
+          "short_label": "30 د–1 س",
+          "count": 5,
+          "share": 0.13157894736842105,
+          "share_label": "13%",
+          "legend": "5 · 13%",
+          "most_common": false
+        },
+        {
+          "label": "من 1 إلى 2 س",
+          "short_label": "1–2 س",
+          "count": 8,
+          "share": 0.21052631578947367,
+          "share_label": "21%",
+          "legend": "8 · 21%",
+          "most_common": false
+        },
+        {
+          "label": "من 2 إلى 3 س",
+          "short_label": "2–3 س",
+          "count": 7,
+          "share": 0.18421052631578946,
+          "share_label": "18%",
+          "legend": "7 · 18%",
+          "most_common": false
+        },
+        {
+          "label": "أكثر من 3 س",
+          "short_label": "3 س فأكثر",
+          "count": 6,
+          "share": 0.15789473684210525,
+          "share_label": "16%",
+          "legend": "6 · 16%",
+          "most_common": false
+        }
+      ]
+    },
+    "devices": {
+      "title": "الأجهزة",
+      "key": {
+        "value": "92%",
+        "label": "PC"
+      },
+      "note": "Phone هو حيث تحدث الجلسات القصيرة: 21m في الجلسة، مقابل 2h على PC.",
+      "definition": "الأجهزة هي تثبيتات Moth. المتاجر هي مصدر اللعبة.",
+      "rows": [
+        {
+          "name": "PC",
+          "icon": "desktop",
+          "color": "#c3aeff",
+          "hours": 52.55166666666667,
+          "hours_label": "52.6h",
+          "line": "52.6h · 92% من الساعات",
+          "share": 0.9245814151247692,
+          "fraction": 1.0,
+          "sessions_label": "26 جلسة",
+          "sitting_label": "2h",
+          "top": true
+        },
+        {
+          "name": "Phone",
+          "icon": "device-mobile",
+          "color": "#ebe4ff",
+          "hours": 4.286666666666667,
+          "hours_label": "4.3h",
+          "line": "4.3h · 8% من الساعات",
+          "share": 0.07541858487523093,
+          "fraction": 0.08157051790301609,
+          "sessions_label": "12 جلسة",
+          "sitting_label": "21m",
+          "top": false
+        }
+      ],
+      "caption": "الجهاز لكل جلسة، كما يبلغ عنه المتجر. الساعات من قبل Moth مستبعدة."
+    }
+  },
+  "games": {
+    "records": {
+      "lead": "أرقامك القياسية هذا الشهر.",
+      "cards": [
+        {
+          "key": "longest_sitting",
+          "label": "أطول جلسة",
+          "icon": "hourglass-high",
+          "value": "3.5h",
+          "sub": "Hollow Knight: Silksong · 10 سبتمبر",
+          "appid": "1030300"
+        },
+        {
+          "key": "biggest_day",
+          "label": "أكثر يوم لعبًا",
+          "icon": "sun-horizon",
+          "value": "6.3h",
+          "sub": "الاثنين 7 سبتمبر · معظمها Hollow Knight: Silksong",
+          "appid": "1030300"
+        },
+        {
+          "key": "longest_streak",
+          "label": "أطول سلسلة",
+          "icon": "fire",
+          "value": "7 أيام",
+          "sub": "4 سبتمبر – 10 سبتمبر",
+          "appid": "1030300"
+        },
+        {
+          "key": "latest_night",
+          "label": "أحدث وقت انتهاء",
+          "icon": "moon-stars",
+          "value": "01:14",
+          "sub": "Hollow Knight: Silksong · 7 سبتمبر",
+          "appid": "1030300"
+        },
+        {
+          "key": "most_returned",
+          "label": "الأكثر عودة إليها",
+          "icon": "arrows-clockwise",
+          "value": "14 جلسة",
+          "sub": "Hollow Knight: Silksong · 32h",
+          "appid": "1030300"
+        }
+      ],
+      "note": "افتح رقمًا قياسيًا لترى لعبته."
+    },
+    "comebacks": {
+      "lead": "ألعاب تركتها شهرًا أو أكثر ثم لعبتها مجددًا.",
+      "items": [
+        {
+          "game": {
+            "appid": "1145360",
+            "name": "Hades"
+          },
+          "gap_label": "غياب 189 يومًا",
+          "back_label": "العودة في 5 سبتمبر"
+        },
+        {
+          "game": {
+            "appid": "1030300",
+            "name": "Hollow Knight: Silksong"
+          },
+          "gap_label": "غياب 120 يومًا",
+          "back_label": "العودة في 2 سبتمبر"
+        },
+        {
+          "game": {
+            "appid": "553420",
+            "name": "Tunic"
+          },
+          "gap_label": "غياب 101 يوم",
+          "back_label": "العودة في 20 سبتمبر"
+        },
+        {
+          "game": {
+            "appid": "653530",
+            "name": "Return of the Obra Dinn"
+          },
+          "gap_label": "غياب 68 يومًا",
+          "back_label": "العودة في 20 سبتمبر"
+        }
+      ]
+    },
+    "treemap": {
+      "key": {
+        "value": "73%",
+        "label": "ضمن أفضل 3"
+      },
+      "note": "Hollow Knight: Silksong استغرق أطول وقت، 32h. أفضل ثلاثة لديك 73% من شهرك.",
+      "aspect": 3.6,
+      "tiles": [
+        {
+          "game": {
+            "appid": "1030300",
+            "name": "Hollow Knight: Silksong"
+          },
+          "hours": 31.973333333333333,
+          "hours_label": "32h",
+          "share_label": "56%",
+          "x": 0.0,
+          "y": 0.0,
+          "w": 0.5877811140388505,
+          "h": 1.0,
+          "weight": 1.0,
+          "peak": true
+        },
+        {
+          "game": {
+            "appid": "813230",
+            "name": "Animal Well"
+          },
+          "hours": 5.243333333333333,
+          "hours_label": "5.2h",
+          "share_label": "9%",
+          "x": 0.5877811140388505,
+          "y": 0.0,
+          "w": 0.13064498149124198,
+          "h": 0.7378064516129033,
+          "weight": 0.16399082568807338,
+          "peak": false
+        },
+        {
+          "game": {
+            "appid": "local:zzz",
+            "name": "Zenless Zone Zero"
+          },
+          "hours": 4.286666666666667,
+          "hours_label": "4.3h",
+          "share_label": "8%",
+          "x": 0.7184260955300925,
+          "y": 0.0,
+          "w": 0.10680829383200079,
+          "h": 0.7378064516129033,
+          "weight": 0.134070058381985,
+          "peak": false
+        },
+        {
+          "game": {
+            "appid": "553420",
+            "name": "Tunic"
+          },
+          "hours": 3.3866666666666663,
+          "hours_label": "3.4h",
+          "share_label": "6%",
+          "x": 0.5877811140388505,
+          "y": 0.7378064516129033,
+          "w": 0.23745327532324279,
+          "h": 0.26219354838709674,
+          "weight": 0.10592160133444536,
+          "peak": false
+        },
+        {
+          "game": {
+            "appid": "753640",
+            "name": "Outer Wilds"
+          },
+          "hours": 2.7150000000000003,
+          "hours_label": "2.7h",
+          "share_label": "5%",
+          "x": 0.8252343893620933,
+          "y": 0.0,
+          "w": 0.1028144383276093,
+          "h": 0.48544880785413747,
+          "weight": 0.08491451209341119,
+          "peak": false
+        },
+        {
+          "game": {
+            "appid": "548430",
+            "name": "Deep Rock Galactic"
+          },
+          "hours": 1.9,
+          "hours_label": "1.9h",
+          "share_label": "3%",
+          "x": 0.9280488276897025,
+          "y": 0.0,
+          "w": 0.07195117231029745,
+          "h": 0.48544880785413747,
+          "weight": 0.05942452043369474,
+          "peak": false
+        },
+        {
+          "game": {
+            "appid": "2379780",
+            "name": "Balatro"
+          },
+          "hours": 1.8,
+          "hours_label": "1.8h",
+          "share_label": "3%",
+          "x": 0.8252343893620933,
+          "y": 0.48544880785413747,
+          "w": 0.17476561063790674,
+          "h": 0.18934081346423562,
+          "weight": 0.05629691409507923,
+          "peak": false
+        },
+        {
+          "game": {
+            "appid": "1145360",
+            "name": "Hades"
+          },
+          "hours": 1.7216666666666667,
+          "hours_label": "1.7h",
+          "share_label": "3%",
+          "x": 0.8252343893620933,
+          "y": 0.6747896213183731,
+          "w": 0.09732230500752435,
+          "h": 0.32521037868162694,
+          "weight": 0.053846955796497085,
+          "peak": false
+        },
+        {
+          "game": {
+            "appid": "1092790",
+            "name": "Inscryption"
+          },
+          "hours": 1.37,
+          "hours_label": "1.4h",
+          "share_label": "2%",
+          "x": 0.9225566943696176,
+          "y": 0.6747896213183731,
+          "w": 0.07744330563038239,
+          "h": 0.32521037868162694,
+          "weight": 0.04284820683903253,
+          "peak": false
+        }
+      ],
+      "caption": "كل مربع لعبة، وحجمه بحسب ساعاتها هذا الشهر."
+    },
+    "spans": {
+      "key": {
+        "value": "12",
+        "label": "ألعاب"
+      },
+      "note": "12 لعبة هذا الشهر. يوضح اللون حالة كل لعبة اليوم.",
+      "legend": [
+        {
+          "key": "finished",
+          "label": "الألعاب المنتهية",
+          "color": "#7fd4c4",
+          "count": 5
+        },
+        {
+          "key": "playing",
+          "label": "ما زلت تلعب",
+          "color": "#e7a6d8",
+          "count": 3
+        },
+        {
+          "key": "endless",
+          "label": "بلا نهاية",
+          "color": "#8f6bff",
+          "count": 3
+        },
+        {
+          "key": "aside",
+          "label": "مؤجّلة",
+          "color": "#6d6786",
+          "count": 1
+        }
+      ],
+      "axis": [
+        {
+          "label": "1 سبتمبر",
+          "x": 0.0
+        },
+        {
+          "label": "8 سبتمبر",
+          "x": 0.28
+        },
+        {
+          "label": "15 سبتمبر",
+          "x": 0.56
+        },
+        {
+          "label": "22 سبتمبر",
+          "x": 0.84
+        }
+      ],
+      "rows": [
+        {
+          "game": {
+            "appid": "local:zzz",
+            "name": "Zenless Zone Zero"
+          },
+          "hours_label": "4.3h",
+          "start": 0.0,
+          "end": 0.92,
+          "status": "endless",
+          "color": "#8f6bff",
+          "lit": false,
+          "tip": "Zenless Zone Zero · 4.3h · 1 سبتمبر – 24 سبتمبر"
+        },
+        {
+          "game": {
+            "appid": "1030300",
+            "name": "Hollow Knight: Silksong"
+          },
+          "hours_label": "32h",
+          "start": 0.04,
+          "end": 0.92,
+          "status": "playing",
+          "color": "#e7a6d8",
+          "lit": true,
+          "tip": "Hollow Knight: Silksong · 32h · 2 سبتمبر – 24 سبتمبر"
+        },
+        {
+          "game": {
+            "appid": "813230",
+            "name": "Animal Well"
+          },
+          "hours_label": "5.2h",
+          "start": 0.04,
+          "end": 0.96,
+          "status": "finished",
+          "color": "#7fd4c4",
+          "lit": false,
+          "tip": "Animal Well · 5.2h · 2 سبتمبر – 25 سبتمبر"
+        },
+        {
+          "game": {
+            "appid": "1145360",
+            "name": "Hades"
+          },
+          "hours_label": "1.7h",
+          "start": 0.16,
+          "end": 0.166,
+          "status": "finished",
+          "color": "#7fd4c4",
+          "lit": false,
+          "tip": "Hades · 1.7h · 5 سبتمبر – 5 سبتمبر"
+        },
+        {
+          "game": {
+            "appid": "753640",
+            "name": "Outer Wilds"
+          },
+          "hours_label": "2.7h",
+          "start": 0.2,
+          "end": 0.20600000000000002,
+          "status": "playing",
+          "color": "#e7a6d8",
+          "lit": true,
+          "tip": "Outer Wilds · 2.7h · 6 سبتمبر – 6 سبتمبر"
+        },
+        {
+          "game": {
+            "appid": "1092790",
+            "name": "Inscryption"
+          },
+          "hours_label": "1.4h",
+          "start": 0.32,
+          "end": 0.326,
+          "status": "finished",
+          "color": "#7fd4c4",
+          "lit": false,
+          "tip": "Inscryption · 1.4h · 9 سبتمبر – 9 سبتمبر"
+        },
+        {
+          "game": {
+            "appid": "553420",
+            "name": "Tunic"
+          },
+          "hours_label": "3.4h",
+          "start": 0.76,
+          "end": 0.766,
+          "status": "playing",
+          "color": "#e7a6d8",
+          "lit": true,
+          "tip": "Tunic · 3.4h · 20 سبتمبر – 20 سبتمبر"
+        },
+        {
+          "game": {
+            "appid": "653530",
+            "name": "Return of the Obra Dinn"
+          },
+          "hours_label": "46m",
+          "start": 0.76,
+          "end": 0.766,
+          "status": "finished",
+          "color": "#7fd4c4",
+          "lit": false,
+          "tip": "Return of the Obra Dinn · 46m · 20 سبتمبر – 20 سبتمبر"
+        },
+        {
+          "game": {
+            "appid": "548430",
+            "name": "Deep Rock Galactic"
+          },
+          "hours_label": "1.9h",
+          "start": 0.8,
+          "end": 0.806,
+          "status": "endless",
+          "color": "#8f6bff",
+          "lit": false,
+          "tip": "Deep Rock Galactic · 1.9h · 21 سبتمبر – 21 سبتمبر"
+        },
+        {
+          "game": {
+            "appid": "1868140",
+            "name": "Dave the Diver"
+          },
+          "hours_label": "46m",
+          "start": 0.84,
+          "end": 0.846,
+          "status": "aside",
+          "color": "#6d6786",
+          "lit": false,
+          "tip": "Dave the Diver · 46m · 22 سبتمبر – 22 سبتمبر"
+        },
+        {
+          "game": {
+            "appid": "2379780",
+            "name": "Balatro"
+          },
+          "hours_label": "1.8h",
+          "start": 0.92,
+          "end": 0.926,
+          "status": "endless",
+          "color": "#8f6bff",
+          "lit": false,
+          "tip": "Balatro · 1.8h · 24 سبتمبر – 24 سبتمبر"
+        },
+        {
+          "game": {
+            "appid": "367520",
+            "name": "Hollow Knight"
+          },
+          "hours_label": "55m",
+          "start": 0.96,
+          "end": 0.966,
+          "status": "finished",
+          "color": "#7fd4c4",
+          "lit": false,
+          "tip": "Hollow Knight · 55m · 25 سبتمبر – 25 سبتمبر"
+        }
+      ],
+      "caption": "يمتد كل خط من أول لعب إلى آخره هذا الشهر. اللون يبيّن حالتها اليوم."
+    },
+    "hltb": null
+  },
+  "collection": {
+    "summary": {
+      "kicker": "المجموعة هذا الشهر",
+      "lead": "لم تُضف ألعاب هذا الشهر. هذا الشهر لم تُنهِ أيًّا بعد.",
+      "stats": [
+        {
+          "value": "0",
+          "label": "ألعاب مضافة",
+          "color": "#e7a6d8"
+        },
+        {
+          "value": "0",
+          "label": "بدأتها",
+          "color": "#c3aeff"
+        },
+        {
+          "value": "0",
+          "label": "أُنهيت هذا الشهر",
+          "color": "#7fd4c4"
+        },
+        {
+          "value": "+0",
+          "label": "إلى الألعاب المتراكمة",
+          "color": "#eeeaf7"
+        }
+      ],
+      "limits": "8 ألعاب كانت في مكتبتك عندما قرأ Moth المتجر أول مرة، لذا لا تُحتسب مضافة."
+    },
+    "flow": {
+      "key": {
+        "value": "10%",
+        "label": "كانت إصدارات جديدة"
+      },
+      "note": "هذه السنة: فبراير الأكثر إضافةً: 3 ألعاب. صدرت 1 من أصل 10 أضفتها في 2025 أو 2026؛ أما الباقي فـ9 ألعاب أقدم.",
+      "new_label": "أُضيفت، صدرت 2025–26",
+      "older_label": "أُضيفت، ألعاب أقدم",
+      "months": [
+        {
+          "month": 1,
+          "label": "يناير",
+          "added": 1,
+          "new_release": 0,
+          "older": 1,
+          "finished": 0,
+          "new_fraction": 0.0,
+          "older_fraction": 0.3333333333333333,
+          "finished_fraction": 0.0,
+          "tip": "يناير: أُضيفت 1 (إصدارات جديدة: 0)، أُنهيت 0"
+        },
+        {
+          "month": 2,
+          "label": "فبراير",
+          "added": 3,
+          "new_release": 1,
+          "older": 2,
+          "finished": 1,
+          "new_fraction": 0.3333333333333333,
+          "older_fraction": 0.6666666666666666,
+          "finished_fraction": 0.3333333333333333,
+          "tip": "فبراير: أُضيفت 3 (إصدارات جديدة: 1)، أُنهيت 1"
+        },
+        {
+          "month": 3,
+          "label": "مارس",
+          "added": 2,
+          "new_release": 0,
+          "older": 2,
+          "finished": 1,
+          "new_fraction": 0.0,
+          "older_fraction": 0.6666666666666666,
+          "finished_fraction": 0.3333333333333333,
+          "tip": "مارس: أُضيفت 2 (إصدارات جديدة: 0)، أُنهيت 1"
+        },
+        {
+          "month": 4,
+          "label": "أبريل",
+          "added": 1,
+          "new_release": 0,
+          "older": 1,
+          "finished": 2,
+          "new_fraction": 0.0,
+          "older_fraction": 0.3333333333333333,
+          "finished_fraction": 0.6666666666666666,
+          "tip": "أبريل: أُضيفت 1 (إصدارات جديدة: 0)، أُنهيت 2"
+        },
+        {
+          "month": 5,
+          "label": "مايو",
+          "added": 1,
+          "new_release": 0,
+          "older": 1,
+          "finished": 1,
+          "new_fraction": 0.0,
+          "older_fraction": 0.3333333333333333,
+          "finished_fraction": 0.3333333333333333,
+          "tip": "مايو: أُضيفت 1 (إصدارات جديدة: 0)، أُنهيت 1"
+        },
+        {
+          "month": 6,
+          "label": "يونيو",
+          "added": 1,
+          "new_release": 0,
+          "older": 1,
+          "finished": 1,
+          "new_fraction": 0.0,
+          "older_fraction": 0.3333333333333333,
+          "finished_fraction": 0.3333333333333333,
+          "tip": "يونيو: أُضيفت 1 (إصدارات جديدة: 0)، أُنهيت 1"
+        },
+        {
+          "month": 7,
+          "label": "يوليو",
+          "added": 0,
+          "new_release": 0,
+          "older": 0,
+          "finished": 0,
+          "new_fraction": 0.0,
+          "older_fraction": 0.0,
+          "finished_fraction": 0.0,
+          "tip": "يوليو: أُضيفت 0 (إصدارات جديدة: 0)، أُنهيت 0"
+        },
+        {
+          "month": 8,
+          "label": "أغسطس",
+          "added": 1,
+          "new_release": 0,
+          "older": 1,
+          "finished": 0,
+          "new_fraction": 0.0,
+          "older_fraction": 0.3333333333333333,
+          "finished_fraction": 0.0,
+          "tip": "أغسطس: أُضيفت 1 (إصدارات جديدة: 0)، أُنهيت 0"
+        }
+      ],
+      "caption": "فوق الخط: الألعاب المضافة منذ قرأ Moth متاجرك أول مرة، بحسب تاريخ الإصدار. تحت الخط: الألعاب التي أنهيتها."
+    },
+    "era": {
+      "key": {
+        "value": "2.4 سنة",
+        "label": "عمر ما لعبته"
+      },
+      "note": "كانت الألعاب التي لعبتها بعمر 2.4 سنة في المتوسط، و61% من ساعاتك على إصدارات 2025 و2026. كانت الأقدم Hollow Knight، من 2017. الألعاب بلا سنة إصدار تُستبعد من الأعمار.",
+      "columns": [
+        {
+          "label": "'17",
+          "year": 2017,
+          "added": 0,
+          "dots": 0,
+          "hours": 0.9183333333333333,
+          "hours_label": "55m",
+          "fraction": 0.02872185154295246,
+          "new_release": false,
+          "cover": {
+            "appid": "367520",
+            "name": "Hollow Knight"
+          },
+          "tip": "2017: أُضيفت 0، لُعبت 55m"
+        },
+        {
+          "label": "'18",
+          "year": 2018,
+          "added": 0,
+          "dots": 0,
+          "hours": 0.7633333333333333,
+          "hours_label": "46m",
+          "fraction": 0.023874061718098416,
+          "new_release": false,
+          "cover": {
+            "appid": "653530",
+            "name": "Return of the Obra Dinn"
+          },
+          "tip": "2018: أُضيفت 0، لُعبت 46m"
+        },
+        {
+          "label": "'19",
+          "year": 2019,
+          "added": 0,
+          "dots": 0,
+          "hours": 2.7150000000000003,
+          "hours_label": "2.7h",
+          "fraction": 0.08491451209341119,
+          "new_release": false,
+          "cover": {
+            "appid": "753640",
+            "name": "Outer Wilds"
+          },
+          "tip": "2019: أُضيفت 0، لُعبت 2.7h"
+        },
+        {
+          "label": "'20",
+          "year": 2020,
+          "added": 0,
+          "dots": 0,
+          "hours": 3.6216666666666666,
+          "hours_label": "3.6h",
+          "fraction": 0.11327147623019182,
+          "new_release": false,
+          "cover": {
+            "appid": "548430",
+            "name": "Deep Rock Galactic"
+          },
+          "tip": "2020: أُضيفت 0، لُعبت 3.6h"
+        },
+        {
+          "label": "'21",
+          "year": 2021,
+          "added": 0,
+          "dots": 0,
+          "hours": 1.37,
+          "hours_label": "1.4h",
+          "fraction": 0.04284820683903253,
+          "new_release": false,
+          "cover": {
+            "appid": "1092790",
+            "name": "Inscryption"
+          },
+          "tip": "2021: أُضيفت 0، لُعبت 1.4h"
+        },
+        {
+          "label": "'22",
+          "year": 2022,
+          "added": 0,
+          "dots": 0,
+          "hours": 3.3866666666666663,
+          "hours_label": "3.4h",
+          "fraction": 0.10592160133444536,
+          "new_release": false,
+          "cover": {
+            "appid": "553420",
+            "name": "Tunic"
+          },
+          "tip": "2022: أُضيفت 0، لُعبت 3.4h"
+        },
+        {
+          "label": "'23",
+          "year": 2023,
+          "added": 0,
+          "dots": 0,
+          "hours": 0.76,
+          "hours_label": "46m",
+          "fraction": 0.0237698081734779,
+          "new_release": false,
+          "cover": {
+            "appid": "1868140",
+            "name": "Dave the Diver"
+          },
+          "tip": "2023: أُضيفت 0، لُعبت 46m"
+        },
+        {
+          "label": "'24",
+          "year": 2024,
+          "added": 0,
+          "dots": 0,
+          "hours": 7.043333333333333,
+          "hours_label": "7h",
+          "fraction": 0.2202877397831526,
+          "new_release": false,
+          "cover": {
+            "appid": "813230",
+            "name": "Animal Well"
+          },
+          "tip": "2024: أُضيفت 0، لُعبت 7h"
+        },
+        {
+          "label": "'25",
+          "year": 2025,
+          "added": 0,
+          "dots": 0,
+          "hours": 31.973333333333333,
+          "hours_label": "32h",
+          "fraction": 1.0,
+          "new_release": true,
+          "cover": {
+            "appid": "1030300",
+            "name": "Hollow Knight: Silksong"
+          },
+          "tip": "2025: أُضيفت 0، لُعبت 32h"
+        },
+        {
+          "label": "'26",
+          "year": 2026,
+          "added": 0,
+          "dots": 0,
+          "hours": 0.0,
+          "hours_label": "",
+          "fraction": 0.0,
+          "new_release": true,
+          "cover": null,
+          "tip": "2026: أُضيفت 0، لا لعب"
+        },
+        {
+          "label": "—",
+          "year": null,
+          "added": 0,
+          "dots": 0,
+          "hours": 4.286666666666667,
+          "hours_label": "4.3h",
+          "fraction": 0.134070058381985,
+          "new_release": false,
+          "cover": {
+            "appid": "local:zzz",
+            "name": "Zenless Zone Zero"
+          },
+          "tip": "بلا سنة إصدار: أُضيفت 0، لُعبت 4.3h"
+        }
+      ],
+      "caption": "الأعمدة هي سنوات الإصدار من Steam. النقاط ألعاب أضفتها هذا الشهر؛ والأعمدة ساعات اللعب. الغلاف هو أكثر لعبة لعبتها في تلك السنة. الألعاب بلا تاريخ تحت «—».",
+      "added_legend": "لعبة واحدة أُضيفت هذا الشهر",
+      "hours_legend": "ساعات اللعب هذا الشهر"
+    },
+    "shelf": null,
+    "people": {
+      "key": {
+        "value": "100%",
+        "label": "على الألعاب العائدة"
+      },
+      "note": "استحوذت الألعاب العائدة على 100% من ساعاتك، والألعاب المتراكمة على 0%.",
+      "groups": [
+        {
+          "key": "fresh",
+          "label": "جديدة هذا الشهر",
+          "sub": "أُضيفت ولُعبت أول مرة هذا الشهر",
+          "color": "#e7a6d8",
+          "share": -0.0,
+          "share_label": "0%",
+          "hours_label": "0h · 0 ألعاب",
+          "games": []
+        },
+        {
+          "key": "dig",
+          "label": "من الألعاب المتراكمة",
+          "sub": "مملوكة من قبل، ولُعبت أول مرة هذا الشهر",
+          "color": "#c3aeff",
+          "share": -0.0,
+          "share_label": "0%",
+          "hours_label": "0h · 0 ألعاب",
+          "games": []
+        },
+        {
+          "key": "back",
+          "label": "ألعاب عائدة",
+          "sub": "ألعاب كنت قد لعبتها قبل هذا الشهر",
+          "color": "#7fd4c4",
+          "share": 1.0,
+          "share_label": "100%",
+          "hours_label": "56.8h · 12 لعبة",
+          "games": [
+            {
+              "appid": "1030300",
+              "name": "Hollow Knight: Silksong"
+            },
+            {
+              "appid": "813230",
+              "name": "Animal Well"
+            },
+            {
+              "appid": "local:zzz",
+              "name": "Zenless Zone Zero"
+            },
+            {
+              "appid": "553420",
+              "name": "Tunic"
+            }
+          ]
+        }
+      ],
+      "caption": "الساعات من قبل Moth بلا تاريخ، لذا اللعبة التي لها ساعات أقدم تُحتسب عائدة."
+    },
+    "lengths": {
+      "key": {
+        "value": "100%",
+        "label": "ألعاب قصيرة منتهية"
+      },
+      "note": "أكثر ما تنهيه الألعاب القصيرة، 100% منها. الألعاب الطويلة: 100%.",
+      "groups": [
+        {
+          "key": "short",
+          "label": "قصيرة",
+          "sub": "أقل من 12 ساعة",
+          "color": "#7fd4c4",
+          "count": 1,
+          "finished": 1,
+          "rate": 1.0,
+          "rate_label": "100%",
+          "line": "أُنهيت 1 من 1"
+        },
+        {
+          "key": "medium",
+          "label": "متوسطة",
+          "sub": "من 12 إلى 30 س",
+          "color": "#c3aeff",
+          "count": 6,
+          "finished": 2,
+          "rate": 0.3333333333333333,
+          "rate_label": "33%",
+          "line": "أُنهيت 2 من 6"
+        },
+        {
+          "key": "long",
+          "label": "طويلة",
+          "sub": "30 س فأكثر",
+          "color": "#e7a6d8",
+          "count": 2,
+          "finished": 2,
+          "rate": 1.0,
+          "rate_label": "100%",
+          "line": "أُنهيت 2 من 2"
+        }
+      ],
+      "caption": "ألعاب لُعبت هذا الشهر، بحسب مدة القصة الرئيسية في HowLongToBeat. الألعاب بلا نهاية وبلا مدة معروفة مستبعدة."
+    }
+  },
+  "platforms": {
+    "window_label": "هذا الشهر",
+    "stores": {
+      "key": {
+        "value": "79%",
+        "label": "Steam"
+      },
+      "note": "Steam حصل على 79% من ساعاتك هذا الشهر. التالي GOG عند 9%.",
+      "definition": "الأجهزة هي تثبيتات Moth. المتاجر هي مصدر اللعبة.",
+      "cards": [
+        {
+          "name": "Steam",
+          "color": "#c3aeff",
+          "hours": 44.74833333333334,
+          "hours_label": "44.7h",
+          "share": 0.7872914406357214,
+          "share_label": "79%",
+          "sessions": 21,
+          "sessions_word": "جلسة",
+          "games": 8,
+          "games_word": "ألعاب",
+          "sitting_label": "2.1h",
+          "covers": [
+            {
+              "appid": "1030300",
+              "name": "Hollow Knight: Silksong"
+            },
+            {
+              "appid": "553420",
+              "name": "Tunic"
+            },
+            {
+              "appid": "753640",
+              "name": "Outer Wilds"
+            },
+            {
+              "appid": "548430",
+              "name": "Deep Rock Galactic"
+            },
+            {
+              "appid": "1145360",
+              "name": "Hades"
+            }
+          ],
+          "top": true
+        },
+        {
+          "name": "GOG",
+          "color": "#e7a6d8",
+          "hours": 5.243333333333333,
+          "hours_label": "5.2h",
+          "share": 0.09224994868486644,
+          "share_label": "9%",
+          "sessions": 3,
+          "sessions_word": "جلسات",
+          "games": 1,
+          "games_word": "لعبة",
+          "sitting_label": "1.7h",
+          "covers": [
+            {
+              "appid": "813230",
+              "name": "Animal Well"
+            }
+          ],
+          "top": false
+        },
+        {
+          "name": "Other",
+          "color": "#857f9d",
+          "hours": 4.286666666666667,
+          "hours_label": "4.3h",
+          "share": 0.07541858487523093,
+          "share_label": "8%",
+          "sessions": 12,
+          "sessions_word": "جلسة",
+          "games": 1,
+          "games_word": "لعبة",
+          "sitting_label": "21m",
+          "covers": [
+            {
+              "appid": "local:zzz",
+              "name": "Zenless Zone Zero"
+            }
+          ],
+          "top": false,
+          "hint": "ألعاب بلا متجر: أُضيفت يدويًا، أو من STOVE أو miHoYo، أو لُعبت في محاكٍ."
+        },
+        {
+          "name": "سُجّل يدويًا",
+          "color": "#4a4560",
+          "hours": 1.8,
+          "hours_label": "1.8h",
+          "share": 0.03166876814356508,
+          "share_label": "3%",
+          "sessions": 1,
+          "sessions_word": "جلسة",
+          "games": 1,
+          "games_word": "لعبة",
+          "sitting_label": "1.8h",
+          "covers": [
+            {
+              "appid": "2379780",
+              "name": "Balatro"
+            }
+          ],
+          "top": false
+        },
+        {
+          "name": "Epic",
+          "color": "#8fb3ff",
+          "hours": 0.76,
+          "hours_label": "46m",
+          "share": 0.013371257660616368,
+          "share_label": "1%",
+          "sessions": 1,
+          "sessions_word": "جلسة",
+          "games": 1,
+          "games_word": "لعبة",
+          "sitting_label": "46m",
+          "covers": [
+            {
+              "appid": "1868140",
+              "name": "Dave the Diver"
+            }
+          ],
+          "top": false
+        }
+      ],
+      "caption": "الساعات بحسب المتجر. الوقت المسجَّل يدويًا له بطاقته الخاصة."
+    },
+    "devices": {
+      "title": "الأجهزة",
+      "key": {
+        "value": "92%",
+        "label": "PC"
+      },
+      "note": "Phone هو حيث تحدث الجلسات القصيرة: 21m في الجلسة، مقابل 2h على PC.",
+      "definition": "الأجهزة هي تثبيتات Moth. المتاجر هي مصدر اللعبة.",
+      "rows": [
+        {
+          "name": "PC",
+          "icon": "desktop",
+          "color": "#c3aeff",
+          "hours": 52.55166666666667,
+          "hours_label": "52.6h",
+          "line": "52.6h · 92% من الساعات",
+          "share": 0.9245814151247692,
+          "fraction": 1.0,
+          "sessions_label": "26 جلسة",
+          "sitting_label": "2h",
+          "top": true
+        },
+        {
+          "name": "Phone",
+          "icon": "device-mobile",
+          "color": "#ebe4ff",
+          "hours": 4.286666666666667,
+          "hours_label": "4.3h",
+          "line": "4.3h · 8% من الساعات",
+          "share": 0.07541858487523093,
+          "fraction": 0.08157051790301609,
+          "sessions_label": "12 جلسة",
+          "sitting_label": "21m",
+          "top": false
+        }
+      ],
+      "caption": "الجهاز لكل جلسة، كما يبلغ عنه المتجر. الساعات من قبل Moth مستبعدة."
+    },
+    "library": {
+      "key": {
+        "value": "35%",
+        "label": "معدل الإنهاء"
+      },
+      "note": "تنهي 35% من الألعاب التي تبدؤها. Steam أعلى عند 42%، وGOG أدنى عند 33%. 4 ألعاب لم تُفتح قط، كلها على Steam.",
+      "legend": [
+        {
+          "key": "finished",
+          "label": "الألعاب المنتهية",
+          "color": "#7fd4c4",
+          "count": 6
+        },
+        {
+          "key": "playing",
+          "label": "ما زلت تلعب",
+          "color": "#e7a6d8",
+          "count": 4
+        },
+        {
+          "key": "endless",
+          "label": "بلا نهاية",
+          "color": "#8f6bff",
+          "count": 4
+        },
+        {
+          "key": "aside",
+          "label": "مؤجّلة",
+          "color": "#6d6786",
+          "count": 2
+        },
+        {
+          "key": "dropped",
+          "label": "مُتخلَّى عنها",
+          "color": "#e38fa0",
+          "count": 1
+        },
+        {
+          "key": "never",
+          "label": "لم تُلعب أبدًا",
+          "color": "#2a2740",
+          "count": 4
+        }
+      ],
+      "rows": [
+        {
+          "name": "Steam",
+          "owned": 16,
+          "owned_label": "مملوكة 16",
+          "opened_label": "75% فُتحت",
+          "rate": 0.4166666666666667,
+          "rate_label": "42%",
+          "segments": [
+            {
+              "status": "finished",
+              "color": "#7fd4c4",
+              "count": 5,
+              "fraction": 0.3125
+            },
+            {
+              "status": "playing",
+              "color": "#e7a6d8",
+              "count": 3,
+              "fraction": 0.1875
+            },
+            {
+              "status": "endless",
+              "color": "#8f6bff",
+              "count": 3,
+              "fraction": 0.1875
+            },
+            {
+              "status": "aside",
+              "color": "#6d6786",
+              "count": 0,
+              "fraction": 0.0
+            },
+            {
+              "status": "dropped",
+              "color": "#e38fa0",
+              "count": 1,
+              "fraction": 0.0625
+            },
+            {
+              "status": "never",
+              "color": "#2a2740",
+              "count": 4,
+              "fraction": 0.25
+            }
+          ]
+        },
+        {
+          "name": "GOG",
+          "owned": 3,
+          "owned_label": "مملوكة 3",
+          "opened_label": "100% فُتحت",
+          "rate": 0.3333333333333333,
+          "rate_label": "33%",
+          "segments": [
+            {
+              "status": "finished",
+              "color": "#7fd4c4",
+              "count": 1,
+              "fraction": 0.3333333333333333
+            },
+            {
+              "status": "playing",
+              "color": "#e7a6d8",
+              "count": 1,
+              "fraction": 0.3333333333333333
+            },
+            {
+              "status": "endless",
+              "color": "#8f6bff",
+              "count": 0,
+              "fraction": 0.0
+            },
+            {
+              "status": "aside",
+              "color": "#6d6786",
+              "count": 1,
+              "fraction": 0.3333333333333333
+            },
+            {
+              "status": "dropped",
+              "color": "#e38fa0",
+              "count": 0,
+              "fraction": 0.0
+            },
+            {
+              "status": "never",
+              "color": "#2a2740",
+              "count": 0,
+              "fraction": 0.0
+            }
+          ]
+        },
+        {
+          "name": "Epic",
+          "owned": 1,
+          "owned_label": "مملوكة 1",
+          "opened_label": "100% فُتحت",
+          "rate": 0.0,
+          "rate_label": "0%",
+          "segments": [
+            {
+              "status": "finished",
+              "color": "#7fd4c4",
+              "count": 0,
+              "fraction": 0.0
+            },
+            {
+              "status": "playing",
+              "color": "#e7a6d8",
+              "count": 0,
+              "fraction": 0.0
+            },
+            {
+              "status": "endless",
+              "color": "#8f6bff",
+              "count": 0,
+              "fraction": 0.0
+            },
+            {
+              "status": "aside",
+              "color": "#6d6786",
+              "count": 1,
+              "fraction": 1.0
+            },
+            {
+              "status": "dropped",
+              "color": "#e38fa0",
+              "count": 0,
+              "fraction": 0.0
+            },
+            {
+              "status": "never",
+              "color": "#2a2740",
+              "count": 0,
+              "fraction": 0.0
+            }
+          ]
+        },
+        {
+          "name": "Other",
+          "owned": 1,
+          "owned_label": "مملوكة 1",
+          "opened_label": "100% فُتحت",
+          "rate": 0.0,
+          "rate_label": "0%",
+          "segments": [
+            {
+              "status": "finished",
+              "color": "#7fd4c4",
+              "count": 0,
+              "fraction": 0.0
+            },
+            {
+              "status": "playing",
+              "color": "#e7a6d8",
+              "count": 0,
+              "fraction": 0.0
+            },
+            {
+              "status": "endless",
+              "color": "#8f6bff",
+              "count": 1,
+              "fraction": 1.0
+            },
+            {
+              "status": "aside",
+              "color": "#6d6786",
+              "count": 0,
+              "fraction": 0.0
+            },
+            {
+              "status": "dropped",
+              "color": "#e38fa0",
+              "count": 0,
+              "fraction": 0.0
+            },
+            {
+              "status": "never",
+              "color": "#2a2740",
+              "count": 0,
+              "fraction": 0.0
+            }
+          ]
+        }
+      ],
+      "caption": "كل لعبة تملكها، بحسب المتجر والحالة. اللعبة الموجودة في متجرين تظهر تحت كليهما."
+    },
+    "games": {
+      "kicker": "ألعاب هذا الشهر",
+      "key": {
+        "value": "12",
+        "label": "ألعاب لُعبت"
+      },
+      "note": "لعبت 12 لعبة هذا الشهر. أُنهيت 5, 1 مؤجَّلة, 3 لا تزال مستمرة وألعاب بلا نهاية تعود إليها: 3.",
+      "groups": [
+        {
+          "status": {
+            "key": "playing",
+            "label": "ما زلت تلعب",
+            "color": "#e7a6d8",
+            "count": 3
+          },
+          "lit": true,
+          "games": [
+            {
+              "game": {
+                "appid": "1030300",
+                "name": "Hollow Knight: Silksong"
+              },
+              "tip": "Hollow Knight: Silksong · 32h"
+            },
+            {
+              "game": {
+                "appid": "553420",
+                "name": "Tunic"
+              },
+              "tip": "Tunic · 3.4h"
+            },
+            {
+              "game": {
+                "appid": "753640",
+                "name": "Outer Wilds"
+              },
+              "tip": "Outer Wilds · 2.7h"
+            }
+          ]
+        },
+        {
+          "status": {
+            "key": "finished",
+            "label": "الألعاب المنتهية",
+            "color": "#7fd4c4",
+            "count": 5
+          },
+          "lit": false,
+          "games": [
+            {
+              "game": {
+                "appid": "813230",
+                "name": "Animal Well"
+              },
+              "tip": "Animal Well · 5.2h"
+            },
+            {
+              "game": {
+                "appid": "1145360",
+                "name": "Hades"
+              },
+              "tip": "Hades · 1.7h"
+            },
+            {
+              "game": {
+                "appid": "1092790",
+                "name": "Inscryption"
+              },
+              "tip": "Inscryption · 1.4h"
+            },
+            {
+              "game": {
+                "appid": "367520",
+                "name": "Hollow Knight"
+              },
+              "tip": "Hollow Knight · 55m"
+            },
+            {
+              "game": {
+                "appid": "653530",
+                "name": "Return of the Obra Dinn"
+              },
+              "tip": "Return of the Obra Dinn · 46m"
+            }
+          ]
+        },
+        {
+          "status": {
+            "key": "endless",
+            "label": "بلا نهاية",
+            "color": "#8f6bff",
+            "count": 3
+          },
+          "lit": false,
+          "games": [
+            {
+              "game": {
+                "appid": "local:zzz",
+                "name": "Zenless Zone Zero"
+              },
+              "tip": "Zenless Zone Zero · 4.3h"
+            },
+            {
+              "game": {
+                "appid": "548430",
+                "name": "Deep Rock Galactic"
+              },
+              "tip": "Deep Rock Galactic · 1.9h"
+            },
+            {
+              "game": {
+                "appid": "2379780",
+                "name": "Balatro"
+              },
+              "tip": "Balatro · 1.8h"
+            }
+          ]
+        },
+        {
+          "status": {
+            "key": "aside",
+            "label": "مؤجّلة",
+            "color": "#6d6786",
+            "count": 1
+          },
+          "lit": false,
+          "games": [
+            {
+              "game": {
+                "appid": "1868140",
+                "name": "Dave the Diver"
+              },
+              "tip": "Dave the Diver · 46m"
+            }
+          ]
+        }
+      ],
+      "caption": "الألعاب التي لُعبت في هذه الفترة، بحسب الحالة. الألعاب التي ما زلت تلعبها تظهر أفتح."
+    }
+  },
+  "taste": {
+    "hero": {
+      "kicker": "الأنواع هذا الشهر",
+      "sentence": "في الغالب ألعاب action وplatformer، وadventure قريب خلفها.",
+      "tags": [
+        {
+          "label": "Hand-drawn",
+          "color": "#c3aeff"
+        },
+        {
+          "label": "Metroidvania",
+          "color": "#e7a6d8"
+        },
+        {
+          "label": "Mystery",
+          "color": "#7fd4c4"
+        },
+        {
+          "label": "Short and dense",
+          "color": "#8fb3ff"
+        },
+        {
+          "label": "Co-op nights",
+          "color": "#e38fa0"
+        }
+      ],
+      "fan": [
+        {
+          "game": {
+            "appid": "local:zzz",
+            "name": "Zenless Zone Zero"
+          },
+          "slot": "left"
+        },
+        {
+          "game": {
+            "appid": "1030300",
+            "name": "Hollow Knight: Silksong"
+          },
+          "slot": "centre"
+        },
+        {
+          "game": {
+            "appid": "548430",
+            "name": "Deep Rock Galactic"
+          },
+          "slot": "right"
+        }
+      ],
+      "backdrop": {
+        "appid": "1030300",
+        "name": "Hollow Knight: Silksong"
+      }
+    },
+    "genres": {
+      "key": {
+        "value": "36%",
+        "label": "Action"
+      },
+      "note": "Action استحوذ على 36% من ساعاتك، أكثر من أي نوع آخر.",
+      "tiles": [
+        {
+          "genre": "Action",
+          "hours": 20.4,
+          "hours_label": "20.4h",
+          "share": 0.3589127056270709,
+          "share_label": "36%",
+          "color": "#c3aeff",
+          "top": true,
+          "lead": true,
+          "games": [
+            {
+              "appid": "1030300",
+              "name": "Hollow Knight: Silksong"
+            },
+            {
+              "appid": "local:zzz",
+              "name": "Zenless Zone Zero"
+            },
+            {
+              "appid": "548430",
+              "name": "Deep Rock Galactic"
+            },
+            {
+              "appid": "1145360",
+              "name": "Hades"
+            }
+          ]
+        },
+        {
+          "genre": "Platformer",
+          "hours": 16.445833333333333,
+          "hours_label": "16.4h",
+          "share": 0.28934404597835967,
+          "share_label": "29%",
+          "color": "#e7a6d8",
+          "top": false,
+          "lead": true,
+          "games": [
+            {
+              "appid": "1030300",
+              "name": "Hollow Knight: Silksong"
+            },
+            {
+              "appid": "367520",
+              "name": "Hollow Knight"
+            }
+          ]
+        },
+        {
+          "genre": "Adventure",
+          "hours": 6.434166666666666,
+          "hours_label": "6.4h",
+          "share": 0.11320118464651203,
+          "share_label": "11%",
+          "color": "#7fd4c4",
+          "top": false,
+          "lead": false,
+          "games": [
+            {
+              "appid": "813230",
+              "name": "Animal Well"
+            },
+            {
+              "appid": "553420",
+              "name": "Tunic"
+            }
+          ]
+        },
+        {
+          "genre": "Puzzle",
+          "hours": 3.6883333333333335,
+          "hours_label": "3.7h",
+          "share": 0.06489165176084216,
+          "share_label": "6%",
+          "color": "#8fb3ff",
+          "top": false,
+          "lead": false,
+          "games": [
+            {
+              "appid": "813230",
+              "name": "Animal Well"
+            },
+            {
+              "appid": "1092790",
+              "name": "Inscryption"
+            }
+          ]
+        },
+        {
+          "genre": "Indie",
+          "hours": 3.0508333333333333,
+          "hours_label": "3.1h",
+          "share": 0.05367562970999619,
+          "share_label": "5%",
+          "color": "#e38fa0",
+          "top": false,
+          "lead": false,
+          "games": [
+            {
+              "appid": "553420",
+              "name": "Tunic"
+            },
+            {
+              "appid": "753640",
+              "name": "Outer Wilds"
+            }
+          ]
+        },
+        {
+          "genre": "RPG",
+          "hours": 2.1433333333333335,
+          "hours_label": "2.1h",
+          "share": 0.03770929243761546,
+          "share_label": "4%",
+          "color": "#b98ad8",
+          "top": false,
+          "lead": false,
+          "games": [
+            {
+              "appid": "local:zzz",
+              "name": "Zenless Zone Zero"
+            }
+          ]
+        },
+        {
+          "genre": "Roguelike",
+          "hours": 1.7608333333333333,
+          "hours_label": "1.8h",
+          "share": 0.03097967920710788,
+          "share_label": "3%",
+          "color": "#a09ab8",
+          "top": false,
+          "lead": false,
+          "games": [
+            {
+              "appid": "2379780",
+              "name": "Balatro"
+            },
+            {
+              "appid": "1145360",
+              "name": "Hades"
+            }
+          ]
+        }
+      ],
+      "caption": "الساعات هذا الشهر بحسب النوع من Steam. اللعبة ذات النوعين تُحتسب نصفًا لكل نوع."
+    },
+    "backlog": {
+      "lead": "ألعاب تملكها ولم تبدأها، مرتبة بحسب ملاءمتها لما لعبته هذا الشهر.",
+      "cards": [
+        {
+          "game": {
+            "appid": "814380",
+            "name": "Sekiro: Shadows Die Twice"
+          },
+          "match_pct": 47,
+          "match_label": "تطابق 47%",
+          "why": "لأنك تلعب Action",
+          "why_color": "#c3aeff"
+        },
+        {
+          "game": {
+            "appid": "1091500",
+            "name": "Cyberpunk 2077"
+          },
+          "match_pct": 40,
+          "match_label": "تطابق 40%",
+          "why": "لأنك تلعب Action",
+          "why_color": "#c3aeff"
+        },
+        {
+          "game": {
+            "appid": "1245620",
+            "name": "Elden Ring"
+          },
+          "match_pct": 40,
+          "match_label": "تطابق 40%",
+          "why": "لأنك تلعب Action",
+          "why_color": "#c3aeff"
+        },
+        {
+          "game": {
+            "appid": "1627720",
+            "name": "Lies of P"
+          },
+          "match_pct": 40,
+          "match_label": "تطابق 40%",
+          "why": "لأنك تلعب Action",
+          "why_color": "#c3aeff"
+        }
+      ]
+    }
+  },
+  "empty": {
+    "games": "لا ألعاب للرسم بعد.",
+    "collection": "لا ألعاب جديدة في متاجرك منذ قرأها Moth أول مرة.",
+    "platforms": "لا متاجر أو أجهزة للمقارنة بعد.",
+    "taste": "لا لعب كافٍ بعد."
+  }
+}

@@ -1,0 +1,148 @@
+import { useState } from "react";
+import { useApi } from "../../api";
+import type { ImportReport as Report } from "../../bindings/ImportReport";
+import type { SameBlock } from "../../bindings/SameBlock";
+import type { SameGuess } from "../../bindings/SameGuess";
+import { Button } from "../../components/Button";
+import { coverImage } from "../../components/coverImage";
+import { useToast } from "../../components/toast-context";
+import { messageOf } from "../../shell/useUndoable";
+import { t } from "../../i18n/t";
+
+type Answer = { kind: "merged"; undo: string } | { kind: "kept" };
+
+function Side({ name, appid, sub }: { name: string; appid: string; sub: string }) {
+  return (
+    <span className="st-same-side">
+      <span className="st-same-cv" style={{ backgroundImage: coverImage(name, appid) }} />
+      <span className="st-same-names">
+        <b>{name}</b>
+        <span>{sub}</span>
+      </span>
+    </span>
+  );
+}
+
+function SameGames({ block, onChanged }: { block: SameBlock; onChanged: () => void }) {
+  const api = useApi();
+  const toast = useToast();
+  const [answers, setAnswers] = useState<Record<string, Answer>>({});
+  const set = (pair: SameGuess, answer: Answer | null) =>
+    setAnswers((prev) => {
+      const next = { ...prev };
+      if (answer) next[pair.new_appid] = answer;
+      else delete next[pair.new_appid];
+      return next;
+    });
+  const merge = async (pair: SameGuess) => {
+    try {
+      const done = await api.addCopy(pair.new_appid, pair.existing_appid);
+      set(pair, { kind: "merged", undo: done.undo });
+      onChanged();
+    } catch (e) {
+      toast(messageOf(e));
+    }
+  };
+  const undo = async (pair: SameGuess, token: string) => {
+    try {
+      await api.undo(token);
+      set(pair, null);
+      onChanged();
+    } catch (e) {
+      toast(messageOf(e));
+    }
+  };
+  const open = block.pairs.filter((p) => !answers[p.new_appid]);
+  const mergeAll = async () => {
+    for (const pair of open) await merge(pair);
+  };
+  const keepAll = () => open.forEach((p) => set(p, { kind: "kept" }));
+
+  return (
+    <section className="st-same" aria-label={block.title}>
+      <div className="st-same-head">
+        <h3>{block.title}</h3>
+        <span className="st-same-count">{block.count}</span>
+        {open.length > 0 && (
+          <span className="st-same-acts">
+            <Button variant="secondary" size="sm" onClick={() => void mergeAll()}>{block.merge_all}</Button>
+            <Button variant="ghost" size="sm" onClick={keepAll}>{block.keep_all}</Button>
+          </span>
+        )}
+      </div>
+      <p className="st-same-note">{block.note}</p>
+      {block.pairs.map((pair) => {
+        const answer = answers[pair.new_appid];
+        return (
+          <div key={pair.new_appid} className="st-same-pair">
+            <Side name={pair.new_name} appid={pair.new_appid} sub={block.new_sub} />
+            <Side name={pair.existing_name} appid={pair.existing_appid} sub={block.existing_sub} />
+            {answer?.kind === "merged" ? (
+              <span className="st-same-done">
+                {block.merged}
+                <button type="button" onClick={() => void undo(pair, answer.undo)}>{block.undo}</button>
+              </span>
+            ) : answer?.kind === "kept" ? (
+              <span className="st-same-done">{block.kept}</span>
+            ) : (
+              <span className="st-same-acts">
+                <Button variant="primary" size="sm" onClick={() => void merge(pair)}>{block.merge}</Button>
+                <Button variant="secondary" size="sm" onClick={() => set(pair, { kind: "kept" })}>{block.keep}</Button>
+              </span>
+            )}
+          </div>
+        );
+      })}
+    </section>
+  );
+}
+
+export function ImportReport({ report, onChanged, onUndo, onDone }: { report: Report; onChanged: () => void; onUndo?: () => void; onDone?: () => void }) {
+  if (report.nothing_new) {
+    return (
+      <div className="st-report st-report-state" role="status" aria-label={t("Import summary")}>
+        <h3>{report.nothing_new.title}</h3>
+        <p>{report.nothing_new.body}</p>
+        {onDone && (
+          <span className="st-report-acts">
+            <Button variant="secondary" size="sm" onClick={onDone}>{report.nothing_new.done}</Button>
+          </span>
+        )}
+      </div>
+    );
+  }
+  return (
+    <div className="st-report" role="status" aria-label={t("Import summary")}>
+      <span className="st-row-label">{report.headline}</span>
+      <dl className="st-report-tiles">
+        {report.counts.map((c) => (
+          <div key={c.label}>
+            <dd>{c.value}</dd>
+            <dt>{c.label}</dt>
+          </div>
+        ))}
+      </dl>
+      <p className="st-report-note">{report.note}</p>
+      {onUndo && (
+        <span className="st-report-acts">
+          <Button variant="secondary" size="sm" icon="arrow-counter-clockwise" onClick={onUndo}>{report.undo_label}</Button>
+        </span>
+      )}
+      {report.same && <SameGames block={report.same} onChanged={onChanged} />}
+      {report.conflicts.length > 0 && (
+        <ul className="st-report-list">
+          {report.conflicts.map((c, i) => (
+            <li key={i}>{c}</li>
+          ))}
+        </ul>
+      )}
+      {report.skipped.length > 0 && (
+        <ul className="st-report-list" aria-label={t("Skipped rows")}>
+          {report.skipped.map((line, i) => (
+            <li key={i}>{line}</li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}

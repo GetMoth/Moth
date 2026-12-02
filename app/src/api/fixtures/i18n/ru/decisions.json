@@ -1,0 +1,161 @@
+{
+  "heading": "Нужно твоё решение",
+  "intro": "Два устройства записали один и тот же момент. Выбери, что оставить.",
+  "done": "Готово. Оба устройства получат это.",
+  "empty": "Никаких решений не требуется.",
+  "rows": [
+    {
+      "key": "da:9|db:14|dc:2",
+      "title": "Сессия · Hollow Knight · 17 окт, 20:00",
+      "covers": [
+        "367520"
+      ],
+      "sides": [
+        {
+          "event_id": "da:9",
+          "device": "Mira's PC",
+          "appid": "367520",
+          "game": "Hollow Knight",
+          "length": "1 ч"
+        },
+        {
+          "event_id": "db:14",
+          "device": "Mira's phone",
+          "appid": "367520",
+          "game": "Hollow Knight",
+          "length": "1 ч"
+        },
+        {
+          "event_id": "dc:2",
+          "device": "Steam Deck",
+          "appid": "367520",
+          "game": "Hollow Knight",
+          "length": "58 мин"
+        }
+      ],
+      "chip": "Рекомендуем: оставить обе",
+      "suggest_merge": false,
+      "diff": "Mira's PC: 1 ч, Mira's phone: 1 ч, Steam Deck: 58 мин.",
+      "keeps": "Объединение оставит сессию длиной 1 ч (устройство: Mira's PC), а две другие удалит.",
+      "can_merge": true,
+      "merge_label": "Объединить все в одну",
+      "keep_label": "Оставить все",
+      "remove": null,
+      "offline": null
+    },
+    {
+      "key": "da:8|db:13",
+      "title": "Сессия · 16 окт, 19:30",
+      "covers": [
+        "2379780",
+        "504230"
+      ],
+      "sides": [
+        {
+          "event_id": "da:8",
+          "device": "Mira's PC",
+          "appid": "2379780",
+          "game": "Balatro",
+          "length": "45 мин"
+        },
+        {
+          "event_id": "db:13",
+          "device": "Mira's phone",
+          "appid": "504230",
+          "game": "Celeste",
+          "length": "50 мин"
+        }
+      ],
+      "chip": null,
+      "suggest_merge": false,
+      "diff": "Mira's PC: Balatro, Mira's phone: Celeste.",
+      "keeps": "Разные игры нельзя объединить.",
+      "can_merge": false,
+      "merge_label": "Объединить в одну сессию",
+      "keep_label": "Оставить обе",
+      "remove": {
+        "label": "Убрать одну",
+        "title": "Какую сессию убрать?",
+        "note": "Удали сессии, сыгранные кем-то другим. Они удаляются на всех устройствах.",
+        "options": [
+          {
+            "event_id": "da:8",
+            "device": "Mira's PC",
+            "text": "Balatro · 45 мин"
+          },
+          {
+            "event_id": "db:13",
+            "device": "Mira's phone",
+            "text": "Celeste · 50 мин"
+          }
+        ]
+      },
+      "offline": null
+    },
+    {
+      "key": "da:7|db:12",
+      "title": "Сессия · Silksong · 15 окт, 21:00",
+      "covers": [
+        "1030300"
+      ],
+      "sides": [
+        {
+          "event_id": "da:7",
+          "device": "Mira's PC",
+          "appid": "1030300",
+          "game": "Silksong",
+          "length": "40 мин"
+        },
+        {
+          "event_id": "db:12",
+          "device": "Mira's phone",
+          "appid": "1030300",
+          "game": "Silksong",
+          "length": "2 ч 10 мин"
+        }
+      ],
+      "chip": "Рекомендуем: оставить обе",
+      "suggest_merge": false,
+      "diff": "Mira's PC: 40 мин, Mira's phone: 2 ч 10 мин.",
+      "keeps": "Объединение оставит сессию длиной 40 мин (устройство: Mira's PC).",
+      "can_merge": true,
+      "merge_label": "Объединить в одну сессию",
+      "keep_label": "Оставить обе",
+      "remove": null,
+      "offline": null
+    },
+    {
+      "key": "da:4|db:9",
+      "title": "Сессия · Hades · 14 окт, 21:02",
+      "covers": [
+        "1145360"
+      ],
+      "sides": [
+        {
+          "event_id": "da:4",
+          "device": "Mira's PC",
+          "appid": "1145360",
+          "game": "Hades",
+          "length": "1 ч 20 мин"
+        },
+        {
+          "event_id": "db:9",
+          "device": "Mira's phone",
+          "appid": "1145360",
+          "game": "Hades",
+          "length": "1 ч 5 мин"
+        }
+      ],
+      "chip": "Рекомендуем: оставить обе",
+      "suggest_merge": false,
+      "diff": "Mira's PC: 1 ч 20 мин, Mira's phone: 1 ч 5 мин.",
+      "keeps": "Объединение оставит сессию длиной 1 ч 20 мин (устройство: Mira's PC).",
+      "can_merge": true,
+      "merge_label": "Объединить в одну сессию",
+      "keep_label": "Оставить обе",
+      "remove": null,
+      "offline": null
+    }
+  ],
+  "merge_all": null
+}

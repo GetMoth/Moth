@@ -1,0 +1,3 @@
+/* Night: the big figures (timer, month hours, recap numbers) are one flat amber, with no gradient fill or glow */
+html[data-style]:not([data-theme]):not([data-a11y="hc"]) :is(.tn-clock[data-lit="true"], .yr-hours, .rw :is(.rwa-count, .rwa-hero, .rwa-wing, .rwb-fn-big, .rwc-gold, .rwc-lavender, .rwc-ti-figure, .rwc-yoy-big, .rwc-tile-n, .rwc-tile-big, .rwc-ti-rf, .rwb-cell-n)):not(#_) { background: none !important; color: #ffb547 !important; -webkit-text-fill-color: #ffb547 !important; filter: none !important; text-shadow: none !important; }
+html[data-style]:not([data-theme]):not([data-a11y="hc"]) .rw .rwa-count-unit:not(#_) { color: #ffb547 !important; -webkit-text-fill-color: #ffb547 !important; }

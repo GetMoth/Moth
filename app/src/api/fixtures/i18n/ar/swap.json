@@ -1,0 +1,41 @@
+{
+  "title": "ماذا تلعب؟",
+  "body": "يستمر المؤقت. تنتقل هذه الجلسة إلى اللعبة التي تختارها.",
+  "current": {
+    "appid": "1030300",
+    "name": "Hollow Knight: Silksong",
+    "label": "يُسجَّل الآن"
+  },
+  "candidates": [
+    {
+      "appid": "2379780",
+      "name": "Balatro",
+      "meta": "Steam · أمس"
+    },
+    {
+      "appid": "local:zenless-zone-zero",
+      "name": "Zenless Zone Zero",
+      "meta": "Local · قبل 2 يومين"
+    },
+    {
+      "appid": "753640",
+      "name": "Outer Wilds",
+      "meta": "Steam · قبل 3 أيام"
+    },
+    {
+      "appid": "1205520",
+      "name": "Pentiment",
+      "meta": "Steam · قبل 9 أيام"
+    },
+    {
+      "appid": "646570",
+      "name": "Slay the Spire",
+      "meta": "Steam · قبل 11 يومًا"
+    },
+    {
+      "appid": "413150",
+      "name": "Stardew Valley",
+      "meta": "Steam · قبل 14 يومًا"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "games": {
+    "Portal 2": {
+      "backupPath": "/home/deck/ludusavi-backup/Portal 2",
+      "backups": [
+        {
+          "name": ".",
+          "when": "2026-11-14T08:12:44.123Z",
+          "os": "linux",
+          "locked": false
+        },
+        {
+          "name": "backup-20261114T091244Z-diff",
+          "when": "2026-11-14T09:12:44Z",
+          "os": "linux",
+          "comment": "before the boss",
+          "locked": true
+        }
+      ]
+    }
+  }
+}

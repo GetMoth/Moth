@@ -1,0 +1,1460 @@
+{
+  "appid": "1030300",
+  "header": {
+    "appid": "1030300",
+    "name": "Hollow Knight: Silksong",
+    "glow": {
+      "brightness": 1.08,
+      "saturate": 1.1,
+      "ring": "strong",
+      "pool": 1.0,
+      "pull": 1.0,
+      "moths": [
+        {
+          "duration_s": 2.6,
+          "delay_s": -0.0,
+          "reverse": false,
+          "size_px": 3.6,
+          "colour": "#ffd08c",
+          "flutter_s": 0.6
+        },
+        {
+          "duration_s": 3.4,
+          "delay_s": -1.1,
+          "reverse": true,
+          "size_px": 3.1,
+          "colour": "#c3aeff",
+          "flutter_s": 0.8
+        },
+        {
+          "duration_s": 4.2,
+          "delay_s": -2.2,
+          "reverse": false,
+          "size_px": 2.6,
+          "colour": "#ffb347",
+          "flutter_s": 1.0
+        }
+      ]
+    },
+    "status": "playing",
+    "status_label": "Идёт запись",
+    "status_icon": "play-circle",
+    "live": true,
+    "meta": "Team Cherry · 2025",
+    "copies": null
+  },
+  "actions": {
+    "play": {
+      "kind": "pause",
+      "label": "Пауза",
+      "icon": "pause"
+    },
+    "status_options": [
+      {
+        "status": "playing",
+        "label": "Играю",
+        "icon": "play-circle",
+        "current": true,
+        "enabled": true
+      },
+      {
+        "status": "endless",
+        "label": "Бесконечно",
+        "icon": "infinity",
+        "current": false,
+        "enabled": true
+      },
+      {
+        "status": "never",
+        "label": "Ни разу не запускалась",
+        "icon": "circle-dashed",
+        "current": false,
+        "enabled": false
+      },
+      {
+        "status": "finished",
+        "label": "Пройдено",
+        "icon": "flag-checkered",
+        "current": false,
+        "enabled": true
+      },
+      {
+        "status": "aside",
+        "label": "Отложено",
+        "icon": "moon",
+        "current": false,
+        "enabled": true
+      },
+      {
+        "status": "dropped",
+        "label": "Брошено",
+        "icon": "x-circle",
+        "current": false,
+        "enabled": true
+      }
+    ],
+    "up_next": {
+      "on": true,
+      "position": 1,
+      "label": "Очередь · 1",
+      "short_label": "Очередь",
+      "long_label": "В очереди. Нажми, чтобы убрать."
+    },
+    "extra": {
+      "kind": "log_time",
+      "label": "Внести неучтённое время"
+    },
+    "finished_before_moth": null,
+    "hidden": false,
+    "hide_reason": null,
+    "is_wishlist": false,
+    "goal_before": null
+  },
+  "alerts": [],
+  "same_game": {
+    "label": "Same game as…",
+    "copies": []
+  },
+  "tabs": [
+    {
+      "key": "overview",
+      "label": "Обзор"
+    },
+    {
+      "key": "sessions",
+      "label": "Сессии"
+    },
+    {
+      "key": "achievements",
+      "label": "Достижения"
+    },
+    {
+      "key": "details",
+      "label": "Подробности"
+    }
+  ],
+  "overview": {
+    "stats": [
+      {
+        "label": "Сыграно",
+        "value": "28.5h",
+        "tone": "plain"
+      },
+      {
+        "label": "Осталось времени",
+        "value": "~3.5h",
+        "tone": "plain"
+      },
+      {
+        "label": "Закончишь около",
+        "value": "6 окт",
+        "tone": "good"
+      }
+    ],
+    "bar": {
+      "segments": [
+        {
+          "label": "Steam",
+          "width": 0.4341144248326233,
+          "colour_key": "copy_0"
+        }
+      ],
+      "marks": [
+        {
+          "name": "Основной сюжет",
+          "hours_label": "32h",
+          "at": 0.48691418137553255,
+          "colour_key": "main"
+        },
+        {
+          "name": "С дополнениями",
+          "hours_label": "45h",
+          "at": 0.6847230675593426,
+          "colour_key": "extras"
+        },
+        {
+          "name": "100%",
+          "hours_label": "62h",
+          "at": 0.9433962264150944,
+          "colour_key": "full"
+        }
+      ]
+    },
+    "sentence": [
+      {
+        "text": "Всего ",
+        "mono": false
+      },
+      {
+        "text": "28.8h",
+        "mono": true
+      },
+      {
+        "text": "–",
+        "mono": false
+      },
+      {
+        "text": "38.4h",
+        "mono": true
+      },
+      {
+        "text": ", по данным HowLongToBeat: основной сюжет.",
+        "mono": false
+      },
+      {
+        "text": " ",
+        "mono": false
+      },
+      {
+        "text": "Дата исходит из ",
+        "mono": false
+      },
+      {
+        "text": "7h",
+        "mono": true
+      },
+      {
+        "text": " в неделю на эту игру — её доли твоих недельных часов.",
+        "mono": false
+      }
+    ],
+    "plan": {
+      "status_label": "Слот 1 · готово 6 окт",
+      "tone": "plain",
+      "slots": [
+        {
+          "label": "Авто",
+          "lane": null,
+          "on": true
+        },
+        {
+          "label": "1",
+          "lane": 0,
+          "on": false
+        },
+        {
+          "label": "2",
+          "lane": 1,
+          "on": false
+        }
+      ],
+      "finish_by": null,
+      "finish_by_chips": [
+        {
+          "key": "week",
+          "label": "Эта неделя",
+          "date": "2026-09-27"
+        },
+        {
+          "key": "next",
+          "label": "Следующая неделя",
+          "date": "2026-10-04"
+        },
+        {
+          "key": "two",
+          "label": "Через 2 недели",
+          "date": "2026-10-11"
+        },
+        {
+          "key": "month",
+          "label": "Через месяц",
+          "date": "2026-10-26"
+        }
+      ],
+      "week_choices": [
+        {
+          "value": "2026-09-27",
+          "label": "Эта неделя · заканчивается вс 27 сен"
+        },
+        {
+          "value": "2026-10-04",
+          "label": "Неделя с 28 сен · заканчивается вс 4 окт"
+        },
+        {
+          "value": "2026-10-11",
+          "label": "Неделя с 5 окт · заканчивается вс 11 окт"
+        },
+        {
+          "value": "2026-10-18",
+          "label": "Неделя с 12 окт · заканчивается вс 18 окт"
+        },
+        {
+          "value": "2026-10-25",
+          "label": "Неделя с 19 окт · заканчивается вс 25 окт"
+        },
+        {
+          "value": "2026-11-01",
+          "label": "Неделя с 26 окт · заканчивается вс 1 ноя"
+        },
+        {
+          "value": "2026-11-08",
+          "label": "Неделя с 2 ноя · заканчивается вс 8 ноя"
+        },
+        {
+          "value": "2026-11-15",
+          "label": "Неделя с 9 ноя · заканчивается вс 15 ноя"
+        },
+        {
+          "value": "2026-11-22",
+          "label": "Неделя с 16 ноя · заканчивается вс 22 ноя"
+        },
+        {
+          "value": "2026-11-29",
+          "label": "Неделя с 23 ноя · заканчивается вс 29 ноя"
+        },
+        {
+          "value": "2026-12-06",
+          "label": "Неделя с 30 ноя · заканчивается вс 6 дек"
+        },
+        {
+          "value": "2026-12-13",
+          "label": "Неделя с 7 дек · заканчивается вс 13 дек"
+        }
+      ],
+      "late": null,
+      "goal": {
+        "active": null,
+        "modes": [
+          {
+            "key": "finish_run",
+            "label": "Закончить моё прохождение",
+            "on": true
+          },
+          {
+            "key": "new_run",
+            "label": "Новое прохождение",
+            "on": false
+          }
+        ],
+        "lengths": [
+          {
+            "key": "main",
+            "label": "Основной сюжет · 32h",
+            "on": true
+          },
+          {
+            "key": "extras",
+            "label": "+ допы · 45h",
+            "on": false
+          },
+          {
+            "key": "complete",
+            "label": "Все · 62h",
+            "on": false
+          }
+        ]
+      },
+      "release": null
+    },
+    "where_hours": {
+      "bar": [
+        {
+          "kind": "before_moth",
+          "logo": null,
+          "label": "До Moth",
+          "hours_label": "3.6h",
+          "share_label": "13%",
+          "flex": 3.6000000000000014,
+          "colour_key": "before_moth",
+          "role": null,
+          "icon": null,
+          "tag": null
+        },
+        {
+          "kind": "device",
+          "logo": "pc",
+          "label": "PC",
+          "hours_label": "17.4h",
+          "share_label": "61%",
+          "flex": 17.43,
+          "colour_key": "pc",
+          "role": null,
+          "icon": "desktop",
+          "tag": null
+        },
+        {
+          "kind": "device",
+          "logo": "steam_deck",
+          "label": "Steam Deck",
+          "hours_label": "7.5h",
+          "share_label": "26%",
+          "flex": 7.5,
+          "colour_key": "steam_deck",
+          "role": null,
+          "icon": "game-controller",
+          "tag": null
+        }
+      ],
+      "rows": [
+        {
+          "label": "Устройства",
+          "parts": [
+            {
+              "kind": "device",
+              "logo": "pc",
+              "label": "PC",
+              "hours_label": "21h",
+              "share_label": "74%",
+              "flex": 21.03,
+              "colour_key": "pc",
+              "role": null,
+              "icon": "desktop",
+              "tag": null
+            },
+            {
+              "kind": "device",
+              "logo": "steam_deck",
+              "label": "Steam Deck",
+              "hours_label": "7.5h",
+              "share_label": "26%",
+              "flex": 7.5,
+              "colour_key": "steam_deck",
+              "role": null,
+              "icon": "game-controller",
+              "tag": null
+            }
+          ]
+        }
+      ],
+      "note": "Включает 3.6h до Moth из твоего игрового времени в Steam, учтено как PC. Записанные сессии разделены по устройству, которое указал каждый магазин."
+    },
+    "achievements": {
+      "earned": 23,
+      "total": 46,
+      "line": "23 / 46",
+      "percent": 50,
+      "latest": [],
+      "rarest": {
+        "id": "",
+        "name": null,
+        "unlocked": true,
+        "percent": 2.0,
+        "percent_label": "2,0%",
+        "unlocked_on": null,
+        "rarest": true
+      },
+      "all": [
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 2.0,
+          "percent_label": "2,0%",
+          "unlocked_on": null,
+          "rarest": true
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 8.0,
+          "percent_label": "8,0%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 8.1,
+          "percent_label": "8,1%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 8.2,
+          "percent_label": "8,2%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 8.3,
+          "percent_label": "8,3%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 24.0,
+          "percent_label": "24,0%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 24.1,
+          "percent_label": "24,1%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 24.2,
+          "percent_label": "24,2%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 24.3,
+          "percent_label": "24,3%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 24.4,
+          "percent_label": "24,4%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 24.5,
+          "percent_label": "24,5%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 24.6,
+          "percent_label": "24,6%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 24.7,
+          "percent_label": "24,7%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 62.0,
+          "percent_label": "62,0%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 62.1,
+          "percent_label": "62,1%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 62.2,
+          "percent_label": "62,2%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 62.3,
+          "percent_label": "62,3%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 62.4,
+          "percent_label": "62,4%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 62.5,
+          "percent_label": "62,5%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 62.6,
+          "percent_label": "62,6%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 62.7,
+          "percent_label": "62,7%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 62.8,
+          "percent_label": "62,8%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 62.9,
+          "percent_label": "62,9%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 2.1,
+          "percent_label": "2,1%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 2.2,
+          "percent_label": "2,2%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 2.3,
+          "percent_label": "2,3%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 2.4,
+          "percent_label": "2,4%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 8.4,
+          "percent_label": "8,4%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 8.5,
+          "percent_label": "8,5%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 8.6,
+          "percent_label": "8,6%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 8.7,
+          "percent_label": "8,7%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 8.8,
+          "percent_label": "8,8%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 8.9,
+          "percent_label": "8,9%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 24.8,
+          "percent_label": "24,8%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 24.9,
+          "percent_label": "24,9%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 25.0,
+          "percent_label": "25,0%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 25.1,
+          "percent_label": "25,1%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 25.2,
+          "percent_label": "25,2%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 63.0,
+          "percent_label": "63,0%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 63.1,
+          "percent_label": "63,1%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 63.2,
+          "percent_label": "63,2%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 63.3,
+          "percent_label": "63,3%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 63.4,
+          "percent_label": "63,4%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 63.5,
+          "percent_label": "63,5%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 63.6,
+          "percent_label": "63,6%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 63.7,
+          "percent_label": "63,7%",
+          "unlocked_on": null,
+          "rarest": false
+        }
+      ],
+      "see_all_label": "Показать все: 46",
+      "source": "Источник: Steam"
+    },
+    "main_time": null,
+    "lengths": {
+      "parts": [
+        {
+          "key": "main",
+          "label": "Основной сюжет",
+          "hours_label": "32h"
+        },
+        {
+          "key": "extras",
+          "label": "основной сюжет + допы",
+          "hours_label": "45h"
+        },
+        {
+          "key": "full",
+          "label": "100%",
+          "hours_label": "62h"
+        }
+      ],
+      "source": "Время из HowLongToBeat.",
+      "choice": {
+        "label": "Учитываемая длительность",
+        "selected": "main",
+        "used": "main",
+        "options": [
+          {
+            "key": "main",
+            "label": "Основной сюжет",
+            "hours_label": "32h"
+          },
+          {
+            "key": "extras",
+            "label": "Основной сюжет + дополнения",
+            "hours_label": "45h"
+          },
+          {
+            "key": "complete",
+            "label": "Полное прохождение",
+            "hours_label": "62h"
+          }
+        ],
+        "enabled": true,
+        "note": null
+      }
+    }
+  },
+  "sessions": {
+    "count": 13,
+    "count_label": "13 сессий",
+    "last_line": "Играю сейчас",
+    "months": [
+      {
+        "letter": "о",
+        "height": 0.0,
+        "tier": "empty",
+        "tip": "окт · 0h"
+      },
+      {
+        "letter": "н",
+        "height": 0.0,
+        "tier": "empty",
+        "tip": "ноя · 0h"
+      },
+      {
+        "letter": "д",
+        "height": 0.0,
+        "tier": "empty",
+        "tip": "дек · 0h"
+      },
+      {
+        "letter": "я",
+        "height": 0.0,
+        "tier": "empty",
+        "tip": "янв · 0h"
+      },
+      {
+        "letter": "ф",
+        "height": 0.0,
+        "tier": "empty",
+        "tip": "фев · 0h"
+      },
+      {
+        "letter": "м",
+        "height": 0.0,
+        "tier": "empty",
+        "tip": "мар · 0h"
+      },
+      {
+        "letter": "а",
+        "height": 0.0,
+        "tier": "empty",
+        "tip": "апр · 0h"
+      },
+      {
+        "letter": "м",
+        "height": 0.0,
+        "tier": "empty",
+        "tip": "май · 0h"
+      },
+      {
+        "letter": "и",
+        "height": 34.0,
+        "tier": "other",
+        "tip": "июн · 2.6h"
+      },
+      {
+        "letter": "и",
+        "height": 79.0,
+        "tier": "other",
+        "tip": "июл · 5.9h"
+      },
+      {
+        "letter": "а",
+        "height": 100.0,
+        "tier": "top",
+        "tip": "авг · 7.5h"
+      },
+      {
+        "letter": "с",
+        "height": 100.0,
+        "tier": "top",
+        "tip": "сен · 7.5h"
+      }
+    ],
+    "recent": [
+      {
+        "day_label": "сб 12 сен",
+        "time": "20:24",
+        "device": "PC",
+        "icon": "desktop",
+        "length_label": "1h"
+      },
+      {
+        "day_label": "ср 9 сен",
+        "time": "22:17",
+        "device": "PC",
+        "icon": "desktop",
+        "length_label": "2h 45m"
+      },
+      {
+        "day_label": "вс 6 сен",
+        "time": "21:10",
+        "device": "Steam Deck",
+        "icon": "game-controller",
+        "length_label": "2h 10m"
+      },
+      {
+        "day_label": "чт 3 сен",
+        "time": "20:03",
+        "device": "PC",
+        "icon": "desktop",
+        "length_label": "1h 35m"
+      },
+      {
+        "day_label": "ср 12 авг",
+        "time": "22:56",
+        "device": "PC",
+        "icon": "desktop",
+        "length_label": "1h"
+      }
+    ],
+    "days": [
+      {
+        "day": "2026-09-12",
+        "day_label": "сб 12 сен",
+        "total_label": "1h",
+        "sessions": [
+          {
+            "time": "20:24",
+            "device": "PC",
+            "logo": "pc",
+            "icon": "desktop",
+            "kind": "recorded",
+            "kind_label": "Записано",
+            "length_label": "1h",
+            "minutes": 60.0
+          }
+        ]
+      },
+      {
+        "day": "2026-09-09",
+        "day_label": "ср 9 сен",
+        "total_label": "2h 45m",
+        "sessions": [
+          {
+            "time": "22:17",
+            "device": "PC",
+            "logo": "pc",
+            "icon": "desktop",
+            "kind": "recorded",
+            "kind_label": "Записано",
+            "length_label": "2h 45m",
+            "minutes": 165.0
+          }
+        ]
+      },
+      {
+        "day": "2026-09-06",
+        "day_label": "вс 6 сен",
+        "total_label": "2h 10m",
+        "sessions": [
+          {
+            "time": "21:10",
+            "device": "Steam Deck",
+            "logo": "steam_deck",
+            "icon": "game-controller",
+            "kind": "recorded",
+            "kind_label": "Записано",
+            "length_label": "2h 10m",
+            "minutes": 130.0
+          }
+        ]
+      },
+      {
+        "day": "2026-09-03",
+        "day_label": "чт 3 сен",
+        "total_label": "1h 35m",
+        "sessions": [
+          {
+            "time": "20:03",
+            "device": "PC",
+            "logo": "pc",
+            "icon": "desktop",
+            "kind": "recorded",
+            "kind_label": "Записано",
+            "length_label": "1h 35m",
+            "minutes": 95.0
+          }
+        ]
+      },
+      {
+        "day": "2026-08-12",
+        "day_label": "ср 12 авг",
+        "total_label": "1h",
+        "sessions": [
+          {
+            "time": "22:56",
+            "device": "PC",
+            "logo": "pc",
+            "icon": "desktop",
+            "kind": "recorded",
+            "kind_label": "Записано",
+            "length_label": "1h",
+            "minutes": 60.0
+          }
+        ]
+      },
+      {
+        "day": "2026-08-09",
+        "day_label": "вс 9 авг",
+        "total_label": "2h 45m",
+        "sessions": [
+          {
+            "time": "21:49",
+            "device": "Steam Deck",
+            "logo": "steam_deck",
+            "icon": "game-controller",
+            "kind": "recorded",
+            "kind_label": "Записано",
+            "length_label": "2h 45m",
+            "minutes": 165.0
+          }
+        ]
+      },
+      {
+        "day": "2026-08-06",
+        "day_label": "чт 6 авг",
+        "total_label": "2h 10m",
+        "sessions": [
+          {
+            "time": "20:42",
+            "device": "PC",
+            "logo": "pc",
+            "icon": "desktop",
+            "kind": "recorded",
+            "kind_label": "Записано",
+            "length_label": "2h 10m",
+            "minutes": 130.0
+          }
+        ]
+      },
+      {
+        "day": "2026-08-03",
+        "day_label": "пн 3 авг",
+        "total_label": "1h 35m",
+        "sessions": [
+          {
+            "time": "22:35",
+            "device": "PC",
+            "logo": "pc",
+            "icon": "desktop",
+            "kind": "recorded",
+            "kind_label": "Записано",
+            "length_label": "1h 35m",
+            "minutes": 95.0
+          }
+        ]
+      },
+      {
+        "day": "2026-07-09",
+        "day_label": "чт 9 июл",
+        "total_label": "1h",
+        "sessions": [
+          {
+            "time": "21:28",
+            "device": "Steam Deck",
+            "logo": "steam_deck",
+            "icon": "game-controller",
+            "kind": "recorded",
+            "kind_label": "Записано",
+            "length_label": "1h",
+            "minutes": 60.0
+          }
+        ]
+      },
+      {
+        "day": "2026-07-06",
+        "day_label": "пн 6 июл",
+        "total_label": "2h 45m",
+        "sessions": [
+          {
+            "time": "20:21",
+            "device": "PC",
+            "logo": "pc",
+            "icon": "desktop",
+            "kind": "recorded",
+            "kind_label": "Записано",
+            "length_label": "2h 45m",
+            "minutes": 165.0
+          }
+        ]
+      },
+      {
+        "day": "2026-07-03",
+        "day_label": "пт 3 июл",
+        "total_label": "2h 10m",
+        "sessions": [
+          {
+            "time": "22:14",
+            "device": "PC",
+            "logo": "pc",
+            "icon": "desktop",
+            "kind": "recorded",
+            "kind_label": "Записано",
+            "length_label": "2h 10m",
+            "minutes": 130.0
+          }
+        ]
+      },
+      {
+        "day": "2026-06-06",
+        "day_label": "сб 6 июн",
+        "total_label": "1h 35m",
+        "sessions": [
+          {
+            "time": "21:07",
+            "device": "Steam Deck",
+            "logo": "steam_deck",
+            "icon": "game-controller",
+            "kind": "recorded",
+            "kind_label": "Записано",
+            "length_label": "1h 35m",
+            "minutes": 95.0
+          }
+        ]
+      },
+      {
+        "day": "2026-06-03",
+        "day_label": "ср 3 июн",
+        "total_label": "1h",
+        "sessions": [
+          {
+            "time": "20:00",
+            "device": "PC",
+            "logo": "pc",
+            "icon": "desktop",
+            "kind": "recorded",
+            "kind_label": "Записано",
+            "length_label": "1h",
+            "minutes": 60.0
+          }
+        ]
+      }
+    ],
+    "more_label": null,
+    "busiest_month": 10,
+    "earlier_label": "8 более ранних сессий",
+    "fix": {
+      "modes": [
+        {
+          "id": "before",
+          "label": "До Moth",
+          "note": "Часы, сыгранные до Moth. Они входят в общий итог игры, но не в какой-либо месяц или год."
+        },
+        {
+          "id": "session",
+          "label": "Неучтённая сессия",
+          "note": "Игра, которую Moth не видел. Считается как записанная сессия."
+        }
+      ],
+      "value": 28.5,
+      "step": 0.5,
+      "can_step_down": true,
+      "has_adjustment": false,
+      "tracked_hours": 27.1,
+      "note": "Записано Moth. Исправь, если итог неверный.. Включая 1h 26m текущей записи."
+    }
+  },
+  "achievements": {
+    "line": "23 из 46",
+    "percent_label": "50%",
+    "percent": 50,
+    "bands": [
+      {
+        "key": "common",
+        "label": "Обычный",
+        "range": "больше 50%",
+        "count_label": "10/18",
+        "fill": 0.5555555555555556
+      },
+      {
+        "key": "uncommon",
+        "label": "Необычная",
+        "range": "20–50%",
+        "count_label": "8/13",
+        "fill": 0.6153846153846154
+      },
+      {
+        "key": "rare",
+        "label": "Редкая",
+        "range": "5–20%",
+        "count_label": "4/10",
+        "fill": 0.4
+      },
+      {
+        "key": "ultra_rare",
+        "label": "Ультраредкая",
+        "range": "меньше 5%",
+        "count_label": "1/5",
+        "fill": 0.2
+      }
+    ],
+    "rarest": "Есть у 2,0% игроков",
+    "next_easiest": "13 достижений, которые есть у более чем 20% игроков",
+    "last": "Открыто 2 дня назад",
+    "source": "Источник: Steam"
+  },
+  "details": {
+    "sections": {
+      "computer": {
+        "installed": true,
+        "summary": "Установлено · Steam · Hollow Knight Silksong",
+        "store": "Steam",
+        "launcher": "Steam",
+        "folder": "Hollow Knight Silksong",
+        "size_label": null
+      },
+      "copies": {
+        "count_label": "1 копия",
+        "rows": [
+          {
+            "appid": "1030300",
+            "store": "Steam",
+            "hours": 28.53,
+            "hours_label": "28.5h",
+            "ownership": "digital",
+            "ownership_label": "Цифровая",
+            "ownership_icon": "download-simple",
+            "role_label": ""
+          }
+        ],
+        "options": [
+          {
+            "key": "digital",
+            "label": "Цифровая",
+            "icon": "download-simple"
+          },
+          {
+            "key": "physical",
+            "label": "Физическая",
+            "icon": "disc"
+          },
+          {
+            "key": "game_pass",
+            "label": "Game Pass",
+            "icon": "xbox-logo"
+          },
+          {
+            "key": "ps_plus",
+            "label": "PS Plus",
+            "icon": "playstation-logo"
+          },
+          {
+            "key": "borrowed",
+            "label": "Одолжено",
+            "icon": "hand-arrow-down"
+          }
+        ],
+        "merged_line": null,
+        "can_split": false,
+        "can_add_copy": true
+      },
+      "about": {
+        "source_label": null,
+        "rows": [
+          {
+            "label": "Разработчик",
+            "value": "Team Cherry"
+          },
+          {
+            "label": "Вышла",
+            "value": "4 сен 2025"
+          },
+          {
+            "label": "Жанры",
+            "value": "Platformer, Action"
+          },
+          {
+            "label": "Критики",
+            "value": "88 on IGDB"
+          },
+          {
+            "label": "Последнее обновление",
+            "value": "v1.0.2 · 6 days ago"
+          }
+        ],
+        "empty_line": null,
+        "can_look_up": true
+      },
+      "in_moth": {
+        "cover_appid": "1030300",
+        "can_change_cover": true
+      }
+    },
+    "ownership": [
+      {
+        "key": "digital",
+        "label": "Цифровая",
+        "icon": "download-simple",
+        "on": true
+      },
+      {
+        "key": "physical",
+        "label": "Физическая",
+        "icon": "disc",
+        "on": false
+      },
+      {
+        "key": "game_pass",
+        "label": "Game Pass",
+        "icon": "xbox-logo",
+        "on": false
+      },
+      {
+        "key": "ps_plus",
+        "label": "PS Plus",
+        "icon": "playstation-logo",
+        "on": false
+      },
+      {
+        "key": "borrowed",
+        "label": "Одолжено",
+        "icon": "hand-arrow-down",
+        "on": false
+      }
+    ],
+    "kind": {
+      "label": "Game",
+      "note": "Moth считает это игрой.",
+      "includes": null,
+      "actions": [
+        {
+          "label": "Не игра",
+          "choice": "not_game"
+        }
+      ]
+    },
+    "ownership_note": null,
+    "install_line": "Установлено · Steam · Hollow Knight Silksong",
+    "wishlist_line": null,
+    "rows": [
+      {
+        "label": "Разработчик",
+        "value": "Team Cherry"
+      },
+      {
+        "label": "Вышла",
+        "value": "4 сен 2025"
+      },
+      {
+        "label": "Жанры",
+        "value": "Platformer, Action"
+      },
+      {
+        "label": "Критики",
+        "value": "88 on IGDB"
+      },
+      {
+        "label": "Последнее обновление",
+        "value": "v1.0.2 · 6 days ago"
+      }
+    ],
+    "source_line": "Время из HowLongToBeat."
+  },
+  "price": null
+}

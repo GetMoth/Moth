@@ -1,0 +1,69 @@
+/* Rewind chapters. The layer is z 85; the shell and slide live in rewind-chrome.css. */
+.rw { position: fixed; inset: 0; z-index: var(--z-rewind); overflow: hidden; isolation: isolate; background: var(--c-bg); color: var(--c-text); outline: none; }
+
+.rw-status { position: absolute; inset: 0; display: grid; place-items: center; color: var(--p-mist-17); }
+.rw-close { background: color-mix(in srgb, var(--c-bg) 60%, transparent); }
+.rw-status .rw-close { position: absolute; top: 16px; inset-inline-end: 24px; }
+
+.rw-wrap { width: min(1200px, 100%); display: flex; }
+.rw-col { display: flex; flex-direction: column; }
+.rw-gap12 { gap: 12px; } .rw-gap16 { gap: 16px; } .rw-gap20 { gap: 20px; } .rw-gap24 { gap: 24px; } .rw-gap32 { gap: 32px; } .rw-gap40 { gap: 40px; } .rw-gap48 { gap: 48px; }
+
+.rw-rise { animation: mothRise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d, 0s) both; }
+.rw-pop { animation: mothPop 1s cubic-bezier(0.2, 0.9, 0.2, 1.15) var(--d, 0s) both; }
+
+.rw-kick { font: 500 15px var(--font-body); color: var(--c-amber-light); letter-spacing: 0.01em; }
+.rw-h2 { margin: 0; font: var(--type-rewind-h2); letter-spacing: var(--ls-rewind-h2); text-wrap: balance; }
+.rw-line { margin: 0; max-width: 620px; font: 400 clamp(17px, 1.5vw, 21px) / 1.5 var(--font-body); color: var(--p-mist-17); text-wrap: pretty; }
+.rw-mono-run { font-family: var(--font-mono); font-size: 0.92em; color: var(--c-text); }
+
+.rw-cover { display: block; aspect-ratio: 2 / 3; border-radius: 12px; background: center / cover no-repeat var(--c-surface); }
+
+/* 17 share */
+.rw-share { flex-wrap: wrap; align-items: center; justify-content: center; gap: 48px 72px; }
+.rw-share-left { flex: 1 1 360px; max-width: 480px; display: flex; flex-direction: column; gap: 24px; }
+.rw-opt { display: flex; flex-direction: column; gap: 10px; }
+.rw-opt > span { font: 500 13px var(--font-body); color: var(--p-mist-16); }
+.rw-opt > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.rw-choice { display: flex; align-items: center; height: 40px; padding: 0 14px; border: 0; border-radius: 10px; cursor: pointer; font: 500 14px var(--font-body); background: color-mix(in srgb, var(--c-text) 4%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-text) 12%, transparent); color: var(--p-mist-17); transition: background 0.2s, box-shadow 0.2s; }
+.rw-choice[aria-pressed="true"] { background: color-mix(in srgb, var(--c-text) 14%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-text) 50%, transparent); color: var(--c-text); }
+.rw-choice i { flex: none; width: 12px; height: 12px; margin-inline-end: 8px; border-radius: 50%; }
+.rw-switch-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; max-width: 360px; font: 500 14px var(--font-body); color: var(--p-mist-17); }
+.rw-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn.rw-save { background: linear-gradient(100deg, var(--c-amber-light), var(--c-amber) 30%, var(--c-pink) 58%, var(--c-violet) 78%, var(--c-violet-deep)); color: var(--p-night-9); font-weight: 600; box-shadow: inset 0 1px 0 color-mix(in srgb, var(--c-flare-core) 70%, transparent), 0 12px 36px -12px color-mix(in srgb, var(--c-violet) 80%, transparent); }
+.rw-note { font: 400 13px / 1.5 var(--font-body); color: var(--p-mist-16); }
+.rw-share-card { flex: 0 0 auto; max-width: 100%; display: flex; justify-content: center; }
+.rw-card { position: relative; isolation: isolate; box-sizing: border-box; max-width: 100%; border-radius: 24px; padding: 2px; transition: width 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.rw-card-inner { position: relative; overflow: hidden; height: 100%; box-sizing: border-box; display: flex; border-radius: 22px; }
+.rw-card-sweep { position: absolute; z-index: 2; top: 0; bottom: 0; inset-inline-start: 0; width: 40%; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--p-ink-1) 10%, transparent), transparent); animation: mothSweep 3.8s ease-in-out 1s infinite; pointer-events: none; }
+.rw-card-mosaic { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+.rw-card-grid { position: absolute; inset: -30% -20%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; align-content: center; transform: rotate(-10deg); }
+.rw-card-grid > span { display: block; aspect-ratio: 2 / 3; border-radius: 8px; background: center / cover no-repeat var(--c-surface); }
+.rw-card-fade { position: absolute; inset: 0; }
+.rw-card-face { position: relative; flex: 1 1 0; min-width: 0; min-height: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; padding: 18px 20px 20px; }
+.rw-card-head { display: flex; align-items: center; gap: 8px; }
+.rw-card-head svg { flex: none; filter: drop-shadow(0 0 5px color-mix(in srgb, var(--c-amber) 50%, transparent)); }
+.rw-card-head > :nth-child(2) { font: 600 14px var(--font-heading); letter-spacing: 0; }
+.rw-card-head > :nth-child(3) { margin-inline-start: auto; font: 500 12px var(--font-mono); color: var(--p-mist-17); white-space: nowrap; }
+.rw-card-lead { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.rw-card-lead > :first-child { font: 500 13px var(--font-body); color: var(--p-mist-17); }
+.rw-card-big { font-family: var(--font-heading); font-weight: 600; line-height: 0.95; letter-spacing: -0.045em; -webkit-background-clip: text; background-clip: text; color: transparent; text-wrap: balance; }
+.rw-card-lead > :last-child { font: 400 13px var(--font-body); color: var(--p-mist-17); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.rw-card-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 8px; padding-top: 12px; border-top: 1px solid color-mix(in srgb, var(--c-text) 14%, transparent); }
+.rw-card-stats > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.rw-card-stats > span > :first-child { font: 500 18px var(--font-mono); color: var(--c-text); white-space: nowrap; }
+.rw-card-stats > span > :last-child { font: 400 12px var(--font-body); color: var(--p-mist-16); white-space: nowrap; }
+.rw-card-foot { display: flex; align-items: center; gap: 8px; font: 500 13px var(--font-body); color: var(--c-text); white-space: nowrap; overflow: hidden; }
+.rw-card-foot i { font-size: 15px; color: var(--c-amber-light); }
+.rw-card-foot span { overflow: hidden; text-overflow: ellipsis; }
+.rw-nudge { flex: 1 1 100%; display: flex; align-items: center; justify-content: center; gap: 16px 24px; flex-wrap: wrap; padding-top: 32px; border-top: 1px solid color-mix(in srgb, var(--c-text) 10%, transparent); }
+.rw-nudge > span { font: 500 clamp(16px, 1.5vw, 19px) / 1.45 var(--font-body); color: var(--c-text); text-align: center; text-wrap: balance; }
+.rw-nudge > button { display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 22px; border: 0; border-radius: 24px; cursor: pointer; background: linear-gradient(135deg, var(--c-pink-light), var(--c-pink) 55%, var(--c-violet)); color: var(--p-night-12); font: 600 15px var(--font-body); box-shadow: 0 12px 36px -10px color-mix(in srgb, var(--c-pink) 70%, transparent); }
+.rw-nudge > button i { font-size: 17px; }
+
+.rw-line .rw-mono-run, .rw-nudge .rw-mono-run { font: inherit; color: inherit; }
+
+.rw-card-stats > span > :first-child, .rw-card-stats > span > :last-child { white-space: normal; overflow-wrap: anywhere; }
+@media (max-width: 559px) { .rw-card-stats > span > :first-child { font-size: calc(18px / max(1, var(--ui-zoom, 1))); } .rw-card-stats > span > :last-child { font-size: calc(12px / max(1, var(--ui-zoom, 1))); } }
+.rw-card-deco { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; }
+.rw-card-face { z-index: 2; }

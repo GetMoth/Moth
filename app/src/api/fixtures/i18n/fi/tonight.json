@@ -1,0 +1,1354 @@
+{
+  "header": {
+    "title": "Lauantai",
+    "meta": "26. syys · 21:14",
+    "date": "2026-09-26",
+    "streak": {
+      "nights": 12,
+      "label": "12 päivää peräkkäin"
+    }
+  },
+  "now": {
+    "state": "recording",
+    "game": {
+      "appid": "1030300",
+      "name": "Hollow Knight: Silksong",
+      "store": "Steam",
+      "glow": {
+        "brightness": 1.08,
+        "saturate": 1.1,
+        "ring": "strong",
+        "pool": 1.0,
+        "pull": 1.0,
+        "moths": [
+          {
+            "duration_s": 2.6,
+            "delay_s": -0.0,
+            "reverse": false,
+            "size_px": 3.6,
+            "colour": "#ffd08c",
+            "flutter_s": 0.6
+          },
+          {
+            "duration_s": 3.4,
+            "delay_s": -1.1,
+            "reverse": true,
+            "size_px": 3.1,
+            "colour": "#c3aeff",
+            "flutter_s": 0.8
+          },
+          {
+            "duration_s": 4.2,
+            "delay_s": -2.2,
+            "reverse": false,
+            "size_px": 2.6,
+            "colour": "#ffb347",
+            "flutter_s": 1.0
+          }
+        ]
+      },
+      "played_label": "28.7h pelattu 13 sessiota aikana",
+      "endless": false,
+      "percent": 74,
+      "percent_label": "74 % valmis",
+      "estimate": {
+        "kind": "left",
+        "parts": [
+          {
+            "text": "Noin ",
+            "mono": false
+          },
+          {
+            "text": "10.3h",
+            "mono": true
+          },
+          {
+            "text": " jäljellä. Tahdilla ",
+            "mono": false
+          },
+          {
+            "text": "7h",
+            "mono": true
+          },
+          {
+            "text": " viikossa olet valmis noin ",
+            "mono": false
+          },
+          {
+            "text": "7. loka",
+            "mono": true
+          },
+          {
+            "text": ".",
+            "mono": false
+          }
+        ],
+        "left_hours": 10.264444444444443,
+        "weekly_hours": 7.0,
+        "credits_date": "2026-10-07",
+        "credits_label": "7. loka",
+        "in_plan": true,
+        "step": null,
+        "basis": "HowLongToBeat main story"
+      }
+    },
+    "since": "20:14",
+    "source_label": "Steam",
+    "played_secs": 5168.0,
+    "played_label": "1h 26m",
+    "last_played_ago": null,
+    "elsewhere": null
+  },
+  "picks": {
+    "usual_label": "2h",
+    "slots": [
+      {
+        "label": "30 min",
+        "hours": 0.5,
+        "picks": [
+          {
+            "appid": "2379780",
+            "name": "Balatro",
+            "tag_key": "Short game",
+            "tag": "Lyhyt peli",
+            "why": "Ei loppua. Mahtuu 30 minuuttiin.",
+            "score": 87.16666666666667,
+            "glow": {
+              "brightness": 0.9811,
+              "saturate": 0.9709999999999999,
+              "ring": "strong",
+              "pool": 0.7849999999999999,
+              "pull": 0.7849999999999999,
+              "moths": [
+                {
+                  "duration_s": 2.6,
+                  "delay_s": -0.0,
+                  "reverse": false,
+                  "size_px": 3.6,
+                  "colour": "#ffd08c",
+                  "flutter_s": 0.6
+                },
+                {
+                  "duration_s": 3.4,
+                  "delay_s": -1.1,
+                  "reverse": true,
+                  "size_px": 3.1,
+                  "colour": "#c3aeff",
+                  "flutter_s": 0.8
+                }
+              ]
+            },
+            "not_installed": false
+          },
+          {
+            "appid": "1205520",
+            "name": "Pentiment",
+            "tag_key": "Continue",
+            "tag": "Jatka",
+            "why": "Noin 11.8h jäljellä.",
+            "score": 76.25,
+            "glow": {
+              "brightness": 0.9097999999999999,
+              "saturate": 0.878,
+              "ring": "strong",
+              "pool": 0.63,
+              "pull": 0.63,
+              "moths": [
+                {
+                  "duration_s": 2.6,
+                  "delay_s": -0.0,
+                  "reverse": false,
+                  "size_px": 3.6,
+                  "colour": "#ffd08c",
+                  "flutter_s": 0.6
+                },
+                {
+                  "duration_s": 3.4,
+                  "delay_s": -1.1,
+                  "reverse": true,
+                  "size_px": 3.1,
+                  "colour": "#c3aeff",
+                  "flutter_s": 0.8
+                }
+              ]
+            },
+            "not_installed": false
+          },
+          {
+            "appid": "753640",
+            "name": "Outer Wilds",
+            "tag_key": "Continue",
+            "tag": "Jatka",
+            "why": "Noin 8.5h jäljellä. Pelattu 3 päivää sitten.",
+            "score": 75.75,
+            "glow": {
+              "brightness": 1.0248,
+              "saturate": 1.028,
+              "ring": "strong",
+              "pool": 0.88,
+              "pull": 0.88,
+              "moths": [
+                {
+                  "duration_s": 2.6,
+                  "delay_s": -0.0,
+                  "reverse": false,
+                  "size_px": 3.6,
+                  "colour": "#ffd08c",
+                  "flutter_s": 0.6
+                },
+                {
+                  "duration_s": 3.4,
+                  "delay_s": -1.1,
+                  "reverse": true,
+                  "size_px": 3.1,
+                  "colour": "#c3aeff",
+                  "flutter_s": 0.8
+                },
+                {
+                  "duration_s": 4.2,
+                  "delay_s": -2.2,
+                  "reverse": false,
+                  "size_px": 2.6,
+                  "colour": "#ffb347",
+                  "flutter_s": 1.0
+                }
+              ]
+            },
+            "not_installed": false
+          }
+        ]
+      },
+      {
+        "label": "1 tunti",
+        "hours": 1.0,
+        "picks": [
+          {
+            "appid": "1205520",
+            "name": "Pentiment",
+            "tag_key": "Continue",
+            "tag": "Jatka",
+            "why": "Noin 11.8h jäljellä.",
+            "score": 78.75,
+            "glow": {
+              "brightness": 0.9097999999999999,
+              "saturate": 0.878,
+              "ring": "strong",
+              "pool": 0.63,
+              "pull": 0.63,
+              "moths": [
+                {
+                  "duration_s": 2.6,
+                  "delay_s": -0.0,
+                  "reverse": false,
+                  "size_px": 3.6,
+                  "colour": "#ffd08c",
+                  "flutter_s": 0.6
+                },
+                {
+                  "duration_s": 3.4,
+                  "delay_s": -1.1,
+                  "reverse": true,
+                  "size_px": 3.1,
+                  "colour": "#c3aeff",
+                  "flutter_s": 0.8
+                }
+              ]
+            },
+            "not_installed": false
+          },
+          {
+            "appid": "753640",
+            "name": "Outer Wilds",
+            "tag_key": "Continue",
+            "tag": "Jatka",
+            "why": "Noin 8.5h jäljellä. Pelattu 3 päivää sitten.",
+            "score": 78.25,
+            "glow": {
+              "brightness": 1.0248,
+              "saturate": 1.028,
+              "ring": "strong",
+              "pool": 0.88,
+              "pull": 0.88,
+              "moths": [
+                {
+                  "duration_s": 2.6,
+                  "delay_s": -0.0,
+                  "reverse": false,
+                  "size_px": 3.6,
+                  "colour": "#ffd08c",
+                  "flutter_s": 0.6
+                },
+                {
+                  "duration_s": 3.4,
+                  "delay_s": -1.1,
+                  "reverse": true,
+                  "size_px": 3.1,
+                  "colour": "#c3aeff",
+                  "flutter_s": 0.8
+                },
+                {
+                  "duration_s": 4.2,
+                  "delay_s": -2.2,
+                  "reverse": false,
+                  "size_px": 2.6,
+                  "colour": "#ffb347",
+                  "flutter_s": 1.0
+                }
+              ]
+            },
+            "not_installed": false
+          },
+          {
+            "appid": "2379780",
+            "name": "Balatro",
+            "tag_key": "Short game",
+            "tag": "Lyhyt peli",
+            "why": "Ei loppua. Mahtuu 1 tuntiin.",
+            "score": 77.66666666666666,
+            "glow": {
+              "brightness": 0.9811,
+              "saturate": 0.9709999999999999,
+              "ring": "strong",
+              "pool": 0.7849999999999999,
+              "pull": 0.7849999999999999,
+              "moths": [
+                {
+                  "duration_s": 2.6,
+                  "delay_s": -0.0,
+                  "reverse": false,
+                  "size_px": 3.6,
+                  "colour": "#ffd08c",
+                  "flutter_s": 0.6
+                },
+                {
+                  "duration_s": 3.4,
+                  "delay_s": -1.1,
+                  "reverse": true,
+                  "size_px": 3.1,
+                  "colour": "#c3aeff",
+                  "flutter_s": 0.8
+                }
+              ]
+            },
+            "not_installed": false
+          }
+        ]
+      },
+      {
+        "label": "2 tuntia",
+        "hours": 2.0,
+        "picks": [
+          {
+            "appid": "1086940",
+            "name": "Baldur's Gate 3",
+            "tag_key": "Return to",
+            "tag": "Palaa peliin",
+            "why": "27 päivää siitä, kun pelasit, 61h yhteensä. Pelaa se uudelleen. Ei asennettu.",
+            "score": 84.4,
+            "glow": {
+              "brightness": 0.6867,
+              "saturate": 0.587,
+              "ring": "none",
+              "pool": 0.0,
+              "pull": 0.145,
+              "moths": []
+            },
+            "not_installed": true
+          },
+          {
+            "appid": "1205520",
+            "name": "Pentiment",
+            "tag_key": "Continue",
+            "tag": "Jatka",
+            "why": "Noin 11.8h jäljellä.",
+            "score": 77.75,
+            "glow": {
+              "brightness": 0.9097999999999999,
+              "saturate": 0.878,
+              "ring": "strong",
+              "pool": 0.63,
+              "pull": 0.63,
+              "moths": [
+                {
+                  "duration_s": 2.6,
+                  "delay_s": -0.0,
+                  "reverse": false,
+                  "size_px": 3.6,
+                  "colour": "#ffd08c",
+                  "flutter_s": 0.6
+                },
+                {
+                  "duration_s": 3.4,
+                  "delay_s": -1.1,
+                  "reverse": true,
+                  "size_px": 3.1,
+                  "colour": "#c3aeff",
+                  "flutter_s": 0.8
+                }
+              ]
+            },
+            "not_installed": false
+          },
+          {
+            "appid": "753640",
+            "name": "Outer Wilds",
+            "tag_key": "Continue",
+            "tag": "Jatka",
+            "why": "Noin 8.5h jäljellä. Pelattu 3 päivää sitten.",
+            "score": 77.25,
+            "glow": {
+              "brightness": 1.0248,
+              "saturate": 1.028,
+              "ring": "strong",
+              "pool": 0.88,
+              "pull": 0.88,
+              "moths": [
+                {
+                  "duration_s": 2.6,
+                  "delay_s": -0.0,
+                  "reverse": false,
+                  "size_px": 3.6,
+                  "colour": "#ffd08c",
+                  "flutter_s": 0.6
+                },
+                {
+                  "duration_s": 3.4,
+                  "delay_s": -1.1,
+                  "reverse": true,
+                  "size_px": 3.1,
+                  "colour": "#c3aeff",
+                  "flutter_s": 0.8
+                },
+                {
+                  "duration_s": 4.2,
+                  "delay_s": -2.2,
+                  "reverse": false,
+                  "size_px": 2.6,
+                  "colour": "#ffb347",
+                  "flutter_s": 1.0
+                }
+              ]
+            },
+            "not_installed": false
+          }
+        ]
+      },
+      {
+        "label": "3+ tuntia",
+        "hours": 3.5,
+        "picks": [
+          {
+            "appid": "632470",
+            "name": "Disco Elysium",
+            "tag_key": "New",
+            "tag": "Uusi",
+            "why": "Yhteensä noin 24h. Ei asennettu.",
+            "score": 80.0,
+            "glow": {
+              "brightness": 0.6890000000000001,
+              "saturate": 0.59,
+              "ring": "none",
+              "pool": 0.0,
+              "pull": 0.15000000000000002,
+              "moths": []
+            },
+            "not_installed": true
+          },
+          {
+            "appid": "1086940",
+            "name": "Baldur's Gate 3",
+            "tag_key": "Return to",
+            "tag": "Palaa peliin",
+            "why": "27 päivää siitä, kun pelasit, 61h yhteensä. Pelaa se uudelleen. Ei asennettu.",
+            "score": 77.4,
+            "glow": {
+              "brightness": 0.6867,
+              "saturate": 0.587,
+              "ring": "none",
+              "pool": 0.0,
+              "pull": 0.145,
+              "moths": []
+            },
+            "not_installed": true
+          },
+          {
+            "appid": "1205520",
+            "name": "Pentiment",
+            "tag_key": "Continue",
+            "tag": "Jatka",
+            "why": "Noin 11.8h jäljellä.",
+            "score": 70.75,
+            "glow": {
+              "brightness": 0.9097999999999999,
+              "saturate": 0.878,
+              "ring": "strong",
+              "pool": 0.63,
+              "pull": 0.63,
+              "moths": [
+                {
+                  "duration_s": 2.6,
+                  "delay_s": -0.0,
+                  "reverse": false,
+                  "size_px": 3.6,
+                  "colour": "#ffd08c",
+                  "flutter_s": 0.6
+                },
+                {
+                  "duration_s": 3.4,
+                  "delay_s": -1.1,
+                  "reverse": true,
+                  "size_px": 3.1,
+                  "colour": "#c3aeff",
+                  "flutter_s": 0.8
+                }
+              ]
+            },
+            "not_installed": false
+          }
+        ]
+      }
+    ],
+    "chosen": null,
+    "empty_note": null
+  },
+  "up_next": {
+    "summary": "5 peliä, noin 103.6h jäljellä. Noin 8 viikkoa tahdilla 14h viikossa.",
+    "items": [
+      {
+        "position": 1,
+        "appid": "1030300",
+        "name": "Hollow Knight: Silksong",
+        "glow": {
+          "brightness": 1.08,
+          "saturate": 1.1,
+          "ring": "strong",
+          "pool": 1.0,
+          "pull": 1.0,
+          "moths": [
+            {
+              "duration_s": 2.6,
+              "delay_s": -0.0,
+              "reverse": false,
+              "size_px": 3.6,
+              "colour": "#ffd08c",
+              "flutter_s": 0.6
+            },
+            {
+              "duration_s": 3.4,
+              "delay_s": -1.1,
+              "reverse": true,
+              "size_px": 3.1,
+              "colour": "#c3aeff",
+              "flutter_s": 0.8
+            },
+            {
+              "duration_s": 4.2,
+              "delay_s": -2.2,
+              "reverse": false,
+              "size_px": 2.6,
+              "colour": "#ffb347",
+              "flutter_s": 1.0
+            }
+          ]
+        },
+        "progress": 0.7368091168091169,
+        "live": true,
+        "wishlist": false,
+        "played_hours": 28.735555555555557,
+        "left_hours": 10.264444444444443,
+        "days_quiet": 0,
+        "meta": "~10 h jäljellä",
+        "line": "~10.3h jäljellä · 28.7h pelattu",
+        "done_label": "valmis ~2. loka",
+        "install_note": null,
+        "goal_flag": null
+      },
+      {
+        "position": 2,
+        "appid": "1205520",
+        "name": "Pentiment",
+        "glow": {
+          "brightness": 0.9097999999999999,
+          "saturate": 0.878,
+          "ring": "strong",
+          "pool": 0.63,
+          "pull": 0.63,
+          "moths": [
+            {
+              "duration_s": 2.6,
+              "delay_s": -0.0,
+              "reverse": false,
+              "size_px": 3.6,
+              "colour": "#ffd08c",
+              "flutter_s": 0.6
+            },
+            {
+              "duration_s": 3.4,
+              "delay_s": -1.1,
+              "reverse": true,
+              "size_px": 3.1,
+              "colour": "#c3aeff",
+              "flutter_s": 0.8
+            }
+          ]
+        },
+        "progress": 0.21333333333333335,
+        "live": false,
+        "wishlist": false,
+        "played_hours": 3.2,
+        "left_hours": 11.8,
+        "days_quiet": 9,
+        "meta": "~12 h jäljellä",
+        "line": "~11.8h jäljellä · 3.2h pelattu",
+        "done_label": "valmis ~2. loka",
+        "install_note": null,
+        "goal_flag": null
+      },
+      {
+        "position": 3,
+        "appid": "632470",
+        "name": "Disco Elysium",
+        "glow": {
+          "brightness": 0.6890000000000001,
+          "saturate": 0.59,
+          "ring": "none",
+          "pool": 0.0,
+          "pull": 0.15000000000000002,
+          "moths": []
+        },
+        "progress": 0.0,
+        "live": false,
+        "wishlist": false,
+        "played_hours": 0.0,
+        "left_hours": 24.0,
+        "days_quiet": 40,
+        "meta": "~24 h jäljellä",
+        "line": "~24h jäljellä · aloittamatta",
+        "done_label": "valmis ~8. loka",
+        "install_note": "Ei asennettu",
+        "goal_flag": null
+      },
+      {
+        "position": 4,
+        "appid": "753640",
+        "name": "Outer Wilds",
+        "glow": {
+          "brightness": 1.0248,
+          "saturate": 1.028,
+          "ring": "strong",
+          "pool": 0.88,
+          "pull": 0.88,
+          "moths": [
+            {
+              "duration_s": 2.6,
+              "delay_s": -0.0,
+              "reverse": false,
+              "size_px": 3.6,
+              "colour": "#ffd08c",
+              "flutter_s": 0.6
+            },
+            {
+              "duration_s": 3.4,
+              "delay_s": -1.1,
+              "reverse": true,
+              "size_px": 3.1,
+              "colour": "#c3aeff",
+              "flutter_s": 0.8
+            },
+            {
+              "duration_s": 4.2,
+              "delay_s": -2.2,
+              "reverse": false,
+              "size_px": 2.6,
+              "colour": "#ffb347",
+              "flutter_s": 1.0
+            }
+          ]
+        },
+        "progress": 0.5277777777777778,
+        "live": false,
+        "wishlist": false,
+        "played_hours": 9.5,
+        "left_hours": 8.5,
+        "days_quiet": 3,
+        "meta": "~8.5h jäljellä",
+        "line": "~8.5h jäljellä · 9.5h pelattu",
+        "done_label": "valmis ~1. loka",
+        "install_note": null,
+        "goal_flag": null
+      },
+      {
+        "position": 5,
+        "appid": "1086940",
+        "name": "Baldur's Gate 3",
+        "glow": {
+          "brightness": 0.6867,
+          "saturate": 0.587,
+          "ring": "none",
+          "pool": 0.0,
+          "pull": 0.145,
+          "moths": []
+        },
+        "progress": 0.5545454545454546,
+        "live": false,
+        "wishlist": false,
+        "played_hours": 61.0,
+        "left_hours": 49.0,
+        "days_quiet": 27,
+        "meta": "~49 h jäljellä",
+        "line": "~49h jäljellä · 61h pelattu",
+        "done_label": "valmis ~21. loka",
+        "install_note": "Ei asennettu",
+        "goal_flag": null
+      }
+    ]
+  },
+  "plan": {
+    "lanes": 2,
+    "weekly_hours": 14.0,
+    "per_lane_hours": 7.0,
+    "min_hours": 2.0,
+    "max_hours": 80.0,
+    "recent_hours": 9.0,
+    "on_time_hours": null,
+    "today_at": 0.013677645256592626,
+    "ticks": [
+      {
+        "at": 0.3009081956450378,
+        "label": "17. loka"
+      },
+      {
+        "at": 0.5881387460334829,
+        "label": "7. marras"
+      },
+      {
+        "at": 0.8753692964219281,
+        "label": "28. marras"
+      }
+    ],
+    "duration_label": "2 kuukautta",
+    "done_label": "4. joulu",
+    "late_count": 0,
+    "late_label": null,
+    "note": "14h viikossa jaettuna 2 pelille: noin 7h kullekin. Kaikki jonossa on valmista noin 4. joulu, 2 kuukautta päästä.",
+    "reality": null,
+    "games_planned": 5,
+    "done_line": "Kaikki valmiina 4. joulu mennessä tahdilla 14h viikossa, 2 peliä rinnakkain",
+    "footer": "5 peliä suunniteltu",
+    "lane_rows": [
+      {
+        "label": "Paikka 1",
+        "bars": [
+          {
+            "appid": "1030300",
+            "name": "Hollow Knight: Silksong",
+            "order": 0,
+            "start_at": 0.013677645256592626,
+            "end_at": 0.15407107512370669,
+            "left_hours": 10.264444444444443,
+            "live": true,
+            "late": false,
+            "start_label": "26. syys",
+            "end_label": "6. loka",
+            "sub": "6. loka",
+            "due_label": null,
+            "slack_days": null,
+            "tip": "Hollow Knight: Silksong · noin 10.3h jäljellä · 26. syys – 6. loka"
+          },
+          {
+            "appid": "632470",
+            "name": "Disco Elysium",
+            "order": 2,
+            "start_at": 0.15407107512370669,
+            "end_at": 0.4823345612819297,
+            "left_hours": 24.0,
+            "live": false,
+            "late": false,
+            "start_label": "6. loka",
+            "end_label": "30. loka",
+            "sub": "~24h · 30. loka",
+            "due_label": null,
+            "slack_days": null,
+            "tip": "Disco Elysium · noin 24h jäljellä · 6. loka – 30. loka"
+          }
+        ],
+        "deadlines": []
+      },
+      {
+        "label": "Paikka 2",
+        "bars": [
+          {
+            "appid": "1205520",
+            "name": "Pentiment",
+            "order": 1,
+            "start_at": 0.013677645256592626,
+            "end_at": 0.17507385928438562,
+            "left_hours": 11.8,
+            "live": false,
+            "late": false,
+            "start_label": "26. syys",
+            "end_label": "8. loka",
+            "sub": "8. loka",
+            "due_label": null,
+            "slack_days": null,
+            "tip": "Pentiment · noin 11.8h jäljellä · 26. syys – 8. loka"
+          },
+          {
+            "appid": "753640",
+            "name": "Outer Wilds",
+            "order": 3,
+            "start_at": 0.17507385928438562,
+            "end_at": 0.29133384396542295,
+            "left_hours": 8.5,
+            "live": false,
+            "late": false,
+            "start_label": "8. loka",
+            "end_label": "16. loka",
+            "sub": "16. loka",
+            "due_label": null,
+            "slack_days": null,
+            "tip": "Outer Wilds · noin 8.5h jäljellä · 8. loka – 16. loka"
+          },
+          {
+            "appid": "1086940",
+            "name": "Baldur's Gate 3",
+            "order": 4,
+            "start_at": 0.29133384396542295,
+            "end_at": 0.9615384615384616,
+            "left_hours": 49.0,
+            "live": false,
+            "late": false,
+            "start_label": "16. loka",
+            "end_label": "4. joulu",
+            "sub": "~49h · 4. joulu",
+            "due_label": null,
+            "slack_days": null,
+            "tip": "Baldur's Gate 3 · noin 49h jäljellä · 16. loka – 4. joulu"
+          }
+        ],
+        "deadlines": []
+      }
+    ]
+  },
+  "week": {
+    "range_label": "21. syys – 27. syys",
+    "total_label": "11.6h",
+    "of_label": "14h pelatusta",
+    "note": "2.4h jäljellä, 2 päivää jäljellä.",
+    "goal": {
+      "hours": 14.0,
+      "label": "14h",
+      "min": 2.0,
+      "max": 80.0
+    },
+    "vs_last_hours": 5.635555555555555,
+    "vs_last_label": "+5.6h viime viikkoon verrattuna",
+    "tiles": [
+      {
+        "date": "2026-09-21",
+        "weekday": "Ma",
+        "day_of_month": 21,
+        "hours_label": "2.1h",
+        "state": "played",
+        "today": false,
+        "game": {
+          "appid": "753640",
+          "name": "Outer Wilds"
+        },
+        "can_remind": false,
+        "reminder": false,
+        "tip": "Ma · 2.1h · enimmäkseen Outer Wilds"
+      },
+      {
+        "date": "2026-09-22",
+        "weekday": "Ti",
+        "day_of_month": 22,
+        "hours_label": "36m",
+        "state": "played",
+        "today": false,
+        "game": {
+          "appid": "753640",
+          "name": "Outer Wilds"
+        },
+        "can_remind": false,
+        "reminder": false,
+        "tip": "Ti · 36m · enimmäkseen Outer Wilds"
+      },
+      {
+        "date": "2026-09-23",
+        "weekday": "Ke",
+        "day_of_month": 23,
+        "hours_label": "3.4h",
+        "state": "played",
+        "today": false,
+        "game": {
+          "appid": "1030300",
+          "name": "Hollow Knight: Silksong"
+        },
+        "can_remind": false,
+        "reminder": false,
+        "tip": "Ke · 3.4h · enimmäkseen Hollow Knight: Silksong"
+      },
+      {
+        "date": "2026-09-24",
+        "weekday": "To",
+        "day_of_month": 24,
+        "hours_label": "1.2h",
+        "state": "played",
+        "today": false,
+        "game": {
+          "appid": "2379780",
+          "name": "Balatro"
+        },
+        "can_remind": false,
+        "reminder": false,
+        "tip": "To · 1.2h · enimmäkseen Balatro"
+      },
+      {
+        "date": "2026-09-25",
+        "weekday": "Pe",
+        "day_of_month": 25,
+        "hours_label": "2.6h",
+        "state": "played",
+        "today": false,
+        "game": {
+          "appid": "1030300",
+          "name": "Hollow Knight: Silksong"
+        },
+        "can_remind": false,
+        "reminder": false,
+        "tip": "Pe · 2.6h · enimmäkseen Hollow Knight: Silksong"
+      },
+      {
+        "date": "2026-09-26",
+        "weekday": "La",
+        "day_of_month": 26,
+        "hours_label": "1.7h",
+        "state": "played",
+        "today": true,
+        "game": {
+          "appid": "1030300",
+          "name": "Hollow Knight: Silksong"
+        },
+        "can_remind": false,
+        "reminder": false,
+        "tip": "La · 1.7h · enimmäkseen Hollow Knight: Silksong"
+      },
+      {
+        "date": "2026-09-27",
+        "weekday": "Su",
+        "day_of_month": 27,
+        "hours_label": "Pentiment",
+        "state": "planned",
+        "today": false,
+        "game": {
+          "appid": "1205520",
+          "name": "Pentiment"
+        },
+        "can_remind": true,
+        "reminder": false,
+        "tip": "Su · suunniteltu: Pentiment"
+      }
+    ]
+  },
+  "radar": {
+    "subtitle": "6 toivelistan peliä ja DLC:tä; seuraava julkaisu on Slay the Spire 2, aikaa 18 päivää.",
+    "items": [
+      {
+        "appid": "1145350",
+        "name": "Hades II",
+        "glow": {
+          "brightness": 1.034,
+          "saturate": 1.04,
+          "ring": "strong",
+          "pool": 0.9,
+          "pull": 0.9,
+          "moths": [
+            {
+              "duration_s": 2.6,
+              "delay_s": -0.0,
+              "reverse": false,
+              "size_px": 3.6,
+              "colour": "#ffd08c",
+              "flutter_s": 0.6
+            },
+            {
+              "duration_s": 3.4,
+              "delay_s": -1.1,
+              "reverse": true,
+              "size_px": 3.1,
+              "colour": "#c3aeff",
+              "flutter_s": 0.8
+            },
+            {
+              "duration_s": 4.2,
+              "delay_s": -2.2,
+              "reverse": false,
+              "size_px": 2.6,
+              "colour": "#ffb347",
+              "flutter_s": 1.0
+            }
+          ]
+        },
+        "date": "2026-09-25",
+        "day_of_month": 25,
+        "month": "syys",
+        "out": true,
+        "days_until": -1,
+        "when": "Julkaistu eilen",
+        "line": "~26h",
+        "in_up_next": false,
+        "alert": false,
+        "dlc_of": null,
+        "stores": [
+          "Steam"
+        ],
+        "year": "",
+        "added_text": "Lisätty 27. elo"
+      },
+      {
+        "appid": "2592160",
+        "name": "Dispatch",
+        "glow": {
+          "brightness": 0.896,
+          "saturate": 0.86,
+          "ring": "strong",
+          "pool": 0.6,
+          "pull": 0.6,
+          "moths": [
+            {
+              "duration_s": 2.6,
+              "delay_s": -0.0,
+              "reverse": false,
+              "size_px": 3.6,
+              "colour": "#ffd08c",
+              "flutter_s": 0.6
+            },
+            {
+              "duration_s": 3.4,
+              "delay_s": -1.1,
+              "reverse": true,
+              "size_px": 3.1,
+              "colour": "#c3aeff",
+              "flutter_s": 0.8
+            }
+          ]
+        },
+        "date": "2025-10-22",
+        "day_of_month": 22,
+        "month": "loka",
+        "out": true,
+        "days_until": -339,
+        "when": "Julkaistu nyt",
+        "line": "~9h",
+        "in_up_next": false,
+        "alert": false,
+        "dlc_of": null,
+        "stores": [
+          "Steam"
+        ],
+        "year": "2025",
+        "added_text": "Lisätty 13. elo"
+      },
+      {
+        "appid": "1903340",
+        "name": "Clair Obscur: Expedition 33",
+        "glow": {
+          "brightness": 0.896,
+          "saturate": 0.86,
+          "ring": "strong",
+          "pool": 0.6,
+          "pull": 0.6,
+          "moths": [
+            {
+              "duration_s": 2.6,
+              "delay_s": -0.0,
+              "reverse": false,
+              "size_px": 3.6,
+              "colour": "#ffd08c",
+              "flutter_s": 0.6
+            },
+            {
+              "duration_s": 3.4,
+              "delay_s": -1.1,
+              "reverse": true,
+              "size_px": 3.1,
+              "colour": "#c3aeff",
+              "flutter_s": 0.8
+            }
+          ]
+        },
+        "date": "2025-04-24",
+        "day_of_month": 24,
+        "month": "huhti",
+        "out": true,
+        "days_until": -520,
+        "when": "Julkaistu nyt",
+        "line": "~33h",
+        "in_up_next": false,
+        "alert": false,
+        "dlc_of": null,
+        "stores": [
+          "Steam",
+          "GOG"
+        ],
+        "year": "2025",
+        "added_text": "Lisätty 21. elo"
+      },
+      {
+        "appid": "1569580",
+        "name": "Blue Prince",
+        "glow": {
+          "brightness": 0.896,
+          "saturate": 0.86,
+          "ring": "strong",
+          "pool": 0.6,
+          "pull": 0.6,
+          "moths": [
+            {
+              "duration_s": 2.6,
+              "delay_s": -0.0,
+              "reverse": false,
+              "size_px": 3.6,
+              "colour": "#ffd08c",
+              "flutter_s": 0.6
+            },
+            {
+              "duration_s": 3.4,
+              "delay_s": -1.1,
+              "reverse": true,
+              "size_px": 3.1,
+              "colour": "#c3aeff",
+              "flutter_s": 0.8
+            }
+          ]
+        },
+        "date": "2025-04-10",
+        "day_of_month": 10,
+        "month": "huhti",
+        "out": true,
+        "days_until": -534,
+        "when": "Julkaistu nyt",
+        "line": "~40h",
+        "in_up_next": false,
+        "alert": false,
+        "dlc_of": null,
+        "stores": [
+          "Steam",
+          "GOG"
+        ],
+        "year": "2025",
+        "added_text": "Lisätty 7. elo"
+      },
+      {
+        "appid": "2868840",
+        "name": "Slay the Spire 2",
+        "glow": {
+          "brightness": 0.9217600000000001,
+          "saturate": 0.8936000000000001,
+          "ring": "strong",
+          "pool": 0.6560000000000001,
+          "pull": 0.6560000000000001,
+          "moths": [
+            {
+              "duration_s": 2.6,
+              "delay_s": -0.0,
+              "reverse": false,
+              "size_px": 3.6,
+              "colour": "#ffd08c",
+              "flutter_s": 0.6
+            },
+            {
+              "duration_s": 3.4,
+              "delay_s": -1.1,
+              "reverse": true,
+              "size_px": 3.1,
+              "colour": "#c3aeff",
+              "flutter_s": 0.8
+            }
+          ]
+        },
+        "date": "2026-10-14",
+        "day_of_month": 14,
+        "month": "loka",
+        "out": false,
+        "days_until": 18,
+        "when": "18 päivän päästä",
+        "line": "",
+        "in_up_next": false,
+        "alert": false,
+        "dlc_of": null,
+        "stores": [
+          "Steam",
+          "GOG"
+        ],
+        "year": "",
+        "added_text": "Lisätty 19. elo"
+      },
+      {
+        "appid": "1663850",
+        "name": "Replaced",
+        "glow": {
+          "brightness": 0.86288,
+          "saturate": 0.8168,
+          "ring": "soft",
+          "pool": 0.5279999999999999,
+          "pull": 0.5279999999999999,
+          "moths": [
+            {
+              "duration_s": 2.6,
+              "delay_s": -0.0,
+              "reverse": false,
+              "size_px": 3.6,
+              "colour": "#ffd08c",
+              "flutter_s": 0.6
+            }
+          ]
+        },
+        "date": "2026-10-30",
+        "day_of_month": 30,
+        "month": "loka",
+        "out": false,
+        "days_until": 34,
+        "when": "34 päivän päästä",
+        "line": "~8h",
+        "in_up_next": false,
+        "alert": false,
+        "dlc_of": null,
+        "stores": [
+          "Steam",
+          "GOG"
+        ],
+        "year": "",
+        "added_text": "Lisätty 8. elo"
+      }
+    ],
+    "total": 6,
+    "more": [],
+    "orders": {
+      "release": [
+        "1145350",
+        "2592160",
+        "1903340",
+        "1569580",
+        "2868840",
+        "1663850"
+      ],
+      "name": [
+        "1569580",
+        "1903340",
+        "2592160",
+        "1145350",
+        "1663850",
+        "2868840"
+      ],
+      "added": [
+        "1145350",
+        "1903340",
+        "2868840",
+        "2592160",
+        "1663850",
+        "1569580"
+      ]
+    }
+  },
+  "lately": [
+    {
+      "appid": "2379780",
+      "name": "Balatro",
+      "hours_label": "8h 2 viikossa"
+    },
+    {
+      "appid": "1030300",
+      "name": "Hollow Knight: Silksong",
+      "hours_label": "8h 2 viikossa"
+    },
+    {
+      "appid": "753640",
+      "name": "Outer Wilds",
+      "hours_label": "8h 2 viikossa"
+    },
+    {
+      "appid": "1205520",
+      "name": "Pentiment",
+      "hours_label": "3.2h 2 viikossa"
+    }
+  ],
+  "notes": [
+    {
+      "appid": "1145350",
+      "name": "Hades II",
+      "kind": "just_out",
+      "kind_label": "Juuri julkaistu",
+      "title": "Hades II on julkaistu",
+      "line": [
+        {
+          "text": "Julkaistu eilen. ",
+          "mono": false
+        },
+        {
+          "text": "Noin ",
+          "mono": false
+        },
+        {
+          "text": "26h",
+          "mono": true
+        },
+        {
+          "text": " läpäisyyn.",
+          "mono": false
+        }
+      ]
+    },
+    {
+      "appid": "632470",
+      "name": "Disco Elysium",
+      "kind": "gone_quiet",
+      "kind_label": "Ei pelattu viime aikoina",
+      "title": "Peliä Disco Elysium ei ole pelattu 40 päivään",
+      "line": [
+        {
+          "text": "On yhä jonossasi, noin ",
+          "mono": false
+        },
+        {
+          "text": "24h",
+          "mono": true
+        },
+        {
+          "text": " jäljellä. Pidä se siellä tai jätä se sivuun.",
+          "mono": false
+        }
+      ]
+    },
+    {
+      "appid": "1086940",
+      "name": "Baldur's Gate 3",
+      "kind": "going_dark",
+      "kind_label": "Hiljenemässä",
+      "title": "Peliä Baldur's Gate 3 ei ole pelattu viime aikoina",
+      "line": [
+        {
+          "text": "27",
+          "mono": true
+        },
+        {
+          "text": " päivää siitä, kun pelasit, ",
+          "mono": false
+        },
+        {
+          "text": "61h",
+          "mono": true
+        },
+        {
+          "text": " yhteensä. Pelaa se uudelleen tai jätä se sivuun.",
+          "mono": false
+        }
+      ]
+    }
+  ],
+  "goals": {
+    "full": null,
+    "others": []
+  }
+}

@@ -1,0 +1,104 @@
+{
+  "status": "farBehind",
+  "back_label": "Настройки · Устройства",
+  "title": "Mira's phone сильно отстаёт",
+  "sub": "Синхронизируется при следующем включении",
+  "progress": null,
+  "sync_now_label": "Синхронизировать",
+  "sync_now_enabled": true,
+  "pair_label": "Сопрячь устройство",
+  "devices_heading": "Устройства",
+  "devices_sub": "Сопряжённые устройства делят библиотеку, игровое время и списки.",
+  "devices": [
+    {
+      "id": "this",
+      "name": "Mira's PC",
+      "icon": "desktop",
+      "this_device": true,
+      "sub": "Linux · это устройство",
+      "state": "ok",
+      "chip": {
+        "label": "Это устройство",
+        "tone": "plain"
+      },
+      "link": null,
+      "note": null,
+      "facts": [
+        {
+          "label": "Платформа",
+          "value": "Linux"
+        },
+        {
+          "label": "Состояние",
+          "value": "Это устройство"
+        }
+      ],
+      "forget": null
+    },
+    {
+      "id": "db",
+      "name": "Mira's phone",
+      "icon": "device-mobile",
+      "this_device": false,
+      "sub": "Android · Та же сеть · замечено 5 дней назад",
+      "state": "far",
+      "chip": {
+        "label": "Не видно 5 дней",
+        "tone": "late"
+      },
+      "link": "far",
+      "note": null,
+      "facts": [
+        {
+          "label": "Платформа",
+          "value": "Android"
+        },
+        {
+          "label": "Последний раз замечено",
+          "value": "5 дней назад"
+        },
+        {
+          "label": "Достигнуто через",
+          "value": "Та же сеть"
+        },
+        {
+          "label": "Состояние",
+          "value": "Не видно 5 дней"
+        }
+      ],
+      "forget": {
+        "label": "Забыть это устройство",
+        "title": "Забыть Mira's phone?",
+        "text": "Перестаёт синхронизироваться с ним. Ничего не удаляется.",
+        "confirm": "Забыть",
+        "cancel": "Отмена"
+      }
+    }
+  ],
+  "decisions": 1,
+  "ways": {
+    "heading": "Как устройства находят друг друга",
+    "sub": "Напрямую или через общую папку. Без сервера.",
+    "network": {
+      "title": "Та же сеть",
+      "sub": "Находит Moth на других устройствах в этой Wi-Fi-сети.",
+      "on": true,
+      "status": "В работе · найдено Mira's phone"
+    },
+    "folder": {
+      "title": "Общая папка",
+      "on": true,
+      "path": "~/Dropbox/Moth",
+      "change_label": "Изменить",
+      "status": "В работе · Steam Deck последний раз писал 1 ч назад",
+      "notice": null,
+      "suggestion": null
+    }
+  },
+  "advanced": {
+    "label": "Дополнительно",
+    "code_line": "Код синхронизации на этом устройстве заканчивается на 00112233",
+    "copy_label": "Копировать код синхронизации"
+  },
+  "offline": "Mira's phone не в сети."
+}

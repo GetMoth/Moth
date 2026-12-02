@@ -1,0 +1,1 @@
+{"result":"too_large","message":"Report is too large. Save it to a file.","report_id":null,"issue_number":null,"actions":[{"button":"save_to_file","label":"Save to file","lamp":true},{"button":"close","label":"Close","lamp":false}]}

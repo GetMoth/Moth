@@ -1,0 +1,41 @@
+{
+  "title": "What are you playing?",
+  "body": "The timer keeps running. This session moves to the game you pick.",
+  "current": {
+    "appid": "1030300",
+    "name": "Hollow Knight: Silksong",
+    "label": "Recording now"
+  },
+  "candidates": [
+    {
+      "appid": "2379780",
+      "name": "Balatro",
+      "meta": "Steam · yesterday"
+    },
+    {
+      "appid": "local:zenless-zone-zero",
+      "name": "Zenless Zone Zero",
+      "meta": "Local · 2 days ago"
+    },
+    {
+      "appid": "753640",
+      "name": "Outer Wilds",
+      "meta": "Steam · 3 days ago"
+    },
+    {
+      "appid": "1205520",
+      "name": "Pentiment",
+      "meta": "Steam · 9 days ago"
+    },
+    {
+      "appid": "646570",
+      "name": "Slay the Spire",
+      "meta": "Steam · 11 days ago"
+    },
+    {
+      "appid": "413150",
+      "name": "Stardew Valley",
+      "meta": "Steam · 14 days ago"
+    }
+  ]
+}

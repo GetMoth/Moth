@@ -1,0 +1,1 @@
+{"result":"failed","message":"Couldn't send the report. Try again, or save it to a file.","report_id":null,"issue_number":null,"actions":[{"button":"save_to_file","label":"Save to file","lamp":false},{"button":"try_again","label":"Try again","lamp":true}]}

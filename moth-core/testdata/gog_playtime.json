@@ -1,0 +1,9 @@
+{
+  "game_time": [
+    { "game_id": "1000000001", "time_sum": 754, "last_session_date": "2025-11-20T21:00:00+00:00" },
+    { "game_id": 1000000002, "time_sum": 0, "last_session_date": null },
+    { "game_id": "1000000003", "time_sum": 30, "last_session_date": "2025-10-01T12:00:00+00:00" },
+    { "game_id": "1000000009", "time_sum": 600, "last_session_date": "2025-09-01T12:00:00+00:00" },
+    { "game_id": "not-a-number", "time_sum": 10 }
+  ]
+}

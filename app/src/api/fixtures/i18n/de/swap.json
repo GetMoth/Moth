@@ -1,0 +1,41 @@
+{
+  "title": "Was spielst du?",
+  "body": "Der Timer läuft weiter. Diese Sitzung wechselt zum gewählten Spiel.",
+  "current": {
+    "appid": "1030300",
+    "name": "Hollow Knight: Silksong",
+    "label": "Wird aufgezeichnet"
+  },
+  "candidates": [
+    {
+      "appid": "2379780",
+      "name": "Balatro",
+      "meta": "Steam · gestern"
+    },
+    {
+      "appid": "local:zenless-zone-zero",
+      "name": "Zenless Zone Zero",
+      "meta": "Local · Vor 2 Tagen"
+    },
+    {
+      "appid": "753640",
+      "name": "Outer Wilds",
+      "meta": "Steam · Vor 3 Tagen"
+    },
+    {
+      "appid": "1205520",
+      "name": "Pentiment",
+      "meta": "Steam · Vor 9 Tagen"
+    },
+    {
+      "appid": "646570",
+      "name": "Slay the Spire",
+      "meta": "Steam · Vor 11 Tagen"
+    },
+    {
+      "appid": "413150",
+      "name": "Stardew Valley",
+      "meta": "Steam · Vor 14 Tagen"
+    }
+  ]
+}

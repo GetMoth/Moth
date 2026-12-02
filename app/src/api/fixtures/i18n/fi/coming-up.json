@@ -1,0 +1,309 @@
+{
+  "title": "Toivelista",
+  "note": "Toivelistan pelit ja omistamiesi pelien DLC:t julkaisupäivän mukaan. Julkaisun jälkeen hinnat kaikissa kaupoissa.",
+  "filters": [
+    {
+      "key": "all",
+      "label": "Kaikki 6"
+    },
+    {
+      "key": "wishlist",
+      "label": "Toivelista 6"
+    },
+    {
+      "key": "dlc",
+      "label": "DLC 0"
+    }
+  ],
+  "months": [
+    {
+      "label": "huhtikuu 2025",
+      "items": [
+        {
+          "appid": "1569580",
+          "name": "Blue Prince",
+          "glow": {
+            "brightness": 0.896,
+            "saturate": 0.86,
+            "ring": "strong",
+            "pool": 0.6,
+            "pull": 0.6,
+            "moths": [
+              {
+                "duration_s": 2.6,
+                "delay_s": -0.0,
+                "reverse": false,
+                "size_px": 3.6,
+                "colour": "#ffd08c",
+                "flutter_s": 0.6
+              },
+              {
+                "duration_s": 3.4,
+                "delay_s": -1.1,
+                "reverse": true,
+                "size_px": 3.1,
+                "colour": "#c3aeff",
+                "flutter_s": 0.8
+              }
+            ]
+          },
+          "date": "2025-04-10",
+          "day_of_month": 10,
+          "month": "huhti",
+          "out": true,
+          "days_until": -534,
+          "when": "Julkaistu nyt",
+          "line": "~40h",
+          "in_up_next": false,
+          "alert": false,
+          "dlc_of": null,
+          "stores": [
+            "Steam",
+            "GOG"
+          ],
+          "year": "2025",
+          "added_text": "Lisätty 7. elo"
+        },
+        {
+          "appid": "1903340",
+          "name": "Clair Obscur: Expedition 33",
+          "glow": {
+            "brightness": 0.896,
+            "saturate": 0.86,
+            "ring": "strong",
+            "pool": 0.6,
+            "pull": 0.6,
+            "moths": [
+              {
+                "duration_s": 2.6,
+                "delay_s": -0.0,
+                "reverse": false,
+                "size_px": 3.6,
+                "colour": "#ffd08c",
+                "flutter_s": 0.6
+              },
+              {
+                "duration_s": 3.4,
+                "delay_s": -1.1,
+                "reverse": true,
+                "size_px": 3.1,
+                "colour": "#c3aeff",
+                "flutter_s": 0.8
+              }
+            ]
+          },
+          "date": "2025-04-24",
+          "day_of_month": 24,
+          "month": "huhti",
+          "out": true,
+          "days_until": -520,
+          "when": "Julkaistu nyt",
+          "line": "~33h",
+          "in_up_next": false,
+          "alert": false,
+          "dlc_of": null,
+          "stores": [
+            "Steam",
+            "GOG"
+          ],
+          "year": "2025",
+          "added_text": "Lisätty 21. elo"
+        }
+      ]
+    },
+    {
+      "label": "lokakuu 2025",
+      "items": [
+        {
+          "appid": "2592160",
+          "name": "Dispatch",
+          "glow": {
+            "brightness": 0.896,
+            "saturate": 0.86,
+            "ring": "strong",
+            "pool": 0.6,
+            "pull": 0.6,
+            "moths": [
+              {
+                "duration_s": 2.6,
+                "delay_s": -0.0,
+                "reverse": false,
+                "size_px": 3.6,
+                "colour": "#ffd08c",
+                "flutter_s": 0.6
+              },
+              {
+                "duration_s": 3.4,
+                "delay_s": -1.1,
+                "reverse": true,
+                "size_px": 3.1,
+                "colour": "#c3aeff",
+                "flutter_s": 0.8
+              }
+            ]
+          },
+          "date": "2025-10-22",
+          "day_of_month": 22,
+          "month": "loka",
+          "out": true,
+          "days_until": -339,
+          "when": "Julkaistu nyt",
+          "line": "~9h",
+          "in_up_next": false,
+          "alert": false,
+          "dlc_of": null,
+          "stores": [
+            "Steam"
+          ],
+          "year": "2025",
+          "added_text": "Lisätty 13. elo"
+        }
+      ]
+    },
+    {
+      "label": "syyskuu 2026",
+      "items": [
+        {
+          "appid": "1145350",
+          "name": "Hades II",
+          "glow": {
+            "brightness": 1.034,
+            "saturate": 1.04,
+            "ring": "strong",
+            "pool": 0.9,
+            "pull": 0.9,
+            "moths": [
+              {
+                "duration_s": 2.6,
+                "delay_s": -0.0,
+                "reverse": false,
+                "size_px": 3.6,
+                "colour": "#ffd08c",
+                "flutter_s": 0.6
+              },
+              {
+                "duration_s": 3.4,
+                "delay_s": -1.1,
+                "reverse": true,
+                "size_px": 3.1,
+                "colour": "#c3aeff",
+                "flutter_s": 0.8
+              },
+              {
+                "duration_s": 4.2,
+                "delay_s": -2.2,
+                "reverse": false,
+                "size_px": 2.6,
+                "colour": "#ffb347",
+                "flutter_s": 1.0
+              }
+            ]
+          },
+          "date": "2026-09-25",
+          "day_of_month": 25,
+          "month": "syys",
+          "out": true,
+          "days_until": -1,
+          "when": "Julkaistu eilen",
+          "line": "~26h",
+          "in_up_next": false,
+          "alert": false,
+          "dlc_of": null,
+          "stores": [
+            "Steam"
+          ],
+          "year": "",
+          "added_text": "Lisätty 27. elo"
+        }
+      ]
+    },
+    {
+      "label": "lokakuu 2026",
+      "items": [
+        {
+          "appid": "2868840",
+          "name": "Slay the Spire 2",
+          "glow": {
+            "brightness": 0.9217600000000001,
+            "saturate": 0.8936000000000001,
+            "ring": "strong",
+            "pool": 0.6560000000000001,
+            "pull": 0.6560000000000001,
+            "moths": [
+              {
+                "duration_s": 2.6,
+                "delay_s": -0.0,
+                "reverse": false,
+                "size_px": 3.6,
+                "colour": "#ffd08c",
+                "flutter_s": 0.6
+              },
+              {
+                "duration_s": 3.4,
+                "delay_s": -1.1,
+                "reverse": true,
+                "size_px": 3.1,
+                "colour": "#c3aeff",
+                "flutter_s": 0.8
+              }
+            ]
+          },
+          "date": "2026-10-14",
+          "day_of_month": 14,
+          "month": "loka",
+          "out": false,
+          "days_until": 18,
+          "when": "18 päivän päästä",
+          "line": "",
+          "in_up_next": false,
+          "alert": false,
+          "dlc_of": null,
+          "stores": [
+            "Steam",
+            "GOG"
+          ],
+          "year": "",
+          "added_text": "Lisätty 19. elo"
+        },
+        {
+          "appid": "1663850",
+          "name": "Replaced",
+          "glow": {
+            "brightness": 0.86288,
+            "saturate": 0.8168,
+            "ring": "soft",
+            "pool": 0.5279999999999999,
+            "pull": 0.5279999999999999,
+            "moths": [
+              {
+                "duration_s": 2.6,
+                "delay_s": -0.0,
+                "reverse": false,
+                "size_px": 3.6,
+                "colour": "#ffd08c",
+                "flutter_s": 0.6
+              }
+            ]
+          },
+          "date": "2026-10-30",
+          "day_of_month": 30,
+          "month": "loka",
+          "out": false,
+          "days_until": 34,
+          "when": "34 päivän päästä",
+          "line": "~8h",
+          "in_up_next": false,
+          "alert": false,
+          "dlc_of": null,
+          "stores": [
+            "Steam",
+            "GOG"
+          ],
+          "year": "",
+          "added_text": "Lisätty 8. elo"
+        }
+      ]
+    }
+  ],
+  "empty": "Toivelistallasi ei ole vielä mitään."
+}

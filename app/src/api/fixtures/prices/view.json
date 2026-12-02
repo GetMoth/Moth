@@ -1,0 +1,1017 @@
+{
+ "today": "2026-11-28",
+ "last_check": "",
+ "checked": "Refreshed 2 hours ago",
+ "country": "RS",
+ "subtitle": "11 on sale · 6 at their lowest price",
+ "filters": [
+  {
+   "key": "sale",
+   "label": "On sale",
+   "count": 11
+  },
+  {
+   "key": "lowest",
+   "label": "At its lowest price",
+   "count": 6
+  },
+  {
+   "key": "all",
+   "label": "All",
+   "count": 14
+  }
+ ],
+ "items": [
+  {
+   "appid": "1092790",
+   "name": "Inscryption",
+   "dlc_of": null,
+   "on_sale": true,
+   "at_lowest": false,
+   "cut_pct": 70,
+   "cut": "−70%",
+   "now": 5.99,
+   "regular": 19.99,
+   "lowest": 4.99,
+   "strength": 74,
+   "meter": 0.067,
+   "cheapest": "€5.99",
+   "shop": "Steam",
+   "url": "https://store.steampowered.com/app/1092790/",
+   "verdict": "Good price",
+   "verdict_line": "€1.00 above its lowest ever",
+   "sale_story": "5 sales this year, about every 3 months · lowest on 18 Dec 2025",
+   "lowest_text": "Lowest €4.99",
+   "regular_text": "Regular €19.99",
+   "history": [
+    [
+     "2025-11-28",
+     19.99
+    ],
+    [
+     "2025-12-18",
+     4.99
+    ],
+    [
+     "2026-01-05",
+     19.99
+    ],
+    [
+     "2026-03-12",
+     5.99
+    ],
+    [
+     "2026-03-19",
+     19.99
+    ],
+    [
+     "2026-06-25",
+     4.99
+    ],
+    [
+     "2026-07-09",
+     19.99
+    ],
+    [
+     "2026-09-24",
+     5.99
+    ],
+    [
+     "2026-10-01",
+     19.99
+    ],
+    [
+     "2026-11-25",
+     5.99
+    ]
+   ],
+   "offers": [
+    {
+     "shop": "Steam",
+     "title": "Inscryption",
+     "price": "€5.99",
+     "cut": "−70%",
+     "url": "https://store.steampowered.com/app/1092790/",
+     "strength": 74
+    },
+    {
+     "shop": "GOG",
+     "title": "Inscryption",
+     "price": "€5.99",
+     "cut": "−70%",
+     "url": "https://isthereanydeal.com/game/1092790/",
+     "strength": 74
+    },
+    {
+     "shop": "Fanatical",
+     "title": "Inscryption",
+     "price": "€6.49",
+     "cut": "−68%",
+     "url": "https://isthereanydeal.com/game/1092790/",
+     "strength": 68
+    },
+    {
+     "shop": "GamesPlanet",
+     "title": "Inscryption",
+     "price": "€6.89",
+     "cut": "−66%",
+     "url": "https://isthereanydeal.com/game/1092790/",
+     "strength": 64
+    },
+    {
+     "shop": "Humble Store",
+     "title": "Inscryption",
+     "price": "€6.99",
+     "cut": "−65%",
+     "url": "https://isthereanydeal.com/game/1092790/",
+     "strength": 63
+    }
+   ]
+  },
+  {
+   "appid": "378649",
+   "name": "The Witcher 3: Wild Hunt – Blood and Wine",
+   "dlc_of": {
+    "appid": "292030",
+    "name": "The Witcher 3: Wild Hunt"
+   },
+   "on_sale": true,
+   "at_lowest": false,
+   "cut_pct": 60,
+   "cut": "−60%",
+   "now": 7.99,
+   "regular": 19.99,
+   "lowest": 5.99,
+   "strength": 62,
+   "meter": 0.143,
+   "cheapest": "€7.99",
+   "shop": "Steam",
+   "url": "https://store.steampowered.com/app/378649/",
+   "verdict": "Good price",
+   "verdict_line": "€2.00 above its lowest ever",
+   "sale_story": "3 sales this year, about every 6 months · lowest on 18 Dec 2025",
+   "lowest_text": "Lowest €5.99",
+   "regular_text": "Regular €19.99",
+   "history": [
+    [
+     "2025-11-28",
+     19.99
+    ],
+    [
+     "2025-12-18",
+     5.99
+    ],
+    [
+     "2026-01-05",
+     19.99
+    ],
+    [
+     "2026-06-25",
+     5.99
+    ],
+    [
+     "2026-07-09",
+     19.99
+    ],
+    [
+     "2026-11-25",
+     7.99
+    ]
+   ],
+   "offers": [
+    {
+     "shop": "Steam",
+     "title": "The Witcher 3: Wild Hunt – Blood and Wine",
+     "price": "€7.99",
+     "cut": "−60%",
+     "url": "https://store.steampowered.com/app/378649/",
+     "strength": 62
+    },
+    {
+     "shop": "GOG",
+     "title": "The Witcher 3: Wild Hunt - Blood and Wine",
+     "price": "€7.99",
+     "cut": "−60%",
+     "url": "https://isthereanydeal.com/game/378649/",
+     "strength": 62
+    }
+   ]
+  },
+  {
+   "appid": "1903340",
+   "name": "Clair Obscur: Expedition 33",
+   "dlc_of": null,
+   "on_sale": true,
+   "at_lowest": true,
+   "cut_pct": 40,
+   "cut": "−40%",
+   "now": 29.99,
+   "regular": 49.99,
+   "lowest": 29.99,
+   "strength": 100,
+   "meter": 0,
+   "cheapest": "€29.99",
+   "shop": "Steam",
+   "url": "https://store.steampowered.com/app/1903340/",
+   "verdict": "Lowest ever",
+   "verdict_line": "Nothing has been cheaper.",
+   "sale_story": "4 sales this year, about every 4 months",
+   "lowest_text": "Lowest €29.99",
+   "regular_text": "Regular €49.99",
+   "history": [
+    [
+     "2025-11-28",
+     49.99
+    ],
+    [
+     "2025-12-18",
+     42.49
+    ],
+    [
+     "2026-01-05",
+     49.99
+    ],
+    [
+     "2026-03-12",
+     39.99
+    ],
+    [
+     "2026-03-19",
+     49.99
+    ],
+    [
+     "2026-06-25",
+     37.49
+    ],
+    [
+     "2026-07-09",
+     49.99
+    ],
+    [
+     "2026-11-25",
+     29.99
+    ]
+   ],
+   "offers": [
+    {
+     "shop": "Steam",
+     "title": "Clair Obscur: Expedition 33",
+     "price": "€29.99",
+     "cut": "−40%",
+     "url": "https://store.steampowered.com/app/1903340/",
+     "strength": 100
+    },
+    {
+     "shop": "GOG",
+     "title": "Clair Obscur: Expedition 33",
+     "price": "€29.99",
+     "cut": "−40%",
+     "url": "https://isthereanydeal.com/game/1903340/",
+     "strength": 100
+    },
+    {
+     "shop": "Epic Games Store",
+     "title": "Clair Obscur: Expedition 33",
+     "price": "€32.49",
+     "cut": "−35%",
+     "url": "https://isthereanydeal.com/game/1903340/",
+     "strength": 65
+    },
+    {
+     "shop": "Green Man Gaming",
+     "title": "Clair Obscur: Expedition 33 Deluxe Edition",
+     "price": "€35.99",
+     "cut": "−28%",
+     "url": "https://isthereanydeal.com/game/1903340/",
+     "strength": 45
+    }
+   ]
+  },
+  {
+   "appid": "2138330",
+   "name": "Cyberpunk 2077: Phantom Liberty",
+   "dlc_of": {
+    "appid": "1091500",
+    "name": "Cyberpunk 2077"
+   },
+   "on_sale": true,
+   "at_lowest": true,
+   "cut_pct": 40,
+   "cut": "−40%",
+   "now": 17.99,
+   "regular": 29.99,
+   "lowest": 17.99,
+   "strength": 100,
+   "meter": 0,
+   "cheapest": "€17.99",
+   "shop": "Steam",
+   "url": "https://store.steampowered.com/app/2138330/",
+   "verdict": "Lowest ever",
+   "verdict_line": "Nothing has been cheaper.",
+   "sale_story": "5 sales this year, about every 3 months",
+   "lowest_text": "Lowest €17.99",
+   "regular_text": "Regular €29.99",
+   "history": [
+    [
+     "2025-11-28",
+     29.99
+    ],
+    [
+     "2025-12-18",
+     17.99
+    ],
+    [
+     "2026-01-05",
+     29.99
+    ],
+    [
+     "2026-03-12",
+     20.99
+    ],
+    [
+     "2026-03-19",
+     29.99
+    ],
+    [
+     "2026-06-25",
+     17.99
+    ],
+    [
+     "2026-07-09",
+     29.99
+    ],
+    [
+     "2026-09-24",
+     20.99
+    ],
+    [
+     "2026-10-01",
+     29.99
+    ],
+    [
+     "2026-11-25",
+     17.99
+    ]
+   ],
+   "offers": [
+    {
+     "shop": "Steam",
+     "title": "Cyberpunk 2077: Phantom Liberty",
+     "price": "€17.99",
+     "cut": "−40%",
+     "url": "https://store.steampowered.com/app/2138330/",
+     "strength": 100
+    },
+    {
+     "shop": "GOG",
+     "title": "Cyberpunk 2077: Phantom Liberty",
+     "price": "€17.99",
+     "cut": "−40%",
+     "url": "https://isthereanydeal.com/game/2138330/",
+     "strength": 100
+    },
+    {
+     "shop": "Epic Games Store",
+     "title": "Cyberpunk 2077: Phantom Liberty",
+     "price": "€20.99",
+     "cut": "−30%",
+     "url": "https://isthereanydeal.com/game/2138330/",
+     "strength": 50
+    }
+   ]
+  },
+  {
+   "appid": "2778580",
+   "name": "Elden Ring: Shadow of the Erdtree",
+   "dlc_of": {
+    "appid": "1245620",
+    "name": "Elden Ring"
+   },
+   "on_sale": true,
+   "at_lowest": true,
+   "cut_pct": 40,
+   "cut": "−40%",
+   "now": 23.99,
+   "regular": 39.99,
+   "lowest": 23.99,
+   "strength": 100,
+   "meter": 0,
+   "cheapest": "€23.99",
+   "shop": "Steam",
+   "url": "https://store.steampowered.com/app/2778580/",
+   "verdict": "Lowest ever",
+   "verdict_line": "Nothing has been cheaper.",
+   "sale_story": "3 sales this year, about every 6 months",
+   "lowest_text": "Lowest €23.99",
+   "regular_text": "Regular €39.99",
+   "history": [
+    [
+     "2025-11-28",
+     39.99
+    ],
+    [
+     "2025-12-18",
+     29.99
+    ],
+    [
+     "2026-01-05",
+     39.99
+    ],
+    [
+     "2026-06-25",
+     27.99
+    ],
+    [
+     "2026-07-09",
+     39.99
+    ],
+    [
+     "2026-11-25",
+     23.99
+    ]
+   ],
+   "offers": [
+    {
+     "shop": "Steam",
+     "title": "Elden Ring: Shadow of the Erdtree",
+     "price": "€23.99",
+     "cut": "−40%",
+     "url": "https://store.steampowered.com/app/2778580/",
+     "strength": 100
+    },
+    {
+     "shop": "GamesPlanet",
+     "title": "Elden Ring: Shadow of the Erdtree",
+     "price": "€24.79",
+     "cut": "−38%",
+     "url": "https://isthereanydeal.com/game/2778580/",
+     "strength": 78
+    },
+    {
+     "shop": "Fanatical",
+     "title": "Elden Ring Shadow of the Erdtree",
+     "price": "€25.19",
+     "cut": "−37%",
+     "url": "https://isthereanydeal.com/game/2778580/",
+     "strength": 73
+    }
+   ]
+  },
+  {
+   "appid": "1569580",
+   "name": "Blue Prince",
+   "dlc_of": null,
+   "on_sale": true,
+   "at_lowest": true,
+   "cut_pct": 35,
+   "cut": "−35%",
+   "now": 19.49,
+   "regular": 29.99,
+   "lowest": 19.49,
+   "strength": 100,
+   "meter": 0,
+   "cheapest": "€19.49",
+   "shop": "Steam",
+   "url": "https://store.steampowered.com/app/1569580/",
+   "verdict": "Lowest ever",
+   "verdict_line": "Nothing has been cheaper.",
+   "sale_story": "2 sales this year, about every 5 months",
+   "lowest_text": "Lowest €19.49",
+   "regular_text": "Regular €29.99",
+   "history": [
+    [
+     "2025-11-28",
+     29.99
+    ],
+    [
+     "2026-06-25",
+     23.99
+    ],
+    [
+     "2026-07-09",
+     29.99
+    ],
+    [
+     "2026-11-25",
+     19.49
+    ]
+   ],
+   "offers": [
+    {
+     "shop": "Steam",
+     "title": "Blue Prince",
+     "price": "€19.49",
+     "cut": "−35%",
+     "url": "https://store.steampowered.com/app/1569580/",
+     "strength": 100
+    },
+    {
+     "shop": "GOG",
+     "title": "Blue Prince",
+     "price": "€21.49",
+     "cut": "−28%",
+     "url": "https://isthereanydeal.com/game/1569580/",
+     "strength": 56
+    },
+    {
+     "shop": "Humble Store",
+     "title": "Blue Prince",
+     "price": "€22.49",
+     "cut": "−25%",
+     "url": "https://isthereanydeal.com/game/1569580/",
+     "strength": 47
+    }
+   ]
+  },
+  {
+   "appid": "813230",
+   "name": "Animal Well",
+   "dlc_of": null,
+   "on_sale": true,
+   "at_lowest": false,
+   "cut_pct": 30,
+   "cut": "−30%",
+   "now": 17.49,
+   "regular": 24.99,
+   "lowest": 14.99,
+   "strength": 50,
+   "meter": 0.25,
+   "cheapest": "€17.49",
+   "shop": "Steam",
+   "url": "https://store.steampowered.com/app/813230/",
+   "verdict": "Good price",
+   "verdict_line": "€2.50 above its lowest ever",
+   "sale_story": "4 sales this year, about every 4 months · lowest on 25 Jun 2026",
+   "lowest_text": "Lowest €14.99",
+   "regular_text": "Regular €24.99",
+   "history": [
+    [
+     "2025-11-28",
+     24.99
+    ],
+    [
+     "2025-12-18",
+     17.49
+    ],
+    [
+     "2026-01-05",
+     24.99
+    ],
+    [
+     "2026-03-12",
+     18.74
+    ],
+    [
+     "2026-03-19",
+     24.99
+    ],
+    [
+     "2026-06-25",
+     14.99
+    ],
+    [
+     "2026-07-09",
+     24.99
+    ],
+    [
+     "2026-11-25",
+     17.49
+    ]
+   ],
+   "offers": [
+    {
+     "shop": "Steam",
+     "title": "Animal Well",
+     "price": "€17.49",
+     "cut": "−30%",
+     "url": "https://store.steampowered.com/app/813230/",
+     "strength": 50
+    },
+    {
+     "shop": "Humble Store",
+     "title": "ANIMAL WELL",
+     "price": "€18.09",
+     "cut": "−28%",
+     "url": "https://isthereanydeal.com/game/813230/",
+     "strength": 44
+    },
+    {
+     "shop": "Fanatical",
+     "title": "Animal Well",
+     "price": "€18.59",
+     "cut": "−26%",
+     "url": "https://isthereanydeal.com/game/813230/",
+     "strength": 40
+    }
+   ]
+  },
+  {
+   "appid": "2592160",
+   "name": "Dispatch",
+   "dlc_of": null,
+   "on_sale": true,
+   "at_lowest": true,
+   "cut_pct": 30,
+   "cut": "−30%",
+   "now": 17.49,
+   "regular": 24.99,
+   "lowest": 17.49,
+   "strength": 100,
+   "meter": 0,
+   "cheapest": "€17.49",
+   "shop": "Steam",
+   "url": "https://store.steampowered.com/app/2592160/",
+   "verdict": "Lowest ever",
+   "verdict_line": "Nothing has been cheaper.",
+   "sale_story": "Its first sale since it came out",
+   "lowest_text": "Lowest €17.49",
+   "regular_text": "Regular €24.99",
+   "history": [
+    [
+     "2025-11-28",
+     24.99
+    ],
+    [
+     "2026-11-25",
+     17.49
+    ]
+   ],
+   "offers": [
+    {
+     "shop": "Steam",
+     "title": "Dispatch",
+     "price": "€17.49",
+     "cut": "−30%",
+     "url": "https://store.steampowered.com/app/2592160/",
+     "strength": 100
+    },
+    {
+     "shop": "Epic Games Store",
+     "title": "Dispatch",
+     "price": "€18.49",
+     "cut": "−26%",
+     "url": "https://isthereanydeal.com/game/2592160/",
+     "strength": 63
+    }
+   ]
+  },
+  {
+   "appid": "1622100",
+   "name": "Outer Wilds: Echoes of the Eye",
+   "dlc_of": {
+    "appid": "753640",
+    "name": "Outer Wilds"
+   },
+   "on_sale": true,
+   "at_lowest": false,
+   "cut_pct": 25,
+   "cut": "−25%",
+   "now": 11.09,
+   "regular": 14.79,
+   "lowest": 9.61,
+   "strength": 47,
+   "meter": 0.286,
+   "cheapest": "€11.09",
+   "shop": "Steam",
+   "url": "https://store.steampowered.com/app/1622100/",
+   "verdict": "Fair price",
+   "verdict_line": "€1.48 above its lowest ever",
+   "sale_story": "3 sales this year, about every 6 months · lowest on 25 Jun 2026",
+   "lowest_text": "Lowest €9.61",
+   "regular_text": "Regular €14.79",
+   "history": [
+    [
+     "2025-11-28",
+     14.79
+    ],
+    [
+     "2025-12-18",
+     10.35
+    ],
+    [
+     "2026-01-05",
+     14.79
+    ],
+    [
+     "2026-06-25",
+     9.61
+    ],
+    [
+     "2026-07-09",
+     14.79
+    ],
+    [
+     "2026-11-25",
+     11.09
+    ]
+   ],
+   "offers": [
+    {
+     "shop": "Steam",
+     "title": "Outer Wilds: Echoes of the Eye",
+     "price": "€11.09",
+     "cut": "−25%",
+     "url": "https://store.steampowered.com/app/1622100/",
+     "strength": 47
+    },
+    {
+     "shop": "Epic Games Store",
+     "title": "Outer Wilds - Echoes of the Eye",
+     "price": "€12.59",
+     "cut": "−15%",
+     "url": "https://isthereanydeal.com/game/1622100/",
+     "strength": 24
+    }
+   ]
+  },
+  {
+   "appid": "1145350",
+   "name": "Hades II",
+   "dlc_of": null,
+   "on_sale": true,
+   "at_lowest": true,
+   "cut_pct": 10,
+   "cut": "−10%",
+   "now": 26.54,
+   "regular": 29.49,
+   "lowest": 26.54,
+   "strength": 100,
+   "meter": 0,
+   "cheapest": "€26.54",
+   "shop": "Steam",
+   "url": "https://store.steampowered.com/app/1145350/",
+   "verdict": "Lowest ever",
+   "verdict_line": "Nothing has been cheaper.",
+   "sale_story": "Its first sale since it came out",
+   "lowest_text": "Lowest €26.54",
+   "regular_text": "Regular €29.49",
+   "history": [
+    [
+     "2025-11-28",
+     29.49
+    ],
+    [
+     "2026-11-20",
+     26.54
+    ]
+   ],
+   "offers": [
+    {
+     "shop": "Steam",
+     "title": "Hades II",
+     "price": "€26.54",
+     "cut": "−10%",
+     "url": "https://store.steampowered.com/app/1145350/",
+     "strength": 100
+    },
+    {
+     "shop": "Epic Games Store",
+     "title": "Hades II",
+     "price": "€29.49",
+     "cut": "",
+     "url": "https://isthereanydeal.com/game/1145350/",
+     "strength": 0
+    },
+    {
+     "shop": "GOG",
+     "title": "Hades II",
+     "price": "€29.49",
+     "cut": "",
+     "url": "https://isthereanydeal.com/game/1145350/",
+     "strength": 0
+    }
+   ]
+  },
+  {
+   "appid": "2001120",
+   "name": "Split Fiction",
+   "dlc_of": null,
+   "on_sale": true,
+   "at_lowest": false,
+   "cut_pct": 10,
+   "cut": "−10%",
+   "now": 44.99,
+   "regular": 49.99,
+   "lowest": 37.49,
+   "strength": 23,
+   "meter": 0.6,
+   "cheapest": "€44.99",
+   "shop": "Steam",
+   "url": "https://store.steampowered.com/app/2001120/",
+   "verdict": "Small discount",
+   "verdict_line": "€7.50 above its lowest ever",
+   "sale_story": "2 sales this year, about every 5 months · lowest on 25 Jun 2026",
+   "lowest_text": "Lowest €37.49",
+   "regular_text": "Regular €49.99",
+   "history": [
+    [
+     "2025-11-28",
+     49.99
+    ],
+    [
+     "2026-06-25",
+     37.49
+    ],
+    [
+     "2026-07-09",
+     49.99
+    ],
+    [
+     "2026-11-25",
+     44.99
+    ]
+   ],
+   "offers": [
+    {
+     "shop": "Steam",
+     "title": "Split Fiction",
+     "price": "€44.99",
+     "cut": "−10%",
+     "url": "https://store.steampowered.com/app/2001120/",
+     "strength": 23
+    },
+    {
+     "shop": "Epic Games Store",
+     "title": "Split Fiction",
+     "price": "€44.99",
+     "cut": "−10%",
+     "url": "https://isthereanydeal.com/game/2001120/",
+     "strength": 23
+    },
+    {
+     "shop": "Green Man Gaming",
+     "title": "Split Fiction",
+     "price": "€46.19",
+     "cut": "−8%",
+     "url": "https://isthereanydeal.com/game/2001120/",
+     "strength": 17
+    }
+   ]
+  },
+  {
+   "appid": "1497440",
+   "name": "Cocoon",
+   "dlc_of": null,
+   "on_sale": false,
+   "at_lowest": false,
+   "cut_pct": 0,
+   "cut": "",
+   "now": 24.99,
+   "regular": 24.99,
+   "lowest": 14.99,
+   "strength": 0,
+   "meter": 1,
+   "cheapest": "€24.99",
+   "shop": "Steam",
+   "url": "https://store.steampowered.com/app/1497440/",
+   "verdict": "Full price",
+   "verdict_line": "€10.00 above its lowest ever",
+   "sale_story": "One sale this year · lowest on 25 Jun 2026",
+   "lowest_text": "Lowest €14.99",
+   "regular_text": "Regular €24.99",
+   "history": [
+    [
+     "2025-11-28",
+     24.99
+    ],
+    [
+     "2026-06-25",
+     14.99
+    ],
+    [
+     "2026-07-09",
+     24.99
+    ]
+   ],
+   "offers": [
+    {
+     "shop": "Steam",
+     "title": "Cocoon",
+     "price": "€24.99",
+     "cut": "",
+     "url": "https://store.steampowered.com/app/1497440/",
+     "strength": 0
+    },
+    {
+     "shop": "GOG",
+     "title": "COCOON",
+     "price": "€24.99",
+     "cut": "",
+     "url": "https://isthereanydeal.com/game/1497440/",
+     "strength": 0
+    }
+   ]
+  },
+  {
+   "appid": "3352740",
+   "name": "Hollow Knight: Silksong – Sea of Sorrow",
+   "dlc_of": {
+    "appid": "1030300",
+    "name": "Hollow Knight: Silksong"
+   },
+   "on_sale": false,
+   "at_lowest": false,
+   "cut_pct": 0,
+   "cut": "",
+   "now": 9.99,
+   "regular": 9.99,
+   "lowest": 9.99,
+   "strength": 100,
+   "meter": 0,
+   "cheapest": "€9.99",
+   "shop": "Steam",
+   "url": "https://store.steampowered.com/app/3352740/",
+   "verdict": "Full price",
+   "verdict_line": "Never on sale yet.",
+   "sale_story": "Never on sale since it came out",
+   "lowest_text": "Lowest €9.99",
+   "regular_text": "Regular €9.99",
+   "history": [
+    [
+     "2026-10-30",
+     9.99
+    ]
+   ],
+   "offers": [
+    {
+     "shop": "Steam",
+     "title": "Hollow Knight: Silksong – Sea of Sorrow",
+     "price": "€9.99",
+     "cut": "",
+     "url": "https://store.steampowered.com/app/3352740/",
+     "strength": 100
+    }
+   ]
+  },
+  {
+   "appid": "653530",
+   "name": "Return of the Obra Dinn",
+   "dlc_of": null,
+   "on_sale": false,
+   "at_lowest": false,
+   "cut_pct": 0,
+   "cut": "",
+   "now": 19.99,
+   "regular": 19.99,
+   "lowest": 9.99,
+   "strength": 0,
+   "meter": 1,
+   "cheapest": "€19.99",
+   "shop": "Steam",
+   "url": "https://store.steampowered.com/app/653530/",
+   "verdict": "Full price",
+   "verdict_line": "€10.00 above its lowest ever",
+   "sale_story": "2 sales this year, about every 6 months · lowest on 18 Dec 2025",
+   "lowest_text": "Lowest €9.99",
+   "regular_text": "Regular €19.99",
+   "history": [
+    [
+     "2025-11-28",
+     19.99
+    ],
+    [
+     "2025-12-18",
+     9.99
+    ],
+    [
+     "2026-01-05",
+     19.99
+    ],
+    [
+     "2026-06-25",
+     9.99
+    ],
+    [
+     "2026-07-09",
+     19.99
+    ]
+   ],
+   "offers": [
+    {
+     "shop": "Steam",
+     "title": "Return of the Obra Dinn",
+     "price": "€19.99",
+     "cut": "",
+     "url": "https://store.steampowered.com/app/653530/",
+     "strength": 0
+    },
+    {
+     "shop": "GOG",
+     "title": "Return of the Obra Dinn",
+     "price": "€19.99",
+     "cut": "",
+     "url": "https://isthereanydeal.com/game/653530/",
+     "strength": 0
+    },
+    {
+     "shop": "Humble Store",
+     "title": "Return of the Obra Dinn",
+     "price": "€19.99",
+     "cut": "",
+     "url": "https://isthereanydeal.com/game/653530/",
+     "strength": 0
+    }
+   ]
+  }
+ ]
+}

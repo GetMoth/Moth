@@ -1,0 +1,24 @@
+{
+  "prompts": [
+    {
+      "appid": "fx-2",
+      "name": "Backyard Quest",
+      "store": "Steam",
+      "title": "Finished, with no hours",
+      "body": "Backyard Quest is marked finished but has no hours.",
+      "hltb_main": null,
+      "use_label": null,
+      "hint": "No HowLongToBeat time yet"
+    },
+    {
+      "appid": "fx-1",
+      "name": "Old Racer",
+      "store": "Steam",
+      "title": "Finished, with no hours",
+      "body": "Old Racer is marked finished but has no hours. How Long to Beat says 12h (main story).",
+      "hltb_main": 12.0,
+      "use_label": "Use 12h",
+      "hint": null
+    }
+  ]
+}

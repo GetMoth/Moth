@@ -1,0 +1,224 @@
+use super::*;
+
+/// What a store-hours alert asks for.
+#[derive(Debug, Clone, Copy, Deserialize)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+#[serde(rename_all = "snake_case")]
+pub enum StoreCheckAction {
+    Ignore,
+    Fix,
+}
+
+fn local_span(day: &str, from: &str, minutes: f64) -> Result<(String, String), String> {
+    span_from(day, from, minutes, crate::views::local_stamp)
+}
+
+fn span_from(day: &str, from: &str, minutes: f64, stamp: impl Fn(NaiveDateTime) -> Result<chrono::DateTime<chrono::FixedOffset>, String>) -> Result<(String, String), String> {
+    let start = NaiveDateTime::parse_from_str(&format!("{day}T{from}:00"), "%Y-%m-%dT%H:%M:%S").map_err(|_| format!("not a day and time: {day} {from}"))?;
+    let start = stamp(start)?;
+    let end = start + Duration::seconds((minutes * 60.0).round() as i64);
+    Ok((start.to_rfc3339(), end.to_rfc3339()))
+}
+
+/// A session added from the card or the Log a session dialog.
+struct Logged<'a> {
+    /// The card to answer with.
+    card: &'a str,
+    appid: &'a str,
+    span: (String, String),
+    minutes: f64,
+    source: &'a str,
+    device: &'a str,
+    kind: &'a str,
+}
+
+fn add_session_change(state: &AppState, undo: &UndoStore, s: Logged, toast: impl FnOnce(&World) -> String) -> Change {
+    let (mut conn, w) = load(state)?;
+    let new = repo::NewSession { appid: s.appid, start: &s.span.0, end: &s.span.1, minutes: moth_core::numeric::round(s.minutes, 1), source: Some(s.source), edited: false, kind: s.kind, device: Some(s.device) };
+    let id = repo::append_session_row(&conn, &new, None).map_err(err)?;
+    crate::placement::reduce_placed_or_warn(&conn);
+    respond(state, &mut conn, undo, UndoEntry::SessionsById { before: vec![], after_ids: vec![id] }, Some(s.card), toast(&w))
+}
+
+fn find_mismatch(w: &World, members: &[String], copy_appid: &str, store: &str, store_minutes: i64) -> Result<moth_core::recon::Mismatch, String> {
+    library::store_mismatches(w, members)
+        .into_iter()
+        .find(|m| m.appid == copy_appid && m.store == store && (m.store_hours * 60.0).round() as i64 == store_minutes)
+        .ok_or_else(|| format!("{store}'s hours changed since this alert; check again"))
+}
+
+#[tauri::command]
+pub async fn library_store_check(app: tauri::AppHandle, appid: String, copy_appid: String, store: String, store_minutes: i64, action: StoreCheckAction) -> IpcResult<LibraryChange> {
+    crate::writer::run(&app, "library_store_check", move |app| library_store_check_now(tauri::Manager::state(app), tauri::Manager::state(app), tauri::Manager::state(app), appid, copy_appid, store, store_minutes, action)).await
+}
+
+#[allow(clippy::too_many_arguments)]
+pub fn library_store_check_now(state: State<AppState>, undo: State<UndoStore>, wiping: State<crate::wiping::Wiping>, appid: String, copy_appid: String, store: String, store_minutes: i64, action: StoreCheckAction) -> Change {
+    wiping.check()?;
+    let (conn, w) = load(&state)?;
+    let members = w.members(&appid);
+    let m = find_mismatch(&w, &members, &copy_appid, &store, store_minutes)?;
+    match (action, m.diff_hours > 0.0) {
+        (StoreCheckAction::Ignore, true) => change(&state, &undo, Some(&appid), |w, p| {
+            library_ops::ignore_store_hours(p, &copy_appid, &store, store_minutes);
+            Ok(toasts::store_hours_kept(w.lang(), &name_of(w, &appid)))
+        }),
+        (StoreCheckAction::Ignore, false) => change(&state, &undo, Some(&appid), |w, p| {
+            library_ops::keep_moths_excess(p, &copy_appid, &store, -m.diff_hours);
+            Ok(toasts::store_hours_kept(w.lang(), &name_of(w, &appid)))
+        }),
+        (StoreCheckAction::Fix, false) => Err("Moth counted more than the store; there is nothing to add.".to_string()),
+        (StoreCheckAction::Fix, true) => {
+            if m.held {
+                return Err("Needs you already asks about these hours; place them there.".to_string());
+            }
+            let minutes = m.diff_hours * 60.0;
+            let end = crate::placement::store_read_end(&conn, &copy_appid, chrono::Local::now());
+            let start = end - Duration::seconds((minutes * 60.0).round() as i64);
+            let device = store_default_device(&store);
+            let span = (start.to_rfc3339(), end.to_rfc3339());
+            add_session_change(&state, &undo, Logged { card: &appid, appid: &copy_appid, span, minutes, source: "store-check", device, kind: repo::KIND_UNTRACKED }, |w| toasts::hours_fixed(w.lang(), &name_of(w, &appid), false))
+        }
+    }
+}
+
+/// The Log a session form as the dialog sends it.
+#[derive(Debug, Clone, Deserialize)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub struct LogSession {
+    pub appid: String,
+    /// ISO day
+    pub day: String,
+    /// "20:14"
+    pub from: String,
+    pub minutes: f64,
+    /// "Manual" or a store name.
+    pub store: String,
+    pub device: String,
+    /// `manual` or `untracked`.
+    pub kind: String,
+    /// The pad form has no start-time field: a session that would end after now is moved back to end at now.
+    #[serde(default)]
+    pub ends_now: bool,
+}
+
+/// `span` moved earlier so it ends no later than `now`, keeping its length.
+fn ending_by(span: (String, String), now: chrono::DateTime<chrono::FixedOffset>) -> Result<(String, String), String> {
+    let (start, end) = (chrono::DateTime::parse_from_rfc3339(&span.0).map_err(err)?, chrono::DateTime::parse_from_rfc3339(&span.1).map_err(err)?);
+    if end <= now {
+        return Ok(span);
+    }
+    let start = now - (end - start);
+    Ok((start.to_rfc3339(), now.to_rfc3339()))
+}
+
+const MIN_LOG_MINUTES: f64 = 5.0;
+const MAX_LOG_MINUTES: f64 = 24.0 * 60.0;
+
+fn validate_log(entry: &LogSession) -> Result<(), String> {
+    if !(MIN_LOG_MINUTES..=MAX_LOG_MINUTES).contains(&entry.minutes) {
+        return Err(format!("a session runs {MIN_LOG_MINUTES} minutes to 24 hours"));
+    }
+    if ![repo::KIND_MANUAL, repo::KIND_UNTRACKED].contains(&entry.kind.as_str()) {
+        return Err(format!("a logged session is manual or untracked, not {}", entry.kind));
+    }
+    Ok(())
+}
+
+fn reject_future(end: &str, now: chrono::DateTime<chrono::FixedOffset>) -> Result<(), String> {
+    let end = chrono::DateTime::parse_from_rfc3339(end).map_err(err)?;
+    if end > now {
+        return Err("a logged session can't end in the future".to_string());
+    }
+    Ok(())
+}
+
+#[tauri::command]
+pub async fn library_log_session(app: tauri::AppHandle, entry: LogSession) -> IpcResult<LibraryChange> {
+    crate::writer::run(&app, "library_log_session", move |app| library_log_session_now(tauri::Manager::state(app), tauri::Manager::state(app), tauri::Manager::state(app), entry)).await
+}
+
+pub fn library_log_session_now(state: State<AppState>, undo: State<UndoStore>, wiping: State<crate::wiping::Wiping>, entry: LogSession) -> Change {
+    wiping.check()?;
+    validate_log(&entry)?;
+    crate::commands::ensure_game_known(&state.open()?, &entry.appid)?;
+    let mut span = local_span(&entry.day, &entry.from, entry.minutes)?;
+    if entry.ends_now {
+        span = ending_by(span, chrono::Local::now().fixed_offset())?;
+    }
+    reject_future(&span.1, chrono::Local::now().fixed_offset())?;
+    let source = if entry.store == "Manual" { "manual" } else { entry.store.as_str() };
+    add_session_change(&state, &undo, Logged { card: &entry.appid, appid: &entry.appid, span, minutes: entry.minutes, source, device: &entry.device, kind: &entry.kind }, |w| toasts::session_logged(w.lang(), &name_of(w, &entry.appid), entry.minutes))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use chrono::TimeZone;
+
+    #[test]
+    fn a_session_that_would_end_after_now_is_moved_back_to_end_at_now() {
+        let at = |s: &str| chrono::DateTime::parse_from_rfc3339(s).unwrap();
+        let now = at("2026-10-14T21:14:00+00:00");
+        let (start, end) = super::ending_by(("2026-10-14T20:14:00+00:00".into(), "2026-10-14T22:14:00+00:00".into()), now).unwrap();
+        assert_eq!((at(&start), at(&end)), (at("2026-10-14T19:14:00+00:00"), now));
+        let kept = ("2026-10-14T19:00:00+00:00".to_string(), "2026-10-14T20:00:00+00:00".to_string());
+        assert_eq!(super::ending_by(kept.clone(), now).unwrap(), kept);
+    }
+
+    #[test]
+    fn a_logged_session_needs_a_sane_length_and_kind() {
+        let ok = LogSession { appid: "1".into(), day: "2026-10-14".into(), from: "20:00".into(), minutes: 60.0, store: "Manual".into(), device: "PC".into(), kind: "manual".into(), ends_now: false };
+        assert!(validate_log(&ok).is_ok());
+        assert!(validate_log(&LogSession { minutes: 2.0, ..ok.clone() }).is_err());
+        assert!(validate_log(&LogSession { kind: "auto".into(), ..ok }).is_err());
+    }
+
+    #[test]
+    fn spans_use_the_local_day_and_time() {
+        let (start, end) = local_span("2026-10-14", "20:00", 90.0).unwrap();
+        let (s, e) = (crate::dateutil::parse_dt(&start), crate::dateutil::parse_dt(&end));
+        assert_eq!((e - s).num_minutes(), 90);
+        assert!(local_span("nope", "20:00", 5.0).is_err());
+    }
+
+    fn eu_stamp(local: NaiveDateTime) -> Result<chrono::DateTime<chrono::FixedOffset>, String> {
+        let offset = |hours: i32| chrono::FixedOffset::east_opt(hours * 3600).unwrap();
+        let at = |m, d, h| chrono::NaiveDate::from_ymd_opt(2026, m, d).unwrap().and_hms_opt(h, 0, 0).unwrap();
+        moth_core::dateutil::resolve_local(local, |t| {
+            let (spring, autumn) = (at(3, 29, 2), at(10, 25, 2));
+            if *t >= spring && *t < spring + Duration::hours(1) {
+                chrono::LocalResult::None
+            } else if *t >= autumn && *t < autumn + Duration::hours(1) {
+                chrono::LocalResult::Ambiguous(offset(2).from_local_datetime(t).unwrap(), offset(1).from_local_datetime(t).unwrap())
+            } else if *t > spring && *t < autumn {
+                offset(2).from_local_datetime(t)
+            } else {
+                offset(1).from_local_datetime(t)
+            }
+        })
+    }
+
+    #[test]
+    fn a_session_logged_in_october_for_a_july_day_keeps_the_summer_offset() {
+        let (start, end) = span_from("2026-07-10", "20:00", 60.0, eu_stamp).unwrap();
+        assert_eq!((start.as_str(), end.as_str()), ("2026-07-10T20:00:00+02:00", "2026-07-10T21:00:00+02:00"));
+        assert_eq!(span_from("2026-01-10", "20:00", 60.0, eu_stamp).unwrap().0, "2026-01-10T20:00:00+01:00");
+    }
+
+    #[test]
+    fn logging_across_a_clock_change_is_deterministic() {
+        assert_eq!(span_from("2026-10-25", "02:30", 60.0, eu_stamp).unwrap().0, "2026-10-25T02:30:00+02:00", "ambiguous: the earlier one");
+        assert_eq!(span_from("2026-03-29", "02:30", 60.0, eu_stamp).unwrap().0, "2026-03-29T03:00:00+02:00", "missing: the next moment that exists");
+        let (start, end) = span_from("2026-10-25", "02:30", 120.0, eu_stamp).unwrap();
+        assert_eq!(end, "2026-10-25T04:30:00+02:00", "{start}: the same instant as 03:30 winter time");
+    }
+
+    #[test]
+    fn a_logged_session_cannot_end_in_the_future() {
+        let now = chrono::DateTime::parse_from_rfc3339("2026-10-14T12:00:00+02:00").unwrap();
+        assert!(reject_future("2026-10-14T11:59:59+02:00", now).is_ok());
+        assert!(reject_future("2026-10-14T12:00:01+02:00", now).is_err());
+        assert!(reject_future("garbage", now).is_err());
+    }
+}

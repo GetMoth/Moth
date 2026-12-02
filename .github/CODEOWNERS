@@ -1,0 +1,7 @@
+# Every file is owned by the maintainer. The explicit lines keep "require review from code owners"
+# meaningful for the parts that decide what runs in CI, what ships and where reports go.
+*            @shone93
+/.github/    @shone93
+/review/     @shone93
+/worker/     @shone93
+/scripts/    @shone93

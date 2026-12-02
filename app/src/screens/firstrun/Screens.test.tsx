@@ -1,0 +1,358 @@
+import { screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { fixtureApi } from "../../api/fixture";
+import { DEFAULT_PREFS } from "../../shell/prefs";
+import { renderApp, type Overrides } from "../../testApp";
+import { FIELD_DOM_MAX } from "./fieldLayout";
+import { nextOption } from "./picks";
+
+vi.mock("../rewind/share/browser", () => {
+  const ctx = new Proxy({} as Record<string, unknown>, {
+    get: (t, k: string) => (k === "measureText" ? (text: string) => ({ width: text.length * 8 }) : k === "createLinearGradient" || k === "createRadialGradient" ? () => ({ addColorStop() {} }) : k in t ? t[k] : () => {}),
+    set: (t, k: string, v) => {
+      t[k] = v;
+      return true;
+    },
+  });
+  const canvas = { getContext: () => ctx, toBlob: (cb: (b: Blob | null) => void) => cb(new Blob(["png"], { type: "image/png" })) };
+  return {
+    browserDeps: {
+      fontsReady: () => Promise.resolve(),
+      load: () => Promise.resolve(null),
+      makeCanvas: () => canvas,
+    },
+  };
+});
+
+const DUE = { display: DEFAULT_PREFS, onboarding_done: false, first_run_due: true, language: "en", rtl: false };
+const STEP = { stores: 1, evenings: 3, lighting: 4, reveal: 5, first_three: 6, starts_tonight: 7 } as const;
+
+beforeEach(() => {
+  document.documentElement.dataset.motion = "reduce";
+});
+afterEach(() => {
+  document.documentElement.removeAttribute("data-motion");
+  vi.unstubAllGlobals();
+});
+
+async function openAt(scene: string, step: keyof typeof STEP, overrides: Overrides = {}) {
+  vi.stubGlobal("location", { ...window.location, search: `?firstrun=${scene}` });
+  const view = renderApp("tonight", { getFirstRunStep: () => Promise.resolve({ step: STEP[step], hours_set: true, finished: false }), ...overrides }, DUE);
+  const dialog = await screen.findByRole("dialog", { name: "Set up Moth" });
+  await within(dialog).findAllByRole("heading");
+  return { ...view, dialog };
+}
+
+describe("Evenings", () => {
+  it("steps by one hour inside the limits Rust gives and shows its worked example", async () => {
+    const user = userEvent.setup();
+    const { dialog } = await openAt("usual", "evenings");
+    const minus = within(dialog).getByRole("button", { name: "Fewer hours" });
+    const plus = within(dialog).getByRole("button", { name: "More hours" });
+    expect(dialog.querySelector(".fr-stepper-n")).toHaveTextContent("8h");
+    expect(within(dialog).getByText(/At 8h a week, a 12-hour game takes about 2 weeks/)).toBeInTheDocument();
+    for (let i = 0; i < 6; i++) await user.click(minus);
+    await waitFor(() => expect(minus).toBeDisabled());
+    expect(dialog.querySelector(".fr-stepper-n")).toHaveTextContent("2h");
+    expect(within(dialog).getByText(/At 2h a week, a 12-hour game takes about 6 weeks/)).toBeInTheDocument();
+    for (let i = 0; i < 78; i++) await user.click(plus);
+    await waitFor(() => expect(plus).toBeDisabled());
+    expect(dialog.querySelector(".fr-stepper-n")).toHaveTextContent("80h");
+  }, 30000);
+
+  it("Continue sends the hours and the week start", async () => {
+    const user = userEvent.setup();
+    const set = vi.fn((step: number) => Promise.resolve({ step, hours_set: true, finished: false }));
+    const { dialog } = await openAt("usual", "evenings", { setFirstRunStep: set });
+    await user.click(within(dialog).getByRole("button", { name: "More hours" }));
+    await user.click(within(dialog).getByRole("button", { name: "More hours" }));
+    await user.click(within(dialog).getByRole("radio", { name: "Sunday" }));
+    await user.click(within(dialog).getByRole("button", { name: "Continue" }));
+    await within(dialog).findByRole("heading", { name: "Your library is loading" });
+    expect(set).toHaveBeenLastCalledWith(4, { hoursPerWeek: 10, weekStart: "sunday" });
+  });
+
+  it("Skip, use 8h is a real answer: it sends 8 whatever the stepper held", async () => {
+    const user = userEvent.setup();
+    const set = vi.fn((step: number) => Promise.resolve({ step, hours_set: true, finished: false }));
+    const { dialog } = await openAt("usual", "evenings", { setFirstRunStep: set });
+    for (let i = 0; i < 4; i++) await user.click(within(dialog).getByRole("button", { name: "More hours" }));
+    await user.click(within(dialog).getByRole("button", { name: "Skip, use 8h" }));
+    await within(dialog).findByRole("heading", { name: "Your library is loading" });
+    expect(set).toHaveBeenLastCalledWith(4, { hoursPerWeek: 8, weekStart: "monday" });
+  });
+});
+
+describe("Lighting up", () => {
+  it("counts each number with its source, lists the stores and brightens covers from the view", async () => {
+    const { dialog, api } = await openAt("usual", "lighting");
+    const v = await api.getFirstRunView();
+    for (const c of v.lighting!.counters) expect(within(dialog).getByRole("group", { name: c })).toBeInTheDocument();
+    expect(within(dialog).getByText("Steam 812")).toBeInTheDocument();
+    expect(within(dialog).getByText("Epic 179")).toBeInTheDocument();
+    const covers = dialog.querySelectorAll<HTMLElement>(".fr-lgrid .fr-cv");
+    expect(covers).toHaveLength(Math.min(v.lighting!.covers.length, FIELD_DOM_MAX));
+    const dim = Array.from(dialog.querySelectorAll<HTMLElement>('.fr-cv[data-lit="false"] .m-cover-art'));
+    expect(dim.length).toBeGreaterThan(0);
+    for (const el of dim) expect(el.style.filter).toContain("brightness(0.62)");
+    expect(within(dialog).queryByText(/Showing 600/)).not.toBeInTheDocument();
+    expect(dialog.querySelectorAll(".fr-cv[data-hero]")).toHaveLength(1);
+    expect(within(dialog).getByRole("button", { name: "See what's in it" })).toBeEnabled();
+  });
+
+  it("the most played game keeps the one swarm behind it", async () => {
+    document.documentElement.removeAttribute("data-motion");
+    const { dialog } = await openAt("usual", "lighting");
+    expect(dialog.querySelectorAll("canvas")).toHaveLength(1);
+    expect(dialog.querySelector(".fr-cv[data-hero] canvas")).not.toBeNull();
+  });
+
+  it("is not enabled until one store has finished", async () => {
+    const waiting = async () => {
+      const v = await fixtureApi().getFirstRunView();
+      v.lighting!.can_see = false;
+      return v;
+    };
+    const { dialog } = await openAt("usual", "lighting", { getFirstRunView: waiting });
+    expect(within(dialog).getByRole("button", { name: "See what's in it" })).toBeDisabled();
+  });
+
+  it("a huge library shows the 600 sample and says so", async () => {
+    const { dialog } = await openAt("huge", "lighting");
+    expect(within(dialog).getByText("Showing 600 of 5,012 covers")).toBeInTheDocument();
+    expect(dialog.querySelectorAll(".fr-lgrid .fr-cv")).toHaveLength(FIELD_DOM_MAX);
+    expect(dialog.querySelectorAll(".fr-cv[data-hero]")).toHaveLength(1);
+  });
+
+  it("a tiny library is five large covers with their hours under each", async () => {
+    const { dialog } = await openAt("tiny", "lighting");
+    expect(dialog.querySelector(".fr-lgrid")).toBeNull();
+    const items = dialog.querySelectorAll(".fr-shelf-item");
+    expect(items).toHaveLength(5);
+    const heights = Array.from(items).map((i) => Number.parseInt(i.querySelector<HTMLElement>(".fr-shelf-cover")!.style.height, 10));
+    expect(heights).toEqual([...heights].sort((a, b) => b - a));
+    expect(Array.from(items).map((i) => i.querySelector("figcaption")?.textContent)).toEqual(["96h", "52h", "41h", "23h", "Not started"]);
+    expect(within(dialog).getByRole("group", { name: "5 games, from Steam" })).toBeInTheDocument();
+  });
+});
+
+describe("Backlog", () => {
+  it("shows the big number, four stats, the closing line and the lit game with its one line", async () => {
+    const { dialog, api } = await openAt("usual", "reveal");
+    const r = (await api.getFirstRunView()).reveal!;
+    expect(within(dialog).getByRole("heading", { name: "1,250 games" })).toBeInTheDocument();
+    expect(dialog.querySelectorAll(".fr-stats li")).toHaveLength(4);
+    expect(within(dialog).getByText(r.sub)).toBeInTheDocument();
+    expect(within(dialog).getByText(/Start here\.$/)).toBeInTheDocument();
+    expect(within(dialog).getByRole("img", { name: "Stardew Valley" })).toBeInTheDocument();
+    expect(within(dialog).getByText("More than your next 15 games put together.")).toBeInTheDocument();
+    expect(dialog.querySelector(".fr-foilcard")).not.toBeNull();
+    expect(within(dialog).getByRole("button", { name: "Save as image" })).toBeInTheDocument();
+    expect(dialog.textContent).not.toContain("!");
+  });
+
+  it("a tiny library has three stats", async () => {
+    const { dialog } = await openAt("tiny", "reveal");
+    expect(dialog.querySelectorAll(".fr-stats li")).toHaveLength(3);
+  });
+
+  it("Show me where to start goes to the first three", async () => {
+    const user = userEvent.setup();
+    const { dialog } = await openAt("usual", "reveal");
+    await user.click(within(dialog).getByRole("button", { name: "Show me where to start" }));
+    expect(await within(dialog).findByRole("heading", { name: "Your first three" })).toBeInTheDocument();
+  });
+});
+
+describe("Your first three", () => {
+  it("draws three picks with position, tag, time, source and reason, and the plan line", async () => {
+    const { dialog } = await openAt("usual", "first_three");
+    const cards = dialog.querySelectorAll(".fr-pick");
+    expect(cards).toHaveLength(3);
+    expect(cards[0]).toHaveTextContent("Nearly done");
+    expect(cards[0]).toHaveTextContent("~1.6h left");
+    expect(cards[1]).toHaveTextContent("installed, never started");
+    expect(cards[2]).toHaveTextContent("Closest to your most-played genre, Action.");
+    expect(within(dialog).getByText(/All three dates are estimates/)).toBeInTheDocument();
+    expect(within(dialog).getByRole("button", { name: "Start with Return of the Obra Dinn" })).toHaveFocus();
+  });
+
+  it("Swap cycles a slot through its alternates, never onto a game another slot shows, and swaps the stale plan line for Rust's honest one", async () => {
+    const user = userEvent.setup();
+    const { dialog } = await openAt("usual", "first_three");
+    const swap = within(dialog).getByRole("button", { name: "Swap Unpacking" });
+    await user.click(swap);
+    const second = () => dialog.querySelectorAll(".fr-pick")[1]!;
+    expect(second()).toHaveTextContent("Sample game 0000");
+    expect(second()).toHaveTextContent("~5h");
+    expect(within(dialog).queryByText(/All three dates are estimates/)).not.toBeInTheDocument();
+    expect(within(dialog).getByText("Dates change as you swap. They're set once you start.")).toBeInTheDocument();
+    await user.click(within(dialog).getByRole("button", { name: "Swap Sample game 0000" }));
+    expect(second()).toHaveTextContent("Sample game 0528");
+    await user.click(within(dialog).getByRole("button", { name: "Swap Sample game 0528" }));
+    await user.click(within(dialog).getByRole("button", { name: "Swap Sample game 1056" }));
+    expect(second()).toHaveTextContent("Unpacking");
+    expect(within(dialog).getByRole("button", { name: "Swap Return of the Obra Dinn" })).toBeDisabled();
+  });
+
+  it("nextOption skips games taken by other slots and stays put with nothing else", () => {
+    const o = (appid: string) => ({ appid, name: appid, left_hours: 1, left_label: "~1h", source_line: "", why: "" });
+    const options = [o("a"), o("b"), o("c")];
+    expect(nextOption(options, 0, new Set(["b"]))).toBe(2);
+    expect(nextOption(options, 2, new Set())).toBe(0);
+    expect(nextOption(options, 0, new Set(["b", "c"]))).toBe(0);
+    expect(nextOption([o("a")], 0, new Set())).toBe(0);
+  });
+
+  it("Start with the first game finishes with the picks and start on, using the stored hours", async () => {
+    const user = userEvent.setup();
+    const { dialog, api } = await openAt("usual", "first_three");
+    const finish = vi.spyOn(api, "finishFirstRun");
+    await user.click(within(dialog).getByRole("button", { name: "Start with Return of the Obra Dinn" }));
+    expect(finish).toHaveBeenCalledWith(["653530", "1135690", "1145360"], true, 8, "monday");
+    expect(await screen.findByText(/Queue and hours a week are ready/)).toBeInTheDocument();
+  });
+
+  it("Look around first finishes without starting anything, and a Swap is what finishes", async () => {
+    const user = userEvent.setup();
+    const { dialog, api } = await openAt("usual", "first_three");
+    const finish = vi.spyOn(api, "finishFirstRun");
+    await user.click(within(dialog).getByRole("button", { name: "Swap Unpacking" }));
+    await user.click(within(dialog).getByRole("button", { name: "Look around first" }));
+    expect(finish).toHaveBeenCalledWith(["653530", "900000", "1145360"], false, 8, "monday");
+  });
+
+  it("a pick with no length yet says Estimating…", async () => {
+    const { dialog } = await openAt("estimates_loading", "first_three");
+    expect(dialog.querySelectorAll(".fr-pick")[2]).toHaveTextContent("Estimating…");
+  });
+
+  it("a missing slot says Your first two", async () => {
+    const { dialog } = await openAt("tiny", "first_three");
+    expect(within(dialog).getByRole("heading", { name: "Your first two" })).toBeInTheDocument();
+    expect(dialog.querySelectorAll(".fr-pick")).toHaveLength(2);
+    expect(within(dialog).getByRole("button", { name: "Start with Celeste" })).toBeInTheDocument();
+  });
+});
+
+describe("No stores", () => {
+  it("skips the reveal and the first three, offers Add a game and finishes with nothing picked", async () => {
+    const user = userEvent.setup();
+    const { dialog, api } = await openAt("no_stores", "evenings");
+    await user.click(within(dialog).getByRole("button", { name: "Continue" }));
+    expect(await within(dialog).findByRole("heading", { name: "Moth starts from today" })).toBeInTheDocument();
+    expect(dialog.querySelectorAll(".fr-things li")).toHaveLength(3);
+    expect(within(dialog).queryByRole("heading", { name: "Backlog" })).not.toBeInTheDocument();
+    await user.click(within(dialog).getByRole("button", { name: "Connect a store" }));
+    expect(await within(dialog).findByRole("heading", { name: "Where do you play?" })).toBeInTheDocument();
+    await user.click(within(dialog).getByRole("button", { name: "Continue" }));
+    await user.click(await within(dialog).findByRole("button", { name: "Continue" }));
+    const finish = vi.spyOn(api, "finishFirstRun");
+    await user.click(await within(dialog).findByRole("button", { name: "Look around first" }));
+    expect(finish).toHaveBeenCalledWith([], false, 8, "monday");
+  });
+
+  it("Add a game you're playing opens the ordinary add dialog", async () => {
+    const user = userEvent.setup();
+    const { dialog } = await openAt("no_stores", "starts_tonight");
+    await user.click(within(dialog).getByRole("button", { name: "Add a game you're playing" }));
+    expect(await screen.findByRole("dialog", { name: /Add a game/i })).toBeInTheDocument();
+  });
+});
+
+describe("landing and prompts", () => {
+  it("Undo on the landing toast brings first run back", async () => {
+    const user = userEvent.setup();
+    const { dialog } = await openAt("usual", "first_three");
+    await user.click(within(dialog).getByRole("button", { name: "Look around first" }));
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Set up Moth" })).not.toBeInTheDocument());
+    await user.click(await screen.findByRole("button", { name: "Undo" }));
+    expect(await screen.findByRole("dialog", { name: "Set up Moth" })).toBeInTheDocument();
+  });
+
+  it("the arrivals question waits until first run ends", async () => {
+    const user = userEvent.setup();
+    const { dialog } = await openAt("usual", "first_three", { getArrivals: () => fixtureApi().getArrivals() });
+    await new Promise((r) => setTimeout(r, 50));
+    expect(screen.queryByRole("dialog", { name: "3 games arrived from Epic" })).not.toBeInTheDocument();
+    await user.click(within(dialog).getByRole("button", { name: "Look around first" }));
+    expect(await screen.findByRole("dialog", { name: "3 games arrived from Epic" })).toBeInTheDocument();
+  });
+});
+
+describe("keyboard and controller actions", () => {
+  it("firstrun-primary on First three is Start: one press finishes setup with the first game started", async () => {
+    const user = userEvent.setup();
+    const { dialog, api } = await openAt("usual", "first_three");
+    const finish = vi.spyOn(api, "finishFirstRun");
+    (dialog.querySelector(".fr-primary") as HTMLElement).blur();
+    await user.keyboard("{Enter}");
+    expect(finish).toHaveBeenCalledWith(["653530", "1135690", "1145360"], true, 8, "monday");
+  });
+
+  it("firstrun-swap swaps the card holding focus, and the first card that can swap when none has", async () => {
+    const user = userEvent.setup();
+    const { dialog } = await openAt("usual", "first_three");
+    within(dialog).getByRole("button", { name: "Swap Unpacking" }).focus();
+    await user.keyboard("x");
+    expect(dialog.querySelectorAll(".fr-pick")[1]).toHaveTextContent("Sample game 0000");
+    (document.activeElement as HTMLElement).blur();
+    await user.keyboard("x");
+    expect(dialog.querySelectorAll(".fr-pick")[1]).toHaveTextContent("Sample game 0528");
+    expect(dialog.querySelectorAll(".fr-pick")[0]).toHaveTextContent("Return of the Obra Dinn");
+  });
+
+  it("firstrun-back goes to the screen before from First three, and PageDown moves a screen on from the reveal", async () => {
+    const user = userEvent.setup();
+    const { dialog } = await openAt("usual", "reveal");
+    (document.activeElement as HTMLElement).blur();
+    await user.keyboard("{PageDown}");
+    expect(await within(dialog).findByRole("heading", { name: "Your first three" })).toBeInTheDocument();
+    await user.keyboard("{Escape}");
+    expect(await within(dialog).findByRole("heading", { name: /games$/ })).toBeInTheDocument();
+  });
+
+  it("Escape closes the share panel and not the screen under it", async () => {
+    const user = userEvent.setup();
+    const { dialog } = await openAt("usual", "reveal");
+    await user.click(within(dialog).getByRole("button", { name: "Save as image" }));
+    const panel = await screen.findByRole("dialog", { name: "Save as image" });
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(panel).not.toBeInTheDocument());
+    expect(within(dialog).getByRole("heading", { name: /games$/ })).toBeInTheDocument();
+  });
+});
+
+describe("Save as image", () => {
+  it("offers Portrait and Landscape with their sizes and a Show my name switch that is on, and saves through the API with no path", async () => {
+    const user = userEvent.setup();
+    const { dialog, api } = await openAt("usual", "reveal");
+    const saved = vi.spyOn(api, "saveShareImage");
+    await user.click(within(dialog).getByRole("button", { name: "Save as image" }));
+    const panel = await screen.findByRole("dialog", { name: "Save as image" });
+    expect(within(panel).getByRole("button", { name: /Portrait/ })).toHaveTextContent("1080×1350");
+    expect(within(panel).getByRole("button", { name: /Landscape/ })).toHaveTextContent("1920×1080");
+    expect(within(panel).getByRole("switch", { name: "Show my name" })).toBeChecked();
+    expect(within(panel).getByText("Nothing is posted. Saved on this computer.")).toBeInTheDocument();
+    await user.click(within(panel).getByRole("switch", { name: "Show my name" }));
+    expect(within(panel).getByRole("switch", { name: "Show my name" })).not.toBeChecked();
+    await user.click(within(panel).getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(saved).toHaveBeenCalled());
+    expect(saved.mock.calls[0]![1]).toBe("moth-first-run");
+  });
+});
+
+describe("final states", () => {
+  it("under reduced motion and the lite effects tier no first-run screen keeps a running animation", async () => {
+    // @ts-expect-error node types are not part of the app build; vitest runs this file in node
+    const { readFileSync } = (await import("node:fs")) as { readFileSync: (path: string, encoding: string) => string };
+    const css = ["firstrun", "firstrun-b", "firstrun-c"].map((f) => readFileSync(`src/styles/${f}.css`, "utf8")).join("\n");
+    expect(css).toMatch(/\[data-motion="reduce"\] \.fr-cv/);
+    expect(css).toMatch(/\[data-perf="lite"\] \.fr-cv/);
+    expect(css).toMatch(/\[data-motion="reduce"\] \.fr-rise/);
+    expect(css).toMatch(/\[data-perf="lite"\] :is\(\.fr-rise/);
+    const animated = [...css.matchAll(/(\.fr-[a-z-]+)[^{}]*\{[^}]*animation:\s*(?!none)/g)].flatMap((m) => (m[1] ? [m[1]] : []));
+    for (const cls of new Set(animated)) expect(css, cls).toMatch(new RegExp(`(reduce|lite)[^{]*${cls.replace(".", "\\.")}`));
+  });
+});

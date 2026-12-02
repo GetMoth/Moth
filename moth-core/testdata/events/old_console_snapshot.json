@@ -1,0 +1,1 @@
+{"id":{"device":"golden-pc","seq":2},"hlc":{"wall_ms":1764000000000,"counter":1,"device":"golden-pc"},"source":"psn_poll","precision":"lump","attribution":"exact","schema":1,"payload":{"kind":"console_snapshot","data":{"account":"me","title":"PPSA00000_00","total_minutes":600,"play_count":12,"last_played":1763900000,"at":1764000000}}}

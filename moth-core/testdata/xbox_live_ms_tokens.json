@@ -1,0 +1,8 @@
+{
+  "token_type": "bearer",
+  "scope": "Xboxlive.signin Xboxlive.offline_access",
+  "expires_in": 3600,
+  "ext_expires_in": 3600,
+  "access_token": "EwFixtureAccessTokenNotARealMicrosoftToken0000000000",
+  "refresh_token": "M.C000_FixtureRefreshTokenNotReal.0000"
+}

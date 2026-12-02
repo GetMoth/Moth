@@ -1,0 +1,33 @@
+{
+  "title": "ゲームを追加",
+  "body": "名前で検索するか、自分で追加してください。",
+  "placeholder": "ゲーム名",
+  "query": "hades",
+  "hits": [
+    {
+      "appid": "1145350",
+      "name": "Hades II",
+      "label": "Hades II · ウィッシュリストから"
+    }
+  ],
+  "manual_name": null,
+  "add_label": "ライブラリに追加",
+  "wishlist_label": "ウィッシュリストに追加",
+  "blocked": "hades はすでにライブラリにあります。",
+  "location_hint": "任意：フォルダーです。Moth が記録できるようになります。",
+  "folder_label": "フォルダーを選択…",
+  "program_label": "プログラムを選択…",
+  "clear_label": "消去",
+  "scan": {
+    "label": "ゲームを自動でスキャン",
+    "scanning_label": "スキャン中…",
+    "phone_sub": "このスマートフォンにインストールされているゲームを検出します",
+    "pc_sub": "このPCとゲームフォルダーを調べます",
+    "divider": "または名前で追加",
+    "empty_title": "このスマートフォンに新しいものはありません",
+    "empty_sub": "Moth が確認できるゲームは、すでにライブラリにあります。",
+    "no_access_title": "Moth はまだアプリを確認できません",
+    "no_access_sub": "設定の「記録」で使用状況へのアクセスを許可してください。",
+    "again_label": "もう一度スキャン"
+  }
+}

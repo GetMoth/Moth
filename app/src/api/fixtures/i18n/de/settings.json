@@ -1,0 +1,2277 @@
+{
+  "title": "Einstellungen",
+  "nav": [
+    {
+      "id": "profile",
+      "title": "Profil",
+      "icon": "user-circle",
+      "sections": [
+        "profile",
+        "devices"
+      ],
+      "alert": null
+    },
+    {
+      "id": "stores",
+      "title": "Stores",
+      "icon": "storefront",
+      "sections": [
+        "stores",
+        "store_refresh"
+      ],
+      "alert": null
+    },
+    {
+      "id": "tracking",
+      "title": "Aufzeichnung",
+      "icon": "record",
+      "sections": [
+        "tracking",
+        "game_sources"
+      ],
+      "alert": null
+    },
+    {
+      "id": "look",
+      "title": "Aussehen",
+      "icon": "palette",
+      "sections": [
+        "look",
+        "library",
+        "tv"
+      ],
+      "alert": null
+    },
+    {
+      "id": "plan",
+      "title": "Plan & Hinweise",
+      "icon": "bell",
+      "sections": [
+        "week",
+        "notifications"
+      ],
+      "alert": null
+    },
+    {
+      "id": "prices",
+      "title": "Preise & Cover",
+      "icon": "tag",
+      "sections": [
+        "prices",
+        "covers"
+      ],
+      "alert": null
+    },
+    {
+      "id": "privacy",
+      "title": "Datenschutz & Daten",
+      "icon": "lock-simple",
+      "sections": [
+        "privacy",
+        "share",
+        "data",
+        "keeps"
+      ],
+      "alert": null
+    },
+    {
+      "id": "help",
+      "title": "Hilfe & Info",
+      "icon": "question",
+      "sections": [
+        "guides",
+        "help",
+        "about"
+      ],
+      "alert": null
+    }
+  ],
+  "subtitle": "Änderungen werden automatisch gespeichert.",
+  "banner": null,
+  "stores": {
+    "head": {
+      "id": "stores",
+      "title": "Stores",
+      "description": "Verbundene Stores liefern deine Bibliothek und deinen Spielverlauf."
+    },
+    "status": {
+      "ok": true,
+      "title": "Alles ist auf dem neuesten Stand",
+      "sub": "2 Stores verbunden",
+      "review": null,
+      "sync_all": "Alle Stores aktualisieren",
+      "cancel": "Abbrechen",
+      "sync_all_off": null,
+      "sync_command": "Alle Stores aktualisieren",
+      "cancel_command": "Aktualisierung abbrechen"
+    },
+    "rows": [
+      {
+        "id": "steam",
+        "name": "Steam",
+        "initial": "S",
+        "sub": "902 Spiele · today aktualisiert",
+        "connected": true,
+        "by_hand": false,
+        "health": {
+          "label": "Auf dem neuesten Stand",
+          "tone": "good"
+        },
+        "connect_flow": "steam_keys",
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [
+          {
+            "kind": "sync",
+            "label": "Steam aktualisieren"
+          },
+          {
+            "kind": "change_key",
+            "label": "Schlüssel ändern"
+          },
+          {
+            "kind": "disconnect",
+            "label": "Trennen"
+          }
+        ],
+        "experimental": false,
+        "off": false,
+        "line": {
+          "state": "connected",
+          "icon": "check-circle",
+          "tone": "good",
+          "text": "902 Spiele · Aktualisiert gerade eben",
+          "action": null,
+          "sync_now": false,
+          "why": null,
+          "inbox": null
+        },
+        "account": null,
+        "key_field": {
+          "label": "Steam-Web-API-Schlüssel",
+          "tag": "",
+          "placeholder": "Schlüssel einfügen",
+          "save_label": "Schlüssel speichern",
+          "hint": "Liefert genaue Spielzeit und Erfolge. Im Schlüsselbund gespeichert, nie synchronisiert.",
+          "link_label": "Schlüssel von Steam holen",
+          "link_url": "https://steamcommunity.com/dev/apikey",
+          "profile_name": null,
+          "saved": false
+        },
+        "steam_connect": {
+          "waiting": "Warte auf das Steam-Fenster",
+          "use_key": "Stattdessen einen Schlüssel verwenden",
+          "cancel": "Abbrechen",
+          "warning": "Moth meldet sich nicht bei deinem Steam-Konto an. Die Sicherheit von Steam kann Anmeldungen von Drittanbietern als gestohlene Sitzung werten."
+        }
+      },
+      {
+        "id": "gog",
+        "name": "GOG",
+        "initial": "G",
+        "sub": "94 Spiele · today aktualisiert",
+        "connected": true,
+        "by_hand": false,
+        "health": {
+          "label": "Auf dem neuesten Stand",
+          "tone": "good"
+        },
+        "connect_flow": "login_window",
+        "code_dialog": {
+          "title": "GOG verbinden",
+          "step_open": "1. Öffne diese Adresse in einem Browser und melde dich bei GOG an.",
+          "address_aria": "GOG-Anmeldeadresse",
+          "open_label": "Anmeldeseite öffnen",
+          "step_paste": "2. Füg den Code oder die Adresse hier ein.",
+          "code_label": "Code",
+          "cancel": "Abbrechen",
+          "connect": "Verbinden"
+        },
+        "login_window": {
+          "title": "GOG verbinden",
+          "waiting": "Warte auf die Anmeldung bei GOG …",
+          "hint": "Melde dich im geöffneten Fenster an.",
+          "cancel": "Abbrechen",
+          "fallback": "Probleme beim Anmelden? Füge stattdessen einen Code ein"
+        },
+        "actions": [
+          {
+            "kind": "sync",
+            "label": "GOG aktualisieren"
+          },
+          {
+            "kind": "turn_off",
+            "label": "Aktualisierung stoppen"
+          },
+          {
+            "kind": "disconnect",
+            "label": "Trennen"
+          }
+        ],
+        "experimental": true,
+        "off": false,
+        "line": {
+          "state": "connected",
+          "icon": "check-circle",
+          "tone": "good",
+          "text": "94 Spiele · Aktualisiert gerade eben",
+          "action": null,
+          "sync_now": false,
+          "why": null,
+          "inbox": null
+        },
+        "account": null,
+        "key_field": null,
+        "steam_connect": null
+      },
+      {
+        "id": "xbox",
+        "name": "Xbox",
+        "initial": "X",
+        "sub": "Nicht verbunden · Spiele und Erfolge über OpenXBL",
+        "connected": false,
+        "by_hand": false,
+        "health": null,
+        "connect_flow": "api_key",
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [
+          {
+            "kind": "connect",
+            "label": "Verbinden"
+          }
+        ],
+        "experimental": false,
+        "off": false,
+        "line": {
+          "state": "not_connected",
+          "icon": null,
+          "tone": "plain",
+          "text": "Nicht verbunden",
+          "action": null,
+          "sync_now": false,
+          "why": null,
+          "inbox": null
+        },
+        "account": null,
+        "key_field": null,
+        "steam_connect": null
+      },
+      {
+        "id": "playstation",
+        "name": "PlayStation",
+        "initial": "P",
+        "sub": "Von Hand eintragen · Sony hat keine öffentliche Bibliotheks-API",
+        "connected": false,
+        "by_hand": true,
+        "health": null,
+        "connect_flow": null,
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [],
+        "experimental": false,
+        "off": false,
+        "line": null,
+        "account": null,
+        "key_field": null,
+        "steam_connect": null
+      },
+      {
+        "id": "epic",
+        "name": "Epic",
+        "initial": "E",
+        "sub": "Nicht verbunden",
+        "connected": false,
+        "by_hand": false,
+        "health": null,
+        "connect_flow": "login_window",
+        "code_dialog": {
+          "title": "Epic verbinden",
+          "step_open": "1. Öffne diese Adresse in einem Browser und melde dich bei Epic an.",
+          "address_aria": "Epic-Anmeldeadresse",
+          "open_label": "Anmeldeseite öffnen",
+          "step_paste": "2. Kopiere den Code oder den Text der Seite und füg ihn hier ein.",
+          "code_label": "Code",
+          "cancel": "Abbrechen",
+          "connect": "Verbinden"
+        },
+        "login_window": {
+          "title": "Epic verbinden",
+          "waiting": "Warte auf die Anmeldung bei Epic …",
+          "hint": "Melde dich im geöffneten Fenster an.",
+          "cancel": "Abbrechen",
+          "fallback": "Probleme beim Anmelden? Füge stattdessen einen Code ein"
+        },
+        "actions": [
+          {
+            "kind": "connect",
+            "label": "Verbinden"
+          }
+        ],
+        "experimental": true,
+        "off": false,
+        "line": {
+          "state": "not_connected",
+          "icon": null,
+          "tone": "plain",
+          "text": "Nicht verbunden",
+          "action": null,
+          "sync_now": false,
+          "why": null,
+          "inbox": null
+        },
+        "account": null,
+        "key_field": null,
+        "steam_connect": null
+      },
+      {
+        "id": "nintendo",
+        "name": "Nintendo",
+        "initial": "N",
+        "sub": "Von Hand eintragen · Nintendo hat keine Spielverlauf-API",
+        "connected": false,
+        "by_hand": true,
+        "health": null,
+        "connect_flow": null,
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [],
+        "experimental": false,
+        "off": false,
+        "line": null,
+        "account": null,
+        "key_field": null,
+        "steam_connect": null
+      },
+      {
+        "id": "battlenet",
+        "name": "Battle.net",
+        "initial": "B",
+        "sub": "Von Hand eintragen · Blizzard hat keine öffentliche Bibliotheks-API",
+        "connected": false,
+        "by_hand": true,
+        "health": null,
+        "connect_flow": null,
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [],
+        "experimental": false,
+        "off": false,
+        "line": null,
+        "account": null,
+        "key_field": null,
+        "steam_connect": null
+      },
+      {
+        "id": "ea",
+        "name": "EA app",
+        "initial": "E",
+        "sub": "Von Hand eintragen · EA hat keine öffentliche Bibliotheks-API",
+        "connected": false,
+        "by_hand": true,
+        "health": null,
+        "connect_flow": null,
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [],
+        "experimental": false,
+        "off": false,
+        "line": null,
+        "account": null,
+        "key_field": null,
+        "steam_connect": null
+      },
+      {
+        "id": "ubisoft",
+        "name": "Ubisoft Connect",
+        "initial": "U",
+        "sub": "Von Hand eintragen · Ubisoft hat keine öffentliche Bibliotheks-API",
+        "connected": false,
+        "by_hand": true,
+        "health": null,
+        "connect_flow": null,
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [],
+        "experimental": false,
+        "off": false,
+        "line": null,
+        "account": null,
+        "key_field": null,
+        "steam_connect": null
+      },
+      {
+        "id": "amazon",
+        "name": "Amazon Games",
+        "initial": "A",
+        "sub": "Von Hand eintragen · Amazon Games hat keine öffentliche Bibliotheks-API",
+        "connected": false,
+        "by_hand": true,
+        "health": null,
+        "connect_flow": null,
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [],
+        "experimental": false,
+        "off": false,
+        "line": null,
+        "account": null,
+        "key_field": null,
+        "steam_connect": null
+      },
+      {
+        "id": "itch",
+        "name": "itch.io",
+        "initial": "i",
+        "sub": "Nicht verbunden · besessene Spiele, keine Spielzeit",
+        "connected": false,
+        "by_hand": false,
+        "health": null,
+        "connect_flow": "api_key",
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [
+          {
+            "kind": "connect",
+            "label": "Verbinden"
+          }
+        ],
+        "experimental": false,
+        "off": false,
+        "line": {
+          "state": "not_connected",
+          "icon": null,
+          "tone": "plain",
+          "text": "Nicht verbunden",
+          "action": null,
+          "sync_now": false,
+          "why": null,
+          "inbox": null
+        },
+        "account": null,
+        "key_field": null,
+        "steam_connect": null
+      },
+      {
+        "id": "humble",
+        "name": "Humble",
+        "initial": "H",
+        "sub": "Von Hand eintragen · Humble hat keine öffentliche Bibliotheks-API",
+        "connected": false,
+        "by_hand": true,
+        "health": null,
+        "connect_flow": null,
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [],
+        "experimental": false,
+        "off": false,
+        "line": null,
+        "account": null,
+        "key_field": null,
+        "steam_connect": null
+      },
+      {
+        "id": "riot",
+        "name": "Riot",
+        "initial": "R",
+        "sub": "Von Hand eintragen · Riot hat keine öffentliche Bibliotheks-API",
+        "connected": false,
+        "by_hand": true,
+        "health": null,
+        "connect_flow": null,
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [],
+        "experimental": false,
+        "off": false,
+        "line": null,
+        "account": null,
+        "key_field": null,
+        "steam_connect": null
+      },
+      {
+        "id": "googleplay",
+        "name": "Google Play",
+        "initial": "G",
+        "sub": "Von Hand eintragen · Google Play hat keine öffentliche Bibliotheks-API",
+        "connected": false,
+        "by_hand": true,
+        "health": null,
+        "connect_flow": null,
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [],
+        "experimental": false,
+        "off": false,
+        "line": null,
+        "account": null,
+        "key_field": null,
+        "steam_connect": null
+      },
+      {
+        "id": "applearcade",
+        "name": "Apple Arcade",
+        "initial": "A",
+        "sub": "Von Hand eintragen · Apple teilt keinen Spielverlauf",
+        "connected": false,
+        "by_hand": true,
+        "health": null,
+        "connect_flow": null,
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [],
+        "experimental": false,
+        "off": false,
+        "line": null,
+        "account": null,
+        "key_field": null,
+        "steam_connect": null
+      },
+      {
+        "id": "quest",
+        "name": "Meta Quest",
+        "initial": "M",
+        "sub": "Von Hand eintragen · Meta hat keine Bibliotheks- oder Spielzeit-API",
+        "connected": false,
+        "by_hand": true,
+        "health": null,
+        "connect_flow": null,
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [],
+        "experimental": false,
+        "off": false,
+        "line": null,
+        "account": null,
+        "key_field": null,
+        "steam_connect": null
+      }
+    ],
+    "by_hand_line": {
+      "title": "Von Hand eintragen",
+      "names": "PlayStation, Nintendo, Battle.net und 8 weitere",
+      "sub": "Diese Stores haben keine API. Nutze dafür Fehlende Spielzeit eintragen.",
+      "show": "Anzeigen",
+      "hide": "Ausblenden"
+    }
+  },
+  "devices": {
+    "head": {
+      "id": "devices",
+      "title": "Geräte",
+      "description": "Moth rechnet jedes Spiel über deine Geräte hinweg zusammen."
+    },
+    "status": {
+      "title": "Die Uhr eines Geräts geht falsch",
+      "sub": "Moth hält neue Änderungen zurück, bis die Uhren übereinstimmen.",
+      "open_label": "Sync-Status öffnen",
+      "ok": false
+    },
+    "rows": [
+      {
+        "id": "this",
+        "name": "Mira's PC",
+        "icon": "desktop",
+        "sub": "Zeichnet Spiele beim Start auf",
+        "label": "Dieses Gerät",
+        "inert": false,
+        "clock_hint": null
+      },
+      {
+        "id": "peer0",
+        "name": "Mira's phone",
+        "icon": "device-mobile",
+        "sub": "Zuletzt synchronisiert: Vor 2 Min.",
+        "label": "",
+        "inert": false,
+        "clock_hint": {
+          "text": "Diese Uhr geht etwa 8 Min. vor.",
+          "fix_label": "So behebst du es",
+          "fix": "Einstellungen > System > Datum und Uhrzeit: Schalte Uhrzeit automatisch festlegen ein."
+        }
+      },
+      {
+        "id": "peer1",
+        "name": "Steam Deck",
+        "icon": "game-controller",
+        "sub": "Zuletzt synchronisiert: Vor 2 Std.",
+        "label": "",
+        "inert": false,
+        "clock_hint": null
+      }
+    ],
+    "decisions": "2 brauchen deine Entscheidung",
+    "pair_label": "Gerät koppeln",
+    "sync_title": "Sync"
+  },
+  "groups": [
+    {
+      "id": "tracking",
+      "title": "",
+      "rows": [
+        {
+          "key": "detect_games",
+          "label": "Spiele automatisch erkennen",
+          "sub": "",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Aus",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "An",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": true
+        },
+        {
+          "key": "idle_minutes",
+          "label": "Stoppen, wenn nichts passiert",
+          "sub": "",
+          "kind": "segments",
+          "options": [
+            {
+              "value": "15",
+              "label": "15 Min.",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "30",
+              "label": "30 Min.",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "45",
+              "label": "45 Min.",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "60",
+              "label": "60 Min.",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": true
+        },
+        {
+          "key": "start_at_login",
+          "label": "Moth bei der Anmeldung starten",
+          "sub": "",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Aus",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "An",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": true
+        },
+        {
+          "key": "allow_manual_sessions",
+          "label": "Eintragen fehlender Spielzeit erlauben",
+          "sub": "",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Aus",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "An",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "check_store_hours",
+          "label": "Vor dem Hinzufügen von Store-Zeiten fragen",
+          "sub": "",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Aus",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "An",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "track_other_accounts",
+          "label": "Auch Spiele anderer Konten aufzeichnen",
+          "sub": "Zeichnet Spiele anderer Konten auf einem gemeinsam genutzten Computer auf. Aus: Spiele in deinen Spielordnern erscheinen unter Benachrichtigungen.",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Aus",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "An",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        }
+      ]
+    },
+    {
+      "id": "store_refresh",
+      "title": "",
+      "rows": [
+        {
+          "key": "auto_sync",
+          "label": "Automatisch aktualisieren",
+          "sub": "",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Aus",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "An",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        }
+      ]
+    },
+    {
+      "id": "look",
+      "title": "",
+      "rows": [
+        {
+          "key": "theme",
+          "label": "Design",
+          "sub": "",
+          "kind": "cards",
+          "options": [
+            {
+              "value": "night",
+              "label": "Night",
+              "on": true,
+              "hint": "Der Standard: Violett und Bernstein",
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "void",
+              "label": "Void",
+              "on": false,
+              "hint": "Schwarz, Silber und ein rotes Highlight für das Spiel, das du gerade spielst. Spart Akku auf OLED-Handys und -Fernsehern",
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "arctic",
+              "label": "Arctic",
+              "on": false,
+              "hint": "Weißes Eis, Kobalt und Polarlichtfarben, mit Frost über dem Spiel, das du gerade spielst",
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "sweetheart",
+              "label": "Sweetheart",
+              "on": false,
+              "hint": "Blush-Pink und Himbeere, mit Glitzer über dem Spiel, das du gerade spielst",
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "christmas",
+              "label": "Christmas",
+              "on": false,
+              "hint": "Tannengrün, Cranberry und Gold",
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "coffee",
+              "label": "Coffee",
+              "on": false,
+              "hint": "Espressobraun, Karamell und Hellblau, dazu geröstete Bohnen, die um das Spiel rieseln, das du gerade spielst",
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "paper",
+              "label": "Paper",
+              "on": false,
+              "hint": "Warmes Papier und Bleistift, mit Skizzen, die um das Spiel gekritzelt werden, das du gerade spielst",
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "cassette",
+              "label": "Cassette",
+              "on": false,
+              "hint": "Ein Kassettenspieler aus den 80ern: silberne Paneele, Wellenformen und Spulen, die sich drehen, während du spielst",
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "polar",
+              "label": "Polar",
+              "on": false,
+              "hint": "Nachtblau und Mint, mit Polarlichtern über jeder Seite und dem Spiel, das du spielst, in Eis eingeschlossen",
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "crt",
+              "label": "CRT",
+              "on": false,
+              "hint": "Ein alter Farbfernseher: Bildzeilen, Rauschen und Videotext-Farben, mit dem Spiel, das du spielst, auf seinem eigenen kleinen Bildschirm",
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "reef",
+              "label": "Reef",
+              "on": false,
+              "hint": "Ein klares, sonniges Meer: Türkis und Koralle, Licht, das sich durchs Wasser bewegt, und Rifffische rund um das Spiel, das du spielst",
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": true
+        },
+        {
+          "key": "language",
+          "label": "Sprache",
+          "sub": "",
+          "kind": "list",
+          "options": [
+            {
+              "value": "auto",
+              "label": "Wie auf diesem Gerät",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "en",
+              "label": "English",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "de",
+              "label": "Deutsch",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "fr",
+              "label": "Français",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "es",
+              "label": "Español",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "pt",
+              "label": "Português",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "it",
+              "label": "Italiano",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "nl",
+              "label": "Nederlands",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "pl",
+              "label": "Polski",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "cs",
+              "label": "Čeština",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "sv",
+              "label": "Svenska",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "nb",
+              "label": "Norsk",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "da",
+              "label": "Dansk",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "fi",
+              "label": "Suomi",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "tr",
+              "label": "Türkçe",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "ru",
+              "label": "Русский",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "uk",
+              "label": "Українська",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "sr",
+              "label": "Srpski",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "ja",
+              "label": "日本語",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "ko",
+              "label": "한국어",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "zh",
+              "label": "简体中文",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "ar",
+              "label": "العربية",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "he",
+              "label": "עברית",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "id",
+              "label": "Bahasa Indonesia",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "vi",
+              "label": "Tiếng Việt",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "hu",
+              "label": "Magyar",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "lv",
+              "label": "Latviešu",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "et",
+              "label": "Eesti",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": true
+        },
+        {
+          "key": "text_scale",
+          "label": "Textgröße",
+          "sub": "",
+          "kind": "segments",
+          "options": [
+            {
+              "value": "1",
+              "label": "Standard",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "1.12",
+              "label": "Groß",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "1.25",
+              "label": "Größer",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": true
+        },
+        {
+          "key": "effects",
+          "label": "Effekte",
+          "sub": "",
+          "kind": "segments",
+          "options": [
+            {
+              "value": "auto",
+              "label": "Auto",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "full",
+              "label": "Voll",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "balanced",
+              "label": "Ausgewogen",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "lite",
+              "label": "Niedrig",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": true
+        },
+        {
+          "key": "reduce_motion",
+          "label": "Bewegung reduzieren",
+          "sub": "",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Aus",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "An",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": true
+        },
+        {
+          "key": "high_contrast",
+          "label": "Hoher Kontrast",
+          "sub": "",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Aus",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "An",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        }
+      ]
+    },
+    {
+      "id": "library",
+      "title": "Bibliothek",
+      "rows": [
+        {
+          "key": "show_covers",
+          "label": "Cover anzeigen",
+          "sub": "",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Aus",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "An",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "lit_by_play",
+          "label": "Zuletzt nicht gespielte Spiele abdunkeln",
+          "sub": "",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Aus",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "An",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "sync_achievements",
+          "label": "Erfolge anzeigen",
+          "sub": "",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Aus",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "An",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "card_housekeeping",
+          "label": "Ordner und Deinstallieren auf Spielkarten",
+          "sub": "",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Aus",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "An",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        }
+      ]
+    },
+    {
+      "id": "tv",
+      "title": "TV und Controller",
+      "rows": [
+        {
+          "key": "screen",
+          "label": "Bildschirm",
+          "sub": "",
+          "kind": "segments",
+          "options": [
+            {
+              "value": "auto",
+              "label": "Auto",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "desktop",
+              "label": "Desktop",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "tv",
+              "label": "TV",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": true
+        },
+        {
+          "key": "button_prompts",
+          "label": "Tastenhinweise",
+          "sub": "",
+          "kind": "segments",
+          "options": [
+            {
+              "value": "auto",
+              "label": "Auto",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "xbox",
+              "label": "Xbox",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "playstation",
+              "label": "PlayStation",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "deck",
+              "label": "Steam Deck",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "switch",
+              "label": "Switch",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": true
+        }
+      ]
+    },
+    {
+      "id": "week",
+      "title": "Deine Woche",
+      "rows": [
+        {
+          "key": "week_start",
+          "label": "Die Woche beginnt am",
+          "sub": "",
+          "kind": "segments",
+          "options": [
+            {
+              "value": "monday",
+              "label": "Montag",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "sunday",
+              "label": "Sonntag",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "weekly_goal",
+          "label": "Stunden pro Woche",
+          "sub": "",
+          "kind": "segments",
+          "options": [
+            {
+              "value": "7",
+              "label": "7 h",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "10",
+              "label": "10 h",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "14",
+              "label": "14 h",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "20",
+              "label": "20 h",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "30",
+              "label": "30 h",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "goals_and_streaks",
+          "label": "Fortschritt und Serien",
+          "sub": "",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Aus",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "An",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        }
+      ]
+    },
+    {
+      "id": "notifications",
+      "title": "Benachrichtige mich",
+      "rows": [
+        {
+          "key": "notify_release_alerts",
+          "label": "Ein gefolgtes Spiel erscheint",
+          "sub": "",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Aus",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "An",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "notify_times_up",
+          "label": "Meine geplante Zeit ist um",
+          "sub": "",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Aus",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "An",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "notify_free_nights",
+          "label": "Eine Spielerinnerung",
+          "sub": "",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Aus",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "An",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "notify_recording",
+          "label": "Moth zeichnet auf diesem Handy auf",
+          "sub": "",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Aus",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "An",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "notify_other_devices",
+          "label": "Ein anderes Gerät zeichnet auf",
+          "sub": "",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Aus",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "An",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "notify_store_mismatches",
+          "label": "Die Zeiten eines Stores passen nicht",
+          "sub": "",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Aus",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "An",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        }
+      ]
+    },
+    {
+      "id": "privacy",
+      "title": "",
+      "rows": [
+        {
+          "key": "offer_crash_reports",
+          "label": "Absturzberichte anbieten",
+          "sub": "",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Aus",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "An",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "auto_reports",
+          "label": "Problemberichte automatisch senden",
+          "sub": "Sendet Berichte zu Abstürzen, Reparaturen und Sync-Problemen, höchstens einmal pro Problem und Tag.",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Aus",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "An",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": true
+        },
+        {
+          "key": "art_lookup",
+          "label": "Fehlende Cover online suchen",
+          "sub": "Für Spiele ohne Store-Cover sendet Moth nur den Spielnamen an lutris.net. Mit SteamGridDB-Schlüssel sendet es zuerst Namen und Schlüssel an steamgriddb.com.",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Aus",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "An",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "public_rewind_link",
+          "label": "Öffentlicher Rückblick-Link",
+          "sub": "Jeder mit deinem Link kann die Karte sehen, die du teilst.",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Aus",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "An",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        }
+      ]
+    }
+  ],
+  "share": {
+    "head": {
+      "id": "share",
+      "title": "In deinem Monatsrückblick geteilt",
+      "description": "Was dein Rückblick-Link oder -Bild zeigt. Sonst verlässt nichts dieses Gerät."
+    },
+    "toggles": [
+      {
+        "key": "share_hours",
+        "label": "Gespielte Stunden",
+        "icon": "clock",
+        "on": true
+      },
+      {
+        "key": "share_top",
+        "label": "Top-Spiele",
+        "icon": "trophy",
+        "on": true
+      },
+      {
+        "key": "share_type",
+        "label": "Spieltyp",
+        "icon": "sparkle",
+        "on": true
+      },
+      {
+        "key": "share_genres",
+        "label": "Genres",
+        "icon": "chart-bar",
+        "on": true
+      },
+      {
+        "key": "share_achievements",
+        "label": "Erfolge",
+        "icon": "trophy",
+        "on": true
+      },
+      {
+        "key": "share_dropped",
+        "label": "Zurückgestellte Spiele",
+        "icon": "moon",
+        "on": false
+      }
+    ]
+  },
+  "profile": {
+    "head": {
+      "id": "profile",
+      "title": "Profil",
+      "description": "Bleibt auf deinen Geräten."
+    },
+    "initial": "M",
+    "avatar_url": null,
+    "handle": "@mira.plays",
+    "name": {
+      "label": "Anzeigename",
+      "value": "Mira",
+      "placeholder": "Du",
+      "hint": "Auf deiner Rückblick-Karte angezeigt.",
+      "save_label": "Speichern"
+    },
+    "handle_field": {
+      "label": "Handle",
+      "value": "mira.plays",
+      "placeholder": "your.handle",
+      "hint": "3 bis 30 Buchstaben, Ziffern, Punkte oder Unterstriche.",
+      "save_label": "Speichern",
+      "min": 3,
+      "max": 30
+    },
+    "menu": {
+      "aria_label": "Profil",
+      "who": "Mira",
+      "sub": "@mira.plays",
+      "items": [
+        {
+          "id": "search",
+          "label": "Suchen",
+          "icon": "magnifying-glass",
+          "mobile_only": true
+        },
+        {
+          "id": "year",
+          "label": "Dieses Jahr",
+          "icon": "chart-line-up",
+          "mobile_only": false
+        },
+        {
+          "id": "rewinds",
+          "label": "Monatsrückblicke",
+          "icon": "film-reel",
+          "mobile_only": false
+        },
+        {
+          "id": "public_page",
+          "label": "Öffentliche Seite",
+          "icon": "globe-simple",
+          "mobile_only": false
+        },
+        {
+          "id": "settings",
+          "label": "Einstellungen",
+          "icon": "gear-six",
+          "mobile_only": false
+        }
+      ]
+    }
+  },
+  "data": {
+    "head": {
+      "id": "data",
+      "title": "Daten",
+      "description": "Sichere, exportiere oder importiere Spiele aus einer anderen App."
+    },
+    "exports": [
+      {
+        "id": "export_full",
+        "label": "Vollständiges Backup",
+        "sub": "Alles außer deinem Profilbild, als JSON.",
+        "icon": "file-arrow-down",
+        "cta": null
+      },
+      {
+        "id": "export_sessions",
+        "label": "Sitzungs-CSV",
+        "sub": "307 Sitzungen mit Datum, Start, Spiel, Store, Gerät und Stunden.",
+        "icon": "table",
+        "cta": null
+      },
+      {
+        "id": "export_library",
+        "label": "Bibliotheks-CSV",
+        "sub": "30 Spiele mit Status, Stunden, Store und Abschlussschätzung.",
+        "icon": "books",
+        "cta": null
+      }
+    ],
+    "import": {
+      "id": "import",
+      "label": "Import",
+      "sub": "Ein Moth-Backup, eine Bibliothek aus Playnite, RAWG oder Infinite Backlog oder eine CSV mit einer Spalte Name oder Title. Lässt sich rückgängig machen.",
+      "icon": "upload-simple",
+      "cta": null
+    },
+    "import_choices": [
+      {
+        "kind": "moth_json",
+        "label": "Moth-Backup (.json)"
+      },
+      {
+        "kind": "csv",
+        "label": "CSV"
+      },
+      {
+        "kind": "playnite",
+        "label": "Playnite-Export (.json)"
+      },
+      {
+        "kind": "rawg",
+        "label": "RAWG (.json, .csv)"
+      },
+      {
+        "kind": "infinite_backlog",
+        "label": "Infinite Backlog (.csv)"
+      },
+      {
+        "kind": "bottles",
+        "label": "Bottles"
+      },
+      {
+        "kind": "faugus",
+        "label": "Faugus Launcher"
+      }
+    ],
+    "links": [
+      {
+        "id": "replay_setup",
+        "label": "Einrichtung wiederholen",
+        "icon": "arrow-counter-clockwise"
+      }
+    ],
+    "backups_note": "Moth sichert außerdem täglich und behält die letzten 7 Kopien.",
+    "import_help": [
+      {
+        "kind": "playnite",
+        "title": "So exportierst du aus Playnite",
+        "steps": [
+          "Playnite hat keinen eigenen Export-Knopf. Installiere im Add-on-Fenster von Playnite (Durchsuchen, Allgemein) ein JSON-Export-Add-on, zum Beispiel „playnite-json“, und starte es über das Playnite-Menü.",
+          "Es speichert eine Datei games_export.json. Wähle diese Datei oben unter Playnite-Export (.json).",
+          "Eine Liste mit Abschlussstatus übernimmt Completed und Beaten als Beendet, Abandoned als Abgebrochen und On Hold als Beiseitegelegt. Andere Listen übernehmen nur Stunden.",
+          "Moth liest nur die Datei. Es öffnet nie die Bibliothek von Playnite selbst, und „Import rückgängig“ entfernt alles, was die Datei hinzugefügt hat."
+        ]
+      },
+      {
+        "kind": "rawg",
+        "title": "So exportierst du aus RAWG",
+        "steps": [
+          "Wenn dir die Exportseite von RAWG eine CSV-Datei gegeben hat, wähle sie oben mit RAWG (.json, .csv) aus.",
+          "Sonst öffne rawg.io/api/users/YOUR-NAME/games?statuses=beaten&page_size=40 im Browser, mit deinem RAWG-Benutzernamen, und speichere die Seite als beaten.json.",
+          "Mach dasselbe für dropped, toplay (deine Wunschliste), playing und owned, speichere jede Seite unter ihrem Statusnamen und wähle jede Datei aus. Der Bericht sagt dir, wenn eine Liste noch eine nächste Seite zum Speichern hat.",
+          "Beaten wird zu Durchgespielt, Dropped zu Abgebrochen und To play zur Wunschliste. RAWG speichert keine Spielzeit von dir, also kommen keine Stunden mit."
+        ]
+      },
+      {
+        "kind": "infinite_backlog",
+        "title": "So exportierst du aus Infinite Backlog",
+        "steps": [
+          "Exportiere in Infinite Backlog deine Spielesammlung als CSV. Die Datei heißt etwa InfiniteBacklog_GameCollection_2025-12-20.csv.",
+          "Wähle diese Datei oben mit Infinite Backlog (.csv) aus.",
+          "Completed und Beaten werden zu Durchgespielt, Dropped zu Abgebrochen und Continuous zu Endlos. Spielzeit kommt als Stunden vor Moth mit, außer ein Store zählt die Zeit dieses Spiels schon.",
+          "Ein Spiel, das einmal pro Plattform aufgeführt ist, wird in Moth ein Spiel, mit der größeren Spielzeit."
+        ]
+      },
+      {
+        "kind": "bottles",
+        "title": "Was aus Bottles kommt",
+        "steps": [
+          "Moth liest die eigenen Dateien von Bottles in seinem Ordner (~/.local/share/bottles oder beim Flatpak ~/.var/app/com.usebottles.bottles/data/bottles): library.yml und die bottle.yml jeder Flasche.",
+          "Jedes Programm in einer Flasche und jedes Spiel in der Bibliothek von Bottles wird ein Spiel. Launcher, Installer und in Bottles entfernte Programme bleiben draußen.",
+          "Von Bottles gezählte Spielzeit kommt als Stunden vor Moth mit, außer ein Store zählt die Zeit dieses Spiels schon.",
+          "Findet Moth den Ordner nicht, fragt es nach der library.yml von Bottles; die Flaschen daneben werden mitgelesen."
+        ]
+      },
+      {
+        "kind": "faugus",
+        "title": "Was aus Faugus Launcher kommt",
+        "steps": [
+          "Moth liest die games.json von Faugus Launcher (~/.local/share/faugus-launcher oder beim Flatpak dessen Ordner unter ~/.var/app/io.github.Faugus.faugus-launcher).",
+          "Jedes Spiel wird ein Spiel in Moth; die von Faugus gezählte Spielzeit kommt als Stunden vor Moth mit, außer ein Store zählt die Zeit dieses Spiels schon. Launcher wie Battle.net oder die EA-App bleiben draußen.",
+          "Findet Moth die games.json nicht, fragt es nach der Datei."
+        ]
+      }
+    ]
+  },
+  "keeps": {
+    "head": {
+      "id": "keeps",
+      "title": "Was Moth behält",
+      "description": "Und wie du alles wieder entfernst."
+    },
+    "rows": [
+      {
+        "icon": "game-controller",
+        "title": "Spielsitzungen",
+        "sub": "Spiel, Startzeit, Dauer und Gerät. Verwendet für Schätzungen, Vorschläge und Statistik."
+      },
+      {
+        "icon": "books",
+        "title": "Bibliothek und Spielzeit",
+        "sub": "Aus verbundenen Stores geholt. Moth sieht nie Zahlungsdaten, und Store-Anmeldungen bleiben auf diesem Gerät."
+      },
+      {
+        "icon": "cloud",
+        "title": "Synchronisierte Kopie",
+        "sub": "Verschlüsselt, und nur wenn du den Sync unter Geräte einrichtest."
+      }
+    ],
+    "delete": {
+      "title": "Alle Daten löschen",
+      "sub": "Entfernt alles auf diesem Gerät. Store-Konten bleiben erhalten.",
+      "cta": "Löschen…"
+    },
+    "dialog": {
+      "title": "Alle deine Daten löschen?",
+      "body": "Das entfernt alles, was Moth auf diesem Gerät speichert: Sitzungen, Listen, Stundenkorrekturen, Einstellungen und Store-Anmeldungen sowie die Proton-Dateien von Windows-Spielen, die Moth gestartet hat. Spielstände in diesen Proton-Prefixes werden in einen Ordner neben dem Sicherheits-Backup verschoben, nicht gelöscht. Moth speichert zuerst ein vollständiges Backup und sagt dir, wo beides liegt. Deine Store-Konten bleiben unberührt. Das lässt sich nicht rückgängig machen.",
+      "backup_link": "Zuerst ein Backup herunterladen",
+      "confirm_label": "Tippe DELETE zur Bestätigung",
+      "confirm_word": "DELETE",
+      "cancel": "Abbrechen",
+      "go": "Alles löschen"
+    }
+  },
+  "help": {
+    "head": {
+      "id": "help",
+      "title": "Hilfe",
+      "description": "Sag dem Entwickler, was kaputt ist oder was du dir wünschst."
+    },
+    "rows": [
+      {
+        "id": "noticed",
+        "icon": "eye",
+        "label": "Probleme, die Moth gefunden hat",
+        "sub": "2 Probleme in den letzten 30 Tagen.",
+        "cta": "Öffnen"
+      },
+      {
+        "id": "send",
+        "icon": "paper-plane-tilt",
+        "label": "Bericht senden",
+        "sub": "Eine kurze Beschreibung ohne private Daten. Du siehst sie vor dem Senden.",
+        "cta": "Bericht senden"
+      },
+      {
+        "id": "feature",
+        "icon": "lightbulb",
+        "label": "Funktion vorschlagen",
+        "sub": "Öffnet ein kurzes Formular auf GitHub.",
+        "cta": "Funktion vorschlagen"
+      },
+      {
+        "id": "shortcuts",
+        "icon": "keyboard",
+        "label": "Tastenkürzel",
+        "sub": "Listet jede Taste und jeden Button auf.",
+        "cta": "Öffnen"
+      }
+    ],
+    "problems_line": "Moth hat in den letzten 30 Tagen 2 Probleme aufgezeichnet. Ein Bericht enthält sie.",
+    "keychain_note": null
+  },
+  "about": {
+    "head": {
+      "id": "about",
+      "title": "Info",
+      "description": "Welcher Build das ist."
+    },
+    "headline": "Moth 0.1.0",
+    "installed_line": "14 Oct 2026 installiert. The first version of Moth.",
+    "whats_new_label": "Neu in dieser Version",
+    "links": [
+      {
+        "id": "licence",
+        "label": "Lizenz",
+        "url": "https://github.com/GetMoth/Moth/blob/main/LICENSE"
+      },
+      {
+        "id": "open_source",
+        "label": "Open-Source-Lizenzen",
+        "url": "https://github.com/GetMoth/Moth/blob/main/THIRD_PARTY_NOTICES.md"
+      },
+      {
+        "id": "source",
+        "label": "Quellcode",
+        "url": "https://github.com/GetMoth/Moth"
+      }
+    ],
+    "rows": [
+      {
+        "id": "version",
+        "label": "Version",
+        "value": "0.1.0"
+      },
+      {
+        "id": "build",
+        "label": "Build",
+        "value": "0123456"
+      },
+      {
+        "id": "built",
+        "label": "Gebaut am",
+        "value": "14 Oct 2026"
+      }
+    ],
+    "status": {
+      "kind": "up_to_date",
+      "text": "Auf dem neuesten Stand",
+      "tone": "good"
+    },
+    "command_label": "Update-Befehl",
+    "command": "moth-update",
+    "copy_cta": "Befehl kopieren",
+    "copied": "Kopiert. Füge es in ein Terminal ein und starte dann Moth neu.",
+    "rollback_label": "Rollback",
+    "rollback_command": "nix profile rollback"
+  },
+  "display": {
+    "reduce_motion": false,
+    "screen": "auto",
+    "theme": "night",
+    "text_scale": 1.0,
+    "high_contrast": false,
+    "show_covers": true,
+    "lit_by_play": true,
+    "effects": "auto",
+    "button_prompts": "auto"
+  },
+  "phone": false,
+  "computer_note": null
+}

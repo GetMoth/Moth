@@ -1,0 +1,50 @@
+/* The game card on a TV or Deck (frame 2b, Deck 1y): the side sheet becomes the whole screen. Under [data-tv] only. */
+
+[data-tv="1"] .m-sheet-full { inset-inline-start: 0; inset-inline-end: 0; width: auto; animation: none; box-shadow: none; background: var(--c-bg); font-size: var(--tv-body); }
+[data-tv="1"] .m-sheet-full .m-sheet-wash { height: 100%; max-height: calc(900 * var(--tv-u)); background: radial-gradient(50% 70% at 12% 0%, color-mix(in srgb, var(--c-amber) 14%, transparent), transparent 70%), radial-gradient(50% 60% at 100% 0%, color-mix(in srgb, var(--c-violet-deep) 18%, transparent), transparent 70%); }
+[data-tv="1"] .m-sheet-full .m-sheet-body { box-sizing: border-box; gap: calc(32 * var(--tv-u)); padding: var(--tv-vsafe) var(--tv-safe) calc(var(--tv-bar-h) + var(--tv-vsafe) + 48 * var(--tv-u)); }
+.tvcard-back { align-self: flex-start; }
+[data-tv="1"] .m-sheet-full .m-sheet-body { gap: calc(24 * var(--tv-u)); }
+.tvcard { display: grid; grid-template-columns: calc(520 * var(--tv-u, 1px)) minmax(0, 1fr); gap: calc(72 * var(--tv-u, 1px)); align-items: start; }
+.tvcard-who { position: sticky; top: var(--tv-vsafe, 0px); display: flex; flex-direction: column; align-items: flex-start; gap: calc(28 * var(--tv-u, 1px)); min-width: 0; }
+.tvcard-who .m-cover-wrap { flex: none; }
+.tvcard-main { display: flex; flex-direction: column; gap: calc(32 * var(--tv-u, 1px)); min-width: 0; }
+[data-tv="1"] .tvcard-status .btn { min-height: calc(56 * var(--tv-u)); height: auto; padding-inline: calc(20 * var(--tv-u)); gap: calc(12 * var(--tv-u)); border-radius: calc(16 * var(--tv-u)); font-size: calc(24 * var(--tv-u)); font-weight: 600; }
+[data-tv="1"] .tvcard-status .cd-dot { width: calc(14 * var(--tv-u)); height: calc(14 * var(--tv-u)); }
+[data-tv="1"] .tvcard-who .cd-name { margin: 0; font-size: calc(64 * var(--tv-u)); line-height: 1; letter-spacing: -0.04em; overflow-wrap: anywhere; }
+[data-tv="1"] .tvcard-who :is(.cd-meta, .cd-copies) { font-size: var(--tv-body); }
+
+/* Actions: Play, Up next, Log missed time, then the more menu (frame 2b: 80 px, radius 18). */
+[data-tv="1"] .tvcard-main .cd-actions { display: flex; flex-wrap: wrap; gap: calc(16 * var(--tv-u)); align-items: center; }
+[data-tv="1"] .tvcard-main .cd-actions .btn { min-height: calc(80 * var(--tv-u)); border-radius: calc(18 * var(--tv-u)); padding-inline: calc(28 * var(--tv-u)); font-size: calc(26 * var(--tv-u)); font-weight: 600; }
+[data-tv="1"] .tvcard-main .cd-actions .cd-play { flex: none; padding-inline: calc(44 * var(--tv-u)); font-size: calc(28 * var(--tv-u)); font-weight: 600; }
+html[data-tv="1"] .tvcard-main .cd-actions .btn.btn-icon { width: calc(80 * var(--tv-u)); height: calc(80 * var(--tv-u)); min-width: calc(80 * var(--tv-u)); min-height: calc(80 * var(--tv-u)); padding: 0; }
+[data-tv="1"] .tvcard-main .cd-actions .btn[aria-pressed="true"] { background: var(--sel-bg); box-shadow: var(--sel-ring); color: var(--sel-text); }
+[data-tv="1"] .tvcard-main .cd-before-moth { flex: 1 1 100%; order: 5; font-size: var(--tv-body); min-height: var(--tv-target); }
+
+/* Tabs (frame 2b): a 60 px track, radius 18, 13 px inner. */
+[data-tv="1"] .tvcard-main .m-tabs-sheet { align-self: flex-start; gap: calc(8 * var(--tv-u)); padding: calc(6 * var(--tv-u)); border-radius: calc(18 * var(--tv-u)); }
+[data-tv="1"] .tvcard-main .m-tabs-sheet > button { min-height: calc(60 * var(--tv-u)); padding-inline: calc(32 * var(--tv-u)); border-radius: calc(13 * var(--tv-u)); font-size: calc(26 * var(--tv-u)); flex: none; max-width: none; overflow: visible; text-overflow: clip; }
+
+/* Overview (frame 2b): 64 px figures, an 18 px bar, a 30 px sentence. */
+[data-tv="1"] .tvcard-main .cd-stats { display: flex; gap: calc(72 * var(--tv-u)); }
+[data-tv="1"] .tvcard-main .cd-stat { gap: calc(10 * var(--tv-u)); }
+[data-tv="1"] .tvcard-main .cd-stat-v { font-size: calc(64 * var(--tv-u)); overflow: visible; }
+[data-tv="1"] .tvcard-main .cd-stat-l { font-size: var(--tv-body); }
+[data-tv="1"] .tvcard-main .cd-track { height: calc(18 * var(--tv-u)); border-radius: calc(9 * var(--tv-u)); }
+[data-tv="1"] .tvcard-main .cd-say { max-width: none; font-size: calc(30 * var(--tv-u)); line-height: 1.4; }
+[data-tv="1"] .tvcard-main .cd-bar-legend span { font-size: var(--tv-body); }
+
+/* The sections below the fold: tabs, alerts, plan and the lists, with 64 px targets and 24 px text. */
+[data-tv="1"] .m-sheet-full .m-tabs-sheet button { min-height: var(--tv-target); padding-inline: calc(28 * var(--tv-u)); font-size: var(--tv-body); }
+[data-tv="1"] .m-sheet-full :is(.cd-alert-text, .cd-late span, .cd-note, .cd-legend-item, .cd-label, .cd-plan-head, .cd-row-l, .cd-say, .cd-loading) { font-size: var(--tv-body); }
+[data-tv="1"] .m-sheet-full .cd-row-l { width: calc(160 * var(--tv-u)); }
+[data-tv="1"] .m-sheet-full :is(.cd-slots button, button.btn.cd-clear, .cd-alert-btns button.btn, .cd-late button.btn) { min-height: var(--tv-target); height: auto; font-size: var(--tv-body); padding-inline: calc(22 * var(--tv-u)); }
+[data-tv="1"] .m-sheet-full .cd-slots { gap: calc(6 * var(--tv-u)); padding: calc(5 * var(--tv-u)); }
+
+[data-tv="1"] .m-sheet-full :is(.cd-rl-text b, .cd-rl-moved) { font-size: var(--tv-body); }
+[data-tv="1"] .m-sheet-full :is(.cd-rl-text small, .cd-rl-label, .cd-rl-moved small) { font-size: calc(24 * var(--tv-u)); }
+[data-tv="1"] .m-sheet-full .cd-rl-row > .cd-row-l:empty { display: none; }
+[data-tv="1"] .m-sheet-full .cd-rl-cover-large { width: calc(48 * var(--tv-u)); }
+[data-tv="1"] .m-sheet-full .cd-rl-track { height: calc(64 * var(--tv-u)); }
+[data-tv="1"] .m-sheet-full .cd-rl-labels { top: calc(28 * var(--tv-u)); }

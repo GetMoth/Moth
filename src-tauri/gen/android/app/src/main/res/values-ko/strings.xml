@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The widget's words for the launcher (MothWidget.kt); see src-tauri/README.md "Phone widget and playing line". -->
+<resources>
+    <string name="widget_name">오늘 밤</string>
+    <string name="widget_description">오늘 밤 추천과 이번 주 플레이 시간.</string>
+    <string name="widget_empty">Moth를 한 번 열면 여기가 채워져요.</string>
+</resources>

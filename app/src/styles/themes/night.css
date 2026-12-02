@@ -1,0 +1,3 @@
+/* Night is the default: its tokens are the :root values in moth-night.css, moth-lamp.css, tokens.css and highlight.css. Only the Settings card preview lives here. */
+
+.st-card[data-card="night"] { --th-ground: #0b0a12; --th-panel: #15131f; --th-line: #221f31; --th-data: #8f6bff; --th-now: #ffb347; }

@@ -1,0 +1,265 @@
+{
+  "appid": "1145350",
+  "header": {
+    "appid": "1145350",
+    "name": "Hades II",
+    "glow": {
+      "brightness": 1.034,
+      "saturate": 1.04,
+      "ring": "strong",
+      "pool": 0.9,
+      "pull": 0.9,
+      "moths": [
+        {
+          "duration_s": 2.6,
+          "delay_s": -0.0,
+          "reverse": false,
+          "size_px": 3.6,
+          "colour": "#ffd08c",
+          "flutter_s": 0.6
+        },
+        {
+          "duration_s": 3.4,
+          "delay_s": -1.1,
+          "reverse": true,
+          "size_px": 3.1,
+          "colour": "#c3aeff",
+          "flutter_s": 0.8
+        },
+        {
+          "duration_s": 4.2,
+          "delay_s": -2.2,
+          "reverse": false,
+          "size_px": 2.6,
+          "colour": "#ffb347",
+          "flutter_s": 1.0
+        }
+      ]
+    },
+    "status": "wishlist",
+    "status_label": "Wishlist",
+    "status_icon": "bookmark-simple",
+    "live": false,
+    "meta": "Supergiant Games · 2026",
+    "copies": null
+  },
+  "actions": {
+    "play": null,
+    "status_options": [],
+    "up_next": null,
+    "extra": {
+      "kind": "bell",
+      "on": true,
+      "label": "Alert on",
+      "icon": "bell-ringing"
+    },
+    "finished_before_moth": null,
+    "hidden": false,
+    "hide_reason": null,
+    "is_wishlist": true,
+    "goal_before": null
+  },
+  "alerts": [],
+  "same_game": null,
+  "tabs": [
+    {
+      "key": "overview",
+      "label": "Overview"
+    },
+    {
+      "key": "details",
+      "label": "Details"
+    }
+  ],
+  "overview": {
+    "stats": [
+      {
+        "label": "Played",
+        "value": "0h",
+        "tone": "plain"
+      },
+      {
+        "label": "Time left",
+        "value": "–",
+        "tone": "plain"
+      },
+      {
+        "label": "Last played",
+        "value": "Never",
+        "tone": "plain"
+      }
+    ],
+    "bar": {
+      "segments": [],
+      "marks": [
+        {
+          "name": "Main story",
+          "hours_label": "26h",
+          "at": 0.4965243296921549,
+          "colour_key": "main"
+        },
+        {
+          "name": "With extras",
+          "hours_label": "36.4h",
+          "at": 0.6951340615690168,
+          "colour_key": "extras"
+        },
+        {
+          "name": "100%",
+          "hours_label": "49.4h",
+          "at": 0.9433962264150942,
+          "colour_key": "full"
+        }
+      ]
+    },
+    "sentence": [],
+    "plan": null,
+    "where_hours": null,
+    "achievements": null,
+    "main_time": null,
+    "lengths": {
+      "parts": [
+        {
+          "key": "main",
+          "label": "Main story",
+          "hours_label": "26h"
+        },
+        {
+          "key": "extras",
+          "label": "main + extras",
+          "hours_label": "36.4h"
+        },
+        {
+          "key": "full",
+          "label": "100%",
+          "hours_label": "49.4h"
+        }
+      ],
+      "source": "Times from HowLongToBeat.",
+      "choice": {
+        "label": "Length that counts",
+        "selected": "main",
+        "used": "main",
+        "options": [
+          {
+            "key": "main",
+            "label": "Main story",
+            "hours_label": "26h"
+          },
+          {
+            "key": "extras",
+            "label": "Main + extras",
+            "hours_label": "36.4h"
+          },
+          {
+            "key": "complete",
+            "label": "Completionist",
+            "hours_label": "49.4h"
+          }
+        ],
+        "enabled": true,
+        "note": null
+      }
+    }
+  },
+  "sessions": null,
+  "achievements": null,
+  "details": {
+    "sections": {
+      "computer": {
+        "installed": false,
+        "summary": "Not installed",
+        "store": null,
+        "launcher": null,
+        "folder": null,
+        "size_label": null
+      },
+      "copies": {
+        "count_label": "0 copies",
+        "rows": [],
+        "options": [
+          {
+            "key": "digital",
+            "label": "Digital",
+            "icon": "download-simple"
+          },
+          {
+            "key": "physical",
+            "label": "Physical",
+            "icon": "disc"
+          },
+          {
+            "key": "game_pass",
+            "label": "Game Pass",
+            "icon": "xbox-logo"
+          },
+          {
+            "key": "ps_plus",
+            "label": "PS Plus",
+            "icon": "playstation-logo"
+          },
+          {
+            "key": "borrowed",
+            "label": "Borrowed",
+            "icon": "hand-arrow-down"
+          }
+        ],
+        "merged_line": null,
+        "can_split": false,
+        "can_add_copy": false
+      },
+      "about": {
+        "source_label": null,
+        "rows": [
+          {
+            "label": "Developer",
+            "value": "Supergiant Games"
+          },
+          {
+            "label": "Released",
+            "value": "25 Sep"
+          },
+          {
+            "label": "Genres",
+            "value": "Roguelike, Action"
+          }
+        ],
+        "empty_line": null,
+        "can_look_up": true
+      },
+      "in_moth": {
+        "cover_appid": "1145350",
+        "can_change_cover": true
+      }
+    },
+    "ownership": [],
+    "kind": null,
+    "ownership_note": null,
+    "install_line": null,
+    "wishlist_line": "Steam wishlist",
+    "rows": [
+      {
+        "label": "Developer",
+        "value": "Supergiant Games"
+      },
+      {
+        "label": "Released",
+        "value": "25 Sep"
+      },
+      {
+        "label": "Genres",
+        "value": "Roguelike, Action"
+      },
+      {
+        "label": "Critics",
+        "value": "—"
+      },
+      {
+        "label": "Latest update",
+        "value": "—"
+      }
+    ],
+    "source_line": "Times from HowLongToBeat."
+  },
+  "price": null
+}

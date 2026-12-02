@@ -1,0 +1,7 @@
+.m-brand { display: inline-flex; }
+.m-brand-logo { display: inline-block; flex: none; background: var(--brand-c); -webkit-mask: var(--brand-url) center / contain no-repeat; mask: var(--brand-url) center / contain no-repeat; }
+.m-brand-swatch { display: inline-block; flex: none; border-radius: 3px; }
+.m-brand-initial { display: inline-grid; place-items: center; flex: none; font: 600 1em/1 var(--font-heading); }
+.m-brand-tile { display: inline-grid; place-items: center; flex: none; }
+.m-store-bar { display: flex; gap: 2px; height: 4px; border-radius: 2px; overflow: hidden; }
+.m-store-bar > i { flex: 1 1 0; min-width: 0; }

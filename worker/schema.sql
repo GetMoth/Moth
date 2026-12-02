@@ -1,0 +1,31 @@
+CREATE TABLE IF NOT EXISTS reports (
+  id TEXT PRIMARY KEY,
+  fingerprint TEXT NOT NULL,
+  kind TEXT NOT NULL,
+  app_version TEXT NOT NULL,
+  os TEXT NOT NULL,
+  step TEXT NOT NULL,
+  schema_version INTEGER NOT NULL,
+  created_at INTEGER NOT NULL,
+  size INTEGER NOT NULL,
+  r2_key TEXT,
+  issue_number INTEGER
+);
+CREATE INDEX IF NOT EXISTS reports_created ON reports (created_at);
+CREATE INDEX IF NOT EXISTS reports_fp ON reports (fingerprint);
+
+CREATE TABLE IF NOT EXISTS issues (
+  fingerprint TEXT PRIMARY KEY,
+  issue_number INTEGER,
+  count INTEGER NOT NULL DEFAULT 1,
+  first_seen INTEGER NOT NULL,
+  last_seen INTEGER NOT NULL,
+  last_comment_at INTEGER NOT NULL DEFAULT 0,
+  reported_at_last_comment INTEGER NOT NULL DEFAULT 1
+);
+
+CREATE TABLE IF NOT EXISTS rate (
+  key TEXT PRIMARY KEY,
+  window INTEGER NOT NULL,
+  count INTEGER NOT NULL
+);

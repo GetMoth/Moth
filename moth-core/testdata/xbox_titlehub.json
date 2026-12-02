@@ -1,0 +1,118 @@
+{
+  "xuid": "2535400000000001",
+  "titles": [
+    {
+      "titleId": "1000000001",
+      "pfn": "Fixture.GoldenQuest_0000000000000",
+      "bingId": "00000000-0000-0000-0000-000000000001",
+      "serviceConfigId": "00000000-0000-0000-0000-00003b9aca01",
+      "windowsPhoneProductId": null,
+      "name": "Golden Fixture Quest",
+      "type": "Game",
+      "devices": ["XboxSeries", "XboxOne", "PC"],
+      "displayImage": "https://store-images.s-microsoft.com/image/apps.00001.fixture",
+      "mediaItemType": "Application",
+      "modernTitleId": "3B9ACA01",
+      "isBundle": false,
+      "achievement": {
+        "currentAchievements": 12,
+        "totalAchievements": 50,
+        "currentGamerscore": 200,
+        "totalGamerscore": 1000,
+        "progressPercentage": 20,
+        "sourceVersion": 2
+      },
+      "stats": null,
+      "gamePass": null,
+      "images": [],
+      "titleHistory": {
+        "lastTimePlayed": "2025-11-20T21:14:05.123Z",
+        "visible": true,
+        "canHide": false
+      },
+      "titleRecord": null,
+      "detail": null,
+      "friendsWhoPlayed": null,
+      "alternateTitleIds": null,
+      "contentBoards": null,
+      "xboxLiveTier": "Full",
+      "isStreamable": false
+    },
+    {
+      "titleId": "1000000002",
+      "name": "Golden Fixture Racer",
+      "type": "Game",
+      "devices": ["XboxOne"],
+      "displayImage": "https://store-images.s-microsoft.com/image/apps.00002.fixture",
+      "achievement": {
+        "currentAchievements": 3,
+        "totalAchievements": 0,
+        "currentGamerscore": 45,
+        "totalGamerscore": 1000,
+        "progressPercentage": 4,
+        "sourceVersion": 2
+      },
+      "titleHistory": {
+        "lastTimePlayed": "2024-06-01T10:00:00Z",
+        "visible": true,
+        "canHide": false
+      }
+    },
+    {
+      "titleId": "1000000003",
+      "name": "Fixture Video App",
+      "type": "App",
+      "devices": ["XboxSeries"],
+      "displayImage": "https://store-images.s-microsoft.com/image/apps.00003.fixture",
+      "achievement": {
+        "currentAchievements": 0,
+        "totalAchievements": 0,
+        "currentGamerscore": 0,
+        "totalGamerscore": 0,
+        "progressPercentage": 0,
+        "sourceVersion": 0
+      },
+      "titleHistory": {
+        "lastTimePlayed": "2025-11-01T19:00:00Z",
+        "visible": true,
+        "canHide": true
+      }
+    },
+    {
+      "titleId": "1000000004",
+      "name": "Fixture Game Launched From Another Store",
+      "type": "Game",
+      "devices": ["Win32"],
+      "displayImage": "https://store-images.s-microsoft.com/image/apps.00004.fixture",
+      "achievement": {
+        "currentAchievements": 0,
+        "totalAchievements": 0,
+        "currentGamerscore": 0,
+        "totalGamerscore": 0,
+        "progressPercentage": 0,
+        "sourceVersion": 0
+      },
+      "titleHistory": {
+        "lastTimePlayed": "2025-10-01T19:00:00Z",
+        "visible": true,
+        "canHide": true
+      }
+    },
+    {
+      "titleId": "1000000005",
+      "name": null,
+      "type": "Game",
+      "devices": ["XboxSeries"]
+    },
+    {
+      "titleId": "1000000001",
+      "name": "Golden Fixture Quest",
+      "type": "Game",
+      "devices": ["PC"]
+    },
+    {
+      "name": "Fixture Row Without An Id",
+      "type": "Game"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+name: Bug report
+description: Something in Moth went wrong. Moth's "Report a bug" fills this in for you.
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Moth version
+      description: Settings → Help shows it.
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics
+      description: Added by Moth, with game names, paths and account details taken out. Read it before you submit.
+      render: text

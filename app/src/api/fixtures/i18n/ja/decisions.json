@@ -1,0 +1,161 @@
+{
+  "heading": "判断が必要です",
+  "intro": "2つのデバイスが同じ時間帯を記録しました。残すものを選んでください。",
+  "done": "完了しました。両方のデバイスに反映されます。",
+  "empty": "判断が必要なものはありません。",
+  "rows": [
+    {
+      "key": "da:9|db:14|dc:2",
+      "title": "セッション · Hollow Knight · 10月17日、20:00",
+      "covers": [
+        "367520"
+      ],
+      "sides": [
+        {
+          "event_id": "da:9",
+          "device": "Mira's PC",
+          "appid": "367520",
+          "game": "Hollow Knight",
+          "length": "1時間"
+        },
+        {
+          "event_id": "db:14",
+          "device": "Mira's phone",
+          "appid": "367520",
+          "game": "Hollow Knight",
+          "length": "1時間"
+        },
+        {
+          "event_id": "dc:2",
+          "device": "Steam Deck",
+          "appid": "367520",
+          "game": "Hollow Knight",
+          "length": "58分"
+        }
+      ],
+      "chip": "おすすめ：両方残す",
+      "suggest_merge": false,
+      "diff": "Mira's PCの記録は1時間、Mira's phoneの記録は1時間、Steam Deckの記録は58分。",
+      "keeps": "統合すると、1時間はMira's PCのものが残り、ほかの2つは削除されます。",
+      "can_merge": true,
+      "merge_label": "すべてを1つに統合",
+      "keep_label": "すべて残す",
+      "remove": null,
+      "offline": null
+    },
+    {
+      "key": "da:8|db:13",
+      "title": "セッション · 10月16日、19:30",
+      "covers": [
+        "2379780",
+        "504230"
+      ],
+      "sides": [
+        {
+          "event_id": "da:8",
+          "device": "Mira's PC",
+          "appid": "2379780",
+          "game": "Balatro",
+          "length": "45分"
+        },
+        {
+          "event_id": "db:13",
+          "device": "Mira's phone",
+          "appid": "504230",
+          "game": "Celeste",
+          "length": "50分"
+        }
+      ],
+      "chip": null,
+      "suggest_merge": false,
+      "diff": "Mira's PCの記録はBalatro、Mira's phoneの記録はCeleste。",
+      "keeps": "別のゲームは統合できません。",
+      "can_merge": false,
+      "merge_label": "1つのセッションに統合",
+      "keep_label": "両方残す",
+      "remove": {
+        "label": "1つ削除",
+        "title": "どのセッションを削除しますか？",
+        "note": "他の人がプレイしたセッションを削除します。すべてのデバイスから削除されます。",
+        "options": [
+          {
+            "event_id": "da:8",
+            "device": "Mira's PC",
+            "text": "Balatro · 45分"
+          },
+          {
+            "event_id": "db:13",
+            "device": "Mira's phone",
+            "text": "Celeste · 50分"
+          }
+        ]
+      },
+      "offline": null
+    },
+    {
+      "key": "da:7|db:12",
+      "title": "セッション · Silksong · 10月15日、21:00",
+      "covers": [
+        "1030300"
+      ],
+      "sides": [
+        {
+          "event_id": "da:7",
+          "device": "Mira's PC",
+          "appid": "1030300",
+          "game": "Silksong",
+          "length": "40分"
+        },
+        {
+          "event_id": "db:12",
+          "device": "Mira's phone",
+          "appid": "1030300",
+          "game": "Silksong",
+          "length": "2時間10分"
+        }
+      ],
+      "chip": "おすすめ：両方残す",
+      "suggest_merge": false,
+      "diff": "Mira's PCの記録は40分、Mira's phoneの記録は2時間10分。",
+      "keeps": "統合すると、40分はMira's PCのものが残ります。",
+      "can_merge": true,
+      "merge_label": "1つのセッションに統合",
+      "keep_label": "両方残す",
+      "remove": null,
+      "offline": null
+    },
+    {
+      "key": "da:4|db:9",
+      "title": "セッション · Hades · 10月14日、21:02",
+      "covers": [
+        "1145360"
+      ],
+      "sides": [
+        {
+          "event_id": "da:4",
+          "device": "Mira's PC",
+          "appid": "1145360",
+          "game": "Hades",
+          "length": "1時間20分"
+        },
+        {
+          "event_id": "db:9",
+          "device": "Mira's phone",
+          "appid": "1145360",
+          "game": "Hades",
+          "length": "1時間5分"
+        }
+      ],
+      "chip": "おすすめ：両方残す",
+      "suggest_merge": false,
+      "diff": "Mira's PCの記録は1時間20分、Mira's phoneの記録は1時間5分。",
+      "keeps": "統合すると、1時間20分はMira's PCのものが残ります。",
+      "can_merge": true,
+      "merge_label": "1つのセッションに統合",
+      "keep_label": "両方残す",
+      "remove": null,
+      "offline": null
+    }
+  ],
+  "merge_all": null
+}

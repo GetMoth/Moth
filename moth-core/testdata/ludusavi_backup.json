@@ -1,0 +1,56 @@
+{
+  "errors": {
+    "someGamesFailed": true
+  },
+  "overall": {
+    "totalGames": 1,
+    "totalBytes": 150,
+    "processedGames": 1,
+    "processedBytes": 100,
+    "changedGames": {
+      "new": 0,
+      "different": 0,
+      "same": 1
+    }
+  },
+  "games": {
+    "foo": {
+      "decision": "Processed",
+      "change": "Same",
+      "files": {
+        "/file1": {
+          "change": "Unknown",
+          "bytes": 100
+        },
+        "/file2": {
+          "failed": true,
+          "error": {
+            "message": "test"
+          },
+          "change": "Unknown",
+          "bytes": 50
+        }
+      },
+      "registry": {
+        "HKEY_CURRENT_USER/Key1": {
+          "failed": true,
+          "error": {
+            "message": "test"
+          },
+          "change": "Unknown"
+        },
+        "HKEY_CURRENT_USER/Key2": {
+          "change": "Unknown"
+        },
+        "HKEY_CURRENT_USER/Key3": {
+          "change": "Unknown",
+          "values": {
+            "Value1": {
+              "change": "Same"
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,1 @@
+{"id":{"device":"golden-pc","seq":1},"hlc":{"wall_ms":1764000000000,"counter":0,"device":"golden-pc"},"source":"user","precision":"measured","attribution":"exact","schema":1,"payload":{"data":{"appid":null,"edited":true,"end":"2025-11-23T21:15:00+01:00","flagged":null,"minutes":75.0,"start":null,"target":{"device":"golden-pc","seq":1}},"kind":"session_amended"}}

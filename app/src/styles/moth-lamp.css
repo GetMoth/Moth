@@ -1,0 +1,91 @@
+/* Moth Lamp: the identity sheet applied. Darkness by default, one light per screen, light means something.
+   Loaded after moth-night.css; everything is scoped to [data-style="lamp"] so older styles still resolve. */
+[data-style="lamp"], [data-style="lamp"][data-type] {
+  --color-bg: #0b0a12;
+  --color-surface: #15131f;
+  --color-text: #eeeaf7;
+  --color-divider: #221f31;
+  --color-neutral-400: #b4aecb;
+  --color-neutral-500: #8a84a3;
+  --color-neutral-600: #8a84a3;
+  --color-neutral-700: #3a3650;
+  --color-neutral-800: #221f31;
+  --color-neutral-900: #15131f;
+  --color-section: #0b0a12; --color-section-glow: #15131f; --color-section-ghost: #3a3650;
+  --font-world: "Noto Sans JP Variable", "Noto Sans KR Variable", "Noto Sans SC Variable", "Noto Sans Arabic Variable", "Noto Sans Hebrew Variable";
+  --font-heading: "Unbounded", "Onest Variable", var(--font-world), system-ui, sans-serif;
+  --font-heading-weight: 600;
+  --font-body: "Instrument Sans", "Onest Variable", var(--font-world), system-ui, sans-serif;
+  --font-mono: "Geist Mono", var(--font-world), ui-monospace, monospace;
+  --panel-bg: transparent;
+  --panel-tex: none;
+  --panel-ring: inset 0 1px 0 #1a1826;
+  --panel-radius: 0;
+  --panel-clip: none;
+  --cover-radius: 6px;
+  --cover-clip: none;
+  --head-transform: none;
+  --head-track: -.015em;
+  --btn-radius: 12px;
+  --btn-primary-bg: #ffb347;
+  --grad-lamp: linear-gradient(90deg, #e0602a, #ffb347 70%, #ffd08c);
+  --grad-lamp-v: linear-gradient(0deg, #e0602a, #ffb347 70%, #ffd08c);
+  --grad-dusk: none;
+  --lib-min: 156px;
+  --shadow-sm: inset 0 1px 0 #1a1826;
+  --shadow-md: 0 0 0 1px #221f31, 0 10px 30px rgba(4,2,12,.6);
+  --shadow-lg: 0 0 0 1px #221f31, 0 30px 80px rgba(4,2,12,.75);
+  font-size: 14px;
+}
+[data-style="lamp"] ::selection { background: rgba(255,179,71,.3); }
+
+[data-style="lamp"] .btn { font-family: var(--font-body); font-weight: 500; font-size: 14px; letter-spacing: 0; text-transform: none; min-height: 40px; padding: 0 18px; border-radius: 12px; }
+[data-style="lamp"] .btn i { font-size: 17px; }
+[data-style="lamp"] .btn-primary, [data-style="lamp"] .btn-lamp { font-weight: 600; color: #1a1206; background: linear-gradient(180deg,#ffc978,#ffb347 55%,#f2a03a); border: 0; box-shadow: inset 0 1px 0 rgba(255,250,240,.85), 0 10px 30px -10px rgba(255,179,71,.85); filter: none; }
+[data-style="lamp"] .btn-primary:hover, [data-style="lamp"] .btn-lamp:hover { background: linear-gradient(180deg,#ffd699,#ffc062 55%,#f5ab4c); box-shadow: inset 0 1px 0 #fffaf0, 0 12px 36px -8px rgba(255,179,71,.95); }
+[data-style="lamp"] .btn-secondary { color: var(--color-text); background: transparent; border: 0; box-shadow: inset 0 0 0 1px #3a3650; }
+[data-style="lamp"] .btn-secondary:hover { background: rgba(238,234,247,.04); box-shadow: inset 0 0 0 1px #6d6786; }
+[data-style="lamp"] .btn-ghost { color: var(--color-neutral-400); padding-inline: 10px; }
+[data-style="lamp"] .btn-ghost:hover { color: var(--color-text); background: none; }
+[data-style="lamp"] .btn-icon { width: 40px; height: 40px; min-height: 40px; padding: 0; }
+
+[data-style="lamp"] .seg { border: 0; border-radius: 0; gap: 22px; overflow: visible; }
+[data-style="lamp"] .seg-opt { padding: 10px 0; font-family: var(--font-body); font-weight: 500; font-size: 14px; letter-spacing: 0; text-transform: none; color: var(--color-neutral-400); background: none; }
+[data-style="lamp"] .seg-opt + .seg-opt { border-inline-start: 0; }
+[data-style="lamp"] .seg-opt:has(input:checked) { color: var(--sel-text); font-weight: var(--sel-weight); background: var(--sel-bg); box-shadow: var(--sel-ring); text-shadow: none; }
+[data-style="lamp"] .seg-opt:not(:has(input:checked)):hover { background: none; color: var(--color-text); }
+
+[data-style="lamp"] .tag { font-family: var(--font-body); font-weight: 500; font-size: 12.5px; letter-spacing: 0; text-transform: none; padding: 4px 8px; border-radius: 999px; background: rgba(11,10,18,.74); box-shadow: none; color: var(--color-neutral-400); }
+[data-style="lamp"] .tag-accent { color: #ffd08c; background: rgba(11,10,18,.74); }
+[data-style="lamp"] .tag-violet { color: #c3aeff; background: rgba(11,10,18,.74); box-shadow: none; }
+[data-style="lamp"] .tag-outline { color: #ffd08c; box-shadow: none; background: transparent; }
+[data-style="lamp"] .tag-neutral { color: var(--color-neutral-400); box-shadow: none; }
+
+[data-style="lamp"] .field > label { font-size: 13px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--color-neutral-400); }
+[data-style="lamp"] .input { min-height: 44px; padding: 8px 2px; font-family: var(--font-body); font-size: 15px; background: transparent; border: 0; border-bottom: 1px solid #3a3650; border-radius: 0; }
+[data-style="lamp"] .input:hover { border-color: #6d6786; }
+[data-style="lamp"] .input:focus-visible { border-color: #ffb347; box-shadow: 0 1px 0 #ffb347; }
+[data-style="lamp"] select.input { padding-inline-end: 26px; background-color: transparent; }
+[data-style="lamp"] select.input option { background: #15131f; }
+
+[data-style="lamp"] .dialog { background: #0f0e17; border-radius: 14px; box-shadow: 0 0 0 1px #221f31, 0 30px 80px rgba(4,2,12,.8); }
+[data-style="lamp"] .dialog-title { font-size: 22px; letter-spacing: -.02em; }
+[data-style="lamp"] .dialog-body { color: var(--color-neutral-400); font-size: 14px; }
+[data-style="lamp"] .grad-text { background: none; color: #ffb347; -webkit-background-clip: initial; background-clip: initial; }
+
+/* Filters: a band above the grid, not a panel. Selection is a line of light. */
+[data-style="lamp"] aside[aria-label="Filters"] { position: static !important; max-height: none !important; overflow: visible !important; flex: 1 1 100% !important; padding: 0 !important; gap: 0 !important; background: none !important; box-shadow: none !important; clip-path: none !important; border-bottom: 1px solid #1a1826; }
+[data-style="lamp"] aside[aria-label="Filters"] > div { flex-direction: row !important; flex-wrap: wrap; align-items: center; gap: 0 22px !important; padding: 4px 0 !important; border-top: 1px solid #1a1826; }
+[data-style="lamp"] aside[aria-label="Filters"] > div > span:first-child { flex: 0 0 110px; padding: 0 !important; font-size: 13px !important; color: #8a84a3 !important; }
+[data-style="lamp"] aside[aria-label="Filters"] > div > div { padding: 0 !important; gap: 0 22px !important; }
+[data-style="lamp"] aside[aria-label="Filters"] button { width: auto !important; min-height: 40px; padding: 0 1px !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; font-size: 14px !important; }
+[data-style="lamp"] aside[aria-label="Filters"] button[aria-pressed="true"] { color: var(--sel-text) !important; font-weight: var(--sel-weight) !important; box-shadow: inset 0 -2px 0 var(--sel-text) !important; }
+[data-style="lamp"] aside[aria-label="Filters"] button > span:last-child { flex: none !important; margin-inline-start: 6px; font-family: var(--font-mono) !important; }
+
+/* Sub-navigation: underline, not a pill group */
+[data-style="lamp"] nav[aria-label="Play"] button { background: none !important; box-shadow: none !important; padding-inline-start: 0 !important; padding-inline-end: 0 !important; border-radius: 0 !important; min-height: 40px; }
+[data-style="lamp"] nav[aria-label="Play"] button[aria-current="page"], [data-style="lamp"] nav[aria-label="Play"] button[aria-current="true"] { color: var(--sel-text) !important; font-weight: var(--sel-weight) !important; box-shadow: inset 0 -2px 0 var(--sel-text) !important; }
+
+:root:lang(zh) { --font-world: "Noto Sans SC Variable", "Noto Sans JP Variable", "Noto Sans KR Variable", "Noto Sans Arabic Variable", "Noto Sans Hebrew Variable"; }
+:root:lang(ko) { --font-world: "Noto Sans KR Variable", "Noto Sans JP Variable", "Noto Sans SC Variable", "Noto Sans Arabic Variable", "Noto Sans Hebrew Variable"; }
+:root:lang(vi) { --font-body: "Onest Variable", "Instrument Sans", var(--font-world), system-ui, sans-serif; }

@@ -1,0 +1,14 @@
+{
+  "data": {
+    "me": {
+      "recentGames": {
+        "items": [
+          { "gameSlug": "battlefield-2042", "lastSessionEndDate": "2026-11-13T21:40:00.000Z", "totalPlayTimeSeconds": 12345 },
+          { "gameSlug": "titanfall-2", "lastSessionEndDate": "1970-01-01T00:00:00.000Z", "totalPlayTimeSeconds": 0 },
+          { "gameSlug": "dead-space", "lastSessionEndDate": "2026-10-01T18:00:00.000Z", "totalPlayTimeSeconds": null },
+          { "gameSlug": "mass-effect-legendary-edition", "lastSessionEndDate": "2026-09-30T20:00:00Z", "totalPlayTimeSeconds": "36000" }
+        ]
+      }
+    }
+  }
+}

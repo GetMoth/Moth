@@ -1,0 +1,1460 @@
+{
+  "appid": "1030300",
+  "header": {
+    "appid": "1030300",
+    "name": "Hollow Knight: Silksong",
+    "glow": {
+      "brightness": 1.08,
+      "saturate": 1.1,
+      "ring": "strong",
+      "pool": 1.0,
+      "pull": 1.0,
+      "moths": [
+        {
+          "duration_s": 2.6,
+          "delay_s": -0.0,
+          "reverse": false,
+          "size_px": 3.6,
+          "colour": "#ffd08c",
+          "flutter_s": 0.6
+        },
+        {
+          "duration_s": 3.4,
+          "delay_s": -1.1,
+          "reverse": true,
+          "size_px": 3.1,
+          "colour": "#c3aeff",
+          "flutter_s": 0.8
+        },
+        {
+          "duration_s": 4.2,
+          "delay_s": -2.2,
+          "reverse": false,
+          "size_px": 2.6,
+          "colour": "#ffb347",
+          "flutter_s": 1.0
+        }
+      ]
+    },
+    "status": "playing",
+    "status_label": "Wird aufgezeichnet",
+    "status_icon": "play-circle",
+    "live": true,
+    "meta": "Team Cherry · 2025",
+    "copies": null
+  },
+  "actions": {
+    "play": {
+      "kind": "pause",
+      "label": "Pause",
+      "icon": "pause"
+    },
+    "status_options": [
+      {
+        "status": "playing",
+        "label": "Spielt gerade",
+        "icon": "play-circle",
+        "current": true,
+        "enabled": true
+      },
+      {
+        "status": "endless",
+        "label": "Endlos",
+        "icon": "infinity",
+        "current": false,
+        "enabled": true
+      },
+      {
+        "status": "never",
+        "label": "Nie gespielt",
+        "icon": "circle-dashed",
+        "current": false,
+        "enabled": false
+      },
+      {
+        "status": "finished",
+        "label": "Durchgespielt",
+        "icon": "flag-checkered",
+        "current": false,
+        "enabled": true
+      },
+      {
+        "status": "aside",
+        "label": "Zurückgestellt",
+        "icon": "moon",
+        "current": false,
+        "enabled": true
+      },
+      {
+        "status": "dropped",
+        "label": "Abgebrochen",
+        "icon": "x-circle",
+        "current": false,
+        "enabled": true
+      }
+    ],
+    "up_next": {
+      "on": true,
+      "position": 1,
+      "label": "Warteschlange · 1",
+      "short_label": "Warteschlange",
+      "long_label": "In der Warteschlange. Zum Entfernen klicken."
+    },
+    "extra": {
+      "kind": "log_time",
+      "label": "Fehlende Spielzeit eintragen"
+    },
+    "finished_before_moth": null,
+    "hidden": false,
+    "hide_reason": null,
+    "is_wishlist": false,
+    "goal_before": null
+  },
+  "alerts": [],
+  "same_game": {
+    "label": "Same game as…",
+    "copies": []
+  },
+  "tabs": [
+    {
+      "key": "overview",
+      "label": "Übersicht"
+    },
+    {
+      "key": "sessions",
+      "label": "Sitzungen"
+    },
+    {
+      "key": "achievements",
+      "label": "Erfolge"
+    },
+    {
+      "key": "details",
+      "label": "Details"
+    }
+  ],
+  "overview": {
+    "stats": [
+      {
+        "label": "Gespielt",
+        "value": "28.5h",
+        "tone": "plain"
+      },
+      {
+        "label": "Verbleibende Zeit",
+        "value": "~3.5h",
+        "tone": "plain"
+      },
+      {
+        "label": "Fertig etwa",
+        "value": "6. Okt",
+        "tone": "good"
+      }
+    ],
+    "bar": {
+      "segments": [
+        {
+          "label": "Steam",
+          "width": 0.4341144248326233,
+          "colour_key": "copy_0"
+        }
+      ],
+      "marks": [
+        {
+          "name": "Hauptgeschichte",
+          "hours_label": "32h",
+          "at": 0.48691418137553255,
+          "colour_key": "main"
+        },
+        {
+          "name": "Mit Extras",
+          "hours_label": "45h",
+          "at": 0.6847230675593426,
+          "colour_key": "extras"
+        },
+        {
+          "name": "100 %",
+          "hours_label": "62h",
+          "at": 0.9433962264150944,
+          "colour_key": "full"
+        }
+      ]
+    },
+    "sentence": [
+      {
+        "text": "Insgesamt ",
+        "mono": false
+      },
+      {
+        "text": "28.8h",
+        "mono": true
+      },
+      {
+        "text": "–",
+        "mono": false
+      },
+      {
+        "text": "38.4h",
+        "mono": true
+      },
+      {
+        "text": ", nach der Hauptgeschichte von HowLongToBeat.",
+        "mono": false
+      },
+      {
+        "text": " ",
+        "mono": false
+      },
+      {
+        "text": "Das Datum geht von ",
+        "mono": false
+      },
+      {
+        "text": "7h",
+        "mono": true
+      },
+      {
+        "text": " pro Woche für dieses Spiel aus, seinem Anteil an deinen Wochenstunden.",
+        "mono": false
+      }
+    ],
+    "plan": {
+      "status_label": "Platz 1 · fertig 6. Okt",
+      "tone": "plain",
+      "slots": [
+        {
+          "label": "Auto",
+          "lane": null,
+          "on": true
+        },
+        {
+          "label": "1",
+          "lane": 0,
+          "on": false
+        },
+        {
+          "label": "2",
+          "lane": 1,
+          "on": false
+        }
+      ],
+      "finish_by": null,
+      "finish_by_chips": [
+        {
+          "key": "week",
+          "label": "Diese Woche",
+          "date": "2026-09-27"
+        },
+        {
+          "key": "next",
+          "label": "Nächste Woche",
+          "date": "2026-10-04"
+        },
+        {
+          "key": "two",
+          "label": "In 2 Wochen",
+          "date": "2026-10-11"
+        },
+        {
+          "key": "month",
+          "label": "In einem Monat",
+          "date": "2026-10-26"
+        }
+      ],
+      "week_choices": [
+        {
+          "value": "2026-09-27",
+          "label": "Diese Woche · endet So 27. Sep"
+        },
+        {
+          "value": "2026-10-04",
+          "label": "Woche vom 28. Sep · endet So 4. Okt"
+        },
+        {
+          "value": "2026-10-11",
+          "label": "Woche vom 5. Okt · endet So 11. Okt"
+        },
+        {
+          "value": "2026-10-18",
+          "label": "Woche vom 12. Okt · endet So 18. Okt"
+        },
+        {
+          "value": "2026-10-25",
+          "label": "Woche vom 19. Okt · endet So 25. Okt"
+        },
+        {
+          "value": "2026-11-01",
+          "label": "Woche vom 26. Okt · endet So 1. Nov"
+        },
+        {
+          "value": "2026-11-08",
+          "label": "Woche vom 2. Nov · endet So 8. Nov"
+        },
+        {
+          "value": "2026-11-15",
+          "label": "Woche vom 9. Nov · endet So 15. Nov"
+        },
+        {
+          "value": "2026-11-22",
+          "label": "Woche vom 16. Nov · endet So 22. Nov"
+        },
+        {
+          "value": "2026-11-29",
+          "label": "Woche vom 23. Nov · endet So 29. Nov"
+        },
+        {
+          "value": "2026-12-06",
+          "label": "Woche vom 30. Nov · endet So 6. Dez"
+        },
+        {
+          "value": "2026-12-13",
+          "label": "Woche vom 7. Dez · endet So 13. Dez"
+        }
+      ],
+      "late": null,
+      "goal": {
+        "active": null,
+        "modes": [
+          {
+            "key": "finish_run",
+            "label": "Meinen Durchgang abschließen",
+            "on": true
+          },
+          {
+            "key": "new_run",
+            "label": "Ein neuer Durchgang",
+            "on": false
+          }
+        ],
+        "lengths": [
+          {
+            "key": "main",
+            "label": "Hauptgeschichte · 32h",
+            "on": true
+          },
+          {
+            "key": "extras",
+            "label": "+ Extras · 45h",
+            "on": false
+          },
+          {
+            "key": "complete",
+            "label": "Alle · 62h",
+            "on": false
+          }
+        ]
+      },
+      "release": null
+    },
+    "where_hours": {
+      "bar": [
+        {
+          "kind": "before_moth",
+          "logo": null,
+          "label": "Vor Moth",
+          "hours_label": "3.6h",
+          "share_label": "13%",
+          "flex": 3.6000000000000014,
+          "colour_key": "before_moth",
+          "role": null,
+          "icon": null,
+          "tag": null
+        },
+        {
+          "kind": "device",
+          "logo": "pc",
+          "label": "PC",
+          "hours_label": "17.4h",
+          "share_label": "61%",
+          "flex": 17.43,
+          "colour_key": "pc",
+          "role": null,
+          "icon": "desktop",
+          "tag": null
+        },
+        {
+          "kind": "device",
+          "logo": "steam_deck",
+          "label": "Steam Deck",
+          "hours_label": "7.5h",
+          "share_label": "26%",
+          "flex": 7.5,
+          "colour_key": "steam_deck",
+          "role": null,
+          "icon": "game-controller",
+          "tag": null
+        }
+      ],
+      "rows": [
+        {
+          "label": "Geräte",
+          "parts": [
+            {
+              "kind": "device",
+              "logo": "pc",
+              "label": "PC",
+              "hours_label": "21h",
+              "share_label": "74%",
+              "flex": 21.03,
+              "colour_key": "pc",
+              "role": null,
+              "icon": "desktop",
+              "tag": null
+            },
+            {
+              "kind": "device",
+              "logo": "steam_deck",
+              "label": "Steam Deck",
+              "hours_label": "7.5h",
+              "share_label": "26%",
+              "flex": 7.5,
+              "colour_key": "steam_deck",
+              "role": null,
+              "icon": "game-controller",
+              "tag": null
+            }
+          ]
+        }
+      ],
+      "note": "Enthält 3.6h aus der Zeit vor Moth, aus deiner Steam-Spielzeit, gezählt als PC. Aufgezeichnete Sitzungen sind nach dem vom Store gemeldeten Gerät aufgeteilt."
+    },
+    "achievements": {
+      "earned": 23,
+      "total": 46,
+      "line": "23 / 46",
+      "percent": 50,
+      "latest": [],
+      "rarest": {
+        "id": "",
+        "name": null,
+        "unlocked": true,
+        "percent": 2.0,
+        "percent_label": "2,0%",
+        "unlocked_on": null,
+        "rarest": true
+      },
+      "all": [
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 2.0,
+          "percent_label": "2,0%",
+          "unlocked_on": null,
+          "rarest": true
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 8.0,
+          "percent_label": "8,0%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 8.1,
+          "percent_label": "8,1%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 8.2,
+          "percent_label": "8,2%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 8.3,
+          "percent_label": "8,3%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 24.0,
+          "percent_label": "24,0%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 24.1,
+          "percent_label": "24,1%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 24.2,
+          "percent_label": "24,2%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 24.3,
+          "percent_label": "24,3%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 24.4,
+          "percent_label": "24,4%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 24.5,
+          "percent_label": "24,5%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 24.6,
+          "percent_label": "24,6%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 24.7,
+          "percent_label": "24,7%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 62.0,
+          "percent_label": "62,0%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 62.1,
+          "percent_label": "62,1%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 62.2,
+          "percent_label": "62,2%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 62.3,
+          "percent_label": "62,3%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 62.4,
+          "percent_label": "62,4%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 62.5,
+          "percent_label": "62,5%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 62.6,
+          "percent_label": "62,6%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 62.7,
+          "percent_label": "62,7%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 62.8,
+          "percent_label": "62,8%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": true,
+          "percent": 62.9,
+          "percent_label": "62,9%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 2.1,
+          "percent_label": "2,1%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 2.2,
+          "percent_label": "2,2%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 2.3,
+          "percent_label": "2,3%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 2.4,
+          "percent_label": "2,4%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 8.4,
+          "percent_label": "8,4%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 8.5,
+          "percent_label": "8,5%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 8.6,
+          "percent_label": "8,6%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 8.7,
+          "percent_label": "8,7%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 8.8,
+          "percent_label": "8,8%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 8.9,
+          "percent_label": "8,9%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 24.8,
+          "percent_label": "24,8%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 24.9,
+          "percent_label": "24,9%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 25.0,
+          "percent_label": "25,0%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 25.1,
+          "percent_label": "25,1%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 25.2,
+          "percent_label": "25,2%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 63.0,
+          "percent_label": "63,0%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 63.1,
+          "percent_label": "63,1%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 63.2,
+          "percent_label": "63,2%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 63.3,
+          "percent_label": "63,3%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 63.4,
+          "percent_label": "63,4%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 63.5,
+          "percent_label": "63,5%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 63.6,
+          "percent_label": "63,6%",
+          "unlocked_on": null,
+          "rarest": false
+        },
+        {
+          "id": "",
+          "name": null,
+          "unlocked": false,
+          "percent": 63.7,
+          "percent_label": "63,7%",
+          "unlocked_on": null,
+          "rarest": false
+        }
+      ],
+      "see_all_label": "Alle 46 ansehen",
+      "source": "Quelle: Steam"
+    },
+    "main_time": null,
+    "lengths": {
+      "parts": [
+        {
+          "key": "main",
+          "label": "Hauptgeschichte",
+          "hours_label": "32h"
+        },
+        {
+          "key": "extras",
+          "label": "Hauptgeschichte + Extras",
+          "hours_label": "45h"
+        },
+        {
+          "key": "full",
+          "label": "100 %",
+          "hours_label": "62h"
+        }
+      ],
+      "source": "Zeiten von HowLongToBeat.",
+      "choice": {
+        "label": "Zählende Länge",
+        "selected": "main",
+        "used": "main",
+        "options": [
+          {
+            "key": "main",
+            "label": "Hauptgeschichte",
+            "hours_label": "32h"
+          },
+          {
+            "key": "extras",
+            "label": "Hauptgeschichte + Extras",
+            "hours_label": "45h"
+          },
+          {
+            "key": "complete",
+            "label": "Komplettierung",
+            "hours_label": "62h"
+          }
+        ],
+        "enabled": true,
+        "note": null
+      }
+    }
+  },
+  "sessions": {
+    "count": 13,
+    "count_label": "13 Sitzungen",
+    "last_line": "Läuft gerade",
+    "months": [
+      {
+        "letter": "O",
+        "height": 0.0,
+        "tier": "empty",
+        "tip": "Okt · 0h"
+      },
+      {
+        "letter": "N",
+        "height": 0.0,
+        "tier": "empty",
+        "tip": "Nov · 0h"
+      },
+      {
+        "letter": "D",
+        "height": 0.0,
+        "tier": "empty",
+        "tip": "Dez · 0h"
+      },
+      {
+        "letter": "J",
+        "height": 0.0,
+        "tier": "empty",
+        "tip": "Jan · 0h"
+      },
+      {
+        "letter": "F",
+        "height": 0.0,
+        "tier": "empty",
+        "tip": "Feb · 0h"
+      },
+      {
+        "letter": "M",
+        "height": 0.0,
+        "tier": "empty",
+        "tip": "Mär · 0h"
+      },
+      {
+        "letter": "A",
+        "height": 0.0,
+        "tier": "empty",
+        "tip": "Apr · 0h"
+      },
+      {
+        "letter": "M",
+        "height": 0.0,
+        "tier": "empty",
+        "tip": "Mai · 0h"
+      },
+      {
+        "letter": "J",
+        "height": 34.0,
+        "tier": "other",
+        "tip": "Jun · 2.6h"
+      },
+      {
+        "letter": "J",
+        "height": 79.0,
+        "tier": "other",
+        "tip": "Jul · 5.9h"
+      },
+      {
+        "letter": "A",
+        "height": 100.0,
+        "tier": "top",
+        "tip": "Aug · 7.5h"
+      },
+      {
+        "letter": "S",
+        "height": 100.0,
+        "tier": "top",
+        "tip": "Sep · 7.5h"
+      }
+    ],
+    "recent": [
+      {
+        "day_label": "Sa 12. Sep",
+        "time": "20:24",
+        "device": "PC",
+        "icon": "desktop",
+        "length_label": "1h"
+      },
+      {
+        "day_label": "Mi 9. Sep",
+        "time": "22:17",
+        "device": "PC",
+        "icon": "desktop",
+        "length_label": "2h 45m"
+      },
+      {
+        "day_label": "So 6. Sep",
+        "time": "21:10",
+        "device": "Steam Deck",
+        "icon": "game-controller",
+        "length_label": "2h 10m"
+      },
+      {
+        "day_label": "Do 3. Sep",
+        "time": "20:03",
+        "device": "PC",
+        "icon": "desktop",
+        "length_label": "1h 35m"
+      },
+      {
+        "day_label": "Mi 12. Aug",
+        "time": "22:56",
+        "device": "PC",
+        "icon": "desktop",
+        "length_label": "1h"
+      }
+    ],
+    "days": [
+      {
+        "day": "2026-09-12",
+        "day_label": "Sa 12. Sep",
+        "total_label": "1h",
+        "sessions": [
+          {
+            "time": "20:24",
+            "device": "PC",
+            "logo": "pc",
+            "icon": "desktop",
+            "kind": "recorded",
+            "kind_label": "Aufgezeichnet",
+            "length_label": "1h",
+            "minutes": 60.0
+          }
+        ]
+      },
+      {
+        "day": "2026-09-09",
+        "day_label": "Mi 9. Sep",
+        "total_label": "2h 45m",
+        "sessions": [
+          {
+            "time": "22:17",
+            "device": "PC",
+            "logo": "pc",
+            "icon": "desktop",
+            "kind": "recorded",
+            "kind_label": "Aufgezeichnet",
+            "length_label": "2h 45m",
+            "minutes": 165.0
+          }
+        ]
+      },
+      {
+        "day": "2026-09-06",
+        "day_label": "So 6. Sep",
+        "total_label": "2h 10m",
+        "sessions": [
+          {
+            "time": "21:10",
+            "device": "Steam Deck",
+            "logo": "steam_deck",
+            "icon": "game-controller",
+            "kind": "recorded",
+            "kind_label": "Aufgezeichnet",
+            "length_label": "2h 10m",
+            "minutes": 130.0
+          }
+        ]
+      },
+      {
+        "day": "2026-09-03",
+        "day_label": "Do 3. Sep",
+        "total_label": "1h 35m",
+        "sessions": [
+          {
+            "time": "20:03",
+            "device": "PC",
+            "logo": "pc",
+            "icon": "desktop",
+            "kind": "recorded",
+            "kind_label": "Aufgezeichnet",
+            "length_label": "1h 35m",
+            "minutes": 95.0
+          }
+        ]
+      },
+      {
+        "day": "2026-08-12",
+        "day_label": "Mi 12. Aug",
+        "total_label": "1h",
+        "sessions": [
+          {
+            "time": "22:56",
+            "device": "PC",
+            "logo": "pc",
+            "icon": "desktop",
+            "kind": "recorded",
+            "kind_label": "Aufgezeichnet",
+            "length_label": "1h",
+            "minutes": 60.0
+          }
+        ]
+      },
+      {
+        "day": "2026-08-09",
+        "day_label": "So 9. Aug",
+        "total_label": "2h 45m",
+        "sessions": [
+          {
+            "time": "21:49",
+            "device": "Steam Deck",
+            "logo": "steam_deck",
+            "icon": "game-controller",
+            "kind": "recorded",
+            "kind_label": "Aufgezeichnet",
+            "length_label": "2h 45m",
+            "minutes": 165.0
+          }
+        ]
+      },
+      {
+        "day": "2026-08-06",
+        "day_label": "Do 6. Aug",
+        "total_label": "2h 10m",
+        "sessions": [
+          {
+            "time": "20:42",
+            "device": "PC",
+            "logo": "pc",
+            "icon": "desktop",
+            "kind": "recorded",
+            "kind_label": "Aufgezeichnet",
+            "length_label": "2h 10m",
+            "minutes": 130.0
+          }
+        ]
+      },
+      {
+        "day": "2026-08-03",
+        "day_label": "Mo 3. Aug",
+        "total_label": "1h 35m",
+        "sessions": [
+          {
+            "time": "22:35",
+            "device": "PC",
+            "logo": "pc",
+            "icon": "desktop",
+            "kind": "recorded",
+            "kind_label": "Aufgezeichnet",
+            "length_label": "1h 35m",
+            "minutes": 95.0
+          }
+        ]
+      },
+      {
+        "day": "2026-07-09",
+        "day_label": "Do 9. Jul",
+        "total_label": "1h",
+        "sessions": [
+          {
+            "time": "21:28",
+            "device": "Steam Deck",
+            "logo": "steam_deck",
+            "icon": "game-controller",
+            "kind": "recorded",
+            "kind_label": "Aufgezeichnet",
+            "length_label": "1h",
+            "minutes": 60.0
+          }
+        ]
+      },
+      {
+        "day": "2026-07-06",
+        "day_label": "Mo 6. Jul",
+        "total_label": "2h 45m",
+        "sessions": [
+          {
+            "time": "20:21",
+            "device": "PC",
+            "logo": "pc",
+            "icon": "desktop",
+            "kind": "recorded",
+            "kind_label": "Aufgezeichnet",
+            "length_label": "2h 45m",
+            "minutes": 165.0
+          }
+        ]
+      },
+      {
+        "day": "2026-07-03",
+        "day_label": "Fr 3. Jul",
+        "total_label": "2h 10m",
+        "sessions": [
+          {
+            "time": "22:14",
+            "device": "PC",
+            "logo": "pc",
+            "icon": "desktop",
+            "kind": "recorded",
+            "kind_label": "Aufgezeichnet",
+            "length_label": "2h 10m",
+            "minutes": 130.0
+          }
+        ]
+      },
+      {
+        "day": "2026-06-06",
+        "day_label": "Sa 6. Jun",
+        "total_label": "1h 35m",
+        "sessions": [
+          {
+            "time": "21:07",
+            "device": "Steam Deck",
+            "logo": "steam_deck",
+            "icon": "game-controller",
+            "kind": "recorded",
+            "kind_label": "Aufgezeichnet",
+            "length_label": "1h 35m",
+            "minutes": 95.0
+          }
+        ]
+      },
+      {
+        "day": "2026-06-03",
+        "day_label": "Mi 3. Jun",
+        "total_label": "1h",
+        "sessions": [
+          {
+            "time": "20:00",
+            "device": "PC",
+            "logo": "pc",
+            "icon": "desktop",
+            "kind": "recorded",
+            "kind_label": "Aufgezeichnet",
+            "length_label": "1h",
+            "minutes": 60.0
+          }
+        ]
+      }
+    ],
+    "more_label": null,
+    "busiest_month": 10,
+    "earlier_label": "8 frühere Sitzungen",
+    "fix": {
+      "modes": [
+        {
+          "id": "before",
+          "label": "Vor Moth",
+          "note": "Stunden, die du vor Moth gespielt hast. Sie zählen zur Gesamtzeit des Spiels, nicht zu einem Monat oder Jahr."
+        },
+        {
+          "id": "session",
+          "label": "Eine fehlende Sitzung",
+          "note": "Spielzeit, die Moth nicht gesehen hat. Zählt wie eine aufgezeichnete Sitzung."
+        }
+      ],
+      "value": 28.5,
+      "step": 0.5,
+      "can_step_down": true,
+      "has_adjustment": false,
+      "tracked_hours": 27.1,
+      "note": "Von Moth aufgezeichnet. Korrigiere es, wenn die Summe nicht stimmt.. Davon 1h 26m aus der laufenden Aufzeichnung."
+    }
+  },
+  "achievements": {
+    "line": "23 von 46",
+    "percent_label": "50%",
+    "percent": 50,
+    "bands": [
+      {
+        "key": "common",
+        "label": "Häufig",
+        "range": "über 50 %",
+        "count_label": "10/18",
+        "fill": 0.5555555555555556
+      },
+      {
+        "key": "uncommon",
+        "label": "Ungewöhnlich",
+        "range": "20–50%",
+        "count_label": "8/13",
+        "fill": 0.6153846153846154
+      },
+      {
+        "key": "rare",
+        "label": "Selten",
+        "range": "5–20%",
+        "count_label": "4/10",
+        "fill": 0.4
+      },
+      {
+        "key": "ultra_rare",
+        "label": "Ultraselten",
+        "range": "unter 5 %",
+        "count_label": "1/5",
+        "fill": 0.2
+      }
+    ],
+    "rarest": "2,0 % der Spieler haben es",
+    "next_easiest": "13 Erfolge, die mehr als 20 % der Spieler haben",
+    "last": "Vor 2 Tagen freigeschaltet",
+    "source": "Quelle: Steam"
+  },
+  "details": {
+    "sections": {
+      "computer": {
+        "installed": true,
+        "summary": "Installiert · Steam · Hollow Knight Silksong",
+        "store": "Steam",
+        "launcher": "Steam",
+        "folder": "Hollow Knight Silksong",
+        "size_label": null
+      },
+      "copies": {
+        "count_label": "1 Exemplar",
+        "rows": [
+          {
+            "appid": "1030300",
+            "store": "Steam",
+            "hours": 28.53,
+            "hours_label": "28.5h",
+            "ownership": "digital",
+            "ownership_label": "Digital",
+            "ownership_icon": "download-simple",
+            "role_label": ""
+          }
+        ],
+        "options": [
+          {
+            "key": "digital",
+            "label": "Digital",
+            "icon": "download-simple"
+          },
+          {
+            "key": "physical",
+            "label": "Physisch",
+            "icon": "disc"
+          },
+          {
+            "key": "game_pass",
+            "label": "Game Pass",
+            "icon": "xbox-logo"
+          },
+          {
+            "key": "ps_plus",
+            "label": "PS Plus",
+            "icon": "playstation-logo"
+          },
+          {
+            "key": "borrowed",
+            "label": "Geliehen",
+            "icon": "hand-arrow-down"
+          }
+        ],
+        "merged_line": null,
+        "can_split": false,
+        "can_add_copy": true
+      },
+      "about": {
+        "source_label": null,
+        "rows": [
+          {
+            "label": "Entwickler",
+            "value": "Team Cherry"
+          },
+          {
+            "label": "Erschienen",
+            "value": "4. Sep 2025"
+          },
+          {
+            "label": "Genres",
+            "value": "Platformer, Action"
+          },
+          {
+            "label": "Kritiker",
+            "value": "88 on IGDB"
+          },
+          {
+            "label": "Neuestes Update",
+            "value": "v1.0.2 · 6 days ago"
+          }
+        ],
+        "empty_line": null,
+        "can_look_up": true
+      },
+      "in_moth": {
+        "cover_appid": "1030300",
+        "can_change_cover": true
+      }
+    },
+    "ownership": [
+      {
+        "key": "digital",
+        "label": "Digital",
+        "icon": "download-simple",
+        "on": true
+      },
+      {
+        "key": "physical",
+        "label": "Physisch",
+        "icon": "disc",
+        "on": false
+      },
+      {
+        "key": "game_pass",
+        "label": "Game Pass",
+        "icon": "xbox-logo",
+        "on": false
+      },
+      {
+        "key": "ps_plus",
+        "label": "PS Plus",
+        "icon": "playstation-logo",
+        "on": false
+      },
+      {
+        "key": "borrowed",
+        "label": "Geliehen",
+        "icon": "hand-arrow-down",
+        "on": false
+      }
+    ],
+    "kind": {
+      "label": "Game",
+      "note": "Moth zählt das als Spiel.",
+      "includes": null,
+      "actions": [
+        {
+          "label": "Kein Spiel",
+          "choice": "not_game"
+        }
+      ]
+    },
+    "ownership_note": null,
+    "install_line": "Installiert · Steam · Hollow Knight Silksong",
+    "wishlist_line": null,
+    "rows": [
+      {
+        "label": "Entwickler",
+        "value": "Team Cherry"
+      },
+      {
+        "label": "Erschienen",
+        "value": "4. Sep 2025"
+      },
+      {
+        "label": "Genres",
+        "value": "Platformer, Action"
+      },
+      {
+        "label": "Kritiker",
+        "value": "88 on IGDB"
+      },
+      {
+        "label": "Neuestes Update",
+        "value": "v1.0.2 · 6 days ago"
+      }
+    ],
+    "source_line": "Zeiten von HowLongToBeat."
+  },
+  "price": null
+}

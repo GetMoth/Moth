@@ -1,0 +1,382 @@
+//! The Wishlist price panel's commands: the view, the daily refresh (also run after a sync's wishlist import), the picked
+//! game's year of history, the IsThereAnyDeal key and the country. Network work runs off the writer thread on its own
+//! connection; without a saved key nothing is ever sent. Rationale in README.md, "Wishlist prices (ITAD)".
+
+use std::path::Path;
+use std::sync::atomic::{AtomicBool, Ordering};
+
+use anyhow::Result;
+use moth_core::deals_view::{self, DealInput, DealsView};
+use moth_core::prices_view::{self, PanelState, PricesSetup};
+use rusqlite::Connection;
+use tauri::State;
+
+use crate::commands::AppState;
+use crate::ipc::IpcResult;
+use crate::itad::{ItadEndpoints, ItadSummary, PricesRun, Wish};
+use crate::sync_control::{Gate, SyncControl};
+use crate::wiping::Wiping;
+use crate::{itad_key, repo};
+
+static REFUSED: AtomicBool = AtomicBool::new(false);
+static RUNNING: AtomicBool = AtomicBool::new(false);
+const LAST_CHECK_FILE: &str = "itad_last_check.txt";
+
+/// Keeps what the last price check did (when and why it stopped) so Deals can always say it, also after a restart.
+pub(crate) fn note_check(data_dir: &Path, text: String) {
+    let at = chrono::Local::now().format("%b %-d, %H:%M");
+    let target = data_dir.join(LAST_CHECK_FILE);
+    let tmp = data_dir.join(format!("{LAST_CHECK_FILE}.tmp"));
+    if std::fs::write(&tmp, format!("{at} · {text}")).is_ok() {
+        let _ = std::fs::rename(&tmp, target);
+    }
+}
+
+fn last_check(data_dir: &Path) -> String {
+    std::fs::read_to_string(data_dir.join(LAST_CHECK_FILE)).unwrap_or_default()
+}
+
+struct Running;
+
+impl Running {
+    fn start() -> Option<Running> {
+        RUNNING.compare_exchange(false, true, Ordering::AcqRel, Ordering::Acquire).ok().map(|_| Running)
+    }
+}
+
+impl Drop for Running {
+    fn drop(&mut self) {
+        RUNNING.store(false, Ordering::Release);
+    }
+}
+
+fn now_text() -> String {
+    chrono::Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Secs, true)
+}
+
+/// Released DLC for games you own and do not have yet: the DLC half of the Deals panel.
+fn released_dlc(conn: &Connection, data_dir: &Path) -> Result<Vec<moth_core::tonight_view::DlcIn>> {
+    let owned = |appid: &str| -> bool { conn.query_row("SELECT EXISTS(SELECT 1 FROM owned_games WHERE appid = ?1) OR EXISTS(SELECT 1 FROM local_games WHERE appid = ?1)", [appid], |r| r.get(0)).unwrap_or(false) };
+    let name_of = |appid: &str| owned(appid).then(|| repo::game_name(conn, appid).ok()).flatten();
+    let today = chrono::Local::now().date_naive();
+    let mut rows = crate::dlc_releases::upcoming(data_dir, &name_of, &owned, today)?;
+    rows.retain(|d| d.release_in_days <= 0);
+    Ok(rows)
+}
+
+fn wishes(conn: &Connection, data_dir: &Path) -> Result<Vec<Wish>> {
+    let uuid = repo::current_user(conn)?;
+    let prefs = repo::load_prefs(conn, &uuid)?;
+    let mut wished = prefs.wishlist.iter().map(|appid| Ok(Wish { appid: appid.clone(), name: repo::game_name(conn, appid)? })).collect::<Result<Vec<_>>>()?;
+    wished.extend(released_dlc(conn, data_dir)?.into_iter().map(|d| Wish { appid: d.appid, name: d.name }));
+    Ok(wished)
+}
+
+/// One check of every wishlist game, when a key is saved and no other check is running. A game checked in the last day is
+/// left alone (`itad.rs` keeps that rule). `None` means nothing was asked.
+pub fn refresh_in(conn: &mut Connection, data_dir: &Path, gate: &Gate) -> Option<ItadSummary> {
+    let Some(key) = itad_key::load(data_dir) else {
+        note_check(data_dir, "No key to check prices with.".into());
+        return None;
+    };
+    let _running = Running::start()?;
+    let wished = match wishes(conn, data_dir) {
+        Ok(w) => w,
+        Err(e) => {
+            log::warn!("itad wishlist: {e:#}");
+            note_check(data_dir, format!("Could not read the wishlist: {e:#}"));
+            return None;
+        }
+    };
+    let country = repo::prices_country(conn);
+    let endpoints = ItadEndpoints::production();
+    let run = PricesRun { endpoints: &endpoints, gate, key: &key, country: &country, now: &now_text() };
+    match crate::itad::refresh_prices(conn, &wished, &run) {
+        Ok(summary) => {
+            note_check(data_dir, format!("{} games looked at, {}{}{}", wished.len(), summary.log_line(), if summary.refused { ", the key was refused" } else { "" }, if crate::itad::paused() { ", prices are paused for now" } else { "" }));
+            refresh_histories(conn, &wished, &run);
+            REFUSED.store(summary.refused, Ordering::Release);
+            if summary.priced + summary.unmatched > 0 {
+                crate::data_changed::announce(vec![moth_core::data_changed::DataArea::Library]);
+            }
+            Some(summary)
+        }
+        Err(e) => {
+            log::warn!("itad prices: {e:#}");
+            note_check(data_dir, format!("The check failed: {e:#}"));
+            None
+        }
+    }
+}
+
+/// A day-old year of prices for every game that has a price, so the Deals panel can draw its chart and sale story.
+fn refresh_histories(conn: &mut Connection, wished: &[Wish], run: &PricesRun) {
+    let since = (chrono::Local::now().date_naive() - chrono::Duration::days(365)).format("%Y-%m-%dT00:00:00Z").to_string();
+    for w in wished {
+        if !repo::load_prices(conn, &w.appid).is_ok_and(|(s, _)| !s.prices.is_empty()) {
+            continue;
+        }
+        match crate::itad::refresh_history(conn, &w.appid, run, &since) {
+            Err(crate::itad::NetError::Refused) => {
+                REFUSED.store(true, Ordering::Release);
+                return;
+            }
+            Err(crate::itad::NetError::RateLimited) => {
+                log::warn!("itad history: rate limited, the rest wait for the next check");
+                return;
+            }
+            Err(e) => log::warn!("itad history: {e:?}"),
+            Ok(_) => {}
+        }
+    }
+}
+
+const SHOPS_FILE: &str = "prices_shops.json";
+
+/// The stores this device shows prices for; empty (or no file) means every store.
+fn chosen_shops(data_dir: &Path) -> Vec<String> {
+    std::fs::read_to_string(data_dir.join(SHOPS_FILE)).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or_default()
+}
+
+fn setup_of(conn: &Connection, data_dir: &Path) -> PricesSetup {
+    prices_view::setup(itad_key::saved(data_dir).unwrap_or(false), &repo::prices_country(conn), repo::price_shops(conn).unwrap_or_default(), chosen_shops(data_dir))
+}
+
+fn series_for(conn: &Connection, appid: &str, summary: &moth_core::prices::PriceSummary) -> Option<moth_core::prices::HistorySeries> {
+    let currency = summary.history_low.as_ref().map(|h| h.currency.clone()).or_else(|| summary.prices.first().map(|p| p.currency.clone()))?;
+    let (events, _) = repo::load_history(conn, appid).ok()?;
+    Some(moth_core::prices::build_series(&events, &currency))
+}
+
+fn panel_state(any_checked: bool, data_dir: &Path) -> PanelState {
+    if !itad_key::saved(data_dir).unwrap_or(false) {
+        PanelState::Off
+    } else if REFUSED.load(Ordering::Acquire) {
+        PanelState::Error
+    } else if RUNNING.load(Ordering::Acquire) && !any_checked {
+        PanelState::Checking
+    } else {
+        PanelState::Ready
+    }
+}
+
+/// The price story for a wishlist game's card: the Deals view holding just this game.
+pub fn card_price(conn: &Connection, data_dir: &Path, appid: &str, name: &str) -> Result<DealsView> {
+    deals_for(conn, data_dir, vec![(appid.to_string(), name.to_string(), None)])
+}
+
+/// A deal candidate: appid, name and the owned game a DLC belongs to.
+type Candidate = (String, String, Option<(String, String)>);
+
+/// What you could buy now: wishlist games that are out and not owned, and released DLC for games you own.
+pub fn build_deals_view(conn: &Connection, data_dir: &Path) -> Result<DealsView> {
+    let uuid = repo::current_user(conn)?;
+    let prefs = repo::load_prefs(conn, &uuid)?;
+    let sessions = repo::load_sessions(conn)?;
+    let cards = crate::views::compute_games(conn, data_dir, repo::linked_steam_id(conn)?.as_deref(), &sessions, &prefs)?;
+    let dlc = released_dlc(conn, data_dir)?;
+    let mut candidates: Vec<Candidate> = cards
+        .iter()
+        .filter(|c| c.ownership == "wishlist" && c.release_status.days_until.is_none_or(|d| d <= 0))
+        .map(|c| (c.appid.clone(), c.name.clone(), None))
+        .collect();
+    candidates.extend(dlc.into_iter().map(|d| (d.appid, d.name, Some((d.parent_appid, d.parent_name)))));
+    deals_for(conn, data_dir, candidates)
+}
+
+/// The Deals view for these candidates only.
+fn deals_for(conn: &Connection, data_dir: &Path, candidates: Vec<Candidate>) -> Result<DealsView> {
+    let lang = repo::language(conn);
+    let chosen = chosen_shops(data_dir);
+    let mut loaded = Vec::with_capacity(candidates.len());
+    for (appid, name, parent) in candidates {
+        let (mut summary, checked) = repo::load_prices(conn, &appid)?;
+        prices_view::only_chosen(&mut summary.prices, &chosen);
+        let series = series_for(conn, &appid, &summary);
+        loaded.push((appid, name, parent, summary, checked, series));
+    }
+    let inputs: Vec<DealInput> = loaded
+        .iter()
+        .map(|(appid, name, parent, summary, checked_at, series)| DealInput { appid, name, dlc_of: parent.as_ref().map(|(a, n)| (a.as_str(), n.as_str())), summary, checked_at: checked_at.as_deref(), series: series.as_ref() })
+        .collect();
+    let any_checked = loaded.iter().any(|l| l.4.is_some());
+    let mut view = deals_view::deals_view(lang, panel_state(any_checked, data_dir), &repo::prices_country(conn), chrono::Local::now().date_naive(), &now_text(), &inputs);
+    let noted = last_check(data_dir);
+    if !noted.is_empty() {
+        view.last_check = noted;
+    }
+    Ok(view)
+}
+
+#[tauri::command(async)]
+pub fn get_deals(state: State<AppState>, wiping: State<Wiping>) -> IpcResult<DealsView> {
+    wiping.check()?;
+    let conn = state.open_read()?;
+    Ok(build_deals_view(&conn, &state.data_dir).map_err(|e| e.to_string())?)
+}
+
+/// Checks the wishlist and released DLC now (a game checked within a day is skipped) and returns the new view.
+#[tauri::command]
+pub async fn refresh_deals(app: tauri::AppHandle, wiping: State<'_, Wiping>, control: State<'_, SyncControl>) -> IpcResult<DealsView> {
+    wiping.check()?;
+    let gate = control.gate(&wiping);
+    let data_dir = tauri::Manager::state::<AppState>(&app).data_dir.clone();
+    tauri::async_runtime::spawn_blocking(move || -> Result<DealsView, String> {
+        let mut conn = crate::db::open(&data_dir.join("moth.sqlite3")).map_err(|e| e.to_string())?;
+        refresh_in(&mut conn, &data_dir, &gate);
+        build_deals_view(&conn, &data_dir).map_err(|e| e.to_string())
+    })
+    .await
+    .map_err(|_| "The check was interrupted.".to_string())?
+    .map_err(Into::into)
+}
+
+#[tauri::command(async)]
+pub fn get_prices_setup(state: State<AppState>, wiping: State<Wiping>) -> IpcResult<PricesSetup> {
+    wiping.check()?;
+    let conn = state.open_read()?;
+    Ok(setup_of(&conn, &state.data_dir))
+}
+
+/// Tests the key with one call to IsThereAnyDeal and, unless it is refused, saves it and starts the first check in the background.
+#[tauri::command]
+pub async fn set_itad_key(app: tauri::AppHandle, wiping: State<'_, Wiping>, control: State<'_, SyncControl>, key: String) -> IpcResult<PricesSetup> {
+    wiping.check()?;
+    let gate = control.gate(&wiping);
+    let wipe = wiping.inner().clone();
+    let data_dir = tauri::Manager::state::<AppState>(&app).data_dir.clone();
+    tauri::async_runtime::spawn_blocking(move || -> Result<PricesSetup, String> {
+        itad_key::save_checked(&data_dir, &key, &wipe, |k| crate::itad::check_key(&ItadEndpoints::production(), k, &gate))?;
+        REFUSED.store(false, Ordering::Release);
+        let background = (data_dir.clone(), gate.clone());
+        let conn = crate::db::open(&data_dir.join("moth.sqlite3")).map_err(|e| e.to_string())?;
+        let setup = setup_of(&conn, &data_dir);
+        std::thread::spawn(move || {
+            if let Ok(mut conn) = crate::db::open(&background.0.join("moth.sqlite3")) {
+                refresh_in(&mut conn, &background.0, &background.1);
+            }
+        });
+        Ok(setup)
+    })
+    .await
+    .map_err(|_| "The check was interrupted.".to_string())?
+    .map_err(Into::into)
+}
+
+/// Removes the key and every stored price: nothing more is asked, nothing old is shown.
+#[tauri::command(async)]
+pub fn clear_itad_key(state: State<AppState>, wiping: State<Wiping>) -> IpcResult<PricesSetup> {
+    wiping.check()?;
+    itad_key::clear(&state.data_dir)?;
+    REFUSED.store(false, Ordering::Release);
+    let conn = state.open()?;
+    repo::prune_unwanted(&conn, &[]).map_err(|e| e.to_string())?;
+    Ok(setup_of(&conn, &state.data_dir))
+}
+
+/// Saves the country prices are asked for (this device only). The next check uses it; prices already stored stay until then.
+#[tauri::command(async)]
+pub fn set_prices_country(state: State<AppState>, wiping: State<Wiping>, country: String) -> IpcResult<PricesSetup> {
+    wiping.check()?;
+    let country = country.trim().to_ascii_uppercase();
+    if !moth_core::prices_view::COUNTRIES.contains(&country.as_str()) {
+        return Err("That country is not on the list.".to_string().into());
+    }
+    let conn = state.open()?;
+    let user = repo::current_user(&conn).map_err(|e| e.to_string())?;
+    repo::set_settings_value(&conn, &user, "prices_country", &country).map_err(|e| e.to_string())?;
+    Ok(setup_of(&conn, &state.data_dir))
+}
+
+/// Saves which stores prices are shown for (this device only); an empty list shows every store.
+#[tauri::command(async)]
+pub fn set_prices_shops(state: State<AppState>, wiping: State<Wiping>, shops: Vec<String>) -> IpcResult<PricesSetup> {
+    wiping.check()?;
+    let conn = state.open()?;
+    let known = repo::price_shops(&conn).map_err(|e| e.to_string())?;
+    let mut keep: Vec<String> = known.iter().filter(|k| shops.contains(k)).cloned().collect();
+    if keep.len() == known.len() {
+        keep.clear();
+    }
+    let text = serde_json::to_string(&keep).map_err(|e| e.to_string())?;
+    std::fs::write(state.data_dir.join(SHOPS_FILE), text).map_err(|e| e.to_string())?;
+    Ok(setup_of(&conn, &state.data_dir))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::repo::test_support::mem_conn;
+
+    #[test]
+    fn the_last_check_is_kept_with_its_time_and_the_newest_one_wins() {
+        let dir = std::env::temp_dir().join(format!("moth-itadcmd-note-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        assert_eq!(last_check(&dir), "");
+        note_check(&dir, "No key to check prices with.".into());
+        note_check(&dir, "12 games looked at".into());
+        let line = last_check(&dir);
+        assert!(line.ends_with(" · 12 games looked at"), "{line}");
+        assert!(!dir.join(format!("{LAST_CHECK_FILE}.tmp")).exists());
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn without_a_key_nothing_is_asked() {
+        let mut conn = mem_conn();
+        let dir = std::env::temp_dir().join(format!("moth-itadcmd-nokey-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        assert!(refresh_in(&mut conn, &dir, &Gate::default()).is_none());
+    }
+
+    #[test]
+    fn the_deals_are_off_without_a_key_and_empty() {
+        let conn = mem_conn();
+        let dir = std::env::temp_dir().join(format!("moth-itadcmd-view-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let view = build_deals_view(&conn, &dir).unwrap();
+        assert_eq!(view.state, PanelState::Off);
+        assert!(view.items.is_empty());
+    }
+
+    #[test]
+    fn the_deals_view_carries_the_saved_last_check() {
+        let conn = mem_conn();
+        let dir = std::env::temp_dir().join(format!("moth-itadcmd-lastcheck-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        assert_eq!(build_deals_view(&conn, &dir).unwrap().last_check, "");
+        note_check(&dir, "3 games looked at".into());
+        let line = build_deals_view(&conn, &dir).unwrap().last_check;
+        assert!(line.ends_with(" · 3 games looked at"), "{line}");
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn a_card_price_is_off_without_a_key_and_holds_only_that_game() {
+        let conn = mem_conn();
+        let dir = std::env::temp_dir().join(format!("moth-itadcmd-card-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let view = card_price(&conn, &dir, "1145350", "Hades II").unwrap();
+        assert_eq!(view.state, PanelState::Off);
+        assert!(view.items.is_empty());
+    }
+
+    #[test]
+    fn the_country_follows_the_pick_and_the_setup_lists_the_choices() {
+        let conn = mem_conn();
+        let user = repo::current_user(&conn).unwrap();
+        repo::set_settings_value(&conn, &user, "prices_country", "RS").unwrap();
+        assert_eq!(repo::prices_country(&conn), "RS");
+        assert!(repo::set_settings_value(&conn, &user, "prices_country", "ZZ").is_err());
+        let setup = prices_view::setup(true, "RS", vec![], vec![]);
+        assert!(setup.countries.iter().any(|c| c == "DE"));
+    }
+
+    #[test]
+    fn the_settings_list_matches_the_picker() {
+        let (_, allowed, default) = repo::SETTINGS_VALUES.iter().find(|(k, _, _)| *k == "prices_country").unwrap();
+        assert_eq!(*default, "auto");
+        let codes: Vec<&str> = allowed.iter().copied().filter(|c| *c != "auto").collect();
+        assert_eq!(codes, moth_core::prices_view::COUNTRIES.to_vec());
+    }
+}

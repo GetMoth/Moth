@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The widget's words for the launcher (MothWidget.kt); see src-tauri/README.md "Phone widget and playing line". -->
+<resources>
+    <string name="widget_name">Tänä iltana</string>
+    <string name="widget_description">Illan valinta ja tämän viikon tunnit.</string>
+    <string name="widget_empty">Avaa Moth kerran, niin tämä täyttyy.</string>
+</resources>

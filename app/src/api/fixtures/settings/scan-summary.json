@@ -1,0 +1,1 @@
+{"outcome":"done","found":33,"matched":31,"unmatched":["Proton Test Build","Old Prototype"],"sources":[{"id":"steam","label":"Steam","count":24},{"id":"heroic","label":"Heroic","count":5},{"id":"folder","label":"Game folders","count":2}],"took_ms":38,"line":"31 installed games found."}

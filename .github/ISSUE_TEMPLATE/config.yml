@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/GetMoth/Moth/security/advisories/new
+    about: Please report security problems privately, not as an issue. See SECURITY.md.
+  - name: Security policy
+    url: https://github.com/GetMoth/Moth/security/policy
+    about: Supported versions, what is in scope and how reports are handled.

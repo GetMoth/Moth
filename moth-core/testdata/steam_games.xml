@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<gamesList>
+	<steamID64>76561190000000001</steamID64>
+	<steamID><![CDATA[Golden & Fixture]]></steamID>
+	<games>
+		<game>
+			<appID>1000010</appID>
+			<name><![CDATA[Golden Fixture: The Game]]></name>
+			<logo><![CDATA[https://cdn.fixture.invalid/1000010/capsule_184x69.jpg]]></logo>
+			<storeLink><![CDATA[https://steamcommunity.com/app/1000010]]></storeLink>
+			<hoursOnRecord>1,234.5</hoursOnRecord>
+			<statsLink><![CDATA[https://steamcommunity.com/profiles/76561190000000001/stats/1000010]]></statsLink>
+			<globalStatsLink><![CDATA[https://steamcommunity.com/stats/1000010/achievements/]]></globalStatsLink>
+		</game>
+		<game>
+			<appID>1000020</appID>
+			<name><![CDATA[Fixture & Friends]]></name>
+			<logo><![CDATA[https://cdn.fixture.invalid/1000020/capsule_184x69.jpg]]></logo>
+			<storeLink><![CDATA[https://steamcommunity.com/app/1000020]]></storeLink>
+			<hoursOnRecord>0.2</hoursOnRecord>
+		</game>
+		<game>
+			<appID>1000030</appID>
+			<name><![CDATA[Golden Fixture Never Played]]></name>
+			<logo><![CDATA[https://cdn.fixture.invalid/1000030/capsule_184x69.jpg]]></logo>
+			<storeLink><![CDATA[https://steamcommunity.com/app/1000030]]></storeLink>
+		</game>
+	</games>
+</gamesList>

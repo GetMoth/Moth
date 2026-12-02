@@ -1,0 +1,104 @@
+{
+  "status": "ok",
+  "back_label": "Settings · Devices",
+  "title": "All your devices are up to date",
+  "sub": "Last synced 2 min ago",
+  "progress": null,
+  "sync_now_label": "Sync now",
+  "sync_now_enabled": true,
+  "pair_label": "Pair a device",
+  "devices_heading": "Devices",
+  "devices_sub": "Paired devices share library, play and lists.",
+  "devices": [
+    {
+      "id": "this",
+      "name": "Mira's PC",
+      "icon": "desktop",
+      "this_device": true,
+      "sub": "Linux · this device",
+      "state": "ok",
+      "chip": {
+        "label": "This device",
+        "tone": "plain"
+      },
+      "link": null,
+      "note": null,
+      "facts": [
+        {
+          "label": "Platform",
+          "value": "Linux"
+        },
+        {
+          "label": "State",
+          "value": "This device"
+        }
+      ],
+      "forget": null
+    },
+    {
+      "id": "db",
+      "name": "Mira's phone",
+      "icon": "device-mobile",
+      "this_device": false,
+      "sub": "Android · Same network · last seen 2 days ago",
+      "state": "ok",
+      "chip": {
+        "label": "Up to date",
+        "tone": "good"
+      },
+      "link": "ok",
+      "note": null,
+      "facts": [
+        {
+          "label": "Platform",
+          "value": "Android"
+        },
+        {
+          "label": "Last seen",
+          "value": "2 days ago"
+        },
+        {
+          "label": "Reached through",
+          "value": "Same network"
+        },
+        {
+          "label": "State",
+          "value": "Up to date"
+        }
+      ],
+      "forget": {
+        "label": "Forget this device",
+        "title": "Forget Mira's phone?",
+        "text": "Stops syncing with it. Nothing is deleted.",
+        "confirm": "Forget",
+        "cancel": "Cancel"
+      }
+    }
+  ],
+  "decisions": 1,
+  "ways": {
+    "heading": "How devices find each other",
+    "sub": "Directly or through a shared folder. No server.",
+    "network": {
+      "title": "Same network",
+      "sub": "Finds Moth on other devices on this Wi-Fi.",
+      "on": true,
+      "status": "Working · found Mira's phone"
+    },
+    "folder": {
+      "title": "Shared folder",
+      "on": true,
+      "path": "~/Dropbox/Moth",
+      "change_label": "Change",
+      "status": "Working · Steam Deck last wrote 1 h ago",
+      "notice": null,
+      "suggestion": null
+    }
+  },
+  "advanced": {
+    "label": "Advanced",
+    "code_line": "Sync code on this device ends with 00112233",
+    "copy_label": "Copy sync code"
+  },
+  "offline": "Mira's phone is offline."
+}

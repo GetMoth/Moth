@@ -1,0 +1,43 @@
+{
+  "1000010": {
+    "success": true,
+    "data": {
+      "type": "game",
+      "name": "Golden Fixture: The Game",
+      "steam_appid": 1000010,
+      "required_age": 0,
+      "is_free": false,
+      "dlc": [1000011, 1000012],
+      "detailed_description": "<p>A made-up game for a test fixture.</p>",
+      "about_the_game": "<p>A made-up game for a test fixture.</p>",
+      "short_description": "A made-up game for a test fixture.",
+      "supported_languages": "English<strong>*</strong>, German",
+      "header_image": "https://cdn.fixture.invalid/steam/apps/1000010/header.jpg",
+      "capsule_image": "https://cdn.fixture.invalid/steam/apps/1000010/capsule_231x87.jpg",
+      "website": null,
+      "pc_requirements": { "minimum": "<strong>Minimum:</strong> a computer" },
+      "mac_requirements": [],
+      "linux_requirements": { "minimum": "<strong>Minimum:</strong> a computer" },
+      "developers": ["Fixture Studio"],
+      "publishers": ["Fixture Publishing"],
+      "price_overview": { "currency": "EUR", "initial": 1999, "final": 1999, "discount_percent": 0, "initial_formatted": "", "final_formatted": "19,99€" },
+      "packages": [1000000],
+      "platforms": { "windows": true, "mac": false, "linux": true },
+      "categories": [
+        { "id": 2, "description": "Single-player" },
+        { "id": 22, "description": "Steam Achievements" },
+        { "id": 62, "description": "Family Sharing" }
+      ],
+      "genres": [
+        { "id": "1", "description": "Action" },
+        { "id": "23", "description": "Indie" }
+      ],
+      "recommendations": { "total": 12 },
+      "achievements": { "total": 30, "highlighted": [] },
+      "release_date": { "coming_soon": false, "date": "14 Mar, 2024" },
+      "support_info": { "url": "", "email": "" },
+      "background": "https://cdn.fixture.invalid/steam/apps/1000010/page_bg.jpg",
+      "content_descriptors": { "ids": [], "notes": null }
+    }
+  }
+}

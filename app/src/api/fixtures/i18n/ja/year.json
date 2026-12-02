@@ -1,0 +1,7300 @@
+{
+  "window": {
+    "window": "year",
+    "month": 0,
+    "has_data": true,
+    "prev_month_available": true
+  },
+  "watching_note": null,
+  "card": {
+    "kicker": "年間カード",
+    "identity": {
+      "name": "あなた",
+      "initial": "あ",
+      "handle": null,
+      "can_share": false,
+      "avatar_url": null
+    },
+    "hours_label": "552時間",
+    "range_label": "2026年のここまで · 1月1日 – 9月26日",
+    "delta": {
+      "label": "+195.6h",
+      "note": "2025のこの時点より先行",
+      "ahead": true
+    },
+    "sentence": "17本にまたがり、203 日で。 6本をクリア, 2本を保留、そしてほとんどが 21:00 以降。",
+    "top": [
+      {
+        "rank": 1,
+        "appid": "1145360",
+        "name": "Hades",
+        "hours_label": "85.3h"
+      },
+      {
+        "rank": 2,
+        "appid": "413150",
+        "name": "Stardew Valley",
+        "hours_label": "60.4h"
+      },
+      {
+        "rank": 3,
+        "appid": "local:zzz",
+        "name": "Zenless Zone Zero",
+        "hours_label": "59.5h"
+      }
+    ],
+    "stats": [
+      {
+        "value": "203",
+        "label": "プレイした日数",
+        "sub": "ここまでの269のうち"
+      },
+      {
+        "value": "313",
+        "label": "セッション",
+        "sub": "1本あたり約1.8h"
+      },
+      {
+        "value": "17",
+        "label": "プレイしたゲーム",
+        "sub": "今年の新規12"
+      },
+      {
+        "value": "6",
+        "label": "クリア済み",
+        "sub": "2本を保留"
+      }
+    ],
+    "rewind": {
+      "playable": true,
+      "label": "8月 のまとめを再生",
+      "scope": {
+        "kind": "month",
+        "year": 2026,
+        "month": 8
+      }
+    }
+  },
+  "overview": {
+    "lead": "7月 が最も長い月で、74.5h でした。月を選ぶと開きます。",
+    "heading": "週ごと · 2026",
+    "months": [
+      {
+        "month": 1,
+        "label": "1月",
+        "hours_label": "70.7h",
+        "top": {
+          "appid": "1145360",
+          "name": "Hades"
+        },
+        "lit": true,
+        "empty": false,
+        "fraction": 0.9492371023312007,
+        "best": false,
+        "selected": false,
+        "aria": "1月、70.7h、ほとんどがHades",
+        "rewind": {
+          "year": 2026,
+          "month": 1,
+          "label": "今月のまとめを再生"
+        },
+        "kind": "month",
+        "games": 10,
+        "sessions": 33,
+        "top3": [
+          {
+            "appid": "1145360",
+            "name": "Hades"
+          },
+          {
+            "appid": "292030",
+            "name": "The Witcher 3: Wild Hunt"
+          },
+          {
+            "appid": "1868140",
+            "name": "Dave the Diver"
+          }
+        ],
+        "peak_label": "1月14日 水 · 6.3h",
+        "range_label": "1月",
+        "from": "2026-01-01",
+        "partial": false,
+        "running": false
+      },
+      {
+        "month": 2,
+        "label": "2月",
+        "hours_label": "64.8h",
+        "top": {
+          "appid": "1145360",
+          "name": "Hades"
+        },
+        "lit": true,
+        "empty": false,
+        "fraction": 0.8700836726475455,
+        "best": false,
+        "selected": false,
+        "aria": "2月、64.8h、ほとんどがHades",
+        "rewind": {
+          "year": 2026,
+          "month": 2,
+          "label": "今月のまとめを再生"
+        },
+        "kind": "month",
+        "games": 10,
+        "sessions": 32,
+        "top3": [
+          {
+            "appid": "1145360",
+            "name": "Hades"
+          },
+          {
+            "appid": "753640",
+            "name": "Outer Wilds"
+          },
+          {
+            "appid": "548430",
+            "name": "Deep Rock Galactic"
+          }
+        ],
+        "peak_label": "2月11日 水 · 6.2h",
+        "range_label": "2月",
+        "from": "2026-02-01",
+        "partial": false,
+        "running": false
+      },
+      {
+        "month": 3,
+        "label": "3月",
+        "hours_label": "58.9h",
+        "top": {
+          "appid": "588650",
+          "name": "Dead Cells"
+        },
+        "lit": true,
+        "empty": false,
+        "fraction": 0.7902143272629647,
+        "best": false,
+        "selected": false,
+        "aria": "3月、58.9h、ほとんどがDead Cells",
+        "rewind": {
+          "year": 2026,
+          "month": 3,
+          "label": "今月のまとめを再生"
+        },
+        "kind": "month",
+        "games": 9,
+        "sessions": 25,
+        "top3": [
+          {
+            "appid": "588650",
+            "name": "Dead Cells"
+          },
+          {
+            "appid": "548430",
+            "name": "Deep Rock Galactic"
+          },
+          {
+            "appid": "1868140",
+            "name": "Dave the Diver"
+          }
+        ],
+        "peak_label": "3月28日 土 · 5.9h",
+        "range_label": "3月",
+        "from": "2026-03-01",
+        "partial": false,
+        "running": false
+      },
+      {
+        "month": 4,
+        "label": "4月",
+        "hours_label": "61.5h",
+        "top": {
+          "appid": "1092790",
+          "name": "Inscryption"
+        },
+        "lit": true,
+        "empty": false,
+        "fraction": 0.8254060584366192,
+        "best": false,
+        "selected": false,
+        "aria": "4月、61.5h、ほとんどがInscryption",
+        "rewind": {
+          "year": 2026,
+          "month": 4,
+          "label": "今月のまとめを再生"
+        },
+        "kind": "month",
+        "games": 8,
+        "sessions": 28,
+        "top3": [
+          {
+            "appid": "1092790",
+            "name": "Inscryption"
+          },
+          {
+            "appid": "548430",
+            "name": "Deep Rock Galactic"
+          },
+          {
+            "appid": "367520",
+            "name": "Hollow Knight"
+          }
+        ],
+        "peak_label": "4月19日 日 · 5.8h",
+        "range_label": "4月",
+        "from": "2026-04-01",
+        "partial": false,
+        "running": false
+      },
+      {
+        "month": 5,
+        "label": "5月",
+        "hours_label": "50.9h",
+        "top": {
+          "appid": "753640",
+          "name": "Outer Wilds"
+        },
+        "lit": true,
+        "empty": false,
+        "fraction": 0.6834310259966889,
+        "best": false,
+        "selected": false,
+        "aria": "5月、50.9h、ほとんどがOuter Wilds",
+        "rewind": {
+          "year": 2026,
+          "month": 5,
+          "label": "今月のまとめを再生"
+        },
+        "kind": "month",
+        "games": 9,
+        "sessions": 30,
+        "top3": [
+          {
+            "appid": "753640",
+            "name": "Outer Wilds"
+          },
+          {
+            "appid": "653530",
+            "name": "Return of the Obra Dinn"
+          },
+          {
+            "appid": "1030300",
+            "name": "Hollow Knight: Silksong"
+          }
+        ],
+        "peak_label": "5月14日 木 · 4.9h",
+        "range_label": "5月",
+        "from": "2026-05-01",
+        "partial": false,
+        "running": false
+      },
+      {
+        "month": 6,
+        "label": "6月",
+        "hours_label": "61.5h",
+        "top": {
+          "appid": "1868140",
+          "name": "Dave the Diver"
+        },
+        "lit": true,
+        "empty": false,
+        "fraction": 0.8252047071457338,
+        "best": false,
+        "selected": false,
+        "aria": "6月、61.5h、ほとんどがDave the Diver",
+        "rewind": {
+          "year": 2026,
+          "month": 6,
+          "label": "今月のまとめを再生"
+        },
+        "kind": "month",
+        "games": 10,
+        "sessions": 44,
+        "top3": [
+          {
+            "appid": "1868140",
+            "name": "Dave the Diver"
+          },
+          {
+            "appid": "local:zzz",
+            "name": "Zenless Zone Zero"
+          },
+          {
+            "appid": "413150",
+            "name": "Stardew Valley"
+          }
+        ],
+        "peak_label": "6月19日 金 · 6.9h",
+        "range_label": "6月",
+        "from": "2026-06-01",
+        "partial": false,
+        "running": false
+      },
+      {
+        "month": 7,
+        "label": "7月",
+        "hours_label": "74.5h",
+        "top": {
+          "appid": "413150",
+          "name": "Stardew Valley"
+        },
+        "lit": true,
+        "empty": false,
+        "fraction": 1.0,
+        "best": true,
+        "selected": false,
+        "aria": "7月、74.5h、ほとんどがStardew Valley",
+        "rewind": {
+          "year": 2026,
+          "month": 7,
+          "label": "今月のまとめを再生"
+        },
+        "kind": "month",
+        "games": 9,
+        "sessions": 43,
+        "top3": [
+          {
+            "appid": "413150",
+            "name": "Stardew Valley"
+          },
+          {
+            "appid": "local:zzz",
+            "name": "Zenless Zone Zero"
+          },
+          {
+            "appid": "753640",
+            "name": "Outer Wilds"
+          }
+        ],
+        "peak_label": "7月6日 月 · 6.2h",
+        "range_label": "7月",
+        "from": "2026-07-01",
+        "partial": false,
+        "running": false
+      },
+      {
+        "month": 8,
+        "label": "8月",
+        "hours_label": "52.4h",
+        "top": {
+          "appid": "local:zzz",
+          "name": "Zenless Zone Zero"
+        },
+        "lit": true,
+        "empty": false,
+        "fraction": 0.7034095485256612,
+        "best": false,
+        "selected": false,
+        "aria": "8月、52.4h、ほとんどがZenless Zone Zero",
+        "rewind": {
+          "year": 2026,
+          "month": 8,
+          "label": "今月のまとめを再生"
+        },
+        "kind": "month",
+        "games": 9,
+        "sessions": 40,
+        "top3": [
+          {
+            "appid": "local:zzz",
+            "name": "Zenless Zone Zero"
+          },
+          {
+            "appid": "548430",
+            "name": "Deep Rock Galactic"
+          },
+          {
+            "appid": "292030",
+            "name": "The Witcher 3: Wild Hunt"
+          }
+        ],
+        "peak_label": "8月15日 土 · 4.6h",
+        "range_label": "8月",
+        "from": "2026-08-01",
+        "partial": false,
+        "running": false
+      },
+      {
+        "month": 9,
+        "label": "9月",
+        "hours_label": "56.8h",
+        "top": null,
+        "lit": false,
+        "empty": false,
+        "fraction": 0.7629647858964607,
+        "best": false,
+        "selected": true,
+        "aria": "9月、56.8h",
+        "rewind": null,
+        "kind": "month",
+        "games": 12,
+        "sessions": 38,
+        "top3": [
+          {
+            "appid": "1030300",
+            "name": "Hollow Knight: Silksong"
+          },
+          {
+            "appid": "813230",
+            "name": "Animal Well"
+          },
+          {
+            "appid": "local:zzz",
+            "name": "Zenless Zone Zero"
+          }
+        ],
+        "peak_label": "9月7日 月 · 6.3h",
+        "range_label": "9月",
+        "from": "2026-09-01",
+        "partial": false,
+        "running": true
+      },
+      {
+        "month": 10,
+        "label": "10月",
+        "hours_label": "",
+        "top": null,
+        "lit": false,
+        "empty": true,
+        "fraction": 0.0,
+        "best": false,
+        "selected": false,
+        "aria": "10月、プレイなし",
+        "rewind": null,
+        "kind": "month",
+        "games": 0,
+        "sessions": 0,
+        "top3": [],
+        "peak_label": "",
+        "range_label": "10月",
+        "from": "2026-10-01",
+        "partial": false,
+        "running": false
+      },
+      {
+        "month": 11,
+        "label": "11月",
+        "hours_label": "",
+        "top": null,
+        "lit": false,
+        "empty": true,
+        "fraction": 0.0,
+        "best": false,
+        "selected": false,
+        "aria": "11月、プレイなし",
+        "rewind": null,
+        "kind": "month",
+        "games": 0,
+        "sessions": 0,
+        "top3": [],
+        "peak_label": "",
+        "range_label": "11月",
+        "from": "2026-11-01",
+        "partial": false,
+        "running": false
+      },
+      {
+        "month": 12,
+        "label": "12月",
+        "hours_label": "",
+        "top": null,
+        "lit": false,
+        "empty": true,
+        "fraction": 0.0,
+        "best": false,
+        "selected": false,
+        "aria": "12月、プレイなし",
+        "rewind": null,
+        "kind": "month",
+        "games": 0,
+        "sessions": 0,
+        "top3": [],
+        "peak_label": "",
+        "range_label": "12月",
+        "from": "2026-12-01",
+        "partial": false,
+        "running": false
+      }
+    ],
+    "progress": {
+      "kind": "weeks",
+      "progress": 0.7358490566037735,
+      "step_label": "第39週 / 53",
+      "stats": [
+        {
+          "value": "749h",
+          "label": "順調"
+        },
+        {
+          "value": "28.8h",
+          "label": "最大 · 第28週"
+        }
+      ],
+      "list_title": "毎月のトップゲーム",
+      "groups": [
+        {
+          "label": "1月",
+          "hours_label": "70.7h",
+          "month": 1,
+          "pickable": true,
+          "selected": false,
+          "now": false,
+          "top": {
+            "appid": "1145360",
+            "name": "Hades"
+          },
+          "top_hours_label": "44.5h",
+          "units": [
+            {
+              "label": "第1週",
+              "short": "1",
+              "hours_label": "11.5h",
+              "fraction": 0.39802232117041575,
+              "top": {
+                "appid": "1145360",
+                "name": "Hades"
+              },
+              "now": false,
+              "best": false,
+              "aria": "第1週、11.5h、ほとんどがHades"
+            },
+            {
+              "label": "第2週",
+              "short": "2",
+              "hours_label": "16.6h",
+              "fraction": 0.5767073382293412,
+              "top": {
+                "appid": "1145360",
+                "name": "Hades"
+              },
+              "now": false,
+              "best": false,
+              "aria": "第2週、16.6h、ほとんどがHades"
+            },
+            {
+              "label": "第3週",
+              "short": "3",
+              "hours_label": "18.9h",
+              "fraction": 0.656219279477245,
+              "top": {
+                "appid": "1145360",
+                "name": "Hades"
+              },
+              "now": false,
+              "best": false,
+              "aria": "第3週、18.9h、ほとんどがHades"
+            },
+            {
+              "label": "第4週",
+              "short": "4",
+              "hours_label": "13.8h",
+              "fraction": 0.4797316833400797,
+              "top": {
+                "appid": "1145360",
+                "name": "Hades"
+              },
+              "now": false,
+              "best": false,
+              "aria": "第4週、13.8h、ほとんどがHades"
+            },
+            {
+              "label": "第5週",
+              "short": "5",
+              "hours_label": "12.5h",
+              "fraction": 0.43341236338402817,
+              "top": {
+                "appid": "1145360",
+                "name": "Hades"
+              },
+              "now": false,
+              "best": false,
+              "aria": "第5週、12.5h、ほとんどがHades"
+            }
+          ]
+        },
+        {
+          "label": "2月",
+          "hours_label": "64.8h",
+          "month": 2,
+          "pickable": true,
+          "selected": false,
+          "now": false,
+          "top": {
+            "appid": "1145360",
+            "name": "Hades"
+          },
+          "top_hours_label": "39.1h",
+          "units": [
+            {
+              "label": "第6週",
+              "short": "6",
+              "hours_label": "12.9h",
+              "fraction": 0.4472329844445728,
+              "top": {
+                "appid": "1145360",
+                "name": "Hades"
+              },
+              "now": false,
+              "best": false,
+              "aria": "第6週、12.9h、ほとんどがHades"
+            },
+            {
+              "label": "第7週",
+              "short": "7",
+              "hours_label": "20.8h",
+              "fraction": 0.7212745041346208,
+              "top": {
+                "appid": "1145360",
+                "name": "Hades"
+              },
+              "now": false,
+              "best": false,
+              "aria": "第7週、20.8h、ほとんどがHades"
+            },
+            {
+              "label": "第8週",
+              "short": "8",
+              "hours_label": "18.1h",
+              "fraction": 0.6285202104897933,
+              "top": {
+                "appid": "1145360",
+                "name": "Hades"
+              },
+              "now": false,
+              "best": false,
+              "aria": "第8週、18.1h、ほとんどがHades"
+            },
+            {
+              "label": "第9週",
+              "short": "9",
+              "hours_label": "11.7h",
+              "fraction": 0.4053663331984038,
+              "top": {
+                "appid": "1145360",
+                "name": "Hades"
+              },
+              "now": false,
+              "best": false,
+              "aria": "第9週、11.7h、ほとんどがHades"
+            }
+          ]
+        },
+        {
+          "label": "3月",
+          "hours_label": "58.9h",
+          "month": 3,
+          "pickable": true,
+          "selected": false,
+          "now": false,
+          "top": {
+            "appid": "588650",
+            "name": "Dead Cells"
+          },
+          "top_hours_label": "36.2h",
+          "units": [
+            {
+              "label": "第10週",
+              "short": "10",
+              "hours_label": "8.6h",
+              "fraction": 0.29688313190308213,
+              "top": {
+                "appid": "588650",
+                "name": "Dead Cells"
+              },
+              "now": false,
+              "best": false,
+              "aria": "第10週、8.6h、ほとんどがDead Cells"
+            },
+            {
+              "label": "第11週",
+              "short": "11",
+              "hours_label": "12.8h",
+              "fraction": 0.44312727693286286,
+              "top": {
+                "appid": "588650",
+                "name": "Dead Cells"
+              },
+              "now": false,
+              "best": false,
+              "aria": "第11週、12.8h、ほとんどがDead Cells"
+            },
+            {
+              "label": "第12週",
+              "short": "12",
+              "hours_label": "11.8h",
+              "fraction": 0.40941421384375176,
+              "top": {
+                "appid": "753640",
+                "name": "Outer Wilds"
+              },
+              "now": false,
+              "best": false,
+              "aria": "第12週、11.8h、ほとんどがOuter Wilds"
+            },
+            {
+              "label": "第13週",
+              "short": "13",
+              "hours_label": "19.3h",
+              "fraction": 0.6702712080032381,
+              "top": {
+                "appid": "588650",
+                "name": "Dead Cells"
+              },
+              "now": false,
+              "best": false,
+              "aria": "第13週、19.3h、ほとんどがDead Cells"
+            },
+            {
+              "label": "第14週",
+              "short": "14",
+              "hours_label": "23.4h",
+              "fraction": 0.8115422425258774,
+              "top": {
+                "appid": "1092790",
+                "name": "Inscryption"
+              },
+              "now": false,
+              "best": false,
+              "aria": "第14週、23.4h、ほとんどがInscryption"
+            }
+          ]
+        },
+        {
+          "label": "4月",
+          "hours_label": "61.5h",
+          "month": 4,
+          "pickable": true,
+          "selected": false,
+          "now": false,
+          "top": {
+            "appid": "1092790",
+            "name": "Inscryption"
+          },
+          "top_hours_label": "40.4h",
+          "units": [
+            {
+              "label": "第15週",
+              "short": "15",
+              "hours_label": "14.1h",
+              "fraction": 0.4877696177644132,
+              "top": {
+                "appid": "1092790",
+                "name": "Inscryption"
+              },
+              "now": false,
+              "best": false,
+              "aria": "第15週、14.1h、ほとんどがInscryption"
+            },
+            {
+              "label": "第16週",
+              "short": "16",
+              "hours_label": "17.5h",
+              "fraction": 0.6070664430694499,
+              "top": {
+                "appid": "1092790",
+                "name": "Inscryption"
+              },
+              "now": false,
+              "best": false,
+              "aria": "第16週、17.5h、ほとんどがInscryption"
+            },
+            {
+              "label": "第17週",
+              "short": "17",
+              "hours_label": "5.4h",
+              "fraction": 0.18608685595327584,
+              "top": {
+                "appid": "1092790",
+                "name": "Inscryption"
+              },
+              "now": false,
+              "best": false,
+              "aria": "第17週、5.4h、ほとんどがInscryption"
+            },
+            {
+              "label": "第18週",
+              "short": "18",
+              "hours_label": "10.5h",
+              "fraction": 0.36598623720580575,
+              "top": {
+                "appid": "1092790",
+                "name": "Inscryption"
+              },
+              "now": false,
+              "best": false,
+              "aria": "第18週、10.5h、ほとんどがInscryption"
+            }
+          ]
+        },
+        {
+          "label": "5月",
+          "hours_label": "50.9h",
+          "month": 5,
+          "pickable": true,
+          "selected": false,
+          "now": false,
+          "top": {
+            "appid": "753640",
+            "name": "Outer Wilds"
+          },
+          "top_hours_label": "32.2h",
+          "units": [
+            {
+              "label": "第19週",
+              "short": "19",
+              "hours_label": "11.9h",
+              "fraction": 0.4145029780836176,
+              "top": {
+                "appid": "753640",
+                "name": "Outer Wilds"
+              },
+              "now": false,
+              "best": false,
+              "aria": "第19週、11.9h、ほとんどがOuter Wilds"
+            },
+            {
+              "label": "第20週",
+              "short": "20",
+              "hours_label": "12.7h",
+              "fraction": 0.4412189903429132,
+              "top": {
+                "appid": "753640",
+                "name": "Outer Wilds"
+              },
+              "now": false,
+              "best": false,
+              "aria": "第20週、12.7h、ほとんどがOuter Wilds"
+            },
+            {
+              "label": "第21週",
+              "short": "21",
+              "hours_label": "10.5h",
+              "fraction": 0.36488752674492564,
+              "top": {
+                "appid": "753640",
+                "name": "Outer Wilds"
+              },
+              "now": false,
+              "best": false,
+              "aria": "第21週、10.5h、ほとんどがOuter Wilds"
+            },
+            {
+              "label": "第22週",
+              "short": "22",
+              "hours_label": "11.5h",
+              "fraction": 0.3996993002949169,
+              "top": {
+                "appid": "753640",
+                "name": "Outer Wilds"
+              },
+              "now": false,
+              "best": false,
+              "aria": "第22週、11.5h、ほとんどがOuter Wilds"
+            }
+          ]
+        },
+        {
+          "label": "6月",
+          "hours_label": "61.5h",
+          "month": 6,
+          "pickable": true,
+          "selected": false,
+          "now": false,
+          "top": {
+            "appid": "1868140",
+            "name": "Dave the Diver"
+          },
+          "top_hours_label": "31.6h",
+          "units": [
+            {
+              "label": "第23週",
+              "short": "23",
+              "hours_label": "14h",
+              "fraction": 0.4866709073035332,
+              "top": {
+                "appid": "1868140",
+                "name": "Dave the Diver"
+              },
+              "now": false,
+              "best": false,
+              "aria": "第23週、14h、ほとんどがDave the Diver"
+            },
+            {
+              "label": "第24週",
+              "short": "24",
+              "hours_label": "10.3h",
+              "fraction": 0.3586422251778176,
+              "top": {
+                "appid": "1868140",
+                "name": "Dave the Diver"
+              },
+              "now": false,
+              "best": false,
+              "aria": "第24週、10.3h、ほとんどがDave the Diver"
+            },
+            {
+              "label": "第25週",
+              "short": "25",
+              "hours_label": "16.8h",
+              "fraction": 0.5820274099346556,
+              "top": {
+                "appid": "1868140",
+                "name": "Dave the Diver"
+              },
+              "now": false,
+              "best": false,
+              "aria": "第25週、16.8h、ほとんどがDave the Diver"
+            },
+            {
+              "label": "第26週",
+              "short": "26",
+              "hours_label": "13.5h",
+              "fraction": 0.46706759960677724,
+              "top": {
+                "appid": "1868140",
+                "name": "Dave the Diver"
+              },
+              "now": false,
+              "best": false,
+              "aria": "第26週、13.5h、ほとんどがDave the Diver"
+            },
+            {
+              "label": "第27週",
+              "short": "27",
+              "hours_label": "18.3h",
+              "fraction": 0.6345342045914529,
+              "top": {
+                "appid": "413150",
+                "name": "Stardew Valley"
+              },
+              "now": false,
+              "best": false,
+              "aria": "第27週、18.3h、ほとんどがStardew Valley"
+            }
+          ]
+        },
+        {
+          "label": "7月",
+          "hours_label": "74.5h",
+          "month": 7,
+          "pickable": true,
+          "selected": false,
+          "now": false,
+          "top": {
+            "appid": "413150",
+            "name": "Stardew Valley"
+          },
+          "top_hours_label": "51.1h",
+          "units": [
+            {
+              "label": "第28週",
+              "short": "28",
+              "hours_label": "28.8h",
+              "fraction": 1.0,
+              "top": {
+                "appid": "413150",
+                "name": "Stardew Valley"
+              },
+              "now": false,
+              "best": true,
+              "aria": "第28週、28.8h、ほとんどがStardew Valley"
+            },
+            {
+              "label": "第29週",
+              "short": "29",
+              "hours_label": "16.3h",
+              "fraction": 0.5661250216850748,
+              "top": {
+                "appid": "413150",
+                "name": "Stardew Valley"
+              },
+              "now": false,
+              "best": false,
+              "aria": "第29週、16.3h、ほとんどがStardew Valley"
+            },
+            {
+              "label": "第30週",
+              "short": "30",
+              "hours_label": "8.7h",
+              "fraction": 0.30347539466836293,
+              "top": {
+                "appid": "413150",
+                "name": "Stardew Valley"
+              },
+              "now": false,
+              "best": false,
+              "aria": "第30週、8.7h、ほとんどがStardew Valley"
+            },
+            {
+              "label": "第31週",
+              "short": "31",
+              "hours_label": "14.4h",
+              "fraction": 0.4997397791013703,
+              "top": {
+                "appid": "local:zzz",
+                "name": "Zenless Zone Zero"
+              },
+              "now": false,
+              "best": false,
+              "aria": "第31週、14.4h、ほとんどがZenless Zone Zero"
+            }
+          ]
+        },
+        {
+          "label": "8月",
+          "hours_label": "52.4h",
+          "month": 8,
+          "pickable": true,
+          "selected": false,
+          "now": false,
+          "top": {
+            "appid": "local:zzz",
+            "name": "Zenless Zone Zero"
+          },
+          "top_hours_label": "34.9h",
+          "units": [
+            {
+              "label": "第32週",
+              "short": "32",
+              "hours_label": "11.8h",
+              "fraction": 0.41010813624009707,
+              "top": {
+                "appid": "local:zzz",
+                "name": "Zenless Zone Zero"
+              },
+              "now": false,
+              "best": false,
+              "aria": "第32週、11.8h、ほとんどがZenless Zone Zero"
+            },
+            {
+              "label": "第33週",
+              "short": "33",
+              "hours_label": "14.2h",
+              "fraction": 0.491759671543399,
+              "top": {
+                "appid": "local:zzz",
+                "name": "Zenless Zone Zero"
+              },
+              "now": false,
+              "best": false,
+              "aria": "第33週、14.2h、ほとんどがZenless Zone Zero"
+            },
+            {
+              "label": "第34週",
+              "short": "34",
+              "hours_label": "13.6h",
+              "fraction": 0.4711733071184872,
+              "top": {
+                "appid": "local:zzz",
+                "name": "Zenless Zone Zero"
+              },
+              "now": false,
+              "best": false,
+              "aria": "第34週、13.6h、ほとんどがZenless Zone Zero"
+            },
+            {
+              "label": "第35週",
+              "short": "35",
+              "hours_label": "7.6h",
+              "fraction": 0.26450008674029946,
+              "top": {
+                "appid": "local:zzz",
+                "name": "Zenless Zone Zero"
+              },
+              "now": false,
+              "best": false,
+              "aria": "第35週、7.6h、ほとんどがZenless Zone Zero"
+            },
+            {
+              "label": "第36週",
+              "short": "36",
+              "hours_label": "17.3h",
+              "fraction": 0.5987393743133059,
+              "top": {
+                "appid": "1030300",
+                "name": "Hollow Knight: Silksong"
+              },
+              "now": false,
+              "best": false,
+              "aria": "第36週、17.3h、ほとんどがHollow Knight: Silksong"
+            }
+          ]
+        },
+        {
+          "label": "9月",
+          "hours_label": "56.8h",
+          "month": 9,
+          "pickable": true,
+          "selected": true,
+          "now": true,
+          "top": {
+            "appid": "1030300",
+            "name": "Hollow Knight: Silksong"
+          },
+          "top_hours_label": "32h",
+          "units": [
+            {
+              "label": "第37週",
+              "short": "37",
+              "hours_label": "19.9h",
+              "fraction": 0.6904527843636151,
+              "top": {
+                "appid": "1030300",
+                "name": "Hollow Knight: Silksong"
+              },
+              "now": false,
+              "best": false,
+              "aria": "第37週、19.9h、ほとんどがHollow Knight: Silksong"
+            },
+            {
+              "label": "第38週",
+              "short": "38",
+              "hours_label": "8.5h",
+              "fraction": 0.29474353784768403,
+              "top": {
+                "appid": "1030300",
+                "name": "Hollow Knight: Silksong"
+              },
+              "now": false,
+              "best": false,
+              "aria": "第38週、8.5h、ほとんどがHollow Knight: Silksong"
+            },
+            {
+              "label": "第39週",
+              "short": "39",
+              "hours_label": "11.2h",
+              "fraction": 0.3881339270224946,
+              "top": {
+                "appid": "1030300",
+                "name": "Hollow Knight: Silksong"
+              },
+              "now": true,
+              "best": false,
+              "aria": "第39週、11.2h、ほとんどがHollow Knight: Silksong"
+            }
+          ]
+        }
+      ],
+      "same_top": null,
+      "zoom": null
+    },
+    "chapter": {
+      "month": 9,
+      "kicker": "9月",
+      "title": "トップのゲーム：Hollow Knight: Silksong",
+      "line": [
+        {
+          "text": "56.8h",
+          "mono": true
+        },
+        {
+          "text": " を ",
+          "mono": false
+        },
+        {
+          "text": "22",
+          "mono": true
+        },
+        {
+          "text": " 日で。",
+          "mono": false
+        },
+        {
+          "text": " 最長の日は ",
+          "mono": false
+        },
+        {
+          "text": "9月7日 月",
+          "mono": true
+        },
+        {
+          "text": "、",
+          "mono": false
+        },
+        {
+          "text": "6.3h",
+          "mono": true
+        },
+        {
+          "text": "（Hollow Knight: Silksong）でした。",
+          "mono": false
+        }
+      ],
+      "stats": [
+        {
+          "value": "56.8h",
+          "label": "プレイ済み",
+          "sub": ""
+        },
+        {
+          "value": "22",
+          "label": "日",
+          "sub": ""
+        },
+        {
+          "value": "12",
+          "label": "ゲーム",
+          "sub": ""
+        },
+        {
+          "value": "0",
+          "label": "クリア済み",
+          "sub": ""
+        }
+      ],
+      "stats_repeat_card": false,
+      "hero": {
+        "appid": "1030300",
+        "name": "Hollow Knight: Silksong"
+      },
+      "finished": [],
+      "started": [],
+      "games": [
+        {
+          "appid": "1030300",
+          "name": "Hollow Knight: Silksong",
+          "hours_label": "32h",
+          "share_label": "56%",
+          "fraction": 1.0,
+          "top": true
+        },
+        {
+          "appid": "813230",
+          "name": "Animal Well",
+          "hours_label": "5.2h",
+          "share_label": "9%",
+          "fraction": 0.16399082568807338,
+          "top": false
+        },
+        {
+          "appid": "local:zzz",
+          "name": "Zenless Zone Zero",
+          "hours_label": "4.3h",
+          "share_label": "8%",
+          "fraction": 0.134070058381985,
+          "top": false
+        },
+        {
+          "appid": "553420",
+          "name": "Tunic",
+          "hours_label": "3.4h",
+          "share_label": "6%",
+          "fraction": 0.10592160133444536,
+          "top": false
+        },
+        {
+          "appid": "753640",
+          "name": "Outer Wilds",
+          "hours_label": "2.7h",
+          "share_label": "5%",
+          "fraction": 0.08491451209341119,
+          "top": false
+        }
+      ],
+      "prev": {
+        "month": 8,
+        "label": "8月"
+      },
+      "next": null
+    },
+    "kind": {
+      "name": "マラソンランナー",
+      "why": "セッションの中央値は 105 分です。セッションは長めです。"
+    },
+    "glance": [
+      {
+        "key": "device",
+        "tab": "time",
+        "kicker": "よく使うデバイス",
+        "big": "97%",
+        "line": "PCで、552hのうち534.6h",
+        "cta": "時間",
+        "cover": null,
+        "device": "PC"
+      },
+      {
+        "key": "top",
+        "tab": "games",
+        "kicker": "トップのゲーム",
+        "big": "85.3h",
+        "line": "Hades",
+        "cta": "ゲーム",
+        "cover": {
+          "appid": "1145360",
+          "name": "Hades"
+        },
+        "device": null
+      },
+      {
+        "key": "finishing",
+        "tab": "games",
+        "kicker": "クリア",
+        "big": "35%",
+        "line": "プレイしたゲーム6/17本",
+        "cta": "ゲーム",
+        "cover": null,
+        "device": null
+      },
+      {
+        "key": "night",
+        "tab": "time",
+        "kicker": "最も遊ぶ曜日",
+        "big": "日",
+        "line": "平均 2.5h、週で最も長い日",
+        "cta": "時間",
+        "cover": null,
+        "device": null
+      }
+    ],
+    "balance": {
+      "net": -6,
+      "net_label": "-6",
+      "line": "クリアした数より 6 本多く始めています。",
+      "started": 12,
+      "finished": 6,
+      "started_fraction": 1.0,
+      "finished_fraction": 0.5
+    },
+    "empty_note": "この期間のプレイはまだありません。",
+    "add_missed": "未記録のプレイを追加"
+  },
+  "sessions": {
+    "week": {
+      "title": "今週",
+      "range": "9月21日 – 9月27日",
+      "offset": 0,
+      "has_prev": true,
+      "has_next": false,
+      "key": {
+        "value": "11.2h",
+        "label": "プレイ済み"
+      },
+      "columns": [
+        {
+          "date": "2026-09-21",
+          "label": "月",
+          "hours_label": "2.2h",
+          "fraction": 0.5567086059386008,
+          "today": false,
+          "best": false,
+          "tip": "9月21日 月 · 2.2h",
+          "parts": [
+            {
+              "appid": "548430",
+              "name": "Deep Rock Galactic",
+              "hours_label": "1.9h",
+              "hours": 1.9,
+              "slot": 1
+            },
+            {
+              "appid": "local:zzz",
+              "name": "Zenless Zone Zero",
+              "hours_label": "21m",
+              "hours": 0.34833333333333333,
+              "slot": 3
+            }
+          ]
+        },
+        {
+          "date": "2026-09-22",
+          "label": "火",
+          "hours_label": "1h",
+          "fraction": 0.2513236034222446,
+          "today": false,
+          "best": false,
+          "tip": "9月22日 火 · 1h",
+          "parts": [
+            {
+              "appid": "1868140",
+              "name": "Dave the Diver",
+              "hours_label": "46m",
+              "hours": 0.76,
+              "slot": 5
+            },
+            {
+              "appid": "local:zzz",
+              "name": "Zenless Zone Zero",
+              "hours_label": "15m",
+              "hours": 0.255,
+              "slot": 3
+            }
+          ]
+        },
+        {
+          "date": "2026-09-23",
+          "label": "水",
+          "hours_label": "3h",
+          "fraction": 0.7403522898842476,
+          "today": false,
+          "best": false,
+          "tip": "9月23日 水 · 3h",
+          "parts": [
+            {
+              "appid": "1030300",
+              "name": "Hollow Knight: Silksong",
+              "hours_label": "3h",
+              "hours": 2.99,
+              "slot": 0
+            }
+          ]
+        },
+        {
+          "date": "2026-09-24",
+          "label": "木",
+          "hours_label": "3.3h",
+          "fraction": 0.82,
+          "today": false,
+          "best": true,
+          "tip": "9月24日 木 · 3.3h",
+          "parts": [
+            {
+              "appid": "2379780",
+              "name": "Balatro",
+              "hours_label": "1.8h",
+              "hours": 1.8,
+              "slot": 2
+            },
+            {
+              "appid": "1030300",
+              "name": "Hollow Knight: Silksong",
+              "hours_label": "1.1h",
+              "hours": 1.1116666666666668,
+              "slot": 0
+            },
+            {
+              "appid": "local:zzz",
+              "name": "Zenless Zone Zero",
+              "hours_label": "24m",
+              "hours": 0.4,
+              "slot": 3
+            }
+          ]
+        },
+        {
+          "date": "2026-09-25",
+          "label": "金",
+          "hours_label": "1.6h",
+          "fraction": 0.4015400100654252,
+          "today": false,
+          "best": false,
+          "tip": "9月25日 金 · 1.6h",
+          "parts": [
+            {
+              "appid": "367520",
+              "name": "Hollow Knight",
+              "hours_label": "55m",
+              "hours": 0.9183333333333333,
+              "slot": 4
+            },
+            {
+              "appid": "813230",
+              "name": "Animal Well",
+              "hours_label": "42m",
+              "hours": 0.7033333333333334,
+              "slot": 6
+            }
+          ]
+        },
+        {
+          "date": "2026-09-26",
+          "label": "土",
+          "hours_label": "–",
+          "fraction": -0.0,
+          "today": true,
+          "best": false,
+          "tip": "9月26日 土 · プレイなし",
+          "parts": []
+        },
+        {
+          "date": "2026-09-27",
+          "label": "日",
+          "hours_label": "–",
+          "fraction": -0.0,
+          "today": false,
+          "best": false,
+          "tip": "9月27日 日 · プレイなし",
+          "parts": []
+        }
+      ],
+      "palette": [
+        {
+          "appid": "1030300",
+          "name": "Hollow Knight: Silksong",
+          "hours_label": "4.1h",
+          "slot": 0
+        },
+        {
+          "appid": "548430",
+          "name": "Deep Rock Galactic",
+          "hours_label": "1.9h",
+          "slot": 1
+        },
+        {
+          "appid": "2379780",
+          "name": "Balatro",
+          "hours_label": "1.8h",
+          "slot": 2
+        },
+        {
+          "appid": "local:zzz",
+          "name": "Zenless Zone Zero",
+          "hours_label": "1h",
+          "slot": 3
+        },
+        {
+          "appid": "367520",
+          "name": "Hollow Knight",
+          "hours_label": "55m",
+          "slot": 4
+        },
+        {
+          "appid": "1868140",
+          "name": "Dave the Diver",
+          "hours_label": "46m",
+          "slot": 5
+        }
+      ],
+      "stats": [
+        {
+          "value": "11.2h",
+          "label": "プレイ済み",
+          "sub": "目標14時間"
+        },
+        {
+          "value": "10",
+          "label": "セッション",
+          "sub": "1本あたり約1.1h"
+        },
+        {
+          "value": "7日中5日",
+          "label": "プレイした日数",
+          "sub": ""
+        },
+        {
+          "value": "+2.7h",
+          "label": "先週との比較",
+          "sub": "先週8.5h"
+        }
+      ],
+      "show_stats": false
+    },
+    "untracked": [
+      {
+        "id": "acct|1030300|2026-09-14|2026-09-24",
+        "group": "acct|2026-09-14|2026-09-24",
+        "appid": "1030300",
+        "name": "Hollow Knight: Silksong",
+        "title": "Steamによると、Mothが記録していないプレイが6hあり（Hollow Knight: Silksongのうち）、9月14日から9月24日の間にあります。",
+        "line": "Steam の 6h 9月14日から9月24日の間",
+        "status": "pending",
+        "action": "日を選ぶ"
+      },
+      {
+        "id": "acct|548430|2026-09-14|2026-09-24",
+        "group": "acct|2026-09-14|2026-09-24",
+        "appid": "548430",
+        "name": "Deep Rock Galactic",
+        "title": "Steamによると、Mothが記録していないプレイが1h 54mあり（Deep Rock Galacticのうち）、9月14日から9月24日の間にあります。",
+        "line": "Steam の 1h 54m を1日に配置 9月14日から9月24日の間",
+        "status": "placed",
+        "action": null
+      }
+    ],
+    "days": [
+      {
+        "date": "2026-09-25",
+        "label": "昨日",
+        "total_label": "1.6h",
+        "items": [
+          {
+            "id": 551,
+            "appid": "367520",
+            "name": "Hollow Knight",
+            "start": "2026-09-25T21:46",
+            "end": "2026-09-25T22:41",
+            "minutes": 55.1,
+            "time_label": "21:46 – 22:41",
+            "length_label": "55m",
+            "device": "PC",
+            "device_icon": "desktop",
+            "kind": "auto",
+            "detail": "Steam",
+            "edited": false,
+            "live": false
+          },
+          {
+            "id": 552,
+            "appid": "813230",
+            "name": "Animal Well",
+            "start": "2026-09-25T19:48",
+            "end": "2026-09-25T20:30",
+            "minutes": 42.2,
+            "time_label": "19:48 – 20:30",
+            "length_label": "42m",
+            "device": "PC",
+            "device_icon": "desktop",
+            "kind": "auto",
+            "detail": "Steam",
+            "edited": false,
+            "live": false
+          }
+        ]
+      },
+      {
+        "date": "2026-09-24",
+        "label": "9月24日 木",
+        "total_label": "3.3h",
+        "items": [
+          {
+            "id": 553,
+            "appid": "2379780",
+            "name": "Balatro",
+            "start": "2026-09-24T22:30",
+            "end": "2026-09-25T00:18",
+            "minutes": 108.0,
+            "time_label": "22:30 – 00:18",
+            "length_label": "1h 48m",
+            "device": "PC",
+            "device_icon": "desktop",
+            "kind": "manual",
+            "detail": "Steam · 自分で追加",
+            "edited": false,
+            "live": false
+          },
+          {
+            "id": 549,
+            "appid": "1030300",
+            "name": "Hollow Knight: Silksong",
+            "start": "2026-09-24T21:03",
+            "end": "2026-09-24T22:09",
+            "minutes": 66.7,
+            "time_label": "21:03 – 22:09",
+            "length_label": "1h 7m",
+            "device": "PC",
+            "device_icon": "desktop",
+            "kind": "auto",
+            "detail": "Steam",
+            "edited": false,
+            "live": false
+          },
+          {
+            "id": 550,
+            "appid": "local:zzz",
+            "name": "Zenless Zone Zero",
+            "start": "2026-09-24T08:05",
+            "end": "2026-09-24T08:29",
+            "minutes": 24.0,
+            "time_label": "08:05 – 08:29",
+            "length_label": "24m",
+            "device": "Phone",
+            "device_icon": "device-mobile",
+            "kind": "auto",
+            "detail": "Phone",
+            "edited": false,
+            "live": false
+          }
+        ]
+      },
+      {
+        "date": "2026-09-23",
+        "label": "9月23日 水",
+        "total_label": "3h",
+        "items": [
+          {
+            "id": 548,
+            "appid": "1030300",
+            "name": "Hollow Knight: Silksong",
+            "start": "2026-09-23T19:29",
+            "end": "2026-09-23T22:28",
+            "minutes": 179.4,
+            "time_label": "19:29 – 22:28",
+            "length_label": "2h 59m",
+            "device": "PC",
+            "device_icon": "desktop",
+            "kind": "auto",
+            "detail": "Steam · 編集済み",
+            "edited": true,
+            "live": false
+          }
+        ]
+      },
+      {
+        "date": "2026-09-22",
+        "label": "9月22日 火",
+        "total_label": "1h",
+        "items": [
+          {
+            "id": 546,
+            "appid": "1868140",
+            "name": "Dave the Diver",
+            "start": "2026-09-22T22:57",
+            "end": "2026-09-22T23:42",
+            "minutes": 45.6,
+            "time_label": "22:57 – 23:42",
+            "length_label": "46m",
+            "device": "PC",
+            "device_icon": "desktop",
+            "kind": "auto",
+            "detail": "Steam",
+            "edited": false,
+            "live": false
+          },
+          {
+            "id": 547,
+            "appid": "local:zzz",
+            "name": "Zenless Zone Zero",
+            "start": "2026-09-22T08:11",
+            "end": "2026-09-22T08:26",
+            "minutes": 15.3,
+            "time_label": "08:11 – 08:26",
+            "length_label": "15m",
+            "device": "Phone",
+            "device_icon": "device-mobile",
+            "kind": "auto",
+            "detail": "Phone",
+            "edited": false,
+            "live": false
+          }
+        ]
+      },
+      {
+        "date": "2026-09-21",
+        "label": "9月21日 月",
+        "total_label": "2.2h",
+        "items": [
+          {
+            "id": 554,
+            "appid": "548430",
+            "name": "Deep Rock Galactic",
+            "start": "2026-09-21T20:10",
+            "end": "2026-09-21T22:04",
+            "minutes": 114.0,
+            "time_label": "20:10 – 22:04",
+            "length_label": "1h 54m",
+            "device": "PC",
+            "device_icon": "desktop",
+            "kind": "untracked",
+            "detail": "Steam · ストアの時間から",
+            "edited": false,
+            "live": false
+          },
+          {
+            "id": 545,
+            "appid": "local:zzz",
+            "name": "Zenless Zone Zero",
+            "start": "2026-09-21T08:22",
+            "end": "2026-09-21T08:42",
+            "minutes": 20.9,
+            "time_label": "08:22 – 08:42",
+            "length_label": "21m",
+            "device": "Phone",
+            "device_icon": "device-mobile",
+            "kind": "auto",
+            "detail": "Phone",
+            "edited": false,
+            "live": false
+          }
+        ]
+      }
+    ],
+    "empty_note": null
+  },
+  "time": {
+    "heat": {
+      "key": {
+        "value": "203 / 269",
+        "label": "プレイした日数"
+      },
+      "note": "プレイした日：203 / 269 日（今年）。最も長くプレイした日が強調されています。",
+      "weeks": [
+        {
+          "label": "1月",
+          "cells": [
+            {
+              "date": "2025-12-29",
+              "tier": 0,
+              "today": false,
+              "blank": true,
+              "tip": ""
+            },
+            {
+              "date": "2025-12-30",
+              "tier": 0,
+              "today": false,
+              "blank": true,
+              "tip": ""
+            },
+            {
+              "date": "2025-12-31",
+              "tier": 0,
+              "today": false,
+              "blank": true,
+              "tip": ""
+            },
+            {
+              "date": "2026-01-01",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "1月1日 木 · 2.8h"
+            },
+            {
+              "date": "2026-01-02",
+              "tier": 5,
+              "today": false,
+              "blank": false,
+              "tip": "1月2日 金 · 4.6h"
+            },
+            {
+              "date": "2026-01-03",
+              "tier": 2,
+              "today": false,
+              "blank": false,
+              "tip": "1月3日 土 · 40m"
+            },
+            {
+              "date": "2026-01-04",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "1月4日 日 · 3.3h"
+            }
+          ]
+        },
+        {
+          "label": "",
+          "cells": [
+            {
+              "date": "2026-01-05",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "1月5日 月 · 3.1h"
+            },
+            {
+              "date": "2026-01-06",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "1月6日 火 · 3.4h"
+            },
+            {
+              "date": "2026-01-07",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "1月7日 水 · 3.1h"
+            },
+            {
+              "date": "2026-01-08",
+              "tier": 3,
+              "today": false,
+              "blank": false,
+              "tip": "1月8日 木 · 1.8h"
+            },
+            {
+              "date": "2026-01-09",
+              "tier": 0,
+              "today": false,
+              "blank": false,
+              "tip": "1月9日 金 · プレイなし"
+            },
+            {
+              "date": "2026-01-10",
+              "tier": 0,
+              "today": false,
+              "blank": false,
+              "tip": "1月10日 土 · プレイなし"
+            },
+            {
+              "date": "2026-01-11",
+              "tier": 5,
+              "today": false,
+              "blank": false,
+              "tip": "1月11日 日 · 5.2h"
+            }
+          ]
+        },
+        {
+          "label": "",
+          "cells": [
+            {
+              "date": "2026-01-12",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "1月12日 月 · 3h"
+            },
+            {
+              "date": "2026-01-13",
+              "tier": 2,
+              "today": false,
+              "blank": false,
+              "tip": "1月13日 火 · 47m"
+            },
+            {
+              "date": "2026-01-14",
+              "tier": 5,
+              "today": false,
+              "blank": false,
+              "tip": "1月14日 水 · 6.3h"
+            },
+            {
+              "date": "2026-01-15",
+              "tier": 0,
+              "today": false,
+              "blank": false,
+              "tip": "1月15日 木 · プレイなし"
+            },
+            {
+              "date": "2026-01-16",
+              "tier": 5,
+              "today": false,
+              "blank": false,
+              "tip": "1月16日 金 · 3.7h"
+            },
+            {
+              "date": "2026-01-17",
+              "tier": 3,
+              "today": false,
+              "blank": false,
+              "tip": "1月17日 土 · 1.6h"
+            },
+            {
+              "date": "2026-01-18",
+              "tier": 5,
+              "today": false,
+              "blank": false,
+              "tip": "1月18日 日 · 3.5h"
+            }
+          ]
+        },
+        {
+          "label": "",
+          "cells": [
+            {
+              "date": "2026-01-19",
+              "tier": 0,
+              "today": false,
+              "blank": false,
+              "tip": "1月19日 月 · プレイなし"
+            },
+            {
+              "date": "2026-01-20",
+              "tier": 5,
+              "today": false,
+              "blank": false,
+              "tip": "1月20日 火 · 3.6h"
+            },
+            {
+              "date": "2026-01-21",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "1月21日 水 · 3.2h"
+            },
+            {
+              "date": "2026-01-22",
+              "tier": 0,
+              "today": false,
+              "blank": false,
+              "tip": "1月22日 木 · プレイなし"
+            },
+            {
+              "date": "2026-01-23",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "1月23日 金 · 3.2h"
+            },
+            {
+              "date": "2026-01-24",
+              "tier": 5,
+              "today": false,
+              "blank": false,
+              "tip": "1月24日 土 · 3.8h"
+            },
+            {
+              "date": "2026-01-25",
+              "tier": 0,
+              "today": false,
+              "blank": false,
+              "tip": "1月25日 日 · プレイなし"
+            }
+          ]
+        },
+        {
+          "label": "",
+          "cells": [
+            {
+              "date": "2026-01-26",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "1月26日 月 · 2.2h"
+            },
+            {
+              "date": "2026-01-27",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "1月27日 火 · 2.4h"
+            },
+            {
+              "date": "2026-01-28",
+              "tier": 0,
+              "today": false,
+              "blank": false,
+              "tip": "1月28日 水 · プレイなし"
+            },
+            {
+              "date": "2026-01-29",
+              "tier": 3,
+              "today": false,
+              "blank": false,
+              "tip": "1月29日 木 · 1.2h"
+            },
+            {
+              "date": "2026-01-30",
+              "tier": 5,
+              "today": false,
+              "blank": false,
+              "tip": "1月30日 金 · 4.1h"
+            },
+            {
+              "date": "2026-01-31",
+              "tier": 0,
+              "today": false,
+              "blank": false,
+              "tip": "1月31日 土 · プレイなし"
+            },
+            {
+              "date": "2026-02-01",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "2月1日 日 · 2.6h"
+            }
+          ]
+        },
+        {
+          "label": "2月",
+          "cells": [
+            {
+              "date": "2026-02-02",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "2月2日 月 · 2.2h"
+            },
+            {
+              "date": "2026-02-03",
+              "tier": 3,
+              "today": false,
+              "blank": false,
+              "tip": "2月3日 火 · 1.1h"
+            },
+            {
+              "date": "2026-02-04",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "2月4日 水 · 2.4h"
+            },
+            {
+              "date": "2026-02-05",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "2月5日 木 · 2.1h"
+            },
+            {
+              "date": "2026-02-06",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "2月6日 金 · 3.3h"
+            },
+            {
+              "date": "2026-02-07",
+              "tier": 0,
+              "today": false,
+              "blank": false,
+              "tip": "2月7日 土 · プレイなし"
+            },
+            {
+              "date": "2026-02-08",
+              "tier": 3,
+              "today": false,
+              "blank": false,
+              "tip": "2月8日 日 · 1.9h"
+            }
+          ]
+        },
+        {
+          "label": "",
+          "cells": [
+            {
+              "date": "2026-02-09",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "2月9日 月 · 2.8h"
+            },
+            {
+              "date": "2026-02-10",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "2月10日 火 · 2.4h"
+            },
+            {
+              "date": "2026-02-11",
+              "tier": 5,
+              "today": false,
+              "blank": false,
+              "tip": "2月11日 水 · 6.2h"
+            },
+            {
+              "date": "2026-02-12",
+              "tier": 2,
+              "today": false,
+              "blank": false,
+              "tip": "2月12日 木 · 59m"
+            },
+            {
+              "date": "2026-02-13",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "2月13日 金 · 3h"
+            },
+            {
+              "date": "2026-02-14",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "2月14日 土 · 2.6h"
+            },
+            {
+              "date": "2026-02-15",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "2月15日 日 · 2.8h"
+            }
+          ]
+        },
+        {
+          "label": "",
+          "cells": [
+            {
+              "date": "2026-02-16",
+              "tier": 5,
+              "today": false,
+              "blank": false,
+              "tip": "2月16日 月 · 4.3h"
+            },
+            {
+              "date": "2026-02-17",
+              "tier": 2,
+              "today": false,
+              "blank": false,
+              "tip": "2月17日 火 · 41m"
+            },
+            {
+              "date": "2026-02-18",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "2月18日 水 · 3.3h"
+            },
+            {
+              "date": "2026-02-19",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "2月19日 木 · 2.5h"
+            },
+            {
+              "date": "2026-02-20",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "2月20日 金 · 3.1h"
+            },
+            {
+              "date": "2026-02-21",
+              "tier": 3,
+              "today": false,
+              "blank": false,
+              "tip": "2月21日 土 · 1.2h"
+            },
+            {
+              "date": "2026-02-22",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "2月22日 日 · 3h"
+            }
+          ]
+        },
+        {
+          "label": "",
+          "cells": [
+            {
+              "date": "2026-02-23",
+              "tier": 2,
+              "today": false,
+              "blank": false,
+              "tip": "2月23日 月 · 57m"
+            },
+            {
+              "date": "2026-02-24",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "2月24日 火 · 3h"
+            },
+            {
+              "date": "2026-02-25",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "2月25日 水 · 2.9h"
+            },
+            {
+              "date": "2026-02-26",
+              "tier": 2,
+              "today": false,
+              "blank": false,
+              "tip": "2月26日 木 · 43m"
+            },
+            {
+              "date": "2026-02-27",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "2月27日 金 · 2h"
+            },
+            {
+              "date": "2026-02-28",
+              "tier": 2,
+              "today": false,
+              "blank": false,
+              "tip": "2月28日 土 · 47m"
+            },
+            {
+              "date": "2026-03-01",
+              "tier": 3,
+              "today": false,
+              "blank": false,
+              "tip": "3月1日 日 · 1.3h"
+            }
+          ]
+        },
+        {
+          "label": "3月",
+          "cells": [
+            {
+              "date": "2026-03-02",
+              "tier": 0,
+              "today": false,
+              "blank": false,
+              "tip": "3月2日 月 · プレイなし"
+            },
+            {
+              "date": "2026-03-03",
+              "tier": 3,
+              "today": false,
+              "blank": false,
+              "tip": "3月3日 火 · 1.1h"
+            },
+            {
+              "date": "2026-03-04",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "3月4日 水 · 2.5h"
+            },
+            {
+              "date": "2026-03-05",
+              "tier": 3,
+              "today": false,
+              "blank": false,
+              "tip": "3月5日 木 · 1.5h"
+            },
+            {
+              "date": "2026-03-06",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "3月6日 金 · 3.5h"
+            },
+            {
+              "date": "2026-03-07",
+              "tier": 0,
+              "today": false,
+              "blank": false,
+              "tip": "3月7日 土 · プレイなし"
+            },
+            {
+              "date": "2026-03-08",
+              "tier": 0,
+              "today": false,
+              "blank": false,
+              "tip": "3月8日 日 · プレイなし"
+            }
+          ]
+        },
+        {
+          "label": "",
+          "cells": [
+            {
+              "date": "2026-03-09",
+              "tier": 0,
+              "today": false,
+              "blank": false,
+              "tip": "3月9日 月 · プレイなし"
+            },
+            {
+              "date": "2026-03-10",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "3月10日 火 · 3.5h"
+            },
+            {
+              "date": "2026-03-11",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "3月11日 水 · 3.5h"
+            },
+            {
+              "date": "2026-03-12",
+              "tier": 0,
+              "today": false,
+              "blank": false,
+              "tip": "3月12日 木 · プレイなし"
+            },
+            {
+              "date": "2026-03-13",
+              "tier": 0,
+              "today": false,
+              "blank": false,
+              "tip": "3月13日 金 · プレイなし"
+            },
+            {
+              "date": "2026-03-14",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "3月14日 土 · 3.3h"
+            },
+            {
+              "date": "2026-03-15",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "3月15日 日 · 2.5h"
+            }
+          ]
+        },
+        {
+          "label": "",
+          "cells": [
+            {
+              "date": "2026-03-16",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "3月16日 月 · 3.1h"
+            },
+            {
+              "date": "2026-03-17",
+              "tier": 0,
+              "today": false,
+              "blank": false,
+              "tip": "3月17日 火 · プレイなし"
+            },
+            {
+              "date": "2026-03-18",
+              "tier": 3,
+              "today": false,
+              "blank": false,
+              "tip": "3月18日 水 · 1.5h"
+            },
+            {
+              "date": "2026-03-19",
+              "tier": 5,
+              "today": false,
+              "blank": false,
+              "tip": "3月19日 木 · 4.8h"
+            },
+            {
+              "date": "2026-03-20",
+              "tier": 0,
+              "today": false,
+              "blank": false,
+              "tip": "3月20日 金 · プレイなし"
+            },
+            {
+              "date": "2026-03-21",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "3月21日 土 · 2.4h"
+            },
+            {
+              "date": "2026-03-22",
+              "tier": 0,
+              "today": false,
+              "blank": false,
+              "tip": "3月22日 日 · プレイなし"
+            }
+          ]
+        },
+        {
+          "label": "",
+          "cells": [
+            {
+              "date": "2026-03-23",
+              "tier": 0,
+              "today": false,
+              "blank": false,
+              "tip": "3月23日 月 · プレイなし"
+            },
+            {
+              "date": "2026-03-24",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "3月24日 火 · 2.8h"
+            },
+            {
+              "date": "2026-03-25",
+              "tier": 5,
+              "today": false,
+              "blank": false,
+              "tip": "3月25日 水 · 4.9h"
+            },
+            {
+              "date": "2026-03-26",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "3月26日 木 · 2.3h"
+            },
+            {
+              "date": "2026-03-27",
+              "tier": 0,
+              "today": false,
+              "blank": false,
+              "tip": "3月27日 金 · プレイなし"
+            },
+            {
+              "date": "2026-03-28",
+              "tier": 5,
+              "today": false,
+              "blank": false,
+              "tip": "3月28日 土 · 5.9h"
+            },
+            {
+              "date": "2026-03-29",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "3月29日 日 · 3.5h"
+            }
+          ]
+        },
+        {
+          "label": "",
+          "cells": [
+            {
+              "date": "2026-03-30",
+              "tier": 5,
+              "today": false,
+              "blank": false,
+              "tip": "3月30日 月 · 3.8h"
+            },
+            {
+              "date": "2026-03-31",
+              "tier": 3,
+              "today": false,
+              "blank": false,
+              "tip": "3月31日 火 · 1.3h"
+            },
+            {
+              "date": "2026-04-01",
+              "tier": 5,
+              "today": false,
+              "blank": false,
+              "tip": "4月1日 水 · 5.7h"
+            },
+            {
+              "date": "2026-04-02",
+              "tier": 0,
+              "today": false,
+              "blank": false,
+              "tip": "4月2日 木 · プレイなし"
+            },
+            {
+              "date": "2026-04-03",
+              "tier": 5,
+              "today": false,
+              "blank": false,
+              "tip": "4月3日 金 · 4.6h"
+            },
+            {
+              "date": "2026-04-04",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "4月4日 土 · 2.7h"
+            },
+            {
+              "date": "2026-04-05",
+              "tier": 5,
+              "today": false,
+              "blank": false,
+              "tip": "4月5日 日 · 5.3h"
+            }
+          ]
+        },
+        {
+          "label": "4月",
+          "cells": [
+            {
+              "date": "2026-04-06",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "4月6日 月 · 3h"
+            },
+            {
+              "date": "2026-04-07",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "4月7日 火 · 3.2h"
+            },
+            {
+              "date": "2026-04-08",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "4月8日 水 · 2.8h"
+            },
+            {
+              "date": "2026-04-09",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "4月9日 木 · 2.8h"
+            },
+            {
+              "date": "2026-04-10",
+              "tier": 0,
+              "today": false,
+              "blank": false,
+              "tip": "4月10日 金 · プレイなし"
+            },
+            {
+              "date": "2026-04-11",
+              "tier": 0,
+              "today": false,
+              "blank": false,
+              "tip": "4月11日 土 · プレイなし"
+            },
+            {
+              "date": "2026-04-12",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "4月12日 日 · 2.3h"
+            }
+          ]
+        },
+        {
+          "label": "",
+          "cells": [
+            {
+              "date": "2026-04-13",
+              "tier": 3,
+              "today": false,
+              "blank": false,
+              "tip": "4月13日 月 · 1.2h"
+            },
+            {
+              "date": "2026-04-14",
+              "tier": 5,
+              "today": false,
+              "blank": false,
+              "tip": "4月14日 火 · 4.7h"
+            },
+            {
+              "date": "2026-04-15",
+              "tier": 5,
+              "today": false,
+              "blank": false,
+              "tip": "4月15日 水 · 4.4h"
+            },
+            {
+              "date": "2026-04-16",
+              "tier": 0,
+              "today": false,
+              "blank": false,
+              "tip": "4月16日 木 · プレイなし"
+            },
+            {
+              "date": "2026-04-17",
+              "tier": 3,
+              "today": false,
+              "blank": false,
+              "tip": "4月17日 金 · 1.4h"
+            },
+            {
+              "date": "2026-04-18",
+              "tier": 0,
+              "today": false,
+              "blank": false,
+              "tip": "4月18日 土 · プレイなし"
+            },
+            {
+              "date": "2026-04-19",
+              "tier": 5,
+              "today": false,
+              "blank": false,
+              "tip": "4月19日 日 · 5.8h"
+            }
+          ]
+        },
+        {
+          "label": "",
+          "cells": [
+            {
+              "date": "2026-04-20",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "4月20日 月 · 2.2h"
+            },
+            {
+              "date": "2026-04-21",
+              "tier": 0,
+              "today": false,
+              "blank": false,
+              "tip": "4月21日 火 · プレイなし"
+            },
+            {
+              "date": "2026-04-22",
+              "tier": 0,
+              "today": false,
+              "blank": false,
+              "tip": "4月22日 水 · プレイなし"
+            },
+            {
+              "date": "2026-04-23",
+              "tier": 0,
+              "today": false,
+              "blank": false,
+              "tip": "4月23日 木 · プレイなし"
+            },
+            {
+              "date": "2026-04-24",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "4月24日 金 · 3.1h"
+            },
+            {
+              "date": "2026-04-25",
+              "tier": 0,
+              "today": false,
+              "blank": false,
+              "tip": "4月25日 土 · プレイなし"
+            },
+            {
+              "date": "2026-04-26",
+              "tier": 0,
+              "today": false,
+              "blank": false,
+              "tip": "4月26日 日 · プレイなし"
+            }
+          ]
+        },
+        {
+          "label": "",
+          "cells": [
+            {
+              "date": "2026-04-27",
+              "tier": 3,
+              "today": false,
+              "blank": false,
+              "tip": "4月27日 月 · 1.1h"
+            },
+            {
+              "date": "2026-04-28",
+              "tier": 0,
+              "today": false,
+              "blank": false,
+              "tip": "4月28日 火 · プレイなし"
+            },
+            {
+              "date": "2026-04-29",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "4月29日 水 · 2.6h"
+            },
+            {
+              "date": "2026-04-30",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "4月30日 木 · 2.6h"
+            },
+            {
+              "date": "2026-05-01",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "5月1日 金 · 2.9h"
+            },
+            {
+              "date": "2026-05-02",
+              "tier": 0,
+              "today": false,
+              "blank": false,
+              "tip": "5月2日 土 · プレイなし"
+            },
+            {
+              "date": "2026-05-03",
+              "tier": 3,
+              "today": false,
+              "blank": false,
+              "tip": "5月3日 日 · 1.3h"
+            }
+          ]
+        },
+        {
+          "label": "5月",
+          "cells": [
+            {
+              "date": "2026-05-04",
+              "tier": 2,
+              "today": false,
+              "blank": false,
+              "tip": "5月4日 月 · 44m"
+            },
+            {
+              "date": "2026-05-05",
+              "tier": 5,
+              "today": false,
+              "blank": false,
+              "tip": "5月5日 火 · 4.8h"
+            },
+            {
+              "date": "2026-05-06",
+              "tier": 3,
+              "today": false,
+              "blank": false,
+              "tip": "5月6日 水 · 1.6h"
+            },
+            {
+              "date": "2026-05-07",
+              "tier": 3,
+              "today": false,
+              "blank": false,
+              "tip": "5月7日 木 · 1.8h"
+            },
+            {
+              "date": "2026-05-08",
+              "tier": 0,
+              "today": false,
+              "blank": false,
+              "tip": "5月8日 金 · プレイなし"
+            },
+            {
+              "date": "2026-05-09",
+              "tier": 0,
+              "today": false,
+              "blank": false,
+              "tip": "5月9日 土 · プレイなし"
+            },
+            {
+              "date": "2026-05-10",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "5月10日 日 · 3h"
+            }
+          ]
+        },
+        {
+          "label": "",
+          "cells": [
+            {
+              "date": "2026-05-11",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "5月11日 月 · 2h"
+            },
+            {
+              "date": "2026-05-12",
+              "tier": 0,
+              "today": false,
+              "blank": false,
+              "tip": "5月12日 火 · プレイなし"
+            },
+            {
+              "date": "2026-05-13",
+              "tier": 0,
+              "today": false,
+              "blank": false,
+              "tip": "5月13日 水 · プレイなし"
+            },
+            {
+              "date": "2026-05-14",
+              "tier": 5,
+              "today": false,
+              "blank": false,
+              "tip": "5月14日 木 · 4.9h"
+            },
+            {
+              "date": "2026-05-15",
+              "tier": 0,
+              "today": false,
+              "blank": false,
+              "tip": "5月15日 金 · プレイなし"
+            },
+            {
+              "date": "2026-05-16",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "5月16日 土 · 2.9h"
+            },
+            {
+              "date": "2026-05-17",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "5月17日 日 · 2.9h"
+            }
+          ]
+        },
+        {
+          "label": "",
+          "cells": [
+            {
+              "date": "2026-05-18",
+              "tier": 5,
+              "today": false,
+              "blank": false,
+              "tip": "5月18日 月 · 3.7h"
+            },
+            {
+              "date": "2026-05-19",
+              "tier": 0,
+              "today": false,
+              "blank": false,
+              "tip": "5月19日 火 · プレイなし"
+            },
+            {
+              "date": "2026-05-20",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "5月20日 水 · 3.3h"
+            },
+            {
+              "date": "2026-05-21",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "5月21日 木 · 2.3h"
+            },
+            {
+              "date": "2026-05-22",
+              "tier": 0,
+              "today": false,
+              "blank": false,
+              "tip": "5月22日 金 · プレイなし"
+            },
+            {
+              "date": "2026-05-23",
+              "tier": 3,
+              "today": false,
+              "blank": false,
+              "tip": "5月23日 土 · 1.2h"
+            },
+            {
+              "date": "2026-05-24",
+              "tier": 0,
+              "today": false,
+              "blank": false,
+              "tip": "5月24日 日 · プレイなし"
+            }
+          ]
+        },
+        {
+          "label": "",
+          "cells": [
+            {
+              "date": "2026-05-25",
+              "tier": 2,
+              "today": false,
+              "blank": false,
+              "tip": "5月25日 月 · 44m"
+            },
+            {
+              "date": "2026-05-26",
+              "tier": 0,
+              "today": false,
+              "blank": false,
+              "tip": "5月26日 火 · プレイなし"
+            },
+            {
+              "date": "2026-05-27",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "5月27日 水 · 2.4h"
+            },
+            {
+              "date": "2026-05-28",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "5月28日 木 · 2.5h"
+            },
+            {
+              "date": "2026-05-29",
+              "tier": 3,
+              "today": false,
+              "blank": false,
+              "tip": "5月29日 金 · 1.8h"
+            },
+            {
+              "date": "2026-05-30",
+              "tier": 0,
+              "today": false,
+              "blank": false,
+              "tip": "5月30日 土 · プレイなし"
+            },
+            {
+              "date": "2026-05-31",
+              "tier": 5,
+              "today": false,
+              "blank": false,
+              "tip": "5月31日 日 · 4.1h"
+            }
+          ]
+        },
+        {
+          "label": "6月",
+          "cells": [
+            {
+              "date": "2026-06-01",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "6月1日 月 · 2.5h"
+            },
+            {
+              "date": "2026-06-02",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "6月2日 火 · 2.5h"
+            },
+            {
+              "date": "2026-06-03",
+              "tier": 1,
+              "today": false,
+              "blank": false,
+              "tip": "6月3日 水 · 15m"
+            },
+            {
+              "date": "2026-06-04",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "6月4日 木 · 2.9h"
+            },
+            {
+              "date": "2026-06-05",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "6月5日 金 · 3.1h"
+            },
+            {
+              "date": "2026-06-06",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "6月6日 土 · 2.5h"
+            },
+            {
+              "date": "2026-06-07",
+              "tier": 1,
+              "today": false,
+              "blank": false,
+              "tip": "6月7日 日 · 17m"
+            }
+          ]
+        },
+        {
+          "label": "",
+          "cells": [
+            {
+              "date": "2026-06-08",
+              "tier": 3,
+              "today": false,
+              "blank": false,
+              "tip": "6月8日 月 · 1.1h"
+            },
+            {
+              "date": "2026-06-09",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "6月9日 火 · 2.4h"
+            },
+            {
+              "date": "2026-06-10",
+              "tier": 3,
+              "today": false,
+              "blank": false,
+              "tip": "6月10日 水 · 2h"
+            },
+            {
+              "date": "2026-06-11",
+              "tier": 5,
+              "today": false,
+              "blank": false,
+              "tip": "6月11日 木 · 3.5h"
+            },
+            {
+              "date": "2026-06-12",
+              "tier": 0,
+              "today": false,
+              "blank": false,
+              "tip": "6月12日 金 · プレイなし"
+            },
+            {
+              "date": "2026-06-13",
+              "tier": 0,
+              "today": false,
+              "blank": false,
+              "tip": "6月13日 土 · プレイなし"
+            },
+            {
+              "date": "2026-06-14",
+              "tier": 3,
+              "today": false,
+              "blank": false,
+              "tip": "6月14日 日 · 1.3h"
+            }
+          ]
+        },
+        {
+          "label": "",
+          "cells": [
+            {
+              "date": "2026-06-15",
+              "tier": 3,
+              "today": false,
+              "blank": false,
+              "tip": "6月15日 月 · 1.1h"
+            },
+            {
+              "date": "2026-06-16",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "6月16日 火 · 2.3h"
+            },
+            {
+              "date": "2026-06-17",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "6月17日 水 · 3.5h"
+            },
+            {
+              "date": "2026-06-18",
+              "tier": 0,
+              "today": false,
+              "blank": false,
+              "tip": "6月18日 木 · プレイなし"
+            },
+            {
+              "date": "2026-06-19",
+              "tier": 5,
+              "today": false,
+              "blank": false,
+              "tip": "6月19日 金 · 6.9h"
+            },
+            {
+              "date": "2026-06-20",
+              "tier": 1,
+              "today": false,
+              "blank": false,
+              "tip": "6月20日 土 · 17m"
+            },
+            {
+              "date": "2026-06-21",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "6月21日 日 · 2.8h"
+            }
+          ]
+        },
+        {
+          "label": "",
+          "cells": [
+            {
+              "date": "2026-06-22",
+              "tier": 3,
+              "today": false,
+              "blank": false,
+              "tip": "6月22日 月 · 1.2h"
+            },
+            {
+              "date": "2026-06-23",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "6月23日 火 · 2.8h"
+            },
+            {
+              "date": "2026-06-24",
+              "tier": 3,
+              "today": false,
+              "blank": false,
+              "tip": "6月24日 水 · 1.4h"
+            },
+            {
+              "date": "2026-06-25",
+              "tier": 1,
+              "today": false,
+              "blank": false,
+              "tip": "6月25日 木 · 20m"
+            },
+            {
+              "date": "2026-06-26",
+              "tier": 0,
+              "today": false,
+              "blank": false,
+              "tip": "6月26日 金 · プレイなし"
+            },
+            {
+              "date": "2026-06-27",
+              "tier": 3,
+              "today": false,
+              "blank": false,
+              "tip": "6月27日 土 · 1.8h"
+            },
+            {
+              "date": "2026-06-28",
+              "tier": 5,
+              "today": false,
+              "blank": false,
+              "tip": "6月28日 日 · 6h"
+            }
+          ]
+        },
+        {
+          "label": "",
+          "cells": [
+            {
+              "date": "2026-06-29",
+              "tier": 5,
+              "today": false,
+              "blank": false,
+              "tip": "6月29日 月 · 4.6h"
+            },
+            {
+              "date": "2026-06-30",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "6月30日 火 · 2.3h"
+            },
+            {
+              "date": "2026-07-01",
+              "tier": 0,
+              "today": false,
+              "blank": false,
+              "tip": "7月1日 水 · プレイなし"
+            },
+            {
+              "date": "2026-07-02",
+              "tier": 5,
+              "today": false,
+              "blank": false,
+              "tip": "7月2日 木 · 4.2h"
+            },
+            {
+              "date": "2026-07-03",
+              "tier": 3,
+              "today": false,
+              "blank": false,
+              "tip": "7月3日 金 · 1h"
+            },
+            {
+              "date": "2026-07-04",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "7月4日 土 · 3.2h"
+            },
+            {
+              "date": "2026-07-05",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "7月5日 日 · 3h"
+            }
+          ]
+        },
+        {
+          "label": "7月",
+          "cells": [
+            {
+              "date": "2026-07-06",
+              "tier": 5,
+              "today": false,
+              "blank": false,
+              "tip": "7月6日 月 · 6.2h"
+            },
+            {
+              "date": "2026-07-07",
+              "tier": 5,
+              "today": false,
+              "blank": false,
+              "tip": "7月7日 火 · 4.5h"
+            },
+            {
+              "date": "2026-07-08",
+              "tier": 5,
+              "today": false,
+              "blank": false,
+              "tip": "7月8日 水 · 3.6h"
+            },
+            {
+              "date": "2026-07-09",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "7月9日 木 · 3.3h"
+            },
+            {
+              "date": "2026-07-10",
+              "tier": 5,
+              "today": false,
+              "blank": false,
+              "tip": "7月10日 金 · 3.7h"
+            },
+            {
+              "date": "2026-07-11",
+              "tier": 3,
+              "today": false,
+              "blank": false,
+              "tip": "7月11日 土 · 1.4h"
+            },
+            {
+              "date": "2026-07-12",
+              "tier": 5,
+              "today": false,
+              "blank": false,
+              "tip": "7月12日 日 · 6.1h"
+            }
+          ]
+        },
+        {
+          "label": "",
+          "cells": [
+            {
+              "date": "2026-07-13",
+              "tier": 5,
+              "today": false,
+              "blank": false,
+              "tip": "7月13日 月 · 3.9h"
+            },
+            {
+              "date": "2026-07-14",
+              "tier": 3,
+              "today": false,
+              "blank": false,
+              "tip": "7月14日 火 · 1.1h"
+            },
+            {
+              "date": "2026-07-15",
+              "tier": 2,
+              "today": false,
+              "blank": false,
+              "tip": "7月15日 水 · 54m"
+            },
+            {
+              "date": "2026-07-16",
+              "tier": 5,
+              "today": false,
+              "blank": false,
+              "tip": "7月16日 木 · 4h"
+            },
+            {
+              "date": "2026-07-17",
+              "tier": 0,
+              "today": false,
+              "blank": false,
+              "tip": "7月17日 金 · プレイなし"
+            },
+            {
+              "date": "2026-07-18",
+              "tier": 5,
+              "today": false,
+              "blank": false,
+              "tip": "7月18日 土 · 4.7h"
+            },
+            {
+              "date": "2026-07-19",
+              "tier": 3,
+              "today": false,
+              "blank": false,
+              "tip": "7月19日 日 · 1.7h"
+            }
+          ]
+        },
+        {
+          "label": "",
+          "cells": [
+            {
+              "date": "2026-07-20",
+              "tier": 1,
+              "today": false,
+              "blank": false,
+              "tip": "7月20日 月 · 12m"
+            },
+            {
+              "date": "2026-07-21",
+              "tier": 3,
+              "today": false,
+              "blank": false,
+              "tip": "7月21日 火 · 1.2h"
+            },
+            {
+              "date": "2026-07-22",
+              "tier": 3,
+              "today": false,
+              "blank": false,
+              "tip": "7月22日 水 · 2h"
+            },
+            {
+              "date": "2026-07-23",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "7月23日 木 · 2.8h"
+            },
+            {
+              "date": "2026-07-24",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "7月24日 金 · 2.3h"
+            },
+            {
+              "date": "2026-07-25",
+              "tier": 1,
+              "today": false,
+              "blank": false,
+              "tip": "7月25日 土 · 14m"
+            },
+            {
+              "date": "2026-07-26",
+              "tier": 0,
+              "today": false,
+              "blank": false,
+              "tip": "7月26日 日 · プレイなし"
+            }
+          ]
+        },
+        {
+          "label": "",
+          "cells": [
+            {
+              "date": "2026-07-27",
+              "tier": 3,
+              "today": false,
+              "blank": false,
+              "tip": "7月27日 月 · 1.8h"
+            },
+            {
+              "date": "2026-07-28",
+              "tier": 3,
+              "today": false,
+              "blank": false,
+              "tip": "7月28日 火 · 1.8h"
+            },
+            {
+              "date": "2026-07-29",
+              "tier": 0,
+              "today": false,
+              "blank": false,
+              "tip": "7月29日 水 · プレイなし"
+            },
+            {
+              "date": "2026-07-30",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "7月30日 木 · 2.8h"
+            },
+            {
+              "date": "2026-07-31",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "7月31日 金 · 2.8h"
+            },
+            {
+              "date": "2026-08-01",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "8月1日 土 · 3h"
+            },
+            {
+              "date": "2026-08-02",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "8月2日 日 · 2.2h"
+            }
+          ]
+        },
+        {
+          "label": "8月",
+          "cells": [
+            {
+              "date": "2026-08-03",
+              "tier": 1,
+              "today": false,
+              "blank": false,
+              "tip": "8月3日 月 · 19m"
+            },
+            {
+              "date": "2026-08-04",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "8月4日 火 · 3.1h"
+            },
+            {
+              "date": "2026-08-05",
+              "tier": 0,
+              "today": false,
+              "blank": false,
+              "tip": "8月5日 水 · プレイなし"
+            },
+            {
+              "date": "2026-08-06",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "8月6日 木 · 2.5h"
+            },
+            {
+              "date": "2026-08-07",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "8月7日 金 · 2.2h"
+            },
+            {
+              "date": "2026-08-08",
+              "tier": 0,
+              "today": false,
+              "blank": false,
+              "tip": "8月8日 土 · プレイなし"
+            },
+            {
+              "date": "2026-08-09",
+              "tier": 5,
+              "today": false,
+              "blank": false,
+              "tip": "8月9日 日 · 3.8h"
+            }
+          ]
+        },
+        {
+          "label": "",
+          "cells": [
+            {
+              "date": "2026-08-10",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "8月10日 月 · 3.3h"
+            },
+            {
+              "date": "2026-08-11",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "8月11日 火 · 3h"
+            },
+            {
+              "date": "2026-08-12",
+              "tier": 0,
+              "today": false,
+              "blank": false,
+              "tip": "8月12日 水 · プレイなし"
+            },
+            {
+              "date": "2026-08-13",
+              "tier": 0,
+              "today": false,
+              "blank": false,
+              "tip": "8月13日 木 · プレイなし"
+            },
+            {
+              "date": "2026-08-14",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "8月14日 金 · 3.2h"
+            },
+            {
+              "date": "2026-08-15",
+              "tier": 5,
+              "today": false,
+              "blank": false,
+              "tip": "8月15日 土 · 4.6h"
+            },
+            {
+              "date": "2026-08-16",
+              "tier": 0,
+              "today": false,
+              "blank": false,
+              "tip": "8月16日 日 · プレイなし"
+            }
+          ]
+        },
+        {
+          "label": "",
+          "cells": [
+            {
+              "date": "2026-08-17",
+              "tier": 5,
+              "today": false,
+              "blank": false,
+              "tip": "8月17日 月 · 3.7h"
+            },
+            {
+              "date": "2026-08-18",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "8月18日 火 · 2.7h"
+            },
+            {
+              "date": "2026-08-19",
+              "tier": 0,
+              "today": false,
+              "blank": false,
+              "tip": "8月19日 水 · プレイなし"
+            },
+            {
+              "date": "2026-08-20",
+              "tier": 1,
+              "today": false,
+              "blank": false,
+              "tip": "8月20日 木 · 21m"
+            },
+            {
+              "date": "2026-08-21",
+              "tier": 0,
+              "today": false,
+              "blank": false,
+              "tip": "8月21日 金 · プレイなし"
+            },
+            {
+              "date": "2026-08-22",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "8月22日 土 · 3.3h"
+            },
+            {
+              "date": "2026-08-23",
+              "tier": 5,
+              "today": false,
+              "blank": false,
+              "tip": "8月23日 日 · 3.5h"
+            }
+          ]
+        },
+        {
+          "label": "",
+          "cells": [
+            {
+              "date": "2026-08-24",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "8月24日 月 · 2.9h"
+            },
+            {
+              "date": "2026-08-25",
+              "tier": 3,
+              "today": false,
+              "blank": false,
+              "tip": "8月25日 火 · 1.9h"
+            },
+            {
+              "date": "2026-08-26",
+              "tier": 0,
+              "today": false,
+              "blank": false,
+              "tip": "8月26日 水 · プレイなし"
+            },
+            {
+              "date": "2026-08-27",
+              "tier": 0,
+              "today": false,
+              "blank": false,
+              "tip": "8月27日 木 · プレイなし"
+            },
+            {
+              "date": "2026-08-28",
+              "tier": 0,
+              "today": false,
+              "blank": false,
+              "tip": "8月28日 金 · プレイなし"
+            },
+            {
+              "date": "2026-08-29",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "8月29日 土 · 2.8h"
+            },
+            {
+              "date": "2026-08-30",
+              "tier": 0,
+              "today": false,
+              "blank": false,
+              "tip": "8月30日 日 · プレイなし"
+            }
+          ]
+        },
+        {
+          "label": "",
+          "cells": [
+            {
+              "date": "2026-08-31",
+              "tier": 0,
+              "today": false,
+              "blank": false,
+              "tip": "8月31日 月 · プレイなし"
+            },
+            {
+              "date": "2026-09-01",
+              "tier": 1,
+              "today": false,
+              "blank": false,
+              "tip": "9月1日 火 · 17m"
+            },
+            {
+              "date": "2026-09-02",
+              "tier": 5,
+              "today": false,
+              "blank": false,
+              "tip": "9月2日 水 · 5.3h"
+            },
+            {
+              "date": "2026-09-03",
+              "tier": 1,
+              "today": false,
+              "blank": false,
+              "tip": "9月3日 木 · 19m"
+            },
+            {
+              "date": "2026-09-04",
+              "tier": 3,
+              "today": false,
+              "blank": false,
+              "tip": "9月4日 金 · 1.8h"
+            },
+            {
+              "date": "2026-09-05",
+              "tier": 5,
+              "today": false,
+              "blank": false,
+              "tip": "9月5日 土 · 4.2h"
+            },
+            {
+              "date": "2026-09-06",
+              "tier": 5,
+              "today": false,
+              "blank": false,
+              "tip": "9月6日 日 · 5.3h"
+            }
+          ]
+        },
+        {
+          "label": "9月",
+          "cells": [
+            {
+              "date": "2026-09-07",
+              "tier": 5,
+              "today": false,
+              "blank": false,
+              "tip": "9月7日 月 · 6.3h"
+            },
+            {
+              "date": "2026-09-08",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "9月8日 火 · 3h"
+            },
+            {
+              "date": "2026-09-09",
+              "tier": 3,
+              "today": false,
+              "blank": false,
+              "tip": "9月9日 水 · 1.4h"
+            },
+            {
+              "date": "2026-09-10",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "9月10日 木 · 3.5h"
+            },
+            {
+              "date": "2026-09-11",
+              "tier": 1,
+              "today": false,
+              "blank": false,
+              "tip": "9月11日 金 · 17m"
+            },
+            {
+              "date": "2026-09-12",
+              "tier": 5,
+              "today": false,
+              "blank": false,
+              "tip": "9月12日 土 · 5.1h"
+            },
+            {
+              "date": "2026-09-13",
+              "tier": 1,
+              "today": false,
+              "blank": false,
+              "tip": "9月13日 日 · 23m"
+            }
+          ]
+        },
+        {
+          "label": "",
+          "cells": [
+            {
+              "date": "2026-09-14",
+              "tier": 3,
+              "today": false,
+              "blank": false,
+              "tip": "9月14日 月 · 1h"
+            },
+            {
+              "date": "2026-09-15",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "9月15日 火 · 2.5h"
+            },
+            {
+              "date": "2026-09-16",
+              "tier": 0,
+              "today": false,
+              "blank": false,
+              "tip": "9月16日 水 · プレイなし"
+            },
+            {
+              "date": "2026-09-17",
+              "tier": 0,
+              "today": false,
+              "blank": false,
+              "tip": "9月17日 木 · プレイなし"
+            },
+            {
+              "date": "2026-09-18",
+              "tier": 1,
+              "today": false,
+              "blank": false,
+              "tip": "9月18日 金 · 24m"
+            },
+            {
+              "date": "2026-09-19",
+              "tier": 0,
+              "today": false,
+              "blank": false,
+              "tip": "9月19日 土 · プレイなし"
+            },
+            {
+              "date": "2026-09-20",
+              "tier": 5,
+              "today": false,
+              "blank": false,
+              "tip": "9月20日 日 · 4.6h"
+            }
+          ]
+        },
+        {
+          "label": "",
+          "cells": [
+            {
+              "date": "2026-09-21",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "9月21日 月 · 2.2h"
+            },
+            {
+              "date": "2026-09-22",
+              "tier": 3,
+              "today": false,
+              "blank": false,
+              "tip": "9月22日 火 · 1h"
+            },
+            {
+              "date": "2026-09-23",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "9月23日 水 · 3h"
+            },
+            {
+              "date": "2026-09-24",
+              "tier": 4,
+              "today": false,
+              "blank": false,
+              "tip": "9月24日 木 · 3.3h"
+            },
+            {
+              "date": "2026-09-25",
+              "tier": 3,
+              "today": false,
+              "blank": false,
+              "tip": "9月25日 金 · 1.6h"
+            },
+            {
+              "date": "2026-09-26",
+              "tier": 0,
+              "today": true,
+              "blank": false,
+              "tip": "9月26日 土 · プレイなし"
+            },
+            {
+              "date": "2026-09-27",
+              "tier": 0,
+              "today": false,
+              "blank": true,
+              "tip": ""
+            }
+          ]
+        }
+      ],
+      "legend_min": "なし",
+      "legend_max": "3.5h以上",
+      "caption": "1 日につき 1 マスで、週は左から右に並びます。明るいほど長くプレイした日です。"
+    },
+    "running": {
+      "key": {
+        "value": "+55%",
+        "label": "昨年比"
+      },
+      "note": "ここまで552h、昨年の同じ日付より195.6h先行しています。",
+      "foot": "線は 今年 にプレイしたすべての時間の合計です。 破線は昨年の同じ日付です。",
+      "points": [
+        {
+          "x": 0.0,
+          "y": 0.00490840942518126
+        },
+        {
+          "x": 0.011194029850746268,
+          "y": 0.019791787975115768
+        },
+        {
+          "x": 0.022388059701492536,
+          "y": 0.036423445921951396
+        },
+        {
+          "x": 0.033582089552238806,
+          "y": 0.039457055730718955
+        },
+        {
+          "x": 0.04477611940298507,
+          "y": 0.0549442807828726
+        },
+        {
+          "x": 0.055970149253731345,
+          "y": 0.07221429074633988
+        },
+        {
+          "x": 0.06716417910447761,
+          "y": 0.08109946070756431
+        },
+        {
+          "x": 0.07835820895522388,
+          "y": 0.09293485215105936
+        },
+        {
+          "x": 0.08955223880597014,
+          "y": 0.10495427300475454
+        },
+        {
+          "x": 0.10074626865671642,
+          "y": 0.11284165850755021
+        },
+        {
+          "x": 0.11194029850746269,
+          "y": 0.12200287258407481
+        },
+        {
+          "x": 0.12313432835820895,
+          "y": 0.1321331165236844
+        },
+        {
+          "x": 0.13432835820895522,
+          "y": 0.14543211687017724
+        },
+        {
+          "x": 0.1455223880597015,
+          "y": 0.15351503362131055
+        },
+        {
+          "x": 0.15671641791044777,
+          "y": 0.17001154497003046
+        },
+        {
+          "x": 0.16791044776119404,
+          "y": 0.18461025302606165
+        },
+        {
+          "x": 0.1791044776119403,
+          "y": 0.19901342983375525
+        },
+        {
+          "x": 0.19029850746268656,
+          "y": 0.210762557491219
+        },
+        {
+          "x": 0.20149253731343283,
+          "y": 0.22269859001841721
+        },
+        {
+          "x": 0.2126865671641791,
+          "y": 0.23247227697576409
+        },
+        {
+          "x": 0.22388059701492538,
+          "y": 0.2360205940411851
+        },
+        {
+          "x": 0.23507462686567165,
+          "y": 0.24475624010662192
+        },
+        {
+          "x": 0.2462686567164179,
+          "y": 0.25078320329067577
+        },
+        {
+          "x": 0.2574626865671642,
+          "y": 0.26278249592763037
+        },
+        {
+          "x": 0.26865671641791045,
+          "y": 0.2684759058056965
+        },
+        {
+          "x": 0.2798507462686567,
+          "y": 0.27818345719375276
+        },
+        {
+          "x": 0.291044776119403,
+          "y": 0.2890239396383535
+        },
+        {
+          "x": 0.30223880597014924,
+          "y": 0.29317610320599363
+        },
+        {
+          "x": 0.31343283582089554,
+          "y": 0.3103713512215671
+        },
+        {
+          "x": 0.3246268656716418,
+          "y": 0.32650555466895553
+        },
+        {
+          "x": 0.3358208955223881,
+          "y": 0.34528805634750503
+        },
+        {
+          "x": 0.34701492537313433,
+          "y": 0.35772441883368483
+        },
+        {
+          "x": 0.3582089552238806,
+          "y": 0.3775248331874037
+        },
+        {
+          "x": 0.3694029850746269,
+          "y": 0.3871432453298943
+        },
+        {
+          "x": 0.3805970149253731,
+          "y": 0.3931702085139481
+        },
+        {
+          "x": 0.3917910447761194,
+          "y": 0.408850089354905
+        },
+        {
+          "x": 0.40298507462686567,
+          "y": 0.4213008291387567
+        },
+        {
+          "x": 0.4141791044776119,
+          "y": 0.42516832221249357
+        },
+        {
+          "x": 0.4253731343283582,
+          "y": 0.4305540579203814
+        },
+        {
+          "x": 0.43656716417910446,
+          "y": 0.43250361948468885
+        },
+        {
+          "x": 0.44776119402985076,
+          "y": 0.44647547736222587
+        },
+        {
+          "x": 0.458955223880597,
+          "y": 0.450009417129975
+        },
+        {
+          "x": 0.4701492537313433,
+          "y": 0.46423431544653715
+        },
+        {
+          "x": 0.48134328358208955,
+          "y": 0.46936413525586546
+        },
+        {
+          "x": 0.4925373134328358,
+          "y": 0.4728865731854771
+        },
+        {
+          "x": 0.503731343283582,
+          "y": 0.4863696029421701
+        },
+        {
+          "x": 0.5149253731343284,
+          "y": 0.49771041534575233
+        },
+        {
+          "x": 0.5261194029850746,
+          "y": 0.5074409704100835
+        },
+        {
+          "x": 0.5373134328358209,
+          "y": 0.5107247451983419
+        },
+        {
+          "x": 0.5485074626865671,
+          "y": 0.5192303545010286
+        },
+        {
+          "x": 0.5597014925373134,
+          "y": 0.5293232174666913
+        },
+        {
+          "x": 0.5708955223880597,
+          "y": 0.538378039540444
+        },
+        {
+          "x": 0.582089552238806,
+          "y": 0.5530486340848346
+        },
+        {
+          "x": 0.5932835820895522,
+          "y": 0.5596391873376263
+        },
+        {
+          "x": 0.6044776119402985,
+          "y": 0.5692000902894293
+        },
+        {
+          "x": 0.6156716417910447,
+          "y": 0.5732027299612819
+        },
+        {
+          "x": 0.6268656716417911,
+          "y": 0.583146069031157
+        },
+        {
+          "x": 0.6380597014925373,
+          "y": 0.6002981851537149
+        },
+        {
+          "x": 0.6492537313432836,
+          "y": 0.6096233004236989
+        },
+        {
+          "x": 0.6604477611940298,
+          "y": 0.6132463794370137
+        },
+        {
+          "x": 0.6716417910447762,
+          "y": 0.6353845423921809
+        },
+        {
+          "x": 0.6828358208955224,
+          "y": 0.6444824963589493
+        },
+        {
+          "x": 0.6940298507462687,
+          "y": 0.665700512263116
+        },
+        {
+          "x": 0.7052238805970149,
+          "y": 0.6854606701833537
+        },
+        {
+          "x": 0.7164179104477612,
+          "y": 0.7048010110115722
+        },
+        {
+          "x": 0.7276119402985075,
+          "y": 0.7149830132228006
+        },
+        {
+          "x": 0.7388059701492538,
+          "y": 0.7300820512378133
+        },
+        {
+          "x": 0.75,
+          "y": 0.7353125121308448
+        },
+        {
+          "x": 0.7611940298507462,
+          "y": 0.7476424826142528
+        },
+        {
+          "x": 0.7723880597014925,
+          "y": 0.7510987849745737
+        },
+        {
+          "x": 0.7835820895522388,
+          "y": 0.7591328189136226
+        },
+        {
+          "x": 0.7947761194029851,
+          "y": 0.7728918927856158
+        },
+        {
+          "x": 0.8059701492537313,
+          "y": 0.7787722075334165
+        },
+        {
+          "x": 0.8171641791044776,
+          "y": 0.786757358660381
+        },
+        {
+          "x": 0.8283582089552238,
+          "y": 0.8042372771698577
+        },
+        {
+          "x": 0.8395522388059702,
+          "y": 0.8097351557995862
+        },
+        {
+          "x": 0.8507462686567164,
+          "y": 0.8241584608240204
+        },
+        {
+          "x": 0.8619402985074627,
+          "y": 0.8294090499337926
+        },
+        {
+          "x": 0.8731343283582089,
+          "y": 0.8411668039698594
+        },
+        {
+          "x": 0.8843283582089553,
+          "y": 0.8495746476483773
+        },
+        {
+          "x": 0.8955223880597015,
+          "y": 0.8543191558800991
+        },
+        {
+          "x": 0.9067164179104478,
+          "y": 0.8548166103795464
+        },
+        {
+          "x": 0.917910447761194,
+          "y": 0.8675865261717138
+        },
+        {
+          "x": 0.9291044776119403,
+          "y": 0.895004032831997
+        },
+        {
+          "x": 0.9402985074626866,
+          "y": 0.908570450915187
+        },
+        {
+          "x": 0.9514925373134329,
+          "y": 0.9184246507394963
+        },
+        {
+          "x": 0.9626865671641791,
+          "y": 0.9245033721951689
+        },
+        {
+          "x": 0.9738805970149254,
+          "y": 0.9251906070238849
+        },
+        {
+          "x": 0.9850746268656716,
+          "y": 0.9387110177545248
+        },
+        {
+          "x": 0.996268656716418,
+          "y": 0.9523809523809522
+        },
+        {
+          "x": 1.0,
+          "y": 0.9523809523809522
+        }
+      ],
+      "last_year": [
+        {
+          "x": 0.0,
+          "y": 0.002291741248898339
+        },
+        {
+          "x": 0.011194029850746268,
+          "y": 0.014869001252262624
+        },
+        {
+          "x": 0.022388059701492536,
+          "y": 0.01699971676723586
+        },
+        {
+          "x": 0.033582089552238806,
+          "y": 0.024337889498965547
+        },
+        {
+          "x": 0.04477611940298507,
+          "y": 0.02735137109099247
+        },
+        {
+          "x": 0.055970149253731345,
+          "y": 0.031253369679141836
+        },
+        {
+          "x": 0.06716417910447761,
+          "y": 0.03652983792472333
+        },
+        {
+          "x": 0.07835820895522388,
+          "y": 0.043603468379290355
+        },
+        {
+          "x": 0.08955223880597014,
+          "y": 0.048649899862121704
+        },
+        {
+          "x": 0.10074626865671642,
+          "y": 0.05344041544639351
+        },
+        {
+          "x": 0.11194029850746269,
+          "y": 0.06356490846693436
+        },
+        {
+          "x": 0.12313432835820895,
+          "y": 0.06923531466872548
+        },
+        {
+          "x": 0.13432835820895522,
+          "y": 0.08147039498749892
+        },
+        {
+          "x": 0.1455223880597015,
+          "y": 0.08982360493486363
+        },
+        {
+          "x": 0.15671641791044777,
+          "y": 0.09451060397589789
+        },
+        {
+          "x": 0.16791044776119404,
+          "y": 0.10397086584399767
+        },
+        {
+          "x": 0.1791044776119403,
+          "y": 0.11285891126475647
+        },
+        {
+          "x": 0.19029850746268656,
+          "y": 0.1223766823235438
+        },
+        {
+          "x": 0.20149253731343283,
+          "y": 0.13344145061182586
+        },
+        {
+          "x": 0.2126865671641791,
+          "y": 0.142660173879038
+        },
+        {
+          "x": 0.22388059701492538,
+          "y": 0.15076321884691193
+        },
+        {
+          "x": 0.23507462686567165,
+          "y": 0.16067492786190887
+        },
+        {
+          "x": 0.2462686567164179,
+          "y": 0.16489322699883968
+        },
+        {
+          "x": 0.2574626865671642,
+          "y": 0.17507235375053368
+        },
+        {
+          "x": 0.26865671641791045,
+          "y": 0.18629239685367208
+        },
+        {
+          "x": 0.2798507462686567,
+          "y": 0.1924257520404979
+        },
+        {
+          "x": 0.291044776119403,
+          "y": 0.19773960126002627
+        },
+        {
+          "x": 0.30223880597014924,
+          "y": 0.20987404049509653
+        },
+        {
+          "x": 0.31343283582089554,
+          "y": 0.21253096510486072
+        },
+        {
+          "x": 0.3246268656716418,
+          "y": 0.2262785371387164
+        },
+        {
+          "x": 0.3358208955223881,
+          "y": 0.22854439925180536
+        },
+        {
+          "x": 0.34701492537313433,
+          "y": 0.23501130774461887
+        },
+        {
+          "x": 0.3582089552238806,
+          "y": 0.24613070976405413
+        },
+        {
+          "x": 0.3694029850746269,
+          "y": 0.24801413575907097
+        },
+        {
+          "x": 0.3805970149253731,
+          "y": 0.2595188493561127
+        },
+        {
+          "x": 0.3917910447761194,
+          "y": 0.26767077713607107
+        },
+        {
+          "x": 0.40298507462686567,
+          "y": 0.2749485652175789
+        },
+        {
+          "x": 0.4141791044776119,
+          "y": 0.27956942868932244
+        },
+        {
+          "x": 0.4253731343283582,
+          "y": 0.28424205043268486
+        },
+        {
+          "x": 0.43656716417910446,
+          "y": 0.29556848553859516
+        },
+        {
+          "x": 0.44776119402985076,
+          "y": 0.3039216954859599
+        },
+        {
+          "x": 0.458955223880597,
+          "y": 0.3094080722775509
+        },
+        {
+          "x": 0.4701492537313433,
+          "y": 0.3208207711694926
+        },
+        {
+          "x": 0.48134328358208955,
+          "y": 0.3267614705675152
+        },
+        {
+          "x": 0.4925373134328358,
+          "y": 0.3337430863169822
+        },
+        {
+          "x": 0.503731343283582,
+          "y": 0.34112151548219316
+        },
+        {
+          "x": 0.5149253731343284,
+          "y": 0.349017527363592
+        },
+        {
+          "x": 0.5261194029850746,
+          "y": 0.36018006127604285
+        },
+        {
+          "x": 0.5373134328358209,
+          "y": 0.3616034137455594
+        },
+        {
+          "x": 0.5485074626865671,
+          "y": 0.3629692570243883
+        },
+        {
+          "x": 0.5597014925373134,
+          "y": 0.3676965124989039
+        },
+        {
+          "x": 0.5708955223880597,
+          "y": 0.3676965124989039
+        },
+        {
+          "x": 0.582089552238806,
+          "y": 0.3703965690016837
+        },
+        {
+          "x": 0.5932835820895522,
+          "y": 0.3767685873298628
+        },
+        {
+          "x": 0.6044776119402985,
+          "y": 0.379028698523883
+        },
+        {
+          "x": 0.6156716417910447,
+          "y": 0.39353826733434855
+        },
+        {
+          "x": 0.6268656716417911,
+          "y": 0.3978485811763794
+        },
+        {
+          "x": 0.6380597014925373,
+          "y": 0.39985277647184003
+        },
+        {
+          "x": 0.6492537313432836,
+          "y": 0.40656122356554125
+        },
+        {
+          "x": 0.6604477611940298,
+          "y": 0.4169703870799854
+        },
+        {
+          "x": 0.6716417910447762,
+          "y": 0.4203921839258938
+        },
+        {
+          "x": 0.6828358208955224,
+          "y": 0.4263875170550695
+        },
+        {
+          "x": 0.6940298507462687,
+          "y": 0.4345797012685091
+        },
+        {
+          "x": 0.7052238805970149,
+          "y": 0.4417654746449169
+        },
+        {
+          "x": 0.7164179104477612,
+          "y": 0.45151040700692
+        },
+        {
+          "x": 0.7276119402985075,
+          "y": 0.4612668412070607
+        },
+        {
+          "x": 0.7388059701492538,
+          "y": 0.47172201207405484
+        },
+        {
+          "x": 0.75,
+          "y": 0.47703298583404885
+        },
+        {
+          "x": 0.7611940298507462,
+          "y": 0.48232958229637096
+        },
+        {
+          "x": 0.7723880597014925,
+          "y": 0.4866111415430581
+        },
+        {
+          "x": 0.7835820895522388,
+          "y": 0.48839967737344053
+        },
+        {
+          "x": 0.7947761194029851,
+          "y": 0.49722733814397735
+        },
+        {
+          "x": 0.8059701492537313,
+          "y": 0.5067911165553146
+        },
+        {
+          "x": 0.8171641791044776,
+          "y": 0.5102272906988949
+        },
+        {
+          "x": 0.8283582089552238,
+          "y": 0.5144542162144289
+        },
+        {
+          "x": 0.8395522388059702,
+          "y": 0.5239461081374068
+        },
+        {
+          "x": 0.8507462686567164,
+          "y": 0.5302749945725703
+        },
+        {
+          "x": 0.8619402985074627,
+          "y": 0.5320261494290057
+        },
+        {
+          "x": 0.8731343283582089,
+          "y": 0.5341999968369946
+        },
+        {
+          "x": 0.8843283582089553,
+          "y": 0.5403189747261485
+        },
+        {
+          "x": 0.8955223880597015,
+          "y": 0.5539975357311792
+        },
+        {
+          "x": 0.9067164179104478,
+          "y": 0.5577212558281972
+        },
+        {
+          "x": 0.917910447761194,
+          "y": 0.5641249042112545
+        },
+        {
+          "x": 0.9291044776119403,
+          "y": 0.5683834597816666
+        },
+        {
+          "x": 0.9402985074626866,
+          "y": 0.5751637933637271
+        },
+        {
+          "x": 0.9514925373134329,
+          "y": 0.5802849867944523
+        },
+        {
+          "x": 0.9626865671641791,
+          "y": 0.5907401576614464
+        },
+        {
+          "x": 0.9738805970149254,
+          "y": 0.5984003818610263
+        },
+        {
+          "x": 0.9850746268656716,
+          "y": 0.6082747099020764
+        },
+        {
+          "x": 0.996268656716418,
+          "y": 0.6149716551576401
+        },
+        {
+          "x": 1.0,
+          "y": 0.6149716551576401
+        }
+      ],
+      "axis": [
+        {
+          "label": "1月",
+          "x": 0.0
+        },
+        {
+          "label": "2月",
+          "x": 0.11567164179104478
+        },
+        {
+          "label": "3月",
+          "x": 0.22014925373134328
+        },
+        {
+          "label": "4月",
+          "x": 0.3358208955223881
+        },
+        {
+          "label": "5月",
+          "x": 0.44776119402985076
+        },
+        {
+          "label": "6月",
+          "x": 0.5634328358208955
+        },
+        {
+          "label": "7月",
+          "x": 0.6753731343283582
+        },
+        {
+          "label": "8月",
+          "x": 0.7910447761194029
+        },
+        {
+          "label": "9月",
+          "x": 0.9067164179104478
+        }
+      ],
+      "this_label": "552h",
+      "last_label": "356.4h"
+    },
+    "months": {
+      "key": {
+        "value": "74.5h",
+        "label": "7月"
+      },
+      "note": "7月が最も長かった月で、74.5hでした。",
+      "foot": "バーは今年の分です。線は昨年の同じ月です。強調：最も長い月と今月。",
+      "bars": [
+        {
+          "label": "1月",
+          "hours_label": "70.7h",
+          "fraction": 0.9492371023312007,
+          "last_year": 0.49456351514609154,
+          "tone": "normal",
+          "tip": "1月 · 70.7h（昨年36.8h）"
+        },
+        {
+          "label": "2月",
+          "hours_label": "64.8h",
+          "fraction": 0.8700836726475455,
+          "last_year": 0.6153966620430443,
+          "tone": "normal",
+          "tip": "2月 · 64.8h（昨年45.8h）"
+        },
+        {
+          "label": "3月",
+          "hours_label": "58.9h",
+          "fraction": 0.7902143272629647,
+          "last_year": 0.6505883932166986,
+          "tone": "normal",
+          "tip": "3月 · 58.9h（昨年48.5h）"
+        },
+        {
+          "label": "4月",
+          "hours_label": "61.5h",
+          "fraction": 0.8254060584366192,
+          "last_year": 0.5838739988366369,
+          "tone": "normal",
+          "tip": "4月 · 61.5h（昨年43.5h）"
+        },
+        {
+          "label": "5月",
+          "hours_label": "50.9h",
+          "fraction": 0.6834310259966889,
+          "last_year": 0.5164213163899951,
+          "tone": "normal",
+          "tip": "5月 · 50.9h（昨年38.5h）"
+        },
+        {
+          "label": "6月",
+          "hours_label": "61.5h",
+          "fraction": 0.8252047071457338,
+          "last_year": 0.4099959729741822,
+          "tone": "normal",
+          "tip": "6月 · 61.5h（昨年30.5h）"
+        },
+        {
+          "label": "7月",
+          "hours_label": "74.5h",
+          "fraction": 1.0,
+          "last_year": 0.5729339120318583,
+          "tone": "biggest",
+          "tip": "7月 · 74.5h（昨年42.7h）"
+        },
+        {
+          "label": "8月",
+          "hours_label": "52.4h",
+          "fraction": 0.7034095485256612,
+          "last_year": 0.49554789923486503,
+          "tone": "normal",
+          "tip": "8月 · 52.4h（昨年36.9h）"
+        },
+        {
+          "label": "9月",
+          "hours_label": "56.8h",
+          "fraction": 0.7629647858964607,
+          "last_year": 0.5174057004787685,
+          "tone": "current",
+          "tip": "9月 · 56.8h（昨年38.5h）"
+        }
+      ]
+    },
+    "hours": {
+      "key": {
+        "value": "62%",
+        "label": "21:00 以降"
+      },
+      "note": "22:00 に最もプレイします。プレイの 62% は 21:00 以降です。",
+      "foot": "時間帯別のプレイ時間です。最も大きい扇形が、最もよく遊ぶ時間帯です。",
+      "peak_label": "22:00",
+      "hours": [
+        {
+          "hour": 0,
+          "fraction": 0.3856660969005736,
+          "peak": false,
+          "tip": "00:00 · 42.5h"
+        },
+        {
+          "hour": 1,
+          "fraction": 0.07200229923308478,
+          "peak": false,
+          "tip": "01:00 · 7.9h"
+        },
+        {
+          "hour": 2,
+          "fraction": 0.002813535222133145,
+          "peak": false,
+          "tip": "02:00 · 19m"
+        },
+        {
+          "hour": 3,
+          "fraction": 0.0,
+          "peak": false,
+          "tip": "03:00 · 0h"
+        },
+        {
+          "hour": 4,
+          "fraction": 0.0,
+          "peak": false,
+          "tip": "04:00 · 0h"
+        },
+        {
+          "hour": 5,
+          "fraction": 0.0,
+          "peak": false,
+          "tip": "05:00 · 0h"
+        },
+        {
+          "hour": 6,
+          "fraction": 0.0,
+          "peak": false,
+          "tip": "06:00 · 0h"
+        },
+        {
+          "hour": 7,
+          "fraction": 0.0,
+          "peak": false,
+          "tip": "07:00 · 0h"
+        },
+        {
+          "hour": 8,
+          "fraction": 0.15851094404695285,
+          "peak": false,
+          "tip": "08:00 · 17.5h"
+        },
+        {
+          "hour": 9,
+          "fraction": 0.0,
+          "peak": false,
+          "tip": "09:00 · 0h"
+        },
+        {
+          "hour": 10,
+          "fraction": 0.0,
+          "peak": false,
+          "tip": "10:00 · 0h"
+        },
+        {
+          "hour": 11,
+          "fraction": 0.0,
+          "peak": false,
+          "tip": "11:00 · 0h"
+        },
+        {
+          "hour": 12,
+          "fraction": 0.0,
+          "peak": false,
+          "tip": "12:00 · 0h"
+        },
+        {
+          "hour": 13,
+          "fraction": 0.0588422151295588,
+          "peak": false,
+          "tip": "13:00 · 6.5h"
+        },
+        {
+          "hour": 14,
+          "fraction": 0.20652256122464432,
+          "peak": false,
+          "tip": "14:00 · 22.8h"
+        },
+        {
+          "hour": 15,
+          "fraction": 0.2386966978777475,
+          "peak": false,
+          "tip": "15:00 · 26.3h"
+        },
+        {
+          "hour": 16,
+          "fraction": 0.21680860397222776,
+          "peak": false,
+          "tip": "16:00 · 23.9h"
+        },
+        {
+          "hour": 17,
+          "fraction": 0.19489025699980345,
+          "peak": false,
+          "tip": "17:00 · 21.5h"
+        },
+        {
+          "hour": 18,
+          "fraction": 0.10599161990046746,
+          "peak": false,
+          "tip": "18:00 · 11.7h"
+        },
+        {
+          "hour": 19,
+          "fraction": 0.21263368073938504,
+          "peak": false,
+          "tip": "19:00 · 23.4h"
+        },
+        {
+          "hour": 20,
+          "fraction": 0.5175997216717848,
+          "peak": false,
+          "tip": "20:00 · 57h"
+        },
+        {
+          "hour": 21,
+          "fraction": 0.8142461692054037,
+          "peak": false,
+          "tip": "21:00 · 89.7h"
+        },
+        {
+          "hour": 22,
+          "fraction": 1.0,
+          "peak": true,
+          "tip": "22:00 · 110.2h"
+        },
+        {
+          "hour": 23,
+          "fraction": 0.8248347426220334,
+          "peak": false,
+          "tip": "23:00 · 90.9h"
+        }
+      ],
+      "parts": [
+        {
+          "label": "朝 06–12",
+          "share_label": "3%",
+          "fraction": 0.03163853748377163
+        },
+        {
+          "label": "午後 12–18",
+          "share_label": "18%",
+          "fraction": 0.18278433622173246
+        },
+        {
+          "label": "夕方 18–22",
+          "share_label": "33%",
+          "fraction": 0.32943147851816074
+        },
+        {
+          "label": "深夜 22–06",
+          "share_label": "46%",
+          "fraction": 0.45614564777633515
+        }
+      ]
+    },
+    "week": {
+      "key": {
+        "value": "日",
+        "label": "平均2.5h"
+      },
+      "note": "日曜日 が最も長い曜日で、平均 2.5h です。 週末と平日はほぼ同じです。",
+      "foot": "曜日ごとの平均時間です。印が大きいほど時間が長くなります。",
+      "circles": [
+        {
+          "label": "月",
+          "hours_label": "2.2h",
+          "size_px": 106,
+          "scale": 0.9325387320491008,
+          "fraction": 0.8696,
+          "weekend": false,
+          "best": false,
+          "tip": "月曜日 · 平均2.2h"
+        },
+        {
+          "label": "火",
+          "hours_label": "2h",
+          "size_px": 104,
+          "scale": 0.9009056812528525,
+          "fraction": 0.8116,
+          "weekend": false,
+          "best": false,
+          "tip": "火曜日 · 平均2h"
+        },
+        {
+          "label": "水",
+          "hours_label": "2.3h",
+          "size_px": 108,
+          "scale": 0.9512274724993337,
+          "fraction": 0.9048,
+          "weekend": false,
+          "best": false,
+          "tip": "水曜日 · 平均2.3h"
+        },
+        {
+          "label": "木",
+          "hours_label": "1.8h",
+          "size_px": 100,
+          "scale": 0.8563004881971954,
+          "fraction": 0.7333,
+          "weekend": false,
+          "best": false,
+          "tip": "木曜日 · 平均1.8h"
+        },
+        {
+          "label": "金",
+          "hours_label": "1.9h",
+          "size_px": 101,
+          "scale": 0.8678532251133563,
+          "fraction": 0.7532,
+          "weekend": false,
+          "best": false,
+          "tip": "金曜日 · 平均1.9h"
+        },
+        {
+          "label": "土",
+          "hours_label": "1.7h",
+          "size_px": 97,
+          "scale": 0.8230885527043883,
+          "fraction": 0.6775,
+          "weekend": true,
+          "best": false,
+          "tip": "土曜日 · 平均1.7h"
+        },
+        {
+          "label": "日",
+          "hours_label": "2.5h",
+          "size_px": 112,
+          "scale": 1.0,
+          "fraction": 1.0,
+          "weekend": true,
+          "best": true,
+          "tip": "日曜日 · 平均2.5h"
+        }
+      ]
+    },
+    "lengths": {
+      "key": {
+        "value": "1–2h",
+        "label": "セッションが最も多い"
+      },
+      "note": "セッションの大半は1〜2時間です。最長は3.5h（Dave the Diver）でした。",
+      "foot": "今年 のすべてのセッションを、短いものが左、長いものが右に並べています。",
+      "buckets": [
+        {
+          "label": "30分未満",
+          "short_label": "30分未満",
+          "count": 52,
+          "share": 0.16613418530351437,
+          "share_label": "17%",
+          "legend": "52 · 17%",
+          "most_common": false
+        },
+        {
+          "label": "30m〜1h",
+          "short_label": "30m–1h",
+          "count": 34,
+          "share": 0.10862619808306709,
+          "share_label": "11%",
+          "legend": "34 · 11%",
+          "most_common": false
+        },
+        {
+          "label": "1〜2h",
+          "short_label": "1–2h",
+          "count": 97,
+          "share": 0.30990415335463256,
+          "share_label": "31%",
+          "legend": "97 · 31%",
+          "most_common": true
+        },
+        {
+          "label": "2〜3h",
+          "short_label": "2–3h",
+          "count": 85,
+          "share": 0.2715654952076677,
+          "share_label": "27%",
+          "legend": "85 · 27%",
+          "most_common": false
+        },
+        {
+          "label": "3h超",
+          "short_label": "3h+",
+          "count": 45,
+          "share": 0.14376996805111822,
+          "share_label": "14%",
+          "legend": "45 · 14%",
+          "most_common": false
+        }
+      ]
+    },
+    "devices": {
+      "title": "デバイス",
+      "key": {
+        "value": "97%",
+        "label": "PC"
+      },
+      "note": "Phone は短いセッションが多く、1 回あたり 20m です（PC では 2h）。",
+      "definition": "デバイスは Moth のインストール先です。ストアはゲームの入手元です。",
+      "rows": [
+        {
+          "name": "PC",
+          "icon": "desktop",
+          "color": "#c3aeff",
+          "hours": 534.5516666666666,
+          "hours_label": "534.6h",
+          "line": "534.6h · 時間の97%",
+          "share": 0.9683614625162286,
+          "fraction": 1.0,
+          "sessions_label": "261セッション",
+          "sitting_label": "2h",
+          "top": true
+        },
+        {
+          "name": "Phone",
+          "icon": "device-mobile",
+          "color": "#ebe4ff",
+          "hours": 17.465,
+          "hours_label": "17.5h",
+          "line": "17.5h · 時間の3%",
+          "share": 0.031638537483771635,
+          "fraction": 0.032672239353227474,
+          "sessions_label": "52セッション",
+          "sitting_label": "20m",
+          "top": false
+        }
+      ],
+      "caption": "ストアの報告による、セッションごとのデバイスです。Moth 以前の時間は除きます。"
+    }
+  },
+  "games": {
+    "records": {
+      "lead": "今年 の自己ベスト。",
+      "cards": [
+        {
+          "key": "longest_sitting",
+          "label": "最長のセッション",
+          "icon": "hourglass-high",
+          "value": "3.5h",
+          "sub": "Dave the Diver · 3月29日",
+          "appid": "1868140"
+        },
+        {
+          "key": "biggest_day",
+          "label": "最長の日",
+          "icon": "sun-horizon",
+          "value": "6.9h",
+          "sub": "6月19日 金 · ほとんどがDave the Diver",
+          "appid": "1868140"
+        },
+        {
+          "key": "longest_streak",
+          "label": "最長の連続記録",
+          "icon": "fire",
+          "value": "22 日",
+          "sub": "2月8日 – 3月1日",
+          "appid": "588650"
+        },
+        {
+          "key": "latest_night",
+          "label": "終了が最も遅い時刻",
+          "icon": "moon-stars",
+          "value": "02:18",
+          "sub": "Deep Rock Galactic · 3月11日",
+          "appid": "548430"
+        },
+        {
+          "key": "most_returned",
+          "label": "最もよく戻ったゲーム",
+          "icon": "arrows-clockwise",
+          "value": "72セッション",
+          "sub": "Zenless Zone Zero · 59.5h",
+          "appid": "local:zzz"
+        },
+        {
+          "key": "first_finish",
+          "label": "初めてのクリア",
+          "icon": "flag-checkered",
+          "value": "2月22日",
+          "sub": "Hades · 85.3h",
+          "appid": "1145360"
+        }
+      ],
+      "note": "自己ベストを開くと、そのゲームを確認できます。"
+    },
+    "comebacks": {
+      "lead": "1 か月以上離れてから、再びプレイしたゲーム。",
+      "items": [
+        {
+          "game": {
+            "appid": "1145360",
+            "name": "Hades"
+          },
+          "gap_label": "189 日ぶり",
+          "back_label": "9月5日に復帰"
+        },
+        {
+          "game": {
+            "appid": "2379780",
+            "name": "Balatro"
+          },
+          "gap_label": "142 日ぶり",
+          "back_label": "7月12日に復帰"
+        },
+        {
+          "game": {
+            "appid": "1030300",
+            "name": "Hollow Knight: Silksong"
+          },
+          "gap_label": "120 日ぶり",
+          "back_label": "9月2日に復帰"
+        },
+        {
+          "game": {
+            "appid": "367520",
+            "name": "Hollow Knight"
+          },
+          "gap_label": "104 日ぶり",
+          "back_label": "7月18日に復帰"
+        },
+        {
+          "game": {
+            "appid": "553420",
+            "name": "Tunic"
+          },
+          "gap_label": "101 日ぶり",
+          "back_label": "9月20日に復帰"
+        },
+        {
+          "game": {
+            "appid": "292030",
+            "name": "The Witcher 3: Wild Hunt"
+          },
+          "gap_label": "92 日ぶり",
+          "back_label": "7月2日に復帰"
+        }
+      ]
+    },
+    "treemap": {
+      "key": {
+        "value": "37%",
+        "label": "トップ3入り"
+      },
+      "note": "Hadesに最も時間を使いました（85.3h）。上位3本で今年の37%を占めます。",
+      "aspect": 3.6,
+      "tiles": [
+        {
+          "game": {
+            "appid": "1145360",
+            "name": "Hades"
+          },
+          "hours": 85.30166666666665,
+          "hours_label": "85.3h",
+          "share_label": "15%",
+          "x": 0.0,
+          "y": 0.0,
+          "w": 0.18108578585732785,
+          "h": 1.0,
+          "weight": 1.0,
+          "peak": true
+        },
+        {
+          "game": {
+            "appid": "413150",
+            "name": "Stardew Valley"
+          },
+          "hours": 60.43666666666667,
+          "hours_label": "60.4h",
+          "share_label": "11%",
+          "x": 0.18108578585732785,
+          "y": 0.0,
+          "w": 0.1283002045047659,
+          "h": 1.0,
+          "weight": 0.7085051093179111,
+          "peak": false
+        },
+        {
+          "game": {
+            "appid": "local:zzz",
+            "name": "Zenless Zone Zero"
+          },
+          "hours": 59.48833333333335,
+          "hours_label": "59.5h",
+          "share_label": "11%",
+          "x": 0.30938599036209374,
+          "y": 0.0,
+          "w": 0.24572769022835192,
+          "h": 0.5139306849433414,
+          "weight": 0.697387702467713,
+          "peak": false
+        },
+        {
+          "game": {
+            "appid": "753640",
+            "name": "Outer Wilds"
+          },
+          "hours": 56.26333333333334,
+          "hours_label": "56.3h",
+          "share_label": "10%",
+          "x": 0.30938599036209374,
+          "y": 0.5139306849433414,
+          "w": 0.24572769022835192,
+          "h": 0.4860693150566586,
+          "weight": 0.6595807037767925,
+          "peak": false
+        },
+        {
+          "game": {
+            "appid": "1092790",
+            "name": "Inscryption"
+          },
+          "hours": 49.986666666666665,
+          "hours_label": "50h",
+          "share_label": "9%",
+          "x": 0.5551136805904456,
+          "y": 0.0,
+          "w": 0.20602616811848537,
+          "h": 0.5150609651382448,
+          "weight": 0.5859987104589595,
+          "peak": false
+        },
+        {
+          "game": {
+            "appid": "588650",
+            "name": "Dead Cells"
+          },
+          "hours": 47.06333333333333,
+          "hours_label": "47.1h",
+          "share_label": "9%",
+          "x": 0.5551136805904456,
+          "y": 0.5150609651382448,
+          "w": 0.20602616811848537,
+          "h": 0.48493903486175516,
+          "weight": 0.5517281803794378,
+          "peak": false
+        },
+        {
+          "game": {
+            "appid": "1868140",
+            "name": "Dave the Diver"
+          },
+          "hours": 42.82,
+          "hours_label": "42.8h",
+          "share_label": "8%",
+          "x": 0.761139848708931,
+          "y": 0.0,
+          "w": 0.09090201461961409,
+          "h": 1.0,
+          "weight": 0.5019831578124696,
+          "peak": false
+        },
+        {
+          "game": {
+            "appid": "1030300",
+            "name": "Hollow Knight: Silksong"
+          },
+          "hours": 41.57666666666667,
+          "hours_label": "41.6h",
+          "share_label": "8%",
+          "x": 0.8520418633285451,
+          "y": 0.0,
+          "w": 0.14795813667145494,
+          "h": 0.5965373762494619,
+          "weight": 0.4874074363533344,
+          "peak": false
+        },
+        {
+          "game": {
+            "appid": "548430",
+            "name": "Deep Rock Galactic"
+          },
+          "hours": 28.12,
+          "hours_label": "28.1h",
+          "share_label": "5%",
+          "x": 0.8520418633285451,
+          "y": 0.5965373762494619,
+          "w": 0.14795813667145494,
+          "h": 0.4034626237505381,
+          "weight": 0.32965358238408793,
+          "peak": false
+        }
+      ],
+      "caption": "各タイルは 1 本のゲームで、今年 の時間で大きさが決まります。"
+    },
+    "spans": {
+      "key": {
+        "value": "6",
+        "label": "クリア済み"
+      },
+      "note": "6 本をクリア, 4本が進行中, エンドレス4本, 2本を保留と1本を中断。",
+      "legend": [
+        {
+          "key": "finished",
+          "label": "クリアしたゲーム",
+          "color": "#7fd4c4",
+          "count": 6
+        },
+        {
+          "key": "playing",
+          "label": "まだ遊んでいます",
+          "color": "#e7a6d8",
+          "count": 4
+        },
+        {
+          "key": "endless",
+          "label": "エンドレス",
+          "color": "#8f6bff",
+          "count": 4
+        },
+        {
+          "key": "aside",
+          "label": "保留",
+          "color": "#6d6786",
+          "count": 2
+        },
+        {
+          "key": "dropped",
+          "label": "中断",
+          "color": "#e38fa0",
+          "count": 1
+        }
+      ],
+      "axis": [
+        {
+          "label": "1月",
+          "x": 0.0
+        },
+        {
+          "label": "2月",
+          "x": 0.11567164179104478
+        },
+        {
+          "label": "3月",
+          "x": 0.22014925373134328
+        },
+        {
+          "label": "4月",
+          "x": 0.3358208955223881
+        },
+        {
+          "label": "5月",
+          "x": 0.44776119402985076
+        },
+        {
+          "label": "6月",
+          "x": 0.5634328358208955
+        },
+        {
+          "label": "7月",
+          "x": 0.6753731343283582
+        },
+        {
+          "label": "8月",
+          "x": 0.7910447761194029
+        },
+        {
+          "label": "9月",
+          "x": 0.9067164179104478
+        }
+      ],
+      "rows": [
+        {
+          "game": {
+            "appid": "1145360",
+            "name": "Hades"
+          },
+          "hours_label": "85.3h",
+          "start": 0.0,
+          "end": 0.9216417910447762,
+          "status": "finished",
+          "color": "#7fd4c4",
+          "lit": false,
+          "tip": "Hades · 85.3h · 1月1日 – 9月5日"
+        },
+        {
+          "game": {
+            "appid": "1868140",
+            "name": "Dave the Diver"
+          },
+          "hours_label": "42.8h",
+          "start": 0.0,
+          "end": 0.9850746268656716,
+          "status": "aside",
+          "color": "#6d6786",
+          "lit": false,
+          "tip": "Dave the Diver · 42.8h · 1月1日 – 9月22日"
+        },
+        {
+          "game": {
+            "appid": "548430",
+            "name": "Deep Rock Galactic"
+          },
+          "hours_label": "28.1h",
+          "start": 0.0037313432835820895,
+          "end": 0.9813432835820896,
+          "status": "endless",
+          "color": "#8f6bff",
+          "lit": false,
+          "tip": "Deep Rock Galactic · 28.1h · 1月2日 – 9月21日"
+        },
+        {
+          "game": {
+            "appid": "753640",
+            "name": "Outer Wilds"
+          },
+          "hours_label": "56.3h",
+          "start": 0.018656716417910446,
+          "end": 0.9253731343283582,
+          "status": "playing",
+          "color": "#e7a6d8",
+          "lit": true,
+          "tip": "Outer Wilds · 56.3h · 1月6日 – 9月6日"
+        },
+        {
+          "game": {
+            "appid": "local:zzz",
+            "name": "Zenless Zone Zero"
+          },
+          "hours_label": "59.5h",
+          "start": 0.026119402985074626,
+          "end": 0.9925373134328358,
+          "status": "endless",
+          "color": "#8f6bff",
+          "lit": false,
+          "tip": "Zenless Zone Zero · 59.5h · 1月8日 – 9月24日"
+        },
+        {
+          "game": {
+            "appid": "292030",
+            "name": "The Witcher 3: Wild Hunt"
+          },
+          "hours_label": "16.2h",
+          "start": 0.041044776119402986,
+          "end": 0.8432835820895522,
+          "status": "playing",
+          "color": "#e7a6d8",
+          "lit": true,
+          "tip": "The Witcher 3: Wild Hunt · 16.2h · 1月12日 – 8月15日"
+        },
+        {
+          "game": {
+            "appid": "2379780",
+            "name": "Balatro"
+          },
+          "hours_label": "9.1h",
+          "start": 0.0708955223880597,
+          "end": 0.9925373134328358,
+          "status": "endless",
+          "color": "#8f6bff",
+          "lit": false,
+          "tip": "Balatro · 9.1h · 1月20日 – 9月24日"
+        },
+        {
+          "game": {
+            "appid": "367520",
+            "name": "Hollow Knight"
+          },
+          "hours_label": "13.1h",
+          "start": 0.08208955223880597,
+          "end": 0.996268656716418,
+          "status": "finished",
+          "color": "#7fd4c4",
+          "lit": false,
+          "tip": "Hollow Knight · 13.1h · 1月23日 – 9月25日"
+        },
+        {
+          "game": {
+            "appid": "504230",
+            "name": "Celeste"
+          },
+          "hours_label": "10.1h",
+          "start": 0.08582089552238806,
+          "end": 0.6231343283582089,
+          "status": "aside",
+          "color": "#6d6786",
+          "lit": false,
+          "tip": "Celeste · 10.1h · 1月24日 – 6月17日"
+        },
+        {
+          "game": {
+            "appid": "1092790",
+            "name": "Inscryption"
+          },
+          "hours_label": "50h",
+          "start": 0.09701492537313433,
+          "end": 0.9365671641791045,
+          "status": "finished",
+          "color": "#7fd4c4",
+          "lit": false,
+          "tip": "Inscryption · 50h · 1月27日 – 9月9日"
+        },
+        {
+          "game": {
+            "appid": "413150",
+            "name": "Stardew Valley"
+          },
+          "hours_label": "60.4h",
+          "start": 0.15298507462686567,
+          "end": 0.7873134328358209,
+          "status": "endless",
+          "color": "#8f6bff",
+          "lit": false,
+          "tip": "Stardew Valley · 60.4h · 2月11日 – 7月31日"
+        },
+        {
+          "game": {
+            "appid": "588650",
+            "name": "Dead Cells"
+          },
+          "hours_label": "47.1h",
+          "start": 0.16417910447761194,
+          "end": 0.8805970149253731,
+          "status": "dropped",
+          "color": "#e38fa0",
+          "lit": false,
+          "tip": "Dead Cells · 47.1h · 2月14日 – 8月25日"
+        },
+        {
+          "game": {
+            "appid": "813230",
+            "name": "Animal Well"
+          },
+          "hours_label": "13.2h",
+          "start": 0.20522388059701493,
+          "end": 0.996268656716418,
+          "status": "finished",
+          "color": "#7fd4c4",
+          "lit": false,
+          "tip": "Animal Well · 13.2h · 2月25日 – 9月25日"
+        },
+        {
+          "game": {
+            "appid": "1030300",
+            "name": "Hollow Knight: Silksong"
+          },
+          "hours_label": "41.6h",
+          "start": 0.208955223880597,
+          "end": 0.9925373134328358,
+          "status": "playing",
+          "color": "#e7a6d8",
+          "lit": true,
+          "tip": "Hollow Knight: Silksong · 41.6h · 2月26日 – 9月24日"
+        },
+        {
+          "game": {
+            "appid": "553420",
+            "name": "Tunic"
+          },
+          "hours_label": "8.8h",
+          "start": 0.34328358208955223,
+          "end": 0.9776119402985075,
+          "status": "playing",
+          "color": "#e7a6d8",
+          "lit": true,
+          "tip": "Tunic · 8.8h · 4月3日 – 9月20日"
+        },
+        {
+          "game": {
+            "appid": "653530",
+            "name": "Return of the Obra Dinn"
+          },
+          "hours_label": "7.1h",
+          "start": 0.503731343283582,
+          "end": 0.9776119402985075,
+          "status": "finished",
+          "color": "#7fd4c4",
+          "lit": false,
+          "tip": "Return of the Obra Dinn · 7.1h · 5月16日 – 9月20日"
+        },
+        {
+          "game": {
+            "appid": "1497440",
+            "name": "Cocoon"
+          },
+          "hours_label": "3.3h",
+          "start": 0.6604477611940298,
+          "end": 0.7761194029850746,
+          "status": "finished",
+          "color": "#7fd4c4",
+          "lit": false,
+          "tip": "Cocoon · 3.3h · 6月27日 – 7月28日"
+        }
+      ],
+      "caption": "各線は、今年 の最初のプレイから最後のプレイまでです。色は終わり方を示します。"
+    },
+    "hltb": {
+      "key": {
+        "value": "4/6",
+        "label": "15%以内"
+      },
+      "note": "クリアしたゲーム 4 / 6 本が、HowLongToBeat のメインストーリー時間の 15% 以内でした。",
+      "band": 0.5,
+      "rows": [
+        {
+          "game": {
+            "appid": "1145360",
+            "name": "Hades"
+          },
+          "hours": 85.30166666666665,
+          "main_hours": 79.0,
+          "label": "85.3h · +8%",
+          "diff_label": "+8%",
+          "diff_pct": 8,
+          "within": true,
+          "faster": false,
+          "bar": 0.2658931082981705,
+          "tip": "Hades：85.3h、メインストーリーは79h"
+        },
+        {
+          "game": {
+            "appid": "367520",
+            "name": "Hollow Knight"
+          },
+          "hours": 13.075,
+          "main_hours": 13.5,
+          "label": "13.1h · -3%",
+          "diff_label": "-3%",
+          "diff_pct": -3,
+          "within": true,
+          "faster": true,
+          "bar": 0.10493827160493852,
+          "tip": "Hollow Knight：13.1h、メインストーリーは13.5h"
+        },
+        {
+          "game": {
+            "appid": "1497440",
+            "name": "Cocoon"
+          },
+          "hours": 3.265,
+          "main_hours": 3.0,
+          "label": "3.3h · +9%",
+          "diff_label": "+9%",
+          "diff_pct": 9,
+          "within": true,
+          "faster": false,
+          "bar": 0.2944444444444446,
+          "tip": "Cocoon：3.3h、メインストーリーは3h"
+        },
+        {
+          "game": {
+            "appid": "1092790",
+            "name": "Inscryption"
+          },
+          "hours": 49.986666666666665,
+          "main_hours": 53.0,
+          "label": "50h · -6%",
+          "diff_label": "-6%",
+          "diff_pct": -6,
+          "within": true,
+          "faster": true,
+          "bar": 0.18951781970649914,
+          "tip": "Inscryption：50h、メインストーリーは53h"
+        },
+        {
+          "game": {
+            "appid": "813230",
+            "name": "Animal Well"
+          },
+          "hours": 13.238333333333333,
+          "main_hours": 17.0,
+          "label": "13.2h · -22%",
+          "diff_label": "-22%",
+          "diff_pct": -22,
+          "within": false,
+          "faster": true,
+          "bar": 0.7375816993464054,
+          "tip": "Animal Well：13.2h、メインストーリーは17h"
+        },
+        {
+          "game": {
+            "appid": "653530",
+            "name": "Return of the Obra Dinn"
+          },
+          "hours": 7.1033333333333335,
+          "main_hours": 5.5,
+          "label": "7.1h · +29%",
+          "diff_label": "+29%",
+          "diff_pct": 29,
+          "within": false,
+          "faster": false,
+          "bar": 0.9717171717171718,
+          "tip": "Return of the Obra Dinn：7.1h、メインストーリーは5.5h"
+        }
+      ],
+      "caption": "中央の線は HowLongToBeat のメインストーリーです。片側のバーは早く終わり、反対側は時間がかかりました。淡い帯は 15% 以内です。"
+    }
+  },
+  "collection": {
+    "summary": {
+      "kicker": "2026 のコレクション",
+      "lead": "今年、10 本のゲームを追加し、そのうち6本を始めました。 今年、6 本のゲームをクリアしたため、バックログは 4 増えました。",
+      "stats": [
+        {
+          "value": "10",
+          "label": "追加したゲーム",
+          "color": "#e7a6d8"
+        },
+        {
+          "value": "6",
+          "label": "始めたもの",
+          "color": "#c3aeff"
+        },
+        {
+          "value": "6",
+          "label": "今年にクリア",
+          "color": "#7fd4c4"
+        },
+        {
+          "value": "+4",
+          "label": "バックログへ",
+          "color": "#eeeaf7"
+        }
+      ],
+      "limits": "8 本は、Moth が初めてストアを読み取ったときにすでにライブラリにあったため、追加として数えません。"
+    },
+    "flow": {
+      "key": {
+        "value": "10%",
+        "label": "新作でした"
+      },
+      "note": "2月が最多で 3 本でした。 追加した 10 本のうち 1 本が 2025 年または 2026 年に発売され、残りの 9 本は古いゲームでした。",
+      "new_label": "追加、2025〜26年発売",
+      "older_label": "追加、古いゲーム",
+      "months": [
+        {
+          "month": 1,
+          "label": "1月",
+          "added": 1,
+          "new_release": 0,
+          "older": 1,
+          "finished": 0,
+          "new_fraction": 0.0,
+          "older_fraction": 0.3333333333333333,
+          "finished_fraction": 0.0,
+          "tip": "1月：追加1（新作0）、クリア0"
+        },
+        {
+          "month": 2,
+          "label": "2月",
+          "added": 3,
+          "new_release": 1,
+          "older": 2,
+          "finished": 1,
+          "new_fraction": 0.3333333333333333,
+          "older_fraction": 0.6666666666666666,
+          "finished_fraction": 0.3333333333333333,
+          "tip": "2月：追加3（新作1）、クリア1"
+        },
+        {
+          "month": 3,
+          "label": "3月",
+          "added": 2,
+          "new_release": 0,
+          "older": 2,
+          "finished": 1,
+          "new_fraction": 0.0,
+          "older_fraction": 0.6666666666666666,
+          "finished_fraction": 0.3333333333333333,
+          "tip": "3月：追加2（新作0）、クリア1"
+        },
+        {
+          "month": 4,
+          "label": "4月",
+          "added": 1,
+          "new_release": 0,
+          "older": 1,
+          "finished": 2,
+          "new_fraction": 0.0,
+          "older_fraction": 0.3333333333333333,
+          "finished_fraction": 0.6666666666666666,
+          "tip": "4月：追加1（新作0）、クリア2"
+        },
+        {
+          "month": 5,
+          "label": "5月",
+          "added": 1,
+          "new_release": 0,
+          "older": 1,
+          "finished": 1,
+          "new_fraction": 0.0,
+          "older_fraction": 0.3333333333333333,
+          "finished_fraction": 0.3333333333333333,
+          "tip": "5月：追加1（新作0）、クリア1"
+        },
+        {
+          "month": 6,
+          "label": "6月",
+          "added": 1,
+          "new_release": 0,
+          "older": 1,
+          "finished": 1,
+          "new_fraction": 0.0,
+          "older_fraction": 0.3333333333333333,
+          "finished_fraction": 0.3333333333333333,
+          "tip": "6月：追加1（新作0）、クリア1"
+        },
+        {
+          "month": 7,
+          "label": "7月",
+          "added": 0,
+          "new_release": 0,
+          "older": 0,
+          "finished": 0,
+          "new_fraction": 0.0,
+          "older_fraction": 0.0,
+          "finished_fraction": 0.0,
+          "tip": "7月：追加0（新作0）、クリア0"
+        },
+        {
+          "month": 8,
+          "label": "8月",
+          "added": 1,
+          "new_release": 0,
+          "older": 1,
+          "finished": 0,
+          "new_fraction": 0.0,
+          "older_fraction": 0.3333333333333333,
+          "finished_fraction": 0.0,
+          "tip": "8月：追加1（新作0）、クリア0"
+        }
+      ],
+      "caption": "線の上：Moth が初めてストアを読み取って以降に追加したゲームを、発売時期別に表示します。線の下：クリアしたゲームです。"
+    },
+    "era": {
+      "key": {
+        "value": "6.1年",
+        "label": "プレイしたゲームの古さ"
+      },
+      "note": "追加したゲームは平均で4.3年前のものでした。 プレイしたゲームは平均で6.1年前のもので、時間の8%が2025年と2026年の発売作でした。 最も古いのはThe Witcher 3: Wild Hunt、2015のものでした。 発売年のないゲームは、年齢の集計から除外されます。",
+      "columns": [
+        {
+          "label": "'15",
+          "year": 2015,
+          "added": 0,
+          "dots": 0,
+          "hours": 16.248333333333335,
+          "hours_label": "16.2h",
+          "fraction": 0.14325599165356417,
+          "new_release": false,
+          "cover": {
+            "appid": "292030",
+            "name": "The Witcher 3: Wild Hunt"
+          },
+          "tip": "2015：追加0、プレイ16.2h"
+        },
+        {
+          "label": "'16",
+          "year": 2016,
+          "added": 0,
+          "dots": 0,
+          "hours": 60.43666666666667,
+          "hours_label": "60.4h",
+          "fraction": 0.5328493967936756,
+          "new_release": false,
+          "cover": {
+            "appid": "413150",
+            "name": "Stardew Valley"
+          },
+          "tip": "2016：追加0、プレイ60.4h"
+        },
+        {
+          "label": "'17",
+          "year": 2017,
+          "added": 0,
+          "dots": 0,
+          "hours": 13.075,
+          "hours_label": "13.1h",
+          "fraction": 0.11527779818670743,
+          "new_release": false,
+          "cover": {
+            "appid": "367520",
+            "name": "Hollow Knight"
+          },
+          "tip": "2017：追加0、プレイ13.1h"
+        },
+        {
+          "label": "'18",
+          "year": 2018,
+          "added": 1,
+          "dots": 1,
+          "hours": 64.27333333333333,
+          "hours_label": "64.3h",
+          "fraction": 0.5666759731385832,
+          "new_release": false,
+          "cover": {
+            "appid": "588650",
+            "name": "Dead Cells"
+          },
+          "tip": "2018：追加1、プレイ64.3h"
+        },
+        {
+          "label": "'19",
+          "year": 2019,
+          "added": 1,
+          "dots": 1,
+          "hours": 56.26333333333334,
+          "hours_label": "56.3h",
+          "fraction": 0.49605454572171703,
+          "new_release": false,
+          "cover": {
+            "appid": "753640",
+            "name": "Outer Wilds"
+          },
+          "tip": "2019：追加1、プレイ56.3h"
+        },
+        {
+          "label": "'20",
+          "year": 2020,
+          "added": 1,
+          "dots": 1,
+          "hours": 113.42166666666665,
+          "hours_label": "113.4h",
+          "fraction": 1.0,
+          "new_release": false,
+          "cover": {
+            "appid": "1145360",
+            "name": "Hades"
+          },
+          "tip": "2020：追加1、プレイ113.4h"
+        },
+        {
+          "label": "'21",
+          "year": 2021,
+          "added": 1,
+          "dots": 1,
+          "hours": 49.986666666666665,
+          "hours_label": "50h",
+          "fraction": 0.44071532482036063,
+          "new_release": false,
+          "cover": {
+            "appid": "1092790",
+            "name": "Inscryption"
+          },
+          "tip": "2021：追加1、プレイ50h"
+        },
+        {
+          "label": "'22",
+          "year": 2022,
+          "added": 2,
+          "dots": 2,
+          "hours": 8.805,
+          "hours_label": "8.8h",
+          "fraction": 0.07763067021292229,
+          "new_release": false,
+          "cover": {
+            "appid": "553420",
+            "name": "Tunic"
+          },
+          "tip": "2022：追加2、プレイ8.8h"
+        },
+        {
+          "label": "'23",
+          "year": 2023,
+          "added": 2,
+          "dots": 2,
+          "hours": 46.085,
+          "hours_label": "46.1h",
+          "fraction": 0.4063156657311214,
+          "new_release": false,
+          "cover": {
+            "appid": "1868140",
+            "name": "Dave the Diver"
+          },
+          "tip": "2023：追加2、プレイ46.1h"
+        },
+        {
+          "label": "'24",
+          "year": 2024,
+          "added": 1,
+          "dots": 1,
+          "hours": 22.35666666666667,
+          "hours_label": "22.4h",
+          "fraction": 0.19711107519139498,
+          "new_release": false,
+          "cover": {
+            "appid": "813230",
+            "name": "Animal Well"
+          },
+          "tip": "2024：追加1、プレイ22.4h"
+        },
+        {
+          "label": "'25",
+          "year": 2025,
+          "added": 1,
+          "dots": 1,
+          "hours": 41.57666666666667,
+          "hours_label": "41.6h",
+          "fraction": 0.3665672343614536,
+          "new_release": true,
+          "cover": {
+            "appid": "1030300",
+            "name": "Hollow Knight: Silksong"
+          },
+          "tip": "2025：追加1、プレイ41.6h"
+        },
+        {
+          "label": "'26",
+          "year": 2026,
+          "added": 0,
+          "dots": 0,
+          "hours": 0.0,
+          "hours_label": "",
+          "fraction": 0.0,
+          "new_release": true,
+          "cover": null,
+          "tip": "2026：追加0、プレイなし"
+        },
+        {
+          "label": "—",
+          "year": null,
+          "added": 0,
+          "dots": 0,
+          "hours": 59.48833333333335,
+          "hours_label": "59.5h",
+          "fraction": 0.5244882664981708,
+          "new_release": false,
+          "cover": {
+            "appid": "local:zzz",
+            "name": "Zenless Zone Zero"
+          },
+          "tip": "発売年なし：追加0、プレイ59.5h"
+        }
+      ],
+      "caption": "列はSteamの発売年です。点は 今年 に追加したゲーム、バーはプレイ時間です。カバーはその年に最も遊んだゲームです。日付のないゲームは「—」にあります。"
+    },
+    "shelf": {
+      "key": {
+        "value": "6 日",
+        "label": "遊ぶまでの一般的な待ち時間"
+      },
+      "note": "新しいゲームは、たいてい入手から 6 日 以内に始めています。 そのうち4はまだ未開封です。",
+      "axis": [
+        {
+          "label": "2月",
+          "x": 0.036585365853658534
+        },
+        {
+          "label": "3月",
+          "x": 0.15040650406504066
+        },
+        {
+          "label": "4月",
+          "x": 0.2764227642276423
+        },
+        {
+          "label": "5月",
+          "x": 0.3983739837398374
+        },
+        {
+          "label": "6月",
+          "x": 0.524390243902439
+        },
+        {
+          "label": "7月",
+          "x": 0.6463414634146342
+        },
+        {
+          "label": "8月",
+          "x": 0.7723577235772358
+        },
+        {
+          "label": "9月",
+          "x": 0.8983739837398373
+        }
+      ],
+      "rows": [
+        {
+          "game": {
+            "appid": "1092790",
+            "name": "Inscryption"
+          },
+          "release_label": "2021年発売",
+          "new_release": false,
+          "added": 0.0,
+          "played": 0.016260162601626018,
+          "until": 0.016260162601626018,
+          "wait_days": 4,
+          "label": "初プレイまで4日"
+        },
+        {
+          "game": {
+            "appid": "1245620",
+            "name": "Elden Ring"
+          },
+          "release_label": "2022年発売",
+          "new_release": false,
+          "added": 0.08943089430894309,
+          "played": null,
+          "until": 1.0,
+          "wait_days": null,
+          "label": "未開封、224日"
+        },
+        {
+          "game": {
+            "appid": "1030300",
+            "name": "Hollow Knight: Silksong"
+          },
+          "release_label": "2025年発売",
+          "new_release": true,
+          "added": 0.10975609756097561,
+          "played": 0.13821138211382114,
+          "until": 0.13821138211382114,
+          "wait_days": 7,
+          "label": "初プレイまで7日"
+        },
+        {
+          "game": {
+            "appid": "813230",
+            "name": "Animal Well"
+          },
+          "release_label": "2024年発売",
+          "new_release": false,
+          "added": 0.11382113821138211,
+          "played": 0.13414634146341464,
+          "until": 0.13414634146341464,
+          "wait_days": 5,
+          "label": "初プレイまで5日"
+        },
+        {
+          "game": {
+            "appid": "553420",
+            "name": "Tunic"
+          },
+          "release_label": "2022年発売",
+          "new_release": false,
+          "added": 0.2032520325203252,
+          "played": 0.2845528455284553,
+          "until": 0.2845528455284553,
+          "wait_days": 20,
+          "label": "初プレイまで20日"
+        },
+        {
+          "game": {
+            "appid": "1627720",
+            "name": "Lies of P"
+          },
+          "release_label": "2023年発売",
+          "new_release": false,
+          "added": 0.2682926829268293,
+          "played": null,
+          "until": 1.0,
+          "wait_days": null,
+          "label": "未開封、180日"
+        },
+        {
+          "game": {
+            "appid": "1497440",
+            "name": "Cocoon"
+          },
+          "release_label": "2023年発売",
+          "new_release": false,
+          "added": 0.2926829268292683,
+          "played": 0.6300813008130082,
+          "until": 0.6300813008130082,
+          "wait_days": 83,
+          "label": "初プレイまで83日"
+        },
+        {
+          "game": {
+            "appid": "653530",
+            "name": "Return of the Obra Dinn"
+          },
+          "release_label": "2018年発売",
+          "new_release": false,
+          "added": 0.44715447154471544,
+          "played": 0.45934959349593496,
+          "until": 0.45934959349593496,
+          "wait_days": 3,
+          "label": "初プレイまで3日"
+        },
+        {
+          "game": {
+            "appid": "1091500",
+            "name": "Cyberpunk 2077"
+          },
+          "release_label": "2020年発売",
+          "new_release": false,
+          "added": 0.5650406504065041,
+          "played": null,
+          "until": 1.0,
+          "wait_days": null,
+          "label": "未開封、107日"
+        },
+        {
+          "game": {
+            "appid": "814380",
+            "name": "Sekiro: Shadows Die Twice"
+          },
+          "release_label": "2019年発売",
+          "new_release": false,
+          "added": 0.7764227642276422,
+          "played": null,
+          "until": 1.0,
+          "wait_days": null,
+          "label": "未開封、55日"
+        }
+      ]
+    },
+    "people": {
+      "key": {
+        "value": "55%",
+        "label": "バックログに"
+      },
+      "note": "再開したゲームが時間の 22%、バックログが 55% を占めました。",
+      "groups": [
+        {
+          "key": "fresh",
+          "label": "新規 今年",
+          "sub": "追加され、今年に初プレイ",
+          "color": "#e7a6d8",
+          "share": 0.22458561033785213,
+          "share_label": "22%",
+          "hours_label": "124h · 6本",
+          "games": [
+            {
+              "appid": "1092790",
+              "name": "Inscryption"
+            },
+            {
+              "appid": "1030300",
+              "name": "Hollow Knight: Silksong"
+            },
+            {
+              "appid": "813230",
+              "name": "Animal Well"
+            },
+            {
+              "appid": "553420",
+              "name": "Tunic"
+            }
+          ]
+        },
+        {
+          "key": "dig",
+          "label": "バックログから",
+          "sub": "以前から所有、今年に初プレイ",
+          "color": "#c3aeff",
+          "share": 0.5507291446514296,
+          "share_label": "55%",
+          "hours_label": "304h · 6本",
+          "games": [
+            {
+              "appid": "1145360",
+              "name": "Hades"
+            },
+            {
+              "appid": "local:zzz",
+              "name": "Zenless Zone Zero"
+            },
+            {
+              "appid": "753640",
+              "name": "Outer Wilds"
+            },
+            {
+              "appid": "588650",
+              "name": "Dead Cells"
+            }
+          ]
+        },
+        {
+          "key": "back",
+          "label": "再開したゲーム",
+          "sub": "今年より前にプレイしていたゲーム",
+          "color": "#7fd4c4",
+          "share": 0.22468524501071832,
+          "share_label": "22%",
+          "hours_label": "124h · 5本",
+          "games": [
+            {
+              "appid": "413150",
+              "name": "Stardew Valley"
+            },
+            {
+              "appid": "548430",
+              "name": "Deep Rock Galactic"
+            },
+            {
+              "appid": "292030",
+              "name": "The Witcher 3: Wild Hunt"
+            },
+            {
+              "appid": "504230",
+              "name": "Celeste"
+            }
+          ]
+        }
+      ],
+      "caption": "Moth 以前の時間には日付がないため、それより古い時間があるゲームは「再開」として数えます。"
+    },
+    "lengths": {
+      "key": {
+        "value": "67%",
+        "label": "クリアした長いゲーム"
+      },
+      "note": "最もよくクリアするのは長いゲームで、67%本です。",
+      "groups": [
+        {
+          "key": "short",
+          "label": "短い",
+          "sub": "12時間未満",
+          "color": "#7fd4c4",
+          "count": 3,
+          "finished": 2,
+          "rate": 0.6666666666666666,
+          "rate_label": "67%",
+          "line": "2 / 3 クリア"
+        },
+        {
+          "key": "medium",
+          "label": "中くらい",
+          "sub": "12〜30h",
+          "color": "#c3aeff",
+          "count": 7,
+          "finished": 2,
+          "rate": 0.2857142857142857,
+          "rate_label": "29%",
+          "line": "2 / 7 クリア"
+        },
+        {
+          "key": "long",
+          "label": "長い",
+          "sub": "30h以上",
+          "color": "#e7a6d8",
+          "count": 3,
+          "finished": 2,
+          "rate": 0.6666666666666666,
+          "rate_label": "67%",
+          "line": "2 / 3 クリア"
+        }
+      ],
+      "caption": "今年 にプレイしたゲームを、HowLongToBeat のメインストーリーの長さ別に表示します。エンドレスのゲームと長さ不明のゲームは除きます。"
+    }
+  },
+  "platforms": {
+    "window_label": "今年",
+    "stores": {
+      "key": {
+        "value": "74%",
+        "label": "Steam"
+      },
+      "note": "Steam が今年の時間の 74% を占めました。 次はOtherの11%です。",
+      "definition": "デバイスは Moth のインストール先です。ストアはゲームの入手元です。",
+      "cards": [
+        {
+          "name": "Steam",
+          "color": "#c3aeff",
+          "hours": 408.31500000000017,
+          "hours_label": "408.3h",
+          "share": 0.7396787536608199,
+          "share_label": "74%",
+          "sessions": 197,
+          "sessions_word": "セッション",
+          "games": 12,
+          "games_word": "ゲーム",
+          "sitting_label": "2.1h",
+          "covers": [
+            {
+              "appid": "1145360",
+              "name": "Hades"
+            },
+            {
+              "appid": "413150",
+              "name": "Stardew Valley"
+            },
+            {
+              "appid": "753640",
+              "name": "Outer Wilds"
+            },
+            {
+              "appid": "1092790",
+              "name": "Inscryption"
+            },
+            {
+              "appid": "588650",
+              "name": "Dead Cells"
+            }
+          ],
+          "top": true
+        },
+        {
+          "name": "Other",
+          "color": "#857f9d",
+          "hours": 59.48833333333335,
+          "hours_label": "59.5h",
+          "share": 0.10776546601853815,
+          "share_label": "11%",
+          "sessions": 72,
+          "sessions_word": "セッション",
+          "games": 1,
+          "games_word": "ゲーム",
+          "sitting_label": "50m",
+          "covers": [
+            {
+              "appid": "local:zzz",
+              "name": "Zenless Zone Zero"
+            }
+          ],
+          "top": false,
+          "hint": "ストアのないゲーム：手動で追加したもの、STOVE や miHoYo のもの、エミュレーターでプレイしたもの。"
+        },
+        {
+          "name": "Epic",
+          "color": "#8fb3ff",
+          "hours": 42.82,
+          "hours_label": "42.8h",
+          "share": 0.07757012167507021,
+          "share_label": "8%",
+          "sessions": 24,
+          "sessions_word": "セッション",
+          "games": 1,
+          "games_word": "ゲーム",
+          "sitting_label": "1.8h",
+          "covers": [
+            {
+              "appid": "1868140",
+              "name": "Dave the Diver"
+            }
+          ],
+          "top": false
+        },
+        {
+          "name": "GOG",
+          "color": "#e7a6d8",
+          "hours": 39.593333333333334,
+          "hours_label": "39.6h",
+          "share": 0.07172488753358898,
+          "share_label": "7%",
+          "sessions": 19,
+          "sessions_word": "セッション",
+          "games": 3,
+          "games_word": "ゲーム",
+          "sitting_label": "2.1h",
+          "covers": [
+            {
+              "appid": "292030",
+              "name": "The Witcher 3: Wild Hunt"
+            },
+            {
+              "appid": "813230",
+              "name": "Animal Well"
+            },
+            {
+              "appid": "504230",
+              "name": "Celeste"
+            }
+          ],
+          "top": false
+        },
+        {
+          "name": "手動で記録",
+          "color": "#4a4560",
+          "hours": 1.8,
+          "hours_label": "1.8h",
+          "share": 0.0032607711119833345,
+          "share_label": "<1%",
+          "sessions": 1,
+          "sessions_word": "セッション",
+          "games": 1,
+          "games_word": "ゲーム",
+          "sitting_label": "1.8h",
+          "covers": [
+            {
+              "appid": "2379780",
+              "name": "Balatro"
+            }
+          ],
+          "top": false
+        }
+      ],
+      "caption": "ストア別の時間です。手動で記録した時間は別のカードにあります。"
+    },
+    "devices": {
+      "title": "デバイス",
+      "key": {
+        "value": "97%",
+        "label": "PC"
+      },
+      "note": "Phone は短いセッションが多く、1 回あたり 20m です（PC では 2h）。",
+      "definition": "デバイスは Moth のインストール先です。ストアはゲームの入手元です。",
+      "rows": [
+        {
+          "name": "PC",
+          "icon": "desktop",
+          "color": "#c3aeff",
+          "hours": 534.5516666666666,
+          "hours_label": "534.6h",
+          "line": "534.6h · 時間の97%",
+          "share": 0.9683614625162286,
+          "fraction": 1.0,
+          "sessions_label": "261セッション",
+          "sitting_label": "2h",
+          "top": true
+        },
+        {
+          "name": "Phone",
+          "icon": "device-mobile",
+          "color": "#ebe4ff",
+          "hours": 17.465,
+          "hours_label": "17.5h",
+          "line": "17.5h · 時間の3%",
+          "share": 0.031638537483771635,
+          "fraction": 0.032672239353227474,
+          "sessions_label": "52セッション",
+          "sitting_label": "20m",
+          "top": false
+        }
+      ],
+      "caption": "ストアの報告による、セッションごとのデバイスです。Moth 以前の時間は除きます。"
+    },
+    "library": {
+      "key": {
+        "value": "35%",
+        "label": "クリア率"
+      },
+      "note": "始めたゲームのうち35%をクリアしています。 Steamは42%が最高、GOGは33%が最低です。 4本が一度も開かれておらず、すべてSteamにあります。",
+      "legend": [
+        {
+          "key": "finished",
+          "label": "クリアしたゲーム",
+          "color": "#7fd4c4",
+          "count": 6
+        },
+        {
+          "key": "playing",
+          "label": "まだ遊んでいます",
+          "color": "#e7a6d8",
+          "count": 4
+        },
+        {
+          "key": "endless",
+          "label": "エンドレス",
+          "color": "#8f6bff",
+          "count": 4
+        },
+        {
+          "key": "aside",
+          "label": "保留",
+          "color": "#6d6786",
+          "count": 2
+        },
+        {
+          "key": "dropped",
+          "label": "中断",
+          "color": "#e38fa0",
+          "count": 1
+        },
+        {
+          "key": "never",
+          "label": "未プレイ",
+          "color": "#2a2740",
+          "count": 4
+        }
+      ],
+      "rows": [
+        {
+          "name": "Steam",
+          "owned": 16,
+          "owned_label": "所有16",
+          "opened_label": "75%を開封",
+          "rate": 0.4166666666666667,
+          "rate_label": "42%",
+          "segments": [
+            {
+              "status": "finished",
+              "color": "#7fd4c4",
+              "count": 5,
+              "fraction": 0.3125
+            },
+            {
+              "status": "playing",
+              "color": "#e7a6d8",
+              "count": 3,
+              "fraction": 0.1875
+            },
+            {
+              "status": "endless",
+              "color": "#8f6bff",
+              "count": 3,
+              "fraction": 0.1875
+            },
+            {
+              "status": "aside",
+              "color": "#6d6786",
+              "count": 0,
+              "fraction": 0.0
+            },
+            {
+              "status": "dropped",
+              "color": "#e38fa0",
+              "count": 1,
+              "fraction": 0.0625
+            },
+            {
+              "status": "never",
+              "color": "#2a2740",
+              "count": 4,
+              "fraction": 0.25
+            }
+          ]
+        },
+        {
+          "name": "GOG",
+          "owned": 3,
+          "owned_label": "所有3",
+          "opened_label": "100%を開封",
+          "rate": 0.3333333333333333,
+          "rate_label": "33%",
+          "segments": [
+            {
+              "status": "finished",
+              "color": "#7fd4c4",
+              "count": 1,
+              "fraction": 0.3333333333333333
+            },
+            {
+              "status": "playing",
+              "color": "#e7a6d8",
+              "count": 1,
+              "fraction": 0.3333333333333333
+            },
+            {
+              "status": "endless",
+              "color": "#8f6bff",
+              "count": 0,
+              "fraction": 0.0
+            },
+            {
+              "status": "aside",
+              "color": "#6d6786",
+              "count": 1,
+              "fraction": 0.3333333333333333
+            },
+            {
+              "status": "dropped",
+              "color": "#e38fa0",
+              "count": 0,
+              "fraction": 0.0
+            },
+            {
+              "status": "never",
+              "color": "#2a2740",
+              "count": 0,
+              "fraction": 0.0
+            }
+          ]
+        },
+        {
+          "name": "Epic",
+          "owned": 1,
+          "owned_label": "所有1",
+          "opened_label": "100%を開封",
+          "rate": 0.0,
+          "rate_label": "0%",
+          "segments": [
+            {
+              "status": "finished",
+              "color": "#7fd4c4",
+              "count": 0,
+              "fraction": 0.0
+            },
+            {
+              "status": "playing",
+              "color": "#e7a6d8",
+              "count": 0,
+              "fraction": 0.0
+            },
+            {
+              "status": "endless",
+              "color": "#8f6bff",
+              "count": 0,
+              "fraction": 0.0
+            },
+            {
+              "status": "aside",
+              "color": "#6d6786",
+              "count": 1,
+              "fraction": 1.0
+            },
+            {
+              "status": "dropped",
+              "color": "#e38fa0",
+              "count": 0,
+              "fraction": 0.0
+            },
+            {
+              "status": "never",
+              "color": "#2a2740",
+              "count": 0,
+              "fraction": 0.0
+            }
+          ]
+        },
+        {
+          "name": "Other",
+          "owned": 1,
+          "owned_label": "所有1",
+          "opened_label": "100%を開封",
+          "rate": 0.0,
+          "rate_label": "0%",
+          "segments": [
+            {
+              "status": "finished",
+              "color": "#7fd4c4",
+              "count": 0,
+              "fraction": 0.0
+            },
+            {
+              "status": "playing",
+              "color": "#e7a6d8",
+              "count": 0,
+              "fraction": 0.0
+            },
+            {
+              "status": "endless",
+              "color": "#8f6bff",
+              "count": 1,
+              "fraction": 1.0
+            },
+            {
+              "status": "aside",
+              "color": "#6d6786",
+              "count": 0,
+              "fraction": 0.0
+            },
+            {
+              "status": "dropped",
+              "color": "#e38fa0",
+              "count": 0,
+              "fraction": 0.0
+            },
+            {
+              "status": "never",
+              "color": "#2a2740",
+              "count": 0,
+              "fraction": 0.0
+            }
+          ]
+        }
+      ],
+      "caption": "所有しているすべてのゲームを、ストアとステータス別に表示します。2 つのストアにあるゲームは両方に表示されます。"
+    },
+    "games": {
+      "kicker": "今年のゲーム",
+      "key": {
+        "value": "17",
+        "label": "プレイしたゲーム"
+      },
+      "note": "17本を今年プレイしました。 6本をクリア, 2本を保留, 4本が進行中, 1本を中断と繰り返し遊ぶエンドレスのゲーム 4 本.",
+      "groups": [
+        {
+          "status": {
+            "key": "playing",
+            "label": "まだ遊んでいます",
+            "color": "#e7a6d8",
+            "count": 4
+          },
+          "lit": true,
+          "games": [
+            {
+              "game": {
+                "appid": "753640",
+                "name": "Outer Wilds"
+              },
+              "tip": "Outer Wilds · 56.3h"
+            },
+            {
+              "game": {
+                "appid": "1030300",
+                "name": "Hollow Knight: Silksong"
+              },
+              "tip": "Hollow Knight: Silksong · 41.6h"
+            },
+            {
+              "game": {
+                "appid": "292030",
+                "name": "The Witcher 3: Wild Hunt"
+              },
+              "tip": "The Witcher 3: Wild Hunt · 16.2h"
+            },
+            {
+              "game": {
+                "appid": "553420",
+                "name": "Tunic"
+              },
+              "tip": "Tunic · 8.8h"
+            }
+          ]
+        },
+        {
+          "status": {
+            "key": "finished",
+            "label": "クリアしたゲーム",
+            "color": "#7fd4c4",
+            "count": 6
+          },
+          "lit": false,
+          "games": [
+            {
+              "game": {
+                "appid": "1145360",
+                "name": "Hades"
+              },
+              "tip": "Hades · 85.3h"
+            },
+            {
+              "game": {
+                "appid": "1092790",
+                "name": "Inscryption"
+              },
+              "tip": "Inscryption · 50h"
+            },
+            {
+              "game": {
+                "appid": "813230",
+                "name": "Animal Well"
+              },
+              "tip": "Animal Well · 13.2h"
+            },
+            {
+              "game": {
+                "appid": "367520",
+                "name": "Hollow Knight"
+              },
+              "tip": "Hollow Knight · 13.1h"
+            },
+            {
+              "game": {
+                "appid": "653530",
+                "name": "Return of the Obra Dinn"
+              },
+              "tip": "Return of the Obra Dinn · 7.1h"
+            },
+            {
+              "game": {
+                "appid": "1497440",
+                "name": "Cocoon"
+              },
+              "tip": "Cocoon · 3.3h"
+            }
+          ]
+        },
+        {
+          "status": {
+            "key": "endless",
+            "label": "エンドレス",
+            "color": "#8f6bff",
+            "count": 4
+          },
+          "lit": false,
+          "games": [
+            {
+              "game": {
+                "appid": "413150",
+                "name": "Stardew Valley"
+              },
+              "tip": "Stardew Valley · 60.4h"
+            },
+            {
+              "game": {
+                "appid": "local:zzz",
+                "name": "Zenless Zone Zero"
+              },
+              "tip": "Zenless Zone Zero · 59.5h"
+            },
+            {
+              "game": {
+                "appid": "548430",
+                "name": "Deep Rock Galactic"
+              },
+              "tip": "Deep Rock Galactic · 28.1h"
+            },
+            {
+              "game": {
+                "appid": "2379780",
+                "name": "Balatro"
+              },
+              "tip": "Balatro · 9.1h"
+            }
+          ]
+        },
+        {
+          "status": {
+            "key": "aside",
+            "label": "保留",
+            "color": "#6d6786",
+            "count": 2
+          },
+          "lit": false,
+          "games": [
+            {
+              "game": {
+                "appid": "1868140",
+                "name": "Dave the Diver"
+              },
+              "tip": "Dave the Diver · 42.8h"
+            },
+            {
+              "game": {
+                "appid": "504230",
+                "name": "Celeste"
+              },
+              "tip": "Celeste · 10.1h"
+            }
+          ]
+        },
+        {
+          "status": {
+            "key": "dropped",
+            "label": "中断",
+            "color": "#e38fa0",
+            "count": 1
+          },
+          "lit": false,
+          "games": [
+            {
+              "game": {
+                "appid": "588650",
+                "name": "Dead Cells"
+              },
+              "tip": "Dead Cells · 47.1h"
+            }
+          ]
+        }
+      ],
+      "caption": "この期間にプレイしたゲームを、ステータス別に表示します。今もプレイ中のゲームは明るく表示されます。"
+    }
+  },
+  "taste": {
+    "hero": {
+      "kicker": "2026 のジャンル",
+      "sentence": "actionとroguelikeのゲームが中心で、indieがそれに続きます。",
+      "tags": [
+        {
+          "label": "Hand-drawn",
+          "color": "#c3aeff"
+        },
+        {
+          "label": "Metroidvania",
+          "color": "#e7a6d8"
+        },
+        {
+          "label": "Mystery",
+          "color": "#7fd4c4"
+        },
+        {
+          "label": "Short and dense",
+          "color": "#8fb3ff"
+        },
+        {
+          "label": "Co-op nights",
+          "color": "#e38fa0"
+        }
+      ],
+      "fan": [
+        {
+          "game": {
+            "appid": "local:zzz",
+            "name": "Zenless Zone Zero"
+          },
+          "slot": "left"
+        },
+        {
+          "game": {
+            "appid": "1145360",
+            "name": "Hades"
+          },
+          "slot": "centre"
+        },
+        {
+          "game": {
+            "appid": "588650",
+            "name": "Dead Cells"
+          },
+          "slot": "right"
+        }
+      ],
+      "backdrop": {
+        "appid": "1145360",
+        "name": "Hades"
+      }
+    },
+    "genres": {
+      "key": {
+        "value": "25%",
+        "label": "Action"
+      },
+      "note": "Actionが時間の25%を占め、どのジャンルよりも多くなりました。",
+      "tiles": [
+        {
+          "genre": "Action",
+          "hours": 137.3125,
+          "hours_label": "137.3h",
+          "share": 0.2487470185078953,
+          "share_label": "25%",
+          "color": "#c3aeff",
+          "top": true,
+          "lead": true,
+          "games": [
+            {
+              "appid": "1145360",
+              "name": "Hades"
+            },
+            {
+              "appid": "local:zzz",
+              "name": "Zenless Zone Zero"
+            },
+            {
+              "appid": "588650",
+              "name": "Dead Cells"
+            },
+            {
+              "appid": "1030300",
+              "name": "Hollow Knight: Silksong"
+            }
+          ]
+        },
+        {
+          "genre": "Roguelike",
+          "hours": 70.74166666666666,
+          "hours_label": "70.7h",
+          "share": 0.1281513239334561,
+          "share_label": "13%",
+          "color": "#e7a6d8",
+          "top": false,
+          "lead": true,
+          "games": [
+            {
+              "appid": "1145360",
+              "name": "Hades"
+            },
+            {
+              "appid": "588650",
+              "name": "Dead Cells"
+            },
+            {
+              "appid": "2379780",
+              "name": "Balatro"
+            }
+          ]
+        },
+        {
+          "genre": "Indie",
+          "hours": 67.80583333333334,
+          "hours_label": "67.8h",
+          "share": 0.1228329458651611,
+          "share_label": "12%",
+          "color": "#7fd4c4",
+          "top": false,
+          "lead": false,
+          "games": [
+            {
+              "appid": "413150",
+              "name": "Stardew Valley"
+            },
+            {
+              "appid": "753640",
+              "name": "Outer Wilds"
+            }
+          ]
+        },
+        {
+          "genre": "Adventure",
+          "hours": 65.74749999999999,
+          "hours_label": "65.7h",
+          "share": 0.11910419371395789,
+          "share_label": "12%",
+          "color": "#8fb3ff",
+          "top": false,
+          "lead": false,
+          "games": [
+            {
+              "appid": "753640",
+              "name": "Outer Wilds"
+            },
+            {
+              "appid": "1868140",
+              "name": "Dave the Diver"
+            }
+          ]
+        },
+        {
+          "genre": "Simulation",
+          "hours": 51.62833333333333,
+          "hours_label": "51.6h",
+          "share": 0.09352676549621086,
+          "share_label": "9%",
+          "color": "#e38fa0",
+          "top": false,
+          "lead": false,
+          "games": [
+            {
+              "appid": "413150",
+              "name": "Stardew Valley"
+            },
+            {
+              "appid": "1868140",
+              "name": "Dave the Diver"
+            }
+          ]
+        },
+        {
+          "genre": "RPG",
+          "hours": 45.99250000000001,
+          "hours_label": "46h",
+          "share": 0.08331723075994084,
+          "share_label": "8%",
+          "color": "#b98ad8",
+          "top": false,
+          "lead": false,
+          "games": [
+            {
+              "appid": "local:zzz",
+              "name": "Zenless Zone Zero"
+            },
+            {
+              "appid": "292030",
+              "name": "The Witcher 3: Wild Hunt"
+            }
+          ]
+        },
+        {
+          "genre": "Puzzle",
+          "hours": 36.79666666666667,
+          "hours_label": "36.8h",
+          "share": 0.06665861537997042,
+          "share_label": "7%",
+          "color": "#a09ab8",
+          "top": false,
+          "lead": false,
+          "games": [
+            {
+              "appid": "1092790",
+              "name": "Inscryption"
+            },
+            {
+              "appid": "813230",
+              "name": "Animal Well"
+            }
+          ]
+        }
+      ],
+      "caption": "今年 の Steam ジャンル別の時間です。2 つのジャンルを持つゲームは、各ジャンルに半分ずつ数えます。"
+    },
+    "backlog": {
+      "lead": "持っているけれど未プレイのゲームを、今年 にプレイしたものとの相性順に並べています。",
+      "cards": [
+        {
+          "game": {
+            "appid": "814380",
+            "name": "Sekiro: Shadows Die Twice"
+          },
+          "match_pct": 37,
+          "match_label": "一致度37%",
+          "why": "Actionをプレイしているから",
+          "why_color": "#c3aeff"
+        },
+        {
+          "game": {
+            "appid": "1091500",
+            "name": "Cyberpunk 2077"
+          },
+          "match_pct": 33,
+          "match_label": "一致度33%",
+          "why": "Actionをプレイしているから",
+          "why_color": "#c3aeff"
+        },
+        {
+          "game": {
+            "appid": "1245620",
+            "name": "Elden Ring"
+          },
+          "match_pct": 33,
+          "match_label": "一致度33%",
+          "why": "Actionをプレイしているから",
+          "why_color": "#c3aeff"
+        },
+        {
+          "game": {
+            "appid": "1627720",
+            "name": "Lies of P"
+          },
+          "match_pct": 33,
+          "match_label": "一致度33%",
+          "why": "Actionをプレイしているから",
+          "why_color": "#c3aeff"
+        }
+      ]
+    }
+  },
+  "empty": {
+    "games": "グラフにするゲームはまだありません。",
+    "collection": "Moth が初めて読み取って以降、ストアに新しいゲームはありません。",
+    "platforms": "比較するストアやデバイスはまだありません。",
+    "taste": "プレイがまだ足りません。"
+  }
+}

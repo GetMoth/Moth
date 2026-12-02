@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The widget's words for the launcher (MothWidget.kt); see src-tauri/README.md "Phone widget and playing line". -->
+<resources>
+    <string name="widget_name">今夜</string>
+    <string name="widget_description">今夜のおすすめと今週のプレイ時間。</string>
+    <string name="widget_empty">一度Mothを開くとここに表示されます。</string>
+</resources>

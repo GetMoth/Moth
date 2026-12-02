@@ -1,0 +1,107 @@
+import { useMemo, type CSSProperties } from "react";
+import { brandColor } from "../../brand/brands";
+import { BrandLogo } from "../../components/BrandLogo";
+import type { FirstRunCopy } from "../../bindings/FirstRunCopy";
+import type { FirstRunView } from "../../bindings/FirstRunView";
+import { Button } from "../../components/Button";
+import { CoverArt } from "../../components/CoverArt";
+import { Icon } from "../../components/Icon";
+import { Dust, MothSwarm } from "../../fx";
+import { useNarrow } from "../rewind/share/useNarrow";
+import { CounterLine } from "./Count";
+import { CoverField } from "./CoverField";
+import { arrange, coverFilter, heroOf, inField, shelfHeight } from "./fieldLayout";
+import { Dots } from "./parts";
+import { useFocusOnEnter } from "./useLocalProfile";
+
+export type LightingProps = { copy: FirstRunCopy; view: FirstRunView; onBack: () => void; onNext: () => void };
+
+/** Where in the arranged order the most played game sits, so it lands where the field is brightest. */
+const HERO_AT = 56;
+const SHELF_TALLEST = 330;
+const SHELF_TALLEST_NARROW = 120;
+const NARROW = 900;
+
+function Shelf({ view }: { view: FirstRunView }) {
+  const narrow = useNarrow(NARROW);
+  const covers = view.lighting?.covers ?? [];
+  const hero = heroOf(covers);
+  const top = covers[0]?.hours ?? 0;
+  return (
+    <div className="fr-shelf">
+      {covers.map((c, i) => {
+        const h = shelfHeight(c.hours, top, narrow ? SHELF_TALLEST_NARROW : SHELF_TALLEST);
+        return (
+          <figure key={c.appid} className="fr-shelf-item" style={{ animationDelay: `${i * 120}ms` }}>
+            <span className="fr-shelf-cover" data-hero={c === hero || undefined} style={{ width: Math.round((h * 2) / 3), height: h }}>
+              {c === hero && <MothSwarm n={12} size={1.5} pad={40} behind over />}
+              <span className="fr-shelf-art" data-lit={c.lit}>
+                <CoverArt name={c.name} appid={c.appid} filter={coverFilter(c)} />
+              </span>
+            </span>
+            <figcaption data-lit={c.lit}>{c.hours_label}</figcaption>
+          </figure>
+        );
+      })}
+    </div>
+  );
+}
+
+/**
+ * Frame 1d, and 1m for a tiny library. Brightness is the view's; the most played game is the one lit element and the moths
+ * circle it. The counters count up and carry on in place as the import sends progress.
+ */
+export function Lighting({ copy, view, onBack, onNext }: LightingProps) {
+  const l = view.lighting;
+  const tiny = view.case === "tiny";
+  const covers = useMemo(() => inField(arrange(l?.covers ?? [], HERO_AT)), [l?.covers]);
+  const hero = heroOf(l?.covers ?? [])?.appid ?? null;
+  const primary = useFocusOnEnter<HTMLButtonElement>();
+  if (!l) return null;
+
+  return (
+    <>
+      {tiny ? (
+        <>
+          <Dust n={30} />
+          <Shelf view={view} />
+        </>
+      ) : (
+        <div className="fr-lwrap">
+          <CoverField covers={covers} hero={hero} className="fr-lgrid" step={6} />
+        </div>
+      )}
+      <div className="fr-lhead">
+        <Dots copy={copy} step="lighting" />
+        <h2 className="fr-h2 fr-rise">{l.title}</h2>
+        {l.shown_note && <span className="fr-shown">{l.shown_note}</span>}
+      </div>
+      <div className="fr-lfoot">
+        <div className="fr-counters">
+          {l.counters.map((c, i) => (
+            <CounterLine key={i} text={c} />
+          ))}
+        </div>
+        <div className="fr-lside">
+          <div className="fr-sprogress">
+            {l.stores.map((st) => (
+              <span key={st.id} className="fr-sp" data-store={st.id} data-state={st.state} style={{ "--brand": brandColor(st.id) } as CSSProperties}>
+                <BrandLogo id={st.id} size={14} color="var(--brand)" />
+                {st.label}
+              </span>
+            ))}
+          </div>
+          <div className="fr-lactions">
+            <Button variant="ghost" className="fr-quiet fr-back" onClick={onBack}>
+              {view.stores.back_label}
+            </Button>
+            <Button ref={primary} variant="primary" className="fr-primary fr-primary-sm" disabled={!l.can_see} onClick={onNext}>
+              {l.see_label}
+              <Icon name="arrow-right" />
+            </Button>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}

@@ -1,0 +1,1354 @@
+{
+  "header": {
+    "title": "Szombat",
+    "meta": "szept. 26. · 21:14",
+    "date": "2026-09-26",
+    "streak": {
+      "nights": 12,
+      "label": "12 nap egymás után"
+    }
+  },
+  "now": {
+    "state": "recording",
+    "game": {
+      "appid": "1030300",
+      "name": "Hollow Knight: Silksong",
+      "store": "Steam",
+      "glow": {
+        "brightness": 1.08,
+        "saturate": 1.1,
+        "ring": "strong",
+        "pool": 1.0,
+        "pull": 1.0,
+        "moths": [
+          {
+            "duration_s": 2.6,
+            "delay_s": -0.0,
+            "reverse": false,
+            "size_px": 3.6,
+            "colour": "#ffd08c",
+            "flutter_s": 0.6
+          },
+          {
+            "duration_s": 3.4,
+            "delay_s": -1.1,
+            "reverse": true,
+            "size_px": 3.1,
+            "colour": "#c3aeff",
+            "flutter_s": 0.8
+          },
+          {
+            "duration_s": 4.2,
+            "delay_s": -2.2,
+            "reverse": false,
+            "size_px": 2.6,
+            "colour": "#ffb347",
+            "flutter_s": 1.0
+          }
+        ]
+      },
+      "played_label": "28.7h játszva 13 menet alatt",
+      "endless": false,
+      "percent": 74,
+      "percent_label": "74% kész",
+      "estimate": {
+        "kind": "left",
+        "parts": [
+          {
+            "text": "Kb. ",
+            "mono": false
+          },
+          {
+            "text": "10.3h",
+            "mono": true
+          },
+          {
+            "text": " van hátra. Heti ",
+            "mono": false
+          },
+          {
+            "text": "7h",
+            "mono": true
+          },
+          {
+            "text": " mellett ",
+            "mono": false
+          },
+          {
+            "text": "okt. 7.",
+            "mono": true
+          },
+          {
+            "text": " körül végzel.",
+            "mono": false
+          }
+        ],
+        "left_hours": 10.264444444444443,
+        "weekly_hours": 7.0,
+        "credits_date": "2026-10-07",
+        "credits_label": "okt. 7.",
+        "in_plan": true,
+        "step": null,
+        "basis": "HowLongToBeat main story"
+      }
+    },
+    "since": "20:14",
+    "source_label": "Steam",
+    "played_secs": 5168.0,
+    "played_label": "1h 26m",
+    "last_played_ago": null,
+    "elsewhere": null
+  },
+  "picks": {
+    "usual_label": "2h",
+    "slots": [
+      {
+        "label": "30 perc",
+        "hours": 0.5,
+        "picks": [
+          {
+            "appid": "2379780",
+            "name": "Balatro",
+            "tag_key": "Short game",
+            "tag": "Rövid játék",
+            "why": "Nincs vége. 30 percbe belefér.",
+            "score": 87.16666666666667,
+            "glow": {
+              "brightness": 0.9811,
+              "saturate": 0.9709999999999999,
+              "ring": "strong",
+              "pool": 0.7849999999999999,
+              "pull": 0.7849999999999999,
+              "moths": [
+                {
+                  "duration_s": 2.6,
+                  "delay_s": -0.0,
+                  "reverse": false,
+                  "size_px": 3.6,
+                  "colour": "#ffd08c",
+                  "flutter_s": 0.6
+                },
+                {
+                  "duration_s": 3.4,
+                  "delay_s": -1.1,
+                  "reverse": true,
+                  "size_px": 3.1,
+                  "colour": "#c3aeff",
+                  "flutter_s": 0.8
+                }
+              ]
+            },
+            "not_installed": false
+          },
+          {
+            "appid": "1205520",
+            "name": "Pentiment",
+            "tag_key": "Continue",
+            "tag": "Folytatás",
+            "why": "Kb. 11.8h van hátra.",
+            "score": 76.25,
+            "glow": {
+              "brightness": 0.9097999999999999,
+              "saturate": 0.878,
+              "ring": "strong",
+              "pool": 0.63,
+              "pull": 0.63,
+              "moths": [
+                {
+                  "duration_s": 2.6,
+                  "delay_s": -0.0,
+                  "reverse": false,
+                  "size_px": 3.6,
+                  "colour": "#ffd08c",
+                  "flutter_s": 0.6
+                },
+                {
+                  "duration_s": 3.4,
+                  "delay_s": -1.1,
+                  "reverse": true,
+                  "size_px": 3.1,
+                  "colour": "#c3aeff",
+                  "flutter_s": 0.8
+                }
+              ]
+            },
+            "not_installed": false
+          },
+          {
+            "appid": "753640",
+            "name": "Outer Wilds",
+            "tag_key": "Continue",
+            "tag": "Folytatás",
+            "why": "Kb. 8.5h van hátra. 3 napja játszottál.",
+            "score": 75.75,
+            "glow": {
+              "brightness": 1.0248,
+              "saturate": 1.028,
+              "ring": "strong",
+              "pool": 0.88,
+              "pull": 0.88,
+              "moths": [
+                {
+                  "duration_s": 2.6,
+                  "delay_s": -0.0,
+                  "reverse": false,
+                  "size_px": 3.6,
+                  "colour": "#ffd08c",
+                  "flutter_s": 0.6
+                },
+                {
+                  "duration_s": 3.4,
+                  "delay_s": -1.1,
+                  "reverse": true,
+                  "size_px": 3.1,
+                  "colour": "#c3aeff",
+                  "flutter_s": 0.8
+                },
+                {
+                  "duration_s": 4.2,
+                  "delay_s": -2.2,
+                  "reverse": false,
+                  "size_px": 2.6,
+                  "colour": "#ffb347",
+                  "flutter_s": 1.0
+                }
+              ]
+            },
+            "not_installed": false
+          }
+        ]
+      },
+      {
+        "label": "1 óra",
+        "hours": 1.0,
+        "picks": [
+          {
+            "appid": "1205520",
+            "name": "Pentiment",
+            "tag_key": "Continue",
+            "tag": "Folytatás",
+            "why": "Kb. 11.8h van hátra.",
+            "score": 78.75,
+            "glow": {
+              "brightness": 0.9097999999999999,
+              "saturate": 0.878,
+              "ring": "strong",
+              "pool": 0.63,
+              "pull": 0.63,
+              "moths": [
+                {
+                  "duration_s": 2.6,
+                  "delay_s": -0.0,
+                  "reverse": false,
+                  "size_px": 3.6,
+                  "colour": "#ffd08c",
+                  "flutter_s": 0.6
+                },
+                {
+                  "duration_s": 3.4,
+                  "delay_s": -1.1,
+                  "reverse": true,
+                  "size_px": 3.1,
+                  "colour": "#c3aeff",
+                  "flutter_s": 0.8
+                }
+              ]
+            },
+            "not_installed": false
+          },
+          {
+            "appid": "753640",
+            "name": "Outer Wilds",
+            "tag_key": "Continue",
+            "tag": "Folytatás",
+            "why": "Kb. 8.5h van hátra. 3 napja játszottál.",
+            "score": 78.25,
+            "glow": {
+              "brightness": 1.0248,
+              "saturate": 1.028,
+              "ring": "strong",
+              "pool": 0.88,
+              "pull": 0.88,
+              "moths": [
+                {
+                  "duration_s": 2.6,
+                  "delay_s": -0.0,
+                  "reverse": false,
+                  "size_px": 3.6,
+                  "colour": "#ffd08c",
+                  "flutter_s": 0.6
+                },
+                {
+                  "duration_s": 3.4,
+                  "delay_s": -1.1,
+                  "reverse": true,
+                  "size_px": 3.1,
+                  "colour": "#c3aeff",
+                  "flutter_s": 0.8
+                },
+                {
+                  "duration_s": 4.2,
+                  "delay_s": -2.2,
+                  "reverse": false,
+                  "size_px": 2.6,
+                  "colour": "#ffb347",
+                  "flutter_s": 1.0
+                }
+              ]
+            },
+            "not_installed": false
+          },
+          {
+            "appid": "2379780",
+            "name": "Balatro",
+            "tag_key": "Short game",
+            "tag": "Rövid játék",
+            "why": "Nincs vége. 1 órába belefér.",
+            "score": 77.66666666666666,
+            "glow": {
+              "brightness": 0.9811,
+              "saturate": 0.9709999999999999,
+              "ring": "strong",
+              "pool": 0.7849999999999999,
+              "pull": 0.7849999999999999,
+              "moths": [
+                {
+                  "duration_s": 2.6,
+                  "delay_s": -0.0,
+                  "reverse": false,
+                  "size_px": 3.6,
+                  "colour": "#ffd08c",
+                  "flutter_s": 0.6
+                },
+                {
+                  "duration_s": 3.4,
+                  "delay_s": -1.1,
+                  "reverse": true,
+                  "size_px": 3.1,
+                  "colour": "#c3aeff",
+                  "flutter_s": 0.8
+                }
+              ]
+            },
+            "not_installed": false
+          }
+        ]
+      },
+      {
+        "label": "2 óra",
+        "hours": 2.0,
+        "picks": [
+          {
+            "appid": "1086940",
+            "name": "Baldur's Gate 3",
+            "tag_key": "Return to",
+            "tag": "Visszatérés",
+            "why": "27 napja játszottál, összesen 61h. Játssz újra. Nincs telepítve.",
+            "score": 84.4,
+            "glow": {
+              "brightness": 0.6867,
+              "saturate": 0.587,
+              "ring": "none",
+              "pool": 0.0,
+              "pull": 0.145,
+              "moths": []
+            },
+            "not_installed": true
+          },
+          {
+            "appid": "1205520",
+            "name": "Pentiment",
+            "tag_key": "Continue",
+            "tag": "Folytatás",
+            "why": "Kb. 11.8h van hátra.",
+            "score": 77.75,
+            "glow": {
+              "brightness": 0.9097999999999999,
+              "saturate": 0.878,
+              "ring": "strong",
+              "pool": 0.63,
+              "pull": 0.63,
+              "moths": [
+                {
+                  "duration_s": 2.6,
+                  "delay_s": -0.0,
+                  "reverse": false,
+                  "size_px": 3.6,
+                  "colour": "#ffd08c",
+                  "flutter_s": 0.6
+                },
+                {
+                  "duration_s": 3.4,
+                  "delay_s": -1.1,
+                  "reverse": true,
+                  "size_px": 3.1,
+                  "colour": "#c3aeff",
+                  "flutter_s": 0.8
+                }
+              ]
+            },
+            "not_installed": false
+          },
+          {
+            "appid": "753640",
+            "name": "Outer Wilds",
+            "tag_key": "Continue",
+            "tag": "Folytatás",
+            "why": "Kb. 8.5h van hátra. 3 napja játszottál.",
+            "score": 77.25,
+            "glow": {
+              "brightness": 1.0248,
+              "saturate": 1.028,
+              "ring": "strong",
+              "pool": 0.88,
+              "pull": 0.88,
+              "moths": [
+                {
+                  "duration_s": 2.6,
+                  "delay_s": -0.0,
+                  "reverse": false,
+                  "size_px": 3.6,
+                  "colour": "#ffd08c",
+                  "flutter_s": 0.6
+                },
+                {
+                  "duration_s": 3.4,
+                  "delay_s": -1.1,
+                  "reverse": true,
+                  "size_px": 3.1,
+                  "colour": "#c3aeff",
+                  "flutter_s": 0.8
+                },
+                {
+                  "duration_s": 4.2,
+                  "delay_s": -2.2,
+                  "reverse": false,
+                  "size_px": 2.6,
+                  "colour": "#ffb347",
+                  "flutter_s": 1.0
+                }
+              ]
+            },
+            "not_installed": false
+          }
+        ]
+      },
+      {
+        "label": "3+ óra",
+        "hours": 3.5,
+        "picks": [
+          {
+            "appid": "632470",
+            "name": "Disco Elysium",
+            "tag_key": "New",
+            "tag": "Új",
+            "why": "Összesen kb. 24h. Nincs telepítve.",
+            "score": 80.0,
+            "glow": {
+              "brightness": 0.6890000000000001,
+              "saturate": 0.59,
+              "ring": "none",
+              "pool": 0.0,
+              "pull": 0.15000000000000002,
+              "moths": []
+            },
+            "not_installed": true
+          },
+          {
+            "appid": "1086940",
+            "name": "Baldur's Gate 3",
+            "tag_key": "Return to",
+            "tag": "Visszatérés",
+            "why": "27 napja játszottál, összesen 61h. Játssz újra. Nincs telepítve.",
+            "score": 77.4,
+            "glow": {
+              "brightness": 0.6867,
+              "saturate": 0.587,
+              "ring": "none",
+              "pool": 0.0,
+              "pull": 0.145,
+              "moths": []
+            },
+            "not_installed": true
+          },
+          {
+            "appid": "1205520",
+            "name": "Pentiment",
+            "tag_key": "Continue",
+            "tag": "Folytatás",
+            "why": "Kb. 11.8h van hátra.",
+            "score": 70.75,
+            "glow": {
+              "brightness": 0.9097999999999999,
+              "saturate": 0.878,
+              "ring": "strong",
+              "pool": 0.63,
+              "pull": 0.63,
+              "moths": [
+                {
+                  "duration_s": 2.6,
+                  "delay_s": -0.0,
+                  "reverse": false,
+                  "size_px": 3.6,
+                  "colour": "#ffd08c",
+                  "flutter_s": 0.6
+                },
+                {
+                  "duration_s": 3.4,
+                  "delay_s": -1.1,
+                  "reverse": true,
+                  "size_px": 3.1,
+                  "colour": "#c3aeff",
+                  "flutter_s": 0.8
+                }
+              ]
+            },
+            "not_installed": false
+          }
+        ]
+      }
+    ],
+    "chosen": null,
+    "empty_note": null
+  },
+  "up_next": {
+    "summary": "5 játék, kb. 103.6h van hátra. Nagyjából 8 hét heti 14h mellett.",
+    "items": [
+      {
+        "position": 1,
+        "appid": "1030300",
+        "name": "Hollow Knight: Silksong",
+        "glow": {
+          "brightness": 1.08,
+          "saturate": 1.1,
+          "ring": "strong",
+          "pool": 1.0,
+          "pull": 1.0,
+          "moths": [
+            {
+              "duration_s": 2.6,
+              "delay_s": -0.0,
+              "reverse": false,
+              "size_px": 3.6,
+              "colour": "#ffd08c",
+              "flutter_s": 0.6
+            },
+            {
+              "duration_s": 3.4,
+              "delay_s": -1.1,
+              "reverse": true,
+              "size_px": 3.1,
+              "colour": "#c3aeff",
+              "flutter_s": 0.8
+            },
+            {
+              "duration_s": 4.2,
+              "delay_s": -2.2,
+              "reverse": false,
+              "size_px": 2.6,
+              "colour": "#ffb347",
+              "flutter_s": 1.0
+            }
+          ]
+        },
+        "progress": 0.7368091168091169,
+        "live": true,
+        "wishlist": false,
+        "played_hours": 28.735555555555557,
+        "left_hours": 10.264444444444443,
+        "days_quiet": 0,
+        "meta": "~10 ó van hátra",
+        "line": "~10.3h van hátra · 28.7h játszva",
+        "done_label": "kész ~okt. 2.",
+        "install_note": null,
+        "goal_flag": null
+      },
+      {
+        "position": 2,
+        "appid": "1205520",
+        "name": "Pentiment",
+        "glow": {
+          "brightness": 0.9097999999999999,
+          "saturate": 0.878,
+          "ring": "strong",
+          "pool": 0.63,
+          "pull": 0.63,
+          "moths": [
+            {
+              "duration_s": 2.6,
+              "delay_s": -0.0,
+              "reverse": false,
+              "size_px": 3.6,
+              "colour": "#ffd08c",
+              "flutter_s": 0.6
+            },
+            {
+              "duration_s": 3.4,
+              "delay_s": -1.1,
+              "reverse": true,
+              "size_px": 3.1,
+              "colour": "#c3aeff",
+              "flutter_s": 0.8
+            }
+          ]
+        },
+        "progress": 0.21333333333333335,
+        "live": false,
+        "wishlist": false,
+        "played_hours": 3.2,
+        "left_hours": 11.8,
+        "days_quiet": 9,
+        "meta": "~12 ó van hátra",
+        "line": "~11.8h van hátra · 3.2h játszva",
+        "done_label": "kész ~okt. 2.",
+        "install_note": null,
+        "goal_flag": null
+      },
+      {
+        "position": 3,
+        "appid": "632470",
+        "name": "Disco Elysium",
+        "glow": {
+          "brightness": 0.6890000000000001,
+          "saturate": 0.59,
+          "ring": "none",
+          "pool": 0.0,
+          "pull": 0.15000000000000002,
+          "moths": []
+        },
+        "progress": 0.0,
+        "live": false,
+        "wishlist": false,
+        "played_hours": 0.0,
+        "left_hours": 24.0,
+        "days_quiet": 40,
+        "meta": "~24 ó van hátra",
+        "line": "~24h van hátra · nincs elkezdve",
+        "done_label": "kész ~okt. 8.",
+        "install_note": "Nincs telepítve",
+        "goal_flag": null
+      },
+      {
+        "position": 4,
+        "appid": "753640",
+        "name": "Outer Wilds",
+        "glow": {
+          "brightness": 1.0248,
+          "saturate": 1.028,
+          "ring": "strong",
+          "pool": 0.88,
+          "pull": 0.88,
+          "moths": [
+            {
+              "duration_s": 2.6,
+              "delay_s": -0.0,
+              "reverse": false,
+              "size_px": 3.6,
+              "colour": "#ffd08c",
+              "flutter_s": 0.6
+            },
+            {
+              "duration_s": 3.4,
+              "delay_s": -1.1,
+              "reverse": true,
+              "size_px": 3.1,
+              "colour": "#c3aeff",
+              "flutter_s": 0.8
+            },
+            {
+              "duration_s": 4.2,
+              "delay_s": -2.2,
+              "reverse": false,
+              "size_px": 2.6,
+              "colour": "#ffb347",
+              "flutter_s": 1.0
+            }
+          ]
+        },
+        "progress": 0.5277777777777778,
+        "live": false,
+        "wishlist": false,
+        "played_hours": 9.5,
+        "left_hours": 8.5,
+        "days_quiet": 3,
+        "meta": "~8.5h van hátra",
+        "line": "~8.5h van hátra · 9.5h játszva",
+        "done_label": "kész ~okt. 1.",
+        "install_note": null,
+        "goal_flag": null
+      },
+      {
+        "position": 5,
+        "appid": "1086940",
+        "name": "Baldur's Gate 3",
+        "glow": {
+          "brightness": 0.6867,
+          "saturate": 0.587,
+          "ring": "none",
+          "pool": 0.0,
+          "pull": 0.145,
+          "moths": []
+        },
+        "progress": 0.5545454545454546,
+        "live": false,
+        "wishlist": false,
+        "played_hours": 61.0,
+        "left_hours": 49.0,
+        "days_quiet": 27,
+        "meta": "~49 ó van hátra",
+        "line": "~49h van hátra · 61h játszva",
+        "done_label": "kész ~okt. 21.",
+        "install_note": "Nincs telepítve",
+        "goal_flag": null
+      }
+    ]
+  },
+  "plan": {
+    "lanes": 2,
+    "weekly_hours": 14.0,
+    "per_lane_hours": 7.0,
+    "min_hours": 2.0,
+    "max_hours": 80.0,
+    "recent_hours": 9.0,
+    "on_time_hours": null,
+    "today_at": 0.013677645256592626,
+    "ticks": [
+      {
+        "at": 0.3009081956450378,
+        "label": "okt. 17."
+      },
+      {
+        "at": 0.5881387460334829,
+        "label": "nov. 7."
+      },
+      {
+        "at": 0.8753692964219281,
+        "label": "nov. 28."
+      }
+    ],
+    "duration_label": "2 hónap",
+    "done_label": "dec. 4.",
+    "late_count": 0,
+    "late_label": null,
+    "note": "Heti 14h, 2 játék között elosztva: kb. 7h mindegyikre. A Sorban lévő összes játék dec. 4. körül lesz kész, 2 hónap múlva.",
+    "reality": null,
+    "games_planned": 5,
+    "done_line": "Minden kész eddig: dec. 4., heti 14h mellett, 2 játék párhuzamosan",
+    "footer": "5 játék betervezve",
+    "lane_rows": [
+      {
+        "label": "1. hely",
+        "bars": [
+          {
+            "appid": "1030300",
+            "name": "Hollow Knight: Silksong",
+            "order": 0,
+            "start_at": 0.013677645256592626,
+            "end_at": 0.15407107512370669,
+            "left_hours": 10.264444444444443,
+            "live": true,
+            "late": false,
+            "start_label": "szept. 26.",
+            "end_label": "okt. 6.",
+            "sub": "okt. 6.",
+            "due_label": null,
+            "slack_days": null,
+            "tip": "Hollow Knight: Silksong · kb. 10.3h van hátra · szept. 26. – okt. 6."
+          },
+          {
+            "appid": "632470",
+            "name": "Disco Elysium",
+            "order": 2,
+            "start_at": 0.15407107512370669,
+            "end_at": 0.4823345612819297,
+            "left_hours": 24.0,
+            "live": false,
+            "late": false,
+            "start_label": "okt. 6.",
+            "end_label": "okt. 30.",
+            "sub": "~24h · okt. 30.",
+            "due_label": null,
+            "slack_days": null,
+            "tip": "Disco Elysium · kb. 24h van hátra · okt. 6. – okt. 30."
+          }
+        ],
+        "deadlines": []
+      },
+      {
+        "label": "2. hely",
+        "bars": [
+          {
+            "appid": "1205520",
+            "name": "Pentiment",
+            "order": 1,
+            "start_at": 0.013677645256592626,
+            "end_at": 0.17507385928438562,
+            "left_hours": 11.8,
+            "live": false,
+            "late": false,
+            "start_label": "szept. 26.",
+            "end_label": "okt. 8.",
+            "sub": "okt. 8.",
+            "due_label": null,
+            "slack_days": null,
+            "tip": "Pentiment · kb. 11.8h van hátra · szept. 26. – okt. 8."
+          },
+          {
+            "appid": "753640",
+            "name": "Outer Wilds",
+            "order": 3,
+            "start_at": 0.17507385928438562,
+            "end_at": 0.29133384396542295,
+            "left_hours": 8.5,
+            "live": false,
+            "late": false,
+            "start_label": "okt. 8.",
+            "end_label": "okt. 16.",
+            "sub": "okt. 16.",
+            "due_label": null,
+            "slack_days": null,
+            "tip": "Outer Wilds · kb. 8.5h van hátra · okt. 8. – okt. 16."
+          },
+          {
+            "appid": "1086940",
+            "name": "Baldur's Gate 3",
+            "order": 4,
+            "start_at": 0.29133384396542295,
+            "end_at": 0.9615384615384616,
+            "left_hours": 49.0,
+            "live": false,
+            "late": false,
+            "start_label": "okt. 16.",
+            "end_label": "dec. 4.",
+            "sub": "~49h · dec. 4.",
+            "due_label": null,
+            "slack_days": null,
+            "tip": "Baldur's Gate 3 · kb. 49h van hátra · okt. 16. – dec. 4."
+          }
+        ],
+        "deadlines": []
+      }
+    ]
+  },
+  "week": {
+    "range_label": "szept. 21. – szept. 27.",
+    "total_label": "11.6h",
+    "of_label": "14h közül játszva",
+    "note": "2.4h van hátra, 2 nap van hátra.",
+    "goal": {
+      "hours": 14.0,
+      "label": "14h",
+      "min": 2.0,
+      "max": 80.0
+    },
+    "vs_last_hours": 5.635555555555555,
+    "vs_last_label": "+5.6h a múlt héthez képest",
+    "tiles": [
+      {
+        "date": "2026-09-21",
+        "weekday": "H",
+        "day_of_month": 21,
+        "hours_label": "2.1h",
+        "state": "played",
+        "today": false,
+        "game": {
+          "appid": "753640",
+          "name": "Outer Wilds"
+        },
+        "can_remind": false,
+        "reminder": false,
+        "tip": "H · 2.1h · főleg Outer Wilds"
+      },
+      {
+        "date": "2026-09-22",
+        "weekday": "K",
+        "day_of_month": 22,
+        "hours_label": "36m",
+        "state": "played",
+        "today": false,
+        "game": {
+          "appid": "753640",
+          "name": "Outer Wilds"
+        },
+        "can_remind": false,
+        "reminder": false,
+        "tip": "K · 36m · főleg Outer Wilds"
+      },
+      {
+        "date": "2026-09-23",
+        "weekday": "Sze",
+        "day_of_month": 23,
+        "hours_label": "3.4h",
+        "state": "played",
+        "today": false,
+        "game": {
+          "appid": "1030300",
+          "name": "Hollow Knight: Silksong"
+        },
+        "can_remind": false,
+        "reminder": false,
+        "tip": "Sze · 3.4h · főleg Hollow Knight: Silksong"
+      },
+      {
+        "date": "2026-09-24",
+        "weekday": "Cs",
+        "day_of_month": 24,
+        "hours_label": "1.2h",
+        "state": "played",
+        "today": false,
+        "game": {
+          "appid": "2379780",
+          "name": "Balatro"
+        },
+        "can_remind": false,
+        "reminder": false,
+        "tip": "Cs · 1.2h · főleg Balatro"
+      },
+      {
+        "date": "2026-09-25",
+        "weekday": "P",
+        "day_of_month": 25,
+        "hours_label": "2.6h",
+        "state": "played",
+        "today": false,
+        "game": {
+          "appid": "1030300",
+          "name": "Hollow Knight: Silksong"
+        },
+        "can_remind": false,
+        "reminder": false,
+        "tip": "P · 2.6h · főleg Hollow Knight: Silksong"
+      },
+      {
+        "date": "2026-09-26",
+        "weekday": "Szo",
+        "day_of_month": 26,
+        "hours_label": "1.7h",
+        "state": "played",
+        "today": true,
+        "game": {
+          "appid": "1030300",
+          "name": "Hollow Knight: Silksong"
+        },
+        "can_remind": false,
+        "reminder": false,
+        "tip": "Szo · 1.7h · főleg Hollow Knight: Silksong"
+      },
+      {
+        "date": "2026-09-27",
+        "weekday": "V",
+        "day_of_month": 27,
+        "hours_label": "Pentiment",
+        "state": "planned",
+        "today": false,
+        "game": {
+          "appid": "1205520",
+          "name": "Pentiment"
+        },
+        "can_remind": true,
+        "reminder": false,
+        "tip": "V · tervezve: Pentiment"
+      }
+    ]
+  },
+  "radar": {
+    "subtitle": "6 kívánságlistás játék és DLC; a következő megjelenő: Slay the Spire 2, 18 nap múlva.",
+    "items": [
+      {
+        "appid": "1145350",
+        "name": "Hades II",
+        "glow": {
+          "brightness": 1.034,
+          "saturate": 1.04,
+          "ring": "strong",
+          "pool": 0.9,
+          "pull": 0.9,
+          "moths": [
+            {
+              "duration_s": 2.6,
+              "delay_s": -0.0,
+              "reverse": false,
+              "size_px": 3.6,
+              "colour": "#ffd08c",
+              "flutter_s": 0.6
+            },
+            {
+              "duration_s": 3.4,
+              "delay_s": -1.1,
+              "reverse": true,
+              "size_px": 3.1,
+              "colour": "#c3aeff",
+              "flutter_s": 0.8
+            },
+            {
+              "duration_s": 4.2,
+              "delay_s": -2.2,
+              "reverse": false,
+              "size_px": 2.6,
+              "colour": "#ffb347",
+              "flutter_s": 1.0
+            }
+          ]
+        },
+        "date": "2026-09-25",
+        "day_of_month": 25,
+        "month": "szept.",
+        "out": true,
+        "days_until": -1,
+        "when": "Tegnap jelent meg",
+        "line": "~26h",
+        "in_up_next": false,
+        "alert": false,
+        "dlc_of": null,
+        "stores": [
+          "Steam"
+        ],
+        "year": "",
+        "added_text": "Hozzáadva aug. 27."
+      },
+      {
+        "appid": "2592160",
+        "name": "Dispatch",
+        "glow": {
+          "brightness": 0.896,
+          "saturate": 0.86,
+          "ring": "strong",
+          "pool": 0.6,
+          "pull": 0.6,
+          "moths": [
+            {
+              "duration_s": 2.6,
+              "delay_s": -0.0,
+              "reverse": false,
+              "size_px": 3.6,
+              "colour": "#ffd08c",
+              "flutter_s": 0.6
+            },
+            {
+              "duration_s": 3.4,
+              "delay_s": -1.1,
+              "reverse": true,
+              "size_px": 3.1,
+              "colour": "#c3aeff",
+              "flutter_s": 0.8
+            }
+          ]
+        },
+        "date": "2025-10-22",
+        "day_of_month": 22,
+        "month": "okt.",
+        "out": true,
+        "days_until": -339,
+        "when": "Már megjelent",
+        "line": "~9h",
+        "in_up_next": false,
+        "alert": false,
+        "dlc_of": null,
+        "stores": [
+          "Steam"
+        ],
+        "year": "2025",
+        "added_text": "Hozzáadva aug. 13."
+      },
+      {
+        "appid": "1903340",
+        "name": "Clair Obscur: Expedition 33",
+        "glow": {
+          "brightness": 0.896,
+          "saturate": 0.86,
+          "ring": "strong",
+          "pool": 0.6,
+          "pull": 0.6,
+          "moths": [
+            {
+              "duration_s": 2.6,
+              "delay_s": -0.0,
+              "reverse": false,
+              "size_px": 3.6,
+              "colour": "#ffd08c",
+              "flutter_s": 0.6
+            },
+            {
+              "duration_s": 3.4,
+              "delay_s": -1.1,
+              "reverse": true,
+              "size_px": 3.1,
+              "colour": "#c3aeff",
+              "flutter_s": 0.8
+            }
+          ]
+        },
+        "date": "2025-04-24",
+        "day_of_month": 24,
+        "month": "ápr.",
+        "out": true,
+        "days_until": -520,
+        "when": "Már megjelent",
+        "line": "~33h",
+        "in_up_next": false,
+        "alert": false,
+        "dlc_of": null,
+        "stores": [
+          "Steam",
+          "GOG"
+        ],
+        "year": "2025",
+        "added_text": "Hozzáadva aug. 21."
+      },
+      {
+        "appid": "1569580",
+        "name": "Blue Prince",
+        "glow": {
+          "brightness": 0.896,
+          "saturate": 0.86,
+          "ring": "strong",
+          "pool": 0.6,
+          "pull": 0.6,
+          "moths": [
+            {
+              "duration_s": 2.6,
+              "delay_s": -0.0,
+              "reverse": false,
+              "size_px": 3.6,
+              "colour": "#ffd08c",
+              "flutter_s": 0.6
+            },
+            {
+              "duration_s": 3.4,
+              "delay_s": -1.1,
+              "reverse": true,
+              "size_px": 3.1,
+              "colour": "#c3aeff",
+              "flutter_s": 0.8
+            }
+          ]
+        },
+        "date": "2025-04-10",
+        "day_of_month": 10,
+        "month": "ápr.",
+        "out": true,
+        "days_until": -534,
+        "when": "Már megjelent",
+        "line": "~40h",
+        "in_up_next": false,
+        "alert": false,
+        "dlc_of": null,
+        "stores": [
+          "Steam",
+          "GOG"
+        ],
+        "year": "2025",
+        "added_text": "Hozzáadva aug. 7."
+      },
+      {
+        "appid": "2868840",
+        "name": "Slay the Spire 2",
+        "glow": {
+          "brightness": 0.9217600000000001,
+          "saturate": 0.8936000000000001,
+          "ring": "strong",
+          "pool": 0.6560000000000001,
+          "pull": 0.6560000000000001,
+          "moths": [
+            {
+              "duration_s": 2.6,
+              "delay_s": -0.0,
+              "reverse": false,
+              "size_px": 3.6,
+              "colour": "#ffd08c",
+              "flutter_s": 0.6
+            },
+            {
+              "duration_s": 3.4,
+              "delay_s": -1.1,
+              "reverse": true,
+              "size_px": 3.1,
+              "colour": "#c3aeff",
+              "flutter_s": 0.8
+            }
+          ]
+        },
+        "date": "2026-10-14",
+        "day_of_month": 14,
+        "month": "okt.",
+        "out": false,
+        "days_until": 18,
+        "when": "18 nap múlva",
+        "line": "",
+        "in_up_next": false,
+        "alert": false,
+        "dlc_of": null,
+        "stores": [
+          "Steam",
+          "GOG"
+        ],
+        "year": "",
+        "added_text": "Hozzáadva aug. 19."
+      },
+      {
+        "appid": "1663850",
+        "name": "Replaced",
+        "glow": {
+          "brightness": 0.86288,
+          "saturate": 0.8168,
+          "ring": "soft",
+          "pool": 0.5279999999999999,
+          "pull": 0.5279999999999999,
+          "moths": [
+            {
+              "duration_s": 2.6,
+              "delay_s": -0.0,
+              "reverse": false,
+              "size_px": 3.6,
+              "colour": "#ffd08c",
+              "flutter_s": 0.6
+            }
+          ]
+        },
+        "date": "2026-10-30",
+        "day_of_month": 30,
+        "month": "okt.",
+        "out": false,
+        "days_until": 34,
+        "when": "34 nap múlva",
+        "line": "~8h",
+        "in_up_next": false,
+        "alert": false,
+        "dlc_of": null,
+        "stores": [
+          "Steam",
+          "GOG"
+        ],
+        "year": "",
+        "added_text": "Hozzáadva aug. 8."
+      }
+    ],
+    "total": 6,
+    "more": [],
+    "orders": {
+      "release": [
+        "1145350",
+        "2592160",
+        "1903340",
+        "1569580",
+        "2868840",
+        "1663850"
+      ],
+      "name": [
+        "1569580",
+        "1903340",
+        "2592160",
+        "1145350",
+        "1663850",
+        "2868840"
+      ],
+      "added": [
+        "1145350",
+        "1903340",
+        "2868840",
+        "2592160",
+        "1663850",
+        "1569580"
+      ]
+    }
+  },
+  "lately": [
+    {
+      "appid": "2379780",
+      "name": "Balatro",
+      "hours_label": "8h 2 hét múlva"
+    },
+    {
+      "appid": "1030300",
+      "name": "Hollow Knight: Silksong",
+      "hours_label": "8h 2 hét múlva"
+    },
+    {
+      "appid": "753640",
+      "name": "Outer Wilds",
+      "hours_label": "8h 2 hét múlva"
+    },
+    {
+      "appid": "1205520",
+      "name": "Pentiment",
+      "hours_label": "3.2h 2 hét múlva"
+    }
+  ],
+  "notes": [
+    {
+      "appid": "1145350",
+      "name": "Hades II",
+      "kind": "just_out",
+      "kind_label": "Újonnan megjelent",
+      "title": "A(z) Hades II megjelent",
+      "line": [
+        {
+          "text": "Tegnap jelent meg. ",
+          "mono": false
+        },
+        {
+          "text": "Kb. ",
+          "mono": false
+        },
+        {
+          "text": "26h",
+          "mono": true
+        },
+        {
+          "text": " a befejezéshez.",
+          "mono": false
+        }
+      ]
+    },
+    {
+      "appid": "632470",
+      "name": "Disco Elysium",
+      "kind": "gone_quiet",
+      "kind_label": "Mostanában nem játszottad",
+      "title": "Disco Elysium: 40 napja nem játszottál vele",
+      "line": [
+        {
+          "text": "Még a Sorodban van, kb. ",
+          "mono": false
+        },
+        {
+          "text": "24h",
+          "mono": true
+        },
+        {
+          "text": " van hátra. Tartsd meg, vagy tedd félre.",
+          "mono": false
+        }
+      ]
+    },
+    {
+      "appid": "1086940",
+      "name": "Baldur's Gate 3",
+      "kind": "going_dark",
+      "kind_label": "Inaktívvá válik",
+      "title": "A(z) Baldur's Gate 3 mostanában nem volt játszva",
+      "line": [
+        {
+          "text": "27",
+          "mono": true
+        },
+        {
+          "text": " napja játszottál, összesen ",
+          "mono": false
+        },
+        {
+          "text": "61h",
+          "mono": true
+        },
+        {
+          "text": ". Játssz újra, vagy tedd félre.",
+          "mono": false
+        }
+      ]
+    }
+  ],
+  "goals": {
+    "full": null,
+    "others": []
+  }
+}

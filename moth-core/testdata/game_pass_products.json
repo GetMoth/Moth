@@ -1,0 +1,81 @@
+{
+  "BigIds": ["9NBLGGH4R315", "9P4KMR76PLLQ", "C2C9S2B1VSDG"],
+  "HasMorePages": false,
+  "Products": [
+    {
+      "LastModifiedDate": "2026-11-02T18:31:12.4401111Z",
+      "LocalizedProperties": [
+        {
+          "DeveloperName": "Supergiant Games",
+          "ProductTitle": "Hades™",
+          "ShortTitle": "Hades",
+          "Images": [{ "ImagePurpose": "Poster", "Uri": "//store-images.s-microsoft.com/image/apps.1.2.3" }],
+          "Language": "en-us"
+        }
+      ],
+      "ProductId": "9NBLGGH4R315",
+      "Properties": { "PackageFamilyName": "SupergiantGamesLLC.Hades_q53c1yqmx7pha" },
+      "DisplaySkuAvailabilities": [
+        {
+          "Sku": { "SkuId": "0010" },
+          "Availabilities": [
+            {
+              "Actions": ["Details", "Purchase", "Fulfill", "Browse", "Curate"],
+              "AvailabilityId": "9X1",
+              "Conditions": { "ClientConditions": { "AllowedPlatforms": [{ "PlatformName": "Windows.Desktop" }] }, "EndDate": "9998-12-30T00:00:00.0000000Z", "StartDate": "1753-01-01T00:00:00.0000000Z" },
+              "OrderManagementData": { "Price": { "CurrencyCode": "USD", "ListPrice": 24.99, "MSRP": 24.99 } }
+            },
+            {
+              "Actions": ["Details", "License", "Fulfill", "Browse"],
+              "AvailabilityId": "9X2",
+              "Conditions": { "EndDate": "2026-11-16T09:59:59.9999999Z", "StartDate": "2024-09-19T17:00:00.0000000Z" },
+              "Remediations": [{ "RemediationId": "9WXF7M6BKFS7", "Type": "Upsell", "BigId": "CFQ7TTC0KHS0" }]
+            },
+            {
+              "Actions": ["Details", "License", "Fulfill", "Browse"],
+              "AvailabilityId": "9X3",
+              "Conditions": { "EndDate": "2026-11-16T09:59:59.9999999Z", "StartDate": "2024-09-19T17:00:00.0000000Z" },
+              "Remediations": [{ "RemediationId": "9WXF7M6BKFS8", "Type": "Upsell", "BigId": "CFQ7TTC0KGQ8" }]
+            },
+            {
+              "Actions": ["Details", "License"],
+              "AvailabilityId": "9X4",
+              "Conditions": { "EndDate": "2025-03-16T09:59:59.9999999Z", "StartDate": "2024-01-01T00:00:00.0000000Z" },
+              "Remediations": [{ "RemediationId": "9WXF7M6BKFS9", "Type": "Upsell", "BigId": "CFQ7TTC0KHS0" }]
+            },
+            {
+              "Actions": ["Details", "Purchase"],
+              "AvailabilityId": "9X5",
+              "Conditions": { "EndDate": "2026-11-10T07:59:59.9999999Z" },
+              "Remediations": [{ "RemediationId": "9WXF7M6BKFT0", "Type": "Upsell", "BigId": "9NOTAPASS000" }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "LocalizedProperties": [{ "ProductTitle": "A Plague Tale: Requiem - Windows", "Language": "en-us" }],
+      "ProductId": "9P4KMR76PLLQ",
+      "DisplaySkuAvailabilities": [
+        {
+          "Availabilities": [
+            {
+              "Actions": ["Details", "License"],
+              "Conditions": { "EndDate": "9998-12-30T00:00:00.0000000Z" },
+              "Remediations": [{ "Type": "Upsell", "BigId": "CFQ7TTC0KHS0" }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "LocalizedProperties": [{ "ProductTitle": "Forza Horizon 5 Xbox Series X|S" }],
+      "ProductId": "C2C9S2B1VSDG"
+    },
+    {
+      "LocalizedProperties": [{ "ProductTitle": "No id" }],
+      "ProductId": "<script>"
+    },
+    "not an object"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "moth-reports",
+  "main": "src/index.js",
+  "compatibility_date": "2026-10-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "reports.getmoth.app", "custom_domain": true }],
+  "triggers": { "crons": ["17 3 * * *"] },
+  "vars": {
+    "GITHUB_REPO": "GetMoth/Moth",
+    "RETENTION_DAYS": "90",
+    "MAX_BODY_BYTES": "262144",
+    "IP_LIMIT_PER_HOUR": "10",
+    "FINGERPRINT_LIMIT_PER_HOUR": "30"
+  },
+  "r2_buckets": [{ "binding": "BUNDLES", "bucket_name": "moth-report-bundles" }],
+  "d1_databases": [
+    { "binding": "DB", "database_name": "moth-reports", "database_id": "888bd9f5-23fa-41bb-8fa5-4da9c4ffdbe1" }
+  ]
+}

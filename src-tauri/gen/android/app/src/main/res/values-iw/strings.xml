@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The widget's words for the launcher (MothWidget.kt); see src-tauri/README.md "Phone widget and playing line". -->
+<resources>
+    <string name="widget_name">הערב</string>
+    <string name="widget_description">הבחירה של הערב והשעות של השבוע.</string>
+    <string name="widget_empty">פתח את Moth פעם אחת כדי למלא את זה.</string>
+</resources>

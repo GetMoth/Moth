@@ -1,0 +1,9 @@
+{
+  "access_token": "fixture-psn-access-token-not-real",
+  "token_type": "bearer",
+  "refresh_token": "fixture-psn-refresh-token-not-real",
+  "expires_in": 3599,
+  "scope": "psn:mobile.v2.core psn:clientapp",
+  "id_token": "fixture-psn-id-token-not-real",
+  "refresh_token_expires_in": 5183999
+}

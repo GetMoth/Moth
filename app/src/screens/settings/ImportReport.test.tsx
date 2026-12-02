@@ -1,0 +1,81 @@
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import { ApiContext } from "../../api";
+import { testApi } from "../../testApp";
+import type { ImportReport as Report } from "../../bindings/ImportReport";
+import { ToastProvider } from "../../components/Toast";
+import { ImportReport } from "./ImportReport";
+
+const report: Report = {
+  file_name: "games_export.json",
+  headline: "games_export.json · 2 rows read",
+  note: "Moth only adds.",
+  undo_label: "Undo import",
+  nothing_new: null,
+  counts: [{ label: "Games added", value: "2" }],
+  conflicts: [],
+  skipped: [],
+  same: {
+    title: "Maybe the same game", count: "2 to check", note: "n", merge_all: "Merge all", keep_all: "Keep all separate", merge: "Merge", keep: "Keep separate", merged: "Merged", undo: "Undo", kept: "Kept separate · won't ask again", new_sub: "Added", existing_sub: "Have",
+    pairs: [
+      { new_appid: "local:a", new_name: "Witcher 3 GOTY", existing_appid: "292030", existing_name: "The Witcher 3" },
+      { new_appid: "local:b", new_name: "Hollow Knight Voidheart", existing_appid: "367520", existing_name: "Hollow Knight" },
+    ],
+  },
+};
+
+function setup() {
+  const add = vi.fn(() => Promise.resolve({ undo: "tok" }));
+  const api = testApi({ addCopy: add as never, undo: vi.fn(() => Promise.resolve(null)) as never });
+  render(
+    <ApiContext.Provider value={api}>
+      <ToastProvider>
+        <ImportReport report={report} onChanged={() => undefined} />
+      </ToastProvider>
+    </ApiContext.Provider>,
+  );
+  return add;
+}
+
+describe("ImportReport same-game block", () => {
+  it("merges one pair and keeps the other", async () => {
+    const add = setup();
+    fireEvent.click(screen.getAllByRole("button", { name: "Merge" })[0]!);
+    await waitFor(() => expect(screen.getByText("Merged")).toBeTruthy());
+    expect(add).toHaveBeenCalledWith("local:a", "292030");
+    fireEvent.click(screen.getByRole("button", { name: "Keep separate" }));
+    expect(screen.getByText("Kept separate · won't ask again")).toBeTruthy();
+  });
+
+  it("merges every open pair with Merge all", async () => {
+    const add = setup();
+    fireEvent.click(screen.getByRole("button", { name: "Merge all" }));
+    await waitFor(() => expect(add).toHaveBeenCalledTimes(2));
+  });
+});
+
+describe("ImportReport header, undo and empty state", () => {
+  it("shows the headline, offers Undo import and reports nothing new with Done", () => {
+    const onUndo = vi.fn();
+    const onDone = vi.fn();
+    const { rerender } = render(<ImportReport report={{ ...report, same: null }} onChanged={() => undefined} onUndo={onUndo} />);
+    expect(screen.getByText("games_export.json · 2 rows read")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Undo import" }));
+    expect(onUndo).toHaveBeenCalled();
+    rerender(<ImportReport report={{ ...report, nothing_new: { title: "Nothing new in this file", body: "All 2 rows are already in Moth.", done: "Done" } }} onChanged={() => undefined} onDone={onDone} />);
+    expect(screen.getByText("Nothing new in this file")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Done" }));
+    expect(onDone).toHaveBeenCalled();
+  });
+
+  it("lists every skipped line, also ones that read the same, without a key clash", () => {
+    const errors = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const same = { ...report, same: null, skipped: ["No game name", "No game name"], conflicts: ["Note", "Note"] };
+    const { rerender } = render(<ImportReport report={same} onChanged={() => undefined} />);
+    rerender(<ImportReport report={{ ...same, skipped: ["No game name", "No game name", "No game name"] }} onChanged={() => undefined} />);
+    expect(screen.getAllByText("No game name")).toHaveLength(3);
+    expect(screen.getAllByText("Note")).toHaveLength(2);
+    expect(errors).not.toHaveBeenCalled();
+    errors.mockRestore();
+  });
+});

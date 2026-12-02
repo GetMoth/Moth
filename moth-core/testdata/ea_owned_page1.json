@@ -1,0 +1,36 @@
+{
+  "data": {
+    "me": {
+      "ownedGameProducts": {
+        "next": "MTAw",
+        "items": [
+          {
+            "originOfferId": "Origin.OFR.50.0004357",
+            "product": { "name": "Battlefield™ 2042", "gameSlug": "battlefield-2042", "baseItem": { "gameType": "BASE_GAME", "title": "Battlefield™ 2042" } }
+          },
+          {
+            "originOfferId": "Origin.OFR.50.0004650",
+            "product": { "name": "Battlefield™ 2042 Gold Edition", "gameSlug": "battlefield-2042", "baseItem": { "gameType": "BASE_GAME", "title": "Battlefield™ 2042" } }
+          },
+          {
+            "originOfferId": "Origin.OFR.50.0001455",
+            "product": { "name": "Titanfall® 2", "gameSlug": "titanfall-2", "baseItem": { "gameType": "BASE_GAME", "title": "Titanfall® 2" } }
+          },
+          {
+            "originOfferId": "Origin.OFR.50.0002694",
+            "product": { "name": "Battlefield™ 2042 Year 1 Pass", "gameSlug": "battlefield-2042", "baseItem": { "gameType": "EXTRA_CONTENT", "title": "Year 1 Pass" } }
+          },
+          { "originOfferId": "Origin.OFR.50.0000500", "product": null },
+          {
+            "originOfferId": "Origin.OFR.50.0000777",
+            "product": { "name": "A product with no slug", "baseItem": { "gameType": "BASE_GAME", "title": "No slug" } }
+          },
+          {
+            "originOfferId": "Origin.OFR.50.0005161",
+            "product": { "name": "Dead Space", "gameSlug": "dead-space", "baseItem": { "gameType": "BASE_GAME", "title": "Dead Space" } }
+          }
+        ]
+      }
+    }
+  }
+}

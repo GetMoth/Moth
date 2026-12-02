@@ -1,0 +1,64 @@
+{
+  "status": "empty",
+  "back_label": "Settings · Devices",
+  "title": "Only on this device",
+  "sub": "Nothing to sync yet",
+  "progress": null,
+  "sync_now_label": "Sync now",
+  "sync_now_enabled": false,
+  "pair_label": "Pair a device",
+  "devices_heading": "Devices",
+  "devices_sub": "Paired devices share library, play and lists.",
+  "devices": [
+    {
+      "id": "this",
+      "name": "Mira's PC",
+      "icon": "desktop",
+      "this_device": true,
+      "sub": "Linux · this device",
+      "state": "ok",
+      "chip": {
+        "label": "This device",
+        "tone": "plain"
+      },
+      "link": null,
+      "note": null,
+      "facts": [
+        {
+          "label": "Platform",
+          "value": "Linux"
+        },
+        {
+          "label": "State",
+          "value": "This device"
+        }
+      ],
+      "forget": null
+    }
+  ],
+  "decisions": 0,
+  "ways": {
+    "heading": "How devices find each other",
+    "sub": "Directly or through a shared folder. No server.",
+    "network": {
+      "title": "Same network",
+      "sub": "Finds Moth on other devices on this Wi-Fi.",
+      "on": true,
+      "status": "Nothing found right now"
+    },
+    "folder": {
+      "title": "Shared folder",
+      "on": false,
+      "path": "None chosen",
+      "change_label": "Choose folder",
+      "status": "Off",
+      "notice": null,
+      "suggestion": {
+        "label": "Use ~/Dropbox",
+        "path": "~/Dropbox"
+      }
+    }
+  },
+  "advanced": null,
+  "offline": null
+}

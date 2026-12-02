@@ -1,0 +1,1354 @@
+{
+  "header": {
+    "title": "Samstag",
+    "meta": "26. Sep · 21:14",
+    "date": "2026-09-26",
+    "streak": {
+      "nights": 12,
+      "label": "12 Tage in Folge"
+    }
+  },
+  "now": {
+    "state": "recording",
+    "game": {
+      "appid": "1030300",
+      "name": "Hollow Knight: Silksong",
+      "store": "Steam",
+      "glow": {
+        "brightness": 1.08,
+        "saturate": 1.1,
+        "ring": "strong",
+        "pool": 1.0,
+        "pull": 1.0,
+        "moths": [
+          {
+            "duration_s": 2.6,
+            "delay_s": -0.0,
+            "reverse": false,
+            "size_px": 3.6,
+            "colour": "#ffd08c",
+            "flutter_s": 0.6
+          },
+          {
+            "duration_s": 3.4,
+            "delay_s": -1.1,
+            "reverse": true,
+            "size_px": 3.1,
+            "colour": "#c3aeff",
+            "flutter_s": 0.8
+          },
+          {
+            "duration_s": 4.2,
+            "delay_s": -2.2,
+            "reverse": false,
+            "size_px": 2.6,
+            "colour": "#ffb347",
+            "flutter_s": 1.0
+          }
+        ]
+      },
+      "played_label": "28.7h gespielt über 13 Sitzungen",
+      "endless": false,
+      "percent": 74,
+      "percent_label": "74 % geschafft",
+      "estimate": {
+        "kind": "left",
+        "parts": [
+          {
+            "text": "Noch etwa ",
+            "mono": false
+          },
+          {
+            "text": "10.3h",
+            "mono": true
+          },
+          {
+            "text": ". Bei ",
+            "mono": false
+          },
+          {
+            "text": "7h",
+            "mono": true
+          },
+          {
+            "text": " pro Woche bist du etwa am ",
+            "mono": false
+          },
+          {
+            "text": "7. Okt",
+            "mono": true
+          },
+          {
+            "text": " fertig.",
+            "mono": false
+          }
+        ],
+        "left_hours": 10.264444444444443,
+        "weekly_hours": 7.0,
+        "credits_date": "2026-10-07",
+        "credits_label": "7. Okt",
+        "in_plan": true,
+        "step": null,
+        "basis": "HowLongToBeat main story"
+      }
+    },
+    "since": "20:14",
+    "source_label": "Steam",
+    "played_secs": 5168.0,
+    "played_label": "1h 26m",
+    "last_played_ago": null,
+    "elsewhere": null
+  },
+  "picks": {
+    "usual_label": "2h",
+    "slots": [
+      {
+        "label": "30 Min.",
+        "hours": 0.5,
+        "picks": [
+          {
+            "appid": "2379780",
+            "name": "Balatro",
+            "tag_key": "Short game",
+            "tag": "Kurzes Spiel",
+            "why": "Kein Ende zu erreichen. Passt in 30 Min.",
+            "score": 87.16666666666667,
+            "glow": {
+              "brightness": 0.9811,
+              "saturate": 0.9709999999999999,
+              "ring": "strong",
+              "pool": 0.7849999999999999,
+              "pull": 0.7849999999999999,
+              "moths": [
+                {
+                  "duration_s": 2.6,
+                  "delay_s": -0.0,
+                  "reverse": false,
+                  "size_px": 3.6,
+                  "colour": "#ffd08c",
+                  "flutter_s": 0.6
+                },
+                {
+                  "duration_s": 3.4,
+                  "delay_s": -1.1,
+                  "reverse": true,
+                  "size_px": 3.1,
+                  "colour": "#c3aeff",
+                  "flutter_s": 0.8
+                }
+              ]
+            },
+            "not_installed": false
+          },
+          {
+            "appid": "1205520",
+            "name": "Pentiment",
+            "tag_key": "Continue",
+            "tag": "Weiter",
+            "why": "Noch etwa 11.8h.",
+            "score": 76.25,
+            "glow": {
+              "brightness": 0.9097999999999999,
+              "saturate": 0.878,
+              "ring": "strong",
+              "pool": 0.63,
+              "pull": 0.63,
+              "moths": [
+                {
+                  "duration_s": 2.6,
+                  "delay_s": -0.0,
+                  "reverse": false,
+                  "size_px": 3.6,
+                  "colour": "#ffd08c",
+                  "flutter_s": 0.6
+                },
+                {
+                  "duration_s": 3.4,
+                  "delay_s": -1.1,
+                  "reverse": true,
+                  "size_px": 3.1,
+                  "colour": "#c3aeff",
+                  "flutter_s": 0.8
+                }
+              ]
+            },
+            "not_installed": false
+          },
+          {
+            "appid": "753640",
+            "name": "Outer Wilds",
+            "tag_key": "Continue",
+            "tag": "Weiter",
+            "why": "Noch etwa 8.5h. Vor 3 Tagen gespielt.",
+            "score": 75.75,
+            "glow": {
+              "brightness": 1.0248,
+              "saturate": 1.028,
+              "ring": "strong",
+              "pool": 0.88,
+              "pull": 0.88,
+              "moths": [
+                {
+                  "duration_s": 2.6,
+                  "delay_s": -0.0,
+                  "reverse": false,
+                  "size_px": 3.6,
+                  "colour": "#ffd08c",
+                  "flutter_s": 0.6
+                },
+                {
+                  "duration_s": 3.4,
+                  "delay_s": -1.1,
+                  "reverse": true,
+                  "size_px": 3.1,
+                  "colour": "#c3aeff",
+                  "flutter_s": 0.8
+                },
+                {
+                  "duration_s": 4.2,
+                  "delay_s": -2.2,
+                  "reverse": false,
+                  "size_px": 2.6,
+                  "colour": "#ffb347",
+                  "flutter_s": 1.0
+                }
+              ]
+            },
+            "not_installed": false
+          }
+        ]
+      },
+      {
+        "label": "1 Stunde",
+        "hours": 1.0,
+        "picks": [
+          {
+            "appid": "1205520",
+            "name": "Pentiment",
+            "tag_key": "Continue",
+            "tag": "Weiter",
+            "why": "Noch etwa 11.8h.",
+            "score": 78.75,
+            "glow": {
+              "brightness": 0.9097999999999999,
+              "saturate": 0.878,
+              "ring": "strong",
+              "pool": 0.63,
+              "pull": 0.63,
+              "moths": [
+                {
+                  "duration_s": 2.6,
+                  "delay_s": -0.0,
+                  "reverse": false,
+                  "size_px": 3.6,
+                  "colour": "#ffd08c",
+                  "flutter_s": 0.6
+                },
+                {
+                  "duration_s": 3.4,
+                  "delay_s": -1.1,
+                  "reverse": true,
+                  "size_px": 3.1,
+                  "colour": "#c3aeff",
+                  "flutter_s": 0.8
+                }
+              ]
+            },
+            "not_installed": false
+          },
+          {
+            "appid": "753640",
+            "name": "Outer Wilds",
+            "tag_key": "Continue",
+            "tag": "Weiter",
+            "why": "Noch etwa 8.5h. Vor 3 Tagen gespielt.",
+            "score": 78.25,
+            "glow": {
+              "brightness": 1.0248,
+              "saturate": 1.028,
+              "ring": "strong",
+              "pool": 0.88,
+              "pull": 0.88,
+              "moths": [
+                {
+                  "duration_s": 2.6,
+                  "delay_s": -0.0,
+                  "reverse": false,
+                  "size_px": 3.6,
+                  "colour": "#ffd08c",
+                  "flutter_s": 0.6
+                },
+                {
+                  "duration_s": 3.4,
+                  "delay_s": -1.1,
+                  "reverse": true,
+                  "size_px": 3.1,
+                  "colour": "#c3aeff",
+                  "flutter_s": 0.8
+                },
+                {
+                  "duration_s": 4.2,
+                  "delay_s": -2.2,
+                  "reverse": false,
+                  "size_px": 2.6,
+                  "colour": "#ffb347",
+                  "flutter_s": 1.0
+                }
+              ]
+            },
+            "not_installed": false
+          },
+          {
+            "appid": "2379780",
+            "name": "Balatro",
+            "tag_key": "Short game",
+            "tag": "Kurzes Spiel",
+            "why": "Kein Ende zu erreichen. Passt in 1 Stunde.",
+            "score": 77.66666666666666,
+            "glow": {
+              "brightness": 0.9811,
+              "saturate": 0.9709999999999999,
+              "ring": "strong",
+              "pool": 0.7849999999999999,
+              "pull": 0.7849999999999999,
+              "moths": [
+                {
+                  "duration_s": 2.6,
+                  "delay_s": -0.0,
+                  "reverse": false,
+                  "size_px": 3.6,
+                  "colour": "#ffd08c",
+                  "flutter_s": 0.6
+                },
+                {
+                  "duration_s": 3.4,
+                  "delay_s": -1.1,
+                  "reverse": true,
+                  "size_px": 3.1,
+                  "colour": "#c3aeff",
+                  "flutter_s": 0.8
+                }
+              ]
+            },
+            "not_installed": false
+          }
+        ]
+      },
+      {
+        "label": "2 Stunden",
+        "hours": 2.0,
+        "picks": [
+          {
+            "appid": "1086940",
+            "name": "Baldur's Gate 3",
+            "tag_key": "Return to",
+            "tag": "Wieder spielen",
+            "why": "27 Tage seit deiner letzten Sitzung, insgesamt 61h. Spiel es wieder. Nicht installiert.",
+            "score": 84.4,
+            "glow": {
+              "brightness": 0.6867,
+              "saturate": 0.587,
+              "ring": "none",
+              "pool": 0.0,
+              "pull": 0.145,
+              "moths": []
+            },
+            "not_installed": true
+          },
+          {
+            "appid": "1205520",
+            "name": "Pentiment",
+            "tag_key": "Continue",
+            "tag": "Weiter",
+            "why": "Noch etwa 11.8h.",
+            "score": 77.75,
+            "glow": {
+              "brightness": 0.9097999999999999,
+              "saturate": 0.878,
+              "ring": "strong",
+              "pool": 0.63,
+              "pull": 0.63,
+              "moths": [
+                {
+                  "duration_s": 2.6,
+                  "delay_s": -0.0,
+                  "reverse": false,
+                  "size_px": 3.6,
+                  "colour": "#ffd08c",
+                  "flutter_s": 0.6
+                },
+                {
+                  "duration_s": 3.4,
+                  "delay_s": -1.1,
+                  "reverse": true,
+                  "size_px": 3.1,
+                  "colour": "#c3aeff",
+                  "flutter_s": 0.8
+                }
+              ]
+            },
+            "not_installed": false
+          },
+          {
+            "appid": "753640",
+            "name": "Outer Wilds",
+            "tag_key": "Continue",
+            "tag": "Weiter",
+            "why": "Noch etwa 8.5h. Vor 3 Tagen gespielt.",
+            "score": 77.25,
+            "glow": {
+              "brightness": 1.0248,
+              "saturate": 1.028,
+              "ring": "strong",
+              "pool": 0.88,
+              "pull": 0.88,
+              "moths": [
+                {
+                  "duration_s": 2.6,
+                  "delay_s": -0.0,
+                  "reverse": false,
+                  "size_px": 3.6,
+                  "colour": "#ffd08c",
+                  "flutter_s": 0.6
+                },
+                {
+                  "duration_s": 3.4,
+                  "delay_s": -1.1,
+                  "reverse": true,
+                  "size_px": 3.1,
+                  "colour": "#c3aeff",
+                  "flutter_s": 0.8
+                },
+                {
+                  "duration_s": 4.2,
+                  "delay_s": -2.2,
+                  "reverse": false,
+                  "size_px": 2.6,
+                  "colour": "#ffb347",
+                  "flutter_s": 1.0
+                }
+              ]
+            },
+            "not_installed": false
+          }
+        ]
+      },
+      {
+        "label": "3+ Stunden",
+        "hours": 3.5,
+        "picks": [
+          {
+            "appid": "632470",
+            "name": "Disco Elysium",
+            "tag_key": "New",
+            "tag": "Neu",
+            "why": "Insgesamt etwa 24h. Nicht installiert.",
+            "score": 80.0,
+            "glow": {
+              "brightness": 0.6890000000000001,
+              "saturate": 0.59,
+              "ring": "none",
+              "pool": 0.0,
+              "pull": 0.15000000000000002,
+              "moths": []
+            },
+            "not_installed": true
+          },
+          {
+            "appid": "1086940",
+            "name": "Baldur's Gate 3",
+            "tag_key": "Return to",
+            "tag": "Wieder spielen",
+            "why": "27 Tage seit deiner letzten Sitzung, insgesamt 61h. Spiel es wieder. Nicht installiert.",
+            "score": 77.4,
+            "glow": {
+              "brightness": 0.6867,
+              "saturate": 0.587,
+              "ring": "none",
+              "pool": 0.0,
+              "pull": 0.145,
+              "moths": []
+            },
+            "not_installed": true
+          },
+          {
+            "appid": "1205520",
+            "name": "Pentiment",
+            "tag_key": "Continue",
+            "tag": "Weiter",
+            "why": "Noch etwa 11.8h.",
+            "score": 70.75,
+            "glow": {
+              "brightness": 0.9097999999999999,
+              "saturate": 0.878,
+              "ring": "strong",
+              "pool": 0.63,
+              "pull": 0.63,
+              "moths": [
+                {
+                  "duration_s": 2.6,
+                  "delay_s": -0.0,
+                  "reverse": false,
+                  "size_px": 3.6,
+                  "colour": "#ffd08c",
+                  "flutter_s": 0.6
+                },
+                {
+                  "duration_s": 3.4,
+                  "delay_s": -1.1,
+                  "reverse": true,
+                  "size_px": 3.1,
+                  "colour": "#c3aeff",
+                  "flutter_s": 0.8
+                }
+              ]
+            },
+            "not_installed": false
+          }
+        ]
+      }
+    ],
+    "chosen": null,
+    "empty_note": null
+  },
+  "up_next": {
+    "summary": "5 Spiele, noch etwa 103.6h. Etwa 8 Wochen bei 14h pro Woche.",
+    "items": [
+      {
+        "position": 1,
+        "appid": "1030300",
+        "name": "Hollow Knight: Silksong",
+        "glow": {
+          "brightness": 1.08,
+          "saturate": 1.1,
+          "ring": "strong",
+          "pool": 1.0,
+          "pull": 1.0,
+          "moths": [
+            {
+              "duration_s": 2.6,
+              "delay_s": -0.0,
+              "reverse": false,
+              "size_px": 3.6,
+              "colour": "#ffd08c",
+              "flutter_s": 0.6
+            },
+            {
+              "duration_s": 3.4,
+              "delay_s": -1.1,
+              "reverse": true,
+              "size_px": 3.1,
+              "colour": "#c3aeff",
+              "flutter_s": 0.8
+            },
+            {
+              "duration_s": 4.2,
+              "delay_s": -2.2,
+              "reverse": false,
+              "size_px": 2.6,
+              "colour": "#ffb347",
+              "flutter_s": 1.0
+            }
+          ]
+        },
+        "progress": 0.7368091168091169,
+        "live": true,
+        "wishlist": false,
+        "played_hours": 28.735555555555557,
+        "left_hours": 10.264444444444443,
+        "days_quiet": 0,
+        "meta": "~10 h übrig",
+        "line": "~10.3h übrig · 28.7h gespielt",
+        "done_label": "fertig ca. 2. Okt",
+        "install_note": null,
+        "goal_flag": null
+      },
+      {
+        "position": 2,
+        "appid": "1205520",
+        "name": "Pentiment",
+        "glow": {
+          "brightness": 0.9097999999999999,
+          "saturate": 0.878,
+          "ring": "strong",
+          "pool": 0.63,
+          "pull": 0.63,
+          "moths": [
+            {
+              "duration_s": 2.6,
+              "delay_s": -0.0,
+              "reverse": false,
+              "size_px": 3.6,
+              "colour": "#ffd08c",
+              "flutter_s": 0.6
+            },
+            {
+              "duration_s": 3.4,
+              "delay_s": -1.1,
+              "reverse": true,
+              "size_px": 3.1,
+              "colour": "#c3aeff",
+              "flutter_s": 0.8
+            }
+          ]
+        },
+        "progress": 0.21333333333333335,
+        "live": false,
+        "wishlist": false,
+        "played_hours": 3.2,
+        "left_hours": 11.8,
+        "days_quiet": 9,
+        "meta": "~12 h übrig",
+        "line": "~11.8h übrig · 3.2h gespielt",
+        "done_label": "fertig ca. 2. Okt",
+        "install_note": null,
+        "goal_flag": null
+      },
+      {
+        "position": 3,
+        "appid": "632470",
+        "name": "Disco Elysium",
+        "glow": {
+          "brightness": 0.6890000000000001,
+          "saturate": 0.59,
+          "ring": "none",
+          "pool": 0.0,
+          "pull": 0.15000000000000002,
+          "moths": []
+        },
+        "progress": 0.0,
+        "live": false,
+        "wishlist": false,
+        "played_hours": 0.0,
+        "left_hours": 24.0,
+        "days_quiet": 40,
+        "meta": "~24 h übrig",
+        "line": "~24h übrig · nicht gestartet",
+        "done_label": "fertig ca. 8. Okt",
+        "install_note": "Nicht installiert",
+        "goal_flag": null
+      },
+      {
+        "position": 4,
+        "appid": "753640",
+        "name": "Outer Wilds",
+        "glow": {
+          "brightness": 1.0248,
+          "saturate": 1.028,
+          "ring": "strong",
+          "pool": 0.88,
+          "pull": 0.88,
+          "moths": [
+            {
+              "duration_s": 2.6,
+              "delay_s": -0.0,
+              "reverse": false,
+              "size_px": 3.6,
+              "colour": "#ffd08c",
+              "flutter_s": 0.6
+            },
+            {
+              "duration_s": 3.4,
+              "delay_s": -1.1,
+              "reverse": true,
+              "size_px": 3.1,
+              "colour": "#c3aeff",
+              "flutter_s": 0.8
+            },
+            {
+              "duration_s": 4.2,
+              "delay_s": -2.2,
+              "reverse": false,
+              "size_px": 2.6,
+              "colour": "#ffb347",
+              "flutter_s": 1.0
+            }
+          ]
+        },
+        "progress": 0.5277777777777778,
+        "live": false,
+        "wishlist": false,
+        "played_hours": 9.5,
+        "left_hours": 8.5,
+        "days_quiet": 3,
+        "meta": "~8.5h übrig",
+        "line": "~8.5h übrig · 9.5h gespielt",
+        "done_label": "fertig ca. 1. Okt",
+        "install_note": null,
+        "goal_flag": null
+      },
+      {
+        "position": 5,
+        "appid": "1086940",
+        "name": "Baldur's Gate 3",
+        "glow": {
+          "brightness": 0.6867,
+          "saturate": 0.587,
+          "ring": "none",
+          "pool": 0.0,
+          "pull": 0.145,
+          "moths": []
+        },
+        "progress": 0.5545454545454546,
+        "live": false,
+        "wishlist": false,
+        "played_hours": 61.0,
+        "left_hours": 49.0,
+        "days_quiet": 27,
+        "meta": "~49 h übrig",
+        "line": "~49h übrig · 61h gespielt",
+        "done_label": "fertig ca. 21. Okt",
+        "install_note": "Nicht installiert",
+        "goal_flag": null
+      }
+    ]
+  },
+  "plan": {
+    "lanes": 2,
+    "weekly_hours": 14.0,
+    "per_lane_hours": 7.0,
+    "min_hours": 2.0,
+    "max_hours": 80.0,
+    "recent_hours": 9.0,
+    "on_time_hours": null,
+    "today_at": 0.013677645256592626,
+    "ticks": [
+      {
+        "at": 0.3009081956450378,
+        "label": "17. Okt"
+      },
+      {
+        "at": 0.5881387460334829,
+        "label": "7. Nov"
+      },
+      {
+        "at": 0.8753692964219281,
+        "label": "28. Nov"
+      }
+    ],
+    "duration_label": "2 Monate",
+    "done_label": "4. Dez",
+    "late_count": 0,
+    "late_label": null,
+    "note": "Deine 14h pro Woche, verteilt auf 2 Spiele: etwa 7h pro Spiel. Alles in der Warteschlange ist etwa am 4. Dez fertig, 2 Monate ab heute.",
+    "reality": null,
+    "games_planned": 5,
+    "done_line": "Alles erledigt bis 4. Dez bei 14h pro Woche, 2 Spiele nebeneinander",
+    "footer": "5 Spiele geplant",
+    "lane_rows": [
+      {
+        "label": "Platz 1",
+        "bars": [
+          {
+            "appid": "1030300",
+            "name": "Hollow Knight: Silksong",
+            "order": 0,
+            "start_at": 0.013677645256592626,
+            "end_at": 0.15407107512370669,
+            "left_hours": 10.264444444444443,
+            "live": true,
+            "late": false,
+            "start_label": "26. Sep",
+            "end_label": "6. Okt",
+            "sub": "6. Okt",
+            "due_label": null,
+            "slack_days": null,
+            "tip": "Hollow Knight: Silksong · noch etwa 10.3h · 26. Sep bis 6. Okt"
+          },
+          {
+            "appid": "632470",
+            "name": "Disco Elysium",
+            "order": 2,
+            "start_at": 0.15407107512370669,
+            "end_at": 0.4823345612819297,
+            "left_hours": 24.0,
+            "live": false,
+            "late": false,
+            "start_label": "6. Okt",
+            "end_label": "30. Okt",
+            "sub": "~24h · 30. Okt",
+            "due_label": null,
+            "slack_days": null,
+            "tip": "Disco Elysium · noch etwa 24h · 6. Okt bis 30. Okt"
+          }
+        ],
+        "deadlines": []
+      },
+      {
+        "label": "Platz 2",
+        "bars": [
+          {
+            "appid": "1205520",
+            "name": "Pentiment",
+            "order": 1,
+            "start_at": 0.013677645256592626,
+            "end_at": 0.17507385928438562,
+            "left_hours": 11.8,
+            "live": false,
+            "late": false,
+            "start_label": "26. Sep",
+            "end_label": "8. Okt",
+            "sub": "8. Okt",
+            "due_label": null,
+            "slack_days": null,
+            "tip": "Pentiment · noch etwa 11.8h · 26. Sep bis 8. Okt"
+          },
+          {
+            "appid": "753640",
+            "name": "Outer Wilds",
+            "order": 3,
+            "start_at": 0.17507385928438562,
+            "end_at": 0.29133384396542295,
+            "left_hours": 8.5,
+            "live": false,
+            "late": false,
+            "start_label": "8. Okt",
+            "end_label": "16. Okt",
+            "sub": "16. Okt",
+            "due_label": null,
+            "slack_days": null,
+            "tip": "Outer Wilds · noch etwa 8.5h · 8. Okt bis 16. Okt"
+          },
+          {
+            "appid": "1086940",
+            "name": "Baldur's Gate 3",
+            "order": 4,
+            "start_at": 0.29133384396542295,
+            "end_at": 0.9615384615384616,
+            "left_hours": 49.0,
+            "live": false,
+            "late": false,
+            "start_label": "16. Okt",
+            "end_label": "4. Dez",
+            "sub": "~49h · 4. Dez",
+            "due_label": null,
+            "slack_days": null,
+            "tip": "Baldur's Gate 3 · noch etwa 49h · 16. Okt bis 4. Dez"
+          }
+        ],
+        "deadlines": []
+      }
+    ]
+  },
+  "week": {
+    "range_label": "21. Sep – 27. Sep",
+    "total_label": "11.6h",
+    "of_label": "von 14h gespielt",
+    "note": "2.4h noch offen, Noch 2 Tage.",
+    "goal": {
+      "hours": 14.0,
+      "label": "14h",
+      "min": 2.0,
+      "max": 80.0
+    },
+    "vs_last_hours": 5.635555555555555,
+    "vs_last_label": "+5.6h gegenüber letzter Woche",
+    "tiles": [
+      {
+        "date": "2026-09-21",
+        "weekday": "Mo",
+        "day_of_month": 21,
+        "hours_label": "2.1h",
+        "state": "played",
+        "today": false,
+        "game": {
+          "appid": "753640",
+          "name": "Outer Wilds"
+        },
+        "can_remind": false,
+        "reminder": false,
+        "tip": "Mo · 2.1h · meist Outer Wilds"
+      },
+      {
+        "date": "2026-09-22",
+        "weekday": "Di",
+        "day_of_month": 22,
+        "hours_label": "36m",
+        "state": "played",
+        "today": false,
+        "game": {
+          "appid": "753640",
+          "name": "Outer Wilds"
+        },
+        "can_remind": false,
+        "reminder": false,
+        "tip": "Di · 36m · meist Outer Wilds"
+      },
+      {
+        "date": "2026-09-23",
+        "weekday": "Mi",
+        "day_of_month": 23,
+        "hours_label": "3.4h",
+        "state": "played",
+        "today": false,
+        "game": {
+          "appid": "1030300",
+          "name": "Hollow Knight: Silksong"
+        },
+        "can_remind": false,
+        "reminder": false,
+        "tip": "Mi · 3.4h · meist Hollow Knight: Silksong"
+      },
+      {
+        "date": "2026-09-24",
+        "weekday": "Do",
+        "day_of_month": 24,
+        "hours_label": "1.2h",
+        "state": "played",
+        "today": false,
+        "game": {
+          "appid": "2379780",
+          "name": "Balatro"
+        },
+        "can_remind": false,
+        "reminder": false,
+        "tip": "Do · 1.2h · meist Balatro"
+      },
+      {
+        "date": "2026-09-25",
+        "weekday": "Fr",
+        "day_of_month": 25,
+        "hours_label": "2.6h",
+        "state": "played",
+        "today": false,
+        "game": {
+          "appid": "1030300",
+          "name": "Hollow Knight: Silksong"
+        },
+        "can_remind": false,
+        "reminder": false,
+        "tip": "Fr · 2.6h · meist Hollow Knight: Silksong"
+      },
+      {
+        "date": "2026-09-26",
+        "weekday": "Sa",
+        "day_of_month": 26,
+        "hours_label": "1.7h",
+        "state": "played",
+        "today": true,
+        "game": {
+          "appid": "1030300",
+          "name": "Hollow Knight: Silksong"
+        },
+        "can_remind": false,
+        "reminder": false,
+        "tip": "Sa · 1.7h · meist Hollow Knight: Silksong"
+      },
+      {
+        "date": "2026-09-27",
+        "weekday": "So",
+        "day_of_month": 27,
+        "hours_label": "Pentiment",
+        "state": "planned",
+        "today": false,
+        "game": {
+          "appid": "1205520",
+          "name": "Pentiment"
+        },
+        "can_remind": true,
+        "reminder": false,
+        "tip": "So · geplant: Pentiment"
+      }
+    ]
+  },
+  "radar": {
+    "subtitle": "6 Spiele und DLC auf der Wunschliste; als Nächstes erscheint Slay the Spire 2 in 18 Tage.",
+    "items": [
+      {
+        "appid": "1145350",
+        "name": "Hades II",
+        "glow": {
+          "brightness": 1.034,
+          "saturate": 1.04,
+          "ring": "strong",
+          "pool": 0.9,
+          "pull": 0.9,
+          "moths": [
+            {
+              "duration_s": 2.6,
+              "delay_s": -0.0,
+              "reverse": false,
+              "size_px": 3.6,
+              "colour": "#ffd08c",
+              "flutter_s": 0.6
+            },
+            {
+              "duration_s": 3.4,
+              "delay_s": -1.1,
+              "reverse": true,
+              "size_px": 3.1,
+              "colour": "#c3aeff",
+              "flutter_s": 0.8
+            },
+            {
+              "duration_s": 4.2,
+              "delay_s": -2.2,
+              "reverse": false,
+              "size_px": 2.6,
+              "colour": "#ffb347",
+              "flutter_s": 1.0
+            }
+          ]
+        },
+        "date": "2026-09-25",
+        "day_of_month": 25,
+        "month": "Sep",
+        "out": true,
+        "days_until": -1,
+        "when": "Gestern erschienen",
+        "line": "~26h",
+        "in_up_next": false,
+        "alert": false,
+        "dlc_of": null,
+        "stores": [
+          "Steam"
+        ],
+        "year": "",
+        "added_text": "Hinzugefügt 27. Aug"
+      },
+      {
+        "appid": "2592160",
+        "name": "Dispatch",
+        "glow": {
+          "brightness": 0.896,
+          "saturate": 0.86,
+          "ring": "strong",
+          "pool": 0.6,
+          "pull": 0.6,
+          "moths": [
+            {
+              "duration_s": 2.6,
+              "delay_s": -0.0,
+              "reverse": false,
+              "size_px": 3.6,
+              "colour": "#ffd08c",
+              "flutter_s": 0.6
+            },
+            {
+              "duration_s": 3.4,
+              "delay_s": -1.1,
+              "reverse": true,
+              "size_px": 3.1,
+              "colour": "#c3aeff",
+              "flutter_s": 0.8
+            }
+          ]
+        },
+        "date": "2025-10-22",
+        "day_of_month": 22,
+        "month": "Okt",
+        "out": true,
+        "days_until": -339,
+        "when": "Jetzt erhältlich",
+        "line": "~9h",
+        "in_up_next": false,
+        "alert": false,
+        "dlc_of": null,
+        "stores": [
+          "Steam"
+        ],
+        "year": "2025",
+        "added_text": "Hinzugefügt 13. Aug"
+      },
+      {
+        "appid": "1903340",
+        "name": "Clair Obscur: Expedition 33",
+        "glow": {
+          "brightness": 0.896,
+          "saturate": 0.86,
+          "ring": "strong",
+          "pool": 0.6,
+          "pull": 0.6,
+          "moths": [
+            {
+              "duration_s": 2.6,
+              "delay_s": -0.0,
+              "reverse": false,
+              "size_px": 3.6,
+              "colour": "#ffd08c",
+              "flutter_s": 0.6
+            },
+            {
+              "duration_s": 3.4,
+              "delay_s": -1.1,
+              "reverse": true,
+              "size_px": 3.1,
+              "colour": "#c3aeff",
+              "flutter_s": 0.8
+            }
+          ]
+        },
+        "date": "2025-04-24",
+        "day_of_month": 24,
+        "month": "Apr",
+        "out": true,
+        "days_until": -520,
+        "when": "Jetzt erhältlich",
+        "line": "~33h",
+        "in_up_next": false,
+        "alert": false,
+        "dlc_of": null,
+        "stores": [
+          "Steam",
+          "GOG"
+        ],
+        "year": "2025",
+        "added_text": "Hinzugefügt 21. Aug"
+      },
+      {
+        "appid": "1569580",
+        "name": "Blue Prince",
+        "glow": {
+          "brightness": 0.896,
+          "saturate": 0.86,
+          "ring": "strong",
+          "pool": 0.6,
+          "pull": 0.6,
+          "moths": [
+            {
+              "duration_s": 2.6,
+              "delay_s": -0.0,
+              "reverse": false,
+              "size_px": 3.6,
+              "colour": "#ffd08c",
+              "flutter_s": 0.6
+            },
+            {
+              "duration_s": 3.4,
+              "delay_s": -1.1,
+              "reverse": true,
+              "size_px": 3.1,
+              "colour": "#c3aeff",
+              "flutter_s": 0.8
+            }
+          ]
+        },
+        "date": "2025-04-10",
+        "day_of_month": 10,
+        "month": "Apr",
+        "out": true,
+        "days_until": -534,
+        "when": "Jetzt erhältlich",
+        "line": "~40h",
+        "in_up_next": false,
+        "alert": false,
+        "dlc_of": null,
+        "stores": [
+          "Steam",
+          "GOG"
+        ],
+        "year": "2025",
+        "added_text": "Hinzugefügt 7. Aug"
+      },
+      {
+        "appid": "2868840",
+        "name": "Slay the Spire 2",
+        "glow": {
+          "brightness": 0.9217600000000001,
+          "saturate": 0.8936000000000001,
+          "ring": "strong",
+          "pool": 0.6560000000000001,
+          "pull": 0.6560000000000001,
+          "moths": [
+            {
+              "duration_s": 2.6,
+              "delay_s": -0.0,
+              "reverse": false,
+              "size_px": 3.6,
+              "colour": "#ffd08c",
+              "flutter_s": 0.6
+            },
+            {
+              "duration_s": 3.4,
+              "delay_s": -1.1,
+              "reverse": true,
+              "size_px": 3.1,
+              "colour": "#c3aeff",
+              "flutter_s": 0.8
+            }
+          ]
+        },
+        "date": "2026-10-14",
+        "day_of_month": 14,
+        "month": "Okt",
+        "out": false,
+        "days_until": 18,
+        "when": "In 18 Tagen",
+        "line": "",
+        "in_up_next": false,
+        "alert": false,
+        "dlc_of": null,
+        "stores": [
+          "Steam",
+          "GOG"
+        ],
+        "year": "",
+        "added_text": "Hinzugefügt 19. Aug"
+      },
+      {
+        "appid": "1663850",
+        "name": "Replaced",
+        "glow": {
+          "brightness": 0.86288,
+          "saturate": 0.8168,
+          "ring": "soft",
+          "pool": 0.5279999999999999,
+          "pull": 0.5279999999999999,
+          "moths": [
+            {
+              "duration_s": 2.6,
+              "delay_s": -0.0,
+              "reverse": false,
+              "size_px": 3.6,
+              "colour": "#ffd08c",
+              "flutter_s": 0.6
+            }
+          ]
+        },
+        "date": "2026-10-30",
+        "day_of_month": 30,
+        "month": "Okt",
+        "out": false,
+        "days_until": 34,
+        "when": "In 34 Tagen",
+        "line": "~8h",
+        "in_up_next": false,
+        "alert": false,
+        "dlc_of": null,
+        "stores": [
+          "Steam",
+          "GOG"
+        ],
+        "year": "",
+        "added_text": "Hinzugefügt 8. Aug"
+      }
+    ],
+    "total": 6,
+    "more": [],
+    "orders": {
+      "release": [
+        "1145350",
+        "2592160",
+        "1903340",
+        "1569580",
+        "2868840",
+        "1663850"
+      ],
+      "name": [
+        "1569580",
+        "1903340",
+        "2592160",
+        "1145350",
+        "1663850",
+        "2868840"
+      ],
+      "added": [
+        "1145350",
+        "1903340",
+        "2868840",
+        "2592160",
+        "1663850",
+        "1569580"
+      ]
+    }
+  },
+  "lately": [
+    {
+      "appid": "2379780",
+      "name": "Balatro",
+      "hours_label": "8h in 2 Wochen"
+    },
+    {
+      "appid": "1030300",
+      "name": "Hollow Knight: Silksong",
+      "hours_label": "8h in 2 Wochen"
+    },
+    {
+      "appid": "753640",
+      "name": "Outer Wilds",
+      "hours_label": "8h in 2 Wochen"
+    },
+    {
+      "appid": "1205520",
+      "name": "Pentiment",
+      "hours_label": "3.2h in 2 Wochen"
+    }
+  ],
+  "notes": [
+    {
+      "appid": "1145350",
+      "name": "Hades II",
+      "kind": "just_out",
+      "kind_label": "Neu erschienen",
+      "title": "Hades II ist erschienen",
+      "line": [
+        {
+          "text": "Gestern erschienen. ",
+          "mono": false
+        },
+        {
+          "text": "Etwa ",
+          "mono": false
+        },
+        {
+          "text": "26h",
+          "mono": true
+        },
+        {
+          "text": " bis zum Durchspielen.",
+          "mono": false
+        }
+      ]
+    },
+    {
+      "appid": "632470",
+      "name": "Disco Elysium",
+      "kind": "gone_quiet",
+      "kind_label": "Zuletzt nicht gespielt",
+      "title": "Disco Elysium wurde seit 40 Tagen nicht gespielt",
+      "line": [
+        {
+          "text": "Noch in deiner Warteschlange, etwa ",
+          "mono": false
+        },
+        {
+          "text": "24h",
+          "mono": true
+        },
+        {
+          "text": " übrig. Behalte es oder stell es zurück.",
+          "mono": false
+        }
+      ]
+    },
+    {
+      "appid": "1086940",
+      "name": "Baldur's Gate 3",
+      "kind": "going_dark",
+      "kind_label": "Wird inaktiv",
+      "title": "Baldur's Gate 3 wurde zuletzt nicht gespielt",
+      "line": [
+        {
+          "text": "27",
+          "mono": true
+        },
+        {
+          "text": " Tage seit deiner letzten Sitzung, insgesamt ",
+          "mono": false
+        },
+        {
+          "text": "61h",
+          "mono": true
+        },
+        {
+          "text": ". Spiel es wieder oder stell es zurück.",
+          "mono": false
+        }
+      ]
+    }
+  ],
+  "goals": {
+    "full": null,
+    "others": []
+  }
+}

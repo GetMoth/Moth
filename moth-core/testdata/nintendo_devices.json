@@ -1,0 +1,26 @@
+{
+  "count": 2,
+  "items": [
+    {
+      "deviceId": "FIXTURE0000000001",
+      "nickname": "Fixture Switch",
+      "label": "Living room",
+      "parentalControlSettingState": { "updatedAt": 1764000000 },
+      "device": {
+        "id": "FIXTURE0000000001",
+        "language": "en-US",
+        "region": "AMERICA",
+        "synchronizedUnlockCode": "0000",
+        "synchronizedParentalControlSetting": { "synchronizedAt": 1764000000 }
+      }
+    },
+    {
+      "deviceId": "FIXTURE-0000-0002",
+      "nickname": "Fixture Switch Lite"
+    },
+    {
+      "deviceId": "not allowed/in an id",
+      "label": "Broken"
+    }
+  ]
+}

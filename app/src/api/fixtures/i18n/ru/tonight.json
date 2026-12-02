@@ -1,0 +1,1354 @@
+{
+  "header": {
+    "title": "Суббота",
+    "meta": "26 сен · 21:14",
+    "date": "2026-09-26",
+    "streak": {
+      "nights": 12,
+      "label": "12 дней подряд"
+    }
+  },
+  "now": {
+    "state": "recording",
+    "game": {
+      "appid": "1030300",
+      "name": "Hollow Knight: Silksong",
+      "store": "Steam",
+      "glow": {
+        "brightness": 1.08,
+        "saturate": 1.1,
+        "ring": "strong",
+        "pool": 1.0,
+        "pull": 1.0,
+        "moths": [
+          {
+            "duration_s": 2.6,
+            "delay_s": -0.0,
+            "reverse": false,
+            "size_px": 3.6,
+            "colour": "#ffd08c",
+            "flutter_s": 0.6
+          },
+          {
+            "duration_s": 3.4,
+            "delay_s": -1.1,
+            "reverse": true,
+            "size_px": 3.1,
+            "colour": "#c3aeff",
+            "flutter_s": 0.8
+          },
+          {
+            "duration_s": 4.2,
+            "delay_s": -2.2,
+            "reverse": false,
+            "size_px": 2.6,
+            "colour": "#ffb347",
+            "flutter_s": 1.0
+          }
+        ]
+      },
+      "played_label": "28.7h сыграно за 13 сессий",
+      "endless": false,
+      "percent": 74,
+      "percent_label": "74% пройдено",
+      "estimate": {
+        "kind": "left",
+        "parts": [
+          {
+            "text": "Осталось около ",
+            "mono": false
+          },
+          {
+            "text": "10.3h",
+            "mono": true
+          },
+          {
+            "text": ". При ",
+            "mono": false
+          },
+          {
+            "text": "7h",
+            "mono": true
+          },
+          {
+            "text": " в неделю ты закончишь примерно ",
+            "mono": false
+          },
+          {
+            "text": "7 окт",
+            "mono": true
+          },
+          {
+            "text": ".",
+            "mono": false
+          }
+        ],
+        "left_hours": 10.264444444444443,
+        "weekly_hours": 7.0,
+        "credits_date": "2026-10-07",
+        "credits_label": "7 окт",
+        "in_plan": true,
+        "step": null,
+        "basis": "HowLongToBeat main story"
+      }
+    },
+    "since": "20:14",
+    "source_label": "Steam",
+    "played_secs": 5168.0,
+    "played_label": "1h 26m",
+    "last_played_ago": null,
+    "elsewhere": null
+  },
+  "picks": {
+    "usual_label": "2h",
+    "slots": [
+      {
+        "label": "30 мин",
+        "hours": 0.5,
+        "picks": [
+          {
+            "appid": "2379780",
+            "name": "Balatro",
+            "tag_key": "Short game",
+            "tag": "Короткая игра",
+            "why": "Конца нет. Подойдёт на 30 мин.",
+            "score": 87.16666666666667,
+            "glow": {
+              "brightness": 0.9811,
+              "saturate": 0.9709999999999999,
+              "ring": "strong",
+              "pool": 0.7849999999999999,
+              "pull": 0.7849999999999999,
+              "moths": [
+                {
+                  "duration_s": 2.6,
+                  "delay_s": -0.0,
+                  "reverse": false,
+                  "size_px": 3.6,
+                  "colour": "#ffd08c",
+                  "flutter_s": 0.6
+                },
+                {
+                  "duration_s": 3.4,
+                  "delay_s": -1.1,
+                  "reverse": true,
+                  "size_px": 3.1,
+                  "colour": "#c3aeff",
+                  "flutter_s": 0.8
+                }
+              ]
+            },
+            "not_installed": false
+          },
+          {
+            "appid": "1205520",
+            "name": "Pentiment",
+            "tag_key": "Continue",
+            "tag": "Продолжить",
+            "why": "Осталось около 11.8h.",
+            "score": 76.25,
+            "glow": {
+              "brightness": 0.9097999999999999,
+              "saturate": 0.878,
+              "ring": "strong",
+              "pool": 0.63,
+              "pull": 0.63,
+              "moths": [
+                {
+                  "duration_s": 2.6,
+                  "delay_s": -0.0,
+                  "reverse": false,
+                  "size_px": 3.6,
+                  "colour": "#ffd08c",
+                  "flutter_s": 0.6
+                },
+                {
+                  "duration_s": 3.4,
+                  "delay_s": -1.1,
+                  "reverse": true,
+                  "size_px": 3.1,
+                  "colour": "#c3aeff",
+                  "flutter_s": 0.8
+                }
+              ]
+            },
+            "not_installed": false
+          },
+          {
+            "appid": "753640",
+            "name": "Outer Wilds",
+            "tag_key": "Continue",
+            "tag": "Продолжить",
+            "why": "Осталось около 8.5h. Играл 3 дня назад.",
+            "score": 75.75,
+            "glow": {
+              "brightness": 1.0248,
+              "saturate": 1.028,
+              "ring": "strong",
+              "pool": 0.88,
+              "pull": 0.88,
+              "moths": [
+                {
+                  "duration_s": 2.6,
+                  "delay_s": -0.0,
+                  "reverse": false,
+                  "size_px": 3.6,
+                  "colour": "#ffd08c",
+                  "flutter_s": 0.6
+                },
+                {
+                  "duration_s": 3.4,
+                  "delay_s": -1.1,
+                  "reverse": true,
+                  "size_px": 3.1,
+                  "colour": "#c3aeff",
+                  "flutter_s": 0.8
+                },
+                {
+                  "duration_s": 4.2,
+                  "delay_s": -2.2,
+                  "reverse": false,
+                  "size_px": 2.6,
+                  "colour": "#ffb347",
+                  "flutter_s": 1.0
+                }
+              ]
+            },
+            "not_installed": false
+          }
+        ]
+      },
+      {
+        "label": "1 час",
+        "hours": 1.0,
+        "picks": [
+          {
+            "appid": "1205520",
+            "name": "Pentiment",
+            "tag_key": "Continue",
+            "tag": "Продолжить",
+            "why": "Осталось около 11.8h.",
+            "score": 78.75,
+            "glow": {
+              "brightness": 0.9097999999999999,
+              "saturate": 0.878,
+              "ring": "strong",
+              "pool": 0.63,
+              "pull": 0.63,
+              "moths": [
+                {
+                  "duration_s": 2.6,
+                  "delay_s": -0.0,
+                  "reverse": false,
+                  "size_px": 3.6,
+                  "colour": "#ffd08c",
+                  "flutter_s": 0.6
+                },
+                {
+                  "duration_s": 3.4,
+                  "delay_s": -1.1,
+                  "reverse": true,
+                  "size_px": 3.1,
+                  "colour": "#c3aeff",
+                  "flutter_s": 0.8
+                }
+              ]
+            },
+            "not_installed": false
+          },
+          {
+            "appid": "753640",
+            "name": "Outer Wilds",
+            "tag_key": "Continue",
+            "tag": "Продолжить",
+            "why": "Осталось около 8.5h. Играл 3 дня назад.",
+            "score": 78.25,
+            "glow": {
+              "brightness": 1.0248,
+              "saturate": 1.028,
+              "ring": "strong",
+              "pool": 0.88,
+              "pull": 0.88,
+              "moths": [
+                {
+                  "duration_s": 2.6,
+                  "delay_s": -0.0,
+                  "reverse": false,
+                  "size_px": 3.6,
+                  "colour": "#ffd08c",
+                  "flutter_s": 0.6
+                },
+                {
+                  "duration_s": 3.4,
+                  "delay_s": -1.1,
+                  "reverse": true,
+                  "size_px": 3.1,
+                  "colour": "#c3aeff",
+                  "flutter_s": 0.8
+                },
+                {
+                  "duration_s": 4.2,
+                  "delay_s": -2.2,
+                  "reverse": false,
+                  "size_px": 2.6,
+                  "colour": "#ffb347",
+                  "flutter_s": 1.0
+                }
+              ]
+            },
+            "not_installed": false
+          },
+          {
+            "appid": "2379780",
+            "name": "Balatro",
+            "tag_key": "Short game",
+            "tag": "Короткая игра",
+            "why": "Конца нет. Подойдёт на 1 час.",
+            "score": 77.66666666666666,
+            "glow": {
+              "brightness": 0.9811,
+              "saturate": 0.9709999999999999,
+              "ring": "strong",
+              "pool": 0.7849999999999999,
+              "pull": 0.7849999999999999,
+              "moths": [
+                {
+                  "duration_s": 2.6,
+                  "delay_s": -0.0,
+                  "reverse": false,
+                  "size_px": 3.6,
+                  "colour": "#ffd08c",
+                  "flutter_s": 0.6
+                },
+                {
+                  "duration_s": 3.4,
+                  "delay_s": -1.1,
+                  "reverse": true,
+                  "size_px": 3.1,
+                  "colour": "#c3aeff",
+                  "flutter_s": 0.8
+                }
+              ]
+            },
+            "not_installed": false
+          }
+        ]
+      },
+      {
+        "label": "2 часа",
+        "hours": 2.0,
+        "picks": [
+          {
+            "appid": "1086940",
+            "name": "Baldur's Gate 3",
+            "tag_key": "Return to",
+            "tag": "Вернуться к",
+            "why": "27 дней с последней игры, всего 61h. Сыграй в неё снова. Не установлено.",
+            "score": 84.4,
+            "glow": {
+              "brightness": 0.6867,
+              "saturate": 0.587,
+              "ring": "none",
+              "pool": 0.0,
+              "pull": 0.145,
+              "moths": []
+            },
+            "not_installed": true
+          },
+          {
+            "appid": "1205520",
+            "name": "Pentiment",
+            "tag_key": "Continue",
+            "tag": "Продолжить",
+            "why": "Осталось около 11.8h.",
+            "score": 77.75,
+            "glow": {
+              "brightness": 0.9097999999999999,
+              "saturate": 0.878,
+              "ring": "strong",
+              "pool": 0.63,
+              "pull": 0.63,
+              "moths": [
+                {
+                  "duration_s": 2.6,
+                  "delay_s": -0.0,
+                  "reverse": false,
+                  "size_px": 3.6,
+                  "colour": "#ffd08c",
+                  "flutter_s": 0.6
+                },
+                {
+                  "duration_s": 3.4,
+                  "delay_s": -1.1,
+                  "reverse": true,
+                  "size_px": 3.1,
+                  "colour": "#c3aeff",
+                  "flutter_s": 0.8
+                }
+              ]
+            },
+            "not_installed": false
+          },
+          {
+            "appid": "753640",
+            "name": "Outer Wilds",
+            "tag_key": "Continue",
+            "tag": "Продолжить",
+            "why": "Осталось около 8.5h. Играл 3 дня назад.",
+            "score": 77.25,
+            "glow": {
+              "brightness": 1.0248,
+              "saturate": 1.028,
+              "ring": "strong",
+              "pool": 0.88,
+              "pull": 0.88,
+              "moths": [
+                {
+                  "duration_s": 2.6,
+                  "delay_s": -0.0,
+                  "reverse": false,
+                  "size_px": 3.6,
+                  "colour": "#ffd08c",
+                  "flutter_s": 0.6
+                },
+                {
+                  "duration_s": 3.4,
+                  "delay_s": -1.1,
+                  "reverse": true,
+                  "size_px": 3.1,
+                  "colour": "#c3aeff",
+                  "flutter_s": 0.8
+                },
+                {
+                  "duration_s": 4.2,
+                  "delay_s": -2.2,
+                  "reverse": false,
+                  "size_px": 2.6,
+                  "colour": "#ffb347",
+                  "flutter_s": 1.0
+                }
+              ]
+            },
+            "not_installed": false
+          }
+        ]
+      },
+      {
+        "label": "3+ часа",
+        "hours": 3.5,
+        "picks": [
+          {
+            "appid": "632470",
+            "name": "Disco Elysium",
+            "tag_key": "New",
+            "tag": "Новое",
+            "why": "Всего около 24h. Не установлено.",
+            "score": 80.0,
+            "glow": {
+              "brightness": 0.6890000000000001,
+              "saturate": 0.59,
+              "ring": "none",
+              "pool": 0.0,
+              "pull": 0.15000000000000002,
+              "moths": []
+            },
+            "not_installed": true
+          },
+          {
+            "appid": "1086940",
+            "name": "Baldur's Gate 3",
+            "tag_key": "Return to",
+            "tag": "Вернуться к",
+            "why": "27 дней с последней игры, всего 61h. Сыграй в неё снова. Не установлено.",
+            "score": 77.4,
+            "glow": {
+              "brightness": 0.6867,
+              "saturate": 0.587,
+              "ring": "none",
+              "pool": 0.0,
+              "pull": 0.145,
+              "moths": []
+            },
+            "not_installed": true
+          },
+          {
+            "appid": "1205520",
+            "name": "Pentiment",
+            "tag_key": "Continue",
+            "tag": "Продолжить",
+            "why": "Осталось около 11.8h.",
+            "score": 70.75,
+            "glow": {
+              "brightness": 0.9097999999999999,
+              "saturate": 0.878,
+              "ring": "strong",
+              "pool": 0.63,
+              "pull": 0.63,
+              "moths": [
+                {
+                  "duration_s": 2.6,
+                  "delay_s": -0.0,
+                  "reverse": false,
+                  "size_px": 3.6,
+                  "colour": "#ffd08c",
+                  "flutter_s": 0.6
+                },
+                {
+                  "duration_s": 3.4,
+                  "delay_s": -1.1,
+                  "reverse": true,
+                  "size_px": 3.1,
+                  "colour": "#c3aeff",
+                  "flutter_s": 0.8
+                }
+              ]
+            },
+            "not_installed": false
+          }
+        ]
+      }
+    ],
+    "chosen": null,
+    "empty_note": null
+  },
+  "up_next": {
+    "summary": "5 игр, осталось около 103.6h. Примерно 8 недель при 14h в неделю.",
+    "items": [
+      {
+        "position": 1,
+        "appid": "1030300",
+        "name": "Hollow Knight: Silksong",
+        "glow": {
+          "brightness": 1.08,
+          "saturate": 1.1,
+          "ring": "strong",
+          "pool": 1.0,
+          "pull": 1.0,
+          "moths": [
+            {
+              "duration_s": 2.6,
+              "delay_s": -0.0,
+              "reverse": false,
+              "size_px": 3.6,
+              "colour": "#ffd08c",
+              "flutter_s": 0.6
+            },
+            {
+              "duration_s": 3.4,
+              "delay_s": -1.1,
+              "reverse": true,
+              "size_px": 3.1,
+              "colour": "#c3aeff",
+              "flutter_s": 0.8
+            },
+            {
+              "duration_s": 4.2,
+              "delay_s": -2.2,
+              "reverse": false,
+              "size_px": 2.6,
+              "colour": "#ffb347",
+              "flutter_s": 1.0
+            }
+          ]
+        },
+        "progress": 0.7368091168091169,
+        "live": true,
+        "wishlist": false,
+        "played_hours": 28.735555555555557,
+        "left_hours": 10.264444444444443,
+        "days_quiet": 0,
+        "meta": "осталось ~10 ч",
+        "line": "осталось ~10.3h · 28.7h сыграно",
+        "done_label": "готово ~2 окт",
+        "install_note": null,
+        "goal_flag": null
+      },
+      {
+        "position": 2,
+        "appid": "1205520",
+        "name": "Pentiment",
+        "glow": {
+          "brightness": 0.9097999999999999,
+          "saturate": 0.878,
+          "ring": "strong",
+          "pool": 0.63,
+          "pull": 0.63,
+          "moths": [
+            {
+              "duration_s": 2.6,
+              "delay_s": -0.0,
+              "reverse": false,
+              "size_px": 3.6,
+              "colour": "#ffd08c",
+              "flutter_s": 0.6
+            },
+            {
+              "duration_s": 3.4,
+              "delay_s": -1.1,
+              "reverse": true,
+              "size_px": 3.1,
+              "colour": "#c3aeff",
+              "flutter_s": 0.8
+            }
+          ]
+        },
+        "progress": 0.21333333333333335,
+        "live": false,
+        "wishlist": false,
+        "played_hours": 3.2,
+        "left_hours": 11.8,
+        "days_quiet": 9,
+        "meta": "осталось ~12 ч",
+        "line": "осталось ~11.8h · 3.2h сыграно",
+        "done_label": "готово ~2 окт",
+        "install_note": null,
+        "goal_flag": null
+      },
+      {
+        "position": 3,
+        "appid": "632470",
+        "name": "Disco Elysium",
+        "glow": {
+          "brightness": 0.6890000000000001,
+          "saturate": 0.59,
+          "ring": "none",
+          "pool": 0.0,
+          "pull": 0.15000000000000002,
+          "moths": []
+        },
+        "progress": 0.0,
+        "live": false,
+        "wishlist": false,
+        "played_hours": 0.0,
+        "left_hours": 24.0,
+        "days_quiet": 40,
+        "meta": "осталось ~24 ч",
+        "line": "осталось ~24h · не начато",
+        "done_label": "готово ~8 окт",
+        "install_note": "Не установлено",
+        "goal_flag": null
+      },
+      {
+        "position": 4,
+        "appid": "753640",
+        "name": "Outer Wilds",
+        "glow": {
+          "brightness": 1.0248,
+          "saturate": 1.028,
+          "ring": "strong",
+          "pool": 0.88,
+          "pull": 0.88,
+          "moths": [
+            {
+              "duration_s": 2.6,
+              "delay_s": -0.0,
+              "reverse": false,
+              "size_px": 3.6,
+              "colour": "#ffd08c",
+              "flutter_s": 0.6
+            },
+            {
+              "duration_s": 3.4,
+              "delay_s": -1.1,
+              "reverse": true,
+              "size_px": 3.1,
+              "colour": "#c3aeff",
+              "flutter_s": 0.8
+            },
+            {
+              "duration_s": 4.2,
+              "delay_s": -2.2,
+              "reverse": false,
+              "size_px": 2.6,
+              "colour": "#ffb347",
+              "flutter_s": 1.0
+            }
+          ]
+        },
+        "progress": 0.5277777777777778,
+        "live": false,
+        "wishlist": false,
+        "played_hours": 9.5,
+        "left_hours": 8.5,
+        "days_quiet": 3,
+        "meta": "осталось ~8.5h",
+        "line": "осталось ~8.5h · 9.5h сыграно",
+        "done_label": "готово ~1 окт",
+        "install_note": null,
+        "goal_flag": null
+      },
+      {
+        "position": 5,
+        "appid": "1086940",
+        "name": "Baldur's Gate 3",
+        "glow": {
+          "brightness": 0.6867,
+          "saturate": 0.587,
+          "ring": "none",
+          "pool": 0.0,
+          "pull": 0.145,
+          "moths": []
+        },
+        "progress": 0.5545454545454546,
+        "live": false,
+        "wishlist": false,
+        "played_hours": 61.0,
+        "left_hours": 49.0,
+        "days_quiet": 27,
+        "meta": "осталось ~49 ч",
+        "line": "осталось ~49h · 61h сыграно",
+        "done_label": "готово ~21 окт",
+        "install_note": "Не установлено",
+        "goal_flag": null
+      }
+    ]
+  },
+  "plan": {
+    "lanes": 2,
+    "weekly_hours": 14.0,
+    "per_lane_hours": 7.0,
+    "min_hours": 2.0,
+    "max_hours": 80.0,
+    "recent_hours": 9.0,
+    "on_time_hours": null,
+    "today_at": 0.013677645256592626,
+    "ticks": [
+      {
+        "at": 0.3009081956450378,
+        "label": "17 окт"
+      },
+      {
+        "at": 0.5881387460334829,
+        "label": "7 ноя"
+      },
+      {
+        "at": 0.8753692964219281,
+        "label": "28 ноя"
+      }
+    ],
+    "duration_label": "2 месяца",
+    "done_label": "4 дек",
+    "late_count": 0,
+    "late_label": null,
+    "note": "Твои 14h в неделю делятся на 2 игры: примерно по 7h на каждую. Всё в очереди будет закончено примерно 4 дек, через 2 месяца.",
+    "reality": null,
+    "games_planned": 5,
+    "done_line": "Всё готово к 4 дек при 14h в неделю, 2 игры параллельно",
+    "footer": "5 игр запланировано",
+    "lane_rows": [
+      {
+        "label": "Слот 1",
+        "bars": [
+          {
+            "appid": "1030300",
+            "name": "Hollow Knight: Silksong",
+            "order": 0,
+            "start_at": 0.013677645256592626,
+            "end_at": 0.15407107512370669,
+            "left_hours": 10.264444444444443,
+            "live": true,
+            "late": false,
+            "start_label": "26 сен",
+            "end_label": "6 окт",
+            "sub": "6 окт",
+            "due_label": null,
+            "slack_days": null,
+            "tip": "Hollow Knight: Silksong · осталось около 10.3h · 26 сен — 6 окт"
+          },
+          {
+            "appid": "632470",
+            "name": "Disco Elysium",
+            "order": 2,
+            "start_at": 0.15407107512370669,
+            "end_at": 0.4823345612819297,
+            "left_hours": 24.0,
+            "live": false,
+            "late": false,
+            "start_label": "6 окт",
+            "end_label": "30 окт",
+            "sub": "~24h · 30 окт",
+            "due_label": null,
+            "slack_days": null,
+            "tip": "Disco Elysium · осталось около 24h · 6 окт — 30 окт"
+          }
+        ],
+        "deadlines": []
+      },
+      {
+        "label": "Слот 2",
+        "bars": [
+          {
+            "appid": "1205520",
+            "name": "Pentiment",
+            "order": 1,
+            "start_at": 0.013677645256592626,
+            "end_at": 0.17507385928438562,
+            "left_hours": 11.8,
+            "live": false,
+            "late": false,
+            "start_label": "26 сен",
+            "end_label": "8 окт",
+            "sub": "8 окт",
+            "due_label": null,
+            "slack_days": null,
+            "tip": "Pentiment · осталось около 11.8h · 26 сен — 8 окт"
+          },
+          {
+            "appid": "753640",
+            "name": "Outer Wilds",
+            "order": 3,
+            "start_at": 0.17507385928438562,
+            "end_at": 0.29133384396542295,
+            "left_hours": 8.5,
+            "live": false,
+            "late": false,
+            "start_label": "8 окт",
+            "end_label": "16 окт",
+            "sub": "16 окт",
+            "due_label": null,
+            "slack_days": null,
+            "tip": "Outer Wilds · осталось около 8.5h · 8 окт — 16 окт"
+          },
+          {
+            "appid": "1086940",
+            "name": "Baldur's Gate 3",
+            "order": 4,
+            "start_at": 0.29133384396542295,
+            "end_at": 0.9615384615384616,
+            "left_hours": 49.0,
+            "live": false,
+            "late": false,
+            "start_label": "16 окт",
+            "end_label": "4 дек",
+            "sub": "~49h · 4 дек",
+            "due_label": null,
+            "slack_days": null,
+            "tip": "Baldur's Gate 3 · осталось около 49h · 16 окт — 4 дек"
+          }
+        ],
+        "deadlines": []
+      }
+    ]
+  },
+  "week": {
+    "range_label": "21 сен – 27 сен",
+    "total_label": "11.6h",
+    "of_label": "из 14h сыграно",
+    "note": "Осталось 2.4h, Осталось 2 дня.",
+    "goal": {
+      "hours": 14.0,
+      "label": "14h",
+      "min": 2.0,
+      "max": 80.0
+    },
+    "vs_last_hours": 5.635555555555555,
+    "vs_last_label": "+5.6h к прошлой неделе",
+    "tiles": [
+      {
+        "date": "2026-09-21",
+        "weekday": "пн",
+        "day_of_month": 21,
+        "hours_label": "2.1h",
+        "state": "played",
+        "today": false,
+        "game": {
+          "appid": "753640",
+          "name": "Outer Wilds"
+        },
+        "can_remind": false,
+        "reminder": false,
+        "tip": "пн · 2.1h · в основном Outer Wilds"
+      },
+      {
+        "date": "2026-09-22",
+        "weekday": "вт",
+        "day_of_month": 22,
+        "hours_label": "36m",
+        "state": "played",
+        "today": false,
+        "game": {
+          "appid": "753640",
+          "name": "Outer Wilds"
+        },
+        "can_remind": false,
+        "reminder": false,
+        "tip": "вт · 36m · в основном Outer Wilds"
+      },
+      {
+        "date": "2026-09-23",
+        "weekday": "ср",
+        "day_of_month": 23,
+        "hours_label": "3.4h",
+        "state": "played",
+        "today": false,
+        "game": {
+          "appid": "1030300",
+          "name": "Hollow Knight: Silksong"
+        },
+        "can_remind": false,
+        "reminder": false,
+        "tip": "ср · 3.4h · в основном Hollow Knight: Silksong"
+      },
+      {
+        "date": "2026-09-24",
+        "weekday": "чт",
+        "day_of_month": 24,
+        "hours_label": "1.2h",
+        "state": "played",
+        "today": false,
+        "game": {
+          "appid": "2379780",
+          "name": "Balatro"
+        },
+        "can_remind": false,
+        "reminder": false,
+        "tip": "чт · 1.2h · в основном Balatro"
+      },
+      {
+        "date": "2026-09-25",
+        "weekday": "пт",
+        "day_of_month": 25,
+        "hours_label": "2.6h",
+        "state": "played",
+        "today": false,
+        "game": {
+          "appid": "1030300",
+          "name": "Hollow Knight: Silksong"
+        },
+        "can_remind": false,
+        "reminder": false,
+        "tip": "пт · 2.6h · в основном Hollow Knight: Silksong"
+      },
+      {
+        "date": "2026-09-26",
+        "weekday": "сб",
+        "day_of_month": 26,
+        "hours_label": "1.7h",
+        "state": "played",
+        "today": true,
+        "game": {
+          "appid": "1030300",
+          "name": "Hollow Knight: Silksong"
+        },
+        "can_remind": false,
+        "reminder": false,
+        "tip": "сб · 1.7h · в основном Hollow Knight: Silksong"
+      },
+      {
+        "date": "2026-09-27",
+        "weekday": "вс",
+        "day_of_month": 27,
+        "hours_label": "Pentiment",
+        "state": "planned",
+        "today": false,
+        "game": {
+          "appid": "1205520",
+          "name": "Pentiment"
+        },
+        "can_remind": true,
+        "reminder": false,
+        "tip": "вс · запланировано: Pentiment"
+      }
+    ]
+  },
+  "radar": {
+    "subtitle": "6 игр и DLC в списке желаемого; следующий выйдет Slay the Spire 2 через 18 дней.",
+    "items": [
+      {
+        "appid": "1145350",
+        "name": "Hades II",
+        "glow": {
+          "brightness": 1.034,
+          "saturate": 1.04,
+          "ring": "strong",
+          "pool": 0.9,
+          "pull": 0.9,
+          "moths": [
+            {
+              "duration_s": 2.6,
+              "delay_s": -0.0,
+              "reverse": false,
+              "size_px": 3.6,
+              "colour": "#ffd08c",
+              "flutter_s": 0.6
+            },
+            {
+              "duration_s": 3.4,
+              "delay_s": -1.1,
+              "reverse": true,
+              "size_px": 3.1,
+              "colour": "#c3aeff",
+              "flutter_s": 0.8
+            },
+            {
+              "duration_s": 4.2,
+              "delay_s": -2.2,
+              "reverse": false,
+              "size_px": 2.6,
+              "colour": "#ffb347",
+              "flutter_s": 1.0
+            }
+          ]
+        },
+        "date": "2026-09-25",
+        "day_of_month": 25,
+        "month": "сен",
+        "out": true,
+        "days_until": -1,
+        "when": "Вышла вчера",
+        "line": "~26h",
+        "in_up_next": false,
+        "alert": false,
+        "dlc_of": null,
+        "stores": [
+          "Steam"
+        ],
+        "year": "",
+        "added_text": "Добавлено: 27 авг"
+      },
+      {
+        "appid": "2592160",
+        "name": "Dispatch",
+        "glow": {
+          "brightness": 0.896,
+          "saturate": 0.86,
+          "ring": "strong",
+          "pool": 0.6,
+          "pull": 0.6,
+          "moths": [
+            {
+              "duration_s": 2.6,
+              "delay_s": -0.0,
+              "reverse": false,
+              "size_px": 3.6,
+              "colour": "#ffd08c",
+              "flutter_s": 0.6
+            },
+            {
+              "duration_s": 3.4,
+              "delay_s": -1.1,
+              "reverse": true,
+              "size_px": 3.1,
+              "colour": "#c3aeff",
+              "flutter_s": 0.8
+            }
+          ]
+        },
+        "date": "2025-10-22",
+        "day_of_month": 22,
+        "month": "окт",
+        "out": true,
+        "days_until": -339,
+        "when": "Уже вышла",
+        "line": "~9h",
+        "in_up_next": false,
+        "alert": false,
+        "dlc_of": null,
+        "stores": [
+          "Steam"
+        ],
+        "year": "2025",
+        "added_text": "Добавлено: 13 авг"
+      },
+      {
+        "appid": "1903340",
+        "name": "Clair Obscur: Expedition 33",
+        "glow": {
+          "brightness": 0.896,
+          "saturate": 0.86,
+          "ring": "strong",
+          "pool": 0.6,
+          "pull": 0.6,
+          "moths": [
+            {
+              "duration_s": 2.6,
+              "delay_s": -0.0,
+              "reverse": false,
+              "size_px": 3.6,
+              "colour": "#ffd08c",
+              "flutter_s": 0.6
+            },
+            {
+              "duration_s": 3.4,
+              "delay_s": -1.1,
+              "reverse": true,
+              "size_px": 3.1,
+              "colour": "#c3aeff",
+              "flutter_s": 0.8
+            }
+          ]
+        },
+        "date": "2025-04-24",
+        "day_of_month": 24,
+        "month": "апр",
+        "out": true,
+        "days_until": -520,
+        "when": "Уже вышла",
+        "line": "~33h",
+        "in_up_next": false,
+        "alert": false,
+        "dlc_of": null,
+        "stores": [
+          "Steam",
+          "GOG"
+        ],
+        "year": "2025",
+        "added_text": "Добавлено: 21 авг"
+      },
+      {
+        "appid": "1569580",
+        "name": "Blue Prince",
+        "glow": {
+          "brightness": 0.896,
+          "saturate": 0.86,
+          "ring": "strong",
+          "pool": 0.6,
+          "pull": 0.6,
+          "moths": [
+            {
+              "duration_s": 2.6,
+              "delay_s": -0.0,
+              "reverse": false,
+              "size_px": 3.6,
+              "colour": "#ffd08c",
+              "flutter_s": 0.6
+            },
+            {
+              "duration_s": 3.4,
+              "delay_s": -1.1,
+              "reverse": true,
+              "size_px": 3.1,
+              "colour": "#c3aeff",
+              "flutter_s": 0.8
+            }
+          ]
+        },
+        "date": "2025-04-10",
+        "day_of_month": 10,
+        "month": "апр",
+        "out": true,
+        "days_until": -534,
+        "when": "Уже вышла",
+        "line": "~40h",
+        "in_up_next": false,
+        "alert": false,
+        "dlc_of": null,
+        "stores": [
+          "Steam",
+          "GOG"
+        ],
+        "year": "2025",
+        "added_text": "Добавлено: 7 авг"
+      },
+      {
+        "appid": "2868840",
+        "name": "Slay the Spire 2",
+        "glow": {
+          "brightness": 0.9217600000000001,
+          "saturate": 0.8936000000000001,
+          "ring": "strong",
+          "pool": 0.6560000000000001,
+          "pull": 0.6560000000000001,
+          "moths": [
+            {
+              "duration_s": 2.6,
+              "delay_s": -0.0,
+              "reverse": false,
+              "size_px": 3.6,
+              "colour": "#ffd08c",
+              "flutter_s": 0.6
+            },
+            {
+              "duration_s": 3.4,
+              "delay_s": -1.1,
+              "reverse": true,
+              "size_px": 3.1,
+              "colour": "#c3aeff",
+              "flutter_s": 0.8
+            }
+          ]
+        },
+        "date": "2026-10-14",
+        "day_of_month": 14,
+        "month": "окт",
+        "out": false,
+        "days_until": 18,
+        "when": "Через 18 дней",
+        "line": "",
+        "in_up_next": false,
+        "alert": false,
+        "dlc_of": null,
+        "stores": [
+          "Steam",
+          "GOG"
+        ],
+        "year": "",
+        "added_text": "Добавлено: 19 авг"
+      },
+      {
+        "appid": "1663850",
+        "name": "Replaced",
+        "glow": {
+          "brightness": 0.86288,
+          "saturate": 0.8168,
+          "ring": "soft",
+          "pool": 0.5279999999999999,
+          "pull": 0.5279999999999999,
+          "moths": [
+            {
+              "duration_s": 2.6,
+              "delay_s": -0.0,
+              "reverse": false,
+              "size_px": 3.6,
+              "colour": "#ffd08c",
+              "flutter_s": 0.6
+            }
+          ]
+        },
+        "date": "2026-10-30",
+        "day_of_month": 30,
+        "month": "окт",
+        "out": false,
+        "days_until": 34,
+        "when": "Через 34 дня",
+        "line": "~8h",
+        "in_up_next": false,
+        "alert": false,
+        "dlc_of": null,
+        "stores": [
+          "Steam",
+          "GOG"
+        ],
+        "year": "",
+        "added_text": "Добавлено: 8 авг"
+      }
+    ],
+    "total": 6,
+    "more": [],
+    "orders": {
+      "release": [
+        "1145350",
+        "2592160",
+        "1903340",
+        "1569580",
+        "2868840",
+        "1663850"
+      ],
+      "name": [
+        "1569580",
+        "1903340",
+        "2592160",
+        "1145350",
+        "1663850",
+        "2868840"
+      ],
+      "added": [
+        "1145350",
+        "1903340",
+        "2868840",
+        "2592160",
+        "1663850",
+        "1569580"
+      ]
+    }
+  },
+  "lately": [
+    {
+      "appid": "2379780",
+      "name": "Balatro",
+      "hours_label": "8h за 2 недели"
+    },
+    {
+      "appid": "1030300",
+      "name": "Hollow Knight: Silksong",
+      "hours_label": "8h за 2 недели"
+    },
+    {
+      "appid": "753640",
+      "name": "Outer Wilds",
+      "hours_label": "8h за 2 недели"
+    },
+    {
+      "appid": "1205520",
+      "name": "Pentiment",
+      "hours_label": "3.2h за 2 недели"
+    }
+  ],
+  "notes": [
+    {
+      "appid": "1145350",
+      "name": "Hades II",
+      "kind": "just_out",
+      "kind_label": "Только что вышла",
+      "title": "Hades II вышла",
+      "line": [
+        {
+          "text": "Вышла вчера. ",
+          "mono": false
+        },
+        {
+          "text": "Около ",
+          "mono": false
+        },
+        {
+          "text": "26h",
+          "mono": true
+        },
+        {
+          "text": " до прохождения.",
+          "mono": false
+        }
+      ]
+    },
+    {
+      "appid": "632470",
+      "name": "Disco Elysium",
+      "kind": "gone_quiet",
+      "kind_label": "Давно не играл",
+      "title": "В Disco Elysium не играли 40 дней",
+      "line": [
+        {
+          "text": "Она всё ещё в очереди, осталось около ",
+          "mono": false
+        },
+        {
+          "text": "24h",
+          "mono": true
+        },
+        {
+          "text": ". Оставь её или отложи.",
+          "mono": false
+        }
+      ]
+    },
+    {
+      "appid": "1086940",
+      "name": "Baldur's Gate 3",
+      "kind": "going_dark",
+      "kind_label": "Затихает",
+      "title": "В Baldur's Gate 3 давно не играли",
+      "line": [
+        {
+          "text": "27",
+          "mono": true
+        },
+        {
+          "text": " дн. с последней игры, всего ",
+          "mono": false
+        },
+        {
+          "text": "61h",
+          "mono": true
+        },
+        {
+          "text": ". Сыграй снова или отложи.",
+          "mono": false
+        }
+      ]
+    }
+  ],
+  "goals": {
+    "full": null,
+    "others": []
+  }
+}

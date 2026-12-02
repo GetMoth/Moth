@@ -1,0 +1,27 @@
+{
+  "title": "Lisää peli",
+  "body": "Hae nimellä tai lisää oma.",
+  "placeholder": "Pelin nimi",
+  "query": "",
+  "hits": [],
+  "manual_name": null,
+  "add_label": "Lisää Kirjastoon",
+  "wishlist_label": "Lisää toivelistalle",
+  "blocked": null,
+  "location_hint": "Valinnainen: sen kansio, jotta Moth voi tallentaa sen.",
+  "folder_label": "Valitse kansio…",
+  "program_label": "Valitse ohjelma…",
+  "clear_label": "Tyhjennä",
+  "scan": {
+    "label": "Skannaa pelit automaattisesti",
+    "scanning_label": "Skannataan…",
+    "phone_sub": "Löytää tähän puhelimeen asennetut pelit",
+    "pc_sub": "Käy läpi tämän tietokoneen ja pelikansiosi",
+    "divider": "tai lisää yksi nimellä",
+    "empty_title": "Tällä puhelimella ei ole mitään uutta",
+    "empty_sub": "Pelit, jotka Moth näkee, ovat jo Kirjastossasi.",
+    "no_access_title": "Moth ei vielä näe sovelluksiasi",
+    "no_access_sub": "Salli käyttötietojen käyttö Asetuksissa kohdassa Tallennus.",
+    "again_label": "Skannaa uudelleen"
+  }
+}

@@ -1,0 +1,1 @@
+{"id":{"device":"golden-pc","seq":1},"hlc":{"wall_ms":1764000000000,"counter":0,"device":"golden-pc"},"source":"pc_watcher","precision":"measured","attribution":"exact","schema":1,"payload":{"kind":"session_recorded","data":{"appid":"local:golden-fixture-game","start":1764010800,"end":1764016200,"place":"pc"}}}

@@ -1,0 +1,141 @@
+:root {
+  --c-bg: #0b0a12;
+  --c-surface: #15131f;
+  --c-panel: #100e1a;
+  --c-sheet: #0e0c16;
+  --c-hairline: #1a1826;
+  --c-divider: #221f31;
+  --c-control-ring: #2a2640;
+  --c-strong-ring: #3a3650;
+
+  --c-text: #eeeaf7;
+  --c-text-2: #c9c4da;
+  --c-text-3: #b4aecb;
+  --c-text-4: #b4aecb;
+  --c-neutral-500: #8a84a3;
+  --c-neutral-600: #8a84a3;
+
+  --c-amber: #ffb347;
+  --c-amber-light: #ffd08c;
+  --c-amber-highlight: #fff1d6;
+  --c-flare-core: #fffaf0;
+  --c-ember: #e0602a;
+  --c-primary-text: #1a1206;
+
+  --c-violet: #c3aeff;
+  --c-violet-light: #ebe4ff;
+  --c-violet-deep: #8f6bff;
+  --c-teal: #7fd4c4;
+  --c-pink: #e7a6d8;
+  --c-pink-light: #f4c7e8;
+  --c-coral: #e38fa0;
+  --c-coral-light: #f2b3c0;
+  --c-blue: #8fb3ff;
+  --c-lilac: #b98ad8;
+
+  --status-playing: #e7a6d8;
+  --status-up-next: #8fb3ff;
+  --status-finished: #7fd4c4;
+  --status-endless: #8f6bff;
+  --status-set-aside: #6d6786;
+  --status-dropped: #e38fa0;
+  --status-not-started: #3a3650;
+
+  --grad-ember: linear-gradient(90deg, #e0602a, #ffb347 80%, #fff1d6);
+  --grad-wing: linear-gradient(100deg, #ffd08c, #ffb347 30%, #e7a6d8 58%, #c3aeff 78%, #8f6bff);
+  --grad-foil: linear-gradient(100deg, #ffd08c, #ffb347 14%, #e7a6d8 30%, #c3aeff 46%, #8f6bff 60%, #2a2640 76%, #ffd08c);
+  --radius-avatar: 28%;
+  --grad-avatar: linear-gradient(140deg, #ffd08c, #e7a6d8 50%, #c3aeff);
+  --grad-support: linear-gradient(135deg, #f4c7e8, #e7a6d8 55%, #c3aeff);
+  --grad-year-hours: linear-gradient(180deg, #fff1d6 0%, #ffd08c 45%, #ffb347 100%);
+
+  --radius-bar: 4px;
+  --radius-chip: 4px;
+  --radius-cover: 8px;
+  --radius-control: 12px;
+  --radius-segment: 12px;
+  --radius-nav: 12px;
+  --radius-phone-btn: 14px;
+  --radius-card: 16px;
+  --radius-tv-btn: 18px;
+  --radius-dialog: 14px;
+  --radius-panel: 20px;
+  --radius-year-card: 22px;
+
+  --sel-bg: rgba(238, 234, 247, 0.1);
+  --sel-ring: inset 0 0 0 1px rgba(238, 234, 247, 0.3);
+  --sel-text: #eeeaf7;
+  --sel-weight: 600;
+
+  --shadow-toast: 0 0 0 1px #221f31, 0 10px 30px rgba(4, 2, 12, 0.6);
+  --shadow-dialog: 0 0 0 1px #221f31, 0 30px 80px -20px rgba(4, 2, 12, 0.85);
+  --shadow-sheet: -1px 0 0 #221f31, -40px 0 100px -30px #000;
+
+  --z-header: 40;
+  --z-bulk: 60;
+  --z-sheet-backdrop: 70;
+  --z-sheet: 71;
+  --z-rewind: 85;
+  --z-onboarding: 88;
+  --z-dialog: 90;
+  --z-toast: 95;
+  --z-ignite: 116;
+  --z-splash: 140;
+
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-pop: cubic-bezier(0.2, 0.9, 0.2, 1.15);
+
+  --font-display: var(--font-heading);
+
+  --type-rewind-hours: 600 clamp(130px, 20vw, 300px) / 0.82 var(--font-heading);
+  --ls-rewind-hours: -0.05em;
+  --type-year-hours: 600 clamp(72px, 8.4vw, 128px) / 0.85 var(--font-heading);
+  --ls-year-hours: -0.045em;
+  --type-live-clock: 500 clamp(44px, 5vw, 68px) / 1 var(--font-mono);
+  --ls-live-clock: -0.03em;
+  --type-rewind-h2: 600 clamp(28px, 3.4vw, 48px) / 1.08 var(--font-heading);
+  --ls-rewind-h2: -0.045em;
+  --type-month-title: 600 clamp(30px, 3.4vw, 46px) / 1.04 var(--font-heading);
+  --ls-month-title: -0.03em;
+  --type-hero-game: 600 clamp(30px, 3.4vw, 44px) / 1.04 var(--font-heading);
+  --ls-hero-game: -0.03em;
+  --type-page-h1: 600 clamp(28px, 3.2vw, 40px) / 1.05 var(--font-heading);
+  --ls-page-h1: -0.03em;
+  --type-section-h2: 600 24px / 1.15 var(--font-heading);
+  --ls-section-h2: -0.02em;
+  --type-lead: 500 clamp(19px, 1.8vw, 23px) / 1.4 var(--font-body);
+  --type-key-figure: 500 30px / 1 var(--font-mono);
+  --ls-key-figure: -0.02em;
+  --type-stat: 500 30px / 1 var(--font-mono);
+  --type-row-title: 600 15px / 1.4 var(--font-body);
+  --type-body: 400 14px / 1.55 var(--font-body);
+  --type-label: 500 13px / 1.4 var(--font-body);
+  --type-meta: 500 12px / 1.4 var(--font-mono);
+  --type-wordmark: 600 16px / 1 var(--font-heading);
+  --ls-wordmark: -0.02em;
+
+  --ui-zoom: 1;
+}
+
+[data-style="lamp"] {
+  --c-text-2: #c9c4da;
+  --c-text-3: #b4aecb;
+  --c-text-4: #b4aecb;
+}
+
+[data-style="lamp"][data-a11y="hc"] {
+  --color-neutral-300: #e4e0ef;
+  --color-neutral-400: #d6d1e6;
+  --color-neutral-500: #c9c4da;
+  --color-neutral-600: #b3adc8;
+  --color-neutral-700: #6d6786;
+  --color-neutral-800: #4a4560;
+  --color-divider: #4a4560;
+  --c-text-2: #f2effa;
+  --c-text-3: #e0dcee;
+  --c-text-4: #e0dcee;
+  --c-neutral-500: #c9c4da;
+  --c-neutral-600: #b3adc8;
+  --c-hairline: #3d3854;
+  --c-divider: #4a4560;
+}

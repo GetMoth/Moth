@@ -1,0 +1,33 @@
+{
+  "title": "Spiel hinzufügen",
+  "body": "Suche nach Namen oder füg dein eigenes hinzu.",
+  "placeholder": "Spielname",
+  "query": "hades",
+  "hits": [
+    {
+      "appid": "1145350",
+      "name": "Hades II",
+      "label": "Hades II · von deiner Wunschliste"
+    }
+  ],
+  "manual_name": null,
+  "add_label": "Zur Bibliothek hinzufügen",
+  "wishlist_label": "Zur Wunschliste hinzufügen",
+  "blocked": "hades ist bereits in deiner Bibliothek.",
+  "location_hint": "Optional: sein Ordner, damit Moth es aufzeichnen kann.",
+  "folder_label": "Ordner wählen…",
+  "program_label": "Programm wählen…",
+  "clear_label": "Leeren",
+  "scan": {
+    "label": "Spiele automatisch scannen",
+    "scanning_label": "Scanne…",
+    "phone_sub": "Findet auf diesem Handy installierte Spiele",
+    "pc_sub": "Durchsucht diesen PC und deine Spielordner",
+    "divider": "oder füge eines per Name hinzu",
+    "empty_title": "Nichts Neues auf diesem Handy",
+    "empty_sub": "Die Spiele, die Moth sehen kann, sind schon in deiner Bibliothek.",
+    "no_access_title": "Moth sieht deine Apps noch nicht",
+    "no_access_sub": "Erlaube den Nutzungszugriff in den Einstellungen unter Aufzeichnung.",
+    "again_label": "Erneut scannen"
+  }
+}

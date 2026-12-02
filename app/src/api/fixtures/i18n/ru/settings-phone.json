@@ -1,0 +1,1993 @@
+{
+  "title": "Настройки",
+  "nav": [
+    {
+      "id": "profile",
+      "title": "Профиль",
+      "icon": "user-circle",
+      "sections": [
+        "profile",
+        "devices"
+      ],
+      "alert": null
+    },
+    {
+      "id": "stores",
+      "title": "Магазины",
+      "icon": "storefront",
+      "sections": [
+        "stores",
+        "store_refresh"
+      ],
+      "alert": null
+    },
+    {
+      "id": "tracking",
+      "title": "Запись",
+      "icon": "record",
+      "sections": [
+        "tracking",
+        "game_sources"
+      ],
+      "alert": null
+    },
+    {
+      "id": "look",
+      "title": "Вид",
+      "icon": "palette",
+      "sections": [
+        "look",
+        "library",
+        "tv"
+      ],
+      "alert": null
+    },
+    {
+      "id": "plan",
+      "title": "План и оповещения",
+      "icon": "bell",
+      "sections": [
+        "week",
+        "notifications"
+      ],
+      "alert": null
+    },
+    {
+      "id": "prices",
+      "title": "Цены и обложки",
+      "icon": "tag",
+      "sections": [
+        "prices",
+        "covers"
+      ],
+      "alert": null
+    },
+    {
+      "id": "privacy",
+      "title": "Приватность и данные",
+      "icon": "lock-simple",
+      "sections": [
+        "privacy",
+        "share",
+        "data",
+        "keeps"
+      ],
+      "alert": null
+    },
+    {
+      "id": "help",
+      "title": "Справка и о программе",
+      "icon": "question",
+      "sections": [
+        "guides",
+        "help",
+        "about"
+      ],
+      "alert": null
+    }
+  ],
+  "subtitle": "Изменения сохраняются автоматически.",
+  "banner": null,
+  "stores": {
+    "head": {
+      "id": "stores",
+      "title": "Магазины",
+      "description": "Подключённые магазины дают твою библиотеку и историю игры."
+    },
+    "status": {
+      "ok": true,
+      "title": "Всё актуально",
+      "sub": "Подключено: 2 магазина",
+      "review": null,
+      "sync_all": "Загрузить все магазины заново",
+      "cancel": "Отмена",
+      "sync_all_off": null,
+      "sync_command": "Загрузить все магазины заново",
+      "cancel_command": "Отменить повторную загрузку"
+    },
+    "rows": [
+      {
+        "id": "steam",
+        "name": "Steam",
+        "initial": "S",
+        "sub": "902 игры · загружено заново today",
+        "connected": true,
+        "by_hand": false,
+        "health": {
+          "label": "Актуально",
+          "tone": "good"
+        },
+        "connect_flow": "steam_keys",
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [
+          {
+            "kind": "sync",
+            "label": "Загрузить Steam заново"
+          },
+          {
+            "kind": "change_key",
+            "label": "Сменить ключ"
+          },
+          {
+            "kind": "disconnect",
+            "label": "Отключить"
+          }
+        ],
+        "experimental": false,
+        "off": false,
+        "line": {
+          "state": "connected",
+          "icon": "check-circle",
+          "tone": "good",
+          "text": "902 игры · Загружено заново только что",
+          "action": null,
+          "sync_now": false,
+          "why": null,
+          "inbox": null
+        },
+        "account": null,
+        "key_field": {
+          "label": "Ключ Steam Web API",
+          "tag": "",
+          "placeholder": "Вставь свой ключ",
+          "save_label": "Сохранить ключ",
+          "hint": "Добавляет точное игровое время и достижения. Хранится в связке ключей, никогда не синхронизируется.",
+          "link_label": "Получить ключ в Steam",
+          "link_url": "https://steamcommunity.com/dev/apikey",
+          "profile_name": null,
+          "saved": false
+        },
+        "steam_connect": {
+          "waiting": "Ожидание окна Steam",
+          "use_key": "Использовать ключ",
+          "cancel": "Отмена",
+          "warning": "Moth не входит в твой аккаунт Steam. Защита Steam может принять вход через сторонние приложения за украденную сессию."
+        }
+      },
+      {
+        "id": "gog",
+        "name": "GOG",
+        "initial": "G",
+        "sub": "94 игры · загружено заново today",
+        "connected": true,
+        "by_hand": false,
+        "health": {
+          "label": "Актуально",
+          "tone": "good"
+        },
+        "connect_flow": "code_paste",
+        "code_dialog": {
+          "title": "Подключить GOG",
+          "step_open": "1. Открой этот адрес в браузере и войди в GOG.",
+          "address_aria": "Адрес входа в GOG",
+          "open_label": "Открыть страницу входа",
+          "step_paste": "2. Вставь сюда код или адрес.",
+          "code_label": "Код",
+          "cancel": "Отмена",
+          "connect": "Подключить"
+        },
+        "login_window": null,
+        "actions": [
+          {
+            "kind": "sync",
+            "label": "Загрузить GOG заново"
+          },
+          {
+            "kind": "turn_off",
+            "label": "Остановить повторную загрузку"
+          },
+          {
+            "kind": "disconnect",
+            "label": "Отключить"
+          }
+        ],
+        "experimental": true,
+        "off": false,
+        "line": {
+          "state": "connected",
+          "icon": "check-circle",
+          "tone": "good",
+          "text": "94 игры · Загружено заново только что",
+          "action": null,
+          "sync_now": false,
+          "why": null,
+          "inbox": null
+        },
+        "account": null,
+        "key_field": null,
+        "steam_connect": null
+      },
+      {
+        "id": "xbox",
+        "name": "Xbox",
+        "initial": "X",
+        "sub": "Не подключено · игры и достижения через OpenXBL",
+        "connected": false,
+        "by_hand": false,
+        "health": null,
+        "connect_flow": "api_key",
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [
+          {
+            "kind": "connect",
+            "label": "Подключить"
+          }
+        ],
+        "experimental": false,
+        "off": false,
+        "line": {
+          "state": "not_connected",
+          "icon": null,
+          "tone": "plain",
+          "text": "Не подключено",
+          "action": null,
+          "sync_now": false,
+          "why": null,
+          "inbox": null
+        },
+        "account": null,
+        "key_field": null,
+        "steam_connect": null
+      },
+      {
+        "id": "playstation",
+        "name": "PlayStation",
+        "initial": "P",
+        "sub": "Внести вручную · у Sony нет публичного API библиотеки",
+        "connected": false,
+        "by_hand": true,
+        "health": null,
+        "connect_flow": null,
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [],
+        "experimental": false,
+        "off": false,
+        "line": null,
+        "account": null,
+        "key_field": null,
+        "steam_connect": null
+      },
+      {
+        "id": "epic",
+        "name": "Epic",
+        "initial": "E",
+        "sub": "Не подключено",
+        "connected": false,
+        "by_hand": false,
+        "health": null,
+        "connect_flow": "code_paste",
+        "code_dialog": {
+          "title": "Подключить Epic",
+          "step_open": "1. Открой этот адрес в браузере и войди в Epic.",
+          "address_aria": "Адрес входа в Epic",
+          "open_label": "Открыть страницу входа",
+          "step_paste": "2. Скопируй код или текст страницы и вставь сюда.",
+          "code_label": "Код",
+          "cancel": "Отмена",
+          "connect": "Подключить"
+        },
+        "login_window": null,
+        "actions": [
+          {
+            "kind": "connect",
+            "label": "Подключить"
+          }
+        ],
+        "experimental": true,
+        "off": false,
+        "line": {
+          "state": "not_connected",
+          "icon": null,
+          "tone": "plain",
+          "text": "Не подключено",
+          "action": null,
+          "sync_now": false,
+          "why": null,
+          "inbox": null
+        },
+        "account": null,
+        "key_field": null,
+        "steam_connect": null
+      },
+      {
+        "id": "nintendo",
+        "name": "Nintendo",
+        "initial": "N",
+        "sub": "Внести вручную · у Nintendo нет API истории игр",
+        "connected": false,
+        "by_hand": true,
+        "health": null,
+        "connect_flow": null,
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [],
+        "experimental": false,
+        "off": false,
+        "line": null,
+        "account": null,
+        "key_field": null,
+        "steam_connect": null
+      },
+      {
+        "id": "battlenet",
+        "name": "Battle.net",
+        "initial": "B",
+        "sub": "Внести вручную · у Blizzard нет публичного API библиотеки",
+        "connected": false,
+        "by_hand": true,
+        "health": null,
+        "connect_flow": null,
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [],
+        "experimental": false,
+        "off": false,
+        "line": null,
+        "account": null,
+        "key_field": null,
+        "steam_connect": null
+      },
+      {
+        "id": "ea",
+        "name": "EA app",
+        "initial": "E",
+        "sub": "Внести вручную · у EA нет публичного API библиотеки",
+        "connected": false,
+        "by_hand": true,
+        "health": null,
+        "connect_flow": null,
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [],
+        "experimental": false,
+        "off": false,
+        "line": null,
+        "account": null,
+        "key_field": null,
+        "steam_connect": null
+      },
+      {
+        "id": "ubisoft",
+        "name": "Ubisoft Connect",
+        "initial": "U",
+        "sub": "Внести вручную · у Ubisoft нет публичного API библиотеки",
+        "connected": false,
+        "by_hand": true,
+        "health": null,
+        "connect_flow": null,
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [],
+        "experimental": false,
+        "off": false,
+        "line": null,
+        "account": null,
+        "key_field": null,
+        "steam_connect": null
+      },
+      {
+        "id": "amazon",
+        "name": "Amazon Games",
+        "initial": "A",
+        "sub": "Внести вручную · у Amazon Games нет публичного API библиотеки",
+        "connected": false,
+        "by_hand": true,
+        "health": null,
+        "connect_flow": null,
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [],
+        "experimental": false,
+        "off": false,
+        "line": null,
+        "account": null,
+        "key_field": null,
+        "steam_connect": null
+      },
+      {
+        "id": "itch",
+        "name": "itch.io",
+        "initial": "i",
+        "sub": "Не подключено · игры в собственности, без времени игры",
+        "connected": false,
+        "by_hand": false,
+        "health": null,
+        "connect_flow": "api_key",
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [
+          {
+            "kind": "connect",
+            "label": "Подключить"
+          }
+        ],
+        "experimental": false,
+        "off": false,
+        "line": {
+          "state": "not_connected",
+          "icon": null,
+          "tone": "plain",
+          "text": "Не подключено",
+          "action": null,
+          "sync_now": false,
+          "why": null,
+          "inbox": null
+        },
+        "account": null,
+        "key_field": null,
+        "steam_connect": null
+      },
+      {
+        "id": "humble",
+        "name": "Humble",
+        "initial": "H",
+        "sub": "Внести вручную · у Humble нет публичного API библиотеки",
+        "connected": false,
+        "by_hand": true,
+        "health": null,
+        "connect_flow": null,
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [],
+        "experimental": false,
+        "off": false,
+        "line": null,
+        "account": null,
+        "key_field": null,
+        "steam_connect": null
+      },
+      {
+        "id": "riot",
+        "name": "Riot",
+        "initial": "R",
+        "sub": "Внести вручную · у Riot нет публичного API библиотеки",
+        "connected": false,
+        "by_hand": true,
+        "health": null,
+        "connect_flow": null,
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [],
+        "experimental": false,
+        "off": false,
+        "line": null,
+        "account": null,
+        "key_field": null,
+        "steam_connect": null
+      },
+      {
+        "id": "googleplay",
+        "name": "Google Play",
+        "initial": "G",
+        "sub": "Внести вручную · у Google Play нет публичного API библиотеки",
+        "connected": false,
+        "by_hand": true,
+        "health": null,
+        "connect_flow": null,
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [],
+        "experimental": false,
+        "off": false,
+        "line": null,
+        "account": null,
+        "key_field": null,
+        "steam_connect": null
+      },
+      {
+        "id": "applearcade",
+        "name": "Apple Arcade",
+        "initial": "A",
+        "sub": "Внести вручную · Apple не делится историей игр",
+        "connected": false,
+        "by_hand": true,
+        "health": null,
+        "connect_flow": null,
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [],
+        "experimental": false,
+        "off": false,
+        "line": null,
+        "account": null,
+        "key_field": null,
+        "steam_connect": null
+      },
+      {
+        "id": "quest",
+        "name": "Meta Quest",
+        "initial": "M",
+        "sub": "Внести вручную · у Meta нет API библиотеки или времени игры",
+        "connected": false,
+        "by_hand": true,
+        "health": null,
+        "connect_flow": null,
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [],
+        "experimental": false,
+        "off": false,
+        "line": null,
+        "account": null,
+        "key_field": null,
+        "steam_connect": null
+      }
+    ],
+    "by_hand_line": {
+      "title": "Внести вручную",
+      "names": "PlayStation, Nintendo, Battle.net и ещё 8",
+      "sub": "У этих магазинов нет API. Используй для них «Внести неучтённое время».",
+      "show": "Показать",
+      "hide": "Скрыть"
+    }
+  },
+  "devices": {
+    "head": {
+      "id": "devices",
+      "title": "Устройства",
+      "description": "Moth суммирует каждую игру по твоим устройствам."
+    },
+    "status": {
+      "title": "Часы устройства неточны",
+      "sub": "Moth удерживает новые изменения, пока часы не совпадут.",
+      "open_label": "Открыть статус синхронизации",
+      "ok": false
+    },
+    "rows": [
+      {
+        "id": "this",
+        "name": "Mira's PC",
+        "icon": "desktop",
+        "sub": "Записывает игры при запуске",
+        "label": "Это устройство",
+        "inert": false,
+        "clock_hint": null
+      },
+      {
+        "id": "peer0",
+        "name": "Mira's phone",
+        "icon": "device-mobile",
+        "sub": "Последняя синхронизация 2 мин назад",
+        "label": "",
+        "inert": false,
+        "clock_hint": {
+          "text": "Эти часы спешат примерно на 8 мин.",
+          "fix_label": "Как исправить",
+          "fix": "Настройки > Система > Дата и время: включи «Устанавливать время автоматически»."
+        }
+      },
+      {
+        "id": "peer1",
+        "name": "Steam Deck",
+        "icon": "game-controller",
+        "sub": "Последняя синхронизация 2 ч назад",
+        "label": "",
+        "inert": false,
+        "clock_hint": null
+      }
+    ],
+    "decisions": "2 требуют твоего решения",
+    "pair_label": "Сопрячь устройство",
+    "sync_title": "Синхронизация"
+  },
+  "groups": [
+    {
+      "id": "tracking",
+      "title": "",
+      "rows": [
+        {
+          "key": "allow_manual_sessions",
+          "label": "Разрешить вносить неучтённое время",
+          "sub": "",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Выкл.",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "Вкл.",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "check_store_hours",
+          "label": "Спрашивать перед добавлением часов магазинов",
+          "sub": "",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Выкл.",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "Вкл.",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        }
+      ]
+    },
+    {
+      "id": "store_refresh",
+      "title": "",
+      "rows": [
+        {
+          "key": "auto_sync",
+          "label": "Обновлять автоматически",
+          "sub": "",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Выкл.",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "Вкл.",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        }
+      ]
+    },
+    {
+      "id": "look",
+      "title": "",
+      "rows": [
+        {
+          "key": "theme",
+          "label": "Тема",
+          "sub": "",
+          "kind": "cards",
+          "options": [
+            {
+              "value": "night",
+              "label": "Night",
+              "on": true,
+              "hint": "По умолчанию: фиолетовый и янтарный",
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "void",
+              "label": "Void",
+              "on": false,
+              "hint": "Чёрный, серебряный и один красный акцент для игры, в которую ты играешь. Экономит батарею на OLED-телефонах и телевизорах",
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "arctic",
+              "label": "Arctic",
+              "on": false,
+              "hint": "Белый лёд, кобальт и цвета северного сияния, с инеем над игрой, в которую ты играешь",
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "sweetheart",
+              "label": "Sweetheart",
+              "on": false,
+              "hint": "Нежно-розовый и малиновый, с блёстками над игрой, в которую ты играешь",
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "christmas",
+              "label": "Christmas",
+              "on": false,
+              "hint": "Сосновый зелёный, клюквенный и золотой",
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "coffee",
+              "label": "Coffee",
+              "on": false,
+              "hint": "Коричневый эспрессо, карамель и светло-голубой, а вокруг игры, в которую ты играешь, сыплются жареные зёрна",
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "paper",
+              "label": "Paper",
+              "on": false,
+              "hint": "Тёплая бумага и карандаш, с набросками, нарисованными вокруг игры, в которую ты играешь",
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "cassette",
+              "label": "Cassette",
+              "on": false,
+              "hint": "Кассетный магнитофон 80-х: серебристые панели, волновые формы и катушки, которые крутятся, пока ты играешь",
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "polar",
+              "label": "Полярный",
+              "on": false,
+              "hint": "Ночная синева и мята, северное сияние над каждой страницей и игра, в которую ты играешь, во льду",
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "crt",
+              "label": "CRT",
+              "on": false,
+              "hint": "Старый цветной телевизор: строки развёртки, рябь и цвета телетекста, а игра, в которую ты играешь, на своём маленьком экране",
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "reef",
+              "label": "Reef",
+              "on": false,
+              "hint": "Чистое солнечное море: бирюза и коралл, свет, скользящий в воде, и рифовые рыбы вокруг игры, в которую ты играешь",
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": true
+        },
+        {
+          "key": "language",
+          "label": "Язык",
+          "sub": "",
+          "kind": "list",
+          "options": [
+            {
+              "value": "auto",
+              "label": "Как на этом устройстве",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "en",
+              "label": "English",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "de",
+              "label": "Deutsch",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "fr",
+              "label": "Français",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "es",
+              "label": "Español",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "pt",
+              "label": "Português",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "it",
+              "label": "Italiano",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "nl",
+              "label": "Nederlands",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "pl",
+              "label": "Polski",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "cs",
+              "label": "Čeština",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "sv",
+              "label": "Svenska",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "nb",
+              "label": "Norsk",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "da",
+              "label": "Dansk",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "fi",
+              "label": "Suomi",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "tr",
+              "label": "Türkçe",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "ru",
+              "label": "Русский",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "uk",
+              "label": "Українська",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "sr",
+              "label": "Srpski",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "ja",
+              "label": "日本語",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "ko",
+              "label": "한국어",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "zh",
+              "label": "简体中文",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "ar",
+              "label": "العربية",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "he",
+              "label": "עברית",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "id",
+              "label": "Bahasa Indonesia",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "vi",
+              "label": "Tiếng Việt",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "hu",
+              "label": "Magyar",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "lv",
+              "label": "Latviešu",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "et",
+              "label": "Eesti",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": true
+        },
+        {
+          "key": "text_scale",
+          "label": "Размер текста",
+          "sub": "",
+          "kind": "segments",
+          "options": [
+            {
+              "value": "1",
+              "label": "По умолчанию",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "1.12",
+              "label": "Большой",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "1.25",
+              "label": "Крупнее",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": true
+        },
+        {
+          "key": "effects",
+          "label": "Эффекты",
+          "sub": "",
+          "kind": "segments",
+          "options": [
+            {
+              "value": "auto",
+              "label": "Авто",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "full",
+              "label": "Полная",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "balanced",
+              "label": "Сбалансированный",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "lite",
+              "label": "Низкое",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": true
+        },
+        {
+          "key": "reduce_motion",
+          "label": "Меньше движения",
+          "sub": "",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Выкл.",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "Вкл.",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": true
+        },
+        {
+          "key": "high_contrast",
+          "label": "Высокий контраст",
+          "sub": "",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Выкл.",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "Вкл.",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        }
+      ]
+    },
+    {
+      "id": "library",
+      "title": "Библиотека",
+      "rows": [
+        {
+          "key": "show_covers",
+          "label": "Показывать обложки",
+          "sub": "",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Выкл.",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "Вкл.",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "lit_by_play",
+          "label": "Затемнять игры, в которые давно не играл",
+          "sub": "",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Выкл.",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "Вкл.",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "sync_achievements",
+          "label": "Показывать достижения",
+          "sub": "",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Выкл.",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "Вкл.",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        }
+      ]
+    },
+    {
+      "id": "tv",
+      "title": "ТВ и геймпад",
+      "rows": []
+    },
+    {
+      "id": "week",
+      "title": "Твоя неделя",
+      "rows": [
+        {
+          "key": "week_start",
+          "label": "Неделя начинается с",
+          "sub": "",
+          "kind": "segments",
+          "options": [
+            {
+              "value": "monday",
+              "label": "Понедельник",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "sunday",
+              "label": "Воскресенье",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "weekly_goal",
+          "label": "Часов в неделю",
+          "sub": "",
+          "kind": "segments",
+          "options": [
+            {
+              "value": "7",
+              "label": "7 ч",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "10",
+              "label": "10 ч",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "14",
+              "label": "14 ч",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "20",
+              "label": "20 ч",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "30",
+              "label": "30 ч",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "goals_and_streaks",
+          "label": "Прогресс и серии",
+          "sub": "",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Выкл.",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "Вкл.",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        }
+      ]
+    },
+    {
+      "id": "notifications",
+      "title": "Уведомлять меня",
+      "rows": [
+        {
+          "key": "notify_release_alerts",
+          "label": "Выходит игра, за которой ты следишь",
+          "sub": "",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Выкл.",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "Вкл.",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "notify_times_up",
+          "label": "Моё запланированное время вышло",
+          "sub": "",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Выкл.",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "Вкл.",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "notify_free_nights",
+          "label": "Напоминание об игре",
+          "sub": "",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Выкл.",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "Вкл.",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "notify_recording",
+          "label": "Moth ведёт запись на этом телефоне",
+          "sub": "",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Выкл.",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "Вкл.",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "notify_other_devices",
+          "label": "Другое устройство ведёт запись",
+          "sub": "",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Выкл.",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "Вкл.",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "notify_store_mismatches",
+          "label": "Часы работы магазина не совпадают",
+          "sub": "",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Выкл.",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "Вкл.",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        }
+      ]
+    },
+    {
+      "id": "privacy",
+      "title": "",
+      "rows": [
+        {
+          "key": "offer_crash_reports",
+          "label": "Предлагать сообщать о сбоях",
+          "sub": "",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Выкл.",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "Вкл.",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "auto_reports",
+          "label": "Отправлять отчёты о проблемах автоматически",
+          "sub": "Отправляет отчёты о сбоях, восстановлении и проблемах синхронизации, не чаще раза в день на каждую проблему.",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Выкл.",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "Вкл.",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": true
+        },
+        {
+          "key": "art_lookup",
+          "label": "Искать недостающие обложки онлайн",
+          "sub": "Для игр без обложки в магазине Moth отправляет на lutris.net только название игры. С ключом SteamGridDB сначала отправляет название и твой ключ на steamgriddb.com.",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Выкл.",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "Вкл.",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "public_rewind_link",
+          "label": "Публичная ссылка на итоги",
+          "sub": "Любой, у кого есть твоя ссылка, увидит карточку, которой ты делишься.",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Выкл.",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "Вкл.",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        }
+      ]
+    }
+  ],
+  "share": {
+    "head": {
+      "id": "share",
+      "title": "Показано в твоих итогах месяца",
+      "description": "Что показывает твоя ссылка или изображение итогов. Больше ничего не покидает это устройство."
+    },
+    "toggles": [
+      {
+        "key": "share_hours",
+        "label": "Часов сыграно",
+        "icon": "clock",
+        "on": true
+      },
+      {
+        "key": "share_top",
+        "label": "Лучшие игры",
+        "icon": "trophy",
+        "on": true
+      },
+      {
+        "key": "share_type",
+        "label": "Тип игры",
+        "icon": "sparkle",
+        "on": true
+      },
+      {
+        "key": "share_genres",
+        "label": "Жанры",
+        "icon": "chart-bar",
+        "on": true
+      },
+      {
+        "key": "share_achievements",
+        "label": "Достижения",
+        "icon": "trophy",
+        "on": true
+      },
+      {
+        "key": "share_dropped",
+        "label": "Отложенные игры",
+        "icon": "moon",
+        "on": false
+      }
+    ]
+  },
+  "profile": {
+    "head": {
+      "id": "profile",
+      "title": "Профиль",
+      "description": "Остаётся на твоих устройствах."
+    },
+    "initial": "M",
+    "avatar_url": null,
+    "handle": "@mira.plays",
+    "name": {
+      "label": "Отображаемое имя",
+      "value": "Mira",
+      "placeholder": "Ты",
+      "hint": "Показано на карточке итогов.",
+      "save_label": "Сохранить"
+    },
+    "handle_field": {
+      "label": "Ник",
+      "value": "mira.plays",
+      "placeholder": "your.handle",
+      "hint": "От 3 до 30 букв, цифр, точек или подчёркиваний.",
+      "save_label": "Сохранить",
+      "min": 3,
+      "max": 30
+    },
+    "menu": {
+      "aria_label": "Профиль",
+      "who": "Mira",
+      "sub": "@mira.plays",
+      "items": [
+        {
+          "id": "search",
+          "label": "Поиск",
+          "icon": "magnifying-glass",
+          "mobile_only": true
+        },
+        {
+          "id": "year",
+          "label": "Этот год",
+          "icon": "chart-line-up",
+          "mobile_only": false
+        },
+        {
+          "id": "rewinds",
+          "label": "Итоги месяца",
+          "icon": "film-reel",
+          "mobile_only": false
+        },
+        {
+          "id": "public_page",
+          "label": "Публичная страница",
+          "icon": "globe-simple",
+          "mobile_only": false
+        },
+        {
+          "id": "settings",
+          "label": "Настройки",
+          "icon": "gear-six",
+          "mobile_only": false
+        }
+      ]
+    }
+  },
+  "data": {
+    "head": {
+      "id": "data",
+      "title": "Данные",
+      "description": "Резервная копия, экспорт или импорт игр из другого приложения."
+    },
+    "exports": [
+      {
+        "id": "export_full",
+        "label": "Полная резервная копия",
+        "sub": "Всё, кроме картинки профиля, в формате JSON.",
+        "icon": "file-arrow-down",
+        "cta": null
+      },
+      {
+        "id": "export_sessions",
+        "label": "CSV сессий",
+        "sub": "307 сессий с датой, началом, игрой, магазином, устройством и часами.",
+        "icon": "table",
+        "cta": null
+      },
+      {
+        "id": "export_library",
+        "label": "CSV библиотеки",
+        "sub": "30 игр со статусом, часами, магазином и оценкой окончания.",
+        "icon": "books",
+        "cta": null
+      }
+    ],
+    "import": {
+      "id": "import",
+      "label": "Импорт",
+      "sub": "Резервная копия Moth, библиотека из Playnite, RAWG или Infinite Backlog либо CSV со столбцом Name или Title. Можно отменить.",
+      "icon": "upload-simple",
+      "cta": null
+    },
+    "import_choices": [
+      {
+        "kind": "moth_json",
+        "label": "Резервная копия Moth (.json)"
+      },
+      {
+        "kind": "csv",
+        "label": "CSV"
+      },
+      {
+        "kind": "playnite",
+        "label": "Экспорт Playnite (.json)"
+      },
+      {
+        "kind": "rawg",
+        "label": "RAWG (.json, .csv)"
+      },
+      {
+        "kind": "infinite_backlog",
+        "label": "Infinite Backlog (.csv)"
+      }
+    ],
+    "links": [
+      {
+        "id": "replay_setup",
+        "label": "Пройти настройку заново",
+        "icon": "arrow-counter-clockwise"
+      }
+    ],
+    "backups_note": "Moth также копирует данные раз в день и хранит последние 7 копий.",
+    "import_help": [
+      {
+        "kind": "playnite",
+        "title": "Как экспортировать из Playnite",
+        "steps": [
+          "В Playnite нет своей кнопки экспорта. Установи дополнение для экспорта в JSON из окна дополнений Playnite (Обзор, Общие), например «playnite-json», и запусти его из меню Playnite.",
+          "Оно сохраняет файл games_export.json. Выбери этот файл в поле «Экспорт Playnite (.json)» выше.",
+          "Список со статусом прохождения переносит Completed и Beaten как «Пройдено», Abandoned как «Брошено» и On Hold как «Отложено». Другие списки переносят только часы.",
+          "Moth только читает файл. Он никогда не открывает библиотеку Playnite, а «Отменить импорт» убирает всё, что добавил файл."
+        ]
+      },
+      {
+        "kind": "rawg",
+        "title": "Как экспортировать из RAWG",
+        "steps": [
+          "Если страница экспорта RAWG дала вам CSV-файл, выберите его кнопкой RAWG (.json, .csv) выше.",
+          "Иначе откройте в браузере rawg.io/api/users/YOUR-NAME/games?statuses=beaten&page_size=40 со своим именем пользователя RAWG и сохраните страницу как beaten.json.",
+          "Сделайте то же для dropped, toplay (ваш список желаемого), playing и owned, сохраняя каждую страницу под названием её статуса, и выберите каждый файл. Отчёт подскажет, если у списка есть следующая страница, которую тоже нужно сохранить.",
+          "Beaten переносится как «Пройдено», Dropped — как «Брошено», To play — в список желаемого. RAWG не хранит ваше игровое время, поэтому часы не переносятся."
+        ]
+      },
+      {
+        "kind": "infinite_backlog",
+        "title": "Как экспортировать из Infinite Backlog",
+        "steps": [
+          "В Infinite Backlog экспортируйте свою коллекцию игр в CSV. Файл называется примерно так: InfiniteBacklog_GameCollection_2025-12-20.csv.",
+          "Выберите этот файл кнопкой Infinite Backlog (.csv) выше.",
+          "Completed и Beaten переносятся как «Пройдено», Dropped — как «Брошено», Continuous — как «Бесконечно». Игровое время переносится как часы до Moth, если только магазин уже не считает время этой игры.",
+          "Игра, указанная по разу для каждой платформы, становится в Moth одной игрой с бо́льшим игровым временем."
+        ]
+      }
+    ]
+  },
+  "keeps": {
+    "head": {
+      "id": "keeps",
+      "title": "Что хранит Moth",
+      "description": "И как всё это удалить."
+    },
+    "rows": [
+      {
+        "icon": "game-controller",
+        "title": "Игровые сессии",
+        "sub": "Игра, время начала, длительность и устройство. Используется для оценок, подборки и «Статистики»."
+      },
+      {
+        "icon": "books",
+        "title": "Библиотека и игровое время",
+        "sub": "Берётся из подключённых магазинов. Moth никогда не видит платёжные данные, а входы в магазины остаются на этом устройстве."
+      },
+      {
+        "icon": "cloud",
+        "title": "Синхронизированная копия",
+        "sub": "Зашифровано, и только если ты настроил синхронизацию в разделе «Устройства»."
+      }
+    ],
+    "delete": {
+      "title": "Удалить все данные",
+      "sub": "Удаляет всё на этом устройстве. Аккаунты магазинов остаются.",
+      "cta": "Удалить…"
+    },
+    "dialog": {
+      "title": "Удалить все твои данные?",
+      "body": "Это удалит всё, что Moth хранит на этом устройстве: сессии, списки, правки часов, настройки и входы в магазины, а также файлы Proton для Windows-игр, запущенных через Moth. Сохранения игр в этих префиксах Proton переносятся в папку рядом с резервной копией безопасности, а не удаляются. Сначала Moth сохраняет полную резервную копию и сообщает, где лежат обе. Твои аккаунты магазинов не затрагиваются. Это нельзя отменить.",
+      "backup_link": "Сначала скачай резервную копию",
+      "confirm_label": "Введи DELETE для подтверждения",
+      "confirm_word": "DELETE",
+      "cancel": "Отмена",
+      "go": "Удалить всё"
+    }
+  },
+  "help": {
+    "head": {
+      "id": "help",
+      "title": "Справка",
+      "description": "Расскажи разработчику, что сломалось или чего тебе хочется."
+    },
+    "rows": [
+      {
+        "id": "noticed",
+        "icon": "eye",
+        "label": "Проблемы, которые нашёл Moth",
+        "sub": "2 проблемы за последние 30 дней.",
+        "cta": "Открыть"
+      },
+      {
+        "id": "send",
+        "icon": "paper-plane-tilt",
+        "label": "Отправить отчёт",
+        "sub": "Короткое описание без личных данных. Ты увидишь его до отправки.",
+        "cta": "Отправить отчёт"
+      },
+      {
+        "id": "feature",
+        "icon": "lightbulb",
+        "label": "Предложить функцию",
+        "sub": "Открывает короткую форму на GitHub.",
+        "cta": "Предложить функцию"
+      }
+    ],
+    "problems_line": "Moth записал 2 проблемы за последние 30 дней. Отчёт их включает.",
+    "keychain_note": null
+  },
+  "about": {
+    "head": {
+      "id": "about",
+      "title": "О программе",
+      "description": "Какая это сборка."
+    },
+    "headline": "Moth 0.1.0",
+    "installed_line": "Установлено 14 Oct 2026. The first version of Moth.",
+    "whats_new_label": "Что нового в этой версии",
+    "links": [
+      {
+        "id": "licence",
+        "label": "Лицензия",
+        "url": "https://github.com/GetMoth/Moth/blob/main/LICENSE"
+      },
+      {
+        "id": "open_source",
+        "label": "Лицензии открытого ПО",
+        "url": "https://github.com/GetMoth/Moth/blob/main/THIRD_PARTY_NOTICES.md"
+      },
+      {
+        "id": "source",
+        "label": "Исходный код",
+        "url": "https://github.com/GetMoth/Moth"
+      }
+    ],
+    "rows": [
+      {
+        "id": "version",
+        "label": "Версия",
+        "value": "0.1.0"
+      },
+      {
+        "id": "build",
+        "label": "Сборка",
+        "value": "0123456"
+      },
+      {
+        "id": "built",
+        "label": "Собрано",
+        "value": "14 Oct 2026"
+      }
+    ],
+    "status": {
+      "kind": "up_to_date",
+      "text": "Актуально",
+      "tone": "good"
+    },
+    "command_label": "Команда обновления",
+    "command": "moth-update",
+    "copy_cta": "Копировать команду",
+    "copied": "Скопировано. Вставь в терминал, затем перезапусти Moth.",
+    "rollback_label": "Откат",
+    "rollback_command": "nix profile rollback"
+  },
+  "display": {
+    "reduce_motion": false,
+    "screen": "auto",
+    "theme": "night",
+    "text_scale": 1.0,
+    "high_contrast": false,
+    "show_covers": true,
+    "lit_by_play": true,
+    "effects": "auto",
+    "button_prompts": "auto"
+  },
+  "phone": true,
+  "computer_note": "Больше настроек на компьютере: запись, запуск при входе, файлы на диске, телевизионная раскладка и подсказки контроллера."
+}

@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">"Moth"</string>
+    <string name="main_activity_title">"Moth"</string>
+    <!-- The widget's words for the launcher (MothWidget.kt), translated in values-*; see src-tauri/README.md "Phone widget and playing line". -->
+    <string name="widget_name">Tonight</string>
+    <string name="widget_description">Tonight\'s pick and this week\'s hours.</string>
+    <string name="widget_empty">Open Moth once to fill this in.</string>
+</resources>

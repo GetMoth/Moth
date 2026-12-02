@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The widget's words for the launcher (MothWidget.kt); see src-tauri/README.md "Phone widget and playing line". -->
+<resources>
+    <string name="widget_name">今晚</string>
+    <string name="widget_description">今晚的推荐和本周的时长。</string>
+    <string name="widget_empty">打开一次 Moth 即可显示这里的内容。</string>
+</resources>

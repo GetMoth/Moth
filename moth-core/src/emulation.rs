@@ -1,0 +1,766 @@
+//! Emulated games (Phase 14e): retro and console games the person owns as files, started through
+//! the emulator they already use and tracked as the game. Pure: the caller lists folders and finds
+//! emulators; this says which files are games, what they're called, which emulator starts them and
+//! with which arguments (never a shell line), and where libretro keeps their covers.
+//!
+//! Presets checked against each emulator's own source: RetroArch `-L <core> <file>`; DuckStation and
+//! PCSX2 `-batch -- <file>` (`CHECK_ARG("-batch")`, `CHECK_ARG("--")`); Dolphin `-b -e <file>`
+//! (`--batch`, `--exec`); melonDS, mGBA and PPSSPP take the file as their argument.
+//!
+//! Rules: Moth never downloads games, BIOS files or cores, and only starts files inside folders the
+//! person added.
+
+use crate::i18n::{tr, tr_plural, tr_with, Lang};
+use serde::Serialize;
+
+/// The systems Moth knows, first wave (Nenad, 2026-10-16). GameCube and Wii share one folder kind:
+/// the same emulator and file types.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize)]
+#[cfg_attr(any(test, feature = "ts"), derive(ts_rs::TS), ts(export))]
+#[serde(rename_all = "snake_case")]
+pub enum System {
+    Snes,
+    Ps1,
+    Ps2,
+    Gc,
+    Psp,
+    Gba,
+    Nds,
+}
+
+impl System {
+    pub const ALL: [System; 7] = [System::Snes, System::Ps1, System::Ps2, System::Gc, System::Psp, System::Gba, System::Nds];
+
+    pub fn id(self) -> &'static str {
+        match self {
+            System::Snes => "snes",
+            System::Ps1 => "ps1",
+            System::Ps2 => "ps2",
+            System::Gc => "gc",
+            System::Psp => "psp",
+            System::Gba => "gba",
+            System::Nds => "nds",
+        }
+    }
+
+    pub fn from_id(id: &str) -> Option<System> {
+        System::ALL.into_iter().find(|s| s.id() == id)
+    }
+
+    /// Words, not logos (Phase 13's logo question is open).
+    pub fn name(self) -> &'static str {
+        match self {
+            System::Snes => "SNES",
+            System::Ps1 => "PlayStation",
+            System::Ps2 => "PlayStation 2",
+            System::Gc => "GameCube / Wii",
+            System::Psp => "PSP",
+            System::Gba => "Game Boy Advance",
+            System::Nds => "Nintendo DS",
+        }
+    }
+
+    /// File types that hold a game. A PS1 `.bin` is reached through its `.cue`, so it isn't listed.
+    pub fn extensions(self) -> &'static [&'static str] {
+        match self {
+            System::Snes => &["sfc", "smc", "zip", "7z"],
+            System::Ps1 => &["cue", "chd", "pbp", "m3u"],
+            System::Ps2 => &["iso", "chd", "cso", "m3u"],
+            System::Gc => &["iso", "rvz", "gcm", "gcz", "ciso", "wbfs", "wia"],
+            System::Psp => &["iso", "cso", "pbp", "chd"],
+            System::Gba => &["gba", "zip", "7z"],
+            System::Nds => &["nds", "zip", "7z"],
+        }
+    }
+
+    /// libretro-thumbnails' folder names for the system, in the order to try.
+    pub fn libretro_names(self) -> &'static [&'static str] {
+        match self {
+            System::Snes => &["Nintendo - Super Nintendo Entertainment System"],
+            System::Ps1 => &["Sony - PlayStation"],
+            System::Ps2 => &["Sony - PlayStation 2"],
+            System::Gc => &["Nintendo - GameCube", "Nintendo - Wii"],
+            System::Psp => &["Sony - PlayStation Portable"],
+            System::Gba => &["Nintendo - Game Boy Advance"],
+            System::Nds => &["Nintendo - Nintendo DS"],
+        }
+    }
+
+    /// The emulators that run it, the usual choice first.
+    pub fn emulators(self) -> &'static [Emulator] {
+        match self {
+            System::Snes => &[Emulator::RetroArch],
+            System::Ps1 => &[Emulator::DuckStation, Emulator::RetroArch],
+            System::Ps2 => &[Emulator::Pcsx2],
+            System::Gc => &[Emulator::Dolphin],
+            System::Psp => &[Emulator::Ppsspp, Emulator::RetroArch],
+            System::Gba => &[Emulator::Mgba, Emulator::RetroArch],
+            System::Nds => &[Emulator::MelonDs, Emulator::RetroArch],
+        }
+    }
+
+    /// RetroArch cores for the system, best first (file stem before `_libretro`).
+    pub fn cores(self) -> &'static [&'static str] {
+        match self {
+            System::Snes => &["snes9x", "bsnes", "bsnes_hd_beta", "snes9x2010"],
+            System::Ps1 => &["swanstation", "mednafen_psx_hw", "mednafen_psx", "pcsx_rearmed"],
+            System::Ps2 => &["pcsx2"],
+            System::Gc => &["dolphin"],
+            System::Psp => &["ppsspp"],
+            System::Gba => &["mgba", "vba_next", "gpsp"],
+            System::Nds => &["melonds", "melondsds", "desmume"],
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize)]
+#[cfg_attr(any(test, feature = "ts"), derive(ts_rs::TS), ts(export))]
+#[serde(rename_all = "snake_case")]
+pub enum Emulator {
+    RetroArch,
+    DuckStation,
+    Pcsx2,
+    Dolphin,
+    Ppsspp,
+    Mgba,
+    MelonDs,
+}
+
+impl Emulator {
+    pub const ALL: [Emulator; 7] = [Emulator::RetroArch, Emulator::DuckStation, Emulator::Pcsx2, Emulator::Dolphin, Emulator::Ppsspp, Emulator::Mgba, Emulator::MelonDs];
+
+    pub fn id(self) -> &'static str {
+        match self {
+            Emulator::RetroArch => "retroarch",
+            Emulator::DuckStation => "duckstation",
+            Emulator::Pcsx2 => "pcsx2",
+            Emulator::Dolphin => "dolphin",
+            Emulator::Ppsspp => "ppsspp",
+            Emulator::Mgba => "mgba",
+            Emulator::MelonDs => "melonds",
+        }
+    }
+
+    pub fn from_id(id: &str) -> Option<Emulator> {
+        Emulator::ALL.into_iter().find(|e| e.id() == id)
+    }
+
+    pub fn name(self) -> &'static str {
+        match self {
+            Emulator::RetroArch => "RetroArch",
+            Emulator::DuckStation => "DuckStation",
+            Emulator::Pcsx2 => "PCSX2",
+            Emulator::Dolphin => "Dolphin",
+            Emulator::Ppsspp => "PPSSPP",
+            Emulator::Mgba => "mGBA",
+            Emulator::MelonDs => "melonDS",
+        }
+    }
+
+    /// Program names on PATH (Linux, macOS).
+    pub fn programs(self) -> &'static [&'static str] {
+        match self {
+            Emulator::RetroArch => &["retroarch"],
+            Emulator::DuckStation => &["duckstation-qt", "duckstation"],
+            Emulator::Pcsx2 => &["pcsx2-qt"],
+            Emulator::Dolphin => &["dolphin-emu"],
+            Emulator::Ppsspp => &["PPSSPPSDL", "ppsspp", "PPSSPPQt"],
+            Emulator::Mgba => &["mgba-qt", "mgba"],
+            Emulator::MelonDs => &["melonDS", "melonds"],
+        }
+    }
+
+    pub fn flatpak(self) -> &'static str {
+        match self {
+            Emulator::RetroArch => "org.libretro.RetroArch",
+            Emulator::DuckStation => "org.duckstation.DuckStation",
+            Emulator::Pcsx2 => "net.pcsx2.PCSX2",
+            Emulator::Dolphin => "org.DolphinEmu.dolphin-emu",
+            Emulator::Ppsspp => "org.ppsspp.PPSSPP",
+            Emulator::Mgba => "io.mgba.mGBA",
+            Emulator::MelonDs => "net.kuribo64.melonDS",
+        }
+    }
+
+    /// Where the Windows installers put it by default.
+    pub fn windows_paths(self) -> &'static [&'static str] {
+        match self {
+            Emulator::RetroArch => &[r"C:\RetroArch-Win64\retroarch.exe", r"C:\Program Files\RetroArch\retroarch.exe"],
+            Emulator::DuckStation => &[],
+            Emulator::Pcsx2 => &[r"C:\Program Files\PCSX2\pcsx2-qt.exe"],
+            Emulator::Dolphin => &[r"C:\Program Files\Dolphin\Dolphin.exe", r"C:\Program Files\Dolphin-x64\Dolphin.exe"],
+            Emulator::Ppsspp => &[r"C:\Program Files\PPSSPP\PPSSPPWindows64.exe"],
+            Emulator::Mgba => &[r"C:\Program Files\mGBA\mGBA.exe"],
+            Emulator::MelonDs => &[],
+        }
+    }
+
+    /// The argument list, with `{core}` and `{file}` filled in by `arguments`.
+    fn template(self) -> &'static [&'static str] {
+        match self {
+            Emulator::RetroArch => &["-L", "{core}", "{file}"],
+            Emulator::DuckStation | Emulator::Pcsx2 => &["-batch", "--", "{file}"],
+            Emulator::Dolphin => &["-b", "-e", "{file}"],
+            Emulator::Ppsspp | Emulator::Mgba | Emulator::MelonDs => &["{file}"],
+        }
+    }
+
+    pub fn needs_core(self) -> bool {
+        self == Emulator::RetroArch
+    }
+}
+
+/// The arguments that start `file` in `emulator`; `None` when RetroArch has no core for the system.
+pub fn arguments(emulator: Emulator, core: Option<&str>, file: &str) -> Option<Vec<String>> {
+    if emulator.needs_core() && core.is_none() {
+        return None;
+    }
+    Some(emulator.template().iter().map(|a| a.replace("{core}", core.unwrap_or("")).replace("{file}", file)).collect())
+}
+
+/// The best RetroArch core for the system among the core files found (`snes9x_libretro.so`...).
+pub fn pick_core(system: System, core_files: &[String]) -> Option<&String> {
+    let stem = |f: &str| -> String {
+        let name = f.rsplit(['/', '\\']).next().unwrap_or(f).to_ascii_lowercase();
+        name.split("_libretro").next().unwrap_or("").to_string()
+    };
+    system.cores().iter().find_map(|want| core_files.iter().find(|f| stem(f) == *want))
+}
+
+const REGIONS: [&str; 22] = [
+    "USA", "Europe", "Japan", "World", "Germany", "France", "Spain", "Italy", "Korea", "Asia", "Australia", "Brazil", "Canada", "China", "Netherlands", "Sweden", "Russia", "UK", "En", "Fr", "De", "Es",
+];
+
+/// A No-Intro / Redump file name made readable: tags in `()` and `[]` dropped, a trailing article
+/// put back in front ("Legend of Zelda, The - …" is "The Legend of Zelda - …"), and the region kept
+/// as a detail.
+pub fn clean_name(stem: &str) -> (String, Option<String>) {
+    let mut name = String::new();
+    let mut region = None;
+    let mut depth = 0usize;
+    let mut tag = String::new();
+    for c in stem.chars() {
+        match c {
+            '(' | '[' => {
+                depth += 1;
+                tag.clear();
+            }
+            ')' | ']' if depth > 0 => {
+                depth -= 1;
+                if region.is_none() && c == ')' && tag.split(',').map(str::trim).any(|t| REGIONS.contains(&t)) {
+                    region = Some(tag.trim().to_string());
+                }
+            }
+            _ if depth > 0 => tag.push(c),
+            _ => name.push(c),
+        }
+    }
+    let name = name.split_whitespace().collect::<Vec<_>>().join(" ");
+    let name = name.replace('_', " ");
+    let fixed = ["The", "A", "An"].iter().find_map(|article| {
+        let mark = format!(", {article}");
+        if let Some(rest) = name.strip_suffix(&mark) {
+            return Some(format!("{article} {rest}"));
+        }
+        name.find(&format!("{mark} - ")).map(|at| format!("{article} {}{}", &name[..at], &name[at + mark.len()..]))
+    });
+    (fixed.unwrap_or(name).trim().to_string(), region)
+}
+
+/// The disc number a Redump name carries ("(Disc 2)"), if any.
+fn disc_of(stem: &str) -> Option<u32> {
+    let lower = stem.to_ascii_lowercase();
+    let at = lower.find("(disc ")? + 6;
+    lower[at..].split(|c: char| !c.is_ascii_digit()).next()?.parse().ok()
+}
+
+fn without_disc(stem: &str) -> String {
+    let lower = stem.to_ascii_lowercase();
+    match lower.find("(disc ") {
+        Some(at) => {
+            let end = stem[at..].find(')').map_or(stem.len(), |e| at + e + 1);
+            format!("{}{}", &stem[..at], &stem[end..]).split_whitespace().collect::<Vec<_>>().join(" ")
+        }
+        None => stem.to_string(),
+    }
+}
+
+const SLUG_MAX: usize = 60;
+
+/// The name as compared for identity: trimmed, lower-case, Unicode NFC.
+pub fn name_key(name: &str) -> String {
+    icu_normalizer::ComposingNormalizerBorrowed::new_nfc().normalize(&name.trim().to_lowercase()).into_owned()
+}
+
+/// A short stable hash (FNV-1a 64, low 32 bits) of the name's key: eight hex digits.
+pub fn short_hash(name: &str) -> String {
+    let h = name_key(name).bytes().fold(0xcbf2_9ce4_8422_2325_u64, |h, b| (h ^ u64::from(b)).wrapping_mul(0x0000_0100_0000_01b3));
+    format!("{:08x}", h & 0xffff_ffff)
+}
+
+/// Whether the ASCII slug of this name would stand for other names too: it dropped letters (CJK,
+/// accents), symbols that tell titles apart (`C++` and `C#`), or cut a long name short.
+pub fn slug_is_lossy(name: &str, ascii_len: usize, cap: usize) -> bool {
+    ascii_len > cap || name.chars().any(|c| (c.is_alphanumeric() && !c.is_ascii()) || "+#@$%*=<>~".contains(c))
+}
+
+/// The ASCII letters and digits of the name joined by dashes, no cap.
+pub fn ascii_slug(name: &str) -> String {
+    let mut out = String::new();
+    for c in name.to_lowercase().chars() {
+        if c.is_ascii_alphanumeric() {
+            out.push(c);
+        } else if !out.ends_with('-') && !out.is_empty() {
+            out.push('-');
+        }
+    }
+    out.trim_end_matches('-').to_string()
+}
+
+/// A slug for the appid: lower-case letters and digits joined by dashes, at most 60 characters. A
+/// name whose slug would not be its own (see `slug_is_lossy`) gets `-<hash of the whole name>`, so
+/// `ゲーム A` and `ゲーム B`, or two long names that differ only at the end, stay two games. Names
+/// that were already unique keep the slug they always had.
+pub fn slug(name: &str) -> String {
+    slug_capped(name, SLUG_MAX)
+}
+
+/// The slug earlier Moths minted, spelled as they did (no Unicode normalisation): `hash_non_ascii`
+/// is what local games did for names with letters outside ASCII; emulated games never hashed. Used to
+/// find the id a game already has before minting a new one.
+pub fn legacy_slug(name: &str, cap: usize, hash_non_ascii: bool) -> String {
+    let lower = name.trim().to_lowercase();
+    let ascii = ascii_slug(&lower);
+    let base: String = if ascii.is_empty() { "game".into() } else { ascii.chars().take(cap).collect::<String>().trim_end_matches('-').to_string() };
+    if hash_non_ascii && lower.chars().any(|c| c.is_alphanumeric() && !c.is_ascii()) {
+        let h = lower.bytes().fold(0xcbf2_9ce4_8422_2325_u64, |h, b| (h ^ u64::from(b)).wrapping_mul(0x0000_0100_0000_01b3));
+        format!("{base}-{:08x}", h & 0xffff_ffff)
+    } else {
+        base
+    }
+}
+
+/// `slug` with another length cap (`usize::MAX` for none).
+pub fn slug_capped(name: &str, cap: usize) -> String {
+    let composed = icu_normalizer::ComposingNormalizerBorrowed::new_nfc().normalize(name).into_owned();
+    let name = composed.as_str();
+    let ascii = ascii_slug(name);
+    let lossy = slug_is_lossy(name, ascii.chars().count(), cap) || (ascii.is_empty() && !name.trim().is_empty());
+    let base: String = if ascii.is_empty() { "game".into() } else { ascii.chars().take(cap).collect::<String>().trim_end_matches('-').to_string() };
+    if lossy {
+        format!("{base}-{}", short_hash(name))
+    } else {
+        base
+    }
+}
+
+pub fn appid(system: System, slug: &str) -> String {
+    format!("emu:{}:{slug}", system.id())
+}
+
+/// The system an `emu:` appid names.
+pub fn system_of(appid: &str) -> Option<System> {
+    System::from_id(appid.strip_prefix("emu:")?.split(':').next()?)
+}
+
+/// One game found in a folder.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct EmuGame {
+    pub appid: String,
+    pub system: System,
+    pub name: String,
+    pub region: Option<String>,
+    /// The file to start, relative to the folder: the `.m3u` of a multi-disc set when there is one,
+    /// else its first disc.
+    pub file: String,
+    /// The file's stem as found, for the libretro thumbnail ("Chrono Trigger (USA)").
+    pub original: String,
+    pub discs: u32,
+    /// The other revisions of this game found beside the chosen file ("(Rev 1)", "(v1.1)"), sorted.
+    pub others: Vec<String>,
+}
+
+/// File-name tags that mark a different release of a title, not another revision of it.
+const VARIANT_TAGS: [&str; 13] = ["demo", "beta", "proto", "prototype", "sample", "hack", "unl", "unlicensed", "pirate", "kiosk", "promo", "alt", "bootleg"];
+
+/// The variant tags of a file name ("Demo", "Beta 3"), in order, joined; none for a normal release.
+fn variant_label(stem: &str) -> Option<String> {
+    let mut found: Vec<&str> = Vec::new();
+    let mut rest = stem;
+    while let Some(open) = rest.find(['(', '[']) {
+        let after = &rest[open + 1..];
+        let close = after.find([')', ']']).unwrap_or(after.len());
+        let tag = after[..close].trim();
+        if tag.split(|c: char| !c.is_alphanumeric()).next().is_some_and(|w| VARIANT_TAGS.contains(&w.to_ascii_lowercase().as_str())) {
+            found.push(tag);
+        }
+        rest = &after[close.min(after.len())..];
+    }
+    (!found.is_empty()).then(|| found.join(", "))
+}
+
+/// A revision tag in a file name as a comparable number: "(Rev 2)" is 2, "(Rev A)" is 1, "(v1.1)" is
+/// 1.1; no tag is lowest.
+fn revision_of(stem: &str) -> (u32, u32) {
+    let mut best = (0, 0);
+    let mut rest = stem;
+    while let Some(open) = rest.find(['(', '[']) {
+        let after = &rest[open + 1..];
+        let close = after.find([')', ']']).unwrap_or(after.len());
+        let tag = after[..close].trim().to_ascii_lowercase();
+        let found = if let Some(r) = tag.strip_prefix("rev ") {
+            let r = r.trim();
+            r.parse().ok().map(|n| (n, 0)).or_else(|| (r.len() == 1).then(|| r.as_bytes()[0]).filter(u8::is_ascii_lowercase).map(|b| (u32::from(b - b'a') + 1, 0)))
+        } else if let Some(v) = tag.strip_prefix('v') {
+            let (major, minor) = v.split_once('.').unwrap_or((v, "0"));
+            major.parse().ok().zip(minor.split(|c: char| !c.is_ascii_digit()).next().and_then(|m| m.parse().ok()))
+        } else {
+            None
+        };
+        best = best.max(found.unwrap_or((0, 0)));
+        rest = &after[close.min(after.len())..];
+    }
+    best
+}
+
+fn split_ext(rel: &str) -> Option<(&str, String)> {
+    let name = rel.rsplit(['/', '\\']).next()?;
+    let (stem, ext) = name.rsplit_once('.')?;
+    Some((stem, ext.to_ascii_lowercase()))
+}
+
+/// The games in a folder of one system, from its files' relative paths. Multi-disc sets become one
+/// game; two regions of one title stay two games, and so do a demo, beta, prototype or hack of it; the revisions of one title in one region ("(USA)",
+/// "(USA) (Rev 1)") are one game that starts from the highest revision (then the first file by name),
+/// the rest listed in `others`.
+pub fn games_in(system: System, files: &[String]) -> Vec<EmuGame> {
+    use std::collections::BTreeMap;
+    // One entry per file of a title: (relative path, extension, disc number).
+    type Member<'a> = (&'a String, String, Option<u32>);
+    let mut groups: BTreeMap<String, Vec<Member>> = BTreeMap::new();
+    for f in files {
+        let Some((stem, ext)) = split_ext(f) else { continue };
+        if !system.extensions().contains(&ext.as_str()) {
+            continue;
+        }
+        groups.entry(without_disc(stem).to_lowercase()).or_default().push((f, ext, disc_of(stem)));
+    }
+    let mut games: BTreeMap<String, ((u32, u32), EmuGame)> = BTreeMap::new();
+    for mut members in groups.into_values() {
+        members.sort_by_key(|(f, ext, disc)| (ext != "m3u", disc.unwrap_or(0), (*f).clone()));
+        let Some((file, _, _)) = members.first() else { continue };
+        let Some((stem, _)) = split_ext(file) else { continue };
+        let original = without_disc(stem);
+        let (name, region) = clean_name(&original);
+        let name = match variant_label(&original) {
+            Some(label) => format!("{name} ({label})"),
+            None => name,
+        };
+        let discs = members.iter().filter(|(_, ext, _)| ext != "m3u").count().max(1) as u32;
+        let tail = region.as_deref().map(|r| format!(" {r}")).unwrap_or_default();
+        let game = EmuGame { appid: appid(system, &slug(&format!("{name}{tail}"))), system, name, region, file: (*file).clone(), original: original.clone(), discs, others: Vec::new() };
+        let rank = revision_of(&original);
+        match games.get_mut(&game.appid) {
+            None => {
+                games.insert(game.appid.clone(), (rank, game));
+            }
+            Some((best, kept)) => {
+                let better = rank > *best || (rank == *best && game.file < kept.file);
+                let (winner, loser) = if better { (game, std::mem::replace(kept, EmuGame { appid: String::new(), system, name: String::new(), region: None, file: String::new(), original: String::new(), discs: 0, others: Vec::new() })) } else { (kept.clone(), game) };
+                let mut others = winner.others.clone();
+                others.push(loser.file.clone());
+                others.extend(loser.others);
+                others.sort();
+                *kept = EmuGame { others, ..winner };
+                if better {
+                    *best = rank;
+                }
+            }
+        }
+    }
+    games.into_values().map(|(_, g)| g).collect()
+}
+
+/// libretro-thumbnails' box art address for a game, per system folder name to try. The project
+/// names files after the No-Intro name with `&*/:\`<>?\\|"` replaced by `_`.
+pub fn thumbnail_urls(system: System, original: &str) -> Vec<String> {
+    let name: String = original.chars().map(|c| if "&*/:`<>?\\|\"".contains(c) { '_' } else { c }).collect();
+    let enc = |s: &str| -> String {
+        s.bytes()
+            .map(|b| if b.is_ascii_alphanumeric() || matches!(b, b'-' | b'.' | b'_' | b'~') { (b as char).to_string() } else { format!("%{b:02X}") })
+            .collect()
+    };
+    system.libretro_names().iter().map(|sys| format!("https://thumbnails.libretro.com/{}/Named_Boxarts/{}.png", enc(sys), enc(&name))).collect()
+}
+
+/// "Starts in RetroArch (snes9x)." for the card's How it starts line.
+pub fn starts_in(lang: Lang, emulator: Option<Emulator>, core: Option<&str>) -> String {
+    match (emulator, core) {
+        (Some(e), Some(c)) if e.needs_core() => tr_with(lang, "Starts in {} ({}).", &[e.name(), c]),
+        (Some(e), _) => tr_with(lang, "Starts in {}.", &[e.name()]),
+        (None, _) => tr(lang, "No emulator for this system was found on this computer. Play uses a timer."),
+    }
+}
+
+/// One folder of games the person added, with its system.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FolderIn {
+    pub path: String,
+    pub system: System,
+    pub games: u32,
+}
+
+/// What this computer has for one system.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SystemIn {
+    pub system: System,
+    /// The emulators found that run it, in the system's order.
+    pub found: Vec<Emulator>,
+    /// The person's choice, when they made one.
+    pub chosen: Option<Emulator>,
+    /// RetroArch's core for it, when RetroArch is the one used.
+    pub core: Option<String>,
+}
+
+impl SystemIn {
+    /// The emulator Play uses: the person's choice if it is still here, else the first found.
+    pub fn used(&self) -> Option<Emulator> {
+        self.chosen.filter(|c| self.found.contains(c)).or_else(|| self.found.first().copied())
+    }
+}
+
+#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+#[cfg_attr(any(test, feature = "ts"), derive(ts_rs::TS), ts(export))]
+pub struct EmuChoice {
+    pub id: String,
+    pub label: String,
+}
+
+#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+#[cfg_attr(any(test, feature = "ts"), derive(ts_rs::TS), ts(export))]
+pub struct EmuFolderRow {
+    pub path: String,
+    pub system: String,
+    /// "SNES · 42 games"
+    pub sub: String,
+    pub remove_label: String,
+}
+
+#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+#[cfg_attr(any(test, feature = "ts"), derive(ts_rs::TS), ts(export))]
+pub struct EmuSystemRow {
+    pub id: String,
+    pub name: String,
+    /// "Starts in RetroArch (snes9x)." or why it can't start.
+    pub line: String,
+    pub emulators: Vec<EmuChoice>,
+    pub chosen: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+#[cfg_attr(any(test, feature = "ts"), derive(ts_rs::TS), ts(export))]
+pub struct EmulationView {
+    pub title: String,
+    pub sub: String,
+    pub folders: Vec<EmuFolderRow>,
+    pub empty: String,
+    pub add_label: String,
+    pub system_label: String,
+    /// Every system, for the add-folder choice.
+    pub systems: Vec<EmuChoice>,
+    /// The systems that have a folder: which emulator starts them.
+    pub used: Vec<EmuSystemRow>,
+    pub scan_label: String,
+    pub rules: String,
+}
+
+/// The "How it starts" line for one system on this computer.
+pub fn system_line(lang: Lang, s: &SystemIn) -> String {
+    match s.used() {
+        Some(Emulator::RetroArch) if s.core.is_none() => tr_with(lang, "RetroArch has no core for {}. Install one or choose another emulator.", &[s.system.name()]),
+        used => starts_in(lang, used, s.core.as_deref().map(|c| c.rsplit(['/', '\\']).next().unwrap_or(c).split("_libretro").next().unwrap_or(c))),
+    }
+}
+
+pub fn view(lang: Lang, folders: &[FolderIn], systems: &[SystemIn]) -> EmulationView {
+    let rows = folders
+        .iter()
+        .map(|f| EmuFolderRow { path: f.path.clone(), system: f.system.id().into(), sub: tr_with(lang, "{} · {}", &[f.system.name(), &tr_plural(lang, f.games as i64, "{} game", "{} games")]), remove_label: tr(lang, "Remove") })
+        .collect();
+    let in_use: Vec<System> = System::ALL.into_iter().filter(|s| folders.iter().any(|f| f.system == *s)).collect();
+    let used = in_use
+        .iter()
+        .filter_map(|sys| systems.iter().find(|s| s.system == *sys))
+        .map(|s| EmuSystemRow {
+            id: s.system.id().into(),
+            name: s.system.name().into(),
+            line: system_line(lang, s),
+            emulators: s.found.iter().map(|e| EmuChoice { id: e.id().into(), label: e.name().into() }).collect(),
+            chosen: s.used().map(|e| e.id().into()),
+        })
+        .collect();
+    EmulationView {
+        title: tr(lang, "Emulated games"),
+        sub: tr(lang, "Files started in your emulator count as the game. Add a folder per system."),
+        folders: rows,
+        empty: tr(lang, "No folders yet."),
+        add_label: tr(lang, "Add a folder…"),
+        system_label: tr(lang, "System"),
+        systems: System::ALL.iter().map(|s| EmuChoice { id: s.id().into(), label: s.name().into() }).collect(),
+        used,
+        scan_label: tr(lang, "Look again"),
+        rules: tr(lang, "Moth only starts files in these folders. It never downloads games, BIOS files or cores."),
+    }
+}
+
+pub fn scan_toast(lang: Lang, games: u32, folders: u32) -> String {
+    tr_with(lang, "{} found in {}.", &[&tr_plural(lang, games as i64, "{} emulated game", "{} emulated games"), &tr_plural(lang, folders as i64, "{} folder", "{} folders")])
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn files(list: &[&str]) -> Vec<String> {
+        list.iter().map(|s| s.to_string()).collect()
+    }
+
+    #[test]
+    fn names_are_cleaned_the_no_intro_way_and_keep_the_region() {
+        assert_eq!(clean_name("Chrono Trigger (USA)"), ("Chrono Trigger".into(), Some("USA".into())));
+        assert_eq!(clean_name("Legend of Zelda, The - A Link to the Past (USA) [!]"), ("The Legend of Zelda - A Link to the Past".into(), Some("USA".into())));
+        assert_eq!(clean_name("Pokemon - Emerald Version (USA, Europe) (Rev 1)"), ("Pokemon - Emerald Version".into(), Some("USA, Europe".into())));
+        assert_eq!(clean_name("Super_Metroid"), ("Super Metroid".into(), None));
+    }
+
+    #[test]
+    fn multi_disc_sets_become_one_game_started_from_the_m3u() {
+        let found = games_in(
+            System::Ps1,
+            &files(&["Final Fantasy VII (USA) (Disc 1).cue", "Final Fantasy VII (USA) (Disc 1).bin", "Final Fantasy VII (USA) (Disc 2).cue", "Final Fantasy VII (USA) (Disc 3).cue", "Final Fantasy VII (USA).m3u", "readme.txt"]),
+        );
+        assert_eq!(found.len(), 1);
+        let g = &found[0];
+        assert_eq!((g.name.as_str(), g.file.as_str(), g.discs), ("Final Fantasy VII", "Final Fantasy VII (USA).m3u", 3));
+        assert_eq!(g.appid, "emu:ps1:final-fantasy-vii-usa");
+        let no_m3u = games_in(System::Ps1, &files(&["sub/Xenogears (USA) (Disc 2).cue", "sub/Xenogears (USA) (Disc 1).cue"]));
+        assert_eq!(no_m3u[0].file, "sub/Xenogears (USA) (Disc 1).cue", "no playlist: the first disc");
+    }
+
+    #[test]
+    fn only_the_systems_file_types_count_and_regions_stay_apart() {
+        let found = games_in(System::Snes, &files(&["Chrono Trigger (USA).sfc", "Chrono Trigger (Japan).sfc", "Chrono Trigger (USA).srm", "cover.png"]));
+        let ids: Vec<&str> = found.iter().map(|g| g.appid.as_str()).collect();
+        assert_eq!(ids, ["emu:snes:chrono-trigger-japan", "emu:snes:chrono-trigger-usa"]);
+        assert_eq!(system_of("emu:snes:chrono-trigger-usa"), Some(System::Snes));
+        assert_eq!(system_of("local:x"), None);
+    }
+
+    #[test]
+    fn revisions_of_one_title_in_one_region_are_one_game_starting_from_the_highest() {
+        let found = games_in(System::Snes, &files(&["Chrono Trigger (USA).sfc", "Chrono Trigger (USA) (Rev 1).sfc", "Chrono Trigger (USA) (Rev 2).sfc", "Chrono Trigger (Europe).sfc"]));
+        assert_eq!(found.len(), 2, "USA and Europe stay two games");
+        let usa = found.iter().find(|g| g.appid == "emu:snes:chrono-trigger-usa").unwrap();
+        assert_eq!(usa.file, "Chrono Trigger (USA) (Rev 2).sfc");
+        assert_eq!(usa.others, ["Chrono Trigger (USA) (Rev 1).sfc", "Chrono Trigger (USA).sfc"]);
+        let again = games_in(System::Snes, &files(&["Chrono Trigger (USA) (Rev 2).sfc", "Chrono Trigger (USA) (Rev 1).sfc", "Chrono Trigger (USA).sfc"]));
+        assert_eq!(again[0].file, usa.file, "the same whatever the order");
+        let v = games_in(System::Snes, &files(&["Game (USA) (v1.1).sfc", "Game (USA) (v1.0).sfc", "Game (USA) (Rev A).sfc"]));
+        assert_eq!((v.len(), v[0].file.as_str()), (1, "Game (USA) (v1.1).sfc"));
+        let tie = games_in(System::Snes, &files(&["b/Game (USA).sfc", "a/Game (USA).sfc"]));
+        assert_eq!((tie.len(), tie[0].file.as_str()), (1, "a/Game (USA).sfc"), "alphabetical when nothing tells them apart");
+    }
+
+    #[test]
+    fn a_demo_beta_or_hack_is_its_own_game_and_never_the_file_the_real_game_starts() {
+        for tag in ["Demo", "Beta", "Beta 3", "Proto", "Prototype", "Sample", "Hack", "Unl", "Pirate", "Kiosk", "Promo", "Alt"] {
+            let tagged = format!("a/Game (USA) ({tag}).sfc");
+            for list in [files(&["Game (USA).sfc", &tagged]), files(&[&tagged, "b/Game (USA).sfc"]), files(&[&tagged, "Game (USA).sfc", &format!("Game (USA) ({tag}) (Rev 1).sfc")])] {
+                let found = games_in(System::Snes, &list);
+                assert_eq!(found.len(), 2, "{tag}: {found:?}");
+                let real = found.iter().find(|g| g.name == "Game").unwrap();
+                assert!(!real.file.contains(&format!("({tag}")) && real.others.is_empty(), "{tag}: {real:?}");
+                let variant = found.iter().find(|g| g.name == format!("Game ({tag})")).unwrap();
+                assert_ne!(variant.appid, real.appid);
+                assert!(variant.file.contains(&format!("({tag}")));
+            }
+        }
+        let plain = games_in(System::Snes, &files(&["Game (USA).sfc"]));
+        assert_eq!(plain[0].appid, "emu:snes:game-usa", "an untagged game keeps its id");
+    }
+
+    #[test]
+    fn presets_are_argument_lists_never_shell_lines() {
+        assert_eq!(arguments(Emulator::RetroArch, Some("/c/snes9x_libretro.so"), "/g/Chrono Trigger (USA).sfc").unwrap(), ["-L", "/c/snes9x_libretro.so", "/g/Chrono Trigger (USA).sfc"]);
+        assert_eq!(arguments(Emulator::RetroArch, None, "/g/x.sfc"), None, "RetroArch needs a core");
+        assert_eq!(arguments(Emulator::DuckStation, None, "/g/ff7.m3u").unwrap(), ["-batch", "--", "/g/ff7.m3u"]);
+        assert_eq!(arguments(Emulator::Dolphin, None, "/g/x.rvz").unwrap(), ["-b", "-e", "/g/x.rvz"]);
+        assert_eq!(arguments(Emulator::MelonDs, None, "/g/x.nds").unwrap(), ["/g/x.nds"]);
+    }
+
+    #[test]
+    fn the_best_core_is_picked_from_what_is_installed() {
+        let cores = files(&["/c/bsnes_libretro.so", "/c/snes9x_libretro.so", "/c/mgba_libretro.so"]);
+        assert_eq!(pick_core(System::Snes, &cores).map(String::as_str), Some("/c/snes9x_libretro.so"));
+        assert_eq!(pick_core(System::Gba, &cores).map(String::as_str), Some("/c/mgba_libretro.so"));
+        assert_eq!(pick_core(System::Ps2, &cores), None);
+        assert_eq!(starts_in(Lang::English, Some(Emulator::RetroArch), Some("snes9x")), "Starts in RetroArch (snes9x).");
+    }
+
+    #[test]
+    fn the_view_says_which_emulator_starts_each_system_in_use() {
+        let folders = [FolderIn { path: "/g/snes".into(), system: System::Snes, games: 42 }, FolderIn { path: "/g/ps1".into(), system: System::Ps1, games: 1 }];
+        let systems = [
+            SystemIn { system: System::Snes, found: vec![Emulator::RetroArch], chosen: None, core: Some("/c/snes9x_libretro.so".into()) },
+            SystemIn { system: System::Ps1, found: vec![Emulator::DuckStation, Emulator::RetroArch], chosen: Some(Emulator::RetroArch), core: None },
+            SystemIn { system: System::Gba, found: vec![Emulator::Mgba], chosen: None, core: None },
+        ];
+        let v = view(Lang::English, &folders, &systems);
+        assert_eq!(v.folders[0].sub, "SNES · 42 games");
+        assert_eq!(v.used.len(), 2, "only systems with a folder");
+        assert_eq!(v.used[0].line, "Starts in RetroArch (snes9x).");
+        assert!(v.used[1].line.contains("no core"), "{}", v.used[1].line);
+        assert_eq!(v.used[1].chosen.as_deref(), Some("retroarch"));
+        let none = SystemIn { system: System::Ps2, found: vec![], chosen: Some(Emulator::Pcsx2), core: None };
+        assert_eq!(none.used(), None, "a chosen emulator that's gone isn't used");
+        assert!(system_line(Lang::English, &none).contains("No emulator"));
+        assert_eq!(scan_toast(Lang::English, 1, 2), "1 emulated game found in 2 folders.");
+    }
+
+    #[test]
+    fn names_that_were_already_unique_keep_their_slug_and_the_rest_get_a_hash_of_the_whole_name() {
+        assert_eq!(slug("Chrono Trigger USA"), "chrono-trigger-usa");
+        assert_eq!(slug("Pokemon - Emerald Version"), "pokemon-emerald-version");
+        let (a, b) = (slug("ゲーム A Japan"), slug("ゲーム B Japan"));
+        assert_ne!(a, b);
+        assert!(a.starts_with("a-japan-") && slug("ゲーム A Japan") == a, "stable");
+        let long_a = format!("{} one", "very long title ".repeat(6));
+        let long_b = format!("{} two", "very long title ".repeat(6));
+        let (la, lb) = (slug(&long_a), slug(&long_b));
+        assert_ne!(la, lb, "differing only after 60 characters");
+        assert!(la.chars().count() <= SLUG_MAX + 9);
+        assert_ne!(slug("C++"), slug("C#"));
+        assert_ne!(slug("!!!"), slug("???"));
+        assert_eq!(slug("Cafe\u{301} Game"), slug("Caf\u{e9} Game"), "NFC and NFD spellings are one name");
+        assert_eq!(slug_capped("Half-Life 2", usize::MAX), "half-life-2");
+    }
+
+    #[test]
+    fn two_japanese_roms_are_two_games() {
+        let found = games_in(System::Snes, &files(&["ゲーム A (Japan).sfc", "ゲーム B (Japan).sfc"]));
+        assert_eq!(found.len(), 2);
+        assert_ne!(found[0].appid, found[1].appid);
+        let again = games_in(System::Snes, &files(&["ゲーム B (Japan).sfc", "ゲーム A (Japan).sfc"]));
+        let ids = |g: &[EmuGame]| g.iter().map(|x| (x.name.clone(), x.appid.clone())).collect::<std::collections::BTreeSet<_>>();
+        assert_eq!(ids(&found), ids(&again), "idempotent");
+    }
+
+    #[test]
+    fn thumbnails_follow_libretros_naming() {
+        assert_eq!(thumbnail_urls(System::Snes, "Chrono Trigger (USA)"), ["https://thumbnails.libretro.com/Nintendo%20-%20Super%20Nintendo%20Entertainment%20System/Named_Boxarts/Chrono%20Trigger%20%28USA%29.png"]);
+        let gc = thumbnail_urls(System::Gc, "Metroid Prime: Echoes (USA)");
+        assert_eq!(gc.len(), 2);
+        assert!(gc[0].ends_with("/Named_Boxarts/Metroid%20Prime_%20Echoes%20%28USA%29.png"));
+        assert!(gc.iter().all(|u| crate::art_hosts::is_allowed_art_url(u)), "on the art allow-list");
+    }
+}

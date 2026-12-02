@@ -1,0 +1,32 @@
+/* Coming back from a game (frame 1s). Lengths are N * --tv-u: N real pixels on a TV, 0.75 N on a Deck. */
+
+.cb-layer {
+  position: fixed; inset: 0; z-index: 89; display: flex; flex-direction: column; justify-content: center; box-sizing: border-box; overflow: hidden;
+  padding: var(--tv-vsafe, 54px) var(--tv-safe, 96px) calc(var(--tv-bar-h, 48px) + var(--tv-vsafe, 54px)); background: var(--c-bg); color: var(--c-text); font-family: var(--font-body); font-size: var(--tv-body, 24px);
+  outline: none;
+}
+.cb-art { position: absolute; inset: 0; background-size: cover; background-position: right center; opacity: 0.4; }
+.cb-layer::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, var(--c-bg) 35%, color-mix(in srgb, var(--c-bg) 85%, transparent) 60%, color-mix(in srgb, var(--c-bg) 60%, transparent)), radial-gradient(40% 60% at 22% 50%, color-mix(in srgb, var(--c-violet) 16%, transparent), transparent 70%); }
+.cb-body { position: relative; z-index: 2; display: flex; align-items: center; gap: calc(96 * var(--tv-u, 1px)); padding-inline-start: calc(40 * var(--tv-u, 1px)); }
+.cb-cover { position: relative; overflow: hidden; flex: none; width: calc(300 * var(--tv-u, 1px)); aspect-ratio: 2 / 3; border-radius: calc(16 * var(--tv-u, 1px)); background-size: cover; background-position: center; box-shadow: 0 0 0 1px color-mix(in srgb, var(--c-violet) 70%, transparent), 0 calc(30 * var(--tv-u, 1px)) calc(90 * var(--tv-u, 1px)) calc(-20 * var(--tv-u, 1px)) color-mix(in srgb, var(--c-violet) 75%, transparent); }
+.cb-text { display: flex; flex-direction: column; gap: calc(24 * var(--tv-u, 1px)); max-width: calc(960 * var(--tv-u, 1px)); min-width: 0; }
+.cb-kicker { font: 500 calc(26 * var(--tv-u, 1px)) / 1 var(--font-body); color: var(--p-mist-16); }
+.cb-title { margin: 0; font: 600 calc(76 * var(--tv-u, 1px)) / 1.04 var(--font-heading); letter-spacing: -0.04em; text-wrap: balance; }
+.cb-sentence { margin: 0; font: 400 calc(28 * var(--tv-u, 1px)) / 1.45 var(--font-body); color: var(--p-mist-17); text-wrap: pretty; }
+.cb-actions { display: flex; flex-wrap: wrap; gap: calc(20 * var(--tv-u, 1px)); align-items: center; padding-top: calc(16 * var(--tv-u, 1px)); }
+.cb-actions .cb-action { min-height: max(var(--tv-target, 64px), calc(80 * var(--tv-u, 1px))); padding-inline: calc(36 * var(--tv-u, 1px)); border-radius: calc(18 * var(--tv-u, 1px)); font-size: calc(28 * var(--tv-u, 1px)); gap: calc(14 * var(--tv-u, 1px)); }
+.cb-footer { padding-top: calc(12 * var(--tv-u, 1px)); font: 500 calc(24 * var(--tv-u, 1px)) / 1 var(--font-mono); color: var(--p-mist-16); }
+
+/* Controller disconnected (frame 1u). */
+.pl-scrim { position: fixed; inset: 0; z-index: 91; display: grid; place-items: center; background: rgba(6, 4, 16, 0.55); font-family: var(--font-body); }
+.pl-card {
+  width: calc(980 * var(--tv-u, 1px)); max-width: 92vw; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; text-align: center; gap: calc(22 * var(--tv-u, 1px)); padding: calc(56 * var(--tv-u, 1px)) calc(64 * var(--tv-u, 1px));
+  border-radius: calc(26 * var(--tv-u, 1px)); background: var(--c-panel); box-shadow: 0 0 0 1px var(--p-mist-3), 0 calc(30 * var(--tv-u, 1px)) calc(80 * var(--tv-u, 1px)) calc(-20 * var(--tv-u, 1px)) rgba(4, 2, 12, 0.85); color: var(--c-text); outline: none;
+}
+.pl-icon { font-size: calc(96 * var(--tv-u, 1px)); color: var(--p-mist-16); }
+.pl-title { font: 600 calc(44 * var(--tv-u, 1px)) / 1.1 var(--font-heading); letter-spacing: -0.02em; }
+.pl-sentence { margin: 0; max-width: calc(760 * var(--tv-u, 1px)); font: 400 calc(26 * var(--tv-u, 1px)) / 1.45 var(--font-body); color: var(--p-mist-17); text-wrap: pretty; }
+.pl-looking { display: flex; align-items: center; gap: calc(14 * var(--tv-u, 1px)); padding-top: calc(8 * var(--tv-u, 1px)); font: 500 calc(24 * var(--tv-u, 1px)) / 1 var(--font-mono); color: var(--p-mist-16); }
+.pl-dot { width: calc(10 * var(--tv-u, 1px)); height: calc(10 * var(--tv-u, 1px)); border-radius: 50%; background: var(--p-mist-17); opacity: 0.8; }
+html[data-tv="1"][data-input] .pl-card:focus, html[data-tv="1"][data-input] .pl-card:focus-visible, html[data-tv="1"][data-input] .cb-layer:focus { outline: none; }
+html[data-tv="1"][data-input] .pl-card:focus, html[data-tv="1"][data-input] .pl-card:focus-visible { box-shadow: 0 0 0 1px var(--p-mist-3), 0 calc(30 * var(--tv-u, 1px)) calc(80 * var(--tv-u, 1px)) calc(-20 * var(--tv-u, 1px)) rgba(4, 2, 12, 0.85); }

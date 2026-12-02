@@ -1,0 +1,1328 @@
+{
+  "scope": {
+    "kind": "month",
+    "year": 2026,
+    "month": 8
+  },
+  "title": "Monatsrückblick August 2026",
+  "period_label": "August 2026",
+  "chapters": [
+    {
+      "id": 1,
+      "index": 1,
+      "counter": "1 von 13",
+      "label": "Monat",
+      "kicker": "@mira.plays · dein August",
+      "headline": "52",
+      "background": 1,
+      "body": {
+        "kind": "opening",
+        "hours": 52.0,
+        "hours_label": "52 h",
+        "unit": "Stunden Spielzeit, Mira.",
+        "stats": [
+          {
+            "key": "games",
+            "value": 9,
+            "label": "gespielte Spiele"
+          },
+          {
+            "key": "days",
+            "value": 19,
+            "label": "Tage"
+          },
+          {
+            "key": "platforms",
+            "value": 2,
+            "label": "Plattformen"
+          }
+        ],
+        "marquee": [
+          {
+            "appid": "local:zzz",
+            "name": "Zenless Zone Zero"
+          },
+          {
+            "appid": "548430",
+            "name": "Deep Rock Galactic"
+          },
+          {
+            "appid": "292030",
+            "name": "The Witcher 3: Wild Hunt"
+          },
+          {
+            "appid": "813230",
+            "name": "Animal Well"
+          },
+          {
+            "appid": "1868140",
+            "name": "Dave the Diver"
+          },
+          {
+            "appid": "588650",
+            "name": "Dead Cells"
+          },
+          {
+            "appid": "367520",
+            "name": "Hollow Knight"
+          },
+          {
+            "appid": "753640",
+            "name": "Outer Wilds"
+          },
+          {
+            "appid": "1092790",
+            "name": "Inscryption"
+          }
+        ]
+      }
+    },
+    {
+      "id": 2,
+      "index": 2,
+      "counter": "2 von 13",
+      "label": "Top-Spiel",
+      "kicker": "Top-Spiel",
+      "headline": "Zenless Zone Zero",
+      "background": 2,
+      "body": {
+        "kind": "number_one",
+        "game": {
+          "appid": "local:zzz",
+          "name": "Zenless Zone Zero"
+        },
+        "hours_label": "34.9h",
+        "share_label": "67 % deines Monats"
+      }
+    },
+    {
+      "id": 3,
+      "index": 3,
+      "counter": "3 von 13",
+      "label": "Top drei",
+      "kicker": "Top drei",
+      "headline": "Die Top drei",
+      "background": 3,
+      "body": {
+        "kind": "podium",
+        "games": [
+          {
+            "rank": 1,
+            "game": {
+              "appid": "local:zzz",
+              "name": "Zenless Zone Zero"
+            },
+            "hours_label": "34.9h",
+            "share_label": "67%"
+          },
+          {
+            "rank": 2,
+            "game": {
+              "appid": "548430",
+              "name": "Deep Rock Galactic"
+            },
+            "hours_label": "4.7h",
+            "share_label": "9%"
+          },
+          {
+            "rank": 3,
+            "game": {
+              "appid": "292030",
+              "name": "The Witcher 3: Wild Hunt"
+            },
+            "hours_label": "3.5h",
+            "share_label": "7%"
+          }
+        ],
+        "line": "43.1 Stunden zusammen, 82 % der Summe"
+      }
+    },
+    {
+      "id": 5,
+      "index": 4,
+      "counter": "4 von 13",
+      "label": "Größter Tag",
+      "kicker": "Größter Tag",
+      "headline": "4.6h an einem Tag",
+      "background": 5,
+      "body": {
+        "kind": "night",
+        "date_label": "Sa 15. Aug",
+        "duration_label": "4h 38m",
+        "span_label": "08:23 bis 23:30",
+        "main": {
+          "appid": "292030",
+          "name": "The Witcher 3: Wild Hunt"
+        },
+        "sessions": [
+          {
+            "cover": {
+              "appid": "local:zzz",
+              "name": "Zenless Zone Zero"
+            },
+            "start": "08:23",
+            "end": "08:48",
+            "minutes": 25.3,
+            "hours_label": "25m"
+          },
+          {
+            "cover": {
+              "appid": "292030",
+              "name": "The Witcher 3: Wild Hunt"
+            },
+            "start": "20:30",
+            "end": "22:58",
+            "minutes": 148.0,
+            "hours_label": "2.5h"
+          },
+          {
+            "cover": {
+              "appid": "813230",
+              "name": "Animal Well"
+            },
+            "start": "21:45",
+            "end": "23:30",
+            "minutes": 105.0,
+            "hours_label": "1.8h"
+          }
+        ]
+      }
+    },
+    {
+      "id": 6,
+      "index": 5,
+      "counter": "5 von 13",
+      "label": "Höhepunkte",
+      "kicker": "Höhepunkte",
+      "headline": "Höhepunkte des Monats",
+      "background": 6,
+      "body": {
+        "kind": "moments",
+        "items": [
+          {
+            "date": "2026-08-01",
+            "date_label": "1. Aug",
+            "text": "Deine erste Sitzung des Monats: Zenless Zone Zero."
+          },
+          {
+            "date": "2026-08-06",
+            "date_label": "6. Aug",
+            "text": "10 Stunden überschritten."
+          },
+          {
+            "date": "2026-08-14",
+            "date_label": "14. Aug",
+            "text": "25 Stunden überschritten."
+          },
+          {
+            "date": "2026-08-15",
+            "date_label": "15. Aug",
+            "text": "Dein größter Tag: 4.6h."
+          },
+          {
+            "date": "2026-08-17",
+            "date_label": "17. Aug",
+            "text": "Deine längste Sitzung: 3.4h in Deep Rock Galactic."
+          },
+          {
+            "date": "2026-08-29",
+            "date_label": "29. Aug",
+            "text": "50 Stunden überschritten."
+          }
+        ],
+        "count_label": "6 Momente"
+      }
+    },
+    {
+      "id": 7,
+      "index": 6,
+      "counter": "6 von 13",
+      "label": "Wann du spielst",
+      "kicker": "Wann du spielst",
+      "headline": "Am meisten spielst du um 22:00",
+      "background": 7,
+      "body": {
+        "kind": "rhythm",
+        "peak_label": "22:00",
+        "hours": [
+          {
+            "hour": 0,
+            "fraction": 0.19053808162204317,
+            "peak": false,
+            "tip": "00:00 · 2.4h"
+          },
+          {
+            "hour": 1,
+            "fraction": 0.034312451260722646,
+            "peak": false,
+            "tip": "01:00 · 26m"
+          },
+          {
+            "hour": 2,
+            "fraction": 0.0,
+            "peak": false,
+            "tip": "02:00 · 0h"
+          },
+          {
+            "hour": 3,
+            "fraction": 0.0,
+            "peak": false,
+            "tip": "03:00 · 0h"
+          },
+          {
+            "hour": 4,
+            "fraction": 0.0,
+            "peak": false,
+            "tip": "04:00 · 0h"
+          },
+          {
+            "hour": 5,
+            "fraction": 0.0,
+            "peak": false,
+            "tip": "05:00 · 0h"
+          },
+          {
+            "hour": 6,
+            "fraction": 0.0,
+            "peak": false,
+            "tip": "06:00 · 0h"
+          },
+          {
+            "hour": 7,
+            "fraction": 0.0,
+            "peak": false,
+            "tip": "07:00 · 0h"
+          },
+          {
+            "hour": 8,
+            "fraction": 0.3943332466857292,
+            "peak": false,
+            "tip": "08:00 · 5.1h"
+          },
+          {
+            "hour": 9,
+            "fraction": 0.0,
+            "peak": false,
+            "tip": "09:00 · 0h"
+          },
+          {
+            "hour": 10,
+            "fraction": 0.0,
+            "peak": false,
+            "tip": "10:00 · 0h"
+          },
+          {
+            "hour": 11,
+            "fraction": 0.0,
+            "peak": false,
+            "tip": "11:00 · 0h"
+          },
+          {
+            "hour": 12,
+            "fraction": 0.0,
+            "peak": false,
+            "tip": "12:00 · 0h"
+          },
+          {
+            "hour": 13,
+            "fraction": 0.028593709383935538,
+            "peak": false,
+            "tip": "13:00 · 22m"
+          },
+          {
+            "hour": 14,
+            "fraction": 0.1849493111515467,
+            "peak": false,
+            "tip": "14:00 · 2.4h"
+          },
+          {
+            "hour": 15,
+            "fraction": 0.1950870808422147,
+            "peak": false,
+            "tip": "15:00 · 2.5h"
+          },
+          {
+            "hour": 16,
+            "fraction": 0.1286716922277099,
+            "peak": false,
+            "tip": "16:00 · 1.7h"
+          },
+          {
+            "hour": 17,
+            "fraction": 0.1559656875487393,
+            "peak": false,
+            "tip": "17:00 · 2h"
+          },
+          {
+            "hour": 18,
+            "fraction": 0.09149987002859372,
+            "peak": false,
+            "tip": "18:00 · 1.2h"
+          },
+          {
+            "hour": 19,
+            "fraction": 0.10163763971926176,
+            "peak": false,
+            "tip": "19:00 · 1.3h"
+          },
+          {
+            "hour": 20,
+            "fraction": 0.3704185079282558,
+            "peak": false,
+            "tip": "20:00 · 4.8h"
+          },
+          {
+            "hour": 21,
+            "fraction": 0.6022874967507148,
+            "peak": false,
+            "tip": "21:00 · 7.7h"
+          },
+          {
+            "hour": 22,
+            "fraction": 1.0,
+            "peak": true,
+            "tip": "22:00 · 12.8h"
+          },
+          {
+            "hour": 23,
+            "fraction": 0.6081362100337927,
+            "peak": false,
+            "tip": "23:00 · 7.8h"
+          }
+        ],
+        "week": [
+          {
+            "label": "Mo",
+            "hours_label": "2.1h",
+            "size_px": 101,
+            "scale": 0.8681534279879716,
+            "fraction": 0.7537,
+            "weekend": false,
+            "best": false,
+            "tip": "Montag · 2.1h im Schnitt"
+          },
+          {
+            "label": "Di",
+            "hours_label": "2.7h",
+            "size_px": 111,
+            "scale": 0.9917618453474765,
+            "fraction": 0.9836,
+            "weekend": false,
+            "best": false,
+            "tip": "Dienstag · 2.7h im Schnitt"
+          },
+          {
+            "label": "Mi",
+            "hours_label": "0h",
+            "size_px": 28,
+            "scale": 0.0,
+            "fraction": 0.0,
+            "weekend": false,
+            "best": false,
+            "tip": "Mittwoch · 0h im Schnitt"
+          },
+          {
+            "label": "Do",
+            "hours_label": "42m",
+            "size_px": 71,
+            "scale": 0.5082580219815769,
+            "fraction": 0.2583,
+            "weekend": false,
+            "best": false,
+            "tip": "Donnerstag · 42m im Schnitt"
+          },
+          {
+            "label": "Fr",
+            "hours_label": "1.3h",
+            "size_px": 87,
+            "scale": 0.6989945549321639,
+            "fraction": 0.4886,
+            "weekend": false,
+            "best": false,
+            "tip": "Freitag · 1.3h im Schnitt"
+          },
+          {
+            "label": "Sa",
+            "hours_label": "2.7h",
+            "size_px": 112,
+            "scale": 1.0,
+            "fraction": 1.0,
+            "weekend": true,
+            "best": true,
+            "tip": "Samstag · 2.7h im Schnitt"
+          },
+          {
+            "label": "So",
+            "hours_label": "1.9h",
+            "size_px": 98,
+            "scale": 0.8352079277296125,
+            "fraction": 0.6976,
+            "weekend": true,
+            "best": false,
+            "tip": "Sonntag · 1.9h im Schnitt"
+          }
+        ],
+        "top_night": "Sa",
+        "line": [
+          {
+            "text": "60%",
+            "mono": true
+          },
+          {
+            "text": " deiner Stunden lagen nach 21:00. Meist ",
+            "mono": false
+          },
+          {
+            "text": "1.3h",
+            "mono": true
+          },
+          {
+            "text": " am Stück.",
+            "mono": false
+          }
+        ],
+        "streak": [
+          {
+            "text": "Deine längste Serie dauerte ",
+            "mono": false
+          },
+          {
+            "text": "4",
+            "mono": true
+          },
+          {
+            "text": " Tage in Folge, ",
+            "mono": false
+          },
+          {
+            "text": "22. Aug",
+            "mono": true
+          },
+          {
+            "text": " bis ",
+            "mono": false
+          },
+          {
+            "text": "25. Aug",
+            "mono": true
+          },
+          {
+            "text": ".",
+            "mono": false
+          }
+        ]
+      }
+    },
+    {
+      "id": 8,
+      "index": 7,
+      "counter": "7 von 13",
+      "label": "Geräte",
+      "kicker": "Geräte",
+      "headline": "47.3h auf PC",
+      "background": 8,
+      "body": {
+        "kind": "devices",
+        "rows": [
+          {
+            "name": "PC",
+            "icon": "desktop",
+            "logo": "pc",
+            "color": "#c3aeff",
+            "hours": 47.345000000000006,
+            "hours_label": "47.3h",
+            "top_game": {
+              "appid": "local:zzz",
+              "name": "Zenless Zone Zero"
+            },
+            "top_game_hours_label": "29.9h",
+            "source_label": "Aufgezeichnet",
+            "share_label": "90%",
+            "fraction": 1.0,
+            "detail": "47.3h · 1.9h pro Sitzung",
+            "top": true
+          },
+          {
+            "name": "Phone",
+            "icon": "device-mobile",
+            "logo": "android",
+            "color": "#ebe4ff",
+            "hours": 5.0566666666666675,
+            "hours_label": "5.1h",
+            "top_game": {
+              "appid": "local:zzz",
+              "name": "Zenless Zone Zero"
+            },
+            "top_game_hours_label": "5.1h",
+            "source_label": "Aufgezeichnet",
+            "share_label": "10%",
+            "fraction": 0.10680466082303658,
+            "detail": "5.1h · 20m pro Sitzung",
+            "top": false
+          }
+        ],
+        "line": "Kurze Sitzungen auf Phone, je etwa 20m.",
+        "store_strip": [
+          {
+            "key": "local",
+            "name": "Other",
+            "logo": "generic",
+            "color": "#857f9d",
+            "hours": 34.934999999999995,
+            "hours_label": "34.9h",
+            "owned_games": 1
+          },
+          {
+            "key": "steam",
+            "name": "Steam",
+            "logo": "steam",
+            "color": "#c3aeff",
+            "hours": 9.548333333333334,
+            "hours_label": "9.5h",
+            "owned_games": 16
+          },
+          {
+            "key": "gog",
+            "name": "GOG",
+            "logo": "gog",
+            "color": "#e7a6d8",
+            "hours": 6.171666666666667,
+            "hours_label": "6.2h",
+            "owned_games": 3
+          },
+          {
+            "key": "epic",
+            "name": "Epic",
+            "logo": "epic",
+            "color": "#8fb3ff",
+            "hours": 1.7466666666666666,
+            "hours_label": "1.7h",
+            "owned_games": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": 9,
+      "index": 8,
+      "counter": "8 von 13",
+      "label": "Backlog",
+      "kicker": "Backlog",
+      "headline": "1 Spiel hinzugefügt",
+      "background": 9,
+      "body": {
+        "kind": "shelf",
+        "added_label": "Hinzugefügt: August",
+        "owned_label": "Bereits im Besitz",
+        "rows": [
+          {
+            "key": "going",
+            "label": "Läuft noch",
+            "added": {
+              "count": 0,
+              "covers": [],
+              "lit": false
+            },
+            "owned": {
+              "count": 4,
+              "covers": [
+                {
+                  "cover": {
+                    "appid": "548430",
+                    "name": "Deep Rock Galactic"
+                  },
+                  "note": null
+                },
+                {
+                  "cover": {
+                    "appid": "292030",
+                    "name": "The Witcher 3: Wild Hunt"
+                  },
+                  "note": null
+                },
+                {
+                  "cover": {
+                    "appid": "588650",
+                    "name": "Dead Cells"
+                  },
+                  "note": null
+                }
+              ],
+              "lit": false
+            }
+          },
+          {
+            "key": "finished",
+            "label": "Durchgespielt",
+            "added": {
+              "count": 0,
+              "covers": [],
+              "lit": false
+            },
+            "owned": {
+              "count": 0,
+              "covers": [],
+              "lit": false
+            }
+          },
+          {
+            "key": "not_started",
+            "label": "Nicht begonnen",
+            "added": {
+              "count": 1,
+              "covers": [
+                {
+                  "cover": {
+                    "appid": "814380",
+                    "name": "Sekiro: Shadows Die Twice"
+                  },
+                  "note": null
+                }
+              ],
+              "lit": false
+            },
+            "owned": {
+              "count": 0,
+              "covers": [],
+              "lit": false
+            }
+          }
+        ],
+        "line": "1 Spiel diesen Monat hinzugefügt.",
+        "note": "„Hinzugefügt“ heißt: Moth hat das Spiel zum ersten Mal beim Aktualisieren eines Stores gefunden. Erscheinungsjahre kommen vom Store."
+      }
+    },
+    {
+      "id": 11,
+      "index": 9,
+      "counter": "9 von 13",
+      "label": "Erfolge",
+      "kicker": "Erfolge",
+      "headline": "1 Spiel bei 100 %",
+      "background": 11,
+      "body": {
+        "kind": "achievements",
+        "unlocked": 0,
+        "perfect": 1,
+        "line": "Gezählt an den Tagen, an denen Moth nachgesehen hat; manche können fehlen.",
+        "games": [
+          {
+            "game": {
+              "appid": "367520",
+              "name": "Hollow Knight"
+            },
+            "line": "100%",
+            "tally": "63/63",
+            "fraction": 1.0
+          }
+        ]
+      }
+    },
+    {
+      "id": 14,
+      "index": 10,
+      "counter": "10 von 13",
+      "label": "Titel",
+      "kicker": "Titel",
+      "headline": "Du hast diesen Monat 3 Titel verdient",
+      "background": 14,
+      "body": {
+        "kind": "titles",
+        "lead": {
+          "key": "night_owl",
+          "name": "Nachteule",
+          "why": "60 % deiner Stunden nach 21:00",
+          "category": "Ritual",
+          "icon": "moon-stars",
+          "color": "#c3aeff",
+          "cover": {
+            "appid": "local:zzz",
+            "name": "Zenless Zone Zero"
+          },
+          "figure": "60%"
+        },
+        "list": [
+          {
+            "key": "devoted",
+            "name": "Hingebungsvoll",
+            "why": "Zenless Zone Zero machte 67 % deines Jahres aus",
+            "category": "Treue",
+            "icon": "heart",
+            "color": "#f0b8e4",
+            "cover": {
+              "appid": "local:zzz",
+              "name": "Zenless Zone Zero"
+            },
+            "figure": "67%"
+          },
+          {
+            "key": "explorer",
+            "name": "Entdecker",
+            "why": "10 Genres dieses Jahr",
+            "category": "Neugier",
+            "icon": "compass",
+            "color": "#b98ad8",
+            "cover": null,
+            "figure": "10 Genres"
+          }
+        ],
+        "count_label": "1 von 3"
+      }
+    },
+    {
+      "id": 15,
+      "index": 11,
+      "counter": "11 von 13",
+      "label": "Was ansteht",
+      "kicker": "Was ansteht",
+      "headline": "Als Nächstes in der Warteschlange",
+      "background": 15,
+      "body": {
+        "kind": "up_next",
+        "items": [
+          {
+            "position": 1,
+            "game": {
+              "appid": "1030300",
+              "name": "Hollow Knight: Silksong"
+            },
+            "when": "You'll likely finish around 2 Oct",
+            "est_date_label": "~2 Oct",
+            "hours_left_label": "~10.3h übrig",
+            "nearest": false
+          },
+          {
+            "position": 2,
+            "game": {
+              "appid": "1205520",
+              "name": "Pentiment"
+            },
+            "when": "You'll likely finish around 2 Oct",
+            "est_date_label": "~2 Oct",
+            "hours_left_label": "~11.8h übrig",
+            "nearest": false
+          },
+          {
+            "position": 3,
+            "game": {
+              "appid": "632470",
+              "name": "Disco Elysium"
+            },
+            "when": "You'll likely finish around 8 Oct",
+            "est_date_label": "~8 Oct",
+            "hours_left_label": "~24h übrig",
+            "nearest": false
+          },
+          {
+            "position": 4,
+            "game": {
+              "appid": "753640",
+              "name": "Outer Wilds"
+            },
+            "when": "You'll likely finish around 1 Oct",
+            "est_date_label": "~1 Oct",
+            "hours_left_label": "~8.5h übrig",
+            "nearest": true
+          }
+        ],
+        "cta": "Plan öffnen"
+      }
+    },
+    {
+      "id": 16,
+      "index": 12,
+      "counter": "12 von 13",
+      "label": "Teilen",
+      "kicker": "Teile deinen Monat",
+      "headline": "Passe deine Karte an und teile sie",
+      "background": 16,
+      "body": {
+        "kind": "share",
+        "name": "Mira",
+        "handle": "mira.plays",
+        "period_label": "August 2026",
+        "note": "Es wird nur gezeigt, was du in den Einstellungen gewählt hast.",
+        "default_lead": "hours",
+        "leads": [
+          {
+            "key": "hours",
+            "label": "Stunden",
+            "kicker": "gespielte Stunden",
+            "big": "52",
+            "sub": "in 9 Spielen",
+            "stats": [
+              {
+                "value": "9",
+                "label": "Spiele"
+              },
+              {
+                "value": "19",
+                "label": "Tage"
+              },
+              {
+                "value": "1",
+                "label": "hinzugefügt"
+              },
+              {
+                "value": "22:00",
+                "label": "Spitzenstunde"
+              },
+              {
+                "value": "4",
+                "label": "Tage in Folge"
+              },
+              {
+                "value": "40",
+                "label": "Sitzungen"
+              }
+            ],
+            "footer": "Der Sammler · Action"
+          },
+          {
+            "key": "game",
+            "label": "Top-Spiel",
+            "kicker": "mein Spiel des Monats",
+            "big": "Zenless Zone Zero",
+            "sub": "34.9h zusammen",
+            "stats": [
+              {
+                "value": "52.4h",
+                "label": "gespielt"
+              },
+              {
+                "value": "9",
+                "label": "Spiele"
+              },
+              {
+                "value": "19",
+                "label": "Tage"
+              },
+              {
+                "value": "1",
+                "label": "hinzugefügt"
+              },
+              {
+                "value": "22:00",
+                "label": "Spitzenstunde"
+              },
+              {
+                "value": "4",
+                "label": "Tage in Folge"
+              }
+            ],
+            "footer": "Der Sammler · Action"
+          },
+          {
+            "key": "title",
+            "label": "Ein Titel",
+            "kicker": "mein Titel diesen Monat",
+            "big": "Nachteule",
+            "sub": "60 % deiner Stunden nach 21:00",
+            "stats": [
+              {
+                "value": "52.4h",
+                "label": "gespielt"
+              },
+              {
+                "value": "9",
+                "label": "Spiele"
+              },
+              {
+                "value": "19",
+                "label": "Tage"
+              },
+              {
+                "value": "1",
+                "label": "hinzugefügt"
+              },
+              {
+                "value": "22:00",
+                "label": "Spitzenstunde"
+              },
+              {
+                "value": "4",
+                "label": "Tage in Folge"
+              }
+            ],
+            "footer": "Der Sammler · Action"
+          },
+          {
+            "key": "type",
+            "label": "Spieltyp",
+            "kicker": "diesen Monat war ich",
+            "big": "Der Sammler",
+            "sub": "52.4h gespielt",
+            "stats": [
+              {
+                "value": "52.4h",
+                "label": "gespielt"
+              },
+              {
+                "value": "9",
+                "label": "Spiele"
+              },
+              {
+                "value": "19",
+                "label": "Tage"
+              },
+              {
+                "value": "1",
+                "label": "hinzugefügt"
+              },
+              {
+                "value": "22:00",
+                "label": "Spitzenstunde"
+              },
+              {
+                "value": "4",
+                "label": "Tage in Folge"
+              }
+            ],
+            "footer": "Meist action"
+          }
+        ],
+        "mosaic": [
+          {
+            "appid": "local:zzz",
+            "name": "Zenless Zone Zero"
+          },
+          {
+            "appid": "548430",
+            "name": "Deep Rock Galactic"
+          },
+          {
+            "appid": "292030",
+            "name": "The Witcher 3: Wild Hunt"
+          },
+          {
+            "appid": "813230",
+            "name": "Animal Well"
+          },
+          {
+            "appid": "1868140",
+            "name": "Dave the Diver"
+          },
+          {
+            "appid": "588650",
+            "name": "Dead Cells"
+          },
+          {
+            "appid": "367520",
+            "name": "Hollow Knight"
+          },
+          {
+            "appid": "753640",
+            "name": "Outer Wilds"
+          },
+          {
+            "appid": "1092790",
+            "name": "Inscryption"
+          }
+        ],
+        "covers_allowed": true,
+        "show_nudge": true,
+        "nudge": [
+          {
+            "text": "Moth hat ",
+            "mono": false
+          },
+          {
+            "text": "52 h",
+            "mono": true
+          },
+          {
+            "text": " Spielzeit in diesem Monat aufgezeichnet. Du kannst Moth unterstützen.",
+            "mono": false
+          }
+        ],
+        "nudge_cta": "Moth unterstützen"
+      }
+    },
+    {
+      "id": 17,
+      "index": 13,
+      "counter": "13 von 13",
+      "label": "Das Ende",
+      "kicker": "Das Ende",
+      "headline": "Das war dein Monat",
+      "background": 17,
+      "body": {
+        "kind": "end",
+        "covers": [
+          {
+            "appid": "local:zzz",
+            "name": "Zenless Zone Zero"
+          },
+          {
+            "appid": "548430",
+            "name": "Deep Rock Galactic"
+          },
+          {
+            "appid": "292030",
+            "name": "The Witcher 3: Wild Hunt"
+          },
+          {
+            "appid": "813230",
+            "name": "Animal Well"
+          },
+          {
+            "appid": "1868140",
+            "name": "Dave the Diver"
+          },
+          {
+            "appid": "588650",
+            "name": "Dead Cells"
+          },
+          {
+            "appid": "367520",
+            "name": "Hollow Knight"
+          },
+          {
+            "appid": "753640",
+            "name": "Outer Wilds"
+          },
+          {
+            "appid": "1092790",
+            "name": "Inscryption"
+          }
+        ],
+        "tagline": "Ende des Rückblicks.",
+        "farewell": "Der nächste Rückblick kommt nächsten Monat.",
+        "watch_again": "Erneut abspielen",
+        "back": "Zurück zu Moth"
+      }
+    }
+  ],
+  "content_chapters": 10,
+  "playable": true,
+  "action_label": "Rückblick dieses Monats abspielen",
+  "copy": {
+    "scroll_cue": "Scrollen zum Starten",
+    "hours_axis": [
+      "00:00",
+      "06:00",
+      "12:00",
+      "18:00",
+      "24:00"
+    ],
+    "play": "Rückblick abspielen",
+    "pause": "Pause",
+    "previous": "Vorheriger Abschnitt",
+    "next": "Nächster Abschnitt",
+    "close": "Rückblick schließen",
+    "close_title": "Schließen (Esc)",
+    "share": {
+      "look": "Aussehen",
+      "looks": [
+        {
+          "key": "dusk",
+          "label": "Dämmerung"
+        },
+        {
+          "key": "ember",
+          "label": "Glut"
+        },
+        {
+          "key": "aurora",
+          "label": "Aurora"
+        }
+      ],
+      "theme_looks": [
+        {
+          "theme": "void",
+          "looks": [
+            {
+              "key": "dusk",
+              "label": "Sternenlicht"
+            },
+            {
+              "key": "ember",
+              "label": "Roter Riese"
+            },
+            {
+              "key": "aurora",
+              "label": "Weißer Zwerg"
+            }
+          ]
+        },
+        {
+          "theme": "arctic",
+          "looks": [
+            {
+              "key": "dusk",
+              "label": "Gletscher"
+            },
+            {
+              "key": "ember",
+              "label": "Zwielicht"
+            },
+            {
+              "key": "aurora",
+              "label": "Aurora"
+            }
+          ]
+        },
+        {
+          "theme": "sweetheart",
+          "looks": [
+            {
+              "key": "dusk",
+              "label": "Bonbon"
+            },
+            {
+              "key": "ember",
+              "label": "Pfirsich"
+            },
+            {
+              "key": "aurora",
+              "label": "Flieder"
+            }
+          ]
+        },
+        {
+          "theme": "christmas",
+          "looks": [
+            {
+              "key": "dusk",
+              "label": "Immergrün"
+            },
+            {
+              "key": "ember",
+              "label": "Cranberry"
+            },
+            {
+              "key": "aurora",
+              "label": "Schneefall"
+            }
+          ]
+        },
+        {
+          "theme": "coffee",
+          "looks": [
+            {
+              "key": "dusk",
+              "label": "Espresso"
+            },
+            {
+              "key": "ember",
+              "label": "Karamell"
+            },
+            {
+              "key": "aurora",
+              "label": "Emaille"
+            }
+          ]
+        },
+        {
+          "theme": "paper",
+          "looks": [
+            {
+              "key": "dusk",
+              "label": "Graphit"
+            },
+            {
+              "key": "ember",
+              "label": "Ziegel"
+            },
+            {
+              "key": "aurora",
+              "label": "Leinen"
+            }
+          ]
+        },
+        {
+          "theme": "cassette",
+          "looks": [
+            {
+              "key": "dusk",
+              "label": "Chrom"
+            },
+            {
+              "key": "ember",
+              "label": "Sonnenuntergang"
+            },
+            {
+              "key": "aurora",
+              "label": "Petrol"
+            }
+          ]
+        },
+        {
+          "theme": "polar",
+          "looks": [
+            {
+              "key": "dusk",
+              "label": "Polarlichter"
+            },
+            {
+              "key": "ember",
+              "label": "Mitternacht"
+            },
+            {
+              "key": "aurora",
+              "label": "Eis"
+            }
+          ]
+        },
+        {
+          "theme": "crt",
+          "looks": [
+            {
+              "key": "dusk",
+              "label": "Videotext"
+            },
+            {
+              "key": "ember",
+              "label": "Phosphor"
+            },
+            {
+              "key": "aurora",
+              "label": "Testbild"
+            }
+          ]
+        },
+        {
+          "theme": "reef",
+          "looks": [
+            {
+              "key": "dusk",
+              "label": "Lagune"
+            },
+            {
+              "key": "ember",
+              "label": "Koralle"
+            },
+            {
+              "key": "aurora",
+              "label": "Offenes Meer"
+            }
+          ]
+        }
+      ],
+      "shape": "Form",
+      "shapes": [
+        {
+          "key": "story",
+          "label": "Story"
+        },
+        {
+          "key": "square",
+          "label": "Quadrat"
+        },
+        {
+          "key": "wide",
+          "label": "Breit"
+        }
+      ],
+      "lead_with": "Beginnen mit",
+      "show_covers": "Deine Cover zeigen",
+      "save_image": "Bild speichern",
+      "copy_image": "Bild kopieren",
+      "watch_again": "Erneut abspielen",
+      "saved": "Rückblick-Karte gespeichert.",
+      "copied": "Rückblick-Karte in die Zwischenablage kopiert.",
+      "render_failed": "Moth konnte das Bild nicht erstellen. Versuche es erneut.",
+      "no_canvas": "Dieses Gerät kann das Bild nicht erstellen."
+    }
+  }
+}

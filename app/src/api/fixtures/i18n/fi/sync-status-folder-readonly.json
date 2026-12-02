@@ -1,0 +1,107 @@
+{
+  "status": "ok",
+  "back_label": "Asetukset · Laitteet",
+  "title": "Kaikki laitteesi ovat ajan tasalla",
+  "sub": "Synkronoitu viimeksi 2 min sitten",
+  "progress": null,
+  "sync_now_label": "Synkronoi nyt",
+  "sync_now_enabled": true,
+  "pair_label": "Pariliitä laite",
+  "devices_heading": "Laitteet",
+  "devices_sub": "Pariliitetyt laitteet jakavat kirjaston, pelaamisen ja listat.",
+  "devices": [
+    {
+      "id": "this",
+      "name": "Mira's PC",
+      "icon": "desktop",
+      "this_device": true,
+      "sub": "Linux · tämä laite",
+      "state": "ok",
+      "chip": {
+        "label": "Tämä laite",
+        "tone": "plain"
+      },
+      "link": null,
+      "note": null,
+      "facts": [
+        {
+          "label": "Alusta",
+          "value": "Linux"
+        },
+        {
+          "label": "Tila",
+          "value": "Tämä laite"
+        }
+      ],
+      "forget": null
+    },
+    {
+      "id": "db",
+      "name": "Mira's phone",
+      "icon": "device-mobile",
+      "this_device": false,
+      "sub": "Android · Sama verkko · nähty viimeksi juuri nyt",
+      "state": "ok",
+      "chip": {
+        "label": "Ajan tasalla",
+        "tone": "good"
+      },
+      "link": "ok",
+      "note": null,
+      "facts": [
+        {
+          "label": "Alusta",
+          "value": "Android"
+        },
+        {
+          "label": "Nähty viimeksi",
+          "value": "juuri nyt"
+        },
+        {
+          "label": "Yhteystapa",
+          "value": "Sama verkko"
+        },
+        {
+          "label": "Tila",
+          "value": "Ajan tasalla"
+        }
+      ],
+      "forget": {
+        "label": "Unohda tämä laite",
+        "title": "Unohdetaanko Mira's phone?",
+        "text": "Lopettaa synkronoinnin sen kanssa. Mitään ei poisteta.",
+        "confirm": "Unohda",
+        "cancel": "Peruuta"
+      }
+    }
+  ],
+  "decisions": 1,
+  "ways": {
+    "heading": "Miten laitteet löytävät toisensa",
+    "sub": "Suoraan tai jaetun kansion kautta. Ei palvelinta.",
+    "network": {
+      "title": "Sama verkko",
+      "sub": "Löytää Mothin muilta tämän Wi-Fin laitteilta.",
+      "on": true,
+      "status": "Toimii · löytyi Mira's phone"
+    },
+    "folder": {
+      "title": "Jaettu kansio",
+      "on": true,
+      "path": "~/Dropbox/Moth",
+      "change_label": "Muuta",
+      "status": "Vain luku",
+      "notice": {
+        "title": "Synkronointikansioon ei voi kirjoittaa",
+        "text": "Moth ei voi tallentaa tähän kansioon. Tarkista sen käyttöoikeudet tai valitse toinen."
+      },
+      "suggestion": null
+    }
+  },
+  "advanced": {
+    "label": "Lisäasetukset",
+    "code_line": "Tämän laitteen synkronointikoodi päättyy merkkeihin 00112233",
+    "copy_label": "Kopioi synkronointikoodi"
+  },
+  "offline": null
+}

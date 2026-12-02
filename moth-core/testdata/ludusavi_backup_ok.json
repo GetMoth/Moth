@@ -1,0 +1,38 @@
+{
+  "overall": {
+    "totalGames": 1,
+    "totalBytes": 5243979,
+    "processedGames": 1,
+    "processedBytes": 5242980,
+    "changedGames": {
+      "new": 0,
+      "different": 1,
+      "same": 0
+    }
+  },
+  "games": {
+    "Portal 2": {
+      "decision": "Processed",
+      "change": "Different",
+      "files": {
+        "/home/deck/.local/share/Steam/steamapps/common/Portal 2/portal2/SAVE/quick.sav": {
+          "change": "Different",
+          "bytes": 5242880,
+          "tags": ["save"]
+        },
+        "/home/deck/.local/share/Steam/userdata/1/620/remote/cfg/config.cfg": {
+          "change": "Same",
+          "bytes": 100,
+          "duplicatedBy": ["Portal 2 - Community Edition"],
+          "tags": ["config"]
+        },
+        "/home/deck/.local/share/Steam/userdata/1/620/remote/old.sav": {
+          "ignored": true,
+          "change": "Same",
+          "bytes": 999
+        }
+      },
+      "registry": {}
+    }
+  }
+}

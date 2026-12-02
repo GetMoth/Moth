@@ -1,0 +1,72 @@
+{
+  "step": "merge",
+  "title": "Combine your libraries",
+  "body": "",
+  "this_device": {
+    "name": "Mira's PC",
+    "platform": "Linux",
+    "icon": "desktop",
+    "tag": "this device"
+  },
+  "other_device": {
+    "name": "Mira's phone",
+    "platform": "Android",
+    "icon": "device-mobile",
+    "tag": null
+  },
+  "code": null,
+  "qr": null,
+  "seconds_left": null,
+  "countdown": null,
+  "expires_line": null,
+  "merge": {
+    "mine_count": "1,250",
+    "mine_label": "games on Mira's PC",
+    "theirs_count": "311",
+    "theirs_label": "games on Mira's phone",
+    "sentence": "This device has 1,250 games and the other has 311. They will be combined.",
+    "what_it_means": "A game on both becomes one entry, with its hours added up.",
+    "cancel": "Cancel",
+    "combine": "Combine",
+    "waiting": "Waiting for Mira's phone"
+  },
+  "primary": "Combine",
+  "secondary": "Cancel",
+  "copy": {
+    "choose_title": "Pair another device",
+    "choose_body": "One device shows a code, the other scans or types it. Library, play and lists then match on both. No server.",
+    "show": {
+      "title": "Show a code on this device",
+      "sub": "Then scan or type it on the other one"
+    },
+    "enter": {
+      "title": "Enter a code from another device",
+      "sub": "The other device is already showing one"
+    },
+    "joining_title": "Enter the code",
+    "joining_body": "Type the 8 characters shown on your other device.",
+    "join": "Join",
+    "back": "Back",
+    "cancel": "Cancel",
+    "scan_title": "Scan the code",
+    "scan_body": "Point the camera at the code on your other device.",
+    "scan_to_typed": "Enter the code instead",
+    "denied_title": "The camera didn't start",
+    "denied_body": "The camera couldn't be used. Try again, or type the code from your other device.",
+    "scan_again": "Try again",
+    "no_wifi_title": "Not on Wi-Fi",
+    "no_wifi_body": "Pairing needs the same Wi-Fi as the other device. Join it, then pair again.",
+    "open_wifi": "Open Wi-Fi settings",
+    "try_anyway": "Try anyway",
+    "typed_title": "Enter the code",
+    "keypad_alphabet": "0123456789ABCDEFGHJKMNPQRSTVWXYZ",
+    "hint_type": "Type",
+    "hint_delete": "Delete",
+    "hint_join": "Join",
+    "hint_new_code": "New code",
+    "hint_cancel": "Cancel",
+    "tv_title": "Pair another device",
+    "tv_body": "On your other device, choose Pair a device and scan this.",
+    "or_type": "Or type"
+  }
+}

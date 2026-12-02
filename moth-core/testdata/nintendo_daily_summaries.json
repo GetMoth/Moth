@@ -1,0 +1,62 @@
+{
+  "count": 2,
+  "items": [
+    {
+      "deviceId": "FIXTURE0000000001",
+      "date": "2025-11-23",
+      "result": "ACHIEVED",
+      "playingTime": 5400,
+      "exceededTime": 0,
+      "disabledTime": 0,
+      "miscTime": 0,
+      "importantInfos": [],
+      "notices": [],
+      "observations": [],
+      "playedApps": [
+        {
+          "applicationId": "0100000000010000",
+          "title": "Golden Fixture Kart",
+          "imageUri": { "small": "https://cdn.fixture.invalid/kart-s.jpg", "medium": "https://cdn.fixture.invalid/kart-m.jpg", "large": "https://cdn.fixture.invalid/kart-l.jpg" },
+          "shopUri": "https://ec.nintendo.com/apps/0100000000010000/US",
+          "hasUgc": false,
+          "firstPlayDate": "2025-11-01"
+        },
+        {
+          "applicationId": "0100000000020000",
+          "title": "Golden Fixture Island",
+          "firstPlayDate": "2025-11-23"
+        }
+      ],
+      "anonymousPlayer": {
+        "playingTime": 600,
+        "playedApps": [{ "applicationId": "0100000000020000", "firstPlayDate": "2025-11-23", "playingTime": 600 }]
+      },
+      "devicePlayers": [
+        {
+          "playerId": "fixtureplayer0001",
+          "nickname": "Golden",
+          "imageUri": "https://cdn.fixture.invalid/mii.png",
+          "playingTime": 4800,
+          "playedApps": [
+            { "applicationId": "0100000000010000", "firstPlayDate": "2025-11-01", "playingTime": 4770 },
+            { "applicationId": "0100000000020000", "firstPlayDate": "2025-11-23", "playingTime": 30 }
+          ]
+        }
+      ],
+      "timeZoneUtcOffsetSeconds": 3600,
+      "lastPlayedAt": 1763930000
+    },
+    {
+      "deviceId": "FIXTURE0000000001",
+      "date": "2025-11-22",
+      "result": "ACHIEVED",
+      "playingTime": 45,
+      "playedApps": [{ "applicationId": "0100000000010000", "title": "Golden Fixture Kart" }],
+      "anonymousPlayer": null,
+      "devicePlayers": [
+        { "playerId": "fixtureplayer0001", "playingTime": 45, "playedApps": [{ "applicationId": "0100000000010000", "playingTime": 45 }] }
+      ],
+      "timeZoneUtcOffsetSeconds": 3600
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "profileUsers": [
+    {
+      "id": "2535400000000001",
+      "hostId": "2535400000000001",
+      "settings": [
+        { "id": "GameDisplayPicRaw", "value": "https://images-eds-ssl.xboxlive.com/image?url=fixture-avatar" },
+        { "id": "Gamerscore", "value": "1234" },
+        { "id": "Gamertag", "value": "GoldenFixture" },
+        { "id": "AccountTier", "value": "Gold" },
+        { "id": "XboxOneRep", "value": "GoodPlayer" },
+        { "id": "PreferredColor", "value": "https://dlassets-ssl.xboxlive.com/public/content/ppl/colors/00000.json" },
+        { "id": "RealName", "value": "" },
+        { "id": "Bio", "value": "" },
+        { "id": "Location", "value": "" }
+      ],
+      "isSponsoredUser": false
+    }
+  ]
+}

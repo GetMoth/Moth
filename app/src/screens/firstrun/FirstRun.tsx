@@ -1,0 +1,131 @@
+import "../../styles/firstrun.css";
+import "../../styles/firstrun-b.css";
+import "../../styles/firstrun-c.css";
+import "../../styles/firstrun-d.css";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { usePrompts } from "../../pad/usePrompts";
+import { LAYER_RANK } from "../../pad/promptRegistry";
+import { firstRunPrompts } from "../../pad/prompts";
+import { Button } from "../../components/Button";
+import { useShell } from "../../shell/context";
+import { PairFlow } from "../pairing/PairFlow";
+import type { FirstRunAction } from "../../shell/keymap";
+import { Evenings } from "./Evenings";
+import { FirstThree } from "./FirstThree";
+import { Hello } from "./Hello";
+import { Lighting } from "./Lighting";
+import { NoStores } from "./NoStores";
+import { PhoneRecording } from "./PhoneRecording";
+import { Reveal } from "./Reveal";
+import { ScreenActionsContext, type ScreenActions, type ScreenActionsHost } from "./screenActions";
+import { Stores } from "./Stores";
+import { neighbour } from "./steps";
+import { usePhone, useWindowNarrow } from "../../shell/usePhonePlatform";
+import { useFirstRun } from "./useFirstRun";
+import { t } from "../../i18n/t";
+
+function Pending({ busy, onBack, onNext }: { busy: boolean; onBack: () => void; onNext: () => void }) {
+  return (
+    <div className="fr-col">
+      <div className="fr-text">
+        <p className="fr-body">{t("Loading…")}</p>
+      </div>
+      <div className="fr-actions">
+        <Button variant="primary" className="fr-primary" disabled={busy} onClick={onNext}>
+          {t("Continue")}
+        </Button>
+        <Button variant="ghost" className="fr-quiet" onClick={onBack}>
+          {t("Back")}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+function LoadFailed({ message, onRetry, onSkip }: { message: string; onRetry: () => void; onSkip: () => void }) {
+  return (
+    <div className="fr-col" role="alert">
+      <div className="fr-text">
+        <p className="fr-body">{message}</p>
+      </div>
+      <div className="fr-actions">
+        <Button variant="primary" className="fr-primary" onClick={onRetry}>
+          {t("Retry")}
+        </Button>
+        <Button variant="ghost" className="fr-quiet" onClick={onSkip}>
+          {t("Skip setup")}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+export type FirstRunProps = { onDone: () => void };
+
+/** First run (v21 section 3), shown over the app while `first_run_due`: one step router, a dot row and the background import. */
+export function FirstRun({ onDone }: FirstRunProps) {
+  const f = useFirstRun(onDone);
+  const narrow = useWindowNarrow();
+  const phone = usePhone({ mobile: narrow });
+  const [pairing, setPairing] = useState(false);
+  const [recording, setRecording] = useState(false);
+  const shell = useShell();
+  const screenRef = useRef<ScreenActions | null>(null);
+  const host = useMemo<ScreenActionsHost>(
+    () => ({
+      register: (actions) => {
+        screenRef.current = actions;
+        return () => {
+          if (screenRef.current === actions) screenRef.current = null;
+        };
+      },
+    }),
+    [],
+  );
+  const { copy, step, view } = f;
+  const first = step === "hello";
+  const missing = !!view && ((step === "lighting" && !view.lighting) || (step === "reveal" && !view.reveal) || (step === "first_three" && !view.first_three) || (step === "starts_tonight" && !view.no_stores));
+  const last = step ? neighbour(f.steps, step, 1) === null : false;
+
+  const back = step && !first ? () => f.go(-1) : null;
+  const forward = step === "hello" || step === "stores" || step === "evenings" || step === "reveal" || (step === "lighting" && f.view?.lighting?.can_see) ? () => f.go(1) : null;
+  usePrompts("firstrun", firstRunPrompts(step, { back: !!back, next: !!forward }), shell.topLayer ? 0 : LAYER_RANK);
+  const latest = useRef({ back, forward });
+  useEffect(() => {
+    latest.current = { back, forward };
+  });
+  const { setController } = shell.firstRun;
+  useEffect(() => {
+    const act = (action: FirstRunAction) => {
+      if (document.querySelector(".dialog-backdrop")) return;
+      const now = latest.current;
+      if (action === "back") now.back?.();
+      else if (action === "next") now.forward?.();
+      else if (action === "skip") screenRef.current?.skip?.();
+      else if (action === "primary") (screenRef.current?.primary ?? now.forward)?.();
+      else screenRef.current?.swap?.(document.activeElement);
+    };
+    setController({ act });
+    return () => setController(null);
+  }, [setController]);
+
+  return (
+    <ScreenActionsContext.Provider value={host}>
+    <div role="dialog" aria-modal="true" aria-label={t("Set up Moth")} className="fr-root" data-step={step ?? undefined} data-case={view?.case}>
+      {f.loadError && !view && <LoadFailed message={f.loadError} onRetry={f.retry} onSkip={() => void f.skip()} />}
+      {copy && step === "hello" && !recording && <Hello copy={copy} onNext={() => (phone ? setRecording(true) : f.go(1))} phone={phone} onPair={() => setPairing(true)} />}
+      {copy && step === "hello" && recording && <PhoneRecording copy={copy} onDone={() => f.go(1)} />}
+      {pairing && <PairFlow onClose={() => setPairing(false)} onPaired={() => void f.skip()} />}
+      {copy && view && step === "stores" && <Stores copy={copy} view={view} hidden={f.hidden} onHide={f.hide} onBack={() => f.go(-1)} onNext={() => f.go(1)} onConnected={f.connected} onChanged={f.reload} />}
+      {copy && view && step === "evenings" && f.evenings && (
+        <Evenings copy={copy} view={view} value={f.evenings} onChange={f.setEvenings} onBack={() => f.go(-1)} onNext={() => f.go(1)} onSkip={(answer) => f.go(1, answer)} />
+      )}
+      {copy && view && step === "lighting" && <Lighting copy={copy} view={view} onBack={() => f.go(-1)} onNext={() => f.go(1)} />}
+      {copy && view && step === "reveal" && <Reveal copy={copy} view={view} onBack={() => f.go(-1)} onNext={() => f.go(1)} />}
+      {copy && view && step === "first_three" && <FirstThree copy={copy} view={view} busy={f.busy} onBack={() => f.go(-1)} onFinish={(picks, start) => void f.finish(picks, start)} />}
+      {copy && view && step === "starts_tonight" && <NoStores copy={copy} view={view} busy={f.busy} onStores={() => f.enter("stores")} onFinish={() => void f.finish([], false)} />}
+      {copy && missing && <Pending busy={f.busy} onBack={() => f.go(-1)} onNext={() => (last ? void f.finish([], false) : f.go(1))} />}
+    </div>
+    </ScreenActionsContext.Provider>
+  );
+}

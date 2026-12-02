@@ -1,0 +1,2277 @@
+{
+  "title": "Asetukset",
+  "nav": [
+    {
+      "id": "profile",
+      "title": "Profiili",
+      "icon": "user-circle",
+      "sections": [
+        "profile",
+        "devices"
+      ],
+      "alert": null
+    },
+    {
+      "id": "stores",
+      "title": "Kaupat",
+      "icon": "storefront",
+      "sections": [
+        "stores",
+        "store_refresh"
+      ],
+      "alert": null
+    },
+    {
+      "id": "tracking",
+      "title": "Tallennus",
+      "icon": "record",
+      "sections": [
+        "tracking",
+        "game_sources"
+      ],
+      "alert": null
+    },
+    {
+      "id": "look",
+      "title": "Ulkoasu",
+      "icon": "palette",
+      "sections": [
+        "look",
+        "library",
+        "tv"
+      ],
+      "alert": null
+    },
+    {
+      "id": "plan",
+      "title": "Suunnitelma ja hälytykset",
+      "icon": "bell",
+      "sections": [
+        "week",
+        "notifications"
+      ],
+      "alert": null
+    },
+    {
+      "id": "prices",
+      "title": "Hinnat ja kannet",
+      "icon": "tag",
+      "sections": [
+        "prices",
+        "covers"
+      ],
+      "alert": null
+    },
+    {
+      "id": "privacy",
+      "title": "Yksityisyys ja data",
+      "icon": "lock-simple",
+      "sections": [
+        "privacy",
+        "share",
+        "data",
+        "keeps"
+      ],
+      "alert": null
+    },
+    {
+      "id": "help",
+      "title": "Ohje ja tietoja",
+      "icon": "question",
+      "sections": [
+        "guides",
+        "help",
+        "about"
+      ],
+      "alert": null
+    }
+  ],
+  "subtitle": "Muutokset tallentuvat automaattisesti.",
+  "banner": null,
+  "stores": {
+    "head": {
+      "id": "stores",
+      "title": "Kaupat",
+      "description": "Yhdistetyt kaupat tuovat kirjastosi ja pelihistoriasi."
+    },
+    "status": {
+      "ok": true,
+      "title": "Kaikki on ajan tasalla",
+      "sub": "2 kauppaa yhdistetty",
+      "review": null,
+      "sync_all": "Hae kaikki kaupat uudelleen",
+      "cancel": "Peruuta",
+      "sync_all_off": null,
+      "sync_command": "Hae kaikki kaupat uudelleen",
+      "cancel_command": "Peru uudelleenhaku"
+    },
+    "rows": [
+      {
+        "id": "steam",
+        "name": "Steam",
+        "initial": "S",
+        "sub": "902 peliä · haettu uudelleen today",
+        "connected": true,
+        "by_hand": false,
+        "health": {
+          "label": "Ajan tasalla",
+          "tone": "good"
+        },
+        "connect_flow": "steam_keys",
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [
+          {
+            "kind": "sync",
+            "label": "Hae Steam uudelleen"
+          },
+          {
+            "kind": "change_key",
+            "label": "Vaihda avain"
+          },
+          {
+            "kind": "disconnect",
+            "label": "Katkaise yhteys"
+          }
+        ],
+        "experimental": false,
+        "off": false,
+        "line": {
+          "state": "connected",
+          "icon": "check-circle",
+          "tone": "good",
+          "text": "902 peliä · Haettu uudelleen juuri nyt",
+          "action": null,
+          "sync_now": false,
+          "why": null,
+          "inbox": null
+        },
+        "account": null,
+        "key_field": {
+          "label": "Steam Web API -avain",
+          "tag": "",
+          "placeholder": "Liitä avaimesi",
+          "save_label": "Tallenna avain",
+          "hint": "Lisää tarkan peliajan ja saavutukset. Tallennetaan avainnippuun, ei synkronoida koskaan.",
+          "link_label": "Hae Steam-avain",
+          "link_url": "https://steamcommunity.com/dev/apikey",
+          "profile_name": null,
+          "saved": false
+        },
+        "steam_connect": {
+          "waiting": "Odotetaan Steam-ikkunaa",
+          "use_key": "Käytä avainta",
+          "cancel": "Peruuta",
+          "warning": "Moth ei kirjaudu Steam-tilillesi. Steamin tietoturva voi pitää kolmansien osapuolten kirjautumisia varastettuna istuntona."
+        }
+      },
+      {
+        "id": "gog",
+        "name": "GOG",
+        "initial": "G",
+        "sub": "94 peliä · haettu uudelleen today",
+        "connected": true,
+        "by_hand": false,
+        "health": {
+          "label": "Ajan tasalla",
+          "tone": "good"
+        },
+        "connect_flow": "login_window",
+        "code_dialog": {
+          "title": "Yhdistä GOG",
+          "step_open": "1. Avaa tämä osoite selaimessa ja kirjaudu palveluun GOG.",
+          "address_aria": "GOG-kirjautumisosoite",
+          "open_label": "Avaa kirjautumissivu",
+          "step_paste": "2. Liitä koodi tai osoite tähän.",
+          "code_label": "Koodi",
+          "cancel": "Peruuta",
+          "connect": "Yhdistä"
+        },
+        "login_window": {
+          "title": "Yhdistä GOG",
+          "waiting": "Odotetaan GOG-kirjautumista…",
+          "hint": "Kirjaudu sisään avautuneessa ikkunassa.",
+          "cancel": "Peruuta",
+          "fallback": "Kirjautuminen ei onnistu? Liitä koodi sen sijaan"
+        },
+        "actions": [
+          {
+            "kind": "sync",
+            "label": "Hae GOG uudelleen"
+          },
+          {
+            "kind": "turn_off",
+            "label": "Lopeta uudelleenhaku"
+          },
+          {
+            "kind": "disconnect",
+            "label": "Katkaise yhteys"
+          }
+        ],
+        "experimental": true,
+        "off": false,
+        "line": {
+          "state": "connected",
+          "icon": "check-circle",
+          "tone": "good",
+          "text": "94 peliä · Haettu uudelleen juuri nyt",
+          "action": null,
+          "sync_now": false,
+          "why": null,
+          "inbox": null
+        },
+        "account": null,
+        "key_field": null,
+        "steam_connect": null
+      },
+      {
+        "id": "xbox",
+        "name": "Xbox",
+        "initial": "X",
+        "sub": "Ei yhdistetty · pelit ja saavutukset OpenXBL:n kautta",
+        "connected": false,
+        "by_hand": false,
+        "health": null,
+        "connect_flow": "api_key",
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [
+          {
+            "kind": "connect",
+            "label": "Yhdistä"
+          }
+        ],
+        "experimental": false,
+        "off": false,
+        "line": {
+          "state": "not_connected",
+          "icon": null,
+          "tone": "plain",
+          "text": "Ei yhdistetty",
+          "action": null,
+          "sync_now": false,
+          "why": null,
+          "inbox": null
+        },
+        "account": null,
+        "key_field": null,
+        "steam_connect": null
+      },
+      {
+        "id": "playstation",
+        "name": "PlayStation",
+        "initial": "P",
+        "sub": "Kirjaa käsin · Sonylla ei ole julkista kirjasto-API:a",
+        "connected": false,
+        "by_hand": true,
+        "health": null,
+        "connect_flow": null,
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [],
+        "experimental": false,
+        "off": false,
+        "line": null,
+        "account": null,
+        "key_field": null,
+        "steam_connect": null
+      },
+      {
+        "id": "epic",
+        "name": "Epic",
+        "initial": "E",
+        "sub": "Ei yhdistetty",
+        "connected": false,
+        "by_hand": false,
+        "health": null,
+        "connect_flow": "login_window",
+        "code_dialog": {
+          "title": "Yhdistä Epic",
+          "step_open": "1. Avaa tämä osoite selaimessa ja kirjaudu palveluun Epic.",
+          "address_aria": "Epic-kirjautumisosoite",
+          "open_label": "Avaa kirjautumissivu",
+          "step_paste": "2. Kopioi koodi tai sivun teksti ja liitä se tähän.",
+          "code_label": "Koodi",
+          "cancel": "Peruuta",
+          "connect": "Yhdistä"
+        },
+        "login_window": {
+          "title": "Yhdistä Epic",
+          "waiting": "Odotetaan Epic-kirjautumista…",
+          "hint": "Kirjaudu sisään avautuneessa ikkunassa.",
+          "cancel": "Peruuta",
+          "fallback": "Kirjautuminen ei onnistu? Liitä koodi sen sijaan"
+        },
+        "actions": [
+          {
+            "kind": "connect",
+            "label": "Yhdistä"
+          }
+        ],
+        "experimental": true,
+        "off": false,
+        "line": {
+          "state": "not_connected",
+          "icon": null,
+          "tone": "plain",
+          "text": "Ei yhdistetty",
+          "action": null,
+          "sync_now": false,
+          "why": null,
+          "inbox": null
+        },
+        "account": null,
+        "key_field": null,
+        "steam_connect": null
+      },
+      {
+        "id": "nintendo",
+        "name": "Nintendo",
+        "initial": "N",
+        "sub": "Kirjaa käsin · Nintendolla ei ole pelihistoria-API:a",
+        "connected": false,
+        "by_hand": true,
+        "health": null,
+        "connect_flow": null,
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [],
+        "experimental": false,
+        "off": false,
+        "line": null,
+        "account": null,
+        "key_field": null,
+        "steam_connect": null
+      },
+      {
+        "id": "battlenet",
+        "name": "Battle.net",
+        "initial": "B",
+        "sub": "Kirjaa käsin · Blizzardilla ei ole julkista kirjasto-API:a",
+        "connected": false,
+        "by_hand": true,
+        "health": null,
+        "connect_flow": null,
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [],
+        "experimental": false,
+        "off": false,
+        "line": null,
+        "account": null,
+        "key_field": null,
+        "steam_connect": null
+      },
+      {
+        "id": "ea",
+        "name": "EA app",
+        "initial": "E",
+        "sub": "Kirjaa käsin · EA:lla ei ole julkista kirjasto-API:a",
+        "connected": false,
+        "by_hand": true,
+        "health": null,
+        "connect_flow": null,
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [],
+        "experimental": false,
+        "off": false,
+        "line": null,
+        "account": null,
+        "key_field": null,
+        "steam_connect": null
+      },
+      {
+        "id": "ubisoft",
+        "name": "Ubisoft Connect",
+        "initial": "U",
+        "sub": "Kirjaa käsin · Ubisoftilla ei ole julkista kirjasto-API:a",
+        "connected": false,
+        "by_hand": true,
+        "health": null,
+        "connect_flow": null,
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [],
+        "experimental": false,
+        "off": false,
+        "line": null,
+        "account": null,
+        "key_field": null,
+        "steam_connect": null
+      },
+      {
+        "id": "amazon",
+        "name": "Amazon Games",
+        "initial": "A",
+        "sub": "Kirjaa käsin · Amazon Gamesilla ei ole julkista kirjasto-API:a",
+        "connected": false,
+        "by_hand": true,
+        "health": null,
+        "connect_flow": null,
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [],
+        "experimental": false,
+        "off": false,
+        "line": null,
+        "account": null,
+        "key_field": null,
+        "steam_connect": null
+      },
+      {
+        "id": "itch",
+        "name": "itch.io",
+        "initial": "i",
+        "sub": "Ei yhdistetty · omistetut pelit, ei peliaikaa",
+        "connected": false,
+        "by_hand": false,
+        "health": null,
+        "connect_flow": "api_key",
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [
+          {
+            "kind": "connect",
+            "label": "Yhdistä"
+          }
+        ],
+        "experimental": false,
+        "off": false,
+        "line": {
+          "state": "not_connected",
+          "icon": null,
+          "tone": "plain",
+          "text": "Ei yhdistetty",
+          "action": null,
+          "sync_now": false,
+          "why": null,
+          "inbox": null
+        },
+        "account": null,
+        "key_field": null,
+        "steam_connect": null
+      },
+      {
+        "id": "humble",
+        "name": "Humble",
+        "initial": "H",
+        "sub": "Kirjaa käsin · Humblella ei ole julkista kirjasto-API:a",
+        "connected": false,
+        "by_hand": true,
+        "health": null,
+        "connect_flow": null,
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [],
+        "experimental": false,
+        "off": false,
+        "line": null,
+        "account": null,
+        "key_field": null,
+        "steam_connect": null
+      },
+      {
+        "id": "riot",
+        "name": "Riot",
+        "initial": "R",
+        "sub": "Kirjaa käsin · Riotilla ei ole julkista kirjasto-API:a",
+        "connected": false,
+        "by_hand": true,
+        "health": null,
+        "connect_flow": null,
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [],
+        "experimental": false,
+        "off": false,
+        "line": null,
+        "account": null,
+        "key_field": null,
+        "steam_connect": null
+      },
+      {
+        "id": "googleplay",
+        "name": "Google Play",
+        "initial": "G",
+        "sub": "Kirjaa käsin · Google Playlla ei ole julkista kirjasto-API:a",
+        "connected": false,
+        "by_hand": true,
+        "health": null,
+        "connect_flow": null,
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [],
+        "experimental": false,
+        "off": false,
+        "line": null,
+        "account": null,
+        "key_field": null,
+        "steam_connect": null
+      },
+      {
+        "id": "applearcade",
+        "name": "Apple Arcade",
+        "initial": "A",
+        "sub": "Kirjaa käsin · Apple ei jaa pelihistoriaa",
+        "connected": false,
+        "by_hand": true,
+        "health": null,
+        "connect_flow": null,
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [],
+        "experimental": false,
+        "off": false,
+        "line": null,
+        "account": null,
+        "key_field": null,
+        "steam_connect": null
+      },
+      {
+        "id": "quest",
+        "name": "Meta Quest",
+        "initial": "M",
+        "sub": "Kirjaa käsin · Metalla ei ole kirjasto- tai peliaika-API:a",
+        "connected": false,
+        "by_hand": true,
+        "health": null,
+        "connect_flow": null,
+        "code_dialog": null,
+        "login_window": null,
+        "actions": [],
+        "experimental": false,
+        "off": false,
+        "line": null,
+        "account": null,
+        "key_field": null,
+        "steam_connect": null
+      }
+    ],
+    "by_hand_line": {
+      "title": "Kirjaa käsin",
+      "names": "PlayStation, Nintendo, Battle.net ja 8 muuta",
+      "sub": "Näillä kaupoilla ei ole API:a. Käytä niille Kirjaa tallentamaton pelaaminen.",
+      "show": "Näytä",
+      "hide": "Piilota"
+    }
+  },
+  "devices": {
+    "head": {
+      "id": "devices",
+      "title": "Laitteet",
+      "description": "Moth laskee jokaisen pelin tunnit yhteen kaikilta laitteiltasi."
+    },
+    "status": {
+      "title": "Laitteen kello on pielessä",
+      "sub": "Moth pidättää uudet muutokset, kunnes kellot täsmäävät.",
+      "open_label": "Avaa synkronoinnin tila",
+      "ok": false
+    },
+    "rows": [
+      {
+        "id": "this",
+        "name": "Mira's PC",
+        "icon": "desktop",
+        "sub": "Tallentaa pelit niiden käynnistyessä",
+        "label": "Tämä laite",
+        "inert": false,
+        "clock_hint": null
+      },
+      {
+        "id": "peer0",
+        "name": "Mira's phone",
+        "icon": "device-mobile",
+        "sub": "Synkronoitu viimeksi 2 min sitten",
+        "label": "",
+        "inert": false,
+        "clock_hint": {
+          "text": "Tämä kello on noin 8 min edellä.",
+          "fix_label": "Miten korjataan",
+          "fix": "Asetukset > Järjestelmä > Päivämäärä ja aika: kytke Aseta aika automaattisesti päälle."
+        }
+      },
+      {
+        "id": "peer1",
+        "name": "Steam Deck",
+        "icon": "game-controller",
+        "sub": "Synkronoitu viimeksi 2 h sitten",
+        "label": "",
+        "inert": false,
+        "clock_hint": null
+      }
+    ],
+    "decisions": "2 tarvitsee päätöksesi",
+    "pair_label": "Pariliitä laite",
+    "sync_title": "Synkronointi"
+  },
+  "groups": [
+    {
+      "id": "tracking",
+      "title": "",
+      "rows": [
+        {
+          "key": "detect_games",
+          "label": "Tunnista pelit automaattisesti",
+          "sub": "",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Pois",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "Päällä",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": true
+        },
+        {
+          "key": "idle_minutes",
+          "label": "Pysäytä, kun ei toimintaa",
+          "sub": "",
+          "kind": "segments",
+          "options": [
+            {
+              "value": "15",
+              "label": "15 min",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "30",
+              "label": "30 min",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "45",
+              "label": "45 min",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "60",
+              "label": "60 min",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": true
+        },
+        {
+          "key": "start_at_login",
+          "label": "Käynnistä Moth kirjautuessa",
+          "sub": "",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Pois",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "Päällä",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": true
+        },
+        {
+          "key": "allow_manual_sessions",
+          "label": "Salli tallentamattoman pelaamisen kirjaus",
+          "sub": "",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Pois",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "Päällä",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "check_store_hours",
+          "label": "Kysy ennen kaupan aikojen lisäämistä",
+          "sub": "",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Pois",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "Päällä",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "track_other_accounts",
+          "label": "Tallenna myös muiden tilien käynnistämät pelit",
+          "sub": "Tallentaa muiden tilien käynnistämiä pelejä jaetulla tietokoneella. Kun tämä on pois päältä, pelikansioissasi olevat pelit menevät kohtaan Ilmoitukset.",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Pois",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "Päällä",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        }
+      ]
+    },
+    {
+      "id": "store_refresh",
+      "title": "",
+      "rows": [
+        {
+          "key": "auto_sync",
+          "label": "Päivitä automaattisesti",
+          "sub": "",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Pois",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "Päällä",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        }
+      ]
+    },
+    {
+      "id": "look",
+      "title": "",
+      "rows": [
+        {
+          "key": "theme",
+          "label": "Teema",
+          "sub": "",
+          "kind": "cards",
+          "options": [
+            {
+              "value": "night",
+              "label": "Night",
+              "on": true,
+              "hint": "Oletus: violetti ja keltainen",
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "void",
+              "label": "Void",
+              "on": false,
+              "hint": "Mustaa, hopeaa ja yksi punainen korostus pelaamallesi pelille. Säästää akkua OLED-puhelimissa ja televisioissa",
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "arctic",
+              "label": "Arctic",
+              "on": false,
+              "hint": "Valkoista jäätä, koboltin sinistä ja revontulten värejä, pelaamasi pelin päällä kuuraa",
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "sweetheart",
+              "label": "Sweetheart",
+              "on": false,
+              "hint": "Vaaleanpunaista ja vadelmaa, pelaamasi pelin päällä kimallusta",
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "christmas",
+              "label": "Christmas",
+              "on": false,
+              "hint": "Männynvihreä, karpalonpunainen ja kulta",
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "coffee",
+              "label": "Coffee",
+              "on": false,
+              "hint": "Espressonruskea, karamelli ja vaaleansininen sekä paahdetut pavut, jotka valuvat pelaamasi pelin ympärille",
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "paper",
+              "label": "Paper",
+              "on": false,
+              "hint": "Lämmin paperi ja lyijykynä, ja pelaamasi pelin ympärille piirtyy luonnoksia",
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "cassette",
+              "label": "Cassette",
+              "on": false,
+              "hint": "80-luvun kasettisoitin: hopeiset paneelit, aaltomuodot ja kelat, jotka pyörivät pelatessasi",
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "polar",
+              "label": "Napaseutu",
+              "on": false,
+              "hint": "Yönsininen ja minttu, revontulet jokaisen sivun yllä ja pelaamasi peli jään sisällä",
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "crt",
+              "label": "CRT",
+              "on": false,
+              "hint": "Vanha väritelevisio: juovat, lumisade ja teksti-TV:n värit, ja pelaamasi peli omalla pienellä ruudullaan",
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "reef",
+              "label": "Reef",
+              "on": false,
+              "hint": "Kirkas, aurinkoinen meri: turkoosia ja korallia, vedessä liikkuva valo ja riuttakaloja pelaamasi pelin ympärillä",
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": true
+        },
+        {
+          "key": "language",
+          "label": "Kieli",
+          "sub": "",
+          "kind": "list",
+          "options": [
+            {
+              "value": "auto",
+              "label": "Sama kuin tällä laitteella",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "en",
+              "label": "English",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "de",
+              "label": "Deutsch",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "fr",
+              "label": "Français",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "es",
+              "label": "Español",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "pt",
+              "label": "Português",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "it",
+              "label": "Italiano",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "nl",
+              "label": "Nederlands",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "pl",
+              "label": "Polski",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "cs",
+              "label": "Čeština",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "sv",
+              "label": "Svenska",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "nb",
+              "label": "Norsk",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "da",
+              "label": "Dansk",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "fi",
+              "label": "Suomi",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "tr",
+              "label": "Türkçe",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "ru",
+              "label": "Русский",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "uk",
+              "label": "Українська",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "sr",
+              "label": "Srpski",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "ja",
+              "label": "日本語",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "ko",
+              "label": "한국어",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "zh",
+              "label": "简体中文",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "ar",
+              "label": "العربية",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "he",
+              "label": "עברית",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "id",
+              "label": "Bahasa Indonesia",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "vi",
+              "label": "Tiếng Việt",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "hu",
+              "label": "Magyar",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "lv",
+              "label": "Latviešu",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "et",
+              "label": "Eesti",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": true
+        },
+        {
+          "key": "text_scale",
+          "label": "Tekstin koko",
+          "sub": "",
+          "kind": "segments",
+          "options": [
+            {
+              "value": "1",
+              "label": "Oletus",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "1.12",
+              "label": "Suuri",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "1.25",
+              "label": "Suurempi",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": true
+        },
+        {
+          "key": "effects",
+          "label": "Tehosteet",
+          "sub": "",
+          "kind": "segments",
+          "options": [
+            {
+              "value": "auto",
+              "label": "Auto",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "full",
+              "label": "Täysi",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "balanced",
+              "label": "Tasapainoinen",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "lite",
+              "label": "Matala",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": true
+        },
+        {
+          "key": "reduce_motion",
+          "label": "Vähennä liikettä",
+          "sub": "",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Pois",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "Päällä",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": true
+        },
+        {
+          "key": "high_contrast",
+          "label": "Korkea kontrasti",
+          "sub": "",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Pois",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "Päällä",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        }
+      ]
+    },
+    {
+      "id": "library",
+      "title": "Kirjasto",
+      "rows": [
+        {
+          "key": "show_covers",
+          "label": "Näytä kannet",
+          "sub": "",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Pois",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "Päällä",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "lit_by_play",
+          "label": "Himmennä pelit, joita et ole pelannut viime aikoina",
+          "sub": "",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Pois",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "Päällä",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "sync_achievements",
+          "label": "Näytä saavutukset",
+          "sub": "",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Pois",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "Päällä",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "card_housekeeping",
+          "label": "Kansio ja Poista asennus pelikorteissa",
+          "sub": "",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Pois",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "Päällä",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        }
+      ]
+    },
+    {
+      "id": "tv",
+      "title": "TV ja ohjain",
+      "rows": [
+        {
+          "key": "screen",
+          "label": "Näyttö",
+          "sub": "",
+          "kind": "segments",
+          "options": [
+            {
+              "value": "auto",
+              "label": "Auto",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "desktop",
+              "label": "Työpöytä",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "tv",
+              "label": "TV",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": true
+        },
+        {
+          "key": "button_prompts",
+          "label": "Painikeohjeet",
+          "sub": "",
+          "kind": "segments",
+          "options": [
+            {
+              "value": "auto",
+              "label": "Auto",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "xbox",
+              "label": "Xbox",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "playstation",
+              "label": "PlayStation",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "deck",
+              "label": "Steam Deck",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "switch",
+              "label": "Switch",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": true
+        }
+      ]
+    },
+    {
+      "id": "week",
+      "title": "Viikkosi",
+      "rows": [
+        {
+          "key": "week_start",
+          "label": "Viikko alkaa",
+          "sub": "",
+          "kind": "segments",
+          "options": [
+            {
+              "value": "monday",
+              "label": "Maanantai",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "sunday",
+              "label": "Sunnuntai",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "weekly_goal",
+          "label": "Tuntia viikossa",
+          "sub": "",
+          "kind": "segments",
+          "options": [
+            {
+              "value": "7",
+              "label": "7 h",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "10",
+              "label": "10 h",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "14",
+              "label": "14 h",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "20",
+              "label": "20 h",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "30",
+              "label": "30 h",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "goals_and_streaks",
+          "label": "Edistyminen ja putket",
+          "sub": "",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Pois",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "Päällä",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        }
+      ]
+    },
+    {
+      "id": "notifications",
+      "title": "Ilmoita minulle, kun",
+      "rows": [
+        {
+          "key": "notify_release_alerts",
+          "label": "Seuraamasi peli julkaistaan",
+          "sub": "",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Pois",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "Päällä",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "notify_times_up",
+          "label": "Suunniteltu aikani on käytetty",
+          "sub": "",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Pois",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "Päällä",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "notify_free_nights",
+          "label": "Pelimuistutus",
+          "sub": "",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Pois",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "Päällä",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "notify_recording",
+          "label": "Moth tallentaa tällä puhelimella",
+          "sub": "",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Pois",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "Päällä",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "notify_other_devices",
+          "label": "Toinen laite tallentaa",
+          "sub": "",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Pois",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "Päällä",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "notify_store_mismatches",
+          "label": "Kaupan ajat eivät täsmää",
+          "sub": "",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Pois",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "Päällä",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        }
+      ]
+    },
+    {
+      "id": "privacy",
+      "title": "",
+      "rows": [
+        {
+          "key": "offer_crash_reports",
+          "label": "Tarjoa kaatumisten raportointia",
+          "sub": "",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Pois",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "Päällä",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "auto_reports",
+          "label": "Lähetä ongelmaraportit automaattisesti",
+          "sub": "Lähettää raportteja kaatumisista, korjauksista ja synkronointiongelmista, enintään kerran ongelmaa kohden päivässä.",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Pois",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "Päällä",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": true
+        },
+        {
+          "key": "art_lookup",
+          "label": "Hae puuttuvat kansikuvat verkosta",
+          "sub": "Peleille, joilla ei ole kauppakantta, Moth lähettää vain pelin nimen osoitteeseen lutris.net. SteamGridDB-avaimella se lähettää ensin nimen ja avaimesi osoitteeseen steamgriddb.com.",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Pois",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "Päällä",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        },
+        {
+          "key": "public_rewind_link",
+          "label": "Julkinen katsauslinkki",
+          "sub": "Jokainen, jolla on linkkisi, näkee jakamasi kortin.",
+          "kind": "switch",
+          "options": [
+            {
+              "value": "off",
+              "label": "Pois",
+              "on": false,
+              "hint": null,
+              "licence": null,
+              "status": null
+            },
+            {
+              "value": "on",
+              "label": "Päällä",
+              "on": true,
+              "hint": null,
+              "licence": null,
+              "status": null
+            }
+          ],
+          "inert_note": null,
+          "alert": null,
+          "device_only": false
+        }
+      ]
+    }
+  ],
+  "share": {
+    "head": {
+      "id": "share",
+      "title": "Jaettu kuukausikatsauksessasi",
+      "description": "Mitä katsauslinkkisi tai -kuvasi näyttää. Mitään muuta ei poistu tältä laitteelta."
+    },
+    "toggles": [
+      {
+        "key": "share_hours",
+        "label": "Pelatut tunnit",
+        "icon": "clock",
+        "on": true
+      },
+      {
+        "key": "share_top",
+        "label": "Parhaat pelit",
+        "icon": "trophy",
+        "on": true
+      },
+      {
+        "key": "share_type",
+        "label": "Pelityyppi",
+        "icon": "sparkle",
+        "on": true
+      },
+      {
+        "key": "share_genres",
+        "label": "Lajityypit",
+        "icon": "chart-bar",
+        "on": true
+      },
+      {
+        "key": "share_achievements",
+        "label": "Saavutukset",
+        "icon": "trophy",
+        "on": true
+      },
+      {
+        "key": "share_dropped",
+        "label": "Sivuun jätetyt pelit",
+        "icon": "moon",
+        "on": false
+      }
+    ]
+  },
+  "profile": {
+    "head": {
+      "id": "profile",
+      "title": "Profiili",
+      "description": "Pysyy laitteillasi."
+    },
+    "initial": "M",
+    "avatar_url": null,
+    "handle": "@mira.plays",
+    "name": {
+      "label": "Näyttönimi",
+      "value": "Mira",
+      "placeholder": "Sinä",
+      "hint": "Näkyy katsauskortillasi.",
+      "save_label": "Tallenna"
+    },
+    "handle_field": {
+      "label": "Tunnus",
+      "value": "mira.plays",
+      "placeholder": "your.handle",
+      "hint": "3–30 kirjainta, numeroa, pistettä tai alaviivaa.",
+      "save_label": "Tallenna",
+      "min": 3,
+      "max": 30
+    },
+    "menu": {
+      "aria_label": "Profiili",
+      "who": "Mira",
+      "sub": "@mira.plays",
+      "items": [
+        {
+          "id": "search",
+          "label": "Haku",
+          "icon": "magnifying-glass",
+          "mobile_only": true
+        },
+        {
+          "id": "year",
+          "label": "Tämä vuosi",
+          "icon": "chart-line-up",
+          "mobile_only": false
+        },
+        {
+          "id": "rewinds",
+          "label": "Kuukausikatsaukset",
+          "icon": "film-reel",
+          "mobile_only": false
+        },
+        {
+          "id": "public_page",
+          "label": "Julkinen sivu",
+          "icon": "globe-simple",
+          "mobile_only": false
+        },
+        {
+          "id": "settings",
+          "label": "Asetukset",
+          "icon": "gear-six",
+          "mobile_only": false
+        }
+      ]
+    }
+  },
+  "data": {
+    "head": {
+      "id": "data",
+      "title": "Tiedot",
+      "description": "Varmuuskopioi, vie tai tuo pelejä toisesta sovelluksesta."
+    },
+    "exports": [
+      {
+        "id": "export_full",
+        "label": "Täysi varmuuskopio",
+        "sub": "Kaikki paitsi profiilikuvasi, JSON-muodossa.",
+        "icon": "file-arrow-down",
+        "cta": null
+      },
+      {
+        "id": "export_sessions",
+        "label": "Sessiot (CSV)",
+        "sub": "307 sessiota päivämäärällä, alkuajalla, pelillä, kaupalla, laitteella ja tunneilla.",
+        "icon": "table",
+        "cta": null
+      },
+      {
+        "id": "export_library",
+        "label": "Kirjasto-CSV",
+        "sub": "30 peliä tilalla, tunneilla, kaupalla ja läpäisyarviolla.",
+        "icon": "books",
+        "cta": null
+      }
+    ],
+    "import": {
+      "id": "import",
+      "label": "Tuo",
+      "sub": "Moth-varmuuskopio, kirjasto Playnitesta, RAWGista tai Infinite Backlogista tai CSV, jossa on Name- tai Title-sarake. Voidaan perua.",
+      "icon": "upload-simple",
+      "cta": null
+    },
+    "import_choices": [
+      {
+        "kind": "moth_json",
+        "label": "Moth-varmuuskopio (.json)"
+      },
+      {
+        "kind": "csv",
+        "label": "CSV"
+      },
+      {
+        "kind": "playnite",
+        "label": "Playnite-vienti (.json)"
+      },
+      {
+        "kind": "rawg",
+        "label": "RAWG (.json, .csv)"
+      },
+      {
+        "kind": "infinite_backlog",
+        "label": "Infinite Backlog (.csv)"
+      },
+      {
+        "kind": "bottles",
+        "label": "Bottles"
+      },
+      {
+        "kind": "faugus",
+        "label": "Faugus Launcher"
+      }
+    ],
+    "links": [
+      {
+        "id": "replay_setup",
+        "label": "Toista käyttöönotto",
+        "icon": "arrow-counter-clockwise"
+      }
+    ],
+    "backups_note": "Moth varmuuskopioi myös päivittäin ja säilyttää 7 viimeisintä kopiota.",
+    "import_help": [
+      {
+        "kind": "playnite",
+        "title": "Miten viet tiedot Playnitesta",
+        "steps": [
+          "Playnitessa ei ole omaa vientipainiketta. Asenna JSON-vientilisäosa Playniten lisäosaikkunasta (Selaa, Yleinen), esimerkiksi ”playnite-json”, ja käynnistä se Playniten valikosta.",
+          "Se tallentaa tiedoston games_export.json. Valitse se tiedosto yltä kohdasta Playnite-vienti (.json).",
+          "Lista, jossa on läpäisytila, tuo Completed- ja Beaten-pelit Läpäistyinä, Abandoned-pelit Jätettyinä ja On Hold -pelit Sivuun laitettuina. Muut listat tuovat vain tunnit.",
+          "Moth vain lukee tiedoston. Se ei koskaan avaa Playniten omaa kirjastoa, ja Kumoa tuonti poistaa kaiken, mitä tiedosto lisäsi."
+        ]
+      },
+      {
+        "kind": "rawg",
+        "title": "Miten viet tiedot RAWGista",
+        "steps": [
+          "Jos RAWGin vientisivu antoi sinulle CSV-tiedoston, valitse se yllä painikkeella RAWG (.json, .csv).",
+          "Muuten avaa selaimessa rawg.io/api/users/YOUR-NAME/games?statuses=beaten&page_size=40 omalla RAWG-käyttäjänimelläsi ja tallenna sivu nimellä beaten.json.",
+          "Tee sama tiloille dropped, toplay (toivelistasi), playing ja owned, tallenna kukin tilansa nimellä ja valitse jokainen tiedosto. Raportti kertoo, jos listalla on vielä seuraava sivu tallennettavaksi.",
+          "Beaten tuodaan tilaan Läpäisty, Dropped tilaan Hylätty ja To play toivelistalle. RAWG ei tallenna peliaikaasi, joten tunteja ei tuoda."
+        ]
+      },
+      {
+        "kind": "infinite_backlog",
+        "title": "Miten viet tiedot Infinite Backlogista",
+        "steps": [
+          "Vie Infinite Backlogissa pelikokoelmasi CSV-tiedostoksi. Tiedoston nimi on esimerkiksi InfiniteBacklog_GameCollection_2025-12-20.csv.",
+          "Valitse tiedosto yllä painikkeella Infinite Backlog (.csv).",
+          "Completed ja Beaten tuodaan tilaan Läpäisty, Dropped tilaan Hylätty ja Continuous tilaan Loputon. Peliaika tuodaan tunteina ennen Mothia, ellei kauppa jo laske pelin aikaa.",
+          "Kerran kullekin alustalle listattu peli on Mothissa yksi peli, jolla on pidempi peliaika."
+        ]
+      },
+      {
+        "kind": "bottles",
+        "title": "Mitä Bottlesista tuodaan",
+        "steps": [
+          "Moth lukee Bottlesin omat tiedostot sen kansiosta (~/.local/share/bottles tai Flatpakissa ~/.var/app/com.usebottles.bottles/data/bottles): library.yml ja kunkin pullon bottle.yml.",
+          "Jokaisesta pullon ohjelmasta ja Bottlesin kirjaston pelistä tulee peli. Käynnistimet, asennusohjelmat ja Bottlesissa poistetut ohjelmat jätetään pois.",
+          "Bottlesin laskema peliaika tuodaan tunteina ennen Mothia, ellei kauppa jo laske pelin aikaa.",
+          "Jos Moth ei löydä kansiota, se pyytää Bottlesin library.yml-tiedostoa; sen vieressä olevat pullot luetaan myös."
+        ]
+      },
+      {
+        "kind": "faugus",
+        "title": "Mitä Faugus Launcherista tuodaan",
+        "steps": [
+          "Moth lukee Faugus Launcherin games.json-tiedoston (~/.local/share/faugus-launcher tai Flatpakin kansio polussa ~/.var/app/io.github.Faugus.faugus-launcher).",
+          "Jokaisesta pelistä tulee peli Mothiin, ja Faugusin laskema peliaika tuodaan tunteina ennen Mothia, ellei kauppa jo laske pelin aikaa. Käynnistimet, kuten Battle.net tai EA-sovellus, jätetään pois.",
+          "Jos Moth ei löydä games.json-tiedostoa, se pyytää tiedostoa."
+        ]
+      }
+    ]
+  },
+  "keeps": {
+    "head": {
+      "id": "keeps",
+      "title": "Mitä Moth säilyttää",
+      "description": "Ja miten kaiken voi poistaa."
+    },
+    "rows": [
+      {
+        "icon": "game-controller",
+        "title": "Pelisessiot",
+        "sub": "Peli, aloitusaika, pituus ja laite. Käytetään arvioihin, ehdotuksiin ja Tilastoihin."
+      },
+      {
+        "icon": "books",
+        "title": "Kirjasto ja peliaika",
+        "sub": "Haettu yhdistetyistä kaupoista. Moth ei koskaan näe maksutietoja, ja kauppojen kirjautumiset pysyvät tällä laitteella."
+      },
+      {
+        "icon": "cloud",
+        "title": "Synkronoitu kopio",
+        "sub": "Salattu, ja vain jos otat synkronoinnin käyttöön kohdassa Laitteet."
+      }
+    ],
+    "delete": {
+      "title": "Poista kaikki tiedot",
+      "sub": "Poistaa kaiken tältä laitteelta. Kauppatilit säilyvät.",
+      "cta": "Poista…"
+    },
+    "dialog": {
+      "title": "Poistetaanko kaikki tietosi?",
+      "body": "Tämä poistaa kaiken, mitä Moth säilyttää tällä laitteella: sessiot, listat, tuntikorjaukset, asetukset ja kauppakirjautumiset sekä Mothin käynnistämien Windows-pelien Proton-tiedostot. Pelitallennukset näissä Proton-prefixeissä siirretään kansioon turvavarmuuskopion viereen, niitä ei poisteta. Moth tallentaa ensin täyden varmuuskopion ja kertoo, missä molemmat ovat. Kauppatileihisi ei kosketa. Tätä ei voi kumota.",
+      "backup_link": "Lataa ensin varmuuskopio",
+      "confirm_label": "Kirjoita DELETE vahvistaaksesi",
+      "confirm_word": "DELETE",
+      "cancel": "Peruuta",
+      "go": "Poista kaikki"
+    }
+  },
+  "help": {
+    "head": {
+      "id": "help",
+      "title": "Ohje",
+      "description": "Kerro kehittäjälle, mikä meni rikki tai mitä toivoisit."
+    },
+    "rows": [
+      {
+        "id": "noticed",
+        "icon": "eye",
+        "label": "Mothin löytämät ongelmat",
+        "sub": "2 ongelmaa viimeisten 30 päivän aikana.",
+        "cta": "Avaa"
+      },
+      {
+        "id": "send",
+        "icon": "paper-plane-tilt",
+        "label": "Lähetä raportti",
+        "sub": "Lyhyt kuvaus, josta yksityiset tiedot on poistettu. Näet sen ennen lähettämistä.",
+        "cta": "Lähetä raportti"
+      },
+      {
+        "id": "feature",
+        "icon": "lightbulb",
+        "label": "Ehdota ominaisuutta",
+        "sub": "Avaa lyhyen lomakkeen GitHubissa.",
+        "cta": "Ehdota ominaisuutta"
+      },
+      {
+        "id": "shortcuts",
+        "icon": "keyboard",
+        "label": "Pikanäppäimet",
+        "sub": "Listaa jokaisen näppäimen ja painikkeen.",
+        "cta": "Avaa"
+      }
+    ],
+    "problems_line": "Moth tallensi 2 ongelmaa viimeisen 30 päivän aikana. Raportti sisältää ne.",
+    "keychain_note": null
+  },
+  "about": {
+    "head": {
+      "id": "about",
+      "title": "Tietoja",
+      "description": "Mikä koontiversio tämä on."
+    },
+    "headline": "Moth 0.1.0",
+    "installed_line": "Asennettu 14 Oct 2026. The first version of Moth.",
+    "whats_new_label": "Mitä uutta tässä versiossa",
+    "links": [
+      {
+        "id": "licence",
+        "label": "Lisenssi",
+        "url": "https://github.com/GetMoth/Moth/blob/main/LICENSE"
+      },
+      {
+        "id": "open_source",
+        "label": "Avoimen lähdekoodin lisenssit",
+        "url": "https://github.com/GetMoth/Moth/blob/main/THIRD_PARTY_NOTICES.md"
+      },
+      {
+        "id": "source",
+        "label": "Lähdekoodi",
+        "url": "https://github.com/GetMoth/Moth"
+      }
+    ],
+    "rows": [
+      {
+        "id": "version",
+        "label": "Versio",
+        "value": "0.1.0"
+      },
+      {
+        "id": "build",
+        "label": "Versio",
+        "value": "0123456"
+      },
+      {
+        "id": "built",
+        "label": "Rakennettu",
+        "value": "14 Oct 2026"
+      }
+    ],
+    "status": {
+      "kind": "up_to_date",
+      "text": "Ajan tasalla",
+      "tone": "good"
+    },
+    "command_label": "Päivityskomento",
+    "command": "moth-update",
+    "copy_cta": "Kopioi komento",
+    "copied": "Kopioitu. Liitä se päätteeseen ja käynnistä sitten Moth uudelleen.",
+    "rollback_label": "Palautus",
+    "rollback_command": "nix profile rollback"
+  },
+  "display": {
+    "reduce_motion": false,
+    "screen": "auto",
+    "theme": "night",
+    "text_scale": 1.0,
+    "high_contrast": false,
+    "show_covers": true,
+    "lit_by_play": true,
+    "effects": "auto",
+    "button_prompts": "auto"
+  },
+  "phone": false,
+  "computer_note": null
+}

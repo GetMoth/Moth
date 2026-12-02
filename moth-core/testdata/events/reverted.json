@@ -1,0 +1,1 @@
+{"id":{"device":"golden-pc","seq":1},"hlc":{"wall_ms":1764000000000,"counter":0,"device":"golden-pc"},"source":"user","precision":"measured","attribution":"exact","schema":1,"payload":{"data":{"target":{"device":"golden-pc","seq":1}},"kind":"reverted"}}

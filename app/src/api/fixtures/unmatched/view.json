@@ -1,0 +1,20 @@
+{
+  "items": [
+    {
+      "id": "/home/mira/Games/Heroic/Tunic",
+      "name": "Tunic",
+      "title": "Moth saw Tunic running for 2h 5m. Which game is it?",
+      "sub": "Found in /home/mira/Games/Heroic/Tunic",
+      "add_label": "Add",
+      "ignore_label": "Ignore"
+    },
+    {
+      "id": "/home/mira/Games/Itch/Unpacking",
+      "name": "Unpacking",
+      "title": "Moth saw Unpacking running for 35m. Which game is it?",
+      "sub": "Found in /home/mira/Games/Itch/Unpacking",
+      "add_label": "Add",
+      "ignore_label": "Ignore"
+    }
+  ]
+}

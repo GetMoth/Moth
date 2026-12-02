@@ -1,0 +1,66 @@
+import {
+  createContext,
+  useContext,
+  type CSSProperties,
+  type KeyboardEvent,
+  type PointerEvent,
+} from "react";
+
+export type PanelSize = "s" | "m" | "l";
+const SPAN: Record<PanelSize, number> = { s: 4, m: 6, l: 12 };
+
+export type Grid = {
+  order: (id: string) => number;
+  expanded: string | null;
+  toggle: (id: string) => void;
+  grab: (id: string, e: PointerEvent<HTMLElement>) => void;
+  nudge: (id: string, e: KeyboardEvent<HTMLElement>) => void;
+};
+
+export const GridContext = createContext<Grid | null>(null);
+
+export type PanelFrame = {
+  props: {
+    "data-panel": string;
+    "data-size": PanelSize;
+    "data-open": "true" | undefined;
+    style: CSSProperties;
+  };
+  open: boolean;
+  /** Opened to full width, so it shows the same detail as a bigger panel. */
+  more: boolean;
+  toggle: () => void;
+  handle: {
+    onPointerDown: (e: PointerEvent<HTMLElement>) => void;
+    onKeyDown: (e: KeyboardEvent<HTMLElement>) => void;
+  };
+};
+
+/** What a panel needs to sit in a PanelGrid; outside one it is a plain full-width block. */
+export function usePanel(id: string, fallback: PanelSize): PanelFrame | null {
+  const g = useContext(GridContext);
+  const phone = usePhone();
+  if (!g) return null;
+  const open = !phone && g.expanded === id;
+  return {
+    props: {
+      "data-panel": id,
+      "data-size": fallback,
+      "data-open": open ? "true" : undefined,
+      style: {
+        order: g.order(id),
+        "--span": open ? 12 : SPAN[fallback],
+      } as CSSProperties,
+    },
+    open,
+    more: open,
+    toggle: () => {
+      if (!phone) g.toggle(id);
+    },
+    handle: {
+      onPointerDown: (e) => g.grab(id, e),
+      onKeyDown: (e) => g.nudge(id, e),
+    },
+  };
+}
+import { usePhone } from "../shell/usePhonePlatform";

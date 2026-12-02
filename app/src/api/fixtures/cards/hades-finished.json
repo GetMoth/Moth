@@ -1,0 +1,876 @@
+{
+  "appid": "1145360",
+  "header": {
+    "appid": "1145360",
+    "name": "Hades",
+    "glow": {
+      "brightness": 0.62,
+      "saturate": 0.5,
+      "ring": "none",
+      "pool": 0.0,
+      "pull": 0.0,
+      "moths": []
+    },
+    "status": "finished",
+    "status_label": "Finished",
+    "status_icon": "flag-checkered",
+    "live": false,
+    "meta": "Supergiant Games · 2020",
+    "copies": {
+      "label": "2 copies · Steam, GOG",
+      "stores": [
+        "Steam",
+        "GOG"
+      ]
+    }
+  },
+  "actions": {
+    "play": {
+      "kind": "start",
+      "label": "Start session",
+      "icon": "play"
+    },
+    "status_options": [
+      {
+        "status": "playing",
+        "label": "Playing",
+        "icon": "play-circle",
+        "current": false,
+        "enabled": true
+      },
+      {
+        "status": "endless",
+        "label": "Endless",
+        "icon": "infinity",
+        "current": false,
+        "enabled": true
+      },
+      {
+        "status": "never",
+        "label": "Never played",
+        "icon": "circle-dashed",
+        "current": false,
+        "enabled": false
+      },
+      {
+        "status": "finished",
+        "label": "Finished",
+        "icon": "flag-checkered",
+        "current": true,
+        "enabled": true
+      },
+      {
+        "status": "aside",
+        "label": "Set aside",
+        "icon": "moon",
+        "current": false,
+        "enabled": true
+      },
+      {
+        "status": "dropped",
+        "label": "Dropped",
+        "icon": "x-circle",
+        "current": false,
+        "enabled": true
+      }
+    ],
+    "up_next": {
+      "on": false,
+      "position": null,
+      "label": "Queue",
+      "short_label": "Queue",
+      "long_label": "Add to queue"
+    },
+    "extra": {
+      "kind": "log_time",
+      "label": "Log missed play"
+    },
+    "finished_before_moth": false,
+    "hidden": false,
+    "hide_reason": null,
+    "is_wishlist": false,
+    "goal_before": null
+  },
+  "alerts": [],
+  "same_game": {
+    "label": "Same game as…",
+    "copies": [
+      {
+        "appid": "1145360",
+        "store": "Steam",
+        "unlink_label": "Not the same game"
+      },
+      {
+        "appid": "gog:1207658924",
+        "store": "GOG",
+        "unlink_label": "Not the same game"
+      }
+    ]
+  },
+  "tabs": [
+    {
+      "key": "overview",
+      "label": "Overview"
+    },
+    {
+      "key": "sessions",
+      "label": "Sessions"
+    },
+    {
+      "key": "achievements",
+      "label": "Achievements"
+    },
+    {
+      "key": "details",
+      "label": "Details"
+    }
+  ],
+  "overview": {
+    "stats": [
+      {
+        "label": "Played",
+        "value": "31.9h",
+        "tone": "plain"
+      },
+      {
+        "label": "Time left",
+        "value": "Done",
+        "tone": "plain"
+      },
+      {
+        "label": "Last played",
+        "value": "40d ago",
+        "tone": "plain"
+      }
+    ],
+    "bar": {
+      "segments": [
+        {
+          "label": "Steam",
+          "width": 0.22740814299900694,
+          "colour_key": "copy_0"
+        },
+        {
+          "label": "GOG",
+          "width": 0.08937437934458788,
+          "colour_key": "copy_1"
+        }
+      ],
+      "marks": [
+        {
+          "name": "Main story",
+          "hours_label": "22h",
+          "at": 0.21847070506454816,
+          "colour_key": "main"
+        },
+        {
+          "name": "With extras",
+          "hours_label": "48h",
+          "at": 0.4766633565044687,
+          "colour_key": "extras"
+        },
+        {
+          "name": "100%",
+          "hours_label": "95h",
+          "at": 0.9433962264150944,
+          "colour_key": "full"
+        }
+      ]
+    },
+    "sentence": [
+      {
+        "text": "23.8h",
+        "mono": true
+      },
+      {
+        "text": "–",
+        "mono": false
+      },
+      {
+        "text": "33.6h",
+        "mono": true
+      },
+      {
+        "text": " in total, from HowLongToBeat main story.",
+        "mono": false
+      }
+    ],
+    "plan": null,
+    "where_hours": {
+      "bar": [
+        {
+          "kind": "before_moth",
+          "logo": null,
+          "label": "Before Moth",
+          "hours_label": "9.4h",
+          "share_label": "29%",
+          "flex": 9.399999999999999,
+          "colour_key": "before_moth",
+          "role": null,
+          "icon": null,
+          "tag": null
+        },
+        {
+          "kind": "device",
+          "logo": "steam_deck",
+          "label": "Steam Deck",
+          "hours_label": "13h",
+          "share_label": "41%",
+          "flex": 13.0,
+          "colour_key": "steam_deck",
+          "role": null,
+          "icon": "game-controller",
+          "tag": null
+        },
+        {
+          "kind": "device",
+          "logo": "pc",
+          "label": "PC",
+          "hours_label": "9.5h",
+          "share_label": "30%",
+          "flex": 9.499999999999998,
+          "colour_key": "pc",
+          "role": null,
+          "icon": "desktop",
+          "tag": null
+        }
+      ],
+      "rows": [
+        {
+          "label": "Stores",
+          "parts": [
+            {
+              "kind": "store",
+              "logo": null,
+              "label": "Steam",
+              "hours_label": "22.9h",
+              "share_label": "72%",
+              "flex": 22.9,
+              "colour_key": "copy_0",
+              "role": "Main copy",
+              "icon": null,
+              "tag": null
+            },
+            {
+              "kind": "store",
+              "logo": null,
+              "label": "GOG",
+              "hours_label": "9h",
+              "share_label": "28%",
+              "flex": 9.0,
+              "colour_key": "copy_1",
+              "role": "Also played here",
+              "icon": null,
+              "tag": null
+            }
+          ]
+        },
+        {
+          "label": "Devices",
+          "parts": [
+            {
+              "kind": "device",
+              "logo": "pc",
+              "label": "PC",
+              "hours_label": "18.9h",
+              "share_label": "59%",
+              "flex": 18.9,
+              "colour_key": "pc",
+              "role": null,
+              "icon": "desktop",
+              "tag": null
+            },
+            {
+              "kind": "device",
+              "logo": "steam_deck",
+              "label": "Steam Deck",
+              "hours_label": "13h",
+              "share_label": "41%",
+              "flex": 13.0,
+              "colour_key": "steam_deck",
+              "role": null,
+              "icon": "game-controller",
+              "tag": null
+            }
+          ]
+        }
+      ],
+      "note": "Includes 9.4h from before Moth, from your Steam play time, counted as PC. Recorded sessions are split by the device each store reported."
+    },
+    "achievements": {
+      "earned": 49,
+      "total": 49,
+      "line": "49 / 49",
+      "percent": 100,
+      "latest": [],
+      "rarest": null,
+      "all": [],
+      "see_all_label": "See all 49",
+      "source": "Source: Steam"
+    },
+    "main_time": null,
+    "lengths": {
+      "parts": [
+        {
+          "key": "main",
+          "label": "Main story",
+          "hours_label": "22h"
+        },
+        {
+          "key": "extras",
+          "label": "main + extras",
+          "hours_label": "48h"
+        },
+        {
+          "key": "full",
+          "label": "100%",
+          "hours_label": "95h"
+        }
+      ],
+      "source": "Times from HowLongToBeat.",
+      "choice": {
+        "label": "Length that counts",
+        "selected": "main",
+        "used": "main",
+        "options": [
+          {
+            "key": "main",
+            "label": "Main story",
+            "hours_label": "22h"
+          },
+          {
+            "key": "extras",
+            "label": "Main + extras",
+            "hours_label": "48h"
+          },
+          {
+            "key": "complete",
+            "label": "Completionist",
+            "hours_label": "95h"
+          }
+        ],
+        "enabled": true,
+        "note": null
+      }
+    }
+  },
+  "sessions": {
+    "count": 12,
+    "count_label": "12 sessions",
+    "last_line": "Last played 40 days ago",
+    "months": [
+      {
+        "letter": "O",
+        "height": 0.0,
+        "tier": "empty",
+        "tip": "Oct · 0h"
+      },
+      {
+        "letter": "N",
+        "height": 0.0,
+        "tier": "empty",
+        "tip": "Nov · 0h"
+      },
+      {
+        "letter": "D",
+        "height": 0.0,
+        "tier": "empty",
+        "tip": "Dec · 0h"
+      },
+      {
+        "letter": "J",
+        "height": 0.0,
+        "tier": "empty",
+        "tip": "Jan · 0h"
+      },
+      {
+        "letter": "F",
+        "height": 0.0,
+        "tier": "empty",
+        "tip": "Feb · 0h"
+      },
+      {
+        "letter": "M",
+        "height": 0.0,
+        "tier": "empty",
+        "tip": "Mar · 0h"
+      },
+      {
+        "letter": "A",
+        "height": 0.0,
+        "tier": "empty",
+        "tip": "Apr · 0h"
+      },
+      {
+        "letter": "M",
+        "height": 0.0,
+        "tier": "empty",
+        "tip": "May · 0h"
+      },
+      {
+        "letter": "J",
+        "height": 46.0,
+        "tier": "other",
+        "tip": "Jun · 4.8h"
+      },
+      {
+        "letter": "J",
+        "height": 73.0,
+        "tier": "other",
+        "tip": "Jul · 7.5h"
+      },
+      {
+        "letter": "A",
+        "height": 100.0,
+        "tier": "top",
+        "tip": "Aug · 10.3h"
+      },
+      {
+        "letter": "S",
+        "height": 0.0,
+        "tier": "empty",
+        "tip": "Sep · 0h"
+      }
+    ],
+    "recent": [
+      {
+        "day_label": "Sat 15 Aug",
+        "time": "22:17",
+        "device": "Steam Deck",
+        "icon": "game-controller",
+        "length_label": "2h 45m"
+      },
+      {
+        "day_label": "Wed 12 Aug",
+        "time": "21:10",
+        "device": "PC",
+        "icon": "desktop",
+        "length_label": "2h 10m"
+      },
+      {
+        "day_label": "Sun 9 Aug",
+        "time": "20:03",
+        "device": "Steam Deck",
+        "icon": "game-controller",
+        "length_label": "1h 35m"
+      },
+      {
+        "day_label": "Thu 6 Aug",
+        "time": "22:56",
+        "device": "PC",
+        "icon": "desktop",
+        "length_label": "1h"
+      },
+      {
+        "day_label": "Mon 3 Aug",
+        "time": "21:49",
+        "device": "Steam Deck",
+        "icon": "game-controller",
+        "length_label": "2h 45m"
+      }
+    ],
+    "days": [
+      {
+        "day": "2026-08-15",
+        "day_label": "Sat 15 Aug",
+        "total_label": "2h 45m",
+        "sessions": [
+          {
+            "time": "22:17",
+            "device": "Steam Deck",
+            "logo": "steam_deck",
+            "icon": "game-controller",
+            "kind": "recorded",
+            "kind_label": "Recorded",
+            "length_label": "2h 45m",
+            "minutes": 165.0
+          }
+        ]
+      },
+      {
+        "day": "2026-08-12",
+        "day_label": "Wed 12 Aug",
+        "total_label": "2h 10m",
+        "sessions": [
+          {
+            "time": "21:10",
+            "device": "PC",
+            "logo": "pc",
+            "icon": "desktop",
+            "kind": "recorded",
+            "kind_label": "Recorded",
+            "length_label": "2h 10m",
+            "minutes": 130.0
+          }
+        ]
+      },
+      {
+        "day": "2026-08-09",
+        "day_label": "Sun 9 Aug",
+        "total_label": "1h 35m",
+        "sessions": [
+          {
+            "time": "20:03",
+            "device": "Steam Deck",
+            "logo": "steam_deck",
+            "icon": "game-controller",
+            "kind": "recorded",
+            "kind_label": "Recorded",
+            "length_label": "1h 35m",
+            "minutes": 95.0
+          }
+        ]
+      },
+      {
+        "day": "2026-08-06",
+        "day_label": "Thu 6 Aug",
+        "total_label": "1h",
+        "sessions": [
+          {
+            "time": "22:56",
+            "device": "PC",
+            "logo": "pc",
+            "icon": "desktop",
+            "kind": "recorded",
+            "kind_label": "Recorded",
+            "length_label": "1h",
+            "minutes": 60.0
+          }
+        ]
+      },
+      {
+        "day": "2026-08-03",
+        "day_label": "Mon 3 Aug",
+        "total_label": "2h 45m",
+        "sessions": [
+          {
+            "time": "21:49",
+            "device": "Steam Deck",
+            "logo": "steam_deck",
+            "icon": "game-controller",
+            "kind": "recorded",
+            "kind_label": "Recorded",
+            "length_label": "2h 45m",
+            "minutes": 165.0
+          }
+        ]
+      },
+      {
+        "day": "2026-07-12",
+        "day_label": "Sun 12 Jul",
+        "total_label": "2h 10m",
+        "sessions": [
+          {
+            "time": "20:42",
+            "device": "PC",
+            "logo": "pc",
+            "icon": "desktop",
+            "kind": "recorded",
+            "kind_label": "Recorded",
+            "length_label": "2h 10m",
+            "minutes": 130.0
+          }
+        ]
+      },
+      {
+        "day": "2026-07-09",
+        "day_label": "Thu 9 Jul",
+        "total_label": "1h 35m",
+        "sessions": [
+          {
+            "time": "22:35",
+            "device": "Steam Deck",
+            "logo": "steam_deck",
+            "icon": "game-controller",
+            "kind": "recorded",
+            "kind_label": "Recorded",
+            "length_label": "1h 35m",
+            "minutes": 95.0
+          }
+        ]
+      },
+      {
+        "day": "2026-07-06",
+        "day_label": "Mon 6 Jul",
+        "total_label": "1h",
+        "sessions": [
+          {
+            "time": "21:28",
+            "device": "PC",
+            "logo": "pc",
+            "icon": "desktop",
+            "kind": "recorded",
+            "kind_label": "Recorded",
+            "length_label": "1h",
+            "minutes": 60.0
+          }
+        ]
+      },
+      {
+        "day": "2026-07-03",
+        "day_label": "Fri 3 Jul",
+        "total_label": "2h 45m",
+        "sessions": [
+          {
+            "time": "20:21",
+            "device": "Steam Deck",
+            "logo": "steam_deck",
+            "icon": "game-controller",
+            "kind": "recorded",
+            "kind_label": "Recorded",
+            "length_label": "2h 45m",
+            "minutes": 165.0
+          }
+        ]
+      },
+      {
+        "day": "2026-06-09",
+        "day_label": "Tue 9 Jun",
+        "total_label": "2h 10m",
+        "sessions": [
+          {
+            "time": "22:14",
+            "device": "PC",
+            "logo": "pc",
+            "icon": "desktop",
+            "kind": "recorded",
+            "kind_label": "Recorded",
+            "length_label": "2h 10m",
+            "minutes": 130.0
+          }
+        ]
+      },
+      {
+        "day": "2026-06-06",
+        "day_label": "Sat 6 Jun",
+        "total_label": "1h 35m",
+        "sessions": [
+          {
+            "time": "21:07",
+            "device": "Steam Deck",
+            "logo": "steam_deck",
+            "icon": "game-controller",
+            "kind": "recorded",
+            "kind_label": "Recorded",
+            "length_label": "1h 35m",
+            "minutes": 95.0
+          }
+        ]
+      },
+      {
+        "day": "2026-06-03",
+        "day_label": "Wed 3 Jun",
+        "total_label": "1h",
+        "sessions": [
+          {
+            "time": "20:00",
+            "device": "PC",
+            "logo": "pc",
+            "icon": "desktop",
+            "kind": "recorded",
+            "kind_label": "Recorded",
+            "length_label": "1h",
+            "minutes": 60.0
+          }
+        ]
+      }
+    ],
+    "more_label": null,
+    "busiest_month": 10,
+    "earlier_label": "7 earlier sessions",
+    "fix": {
+      "modes": [
+        {
+          "id": "before",
+          "label": "Before Moth",
+          "note": "Hours played before Moth. They add to the game's total, not to any month or year."
+        },
+        {
+          "id": "session",
+          "label": "A missed session",
+          "note": "Play Moth didn't see. Counts like a recorded session."
+        }
+      ],
+      "value": 31.9,
+      "step": 0.5,
+      "can_step_down": true,
+      "has_adjustment": false,
+      "tracked_hours": 31.9,
+      "note": "Recorded by Moth. Fix it if the total is wrong.."
+    }
+  },
+  "achievements": {
+    "line": "49 of 49",
+    "percent_label": "100%",
+    "percent": 100,
+    "bands": [],
+    "rarest": "All unlocked",
+    "next_easiest": null,
+    "last": "Unlocked 41 days ago",
+    "source": "Source: Steam"
+  },
+  "details": {
+    "sections": {
+      "computer": {
+        "installed": true,
+        "summary": "Installed · GOG · Hades",
+        "store": "GOG",
+        "launcher": "GOG",
+        "folder": "Hades",
+        "size_label": null
+      },
+      "copies": {
+        "count_label": "2 copies",
+        "rows": [
+          {
+            "appid": "1145360",
+            "store": "Steam",
+            "hours": 22.9,
+            "hours_label": "22.9h",
+            "ownership": "digital",
+            "ownership_label": "Digital",
+            "ownership_icon": "download-simple",
+            "role_label": "Main copy"
+          },
+          {
+            "appid": "gog:1207658924",
+            "store": "GOG",
+            "hours": 9.0,
+            "hours_label": "9h",
+            "ownership": "digital",
+            "ownership_label": "Digital",
+            "ownership_icon": "download-simple",
+            "role_label": ""
+          }
+        ],
+        "options": [
+          {
+            "key": "digital",
+            "label": "Digital",
+            "icon": "download-simple"
+          },
+          {
+            "key": "physical",
+            "label": "Physical",
+            "icon": "disc"
+          },
+          {
+            "key": "game_pass",
+            "label": "Game Pass",
+            "icon": "xbox-logo"
+          },
+          {
+            "key": "ps_plus",
+            "label": "PS Plus",
+            "icon": "playstation-logo"
+          },
+          {
+            "key": "borrowed",
+            "label": "Borrowed",
+            "icon": "hand-arrow-down"
+          }
+        ],
+        "merged_line": "Moth counts these as one game, so their hours add up.",
+        "can_split": true,
+        "can_add_copy": true
+      },
+      "about": {
+        "source_label": null,
+        "rows": [
+          {
+            "label": "Developer",
+            "value": "Supergiant Games"
+          },
+          {
+            "label": "Released",
+            "value": "17 Sep 2020"
+          },
+          {
+            "label": "Genres",
+            "value": "Roguelike, Action"
+          },
+          {
+            "label": "Critics",
+            "value": "93 on IGDB"
+          }
+        ],
+        "empty_line": null,
+        "can_look_up": true
+      },
+      "in_moth": {
+        "cover_appid": "1145360",
+        "can_change_cover": true
+      }
+    },
+    "ownership": [
+      {
+        "key": "digital",
+        "label": "Digital",
+        "icon": "download-simple",
+        "on": true
+      },
+      {
+        "key": "physical",
+        "label": "Physical",
+        "icon": "disc",
+        "on": false
+      },
+      {
+        "key": "game_pass",
+        "label": "Game Pass",
+        "icon": "xbox-logo",
+        "on": false
+      },
+      {
+        "key": "ps_plus",
+        "label": "PS Plus",
+        "icon": "playstation-logo",
+        "on": false
+      },
+      {
+        "key": "borrowed",
+        "label": "Borrowed",
+        "icon": "hand-arrow-down",
+        "on": false
+      }
+    ],
+    "kind": {
+      "label": "Game",
+      "note": "Moth counts this as a game.",
+      "includes": null,
+      "actions": [
+        {
+          "label": "Not a game",
+          "choice": "not_game"
+        }
+      ]
+    },
+    "ownership_note": null,
+    "install_line": "Installed · GOG · Hades",
+    "wishlist_line": null,
+    "rows": [
+      {
+        "label": "Developer",
+        "value": "Supergiant Games"
+      },
+      {
+        "label": "Released",
+        "value": "17 Sep 2020"
+      },
+      {
+        "label": "Genres",
+        "value": "Roguelike, Action"
+      },
+      {
+        "label": "Critics",
+        "value": "93 on IGDB"
+      },
+      {
+        "label": "Latest update",
+        "value": "—"
+      }
+    ],
+    "source_line": "Times from HowLongToBeat."
+  },
+  "price": null
+}

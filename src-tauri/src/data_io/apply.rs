@@ -1,0 +1,569 @@
+use std::collections::{HashMap, HashSet};
+
+use anyhow::Result;
+use moth_core::data_io::{plan_import, read_import_table, ImportKind, ImportPlan, ImportRow, ImportStatus, ImportSummary, KnownGame, PlannedRow, Target};
+use moth_core::i18n::Lang;
+use moth_core::library_import::bottles::BottlesFiles;
+use rusqlite::Connection;
+
+use crate::imported_hours::{self, ImportedRow};
+use crate::{backup, repo};
+use crate::undo::UndoEntry;
+
+/// Local games and every connected store account's library (Steam, itch.io, Xbox): the same set the views show.
+pub(super) fn known_games(conn: &Connection) -> Result<Vec<KnownGame>> {
+    let mut games = conn
+        .prepare("SELECT appid, name, 0 FROM local_games")?
+        .query_map([], |r| Ok(KnownGame { appid: r.get(0)?, name: r.get(1)?, store_reports: false }))?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    let mut owned = conn.prepare("SELECT appid, name, CASE WHEN MAX(playtime_minutes) > 0 THEN 1 ELSE 0 END FROM owned_games WHERE store_account = ?1 GROUP BY appid")?;
+    for account in repo::current_shown_buckets(conn)? {
+        games.extend(owned.query_map([account], |r| Ok(KnownGame { appid: r.get(0)?, name: r.get(1)?, store_reports: r.get::<_, i64>(2)? == 1 }))?.collect::<rusqlite::Result<Vec<_>>>()?);
+    }
+    games.extend(repo::load_shared_only_games(conn)?.into_iter().map(|(appid, (name, minutes))| KnownGame { appid, name, store_reports: minutes > 0 }));
+    Ok(games)
+}
+
+struct Applied {
+    summary: ImportSummary,
+    undo: UndoEntry,
+}
+
+/// What an import wrote, kept so the undo can take it back.
+#[derive(Default)]
+struct Ledger {
+    created: Vec<String>,
+    written: Vec<String>,
+    replaced: Vec<ImportedRow>,
+}
+
+/// The state an import reads from and adds to while it runs.
+struct Run<'a> {
+    uuid: &'a str,
+    today: &'a str,
+    had: HashSet<String>,
+    created: HashSet<String>,
+    added: Vec<(String, String)>,
+    before_hours: HashMap<String, f64>,
+    hours_replaced: HashSet<String>,
+    summary: ImportSummary,
+    ledger: Ledger,
+}
+
+fn io_err(e: impl ToString) -> String {
+    e.to_string()
+}
+
+/// The game a row is about, creating it when it is new. Returns its appid and whether a store reports its hours.
+fn resolve_target(conn: &Connection, run: &mut Run, item: &PlannedRow) -> Result<(String, bool), String> {
+    match &item.target {
+        Target::Existing { appid, store_reports } => {
+            run.summary.matched_existing += 1;
+            Ok((appid.clone(), *store_reports))
+        }
+        Target::New => {
+            let appid = crate::commands::resolve_or_create_appid(conn, &item.name, None)?;
+            if !run.had.contains(&appid) && run.created.insert(appid.clone()) {
+                run.ledger.created.push(appid.clone());
+                run.added.push((appid.clone(), item.name.clone()));
+            }
+            run.summary.added_games += 1;
+            Ok((appid, false))
+        }
+    }
+}
+
+/// Stores a row's hours as pre-Moth hours, unless the store already reports the game's.
+fn write_hours(conn: &Connection, run: &mut Run, appid: &str, item: &PlannedRow, store_reports: bool) -> Result<(), String> {
+    let Some(hours) = item.hours.filter(|h| *h > 0.0) else { return Ok(()) };
+    if store_reports {
+        run.summary.hours_kept_from_store += 1;
+        return Ok(());
+    }
+    let row = |hours: f64| ImportedRow { appid: appid.to_string(), hours, source: "csv".into(), imported_at: run.today.into() };
+    let old = run.before_hours.get(appid).map(|old| row(*old));
+    if old.as_ref().is_some_and(|o| o.hours != hours) && run.hours_replaced.insert(appid.to_string()) {
+        run.summary.hours_replaced += 1;
+    }
+    imported_hours::upsert(conn, run.uuid, &row(hours)).map_err(io_err)?;
+    run.ledger.replaced.extend(old);
+    run.ledger.written.push(appid.to_string());
+    run.summary.hours_imported += hours;
+    Ok(())
+}
+
+/// Writes a plan: new games, pre-Moth hours (store-reported games keep the store's), and the
+/// Finished / Dropped / Wishlist statuses a file carried.
+fn apply_plan(conn: &Connection, plan: &ImportPlan, today: &str) -> Result<Applied, String> {
+    let uuid = repo::current_user(conn).map_err(io_err)?;
+    let mut run = Run {
+        uuid: &uuid,
+        today,
+        had: repo::load_local_games(conn).map_err(io_err)?.into_keys().collect(),
+        created: HashSet::new(),
+        added: Vec::new(),
+        before_hours: imported_hours::load_by_appid(conn, &uuid).map_err(io_err)?,
+        hours_replaced: HashSet::new(),
+        summary: ImportSummary { kind: Some(ImportKind::Csv), duplicates: plan.duplicates, ..Default::default() },
+        ledger: Ledger::default(),
+    };
+    let prefs_before = repo::load_prefs(conn, &uuid).map_err(io_err)?;
+    let mut prefs = prefs_before.clone();
+    let mut wished: HashSet<String> = prefs.wishlist.iter().cloned().collect();
+    for item in &plan.items {
+        let (appid, store_reports) = resolve_target(conn, &mut run, item)?;
+        write_hours(conn, &mut run, &appid, item, store_reports)?;
+        apply_status(&mut prefs, &mut wished, &appid, item.status, matches!(item.target, Target::New), today);
+    }
+    run.summary.hours_imported = moth_core::numeric::round(run.summary.hours_imported, 2);
+    let before: Vec<(String, String)> = known_games(conn).map_err(io_err)?.into_iter().filter(|g| !run.created.contains(&g.appid)).map(|g| (g.appid, g.name)).collect();
+    run.summary.maybe_same = moth_core::same_guess::guess_same(&run.added, &before);
+    let undo = finish(conn, &uuid, (prefs_before, prefs), run.ledger)?;
+    Ok(Applied { summary: run.summary, undo })
+}
+
+/// Saves the changed preferences and builds the one undo for the whole import.
+fn finish(conn: &Connection, uuid: &str, (before, after): (crate::prefs::Prefs, crate::prefs::Prefs), ledger: Ledger) -> Result<UndoEntry, String> {
+    let changed = serde_json::to_value(&before).ok() != serde_json::to_value(&after).ok();
+    if changed {
+        repo::save_prefs(conn, uuid, &after).map_err(io_err)?;
+    }
+    Ok(UndoEntry::Many(vec![
+        UndoEntry::Import { session_ids: vec![], local_games: ledger.created },
+        UndoEntry::ImportedHours { uuid: uuid.to_string(), written: ledger.written, before: ledger.replaced },
+        UndoEntry::Prefs { uuid: uuid.to_string(), before: Box::new(before), after: Box::new(after) },
+    ]))
+}
+
+/// A file's status only fills in what you haven't set: it never overrides a choice you made.
+fn apply_status(prefs: &mut crate::prefs::Prefs, wished: &mut HashSet<String>, appid: &str, status: Option<ImportStatus>, is_new: bool, today: &str) {
+    match status {
+        Some(ImportStatus::Finished) => {
+            if !prefs.completed.contains_key(appid) {
+                prefs.completed.insert(appid.to_string(), today.to_string());
+                if !prefs.finished_before_moth.iter().any(|a| a == appid) {
+                    prefs.finished_before_moth.push(appid.to_string());
+                }
+            }
+        }
+        Some(ImportStatus::Dropped) => {
+            prefs.dropped.entry(appid.to_string()).or_insert_with(|| today.to_string());
+        }
+        Some(ImportStatus::Aside) => {
+            if !prefs.completed.contains_key(appid) && !prefs.dropped.contains_key(appid) {
+                prefs.set_aside.entry(appid.to_string()).or_insert_with(|| today.to_string());
+            }
+        }
+        Some(ImportStatus::Endless) => {
+            if !prefs.completed.contains_key(appid) && !prefs.dropped.contains_key(appid) && !prefs.endless.iter().any(|a| a == appid) {
+                prefs.endless.push(appid.to_string());
+            }
+        }
+        Some(ImportStatus::Wishlist) if is_new && wished.insert(appid.to_string()) => {
+            prefs.wishlist.push(appid.to_string());
+            prefs.wishlist_added.entry(appid.to_string()).or_insert_with(|| today.to_string());
+        }
+        _ => {}
+    }
+}
+
+/// A spreadsheet's rows as pre-Moth hours, also answering the rows held back because their name fits
+/// several games.
+fn import_rows_held(conn: &mut Connection, rows: &[ImportRow], today: &str) -> Result<(ImportSummary, UndoEntry, Vec<moth_core::data_io::SkippedRow>), String> {
+    crate::db::write_msg(conn, |conn| {
+        let known = known_games(conn).map_err(|e| e.to_string())?;
+        let first = plan_import(rows, &known, &HashMap::new());
+        let settled = crate::choice_csv::settled(conn, &first.held).map_err(io_err)?;
+        let plan = if settled.is_empty() { first } else { plan_import(rows, &known, &settled) };
+        crate::choice_csv::ask(conn, &plan.held).map_err(io_err)?;
+        let held: Vec<_> = plan
+            .held
+            .iter()
+            .map(|h| moth_core::data_io::SkippedRow { line: h.line as u32, name: h.row.name.clone(), reason: "This name fits more than one game you own, so its hours were not added. Answer the question, then import the file again.".into() })
+            .collect();
+        let applied = apply_plan(conn, &plan, today)?;
+        Ok((ImportSummary { rows_read: rows.len() as u32, ..applied.summary }, applied.undo, held))
+    })
+}
+
+/// An older Library file's `hours` already include what Moth recorded, so a game that has recorded
+/// sessions keeps them and takes no hours from the file.
+fn drop_hours_already_recorded(conn: &Connection, parsed: &mut moth_core::data_io::ParsedImport) -> Result<(), String> {
+    let recorded: HashSet<String> = repo::load_sessions(conn).map_err(io_err)?.into_iter().map(|s| s.appid).collect();
+    let mut by_name: HashMap<String, bool> = HashMap::new();
+    for g in known_games(conn).map_err(io_err)? {
+        *by_name.entry(moth_core::data_io::name_key(&g.name)).or_default() |= recorded.contains(&g.appid);
+    }
+    for row in parsed.rows.iter_mut().filter(|r| r.hours.is_some() && by_name.get(&moth_core::data_io::name_key(&r.name)).copied().unwrap_or(false)) {
+        parsed.skipped.push(moth_core::data_io::SkippedRow {
+            line: row.line as u32,
+            name: row.name.clone(),
+            reason: "This file's hours already include the time Moth recorded for this game, so they were not added again.".into(),
+        });
+        row.hours = None;
+    }
+    Ok(())
+}
+
+pub fn import_csv_text(conn: &mut Connection, text: &str, today: &str) -> Result<(ImportSummary, UndoEntry), String> {
+    let mut parsed = read_import_table(text)?;
+    if parsed.hours_are_totals {
+        drop_hours_already_recorded(conn, &mut parsed)?;
+    }
+    let rows_read = (parsed.rows.len() + parsed.skipped.iter().filter(|s| s.reason.starts_with("No game name")).count()) as u32;
+    let (summary, undo, held) = import_rows_held(conn, &parsed.rows, today)?;
+    parsed.skipped.extend(held);
+    let mut conflicts = parsed.notes;
+    conflicts.extend(summary.conflicts.iter().cloned());
+    Ok((ImportSummary { rows_read, skipped: backup::cap_skipped(parsed.skipped), conflicts, ..summary }, undo))
+}
+
+/// Rows another program's file gave, through the spreadsheet path: name match, `local:` games,
+/// store hours kept, one undo. The file's own notes go to the report with the conflicts.
+fn import_parsed(conn: &mut Connection, kind: ImportKind, parsed: moth_core::data_io::ParsedImport, today: &str) -> Result<(ImportSummary, UndoEntry), String> {
+    let kept: HashSet<usize> = parsed.rows.iter().map(|r| r.line).filter(|&l| l > 0).collect();
+    let rows_read = (parsed.rows.len() + parsed.skipped.iter().filter(|s| s.line == 0 || !kept.contains(&(s.line as usize))).count()) as u32;
+    let (summary, undo, held) = import_rows_held(conn, &parsed.rows, today)?;
+    let mut skipped = parsed.skipped;
+    skipped.extend(held);
+    let mut conflicts = parsed.notes;
+    conflicts.extend(summary.conflicts.iter().cloned());
+    Ok((ImportSummary { kind: Some(kind), rows_read, skipped: backup::cap_skipped(skipped), conflicts, ..summary }, undo))
+}
+
+pub fn import_text(conn: &mut Connection, kind: ImportKind, text: &str, today: &str) -> Result<(ImportSummary, UndoEntry), String> {
+    import_named(conn, ImportFile { kind, lang: Lang::English, name: "", text }, today)
+}
+
+/// A file to import: what it is, the language its messages are worded in, its name and its text.
+pub struct ImportFile<'a> {
+    pub kind: ImportKind,
+    pub lang: Lang,
+    pub name: &'a str,
+    pub text: &'a str,
+}
+
+pub fn import_named(conn: &mut Connection, file: ImportFile, today: &str) -> Result<(ImportSummary, UndoEntry), String> {
+    let ImportFile { kind, lang, name, text } = file;
+    match kind {
+        ImportKind::Csv => import_csv_text(conn, text, today),
+        ImportKind::Playnite => import_parsed(conn, kind, moth_core::playnite::parse(text)?, today),
+        ImportKind::Rawg => import_parsed(conn, kind, moth_core::library_import::rawg::parse(lang, name, text)?, today),
+        ImportKind::InfiniteBacklog => import_parsed(conn, kind, moth_core::library_import::infinite_backlog::parse(lang, text)?, today),
+        ImportKind::Bottles => import_bottles(conn, lang, &crate::launcher_imports::single_bottles_file(text.to_string(), String::new()), today),
+        ImportKind::Faugus => import_parsed(conn, kind, moth_core::library_import::faugus::parse(lang, text)?, today),
+        ImportKind::MothJson => {
+            let doc = backup::parse(text).map_err(|e| e.to_string())?;
+            crate::db::write_msg(conn, |conn| backup::restore(conn, &doc, today).map_err(|e| e.to_string()))
+        }
+    }
+}
+
+/// Bottles' Library, bottles and play time as import rows.
+pub fn import_bottles(conn: &mut Connection, lang: Lang, files: &BottlesFiles, today: &str) -> Result<(ImportSummary, UndoEntry), String> {
+    import_parsed(conn, ImportKind::Bottles, moth_core::library_import::bottles::parse(lang, files)?, today)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::views;
+    use moth_core::data_copy::import_report;
+    use crate::data_io::test_support::*;
+
+    #[test]
+    fn a_finished_status_in_a_file_is_finished_before_moth_and_never_overrides_a_set_date() {
+        use super::*;
+        let mut prefs = crate::prefs::Prefs::default();
+        let mut wished = HashSet::new();
+        apply_status(&mut prefs, &mut wished, "1", Some(ImportStatus::Finished), false, "2026-10-29");
+        assert_eq!((prefs.completed["1"].as_str(), prefs.finished_before_moth.clone()), ("2026-10-29", vec!["1".to_string()]));
+        prefs.completed.insert("2".into(), "2026-01-01".into());
+        apply_status(&mut prefs, &mut wished, "2", Some(ImportStatus::Finished), false, "2026-10-29");
+        assert_eq!(prefs.completed["2"], "2026-01-01");
+        assert!(!prefs.finished_before_moth.contains(&"2".to_string()));
+    }
+
+    #[test]
+    fn a_long_skipped_list_is_cut_to_the_conflict_cap() {
+        let rows: Vec<_> = (0..45).map(|i| moth_core::data_io::SkippedRow { line: i, name: String::new(), reason: "x".into() }).collect();
+        assert_eq!(backup::cap_skipped(rows).len(), 20);
+    }
+
+    #[test]
+    fn csv_hours_become_pre_moth_hours_not_sessions_and_count_in_totals() {
+        let mut conn = db();
+        let csv = "Title,Hours,Status\nCeleste,12.5,Completed\nHades,3,Dropped\nWish,,Wishlist\n,4,\n";
+        let (s, _) = import_csv_text(&mut conn, csv, today()).unwrap();
+        assert_eq!((s.added_games, s.matched_existing, s.hours_imported, s.rows_read), (3, 0, 15.5, 4));
+        assert_eq!(s.skipped.len(), 1);
+        assert!(repo::load_sessions(&conn).unwrap().is_empty());
+        let totals = played(&conn);
+        assert_eq!((totals["local:celeste"], totals["local:hades"]), (12.5, 3.0));
+        let user = repo::current_user(&conn).unwrap();
+        let prefs = repo::load_prefs(&conn, &user).unwrap();
+        assert!(prefs.completed.contains_key("local:celeste") && prefs.dropped.contains_key("local:hades") && prefs.wishlist == vec!["local:wish"]);
+    }
+
+    #[test]
+    fn a_name_that_fits_two_local_games_is_held_asked_about_and_added_after_the_answer() {
+        let mut conn = db();
+        conn.execute("INSERT INTO local_games (appid, name) VALUES ('local:a', 'Hades'), ('local:b', 'HADES')", []).unwrap();
+        let (s, _) = import_csv_text(&mut conn, "Name,Hours\nHades,4\n", today()).unwrap();
+        assert_eq!((s.matched_existing, s.added_games, s.hours_imported, s.skipped.len()), (0, 0, 0.0, 1));
+        assert_eq!(crate::choice_questions::pending(&conn).unwrap().items.len(), 1);
+        let answered = crate::choice_questions::answer(&conn, "csv_match:hades", "local:b", None).unwrap();
+        crate::choice_apply::apply(&conn, &answered).unwrap();
+        let (s, _) = import_csv_text(&mut conn, "Name,Hours\nHades,4\n", today()).unwrap();
+        assert_eq!((s.matched_existing, s.hours_imported), (1, 4.0));
+        assert_eq!(played(&conn)["local:b"], 4.0);
+        assert!(crate::choice_questions::pending(&conn).unwrap().items.is_empty());
+    }
+
+    #[test]
+    fn a_reimport_replaces_the_number_instead_of_adding_it() {
+        let mut conn = db();
+        import_csv_text(&mut conn, "Name,Hours\nCeleste,5\n", today()).unwrap();
+        let (s, _) = import_csv_text(&mut conn, "Name,Hours\nceleste,8\n", today()).unwrap();
+        assert_eq!((s.added_games, s.matched_existing), (0, 1));
+        assert_eq!(played(&conn)["local:celeste"], 8.0);
+    }
+
+    #[test]
+    fn a_csv_past_the_game_cap_imports_the_first_ones_and_the_report_says_so() {
+        let mut conn = db();
+        let max = moth_core::playnite::MAX_GAMES;
+        let csv = format!("Name,Hours\n{}", "Hades,2\n".repeat(max + 1));
+        let (s, _) = import_csv_text(&mut conn, &csv, today()).unwrap();
+        assert_eq!((s.rows_read, s.added_games, s.duplicates), (max as u32, 1, max as u32 - 1));
+        assert_eq!(import_report(Lang::English, &s).conflicts, [format!("Moth imported the first {max} games; this file lists {}.", max + 1)]);
+        let (full, _) = import_csv_text(&mut conn, &format!("Name,Hours\n{}", "Celeste,2\n".repeat(max)), today()).unwrap();
+        assert_eq!((full.rows_read, full.added_games, full.duplicates), (max as u32, 1, max as u32 - 1));
+        assert!(full.conflicts.is_empty(), "{:?}", full.conflicts);
+    }
+
+    #[test]
+    fn the_report_counts_games_whose_earlier_imported_hours_were_replaced() {
+        let mut conn = db();
+        let (first, _) = import_csv_text(&mut conn, "Name,Hours\nCeleste,5\nHades,3\nTunic,2\n", today()).unwrap();
+        assert_eq!(first.hours_replaced, 0, "nothing was imported before");
+        let (s, _) = import_csv_text(&mut conn, "Name,Hours\nCeleste,8\nHades,3\nTunic,\nInscryption,4\n", today()).unwrap();
+        assert_eq!((s.hours_replaced, s.matched_existing, s.added_games), (1, 3, 1), "only Celeste's hours changed");
+        assert!(import_report(Lang::English, &s).note.starts_with("Hours you imported earlier for 1 game were replaced."));
+        let (same, _) = import_csv_text(&mut conn, "Name,Hours\nCeleste,8\n", today()).unwrap();
+        assert_eq!(same.hours_replaced, 0, "the same number again replaces nothing");
+        assert!(import_report(Lang::English, &same).note.starts_with("Nothing you had was changed."));
+    }
+
+    #[test]
+    fn only_the_current_store_accounts_games_are_matched() {
+        let mut conn = db();
+        let mut owned = std::collections::HashMap::new();
+        owned.insert("570".to_string(), repo::OwnedGame { name: "Dota 2".into(), playtime_minutes: 600, installed: None });
+        repo::replace_owned_games(&conn, "76561198999999999", &owned).unwrap();
+        repo::current_user(&conn).unwrap();
+        conn.execute("INSERT INTO linked_accounts (uuid, platform, external_id) SELECT uuid, 'steam', '76561198000000000' FROM profiles", []).unwrap();
+        let names: Vec<String> = known_games(&conn).unwrap().into_iter().map(|g| g.name).collect();
+        assert!(!names.contains(&"Dota 2".to_string()), "{names:?}");
+        let (s, _) = import_csv_text(&mut conn, "Game,Hours\nDota 2,200\n", today()).unwrap();
+        assert_eq!((s.matched_existing, s.added_games), (0, 1));
+    }
+
+    #[test]
+    fn a_csv_row_matches_a_game_from_a_connected_itch_or_xbox_account() {
+        let mut conn = db();
+        for (account, appid, name, minutes) in [("itch:4242", "itch:1", "Celeste Classic", 0), ("xbox:2533", "xbox:1001", "Halo Infinite", 600), ("itch:other", "itch:2", "Unlinked Game", 0)] {
+            let games = [(appid.to_string(), repo::OwnedGame { name: name.into(), playtime_minutes: minutes, installed: None })].into();
+            repo::replace_owned_games(&conn, account, &games).unwrap();
+        }
+        crate::key_connector::link_account(&conn, moth_core::stores::Store::Itch, "4242").unwrap();
+        crate::key_connector::link_account(&conn, moth_core::stores::Store::Xbox, "2533").unwrap();
+        let known: Vec<(String, bool)> = known_games(&conn).unwrap().into_iter().map(|g| (g.appid, g.store_reports)).collect();
+        assert!(known.contains(&("itch:1".to_string(), false)) && known.contains(&("xbox:1001".to_string(), true)), "{known:?}");
+        assert!(!known.iter().any(|(a, _)| a == "itch:2"));
+        let (s, _) = import_csv_text(&mut conn, "Game,Hours\nHalo Infinite,200\nCeleste Classic,3\n", today()).unwrap();
+        assert_eq!((s.matched_existing, s.added_games, s.hours_kept_from_store), (2, 0, 1));
+    }
+
+    #[test]
+    fn a_gog_or_epic_only_library_is_known_to_the_import() {
+        let conn = db();
+        let games = [("gog:1".to_string(), repo::OwnedGame { name: "Witcher".into(), playtime_minutes: 60, installed: None })].into();
+        repo::replace_owned_games(&conn, repo::CLOUD_BUCKET, &games).unwrap();
+        let known: Vec<String> = known_games(&conn).unwrap().into_iter().map(|g| g.appid).collect();
+        assert!(known.contains(&"gog:1".to_string()), "{known:?}");
+    }
+
+    #[test]
+    fn store_hours_win_over_imported_hours_for_a_reported_game() {
+        let mut conn = db();
+        let mut owned = std::collections::HashMap::new();
+        owned.insert("570".to_string(), repo::OwnedGame { name: "Dota 2".into(), playtime_minutes: 600, installed: None });
+        owned.insert("620".to_string(), repo::OwnedGame { name: "Portal 2".into(), playtime_minutes: 0, installed: None });
+        repo::replace_owned_games(&conn, "76561198000000000", &owned).unwrap();
+        repo::current_user(&conn).unwrap();
+        conn.execute("INSERT INTO linked_accounts (uuid, platform, external_id) SELECT uuid, 'steam', '76561198000000000' FROM profiles", []).unwrap();
+        let (s, _) = import_csv_text(&mut conn, "Game,Hours\nDota 2,200\nPortal 2,7\n", today()).unwrap();
+        assert_eq!((s.matched_existing, s.hours_kept_from_store, s.hours_imported), (2, 1, 7.0));
+        let totals = {
+            let user = repo::current_user(&conn).unwrap();
+            let prefs = repo::load_prefs(&conn, &user).unwrap();
+            let dir = std::env::temp_dir().join(format!("moth-dataio-store-{}", std::process::id()));
+            std::fs::create_dir_all(&dir).unwrap();
+            let cards = views::compute_games(&conn, &dir, Some("76561198000000000"), &[], &prefs).unwrap();
+            std::fs::remove_dir_all(&dir).ok();
+            cards.into_iter().map(|c| (c.appid, c.played_hours)).collect::<std::collections::HashMap<_, _>>()
+        };
+        assert_eq!((totals["570"], totals["620"]), (10.0, 7.0));
+    }
+
+    #[test]
+    fn undo_removes_the_whole_csv_import() {
+        let mut conn = db();
+        import_csv_text(&mut conn, "Name,Hours\nCeleste,5\n", today()).unwrap();
+        let (_, undo) = import_csv_text(&mut conn, "Name,Hours,Status\nCeleste,9,Completed\nHades,3,\n", today()).unwrap();
+        crate::undo::apply(&mut conn, undo).unwrap();
+        let totals = played(&conn);
+        assert_eq!(totals.len(), 1);
+        assert_eq!(totals["local:celeste"], 5.0);
+        let user = repo::current_user(&conn).unwrap();
+        assert!(repo::load_prefs(&conn, &user).unwrap().completed.is_empty());
+    }
+
+    #[test]
+    fn a_playnite_export_adds_games_hours_and_statuses_and_undoes_as_one() {
+        let mut conn = db();
+        let text = r#"[{"Name":"Hades","Playtime":7200,"CompletionStatus":"Completed"},{"Name":"Tunic","Playtime":3600,"CompletionStatus":"On Hold"}]"#;
+        let (summary, undo) = import_text(&mut conn, ImportKind::Playnite, text, today()).unwrap();
+        assert_eq!((summary.kind, summary.added_games, summary.hours_imported), (Some(ImportKind::Playnite), 2, 3.0));
+        let user = repo::current_user(&conn).unwrap();
+        let prefs = repo::load_prefs(&conn, &user).unwrap();
+        assert!(prefs.completed.contains_key("local:hades"));
+        assert!(prefs.set_aside.contains_key("local:tunic"));
+        crate::undo::apply(&mut conn, undo).unwrap();
+        assert!(played(&conn).is_empty());
+        assert!(repo::load_prefs(&conn, &user).unwrap().set_aside.is_empty());
+    }
+
+    #[test]
+    fn a_rawg_page_adds_games_with_statuses_matches_known_ones_and_notes_the_next_page() {
+        let mut conn = db();
+        import_csv_text(&mut conn, "Name,Hours\nPortal 2,12\n", today()).unwrap();
+        let text = r#"{"count": 90, "next": "https://rawg.io/api/users/mira/games?page=2", "results": [
+            {"name": "Hades", "playtime": 30, "user_game": {"status": "beaten"}},
+            {"name": "Portal 2", "user_game": {"status": "dropped"}},
+            {"name": "Hollow Knight: Silksong", "user_game": {"status": "toplay"}}]}"#;
+        let file = ImportFile { kind: ImportKind::Rawg, lang: Lang::English, name: "mira.json", text };
+        let (summary, undo) = import_named(&mut conn, file, today()).unwrap();
+        assert_eq!((summary.kind, summary.added_games, summary.matched_existing, summary.hours_imported), (Some(ImportKind::Rawg), 2, 1, 0.0));
+        assert!(summary.conflicts[0].contains("page=2"), "{:?}", summary.conflicts);
+        let user = repo::current_user(&conn).unwrap();
+        let prefs = repo::load_prefs(&conn, &user).unwrap();
+        assert!(prefs.completed.contains_key("local:hades") && prefs.dropped.contains_key("local:portal-2"));
+        assert!(prefs.wishlist.iter().any(|a| a == "local:hollow-knight-silksong"));
+        crate::undo::apply(&mut conn, undo).unwrap();
+        let prefs = repo::load_prefs(&conn, &user).unwrap();
+        assert!(prefs.completed.is_empty() && prefs.dropped.is_empty() && prefs.wishlist.is_empty());
+    }
+
+    #[test]
+    fn an_infinite_backlog_export_adds_one_game_per_name_with_minutes_as_hours_and_endless() {
+        let mut conn = db();
+        let text = "Game name,Platform,Playtime,Completion\nHades,Windows PC,2730,Completed\nHades,Nintendo Switch,600,Completed\nDestiny 2,Windows PC,12000,Continuous\n";
+        let file = ImportFile { kind: ImportKind::InfiniteBacklog, lang: Lang::English, name: "InfiniteBacklog_GameCollection_2025-12-20.csv", text };
+        let (summary, undo) = import_named(&mut conn, file, today()).unwrap();
+        assert_eq!((summary.kind, summary.rows_read, summary.added_games, summary.duplicates, summary.hours_imported), (Some(ImportKind::InfiniteBacklog), 3, 2, 1, 245.5));
+        let user = repo::current_user(&conn).unwrap();
+        let prefs = repo::load_prefs(&conn, &user).unwrap();
+        assert!(prefs.completed.contains_key("local:hades") && prefs.endless == ["local:destiny-2"]);
+        crate::undo::apply(&mut conn, undo).unwrap();
+        assert!(played(&conn).is_empty() && repo::load_prefs(&conn, &user).unwrap().endless.is_empty());
+    }
+
+    #[test]
+    fn a_kept_row_with_a_note_about_its_hours_is_read_once() {
+        let mut conn = db();
+        let text = "Game name,Playtime\nHades,lots\n,5\nCeleste,60\n";
+        let file = ImportFile { kind: ImportKind::InfiniteBacklog, lang: Lang::English, name: "c.csv", text };
+        let (summary, _) = import_named(&mut conn, file, today()).unwrap();
+        assert_eq!((summary.rows_read, summary.added_games, summary.skipped.len()), (3, 2, 2));
+    }
+
+    #[test]
+    fn bottles_programs_come_in_with_bottles_play_time_and_launchers_are_skipped_by_name() {
+        use moth_core::library_import::bottles::{BottleFile, PlayTotal};
+        let mut conn = db();
+        let bottle = "External_Programs:\n    a:\n        executable: Hades.exe\n        id: a\n        name: Hades\n    b:\n        executable: Battle.net.exe\n        id: b\n        name: Battle.net\nName: Games\n";
+        let files = BottlesFiles { bottles: vec![BottleFile { folder: "Games".into(), text: bottle.into() }], play: vec![PlayTotal { bottle: "Games".into(), program: "Hades".into(), seconds: 5400.0 }], ..BottlesFiles::default() };
+        let (summary, undo) = import_bottles(&mut conn, Lang::English, &files, today()).unwrap();
+        assert_eq!((summary.kind, summary.added_games, summary.hours_imported), (Some(ImportKind::Bottles), 1, 1.5));
+        assert_eq!(import_report(Lang::English, &summary).skipped, ["Battle.net: A launcher or installer, not a game."]);
+        crate::undo::apply(&mut conn, undo).unwrap();
+        assert!(played(&conn).is_empty());
+    }
+
+    #[test]
+    fn a_bottle_too_large_to_read_is_one_report_line_and_the_other_bottles_import() {
+        let base = std::env::temp_dir().join(format!("moth-bottles-report-{}", uuid::Uuid::new_v4()));
+        for (folder, text) in [("Games", "External_Programs:\n    a:\n        id: a\n        name: Hades\nName: Games\n".to_string()), ("Huge", format!("Name: Huge\n#{}\n", "x".repeat(2 * 1024 * 1024)))] {
+            std::fs::create_dir_all(base.join("bottles").join(folder)).unwrap();
+            std::fs::write(base.join("bottles").join(folder).join("bottle.yml"), text).unwrap();
+        }
+        let files = crate::launcher_imports::read_bottles_folder(&base).unwrap();
+        let mut conn = db();
+        let (summary, _) = import_bottles(&mut conn, Lang::English, &files, today()).unwrap();
+        assert_eq!(summary.added_games, 1);
+        assert_eq!(import_report(Lang::English, &summary).skipped, ["Huge: This bottle's bottle.yml is too large to read."]);
+        std::fs::remove_dir_all(&base).ok();
+    }
+
+    #[test]
+    fn faugus_games_come_in_with_their_seconds_as_hours_and_a_known_name_is_matched() {
+        let mut conn = db();
+        import_csv_text(&mut conn, "Name,Hours\nHades,10\n", today()).unwrap();
+        let text = r#"[{"title":"Hades","path":"/g/Hades.exe","playtime":7200},{"title":"Tunic","path":"/g/Tunic.exe","playtime":5400},{"title":"EA app","path":"/p/drive_c/Program Files/Electronic Arts/EA Desktop/EA Desktop/EALauncher.exe"}]"#;
+        let file = ImportFile { kind: ImportKind::Faugus, lang: Lang::English, name: "games.json", text };
+        let (summary, undo) = import_named(&mut conn, file, today()).unwrap();
+        assert_eq!((summary.kind, summary.added_games, summary.matched_existing, summary.hours_imported), (Some(ImportKind::Faugus), 1, 1, 3.5));
+        assert_eq!(import_report(Lang::English, &summary).skipped, ["EA app: A launcher or installer, not a game."]);
+        crate::undo::apply(&mut conn, undo).unwrap();
+    }
+
+    #[test]
+    fn a_close_name_is_added_as_its_own_game_and_listed_as_maybe_the_same() {
+        let mut conn = db();
+        import_csv_text(&mut conn, "Name,Hours\nThe Witcher 3: Wild Hunt,5\n", today()).unwrap();
+        let text = r#"[{"Name":"Witcher 3 Wild Hunt GOTY Edition","Playtime":3600},{"Name":"Tunic"}]"#;
+        let (summary, _) = import_text(&mut conn, ImportKind::Playnite, text, today()).unwrap();
+        assert_eq!(summary.added_games, 2);
+        let pairs: Vec<_> = summary.maybe_same.iter().map(|p| (p.new_appid.as_str(), p.existing_appid.as_str())).collect();
+        assert_eq!(pairs, [("local:witcher-3-wild-hunt-goty-edition", "local:the-witcher-3-wild-hunt")]);
+    }
+
+    #[test]
+    fn a_bad_file_is_a_readable_error() {
+        let mut conn = db();
+        assert!(import_csv_text(&mut conn, "Foo,Bar\n1,2\n", today()).err().unwrap().contains("Name, Title or Game"));
+        assert!(import_text(&mut conn, ImportKind::MothJson, "{}", today()).err().unwrap().contains("not a Moth backup"));
+    }
+
+    #[test]
+    fn an_older_library_file_adds_no_hours_to_a_game_with_recorded_sessions() {
+        let mut conn = db();
+        import_csv_text(&mut conn, "Name,Hours\nCeleste,4\nHades,6\n", today()).unwrap();
+        repo::append_session(&conn, &repo::NewSession { appid: "local:celeste", start: "2026-08-01T20:00:00+02:00", end: "2026-08-01T22:00:00+02:00", minutes: 120.0, source: None, edited: false, kind: repo::KIND_MANUAL, device: None }).unwrap();
+        let before = played(&conn);
+        let old = "name,status,hours,store,estimate_hours\nCeleste,Playing,6.00,Local,\nHades,Playing,6.00,Local,\n";
+        let (summary, _) = import_csv_text(&mut conn, old, today()).unwrap();
+        assert_eq!(played(&conn), before, "Celeste kept its 4h + 2h, Hades its 6h");
+        assert_eq!(summary.skipped.len(), 1);
+        assert_eq!(summary.skipped[0].name, "Celeste");
+    }
+
+    #[test]
+    fn a_sessions_export_is_refused_by_the_importer() {
+        let mut conn = db();
+        let err = import_csv_text(&mut conn, "date,start,utc_offset,game,store,device,hours\n2026-08-01,20:00:00,+02:00,Hades,Steam,PC,1.50\n", today()).err().unwrap();
+        assert!(err.contains("Sessions"), "{err}");
+    }
+}

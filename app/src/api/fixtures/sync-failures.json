@@ -1,0 +1,54 @@
+[
+  {
+    "step": "reach",
+    "reason": "folder_missing",
+    "via": "folder",
+    "via_label": "Folder",
+    "device": null,
+    "detail": null,
+    "chip": {
+      "label": "Couldn't reach",
+      "tone": "late"
+    },
+    "text": "The sync folder isn't reachable."
+  },
+  {
+    "step": "send",
+    "reason": "not_written",
+    "via": "folder",
+    "via_label": "Folder",
+    "device": null,
+    "detail": null,
+    "chip": {
+      "label": "Couldn't send",
+      "tone": "late"
+    },
+    "text": "Your changes couldn't be written. Check the place has room and isn't read-only."
+  },
+  {
+    "step": "receive",
+    "reason": "file_damaged",
+    "via": "folder",
+    "via_label": "Folder",
+    "device": "db",
+    "detail": null,
+    "chip": {
+      "label": "Couldn't receive",
+      "tone": "late"
+    },
+    "text": "The other device's file is damaged."
+  },
+  {
+    "step": "merge",
+    "reason": "not_applied",
+    "via": "folder",
+    "via_label": "Folder",
+    "device": "dc",
+    "detail": null,
+    "chip": {
+      "label": "Couldn't merge",
+      "tone": "late"
+    },
+    "text": "Some received changes couldn't be applied."
+  }
+]

@@ -1,0 +1,10 @@
+/* The on-screen keyboard (frame 1k of Moth TV). Under [data-tv] only: a desktop never draws it. */
+.kb { display: flex; flex-direction: column; gap: calc(12 * var(--tv-u, 1px)); width: min(100%, calc(1180 * var(--tv-u, 1px))); padding-top: calc(8 * var(--tv-u, 1px)); }
+.kb-row { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: calc(12 * var(--tv-u, 1px)); }
+.kb-key {
+  height: calc(80 * var(--tv-u, 1px)); min-width: 0; display: inline-flex; align-items: center; justify-content: center; gap: calc(10 * var(--tv-u, 1px)); padding: 0; border: 0;
+  border-radius: calc(14 * var(--tv-u, 1px)); background: color-mix(in srgb, var(--c-text) 4%, transparent); box-shadow: inset 0 0 0 1px var(--c-control-ring); color: var(--c-text);
+  font: 500 calc(30 * var(--tv-u, 1px)) / 1 var(--font-body); cursor: pointer;
+}
+.kb-key i { font-size: calc(30 * var(--tv-u, 1px)); }
+.kb-key[data-kind="space"], .kb-key[data-kind="delete"], .kb-key[data-kind="clear"], .kb-key[data-kind="submit"] { font-size: calc(26 * var(--tv-u, 1px)); }

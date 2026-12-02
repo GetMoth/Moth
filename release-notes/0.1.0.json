@@ -1,0 +1,10 @@
+{
+  "version": "0.1.0",
+  "date": "2026-10-22",
+  "summary": "The first version of Moth.",
+  "changes": [
+    "Your library from Steam, GOG, Epic, itch.io and Xbox, with play time kept on this device.",
+    "Settings now stay on the device that set them; only your games, data and library plan sync between devices.",
+    "GOG, Epic, PlayStation and Nintendo carry an Experimental label and a per-device off switch."
+  ]
+}
