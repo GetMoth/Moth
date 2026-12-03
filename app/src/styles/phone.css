@@ -693,6 +693,9 @@
 .m-shell[data-phone] .st-store > .btn-icon:first-of-type { margin-inline-start: 0; }
 .m-shell[data-phone] .st-store .st-keyfield { margin-inline-start: -48px; margin-inline-end: -52px; max-width: none; }
 .m-shell[data-phone] .st-store .st-keyfield-row { grid-template-columns: minmax(0, 1fr) auto; }
+.m-shell[data-phone] .st-page .st-drow { width: 100%; flex-wrap: nowrap; }
+.m-shell[data-phone] .st-page .st-row[data-connected="true"] { margin-inline: -8px; padding-inline: 8px; }
+.m-shell[data-phone] .st-page .st-drow[data-connected="true"] { width: calc(100% + 16px); }
 html[data-style] .m-shell[data-phone][data-phone] .st-page .st-section-body > .st-section { padding: 0; margin-top: 8px; box-shadow: none !important; background: none !important; border-radius: 0 !important; outline: none !important; }
 html[data-style] .m-shell[data-phone][data-phone] .st-page .st-section-body > .st-section::before, html[data-style] .m-shell[data-phone][data-phone] .st-page .st-section-body > .st-section::after { content: none !important; }
 .m-shell[data-phone] .m-bottom-tabs > button { transition: background-color 90ms ease-out, color 90ms ease-out; -webkit-tap-highlight-color: transparent; }
