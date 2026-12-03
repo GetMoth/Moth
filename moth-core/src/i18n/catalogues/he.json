@@ -3549,5 +3549,21 @@
   "Show covers": "הצגת עטיפות",
   "Stop when idle": "עצירה כשאין פעילות",
   "TV and controller": "טלוויזיה ושלט",
-  "Your week": "השבוע שלך"
+  "Your week": "השבוע שלך",
+  "Game lengths can't be fetched: {}": "לא ניתן לשלוף אורכי משחקים: {}",
+  "HowLongToBeat asked Moth to slow down": "HowLongToBeat ביקש מ-Moth להאט",
+  "HowLongToBeat can't be reached": "אין גישה ל-HowLongToBeat",
+  "HowLongToBeat didn't answer in time": "HowLongToBeat לא ענה בזמן",
+  "HowLongToBeat refused the request": "HowLongToBeat דחה את הבקשה",
+  "HowLongToBeat's search has changed": "החיפוש של HowLongToBeat השתנה",
+  "Moth tries again by itself and clears this when it works. You can type a length on a game's card, or add an IGDB key in Settings > Extra sources.": "Moth ינסה שוב לבד וימחק את ההודעה הזו כשזה יעבוד. אפשר להקליד אורך בכרטיס של המשחק, או להוסיף מפתח IGDB ב-הגדרות > Extra sources.",
+  "No length found. Type the main story time, or add an IGDB key in Settings > Extra sources.": "לא נמצא אורך. הקלד את זמן הסיפור המרכזי, או הוסף מפתח IGDB ב-הגדרות > Extra sources.",
+  "No length yet": "עדיין אין אורך",
+  "No length yet, so there's no finish date. Type one on the game's card, or add an IGDB key in Settings > Extra sources.": "עדיין אין אורך, ולכן אין תאריך סיום. הקלד אורך בכרטיס של המשחק, או הוסף מפתח IGDB ב-הגדרות > Extra sources.",
+  "No length yet: {}. Moth tries again by itself. Type the main story time, or add an IGDB key in Settings > Extra sources.": "עדיין אין אורך: {}. Moth ינסה שוב לבד. הקלד את זמן הסיפור המרכזי, או הוסף מפתח IGDB ב-הגדרות > Extra sources.",
+  "No lengths yet, so there are no dates. Type a length on a game's card, or add an IGDB key in Settings > Extra sources.": "עדיין אין אורכים, ולכן אין תאריכים. הקלד אורך בכרטיס של משחק, או הוסף מפתח IGDB ב-הגדרות > Extra sources.",
+  "{} game has no length yet and isn't counted.": "{} משחק עדיין אין לו אורך, ולכן הוא לא נספר.",
+  "{} game in the queue has no length yet, so it isn't on the timeline. Type a length on its card, or add an IGDB key in Settings > Extra sources.": "{} משחק בתור עדיין אין לו אורך, ולכן הוא לא מופיע על ציר הזמן. הקלד אורך בכרטיס שלו, או הוסף מפתח IGDB ב-הגדרות > Extra sources.",
+  "{} games have no length yet and aren't counted.|other": "{} משחקים עדיין אין להם אורך, ולכן הם לא נספרים.",
+  "{} games in the queue have no length yet, so they aren't on the timeline. Type a length on each card, or add an IGDB key in Settings > Extra sources.|other": "{} משחקים בתור עדיין אין להם אורך, ולכן הם לא מופיעים על ציר הזמן. הקלד אורך בכל כרטיס, או הוסף מפתח IGDB ב-הגדרות > Extra sources."
 }

@@ -290,9 +290,20 @@ pub fn first_three_view(lang: Lang, input: &FirstRunInput, case: Case) -> Option
     if matches!(case, Case::NoStores | Case::Importing) {
         return None;
     }
-    let picks = first_three(lang, &input.cards, &input.genre_hours, input.hours_per_week, input.today);
-    let first = picks.first()?;
+    let mut picks = first_three(lang, &input.cards, &input.genre_hours, input.hours_per_week, input.today);
+    let first_name = picks.first()?.name.clone();
     let known = input.cards.iter().filter(|c| c.length().is_some()).count();
+    let settled_without_length = !input.lengths_pending && picks.iter().any(|p| p.left_hours.is_none());
+    let plan_line = if settled_without_length && picks.iter().all(|p| p.left_hours.is_none()) {
+        tr(lang, "No lengths yet, so there are no dates. Type a length on a game's card, or add an IGDB key in Settings > Extra sources.")
+    } else {
+        first_three_plan_line(lang, &picks, input.hours_per_week, input.today, (known, input.cards.len()))
+    };
+    if settled_without_length {
+        for p in picks.iter_mut().filter(|p| p.left_hours.is_none()) {
+            p.left_label = tr(lang, "No length yet");
+        }
+    }
     Some(FirstThreeView {
         title: tr(
             lang,
@@ -303,9 +314,9 @@ pub fn first_three_view(lang: Lang, input: &FirstRunInput, case: Case) -> Option
             },
         ),
         body: kinds(lang, &picks),
-        plan_line: first_three_plan_line(lang, &picks, input.hours_per_week, input.today, (known, input.cards.len())),
+        plan_line,
         swapped_line: tr(lang, "Dates change as you swap. They're set once you start."),
-        primary: tr_with(lang, "Start with {}", &[&first.name]),
+        primary: tr_with(lang, "Start with {}", &[&first_name]),
         picks,
         look_label: tr(lang, "Look around first"),
         swap_label: tr(lang, "Swap"),
@@ -417,6 +428,18 @@ mod tests {
         let picks = first_three(Lang::English, &cards, &taste(), 8.0, day(2026, 9, 26));
         assert_eq!(names(&picks), ["p"]);
         assert_eq!(picks[0].slot, Slot::ClosestToWhatYouLove);
+    }
+
+    #[test]
+    fn once_lengths_stop_arriving_a_pick_without_one_says_so_and_the_plan_line_says_what_to_do() {
+        let mut input = crate::first_run::testkit::input(vec![game("u", "Unpacking", 0.0, None, true, &["Puzzle"])], vec![steam(3)]);
+        input.lengths_pending = false;
+        let view = first_three_view(Lang::English, &input, Case::Usual).unwrap();
+        assert_eq!(view.picks[0].left_label, "No length yet");
+        assert!(view.plan_line.contains("IGDB") && !view.plan_line.contains("still arriving"));
+        input.lengths_pending = true;
+        let view = first_three_view(Lang::English, &input, Case::Usual).unwrap();
+        assert_eq!(view.picks[0].left_label, "Estimating…");
     }
 
     #[test]

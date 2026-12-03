@@ -199,6 +199,7 @@ const ROWS: [keyof MothApi, unknown[], string, unknown?][] = [
   ["getPlatformHints", [], "get_platform_hints"],
   ["getComingBack", ["570"], "get_coming_back", { appid: "570" }],
   ["getDataCopyNotice", [], "get_data_copy_notice"],
+  ["getHltbNotice", [], "get_hltb_notice"],
   ["dismissDataCopyNotice", [], "dismiss_data_copy_notice"],
   ["getWatcherNotice", [], "get_watcher_notice"],
   ["restartWatcher", [], "restart_watcher"],

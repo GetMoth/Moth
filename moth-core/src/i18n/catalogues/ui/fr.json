@@ -1062,5 +1062,7 @@
  "{}h {}m": "{} h {} min",
  "{}m": "{} min",
  "← → in monthly recap": "← → dans le récap mensuel",
- "⌘K command palette": "⌘K palette de commandes"
+ "⌘K command palette": "⌘K palette de commandes",
+ "Game lengths": "Durées de jeu",
+ "Open Extra sources": "Ouvrir Extra sources"
 }

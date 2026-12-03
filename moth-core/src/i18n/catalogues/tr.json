@@ -3426,5 +3426,21 @@
   "Show covers": "Kapakları göster",
   "Stop when idle": "Boştayken durdur",
   "TV and controller": "TV ve kontrolcü",
-  "Your week": "Haftan"
+  "Your week": "Haftan",
+  "Game lengths can't be fetched: {}": "Oyun süreleri alınamıyor: {}",
+  "HowLongToBeat asked Moth to slow down": "HowLongToBeat, Moth'tan yavaşlamasını istedi",
+  "HowLongToBeat can't be reached": "HowLongToBeat'e ulaşılamıyor",
+  "HowLongToBeat didn't answer in time": "HowLongToBeat zamanında yanıt vermedi",
+  "HowLongToBeat refused the request": "HowLongToBeat isteği reddetti",
+  "HowLongToBeat's search has changed": "HowLongToBeat araması değişti",
+  "Moth tries again by itself and clears this when it works. You can type a length on a game's card, or add an IGDB key in Settings > Extra sources.": "Moth kendi kendine tekrar dener ve işe yarayınca bunu temizler. Bir oyunun kartına süre yazabilir ya da Ayarlar > Extra sources bölümünden bir IGDB anahtarı ekleyebilirsin.",
+  "No length found. Type the main story time, or add an IGDB key in Settings > Extra sources.": "Süre bulunamadı. Ana hikâye süresini yaz ya da Ayarlar > Extra sources bölümünden bir IGDB anahtarı ekle.",
+  "No length yet": "Henüz süre yok",
+  "No length yet, so there's no finish date. Type one on the game's card, or add an IGDB key in Settings > Extra sources.": "Henüz süre yok, bu yüzden bitiş tarihi de yok. Oyunun kartına bir süre yaz ya da Ayarlar > Extra sources bölümünden bir IGDB anahtarı ekle.",
+  "No length yet: {}. Moth tries again by itself. Type the main story time, or add an IGDB key in Settings > Extra sources.": "Henüz süre yok: {}. Moth kendi kendine tekrar dener. Ana hikâye süresini yaz ya da Ayarlar > Extra sources bölümünden bir IGDB anahtarı ekle.",
+  "No lengths yet, so there are no dates. Type a length on a game's card, or add an IGDB key in Settings > Extra sources.": "Henüz süre yok, bu yüzden tarih de yok. Bir oyunun kartına süre yaz ya da Ayarlar > Extra sources bölümünden bir IGDB anahtarı ekle.",
+  "{} game has no length yet and isn't counted.": "{} oyunun süresi henüz yok ve sayılmıyor.",
+  "{} game in the queue has no length yet, so it isn't on the timeline. Type a length on its card, or add an IGDB key in Settings > Extra sources.": "Kuyruktaki {} oyunun süresi henüz yok, bu yüzden zaman çizelgesinde değil. Kartına süre yaz ya da Ayarlar > Extra sources bölümünden bir IGDB anahtarı ekle.",
+  "{} games have no length yet and aren't counted.|other": "{} oyunun süresi henüz yok ve sayılmıyor.",
+  "{} games in the queue have no length yet, so they aren't on the timeline. Type a length on each card, or add an IGDB key in Settings > Extra sources.|other": "Kuyruktaki {} oyunun süresi henüz yok, bu yüzden zaman çizelgesinde yok. Her kartına süre yaz ya da Ayarlar > Extra sources bölümünden bir IGDB anahtarı ekle."
 }

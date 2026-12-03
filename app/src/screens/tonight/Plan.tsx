@@ -81,6 +81,11 @@ export function Timeline({ plan, onOpen }: { plan: PlanView; onOpen: (appid: str
         <span>{plan.footer}</span>
         <span>{t("Order follows the queue. Open a game to pin it to a slot or set a goal.")}</span>
       </div>
+      {plan.no_length && (
+        <div className="tn-plan-foot" role="status">
+          <span>{plan.no_length}</span>
+        </div>
+      )}
     </div>
   );
 }

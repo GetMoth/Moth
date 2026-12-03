@@ -142,6 +142,8 @@ pub struct CardGame {
     pub hltb: [Option<f64>; 3],
     /// Where `hltb` came from; a typed main-story time is `Person` and is the only length.
     pub time_source: crate::estimate::TimeSource,
+    /// Why HowLongToBeat lengths couldn't be fetched at the last run, while that holds.
+    pub hltb_problem: Option<crate::hltb_problem::Problem>,
     /// The length the person chose for the estimate; counts only while `time_source` is HowLongToBeat.
     pub length_choice: crate::goal::Length,
     pub up_next: Option<usize>,
@@ -639,6 +641,8 @@ pub struct MainTimeEntry {
     pub label: String,
     /// The time typed earlier, in hours; `None` when there is none yet.
     pub hours: Option<f64>,
+    /// Why there is no length and what to do; `None` once a time is typed.
+    pub hint: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize)]

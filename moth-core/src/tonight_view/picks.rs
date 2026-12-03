@@ -99,11 +99,17 @@ pub(super) fn up_next_view(inp: &TonightInput, by_id: &HashMap<&str, &ViewGame>)
         });
     }
     let n = items.len();
+    let unknown = items.iter().filter(|i| i.left_hours.is_none()).count();
     let summary = if n == 0 {
         tr(inp.lang, "No games in the queue yet. Add games from your Library.")
     } else {
         let weeks = f64::max(1.0, (total_left / goal).ceil()) as i64;
         tr_with(inp.lang, "{}, about {} left. Roughly {} at {} a week.", &[&tr_plural(inp.lang, n as i64, "{} game", "{} games"), &fh(total_left), &tr_plural(inp.lang, weeks, "{} week", "{} weeks"), &fh(goal)])
+    };
+    let summary = if unknown > 0 {
+        format!("{summary} {}", tr_plural(inp.lang, unknown as i64, "{} game has no length yet and isn't counted.", "{} games have no length yet and aren't counted."))
+    } else {
+        summary
     };
     UpNextView { summary, items }
 }

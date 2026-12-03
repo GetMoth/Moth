@@ -58,9 +58,14 @@ describe("Lengths", () => {
 });
 
 describe("MainTime", () => {
+  it("shows why there is no length next to the box", () => {
+    render(<MainTime entry={{ label: "Main story", hours: null, hint: "No length yet: HowLongToBeat refused the request." }} onSave={vi.fn()} />);
+    expect(screen.getByText(/HowLongToBeat refused the request/)).toBeInTheDocument();
+  });
+
   it("saves the typed main-story hours in either decimal style", async () => {
     const onSave = vi.fn();
-    render(<MainTime entry={{ label: "Main story", hours: null }} onSave={onSave} />);
+    render(<MainTime entry={{ label: "Main story", hours: null, hint: null }} onSave={onSave} />);
     const save = screen.getByRole("button", { name: "Save" });
     expect((save as HTMLButtonElement).disabled).toBe(true);
     await userEvent.type(screen.getByLabelText("Main story"), "12,5");
@@ -70,7 +75,7 @@ describe("MainTime", () => {
 
   it("refuses what is not a number of hours and keeps an unchanged time unsaved", async () => {
     const onSave = vi.fn();
-    render(<MainTime entry={{ label: "Main story", hours: 20 }} onSave={onSave} />);
+    render(<MainTime entry={{ label: "Main story", hours: 20, hint: null }} onSave={onSave} />);
     const field = screen.getByLabelText("Main story");
     expect((field as HTMLInputElement).value).toBe("20");
     expect((screen.getByRole("button", { name: "Save" }) as HTMLButtonElement).disabled).toBe(true);

@@ -1082,5 +1082,7 @@
  "{}h {}m": "{} h {} min",
  "{}m": "{} min",
  "← → in monthly recap": "← → u mesečnom osvrtu",
- "⌘K command palette": "⌘K paleta komandi"
+ "⌘K command palette": "⌘K paleta komandi",
+ "Game lengths": "Trajanja igara",
+ "Open Extra sources": "Otvori Extra sources"
 }

@@ -176,14 +176,24 @@ fn install_data_labels_up_next_and_picks_but_never_touches_the_plan() {
 }
 
 #[test]
-fn a_queued_game_with_no_estimate_is_planned_as_a_guess_not_dropped() {
+fn a_queued_game_with_no_length_is_left_off_the_timeline_with_a_way_forward_not_given_a_guessed_date() {
     let mut inp = input();
     inp.games[0].estimate = None;
     let v = build(&inp);
-    assert_eq!(v.plan.games_planned, 3);
-    let bar = v.plan.lane_rows.iter().flat_map(|l| &l.bars).find(|b| b.appid == "a").unwrap();
-    assert!((bar.left_hours - 10.0).abs() < f64::EPSILON);
-    assert!(bar.tip.contains("no estimate yet"));
+    assert_eq!(v.plan.games_planned, 2);
+    assert!(v.plan.lane_rows.iter().flat_map(|l| &l.bars).all(|b| b.appid != "a"), "no bar, so no invented dates");
+    let note = v.plan.no_length.expect("the plan says why a game is missing");
+    assert!(note.starts_with("1 game in the queue has no length yet") && note.contains("IGDB key"), "{note}");
+    assert!(v.up_next.summary.ends_with("1 game has no length yet and isn't counted."), "{}", v.up_next.summary);
+    assert!(build(&input()).plan.no_length.is_none());
+}
+
+#[test]
+fn the_now_card_says_what_to_do_when_the_live_game_has_no_length() {
+    let mut inp = input();
+    inp.games[0].estimate = None;
+    let sentence = estimate_sentence(Lang::English, &inp.games[0], 1.0, &plan(&plan_games(&inp, &inp.games.iter().map(|g| (g.appid.as_str(), g)).collect(), 0.0), inp.lanes, inp.goal_hours), inp.today);
+    assert!(!sentence.parts.is_empty(), "never a blank line");
 }
 
 #[test]

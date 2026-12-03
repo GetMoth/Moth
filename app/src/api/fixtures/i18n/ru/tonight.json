@@ -735,6 +735,7 @@
     "games_planned": 5,
     "done_line": "Всё готово к 4 дек при 14h в неделю, 2 игры параллельно",
     "footer": "5 игр запланировано",
+    "no_length": null,
     "lane_rows": [
       {
         "label": "Слот 1",

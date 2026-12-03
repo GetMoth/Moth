@@ -1155,6 +1155,20 @@ of this section.
   games' art (4 files) downloaded from Steam's real CDN, and the real
   account's actual display name + avatar fetched and written to the
   scratch database's `profiles` row.
+## Lengths: when HowLongToBeat fails (2026-12-03, `src/hltb.rs`, `src/hltb_status.rs`, `moth-core/src/hltb_problem.rs`)
+
+- A run names why it failed (`Problem`: refused 401/403, slow down 429, timed out, search address gone 404/405/410
+  or empty for 25+ games with none found, any other failure). "This game isn't listed" is a normal answer and is
+  never a problem.
+- `hltb_status.json` in the data dir stores the problem, the first time, the number of failed runs in a row and
+  the next try. The wait is 15 min, 1 h, 4 h, then 12 h (`wait_minutes`). A run that finds a length or an
+  unlisted game clears it; a different problem restarts the schedule.
+- `routines.rs` retries when the stored time has come (`sync::retry_lengths`), with no action from the person.
+- Without a length a game has no date: Plan shows one line saying how many games are left out, the card shows
+  the reason next to the main-story box, and the Notifications entry (`get_hltb_notice`) links to Extra sources.
+  There is no bundled length list (decision D1) and no guessed 10 h.
+- First run: once lengths stop arriving, picks without one say "No length yet" instead of "Estimating…".
+
 ## HLTB (`src/hltb.rs`)
 
 Ported, after initially being flagged as a deliberate gap (see the git

@@ -27,6 +27,7 @@ import { Tonight } from "../screens/tonight/Tonight";
 import { LayoutContext } from "./layoutContext";
 import { useOverlays } from "./overlayContext";
 import { useDataCopyInbox } from "./useDataCopyInbox";
+import { useHltbInbox } from "./useHltbInbox";
 import { useWatcherInbox } from "./useWatcherInbox";
 import { useDeviceInbox } from "./useDeviceInbox";
 import { useReleaseMovedInbox } from "./useReleaseMovedInbox";
@@ -120,6 +121,7 @@ export function Shell({ children, showSplash = true, layoutWidth }: ShellProps) 
   useChoiceInbox();
   useRemotePlayInbox();
   useDataCopyInbox();
+  useHltbInbox();
   useWatcherInbox();
   const decisionSheet = useDeviceInbox();
   useReleaseMovedInbox();

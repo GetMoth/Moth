@@ -57,6 +57,7 @@ pub mod game_tags;
 pub mod glow;
 pub mod google_domains;
 pub mod handoff;
+pub mod hltb_problem;
 pub mod igdb;
 pub mod prices;
 pub mod prices_view;

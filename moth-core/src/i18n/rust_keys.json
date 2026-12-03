@@ -835,6 +835,11 @@
   "where": "moth-core/src/first_run/copy.rs:119"
  },
  {
+  "key": "Change key",
+  "placeholders": 0,
+  "where": "moth-core/src/settings_view/stores.rs:385"
+ },
+ {
   "key": "Change {} key",
   "placeholders": 1,
   "where": "moth-core/src/connect_copy.rs:95"
@@ -1007,7 +1012,7 @@
  {
   "key": "Completionist",
   "placeholders": 0,
-  "where": "moth-core/src/game_card/overview.rs:233"
+  "where": "moth-core/src/game_card/overview.rs:234"
  },
  {
   "key": "Confirm on your phone.",
@@ -1058,11 +1063,6 @@
   "key": "Connect {}",
   "placeholders": 1,
   "where": "moth-core/src/connect_copy.rs:95"
- },
- {
-  "key": "Connected",
-  "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:253"
  },
  {
   "key": "Connected stores supply your library and play history.",
@@ -1279,7 +1279,7 @@
  {
   "key": "Dates change as you swap. They're set once you start.",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/picks.rs:307"
+  "where": "moth-core/src/first_run/picks.rs:318"
  },
  {
   "key": "Deals on your wishlist and DLC in every store, with a free IsThereAnyDeal key",
@@ -1493,11 +1493,6 @@
   "where": "moth-core/src/settings_view/groups.rs:218"
  },
  {
-  "key": "Emulated games",
-  "placeholders": 0,
-  "where": "moth-core/src/emulation.rs:603"
- },
- {
   "key": "Enamel",
   "placeholders": 0,
   "where": "moth-core/src/rewind_view/copy.rs:85"
@@ -1566,12 +1561,12 @@
   "key": "Everything done by {2} at {3} a week, {1} game side by side",
   "plural_of": "Everything done by {2} at {3} a week, {1} games side by side|other",
   "placeholders": 0,
-  "where": "moth-core/src/tonight_view/plan.rs:171"
+  "where": "moth-core/src/tonight_view/plan.rs:170"
  },
  {
   "key": "Everything done by {2} at {3} a week, {1} games side by side|other",
   "placeholders": 0,
-  "where": "moth-core/src/tonight_view/plan.rs:171"
+  "where": "moth-core/src/tonight_view/plan.rs:170"
  },
  {
   "key": "Everything except your profile picture, as JSON.",
@@ -1661,7 +1656,7 @@
  {
   "key": "First suggestion",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/picks.rs:297"
+  "where": "moth-core/src/first_run/picks.rs:308"
  },
  {
   "key": "Fix in Stats",
@@ -1832,6 +1827,11 @@
   "key": "Game folders",
   "placeholders": 0,
   "where": "moth-core/src/error_catalog.rs:38"
+ },
+ {
+  "key": "Game lengths can't be fetched: {}",
+  "placeholders": 1,
+  "where": "moth-core/src/hltb_problem.rs:97"
  },
  {
   "key": "Game on this phone",
@@ -2074,6 +2074,31 @@
   "key": "How to turn it off",
   "placeholders": 0,
   "where": "moth-core/src/report_preview.rs:239"
+ },
+ {
+  "key": "HowLongToBeat asked Moth to slow down",
+  "placeholders": 0,
+  "where": "moth-core/src/hltb_problem.rs:39"
+ },
+ {
+  "key": "HowLongToBeat can't be reached",
+  "placeholders": 0,
+  "where": "moth-core/src/hltb_problem.rs:42"
+ },
+ {
+  "key": "HowLongToBeat didn't answer in time",
+  "placeholders": 0,
+  "where": "moth-core/src/hltb_problem.rs:40"
+ },
+ {
+  "key": "HowLongToBeat refused the request",
+  "placeholders": 0,
+  "where": "moth-core/src/hltb_problem.rs:38"
+ },
+ {
+  "key": "HowLongToBeat's search has changed",
+  "placeholders": 0,
+  "where": "moth-core/src/hltb_problem.rs:41"
  },
  {
   "key": "Humble",
@@ -2478,7 +2503,7 @@
  {
   "key": "Length that counts",
   "placeholders": 0,
-  "where": "moth-core/src/game_card/overview.rs:245"
+  "where": "moth-core/src/game_card/overview.rs:246"
  },
  {
   "key": "Length that counts for {} saved.",
@@ -2794,7 +2819,7 @@
  {
   "key": "Main + extras",
   "placeholders": 0,
-  "where": "moth-core/src/game_card/overview.rs:233"
+  "where": "moth-core/src/game_card/overview.rs:234"
  },
  {
   "key": "Main story time for {} saved.",
@@ -3170,6 +3195,11 @@
   "where": "moth-core/src/first_run/cases.rs:245"
  },
  {
+  "key": "Moth tries again by itself and clears this when it works. You can type a length on a game's card, or add an IGDB key in Settings > Extra sources.",
+  "placeholders": 0,
+  "where": "moth-core/src/hltb_problem.rs:98"
+ },
+ {
   "key": "Moth uses this Ludusavi now.",
   "placeholders": 0,
   "where": "src-tauri/src/save_backups.rs:411"
@@ -3385,6 +3415,31 @@
   "where": "moth-core/src/settings_view/help.rs:52"
  },
  {
+  "key": "No length found. Type the main story time, or add an IGDB key in Settings > Extra sources.",
+  "placeholders": 0,
+  "where": "moth-core/src/game_card/overview.rs:209"
+ },
+ {
+  "key": "No length yet",
+  "placeholders": 0,
+  "where": "moth-core/src/first_run/picks.rs:304"
+ },
+ {
+  "key": "No length yet, so there's no finish date. Type one on the game's card, or add an IGDB key in Settings > Extra sources.",
+  "placeholders": 0,
+  "where": "moth-core/src/tonight_view/now.rs:18"
+ },
+ {
+  "key": "No length yet: {}. Moth tries again by itself. Type the main story time, or add an IGDB key in Settings > Extra sources.",
+  "placeholders": 1,
+  "where": "moth-core/src/hltb_problem.rs:48"
+ },
+ {
+  "key": "No lengths yet, so there are no dates. Type a length on a game's card, or add an IGDB key in Settings > Extra sources.",
+  "placeholders": 0,
+  "where": "moth-core/src/first_run/picks.rs:298"
+ },
+ {
   "key": "No other devices yet",
   "placeholders": 0,
   "where": "moth-core/src/settings_view/devices.rs:125"
@@ -3417,7 +3472,7 @@
  {
   "key": "No time for that length, so {} counts.",
   "placeholders": 1,
-  "where": "moth-core/src/game_card/overview.rs:241"
+  "where": "moth-core/src/game_card/overview.rs:242"
  },
  {
   "key": "No usable cover for “{}”. Try lutris.net, or use Change cover to pick a picture.",
@@ -3738,7 +3793,7 @@
  {
   "key": "Only HowLongToBeat lengths can be chosen.",
   "placeholders": 0,
-  "where": "moth-core/src/game_card/overview.rs:239"
+  "where": "moth-core/src/game_card/overview.rs:240"
  },
  {
   "key": "Only on this device",
@@ -4527,11 +4582,6 @@
   "where": "moth-core/src/save_backup.rs:431"
  },
  {
-  "key": "Save backups",
-  "placeholders": 0,
-  "where": "moth-core/src/save_backup.rs:436"
- },
- {
   "key": "Save changes to {}",
   "placeholders": 1,
   "where": "moth-core/src/saved_views.rs:119"
@@ -5009,7 +5059,7 @@
  {
   "key": "Start with {}",
   "placeholders": 1,
-  "where": "moth-core/src/first_run/picks.rs:308"
+  "where": "moth-core/src/first_run/picks.rs:319"
  },
  {
   "key": "Starting {}. Game detection is off, so Moth records nothing for {}.",
@@ -5184,7 +5234,7 @@
  {
   "key": "Swap",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/picks.rs:311"
+  "where": "moth-core/src/first_run/picks.rs:322"
  },
  {
   "key": "Sweetheart",
@@ -6501,12 +6551,12 @@
  {
   "key": "Your first three",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/picks.rs:297"
+  "where": "moth-core/src/first_run/picks.rs:308"
  },
  {
   "key": "Your first two",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/picks.rs:297"
+  "where": "moth-core/src/first_run/picks.rs:308"
  },
  {
   "key": "Your games are still loading",
@@ -6635,12 +6685,12 @@
   "key": "Your {2} a week, split across {1} game: about {3} each.",
   "plural_of": "Your {2} a week, split across {1} games: about {3} each.|other",
   "placeholders": 0,
-  "where": "moth-core/src/tonight_view/plan.rs:146"
+  "where": "moth-core/src/tonight_view/plan.rs:145"
  },
  {
   "key": "Your {2} a week, split across {1} games: about {3} each.|other",
   "placeholders": 0,
-  "where": "moth-core/src/tonight_view/plan.rs:146"
+  "where": "moth-core/src/tonight_view/plan.rs:145"
  },
  {
   "key": "Z to A",
@@ -7934,10 +7984,22 @@
   "where": "moth-core/src/year_view/platforms.rs:459"
  },
  {
+  "key": "{} game has no length yet and isn't counted.",
+  "plural_of": "{} games have no length yet and aren't counted.|other",
+  "placeholders": 1,
+  "where": "moth-core/src/tonight_view/picks.rs:110"
+ },
+ {
   "key": "{} game has only hours from before Moth, so it has no line.",
   "plural_of": "{} games have only hours from before Moth, so they have no line.|other",
   "placeholders": 1,
   "where": "moth-core/src/year_view/games.rs:401"
+ },
+ {
+  "key": "{} game in the queue has no length yet, so it isn't on the timeline. Type a length on its card, or add an IGDB key in Settings > Extra sources.",
+  "plural_of": "{} games in the queue have no length yet, so they aren't on the timeline. Type a length on each card, or add an IGDB key in Settings > Extra sources.|other",
+  "placeholders": 1,
+  "where": "moth-core/src/tonight_view/plan.rs:175"
  },
  {
   "key": "{} game set aside. It stays in your library.",
@@ -7983,9 +8045,19 @@
   "where": "moth-core/src/year_view/platforms.rs:459"
  },
  {
+  "key": "{} games have no length yet and aren't counted.|other",
+  "placeholders": 1,
+  "where": "moth-core/src/tonight_view/picks.rs:110"
+ },
+ {
   "key": "{} games have only hours from before Moth, so they have no line.|other",
   "placeholders": 1,
   "where": "moth-core/src/year_view/games.rs:401"
+ },
+ {
+  "key": "{} games in the queue have no length yet, so they aren't on the timeline. Type a length on each card, or add an IGDB key in Settings > Extra sources.|other",
+  "placeholders": 1,
+  "where": "moth-core/src/tonight_view/plan.rs:175"
  },
  {
   "key": "{} games set aside. They stay in your library.|other",

@@ -1,0 +1,89 @@
+//! Whether the last run could read HowLongToBeat, kept in `hltb_status.json` so the app can say why games have no
+//! length and Moth can try again later by itself. The file exists only while a problem stands. The kinds, wording
+//! and retry schedule are in `moth_core::hltb_problem`. See src-tauri/README.md "Lengths".
+
+use std::path::Path;
+
+use chrono::{DateTime, Utc};
+use moth_core::hltb_problem::{self as problem, Problem, Status};
+
+const FILE: &str = "hltb_status.json";
+
+pub fn load(data_dir: &Path) -> Option<Status> {
+    let doc = crate::json_io::read_json(&data_dir.join(FILE)).ok()?;
+    serde_json::from_value(doc).ok()
+}
+
+/// What a run found out: a problem is stored (with a longer wait each time in a row), no problem removes the file.
+pub fn record(data_dir: &Path, run: Option<Problem>, now: DateTime<Utc>) {
+    let path = data_dir.join(FILE);
+    let Some(found) = run else {
+        if path.exists() {
+            if let Err(e) = std::fs::remove_file(&path) {
+                log::warn!("hltb status could not be cleared reason={}", moth_core::diag_log::value(&e.to_string()));
+            }
+        }
+        return;
+    };
+    let status = problem::failed_again(load(data_dir).as_ref(), found, now);
+    match serde_json::to_value(&status) {
+        Ok(doc) => {
+            if let Err(e) = crate::json_io::write_json(&path, &doc) {
+                log::warn!("hltb status could not be saved reason={}", moth_core::diag_log::value(&format!("{e:#}")));
+            }
+        }
+        Err(e) => log::warn!("hltb status could not be written reason={}", moth_core::diag_log::value(&e.to_string())),
+    }
+}
+
+/// The Notifications entry and the game cards read this.
+pub fn current_problem(data_dir: &Path) -> Option<Problem> {
+    load(data_dir).map(|s| s.problem)
+}
+
+/// The Notifications entry while a problem stands.
+#[tauri::command(async)]
+pub fn get_hltb_notice(state: tauri::State<crate::commands::AppState>) -> Option<problem::HltbNotice> {
+    let status = load(&state.data_dir)?;
+    let lang = state.open_read().map(|c| crate::repo::language(&c)).unwrap_or_default();
+    Some(problem::notice(&status, lang))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use chrono::TimeZone;
+
+    fn dir(name: &str) -> std::path::PathBuf {
+        let d = std::env::temp_dir().join(format!("moth-hltb-status-{name}-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir_all(&d).unwrap();
+        d
+    }
+
+    fn at(h: u32) -> DateTime<Utc> {
+        Utc.with_ymd_and_hms(2026, 12, 3, h, 0, 0).unwrap()
+    }
+
+    #[test]
+    fn a_problem_is_kept_with_a_longer_wait_each_run_and_a_good_run_removes_it() {
+        let dir = dir("keep");
+        assert!(load(&dir).is_none());
+        record(&dir, Some(Problem::Blocked), at(10));
+        record(&dir, Some(Problem::Blocked), at(11));
+        let status = load(&dir).unwrap();
+        assert_eq!((status.problem, status.tries), (Problem::Blocked, 2));
+        assert_eq!(current_problem(&dir), Some(Problem::Blocked));
+        record(&dir, None, at(12));
+        assert!(load(&dir).is_none() && !&dir.join(FILE).exists(), "it clears by itself when HowLongToBeat works again");
+        record(&dir, None, at(13));
+    }
+
+    #[test]
+    fn a_garbled_file_reads_as_no_problem_and_the_next_run_replaces_it() {
+        let dir = dir("garbled");
+        std::fs::write(dir.join(FILE), "not json").unwrap();
+        assert!(load(&dir).is_none());
+        record(&dir, Some(Problem::TimedOut), at(10));
+        assert_eq!(load(&dir).map(|s| (s.problem, s.tries)), Some((Problem::TimedOut, 1)));
+    }
+}

@@ -735,6 +735,7 @@
     "games_planned": 5,
     "done_line": "Everything done by 19 Jan 2027 at 14h a week, 4 games side by side",
     "footer": "5 games planned",
+    "no_length": null,
     "lane_rows": [
       {
         "label": "Slot 1",

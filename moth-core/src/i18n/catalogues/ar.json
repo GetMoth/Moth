@@ -4021,5 +4021,21 @@
   "Show covers": "إظهار الأغلفة",
   "Stop when idle": "إيقاف عند الخمول",
   "TV and controller": "التلفاز ووحدة التحكم",
-  "Your week": "أسبوعك"
+  "Your week": "أسبوعك",
+  "Game lengths can't be fetched: {}": "تعذّر جلب مدد الألعاب: {}",
+  "HowLongToBeat asked Moth to slow down": "طلب HowLongToBeat من Moth التمهّل",
+  "HowLongToBeat can't be reached": "تعذّر الوصول إلى HowLongToBeat",
+  "HowLongToBeat didn't answer in time": "لم يردّ HowLongToBeat في الوقت المحدد",
+  "HowLongToBeat refused the request": "رفض HowLongToBeat الطلب",
+  "HowLongToBeat's search has changed": "تغيّر بحث HowLongToBeat",
+  "Moth tries again by itself and clears this when it works. You can type a length on a game's card, or add an IGDB key in Settings > Extra sources.": "يحاول Moth مرة أخرى تلقائيًا ويزيل هذه الرسالة عند النجاح. يمكنك كتابة مدة على بطاقة اللعبة، أو إضافة مفتاح IGDB في الإعدادات > Extra sources.",
+  "No length found. Type the main story time, or add an IGDB key in Settings > Extra sources.": "لم يُعثر على مدة. اكتب وقت القصة الرئيسية، أو أضف مفتاح IGDB في الإعدادات > Extra sources.",
+  "No length yet": "لا توجد مدة بعد",
+  "No length yet, so there's no finish date. Type one on the game's card, or add an IGDB key in Settings > Extra sources.": "لا توجد مدة بعد، لذلك لا يوجد تاريخ انتهاء. اكتب مدة على بطاقة اللعبة، أو أضف مفتاح IGDB في الإعدادات > Extra sources.",
+  "No length yet: {}. Moth tries again by itself. Type the main story time, or add an IGDB key in Settings > Extra sources.": "لا توجد مدة بعد: {}. يحاول Moth مرة أخرى تلقائيًا. اكتب وقت القصة الرئيسية، أو أضف مفتاح IGDB في الإعدادات > Extra sources.",
+  "No lengths yet, so there are no dates. Type a length on a game's card, or add an IGDB key in Settings > Extra sources.": "لا توجد مدد بعد، لذلك لا توجد تواريخ. اكتب مدة على بطاقة لعبة، أو أضف مفتاح IGDB في الإعدادات > Extra sources.",
+  "{} game has no length yet and isn't counted.": "{} لعبة ليس لها مدة بعد ولا تُحتسب.",
+  "{} game in the queue has no length yet, so it isn't on the timeline. Type a length on its card, or add an IGDB key in Settings > Extra sources.": "{} لعبة في الطابور ليس لها مدة بعد، لذلك لا تظهر على الجدول الزمني. اكتب مدة على بطاقتها، أو أضف مفتاح IGDB في الإعدادات > Extra sources.",
+  "{} games have no length yet and aren't counted.|other": "{} ألعاب ليس لها مدة بعد ولا تُحتسب.",
+  "{} games in the queue have no length yet, so they aren't on the timeline. Type a length on each card, or add an IGDB key in Settings > Extra sources.|other": "{} ألعاب في الطابور ليس لها مدة بعد، لذلك لا تظهر على الجدول الزمني. اكتب مدة على كل بطاقة، أو أضف مفتاح IGDB في الإعدادات > Extra sources."
 }

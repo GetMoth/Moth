@@ -735,6 +735,7 @@
     "games_planned": 5,
     "done_line": "Everything done by 17 Nov at 14h a week, one game at a time",
     "footer": "5 games planned",
+    "no_length": null,
     "lane_rows": [
       {
         "label": "Slot 1",

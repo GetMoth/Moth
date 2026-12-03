@@ -420,6 +420,23 @@ fn a_game_with_no_time_offers_the_main_story_box_unless_it_is_endless_or_finishe
 }
 
 #[test]
+fn the_main_story_box_says_why_there_is_no_length_and_what_to_do() {
+    use crate::hltb_problem::Problem;
+    let mut none = live_input([None, None, None], 4.0, 0.0);
+    none.details.from_hltb = false;
+    let hint = build(&none).overview.main_time.and_then(|e| e.hint).unwrap();
+    assert!(hint.starts_with("No length found.") && hint.contains("IGDB key"), "{hint}");
+    for (problem, word) in [(Problem::Blocked, "refused"), (Problem::RateLimited, "slow down"), (Problem::TimedOut, "in time"), (Problem::NoSearch, "search has changed"), (Problem::Unreachable, "can't be reached")] {
+        none.game.hltb_problem = Some(problem);
+        let hint = build(&none).overview.main_time.and_then(|e| e.hint).unwrap();
+        assert!(hint.contains(word) && hint.contains("tries again by itself") && hint.contains("IGDB key"), "{problem:?}: {hint}");
+    }
+    let mut typed = live_input([Some(12.0), None, None], 4.0, 0.0);
+    typed.game.time_source = crate::estimate::TimeSource::Person;
+    assert_eq!(build(&typed).overview.main_time.map(|e| e.hint), Some(None), "a typed time needs no hint");
+}
+
+#[test]
 fn open_session_time_goes_to_the_copy_being_played_and_shares_add_up() {
     let mut inp = input();
     inp.game.played_hours = 10.0;

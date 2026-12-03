@@ -31,4 +31,8 @@ reality: RealityCheck | null, games_planned: number,
 /**
  * Up next's bar line: "Everything done by 12 Mar 2027 at 6h a week, one game at a time".
  */
-done_line: string, footer: string, lane_rows: Array<LaneView>, };
+done_line: string, footer: string, 
+/**
+ * Queued games with no length, which the timeline leaves out, and the way forward; `None` when every game has one.
+ */
+no_length: string | null, lane_rows: Array<LaneView>, };

@@ -3826,5 +3826,21 @@
   "Show covers": "Prikaži naslovnice",
   "Stop when idle": "Zaustavi kad nema aktivnosti",
   "TV and controller": "TV i kontroler",
-  "Your week": "Tvoja nedelja"
+  "Your week": "Tvoja nedelja",
+  "Game lengths can't be fetched: {}": "Trajanja igara nije moguće preuzeti: {}",
+  "HowLongToBeat asked Moth to slow down": "HowLongToBeat je zamolio Moth da uspori",
+  "HowLongToBeat can't be reached": "HowLongToBeat nije dostupan",
+  "HowLongToBeat didn't answer in time": "HowLongToBeat nije odgovorio na vreme",
+  "HowLongToBeat refused the request": "HowLongToBeat je odbio zahtev",
+  "HowLongToBeat's search has changed": "HowLongToBeat pretraga se promenila",
+  "Moth tries again by itself and clears this when it works. You can type a length on a game's card, or add an IGDB key in Settings > Extra sources.": "Moth sam pokušava ponovo i skloniće ovo kad uspe. Trajanje možeš upisati na kartici igre ili dodati IGDB ključ u Podešavanja > Extra sources.",
+  "No length found. Type the main story time, or add an IGDB key in Settings > Extra sources.": "Trajanje nije pronađeno. Upiši vreme glavne priče ili dodaj IGDB ključ u Podešavanja > Extra sources.",
+  "No length yet": "Još nema trajanja",
+  "No length yet, so there's no finish date. Type one on the game's card, or add an IGDB key in Settings > Extra sources.": "Još nema trajanja, pa nema ni datuma završetka. Upiši ga na kartici igre ili dodaj IGDB ključ u Podešavanja > Extra sources.",
+  "No length yet: {}. Moth tries again by itself. Type the main story time, or add an IGDB key in Settings > Extra sources.": "Još nema trajanja: {}. Moth sam pokušava ponovo. Upiši vreme glavne priče ili dodaj IGDB ključ u Podešavanja > Extra sources.",
+  "No lengths yet, so there are no dates. Type a length on a game's card, or add an IGDB key in Settings > Extra sources.": "Još nema trajanja, pa nema ni datuma. Upiši trajanje na kartici igre ili dodaj IGDB ključ u Podešavanja > Extra sources.",
+  "{} game has no length yet and isn't counted.": "{} igra još nema trajanje i ne računa se.",
+  "{} game in the queue has no length yet, so it isn't on the timeline. Type a length on its card, or add an IGDB key in Settings > Extra sources.": "{} igra u redu još nema trajanje, pa nije na vremenskoj liniji. Upiši trajanje na njenoj kartici ili dodaj IGDB ključ u Podešavanja > Extra sources.",
+  "{} games have no length yet and aren't counted.|other": "{} igara još nema trajanje i ne računaju se.",
+  "{} games in the queue have no length yet, so they aren't on the timeline. Type a length on each card, or add an IGDB key in Settings > Extra sources.|other": "{} igara u redu još nema trajanje, pa nisu na vremenskoj liniji. Upiši trajanje na svakoj kartici ili dodaj IGDB ključ u Podešavanja > Extra sources."
 }

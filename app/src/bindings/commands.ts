@@ -43,6 +43,7 @@ import type { FirstRunView } from "./FirstRunView";
 import type { FolderChange } from "./FolderChange";
 import type { FreshStart } from "./FreshStart";
 import type { GameCardView } from "./GameCardView";
+import type { HltbNotice } from "./HltbNotice";
 import type { HoursFix } from "./HoursFix";
 import type { Housekeeping } from "./Housekeeping";
 import type { ImportKind } from "./ImportKind";
@@ -387,6 +388,7 @@ export interface Commands {
   get_shell_prefs: { args: null; result: ShellPrefs };
   get_platform_hints: { args: null; result: PlatformHints };
   get_data_copy_notice: { args: null; result: string | null };
+  get_hltb_notice: { args: null; result: HltbNotice | null };
   dismiss_data_copy_notice: { args: null; result: void };
   get_phone_games: { args: null; result: PhoneGamesView };
   get_phone_found: { args: null; result: PhoneFoundView };

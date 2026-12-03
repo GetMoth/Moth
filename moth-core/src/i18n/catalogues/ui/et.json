@@ -1059,5 +1059,7 @@
  "{}h {}m": "{} h {} min",
  "{}m": "{} min",
  "← → in monthly recap": "← → kuukokkuvõttes",
- "⌘K command palette": "⌘K käsupalett"
+ "⌘K command palette": "⌘K käsupalett",
+ "Game lengths": "Mängude pikkused",
+ "Open Extra sources": "Ava Extra sources"
 }

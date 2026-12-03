@@ -735,6 +735,7 @@
     "games_planned": 5,
     "done_line": "12月4日までにすべて完了、週14hで2本を並行して",
     "footer": "5本を計画",
+    "no_length": null,
     "lane_rows": [
       {
         "label": "枠1",

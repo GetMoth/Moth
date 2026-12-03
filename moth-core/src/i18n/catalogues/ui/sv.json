@@ -1049,5 +1049,7 @@
  "{}h {}m": "{} h {} min",
  "{}m": "{} min",
  "← → in monthly recap": "← → i månadssammanfattningen",
- "⌘K command palette": "⌘K kommandopalett"
+ "⌘K command palette": "⌘K kommandopalett",
+ "Game lengths": "Speltider",
+ "Open Extra sources": "Öppna Extra sources"
 }

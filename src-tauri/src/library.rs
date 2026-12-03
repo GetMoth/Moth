@@ -71,6 +71,7 @@ impl World {
             date_moved: crate::finish_release::moved_notices(conn, data_dir, &user)?,
             dlc_releases: crate::finish_release::dlc_releases(data_dir),
             game_pass_leaving: crate::game_pass::load(data_dir),
+            hltb_problem: crate::hltb_status::current_problem(data_dir),
             phone_paired: crate::phone_usage::mapped_packages(conn)?.into_values().collect(),
             sessions: sessions.iter().map(|s| world_session(s, Local, &timer_starts)).collect(),
             prefs,

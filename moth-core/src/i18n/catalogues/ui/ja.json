@@ -1036,5 +1036,7 @@
  "{}h {}m": "{}時間{}分",
  "{}m": "{}分",
  "← → in monthly recap": "月間まとめで ← →",
- "⌘K command palette": "⌘K コマンドパレット"
+ "⌘K command palette": "⌘K コマンドパレット",
+ "Game lengths": "ゲームの長さ",
+ "Open Extra sources": "Extra sourcesを開く"
 }

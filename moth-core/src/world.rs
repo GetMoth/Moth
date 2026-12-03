@@ -82,6 +82,8 @@ pub struct WorldParts {
     pub dlc_releases: Vec<crate::finish_release::DlcRelease>,
     /// The last read of Game Pass's "Leaving soon" lists, for the card's "Leaves Game Pass on …" note.
     pub game_pass_leaving: Option<crate::game_pass::LeavingList>,
+    /// Why the last run couldn't read HowLongToBeat, while that holds.
+    pub hltb_problem: Option<crate::hltb_problem::Problem>,
     pub lang: crate::i18n::Lang,
 }
 
@@ -109,6 +111,7 @@ pub struct WorldData {
     pub date_moved: Vec<crate::finish_release::DateMoved>,
     pub dlc_releases: Vec<crate::finish_release::DlcRelease>,
     pub game_pass_leaving: Option<crate::game_pass::LeavingList>,
+    pub hltb_problem: Option<crate::hltb_problem::Problem>,
     lang: crate::i18n::Lang,
     card_index: HashMap<String, usize>,
     group_index: HashMap<String, usize>,
@@ -148,6 +151,7 @@ impl WorldData {
             date_moved: p.date_moved,
             dlc_releases: p.dlc_releases,
             game_pass_leaving: p.game_pass_leaving,
+            hltb_problem: p.hltb_problem,
             lang: p.lang,
             card_index,
             group_index,
@@ -569,7 +573,6 @@ fn plan_for(w: &WorldData, games: &[Game]) -> crate::plan::Plan {
             PlanGame {
                 appid: g.ids[0].clone(),
                 left_hours: g.estimate.as_ref().map(|e| f64::max(MIN_PLAN_LEFT_HOURS, e.total - played)),
-                assumed: false,
                 endless: g.status == Status::Endless,
                 live,
                 release_day: None,
@@ -597,6 +600,7 @@ fn card_game(w: &WorldData, g: &Game, group: usize) -> CardGame {
         estimate: g.estimate.clone(),
         hltb: [p.hltb_main, p.hltb_extra, p.hltb_completionist],
         time_source: p.time_source,
+        hltb_problem: w.hltb_problem,
         length_choice: p.length_choice,
         up_next: up_next_of(&shown_queue(w), group),
         days_quiet: g.days_quiet,

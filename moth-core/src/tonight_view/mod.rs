@@ -124,9 +124,6 @@ fn live_hours(inp: &TonightInput) -> f64 {
     inp.live.as_ref().map_or(0.0, |l| l.played_secs / 3600.0)
 }
 
-/// What a queued game with no estimate yet is planned as, so it still has a place on the timeline.
-const ASSUMED_HOURS: f64 = 10.0;
-
 /// Everything Tonight renders, computed from plain data.
 pub fn build(inp: &TonightInput) -> TonightView {
     let by_id: HashMap<&str, &ViewGame> = inp.games.iter().map(|g| (g.appid.as_str(), g)).collect();

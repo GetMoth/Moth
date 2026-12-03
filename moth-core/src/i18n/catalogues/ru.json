@@ -3826,5 +3826,21 @@
   "Show covers": "Показывать обложки",
   "Stop when idle": "Останавливать при бездействии",
   "TV and controller": "ТВ и геймпад",
-  "Your week": "Твоя неделя"
+  "Your week": "Твоя неделя",
+  "Game lengths can't be fetched: {}": "Не удалось получить длительность игр: {}",
+  "HowLongToBeat asked Moth to slow down": "HowLongToBeat попросил Moth сбавить темп",
+  "HowLongToBeat can't be reached": "HowLongToBeat недоступен",
+  "HowLongToBeat didn't answer in time": "HowLongToBeat не ответил вовремя",
+  "HowLongToBeat refused the request": "HowLongToBeat отклонил запрос",
+  "HowLongToBeat's search has changed": "Поиск HowLongToBeat изменился",
+  "Moth tries again by itself and clears this when it works. You can type a length on a game's card, or add an IGDB key in Settings > Extra sources.": "Moth попробует снова сам и уберёт это, когда получится. Длительность можно ввести на карточке игры или добавить ключ IGDB в Настройки > Extra sources.",
+  "No length found. Type the main story time, or add an IGDB key in Settings > Extra sources.": "Длительность не найдена. Введи время основного сюжета или добавь ключ IGDB в Настройки > Extra sources.",
+  "No length yet": "Длительности пока нет",
+  "No length yet, so there's no finish date. Type one on the game's card, or add an IGDB key in Settings > Extra sources.": "Длительности пока нет, поэтому даты окончания нет. Введи её на карточке игры или добавь ключ IGDB в Настройки > Extra sources.",
+  "No length yet: {}. Moth tries again by itself. Type the main story time, or add an IGDB key in Settings > Extra sources.": "Длительности пока нет: {}. Moth попробует снова сам. Введи время основного сюжета или добавь ключ IGDB в Настройки > Extra sources.",
+  "No lengths yet, so there are no dates. Type a length on a game's card, or add an IGDB key in Settings > Extra sources.": "Длительностей пока нет, поэтому дат нет. Введи длительность на карточке игры или добавь ключ IGDB в Настройки > Extra sources.",
+  "{} game has no length yet and isn't counted.": "{} игра пока без длительности, поэтому не учитывается.",
+  "{} game in the queue has no length yet, so it isn't on the timeline. Type a length on its card, or add an IGDB key in Settings > Extra sources.": "{} игра в очереди пока без длительности, поэтому её нет на таймлайне. Введи длительность на её карточке или добавь ключ IGDB в Настройки > Extra sources.",
+  "{} games have no length yet and aren't counted.|other": "{} игр пока без длительности, поэтому они не учитываются.",
+  "{} games in the queue have no length yet, so they aren't on the timeline. Type a length on each card, or add an IGDB key in Settings > Extra sources.|other": "{} игр в очереди пока без длительности, поэтому их нет на таймлайне. Введи длительность на каждой карточке или добавь ключ IGDB в Настройки > Extra sources."
 }

@@ -248,6 +248,7 @@ export const tauriApi: MothApi = {
   getPlatformHints: () => call("get_platform_hints"),
   getComingBack: (appid) => call("get_coming_back", { appid }),
   getDataCopyNotice: () => call("get_data_copy_notice"),
+  getHltbNotice: () => call("get_hltb_notice"),
   dismissDataCopyNotice: () => call("dismiss_data_copy_notice"),
   getWatcherNotice: () => call("get_watcher_notice"),
   restartWatcher: () => call("restart_watcher"),

@@ -159,6 +159,7 @@ export function MainTime({ entry, onSave }: { entry: MainTimeEntry; onSave: (hou
     <div className="cd-fix" data-testid="main-time">
       <span className="cd-fix-text">
         <b>{entry.label}</b>
+        {entry.hint && <span className="cd-note">{entry.hint}</span>}
       </span>
       <div className="cd-stepper">
         <Input aria-label={entry.label} inputMode="decimal" aria-invalid={invalid || undefined} value={shown} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => e.key === "Enter" && save()} />

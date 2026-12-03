@@ -358,6 +358,8 @@ pub struct PlanView {
     /// Up next's bar line: "Everything done by 12 Mar 2027 at 6h a week, one game at a time".
     pub done_line: String,
     pub footer: String,
+    /// Queued games with no length, which the timeline leaves out, and the way forward; `None` when every game has one.
+    pub no_length: Option<String>,
     pub lane_rows: Vec<LaneView>,
 }
 

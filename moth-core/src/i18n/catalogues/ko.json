@@ -3426,5 +3426,21 @@
   "Show covers": "커버 표시",
   "Stop when idle": "입력이 없으면 중지",
   "TV and controller": "TV와 컨트롤러",
-  "Your week": "이번 주"
+  "Your week": "이번 주",
+  "Game lengths can't be fetched: {}": "게임 길이를 가져올 수 없어요: {}",
+  "HowLongToBeat asked Moth to slow down": "HowLongToBeat가 Moth에게 속도를 늦춰 달라고 요청했어요",
+  "HowLongToBeat can't be reached": "HowLongToBeat에 연결할 수 없어요",
+  "HowLongToBeat didn't answer in time": "HowLongToBeat가 제때 응답하지 않았어요",
+  "HowLongToBeat refused the request": "HowLongToBeat가 요청을 거부했어요",
+  "HowLongToBeat's search has changed": "HowLongToBeat 검색 방식이 바뀌었어요",
+  "Moth tries again by itself and clears this when it works. You can type a length on a game's card, or add an IGDB key in Settings > Extra sources.": "Moth가 스스로 다시 시도하고, 성공하면 이 메시지를 지워요. 게임 카드에 길이를 입력하거나 설정 > Extra sources에서 IGDB 키를 추가할 수 있어요.",
+  "No length found. Type the main story time, or add an IGDB key in Settings > Extra sources.": "길이를 찾지 못했어요. 메인 스토리 시간을 입력하거나 설정 > Extra sources에서 IGDB 키를 추가하세요.",
+  "No length yet": "아직 길이가 없어요",
+  "No length yet, so there's no finish date. Type one on the game's card, or add an IGDB key in Settings > Extra sources.": "아직 길이가 없어서 종료 날짜가 없어요. 게임 카드에 입력하거나 설정 > Extra sources에서 IGDB 키를 추가하세요.",
+  "No length yet: {}. Moth tries again by itself. Type the main story time, or add an IGDB key in Settings > Extra sources.": "아직 길이가 없어요: {}. Moth가 스스로 다시 시도해요. 메인 스토리 시간을 입력하거나 설정 > Extra sources에서 IGDB 키를 추가하세요.",
+  "No lengths yet, so there are no dates. Type a length on a game's card, or add an IGDB key in Settings > Extra sources.": "아직 길이가 없어서 날짜가 없어요. 게임 카드에 길이를 입력하거나 설정 > Extra sources에서 IGDB 키를 추가하세요.",
+  "{} game has no length yet and isn't counted.": "{}개 게임은 아직 길이가 없어서 계산되지 않아요.",
+  "{} game in the queue has no length yet, so it isn't on the timeline. Type a length on its card, or add an IGDB key in Settings > Extra sources.": "대기열의 {}개 게임은 아직 길이가 없어서 타임라인에 없어요. 카드에 길이를 입력하거나 설정 > Extra sources에서 IGDB 키를 추가하세요.",
+  "{} games have no length yet and aren't counted.|other": "{}개 게임은 아직 길이가 없어서 계산되지 않아요.",
+  "{} games in the queue have no length yet, so they aren't on the timeline. Type a length on each card, or add an IGDB key in Settings > Extra sources.|other": "대기열의 {}개 게임은 아직 길이가 없어서 타임라인에 없어요. 각 카드에 길이를 입력하거나 설정 > Extra sources에서 IGDB 키를 추가하세요."
 }

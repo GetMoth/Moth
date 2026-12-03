@@ -1,3 +1,4 @@
+import type { HltbNotice } from "../bindings/HltbNotice";
 import type { PricesSetup } from "../bindings/PricesSetup";
 import type { DealsView } from "../bindings/DealsView";
 import type { FileDrag } from "../bindings/FileDrag";
@@ -519,6 +520,8 @@ export interface MothApi {
   getComingBack(appid: string): Promise<ComingBackView | null>;
   /** The folder the first launch copied data from, until dismissed; null when nothing was copied. */
   getDataCopyNotice(): Promise<string | null>;
+  /** Why game lengths can't be fetched, while that holds; null once HowLongToBeat works again. */
+  getHltbNotice(): Promise<HltbNotice | null>;
   dismissDataCopyNotice(): Promise<void>;
   /** The Needs-you item while Moth is not recording; null when it is. */
   getWatcherNotice(): Promise<WatcherNotice | null>;

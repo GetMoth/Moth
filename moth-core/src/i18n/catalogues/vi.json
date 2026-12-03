@@ -3423,5 +3423,21 @@
   "Show covers": "Hiện ảnh bìa",
   "Stop when idle": "Dừng khi không hoạt động",
   "TV and controller": "TV và tay cầm",
-  "Your week": "Tuần của bạn"
+  "Your week": "Tuần của bạn",
+  "Game lengths can't be fetched: {}": "Không lấy được thời lượng game: {}",
+  "HowLongToBeat asked Moth to slow down": "HowLongToBeat yêu cầu Moth chậm lại",
+  "HowLongToBeat can't be reached": "Không kết nối được tới HowLongToBeat",
+  "HowLongToBeat didn't answer in time": "HowLongToBeat không phản hồi kịp thời",
+  "HowLongToBeat refused the request": "HowLongToBeat đã từ chối yêu cầu",
+  "HowLongToBeat's search has changed": "Cách tìm kiếm của HowLongToBeat đã thay đổi",
+  "Moth tries again by itself and clears this when it works. You can type a length on a game's card, or add an IGDB key in Settings > Extra sources.": "Moth tự thử lại và sẽ xóa thông báo này khi được. Bạn có thể nhập thời lượng trên thẻ game, hoặc thêm khóa IGDB trong Cài đặt > Extra sources.",
+  "No length found. Type the main story time, or add an IGDB key in Settings > Extra sources.": "Không tìm thấy thời lượng. Nhập thời gian cốt truyện chính, hoặc thêm khóa IGDB trong Cài đặt > Extra sources.",
+  "No length yet": "Chưa có thời lượng",
+  "No length yet, so there's no finish date. Type one on the game's card, or add an IGDB key in Settings > Extra sources.": "Chưa có thời lượng nên chưa có ngày kết thúc. Nhập một thời lượng trên thẻ game, hoặc thêm khóa IGDB trong Cài đặt > Extra sources.",
+  "No length yet: {}. Moth tries again by itself. Type the main story time, or add an IGDB key in Settings > Extra sources.": "Chưa có thời lượng: {}. Moth tự thử lại. Nhập thời gian cốt truyện chính, hoặc thêm khóa IGDB trong Cài đặt > Extra sources.",
+  "No lengths yet, so there are no dates. Type a length on a game's card, or add an IGDB key in Settings > Extra sources.": "Chưa có thời lượng nào nên chưa có ngày. Nhập thời lượng trên thẻ game, hoặc thêm khóa IGDB trong Cài đặt > Extra sources.",
+  "{} game has no length yet and isn't counted.": "{} game chưa có thời lượng nên không được tính.",
+  "{} game in the queue has no length yet, so it isn't on the timeline. Type a length on its card, or add an IGDB key in Settings > Extra sources.": "{} game trong hàng đợi chưa có thời lượng nên chưa có trên dòng thời gian. Nhập thời lượng trên thẻ của game, hoặc thêm khóa IGDB trong Cài đặt > Extra sources.",
+  "{} games have no length yet and aren't counted.|other": "{} game chưa có thời lượng nên không được tính.",
+  "{} games in the queue have no length yet, so they aren't on the timeline. Type a length on each card, or add an IGDB key in Settings > Extra sources.|other": "{} game trong hàng đợi chưa có thời lượng nên chưa có trên dòng thời gian. Nhập thời lượng trên từng thẻ, hoặc thêm khóa IGDB trong Cài đặt > Extra sources."
 }

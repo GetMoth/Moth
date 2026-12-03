@@ -89,6 +89,20 @@ fn maybe_sync(app: &tauri::AppHandle, state: &AppState) {
     }
 }
 
+/// A failed HowLongToBeat read is tried again on its own schedule (15 minutes, 1 hour, 4 hours, then 12), without a store sync.
+fn maybe_lengths(app: &tauri::AppHandle, state: &AppState, wiping: &crate::wiping::Wiping) {
+    let Some(control) = app.try_state::<crate::sync_control::SyncControl>() else { return };
+    if crate::hltb_status::load(&state.data_dir).is_none() {
+        return;
+    }
+    let Some(_run) = control.begin("lengths") else { return };
+    let Ok(conn) = state.open() else { return };
+    let gate = control.gate(wiping);
+    if let Err(e) = crate::sync::retry_lengths(&state.repo_root, &state.data_dir, &conn, &gate, chrono::Utc::now()) {
+        log::warn!("lengths retry failed reason={}", moth_core::diag_log::value(&e));
+    }
+}
+
 /// What the price pass does before it opens the library.
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) enum PricesStep {
@@ -150,6 +164,10 @@ pub fn start(app: &tauri::AppHandle) {
             return;
         }
         guarded("prices", || maybe_prices(&app, &state, &wiping));
+        if work.cancelled() {
+            return;
+        }
+        guarded("lengths", || maybe_lengths(&app, &state, &wiping));
         if work.cancelled() {
             return;
         }

@@ -206,7 +206,8 @@ pub(super) fn main_time_entry(inp: &CardInput) -> Option<MainTimeEntry> {
     let main = inp.game.hltb[0].filter(|h| *h > 0.0);
     let typed = inp.game.time_source == crate::estimate::TimeSource::Person;
     let open = !matches!(status_of(&inp.game), Status::Endless | Status::Finished) && (main.is_none() || typed);
-    open.then(|| MainTimeEntry { label: tr(inp.lang, MARK_NAMES[0]), hours: main.filter(|_| typed) })
+    let hint = main.is_none().then(|| inp.game.hltb_problem.map_or_else(|| tr(inp.lang, "No length found. Type the main story time, or add an IGDB key in Settings > Extra sources."), |p| p.game_note(inp.lang)));
+    open.then(|| MainTimeEntry { label: tr(inp.lang, MARK_NAMES[0]), hours: main.filter(|_| typed), hint })
 }
 
 /// The three time-to-beat lengths that exist, and their source. A typed time is the main story only.

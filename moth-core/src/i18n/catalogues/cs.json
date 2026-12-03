@@ -3757,5 +3757,21 @@
   "Show covers": "Zobrazit obaly",
   "Stop when idle": "Zastavit při nečinnosti",
   "TV and controller": "TV a ovladač",
-  "Your week": "Tvůj týden"
+  "Your week": "Tvůj týden",
+  "Game lengths can't be fetched: {}": "Délky her nelze načíst: {}",
+  "HowLongToBeat asked Moth to slow down": "HowLongToBeat požádal Moth, aby zpomalil",
+  "HowLongToBeat can't be reached": "HowLongToBeat není dostupný",
+  "HowLongToBeat didn't answer in time": "HowLongToBeat včas neodpověděl",
+  "HowLongToBeat refused the request": "HowLongToBeat žádost odmítl",
+  "HowLongToBeat's search has changed": "Vyhledávání HowLongToBeat se změnilo",
+  "Moth tries again by itself and clears this when it works. You can type a length on a game's card, or add an IGDB key in Settings > Extra sources.": "Moth to zkusí znovu sám a jakmile to bude fungovat, tohle zmizí. Délku můžeš zapsat na kartu hry, nebo přidat klíč IGDB v Nastavení > Extra sources.",
+  "No length found. Type the main story time, or add an IGDB key in Settings > Extra sources.": "Délka nenalezena. Zadej čas hlavního příběhu, nebo přidej klíč IGDB v Nastavení > Extra sources.",
+  "No length yet": "Zatím žádná délka",
+  "No length yet, so there's no finish date. Type one on the game's card, or add an IGDB key in Settings > Extra sources.": "Zatím žádná délka, takže není ani datum dokončení. Zapiš ji na kartu hry, nebo přidej klíč IGDB v Nastavení > Extra sources.",
+  "No length yet: {}. Moth tries again by itself. Type the main story time, or add an IGDB key in Settings > Extra sources.": "Zatím žádná délka: {}. Moth to zkusí znovu sám. Zadej čas hlavního příběhu, nebo přidej klíč IGDB v Nastavení > Extra sources.",
+  "No lengths yet, so there are no dates. Type a length on a game's card, or add an IGDB key in Settings > Extra sources.": "Zatím žádné délky, takže nejsou žádná data. Zapiš délku na kartu hry, nebo přidej klíč IGDB v Nastavení > Extra sources.",
+  "{} game has no length yet and isn't counted.": "{} hra zatím nemá délku a nepočítá se.",
+  "{} game in the queue has no length yet, so it isn't on the timeline. Type a length on its card, or add an IGDB key in Settings > Extra sources.": "{} hra ve frontě zatím nemá délku, takže není na časové ose. Zapiš délku na její kartu, nebo přidej klíč IGDB v Nastavení > Extra sources.",
+  "{} games have no length yet and aren't counted.|other": "{} her zatím nemá délku a nepočítá se.",
+  "{} games in the queue have no length yet, so they aren't on the timeline. Type a length on each card, or add an IGDB key in Settings > Extra sources.|other": "{} her ve frontě zatím nemá délku, takže nejsou na časové ose. Zapiš délku na každou kartu, nebo přidej klíč IGDB v Nastavení > Extra sources."
 }

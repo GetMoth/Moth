@@ -3484,5 +3484,21 @@
   "Show covers": "Näita kaanepilte",
   "Stop when idle": "Peata, kui tegevust pole",
   "TV and controller": "TV ja juhtpult",
-  "Your week": "Sinu nädal"
+  "Your week": "Sinu nädal",
+  "Game lengths can't be fetched: {}": "Mängude pikkusi ei saa tuua: {}",
+  "HowLongToBeat asked Moth to slow down": "HowLongToBeat palus Mothil aeglustada",
+  "HowLongToBeat can't be reached": "HowLongToBeatiga ei saa ühendust",
+  "HowLongToBeat didn't answer in time": "HowLongToBeat ei vastanud õigeks ajaks",
+  "HowLongToBeat refused the request": "HowLongToBeat keeldus päringust",
+  "HowLongToBeat's search has changed": "HowLongToBeati otsing on muutunud",
+  "Moth tries again by itself and clears this when it works. You can type a length on a game's card, or add an IGDB key in Settings > Extra sources.": "Moth proovib ise uuesti ja eemaldab selle, kui see töötab. Mängu kaardile saab kirjutada pikkuse või lisada IGDB võtme jaotisse Seaded > Extra sources.",
+  "No length found. Type the main story time, or add an IGDB key in Settings > Extra sources.": "Pikkust ei leitud. Sisesta peamise loo aeg või lisa IGDB võti jaotisse Seaded > Extra sources.",
+  "No length yet": "Pikkust veel pole",
+  "No length yet, so there's no finish date. Type one on the game's card, or add an IGDB key in Settings > Extra sources.": "Pikkust veel pole, seega lõppkuupäeva ei ole. Sisesta see mängu kaardile või lisa IGDB võti jaotisse Seaded > Extra sources.",
+  "No length yet: {}. Moth tries again by itself. Type the main story time, or add an IGDB key in Settings > Extra sources.": "Pikkust veel pole: {}. Moth proovib ise uuesti. Sisesta peamise loo aeg või lisa IGDB võti jaotisse Seaded > Extra sources.",
+  "No lengths yet, so there are no dates. Type a length on a game's card, or add an IGDB key in Settings > Extra sources.": "Pikkusi veel pole, seega kuupäevi ei ole. Sisesta mängu kaardile pikkus või lisa IGDB võti jaotisse Seaded > Extra sources.",
+  "{} game has no length yet and isn't counted.": "{} mängul pole veel pikkust ja seda ei arvestata.",
+  "{} game in the queue has no length yet, so it isn't on the timeline. Type a length on its card, or add an IGDB key in Settings > Extra sources.": "{} mängul järjekorras pole veel pikkust, seega seda ei ole ajajoonel. Sisesta pikkus selle kaardile või lisa IGDB võti jaotisse Seaded > Extra sources.",
+  "{} games have no length yet and aren't counted.|other": "{} mängul pole veel pikkust ja neid ei arvestata.",
+  "{} games in the queue have no length yet, so they aren't on the timeline. Type a length on each card, or add an IGDB key in Settings > Extra sources.|other": "{} mängu järjekorras pole veel pikkust, seega neid ei ole ajajoonel. Sisesta igale kaardile pikkus või lisa IGDB võti jaotisse Seaded > Extra sources."
 }

@@ -1059,5 +1059,7 @@
  "{}h {}m": "{} h {} min",
  "{}m": "{} min",
  "← → in monthly recap": "← → kuukausikatsauksessa",
- "⌘K command palette": "⌘K-komentopaletti"
+ "⌘K command palette": "⌘K-komentopaletti",
+ "Game lengths": "Pelien kestot",
+ "Open Extra sources": "Avaa Extra sources"
 }

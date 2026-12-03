@@ -5,6 +5,7 @@ use anyhow::Result;
 use regex::Regex;
 use rusqlite::Connection;
 use serde_json::{json, Value};
+use moth_core::hltb_problem::Problem;
 
 use crate::sync_control::Gate;
 
@@ -285,7 +286,7 @@ pub fn search(client: &reqwest::blocking::Client, session: &HltbSession, game_na
     }
     let resp = req.body(payload.to_string()).send()?;
     if !resp.status().is_success() {
-        anyhow::bail!("HTTP {}", resp.status().as_u16());
+        return Err(Refused(Problem::from_http(resp.status().as_u16())).into());
     }
     let body: Value = crate::bounded::json(resp, crate::bounded::LOOKUP)?;
     let numbers = extract_numbers(game_name);
@@ -300,6 +301,29 @@ pub fn search(client: &reqwest::blocking::Client, session: &HltbSession, game_na
     Ok(entries)
 }
 
+/// A search answered with a failure status; carries what that means.
+#[derive(Debug)]
+struct Refused(Problem);
+
+impl std::fmt::Display for Refused {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "HowLongToBeat refused a search ({:?})", self.0)
+    }
+}
+
+impl std::error::Error for Refused {}
+
+/// Why a search failed: the answer's status, a timeout, or anything else (no connection, a body that isn't JSON).
+fn problem_of(error: &anyhow::Error) -> Problem {
+    if let Some(Refused(p)) = error.downcast_ref::<Refused>() {
+        return *p;
+    }
+    match error.downcast_ref::<reqwest::Error>() {
+        Some(e) if e.is_timeout() => Problem::TimedOut,
+        _ => Problem::Unreachable,
+    }
+}
+
 pub struct FillTimesSummary {
     pub looked_up: usize,
     pub found: usize,
@@ -307,6 +331,9 @@ pub struct FillTimesSummary {
     pub unmatched: usize,
     pub failed: usize,
     pub stopped_after_errors: bool,
+    /// Set when this run could not read HowLongToBeat: it stopped after repeated errors, every lookup failed, or the
+    /// site answered nothing for many games in a row. A game that isn't listed never sets it.
+    pub problem: Option<Problem>,
 }
 
 impl FillTimesSummary {
@@ -321,6 +348,9 @@ impl FillTimesSummary {
         }
         if self.stopped_after_errors {
             line.push_str(&format!(", stopped after {MAX_CONSECUTIVE_ERRORS} errors"));
+        }
+        if let Some(problem) = self.problem {
+            line.push_str(&format!(", problem {problem:?}"));
         }
         line
     }
@@ -340,16 +370,21 @@ impl HltbEndpoints {
 
 const LOOKUP_PACE: Duration = Duration::from_millis(1200);
 const MAX_CONSECUTIVE_ERRORS: usize = 5;
+/// A run that found nothing in this many lookups is a search that answers nothing, not a library of unlisted games.
+const MIN_EMPTY_ANSWERS: usize = 25;
 
 enum Outcome {
     Found { flagged: bool },
     NoMatch,
-    Failed,
+    Failed(Problem),
 }
 
 /// `from_igdb`: the row holds IGDB's times, which only a confident HowLongToBeat main time replaces.
 fn record_lookup(conn: &Connection, appid: &str, results: Result<Vec<HltbEntry>>, from_igdb: bool) -> Result<Outcome> {
-    let Ok(results) = results else { return Ok(Outcome::Failed) };
+    let results = match results {
+        Ok(r) => r,
+        Err(e) => return Ok(Outcome::Failed(problem_of(&e))),
+    };
     let Some(best) = results.iter().max_by(|a, b| a.similarity.partial_cmp(&b.similarity).unwrap_or(std::cmp::Ordering::Equal)) else {
         return Ok(Outcome::NoMatch);
     };
@@ -405,7 +440,7 @@ pub fn fill_times(conn: &Connection, games: &HashMap<String, crate::repo::OwnedG
 
     let mut queue = lookup_order(missing, run.finished);
     queue.truncate(run.limit.unwrap_or(usize::MAX));
-    let mut summary = FillTimesSummary { looked_up: 0, found: 0, flagged: 0, unmatched: 0, failed: 0, stopped_after_errors: false };
+    let mut summary = FillTimesSummary { looked_up: 0, found: 0, flagged: 0, unmatched: 0, failed: 0, stopped_after_errors: false, problem: None };
     if queue.is_empty() {
         return Ok(summary);
     }
@@ -431,15 +466,23 @@ pub fn fill_times(conn: &Connection, games: &HashMap<String, crate::repo::OwnedG
                 in_a_row = 0;
                 summary.unmatched += 1;
             }
-            Outcome::Failed => {
+            Outcome::Failed(problem) => {
                 in_a_row += 1;
                 summary.failed += 1;
+                summary.problem = Some(problem);
                 if in_a_row >= MAX_CONSECUTIVE_ERRORS {
                     summary.stopped_after_errors = true;
                     break;
                 }
             }
         }
+    }
+    if summary.found == 0 && summary.unmatched >= MIN_EMPTY_ANSWERS {
+        summary.problem = Some(Problem::NoSearch);
+    }
+    // One failure between answers is a hiccup; only a run that never got an answer, or gave up, is a problem.
+    if !summary.stopped_after_errors && summary.problem != Some(Problem::NoSearch) && (summary.found > 0 || summary.unmatched > 0 || in_a_row == 0) {
+        summary.problem = None;
     }
     Ok(summary)
 }
@@ -715,8 +758,80 @@ mod tests {
         let summary = fill_times(&c, &games, &run(&stub, &Gate::default(), &HashSet::new(), None, &ep)).unwrap();
         assert_eq!(searched(&stub).len(), 5);
         assert!(summary.stopped_after_errors);
-        assert_eq!(summary.log_line(), "hltb: 5 looked up, 0 found, 0 flagged, stopped after 5 errors");
+        assert_eq!(summary.problem, Some(Problem::RateLimited));
+        assert_eq!(summary.log_line(), "hltb: 5 looked up, 0 found, 0 flagged, stopped after 5 errors, problem RateLimited");
         assert_eq!(crate::repo::load_hltb_times(&c).unwrap().len(), 12, "every game still has a placeholder");
+    }
+
+    fn many(count: usize) -> HashMap<String, crate::repo::OwnedGame> {
+        (0..count).map(|n| (n.to_string(), game(&format!("Game {n:02}"), 0))).collect()
+    }
+
+    #[test]
+    fn a_refusal_a_missing_search_and_a_server_error_each_name_their_problem() {
+        for (status, expected) in [(403, Problem::Blocked), (401, Problem::Blocked), (429, Problem::RateLimited), (404, Problem::NoSearch), (503, Problem::Unreachable)] {
+            let stub = answering(status);
+            let summary = fill_times(&conn(), &many(8), &run(&stub, &Gate::default(), &HashSet::new(), None, &endpoints(&stub))).unwrap();
+            assert_eq!((summary.problem, summary.stopped_after_errors, summary.found), (Some(expected), true, 0), "status {status}");
+        }
+    }
+
+    #[test]
+    fn a_search_that_times_out_is_a_timeout_and_not_a_missing_game() {
+        let stub = crate::stub_http::serve(|_| {
+            std::thread::sleep(Duration::from_millis(400));
+            (200, "{}".to_string())
+        });
+        let error = reqwest::blocking::Client::new().get(&stub.base).timeout(Duration::from_millis(50)).send().unwrap_err();
+        assert_eq!(problem_of(&anyhow::Error::from(error)), Problem::TimedOut);
+        assert_eq!(problem_of(&anyhow::anyhow!("not json")), Problem::Unreachable);
+    }
+
+    #[test]
+    fn a_few_games_that_all_fail_still_name_the_problem_without_reaching_the_stop() {
+        let stub = answering(403);
+        let summary = fill_times(&conn(), &many(3), &run(&stub, &Gate::default(), &HashSet::new(), None, &endpoints(&stub))).unwrap();
+        assert_eq!((summary.problem, summary.stopped_after_errors, summary.failed), (Some(Problem::Blocked), false, 3));
+    }
+
+    #[test]
+    fn a_site_that_answers_nothing_for_every_game_is_a_changed_search_but_unlisted_games_are_not() {
+        let empty = crate::stub_http::serve(|t| if t.starts_with("/api/s") { (200, r#"{"data":[]}"#.to_string()) } else { (404, "{}".to_string()) });
+        let c = conn();
+        let summary = fill_times(&c, &many(40), &run(&empty, &Gate::default(), &HashSet::new(), None, &endpoints(&empty))).unwrap();
+        assert_eq!((summary.problem, summary.looked_up), (Some(Problem::NoSearch), 40));
+        assert_eq!(crate::repo::load_hltb_times(&c).unwrap().len(), 40, "every game keeps its placeholder");
+
+        let listed_first = std::sync::Arc::new(std::sync::atomic::AtomicUsize::new(0));
+        let seen = listed_first.clone();
+        let some_listed = crate::stub_http::serve(move |t| {
+            if !t.starts_with("/api/s") || t.contains("init") {
+                return (404, "{}".to_string());
+            }
+            if seen.fetch_add(1, std::sync::atomic::Ordering::SeqCst) == 0 { (200, r#"{"data":[{"game_name":"Game 00","comp_main":36000}]}"#.to_string()) } else { (200, r#"{"data":[]}"#.to_string()) }
+        });
+        let summary = fill_times(&conn(), &many(40), &run(&some_listed, &Gate::default(), &HashSet::new(), None, &endpoints(&some_listed))).unwrap();
+        assert_eq!((summary.problem, summary.looked_up), (None, 40), "a real no-match is a normal answer");
+    }
+
+    #[test]
+    fn a_later_good_run_fills_the_placeholders_and_clears_the_stored_problem() {
+        let dir = std::env::temp_dir().join(format!("moth-hltb-repair-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let c = conn();
+        let games = library(&[("1", "Alpha", 0)]);
+        let blocked = answering(403);
+        let first = fill_times(&c, &games, &run(&blocked, &Gate::default(), &HashSet::new(), None, &endpoints(&blocked))).unwrap();
+        crate::hltb_status::record(&dir, first.problem, chrono::Utc::now());
+        assert_eq!(crate::hltb_status::current_problem(&dir), Some(Problem::Blocked));
+        assert!(crate::repo::load_hltb_times(&c).unwrap()["1"].main.is_none());
+
+        let working = answering(200);
+        let second = fill_times(&c, &games, &run(&working, &Gate::default(), &HashSet::new(), None, &endpoints(&working))).unwrap();
+        crate::hltb_status::record(&dir, second.problem, chrono::Utc::now());
+        assert_eq!(second.problem, None);
+        assert_eq!(crate::hltb_status::current_problem(&dir), None);
+        assert_eq!(crate::repo::load_hltb_times(&c).unwrap()["1"].main, Some(10.0));
     }
 
     #[test]
@@ -794,7 +909,7 @@ mod tests {
 
     #[test]
     fn the_log_line_has_counts_only() {
-        let s = FillTimesSummary { looked_up: 143, found: 143, flagged: 23, unmatched: 0, failed: 0, stopped_after_errors: false };
+        let s = FillTimesSummary { looked_up: 143, found: 143, flagged: 23, unmatched: 0, failed: 0, stopped_after_errors: false, problem: None };
         assert_eq!(s.log_line(), "hltb: 143 looked up, 120 found, 23 flagged");
     }
 }

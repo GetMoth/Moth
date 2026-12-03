@@ -1036,5 +1036,7 @@
  "{}h {}m": "{}시간 {}분",
  "{}m": "{}분",
  "← → in monthly recap": "월간 요약에서 ← →",
- "⌘K command palette": "⌘K 명령 팔레트"
+ "⌘K command palette": "⌘K 명령 팔레트",
+ "Game lengths": "게임 길이",
+ "Open Extra sources": "Extra sources 열기"
 }

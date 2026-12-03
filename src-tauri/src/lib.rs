@@ -72,6 +72,7 @@ pub mod launcher_job;
 pub mod focus;
 pub mod game_tags;
 pub mod hltb;
+pub mod hltb_status;
 pub mod igdb;
 pub mod igdb_key;
 pub mod itad_commands;
@@ -695,6 +696,7 @@ fn invoke_handler() -> impl Fn(tauri::ipc::Invoke<tauri::Wry>) -> bool + Send + 
     settings::get_shell_prefs,
     platform_hints::get_platform_hints,
     data_notice::get_data_copy_notice,
+    hltb_status::get_hltb_notice,
     data_notice::dismiss_data_copy_notice,
     phone_games::get_phone_games,
     phone_games::get_phone_found,

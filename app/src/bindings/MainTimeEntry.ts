@@ -8,4 +8,8 @@ label: string,
 /**
  * The time typed earlier, in hours; `None` when there is none yet.
  */
-hours: number | null, };
+hours: number | null, 
+/**
+ * Why there is no length and what to do; `None` once a time is typed.
+ */
+hint: string | null, };

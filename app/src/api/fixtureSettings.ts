@@ -90,6 +90,7 @@ type Api = Pick<
   | "uiCopy"
   | "setDeviceLocale"
   | "getDataCopyNotice"
+  | "getHltbNotice"
   | "dismissDataCopyNotice"
   | "getWatcherNotice"
   | "restartWatcher"
@@ -265,6 +266,7 @@ export function settingsFixture(): { api: Api; owns(token: string): boolean; und
     uiCopy: () => Promise.resolve({}),
     setDeviceLocale: () => Promise.resolve(),
     getDataCopyNotice: () => Promise.resolve(null),
+    getHltbNotice: () => Promise.resolve(null),
     dismissDataCopyNotice: () => Promise.resolve(),
     getWatcherNotice: () => Promise.resolve(null),
     restartWatcher: () => Promise.resolve(null),

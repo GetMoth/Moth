@@ -17,8 +17,6 @@ pub struct PlanGame {
     /// (v20: `max(.5, estimate - played)`); `None` means no estimate, so the
     /// game can't be placed.
     pub left_hours: Option<f64>,
-    /// `left_hours` is a stand-in for a game with no estimate, so it still has a place in the plan.
-    pub assumed: bool,
     pub endless: bool,
     pub live: bool,
     /// Wishlist games can't start before they come out.
@@ -36,7 +34,6 @@ pub struct PlanItem {
     pub start_day: f64,
     pub end_day: f64,
     pub left_hours: f64,
-    pub assumed: bool,
     pub live: bool,
     pub due_day: Option<f64>,
     pub late: bool,
@@ -97,7 +94,6 @@ pub fn plan(games: &[PlanGame], lanes: usize, weekly_hours: f64) -> Plan {
             start_day: start,
             end_day: end,
             left_hours: left,
-            assumed: g.assumed,
             live: g.live,
             due_day,
             late,

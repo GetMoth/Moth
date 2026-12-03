@@ -221,6 +221,7 @@ export const unavailableApi: MothApi = {
   getComingBack: () => Promise.resolve(null),
   getPlatformHints: () => Promise.resolve({ deck: false, game_mode: false, on_battery: null, phone: false }),
   getDataCopyNotice: () => Promise.resolve(null),
+  getHltbNotice: () => Promise.resolve(null),
   dismissDataCopyNotice: () => Promise.resolve(),
   getWatcherNotice: () => Promise.resolve(null),
   restartWatcher: () => Promise.resolve(null),

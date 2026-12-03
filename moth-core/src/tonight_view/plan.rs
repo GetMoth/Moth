@@ -66,8 +66,7 @@ pub(super) fn plan_games(inp: &TonightInput, by_id: &HashMap<&str, &ViewGame>, l
             let played = g.played_hours + if live { live_h } else { 0.0 };
             PlanGame {
                 appid: g.appid.clone(),
-                left_hours: Some(g.estimate.as_ref().map_or(ASSUMED_HOURS, |e| f64::max(0.5, e.total - played))),
-                assumed: g.estimate.is_none(),
+                left_hours: g.estimate.as_ref().map(|e| f64::max(0.5, e.total - played)),
                 endless: g.endless,
                 live,
                 release_day: g.wishlist.then(|| g.release_in_days.map_or(0.0, |d| d.max(0) as f64)),
@@ -97,7 +96,7 @@ pub(super) fn plan_bar(lang: Lang, it: &PlanItem, name: &str, today: NaiveDate, 
         (Some(_), Some(s)) => format!(" · {}", tr_plural(lang, s, "{} day before its goal", "{} days before its goal")),
         _ => String::new(),
     };
-    let left = if it.assumed { tr_with(lang, "about {} left (no estimate yet, planned as a guess)", &[&fh(it.left_hours)]) } else { tr_with(lang, "about {} left", &[&fh(it.left_hours)]) };
+    let left = tr_with(lang, "about {} left", &[&fh(it.left_hours)]);
     let tip = format!("{name} · {left} · {}{deadline_note}", tr_with(lang, "{} to {}", &[&dl(lang, today, it.start_day), &dl(lang, today, it.end_day)]));
     BarView {
         appid: it.appid.clone(),
@@ -171,6 +170,10 @@ pub(super) fn plan_view(inp: &TonightInput, p: &Plan, games: &[PlanGame], by_id:
             crate::i18n::tr_plural_with(inp.lang, p.lanes as i64, "Everything done by {2} at {3} a week, {1} game side by side", "Everything done by {2} at {3} a week, {1} games side by side", &[&dl(inp.lang, today, p.last_day), &fh(p.weekly_hours)])
         },
         footer: tr_plural(inp.lang, n as i64, "{} game planned", "{} games planned"),
+        no_length: {
+            let count = games.iter().filter(|g| g.left_hours.is_none() && !g.endless).count();
+            (count > 0).then(|| tr_plural(inp.lang, count as i64, "{} game in the queue has no length yet, so it isn't on the timeline. Type a length on its card, or add an IGDB key in Settings > Extra sources.", "{} games in the queue have no length yet, so they aren't on the timeline. Type a length on each card, or add an IGDB key in Settings > Extra sources."))
+        },
         lane_rows,
     }
 }

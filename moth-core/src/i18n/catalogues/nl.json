@@ -3488,5 +3488,21 @@
   "Show covers": "Covers tonen",
   "Stop when idle": "Stop bij inactiviteit",
   "TV and controller": "TV en controller",
-  "Your week": "Jouw week"
+  "Your week": "Jouw week",
+  "Game lengths can't be fetched: {}": "Speellengtes kunnen niet worden opgehaald: {}",
+  "HowLongToBeat asked Moth to slow down": "HowLongToBeat heeft Moth gevraagd langzamer te gaan",
+  "HowLongToBeat can't be reached": "HowLongToBeat is niet bereikbaar",
+  "HowLongToBeat didn't answer in time": "HowLongToBeat reageerde niet op tijd",
+  "HowLongToBeat refused the request": "HowLongToBeat heeft het verzoek geweigerd",
+  "HowLongToBeat's search has changed": "De zoekfunctie van HowLongToBeat is veranderd",
+  "Moth tries again by itself and clears this when it works. You can type a length on a game's card, or add an IGDB key in Settings > Extra sources.": "Moth probeert het zelf opnieuw en haalt dit weg zodra het lukt. Je kunt een lengte typen op de kaart van een game, of een IGDB-sleutel toevoegen onder Instellingen > Extra sources.",
+  "No length found. Type the main story time, or add an IGDB key in Settings > Extra sources.": "Geen lengte gevonden. Typ de tijd van het hoofdverhaal, of voeg een IGDB-sleutel toe onder Instellingen > Extra sources.",
+  "No length yet": "Nog geen lengte",
+  "No length yet, so there's no finish date. Type one on the game's card, or add an IGDB key in Settings > Extra sources.": "Nog geen lengte, dus er is geen einddatum. Typ er een op de kaart van de game, of voeg een IGDB-sleutel toe onder Instellingen > Extra sources.",
+  "No length yet: {}. Moth tries again by itself. Type the main story time, or add an IGDB key in Settings > Extra sources.": "Nog geen lengte: {}. Moth probeert het zelf opnieuw. Typ de tijd van het hoofdverhaal, of voeg een IGDB-sleutel toe onder Instellingen > Extra sources.",
+  "No lengths yet, so there are no dates. Type a length on a game's card, or add an IGDB key in Settings > Extra sources.": "Nog geen lengtes, dus er zijn geen datums. Typ een lengte op de kaart van een game, of voeg een IGDB-sleutel toe onder Instellingen > Extra sources.",
+  "{} game has no length yet and isn't counted.": "{} game heeft nog geen lengte en telt niet mee.",
+  "{} game in the queue has no length yet, so it isn't on the timeline. Type a length on its card, or add an IGDB key in Settings > Extra sources.": "{} game in de wachtrij heeft nog geen lengte, dus staat hij niet op de tijdlijn. Typ een lengte op de kaart, of voeg een IGDB-sleutel toe onder Instellingen > Extra sources.",
+  "{} games have no length yet and aren't counted.|other": "{} games hebben nog geen lengte en tellen niet mee.",
+  "{} games in the queue have no length yet, so they aren't on the timeline. Type a length on each card, or add an IGDB key in Settings > Extra sources.|other": "{} games in de wachtrij hebben nog geen lengte, dus ze staan niet op de tijdlijn. Typ een lengte op elke kaart, of voeg een IGDB-sleutel toe onder Instellingen > Extra sources."
 }

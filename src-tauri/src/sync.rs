@@ -72,6 +72,29 @@ fn read_config(repo_root: &Path, data_dir: &Path, conn: &Connection) -> Result<C
     })
 }
 
+/// The lengths-only run after a failed HowLongToBeat read, once its wait is over: no store is contacted, and the
+/// stored problem is replaced or cleared by what this run finds.
+pub(crate) fn retry_lengths(repo_root: &Path, data_dir: &Path, conn: &Connection, gate: &Gate, now: chrono::DateTime<chrono::Utc>) -> Result<(), String> {
+    let Some(status) = crate::hltb_status::load(data_dir) else { return Ok(()) };
+    if !moth_core::hltb_problem::retry_due(&status, now) {
+        return Ok(());
+    }
+    let config = read_config(repo_root, data_dir, conn)?;
+    let account = config.steam_id.as_deref().unwrap_or(repo::CLOUD_BUCKET);
+    let games = repo::load_owned_games(conn, account).map_err(|e| e.to_string())?;
+    let uuid = repo::current_user(conn).map_err(|e| e.to_string())?;
+    let finished = repo::load_prefs(conn, &uuid).map_err(|e| e.to_string())?.completed.into_keys().collect();
+    let run = crate::hltb::FillRun { endpoints: &crate::hltb::HltbEndpoints::production(), gate, finished: &finished, limit: config.lookup };
+    let summary = crate::hltb::fill_times(conn, &games, &run).map_err(|e| e.to_string())?;
+    if summary.looked_up > 0 {
+        crate::store_playtime::append_line(&repo_root.join("logs"), &summary.log_line());
+        crate::hltb_status::record(data_dir, summary.problem, now);
+    } else if summary.problem.is_none() && gate.check().is_ok() {
+        crate::hltb_status::record(data_dir, None, now);
+    }
+    Ok(())
+}
+
 /// One sync in flight. Steps add to `counts` and `failures`; `stop` is set when Cancel or a wipe ends it.
 struct Run<'a> {
     env: &'a SyncEnv<'a>,
@@ -356,6 +379,7 @@ impl Run<'_> {
         let summary = crate::hltb::fill_times(&self.conn, &games, &run).map_err(|e| e.to_string())?;
         if summary.looked_up > 0 {
             crate::store_playtime::append_line(&self.env.repo_root.join("logs"), &summary.log_line());
+            crate::hltb_status::record(self.env.data_dir, summary.problem, chrono::Utc::now());
         }
         self.igdb(&games, &finished, &prefs.manual_times.into_keys().collect());
         Ok(())

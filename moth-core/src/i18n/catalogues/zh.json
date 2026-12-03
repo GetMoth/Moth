@@ -3426,5 +3426,21 @@
   "Show covers": "显示封面",
   "Stop when idle": "闲置时停止",
   "TV and controller": "电视和手柄",
-  "Your week": "你的一周"
+  "Your week": "你的一周",
+  "Game lengths can't be fetched: {}": "无法获取游戏时长：{}",
+  "HowLongToBeat asked Moth to slow down": "HowLongToBeat 要求 Moth 放慢速度",
+  "HowLongToBeat can't be reached": "无法连接 HowLongToBeat",
+  "HowLongToBeat didn't answer in time": "HowLongToBeat 没有及时响应",
+  "HowLongToBeat refused the request": "HowLongToBeat 拒绝了请求",
+  "HowLongToBeat's search has changed": "HowLongToBeat 的搜索方式已变化",
+  "Moth tries again by itself and clears this when it works. You can type a length on a game's card, or add an IGDB key in Settings > Extra sources.": "Moth 会自行重试，成功后会清除此提示。你可以在游戏卡片上输入时长，或在 设置 > Extra sources 中添加 IGDB 密钥。",
+  "No length found. Type the main story time, or add an IGDB key in Settings > Extra sources.": "未找到时长。请输入主线流程时间，或在 设置 > Extra sources 中添加 IGDB 密钥。",
+  "No length yet": "暂无时长",
+  "No length yet, so there's no finish date. Type one on the game's card, or add an IGDB key in Settings > Extra sources.": "暂无时长，因此没有结束日期。请在游戏卡片上输入，或在 设置 > Extra sources 中添加 IGDB 密钥。",
+  "No length yet: {}. Moth tries again by itself. Type the main story time, or add an IGDB key in Settings > Extra sources.": "暂无时长：{}。Moth 会自行重试。请输入主线流程时间，或在 设置 > Extra sources 中添加 IGDB 密钥。",
+  "No lengths yet, so there are no dates. Type a length on a game's card, or add an IGDB key in Settings > Extra sources.": "暂无时长，因此没有日期。请在游戏卡片上输入时长，或在 设置 > Extra sources 中添加 IGDB 密钥。",
+  "{} game has no length yet and isn't counted.": "{} 个游戏暂无时长，不会计入。",
+  "{} game in the queue has no length yet, so it isn't on the timeline. Type a length on its card, or add an IGDB key in Settings > Extra sources.": "队列中的 {} 个游戏暂无时长，因此不在时间线上。请在其卡片上输入时长，或在 设置 > Extra sources 中添加 IGDB 密钥。",
+  "{} games have no length yet and aren't counted.|other": "{} 个游戏暂无时长，不会计入。",
+  "{} games in the queue have no length yet, so they aren't on the timeline. Type a length on each card, or add an IGDB key in Settings > Extra sources.|other": "队列中的 {} 个游戏暂无时长，因此不在时间线上。请在每张卡片上输入时长，或在 设置 > Extra sources 中添加 IGDB 密钥。"
 }

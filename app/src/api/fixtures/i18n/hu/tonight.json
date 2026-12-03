@@ -735,6 +735,7 @@
     "games_planned": 5,
     "done_line": "Minden kész eddig: dec. 4., heti 14h mellett, 2 játék párhuzamosan",
     "footer": "5 játék betervezve",
+    "no_length": null,
     "lane_rows": [
       {
         "label": "1. hely",

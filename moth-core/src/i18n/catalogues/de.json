@@ -3492,5 +3492,21 @@
   "Show covers": "Cover anzeigen",
   "Stop when idle": "Stoppen, wenn nichts passiert",
   "TV and controller": "TV und Controller",
-  "Your week": "Deine Woche"
+  "Your week": "Deine Woche",
+  "Game lengths can't be fetched: {}": "Spiellängen können nicht abgerufen werden: {}",
+  "HowLongToBeat asked Moth to slow down": "HowLongToBeat hat Moth gebeten, langsamer zu machen",
+  "HowLongToBeat can't be reached": "HowLongToBeat ist nicht erreichbar",
+  "HowLongToBeat didn't answer in time": "HowLongToBeat hat nicht rechtzeitig geantwortet",
+  "HowLongToBeat refused the request": "HowLongToBeat hat die Anfrage abgelehnt",
+  "HowLongToBeat's search has changed": "Die Suche von HowLongToBeat hat sich geändert",
+  "Moth tries again by itself and clears this when it works. You can type a length on a game's card, or add an IGDB key in Settings > Extra sources.": "Moth versucht es selbstständig erneut und entfernt dies, sobald es klappt. Du kannst eine Länge auf der Karte eines Spiels eintippen oder in Einstellungen > Extra sources einen IGDB-Schlüssel eintragen.",
+  "No length found. Type the main story time, or add an IGDB key in Settings > Extra sources.": "Keine Länge gefunden. Tippe die Hauptstory-Zeit ein oder trage in Einstellungen > Extra sources einen IGDB-Schlüssel ein.",
+  "No length yet": "Noch keine Länge",
+  "No length yet, so there's no finish date. Type one on the game's card, or add an IGDB key in Settings > Extra sources.": "Noch keine Länge, daher gibt es kein Enddatum. Tippe eine auf der Karte des Spiels ein oder trage in Einstellungen > Extra sources einen IGDB-Schlüssel ein.",
+  "No length yet: {}. Moth tries again by itself. Type the main story time, or add an IGDB key in Settings > Extra sources.": "Noch keine Länge: {}. Moth versucht es selbstständig erneut. Tippe die Hauptstory-Zeit ein oder trage in Einstellungen > Extra sources einen IGDB-Schlüssel ein.",
+  "No lengths yet, so there are no dates. Type a length on a game's card, or add an IGDB key in Settings > Extra sources.": "Noch keine Längen, daher gibt es keine Termine. Tippe auf der Karte eines Spiels eine Länge ein oder trage in Einstellungen > Extra sources einen IGDB-Schlüssel ein.",
+  "{} game has no length yet and isn't counted.": "{} Spiel hat noch keine Länge und wird nicht mitgezählt.",
+  "{} game in the queue has no length yet, so it isn't on the timeline. Type a length on its card, or add an IGDB key in Settings > Extra sources.": "{} Spiel in der Warteschlange hat noch keine Länge und steht daher nicht auf der Zeitleiste. Tippe eine Länge auf seiner Karte ein oder trage in Einstellungen > Extra sources einen IGDB-Schlüssel ein.",
+  "{} games have no length yet and aren't counted.|other": "{} Spiele haben noch keine Länge und werden nicht mitgezählt.",
+  "{} games in the queue have no length yet, so they aren't on the timeline. Type a length on each card, or add an IGDB key in Settings > Extra sources.|other": "{} Spiele in der Warteschlange haben noch keine Länge und stehen daher nicht auf der Zeitleiste. Tippe auf jeder Karte eine Länge ein oder trage in Einstellungen > Extra sources einen IGDB-Schlüssel ein."
 }

@@ -1036,5 +1036,7 @@
  "{}h {}m": "{}小时{}分钟",
  "{}m": "{}分钟",
  "← → in monthly recap": "月度回顾中 ← →",
- "⌘K command palette": "⌘K 命令面板"
+ "⌘K command palette": "⌘K 命令面板",
+ "Game lengths": "游戏时长",
+ "Open Extra sources": "打开 Extra sources"
 }

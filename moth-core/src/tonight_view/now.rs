@@ -14,7 +14,9 @@ pub(super) fn estimate_sentence(lang: Lang, g: &ViewGame, played: f64, p: &Plan,
     if g.endless {
         return EstimateSentence { kind: EstimateKind::Endless, parts: vec![plain(tr(lang, "Endless, so there's no finish date."))], ..base };
     }
-    let Some(e) = &g.estimate else { return base };
+    let Some(e) = &g.estimate else {
+        return EstimateSentence { parts: vec![plain(tr(lang, "No length yet, so there's no finish date. Type one on the game's card, or add an IGDB key in Settings > Extra sources."))], ..base };
+    };
     let left = e.total - played;
     let (step, basis) = (e.step.clone(), Some(e.basis.clone()));
     if left < PAST_ESTIMATE_HOURS {
