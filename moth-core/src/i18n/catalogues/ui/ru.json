@@ -178,7 +178,6 @@
  "Done. This device now uses that key.": "Готово. Это устройство теперь использует этот ключ.",
  "Downloading your themes…": "Загружаем твои темы…",
  "Drag covers to set the order, or tap Reorder.": "Перетаскивай обложки, чтобы задать порядок, или нажми «Порядок».",
- "Drag to move.": "Перетащите, чтобы переместить.",
  "Drag to reorder the queue": "Перетащи, чтобы изменить порядок очереди",
  "Dropped": "Брошено",
  "Each page remembers its focus.": "Каждая страница помнит свой фокус.",
@@ -451,7 +450,6 @@
  "Move {} left": "Сдвинуть {} влево",
  "Move {} right": "Сдвинуть {} вправо",
  "Move {} session to another game": "Перенести сессию {} в другую игру",
- "Move {}: drag or use arrow keys.": "Переместить {}: перетащите или используйте стрелки.",
  "Moved the session to {}.": "Сессия перенесена в {}.",
  "Name": "Название",
  "Needs your answer": "Ждёт твоего ответа",
@@ -1130,5 +1128,7 @@
  "{}m": "{} мин",
  "← → in monthly recap": "← → в итогах месяца",
  "⌘K command palette": "⌘K палитра команд",
- "Game lengths": "Длительность игр"
+ "Game lengths": "Длительность игр",
+ "Drag to move. Drag the panel's right or bottom edge to resize.": "Перетащи, чтобы переместить. Тяни за правый или нижний край панели, чтобы изменить размер.",
+ "Move {}: drag or use arrow keys. Shift and an arrow key resizes.": "Переместить {}: перетащи или используй стрелки. Shift со стрелкой меняет размер."
 }

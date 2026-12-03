@@ -176,7 +176,6 @@
  "Done. This device now uses that key.": "בוצע. המכשיר הזה משתמש עכשיו במפתח הזה.",
  "Downloading your themes…": "מוריד את ערכות הנושא שלך…",
  "Drag covers to set the order, or tap Reorder.": "גרור עטיפות כדי לקבוע סדר, או הקש \"סידור מחדש\".",
- "Drag to move.": "גרור כדי להזיז.",
  "Drag to reorder the queue": "גרור כדי לסדר מחדש את התור",
  "Dropped": "ננטש",
  "Each page remembers its focus.": "כל עמוד זוכר את המיקוד שלו.",
@@ -445,7 +444,6 @@
  "Move {} left": "הזזת {} שמאלה",
  "Move {} right": "הזזת {} ימינה",
  "Move {} session to another game": "העברת סשן {} למשחק אחר",
- "Move {}: drag or use arrow keys.": "העבר {}: גרור או השתמש במקשי החצים.",
  "Moved the session to {}.": "הסשן הועבר אל {}.",
  "Name": "שם",
  "Needs your answer": "צריך תשובה ממך",
@@ -1095,5 +1093,7 @@
  "{}m": "{} דק'",
  "← → in monthly recap": "← → בסיכום חודשי",
  "⌘K command palette": "⌘K לוח פקודות",
- "Game lengths": "אורכי משחקים"
+ "Game lengths": "אורכי משחקים",
+ "Drag to move. Drag the panel's right or bottom edge to resize.": "גרור כדי להזיז. גרור את הקצה הימני או התחתון של הלוח כדי לשנות גודל.",
+ "Move {}: drag or use arrow keys. Shift and an arrow key resizes.": "הזז את {}: גרור או השתמש במקשי החצים. Shift וחץ משנים גודל."
 }

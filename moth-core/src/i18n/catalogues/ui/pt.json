@@ -176,7 +176,6 @@
  "Done. This device now uses that key.": "Pronto. Este dispositivo agora usa essa chave.",
  "Downloading your themes…": "Baixando seus temas…",
  "Drag covers to set the order, or tap Reorder.": "Arraste as capas para definir a ordem, ou toque em Reordenar.",
- "Drag to move.": "Arraste para mover.",
  "Drag to reorder the queue": "Arraste para reordenar a fila",
  "Dropped": "Abandonado",
  "Each page remembers its focus.": "Cada página lembra o seu foco.",
@@ -445,7 +444,6 @@
  "Move {} left": "Mover {} para a esquerda",
  "Move {} right": "Mover {} para a direita",
  "Move {} session to another game": "Mover a sessão de {} para outro jogo",
- "Move {}: drag or use arrow keys.": "Mover {}: arraste ou use as setas.",
  "Moved the session to {}.": "Sessão movida para {}.",
  "Name": "Nome",
  "Needs your answer": "Precisa da sua resposta",
@@ -1095,5 +1093,7 @@
  "{}m": "{}m",
  "← → in monthly recap": "← → na retrospectiva mensal",
  "⌘K command palette": "⌘K paleta de comandos",
- "Game lengths": "Durações dos jogos"
+ "Game lengths": "Durações dos jogos",
+ "Drag to move. Drag the panel's right or bottom edge to resize.": "Arraste para mover. Arraste a borda direita ou inferior do painel para redimensionar.",
+ "Move {}: drag or use arrow keys. Shift and an arrow key resizes.": "Mover {}: arraste ou use as setas. Shift e uma seta mudam o tamanho."
 }

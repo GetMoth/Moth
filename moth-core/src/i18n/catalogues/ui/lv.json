@@ -176,7 +176,6 @@
  "Done. This device now uses that key.": "Gatavs. Šī ierīce tagad izmanto šo atslēgu.",
  "Downloading your themes…": "Lejupielādē tavus motīvus…",
  "Drag covers to set the order, or tap Reorder.": "Velc vākus, lai iestatītu secību, vai pieskaries „Pārkārtot”.",
- "Drag to move.": "Velc, lai pārvietotu.",
  "Drag to reorder the queue": "Velc, lai pārkārtotu rindu",
  "Dropped": "Pamesta",
  "Each page remembers its focus.": "Katra lapa atceras savu fokusu.",
@@ -448,7 +447,6 @@
  "Move {} left": "Pārvietot {} pa kreisi",
  "Move {} right": "Pārvietot {} pa labi",
  "Move {} session to another game": "Pārvietot {} sesiju uz citu spēli",
- "Move {}: drag or use arrow keys.": "Pārvietot {}: velc vai izmanto bulttaustiņus.",
  "Moved the session to {}.": "Sesija pārvietota uz {}.",
  "Name": "Nosaukums",
  "Needs your answer": "Gaida tavu atbildi",
@@ -1110,5 +1108,7 @@
  "{}m": "{} min",
  "← → in monthly recap": "← → mēneša kopsavilkumā",
  "⌘K command palette": "⌘K komandu palete",
- "Game lengths": "Spēļu garumi"
+ "Game lengths": "Spēļu garumi",
+ "Drag to move. Drag the panel's right or bottom edge to resize.": "Velc, lai pārvietotu. Velc paneļa labo vai apakšējo malu, lai mainītu izmēru.",
+ "Move {}: drag or use arrow keys. Shift and an arrow key resizes.": "Pārvietot {}: velc vai izmanto bulttaustiņus. Shift un bulttaustiņš maina izmēru."
 }

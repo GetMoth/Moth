@@ -172,7 +172,6 @@
  "Done. This device now uses that key.": "완료했어요. 이제 이 기기는 그 키를 써요.",
  "Downloading your themes…": "테마를 내려받는 중…",
  "Drag covers to set the order, or tap Reorder.": "커버를 끌어 순서를 정하거나 순서 변경을 누르세요.",
- "Drag to move.": "드래그해서 이동하세요.",
  "Drag to reorder the queue": "끌어서 대기열 순서 변경",
  "Dropped": "중단",
  "Each page remembers its focus.": "각 페이지는 포커스 위치를 기억해요.",
@@ -441,7 +440,6 @@
  "Move {} left": "{} 왼쪽으로 이동",
  "Move {} right": "{} 오른쪽으로 이동",
  "Move {} session to another game": "{} 세션을 다른 게임으로 이동",
- "Move {}: drag or use arrow keys.": "{} 이동: 드래그하거나 화살표 키를 사용하세요.",
  "Moved the session to {}.": "세션을 {}(으)로 옮겼어요.",
  "Name": "이름",
  "Needs your answer": "답이 필요해요",
@@ -1065,5 +1063,7 @@
  "{}m": "{}분",
  "← → in monthly recap": "월간 요약에서 ← →",
  "⌘K command palette": "⌘K 명령 팔레트",
- "Game lengths": "게임 길이"
+ "Game lengths": "게임 길이",
+ "Drag to move. Drag the panel's right or bottom edge to resize.": "드래그해서 이동하세요. 패널의 오른쪽이나 아래쪽 가장자리를 드래그하면 크기가 바뀌어요.",
+ "Move {}: drag or use arrow keys. Shift and an arrow key resizes.": "{} 이동: 드래그하거나 화살표 키를 사용하세요. Shift와 화살표 키로 크기를 바꿔요."
 }

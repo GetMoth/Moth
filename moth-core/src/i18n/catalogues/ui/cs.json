@@ -178,7 +178,6 @@
  "Done. This device now uses that key.": "Hotovo. Toto zařízení teď používá ten klíč.",
  "Downloading your themes…": "Stahují se tvé motivy…",
  "Drag covers to set the order, or tap Reorder.": "Přetažením obalů nastavíš pořadí, nebo klepni na Přeuspořádat.",
- "Drag to move.": "Přetažením přesuneš.",
  "Drag to reorder the queue": "Přetažením změníš pořadí fronty",
  "Dropped": "Zahozeno",
  "Each page remembers its focus.": "Každá stránka si pamatuje svůj fokus.",
@@ -451,7 +450,6 @@
  "Move {} left": "Přesunout {} doleva",
  "Move {} right": "Přesunout {} doprava",
  "Move {} session to another game": "Přesunout relaci hry {} k jiné hře",
- "Move {}: drag or use arrow keys.": "Přesunout {}: přetáhni nebo použij šipky.",
  "Moved the session to {}.": "Relace přesunuta ke hře {}.",
  "Name": "Název",
  "Needs your answer": "Čeká na tvou odpověď",
@@ -1130,5 +1128,7 @@
  "{}m": "{} min",
  "← → in monthly recap": "← → v měsíčním shrnutí",
  "⌘K command palette": "Paleta příkazů ⌘K",
- "Game lengths": "Délky her"
+ "Game lengths": "Délky her",
+ "Drag to move. Drag the panel's right or bottom edge to resize.": "Přetažením přesuneš. Přetažením pravého nebo dolního okraje panelu změníš velikost.",
+ "Move {}: drag or use arrow keys. Shift and an arrow key resizes.": "Přesunout {}: přetáhni nebo použij šipky. Shift a šipka mění velikost."
 }

@@ -15,6 +15,7 @@ export type Grid = {
   toggle: (id: string) => void;
   grab: (id: string, e: PointerEvent<HTMLElement>) => void;
   nudge: (id: string, e: KeyboardEvent<HTMLElement>) => void;
+  big: (id: string) => boolean;
 };
 
 export const GridContext = createContext<Grid | null>(null);
@@ -27,7 +28,7 @@ export type PanelFrame = {
     style: CSSProperties;
   };
   open: boolean;
-  /** Opened to full width, so it shows the same detail as a bigger panel. */
+  /** Open, or made big enough by hand to show the same detail. */
   more: boolean;
   toggle: () => void;
   handle: {
@@ -53,7 +54,7 @@ export function usePanel(id: string, fallback: PanelSize): PanelFrame | null {
       } as CSSProperties,
     },
     open,
-    more: open,
+    more: open || (!phone && g.big(id)),
     toggle: () => {
       if (!phone) g.toggle(id);
     },

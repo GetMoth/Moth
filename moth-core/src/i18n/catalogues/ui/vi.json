@@ -172,7 +172,6 @@
  "Done. This device now uses that key.": "Xong. Thiết bị này giờ dùng khóa đó.",
  "Downloading your themes…": "Đang tải giao diện của bạn…",
  "Drag covers to set the order, or tap Reorder.": "Kéo ảnh bìa để đặt thứ tự, hoặc nhấn Sắp xếp lại.",
- "Drag to move.": "Kéo để di chuyển.",
  "Drag to reorder the queue": "Kéo để sắp xếp lại hàng đợi",
  "Dropped": "Đã bỏ",
  "Each page remembers its focus.": "Mỗi trang nhớ tiêu điểm của nó.",
@@ -441,7 +440,6 @@
  "Move {} left": "Chuyển {} sang trái",
  "Move {} right": "Chuyển {} sang phải",
  "Move {} session to another game": "Chuyển phiên {} sang game khác",
- "Move {}: drag or use arrow keys.": "Di chuyển {}: kéo hoặc dùng phím mũi tên.",
  "Moved the session to {}.": "Đã chuyển phiên chơi sang {}.",
  "Name": "Tên",
  "Needs your answer": "Cần câu trả lời của bạn",
@@ -1065,5 +1063,7 @@
  "{}m": "{}m",
  "← → in monthly recap": "← → trong tóm tắt tháng",
  "⌘K command palette": "Bảng lệnh ⌘K",
- "Game lengths": "Thời lượng game"
+ "Game lengths": "Thời lượng game",
+ "Drag to move. Drag the panel's right or bottom edge to resize.": "Kéo để di chuyển. Kéo cạnh phải hoặc cạnh dưới của bảng để đổi kích thước.",
+ "Move {}: drag or use arrow keys. Shift and an arrow key resizes.": "Di chuyển {}: kéo hoặc dùng phím mũi tên. Shift cùng phím mũi tên để đổi kích thước."
 }

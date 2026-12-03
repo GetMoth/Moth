@@ -174,7 +174,6 @@
  "Done. This device now uses that key.": "Valmis. See seade kasutab nüüd seda võtit.",
  "Downloading your themes…": "Sinu teemasid laaditakse alla…",
  "Drag covers to set the order, or tap Reorder.": "Lohista kaanepilte, et määrata järjekord, või puuduta „Muuda järjekorda”.",
- "Drag to move.": "Lohista liigutamiseks.",
  "Drag to reorder the queue": "Lohista, et järjekorda muuta",
  "Dropped": "Pooleli jäetud",
  "Each page remembers its focus.": "Iga leht mäletab oma fookust.",
@@ -445,7 +444,6 @@
  "Move {} left": "Liiguta {} vasakule",
  "Move {} right": "Liiguta {} paremale",
  "Move {} session to another game": "Teisalda seanss ({}) teise mängu alla",
- "Move {}: drag or use arrow keys.": "Teisalda {}: lohista või kasuta nooleklahve.",
  "Moved the session to {}.": "Seanss teisaldati mängu {} alla.",
  "Name": "Nimi",
  "Needs your answer": "Vajab sinu vastust",
@@ -1090,5 +1088,7 @@
  "{}m": "{} min",
  "← → in monthly recap": "← → kuukokkuvõttes",
  "⌘K command palette": "⌘K käsupalett",
- "Game lengths": "Mängude pikkused"
+ "Game lengths": "Mängude pikkused",
+ "Drag to move. Drag the panel's right or bottom edge to resize.": "Teisaldamiseks lohista. Suuruse muutmiseks lohista paneeli paremat või alumist serva.",
+ "Move {}: drag or use arrow keys. Shift and an arrow key resizes.": "Teisalda {}: lohista või kasuta nooleklahve. Shift ja nooleklahv muudavad suurust."
 }

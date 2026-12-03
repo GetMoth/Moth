@@ -172,7 +172,6 @@
  "Done. This device now uses that key.": "已完成。此设备现在使用该密钥。",
  "Downloading your themes…": "正在下载你的主题…",
  "Drag covers to set the order, or tap Reorder.": "拖动封面来排序，或点“重新排序”。",
- "Drag to move.": "拖动即可移动。",
  "Drag to reorder the queue": "拖动以重新排序队列",
  "Dropped": "已放弃",
  "Each page remembers its focus.": "每个页面都会记住焦点位置。",
@@ -441,7 +440,6 @@
  "Move {} left": "左移 {}",
  "Move {} right": "右移 {}",
  "Move {} session to another game": "把 {} 的游玩记录移到另一款游戏",
- "Move {}: drag or use arrow keys.": "移动 {}：拖动或使用方向键。",
  "Moved the session to {}.": "已把这次游玩移到 {}。",
  "Name": "名称",
  "Needs your answer": "等你回答",
@@ -1065,5 +1063,7 @@
  "{}m": "{}分钟",
  "← → in monthly recap": "月度回顾中 ← →",
  "⌘K command palette": "⌘K 命令面板",
- "Game lengths": "游戏时长"
+ "Game lengths": "游戏时长",
+ "Drag to move. Drag the panel's right or bottom edge to resize.": "拖动以移动。拖动面板的右边缘或下边缘可调整大小。",
+ "Move {}: drag or use arrow keys. Shift and an arrow key resizes.": "移动 {}：拖动或使用方向键。按住 Shift 加方向键可调整大小。"
 }

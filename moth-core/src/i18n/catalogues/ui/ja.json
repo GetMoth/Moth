@@ -172,7 +172,6 @@
  "Done. This device now uses that key.": "完了しました。このデバイスはそのキーを使います。",
  "Downloading your themes…": "テーマをダウンロードしています…",
  "Drag covers to set the order, or tap Reorder.": "カバーをドラッグして順番を決めるか、「並べ替え」をタップします。",
- "Drag to move.": "ドラッグして移動します。",
  "Drag to reorder the queue": "ドラッグしてキューを並べ替え",
  "Dropped": "中断",
  "Each page remembers its focus.": "各ページはフォーカスを覚えています。",
@@ -441,7 +440,6 @@
  "Move {} left": "{} を左へ",
  "Move {} right": "{} を右へ",
  "Move {} session to another game": "{} のセッションを別のゲームへ移動",
- "Move {}: drag or use arrow keys.": "{} を移動: ドラッグするか矢印キーを使います。",
  "Moved the session to {}.": "セッションを {} に移しました。",
  "Name": "名前",
  "Needs your answer": "回答待ち",
@@ -1065,5 +1063,7 @@
  "{}m": "{}分",
  "← → in monthly recap": "月間まとめで ← →",
  "⌘K command palette": "⌘K コマンドパレット",
- "Game lengths": "ゲームの長さ"
+ "Game lengths": "ゲームの長さ",
+ "Drag to move. Drag the panel's right or bottom edge to resize.": "ドラッグで移動。パネルの右端か下端をドラッグするとサイズを変更できます。",
+ "Move {}: drag or use arrow keys. Shift and an arrow key resizes.": "{} を移動：ドラッグするか矢印キーを使います。Shift と矢印キーでサイズを変更します。"
 }

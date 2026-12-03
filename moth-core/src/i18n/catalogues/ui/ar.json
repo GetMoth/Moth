@@ -182,7 +182,6 @@
  "Done. This device now uses that key.": "تم. يستخدم هذا الجهاز ذلك المفتاح الآن.",
  "Downloading your themes…": "جارٍ تنزيل سماتك…",
  "Drag covers to set the order, or tap Reorder.": "اسحب الأغلفة لتحديد الترتيب، أو اضغط «إعادة الترتيب».",
- "Drag to move.": "اسحب للنقل.",
  "Drag to reorder the queue": "اسحب لإعادة ترتيب الطابور",
  "Dropped": "مُتخلَّى عنها",
  "Each page remembers its focus.": "كل صفحة تتذكر تركيزها.",
@@ -451,7 +450,6 @@
  "Move {} left": "نقل {} يسارًا",
  "Move {} right": "نقل {} يمينًا",
  "Move {} session to another game": "نقل جلسة {} إلى لعبة أخرى",
- "Move {}: drag or use arrow keys.": "نقل {}: اسحب أو استخدم مفاتيح الأسهم.",
  "Moved the session to {}.": "نُقلت الجلسة إلى {}.",
  "Name": "الاسم",
  "Needs your answer": "يحتاج إجابتك",
@@ -1140,5 +1138,7 @@
  "{}m": "{} د",
  "← → in monthly recap": "← → في الملخص الشهري",
  "⌘K command palette": "⌘K لوحة الأوامر",
- "Game lengths": "مدد الألعاب"
+ "Game lengths": "مدد الألعاب",
+ "Drag to move. Drag the panel's right or bottom edge to resize.": "اسحب للتحريك. اسحب الحافة اليمنى أو السفلى للوحة لتغيير حجمها.",
+ "Move {}: drag or use arrow keys. Shift and an arrow key resizes.": "انقل {}: اسحب أو استخدم مفاتيح الأسهم. Shift مع مفتاح سهم يغيّر الحجم."
 }

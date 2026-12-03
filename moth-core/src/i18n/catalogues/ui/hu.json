@@ -174,7 +174,6 @@
  "Done. This device now uses that key.": "Kész. Ez az eszköz mostantól azt a kulcsot használja.",
  "Downloading your themes…": "A témáid letöltése folyamatban…",
  "Drag covers to set the order, or tap Reorder.": "Húzd a borítókat a sorrendhez, vagy koppints az Átrendezésre.",
- "Drag to move.": "Húzd az áthelyezéshez.",
  "Drag to reorder the queue": "Húzd a Sor átrendezéséhez",
  "Dropped": "Abbahagyva",
  "Each page remembers its focus.": "Minden oldal megjegyzi a fókuszát.",
@@ -445,7 +444,6 @@
  "Move {} left": "{} balra",
  "Move {} right": "{} jobbra",
  "Move {} session to another game": "{} menet áthelyezése másik játékhoz",
- "Move {}: drag or use arrow keys.": "{} áthelyezése: húzd, vagy használd a nyílbillentyűket.",
  "Moved the session to {}.": "A menet áthelyezve ide: {}.",
  "Name": "Név",
  "Needs your answer": "A válaszodra vár",
@@ -1090,5 +1088,7 @@
  "{}m": "{} p",
  "← → in monthly recap": "← → a havi összefoglalóban",
  "⌘K command palette": "⌘K parancspaletta",
- "Game lengths": "Játékhosszok"
+ "Game lengths": "Játékhosszok",
+ "Drag to move. Drag the panel's right or bottom edge to resize.": "Húzással mozgathatod. A panel jobb vagy alsó szélének húzásával átméretezheted.",
+ "Move {}: drag or use arrow keys. Shift and an arrow key resizes.": "{} mozgatása: húzd, vagy használd a nyílbillentyűket. A Shift és egy nyíl a méretét módosítja."
 }

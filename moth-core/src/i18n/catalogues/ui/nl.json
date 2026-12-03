@@ -174,7 +174,6 @@
  "Done. This device now uses that key.": "Klaar. Dit apparaat gebruikt nu die sleutel.",
  "Downloading your themes…": "Je thema's worden gedownload…",
  "Drag covers to set the order, or tap Reorder.": "Sleep covers om de volgorde te bepalen, of tik op Herschikken.",
- "Drag to move.": "Sleep om te verplaatsen.",
  "Drag to reorder the queue": "Sleep om de wachtrij te herschikken",
  "Dropped": "Gestopt",
  "Each page remembers its focus.": "Elke pagina onthoudt zijn focus.",
@@ -443,7 +442,6 @@
  "Move {} left": "{} naar links verplaatsen",
  "Move {} right": "{} naar rechts verplaatsen",
  "Move {} session to another game": "Sessie van {} naar een andere game verplaatsen",
- "Move {}: drag or use arrow keys.": "{} verplaatsen: sleep of gebruik de pijltjestoetsen.",
  "Moved the session to {}.": "Sessie verplaatst naar {}.",
  "Name": "Naam",
  "Needs your answer": "Heeft je antwoord nodig",
@@ -1080,5 +1078,7 @@
  "{}m": "{} min",
  "← → in monthly recap": "← → in het maandoverzicht",
  "⌘K command palette": "⌘K-opdrachtenpalet",
- "Game lengths": "Speellengtes"
+ "Game lengths": "Speellengtes",
+ "Drag to move. Drag the panel's right or bottom edge to resize.": "Sleep om te verplaatsen. Sleep de rechter- of onderrand van het paneel om het formaat te wijzigen.",
+ "Move {}: drag or use arrow keys. Shift and an arrow key resizes.": "{} verplaatsen: sleep of gebruik de pijltjestoetsen. Shift en een pijltjestoets wijzigen de grootte."
 }

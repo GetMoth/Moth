@@ -174,7 +174,6 @@
  "Done. This device now uses that key.": "Færdig. Denne enhed bruger nu den nøgle.",
  "Downloading your themes…": "Henter dine temaer…",
  "Drag covers to set the order, or tap Reorder.": "Træk covers for at ændre rækkefølgen, eller tryk på Omarrangér.",
- "Drag to move.": "Træk for at flytte.",
  "Drag to reorder the queue": "Træk for at omarrangere køen",
  "Dropped": "Droppet",
  "Each page remembers its focus.": "Hver side husker sit fokus.",
@@ -443,7 +442,6 @@
  "Move {} left": "Flyt {} til venstre",
  "Move {} right": "Flyt {} til højre",
  "Move {} session to another game": "Flyt sessionen for {} til et andet spil",
- "Move {}: drag or use arrow keys.": "Flyt {}: træk eller brug piletasterne.",
  "Moved the session to {}.": "Flyttede sessionen til {}.",
  "Name": "Navn",
  "Needs your answer": "Har brug for dit svar",
@@ -1080,5 +1078,7 @@
  "{}m": "{} min.",
  "← → in monthly recap": "← → i månedsoversigten",
  "⌘K command palette": "⌘K kommandopalet",
- "Game lengths": "Spillængder"
+ "Game lengths": "Spillængder",
+ "Drag to move. Drag the panel's right or bottom edge to resize.": "Træk for at flytte. Træk panelets højre eller nederste kant for at ændre størrelsen.",
+ "Move {}: drag or use arrow keys. Shift and an arrow key resizes.": "Flyt {}: træk eller brug piletasterne. Shift og en piletast ændrer størrelsen."
 }

@@ -3,6 +3,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { PanelCut } from "./PanelParts";
 import { PanelGrid } from "./PanelGrid";
 import { usePanel } from "./panelContext";
+import { LayoutContext } from "../shell/layoutContext";
+import { layoutFor } from "../shell/layout";
+import { DisplayContext } from "../shell/display";
 
 function Box({ id }: { id: string }) {
   const p = usePanel(id, "m");
@@ -12,6 +15,17 @@ function Box({ id }: { id: string }) {
       <button aria-label={`move ${id}`} {...p?.handle} />
     </section>
   );
+}
+
+function mockRects() {
+  const box = (left: number, top: number, width: number, height: number) =>
+    ({ left, top, width, height, right: left + width, bottom: top + height, x: left, y: top, toJSON: () => ({}) }) as DOMRect;
+  return vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+    const id = (this as HTMLElement).dataset?.panel;
+    if (id === "a") return box(0, 0, 692, 300);
+    if (id === "b") return box(708, 0, 692, 300);
+    return box(0, 0, 1400, 300);
+  });
 }
 
 describe("PanelGrid", () => {
@@ -83,7 +97,7 @@ describe("PanelGrid", () => {
       </PanelGrid>,
     );
     fireEvent.keyDown(screen.getByLabelText("move a"), { key: "ArrowDown" });
-    expect(JSON.parse(localStorage.getItem("moth-v24-panels") ?? "{}")).toEqual({ ord: { t: ["b", "a"] } });
+    expect(JSON.parse(localStorage.getItem("moth-v24-panels") ?? "{}")).toEqual({ ord: { t: ["b", "a"] }, cols: {}, rows: {} });
     expect((document.querySelector("[data-panel=a]") as HTMLElement).style.order).toBe("200");
   });
 
@@ -147,8 +161,8 @@ describe("PanelGrid", () => {
     expect(["a", "b", "c"].map(fill)).toEqual(["6", "6", "12"]);
   });
 
-  it("stores only the order and ignores old saved sizes", () => {
-    localStorage.setItem("moth-v24-panels", JSON.stringify({ ord: { t: ["b", "a"] }, cols: { t: { a: 3 } }, rows: { t: { a: 200 } } }));
+  it("ignores sizes saved in an older format", () => {
+    localStorage.setItem("moth-v24-panels", JSON.stringify({ ord: { t: ["b", "a"] }, size: { t: { a: { span: 3 } } } }));
     render(
       <PanelGrid tab="t">
         <Box id="a" />
@@ -158,23 +172,7 @@ describe("PanelGrid", () => {
     expect(fill("a")).toBe("6");
     expect(el("b").style.order).toBe("100");
     fireEvent.keyDown(screen.getByLabelText("move a"), { key: "ArrowUp" });
-    expect(Object.keys(JSON.parse(localStorage.getItem("moth-v24-panels") ?? "{}"))).toEqual(["ord"]);
-  });
-
-  it("Shift+Arrow no longer resizes a panel", () => {
-    const width = vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(1400);
-    render(
-      <PanelGrid tab="t">
-        <Box id="a" />
-        <Box id="b" />
-      </PanelGrid>,
-    );
-    fireEvent.keyDown(screen.getByLabelText("move a"), { key: "ArrowLeft", shiftKey: true });
-    fireEvent.keyDown(screen.getByLabelText("move a"), { key: "ArrowDown", shiftKey: true });
-    expect(["a", "b"].map(fill)).toEqual(["6", "6"]);
-    expect(el("a").style.getPropertyValue("--pn-h")).toBe("");
-    expect(localStorage.getItem("moth-v24-panels")).toBeNull();
-    width.mockRestore();
+    expect(Object.keys(JSON.parse(localStorage.getItem("moth-v24-panels") ?? "{}"))).toEqual(["cols", "rows", "ord"]);
   });
 
   it("resets the order for the whole tab", () => {
@@ -250,6 +248,168 @@ describe("PanelGrid", () => {
     expect(["a", "b", "c", "d"].map(fill)).toEqual(["4", "4", "4", "12"]);
     width.mockRestore();
   });
+  it("Shift+Arrow on the grip resizes a panel by a column, keeps it, and Reset layout clears it", () => {
+    const width = vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(1400);
+    render(
+      <PanelGrid tab="t">
+        <Box id="a" />
+        <Box id="b" />
+        <Box id="c" />
+      </PanelGrid>,
+    );
+    expect(["a", "b", "c"].map(fill)).toEqual(["6", "6", "12"]);
+    fireEvent.keyDown(screen.getByLabelText("move a"), { key: "ArrowLeft", shiftKey: true });
+    expect(["a", "b", "c"].map(fill)).toEqual(["5", "7", "12"]);
+    expect(JSON.parse(localStorage.getItem("moth-v24-panels") ?? "{}").cols).toEqual({ t: { a: 5 } });
+    fireEvent.click(screen.getByText("Reset layout"));
+    expect(["a", "b", "c"].map(fill)).toEqual(["6", "6", "12"]);
+    expect(JSON.parse(localStorage.getItem("moth-v24-panels") ?? "{}").cols).toEqual({});
+    width.mockRestore();
+  });
+  it("a narrowed full-width panel keeps its width and the next panel moves up beside it", () => {
+    const width = vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(1400);
+    function Big({ id }: { id: string }) {
+      const p = usePanel(id, "l");
+      return (
+        <section {...p?.props}>
+          <button aria-label={`move ${id}`} {...p?.handle} />
+        </section>
+      );
+    }
+    render(
+      <PanelGrid tab="t">
+        <Big id="a" />
+        <Big id="b" />
+        <Big id="c" />
+      </PanelGrid>,
+    );
+    expect(["a", "b", "c"].map(fill)).toEqual(["12", "12", "12"]);
+    const button = screen.getByLabelText("move a");
+    for (let i = 0; i < 4; i++) fireEvent.keyDown(button, { key: "ArrowLeft", shiftKey: true });
+    expect(["a", "b", "c"].map(fill)).toEqual(["8", "4", "12"]);
+    width.mockRestore();
+  });
+  it("Shift+Down and Shift+Up set a height the whole row shares, with a density the contents can follow, and opening clears it", () => {
+    const width = vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(1400);
+    const tall = vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(240);
+    render(
+      <PanelGrid tab="t">
+        <Box id="a" />
+        <Box id="b" />
+      </PanelGrid>,
+    );
+    fireEvent.keyDown(screen.getByLabelText("move a"), { key: "ArrowUp", shiftKey: true });
+    expect(el("a").dataset.density).toBe("glance");
+    expect(el("b").style.getPropertyValue("--pn-h")).toBe("200px");
+    tall.mockReturnValue(500);
+    fireEvent.keyDown(screen.getByLabelText("move a"), { key: "ArrowDown", shiftKey: true });
+    expect(el("a").dataset.density).toBe("roomy");
+    expect(JSON.parse(localStorage.getItem("moth-v24-panels") ?? "{}").rows).toEqual({ t: { a: 544 } });
+    fireEvent.click(screen.getByRole("button", { name: "a" }));
+    expect(el("a").dataset.density).toBeUndefined();
+    tall.mockRestore();
+    width.mockRestore();
+  });
+  it("dragging a panel's right edge narrows it, its row mate fills the row, and the click after it does not open the panel", () => {
+    const width = vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(1400);
+    const rects = mockRects();
+    render(
+      <PanelGrid tab="t">
+        <Box id="a" />
+        <Box id="b" />
+      </PanelGrid>,
+    );
+    const grid = document.querySelector(".pg") as HTMLElement;
+    grid.setPointerCapture = () => undefined;
+    fireEvent.pointerMove(el("a"), { clientX: 688, clientY: 150, buttons: 0 });
+    expect(grid.style.cursor).toBe("col-resize");
+    fireEvent.pointerDown(el("a"), { pointerId: 1, button: 0, clientX: 688, clientY: 150 });
+    fireEvent.pointerMove(grid, { pointerId: 1, clientX: 460, clientY: 150 });
+    fireEvent.pointerUp(grid, { pointerId: 1, clientX: 460, clientY: 150 });
+    expect(["a", "b"].map(fill)).toEqual(["4", "8"]);
+    expect(JSON.parse(localStorage.getItem("moth-v24-panels") ?? "{}").cols).toEqual({ t: { a: 4 } });
+    fireEvent.click(el("a"));
+    expect(el("a")).not.toHaveAttribute("data-open");
+    rects.mockRestore();
+    width.mockRestore();
+  });
+
+  it("dragging a panel's bottom edge sets the row's height and a density the contents follow", () => {
+    const width = vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(1400);
+    const rects = mockRects();
+    render(
+      <PanelGrid tab="t">
+        <Box id="a" />
+        <Box id="b" />
+      </PanelGrid>,
+    );
+    const grid = document.querySelector(".pg") as HTMLElement;
+    grid.setPointerCapture = () => undefined;
+    fireEvent.pointerDown(el("a"), { pointerId: 1, button: 0, clientX: 300, clientY: 296 });
+    fireEvent.pointerMove(grid, { pointerId: 1, clientX: 300, clientY: 200 });
+    fireEvent.pointerUp(grid, { pointerId: 1, clientX: 300, clientY: 200 });
+    expect(el("a").dataset.density).toBe("glance");
+    expect(el("b").style.getPropertyValue("--pn-h")).toBe("200px");
+    expect(JSON.parse(localStorage.getItem("moth-v24-panels") ?? "{}").rows).toEqual({ t: { a: 200 } });
+    rects.mockRestore();
+    width.mockRestore();
+  });
+
+  it("on the phone a panel stays fixed: no edge drag, no Shift+Arrow, and saved desktop sizes are ignored", () => {
+    localStorage.setItem("moth-v24-panels", JSON.stringify({ ord: {}, cols: { t: { a: 4 } }, rows: { t: { a: 200 } } }));
+    const width = vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(390);
+    const rects = mockRects();
+    render(
+      <LayoutContext.Provider value={layoutFor(390)}>
+        <PanelGrid tab="t">
+          <Box id="a" />
+          <Box id="b" />
+        </PanelGrid>
+      </LayoutContext.Provider>,
+    );
+    const grid = document.querySelector(".pg") as HTMLElement;
+    grid.setPointerCapture = () => undefined;
+    expect(["a", "b"].map(fill)).toEqual(["12", "12"]);
+    expect(el("a").style.getPropertyValue("--pn-h")).toBe("");
+    const order = el("a").style.order;
+    fireEvent.pointerDown(el("a"), { pointerId: 1, pointerType: "touch", button: 0, clientX: 300, clientY: 296 });
+    fireEvent.pointerMove(grid, { pointerId: 1, pointerType: "touch", clientX: 300, clientY: 200 });
+    fireEvent.pointerUp(grid, { pointerId: 1, pointerType: "touch", clientX: 300, clientY: 200 });
+    fireEvent.keyDown(screen.getByLabelText("move a"), { key: "ArrowDown", shiftKey: true });
+    fireEvent.keyDown(screen.getByLabelText("move a"), { key: "ArrowLeft", shiftKey: true });
+    expect(el("a").style.getPropertyValue("--pn-h")).toBe("");
+    expect(el("a").dataset.density).toBeUndefined();
+    expect(el("a").style.order).toBe(order);
+    expect(JSON.parse(localStorage.getItem("moth-v24-panels") ?? "{}")).toEqual({ ord: {}, cols: { t: { a: 4 } }, rows: { t: { a: 200 } } });
+    rects.mockRestore();
+    width.mockRestore();
+  });
+
+  it("on the TV and Steam Deck the edges and Shift+Arrow do not resize", () => {
+    const width = vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(1400);
+    const rects = mockRects();
+    render(
+      <DisplayContext.Provider value={{ mode: "auto", setMode: () => {}, tv: true, deck: true }}>
+        <PanelGrid tab="t">
+          <Box id="a" />
+          <Box id="b" />
+        </PanelGrid>
+      </DisplayContext.Provider>,
+    );
+    const grid = document.querySelector(".pg") as HTMLElement;
+    grid.setPointerCapture = () => undefined;
+    fireEvent.pointerMove(el("a"), { clientX: 688, clientY: 150, buttons: 0 });
+    expect(grid.style.cursor).toBe("");
+    fireEvent.pointerDown(el("a"), { pointerId: 1, button: 0, clientX: 688, clientY: 150 });
+    fireEvent.pointerMove(grid, { pointerId: 1, clientX: 460, clientY: 150 });
+    fireEvent.pointerUp(grid, { pointerId: 1, clientX: 460, clientY: 150 });
+    fireEvent.keyDown(screen.getByLabelText("move a"), { key: "ArrowLeft", shiftKey: true });
+    expect(["a", "b"].map(fill)).toEqual(["6", "6"]);
+    expect(localStorage.getItem("moth-v24-panels")).toBeNull();
+    rects.mockRestore();
+    width.mockRestore();
+  });
+
   it("no resize ever leaves a hole: every row adds up to twelve columns", () => {
     const width = vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(1400);
     render(
@@ -311,6 +471,37 @@ describe("PanelGrid", () => {
     expect([el("a").style.order, el("b").style.order]).toEqual(before);
   });
 
+  it("resizing one panel gives its row mate the room back", () => {
+    const width = vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(1400);
+    render(
+      <PanelGrid tab="t">
+        <Box id="a" />
+        <Box id="b" />
+      </PanelGrid>,
+    );
+    fireEvent.keyDown(screen.getByLabelText("move b"), { key: "ArrowRight", shiftKey: true });
+    fireEvent.keyDown(screen.getByLabelText("move a"), { key: "ArrowLeft", shiftKey: true });
+    expect(JSON.parse(localStorage.getItem("moth-v24-panels") ?? "{}").cols.t.b).toBeUndefined();
+    width.mockRestore();
+  });
+
+  it("a resized panel keeps its size after the app is reopened", () => {
+    const width = vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(1400);
+    const grid = () => (
+      <PanelGrid tab="t">
+        <Box id="a" />
+        <Box id="b" />
+        <Box id="c" />
+      </PanelGrid>
+    );
+    const first = render(grid());
+    fireEvent.keyDown(screen.getByLabelText("move a"), { key: "ArrowLeft", shiftKey: true });
+    expect(["a", "b", "c"].map(fill)).toEqual(["5", "7", "12"]);
+    first.unmount();
+    render(grid());
+    expect(["a", "b", "c"].map(fill)).toEqual(["5", "7", "12"]);
+    width.mockRestore();
+  });
 });
 
 describe("PanelCut", () => {

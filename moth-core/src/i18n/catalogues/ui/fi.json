@@ -174,7 +174,6 @@
  "Done. This device now uses that key.": "Valmis. Tämä laite käyttää nyt sitä avainta.",
  "Downloading your themes…": "Ladataan teemojasi…",
  "Drag covers to set the order, or tap Reorder.": "Vedä kansia asettaaksesi järjestyksen tai napauta Järjestä uudelleen.",
- "Drag to move.": "Siirrä vetämällä.",
  "Drag to reorder the queue": "Vedä järjestääksesi jonon uudelleen",
  "Dropped": "Hylätty",
  "Each page remembers its focus.": "Jokainen sivu muistaa kohdistuksensa.",
@@ -445,7 +444,6 @@
  "Move {} left": "Siirrä {} vasemmalle",
  "Move {} right": "Siirrä {} oikealle",
  "Move {} session to another game": "Siirrä sessio {} toiseen peliin",
- "Move {}: drag or use arrow keys.": "Siirrä {}: vedä tai käytä nuolinäppäimiä.",
  "Moved the session to {}.": "Sessio siirretty peliin {}.",
  "Name": "Nimi",
  "Needs your answer": "Tarvitsee vastaustasi",
@@ -1090,5 +1088,7 @@
  "{}m": "{} min",
  "← → in monthly recap": "← → kuukausikatsauksessa",
  "⌘K command palette": "⌘K-komentopaletti",
- "Game lengths": "Pelien kestot"
+ "Game lengths": "Pelien kestot",
+ "Drag to move. Drag the panel's right or bottom edge to resize.": "Siirrä vetämällä. Muuta kokoa vetämällä paneelin oikeaa tai alareunaa.",
+ "Move {}: drag or use arrow keys. Shift and an arrow key resizes.": "Siirrä {}: vedä tai käytä nuolinäppäimiä. Vaihto ja nuolinäppäin muuttaa kokoa."
 }

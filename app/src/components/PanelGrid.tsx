@@ -1,5 +1,6 @@
 import {
   useCallback,
+  useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -13,6 +14,8 @@ import "../styles/panels.css";
 import { promptsFor } from "../pad/prompts";
 import { usePrompts } from "../pad/usePrompts";
 import { GridContext } from "./panelContext";
+import { usePhone } from "../shell/usePhonePlatform";
+import { useDisplay } from "../shell/display";
 import { usePanelArrange } from "./usePanelArrange";
 import { t } from "../i18n/t";
 
@@ -20,36 +23,77 @@ const KEY = "moth-v24-panels";
 const FLIP_MS = 280;
 const OPEN_COLS = 8;
 const DRAG_FROM = 6;
+const EDGE_IN = 14;
+const EDGE_OUT = 8;
+const EDGE_TOUCH = 26;
 const HOLD_MS = 380;
 const TOUCH_SLOP = 10;
+const BIG_H = 420;
+const BIG_COLS = 8;
 const MIN_COLS = 3;
 const MIN_PX = 280;
 const GAP = 16;
-const NARROW_BELOW = 560;
+const RESIZE_FROM = 560;
+const MIN_H = 120;
+const MAX_H = 1400;
+const H_STEP = 8;
+const GLANCE_BELOW = 260;
+const COMPACT_BELOW = 420;
 
-type Saved = { ord: Record<string, string[]> };
+type Saved = {
+  ord: Record<string, string[]>;
+  cols: Record<string, Record<string, number>>;
+  rows: Record<string, Record<string, number>>;
+};
+
+function numbers(raw: unknown, min: number, max: number) {
+  return raw && typeof raw === "object"
+    ? Object.fromEntries(
+        Object.entries(raw as Record<string, unknown>).map(([tab, m]) => [
+          tab,
+          Object.fromEntries(
+            Object.entries(
+              (m && typeof m === "object" ? m : {}) as Record<string, unknown>,
+            ).filter(([, n]) => typeof n === "number" && n >= min && n <= max),
+          ) as Record<string, number>,
+        ]),
+      )
+    : {};
+}
 
 function load(): Saved {
   try {
-    const raw = JSON.parse(localStorage.getItem(KEY) ?? "null") as { ord?: unknown } | null;
+    const raw = JSON.parse(localStorage.getItem(KEY) ?? "null") as {
+      ord?: unknown;
+    } | null;
     const ord = raw?.ord && typeof raw.ord === "object" ? raw.ord : {};
+    const more = raw as { cols?: unknown; rows?: unknown } | null;
     return {
+      cols: numbers(more?.cols, MIN_COLS, 12),
+      rows: numbers(more?.rows, MIN_H, MAX_H),
       ord: Object.fromEntries(
-        Object.entries(ord).filter(([, v]) => Array.isArray(v) && v.every((x) => typeof x === "string")) as [string, string[]][],
+        Object.entries(ord).filter(
+          ([, v]) => Array.isArray(v) && v.every((x) => typeof x === "string"),
+        ) as [string, string[]][],
       ),
     };
   } catch {
-    return { ord: {} };
+    return { ord: {}, cols: {}, rows: {} };
   }
 }
 
 const BASE: Record<"xl" | "wide" | "mid" | "narrow", [number, number, number]> =
   { xl: [3, 4, 6], wide: [4, 6, 12], mid: [6, 12, 12], narrow: [12, 12, 12] };
 
-/** Picks each panel's span from its size tier, then packs rows. An opened panel keeps its wider span and the next panel moves up beside it when it fits. Every row always fills all twelve columns: what it has left goes to its panels that were not opened, or else to its last panel. */
-function pack(els: HTMLElement[], width: number) {
+/** Picks each panel's span from its size tier, then packs rows. A resized panel keeps the width it was given and the next panel moves up beside it when it fits. Every row always fills all twelve columns: what it has left goes to its panels that were not resized, or else to its last panel. */
+function pack(
+  els: HTMLElement[],
+  width: number,
+  pinned: Record<string, number> = {},
+  heights: Record<string, number> = {},
+) {
   const tier =
-    width && width < NARROW_BELOW
+    width && width < RESIZE_FROM
       ? "narrow"
       : width && width < 960
         ? "mid"
@@ -61,18 +105,37 @@ function pack(els: HTMLElement[], width: number) {
   const floor = width
     ? Math.max(MIN_COLS, Math.ceil((MIN_PX + GAP) / ((width - 11 * GAP) / 12 + GAP)))
     : MIN_COLS;
-  const own = (el: HTMLElement) =>
-    el.dataset.open === "true" && (tier === "wide" || tier === "xl") && el.dataset.size !== "l" ? OPEN_COLS : undefined;
+  const own = (el: HTMLElement) => {
+    if (el.dataset.open === "true") return tier === "wide" || tier === "xl" ? (el.dataset.size === "l" ? undefined : OPEN_COLS) : undefined;
+    const cols = pinned[el.dataset.panel ?? ""];
+    return !cols || tier === "narrow" ? undefined : Math.min(12, Math.max(floor, cols));
+  };
   const base = (el: HTMLElement) =>
     own(el) ?? (el.dataset.open === "true" || tier === "narrow" ? 12 : el.dataset.size === "s" ? s : el.dataset.size === "m" ? m : l);
-  const ordered = [...els].sort((a, b) => Number(a.style.order) - Number(b.style.order));
+  const ordered = [...els].sort(
+    (a, b) => Number(a.style.order) - Number(b.style.order),
+  );
   let row: { el: HTMLElement; span: number }[] = [];
   let used = 0;
   const flush = () => {
     const takers = row.filter((r) => !own(r.el));
     const extra = takers.length ? Math.floor((12 - used) / takers.length) : 0;
     const last = takers[takers.length - 1];
+    const tall =
+      Math.max(
+        0,
+        ...row
+          .filter((r) => r.el.dataset.open !== "true")
+          .map((r) => heights[r.el.dataset.panel ?? ""] ?? 0),
+      );
     row.forEach((r) => {
+      if (tall && r.el.dataset.open !== "true") {
+        r.el.style.setProperty("--pn-h", `${tall}px`);
+        r.el.dataset.density = tall < GLANCE_BELOW ? "glance" : tall < COMPACT_BELOW ? "compact" : "roomy";
+      } else {
+        r.el.style.removeProperty("--pn-h");
+        delete r.el.dataset.density;
+      }
       const gets = takers.length
         ? takers.includes(r)
           ? extra + (r === last ? 12 - used - extra * takers.length : 0)
@@ -99,7 +162,11 @@ function pack(els: HTMLElement[], width: number) {
     }
     const room = 12 - used;
     if (span > room) {
-      const beside = !own(el) && room >= floor && row.length > 0 && row.every((r) => own(r.el));
+      const beside =
+        !own(el) &&
+        room >= floor &&
+        row.length > 0 &&
+        row.every((r) => own(r.el));
       if (beside) span = room;
       else flush();
     }
@@ -107,6 +174,28 @@ function pack(els: HTMLElement[], width: number) {
     used += span;
   }
   flush();
+  for (const el of els) {
+    if (el.dataset.density && el.scrollHeight > el.clientHeight + 1) el.dataset.clipped = "true";
+    else delete el.dataset.clipped;
+  }
+}
+
+/** The panels sharing a row with this one, read from the spans the last pack gave them. */
+function rowMates(els: HTMLElement[], id: string) {
+  const ordered = [...els].sort((a, b) => Number(a.style.order) - Number(b.style.order));
+  let row: string[] = [];
+  let used = 0;
+  for (const el of ordered) {
+    const span = Number(el.style.getPropertyValue("--fill")) || 12;
+    if (used + span > 12) {
+      if (row.includes(id)) break;
+      row = [];
+      used = 0;
+    }
+    row.push(el.dataset.panel ?? "");
+    used += span;
+  }
+  return row.includes(id) ? row.filter((p) => p !== id) : [];
 }
 
 function save(all: Saved) {
@@ -117,12 +206,12 @@ function save(all: Saved) {
   }
 }
 
-/** One tab's twelve-column panel grid: widths follow each panel's size and the row it lands in, click a panel title to open a panel to full width, drag or arrow keys to reorder, the right and bottom edges or Shift+Arrow to resize, order and sizes kept per tab. A panel with a set height gets data-density so its contents can fit; opening it shows everything. */
 function ArrangePrompts() {
   usePrompts("arrange", promptsFor("arrange"), 5);
   return null;
 }
 
+/** One tab's twelve-column panel grid: widths follow each panel's size and the row it lands in, click a panel title to open a panel to full width, drag or arrow keys to reorder, order kept per tab. On the desktop layout only, the right and bottom edges or Shift+Arrow resize a panel, sizes are kept per tab, and a panel with a set height gets data-density so its contents can fit; opening it shows everything. Phone, TV and Steam Deck ignore saved sizes. */
 export function PanelGrid({
   tab,
   padArrange = true,
@@ -132,10 +221,22 @@ export function PanelGrid({
   padArrange?: boolean;
   children: ReactNode;
 }) {
+  const phone = usePhone();
+  const { tv } = useDisplay();
+  const desktop = !phone && !tv;
+  const sizable = useRef(desktop);
   const root = useRef<HTMLDivElement>(null);
   const [ord, setOrd] = useState<string[]>(() => load().ord[tab] ?? []);
   const [expanded, setExpanded] = useState<string | null>(null);
   const rects = useRef<Map<string, DOMRect> | null>(null);
+  const pinned = useRef<Record<string, number>>(desktop ? (load().cols[tab] ?? {}) : {});
+  const heights = useRef<Record<string, number>>(desktop ? (load().rows[tab] ?? {}) : {});
+  const [pinCount, setPinCount] = useState(() => {
+    if (!desktop) return 0;
+    const all = load();
+    return Object.keys(all.cols[tab] ?? {}).length + Object.keys(all.rows[tab] ?? {}).length;
+  });
+
   const panels = useCallback(
     () => [
       ...(root.current?.querySelectorAll<HTMLElement>(
@@ -162,23 +263,32 @@ export function PanelGrid({
   const shownOpen = useRef<string | null>(null);
   const width = useRef(0);
   useLayoutEffect(() => {
+    if (sizable.current === desktop) return;
+    sizable.current = desktop;
+    const all = load();
+    pinned.current = desktop ? (all.cols[tab] ?? {}) : {};
+    heights.current = desktop ? (all.rows[tab] ?? {}) : {};
+    setPinCount(Object.keys(pinned.current).length + Object.keys(heights.current).length);
+    pack(panels(), width.current, pinned.current, heights.current);
+  }, [desktop, tab, panels]);
+  useLayoutEffect(() => {
     const el = root.current;
     if (!el) return;
     width.current = el.clientWidth;
-    pack(panels(), width.current);
+    pack(panels(), width.current, pinned.current, heights.current);
     if (typeof ResizeObserver === "undefined") return;
     let frame = 0;
     const repack = () => {
       frame = 0;
       width.current = el.clientWidth;
-      pack(panels(), width.current);
+      pack(panels(), width.current, pinned.current, heights.current);
     };
     const watch = new ResizeObserver(() => {
       if (!frame) frame = requestAnimationFrame(repack);
     });
     watch.observe(el);
     const added = new MutationObserver(() =>
-      pack(panels(), el.clientWidth),
+      pack(panels(), el.clientWidth, pinned.current, heights.current),
     );
     added.observe(el, { childList: true });
     return () => {
@@ -226,7 +336,7 @@ export function PanelGrid({
   useLayoutEffect(() => {
     const before = rects.current;
     rects.current = null;
-    pack(panels(), width.current);
+    pack(panels(), width.current, pinned.current, heights.current);
     const reduced = window.matchMedia?.(
       "(prefers-reduced-motion: reduce)",
     ).matches;
@@ -274,12 +384,24 @@ export function PanelGrid({
   const reset = useCallback(() => {
     prep();
     setOrd([]);
+    pinned.current = {};
+    heights.current = {};
+    setPinCount(0);
     const all = load();
     delete all.ord[tab];
+    delete all.cols[tab];
+    delete all.rows[tab];
     save(all);
   }, [prep, tab]);
 
-  const customised = ord.length > 0;
+  const customised = ord.length > 0 || pinCount > 0;
+  const [sizeRev, setSizeRev] = useState(0);
+  const big = useCallback(
+    (id: string) => (heights.current[id] ?? 0) >= BIG_H || (pinned.current[id] ?? 0) >= BIG_COLS,
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [sizeRev, pinCount],
+  );
+
   const move = useCallback(
     (id: string, to: number, persist = true) => {
       const list = shown();
@@ -331,7 +453,7 @@ export function PanelGrid({
         const el = els.find((e) => idOf(e) === pid);
         if (el) el.style.order = String(i);
       });
-      pack(els, width.current);
+      pack(els, width.current, pinned.current, heights.current);
       if (before && !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) flip(before);
     },
     [shown, prep, panels, flip],
@@ -526,6 +648,196 @@ export function PanelGrid({
     window.addEventListener("pointercancel", stop);
   };
 
+  const pin = useCallback(
+    (id: string, cols: number | null, persist: boolean) => {
+      if (!sizable.current) return;
+      const next = { ...pinned.current };
+      if (cols === null) delete next[id];
+      else {
+        next[id] = Math.max(MIN_COLS, Math.min(12, cols));
+        for (const mate of rowMates(panels(), id)) delete next[mate];
+      }
+      pinned.current = next;
+      setPinCount(Object.keys(next).length + Object.keys(heights.current).length);
+      pack(panels(), width.current, next, heights.current);
+      if (!persist) return;
+      setSizeRev((n) => n + 1);
+      const all = load();
+      all.cols[tab] = next;
+      save(all);
+    },
+    [panels, tab],
+  );
+
+  const pinHeight = useCallback(
+    (id: string, px: number | null, persist: boolean) => {
+      if (!sizable.current) return;
+      const next = { ...heights.current };
+      if (px === null) delete next[id];
+      else {
+        next[id] = Math.max(MIN_H, Math.min(MAX_H, Math.round(px / H_STEP) * H_STEP));
+        for (const mate of rowMates(panels(), id)) delete next[mate];
+      }
+      heights.current = next;
+      setPinCount(Object.keys(pinned.current).length + Object.keys(next).length);
+      pack(panels(), width.current, pinned.current, next);
+      if (!persist) return;
+      setSizeRev((n) => n + 1);
+      const all = load();
+      all.rows[tab] = next;
+      save(all);
+    },
+    [panels, tab],
+  );
+
+  const sized = useRef(false);
+  const edge = (e: { clientX: number; clientY: number; target: EventTarget | null }, touch = false) => {
+    if (!sizable.current) return null;
+    const narrow = width.current < RESIZE_FROM;
+    if (narrow && !touch) return null;
+    const t = e.target as HTMLElement;
+    if (!root.current?.contains(t)) return null;
+    for (const panel of panels()) {
+      const box = panel.getBoundingClientRect();
+      if (panel.dataset.open === "true" || e.clientX < box.left || e.clientY < box.top) continue;
+      if (e.clientX > box.right + EDGE_OUT || e.clientY > box.bottom + EDGE_OUT) continue;
+      if (
+        panel.contains(t) &&
+        t !== panel &&
+        t.closest("button,a,input,select,textarea,label,[role=button],[role=tab],[role=slider],[role=link]")
+      )
+        return null;
+      const x = !narrow && e.clientX > box.right - EDGE_IN;
+      const y = e.clientY > box.bottom - (touch ? EDGE_TOUCH : EDGE_IN);
+      return x || y ? { panel, x, y } : null;
+    }
+    return null;
+  };
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const hold = (ev: TouchEvent) => {
+      const t = ev.touches[0];
+      if (t && ev.touches.length === 1 && edge(t, true)) ev.preventDefault();
+    };
+    el.addEventListener("touchstart", hold, { passive: false });
+    return () => el.removeEventListener("touchstart", hold);
+  });
+  const hot = useRef<HTMLElement | null>(null);
+  const hover = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.buttons) return;
+    const on = edge(e);
+    const last = hot.current;
+    if (last && last !== on?.panel) {
+      delete last.dataset.edge;
+      delete last.dataset.edgeY;
+    }
+    hot.current = on?.panel ?? null;
+    (e.currentTarget as HTMLElement).style.cursor = !on ? "" : on.x && on.y ? "nwse-resize" : on.x ? "col-resize" : "row-resize";
+    if (!on) return;
+    if (on.x) on.panel.dataset.edge = "true";
+    else delete on.panel.dataset.edge;
+    if (on.y) on.panel.dataset.edgeY = "true";
+    else delete on.panel.dataset.edgeY;
+  };
+  const resize = (e: PointerEvent<HTMLDivElement>) => {
+    const on = edge(e, e.pointerType === "touch");
+    if (!on || e.button !== 0) return;
+    const { panel, x, y } = on;
+    const id = panel.dataset.panel ?? "";
+    const grid = root.current as HTMLDivElement;
+    const gap = parseFloat(getComputedStyle(grid).columnGap) || GAP;
+    const col = (grid.clientWidth - 11 * gap) / 12;
+    const box = panel.getBoundingClientRect();
+    const zoom = box.width / (panel.offsetWidth || box.width) || 1;
+    e.preventDefault();
+    grid.setPointerCapture(e.pointerId);
+    document.body.style.userSelect = "none";
+    document.body.style.cursor = x && y ? "nwse-resize" : x ? "col-resize" : "row-resize";
+    panel.dataset.resizing = "true";
+    panel.getAnimations?.().forEach((a) => {
+      if (a.id === "pn-flip") a.cancel();
+    });
+    const startW = box.width / zoom;
+    const startH = box.height / zoom;
+    const gridBox = grid.getBoundingClientRect();
+    const roomW = (gridBox.right - box.left) / zoom;
+    const floor = Math.max(MIN_COLS, Math.ceil((MIN_PX + gap) / (col + gap)));
+    const startY = window.scrollY;
+    const snap = document.createElement("div");
+    snap.className = "pn-snap";
+    snap.style.left = `${(box.left - gridBox.left) / zoom}px`;
+    snap.style.top = `${(box.top - gridBox.top) / zoom}px`;
+    snap.style.width = `${startW}px`;
+    snap.style.height = `${startH}px`;
+    grid.appendChild(snap);
+    panel.style.overflow = "hidden";
+    let cols = pinned.current[id] ?? 0;
+    let tall = heights.current[id] ?? 0;
+    let moved = false;
+    let px = e.clientX;
+    let py = e.clientY;
+    let frame = 0;
+    const paint = () => {
+      frame = 0;
+      if (x) {
+        const w = Math.max(floor * col + (floor - 1) * gap, Math.min(roomW, (px - box.left) / zoom));
+        cols = Math.max(floor, Math.min(12, Math.round((w + gap) / (col + gap))));
+        panel.style.width = `${w}px`;
+        snap.style.width = `${cols * col + (cols - 1) * gap}px`;
+      }
+      if (y) {
+        const h = Math.max(MIN_H, Math.min(MAX_H, (py - box.top + (window.scrollY - startY) * zoom) / zoom));
+        tall = Math.round(h / H_STEP) * H_STEP;
+        panel.style.height = `${h}px`;
+        panel.style.marginBottom = `${startH - h}px`;
+        panel.dataset.density = h < GLANCE_BELOW ? "glance" : h < COMPACT_BELOW ? "compact" : "roomy";
+        snap.style.height = `${tall}px`;
+      }
+    };
+    const over = (ev: globalThis.PointerEvent) => {
+      px = ev.clientX;
+      py = ev.clientY;
+      moved = true;
+      if (!frame) frame = requestAnimationFrame(paint);
+    };
+    const done = () => {
+      grid.removeEventListener("pointermove", over);
+      grid.removeEventListener("pointerup", done);
+      grid.removeEventListener("pointercancel", done);
+      cancelAnimationFrame(frame);
+      if (moved) paint();
+      document.body.style.userSelect = "";
+      document.body.style.cursor = "";
+      delete panel.dataset.resizing;
+      snap.remove();
+      const was = panel.getBoundingClientRect();
+      const before = new Map(panels().map((el) => [idOf(el), el.getBoundingClientRect()]));
+      panel.style.width = "";
+      panel.style.height = "";
+      panel.style.marginBottom = "";
+      panel.style.overflow = "";
+      if (moved && x && cols) pin(id, cols, true);
+      if (moved && y && tall) pinHeight(id, tall, true);
+      if (moved && !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+        flip(before, id);
+        const now = panel.getBoundingClientRect();
+        panel.animate?.(
+          [
+            { width: `${was.width / zoom}px`, height: `${was.height / zoom}px` },
+            { width: `${now.width / zoom}px`, height: `${now.height / zoom}px` },
+          ],
+          { id: "pn-flip", duration: FLIP_MS, easing: "cubic-bezier(.2,.7,.2,1)" },
+        );
+      }
+      sized.current = moved;
+      setTimeout(() => (sized.current = false), 0);
+    };
+    grid.addEventListener("pointermove", over);
+    grid.addEventListener("pointerup", done);
+    grid.addEventListener("pointercancel", done);
+  };
+
   const click = useCallback(
     (e: MouseEvent<HTMLDivElement>) => {
       const t = e.target as HTMLElement;
@@ -533,6 +845,7 @@ export function PanelGrid({
       if (
         !panel ||
         dragged.current ||
+        sized.current ||
         panel.dataset.fixed === "true"
       )
         return;
@@ -556,7 +869,18 @@ export function PanelGrid({
             : 0;
       if (!step) return;
       e.preventDefault();
-      if (e.shiftKey) return;
+      if (e.shiftKey && !sizable.current) return;
+      if (e.shiftKey && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
+        const el = panels().find((p) => idOf(p) === id);
+        const now = pinned.current[id] ?? (Number(el?.style.getPropertyValue("--fill")) || 12);
+        pin(id, now + step, true);
+        return;
+      }
+      if (e.shiftKey) {
+        const el = panels().find((p) => idOf(p) === id);
+        pinHeight(id, (el?.offsetHeight ?? MIN_H) + step * 40, true);
+        return;
+      }
       const handle = e.currentTarget;
       move(id, shown().indexOf(id) + step);
       requestAnimationFrame(() => handle.focus());
@@ -565,16 +889,21 @@ export function PanelGrid({
         FLIP_MS + 20,
       );
     },
-    [shown, move],
+    [shown, move, pin, pinHeight, panels],
   );
 
   const snapshot = useCallback(() => {
-    const was = { ord };
+    const was = { ord, cols: pinned.current, rows: heights.current };
     return () => {
       prep();
       setOrd(was.ord);
+      pinned.current = was.cols;
+      heights.current = was.rows;
+      setPinCount(Object.keys(was.cols).length + Object.keys(was.rows).length);
       const all = load();
       all.ord[tab] = was.ord;
+      all.cols[tab] = was.cols;
+      all.rows[tab] = was.rows;
       save(all);
     };
   }, [ord, prep, tab]);
@@ -587,7 +916,7 @@ export function PanelGrid({
     reset,
   });
 
-  const ctx = useMemo(() => ({ order, expanded, toggle, grab, nudge }), [order, expanded, toggle, grab, nudge]);
+  const ctx = useMemo(() => ({ order, expanded, toggle, grab, nudge, big }), [order, expanded, toggle, grab, nudge, big]);
 
   return (
     <GridContext.Provider value={ctx}>
@@ -597,7 +926,7 @@ export function PanelGrid({
         data-expanded={expanded ? "true" : undefined}
         data-arranging={arranging ? "true" : undefined}
         onClickCapture={(e) => {
-          if (dragged.current) {
+          if (dragged.current || sized.current) {
             e.preventDefault();
             e.stopPropagation();
             return;
@@ -609,7 +938,19 @@ export function PanelGrid({
         }}
         onClick={click}
         onPointerDown={(e) => {
-          pressHead(e);
+          resize(e);
+          if (!e.defaultPrevented) pressHead(e);
+        }}
+        onPointerMove={hover}
+        onPointerLeave={(e) => {
+          if (e.buttons) return;
+          e.currentTarget.style.cursor = "";
+          const last = hot.current;
+          if (last) {
+            delete last.dataset.edge;
+            delete last.dataset.edgeY;
+          }
+          hot.current = null;
         }}
       >
         {arranging && <ArrangePrompts />}

@@ -172,7 +172,6 @@
  "Done. This device now uses that key.": "Selesai. Perangkat ini sekarang memakai kunci itu.",
  "Downloading your themes…": "Mengunduh tema kamu…",
  "Drag covers to set the order, or tap Reorder.": "Seret sampul untuk mengatur urutan, atau ketuk Susun ulang.",
- "Drag to move.": "Seret untuk memindahkan.",
  "Drag to reorder the queue": "Seret untuk menyusun ulang antrean",
  "Dropped": "Ditinggalkan",
  "Each page remembers its focus.": "Setiap halaman mengingat fokusnya.",
@@ -441,7 +440,6 @@
  "Move {} left": "Geser {} ke kiri",
  "Move {} right": "Geser {} ke kanan",
  "Move {} session to another game": "Pindahkan sesi {} ke game lain",
- "Move {}: drag or use arrow keys.": "Pindahkan {}: seret atau pakai tombol panah.",
  "Moved the session to {}.": "Sesi dipindahkan ke {}.",
  "Name": "Nama",
  "Needs your answer": "Perlu jawabanmu",
@@ -1065,5 +1063,7 @@
  "{}m": "{}m",
  "← → in monthly recap": "← → di rekap bulanan",
  "⌘K command palette": "Palet perintah ⌘K",
- "Game lengths": "Durasi game"
+ "Game lengths": "Durasi game",
+ "Drag to move. Drag the panel's right or bottom edge to resize.": "Seret untuk memindahkan. Seret tepi kanan atau bawah panel untuk mengubah ukuran.",
+ "Move {}: drag or use arrow keys. Shift and an arrow key resizes.": "Pindahkan {}: seret atau pakai tombol panah. Shift dan tombol panah mengubah ukuran."
 }

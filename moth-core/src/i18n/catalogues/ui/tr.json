@@ -174,7 +174,6 @@
  "Done. This device now uses that key.": "Bitti. Bu cihaz artık o anahtarı kullanıyor.",
  "Downloading your themes…": "Temaların indiriliyor…",
  "Drag covers to set the order, or tap Reorder.": "Sırayı belirlemek için kapakları sürükle ya da Yeniden sırala'ya dokun.",
- "Drag to move.": "Taşımak için sürükleyin.",
  "Drag to reorder the queue": "Sırayı değiştirmek için sürükle",
  "Dropped": "Bırakıldı",
  "Each page remembers its focus.": "Her sayfa odağını hatırlar.",
@@ -443,7 +442,6 @@
  "Move {} left": "{} öğesini sola taşı",
  "Move {} right": "{} öğesini sağa taşı",
  "Move {} session to another game": "{} oturumunu başka bir oyuna taşı",
- "Move {}: drag or use arrow keys.": "{} öğesini taşı: sürükleyin ya da ok tuşlarını kullanın.",
  "Moved the session to {}.": "Oturum {} oyununa taşındı.",
  "Name": "Ad",
  "Needs your answer": "Yanıtına ihtiyaç var",
@@ -1080,5 +1078,7 @@
  "{}m": "{} dk",
  "← → in monthly recap": "Aylık özette ← →",
  "⌘K command palette": "⌘K komut paleti",
- "Game lengths": "Oyun süreleri"
+ "Game lengths": "Oyun süreleri",
+ "Drag to move. Drag the panel's right or bottom edge to resize.": "Taşımak için sürükle. Boyutlandırmak için panelin sağ veya alt kenarını sürükle.",
+ "Move {}: drag or use arrow keys. Shift and an arrow key resizes.": "{} öğesini taşı: sürükle ya da ok tuşlarını kullan. Shift ve ok tuşu boyutu değiştirir."
 }
