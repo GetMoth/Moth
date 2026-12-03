@@ -252,13 +252,15 @@ fn ci_find_end(hay: &str, needle: &str) -> Option<usize> {
 }
 
 pub fn game_root_key(cmdline: &str, game_roots: &[String]) -> Option<String> {
+    let slashed = cmdline.replace('\\', "/");
     game_roots.iter().find_map(|root| {
+        let root = root.replace('\\', "/");
         let trimmed = root.trim_end_matches('/');
         if trimmed.is_empty() {
             return None;
         }
         let norm = format!("{trimmed}/");
-        let end = ci_find_end(cmdline, &norm)?;
+        let end = ci_find_end(&slashed, &norm)?;
         let rest = &cmdline[end..];
         let stop = rest.find(['/', '\\']);
         let segment = &rest[..stop.unwrap_or(rest.len())];
@@ -644,6 +646,12 @@ mod tests {
         assert_eq!(owning_appid(10, &parents, &pid_appid), Some("g"));
         assert_eq!(owning_appid(12, &parents, &pid_appid), Some("g"));
         assert_eq!((owning_appid(20, &parents, &pid_appid), owning_appid(30, &parents, &pid_appid), owning_appid(99, &parents, &pid_appid)), (None, None, None));
+    }
+
+    #[test]
+    fn game_root_key_matches_a_windows_root_against_a_backslash_command_line() {
+        let r = roots(&["C:\\Games"]);
+        assert_eq!(game_root_key("\"C:\\games\\Hades\\Hades.exe\" -x", &r).as_deref(), Some("C:/Games/Hades"));
     }
 
     #[test]

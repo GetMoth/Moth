@@ -75,13 +75,17 @@ fn linux(home: &Tree) -> Env {
     env(Os::Linux, home, &[], BTreeMap::new())
 }
 
+fn vdf_text(p: &Path) -> String {
+    p.to_string_lossy().replace('\\', "\\\\")
+}
+
 fn acf(appid: &str, name: &str, dir: &str, flags: u32) -> String {
     format!("\"AppState\"\n{{\n\t\"appid\"\t\t\"{appid}\"\n\t\"name\"\t\t\"{name}\"\n\t\"StateFlags\"\t\t\"{flags}\"\n\t\"installdir\"\t\t\"{dir}\"\n\t\"SizeOnDisk\"\t\t\"1000\"\n}}\n")
 }
 
 fn steam_tree(home: &Tree, lib2: &Tree) {
     let root = ".local/share/Steam/steamapps";
-    home.file(&format!("{root}/libraryfolders.vdf"), &format!("\"libraryfolders\"\n{{\n\t\"0\"\n\t{{\n\t\t\"path\"\t\t\"{}\"\n\t}}\n\t\"1\"\n\t{{\n\t\t\"path\"\t\t\"{}\"\n\t}}\n}}\n", home.0.join(".local/share/Steam").display(), lib2.0.display()));
+    home.file(&format!("{root}/libraryfolders.vdf"), &format!("\"libraryfolders\"\n{{\n\t\"0\"\n\t{{\n\t\t\"path\"\t\t\"{}\"\n\t}}\n\t\"1\"\n\t{{\n\t\t\"path\"\t\t\"{}\"\n\t}}\n}}\n", vdf_text(&home.0.join(".local/share/Steam")), vdf_text(&lib2.0)));
     home.file(&format!("{root}/appmanifest_1245620.acf"), &acf("1245620", "ELDEN RING", "ELDEN RING", 4));
     home.dir(&format!("{root}/common/ELDEN RING"));
     home.file(&format!("{root}/appmanifest_228980.acf"), &acf("228980", "Steamworks Common Redistributables", "Steamworks Shared", 4));
@@ -109,7 +113,7 @@ fn steam_libraries_come_from_libraryfolders_and_only_full_installs_of_games_coun
     assert_eq!(names(&scan), ["steam:1030300", "steam:1245620"]);
     assert!(scan.readable >= 1);
     let elden = scan.found.iter().find(|f| f.ids[0] == "1245620").unwrap();
-    assert_eq!(elden.path.as_deref(), Some(home.0.join(".local/share/Steam/steamapps/common/ELDEN RING").to_str().unwrap()));
+    assert_eq!(elden.path.as_deref().map(Path::new), Some(home.0.join(".local/share/Steam/steamapps/common/ELDEN RING").as_path()));
 }
 
 #[cfg(unix)]
@@ -557,7 +561,7 @@ fn a_chosen_folder_is_resolved_and_checked() {
     let games = home.dir("Games");
     let file = home.file("notes.txt", "x");
     let ok = check_folder(&games, Some(&home.text())).unwrap();
-    assert_eq!(Path::new(&ok), fs::canonicalize(&games).unwrap());
+    assert_eq!(ok, strip_verbatim(&fs::canonicalize(&games).unwrap().to_string_lossy()));
     assert_eq!(check_folder(&home.0.join("nope"), None), Err(Problem::Missing));
     assert_eq!(check_folder(&file, None), Err(Problem::NotAFolder));
     assert_eq!(check_folder(&home.0, Some(&home.text())), Err(Problem::HomeFolder));
@@ -662,7 +666,8 @@ fn a_steam_library_that_is_not_there_keeps_the_installs_under_it_and_only_those(
     let home = Tree::new("per-source-steam");
     let gone = Tree::new("per-source-steam-gone");
     let gone_path = gone.text();
-    home.file(".local/share/Steam/steamapps/libraryfolders.vdf", &format!("\"libraryfolders\"\n{{\n\t\"1\"\n\t{{\n\t\t\"path\"\t\t\"{gone_path}\"\n\t}}\n}}\n"));
+    let gone_vdf = vdf_text(&gone.0);
+    home.file(".local/share/Steam/steamapps/libraryfolders.vdf", &format!("\"libraryfolders\"\n{{\n\t\"1\"\n\t{{\n\t\t\"path\"\t\t\"{gone_vdf}\"\n\t}}\n}}\n"));
     drop(gone);
     let s = scan(&linux(&home));
     let main = home.dir(".local/share/Steam/steamapps/common");
@@ -676,7 +681,8 @@ fn a_library_the_launcher_still_lists_keeps_its_installs_even_after_the_absent_d
     let home = Tree::new("per-source-steam-long");
     let gone = Tree::new("per-source-steam-long-gone");
     let gone_path = gone.text();
-    home.file(".local/share/Steam/steamapps/libraryfolders.vdf", &format!("\"libraryfolders\"\n{{\n\t\"1\"\n\t{{\n\t\t\"path\"\t\t\"{gone_path}\"\n\t}}\n}}\n"));
+    let gone_vdf = vdf_text(&gone.0);
+    home.file(".local/share/Steam/steamapps/libraryfolders.vdf", &format!("\"libraryfolders\"\n{{\n\t\"1\"\n\t{{\n\t\t\"path\"\t\t\"{gone_vdf}\"\n\t}}\n}}\n"));
     drop(gone);
     let s = scan(&linux(&home));
     let conn = crate::db::open(Path::new(":memory:")).unwrap();

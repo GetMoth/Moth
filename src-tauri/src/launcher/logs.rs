@@ -14,6 +14,8 @@ pub fn log_name(appid: &str) -> String {
 /// emptied at each start. The game writes to the file itself, so nothing of Moth's holds the other end
 /// of a pipe and quitting Moth cannot make the game's next write fail.
 pub(super) fn open_log(path: &Path) -> Option<std::fs::File> {
+    #[cfg(windows)]
+    std::fs::File::create(path).ok()?;
     let mut options = std::fs::OpenOptions::new();
     options.create(true).append(true);
     #[cfg(unix)]
@@ -27,6 +29,7 @@ pub(super) fn open_log(path: &Path) -> Option<std::fs::File> {
         use std::os::unix::fs::PermissionsExt;
         file.set_permissions(std::fs::Permissions::from_mode(0o600)).ok()?;
     }
+    #[cfg(not(windows))]
     file.set_len(0).ok()?;
     Some(file)
 }

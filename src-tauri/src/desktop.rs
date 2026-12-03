@@ -267,6 +267,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg(unix)]
     fn the_login_entry_runs_moth_by_its_full_path_unless_only_a_store_path_has_it() {
         let current = Path::new("/nix/store/abc-moth-0.1.0/bin/.moth-wrapped");
         assert_eq!(launch_program(None, Some(Path::new("/home/n/.nix-profile/bin/moth")), current), Path::new("/home/n/.nix-profile/bin/moth"));
@@ -278,6 +279,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg(unix)]
     fn an_appimage_starts_from_its_own_file_and_other_systems_get_their_own_entry() {
         let current = Path::new("/tmp/.mount_MothXYZ/usr/bin/moth");
         let on_path = Some(Path::new("/home/n/.nix-profile/bin/moth"));

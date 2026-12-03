@@ -316,7 +316,7 @@ mod tests {
     fn temp(tag: &str) -> PathBuf {
         let dir = std::env::temp_dir().join(format!("moth-launch-setup-{tag}-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(&dir).unwrap();
-        dir
+        PathBuf::from(crate::installed_scan::strip_verbatim(&std::fs::canonicalize(&dir).unwrap().to_string_lossy()))
     }
 
     fn hand_added(conn: &Connection, dir: &Path) {

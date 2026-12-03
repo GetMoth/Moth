@@ -571,7 +571,7 @@ mod tests {
         assert_eq!(options.len(), 6);
         assert_eq!(options.iter().map(|o| o.index).collect::<Vec<_>>(), [0, 1, 2, 3, 4, 5], "numbers stay contiguous after the broken second result");
         assert_eq!(options[1].title, "Hades III");
-        assert!(options.iter().all(|o| o.url.starts_with("art://localhost/10_try")), "{:?}", options[0].url);
+        assert!(options.iter().all(|o| o.url.starts_with(&format!("{}/10_try", crate::covers::art_base()))), "{:?}", options[0].url);
         assert!(options[0].meta.contains("2020"));
         assert_eq!(files::read_try(&dir, "10", L, 0).map(|(e, _)| e), Some("jpg".to_string()));
         std::fs::remove_dir_all(&dir).ok();
@@ -821,7 +821,7 @@ mod tests {
         let net = HttpFetcher::for_stub(&stub.base).with_sgdb_key(Some("k".into()));
         let options = sgdb_options(moth_core::i18n::Lang::English, &dir, "Hades", &Endpoints::for_stub(&stub.base), &net, Duration::ZERO, &ticket(&dir, "10", G), &Wiping::default()).map(|r| r.1).unwrap();
         assert_eq!(options.iter().map(|o| o.index).collect::<Vec<_>>(), [0, 1]);
-        assert!(options.iter().all(|o| o.title == "Hades" && !o.wide && o.url.starts_with("art://localhost/10_sgdbtry")));
+        assert!(options.iter().all(|o| o.title == "Hades" && !o.wide && o.url.starts_with(&format!("{}/10_sgdbtry", crate::covers::art_base()))));
         assert!(files::read_try(&dir, "10", G, 1).is_some());
         let heads = stub.heads();
         assert!(heads.iter().any(|h| h.contains("/api/v2/")));

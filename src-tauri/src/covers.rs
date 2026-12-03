@@ -702,7 +702,7 @@ mod tests {
         let dir = scratch("store");
         assert_eq!(run(&dir, &[game("10", "Counter", 5)], steam_ok).stored, 1);
         assert!(dir.join("10_cover.jpg").exists() && no_parts(&dir));
-        assert!(url(&dir, "10").unwrap().starts_with("art://localhost/10_cover.jpg?v="));
+        assert!(url(&dir, "10").unwrap().starts_with(&format!("{}/10_cover.jpg?v=", art_base())));
         std::fs::remove_dir_all(&dir).ok();
     }
 

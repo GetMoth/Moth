@@ -90,7 +90,12 @@ pub fn write_safety_backup(conn: &Connection, dir: &Path, now: &str) -> Result<S
 }
 
 fn lexically_clean(p: &Path) -> bool {
-    p.is_absolute() && !p.components().any(|c| matches!(c, Component::ParentDir | Component::CurDir))
+    p.is_absolute()
+        && !p.components().any(|c| match c {
+            Component::ParentDir | Component::CurDir => true,
+            Component::Normal(n) => n == ".." || n == ".",
+            _ => false,
+        })
 }
 
 struct Roots<'a> {

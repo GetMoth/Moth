@@ -375,7 +375,7 @@ mod tests {
         let mine: Vec<(String, String)> = protons_in(proton_roots(Some(&home)))
             .into_iter()
             .filter(|p| p.path.starts_with(&*home.to_string_lossy()))
-            .map(|p| (p.name, p.path.trim_start_matches(&*home.to_string_lossy()).to_string()))
+            .map(|p| (p.name, p.path.trim_start_matches(&*home.to_string_lossy()).replace('\\', "/")))
             .collect();
         assert_eq!(
             mine,
