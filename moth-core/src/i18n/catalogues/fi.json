@@ -3509,5 +3509,18 @@
   "Agree to the terms and click Register.": "Hyväksy ehdot ja napsauta Register.",
   "Copy the key Steam shows you.": "Kopioi avain, jonka Steam näyttää.",
   "Paste it here.": "Liitä se tähän.",
-  "Steam only gives a key to accounts with Steam Guard on the phone. If it blocks you, use your profile name instead.": "Steam antaa avaimen vain tileille, joilla on Steam Guard puhelimessa. Jos se estää sinut, käytä sen sijaan profiilinimeäsi."
+  "Steam only gives a key to accounts with Steam Guard on the phone. If it blocks you, use your profile name instead.": "Steam antaa avaimen vain tileille, joilla on Steam Guard puhelimessa. Jos se estää sinut, käytä sen sijaan profiilinimeäsi.",
+  "Add a key to connect again. Your games and play time stay.": "Lisää avain, niin voit yhdistää uudelleen. Pelisi ja peliaikasi säilyvät.",
+  "Also adds achievements. Needs Steam Guard on your phone.": "Lisää myös saavutukset. Vaatii Steam Guardin puhelimessa.",
+  "Copy the key Steam shows you and paste it here.": "Kopioi avain, jonka Steam näyttää, ja liitä se tähän.",
+  "Easiest": "Helpoin",
+  "How Moth finds your Steam games": "Näin Moth löytää Steam-pelisi",
+  "No key, no sign-in. Play time shows if your profile shares it.": "Ei avainta, ei kirjautumista. Peliaika näkyy, jos profiilisi jakaa sen.",
+  "Open the key page in your browser and sign in.": "Avaa avainsivu selaimessa ja kirjaudu sisään.",
+  "Pick a way to connect again. Your games and play time stay.": "Valitse tapa yhdistää uudelleen. Pelisi ja peliaikasi säilyvät.",
+  "Profile name": "Profiilin nimi",
+  "Reconnect Steam": "Yhdistä Steam uudelleen",
+  "Steam key": "Steam-avain",
+  "Steam needs a Web API key now.": "Steam vaatii nyt Web API -avaimen.",
+  "Steam stopped accepting the saved key.": "Steam lopetti tallennetun avaimen hyväksymisen."
 }

@@ -3850,5 +3850,18 @@
   "Agree to the terms and click Register.": "Prihvati uslove i klikni na Register.",
   "Copy the key Steam shows you.": "Kopiraj ključ koji Steam prikaže.",
   "Paste it here.": "Nalepi ga ovde.",
-  "Steam only gives a key to accounts with Steam Guard on the phone. If it blocks you, use your profile name instead.": "Steam daje ključ samo nalozima koji imaju Steam Guard na telefonu. Ako te blokira, umesto toga koristi ime profila."
+  "Steam only gives a key to accounts with Steam Guard on the phone. If it blocks you, use your profile name instead.": "Steam daje ključ samo nalozima koji imaju Steam Guard na telefonu. Ako te blokira, umesto toga koristi ime profila.",
+  "Add a key to connect again. Your games and play time stay.": "Dodaj ključ da se ponovo povežeš. Tvoje igre i vreme igranja ostaju.",
+  "Also adds achievements. Needs Steam Guard on your phone.": "Dodaje i dostignuća. Potreban je Steam Guard na telefonu.",
+  "Copy the key Steam shows you and paste it here.": "Kopiraj ključ koji Steam prikaže i nalepi ga ovde.",
+  "Easiest": "Najlakše",
+  "How Moth finds your Steam games": "Kako Moth pronalazi tvoje Steam igre",
+  "No key, no sign-in. Play time shows if your profile shares it.": "Bez ključa, bez prijave. Vreme igranja se prikazuje ako ga tvoj profil deli.",
+  "Open the key page in your browser and sign in.": "Otvori stranicu ključa u pregledaču i prijavi se.",
+  "Pick a way to connect again. Your games and play time stay.": "Izaberi način da se ponovo povežeš. Tvoje igre i vreme igranja ostaju.",
+  "Profile name": "Ime profila",
+  "Reconnect Steam": "Ponovo poveži Steam",
+  "Steam key": "Steam ključ",
+  "Steam needs a Web API key now.": "Steam sada traži Web API ključ.",
+  "Steam stopped accepting the saved key.": "Steam više ne prihvata sačuvani ključ."
 }

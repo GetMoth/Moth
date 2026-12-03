@@ -4045,5 +4045,18 @@
   "Agree to the terms and click Register.": "وافق على الشروط ثم انقر على Register.",
   "Copy the key Steam shows you.": "انسخ المفتاح الذي يعرضه Steam.",
   "Paste it here.": "الصقه هنا.",
-  "Steam only gives a key to accounts with Steam Guard on the phone. If it blocks you, use your profile name instead.": "لا يمنح Steam مفتاحًا إلا للحسابات التي فيها Steam Guard على الهاتف. إذا منعك، فاستخدم اسم ملفك الشخصي بدلًا من ذلك."
+  "Steam only gives a key to accounts with Steam Guard on the phone. If it blocks you, use your profile name instead.": "لا يمنح Steam مفتاحًا إلا للحسابات التي فيها Steam Guard على الهاتف. إذا منعك، فاستخدم اسم ملفك الشخصي بدلًا من ذلك.",
+  "Add a key to connect again. Your games and play time stay.": "أضف مفتاحًا للاتصال من جديد. تبقى ألعابك ووقت لعبك.",
+  "Also adds achievements. Needs Steam Guard on your phone.": "يضيف أيضًا الإنجازات. يتطلب Steam Guard على هاتفك.",
+  "Copy the key Steam shows you and paste it here.": "انسخ المفتاح الذي يعرضه Steam والصقه هنا.",
+  "Easiest": "الأسهل",
+  "How Moth finds your Steam games": "كيف يجد Moth ألعاب Steam الخاصة بك",
+  "No key, no sign-in. Play time shows if your profile shares it.": "بلا مفتاح وبلا تسجيل دخول. يظهر وقت اللعب إذا كان ملفك الشخصي يشاركه.",
+  "Open the key page in your browser and sign in.": "افتح صفحة المفتاح في المتصفح وسجّل الدخول.",
+  "Pick a way to connect again. Your games and play time stay.": "اختر طريقة للاتصال من جديد. تبقى ألعابك ووقت لعبك.",
+  "Profile name": "اسم الملف الشخصي",
+  "Reconnect Steam": "إعادة الاتصال بـ Steam",
+  "Steam key": "مفتاح Steam",
+  "Steam needs a Web API key now.": "يحتاج Steam الآن إلى مفتاح Web API.",
+  "Steam stopped accepting the saved key.": "توقف Steam عن قبول المفتاح المحفوظ."
 }

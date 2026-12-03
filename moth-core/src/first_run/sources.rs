@@ -116,7 +116,7 @@ pub struct SteamFallback {
     pub warning: Option<String>,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 #[cfg_attr(any(test, feature = "ts"), derive(ts_rs::TS), ts(export, rename = "FirstRunSteamPrivate"))]
 pub struct SteamPrivate {
     pub heading: String,
@@ -124,6 +124,17 @@ pub struct SteamPrivate {
     pub open_settings: String,
     pub settings_url: String,
     pub try_again: String,
+}
+
+/// The box for a Steam whose game details are private: first run's Stores step and the Steam dialog both show it.
+pub fn steam_private(lang: Lang) -> SteamPrivate {
+    SteamPrivate {
+        heading: tr(lang, "Steam can't see your games yet"),
+        body: tr(lang, "Your Steam game details are private. Set them to Public in Steam privacy settings, then retry."),
+        open_settings: tr(lang, "Open Steam privacy settings"),
+        settings_url: PRIVACY_SETTINGS_URL.into(),
+        try_again: tr(lang, "Try again"),
+    }
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -332,13 +343,7 @@ pub fn stores_screen(lang: Lang, input: &SourcesIn) -> StoresScreen {
             use_key: tr(lang, "Use a key instead"),
             warning: crate::steam_qr::connect_warning(lang),
         },
-        steam_private: SteamPrivate {
-            heading: tr(lang, "Steam can't see your games yet"),
-            body: tr(lang, "Your Steam game details are private. Set them to Public in Steam privacy settings, then retry."),
-            open_settings: tr(lang, "Open Steam privacy settings"),
-            settings_url: PRIVACY_SETTINGS_URL.into(),
-            try_again: tr(lang, "Try again"),
-        },
+        steam_private: steam_private(lang),
         pair_button: tr(lang, "Pair a device"),
         continue_label: tr(lang, "Continue"),
         skip_label: tr(lang, "Skip for now"),

@@ -3447,5 +3447,18 @@
   "Agree to the terms and click Register.": "Đồng ý với điều khoản rồi nhấp Register.",
   "Copy the key Steam shows you.": "Sao chép khóa mà Steam hiển thị.",
   "Paste it here.": "Dán vào đây.",
-  "Steam only gives a key to accounts with Steam Guard on the phone. If it blocks you, use your profile name instead.": "Steam chỉ cấp khóa cho tài khoản có Steam Guard trên điện thoại. Nếu bị chặn, hãy dùng tên hồ sơ của bạn."
+  "Steam only gives a key to accounts with Steam Guard on the phone. If it blocks you, use your profile name instead.": "Steam chỉ cấp khóa cho tài khoản có Steam Guard trên điện thoại. Nếu bị chặn, hãy dùng tên hồ sơ của bạn.",
+  "Add a key to connect again. Your games and play time stay.": "Thêm một khóa để kết nối lại. Game và thời gian chơi của bạn vẫn còn.",
+  "Also adds achievements. Needs Steam Guard on your phone.": "Cũng thêm thành tựu. Cần Steam Guard trên điện thoại của bạn.",
+  "Copy the key Steam shows you and paste it here.": "Sao chép khóa mà Steam hiển thị rồi dán vào đây.",
+  "Easiest": "Dễ nhất",
+  "How Moth finds your Steam games": "Cách Moth tìm game Steam của bạn",
+  "No key, no sign-in. Play time shows if your profile shares it.": "Không cần khóa, không cần đăng nhập. Thời gian chơi hiện ra nếu hồ sơ của bạn chia sẻ.",
+  "Open the key page in your browser and sign in.": "Mở trang khóa trong trình duyệt và đăng nhập.",
+  "Pick a way to connect again. Your games and play time stay.": "Chọn một cách để kết nối lại. Game và thời gian chơi của bạn vẫn còn.",
+  "Profile name": "Tên hồ sơ",
+  "Reconnect Steam": "Kết nối lại Steam",
+  "Steam key": "Khóa Steam",
+  "Steam needs a Web API key now.": "Steam giờ cần một khóa Web API.",
+  "Steam stopped accepting the saved key.": "Steam không còn chấp nhận khóa đã lưu."
 }

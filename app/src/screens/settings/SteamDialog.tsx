@@ -1,18 +1,43 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useApi } from "../../api";
+import type { SteamProfileCopy } from "../../bindings/SteamProfileCopy";
 import type { SteamSetup } from "../../bindings/SteamSetup";
 import { Button } from "../../components/Button";
 import { Dialog } from "../../components/Dialog";
 import { Icon } from "../../components/Icon";
 import { Input } from "../../components/Input";
 import { useToast } from "../../components/toast-context";
+import { useTvKeyboard } from "../../pad/useTvKeyboard";
 import { messageOf } from "../../shell/useUndoable";
-import { KeyDialogView } from "./KeyDialogView";
+
+type Way = "profile" | "key";
+
+function Ways({ profile, way, onPick }: { profile: SteamProfileCopy; way: Way; onPick: (way: Way) => void }) {
+  const ways = [
+    { id: "profile" as const, label: profile.way_label, tag: profile.way_tag, sub: profile.way_sub },
+    { id: "key" as const, label: profile.key_way_label, tag: null, sub: profile.key_way_sub },
+  ];
+  return (
+    <div className="st-ways" role="radiogroup" aria-label={profile.ways_label}>
+      {ways.map((w) => (
+        <button key={w.id} type="button" role="radio" aria-checked={way === w.id} className="st-way" onClick={() => onPick(w.id)}>
+          <span className="st-way-dot" aria-hidden="true" />
+          <span className="st-way-text">
+            <span className="st-way-label">
+              {w.label}
+              {w.tag && <span className="st-way-tag">{w.tag}</span>}
+            </span>
+            <span className="st-way-sub">{w.sub}</span>
+          </span>
+        </button>
+      ))}
+    </div>
+  );
+}
 
 /**
- * Connect Steam, or change the saved key. Every word comes from `SteamSetup.dialog` (and `note`, the Steam row's warning);
- * only the masked key is ever shown. With `profileFirst` and a profile form in the copy, the dialog opens on the profile
- * name (no key, no sign-in) and offers the key as the other choice; the key form always offers the profile name back.
+ * Connect Steam, reconnect it or change the saved key: first run, Settings › Stores and Reconnect all open this one dialog.
+ * Every word comes from `SteamSetup.dialog` (and `note`, the Steam row's warning); only the masked key is ever shown.
  */
 export function SteamDialog({ note, profileFirst, onClose, onSaved }: { note?: string | null; profileFirst?: boolean; onClose: () => void; onSaved: () => void }) {
   const api = useApi();
@@ -22,7 +47,8 @@ export function SteamDialog({ note, profileFirst, onClose, onSaved }: { note?: s
   const [setup, setSetup] = useState<SteamSetup | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [byKey, setByKey] = useState(!profileFirst);
+  const [way, setWay] = useState<Way>(profileFirst ? "profile" : "key");
+  const keyRef = useRef<HTMLInputElement>(null);
 
   const latest = useRef({ toast, onClose });
   useEffect(() => {
@@ -40,61 +66,33 @@ export function SteamDialog({ note, profileFirst, onClose, onSaved }: { note?: s
       },
     );
   }, [api]);
+  const d = setup?.dialog;
+  const kb = useTvKeyboard(keyRef, d?.key_label ?? "", { secret: true });
 
-  if (!setup) return null;
+  if (!setup || !d) return null;
 
-  const profile = setup.dialog.profile;
-  if (profile && !byKey) {
-    const connectProfile = (input: string) => {
-      setBusy(true);
-      setError(null);
-      api.steamConnectProfile(input).then(
+  const profile = d.profile;
+  const byProfile = !!profile && way === "profile";
+  const privateBox = byProfile ? profile.private : null;
+  const open = (url: string) => void api.openLink(url).catch((e: unknown) => toast(messageOf(e)));
+
+  const pick = (next: Way) => {
+    setWay(next);
+    setError(null);
+  };
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    if (byProfile) {
+      api.steamConnectProfile(name.trim()).then(
         () => onSaved(),
         (err: unknown) => setError(messageOf(err)),
       ).finally(() => setBusy(false));
-    };
-    return (
-      <Dialog title={profile.title} closeLabel="Close" onClose={onClose} className="st-steam">
-        <form
-          className="st-steam-form"
-          onSubmit={(e) => {
-            e.preventDefault();
-            connectProfile(name.trim());
-          }}
-        >
-          <p>{profile.intro}</p>
-          <Input label={profile.label} placeholder={profile.placeholder} value={name} autoComplete="off" spellCheck={false} onChange={(e) => setName(e.target.value)} />
-          <div className="st-keyfield-links">
-            <button type="button" className="st-link" onClick={() => void api.openLink(profile.find_url).catch((e: unknown) => toast(messageOf(e)))}>
-              {profile.find_link}
-            </button>
-            <button type="button" className="st-link" onClick={() => setByKey(true)}>
-              {profile.use_key}
-            </button>
-          </div>
-          {note && <p className="st-note">{note}</p>}
-          {error && (
-            <span role="alert" className="au-error">
-              <Icon name="warning-circle" />
-              {error}
-            </span>
-          )}
-          <div className="dialog-actions">
-            <Button variant="ghost" onClick={onClose}>
-              {profile.close_label}
-            </Button>
-            <Button variant="primary" type="submit" disabled={busy || !name.trim()}>
-              {profile.submit_label}
-            </Button>
-          </div>
-        </form>
-      </Dialog>
-    );
-  }
-
-  const submit = (key: string) => {
-    setBusy(true);
-    setError(null);
+      return;
+    }
+    const key = keyRef.current?.value.trim() ?? "";
+    if (keyRef.current) keyRef.current.value = "";
     api.setSteamCredentials(key, steamId.trim()).then(
       (done) => {
         setSetup(done);
@@ -105,17 +103,94 @@ export function SteamDialog({ note, profileFirst, onClose, onSaved }: { note?: s
     ).finally(() => setBusy(false));
   };
 
+  const [first, ...rest] = d.guide;
   return (
-    <KeyDialogView idPrefix="steam" copy={setup.dialog} guide={setup.dialog.guide} guardNote={setup.dialog.guard_note} error={error} busy={busy} onSubmit={submit} onClose={onClose}>
-      <Input label={setup.dialog.id_label} value={steamId} inputMode="numeric" autoComplete="off" onChange={(e) => setSteamId(e.target.value)} />
-      {profile && (
-        <div className="st-keyfield-links">
-          <button type="button" className="st-link" onClick={() => setByKey(false)}>
-            {profile.use_profile}
-          </button>
-        </div>
-      )}
-      {note && <p className="st-note">{note}</p>}
-    </KeyDialogView>
+    <Dialog title={d.title} closeLabel="Close" onClose={onClose} className="st-steam st-steam-ways">
+      <form className="st-steam-form" onSubmit={submit}>
+        {d.why && (
+          <p className="st-callout" data-testid="steam-why">
+            <Icon name="warning-circle" />
+            <span>{d.why}</span>
+          </p>
+        )}
+        {profile && <Ways profile={profile} way={way} onPick={pick} />}
+        {privateBox ? (
+          <div className="st-private" role="status" data-testid="steam-private">
+            <span className="st-private-text">
+              <strong>{privateBox.heading}</strong>
+              <span>{privateBox.body}</span>
+            </span>
+            <span className="st-private-actions">
+              <Button variant="secondary" size="sm" onClick={() => open(privateBox.settings_url)}>
+                {privateBox.open_settings}
+              </Button>
+              <Button variant="ghost" size="sm" onClick={onSaved}>
+                {privateBox.try_again}
+              </Button>
+            </span>
+          </div>
+        ) : byProfile ? (
+          <>
+            <Input label={profile.label} placeholder={profile.placeholder} value={name} autoComplete="off" spellCheck={false} onChange={(e) => setName(e.target.value)} />
+            <div className="st-keyfield-links">
+              <button type="button" className="st-link" onClick={() => open(profile.find_url)}>
+                {profile.find_link}
+              </button>
+            </div>
+          </>
+        ) : (
+          <>
+            {d.guard_note && (
+              <p className="st-callout" data-testid="steam-guard">
+                <Icon name="device-mobile" />
+                <span>{d.guard_note}</span>
+              </p>
+            )}
+            <ol className="st-steps" data-testid="steam-key-guide">
+              {first && (
+                <li>
+                  <span>{first}</span>
+                  <span className="st-copy">
+                    <input readOnly value={d.key_page} aria-label={d.key_page_aria} onClick={(e) => e.currentTarget.select()} />
+                  </span>
+                </li>
+              )}
+              {rest.map((step) => (
+                <li key={step}>{step}</li>
+              ))}
+            </ol>
+            <div className="field m-field">
+              <label htmlFor="steam-key">{d.key_label}</label>
+              <input id="steam-key" ref={keyRef} className="input" type="password" autoComplete="off" spellCheck={false} {...kb.props} />
+              {kb.dialog}
+            </div>
+            <Input label={d.id_label} value={steamId} inputMode="numeric" autoComplete="off" onChange={(e) => setSteamId(e.target.value)} />
+            {d.saved && (
+              <p className="st-steam-saved" role="status">
+                <Icon name="check-circle" />
+                <span>{d.saved}</span>
+              </p>
+            )}
+          </>
+        )}
+        {note && <p className="st-note">{note}</p>}
+        {error && (
+          <span role="alert" className="au-error">
+            <Icon name="warning-circle" />
+            {error}
+          </span>
+        )}
+        {!privateBox && (
+          <div className="dialog-actions">
+            <Button variant="ghost" onClick={onClose}>
+              {byProfile ? profile.close_label : d.close_label}
+            </Button>
+            <Button variant="primary" type="submit" disabled={busy || (byProfile && !name.trim())}>
+              {byProfile ? profile.submit_label : d.submit_label}
+            </Button>
+          </div>
+        )}
+      </form>
+    </Dialog>
   );
 }

@@ -237,7 +237,7 @@ describe("Settings", () => {
     renderApp("settings", { getSettingsView: base.getSettingsView, getSteamSetup: base.getSteamSetup, setSteamCredentials, syncStore });
     const row = (await screen.findByText("Steam", { selector: ".st-row-label" })).closest<HTMLElement>(".st-row")!;
     await user.click(within(row).getByRole("button", { name: "Connect" }));
-    await user.click(await screen.findByRole("button", { name: "Use a key instead" }));
+    await user.click(await screen.findByRole("radio", { name: /Steam key/ }));
     const dialog = await screen.findByRole("dialog", { name: "Connect Steam" });
     expect(within(dialog).getByLabelText("Steam Web API key page")).toHaveValue("https://steamcommunity.com/dev/apikey");
     const key = within(dialog).getByLabelText("Web API key");

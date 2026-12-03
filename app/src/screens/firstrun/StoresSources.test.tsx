@@ -74,9 +74,7 @@ describe("Stores: the first tiles", () => {
 });
 
 const WARNING = "Moth doesn't sign in to your Steam account. Steam's security can treat third-party sign-ins as a stolen session.";
-const PROFILE_INTRO = "Moth reads your public Steam profile, with no sign-in and no key. Play time shows where your profile shares it.";
 const GUARD_LINE = "Steam only gives a key to accounts with Steam Guard on the phone. If it blocks you, use your profile name instead.";
-const KEY_INTRO = "Moth reads your library with a Steam Web API key and your SteamID. The key stays on this device.";
 /** The key dialog as Rust gives it while Steam is not connected (the dev fixture's Settings has Steam connected). */
 const noKey: Overrides = { getSteamSetup: () => Promise.resolve(steamIdle as SteamSetup) };
 
@@ -91,7 +89,7 @@ const withQr = (): Overrides => ({
 });
 
 describe("Stores: Steam connects with a profile name or the key", () => {
-  it("Connect opens the profile name first, with the key as the other choice; no window, no QR code, no sign-in", async () => {
+  it("Connect opens one dialog with the two ways, the profile name chosen; no window, no QR code, no sign-in", async () => {
     const user = userEvent.setup();
     const qrStart = vi.fn(() => Promise.resolve(qrWaiting as SteamQrView));
     const { dialog, api } = await open("sources_idle", { ...noKey, steamQrStart: qrStart });
@@ -99,9 +97,11 @@ describe("Stores: Steam connects with a profile name or the key", () => {
     expect(within(store(dialog, "steam")).getByText(WARNING)).toBeInTheDocument();
     await user.click(within(store(dialog, "steam")).getByRole("button", { name: "Connect" }));
     const profile = await screen.findByRole("dialog", { name: "Connect Steam" });
-    expect(within(profile).getByText(PROFILE_INTRO)).toBeInTheDocument();
+    const ways = within(profile).getByRole("radiogroup", { name: "How Moth finds your Steam games" });
+    expect(within(ways).getByRole("radio", { name: /Profile name.*Easiest/ })).toHaveAttribute("aria-checked", "true");
+    expect(within(ways).getByRole("radio", { name: /Steam key/ })).toHaveAttribute("aria-checked", "false");
     expect(within(profile).getByLabelText("Steam profile name or ID")).toBeInTheDocument();
-    expect(within(profile).getByRole("button", { name: "Use a key instead" })).toBeInTheDocument();
+    expect(within(profile).queryByRole("button", { name: "Use a key instead" })).toBeNull();
     expect(within(profile).getByRole("button", { name: "Where do I find this?" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Steam window/ })).toBeNull();
     expect(screen.queryByText(/Steam app/)).toBeNull();
@@ -123,20 +123,22 @@ describe("Stores: Steam connects with a profile name or the key", () => {
     await waitFor(() => expect(screen.queryByRole("dialog", { name: "Connect Steam" })).toBeNull());
   });
 
-  it("Use a key instead shows the key dialog with its short guide and the Steam Guard line, and a way back", async () => {
+  it("the Steam key choice shows the Steam Guard callout, four steps with the key page to copy, and the profile name back", async () => {
     const user = userEvent.setup();
     const { dialog } = await open("sources_idle", noKey);
     await user.click(within(store(dialog, "steam")).getByRole("button", { name: "Connect" }));
-    const profile = await screen.findByRole("dialog", { name: "Connect Steam" });
-    await user.click(within(profile).getByRole("button", { name: "Use a key instead" }));
     const keys = await screen.findByRole("dialog", { name: "Connect Steam" });
-    expect(within(keys).getByText(KEY_INTRO)).toBeInTheDocument();
+    await user.click(within(keys).getByRole("radio", { name: /Steam key/ }));
+    expect(within(keys).getByRole("radio", { name: /Steam key/ })).toHaveAttribute("aria-checked", "true");
     expect(within(keys).getByText(WARNING)).toBeInTheDocument();
+    expect(within(keys).getByTestId("steam-guard")).toHaveTextContent(GUARD_LINE);
     const guide = within(keys).getByTestId("steam-key-guide");
-    expect(guide.querySelectorAll("li")).toHaveLength(5);
-    expect(within(keys).getByText(GUARD_LINE)).toBeInTheDocument();
-    await user.click(within(keys).getByRole("button", { name: "Use a profile name instead" }));
+    expect(guide.querySelectorAll(":scope > li")).toHaveLength(4);
+    expect(within(guide).getByLabelText("Steam Web API key page")).toHaveValue("https://steamcommunity.com/dev/apikey");
+    expect(within(keys).getByRole("button", { name: "Connect Steam" })).toBeInTheDocument();
+    await user.click(within(keys).getByRole("radio", { name: /Profile name/ }));
     expect(await screen.findByLabelText("Steam profile name or ID")).toBeInTheDocument();
+    expect(within(keys).queryByLabelText("Web API key")).toBeNull();
   });
 
   it("saving the key closes the dialog and the tile shows the found games", async () => {
@@ -144,7 +146,7 @@ describe("Stores: Steam connects with a profile name or the key", () => {
     const { dialog, api } = await open("sources_idle", noKey);
     const save = vi.spyOn(api, "setSteamCredentials");
     await user.click(within(store(dialog, "steam")).getByRole("button", { name: "Connect" }));
-    await user.click(await screen.findByRole("button", { name: "Use a key instead" }));
+    await user.click(await screen.findByRole("radio", { name: /Steam key/ }));
     const keys = await screen.findByRole("dialog", { name: "Connect Steam" });
     await user.type(within(keys).getByLabelText("Web API key"), "0123456789ABCDEF0123456789ABCDEF");
     await user.type(within(keys).getByLabelText("SteamID (the 17-digit number)"), "76561198000000000");

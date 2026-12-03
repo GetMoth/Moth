@@ -3447,5 +3447,18 @@
   "Agree to the terms and click Register.": "Setujui ketentuan dan klik Register.",
   "Copy the key Steam shows you.": "Salin kunci yang ditampilkan Steam.",
   "Paste it here.": "Tempel di sini.",
-  "Steam only gives a key to accounts with Steam Guard on the phone. If it blocks you, use your profile name instead.": "Steam hanya memberi kunci kepada akun dengan Steam Guard di ponsel. Jika ini menghalangimu, gunakan nama profilmu."
+  "Steam only gives a key to accounts with Steam Guard on the phone. If it blocks you, use your profile name instead.": "Steam hanya memberi kunci kepada akun dengan Steam Guard di ponsel. Jika ini menghalangimu, gunakan nama profilmu.",
+  "Add a key to connect again. Your games and play time stay.": "Tambahkan kunci untuk terhubung lagi. Game dan waktu bermainmu tetap ada.",
+  "Also adds achievements. Needs Steam Guard on your phone.": "Juga menambahkan pencapaian. Perlu Steam Guard di ponselmu.",
+  "Copy the key Steam shows you and paste it here.": "Salin kunci yang ditampilkan Steam dan tempel di sini.",
+  "Easiest": "Paling mudah",
+  "How Moth finds your Steam games": "Cara Moth menemukan game Steam-mu",
+  "No key, no sign-in. Play time shows if your profile shares it.": "Tanpa kunci, tanpa masuk. Waktu bermain muncul jika profilmu membagikannya.",
+  "Open the key page in your browser and sign in.": "Buka halaman kunci di browser dan masuk.",
+  "Pick a way to connect again. Your games and play time stay.": "Pilih cara untuk terhubung lagi. Game dan waktu bermainmu tetap ada.",
+  "Profile name": "Nama profil",
+  "Reconnect Steam": "Hubungkan Steam lagi",
+  "Steam key": "Kunci Steam",
+  "Steam needs a Web API key now.": "Steam sekarang memerlukan kunci Web API.",
+  "Steam stopped accepting the saved key.": "Steam tidak lagi menerima kunci yang tersimpan."
 }

@@ -3512,5 +3512,18 @@
   "Agree to the terms and click Register.": "Godkänn villkoren och klicka på Register.",
   "Copy the key Steam shows you.": "Kopiera nyckeln som Steam visar.",
   "Paste it here.": "Klistra in den här.",
-  "Steam only gives a key to accounts with Steam Guard on the phone. If it blocks you, use your profile name instead.": "Steam ger bara nyckel till konton med Steam Guard på telefonen. Om det stoppar dig, använd ditt profilnamn i stället."
+  "Steam only gives a key to accounts with Steam Guard on the phone. If it blocks you, use your profile name instead.": "Steam ger bara nyckel till konton med Steam Guard på telefonen. Om det stoppar dig, använd ditt profilnamn i stället.",
+  "Add a key to connect again. Your games and play time stay.": "Lägg till en nyckel för att ansluta igen. Dina spel och din speltid finns kvar.",
+  "Also adds achievements. Needs Steam Guard on your phone.": "Lägger också till prestationer. Kräver Steam Guard på telefonen.",
+  "Copy the key Steam shows you and paste it here.": "Kopiera nyckeln som Steam visar och klistra in den här.",
+  "Easiest": "Enklast",
+  "How Moth finds your Steam games": "Så hittar Moth dina Steam-spel",
+  "No key, no sign-in. Play time shows if your profile shares it.": "Ingen nyckel, ingen inloggning. Speltiden visas om din profil delar den.",
+  "Open the key page in your browser and sign in.": "Öppna nyckelsidan i webbläsaren och logga in.",
+  "Pick a way to connect again. Your games and play time stay.": "Välj ett sätt att ansluta igen. Dina spel och din speltid finns kvar.",
+  "Profile name": "Profilnamn",
+  "Reconnect Steam": "Anslut Steam igen",
+  "Steam key": "Steam-nyckel",
+  "Steam needs a Web API key now.": "Steam kräver nu en Web API-nyckel.",
+  "Steam stopped accepting the saved key.": "Steam tar inte längre emot den sparade nyckeln."
 }

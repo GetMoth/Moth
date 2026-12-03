@@ -3718,5 +3718,18 @@
   "Agree to the terms and click Register.": "Piekrīti noteikumiem un noklikšķini uz Register.",
   "Copy the key Steam shows you.": "Nokopē atslēgu, ko parāda Steam.",
   "Paste it here.": "Ielīmē to šeit.",
-  "Steam only gives a key to accounts with Steam Guard on the phone. If it blocks you, use your profile name instead.": "Steam atslēgu dod tikai kontiem, kuriem tālrunī ir Steam Guard. Ja tas tevi aptur, tā vietā izmanto sava profila vārdu."
+  "Steam only gives a key to accounts with Steam Guard on the phone. If it blocks you, use your profile name instead.": "Steam atslēgu dod tikai kontiem, kuriem tālrunī ir Steam Guard. Ja tas tevi aptur, tā vietā izmanto sava profila vārdu.",
+  "Add a key to connect again. Your games and play time stay.": "Pievieno atslēgu, lai savienotos vēlreiz. Tavas spēles un spēles laiks paliek.",
+  "Also adds achievements. Needs Steam Guard on your phone.": "Pievieno arī sasniegumus. Nepieciešams Steam Guard tālrunī.",
+  "Copy the key Steam shows you and paste it here.": "Nokopē atslēgu, ko parāda Steam, un ielīmē to šeit.",
+  "Easiest": "Vieglāk",
+  "How Moth finds your Steam games": "Kā Moth atrod tavas Steam spēles",
+  "No key, no sign-in. Play time shows if your profile shares it.": "Bez atslēgas, bez pierakstīšanās. Spēles laiks parādās, ja tavs profils to kopīgo.",
+  "Open the key page in your browser and sign in.": "Atver atslēgas lapu pārlūkā un pieraksties.",
+  "Pick a way to connect again. Your games and play time stay.": "Izvēlies veidu, kā savienoties vēlreiz. Tavas spēles un spēles laiks paliek.",
+  "Profile name": "Profila vārds",
+  "Reconnect Steam": "Atkārtoti pieslēgt Steam",
+  "Steam key": "Steam atslēga",
+  "Steam needs a Web API key now.": "Steam tagad vajag Web API atslēgu.",
+  "Steam stopped accepting the saved key.": "Steam vairs nepieņem saglabāto atslēgu."
 }

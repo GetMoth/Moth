@@ -6,7 +6,7 @@ use std::collections::HashMap;
 use std::fs;
 use std::path::PathBuf;
 
-use crate::connect_copy::{api_key_dialog, steam_dialog};
+use crate::connect_copy::{api_key_dialog, steam_dialog, SteamState};
 use crate::data_copy::{delete_done, export_toast, import_report, import_toast, SavesKept};
 use crate::data_export::ExportKind;
 use crate::data_io::{ImportKind, ImportSummary, SkippedRow};
@@ -146,14 +146,17 @@ fn write_settings_scenes() {
         "delete-result",
         &serde_json::json!({ "backup_dir": backup_dir, "backup_json": format!("{backup_dir}/moth-backup.json"), "backup_db": format!("{backup_dir}/moth.sqlite3"), "removed": 9, "left_alone": [], "keychain_left": [], "prefixes_kept": null, "restart_needed": true, "done": delete_done(crate::i18n::Lang::English, backup_dir, &SavesKept::Nothing) }),
     );
-    let setup = |masked: Option<&str>| {
+    let setup_in = |masked: Option<&str>, state: SteamState| {
         let id = masked.map(|_| "76561198000000000");
-        serde_json::json!({ "connected": masked.is_some(), "masked_key": masked, "steam_id": id, "dialog": steam_dialog(crate::i18n::Lang::English, masked, id) })
+        serde_json::json!({ "connected": masked.is_some(), "masked_key": masked, "steam_id": id, "dialog": steam_dialog(crate::i18n::Lang::English, masked, id, state) })
     };
+    let setup = |masked: Option<&str>| setup_in(masked, SteamState::Fine);
     let counts = crate::sync::SyncCounts { games: 902, games_added: 2, rarity_filled: 72, achievements_private: 12, ..Default::default() };
     write("sync-summary", &crate::sync::summary(crate::sync::SyncOutcome::Done, "steam", counts, vec![]));
     write("steam-setup", &setup(Some("•••• 1234")));
     write("steam-setup-idle", &setup(None));
+    write("steam-setup-private", &setup_in(None, SteamState::Private));
+    write("steam-setup-reconnect", &setup_in(Some("•••• 1234"), SteamState::KeyRefused));
     for (store, account) in [(crate::stores::Store::Itch, "mothfan"), (crate::stores::Store::Xbox, "MothTag")] {
         let key_setup = |masked: Option<&str>| serde_json::json!({ "connected": masked.is_some(), "masked_key": masked, "account": masked.map(|_| account), "dialog": api_key_dialog(crate::i18n::Lang::English, store, masked, masked.map(|_| account)) });
         write(&format!("key-setup-{}", store.id()), &key_setup(Some("•••• 6789")));

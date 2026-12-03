@@ -3508,5 +3508,18 @@
   "Agree to the terms and click Register.": "Nõustu tingimustega ja klõpsa Register.",
   "Copy the key Steam shows you.": "Kopeeri võti, mille Steam sulle näitab.",
   "Paste it here.": "Kleebi see siia.",
-  "Steam only gives a key to accounts with Steam Guard on the phone. If it blocks you, use your profile name instead.": "Steam annab võtme ainult kontodele, millel on telefonis Steam Guard. Kui see sind takistab, kasuta selle asemel oma profiilinime."
+  "Steam only gives a key to accounts with Steam Guard on the phone. If it blocks you, use your profile name instead.": "Steam annab võtme ainult kontodele, millel on telefonis Steam Guard. Kui see sind takistab, kasuta selle asemel oma profiilinime.",
+  "Add a key to connect again. Your games and play time stay.": "Lisa võti, et uuesti ühendada. Sinu mängud ja mänguaeg jäävad alles.",
+  "Also adds achievements. Needs Steam Guard on your phone.": "Lisab ka saavutused. Vajab telefonis Steam Guardi.",
+  "Copy the key Steam shows you and paste it here.": "Kopeeri võti, mille Steam sulle näitab, ja kleebi see siia.",
+  "Easiest": "Lihtsaim",
+  "How Moth finds your Steam games": "Kuidas Moth leiab sinu Steami mängud",
+  "No key, no sign-in. Play time shows if your profile shares it.": "Ei mingit võtit ega sisselogimist. Mänguaeg ilmub, kui sinu profiil seda jagab.",
+  "Open the key page in your browser and sign in.": "Ava võtme leht oma brauseris ja logi sisse.",
+  "Pick a way to connect again. Your games and play time stay.": "Vali viis, kuidas uuesti ühendada. Sinu mängud ja mänguaeg jäävad alles.",
+  "Profile name": "Profiilinimi",
+  "Reconnect Steam": "Ühenda Steam uuesti",
+  "Steam key": "Steami võti",
+  "Steam needs a Web API key now.": "Steam vajab nüüd Web API võtit.",
+  "Steam stopped accepting the saved key.": "Steam lõpetas salvestatud võtme vastuvõtmise."
 }

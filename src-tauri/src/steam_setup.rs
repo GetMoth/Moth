@@ -8,7 +8,7 @@ use std::path::Path;
 use std::time::Duration;
 
 use anyhow::{Context, Result};
-use moth_core::connect_copy::{steam_dialog, SteamDialogCopy};
+use moth_core::connect_copy::{steam_dialog, steam_state, SteamDialogCopy};
 use moth_core::steam_setup::{check_key, check_steam_id, explain_status, mask_key};
 use serde::Serialize;
 use serde_json::Value;
@@ -106,7 +106,9 @@ pub fn read_setup(repo_root: &Path, data_dir: &Path, conn: &rusqlite::Connection
         Some(id) => Some(id),
         None => crate::json_io::read_json(&paths::config_path(repo_root)).ok().and_then(|c| str_field(&c, ID_FIELD).map(String::from)),
     };
-    Ok(SteamSetup { connected: key.is_some(), dialog: steam_dialog(crate::repo::language(conn), masked.as_deref(), steam_id.as_deref()), masked_key: masked, steam_id })
+    let last_error = crate::sync_state::load(conn)?.remove("steam").and_then(|s| s.last_error);
+    let state = steam_state(last_error.as_deref(), needs_key(repo_root, data_dir));
+    Ok(SteamSetup { connected: key.is_some(), dialog: steam_dialog(crate::repo::language(conn), masked.as_deref(), steam_id.as_deref(), state), masked_key: masked, steam_id })
 }
 
 /// One GetPlayerSummaries call: Steam answers 403 for a wrong key and an empty list for an
@@ -631,6 +633,22 @@ mod tests {
         link_account(&c, "76561198000000001").unwrap();
         assert!(connect(&r, &d, &c, &Wiping::default(), KEY, ID, |_, _| Ok(())).is_err());
         assert_eq!(crate::repo::linked_steam_id(&c).unwrap().as_deref(), Some("76561198000000001"));
+        std::fs::remove_dir_all(&r).ok();
+    }
+
+    #[test]
+    fn the_dialog_shows_the_private_box_and_the_reconnect_line_from_the_stored_steam_error() {
+        let r = root("why");
+        let d = data(&r);
+        let c = conn();
+        assert!(read_setup(&r, &d, &c).unwrap().dialog.why.is_none());
+        crate::sync_state::record_error(&c, "steam", moth_core::steam_public::PRIVATE_ERROR).unwrap();
+        let private = read_setup(&r, &d, &c).unwrap().dialog;
+        assert_eq!(private.profile.and_then(|p| p.private).map(|p| p.heading).as_deref(), Some("Steam can't see your games yet"));
+        crate::sync_state::record_error(&c, "steam", "Steam sign-in expired: sign in again").unwrap();
+        let again = read_setup(&r, &d, &c).unwrap().dialog;
+        assert_eq!(again.title, "Reconnect Steam");
+        assert!(again.why.unwrap().starts_with("Steam stopped accepting the saved key."));
         std::fs::remove_dir_all(&r).ok();
     }
 }

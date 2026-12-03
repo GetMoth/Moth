@@ -3450,5 +3450,18 @@
   "Agree to the terms and click Register.": "약관에 동의하고 Register를 누르세요.",
   "Copy the key Steam shows you.": "Steam이 보여 주는 키를 복사하세요.",
   "Paste it here.": "여기에 붙여 넣으세요.",
-  "Steam only gives a key to accounts with Steam Guard on the phone. If it blocks you, use your profile name instead.": "Steam은 휴대폰에 Steam Guard가 있는 계정에만 키를 줍니다. 막히면 대신 프로필 이름을 사용하세요."
+  "Steam only gives a key to accounts with Steam Guard on the phone. If it blocks you, use your profile name instead.": "Steam은 휴대폰에 Steam Guard가 있는 계정에만 키를 줍니다. 막히면 대신 프로필 이름을 사용하세요.",
+  "Add a key to connect again. Your games and play time stay.": "키를 추가해 다시 연결하세요. 게임과 플레이 시간은 그대로 남습니다.",
+  "Also adds achievements. Needs Steam Guard on your phone.": "업적도 추가됩니다. 휴대폰에 Steam Guard가 필요합니다.",
+  "Copy the key Steam shows you and paste it here.": "Steam이 보여 주는 키를 복사해 여기에 붙여넣으세요.",
+  "Easiest": "가장 쉬움",
+  "How Moth finds your Steam games": "Moth가 Steam 게임을 찾는 방법",
+  "No key, no sign-in. Play time shows if your profile shares it.": "키도 로그인도 필요 없습니다. 프로필이 공개하면 플레이 시간이 표시됩니다.",
+  "Open the key page in your browser and sign in.": "브라우저에서 키 페이지를 열고 로그인하세요.",
+  "Pick a way to connect again. Your games and play time stay.": "다시 연결할 방법을 고르세요. 게임과 플레이 시간은 그대로 남습니다.",
+  "Profile name": "프로필 이름",
+  "Reconnect Steam": "Steam 다시 연결",
+  "Steam key": "Steam 키",
+  "Steam needs a Web API key now.": "이제 Steam에 Web API 키가 필요합니다.",
+  "Steam stopped accepting the saved key.": "Steam이 저장된 키를 더 이상 받아 주지 않습니다."
 }

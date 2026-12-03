@@ -3850,5 +3850,18 @@
   "Agree to the terms and click Register.": "Прийміть умови й натисніть Register.",
   "Copy the key Steam shows you.": "Скопіюйте ключ, який покаже Steam.",
   "Paste it here.": "Вставте його сюди.",
-  "Steam only gives a key to accounts with Steam Guard on the phone. If it blocks you, use your profile name instead.": "Steam дає ключ лише акаунтам зі Steam Guard на телефоні. Якщо це вас зупиняє, використайте натомість назву профілю."
+  "Steam only gives a key to accounts with Steam Guard on the phone. If it blocks you, use your profile name instead.": "Steam дає ключ лише акаунтам зі Steam Guard на телефоні. Якщо це вас зупиняє, використайте натомість назву профілю.",
+  "Add a key to connect again. Your games and play time stay.": "Додай ключ, щоб підключитися знову. Твої ігри та час у грі залишаться.",
+  "Also adds achievements. Needs Steam Guard on your phone.": "Також додає досягнення. Потрібен Steam Guard на телефоні.",
+  "Copy the key Steam shows you and paste it here.": "Скопіюй ключ, який покаже Steam, і встав його сюди.",
+  "Easiest": "Найпростіше",
+  "How Moth finds your Steam games": "Як Moth знаходить твої ігри Steam",
+  "No key, no sign-in. Play time shows if your profile shares it.": "Без ключа й без входу. Час у грі видно, якщо профіль його показує.",
+  "Open the key page in your browser and sign in.": "Відкрий сторінку ключа в браузері та увійди.",
+  "Pick a way to connect again. Your games and play time stay.": "Вибери, як підключитися знову. Твої ігри та час у грі залишаться.",
+  "Profile name": "Назва профілю",
+  "Reconnect Steam": "Підключити Steam знову",
+  "Steam key": "Ключ Steam",
+  "Steam needs a Web API key now.": "Тепер Steam потребує ключ Web API.",
+  "Steam stopped accepting the saved key.": "Steam більше не приймає збережений ключ."
 }

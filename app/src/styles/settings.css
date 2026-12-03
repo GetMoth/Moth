@@ -489,4 +489,31 @@ html[data-lit="off"] .m-cover { box-shadow: 0 0 0 1px var(--color-neutral-900) !
 .st-section-body .st-section > .st-section-head { display: none; }
 .st-section-body .st-section > .st-section-body { padding: 0; background: none; box-shadow: none; }
 .st-group #st-help .st-section-body > .st-row > .st-row-text > .st-row-sub { display: none; }
-.st-steam-guide { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; font: 400 13px/1.5 var(--font-body); color: var(--p-mist-17); }
+
+/* Steam dialog (SteamDialog.tsx): the two ways as a choice, a callout, numbered steps. The IGDB key dialog shares the callout and the steps. */
+.dialog.st-steam-ways { width: min(500px, 100%); }
+.st-ways { display: grid; gap: 8px; }
+.st-way { display: flex; gap: 12px; align-items: flex-start; width: 100%; padding: 12px 14px; border: 0; border-radius: 12px; cursor: pointer; text-align: start; color: inherit; font: inherit; background: color-mix(in srgb, var(--c-text) 3%, transparent); box-shadow: inset 0 0 0 1px var(--p-mist-3); }
+.st-way[aria-checked="true"] { background: color-mix(in srgb, var(--c-violet) 12%, transparent); box-shadow: inset 0 0 0 1.5px var(--c-violet-light); }
+.st-way:focus-visible { outline: 2px solid var(--c-violet-light); outline-offset: 2px; }
+.st-way-dot { flex: none; width: 16px; height: 16px; margin-top: 2px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--c-text-3); }
+.st-way[aria-checked="true"] .st-way-dot { box-shadow: inset 0 0 0 1.5px var(--c-violet-light), inset 0 0 0 4px var(--c-surface), inset 0 0 0 8px var(--c-violet-light); }
+.st-way-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.st-way-label { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font: 600 14px/1.3 var(--font-body); color: var(--c-text); }
+.st-way-tag { padding: 1px 8px; border-radius: 99px; font: 600 11px/18px var(--font-body); color: var(--c-teal); background: color-mix(in srgb, var(--c-teal) 14%, transparent); }
+.st-way-sub { font: 400 13px/1.45 var(--font-body); color: var(--c-text-3); text-wrap: pretty; }
+.st-steam-form p.st-callout { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 10px; background: color-mix(in srgb, var(--c-amber) 10%, transparent); font-size: 13px; }
+.st-callout > i { flex: none; margin-top: 2px; font-size: 16px; color: var(--c-amber-light); }
+.st-steps { margin: 0; padding: 0; list-style: none; counter-reset: st-step; display: flex; flex-direction: column; gap: 10px; }
+.st-steps > li { counter-increment: st-step; position: relative; padding-inline-start: 32px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-height: 22px; font: 400 14px/1.45 var(--font-body); color: var(--p-mist-17); }
+.st-steps > li::before { content: counter(st-step); position: absolute; inset-inline-start: 0; top: 0; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font: 600 12px/1 var(--font-body); color: var(--c-text); background: color-mix(in srgb, var(--c-text) 9%, transparent); }
+.st-steps .st-copy { align-self: stretch; }
+.st-steps .st-copy input { height: 32px; }
+.st-steps-code { font: 500 12px var(--font-mono); padding: 1px 6px; border-radius: 6px; background: var(--c-surface); user-select: all; }
+.st-private { display: flex; flex-direction: column; gap: 12px; padding: 14px 16px; border-radius: 12px; background: var(--c-surface); box-shadow: inset 0 0 0 1px var(--c-amber); }
+.st-private-text { display: flex; flex-direction: column; gap: 4px; font: 400 13px/1.45 var(--font-body); color: var(--c-text-2); }
+.st-private-text strong { color: var(--c-text); font-weight: 600; }
+.st-private-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+[data-a11y="hc"] .st-way[aria-checked="true"] { box-shadow: inset 0 0 0 2px var(--c-text); }
+[data-a11y="hc"] .st-steam-form p.st-callout { box-shadow: inset 0 0 0 1px var(--c-text-3); }
+@media (prefers-reduced-motion: reduce) { .st-way { transition: none; } }

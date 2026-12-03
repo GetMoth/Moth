@@ -159,6 +159,7 @@ const SEND_SCENES: Record<string, string> = {
   "send-failed": "send-result-failed",
   "send-with-id": "send-result-sent-with-id",
 };
+const STEAM_SCENES: Record<string, string> = { "steam-private": "steam-setup-private", "steam-reconnect": "steam-setup-reconnect" };
 const SETTINGS_SCENES = ["settings", "settings-denied", "settings-differ", "settings-phone"];
 
 /** The browser preview stands in for the Android build below 720px, where Rust sends the phone's Settings. */
@@ -365,7 +366,8 @@ export function settingsFixture(): { api: Api; owns(token: string): boolean; und
       igdbKeySaved = false;
       return Promise.resolve(false);
     },
-    getSteamSetup: () => Promise.resolve(load<SteamSetup>(settings.stores.rows.find((r) => r.id === "steam")?.connected ? "steam-setup" : "steam-setup-idle")),
+    // `?scene=steam-private` and `?scene=steam-reconnect` open the Steam dialog with Rust's private box or reconnect line.
+    getSteamSetup: () => Promise.resolve(load<SteamSetup>(STEAM_SCENES[sceneParam() ?? ""] ?? (settings.stores.rows.find((r) => r.id === "steam")?.connected ? "steam-setup" : "steam-setup-idle"))),
     setSteamCredentials: () => {
       setConnected(settings, "steam", true);
       return Promise.resolve(load<SteamSetup>("steam-setup"));

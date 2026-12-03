@@ -3450,5 +3450,18 @@
   "Agree to the terms and click Register.": "同意条款并点击 Register。",
   "Copy the key Steam shows you.": "复制 Steam 显示的密钥。",
   "Paste it here.": "粘贴到这里。",
-  "Steam only gives a key to accounts with Steam Guard on the phone. If it blocks you, use your profile name instead.": "Steam 只向手机上启用了 Steam Guard 的账户发放密钥。如果被拦住，请改用你的个人资料名称。"
+  "Steam only gives a key to accounts with Steam Guard on the phone. If it blocks you, use your profile name instead.": "Steam 只向手机上启用了 Steam Guard 的账户发放密钥。如果被拦住，请改用你的个人资料名称。",
+  "Add a key to connect again. Your games and play time stay.": "添加密钥即可重新连接。你的游戏和游玩时间会保留。",
+  "Also adds achievements. Needs Steam Guard on your phone.": "同时会添加成就。需要手机上启用 Steam Guard。",
+  "Copy the key Steam shows you and paste it here.": "复制 Steam 显示的密钥，粘贴到这里。",
+  "Easiest": "最简单",
+  "How Moth finds your Steam games": "Moth 如何找到你的 Steam 游戏",
+  "No key, no sign-in. Play time shows if your profile shares it.": "无需密钥，无需登录。如果你的个人资料公开游玩时间，就会显示。",
+  "Open the key page in your browser and sign in.": "在浏览器中打开密钥页面并登录。",
+  "Pick a way to connect again. Your games and play time stay.": "选择重新连接的方式。你的游戏和游玩时间会保留。",
+  "Profile name": "个人资料名称",
+  "Reconnect Steam": "重新连接 Steam",
+  "Steam key": "Steam 密钥",
+  "Steam needs a Web API key now.": "Steam 现在需要 Web API 密钥。",
+  "Steam stopped accepting the saved key.": "Steam 不再接受已保存的密钥。"
 }

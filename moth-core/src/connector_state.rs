@@ -125,7 +125,7 @@ pub fn relative_age(lang: Lang, secs: i64) -> String {
     }
 }
 
-fn login_expired(error: &str) -> bool {
+pub fn login_expired(error: &str) -> bool {
     classify(error, Source::Store) == Some(CatalogKind::StoreLoginExpired)
 }
 

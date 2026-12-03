@@ -3576,5 +3576,18 @@
   "Agree to the terms and click Register.": "Acepta las condiciones y pulsa Register.",
   "Copy the key Steam shows you.": "Copia la clave que te muestra Steam.",
   "Paste it here.": "Pégala aquí.",
-  "Steam only gives a key to accounts with Steam Guard on the phone. If it blocks you, use your profile name instead.": "Steam solo da una clave a las cuentas con Steam Guard en el móvil. Si te lo impide, usa el nombre de tu perfil."
+  "Steam only gives a key to accounts with Steam Guard on the phone. If it blocks you, use your profile name instead.": "Steam solo da una clave a las cuentas con Steam Guard en el móvil. Si te lo impide, usa el nombre de tu perfil.",
+  "Add a key to connect again. Your games and play time stay.": "Añade una clave para conectarte de nuevo. Tus juegos y tu tiempo de juego se conservan.",
+  "Also adds achievements. Needs Steam Guard on your phone.": "También añade logros. Requiere Steam Guard en tu móvil.",
+  "Copy the key Steam shows you and paste it here.": "Copia la clave que te muestra Steam y pégala aquí.",
+  "Easiest": "Lo más fácil",
+  "How Moth finds your Steam games": "Cómo encuentra Moth tus juegos de Steam",
+  "No key, no sign-in. Play time shows if your profile shares it.": "Sin clave ni inicio de sesión. El tiempo de juego aparece si tu perfil lo comparte.",
+  "Open the key page in your browser and sign in.": "Abre la página de la clave en tu navegador e inicia sesión.",
+  "Pick a way to connect again. Your games and play time stay.": "Elige cómo conectarte de nuevo. Tus juegos y tu tiempo de juego se conservan.",
+  "Profile name": "Nombre de perfil",
+  "Reconnect Steam": "Reconectar Steam",
+  "Steam key": "Clave de Steam",
+  "Steam needs a Web API key now.": "Steam ahora necesita una clave de la API web.",
+  "Steam stopped accepting the saved key.": "Steam dejó de aceptar la clave guardada."
 }
