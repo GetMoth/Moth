@@ -3,4 +3,4 @@
 /**
  * How Connect works for a store.
  */
-export type ConnectFlow = "steam_keys" | "steam_qr" | "steam_window" | "api_key" | "code_paste" | "login_window";
+export type ConnectFlow = "steam_keys" | "steam_qr" | "steam_window" | "steam_profile" | "api_key" | "code_paste" | "login_window";

@@ -35,38 +35,59 @@ const qrOn = (base: MothApi) => () =>
 
 const WARNING = "Moth doesn't sign in to your Steam account. Steam's security can treat third-party sign-ins as a stolen session.";
 const KEY_INTRO = "Moth reads your library with a Steam Web API key and your SteamID. The key stays on this device.";
+const PROFILE_INTRO = "Moth reads your public Steam profile, with no sign-in and no key. Play time shows where your profile shares it.";
+const GUARD_LINE = "Steam only gives a key to accounts with Steam Guard on the phone. If it blocks you, use your profile name instead.";
 
 /** The Settings view as Rust gives it with the Steam window on (`STEAM_WINDOW_SHIPPED`): Steam's flow is `steam_window`. */
 const windowOn = (base: MothApi) => () =>
   base.getSettingsView().then((v) => ({ ...v, stores: { ...v.stores, rows: v.stores.rows.map((r) => (r.id === "steam" ? { ...r, connect_flow: "steam_window" as const } : r)) } }));
 
-describe("Steam Connect in Settings with the key as the only way", () => {
-  it("Connect opens the key dialog straight away, saying Moth reads with a key and never signs in, with no window and no QR code", async () => {
+describe("Steam Connect in Settings with a profile name or the key", () => {
+  it("Connect opens the profile name first, with the key as the other choice, and no window or QR code", async () => {
     const user = userEvent.setup();
     const base = await disconnectedApi();
     const steamQrStart = vi.fn(() => Promise.resolve(quick(waiting)));
     const steamLoginStart = vi.fn(() => Promise.resolve());
-    const steamConnectProfile = vi.fn(() => Promise.reject(new Error("no")));
-    renderApp("settings", { getSettingsView: base.getSettingsView, getSteamSetup: base.getSteamSetup, steamQrStart, steamLoginStart, steamConnectProfile });
+    renderApp("settings", { getSettingsView: base.getSettingsView, getSteamSetup: base.getSteamSetup, steamQrStart, steamLoginStart });
     await user.click(within(await steamRow()).getByRole("button", { name: "Connect" }));
     const dialog = await screen.findByRole("dialog", { name: "Connect Steam" });
-    expect(within(dialog).getByText(KEY_INTRO)).toBeInTheDocument();
-    expect(within(dialog).getByText(WARNING)).toBeInTheDocument();
+    expect(within(dialog).getByText(PROFILE_INTRO)).toBeInTheDocument();
+    expect(within(dialog).getByLabelText("Steam profile name or ID")).toBeInTheDocument();
+    expect(within(dialog).getByRole("button", { name: "Use a key instead" })).toBeInTheDocument();
     expect(screen.queryByText("Waiting for the Steam window")).toBeNull();
-    expect(screen.queryByRole("button", { name: /Steam window|profile name/ })).toBeNull();
     expect(steamLoginStart).not.toHaveBeenCalled();
     expect(steamQrStart).not.toHaveBeenCalled();
-    expect(steamConnectProfile).not.toHaveBeenCalled();
   });
 
-  it("saving the key connects Steam and refreshes it", async () => {
+  it("a profile name connects Steam with no key and refreshes it", async () => {
+    const user = userEvent.setup();
+    const base = await disconnectedApi();
+    const steamConnectProfile = vi.fn(() => Promise.resolve({ store: "steam", ok: true, message: "Steam connected." }));
+    const setSteamCredentials = vi.fn(base.setSteamCredentials);
+    const syncStore = vi.fn(() => new Promise<SyncSummary>(() => undefined));
+    renderApp("settings", { getSettingsView: base.getSettingsView, getSteamSetup: base.getSteamSetup, steamConnectProfile, setSteamCredentials, syncStore });
+    await user.click(within(await steamRow()).getByRole("button", { name: "Connect" }));
+    const dialog = await screen.findByRole("dialog", { name: "Connect Steam" });
+    await user.type(within(dialog).getByLabelText("Steam profile name or ID"), "some-profile");
+    await user.click(within(dialog).getByRole("button", { name: "Connect" }));
+    await waitFor(() => expect(steamConnectProfile).toHaveBeenCalledWith("some-profile"));
+    await waitFor(() => expect(syncStore).toHaveBeenCalledWith("steam"));
+    expect(setSteamCredentials).not.toHaveBeenCalled();
+  });
+
+  it("the key dialog carries the short guide and the Steam Guard line, and saving the key connects Steam and refreshes it", async () => {
     const user = userEvent.setup();
     const base = await disconnectedApi();
     const setSteamCredentials = vi.spyOn(base, "setSteamCredentials");
     const syncStore = vi.fn(() => new Promise<SyncSummary>(() => undefined));
     renderApp("settings", { getSettingsView: base.getSettingsView, getSteamSetup: base.getSteamSetup, setSteamCredentials, syncStore });
     await user.click(within(await steamRow()).getByRole("button", { name: "Connect" }));
+    await user.click(await screen.findByRole("button", { name: "Use a key instead" }));
     const dialog = await screen.findByRole("dialog", { name: "Connect Steam" });
+    expect(within(dialog).getByText(KEY_INTRO)).toBeInTheDocument();
+    expect(within(dialog).getByText(WARNING)).toBeInTheDocument();
+    expect(within(dialog).getByTestId("steam-key-guide").querySelectorAll("li")).toHaveLength(5);
+    expect(within(dialog).getByText(GUARD_LINE)).toBeInTheDocument();
     await user.type(within(dialog).getByLabelText("Web API key"), "0123456789ABCDEF0123456789ABCDEF");
     await user.type(within(dialog).getByLabelText("SteamID (the 17-digit number)"), "76561198000000000");
     await user.click(within(dialog).getByRole("button", { name: "Connect Steam" }));
@@ -74,7 +95,7 @@ describe("Steam Connect in Settings with the key as the only way", () => {
     await waitFor(() => expect(syncStore).toHaveBeenCalledWith("steam"));
   });
 
-  it("Change key and Reconnect open the key dialog too", async () => {
+  it("Change key opens the key dialog and Reconnect the two choices again", async () => {
     const user = userEvent.setup();
     const base = testApi();
     const steamLoginStart = vi.fn(() => Promise.resolve());
@@ -93,7 +114,9 @@ describe("Steam Connect in Settings with the key as the only way", () => {
     await user.click(within(change).getByRole("button", { name: "Done" }));
     await waitFor(() => expect(screen.queryByRole("dialog", { name: "Change Steam key" })).toBeNull());
     await user.click(within(await steamRow()).getByRole("button", { name: "Reconnect" }));
-    expect(await screen.findByRole("dialog", { name: "Change Steam key" })).toBeInTheDocument();
+    const again = await screen.findByRole("dialog", { name: "Connect Steam" });
+    expect(within(again).getByLabelText("Steam profile name or ID")).toBeInTheDocument();
+    expect(within(again).getByRole("button", { name: "Use a key instead" })).toBeInTheDocument();
     expect(steamLoginStart).not.toHaveBeenCalled();
   });
 });

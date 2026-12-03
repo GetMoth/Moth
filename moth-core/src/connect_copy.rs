@@ -33,6 +33,45 @@ pub struct SteamDialogCopy {
     pub close_label: String,
     /// "Connect Steam", or "Replace key" once connected.
     pub submit_label: String,
+    /// The steps to get a key, in order.
+    pub guide: Vec<String>,
+    /// Steam's Steam Guard rule and the way round it. Empty while the profile route is off.
+    pub guard_note: String,
+    /// The profile-name form beside the key form; `None` while the profile route is off.
+    pub profile: Option<SteamProfileCopy>,
+}
+
+/// The profile-name form of the Steam dialog: no key and no sign-in, the public profile is read.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[cfg_attr(any(test, feature = "ts"), derive(ts_rs::TS), ts(export))]
+pub struct SteamProfileCopy {
+    pub title: String,
+    pub intro: String,
+    pub label: String,
+    pub placeholder: String,
+    pub find_link: String,
+    pub find_url: String,
+    pub submit_label: String,
+    pub close_label: String,
+    /// "Use a key instead", on the profile form.
+    pub use_key: String,
+    /// "Use a profile name instead", on the key form.
+    pub use_profile: String,
+}
+
+fn steam_profile_copy(lang: Lang) -> SteamProfileCopy {
+    SteamProfileCopy {
+        title: tr(lang, "Connect Steam"),
+        intro: tr(lang, "Moth reads your public Steam profile, with no sign-in and no key. Play time shows where your profile shares it."),
+        label: tr(lang, "Steam profile name or ID"),
+        placeholder: tr(lang, "Your profile name, or the number in its address"),
+        find_link: tr(lang, "Where do I find this?"),
+        find_url: crate::steam_public::FIND_ID_URL.into(),
+        submit_label: tr(lang, "Connect"),
+        close_label: tr(lang, "Cancel"),
+        use_key: tr(lang, "Use a key instead"),
+        use_profile: tr(lang, "Use a profile name instead"),
+    }
 }
 
 /// `masked_key` is `•••• 1234`; the key itself never gets here.
@@ -53,6 +92,19 @@ pub fn steam_dialog(lang: Lang, masked_key: Option<&str>, steam_id: Option<&str>
         saved,
         close_label: tr(lang, if connected { "Done" } else { "Cancel" }),
         submit_label: tr(lang, if connected { "Replace key" } else { "Connect Steam" }),
+        guide: vec![
+            tr(lang, "Open the key page above in your browser and sign in."),
+            tr(lang, "Type any domain name, for example localhost."),
+            tr(lang, "Agree to the terms and click Register."),
+            tr(lang, "Copy the key Steam shows you."),
+            tr(lang, "Paste it here."),
+        ],
+        guard_note: if crate::steam_openid::STEAM_PROFILE_SHIPPED {
+            tr(lang, "Steam only gives a key to accounts with Steam Guard on the phone. If it blocks you, use your profile name instead.")
+        } else {
+            String::new()
+        },
+        profile: crate::steam_openid::STEAM_PROFILE_SHIPPED.then(|| steam_profile_copy(lang)),
     }
 }
 
@@ -156,6 +208,30 @@ pub fn login_window_copy(lang: Lang, store: &str) -> LoginWindowCopy {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_steam_key_dialog_has_a_numbered_guide_and_the_steam_guard_line() {
+        let d = steam_dialog(Lang::English, None, None);
+        assert_eq!(
+            d.guide,
+            [
+                "Open the key page above in your browser and sign in.",
+                "Type any domain name, for example localhost.",
+                "Agree to the terms and click Register.",
+                "Copy the key Steam shows you.",
+                "Paste it here.",
+            ]
+        );
+        assert_eq!(d.guard_note, "Steam only gives a key to accounts with Steam Guard on the phone. If it blocks you, use your profile name instead.");
+    }
+
+    #[test]
+    fn the_steam_dialog_offers_the_profile_name_without_a_key_or_a_sign_in() {
+        let p = steam_dialog(Lang::English, None, None).profile.unwrap();
+        assert_eq!((p.label.as_str(), p.use_key.as_str(), p.use_profile.as_str()), ("Steam profile name or ID", "Use a key instead", "Use a profile name instead"));
+        assert_eq!((p.find_link.as_str(), p.find_url.as_str()), ("Where do I find this?", crate::steam_public::FIND_ID_URL));
+        assert!(p.intro.contains("no sign-in and no key") && !p.intro.to_lowercase().contains("all your"), "no claim that the hours are complete: {}", p.intro);
+    }
 
     #[test]
     fn the_steam_dialog_changes_wording_once_connected_and_shows_only_the_mask() {

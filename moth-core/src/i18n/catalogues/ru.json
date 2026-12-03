@@ -3842,5 +3842,13 @@
   "{} game has no length yet and isn't counted.": "{} игра пока без длительности, поэтому не учитывается.",
   "{} game in the queue has no length yet, so it isn't on the timeline. Type a length on its card, or add an IGDB key in Settings > Extra sources.": "{} игра в очереди пока без длительности, поэтому её нет на таймлайне. Введи длительность на её карточке или добавь ключ IGDB в Настройки > Extra sources.",
   "{} games have no length yet and aren't counted.|other": "{} игр пока без длительности, поэтому они не учитываются.",
-  "{} games in the queue have no length yet, so they aren't on the timeline. Type a length on each card, or add an IGDB key in Settings > Extra sources.|other": "{} игр в очереди пока без длительности, поэтому их нет на таймлайне. Введи длительность на каждой карточке или добавь ключ IGDB в Настройки > Extra sources."
+  "{} games in the queue have no length yet, so they aren't on the timeline. Type a length on each card, or add an IGDB key in Settings > Extra sources.|other": "{} игр в очереди пока без длительности, поэтому их нет на таймлайне. Введи длительность на каждой карточке или добавь ключ IGDB в Настройки > Extra sources.",
+  "Your library, and play time where your public profile shows it": "Ваша библиотека и время игры там, где его показывает ваш публичный профиль",
+  "Moth reads your public Steam profile, with no sign-in and no key. Play time shows where your profile shares it.": "Moth читает ваш публичный профиль Steam без входа и без ключа. Время игры показывается там, где его раскрывает ваш профиль.",
+  "Open the key page above in your browser and sign in.": "Откройте страницу ключа выше в браузере и войдите.",
+  "Type any domain name, for example localhost.": "Введите любое доменное имя, например localhost.",
+  "Agree to the terms and click Register.": "Примите условия и нажмите Register.",
+  "Copy the key Steam shows you.": "Скопируйте ключ, который покажет Steam.",
+  "Paste it here.": "Вставьте его сюда.",
+  "Steam only gives a key to accounts with Steam Guard on the phone. If it blocks you, use your profile name instead.": "Steam выдаёт ключ только аккаунтам с Steam Guard на телефоне. Если это вас останавливает, используйте вместо этого имя профиля."
 }

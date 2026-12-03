@@ -3442,5 +3442,13 @@
   "{} game has no length yet and isn't counted.": "{}개 게임은 아직 길이가 없어서 계산되지 않아요.",
   "{} game in the queue has no length yet, so it isn't on the timeline. Type a length on its card, or add an IGDB key in Settings > Extra sources.": "대기열의 {}개 게임은 아직 길이가 없어서 타임라인에 없어요. 카드에 길이를 입력하거나 설정 > Extra sources에서 IGDB 키를 추가하세요.",
   "{} games have no length yet and aren't counted.|other": "{}개 게임은 아직 길이가 없어서 계산되지 않아요.",
-  "{} games in the queue have no length yet, so they aren't on the timeline. Type a length on each card, or add an IGDB key in Settings > Extra sources.|other": "대기열의 {}개 게임은 아직 길이가 없어서 타임라인에 없어요. 각 카드에 길이를 입력하거나 설정 > Extra sources에서 IGDB 키를 추가하세요."
+  "{} games in the queue have no length yet, so they aren't on the timeline. Type a length on each card, or add an IGDB key in Settings > Extra sources.|other": "대기열의 {}개 게임은 아직 길이가 없어서 타임라인에 없어요. 각 카드에 길이를 입력하거나 설정 > Extra sources에서 IGDB 키를 추가하세요.",
+  "Your library, and play time where your public profile shows it": "라이브러리와, 공개 프로필에 표시된 플레이 시간",
+  "Moth reads your public Steam profile, with no sign-in and no key. Play time shows where your profile shares it.": "Moth는 로그인이나 키 없이 공개 Steam 프로필을 읽습니다. 플레이 시간은 프로필이 공유하는 곳에만 표시됩니다.",
+  "Open the key page above in your browser and sign in.": "위의 키 페이지를 브라우저에서 열고 로그인하세요.",
+  "Type any domain name, for example localhost.": "도메인 이름을 아무거나 입력하세요. 예: localhost.",
+  "Agree to the terms and click Register.": "약관에 동의하고 Register를 누르세요.",
+  "Copy the key Steam shows you.": "Steam이 보여 주는 키를 복사하세요.",
+  "Paste it here.": "여기에 붙여 넣으세요.",
+  "Steam only gives a key to accounts with Steam Guard on the phone. If it blocks you, use your profile name instead.": "Steam은 휴대폰에 Steam Guard가 있는 계정에만 키를 줍니다. 막히면 대신 프로필 이름을 사용하세요."
 }

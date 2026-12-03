@@ -3504,5 +3504,13 @@
   "{} game has no length yet and isn't counted.": "{} játéknak még nincs hossza, ezért nem számít bele.",
   "{} game in the queue has no length yet, so it isn't on the timeline. Type a length on its card, or add an IGDB key in Settings > Extra sources.": "{} játéknak a sorban még nincs hossza, ezért nincs az idővonalon. Írj be hosszt a kártyájára, vagy adj hozzá IGDB-kulcsot itt: Beállítások > Extra sources.",
   "{} games have no length yet and aren't counted.|other": "{} játéknak nincs még hossza, ezért nem számítanak bele.",
-  "{} games in the queue have no length yet, so they aren't on the timeline. Type a length on each card, or add an IGDB key in Settings > Extra sources.|other": "{} sorban lévő játéknak még nincs hossza, ezért nincsenek az idővonalon. Írj be hosszt minden kártyán, vagy adj hozzá IGDB-kulcsot itt: Beállítások > Extra sources."
+  "{} games in the queue have no length yet, so they aren't on the timeline. Type a length on each card, or add an IGDB key in Settings > Extra sources.|other": "{} sorban lévő játéknak még nincs hossza, ezért nincsenek az idővonalon. Írj be hosszt minden kártyán, vagy adj hozzá IGDB-kulcsot itt: Beállítások > Extra sources.",
+  "Your library, and play time where your public profile shows it": "A könyvtárad, és a játékidő ott, ahol a nyilvános profilod mutatja",
+  "Moth reads your public Steam profile, with no sign-in and no key. Play time shows where your profile shares it.": "A Moth beolvassa a nyilvános Steam-profilodat, bejelentkezés és kulcs nélkül. A játékidő ott jelenik meg, ahol a profilod megosztja.",
+  "Open the key page above in your browser and sign in.": "Nyisd meg a fenti kulcsoldalt a böngészőben, és jelentkezz be.",
+  "Type any domain name, for example localhost.": "Írj be tetszőleges domainnevet, például localhost.",
+  "Agree to the terms and click Register.": "Fogadd el a feltételeket, és kattints a Register gombra.",
+  "Copy the key Steam shows you.": "Másold ki a kulcsot, amelyet a Steam mutat.",
+  "Paste it here.": "Illeszd be ide.",
+  "Steam only gives a key to accounts with Steam Guard on the phone. If it blocks you, use your profile name instead.": "A Steam csak a telefonon Steam Guardot használó fiókoknak ad kulcsot. Ha ez megállít, használd inkább a profilneved."
 }

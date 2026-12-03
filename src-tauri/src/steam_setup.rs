@@ -59,15 +59,15 @@ pub fn public_steam_id(data_dir: &Path) -> Option<String> {
 }
 
 /// The SteamID of a Steam connected without a key, counted only while this build connects Steam that way
-/// (`moth_core::steam_openid::STEAM_WINDOW_SHIPPED`). With it off such a Steam is not a connection (`needs_key`).
+/// (`moth_core::steam_openid::STEAM_PROFILE_SHIPPED`). With it off such a Steam is not a connection (`needs_key`).
 pub fn keyless_steam_id(data_dir: &Path) -> Option<String> {
-    moth_core::steam_openid::STEAM_WINDOW_SHIPPED.then(|| public_steam_id(data_dir)).flatten()
+    moth_core::steam_openid::STEAM_PROFILE_SHIPPED.then(|| public_steam_id(data_dir)).flatten()
 }
 
 /// Steam was linked by the Steam window or a profile name and has no key, in a build where the key is the only way to
 /// connect it. It reads as needing a key, not as a failure; the link and the games stay, and saving a key connects it.
 pub fn needs_key(repo_root: &Path, data_dir: &Path) -> bool {
-    !moth_core::steam_openid::STEAM_WINDOW_SHIPPED && public_steam_id(data_dir).is_some() && steam_key(repo_root, data_dir).is_none()
+    !moth_core::steam_openid::STEAM_PROFILE_SHIPPED && public_steam_id(data_dir).is_some() && steam_key(repo_root, data_dir).is_none()
 }
 
 pub fn public_steam_name(data_dir: &Path) -> Option<String> {

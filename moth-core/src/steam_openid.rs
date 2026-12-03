@@ -4,11 +4,14 @@
 
 use url::{Host, Url};
 
-/// Whether this build connects Steam without a key: the Steam window (Steam's own sign-in page, which offers "Sign in
-/// with QR" too) and the profile-name lookup. Off since 2026-11-25 (src-tauri/README.md "Steam sign-in"): the Web API key
-/// is the only way to connect Steam, no window opens, Steam is never asked to confirm a sign-in, and a Steam linked
-/// without a key reads as needing one.
+/// Whether this build opens the Steam window (Steam's own sign-in page, which offers "Sign in with QR" too). Off since
+/// 2026-11-25 (src-tauri/README.md "Steam sign-in"): no window opens and Steam is never asked to confirm a sign-in.
 pub const STEAM_WINDOW_SHIPPED: bool = false;
+
+/// Whether this build connects Steam by profile name, SteamID or profile address, with no key and no sign-in: the public
+/// profile is read and nothing else. Back on since 2026-12-03 (src-tauri/README.md "Steam sign-in"); a Steam linked this
+/// way counts as connected and is read from its public profile.
+pub const STEAM_PROFILE_SHIPPED: bool = true;
 
 pub const ENDPOINT: &str = "https://steamcommunity.com/openid/login";
 const NS: &str = "http://specs.openid.net/auth/2.0";
@@ -216,6 +219,7 @@ mod tests {
     #[test]
     fn the_steam_window_is_off_so_the_key_is_the_only_way_to_connect_steam() {
         const { assert!(!STEAM_WINDOW_SHIPPED, "turning the Steam window back on is a deliberate decision (src-tauri/README.md)") };
+        const { assert!(STEAM_PROFILE_SHIPPED, "the profile-name route is on by Nenad's decision of 2026-12-03 (src-tauri/README.md)") };
         const { assert!(!crate::steam_qr::STEAM_QR_SHIPPED) };
     }
 

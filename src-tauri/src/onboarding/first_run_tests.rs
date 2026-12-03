@@ -252,22 +252,21 @@ fn public_steam(t: &Tree, conn: &Connection) {
 }
 
 #[test]
-fn a_steam_connected_by_profile_without_a_key_reads_as_needing_one_until_a_key_is_saved() {
-    const { assert!(!moth_core::steam_openid::STEAM_WINDOW_SHIPPED) };
+fn a_steam_connected_by_profile_without_a_key_counts_as_connected_and_a_key_still_works() {
+    const { assert!(moth_core::steam_openid::STEAM_PROFILE_SHIPPED && !moth_core::steam_openid::STEAM_WINDOW_SHIPPED) };
     let t = Tree::new();
     let conn = t.conn();
     public_steam(&t, &conn);
-    crate::sync_state::record_error(&conn, "steam", "Steam answered with an error").unwrap();
     assert!(crate::steam_setup::steam_key(&t.repo(), &t.data()).is_none());
     let c = crate::settings::connections(&t.repo(), &t.data());
-    assert!(!c.steam && c.steam_needs_key, "not a connection while the key is the only way");
+    assert!(c.steam && !c.steam_needs_key, "a connection with no key");
     let sources = build_sources(&conn, &t.data(), &t.repo(), None, &NoNearby).unwrap();
     let steam = sources.sources.iter().find(|s| s.id == "steam").unwrap();
-    assert!(!steam.connected && steam.last_error.is_none() && !steam.private_games, "not connected, and no failure from before");
-    assert_eq!(crate::repo::linked_steam_id(&conn).unwrap().as_deref(), Some("76561198000000000"), "the link stays, so the key dialog has the SteamID");
+    assert!(steam.connected, "the tile reads connected");
+    assert_eq!(crate::repo::linked_steam_id(&conn).unwrap().as_deref(), Some("76561198000000000"));
     t.connect_steam();
     let c = crate::settings::connections(&t.repo(), &t.data());
-    assert!(c.steam && !c.steam_needs_key, "with a key it works");
+    assert!(c.steam && !c.steam_needs_key, "with a key it still works");
     crate::steam_setup::disconnect(&t.repo(), &t.data(), &conn).unwrap();
     let c = crate::settings::connections(&t.repo(), &t.data());
     assert!(!c.steam && !c.steam_needs_key);

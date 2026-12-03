@@ -28,8 +28,8 @@ pub struct SyncEnv<'a> {
     pub net: &'a SteamNet,
     pub connectors: &'a ConnectorNet,
     pub gate: &'a Gate,
-    /// A Steam linked without a key is read from its public profile: `moth_core::steam_openid::STEAM_WINDOW_SHIPPED`
-    /// in the app, so off, and such a Steam is not read at all (it needs a key).
+    /// A Steam linked without a key is read from its public profile: `moth_core::steam_openid::STEAM_PROFILE_SHIPPED`
+    /// in the app; with it off such a Steam is not read at all (it needs a key).
     pub keyless_steam: bool,
 }
 
@@ -681,7 +681,7 @@ async fn start(app: tauri::AppHandle, state: &AppState, control: &SyncControl, w
         let _guard = guard;
         let _work = work;
         let (net, connectors) = (SteamNet::default(), ConnectorNet::default());
-        let env = SyncEnv { repo_root: &repo_root, data_dir: &data_dir, net: &net, connectors: &connectors, gate: &gate, keyless_steam: moth_core::steam_openid::STEAM_WINDOW_SHIPPED };
+        let env = SyncEnv { repo_root: &repo_root, data_dir: &data_dir, net: &net, connectors: &connectors, gate: &gate, keyless_steam: moth_core::steam_openid::STEAM_PROFILE_SHIPPED };
         run(&env, scope, &|p| {
             let _ = emitter.emit(crate::events::SYNC_PROGRESS, p);
         })

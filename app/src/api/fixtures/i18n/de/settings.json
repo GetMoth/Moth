@@ -117,7 +117,7 @@
           "label": "Auf dem neuesten Stand",
           "tone": "good"
         },
-        "connect_flow": "steam_keys",
+        "connect_flow": "steam_profile",
         "code_dialog": null,
         "login_window": null,
         "actions": [
@@ -149,7 +149,7 @@
         "account": null,
         "key_field": {
           "label": "Steam-Web-API-Schlüssel",
-          "tag": "",
+          "tag": "Optional",
           "placeholder": "Schlüssel einfügen",
           "save_label": "Schlüssel speichern",
           "hint": "Liefert genaue Spielzeit und Erfolge. Im Schlüsselbund gespeichert, nie synchronisiert.",

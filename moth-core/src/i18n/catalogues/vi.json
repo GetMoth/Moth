@@ -3439,5 +3439,13 @@
   "{} game has no length yet and isn't counted.": "{} game chưa có thời lượng nên không được tính.",
   "{} game in the queue has no length yet, so it isn't on the timeline. Type a length on its card, or add an IGDB key in Settings > Extra sources.": "{} game trong hàng đợi chưa có thời lượng nên chưa có trên dòng thời gian. Nhập thời lượng trên thẻ của game, hoặc thêm khóa IGDB trong Cài đặt > Extra sources.",
   "{} games have no length yet and aren't counted.|other": "{} game chưa có thời lượng nên không được tính.",
-  "{} games in the queue have no length yet, so they aren't on the timeline. Type a length on each card, or add an IGDB key in Settings > Extra sources.|other": "{} game trong hàng đợi chưa có thời lượng nên chưa có trên dòng thời gian. Nhập thời lượng trên từng thẻ, hoặc thêm khóa IGDB trong Cài đặt > Extra sources."
+  "{} games in the queue have no length yet, so they aren't on the timeline. Type a length on each card, or add an IGDB key in Settings > Extra sources.|other": "{} game trong hàng đợi chưa có thời lượng nên chưa có trên dòng thời gian. Nhập thời lượng trên từng thẻ, hoặc thêm khóa IGDB trong Cài đặt > Extra sources.",
+  "Your library, and play time where your public profile shows it": "Thư viện của bạn, và thời gian chơi ở nơi hồ sơ công khai của bạn hiển thị",
+  "Moth reads your public Steam profile, with no sign-in and no key. Play time shows where your profile shares it.": "Moth đọc hồ sơ Steam công khai của bạn, không cần đăng nhập và không cần khóa. Thời gian chơi hiện ở nơi hồ sơ của bạn chia sẻ.",
+  "Open the key page above in your browser and sign in.": "Mở trang khóa ở trên trong trình duyệt và đăng nhập.",
+  "Type any domain name, for example localhost.": "Nhập một tên miền bất kỳ, ví dụ localhost.",
+  "Agree to the terms and click Register.": "Đồng ý với điều khoản rồi nhấp Register.",
+  "Copy the key Steam shows you.": "Sao chép khóa mà Steam hiển thị.",
+  "Paste it here.": "Dán vào đây.",
+  "Steam only gives a key to accounts with Steam Guard on the phone. If it blocks you, use your profile name instead.": "Steam chỉ cấp khóa cho tài khoản có Steam Guard trên điện thoại. Nếu bị chặn, hãy dùng tên hồ sơ của bạn."
 }

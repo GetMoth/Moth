@@ -117,7 +117,7 @@
           "label": "Актуально",
           "tone": "good"
         },
-        "connect_flow": "steam_keys",
+        "connect_flow": "steam_profile",
         "code_dialog": null,
         "login_window": null,
         "actions": [
@@ -149,7 +149,7 @@
         "account": null,
         "key_field": {
           "label": "Ключ Steam Web API",
-          "tag": "",
+          "tag": "Необязательно",
           "placeholder": "Вставь свой ключ",
           "save_label": "Сохранить ключ",
           "hint": "Добавляет точное игровое время и достижения. Хранится в связке ключей, никогда не синхронизируется.",

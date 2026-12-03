@@ -104,10 +104,12 @@ pub struct SteamFallback {
     pub use_window: String,
     pub placeholder: String,
     /// Connect starts with the QR code (`steam_qr::STEAM_QR_SHIPPED`); otherwise with the Steam window when `window`,
-    /// else with the key dialog.
+    /// else with the profile name when `profile`, else with the key dialog.
     pub qr: bool,
     /// The Steam window is offered (`steam_openid::STEAM_WINDOW_SHIPPED`). Off: the key is the only way to connect Steam.
     pub window: bool,
+    /// Connect starts with the profile name (`steam_openid::STEAM_PROFILE_SHIPPED`), the key the other way. No sign-in.
+    pub profile: bool,
     /// "Use a key instead", beside the QR code or the Steam window.
     pub use_key: String,
     /// Why Moth does not sign in to Steam, shown on the Steam tile while the QR sign-in is off.
@@ -216,7 +218,7 @@ fn found(lang: Lang, games: u32) -> String {
 /// The Steam tile reads the public profile while a Steam can connect without a key (the Steam window), else the key.
 fn meta(id: &str) -> (&'static str, bool, &'static str) {
     match id {
-        "steam" if crate::steam_openid::STEAM_WINDOW_SHIPPED => ("Steam", false, "Your library and play time, from your public profile"),
+        "steam" if crate::steam_openid::STEAM_PROFILE_SHIPPED => ("Steam", false, "Your library, and play time where your public profile shows it"),
         "steam" => ("Steam", false, "Your library and play time, read with a Steam Web API key"),
         "epic" => ("Epic", true, "Your library, and play time when Epic provides it"),
         "gog" => ("GOG", true, "Your library, and play time when GOG provides it"),
@@ -326,6 +328,7 @@ pub fn stores_screen(lang: Lang, input: &SourcesIn) -> StoresScreen {
             placeholder: tr(lang, "Your profile name, or the number in its address"),
             qr: crate::steam_qr::STEAM_QR_SHIPPED,
             window: crate::steam_openid::STEAM_WINDOW_SHIPPED,
+            profile: crate::steam_openid::STEAM_PROFILE_SHIPPED,
             use_key: tr(lang, "Use a key instead"),
             warning: crate::steam_qr::connect_warning(lang),
         },
@@ -421,7 +424,7 @@ mod tests {
         assert_eq!(s.sub, "Connect any, or none. You can add more later in Settings.");
         let ids: Vec<&str> = s.tiles.iter().map(|t| t.id.as_str()).collect();
         assert_eq!(ids, ["steam", "epic", "gog"]);
-        assert_eq!(s.tiles[0].reads, "Your library and play time, read with a Steam Web API key");
+        assert_eq!(s.tiles[0].reads, "Your library, and play time where your public profile shows it");
         assert_eq!(s.tiles[1].reads, "Your library, and play time when Epic provides it");
         assert_eq!(s.tiles[2].reads, "Your library, and play time when GOG provides it");
         assert_eq!(s.local_line, "Your library stays on this device.");
@@ -484,7 +487,7 @@ mod tests {
         assert_eq!(s.steam_fallback.find_link, "Where do I find this?");
         assert_eq!(s.steam_fallback.waiting, "Waiting for the Steam window");
         assert_eq!(s.steam_fallback.use_name, "Use a profile name instead");
-        assert!(!s.steam_fallback.qr && !s.steam_fallback.window, "Connect opens the key dialog: no QR code, no Steam window");
+        assert!(!s.steam_fallback.qr && !s.steam_fallback.window && s.steam_fallback.profile, "Connect opens the profile name, the key the other way: no QR code, no Steam window");
         assert_eq!(s.steam_fallback.use_key, "Use a key instead");
         assert_eq!(s.steam_fallback.warning.as_deref(), Some("Moth doesn't sign in to your Steam account. Steam's security can treat third-party sign-ins as a stolen session."));
         let private = SourceIn { id: "steam".into(), connected: true, private_games: true, ..SourceIn::default() };

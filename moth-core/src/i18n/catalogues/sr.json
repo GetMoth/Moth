@@ -3842,5 +3842,13 @@
   "{} game has no length yet and isn't counted.": "{} igra još nema trajanje i ne računa se.",
   "{} game in the queue has no length yet, so it isn't on the timeline. Type a length on its card, or add an IGDB key in Settings > Extra sources.": "{} igra u redu još nema trajanje, pa nije na vremenskoj liniji. Upiši trajanje na njenoj kartici ili dodaj IGDB ključ u Podešavanja > Extra sources.",
   "{} games have no length yet and aren't counted.|other": "{} igara još nema trajanje i ne računaju se.",
-  "{} games in the queue have no length yet, so they aren't on the timeline. Type a length on each card, or add an IGDB key in Settings > Extra sources.|other": "{} igara u redu još nema trajanje, pa nisu na vremenskoj liniji. Upiši trajanje na svakoj kartici ili dodaj IGDB ključ u Podešavanja > Extra sources."
+  "{} games in the queue have no length yet, so they aren't on the timeline. Type a length on each card, or add an IGDB key in Settings > Extra sources.|other": "{} igara u redu još nema trajanje, pa nisu na vremenskoj liniji. Upiši trajanje na svakoj kartici ili dodaj IGDB ključ u Podešavanja > Extra sources.",
+  "Your library, and play time where your public profile shows it": "Tvoja biblioteka, i vreme igranja tamo gde ga prikazuje tvoj javni profil",
+  "Moth reads your public Steam profile, with no sign-in and no key. Play time shows where your profile shares it.": "Moth čita tvoj javni Steam profil, bez prijave i bez ključa. Vreme igranja se prikazuje tamo gde ga tvoj profil deli.",
+  "Open the key page above in your browser and sign in.": "Otvori stranicu sa ključem iznad u pregledaču i prijavi se.",
+  "Type any domain name, for example localhost.": "Upiši bilo koji naziv domena, na primer localhost.",
+  "Agree to the terms and click Register.": "Prihvati uslove i klikni na Register.",
+  "Copy the key Steam shows you.": "Kopiraj ključ koji Steam prikaže.",
+  "Paste it here.": "Nalepi ga ovde.",
+  "Steam only gives a key to accounts with Steam Guard on the phone. If it blocks you, use your profile name instead.": "Steam daje ključ samo nalozima koji imaju Steam Guard na telefonu. Ako te blokira, umesto toga koristi ime profila."
 }

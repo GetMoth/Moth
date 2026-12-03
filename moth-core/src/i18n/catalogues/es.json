@@ -3568,5 +3568,13 @@
   "{} game has no length yet and isn't counted.": "{} juego aún no tiene duración y no se cuenta.",
   "{} game in the queue has no length yet, so it isn't on the timeline. Type a length on its card, or add an IGDB key in Settings > Extra sources.": "{} juego de la cola aún no tiene duración, así que no aparece en la línea de tiempo. Escribe una duración en su ficha o añade una clave de IGDB en Ajustes > Extra sources.",
   "{} games have no length yet and aren't counted.|other": "{} juegos aún no tienen duración y no se cuentan.",
-  "{} games in the queue have no length yet, so they aren't on the timeline. Type a length on each card, or add an IGDB key in Settings > Extra sources.|other": "{} juegos de la cola aún no tienen duración, así que no aparecen en la línea de tiempo. Escribe una duración en cada ficha o añade una clave de IGDB en Ajustes > Extra sources."
+  "{} games in the queue have no length yet, so they aren't on the timeline. Type a length on each card, or add an IGDB key in Settings > Extra sources.|other": "{} juegos de la cola aún no tienen duración, así que no aparecen en la línea de tiempo. Escribe una duración en cada ficha o añade una clave de IGDB en Ajustes > Extra sources.",
+  "Your library, and play time where your public profile shows it": "Tu biblioteca, y el tiempo de juego donde tu perfil público lo muestra",
+  "Moth reads your public Steam profile, with no sign-in and no key. Play time shows where your profile shares it.": "Moth lee tu perfil público de Steam, sin iniciar sesión y sin clave. El tiempo de juego aparece donde tu perfil lo comparte.",
+  "Open the key page above in your browser and sign in.": "Abre en el navegador la página de la clave que ves arriba e inicia sesión.",
+  "Type any domain name, for example localhost.": "Escribe cualquier nombre de dominio, por ejemplo localhost.",
+  "Agree to the terms and click Register.": "Acepta las condiciones y pulsa Register.",
+  "Copy the key Steam shows you.": "Copia la clave que te muestra Steam.",
+  "Paste it here.": "Pégala aquí.",
+  "Steam only gives a key to accounts with Steam Guard on the phone. If it blocks you, use your profile name instead.": "Steam solo da una clave a las cuentas con Steam Guard en el móvil. Si te lo impide, usa el nombre de tu perfil."
 }

@@ -2330,5 +2330,13 @@
   "{} game has no length yet and isn't counted.": "{}本はまだ長さがないため、数えられません。",
   "{} game in the queue has no length yet, so it isn't on the timeline. Type a length on its card, or add an IGDB key in Settings > Extra sources.": "キューにある{}本は、まだ長さがないためタイムラインに表示されません。カードに長さを入力するか、設定 > Extra sourcesでIGDBキーを追加してください。",
   "{} games have no length yet and aren't counted.|other": "{}本はまだ長さがないため、数えられません。",
-  "{} games in the queue have no length yet, so they aren't on the timeline. Type a length on each card, or add an IGDB key in Settings > Extra sources.|other": "キューにある{}本は、まだ長さがないためタイムラインに表示されません。各カードに長さを入力するか、設定 > Extra sourcesでIGDBキーを追加してください。"
+  "{} games in the queue have no length yet, so they aren't on the timeline. Type a length on each card, or add an IGDB key in Settings > Extra sources.|other": "キューにある{}本は、まだ長さがないためタイムラインに表示されません。各カードに長さを入力するか、設定 > Extra sourcesでIGDBキーを追加してください。",
+  "Your library, and play time where your public profile shows it": "ライブラリと、公開プロフィールに表示されているプレイ時間",
+  "Moth reads your public Steam profile, with no sign-in and no key. Play time shows where your profile shares it.": "Moth はサインインもキーも使わず、公開されている Steam プロフィールを読み取ります。プレイ時間は、プロフィールが公開している分だけ表示されます。",
+  "Open the key page above in your browser and sign in.": "上のキーのページをブラウザーで開き、サインインします。",
+  "Type any domain name, for example localhost.": "ドメイン名を何か入力します。たとえば localhost です。",
+  "Agree to the terms and click Register.": "規約に同意して Register をクリックします。",
+  "Copy the key Steam shows you.": "Steam が表示したキーをコピーします。",
+  "Paste it here.": "ここに貼り付けます。",
+  "Steam only gives a key to accounts with Steam Guard on the phone. If it blocks you, use your profile name instead.": "Steam がキーを発行するのは、スマートフォンで Steam Guard を使っているアカウントだけです。ブロックされた場合は、代わりにプロフィール名を使ってください。"
 }

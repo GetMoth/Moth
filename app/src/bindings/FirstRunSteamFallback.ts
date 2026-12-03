@@ -3,13 +3,17 @@
 export type FirstRunSteamFallback = { waiting: string, cancel: string, use_name: string, label: string, find_link: string, find_url: string, connect: string, use_window: string, placeholder: string, 
 /**
  * Connect starts with the QR code (`steam_qr::STEAM_QR_SHIPPED`); otherwise with the Steam window when `window`,
- * else with the key dialog.
+ * else with the profile name when `profile`, else with the key dialog.
  */
 qr: boolean, 
 /**
  * The Steam window is offered (`steam_openid::STEAM_WINDOW_SHIPPED`). Off: the key is the only way to connect Steam.
  */
 window: boolean, 
+/**
+ * Connect starts with the profile name (`steam_openid::STEAM_PROFILE_SHIPPED`), the key the other way. No sign-in.
+ */
+profile: boolean, 
 /**
  * "Use a key instead", beside the QR code or the Steam window.
  */

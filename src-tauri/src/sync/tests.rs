@@ -55,12 +55,12 @@ fn net(base: &str) -> SteamNet {
     SteamNet { base: base.into(), community: base.into(), delay: Duration::ZERO, timeout: Duration::from_secs(5) }
 }
 
-/// A sync as this build runs it: a Steam linked without a key is not read (`STEAM_WINDOW_SHIPPED` is off).
+/// A sync as this build runs it: a Steam linked without a key is read from its public profile (`STEAM_PROFILE_SHIPPED`).
 pub(super) fn sync(w: &World, base: &str, gate: &Gate, scope: Option<Store>, on: &dyn Fn(SyncProgress)) -> Result<SyncSummary, String> {
-    sync_with(w, base, gate, scope, on, moth_core::steam_openid::STEAM_WINDOW_SHIPPED)
+    sync_with(w, base, gate, scope, on, moth_core::steam_openid::STEAM_PROFILE_SHIPPED)
 }
 
-/// A sync as it runs with the Steam window on: a Steam linked without a key is read from its public profile.
+/// A sync with the profile route forced on, whatever the build says.
 fn sync_keyless(w: &World, base: &str, gate: &Gate, scope: Option<Store>, on: &dyn Fn(SyncProgress)) -> Result<SyncSummary, String> {
     sync_with(w, base, gate, scope, on, true)
 }
@@ -281,8 +281,7 @@ fn a_steam_connected_without_a_key_reads_its_library_from_the_public_profile() {
 }
 
 #[test]
-fn with_the_steam_window_off_a_steam_linked_without_a_key_is_not_read_and_needs_a_key() {
-    const { assert!(!moth_core::steam_openid::STEAM_WINDOW_SHIPPED) };
+fn with_the_profile_route_off_a_steam_linked_without_a_key_is_not_read() {
     let w = world();
     keyless(&w);
     {
@@ -291,12 +290,13 @@ fn with_the_steam_window_off_a_steam_linked_without_a_key_is_not_read_and_needs_
         repo::replace_owned_games(&conn, STEAM_ID, &kept).unwrap();
     }
     let stub = serve(|_| (200, "<gamesList><games><game><appID>20</appID><name>Twenty</name></game></games></gamesList>".to_string()));
-    assert_eq!(sync(&w, &stub.base, &Gate::default(), Some(Store::Steam), &|_| {}).unwrap_err(), "Steam isn't connected yet.");
-    let _ = sync(&w, &stub.base, &Gate::default(), None, &|_| {});
+    assert_eq!(sync_with(&w, &stub.base, &Gate::default(), Some(Store::Steam), &|_| {}, false).unwrap_err(), "Steam isn't connected yet.");
+    let _ = sync_with(&w, &stub.base, &Gate::default(), None, &|_| {}, false);
     assert!(stub.requests().iter().all(|r| !r.contains("/profiles/") && !r.contains("/id/")), "the public profile is not read: {:?}", stub.requests());
     assert_eq!(owned(&w), ["10"], "the games stay");
     assert!(sync_state(&w).get("steam").is_none_or(|s| s.last_error.is_none() && s.last_sync_at.is_none()), "nothing is recorded for a Steam that was not read");
-    assert!(!crate::settings::connections(&w.repo, &w.data).steam && crate::settings::connections(&w.repo, &w.data).steam_needs_key);
+    let linked = crate::settings::connections(&w.repo, &w.data);
+    assert!(linked.steam && !linked.steam_needs_key, "this build counts a Steam linked by profile as connected");
     crate::secrets::save(&crate::steam_setup::key_path(&w.data), KEY.as_bytes()).unwrap();
     let with_key = crate::settings::connections(&w.repo, &w.data);
     assert!(with_key.steam && !with_key.steam_needs_key, "saving the key connects it again");

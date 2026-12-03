@@ -3508,5 +3508,13 @@
   "{} game has no length yet and isn't counted.": "{} Spiel hat noch keine Länge und wird nicht mitgezählt.",
   "{} game in the queue has no length yet, so it isn't on the timeline. Type a length on its card, or add an IGDB key in Settings > Extra sources.": "{} Spiel in der Warteschlange hat noch keine Länge und steht daher nicht auf der Zeitleiste. Tippe eine Länge auf seiner Karte ein oder trage in Einstellungen > Extra sources einen IGDB-Schlüssel ein.",
   "{} games have no length yet and aren't counted.|other": "{} Spiele haben noch keine Länge und werden nicht mitgezählt.",
-  "{} games in the queue have no length yet, so they aren't on the timeline. Type a length on each card, or add an IGDB key in Settings > Extra sources.|other": "{} Spiele in der Warteschlange haben noch keine Länge und stehen daher nicht auf der Zeitleiste. Tippe auf jeder Karte eine Länge ein oder trage in Einstellungen > Extra sources einen IGDB-Schlüssel ein."
+  "{} games in the queue have no length yet, so they aren't on the timeline. Type a length on each card, or add an IGDB key in Settings > Extra sources.|other": "{} Spiele in der Warteschlange haben noch keine Länge und stehen daher nicht auf der Zeitleiste. Tippe auf jeder Karte eine Länge ein oder trage in Einstellungen > Extra sources einen IGDB-Schlüssel ein.",
+  "Your library, and play time where your public profile shows it": "Deine Bibliothek, und Spielzeit dort, wo dein öffentliches Profil sie zeigt",
+  "Moth reads your public Steam profile, with no sign-in and no key. Play time shows where your profile shares it.": "Moth liest dein öffentliches Steam-Profil, ohne Anmeldung und ohne Schlüssel. Spielzeit erscheint dort, wo dein Profil sie teilt.",
+  "Open the key page above in your browser and sign in.": "Öffne die Schlüsselseite oben in deinem Browser und melde dich an.",
+  "Type any domain name, for example localhost.": "Gib einen beliebigen Domainnamen ein, zum Beispiel localhost.",
+  "Agree to the terms and click Register.": "Stimme den Bedingungen zu und klicke auf Register.",
+  "Copy the key Steam shows you.": "Kopiere den Schlüssel, den Steam dir zeigt.",
+  "Paste it here.": "Füge ihn hier ein.",
+  "Steam only gives a key to accounts with Steam Guard on the phone. If it blocks you, use your profile name instead.": "Steam gibt nur Konten mit Steam Guard auf dem Handy einen Schlüssel. Wenn dich das ausbremst, nimm stattdessen deinen Profilnamen."
 }

@@ -34,15 +34,17 @@ describe("fixture first run", () => {
     expect((await other.getFirstRunView()).sources.tiles.map((t) => t.id)).toEqual(["itch", "xbox", "playstation", "nintendo"]);
   });
 
-  it("connects Steam with a key and refuses the Steam window, the QR code and a profile name, as the app does", async () => {
+  it("connects Steam with a profile name or a key and refuses the Steam window and the QR code, as the app does", async () => {
     const api = withScene("sources_idle");
     await expect(api.steamLoginStart()).rejects.toThrow("Moth doesn't sign in to your Steam account.");
     await expect(api.steamQrStart()).rejects.toThrow("Moth doesn't sign in to your Steam account.");
-    await expect(api.steamConnectProfile("mira")).rejects.toThrow("Moth reads your library with a Steam Web API key");
     await expect(api.steamLoginCancel()).resolves.toBeUndefined();
     expect((await api.getFirstRunView()).stores.tiles.find((t) => t.id === "steam")?.state).toBe("not_connected");
-    await api.setSteamCredentials("0123456789ABCDEF0123456789ABCDEF", "76561198000000000");
+    await expect(api.steamConnectProfile("mira")).resolves.toMatchObject({ store: "steam", ok: true });
     expect((await api.getFirstRunView()).stores.tiles.find((t) => t.id === "steam")?.state).toBe("connected");
+    const keyed = withScene("sources_idle");
+    await keyed.setSteamCredentials("0123456789ABCDEF0123456789ABCDEF", "76561198000000000");
+    expect((await keyed.getFirstRunView()).stores.tiles.find((t) => t.id === "steam")?.state).toBe("connected");
   });
 
   it("round-trips the resume step and refuses out-of-range input", async () => {

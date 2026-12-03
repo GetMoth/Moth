@@ -3442,5 +3442,13 @@
   "{} game has no length yet and isn't counted.": "{} oyunun süresi henüz yok ve sayılmıyor.",
   "{} game in the queue has no length yet, so it isn't on the timeline. Type a length on its card, or add an IGDB key in Settings > Extra sources.": "Kuyruktaki {} oyunun süresi henüz yok, bu yüzden zaman çizelgesinde değil. Kartına süre yaz ya da Ayarlar > Extra sources bölümünden bir IGDB anahtarı ekle.",
   "{} games have no length yet and aren't counted.|other": "{} oyunun süresi henüz yok ve sayılmıyor.",
-  "{} games in the queue have no length yet, so they aren't on the timeline. Type a length on each card, or add an IGDB key in Settings > Extra sources.|other": "Kuyruktaki {} oyunun süresi henüz yok, bu yüzden zaman çizelgesinde yok. Her kartına süre yaz ya da Ayarlar > Extra sources bölümünden bir IGDB anahtarı ekle."
+  "{} games in the queue have no length yet, so they aren't on the timeline. Type a length on each card, or add an IGDB key in Settings > Extra sources.|other": "Kuyruktaki {} oyunun süresi henüz yok, bu yüzden zaman çizelgesinde yok. Her kartına süre yaz ya da Ayarlar > Extra sources bölümünden bir IGDB anahtarı ekle.",
+  "Your library, and play time where your public profile shows it": "Kütüphaneniz ve herkese açık profilinizin gösterdiği yerde oynama süresi",
+  "Moth reads your public Steam profile, with no sign-in and no key. Play time shows where your profile shares it.": "Moth, herkese açık Steam profilinizi oturum açmadan ve anahtar olmadan okur. Oynama süresi, profilinizin paylaştığı yerlerde görünür.",
+  "Open the key page above in your browser and sign in.": "Yukarıdaki anahtar sayfasını tarayıcıda açın ve oturum açın.",
+  "Type any domain name, for example localhost.": "İstediğiniz bir alan adı yazın, örneğin localhost.",
+  "Agree to the terms and click Register.": "Koşulları kabul edin ve Register'a tıklayın.",
+  "Copy the key Steam shows you.": "Steam'in gösterdiği anahtarı kopyalayın.",
+  "Paste it here.": "Buraya yapıştırın.",
+  "Steam only gives a key to accounts with Steam Guard on the phone. If it blocks you, use your profile name instead.": "Steam yalnızca telefonda Steam Guard olan hesaplara anahtar verir. Bu sizi engellerse bunun yerine profil adınızı kullanın."
 }

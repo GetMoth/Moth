@@ -5,7 +5,8 @@
 //! profile-name fallback shares the final step. See src-tauri/README.md "Steam sign-in".
 //!
 //! Off while `moth_core::steam_openid::STEAM_WINDOW_SHIPPED` is false: `steam_login_start` refuses without opening a
-//! window, `steam_connect_profile` refuses without looking anything up, and Steam is never asked to confirm a sign-in.
+//! window and Steam is never asked to confirm a sign-in. `steam_connect_profile` reads the public profile and signs in to
+//! nothing; it follows `STEAM_PROFILE_SHIPPED`.
 
 use crate::ipc::IpcResult;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -17,7 +18,7 @@ use tauri::{AppHandle, Emitter, Manager, State, Url, WebviewUrl, WebviewWindow, 
 
 use moth_core::i18n::Lang;
 use moth_core::login_window::{log_host, login_user_agent, StoreConnected};
-use moth_core::steam_openid::{classify_navigation, login_url, parse_assertion, reply_is_valid, verification_form, Assertion, SteamNav, ENDPOINT, STEAM_WINDOW_SHIPPED};
+use moth_core::steam_openid::{classify_navigation, login_url, parse_assertion, reply_is_valid, verification_form, Assertion, SteamNav, ENDPOINT, STEAM_PROFILE_SHIPPED, STEAM_WINDOW_SHIPPED};
 
 use crate::commands::AppState;
 use crate::wiping::Wiping;
@@ -260,9 +261,9 @@ fn start_if_shipped(lang: Lang, open: impl FnOnce() -> Result<(), String>) -> Re
     open()
 }
 
-/// `steam_connect_profile`: the profile lookup, refused without a request while the key is the only way.
+/// `steam_connect_profile`: the profile lookup, refused without a request while the profile route is off.
 fn resolve_if_shipped(lang: Lang, community: &str, input: &str) -> Result<moth_core::steam_public::ProfileFacts, String> {
-    if !STEAM_WINDOW_SHIPPED {
+    if !STEAM_PROFILE_SHIPPED {
         return Err(moth_core::connect_copy::steam_key_intro(lang));
     }
     crate::steam_public_fetch::resolve(community, input)
@@ -414,11 +415,13 @@ mod tests {
     }
 
     #[test]
-    fn with_the_window_off_a_profile_name_is_refused_without_a_lookup() {
+    fn with_the_window_off_a_profile_name_still_connects_without_a_key_or_a_sign_in() {
+        const { assert!(STEAM_PROFILE_SHIPPED && !STEAM_WINDOW_SHIPPED) };
         let stub = willing();
-        let refused = resolve_if_shipped(Lang::English, &stub.base, "mira").unwrap_err();
-        assert_eq!(refused, "Moth reads your library with a Steam Web API key and your SteamID. The key stays on this device.");
-        assert!(stub.requests().is_empty(), "the public profile is not asked");
+        let facts = resolve_if_shipped(Lang::English, &stub.base, "mira").unwrap();
+        assert_eq!((facts.steam_id.as_str(), facts.name.as_deref()), (ID, Some("Mira")));
+        let requests = stub.requests();
+        assert!(requests.iter().all(|r| r.contains("xml=1") && !r.contains("openid") && !r.contains("key=")), "only the public profile is read: {requests:?}");
     }
 
     #[test]

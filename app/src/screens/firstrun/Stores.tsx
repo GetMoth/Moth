@@ -35,7 +35,7 @@ export type StoresProps = {
   onChanged: () => void;
 };
 
-type SteamMode = "idle" | "qr" | "window" | "key";
+type SteamMode = "idle" | "qr" | "window" | "profile" | "key";
 
 function Tile({ tile, children }: { tile: FirstRunSourceTile; children: ReactNode }) {
   const style = { "--brand": brandColor(tile.id) } as CSSProperties;
@@ -160,7 +160,7 @@ export function Stores({ copy, view, hidden, onHide, onBack, onNext, onConnected
   const o = view.sources;
   const f = s.steam_fallback;
   const [folderBusy, setFolderBusy] = useState(false);
-  const steamFirst: SteamMode = f.qr && !phone ? "qr" : f.window ? "window" : "key";
+  const steamFirst: SteamMode = f.qr && !phone ? "qr" : f.window ? "window" : f.profile ? "profile" : "key";
   const [mode, setMode] = useState<SteamMode>("idle");
   const [pairing, setPairing] = useState(false);
   const flows = useSourceConnect({ onConnected, onChanged });
@@ -377,7 +377,7 @@ export function Stores({ copy, view, hidden, onHide, onBack, onNext, onConnected
         <PricesRow copy={s.prices} />
       </section>
       {flows.dialogs}
-      {mode === "key" && <SteamDialog note={f.warning} onClose={() => setMode("idle")} onSaved={() => finished(true, null)} />}
+      {(mode === "key" || mode === "profile") && <SteamDialog profileFirst={mode === "profile"} note={f.warning} onClose={() => setMode("idle")} onSaved={() => finished(true, null)} />}
       <div className="fr-actions fr-actions-stores">
         <Button variant="ghost" className="fr-quiet fr-back" onClick={onBack}>
           {s.back_label}

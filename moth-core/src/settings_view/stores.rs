@@ -40,7 +40,7 @@ pub struct StoreIn {
     /// Steam only: signed in with the Steam app (a QR sign-in is saved), so the optional key adds nothing.
     pub signed_in: bool,
     /// Steam only: linked by the Steam window or a profile name, with no key saved, in a build where the key is the only
-    /// way to connect (`steam_openid::STEAM_WINDOW_SHIPPED` off). Not a connection: the row reads as needing a key.
+    /// way to connect (`steam_openid::STEAM_PROFILE_SHIPPED` off). Not a connection: the row reads as needing a key.
     pub needs_key: bool,
     /// Xbox only: this build has a Microsoft client id, experimental connectors are shown and the
     /// Microsoft route is not connected yet, so the row offers "Sign in with Microsoft" beside the key.
@@ -79,6 +79,9 @@ pub enum ConnectFlow {
     /// Steam while the QR sign-in is off and the Steam window is on (`steam_openid::STEAM_WINDOW_SHIPPED`): the Steam
     /// window first, the key the other way.
     SteamWindow,
+    /// Steam while the QR sign-in and the window are off and the profile route is on (`steam_openid::STEAM_PROFILE_SHIPPED`):
+    /// the profile name first, the key the other way.
+    SteamProfile,
     /// One pasted API key (itch.io, Xbox through OpenXBL); the dialog's words come from `get_store_setup`.
     ApiKey,
     /// Log in on the store's page, paste the code back.
@@ -178,7 +181,7 @@ pub struct ProfileNameField {
 fn key_field(lang: Lang, profile_name_lookup: bool, saved: bool) -> KeyField {
     KeyField {
         label: tr(lang, "Steam Web API key"),
-        tag: if crate::steam_openid::STEAM_WINDOW_SHIPPED { tr(lang, "Optional") } else { String::new() },
+        tag: if crate::steam_openid::STEAM_PROFILE_SHIPPED { tr(lang, "Optional") } else { String::new() },
         placeholder: tr(lang, "Paste your key"),
         save_label: tr(lang, "Save key"),
         hint: tr(lang, "Adds exact play time and achievements. Stored in your keyring, never synced."),
@@ -259,11 +262,13 @@ enum Kind {
 /// Hand-registered local games (STOVE, miHoYo): no store row, but a refresh still re-reads them.
 const LOCAL_GAMES: &str = "hoyoverse";
 
-/// How Steam connects in this build: the key dialog while the QR sign-in and the Steam window are both off.
+/// How Steam connects in this build: the profile name or the key while the QR sign-in and the Steam window are both off.
 pub const STEAM_FLOW: ConnectFlow = if crate::steam_qr::STEAM_QR_SHIPPED {
     ConnectFlow::SteamQr
 } else if crate::steam_openid::STEAM_WINDOW_SHIPPED {
     ConnectFlow::SteamWindow
+} else if crate::steam_openid::STEAM_PROFILE_SHIPPED {
+    ConnectFlow::SteamProfile
 } else {
     ConnectFlow::SteamKeys
 };
@@ -348,7 +353,7 @@ pub const UNLOCK_KEYCHAIN: &str = "Unlock your keyring";
 fn row(lang: Lang, id: &str, name: &str, kind: Kind, idle_sub: &str, found: Option<&StoreIn>) -> StoreRow {
     let connected = found.is_some_and(|s| s.connected);
     let signed_in = crate::steam_qr::STEAM_QR_SHIPPED && found.is_some_and(|s| s.signed_in);
-    let needs_key = id == "steam" && !connected && !crate::steam_openid::STEAM_WINDOW_SHIPPED && found.is_some_and(|s| s.needs_key);
+    let needs_key = id == "steam" && !connected && !crate::steam_openid::STEAM_PROFILE_SHIPPED && found.is_some_and(|s| s.needs_key);
     let base = StoreRow {
         id: id.into(),
         name: name.into(),
@@ -381,7 +386,7 @@ fn row(lang: Lang, id: &str, name: &str, kind: Kind, idle_sub: &str, found: Opti
     let mut built = match (kind, found) {
         (Kind::Cloud(flow), Some(s)) if connected => {
             let mut actions = vec![StoreAction { kind: StoreActionKind::Sync, label: tr_with(lang, "Refresh {}", &[name]) }];
-            if matches!(flow, ConnectFlow::SteamKeys | ConnectFlow::SteamWindow | ConnectFlow::ApiKey) || (flow == ConnectFlow::SteamQr && !signed_in) {
+            if matches!(flow, ConnectFlow::SteamKeys | ConnectFlow::SteamProfile | ConnectFlow::SteamWindow | ConnectFlow::ApiKey) || (flow == ConnectFlow::SteamQr && !signed_in) {
                 actions.push(StoreAction { kind: StoreActionKind::ChangeKey, label: tr(lang, "Change key") });
             }
             actions.push(StoreAction { kind: StoreActionKind::Disconnect, label: tr(lang, "Disconnect") });

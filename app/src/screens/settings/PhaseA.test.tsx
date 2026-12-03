@@ -68,11 +68,11 @@ describe("Settings v22", () => {
     expect(screen.getByRole("button", { name: "Sync now" })).toBeInTheDocument();
   });
 
-  it("the Steam row keeps its key field, with no Optional tag, and a Get a key link", async () => {
+  it("the Steam row keeps its key field, tagged Optional, and a Get a key link", async () => {
     renderApp("settings");
     await openGroup("Stores");
     expect(await screen.findByText("Steam Web API key")).toBeInTheDocument();
-    expect(screen.queryByText("Optional")).toBeNull();
+    expect(screen.getByText("Optional")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Save key" })).toBeDisabled();
     expect(screen.getByText("Get a key from Steam")).toBeInTheDocument();
   });

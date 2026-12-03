@@ -489,3 +489,4 @@ html[data-lit="off"] .m-cover { box-shadow: 0 0 0 1px var(--color-neutral-900) !
 .st-section-body .st-section > .st-section-head { display: none; }
 .st-section-body .st-section > .st-section-body { padding: 0; background: none; box-shadow: none; }
 .st-group #st-help .st-section-body > .st-row > .st-row-text > .st-row-sub { display: none; }
+.st-steam-guide { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; font: 400 13px/1.5 var(--font-body); color: var(--p-mist-17); }

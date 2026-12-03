@@ -127,7 +127,7 @@ export function useSourceConnect({ onConnected, onChanged }: Options) {
           onFallback={() => setPaste(true)}
         />
       )}
-      {connecting && flow === "steam_keys" && <SteamDialog onClose={close} onSaved={() => done(connecting.id)} />}
+      {connecting && (flow === "steam_keys" || flow === "steam_profile") && <SteamDialog profileFirst={flow === "steam_profile"} onClose={close} onSaved={() => done(connecting.id)} />}
       {connecting && flow === "api_key" && <ApiKeyDialog store={connecting.id} onClose={close} onSaved={() => done(connecting.id)} />}
       {connecting && (flow === "code_paste" || (flow === "login_window" && paste)) && connecting.code_dialog && (
         <CodeDialog store={connecting.id} copy={connecting.code_dialog} onClose={close} onConnected={() => done(connecting.id)} />

@@ -248,7 +248,7 @@ export function Stores({ section, onChanged, only }: { section: StoresSection; o
           }}
         />
       )}
-      {connecting && flow === "steam_keys" && <SteamDialog note={connecting.store.steam_connect?.warning} onClose={close} onSaved={onKeySaved} />}
+      {connecting && (flow === "steam_keys" || flow === "steam_profile") && <SteamDialog profileFirst={flow === "steam_profile" && !connecting.keys} note={connecting.store.steam_connect?.warning} onClose={close} onSaved={onKeySaved} />}
       {connecting && (flow === "steam_qr" || flow === "steam_window") && (
         <SteamConnect keys={!!connecting.keys} qr={flow === "steam_qr"} copy={connecting.store.steam_connect} onClose={close} onConnected={onKeySaved} />
       )}

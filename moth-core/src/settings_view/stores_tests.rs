@@ -117,7 +117,7 @@ fn hoyoverse_is_not_a_store_row_even_with_local_games() {
 #[test]
 fn unconnected_cloud_stores_offer_only_connect_with_their_flow() {
     let s = section(vec![], 0);
-    let flows = [("steam", ConnectFlow::SteamKeys), ("gog", ConnectFlow::LoginWindow), ("epic", ConnectFlow::LoginWindow), ("itch", ConnectFlow::ApiKey), ("xbox", ConnectFlow::ApiKey)];
+    let flows = [("steam", ConnectFlow::SteamProfile), ("gog", ConnectFlow::LoginWindow), ("epic", ConnectFlow::LoginWindow), ("itch", ConnectFlow::ApiKey), ("xbox", ConnectFlow::ApiKey)];
     for (id, flow) in flows {
         let row = row_of(&s, id);
         let experimental = matches!(id, "gog" | "epic");
@@ -268,7 +268,7 @@ fn a_cloud_row_carries_the_shared_connector_line_and_only_steam_carries_the_key_
     let line = steam.line.as_ref().unwrap();
     assert_eq!((line.text.as_str(), line.sync_now), ("1,032 games \u{b7} Refreshed 20 min ago", false));
     let key = steam.key_field.as_ref().unwrap();
-    assert_eq!((key.label.as_str(), key.tag.as_str(), key.placeholder.as_str(), key.save_label.as_str()), ("Steam Web API key", "", "Paste your key", "Save key"));
+    assert_eq!((key.label.as_str(), key.tag.as_str(), key.placeholder.as_str(), key.save_label.as_str()), ("Steam Web API key", "Optional", "Paste your key", "Save key"));
     assert_eq!(key.hint, "Adds exact play time and achievements. Stored in your keyring, never synced.");
     assert_eq!(key.link_label, "Get a key from Steam");
     assert!(key.profile_name.is_none(), "the profile-name field waits behind the link");
@@ -278,19 +278,18 @@ fn a_cloud_row_carries_the_shared_connector_line_and_only_steam_carries_the_key_
 }
 
 #[test]
-fn steam_connects_only_with_the_key_and_its_dialog_carries_the_warning() {
+fn steam_connects_with_a_profile_name_or_the_key_and_its_dialog_carries_the_warning() {
     let s = section(vec![], 0);
     let steam = row_of(&s, "steam");
-    assert_eq!(steam.connect_flow, Some(ConnectFlow::SteamKeys), "Connect opens the key dialog: no QR code, no Steam window");
+    assert_eq!(steam.connect_flow, Some(ConnectFlow::SteamProfile), "Connect opens the profile name, the key the other way: no QR code, no Steam window");
     let copy = steam.steam_connect.unwrap();
     assert_eq!(copy.warning.as_deref(), Some("Moth doesn't sign in to your Steam account. Steam's security can treat third-party sign-ins as a stolen session."));
     assert!(s.rows.iter().filter(|r| r.id != "steam").all(|r| r.steam_connect.is_none()));
     let json = serde_json::to_string(&s).unwrap();
     assert!(!json.contains("steam_qr") && !json.contains("steam_window") && !json.contains("Steam app"), "nothing offers the QR code, the Steam window or scanning with the Steam app");
-    assert!(!json.contains("profile name"), "nor a profile name");
     let mut phone = section(vec![], 0);
     phone.paste_code_only();
-    assert_eq!(row_of(&phone, "steam").connect_flow, Some(ConnectFlow::SteamKeys), "a phone asks for the key");
+    assert_eq!(row_of(&phone, "steam").connect_flow, Some(ConnectFlow::SteamProfile), "a phone offers the profile name too");
 }
 
 #[test]
@@ -299,22 +298,16 @@ fn a_leftover_steam_app_sign_in_does_not_read_as_signed_in() {
     let steam = row_of(&s, "steam");
     assert!(steam.key_field.is_some(), "the key field stays");
     assert_eq!(kinds(&steam), [StoreActionKind::Sync, StoreActionKind::ChangeKey, StoreActionKind::Disconnect]);
-    assert_eq!(steam.connect_flow, Some(ConnectFlow::SteamKeys), "Reconnect and Change key open the key dialog");
+    assert_eq!(steam.connect_flow, Some(ConnectFlow::SteamProfile), "Reconnect and Change key open the Steam dialog");
 }
 
 #[test]
-fn a_steam_linked_without_a_key_reads_as_needing_one_not_as_a_failure() {
-    let leftover = StoreIn { id: "steam".into(), needs_key: true, games: 40, last_error: Some("Steam game details are private".into()), ..Default::default() };
-    let s = section(vec![leftover.clone()], 0);
-    let steam = row_of(&s, "steam");
-    assert!(!steam.connected && steam.health.is_none() && steam.key_field.is_none());
-    assert_eq!(kinds(&steam), [StoreActionKind::Connect]);
-    assert_eq!(steam.connect_flow, Some(ConnectFlow::SteamKeys));
-    let line = steam.line.unwrap();
-    assert_eq!((line.state, line.text.as_str(), line.action.is_none()), (ConnectorState::NotConnected, "Needs a Web API key", true), "no Retry, no Can't connect");
-    assert_eq!(steam.sub, "Needs a Web API key");
-    let locked = row_of(&section(vec![StoreIn { locked: true, ..leftover.clone() }], 0), "steam");
-    assert_eq!(locked.line.unwrap().state, ConnectorState::KeyringLocked, "a locked keyring is told first");
+fn a_steam_linked_by_profile_never_reads_as_needing_a_key_while_the_profile_route_is_on() {
+    const { assert!(crate::steam_openid::STEAM_PROFILE_SHIPPED) };
+    let leftover = StoreIn { id: "steam".into(), needs_key: true, games: 40, ..Default::default() };
+    let steam = row_of(&section(vec![leftover], 0), "steam");
+    assert_ne!(steam.sub, "Needs a Web API key");
+    assert_ne!(steam.line.unwrap().text, "Needs a Web API key");
     let keyed = row_of(&section(vec![StoreIn { needs_key: true, ..connected("steam") }], 0), "steam");
     assert!(keyed.connected && keyed.line.unwrap().state == ConnectorState::Connected, "a Steam with its key keeps working");
     let gog = row_of(&section(vec![StoreIn { id: "gog".into(), needs_key: true, last_error: Some("boom".into()), ..Default::default() }], 0), "gog");
