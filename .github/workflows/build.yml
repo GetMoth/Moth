@@ -276,6 +276,9 @@ jobs:
       - name: Translation catalogues (reports missing keys; fails only on broken files, see the script header)
         run: node scripts/check_catalogues.mjs
         working-directory: .
+      - name: Translation entries whose English text is gone (report only, never fails)
+        run: node scripts/translation_orphans.mjs
+        working-directory: .
 
   windows-installer:
     needs: [core, compile, windows, worker, gate-tests, audit, frontend]
