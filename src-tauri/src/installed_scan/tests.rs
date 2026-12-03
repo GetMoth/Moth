@@ -507,7 +507,8 @@ fn missing_locations_are_skipped_and_the_scan_says_it_read_nothing() {
 fn snapshot(dir: &Path, out: &mut Vec<(PathBuf, u64, std::time::SystemTime)>) {
     for e in fs::read_dir(dir).unwrap().flatten() {
         let meta = e.metadata().unwrap();
-        out.push((e.path(), meta.len(), meta.modified().unwrap()));
+        let stamp = if cfg!(windows) && meta.is_dir() { std::time::UNIX_EPOCH } else { meta.modified().unwrap() };
+        out.push((e.path(), meta.len(), stamp));
         if meta.is_dir() {
             snapshot(&e.path(), out);
         }

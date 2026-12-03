@@ -935,7 +935,8 @@ mod tests {
         let t = Tree::new("dev");
         t.seed_db();
         std::fs::create_dir_all(t.repo().join("src-tauri")).unwrap();
-        let dev_root = t.repo().join("src-tauri").join("..");
+        let sep = std::path::MAIN_SEPARATOR;
+        let dev_root = PathBuf::from(format!("{}{sep}src-tauri{sep}..", t.repo().display()));
         let raw = dev_root.join("files").join("data");
         assert!(delete_everything("DELETE", &raw, &dev_root, || Ok(()), || {}).is_err(), "a path that still has .. is refused");
         let (root, data) = paths::normalise_app_dirs(&dev_root);
