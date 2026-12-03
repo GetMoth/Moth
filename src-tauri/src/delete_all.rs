@@ -936,7 +936,8 @@ mod tests {
         t.seed_db();
         std::fs::create_dir_all(t.repo().join("src-tauri")).unwrap();
         let sep = std::path::MAIN_SEPARATOR;
-        let dev_root = PathBuf::from(format!("{}{sep}src-tauri{sep}..", t.repo().display()));
+        let plain = t.repo().display().to_string();
+        let dev_root = PathBuf::from(format!("{}{sep}src-tauri{sep}..", plain.trim_start_matches(r"\\?\")));
         let raw = dev_root.join("files").join("data");
         assert!(delete_everything("DELETE", &raw, &dev_root, || Ok(()), || {}).is_err(), "a path that still has .. is refused");
         let (root, data) = paths::normalise_app_dirs(&dev_root);
