@@ -13,7 +13,7 @@ export function Count({ to, number, separator, suffix = "" }: { to: number; numb
 export function CounterLine({ counter: c }: { counter: FirstRunCounter }) {
   return (
     <div className="fr-counter" role="group" aria-label={c.text}>
-      <span className="fr-counter-n" aria-hidden="true">
+      <span className="fr-counter-n" aria-hidden="true" data-final={c.count === null ? undefined : `${c.number}${c.unit}`}>
         {c.count === null ? null : <Count to={c.count} number={c.number} separator={c.separator} suffix={c.unit} />}
       </span>
       <span className="fr-counter-l" aria-hidden="true">

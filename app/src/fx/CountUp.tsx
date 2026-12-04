@@ -30,7 +30,7 @@ export function CountUp({ to, dur = 1500, format = String, replayKey, live = fal
     const t0 = performance.now();
     let raf = 0;
     const step = (t: number) => {
-      const k = Math.min(1, (t - t0) / dur);
+      const k = Math.min(1, Math.max(0, (t - t0) / dur));
       shown.current = Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3)));
       el.textContent = format(shown.current);
       if (k < 1) raf = requestAnimationFrame(step);
