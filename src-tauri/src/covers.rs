@@ -7,7 +7,7 @@
 use crate::ipc::IpcResult;
 use std::collections::{HashMap, VecDeque};
 use std::path::Path;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::Mutex;
 use std::time::{Duration, SystemTime};
 
@@ -394,20 +394,51 @@ fn fill_key(lookup: bool, paused: bool, load: impl FnOnce() -> Option<String>) -
 static FILLING: AtomicBool = AtomicBool::new(false);
 static FILL_AGAIN: AtomicBool = AtomicBool::new(false);
 static ACTIVE: AtomicBool = AtomicBool::new(false);
+/// Counts fill requests, so an ending fill or a refused launch clears `ACTIVE` only when nothing was asked for since.
+static REQUESTS: AtomicU64 = AtomicU64::new(0);
+/// Held while `ACTIVE` is decided, so a request or a starting fill can never land between an ending's check and its clear.
+static ACTIVE_LOCK: Mutex<()> = Mutex::new(());
+
+fn active_lock() -> std::sync::MutexGuard<'static, ()> {
+    ACTIVE_LOCK.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
+}
+
+/// A fill is asked for: active from now, and the request counted.
+fn mark_requested() -> u64 {
+    let _held = active_lock();
+    ACTIVE.store(true, Ordering::SeqCst);
+    FILL_AGAIN.store(true, Ordering::SeqCst);
+    REQUESTS.fetch_add(1, Ordering::SeqCst) + 1
+}
+
+/// Ends the active state when no request came after `since` and `idle` still holds.
+fn end_active_unless_asked(since: u64, idle: impl FnOnce() -> bool) {
+    let _held = active_lock();
+    if REQUESTS.load(Ordering::SeqCst) == since && idle() {
+        ACTIVE.store(false, Ordering::SeqCst);
+    }
+}
 
 /// A fill is asked for or running: first run's import bar says covers are still being stored.
 pub fn filling() -> bool {
     ACTIVE.load(Ordering::SeqCst)
 }
 
-/// Held for one `fill_once`; the last fill (none asked for since) ends the active state as it drops.
-struct ActiveFill;
+/// Held for one `fill_once`: a running fill is active even if a refused launch ended the state just before, and the last fill (none asked
+/// for since it started) ends it as it drops.
+struct ActiveFill(u64);
+
+impl ActiveFill {
+    fn start() -> ActiveFill {
+        let _held = active_lock();
+        ACTIVE.store(true, Ordering::SeqCst);
+        ActiveFill(REQUESTS.load(Ordering::SeqCst))
+    }
+}
 
 impl Drop for ActiveFill {
     fn drop(&mut self) {
-        if !FILL_AGAIN.load(Ordering::SeqCst) {
-            ACTIVE.store(false, Ordering::SeqCst);
-        }
+        end_active_unless_asked(self.0, || !FILL_AGAIN.load(Ordering::SeqCst));
     }
 }
 
@@ -445,8 +476,9 @@ fn launch(tasks: &crate::tasks::Tasks, run: FillRun) -> bool {
     tasks.spawn_job("cover_fill", move |work| {
         let respawn_run = run.clone();
         run_fills(|| run(work), || {
-            if !launch(&again_tasks, respawn_run) && !FILLING.load(Ordering::SeqCst) {
-                ACTIVE.store(false, Ordering::SeqCst);
+            let since = REQUESTS.load(Ordering::SeqCst);
+            if !launch(&again_tasks, respawn_run) {
+                end_active_unless_asked(since, || !FILLING.load(Ordering::SeqCst));
             }
         });
     })
@@ -465,7 +497,7 @@ fn lookup_watch(every: Duration, read: impl Fn() -> bool) -> impl Fn() -> bool {
 }
 
 fn fill_once(app: &tauri::AppHandle, work: &crate::tasks::Work) {
-    let active = ActiveFill;
+    let active = ActiveFill::start();
     if work.cancelled() {
         return;
     }
@@ -510,11 +542,10 @@ pub fn spawn_fill(app: tauri::AppHandle) {
 }
 
 fn request_fill(tasks: &crate::tasks::Tasks, run: FillRun) -> bool {
-    ACTIVE.store(true, Ordering::SeqCst);
-    FILL_AGAIN.store(true, Ordering::SeqCst);
+    let since = mark_requested();
     let launched = launch(tasks, run);
-    if !launched && !FILLING.load(Ordering::SeqCst) {
-        ACTIVE.store(false, Ordering::SeqCst);
+    if !launched {
+        end_active_unless_asked(since, || !FILLING.load(Ordering::SeqCst));
     }
     launched
 }
@@ -648,6 +679,25 @@ mod tests {
         assert!(!ACTIVE.load(Ordering::SeqCst), "a respawn refused with no fill running does not leave the import bar storing covers");
         wiping.end();
         FILL_AGAIN.store(false, Ordering::SeqCst);
+
+        let refused_at = REQUESTS.load(Ordering::SeqCst);
+        let other = mark_requested();
+        FILL_AGAIN.store(false, Ordering::SeqCst);
+        end_active_unless_asked(refused_at, || true);
+        assert!(ACTIVE.load(Ordering::SeqCst), "a refused launch does not end the state when another request came in meanwhile");
+        end_active_unless_asked(other, || true);
+        assert!(!ACTIVE.load(Ordering::SeqCst));
+
+        let running = ActiveFill::start();
+        assert!(ACTIVE.load(Ordering::SeqCst), "a fill that starts after a refused launch ended the state is active again");
+        let asked = mark_requested();
+        FILL_AGAIN.store(false, Ordering::SeqCst);
+        drop(running);
+        assert!(ACTIVE.load(Ordering::SeqCst), "a fill asked for after this one started keeps the state, even once its take cleared the request");
+        end_active_unless_asked(asked, || true);
+        let last = ActiveFill::start();
+        drop(last);
+        assert!(!ACTIVE.load(Ordering::SeqCst), "the last fill ends it");
     }
 
     #[test]
@@ -666,11 +716,11 @@ mod tests {
     fn the_active_state_starts_when_a_fill_is_asked_for_and_ends_before_the_last_word() {
         let src = include_str!("covers.rs");
         let spawn = crate::test_support::body_of(src, "fn request_fill(");
-        assert!(spawn.find("ACTIVE.store(true").unwrap() < spawn.find("launch(").unwrap(), "a fill reads as active from the moment it is asked for");
+        assert!(spawn.find("mark_requested()").unwrap() < spawn.find("launch(").unwrap(), "a fill reads as active from the moment it is asked for");
         let once = crate::test_support::body_of(src, "fn fill_once(");
         assert!(once.find("drop(active)").unwrap() < once.find("COVERS_CHANGED, ()).ok();\n    }").unwrap(), "the last word to the webview comes after the active state ended");
-        let ending = crate::test_support::body_of(src, "fn drop(&mut self) {\n        if !FILL_AGAIN");
-        assert!(ending.contains("ACTIVE.store(false"), "a fill asked for meanwhile keeps it active");
+        let ending = crate::test_support::body_of(src, "fn drop(&mut self) {\n        end_active_unless_asked");
+        assert!(ending.contains("!FILL_AGAIN.load"), "a fill asked for meanwhile keeps it active");
     }
 
     #[test]
@@ -684,7 +734,8 @@ mod tests {
     fn spawn_fill_stores_the_request_before_it_launches_and_fill_once_watches_the_lookup_switch() {
         let src = include_str!("covers.rs");
         let spawn = crate::test_support::body_of(src, "fn request_fill(");
-        let (stored, launched) = (spawn.find("FILL_AGAIN.store(true").expect("request_fill must store the request"), spawn.find("launch(").expect("request_fill must launch"));
+        let (stored, launched) = (spawn.find("mark_requested()").expect("request_fill must store the request"), spawn.find("launch(").expect("request_fill must launch"));
+        assert!(crate::test_support::body_of(src, "fn mark_requested(").contains("FILL_AGAIN.store(true"));
         assert!(stored < launched);
         let once = crate::test_support::body_of(src, "fn fill_once(");
         assert!(once.contains("is_ok_and("), "an unreadable switch reads as off");

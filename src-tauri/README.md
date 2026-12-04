@@ -537,7 +537,7 @@ map for every screen and bumps the shell's revision, comes once at the end of an
 `covers::filling()` is true from `spawn_fill` until the last fill ends (an `ActiveFill` guard drops it unless another
 fill was asked for meanwhile), and it ends before that last `covers-changed`, so first run reads the finished state
 when it reloads. A request whose launch is refused (background paused, shutting down or wiping) while no fill runs
-ends the active state at once (`request_fill`), so the import bar and title never stay on "Storing covers"; the
+ends the active state at once (`request_fill`), so the import bar and title never stay on "Storing covers" (2026-12-04, review round 4: every request is counted in `REQUESTS` under `ACTIVE_LOCK`, and a refused launch, a refused respawn or an ending fill clears the state only if no request came in since it looked, checked and cleared under the same lock; `ActiveFill::start` sets the state again when a fill really starts, so a refused launch racing a request whose job is still on its way can no longer leave a real fill reading as done); the
 request itself is kept for the next fill.
 
 **Where URLs come from.** `get_cover_urls` returns one map (own cover, else cached cover as
