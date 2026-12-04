@@ -63,6 +63,12 @@ export function notesProblem(n) {
     const badIn = s.changes.find((c) => !oneLine(c, 200));
     if (badIn !== undefined) return `a change must be one line of 1 to 200 characters: "${badIn}"`;
   }
+  if (n.sections.length > 0) {
+    const order = (list) => [...list].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+    const flat = order(n.changes);
+    const grouped = order(n.sections.flatMap((s) => s.changes));
+    if (flat.length !== grouped.length || flat.some((c, i) => c !== grouped[i])) return "the sections must hold exactly the release's changes, each once";
+  }
   return null;
 }
 

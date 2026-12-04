@@ -139,7 +139,8 @@ fn is_date(d: &str) -> bool {
 
 /// The checks a release-notes file passes before it ships: a real version and date, a one-line
 /// summary and one to twelve short, non-empty changes; sections, when present, are at most eight, each a
-/// one-line title of up to 40 characters over one to twelve changes held to the same rule.
+/// one-line title of up to 40 characters over one to twelve changes held to the same rule, and together they hold
+/// exactly the flat list's changes (each as often as it appears there), so the app and the GitHub release say the same.
 pub fn validate_notes(n: &ReleaseNotes) -> Result<(), String> {
     if !is_version(&n.version) {
         return Err("the release notes name no valid version".into());
@@ -168,6 +169,15 @@ pub fn validate_notes(n: &ReleaseNotes) -> Result<(), String> {
         }
         if let Some(bad) = s.changes.iter().find(|c| c.trim().is_empty() || c.chars().count() > 200 || c.contains('\n')) {
             return Err(format!("a change must be one line of 1 to 200 characters: \"{bad}\""));
+        }
+    }
+    if !n.sections.is_empty() {
+        let mut flat: Vec<&str> = n.changes.iter().map(String::as_str).collect();
+        let mut grouped: Vec<&str> = n.sections.iter().flat_map(|s| s.changes.iter().map(String::as_str)).collect();
+        flat.sort_unstable();
+        grouped.sort_unstable();
+        if flat != grouped {
+            return Err("the sections must hold exactly the release's changes, each once".into());
         }
     }
     Ok(())
@@ -867,5 +877,16 @@ mod tests {
         assert!(validate_notes(&with(vec![sec("Steam", &[""])])).is_err());
         assert!(validate_notes(&with(vec![sec("Steam", &[&"a".repeat(201)])])).is_err());
         assert!(validate_notes(&with((0..9).map(|i| sec(&format!("S{i}"), &["x"])).collect())).is_err());
+    }
+
+    #[test]
+    fn the_sections_must_hold_exactly_the_flat_changes() {
+        let two = |sections: Vec<ReleaseSection>| ReleaseNotes { changes: vec!["One thing.".into(), "Two.".into()], sections, ..notes("0.2.0") };
+        let sec = |title: &str, changes: &[&str]| ReleaseSection { title: title.into(), changes: changes.iter().map(|c| c.to_string()).collect() };
+        assert!(validate_notes(&two(vec![sec("Layout", &["Two."]), sec("Steam", &["One thing."])])).is_ok(), "order does not matter");
+        assert!(validate_notes(&two(vec![sec("Steam", &["One thing."])])).is_err(), "a change left out of the sections");
+        assert!(validate_notes(&two(vec![sec("Steam", &["One thing.", "Two.", "Three."])])).is_err(), "a change only the sections have");
+        assert!(validate_notes(&two(vec![sec("Steam", &["One thing.", "One thing."])])).is_err(), "a change counted twice");
+        assert!(validate_notes(&two(vec![])).is_ok(), "no sections: the flat list alone");
     }
 }

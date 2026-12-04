@@ -51,6 +51,17 @@ describe("What's new", () => {
     expect(within(lists[0] as HTMLElement).getAllByRole("listitem")).toHaveLength(3);
   });
 
+  it("keeps the English notes left-to-right in a right-to-left app and draws a repeated line twice", () => {
+    render(<WhatsNewDialog notes={{ ...flat, changes: ["Same line.", "Same line."], sections: [{ title: "Speed", changes: ["Same line."] }, { title: "Speed", changes: ["Same line."] }] }} onClose={() => {}} />);
+    const dialog = screen.getByRole("dialog");
+    for (const el of dialog.querySelectorAll(".wn-summary, .wn-sec-h, .wn-list")) {
+      expect(el).toHaveAttribute("dir", "ltr");
+      expect(el).toHaveAttribute("lang", "en");
+    }
+    expect(dialog.querySelectorAll("section.wn-sec")).toHaveLength(2);
+    expect(within(dialog).getAllByRole("listitem")).toHaveLength(2);
+  });
+
   it("marks the body for the bottom fade only while more is below", () => {
     render(<WhatsNewDialog notes={flat} onClose={() => {}} />);
     const body = bodyOf(screen.getByRole("dialog"));

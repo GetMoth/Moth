@@ -78,26 +78,28 @@ export function WhatsNewDialog({ notes, onClose, confirm, onConfirm }: Props) {
         </>
       }
     >
-      <p ref={top} className="wn-summary" data-row="notes-summary">
+      <p ref={top} className="wn-summary" data-row="notes-summary" lang="en" dir="ltr">
         {notes.summary}
       </p>
       {sections.length > 0 ? (
         <div className="wn-sections">
-          {sections.map((sec) => (
-            <section key={sec.title} className="wn-sec">
-              <h3 className="wn-sec-h">{sec.title}</h3>
-              <ul className="wn-list" data-row="notes-changes">
-                {sec.changes.map((c) => (
-                  <li key={c}>{c}</li>
+          {sections.map((sec, i) => (
+            <section key={`${i}:${sec.title}`} className="wn-sec">
+              <h3 className="wn-sec-h" lang="en" dir="ltr">
+                {sec.title}
+              </h3>
+              <ul className="wn-list" data-row="notes-changes" lang="en" dir="ltr">
+                {sec.changes.map((c, j) => (
+                  <li key={`${j}:${c}`}>{c}</li>
                 ))}
               </ul>
             </section>
           ))}
         </div>
       ) : (
-        <ul className="wn-list" data-row="notes-changes">
-          {notes.changes.map((c) => (
-            <li key={c}>{c}</li>
+        <ul className="wn-list" data-row="notes-changes" lang="en" dir="ltr">
+          {notes.changes.map((c, j) => (
+            <li key={`${j}:${c}`}>{c}</li>
           ))}
         </ul>
       )}

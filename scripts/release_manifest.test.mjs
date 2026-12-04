@@ -47,6 +47,15 @@ test("release notes pass the app's checks", () => {
   assert.match(notesProblem({ ...notes, sections: [{ title: "Steam", changes: [""] }] }), /1 to 200/);
 });
 
+test("sections hold exactly the flat changes, in any order", () => {
+  const two = { ...notes, changes: ["One change.", "Two."] };
+  assert.equal(notesProblem({ ...two, sections: [{ title: "Layout", changes: ["Two."] }, { title: "Steam", changes: ["One change."] }] }), null);
+  assert.match(notesProblem({ ...two, sections: [{ title: "Steam", changes: ["One change."] }] }), /exactly the release's changes/);
+  assert.match(notesProblem({ ...two, sections: [{ title: "Steam", changes: ["One change.", "Two.", "Three."] }] }), /exactly the release's changes/);
+  assert.match(notesProblem({ ...two, sections: [{ title: "Steam", changes: ["One change.", "One change."] }] }), /exactly the release's changes/);
+  assert.equal(notesProblem({ ...two, sections: [] }), null);
+});
+
 test("a tag must match every version in the tree and have embedded notes", () => {
   assert.equal(checkTag("v1.2.0", tree()), "1.2.0");
   assert.throws(() => checkTag("1.2.0", tree()), /not a version tag/);
