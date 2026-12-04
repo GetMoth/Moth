@@ -5456,6 +5456,7 @@ Rule: a lock in this table is taken for a short in-memory change unless the Held
 | `STORE_LOGINS` | `disconnect.rs` | database, keychain | one store sign-in, refresh save or disconnect at a time; held across the check and the write |
 | `GENERATIONS` | `disconnect.rs` | memory | per data folder and store, how often a GOG or Epic login was replaced or removed; held for a map read or increment, under `STORE_LOGINS` for the increment |
 | `ACTIVE` | `unofficial_connectors.rs` | memory | claims per connector and folder |
+| `ACTIVE_LOCK` | `covers.rs` | memory | the cover fill's active state: a request, a fill starting and an ending's check-and-clear never interleave (held for a few atomic reads and writes, nothing else is taken under it) |
 | `LISTENER` | `lan_sync.rs` | thread join | the accept thread (blocking `accept`), woken and joined on stop, at most about 1.5 s |
 | `LAST_FIND` | `lan_sync.rs` | memory | when the moved-device search last ran (at most once a minute); held for the read and the write of one timestamp |
 | `ANNOUNCED` | `lan_sync.rs` | memory | the running announcement and its multicast hold; held to replace or drop them |
