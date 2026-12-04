@@ -1,4 +1,4 @@
-import { useMemo, type CSSProperties } from "react";
+import { useMemo, useState, type CSSProperties } from "react";
 import { brandColor } from "../../brand/brands";
 import { BrandLogo } from "../../components/BrandLogo";
 import type { FirstRunCopy } from "../../bindings/FirstRunCopy";
@@ -9,15 +9,17 @@ import { Icon } from "../../components/Icon";
 import { Dust, MothSwarm } from "../../fx";
 import { useNarrow } from "../rewind/share/useNarrow";
 import { CounterLine } from "./Count";
-import { CoverField } from "./CoverField";
-import { arrange, coverFilter, heroOf, inField, shelfHeight } from "./fieldLayout";
+import { CoverWall } from "./CoverField";
+import { coverFilter, heroOf, inField, placeStable, shelfHeight } from "./fieldLayout";
+import { ImportBar } from "./ImportBar";
 import { Dots } from "./parts";
 import { useFocusOnEnter } from "./useLocalProfile";
 
 export type LightingProps = { copy: FirstRunCopy; view: FirstRunView; onBack: () => void; onNext: () => void };
 
-/** Where in the arranged order the most played game sits, so it lands where the field is brightest. */
+/** Where in the arranged order the most played game sits, so it lands where the field is brightest; a small wall puts it near the middle. */
 const HERO_AT = 56;
+const heroAt = (n: number) => Math.min(HERO_AT, Math.round(n * 0.45));
 const SHELF_TALLEST = 330;
 const SHELF_TALLEST_NARROW = 120;
 const NARROW = 900;
@@ -54,8 +56,12 @@ function Shelf({ view }: { view: FirstRunView }) {
 export function Lighting({ copy, view, onBack, onNext }: LightingProps) {
   const l = view.lighting;
   const tiny = view.case === "tiny";
-  const covers = useMemo(() => inField(arrange(l?.covers ?? [], HERO_AT)), [l?.covers]);
-  const hero = heroOf(l?.covers ?? [])?.appid ?? null;
+  const all = l?.covers;
+  const [placed, setPlaced] = useState<readonly string[]>([]);
+  const ordered = useMemo(() => placeStable(placed, all ?? [], heroAt(all?.length ?? 0)), [placed, all]);
+  if (ordered.length !== placed.length || ordered.some((c, i) => c.appid !== placed[i])) setPlaced(ordered.map((c) => c.appid));
+  const covers = useMemo(() => inField(ordered), [ordered]);
+  const hero = heroOf(all ?? [])?.appid ?? null;
   const primary = useFocusOnEnter<HTMLButtonElement>();
   if (!l) return null;
 
@@ -68,13 +74,14 @@ export function Lighting({ copy, view, onBack, onNext }: LightingProps) {
         </>
       ) : (
         <div className="fr-lwrap">
-          <CoverField covers={covers} hero={hero} className="fr-lgrid" step={6} />
+          <CoverWall covers={covers} hero={hero} />
         </div>
       )}
       <div className="fr-lhead">
         <Dots copy={copy} step="lighting" />
         <h2 className="fr-h2 fr-rise">{l.title}</h2>
         {l.shown_note && <span className="fr-shown">{l.shown_note}</span>}
+        {!tiny && <ImportBar bar={l.progress} />}
       </div>
       <div className="fr-lfoot">
         <div className="fr-counters">

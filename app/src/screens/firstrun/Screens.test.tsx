@@ -1,7 +1,8 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fixtureApi } from "../../api/fixture";
+import { setCoverUrls } from "../../components/coverImage";
 import { DEFAULT_PREFS } from "../../shell/prefs";
 import { renderApp, type Overrides } from "../../testApp";
 import { FIELD_DOM_MAX } from "./fieldLayout";
@@ -125,6 +126,58 @@ describe("Lighting up", () => {
     expect(dialog.querySelectorAll(".fr-cv[data-hero]")).toHaveLength(1);
   });
 
+  it("the import bar reads with no total, then counts stored covers, then says everything is in", async () => {
+    const reading = (await openAt("wall_reading", "lighting")).dialog;
+    const bar = within(reading).getByRole("progressbar", { name: "Import progress" });
+    expect(bar).toHaveAttribute("data-state", "reading");
+    expect(bar).toHaveTextContent("Reading your games from Steam, GOG and Epic");
+    expect(bar).not.toHaveAttribute("aria-valuenow");
+    expect(bar).not.toHaveAttribute("aria-valuemax");
+    expect(bar.querySelector(".fr-ibar-pct")).toBeNull();
+    expect(bar.querySelector<HTMLElement>(".fr-ibar-track i")!.style.width).toBe("");
+  });
+
+  it("while covers are stored the bar fills by the real count and the title still says loading", async () => {
+    const { dialog, api } = await openAt("wall_covers", "lighting");
+    const p = (await api.getFirstRunView()).lighting!.progress;
+    const bar = within(dialog).getByRole("progressbar", { name: "Import progress" });
+    expect(bar).toHaveAttribute("data-state", "covers");
+    expect(bar).toHaveAttribute("aria-valuenow", String(p.stored));
+    expect(bar).toHaveAttribute("aria-valuemax", "60");
+    expect(bar).toHaveAttribute("aria-valuetext", p.label);
+    expect(bar.querySelector("b")).toHaveTextContent(String(p.stored));
+    expect(bar).toHaveTextContent(`Storing covers · ${p.stored} of 60`);
+    expect(bar.querySelector(".fr-ibar-pct")).toHaveTextContent(p.percent_label!);
+    expect(bar.querySelector<HTMLElement>(".fr-ibar-track i")!.style.width).toBe(`${(100 * p.stored) / 60}%`);
+    expect(within(dialog).getByRole("heading", { name: "Your library is loading" })).toBeInTheDocument();
+  });
+
+  it("with everything in the bar is full and the title says the library is ready", async () => {
+    const { dialog } = await openAt("wall_done", "lighting");
+    const bar = within(dialog).getByRole("progressbar", { name: "Import progress" });
+    expect(bar).toHaveAttribute("data-state", "done");
+    expect(bar).toHaveTextContent("All 60 games and covers are in");
+    expect(bar.querySelector(".fr-ibar-pct")).toHaveTextContent("100%");
+    expect(bar.querySelector<HTMLElement>(".fr-ibar-track i")!.style.width).toBe("100%");
+    expect(within(dialog).getByRole("heading", { name: "Your library is ready" })).toBeInTheDocument();
+  });
+
+  it("a 60-game wall is sized to the library and each cover keeps its placeholder until its picture loads", async () => {
+    setCoverUrls({ "413150": "https://cdn.example/413150.jpg" });
+    const { dialog } = await openAt("wall_done", "lighting");
+    const wall = dialog.querySelector<HTMLElement>(".fr-lgrid")!;
+    expect(wall.querySelectorAll(".fr-cv")).toHaveLength(60);
+    expect(Number.parseFloat(wall.style.getPropertyValue("--cv-w"))).toBeGreaterThan(92);
+    const hero = wall.querySelector<HTMLElement>(".fr-cv[data-hero]")!;
+    const real = hero.querySelector<HTMLElement>(".fr-cv-real")!;
+    expect(hero.querySelectorAll(".m-cover-art")[0]!.getAttribute("style")).toContain("saturate(0.4)");
+    expect(real).not.toHaveAttribute("data-in");
+    fireEvent.load(real.querySelector("img")!);
+    expect(real).toHaveAttribute("data-in");
+    expect(wall.querySelectorAll(".fr-cv-real")).toHaveLength(1);
+    setCoverUrls({});
+  });
+
   it("a tiny library is five large covers with their hours under each", async () => {
     const { dialog } = await openAt("tiny", "lighting");
     expect(dialog.querySelector(".fr-lgrid")).toBeNull();
@@ -134,6 +187,7 @@ describe("Lighting up", () => {
     expect(heights).toEqual([...heights].sort((a, b) => b - a));
     expect(Array.from(items).map((i) => i.querySelector("figcaption")?.textContent)).toEqual(["96h", "52h", "41h", "23h", "Not started"]);
     expect(within(dialog).getByRole("group", { name: "5 games, from Steam" })).toBeInTheDocument();
+    expect(within(dialog).queryByRole("progressbar")).toBeNull();
   });
 });
 

@@ -141,6 +141,11 @@ time, and only `art://` covers keep it untainted, so Save/Copy image should wait
 JSON, all CDN. `saveShareImage(blob, name)` and `copyShareImage(blob)` send the PNG to Rust as
 base64; the file path is chosen by the native dialog, never by the page.
 
+First run's Lighting wall (`screens/firstrun/CoverField.tsx` `CoverWall`, `ImportBar.tsx`) is the one place a cover
+develops in: the placeholder stays under it until the file loads, and a running fill sends `covers-changed` every
+1.5 s so the wall and the import bar fill as covers land. Its sizing, stable slots and the bar's states are written
+up in `src-tauri/README.md`, "First run: the screens after the Steam and Name steps".
+
 ## Rewind (Phase 9 UI)
 
 - `src/screens/rewind/` is the layer, `styles/rewind.css` its styles. The shell holds `rewindScope` (`openRewind(scope)` / `closeRewind()` on `ShellApi`) and mounts `<Rewind>` at z 85 next to the game sheet; it registers the `rewind` layer (Esc order per README 7.4) and the key controller the key table already had. Entry points: Year card (disabled with `card.rewind.label` when not playable), the month chapter panel in Year Overview (the button shows when the month cell carries `rewind`, an exact `{ year, month, label }` built in `moth-core`; nothing guesses the year), and a Needs-you item per `getRewindNudges()` item (read on start and on `onDayChanged`; Dismiss calls `dismissRewindNudge`). Inbox items gained an optional `sub` line for the nudge text.

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useApi } from "../../api";
+import { onCoverUrlsRefreshed } from "../../api/covers";
 import type { FirstRunFinished } from "../../bindings/FirstRunFinished";
 import type { FirstRunCopy } from "../../bindings/FirstRunCopy";
 import type { FirstRunStep } from "../../bindings/FirstRunStep";
@@ -16,7 +17,7 @@ const PROGRESS_REFETCH_MS = 400;
 
 /**
  * Step and view for the first-run flow. Every screen entered is recorded with `setFirstRunStep` (Hello included), the
- * view is read again when the step changes, a sync starts or ends, or progress arrives, and a store that connects
+ * view is read again when the step changes, a sync starts or ends, progress arrives, or (on Lighting) more covers are stored, and a store that connects
  * starts the import at once, whichever screen the person is on.
  */
 export function useFirstRun(onDone: () => void) {
@@ -111,6 +112,11 @@ export function useFirstRun(onDone: () => void) {
     },
     [],
   );
+
+  useEffect(() => {
+    if (step !== "lighting") return;
+    return onCoverUrlsRefreshed(() => void reload());
+  }, [reload, step]);
 
   useEffect(() => {
     if (vanished && step) api.setFirstRunStep(ordinalOf(step)).catch(fail);

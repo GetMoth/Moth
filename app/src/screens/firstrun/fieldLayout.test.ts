@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { FirstRunCoverLight } from "../../bindings/FirstRunCoverLight";
-import { FIELD_DOM_MAX, arrange, coverFilter, heroOf, inField, parseCounter, shelfHeight } from "./fieldLayout";
+import { FIELD_DOM_MAX, WALL_SMALL, arrange, coverFilter, fieldCoverWidth, heroOf, inField, parseCounter, placeStable, shelfHeight, wallLayout } from "./fieldLayout";
 
 const c = (appid: string, hours: number): FirstRunCoverLight => ({ appid, name: `Game ${appid}`, hours, lit: hours > 0, brightness: hours > 0 ? 0.8 : 0.62, hours_label: `${hours}h` });
 
@@ -41,5 +41,57 @@ describe("cover field", () => {
     expect(shown).toHaveLength(FIELD_DOM_MAX);
     expect(shown.some((x) => x.appid === "top")).toBe(true);
     expect(inField(covers.slice(0, 5))).toHaveLength(5);
+  });
+});
+
+describe("the wall", () => {
+  it("sizes covers to the library: 92px for a big one, larger as it shrinks, capped at 220px (250px below WALL_SMALL)", () => {
+    expect(fieldCoverWidth(1250, 1440, 900)).toBe(92);
+    expect(fieldCoverWidth(600, 1920, 1080)).toBe(92);
+    const sixty = fieldCoverWidth(60, 1440, 900);
+    expect(sixty).toBe(Math.round(Math.sqrt((1440 * 1.3 * 900 * 1.35) / (60 * 2.05))));
+    expect(sixty).toBeGreaterThan(92);
+    expect(fieldCoverWidth(31, 1440, 900)).toBeLessThanOrEqual(220);
+    expect(fieldCoverWidth(WALL_SMALL, 3840, 2160)).toBe(220);
+    expect(fieldCoverWidth(8, 3840, 2160)).toBe(250);
+    expect(fieldCoverWidth(20, 1440, 900)).toBeGreaterThan(sixty);
+    expect(fieldCoverWidth(0, 1440, 900)).toBe(250);
+  });
+
+  it("a big library fills the tilted field from the top-left, a small one is a centred grid", () => {
+    const big = wallLayout(60, 1440, 900);
+    expect(big.small).toBe(false);
+    expect(big.cols).toBe(Math.round((1440 * 1.3) / (big.width * 1.17)));
+    expect(big.top).toBeLessThanOrEqual(-60);
+    const small = wallLayout(20, 1440, 900);
+    expect(small.small).toBe(true);
+    const rows = Math.round((900 * 1.15) / (small.width * 1.755));
+    expect(small.cols).toBe(Math.ceil(20 / rows));
+    expect(small.left).toBeCloseTo((1440 - small.cols * small.width * 1.17) / 2);
+    expect(wallLayout(8, 1440, 900).cols).toBeGreaterThanOrEqual(1);
+    expect(wallLayout(0, 1440, 900).cols).toBe(1);
+  });
+
+  it("is recomputed for the window: a phone gets narrower columns of the 92px floor", () => {
+    const phone = wallLayout(60, 412, 915);
+    expect(phone.width).toBe(92);
+    expect(phone.cols).toBe(Math.round((412 * 1.3) / (92 * 1.17)));
+    expect(wallLayout(60, 1920, 1080).width).toBeGreaterThan(wallLayout(60, 1440, 900).width);
+  });
+
+  it("keeps every placed cover where it is: new covers fill new slots and the hero only lights up", () => {
+    const first = [c("top", 50), ...Array.from({ length: 20 }, (_, i) => c(`g${i}`, i % 2 ? 5 : 0))];
+    const placed = placeStable([], first, 9).map((x) => x.appid);
+    expect(placed[9]).toBe("top");
+    expect(placed).toEqual(arrange(first, 9).map((x) => x.appid));
+    const more = [c("new-top", 400), ...first, ...Array.from({ length: 15 }, (_, i) => c(`n${i}`, 1))];
+    const next = placeStable(placed, more, 9).map((x) => x.appid);
+    expect(next.slice(0, placed.length)).toEqual(placed);
+    expect(next).toHaveLength(more.length);
+    expect(new Set(next).size).toBe(more.length);
+    expect(heroOf(more)?.appid).toBe("new-top");
+    expect(placeStable(next, more, 9).map((x) => x.appid)).toEqual(next);
+    const fewer = placeStable(next, more.filter((x) => x.appid !== "g3"), 9).map((x) => x.appid);
+    expect(fewer).toEqual(next.filter((id) => id !== "g3"));
   });
 });

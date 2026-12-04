@@ -23,6 +23,40 @@ export function arrange(covers: readonly FirstRunCoverLight[], heroAt = 0): Firs
   return rest;
 }
 
+/** Covers that kept their place: `placed` (appids, in order) first, then covers new to the wall in the same stable scatter, so a cover never
+ * moves once it is on the wall. The first fill is `arrange`d, with the hero at `heroAt`. */
+export function placeStable(placed: readonly string[], covers: readonly FirstRunCoverLight[], heroAt = 0): FirstRunCoverLight[] {
+  if (placed.length === 0) return arrange(covers, heroAt);
+  const byId = new Map(covers.map((c) => [c.appid, c]));
+  const known = new Set(placed);
+  const kept = placed.flatMap((id) => byId.get(id) ?? []);
+  const fresh = covers.filter((c) => !known.has(c.appid)).sort((a, b) => hash(a.appid) - hash(b.appid));
+  return [...kept, ...fresh];
+}
+
+/** Below this many covers the wall is a centred grid of large covers rather than the tilted field. */
+export const WALL_SMALL = 30;
+
+/** Cover width that fills the tilted field over a `w` x `h` window with `n` covers: 92px for a big library, up to 220px (250px below `WALL_SMALL`). */
+export function fieldCoverWidth(n: number, w: number, h: number): number {
+  const area = w * 1.3 * (h * 1.35);
+  return Math.round(Math.max(92, Math.min(n < WALL_SMALL ? 250 : 220, Math.sqrt(area / (Math.max(1, n) * 2.05)))));
+}
+
+export type WallLayout = { width: number; cols: number; small: boolean; left: number; top: number };
+
+/** Where the wall sits: covers `width` wide in `cols` columns, centred on the window for a small library, from the top-left corner otherwise. */
+export function wallLayout(n: number, w: number, h: number): WallLayout {
+  const width = fieldCoverWidth(n, w, h);
+  const step = width * 1.17;
+  const small = n < WALL_SMALL;
+  const rows = Math.max(1, Math.round((h * 1.15) / (width * 1.755)));
+  const cols = Math.max(1, small ? Math.ceil(n / rows) : Math.min(n, Math.round((w * 1.3) / step)));
+  const gw = cols * step;
+  const gh = Math.ceil(Math.max(1, n) / cols) * width * 1.5 * 1.17;
+  return { width, cols, small, left: (w - gw) / 2, top: small ? (h - gh) / 2 - 40 : Math.min(-60, (h - gh) / 2 - 30) };
+}
+
 /** The most covers the field puts in the page: about 150 are in view on a 1440 window and about 230 on a 1920 TV, so a 600-cover sample is never drawn whole. */
 export const FIELD_DOM_MAX = 260;
 

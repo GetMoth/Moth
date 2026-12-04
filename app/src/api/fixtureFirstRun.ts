@@ -11,7 +11,7 @@ import type { MothApi } from "./MothApi";
  * First run for the dev fixture. Every view is `moth_core::first_run::build` generated
  * (fixtures/first_run/*.json, written by moth-core's `fixture_first_run` test), so no label or rule
  * lives here. `?firstrun=usual|huge|tiny|no_hours|no_stores|store_failed|estimates_loading` makes
- * first run due on that scene, and `?firstrun=sources_idle|waiting|connected|importing|failed|locked|private|other_*` opens
+ * first run due on that scene (`wall_reading|wall_covers|wall_done`: a 60-game library's import bar on Lighting), and `?firstrun=sources_idle|waiting|connected|importing|failed|locked|private|other_*` opens
  * the Stores or Sources screen on one of the v22 frames (`&firstrunstep=N` opens it at step N; `&land=MS` on `store_failed`
  * lets the failed store land after MS milliseconds, sending a sync-progress event, so the numbers can be watched updating in
  * place); without the parameter it is never due. Mutations only move the resume step and flip flags; a Steam key saved in
@@ -29,6 +29,9 @@ export const FIRST_RUN_SCENES = [
   "no_stores",
   "store_failed",
   "estimates_loading",
+  "wall_reading",
+  "wall_covers",
+  "wall_done",
   "sources_idle",
   "sources_waiting",
   "sources_connected",
