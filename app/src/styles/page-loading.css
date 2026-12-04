@@ -3,6 +3,7 @@
 .ld-stage .mk-prog { margin-bottom: 4px; }
 .ld-h { margin: 0; font: 600 28px / 1.15 var(--font-display); letter-spacing: -0.01em; color: var(--c-text); text-wrap: balance; }
 .ld-num { color: var(--c-amber); font-variant-numeric: tabular-nums; }
+.ld-of { color: var(--c-text-3); font-variant-numeric: tabular-nums; }
 .ld-p { margin: 0; max-width: 420px; font: 400 15px / 1.5 var(--font-body); color: var(--c-text-2); min-height: 1.5em; text-wrap: pretty; }
 .ld-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 14px; }
 .m-shell[data-phone] .ld-title { display: none; }

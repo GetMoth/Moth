@@ -7,7 +7,7 @@ export function Lamp({ lamp, busy, onRetry }: { lamp: FirstRunLamp; busy: boolea
   const failed = lamp.state === "failed";
   return (
     <div className="fr-lamp" data-state={lamp.state}>
-      <MarkProgress size={46} dim={failed} value={lamp.share ?? undefined} label={lamp.name} progress={failed ? undefined : lamp.head.join("")} />
+      <MarkProgress size={46} dim={failed} value={lamp.share ?? undefined} label={lamp.name} progress={failed || lamp.state === "done" ? undefined : lamp.head.join("")} />
       <span className="fr-lamp-text">
         <span className="fr-lamp-h">
           {lamp.head.map((part, i) =>

@@ -19,9 +19,9 @@ function words(page: LoadingPage) {
   return { loading: t("Loading your stats"), failed: t("Your stats didn't load"), slow: t("This can take a minute the first time."), opens: t("Your stats open when the import is done.") };
 }
 
-/** The import line from Rust (`SyncProgress.line`): text at even places, numbers at odd ones, set apart. */
+/** The import line from Rust (`SyncProgress.line`): text at even places, numbers at odd ones; the count is lit, a total after it is not. */
 function ImportHead({ line }: { line: string[] }) {
-  return <>{line.map((part, i) => (i % 2 === 0 ? part : <span key={i} className="ld-num">{part}</span>))}</>;
+  return <>{line.map((part, i) => (i % 2 === 0 ? part : <span key={i} className={i === 1 ? "ld-num" : "ld-of"}>{part}</span>))}</>;
 }
 
 function Waiting({ page, onReport }: { page: LoadingPage; onReport: () => void }) {

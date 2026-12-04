@@ -86,6 +86,8 @@ describe("PageLoading", () => {
     expect(screen.getByText("Your library opens when the import is done.")).toBeInTheDocument();
     update(running(step({ phase: "art", done: 180, total: 412, line: ["", "180", " / ", "412", " covers stored"] })));
     expect(screen.getByRole("heading", { name: "180 / 412 covers stored" })).toBeInTheDocument();
+    expect([...document.querySelectorAll(".ld-num")].map((n) => n.textContent)).toEqual(["180"]);
+    expect(document.querySelector(".ld-of")).toHaveTextContent("412");
     const bar = screen.getByRole("progressbar", { name: "Loading your library" });
     expect(bar).toHaveAttribute("aria-valuetext", "180 / 412 covers stored");
     expect(bar).toHaveAttribute("aria-valuenow", "44");

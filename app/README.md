@@ -174,14 +174,15 @@ skeleton rows and the one-line "couldn't load" alert. It is the approved "loadin
 - During an import that this app started (`useSync().scope` set and a `sync-progress` event in hand) the line is
   `SyncProgress.line`, written in Rust (`moth_core::sync::ImportLines` with `first_run::progress_line`, the same words
   as first run's lamp): the games each store has sent so far ("412 games read from Steam"), then the art phase's
-  covers ("180 / 412 covers stored"), cut at its numbers so the page sets them apart (`.ld-num`). The mark is lit to
+  covers ("180 / 412 covers stored"), cut at its numbers so the page sets them apart: the count lit amber (`.ld-num`), a total after it dimmed
+  (`.ld-of`, as the lamp's `.fr-lamp-of`). The mark is lit to
   `done / total` outside the library phase; other phases keep the games line. Nothing is estimated and no import
   wording lives in TS.
 - Screen readers: no live region wraps the counts. The page is not `aria-busy`; during an import the mark is a
   `progressbar` (name "Loading your library", value text the import line, `aria-valuenow` the percent once there is a
   total), and only the stage label ("Loading your library" to "Still loading") is `aria-live="polite"`. A failed load
-  is an `alert`. First run's lamp works the same way: its mark is the progressbar, and only its one-line state
-  (`.fr-lamp-line`) is a `status`.
+  is an `alert`. First run's lamp works the same way: its mark is the progressbar while the import runs (an `img` named
+  "Import progress" once it is done or failed), and only its one-line state (`.fr-lamp-line`) is a `status`.
 - Dev fixture: `?pageload=stuck` keeps the three page reads waiting, `failed` fails them, and `import` keeps them
   waiting while a Refresh started in the app (palette, Settings) plays a scripted import (`api/fixturePageLoad.ts`).
 
