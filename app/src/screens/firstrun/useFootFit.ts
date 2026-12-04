@@ -12,10 +12,13 @@ export function footFit(base: LightingFit, w: number, h: number, need: FootNeed)
   return fit === "compact" && h > COMPACT_MAX_H && w < need.compact ? "narrow" : fit;
 }
 
+/** Layout offsets are whole pixels, so a part may read one pixel past a foot it fits. */
+const ROUNDING = 1;
+
 /** `need` after the `fit` layout, drawn at page width `w`, spilled `overflow` page pixels past its foot. It only grows, so a layout dropped
  * for being too wide comes back only once the page is wider than its content, and the choice never flips back and forth. */
 export function grownNeed(need: FootNeed, fit: LightingFit, w: number, overflow: number): FootNeed {
-  if (overflow <= 0.5 || fit === "narrow") return need;
+  if (overflow <= ROUNDING || fit === "narrow") return need;
   const key = fit === undefined ? "full" : "compact";
   const at = Math.ceil(w + overflow) + 1;
   return at > need[key] ? { ...need, [key]: at } : need;

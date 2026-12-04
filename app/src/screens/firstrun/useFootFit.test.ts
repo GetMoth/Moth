@@ -20,6 +20,7 @@ describe("the lighting foot's measured fit", () => {
     expect(grownNeed(need, undefined, 1300, 20)).toBe(need);
     expect(grownNeed(need, "compact", 1300, 0)).toBe(need);
     expect(grownNeed(need, "narrow", 600, 300)).toBe(need);
+    expect(grownNeed(need, "compact", 901, 1)).toBe(need);
     expect(grownNeed(need, "compact", 950, 12).compact).toBe(963);
     const content = 1210;
     const seen: (string | undefined)[] = [];
