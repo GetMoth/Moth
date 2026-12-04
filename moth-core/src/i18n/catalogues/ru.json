@@ -3905,5 +3905,6 @@
   "{} games ready|one": "{} игра готова",
   "{} games ready|other": "{} игры готово",
   "{} game read from {}": "{} игра прочитана из {}",
-  "{} game ready": "{} игра готова"
+  "{} game ready": "{} игра готова",
+  "This version has no release notes.": "У этой версии нет примечаний к выпуску."
 }

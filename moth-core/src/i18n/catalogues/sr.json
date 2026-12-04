@@ -3905,5 +3905,6 @@
   "{} games ready|one": "{} igra spremna",
   "{} games ready|other": "{} igara spremno",
   "{} game read from {}": "{} igra pročitana iz {}",
-  "{} game ready": "{} igra spremna"
+  "{} game ready": "{} igra spremna",
+  "This version has no release notes.": "Ova verzija nema beleške o izdanju."
 }

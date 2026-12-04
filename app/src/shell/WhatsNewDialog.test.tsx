@@ -176,4 +176,21 @@ describe("What's new", () => {
         delete document.documentElement.dataset[attr];
       }
     });
+
+  it("draws no empty summary, list or date, and says there is nothing to show when the notes are empty", () => {
+    const { unmount } = render(<WhatsNewDialog notes={{ version: "0.2.0", date: "", summary: "", changes: [] }} confirm="Update" onConfirm={() => {}} onClose={() => {}} />);
+    const dialog = screen.getByRole("dialog");
+    expect(dialog.querySelector(".dialog-kicker")).toBeNull();
+    expect(dialog.querySelector('[data-row="notes-summary"]')).toBeNull();
+    expect(dialog.querySelector('[data-row="notes-changes"]')).toBeNull();
+    expect(dialog.querySelector('[data-row="notes-empty"]')?.textContent).toBe("Nothing to show for this version yet.");
+    expect(within(dialog).getByRole("button", { name: "Update" })).toBeInTheDocument();
+    unmount();
+    render(<WhatsNewDialog notes={{ ...flat, summary: "" }} onClose={() => {}} />);
+    const some = screen.getByRole("dialog");
+    expect(some.querySelector('[data-row="notes-summary"]')).toBeNull();
+    expect(some.querySelector('[data-row="notes-empty"]')).toBeNull();
+    expect(within(some).getAllByRole("listitem")).toHaveLength(3);
+  });
 });
+

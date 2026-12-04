@@ -45,7 +45,10 @@ function SectionPicture({ theme }: { theme: string }) {
 
 /** The release notes for one version: shown before Update, and once after an update. */
 export function WhatsNewDialog({ notes, onClose, confirm, onConfirm }: Props) {
-  const top = useRef<HTMLParagraphElement>(null);
+  const top = useRef<HTMLElement | null>(null);
+  const mark = useCallback((el: HTMLElement | null) => {
+    if (el) top.current = el;
+  }, []);
   const body = useCallback(() => top.current?.closest<HTMLElement>(".dialog-body") ?? null, []);
 
   useEffect(() => {
@@ -75,7 +78,8 @@ export function WhatsNewDialog({ notes, onClose, confirm, onConfirm }: Props) {
   usePadAction("pad-down", () => step(body(), 1), { overLayers: true, first: true });
   usePadAction("pad-up", () => step(body(), -1), { overLayers: true, first: true });
 
-  const sections = notes.sections ?? [];
+  const sections = (notes.sections ?? []).filter((sec) => sec.changes.length > 0);
+  const empty = !notes.summary && sections.length === 0 && notes.changes.length === 0;
   return (
     <Dialog
       className="wn-dialog"
@@ -91,11 +95,19 @@ export function WhatsNewDialog({ notes, onClose, confirm, onConfirm }: Props) {
         </>
       }
     >
-      <p ref={top} className="wn-summary" data-row="notes-summary" lang="en" dir="ltr">
-        {notes.summary}
-      </p>
+      {empty ? (
+        <p ref={mark} className="wn-summary" data-row="notes-empty">
+          {t("Nothing to show for this version yet.")}
+        </p>
+      ) : (
+        notes.summary && (
+          <p ref={mark} className="wn-summary" data-row="notes-summary" lang="en" dir="ltr">
+            {notes.summary}
+          </p>
+        )
+      )}
       {sections.length > 0 ? (
-        <div className="wn-sections">
+        <div ref={mark} className="wn-sections">
           {sections.map((sec, i) => {
             const pic = sec.theme && hasPreview(sec.theme) ? sec.theme : null;
             return (
@@ -116,11 +128,13 @@ export function WhatsNewDialog({ notes, onClose, confirm, onConfirm }: Props) {
           })}
         </div>
       ) : (
-        <ul className="wn-list" data-row="notes-changes" lang="en" dir="ltr">
-          {notes.changes.map((c, j) => (
-            <li key={`${j}:${c}`}>{c}</li>
-          ))}
-        </ul>
+        notes.changes.length > 0 && (
+          <ul ref={mark} className="wn-list" data-row="notes-changes" lang="en" dir="ltr">
+            {notes.changes.map((c, j) => (
+              <li key={`${j}:${c}`}>{c}</li>
+            ))}
+          </ul>
+        )
       )}
     </Dialog>
   );

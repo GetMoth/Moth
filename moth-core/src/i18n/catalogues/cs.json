@@ -3836,5 +3836,6 @@
   "{} games ready|one": "{} hra připravena",
   "{} games ready|other": "{} her připraveno",
   "{} game read from {}": "{} hra načtena z {}",
-  "{} game ready": "{} hra připravena"
+  "{} game ready": "{} hra připravena",
+  "This version has no release notes.": "Tato verze nemá poznámky k vydání."
 }

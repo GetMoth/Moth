@@ -3905,5 +3905,6 @@
   "{} games ready|one": "{} gra gotowa",
   "{} games ready|other": "{} gry gotowej",
   "{} game read from {}": "{} gra wczytana z {}",
-  "{} game ready": "{} gra gotowa"
+  "{} game ready": "{} gra gotowa",
+  "This version has no release notes.": "Ta wersja nie ma informacji o wydaniu."
 }

@@ -3769,5 +3769,6 @@
   "{} games ready|other": "{} spēles gatavas",
   "{} games ready|zero": "{} spēļu gatavs",
   "{} game read from {}": "{} spēle nolasīta no {}",
-  "{} game ready": "{} spēle gatava"
+  "{} game ready": "{} spēle gatava",
+  "This version has no release notes.": "Šai versijai nav laidiena piezīmju."
 }

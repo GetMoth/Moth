@@ -3556,5 +3556,6 @@
   "{} games ready|one": "{} peli valmiina",
   "{} games ready|other": "{} peliä valmiina",
   "{} game read from {}": "{} peli luettu: {}",
-  "{} game ready": "{} peli valmiina"
+  "{} game ready": "{} peli valmiina",
+  "This version has no release notes.": "Tällä versiolla ei ole julkaisutietoja."
 }

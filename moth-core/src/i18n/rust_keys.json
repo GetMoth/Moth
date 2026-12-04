@@ -444,7 +444,7 @@
  {
   "key": "Allow Android to install the update.",
   "placeholders": 0,
-  "where": "moth-core/src/update.rs:579"
+  "where": "moth-core/src/update.rs:649"
  },
  {
   "key": "Allow logging missed play",
@@ -912,12 +912,12 @@
  {
   "key": "Checks getmoth.app once a day for a new version, or the GitHub release page if it can't be reached. Sends nothing about you. Installs only when you press Update.",
   "placeholders": 0,
-  "where": "moth-core/src/update.rs:571"
+  "where": "moth-core/src/update.rs:641"
  },
  {
   "key": "Checks getmoth.app once a day for a new version. Sends nothing about you. Installs only when you press Update.",
   "placeholders": 0,
-  "where": "moth-core/src/update.rs:573"
+  "where": "moth-core/src/update.rs:643"
  },
  {
   "key": "Checks your data, sign-ins, sync and this device. Nothing changes.",
@@ -1178,7 +1178,7 @@
  {
   "key": "Couldn't look for updates",
   "placeholders": 0,
-  "where": "moth-core/src/update.rs:545"
+  "where": "moth-core/src/update.rs:615"
  },
  {
   "key": "Couldn't merge",
@@ -1439,7 +1439,7 @@
  {
   "key": "Download",
   "placeholders": 0,
-  "where": "moth-core/src/update.rs:562"
+  "where": "moth-core/src/update.rs:632"
  },
  {
   "key": "Download a backup first",
@@ -1449,7 +1449,7 @@
  {
   "key": "Download this update from getmoth.app or GitHub.",
   "placeholders": 0,
-  "where": "moth-core/src/update.rs:532"
+  "where": "moth-core/src/update.rs:601"
  },
  {
   "key": "Dropped at {}",
@@ -2734,12 +2734,12 @@
  {
   "key": "Look for updates",
   "placeholders": 0,
-  "where": "moth-core/src/update.rs:555"
+  "where": "moth-core/src/update.rs:625"
  },
  {
   "key": "Look for updates automatically",
   "placeholders": 0,
-  "where": "moth-core/src/update.rs:560"
+  "where": "moth-core/src/update.rs:630"
  },
  {
   "key": "Look up missing cover art online",
@@ -2749,7 +2749,7 @@
  {
   "key": "Looked for updates {}.",
   "placeholders": 1,
-  "where": "moth-core/src/update.rs:546"
+  "where": "moth-core/src/update.rs:616"
  },
  {
   "key": "Looks through this PC and your game folders",
@@ -2894,7 +2894,7 @@
  {
   "key": "Managed by a package manager. Update it there.",
   "placeholders": 0,
-  "where": "moth-core/src/update.rs:543"
+  "where": "moth-core/src/update.rs:613"
  },
  {
   "key": "Mapped games",
@@ -3136,7 +3136,7 @@
  {
   "key": "Moth hasn't looked for updates yet.",
   "placeholders": 0,
-  "where": "moth-core/src/update.rs:547"
+  "where": "moth-core/src/update.rs:617"
  },
  {
   "key": "Moth holds back new changes until the clocks match.",
@@ -3272,27 +3272,27 @@
  {
   "key": "Moth {}",
   "placeholders": 1,
-  "where": "moth-core/src/update.rs:547"
+  "where": "moth-core/src/update.rs:617"
  },
  {
   "key": "Moth {} is available",
   "placeholders": 1,
-  "where": "moth-core/src/update.rs:541"
+  "where": "moth-core/src/update.rs:610"
  },
  {
   "key": "Moth {} is installed",
   "placeholders": 1,
-  "where": "moth-core/src/update.rs:540"
+  "where": "moth-core/src/update.rs:609"
  },
  {
   "key": "Moth {} is ready",
   "placeholders": 1,
-  "where": "moth-core/src/update.rs:562"
+  "where": "moth-core/src/update.rs:632"
  },
  {
   "key": "Moth {} is up to date",
   "placeholders": 1,
-  "where": "moth-core/src/update.rs:546"
+  "where": "moth-core/src/update.rs:616"
  },
  {
   "key": "Moved views.",
@@ -4289,7 +4289,7 @@
  {
   "key": "Read what changed, then update. Your data stays.",
   "placeholders": 0,
-  "where": "moth-core/src/update.rs:542"
+  "where": "moth-core/src/update.rs:611"
  },
  {
   "key": "Read-only",
@@ -4579,7 +4579,7 @@
  {
   "key": "Restart Moth to start using it.",
   "placeholders": 0,
-  "where": "moth-core/src/update.rs:540"
+  "where": "moth-core/src/update.rs:609"
  },
  {
   "key": "Restore in Ludusavi",
@@ -5659,12 +5659,12 @@
  {
   "key": "The installer is opening. Finish it, then start Moth.",
   "placeholders": 0,
-  "where": "moth-core/src/update.rs:579"
+  "where": "moth-core/src/update.rs:649"
  },
  {
   "key": "The installer is opening. Moth closes so it can finish.",
   "placeholders": 0,
-  "where": "moth-core/src/update.rs:579"
+  "where": "moth-core/src/update.rs:649"
  },
  {
   "key": "The itch app installs {}. It needs your itch.io account signed in there.",
@@ -5800,7 +5800,7 @@
  {
   "key": "There's no installer for this device yet.",
   "placeholders": 0,
-  "where": "moth-core/src/update.rs:544"
+  "where": "moth-core/src/update.rs:614"
  },
  {
   "key": "There's no newer version to install.",
@@ -5948,6 +5948,11 @@
   "key": "This session's start time can't be read, so it can only be deleted.",
   "placeholders": 0,
   "where": "src-tauri/src/year_edit.rs:72"
+ },
+ {
+  "key": "This version has no release notes.",
+  "placeholders": 0,
+  "where": "moth-core/src/update.rs:612"
  },
  {
   "key": "This works only if your Switch is already set up in Nintendo's Parental Controls app. Moth won't ask you to set that up just for this.",
@@ -6198,7 +6203,7 @@
  {
   "key": "Updated. Restart Moth to use the new version.",
   "placeholders": 0,
-  "where": "moth-core/src/update.rs:579"
+  "where": "moth-core/src/update.rs:649"
  },
  {
   "key": "Use a key instead",
@@ -6398,7 +6403,7 @@
  {
   "key": "What's new",
   "placeholders": 0,
-  "where": "moth-core/src/update.rs:558"
+  "where": "moth-core/src/update.rs:628"
  },
  {
   "key": "What's new in this version",

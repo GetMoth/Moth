@@ -3490,5 +3490,6 @@
   "{} games read from {}|other": "Đã đọc {} trò chơi từ {}",
   "{} games ready|other": "{} trò chơi đã sẵn sàng",
   "{} game read from {}": "Đã đọc {} trò chơi từ {}",
-  "{} game ready": "{} trò chơi đã sẵn sàng"
+  "{} game ready": "{} trò chơi đã sẵn sàng",
+  "This version has no release notes.": "Phiên bản này không có ghi chú phát hành."
 }

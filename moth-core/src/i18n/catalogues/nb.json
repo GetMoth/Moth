@@ -3559,5 +3559,6 @@
   "{} games ready|one": "{} spill klart",
   "{} games ready|other": "{} spill klare",
   "{} game read from {}": "{} spill lest fra {}",
-  "{} game ready": "{} spill klart"
+  "{} game ready": "{} spill klart",
+  "This version has no release notes.": "Denne versjonen har ingen versjonsmerknader."
 }

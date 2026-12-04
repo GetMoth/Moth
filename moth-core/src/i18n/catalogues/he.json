@@ -3624,5 +3624,6 @@
   "{} games ready|other": "{} משחקים מוכנים",
   "{} games ready|two": "{} משחקים מוכנים",
   "{} game read from {}": "משחק {} נקרא מ־{}",
-  "{} game ready": "משחק {} מוכן"
+  "{} game ready": "משחק {} מוכן",
+  "This version has no release notes.": "לגרסה הזו אין הערות שחרור."
 }

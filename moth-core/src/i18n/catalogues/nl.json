@@ -3559,5 +3559,6 @@
   "{} games ready|one": "{} game klaar",
   "{} games ready|other": "{} games klaar",
   "{} game read from {}": "{} game gelezen van {}",
-  "{} game ready": "{} game klaar"
+  "{} game ready": "{} game klaar",
+  "This version has no release notes.": "Deze versie heeft geen release-opmerkingen."
 }

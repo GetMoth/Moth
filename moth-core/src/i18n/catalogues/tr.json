@@ -3493,5 +3493,6 @@
   "{} games read from {}|other": "{} oyun okundu: {}",
   "{} games ready|other": "{} oyun hazır",
   "{} game read from {}": "{} oyun okundu: {}",
-  "{} game ready": "{} oyun hazır"
+  "{} game ready": "{} oyun hazır",
+  "This version has no release notes.": "Bu sürümün sürüm notları yok."
 }

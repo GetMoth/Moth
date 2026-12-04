@@ -3555,5 +3555,6 @@
   "{} games ready|one": "{} mäng valmis",
   "{} games ready|other": "{} mängu valmis",
   "{} game read from {}": "{} mäng loetud: {}",
-  "{} game ready": "{} mäng valmis"
+  "{} game ready": "{} mäng valmis",
+  "This version has no release notes.": "Sellel versioonil pole väljalaskemärkmeid."
 }

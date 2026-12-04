@@ -3493,5 +3493,6 @@
   "{} games read from {}|other": "{}개 게임을 {}에서 읽음",
   "{} games ready|other": "{}개 게임 준비됨",
   "{} game read from {}": "{}개 게임을 {}에서 읽음",
-  "{} game ready": "{}개 게임 준비됨"
+  "{} game ready": "{}개 게임 준비됨",
+  "This version has no release notes.": "이 버전에는 릴리스 노트가 없습니다."
 }

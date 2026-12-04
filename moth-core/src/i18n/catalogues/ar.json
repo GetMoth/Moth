@@ -4108,5 +4108,6 @@
   "{} games ready|two": "{} لعبتان جاهزتان",
   "{} games ready|zero": "{} ألعاب جاهزة",
   "{} game read from {}": "{} لعبة قُرئت من {}",
-  "{} game ready": "{} لعبة جاهزة"
+  "{} game ready": "{} لعبة جاهزة",
+  "This version has no release notes.": "لا توجد ملاحظات إصدار لهذا الإصدار."
 }

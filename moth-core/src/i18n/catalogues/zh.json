@@ -3493,5 +3493,6 @@
   "{} games read from {}|other": "已从 {2} 读取 {1} 款游戏",
   "{} games ready|other": "{} 款游戏已就绪",
   "{} game read from {}": "已从 {2} 读取 {1} 款游戏",
-  "{} game ready": "{} 款游戏已就绪"
+  "{} game ready": "{} 款游戏已就绪",
+  "This version has no release notes.": "此版本没有发布说明。"
 }

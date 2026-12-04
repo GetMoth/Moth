@@ -93,7 +93,7 @@ export function UpdateRows({ about }: { about: AboutSection }) {
           {view.check_label}
         </Button>
         {view.install_label && (
-          <Button size="sm" disabled={busy} onClick={() => setConfirming(true)}>
+          <Button size="sm" disabled={busy} onClick={() => (view.notes ? setConfirming(true) : install())}>
             {view.install_label}
           </Button>
         )}

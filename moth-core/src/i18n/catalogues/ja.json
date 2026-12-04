@@ -2381,5 +2381,6 @@
   "{} games read from {}|other": "{} 本のゲームを {} から読み込みました",
   "{} games ready|other": "{} 本のゲームの準備ができました",
   "{} game read from {}": "{} 本のゲームを {} から読み込みました",
-  "{} game ready": "{} 本のゲームの準備ができました"
+  "{} game ready": "{} 本のゲームの準備ができました",
+  "This version has no release notes.": "このバージョンにはリリースノートがありません。"
 }

@@ -372,11 +372,16 @@ fn loose_notes_shape(n: &mut serde_json::Map<String, serde_json::Value>) -> Opti
 
 /// The installers a manifest offers: entries this build can read with an https address, a sha256 and a size inside
 /// the cap. Anything else (a kind this build does not know, a bad field, an entry that is no object) is dropped.
+/// A kind that more than one entry names offers no installer at all, counted before anything is dropped, so a
+/// dropped entry can never hand its kind to a sibling built for another device.
 fn sound_assets(raw: Option<serde_json::Value>) -> Vec<Asset> {
     let Some(serde_json::Value::Array(list)) = raw else { return Vec::new() };
+    let kind_of = |a: &serde_json::Value| a.get("kind").and_then(|k| serde_json::from_value::<InstallKind>(k.clone()).ok());
+    let named: Vec<InstallKind> = list.iter().filter_map(kind_of).collect();
+    let once = |k: InstallKind| named.iter().filter(|n| **n == k).count() == 1;
     list.into_iter()
         .filter_map(|a| serde_json::from_value::<Asset>(a).ok())
-        .filter(|a| a.url.starts_with("https://") && is_sha256(&a.sha256) && a.size > 0 && a.size <= MAX_INSTALLER_BYTES)
+        .filter(|a| once(a.kind) && a.url.starts_with("https://") && is_sha256(&a.sha256) && a.size > 0 && a.size <= MAX_INSTALLER_BYTES)
         .collect()
 }
 
@@ -585,6 +590,12 @@ pub struct UpdateView {
     pub sync_strip: Option<SyncStrip>,
 }
 
+/// Whether the notes say anything: a summary, a change or a section. A manifest whose notes were trimmed to nothing
+/// (`lenient_notes`) offers no notes, so the app neither promises them nor opens an empty dialog.
+fn has_notes(n: &ReleaseNotes) -> bool {
+    !n.summary.is_empty() || !n.changes.is_empty() || !n.sections.is_empty()
+}
+
 /// What the notice says when the manifest came from the fallback and Moth will not install from it.
 pub fn fallback_notice(lang: Lang) -> String {
     tr(lang, "Download this update from getmoth.app or GitHub.")
@@ -597,7 +608,8 @@ pub fn view(lang: Lang, i: &UpdateIn) -> UpdateView {
     let (status, title, sub) = match (newer, &i.failed) {
         _ if pending.is_some() => (UpdatePhase::RestartPending, tr_with(lang, "Moth {} is installed", &[pending.unwrap_or_default()]), tr(lang, "Restart Moth to start using it.")),
         (Some(m), _) if has_file && i.from_fallback => (UpdatePhase::NoticeOnly, tr_with(lang, "Moth {} is available", &[&m.version]), fallback_notice(lang)),
-        (Some(m), _) if has_file => (UpdatePhase::Available, tr_with(lang, "Moth {} is available", &[&m.version]), tr(lang, "Read what changed, then update. Your data stays.")),
+        (Some(m), _) if has_file && has_notes(&m.notes) => (UpdatePhase::Available, tr_with(lang, "Moth {} is available", &[&m.version]), tr(lang, "Read what changed, then update. Your data stays.")),
+        (Some(m), _) if has_file => (UpdatePhase::Available, tr_with(lang, "Moth {} is available", &[&m.version]), tr(lang, "This version has no release notes.")),
         (Some(m), _) if i.kind.is_none() => (UpdatePhase::NoticeOnly, tr_with(lang, "Moth {} is available", &[&m.version]), tr(lang, "Managed by a package manager. Update it there.")),
         (Some(m), _) => (UpdatePhase::NoticeOnly, tr_with(lang, "Moth {} is available", &[&m.version]), tr(lang, "There's no installer for this device yet.")),
         (None, Some(why)) => (UpdatePhase::Failed, tr(lang, "Couldn't look for updates"), why.clone()),
@@ -612,7 +624,7 @@ pub fn view(lang: Lang, i: &UpdateIn) -> UpdateView {
         sub,
         check_label: tr(lang, "Look for updates"),
         install_label: (status == UpdatePhase::Available).then(|| tr(lang, "Update")),
-        notes: newer.map(|m| m.notes.clone()),
+        notes: newer.filter(|m| has_notes(&m.notes)).map(|m| m.notes.clone()),
         notes_heading: tr(lang, "What's new"),
         auto_check: i.auto_check,
         auto_check_label: tr(lang, "Look for updates automatically"),
@@ -1002,6 +1014,44 @@ mod tests {
         assert!(check_due(Some(100), 100 + AUTO_CHECK_EVERY_SECS, AUTO_CHECK_EVERY_SECS));
         assert!(check_due(Some(500), 100, MANUAL_GAP_SECS), "clock behind the last check");
         assert!(check_due(Some(100), 161, MANUAL_GAP_SECS) && !check_due(Some(100), 159, MANUAL_GAP_SECS));
+    }
+
+    #[test]
+    fn a_kind_listed_twice_offers_no_installer_even_when_one_entry_is_dropped() {
+        let deb = |url: &str, arch: &str| serde_json::json!({"kind": "deb", "url": url, "sha256": SHA, "size": 10, "arch": arch});
+        let app = serde_json::json!({"kind": "app_image", "url": "https://h/x.AppImage", "sha256": SHA, "size": 10});
+        let with = |assets: serde_json::Value| serde_json::json!({"version": "0.2.0", "assets": assets, "notes": {"version": "0.2.0", "changes": ["One."]}}).to_string();
+        for assets in [
+            serde_json::json!([deb("http://h/amd64.deb", "amd64"), deb("https://h/arm64.deb", "arm64"), app.clone()]),
+            serde_json::json!([deb("https://h/amd64.deb", "amd64"), deb("https://h/arm64.deb", "arm64"), app.clone()]),
+            serde_json::json!([{"kind": "deb", "url": 5}, deb("https://h/arm64.deb", "arm64"), app.clone()]),
+        ] {
+            let m = parse_manifest(&with(assets.clone())).unwrap();
+            assert_eq!(pick(&m, InstallKind::Deb), None, "{assets}");
+            assert_eq!(pick(&m, InstallKind::AppImage).map(|a| a.url.as_str()), Some("https://h/x.AppImage"), "another kind stays: {assets}");
+        }
+        let one = parse_manifest(&with(serde_json::json!([{"kind": "flatpak", "url": "https://h/a"}, {"kind": "flatpak", "url": "https://h/b"}, deb("https://h/amd64.deb", "amd64")]))).unwrap();
+        assert_eq!(pick(&one, InstallKind::Deb).map(|a| a.url.as_str()), Some("https://h/amd64.deb"), "a repeated unknown kind costs nothing");
+    }
+
+    #[test]
+    fn notes_trimmed_to_nothing_offer_the_update_without_promising_notes() {
+        let mut bare = manifest("0.2.0", &[InstallKind::AppImage]);
+        bare.notes = ReleaseNotes { version: "0.2.0".into(), date: String::new(), summary: String::new(), changes: vec![], sections: vec![] };
+        let read = parse_manifest(&serde_json::json!({"version": "0.2.0", "assets": serde_json::to_value(&bare.assets).unwrap(), "notes": {"version": "0.2.0"}}).to_string()).unwrap();
+        assert_eq!(read.notes, bare.notes);
+        let base = UpdateIn { current: "0.1.0".into(), kind: Some(InstallKind::AppImage), checked: Some("today".into()), latest: Some(read), ..Default::default() };
+        let v = view(Lang::English, &base);
+        assert_eq!((v.status, v.install_label.as_deref(), v.notes.as_ref()), (UpdatePhase::Available, Some("Update"), None));
+        assert_eq!(v.sub, "This version has no release notes.");
+        assert_eq!(v.inbox.as_ref().map(|i| i.sub.as_str()), Some(""), "the inbox item hides an empty line");
+        for kept in [ReleaseNotes { summary: "Fixes.".into(), ..bare.notes.clone() }, ReleaseNotes { changes: vec!["One.".into()], ..bare.notes.clone() }] {
+            let v = view(Lang::English, &UpdateIn { latest: Some(Manifest { notes: kept.clone(), ..bare.clone() }), ..base.clone() });
+            assert_eq!(v.notes.as_ref(), Some(&kept));
+            assert!(v.sub.starts_with("Read what changed"), "{kept:?}");
+        }
+        let notice = view(Lang::English, &UpdateIn { from_fallback: true, latest: Some(bare.clone()), ..base.clone() });
+        assert_eq!((notice.status, notice.sub.as_str(), notice.notes.as_ref()), (UpdatePhase::NoticeOnly, fallback_notice(Lang::English).as_str(), None));
     }
 
     #[test]

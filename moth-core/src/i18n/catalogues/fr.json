@@ -3641,5 +3641,6 @@
   "{} games ready|one": "{} jeu prêt",
   "{} games ready|other": "{} jeux prêts",
   "{} game read from {}": "{} jeu lu depuis {}",
-  "{} game ready": "{} jeu prêt"
+  "{} game ready": "{} jeu prêt",
+  "This version has no release notes.": "Cette version n'a pas de notes de version."
 }

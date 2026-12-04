@@ -3490,5 +3490,6 @@
   "{} games read from {}|other": "{} gim dibaca dari {}",
   "{} games ready|other": "{} gim siap",
   "{} game read from {}": "{} gim dibaca dari {}",
-  "{} game ready": "{} gim siap"
+  "{} game ready": "{} gim siap",
+  "This version has no release notes.": "Versi ini tidak punya catatan rilis."
 }

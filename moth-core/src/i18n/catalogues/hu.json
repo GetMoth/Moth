@@ -3559,5 +3559,6 @@
   "{} games ready|one": "{} játék kész",
   "{} games ready|other": "{} játék kész",
   "{} game read from {}": "{} játék beolvasva innen: {}",
-  "{} game ready": "{} játék kész"
+  "{} game ready": "{} játék kész",
+  "This version has no release notes.": "Ehhez a verzióhoz nincsenek kiadási megjegyzések."
 }
