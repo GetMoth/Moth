@@ -110,8 +110,11 @@ pub const LATER_FOR_SECS: i64 = AUTO_CHECK_EVERY_SECS;
 /// A version longer than this is no version (the release tool holds to the same cap).
 pub const MAX_VERSION_LEN: usize = 32;
 
+/// A version's three numbers and its pre-release tail, if any.
+type Parsed<'a> = ((u64, u64, u64), Option<&'a str>);
+
 /// `major.minor.patch` of ASCII digits with an optional `-pre` tail of dot-separated, non-empty identifiers.
-fn parse_version(v: &str) -> Option<((u64, u64, u64), Option<&str>)> {
+fn parse_version(v: &str) -> Option<Parsed<'_>> {
     if v.len() > MAX_VERSION_LEN {
         return None;
     }
