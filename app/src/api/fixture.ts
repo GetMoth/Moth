@@ -271,6 +271,7 @@ export function fixtureApi(): MothApi {
     addManualGame: (name) => library.api.addGame(name, null, "library"),
     getCoverUrls: () => Promise.resolve(fixtureCoverUrls()),
     onCoversChanged: () => () => {},
+    onCoversProgress: () => () => {},
     onDataChanged: () => () => {},
     onStoreConnected: () => () => {},
     onSyncProgress: firstRun.onProgress,

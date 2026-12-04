@@ -6,6 +6,8 @@ pub const LIVE_CHANGED: &str = "live-changed";
 pub const INSTALLED_CHANGED: &str = "installed-changed";
 /// payload: ()
 pub const COVERS_CHANGED: &str = "covers-changed";
+/// payload: ()
+pub const COVERS_PROGRESS: &str = "covers-progress";
 /// payload: DataChanged
 pub const DATA_CHANGED: &str = "data-changed";
 /// payload: StoreConnected

@@ -489,7 +489,7 @@ fn fill_once(app: &tauri::AppHandle, work: &crate::tasks::Work) {
         let Ok(mut at) = last_told.lock() else { return };
         if at.elapsed() >= PROGRESS_EVERY {
             *at = std::time::Instant::now();
-            tauri::Emitter::emit(app, crate::events::COVERS_CHANGED, ()).ok();
+            tauri::Emitter::emit(app, crate::events::COVERS_PROGRESS, ()).ok();
         }
     };
     let summary = fill_with(art_dir, &games, &HttpFetcher::new().with_sgdb_key(sgdb_key), &Endpoints::default(), SystemTime::now(), options, Stops { stop: &cut_short, lookup_off: &lookup_off, stored: &stored });
@@ -504,9 +504,17 @@ fn fill_once(app: &tauri::AppHandle, work: &crate::tasks::Work) {
 /// Runs a fill on its own thread and tells the webview if any cover changed. Returns at once; a fill already running runs once more.
 pub fn spawn_fill(app: tauri::AppHandle) {
     let Some(tasks) = crate::tasks::Tasks::of(&app) else { return };
+    request_fill(&tasks, std::sync::Arc::new(move |work| fill_once(&app, work)));
+}
+
+fn request_fill(tasks: &crate::tasks::Tasks, run: FillRun) -> bool {
     ACTIVE.store(true, Ordering::SeqCst);
     FILL_AGAIN.store(true, Ordering::SeqCst);
-    launch(&tasks, std::sync::Arc::new(move |work| fill_once(&app, work)));
+    let launched = launch(tasks, run);
+    if !launched && !FILLING.load(Ordering::SeqCst) {
+        ACTIVE.store(false, Ordering::SeqCst);
+    }
+    launched
 }
 
 /// `art://` base for the platform's webview: Windows and Android serve custom schemes over http.
@@ -607,9 +615,9 @@ mod tests {
         };
         let tasks = Tasks::new(Wiping::default());
         let pause = tasks.pause(Scope::Passes, Duration::from_secs(5)).unwrap();
-        FILL_AGAIN.store(true, Ordering::SeqCst);
-        assert!(!launch(&tasks, counting(&ran)));
+        assert!(!request_fill(&tasks, counting(&ran)));
         assert!(FILL_AGAIN.load(Ordering::SeqCst), "a refused spawn keeps the request");
+        assert!(!ACTIVE.load(Ordering::SeqCst), "a refused request with no fill running does not leave the import bar storing covers");
         drop(pause);
 
         assert!(launch(&tasks, counting(&ran)));
@@ -636,7 +644,7 @@ mod tests {
     #[test]
     fn the_active_state_starts_when_a_fill_is_asked_for_and_ends_before_the_last_word() {
         let src = include_str!("covers.rs");
-        let spawn = crate::test_support::body_of(src, "pub fn spawn_fill(");
+        let spawn = crate::test_support::body_of(src, "fn request_fill(");
         assert!(spawn.find("ACTIVE.store(true").unwrap() < spawn.find("launch(").unwrap(), "a fill reads as active from the moment it is asked for");
         let once = crate::test_support::body_of(src, "fn fill_once(");
         assert!(once.find("drop(active)").unwrap() < once.find("COVERS_CHANGED, ()).ok();\n    }").unwrap(), "the last word to the webview comes after the active state ended");
@@ -654,8 +662,8 @@ mod tests {
     #[test]
     fn spawn_fill_stores_the_request_before_it_launches_and_fill_once_watches_the_lookup_switch() {
         let src = include_str!("covers.rs");
-        let spawn = crate::test_support::body_of(src, "pub fn spawn_fill(");
-        let (stored, launched) = (spawn.find("FILL_AGAIN.store(true").expect("spawn_fill must store the request"), spawn.find("launch(").expect("spawn_fill must launch"));
+        let spawn = crate::test_support::body_of(src, "fn request_fill(");
+        let (stored, launched) = (spawn.find("FILL_AGAIN.store(true").expect("request_fill must store the request"), spawn.find("launch(").expect("request_fill must launch"));
         assert!(stored < launched);
         let once = crate::test_support::body_of(src, "fn fill_once(");
         assert!(once.contains("is_ok_and("), "an unreadable switch reads as off");

@@ -212,6 +212,7 @@ export const tauriApi: MothApi = {
   getCoverUrls: () => call("get_cover_urls"),
   onDataChanged: (cb) => on(EVENT.DATA_CHANGED, cb),
   onCoversChanged: (cb) => on(EVENT.COVERS_CHANGED, () => cb()),
+  onCoversProgress: (cb) => on(EVENT.COVERS_PROGRESS, () => cb()),
   getArtReport: () => call("get_art_report"),
   getCoverControls: (appid) => call("get_cover_controls", { appid }),
   changeCover: (appid) => call("change_cover", { appid }),

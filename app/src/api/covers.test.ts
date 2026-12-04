@@ -1,7 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { cachedCoverUrl } from "../components/coverImage";
 import { unavailableApi } from "./unavailable";
-import { refreshCovers } from "./covers";
+import { followCoverProgress, onCoverUrlsRefreshed, refreshCovers, startCovers } from "./covers";
 
 describe("refreshCovers", () => {
   it("the newest response wins even when an older read answers last", async () => {
@@ -20,5 +20,32 @@ describe("refreshCovers", () => {
     const api = { ...unavailableApi, getCoverUrls: () => Promise.reject(new Error("down")) };
     await refreshCovers(api);
     expect(cachedCoverUrl("1")).toBe("art://new");
+  });
+});
+
+describe("cover events", () => {
+  it("a fill's progress refreshes the map quietly and only its follower hears it; the end of the fill wakes every screen", async () => {
+    let progress: () => void = () => undefined;
+    let changed: () => void = () => undefined;
+    const api = {
+      ...unavailableApi,
+      getCoverUrls: () => Promise.resolve({ "7": "art://seven" }),
+      onCoversProgress: (cb: () => void) => ((progress = cb), () => undefined),
+      onCoversChanged: (cb: () => void) => ((changed = cb), () => undefined),
+    };
+    const screens = vi.fn();
+    const off = onCoverUrlsRefreshed(screens);
+    const follower = vi.fn();
+    followCoverProgress(api, follower);
+    await startCovers(api);
+    screens.mockClear();
+    progress();
+    await vi.waitFor(() => expect(follower).toHaveBeenCalledOnce());
+    expect(cachedCoverUrl("7")).toBe("art://seven");
+    expect(screens).not.toHaveBeenCalled();
+    changed();
+    await vi.waitFor(() => expect(screens).toHaveBeenCalledOnce());
+    expect(follower).toHaveBeenCalledOnce();
+    off();
   });
 });

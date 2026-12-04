@@ -530,11 +530,15 @@ oldest first, with no cap per run, skipping user-set covers and misses younger t
 30 days. `covers::spawn_fill` runs it on its own thread (triggers: see "Planner" below), two workers with a 250 ms pause, giving up after three network errors in a row (an offline start
 makes a few quick failed requests and writes no marker). Order tried: `library_600x900.jpg`, then
 `header.jpg`; a body must be under 4 MB and start with JPEG, PNG or WebP magic bytes, so a captive-portal
-page is never stored. While a fill runs the webview gets `covers-changed` at most every 1.5 s after a cover is
-stored (`PROGRESS_EVERY`, so first run's wall and import bar fill as covers land), and once more at the end of any
-fill that planned work. `covers::filling()` is true from `spawn_fill` until the last fill ends (an `ActiveFill`
-guard drops it unless another fill was asked for meanwhile), and it ends before that last `covers-changed`, so
-first run reads the finished state when it reloads.
+page is never stored. While a fill runs the webview gets `covers-progress` at most every 1.5 s after a cover is
+stored (`PROGRESS_EVERY`). Only first run's Lighting listens to it (it re-reads the cover map and its own view, so the
+wall and import bar fill as covers land); nothing else refetches mid-fill. `covers-changed`, which refreshes the cover
+map for every screen and bumps the shell's revision, comes once at the end of any fill that planned work.
+`covers::filling()` is true from `spawn_fill` until the last fill ends (an `ActiveFill` guard drops it unless another
+fill was asked for meanwhile), and it ends before that last `covers-changed`, so first run reads the finished state
+when it reloads. A request whose launch is refused (background paused, shutting down or wiping) while no fill runs
+ends the active state at once (`request_fill`), so the import bar and title never stay on "Storing covers"; the
+request itself is kept for the next fill.
 
 **Where URLs come from.** `get_cover_urls` returns one map (own cover, else cached cover as
 `art://localhost/{file}?v={mtime in ms}`, else the Steam CDN address for a Steam id; Windows/Android use

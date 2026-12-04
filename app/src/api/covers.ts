@@ -12,18 +12,23 @@ export function onCoverUrlsRefreshed(cb: () => void): () => void {
 let issued = 0;
 let applied = 0;
 
-/** Newest response wins: a slow earlier read never overwrites a fresher cover map. */
-export async function refreshCovers(api: MothApi): Promise<void> {
+/** Newest response wins: a slow earlier read never overwrites a fresher cover map. `tell: false` updates the map without waking the screens. */
+export async function refreshCovers(api: MothApi, tell = true): Promise<void> {
   const id = ++issued;
   try {
     const urls = await api.getCoverUrls();
     if (id < applied) return;
     applied = id;
     setCoverUrls(urls);
-    refreshed.forEach((cb) => cb());
+    if (tell) refreshed.forEach((cb) => cb());
   } catch {
     // Covers fall back to the generated placeholder; nothing else depends on them.
   }
+}
+
+/** While a fill runs: re-reads the cover map quietly on each `covers-progress`, then calls `cb`. Only first run's Lighting follows it. */
+export function followCoverProgress(api: MothApi, cb: () => void): () => void {
+  return api.onCoversProgress(() => void refreshCovers(api, false).then(cb));
 }
 
 /** Loads the cover map before the first screen draws, and again whenever the backend caches more. */

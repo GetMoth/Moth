@@ -343,7 +343,7 @@ describe("tauriApi commands", () => {
 
   it("has a row for every method", () => {
     const covered = new Set(ROWS.map((r) => r[0]));
-    const skipped = new Set(["platform", "onTrayAction", "onLiveChanged", "onDayChanged", "onCoversChanged", "onSyncProgress", "onDataChanged", "onStoreConnected", "onInstalledChanged", "onLaunchFailed", "onCloudSessionEnded", "onRemotePlayEnded", "onFileDrag", "shareShareImage"]);
+    const skipped = new Set(["platform", "onTrayAction", "onLiveChanged", "onDayChanged", "onCoversChanged", "onCoversProgress", "onSyncProgress", "onDataChanged", "onStoreConnected", "onInstalledChanged", "onLaunchFailed", "onCloudSessionEnded", "onRemotePlayEnded", "onFileDrag", "shareShareImage"]);
     const missing = Object.entries(tauriApi)
       .filter(([k, v]) => typeof (v as Fn) === "function" && !skipped.has(k) && !covered.has(k as keyof MothApi))
       .map(([k]) => k);
@@ -457,6 +457,12 @@ describe("tauriApi events", () => {
     listen.mockResolvedValue(() => undefined);
     tauriApi.onCoversChanged(() => undefined);
     expect(listen).toHaveBeenCalledWith("covers-changed", expect.any(Function));
+  });
+
+  it("follows a running fill on the covers-progress event", () => {
+    listen.mockResolvedValue(() => undefined);
+    tauriApi.onCoversProgress(() => undefined);
+    expect(listen).toHaveBeenCalledWith("covers-progress", expect.any(Function));
   });
 
   it("unlistens at once when unsubscribed before the listener is ready", async () => {

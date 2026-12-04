@@ -462,6 +462,7 @@ export interface Events {
   "live-changed": void;
   "installed-changed": void;
   "covers-changed": void;
+  "covers-progress": void;
   "data-changed": DataChanged;
   "store-connected": StoreConnected;
   "sync-progress": SyncProgress;
@@ -477,6 +478,7 @@ export const EVENT = {
   LIVE_CHANGED: "live-changed",
   INSTALLED_CHANGED: "installed-changed",
   COVERS_CHANGED: "covers-changed",
+  COVERS_PROGRESS: "covers-progress",
   DATA_CHANGED: "data-changed",
   STORE_CONNECTED: "store-connected",
   SYNC_PROGRESS: "sync-progress",

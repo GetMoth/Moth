@@ -196,6 +196,7 @@ export const unavailableApi: MothApi = {
   onDayChanged: () => () => {},
   getCoverUrls: () => Promise.resolve({}),
   onCoversChanged: () => () => {},
+  onCoversProgress: () => () => {},
   onDataChanged: () => () => {},
   getArtReport: () => Promise.resolve(""),
   getCoverControls: fail,

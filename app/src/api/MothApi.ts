@@ -469,6 +469,8 @@ export interface MothApi {
   onDataChanged(cb: (change: DataChanged) => void): Unsubscribe;
   /** Calls `cb` when the backend cached new covers, so `getCoverUrls` has fresher answers. */
   onCoversChanged(cb: () => void): Unsubscribe;
+  /** Calls `cb` while a cover fill runs, at most every 1.5 s after a cover was stored (`covers-progress`); only first run's Lighting listens. */
+  onCoversProgress(cb: () => void): Unsubscribe;
   /** "Art: N of M games have covers · K use the generated placeholder" (empty with no games). */
   getArtReport(): Promise<string>;
   /** The card's Cover block: where the art comes from now and which actions apply. */

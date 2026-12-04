@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useApi } from "../../api";
-import { onCoverUrlsRefreshed } from "../../api/covers";
+import { followCoverProgress, onCoverUrlsRefreshed } from "../../api/covers";
 import type { FirstRunFinished } from "../../bindings/FirstRunFinished";
 import type { FirstRunCopy } from "../../bindings/FirstRunCopy";
 import type { FirstRunStep } from "../../bindings/FirstRunStep";
@@ -118,8 +118,13 @@ export function useFirstRun(onDone: () => void) {
   const lampOn = step === "lighting" || !!view?.lamp;
   useEffect(() => {
     if (!lampOn) return;
-    return onCoverUrlsRefreshed(() => void reload());
-  }, [reload, lampOn]);
+    const offDone = onCoverUrlsRefreshed(() => void reload());
+    const offProgress = followCoverProgress(api, () => void reload());
+    return () => {
+      offDone();
+      offProgress();
+    };
+  }, [api, reload, lampOn]);
 
   useEffect(() => {
     if (vanished && step) api.setFirstRunStep(ordinalOf(step)).catch(fail);
