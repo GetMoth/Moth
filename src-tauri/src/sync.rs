@@ -685,12 +685,18 @@ async fn start(app: tauri::AppHandle, state: &AppState, control: &SyncControl, w
         Err(_) => return Err("Moth is restoring or closing, so this sync was not started.".to_string()),
     };
     let (repo_root, data_dir, gate, emitter) = (state.repo_root.clone(), state.data_dir.clone(), control.gate(wiping).with_background(tasks), app.clone());
+    let lang = state.open_read().map(|c| repo::language(&c)).unwrap_or_default();
     let result = tauri::async_runtime::spawn_blocking(move || {
         let _guard = guard;
         let _work = work;
         let (net, connectors) = (SteamNet::default(), ConnectorNet::default());
         let env = SyncEnv { repo_root: &repo_root, data_dir: &data_dir, net: &net, connectors: &connectors, gate: &gate, keyless_steam: moth_core::steam_openid::STEAM_PROFILE_SHIPPED };
+        let lines = std::sync::Mutex::new(moth_core::sync::ImportLines::default());
         run(&env, scope, &|p| {
+            let p = match lines.lock() {
+                Ok(mut lines) => lines.fill(lang, p),
+                Err(_) => p,
+            };
             let _ = emitter.emit(crate::events::SYNC_PROGRESS, p);
         })
     })

@@ -1076,9 +1076,5 @@
  "This can take a minute the first time.": "Lần đầu có thể mất một phút.",
  "Your library opens when the import is done.": "Thư viện sẽ mở khi nhập xong.",
  "Your plan opens when the import is done.": "Kế hoạch sẽ mở khi nhập xong.",
- "Your stats open when the import is done.": "Thống kê sẽ mở khi nhập xong.",
- "{} / {} covers stored": "Đã lưu {} / {} ảnh bìa",
- "Reading your games": "Đang đọc trò chơi của bạn",
- "{} games from {} so far|other": "{} trò chơi từ {} cho đến giờ",
- "{} game from {} so far": "{} trò chơi từ {} cho đến giờ"
+ "Your stats open when the import is done.": "Thống kê sẽ mở khi nhập xong."
 }

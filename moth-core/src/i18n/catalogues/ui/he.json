@@ -1106,11 +1106,5 @@
  "This can take a minute the first time.": "בפעם הראשונה זה יכול לקחת דקה.",
  "Your library opens when the import is done.": "הספרייה שלך תיפתח כשהייבוא יסתיים.",
  "Your plan opens when the import is done.": "התוכנית שלך תיפתח כשהייבוא יסתיים.",
- "Your stats open when the import is done.": "הסטטיסטיקה שלך תיפתח כשהייבוא יסתיים.",
- "{} / {} covers stored": "{} / {} עטיפות נשמרו",
- "Reading your games": "קורא את המשחקים שלך",
- "{} games from {} so far|one": "עד עכשיו משחק {} מ־{}",
- "{} games from {} so far|other": "עד עכשיו {} משחקים מ־{}",
- "{} games from {} so far|two": "עד עכשיו {} משחקים מ־{}",
- "{} game from {} so far": "עד עכשיו משחק {} מ־{}"
+ "Your stats open when the import is done.": "הסטטיסטיקה שלך תיפתח כשהייבוא יסתיים."
 }

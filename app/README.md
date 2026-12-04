@@ -171,10 +171,17 @@ skeleton rows and the one-line "couldn't load" alert. It is the approved "loadin
 - A failed load: the grey mark, "Your library didn't load", the error itself as the fact line (no reassurance line,
   copy guide rule 5), Retry (the page's own reload) and Send a report with the error as the problem. Plan keeps its
   live status line under it and Stats its "Back to this month".
-- During an import that this app started (`useSync().scope` set and a `sync-progress` event in hand) the line is the
-  real count: the library events' per-store `done` ("412 games from Steam so far"), then the art phase's covers ("180
-  / 412 covers stored") with the mark lit to `done / total`; other phases fill the mark by their own count and keep
-  the games line. Nothing is estimated.
+- During an import that this app started (`useSync().scope` set and a `sync-progress` event in hand) the line is
+  `SyncProgress.line`, written in Rust (`moth_core::sync::ImportLines` with `first_run::progress_line`, the same words
+  as first run's lamp): the games each store has sent so far ("412 games read from Steam"), then the art phase's
+  covers ("180 / 412 covers stored"), cut at its numbers so the page sets them apart (`.ld-num`). The mark is lit to
+  `done / total` outside the library phase; other phases keep the games line. Nothing is estimated and no import
+  wording lives in TS.
+- Screen readers: no live region wraps the counts. The page is not `aria-busy`; during an import the mark is a
+  `progressbar` (name "Loading your library", value text the import line, `aria-valuenow` the percent once there is a
+  total), and only the stage label ("Loading your library" to "Still loading") is `aria-live="polite"`. A failed load
+  is an `alert`. First run's lamp works the same way: its mark is the progressbar, and only its one-line state
+  (`.fr-lamp-line`) is a `status`.
 - Dev fixture: `?pageload=stuck` keeps the three page reads waiting, `failed` fails them, and `import` keeps them
   waiting while a Refresh started in the app (palette, Settings) plays a scripted import (`api/fixturePageLoad.ts`).
 

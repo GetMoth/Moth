@@ -554,7 +554,7 @@ describe("Settings profile picture", () => {
 });
 
 describe("Settings store sync", () => {
-  const progress = (text: string): SyncProgress => ({ store: "steam", phase: "rarity", done: 31, total: 72, text, chip: "Refreshing…" });
+  const progress = (text: string): SyncProgress => ({ store: "steam", phase: "rarity", done: 31, total: 72, text, chip: "Refreshing…", line: [] });
   const summary = (toast: string, outcome: SyncSummary["outcome"] = "done"): SyncSummary => ({ outcome, store: "steam", toast, notes: ["12 games have private achievements"], failures: [], counts: {} as SyncSummary["counts"] });
 
   function setup(extra: Partial<ReturnType<typeof testApi>> = {}) {

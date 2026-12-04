@@ -1101,10 +1101,5 @@
  "This can take a minute the first time.": "See võib esimesel korral võtta minuti.",
  "Your library opens when the import is done.": "Sinu kogu avaneb, kui import on valmis.",
  "Your plan opens when the import is done.": "Sinu plaan avaneb, kui import on valmis.",
- "Your stats open when the import is done.": "Sinu statistika avaneb, kui import on valmis.",
- "{} / {} covers stored": "{} / {} kaant salvestatud",
- "Reading your games": "Loen sinu mänge",
- "{} games from {} so far|one": "Seni {} mäng: {}",
- "{} games from {} so far|other": "Seni {} mängu: {}",
- "{} game from {} so far": "Seni {} mäng: {}"
+ "Your stats open when the import is done.": "Sinu statistika avaneb, kui import on valmis."
 }

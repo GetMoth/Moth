@@ -4,9 +4,12 @@ import type { MothApi } from "./MothApi";
 
 const PAGE_READS = new Set(["getLibraryView", "getTonightView", "getYearView"]);
 const STEPS: Array<[number, SyncProgress]> = [
-  [400, { store: "all", phase: "library", done: 0, total: 0, text: "Reading your stores", chip: "Refreshing…" }],
-  [2500, { store: "steam", phase: "library", done: 412, total: 0, text: "Reading Steam", chip: "Refreshing…" }],
-  ...Array.from({ length: 30 }, (_, i): [number, SyncProgress] => [4000 + i * 900, { store: "steam", phase: "art", done: Math.round(((i + 1) / 30) * 412), total: 412, text: "Art", chip: "Refreshing…" }]),
+  [400, { store: "all", phase: "library", done: 0, total: 0, text: "Reading your stores", chip: "Refreshing…", line: ["Reading your games"] }],
+  [2500, { store: "steam", phase: "library", done: 412, total: 0, text: "Reading Steam", chip: "Refreshing…", line: ["", "412", " games read from Steam"] }],
+  ...Array.from({ length: 30 }, (_, i): [number, SyncProgress] => {
+    const done = Math.round(((i + 1) / 30) * 412);
+    return [4000 + i * 900, { store: "steam", phase: "art", done, total: 412, text: "Art", chip: "Refreshing…", line: ["", String(done), " / ", "412", " covers stored"] }];
+  }),
 ];
 
 /**

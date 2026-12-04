@@ -410,7 +410,10 @@ describe("Step count and the import lamp", () => {
     expect(lamp.querySelector(".fr-lamp-num")).toHaveTextContent("60");
     expect(lamp).toHaveTextContent("60 games read from Steam, GOG and Epic");
     expect(lamp).toHaveTextContent("Still reading. Covers come next.");
-    expect(within(lamp).getByRole("img", { name: "Import progress" })).toBeInTheDocument();
+    const bar = within(lamp).getByRole("progressbar", { name: "Import progress" });
+    expect(bar).toHaveAttribute("aria-valuetext", "60 games read from Steam, GOG and Epic");
+    expect(within(lamp).getByRole("status")).toHaveTextContent("Still reading. Covers come next.");
+    expect(lamp).not.toHaveAttribute("role");
   });
 
   it("while covers are stored it counts them against the total and ticks the games read", async () => {

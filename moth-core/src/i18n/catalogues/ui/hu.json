@@ -1101,10 +1101,5 @@
  "This can take a minute the first time.": "Első alkalommal ez egy percig is eltarthat.",
  "Your library opens when the import is done.": "A könyvtárad megnyílik, amikor kész az importálás.",
  "Your plan opens when the import is done.": "A terved megnyílik, amikor kész az importálás.",
- "Your stats open when the import is done.": "A statisztikáid megnyílnak, amikor kész az importálás.",
- "{} / {} covers stored": "{} / {} borító mentve",
- "Reading your games": "Játékaid olvasása",
- "{} games from {} so far|one": "Eddig {} játék innen: {}",
- "{} games from {} so far|other": "Eddig {} játék innen: {}",
- "{} game from {} so far": "Eddig {} játék innen: {}"
+ "Your stats open when the import is done.": "A statisztikáid megnyílnak, amikor kész az importálás."
 }

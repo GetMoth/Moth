@@ -88,7 +88,7 @@ export function firstRunFixture(play: (appid: string) => Promise<PlayResult>): F
   const land = () => {
     if (landed || scene !== "store_failed") return;
     landed = true;
-    for (const cb of listeners) cb({ store: "epic", phase: "library", done: 1, total: 1, text: "", chip: "" });
+    for (const cb of listeners) cb({ store: "epic", phase: "library", done: 1, total: 1, text: "", chip: "", line: [] });
   };
   const landAfter = typeof location === "undefined" ? 0 : Number(new URLSearchParams(location.search).get("land"));
   if (scene === "store_failed" && landAfter > 0) setTimeout(land, landAfter);

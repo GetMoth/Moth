@@ -1076,9 +1076,5 @@
  "This can take a minute the first time.": "初回は 1 分ほどかかることがあります。",
  "Your library opens when the import is done.": "インポートが終わるとライブラリが開きます。",
  "Your plan opens when the import is done.": "インポートが終わるとプランが開きます。",
- "Your stats open when the import is done.": "インポートが終わると統計が開きます。",
- "{} / {} covers stored": "{} / {} 枚のカバーを保存済み",
- "Reading your games": "ゲームを読み込み中",
- "{} games from {} so far|other": "これまでに {} 本のゲーム ({})",
- "{} game from {} so far": "これまでに {} 本のゲーム ({})"
+ "Your stats open when the import is done.": "インポートが終わると統計が開きます。"
 }

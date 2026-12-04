@@ -1141,12 +1141,5 @@
  "This can take a minute the first time.": "Poprvé to může trvat minutu.",
  "Your library opens when the import is done.": "Tvá knihovna se otevře, až bude import hotový.",
  "Your plan opens when the import is done.": "Tvůj plán se otevře, až bude import hotový.",
- "Your stats open when the import is done.": "Tvé statistiky se otevřou, až bude import hotový.",
- "{} / {} covers stored": "{} / {} obalů uloženo",
- "Reading your games": "Čtu tvé hry",
- "{} games from {} so far|few": "Zatím {} hry z {}",
- "{} games from {} so far|many": "Zatím {} hry z {}",
- "{} games from {} so far|one": "Zatím {} hra z {}",
- "{} games from {} so far|other": "Zatím {} her z {}",
- "{} game from {} so far": "Zatím {} hra z {}"
+ "Your stats open when the import is done.": "Tvé statistiky se otevřou, až bude import hotový."
 }

@@ -1076,9 +1076,5 @@
  "This can take a minute the first time.": "第一次可能需要一分钟。",
  "Your library opens when the import is done.": "导入完成后会打开你的游戏库。",
  "Your plan opens when the import is done.": "导入完成后会打开你的计划。",
- "Your stats open when the import is done.": "导入完成后会打开你的统计。",
- "{} / {} covers stored": "已保存 {} / {} 张封面",
- "Reading your games": "正在读取你的游戏",
- "{} games from {} so far|other": "目前从 {2} 读取了 {1} 款游戏",
- "{} game from {} so far": "目前从 {2} 读取了 {1} 款游戏"
+ "Your stats open when the import is done.": "导入完成后会打开你的统计。"
 }

@@ -38,8 +38,8 @@ describe("Plan", () => {
     setup({ getTonightView: () => new Promise(() => undefined) });
     const heading = await screen.findByRole("heading", { name: "Plan", level: 1 });
     const page = heading.closest("section")!;
-    expect(page).toHaveAttribute("aria-busy", "true");
-    expect(within(page).getByRole("heading", { name: "Loading your plan" })).toBeInTheDocument();
+    expect(page).not.toHaveAttribute("aria-busy");
+    expect(within(page).getByRole("heading", { name: "Loading your plan" })).toHaveAttribute("aria-live", "polite");
     expect(within(page).getByRole("img", { name: "Loading your plan" })).toBeInTheDocument();
   });
 

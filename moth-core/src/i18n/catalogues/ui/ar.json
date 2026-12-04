@@ -1151,14 +1151,5 @@
  "This can take a minute the first time.": "قد يستغرق هذا دقيقة في المرة الأولى.",
  "Your library opens when the import is done.": "تُفتح مكتبتك عند انتهاء الاستيراد.",
  "Your plan opens when the import is done.": "تُفتح خطتك عند انتهاء الاستيراد.",
- "Your stats open when the import is done.": "تُفتح إحصاءاتك عند انتهاء الاستيراد.",
- "{} / {} covers stored": "حُفظ {} / {} من الأغلفة",
- "Reading your games": "جارٍ قراءة ألعابك",
- "{} games from {} so far|few": "{} ألعاب من {} حتى الآن",
- "{} games from {} so far|many": "{} لعبة من {} حتى الآن",
- "{} games from {} so far|one": "{} لعبة من {} حتى الآن",
- "{} games from {} so far|other": "{} لعبة من {} حتى الآن",
- "{} games from {} so far|two": "{} لعبتان من {} حتى الآن",
- "{} games from {} so far|zero": "{} ألعاب من {} حتى الآن",
- "{} game from {} so far": "{} لعبة من {} حتى الآن"
+ "Your stats open when the import is done.": "تُفتح إحصاءاتك عند انتهاء الاستيراد."
 }

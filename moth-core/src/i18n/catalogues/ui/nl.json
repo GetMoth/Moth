@@ -1091,10 +1091,5 @@
  "This can take a minute the first time.": "Dit kan de eerste keer een minuut duren.",
  "Your library opens when the import is done.": "Je bibliotheek opent als de import klaar is.",
  "Your plan opens when the import is done.": "Je plan opent als de import klaar is.",
- "Your stats open when the import is done.": "Je statistieken openen als de import klaar is.",
- "{} / {} covers stored": "{} / {} covers opgeslagen",
- "Reading your games": "Je games worden gelezen",
- "{} games from {} so far|one": "Tot nu toe {} game van {}",
- "{} games from {} so far|other": "Tot nu toe {} games van {}",
- "{} game from {} so far": "Tot nu toe {} game van {}"
+ "Your stats open when the import is done.": "Je statistieken openen als de import klaar is."
 }

@@ -1141,12 +1141,5 @@
  "This can take a minute the first time.": "Za pierwszym razem może to potrwać minutę.",
  "Your library opens when the import is done.": "Biblioteka otworzy się po zakończeniu importu.",
  "Your plan opens when the import is done.": "Plan otworzy się po zakończeniu importu.",
- "Your stats open when the import is done.": "Statystyki otworzą się po zakończeniu importu.",
- "{} / {} covers stored": "{} / {} okładek zapisanych",
- "Reading your games": "Czytam twoje gry",
- "{} games from {} so far|few": "Na razie {} gry z {}",
- "{} games from {} so far|many": "Na razie {} gier z {}",
- "{} games from {} so far|one": "Na razie {} gra z {}",
- "{} games from {} so far|other": "Na razie {} gry z {}",
- "{} game from {} so far": "Na razie {} gra z {}"
+ "Your stats open when the import is done.": "Statystyki otworzą się po zakończeniu importu."
 }

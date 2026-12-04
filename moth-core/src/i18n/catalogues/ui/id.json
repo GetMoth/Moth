@@ -1076,9 +1076,5 @@
  "This can take a minute the first time.": "Ini bisa butuh semenit pada kali pertama.",
  "Your library opens when the import is done.": "Pustakamu terbuka setelah impor selesai.",
  "Your plan opens when the import is done.": "Rencanamu terbuka setelah impor selesai.",
- "Your stats open when the import is done.": "Statistikmu terbuka setelah impor selesai.",
- "{} / {} covers stored": "{} / {} sampul tersimpan",
- "Reading your games": "Membaca gim-mu",
- "{} games from {} so far|other": "{} gim dari {} sejauh ini",
- "{} game from {} so far": "{} gim dari {} sejauh ini"
+ "Your stats open when the import is done.": "Statistikmu terbuka setelah impor selesai."
 }

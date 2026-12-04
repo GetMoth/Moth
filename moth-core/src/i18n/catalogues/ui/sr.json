@@ -1126,11 +1126,5 @@
  "This can take a minute the first time.": "Prvi put ovo može da traje minut.",
  "Your library opens when the import is done.": "Tvoja biblioteka se otvara kad se uvoz završi.",
  "Your plan opens when the import is done.": "Tvoj plan se otvara kad se uvoz završi.",
- "Your stats open when the import is done.": "Tvoja statistika se otvara kad se uvoz završi.",
- "{} / {} covers stored": "{} / {} omota sačuvano",
- "Reading your games": "Čitam tvoje igre",
- "{} games from {} so far|few": "Zasad {} igre iz {}",
- "{} games from {} so far|one": "Zasad {} igra iz {}",
- "{} games from {} so far|other": "Zasad {} igara iz {}",
- "{} game from {} so far": "Zasad {} igra iz {}"
+ "Your stats open when the import is done.": "Tvoja statistika se otvara kad se uvoz završi."
 }

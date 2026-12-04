@@ -1141,12 +1141,5 @@
  "This can take a minute the first time.": "В первый раз это может занять минуту.",
  "Your library opens when the import is done.": "Библиотека откроется, когда импорт закончится.",
  "Your plan opens when the import is done.": "План откроется, когда импорт закончится.",
- "Your stats open when the import is done.": "Статистика откроется, когда импорт закончится.",
- "{} / {} covers stored": "{} / {} обложек сохранено",
- "Reading your games": "Читаю твои игры",
- "{} games from {} so far|few": "Пока {} игры из {}",
- "{} games from {} so far|many": "Пока {} игр из {}",
- "{} games from {} so far|one": "Пока {} игра из {}",
- "{} games from {} so far|other": "Пока {} игры из {}",
- "{} game from {} so far": "Пока {} игра из {}"
+ "Your stats open when the import is done.": "Статистика откроется, когда импорт закончится."
 }

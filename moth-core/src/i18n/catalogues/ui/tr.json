@@ -1091,10 +1091,5 @@
  "This can take a minute the first time.": "Bu ilk seferde bir dakika sürebilir.",
  "Your library opens when the import is done.": "İçe aktarım bitince kütüphanen açılır.",
  "Your plan opens when the import is done.": "İçe aktarım bitince planın açılır.",
- "Your stats open when the import is done.": "İçe aktarım bitince istatistiklerin açılır.",
- "{} / {} covers stored": "{} / {} kapak kaydedildi",
- "Reading your games": "Oyunların okunuyor",
- "{} games from {} so far|one": "Şimdiye kadar {} oyun: {}",
- "{} games from {} so far|other": "Şimdiye kadar {} oyun: {}",
- "{} game from {} so far": "Şimdiye kadar {} oyun: {}"
+ "Your stats open when the import is done.": "İçe aktarım bitince istatistiklerin açılır."
 }

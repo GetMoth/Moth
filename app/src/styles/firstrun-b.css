@@ -62,7 +62,8 @@
 .fr-ibar[data-state="reading"] .fr-ibar-track i { width: 32%; animation: frSlide 1.6s ease-in-out infinite; }
 .fr-ibar[data-state="done"] .fr-ibar-track i::after { display: none; animation: none; }
 @keyframes frShimmer { from { background-position: -40% 0; } to { background-position: 140% 0; } }
-@keyframes frSlide { 0% { inset-inline-start: -32%; } 100% { inset-inline-start: 100%; } }
+@keyframes frSlide { 0% { translate: calc(-100% * var(--fr-x, 1)) 0; } 100% { translate: calc(312.5% * var(--fr-x, 1)) 0; } }
+[dir="rtl"] .fr-ibar { --fr-x: -1; }
 .m-shell[data-phone] .fr-ibar, .fr-root[data-narrow] .fr-ibar { width: 100%; }
 .fr-lhead::before { content: ""; position: absolute; inset: -48px -140px -48px -120px; z-index: -1; pointer-events: none; background: radial-gradient(closest-side, color-mix(in srgb, var(--c-bg) 92%, transparent) 40%, transparent); }
 .fr-shown { font: 500 12px / 1 var(--font-mono); color: var(--c-text-4); }
@@ -199,5 +200,5 @@
 [data-motion="reduce"] .fr-cv, [data-motion="reduce"] .fr-pick, [data-motion="reduce"] .fr-shelf-item, [data-motion="reduce"] .fr-foilcard, [data-motion="reduce"] .fr-lgrid { animation: none; }
 :root[data-perf="lite"] .fr-cv, :root[data-perf="lite"] .fr-pick, :root[data-perf="lite"] .fr-shelf-item, :root[data-perf="lite"] .fr-foilcard, :root[data-perf="lite"] .fr-lgrid { animation: none; }
 [data-motion="reduce"] .fr-cv-real[data-in], :root[data-perf="lite"] .fr-cv-real[data-in] { animation: none; opacity: 1; }
-[data-motion="reduce"] .fr-cv-real[data-in]::after, :root[data-perf="lite"] .fr-cv-real[data-in]::after, [data-motion="reduce"] .fr-ibar-track i::after { display: none; animation: none; }
-[data-motion="reduce"] .fr-ibar[data-state="reading"] .fr-ibar-track i { animation: none; width: 100%; opacity: 0.35; }
+[data-motion="reduce"] .fr-cv-real[data-in]::after, :root[data-perf="lite"] .fr-cv-real[data-in]::after, [data-motion="reduce"] .fr-ibar-track i::after, :root[data-perf="lite"] .fr-ibar-track i::after { display: none; animation: none; }
+[data-motion="reduce"] .fr-ibar[data-state="reading"] .fr-ibar-track i, :root[data-perf="lite"] .fr-ibar[data-state="reading"] .fr-ibar-track i { animation: none; width: 100%; opacity: 0.35; }

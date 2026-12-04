@@ -6,8 +6,8 @@ import { MarkProgress } from "../../fx/MarkProgress";
 export function Lamp({ lamp, busy, onRetry }: { lamp: FirstRunLamp; busy: boolean; onRetry: (scope: string) => void }) {
   const failed = lamp.state === "failed";
   return (
-    <div className="fr-lamp" role="status" data-state={lamp.state}>
-      <MarkProgress size={46} dim={failed} value={lamp.share ?? undefined} label={lamp.name} />
+    <div className="fr-lamp" data-state={lamp.state}>
+      <MarkProgress size={46} dim={failed} value={lamp.share ?? undefined} label={lamp.name} progress={failed ? undefined : lamp.head.join("")} />
       <span className="fr-lamp-text">
         <span className="fr-lamp-h">
           {lamp.head.map((part, i) =>
@@ -20,7 +20,7 @@ export function Lamp({ lamp, busy, onRetry }: { lamp: FirstRunLamp; busy: boolea
             ),
           )}
         </span>
-        <span className="fr-lamp-line">
+        <span className="fr-lamp-line" role="status">
           {lamp.line_done && <Icon name="check" />}
           {lamp.line}
         </span>

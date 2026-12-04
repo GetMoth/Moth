@@ -1101,10 +1101,5 @@
  "This can take a minute the first time.": "Tämä voi viedä minuutin ensimmäisellä kerralla.",
  "Your library opens when the import is done.": "Kirjastosi aukeaa, kun tuonti on valmis.",
  "Your plan opens when the import is done.": "Suunnitelmasi aukeaa, kun tuonti on valmis.",
- "Your stats open when the import is done.": "Tilastosi aukeavat, kun tuonti on valmis.",
- "{} / {} covers stored": "{} / {} kantta tallennettu",
- "Reading your games": "Pelejäsi luetaan",
- "{} games from {} so far|one": "Tähän mennessä {} peli: {}",
- "{} games from {} so far|other": "Tähän mennessä {} peliä: {}",
- "{} game from {} so far": "Tähän mennessä {} peli: {}"
+ "Your stats open when the import is done.": "Tilastosi aukeavat, kun tuonti on valmis."
 }

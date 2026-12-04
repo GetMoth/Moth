@@ -1121,11 +1121,5 @@
  "This can take a minute the first time.": "Pirmajā reizē tas var aizņemt minūti.",
  "Your library opens when the import is done.": "Tava bibliotēka atvērsies, kad imports būs pabeigts.",
  "Your plan opens when the import is done.": "Tavs plāns atvērsies, kad imports būs pabeigts.",
- "Your stats open when the import is done.": "Tava statistika atvērsies, kad imports būs pabeigts.",
- "{} / {} covers stored": "{} / {} vāki saglabāti",
- "Reading your games": "Lasu tavas spēles",
- "{} games from {} so far|one": "Pagaidām {} spēle no {}",
- "{} games from {} so far|other": "Pagaidām {} spēles no {}",
- "{} games from {} so far|zero": "Pagaidām {} spēļu no {}",
- "{} game from {} so far": "Pagaidām {} spēle no {}"
+ "Your stats open when the import is done.": "Tava statistika atvērsies, kad imports būs pabeigts."
 }

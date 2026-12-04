@@ -16,4 +16,9 @@ text: string,
 /**
  * "Refreshing…", the store row's health chip while this runs.
  */
-chip: string, };
+chip: string, 
+/**
+ * The import so far in the person's language, cut at its numbers (`first_run::progress_line`): what a loading page
+ * shows. Filled by `ImportLines` as the event leaves for the webview; empty before that.
+ */
+line: Array<string>, };

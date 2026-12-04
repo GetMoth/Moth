@@ -1091,10 +1091,5 @@
  "This can take a minute the first time.": "Das kann beim ersten Mal eine Minute dauern.",
  "Your library opens when the import is done.": "Deine Bibliothek öffnet sich, wenn der Import fertig ist.",
  "Your plan opens when the import is done.": "Dein Plan öffnet sich, wenn der Import fertig ist.",
- "Your stats open when the import is done.": "Deine Statistiken öffnen sich, wenn der Import fertig ist.",
- "{} / {} covers stored": "{} / {} Cover gespeichert",
- "Reading your games": "Deine Spiele werden gelesen",
- "{} games from {} so far|one": "Bisher {} Spiel von {}",
- "{} games from {} so far|other": "Bisher {} Spiele von {}",
- "{} game from {} so far": "Bisher {} Spiel von {}"
+ "Your stats open when the import is done.": "Deine Statistiken öffnen sich, wenn der Import fertig ist."
 }

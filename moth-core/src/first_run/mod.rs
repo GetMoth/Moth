@@ -15,7 +15,7 @@ pub mod picks;
 pub mod reveal;
 pub mod sources;
 
-pub use cases::{classify, import_bar, lamp, lighting_view, no_stores_view, retry_text, sample_covers, Case, Counter, ImportBar, ImportState, Lamp, LampState, LightingView, NoStoresView};
+pub use cases::{classify, import_bar, lamp, lighting_view, no_stores_view, progress_line, retry_text, sample_covers, Case, Counter, ImportBar, ImportState, Lamp, LampState, LightingView, NoStoresView};
 pub use copy::{evenings, hello_copy, landing_toast, EveningsView, HelloCopy, LANDING_TOAST};
 pub use picks::{first_three, Candidate, first_three_plan_line, first_three_view, FirstThreeView, Pick, Slot};
 pub use sources::{sources_screen, stores_screen, FolderIn, NearbyIn, SourceIn, SourcesIn, SourcesScreen, StoresScreen};

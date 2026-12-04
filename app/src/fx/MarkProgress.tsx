@@ -35,9 +35,16 @@ function dotsOf(size: number, W: number): { dots: Dot[]; moths: Moth[]; R: numbe
   return { dots, moths, R: Math.max(1, gap * 0.36) };
 }
 
-export type MarkProgressProps = { value?: number; size?: number; dim?: boolean; label: string };
+export type MarkProgressProps = {
+  value?: number;
+  size?: number;
+  dim?: boolean;
+  label: string;
+  /** What the running work has done, in words: the mark is then a progressbar with this as its value text (and `value` as its share). */
+  progress?: string;
+};
 
-export function MarkProgress({ value, size = 96, dim = false, label }: MarkProgressProps) {
+export function MarkProgress({ value, size = 96, dim = false, label, progress }: MarkProgressProps) {
   const ref = useRef<HTMLCanvasElement>(null);
   const reduced = useReducedMotion();
   const tier = usePerfTier();
@@ -99,5 +106,6 @@ export function MarkProgress({ value, size = 96, dim = false, label }: MarkProgr
     else raf = requestAnimationFrame(frame);
     return () => cancelAnimationFrame(raf);
   }, [size, W, dim, still, pal, redraw]);
-  return <canvas ref={ref} role="img" aria-label={label} className="mk-prog" data-still={still || undefined} style={{ width: W, height: W }} />;
+  const bar = progress === undefined ? { role: "img" } : { role: "progressbar", "aria-valuetext": progress, "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": value === undefined ? undefined : Math.round(value * 100) };
+  return <canvas ref={ref} {...bar} aria-label={label} className="mk-prog" data-still={still || undefined} style={{ width: W, height: W }} />;
 }

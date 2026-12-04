@@ -16,7 +16,7 @@ function DialogProbe() {
 
 const idle: SyncState = { scope: null, progress: null, copy: null, start: () => undefined, cancel: () => undefined };
 const running = (progress: SyncProgress): SyncState => ({ ...idle, scope: "all", progress });
-const step = (p: Partial<SyncProgress>): SyncProgress => ({ store: "steam", phase: "library", done: 0, total: 0, text: "", chip: "", ...p });
+const step = (p: Partial<SyncProgress>): SyncProgress => ({ store: "steam", phase: "library", done: 0, total: 0, text: "", chip: "", line: ["Reading your games"], ...p });
 
 function mount(props: Partial<PageLoadingProps> = {}, sync: SyncState = idle) {
   const ui = (s: SyncState, p: Partial<PageLoadingProps>) => (
@@ -75,18 +75,23 @@ describe("PageLoading", () => {
     expect(JSON.parse(screen.getByTestId("dialog").textContent ?? "")).toEqual({ kind: "send-report", problem: "Moth's data file didn't answer." });
   });
 
-  it("during an import it shows the games read so far, then the covers stored", () => {
+  it("during an import it shows Rust's line with its numbers set apart; the mark is a progressbar and the counts are not a live region", () => {
     const { update } = mount({}, running(step({ store: "all" })));
     expect(document.querySelector(".ld-stage")).toHaveAttribute("data-state", "import");
+    expect(document.querySelector(".ld-page")).not.toHaveAttribute("aria-busy");
     expect(screen.getByRole("heading", { name: "Reading your games" })).toBeInTheDocument();
-    update(running(step({ done: 412 })));
-    expect(screen.getByRole("heading", { name: "412 games from Steam so far" })).toBeInTheDocument();
+    update(running(step({ done: 412, line: ["", "412", " games read from Steam"] })));
+    expect(screen.getByRole("heading", { name: "412 games read from Steam" })).toBeInTheDocument();
+    expect(document.querySelector(".ld-num")).toHaveTextContent("412");
     expect(screen.getByText("Your library opens when the import is done.")).toBeInTheDocument();
-    update(running(step({ phase: "art", done: 180, total: 412 })));
+    update(running(step({ phase: "art", done: 180, total: 412, line: ["", "180", " / ", "412", " covers stored"] })));
     expect(screen.getByRole("heading", { name: "180 / 412 covers stored" })).toBeInTheDocument();
-    update(running(step({ phase: "achievements", done: 3, total: 9 })));
-    expect(screen.getByRole("heading", { name: "412 games from Steam so far" })).toBeInTheDocument();
+    const bar = screen.getByRole("progressbar", { name: "Loading your library" });
+    expect(bar).toHaveAttribute("aria-valuetext", "180 / 412 covers stored");
+    expect(bar).toHaveAttribute("aria-valuenow", "44");
+    expect(document.querySelector(".ld-page [role='status']")).toBeNull();
+    expect(document.querySelector(".ld-stage [aria-live]")).toBeNull();
     update(idle);
-    expect(screen.getByRole("heading", { name: "Loading your library" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Loading your library" })).toHaveAttribute("aria-live", "polite");
   });
 });

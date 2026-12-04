@@ -67,7 +67,7 @@ function liveView(first: FirstRunView) {
   const change = async (next: FirstRunView) => {
     current = next;
     await act(async () => {
-      emit({ store: "all", phase: "library", done: 1, total: 2, text: "", chip: "" } satisfies SyncProgress);
+      emit({ store: "all", phase: "library", done: 1, total: 2, text: "", chip: "", line: [] } satisfies SyncProgress);
       await new Promise((r) => setTimeout(r, 600));
     });
   };

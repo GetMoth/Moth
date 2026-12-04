@@ -1091,10 +1091,5 @@
  "This can take a minute the first time.": "Det kan ta et minutt første gang.",
  "Your library opens when the import is done.": "Biblioteket ditt åpnes når importen er ferdig.",
  "Your plan opens when the import is done.": "Planen din åpnes når importen er ferdig.",
- "Your stats open when the import is done.": "Statistikken din åpnes når importen er ferdig.",
- "{} / {} covers stored": "{} / {} omslag lagret",
- "Reading your games": "Leser spillene dine",
- "{} games from {} so far|one": "{} spill fra {} så langt",
- "{} games from {} so far|other": "{} spill fra {} så langt",
- "{} game from {} so far": "{} spill fra {} så langt"
+ "Your stats open when the import is done.": "Statistikken din åpnes når importen er ferdig."
 }

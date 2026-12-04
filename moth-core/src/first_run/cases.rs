@@ -4,6 +4,7 @@
 use serde::Serialize;
 
 use crate::i18n::{tr, tr_plural, tr_plural_grouped_with, tr_with, Lang};
+use crate::sync::SyncPhase;
 
 use super::reveal::{hours_source, total_store_hours, HOURS_MIN};
 use super::{join_and, plural, thousands, CardIn, FirstRunInput, StoreIn, StoreState, HUGE_MIN, SAMPLE_COVERS, TINY_MAX};
@@ -360,6 +361,23 @@ fn games_read(lang: Lang, n: u32, names: &[String]) -> String {
     tr_plural_grouped_with(lang, i64::from(n), "{} game read from {}", "{} games read from {}", &[&join_and(lang, names)])
 }
 
+/// The running import in one line, cut at its numbers (text at even places, numbers at odd ones): covers stored while the art
+/// phase has a total, else the games read so far (`read`: each answering store's name and count), else "Reading your games".
+/// The lamp and the loading pages both say it.
+pub fn progress_line(lang: Lang, phase: SyncPhase, done: u32, total: u32, read: &[(String, u32)]) -> Vec<String> {
+    if phase == SyncPhase::Art && total > 0 {
+        let numbers = [thousands(lang, i64::from(done)), thousands(lang, i64::from(total))];
+        return cut(&tr_with(lang, "{1} / {2} covers stored", &SLOT_MARK), &numbers);
+    }
+    let n: u32 = read.iter().map(|(_, k)| k).sum();
+    if n == 0 {
+        return vec![tr(lang, "Reading your games")];
+    }
+    let names: Vec<String> = read.iter().map(|(name, _)| name.clone()).collect();
+    let shown = thousands(lang, i64::from(n));
+    cut(&games_read(lang, n, &names).replacen(&shown, SLOT_MARK[0], 1), &[shown])
+}
+
 /// Failed first (it is the one that asks for something), then reading, covers, done. `None` before any store answered.
 pub fn lamp(lang: Lang, input: &FirstRunInput, case: Case) -> Option<Lamp> {
     let name = tr(lang, "Import progress");
@@ -375,21 +393,13 @@ pub fn lamp(lang: Lang, input: &FirstRunInput, case: Case) -> Option<Lamp> {
     let bar = import_bar(lang, input, case);
     match bar.state {
         ImportState::Reading => {
-            let read: u32 = sending.iter().map(|s| s.count).sum();
-            let head = if read == 0 || names.is_empty() {
-                vec![bar.label]
-            } else {
-                let shown = thousands(lang, i64::from(read));
-                let text = games_read(lang, read, &names).replacen(&shown, SLOT_MARK[0], 1);
-                cut(&text, &[shown])
-            };
+            let read: Vec<(String, u32)> = sending.iter().map(|s| (s.name.clone(), s.count)).collect();
+            let head = if read.iter().all(|(_, n)| *n == 0) { vec![bar.label] } else { progress_line(lang, SyncPhase::Library, 0, 0, &read) };
             Some(Lamp { state: LampState::Reading, share: None, head, line: tr(lang, "Still reading. Covers come next."), line_done: false, retry_label: None, retry_scope: None, name })
         }
         ImportState::Covers => {
-            let numbers = [thousands(lang, i64::from(bar.stored)), thousands(lang, i64::from(bar.total))];
-            let text = tr_with(lang, "{1} / {2} covers stored", &SLOT_MARK);
             let share = f64::from(bar.stored) / f64::from(bar.total.max(1));
-            Some(Lamp { state: LampState::Covers, share: Some(share), head: cut(&text, &numbers), line: games_read(lang, bar.total, &names), line_done: true, retry_label: None, retry_scope: None, name })
+            Some(Lamp { state: LampState::Covers, share: Some(share), head: progress_line(lang, SyncPhase::Art, bar.stored, bar.total, &[]), line: games_read(lang, bar.total, &names), line_done: true, retry_label: None, retry_scope: None, name })
         }
         ImportState::Done if !names.is_empty() && bar.total > 0 => {
             let shown = thousands(lang, i64::from(bar.total));

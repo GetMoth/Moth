@@ -1141,12 +1141,5 @@
  "This can take a minute the first time.": "Першого разу це може зайняти хвилину.",
  "Your library opens when the import is done.": "Бібліотека відкриється, коли імпорт завершиться.",
  "Your plan opens when the import is done.": "План відкриється, коли імпорт завершиться.",
- "Your stats open when the import is done.": "Статистика відкриється, коли імпорт завершиться.",
- "{} / {} covers stored": "{} / {} обкладинок збережено",
- "Reading your games": "Читаю твої ігри",
- "{} games from {} so far|few": "Поки {} гри з {}",
- "{} games from {} so far|many": "Поки {} ігор з {}",
- "{} games from {} so far|one": "Поки {} гра з {}",
- "{} games from {} so far|other": "Поки {} гри з {}",
- "{} game from {} so far": "Поки {} гра з {}"
+ "Your stats open when the import is done.": "Статистика відкриється, коли імпорт завершиться."
 }

@@ -30,6 +30,29 @@ pub struct SyncProgress {
     pub text: String,
     /// "Refreshing…", the store row's health chip while this runs.
     pub chip: String,
+    /// The import so far in the person's language, cut at its numbers (`first_run::progress_line`): what a loading page
+    /// shows. Filled by `ImportLines` as the event leaves for the webview; empty before that.
+    pub line: Vec<String>,
+}
+
+/// Remembers, for one sync run, how many games each store has sent, so every progress event can carry the whole import line.
+#[derive(Debug, Default)]
+pub struct ImportLines {
+    read: Vec<(String, u32)>,
+}
+
+impl ImportLines {
+    pub fn fill(&mut self, lang: crate::i18n::Lang, mut p: SyncProgress) -> SyncProgress {
+        if p.phase == SyncPhase::Library && p.done > 0 && p.store != "all" {
+            match self.read.iter_mut().find(|(id, _)| *id == p.store) {
+                Some(entry) => entry.1 = p.done,
+                None => self.read.push((p.store.clone(), p.done)),
+            }
+        }
+        let named: Vec<(String, u32)> = self.read.iter().map(|(id, n)| (Store::ALL.iter().find(|s| s.id() == id).map_or_else(|| id.clone(), |s| s.name().to_string()), *n)).collect();
+        p.line = crate::first_run::progress_line(lang, p.phase, p.done, p.total, &named);
+        p
+    }
 }
 
 fn store_name(id: &str) -> &'static str {
@@ -47,7 +70,7 @@ pub fn progress(store: &str, phase: SyncPhase, done: u32, total: u32) -> SyncPro
         SyncPhase::Rarity => format!("Rarity {done} of {total}"),
         SyncPhase::Art => format!("Art {done} of {total}"),
     };
-    SyncProgress { store: store.into(), phase, done, total, text, chip: SYNCING_CHIP.into() }
+    SyncProgress { store: store.into(), phase, done, total, text, chip: SYNCING_CHIP.into(), line: vec![] }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -161,6 +184,20 @@ mod tests {
         assert_eq!(progress("gog", SyncPhase::Library, 0, 0).text, "Reading GOG");
         assert_eq!(progress("all", SyncPhase::Library, 0, 0).text, "Reading your stores");
         assert_eq!(progress("steam", SyncPhase::Art, 1, 2).chip, SYNCING_CHIP);
+    }
+
+    #[test]
+    fn the_import_line_keeps_each_stores_games_across_phases_then_counts_covers() {
+        let mut lines = ImportLines::default();
+        let line = |lines: &mut ImportLines, store: &str, phase, done, total| lines.fill(crate::i18n::Lang::English, progress(store, phase, done, total)).line;
+        assert_eq!(line(&mut lines, "all", SyncPhase::Library, 0, 0), ["Reading your games"]);
+        assert_eq!(line(&mut lines, "steam", SyncPhase::Library, 412, 0), ["", "412", " games read from Steam"]);
+        assert_eq!(line(&mut lines, "gog", SyncPhase::Library, 3, 0), ["", "415", " games read from Steam and GOG"]);
+        assert_eq!(line(&mut lines, "steam", SyncPhase::Achievements, 3, 9), ["", "415", " games read from Steam and GOG"]);
+        assert_eq!(line(&mut lines, "steam", SyncPhase::Art, 1180, 1412), ["", "1,180", " / ", "1,412", " covers stored"]);
+        let hu = ImportLines::default().fill(crate::i18n::Lang::Hungarian, progress("steam", SyncPhase::Library, 1250, 0)).line;
+        assert_eq!(hu.len(), 3, "{hu:?}");
+        assert_eq!(hu[1], crate::i18n::group(crate::i18n::Lang::Hungarian, 1250));
     }
 
     #[test]
