@@ -445,7 +445,9 @@ fn launch(tasks: &crate::tasks::Tasks, run: FillRun) -> bool {
     tasks.spawn_job("cover_fill", move |work| {
         let respawn_run = run.clone();
         run_fills(|| run(work), || {
-            launch(&again_tasks, respawn_run);
+            if !launch(&again_tasks, respawn_run) && !FILLING.load(Ordering::SeqCst) {
+                ACTIVE.store(false, Ordering::SeqCst);
+            }
         });
     })
 }
@@ -627,6 +629,25 @@ mod tests {
         }
         assert_eq!(ran.load(Ordering::SeqCst), 2, "the run, whose take cleared the kept request, and the one respawn it asked for while running");
         assert!(!FILL_AGAIN.load(Ordering::SeqCst));
+
+        let wiping = Wiping::default();
+        let tasks = Tasks::new(wiping.clone());
+        let refusing: FillRun = {
+            let wiping = wiping.clone();
+            std::sync::Arc::new(move |_: &crate::tasks::Work| {
+                FILL_AGAIN.store(true, Ordering::SeqCst);
+                wiping.begin();
+            })
+        };
+        assert!(request_fill(&tasks, refusing));
+        let give_up = std::time::Instant::now() + Duration::from_secs(5);
+        while (FILLING.load(Ordering::SeqCst) || !tasks.running().is_empty() || !tasks.threads().is_empty()) && std::time::Instant::now() < give_up {
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        assert!(FILL_AGAIN.load(Ordering::SeqCst), "the refused respawn keeps the request for the next fill");
+        assert!(!ACTIVE.load(Ordering::SeqCst), "a respawn refused with no fill running does not leave the import bar storing covers");
+        wiping.end();
+        FILL_AGAIN.store(false, Ordering::SeqCst);
     }
 
     #[test]

@@ -16,6 +16,30 @@ describe("refreshCovers", () => {
     expect(cachedCoverUrl("1")).toBe("art://new");
   });
 
+  it("a telling read overtaken by a quiet one still wakes the screens, once", async () => {
+    const answers: Array<(m: Record<string, string>) => void> = [];
+    const api = { ...unavailableApi, getCoverUrls: () => new Promise<Record<string, string>>((res) => answers.push(res)) };
+    const screens = vi.fn();
+    const off = onCoverUrlsRefreshed(screens);
+    const telling = refreshCovers(api);
+    const quiet = refreshCovers(api, false);
+    answers[1]!({ "1": "art://new" });
+    await quiet;
+    expect(screens).not.toHaveBeenCalled();
+    answers[0]!({ "1": "art://old" });
+    await telling;
+    expect(screens).toHaveBeenCalledOnce();
+    expect(cachedCoverUrl("1")).toBe("art://new");
+    const late = refreshCovers(api);
+    const later = refreshCovers(api);
+    answers[3]!({ "1": "art://new" });
+    await later;
+    answers[2]!({ "1": "art://old" });
+    await late;
+    expect(screens).toHaveBeenCalledTimes(2);
+    off();
+  });
+
   it("a failing read leaves the map as it was", async () => {
     const api = { ...unavailableApi, getCoverUrls: () => Promise.reject(new Error("down")) };
     await refreshCovers(api);

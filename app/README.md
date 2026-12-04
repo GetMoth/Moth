@@ -132,7 +132,8 @@ restores it. Screenshots 30 to 32, 37 and 38 are the `default` and `chapter-2` s
 
 `coverImage(name, appid)` no longer knows about Steam: it looks the appid up in a map the backend
 supplies (`getCoverUrls`, loaded in `main.tsx` before the first render by `api/covers.ts` and
-reloaded on the `covers-changed` event). A cached cover is an `art://` address, an uncached Steam
+reloaded on the `covers-changed` event; the newest read wins, and a read that wakes the screens but is
+overtaken by a quiet one, first run's `covers-progress` reload, still wakes them once). A cached cover is an `art://` address, an uncached Steam
 game gets the CDN address from Rust, and anything without an entry shows the generated placeholder.
 The map is read when a component renders, so a cover cached mid-session shows on the next render;
 the CDN image it replaces looks the same. A canvas that draws covers must call `coverImage` at draw

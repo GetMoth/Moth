@@ -11,16 +11,26 @@ export function onCoverUrlsRefreshed(cb: () => void): () => void {
 
 let issued = 0;
 let applied = 0;
+let told = 0;
 
-/** Newest response wins: a slow earlier read never overwrites a fresher cover map. `tell: false` updates the map without waking the screens. */
+const wake = (id: number) => {
+  told = id;
+  refreshed.forEach((cb) => cb());
+};
+
+/** Newest response wins: a slow earlier read never overwrites a fresher cover map. `tell: false` updates the map without waking the screens;
+ * a telling read overtaken by a quiet one still wakes them, once, for the map that won. */
 export async function refreshCovers(api: MothApi, tell = true): Promise<void> {
   const id = ++issued;
   try {
     const urls = await api.getCoverUrls();
-    if (id < applied) return;
+    if (id < applied) {
+      if (tell && told < applied) wake(applied);
+      return;
+    }
     applied = id;
     setCoverUrls(urls);
-    if (tell) refreshed.forEach((cb) => cb());
+    if (tell) wake(id);
   } catch {
     // Covers fall back to the generated placeholder; nothing else depends on them.
   }
