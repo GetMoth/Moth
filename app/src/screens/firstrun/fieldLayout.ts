@@ -98,8 +98,9 @@ export function wallSlotAt(at: WallLayout, i: number, w: number, rtl = false): {
 
 export type WallView = { heroAt: number; shown: (slot: number) => boolean };
 
-/** A box on the page, in the page's own pixels (what `useWindowSize` measures). */
-export type Box = { left: number; top: number; right: number; bottom: number };
+/** A box on the page, in the page's own pixels (what `useWindowSize` measures). `weight` (default 1) scales how much covering it costs when
+ * no slot is clear, so the hero would rather pass under the store chips than under the title, the counters or the buttons. */
+export type Box = { left: number; top: number; right: number; bottom: number; weight?: number };
 
 /** How far the drift carries the wall (`frDrift`), in cover widths: left and up, in either direction of writing. */
 const DRIFT_X = 0.9;
@@ -124,8 +125,8 @@ const overlaps = (a: Box, b: Box, room: number) => a.left < b.right + room && a.
 /** Where the hero goes on a wall of `n` covers, and which slots stay clear all through the drift. A small wall puts the hero near its middle.
  * A big one takes the slot nearest a third of the way across and about two and a half rows down (between 30% and 45% of the height) among
  * the slots whose whole drift stays inside the window, in the lit part of the mask and clear of `avoid` (the title and import bar, the
- * counters, the buttons, measured on the page); with no such slot it takes the slot in the window that `avoid` covers least, and then the
- * nearest slot. */
+ * counters, the store chips, the buttons, measured on the page); with no such slot it takes the slot in the window that `avoid` covers least
+ * (each box by its `weight`), and then the nearest slot. */
 export function wallView(n: number, w: number, h: number, rtl = false, avoid: readonly Box[] = []): WallView {
   const drawn = Math.min(n, FIELD_DOM_MAX);
   const at = wallLayout(drawn, w, h);
@@ -144,7 +145,7 @@ export function wallView(n: number, w: number, h: number, rtl = false, avoid: re
   const ty = Math.min(h * 0.45, Math.max(h * 0.3, 2.5 * at.width * 1.67));
   const covered = (slot: number) => {
     const b = sweptBox(at, slot, w, rtl);
-    return avoid.reduce((sum, a) => sum + Math.max(0, Math.min(b.right, a.right + CLEAR) - Math.max(b.left, a.left - CLEAR)) * Math.max(0, Math.min(b.bottom, a.bottom + CLEAR) - Math.max(b.top, a.top - CLEAR)), 0);
+    return avoid.reduce((sum, a) => sum + (a.weight ?? 1) * Math.max(0, Math.min(b.right, a.right + CLEAR) - Math.max(b.left, a.left - CLEAR)) * Math.max(0, Math.min(b.bottom, a.bottom + CLEAR) - Math.max(b.top, a.top - CLEAR)), 0);
   };
   const nearest = (ok: (slot: number) => boolean, cost: (slot: number) => number = () => 0) => {
     let heroAt = -1;
@@ -168,6 +169,18 @@ export function wallView(n: number, w: number, h: number, rtl = false, avoid: re
     return { heroAt: inside, shown: (slot) => inWindow(slot) && covered(slot) <= least };
   }
   return { heroAt: Math.max(0, nearest(() => true)), shown: (slot) => slot >= 0 && slot < drawn };
+}
+
+/** The lighting step's title and foot layout for a `w` x `h` page in its own pixels (`useWindowSize`): "narrow" stacks the foot, "compact"
+ * keeps it one row pulled in to the edges with smaller counters, and no value is the full desktop layout, which needs `FULL_FOOT_MIN_W`. */
+export type LightingFit = "narrow" | "compact" | undefined;
+export const FULL_FOOT_MIN_W = 1240;
+export const COMPACT_MAX_H = 520;
+export const NARROW_MAX_W = 900;
+export function lightingFit(w: number, h: number): LightingFit {
+  if (h <= COMPACT_MAX_H) return "compact";
+  if (w <= NARROW_MAX_W) return "narrow";
+  return w < FULL_FOOT_MIN_W ? "compact" : undefined;
 }
 
 export const inField = (covers: readonly FirstRunCoverLight[]): FirstRunCoverLight[] => covers.slice(0, FIELD_DOM_MAX);

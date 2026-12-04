@@ -169,15 +169,6 @@
   .fr-livecount-pair { display: none; }
   .fr-stepper-n { font-size: 38px; min-width: 90px; }
   .fr-root[data-step="lighting"] { overflow-y: auto; overflow-x: hidden; }
-  .fr-lhead { inset-inline-start: 24px; top: 32px; }
-  .fr-lfoot::before { content: ""; position: absolute; inset: -56px -24px -24px; z-index: -1; pointer-events: none; background: linear-gradient(0deg, color-mix(in srgb, var(--c-bg) 90%, transparent) 65%, transparent); }
-  .fr-lfoot { inset-inline-start: 24px; inset-inline-end: 24px; bottom: 24px; flex-direction: column; align-items: stretch; gap: 20px; }
-  .fr-counters { display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: 12px; row-gap: 14px; align-items: baseline; }
-  .fr-counter { display: contents; }
-  .fr-counter-n { font-size: 34px; text-align: start; }
-  .fr-lside { align-items: stretch; margin-inline-start: 0; }
-  .fr-sprogress { justify-content: flex-start; }
-  .fr-lactions { justify-content: space-between; }
   .fr-shelf { top: 150px; gap: 8px; padding: 0 12px; }
   .fr-shelf-item { gap: 10px; }
   .fr-shelf-item figcaption { font-size: 12px; }
@@ -193,6 +184,15 @@
   .fr-three-actions { flex-wrap: wrap; justify-content: flex-end; }
   .fr-side-slot { display: none; }
 }
+.fr-lhead[data-fit="narrow"] { inset-inline-start: 24px; top: 32px; }
+.fr-lfoot[data-fit="narrow"]::before { content: ""; position: absolute; inset: -56px -24px -24px; z-index: -1; pointer-events: none; background: linear-gradient(0deg, color-mix(in srgb, var(--c-bg) 90%, transparent) 65%, transparent); }
+.fr-lfoot[data-fit="narrow"] { inset-inline-start: 24px; inset-inline-end: 24px; bottom: 24px; flex-direction: column; align-items: stretch; gap: 20px; }
+.fr-lfoot[data-fit="narrow"] .fr-counters { display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: 12px; row-gap: 14px; align-items: baseline; }
+.fr-lfoot[data-fit="narrow"] .fr-counter { display: contents; }
+.fr-lfoot[data-fit="narrow"] .fr-counter-n { font-size: 34px; text-align: start; }
+.fr-lfoot[data-fit="narrow"] .fr-lside { align-items: stretch; margin-inline-start: 0; }
+.fr-lfoot[data-fit="narrow"] .fr-sprogress { justify-content: flex-start; }
+.fr-lfoot[data-fit="narrow"] .fr-lactions { justify-content: space-between; }
 @media (prefers-reduced-motion: reduce) {
   .fr-cv, .fr-pick, .fr-shelf-item, .fr-foilcard, .fr-lgrid { animation: none; }
   .fr-cv-real[data-in] { animation: none; opacity: 1; }

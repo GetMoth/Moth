@@ -10,7 +10,7 @@ import { Dust, MothSwarm } from "../../fx";
 import { useNarrow } from "../rewind/share/useNarrow";
 import { CounterLine } from "./Count";
 import { CoverWall } from "./CoverField";
-import { coverFilter, heroOf, inField, placeStable, shelfHeight, wallView } from "./fieldLayout";
+import { coverFilter, heroOf, inField, lightingFit, placeStable, shelfHeight, wallView } from "./fieldLayout";
 import { ImportBar } from "./ImportBar";
 import { useBoxesOver } from "./useBoxesOver";
 import { useWindowSize } from "./useWindowSize";
@@ -22,8 +22,10 @@ export type LightingProps = { copy: FirstRunCopy; view: FirstRunView; onBack: ()
 const SHELF_TALLEST = 330;
 const SHELF_TALLEST_NARROW = 120;
 const NARROW = 900;
-/** The text and buttons over the wall, which the hero keeps clear of. */
-const OVER_WALL = ".fr-lhead, .fr-counters, .fr-lside";
+/** The text, chips and buttons over the wall, which the hero keeps clear of; when it cannot, it would rather pass under the chips. */
+const OVER_WALL = ".fr-lhead, .fr-counters, .fr-sprogress, .fr-lactions";
+const CHIP_WEIGHT = 0.25;
+const overWeight = (el: HTMLElement) => (el.classList.contains("fr-sprogress") ? CHIP_WEIGHT : 1);
 
 function Shelf({ view }: { view: FirstRunView }) {
   const narrow = useNarrow(NARROW);
@@ -62,12 +64,13 @@ export function Lighting({ copy, view, onBack, onNext }: LightingProps) {
   const { w, h } = useWindowSize();
   const rtl = typeof document !== "undefined" && document.documentElement.dir === "rtl";
   const frame = useRef<HTMLDivElement>(null);
-  const over = useBoxesOver(frame, OVER_WALL, w, h, !!l && !tiny);
+  const over = useBoxesOver(frame, OVER_WALL, w, h, !!l && !tiny, overWeight);
   const spot = useMemo(() => wallView(all?.length ?? 0, w, h, rtl, over), [all?.length, w, h, rtl, over]);
   const ordered = useMemo(() => placeStable(placed, all ?? [], spot.heroAt, spot.shown), [placed, all, spot]);
   if (ordered.length !== placed.length || ordered.some((c, i) => c.appid !== placed[i])) setPlaced(ordered.map((c) => c.appid));
   const covers = useMemo(() => inField(ordered), [ordered]);
   const hero = heroOf(all ?? [])?.appid ?? null;
+  const fit = lightingFit(w, h);
   const primary = useFocusOnEnter<HTMLButtonElement>();
   if (!l) return null;
 
@@ -83,13 +86,13 @@ export function Lighting({ copy, view, onBack, onNext }: LightingProps) {
           <CoverWall covers={covers} hero={hero} />
         </div>
       )}
-      <div className="fr-lhead">
+      <div className="fr-lhead" data-fit={fit}>
         <Dots copy={copy} step="lighting" />
         <h2 className="fr-h2 fr-rise">{l.title}</h2>
         {l.shown_note && <span className="fr-shown">{l.shown_note}</span>}
         {!tiny && <ImportBar bar={l.progress} />}
       </div>
-      <div className="fr-lfoot">
+      <div className="fr-lfoot" data-fit={fit}>
         <div className="fr-counters">
           {l.counters.map((c, i) => (
             <CounterLine key={i} counter={c} />

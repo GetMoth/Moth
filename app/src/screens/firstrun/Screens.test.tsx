@@ -102,6 +102,42 @@ describe("Lighting up", () => {
     expect(within(dialog).getByRole("button", { name: "See what's in it" })).toBeEnabled();
   });
 
+  it("the title and foot take their layout from the page's own pixels, larger text included", async () => {
+    const { dialog } = await openAt("usual", "lighting");
+    const head = dialog.querySelector(".fr-lhead")!;
+    const foot = dialog.querySelector(".fr-lfoot")!;
+    const was = { w: window.innerWidth, h: window.innerHeight };
+    const size = (w: number, h: number, zoom: number) => {
+      Object.defineProperty(window, "innerWidth", { configurable: true, value: w });
+      Object.defineProperty(window, "innerHeight", { configurable: true, value: h });
+      if (zoom === 1) document.documentElement.style.removeProperty("--ui-zoom");
+      else document.documentElement.style.setProperty("--ui-zoom", String(zoom));
+      fireEvent(window, new Event("resize"));
+    };
+    try {
+      for (const [w, h, zoom, fit] of [
+        [1440, 900, 1, null],
+        [1280, 720, 1, null],
+        [1230, 800, 1, "compact"],
+        [1024, 640, 1, "compact"],
+        [960, 600, 1, "compact"],
+        [1280, 500, 1, "compact"],
+        [800, 360, 1, "compact"],
+        [412, 915, 1, "narrow"],
+        [1366, 768, 1.25, "compact"],
+        [1280, 720, 1.25, "compact"],
+        [1600, 1000, 1.25, null],
+        [1280, 1024, 1.5, "narrow"],
+      ] as const) {
+        size(w, h, zoom);
+        await waitFor(() => expect(foot.getAttribute("data-fit")).toBe(fit));
+        expect(head.getAttribute("data-fit")).toBe(fit);
+      }
+    } finally {
+      size(was.w, was.h, 1);
+    }
+  });
+
   it("the most played game keeps the one swarm behind it", async () => {
     document.documentElement.removeAttribute("data-motion");
     const { dialog } = await openAt("usual", "lighting");
