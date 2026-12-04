@@ -107,15 +107,21 @@ pub const MAX_DISABLED_CONNECTORS: usize = 16;
 /// "Later" on the update inbox item hides it for one automatic-check interval.
 pub const LATER_FOR_SECS: i64 = AUTO_CHECK_EVERY_SECS;
 
-/// `major.minor.patch` with an optional `-pre` tail; a pre-release sorts below its release.
+/// A version longer than this is no version (the release tool holds to the same cap).
+pub const MAX_VERSION_LEN: usize = 32;
+
+/// `major.minor.patch` of ASCII digits with an optional `-pre` tail; a pre-release sorts below its release.
 fn parse_version(v: &str) -> Option<(u64, u64, u64, bool)> {
+    if v.len() > MAX_VERSION_LEN {
+        return None;
+    }
     let (core, pre) = match v.split_once('-') {
         Some((c, p)) if !p.is_empty() && p.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'.' || b == b'-') && !p.contains("..") => (c, true),
         Some(_) => return None,
         None => (v, false),
     };
     let mut parts = core.split('.');
-    let mut next = || parts.next()?.parse::<u64>().ok();
+    let mut next = || parts.next().filter(|p| !p.is_empty() && p.bytes().all(|b| b.is_ascii_digit()))?.parse::<u64>().ok();
     let (a, b, c) = (next()?, next()?, next()?);
     parts.next().is_none().then_some((a, b, c, pre))
 }
@@ -282,7 +288,8 @@ fn one_line(text: &str, max: usize) -> String {
 
 /// The one place that decides what a signed manifest's notes may carry. They are held to what the app can show rather
 /// than to the release rules: a bad date becomes empty, the summary and each change are cut to one line of 140 and 200
-/// characters, empty changes go and only the first twelve stay; a section's `theme` that is not a string naming a theme
+/// characters, empty changes go and only the first twelve stay; section titles and changes are cut the same way (to
+/// 40 and 200), so they still match the flat list they group; a section's `theme` that is not a string naming a theme
 /// this build ships is dropped, and sections that still break the rules (or cannot be read) are dropped whole. Only
 /// notes left with no change at all are refused.
 fn lenient_notes(n: &mut ReleaseNotes, sections: Option<serde_json::Value>) -> Result<(), String> {
@@ -302,9 +309,29 @@ fn lenient_notes(n: &mut ReleaseNotes, sections: Option<serde_json::Value>) -> R
     }
     n.sections = serde_json::from_value::<Vec<ReleaseSection>>(sections)
         .ok()
+        .map(|list| {
+            list.into_iter()
+                .map(|s| ReleaseSection { title: one_line(&s.title, 40), changes: s.changes.iter().map(|c| one_line(c, 200)).filter(|c| !c.is_empty()).collect(), theme: s.theme })
+                .collect::<Vec<_>>()
+        })
         .filter(|s| validate_notes(&ReleaseNotes { sections: s.clone(), date: "2000-01-01".into(), summary: "-".into(), ..n.clone() }).is_ok())
         .unwrap_or_default();
     Ok(())
+}
+
+/// Brings a manifest's raw notes to the shape `ReleaseNotes` reads: a date or summary that is missing or not text
+/// becomes empty, changes that are not text go (missing changes become none, which `lenient_notes` refuses), and the
+/// sections are taken out for `lenient_notes` to read on their own. The notes' `version` is left alone, so notes
+/// without it or for another version still refuse.
+fn loose_notes_shape(n: &mut serde_json::Map<String, serde_json::Value>) -> Option<serde_json::Value> {
+    for key in ["date", "summary"] {
+        if !n.get(key).is_some_and(serde_json::Value::is_string) {
+            n.insert(key.into(), serde_json::Value::String(String::new()));
+        }
+    }
+    let changes: Vec<serde_json::Value> = n.get("changes").and_then(serde_json::Value::as_array).map(|a| a.iter().filter(|c| c.is_string()).cloned().collect()).unwrap_or_default();
+    n.insert("changes".into(), serde_json::Value::Array(changes));
+    n.remove("sections")
 }
 
 /// Reads a manifest: every address must be https, every checksum 64 hex digits, no installer empty
@@ -318,7 +345,7 @@ pub fn parse_manifest(text: &str) -> Result<Manifest, String> {
         return Err("the update list is too large".into());
     }
     let mut raw: serde_json::Value = serde_json::from_str(text).map_err(|e| format!("the update list is not valid: {e}"))?;
-    let sections = raw.get_mut("notes").and_then(serde_json::Value::as_object_mut).and_then(|n| n.remove("sections"));
+    let sections = raw.get_mut("notes").and_then(serde_json::Value::as_object_mut).and_then(loose_notes_shape);
     let mut m: Manifest = serde_json::from_value(raw).map_err(|e| format!("the update list is not valid: {e}"))?;
     if !is_version(&m.version) {
         return Err("the update list names no valid version".into());
@@ -651,6 +678,11 @@ mod tests {
         assert!(!is_newer("0.1.0", "0.1.0") && !is_newer("0.2.0", "0.1.9") && !is_newer("1.0.0", "1.0.0-rc1"));
         assert!(parse_version("9.0.0-x/../../a").is_none() && parse_version("9.0.0-x\ny").is_none() && parse_version("1.0.0-rc.1").is_some() && parse_version("1.0.0-rc-1").is_some() && parse_version("1.0.0-a..b").is_none());
         assert!(!is_newer("0.1.0", "latest") && !is_newer("x", "0.2.0") && !is_newer("0.1.0", "0.2") && !is_newer("0.1.0", "0.2.0.1") && !is_newer("0.1.0", "0.2.0-"));
+        for bad in ["+1.0.0", "1.+0.0", "1.0.+0", "1. 0.0", "１.0.0", "1..0", ".1.0.0"] {
+            assert!(parse_version(bad).is_none(), "{bad}: ASCII digits only");
+        }
+        assert!(is_version(&format!("1.0.0-{}", "a".repeat(MAX_VERSION_LEN - 6))) && !is_version(&format!("1.0.0-{}", "a".repeat(MAX_VERSION_LEN - 5))), "capped at MAX_VERSION_LEN");
+        assert!(!is_version(&format!("{}.0.0", "0".repeat(40))));
     }
 
     #[test]
@@ -1012,6 +1044,44 @@ mod tests {
         assert!(m.notes.changes[0].starts_with("Two lines b") && m.notes.changes[0].chars().count() == 200);
         late["notes"]["changes"] = serde_json::json!([" ", ""]);
         assert!(parse_manifest(&late.to_string()).is_err(), "no change at all is still refused");
+        let spaced = serde_json::json!({
+            "version": "0.2.0", "assets": [],
+            "notes": {"version": "0.2.0", "date": "2026-11-01", "summary": "Fixes.", "changes": ["One  thing.", "Two. ", "Three"],
+                      "sections": [{"title": "Steam  fixes ", "theme": "reef", "changes": ["One  thing.", "Two. "]}, {"title": "Layout", "changes": ["Three"]}]}
+        });
+        assert!(parse_notes(&spaced["notes"].to_string()).is_ok(), "double and trailing spaces pass the release rules");
+        let m = parse_manifest(&spaced.to_string()).unwrap();
+        assert_eq!(m.notes.changes, ["One thing.", "Two.", "Three"]);
+        assert_eq!(m.notes.sections.len(), 2, "the sections survive the same trimming as the flat list");
+        assert_eq!((m.notes.sections[0].title.as_str(), m.notes.sections[0].theme.as_deref()), ("Steam fixes", Some("reef")));
+        assert_eq!(m.notes.sections[0].changes, ["One thing.", "Two."]);
+    }
+
+    #[test]
+    fn a_manifest_whose_notes_change_shape_still_reads_with_its_switches() {
+        let with = |notes: serde_json::Value| {
+            serde_json::json!({"version": "0.2.0", "assets": [], "disabled_connectors": ["epic"], "min_sync_version": 3, "notes": notes}).to_string()
+        };
+        for notes in [
+            serde_json::json!({"version": "0.2.0", "summary": "Fixes.", "changes": ["One thing."]}),
+            serde_json::json!({"version": "0.2.0", "date": null, "summary": "Fixes.", "changes": ["One thing."]}),
+            serde_json::json!({"version": "0.2.0", "date": 20261101, "changes": ["One thing."]}),
+            serde_json::json!({"version": "0.2.0", "date": "2026-11-01", "summary": {"en": "Fixes."}, "changes": ["One thing.", 5, null, {"text": "x"}]}),
+        ] {
+            let m = parse_manifest(&with(notes.clone())).unwrap_or_else(|e| panic!("{notes}: {e}"));
+            assert_eq!(m.notes.changes, ["One thing."], "{notes}");
+            assert_eq!((m.disabled_connectors.as_slice(), m.min_sync_version), (["epic".to_string()].as_slice(), Some(3)), "{notes}");
+            assert!(m.notes.date.is_empty() || m.notes.date == "2026-11-01");
+        }
+        assert_eq!(parse_manifest(&with(serde_json::json!({"version": "0.2.0", "changes": ["One."]}))).unwrap().notes.summary, "");
+        for refused in [
+            serde_json::json!({"version": "0.2.0", "date": "2026-11-01", "summary": "Fixes."}),
+            serde_json::json!({"version": "0.2.0", "changes": [5, null]}),
+            serde_json::json!({"version": "0.1.0", "changes": ["One."]}),
+            serde_json::json!({"changes": ["One."]}),
+        ] {
+            assert!(parse_manifest(&with(refused.clone())).is_err(), "{refused}");
+        }
     }
 
     #[test]

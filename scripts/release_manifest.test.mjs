@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { assetOf, changelogEntry, checkTag, isVersion, main, manifestText, notesMarkdown, notesProblem, releaseBody, themeIds, withChangelogEntry } from "./release_manifest.mjs";
+import { assetOf, changelogEntry, checkTag, isNewer, isVersion, main, manifestText, markdownText, notesMarkdown, notesProblem, releaseBody, themeIds, withChangelogEntry } from "./release_manifest.mjs";
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 const dir = mkdtempSync(join(tmpdir(), "moth-release-manifest-"));
@@ -32,7 +32,9 @@ function file(name, text) {
 
 test("versions follow moth_core::update::is_version", () => {
   for (const v of ["0.1.0", "1.2.3-beta.1", "10.0.0-rc-2"]) assert.ok(isVersion(v), v);
-  for (const v of ["1.2", "v1.2.3", "1.2.3-", "1.2.3-a..b", "1.2.3.4", "1.2.x"]) assert.ok(!isVersion(v), v);
+  for (const v of ["1.2", "v1.2.3", "1.2.3-", "1.2.3-a..b", "1.2.3.4", "1.2.x", "+1.2.3", "1.+2.3", "１.2.3"]) assert.ok(!isVersion(v), v);
+  assert.ok(isVersion(`1.0.0-${"a".repeat(26)}`) && !isVersion(`1.0.0-${"a".repeat(27)}`), "capped at 32 characters like MAX_VERSION_LEN");
+  assert.ok(isNewer("0.9.0", "0.10.0") && isNewer("1.0.0-rc1", "1.0.0") && !isNewer("1.0.0", "1.0.0-rc1") && !isNewer("1.2.0", "1.2.0") && !isNewer("x", "1.0.0"));
 });
 
 test("release notes pass the app's checks", () => {
@@ -162,6 +164,46 @@ test("the changelog gets the newest entry first, starts itself when missing and 
   const intro = "# Changelog\n\nEvery release of Moth.\n";
   assert.equal(withChangelogEntry(intro, notes), `${intro}\n${changelogEntry(notes)}`, "text under the heading stays above the entries");
   assert.equal(withChangelogEntry(withChangelogEntry(intro, notes).replace(/\n/g, "\r\n"), notes), withChangelogEntry(intro, notes));
+});
+
+test("the changelog keeps newest first when an older version is written later, and re-writing a middle entry changes nothing", () => {
+  const v = (version) => ({ ...notes, version, summary: `Release ${version}.` });
+  let text = null;
+  for (const version of ["1.0.0", "1.1.0", "1.0.1", "0.9.0", "1.1.0-rc1", "1.2.0"]) text = withChangelogEntry(text, v(version));
+  assert.deepEqual(text.match(/^## \S+/gm), ["## 1.2.0", "## 1.1.0", "## 1.1.0-rc1", "## 1.0.1", "## 1.0.0", "## 0.9.0"]);
+  for (const version of ["1.0.1", "1.1.0-rc1", "0.9.0", "1.2.0"]) assert.equal(withChangelogEntry(text, v(version)), text, `${version} again`);
+  const edited = withChangelogEntry(text, { ...v("1.0.1"), summary: "Reworded." });
+  assert.deepEqual(edited.match(/^## \S+/gm), text.match(/^## \S+/gm), "an edited middle entry stays where it was");
+  assert.ok(edited.includes("Reworded.") && !edited.includes("Release 1.0.1."));
+  const odd = "# Changelog\n\n## Unreleased\n\n- Soon.\n\n## 1.0.0 (2026-01-01)\n\nOld.\n";
+  assert.deepEqual(withChangelogEntry(odd, v("1.1.0")).match(/^## \S+/gm), ["## Unreleased", "## 1.1.0", "## 1.0.0"], "a heading that is no version is never older");
+});
+
+test("release text is escaped so Markdown shows it as written", () => {
+  assert.equal(markdownText("Plain text, 2.0 (beta)."), "Plain text, 2.0 (beta).");
+  assert.equal(markdownText("## Not a heading"), "\\#\\# Not a heading");
+  assert.equal(markdownText("1. Not a list"), "1\\. Not a list");
+  assert.equal(markdownText("10) Not a list"), "10\\) Not a list");
+  assert.equal(markdownText("- Not a bullet"), "\\- Not a bullet");
+  assert.equal(markdownText("> Not a quote"), "\\> Not a quote");
+  assert.equal(markdownText("<b>tag</b> & &amp;"), "\\<b\\>tag\\</b\\> & \\&amp;");
+  assert.equal(markdownText("*a* _b_ `c` [d](e) |f| ~g~ \\"), "\\*a\\* \\_b\\_ \\`c\\` \\[d\\](e) \\|f\\| \\~g\\~ \\\\");
+  const tricky = { ...notes, version: "1.4.0", summary: "## 9.9.9 fake", changes: ["- dash", "1. one"], sections: [{ title: "# Steam", changes: ["- dash", "1. one"] }] };
+  assert.equal(notesMarkdown(tricky), "\\#\\# 9.9.9 fake\n\n### \\# Steam\n\n- \\- dash\n- 1\\. one\n");
+  const log = withChangelogEntry(withChangelogEntry(null, notes), tricky);
+  assert.deepEqual(log.match(/^## .*/gm), ["## 1.4.0 (2026-11-23)", "## 1.2.0 (2026-11-23)"], "a summary starting with ## opens no entry");
+  assert.equal(withChangelogEntry(log, tricky), log);
+});
+
+test("the notes are checked against the themes of the tree they come from", () => {
+  const root = tree("1.2.0");
+  mkdirSync(join(root, "app/src/themes/cards"), { recursive: true });
+  writeFileSync(join(root, "app/src/themes/cards/night.webp"), "");
+  const reef = { ...notes, sections: [{ title: "Reef", theme: "reef", changes: ["One change."] }] };
+  writeFileSync(join(root, "release-notes/1.2.0.json"), JSON.stringify(reef));
+  assert.throws(() => main(["changelog", "--version", "1.2.0"], () => {}, root), /not a theme Moth ships/);
+  writeFileSync(join(root, "release-notes/1.2.0.json"), JSON.stringify({ ...reef, sections: [{ ...reef.sections[0], theme: "night" }] }));
+  main(["changelog", "--version", "1.2.0"], () => {}, root);
 });
 
 test("the changelog command writes from the release-notes file, once", () => {

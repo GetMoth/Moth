@@ -16,9 +16,10 @@
 //   node scripts/release_manifest.mjs body --manifest <update-manifest.json> --out <file>
 //       Writes the GitHub release text: the notes (`notesMarkdown`), then each file's size and sha256.
 //   node scripts/release_manifest.mjs changelog --version <v> [--file <CHANGELOG.md>]
-//       Puts the version's entry, written from release-notes/<v>.json the same way, at the top of the changelog
-//       (the root CHANGELOG.md unless --file); an entry already there for that version is replaced, so a second run
-//       changes nothing. A missing changelog is started with its heading.
+//       Puts the version's entry, written from release-notes/<v>.json the same way, into the changelog (the root
+//       CHANGELOG.md unless --file), newest first: an entry already there for that version is replaced in place and a
+//       new one goes above the first older version, so a second run changes nothing. A missing changelog is started
+//       with its heading.
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, realpathSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -38,9 +39,23 @@ function fail(message) {
 }
 
 const VERSION = /^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?$/;
+// moth_core::update::MAX_VERSION_LEN.
+export const MAX_VERSION_LEN = 32;
 
 export function isVersion(v) {
-  return typeof v === "string" && VERSION.test(v) && !v.includes("..");
+  return typeof v === "string" && v.length <= MAX_VERSION_LEN && VERSION.test(v) && !v.includes("..");
+}
+
+/** moth_core::update::is_newer: whether `candidate` is strictly newer than `current`; text that is no version never is. */
+export function isNewer(current, candidate) {
+  if (!isVersion(current) || !isVersion(candidate)) return false;
+  const key = (v) => {
+    const [, a, b, c, pre] = VERSION.exec(v);
+    return [BigInt(a), BigInt(b), BigInt(c), pre === undefined ? 1n : 0n];
+  };
+  const [x, y] = [key(current), key(candidate)];
+  for (let i = 0; i < 4; i++) if (x[i] !== y[i]) return y[i] > x[i];
+  return false;
 }
 
 function isDate(d) {
@@ -92,7 +107,7 @@ export function readNotes(version, root = repoRoot) {
   } catch {
     fail(`release-notes/${version}.json is missing or not JSON`);
   }
-  const problem = notesProblem(notes);
+  const problem = notesProblem(notes, existsSync(path.join(root, "app/src/themes/cards")) ? themeIds(root) : themeIds());
   if (problem) fail(`release-notes/${version}.json: ${problem}`);
   if (notes.version !== version) fail(`release-notes/${version}.json names version ${notes.version}`);
   const { date, summary, changes, sections } = notes;
@@ -142,12 +157,22 @@ export function manifestText({ version, notes, assets }) {
   return text;
 }
 
+/** One line of release text as Markdown that shows exactly that text: every character Markdown or HTML could read as
+ * markup gets a backslash, and so does a line start that would open a heading, list, quote or rule. */
+export function markdownText(text) {
+  return text
+    .replace(/[\\`*_[\]<>|~#]/g, "\\$&")
+    .replace(/&(?=(?:\\#)?\w+;)/g, "\\&")
+    .replace(/^(\s*)([-+=>])/, "$1\\$2")
+    .replace(/^(\s*\d+)([.)])/, "$1\\$2");
+}
+
 /** The notes as Markdown, for the release page and the changelog alike: the summary, then each section's `###` heading
- * over its changes, or the flat changes when there are no sections. Ends with one newline. */
+ * over its changes, or the flat changes when there are no sections, all through `markdownText`. Ends with one newline. */
 export function notesMarkdown(notes) {
-  const bullets = (list) => list.map((c) => `- ${c}`);
-  const body = notes.sections?.length ? notes.sections.flatMap((s) => ["", `### ${s.title}`, "", ...bullets(s.changes)]) : ["", ...bullets(notes.changes)];
-  return `${[notes.summary, ...body].join("\n")}\n`;
+  const bullets = (list) => list.map((c) => `- ${markdownText(c)}`);
+  const body = notes.sections?.length ? notes.sections.flatMap((s) => ["", `### ${markdownText(s.title)}`, "", ...bullets(s.changes)]) : ["", ...bullets(notes.changes)];
+  return `${[markdownText(notes.summary), ...body].join("\n")}\n`;
 }
 
 const CHANGELOG_HEAD = "# Changelog\n";
@@ -158,16 +183,23 @@ export function changelogEntry(notes) {
   return `${entryHeading(notes.version)} (${notes.date})\n\n${notesMarkdown(notes)}`;
 }
 
-/** The changelog with this version's entry first after the heading; an entry for the same version is replaced, so
- * writing twice gives the same text. `text` is null for a changelog that does not exist yet. */
+/** The changelog with this version's entry in its place, newest first: an entry already there for the version is
+ * replaced where it stands, and a new one goes before the first entry of an older version (or last), so writing twice,
+ * or re-writing an older entry, gives the same text. `text` is null for a changelog that does not exist yet. */
 export function withChangelogEntry(text, notes) {
   const entry = changelogEntry(notes);
   const source = (text ?? CHANGELOG_HEAD).replace(/\r\n/g, "\n");
   const first = source.search(/^## /m);
   const head = (first < 0 ? source : source.slice(0, first)).replace(/\n*$/, "\n");
-  const entries = first < 0 ? [] : source.slice(first).split(/^(?=## )/m);
-  const others = entries.filter((e) => e.split("\n", 1)[0].split(" ")[1] !== notes.version).map((e) => e.replace(/\n*$/, "\n"));
-  return [head, entry, ...others].join("\n");
+  const entries = (first < 0 ? [] : source.slice(first).split(/^(?=## )/m)).map((e) => e.replace(/\n*$/, "\n"));
+  const versionOf = (e) => e.split("\n", 1)[0].split(" ")[1];
+  const same = entries.findIndex((e) => versionOf(e) === notes.version);
+  if (same >= 0) entries[same] = entry;
+  else {
+    const older = entries.findIndex((e) => isNewer(versionOf(e), notes.version));
+    entries.splice(older < 0 ? entries.length : older, 0, entry);
+  }
+  return [head, ...entries].join("\n");
 }
 
 /** The release page text for a written manifest. */
