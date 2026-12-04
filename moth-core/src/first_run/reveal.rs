@@ -102,13 +102,10 @@ fn sorted_by_hours(cards: &[CardIn]) -> Vec<&CardIn> {
     by
 }
 
-pub(crate) fn hours_source(lang: Lang, stores: &[StoreIn]) -> String {
+/// The one or two stores the hours came from, named; `None` means "your stores", which each sentence says whole so case languages agree.
+pub(crate) fn hours_source(lang: Lang, stores: &[StoreIn]) -> Option<String> {
     let names: Vec<String> = stores.iter().filter(|s| s.has_data() && s.reports_hours).map(|s| s.name.clone()).collect();
-    if (1..=2).contains(&names.len()) {
-        join_and(lang, &names)
-    } else {
-        tr(lang, "your stores")
-    }
+    (1..=2).contains(&names.len()).then(|| join_and(lang, &names))
 }
 
 pub(crate) fn total_store_hours(cards: &[CardIn]) -> f64 {
@@ -169,7 +166,10 @@ fn stats(lang: Lang, input: &FirstRunInput, case: Case, hours: bool) -> Vec<Reve
             kind: StatKind::Hours,
             value: tr_with(lang, "{}h", &[&thousands(lang, total.round() as i64)]),
             label: tr(lang, "played"),
-            source: tr_with(lang, "From {}, before Moth", &[&hours_source(lang, &input.stores)]),
+            source: match hours_source(lang, &input.stores) {
+                Some(names) => tr_with(lang, "From {}, before Moth", &[&names]),
+                None => tr(lang, "From your stores, before Moth"),
+            },
             tone: StatTone::Plain,
         });
     }
@@ -449,7 +449,13 @@ mod tests {
         let two = vec![steam(5), store("GOG", StoreState::Done, 5, true)];
         assert_eq!(reveal_of(cards.clone(), two).stats[0].source, "From Steam and GOG, before Moth");
         let three = vec![steam(4), store("GOG", StoreState::Done, 3, true), store("Epic", StoreState::Done, 3, true)];
-        assert_eq!(reveal_of(cards, three).stats[0].source, "From your stores, before Moth");
+        assert_eq!(reveal_of(cards.clone(), three.clone()).stats[0].source, "From your stores, before Moth");
+        let i = input(cards, three);
+        let in_lang = |lang| build_reveal(lang, &i, super::super::classify(&i)).unwrap().stats[0].source.clone();
+        assert_eq!(in_lang(Lang::German), "Aus deinen Stores, vor Moth", "\"your stores\" takes the case its sentence needs");
+        assert_eq!(in_lang(Lang::Russian), "Из твоих магазинов, до Moth");
+        assert_eq!(in_lang(Lang::Polish), "Z twoich sklepów, sprzed Motha");
+        assert!(hours_source(Lang::German, &[steam(4), store("GOG", StoreState::Done, 3, true), store("Epic", StoreState::Done, 3, true)]).is_none());
     }
 
     #[test]

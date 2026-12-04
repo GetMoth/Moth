@@ -282,7 +282,10 @@ fn counters(lang: Lang, input: &FirstRunInput, case: Case) -> Vec<Counter> {
     }
     let mut out = vec![line(plural(lang, n, "{} game, each counted once", "{} games, each counted once"), n)];
     if total >= HOURS_MIN {
-        out.push(hours_line(tr_with(lang, "{}h played, from {}, before Moth", &[&hours_h, &hours_source(lang, &input.stores)])));
+        out.push(hours_line(match hours_source(lang, &input.stores) {
+            Some(names) => tr_with(lang, "{}h played, from {}, before Moth", &[&hours_h, &names]),
+            None => tr_with(lang, "{}h played, from your stores, before Moth", &[&hours_h]),
+        }));
     }
     let dark = cards.iter().filter(|c| !c.started).count() as u32;
     if dark > 0 {
@@ -570,6 +573,13 @@ mod tests {
         assert!(v.shown_note.is_none() && v.can_see && v.covers.len() == 1250);
         assert!(v.covers.iter().all(|c| c.brightness >= BRIGHTNESS_FLOOR && c.brightness <= 1.0));
         assert!(v.covers.iter().any(|c| !c.lit && c.brightness == BRIGHTNESS_FLOOR));
+        let mut three = input(lib(60), vec![steam(20), store("GOG", StoreState::Done, 20, true), store("Epic", StoreState::Done, 20, true)]);
+        three.cards[0].store_hours = 50.0;
+        let line = |lang| lighting_view(lang, &three, Case::Usual).unwrap().counters[1].text.clone();
+        assert!(line(Lang::English).ends_with("h played, from your stores, before Moth"));
+        assert!(line(Lang::German).ends_with(" Std. gespielt, aus deinen Stores, vor Moth"), "{}", line(Lang::German));
+        assert!(line(Lang::Russian).ends_with(" ч сыграно, из твоих магазинов, до Moth"), "{}", line(Lang::Russian));
+        assert!(line(Lang::Polish).ends_with(" h gry z twoich sklepów, sprzed Motha"), "{}", line(Lang::Polish));
     }
 
     #[test]

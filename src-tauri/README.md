@@ -3642,7 +3642,10 @@ never reach `dist`.
   to `Huge` only: the frames draw a 1,250-game library whole and sample a 5,012-game one.
 - **Reveal numbers** (frame 1u, in order, a rule whose condition fails is skipped): 1 games counted
   once (the big number and sub line; "N you own twice" from 5 games with two copies); 2 hours from
-  stores, 5h or more, always "before Moth"; 3 the lit cover, top game at 10h or more ("more than your
+  stores, 5h or more, always "before Moth" (one or two stores are named, more say "your stores": that case has its own
+  whole sentences, "From your stores, before Moth" and "{}h played, from your stores, before Moth", because German,
+  Russian, Polish and the other case languages decline the phrase after "from"; `reveal::hours_source` returns `None`
+  for it); 3 the lit cover, top game at 10h or more ("more than your
   next N games put together" for N of 2 or more, else "N% of all your hours", nothing if one game
   holds them all; with no hours the newest installed, never started game); 4 nearly done, over 80%
   and under 100% with a known length (named when alone, and always named in a tiny library); 5 in
