@@ -74,7 +74,7 @@ const SAMPLE_UPDATE: UpdateView = {
   checked_line: "Looked for updates today, 09:12",
   inbox: null,
   sync_strip: null,
-  auto_check_sub: "Checks getmoth.app once a day for a new version. Sends nothing about you. Installs only when you press Update.",
+  auto_check_sub: "Looks on getmoth.app once a day for a new version. Sends nothing about you. Installs only when you press Update.",
 };
 
 /** `?scene=update-ready` shows the Moth 0.4 inbox item; `?scene=sync-strip` the compatibility strip on the device that has to update, `?scene=sync-strip-peer` on the newer one (fixtured: no release feed is live yet). */

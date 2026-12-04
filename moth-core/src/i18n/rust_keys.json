@@ -910,16 +910,6 @@
   "where": "moth-core/src/save_backup.rs:419"
  },
  {
-  "key": "Checks getmoth.app once a day for a new version, or the GitHub release page if it can't be reached. Sends nothing about you. Installs only when you press Update.",
-  "placeholders": 0,
-  "where": "moth-core/src/update.rs:663"
- },
- {
-  "key": "Checks getmoth.app once a day for a new version. Sends nothing about you. Installs only when you press Update.",
-  "placeholders": 0,
-  "where": "moth-core/src/update.rs:665"
- },
- {
   "key": "Checks your data, sign-ins, sync and this device. Nothing changes.",
   "placeholders": 0,
   "where": "moth-core/src/self_check.rs:519"
@@ -2795,6 +2785,16 @@
   "key": "Looking for updates did not finish: {}",
   "placeholders": 1,
   "where": "src-tauri/src/updates.rs:258"
+ },
+ {
+  "key": "Looks on getmoth.app once a day for a new version, or the GitHub release page if it can't be reached. Sends nothing about you. Installs only when you press Update.",
+  "placeholders": 0,
+  "where": "moth-core/src/update.rs:663"
+ },
+ {
+  "key": "Looks on getmoth.app once a day for a new version. Sends nothing about you. Installs only when you press Update.",
+  "placeholders": 0,
+  "where": "moth-core/src/update.rs:665"
  },
  {
   "key": "Looks through this PC and your game folders",

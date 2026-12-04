@@ -660,9 +660,9 @@ pub fn view(lang: Lang, i: &UpdateIn) -> UpdateView {
 /// The privacy line under the check switch; the GitHub sentence only appears once the fallback has answered.
 fn auto_check_sub(lang: Lang, from_fallback: bool) -> String {
     if from_fallback {
-        tr(lang, "Checks getmoth.app once a day for a new version, or the GitHub release page if it can't be reached. Sends nothing about you. Installs only when you press Update.")
+        tr(lang, "Looks on getmoth.app once a day for a new version, or the GitHub release page if it can't be reached. Sends nothing about you. Installs only when you press Update.")
     } else {
-        tr(lang, "Checks getmoth.app once a day for a new version. Sends nothing about you. Installs only when you press Update.")
+        tr(lang, "Looks on getmoth.app once a day for a new version. Sends nothing about you. Installs only when you press Update.")
     }
 }
 
