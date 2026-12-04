@@ -27,8 +27,8 @@
   .fr-three-actions .btn.fr-quiet { justify-content: center; }
   .fr-three-actions .fr-back { margin: 0; }
   .fr-root .fr-actions-start { flex-wrap: wrap; }
-  .fr-lfoot .btn { min-height: 44px; }
 }
+.fr-lfoot:is([data-fit="narrow"], [data-fit="compact"]) .btn { min-height: 44px; }
 
 .fr-lhead[data-fit="compact"] { inset-inline-start: 24px; top: 20px; gap: 8px; }
 .fr-lhead[data-fit="compact"] .fr-ibar { margin-top: 0; gap: 8px; }
@@ -64,6 +64,8 @@
 [data-tv="1"] .fr-foilcard-in { grid-template-columns: minmax(0, 1fr) 260px; gap: 40px; padding: 36px 40px; }
 [data-tv="1"] .fr-litcover { width: 200px; height: 300px; }
 [data-tv="1"] .fr-counter-n { font-size: 56px; }
+[data-tv="1"] .fr-lfoot:is([data-fit="compact"], [data-fit="narrow"]) .fr-counter-n { font-size: max(34px, calc(48px / var(--ui-zoom, 1))); }
+[data-tv="1"] .fr-lfoot[data-fit="compact"] .fr-counter-l { max-width: 13em; }
 
 /* Save as image */
 .dialog.fr-share { width: min(440px, calc(100vw - 32px)); }

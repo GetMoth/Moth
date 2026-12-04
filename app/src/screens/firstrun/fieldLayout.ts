@@ -171,8 +171,9 @@ export function wallView(n: number, w: number, h: number, rtl = false, avoid: re
   return { heroAt: Math.max(0, nearest(() => true)), shown: (slot) => slot >= 0 && slot < drawn };
 }
 
-/** The lighting step's title and foot layout for a `w` x `h` page in its own pixels (`useWindowSize`): "narrow" stacks the foot, "compact"
- * keeps it one row pulled in to the edges with smaller counters, and no value is the full desktop layout, which needs `FULL_FOOT_MIN_W`. */
+/** The widest title and foot layout a `w` x `h` page in its own pixels (`useWindowSize`) allows: "narrow" stacks the foot, "compact" keeps it
+ * one row pulled in to the edges with smaller counters, and no value is the full desktop layout, which needs `FULL_FOOT_MIN_W`. `useFootFit`
+ * steps it down further while the drawn foot's content does not fit. */
 export type LightingFit = "narrow" | "compact" | undefined;
 export const FULL_FOOT_MIN_W = 1240;
 export const COMPACT_MAX_H = 520;

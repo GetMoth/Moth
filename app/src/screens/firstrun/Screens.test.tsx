@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fixtureApi } from "../../api/fixture";
@@ -137,6 +137,87 @@ describe("Lighting up", () => {
       size(was.w, was.h, 1);
     }
   });
+
+  it("a language whose counters spill past the full foot gets the compact row from the measured foot, and keeps it without flipping", async () => {
+    // jsdom draws nothing, so the foot's parts are modelled from the counters Rust wrote: each number and its unit on one line (40 page
+    // pixels a character at the full size, 21 at the compact one), then the gap and the side, sized so English fits from 1240.
+    const model = (foot: Element) => {
+      const compact = foot.getAttribute("data-fit") === "compact";
+      const chars = [...foot.querySelectorAll(".fr-counter-n")].reduce((sum, n) => sum + [...(n.textContent ?? "")].length, 0);
+      const counters = chars * (compact ? 21 : 40);
+      const sideAt = counters + (compact ? 24 : 72);
+      const side = compact ? 396 : 416;
+      return { counters, sideAt, side, content: sideAt + side, box: window.innerWidth - (compact ? 48 : 192) };
+    };
+    const inFoot = (el: Element) => (el.parentElement?.classList.contains("fr-lfoot") ? el.parentElement : null);
+    const offsetLeft = vi.spyOn(HTMLElement.prototype, "offsetLeft", "get").mockImplementation(function (this: HTMLElement) {
+      const foot = inFoot(this);
+      return foot && this.classList.contains("fr-lside") ? model(foot).sideAt : 0;
+    });
+    const offsetWidth = vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockImplementation(function (this: HTMLElement) {
+      const foot = inFoot(this);
+      return !foot ? 0 : this.classList.contains("fr-lside") ? model(foot).side : model(foot).counters;
+    });
+    const client = vi.spyOn(Element.prototype, "clientWidth", "get").mockImplementation(function (this: Element) {
+      return this.classList.contains("fr-lfoot") ? model(this).box : 0;
+    });
+    const observers = new Set<(entries: unknown[]) => void>();
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(private cb: (entries: unknown[]) => void) {}
+        observe() {
+          observers.add(this.cb);
+        }
+        disconnect() {
+          observers.delete(this.cb);
+        }
+      },
+    );
+    const resized = () => act(() => observers.forEach((cb) => cb([])));
+    const was = { w: window.innerWidth, h: window.innerHeight };
+    const size = (w: number, h: number) => {
+      Object.defineProperty(window, "innerWidth", { configurable: true, value: w });
+      Object.defineProperty(window, "innerHeight", { configurable: true, value: h });
+      fireEvent(window, new Event("resize"));
+    };
+    try {
+      const fits: Record<string, (string | null)[]> = {};
+      for (const lang of ["en", "de", "hu", "ja", "ar", "ru"]) {
+        for (const [w, h] of [[1240, 700], [1366, 768]] as const) {
+          size(w, h);
+          vi.stubGlobal("location", { ...window.location, search: `?firstrun=usual&lang=${lang}` });
+          const prefs = { ...DUE, display: { ...DEFAULT_PREFS, reduce_motion: true } };
+          const view = renderApp("tonight", { getFirstRunStep: () => Promise.resolve({ step: STEP.lighting, hours_set: true, finished: false }) }, prefs);
+          const foot = await waitFor(() => {
+            const el = document.querySelector(".fr-lfoot");
+            expect(el?.querySelectorAll(".fr-counter-n")).toHaveLength(3);
+            return el!;
+          });
+          const hours = [...foot.querySelectorAll(".fr-counter-n")][1]!;
+          await waitFor(() => expect(hours.closest(".fr-counter")?.getAttribute("aria-label")?.startsWith(hours.textContent ?? "-"), `${lang}: the hours and their unit as Rust wrote them, in the one nowrap element`).toBe(true));
+          resized();
+          await waitFor(() => expect(model(foot).content).toBeLessThanOrEqual(model(foot).box));
+          const settled = foot.getAttribute("data-fit");
+          for (let i = 0; i < 3; i++) resized();
+          expect(foot.getAttribute("data-fit"), `${lang} ${w}`).toBe(settled);
+          const chars = [...foot.querySelectorAll(".fr-counter-n")].reduce((sum, n) => sum + [...(n.textContent ?? "")].length, 0);
+          expect(settled, `${lang} ${w}: full whenever it holds its counters`).toBe(chars * 40 + 488 <= w - 192 ? null : "compact");
+          (fits[lang] ??= []).push(settled);
+          view.unmount();
+        }
+      }
+      expect([fits.en, fits.de]).toEqual([
+        [null, null],
+        ["compact", "compact"],
+      ]);
+    } finally {
+      offsetLeft.mockRestore();
+      offsetWidth.mockRestore();
+      client.mockRestore();
+      size(was.w, was.h);
+    }
+  }, 30000);
 
   it("the most played game keeps the one swarm behind it", async () => {
     document.documentElement.removeAttribute("data-motion");

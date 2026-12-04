@@ -13,6 +13,7 @@ import { CoverWall } from "./CoverField";
 import { coverFilter, heroOf, inField, lightingFit, placeStable, shelfHeight, wallView } from "./fieldLayout";
 import { ImportBar } from "./ImportBar";
 import { useBoxesOver } from "./useBoxesOver";
+import { useFootFit } from "./useFootFit";
 import { useWindowSize } from "./useWindowSize";
 import { Dots } from "./parts";
 import { useFocusOnEnter } from "./useLocalProfile";
@@ -70,7 +71,9 @@ export function Lighting({ copy, view, onBack, onNext }: LightingProps) {
   if (ordered.length !== placed.length || ordered.some((c, i) => c.appid !== placed[i])) setPlaced(ordered.map((c) => c.appid));
   const covers = useMemo(() => inField(ordered), [ordered]);
   const hero = heroOf(all ?? [])?.appid ?? null;
-  const fit = lightingFit(w, h);
+  const foot = useRef<HTMLDivElement>(null);
+  const lang = typeof document === "undefined" ? "" : document.documentElement.lang;
+  const fit = useFootFit(foot, lightingFit(w, h), w, h, lang, !!l);
   const primary = useFocusOnEnter<HTMLButtonElement>();
   if (!l) return null;
 
@@ -92,7 +95,7 @@ export function Lighting({ copy, view, onBack, onNext }: LightingProps) {
         {l.shown_note && <span className="fr-shown">{l.shown_note}</span>}
         {!tiny && <ImportBar bar={l.progress} />}
       </div>
-      <div className="fr-lfoot" data-fit={fit}>
+      <div className="fr-lfoot" data-fit={fit} ref={foot}>
         <div className="fr-counters">
           {l.counters.map((c, i) => (
             <CounterLine key={i} counter={c} />
