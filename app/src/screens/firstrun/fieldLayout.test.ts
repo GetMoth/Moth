@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { FirstRunCoverLight } from "../../bindings/FirstRunCoverLight";
-import { FIELD_DOM_MAX, WALL_SMALL, arrange, coverFilter, fieldCoverWidth, heroOf, inField, placeStable, shelfHeight, wallLayout } from "./fieldLayout";
+import { FIELD_DOM_MAX, WALL_SMALL, arrange, coverFilter, fieldCoverWidth, heroOf, inField, placeStable, shelfHeight, wallLayout, wallSlotAt, wallView } from "./fieldLayout";
 
 const c = (appid: string, hours: number): FirstRunCoverLight => ({ appid, name: `Game ${appid}`, hours, lit: hours > 0, brightness: hours > 0 ? 0.8 : 0.62, hours_label: `${hours}h` });
 
@@ -57,6 +57,8 @@ describe("the wall", () => {
     expect(big.small).toBe(false);
     expect(big.cols).toBe(Math.round((1440 * 1.3) / (big.width * 1.17)));
     expect(big.top).toBeLessThanOrEqual(-60);
+    expect(big.origin).not.toBeNull();
+    expect(wallLayout(20, 1440, 900).origin).toBeNull();
     const small = wallLayout(20, 1440, 900);
     expect(small.small).toBe(true);
     const rows = Math.round((900 * 1.15) / (small.width * 1.755));
@@ -99,5 +101,54 @@ describe("the wall", () => {
     expect(next.indexOf(placed[56]!)).toBe(placed.length);
     expect(new Set(next).size).toBe(more.length);
     expect(placeStable(next, more, 56).map((x) => x.appid)).toEqual(next);
+  });
+
+  const screens = [
+    ["1440x900", 1440, 900],
+    ["phone 412x915", 412, 915],
+    ["TV 1920x1080", 1920, 1080],
+  ] as const;
+
+  for (const [name, w, h] of screens)
+    for (const n of [60, 300, 1250])
+      for (const rtl of [false, true])
+        it(`${n} covers on ${name}${rtl ? " right-to-left" : ""}: the hero slot is in view all through the drift`, () => {
+          const drawn = Math.min(n, FIELD_DOM_MAX);
+          const at = wallLayout(drawn, w, h);
+          const { heroAt, shown } = wallView(n, w, h, rtl);
+          expect(heroAt).toBeLessThan(drawn);
+          expect(shown(heroAt)).toBe(true);
+          const { x, y } = wallSlotAt(at, heroAt, w, rtl);
+          const cw = at.width;
+          expect(x - cw / 2 - cw * 0.9).toBeGreaterThanOrEqual(0);
+          expect(x + cw / 2).toBeLessThanOrEqual(w);
+          expect(y - cw * 0.75 - cw * 0.5).toBeGreaterThanOrEqual(0);
+          expect(y + cw * 0.75).toBeLessThanOrEqual(h);
+          expect(y).toBeGreaterThan(h * 0.2);
+          expect(y).toBeLessThan(h * 0.6);
+        });
+
+  it("a big wall's top edge crosses the window's left side 60px above it, however tall the grid", () => {
+    for (const [, w, h] of screens)
+      for (const n of [40, 60, 260]) {
+        const at = wallLayout(n, w, h);
+        const a = wallSlotAt(at, 0, w);
+        const b = wallSlotAt(at, 1, w);
+        const slope = (b.y - a.y) / (b.x - a.x);
+        const topAtZero = a.y - at.width * 0.75 / Math.cos((7 * Math.PI) / 180) - a.x * slope;
+        expect(topAtZero).toBeGreaterThan(-75);
+        expect(topAtZero).toBeLessThan(-45);
+      }
+  });
+
+  it("a hero whose slot drifted off the screen as the wall grew trades into the hero slot", () => {
+    const first = [c("top", 90), ...Array.from({ length: 9 }, (_, i) => c(`g${i}`, 0))];
+    const placed = placeStable([], first, wallView(10, 1440, 900).heroAt).map((x) => x.appid);
+    const more = [...first, ...Array.from({ length: 290 }, (_, i) => c(`n${i}`, 0))];
+    const big = wallView(more.length, 1440, 900);
+    expect(big.shown(placed.indexOf("top"))).toBe(false);
+    const next = placeStable(placed, more, big.heroAt, big.shown).map((x) => x.appid);
+    expect(next[big.heroAt]).toBe("top");
+    expect(placeStable(next, more, big.heroAt, big.shown).map((x) => x.appid)).toEqual(next);
   });
 });

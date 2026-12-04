@@ -79,7 +79,7 @@ const windowSize = () => {
 };
 
 /** The window's size in the page's own pixels (the shell zooms the whole page by `--ui-zoom`), read again on every resize or zoom change. */
-function useWindowSize(): { w: number; h: number } {
+export function useWindowSize(): { w: number; h: number } {
   const [w = 1440, h = 900] = useSyncExternalStore(subscribe, windowSize, () => "1440x900").split("x").map(Number);
   return { w, h };
 }
@@ -88,7 +88,7 @@ function useWindowSize(): { w: number; h: number } {
 export function CoverWall({ covers, hero }: { covers: readonly FirstRunCoverLight[]; hero: string | null }) {
   const { w, h } = useWindowSize();
   const at = wallLayout(covers.length, w, h);
-  const style = { "--cv-w": `${at.width}px`, gridTemplateColumns: `repeat(${at.cols}, var(--cv-w))`, insetInlineStart: at.left, top: at.top } as CSSProperties;
+  const style = { "--cv-w": `${at.width}px`, gridTemplateColumns: `repeat(${at.cols}, var(--cv-w))`, insetInlineStart: at.left, top: at.top, transformOrigin: at.origin === null ? undefined : `50% ${at.origin}px` } as CSSProperties;
   return (
     <div className="fr-lgrid" style={style} aria-hidden="true">
       {covers.map((c, i) => (

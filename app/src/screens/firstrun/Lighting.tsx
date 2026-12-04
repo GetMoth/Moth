@@ -9,17 +9,14 @@ import { Icon } from "../../components/Icon";
 import { Dust, MothSwarm } from "../../fx";
 import { useNarrow } from "../rewind/share/useNarrow";
 import { CounterLine } from "./Count";
-import { CoverWall } from "./CoverField";
-import { coverFilter, heroOf, inField, placeStable, shelfHeight } from "./fieldLayout";
+import { CoverWall, useWindowSize } from "./CoverField";
+import { coverFilter, heroOf, inField, placeStable, shelfHeight, wallView } from "./fieldLayout";
 import { ImportBar } from "./ImportBar";
 import { Dots } from "./parts";
 import { useFocusOnEnter } from "./useLocalProfile";
 
 export type LightingProps = { copy: FirstRunCopy; view: FirstRunView; onBack: () => void; onNext: () => void };
 
-/** Where in the arranged order the most played game sits, so it lands where the field is brightest; a small wall puts it near the middle. */
-const HERO_AT = 56;
-const heroAt = (n: number) => Math.min(HERO_AT, Math.round(n * 0.45));
 const SHELF_TALLEST = 330;
 const SHELF_TALLEST_NARROW = 120;
 const NARROW = 900;
@@ -58,7 +55,10 @@ export function Lighting({ copy, view, onBack, onNext }: LightingProps) {
   const tiny = view.case === "tiny";
   const all = l?.covers;
   const [placed, setPlaced] = useState<readonly string[]>([]);
-  const ordered = useMemo(() => placeStable(placed, all ?? [], heroAt(all?.length ?? 0)), [placed, all]);
+  const { w, h } = useWindowSize();
+  const rtl = typeof document !== "undefined" && document.documentElement.dir === "rtl";
+  const spot = useMemo(() => wallView(all?.length ?? 0, w, h, rtl), [all?.length, w, h, rtl]);
+  const ordered = useMemo(() => placeStable(placed, all ?? [], spot.heroAt, spot.shown), [placed, all, spot]);
   if (ordered.length !== placed.length || ordered.some((c, i) => c.appid !== placed[i])) setPlaced(ordered.map((c) => c.appid));
   const covers = useMemo(() => inField(ordered), [ordered]);
   const hero = heroOf(all ?? [])?.appid ?? null;
