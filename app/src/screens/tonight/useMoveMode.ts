@@ -69,8 +69,9 @@ export function useMoveMode(items: ReadonlyArray<UpNextItem>, commit: (appid: st
     void commit(state.appid, to).finally(() => setSaving(null));
   }, [state, commit]);
 
-  usePadAction("pad-left", () => (shift(-1), true), { enabled: active });
-  usePadAction("pad-right", () => (shift(1), true), { enabled: active });
+  const across = (d: 1 | -1) => () => (shift(getComputedStyle(document.documentElement).direction === "rtl" ? (-d as 1 | -1) : d), true);
+  usePadAction("pad-left", across(-1), { enabled: active });
+  usePadAction("pad-right", across(1), { enabled: active });
   usePadAction("pad-up", () => true, { enabled: active });
   usePadAction("pad-down", () => true, { enabled: active });
   usePadAction("back", () => (cancel(), true), { enabled: active });

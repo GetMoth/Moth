@@ -50,7 +50,8 @@ export function usePanelArrange({ root, enabled, shown, move, snapshot, reset }:
   };
   const step = (dir: -1 | 1) => () => {
     const list = shown();
-    move(id, list.indexOf(id) + dir);
+    const rtl = !!root.current && getComputedStyle(root.current).direction === "rtl";
+    move(id, list.indexOf(id) + (rtl ? -dir : dir));
     requestAnimationFrame(() => panelOf(root.current, id)?.scrollIntoView?.({ block: "nearest" }));
     return true;
   };
