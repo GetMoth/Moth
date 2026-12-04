@@ -35,6 +35,20 @@ test("versions follow moth_core::update::is_version", () => {
   for (const v of ["1.2", "v1.2.3", "1.2.3-", "1.2.3-a..b", "1.2.3.4", "1.2.x", "+1.2.3", "1.+2.3", "１.2.3"]) assert.ok(!isVersion(v), v);
   assert.ok(isVersion(`1.0.0-${"a".repeat(26)}`) && !isVersion(`1.0.0-${"a".repeat(27)}`), "capped at 32 characters like MAX_VERSION_LEN");
   assert.ok(isNewer("0.9.0", "0.10.0") && isNewer("1.0.0-rc1", "1.0.0") && !isNewer("1.0.0", "1.0.0-rc1") && !isNewer("1.2.0", "1.2.0") && !isNewer("x", "1.0.0"));
+  assert.ok(isNewer("1.0.0-rc1", "1.0.0-rc2") && !isNewer("1.0.0-rc2", "1.0.0-rc1"), "pre-releases of one version order among themselves");
+  assert.ok(isVersion("18446744073709551615.0.0") && !isVersion("18446744073709551616.0.0") && !isVersion("0.0.18446744073709551616"), "each part fits a u64, as in Rust");
+});
+
+// moth-core's versions_read_and_order_like_the_release_tool_by_the_shared_table reads the same file.
+test("versions read and order like moth_core::update by the shared table", () => {
+  const t = JSON.parse(readFileSync(join(repoRoot, "moth-core/testdata/version_order.json"), "utf8"));
+  for (const v of t.valid) assert.ok(isVersion(v), JSON.stringify(v));
+  for (const v of t.invalid) assert.ok(!isVersion(v), JSON.stringify(v));
+  t.ascending.forEach((a, i) => t.ascending.forEach((b, j) => assert.equal(isNewer(a, b), j > i, `${b} newer than ${a}`)));
+  for (const [a, b] of t.same) assert.ok(isVersion(a) && isVersion(b) && !isNewer(a, b) && !isNewer(b, a), `${a} = ${b}`);
+  let text = null;
+  for (const version of ["1.0.0-rc1", "0.9.0", "1.0.0-rc2", "1.0.0-rc.2", "1.0.0-rc.10"]) text = withChangelogEntry(text, { ...notes, version });
+  assert.deepEqual(text.match(/^## \S+/gm), ["## 1.0.0-rc2", "## 1.0.0-rc1", "## 1.0.0-rc.10", "## 1.0.0-rc.2", "## 0.9.0"]);
 });
 
 test("release notes pass the app's checks", () => {
@@ -47,6 +61,12 @@ test("release notes pass the app's checks", () => {
   assert.match(notesProblem({ ...notes, sections: [{ title: " ", changes: ["One change."] }] }), /section title/);
   assert.match(notesProblem({ ...notes, sections: [{ title: "Steam", changes: [] }] }), /1 to 12/);
   assert.match(notesProblem({ ...notes, sections: [{ title: "Steam", changes: [""] }] }), /1 to 200/);
+  for (const bad of ["Fix\r# heading", "    four spaces", "\tTab start", "Trailing ", "\u3000Ideographic", "Fix\u0085"]) {
+    assert.match(notesProblem({ ...notes, summary: bad }), /no space at either end/, JSON.stringify(bad));
+    assert.match(notesProblem({ ...notes, changes: [bad] }), /no space at either end/, JSON.stringify(bad));
+    assert.match(notesProblem({ ...notes, sections: [{ title: bad, changes: ["One change."] }] }), /no space at either end/, JSON.stringify(bad));
+  }
+  assert.equal(notesProblem({ ...notes, summary: "Two  spaces inside, \ufeffand a tab\there." }), null, "only the ends and line breaks are held, as in validate_notes");
 });
 
 test("sections hold exactly the flat changes, in any order", () => {
@@ -193,6 +213,27 @@ test("release text is escaped so Markdown shows it as written", () => {
   const log = withChangelogEntry(withChangelogEntry(null, notes), tricky);
   assert.deepEqual(log.match(/^## .*/gm), ["## 1.4.0 (2026-11-23)", "## 1.2.0 (2026-11-23)"], "a summary starting with ## opens no entry");
   assert.equal(withChangelogEntry(log, tricky), log);
+});
+
+// The round trip through markdown-it (CommonMark) these were taken from shows each as one paragraph, heading or item of
+// exactly the app's one-line text (moth_core::update::one_line).
+test("release text collapses whitespace like the app, so no break, tab or indent opens a block", () => {
+  const cases = [
+    ["    four spaces", "four spaces"],
+    ["\tTab start", "Tab start"],
+    ["  \t  - spaced dash", "\\- spaced dash"],
+    ["Fix\r# h", "Fix \\# h"],
+    ["Fix\r- item", "Fix - item"],
+    ["Fix\r\n> q", "Fix \\> q"],
+    ["Fix \r\r    code", "Fix code"],
+    ["a  b", "a b"],
+    ["x\u00a0\u00a0y", "x y"],
+    ["\u3000# wide", "\\# wide"],
+    ["a\u2028b ", "a b"],
+    ["\ufeffkept", "\ufeffkept"],
+  ];
+  for (const [text, md] of cases) assert.equal(markdownText(text), md, JSON.stringify(text));
+  assert.equal(notesMarkdown({ summary: "\tSummary", changes: ["    1. one"], sections: [{ title: "Fix\r---", changes: ["    1. one"] }] }), "Summary\n\n### Fix ---\n\n- 1\\. one\n");
 });
 
 test("the notes are checked against the themes of the tree they come from", () => {

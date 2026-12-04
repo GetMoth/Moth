@@ -38,24 +38,48 @@ function fail(message) {
   throw new Refusal(message);
 }
 
-const VERSION = /^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?$/;
-// moth_core::update::MAX_VERSION_LEN.
+const VERSION = /^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?$/;
+// moth_core::update::MAX_VERSION_LEN, and the u64 each number part must fit.
 export const MAX_VERSION_LEN = 32;
+const U64_MAX = 18446744073709551615n;
 
+/** moth_core::update::is_version; moth-core/testdata/version_order.json holds the cases both must agree on. */
 export function isVersion(v) {
-  return typeof v === "string" && v.length <= MAX_VERSION_LEN && VERSION.test(v) && !v.includes("..");
+  if (typeof v !== "string" || v.length > MAX_VERSION_LEN) return false;
+  const m = VERSION.exec(v);
+  return !!m && [m[1], m[2], m[3]].every((n) => BigInt(n) <= U64_MAX);
+}
+
+/** Semver pre-release precedence, as moth_core::update::pre_order: identifier by identifier, numbers by value and below
+ * words, words in ASCII order, a tail that runs out first sorts below, and a release above its pre-releases. */
+function preOrder(a, b) {
+  if (a === b) return 0;
+  if (a === undefined) return 1;
+  if (b === undefined) return -1;
+  const [x, y] = [a.split("."), b.split(".")];
+  const numeric = (s) => /^\d+$/.test(s);
+  for (let i = 0; i < Math.min(x.length, y.length); i++) {
+    const [p, q] = [x[i], y[i]];
+    let order;
+    if (numeric(p) && numeric(q)) {
+      const [m, n] = [BigInt(p), BigInt(q)];
+      order = m < n ? -1 : m > n ? 1 : 0;
+    } else if (numeric(p) !== numeric(q)) order = numeric(p) ? -1 : 1;
+    else order = p < q ? -1 : p > q ? 1 : 0;
+    if (order !== 0) return order;
+  }
+  return Math.sign(x.length - y.length);
 }
 
 /** moth_core::update::is_newer: whether `candidate` is strictly newer than `current`; text that is no version never is. */
 export function isNewer(current, candidate) {
   if (!isVersion(current) || !isVersion(candidate)) return false;
-  const key = (v) => {
-    const [, a, b, c, pre] = VERSION.exec(v);
-    return [BigInt(a), BigInt(b), BigInt(c), pre === undefined ? 1n : 0n];
-  };
-  const [x, y] = [key(current), key(candidate)];
-  for (let i = 0; i < 4; i++) if (x[i] !== y[i]) return y[i] > x[i];
-  return false;
+  const [x, y] = [VERSION.exec(current), VERSION.exec(candidate)];
+  for (let i = 1; i <= 3; i++) {
+    const [m, n] = [BigInt(x[i]), BigInt(y[i])];
+    if (m !== n) return n > m;
+  }
+  return preOrder(y[4], x[4]) > 0;
 }
 
 function isDate(d) {
@@ -63,7 +87,13 @@ function isDate(d) {
   return !!m && +m[2] >= 1 && +m[2] <= 12 && +m[3] >= 1 && +m[3] <= 31;
 }
 
-const oneLine = (s, max) => typeof s === "string" && s.trim() !== "" && [...s].length <= max && !s.includes("\n");
+// Rust's char::is_whitespace, the set str::trim and split_whitespace use (JS \s differs: it has U+FEFF, not U+0085).
+const WS = "\\t\\n\\v\\f\\r \\u0085\\u00a0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000";
+const WS_RUN = new RegExp(`[${WS}]+`, "g");
+const WS_ENDS = new RegExp(`^[${WS}]|[${WS}]$`);
+
+/** moth_core::update::is_one_line: 1 to `max` characters, no line break, no space at either end. */
+const oneLine = (s, max) => typeof s === "string" && s !== "" && !WS_ENDS.test(s) && [...s].length <= max && !/[\n\r]/.test(s);
 
 /** The themes the app ships: one still per theme in app/src/themes/cards (moth_core::settings_view::THEME_IDS, checked by a moth-core test). */
 export function themeIds(root = repoRoot) {
@@ -78,17 +108,17 @@ export function notesProblem(n, themes = themeIds()) {
   if (!n || typeof n !== "object") return "the release notes are not an object";
   if (!isVersion(n.version)) return "the release notes name no valid version";
   if (!isDate(n.date)) return `"${n.date}" is not a date (YYYY-MM-DD)`;
-  if (!oneLine(n.summary, 140)) return "the summary must be one line of 1 to 140 characters";
+  if (!oneLine(n.summary, 140)) return "the summary must be one line of 1 to 140 characters, with no space at either end";
   if (!Array.isArray(n.changes) || n.changes.length < 1 || n.changes.length > 12) return "a release lists 1 to 12 changes";
   const bad = n.changes.find((c) => !oneLine(c, 200));
-  if (bad !== undefined) return `a change must be one line of 1 to 200 characters: "${bad}"`;
+  if (bad !== undefined) return `a change must be one line of 1 to 200 characters, with no space at either end: "${bad}"`;
   if (n.sections === undefined) return null;
   if (!Array.isArray(n.sections) || n.sections.length > 8) return "a release has at most 8 sections";
   for (const s of n.sections) {
-    if (!oneLine(s?.title, 40)) return "a section title must be one line of 1 to 40 characters";
+    if (!oneLine(s?.title, 40)) return "a section title must be one line of 1 to 40 characters, with no space at either end";
     if (!Array.isArray(s.changes) || s.changes.length < 1 || s.changes.length > 12) return `the section "${s.title}" lists 1 to 12 changes`;
     const badIn = s.changes.find((c) => !oneLine(c, 200));
-    if (badIn !== undefined) return `a change must be one line of 1 to 200 characters: "${badIn}"`;
+    if (badIn !== undefined) return `a change must be one line of 1 to 200 characters, with no space at either end: "${badIn}"`;
     if (s.theme != null && !(typeof s.theme === "string" && themes.includes(s.theme))) return `the section "${s.title}" names "${s.theme}", which is not a theme Moth ships`;
   }
   if (n.sections.length > 0) {
@@ -157,14 +187,18 @@ export function manifestText({ version, notes, assets }) {
   return text;
 }
 
-/** One line of release text as Markdown that shows exactly that text: every character Markdown or HTML could read as
- * markup gets a backslash, and so does a line start that would open a heading, list, quote or rule. */
+/** One line of release text as Markdown that shows exactly that text as the app shows it: whitespace runs become one
+ * space and the ends are trimmed (moth_core::update::one_line), so no line break, tab or indent can open a block; then
+ * every character Markdown or HTML could read as markup gets a backslash, and so does a line start that would open a
+ * heading, list, quote or rule. */
 export function markdownText(text) {
   return text
+    .replace(WS_RUN, " ")
+    .replace(/^ | $/g, "")
     .replace(/[\\`*_[\]<>|~#]/g, "\\$&")
     .replace(/&(?=(?:\\#)?\w+;)/g, "\\&")
-    .replace(/^(\s*)([-+=>])/, "$1\\$2")
-    .replace(/^(\s*\d+)([.)])/, "$1\\$2");
+    .replace(/^[-+=>]/, "\\$&")
+    .replace(/^(\d+)([.)])/, "$1\\$2");
 }
 
 /** The notes as Markdown, for the release page and the changelog alike: the summary, then each section's `###` heading

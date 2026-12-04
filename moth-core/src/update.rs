@@ -110,20 +110,53 @@ pub const LATER_FOR_SECS: i64 = AUTO_CHECK_EVERY_SECS;
 /// A version longer than this is no version (the release tool holds to the same cap).
 pub const MAX_VERSION_LEN: usize = 32;
 
-/// `major.minor.patch` of ASCII digits with an optional `-pre` tail; a pre-release sorts below its release.
-fn parse_version(v: &str) -> Option<(u64, u64, u64, bool)> {
+/// `major.minor.patch` of ASCII digits with an optional `-pre` tail of dot-separated, non-empty identifiers.
+fn parse_version(v: &str) -> Option<((u64, u64, u64), Option<&str>)> {
     if v.len() > MAX_VERSION_LEN {
         return None;
     }
     let (core, pre) = match v.split_once('-') {
-        Some((c, p)) if !p.is_empty() && p.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'.' || b == b'-') && !p.contains("..") => (c, true),
+        Some((c, p)) if p.split('.').all(|id| !id.is_empty() && id.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-')) => (c, Some(p)),
         Some(_) => return None,
-        None => (v, false),
+        None => (v, None),
     };
     let mut parts = core.split('.');
     let mut next = || parts.next().filter(|p| !p.is_empty() && p.bytes().all(|b| b.is_ascii_digit()))?.parse::<u64>().ok();
     let (a, b, c) = (next()?, next()?, next()?);
-    parts.next().is_none().then_some((a, b, c, pre))
+    parts.next().is_none().then_some(((a, b, c), pre))
+}
+
+/// Semver pre-release precedence: identifier by identifier, numbers by value and below words, words in ASCII order,
+/// and a tail that runs out first sorts below; a release sorts above its pre-releases.
+fn pre_order(a: Option<&str>, b: Option<&str>) -> std::cmp::Ordering {
+    use std::cmp::Ordering::{Equal, Greater, Less};
+    let (a, b) = match (a, b) {
+        (None, None) => return Equal,
+        (None, Some(_)) => return Greater,
+        (Some(_), None) => return Less,
+        (Some(a), Some(b)) => (a, b),
+    };
+    let numeric = |s: &str| s.bytes().all(|b| b.is_ascii_digit());
+    let (mut x, mut y) = (a.split('.'), b.split('.'));
+    loop {
+        let order = match (x.next(), y.next()) {
+            (None, None) => return Equal,
+            (None, Some(_)) => return Less,
+            (Some(_), None) => return Greater,
+            (Some(p), Some(q)) => match (numeric(p), numeric(q)) {
+                (true, true) => {
+                    let (p, q) = (p.trim_start_matches('0'), q.trim_start_matches('0'));
+                    p.len().cmp(&q.len()).then_with(|| p.cmp(q))
+                }
+                (true, false) => Less,
+                (false, true) => Greater,
+                (false, false) => p.cmp(q),
+            },
+        };
+        if order != Equal {
+            return order;
+        }
+    }
 }
 
 pub fn is_version(v: &str) -> bool {
@@ -133,7 +166,7 @@ pub fn is_version(v: &str) -> bool {
 /// Whether `candidate` is strictly newer than `current`; text that is no version is never newer.
 pub fn is_newer(current: &str, candidate: &str) -> bool {
     match (parse_version(current), parse_version(candidate)) {
-        (Some((a, b, c, pre)), Some((x, y, z, cpre))) => (x, y, z, !cpre) > (a, b, c, !pre),
+        (Some((core, pre)), Some((ccore, cpre))) => ccore.cmp(&core).then_with(|| pre_order(cpre, pre)).is_gt(),
         _ => false,
     }
 }
@@ -151,6 +184,12 @@ fn is_date(d: &str) -> bool {
     b.len() == 10 && b[4] == b'-' && b[7] == b'-' && b.iter().enumerate().all(|(i, c)| i == 4 || i == 7 || c.is_ascii_digit()) && matches!(d[5..7].parse::<u32>(), Ok(1..=12)) && matches!(d[8..10].parse::<u32>(), Ok(1..=31))
 }
 
+/// Whether `s` is one line of 1 to `max` characters with no space at either end: what a release-notes file may say, so the
+/// Markdown the release tool writes from it (`markdownText`) shows exactly that text.
+fn is_one_line(s: &str, max: usize) -> bool {
+    !s.is_empty() && s.trim() == s && s.chars().count() <= max && !s.contains(['\n', '\r'])
+}
+
 /// The checks a release-notes file passes before it ships: a real version and date, a one-line
 /// summary and one to twelve short, non-empty changes; sections, when present, are at most eight, each a
 /// one-line title of up to 40 characters over one to twelve changes held to the same rule, and together they hold
@@ -162,27 +201,27 @@ pub fn validate_notes(n: &ReleaseNotes) -> Result<(), String> {
     if !is_date(&n.date) {
         return Err(format!("\"{}\" is not a date (YYYY-MM-DD)", n.date));
     }
-    if n.summary.trim().is_empty() || n.summary.chars().count() > 140 || n.summary.contains('\n') {
-        return Err("the summary must be one line of 1 to 140 characters".into());
+    if !is_one_line(&n.summary, 140) {
+        return Err("the summary must be one line of 1 to 140 characters, with no space at either end".into());
     }
     if n.changes.is_empty() || n.changes.len() > 12 {
         return Err("a release lists 1 to 12 changes".into());
     }
-    if let Some(bad) = n.changes.iter().find(|c| c.trim().is_empty() || c.chars().count() > 200 || c.contains('\n')) {
-        return Err(format!("a change must be one line of 1 to 200 characters: \"{bad}\""));
+    if let Some(bad) = n.changes.iter().find(|c| !is_one_line(c, 200)) {
+        return Err(format!("a change must be one line of 1 to 200 characters, with no space at either end: \"{bad}\""));
     }
     if n.sections.len() > 8 {
         return Err("a release has at most 8 sections".into());
     }
     for s in &n.sections {
-        if s.title.trim().is_empty() || s.title.chars().count() > 40 || s.title.contains('\n') {
-            return Err("a section title must be one line of 1 to 40 characters".into());
+        if !is_one_line(&s.title, 40) {
+            return Err("a section title must be one line of 1 to 40 characters, with no space at either end".into());
         }
         if s.changes.is_empty() || s.changes.len() > 12 {
             return Err(format!("the section \"{}\" lists 1 to 12 changes", s.title));
         }
-        if let Some(bad) = s.changes.iter().find(|c| c.trim().is_empty() || c.chars().count() > 200 || c.contains('\n')) {
-            return Err(format!("a change must be one line of 1 to 200 characters: \"{bad}\""));
+        if let Some(bad) = s.changes.iter().find(|c| !is_one_line(c, 200)) {
+            return Err(format!("a change must be one line of 1 to 200 characters, with no space at either end: \"{bad}\""));
         }
         if let Some(theme) = s.theme.as_deref().filter(|t| !is_theme(t)) {
             return Err(format!("the section \"{}\" names \"{theme}\", which is not a theme Moth ships", s.title));
@@ -290,17 +329,13 @@ fn one_line(text: &str, max: usize) -> String {
 /// than to the release rules: a bad date becomes empty, the summary and each change are cut to one line of 140 and 200
 /// characters, empty changes go and only the first twelve stay; section titles and changes are cut the same way (to
 /// 40 and 200), so they still match the flat list they group; a section's `theme` that is not a string naming a theme
-/// this build ships is dropped, and sections that still break the rules (or cannot be read) are dropped whole. Only
-/// notes left with no change at all are refused.
-fn lenient_notes(n: &mut ReleaseNotes, sections: Option<serde_json::Value>) -> Result<(), String> {
+/// this build ships is dropped, and sections that still break the rules (or cannot be read) are dropped whole.
+fn lenient_notes(n: &mut ReleaseNotes, sections: Option<serde_json::Value>) {
     if !is_date(&n.date) {
         n.date.clear();
     }
     n.summary = one_line(&n.summary, 140);
     n.changes = n.changes.iter().map(|c| one_line(c, 200)).filter(|c| !c.is_empty()).take(12).collect();
-    if n.changes.is_empty() {
-        return Err("the release notes list no change".into());
-    }
     let mut sections = sections.unwrap_or_default();
     for s in sections.as_array_mut().into_iter().flatten().filter_map(serde_json::Value::as_object_mut) {
         if !s.get("theme").and_then(serde_json::Value::as_str).is_some_and(is_theme) {
@@ -316,13 +351,11 @@ fn lenient_notes(n: &mut ReleaseNotes, sections: Option<serde_json::Value>) -> R
         })
         .filter(|s| validate_notes(&ReleaseNotes { sections: s.clone(), date: "2000-01-01".into(), summary: "-".into(), ..n.clone() }).is_ok())
         .unwrap_or_default();
-    Ok(())
 }
 
 /// Brings a manifest's raw notes to the shape `ReleaseNotes` reads: a date or summary that is missing or not text
-/// becomes empty, changes that are not text go (missing changes become none, which `lenient_notes` refuses), and the
-/// sections are taken out for `lenient_notes` to read on their own. The notes' `version` is left alone, so notes
-/// without it or for another version still refuse.
+/// becomes empty, changes that are not text go (missing changes become none), and the sections are taken out for
+/// `lenient_notes` to read on their own. The notes' `version` is checked by the caller.
 fn loose_notes_shape(n: &mut serde_json::Map<String, serde_json::Value>) -> Option<serde_json::Value> {
     for key in ["date", "summary"] {
         if !n.get(key).is_some_and(serde_json::Value::is_string) {
@@ -334,41 +367,63 @@ fn loose_notes_shape(n: &mut serde_json::Map<String, serde_json::Value>) -> Opti
     n.remove("sections")
 }
 
-/// Reads a manifest: every address must be https, every checksum 64 hex digits, no installer empty
-/// or beyond the size cap, and the notes must match the manifest's version and hold at least one change. The
-/// signature is checked before this (`read_signed_manifest`). The release-notes rules are enforced where notes are
-/// written (`parse_notes`, `notesProblem`), never here: `lenient_notes` trims notes that break them and drops a
-/// section theme this build does not ship and sections it cannot read or that break its rules, so a later release that loosens the rules
-/// can never make this build refuse the whole list (and with it the update and the `disabled_connectors` switch).
+/// The installers a manifest offers: entries this build can read with an https address, a sha256 and a size inside
+/// the cap. Anything else (a kind this build does not know, a bad field, an entry that is no object) is dropped.
+fn sound_assets(raw: Option<serde_json::Value>) -> Vec<Asset> {
+    let Some(serde_json::Value::Array(list)) = raw else { return Vec::new() };
+    list.into_iter()
+        .filter_map(|a| serde_json::from_value::<Asset>(a).ok())
+        .filter(|a| a.url.starts_with("https://") && is_sha256(&a.sha256) && a.size > 0 && a.size <= MAX_INSTALLER_BYTES)
+        .collect()
+}
+
+fn is_connector_id(c: &str) -> bool {
+    !c.is_empty() && c.len() <= 24 && c.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_')
+}
+
+/// The switched-off connectors: the first `MAX_DISABLED_CONNECTORS` distinct well-formed ids; anything else is dropped.
+fn sound_connectors(raw: Option<serde_json::Value>) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    for c in raw.as_ref().and_then(serde_json::Value::as_array).into_iter().flatten().filter_map(serde_json::Value::as_str) {
+        if out.len() < MAX_DISABLED_CONNECTORS && is_connector_id(c) && !out.iter().any(|o| o == c) {
+            out.push(c.to_string());
+        }
+    }
+    out
+}
+
+/// Reads a manifest once its signature passed (`read_signed_manifest`). A signed manifest always delivers its switches,
+/// so only a list that is no JSON object, names no valid version, or carries no notes for that version is refused.
+/// Everything else degrades: installers that break the rules (`sound_assets`) and connector ids that do
+/// (`sound_connectors`) are dropped, a `min_sync_version` that is no u32 is none, and the notes are trimmed to what the
+/// app can show (`lenient_notes`), down to no change at all. The release-notes rules are enforced where notes are
+/// written (`parse_notes`, `notesProblem`), never here, so a later release that loosens any rule can never make this
+/// build refuse the whole list (and with it the update and the `disabled_connectors` switch).
 pub fn parse_manifest(text: &str) -> Result<Manifest, String> {
+    use serde_json::Value;
     if text.len() > MAX_MANIFEST_BYTES {
         return Err("the update list is too large".into());
     }
-    let mut raw: serde_json::Value = serde_json::from_str(text).map_err(|e| format!("the update list is not valid: {e}"))?;
-    let sections = raw.get_mut("notes").and_then(serde_json::Value::as_object_mut).and_then(loose_notes_shape);
-    let mut m: Manifest = serde_json::from_value(raw).map_err(|e| format!("the update list is not valid: {e}"))?;
-    if !is_version(&m.version) {
-        return Err("the update list names no valid version".into());
-    }
-    if m.notes.version != m.version {
+    let Value::Object(mut raw) = serde_json::from_str(text).map_err(|e| format!("the update list is not valid: {e}"))? else {
+        return Err("the update list is not valid".into());
+    };
+    let version = raw.get("version").and_then(Value::as_str).filter(|v| is_version(v)).ok_or("the update list names no valid version")?.to_string();
+    let Some(Value::Object(mut notes)) = raw.remove("notes") else {
+        return Err("the release notes belong to another version".into());
+    };
+    if notes.get("version").and_then(Value::as_str) != Some(version.as_str()) {
         return Err("the release notes belong to another version".into());
     }
-    lenient_notes(&mut m.notes, sections)?;
-    if m.disabled_connectors.len() > MAX_DISABLED_CONNECTORS || m.disabled_connectors.iter().any(|c| c.is_empty() || c.len() > 24 || !c.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_')) {
-        return Err("the list of switched-off connectors is not valid".into());
-    }
-    for a in &m.assets {
-        if !a.url.starts_with("https://") {
-            return Err("an installer address is not https".into());
-        }
-        if !is_sha256(&a.sha256) {
-            return Err("an installer checksum is not a sha256".into());
-        }
-        if a.size == 0 || a.size > MAX_INSTALLER_BYTES {
-            return Err("an installer has an impossible size".into());
-        }
-    }
-    Ok(m)
+    let sections = loose_notes_shape(&mut notes);
+    let mut notes: ReleaseNotes = serde_json::from_value(Value::Object(notes)).map_err(|e| format!("the update list is not valid: {e}"))?;
+    lenient_notes(&mut notes, sections);
+    Ok(Manifest {
+        version,
+        assets: sound_assets(raw.remove("assets")),
+        notes,
+        disabled_connectors: sound_connectors(raw.remove("disabled_connectors")),
+        min_sync_version: raw.get("min_sync_version").and_then(Value::as_u64).and_then(|v| u32::try_from(v).ok()),
+    })
 }
 
 /// Which address a manifest came from.
@@ -676,6 +731,7 @@ mod tests {
     fn versions_order_numerically_and_a_prerelease_sorts_below_its_release() {
         assert!(is_newer("0.9.0", "0.10.0") && is_newer("0.1.0", "0.1.1") && is_newer("1.0.0-rc1", "1.0.0"));
         assert!(!is_newer("0.1.0", "0.1.0") && !is_newer("0.2.0", "0.1.9") && !is_newer("1.0.0", "1.0.0-rc1"));
+        assert!(is_newer("1.0.0-rc1", "1.0.0-rc2") && !is_newer("1.0.0-rc2", "1.0.0-rc1"), "pre-releases of one version order among themselves");
         assert!(parse_version("9.0.0-x/../../a").is_none() && parse_version("9.0.0-x\ny").is_none() && parse_version("1.0.0-rc.1").is_some() && parse_version("1.0.0-rc-1").is_some() && parse_version("1.0.0-a..b").is_none());
         assert!(!is_newer("0.1.0", "latest") && !is_newer("x", "0.2.0") && !is_newer("0.1.0", "0.2") && !is_newer("0.1.0", "0.2.0.1") && !is_newer("0.1.0", "0.2.0-"));
         for bad in ["+1.0.0", "1.+0.0", "1.0.+0", "1. 0.0", "１.0.0", "1..0", ".1.0.0"] {
@@ -683,6 +739,29 @@ mod tests {
         }
         assert!(is_version(&format!("1.0.0-{}", "a".repeat(MAX_VERSION_LEN - 6))) && !is_version(&format!("1.0.0-{}", "a".repeat(MAX_VERSION_LEN - 5))), "capped at MAX_VERSION_LEN");
         assert!(!is_version(&format!("{}.0.0", "0".repeat(40))));
+    }
+
+    #[test]
+    fn versions_read_and_order_like_the_release_tool_by_the_shared_table() {
+        let t: serde_json::Value = serde_json::from_str(include_str!("../testdata/version_order.json")).unwrap();
+        let list = |k: &str| t[k].as_array().unwrap().iter().map(|v| v.as_str().unwrap().to_string()).collect::<Vec<_>>();
+        for v in list("valid") {
+            assert!(is_version(&v), "{v:?} is a version");
+        }
+        for v in list("invalid") {
+            assert!(!is_version(&v), "{v:?} is no version");
+        }
+        let up = list("ascending");
+        for (i, a) in up.iter().enumerate() {
+            assert!(is_version(a), "{a}");
+            for (j, b) in up.iter().enumerate() {
+                assert_eq!(is_newer(a, b), j > i, "{b} newer than {a}");
+            }
+        }
+        for pair in t["same"].as_array().unwrap() {
+            let (a, b) = (pair[0].as_str().unwrap(), pair[1].as_str().unwrap());
+            assert!(is_version(a) && is_version(b) && !is_newer(a, b) && !is_newer(b, a), "{a} = {b}");
+        }
     }
 
     #[test]
@@ -779,17 +858,37 @@ mod tests {
     }
 
     #[test]
-    fn a_manifest_is_refused_unless_every_address_checksum_and_size_is_sound() {
-        let good = serde_json::to_string(&manifest("0.2.0", &[InstallKind::AppImage])).unwrap();
-        assert!(parse_manifest(&good).is_ok());
-        let http = good.replace("https://", "http://");
-        assert!(parse_manifest(&http).unwrap_err().contains("https"));
-        assert!(parse_manifest(&good.replace(SHA, "zz")).unwrap_err().contains("sha256"));
-        assert!(parse_manifest(&good.replace("\"size\":10", "\"size\":0")).unwrap_err().contains("size"));
+    fn an_installer_whose_address_checksum_size_or_kind_is_unsound_is_dropped_and_the_switches_stay() {
+        let mut m = manifest("0.2.0", &[InstallKind::AppImage]);
+        m.disabled_connectors = vec!["epic".into()];
+        m.min_sync_version = Some(3);
+        let good = serde_json::to_string(&m).unwrap();
+        assert_eq!(parse_manifest(&good).unwrap().assets.len(), 1);
+        for bad in [good.replace("https://", "http://"), good.replace(SHA, "zz"), good.replace("\"size\":10", "\"size\":0"), good.replace("\"app_image\"", "\"flatpak\""), good.replace("\"size\":10", "\"size\":-1")] {
+            let read = parse_manifest(&bad).unwrap_or_else(|e| panic!("{bad}: {e}"));
+            assert!(read.assets.is_empty(), "{bad}");
+            assert_eq!((read.disabled_connectors.as_slice(), read.min_sync_version), (["epic".to_string()].as_slice(), Some(3)), "{bad}");
+        }
+        let mut raw: serde_json::Value = serde_json::from_str(&good).unwrap();
+        let deb = serde_json::json!({"kind": "deb", "url": "https://h/x.deb", "sha256": SHA, "size": 5, "arch": "arm64"});
+        raw["assets"] = serde_json::json!([{"kind": "flatpak", "url": "https://h/x.flatpak", "sha256": SHA, "size": 5}, 5, null, "x", deb]);
+        let read = parse_manifest(&raw.to_string()).unwrap();
+        assert_eq!(read.assets.iter().map(|a| a.kind).collect::<Vec<_>>(), [InstallKind::Deb], "an unknown kind and entries that are no installer go, the rest stays");
+        assert_eq!((read.disabled_connectors.as_slice(), read.min_sync_version), (["epic".to_string()].as_slice(), Some(3)));
+        for assets in [serde_json::Value::Null, serde_json::json!("x"), serde_json::json!({"deb": 1})] {
+            raw["assets"] = assets;
+            let read = parse_manifest(&raw.to_string()).unwrap();
+            assert!(read.assets.is_empty() && read.disabled_connectors == ["epic"] && read.min_sync_version == Some(3));
+        }
+        raw.as_object_mut().unwrap().remove("assets");
+        assert_eq!(parse_manifest(&raw.to_string()).unwrap().disabled_connectors, ["epic"], "no assets at all: no install, the switches stay");
         let mut other = manifest("0.2.0", &[]);
         other.notes.version = "0.3.0".into();
         assert!(parse_manifest(&serde_json::to_string(&other).unwrap()).unwrap_err().contains("another version"));
         assert!(parse_manifest("<html>captive portal</html>").is_err());
+        for not_an_object in ["[]", "5", "null", "\"x\""] {
+            assert!(parse_manifest(not_an_object).is_err(), "{not_an_object}");
+        }
         assert!(parse_manifest(&"x".repeat(MAX_MANIFEST_BYTES + 1)).unwrap_err().contains("too large"));
     }
 
@@ -803,10 +902,36 @@ mod tests {
         m.min_sync_version = Some(2);
         let parsed = parse_manifest(&serde_json::to_string(&m).unwrap()).unwrap();
         assert_eq!((parsed.disabled_connectors, parsed.min_sync_version), (vec!["nintendo".to_string()], Some(2)));
-        m.disabled_connectors = vec!["Nin tendo".into()];
-        assert!(parse_manifest(&serde_json::to_string(&m).unwrap()).unwrap_err().contains("switched-off"));
-        m.disabled_connectors = vec!["epic".into(); MAX_DISABLED_CONNECTORS + 1];
-        assert!(parse_manifest(&serde_json::to_string(&m).unwrap()).is_err());
+        m.disabled_connectors = vec!["Nin tendo".into(), "epic".into(), "epic".into()];
+        assert_eq!(parse_manifest(&serde_json::to_string(&m).unwrap()).unwrap().disabled_connectors, ["epic"], "a malformed id and a repeat go, the rest stays");
+        m.disabled_connectors = (0..MAX_DISABLED_CONNECTORS + 4).map(|i| format!("c{i}")).collect();
+        assert_eq!(parse_manifest(&serde_json::to_string(&m).unwrap()).unwrap().disabled_connectors, m.disabled_connectors[..MAX_DISABLED_CONNECTORS]);
+    }
+
+    #[test]
+    fn null_missing_or_garbage_switches_read_as_none_and_never_refuse_the_list() {
+        let base = serde_json::to_value(manifest("0.2.0", &[InstallKind::Deb])).unwrap();
+        let with = |key: &str, value: Option<serde_json::Value>| {
+            let mut raw = base.clone();
+            raw["disabled_connectors"] = serde_json::json!(["epic"]);
+            raw["min_sync_version"] = serde_json::json!(3);
+            match value {
+                Some(v) => raw[key] = v,
+                None => drop(raw.as_object_mut().unwrap().remove(key)),
+            }
+            parse_manifest(&raw.to_string()).unwrap_or_else(|e| panic!("{key}: {e}"))
+        };
+        for v in [None, Some(serde_json::Value::Null), Some(serde_json::json!("epic")), Some(serde_json::json!({"epic": true})), Some(serde_json::json!([5, null, ["epic"]]))] {
+            let m = with("disabled_connectors", v.clone());
+            assert!(m.disabled_connectors.is_empty(), "{v:?}");
+            assert_eq!((m.min_sync_version, m.assets.len()), (Some(3), 1), "{v:?}: the rest of the list stays");
+        }
+        for v in [None, Some(serde_json::Value::Null), Some(serde_json::json!("3")), Some(serde_json::json!(-1)), Some(serde_json::json!(2.5)), Some(serde_json::json!(u64::from(u32::MAX) + 1)), Some(serde_json::json!([3]))] {
+            let m = with("min_sync_version", v.clone());
+            assert_eq!(m.min_sync_version, None, "{v:?}");
+            assert_eq!(m.disabled_connectors, ["epic"], "{v:?}: the pause still arrives");
+        }
+        assert_eq!(with("min_sync_version", Some(serde_json::json!(u32::MAX))).min_sync_version, Some(u32::MAX));
     }
 
     #[test]
@@ -927,6 +1052,13 @@ mod tests {
         assert!(validate_notes(&ReleaseNotes { changes: vec![], ..notes("0.2.0") }).is_err());
         assert!(validate_notes(&ReleaseNotes { changes: vec!["a".repeat(201)], ..notes("0.2.0") }).is_err());
         assert!(validate_notes(&notes("v2")).is_err());
+        for bad in ["Fix\r# heading", "    four spaces", "\tTab start", "Trailing ", "\u{3000}Ideographic", "Fix\u{85}"] {
+            assert!(validate_notes(&ReleaseNotes { summary: bad.into(), ..notes("0.2.0") }).is_err(), "{bad:?}");
+            assert!(validate_notes(&ReleaseNotes { changes: vec![bad.into()], ..notes("0.2.0") }).is_err(), "{bad:?}");
+            let titled = ReleaseNotes { sections: vec![ReleaseSection { title: bad.into(), changes: vec!["One thing.".into()], theme: None }], ..notes("0.2.0") };
+            assert!(validate_notes(&titled).is_err(), "{bad:?}");
+        }
+        assert!(validate_notes(&ReleaseNotes { summary: "Two  spaces inside, \u{feff}and a tab\there.".into(), ..notes("0.2.0") }).is_ok(), "only the ends and line breaks are held");
         assert!(!installed_toast(Lang::English, InstallKind::Apk).is_empty());
     }
 
@@ -982,7 +1114,9 @@ mod tests {
         }
         assert!(parse_notes(r#"{"version":"0.2.0","date":"2026-11-01","summary":"Fixes.","changes":["One thing.","Two."],"sections":[{"title":"Steam","changes":["One thing."]}]}"#).is_err(), "a release-notes file is still held to the rule");
         assert!(parse_manifest(&manifest(r#","summary2":1"#)).is_ok(), "an unknown field is ignored");
-        assert!(parse_manifest(r#"{"version":"0.2.0","assets":[],"notes":{"version":"0.2.0","date":"2026-11-01","summary":"Fixes.","changes":[]}}"#).is_err(), "the flat list stays required");
+        let empty = parse_manifest(r#"{"version":"0.2.0","assets":[],"disabled_connectors":["epic"],"notes":{"version":"0.2.0","date":"2026-11-01","summary":"Fixes.","changes":[],"sections":[{"title":"Steam","changes":["One thing."]}]}}"#).unwrap();
+        assert!(empty.notes.changes.is_empty() && empty.notes.sections.is_empty(), "notes with no change read as none, sections and all");
+        assert_eq!(empty.disabled_connectors, ["epic"]);
     }
 
     #[test]
@@ -1043,13 +1177,15 @@ mod tests {
         assert_eq!(m.notes.changes.len(), 1);
         assert!(m.notes.changes[0].starts_with("Two lines b") && m.notes.changes[0].chars().count() == 200);
         late["notes"]["changes"] = serde_json::json!([" ", ""]);
-        assert!(parse_manifest(&late.to_string()).is_err(), "no change at all is still refused");
+        let none = parse_manifest(&late.to_string()).unwrap();
+        assert!(none.notes.changes.is_empty(), "no change left is no change, not a refused list");
+        assert_eq!((none.disabled_connectors.as_slice(), none.min_sync_version), (["epic".to_string()].as_slice(), Some(3)));
         let spaced = serde_json::json!({
             "version": "0.2.0", "assets": [],
             "notes": {"version": "0.2.0", "date": "2026-11-01", "summary": "Fixes.", "changes": ["One  thing.", "Two. ", "Three"],
                       "sections": [{"title": "Steam  fixes ", "theme": "reef", "changes": ["One  thing.", "Two. "]}, {"title": "Layout", "changes": ["Three"]}]}
         });
-        assert!(parse_notes(&spaced["notes"].to_string()).is_ok(), "double and trailing spaces pass the release rules");
+        assert!(parse_notes(&spaced["notes"].to_string()).is_err(), "a trailing space is refused where notes are written");
         let m = parse_manifest(&spaced.to_string()).unwrap();
         assert_eq!(m.notes.changes, ["One thing.", "Two.", "Three"]);
         assert_eq!(m.notes.sections.len(), 2, "the sections survive the same trimming as the flat list");
@@ -1074,11 +1210,17 @@ mod tests {
             assert!(m.notes.date.is_empty() || m.notes.date == "2026-11-01");
         }
         assert_eq!(parse_manifest(&with(serde_json::json!({"version": "0.2.0", "changes": ["One."]}))).unwrap().notes.summary, "");
+        for empty in [serde_json::json!({"version": "0.2.0", "date": "2026-11-01", "summary": "Fixes."}), serde_json::json!({"version": "0.2.0", "changes": [5, null]})] {
+            let m = parse_manifest(&with(empty.clone())).unwrap_or_else(|e| panic!("{empty}: {e}"));
+            assert!(m.notes.changes.is_empty() && m.disabled_connectors == ["epic"] && m.min_sync_version == Some(3), "{empty}");
+        }
         for refused in [
-            serde_json::json!({"version": "0.2.0", "date": "2026-11-01", "summary": "Fixes."}),
-            serde_json::json!({"version": "0.2.0", "changes": [5, null]}),
             serde_json::json!({"version": "0.1.0", "changes": ["One."]}),
             serde_json::json!({"changes": ["One."]}),
+            serde_json::json!({"version": 2, "changes": ["One."]}),
+            serde_json::Value::Null,
+            serde_json::json!("0.2.0"),
+            serde_json::json!(["0.2.0"]),
         ] {
             assert!(parse_manifest(&with(refused.clone())).is_err(), "{refused}");
         }
