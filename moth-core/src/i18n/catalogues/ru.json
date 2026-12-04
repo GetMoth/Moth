@@ -2877,7 +2877,7 @@
   "On pace, {} early.": "По плану, на {} раньше.",
   "On your other device, choose Pair a device and scan this.": "На другом устройстве выбери «Сопрячь устройство» и отсканируй это.",
   "Looks on getmoth.app once a day for a new version. Sends nothing about you. Installs only when you press Update.": "Раз в день смотрит на getmoth.app, нет ли новой версии. Ничего о тебе не отправляет. Устанавливает, только когда ты нажмёшь «Обновить».",
-  "Looks on getmoth.app once a day for a new version, or the GitHub release page if it can't be reached. Sends nothing about you. Installs only when you press Update.": "Раз в день смотрит на getmoth.app, нет ли новой версии, или на странице релизов GitHub, если он недоступен. Ничего о тебе не отправляет. Устанавливает, только когда ты нажмёшь «Обновить».",
+  "Looks on getmoth.app once a day for a new version, or the GitHub release page if it can't be reached. Sends nothing about you. Installs only when you press Update.": "Раз в день смотрит на getmoth.app, нет ли новой версии, или на страницу релизов GitHub, если он недоступен. Ничего о тебе не отправляет. Устанавливает, только когда ты нажмёшь «Обновить».",
   "One device shows a code, the other scans or types it. Library, play and lists then match on both. No server.": "Одно устройство показывает код, другое сканирует или вводит его. Библиотека, игровое время и списки совпадут на обоих. Без сервера.",
   "One game added since Moth started recording": "Одна игра добавлена с тех пор, как Moth начал запись",
   "One cell per day, weeks run left to right. Brighter means longer play.": "Одна клетка на день, недели идут слева направо. Чем ярче, тем дольше игра.",
