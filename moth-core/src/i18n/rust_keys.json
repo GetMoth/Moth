@@ -303,12 +303,12 @@
  {
   "key": "Add a game to the queue to plan your week around it.",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/cases.rs:250"
+  "where": "moth-core/src/first_run/cases.rs:310"
  },
  {
   "key": "Add a game you're playing",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/cases.rs:252"
+  "where": "moth-core/src/first_run/cases.rs:312"
  },
  {
   "key": "Add a key to connect again. Your games and play time stay.",
@@ -393,7 +393,7 @@
  {
   "key": "After a few sessions, Moth knows how long games take you.",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/cases.rs:249"
+  "where": "moth-core/src/first_run/cases.rs:309"
  },
  {
   "key": "Agree to the terms and click Register.",
@@ -419,6 +419,16 @@
   "key": "All {} from {}.",
   "placeholders": 2,
   "where": "moth-core/src/first_run/reveal.rs:132"
+ },
+ {
+  "key": "All {} games and covers are in|other",
+  "placeholders": 1,
+  "where": "moth-core/src/first_run/cases.rs:256"
+ },
+ {
+  "key": "All {} games are in|other",
+  "placeholders": 1,
+  "where": "moth-core/src/first_run/cases.rs:256"
  },
  {
   "key": "All {} row in {} is already in Moth. Nothing changed.",
@@ -2191,6 +2201,11 @@
   "where": "moth-core/src/first_run/copy.rs:55"
  },
  {
+  "key": "Import progress",
+  "placeholders": 0,
+  "where": "moth-core/src/first_run/cases.rs:239"
+ },
+ {
   "key": "Imported {}.",
   "placeholders": 1,
   "where": "moth-core/src/data_copy.rs:145"
@@ -2333,7 +2348,7 @@
  {
   "key": "It records any game that starts on this computer.",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/cases.rs:248"
+  "where": "moth-core/src/first_run/cases.rs:308"
  },
  {
   "key": "It runs Windows games through Proton and updates Proton itself.",
@@ -2618,7 +2633,7 @@
  {
   "key": "Loading lengths from HowLongToBeat",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/cases.rs:187"
+  "where": "moth-core/src/first_run/cases.rs:219"
  },
  {
   "key": "Locked",
@@ -2709,7 +2724,7 @@
  {
   "key": "Look around first",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/cases.rs:253"
+  "where": "moth-core/src/first_run/cases.rs:313"
  },
  {
   "key": "Look for updates",
@@ -3222,7 +3237,7 @@
  {
   "key": "Moth starts from today",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/cases.rs:245"
+  "where": "moth-core/src/first_run/cases.rs:305"
  },
  {
   "key": "Moth uses this Ludusavi now.",
@@ -3445,11 +3460,6 @@
   "where": "moth-core/src/settings_view/help.rs:52"
  },
  {
-  "key": "No length yet",
-  "placeholders": 0,
-  "where": "moth-core/src/first_run/picks.rs:304"
- },
- {
   "key": "No length yet · {}",
   "placeholders": 1,
   "where": "moth-core/src/tonight_view/plan.rs:131"
@@ -3497,7 +3507,7 @@
  {
   "key": "No stores connected, so no history to import.",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/cases.rs:240"
+  "where": "moth-core/src/first_run/cases.rs:300"
  },
  {
   "key": "No time for that length, so {} counts.",
@@ -3628,7 +3638,7 @@
  {
   "key": "Nothing came in from {} yet, so no history to import.",
   "placeholders": 1,
-  "where": "moth-core/src/first_run/cases.rs:242"
+  "where": "moth-core/src/first_run/cases.rs:302"
  },
  {
   "key": "Nothing found right now",
@@ -4292,6 +4302,16 @@
   "where": "moth-core/src/sync_status.rs:399"
  },
  {
+  "key": "Reading your games",
+  "placeholders": 0,
+  "where": "moth-core/src/first_run/cases.rs:243"
+ },
+ {
+  "key": "Reading your games from {}",
+  "placeholders": 1,
+  "where": "moth-core/src/first_run/cases.rs:243"
+ },
+ {
   "key": "Ready to play.",
   "placeholders": 0,
   "where": "moth-core/src/first_run/reveal.rs:269"
@@ -4769,7 +4789,7 @@
  {
   "key": "See what's in it",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/cases.rs:217"
+  "where": "moth-core/src/first_run/cases.rs:277"
  },
  {
   "key": "Seen {}",
@@ -4939,7 +4959,7 @@
  {
   "key": "Showing {} of {} covers",
   "placeholders": 2,
-  "where": "moth-core/src/first_run/cases.rs:216"
+  "where": "moth-core/src/first_run/cases.rs:276"
  },
  {
   "key": "Shown on your recap card.",
@@ -5275,6 +5295,11 @@
   "key": "Store sign-in expired",
   "placeholders": 0,
   "where": "moth-core/src/error_catalog.rs:188"
+ },
+ {
+  "key": "Storing covers · {1} of {2}",
+  "placeholders": 0,
+  "where": "moth-core/src/first_run/cases.rs:250"
  },
  {
   "key": "Suggested first",
@@ -6621,7 +6646,7 @@
  {
   "key": "Your first game goes here",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/cases.rs:255"
+  "where": "moth-core/src/first_run/cases.rs:315"
  },
  {
   "key": "Your first three",
@@ -6636,7 +6661,7 @@
  {
   "key": "Your games are still loading",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/cases.rs:162"
+  "where": "moth-core/src/first_run/cases.rs:194"
  },
  {
   "key": "Your library and play time",
@@ -6656,7 +6681,12 @@
  {
   "key": "Your library is loading",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/cases.rs:212"
+  "where": "moth-core/src/first_run/cases.rs:271"
+ },
+ {
+  "key": "Your library is ready",
+  "placeholders": 0,
+  "where": "moth-core/src/first_run/cases.rs:271"
  },
  {
   "key": "Your library stays on this computer.",
@@ -6927,7 +6957,7 @@
  {
   "key": "eight",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/mod.rs:120"
+  "where": "moth-core/src/first_run/mod.rs:124"
  },
  {
   "key": "epic",
@@ -6972,7 +7002,7 @@
  {
   "key": "five",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/mod.rs:120"
+  "where": "moth-core/src/first_run/mod.rs:124"
  },
  {
   "key": "folder",
@@ -6982,7 +7012,7 @@
  {
   "key": "four",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/mod.rs:120"
+  "where": "moth-core/src/first_run/mod.rs:124"
  },
  {
   "key": "frontend",
@@ -7123,12 +7153,12 @@
  {
   "key": "nine",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/mod.rs:120"
+  "where": "moth-core/src/first_run/mod.rs:124"
  },
  {
   "key": "no",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/mod.rs:120"
+  "where": "moth-core/src/first_run/mod.rs:124"
  },
  {
   "key": "no Android app is mapped to a game",
@@ -7238,7 +7268,7 @@
  {
   "key": "one",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/mod.rs:120"
+  "where": "moth-core/src/first_run/mod.rs:124"
  },
  {
   "key": "online checks run only when you tap Check online too",
@@ -7369,7 +7399,7 @@
  {
   "key": "seven",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/mod.rs:120"
+  "where": "moth-core/src/first_run/mod.rs:124"
  },
  {
   "key": "short",
@@ -7410,7 +7440,7 @@
  {
   "key": "six",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/mod.rs:120"
+  "where": "moth-core/src/first_run/mod.rs:124"
  },
  {
   "key": "software-backed: keys aren't in secure hardware",
@@ -7440,7 +7470,7 @@
  {
   "key": "ten",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/mod.rs:120"
+  "where": "moth-core/src/first_run/mod.rs:124"
  },
  {
   "key": "that folder's name isn't text Moth can keep",
@@ -7510,7 +7540,7 @@
  {
   "key": "three",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/mod.rs:120"
+  "where": "moth-core/src/first_run/mod.rs:124"
  },
  {
   "key": "today",
@@ -7525,7 +7555,7 @@
  {
   "key": "two",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/mod.rs:120"
+  "where": "moth-core/src/first_run/mod.rs:124"
  },
  {
   "key": "unasked",
@@ -8052,6 +8082,12 @@
   "where": "moth-core/src/emulation.rs:617"
  },
  {
+  "key": "{} game and its cover are in",
+  "plural_of": "All {} games and covers are in|other",
+  "placeholders": 1,
+  "where": "moth-core/src/first_run/cases.rs:256"
+ },
+ {
   "key": "{} game has never been opened, all on {}.",
   "plural_of": "{} games have never been opened, all on {}.|other",
   "placeholders": 2,
@@ -8088,6 +8124,12 @@
   "where": "moth-core/src/year_view/games.rs:401"
  },
  {
+  "key": "{} game is in",
+  "plural_of": "All {} games are in|other",
+  "placeholders": 1,
+  "where": "moth-core/src/first_run/cases.rs:256"
+ },
+ {
   "key": "{} game set aside. It stays in your library.",
   "plural_of": "{} games set aside. They stay in your library.|other",
   "placeholders": 1,
@@ -8103,7 +8145,7 @@
   "key": "{} game, each counted once",
   "plural_of": "{} games, each counted once|other",
   "placeholders": 1,
-  "where": "moth-core/src/first_run/cases.rs:191"
+  "where": "moth-core/src/first_run/cases.rs:223"
  },
  {
   "key": "{} games",
@@ -8163,7 +8205,7 @@
  {
   "key": "{} games, each counted once|other",
   "placeholders": 1,
-  "where": "moth-core/src/first_run/cases.rs:191"
+  "where": "moth-core/src/first_run/cases.rs:223"
  },
  {
   "key": "{} genre this year",
@@ -8215,7 +8257,7 @@
  {
   "key": "{} installed|other",
   "placeholders": 1,
-  "where": "moth-core/src/first_run/cases.rs:184"
+  "where": "moth-core/src/first_run/cases.rs:216"
  },
  {
   "key": "{} is already in your Library.",
@@ -8403,7 +8445,7 @@
  {
   "key": "{} never started|other",
   "placeholders": 1,
-  "where": "moth-core/src/first_run/cases.rs:197"
+  "where": "moth-core/src/first_run/cases.rs:229"
  },
  {
   "key": "{} new session",
@@ -8546,7 +8588,7 @@
  {
   "key": "{} so far",
   "placeholders": 1,
-  "where": "moth-core/src/first_run/cases.rs:164"
+  "where": "moth-core/src/first_run/cases.rs:196"
  },
  {
   "key": "{} store",
@@ -8746,7 +8788,7 @@
  {
   "key": "{}, from {}",
   "placeholders": 2,
-  "where": "moth-core/src/first_run/cases.rs:174"
+  "where": "moth-core/src/first_run/cases.rs:206"
  },
  {
   "key": "{}, never started.",
@@ -8821,12 +8863,12 @@
  {
   "key": "{}h played, before Moth",
   "placeholders": 1,
-  "where": "moth-core/src/first_run/cases.rs:176"
+  "where": "moth-core/src/first_run/cases.rs:208"
  },
  {
   "key": "{}h played, from {}, before Moth",
   "placeholders": 2,
-  "where": "moth-core/src/first_run/cases.rs:193"
+  "where": "moth-core/src/first_run/cases.rs:225"
  },
  {
   "key": "{}–{} in total, from IGDB main story.",

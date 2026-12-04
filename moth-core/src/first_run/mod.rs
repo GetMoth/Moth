@@ -15,7 +15,7 @@ pub mod picks;
 pub mod reveal;
 pub mod sources;
 
-pub use cases::{classify, lighting_view, no_stores_view, retry_text, sample_covers, Case, LightingView, NoStoresView};
+pub use cases::{classify, import_bar, lighting_view, no_stores_view, retry_text, sample_covers, Case, ImportBar, ImportState, LightingView, NoStoresView};
 pub use copy::{evenings, hello_copy, landing_toast, EveningsView, HelloCopy, LANDING_TOAST};
 pub use picks::{first_three, Candidate, first_three_plan_line, first_three_view, FirstThreeView, Pick, Slot};
 pub use sources::{sources_screen, stores_screen, FolderIn, NearbyIn, SourceIn, SourcesIn, SourcesScreen, StoresScreen};
@@ -81,6 +81,8 @@ pub struct CardIn {
     pub copies: u32,
     /// Finished, dropped, endless or set aside: it counts everywhere but is never offered as a pick.
     pub settled: bool,
+    /// Its cover is stored on this device.
+    pub cover_stored: bool,
 }
 
 impl CardIn {
@@ -111,6 +113,8 @@ pub struct FirstRunInput {
     pub genre_hours: HashMap<String, f64>,
     /// HowLongToBeat lengths are still arriving.
     pub lengths_pending: bool,
+    /// The cover cache is storing covers right now.
+    pub covers_filling: bool,
 }
 
 pub(crate) use crate::i18n::helpers::{duration_text, join_and, plural, thousands};
@@ -264,7 +268,7 @@ pub(crate) mod testkit {
     }
 
     pub fn input(cards: Vec<CardIn>, stores: Vec<StoreIn>) -> FirstRunInput {
-        FirstRunInput { cards, stores, hours_per_week: 8.0, week_start: "monday".into(), today: day(2026, 9, 26), genre_hours: HashMap::new(), lengths_pending: false }
+        FirstRunInput { cards, stores, hours_per_week: 8.0, week_start: "monday".into(), today: day(2026, 9, 26), genre_hours: HashMap::new(), lengths_pending: false, covers_filling: false }
     }
 }
 

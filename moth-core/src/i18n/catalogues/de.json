@@ -3539,5 +3539,16 @@
   "Reconnect Steam": "Steam erneut verbinden",
   "Steam key": "Steam-Schlüssel",
   "Steam needs a Web API key now.": "Steam braucht jetzt einen Web-API-Schlüssel.",
-  "Steam stopped accepting the saved key.": "Steam akzeptiert den gespeicherten Schlüssel nicht mehr."
+  "Steam stopped accepting the saved key.": "Steam akzeptiert den gespeicherten Schlüssel nicht mehr.",
+  "Your library is ready": "Deine Bibliothek ist bereit",
+  "Reading your games": "Deine Spiele werden gelesen",
+  "Reading your games from {}": "Deine Spiele werden von {} gelesen",
+  "Storing covers · {1} of {2}": "Cover werden gespeichert · {1} von {2}",
+  "Import progress": "Importfortschritt",
+  "{} game and its cover are in": "{} Spiel samt Cover ist da",
+  "{} game is in": "{} Spiel ist da",
+  "All {} games and covers are in|one": "{} Spiel samt Cover ist da",
+  "All {} games are in|one": "{} Spiel ist da",
+  "All {} games and covers are in|other": "Alle {} Spiele samt Covern sind da",
+  "All {} games are in|other": "Alle {} Spiele sind da"
 }

@@ -3531,5 +3531,16 @@
   "Reconnect Steam": "Ühenda Steam uuesti",
   "Steam key": "Steami võti",
   "Steam needs a Web API key now.": "Steam vajab nüüd Web API võtit.",
-  "Steam stopped accepting the saved key.": "Steam lõpetas salvestatud võtme vastuvõtmise."
+  "Steam stopped accepting the saved key.": "Steam lõpetas salvestatud võtme vastuvõtmise.",
+  "Your library is ready": "Sinu kogu on valmis",
+  "Reading your games": "Loen sinu mänge",
+  "Reading your games from {}": "Loen sinu mänge: {}",
+  "Storing covers · {1} of {2}": "Salvestan kaasi · {1}/{2}",
+  "Import progress": "Impordi edenemine",
+  "{} game and its cover are in": "{} mäng ja selle kaas on käes",
+  "{} game is in": "{} mäng on käes",
+  "All {} games and covers are in|one": "{} mäng ja selle kaas on käes",
+  "All {} games are in|one": "{} mäng on käes",
+  "All {} games and covers are in|other": "Kõik {} mängu ja kaant on käes",
+  "All {} games are in|other": "Kõik {} mängu on käes"
 }

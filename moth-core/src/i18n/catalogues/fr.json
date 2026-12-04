@@ -3613,5 +3613,18 @@
   "Reconnect Steam": "Reconnecter Steam",
   "Steam key": "Clé Steam",
   "Steam needs a Web API key now.": "Steam exige maintenant une clé d'API Web.",
-  "Steam stopped accepting the saved key.": "Steam n'accepte plus la clé enregistrée."
+  "Steam stopped accepting the saved key.": "Steam n'accepte plus la clé enregistrée.",
+  "Your library is ready": "Ta bibliothèque est prête",
+  "Reading your games": "Lecture de tes jeux",
+  "Reading your games from {}": "Lecture de tes jeux depuis {}",
+  "Storing covers · {1} of {2}": "Enregistrement des jaquettes · {1} sur {2}",
+  "Import progress": "Progression de l'import",
+  "{} game and its cover are in": "{} jeu et sa jaquette sont là",
+  "{} game is in": "{} jeu est là",
+  "All {} games and covers are in|many": "Les {} jeux et leurs jaquettes sont là",
+  "All {} games are in|many": "Les {} jeux sont là",
+  "All {} games and covers are in|one": "{} jeu et sa jaquette sont là",
+  "All {} games are in|one": "{} jeu est là",
+  "All {} games and covers are in|other": "Les {} jeux et leurs jaquettes sont là",
+  "All {} games are in|other": "Les {} jeux sont là"
 }

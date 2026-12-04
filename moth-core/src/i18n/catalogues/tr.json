@@ -3473,5 +3473,14 @@
   "Reconnect Steam": "Steam'i yeniden bağla",
   "Steam key": "Steam anahtarı",
   "Steam needs a Web API key now.": "Steam artık bir Web API anahtarı istiyor.",
-  "Steam stopped accepting the saved key.": "Steam kayıtlı anahtarı artık kabul etmiyor."
+  "Steam stopped accepting the saved key.": "Steam kayıtlı anahtarı artık kabul etmiyor.",
+  "Your library is ready": "Kitaplığın hazır",
+  "Reading your games": "Oyunların okunuyor",
+  "Reading your games from {}": "Oyunların okunuyor: {}",
+  "Storing covers · {1} of {2}": "Kapaklar kaydediliyor · {1}/{2}",
+  "Import progress": "İçe aktarma ilerlemesi",
+  "{} game and its cover are in": "{} oyun ve kapağı geldi",
+  "{} game is in": "{} oyun geldi",
+  "All {} games and covers are in|other": "{} oyunun tamamı ve kapakları geldi",
+  "All {} games are in|other": "{} oyunun tamamı geldi"
 }

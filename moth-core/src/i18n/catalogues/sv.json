@@ -3535,5 +3535,16 @@
   "Reconnect Steam": "Anslut Steam igen",
   "Steam key": "Steam-nyckel",
   "Steam needs a Web API key now.": "Steam kräver nu en Web API-nyckel.",
-  "Steam stopped accepting the saved key.": "Steam tar inte längre emot den sparade nyckeln."
+  "Steam stopped accepting the saved key.": "Steam tar inte längre emot den sparade nyckeln.",
+  "Your library is ready": "Ditt bibliotek är klart",
+  "Reading your games": "Läser in dina spel",
+  "Reading your games from {}": "Läser in dina spel från {}",
+  "Storing covers · {1} of {2}": "Sparar omslag · {1} av {2}",
+  "Import progress": "Importförlopp",
+  "{} game and its cover are in": "{} spel och dess omslag är inne",
+  "{} game is in": "{} spel är inne",
+  "All {} games and covers are in|one": "{} spel och dess omslag är inne",
+  "All {} games are in|one": "{} spel är inne",
+  "All {} games and covers are in|other": "Alla {} spel och omslag är inne",
+  "All {} games are in|other": "Alla {} spel är inne"
 }

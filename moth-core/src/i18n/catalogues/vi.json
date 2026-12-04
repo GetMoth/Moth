@@ -3470,5 +3470,14 @@
   "Reconnect Steam": "Kết nối lại Steam",
   "Steam key": "Khóa Steam",
   "Steam needs a Web API key now.": "Steam giờ cần một khóa Web API.",
-  "Steam stopped accepting the saved key.": "Steam không còn chấp nhận khóa đã lưu."
+  "Steam stopped accepting the saved key.": "Steam không còn chấp nhận khóa đã lưu.",
+  "Your library is ready": "Thư viện của bạn đã sẵn sàng",
+  "Reading your games": "Đang đọc game của bạn",
+  "Reading your games from {}": "Đang đọc game của bạn từ {}",
+  "Storing covers · {1} of {2}": "Đang lưu ảnh bìa · {1} trên {2}",
+  "Import progress": "Tiến độ nhập",
+  "{} game and its cover are in": "{} game và ảnh bìa đã vào đủ",
+  "{} game is in": "Đã có {} game",
+  "All {} games and covers are in|other": "Đã có đủ {} game và ảnh bìa",
+  "All {} games are in|other": "Đã có đủ {} game"
 }

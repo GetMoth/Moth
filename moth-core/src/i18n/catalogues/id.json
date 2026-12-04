@@ -3470,5 +3470,14 @@
   "Reconnect Steam": "Hubungkan Steam lagi",
   "Steam key": "Kunci Steam",
   "Steam needs a Web API key now.": "Steam sekarang memerlukan kunci Web API.",
-  "Steam stopped accepting the saved key.": "Steam tidak lagi menerima kunci yang tersimpan."
+  "Steam stopped accepting the saved key.": "Steam tidak lagi menerima kunci yang tersimpan.",
+  "Your library is ready": "Pustakamu sudah siap",
+  "Reading your games": "Membaca gim-gimmu",
+  "Reading your games from {}": "Membaca gim-gimmu dari {}",
+  "Storing covers · {1} of {2}": "Menyimpan sampul · {1} dari {2}",
+  "Import progress": "Kemajuan impor",
+  "{} game and its cover are in": "{} gim dan sampulnya sudah masuk",
+  "{} game is in": "{} gim sudah masuk",
+  "All {} games and covers are in|other": "Semua {} gim dan sampulnya sudah masuk",
+  "All {} games are in|other": "Semua {} gim sudah masuk"
 }

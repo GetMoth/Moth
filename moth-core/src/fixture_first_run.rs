@@ -51,6 +51,7 @@ fn filler(segments: &[(&str, &str, usize)], scale: f64) -> Vec<CardIn> {
                 target_hours: if !dark && i % 30 == 1 { Some((hours * 1.5 + 2.0).round()) } else if dark && i % 11 == 0 { Some((5 + mix(i) % 30) as f64) } else { None },
                 copies: if i % 34 == 0 { 2 } else { 1 },
                 settled: false,
+                cover_stored: i % 3 == 0,
             });
             i += 1;
         }
@@ -83,6 +84,7 @@ fn place(cards: &mut [CardIn], heroes: &[Hero]) {
         c.last_played = h.last;
         c.genres = h.genres.iter().map(|g| (*g).to_string()).collect();
         c.copies = 1;
+        c.cover_stored = true;
     }
 }
 
@@ -107,7 +109,7 @@ fn store(id: &str, name: &str, state: StoreState, count: u32, reports_hours: boo
 }
 
 fn base(cards: Vec<CardIn>, stores: Vec<StoreIn>) -> FirstRunInput {
-    FirstRunInput { cards, stores, hours_per_week: 8.0, week_start: "monday".into(), today: date(2026, 9, 26), genre_hours: taste(), lengths_pending: false }
+    FirstRunInput { cards, stores, hours_per_week: 8.0, week_start: "monday".into(), today: date(2026, 9, 26), genre_hours: taste(), lengths_pending: false, covers_filling: true }
 }
 
 fn idle_stores() -> Vec<StoreIn> {
@@ -157,6 +159,7 @@ fn tiny() -> FirstRunInput {
             target_hours: *target,
             copies: 1,
             settled: false,
+            cover_stored: *name != "Tunic",
         })
         .collect();
     let mut stores = idle_stores();
@@ -210,8 +213,37 @@ fn estimates_loading() -> FirstRunInput {
     i
 }
 
+/// A 60-game library on the lighting step: the stores still sending games, its covers being stored, then all of it in.
+fn wall(state: first_run::ImportState) -> FirstRunInput {
+    let mut cards = filler(&[("Steam", "", 40), ("GOG", "gog:", 12), ("Epic", "epic:", 8)], 1.0);
+    place(&mut cards, &heroes());
+    let reading = state == first_run::ImportState::Reading;
+    let mut stores = idle_stores();
+    stores[0] = store("steam", "Steam", StoreState::Done, 40, true);
+    stores[1] = store("gog", "GOG", if reading { StoreState::Importing } else { StoreState::Done }, 12, true);
+    stores[2] = store("epic", "Epic", if reading { StoreState::Importing } else { StoreState::Done }, 8, true);
+    for (i, c) in cards.iter_mut().enumerate() {
+        c.cover_stored = state == first_run::ImportState::Done || i % 11 < 4;
+    }
+    let mut input = base(cards, stores);
+    input.covers_filling = state != first_run::ImportState::Done;
+    input
+}
+
 fn scenes() -> Vec<(&'static str, FirstRunInput)> {
-    vec![("usual", usual()), ("huge", huge()), ("tiny", tiny()), ("no_hours", no_hours()), ("no_stores", no_stores()), ("store_failed", store_failed()), ("estimates_loading", estimates_loading())]
+    use first_run::ImportState;
+    vec![
+        ("usual", usual()),
+        ("huge", huge()),
+        ("tiny", tiny()),
+        ("no_hours", no_hours()),
+        ("no_stores", no_stores()),
+        ("store_failed", store_failed()),
+        ("estimates_loading", estimates_loading()),
+        ("wall_reading", wall(ImportState::Reading)),
+        ("wall_covers", wall(ImportState::Covers)),
+        ("wall_done", wall(ImportState::Done)),
+    ]
 }
 
 /// The sources a scene's stores imply: connected where the store answered.
@@ -377,7 +409,7 @@ fn view(name: &str) -> first_run::FirstRunView {
 
 #[test]
 fn each_case_scene_has_its_own_shape() {
-    use first_run::Case;
+    use first_run::{Case, ImportState};
     let usual = view("usual");
     assert_eq!(usual.case, Case::Usual);
     let r = usual.reveal.as_ref().unwrap();
@@ -422,4 +454,17 @@ fn each_case_scene_has_its_own_shape() {
     assert!(picks.iter().any(|p| p.left_label == "Estimating…"));
     assert!(picks.iter().any(|p| p.left_label.starts_with('~')));
     assert!(el.first_three.as_ref().unwrap().plan_line.contains("still arriving"));
+
+    let bar = |name: &str| view(name).lighting.unwrap().progress;
+    let reading = bar("wall_reading");
+    assert_eq!((reading.state, reading.label.as_str(), reading.percent_label), (ImportState::Reading, "Reading your games from Steam, GOG and Epic", None));
+    let covers = bar("wall_covers");
+    assert_eq!((covers.state, covers.stored, covers.total), (ImportState::Covers, covers.stored, 60));
+    assert!(covers.stored > 0 && covers.stored < 60);
+    assert_eq!(covers.label_parts.concat(), covers.label);
+    assert_eq!(view("wall_covers").lighting.unwrap().title, "Your library is loading");
+    let done = bar("wall_done");
+    assert_eq!((done.state, done.label.as_str(), done.percent_label.as_deref()), (ImportState::Done, "All 60 games and covers are in", Some("100%")));
+    assert_eq!(view("wall_done").lighting.unwrap().title, "Your library is ready");
+    assert_eq!(bar("usual").state, ImportState::Covers, "the other scenes show covers still arriving");
 }

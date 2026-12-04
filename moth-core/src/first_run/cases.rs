@@ -114,6 +114,37 @@ pub fn store_progress(lang: Lang, s: &StoreIn) -> StoreProgress {
     StoreProgress { id: s.id.clone(), name: s.name.clone(), count: s.count, state: s.state, label }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[cfg_attr(any(test, feature = "ts"), derive(ts_rs::TS), ts(export, rename = "FirstRunImportState"))]
+#[serde(rename_all = "snake_case")]
+pub enum ImportState {
+    /// A store is still sending its games, so there is no total yet.
+    Reading,
+    /// Every game is in and the cover cache is storing their covers.
+    Covers,
+    /// Nothing is left to read or store.
+    Done,
+}
+
+/// The bar under the lighting title: real counts only, never an estimate.
+#[derive(Debug, Clone, Serialize)]
+#[cfg_attr(any(test, feature = "ts"), derive(ts_rs::TS), ts(export, rename = "FirstRunImportBar"))]
+pub struct ImportBar {
+    pub state: ImportState,
+    /// Games whose cover is on this device; 0 while reading.
+    pub stored: u32,
+    /// Games in the library; 0 while reading.
+    pub total: u32,
+    /// The whole line: "Reading your games from Steam, GOG and Epic", "Storing covers · 22 of 60", "All 60 games and covers are in".
+    pub label: String,
+    /// `label` split around the stored count, which the bar sets apart: ["Storing covers · ", "22", " of 60"]. Empty outside `Covers`.
+    pub label_parts: Vec<String>,
+    /// "37%", once there is a total and the bar shows a share of it.
+    pub percent_label: Option<String>,
+    /// The bar's accessible name.
+    pub name: String,
+}
+
 #[derive(Debug, Clone, Serialize)]
 #[cfg_attr(any(test, feature = "ts"), derive(ts_rs::TS), ts(export, rename = "FirstRunLighting"))]
 pub struct LightingView {
@@ -121,6 +152,7 @@ pub struct LightingView {
     pub counters: Vec<String>,
     pub stores: Vec<StoreProgress>,
     pub covers: Vec<CoverLight>,
+    pub progress: ImportBar,
     /// "Showing 600 of 5,012 covers"
     pub shown_note: Option<String>,
     pub see_label: String,
@@ -199,7 +231,33 @@ fn counters(lang: Lang, input: &FirstRunInput, case: Case) -> Vec<String> {
     out
 }
 
-/// The full-bleed "Your library is loading" screen; `None` when nothing came in.
+const COUNT_MARK: &str = "\u{0}";
+
+/// Reading while a store still sends games (no total yet), then covers while the cache stores them, then done. A fill that
+/// stopped short (offline, or no cover exists for some games) ends in done with "All 60 games are in" and no percent.
+pub fn import_bar(lang: Lang, input: &FirstRunInput, case: Case) -> ImportBar {
+    let name = tr(lang, "Import progress");
+    let reading = case == Case::Importing || input.stores.iter().any(|s| s.state == StoreState::Importing);
+    if reading {
+        let names: Vec<String> = input.stores.iter().filter(|s| matches!(s.state, StoreState::Importing | StoreState::Waiting | StoreState::Done)).map(|s| s.name.clone()).collect();
+        let label = if names.is_empty() { tr(lang, "Reading your games") } else { tr_with(lang, "Reading your games from {}", &[&join_and(lang, &names)]) };
+        return ImportBar { state: ImportState::Reading, stored: 0, total: 0, label, label_parts: vec![], percent_label: None, name };
+    }
+    let total = input.cards.len() as u32;
+    let stored = input.cards.iter().filter(|c| c.cover_stored).count() as u32;
+    let percent = |n: u32| format!("{}%", (f64::from(n) * 100.0 / f64::from(total.max(1))).floor() as u32);
+    if stored < total && input.covers_filling {
+        let marked = tr_with(lang, "Storing covers · {1} of {2}", &[COUNT_MARK, &thousands(lang, i64::from(total))]);
+        let (before, after) = marked.split_once(COUNT_MARK).unwrap_or((marked.as_str(), ""));
+        let count = thousands(lang, i64::from(stored));
+        return ImportBar { state: ImportState::Covers, stored, total, label: format!("{before}{count}{after}"), label_parts: vec![before.into(), count, after.into()], percent_label: Some(percent(stored)), name };
+    }
+    let all = stored >= total;
+    let label = if all { plural(lang, total, "{} game and its cover are in", "All {} games and covers are in") } else { plural(lang, total, "{} game is in", "All {} games are in") };
+    ImportBar { state: ImportState::Done, stored, total, label, label_parts: vec![], percent_label: all.then(|| percent(total)), name }
+}
+
+/// The full-bleed "Your library is loading" screen, "Your library is ready" once nothing is left to read or store; `None` when nothing came in.
 pub fn lighting_view(lang: Lang, input: &FirstRunInput, case: Case) -> Option<LightingView> {
     if case == Case::NoStores {
         return None;
@@ -208,11 +266,13 @@ pub fn lighting_view(lang: Lang, input: &FirstRunInput, case: Case) -> Option<Li
     let top = sample.first().map_or(0.0, |c| c.store_hours);
     let covers = sample.iter().map(|c| CoverLight { appid: c.id.clone(), name: c.name.clone(), hours: c.store_hours, lit: c.store_hours > 0.0, brightness: brightness(c.store_hours, top), hours_label: if c.store_hours > 0.0 { crate::format::fh(c.store_hours) } else { tr(lang, "Not started") } }).collect();
     let total = input.cards.len();
+    let progress = import_bar(lang, input, case);
     Some(LightingView {
-        title: tr(lang, "Your library is loading"),
+        title: if progress.state == ImportState::Done { tr(lang, "Your library is ready") } else { tr(lang, "Your library is loading") },
         counters: counters(lang, input, case),
         stores: input.stores.iter().filter(|s| s.state != StoreState::Idle).map(|s| store_progress(lang, s)).collect(),
         covers,
+        progress,
         shown_note: (case == Case::Huge && total > SAMPLE_COVERS).then(|| tr_with(lang, "Showing {} of {} covers", &[&thousands(lang, SAMPLE_COVERS as i64), &thousands(lang, total as i64)])),
         see_label: tr(lang, "See what's in it"),
         can_see: case != Case::Importing
@@ -384,6 +444,51 @@ mod tests {
         assert!(lighting_view(Lang::English, &i, Case::Usual).unwrap().can_see, "phone games alone are something to look at");
         i.stores[0].state = StoreState::Importing;
         assert!(!lighting_view(Lang::English, &i, Case::Usual).unwrap().can_see);
+    }
+
+    #[test]
+    fn the_import_bar_reads_then_counts_stored_covers_then_says_all_is_in() {
+        let mut i = input(lib(60), vec![steam(40), store("GOG", StoreState::Importing, 12, true), store("Epic", StoreState::Waiting, 0, true), store("itch.io", StoreState::Idle, 0, false)]);
+        let bar = import_bar(Lang::English, &i, Case::Usual);
+        assert_eq!((bar.state, bar.stored, bar.total, bar.label.as_str(), bar.percent_label), (ImportState::Reading, 0, 0, "Reading your games from Steam, GOG and Epic", None));
+        assert!(bar.label_parts.is_empty());
+        assert_eq!(import_bar(Lang::English, &input(vec![], vec![]), Case::Importing).label, "Reading your games");
+
+        i.stores[1].state = StoreState::Done;
+        i.covers_filling = true;
+        for c in i.cards.iter_mut().take(22) {
+            c.cover_stored = true;
+        }
+        let bar = import_bar(Lang::English, &i, Case::Usual);
+        assert_eq!((bar.state, bar.stored, bar.total, bar.percent_label.as_deref()), (ImportState::Covers, 22, 60, Some("36%")));
+        assert_eq!((bar.label.as_str(), bar.label_parts.as_slice()), ("Storing covers · 22 of 60", ["Storing covers · ", "22", " of 60"].map(String::from).as_slice()));
+        assert_eq!(lighting_view(Lang::English, &i, Case::Usual).unwrap().title, "Your library is loading");
+
+        i.cards.iter_mut().for_each(|c| c.cover_stored = true);
+        let bar = import_bar(Lang::English, &i, Case::Usual);
+        assert_eq!((bar.state, bar.label.as_str(), bar.percent_label.as_deref()), (ImportState::Done, "All 60 games and covers are in", Some("100%")), "every cover stored ends it even while the fill runs on");
+        assert_eq!(lighting_view(Lang::English, &i, Case::Usual).unwrap().title, "Your library is ready");
+
+        i.cards[0].cover_stored = false;
+        i.covers_filling = false;
+        let bar = import_bar(Lang::English, &i, Case::Usual);
+        assert_eq!((bar.state, bar.stored, bar.label.as_str(), bar.percent_label), (ImportState::Done, 59, "All 60 games are in", None), "a fill that stopped short never claims every cover");
+    }
+
+    #[test]
+    fn the_stored_count_is_set_apart_in_every_language() {
+        let mut i = input(lib(1250), vec![steam(1250)]);
+        i.covers_filling = true;
+        for c in i.cards.iter_mut().take(1200) {
+            c.cover_stored = true;
+        }
+        for lang in Lang::ALL {
+            let bar = import_bar(*lang, &i, Case::Usual);
+            assert_eq!(bar.label_parts.len(), 3, "{lang:?}");
+            assert_eq!(bar.label_parts.concat(), bar.label, "{lang:?}");
+            assert_eq!(bar.label_parts[1], thousands(*lang, 1200), "{lang:?}");
+            assert!(!bar.label.contains('\u{0}'), "{lang:?}");
+        }
     }
 
     #[test]

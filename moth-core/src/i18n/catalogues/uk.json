@@ -3873,5 +3873,20 @@
   "Reconnect Steam": "Підключити Steam знову",
   "Steam key": "Ключ Steam",
   "Steam needs a Web API key now.": "Тепер Steam потребує ключ Web API.",
-  "Steam stopped accepting the saved key.": "Steam більше не приймає збережений ключ."
+  "Steam stopped accepting the saved key.": "Steam більше не приймає збережений ключ.",
+  "Your library is ready": "Твоя бібліотека готова",
+  "Reading your games": "Читаємо твої ігри",
+  "Reading your games from {}": "Читаємо твої ігри з {}",
+  "Storing covers · {1} of {2}": "Зберігаємо обкладинки · {1} з {2}",
+  "Import progress": "Хід імпорту",
+  "{} game and its cover are in": "{} гра та її обкладинка на місці",
+  "{} game is in": "{} гра на місці",
+  "All {} games and covers are in|few": "Усі {} гри та обкладинки на місці",
+  "All {} games are in|few": "Усі {} гри на місці",
+  "All {} games and covers are in|many": "Усі {} ігор та обкладинки на місці",
+  "All {} games are in|many": "Усі {} ігор на місці",
+  "All {} games and covers are in|one": "{} гра та її обкладинка на місці",
+  "All {} games are in|one": "{} гра на місці",
+  "All {} games and covers are in|other": "Усі {} ігор та обкладинки на місці",
+  "All {} games are in|other": "Усі {} ігор на місці"
 }

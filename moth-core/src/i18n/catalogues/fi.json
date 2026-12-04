@@ -3532,5 +3532,16 @@
   "Reconnect Steam": "Yhdistä Steam uudelleen",
   "Steam key": "Steam-avain",
   "Steam needs a Web API key now.": "Steam vaatii nyt Web API -avaimen.",
-  "Steam stopped accepting the saved key.": "Steam lopetti tallennetun avaimen hyväksymisen."
+  "Steam stopped accepting the saved key.": "Steam lopetti tallennetun avaimen hyväksymisen.",
+  "Your library is ready": "Kirjastosi on valmis",
+  "Reading your games": "Luetaan pelejäsi",
+  "Reading your games from {}": "Luetaan pelejäsi: {}",
+  "Storing covers · {1} of {2}": "Tallennetaan kansikuvia · {1}/{2}",
+  "Import progress": "Tuonnin edistyminen",
+  "{} game and its cover are in": "{} peli ja sen kansikuva ovat valmiina",
+  "{} game is in": "{} peli on valmiina",
+  "All {} games and covers are in|one": "{} peli ja sen kansikuva ovat valmiina",
+  "All {} games are in|one": "{} peli on valmiina",
+  "All {} games and covers are in|other": "Kaikki {} peliä ja kansikuvat ovat valmiina",
+  "All {} games are in|other": "Kaikki {} peliä ovat valmiina"
 }

@@ -3741,5 +3741,18 @@
   "Reconnect Steam": "Atkārtoti pieslēgt Steam",
   "Steam key": "Steam atslēga",
   "Steam needs a Web API key now.": "Steam tagad vajag Web API atslēgu.",
-  "Steam stopped accepting the saved key.": "Steam vairs nepieņem saglabāto atslēgu."
+  "Steam stopped accepting the saved key.": "Steam vairs nepieņem saglabāto atslēgu.",
+  "Your library is ready": "Tava bibliotēka ir gatava",
+  "Reading your games": "Nolasām tavas spēles",
+  "Reading your games from {}": "Nolasām tavas spēles no {}",
+  "Storing covers · {1} of {2}": "Saglabājam vākus · {1} no {2}",
+  "Import progress": "Importēšanas gaita",
+  "{} game and its cover are in": "{} spēle un tās vāks ir klāt",
+  "{} game is in": "{} spēle ir klāt",
+  "All {} games and covers are in|one": "{} spēle un tās vāks ir klāt",
+  "All {} games are in|one": "{} spēle ir klāt",
+  "All {} games and covers are in|other": "Visas {} spēles un vāki ir klāt",
+  "All {} games are in|other": "Visas {} spēles ir klāt",
+  "All {} games and covers are in|zero": "Visas {} spēles un vāki ir klāt",
+  "All {} games are in|zero": "Visas {} spēles ir klāt"
 }

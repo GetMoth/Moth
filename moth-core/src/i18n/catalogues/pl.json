@@ -3873,5 +3873,20 @@
   "Reconnect Steam": "Połącz Steam ponownie",
   "Steam key": "Klucz Steam",
   "Steam needs a Web API key now.": "Steam wymaga teraz klucza Web API.",
-  "Steam stopped accepting the saved key.": "Steam przestał przyjmować zapisany klucz."
+  "Steam stopped accepting the saved key.": "Steam przestał przyjmować zapisany klucz.",
+  "Your library is ready": "Twoja biblioteka jest gotowa",
+  "Reading your games": "Wczytywanie twoich gier",
+  "Reading your games from {}": "Wczytywanie twoich gier z: {}",
+  "Storing covers · {1} of {2}": "Zapisywanie okładek · {1} z {2}",
+  "Import progress": "Postęp importu",
+  "{} game and its cover are in": "{} gra i jej okładka są już tutaj",
+  "{} game is in": "{} gra jest już tutaj",
+  "All {} games and covers are in|few": "Wszystkie gry ({}) i okładki są już tutaj",
+  "All {} games are in|few": "Wszystkie gry ({}) są już tutaj",
+  "All {} games and covers are in|many": "Wszystkie gry ({}) i okładki są już tutaj",
+  "All {} games are in|many": "Wszystkie gry ({}) są już tutaj",
+  "All {} games and covers are in|one": "{} gra i jej okładka są już tutaj",
+  "All {} games are in|one": "{} gra jest już tutaj",
+  "All {} games and covers are in|other": "Wszystkie gry ({}) i okładki są już tutaj",
+  "All {} games are in|other": "Wszystkie gry ({}) są już tutaj"
 }

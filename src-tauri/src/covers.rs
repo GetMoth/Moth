@@ -28,6 +28,8 @@ pub(crate) const SGDB_PACE: Duration = Duration::from_millis(400);
 const GIVE_UP_AFTER_TRANSIENT: usize = 3;
 const STALE_TRY_SECS: u64 = 3600;
 const LOOKUP_RECHECK: Duration = Duration::from_secs(2);
+/// How often a running fill tells the webview it stored more covers, so first run's bar and wall fill as they arrive.
+const PROGRESS_EVERY: Duration = Duration::from_millis(1500);
 
 /// One game the cache may fetch art for.
 #[derive(Debug, Clone, PartialEq)]
@@ -195,6 +197,7 @@ struct Ctx<'a> {
     endpoints: &'a Endpoints,
     options: FillOptions,
     stop: &'a (dyn Fn() -> bool + Sync),
+    stored: &'a (dyn Fn() + Sync),
     /// The pictures the store connectors named, by appid (`connector_art`).
     connector_urls: &'a HashMap<String, String>,
 }
@@ -254,6 +257,9 @@ fn work(ctx: &Ctx, queue: &Mutex<Queue>, pace: Duration, miss: MissKind, fetch: 
         let Some(key) = key_of(&appid) else { continue };
         let outcome = fetch(ctx, &appid, &name, &key);
         record(queue, &outcome);
+        if outcome == Outcome::Stored {
+            (ctx.stored)();
+        }
         if (ctx.stop)() {
             return;
         }
@@ -290,17 +296,19 @@ fn make_plan_with(art_dir: &Path, games: &[ArtGame], now: SystemTime, options: F
 /// have run, so it sees the covers they stored and does not wait on a SteamGridDB phase that gave up;
 /// games whose store job just ran wait for the next run.
 pub fn fill(art_dir: &Path, games: &[ArtGame], fetcher: &dyn Fetcher, endpoints: &Endpoints, now: SystemTime, options: FillOptions, stop: &(dyn Fn() -> bool + Sync)) -> FillSummary {
-    fill_with(art_dir, games, fetcher, endpoints, now, options, Stops { stop, lookup_off: &|| false })
+    fill_with(art_dir, games, fetcher, endpoints, now, options, Stops { stop, lookup_off: &|| false, stored: &|| () })
 }
 
 struct Stops<'a> {
     stop: &'a (dyn Fn() -> bool + Sync),
     lookup_off: &'a (dyn Fn() -> bool + Sync),
+    /// Called after each cover stored.
+    stored: &'a (dyn Fn() + Sync),
 }
 
 /// `fill`, where `lookup_off` also ends the SteamGridDB and Lutris phases.
 fn fill_with(art_dir: &Path, games: &[ArtGame], fetcher: &dyn Fetcher, endpoints: &Endpoints, now: SystemTime, options: FillOptions, stops: Stops) -> FillSummary {
-    let Stops { stop, lookup_off } = stops;
+    let Stops { stop, lookup_off, stored } = stops;
     if stop() || std::fs::create_dir_all(art_dir).is_err() {
         return FillSummary::default();
     }
@@ -311,7 +319,7 @@ fn fill_with(art_dir: &Path, games: &[ArtGame], fetcher: &dyn Fetcher, endpoints
     let planned = make_plan_with(art_dir, games, now, options, (false, false), &connector_urls);
     let name_of: HashMap<&str, &str> = games.iter().map(|g| (g.appid.as_str(), g.name.as_str())).collect();
     let jobs = |ids: &[String]| ids.iter().map(|a| (a.clone(), name_of.get(a.as_str()).copied().unwrap_or_default().to_string())).collect::<Vec<_>>();
-    let ctx = Ctx { art_dir, fetcher, endpoints, options, stop, connector_urls: &connector_urls };
+    let ctx = Ctx { art_dir, fetcher, endpoints, options, stop, stored, connector_urls: &connector_urls };
     let store = run_queue(&ctx, jobs(&planned.store), WORKERS, options.store_pace, MissKind::Store, &|c, appid, _name, key| fetch_store(c, appid, key));
     let names_stop = || stop() || lookup_off();
     let names = Ctx { stop: &names_stop, ..ctx };
@@ -385,6 +393,23 @@ fn fill_key(lookup: bool, paused: bool, load: impl FnOnce() -> Option<String>) -
 
 static FILLING: AtomicBool = AtomicBool::new(false);
 static FILL_AGAIN: AtomicBool = AtomicBool::new(false);
+static ACTIVE: AtomicBool = AtomicBool::new(false);
+
+/// A fill is asked for or running: first run's import bar says covers are still being stored.
+pub fn filling() -> bool {
+    ACTIVE.load(Ordering::SeqCst)
+}
+
+/// Held for one `fill_once`; the last fill (none asked for since) ends the active state as it drops.
+struct ActiveFill;
+
+impl Drop for ActiveFill {
+    fn drop(&mut self) {
+        if !FILL_AGAIN.load(Ordering::SeqCst) {
+            ACTIVE.store(false, Ordering::SeqCst);
+        }
+    }
+}
 
 struct FillGuard;
 
@@ -438,6 +463,7 @@ fn lookup_watch(every: Duration, read: impl Fn() -> bool) -> impl Fn() -> bool {
 }
 
 fn fill_once(app: &tauri::AppHandle, work: &crate::tasks::Work) {
+    let active = ActiveFill;
     if work.cancelled() {
         return;
     }
@@ -458,18 +484,27 @@ fn fill_once(app: &tauri::AppHandle, work: &crate::tasks::Work) {
     drop(conn);
     let lookup_off = lookup_watch(LOOKUP_RECHECK, || crate::db::open(db_path).is_ok_and(|c| lookup_allowed(&c)));
     let cut_short = || work.cancelled();
-    let summary = fill_with(art_dir, &games, &HttpFetcher::new().with_sgdb_key(sgdb_key), &Endpoints::default(), SystemTime::now(), options, Stops { stop: &cut_short, lookup_off: &lookup_off });
+    let last_told = Mutex::new(std::time::Instant::now());
+    let stored = || {
+        let Ok(mut at) = last_told.lock() else { return };
+        if at.elapsed() >= PROGRESS_EVERY {
+            *at = std::time::Instant::now();
+            tauri::Emitter::emit(app, crate::events::COVERS_CHANGED, ()).ok();
+        }
+    };
+    let summary = fill_with(art_dir, &games, &HttpFetcher::new().with_sgdb_key(sgdb_key), &Endpoints::default(), SystemTime::now(), options, Stops { stop: &cut_short, lookup_off: &lookup_off, stored: &stored });
     log::info!("cover cache: {summary:?}");
+    drop(active);
     crate::phone_games::refresh_icons(app);
-    if summary.stored > 0 {
-        use tauri::Emitter;
-        app.emit(crate::events::COVERS_CHANGED, ()).ok();
+    if summary.planned > 0 {
+        tauri::Emitter::emit(app, crate::events::COVERS_CHANGED, ()).ok();
     }
 }
 
 /// Runs a fill on its own thread and tells the webview if any cover changed. Returns at once; a fill already running runs once more.
 pub fn spawn_fill(app: tauri::AppHandle) {
     let Some(tasks) = crate::tasks::Tasks::of(&app) else { return };
+    ACTIVE.store(true, Ordering::SeqCst);
     FILL_AGAIN.store(true, Ordering::SeqCst);
     launch(&tasks, std::sync::Arc::new(move |work| fill_once(&app, work)));
 }
@@ -596,6 +631,17 @@ mod tests {
         let undo = crate::test_support::body_of(include_str!("commands/tonight.rs"), "pub fn undo_change_now(");
         let (applied, spawned) = (undo.find("apply_retryable").expect("undo applies the entry"), undo.find("spawn_fill(").expect("undoing the switch back on asks for a fill"));
         assert!(applied < spawned && undo.contains("restores_lookup()"));
+    }
+
+    #[test]
+    fn the_active_state_starts_when_a_fill_is_asked_for_and_ends_before_the_last_word() {
+        let src = include_str!("covers.rs");
+        let spawn = crate::test_support::body_of(src, "pub fn spawn_fill(");
+        assert!(spawn.find("ACTIVE.store(true").unwrap() < spawn.find("launch(").unwrap(), "a fill reads as active from the moment it is asked for");
+        let once = crate::test_support::body_of(src, "fn fill_once(");
+        assert!(once.find("drop(active)").unwrap() < once.find("COVERS_CHANGED, ()).ok();\n    }").unwrap(), "the last word to the webview comes after the active state ended");
+        let ending = crate::test_support::body_of(src, "fn drop(&mut self) {\n        if !FILL_AGAIN");
+        assert!(ending.contains("ACTIVE.store(false"), "a fill asked for meanwhile keeps it active");
     }
 
     #[test]
@@ -1070,8 +1116,13 @@ mod tests {
         let routed = Routed { steam_calls: AtomicUsize::new(0), steam: steam_ok, net: HttpFetcher::for_stub(&stub.base).with_sgdb_key(Some("k".into())) };
         let asked = AtomicUsize::new(0);
         let lookup_off = || asked.fetch_add(1, Ordering::SeqCst) >= 1;
-        let summary = fill_with(&dir, &games, &routed, &Endpoints::for_stub(&stub.base), SystemTime::now(), sgdb_options(), Stops { stop: &|| false, lookup_off: &lookup_off });
+        let told = AtomicUsize::new(0);
+        let stored = || {
+            told.fetch_add(1, Ordering::SeqCst);
+        };
+        let summary = fill_with(&dir, &games, &routed, &Endpoints::for_stub(&stub.base), SystemTime::now(), sgdb_options(), Stops { stop: &|| false, lookup_off: &lookup_off, stored: &stored });
         assert_eq!(summary.stored, 1);
+        assert_eq!(told.load(Ordering::SeqCst), 1, "each stored cover is reported as it lands");
         assert!(current_kind(&ArtIndex::scan(&dir), "10").is_some(), "the store cover is still stored");
         assert_eq!(stub.count("/api/v2/"), 1, "the SteamGridDB phase ended after its first request");
         assert_eq!(stub.count("/api/games"), 0, "Lutris was never asked");

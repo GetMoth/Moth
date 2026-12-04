@@ -3804,5 +3804,20 @@
   "Reconnect Steam": "Znovu připojit Steam",
   "Steam key": "Klíč Steam",
   "Steam needs a Web API key now.": "Steam teď vyžaduje klíč Web API.",
-  "Steam stopped accepting the saved key.": "Steam přestal přijímat uložený klíč."
+  "Steam stopped accepting the saved key.": "Steam přestal přijímat uložený klíč.",
+  "Your library is ready": "Tvoje knihovna je připravená",
+  "Reading your games": "Načítám tvoje hry",
+  "Reading your games from {}": "Načítám tvoje hry ({})",
+  "Storing covers · {1} of {2}": "Ukládám obaly · {1} z {2}",
+  "Import progress": "Průběh importu",
+  "{} game and its cover are in": "{} hra i s obalem je tady",
+  "{} game is in": "{} hra je tady",
+  "All {} games and covers are in|few": "Všechny {} hry i s obaly jsou tady",
+  "All {} games are in|few": "Všechny {} hry jsou tady",
+  "All {} games and covers are in|many": "Všech {} her i s obaly je tady",
+  "All {} games are in|many": "Všech {} her je tady",
+  "All {} games and covers are in|one": "{} hra i s obalem je tady",
+  "All {} games are in|one": "{} hra je tady",
+  "All {} games and covers are in|other": "Všech {} her i s obaly je tady",
+  "All {} games are in|other": "Všech {} her je tady"
 }

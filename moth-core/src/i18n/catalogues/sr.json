@@ -3873,5 +3873,20 @@
   "Reconnect Steam": "Ponovo poveži Steam",
   "Steam key": "Steam ključ",
   "Steam needs a Web API key now.": "Steam sada traži Web API ključ.",
-  "Steam stopped accepting the saved key.": "Steam više ne prihvata sačuvani ključ."
+  "Steam stopped accepting the saved key.": "Steam više ne prihvata sačuvani ključ.",
+  "Your library is ready": "Tvoja biblioteka je spremna",
+  "Reading your games": "Čitamo tvoje igre",
+  "Reading your games from {}": "Čitamo tvoje igre iz {}",
+  "Storing covers · {1} of {2}": "Čuvamo omote · {1} od {2}",
+  "Import progress": "Tok uvoza",
+  "{} game and its cover are in": "{} igra i njen omot su tu",
+  "{} game is in": "{} igra je tu",
+  "All {} games and covers are in|few": "Sve {} igre i omoti su tu",
+  "All {} games are in|few": "Sve {} igre su tu",
+  "All {} games and covers are in|many": "Svih {} igara i omota je tu",
+  "All {} games are in|many": "Svih {} igara je tu",
+  "All {} games and covers are in|one": "{} igra i njen omot su tu",
+  "All {} games are in|one": "{} igra je tu",
+  "All {} games and covers are in|other": "Svih {} igara i omota je tu",
+  "All {} games are in|other": "Svih {} igara je tu"
 }

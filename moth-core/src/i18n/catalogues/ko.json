@@ -3473,5 +3473,14 @@
   "Reconnect Steam": "Steam 다시 연결",
   "Steam key": "Steam 키",
   "Steam needs a Web API key now.": "이제 Steam에 Web API 키가 필요합니다.",
-  "Steam stopped accepting the saved key.": "Steam이 저장된 키를 더 이상 받아 주지 않습니다."
+  "Steam stopped accepting the saved key.": "Steam이 저장된 키를 더 이상 받아 주지 않습니다.",
+  "Your library is ready": "라이브러리가 준비됐어요",
+  "Reading your games": "게임을 읽는 중이에요",
+  "Reading your games from {}": "{}에서 게임을 읽는 중이에요",
+  "Storing covers · {1} of {2}": "커버 저장 중 · {2}개 중 {1}개",
+  "Import progress": "가져오기 진행 상황",
+  "{} game and its cover are in": "게임 {}개와 커버가 들어왔어요",
+  "{} game is in": "게임 {}개가 들어왔어요",
+  "All {} games and covers are in|other": "게임 {}개와 커버가 모두 들어왔어요",
+  "All {} games are in|other": "게임 {}개가 모두 들어왔어요"
 }

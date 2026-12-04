@@ -112,6 +112,7 @@ struct Loaded {
     connections: crate::settings::Connections,
     states: HashMap<String, StoreSync>,
     counts: HashMap<&'static str, u32>,
+    art: crate::cover_files::ArtIndex,
 }
 
 impl Loaded {
@@ -123,7 +124,7 @@ impl Loaded {
         for card in world.cards.iter().filter(|c| counts_as_owned(c)) {
             *counts.entry(Store::of(&card.appid).id()).or_default() += 1;
         }
-        Ok(Loaded { world, connections, states, counts })
+        Ok(Loaded { world, connections, states, counts, art: crate::cover_files::ArtIndex::scan(&data_dir.join("art")) })
     }
 }
 
@@ -159,7 +160,7 @@ fn install_dates(conn: &Connection) -> Result<HashMap<String, NaiveDate>> {
 
 /// One entry per game across its copies: merged identities count once, with the number of copies
 /// kept. Not-games, wishlist entries and hidden games are left out; finished, dropped, endless and set-aside games stay in but are marked `settled`, so they count but are never picked.
-fn card_ins(world: &World, installs: &HashMap<String, NaiveDate>) -> Vec<CardIn> {
+fn card_ins(world: &World, installs: &HashMap<String, NaiveDate>, art: &crate::cover_files::ArtIndex) -> Vec<CardIn> {
     world
         .groups
         .iter()
@@ -188,6 +189,7 @@ fn card_ins(world: &World, installs: &HashMap<String, NaiveDate>) -> Vec<CardIn>
                 target_hours: primary.target_hours.or(primary.hltb_main),
                 copies: members.len() as u32,
                 settled,
+                cover_stored: members.iter().any(|c| crate::cover_files::key_of(&c.appid).is_some_and(|k| art.best(&k).is_some())),
             })
         })
         .collect()
@@ -221,11 +223,12 @@ fn input_from(conn: &Connection, loaded: &Loaded, running: Option<&str>) -> Resu
     let row = first_run_state::load(conn, &user)?;
     let stored = row.as_ref().is_some_and(|r| r.hours_set) || crate::set_events::prefs_chosen(conn)?;
     let hours_per_week = if stored { world.prefs.hours_per_week } else { f64::from(first_run::DEFAULT_HOURS) };
-    let cards = card_ins(world, &install_dates(conn)?);
+    let cards = card_ins(world, &install_dates(conn)?, &loaded.art);
     let genre_hours = taste_hours(world, &cards);
     Ok(FirstRunInput {
         stores: store_ins(loaded, running),
         lengths_pending: running.is_some(),
+        covers_filling: crate::covers::filling(),
         hours_per_week,
         week_start: world.prefs.week_start.clone(),
         today: world.today(),

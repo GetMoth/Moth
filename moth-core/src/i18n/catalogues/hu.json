@@ -3535,5 +3535,16 @@
   "Reconnect Steam": "Steam újracsatlakoztatása",
   "Steam key": "Steam-kulcs",
   "Steam needs a Web API key now.": "A Steamnek mostantól Web API-kulcs kell.",
-  "Steam stopped accepting the saved key.": "A Steam már nem fogadja el a mentett kulcsot."
+  "Steam stopped accepting the saved key.": "A Steam már nem fogadja el a mentett kulcsot.",
+  "Your library is ready": "A könyvtárad kész",
+  "Reading your games": "Játékaid beolvasása",
+  "Reading your games from {}": "Játékaid beolvasása innen: {}",
+  "Storing covers · {1} of {2}": "Borítók mentése · {1} / {2}",
+  "Import progress": "Importálás állapota",
+  "{} game and its cover are in": "{} játék és borítója megvan",
+  "{} game is in": "{} játék megvan",
+  "All {} games and covers are in|one": "{} játék és borítója megvan",
+  "All {} games are in|one": "{} játék megvan",
+  "All {} games and covers are in|other": "Mind a(z) {} játék és borító megvan",
+  "All {} games are in|other": "Mind a(z) {} játék megvan"
 }

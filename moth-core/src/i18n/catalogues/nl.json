@@ -3535,5 +3535,16 @@
   "Reconnect Steam": "Steam opnieuw koppelen",
   "Steam key": "Steam-sleutel",
   "Steam needs a Web API key now.": "Steam heeft nu een Web API-sleutel nodig.",
-  "Steam stopped accepting the saved key.": "Steam accepteert de opgeslagen sleutel niet meer."
+  "Steam stopped accepting the saved key.": "Steam accepteert de opgeslagen sleutel niet meer.",
+  "Your library is ready": "Je bibliotheek is klaar",
+  "Reading your games": "Je games worden gelezen",
+  "Reading your games from {}": "Je games worden gelezen uit {}",
+  "Storing covers · {1} of {2}": "Covers opslaan · {1} van {2}",
+  "Import progress": "Importvoortgang",
+  "{} game and its cover are in": "{} game en de cover zijn binnen",
+  "{} game is in": "{} game is binnen",
+  "All {} games and covers are in|one": "{} game en de cover zijn binnen",
+  "All {} games are in|one": "{} game is binnen",
+  "All {} games and covers are in|other": "Alle {} games en covers zijn binnen",
+  "All {} games are in|other": "Alle {} games zijn binnen"
 }

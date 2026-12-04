@@ -3596,5 +3596,18 @@
   "Reconnect Steam": "חבר מחדש את Steam",
   "Steam key": "מפתח Steam",
   "Steam needs a Web API key now.": "Steam דורש עכשיו מפתח Web API.",
-  "Steam stopped accepting the saved key.": "Steam הפסיק לקבל את המפתח השמור."
+  "Steam stopped accepting the saved key.": "Steam הפסיק לקבל את המפתח השמור.",
+  "Your library is ready": "הספרייה שלך מוכנה",
+  "Reading your games": "קוראים את המשחקים שלך",
+  "Reading your games from {}": "קוראים את המשחקים שלך מ-{}",
+  "Storing covers · {1} of {2}": "שומרים עטיפות · {1} מתוך {2}",
+  "Import progress": "התקדמות הייבוא",
+  "{} game and its cover are in": "משחק {} והעטיפה שלו כאן",
+  "{} game is in": "משחק {} כאן",
+  "All {} games and covers are in|one": "משחק {} והעטיפה שלו כאן",
+  "All {} games are in|one": "משחק {} כאן",
+  "All {} games and covers are in|other": "כל {} המשחקים והעטיפות כאן",
+  "All {} games are in|other": "כל {} המשחקים כאן",
+  "All {} games and covers are in|two": "כל {} המשחקים והעטיפות כאן",
+  "All {} games are in|two": "כל {} המשחקים כאן"
 }

@@ -3873,5 +3873,20 @@
   "Reconnect Steam": "Подключить Steam заново",
   "Steam key": "Ключ Steam",
   "Steam needs a Web API key now.": "Теперь Steam требует ключ Web API.",
-  "Steam stopped accepting the saved key.": "Steam больше не принимает сохранённый ключ."
+  "Steam stopped accepting the saved key.": "Steam больше не принимает сохранённый ключ.",
+  "Your library is ready": "Твоя библиотека готова",
+  "Reading your games": "Читаем твои игры",
+  "Reading your games from {}": "Читаем твои игры из {}",
+  "Storing covers · {1} of {2}": "Сохраняем обложки · {1} из {2}",
+  "Import progress": "Ход импорта",
+  "{} game and its cover are in": "{} игра и её обложка на месте",
+  "{} game is in": "{} игра на месте",
+  "All {} games and covers are in|few": "Все {} игры и обложки на месте",
+  "All {} games are in|few": "Все {} игры на месте",
+  "All {} games and covers are in|many": "Все {} игр и обложки на месте",
+  "All {} games are in|many": "Все {} игр на месте",
+  "All {} games and covers are in|one": "{} игра и её обложка на месте",
+  "All {} games are in|one": "{} игра на месте",
+  "All {} games and covers are in|other": "Все {} игр и обложки на месте",
+  "All {} games are in|other": "Все {} игр на месте"
 }

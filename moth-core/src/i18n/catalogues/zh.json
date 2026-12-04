@@ -3473,5 +3473,14 @@
   "Reconnect Steam": "重新连接 Steam",
   "Steam key": "Steam 密钥",
   "Steam needs a Web API key now.": "Steam 现在需要 Web API 密钥。",
-  "Steam stopped accepting the saved key.": "Steam 不再接受已保存的密钥。"
+  "Steam stopped accepting the saved key.": "Steam 不再接受已保存的密钥。",
+  "Your library is ready": "你的游戏库已就绪",
+  "Reading your games": "正在读取你的游戏",
+  "Reading your games from {}": "正在从{}读取你的游戏",
+  "Storing covers · {1} of {2}": "正在保存封面 · {1}/{2}",
+  "Import progress": "导入进度",
+  "{} game and its cover are in": "{}款游戏和封面都已就绪",
+  "{} game is in": "{}款游戏已就绪",
+  "All {} games and covers are in|other": "全部{}款游戏和封面都已就绪",
+  "All {} games are in|other": "全部{}款游戏已就绪"
 }
