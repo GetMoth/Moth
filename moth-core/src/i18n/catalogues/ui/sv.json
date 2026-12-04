@@ -1080,5 +1080,7 @@
  "⌘K command palette": "⌘K kommandopalett",
  "Game lengths": "Speltider",
  "Drag to move. Drag the panel's right or bottom edge to resize.": "Dra för att flytta. Dra panelens högra eller nedre kant för att ändra storlek.",
- "Move {}: drag or use arrow keys. Shift and an arrow key resizes.": "Flytta {}: dra eller använd piltangenterna. Skift och en piltangent ändrar storleken."
+ "Move {}: drag or use arrow keys. Shift and an arrow key resizes.": "Flytta {}: dra eller använd piltangenterna. Skift och en piltangent ändrar storleken.",
+ "Move {}: drag or use arrow keys.": "Flytta {}: dra eller använd piltangenterna.",
+ "Drag to move.": "Dra för att flytta."
 }

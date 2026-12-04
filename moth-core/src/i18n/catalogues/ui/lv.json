@@ -1110,5 +1110,7 @@
  "⌘K command palette": "⌘K komandu palete",
  "Game lengths": "Spēļu garumi",
  "Drag to move. Drag the panel's right or bottom edge to resize.": "Velc, lai pārvietotu. Velc paneļa labo vai apakšējo malu, lai mainītu izmēru.",
- "Move {}: drag or use arrow keys. Shift and an arrow key resizes.": "Pārvietot {}: velc vai izmanto bulttaustiņus. Shift un bulttaustiņš maina izmēru."
+ "Move {}: drag or use arrow keys. Shift and an arrow key resizes.": "Pārvietot {}: velc vai izmanto bulttaustiņus. Shift un bulttaustiņš maina izmēru.",
+ "Move {}: drag or use arrow keys.": "Pārvietot {}: velc vai izmanto bulttaustiņus.",
+ "Drag to move.": "Velc, lai pārvietotu."
 }

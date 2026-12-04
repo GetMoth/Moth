@@ -1095,5 +1095,7 @@
  "⌘K command palette": "⌘K palette de commandes",
  "Game lengths": "Durées de jeu",
  "Drag to move. Drag the panel's right or bottom edge to resize.": "Fais glisser pour déplacer. Tire le bord droit ou inférieur du panneau pour le redimensionner.",
- "Move {}: drag or use arrow keys. Shift and an arrow key resizes.": "Déplacer {} : fais glisser ou utilise les flèches. Maj et une flèche changent la taille."
+ "Move {}: drag or use arrow keys. Shift and an arrow key resizes.": "Déplacer {} : fais glisser ou utilise les flèches. Maj et une flèche changent la taille.",
+ "Move {}: drag or use arrow keys.": "Déplacer {} : glisse ou utilise les flèches.",
+ "Drag to move.": "Glisse pour déplacer."
 }

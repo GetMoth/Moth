@@ -1090,5 +1090,7 @@
  "⌘K command palette": "⌘K parancspaletta",
  "Game lengths": "Játékhosszok",
  "Drag to move. Drag the panel's right or bottom edge to resize.": "Húzással mozgathatod. A panel jobb vagy alsó szélének húzásával átméretezheted.",
- "Move {}: drag or use arrow keys. Shift and an arrow key resizes.": "{} mozgatása: húzd, vagy használd a nyílbillentyűket. A Shift és egy nyíl a méretét módosítja."
+ "Move {}: drag or use arrow keys. Shift and an arrow key resizes.": "{} mozgatása: húzd, vagy használd a nyílbillentyűket. A Shift és egy nyíl a méretét módosítja.",
+ "Move {}: drag or use arrow keys.": "{} áthelyezése: húzd, vagy használd a nyílbillentyűket.",
+ "Drag to move.": "Húzd az áthelyezéshez."
 }

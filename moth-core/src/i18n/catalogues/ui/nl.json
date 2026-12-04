@@ -1080,5 +1080,7 @@
  "⌘K command palette": "⌘K-opdrachtenpalet",
  "Game lengths": "Speellengtes",
  "Drag to move. Drag the panel's right or bottom edge to resize.": "Sleep om te verplaatsen. Sleep de rechter- of onderrand van het paneel om het formaat te wijzigen.",
- "Move {}: drag or use arrow keys. Shift and an arrow key resizes.": "{} verplaatsen: sleep of gebruik de pijltjestoetsen. Shift en een pijltjestoets wijzigen de grootte."
+ "Move {}: drag or use arrow keys. Shift and an arrow key resizes.": "{} verplaatsen: sleep of gebruik de pijltjestoetsen. Shift en een pijltjestoets wijzigen de grootte.",
+ "Move {}: drag or use arrow keys.": "{} verplaatsen: sleep of gebruik de pijltjestoetsen.",
+ "Drag to move.": "Sleep om te verplaatsen."
 }

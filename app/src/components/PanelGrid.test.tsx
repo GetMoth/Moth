@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { PanelCut } from "./PanelParts";
+import { PanelCut, PanelGrip } from "./PanelParts";
 import { PanelGrid } from "./PanelGrid";
 import { usePanel } from "./panelContext";
 import { LayoutContext } from "../shell/layoutContext";
@@ -13,6 +13,15 @@ function Box({ id }: { id: string }) {
     <section {...p?.props}>
       <button onClick={p?.toggle}>{id}</button>
       <button aria-label={`move ${id}`} {...p?.handle} />
+    </section>
+  );
+}
+
+function GripBox({ id }: { id: string }) {
+  const p = usePanel(id, "m");
+  return (
+    <section {...p?.props}>
+      <PanelGrip panel={p} title={id} />
     </section>
   );
 }
@@ -385,11 +394,14 @@ describe("PanelGrid", () => {
     width.mockRestore();
   });
 
-  it("on the TV and Steam Deck the edges and Shift+Arrow do not resize", () => {
+  it.each([
+    ["the TV", true, false],
+    ["a Steam Deck in the desktop screen mode", false, true],
+  ])("on %s the edges and Shift+Arrow do not resize", (_, tv, deck) => {
     const width = vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(1400);
     const rects = mockRects();
     render(
-      <DisplayContext.Provider value={{ mode: "auto", setMode: () => {}, tv: true, deck: true }}>
+      <DisplayContext.Provider value={{ mode: "auto", setMode: () => {}, tv, deck }}>
         <PanelGrid tab="t">
           <Box id="a" />
           <Box id="b" />
@@ -408,6 +420,61 @@ describe("PanelGrid", () => {
     expect(localStorage.getItem("moth-v24-panels")).toBeNull();
     rects.mockRestore();
     width.mockRestore();
+  });
+
+  it("in a right-to-left layout the panel's left edge resizes it, the guide sits under the panel and Shift+Left widens it", () => {
+    const width = vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(1400);
+    const box = (left: number, w: number) => ({ left, top: 0, width: w, height: 300, right: left + w, bottom: 300, x: left, y: 0, toJSON: () => ({}) }) as DOMRect;
+    const rects = vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+      const id = (this as HTMLElement).dataset?.panel;
+      return id === "a" ? box(708, 692) : id === "b" ? box(0, 692) : box(0, 1400);
+    });
+    render(
+      <div dir="rtl">
+        <PanelGrid tab="t">
+          <Box id="a" />
+          <Box id="b" />
+        </PanelGrid>
+      </div>,
+    );
+    const grid = document.querySelector(".pg") as HTMLElement;
+    grid.setPointerCapture = () => undefined;
+    fireEvent.pointerMove(el("a"), { clientX: 1396, clientY: 150, buttons: 0 });
+    expect(grid.style.cursor).toBe("");
+    fireEvent.pointerMove(el("a"), { clientX: 712, clientY: 150, buttons: 0 });
+    expect(grid.style.cursor).toBe("col-resize");
+    fireEvent.pointerDown(el("a"), { pointerId: 1, button: 0, clientX: 712, clientY: 150 });
+    const snap = grid.querySelector<HTMLElement>(".pn-snap")!;
+    expect(snap.style.left).toBe("");
+    expect(snap.style.right).toBe("0px");
+    fireEvent.pointerMove(grid, { pointerId: 1, clientX: 940, clientY: 150 });
+    fireEvent.pointerUp(grid, { pointerId: 1, clientX: 940, clientY: 150 });
+    expect(["a", "b"].map(fill)).toEqual(["4", "8"]);
+    fireEvent.keyDown(screen.getByLabelText("move a"), { key: "ArrowLeft", shiftKey: true });
+    expect(["a", "b"].map(fill)).toEqual(["5", "7"]);
+    fireEvent.keyDown(screen.getByLabelText("move a"), { key: "ArrowRight", shiftKey: true });
+    expect(["a", "b"].map(fill)).toEqual(["4", "8"]);
+    rects.mockRestore();
+    width.mockRestore();
+  });
+
+  it("the grip names resizing only where a panel can be resized", () => {
+    const desktop = render(
+      <PanelGrid tab="t">
+        <GripBox id="Week" />
+      </PanelGrid>,
+    );
+    const grip = screen.getByRole("button", { name: "Move Week: drag or use arrow keys. Shift and an arrow key resizes." });
+    expect(grip).toHaveAttribute("title", "Drag to move. Drag the panel's right or bottom edge to resize.");
+    desktop.unmount();
+    render(
+      <DisplayContext.Provider value={{ mode: "auto", setMode: () => {}, tv: false, deck: true }}>
+        <PanelGrid tab="t">
+          <GripBox id="Week" />
+        </PanelGrid>
+      </DisplayContext.Provider>,
+    );
+    expect(screen.getByRole("button", { name: "Move Week: drag or use arrow keys." })).toHaveAttribute("title", "Drag to move.");
   });
 
   it("no resize ever leaves a hole: every row adds up to twelve columns", () => {

@@ -16,6 +16,8 @@ export type Grid = {
   grab: (id: string, e: PointerEvent<HTMLElement>) => void;
   nudge: (id: string, e: KeyboardEvent<HTMLElement>) => void;
   big: (id: string) => boolean;
+  /** The desktop layout: edges and Shift+Arrow resize. Phone, TV and Steam Deck only move panels. */
+  sizable: boolean;
 };
 
 export const GridContext = createContext<Grid | null>(null);
@@ -31,6 +33,7 @@ export type PanelFrame = {
   /** Open, or made big enough by hand to show the same detail. */
   more: boolean;
   toggle: () => void;
+  sizable: boolean;
   handle: {
     onPointerDown: (e: PointerEvent<HTMLElement>) => void;
     onKeyDown: (e: KeyboardEvent<HTMLElement>) => void;
@@ -58,6 +61,7 @@ export function usePanel(id: string, fallback: PanelSize): PanelFrame | null {
     toggle: () => {
       if (!phone) g.toggle(id);
     },
+    sizable: g.sizable,
     handle: {
       onPointerDown: (e) => g.grab(id, e),
       onKeyDown: (e) => g.nudge(id, e),

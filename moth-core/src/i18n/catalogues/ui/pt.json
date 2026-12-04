@@ -1095,5 +1095,7 @@
  "⌘K command palette": "⌘K paleta de comandos",
  "Game lengths": "Durações dos jogos",
  "Drag to move. Drag the panel's right or bottom edge to resize.": "Arraste para mover. Arraste a borda direita ou inferior do painel para redimensionar.",
- "Move {}: drag or use arrow keys. Shift and an arrow key resizes.": "Mover {}: arraste ou use as setas. Shift e uma seta mudam o tamanho."
+ "Move {}: drag or use arrow keys. Shift and an arrow key resizes.": "Mover {}: arraste ou use as setas. Shift e uma seta mudam o tamanho.",
+ "Move {}: drag or use arrow keys.": "Mover {}: arraste ou use as setas.",
+ "Drag to move.": "Arraste para mover."
 }

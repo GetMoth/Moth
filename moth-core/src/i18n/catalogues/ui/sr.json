@@ -1115,5 +1115,7 @@
  "⌘K command palette": "⌘K paleta komandi",
  "Game lengths": "Trajanja igara",
  "Drag to move. Drag the panel's right or bottom edge to resize.": "Prevuci da pomeriš. Prevuci desnu ili donju ivicu panela da promeniš veličinu.",
- "Move {}: drag or use arrow keys. Shift and an arrow key resizes.": "Pomeri {}: prevuci ili koristi strelice. Shift i strelica menjaju veličinu."
+ "Move {}: drag or use arrow keys. Shift and an arrow key resizes.": "Pomeri {}: prevuci ili koristi strelice. Shift i strelica menjaju veličinu.",
+ "Move {}: drag or use arrow keys.": "Pomeri {}: prevuci ili koristi tastere sa strelicama.",
+ "Drag to move.": "Prevuci da pomeriš."
 }

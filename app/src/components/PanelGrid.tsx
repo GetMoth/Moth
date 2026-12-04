@@ -222,8 +222,8 @@ export function PanelGrid({
   children: ReactNode;
 }) {
   const phone = usePhone();
-  const { tv } = useDisplay();
-  const desktop = !phone && !tv;
+  const { tv, deck } = useDisplay();
+  const desktop = !phone && !tv && !deck;
   const sizable = useRef(desktop);
   const root = useRef<HTMLDivElement>(null);
   const [ord, setOrd] = useState<string[]>(() => load().ord[tab] ?? []);
@@ -697,17 +697,20 @@ export function PanelGrid({
     if (narrow && !touch) return null;
     const t = e.target as HTMLElement;
     if (!root.current?.contains(t)) return null;
+    const rtl = getComputedStyle(root.current).direction === "rtl";
     for (const panel of panels()) {
       const box = panel.getBoundingClientRect();
-      if (panel.dataset.open === "true" || e.clientX < box.left || e.clientY < box.top) continue;
-      if (e.clientX > box.right + EDGE_OUT || e.clientY > box.bottom + EDGE_OUT) continue;
+      const start = rtl ? e.clientX > box.right : e.clientX < box.left;
+      const out = rtl ? e.clientX < box.left - EDGE_OUT : e.clientX > box.right + EDGE_OUT;
+      if (panel.dataset.open === "true" || start || e.clientY < box.top) continue;
+      if (out || e.clientY > box.bottom + EDGE_OUT) continue;
       if (
         panel.contains(t) &&
         t !== panel &&
         t.closest("button,a,input,select,textarea,label,[role=button],[role=tab],[role=slider],[role=link]")
       )
         return null;
-      const x = !narrow && e.clientX > box.right - EDGE_IN;
+      const x = !narrow && (rtl ? e.clientX < box.left + EDGE_IN : e.clientX > box.right - EDGE_IN);
       const y = e.clientY > box.bottom - (touch ? EDGE_TOUCH : EDGE_IN);
       return x || y ? { panel, x, y } : null;
     }
@@ -746,7 +749,9 @@ export function PanelGrid({
     const { panel, x, y } = on;
     const id = panel.dataset.panel ?? "";
     const grid = root.current as HTMLDivElement;
-    const gap = parseFloat(getComputedStyle(grid).columnGap) || GAP;
+    const gridStyle = getComputedStyle(grid);
+    const rtl = gridStyle.direction === "rtl";
+    const gap = parseFloat(gridStyle.columnGap) || GAP;
     const col = (grid.clientWidth - 11 * gap) / 12;
     const box = panel.getBoundingClientRect();
     const zoom = box.width / (panel.offsetWidth || box.width) || 1;
@@ -761,12 +766,13 @@ export function PanelGrid({
     const startW = box.width / zoom;
     const startH = box.height / zoom;
     const gridBox = grid.getBoundingClientRect();
-    const roomW = (gridBox.right - box.left) / zoom;
+    const roomW = (rtl ? box.right - gridBox.left : gridBox.right - box.left) / zoom;
     const floor = Math.max(MIN_COLS, Math.ceil((MIN_PX + gap) / (col + gap)));
     const startY = window.scrollY;
     const snap = document.createElement("div");
     snap.className = "pn-snap";
-    snap.style.left = `${(box.left - gridBox.left) / zoom}px`;
+    if (rtl) snap.style.right = `${(gridBox.right - box.right) / zoom}px`;
+    else snap.style.left = `${(box.left - gridBox.left) / zoom}px`;
     snap.style.top = `${(box.top - gridBox.top) / zoom}px`;
     snap.style.width = `${startW}px`;
     snap.style.height = `${startH}px`;
@@ -781,7 +787,7 @@ export function PanelGrid({
     const paint = () => {
       frame = 0;
       if (x) {
-        const w = Math.max(floor * col + (floor - 1) * gap, Math.min(roomW, (px - box.left) / zoom));
+        const w = Math.max(floor * col + (floor - 1) * gap, Math.min(roomW, (rtl ? box.right - px : px - box.left) / zoom));
         cols = Math.max(floor, Math.min(12, Math.round((w + gap) / (col + gap))));
         panel.style.width = `${w}px`;
         snap.style.width = `${cols * col + (cols - 1) * gap}px`;
@@ -873,7 +879,8 @@ export function PanelGrid({
       if (e.shiftKey && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
         const el = panels().find((p) => idOf(p) === id);
         const now = pinned.current[id] ?? (Number(el?.style.getPropertyValue("--fill")) || 12);
-        pin(id, now + step, true);
+        const rtl = !!el && getComputedStyle(el).direction === "rtl";
+        pin(id, now + (rtl ? -step : step), true);
         return;
       }
       if (e.shiftKey) {
@@ -916,7 +923,7 @@ export function PanelGrid({
     reset,
   });
 
-  const ctx = useMemo(() => ({ order, expanded, toggle, grab, nudge, big }), [order, expanded, toggle, grab, nudge, big]);
+  const ctx = useMemo(() => ({ order, expanded, toggle, grab, nudge, big, sizable: desktop }), [order, expanded, toggle, grab, nudge, big, desktop]);
 
   return (
     <GridContext.Provider value={ctx}>

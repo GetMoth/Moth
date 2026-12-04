@@ -1130,5 +1130,7 @@
  "⌘K command palette": "Paleta poleceń ⌘K",
  "Game lengths": "Długości gier",
  "Drag to move. Drag the panel's right or bottom edge to resize.": "Przeciągnij, aby przenieść. Przeciągnij prawą lub dolną krawędź panelu, aby zmienić rozmiar.",
- "Move {}: drag or use arrow keys. Shift and an arrow key resizes.": "Przenieś {}: przeciągnij lub użyj strzałek. Shift i strzałka zmieniają rozmiar."
+ "Move {}: drag or use arrow keys. Shift and an arrow key resizes.": "Przenieś {}: przeciągnij lub użyj strzałek. Shift i strzałka zmieniają rozmiar.",
+ "Move {}: drag or use arrow keys.": "Przenieś {}: przeciągnij lub użyj klawiszy strzałek.",
+ "Drag to move.": "Przeciągnij, aby przenieść."
 }

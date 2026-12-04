@@ -1130,5 +1130,7 @@
  "⌘K command palette": "Paleta příkazů ⌘K",
  "Game lengths": "Délky her",
  "Drag to move. Drag the panel's right or bottom edge to resize.": "Přetažením přesuneš. Přetažením pravého nebo dolního okraje panelu změníš velikost.",
- "Move {}: drag or use arrow keys. Shift and an arrow key resizes.": "Přesunout {}: přetáhni nebo použij šipky. Shift a šipka mění velikost."
+ "Move {}: drag or use arrow keys. Shift and an arrow key resizes.": "Přesunout {}: přetáhni nebo použij šipky. Shift a šipka mění velikost.",
+ "Move {}: drag or use arrow keys.": "Přesunout {}: přetáhni nebo použij šipky.",
+ "Drag to move.": "Přetažením přesuneš."
 }

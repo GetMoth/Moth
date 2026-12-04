@@ -1095,5 +1095,7 @@
  "⌘K command palette": "⌘K לוח פקודות",
  "Game lengths": "אורכי משחקים",
  "Drag to move. Drag the panel's right or bottom edge to resize.": "גרור כדי להזיז. גרור את הקצה הימני או התחתון של הלוח כדי לשנות גודל.",
- "Move {}: drag or use arrow keys. Shift and an arrow key resizes.": "הזז את {}: גרור או השתמש במקשי החצים. Shift וחץ משנים גודל."
+ "Move {}: drag or use arrow keys. Shift and an arrow key resizes.": "הזז את {}: גרור או השתמש במקשי החצים. Shift וחץ משנים גודל.",
+ "Move {}: drag or use arrow keys.": "העבר {}: גרור או השתמש במקשי החצים.",
+ "Drag to move.": "גרור כדי להזיז."
 }

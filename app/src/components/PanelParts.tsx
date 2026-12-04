@@ -7,7 +7,13 @@ import { t } from "../i18n/t";
 export function PanelGrip({ panel, title }: { panel: PanelFrame | null; title: string }) {
   if (!panel) return null;
   return (
-    <button type="button" className="pn-grip" aria-label={t("Move {}: drag or use arrow keys. Shift and an arrow key resizes.", title)} title={t("Drag to move. Drag the panel's right or bottom edge to resize.")} {...panel.handle}>
+    <button
+      type="button"
+      className="pn-grip"
+      aria-label={panel.sizable ? t("Move {}: drag or use arrow keys. Shift and an arrow key resizes.", title) : t("Move {}: drag or use arrow keys.", title)}
+      title={panel.sizable ? t("Drag to move. Drag the panel's right or bottom edge to resize.") : t("Drag to move.")}
+      {...panel.handle}
+    >
       <i className="ph ph-dots-six-vertical" aria-hidden="true" />
     </button>
   );

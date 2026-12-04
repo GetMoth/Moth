@@ -1130,5 +1130,7 @@
  "⌘K command palette": "⌘K палітра команд",
  "Game lengths": "Тривалість ігор",
  "Drag to move. Drag the panel's right or bottom edge to resize.": "Перетягни, щоб перемістити. Тягни за правий або нижній край панелі, щоб змінити розмір.",
- "Move {}: drag or use arrow keys. Shift and an arrow key resizes.": "Перемістити {}: перетягни або скористайся стрілками. Shift і стрілка змінюють розмір."
+ "Move {}: drag or use arrow keys. Shift and an arrow key resizes.": "Перемістити {}: перетягни або скористайся стрілками. Shift і стрілка змінюють розмір.",
+ "Move {}: drag or use arrow keys.": "Перемістити {}: перетягніть або скористайтеся стрілками.",
+ "Drag to move.": "Перетягніть, щоб перемістити."
 }

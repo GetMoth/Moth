@@ -1065,5 +1065,7 @@
  "⌘K command palette": "⌘K 命令面板",
  "Game lengths": "游戏时长",
  "Drag to move. Drag the panel's right or bottom edge to resize.": "拖动以移动。拖动面板的右边缘或下边缘可调整大小。",
- "Move {}: drag or use arrow keys. Shift and an arrow key resizes.": "移动 {}：拖动或使用方向键。按住 Shift 加方向键可调整大小。"
+ "Move {}: drag or use arrow keys. Shift and an arrow key resizes.": "移动 {}：拖动或使用方向键。按住 Shift 加方向键可调整大小。",
+ "Move {}: drag or use arrow keys.": "移动 {}：拖动或使用方向键。",
+ "Drag to move.": "拖动即可移动。"
 }

@@ -1140,5 +1140,7 @@
  "⌘K command palette": "⌘K لوحة الأوامر",
  "Game lengths": "مدد الألعاب",
  "Drag to move. Drag the panel's right or bottom edge to resize.": "اسحب للتحريك. اسحب الحافة اليمنى أو السفلى للوحة لتغيير حجمها.",
- "Move {}: drag or use arrow keys. Shift and an arrow key resizes.": "انقل {}: اسحب أو استخدم مفاتيح الأسهم. Shift مع مفتاح سهم يغيّر الحجم."
+ "Move {}: drag or use arrow keys. Shift and an arrow key resizes.": "انقل {}: اسحب أو استخدم مفاتيح الأسهم. Shift مع مفتاح سهم يغيّر الحجم.",
+ "Move {}: drag or use arrow keys.": "نقل {}: اسحب أو استخدم مفاتيح الأسهم.",
+ "Drag to move.": "اسحب للنقل."
 }

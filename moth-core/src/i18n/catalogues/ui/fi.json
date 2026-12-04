@@ -1090,5 +1090,7 @@
  "⌘K command palette": "⌘K-komentopaletti",
  "Game lengths": "Pelien kestot",
  "Drag to move. Drag the panel's right or bottom edge to resize.": "Siirrä vetämällä. Muuta kokoa vetämällä paneelin oikeaa tai alareunaa.",
- "Move {}: drag or use arrow keys. Shift and an arrow key resizes.": "Siirrä {}: vedä tai käytä nuolinäppäimiä. Vaihto ja nuolinäppäin muuttaa kokoa."
+ "Move {}: drag or use arrow keys. Shift and an arrow key resizes.": "Siirrä {}: vedä tai käytä nuolinäppäimiä. Vaihto ja nuolinäppäin muuttaa kokoa.",
+ "Move {}: drag or use arrow keys.": "Siirrä {}: vedä tai käytä nuolinäppäimiä.",
+ "Drag to move.": "Siirrä vetämällä."
 }

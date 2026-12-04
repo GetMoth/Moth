@@ -1080,5 +1080,7 @@
  "⌘K command palette": "⌘K-Befehlspalette",
  "Game lengths": "Spiellängen",
  "Drag to move. Drag the panel's right or bottom edge to resize.": "Zum Verschieben ziehen. Zum Ändern der Größe den rechten oder unteren Rand ziehen.",
- "Move {}: drag or use arrow keys. Shift and an arrow key resizes.": "{} verschieben: ziehen oder Pfeiltasten nutzen. Umschalt und eine Pfeiltaste ändern die Größe."
+ "Move {}: drag or use arrow keys. Shift and an arrow key resizes.": "{} verschieben: ziehen oder Pfeiltasten nutzen. Umschalt und eine Pfeiltaste ändern die Größe.",
+ "Move {}: drag or use arrow keys.": "{} verschieben: ziehen oder Pfeiltasten benutzen.",
+ "Drag to move.": "Zum Verschieben ziehen."
 }
