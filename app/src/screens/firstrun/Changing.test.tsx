@@ -50,7 +50,7 @@ const importingView = (): FirstRunView => {
   v.case = "importing";
   v.steps = ["hello", "stores", "sources", "evenings", "lighting"];
   v.no_stores = null;
-  v.lighting = { ...scene("usual").lighting!, covers: [], can_see: false, counters: [{ text: "Your games are still loading", count: null, unit: "", label: "Your games are still loading" }] };
+  v.lighting = { ...scene("usual").lighting!, covers: [], can_see: false, counters: [{ text: "Your games are still loading", count: null, number: "", separator: "", unit: "", label: "Your games are still loading" }] };
   return v;
 };
 

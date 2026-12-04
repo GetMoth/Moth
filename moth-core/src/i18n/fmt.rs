@@ -11,6 +11,11 @@ fn separators(lang: Lang) -> (&'static str, &'static str) {
     }
 }
 
+/// The thousands separator `group` puts between digit groups, for a number the frontend counts up to.
+pub fn group_separator(lang: Lang) -> &'static str {
+    separators(lang).0
+}
+
 pub fn group(lang: Lang, n: i64) -> String {
     let (sep, _) = separators(lang);
     let digits = n.unsigned_abs().to_string();

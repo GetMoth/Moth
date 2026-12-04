@@ -5,7 +5,7 @@ mod fmt;
 pub(crate) mod helpers;
 mod plural;
 
-pub use fmt::{day_label, day_label_dow, decimal, group, month_short, weekday_short};
+pub use fmt::{day_label, day_label_dow, decimal, group, group_separator, month_short, weekday_short};
 
 pub use plural::{plural_category, PluralCategory};
 

@@ -10,6 +10,14 @@ export type FirstRunCounter = {
  */
 text: string, count: number | null, 
 /**
+ * `count` as the line writes it, grouped the language's way ("1 250" in Hungarian); empty without a count.
+ */
+number: string, 
+/**
+ * The language's thousands separator, so a number counting up to `count` is grouped like `number` on the way.
+ */
+separator: string, 
+/**
  * What stays glued to the number while it counts ("h", " Std."); empty for a plain count.
  */
 unit: string, label: string, };

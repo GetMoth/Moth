@@ -1,4 +1,3 @@
-import { num } from "../../i18n/t";
 import type { FirstRunCoverLight } from "../../bindings/FirstRunCoverLight";
 
 /** The cover field's brightness comes straight from the view; a game that was never played also loses some colour. */
@@ -133,5 +132,3 @@ export function shelfHeight(hours: number, top: number, tallest: number): number
   if (top <= 0 || hours <= 0) return Math.round(tallest * 0.55);
   return Math.round(tallest * (0.55 + 0.45 * Math.min(1, hours / top)));
 }
-
-export const withCommas = (n: number): string => num(n);

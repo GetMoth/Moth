@@ -195,6 +195,10 @@ pub struct Counter {
     /// The whole line, for the accessible name.
     pub text: String,
     pub count: Option<u32>,
+    /// `count` as the line writes it, grouped the language's way ("1 250" in Hungarian); empty without a count.
+    pub number: String,
+    /// The language's thousands separator, so a number counting up to `count` is grouped like `number` on the way.
+    pub separator: String,
     /// What stays glued to the number while it counts ("h", " Std."); empty for a plain count.
     pub unit: String,
     pub label: String,
@@ -207,19 +211,28 @@ impl PartialEq<&str> for Counter {
     }
 }
 
-/// The hours unit after the number: the language's own "{} h" suffix when the line uses it, else letters glued to the number.
+/// The hours unit after the number: the language's own "{} h" suffix when the line uses it, else one short word after a single space
+/// (Polish "h" where its "{} h" is "godz.", Hungarian "óra" where it is "ó"), else letters glued to the number. Japanese writes the
+/// suffix straight before the next word, so a kana or kanji after it also ends it.
 fn hours_unit(lang: Lang, rest: &str) -> &str {
     let template = tr(lang, "{} h");
     let suffix = template.strip_prefix("{}").unwrap_or("");
-    let ends = |at: usize| rest[at..].chars().next().is_none_or(|c| c.is_whitespace() || c.is_ascii_punctuation() || matches!(c, '\u{60C}' | '\u{3001}'));
+    let ends = |at: usize| rest[at..].chars().next().is_none_or(|c| c.is_whitespace() || c.is_ascii_punctuation() || matches!(c, '\u{60C}' | '\u{3001}' | '\u{3040}'..='\u{9fff}'));
     if !suffix.trim().is_empty() && rest.starts_with(suffix) && ends(suffix.len()) {
         return &rest[..suffix.len()];
+    }
+    if let Some(word) = rest.strip_prefix(' ') {
+        let len = word.find(char::is_whitespace).unwrap_or(word.len());
+        let token = &word[..len];
+        if (1..=4).contains(&token.chars().count()) && token.chars().all(|c| c.is_alphabetic() || matches!(c, '.' | '\'')) {
+            return &rest[..1 + len];
+        }
     }
     &rest[..rest.find(char::is_whitespace).unwrap_or(rest.len())]
 }
 
 fn plain(text: String) -> Counter {
-    Counter { label: text.clone(), text, count: None, unit: String::new() }
+    Counter { label: text.clone(), text, count: None, number: String::new(), separator: String::new(), unit: String::new() }
 }
 
 fn counter(lang: Lang, text: String, n: u32, hours: bool) -> Counter {
@@ -227,7 +240,7 @@ fn counter(lang: Lang, text: String, n: u32, hours: bool) -> Counter {
     let Some(rest) = text.strip_prefix(shown.as_str()) else { return plain(text) };
     let unit = if hours { hours_unit(lang, rest) } else { "" };
     let label = rest[unit.len()..].trim_start().to_string();
-    Counter { count: Some(n), unit: unit.to_string(), label, text }
+    Counter { count: Some(n), unit: unit.to_string(), label, separator: crate::i18n::group_separator(lang).to_string(), number: shown, text }
 }
 
 fn counters(lang: Lang, input: &FirstRunInput, case: Case) -> Vec<Counter> {
@@ -582,6 +595,52 @@ mod tests {
         assert_eq!(parts(Lang::Arabic)[1].1, " س");
         let ko = lighting_view(Lang::Korean, &i, Case::Usual).unwrap().counters;
         assert_eq!((ko[1].count, ko[1].label.as_str()), (None, ko[1].text.as_str()), "a line that does not start with its number shows whole");
+    }
+
+    #[test]
+    fn every_language_splits_its_counters_into_number_unit_and_words() {
+        let mut cards = lib(1250);
+        for c in cards.iter_mut() {
+            c.store_hours *= 20.0;
+        }
+        for c in cards.iter_mut().take(312) {
+            c.started = false;
+            c.store_hours = 0.0;
+        }
+        let i = input(cards, vec![steam(1250)]);
+        let hours = total_store_hours(&i.cards).round() as u32;
+        assert!(hours >= 10_000, "the hours need a separator: {hours}");
+        for &lang in Lang::ALL {
+            let all = lighting_view(lang, &i, Case::Usual).unwrap().counters;
+            assert_eq!(all.len(), 3, "{lang:?}");
+            for (c, n) in all.iter().zip([1250, hours, 312]) {
+                let Some(count) = c.count else {
+                    assert!(!c.text.starts_with(|ch: char| ch.is_ascii_digit()), "{lang:?}: a line that starts with its number must split: {}", c.text);
+                    assert_eq!(c.label, c.text);
+                    continue;
+                };
+                assert_eq!(count, n, "{lang:?}: {}", c.text);
+                assert_eq!(c.number, crate::i18n::group(lang, i64::from(n)), "{lang:?}");
+                assert_eq!(c.separator, crate::i18n::group_separator(lang), "{lang:?}");
+                assert!(c.text.starts_with(&format!("{}{}", c.number, c.unit)), "{lang:?}: {}", c.text);
+                assert!(!c.label.is_empty() && !c.label.starts_with(|ch: char| ch.is_ascii_digit() || ch.is_whitespace()), "{lang:?}: label {:?}", c.label);
+            }
+            let h = &all[1];
+            if h.count.is_some() {
+                let unit = h.unit.trim();
+                assert!((1..=5).contains(&unit.chars().count()), "{lang:?}: hours unit {:?} in {}", h.unit, h.text);
+                let first = h.label.split_whitespace().next().unwrap_or("");
+                let own = crate::i18n::tr(lang, "{} h").replace("{}", "");
+                assert!(first != own.trim() && !(first.chars().count() <= 2 && first.chars().all(|c| c.is_ascii_alphabetic())), "{lang:?}: the label starts with a stray unit: {:?}", h.label);
+            }
+        }
+        let pl = &lighting_view(Lang::Polish, &i, Case::Usual).unwrap().counters[1];
+        assert_eq!((pl.unit.as_str(), pl.label.starts_with("gry")), (" h", true), "{}", pl.text);
+        let hu = &lighting_view(Lang::Hungarian, &i, Case::Usual).unwrap().counters[1];
+        assert_eq!((hu.unit.as_str(), hu.label.starts_with("játszva")), (" óra", true), "{}", hu.text);
+        assert!(hu.number.contains('\u{202f}'), "{}", hu.number);
+        let ko = &lighting_view(Lang::Korean, &i, Case::Usual).unwrap().counters[1];
+        assert!(ko.text.contains("Steam에서") && ko.text.contains(&format!("{}시간", crate::i18n::group(Lang::Korean, i64::from(hours)))), "{}", ko.text);
     }
 
     #[test]
