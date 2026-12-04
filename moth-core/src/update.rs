@@ -266,12 +266,16 @@ pub fn read_signed_manifest(manifest: &[u8], sig_text: &[u8], public: Option<&[u
 
 /// Reads a manifest: every address must be https, every checksum 64 hex digits, no installer empty
 /// or beyond the size cap, and the notes must match the manifest's version. The signature is checked
-/// before this (`read_signed_manifest`).
+/// before this (`read_signed_manifest`). The notes' `sections` are only a nicer view of `changes`, so sections
+/// this build cannot read or that break its rules are dropped, never a reason to refuse the whole list (and with
+/// it the update and the `disabled_connectors` switch).
 pub fn parse_manifest(text: &str) -> Result<Manifest, String> {
     if text.len() > MAX_MANIFEST_BYTES {
         return Err("the update list is too large".into());
     }
-    let m: Manifest = serde_json::from_str(text).map_err(|e| format!("the update list is not valid: {e}"))?;
+    let mut raw: serde_json::Value = serde_json::from_str(text).map_err(|e| format!("the update list is not valid: {e}"))?;
+    let sections = raw.get_mut("notes").and_then(serde_json::Value::as_object_mut).and_then(|n| n.remove("sections"));
+    let mut m: Manifest = serde_json::from_value(raw).map_err(|e| format!("the update list is not valid: {e}"))?;
     if !is_version(&m.version) {
         return Err("the update list names no valid version".into());
     }
@@ -279,6 +283,10 @@ pub fn parse_manifest(text: &str) -> Result<Manifest, String> {
     if m.notes.version != m.version {
         return Err("the release notes belong to another version".into());
     }
+    m.notes.sections = sections
+        .and_then(|s| serde_json::from_value::<Vec<ReleaseSection>>(s).ok())
+        .filter(|s| validate_notes(&ReleaseNotes { sections: s.clone(), ..m.notes.clone() }).is_ok())
+        .unwrap_or_default();
     if m.disabled_connectors.len() > MAX_DISABLED_CONNECTORS || m.disabled_connectors.iter().any(|c| c.is_empty() || c.len() > 24 || !c.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_')) {
         return Err("the list of switched-off connectors is not valid".into());
     }
@@ -877,6 +885,32 @@ mod tests {
         assert!(validate_notes(&with(vec![sec("Steam", &[""])])).is_err());
         assert!(validate_notes(&with(vec![sec("Steam", &[&"a".repeat(201)])])).is_err());
         assert!(validate_notes(&with((0..9).map(|i| sec(&format!("S{i}"), &["x"])).collect())).is_err());
+    }
+
+    #[test]
+    fn a_manifest_whose_sections_break_the_rules_still_reads_without_them() {
+        let manifest = |sections: &str| {
+            format!(
+                r#"{{"version":"0.2.0","assets":[],"disabled_connectors":["epic"],"notes":{{"version":"0.2.0","date":"2026-11-01","summary":"Fixes.","changes":["One thing.","Two."]{sections}}}}}"#
+            )
+        };
+        let good = parse_manifest(&manifest(r#","sections":[{"title":"Steam","changes":["One thing."]},{"title":"Layout","changes":["Two."]}]"#)).unwrap();
+        assert_eq!(good.notes.sections.len(), 2);
+        for bad in [
+            r#","sections":[{"title":"Steam","changes":["One thing."]}]"#,
+            r#","sections":[{"title":"Steam","changes":["One thing.","Two.","Three."]}]"#,
+            r#","sections":[{"title":"","changes":["One thing.","Two."]}]"#,
+            r#","sections":[{"heading":"Steam","items":[{"text":"One thing."}]}]"#,
+            r#","sections":"Steam""#,
+        ] {
+            let m = parse_manifest(&manifest(bad)).unwrap_or_else(|e| panic!("{bad}: {e}"));
+            assert!(m.notes.sections.is_empty(), "{bad}");
+            assert_eq!(m.notes.changes.len(), 2);
+            assert_eq!(m.disabled_connectors, ["epic"], "the kill switch still arrives");
+        }
+        assert!(parse_notes(r#"{"version":"0.2.0","date":"2026-11-01","summary":"Fixes.","changes":["One thing.","Two."],"sections":[{"title":"Steam","changes":["One thing."]}]}"#).is_err(), "a release-notes file is still held to the rule");
+        assert!(parse_manifest(&manifest(r#","summary2":1"#)).is_ok(), "an unknown field is ignored");
+        assert!(parse_manifest(r#"{"version":"0.2.0","assets":[],"notes":{"version":"0.2.0","date":"2026-11-01","summary":"Fixes.","changes":[]}}"#).is_err(), "the flat list stays required");
     }
 
     #[test]
