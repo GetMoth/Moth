@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { FirstRunCoverLight } from "../../bindings/FirstRunCoverLight";
-import { FIELD_DOM_MAX, WALL_SMALL, arrange, coverFilter, fieldCoverWidth, heroOf, inField, parseCounter, placeStable, shelfHeight, wallLayout } from "./fieldLayout";
+import { FIELD_DOM_MAX, WALL_SMALL, arrange, coverFilter, fieldCoverWidth, heroOf, inField, placeStable, shelfHeight, wallLayout } from "./fieldLayout";
 
 const c = (appid: string, hours: number): FirstRunCoverLight => ({ appid, name: `Game ${appid}`, hours, lit: hours > 0, brightness: hours > 0 ? 0.8 : 0.62, hours_label: `${hours}h` });
 
@@ -27,12 +27,6 @@ describe("cover field", () => {
     expect(shelfHeight(0, 96, 330)).toBe(182);
     expect(shelfHeight(48, 96, 330)).toBeGreaterThan(182);
     expect(shelfHeight(5, 0, 330)).toBe(182);
-  });
-
-  it("a counter splits its number, unit and words", () => {
-    expect(parseCounter("1,250 games, each counted once")).toEqual({ to: 1250, suffix: "", label: "games, each counted once" });
-    expect(parseCounter("4,363h played, from your stores, before Moth")).toEqual({ to: 4363, suffix: "h", label: "played, from your stores, before Moth" });
-    expect(parseCounter("No numbers")).toEqual({ to: null, suffix: "", label: "No numbers" });
   });
 
   it("a 600-cover sample puts at most FIELD_DOM_MAX in the page and keeps the hero", () => {
@@ -93,5 +87,17 @@ describe("the wall", () => {
     expect(placeStable(next, more, 9).map((x) => x.appid)).toEqual(next);
     const fewer = placeStable(next, more.filter((x) => x.appid !== "g3"), 9).map((x) => x.appid);
     expect(fewer).toEqual(next.filter((id) => id !== "g3"));
+  });
+
+  it("a hero that arrives after the wall is full trades places with the cover at heroAt, so it is drawn", () => {
+    const first = Array.from({ length: FIELD_DOM_MAX + 20 }, (_, i) => c(`g${i}`, 0));
+    const placed = placeStable([], first, 56).map((x) => x.appid);
+    const more = [c("late-top", 900), ...first];
+    const next = placeStable(placed, more, 56).map((x) => x.appid);
+    expect(next[56]).toBe("late-top");
+    expect(inField(placeStable(placed, more, 56)).some((x) => x.appid === "late-top")).toBe(true);
+    expect(next.indexOf(placed[56]!)).toBe(placed.length);
+    expect(new Set(next).size).toBe(more.length);
+    expect(placeStable(next, more, 56).map((x) => x.appid)).toEqual(next);
   });
 });

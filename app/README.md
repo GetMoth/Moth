@@ -142,9 +142,15 @@ JSON, all CDN. `saveShareImage(blob, name)` and `copyShareImage(blob)` send the 
 base64; the file path is chosen by the native dialog, never by the page.
 
 First run's Lighting wall (`screens/firstrun/CoverField.tsx` `CoverWall`, `ImportBar.tsx`) is the one place a cover
-develops in: the placeholder stays under it until the file loads, and a running fill sends `covers-changed` every
-1.5 s so the wall and the import bar fill as covers land. Its sizing, stable slots and the bar's states are written
-up in `src-tauri/README.md`, "First run: the screens after the Steam and Name steps".
+develops in: the placeholder stays under it until the file loads, once per game. When the address changes afterwards
+(the Steam CDN address becomes the stored `art://` file) the picture swaps under the developed cover without hiding it
+again. A running fill sends `covers-progress` every 1.5 s; only Lighting follows it (`followCoverProgress` re-reads the
+map without waking the other screens, then Lighting re-reads its view), so the wall and the import bar fill as covers
+land. `covers-changed` at the end of a fill refreshes the map for every screen and bumps the shell's revision. The wall
+is laid out in the page's own pixels: the window size is divided by `--ui-zoom` (TV, larger text), so covers keep
+their size and the grid stays centred. A hero (most played game) that arrives after the first 260 covers are placed
+trades places with the cover at the hero slot, so it is always drawn. Its sizing, stable slots and the bar's states are
+written up in `src-tauri/README.md`, "First run: the screens after the Steam and Name steps".
 
 ## Pages that are still loading (`components/PageLoading.tsx`, `fx/MarkProgress.tsx`, 2026-12-04)
 

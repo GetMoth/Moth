@@ -523,7 +523,7 @@ mod tests {
         assert!(!r.sub.contains("across ."), "{}", r.sub);
         assert_eq!(r.sub, "A small library. Counted once.");
         let lit = crate::first_run::lighting_view(Lang::English, &input(lib(3), vec![]), Case::Tiny).unwrap();
-        assert_eq!(lit.counters[0], "3 games");
+        assert_eq!(lit.counters[0].text, "3 games");
     }
 
     #[test]

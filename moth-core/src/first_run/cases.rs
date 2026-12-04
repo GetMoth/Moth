@@ -149,7 +149,7 @@ pub struct ImportBar {
 #[cfg_attr(any(test, feature = "ts"), derive(ts_rs::TS), ts(export, rename = "FirstRunLighting"))]
 pub struct LightingView {
     pub title: String,
-    pub counters: Vec<String>,
+    pub counters: Vec<Counter>,
     pub stores: Vec<StoreProgress>,
     pub covers: Vec<CoverLight>,
     pub progress: ImportBar,
@@ -186,47 +186,93 @@ fn brightness(hours: f64, top: f64) -> f64 {
     (b * 100.0).round() / 100.0
 }
 
-fn counters(lang: Lang, input: &FirstRunInput, case: Case) -> Vec<String> {
+/// One counter under the Lighting wall: `count` and `unit` are the number the line starts with, set apart so it can count up, and
+/// `label` the words after it. A line that does not start with its number keeps `count: None` and shows whole as `label`.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[cfg_attr(any(test, feature = "ts"), derive(ts_rs::TS), ts(export, rename = "FirstRunCounter"))]
+pub struct Counter {
+    /// The whole line, for the accessible name.
+    pub text: String,
+    pub count: Option<u32>,
+    /// What stays glued to the number while it counts ("h", " Std."); empty for a plain count.
+    pub unit: String,
+    pub label: String,
+}
+
+#[cfg(test)]
+impl PartialEq<&str> for Counter {
+    fn eq(&self, other: &&str) -> bool {
+        self.text == *other
+    }
+}
+
+/// The hours unit after the number: the language's own "{} h" suffix when the line uses it, else letters glued to the number.
+fn hours_unit(lang: Lang, rest: &str) -> &str {
+    let template = tr(lang, "{} h");
+    let suffix = template.strip_prefix("{}").unwrap_or("");
+    let ends = |at: usize| rest[at..].chars().next().is_none_or(|c| c.is_whitespace() || c.is_ascii_punctuation() || matches!(c, '\u{60C}' | '\u{3001}'));
+    if !suffix.trim().is_empty() && rest.starts_with(suffix) && ends(suffix.len()) {
+        return &rest[..suffix.len()];
+    }
+    &rest[..rest.find(char::is_whitespace).unwrap_or(rest.len())]
+}
+
+fn plain(text: String) -> Counter {
+    Counter { label: text.clone(), text, count: None, unit: String::new() }
+}
+
+fn counter(lang: Lang, text: String, n: u32, hours: bool) -> Counter {
+    let shown = thousands(lang, i64::from(n));
+    let Some(rest) = text.strip_prefix(shown.as_str()) else { return plain(text) };
+    let unit = if hours { hours_unit(lang, rest) } else { "" };
+    let label = rest[unit.len()..].trim_start().to_string();
+    Counter { count: Some(n), unit: unit.to_string(), label, text }
+}
+
+fn counters(lang: Lang, input: &FirstRunInput, case: Case) -> Vec<Counter> {
     let cards = &input.cards;
-    let n = cards.len();
+    let n = cards.len() as u32;
+    let line = |text: String, k: u32| counter(lang, text, k, false);
     if case == Case::Importing {
         let so_far: u32 = input.stores.iter().map(|s| s.count).sum();
-        let mut out = vec![tr(lang, "Your games are still loading")];
+        let mut out = vec![plain(tr(lang, "Your games are still loading"))];
         if so_far > 0 {
-            out.push(tr_with(lang, "{} so far", &[&plural(lang, so_far, "{} game", "{} games")]));
+            out.push(line(tr_with(lang, "{} so far", &[&plural(lang, so_far, "{} game", "{} games")]), so_far));
         }
         return out;
     }
     let hours = has_hours(&input.stores);
     let total = total_store_hours(cards);
-    let hours_h = thousands(lang, total.round() as i64);
+    let whole = total.round().clamp(0.0, f64::from(u32::MAX)) as u32;
+    let hours_h = thousands(lang, i64::from(whole));
+    let hours_line = |text: String| counter(lang, text, whole, true);
     if case == Case::Tiny {
         let names: Vec<String> = contributing(&input.stores).iter().map(|s| s.name.clone()).collect();
-        let games = plural(lang, n as u32, "{} game", "{} games");
-        let mut out = vec![if names.is_empty() { games } else { tr_with(lang, "{}, from {}", &[&games, &join_and(lang, &names)]) }];
+        let games = plural(lang, n, "{} game", "{} games");
+        let mut out = vec![line(if names.is_empty() { games } else { tr_with(lang, "{}, from {}", &[&games, &join_and(lang, &names)]) }, n)];
         if hours && total >= HOURS_MIN {
-            out.push(tr_with(lang, "{}h played, before Moth", &[&hours_h]));
+            out.push(hours_line(tr_with(lang, "{}h played, before Moth", &[&hours_h])));
         }
         return out;
     }
     if !hours {
-        let ready = cards.iter().filter(|c| c.installed && !c.started).count();
-        let mut out = vec![plural(lang, n as u32, "{} game", "{} games")];
+        let ready = cards.iter().filter(|c| c.installed && !c.started).count() as u32;
+        let mut out = vec![line(plural(lang, n, "{} game", "{} games"), n)];
         if ready > 0 {
-            out.push(plural(lang, ready as u32, "{} installed", "{} installed"));
+            out.push(line(plural(lang, ready, "{} installed", "{} installed"), ready));
         }
         if input.lengths_pending {
-            out.push(tr(lang, "Loading lengths from HowLongToBeat"));
+            out.push(plain(tr(lang, "Loading lengths from HowLongToBeat")));
         }
         return out;
     }
-    let mut out = vec![plural(lang, n as u32, "{} game, each counted once", "{} games, each counted once")];
+    let mut out = vec![line(plural(lang, n, "{} game, each counted once", "{} games, each counted once"), n)];
     if total >= HOURS_MIN {
-        out.push(tr_with(lang, "{}h played, from {}, before Moth", &[&hours_h, &hours_source(lang, &input.stores)]));
+        out.push(hours_line(tr_with(lang, "{}h played, from {}, before Moth", &[&hours_h, &hours_source(lang, &input.stores)])));
     }
-    let dark = cards.iter().filter(|c| !c.started).count();
+    let dark = cards.iter().filter(|c| !c.started).count() as u32;
     if dark > 0 {
-        out.push(plural(lang, dark as u32, "{} never started", "{} never started"));
+        out.push(line(plural(lang, dark, "{} never started", "{} never started"), dark));
     }
     out
 }
@@ -501,6 +547,31 @@ mod tests {
         assert!(v.shown_note.is_none() && v.can_see && v.covers.len() == 1250);
         assert!(v.covers.iter().all(|c| c.brightness >= BRIGHTNESS_FLOOR && c.brightness <= 1.0));
         assert!(v.covers.iter().any(|c| !c.lit && c.brightness == BRIGHTNESS_FLOOR));
+    }
+
+    #[test]
+    fn a_counter_sets_its_number_and_unit_apart_in_every_grouping() {
+        let mut cards = lib(1250);
+        for c in cards.iter_mut().take(312) {
+            c.started = false;
+            c.store_hours = 0.0;
+        }
+        let i = input(cards, vec![steam(1250)]);
+        let parts = |lang| lighting_view(lang, &i, Case::Usual).unwrap().counters.into_iter().map(|c| (c.count, c.unit, c.label)).collect::<Vec<_>>();
+        let en = parts(Lang::English);
+        assert_eq!(en[0], (Some(1250), String::new(), "games, each counted once".to_string()));
+        assert_eq!(en[1], (Some(938), "h".to_string(), "played, from Steam, before Moth".to_string()));
+        assert_eq!(en[2], (Some(312), String::new(), "never started".to_string()));
+        for lang in [Lang::Hungarian, Lang::German, Lang::Arabic] {
+            let all = lighting_view(lang, &i, Case::Usual).unwrap().counters;
+            assert_eq!(all[0].count, Some(1250), "{lang:?}: {}", all[0].text);
+            assert_eq!(all[1].count, Some(938), "{lang:?}: {}", all[1].text);
+            assert!(!all[0].label.starts_with(|c: char| c.is_ascii_digit()), "{lang:?}: {}", all[0].label);
+        }
+        assert_eq!(parts(Lang::German)[1].1, " Std.");
+        assert_eq!(parts(Lang::Arabic)[1].1, " س");
+        let ko = lighting_view(Lang::Korean, &i, Case::Usual).unwrap().counters;
+        assert_eq!((ko[1].count, ko[1].label.as_str()), (None, ko[1].text.as_str()), "a line that does not start with its number shows whole");
     }
 
     #[test]

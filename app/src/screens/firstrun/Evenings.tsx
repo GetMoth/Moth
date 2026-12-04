@@ -90,7 +90,7 @@ export function Evenings({ copy, view, value, onChange, onBack, onNext, onSkip }
         {view.lighting && (
           <div className="fr-livecount fr-livecount-pair">
             {view.lighting.counters.slice(0, 2).map((c) => (
-              <CounterLine key={c} text={c} />
+              <CounterLine key={c.text} counter={c} />
             ))}
           </div>
         )}

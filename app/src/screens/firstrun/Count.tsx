@@ -1,6 +1,7 @@
 import { useCallback } from "react";
 import { CountUp } from "../../fx";
-import { parseCounter, withCommas } from "./fieldLayout";
+import type { FirstRunCounter } from "../../bindings/FirstRunCounter";
+import { withCommas } from "./fieldLayout";
 
 /** A number that counts up and, while an import is still arriving, carries on from where it was. */
 export function Count({ to, suffix = "" }: { to: number; suffix?: string }) {
@@ -8,13 +9,12 @@ export function Count({ to, suffix = "" }: { to: number; suffix?: string }) {
   return <CountUp to={to} live format={format} dur={1400} />;
 }
 
-/** One counter line from Rust ("4,363h played, from your stores, before Moth"): the number counts, the words stay. */
-export function CounterLine({ text }: { text: string }) {
-  const c = parseCounter(text);
+/** One counter line from Rust, already cut into its number, unit and words: the number counts, the words stay. */
+export function CounterLine({ counter: c }: { counter: FirstRunCounter }) {
   return (
-    <div className="fr-counter" role="group" aria-label={text}>
+    <div className="fr-counter" role="group" aria-label={c.text}>
       <span className="fr-counter-n" aria-hidden="true">
-        {c.to === null ? null : <Count to={c.to} suffix={c.suffix} />}
+        {c.count === null ? null : <Count to={c.count} suffix={c.unit} />}
       </span>
       <span className="fr-counter-l" aria-hidden="true">
         {c.label}

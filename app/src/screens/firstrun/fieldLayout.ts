@@ -23,15 +23,24 @@ export function arrange(covers: readonly FirstRunCoverLight[], heroAt = 0): Firs
   return rest;
 }
 
+/** The most covers the field puts in the page: about 150 are in view on a 1440 window and about 230 on a 1920 TV, so a 600-cover sample is never drawn whole. */
+export const FIELD_DOM_MAX = 260;
+
 /** Covers that kept their place: `placed` (appids, in order) first, then covers new to the wall in the same stable scatter, so a cover never
- * moves once it is on the wall. The first fill is `arrange`d, with the hero at `heroAt`. */
-export function placeStable(placed: readonly string[], covers: readonly FirstRunCoverLight[], heroAt = 0): FirstRunCoverLight[] {
+ * moves once it is on the wall. The first fill is `arrange`d, with the hero at `heroAt`. A hero that would land past the first `inView`
+ * covers (the part the page draws) trades places with the cover at `heroAt`, so the most played game is always on the wall. */
+export function placeStable(placed: readonly string[], covers: readonly FirstRunCoverLight[], heroAt = 0, inView = FIELD_DOM_MAX): FirstRunCoverLight[] {
   if (placed.length === 0) return arrange(covers, heroAt);
   const byId = new Map(covers.map((c) => [c.appid, c]));
   const known = new Set(placed);
   const kept = placed.flatMap((id) => byId.get(id) ?? []);
   const fresh = covers.filter((c) => !known.has(c.appid)).sort((a, b) => hash(a.appid) - hash(b.appid));
-  return [...kept, ...fresh];
+  const out = [...kept, ...fresh];
+  const hero = heroOf(covers);
+  const at = hero ? out.indexOf(hero) : -1;
+  const slot = Math.min(heroAt, inView - 1);
+  if (hero && at >= inView && out[slot]) [out[slot], out[at]] = [hero, out[slot]];
+  return out;
 }
 
 /** Below this many covers the wall is a centred grid of large covers rather than the tilted field. */
@@ -57,9 +66,6 @@ export function wallLayout(n: number, w: number, h: number): WallLayout {
   return { width, cols, small, left: (w - gw) / 2, top: small ? (h - gh) / 2 - 40 : Math.min(-60, (h - gh) / 2 - 30) };
 }
 
-/** The most covers the field puts in the page: about 150 are in view on a 1440 window and about 230 on a 1920 TV, so a 600-cover sample is never drawn whole. */
-export const FIELD_DOM_MAX = 260;
-
 export const inField = (covers: readonly FirstRunCoverLight[]): FirstRunCoverLight[] => covers.slice(0, FIELD_DOM_MAX);
 
 /** A tiny library's shelf: tall for the most played, never shorter than 55% of it. */
@@ -69,12 +75,3 @@ export function shelfHeight(hours: number, top: number, tallest: number): number
 }
 
 export const withCommas = (n: number): string => num(n);
-
-export type Counter = { to: number | null; suffix: string; label: string };
-
-/** "1,250 games, each counted once" counts up its number and keeps the words; anything else is shown as written. */
-export function parseCounter(text: string): Counter {
-  const m = /^(\d[\d,]*)(h?)\s*(.*)$/s.exec(text);
-  if (!m) return { to: null, suffix: "", label: text };
-  return { to: Number((m[1] ?? "").replaceAll(",", "")), suffix: m[2] ?? "", label: m[3] ?? "" };
-}

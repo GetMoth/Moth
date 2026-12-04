@@ -89,7 +89,7 @@ describe("Lighting up", () => {
   it("counts each number with its source, lists the stores and brightens covers from the view", async () => {
     const { dialog, api } = await openAt("usual", "lighting");
     const v = await api.getFirstRunView();
-    for (const c of v.lighting!.counters) expect(within(dialog).getByRole("group", { name: c })).toBeInTheDocument();
+    for (const c of v.lighting!.counters) expect(within(dialog).getByRole("group", { name: c.text })).toBeInTheDocument();
     expect(within(dialog).getByText("Steam 812")).toBeInTheDocument();
     expect(within(dialog).getByText("Epic 179")).toBeInTheDocument();
     const covers = dialog.querySelectorAll<HTMLElement>(".fr-lgrid .fr-cv");

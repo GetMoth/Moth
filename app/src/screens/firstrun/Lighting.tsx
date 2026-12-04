@@ -86,7 +86,7 @@ export function Lighting({ copy, view, onBack, onNext }: LightingProps) {
       <div className="fr-lfoot">
         <div className="fr-counters">
           {l.counters.map((c, i) => (
-            <CounterLine key={i} text={c} />
+            <CounterLine key={i} counter={c} />
           ))}
         </div>
         <div className="fr-lside">

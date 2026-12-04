@@ -34,7 +34,7 @@
 [data-tv="1"] .fr-root, [data-tv="1"] .fr-root[data-step] { padding: var(--fr-safe); }
 [data-tv="1"] .fr-root[data-step="lighting"] { padding: 0; }
 [data-tv="1"] .fr-lhead { inset-inline-start: var(--fr-safe); top: var(--fr-safe); }
-[data-tv="1"] .fr-lfoot { inset-inline-start: var(--fr-safe); inset-inline-end: var(--fr-safe); bottom: var(--fr-safe); }
+[data-tv="1"] .fr-lfoot { inset-inline-start: var(--fr-safe); inset-inline-end: var(--fr-safe); bottom: calc(var(--tv-bar-h, 0px) + var(--tv-vsafe, 0px)); }
 [data-tv="1"] .fr-reveal-note { inset-inline-end: var(--fr-safe); top: calc(var(--fr-safe) / 2); }
 [data-tv="1"] .fr-livecount { inset-inline-end: var(--fr-safe); bottom: var(--fr-safe); }
 [data-tv="1"] .fr-root :is(.fr-body, .fr-note, .fr-local, .fr-reveal-sub, .fr-pace, .fr-planline, .fr-pick-why, .fr-lit-line, .fr-things li, .fr-example, .fr-counter-l, .fr-stat-s, .fr-stat-l, .fr-lit-name, .fr-week > span, .fr-addfield, .fr-reveal-note) { font-size: var(--fr-body); }
