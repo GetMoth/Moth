@@ -478,16 +478,6 @@ html[data-tv="1"] .tn-stepper-label, html[data-tv="1"] .tn-q-slot { white-space:
   .tn-nights span, .tn-radar-row span { overflow-wrap: anywhere; }
 }
 
-.tn-skel { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
-.tn-skel > * { border-radius: 16px; background: var(--c-surface-2, var(--p-night-13)); box-shadow: inset 0 0 0 1px var(--c-hairline, var(--p-mist-6)); animation: tnSkel 1.6s ease-in-out infinite; }
-.tn-skel-hero { height: 200px; }
-.tn-skel-row { height: 56px; border-radius: 12px; }
-.tn-skel-row:nth-child(3) { animation-delay: .15s; }
-.tn-skel-row:nth-child(4) { animation-delay: .3s; }
-@keyframes tnSkel { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .tn-skel > * { animation: none; } }
-:root[data-perf="balanced"] .tn-skel > *, :root[data-perf="lite"] .tn-skel > * { animation: none; }
-
 .tn-wk-lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 16px 24px; }
 .tn-nights .yr-untracked { padding: 0; border-radius: 0; background: none; box-shadow: none; }
 
