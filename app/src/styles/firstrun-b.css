@@ -41,7 +41,9 @@
 .fr-root[data-step="lighting"][data-case="tiny"] { background: radial-gradient(60% 60% at 50% 45%, color-mix(in srgb, var(--c-violet-deep) 12%, transparent), transparent 70%), var(--c-bg); }
 .fr-root[data-step="lighting"]::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(0deg, color-mix(in srgb, var(--c-bg) 96%, transparent) 0%, color-mix(in srgb, var(--c-bg) 70%, transparent) 26%, transparent 50%), linear-gradient(90deg, color-mix(in srgb, var(--c-bg) 80%, transparent), transparent 40%); }
 .fr-root[data-step="lighting"][data-case="tiny"]::after { display: none; }
+[dir="rtl"] .fr-root[data-step="lighting"]::after { background: linear-gradient(0deg, color-mix(in srgb, var(--c-bg) 96%, transparent) 0%, color-mix(in srgb, var(--c-bg) 70%, transparent) 26%, transparent 50%), linear-gradient(270deg, color-mix(in srgb, var(--c-bg) 80%, transparent), transparent 40%); }
 .fr-lwrap { position: absolute; inset: 0; overflow: hidden; -webkit-mask-image: radial-gradient(120% 110% at 62% 42%, var(--p-night-1) 40%, transparent 80%); mask-image: radial-gradient(120% 110% at 62% 42%, var(--p-night-1) 40%, transparent 80%); }
+[dir="rtl"] .fr-lwrap { -webkit-mask-image: radial-gradient(120% 110% at 38% 42%, var(--p-night-1) 40%, transparent 80%); mask-image: radial-gradient(120% 110% at 38% 42%, var(--p-night-1) 40%, transparent 80%); }
 .fr-lgrid { --cv-w: 92px; position: absolute; inset-inline-start: -40px; top: -60px; transform-origin: 50% 50%; transform: rotate(-7deg); display: grid; grid-template-columns: repeat(auto-fill, var(--cv-w)); gap: calc(var(--cv-w) * 0.17); animation: frDrift 70s ease-in-out infinite alternate; }
 .fr-lgrid .fr-cv { width: var(--cv-w); height: calc(var(--cv-w) * 1.5); }
 .fr-lgrid .fr-cv-art { border-radius: calc(var(--cv-w) * 0.08); }

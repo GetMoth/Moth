@@ -30,6 +30,19 @@
   .fr-lfoot .btn { min-height: 44px; }
 }
 
+@media (max-height: 520px) {
+  .fr-lhead { inset-inline-start: 24px; top: 20px; gap: 8px; }
+  .fr-lhead .fr-ibar { margin-top: 0; gap: 8px; }
+  .fr-lfoot { inset-inline-start: 24px; inset-inline-end: 24px; bottom: 16px; flex-direction: row; align-items: flex-end; gap: 24px; }
+  .fr-lfoot::before { display: none; }
+  .fr-counters { display: flex; align-items: flex-start; gap: 28px; }
+  .fr-counter { display: flex; flex-direction: column; gap: 4px; }
+  .fr-counter-n { font-size: 34px; }
+  .fr-counter-l { max-width: 190px; }
+  .fr-lside { align-items: flex-end; margin-inline-start: auto; gap: 10px; }
+  .fr-sprogress { justify-content: flex-end; }
+}
+
 [data-tv="1"] .fr-root { --fr-safe: calc(96px / var(--ui-zoom, 1)); --fr-body: calc(24px / var(--ui-zoom, 1)); --fr-small: calc(20px / var(--ui-zoom, 1)); }
 [data-tv="1"] .fr-root, [data-tv="1"] .fr-root[data-step] { padding: var(--fr-safe); }
 [data-tv="1"] .fr-root[data-step="lighting"] { padding: 0; }

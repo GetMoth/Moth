@@ -49,10 +49,11 @@ export function placeStable(
 /** Below this many covers the wall is a centred grid of large covers rather than the tilted field. */
 export const WALL_SMALL = 30;
 
-/** Cover width that fills the tilted field over a `w` x `h` window with `n` covers: 92px for a big library, up to 220px (250px below `WALL_SMALL`). */
+/** Cover width that fills the tilted field over a `w` x `h` window with `n` covers: 92px for a big library, up to 220px (250px below `WALL_SMALL`);
+ * a big wall's covers are never wider than h / 4.4, so on a short window the hero's drift still fits between the title and the counters. */
 export function fieldCoverWidth(n: number, w: number, h: number): number {
   const area = w * 1.3 * (h * 1.35);
-  return Math.round(Math.max(92, Math.min(n < WALL_SMALL ? 250 : 220, Math.sqrt(area / (Math.max(1, n) * 2.05)))));
+  return Math.round(Math.max(92, Math.min(n < WALL_SMALL ? 250 : Math.min(220, h / 4.4), Math.sqrt(area / (Math.max(1, n) * 2.05)))));
 }
 
 export type WallLayout = { width: number; cols: number; small: boolean; left: number; top: number; origin: number | null };
@@ -97,32 +98,76 @@ export function wallSlotAt(at: WallLayout, i: number, w: number, rtl = false): {
 
 export type WallView = { heroAt: number; shown: (slot: number) => boolean };
 
-/** Where the hero goes on a wall of `n` covers, and which slots stay in view all through the drift (up to 0.9 x 0.5 cover widths up and
- * left). A small wall puts the hero near its middle; a big one in the slot nearest a third of the way across and about two and a half rows
- * down (between 30% and 45% of the height), below the title and inside the lit part of the mask. */
-export function wallView(n: number, w: number, h: number, rtl = false): WallView {
+/** A box on the page, in the page's own pixels (what `useWindowSize` measures). */
+export type Box = { left: number; top: number; right: number; bottom: number };
+
+/** How far the drift carries the wall (`frDrift`), in cover widths: left and up, in either direction of writing. */
+const DRIFT_X = 0.9;
+const DRIFT_Y = 0.5;
+/** Half the box a tilted cover covers on the screen, in cover widths. */
+const HALF_W = 0.5 * Math.abs(COS) + 0.75 * Math.abs(SIN);
+const HALF_H = 0.75 * Math.abs(COS) + 0.5 * Math.abs(SIN);
+/** Room kept between the hero and the window's edge or the text over the wall. */
+const CLEAR = 16;
+/** The wall's mask (`.fr-lwrap`): an ellipse of 120% x 110% at 62% 42% (38% right-to-left); the hero stays where it is at least half lit. */
+const MASK_LIT = 0.6;
+
+/** Everything slot `i`'s cover covers on the screen through the whole drift. */
+export function sweptBox(at: WallLayout, i: number, w: number, rtl = false): Box {
+  const { x, y } = wallSlotAt(at, i, w, rtl);
+  const cw = at.width;
+  return { left: x - (DRIFT_X + HALF_W) * cw, right: x + HALF_W * cw, top: y - (DRIFT_Y + HALF_H) * cw, bottom: y + HALF_H * cw };
+}
+
+const overlaps = (a: Box, b: Box, room: number) => a.left < b.right + room && a.right > b.left - room && a.top < b.bottom + room && a.bottom > b.top - room;
+
+/** Where the hero goes on a wall of `n` covers, and which slots stay clear all through the drift. A small wall puts the hero near its middle.
+ * A big one takes the slot nearest a third of the way across and about two and a half rows down (between 30% and 45% of the height) among
+ * the slots whose whole drift stays inside the window, in the lit part of the mask and clear of `avoid` (the title and import bar, the
+ * counters, the buttons, measured on the page); with no such slot it takes the slot in the window that `avoid` covers least, and then the
+ * nearest slot. */
+export function wallView(n: number, w: number, h: number, rtl = false, avoid: readonly Box[] = []): WallView {
   const drawn = Math.min(n, FIELD_DOM_MAX);
   const at = wallLayout(drawn, w, h);
   if (at.small) return { heroAt: Math.round(drawn * 0.45), shown: (slot) => slot >= 0 && slot < drawn };
-  const cw = at.width;
-  const shown = (slot: number) => {
+  const mx = (rtl ? 0.38 : 0.62) * w;
+  const lit = (x: number, y: number) => Math.hypot((x - mx) / (1.2 * w), (y - 0.42 * h) / (1.1 * h)) <= MASK_LIT;
+  const inWindow = (slot: number) => {
     if (slot < 0 || slot >= drawn) return false;
+    const b = sweptBox(at, slot, w, rtl);
+    if (b.left < CLEAR || b.right > w - CLEAR || b.top < CLEAR || b.bottom > h - CLEAR) return false;
     const { x, y } = wallSlotAt(at, slot, w, rtl);
-    return x >= cw * 1.4 && x <= w - cw * 0.5 && y >= cw * 1.25 && y <= h - cw * 0.75;
+    return lit(x, y) && lit(x - DRIFT_X * at.width, y - DRIFT_Y * at.width);
   };
+  const clear = (slot: number) => inWindow(slot) && !avoid.some((a) => overlaps(sweptBox(at, slot, w, rtl), a, CLEAR));
   const tx = rtl ? (w * 2) / 3 : w / 3;
-  const ty = Math.min(h * 0.45, Math.max(h * 0.3, 2.5 * cw * 1.67));
-  let heroAt = 0;
-  let best = Infinity;
-  for (let i = 0; i < drawn; i++) {
-    const { x, y } = wallSlotAt(at, i, w, rtl);
-    const d = (x - tx) ** 2 + (y - ty) ** 2;
-    if (d < best) {
-      best = d;
-      heroAt = i;
+  const ty = Math.min(h * 0.45, Math.max(h * 0.3, 2.5 * at.width * 1.67));
+  const covered = (slot: number) => {
+    const b = sweptBox(at, slot, w, rtl);
+    return avoid.reduce((sum, a) => sum + Math.max(0, Math.min(b.right, a.right + CLEAR) - Math.max(b.left, a.left - CLEAR)) * Math.max(0, Math.min(b.bottom, a.bottom + CLEAR) - Math.max(b.top, a.top - CLEAR)), 0);
+  };
+  const nearest = (ok: (slot: number) => boolean, cost: (slot: number) => number = () => 0) => {
+    let heroAt = -1;
+    let best = Infinity;
+    for (let i = 0; i < drawn; i++) {
+      if (!ok(i)) continue;
+      const { x, y } = wallSlotAt(at, i, w, rtl);
+      const d = cost(i) * 1e6 + (x - tx) ** 2 + (y - ty) ** 2;
+      if (d < best) {
+        best = d;
+        heroAt = i;
+      }
     }
+    return heroAt;
+  };
+  const free = nearest(clear);
+  if (free >= 0) return { heroAt: free, shown: clear };
+  const inside = nearest(inWindow, covered);
+  if (inside >= 0) {
+    const least = covered(inside);
+    return { heroAt: inside, shown: (slot) => inWindow(slot) && covered(slot) <= least };
   }
-  return { heroAt, shown };
+  return { heroAt: Math.max(0, nearest(() => true)), shown: (slot) => slot >= 0 && slot < drawn };
 }
 
 export const inField = (covers: readonly FirstRunCoverLight[]): FirstRunCoverLight[] => covers.slice(0, FIELD_DOM_MAX);

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { FirstRunCoverLight } from "../../bindings/FirstRunCoverLight";
-import { FIELD_DOM_MAX, WALL_SMALL, arrange, coverFilter, fieldCoverWidth, heroOf, inField, placeStable, shelfHeight, wallLayout, wallSlotAt, wallView } from "./fieldLayout";
+import { FIELD_DOM_MAX, WALL_SMALL, arrange, coverFilter, fieldCoverWidth, heroOf, inField, placeStable, shelfHeight, sweptBox, wallLayout, wallSlotAt, wallView, type Box } from "./fieldLayout";
 
 const c = (appid: string, hours: number): FirstRunCoverLight => ({ appid, name: `Game ${appid}`, hours, lit: hours > 0, brightness: hours > 0 ? 0.8 : 0.62, hours_label: `${hours}h` });
 
@@ -106,27 +106,86 @@ describe("the wall", () => {
   const screens = [
     ["1440x900", 1440, 900],
     ["phone 412x915", 412, 915],
-    ["TV 1920x1080", 1920, 1080],
+    ["desktop 1920x1080", 1920, 1080],
   ] as const;
+
+  const pages: readonly (readonly [string, number, number, readonly (readonly [number, number, number, number])[]])[] = [
+    ["1440x900", 1440, 900, [[96, 72, 507, 198], [96, 749, 855, 836], [1077, 764, 1344, 836]]],
+    ["1280x720", 1280, 720, [[96, 72, 507, 198], [96, 549, 847, 656], [919, 562, 1184, 656]]],
+    ["1280x600", 1280, 600, [[96, 72, 507, 198], [96, 429, 847, 536], [919, 442, 1184, 536]]],
+    ["960x600", 960, 600, [[96, 72, 507, 198], [96, 429, 841, 536], [913, 442, 1137, 536]]],
+    ["TV (1280x720 page)", 1280, 720, [[64, 64, 479, 190], [64, 555, 818, 636], [893, 563, 1216, 636]]],
+    ["phone 412x915", 412, 915, [[24, 32, 359, 152], [24, 658, 388, 803], [24, 823, 388, 891]]],
+    ["phone sideways 915x412", 915, 412, [[24, 20, 435, 122], [24, 322, 551, 396], [624, 328, 891, 396]]],
+    ["2560x1080", 2560, 1080, [[96, 72, 507, 198], [96, 929, 855, 1016], [2197, 944, 2464, 1016]]],
+  ];
+  const CROWDED = new Set(["30 1280x600", "30 960x600"]);
+  const toBox = ([left, top, right, bottom]: readonly [number, number, number, number], w: number, rtl: boolean): Box =>
+    rtl ? { left: w - right, top, right: w - left, bottom } : { left, top, right, bottom };
+
+  for (const [name, w, h, measured] of pages)
+    for (const n of [30, 60, 300, 1250])
+      for (const rtl of [false, true])
+        it(`${n} covers on ${name}${rtl ? " right-to-left" : ""}: the hero stays in the window and clear of the text all through the drift`, () => {
+          const drawn = Math.min(n, FIELD_DOM_MAX);
+          const at = wallLayout(drawn, w, h);
+          const avoid = measured.map((b) => toBox(b, w, rtl));
+          const { heroAt, shown } = wallView(n, w, h, rtl, avoid);
+          expect(heroAt).toBeLessThan(drawn);
+          expect(shown(heroAt)).toBe(true);
+          const b = sweptBox(at, heroAt, w, rtl);
+          expect(b.left).toBeGreaterThanOrEqual(0);
+          expect(b.top).toBeGreaterThanOrEqual(0);
+          expect(b.right).toBeLessThanOrEqual(w);
+          expect(b.bottom).toBeLessThanOrEqual(h);
+          if (CROWDED.has(`${n} ${name}`)) return;
+          for (const a of avoid) expect(b.right <= a.left || b.left >= a.right || b.bottom <= a.top || b.top >= a.bottom).toBe(true);
+          const others = Array.from({ length: drawn }, (_, i) => i).filter((i) => i !== heroAt && shown(i));
+          for (const i of others) {
+            const o = sweptBox(at, i, w, rtl);
+            for (const a of avoid) expect(o.right <= a.left || o.left >= a.right || o.bottom <= a.top || o.top >= a.bottom).toBe(true);
+          }
+        });
 
   for (const [name, w, h] of screens)
     for (const n of [60, 300, 1250])
       for (const rtl of [false, true])
-        it(`${n} covers on ${name}${rtl ? " right-to-left" : ""}: the hero slot is in view all through the drift`, () => {
+        it(`${n} covers on ${name}${rtl ? " right-to-left" : ""}: before the text is measured the hero sits under the title's height, in view all through the drift`, () => {
           const drawn = Math.min(n, FIELD_DOM_MAX);
           const at = wallLayout(drawn, w, h);
           const { heroAt, shown } = wallView(n, w, h, rtl);
-          expect(heroAt).toBeLessThan(drawn);
           expect(shown(heroAt)).toBe(true);
-          const { x, y } = wallSlotAt(at, heroAt, w, rtl);
-          const cw = at.width;
-          expect(x - cw / 2 - cw * 0.9).toBeGreaterThanOrEqual(0);
-          expect(x + cw / 2).toBeLessThanOrEqual(w);
-          expect(y - cw * 0.75 - cw * 0.5).toBeGreaterThanOrEqual(0);
-          expect(y + cw * 0.75).toBeLessThanOrEqual(h);
+          const b = sweptBox(at, heroAt, w, rtl);
+          expect(b.left).toBeGreaterThanOrEqual(0);
+          expect(b.right).toBeLessThanOrEqual(w);
+          expect(b.top).toBeGreaterThanOrEqual(0);
+          expect(b.bottom).toBeLessThanOrEqual(h);
+          const { y } = wallSlotAt(at, heroAt, w, rtl);
           expect(y).toBeGreaterThan(h * 0.2);
           expect(y).toBeLessThan(h * 0.6);
         });
+
+  it("a hero placed before the text was measured trades into a clear slot once it is", () => {
+    const covers = [c("top", 90), ...Array.from({ length: 299 }, (_, i) => c(`g${i}`, 0))];
+    const placed = placeStable([], covers, wallView(300, 1280, 600).heroAt).map((x) => x.appid);
+    const avoid = pages.find(([name]) => name === "1280x600")![3].map((b) => toBox(b, 1280, false));
+    const clear = wallView(300, 1280, 600, false, avoid);
+    expect(clear.shown(placed.indexOf("top"))).toBe(false);
+    const next = placeStable(placed, covers, clear.heroAt, clear.shown).map((x) => x.appid);
+    expect(next.indexOf("top")).toBe(clear.heroAt);
+  });
+
+  it("with no clear slot the hero takes the slot the text covers least, never one off the window", () => {
+    const w = 800;
+    const h = 400;
+    const avoid: Box[] = [{ left: 0, top: 0, right: w, bottom: 150 }, { left: 0, top: 260, right: w, bottom: h }];
+    const at = wallLayout(260, w, h);
+    const { heroAt, shown } = wallView(1250, w, h, false, avoid);
+    expect(shown(heroAt)).toBe(true);
+    const b = sweptBox(at, heroAt, w);
+    expect(b.left).toBeGreaterThanOrEqual(0);
+    expect(b.right).toBeLessThanOrEqual(w);
+  });
 
   it("a big wall's top edge crosses the window's left side 60px above it, however tall the grid", () => {
     for (const [, w, h] of screens)

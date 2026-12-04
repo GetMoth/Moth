@@ -1,4 +1,4 @@
-import { useMemo, useState, type CSSProperties } from "react";
+import { useMemo, useRef, useState, type CSSProperties } from "react";
 import { brandColor } from "../../brand/brands";
 import { BrandLogo } from "../../components/BrandLogo";
 import type { FirstRunCopy } from "../../bindings/FirstRunCopy";
@@ -12,6 +12,7 @@ import { CounterLine } from "./Count";
 import { CoverWall } from "./CoverField";
 import { coverFilter, heroOf, inField, placeStable, shelfHeight, wallView } from "./fieldLayout";
 import { ImportBar } from "./ImportBar";
+import { useBoxesOver } from "./useBoxesOver";
 import { useWindowSize } from "./useWindowSize";
 import { Dots } from "./parts";
 import { useFocusOnEnter } from "./useLocalProfile";
@@ -21,6 +22,8 @@ export type LightingProps = { copy: FirstRunCopy; view: FirstRunView; onBack: ()
 const SHELF_TALLEST = 330;
 const SHELF_TALLEST_NARROW = 120;
 const NARROW = 900;
+/** The text and buttons over the wall, which the hero keeps clear of. */
+const OVER_WALL = ".fr-lhead, .fr-counters, .fr-lside";
 
 function Shelf({ view }: { view: FirstRunView }) {
   const narrow = useNarrow(NARROW);
@@ -58,7 +61,9 @@ export function Lighting({ copy, view, onBack, onNext }: LightingProps) {
   const [placed, setPlaced] = useState<readonly string[]>([]);
   const { w, h } = useWindowSize();
   const rtl = typeof document !== "undefined" && document.documentElement.dir === "rtl";
-  const spot = useMemo(() => wallView(all?.length ?? 0, w, h, rtl), [all?.length, w, h, rtl]);
+  const frame = useRef<HTMLDivElement>(null);
+  const over = useBoxesOver(frame, OVER_WALL, w, h, !!l && !tiny);
+  const spot = useMemo(() => wallView(all?.length ?? 0, w, h, rtl, over), [all?.length, w, h, rtl, over]);
   const ordered = useMemo(() => placeStable(placed, all ?? [], spot.heroAt, spot.shown), [placed, all, spot]);
   if (ordered.length !== placed.length || ordered.some((c, i) => c.appid !== placed[i])) setPlaced(ordered.map((c) => c.appid));
   const covers = useMemo(() => inField(ordered), [ordered]);
@@ -74,7 +79,7 @@ export function Lighting({ copy, view, onBack, onNext }: LightingProps) {
           <Shelf view={view} />
         </>
       ) : (
-        <div className="fr-lwrap">
+        <div className="fr-lwrap" ref={frame}>
           <CoverWall covers={covers} hero={hero} />
         </div>
       )}
