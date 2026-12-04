@@ -207,7 +207,7 @@ export function FillHoursDialog({ prompts, busy, error = null, refused, onSave, 
             {t("Not now")}
           </Button>
           <Button variant="primary" onClick={save} disabled={busy || valid === 0 || invalid > 0}>
-            {t("Save {}", games(valid))}
+            {valid > 0 ? t("Save {}", games(valid)) : t("Save")}
           </Button>
         </>
       }

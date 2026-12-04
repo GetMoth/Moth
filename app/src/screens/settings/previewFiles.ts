@@ -9,4 +9,4 @@ const pick = (loop: boolean): Record<string, string> =>
 export const STILLS = pick(false);
 export const LOOPS = pick(true);
 
-export const hasPreview = (theme: string) => theme in STILLS;
+export const hasPreview = (theme: string) => Object.hasOwn(STILLS, theme);

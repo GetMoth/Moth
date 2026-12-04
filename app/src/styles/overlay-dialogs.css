@@ -92,7 +92,7 @@ html[data-style] .cd-pop-row { border-radius: min(var(--radius-control), 10px); 
 .wn-sec { display: flex; flex-direction: column; gap: 8px; }
 .wn-sec-h { margin: 0; font: 600 12px / 1.2 var(--font-body); color: var(--c-text-3); }
 .wn-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
-.wn-list li { position: relative; padding-inline-start: 16px; line-height: 1.5; }
+.wn-list li { position: relative; padding-inline-start: 16px; line-height: 1.5; overflow-wrap: anywhere; }
 .wn-list li::before { content: ""; position: absolute; inset-inline-start: 2px; top: 0.62em; width: 5px; height: 5px; border-radius: 50%; background: var(--c-amber); }
 html[data-tv="1"] .wn-sec-h { font-size: calc(var(--tv-body) * 0.8); }
 .wn-sec-text { display: flex; flex-direction: column; gap: 8px; min-width: 0; }

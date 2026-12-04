@@ -6,7 +6,7 @@ import { usePerfTier } from "../fx/perf";
 import { useReducedMotion } from "../fx/useReducedMotion";
 import { t } from "../i18n/t";
 import { usePadAction } from "../pad/usePadAction";
-import { LOOPS, STILLS } from "../screens/settings/previewFiles";
+import { hasPreview, LOOPS, STILLS } from "../screens/settings/previewFiles";
 import { DIALOG_SELECTOR } from "./spatialNav";
 
 type Props = {
@@ -97,7 +97,7 @@ export function WhatsNewDialog({ notes, onClose, confirm, onConfirm }: Props) {
       {sections.length > 0 ? (
         <div className="wn-sections">
           {sections.map((sec, i) => {
-            const pic = sec.theme && sec.theme in STILLS ? sec.theme : null;
+            const pic = sec.theme && hasPreview(sec.theme) ? sec.theme : null;
             return (
               <section key={`${i}:${sec.title}`} className="wn-sec" data-pic={pic ? "" : undefined}>
                 {pic && <SectionPicture theme={pic} />}

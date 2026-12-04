@@ -151,13 +151,15 @@ describe("What's new", () => {
     expect(plain!.querySelector("img")).toBeNull();
   });
 
-  it("an unknown theme shows no picture and the section reads as usual", () => {
-    render(<WhatsNewDialog notes={themed("halloween")} onClose={() => {}} />);
-    const sec = screen.getByRole("dialog").querySelector<HTMLElement>("section.wn-sec")!;
-    expect(sec).not.toHaveAttribute("data-pic");
-    expect(sec.querySelector("img")).toBeNull();
-    expect(within(sec).getAllByRole("listitem")).toHaveLength(2);
-  });
+  for (const theme of ["halloween", "constructor", "toString", "__proto__"])
+    it(`an unknown theme (${theme}) shows no picture and the section reads as usual`, () => {
+      const { unmount } = render(<WhatsNewDialog notes={themed(theme)} onClose={() => {}} />);
+      const sec = screen.getByRole("dialog").querySelector<HTMLElement>("section.wn-sec")!;
+      expect(sec).not.toHaveAttribute("data-pic");
+      expect(sec.querySelector("img")).toBeNull();
+      expect(within(sec).getAllByRole("listitem")).toHaveLength(2);
+      unmount();
+    });
 
   for (const [what, attr, value] of [
     ["reduced motion", "motion", "reduce"],

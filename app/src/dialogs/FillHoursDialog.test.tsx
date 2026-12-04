@@ -94,7 +94,7 @@ describe("FillHoursDialog", () => {
     expect(hours("Backyard Quest")).toHaveValue("");
     await user.click(screen.getByRole("button", { name: "Clear all" }));
     for (const n of ["Old Racer", "Dusty Farm", "Backyard Quest"]) expect(hours(n)).toHaveValue("");
-    expect(screen.getByRole("button", { name: "Save 0 games" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
   });
 
   it("Skip leaves a row out (and Include brings it back); Never ask reports the game", async () => {
@@ -307,7 +307,7 @@ describe("FillHoursPrompt", () => {
     expect(await within(screen.getByRole("dialog")).findByRole("alert")).toHaveTextContent("Old Racer already has hours");
     expect(screen.queryByRole("textbox", { name: "Hours for Backyard Quest" })).toBeNull();
     expect(hours("Old Racer")).toHaveValue("12");
-    expect(screen.getByRole("button", { name: "Save 0 games" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
     await user.clear(hours("Old Racer"));
     await user.type(hours("Old Racer"), "13");
     await user.click(screen.getByRole("button", { name: "Save 1 game" }));
