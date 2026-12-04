@@ -491,7 +491,7 @@ html[data-lit="off"] .m-cover { box-shadow: 0 0 0 1px var(--color-neutral-900) !
 .st-section-body .st-section > .st-section-body { padding: 0; background: none; box-shadow: none; }
 .st-group #st-help .st-section-body > .st-row > .st-row-text > .st-row-sub { display: none; }
 
-/* Steam dialog (SteamDialog.tsx): the two ways as a choice, a callout, numbered steps. The IGDB key dialog shares the callout and the steps. */
+/* Steam dialog (SteamDialog.tsx): the two ways as a choice. */
 .dialog.st-steam-ways { width: min(500px, 100%); }
 .st-ways { display: grid; gap: 8px; }
 .st-way { display: flex; gap: 12px; align-items: flex-start; width: 100%; padding: 12px 14px; border: 0; border-radius: 12px; cursor: pointer; text-align: start; color: inherit; font: inherit; background: color-mix(in srgb, var(--c-text) 3%, transparent); box-shadow: inset 0 0 0 1px var(--p-mist-3); }

@@ -148,7 +148,6 @@ html[data-tv="1"] .tn-lane-label { width: auto; min-width: calc(84 * var(--tv-u)
 html[data-tv="1"][data-input="pad"] .pn-title button:focus { transform: none; }
 html[data-tv="1"] .pn-title button { width: fit-content; }
 html[data-tv="1"] .pn-grip { display: none; }
-html[data-tv="1"] .pg > [data-panel]::after, html[data-tv="1"] .pg > [data-panel]::before { display: none; }
 
 html[data-tv="1"] :is(.tn-stepper, .tn-goal) { gap: calc(12 * var(--tv-u)); }
 html[data-tv="1"] .tn-stepper-value { min-width: calc(56 * var(--tv-u)); }

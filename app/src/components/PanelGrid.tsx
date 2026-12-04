@@ -889,7 +889,9 @@ export function PanelGrid({
         return;
       }
       const handle = e.currentTarget;
-      move(id, shown().indexOf(id) + step);
+      const across = e.key === "ArrowLeft" || e.key === "ArrowRight";
+      const mirrored = across && getComputedStyle(handle).direction === "rtl";
+      move(id, shown().indexOf(id) + (mirrored ? -step : step));
       requestAnimationFrame(() => handle.focus());
       window.setTimeout(
         () => handle.scrollIntoView?.({ block: "nearest" }),
@@ -930,6 +932,7 @@ export function PanelGrid({
       <div
         ref={root}
         className="pg"
+        data-sizable={desktop ? "true" : undefined}
         data-expanded={expanded ? "true" : undefined}
         data-arranging={arranging ? "true" : undefined}
         onClickCapture={(e) => {

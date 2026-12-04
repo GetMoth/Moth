@@ -110,6 +110,55 @@ describe("PanelGrid", () => {
     expect((document.querySelector("[data-panel=a]") as HTMLElement).style.order).toBe("200");
   });
 
+  it("in a right-to-left layout plain Left moves a panel later and Right earlier, as they look", () => {
+    render(
+      <div dir="rtl">
+        <PanelGrid tab="t">
+          <Box id="a" />
+          <Box id="b" />
+        </PanelGrid>
+      </div>,
+    );
+    fireEvent.keyDown(screen.getByLabelText("move a"), { key: "ArrowLeft" });
+    expect(JSON.parse(localStorage.getItem("moth-v24-panels") ?? "{}").ord).toEqual({ t: ["b", "a"] });
+    fireEvent.keyDown(screen.getByLabelText("move a"), { key: "ArrowRight" });
+    expect(JSON.parse(localStorage.getItem("moth-v24-panels") ?? "{}").ord).toEqual({ t: ["a", "b"] });
+    fireEvent.keyDown(screen.getByLabelText("move a"), { key: "ArrowDown" });
+    expect(JSON.parse(localStorage.getItem("moth-v24-panels") ?? "{}").ord).toEqual({ t: ["b", "a"] });
+  });
+
+  it("marks the grid as sizable only on the desktop layout, so the resize pills show nowhere else", () => {
+    const { unmount } = render(
+      <PanelGrid tab="t">
+        <Box id="a" />
+      </PanelGrid>,
+    );
+    expect(document.querySelector(".pg")).toHaveAttribute("data-sizable", "true");
+    unmount();
+    render(
+      <LayoutContext.Provider value={layoutFor(390)}>
+        <PanelGrid tab="t">
+          <Box id="a" />
+        </PanelGrid>
+      </LayoutContext.Provider>,
+    );
+    expect(document.querySelector(".pg")).not.toHaveAttribute("data-sizable");
+  });
+
+  it.each([
+    ["the TV", true, false],
+    ["a Steam Deck in the desktop screen mode", false, true],
+  ])("on %s the grid is not sizable", (_, tv, deck) => {
+    render(
+      <DisplayContext.Provider value={{ mode: "auto", setMode: () => {}, tv, deck }}>
+        <PanelGrid tab="t">
+          <Box id="a" />
+        </PanelGrid>
+      </DisplayContext.Provider>,
+    );
+    expect(document.querySelector(".pg")).not.toHaveAttribute("data-sizable");
+  });
+
   it("a finger held on a panel lifts it to drag, and one that moves first just scrolls", () => {
     vi.useFakeTimers();
     render(

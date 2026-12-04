@@ -54,12 +54,14 @@ export function SteamDialog({ note, profileFirst, onClose, onSaved }: { note?: s
   const sync = useSync();
   const [retry, setRetry] = useState(false);
   const [loads, setLoads] = useState(0);
+  const [retried, setRetried] = useState(0);
   const [lastScope, setLastScope] = useState(sync.scope);
   if (lastScope !== sync.scope) {
     setLastScope(sync.scope);
     if (retry && sync.scope === null) {
       setRetry(false);
       setLoads((n) => n + 1);
+      setRetried(loads + 1);
     }
   }
 
@@ -68,8 +70,13 @@ export function SteamDialog({ note, profileFirst, onClose, onSaved }: { note?: s
     latest.current = { toast, onClose };
   });
   useEffect(() => {
+    const afterRetry = loads > 0 && loads === retried;
     api.getSteamSetup().then(
       (s) => {
+        if (afterRetry && !s.dialog.profile?.private) {
+          latest.current.onClose();
+          return;
+        }
         setSetup(s);
         setSteamId(s.steam_id ?? "");
       },
@@ -78,7 +85,7 @@ export function SteamDialog({ note, profileFirst, onClose, onSaved }: { note?: s
         latest.current.onClose();
       },
     );
-  }, [api, loads]);
+  }, [api, loads, retried]);
   const d = setup?.dialog;
   const kb = useTvKeyboard(keyRef, d?.key_label ?? "", { secret: true });
 
