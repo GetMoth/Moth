@@ -2370,5 +2370,15 @@
   "{} game and its cover are in": "{}本のゲームとカバーがそろいました",
   "{} game is in": "{}本のゲームがそろいました",
   "All {} games and covers are in|other": "{}本すべてのゲームとカバーがそろいました",
-  "All {} games are in|other": "{}本すべてのゲームがそろいました"
+  "All {} games are in|other": "{}本すべてのゲームがそろいました",
+  "Still reading. Covers come next.": "読み込み中です。カバーはこのあとです。",
+  "{1} / {2} covers stored": "{1} / {2} 枚のカバーを保存済み",
+  "Covers stored. From {}": "カバーを保存しました。{} から",
+  "{} import stopped": "{} のインポートが止まりました",
+  "{} imports stopped": "{} のインポートが止まりました",
+  "Step {} of {}": "ステップ {} / {}",
+  "{} games read from {}|other": "{} 本のゲームを {} から読み込みました",
+  "{} games ready|other": "{} 本のゲームの準備ができました",
+  "{} game read from {}": "{} 本のゲームを {} から読み込みました",
+  "{} game ready": "{} 本のゲームの準備ができました"
 }

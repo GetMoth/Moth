@@ -3819,5 +3819,21 @@
   "All {} games and covers are in|one": "{} hra i s obalem je tady",
   "All {} games are in|one": "{} hra je tady",
   "All {} games and covers are in|other": "Všech {} her i s obaly je tady",
-  "All {} games are in|other": "Všech {} her je tady"
+  "All {} games are in|other": "Všech {} her je tady",
+  "Still reading. Covers come next.": "Pořád čtu. Potom přijdou obaly.",
+  "{1} / {2} covers stored": "{1} / {2} obalů uloženo",
+  "Covers stored. From {}": "Obaly uloženy. Z {}",
+  "{} import stopped": "Import z {} se zastavil",
+  "{} imports stopped": "Importy z {} se zastavily",
+  "Step {} of {}": "Krok {} z {}",
+  "{} games read from {}|few": "{} hry načteny z {}",
+  "{} games read from {}|many": "{} hry načteno z {}",
+  "{} games read from {}|one": "{} hra načtena z {}",
+  "{} games read from {}|other": "{} her načteno z {}",
+  "{} games ready|few": "{} hry připraveny",
+  "{} games ready|many": "{} hry připraveno",
+  "{} games ready|one": "{} hra připravena",
+  "{} games ready|other": "{} her připraveno",
+  "{} game read from {}": "{} hra načtena z {}",
+  "{} game ready": "{} hra připravena"
 }

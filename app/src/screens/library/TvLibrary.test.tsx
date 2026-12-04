@@ -467,7 +467,8 @@ describe("Library on the pad, opened from elsewhere", () => {
     let fail = true;
     const getLibraryView = vi.fn(() => (fail ? Promise.reject(new Error("Disk busy.")) : base.getLibraryView()));
     renderTv({ getLibraryView }, "library");
-    expect(await screen.findByText(/Library couldn't load. Disk busy./)).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Your library didn't load" })).toBeInTheDocument();
+    expect(screen.getByText("Disk busy.")).toBeInTheDocument();
     fail = false;
     click("Retry");
     expect(await screen.findByRole("heading", { name: "All games", level: 2 })).toBeInTheDocument();

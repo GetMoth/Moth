@@ -5,6 +5,7 @@ import type { FirstRunFinished } from "../../bindings/FirstRunFinished";
 import type { FirstRunCopy } from "../../bindings/FirstRunCopy";
 import type { FirstRunStep } from "../../bindings/FirstRunStep";
 import type { FirstRunView } from "../../bindings/FirstRunView";
+import type { SyncScope } from "../../bindings/SyncScope";
 import { useToast } from "../../components/toast-context";
 import { useShell } from "../../shell/context";
 import { useSync } from "../../shell/sync";
@@ -14,6 +15,7 @@ import { CASE_STEPS, STEP_ORDER, neighbour, ordinalOf, resumeStep } from "./step
 export type Evenings = { hours: number; weekStart: "monday" | "sunday" };
 
 const PROGRESS_REFETCH_MS = 400;
+const SCOPES: readonly SyncScope[] = ["all", "steam", "gog", "epic", "itch", "xbox", "local"];
 
 /**
  * Step and view for the first-run flow. Every screen entered is recorded with `setFirstRunStep` (Hello included), the
@@ -113,10 +115,11 @@ export function useFirstRun(onDone: () => void) {
     [],
   );
 
+  const lampOn = step === "lighting" || !!view?.lamp;
   useEffect(() => {
-    if (step !== "lighting") return;
+    if (!lampOn) return;
     return onCoverUrlsRefreshed(() => void reload());
-  }, [reload, step]);
+  }, [reload, lampOn]);
 
   useEffect(() => {
     if (vanished && step) api.setFirstRunStep(ordinalOf(step)).catch(fail);
@@ -197,5 +200,11 @@ export function useFirstRun(onDone: () => void) {
     }
   }, [api, onDone, fail]);
 
-  return { loadError, retry, copy, view, step, steps, hidden, hide, evenings, setEvenings, busy, enter, go, connected, finish, skip, fail, reload };
+  const retryImport = useCallback((store: string) => startImport(SCOPES.includes(store as SyncScope) ? (store as SyncScope) : "all"), [startImport]);
+  const [lampSeen, setLampSeen] = useState(false);
+  const live = !!view?.lamp && view.lamp.state !== "done";
+  if (live && !lampSeen) setLampSeen(true);
+  const lamp = view?.lamp && (view.lamp.state !== "done" || lampSeen) ? view.lamp : null;
+
+  return { loadError, retry, copy, view, step, steps, hidden, hide, evenings, setEvenings, busy, enter, go, connected, finish, skip, fail, reload, lamp, importing: scope !== null, retryImport };
 }

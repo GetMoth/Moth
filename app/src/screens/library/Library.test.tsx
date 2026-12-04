@@ -40,7 +40,8 @@ describe("Library", () => {
     const base = fixtureApi();
     let fail = true;
     setup({ getLibraryView: () => (fail ? Promise.reject(new Error("Disk busy.")) : base.getLibraryView()) });
-    expect(await screen.findByText(/Library couldn't load. Disk busy./)).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Your library didn't load" })).toBeInTheDocument();
+    expect(screen.getByText("Disk busy.")).toBeInTheDocument();
     fail = false;
     await userEvent.setup().click(screen.getByRole("button", { name: "Retry" }));
     expect(await screen.findByRole("button", { name: "Pentiment" })).toBeInTheDocument();

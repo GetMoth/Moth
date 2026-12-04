@@ -86,14 +86,15 @@ pub(super) fn sync_state(w: &World) -> HashMap<String, crate::sync_state::StoreS
 fn a_steam_sync_stores_games_and_rarity_and_reports_progress_in_order() {
     let (w, stub) = (world(), steam());
     let events = RefCell::new(vec![]);
-    let s = sync(&w, &stub.base, &Gate::default(), Some(Store::Steam), &|p| events.borrow_mut().push((p.phase, p.text))).unwrap();
+    let s = sync(&w, &stub.base, &Gate::default(), Some(Store::Steam), &|p| events.borrow_mut().push((p.phase, p.text, p.done, p.store))).unwrap();
     assert_eq!(s.outcome, SyncOutcome::Done);
     assert_eq!((s.counts.games, s.counts.games_added, s.counts.rarity_filled, s.counts.achievements_private, s.counts.achievements_none), (3, 3, 1, 1, 1));
     assert_eq!(s.notes, vec!["1 game has private achievements"]);
     assert_eq!(s.toast, "Steam refreshed: 3 games, 3 new · rarity for 1 game");
     assert_eq!(owned(&w), ["10", "20", "30"]);
-    let phases: Vec<SyncPhase> = events.borrow().iter().map(|(p, _)| *p).collect();
-    assert_eq!(phases, [SyncPhase::Library, SyncPhase::Achievements, SyncPhase::Achievements, SyncPhase::Achievements, SyncPhase::Rarity, SyncPhase::Achievements]);
+    let phases: Vec<SyncPhase> = events.borrow().iter().map(|(p, ..)| *p).collect();
+    assert_eq!(phases, [SyncPhase::Library, SyncPhase::Library, SyncPhase::Achievements, SyncPhase::Achievements, SyncPhase::Achievements, SyncPhase::Rarity, SyncPhase::Achievements]);
+    assert_eq!((events.borrow()[1].2, events.borrow()[1].3.as_str()), (3, "steam"), "the games read are told once the store answered");
     assert_eq!(events.borrow().last().map(|e| e.1.as_str()), Some("Achievements 1 of 1"));
     let doc = crate::json_io::read_json(&w.data.join("achievements.json")).unwrap();
     assert_eq!(crate::steam_stats::parse_list(&doc["10"])[0].percent, Some(4.0));

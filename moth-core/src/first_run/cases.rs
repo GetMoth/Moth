@@ -3,7 +3,7 @@
 
 use serde::Serialize;
 
-use crate::i18n::{tr, tr_plural, tr_with, Lang};
+use crate::i18n::{tr, tr_plural, tr_plural_grouped_with, tr_with, Lang};
 
 use super::reveal::{hours_source, total_store_hours, HOURS_MIN};
 use super::{join_and, plural, thousands, CardIn, FirstRunInput, StoreIn, StoreState, HUGE_MIN, SAMPLE_COVERS, TINY_MAX};
@@ -257,6 +257,104 @@ pub fn import_bar(lang: Lang, input: &FirstRunInput, case: Case) -> ImportBar {
     ImportBar { state: ImportState::Done, stored, total, label, label_parts: vec![], percent_label: all.then(|| percent(total)), name }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[cfg_attr(any(test, feature = "ts"), derive(ts_rs::TS), ts(export, rename = "FirstRunLampState"))]
+#[serde(rename_all = "snake_case")]
+pub enum LampState {
+    Reading,
+    Covers,
+    Done,
+    /// A store stopped answering; the lamp offers to try its import again.
+    Failed,
+}
+
+/// The small lamp beside the dots on the steps around Lighting: the import's real counts, never an estimate.
+#[derive(Debug, Clone, Serialize)]
+#[cfg_attr(any(test, feature = "ts"), derive(ts_rs::TS), ts(export, rename = "FirstRunLamp"))]
+pub struct Lamp {
+    pub state: LampState,
+    /// How much of the mark is lit, 0 to 1: covers stored of all games. `None` while there is no total yet.
+    pub share: Option<f64>,
+    /// The headline cut around its numbers: text at even places, numbers at odd ones.
+    /// ["", "180", " / ", "412", " covers stored"], ["", "412", " games read from Steam"], ["Epic import stopped"].
+    pub head: Vec<String>,
+    /// The line under it: "Still reading. Covers come next.", "412 games read from Steam".
+    pub line: String,
+    /// The line is a finished step and gets a tick.
+    pub line_done: bool,
+    /// "Try again" when `Failed`.
+    pub retry_label: Option<String>,
+    /// The sync scope that retries: the failed store's id, or `all` for several.
+    pub retry_scope: Option<String>,
+    /// The mark's accessible name.
+    pub name: String,
+}
+
+const SLOT_MARK: [&str; 2] = ["\u{1}", "\u{2}"];
+
+/// `text` cut at the filled-in numbers (`marks` stand in for them): text, number, text, ...
+fn cut(text: &str, numbers: &[String]) -> Vec<String> {
+    let mut out = vec![];
+    let mut rest = text.to_string();
+    for (mark, n) in SLOT_MARK.iter().zip(numbers) {
+        match rest.split_once(mark) {
+            Some((before, after)) => {
+                out.push(before.to_string());
+                out.push(n.clone());
+                rest = after.to_string();
+            }
+            None => return vec![SLOT_MARK.iter().zip(numbers).fold(text.to_string(), |t, (m, n)| t.replace(m, n))],
+        }
+    }
+    out.push(rest);
+    out
+}
+
+fn games_read(lang: Lang, n: u32, names: &[String]) -> String {
+    tr_plural_grouped_with(lang, i64::from(n), "{} game read from {}", "{} games read from {}", &[&join_and(lang, names)])
+}
+
+/// Failed first (it is the one that asks for something), then reading, covers, done. `None` before any store answered.
+pub fn lamp(lang: Lang, input: &FirstRunInput, case: Case) -> Option<Lamp> {
+    let name = tr(lang, "Import progress");
+    let failed: Vec<&StoreIn> = input.stores.iter().filter(|s| s.state == StoreState::Failed).collect();
+    if !failed.is_empty() {
+        let names: Vec<String> = failed.iter().map(|s| s.name.clone()).collect();
+        let head = if names.len() == 1 { tr_with(lang, "{} import stopped", &[&names[0]]) } else { tr_with(lang, "{} imports stopped", &[&join_and(lang, &names)]) };
+        let scope = if failed.len() == 1 { failed[0].id.clone() } else { "all".into() };
+        return Some(Lamp { state: LampState::Failed, share: None, head: vec![head], line: failed_note(lang, &input.stores).unwrap_or_default(), line_done: false, retry_label: Some(tr(lang, "Try again")), retry_scope: Some(scope), name });
+    }
+    let sending: Vec<&StoreIn> = input.stores.iter().filter(|s| matches!(s.state, StoreState::Importing | StoreState::Done)).collect();
+    let names: Vec<String> = sending.iter().map(|s| s.name.clone()).collect();
+    let bar = import_bar(lang, input, case);
+    match bar.state {
+        ImportState::Reading => {
+            let read: u32 = sending.iter().map(|s| s.count).sum();
+            let head = if read == 0 || names.is_empty() {
+                vec![bar.label]
+            } else {
+                let shown = thousands(lang, i64::from(read));
+                let text = games_read(lang, read, &names).replacen(&shown, SLOT_MARK[0], 1);
+                cut(&text, &[shown])
+            };
+            Some(Lamp { state: LampState::Reading, share: None, head, line: tr(lang, "Still reading. Covers come next."), line_done: false, retry_label: None, retry_scope: None, name })
+        }
+        ImportState::Covers => {
+            let numbers = [thousands(lang, i64::from(bar.stored)), thousands(lang, i64::from(bar.total))];
+            let text = tr_with(lang, "{1} / {2} covers stored", &SLOT_MARK);
+            let share = f64::from(bar.stored) / f64::from(bar.total.max(1));
+            Some(Lamp { state: LampState::Covers, share: Some(share), head: cut(&text, &numbers), line: games_read(lang, bar.total, &names), line_done: true, retry_label: None, retry_scope: None, name })
+        }
+        ImportState::Done if !names.is_empty() && bar.total > 0 => {
+            let shown = thousands(lang, i64::from(bar.total));
+            let text = tr_plural_grouped_with(lang, i64::from(bar.total), "{} game ready", "{} games ready", &[]).replacen(&shown, SLOT_MARK[0], 1);
+            let line = if bar.stored >= bar.total { tr_with(lang, "Covers stored. From {}", &[&join_and(lang, &names)]) } else { tr_with(lang, "From {}", &[&join_and(lang, &names)]) };
+            Some(Lamp { state: LampState::Done, share: Some(1.0), head: cut(&text, &[shown]), line, line_done: false, retry_label: None, retry_scope: None, name })
+        }
+        ImportState::Done => None,
+    }
+}
+
 /// The full-bleed "Your library is loading" screen, "Your library is ready" once nothing is left to read or store; `None` when nothing came in.
 pub fn lighting_view(lang: Lang, input: &FirstRunInput, case: Case) -> Option<LightingView> {
     if case == Case::NoStores {
@@ -473,6 +571,61 @@ mod tests {
         i.covers_filling = false;
         let bar = import_bar(Lang::English, &i, Case::Usual);
         assert_eq!((bar.state, bar.stored, bar.label.as_str(), bar.percent_label), (ImportState::Done, 59, "All 60 games are in", None), "a fill that stopped short never claims every cover");
+    }
+
+    #[test]
+    fn the_lamp_reads_then_counts_covers_then_says_ready_and_asks_again_after_a_failure() {
+        let mut i = input(lib(60), vec![store("Steam", StoreState::Importing, 412, true), store("GOG", StoreState::Idle, 0, true)]);
+        let l = lamp(Lang::English, &i, Case::Usual).unwrap();
+        assert_eq!((l.state, l.share, l.head.concat().as_str(), l.line.as_str(), l.line_done), (LampState::Reading, None, "412 games read from Steam", "Still reading. Covers come next.", false));
+        assert_eq!(l.head, ["", "412", " games read from Steam"]);
+        i.stores[0].count = 0;
+        assert_eq!(lamp(Lang::English, &i, Case::Usual).unwrap().head, ["Reading your games from Steam"], "no number before the first game arrives");
+
+        i.stores[0] = steam(60);
+        i.covers_filling = true;
+        for c in i.cards.iter_mut().take(18) {
+            c.cover_stored = true;
+        }
+        let l = lamp(Lang::English, &i, Case::Usual).unwrap();
+        assert_eq!((l.state, l.share, l.line.as_str(), l.line_done), (LampState::Covers, Some(0.3), "60 games read from Steam", true));
+        assert_eq!(l.head, ["", "18", " / ", "60", " covers stored"]);
+
+        i.cards.iter_mut().for_each(|c| c.cover_stored = true);
+        let l = lamp(Lang::English, &i, Case::Usual).unwrap();
+        assert_eq!((l.state, l.head.concat().as_str(), l.line.as_str(), l.retry_label), (LampState::Done, "60 games ready", "Covers stored. From Steam", None));
+        i.covers_filling = false;
+        i.cards[0].cover_stored = false;
+        assert_eq!(lamp(Lang::English, &i, Case::Usual).unwrap().line, "From Steam", "a fill that stopped short never says every cover is stored");
+
+        i.stores.push(store("Epic", StoreState::Failed, 0, true));
+        let l = lamp(Lang::English, &i, Case::Usual).unwrap();
+        assert_eq!((l.state, l.head.as_slice(), l.retry_label.as_deref(), l.retry_scope.as_deref()), (LampState::Failed, ["Epic import stopped".to_string()].as_slice(), Some("Try again"), Some("epic")));
+        assert_eq!(l.line, "Epic didn't answer. Epic's games are added when it's back.");
+        i.stores[0].state = StoreState::Failed;
+        let l = lamp(Lang::English, &i, Case::Usual).unwrap();
+        assert_eq!((l.head[0].as_str(), l.retry_scope.as_deref()), ("Steam and Epic imports stopped", Some("all")));
+
+        assert!(lamp(Lang::English, &input(vec![], vec![store("Steam", StoreState::Idle, 0, true)]), Case::NoStores).is_none(), "nothing connected, no lamp");
+    }
+
+    #[test]
+    fn the_lamp_sets_its_numbers_apart_in_every_language() {
+        let mut i = input(lib(1250), vec![steam(1250)]);
+        i.covers_filling = true;
+        for c in i.cards.iter_mut().take(1200) {
+            c.cover_stored = true;
+        }
+        let reading = input(lib(10), vec![store("Steam", StoreState::Importing, 1250, true)]);
+        for lang in Lang::ALL {
+            let l = lamp(*lang, &i, Case::Usual).unwrap();
+            assert_eq!(l.head.len(), 5, "{lang:?} {:?}", l.head);
+            assert_eq!((l.head[1].as_str(), l.head[3].as_str()), (thousands(*lang, 1200).as_str(), thousands(*lang, 1250).as_str()), "{lang:?}");
+            let r = lamp(*lang, &reading, Case::Usual).unwrap();
+            assert_eq!(r.head.len(), 3, "{lang:?} {:?}", r.head);
+            assert_eq!(r.head[1], thousands(*lang, 1250), "{lang:?}");
+            assert!(r.head.iter().chain(&l.head).all(|p| !p.contains('\u{1}') && !p.contains('\u{2}')), "{lang:?}");
+        }
     }
 
     #[test]

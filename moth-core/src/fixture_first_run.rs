@@ -296,7 +296,7 @@ fn shared(lang: Lang) -> Value {
     let routes = [Step::Hello, Step::Stores, Step::Sources, Step::Evenings, Step::Lighting, Step::Reveal, Step::FirstThree, Step::StartsTonight];
     json!({
         "hello": hello_copy(lang),
-        "dots": routes.iter().map(|s| json!({ "step": s, "dots": dots(*s) })).collect::<Vec<_>>(),
+        "dots": routes.iter().map(|s| json!({ "step": s, "dots": dots(*s), "label": first_run::step_label(lang, *s) })).collect::<Vec<_>>(),
         "landing_toast": first_run::LANDING_TOAST,
     })
 }

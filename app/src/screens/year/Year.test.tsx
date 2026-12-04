@@ -284,7 +284,8 @@ describe("Year load failures", () => {
       </ApiContext.Provider>,
     );
     await user.click(within(await screen.findByRole("radiogroup", { name: "Period" })).getByLabelText("All time"));
-    expect(await screen.findByText(/Stats couldn't load. Disk busy./)).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Your stats didn't load" })).toBeInTheDocument();
+    expect(screen.getByText("Disk busy.")).toBeInTheDocument();
     fail = false;
     await user.click(screen.getByRole("button", { name: "Retry" }));
     expect(await screen.findByRole("radiogroup", { name: "Period" })).toBeInTheDocument();

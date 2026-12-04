@@ -17,6 +17,7 @@ import { Lighting } from "./Lighting";
 import { NoStores } from "./NoStores";
 import { PhoneRecording } from "./PhoneRecording";
 import { Reveal } from "./Reveal";
+import { LampContext, type LampState } from "./lampContext";
 import { ScreenActionsContext, type ScreenActions, type ScreenActionsHost } from "./screenActions";
 import { Stores } from "./Stores";
 import { neighbour } from "./steps";
@@ -83,6 +84,7 @@ export function FirstRun({ onDone }: FirstRunProps) {
     [],
   );
   const { copy, step, view } = f;
+  const lampState = useMemo<LampState>(() => ({ lamp: f.lamp, busy: f.importing, retry: f.retryImport }), [f.lamp, f.importing, f.retryImport]);
   const first = step === "hello";
   const missing = !!view && ((step === "lighting" && !view.lighting) || (step === "reveal" && !view.reveal) || (step === "first_three" && !view.first_three) || (step === "starts_tonight" && !view.no_stores));
   const last = step ? neighbour(f.steps, step, 1) === null : false;
@@ -111,6 +113,7 @@ export function FirstRun({ onDone }: FirstRunProps) {
 
   return (
     <ScreenActionsContext.Provider value={host}>
+    <LampContext.Provider value={lampState}>
     <div role="dialog" aria-modal="true" aria-label={t("Set up Moth")} className="fr-root" data-step={step ?? undefined} data-case={view?.case}>
       {f.loadError && !view && <LoadFailed message={f.loadError} onRetry={f.retry} onSkip={() => void f.skip()} />}
       {copy && step === "hello" && !recording && <Hello copy={copy} onNext={() => (phone ? setRecording(true) : f.go(1))} phone={phone} onPair={() => setPairing(true)} />}
@@ -126,6 +129,7 @@ export function FirstRun({ onDone }: FirstRunProps) {
       {copy && view && step === "starts_tonight" && <NoStores copy={copy} view={view} busy={f.busy} onStores={() => f.enter("stores")} onFinish={() => void f.finish([], false)} />}
       {copy && missing && <Pending busy={f.busy} onBack={() => f.go(-1)} onNext={() => (last ? void f.finish([], false) : f.go(1))} />}
     </div>
+    </LampContext.Provider>
     </ScreenActionsContext.Provider>
   );
 }

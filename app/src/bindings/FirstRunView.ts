@@ -2,6 +2,7 @@
 import type { FirstRunCase } from "./FirstRunCase";
 import type { FirstRunEvenings } from "./FirstRunEvenings";
 import type { FirstRunFirstThree } from "./FirstRunFirstThree";
+import type { FirstRunLamp } from "./FirstRunLamp";
 import type { FirstRunLighting } from "./FirstRunLighting";
 import type { FirstRunNoStores } from "./FirstRunNoStores";
 import type { FirstRunReveal } from "./FirstRunReveal";
@@ -9,4 +10,8 @@ import type { FirstRunSourcesScreen } from "./FirstRunSourcesScreen";
 import type { FirstRunStep } from "./FirstRunStep";
 import type { FirstRunStoresScreen } from "./FirstRunStoresScreen";
 
-export type FirstRunView = { case: FirstRunCase, steps: Array<FirstRunStep>, stores: FirstRunStoresScreen, sources: FirstRunSourcesScreen, evenings: FirstRunEvenings, lighting: FirstRunLighting | null, reveal: FirstRunReveal | null, first_three: FirstRunFirstThree | null, no_stores: FirstRunNoStores | null, landing_toast: string, };
+export type FirstRunView = { case: FirstRunCase, steps: Array<FirstRunStep>, stores: FirstRunStoresScreen, sources: FirstRunSourcesScreen, evenings: FirstRunEvenings, lighting: FirstRunLighting | null, reveal: FirstRunReveal | null, first_three: FirstRunFirstThree | null, no_stores: FirstRunNoStores | null, 
+/**
+ * The import's lamp beside the dots on the steps that have no import bar of their own.
+ */
+lamp: FirstRunLamp | null, landing_toast: string, };

@@ -3542,5 +3542,17 @@
   "All {} games and covers are in|one": "{} mäng ja selle kaas on käes",
   "All {} games are in|one": "{} mäng on käes",
   "All {} games and covers are in|other": "Kõik {} mängu ja kaant on käes",
-  "All {} games are in|other": "Kõik {} mängu on käes"
+  "All {} games are in|other": "Kõik {} mängu on käes",
+  "Still reading. Covers come next.": "Loen veel. Kaaned tulevad järgmisena.",
+  "{1} / {2} covers stored": "{1} / {2} kaant salvestatud",
+  "Covers stored. From {}": "Kaaned salvestatud. Allikas: {}",
+  "{} import stopped": "{} import peatus",
+  "{} imports stopped": "Impordid peatusid: {}",
+  "Step {} of {}": "Samm {}/{}",
+  "{} games read from {}|one": "{} mäng loetud: {}",
+  "{} games read from {}|other": "{} mängu loetud: {}",
+  "{} games ready|one": "{} mäng valmis",
+  "{} games ready|other": "{} mängu valmis",
+  "{} game read from {}": "{} mäng loetud: {}",
+  "{} game ready": "{} mäng valmis"
 }

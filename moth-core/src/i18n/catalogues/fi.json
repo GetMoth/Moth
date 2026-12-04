@@ -3543,5 +3543,17 @@
   "All {} games and covers are in|one": "{} peli ja sen kansikuva ovat valmiina",
   "All {} games are in|one": "{} peli on valmiina",
   "All {} games and covers are in|other": "Kaikki {} peliä ja kansikuvat ovat valmiina",
-  "All {} games are in|other": "Kaikki {} peliä ovat valmiina"
+  "All {} games are in|other": "Kaikki {} peliä ovat valmiina",
+  "Still reading. Covers come next.": "Luetaan yhä. Kannet tulevat sitten.",
+  "{1} / {2} covers stored": "{1} / {2} kantta tallennettu",
+  "Covers stored. From {}": "Kannet tallennettu. Lähde: {}",
+  "{} import stopped": "{}-tuonti pysähtyi",
+  "{} imports stopped": "Tuonnit pysähtyivät: {}",
+  "Step {} of {}": "Vaihe {}/{}",
+  "{} games read from {}|one": "{} peli luettu: {}",
+  "{} games read from {}|other": "{} peliä luettu: {}",
+  "{} games ready|one": "{} peli valmiina",
+  "{} games ready|other": "{} peliä valmiina",
+  "{} game read from {}": "{} peli luettu: {}",
+  "{} game ready": "{} peli valmiina"
 }

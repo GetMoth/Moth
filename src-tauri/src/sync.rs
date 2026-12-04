@@ -185,8 +185,15 @@ impl Run<'_> {
         let public = if steam.is_none() { self.config.public_id.as_deref() } else { None };
         let env = library_env(self.env, steam.as_ref(), public);
         let update = update_library(&mut self.conn, &env, account, self.scope, self.config.steam_id.clone().filter(|_| self.config.linked)).map_err(|e| e.to_string())?;
+        self.tell_counts(&update);
         self.update.absorb(update);
         Ok(())
+    }
+
+    fn tell_counts(&self, update: &LibraryUpdate) {
+        for store in &update.fetched {
+            (self.emit)(progress(store.id(), SyncPhase::Library, update.counts.get(store).copied().unwrap_or(0) as u32, 0));
+        }
     }
 
     /// itch.io and Xbox: each has its own bucket and is read only when its key is saved.
@@ -197,6 +204,7 @@ impl Run<'_> {
             }
             let env = library_env(self.env, None, None);
             let update = update_key_store(&mut self.conn, &env, store).map_err(|e| e.to_string())?;
+            self.tell_counts(&update);
             self.update.absorb(update);
         }
         Ok(())

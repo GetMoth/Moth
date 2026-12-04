@@ -3888,5 +3888,21 @@
   "All {} games and covers are in|one": "{} gra i jej okładka są już tutaj",
   "All {} games are in|one": "{} gra jest już tutaj",
   "All {} games and covers are in|other": "Wszystkie gry ({}) i okładki są już tutaj",
-  "All {} games are in|other": "Wszystkie gry ({}) są już tutaj"
+  "All {} games are in|other": "Wszystkie gry ({}) są już tutaj",
+  "Still reading. Covers come next.": "Wciąż czytam. Potem okładki.",
+  "{1} / {2} covers stored": "{1} / {2} okładek zapisanych",
+  "Covers stored. From {}": "Okładki zapisane. Z {}",
+  "{} import stopped": "Import z {} zatrzymany",
+  "{} imports stopped": "Importy z {} zatrzymane",
+  "Step {} of {}": "Krok {} z {}",
+  "{} games read from {}|few": "{} gry wczytane z {}",
+  "{} games read from {}|many": "{} gier wczytanych z {}",
+  "{} games read from {}|one": "{} gra wczytana z {}",
+  "{} games read from {}|other": "{} gry wczytanej z {}",
+  "{} games ready|few": "{} gry gotowe",
+  "{} games ready|many": "{} gier gotowych",
+  "{} games ready|one": "{} gra gotowa",
+  "{} games ready|other": "{} gry gotowej",
+  "{} game read from {}": "{} gra wczytana z {}",
+  "{} game ready": "{} gra gotowa"
 }

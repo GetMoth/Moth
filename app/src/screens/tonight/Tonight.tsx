@@ -31,44 +31,12 @@ import { radarEmpty } from "./radarEmpty";
 import { UpNext } from "./UpNext";
 import { useOnline } from "./useOnline";
 import { useTonightActions } from "./useTonightActions";
-import { LoadFailed } from "../../components/LoadFailed";
+import { PageLoading } from "../../components/PageLoading";
 import { useTonightData } from "./useTonightData";
 import { Week } from "./Week";
 import { usePhone } from "../../shell/usePhonePlatform";
 import { useNightsData } from "./useNightsData";
 import { t } from "../../i18n/t";
-
-function Unavailable({ message, onRetry }: { message: string | null; onRetry: () => void }) {
-  return (
-    <section className="m-page" aria-labelledby="tn-fallback-h">
-      <h1 id="tn-fallback-h" className="t-page-h1">
-        {t("Plan")}
-      </h1>
-      {message && <LoadFailed message={t("Plan couldn't load. {}", message)} onRetry={onRetry} />}
-      <LiveStatusLine />
-    </section>
-  );
-}
-
-function Loading() {
-  return (
-    <section
-      className="m-page"
-      aria-busy="true"
-      aria-labelledby="tn-fallback-h"
-    >
-      <h1 id="tn-fallback-h" className="t-page-h1">
-        {t("Plan")}
-      </h1>
-      <div className="tn-skel" aria-hidden="true">
-        <div className="tn-skel-hero" />
-        <div className="tn-skel-row" />
-        <div className="tn-skel-row" />
-        <div className="tn-skel-row" />
-      </div>
-    </section>
-  );
-}
 
 const NO_ITEMS: ReadonlyArray<UpNextItem> = [];
 
@@ -121,8 +89,12 @@ export function Tonight() {
   const menuItem =
     view && menuIndex >= 0 ? view.up_next.items[menuIndex] : null;
 
-  if (!view && !data.error) return <Loading />;
-  if (!view) return <Unavailable message={data.error} onRetry={() => void data.reload()} />;
+  if (!view)
+    return (
+      <PageLoading page="plan" title={t("Plan")} error={data.error} onRetry={() => void data.reload()}>
+        {data.error && <LiveStatusLine />}
+      </PageLoading>
+    );
   const idle = view.now.state === "idle";
   const elsewhere = idle && liveLoad.kind === "ready" ? liveLoad.status.elsewhere : null;
   const queue = { ...view.up_next, items: [...move.items] };

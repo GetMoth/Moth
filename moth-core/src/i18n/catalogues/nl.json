@@ -3546,5 +3546,17 @@
   "All {} games and covers are in|one": "{} game en de cover zijn binnen",
   "All {} games are in|one": "{} game is binnen",
   "All {} games and covers are in|other": "Alle {} games en covers zijn binnen",
-  "All {} games are in|other": "Alle {} games zijn binnen"
+  "All {} games are in|other": "Alle {} games zijn binnen",
+  "Still reading. Covers come next.": "Nog aan het lezen. Daarna de covers.",
+  "{1} / {2} covers stored": "{1} / {2} covers opgeslagen",
+  "Covers stored. From {}": "Covers opgeslagen. Van {}",
+  "{} import stopped": "Import van {} gestopt",
+  "{} imports stopped": "Imports van {} gestopt",
+  "Step {} of {}": "Stap {} van {}",
+  "{} games read from {}|one": "{} game gelezen van {}",
+  "{} games read from {}|other": "{} games gelezen van {}",
+  "{} games ready|one": "{} game klaar",
+  "{} games ready|other": "{} games klaar",
+  "{} game read from {}": "{} game gelezen van {}",
+  "{} game ready": "{} game klaar"
 }

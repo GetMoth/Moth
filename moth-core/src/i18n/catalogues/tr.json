@@ -3482,5 +3482,15 @@
   "{} game and its cover are in": "{} oyun ve kapağı geldi",
   "{} game is in": "{} oyun geldi",
   "All {} games and covers are in|other": "{} oyunun tamamı ve kapakları geldi",
-  "All {} games are in|other": "{} oyunun tamamı geldi"
+  "All {} games are in|other": "{} oyunun tamamı geldi",
+  "Still reading. Covers come next.": "Hâlâ okunuyor. Kapaklar sonra geliyor.",
+  "{1} / {2} covers stored": "{1} / {2} kapak kaydedildi",
+  "Covers stored. From {}": "Kapaklar kaydedildi. Kaynak: {}",
+  "{} import stopped": "{} içe aktarımı durdu",
+  "{} imports stopped": "İçe aktarımlar durdu: {}",
+  "Step {} of {}": "Adım {} / {}",
+  "{} games read from {}|other": "{} oyun okundu: {}",
+  "{} games ready|other": "{} oyun hazır",
+  "{} game read from {}": "{} oyun okundu: {}",
+  "{} game ready": "{} oyun hazır"
 }

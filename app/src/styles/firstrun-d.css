@@ -126,3 +126,15 @@
 .fr-root button.m-switch { min-width: 0; min-height: 0; }
 .fr-store { position: relative; }
 .fr-store .fr-src-state > .m-switch { position: absolute; top: 18px; inset-inline-end: 18px; }
+.fr-top { display: flex; flex-direction: column; gap: 12px; }
+.fr-dots-row { display: flex; align-items: center; gap: 12px; }
+.fr-step-of { font: 500 12px var(--font-body); color: var(--c-text-3); font-variant-numeric: tabular-nums; }
+.fr-lamp { display: flex; align-items: center; gap: 4px 6px; margin-inline-start: -14px; max-width: 520px; }
+.fr-lamp .mk-prog { flex: none; }
+.fr-lamp-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; font: 400 13px / 1.4 var(--font-body); color: var(--c-text-3); }
+.fr-lamp-line i { color: var(--c-teal); margin-inline-end: 4px; }
+.fr-lamp-h { font: 600 17px / 1.2 var(--font-body); color: var(--c-text); }
+.fr-lamp-num { font: 600 30px / 1 var(--font-display); letter-spacing: -0.02em; color: var(--c-amber); font-variant-numeric: tabular-nums; margin-inline-end: 6px; }
+.fr-lamp-of { font: 600 17px / 1 var(--font-display); color: var(--c-text-3); font-variant-numeric: tabular-nums; margin-inline: 2px 6px; }
+.fr-lamp[data-state="failed"] .fr-lamp-text { flex: 1; }
+.fr-lamp[data-state="failed"] .btn { flex: none; }

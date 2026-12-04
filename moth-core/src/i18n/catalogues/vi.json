@@ -3479,5 +3479,15 @@
   "{} game and its cover are in": "{} game và ảnh bìa đã vào đủ",
   "{} game is in": "Đã có {} game",
   "All {} games and covers are in|other": "Đã có đủ {} game và ảnh bìa",
-  "All {} games are in|other": "Đã có đủ {} game"
+  "All {} games are in|other": "Đã có đủ {} game",
+  "Still reading. Covers come next.": "Vẫn đang đọc. Ảnh bìa sẽ đến sau.",
+  "{1} / {2} covers stored": "Đã lưu {1} / {2} ảnh bìa",
+  "Covers stored. From {}": "Đã lưu ảnh bìa. Từ {}",
+  "{} import stopped": "Đã dừng nhập từ {}",
+  "{} imports stopped": "Đã dừng nhập từ {}",
+  "Step {} of {}": "Bước {} / {}",
+  "{} games read from {}|other": "Đã đọc {} trò chơi từ {}",
+  "{} games ready|other": "{} trò chơi đã sẵn sàng",
+  "{} game read from {}": "Đã đọc {} trò chơi từ {}",
+  "{} game ready": "{} trò chơi đã sẵn sàng"
 }

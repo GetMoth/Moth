@@ -34,12 +34,13 @@ function setup(overrides: Partial<MothApi> = {}) {
 }
 
 describe("Plan", () => {
-  it("holds the layout with skeleton rows while the first load runs", async () => {
+  it("shows the loading mark and one line while the first load runs", async () => {
     setup({ getTonightView: () => new Promise(() => undefined) });
-    const heading = await screen.findByRole("heading", { name: "Plan" });
+    const heading = await screen.findByRole("heading", { name: "Plan", level: 1 });
     const page = heading.closest("section")!;
     expect(page).toHaveAttribute("aria-busy", "true");
-    expect(page.querySelectorAll(".tn-skel > *")).toHaveLength(4);
+    expect(within(page).getByRole("heading", { name: "Loading your plan" })).toBeInTheDocument();
+    expect(within(page).getByRole("img", { name: "Loading your plan" })).toBeInTheDocument();
   });
 
   it("says Plan couldn't load, as an alert, and Retry loads it again", async () => {
@@ -47,7 +48,8 @@ describe("Plan", () => {
     let fail = true;
     setup({ getTonightView: vi.fn((...a: Parameters<MothApi["getTonightView"]>) => (fail ? Promise.reject(new Error("Disk busy.")) : base.getTonightView(...a))) });
     const alert = await screen.findByRole("alert");
-    expect(alert).toHaveTextContent("Plan couldn't load. Disk busy.");
+    expect(alert).toHaveTextContent("Your plan didn't load");
+    expect(alert).toHaveTextContent("Disk busy.");
     fail = false;
     await userEvent.click(within(alert).getByRole("button", { name: "Retry" }));
     expect(await screen.findByRole("heading", { name: "Saturday" })).toBeInTheDocument();

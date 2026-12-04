@@ -3546,5 +3546,17 @@
   "All {} games and covers are in|one": "{} játék és borítója megvan",
   "All {} games are in|one": "{} játék megvan",
   "All {} games and covers are in|other": "Mind a(z) {} játék és borító megvan",
-  "All {} games are in|other": "Mind a(z) {} játék megvan"
+  "All {} games are in|other": "Mind a(z) {} játék megvan",
+  "Still reading. Covers come next.": "Még olvasom. Utána jönnek a borítók.",
+  "{1} / {2} covers stored": "{1} / {2} borító mentve",
+  "Covers stored. From {}": "Borítók mentve. Forrás: {}",
+  "{} import stopped": "A(z) {} importálása leállt",
+  "{} imports stopped": "Leálltak az importálások: {}",
+  "Step {} of {}": "{}. lépés / {}",
+  "{} games read from {}|one": "{} játék beolvasva innen: {}",
+  "{} games read from {}|other": "{} játék beolvasva innen: {}",
+  "{} games ready|one": "{} játék kész",
+  "{} games ready|other": "{} játék kész",
+  "{} game read from {}": "{} játék beolvasva innen: {}",
+  "{} game ready": "{} játék kész"
 }

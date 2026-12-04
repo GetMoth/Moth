@@ -3888,5 +3888,21 @@
   "All {} games and covers are in|one": "{} igra i njen omot su tu",
   "All {} games are in|one": "{} igra je tu",
   "All {} games and covers are in|other": "Svih {} igara i omota je tu",
-  "All {} games are in|other": "Svih {} igara je tu"
+  "All {} games are in|other": "Svih {} igara je tu",
+  "Still reading. Covers come next.": "Još čitam. Omoti dolaze posle.",
+  "{1} / {2} covers stored": "{1} / {2} omota sačuvano",
+  "Covers stored. From {}": "Omoti sačuvani. Iz {}",
+  "{} import stopped": "Uvoz iz {} je stao",
+  "{} imports stopped": "Uvozi iz {} su stali",
+  "Step {} of {}": "Korak {} od {}",
+  "{} games read from {}|few": "{} igre pročitane iz {}",
+  "{} games read from {}|many": "{} igara pročitano iz {}",
+  "{} games read from {}|one": "{} igra pročitana iz {}",
+  "{} games read from {}|other": "{} igara pročitano iz {}",
+  "{} games ready|few": "{} igre spremne",
+  "{} games ready|many": "{} igara spremno",
+  "{} games ready|one": "{} igra spremna",
+  "{} games ready|other": "{} igara spremno",
+  "{} game read from {}": "{} igra pročitana iz {}",
+  "{} game ready": "{} igra spremna"
 }

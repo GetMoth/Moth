@@ -3482,5 +3482,15 @@
   "{} game and its cover are in": "{}款游戏和封面都已就绪",
   "{} game is in": "{}款游戏已就绪",
   "All {} games and covers are in|other": "全部{}款游戏和封面都已就绪",
-  "All {} games are in|other": "全部{}款游戏已就绪"
+  "All {} games are in|other": "全部{}款游戏已就绪",
+  "Still reading. Covers come next.": "仍在读取。封面随后就来。",
+  "{1} / {2} covers stored": "已保存 {1} / {2} 张封面",
+  "Covers stored. From {}": "封面已保存。来自 {}",
+  "{} import stopped": "{} 导入已停止",
+  "{} imports stopped": "{} 导入已停止",
+  "Step {} of {}": "第 {} 步，共 {} 步",
+  "{} games read from {}|other": "已从 {2} 读取 {1} 款游戏",
+  "{} games ready|other": "{} 款游戏已就绪",
+  "{} game read from {}": "已从 {2} 读取 {1} 款游戏",
+  "{} game ready": "{} 款游戏已就绪"
 }

@@ -3546,5 +3546,17 @@
   "All {} games and covers are in|one": "{} spill og omslaget er inne",
   "All {} games are in|one": "{} spill er inne",
   "All {} games and covers are in|other": "Alle {} spill og omslag er inne",
-  "All {} games are in|other": "Alle {} spill er inne"
+  "All {} games are in|other": "Alle {} spill er inne",
+  "Still reading. Covers come next.": "Leser fortsatt. Omslagene kommer etterpå.",
+  "{1} / {2} covers stored": "{1} / {2} omslag lagret",
+  "Covers stored. From {}": "Omslag lagret. Fra {}",
+  "{} import stopped": "Import fra {} stoppet",
+  "{} imports stopped": "Importer fra {} stoppet",
+  "Step {} of {}": "Steg {} av {}",
+  "{} games read from {}|one": "{} spill lest fra {}",
+  "{} games read from {}|other": "{} spill lest fra {}",
+  "{} games ready|one": "{} spill klart",
+  "{} games ready|other": "{} spill klare",
+  "{} game read from {}": "{} spill lest fra {}",
+  "{} game ready": "{} spill klart"
 }

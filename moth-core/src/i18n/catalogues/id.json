@@ -3479,5 +3479,15 @@
   "{} game and its cover are in": "{} gim dan sampulnya sudah masuk",
   "{} game is in": "{} gim sudah masuk",
   "All {} games and covers are in|other": "Semua {} gim dan sampulnya sudah masuk",
-  "All {} games are in|other": "Semua {} gim sudah masuk"
+  "All {} games are in|other": "Semua {} gim sudah masuk",
+  "Still reading. Covers come next.": "Masih membaca. Sampul menyusul.",
+  "{1} / {2} covers stored": "{1} / {2} sampul tersimpan",
+  "Covers stored. From {}": "Sampul tersimpan. Dari {}",
+  "{} import stopped": "Impor {} berhenti",
+  "{} imports stopped": "Impor {} berhenti",
+  "Step {} of {}": "Langkah {} dari {}",
+  "{} games read from {}|other": "{} gim dibaca dari {}",
+  "{} games ready|other": "{} gim siap",
+  "{} game read from {}": "{} gim dibaca dari {}",
+  "{} game ready": "{} gim siap"
 }

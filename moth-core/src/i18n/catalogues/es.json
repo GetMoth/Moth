@@ -3612,5 +3612,19 @@
   "All {} games and covers are in|one": "{} juego y su portada ya están",
   "All {} games are in|one": "{} juego ya está",
   "All {} games and covers are in|other": "Ya están los {} juegos y sus portadas",
-  "All {} games are in|other": "Ya están los {} juegos"
+  "All {} games are in|other": "Ya están los {} juegos",
+  "Still reading. Covers come next.": "Sigue leyendo. Luego vienen las portadas.",
+  "{1} / {2} covers stored": "{1} / {2} portadas guardadas",
+  "Covers stored. From {}": "Portadas guardadas. De {}",
+  "{} import stopped": "Importación de {} detenida",
+  "{} imports stopped": "Importaciones de {} detenidas",
+  "Step {} of {}": "Paso {} de {}",
+  "{} games read from {}|many": "{} de juegos leídos de {}",
+  "{} games read from {}|one": "{} juego leído de {}",
+  "{} games read from {}|other": "{} juegos leídos de {}",
+  "{} games ready|many": "{} de juegos listos",
+  "{} games ready|one": "{} juego listo",
+  "{} games ready|other": "{} juegos listos",
+  "{} game read from {}": "{} juego leído de {}",
+  "{} game ready": "{} juego listo"
 }

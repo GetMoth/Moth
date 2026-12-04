@@ -3546,5 +3546,17 @@
   "All {} games and covers are in|one": "{} spil og dets cover er hentet",
   "All {} games are in|one": "{} spil er hentet",
   "All {} games and covers are in|other": "Alle {} spil og covers er hentet",
-  "All {} games are in|other": "Alle {} spil er hentet"
+  "All {} games are in|other": "Alle {} spil er hentet",
+  "Still reading. Covers come next.": "Læser stadig. Coverne kommer bagefter.",
+  "{1} / {2} covers stored": "{1} / {2} covers gemt",
+  "Covers stored. From {}": "Covers gemt. Fra {}",
+  "{} import stopped": "Import fra {} stoppet",
+  "{} imports stopped": "Importer fra {} stoppet",
+  "Step {} of {}": "Trin {} af {}",
+  "{} games read from {}|one": "{} spil læst fra {}",
+  "{} games read from {}|other": "{} spil læst fra {}",
+  "{} games ready|one": "{} spil klar",
+  "{} games ready|other": "{} spil klar",
+  "{} game read from {}": "{} spil læst fra {}",
+  "{} game ready": "{} spil klar"
 }

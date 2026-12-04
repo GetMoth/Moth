@@ -3888,5 +3888,21 @@
   "All {} games and covers are in|one": "{} гра та її обкладинка на місці",
   "All {} games are in|one": "{} гра на місці",
   "All {} games and covers are in|other": "Усі {} ігор та обкладинки на місці",
-  "All {} games are in|other": "Усі {} ігор на місці"
+  "All {} games are in|other": "Усі {} ігор на місці",
+  "Still reading. Covers come next.": "Ще читаю. Обкладинки будуть потім.",
+  "{1} / {2} covers stored": "{1} / {2} обкладинок збережено",
+  "Covers stored. From {}": "Обкладинки збережено. З {}",
+  "{} import stopped": "Імпорт з {} зупинено",
+  "{} imports stopped": "Імпорт з {} зупинено",
+  "Step {} of {}": "Крок {} з {}",
+  "{} games read from {}|few": "{} гри прочитано з {}",
+  "{} games read from {}|many": "{} ігор прочитано з {}",
+  "{} games read from {}|one": "{} гру прочитано з {}",
+  "{} games read from {}|other": "{} гри прочитано з {}",
+  "{} games ready|few": "{} гри готові",
+  "{} games ready|many": "{} ігор готово",
+  "{} games ready|one": "{} гра готова",
+  "{} games ready|other": "{} гри готово",
+  "{} game read from {}": "{} гру прочитано з {}",
+  "{} game ready": "{} гра готова"
 }

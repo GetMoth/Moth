@@ -397,6 +397,63 @@ describe("Save as image", () => {
   });
 });
 
+describe("Step count and the import lamp", () => {
+  it("says which step of six sits beside the dots", async () => {
+    const { dialog } = await openAt("usual", "evenings");
+    expect(dialog.querySelector(".fr-step-of")).toHaveTextContent("Step 3 of 6");
+  });
+
+  it("while stores send games the lamp shows the real count and that covers come next", async () => {
+    const { dialog } = await openAt("wall_reading", "evenings");
+    const lamp = dialog.querySelector(".fr-lamp") as HTMLElement;
+    expect(lamp).toHaveAttribute("data-state", "reading");
+    expect(lamp.querySelector(".fr-lamp-num")).toHaveTextContent("60");
+    expect(lamp).toHaveTextContent("60 games read from Steam, GOG and Epic");
+    expect(lamp).toHaveTextContent("Still reading. Covers come next.");
+    expect(within(lamp).getByRole("img", { name: "Import progress" })).toBeInTheDocument();
+  });
+
+  it("while covers are stored it counts them against the total and ticks the games read", async () => {
+    const { dialog } = await openAt("wall_covers", "first_three");
+    const lamp = dialog.querySelector(".fr-lamp") as HTMLElement;
+    expect(lamp).toHaveAttribute("data-state", "covers");
+    expect(lamp.querySelector(".fr-lamp-of")).toHaveTextContent("60");
+    expect(lamp).toHaveTextContent(/\d+ \/ 60 covers stored/);
+    expect(lamp.querySelector(".fr-lamp-line i")).not.toBeNull();
+    expect(lamp).toHaveTextContent("60 games read from Steam, GOG and Epic");
+  });
+
+  it("a finished import that was never seen running shows no lamp", async () => {
+    const { dialog } = await openAt("wall_done", "evenings");
+    expect(dialog.querySelector(".fr-step-of")).toHaveTextContent("Step 3 of 6");
+    expect(dialog.querySelector(".fr-lamp")).toBeNull();
+  });
+
+  it("a store that stopped answering gets Try again, which runs that store's import", async () => {
+    const user = userEvent.setup();
+    const { dialog, api } = await openAt("store_failed", "evenings");
+    const sync = vi.spyOn(api, "syncStore");
+    const lamp = dialog.querySelector(".fr-lamp") as HTMLElement;
+    expect(lamp).toHaveAttribute("data-state", "failed");
+    expect(lamp).toHaveTextContent("Epic import stopped");
+    await user.click(within(lamp).getByRole("button", { name: "Try again" }));
+    expect(sync).toHaveBeenCalledWith("epic");
+  });
+
+  it("is never on the stores step, on Lighting (its own import bar) or on the reveal (its own swarm)", async () => {
+    const stores = await openAt("wall_reading", "stores");
+    expect(stores.dialog.querySelector(".fr-step-of")).toHaveTextContent("Step 2 of 6");
+    expect(stores.dialog.querySelector(".fr-lamp")).toBeNull();
+    stores.unmount();
+    const lighting = await openAt("wall_reading", "lighting");
+    expect(lighting.dialog.querySelector(".fr-ibar")).not.toBeNull();
+    expect(lighting.dialog.querySelector(".fr-lamp")).toBeNull();
+    lighting.unmount();
+    const reveal = await openAt("wall_covers", "reveal");
+    expect(reveal.dialog.querySelector(".fr-lamp")).toBeNull();
+  });
+});
+
 describe("final states", () => {
   it("under reduced motion and the lite effects tier no first-run screen keeps a running animation", async () => {
     // @ts-expect-error node types are not part of the app build; vitest runs this file in node

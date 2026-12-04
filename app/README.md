@@ -146,6 +146,32 @@ develops in: the placeholder stays under it until the file loads, and a running 
 1.5 s so the wall and the import bar fill as covers land. Its sizing, stable slots and the bar's states are written
 up in `src-tauri/README.md`, "First run: the screens after the Steam and Name steps".
 
+## Pages that are still loading (`components/PageLoading.tsx`, `fx/MarkProgress.tsx`, 2026-12-04)
+
+Library (desktop and TV), Plan and Stats show `PageLoading` while their view has not arrived, in place of the old
+skeleton rows and the one-line "couldn't load" alert. It is the approved "loading design v2":
+
+- `MarkProgress` draws the Moth mark (`brand/mark.ts`) as dots on a canvas in `useMarkPalette()` colours, so it
+  follows the theme. With `value` (0 to 1) the dots light from the base up to that share; without it a band of lamp
+  light rises through the mark (`band = 1.15 - (t x 0.32 mod 1.5)`, each dot lit by `exp(-((f - band) / 0.2)^2)` over
+  a 0.24 base). Five loose moth dots circle it; `dim` is the grey failed mark. Reduced motion (OS or
+  `data-motion="reduce"`), the lite effects tier and battery saving draw one still frame and draw again only when
+  `value` changes.
+- The words are `t()` keys per page: "Loading your library" (plan, stats), after 5 s (`STILL_LOADING_MS`) "Still
+  loading" with "A big library can take a minute the first time." (Plan and Stats: "This can take a minute the first
+  time."), after 30 s (`REPORT_AFTER_MS`) a Send a report button that opens the ordinary report dialog. The mark is
+  150px, 120px on a phone, where the page title is hidden because the phone header already names the page; TV scales
+  it up with the shell's `--tv-u`.
+- A failed load: the grey mark, "Your library didn't load", the error itself as the fact line (no reassurance line,
+  copy guide rule 5), Retry (the page's own reload) and Send a report with the error as the problem. Plan keeps its
+  live status line under it and Stats its "Back to this month".
+- During an import that this app started (`useSync().scope` set and a `sync-progress` event in hand) the line is the
+  real count: the library events' per-store `done` ("412 games from Steam so far"), then the art phase's covers ("180
+  / 412 covers stored") with the mark lit to `done / total`; other phases fill the mark by their own count and keep
+  the games line. Nothing is estimated.
+- Dev fixture: `?pageload=stuck` keeps the three page reads waiting, `failed` fails them, and `import` keeps them
+  waiting while a Refresh started in the app (palette, Settings) plays a scripted import (`api/fixturePageLoad.ts`).
+
 ## Rewind (Phase 9 UI)
 
 - `src/screens/rewind/` is the layer, `styles/rewind.css` its styles. The shell holds `rewindScope` (`openRewind(scope)` / `closeRewind()` on `ShellApi`) and mounts `<Rewind>` at z 85 next to the game sheet; it registers the `rewind` layer (Esc order per README 7.4) and the key controller the key table already had. Entry points: Year card (disabled with `card.rewind.label` when not playable), the month chapter panel in Year Overview (the button shows when the month cell carries `rewind`, an exact `{ year, month, label }` built in `moth-core`; nothing guesses the year), and a Needs-you item per `getRewindNudges()` item (read on start and on `onDayChanged`; Dismiss calls `dismissRewindNudge`). Inbox items gained an optional `sub` line for the nudge text.

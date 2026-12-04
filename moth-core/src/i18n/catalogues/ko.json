@@ -3482,5 +3482,15 @@
   "{} game and its cover are in": "게임 {}개와 커버가 들어왔어요",
   "{} game is in": "게임 {}개가 들어왔어요",
   "All {} games and covers are in|other": "게임 {}개와 커버가 모두 들어왔어요",
-  "All {} games are in|other": "게임 {}개가 모두 들어왔어요"
+  "All {} games are in|other": "게임 {}개가 모두 들어왔어요",
+  "Still reading. Covers come next.": "아직 읽는 중입니다. 표지는 그다음입니다.",
+  "{1} / {2} covers stored": "표지 {1} / {2}개 저장됨",
+  "Covers stored. From {}": "표지를 저장했습니다. {}에서",
+  "{} import stopped": "{} 가져오기가 멈췄습니다",
+  "{} imports stopped": "{} 가져오기가 멈췄습니다",
+  "Step {} of {}": "{}/{}단계",
+  "{} games read from {}|other": "{}개 게임을 {}에서 읽음",
+  "{} games ready|other": "{}개 게임 준비됨",
+  "{} game read from {}": "{}개 게임을 {}에서 읽음",
+  "{} game ready": "{}개 게임 준비됨"
 }

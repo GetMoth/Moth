@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "../../components/Button";
-import { LoadFailed } from "../../components/LoadFailed";
+import { PageLoading } from "../../components/PageLoading";
 import { coverImage } from "../../components/coverImage";
 import { yearWall } from "../../fx/yearWall";
 import { promptsFor } from "../../pad/prompts";
@@ -33,17 +33,13 @@ import { t } from "../../i18n/t";
 
 function Fallback({ message, onRetry, onDefault, showDefault }: { message: string | null; onRetry: () => void; onDefault: () => void; showDefault: boolean }) {
   return (
-    <section className="m-page" aria-busy={!message} aria-labelledby="yr-fallback-h">
-      <h1 id="yr-fallback-h" className="t-page-h1">
-        {t("Stats")}
-      </h1>
-      {message && <LoadFailed message={t("Stats couldn't load. {}", message)} onRetry={onRetry} />}
+    <PageLoading page="stats" title={t("Stats")} error={message} onRetry={onRetry}>
       {message && showDefault && (
         <Button variant="ghost" onClick={onDefault}>
           {t("Back to this month")}
         </Button>
       )}
-    </section>
+    </PageLoading>
   );
 }
 

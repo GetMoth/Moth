@@ -6,7 +6,7 @@ use std::collections::HashMap;
 use chrono::NaiveDate;
 use serde::Serialize;
 
-use crate::i18n::{tr, Lang};
+use crate::i18n::{tr, tr_with, Lang};
 use crate::planner;
 
 pub mod cases;
@@ -15,7 +15,7 @@ pub mod picks;
 pub mod reveal;
 pub mod sources;
 
-pub use cases::{classify, import_bar, lighting_view, no_stores_view, retry_text, sample_covers, Case, ImportBar, ImportState, LightingView, NoStoresView};
+pub use cases::{classify, import_bar, lamp, lighting_view, no_stores_view, retry_text, sample_covers, Case, ImportBar, ImportState, Lamp, LampState, LightingView, NoStoresView};
 pub use copy::{evenings, hello_copy, landing_toast, EveningsView, HelloCopy, LANDING_TOAST};
 pub use picks::{first_three, Candidate, first_three_plan_line, first_three_view, FirstThreeView, Pick, Slot};
 pub use sources::{sources_screen, stores_screen, FolderIn, NearbyIn, SourceIn, SourcesIn, SourcesScreen, StoresScreen};
@@ -185,6 +185,8 @@ pub fn dots(step: Step) -> Vec<Dot> {
 pub struct StepDots {
     pub step: Step,
     pub dots: Vec<Dot>,
+    /// "Step 3 of 6", beside the dots.
+    pub label: String,
 }
 
 /// The words that do not depend on the library: Hello, the dots and the landing toast.
@@ -196,11 +198,16 @@ pub struct FirstRunCopy {
     pub landing_toast: String,
 }
 
+/// "Step 3 of 6": the screen's dot, counted from one, of all the dots.
+pub fn step_label(lang: Lang, step: Step) -> String {
+    tr_with(lang, "Step {} of {}", &[&thousands(lang, (step.dot() + 1) as i64), &thousands(lang, DOTS as i64)])
+}
+
 pub fn shared_copy(lang: Lang) -> FirstRunCopy {
     let screens = [Step::Hello, Step::Stores, Step::Sources, Step::Evenings, Step::Lighting, Step::Reveal, Step::FirstThree, Step::StartsTonight];
     FirstRunCopy {
         hello: hello_copy(lang),
-        dots: screens.iter().map(|s| StepDots { step: *s, dots: dots(*s) }).collect(),
+        dots: screens.iter().map(|s| StepDots { step: *s, dots: dots(*s), label: step_label(lang, *s) }).collect(),
         landing_toast: landing_toast(lang),
     }
 }
@@ -223,6 +230,8 @@ pub struct FirstRunView {
     pub reveal: Option<Reveal>,
     pub first_three: Option<FirstThreeView>,
     pub no_stores: Option<NoStoresView>,
+    /// The import's lamp beside the dots on the steps that have no import bar of their own.
+    pub lamp: Option<Lamp>,
     pub landing_toast: String,
 }
 
@@ -238,6 +247,7 @@ pub fn build(lang: Lang, input: &FirstRunInput, sources: &SourcesIn) -> FirstRun
         reveal: build_reveal(lang, input, case),
         first_three: first_three_view(lang, input, case),
         no_stores: (case == Case::NoStores).then(|| no_stores_view(lang, input)),
+        lamp: lamp(lang, input, case),
         landing_toast: landing_toast(lang),
     }
 }
@@ -322,6 +332,9 @@ mod tests {
         assert_eq!(c.dots.len(), 8);
         assert!(c.dots.iter().all(|d| d.dots.len() == DOTS));
         assert_eq!(c.landing_toast, LANDING_TOAST);
+        let evenings = c.dots.iter().find(|d| d.step == Step::Evenings).unwrap();
+        assert_eq!(evenings.label, "Step 3 of 6");
+        assert_eq!(c.dots.iter().find(|d| d.step == Step::FirstThree).unwrap().label, "Step 6 of 6");
     }
 
     #[test]

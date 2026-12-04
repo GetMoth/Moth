@@ -8,7 +8,7 @@ export { ApiContext, useApi } from "./context";
 /** Tauri when present; in `npm run dev` without it, the in-memory fixture. Reads several parts ask for at once go out once. */
 export async function detectApi(): Promise<MothApi> {
   if (tauriAvailable()) return shareReads(tauriApi);
-  if (import.meta.env.DEV || import.meta.env.VITE_BENCH === "1") return shareReads(withLatency((await import("./fixture")).fixtureApi()));
+  if (import.meta.env.DEV || import.meta.env.VITE_BENCH === "1") return shareReads(withLatency((await import("./fixturePageLoad")).withPageLoad((await import("./fixture")).fixtureApi())));
   return (await import("./unavailable")).unavailableApi;
 }
 

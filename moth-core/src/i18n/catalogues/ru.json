@@ -3888,5 +3888,21 @@
   "All {} games and covers are in|one": "{} игра и её обложка на месте",
   "All {} games are in|one": "{} игра на месте",
   "All {} games and covers are in|other": "Все {} игр и обложки на месте",
-  "All {} games are in|other": "Все {} игр на месте"
+  "All {} games are in|other": "Все {} игр на месте",
+  "Still reading. Covers come next.": "Ещё читаю. Обложки будут потом.",
+  "{1} / {2} covers stored": "{1} / {2} обложек сохранено",
+  "Covers stored. From {}": "Обложки сохранены. Из {}",
+  "{} import stopped": "Импорт из {} остановлен",
+  "{} imports stopped": "Импорт из {} остановлен",
+  "Step {} of {}": "Шаг {} из {}",
+  "{} games read from {}|few": "{} игры прочитано из {}",
+  "{} games read from {}|many": "{} игр прочитано из {}",
+  "{} games read from {}|one": "{} игра прочитана из {}",
+  "{} games read from {}|other": "{} игры прочитано из {}",
+  "{} games ready|few": "{} игры готовы",
+  "{} games ready|many": "{} игр готово",
+  "{} games ready|one": "{} игра готова",
+  "{} games ready|other": "{} игры готово",
+  "{} game read from {}": "{} игра прочитана из {}",
+  "{} game ready": "{} игра готова"
 }

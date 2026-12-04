@@ -3754,5 +3754,19 @@
   "All {} games and covers are in|other": "Visas {} spēles un vāki ir klāt",
   "All {} games are in|other": "Visas {} spēles ir klāt",
   "All {} games and covers are in|zero": "Visas {} spēles un vāki ir klāt",
-  "All {} games are in|zero": "Visas {} spēles ir klāt"
+  "All {} games are in|zero": "Visas {} spēles ir klāt",
+  "Still reading. Covers come next.": "Vēl lasu. Vāki nāks pēc tam.",
+  "{1} / {2} covers stored": "{1} / {2} vāki saglabāti",
+  "Covers stored. From {}": "Vāki saglabāti. No {}",
+  "{} import stopped": "{} imports apturēts",
+  "{} imports stopped": "Importi apturēti: {}",
+  "Step {} of {}": "{}. solis no {}",
+  "{} games read from {}|one": "{} spēle nolasīta no {}",
+  "{} games read from {}|other": "{} spēles nolasītas no {}",
+  "{} games read from {}|zero": "{} spēļu nolasīts no {}",
+  "{} games ready|one": "{} spēle gatava",
+  "{} games ready|other": "{} spēles gatavas",
+  "{} games ready|zero": "{} spēļu gatavs",
+  "{} game read from {}": "{} spēle nolasīta no {}",
+  "{} game ready": "{} spēle gatava"
 }

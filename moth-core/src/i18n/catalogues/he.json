@@ -3609,5 +3609,19 @@
   "All {} games and covers are in|other": "כל {} המשחקים והעטיפות כאן",
   "All {} games are in|other": "כל {} המשחקים כאן",
   "All {} games and covers are in|two": "כל {} המשחקים והעטיפות כאן",
-  "All {} games are in|two": "כל {} המשחקים כאן"
+  "All {} games are in|two": "כל {} המשחקים כאן",
+  "Still reading. Covers come next.": "עדיין קורא. העטיפות יבואו אחר כך.",
+  "{1} / {2} covers stored": "{1} / {2} עטיפות נשמרו",
+  "Covers stored. From {}": "העטיפות נשמרו. מ־{}",
+  "{} import stopped": "הייבוא מ־{} נעצר",
+  "{} imports stopped": "הייבוא מ־{} נעצר",
+  "Step {} of {}": "שלב {} מתוך {}",
+  "{} games read from {}|one": "משחק {} נקרא מ־{}",
+  "{} games read from {}|other": "{} משחקים נקראו מ־{}",
+  "{} games read from {}|two": "{} משחקים נקראו מ־{}",
+  "{} games ready|one": "משחק {} מוכן",
+  "{} games ready|other": "{} משחקים מוכנים",
+  "{} games ready|two": "{} משחקים מוכנים",
+  "{} game read from {}": "משחק {} נקרא מ־{}",
+  "{} game ready": "משחק {} מוכן"
 }
