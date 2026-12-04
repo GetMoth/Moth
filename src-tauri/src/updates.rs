@@ -591,8 +591,8 @@ mod tests {
         let portal = signed("<html>wifi</html>".into());
         assert_eq!(fetch_sources(&d, &wiping, &at(&good), &at(&portal), key()).unwrap().1, Source::Primary);
         let bad_hash = signed(manifest_json("0.2.0", "nothex"));
-        let why = fetch_sources(&d, &wiping, &at(&down), &at(&bad_hash), key()).unwrap_err();
-        assert!(why.contains("503") && !why.contains("127.0.0.1"), "{why}");
+        let (m, from) = fetch_sources(&d, &wiping, &at(&down), &at(&bad_hash), key()).unwrap();
+        assert!(m.assets.is_empty() && from == Source::Fallback, "the fallback drops an installer without a sha256 the way the primary does, so nothing installs from it");
         let both = fetch_sources(&d, &wiping, &at(&down), &at(&portal), key()).unwrap_err();
         assert!(both.contains("503"), "{both}");
         let unsigned_body = manifest_json("0.2.0", &sha(b"x"));
