@@ -28,7 +28,7 @@ export default defineConfig({
     port: 1420,
     strictPort: true,
     host: "127.0.0.1",
-    fs: { allow: [".", "../../moth-themes", "/home/whitewolf/Projects/moth-design/app/node_modules"] },
+    fs: { allow: [".", "../../moth-themes"] },
   },
   build: {
     target: "es2022",
