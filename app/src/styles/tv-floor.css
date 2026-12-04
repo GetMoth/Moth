@@ -31,5 +31,6 @@ html[data-tv="1"] :is(
 ) { font-size: var(--tv-body); }
 
 html[data-tv="1"] :is(.lbtv-panel, .dialog, .dialog-body, .m-sheet, .m-sheet-body) { scroll-padding-bottom: calc(var(--tv-bar-h) + var(--tv-vsafe) + 32 * var(--tv-u)); }
+html[data-tv="1"] .dialog-backdrop > .dialog { max-height: calc(100vh / var(--ui-zoom, 1) - 2 * (var(--tv-bar-h) + var(--tv-vsafe))); }
 html[data-tv="1"] :is(.cd-ach-band, .cd-ach-name, .cd-ach-pct, .cd-ach-tag, .cd-ach-sub, .cd-ach-more) { font-size: var(--tv-body); }
 html[data-tv="1"] .pn-list-row { height: auto; min-height: var(--tv-target); }

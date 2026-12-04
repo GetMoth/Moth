@@ -14,6 +14,7 @@ import type { TestingView } from "../bindings/TestingView";
 import type { ProblemsView } from "../bindings/ProblemsView";
 import type { RepairBanner } from "../bindings/RepairBanner";
 import type { UpdateView } from "../bindings/UpdateView";
+import type { ReleaseNotes } from "../bindings/ReleaseNotes";
 import type { ReportPreview } from "../bindings/ReportPreview";
 import type { SyncSummary } from "../bindings/SyncSummary";
 import type { MothApi } from "./MothApi";
@@ -40,6 +41,21 @@ function load<T>(name: string): T {
 
 function sceneParam(): string | null {
   return typeof location === "undefined" ? null : new URLSearchParams(location.search).get("scene");
+}
+
+/** A dev sample shaped like a sectioned release, for previewing the What's new dialog; not shipped notes. */
+const SAMPLE_SECTIONS: NonNullable<ReleaseNotes["sections"]> = [
+  { title: "Steam", changes: ["Connect Steam with just your profile name. A Steam key is still there if you want achievements.", "Steam asks you to reconnect when the saved key stops working, and says why."] },
+  { title: "Game lengths", changes: ["Games with no length say why, and you can type the main-story hours yourself or add an IGDB key.", "The Plan says how many queued games have no length and helps you fill them in."] },
+  { title: "Layout and themes", changes: ["On desktop, panels can be resized again from their right and bottom edges.", "Settings no longer draws boxes and decorations over text in any theme.", "The theme picker no longer shows a scroll bar over the theme names."] },
+  { title: "First run", changes: ["First run fills the screen with your covers and shows a real progress bar while they arrive."] },
+];
+
+function sampleWhatsNew(): ReleaseNotes | null {
+  const want = typeof location === "undefined" ? null : new URLSearchParams(location.search).get("whatsnew");
+  if (want !== "1" && want !== "flat") return null;
+  const notes: ReleaseNotes = { version: "0.1.1", date: "2026-12-05", summary: "Steam without a key, honest game lengths, and a livelier first run.", changes: SAMPLE_SECTIONS.flatMap((s) => s.changes) };
+  return want === "1" ? { ...notes, sections: SAMPLE_SECTIONS } : notes;
 }
 
 const SAMPLE_UPDATE: UpdateView = {
@@ -276,7 +292,7 @@ export function settingsFixture(): { api: Api; owns(token: string): boolean; und
     getUpdateView: () => Promise.resolve(sampleUpdate()),
     checkForUpdate: () => Promise.resolve(sampleUpdate()),
     installUpdate: () => Promise.resolve({ toast: "Updated. Restart Moth to use the new version.", quitting: false, restart_pending: true }),
-    getWhatsNew: () => Promise.resolve(null),
+    getWhatsNew: () => Promise.resolve(sampleWhatsNew()),
     dismissWhatsNew: () => Promise.resolve(),
     getRepairBanner: () => Promise.resolve(sceneParam() === "repair" ? load<RepairBanner>("repair-banner") : null),
     getProblemsView: () => Promise.resolve(load<ProblemsView>(PROBLEM_SCENES[sceneParam() ?? ""] ?? "problems-view")),

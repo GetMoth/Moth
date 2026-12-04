@@ -68,6 +68,18 @@ pub struct ReleaseNotes {
     /// `YYYY-MM-DD`
     pub date: String,
     pub summary: String,
+    /// Every change in one flat list: what an app without sections and the GitHub release show.
+    pub changes: Vec<String>,
+    /// The same changes grouped under short headings, when the release has them; the app shows these first.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[cfg_attr(any(test, feature = "ts"), ts(as = "Option<Vec<ReleaseSection>>", optional))]
+    pub sections: Vec<ReleaseSection>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(any(test, feature = "ts"), derive(ts_rs::TS), ts(export))]
+pub struct ReleaseSection {
+    pub title: String,
     pub changes: Vec<String>,
 }
 
@@ -126,7 +138,8 @@ fn is_date(d: &str) -> bool {
 }
 
 /// The checks a release-notes file passes before it ships: a real version and date, a one-line
-/// summary and one to twelve short, non-empty changes.
+/// summary and one to twelve short, non-empty changes; sections, when present, are at most eight, each a
+/// one-line title of up to 40 characters over one to twelve changes held to the same rule.
 pub fn validate_notes(n: &ReleaseNotes) -> Result<(), String> {
     if !is_version(&n.version) {
         return Err("the release notes name no valid version".into());
@@ -142,6 +155,20 @@ pub fn validate_notes(n: &ReleaseNotes) -> Result<(), String> {
     }
     if let Some(bad) = n.changes.iter().find(|c| c.trim().is_empty() || c.chars().count() > 200 || c.contains('\n')) {
         return Err(format!("a change must be one line of 1 to 200 characters: \"{bad}\""));
+    }
+    if n.sections.len() > 8 {
+        return Err("a release has at most 8 sections".into());
+    }
+    for s in &n.sections {
+        if s.title.trim().is_empty() || s.title.chars().count() > 40 || s.title.contains('\n') {
+            return Err("a section title must be one line of 1 to 40 characters".into());
+        }
+        if s.changes.is_empty() || s.changes.len() > 12 {
+            return Err(format!("the section \"{}\" lists 1 to 12 changes", s.title));
+        }
+        if let Some(bad) = s.changes.iter().find(|c| c.trim().is_empty() || c.chars().count() > 200 || c.contains('\n')) {
+            return Err(format!("a change must be one line of 1 to 200 characters: \"{bad}\""));
+        }
     }
     Ok(())
 }
@@ -479,7 +506,7 @@ mod tests {
     const SHA: &str = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
 
     fn notes(v: &str) -> ReleaseNotes {
-        ReleaseNotes { version: v.into(), date: "2026-11-01".into(), summary: "Fixes.".into(), changes: vec!["One thing.".into()] }
+        ReleaseNotes { version: v.into(), date: "2026-11-01".into(), summary: "Fixes.".into(), changes: vec!["One thing.".into()], sections: vec![] }
     }
 
     fn manifest(v: &str, kinds: &[InstallKind]) -> Manifest {
@@ -811,5 +838,34 @@ mod tests {
         assert!(validate_notes(&ReleaseNotes { changes: vec!["a".repeat(201)], ..notes("0.2.0") }).is_err());
         assert!(validate_notes(&notes("v2")).is_err());
         assert!(!installed_toast(Lang::English, InstallKind::Apk).is_empty());
+    }
+
+    #[test]
+    fn notes_read_with_or_without_sections_and_a_flat_file_writes_back_without_them() {
+        let flat = r#"{"version":"0.2.0","date":"2026-11-01","summary":"Fixes.","changes":["One thing."]}"#;
+        let n = parse_notes(flat).unwrap();
+        assert!(n.sections.is_empty());
+        assert!(!serde_json::to_string(&n).unwrap().contains("sections"), "an empty list is left out, so older readers see the old shape");
+        let grouped = r#"{"version":"0.2.0","date":"2026-11-01","summary":"Fixes.","changes":["One thing.","Two."],
+            "sections":[{"title":"Steam","changes":["One thing."]},{"title":"Layout","changes":["Two."]}]}"#;
+        let n = parse_notes(grouped).unwrap();
+        assert_eq!(n.sections.len(), 2);
+        assert_eq!(n.sections[0], ReleaseSection { title: "Steam".into(), changes: vec!["One thing.".into()] });
+        assert_eq!(n.changes.len(), 2, "the flat list stays for the fallback and GitHub");
+        assert!(parse_notes(r#"{"version":"0.2.0","date":"2026-11-01","summary":"Fixes.","sections":[{"title":"Steam","changes":["One thing."]}]}"#).is_err(), "changes stays required");
+    }
+
+    #[test]
+    fn a_section_needs_a_short_title_and_at_least_one_sound_change() {
+        let with = |sections: Vec<ReleaseSection>| ReleaseNotes { sections, ..notes("0.2.0") };
+        let sec = |title: &str, changes: &[&str]| ReleaseSection { title: title.into(), changes: changes.iter().map(|c| c.to_string()).collect() };
+        assert!(validate_notes(&with(vec![sec("Steam", &["One thing."])])).is_ok());
+        assert!(validate_notes(&with(vec![sec(" ", &["One thing."])])).is_err());
+        assert!(validate_notes(&with(vec![sec(&"a".repeat(41), &["One thing."])])).is_err());
+        assert!(validate_notes(&with(vec![sec("Two\nlines", &["One thing."])])).is_err());
+        assert!(validate_notes(&with(vec![sec("Steam", &[])])).is_err());
+        assert!(validate_notes(&with(vec![sec("Steam", &[""])])).is_err());
+        assert!(validate_notes(&with(vec![sec("Steam", &[&"a".repeat(201)])])).is_err());
+        assert!(validate_notes(&with((0..9).map(|i| sec(&format!("S{i}"), &["x"])).collect())).is_err());
     }
 }

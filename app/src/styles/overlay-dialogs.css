@@ -84,3 +84,14 @@ html[data-style] .cd-pop-row { border-radius: min(var(--radius-control), 10px); 
 .ln-game-box input { text-align: end; }
 .ln-game-unit { font: 500 13px var(--font-body); color: var(--c-text-3); }
 [data-a11y="hc"] .st-steam-form p.dg-callout { box-shadow: inset 0 0 0 1px var(--c-text-3); }
+
+.wn-dialog .dialog-body { display: flex; flex-direction: column; gap: 18px; padding-bottom: 20px; scroll-padding-bottom: 28px; }
+.wn-dialog .dialog-body[data-more] { mask-image: linear-gradient(180deg, #000 calc(100% - 28px), transparent); }
+.wn-summary { margin: 0; font-size: 15px; line-height: 1.5; color: var(--c-text); }
+.wn-sections { display: flex; flex-direction: column; gap: 16px; }
+.wn-sec { display: flex; flex-direction: column; gap: 8px; }
+.wn-sec-h { margin: 0; font: 600 12px / 1.2 var(--font-body); color: var(--c-text-3); }
+.wn-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.wn-list li { position: relative; padding-inline-start: 16px; line-height: 1.5; }
+.wn-list li::before { content: ""; position: absolute; inset-inline-start: 2px; top: 0.62em; width: 5px; height: 5px; border-radius: 50%; background: var(--c-amber); }
+html[data-tv="1"] .wn-sec-h { font-size: calc(var(--tv-body) * 0.8); }

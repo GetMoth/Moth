@@ -41,6 +41,10 @@ test("release notes pass the app's checks", () => {
   assert.match(notesProblem({ ...notes, summary: "two\nlines" }), /one line/);
   assert.match(notesProblem({ ...notes, changes: [] }), /1 to 12/);
   assert.match(notesProblem({ ...notes, changes: ["x".repeat(201)] }), /1 to 200/);
+  assert.equal(notesProblem({ ...notes, sections: [{ title: "Steam", changes: ["One change."] }] }), null);
+  assert.match(notesProblem({ ...notes, sections: [{ title: " ", changes: ["One change."] }] }), /section title/);
+  assert.match(notesProblem({ ...notes, sections: [{ title: "Steam", changes: [] }] }), /1 to 12/);
+  assert.match(notesProblem({ ...notes, sections: [{ title: "Steam", changes: [""] }] }), /1 to 200/);
 });
 
 test("a tag must match every version in the tree and have embedded notes", () => {

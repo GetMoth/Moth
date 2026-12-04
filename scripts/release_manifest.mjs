@@ -55,6 +55,14 @@ export function notesProblem(n) {
   if (!Array.isArray(n.changes) || n.changes.length < 1 || n.changes.length > 12) return "a release lists 1 to 12 changes";
   const bad = n.changes.find((c) => !oneLine(c, 200));
   if (bad !== undefined) return `a change must be one line of 1 to 200 characters: "${bad}"`;
+  if (n.sections === undefined) return null;
+  if (!Array.isArray(n.sections) || n.sections.length > 8) return "a release has at most 8 sections";
+  for (const s of n.sections) {
+    if (!oneLine(s?.title, 40)) return "a section title must be one line of 1 to 40 characters";
+    if (!Array.isArray(s.changes) || s.changes.length < 1 || s.changes.length > 12) return `the section "${s.title}" lists 1 to 12 changes`;
+    const badIn = s.changes.find((c) => !oneLine(c, 200));
+    if (badIn !== undefined) return `a change must be one line of 1 to 200 characters: "${badIn}"`;
+  }
   return null;
 }
 
@@ -68,7 +76,8 @@ export function readNotes(version, root = repoRoot) {
   const problem = notesProblem(notes);
   if (problem) fail(`release-notes/${version}.json: ${problem}`);
   if (notes.version !== version) fail(`release-notes/${version}.json names version ${notes.version}`);
-  return { version: notes.version, date: notes.date, summary: notes.summary, changes: notes.changes };
+  const { date, summary, changes, sections } = notes;
+  return { version: notes.version, date, summary, changes, ...(sections?.length ? { sections } : {}) };
 }
 
 /** The version a tag releases, after checking it against every place the tree states the version. */
