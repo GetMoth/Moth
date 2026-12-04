@@ -81,6 +81,10 @@ pub struct ReleaseNotes {
 pub struct ReleaseSection {
     pub title: String,
     pub changes: Vec<String>,
+    /// A theme id (`THEME_IDS`): the What's new dialog shows that theme's card beside the section.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(any(test, feature = "ts"), ts(optional))]
+    pub theme: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -132,6 +136,10 @@ fn is_sha256(s: &str) -> bool {
     s.len() == 64 && s.bytes().all(|b| b.is_ascii_hexdigit())
 }
 
+fn is_theme(id: &str) -> bool {
+    crate::settings_view::THEME_IDS.contains(&id)
+}
+
 fn is_date(d: &str) -> bool {
     let b = d.as_bytes();
     b.len() == 10 && b[4] == b'-' && b[7] == b'-' && b.iter().enumerate().all(|(i, c)| i == 4 || i == 7 || c.is_ascii_digit()) && matches!(d[5..7].parse::<u32>(), Ok(1..=12)) && matches!(d[8..10].parse::<u32>(), Ok(1..=31))
@@ -169,6 +177,9 @@ pub fn validate_notes(n: &ReleaseNotes) -> Result<(), String> {
         }
         if let Some(bad) = s.changes.iter().find(|c| c.trim().is_empty() || c.chars().count() > 200 || c.contains('\n')) {
             return Err(format!("a change must be one line of 1 to 200 characters: \"{bad}\""));
+        }
+        if let Some(theme) = s.theme.as_deref().filter(|t| !is_theme(t)) {
+            return Err(format!("the section \"{}\" names \"{theme}\", which is not a theme Moth ships", s.title));
         }
     }
     if !n.sections.is_empty() {
@@ -269,10 +280,12 @@ fn one_line(text: &str, max: usize) -> String {
     text.split_whitespace().collect::<Vec<_>>().join(" ").chars().take(max).collect::<String>().trim_end().to_string()
 }
 
-/// The notes of a signed manifest, held to what the app can show rather than to the release rules: a bad date
-/// becomes empty, the summary and each change are cut to one line of 140 and 200 characters, empty changes go and
-/// only the first twelve stay. Only a manifest left with no change at all is refused.
-fn lenient_notes(n: &mut ReleaseNotes) -> Result<(), String> {
+/// The one place that decides what a signed manifest's notes may carry. They are held to what the app can show rather
+/// than to the release rules: a bad date becomes empty, the summary and each change are cut to one line of 140 and 200
+/// characters, empty changes go and only the first twelve stay; a section's `theme` that is not a string naming a theme
+/// this build ships is dropped, and sections that still break the rules (or cannot be read) are dropped whole. Only
+/// notes left with no change at all are refused.
+fn lenient_notes(n: &mut ReleaseNotes, sections: Option<serde_json::Value>) -> Result<(), String> {
     if !is_date(&n.date) {
         n.date.clear();
     }
@@ -281,14 +294,24 @@ fn lenient_notes(n: &mut ReleaseNotes) -> Result<(), String> {
     if n.changes.is_empty() {
         return Err("the release notes list no change".into());
     }
+    let mut sections = sections.unwrap_or_default();
+    for s in sections.as_array_mut().into_iter().flatten().filter_map(serde_json::Value::as_object_mut) {
+        if !s.get("theme").and_then(serde_json::Value::as_str).is_some_and(is_theme) {
+            s.remove("theme");
+        }
+    }
+    n.sections = serde_json::from_value::<Vec<ReleaseSection>>(sections)
+        .ok()
+        .filter(|s| validate_notes(&ReleaseNotes { sections: s.clone(), date: "2000-01-01".into(), summary: "-".into(), ..n.clone() }).is_ok())
+        .unwrap_or_default();
     Ok(())
 }
 
 /// Reads a manifest: every address must be https, every checksum 64 hex digits, no installer empty
 /// or beyond the size cap, and the notes must match the manifest's version and hold at least one change. The
 /// signature is checked before this (`read_signed_manifest`). The release-notes rules are enforced where notes are
-/// written (`parse_notes`, `notesProblem`), never here: notes that break them are trimmed (`lenient_notes`) and
-/// sections this build cannot read or that break its rules are dropped, so a later release that loosens the rules
+/// written (`parse_notes`, `notesProblem`), never here: `lenient_notes` trims notes that break them and drops a
+/// section theme this build does not ship and sections it cannot read or that break its rules, so a later release that loosens the rules
 /// can never make this build refuse the whole list (and with it the update and the `disabled_connectors` switch).
 pub fn parse_manifest(text: &str) -> Result<Manifest, String> {
     if text.len() > MAX_MANIFEST_BYTES {
@@ -303,11 +326,7 @@ pub fn parse_manifest(text: &str) -> Result<Manifest, String> {
     if m.notes.version != m.version {
         return Err("the release notes belong to another version".into());
     }
-    lenient_notes(&mut m.notes)?;
-    m.notes.sections = sections
-        .and_then(|s| serde_json::from_value::<Vec<ReleaseSection>>(s).ok())
-        .filter(|s| validate_notes(&ReleaseNotes { sections: s.clone(), date: "2000-01-01".into(), summary: "-".into(), ..m.notes.clone() }).is_ok())
-        .unwrap_or_default();
+    lenient_notes(&mut m.notes, sections)?;
     if m.disabled_connectors.len() > MAX_DISABLED_CONNECTORS || m.disabled_connectors.iter().any(|c| c.is_empty() || c.len() > 24 || !c.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_')) {
         return Err("the list of switched-off connectors is not valid".into());
     }
@@ -889,7 +908,7 @@ mod tests {
             "sections":[{"title":"Steam","changes":["One thing."]},{"title":"Layout","changes":["Two."]}]}"#;
         let n = parse_notes(grouped).unwrap();
         assert_eq!(n.sections.len(), 2);
-        assert_eq!(n.sections[0], ReleaseSection { title: "Steam".into(), changes: vec!["One thing.".into()] });
+        assert_eq!(n.sections[0], ReleaseSection { title: "Steam".into(), changes: vec!["One thing.".into()], theme: None });
         assert_eq!(n.changes.len(), 2, "the flat list stays for the fallback and GitHub");
         assert!(parse_notes(r#"{"version":"0.2.0","date":"2026-11-01","summary":"Fixes.","sections":[{"title":"Steam","changes":["One thing."]}]}"#).is_err(), "changes stays required");
     }
@@ -897,7 +916,7 @@ mod tests {
     #[test]
     fn a_section_needs_a_short_title_and_at_least_one_sound_change() {
         let with = |sections: Vec<ReleaseSection>| ReleaseNotes { sections, ..notes("0.2.0") };
-        let sec = |title: &str, changes: &[&str]| ReleaseSection { title: title.into(), changes: changes.iter().map(|c| c.to_string()).collect() };
+        let sec = |title: &str, changes: &[&str]| ReleaseSection { title: title.into(), changes: changes.iter().map(|c| c.to_string()).collect(), theme: None };
         assert!(validate_notes(&with(vec![sec("Steam", &["One thing."])])).is_ok());
         assert!(validate_notes(&with(vec![sec(" ", &["One thing."])])).is_err());
         assert!(validate_notes(&with(vec![sec(&"a".repeat(41), &["One thing."])])).is_err());
@@ -935,6 +954,40 @@ mod tests {
     }
 
     #[test]
+    fn a_section_theme_must_be_one_moth_ships_in_a_release_file_and_is_dropped_from_a_manifest() {
+        let with = |theme: &str| format!(r#"{{"version":"0.2.0","date":"2026-11-01","summary":"Fixes.","changes":["One thing.","Two."],"sections":[{{"title":"New theme","changes":["One thing."]{theme}}},{{"title":"Steam","changes":["Two."]}}]}}"#);
+        let reef = parse_notes(&with(r#","theme":"reef""#)).unwrap();
+        assert_eq!(reef.sections[0].theme.as_deref(), Some("reef"));
+        assert!(parse_notes(&with(r#","theme":"crt""#)).is_ok(), "a paid theme's card ships in the app too");
+        assert!(parse_notes(&with("")).unwrap().sections[0].theme.is_none());
+        assert!(parse_notes(&with(r#","theme":"halloween""#)).unwrap_err().contains("halloween"));
+        assert!(parse_notes(&with(r#","theme":"Reef""#)).is_err());
+        assert!(!serde_json::to_string(&parse_notes(&with("")).unwrap()).unwrap().contains("\"theme\""), "no theme writes the old shape");
+        let manifest = |theme: &str| format!(r#"{{"version":"0.2.0","assets":[],"disabled_connectors":["epic"],"notes":{}}}"#, with(theme).replacen('{', r#"{"version":"0.2.0","#, 1).replacen(r#""version":"0.2.0","date""#, r#""date""#, 1));
+        let kept = parse_manifest(&manifest(r#","theme":"reef""#)).unwrap();
+        assert_eq!(kept.notes.sections[0].theme.as_deref(), Some("reef"));
+        for bad in [r#","theme":"halloween""#, r#","theme":5"#, r#","theme":null"#, r#","theme":{"id":"reef"}"#] {
+            let m = parse_manifest(&manifest(bad)).unwrap_or_else(|e| panic!("{bad}: {e}"));
+            assert_eq!(m.notes.sections.len(), 2, "{bad}: the section stays");
+            assert!(m.notes.sections[0].theme.is_none(), "{bad}: only the theme goes");
+            assert_eq!(m.disabled_connectors, ["epic"]);
+        }
+    }
+
+    #[test]
+    fn every_theme_has_its_card_in_the_app_and_settings_lists_the_same_themes() {
+        let cards = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../app/src/themes/cards");
+        let mut on_disk: Vec<String> = std::fs::read_dir(&cards).unwrap().filter_map(|e| e.ok()?.file_name().into_string().ok()).filter_map(|f| f.strip_suffix(".webp").filter(|n| !n.ends_with(".loop")).map(str::to_string)).collect();
+        on_disk.sort();
+        let mut ids: Vec<String> = crate::settings_view::THEME_IDS.iter().map(|t| t.to_string()).collect();
+        ids.sort();
+        assert_eq!(on_disk, ids, "app/src/themes/cards holds one still per theme");
+        for id in crate::settings_view::THEME_IDS {
+            assert!(cards.join(format!("{id}.loop.webp")).is_file(), "{id} has a loop");
+        }
+    }
+
+    #[test]
     fn a_manifest_whose_notes_break_the_release_rules_still_reads_trimmed() {
         let changes: Vec<String> = (1..=13).map(|i| format!("Change {i}.")).collect();
         let long = "b".repeat(250);
@@ -964,7 +1017,7 @@ mod tests {
     #[test]
     fn the_sections_must_hold_exactly_the_flat_changes() {
         let two = |sections: Vec<ReleaseSection>| ReleaseNotes { changes: vec!["One thing.".into(), "Two.".into()], sections, ..notes("0.2.0") };
-        let sec = |title: &str, changes: &[&str]| ReleaseSection { title: title.into(), changes: changes.iter().map(|c| c.to_string()).collect() };
+        let sec = |title: &str, changes: &[&str]| ReleaseSection { title: title.into(), changes: changes.iter().map(|c| c.to_string()).collect(), theme: None };
         assert!(validate_notes(&two(vec![sec("Layout", &["Two."]), sec("Steam", &["One thing."])])).is_ok(), "order does not matter");
         assert!(validate_notes(&two(vec![sec("Steam", &["One thing."])])).is_err(), "a change left out of the sections");
         assert!(validate_notes(&two(vec![sec("Steam", &["One thing.", "Two.", "Three."])])).is_err(), "a change only the sections have");

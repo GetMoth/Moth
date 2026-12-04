@@ -19,6 +19,9 @@ mod tests;
 
 use std::collections::HashMap;
 
+/// Every theme the app ships, free and paid, in the order Settings › Look lists them; each has a card in `app/src/themes/cards`.
+pub const THEME_IDS: &[&str] = &["night", "void", "arctic", "sweetheart", "christmas", "coffee", "paper", "cassette", "polar", "crt", "reef"];
+
 use serde::Serialize;
 
 use crate::i18n::{tr, tr_with, Lang};

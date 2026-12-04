@@ -130,4 +130,48 @@ describe("What's new", () => {
     m.press("b");
     expect(onClose).toHaveBeenCalledTimes(2);
   });
+
+  const themed = (theme: string): ReleaseNotes => ({
+    ...flat,
+    sections: [
+      { title: "New theme", theme, changes: ["Faster start.", "Fewer crashes."] },
+      { title: "Steam", changes: ["Steam without a key."] },
+    ],
+  });
+
+  it("shows a section's theme card beside it, playing, on a soft surface", () => {
+    render(<WhatsNewDialog notes={themed("reef")} onClose={() => {}} />);
+    const [withPic, plain] = Array.from(screen.getByRole("dialog").querySelectorAll<HTMLElement>("section.wn-sec"));
+    expect(withPic).toHaveAttribute("data-pic");
+    const img = withPic!.querySelector("img.wn-pic")!;
+    expect(img.getAttribute("src")).toMatch(/reef\.loop\.webp/);
+    expect(img).toHaveAttribute("alt", "");
+    expect(within(withPic!).getByRole("heading", { level: 3, name: "New theme" })).toBeInTheDocument();
+    expect(plain).not.toHaveAttribute("data-pic");
+    expect(plain!.querySelector("img")).toBeNull();
+  });
+
+  it("an unknown theme shows no picture and the section reads as usual", () => {
+    render(<WhatsNewDialog notes={themed("halloween")} onClose={() => {}} />);
+    const sec = screen.getByRole("dialog").querySelector<HTMLElement>("section.wn-sec")!;
+    expect(sec).not.toHaveAttribute("data-pic");
+    expect(sec.querySelector("img")).toBeNull();
+    expect(within(sec).getAllByRole("listitem")).toHaveLength(2);
+  });
+
+  for (const [what, attr, value] of [
+    ["reduced motion", "motion", "reduce"],
+    ["the lite tier", "perf", "lite"],
+  ] as const)
+    it(`${what} shows the still card instead of the loop`, () => {
+      document.documentElement.dataset[attr] = value;
+      try {
+        render(<WhatsNewDialog notes={themed("reef")} onClose={() => {}} />);
+        const src = screen.getByRole("dialog").querySelector("img.wn-pic")!.getAttribute("src")!;
+        expect(src).toMatch(/reef\.webp/);
+        expect(src).not.toMatch(/loop/);
+      } finally {
+        delete document.documentElement.dataset[attr];
+      }
+    });
 });

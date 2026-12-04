@@ -14,9 +14,13 @@
 //       read from the file). The connector pauses and sync floor are left out: those are set on the
 //       live list at updates.getmoth.app, and the app keeps the stricter of the two.
 //   node scripts/release_manifest.mjs body --manifest <update-manifest.json> --out <file>
-//       Writes the GitHub release text: the notes' summary and changes, then each file's size and sha256.
+//       Writes the GitHub release text: the notes (`notesMarkdown`), then each file's size and sha256.
+//   node scripts/release_manifest.mjs changelog --version <v> [--file <CHANGELOG.md>]
+//       Puts the version's entry, written from release-notes/<v>.json the same way, at the top of the changelog
+//       (the root CHANGELOG.md unless --file); an entry already there for that version is replaced, so a second run
+//       changes nothing. A missing changelog is started with its heading.
 import { createHash } from "node:crypto";
-import { readFileSync, realpathSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, realpathSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -46,8 +50,16 @@ function isDate(d) {
 
 const oneLine = (s, max) => typeof s === "string" && s.trim() !== "" && [...s].length <= max && !s.includes("\n");
 
+/** The themes the app ships: one still per theme in app/src/themes/cards (moth_core::settings_view::THEME_IDS, checked by a moth-core test). */
+export function themeIds(root = repoRoot) {
+  return readdirSync(path.join(root, "app/src/themes/cards"))
+    .filter((f) => f.endsWith(".webp") && !f.endsWith(".loop.webp"))
+    .map((f) => f.slice(0, -".webp".length))
+    .sort();
+}
+
 /** The same checks as moth_core::update::validate_notes; returns the reason or null. */
-export function notesProblem(n) {
+export function notesProblem(n, themes = themeIds()) {
   if (!n || typeof n !== "object") return "the release notes are not an object";
   if (!isVersion(n.version)) return "the release notes name no valid version";
   if (!isDate(n.date)) return `"${n.date}" is not a date (YYYY-MM-DD)`;
@@ -62,6 +74,7 @@ export function notesProblem(n) {
     if (!Array.isArray(s.changes) || s.changes.length < 1 || s.changes.length > 12) return `the section "${s.title}" lists 1 to 12 changes`;
     const badIn = s.changes.find((c) => !oneLine(c, 200));
     if (badIn !== undefined) return `a change must be one line of 1 to 200 characters: "${badIn}"`;
+    if (s.theme != null && !(typeof s.theme === "string" && themes.includes(s.theme))) return `the section "${s.title}" names "${s.theme}", which is not a theme Moth ships`;
   }
   if (n.sections.length > 0) {
     const order = (list) => [...list].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
@@ -129,14 +142,40 @@ export function manifestText({ version, notes, assets }) {
   return text;
 }
 
+/** The notes as Markdown, for the release page and the changelog alike: the summary, then each section's `###` heading
+ * over its changes, or the flat changes when there are no sections. Ends with one newline. */
+export function notesMarkdown(notes) {
+  const bullets = (list) => list.map((c) => `- ${c}`);
+  const body = notes.sections?.length ? notes.sections.flatMap((s) => ["", `### ${s.title}`, "", ...bullets(s.changes)]) : ["", ...bullets(notes.changes)];
+  return `${[notes.summary, ...body].join("\n")}\n`;
+}
+
+const CHANGELOG_HEAD = "# Changelog\n";
+const entryHeading = (version) => `## ${version}`;
+
+/** One version's changelog entry. */
+export function changelogEntry(notes) {
+  return `${entryHeading(notes.version)} (${notes.date})\n\n${notesMarkdown(notes)}`;
+}
+
+/** The changelog with this version's entry first after the heading; an entry for the same version is replaced, so
+ * writing twice gives the same text. `text` is null for a changelog that does not exist yet. */
+export function withChangelogEntry(text, notes) {
+  const entry = changelogEntry(notes);
+  const source = (text ?? CHANGELOG_HEAD).replace(/\r\n/g, "\n");
+  const first = source.search(/^## /m);
+  const head = (first < 0 ? source : source.slice(0, first)).replace(/\n*$/, "\n");
+  const entries = first < 0 ? [] : source.slice(first).split(/^(?=## )/m);
+  const others = entries.filter((e) => e.split("\n", 1)[0].split(" ")[1] !== notes.version).map((e) => e.replace(/\n*$/, "\n"));
+  return [head, entry, ...others].join("\n");
+}
+
 /** The release page text for a written manifest. */
 export function releaseBody(manifest) {
   const mib = (bytes) => `${(bytes / 1048576).toFixed(1)} MiB`;
   const name = (url) => decodeURIComponent(url.split("/").pop());
   return [
-    manifest.notes.summary,
-    "",
-    ...manifest.notes.changes.map((c) => `- ${c}`),
+    notesMarkdown(manifest.notes).replace(/\n$/, ""),
     "",
     "| File | Size | SHA-256 |",
     "|---|---|---|",
@@ -183,8 +222,17 @@ export function main(argv, out = (s) => console.log(s), root = repoRoot) {
       writeFileSync(f.out, releaseBody(JSON.parse(readFileSync(f.manifest, "utf8"))));
       return out(`Wrote ${f.out}`);
     }
+    case "changelog": {
+      const f = flags(rest);
+      if (!f.version) fail("changelog needs --version");
+      const file = f.file ?? path.join(root, "CHANGELOG.md");
+      const before = existsSync(file) ? readFileSync(file, "utf8") : null;
+      const after = withChangelogEntry(before, readNotes(f.version, root));
+      if (after !== before) writeFileSync(file, after);
+      return out(after === before ? `${file} already has ${f.version}` : `Wrote ${file}`);
+    }
     default:
-      fail("use check-tag, write or body (see the top of this file)");
+      fail("use check-tag, write, body or changelog (see the top of this file)");
   }
 }
 

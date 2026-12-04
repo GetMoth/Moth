@@ -215,6 +215,7 @@ fn the_theme_row_offers_every_theme_as_cards_and_reaches_the_shell() {
     assert_eq!(theme.kind, RowKind::Cards);
     assert!(theme.device_only);
     assert_eq!(theme.options.iter().map(|o| (o.value.as_str(), o.label.as_str(), o.on)).collect::<Vec<_>>(), [("night", "Night", true), ("void", "Void", false), ("arctic", "Arctic", false), ("sweetheart", "Sweetheart", false), ("christmas", "Christmas", false), ("coffee", "Coffee", false), ("paper", "Paper", false), ("cassette", "Cassette", false), ("polar", "Polar", false), ("crt", "CRT", false), ("reef", "Reef", false)]);
+    assert_eq!(theme.options.iter().map(|o| o.value.as_str()).collect::<Vec<_>>(), super::THEME_IDS, "Settings lists every theme in THEME_IDS");
     assert!(theme.options.iter().all(|o| o.hint.is_some()));
     assert_eq!(v.display.theme, "night");
     i.values.insert("theme".into(), "void".into());

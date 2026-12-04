@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { assetOf, checkTag, isVersion, main, manifestText, notesProblem, releaseBody } from "./release_manifest.mjs";
+import { assetOf, changelogEntry, checkTag, isVersion, main, manifestText, notesMarkdown, notesProblem, releaseBody, themeIds, withChangelogEntry } from "./release_manifest.mjs";
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 const dir = mkdtempSync(join(tmpdir(), "moth-release-manifest-"));
@@ -117,4 +117,65 @@ test("the release text lists the changes and each file's size and checksum", () 
   assert.ok(body.startsWith("A test release.\n\n- One change.\n"));
   assert.ok(body.includes(`| Moth_1.2.0_amd64.deb | 0.0 MiB | \`${m.assets[2].sha256}\` |`));
   assert.ok(body.endsWith("`SHA256SUMS.txt`.\n"));
+});
+
+const sectioned = {
+  version: "1.3.0",
+  date: "2026-12-20",
+  summary: "A new theme and Steam fixes.",
+  changes: ["Reef is here.", "Steam reconnects.", "Steam says why."],
+  sections: [
+    { title: "New theme: Reef", theme: "reef", changes: ["Reef is here."] },
+    { title: "Steam", changes: ["Steam reconnects.", "Steam says why."] },
+  ],
+};
+
+test("a section theme must be a theme whose card ships in the app", () => {
+  assert.deepEqual(themeIds(), ["arctic", "cassette", "christmas", "coffee", "crt", "night", "paper", "polar", "reef", "sweetheart", "void"]);
+  assert.equal(notesProblem(sectioned), null);
+  const themed = (theme) => ({ ...sectioned, sections: [{ ...sectioned.sections[0], theme }, sectioned.sections[1]] });
+  assert.equal(notesProblem(themed("crt")), null, "a paid theme's card ships too");
+  for (const bad of ["halloween", "Reef", "", 5]) assert.match(notesProblem(themed(bad)), /not a theme Moth ships/, String(bad));
+});
+
+test("the notes read as Markdown the same way on the release page and in the changelog", () => {
+  assert.equal(notesMarkdown(notes), "A test release.\n\n- One change.\n");
+  assert.equal(
+    notesMarkdown(sectioned),
+    "A new theme and Steam fixes.\n\n### New theme: Reef\n\n- Reef is here.\n\n### Steam\n\n- Steam reconnects.\n- Steam says why.\n",
+  );
+  assert.equal(changelogEntry(sectioned), `## 1.3.0 (2026-12-20)\n\n${notesMarkdown(sectioned)}`);
+  const body = releaseBody({ notes: sectioned, assets: [{ url: "https://h/Moth.deb", sha256: "b".repeat(64), size: 1048576 }] });
+  assert.ok(body.startsWith(`${notesMarkdown(sectioned)}\n| File | Size | SHA-256 |`), body);
+});
+
+test("the changelog gets the newest entry first, starts itself when missing and never repeats an entry", () => {
+  const first = withChangelogEntry(null, notes);
+  assert.equal(first, `# Changelog\n\n${changelogEntry(notes)}`);
+  const both = withChangelogEntry(first, sectioned);
+  assert.equal(both, `# Changelog\n\n${changelogEntry(sectioned)}\n${changelogEntry(notes)}`);
+  assert.equal(withChangelogEntry(both, sectioned), both, "a second run changes nothing");
+  assert.equal(withChangelogEntry(withChangelogEntry(both, notes), sectioned), both, "re-running an older version keeps one entry each");
+  const fixed = withChangelogEntry(both, { ...sectioned, summary: "Reworded." });
+  assert.equal(fixed.match(/^## 1\.3\.0 /gm).length, 1, "an edited entry replaces the old one");
+  assert.ok(fixed.includes("Reworded."));
+  const intro = "# Changelog\n\nEvery release of Moth.\n";
+  assert.equal(withChangelogEntry(intro, notes), `${intro}\n${changelogEntry(notes)}`, "text under the heading stays above the entries");
+  assert.equal(withChangelogEntry(withChangelogEntry(intro, notes).replace(/\n/g, "\r\n"), notes), withChangelogEntry(intro, notes));
+});
+
+test("the changelog command writes from the release-notes file, once", () => {
+  const root = tree();
+  const lines = [];
+  main(["changelog", "--version", "1.2.0"], (s) => lines.push(s), root);
+  const file = join(root, "CHANGELOG.md");
+  const text = readFileSync(file, "utf8");
+  assert.equal(text, `# Changelog\n\n## 1.2.0 (2026-11-23)\n\nA test release.\n\n- One change.\n`);
+  main(["changelog", "--version", "1.2.0"], (s) => lines.push(s), root);
+  assert.equal(readFileSync(file, "utf8"), text);
+  assert.deepEqual(lines, [`Wrote ${file}`, `${file} already has 1.2.0`]);
+  const other = join(dir, "OTHER.md");
+  main(["changelog", "--version", "1.2.0", "--file", other], () => {}, root);
+  assert.equal(readFileSync(other, "utf8"), text);
+  assert.throws(() => main(["changelog", "--version", "9.9.9"], () => {}, root), /missing/);
 });

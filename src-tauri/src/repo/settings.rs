@@ -52,7 +52,7 @@ pub const SETTINGS_TOGGLES: &[(&str, bool)] = &[
 pub const SETTINGS_VALUES: &[(&str, &[&str], &str)] = &[
     ("idle_minutes", &["15", "30", "45", "60"], "45"),
     ("screen", &["auto", "desktop", "tv"], "auto"),
-    ("theme", &["night", "void", "arctic", "sweetheart", "christmas", "coffee", "paper", "cassette", "polar", "crt", "reef"], "night"),
+    ("theme", moth_core::settings_view::THEME_IDS, "night"),
     ("text_scale", &["1", "1.12", "1.25"], "1"),
     ("effects", &["auto", "full", "balanced", "lite"], "auto"),
     ("button_prompts", &["auto", "xbox", "playstation", "deck", "switch"], "auto"),

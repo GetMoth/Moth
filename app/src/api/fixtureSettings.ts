@@ -45,6 +45,7 @@ function sceneParam(): string | null {
 
 /** A dev sample shaped like a sectioned release, for previewing the What's new dialog; not shipped notes. */
 const SAMPLE_SECTIONS: NonNullable<ReleaseNotes["sections"]> = [
+  { title: "New theme: Reef", theme: "reef", changes: ["A clear, sunlit sea for your library: teal and coral, moving light, and reef fish round the game you're playing.", "Part of the paid theme pack. Try it on in Settings > Look."] },
   { title: "Steam", changes: ["Connect Steam with just your profile name. A Steam key is still there if you want achievements.", "Steam asks you to reconnect when the saved key stops working, and says why."] },
   { title: "Game lengths", changes: ["Games with no length say why, and you can type the main-story hours yourself or add an IGDB key.", "The Plan says how many queued games have no length and helps you fill them in."] },
   { title: "Layout and themes", changes: ["On desktop, panels can be resized again from their right and bottom edges.", "Settings no longer draws boxes and decorations over text in any theme.", "The theme picker no longer shows a scroll bar over the theme names."] },

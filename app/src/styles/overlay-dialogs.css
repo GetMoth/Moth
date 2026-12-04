@@ -95,3 +95,8 @@ html[data-style] .cd-pop-row { border-radius: min(var(--radius-control), 10px); 
 .wn-list li { position: relative; padding-inline-start: 16px; line-height: 1.5; }
 .wn-list li::before { content: ""; position: absolute; inset-inline-start: 2px; top: 0.62em; width: 5px; height: 5px; border-radius: 50%; background: var(--c-amber); }
 html[data-tv="1"] .wn-sec-h { font-size: calc(var(--tv-body) * 0.8); }
+.wn-sec-text { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.wn-sec[data-pic] { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 18px; align-items: start; padding: 14px; border-radius: 14px; background: color-mix(in srgb, var(--c-text) 4%, transparent); }
+.wn-pic { display: block; width: 100%; height: auto; border-radius: 10px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--c-text) 10%, transparent), 0 14px 30px -12px rgb(0 0 0 / 0.6); }
+@media (max-width: 520px) { .wn-sec[data-pic] { grid-template-columns: 96px minmax(0, 1fr); gap: 14px; } }
+html[data-tv="1"] .wn-sec[data-pic] { grid-template-columns: calc(132 * var(--tv-u, 1px)) minmax(0, 1fr); gap: calc(18 * var(--tv-u, 1px)); padding: calc(14 * var(--tv-u, 1px)); border-radius: calc(14 * var(--tv-u, 1px)); }

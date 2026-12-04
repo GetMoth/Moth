@@ -2,8 +2,11 @@ import { useCallback, useEffect, useRef } from "react";
 import type { ReleaseNotes } from "../bindings/ReleaseNotes";
 import { Button } from "../components/Button";
 import { Dialog } from "../components/Dialog";
+import { usePerfTier } from "../fx/perf";
+import { useReducedMotion } from "../fx/useReducedMotion";
 import { t } from "../i18n/t";
 import { usePadAction } from "../pad/usePadAction";
+import { LOOPS, STILLS } from "../screens/settings/previewFiles";
 import { DIALOG_SELECTOR } from "./spatialNav";
 
 type Props = {
@@ -28,6 +31,16 @@ function step(body: HTMLElement | null, dir: 1 | -1): boolean {
   const smooth = !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   body.scrollBy({ top: dir * body.clientHeight * STEP, behavior: smooth ? "smooth" : "auto" });
   return true;
+}
+
+/** A section's theme card: the loop, or the still under reduced motion and the lite tier; nothing for a theme this build has no card for. */
+function SectionPicture({ theme }: { theme: string }) {
+  const reduced = useReducedMotion();
+  const tier = usePerfTier();
+  const still = STILLS[theme];
+  if (!still) return null;
+  const src = reduced || tier === "lite" ? still : (LOOPS[theme] ?? still);
+  return <img className="wn-pic" src={src} alt="" width={280} height={380} decoding="async" draggable={false} />;
 }
 
 /** The release notes for one version: shown before Update, and once after an update. */
@@ -83,18 +96,24 @@ export function WhatsNewDialog({ notes, onClose, confirm, onConfirm }: Props) {
       </p>
       {sections.length > 0 ? (
         <div className="wn-sections">
-          {sections.map((sec, i) => (
-            <section key={`${i}:${sec.title}`} className="wn-sec">
-              <h3 className="wn-sec-h" lang="en" dir="ltr">
-                {sec.title}
-              </h3>
-              <ul className="wn-list" data-row="notes-changes" lang="en" dir="ltr">
-                {sec.changes.map((c, j) => (
-                  <li key={`${j}:${c}`}>{c}</li>
-                ))}
-              </ul>
-            </section>
-          ))}
+          {sections.map((sec, i) => {
+            const pic = sec.theme && sec.theme in STILLS ? sec.theme : null;
+            return (
+              <section key={`${i}:${sec.title}`} className="wn-sec" data-pic={pic ? "" : undefined}>
+                {pic && <SectionPicture theme={pic} />}
+                <div className="wn-sec-text">
+                  <h3 className="wn-sec-h" lang="en" dir="ltr">
+                    {sec.title}
+                  </h3>
+                  <ul className="wn-list" data-row="notes-changes" lang="en" dir="ltr">
+                    {sec.changes.map((c, j) => (
+                      <li key={`${j}:${c}`}>{c}</li>
+                    ))}
+                  </ul>
+                </div>
+              </section>
+            );
+          })}
         </div>
       ) : (
         <ul className="wn-list" data-row="notes-changes" lang="en" dir="ltr">
