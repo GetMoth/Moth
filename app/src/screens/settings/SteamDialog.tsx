@@ -127,7 +127,7 @@ export function SteamDialog({ note, profileFirst, onClose, onSaved }: { note?: s
     <Dialog title={d.title} closeLabel={t("Close")} onClose={onClose} className="st-steam st-steam-ways">
       <form className="st-steam-form" onSubmit={submit}>
         {d.why && (
-          <p className="st-callout" data-testid="steam-why">
+          <p className="dg-callout" data-testid="steam-why">
             <Icon name="warning-circle" />
             <span>{d.why}</span>
           </p>
@@ -162,12 +162,12 @@ export function SteamDialog({ note, profileFirst, onClose, onSaved }: { note?: s
         ) : (
           <>
             {d.guard_note && (
-              <p className="st-callout" data-testid="steam-guard">
+              <p className="dg-callout" data-testid="steam-guard">
                 <Icon name="device-mobile" />
                 <span>{d.guard_note}</span>
               </p>
             )}
-            <ol className="st-steps" data-testid="steam-key-guide">
+            <ol className="dg-steps" data-testid="steam-key-guide">
               {first && (
                 <li>
                   <span>{first}</span>

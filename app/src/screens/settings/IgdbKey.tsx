@@ -1,12 +1,11 @@
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import { useApi } from "../../api";
 import { Button } from "../../components/Button";
 import { Input } from "../../components/Input";
 import { useToast } from "../../components/toast-context";
 import { messageOf } from "../../shell/useUndoable";
 import { t } from "../../i18n/t";
-
-type Saved = { kind: "loading" } | { kind: "yes" } | { kind: "no" } | { kind: "error"; message: string };
+import { useIgdbKey } from "./useIgdbKey";
 
 export const TWITCH_LINK = "https://dev.twitch.tv/console/apps";
 
@@ -14,27 +13,19 @@ export const TWITCH_LINK = "https://dev.twitch.tv/console/apps";
 export function IgdbKey({ onChange }: { onChange?: () => void } = {}) {
   const api = useApi();
   const toast = useToast();
-  const [saved, setSaved] = useState<Saved>({ kind: "loading" });
+  const { saved, refresh, save } = useIgdbKey();
   const [clientId, setClientId] = useState("");
   const [secret, setSecret] = useState("");
   const [busy, setBusy] = useState(false);
 
-  const refresh = useCallback(() => {
-    api.getIgdbKeySaved().then(
-      (yes) => setSaved({ kind: yes ? "yes" : "no" }),
-      (e: unknown) => setSaved({ kind: "error", message: messageOf(e) }),
-    );
-  }, [api]);
-  useEffect(refresh, [refresh]);
-
-  const run = (job: Promise<boolean>, done: string) => {
+  const run = (job: Promise<unknown>, done: string | null) => {
     setBusy(true);
     job
       .then(
         () => {
           setClientId("");
           setSecret("");
-          toast(done);
+          if (done) toast(done);
         },
         (e: unknown) => toast(messageOf(e)),
       )
@@ -68,7 +59,7 @@ export function IgdbKey({ onChange }: { onChange?: () => void } = {}) {
           <div className="st-keyfield-input">
             <Input label={t("Twitch Client Secret")} placeholder={t("Paste your key")} type="password" autoComplete="off" spellCheck={false} value={secret} onChange={(e) => setSecret(e.target.value)} />
           </div>
-          <Button size="sm" variant="secondary" aria-label={t("Save key for IGDB")} disabled={busy || !clientId.trim() || !secret.trim() || saved.kind === "loading"} onClick={() => run(api.setIgdbKey(clientId.trim(), secret.trim()), t("IGDB key saved"))}>
+          <Button size="sm" variant="secondary" aria-label={t("Save key for IGDB")} disabled={busy || !clientId.trim() || !secret.trim() || saved.kind === "loading"} onClick={() => run(save(clientId, secret), null)}>
             {t("Save key")}
           </Button>
         </div>

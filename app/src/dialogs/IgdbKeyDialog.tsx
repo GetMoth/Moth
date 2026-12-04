@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { useApi } from "../api";
 import { Button } from "../components/Button";
 import { Dialog } from "../components/Dialog";
@@ -7,6 +7,7 @@ import { Input } from "../components/Input";
 import { useToast } from "../components/toast-context";
 import { t } from "../i18n/t";
 import { TWITCH_LINK } from "../screens/settings/IgdbKey";
+import { useIgdbKey } from "../screens/settings/useIgdbKey";
 import { useShell } from "../shell/context";
 import { messageOf } from "../shell/useUndoable";
 
@@ -19,7 +20,7 @@ function withCode(text: string, code: string) {
   return (
     <>
       {text.slice(0, at)}
-      <code className="ln-code">{code}</code>
+      <code className="dg-code">{code}</code>
       {text.slice(at + code.length)}
     </>
   );
@@ -32,28 +33,17 @@ export function IgdbKeyDialog({ onClose }: { onClose: () => void }) {
   const { bumpRevision } = useShell();
   const [clientId, setClientId] = useState("");
   const [secret, setSecret] = useState("");
-  const [saved, setSaved] = useState(false);
+  const igdb = useIgdbKey();
+  const saved = igdb.saved.kind === "yes";
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    let live = true;
-    api.getIgdbKeySaved().then(
-      (yes) => live && setSaved(yes),
-      () => undefined,
-    );
-    return () => {
-      live = false;
-    };
-  }, [api]);
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
     setBusy(true);
     setError(null);
-    api.setIgdbKey(clientId.trim(), secret.trim()).then(
+    igdb.save(clientId, secret).then(
       () => {
-        toast(t("IGDB key saved"));
         bumpRevision();
         onClose();
       },
@@ -68,11 +58,11 @@ export function IgdbKeyDialog({ onClose }: { onClose: () => void }) {
     <Dialog title={t("Add an IGDB key")} closeLabel={t("Close")} onClose={onClose} className="st-steam ln-dialog">
       <form className="st-steam-form" onSubmit={submit}>
         <p>{t("Moth uses IGDB when HowLongToBeat refuses. The key is free and comes from Twitch, which owns IGDB.")}</p>
-        <p className="ln-callout">
+        <p className="dg-callout">
           <Icon name="device-mobile" />
           <span>{t("Twitch asks for two-factor sign-in. Any authenticator app on your phone works.")}</span>
         </p>
-        <ol className="ln-steps" data-testid="igdb-steps">
+        <ol className="dg-steps" data-testid="igdb-steps">
           <li>
             <span>{t("Sign in to the Twitch developer console.")}</span>
             <Button size="sm" variant="secondary" icon="arrow-up-right" onClick={() => void api.openLink(TWITCH_LINK).catch((err: unknown) => toast(messageOf(err)))}>

@@ -9,15 +9,14 @@ import { useToast } from "../components/toast-context";
 import { t, tp } from "../i18n/t";
 import { useShell } from "../shell/context";
 import { messageOf } from "../shell/useUndoable";
-import { MAX_FILL_HOURS, parseHours } from "./fillHoursParse";
+import { parseHours } from "./fillHoursParse";
 
 type Typed = { game: NoLengthGame; text: string; hours: number | null };
 
 const typedOf = (games: NoLengthGame[], drafts: Record<string, string>): Typed[] =>
   games.map((game) => {
     const text = drafts[game.appid] ?? "";
-    const hours = parseHours(text);
-    return { game, text, hours: hours !== null && hours > 0 && hours <= MAX_FILL_HOURS ? hours : null };
+    return { game, text, hours: parseHours(text) };
   });
 
 /** "Type game lengths": the queued games with no length (Plan's `no_length_games`), one hours box each. Saves each typed main story time the way the card does (`setMainTime`); no length is ever guessed. */
