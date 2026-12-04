@@ -3556,5 +3556,22 @@
   "{} games ready|other": "{} mängu valmis",
   "{} game read from {}": "{} mäng loetud: {}",
   "{} game ready": "{} mäng valmis",
-  "This version has no release notes.": "Sellel versioonil pole väljalaskemärkmeid."
+  "This copy of Moth has no update key, so it doesn't trust any update.": "Sellel Mothi koopial pole uuendusvõtit, seega ei usalda see ühtegi uuendust.",
+  "The update list isn't signed by Moth, so Moth ignored it.": "Uuenduste nimekiri pole Mothi allkirjastatud, seega Moth eiras seda.",
+  "The update list couldn't be read, so Moth ignored it.": "Uuenduste nimekirja ei saanud lugeda, seega Moth eiras seda.",
+  "Couldn't start looking for updates.": "Uuenduste otsimist ei saanud alustada.",
+  "Couldn't reach the update server. Moth tries again later.": "Uuendusserveriga ei saanud ühendust. Moth proovib hiljem uuesti.",
+  "The update server answered {}.": "Uuendusserver vastas {}.",
+  "Couldn't download the update. Make sure you're online.": "Uuendust ei saanud alla laadida. Veendu, et oled võrgus.",
+  "The download was interrupted.": "Allalaadimine katkes.",
+  "The update is larger than expected, so Moth stopped.": "Uuendus on oodatust suurem, seega Moth peatus.",
+  "The download didn't match its checksum, so Moth threw it away and installed nothing.": "Allalaaditud fail ei vastanud kontrollsummale, seega Moth viskas selle ära ega paigaldanud midagi.",
+  "Couldn't save the update: {}": "Uuendust ei saanud salvestada: {}",
+  "Couldn't find where Moth is installed.": "Ei leitud, kuhu Moth on paigaldatud.",
+  "Couldn't replace the current Moth: {}": "Praegust Mothi ei saanud asendada: {}",
+  "Couldn't open the installer: {}": "Paigaldajat ei saanud avada: {}",
+  "Installing an APK only works on Android.": "APK paigaldamine töötab ainult Androidis.",
+  "Looking for updates did not finish: {}": "Uuenduste otsimine ei lõppenud: {}",
+  "The update did not finish: {}": "Uuendus ei lõppenud: {}",
+  "Moth is already looking for updates or downloading one.": "Moth juba otsib uuendusi või laadib üht alla."
 }

@@ -3494,5 +3494,22 @@
   "{} games ready|other": "{} 款游戏已就绪",
   "{} game read from {}": "已从 {2} 读取 {1} 款游戏",
   "{} game ready": "{} 款游戏已就绪",
-  "This version has no release notes.": "此版本没有发布说明。"
+  "This copy of Moth has no update key, so it doesn't trust any update.": "这份 Moth 没有更新密钥，因此不信任任何更新。",
+  "The update list isn't signed by Moth, so Moth ignored it.": "更新列表没有 Moth 的签名，因此 Moth 忽略了它。",
+  "The update list couldn't be read, so Moth ignored it.": "无法读取更新列表，因此 Moth 忽略了它。",
+  "Couldn't start looking for updates.": "无法开始查找更新。",
+  "Couldn't reach the update server. Moth tries again later.": "无法连接更新服务器。Moth 稍后会再试。",
+  "The update server answered {}.": "更新服务器返回了 {}。",
+  "Couldn't download the update. Make sure you're online.": "无法下载更新。请确认你已联网。",
+  "The download was interrupted.": "下载中断了。",
+  "The update is larger than expected, so Moth stopped.": "更新比预期大，因此 Moth 已停止。",
+  "The download didn't match its checksum, so Moth threw it away and installed nothing.": "下载的文件与校验和不符，因此 Moth 已将其丢弃，没有安装任何内容。",
+  "Couldn't save the update: {}": "无法保存更新：{}",
+  "Couldn't find where Moth is installed.": "找不到 Moth 的安装位置。",
+  "Couldn't replace the current Moth: {}": "无法替换当前的 Moth：{}",
+  "Couldn't open the installer: {}": "无法打开安装程序：{}",
+  "Installing an APK only works on Android.": "APK 只能在 Android 上安装。",
+  "Looking for updates did not finish: {}": "查找更新没有完成：{}",
+  "The update did not finish: {}": "更新没有完成：{}",
+  "Moth is already looking for updates or downloading one.": "Moth 已在查找更新或正在下载更新。"
 }

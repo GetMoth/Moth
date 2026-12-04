@@ -3628,5 +3628,22 @@
   "{} games ready|other": "{} jogos prontos",
   "{} game read from {}": "{} jogo lido de {}",
   "{} game ready": "{} jogo pronto",
-  "This version has no release notes.": "Esta versão não tem notas de versão."
+  "This copy of Moth has no update key, so it doesn't trust any update.": "Esta cópia do Moth não tem chave de atualização, então não confia em nenhuma atualização.",
+  "The update list isn't signed by Moth, so Moth ignored it.": "A lista de atualizações não é assinada pelo Moth, então o Moth a ignorou.",
+  "The update list couldn't be read, so Moth ignored it.": "Não foi possível ler a lista de atualizações, então o Moth a ignorou.",
+  "Couldn't start looking for updates.": "Não foi possível começar a procurar atualizações.",
+  "Couldn't reach the update server. Moth tries again later.": "Não foi possível acessar o servidor de atualizações. O Moth tenta de novo mais tarde.",
+  "The update server answered {}.": "O servidor de atualizações respondeu {}.",
+  "Couldn't download the update. Make sure you're online.": "Não foi possível baixar a atualização. Verifique se você está online.",
+  "The download was interrupted.": "O download foi interrompido.",
+  "The update is larger than expected, so Moth stopped.": "A atualização é maior que o esperado, então o Moth parou.",
+  "The download didn't match its checksum, so Moth threw it away and installed nothing.": "O download não bateu com o checksum, então o Moth o descartou e não instalou nada.",
+  "Couldn't save the update: {}": "Não foi possível salvar a atualização: {}",
+  "Couldn't find where Moth is installed.": "Não foi possível encontrar onde o Moth está instalado.",
+  "Couldn't replace the current Moth: {}": "Não foi possível substituir o Moth atual: {}",
+  "Couldn't open the installer: {}": "Não foi possível abrir o instalador: {}",
+  "Installing an APK only works on Android.": "Instalar um APK só funciona no Android.",
+  "Looking for updates did not finish: {}": "A busca por atualizações não terminou: {}",
+  "The update did not finish: {}": "A atualização não terminou: {}",
+  "Moth is already looking for updates or downloading one.": "O Moth já está procurando atualizações ou baixando uma."
 }

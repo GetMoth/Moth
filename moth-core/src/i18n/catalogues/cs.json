@@ -3837,5 +3837,22 @@
   "{} games ready|other": "{} her připraveno",
   "{} game read from {}": "{} hra načtena z {}",
   "{} game ready": "{} hra připravena",
-  "This version has no release notes.": "Tato verze nemá poznámky k vydání."
+  "This copy of Moth has no update key, so it doesn't trust any update.": "Tato kopie Mothu nemá klíč pro aktualizace, takže nedůvěřuje žádné aktualizaci.",
+  "The update list isn't signed by Moth, so Moth ignored it.": "Seznam aktualizací není podepsán Mothem, takže ho Moth ignoroval.",
+  "The update list couldn't be read, so Moth ignored it.": "Seznam aktualizací nešel přečíst, takže ho Moth ignoroval.",
+  "Couldn't start looking for updates.": "Nepodařilo se začít hledat aktualizace.",
+  "Couldn't reach the update server. Moth tries again later.": "Server s aktualizacemi není dostupný. Moth to zkusí později.",
+  "The update server answered {}.": "Server s aktualizacemi odpověděl {}.",
+  "Couldn't download the update. Make sure you're online.": "Aktualizaci se nepodařilo stáhnout. Ujisti se, že jsi online.",
+  "The download was interrupted.": "Stahování bylo přerušeno.",
+  "The update is larger than expected, so Moth stopped.": "Aktualizace je větší, než se čekalo, takže Moth přestal.",
+  "The download didn't match its checksum, so Moth threw it away and installed nothing.": "Stažený soubor neodpovídal kontrolnímu součtu, takže ho Moth zahodil a nic nenainstaloval.",
+  "Couldn't save the update: {}": "Aktualizaci se nepodařilo uložit: {}",
+  "Couldn't find where Moth is installed.": "Nepodařilo se najít, kde je Moth nainstalován.",
+  "Couldn't replace the current Moth: {}": "Současný Moth se nepodařilo nahradit: {}",
+  "Couldn't open the installer: {}": "Instalátor se nepodařilo otevřít: {}",
+  "Installing an APK only works on Android.": "Instalace APK funguje jen na Androidu.",
+  "Looking for updates did not finish: {}": "Hledání aktualizací nedoběhlo: {}",
+  "The update did not finish: {}": "Aktualizace nedoběhla: {}",
+  "Moth is already looking for updates or downloading one.": "Moth už hledá aktualizace nebo nějakou stahuje."
 }

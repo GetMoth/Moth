@@ -60,6 +60,9 @@ pub struct AboutSection {
     /// "Installed 14 Oct 2026. Search now matches stores and shelves too." (the second sentence when the build has notes).
     pub installed_line: String,
     pub whats_new_label: String,
+    /// This build's own release notes (`release-notes/<version>.json`, compiled in), for "What's new in this version";
+    /// none when the build carries no notes.
+    pub notes: Option<crate::update::ReleaseNotes>,
     pub links: Vec<AboutLink>,
     pub rows: Vec<AboutRow>,
     pub status: UpdateStatus,
@@ -94,7 +97,8 @@ pub fn decide(lang: Lang, build: &BuildStamp, repo_head: Option<&str>) -> Update
 
 pub(super) fn about(lang: Lang, input: &AboutIn) -> AboutSection {
     let row = |id: &str, label: &str, value: String| AboutRow { id: id.into(), label: tr(lang, label), value };
-    let summary = crate::update::embedded_notes(&input.version).map(|n| n.summary);
+    let notes = crate::update::embedded_notes(&input.version);
+    let summary = notes.as_ref().map(|n| n.summary.clone());
     let date = build_stamp::date_label(&input.build);
     let installed_line = [(date != "not recorded").then(|| tr_with(lang, "Installed {}.", &[&date])), summary].into_iter().flatten().collect::<Vec<_>>().join(" ");
     let link = |id: &str, label: &str, path: &str| AboutLink { id: id.into(), label: tr(lang, label), url: format!("{REPO_URL}{path}") };
@@ -102,6 +106,7 @@ pub(super) fn about(lang: Lang, input: &AboutIn) -> AboutSection {
         headline: format!("Moth {}", input.version),
         installed_line,
         whats_new_label: tr(lang, "What's new in this version"),
+        notes,
         links: vec![link("licence", "Licence", "/blob/main/LICENSE"), link("open_source", "Open-source licences", "/blob/main/THIRD_PARTY_NOTICES.md"), link("source", "Source code", "")],
         head: head(lang, "about", "About", "Which build this is."),
         rows: vec![
@@ -130,8 +135,10 @@ mod tests {
         assert!(a.installed_line.starts_with("Installed 14 Oct 2026."), "{}", a.installed_line);
         assert_eq!(a.links.iter().map(|l| l.label.as_str()).collect::<Vec<_>>(), ["Licence", "Open-source licences", "Source code"]);
         assert!(a.links.iter().all(|l| l.url.starts_with("https://github.com/")));
+        assert_eq!(a.notes.as_ref().map(|n| n.version.as_str()), Some("0.1.0"), "this build's own notes, whatever a newer manifest says");
         let none = about(Lang::English, &AboutIn { version: "9.9.9".into(), build: build_stamp::parse(None, None, None), repo_head: None });
         assert_eq!(none.installed_line, "");
+        assert!(none.notes.is_none());
     }
 
     #[test]

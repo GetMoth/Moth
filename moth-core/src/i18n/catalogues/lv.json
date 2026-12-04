@@ -3770,5 +3770,22 @@
   "{} games ready|zero": "{} spēļu gatavs",
   "{} game read from {}": "{} spēle nolasīta no {}",
   "{} game ready": "{} spēle gatava",
-  "This version has no release notes.": "Šai versijai nav laidiena piezīmju."
+  "This copy of Moth has no update key, so it doesn't trust any update.": "Šai Moth kopijai nav atjauninājumu atslēgas, tāpēc tā neuzticas nevienam atjauninājumam.",
+  "The update list isn't signed by Moth, so Moth ignored it.": "Atjauninājumu saraksts nav Moth parakstīts, tāpēc Moth to ignorēja.",
+  "The update list couldn't be read, so Moth ignored it.": "Atjauninājumu sarakstu neizdevās nolasīt, tāpēc Moth to ignorēja.",
+  "Couldn't start looking for updates.": "Neizdevās sākt meklēt atjauninājumus.",
+  "Couldn't reach the update server. Moth tries again later.": "Neizdevās sasniegt atjauninājumu serveri. Moth mēģinās vēlāk vēlreiz.",
+  "The update server answered {}.": "Atjauninājumu serveris atbildēja {}.",
+  "Couldn't download the update. Make sure you're online.": "Neizdevās lejupielādēt atjauninājumu. Pārliecinies, ka esi tiešsaistē.",
+  "The download was interrupted.": "Lejupielāde tika pārtraukta.",
+  "The update is larger than expected, so Moth stopped.": "Atjauninājums ir lielāks, nekā gaidīts, tāpēc Moth apstājās.",
+  "The download didn't match its checksum, so Moth threw it away and installed nothing.": "Lejupielāde neatbilda kontrolsummai, tāpēc Moth to izmeta un neko neinstalēja.",
+  "Couldn't save the update: {}": "Neizdevās saglabāt atjauninājumu: {}",
+  "Couldn't find where Moth is installed.": "Neizdevās atrast, kur Moth ir instalēts.",
+  "Couldn't replace the current Moth: {}": "Neizdevās aizstāt pašreizējo Moth: {}",
+  "Couldn't open the installer: {}": "Neizdevās atvērt instalētāju: {}",
+  "Installing an APK only works on Android.": "APK instalēšana darbojas tikai Android ierīcēs.",
+  "Looking for updates did not finish: {}": "Atjauninājumu meklēšana nepabeidzās: {}",
+  "The update did not finish: {}": "Atjaunināšana nepabeidzās: {}",
+  "Moth is already looking for updates or downloading one.": "Moth jau meklē atjauninājumus vai lejupielādē kādu."
 }

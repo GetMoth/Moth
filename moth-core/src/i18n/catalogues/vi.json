@@ -3491,5 +3491,22 @@
   "{} games ready|other": "{} trò chơi đã sẵn sàng",
   "{} game read from {}": "Đã đọc {} trò chơi từ {}",
   "{} game ready": "{} trò chơi đã sẵn sàng",
-  "This version has no release notes.": "Phiên bản này không có ghi chú phát hành."
+  "This copy of Moth has no update key, so it doesn't trust any update.": "Bản Moth này không có khóa cập nhật, nên không tin bản cập nhật nào.",
+  "The update list isn't signed by Moth, so Moth ignored it.": "Danh sách cập nhật không được Moth ký, nên Moth đã bỏ qua.",
+  "The update list couldn't be read, so Moth ignored it.": "Không đọc được danh sách cập nhật, nên Moth đã bỏ qua.",
+  "Couldn't start looking for updates.": "Không thể bắt đầu tìm bản cập nhật.",
+  "Couldn't reach the update server. Moth tries again later.": "Không kết nối được máy chủ cập nhật. Moth sẽ thử lại sau.",
+  "The update server answered {}.": "Máy chủ cập nhật trả lời {}.",
+  "Couldn't download the update. Make sure you're online.": "Không tải được bản cập nhật. Hãy đảm bảo bạn đang trực tuyến.",
+  "The download was interrupted.": "Quá trình tải xuống bị gián đoạn.",
+  "The update is larger than expected, so Moth stopped.": "Bản cập nhật lớn hơn dự kiến, nên Moth đã dừng.",
+  "The download didn't match its checksum, so Moth threw it away and installed nothing.": "Tệp tải về không khớp với mã kiểm tra, nên Moth đã bỏ nó và không cài gì cả.",
+  "Couldn't save the update: {}": "Không lưu được bản cập nhật: {}",
+  "Couldn't find where Moth is installed.": "Không tìm thấy nơi Moth được cài đặt.",
+  "Couldn't replace the current Moth: {}": "Không thay được Moth hiện tại: {}",
+  "Couldn't open the installer: {}": "Không mở được trình cài đặt: {}",
+  "Installing an APK only works on Android.": "Cài APK chỉ hoạt động trên Android.",
+  "Looking for updates did not finish: {}": "Việc tìm bản cập nhật chưa xong: {}",
+  "The update did not finish: {}": "Việc cập nhật chưa xong: {}",
+  "Moth is already looking for updates or downloading one.": "Moth đang tìm bản cập nhật hoặc đang tải một bản."
 }

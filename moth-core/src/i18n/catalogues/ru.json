@@ -3906,5 +3906,22 @@
   "{} games ready|other": "{} игры готово",
   "{} game read from {}": "{} игра прочитана из {}",
   "{} game ready": "{} игра готова",
-  "This version has no release notes.": "У этой версии нет примечаний к выпуску."
+  "This copy of Moth has no update key, so it doesn't trust any update.": "У этой копии Moth нет ключа обновлений, поэтому она не доверяет ни одному обновлению.",
+  "The update list isn't signed by Moth, so Moth ignored it.": "Список обновлений не подписан Moth, поэтому Moth его проигнорировал.",
+  "The update list couldn't be read, so Moth ignored it.": "Список обновлений не удалось прочитать, поэтому Moth его проигнорировал.",
+  "Couldn't start looking for updates.": "Не удалось начать поиск обновлений.",
+  "Couldn't reach the update server. Moth tries again later.": "Не удалось связаться с сервером обновлений. Moth попробует позже.",
+  "The update server answered {}.": "Сервер обновлений ответил {}.",
+  "Couldn't download the update. Make sure you're online.": "Не удалось скачать обновление. Убедись, что ты в сети.",
+  "The download was interrupted.": "Загрузка прервалась.",
+  "The update is larger than expected, so Moth stopped.": "Обновление больше ожидаемого, поэтому Moth остановился.",
+  "The download didn't match its checksum, so Moth threw it away and installed nothing.": "Загруженный файл не совпал с контрольной суммой, поэтому Moth удалил его и ничего не установил.",
+  "Couldn't save the update: {}": "Не удалось сохранить обновление: {}",
+  "Couldn't find where Moth is installed.": "Не удалось найти, где установлен Moth.",
+  "Couldn't replace the current Moth: {}": "Не удалось заменить текущий Moth: {}",
+  "Couldn't open the installer: {}": "Не удалось открыть установщик: {}",
+  "Installing an APK only works on Android.": "Установка APK работает только на Android.",
+  "Looking for updates did not finish: {}": "Поиск обновлений не завершился: {}",
+  "The update did not finish: {}": "Обновление не завершилось: {}",
+  "Moth is already looking for updates or downloading one.": "Moth уже ищет обновления или скачивает одно."
 }

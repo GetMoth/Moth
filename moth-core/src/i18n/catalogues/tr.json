@@ -3494,5 +3494,22 @@
   "{} games ready|other": "{} oyun hazır",
   "{} game read from {}": "{} oyun okundu: {}",
   "{} game ready": "{} oyun hazır",
-  "This version has no release notes.": "Bu sürümün sürüm notları yok."
+  "This copy of Moth has no update key, so it doesn't trust any update.": "Moth'un bu kopyasında güncelleme anahtarı yok, bu yüzden hiçbir güncellemeye güvenmiyor.",
+  "The update list isn't signed by Moth, so Moth ignored it.": "Güncelleme listesi Moth tarafından imzalanmamış, bu yüzden Moth onu yok saydı.",
+  "The update list couldn't be read, so Moth ignored it.": "Güncelleme listesi okunamadı, bu yüzden Moth onu yok saydı.",
+  "Couldn't start looking for updates.": "Güncellemeleri aramaya başlanamadı.",
+  "Couldn't reach the update server. Moth tries again later.": "Güncelleme sunucusuna ulaşılamadı. Moth daha sonra yeniden dener.",
+  "The update server answered {}.": "Güncelleme sunucusu {} yanıtını verdi.",
+  "Couldn't download the update. Make sure you're online.": "Güncelleme indirilemedi. Çevrimiçi olduğundan emin ol.",
+  "The download was interrupted.": "İndirme yarıda kesildi.",
+  "The update is larger than expected, so Moth stopped.": "Güncelleme beklenenden büyük, bu yüzden Moth durdu.",
+  "The download didn't match its checksum, so Moth threw it away and installed nothing.": "İndirilen dosya sağlama toplamıyla eşleşmedi, bu yüzden Moth onu attı ve hiçbir şey kurmadı.",
+  "Couldn't save the update: {}": "Güncelleme kaydedilemedi: {}",
+  "Couldn't find where Moth is installed.": "Moth'un nereye kurulduğu bulunamadı.",
+  "Couldn't replace the current Moth: {}": "Mevcut Moth değiştirilemedi: {}",
+  "Couldn't open the installer: {}": "Yükleyici açılamadı: {}",
+  "Installing an APK only works on Android.": "APK kurmak yalnızca Android'de çalışır.",
+  "Looking for updates did not finish: {}": "Güncelleme araması bitmedi: {}",
+  "The update did not finish: {}": "Güncelleme bitmedi: {}",
+  "Moth is already looking for updates or downloading one.": "Moth zaten güncelleme arıyor ya da bir tane indiriyor."
 }

@@ -109,14 +109,29 @@ describe("UpdateRows failures and restart", () => {
     expect(await screen.findByText("RESTART-NOTE")).toBeTruthy();
   });
 
-  it("an update whose notes are empty installs straight from Update, and What's new falls back to the toast", async () => {
+  it("What's new in this version shows this build's notes even while a newer update with its own notes waits", async () => {
     const base = fixtureApi();
     const view = await base.getUpdateView();
     const section = await aboutOf(base);
+    expect(section.notes?.version).toBe("0.1.0");
+    const newer = { version: "9.9.9", date: "2026-10-23", summary: "NEWER-SUMMARY", changes: ["C"] };
+    const getWhatsNew = vi.fn(() => Promise.resolve(null));
+    const api = testApi({ getUpdateView: () => Promise.resolve({ ...view, status: "available" as const, install_label: "Update", notes: newer }), getWhatsNew });
+    mountRows(api, section);
+    await userEvent.click(await screen.findByRole("button", { name: section.whats_new_label }));
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByText("What's new in 0.1.0")).toBeTruthy();
+    expect(within(dialog).queryByText("NEWER-SUMMARY")).toBeNull();
+    expect(getWhatsNew).not.toHaveBeenCalled();
+  });
+
+  it("an update whose notes are empty installs straight from Update, and What's new falls back to the toast when this build has no notes", async () => {
+    const base = fixtureApi();
+    const view = await base.getUpdateView();
+    const section = { ...(await aboutOf(base)), notes: null };
     const installUpdate = vi.fn(() => Promise.resolve({ toast: "INSTALLED", quitting: false, restart_pending: false }));
     const api = testApi({
-      getUpdateView: () => Promise.resolve({ ...view, status: "available" as const, install_label: "Update", sub: "This version has no release notes.", notes: null }),
-      getWhatsNew: () => Promise.resolve(null),
+      getUpdateView: () => Promise.resolve({ ...view, status: "available" as const, install_label: "Update", sub: "SUB-NO-NOTES", notes: null }),
       installUpdate,
     });
     mountRows(api, section);
@@ -125,7 +140,7 @@ describe("UpdateRows failures and restart", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(await screen.findByText("INSTALLED")).toBeTruthy();
     await userEvent.click(screen.getByRole("button", { name: section.whats_new_label }));
-    expect(await screen.findByText("Nothing to show for this version yet.")).toBeTruthy();
+    expect(await screen.findByText("This version has no release notes.")).toBeTruthy();
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 });

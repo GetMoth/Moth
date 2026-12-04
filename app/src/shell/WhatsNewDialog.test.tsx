@@ -183,7 +183,7 @@ describe("What's new", () => {
     expect(dialog.querySelector(".dialog-kicker")).toBeNull();
     expect(dialog.querySelector('[data-row="notes-summary"]')).toBeNull();
     expect(dialog.querySelector('[data-row="notes-changes"]')).toBeNull();
-    expect(dialog.querySelector('[data-row="notes-empty"]')?.textContent).toBe("Nothing to show for this version yet.");
+    expect(dialog.querySelector('[data-row="notes-empty"]')?.textContent).toBe("This version has no release notes.");
     expect(within(dialog).getByRole("button", { name: "Update" })).toBeInTheDocument();
     unmount();
     render(<WhatsNewDialog notes={{ ...flat, summary: "" }} onClose={() => {}} />);

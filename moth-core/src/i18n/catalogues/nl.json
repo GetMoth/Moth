@@ -3560,5 +3560,22 @@
   "{} games ready|other": "{} games klaar",
   "{} game read from {}": "{} game gelezen van {}",
   "{} game ready": "{} game klaar",
-  "This version has no release notes.": "Deze versie heeft geen release-opmerkingen."
+  "This copy of Moth has no update key, so it doesn't trust any update.": "Deze kopie van Moth heeft geen updatesleutel, dus vertrouwt geen enkele update.",
+  "The update list isn't signed by Moth, so Moth ignored it.": "De updatelijst is niet door Moth ondertekend, dus Moth heeft hem genegeerd.",
+  "The update list couldn't be read, so Moth ignored it.": "De updatelijst kon niet worden gelezen, dus Moth heeft hem genegeerd.",
+  "Couldn't start looking for updates.": "Kon niet beginnen met zoeken naar updates.",
+  "Couldn't reach the update server. Moth tries again later.": "Kon de updateserver niet bereiken. Moth probeert het later opnieuw.",
+  "The update server answered {}.": "De updateserver antwoordde {}.",
+  "Couldn't download the update. Make sure you're online.": "Kon de update niet downloaden. Zorg dat je online bent.",
+  "The download was interrupted.": "De download werd onderbroken.",
+  "The update is larger than expected, so Moth stopped.": "De update is groter dan verwacht, dus Moth is gestopt.",
+  "The download didn't match its checksum, so Moth threw it away and installed nothing.": "De download kwam niet overeen met zijn checksum, dus Moth heeft hem weggegooid en niets geïnstalleerd.",
+  "Couldn't save the update: {}": "Kon de update niet opslaan: {}",
+  "Couldn't find where Moth is installed.": "Kon niet vinden waar Moth is geïnstalleerd.",
+  "Couldn't replace the current Moth: {}": "Kon de huidige Moth niet vervangen: {}",
+  "Couldn't open the installer: {}": "Kon het installatieprogramma niet openen: {}",
+  "Installing an APK only works on Android.": "Een APK installeren werkt alleen op Android.",
+  "Looking for updates did not finish: {}": "Het zoeken naar updates is niet afgerond: {}",
+  "The update did not finish: {}": "De update is niet afgerond: {}",
+  "Moth is already looking for updates or downloading one.": "Moth zoekt al naar updates of downloadt er een."
 }

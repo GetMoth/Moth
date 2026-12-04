@@ -3491,5 +3491,22 @@
   "{} games ready|other": "{} gim siap",
   "{} game read from {}": "{} gim dibaca dari {}",
   "{} game ready": "{} gim siap",
-  "This version has no release notes.": "Versi ini tidak punya catatan rilis."
+  "This copy of Moth has no update key, so it doesn't trust any update.": "Salinan Moth ini tidak punya kunci pembaruan, jadi tidak memercayai pembaruan apa pun.",
+  "The update list isn't signed by Moth, so Moth ignored it.": "Daftar pembaruan tidak ditandatangani Moth, jadi Moth mengabaikannya.",
+  "The update list couldn't be read, so Moth ignored it.": "Daftar pembaruan tidak bisa dibaca, jadi Moth mengabaikannya.",
+  "Couldn't start looking for updates.": "Gagal mulai mencari pembaruan.",
+  "Couldn't reach the update server. Moth tries again later.": "Gagal menghubungi server pembaruan. Moth akan mencoba lagi nanti.",
+  "The update server answered {}.": "Server pembaruan menjawab {}.",
+  "Couldn't download the update. Make sure you're online.": "Gagal mengunduh pembaruan. Pastikan kamu sedang online.",
+  "The download was interrupted.": "Unduhan terputus.",
+  "The update is larger than expected, so Moth stopped.": "Pembaruan lebih besar dari perkiraan, jadi Moth berhenti.",
+  "The download didn't match its checksum, so Moth threw it away and installed nothing.": "Unduhan tidak cocok dengan checksum-nya, jadi Moth membuangnya dan tidak memasang apa pun.",
+  "Couldn't save the update: {}": "Gagal menyimpan pembaruan: {}",
+  "Couldn't find where Moth is installed.": "Tidak ditemukan di mana Moth terpasang.",
+  "Couldn't replace the current Moth: {}": "Gagal mengganti Moth yang sekarang: {}",
+  "Couldn't open the installer: {}": "Gagal membuka penginstal: {}",
+  "Installing an APK only works on Android.": "Memasang APK hanya bisa di Android.",
+  "Looking for updates did not finish: {}": "Pencarian pembaruan tidak selesai: {}",
+  "The update did not finish: {}": "Pembaruan tidak selesai: {}",
+  "Moth is already looking for updates or downloading one.": "Moth sudah mencari pembaruan atau sedang mengunduh satu."
 }

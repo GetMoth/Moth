@@ -4109,5 +4109,22 @@
   "{} games ready|zero": "{} ألعاب جاهزة",
   "{} game read from {}": "{} لعبة قُرئت من {}",
   "{} game ready": "{} لعبة جاهزة",
-  "This version has no release notes.": "لا توجد ملاحظات إصدار لهذا الإصدار."
+  "This copy of Moth has no update key, so it doesn't trust any update.": "لا تحمل هذه النسخة من Moth مفتاح تحديث، لذا لا تثق بأي تحديث.",
+  "The update list isn't signed by Moth, so Moth ignored it.": "قائمة التحديثات غير موقّعة من Moth، لذا تجاهلها Moth.",
+  "The update list couldn't be read, so Moth ignored it.": "تعذّرت قراءة قائمة التحديثات، لذا تجاهلها Moth.",
+  "Couldn't start looking for updates.": "تعذّر بدء البحث عن إصدار جديد.",
+  "Couldn't reach the update server. Moth tries again later.": "تعذّر الوصول إلى خادم التحديثات. سيحاول Moth لاحقًا.",
+  "The update server answered {}.": "ردّ خادم التحديثات بالرمز {}.",
+  "Couldn't download the update. Make sure you're online.": "تعذّر تنزيل التحديث. تأكّد من اتصالك بالإنترنت.",
+  "The download was interrupted.": "انقطع التنزيل.",
+  "The update is larger than expected, so Moth stopped.": "التحديث أكبر من المتوقع، لذا توقّف Moth.",
+  "The download didn't match its checksum, so Moth threw it away and installed nothing.": "لم يطابق التنزيل مجموعه الاختباري، لذا حذفه Moth ولم يثبّت شيئًا.",
+  "Couldn't save the update: {}": "تعذّر حفظ التحديث: {}",
+  "Couldn't find where Moth is installed.": "تعذّر العثور على مكان تثبيت Moth.",
+  "Couldn't replace the current Moth: {}": "تعذّر استبدال نسخة Moth الحالية: {}",
+  "Couldn't open the installer: {}": "تعذّر فتح المثبّت: {}",
+  "Installing an APK only works on Android.": "تثبيت ملف APK يعمل على Android فقط.",
+  "Looking for updates did not finish: {}": "لم يكتمل البحث عن إصدار جديد: {}",
+  "The update did not finish: {}": "لم يكتمل التحديث: {}",
+  "Moth is already looking for updates or downloading one.": "Moth يبحث بالفعل عن إصدار جديد أو ينزّل واحدًا."
 }

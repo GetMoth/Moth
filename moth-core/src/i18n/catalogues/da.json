@@ -3560,5 +3560,22 @@
   "{} games ready|other": "{} spil klar",
   "{} game read from {}": "{} spil læst fra {}",
   "{} game ready": "{} spil klar",
-  "This version has no release notes.": "Denne version har ingen udgivelsesnoter."
+  "This copy of Moth has no update key, so it doesn't trust any update.": "Denne kopi af Moth har ingen opdateringsnøgle, så den stoler ikke på nogen opdatering.",
+  "The update list isn't signed by Moth, so Moth ignored it.": "Opdateringslisten er ikke signeret af Moth, så Moth ignorerede den.",
+  "The update list couldn't be read, so Moth ignored it.": "Opdateringslisten kunne ikke læses, så Moth ignorerede den.",
+  "Couldn't start looking for updates.": "Kunne ikke begynde at søge efter opdateringer.",
+  "Couldn't reach the update server. Moth tries again later.": "Kunne ikke nå opdateringsserveren. Moth prøver igen senere.",
+  "The update server answered {}.": "Opdateringsserveren svarede {}.",
+  "Couldn't download the update. Make sure you're online.": "Kunne ikke hente opdateringen. Sørg for, at du er online.",
+  "The download was interrupted.": "Overførslen blev afbrudt.",
+  "The update is larger than expected, so Moth stopped.": "Opdateringen er større end forventet, så Moth stoppede.",
+  "The download didn't match its checksum, so Moth threw it away and installed nothing.": "Overførslen passede ikke med sin kontrolsum, så Moth smed den væk og installerede intet.",
+  "Couldn't save the update: {}": "Kunne ikke gemme opdateringen: {}",
+  "Couldn't find where Moth is installed.": "Kunne ikke finde, hvor Moth er installeret.",
+  "Couldn't replace the current Moth: {}": "Kunne ikke erstatte den nuværende Moth: {}",
+  "Couldn't open the installer: {}": "Kunne ikke åbne installationsprogrammet: {}",
+  "Installing an APK only works on Android.": "Installation af en APK virker kun på Android.",
+  "Looking for updates did not finish: {}": "Søgningen efter opdateringer blev ikke færdig: {}",
+  "The update did not finish: {}": "Opdateringen blev ikke færdig: {}",
+  "Moth is already looking for updates or downloading one.": "Moth søger allerede efter opdateringer eller henter en."
 }

@@ -3560,5 +3560,22 @@
   "{} games ready|other": "{} spel klara",
   "{} game read from {}": "{} spel läst från {}",
   "{} game ready": "{} spel klart",
-  "This version has no release notes.": "Den här versionen har inga versionsanteckningar."
+  "This copy of Moth has no update key, so it doesn't trust any update.": "Den här kopian av Moth har ingen uppdateringsnyckel, så den litar inte på någon uppdatering.",
+  "The update list isn't signed by Moth, so Moth ignored it.": "Uppdateringslistan är inte signerad av Moth, så Moth ignorerade den.",
+  "The update list couldn't be read, so Moth ignored it.": "Uppdateringslistan kunde inte läsas, så Moth ignorerade den.",
+  "Couldn't start looking for updates.": "Kunde inte börja söka efter uppdateringar.",
+  "Couldn't reach the update server. Moth tries again later.": "Kunde inte nå uppdateringsservern. Moth försöker igen senare.",
+  "The update server answered {}.": "Uppdateringsservern svarade {}.",
+  "Couldn't download the update. Make sure you're online.": "Kunde inte ladda ner uppdateringen. Se till att du är online.",
+  "The download was interrupted.": "Nedladdningen avbröts.",
+  "The update is larger than expected, so Moth stopped.": "Uppdateringen är större än väntat, så Moth avbröt.",
+  "The download didn't match its checksum, so Moth threw it away and installed nothing.": "Nedladdningen stämde inte med sin kontrollsumma, så Moth slängde den och installerade ingenting.",
+  "Couldn't save the update: {}": "Kunde inte spara uppdateringen: {}",
+  "Couldn't find where Moth is installed.": "Hittade inte var Moth är installerat.",
+  "Couldn't replace the current Moth: {}": "Kunde inte ersätta nuvarande Moth: {}",
+  "Couldn't open the installer: {}": "Kunde inte öppna installationsprogrammet: {}",
+  "Installing an APK only works on Android.": "Att installera en APK fungerar bara på Android.",
+  "Looking for updates did not finish: {}": "Sökningen efter uppdateringar blev inte klar: {}",
+  "The update did not finish: {}": "Uppdateringen blev inte klar: {}",
+  "Moth is already looking for updates or downloading one.": "Moth söker redan efter uppdateringar eller laddar ner en."
 }

@@ -3625,5 +3625,22 @@
   "{} games ready|two": "{} משחקים מוכנים",
   "{} game read from {}": "משחק {} נקרא מ־{}",
   "{} game ready": "משחק {} מוכן",
-  "This version has no release notes.": "לגרסה הזו אין הערות שחרור."
+  "This copy of Moth has no update key, so it doesn't trust any update.": "לעותק הזה של Moth אין מפתח עדכונים, ולכן הוא לא סומך על אף עדכון.",
+  "The update list isn't signed by Moth, so Moth ignored it.": "רשימת העדכונים לא חתומה על ידי Moth, ולכן Moth התעלם ממנה.",
+  "The update list couldn't be read, so Moth ignored it.": "לא ניתן היה לקרוא את רשימת העדכונים, ולכן Moth התעלם ממנה.",
+  "Couldn't start looking for updates.": "לא ניתן היה להתחיל לחפש עדכונים.",
+  "Couldn't reach the update server. Moth tries again later.": "לא ניתן היה להגיע לשרת העדכונים. Moth ינסה שוב מאוחר יותר.",
+  "The update server answered {}.": "שרת העדכונים השיב {}.",
+  "Couldn't download the update. Make sure you're online.": "לא ניתן היה להוריד את העדכון. ודא שאתה מחובר לאינטרנט.",
+  "The download was interrupted.": "ההורדה נקטעה.",
+  "The update is larger than expected, so Moth stopped.": "העדכון גדול מהצפוי, ולכן Moth עצר.",
+  "The download didn't match its checksum, so Moth threw it away and installed nothing.": "ההורדה לא תאמה לסכום הביקורת שלה, ולכן Moth מחק אותה ולא התקין דבר.",
+  "Couldn't save the update: {}": "לא ניתן היה לשמור את העדכון: {}",
+  "Couldn't find where Moth is installed.": "לא נמצא היכן Moth מותקן.",
+  "Couldn't replace the current Moth: {}": "לא ניתן היה להחליף את Moth הנוכחי: {}",
+  "Couldn't open the installer: {}": "לא ניתן היה לפתוח את תוכנית ההתקנה: {}",
+  "Installing an APK only works on Android.": "התקנת APK עובדת רק ב-Android.",
+  "Looking for updates did not finish: {}": "החיפוש אחר עדכונים לא הסתיים: {}",
+  "The update did not finish: {}": "העדכון לא הסתיים: {}",
+  "Moth is already looking for updates or downloading one.": "Moth כבר מחפש עדכונים או מוריד אחד."
 }

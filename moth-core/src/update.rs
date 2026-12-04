@@ -5,7 +5,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::i18n::{tr, tr_with, Lang};
+use crate::i18n::{i18n_key, tr, tr_with, Lang};
 
 /// The one place the app asks whether a newer version exists.
 pub const MANIFEST_URL: &str = "https://updates.getmoth.app/v1/manifest.json";
@@ -260,8 +260,30 @@ pub const SIG_SUFFIX: &str = ".sig";
 /// A signature file larger than this is refused unread (one is 86 characters).
 pub const MAX_SIG_BYTES: usize = 1024;
 
-pub const NO_KEY: &str = "This copy of Moth has no update key, so it doesn't trust any update.";
-pub const BAD_SIG: &str = "The update list isn't signed by Moth, so Moth ignored it.";
+pub const NO_KEY: &str = i18n_key("This copy of Moth has no update key, so it doesn't trust any update.");
+pub const BAD_SIG: &str = i18n_key("The update list isn't signed by Moth, so Moth ignored it.");
+/// A signed list that could not be read as a manifest; the detail goes to the log only.
+pub const UNREADABLE: &str = i18n_key("The update list couldn't be read, so Moth ignored it.");
+pub const CANT_START: &str = i18n_key("Couldn't start looking for updates.");
+pub const UNREACHABLE: &str = i18n_key("Couldn't reach the update server. Moth tries again later.");
+/// `{}` is the HTTP status.
+pub const ANSWERED: &str = i18n_key("The update server answered {}.");
+
+/// The English sentence for a status the update server answered; `failure_in` translates it.
+pub fn answered(status: u16) -> String {
+    ANSWERED.replace("{}", &status.to_string())
+}
+
+/// A stored check failure in `lang`. `update_state.failed` keeps the English sentence, so a state written by an
+/// older build translates too; a status in `ANSWERED` is read back out of the sentence.
+pub fn failure_in(lang: Lang, english: &str) -> String {
+    let (head, tail) = ANSWERED.split_once("{}").unwrap_or((ANSWERED, ""));
+    let status = english.strip_prefix(head).and_then(|r| r.strip_suffix(tail)).filter(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()));
+    match status {
+        Some(n) => tr_with(lang, ANSWERED, &[n]),
+        None => tr(lang, english),
+    }
+}
 
 /// A 32-byte public key from 64 hex digits; anything else (the placeholder included) is `None`.
 pub fn key_from_hex(hex: &str) -> Option<[u8; 32]> {
@@ -612,7 +634,7 @@ pub fn view(lang: Lang, i: &UpdateIn) -> UpdateView {
         (Some(m), _) if has_file => (UpdatePhase::Available, tr_with(lang, "Moth {} is available", &[&m.version]), tr(lang, "This version has no release notes.")),
         (Some(m), _) if i.kind.is_none() => (UpdatePhase::NoticeOnly, tr_with(lang, "Moth {} is available", &[&m.version]), tr(lang, "Managed by a package manager. Update it there.")),
         (Some(m), _) => (UpdatePhase::NoticeOnly, tr_with(lang, "Moth {} is available", &[&m.version]), tr(lang, "There's no installer for this device yet.")),
-        (None, Some(why)) => (UpdatePhase::Failed, tr(lang, "Couldn't look for updates"), why.clone()),
+        (None, Some(why)) => (UpdatePhase::Failed, tr(lang, "Couldn't look for updates"), failure_in(lang, why)),
         (None, None) if i.checked.is_some() => (UpdatePhase::UpToDate, tr_with(lang, "Moth {} is up to date", &[&i.current]), tr_with(lang, "Looked for updates {}.", &[i.checked.as_deref().unwrap_or_default()])),
         (None, None) => (UpdatePhase::Unchecked, tr_with(lang, "Moth {}", &[&i.current]), tr(lang, "Moth hasn't looked for updates yet.")),
     };
@@ -1069,7 +1091,23 @@ mod tests {
         assert_eq!((same.status, same.title.as_str()), (UpdatePhase::UpToDate, "Moth 0.1.0 is up to date"));
         let failed = view(Lang::English, &UpdateIn { latest: None, failed: Some("no connection".into()), ..base.clone() });
         assert_eq!((failed.status, failed.sub.as_str()), (UpdatePhase::Failed, "no connection"));
+        let offline = UpdateIn { latest: None, failed: Some(UNREACHABLE.into()), ..base.clone() };
+        assert_eq!(view(Lang::Arabic, &offline).sub, tr(Lang::Arabic, UNREACHABLE));
+        assert_ne!(view(Lang::Arabic, &offline).sub, UNREACHABLE, "the stored English key is translated when the row is built");
         assert_eq!(view(Lang::English, &UpdateIn { current: "0.1.0".into(), ..Default::default() }).status, UpdatePhase::Unchecked);
+    }
+
+    #[test]
+    fn a_stored_english_failure_translates_including_the_status_the_server_answered() {
+        for key in [NO_KEY, BAD_SIG, UNREADABLE, CANT_START, UNREACHABLE] {
+            assert_eq!(failure_in(Lang::English, key), key);
+            assert_ne!(failure_in(Lang::Arabic, key), key, "{key}");
+        }
+        assert_eq!(answered(503), "The update server answered 503.");
+        assert_eq!(failure_in(Lang::English, &answered(503)), "The update server answered 503.");
+        assert_eq!(failure_in(Lang::Arabic, "The update server answered 503."), tr_with(Lang::Arabic, ANSWERED, &["503"]));
+        assert_eq!(failure_in(Lang::Arabic, "The update server answered ."), "The update server answered .", "no status: shown as it was stored");
+        assert_eq!(failure_in(Lang::Arabic, "something only an older build wrote"), "something only an older build wrote");
     }
 
     #[test]

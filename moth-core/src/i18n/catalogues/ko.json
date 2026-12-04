@@ -3494,5 +3494,22 @@
   "{} games ready|other": "{}개 게임 준비됨",
   "{} game read from {}": "{}개 게임을 {}에서 읽음",
   "{} game ready": "{}개 게임 준비됨",
-  "This version has no release notes.": "이 버전에는 릴리스 노트가 없습니다."
+  "This copy of Moth has no update key, so it doesn't trust any update.": "이 Moth에는 업데이트 키가 없어서 어떤 업데이트도 믿지 않아요.",
+  "The update list isn't signed by Moth, so Moth ignored it.": "업데이트 목록에 Moth의 서명이 없어서 Moth가 무시했어요.",
+  "The update list couldn't be read, so Moth ignored it.": "업데이트 목록을 읽을 수 없어서 Moth가 무시했어요.",
+  "Couldn't start looking for updates.": "업데이트 찾기를 시작하지 못했어요.",
+  "Couldn't reach the update server. Moth tries again later.": "업데이트 서버에 연결하지 못했어요. Moth가 나중에 다시 시도해요.",
+  "The update server answered {}.": "업데이트 서버 응답: {}",
+  "Couldn't download the update. Make sure you're online.": "업데이트를 내려받지 못했어요. 온라인 상태인지 확인하세요.",
+  "The download was interrupted.": "다운로드가 중단됐어요.",
+  "The update is larger than expected, so Moth stopped.": "업데이트가 예상보다 커서 Moth가 멈췄어요.",
+  "The download didn't match its checksum, so Moth threw it away and installed nothing.": "다운로드한 파일이 체크섬과 맞지 않아서 Moth가 버리고 아무것도 설치하지 않았어요.",
+  "Couldn't save the update: {}": "업데이트를 저장하지 못했어요: {}",
+  "Couldn't find where Moth is installed.": "Moth가 설치된 위치를 찾지 못했어요.",
+  "Couldn't replace the current Moth: {}": "지금의 Moth를 교체하지 못했어요: {}",
+  "Couldn't open the installer: {}": "설치 프로그램을 열지 못했어요: {}",
+  "Installing an APK only works on Android.": "APK 설치는 Android에서만 돼요.",
+  "Looking for updates did not finish: {}": "업데이트 찾기가 끝나지 않았어요: {}",
+  "The update did not finish: {}": "업데이트가 끝나지 않았어요: {}",
+  "Moth is already looking for updates or downloading one.": "Moth가 이미 업데이트를 찾거나 내려받고 있어요."
 }

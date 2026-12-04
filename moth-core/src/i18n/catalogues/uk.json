@@ -3906,5 +3906,22 @@
   "{} games ready|other": "{} гри готово",
   "{} game read from {}": "{} гру прочитано з {}",
   "{} game ready": "{} гра готова",
-  "This version has no release notes.": "Ця версія не має приміток до випуску."
+  "This copy of Moth has no update key, so it doesn't trust any update.": "У цієї копії Moth немає ключа оновлень, тож вона не довіряє жодному оновленню.",
+  "The update list isn't signed by Moth, so Moth ignored it.": "Список оновлень не підписаний Moth, тож Moth його проігнорував.",
+  "The update list couldn't be read, so Moth ignored it.": "Список оновлень не вдалося прочитати, тож Moth його проігнорував.",
+  "Couldn't start looking for updates.": "Не вдалося почати пошук оновлень.",
+  "Couldn't reach the update server. Moth tries again later.": "Не вдалося зв'язатися з сервером оновлень. Moth спробує пізніше.",
+  "The update server answered {}.": "Сервер оновлень відповів {}.",
+  "Couldn't download the update. Make sure you're online.": "Не вдалося завантажити оновлення. Переконайся, що ти в мережі.",
+  "The download was interrupted.": "Завантаження перервалося.",
+  "The update is larger than expected, so Moth stopped.": "Оновлення більше за очікуване, тож Moth зупинився.",
+  "The download didn't match its checksum, so Moth threw it away and installed nothing.": "Завантажений файл не збігся з контрольною сумою, тож Moth видалив його й нічого не встановив.",
+  "Couldn't save the update: {}": "Не вдалося зберегти оновлення: {}",
+  "Couldn't find where Moth is installed.": "Не вдалося знайти, де встановлено Moth.",
+  "Couldn't replace the current Moth: {}": "Не вдалося замінити поточний Moth: {}",
+  "Couldn't open the installer: {}": "Не вдалося відкрити інсталятор: {}",
+  "Installing an APK only works on Android.": "Встановлення APK працює лише на Android.",
+  "Looking for updates did not finish: {}": "Пошук оновлень не завершився: {}",
+  "The update did not finish: {}": "Оновлення не завершилося: {}",
+  "Moth is already looking for updates or downloading one.": "Moth уже шукає оновлення або завантажує одне."
 }

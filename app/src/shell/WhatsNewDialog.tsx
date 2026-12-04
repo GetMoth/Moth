@@ -97,7 +97,7 @@ export function WhatsNewDialog({ notes, onClose, confirm, onConfirm }: Props) {
     >
       {empty ? (
         <p ref={mark} className="wn-summary" data-row="notes-empty">
-          {t("Nothing to show for this version yet.")}
+          {t("This version has no release notes.")}
         </p>
       ) : (
         notes.summary && (

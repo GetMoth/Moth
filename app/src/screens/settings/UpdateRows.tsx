@@ -12,7 +12,7 @@ import { WhatsNewDialog } from "../../shell/WhatsNewDialog";
 import { DeviceChip } from "./DeviceChip";
 import { t } from "../../i18n/t";
 
-/** Settings > About: the version and its notes, Check now, Check automatically (this device only), and Update with the notes first. */
+/** Settings > About: the version and its own notes, Look for updates, the automatic switch (this device only), and Update with the newer notes first. */
 export function UpdateRows({ about }: { about: AboutSection }) {
   const api = useApi();
   const toast = useToast();
@@ -65,14 +65,8 @@ export function UpdateRows({ about }: { about: AboutSection }) {
     api.setSetting("check_for_updates", on ? "on" : "off").then(() => setView((v) => (v ? { ...v, auto_check: on } : v)), (e: unknown) => toast(messageOf(e)));
   };
   const whatsNew = () => {
-    api.getWhatsNew().then(
-      (n) => {
-        const found = n ?? view.notes;
-        if (found) setNotes(found);
-        else toast(t("Nothing to show for this version yet."));
-      },
-      (e: unknown) => toast(messageOf(e)),
-    );
+    if (about.notes) setNotes(about.notes);
+    else toast(t("This version has no release notes."));
   };
   return (
     <>

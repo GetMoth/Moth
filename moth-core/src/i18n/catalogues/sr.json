@@ -3906,5 +3906,22 @@
   "{} games ready|other": "{} igara spremno",
   "{} game read from {}": "{} igra pročitana iz {}",
   "{} game ready": "{} igra spremna",
-  "This version has no release notes.": "Ova verzija nema beleške o izdanju."
+  "This copy of Moth has no update key, so it doesn't trust any update.": "Ova kopija Moth-a nema ključ za ažuriranja, pa ne veruje nijednom ažuriranju.",
+  "The update list isn't signed by Moth, so Moth ignored it.": "Spisak ažuriranja nije potpisao Moth, pa ga je Moth zanemario.",
+  "The update list couldn't be read, so Moth ignored it.": "Spisak ažuriranja nije mogao da se pročita, pa ga je Moth zanemario.",
+  "Couldn't start looking for updates.": "Nije moguće započeti traženje ažuriranja.",
+  "Couldn't reach the update server. Moth tries again later.": "Server za ažuriranja nije dostupan. Moth pokušava ponovo kasnije.",
+  "The update server answered {}.": "Server za ažuriranja je odgovorio {}.",
+  "Couldn't download the update. Make sure you're online.": "Nije moguće preuzeti ažuriranje. Proveri da li si na mreži.",
+  "The download was interrupted.": "Preuzimanje je prekinuto.",
+  "The update is larger than expected, so Moth stopped.": "Ažuriranje je veće nego što se očekivalo, pa je Moth stao.",
+  "The download didn't match its checksum, so Moth threw it away and installed nothing.": "Preuzeta datoteka se ne poklapa sa kontrolnim zbirom, pa ju je Moth odbacio i ništa nije instalirao.",
+  "Couldn't save the update: {}": "Nije moguće sačuvati ažuriranje: {}",
+  "Couldn't find where Moth is installed.": "Nije pronađeno gde je Moth instaliran.",
+  "Couldn't replace the current Moth: {}": "Nije moguće zameniti trenutni Moth: {}",
+  "Couldn't open the installer: {}": "Nije moguće otvoriti instalater: {}",
+  "Installing an APK only works on Android.": "Instaliranje APK-a radi samo na Androidu.",
+  "Looking for updates did not finish: {}": "Traženje ažuriranja nije završeno: {}",
+  "The update did not finish: {}": "Ažuriranje nije završeno: {}",
+  "Moth is already looking for updates or downloading one.": "Moth već traži ažuriranja ili preuzima jedno."
 }

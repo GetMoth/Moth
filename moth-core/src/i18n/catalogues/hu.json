@@ -3560,5 +3560,22 @@
   "{} games ready|other": "{} játék kész",
   "{} game read from {}": "{} játék beolvasva innen: {}",
   "{} game ready": "{} játék kész",
-  "This version has no release notes.": "Ehhez a verzióhoz nincsenek kiadási megjegyzések."
+  "This copy of Moth has no update key, so it doesn't trust any update.": "A Moth ezen példányának nincs frissítési kulcsa, ezért egyetlen frissítésben sem bízik.",
+  "The update list isn't signed by Moth, so Moth ignored it.": "A frissítési listát nem a Moth írta alá, ezért a Moth figyelmen kívül hagyta.",
+  "The update list couldn't be read, so Moth ignored it.": "A frissítési listát nem sikerült beolvasni, ezért a Moth figyelmen kívül hagyta.",
+  "Couldn't start looking for updates.": "Nem sikerült elindítani a frissítések keresését.",
+  "Couldn't reach the update server. Moth tries again later.": "A frissítési szerver nem érhető el. A Moth később újra próbálja.",
+  "The update server answered {}.": "A frissítési szerver ezt válaszolta: {}.",
+  "Couldn't download the update. Make sure you're online.": "Nem sikerült letölteni a frissítést. Győződj meg róla, hogy online vagy.",
+  "The download was interrupted.": "A letöltés megszakadt.",
+  "The update is larger than expected, so Moth stopped.": "A frissítés a vártnál nagyobb, ezért a Moth leállt.",
+  "The download didn't match its checksum, so Moth threw it away and installed nothing.": "A letöltés nem egyezett az ellenőrzőösszegével, ezért a Moth eldobta, és semmit sem telepített.",
+  "Couldn't save the update: {}": "Nem sikerült menteni a frissítést: {}",
+  "Couldn't find where Moth is installed.": "Nem található, hová van telepítve a Moth.",
+  "Couldn't replace the current Moth: {}": "Nem sikerült lecserélni a jelenlegi Moth-ot: {}",
+  "Couldn't open the installer: {}": "Nem sikerült megnyitni a telepítőt: {}",
+  "Installing an APK only works on Android.": "APK telepítése csak Androidon működik.",
+  "Looking for updates did not finish: {}": "A frissítések keresése nem fejeződött be: {}",
+  "The update did not finish: {}": "A frissítés nem fejeződött be: {}",
+  "Moth is already looking for updates or downloading one.": "A Moth már keres frissítéseket, vagy letölt egyet."
 }

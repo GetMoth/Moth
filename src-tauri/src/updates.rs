@@ -11,7 +11,8 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
-use moth_core::update::{self, Asset, InstallKind, Manifest, ReleaseNotes, Source, UpdateIn, UpdateView};
+use moth_core::i18n::{tr, tr_with, Lang};
+use moth_core::update::{self, answered, Asset, InstallKind, Manifest, ReleaseNotes, Source, UpdateIn, UpdateView};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use tauri::{AppHandle, Manager, State};
@@ -106,15 +107,11 @@ pub fn running_appimage(exe: &str) -> Option<String> {
 
 fn http() -> Result<reqwest::blocking::Client, String> {
     let follow = reqwest::redirect::Policy::custom(|a| if a.previous().len() < 5 && a.url().scheme() == "https" { a.follow() } else { a.stop() });
-    reqwest::blocking::Client::builder().redirect(follow).user_agent(format!("Moth/{VERSION}")).build().map_err(|_| "Couldn't start the update check.".to_string())
+    reqwest::blocking::Client::builder().redirect(follow).user_agent(format!("Moth/{VERSION}")).build().map_err(|_| update::CANT_START.to_string())
 }
 
 fn unreachable() -> String {
-    "Couldn't reach the update server. Moth tries again later.".to_string()
-}
-
-fn answered(status: u16) -> String {
-    format!("The update server answered {status}.")
+    update::UNREACHABLE.to_string()
 }
 
 /// The body of `url` (at most `cap` + 1 bytes, so the reader can refuse an oversized one), or the status it
@@ -136,7 +133,13 @@ pub fn fetch_manifest_from(url: &str, key: Option<&[u8; 32]>) -> Result<Manifest
     let Some(key) = key else { return Err(update::NO_KEY.into()) };
     let manifest = get_body(url, update::MAX_MANIFEST_BYTES)?.map_err(answered)?;
     let sig = get_body(&format!("{url}{}", update::SIG_SUFFIX), update::MAX_SIG_BYTES)?.unwrap_or_default();
-    update::read_signed_manifest(&manifest, &sig, Some(key))
+    update::read_signed_manifest(&manifest, &sig, Some(key)).map_err(|why| {
+        if why == update::NO_KEY || why == update::BAD_SIG {
+            return why;
+        }
+        log::warn!("update list unreadable reason={}", moth_core::diag_log::value(&why));
+        update::UNREADABLE.to_string()
+    })
 }
 
 /// The check's manifest: the main address first, then the GitHub release only if that failed. Both are read with
@@ -240,6 +243,7 @@ pub fn get_update_view(state: State<AppState>) -> IpcResult<UpdateView> {
 /// The button: a check at most once a minute.
 #[tauri::command]
 pub async fn check_for_update(app: AppHandle) -> IpcResult<UpdateView> {
+    let handle = app.clone();
     tauri::async_runtime::spawn_blocking(move || {
         let (state, wiping) = (app.state::<AppState>(), app.state::<Wiping>());
         wiping.check()?;
@@ -251,38 +255,38 @@ pub async fn check_for_update(app: AppHandle) -> IpcResult<UpdateView> {
         Ok(build_view(&state.data_dir, &conn, auto, now_secs()))
     })
     .await
-    .map_err(|e| format!("The update check did not finish: {e}"))?
+    .map_err(|e| tr_with(lang_of(&handle), "Looking for updates did not finish: {}", &[&e.to_string()]))?
 }
 
 /// Streams `url` into `dest`, stopping past `max` bytes, and keeps the file only when its sha256 is the expected one.
-pub fn download_verified(url: &str, dest: &Path, expected_sha: &str, max: u64, wiping: &Wiping) -> Result<(), String> {
+pub fn download_verified(lang: Lang, url: &str, dest: &Path, expected_sha: &str, max: u64, wiping: &Wiping) -> Result<(), String> {
     let part = dest.with_extension("part");
     let outcome = (|| -> Result<(), String> {
-        let mut response = http()?.get(url).timeout(DOWNLOAD_TIMEOUT).send().map_err(|_| "Couldn't download the update. Check your connection.".to_string())?;
+        let mut response = http().map_err(|why| tr(lang, &why))?.get(url).timeout(DOWNLOAD_TIMEOUT).send().map_err(|_| tr(lang, "Couldn't download the update. Make sure you're online."))?;
         if !response.status().is_success() {
-            return Err(format!("The update server answered {}.", response.status().as_u16()));
+            return Err(update::failure_in(lang, &answered(response.status().as_u16())));
         }
-        let mut file = std::fs::File::create(&part).map_err(|e| format!("Couldn't save the update: {e}"))?;
+        let mut file = std::fs::File::create(&part).map_err(|e| save_failed(lang, &e))?;
         let (mut hash, mut total, mut buf) = (Sha256::new(), 0u64, vec![0u8; 64 * 1024]);
         loop {
             wiping.check()?;
-            let n = response.read(&mut buf).map_err(|_| "The download was interrupted.".to_string())?;
+            let n = response.read(&mut buf).map_err(|_| tr(lang, "The download was interrupted."))?;
             if n == 0 {
                 break;
             }
             total += n as u64;
             if total > max {
-                return Err("The update is larger than expected, so Moth stopped.".into());
+                return Err(tr(lang, "The update is larger than expected, so Moth stopped."));
             }
             hash.update(&buf[..n]);
-            file.write_all(&buf[..n]).map_err(|e| format!("Couldn't save the update: {e}"))?;
+            file.write_all(&buf[..n]).map_err(|e| save_failed(lang, &e))?;
         }
         wiping.check()?;
-        file.sync_all().map_err(|e| format!("Couldn't save the update: {e}"))?;
+        file.sync_all().map_err(|e| save_failed(lang, &e))?;
         if !update::sha256_matches(&format!("{:x}", hash.finalize()), expected_sha) {
-            return Err("The download didn't match its checksum, so Moth threw it away and installed nothing.".into());
+            return Err(tr(lang, "The download didn't match its checksum, so Moth threw it away and installed nothing."));
         }
-        place_part(&part, dest, wiping)
+        place_part(lang, &part, dest, wiping)
     })();
     if outcome.is_err() {
         std::fs::remove_file(&part).ok();
@@ -290,15 +294,19 @@ pub fn download_verified(url: &str, dest: &Path, expected_sha: &str, max: u64, w
     outcome
 }
 
-fn place_part(part: &Path, dest: &Path, wiping: &Wiping) -> Result<(), String> {
-    wiping.check()?;
-    std::fs::rename(part, dest).map_err(|e| format!("Couldn't save the update: {e}"))
+fn save_failed(lang: Lang, e: &std::io::Error) -> String {
+    tr_with(lang, "Couldn't save the update: {}", &[&e.to_string()])
 }
 
-fn downloads_dir(data_dir: &Path) -> Result<PathBuf, String> {
+fn place_part(lang: Lang, part: &Path, dest: &Path, wiping: &Wiping) -> Result<(), String> {
+    wiping.check()?;
+    std::fs::rename(part, dest).map_err(|e| save_failed(lang, &e))
+}
+
+fn downloads_dir(lang: Lang, data_dir: &Path) -> Result<PathBuf, String> {
     let dir = data_dir.join(DOWNLOADS);
     let _ = std::fs::remove_dir_all(&dir);
-    std::fs::create_dir_all(&dir).map_err(|e| format!("Couldn't make room for the update: {e}"))?;
+    std::fs::create_dir_all(&dir).map_err(|e| save_failed(lang, &e))?;
     Ok(dir)
 }
 
@@ -313,19 +321,28 @@ fn file_name(kind: InstallKind, version: &str) -> String {
 }
 
 /// Replaces the running AppImage: the new file is written beside it and renamed over it.
-fn place_appimage(downloaded: &Path, target: &Path) -> Result<(), String> {
-    let name = target.file_name().map(|n| n.to_string_lossy().into_owned()).ok_or("Couldn't find where Moth is installed.")?;
+fn place_appimage(lang: Lang, downloaded: &Path, target: &Path) -> Result<(), String> {
+    let replace_failed = |e: std::io::Error| tr_with(lang, "Couldn't replace the current Moth: {}", &[&e.to_string()]);
+    let name = target.file_name().map(|n| n.to_string_lossy().into_owned()).ok_or_else(|| not_found(lang))?;
     let beside = target.with_file_name(format!("{name}.new"));
-    std::fs::copy(downloaded, &beside).map_err(|e| format!("Couldn't write next to the current Moth: {e}"))?;
+    std::fs::copy(downloaded, &beside).map_err(replace_failed)?;
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
-        std::fs::set_permissions(&beside, std::fs::Permissions::from_mode(0o755)).map_err(|e| format!("Couldn't make the update runnable: {e}"))?;
+        std::fs::set_permissions(&beside, std::fs::Permissions::from_mode(0o755)).map_err(replace_failed)?;
     }
     std::fs::rename(&beside, target).inspect_err(|_| {
         std::fs::remove_file(&beside).ok();
     })
-    .map_err(|e| format!("Couldn't replace the current Moth: {e}"))
+    .map_err(replace_failed)
+}
+
+fn not_found(lang: Lang) -> String {
+    tr(lang, "Couldn't find where Moth is installed.")
+}
+
+fn lang_of(app: &AppHandle) -> Lang {
+    app.state::<AppState>().open_read().map(|c| crate::repo::language(&c)).unwrap_or_default()
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -339,11 +356,12 @@ pub struct InstallOutcome {
     pub restart_pending: bool,
 }
 
-fn hand_over(app: &AppHandle, kind: InstallKind, file: &Path) -> Result<InstallOutcome, String> {
-    let toast = update::installed_toast(app.state::<crate::commands::AppState>().open_read().map(|c| crate::repo::language(&c)).unwrap_or_default(), kind);
+fn hand_over(lang: Lang, app: &AppHandle, kind: InstallKind, file: &Path) -> Result<InstallOutcome, String> {
+    let toast = update::installed_toast(lang, kind);
+    let installer_failed = |e: &dyn std::fmt::Display| tr_with(lang, "Couldn't open the installer: {}", &[&e.to_string()]);
     match kind {
         InstallKind::WindowsExe => {
-            std::process::Command::new(file).spawn().map_err(|e| format!("Couldn't start the installer: {e}"))?;
+            std::process::Command::new(file).spawn().map_err(|e| installer_failed(&e))?;
             let app = app.clone();
             std::thread::spawn(move || {
                 std::thread::sleep(Duration::from_millis(1500));
@@ -352,20 +370,20 @@ fn hand_over(app: &AppHandle, kind: InstallKind, file: &Path) -> Result<InstallO
             Ok(InstallOutcome { toast, quitting: true, restart_pending: false })
         }
         InstallKind::AppImage => {
-            let exe = std::env::current_exe().map_err(|e| e.to_string())?;
-            let target = running_appimage(&exe.to_string_lossy()).map(PathBuf::from).ok_or("Couldn't find where Moth is installed.")?;
-            place_appimage(file, &target)?;
+            let exe = std::env::current_exe().map_err(|_| not_found(lang))?;
+            let target = running_appimage(&exe.to_string_lossy()).map(PathBuf::from).ok_or_else(|| not_found(lang))?;
+            place_appimage(lang, file, &target)?;
             Ok(InstallOutcome { toast, quitting: false, restart_pending: true })
         }
         InstallKind::Deb | InstallKind::Rpm => {
-            crate::outer_env::open_url(&file.to_string_lossy())?;
+            crate::outer_env::open_url(&file.to_string_lossy()).map_err(|e| installer_failed(&e))?;
             Ok(InstallOutcome { toast, quitting: false, restart_pending: false })
         }
         InstallKind::Apk => {
             #[cfg(target_os = "android")]
-            crate::android_bridge::install_apk(file).map_err(|e| format!("Couldn't open the installer: {e}"))?;
+            crate::android_bridge::install_apk(file).map_err(|e| installer_failed(&e))?;
             #[cfg(not(target_os = "android"))]
-            return Err("Installing an APK only works on Android.".to_string());
+            return Err(tr(lang, "Installing an APK only works on Android."));
             #[cfg(target_os = "android")]
             Ok(InstallOutcome { toast, quitting: false, restart_pending: false })
         }
@@ -385,26 +403,28 @@ fn asset_for(lang: moth_core::i18n::Lang, dir: &Path, kind: InstallKind) -> Resu
 /// Downloads, verifies and hands over the update for this install. Package-managed installs refuse.
 #[tauri::command]
 pub async fn install_update(app: AppHandle) -> IpcResult<InstallOutcome> {
+    let handle = app.clone();
     tauri::async_runtime::spawn_blocking(move || install_update_blocking(app))
         .await
-        .map_err(|e| format!("The update did not finish: {e}"))?
+        .map_err(|e| tr_with(lang_of(&handle), "The update did not finish: {}", &[&e.to_string()]))?
 }
 
 fn install_update_blocking(app: AppHandle) -> IpcResult<InstallOutcome> {
     let (state, wiping) = (app.state::<AppState>(), app.state::<Wiping>());
     wiping.check()?;
-    let kind = install_kind().ok_or("This copy of Moth is managed by a package manager. Update it there.")?;
-    let (version, asset) = asset_for(crate::repo::language(&state.open_read().map_err(|e| e.to_string())?), &state.data_dir, kind)?;
-    let _busy = Busy::take().ok_or("An update check or download is already running.")?;
-    let dir = downloads_dir(&state.data_dir)?;
+    let lang = crate::repo::language(&state.open_read().map_err(|e| e.to_string())?);
+    let kind = install_kind().ok_or_else(|| tr(lang, "Managed by a package manager. Update it there."))?;
+    let (version, asset) = asset_for(lang, &state.data_dir, kind)?;
+    let _busy = Busy::take().ok_or_else(|| tr(lang, "Moth is already looking for updates or downloading one."))?;
+    let dir = downloads_dir(lang, &state.data_dir)?;
     wiping.check().inspect_err(|_| {
         let _ = std::fs::remove_dir_all(&dir);
     })?;
     let file = dir.join(file_name(kind, &version));
     log::info!("update download starts version={version}");
-    download_verified(&asset.url, &file, &asset.sha256, asset.size.min(update::MAX_INSTALLER_BYTES), &wiping)?;
+    download_verified(lang, &asset.url, &file, &asset.sha256, asset.size.min(update::MAX_INSTALLER_BYTES), &wiping)?;
     log::info!("update download verified");
-    let outcome = hand_over(&app, kind, &file)?;
+    let outcome = hand_over(lang, &app, kind, &file)?;
     if outcome.restart_pending {
         let mut s = load(&state.data_dir);
         s.installed_version = Some(version);
@@ -462,10 +482,10 @@ mod tests {
         std::fs::write(&part, b"x").unwrap();
         let wiping = Wiping::default();
         wiping.begin();
-        assert!(place_part(&part, &dest, &wiping).is_err());
+        assert!(place_part(Lang::English, &part, &dest, &wiping).is_err());
         assert!(!dest.exists());
         wiping.end();
-        place_part(&part, &dest, &wiping).unwrap();
+        place_part(Lang::English, &part, &dest, &wiping).unwrap();
         assert!(dest.is_file());
     }
 
@@ -542,7 +562,7 @@ mod tests {
         assert_eq!(fetch_manifest_from(&format!("{}/v1/manifest.json", stub.base), key()).unwrap().version, "0.2.0");
         assert!(stub.requests().iter().any(|r| r.ends_with("/v1/manifest.json.sig")), "{:?}", stub.requests());
         let portal = signed("<html>sign in to the wifi</html>".into());
-        assert!(fetch_manifest_from(&at(&portal), key()).unwrap_err().contains("not valid"));
+        assert_eq!(fetch_manifest_from(&at(&portal), key()).unwrap_err(), update::UNREADABLE, "the parse detail goes to the log, the row gets one sentence");
         let down = serve_raw(|_| Answer::status(503));
         let why = fetch_manifest_from(&at(&down), key()).unwrap_err();
         assert!(why.contains("503") && !why.contains("127.0.0.1"), "{why}");
@@ -712,6 +732,20 @@ mod tests {
     }
 
     #[test]
+    fn a_failed_check_stores_the_english_key_and_the_row_reads_it_in_the_users_language() {
+        let _g = serial();
+        let d = dir("check-lang");
+        assert!(check_with(&d, &Wiping::default(), 1_000, 3_600, || Err(unreachable())));
+        let row = |lang: Lang| update::view(lang, &UpdateIn { current: VERSION.into(), failed: load(&d).failed, ..Default::default() }).sub;
+        assert_eq!(load(&d).failed.as_deref(), Some(update::UNREACHABLE), "the state keeps English");
+        assert_eq!(row(Lang::Arabic), tr(Lang::Arabic, update::UNREACHABLE));
+        assert_ne!(row(Lang::Arabic), update::UNREACHABLE);
+        std::fs::write(d.join(STATE_FILE), r#"{"last_checked":1000,"latest":null,"failed":"The update server answered 503.","last_seen_version":null}"#).unwrap();
+        assert_eq!(row(Lang::Arabic), tr_with(Lang::Arabic, update::ANSWERED, &["503"]), "a failure an older build stored still translates");
+        std::fs::remove_dir_all(d).ok();
+    }
+
+    #[test]
     fn a_failed_check_is_retried_after_half_an_hour_not_a_whole_gap() {
         let _g = serial();
         let d = dir("retry");
@@ -757,13 +791,16 @@ mod tests {
         let served = body.clone();
         let stub = serve_raw(move |_| Answer { status: 200, body: served.clone(), content_type: "application/octet-stream", location: None });
         let (dest, wiping) = (d.join("moth.AppImage"), Wiping::default());
-        download_verified(&stub.base, &dest, &sha(&body), 1000, &wiping).unwrap();
+        download_verified(Lang::English, &stub.base, &dest, &sha(&body), 1000, &wiping).unwrap();
         assert_eq!(std::fs::read(&dest).unwrap(), body);
         let bad = d.join("bad.AppImage");
-        let why = download_verified(&stub.base, &bad, &sha(b"something else"), 1000, &wiping).unwrap_err();
+        let why = download_verified(Lang::English, &stub.base, &bad, &sha(b"something else"), 1000, &wiping).unwrap_err();
         assert!(why.contains("checksum") && !bad.exists() && !bad.with_extension("part").exists(), "{why}");
+        let arabic = download_verified(Lang::Arabic, &stub.base, &bad, &sha(b"something else"), 1000, &wiping).unwrap_err();
+        assert_eq!(arabic, tr(Lang::Arabic, "The download didn't match its checksum, so Moth threw it away and installed nothing."));
+        assert_ne!(arabic, why, "install errors are in the user's language");
         let big = d.join("big.AppImage");
-        assert!(download_verified(&stub.base, &big, &sha(&body), 4, &wiping).unwrap_err().contains("larger"));
+        assert!(download_verified(Lang::English, &stub.base, &big, &sha(&body), 4, &wiping).unwrap_err().contains("larger"));
         assert!(!big.exists() && !big.with_extension("part").exists());
         std::fs::remove_dir_all(d).ok();
     }
@@ -776,7 +813,7 @@ mod tests {
         let (new, current) = (d.join("new"), d.join("Moth.AppImage"));
         std::fs::write(&new, b"v2").unwrap();
         std::fs::write(&current, b"v1").unwrap();
-        place_appimage(&new, &current).unwrap();
+        place_appimage(Lang::English, &new, &current).unwrap();
         assert_eq!(std::fs::read(&current).unwrap(), b"v2");
         assert_eq!(std::fs::metadata(&current).unwrap().permissions().mode() & 0o111, 0o111);
         assert!(!d.join("Moth.AppImage.new").exists());

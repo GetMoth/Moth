@@ -3557,5 +3557,22 @@
   "{} games ready|other": "{} peliä valmiina",
   "{} game read from {}": "{} peli luettu: {}",
   "{} game ready": "{} peli valmiina",
-  "This version has no release notes.": "Tällä versiolla ei ole julkaisutietoja."
+  "This copy of Moth has no update key, so it doesn't trust any update.": "Tällä Moth-kopiolla ei ole päivitysavainta, joten se ei luota mihinkään päivitykseen.",
+  "The update list isn't signed by Moth, so Moth ignored it.": "Päivityslista ei ole Mothin allekirjoittama, joten Moth ohitti sen.",
+  "The update list couldn't be read, so Moth ignored it.": "Päivityslistaa ei voitu lukea, joten Moth ohitti sen.",
+  "Couldn't start looking for updates.": "Päivitysten hakua ei voitu aloittaa.",
+  "Couldn't reach the update server. Moth tries again later.": "Päivityspalvelimeen ei saatu yhteyttä. Moth yrittää myöhemmin uudelleen.",
+  "The update server answered {}.": "Päivityspalvelin vastasi {}.",
+  "Couldn't download the update. Make sure you're online.": "Päivitystä ei voitu ladata. Varmista, että olet verkossa.",
+  "The download was interrupted.": "Lataus keskeytyi.",
+  "The update is larger than expected, so Moth stopped.": "Päivitys on odotettua suurempi, joten Moth pysähtyi.",
+  "The download didn't match its checksum, so Moth threw it away and installed nothing.": "Lataus ei vastannut tarkistussummaansa, joten Moth hylkäsi sen eikä asentanut mitään.",
+  "Couldn't save the update: {}": "Päivitystä ei voitu tallentaa: {}",
+  "Couldn't find where Moth is installed.": "Mothin asennuspaikkaa ei löytynyt.",
+  "Couldn't replace the current Moth: {}": "Nykyistä Mothia ei voitu korvata: {}",
+  "Couldn't open the installer: {}": "Asennusohjelmaa ei voitu avata: {}",
+  "Installing an APK only works on Android.": "APK:n asennus toimii vain Androidissa.",
+  "Looking for updates did not finish: {}": "Päivitysten haku ei päättynyt: {}",
+  "The update did not finish: {}": "Päivitys ei päättynyt: {}",
+  "Moth is already looking for updates or downloading one.": "Moth hakee jo päivityksiä tai lataa yhtä."
 }

@@ -2382,5 +2382,22 @@
   "{} games ready|other": "{} 本のゲームの準備ができました",
   "{} game read from {}": "{} 本のゲームを {} から読み込みました",
   "{} game ready": "{} 本のゲームの準備ができました",
-  "This version has no release notes.": "このバージョンにはリリースノートがありません。"
+  "This copy of Moth has no update key, so it doesn't trust any update.": "この Moth にはアップデート用の鍵がないため、どのアップデートも信頼しません。",
+  "The update list isn't signed by Moth, so Moth ignored it.": "アップデート一覧が Moth の署名付きではないため、Moth は無視しました。",
+  "The update list couldn't be read, so Moth ignored it.": "アップデート一覧を読み込めなかったため、Moth は無視しました。",
+  "Couldn't start looking for updates.": "アップデートの検索を開始できませんでした。",
+  "Couldn't reach the update server. Moth tries again later.": "アップデートサーバーに接続できませんでした。Moth はあとでもう一度試します。",
+  "The update server answered {}.": "アップデートサーバーの応答: {}",
+  "Couldn't download the update. Make sure you're online.": "アップデートをダウンロードできませんでした。オンラインになっているか確かめてください。",
+  "The download was interrupted.": "ダウンロードが中断されました。",
+  "The update is larger than expected, so Moth stopped.": "アップデートが想定より大きいため、Moth は中止しました。",
+  "The download didn't match its checksum, so Moth threw it away and installed nothing.": "ダウンロードがチェックサムと一致しなかったため、Moth は破棄し、何もインストールしませんでした。",
+  "Couldn't save the update: {}": "アップデートを保存できませんでした: {}",
+  "Couldn't find where Moth is installed.": "Moth のインストール先が見つかりませんでした。",
+  "Couldn't replace the current Moth: {}": "現在の Moth を置き換えられませんでした: {}",
+  "Couldn't open the installer: {}": "インストーラーを開けませんでした: {}",
+  "Installing an APK only works on Android.": "APK のインストールは Android でのみ使えます。",
+  "Looking for updates did not finish: {}": "アップデートの検索が完了しませんでした: {}",
+  "The update did not finish: {}": "アップデートが完了しませんでした: {}",
+  "Moth is already looking for updates or downloading one.": "Moth はすでにアップデートを検索中か、ダウンロード中です。"
 }
