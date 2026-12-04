@@ -3,6 +3,7 @@ import type { ApiKeyDialogCopy } from "../../bindings/ApiKeyDialogCopy";
 import { Button } from "../../components/Button";
 import { Dialog } from "../../components/Dialog";
 import { Icon } from "../../components/Icon";
+import { t } from "../../i18n/t";
 import { useTvKeyboard } from "../../pad/useTvKeyboard";
 
 /** Every word comes from Rust. */
@@ -31,7 +32,7 @@ export function KeyDialogView({ copy, children, error, busy, onSubmit, onClose, 
     onSubmit(key);
   };
   return (
-    <Dialog title={copy.title} closeLabel="Close" onClose={onClose} className="st-steam">
+    <Dialog title={copy.title} closeLabel={t("Close")} onClose={onClose} className="st-steam">
       <form className="st-steam-form" onSubmit={submit}>
         <p>{copy.intro}</p>
         <div className="st-copy">

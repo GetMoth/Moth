@@ -22,16 +22,16 @@ pub fn steam_key_intro(lang: Lang) -> String {
 pub struct SteamDialogCopy {
     /// "Connect Steam"; "Change Steam key" once connected; "Reconnect Steam" while `why` is set.
     pub title: String,
+    /// Shown above the key form while the profile route is off; with it on, the two ways say it instead.
     pub intro: String,
-    pub key_page_label: String,
     /// Shown as text to copy; Moth never opens it for the person.
     pub key_page: String,
     pub key_page_aria: String,
     pub key_label: String,
     pub id_label: String,
-    /// "Saved" confirmation with the masked key; only while Steam is connected.
+    /// "Saved" confirmation with the masked key; only while Steam is connected and `why` is not set.
     pub saved: Option<String>,
-    /// "Cancel", or "Done" once connected.
+    /// "Cancel", or "Done" once connected and `why` is not set.
     pub close_label: String,
     /// "Connect Steam", or "Replace key" once connected.
     pub submit_label: String,
@@ -112,24 +112,28 @@ fn steam_profile_copy(lang: Lang, state: SteamState) -> SteamProfileCopy {
 }
 
 fn steam_why(lang: Lang, state: SteamState, profile: bool) -> Option<String> {
-    let fact = match state {
-        SteamState::KeyRefused => tr(lang, "Steam stopped accepting the saved key."),
-        SteamState::NeedsKey => tr(lang, "Steam needs a Web API key now."),
-        SteamState::Fine | SteamState::Private => return None,
+    let text = match (state, profile) {
+        (SteamState::KeyRefused, true) => "Steam stopped accepting the saved key. Pick a way to connect again.",
+        (SteamState::KeyRefused, false) => "Steam stopped accepting the saved key. Add a key to connect again.",
+        (SteamState::NeedsKey, true) => "Steam needs a Web API key now. Pick a way to connect again.",
+        (SteamState::NeedsKey, false) => "Steam needs a Web API key now. Add a key to connect again.",
+        (SteamState::Fine | SteamState::Private, _) => return None,
     };
-    let next = tr(lang, if profile { "Pick a way to connect again. Your games and play time stay." } else { "Add a key to connect again. Your games and play time stay." });
-    Some(format!("{fact} {next}"))
+    Some(tr(lang, text))
 }
 
 /// `masked_key` is `•••• 1234`; the key itself never gets here.
 pub fn steam_dialog(lang: Lang, masked_key: Option<&str>, steam_id: Option<&str>, state: SteamState) -> SteamDialogCopy {
+    steam_dialog_with(lang, masked_key, steam_id, state, crate::steam_openid::STEAM_PROFILE_SHIPPED)
+}
+
+fn steam_dialog_with(lang: Lang, masked_key: Option<&str>, steam_id: Option<&str>, state: SteamState, profile: bool) -> SteamDialogCopy {
     let connected = masked_key.is_some();
-    let profile = crate::steam_openid::STEAM_PROFILE_SHIPPED;
-    let saved = masked_key.map(|k| match steam_id {
+    let why = steam_why(lang, state, profile);
+    let saved = masked_key.filter(|_| why.is_none()).map(|k| match steam_id {
         Some(id) => tr_with(lang, "Steam is connected with key {} for SteamID {}.", &[k, id]),
         None => tr_with(lang, "Steam is connected with key {}.", &[k]),
     });
-    let why = steam_why(lang, state, profile);
     let title = match (why.is_some(), connected) {
         (true, _) => tr(lang, "Reconnect Steam"),
         (false, true) => tr(lang, "Change Steam key"),
@@ -138,13 +142,12 @@ pub fn steam_dialog(lang: Lang, masked_key: Option<&str>, steam_id: Option<&str>
     SteamDialogCopy {
         title,
         intro: steam_key_intro(lang),
-        key_page_label: tr(lang, "Get a key at"),
         key_page: STEAM_KEY_PAGE.into(),
         key_page_aria: tr(lang, "Steam Web API key page"),
         key_label: tr(lang, "Web API key"),
         id_label: tr(lang, "SteamID (the 17-digit number)"),
         saved,
-        close_label: tr(lang, if connected { "Done" } else { "Cancel" }),
+        close_label: tr(lang, if connected && why.is_none() { "Done" } else { "Cancel" }),
         submit_label: tr(lang, if connected { "Replace key" } else { "Connect Steam" }),
         guide: vec![
             tr(lang, "Open the key page in your browser and sign in."),
@@ -322,10 +325,35 @@ mod tests {
     fn a_refused_key_opens_the_dialog_as_reconnect_with_one_line_on_why() {
         let d = steam_dialog(Lang::English, Some("•••• CD12"), Some("76561198000000000"), SteamState::KeyRefused);
         assert_eq!(d.title, "Reconnect Steam");
-        assert_eq!(d.why.as_deref(), Some("Steam stopped accepting the saved key. Pick a way to connect again. Your games and play time stay."));
+        assert_eq!(d.why.as_deref(), Some("Steam stopped accepting the saved key. Pick a way to connect again."));
         assert!(d.profile.unwrap().private.is_none());
         let needs = steam_dialog(Lang::English, None, Some("76561198000000000"), SteamState::NeedsKey);
-        assert_eq!(needs.why.as_deref(), Some("Steam needs a Web API key now. Pick a way to connect again. Your games and play time stay."));
+        assert_eq!(needs.why.as_deref(), Some("Steam needs a Web API key now. Pick a way to connect again."));
+    }
+
+    #[test]
+    fn reconnect_never_says_the_refused_key_is_connected_on_either_route() {
+        for profile in [true, false] {
+            for state in [SteamState::KeyRefused, SteamState::NeedsKey] {
+                let d = steam_dialog_with(Lang::English, Some("•••• CD12"), Some("76561198000000000"), state, profile);
+                assert!(d.why.is_some(), "{state:?} {profile}");
+                assert_eq!(d.saved, None, "{state:?} {profile}");
+                assert_eq!(d.close_label, "Cancel", "{state:?} {profile}");
+                assert_eq!(d.title, "Reconnect Steam");
+            }
+        }
+        let fine = steam_dialog_with(Lang::English, Some("•••• CD12"), None, SteamState::Fine, false);
+        assert_eq!(fine.saved.as_deref(), Some("Steam is connected with key •••• CD12."));
+    }
+
+    #[test]
+    fn each_reconnect_state_and_route_is_one_sentence_pair_in_one_key() {
+        let why = |state, profile| steam_dialog_with(Lang::English, None, None, state, profile).why.unwrap();
+        assert_eq!(why(SteamState::KeyRefused, false), "Steam stopped accepting the saved key. Add a key to connect again.");
+        assert_eq!(why(SteamState::NeedsKey, false), "Steam needs a Web API key now. Add a key to connect again.");
+        let ja = steam_dialog_with(Lang::Japanese, None, None, SteamState::KeyRefused, true).why.unwrap();
+        assert!(!ja.contains(". ") && !ja.contains("。 "), "{ja}");
+        assert_ne!(ja, why(SteamState::KeyRefused, true));
     }
 
     #[test]

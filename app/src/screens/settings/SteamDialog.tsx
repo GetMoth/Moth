@@ -7,7 +7,9 @@ import { Dialog } from "../../components/Dialog";
 import { Icon } from "../../components/Icon";
 import { Input } from "../../components/Input";
 import { useToast } from "../../components/toast-context";
+import { t } from "../../i18n/t";
 import { useTvKeyboard } from "../../pad/useTvKeyboard";
+import { useSync } from "../../shell/sync";
 import { messageOf } from "../../shell/useUndoable";
 
 type Way = "profile" | "key";
@@ -49,6 +51,17 @@ export function SteamDialog({ note, profileFirst, onClose, onSaved }: { note?: s
   const [busy, setBusy] = useState(false);
   const [way, setWay] = useState<Way>(profileFirst ? "profile" : "key");
   const keyRef = useRef<HTMLInputElement>(null);
+  const sync = useSync();
+  const [retry, setRetry] = useState(false);
+  const [loads, setLoads] = useState(0);
+  const [lastScope, setLastScope] = useState(sync.scope);
+  if (lastScope !== sync.scope) {
+    setLastScope(sync.scope);
+    if (retry && sync.scope === null) {
+      setRetry(false);
+      setLoads((n) => n + 1);
+    }
+  }
 
   const latest = useRef({ toast, onClose });
   useEffect(() => {
@@ -65,7 +78,7 @@ export function SteamDialog({ note, profileFirst, onClose, onSaved }: { note?: s
         latest.current.onClose();
       },
     );
-  }, [api]);
+  }, [api, loads]);
   const d = setup?.dialog;
   const kb = useTvKeyboard(keyRef, d?.key_label ?? "", { secret: true });
 
@@ -76,6 +89,12 @@ export function SteamDialog({ note, profileFirst, onClose, onSaved }: { note?: s
   const privateBox = byProfile ? profile.private : null;
   const open = (url: string) => void api.openLink(url).catch((e: unknown) => toast(messageOf(e)));
 
+  const tryAgain = () => {
+    if (sync.scope !== null) return;
+    setError(null);
+    setRetry(true);
+    sync.start("steam");
+  };
   const pick = (next: Way) => {
     setWay(next);
     setError(null);
@@ -105,7 +124,7 @@ export function SteamDialog({ note, profileFirst, onClose, onSaved }: { note?: s
 
   const [first, ...rest] = d.guide;
   return (
-    <Dialog title={d.title} closeLabel="Close" onClose={onClose} className="st-steam st-steam-ways">
+    <Dialog title={d.title} closeLabel={t("Close")} onClose={onClose} className="st-steam st-steam-ways">
       <form className="st-steam-form" onSubmit={submit}>
         {d.why && (
           <p className="st-callout" data-testid="steam-why">
@@ -113,9 +132,10 @@ export function SteamDialog({ note, profileFirst, onClose, onSaved }: { note?: s
             <span>{d.why}</span>
           </p>
         )}
+        {!profile && <p>{d.intro}</p>}
         {profile && <Ways profile={profile} way={way} onPick={pick} />}
-        {privateBox ? (
-          <div className="st-private" role="status" data-testid="steam-private">
+        {privateBox && (
+          <div className="st-private" role="status" data-testid="steam-private" aria-busy={retry}>
             <span className="st-private-text">
               <strong>{privateBox.heading}</strong>
               <span>{privateBox.body}</span>
@@ -124,12 +144,13 @@ export function SteamDialog({ note, profileFirst, onClose, onSaved }: { note?: s
               <Button variant="secondary" size="sm" onClick={() => open(privateBox.settings_url)}>
                 {privateBox.open_settings}
               </Button>
-              <Button variant="ghost" size="sm" onClick={onSaved}>
+              <Button variant="ghost" size="sm" disabled={sync.scope !== null} onClick={tryAgain}>
                 {privateBox.try_again}
               </Button>
             </span>
           </div>
-        ) : byProfile ? (
+        )}
+        {byProfile ? (
           <>
             <Input label={profile.label} placeholder={profile.placeholder} value={name} autoComplete="off" spellCheck={false} onChange={(e) => setName(e.target.value)} />
             <div className="st-keyfield-links">
@@ -180,16 +201,14 @@ export function SteamDialog({ note, profileFirst, onClose, onSaved }: { note?: s
             {error}
           </span>
         )}
-        {!privateBox && (
-          <div className="dialog-actions">
-            <Button variant="ghost" onClick={onClose}>
-              {byProfile ? profile.close_label : d.close_label}
-            </Button>
-            <Button variant="primary" type="submit" disabled={busy || (byProfile && !name.trim())}>
-              {byProfile ? profile.submit_label : d.submit_label}
-            </Button>
-          </div>
-        )}
+        <div className="dialog-actions">
+          <Button variant="ghost" onClick={onClose}>
+            {byProfile ? profile.close_label : d.close_label}
+          </Button>
+          <Button variant="primary" type="submit" disabled={busy || (byProfile && !name.trim())}>
+            {byProfile ? profile.submit_label : d.submit_label}
+          </Button>
+        </div>
       </form>
     </Dialog>
   );

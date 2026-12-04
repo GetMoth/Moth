@@ -5,6 +5,7 @@ import { Button } from "../../components/Button";
 import { Dialog } from "../../components/Dialog";
 import { Icon } from "../../components/Icon";
 import { Input } from "../../components/Input";
+import { t } from "../../i18n/t";
 import { messageOf } from "../../shell/useUndoable";
 
 export type CodeDialogProps = { store: string; copy: CodeDialogCopy; onClose: () => void; onConnected: () => void };
@@ -44,7 +45,7 @@ export function CodeDialog({ store, copy, onClose, onConnected }: CodeDialogProp
   };
 
   return (
-    <Dialog title={copy.title} closeLabel="Close" onClose={onClose} className="st-steam">
+    <Dialog title={copy.title} closeLabel={t("Close")} onClose={onClose} className="st-steam">
       <form className="st-steam-form" onSubmit={submit}>
         <p>{copy.step_open}</p>
         <div className="st-copy">

@@ -10,6 +10,7 @@ import expired from "../../api/fixtures/first_run/steam_qr_expired.json";
 import done from "../../api/fixtures/first_run/steam_qr_done.json";
 import steamReconnect from "../../api/fixtures/settings/steam-setup-reconnect.json";
 import steamPrivate from "../../api/fixtures/settings/steam-setup-private.json";
+import steamIdle from "../../api/fixtures/settings/steam-setup-idle.json";
 import type { SteamSetup } from "../../bindings/SteamSetup";
 import { renderApp, testApi } from "../../testApp";
 import { forgetSettingsGroup } from "./target";
@@ -121,33 +122,71 @@ describe("Steam Connect in Settings with a profile name or the key", () => {
     refused = true;
     await user.click(within(await steamRow()).getByRole("button", { name: "Reconnect" }));
     const again = await screen.findByRole("dialog", { name: "Reconnect Steam" });
-    expect(within(again).getByTestId("steam-why")).toHaveTextContent("Steam stopped accepting the saved key. Pick a way to connect again. Your games and play time stay.");
+    expect(within(again).getByTestId("steam-why")).toHaveTextContent("Steam stopped accepting the saved key. Pick a way to connect again.");
+    expect(within(again).getByTestId("steam-why")).not.toHaveTextContent("play time");
     expect(within(again).getByRole("radio", { name: /Profile name/ })).toHaveAttribute("aria-checked", "true");
     expect(within(again).getByRole("radio", { name: /Steam key/ })).toBeInTheDocument();
     expect(within(again).getByLabelText("Steam profile name or ID")).toBeInTheDocument();
+    expect(within(again).queryByText(/is connected with key/)).toBeNull();
+    await user.click(within(again).getByRole("radio", { name: /Steam key/ }));
+    expect(within(again).getByLabelText("Web API key")).toBeInTheDocument();
+    expect(within(again).queryByText(/is connected with key/)).toBeNull();
+    expect(within(again).queryByRole("status")).toBeNull();
+    expect(within(again).getByRole("button", { name: "Cancel" })).toBeInTheDocument();
+    expect(within(again).queryByRole("button", { name: "Done" })).toBeNull();
     expect(steamLoginStart).not.toHaveBeenCalled();
   });
 
-  it("a private profile swaps the profile form for the privacy box; Try again refreshes Steam and the key way stays open", async () => {
+  it("a private profile shows the privacy box above the profile form, so another name can still be typed, and the key way stays open", async () => {
     const user = userEvent.setup();
     const base = await disconnectedApi();
     const openLink = vi.fn(() => Promise.resolve());
-    const syncStore = vi.fn(() => new Promise<SyncSummary>(() => undefined));
-    renderApp("settings", { getSettingsView: base.getSettingsView, getSteamSetup: () => Promise.resolve(steamPrivate as SteamSetup), openLink, syncStore });
+    const steamConnectProfile = vi.fn(() => Promise.resolve({ store: "steam", ok: true, message: "Steam connected." }));
+    renderApp("settings", { getSettingsView: base.getSettingsView, getSteamSetup: () => Promise.resolve(steamPrivate as SteamSetup), openLink, steamConnectProfile });
     await user.click(within(await steamRow()).getByRole("button", { name: "Connect" }));
     const dialog = await screen.findByRole("dialog", { name: "Connect Steam" });
     const box = within(dialog).getByTestId("steam-private");
     expect(within(box).getByText("Steam can't see your games yet")).toBeInTheDocument();
-    expect(within(dialog).queryByLabelText("Steam profile name or ID")).toBeNull();
-    expect(within(dialog).queryByRole("button", { name: "Connect" })).toBeNull();
     await user.click(within(box).getByRole("button", { name: "Open Steam privacy settings" }));
     expect(openLink).toHaveBeenCalledWith("https://steamcommunity.com/my/edit/settings?snapshot=true");
+    expect(box.compareDocumentPosition(within(dialog).getByLabelText("Steam profile name or ID")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    await user.type(within(dialog).getByLabelText("Steam profile name or ID"), "other-profile");
+    await user.click(within(dialog).getByRole("button", { name: "Connect" }));
+    await waitFor(() => expect(steamConnectProfile).toHaveBeenCalledWith("other-profile"));
     await user.click(within(dialog).getByRole("radio", { name: /Steam key/ }));
     expect(within(dialog).queryByTestId("steam-private")).toBeNull();
     expect(within(dialog).getByLabelText("Web API key")).toBeInTheDocument();
-    await user.click(within(dialog).getByRole("radio", { name: /Profile name/ }));
-    await user.click(within(dialog).getByRole("button", { name: "Try again" }));
+  });
+
+  it("Try again refreshes Steam, stays off while the refresh runs, then reads the Steam setup again and shows what it says now", async () => {
+    const user = userEvent.setup();
+    const base = await disconnectedApi();
+    let visible = false;
+    const getSteamSetup = vi.fn(() => Promise.resolve((visible ? steamIdle : steamPrivate) as SteamSetup));
+    let finish: () => void = () => undefined;
+    const syncStore = vi.fn(
+      () =>
+        new Promise<SyncSummary>((resolve) => {
+          finish = () => {
+            visible = true;
+            void base.syncStore("steam").then(resolve);
+          };
+        }),
+    );
+    renderApp("settings", { getSettingsView: base.getSettingsView, getSteamSetup, syncStore });
+    await user.click(within(await steamRow()).getByRole("button", { name: "Connect" }));
+    const dialog = await screen.findByRole("dialog", { name: "Connect Steam" });
+    const reads = getSteamSetup.mock.calls.length;
+    await user.click(within(within(dialog).getByTestId("steam-private")).getByRole("button", { name: "Try again" }));
     await waitFor(() => expect(syncStore).toHaveBeenCalledWith("steam"));
+    const box = within(dialog).getByTestId("steam-private");
+    await waitFor(() => expect(within(box).getByRole("button", { name: "Try again" })).toBeDisabled());
+    expect(box).toHaveAttribute("aria-busy", "true");
+    expect(screen.getByRole("dialog", { name: "Connect Steam" })).toBeInTheDocument();
+    act(() => finish());
+    await waitFor(() => expect(within(dialog).queryByTestId("steam-private")).toBeNull());
+    expect(getSteamSetup.mock.calls.length).toBeGreaterThan(reads);
+    expect(within(dialog).getByLabelText("Steam profile name or ID")).toBeInTheDocument();
   });
 
   it("the two ways are buttons the D-pad stops on, and A picks one", async () => {

@@ -648,7 +648,8 @@ mod tests {
         crate::sync_state::record_error(&c, "steam", "Steam sign-in expired: sign in again").unwrap();
         let again = read_setup(&r, &d, &c).unwrap().dialog;
         assert_eq!(again.title, "Reconnect Steam");
-        assert!(again.why.unwrap().starts_with("Steam stopped accepting the saved key."));
+        assert_eq!(again.why.as_deref(), Some("Steam stopped accepting the saved key. Pick a way to connect again."));
+        assert!(again.saved.is_none());
         std::fs::remove_dir_all(&r).ok();
     }
 }

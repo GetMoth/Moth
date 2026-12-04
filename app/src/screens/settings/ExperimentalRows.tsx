@@ -82,7 +82,7 @@ export function ExperimentalConnectDialog({ id, onClose, onConnected }: ConnectP
 
   if (!copy) return null;
   return (
-    <Dialog title={copy.title} closeLabel="Close" onClose={onClose} className="st-steam st-exp-dialog" dismissOnBackdrop={false}>
+    <Dialog title={copy.title} closeLabel={t("Close")} onClose={onClose} className="st-steam st-exp-dialog" dismissOnBackdrop={false}>
       <form className="st-steam-form" onSubmit={submit}>
         <span className="m-unofficial">{copy.tag}</span>
         <ul className="st-exp-warnings" aria-label={t("Before you connect")}>

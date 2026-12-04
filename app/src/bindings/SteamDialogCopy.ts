@@ -5,17 +5,21 @@ export type SteamDialogCopy = {
 /**
  * "Connect Steam"; "Change Steam key" once connected; "Reconnect Steam" while `why` is set.
  */
-title: string, intro: string, key_page_label: string, 
+title: string, 
+/**
+ * Shown above the key form while the profile route is off; with it on, the two ways say it instead.
+ */
+intro: string, 
 /**
  * Shown as text to copy; Moth never opens it for the person.
  */
 key_page: string, key_page_aria: string, key_label: string, id_label: string, 
 /**
- * "Saved" confirmation with the masked key; only while Steam is connected.
+ * "Saved" confirmation with the masked key; only while Steam is connected and `why` is not set.
  */
 saved: string | null, 
 /**
- * "Cancel", or "Done" once connected.
+ * "Cancel", or "Done" once connected and `why` is not set.
  */
 close_label: string, 
 /**
