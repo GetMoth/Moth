@@ -264,11 +264,32 @@ pub fn read_signed_manifest(manifest: &[u8], sig_text: &[u8], public: Option<&[u
     parse_manifest(std::str::from_utf8(manifest).map_err(|_| "the update list is not valid text".to_string())?)
 }
 
+/// One line of at most `max` characters: line breaks become spaces, the ends are trimmed.
+fn one_line(text: &str, max: usize) -> String {
+    text.split_whitespace().collect::<Vec<_>>().join(" ").chars().take(max).collect::<String>().trim_end().to_string()
+}
+
+/// The notes of a signed manifest, held to what the app can show rather than to the release rules: a bad date
+/// becomes empty, the summary and each change are cut to one line of 140 and 200 characters, empty changes go and
+/// only the first twelve stay. Only a manifest left with no change at all is refused.
+fn lenient_notes(n: &mut ReleaseNotes) -> Result<(), String> {
+    if !is_date(&n.date) {
+        n.date.clear();
+    }
+    n.summary = one_line(&n.summary, 140);
+    n.changes = n.changes.iter().map(|c| one_line(c, 200)).filter(|c| !c.is_empty()).take(12).collect();
+    if n.changes.is_empty() {
+        return Err("the release notes list no change".into());
+    }
+    Ok(())
+}
+
 /// Reads a manifest: every address must be https, every checksum 64 hex digits, no installer empty
-/// or beyond the size cap, and the notes must match the manifest's version. The signature is checked
-/// before this (`read_signed_manifest`). The notes' `sections` are only a nicer view of `changes`, so sections
-/// this build cannot read or that break its rules are dropped, never a reason to refuse the whole list (and with
-/// it the update and the `disabled_connectors` switch).
+/// or beyond the size cap, and the notes must match the manifest's version and hold at least one change. The
+/// signature is checked before this (`read_signed_manifest`). The release-notes rules are enforced where notes are
+/// written (`parse_notes`, `notesProblem`), never here: notes that break them are trimmed (`lenient_notes`) and
+/// sections this build cannot read or that break its rules are dropped, so a later release that loosens the rules
+/// can never make this build refuse the whole list (and with it the update and the `disabled_connectors` switch).
 pub fn parse_manifest(text: &str) -> Result<Manifest, String> {
     if text.len() > MAX_MANIFEST_BYTES {
         return Err("the update list is too large".into());
@@ -279,13 +300,13 @@ pub fn parse_manifest(text: &str) -> Result<Manifest, String> {
     if !is_version(&m.version) {
         return Err("the update list names no valid version".into());
     }
-    validate_notes(&m.notes)?;
     if m.notes.version != m.version {
         return Err("the release notes belong to another version".into());
     }
+    lenient_notes(&mut m.notes)?;
     m.notes.sections = sections
         .and_then(|s| serde_json::from_value::<Vec<ReleaseSection>>(s).ok())
-        .filter(|s| validate_notes(&ReleaseNotes { sections: s.clone(), ..m.notes.clone() }).is_ok())
+        .filter(|s| validate_notes(&ReleaseNotes { sections: s.clone(), date: "2000-01-01".into(), summary: "-".into(), ..m.notes.clone() }).is_ok())
         .unwrap_or_default();
     if m.disabled_connectors.len() > MAX_DISABLED_CONNECTORS || m.disabled_connectors.iter().any(|c| c.is_empty() || c.len() > 24 || !c.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_')) {
         return Err("the list of switched-off connectors is not valid".into());
@@ -911,6 +932,33 @@ mod tests {
         assert!(parse_notes(r#"{"version":"0.2.0","date":"2026-11-01","summary":"Fixes.","changes":["One thing.","Two."],"sections":[{"title":"Steam","changes":["One thing."]}]}"#).is_err(), "a release-notes file is still held to the rule");
         assert!(parse_manifest(&manifest(r#","summary2":1"#)).is_ok(), "an unknown field is ignored");
         assert!(parse_manifest(r#"{"version":"0.2.0","assets":[],"notes":{"version":"0.2.0","date":"2026-11-01","summary":"Fixes.","changes":[]}}"#).is_err(), "the flat list stays required");
+    }
+
+    #[test]
+    fn a_manifest_whose_notes_break_the_release_rules_still_reads_trimmed() {
+        let changes: Vec<String> = (1..=13).map(|i| format!("Change {i}.")).collect();
+        let long = "b".repeat(250);
+        let all = [changes.clone(), vec![" ".into(), format!("Two\nlines {long}")]].concat();
+        let raw = serde_json::json!({
+            "version": "0.2.0", "assets": [], "disabled_connectors": ["epic"], "min_sync_version": 3,
+            "notes": {"version": "0.2.0", "date": "soon", "summary": format!("{}\nsecond line", "a".repeat(200)),
+                      "changes": all}
+        });
+        let text = raw.to_string();
+        assert!(parse_notes(&raw["notes"].to_string()).is_err(), "a release-notes file is still held to the rule");
+        let m = parse_manifest(&text).unwrap();
+        assert_eq!(m.disabled_connectors, ["epic"], "the kill switch still arrives");
+        assert_eq!(m.min_sync_version, Some(3));
+        assert_eq!(m.notes.date, "");
+        assert_eq!(m.notes.summary, "a".repeat(140));
+        assert_eq!(m.notes.changes, changes[..12]);
+        let mut late = raw.clone();
+        late["notes"]["changes"] = serde_json::json!([" ", format!("Two\nlines {long}")]);
+        let m = parse_manifest(&late.to_string()).unwrap();
+        assert_eq!(m.notes.changes.len(), 1);
+        assert!(m.notes.changes[0].starts_with("Two lines b") && m.notes.changes[0].chars().count() == 200);
+        late["notes"]["changes"] = serde_json::json!([" ", ""]);
+        assert!(parse_manifest(&late.to_string()).is_err(), "no change at all is still refused");
     }
 
     #[test]
