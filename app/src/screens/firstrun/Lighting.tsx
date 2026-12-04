@@ -9,9 +9,10 @@ import { Icon } from "../../components/Icon";
 import { Dust, MothSwarm } from "../../fx";
 import { useNarrow } from "../rewind/share/useNarrow";
 import { CounterLine } from "./Count";
-import { CoverWall, useWindowSize } from "./CoverField";
+import { CoverWall } from "./CoverField";
 import { coverFilter, heroOf, inField, placeStable, shelfHeight, wallView } from "./fieldLayout";
 import { ImportBar } from "./ImportBar";
+import { useWindowSize } from "./useWindowSize";
 import { Dots } from "./parts";
 import { useFocusOnEnter } from "./useLocalProfile";
 

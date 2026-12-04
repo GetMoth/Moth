@@ -132,3 +132,10 @@ export function shelfHeight(hours: number, top: number, tallest: number): number
   if (top <= 0 || hours <= 0) return Math.round(tallest * 0.55);
   return Math.round(tallest * (0.55 + 0.45 * Math.min(1, hours / top)));
 }
+
+/** `n` grouped in threes with Rust's separator for the language, the way `i18n::group` writes it. */
+export function grouped(n: number, separator: string): string {
+  const digits = String(Math.abs(Math.round(n)));
+  const out = digits.replace(/\B(?=(\d{3})+(?!\d))/g, separator);
+  return n < 0 ? `-${out}` : out;
+}

@@ -1,6 +1,7 @@
 import { act, render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { CounterLine, grouped } from "./Count";
+import { CounterLine } from "./Count";
+import { grouped } from "./fieldLayout";
 
 afterEach(() => vi.useRealTimers());
 

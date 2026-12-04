@@ -1,13 +1,7 @@
 import { useCallback } from "react";
 import { CountUp } from "../../fx";
 import type { FirstRunCounter } from "../../bindings/FirstRunCounter";
-
-/** `n` grouped in threes with Rust's separator for the language, the way `i18n::group` writes it. */
-export function grouped(n: number, separator: string): string {
-  const digits = String(Math.abs(Math.round(n)));
-  const out = digits.replace(/\B(?=(\d{3})+(?!\d))/g, separator);
-  return n < 0 ? `-${out}` : out;
-}
+import { grouped } from "./fieldLayout";
 
 /** A number that counts up and, while an import is still arriving, carries on from where it was; it lands on Rust's own `number`. */
 export function Count({ to, number, separator, suffix = "" }: { to: number; number: string; separator: string; suffix?: string }) {
