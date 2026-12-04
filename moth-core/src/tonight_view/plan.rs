@@ -122,6 +122,16 @@ pub(super) fn deadline_flag(lang: Lang, it: &PlanItem, name: &str, today: NaiveD
     (at > 0.0 && at < 1.0).then(|| DeadlineFlag { appid: it.appid.clone(), at, late: it.late, tip: tr_with(lang, "{} goal · {}", &[name, &dl(lang, today, due)]) })
 }
 
+/// The queued games the timeline leaves out for want of a length (endless games need none).
+fn no_length_games(lang: Lang, games: &[PlanGame], by_id: &HashMap<&str, &ViewGame>) -> Vec<NoLengthGame> {
+    games
+        .iter()
+        .filter(|g| g.left_hours.is_none() && !g.endless)
+        .filter_map(|g| by_id.get(g.appid.as_str()))
+        .map(|g| NoLengthGame { appid: g.appid.clone(), name: g.name.clone(), sub: tr_with(lang, "No length yet · {}", &[&g.store]) })
+        .collect()
+}
+
 pub(super) fn plan_view(inp: &TonightInput, p: &Plan, games: &[PlanGame], by_id: &HashMap<&str, &ViewGame>) -> PlanView {
     let today = inp.today;
     let tl = timeline(inp.lang, today, p.last_day);
@@ -139,6 +149,7 @@ pub(super) fn plan_view(inp: &TonightInput, p: &Plan, games: &[PlanGame], by_id:
     let late_count = p.late_count as u32;
     let n = p.items.len();
     let done_label = dl(inp.lang, today, p.last_day);
+    let missing = no_length_games(inp.lang, games, by_id);
     let split = if p.lanes == 1 {
         tr_with(inp.lang, "Your {} a week, on one game.", &[&fh(p.weekly_hours)])
     } else {
@@ -170,10 +181,8 @@ pub(super) fn plan_view(inp: &TonightInput, p: &Plan, games: &[PlanGame], by_id:
             crate::i18n::tr_plural_with(inp.lang, p.lanes as i64, "Everything done by {2} at {3} a week, {1} game side by side", "Everything done by {2} at {3} a week, {1} games side by side", &[&dl(inp.lang, today, p.last_day), &fh(p.weekly_hours)])
         },
         footer: tr_plural(inp.lang, n as i64, "{} game planned", "{} games planned"),
-        no_length: {
-            let count = games.iter().filter(|g| g.left_hours.is_none() && !g.endless).count();
-            (count > 0).then(|| tr_plural(inp.lang, count as i64, "{} game in the queue has no length yet, so it isn't on the timeline. Type a length on its card, or add an IGDB key in Settings > Extra sources.", "{} games in the queue have no length yet, so they aren't on the timeline. Type a length on each card, or add an IGDB key in Settings > Extra sources."))
-        },
+        no_length: (!missing.is_empty()).then(|| tr_plural(inp.lang, missing.len() as i64, "{} game has no length yet, so it isn't on the timeline.", "{} games have no length yet, so they aren't on the timeline.")),
+        no_length_games: missing,
         lane_rows,
     }
 }

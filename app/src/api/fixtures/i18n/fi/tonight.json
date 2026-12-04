@@ -736,6 +736,7 @@
     "done_line": "Kaikki valmiina 4. joulu mennessä tahdilla 14h viikossa, 2 peliä rinnakkain",
     "footer": "5 peliä suunniteltu",
     "no_length": null,
+    "no_length_games": [],
     "lane_rows": [
       {
         "label": "Paikka 1",

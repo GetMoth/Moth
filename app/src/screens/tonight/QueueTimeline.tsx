@@ -14,6 +14,7 @@ import { PanelBar, PanelHead } from "../../components/PanelParts";
 import { PaceSlider } from "./Pace";
 import { usePacePreview } from "./usePacePreview";
 import { Stepper } from "./Plan";
+import { NoLengthStrip } from "./NoLength";
 import { moveProps } from "./moveProps";
 import type { QueueActions } from "./UpNext";
 import { useQueueDrag, type QueueDrag } from "./useQueueDrag";
@@ -227,6 +228,7 @@ export function QueueTimeline({ view, plan: saved, hover, carrying = null, onLib
           </Button>
         </p>
       )}
+      {plan.no_length && <NoLengthStrip text={plan.no_length} />}
       {view.items.length > 0 && (
         <div className="tn-q" data-planned={planned}>
           <div className="tn-q-grid">

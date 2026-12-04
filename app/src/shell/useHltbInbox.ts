@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { useApi } from "../api";
 import type { HltbNotice } from "../bindings/HltbNotice";
-import { wantSection } from "../screens/settings/target";
 import { useInboxItems, useShell, type InboxItem } from "./context";
+import { useOverlays } from "./overlayContext";
 import { t } from "../i18n/t";
 
 const POLL_MS = 10 * 60_000;
@@ -10,7 +10,8 @@ const POLL_MS = 10 * 60_000;
 /** One Notifications item while game lengths can't be fetched; Rust clears it when a later run works, so this only asks. */
 export function useHltbInbox() {
   const api = useApi();
-  const { go, revision } = useShell();
+  const { revision } = useShell();
+  const { openTypeLengths, openIgdbKey } = useOverlays();
   const [notice, setNotice] = useState<HltbNotice | null>(null);
 
   useEffect(() => {
@@ -38,11 +39,14 @@ export function useHltbInbox() {
               icon: "hourglass-medium",
               title: notice.title,
               sub: notice.sub,
-              actions: [{ id: "igdb", label: t("Open Extra sources"), icon: "arrow-right", run: () => (wantSection("igdb"), go("settings", { tab: "stores" })) }],
+              actions: [
+                { id: "lengths", label: t("Type lengths"), icon: "pencil-simple", run: openTypeLengths },
+                { id: "igdb", label: t("Add an IGDB key"), icon: "key", run: openIgdbKey },
+              ],
             },
           ]
         : [],
-    [notice, go],
+    [notice, openTypeLengths, openIgdbKey],
   );
   useInboxItems("hltb", items);
 }

@@ -425,11 +425,11 @@ fn the_main_story_box_says_why_there_is_no_length_and_what_to_do() {
     let mut none = live_input([None, None, None], 4.0, 0.0);
     none.details.from_hltb = false;
     let hint = build(&none).overview.main_time.and_then(|e| e.hint).unwrap();
-    assert!(hint.starts_with("No length found.") && hint.contains("IGDB key"), "{hint}");
+    assert_eq!(hint, "No source lists a length for this game.");
     for (problem, word) in [(Problem::Blocked, "refused"), (Problem::RateLimited, "slow down"), (Problem::TimedOut, "in time"), (Problem::NoSearch, "search has changed"), (Problem::Unreachable, "can't be reached")] {
         none.game.hltb_problem = Some(problem);
         let hint = build(&none).overview.main_time.and_then(|e| e.hint).unwrap();
-        assert!(hint.contains(word) && hint.contains("tries again by itself") && hint.contains("IGDB key"), "{problem:?}: {hint}");
+        assert!(hint.contains(word) && hint.ends_with(". Moth tries again by itself.") && !hint.contains("Settings"), "{problem:?}: {hint}");
     }
     let mut typed = live_input([Some(12.0), None, None], 4.0, 0.0);
     typed.game.time_source = crate::estimate::TimeSource::Person;

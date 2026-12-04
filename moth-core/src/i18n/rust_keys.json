@@ -1586,12 +1586,12 @@
   "key": "Everything done by {2} at {3} a week, {1} game side by side",
   "plural_of": "Everything done by {2} at {3} a week, {1} games side by side|other",
   "placeholders": 0,
-  "where": "moth-core/src/tonight_view/plan.rs:170"
+  "where": "moth-core/src/tonight_view/plan.rs:181"
  },
  {
   "key": "Everything done by {2} at {3} a week, {1} games side by side|other",
   "placeholders": 0,
-  "where": "moth-core/src/tonight_view/plan.rs:170"
+  "where": "moth-core/src/tonight_view/plan.rs:181"
  },
  {
   "key": "Everything except your profile picture, as JSON.",
@@ -1854,9 +1854,9 @@
   "where": "moth-core/src/error_catalog.rs:38"
  },
  {
-  "key": "Game lengths can't be fetched: {}",
-  "placeholders": 1,
-  "where": "moth-core/src/hltb_problem.rs:97"
+  "key": "Game lengths can't be fetched",
+  "placeholders": 0,
+  "where": "moth-core/src/hltb_problem.rs:103"
  },
  {
   "key": "Game on this phone",
@@ -3225,11 +3225,6 @@
   "where": "moth-core/src/first_run/cases.rs:245"
  },
  {
-  "key": "Moth tries again by itself and clears this when it works. You can type a length on a game's card, or add an IGDB key in Settings > Extra sources.",
-  "placeholders": 0,
-  "where": "moth-core/src/hltb_problem.rs:98"
- },
- {
   "key": "Moth uses this Ludusavi now.",
   "placeholders": 0,
   "where": "src-tauri/src/save_backups.rs:411"
@@ -3450,27 +3445,22 @@
   "where": "moth-core/src/settings_view/help.rs:52"
  },
  {
-  "key": "No length found. Type the main story time, or add an IGDB key in Settings > Extra sources.",
-  "placeholders": 0,
-  "where": "moth-core/src/game_card/overview.rs:209"
- },
- {
   "key": "No length yet",
   "placeholders": 0,
   "where": "moth-core/src/first_run/picks.rs:304"
  },
  {
-  "key": "No length yet, so there's no finish date. Type one on the game's card, or add an IGDB key in Settings > Extra sources.",
+  "key": "No length yet · {}",
+  "placeholders": 1,
+  "where": "moth-core/src/tonight_view/plan.rs:131"
+ },
+ {
+  "key": "No length yet, so there's no finish date. Type one on the game's card, or add an IGDB key in Settings > Prices & covers.",
   "placeholders": 0,
   "where": "moth-core/src/tonight_view/now.rs:18"
  },
  {
-  "key": "No length yet: {}. Moth tries again by itself. Type the main story time, or add an IGDB key in Settings > Extra sources.",
-  "placeholders": 1,
-  "where": "moth-core/src/hltb_problem.rs:48"
- },
- {
-  "key": "No lengths yet, so there are no dates. Type a length on a game's card, or add an IGDB key in Settings > Extra sources.",
+  "key": "No lengths yet, so there are no dates. Type a length on a game's card, or add an IGDB key in Settings > Prices & covers.",
   "placeholders": 0,
   "where": "moth-core/src/first_run/picks.rs:298"
  },
@@ -3488,6 +3478,11 @@
   "key": "No problems recorded in the last 30 days.",
   "placeholders": 0,
   "where": "moth-core/src/settings_view/help.rs:40"
+ },
+ {
+  "key": "No source lists a length for this game.",
+  "placeholders": 0,
+  "where": "moth-core/src/game_card/overview.rs:209"
  },
  {
   "key": "No stores connected",
@@ -6765,12 +6760,12 @@
   "key": "Your {2} a week, split across {1} game: about {3} each.",
   "plural_of": "Your {2} a week, split across {1} games: about {3} each.|other",
   "placeholders": 0,
-  "where": "moth-core/src/tonight_view/plan.rs:145"
+  "where": "moth-core/src/tonight_view/plan.rs:156"
  },
  {
   "key": "Your {2} a week, split across {1} games: about {3} each.|other",
   "placeholders": 0,
-  "where": "moth-core/src/tonight_view/plan.rs:145"
+  "where": "moth-core/src/tonight_view/plan.rs:156"
  },
  {
   "key": "Z to A",
@@ -7711,6 +7706,17 @@
   "where": "moth-core/src/data_copy.rs:137"
  },
  {
+  "key": "{2}. Moth tries again by itself; {1} game has no length until then.",
+  "plural_of": "{2}. Moth tries again by itself; {1} games have no length until then.|other",
+  "placeholders": 0,
+  "where": "moth-core/src/hltb_problem.rs:100"
+ },
+ {
+  "key": "{2}. Moth tries again by itself; {1} games have no length until then.|other",
+  "placeholders": 0,
+  "where": "moth-core/src/hltb_problem.rs:100"
+ },
+ {
   "key": "{n} match",
   "placeholders": 0,
   "where": "moth-core/src/library_view.rs:685"
@@ -8070,16 +8076,16 @@
   "where": "moth-core/src/tonight_view/picks.rs:110"
  },
  {
+  "key": "{} game has no length yet, so it isn't on the timeline.",
+  "plural_of": "{} games have no length yet, so they aren't on the timeline.|other",
+  "placeholders": 1,
+  "where": "moth-core/src/tonight_view/plan.rs:184"
+ },
+ {
   "key": "{} game has only hours from before Moth, so it has no line.",
   "plural_of": "{} games have only hours from before Moth, so they have no line.|other",
   "placeholders": 1,
   "where": "moth-core/src/year_view/games.rs:401"
- },
- {
-  "key": "{} game in the queue has no length yet, so it isn't on the timeline. Type a length on its card, or add an IGDB key in Settings > Extra sources.",
-  "plural_of": "{} games in the queue have no length yet, so they aren't on the timeline. Type a length on each card, or add an IGDB key in Settings > Extra sources.|other",
-  "placeholders": 1,
-  "where": "moth-core/src/tonight_view/plan.rs:175"
  },
  {
   "key": "{} game set aside. It stays in your library.",
@@ -8130,14 +8136,14 @@
   "where": "moth-core/src/tonight_view/picks.rs:110"
  },
  {
+  "key": "{} games have no length yet, so they aren't on the timeline.|other",
+  "placeholders": 1,
+  "where": "moth-core/src/tonight_view/plan.rs:184"
+ },
+ {
   "key": "{} games have only hours from before Moth, so they have no line.|other",
   "placeholders": 1,
   "where": "moth-core/src/year_view/games.rs:401"
- },
- {
-  "key": "{} games in the queue have no length yet, so they aren't on the timeline. Type a length on each card, or add an IGDB key in Settings > Extra sources.|other",
-  "placeholders": 1,
-  "where": "moth-core/src/tonight_view/plan.rs:175"
  },
  {
   "key": "{} games set aside. They stay in your library.|other",
@@ -8756,6 +8762,11 @@
   "key": "{}, {}% of the way",
   "placeholders": 2,
   "where": "moth-core/src/first_run/reveal.rs:179"
+ },
+ {
+  "key": "{}. Moth tries again by itself.",
+  "placeholders": 1,
+  "where": "moth-core/src/hltb_problem.rs:48"
  },
  {
   "key": "{}. {}",

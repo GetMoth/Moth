@@ -740,6 +740,7 @@
     "done_line": "Everything done by 26 Dec at 14h a week, 3 games side by side",
     "footer": "5 games planned",
     "no_length": null,
+    "no_length_games": [],
     "lane_rows": [
       {
         "label": "Slot 1",

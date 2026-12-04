@@ -52,15 +52,17 @@ interface Model {
   lanes: number;
   late: boolean;
   elsewhere?: boolean;
+  noLength?: boolean;
   queue: string[];
   goal: number | null;
   reminders: Record<string, boolean>;
   alerts: Record<string, boolean>;
 }
 
-/** `?scene=paused|idle|elsewhere|lanes-1|lanes-3|lanes-4|deadline-late` starts on that scene; `elsewhere` is idle here with the same game recording on a paired PC. */
-function startScene(): Pick<Model, "live" | "lanes" | "late" | "elsewhere"> {
+/** `?scene=paused|idle|elsewhere|lanes-1|lanes-3|lanes-4|deadline-late|no-length` starts on that scene; `elsewhere` is idle here with the same game recording on a paired PC; `no-length` has two queued games with no length. */
+function startScene(): Pick<Model, "live" | "lanes" | "late" | "elsewhere" | "noLength"> {
   const wanted = typeof location === "undefined" ? null : new URLSearchParams(location.search).get("scene");
+  if (wanted === "no-length") return { live: "recording", lanes: 2, late: false, noLength: true };
   if (wanted === "elsewhere") return { live: "idle", lanes: 2, late: false, elsewhere: true };
   if (wanted === "paused" || wanted === "idle") return { live: wanted, lanes: 2, late: false };
   if (wanted === "deadline-late") return { live: "recording", lanes: 2, late: true };
@@ -73,6 +75,7 @@ const initial = (): Model => ({ ...startScene(), queue: scene("recording").up_ne
 const sceneName = (m: Model): string => {
   if (m.live !== "recording") return m.live;
   if (m.late) return "deadline-late";
+  if (m.noLength) return "no-length";
   return m.lanes === 2 ? "recording" : `lanes-${m.lanes}`;
 };
 
@@ -88,8 +91,8 @@ function queuedItems(m: Model, view: TonightView): UpNextItem[] {
 type Pace = { plan: PlanView; estimate: NonNullable<TonightView["now"]["game"]>["estimate"]; week_note: string; week_of: string };
 const paces = Object.values(import.meta.glob<Record<string, Record<string, Pace>>>("./fixtures/plan/paces.json", { eager: true, import: "default" }))[0] ?? {};
 
-function paceOf(m: Pick<Model, "live" | "late">, hours: number, lanes: number): Pace | null {
-  if (m.live === "idle" || m.late || inLang<TonightView>("tonight")) return null;
+function paceOf(m: Pick<Model, "live" | "late" | "noLength">, hours: number, lanes: number): Pace | null {
+  if (m.live === "idle" || m.late || m.noLength || inLang<TonightView>("tonight")) return null;
   return paces[String(lanes)]?.[String(hours)] ?? null;
 }
 

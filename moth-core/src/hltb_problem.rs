@@ -3,7 +3,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::i18n::{tr, tr_with, Lang};
+use crate::i18n::{tr, tr_plural_with, tr_with, Lang};
 
 /// Why a run could not read HowLongToBeat. "This game isn't listed" is not one of these: that is a
 /// normal answer and is not stored.
@@ -43,9 +43,9 @@ impl Problem {
         }
     }
 
-    /// The sentence for a game with no length while this problem stands.
+    /// The sentence for a game with no length while this problem stands. The card's box offers the fixes beside it.
     pub fn game_note(self, lang: Lang) -> String {
-        tr_with(lang, "No length yet: {}. Moth tries again by itself. Type the main story time, or add an IGDB key in Settings > Extra sources.", &[&self.reason(lang)])
+        tr_with(lang, "{}. Moth tries again by itself.", &[&self.reason(lang)])
     }
 }
 
@@ -84,7 +84,8 @@ pub fn retry_due(status: &Status, now: chrono::DateTime<chrono::Utc>) -> bool {
     chrono::DateTime::parse_from_rfc3339(&status.retry_at).map_or(true, |at| now >= at)
 }
 
-/// The Notifications entry: title and a line saying what happens next.
+/// The Notifications entry: title and a line saying why and what happens next. Its buttons (Type lengths, Add an IGDB key)
+/// are the page's.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[cfg_attr(any(test, feature = "ts"), derive(ts_rs::TS), ts(export))]
 pub struct HltbNotice {
@@ -92,11 +93,14 @@ pub struct HltbNotice {
     pub sub: String,
 }
 
-pub fn notice(status: &Status, lang: Lang) -> HltbNotice {
-    HltbNotice {
-        title: tr_with(lang, "Game lengths can't be fetched: {}", &[&status.problem.reason(lang)]),
-        sub: tr(lang, "Moth tries again by itself and clears this when it works. You can type a length on a game's card, or add an IGDB key in Settings > Extra sources."),
-    }
+/// `missing`: how many queued games have no length, when known.
+pub fn notice(status: &Status, lang: Lang, missing: Option<usize>) -> HltbNotice {
+    let reason = status.problem.reason(lang);
+    let sub = match missing.filter(|n| *n > 0) {
+        Some(n) => tr_plural_with(lang, n as i64, "{2}. Moth tries again by itself; {1} game has no length until then.", "{2}. Moth tries again by itself; {1} games have no length until then.", &[&reason]),
+        None => status.problem.game_note(lang),
+    };
+    HltbNotice { title: tr(lang, "Game lengths can't be fetched"), sub }
 }
 
 #[cfg(test)]
@@ -149,9 +153,14 @@ mod tests {
     #[test]
     fn the_notice_names_the_problem_and_what_happens_next() {
         let status = failed_again(None, Problem::RateLimited, at(10, 0));
-        let n = notice(&status, Lang::English);
-        assert_eq!(n.title, "Game lengths can't be fetched: HowLongToBeat asked Moth to slow down");
-        assert!(n.sub.contains("tries again by itself") && n.sub.contains("IGDB"));
+        let n = notice(&status, Lang::English, Some(3));
+        assert_eq!(n.title, "Game lengths can't be fetched");
+        assert_eq!(n.sub, "HowLongToBeat asked Moth to slow down. Moth tries again by itself; 3 games have no length until then.");
+        assert_eq!(notice(&status, Lang::English, Some(1)).sub, "HowLongToBeat asked Moth to slow down. Moth tries again by itself; 1 game has no length until then.");
+        for unknown in [None, Some(0)] {
+            assert_eq!(notice(&status, Lang::English, unknown).sub, "HowLongToBeat asked Moth to slow down. Moth tries again by itself.");
+        }
+        assert!(!n.sub.contains("Extra sources") && !n.sub.contains("Settings"));
     }
 
     #[test]
@@ -159,6 +168,6 @@ mod tests {
         let all = [Problem::Blocked, Problem::RateLimited, Problem::TimedOut, Problem::NoSearch, Problem::Unreachable];
         let reasons: std::collections::HashSet<String> = all.iter().map(|p| p.reason(Lang::English)).collect();
         assert_eq!(reasons.len(), all.len());
-        assert!(Problem::Blocked.game_note(Lang::English).contains("refused") && Problem::Blocked.game_note(Lang::English).contains("IGDB"));
+        assert_eq!(Problem::Blocked.game_note(Lang::English), "HowLongToBeat refused the request. Moth tries again by itself.");
     }
 }

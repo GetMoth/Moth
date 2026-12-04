@@ -343,6 +343,15 @@ fn release_pick_card() -> GameCardView {
     v
 }
 
+/// Pentiment while HowLongToBeat refuses Moth: no length from any source, so the card shows its "No length yet" box.
+fn pentiment_no_length() -> GameCardView {
+    let mut inp = base_card(&Spec { total: None, ..spec(PENTIMENT) });
+    inp.game.hltb = [None, None, None];
+    inp.game.hltb_problem = Some(crate::hltb_problem::Problem::Blocked);
+    inp.details = CardDetails { developer: Some("Obsidian Entertainment".into()), release_date: NaiveDate::from_ymd_opt(2022, 11, 15), genres: vec!["Adventure".into(), "RPG".into()], ..Default::default() };
+    build_card(&inp)
+}
+
 fn pentiment() -> GameCardView {
     let mut inp = base_card(&spec(PENTIMENT));
     inp.game.due = NaiveDate::from_ymd_opt(2026, 10, 3);
@@ -445,7 +454,7 @@ fn write_library_scenes() {
     write(&root.join("library"), "shelves", &home);
     write(&root.join("library"), "empty", &build_library(Lang::English, &LibraryInput { today: today(), games: vec![], shelves: vec![] }));
     write(&root.join("library"), "empty-shelves", &crate::library_shelves::shelves(&[], &[]));
-    let cards = [("silksong", silksong()), ("hades-finished", hades()), ("pentiment-late", pentiment()), ("balatro-endless", balatro()), ("dead-cells-dropped", dead_cells()), ("hades-ii-wishlist", hades_ii(false)), ("hades-ii-wishlist-alert", hades_ii(true)), ("replaced-wishlist", replaced()), ("release-pick", release_pick_card()), ("release-chosen", release_card(40.0, Some(40), false)), ("release-moved", release_card(40.0, Some(40), true)), ("release-late", release_card(5.0, Some(5), false)), ("release-nodate", release_card(40.0, None, false)), ("silksong-goal", silksong_goal())];
+    let cards = [("silksong", silksong()), ("hades-finished", hades()), ("pentiment-late", pentiment()), ("balatro-endless", balatro()), ("dead-cells-dropped", dead_cells()), ("hades-ii-wishlist", hades_ii(false)), ("hades-ii-wishlist-alert", hades_ii(true)), ("replaced-wishlist", replaced()), ("release-pick", release_pick_card()), ("release-chosen", release_card(40.0, Some(40), false)), ("release-moved", release_card(40.0, Some(40), true)), ("release-late", release_card(5.0, Some(5), false)), ("release-nodate", release_card(40.0, None, false)), ("silksong-goal", silksong_goal()), ("pentiment-no-length", pentiment_no_length())];
     for (name, card) in &cards {
         write(&root.join("cards"), name, card);
     }
@@ -470,6 +479,8 @@ fn write_library_scenes() {
     assert_eq!(cards[0].1.achievements.as_ref().unwrap().line, "23 of 46");
     assert!(cards[2].1.overview.plan.as_ref().unwrap().late.is_some(), "Pentiment should miss its deadline");
     assert_eq!(cards[1].1.header.copies.as_ref().unwrap().label, "2 copies · Steam, GOG");
+    let no_length = cards.last().unwrap().1.overview.main_time.as_ref().expect("a box to type the length");
+    assert_eq!((no_length.hours, no_length.hint.as_deref()), (None, Some("HowLongToBeat refused the request. Moth tries again by itself.")));
 }
 
 pub(crate) fn scene_langs() -> Vec<&'static str> {

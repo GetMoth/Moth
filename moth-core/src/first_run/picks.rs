@@ -295,7 +295,7 @@ pub fn first_three_view(lang: Lang, input: &FirstRunInput, case: Case) -> Option
     let known = input.cards.iter().filter(|c| c.length().is_some()).count();
     let settled_without_length = !input.lengths_pending && picks.iter().any(|p| p.left_hours.is_none());
     let plan_line = if settled_without_length && picks.iter().all(|p| p.left_hours.is_none()) {
-        tr(lang, "No lengths yet, so there are no dates. Type a length on a game's card, or add an IGDB key in Settings > Extra sources.")
+        tr(lang, "No lengths yet, so there are no dates. Type a length on a game's card, or add an IGDB key in Settings > Prices & covers.")
     } else {
         first_three_plan_line(lang, &picks, input.hours_per_week, input.today, (known, input.cards.len()))
     };

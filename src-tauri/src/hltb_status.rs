@@ -41,12 +41,14 @@ pub fn current_problem(data_dir: &Path) -> Option<Problem> {
     load(data_dir).map(|s| s.problem)
 }
 
-/// The Notifications entry while a problem stands.
+/// The Notifications entry while a problem stands, with how many queued games wait for a length (Plan's own count).
 #[tauri::command(async)]
 pub fn get_hltb_notice(state: tauri::State<crate::commands::AppState>) -> Option<problem::HltbNotice> {
     let status = load(&state.data_dir)?;
-    let lang = state.open_read().map(|c| crate::repo::language(&c)).unwrap_or_default();
-    Some(problem::notice(&status, lang))
+    let conn = state.open_read().ok();
+    let lang = conn.as_ref().map(crate::repo::language).unwrap_or_default();
+    let missing = conn.as_ref().and_then(|c| crate::tonight::build_view(c, &state.data_dir).ok()).map(|v| v.plan.no_length_games.len());
+    Some(problem::notice(&status, lang, missing))
 }
 
 #[cfg(test)]

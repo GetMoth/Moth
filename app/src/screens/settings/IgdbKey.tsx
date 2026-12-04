@@ -8,7 +8,7 @@ import { t } from "../../i18n/t";
 
 type Saved = { kind: "loading" } | { kind: "yes" } | { kind: "no" } | { kind: "error"; message: string };
 
-const TWITCH_LINK = "https://dev.twitch.tv/console/apps";
+export const TWITCH_LINK = "https://dev.twitch.tv/console/apps";
 
 /** Optional Twitch developer key for IGDB: game lengths for games HowLongToBeat has none for. Game names are sent to igdb.com, so it stays off until a key is saved. Laid out like `SgdbKey`. */
 export function IgdbKey({ onChange }: { onChange?: () => void } = {}) {

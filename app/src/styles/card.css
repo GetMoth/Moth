@@ -393,3 +393,13 @@ small[data-tone="late"] { color: var(--c-coral-light); }
 .gl-open { align-self: flex-start; margin-inline-start: -13px; }
 
 .cd-price-off { display: flex; align-items: center; justify-content: space-between; gap: 12px; font: 400 13px var(--font-body); color: var(--c-text-2); }
+
+/* A game with no length (MainTime with no hours): its own column with a soft amber edge, the reason, the hours and the IGDB key. */
+.cd-fix[data-empty] { flex-direction: column; align-items: stretch; gap: 12px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-amber) 35%, transparent); }
+.cd-fix[data-empty] .cd-fix-text { flex: none; }
+.cd-nolen-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; }
+.cd-nolen-label { font: 500 14px var(--font-body); color: var(--c-text-2); }
+.cd-nolen-unit { margin-inline-end: 6px; font: 500 13px var(--font-body); color: var(--c-text-3); }
+.cd-nolen-alt { display: block; font: 400 13px/1.45 var(--font-body); color: var(--c-text-3); text-wrap: pretty; }
+.cd-nolen-alt .st-link { display: inline; min-height: 0; height: auto; margin: 0; padding: 0; font-size: 13px; }
+[data-a11y="hc"] .cd-fix[data-empty] { box-shadow: inset 0 0 0 1px var(--c-amber); }

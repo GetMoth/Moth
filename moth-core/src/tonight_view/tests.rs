@@ -183,7 +183,12 @@ fn a_queued_game_with_no_length_is_left_off_the_timeline_with_a_way_forward_not_
     assert_eq!(v.plan.games_planned, 2);
     assert!(v.plan.lane_rows.iter().flat_map(|l| &l.bars).all(|b| b.appid != "a"), "no bar, so no invented dates");
     let note = v.plan.no_length.expect("the plan says why a game is missing");
-    assert!(note.starts_with("1 game in the queue has no length yet") && note.contains("IGDB key"), "{note}");
+    assert_eq!(note, "1 game has no length yet, so it isn't on the timeline.");
+    assert_eq!(v.plan.no_length_games.len(), 1);
+    let missing = &v.plan.no_length_games[0];
+    assert_eq!((missing.appid.as_str(), missing.name.as_str()), ("a", inp.games[0].name.as_str()));
+    assert_eq!(missing.sub, format!("No length yet · {}", inp.games[0].store));
+    assert!(build(&input()).plan.no_length_games.is_empty());
     assert!(v.up_next.summary.ends_with("1 game has no length yet and isn't counted."), "{}", v.up_next.summary);
     assert!(build(&input()).plan.no_length.is_none());
 }

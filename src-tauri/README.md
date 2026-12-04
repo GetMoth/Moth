@@ -1164,9 +1164,22 @@ of this section.
   the next try. The wait is 15 min, 1 h, 4 h, then 12 h (`wait_minutes`). A run that finds a length or an
   unlisted game clears it; a different problem restarts the schedule.
 - `routines.rs` retries when the stored time has come (`sync::retry_lengths`), with no action from the person.
-- Without a length a game has no date: Plan shows one line saying how many games are left out, the card shows
-  the reason next to the main-story box, and the Notifications entry (`get_hltb_notice`) links to Extra sources.
-  There is no bundled length list (decision D1) and no guessed 10 h.
+- Without a length a game has no date. There is no bundled length list (decision D1) and no guessed 10 h; every
+  place says "No length yet" and offers the same two fixes, typing the main story hours or adding an IGDB key
+  (approved design, 2026-12-03):
+  - Plan (desktop and phone Queue, TV Plan panel): `PlanView.no_length` ("N games have no length yet, so they
+    aren't on the timeline.") as an amber strip with Type lengths and Add an IGDB key. `PlanView.no_length_games`
+    lists those queued games (name, "No length yet · Steam") for the "Type game lengths" dialog, which saves each
+    typed time through `set_main_time`, as the card does.
+  - The card: with no hours the main-story box is a column of its own: "No length yet", the reason
+    (`Problem::game_note`: "HowLongToBeat refused the request. Moth tries again by itself."), the hours with Save,
+    and a link to the IGDB key dialog.
+  - Notifications (`get_hltb_notice`): "Game lengths can't be fetched", the reason and how many queued games wait
+    for a length (counted from Plan's own view), with Type lengths and Add an IGDB key. It used to open Settings at
+    Extra sources, which moved to Prices & covers in the Settings redesign.
+  - The IGDB key dialog walks through getting a free Twitch key and saves with `set_igdb_key`, the same as
+    Settings › Prices & covers › IGDB. The dev fixture shows these with `?scene=no-length` (Plan) and
+    `?cardScene=pentiment-no-length` (the card).
 - First run: once lengths stop arriving, picks without one say "No length yet" instead of "Estimating…".
 
 ## HLTB (`src/hltb.rs`)

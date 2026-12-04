@@ -7,6 +7,7 @@ import { Icon } from "../../components/Icon";
 import { usePanel } from "../../components/panelContext";
 import { PanelGrip, PanelTitle } from "../../components/PanelParts";
 import { t } from "../../i18n/t";
+import { NoLengthStrip } from "./NoLength";
 
 const LANE_COLOURS = ["var(--k-3b2f6b, #3b2f6b)", "var(--k-2c4a52, #2c4a52)", "var(--k-4a2c46, #4a2c46)", "var(--k-2e3a5c, #2e3a5c)"];
 const LIVE_BG = "linear-gradient(90deg,rgba(255,179,71,.32),rgba(255,179,71,.12))";
@@ -81,11 +82,7 @@ export function Timeline({ plan, onOpen }: { plan: PlanView; onOpen: (appid: str
         <span>{plan.footer}</span>
         <span>{t("Order follows the queue. Open a game to pin it to a slot or set a goal.")}</span>
       </div>
-      {plan.no_length && (
-        <div className="tn-plan-foot" role="status">
-          <span>{plan.no_length}</span>
-        </div>
-      )}
+      {plan.no_length && <NoLengthStrip text={plan.no_length} />}
     </div>
   );
 }

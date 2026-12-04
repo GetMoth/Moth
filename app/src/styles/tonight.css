@@ -628,3 +628,12 @@ p.tn-wish-verdict-sub { margin: -4px 0 0; }
 .tn-price-icon[data-busy] i { animation: tn-spin 1s linear infinite; }
 @keyframes tn-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .tn-price-icon[data-busy] i { animation: none; } }
+
+/* Queued games with no length (NoLength.tsx): one soft amber strip with the two ways to give them one. */
+.tn-nolen { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin-top: 12px; padding: 10px 14px; border-radius: 12px; background: color-mix(in srgb, var(--c-amber) 8%, transparent); font: 400 13px/1.45 var(--font-body); color: var(--c-text-2); }
+.tn-nolen > i { flex: none; font-size: 16px; color: var(--c-amber-light); }
+.tn-nolen-text { flex: 1 1 220px; min-width: 0; text-wrap: pretty; }
+.tn-nolen-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+[data-a11y="hc"] .tn-nolen { box-shadow: inset 0 0 0 1px var(--c-amber); }
+[data-tv="1"] .tn-nolen { padding: calc(16 * var(--tv-u)) calc(22 * var(--tv-u)); font-size: var(--tv-body); }
+[data-tv="1"] .tn-nolen > i { font-size: 1.2em; }

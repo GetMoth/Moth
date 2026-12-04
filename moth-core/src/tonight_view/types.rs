@@ -330,6 +330,15 @@ pub struct RealityCheck {
     pub hours: u32,
 }
 
+/// A queued game with no length: its name and "No length yet · Steam".
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[cfg_attr(any(test, feature = "ts"), derive(ts_rs::TS), ts(export))]
+pub struct NoLengthGame {
+    pub appid: String,
+    pub name: String,
+    pub sub: String,
+}
+
 #[derive(Debug, Clone, Serialize)]
 #[cfg_attr(any(test, feature = "ts"), derive(ts_rs::TS), ts(export))]
 pub struct PlanView {
@@ -358,8 +367,10 @@ pub struct PlanView {
     /// Up next's bar line: "Everything done by 12 Mar 2027 at 6h a week, one game at a time".
     pub done_line: String,
     pub footer: String,
-    /// Queued games with no length, which the timeline leaves out, and the way forward; `None` when every game has one.
+    /// How many queued games have no length, so the timeline leaves them out; `None` when every game has one.
     pub no_length: Option<String>,
+    /// Those games, in queue order, for the "Type game lengths" dialog. No length is ever guessed for them.
+    pub no_length_games: Vec<NoLengthGame>,
     pub lane_rows: Vec<LaneView>,
 }
 

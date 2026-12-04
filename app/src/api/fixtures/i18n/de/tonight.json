@@ -736,6 +736,7 @@
     "done_line": "Alles erledigt bis 4. Dez bei 14h pro Woche, 2 Spiele nebeneinander",
     "footer": "5 Spiele geplant",
     "no_length": null,
+    "no_length_games": [],
     "lane_rows": [
       {
         "label": "Platz 1",

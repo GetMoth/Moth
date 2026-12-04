@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { BEFORE_MOTH_BACKGROUND, brandColor, brandIdOf } from "../../brand/brands";
 import type { BigStat } from "../../bindings/BigStat";
 import type { CardLengths } from "../../bindings/CardLengths";
@@ -14,6 +14,7 @@ import type { WherePart } from "../../bindings/WherePart";
 import type { WhereHours } from "../../bindings/WhereHours";
 import { BrandLogo } from "../../components/BrandLogo";
 import { useDisplay } from "../../shell/display";
+import { useOverlays } from "../../shell/overlayContext";
 import { TvBrand } from "../../tv/logos";
 import { AchievementsSection } from "./AchievementsSection";
 import { colourOf, pct } from "./colours";
@@ -143,8 +144,14 @@ export function Lengths({ lengths, onChoose }: { lengths: CardLengths; onChoose:
   );
 }
 
-/** No source has a main-story time for this game (or the person typed it): one box to type the hours. */
+/** The sentence around the IGDB link is one translation; this marks where the link goes. */
+const LINK_SLOT = "\u0000";
+
+/** No source has a main-story time for this game (or the person typed it): one box to type the hours. With none yet it is a
+ * box of its own: why (Rust's hint), the hours with Save, and the IGDB key as the way to fill every game. */
 export function MainTime({ entry, onSave }: { entry: MainTimeEntry; onSave: (hours: number) => void }) {
+  const { openIgdbKey } = useOverlays();
+  const inputId = useId();
   const [draft, setDraft] = useState<string | null>(null);
   const shown = draft ?? (entry.hours === null ? "" : String(entry.hours));
   const hours = parseHours(shown);
@@ -155,18 +162,52 @@ export function MainTime({ entry, onSave }: { entry: MainTimeEntry; onSave: (hou
     setDraft(null);
     onSave(hours);
   };
+  const empty = entry.hours === null;
+  const stepper = (
+    <div className="cd-stepper">
+      <Input id={empty ? inputId : undefined} aria-label={entry.label} inputMode="decimal" aria-invalid={invalid || undefined} value={shown} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => e.key === "Enter" && save()} />
+      {empty && (
+        <span className="cd-nolen-unit" aria-hidden="true">
+          {t("h")}
+        </span>
+      )}
+      <Button size="sm" variant="secondary" disabled={!valid || hours === entry.hours} onClick={save}>
+        {t("Save")}
+      </Button>
+    </div>
+  );
+  const [before, after = ""] = t("Or {} to fill in lengths for every game.", LINK_SLOT).split(LINK_SLOT);
   return (
-    <div className="cd-fix" data-testid="main-time">
-      <span className="cd-fix-text">
-        <b>{entry.label}</b>
-        {entry.hint && <span className="cd-note">{entry.hint}</span>}
-      </span>
-      <div className="cd-stepper">
-        <Input aria-label={entry.label} inputMode="decimal" aria-invalid={invalid || undefined} value={shown} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => e.key === "Enter" && save()} />
-        <Button size="sm" variant="secondary" disabled={!valid || hours === entry.hours} onClick={save}>
-          {t("Save")}
-        </Button>
-      </div>
+    <div className="cd-fix" data-testid="main-time" data-empty={empty || undefined}>
+      {empty ? (
+        <>
+          <span className="cd-fix-text">
+            <b>{t("No length yet")}</b>
+            {entry.hint && <span>{entry.hint}</span>}
+          </span>
+          <div className="cd-nolen-row">
+            <label className="cd-nolen-label" htmlFor={inputId}>
+              {entry.label}
+            </label>
+            {stepper}
+          </div>
+          <span className="cd-nolen-alt" data-testid="main-time-igdb">
+            {before}
+            <button type="button" className="st-link" onClick={openIgdbKey}>
+              {t("add an IGDB key")}
+            </button>
+            {after}
+          </span>
+        </>
+      ) : (
+        <>
+          <span className="cd-fix-text">
+            <b>{entry.label}</b>
+            {entry.hint && <span className="cd-note">{entry.hint}</span>}
+          </span>
+          {stepper}
+        </>
+      )}
       {invalid && (
         <p className="dg-error" role="alert">
           {t("That isn't a number of hours. Try 7.5 or 7,5.")}
