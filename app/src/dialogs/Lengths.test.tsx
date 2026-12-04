@@ -36,7 +36,7 @@ describe("Plan's line for queued games with no length", () => {
     expect(rows[0]).toHaveTextContent(missing[0]!.name);
     expect(rows[0]).toHaveTextContent(missing[0]!.sub);
     expect(missing[0]!.sub).toMatch(/^No length yet · /);
-    const save = within(dialog).getByRole("button", { name: "Save 0 lengths" });
+    const save = within(dialog).getByRole("button", { name: "Save" });
     expect(save).toBeDisabled();
     await user.type(within(dialog).getByLabelText(`${missing[1]!.name}, main story hours`), "28");
     expect(within(dialog).getByRole("button", { name: "Save 1 length" })).toBeEnabled();

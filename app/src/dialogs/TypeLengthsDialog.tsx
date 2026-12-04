@@ -112,7 +112,7 @@ export function TypeLengthsDialog({ onClose }: { onClose: () => void }) {
             {t("Cancel")}
           </Button>
           <Button variant="primary" type="submit" disabled={busy || ready.length === 0 || wrong}>
-            {tp(ready.length, "Save {} length", "Save {} lengths")}
+            {ready.length === 0 ? t("Save") : tp(ready.length, "Save {} length", "Save {} lengths")}
           </Button>
         </div>
       </form>
