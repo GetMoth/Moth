@@ -423,6 +423,7 @@ html[data-lit="off"] .m-cover { box-shadow: 0 0 0 1px var(--color-neutral-900) !
 .th-deck-row[data-start] .th-deck { mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent 100%); }
 .th-deck-row[data-end] .th-deck { mask-image: linear-gradient(90deg, transparent 0, #000 40px); }
 .th-deck-row[data-start][data-end] .th-deck { mask-image: none; }
+.th-deck-row .th-deck { scrollbar-width: none; }
 .th-deck::-webkit-scrollbar { display: none; }
 .th-deck .th-cc { flex: 0 0 124px; scroll-snap-align: start; }
 .th-deck-row .th-deck-nav { position: absolute; top: calc(10px + 84px); z-index: 2; translate: 0 -50%; border-radius: 50%; }
