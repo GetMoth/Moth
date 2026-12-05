@@ -193,6 +193,11 @@ export function SteamDialog({ note, profileFirst, onClose, onSaved }: { note?: s
               {kb.dialog}
             </div>
             <Input label={d.id_label} value={steamId} inputMode="numeric" autoComplete="off" onChange={(e) => setSteamId(e.target.value)} />
+            <div className="st-keyfield-links">
+              <button type="button" className="st-link" onClick={() => open(d.find_url)}>
+                {d.find_link}
+              </button>
+            </div>
             {d.saved && (
               <p className="st-steam-saved" role="status">
                 <Icon name="check-circle" />

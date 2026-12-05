@@ -3800,5 +3800,7 @@
   "A shared folder": "Koplietota mape",
   "Moth found a shared folder. Use it to sync your devices?": "Moth atrada koplietotu mapi. Izmantot to ierīču sinhronizēšanai?",
   "The {} copy": "{} kopija",
-  "Waiting for {}: {} for {}. This shows once {} has been refreshed.": "Gaida {1}: {2}, {3}. Tas parādīsies pēc {4} atsvaidzināšanas."
+  "Waiting for {}: {} for {}. This shows once {} has been refreshed.": "Gaida {1}: {2}, {3}. Tas parādīsies pēc {4} atsvaidzināšanas.",
+  "Steam only gives a key to accounts with Steam Guard on the phone.": "Steam atslēgu dod tikai kontiem, kuriem tālrunī ir Steam Guard.",
+  "Moth reads your Steam library with this key. It stays in your keyring and never syncs.": "Moth nolasa tavu Steam bibliotēku ar šo atslēgu. Tā paliek tavā atslēgu saišķī un nekad netiek sinhronizēta."
 }

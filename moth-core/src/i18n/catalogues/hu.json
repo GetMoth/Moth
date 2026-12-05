@@ -3556,5 +3556,7 @@
   "A shared folder": "Egy megosztott mappa",
   "Moth found a shared folder. Use it to sync your devices?": "A Moth talált egy megosztott mappát. Használod az eszközeid szinkronizálására?",
   "The {} copy": "A(z) {}-példány",
-  "Waiting for {}: {} for {}. This shows once {} has been refreshed.": "Várakozás a(z) {1} áruházra: {2} ({3}). Megjelenik, miután a(z) {4} újratöltődött."
+  "Waiting for {}: {} for {}. This shows once {} has been refreshed.": "Várakozás a(z) {1} áruházra: {2} ({3}). Megjelenik, miután a(z) {4} újratöltődött.",
+  "Steam only gives a key to accounts with Steam Guard on the phone.": "A Steam csak a telefonon Steam Guardot használó fiókoknak ad kulcsot.",
+  "Moth reads your Steam library with this key. It stays in your keyring and never syncs.": "A Moth ezzel a kulccsal olvassa a Steam-könyvtáradat. A kulcstartóban marad, és soha nem szinkronizálódik."
 }

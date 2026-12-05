@@ -29,6 +29,9 @@ pub struct SteamDialogCopy {
     pub key_page_aria: String,
     pub key_label: String,
     pub id_label: String,
+    /// "Where do I find this?" under the SteamID field, and Steam's help page it opens.
+    pub find_link: String,
+    pub find_url: String,
     /// "Saved" confirmation with the masked key; only while Steam is connected and `why` is not set.
     pub saved: Option<String>,
     /// "Cancel", or "Done" once connected and `why` is not set.
@@ -37,7 +40,7 @@ pub struct SteamDialogCopy {
     pub submit_label: String,
     /// The steps to get a key, in order. The key page to copy sits in the first one.
     pub guide: Vec<String>,
-    /// Steam's Steam Guard rule and the way round it. Empty while the profile route is off.
+    /// Steam's Steam Guard rule; with the profile route on, also the way round it.
     pub guard_note: String,
     /// One line at the top on why Steam has to be connected again; `None` while it doesn't.
     pub why: Option<String>,
@@ -127,7 +130,9 @@ pub fn steam_dialog(lang: Lang, masked_key: Option<&str>, steam_id: Option<&str>
     steam_dialog_with(lang, masked_key, steam_id, state, crate::steam_openid::STEAM_PROFILE_SHIPPED)
 }
 
-fn steam_dialog_with(lang: Lang, masked_key: Option<&str>, steam_id: Option<&str>, state: SteamState, profile: bool) -> SteamDialogCopy {
+/// `steam_dialog` with the profile route given, not read from `STEAM_PROFILE_SHIPPED`: the dormant route keeps its tests
+/// and dev fixtures while it is off.
+pub(crate) fn steam_dialog_with(lang: Lang, masked_key: Option<&str>, steam_id: Option<&str>, state: SteamState, profile: bool) -> SteamDialogCopy {
     let connected = masked_key.is_some();
     let why = steam_why(lang, state, profile);
     let saved = masked_key.filter(|_| why.is_none()).map(|k| match steam_id {
@@ -146,6 +151,8 @@ fn steam_dialog_with(lang: Lang, masked_key: Option<&str>, steam_id: Option<&str
         key_page_aria: tr(lang, "Steam Web API key page"),
         key_label: tr(lang, "Web API key"),
         id_label: tr(lang, "SteamID (the 17-digit number)"),
+        find_link: tr(lang, "Where do I find this?"),
+        find_url: crate::steam_public::FIND_ID_URL.into(),
         saved,
         close_label: tr(lang, if connected && why.is_none() { "Done" } else { "Cancel" }),
         submit_label: tr(lang, if connected { "Replace key" } else { "Connect Steam" }),
@@ -155,11 +162,11 @@ fn steam_dialog_with(lang: Lang, masked_key: Option<&str>, steam_id: Option<&str
             tr(lang, "Agree to the terms and click Register."),
             tr(lang, "Copy the key Steam shows you and paste it here."),
         ],
-        guard_note: if profile {
-            tr(lang, "Steam only gives a key to accounts with Steam Guard on the phone. If it blocks you, use your profile name instead.")
+        guard_note: tr(lang, if profile {
+            "Steam only gives a key to accounts with Steam Guard on the phone. If it blocks you, use your profile name instead."
         } else {
-            String::new()
-        },
+            "Steam only gives a key to accounts with Steam Guard on the phone."
+        }),
         why,
         profile: profile.then(|| steam_profile_copy(lang, state)),
     }
@@ -278,13 +285,26 @@ mod tests {
                 "Copy the key Steam shows you and paste it here.",
             ]
         );
-        assert_eq!(d.guard_note, "Steam only gives a key to accounts with Steam Guard on the phone. If it blocks you, use your profile name instead.");
+        assert_eq!(d.guard_note, "Steam only gives a key to accounts with Steam Guard on the phone.");
         assert_eq!(d.key_page, STEAM_KEY_PAGE);
+        assert_eq!((d.find_link.as_str(), d.find_url.as_str()), ("Where do I find this?", crate::steam_public::FIND_ID_URL));
+    }
+
+    #[test]
+    fn with_the_profile_route_off_the_dialog_is_the_key_form_only_and_never_offers_a_profile_name() {
+        for state in [SteamState::Fine, SteamState::Private, SteamState::KeyRefused, SteamState::NeedsKey] {
+            let d = steam_dialog(Lang::English, None, Some("76561198000000000"), state);
+            assert!(d.profile.is_none(), "{state:?}");
+            let words = format!("{} {} {:?}", d.intro, d.guard_note, d.why).to_lowercase();
+            assert!(!words.contains("profile name") && !words.contains("pick a way"), "{state:?}: {words}");
+        }
+        let on = steam_dialog_with(Lang::English, None, None, SteamState::Fine, true);
+        assert_eq!(on.guard_note, "Steam only gives a key to accounts with Steam Guard on the phone. If it blocks you, use your profile name instead.");
     }
 
     #[test]
     fn the_steam_dialog_offers_two_ways_with_the_profile_name_as_the_easiest() {
-        let p = steam_dialog(Lang::English, None, None, SteamState::Fine).profile.unwrap();
+        let p = steam_dialog_with(Lang::English, None, None, SteamState::Fine, true).profile.unwrap();
         assert_eq!((p.way_label.as_str(), p.way_tag.as_str()), ("Profile name", "Easiest"));
         assert_eq!(p.way_sub, "No key, no sign-in. Play time shows if your profile shares it.");
         assert_eq!((p.key_way_label.as_str(), p.key_way_sub.as_str()), ("Steam key", "Also adds achievements. Needs Steam Guard on your phone."));
@@ -314,7 +334,7 @@ mod tests {
 
     #[test]
     fn a_private_profile_swaps_the_form_for_the_first_run_box() {
-        let d = steam_dialog(Lang::English, None, None, SteamState::Private);
+        let d = steam_dialog_with(Lang::English, None, None, SteamState::Private, true);
         assert!(d.why.is_none() && d.title == "Connect Steam");
         let private = d.profile.unwrap().private.unwrap();
         assert_eq!(private, crate::first_run::sources::steam_private(Lang::English));
@@ -325,10 +345,11 @@ mod tests {
     fn a_refused_key_opens_the_dialog_as_reconnect_with_one_line_on_why() {
         let d = steam_dialog(Lang::English, Some("•••• CD12"), Some("76561198000000000"), SteamState::KeyRefused);
         assert_eq!(d.title, "Reconnect Steam");
-        assert_eq!(d.why.as_deref(), Some("Steam stopped accepting the saved key. Pick a way to connect again."));
-        assert!(d.profile.unwrap().private.is_none());
+        assert_eq!(d.why.as_deref(), Some("Steam stopped accepting the saved key. Add a key to connect again."));
+        assert!(d.profile.is_none());
         let needs = steam_dialog(Lang::English, None, Some("76561198000000000"), SteamState::NeedsKey);
-        assert_eq!(needs.why.as_deref(), Some("Steam needs a Web API key now. Pick a way to connect again."));
+        assert_eq!((needs.title.as_str(), needs.submit_label.as_str()), ("Reconnect Steam", "Connect Steam"));
+        assert_eq!(needs.why.as_deref(), Some("Steam needs a Web API key now. Add a key to connect again."));
     }
 
     #[test]

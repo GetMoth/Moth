@@ -3444,5 +3444,7 @@
   "A shared folder": "Một thư mục dùng chung",
   "Moth found a shared folder. Use it to sync your devices?": "Moth đã tìm thấy một thư mục dùng chung. Dùng nó để đồng bộ các thiết bị của bạn?",
   "The {} copy": "Bản sao {}",
-  "Waiting for {}: {} for {}. This shows once {} has been refreshed.": "Đang chờ {1}: {2} cho {3}. Mục này sẽ hiện sau khi {4} được làm mới."
+  "Waiting for {}: {} for {}. This shows once {} has been refreshed.": "Đang chờ {1}: {2} cho {3}. Mục này sẽ hiện sau khi {4} được làm mới.",
+  "Steam only gives a key to accounts with Steam Guard on the phone.": "Steam chỉ cấp khóa cho tài khoản có Steam Guard trên điện thoại.",
+  "Moth reads your Steam library with this key. It stays in your keyring and never syncs.": "Moth đọc thư viện Steam của bạn bằng khóa này. Khóa ở lại trong kho khóa của bạn và không bao giờ đồng bộ."
 }

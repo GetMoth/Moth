@@ -70,6 +70,7 @@ const sceneStep = (scene: Scene | null): number => (scene?.startsWith("sources_o
 
 const LANDED_SCENE: Scene = "usual";
 
+const STEAM_KEY_INTRO = "Moth reads your library with a Steam Web API key and your SteamID. The key stays on this device.";
 const NO_SIGN_IN = "Moth doesn't sign in to your Steam account. Steam's security can treat third-party sign-ins as a stolen session.";
 
 /** `steamConnected`: a Steam key was saved (the settings fixture's `setSteamCredentials`), so the screen shows Steam found. */
@@ -122,17 +123,14 @@ export function firstRunFixture(play: (appid: string) => Promise<PlayResult>): F
       return Promise.resolve({ ...resume });
     },
     // The Steam window and the QR sign-in are off in Rust (STEAM_WINDOW_SHIPPED, STEAM_QR_SHIPPED): starting either is
-    // refused and poll has nothing in flight, as the app's are. Steam connects with a profile name or the key dialog.
+    // refused and poll has nothing in flight, as the app's are. So is the profile name (STEAM_PROFILE_SHIPPED): Steam
+    // connects with the key dialog only.
     steamLoginStart: () => Promise.reject(new Error(NO_SIGN_IN)),
     steamLoginCancel: () => Promise.resolve(),
     steamQrStart: () => Promise.reject(new Error(NO_SIGN_IN)),
     steamQrPoll: () => Promise.resolve(load<SteamQrView>("steam_qr_expired")),
     steamQrCancel: () => Promise.resolve(),
-    steamConnectProfile: (input) => {
-      if (!input.trim()) return Promise.reject(new Error("That does not look like a Steam profile."));
-      signedIn = true;
-      return Promise.resolve({ store: "steam", ok: true, message: "Steam connected." });
-    },
+    steamConnectProfile: () => Promise.reject(new Error(STEAM_KEY_INTRO)),
     finishFirstRun: async (picks, startFirst, hoursPerWeek, week) => {
       if (picks.length > 3 || new Set(picks).size !== picks.length) throw new Error("first run starts with at most 3 different games");
       if (!Number.isInteger(hoursPerWeek) || hoursPerWeek < 2 || hoursPerWeek > 40) throw new Error(`${hoursPerWeek} hours a week is outside 2..=40`);

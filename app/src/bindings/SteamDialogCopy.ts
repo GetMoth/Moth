@@ -15,6 +15,10 @@ intro: string,
  */
 key_page: string, key_page_aria: string, key_label: string, id_label: string, 
 /**
+ * "Where do I find this?" under the SteamID field, and Steam's help page it opens.
+ */
+find_link: string, find_url: string, 
+/**
  * "Saved" confirmation with the masked key; only while Steam is connected and `why` is not set.
  */
 saved: string | null, 
@@ -31,7 +35,7 @@ submit_label: string,
  */
 guide: Array<string>, 
 /**
- * Steam's Steam Guard rule and the way round it. Empty while the profile route is off.
+ * Steam's Steam Guard rule; with the profile route on, also the way round it.
  */
 guard_note: string, 
 /**

@@ -3560,5 +3560,7 @@
   "A shared folder": "Ein geteilter Ordner",
   "Moth found a shared folder. Use it to sync your devices?": "Moth hat einen geteilten Ordner gefunden. Damit deine Geräte synchronisieren?",
   "The {} copy": "Die {}-Kopie",
-  "Waiting for {}: {} for {}. This shows once {} has been refreshed.": "Warten auf {1}: {2} für {3}. Das erscheint, sobald {4} aktualisiert wurde."
+  "Waiting for {}: {} for {}. This shows once {} has been refreshed.": "Warten auf {1}: {2} für {3}. Das erscheint, sobald {4} aktualisiert wurde.",
+  "Steam only gives a key to accounts with Steam Guard on the phone.": "Steam gibt nur Konten mit Steam Guard auf dem Handy einen Schlüssel.",
+  "Moth reads your Steam library with this key. It stays in your keyring and never syncs.": "Moth liest deine Steam-Bibliothek mit diesem Schlüssel. Er bleibt in deinem Schlüsselbund und wird nie synchronisiert."
 }

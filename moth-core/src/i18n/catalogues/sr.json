@@ -3972,5 +3972,7 @@
   "{} games have no length yet, so they aren't on the timeline.|many": "{} igara još nema trajanje, pa nisu na vremenskoj liniji.",
   "{2}. Moth tries again by itself; {1} games have no length until then.|one": "{2}. Moth će sam pokušati ponovo; {1} igra do tada nema trajanje.",
   "{2}. Moth tries again by itself; {1} games have no length until then.|few": "{2}. Moth će sam pokušati ponovo; {1} igre do tada nemaju trajanje.",
-  "{2}. Moth tries again by itself; {1} games have no length until then.|many": "{2}. Moth će sam pokušati ponovo; {1} igara do tada nema trajanje."
+  "{2}. Moth tries again by itself; {1} games have no length until then.|many": "{2}. Moth će sam pokušati ponovo; {1} igara do tada nema trajanje.",
+  "Steam only gives a key to accounts with Steam Guard on the phone.": "Steam daje ključ samo nalozima koji imaju Steam Guard na telefonu.",
+  "Moth reads your Steam library with this key. It stays in your keyring and never syncs.": "Moth čita tvoju Steam biblioteku pomoću ovog ključa. Ostaje u sistemskom privesku ključeva i nikad se ne sinhronizuje."
 }

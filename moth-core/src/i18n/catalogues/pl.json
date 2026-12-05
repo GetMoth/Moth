@@ -3970,5 +3970,7 @@
   "{} games have no length yet, so they aren't on the timeline.|many": "{} gier nie ma jeszcze długości, więc nie ma ich na osi czasu.",
   "{2}. Moth tries again by itself; {1} games have no length until then.|one": "{2}. Moth sam spróbuje ponownie; {1} gra do tego czasu nie ma długości.",
   "{2}. Moth tries again by itself; {1} games have no length until then.|few": "{2}. Moth sam spróbuje ponownie; {1} gry do tego czasu nie mają długości.",
-  "{2}. Moth tries again by itself; {1} games have no length until then.|many": "{2}. Moth sam spróbuje ponownie; {1} gier do tego czasu nie ma długości."
+  "{2}. Moth tries again by itself; {1} games have no length until then.|many": "{2}. Moth sam spróbuje ponownie; {1} gier do tego czasu nie ma długości.",
+  "Steam only gives a key to accounts with Steam Guard on the phone.": "Steam daje klucz tylko kontom z Steam Guard w telefonie.",
+  "Moth reads your Steam library with this key. It stays in your keyring and never syncs.": "Moth wczytuje twoją bibliotekę Steam za pomocą tego klucza. Zostaje w keyringu i nigdy nie jest synchronizowany."
 }

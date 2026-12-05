@@ -7,7 +7,7 @@ import { useToast } from "../../components/toast-context";
 import { messageOf } from "../../shell/useUndoable";
 import { t } from "../../i18n/t";
 
-/** The optional Steam Web API key, always visible inside the Steam row (v22 frame 10). */
+/** The Steam Web API key, always visible inside the connected Steam row (v22 frame 10). */
 export function SteamKeyField({ field, onSaved }: { field: KeyField; onSaved: () => void }) {
   const api = useApi();
   const toast = useToast();
@@ -35,7 +35,7 @@ export function SteamKeyField({ field, onSaved }: { field: KeyField; onSaved: ()
       <div className="st-keyfield-row">
         <div className="st-keyfield-input">
           <Input label={field.label} placeholder={field.saved ? t("Saved. Paste a new key to replace it.") : field.placeholder} type="password" autoComplete="off" spellCheck={false} value={key} onChange={(e) => setKey(e.target.value)} hint={field.hint} />
-          {(field.saved || field.tag) && <span className="st-keyfield-tag">{field.saved ? "Saved" : field.tag}</span>}
+          {(field.saved || field.tag) && <span className="st-keyfield-tag">{field.saved ? t("Saved") : field.tag}</span>}
         </div>
         <Button size="sm" variant="secondary" disabled={busy || !key.trim()} onClick={saveKey}>
           {field.save_label}

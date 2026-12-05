@@ -442,13 +442,12 @@ mod tests {
     }
 
     #[test]
-    fn with_the_window_off_a_profile_name_still_connects_without_a_key_or_a_sign_in() {
-        const { assert!(STEAM_PROFILE_SHIPPED && !STEAM_WINDOW_SHIPPED) };
+    fn with_the_profile_route_off_a_profile_name_is_refused_without_a_lookup() {
+        const { assert!(!STEAM_PROFILE_SHIPPED && !STEAM_WINDOW_SHIPPED, "the profile-name route is off by Nenad's decision of 2026-12-05") };
         let stub = willing();
-        let facts = resolve_if_shipped(Lang::English, &stub.base, "mira").unwrap();
-        assert_eq!((facts.steam_id.as_str(), facts.name.as_deref()), (ID, Some("Mira")));
-        let requests = stub.requests();
-        assert!(requests.iter().all(|r| r.contains("xml=1") && !r.contains("openid") && !r.contains("key=")), "only the public profile is read: {requests:?}");
+        let refused = resolve_if_shipped(Lang::English, &stub.base, "mira").unwrap_err();
+        assert_eq!(refused, "Moth reads your library with a Steam Web API key and your SteamID. The key stays on this device.");
+        assert!(stub.requests().is_empty(), "the public profile is not asked");
     }
 
     #[test]

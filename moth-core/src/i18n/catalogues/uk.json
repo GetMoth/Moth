@@ -3972,5 +3972,7 @@
   "{} games have no length yet, so they aren't on the timeline.|many": "{} ігор ще без тривалості, тому їх немає в хронології.",
   "{2}. Moth tries again by itself; {1} games have no length until then.|one": "{2}. Moth спробує ще раз сам; у {1} гри до того часу немає тривалості.",
   "{2}. Moth tries again by itself; {1} games have no length until then.|few": "{2}. Moth спробує ще раз сам; у {1} ігор до того часу немає тривалості.",
-  "{2}. Moth tries again by itself; {1} games have no length until then.|many": "{2}. Moth спробує ще раз сам; у {1} ігор до того часу немає тривалості."
+  "{2}. Moth tries again by itself; {1} games have no length until then.|many": "{2}. Moth спробує ще раз сам; у {1} ігор до того часу немає тривалості.",
+  "Steam only gives a key to accounts with Steam Guard on the phone.": "Steam дає ключ лише акаунтам зі Steam Guard на телефоні.",
+  "Moth reads your Steam library with this key. It stays in your keyring and never syncs.": "Moth читає твою бібліотеку Steam за цим ключем. Він зберігається у сховищі ключів і ніколи не синхронізується."
 }

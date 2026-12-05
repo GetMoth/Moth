@@ -3556,5 +3556,7 @@
   "A shared folder": "En delad mapp",
   "Moth found a shared folder. Use it to sync your devices?": "Moth hittade en delad mapp. Vill du använda den för att synka dina enheter?",
   "The {} copy": "{}-kopian",
-  "Waiting for {}: {} for {}. This shows once {} has been refreshed.": "Väntar på {1}: {2} för {3}. Det visas när {4} har hämtats igen."
+  "Waiting for {}: {} for {}. This shows once {} has been refreshed.": "Väntar på {1}: {2} för {3}. Det visas när {4} har hämtats igen.",
+  "Steam only gives a key to accounts with Steam Guard on the phone.": "Steam ger bara nyckel till konton med Steam Guard på telefonen.",
+  "Moth reads your Steam library with this key. It stays in your keyring and never syncs.": "Moth läser ditt Steam-bibliotek med den här nyckeln. Den stannar i nyckelringen och synkas aldrig."
 }

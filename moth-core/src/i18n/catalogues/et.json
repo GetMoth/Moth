@@ -3556,5 +3556,7 @@
   "A shared folder": "Jagatud kaust",
   "Moth found a shared folder. Use it to sync your devices?": "Moth leidis jagatud kausta. Kas kasutada seda seadmete sünkroonimiseks?",
   "The {} copy": "{} koopia",
-  "Waiting for {}: {} for {}. This shows once {} has been refreshed.": "Ootab teenust {1}: {2} {3} jaoks. See ilmub pärast seda, kui {4} on värskendatud."
+  "Waiting for {}: {} for {}. This shows once {} has been refreshed.": "Ootab teenust {1}: {2} {3} jaoks. See ilmub pärast seda, kui {4} on värskendatud.",
+  "Steam only gives a key to accounts with Steam Guard on the phone.": "Steam annab võtme ainult kontodele, millel on telefonis Steam Guard.",
+  "Moth reads your Steam library with this key. It stays in your keyring and never syncs.": "Moth loeb selle võtmega sinu Steami kogu. Võti jääb sinu võtmehoidlasse ja seda ei sünkroonita kunagi."
 }

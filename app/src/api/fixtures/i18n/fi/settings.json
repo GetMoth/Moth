@@ -117,7 +117,7 @@
           "label": "Ajan tasalla",
           "tone": "good"
         },
-        "connect_flow": "steam_profile",
+        "connect_flow": "steam_keys",
         "code_dialog": null,
         "login_window": null,
         "actions": [
@@ -149,10 +149,10 @@
         "account": null,
         "key_field": {
           "label": "Steam Web API -avain",
-          "tag": "Valinnainen",
+          "tag": "",
           "placeholder": "Liitä avaimesi",
           "save_label": "Tallenna avain",
-          "hint": "Lisää tarkan peliajan ja saavutukset. Tallennetaan avainnippuun, ei synkronoida koskaan.",
+          "hint": "Moth lukee Steam-kirjastosi tällä avaimella. Avain pysyy avainnipussasi, eikä sitä synkronoida koskaan.",
           "link_label": "Hae Steam-avain",
           "link_url": "https://steamcommunity.com/dev/apikey",
           "profile_name": null,

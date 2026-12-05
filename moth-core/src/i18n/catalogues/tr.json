@@ -3490,5 +3490,7 @@
   "A shared folder": "Paylaşılan bir klasör",
   "Moth found a shared folder. Use it to sync your devices?": "Moth paylaşılan bir klasör buldu. Cihazlarını eşitlemek için kullanılsın mı?",
   "The {} copy": "{} kopyası",
-  "Waiting for {}: {} for {}. This shows once {} has been refreshed.": "{1} bekleniyor: {3} için {2}. {4} yenilendiğinde görünecek."
+  "Waiting for {}: {} for {}. This shows once {} has been refreshed.": "{1} bekleniyor: {3} için {2}. {4} yenilendiğinde görünecek.",
+  "Steam only gives a key to accounts with Steam Guard on the phone.": "Steam yalnızca telefonda Steam Guard olan hesaplara anahtar verir.",
+  "Moth reads your Steam library with this key. It stays in your keyring and never syncs.": "Moth, Steam kitaplığını bu anahtarla okur. Anahtar, anahtarlığında kalır ve asla eşitlenmez."
 }

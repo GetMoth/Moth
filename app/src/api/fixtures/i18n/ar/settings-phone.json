@@ -117,7 +117,7 @@
           "label": "محدّث",
           "tone": "good"
         },
-        "connect_flow": "steam_profile",
+        "connect_flow": "steam_keys",
         "code_dialog": null,
         "login_window": null,
         "actions": [
@@ -149,10 +149,10 @@
         "account": null,
         "key_field": {
           "label": "مفتاح Steam Web API",
-          "tag": "اختياري",
+          "tag": "",
           "placeholder": "الصق مفتاحك",
           "save_label": "حفظ المفتاح",
-          "hint": "يضيف وقت لعب دقيقًا وإنجازات. يُحفظ في سلسلة مفاتيح النظام ولا يُزامَن أبدًا.",
+          "hint": "يقرأ Moth مكتبة Steam الخاصة بك بهذا المفتاح. يبقى في سلسلة مفاتيح النظام ولا يُزامَن أبدًا.",
           "link_label": "احصل على مفتاح من Steam",
           "link_url": "https://steamcommunity.com/dev/apikey",
           "profile_name": null,

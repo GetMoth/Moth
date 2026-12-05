@@ -226,7 +226,7 @@ fn found(lang: Lang, games: u32) -> String {
     tr_with(lang, "Found {}", &[&plural(lang, games, "{} game", "{} games")])
 }
 
-/// The Steam tile reads the public profile while a Steam can connect without a key (the Steam window), else the key.
+/// The Steam tile reads the public profile while a Steam can connect by profile name, else the key.
 fn meta(id: &str) -> (&'static str, bool, &'static str) {
     match id {
         "steam" if crate::steam_openid::STEAM_PROFILE_SHIPPED => ("Steam", false, "Your library, and play time where your public profile shows it"),
@@ -430,7 +430,7 @@ mod tests {
         assert_eq!(s.sub, "Connect any, or none. You can add more later in Settings.");
         let ids: Vec<&str> = s.tiles.iter().map(|t| t.id.as_str()).collect();
         assert_eq!(ids, ["steam", "epic", "gog"]);
-        assert_eq!(s.tiles[0].reads, "Your library, and play time where your public profile shows it");
+        assert_eq!(s.tiles[0].reads, "Your library and play time, read with a Steam Web API key");
         assert_eq!(s.tiles[1].reads, "Your library, and play time when Epic provides it");
         assert_eq!(s.tiles[2].reads, "Your library, and play time when GOG provides it");
         assert_eq!(s.local_line, "Your library stays on this device.");
@@ -493,7 +493,7 @@ mod tests {
         assert_eq!(s.steam_fallback.find_link, "Where do I find this?");
         assert_eq!(s.steam_fallback.waiting, "Waiting for the Steam window");
         assert_eq!(s.steam_fallback.use_name, "Use a profile name instead");
-        assert!(!s.steam_fallback.qr && !s.steam_fallback.window && s.steam_fallback.profile, "Connect opens the profile name, the key the other way: no QR code, no Steam window");
+        assert!(!s.steam_fallback.qr && !s.steam_fallback.window && !s.steam_fallback.profile, "Connect opens the key dialog: no profile name, no QR code, no Steam window");
         assert_eq!(s.steam_fallback.use_key, "Use a key instead");
         assert_eq!(s.steam_fallback.warning.as_deref(), Some("Moth doesn't sign in to your Steam account. Steam's security can treat third-party sign-ins as a stolen session."));
         let private = SourceIn { id: "steam".into(), connected: true, private_games: true, ..SourceIn::default() };

@@ -3556,5 +3556,7 @@
   "A shared folder": "Een gedeelde map",
   "Moth found a shared folder. Use it to sync your devices?": "Moth heeft een gedeelde map gevonden. Gebruiken om je apparaten te synchroniseren?",
   "The {} copy": "De {}-kopie",
-  "Waiting for {}: {} for {}. This shows once {} has been refreshed.": "Wacht op {1}: {2} voor {3}. Het verschijnt zodra {4} is vernieuwd."
+  "Waiting for {}: {} for {}. This shows once {} has been refreshed.": "Wacht op {1}: {2} voor {3}. Het verschijnt zodra {4} is vernieuwd.",
+  "Steam only gives a key to accounts with Steam Guard on the phone.": "Steam geeft alleen een sleutel aan accounts met Steam Guard op de telefoon.",
+  "Moth reads your Steam library with this key. It stays in your keyring and never syncs.": "Moth leest je Steam-bibliotheek met deze sleutel. Hij blijft in je sleutelhanger en wordt nooit gesynchroniseerd."
 }

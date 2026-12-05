@@ -117,7 +117,7 @@
           "label": "Naprakész",
           "tone": "good"
         },
-        "connect_flow": "steam_profile",
+        "connect_flow": "steam_keys",
         "code_dialog": null,
         "login_window": null,
         "actions": [
@@ -149,10 +149,10 @@
         "account": null,
         "key_field": {
           "label": "Steam Web API-kulcs",
-          "tag": "Nem kötelező",
+          "tag": "",
           "placeholder": "Illeszd be a kulcsod",
           "save_label": "Kulcs mentése",
-          "hint": "Pontos játékidőt és trófeákat ad. A kulcstartóban tárolódik, soha nem szinkronizálódik.",
+          "hint": "A Moth ezzel a kulccsal olvassa a Steam-könyvtáradat. A kulcstartóban marad, és soha nem szinkronizálódik.",
           "link_label": "Kulcs kérése a Steamtől",
           "link_url": "https://steamcommunity.com/dev/apikey",
           "profile_name": null,

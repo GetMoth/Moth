@@ -689,19 +689,36 @@ mod tests {
     }
 
     #[test]
-    fn the_dialog_shows_the_private_box_and_the_reconnect_line_from_the_stored_steam_error() {
+    fn the_dialog_shows_the_key_form_only_and_the_reconnect_line_from_the_stored_steam_error() {
         let r = root("why");
         let d = data(&r);
         let c = conn();
         assert!(read_setup(&r, &d, &c).unwrap().dialog.why.is_none());
         crate::sync_state::record_error(&c, "steam", moth_core::steam_public::PRIVATE_ERROR).unwrap();
         let private = read_setup(&r, &d, &c).unwrap().dialog;
-        assert_eq!(private.profile.and_then(|p| p.private).map(|p| p.heading).as_deref(), Some("Steam can't see your games yet"));
+        assert!(private.profile.is_none() && private.why.is_none(), "no profile-name form and no private box");
         crate::sync_state::record_error(&c, "steam", "Steam sign-in expired: sign in again").unwrap();
         let again = read_setup(&r, &d, &c).unwrap().dialog;
         assert_eq!(again.title, "Reconnect Steam");
-        assert_eq!(again.why.as_deref(), Some("Steam stopped accepting the saved key. Pick a way to connect again."));
+        assert_eq!(again.why.as_deref(), Some("Steam stopped accepting the saved key. Add a key to connect again."));
         assert!(again.saved.is_none());
+        std::fs::remove_dir_all(&r).ok();
+    }
+
+    #[test]
+    fn a_steam_linked_by_profile_without_a_key_opens_reconnect_with_its_steam_id_filled_in() {
+        let r = root("needs-key");
+        let d = data(&r);
+        let c = conn();
+        connect_public(&d, &c, ID, Some("Mira")).unwrap();
+        crate::sync_state::record_error(&c, "steam", moth_core::steam_public::PRIVATE_ERROR).unwrap();
+        let setup = read_setup(&r, &d, &c).unwrap();
+        assert!(!setup.connected && setup.masked_key.is_none());
+        assert_eq!(setup.steam_id.as_deref(), Some(ID), "the SteamID is filled in from the old link");
+        assert_eq!(setup.dialog.title, "Reconnect Steam");
+        assert_eq!(setup.dialog.why.as_deref(), Some("Steam needs a Web API key now. Add a key to connect again."));
+        assert_eq!(setup.dialog.submit_label, "Connect Steam");
+        assert!(setup.dialog.profile.is_none(), "no profile-name way");
         std::fs::remove_dir_all(&r).ok();
     }
 }

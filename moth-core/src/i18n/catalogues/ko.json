@@ -3447,5 +3447,7 @@
   "A shared folder": "공유 폴더",
   "Moth found a shared folder. Use it to sync your devices?": "공유 폴더를 찾았어요. 기기 동기화에 사용할까요?",
   "The {} copy": "{} 사본",
-  "Waiting for {}: {} for {}. This shows once {} has been refreshed.": "{1}을(를) 기다리는 중이에요: {3}에 대한 {2}. {4}을(를) 새로 고치면 표시돼요."
+  "Waiting for {}: {} for {}. This shows once {} has been refreshed.": "{1}을(를) 기다리는 중이에요: {3}에 대한 {2}. {4}을(를) 새로 고치면 표시돼요.",
+  "Steam only gives a key to accounts with Steam Guard on the phone.": "Steam은 휴대폰에 Steam Guard가 있는 계정에만 키를 줘요.",
+  "Moth reads your Steam library with this key. It stays in your keyring and never syncs.": "Moth는 이 키로 Steam 라이브러리를 읽어요. 키는 시스템 키링에 저장되고 동기화되지 않아요."
 }

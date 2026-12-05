@@ -117,7 +117,7 @@
           "label": "Актуально",
           "tone": "good"
         },
-        "connect_flow": "steam_profile",
+        "connect_flow": "steam_keys",
         "code_dialog": null,
         "login_window": null,
         "actions": [
@@ -149,10 +149,10 @@
         "account": null,
         "key_field": {
           "label": "Ключ Steam Web API",
-          "tag": "Необязательно",
+          "tag": "",
           "placeholder": "Вставь свой ключ",
           "save_label": "Сохранить ключ",
-          "hint": "Добавляет точное игровое время и достижения. Хранится в связке ключей, никогда не синхронизируется.",
+          "hint": "Moth читает твою библиотеку Steam по этому ключу. Он хранится в связке ключей и никогда не синхронизируется.",
           "link_label": "Получить ключ в Steam",
           "link_url": "https://steamcommunity.com/dev/apikey",
           "profile_name": null,

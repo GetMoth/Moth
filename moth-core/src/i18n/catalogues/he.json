@@ -3664,5 +3664,7 @@
   "A shared folder": "תיקייה משותפת",
   "Moth found a shared folder. Use it to sync your devices?": "Moth מצא תיקייה משותפת. להשתמש בה לסנכרון המכשירים שלך?",
   "The {} copy": "העותק של {}",
-  "Waiting for {}: {} for {}. This shows once {} has been refreshed.": "ממתין ל-{1}: {2} עבור {3}. זה יופיע לאחר ש-{4} ירוענן."
+  "Waiting for {}: {} for {}. This shows once {} has been refreshed.": "ממתין ל-{1}: {2} עבור {3}. זה יופיע לאחר ש-{4} ירוענן.",
+  "Steam only gives a key to accounts with Steam Guard on the phone.": "Steam נותן מפתח רק לחשבונות עם Steam Guard בטלפון.",
+  "Moth reads your Steam library with this key. It stays in your keyring and never syncs.": "Moth קורא את ספריית ה-Steam שלך באמצעות המפתח הזה. הוא נשאר בצרור המפתחות ולא מסונכרן לעולם."
 }

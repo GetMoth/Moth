@@ -3444,5 +3444,7 @@
   "A shared folder": "Folder bersama",
   "Moth found a shared folder. Use it to sync your devices?": "Moth menemukan folder bersama. Gunakan untuk menyinkronkan perangkatmu?",
   "The {} copy": "Salinan {}",
-  "Waiting for {}: {} for {}. This shows once {} has been refreshed.": "Menunggu {1}: {2} untuk {3}. Akan muncul setelah {4} disegarkan."
+  "Waiting for {}: {} for {}. This shows once {} has been refreshed.": "Menunggu {1}: {2} untuk {3}. Akan muncul setelah {4} disegarkan.",
+  "Steam only gives a key to accounts with Steam Guard on the phone.": "Steam hanya memberi kunci kepada akun dengan Steam Guard di ponsel.",
+  "Moth reads your Steam library with this key. It stays in your keyring and never syncs.": "Moth membaca pustaka Steam-mu dengan kunci ini. Kunci tetap di keyring-mu dan tidak pernah disinkronkan."
 }

@@ -4254,5 +4254,7 @@
   "A shared folder": "مجلد مشترك",
   "Moth found a shared folder. Use it to sync your devices?": "وجد Moth مجلدًا مشتركًا. أتستخدمه لمزامنة أجهزتك؟",
   "The {} copy": "نسخة {}",
-  "Waiting for {}: {} for {}. This shows once {} has been refreshed.": "في انتظار {1}: {2} لـ{3}. ستظهر بعد تحديث {4}."
+  "Waiting for {}: {} for {}. This shows once {} has been refreshed.": "في انتظار {1}: {2} لـ{3}. ستظهر بعد تحديث {4}.",
+  "Steam only gives a key to accounts with Steam Guard on the phone.": "لا يمنح Steam مفتاحًا إلا للحسابات التي فيها Steam Guard على الهاتف.",
+  "Moth reads your Steam library with this key. It stays in your keyring and never syncs.": "يقرأ Moth مكتبة Steam الخاصة بك بهذا المفتاح. يبقى في سلسلة مفاتيح النظام ولا يُزامَن أبدًا."
 }

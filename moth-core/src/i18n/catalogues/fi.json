@@ -3553,5 +3553,7 @@
   "A shared folder": "Jaettu kansio",
   "Moth found a shared folder. Use it to sync your devices?": "Moth löysi jaetun kansion. Käytetäänkö sitä laitteidesi synkronointiin?",
   "The {} copy": "{}-kopio",
-  "Waiting for {}: {} for {}. This shows once {} has been refreshed.": "Odotetaan palvelua {1}: {2}, {3}. Tämä tulee näkyviin, kun {4} on haettu uudelleen."
+  "Waiting for {}: {} for {}. This shows once {} has been refreshed.": "Odotetaan palvelua {1}: {2}, {3}. Tämä tulee näkyviin, kun {4} on haettu uudelleen.",
+  "Steam only gives a key to accounts with Steam Guard on the phone.": "Steam antaa avaimen vain tileille, joilla on Steam Guard puhelimessa.",
+  "Moth reads your Steam library with this key. It stays in your keyring and never syncs.": "Moth lukee Steam-kirjastosi tällä avaimella. Avain pysyy avainnipussasi, eikä sitä synkronoida koskaan."
 }

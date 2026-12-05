@@ -184,7 +184,11 @@ fn key_field(lang: Lang, profile_name_lookup: bool, saved: bool) -> KeyField {
         tag: if crate::steam_openid::STEAM_PROFILE_SHIPPED { tr(lang, "Optional") } else { String::new() },
         placeholder: tr(lang, "Paste your key"),
         save_label: tr(lang, "Save key"),
-        hint: tr(lang, "Adds exact play time and achievements. Stored in your keyring, never synced."),
+        hint: tr(lang, if crate::steam_openid::STEAM_PROFILE_SHIPPED {
+            "Adds exact play time and achievements. Stored in your keyring, never synced."
+        } else {
+            "Moth reads your Steam library with this key. It stays in your keyring and never syncs."
+        }),
         link_label: tr(lang, "Get a key from Steam"),
         link_url: STEAM_KEY_PAGE.into(),
         saved,
@@ -262,7 +266,7 @@ enum Kind {
 /// Hand-registered local games (STOVE, miHoYo): no store row, but a refresh still re-reads them.
 const LOCAL_GAMES: &str = "hoyoverse";
 
-/// How Steam connects in this build: the profile name or the key while the QR sign-in and the Steam window are both off.
+/// How Steam connects in this build: the key dialog while the QR sign-in, the Steam window and the profile route are all off.
 pub const STEAM_FLOW: ConnectFlow = if crate::steam_qr::STEAM_QR_SHIPPED {
     ConnectFlow::SteamQr
 } else if crate::steam_openid::STEAM_WINDOW_SHIPPED {

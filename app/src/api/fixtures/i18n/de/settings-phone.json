@@ -117,7 +117,7 @@
           "label": "Auf dem neuesten Stand",
           "tone": "good"
         },
-        "connect_flow": "steam_profile",
+        "connect_flow": "steam_keys",
         "code_dialog": null,
         "login_window": null,
         "actions": [
@@ -149,10 +149,10 @@
         "account": null,
         "key_field": {
           "label": "Steam-Web-API-Schlüssel",
-          "tag": "Optional",
+          "tag": "",
           "placeholder": "Schlüssel einfügen",
           "save_label": "Schlüssel speichern",
-          "hint": "Liefert genaue Spielzeit und Erfolge. Im Schlüsselbund gespeichert, nie synchronisiert.",
+          "hint": "Moth liest deine Steam-Bibliothek mit diesem Schlüssel. Er bleibt in deinem Schlüsselbund und wird nie synchronisiert.",
           "link_label": "Schlüssel von Steam holen",
           "link_url": "https://steamcommunity.com/dev/apikey",
           "profile_name": null,
