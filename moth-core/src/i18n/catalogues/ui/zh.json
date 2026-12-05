@@ -885,7 +885,7 @@
  "Turn your controller back on, or use the mouse and keyboard.": "请重新打开手柄，或使用鼠标和键盘。",
  "Twitch Client ID": "Twitch Client ID",
  "Twitch Client Secret": "Twitch Client Secret",
- "Twitch asks for two-factor sign-in. Any authenticator app on your phone works.": "Twitch 要求双重验证。手机上任何验证器应用都可以。",
+ "Twitch asks for two-factor sign-in. Any authenticator app on your phone works.": "Twitch 要求两步登录。手机上任何身份验证器应用都可以。",
  "Type": "输入",
  "Type game lengths": "输入游戏时长",
  "Type lengths": "输入时长",

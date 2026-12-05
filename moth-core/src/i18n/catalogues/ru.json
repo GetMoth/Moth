@@ -72,7 +72,6 @@
   "A short look back at your week, on Sunday evening.": "Короткий взгляд на твою неделю в воскресенье вечером.",
   "A short, scrubbed description. You read exactly what goes before sending.": "Короткое очищенное описание. Ты прочтёшь ровно то, что будет отправлено.",
   "A small shelf you know well. {}": "Небольшая полка, которую ты хорошо знаешь. {}",
-  "A store needs a look": "Магазин требует внимания",
   "A sync failed": "Синхронизация не удалась",
   "A title": "Титул",
   "A wandering month": "Месяц скитаний",
@@ -4040,7 +4039,7 @@
   "{} prices refreshed|many": "{} цен загружено заново",
   "{} prices refreshed|other": "{} цен загружено заново",
   "IsThereAnyDeal didn't accept the key": "IsThereAnyDeal не принял ключ",
-  "Couldn't start the price refresh on this device.": "Не удалось начать загрузку цен на этом устройстве.",
+  "Couldn't start the price refresh on this device.": "Не удалось начать повторную загрузку цен на этом устройстве.",
   "Couldn't open the library to refresh prices.": "Не удалось открыть библиотеку, чтобы загрузить цены заново.",
   "Couldn't read the wishlist.": "Не удалось прочитать список желаемого.",
   "Price refresh failed. Moth tries again later.": "Не удалось загрузить цены заново. Moth попробует позже."
