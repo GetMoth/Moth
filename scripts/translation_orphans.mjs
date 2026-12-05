@@ -2,7 +2,9 @@
 // Report-only: lists translation entries whose English text no longer appears in the source.
 // English text is the key, so a copy edit leaves the old text behind in every catalogue. Always exits 0.
 // The key lists (rust_keys.json, ui_keys.json) hold only the texts the extractors found, so an entry also
-// counts as live when its text, or every fixed piece around its {} slots, is a string in a .rs/.ts/.tsx file.
+// counts as live when its text is a string in a .rs/.ts/.tsx/.kt file, or when every fixed piece around its
+// {} slots is one, cut where a string or a template slot starts or ends ("Update " + name, `${n} updated.`).
+// A piece that is only part of a longer sentence ("Update Moth") does not count.
 // A text built from pieces at run time can show up here although it is in use: treat the list as candidates.
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, dirname, extname } from "node:path";
@@ -13,25 +15,25 @@ const i18n = join(root, "moth-core/src/i18n");
 const read = (p) => JSON.parse(readFileSync(p, "utf8"));
 const listed = new Set([...read(join(i18n, "rust_keys.json")).map((k) => k.key), ...read(join(i18n, "ui_keys.json"))]);
 
-const SKIP = new Set(["node_modules", "target", "catalogues", "fixtures", "bindings", "gen", "dist"]);
+const SKIP = new Set(["node_modules", "target", "catalogues", "fixtures", "bindings", "gen", "dist", "build"]);
+const SOURCE = new Set([".rs", ".ts", ".tsx", ".kt"]);
 const parts = [];
-(function walk(dir) {
+function walk(dir) {
   for (const name of readdirSync(dir)) {
     if (SKIP.has(name)) continue;
     const p = join(dir, name);
     if (statSync(p).isDirectory()) walk(p);
-    else if ([".rs", ".ts", ".tsx"].includes(extname(name)) && name !== "rust_keys.json") parts.push(readFileSync(p, "utf8"));
+    else if (SOURCE.has(extname(name))) parts.push(readFileSync(p, "utf8"));
   }
-})(join(root, "moth-core/src"));
-for (const d of ["src-tauri/src", "app/src"]) (function walk(dir) {
-  for (const name of readdirSync(dir)) {
-    if (SKIP.has(name)) continue;
-    const p = join(dir, name);
-    if (statSync(p).isDirectory()) walk(p);
-    else if ([".rs", ".ts", ".tsx"].includes(extname(name))) parts.push(readFileSync(p, "utf8"));
-  }
-})(join(root, d));
-const corpus = parts.join("\n").replace(/\\(["'])/g, "$1").replace(/\\n/g, "\n").replace(/\\\n\s*/g, "");
+}
+for (const d of ["moth-core/src", "src-tauri/src", "app/src", "src-tauri/gen/android/app/src/main"]) walk(join(root, d));
+const corpus = parts
+  .join("\n")
+  .replace(/\\u\{([0-9a-fA-F]{1,6})\}/g, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+  .replace(/\\u([0-9a-fA-F]{4})/g, (_, h) => String.fromCharCode(parseInt(h, 16)))
+  .replace(/\\(["'])/g, "$1")
+  .replace(/\\n/g, "\n")
+  .replace(/\\\n\s*/g, "");
 
 const baseOf = (key) => key.replace(/\|[a-z]+$/, "");
 const cache = new Map();
@@ -40,10 +42,21 @@ function live(key) {
   if (!cache.has(k)) cache.set(k, check(k));
   return cache.get(k);
 }
+const QUOTE = "\"'`";
+const escape = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+// A piece next to a slot must end (or start) where a string or a template slot does; the key's own
+// first and last piece must start (or end) at a quote.
+function pieceIn(piece, first, last) {
+  const before = first ? `[${QUOTE}]` : `[${QUOTE}}]`;
+  const after = last ? `[${QUOTE}]` : `(?:[${QUOTE}{]|\\$\\{)`;
+  return new RegExp(`${before}${escape(piece)}${after}`).test(corpus);
+}
 function check(k) {
   if (listed.has(k) || corpus.includes(k)) return true;
-  const pieces = k.split(/\{\d*\}/).filter((p) => p.trim().length >= 3);
-  return pieces.length > 0 && pieces.every((p) => corpus.includes(p));
+  const pieces = k.split(/\{\d*\}/);
+  if (pieces.length < 2) return false;
+  const fixed = pieces.map((p, i) => ({ p, first: i === 0, last: i === pieces.length - 1 })).filter(({ p }) => p.trim().length >= 3);
+  return fixed.length > 0 && fixed.every(({ p, first, last }) => pieceIn(p, first, last));
 }
 
 const report = [];
