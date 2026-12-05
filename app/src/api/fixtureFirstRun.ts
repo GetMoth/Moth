@@ -12,7 +12,7 @@ import type { MothApi } from "./MothApi";
  * (fixtures/first_run/*.json, written by moth-core's `fixture_first_run` test), so no label or rule
  * lives here. `?firstrun=usual|huge|tiny|no_hours|no_stores|store_failed|estimates_loading` makes
  * first run due on that scene (`wall_reading|wall_covers|wall_done`: a 60-game library's import bar on Lighting), and `?firstrun=sources_idle|waiting|connected|importing|failed|locked|private|other_*` opens
- * the Stores or Sources screen on one of the v22 frames (`&firstrunstep=N` opens it at step N; `&land=MS` on `store_failed`
+ * the Stores or Sources screen on one of the v22 frames (`&firstrunstep=N` opens it at stored ordinal N, 8 for Profile; `&land=MS` on `store_failed`
  * lets the failed store land after MS milliseconds, sending a sync-progress event, so the numbers can be watched updating in
  * place); without the parameter it is never due. Mutations only move the resume step and flip flags; a Steam key saved in
  * the key dialog (`steamConnected`) shows `sources_connected`. Only imported behind `import.meta.env.DEV`.
@@ -96,8 +96,8 @@ export function firstRunFixture(play: (appid: string) => Promise<PlayResult>): F
 
   const api: Api = {
     getFirstRunCopy: () => {
-      const { hello, dots, landing_toast } = load<FirstRunCopy>("shared");
-      return Promise.resolve({ hello, dots, landing_toast });
+      const { hello, profile, device_languages, dots, landing_toast } = load<FirstRunCopy>("shared");
+      return Promise.resolve({ hello, profile, device_languages, dots, landing_toast });
     },
     getFirstRunView: () => {
       const name = landed ? LANDED_SCENE : signedIn ? "sources_connected" : (scene ?? "usual");
@@ -113,12 +113,12 @@ export function firstRunFixture(play: (appid: string) => Promise<PlayResult>): F
     },
     getFirstRunStep: () => Promise.resolve({ ...resume }),
     setFirstRunStep: (step, options) => {
-      if (!Number.isInteger(step) || step < 0 || step > 7) return Promise.reject(new Error(`step ${step} is outside 0..=7`));
+      if (!Number.isInteger(step) || step < 0 || step > 8) return Promise.reject(new Error(`step ${step} is outside 0..=8`));
       const h = options?.hoursPerWeek;
       if (h !== undefined && (!Number.isInteger(h) || h < 2 || h > 40)) return Promise.reject(new Error(`${h} hours a week is outside 2..=40`));
       if (options?.weekStart) weekStart = options.weekStart;
       if (h !== undefined) hours = h;
-      resume = { ...resume, step, hours_set: resume.hours_set || h !== undefined || step >= 3 };
+      resume = { ...resume, step, hours_set: resume.hours_set || h !== undefined || (step >= 3 && step <= 7) };
       return Promise.resolve({ ...resume });
     },
     // The Steam window and the QR sign-in are off in Rust (STEAM_WINDOW_SHIPPED, STEAM_QR_SHIPPED): starting either is

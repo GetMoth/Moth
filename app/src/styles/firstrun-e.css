@@ -1,0 +1,59 @@
+/* First run, Profile (step 2): nickname, picture and language. The left column and the phone card cover the background mark. */
+.fr-lang { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px; border: 0; border-radius: var(--r-md, 10px); background: transparent; color: var(--c-text-2); font: 500 15px / 1 var(--font-body); cursor: pointer; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-text) 12%, transparent); }
+.fr-lang:hover { color: var(--c-text); background: color-mix(in srgb, var(--c-text) 6%, transparent); }
+.fr-lang:focus-visible { outline: 2px solid var(--c-amber); outline-offset: 2px; }
+.fr-lang i { font-size: 18px; color: var(--c-text-3); }
+.fr-lang .fr-lang-caret { font-size: 14px; }
+.fr-lang-suggest { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; padding: 12px; padding-inline-start: 16px; border-radius: var(--r-lg, 14px); background: color-mix(in srgb, var(--c-teal) 8%, var(--c-surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-teal) 35%, transparent); max-width: 520px; }
+.fr-lang-suggest > i { font-size: 20px; color: var(--c-teal); }
+.fr-lang-suggest-text { flex: 1 1 200px; font: 500 15px / 1.4 var(--font-body); color: var(--c-text); }
+.fr-lang-suggest-btn { flex: none; }
+.fr-h1-sm { font-size: clamp(40px, 4.4vw, 56px); }
+.fr-pf-label { display: block; font: 500 14px / 1.2 var(--font-body); color: var(--c-text-2); margin-bottom: 8px; }
+.fr-pf-lang { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
+.fr-pf-lang .fr-lang-suggest { margin-top: 12px; padding: 10px; padding-inline-start: 14px; }
+.fr-lang-wide { width: 100%; justify-content: flex-start; background: var(--c-surface); }
+.fr-lang-wide .fr-lang-caret { margin-inline-start: auto; }
+.fr-root:has(.fr-ps-phone) { grid-template-columns: 1fr !important; }
+.fr-ps { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; gap: 24px; width: 100%; position: relative; }
+.fr-ps-dots { align-self: center; }
+.fr-ps-card { display: flex; flex-direction: column; align-items: center; gap: 20px; width: min(460px, 100%); padding: 36px 36px 28px; border-radius: 22px; background: color-mix(in srgb, var(--c-surface) 97%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-text) 9%, transparent), 0 30px 80px rgb(0 0 0 / 0.35); backdrop-filter: blur(6px); }
+.fr-ps-head { display: flex; flex-direction: column; gap: 14px; }
+.fr-ps-phone .fr-ps-head { align-items: center; gap: 8px; text-align: center; }
+.fr-ps-title { margin: 0; font: 600 30px / 1.1 var(--font-heading); letter-spacing: -0.02em; color: var(--c-text); }
+.fr-ps-sub { margin: 0; font: 400 15px / 1.45 var(--font-body); color: var(--c-text-2); }
+.fr-ps-avatar { position: relative; display: grid; place-items: center; width: 128px; height: 128px; margin-top: 4px; border: 0; padding: 0; border-radius: 50%; cursor: pointer; background: color-mix(in srgb, var(--c-amber) 12%, var(--c-surface-2, var(--c-surface))); color: var(--c-amber); }
+.fr-ps-avatar > img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.fr-ps-ring { position: absolute; inset: -6px; border-radius: 50%; border: 2px dashed color-mix(in srgb, var(--c-amber) 55%, transparent); }
+.fr-ps-avatar:has(img) .fr-ps-ring { border-style: solid; border-color: color-mix(in srgb, var(--c-amber) 70%, transparent); box-shadow: 0 0 40px color-mix(in srgb, var(--c-amber) 25%, transparent); }
+.fr-ps-initial { font: 600 56px / 1 var(--font-heading); }
+.fr-ps-empty { font-size: 52px; color: color-mix(in srgb, var(--c-amber) 70%, var(--c-text-3)); }
+.fr-ps-badge { z-index: 1; position: absolute; right: 2px; bottom: 2px; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--c-amber); color: var(--c-bg, #0f0d16); box-shadow: 0 0 0 4px var(--c-surface); font-size: 18px; }
+.fr-ps-avatar:hover .fr-ps-ring { border-color: var(--c-amber); }
+.fr-ps-avatar:focus-visible { outline: 2px solid var(--c-amber); outline-offset: 8px; }
+.fr-ps-fields { display: flex; flex-direction: column; gap: 16px; width: 100%; }
+.fr-ps-actions { display: flex; flex-direction: column; align-items: stretch; gap: 6px; width: 100%; margin-top: 4px; }
+.fr-ps-go { justify-content: center; }
+.fr-ps-phone .fr-ps-card { padding: 28px 20px 20px; background: transparent; box-shadow: none; backdrop-filter: none; }
+.fr-ps-picbtns { display: flex; justify-content: center; gap: 8px; margin-top: -4px; }
+
+.fr-ps-col { gap: 28px; }
+.fr-ps-col .fr-ps-fields { max-width: 440px; }
+.fr-ps-avatarblock { position: relative; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.fr-side .fr-ps-avatar { width: 240px; height: 240px; }
+.fr-side .fr-ps-ring { inset: -10px; border-width: 2px; }
+.fr-side .fr-ps-empty { font-size: 96px; }
+.fr-side .fr-ps-initial { font-size: 104px; }
+.fr-side .fr-ps-badge { width: 52px; height: 52px; font-size: 24px; right: 8px; bottom: 8px; }
+.fr-ps-previewname { margin-top: 8px; font: 600 28px / 1.1 var(--font-heading); letter-spacing: -0.02em; color: var(--c-text); }
+.fr-ps-previewname[data-empty] { color: var(--c-text-3); }
+.fr-ps-sync { display: flex; align-items: flex-start; gap: 12px; max-width: 440px; padding: 14px 16px; border-radius: 14px; background: color-mix(in srgb, var(--c-violet, #8b7cf6) 8%, var(--c-surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-violet, #8b7cf6) 28%, transparent); }
+.fr-ps-sync > i { font-size: 20px; color: var(--c-violet, #8b7cf6); margin-top: 1px; flex: none; }
+.fr-ps-sync p { margin: 0; font: 400 14px / 1.45 var(--font-body); color: var(--c-text-2); }
+.fr-ps-sync strong { font-weight: 500; color: var(--c-text); }
+.fr-ps-phone .fr-ps-sync { width: 100%; box-sizing: border-box; }
+.fr-ps-error { margin: 0; font: 400 14px / 1.45 var(--font-body); color: var(--p-coral-2); }
+.fr-lang:disabled { cursor: default; opacity: 0.6; }
+.fr-ps-avatar:disabled { cursor: default; }
+:root[dir="rtl"] .fr-ps-badge { right: auto; left: 2px; }
+:root[dir="rtl"] .fr-side .fr-ps-badge { left: 8px; }

@@ -11,7 +11,7 @@ use chrono::NaiveDate;
 use serde_json::{json, Value};
 
 use crate::i18n::Lang;
-use crate::first_run::{self, dots, hello_copy, CardIn, FirstRunInput, FolderIn, NearbyIn, SourceIn, SourcesIn, Step, StoreIn, StoreState};
+use crate::first_run::{self, dots, hello_copy, CardIn, FirstRunInput, FolderIn, NearbyIn, SourceIn, SourcesIn, StoreIn, StoreState};
 
 fn date(y: i32, m: u32, d: u32) -> NaiveDate {
     NaiveDate::from_ymd_opt(y, m, d).unwrap()
@@ -293,10 +293,11 @@ fn source_scenes() -> Vec<(&'static str, SourcesIn)> {
 }
 
 fn shared(lang: Lang) -> Value {
-    let routes = [Step::Hello, Step::Stores, Step::Sources, Step::Evenings, Step::Lighting, Step::Reveal, Step::FirstThree, Step::StartsTonight];
     json!({
         "hello": hello_copy(lang),
-        "dots": routes.iter().map(|s| json!({ "step": s, "dots": dots(*s), "label": first_run::step_label(lang, *s) })).collect::<Vec<_>>(),
+        "profile": first_run::profile_copy(lang),
+        "device_languages": first_run::device_languages(),
+        "dots": first_run::SCREENS.iter().map(|s| json!({ "step": s, "dots": dots(*s), "label": first_run::step_label(lang, *s) })).collect::<Vec<_>>(),
         "landing_toast": first_run::LANDING_TOAST,
     })
 }

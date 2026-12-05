@@ -2,6 +2,7 @@ import "../../styles/firstrun.css";
 import "../../styles/firstrun-b.css";
 import "../../styles/firstrun-c.css";
 import "../../styles/firstrun-d.css";
+import "../../styles/firstrun-e.css";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { usePrompts } from "../../pad/usePrompts";
 import { LAYER_RANK } from "../../pad/promptRegistry";
@@ -16,6 +17,7 @@ import { Hello } from "./Hello";
 import { Lighting } from "./Lighting";
 import { NoStores } from "./NoStores";
 import { PhoneRecording } from "./PhoneRecording";
+import { Profile } from "./Profile";
 import { Reveal } from "./Reveal";
 import { LampContext, type LampState } from "./lampContext";
 import { ScreenActionsContext, type ScreenActions, type ScreenActionsHost } from "./screenActions";
@@ -91,10 +93,11 @@ export function FirstRun({ onDone }: FirstRunProps) {
 
   const back = step && !first ? () => f.go(-1) : null;
   const forward = step === "hello" || step === "stores" || step === "evenings" || step === "reveal" || (step === "lighting" && f.view?.lighting?.can_see) ? () => f.go(1) : null;
-  usePrompts("firstrun", firstRunPrompts(step, { back: !!back, next: !!forward }), shell.topLayer ? 0 : LAYER_RANK);
-  const latest = useRef({ back, forward });
+  const onProfile = step === "profile";
+  usePrompts("firstrun", firstRunPrompts(step, { back: !!back, next: !!forward || onProfile }), shell.topLayer ? 0 : LAYER_RANK);
+  const latest = useRef({ back, forward, onProfile });
   useEffect(() => {
-    latest.current = { back, forward };
+    latest.current = { back, forward, onProfile };
   });
   const { setController } = shell.firstRun;
   useEffect(() => {
@@ -102,7 +105,7 @@ export function FirstRun({ onDone }: FirstRunProps) {
       if (document.querySelector(".dialog-backdrop")) return;
       const now = latest.current;
       if (action === "back") now.back?.();
-      else if (action === "next") now.forward?.();
+      else if (action === "next") (now.onProfile ? screenRef.current?.primary : now.forward)?.();
       else if (action === "skip") screenRef.current?.skip?.();
       else if (action === "primary") (screenRef.current?.primary ?? now.forward)?.();
       else screenRef.current?.swap?.(document.activeElement);
@@ -118,6 +121,7 @@ export function FirstRun({ onDone }: FirstRunProps) {
       {f.loadError && !view && <LoadFailed message={f.loadError} onRetry={f.retry} onSkip={() => void f.skip()} />}
       {copy && step === "hello" && !recording && <Hello copy={copy} onNext={() => (phone ? setRecording(true) : f.go(1))} phone={phone} onPair={() => setPairing(true)} />}
       {copy && step === "hello" && recording && <PhoneRecording copy={copy} onDone={() => f.go(1)} />}
+      {copy && step === "profile" && <Profile copy={copy} phone={phone} onNext={() => f.go(1)} />}
       {pairing && <PairFlow onClose={() => setPairing(false)} onPaired={() => void f.skip()} />}
       {copy && view && step === "stores" && <Stores copy={copy} view={view} hidden={f.hidden} onHide={f.hide} onBack={() => f.go(-1)} onNext={() => f.go(1)} onConnected={f.connected} onChanged={f.reload} />}
       {copy && view && step === "evenings" && f.evenings && (

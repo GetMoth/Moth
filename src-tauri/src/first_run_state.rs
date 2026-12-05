@@ -6,7 +6,7 @@ use anyhow::Result;
 use rusqlite::{params, Connection, OptionalExtension};
 use serde::Serialize;
 
-pub const MAX_STEP: u8 = 7;
+pub const MAX_STEP: u8 = 8;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Row {
@@ -16,7 +16,7 @@ pub struct Row {
     pub finished_at: Option<String>,
 }
 
-/// What the page needs to resume: the `FirstRunStep` ordinal (hello 0 ... starts-tonight 7), the
+/// What the page needs to resume: the `FirstRunStep` ordinal (hello 0 ... starts-tonight 7, profile 8), the
 /// whether the evenings default has been written.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[cfg_attr(test, derive(ts_rs::TS), ts(export))]
@@ -87,7 +87,7 @@ pub fn start_replay(conn: &Connection, uuid: &str, now: &str) -> Result<()> {
 }
 
 pub fn mark_finished(conn: &Connection, uuid: &str, now: &str) -> Result<()> {
-    let mut row = load(conn, uuid)?.unwrap_or(Row { step: MAX_STEP, hours_set: true, started_at: now.to_string(), finished_at: None });
+    let mut row = load(conn, uuid)?.unwrap_or(Row { step: moth_core::first_run::Step::StartsTonight.ordinal(), hours_set: true, started_at: now.to_string(), finished_at: None });
     row.finished_at = Some(now.to_string());
     save(conn, uuid, &row)
 }

@@ -4,6 +4,6 @@ import type { FirstRunStep } from "./FirstRunStep";
 
 export type FirstRunStepDots = { step: FirstRunStep, dots: Array<FirstRunDot>, 
 /**
- * "Step 3 of 6", beside the dots.
+ * "Step 3 of 7", beside the dots.
  */
 label: string, };

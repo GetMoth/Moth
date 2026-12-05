@@ -2986,5 +2986,17 @@
   "Reading {}": "Luetaan: {}",
   "Achievements {} of {}": "Saavutukset {} / {}",
   "Rarity {} of {}": "Harvinaisuus {} / {}",
-  "Art {} of {}": "Kuvat {} / {}"
+  "Art {} of {}": "Kuvat {} / {}",
+  "Set up your profile": "Luo profiilisi",
+  "Only on this computer. You can change it later in Settings.": "Vain tällä tietokoneella. Voit muuttaa sitä myöhemmin asetuksista.",
+  "Only on this phone. You can change it later in Settings.": "Vain tässä puhelimessa. Voit muuttaa sitä myöhemmin asetuksista.",
+  "Nickname": "Lempinimi",
+  "e.g. NightOwl": "esim. NightOwl",
+  "Your nickname": "Lempinimesi",
+  "Choose picture": "Valitse kuva",
+  "Change picture": "Vaihda kuva",
+  "Already use Moth on another device?": "Käytätkö jo Mothia toisella laitteella?",
+  "Skip this. Your nickname and picture come over when you sync this device with it.": "Ohita tämä. Lempinimesi ja kuvasi tulevat mukana, kun synkronoit tämän laitteen sen kanssa.",
+  "Your device is set to English.": "Laitteesi kieli on suomi.",
+  "Use English": "Käytä suomea"
 }

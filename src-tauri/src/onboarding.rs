@@ -70,7 +70,6 @@ pub fn replay(conn: &mut Connection, draft: &FirstRunDraft) -> Result<()> {
 const PICKS_MAX: usize = first_run::picks::PICKS_MAX;
 const HOURS_RANGE: std::ops::RangeInclusive<u32> = moth_core::onboarding::GOAL_MIN..=moth_core::onboarding::GOAL_MAX;
 const WEEK_STARTS: [&str; 2] = ["monday", "sunday"];
-const EVENINGS_STEP: u8 = 3;
 const FIRST_THREE_STEP: u8 = 6;
 const FIRST_RUN_STORES: [Store; 5] = [Store::Steam, Store::Gog, Store::Epic, Store::Xbox, Store::Itch];
 
@@ -396,7 +395,7 @@ pub fn set_step(conn: &mut Connection, draft: &FirstRunDraft, data_dir: &Path, s
     let user = repo::current_user(conn).map_err(|e| e.to_string())?;
     crate::db::write_msg(conn, |conn| {
         let mut row = first_run_state::set_step(conn, &user, step, &now_text()).map_err(|e| e.to_string())?;
-        let default_due = !row.hours_set && step >= EVENINGS_STEP;
+        let default_due = !row.hours_set && first_run::Step::from_ordinal(step).is_some_and(|s| s.rank() >= first_run::Step::Evenings.rank());
         if hours.is_some() || week_start.is_some() || default_due {
             let mut prefs = repo::load_prefs(conn, &user).map_err(|e| e.to_string())?;
             if let Some(h) = hours {
@@ -535,7 +534,7 @@ pub fn get_first_run_step(state: State<AppState>) -> IpcResult<FirstRunResume> {
     Ok(FirstRunResume::from(first_run_state::load(&conn, &user).map_err(|e| e.to_string())?.as_ref()))
 }
 
-/// `step` is the `FirstRunStep` ordinal (hello 0 to starts_tonight 7). `hours_per_week` and
+/// `step` is the `FirstRunStep` ordinal (hello 0 to starts_tonight 7, profile 8). `hours_per_week` and
 /// `week_start` are sent when Evenings is confirmed.
 #[tauri::command]
 pub async fn set_first_run_step(app: tauri::AppHandle, step: u8, hours_per_week: Option<u32>, week_start: Option<String>) -> IpcResult<FirstRunResume> {

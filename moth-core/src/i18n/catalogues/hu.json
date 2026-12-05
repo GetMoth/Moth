@@ -2989,5 +2989,17 @@
   "Reading {}": "Beolvasás: {}",
   "Achievements {} of {}": "Trófeák {} / {}",
   "Rarity {} of {}": "Ritkaság {} / {}",
-  "Art {} of {}": "Képek {} / {}"
+  "Art {} of {}": "Képek {} / {}",
+  "Set up your profile": "Állítsd be a profilodat",
+  "Only on this computer. You can change it later in Settings.": "Csak ezen a számítógépen. Később a Beállításokban módosíthatod.",
+  "Only on this phone. You can change it later in Settings.": "Csak ezen a telefonon. Később a Beállításokban módosíthatod.",
+  "Nickname": "Becenév",
+  "e.g. NightOwl": "pl. NightOwl",
+  "Your nickname": "A beceneved",
+  "Choose picture": "Kép választása",
+  "Change picture": "Kép cseréje",
+  "Already use Moth on another device?": "Már használod a Mothot egy másik eszközön?",
+  "Skip this. Your nickname and picture come over when you sync this device with it.": "Hagyd ki ezt. A beceneved és a képed átjön, amikor szinkronizálod ezt az eszközt vele.",
+  "Your device is set to English.": "Az eszközöd magyar nyelvre van állítva.",
+  "Use English": "Magyar használata"
 }

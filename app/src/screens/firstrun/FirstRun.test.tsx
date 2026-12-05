@@ -62,25 +62,31 @@ describe("first run: Hello", () => {
     const { dialog } = await open();
     expect(dialog.textContent).not.toContain("!");
     await user.click(within(dialog).getByRole("button", { name: /Import my games/ }));
+    await within(dialog).findByRole("heading", { name: "Set up your profile" });
+    expect(dialog.textContent).not.toContain("!");
+    await user.click(within(dialog).getByRole("button", { name: "Skip for now" }));
     await within(dialog).findByRole("heading", { name: "Where do you play?" });
     expect(dialog.textContent).not.toContain("!");
   });
 });
 
 describe("first run: router", () => {
-  it("walks Hello, Stores and Evenings; every screen is recorded", async () => {
+  it("walks Hello, Profile, Stores and Evenings; every screen is recorded", async () => {
     const user = userEvent.setup();
     const set = vi.fn((step: number) => Promise.resolve({ step, hours_set: false, finished: false }));
     const { dialog } = await open({ setFirstRunStep: set });
     await user.click(within(dialog).getByRole("button", { name: /Import my games/ }));
+    expect(await within(dialog).findByRole("heading", { name: "Set up your profile" })).toBeInTheDocument();
+    expect(dialog.querySelector(".fr-step-of")).toHaveTextContent("Step 2 of 7");
+    await user.click(within(dialog).getByRole("button", { name: /^Continue/ }));
     expect(await within(dialog).findByRole("heading", { name: "Where do you play?" })).toBeInTheDocument();
-    expect(dialog.querySelectorAll(".fr-dots span")).toHaveLength(6);
-    expect(dialog.querySelectorAll('.fr-dots span[data-dot="current"], .fr-dots span[data-dot="done"]')).toHaveLength(2);
+    expect(dialog.querySelectorAll(".fr-dots span")).toHaveLength(7);
+    expect(dialog.querySelectorAll('.fr-dots span[data-dot="current"], .fr-dots span[data-dot="done"]')).toHaveLength(3);
     expect(within(dialog).getByRole("button", { name: "Show a code" })).toBeInTheDocument();
     expect(within(dialog).getByText("Prices")).toBeInTheDocument();
     await user.click(within(dialog).getByRole("button", { name: /^Continue/ }));
     expect(await within(dialog).findByRole("heading", { name: "Hours a week" })).toBeInTheDocument();
-    expect(set.mock.calls.map((c) => c[0])).toEqual([0, 1, 3]);
+    expect(set.mock.calls.map((c) => c[0])).toEqual([0, 8, 1, 3]);
   });
 
   it("resumes from the stored step and Back and Escape go to the screen before", async () => {
@@ -102,6 +108,16 @@ describe("first run: router", () => {
     };
     const { dialog } = await open({ getFirstRunView: withoutLighting, getFirstRunStep: () => Promise.resolve({ step: 4, hours_set: true, finished: false }) });
     await waitFor(() => expect(dialog.dataset["step"]).toBe("reveal"));
+  });
+
+  it("a stored step 8 resumes on Profile, and Back from Stores returns to it", async () => {
+    const user = userEvent.setup();
+    const { dialog } = await open({ getFirstRunStep: () => Promise.resolve({ step: 8, hours_set: false, finished: false }) });
+    expect(await within(dialog).findByRole("heading", { name: "Set up your profile" })).toBeInTheDocument();
+    await user.click(within(dialog).getByRole("button", { name: "Skip for now" }));
+    await within(dialog).findByRole("heading", { name: "Where do you play?" });
+    await user.click(within(dialog).getByRole("button", { name: "Back" }));
+    expect(await within(dialog).findByRole("heading", { name: "Set up your profile" })).toBeInTheDocument();
   });
 
   it("a stored step 2 from the old Sources screen resumes on Stores", async () => {

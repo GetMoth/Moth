@@ -3336,5 +3336,17 @@
   "Reading {}": "Wczytywanie: {}",
   "Achievements {} of {}": "Osiągnięcia {} z {}",
   "Rarity {} of {}": "Rzadkość {} z {}",
-  "Art {} of {}": "Grafiki {} z {}"
+  "Art {} of {}": "Grafiki {} z {}",
+  "Set up your profile": "Skonfiguruj profil",
+  "Only on this computer. You can change it later in Settings.": "Tylko na tym komputerze. Możesz to później zmienić w Ustawieniach.",
+  "Only on this phone. You can change it later in Settings.": "Tylko na tym telefonie. Możesz to później zmienić w Ustawieniach.",
+  "Nickname": "Pseudonim",
+  "e.g. NightOwl": "np. NightOwl",
+  "Your nickname": "Twój pseudonim",
+  "Choose picture": "Wybierz obraz",
+  "Change picture": "Zmień obraz",
+  "Already use Moth on another device?": "Używasz już Moth na innym urządzeniu?",
+  "Skip this. Your nickname and picture come over when you sync this device with it.": "Pomiń to. Twój pseudonim i obraz pojawią się, gdy zsynchronizujesz z nim to urządzenie.",
+  "Your device is set to English.": "Twoje urządzenie ma ustawiony język polski.",
+  "Use English": "Użyj polskiego"
 }

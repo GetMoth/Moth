@@ -2909,5 +2909,17 @@
   "Reading {}": "正在读取 {}",
   "Achievements {} of {}": "成就 {} / {}",
   "Rarity {} of {}": "稀有度 {} / {}",
-  "Art {} of {}": "图片 {} / {}"
+  "Art {} of {}": "图片 {} / {}",
+  "Set up your profile": "设置你的个人资料",
+  "Only on this computer. You can change it later in Settings.": "仅保存在这台电脑上。之后可以在设置中更改。",
+  "Only on this phone. You can change it later in Settings.": "仅保存在这部手机上。之后可以在设置中更改。",
+  "Nickname": "昵称",
+  "e.g. NightOwl": "例如 NightOwl",
+  "Your nickname": "你的昵称",
+  "Choose picture": "选择图片",
+  "Change picture": "更换图片",
+  "Already use Moth on another device?": "已经在其他设备上使用 Moth？",
+  "Skip this. Your nickname and picture come over when you sync this device with it.": "跳过这一步即可。与那台设备同步后，你的昵称和图片会一起过来。",
+  "Your device is set to English.": "你的设备语言是简体中文。",
+  "Use English": "使用简体中文"
 }

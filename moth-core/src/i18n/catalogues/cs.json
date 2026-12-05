@@ -3262,5 +3262,17 @@
   "Reading {}": "Načítám {}",
   "Achievements {} of {}": "Úspěchy {} z {}",
   "Rarity {} of {}": "Vzácnost {} z {}",
-  "Art {} of {}": "Obrázky {} z {}"
+  "Art {} of {}": "Obrázky {} z {}",
+  "Set up your profile": "Nastav si profil",
+  "Only on this computer. You can change it later in Settings.": "Jen na tomto počítači. Později to můžeš změnit v Nastavení.",
+  "Only on this phone. You can change it later in Settings.": "Jen v tomto telefonu. Později to můžeš změnit v Nastavení.",
+  "Nickname": "Přezdívka",
+  "e.g. NightOwl": "např. NightOwl",
+  "Your nickname": "Tvoje přezdívka",
+  "Choose picture": "Vybrat obrázek",
+  "Change picture": "Změnit obrázek",
+  "Already use Moth on another device?": "Už používáš Moth na jiném zařízení?",
+  "Skip this. Your nickname and picture come over when you sync this device with it.": "Tohle přeskoč. Přezdívka a obrázek se přenesou, až toto zařízení s ním synchronizuješ.",
+  "Your device is set to English.": "Tvoje zařízení je nastavené na češtinu.",
+  "Use English": "Použít češtinu"
 }

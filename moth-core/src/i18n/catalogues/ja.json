@@ -2098,5 +2098,17 @@
   "Reading {}": "{} を読み込み中",
   "Achievements {} of {}": "実績 {} / {}",
   "Rarity {} of {}": "レア度 {} / {}",
-  "Art {} of {}": "画像 {} / {}"
+  "Art {} of {}": "画像 {} / {}",
+  "Set up your profile": "プロフィールを設定",
+  "Only on this computer. You can change it later in Settings.": "このコンピューターだけに保存されます。あとから設定で変更できます。",
+  "Only on this phone. You can change it later in Settings.": "このスマートフォンだけに保存されます。あとから設定で変更できます。",
+  "Nickname": "ニックネーム",
+  "e.g. NightOwl": "例: NightOwl",
+  "Your nickname": "あなたのニックネーム",
+  "Choose picture": "画像を選ぶ",
+  "Change picture": "画像を変更",
+  "Already use Moth on another device?": "ほかのデバイスで Moth を使っていますか？",
+  "Skip this. Your nickname and picture come over when you sync this device with it.": "ここはスキップしてかまいません。そのデバイスとこのデバイスを同期すると、ニックネームと画像が引き継がれます。",
+  "Your device is set to English.": "お使いのデバイスは日本語に設定されています。",
+  "Use English": "日本語を使う"
 }

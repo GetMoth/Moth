@@ -3199,5 +3199,17 @@
   "Reading {}": "Nolasām: {}",
   "Achievements {} of {}": "Sasniegumi {} no {}",
   "Rarity {} of {}": "Retums {} no {}",
-  "Art {} of {}": "Attēli {} no {}"
+  "Art {} of {}": "Attēli {} no {}",
+  "Set up your profile": "Iestati savu profilu",
+  "Only on this computer. You can change it later in Settings.": "Tikai šajā datorā. Vēlāk to vari mainīt iestatījumos.",
+  "Only on this phone. You can change it later in Settings.": "Tikai šajā tālrunī. Vēlāk to vari mainīt iestatījumos.",
+  "Nickname": "Segvārds",
+  "e.g. NightOwl": "piem., NightOwl",
+  "Your nickname": "Tavs segvārds",
+  "Choose picture": "Izvēlēties attēlu",
+  "Change picture": "Mainīt attēlu",
+  "Already use Moth on another device?": "Jau lieto Moth citā ierīcē?",
+  "Skip this. Your nickname and picture come over when you sync this device with it.": "Izlaid šo. Tavs segvārds un attēls pienāks, kad sinhronizēsi šo ierīci ar to.",
+  "Your device is set to English.": "Tava ierīce ir iestatīta latviešu valodā.",
+  "Use English": "Lietot latviešu valodu"
 }

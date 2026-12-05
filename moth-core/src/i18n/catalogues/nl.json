@@ -2989,5 +2989,17 @@
   "Reading {}": "{} wordt gelezen",
   "Achievements {} of {}": "Prestaties {} van {}",
   "Rarity {} of {}": "Zeldzaamheid {} van {}",
-  "Art {} of {}": "Afbeeldingen {} van {}"
+  "Art {} of {}": "Afbeeldingen {} van {}",
+  "Set up your profile": "Stel je profiel in",
+  "Only on this computer. You can change it later in Settings.": "Alleen op deze computer. Je kunt het later wijzigen in Instellingen.",
+  "Only on this phone. You can change it later in Settings.": "Alleen op deze telefoon. Je kunt het later wijzigen in Instellingen.",
+  "Nickname": "Bijnaam",
+  "e.g. NightOwl": "bijv. NightOwl",
+  "Your nickname": "Je bijnaam",
+  "Choose picture": "Kies afbeelding",
+  "Change picture": "Wijzig afbeelding",
+  "Already use Moth on another device?": "Gebruik je Moth al op een ander apparaat?",
+  "Skip this. Your nickname and picture come over when you sync this device with it.": "Sla dit over. Je bijnaam en afbeelding komen mee wanneer je dit apparaat ermee synchroniseert.",
+  "Your device is set to English.": "Je apparaat staat op Nederlands.",
+  "Use English": "Nederlands gebruiken"
 }

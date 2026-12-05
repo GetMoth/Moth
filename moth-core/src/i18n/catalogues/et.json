@@ -2989,5 +2989,17 @@
   "Reading {}": "Loen: {}",
   "Achievements {} of {}": "Saavutused {} / {}",
   "Rarity {} of {}": "Haruldus {} / {}",
-  "Art {} of {}": "Pildid {} / {}"
+  "Art {} of {}": "Pildid {} / {}",
+  "Set up your profile": "Seadista oma profiil",
+  "Only on this computer. You can change it later in Settings.": "Ainult selles arvutis. Saad seda hiljem seadetes muuta.",
+  "Only on this phone. You can change it later in Settings.": "Ainult selles telefonis. Saad seda hiljem seadetes muuta.",
+  "Nickname": "Hüüdnimi",
+  "e.g. NightOwl": "nt NightOwl",
+  "Your nickname": "Sinu hüüdnimi",
+  "Choose picture": "Vali pilt",
+  "Change picture": "Muuda pilti",
+  "Already use Moth on another device?": "Kasutad Mothi juba mõnes teises seadmes?",
+  "Skip this. Your nickname and picture come over when you sync this device with it.": "Jäta see vahele. Hüüdnimi ja pilt tulevad üle, kui sünkroonid selle seadme sellega.",
+  "Your device is set to English.": "Sinu seade on seatud eesti keelele.",
+  "Use English": "Kasuta eesti keelt"
 }

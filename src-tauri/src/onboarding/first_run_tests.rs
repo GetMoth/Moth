@@ -227,6 +227,24 @@ fn the_resume_step_round_trips_and_evenings_writes_the_default_once() {
 }
 
 #[test]
+fn the_profile_step_is_ordinal_eight_resumes_there_and_writes_no_hours() {
+    let t = Tree::new();
+    let mut conn = t.conn();
+    let draft = FirstRunDraft::default();
+    let profile = Step::Profile.ordinal();
+    assert_eq!(profile, 8);
+    let r = set_step(&mut conn, &draft, &t.data(), profile, None, None).unwrap();
+    assert_eq!((r.step, r.hours_set), (8, false), "Profile comes before Evenings, so the default hours wait");
+    assert_eq!(prefs(&conn).hours_per_week, 4.0);
+    let stored = first_run_state::load(&conn, &user(&conn)).unwrap().unwrap();
+    assert_eq!(stored.step, 8, "a reload after a language change comes back to Profile");
+    for old in 0..=7u8 {
+        set_step(&mut conn, &draft, &t.data(), old, None, None).unwrap();
+        assert_eq!(first_run_state::load(&conn, &user(&conn)).unwrap().unwrap().step, old, "saved ordinal {old} keeps its screen");
+    }
+}
+
+#[test]
 fn a_run_under_way_stays_due_after_its_library_fills_up() {
     let t = Tree::new();
     let mut conn = t.conn();

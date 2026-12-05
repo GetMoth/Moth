@@ -3068,5 +3068,17 @@
   "Reading {}": "קוראים את {}",
   "Achievements {} of {}": "הישגים {} מתוך {}",
   "Rarity {} of {}": "נדירות {} מתוך {}",
-  "Art {} of {}": "תמונות {} מתוך {}"
+  "Art {} of {}": "תמונות {} מתוך {}",
+  "Set up your profile": "הגדרת הפרופיל שלך",
+  "Only on this computer. You can change it later in Settings.": "רק במחשב הזה. אפשר לשנות את זה אחר כך בהגדרות.",
+  "Only on this phone. You can change it later in Settings.": "רק בטלפון הזה. אפשר לשנות את זה אחר כך בהגדרות.",
+  "Nickname": "כינוי",
+  "e.g. NightOwl": "למשל NightOwl",
+  "Your nickname": "הכינוי שלך",
+  "Choose picture": "בחירת תמונה",
+  "Change picture": "החלפת תמונה",
+  "Already use Moth on another device?": "כבר משתמשים ב-Moth במכשיר אחר?",
+  "Skip this. Your nickname and picture come over when you sync this device with it.": "אפשר לדלג על זה. הכינוי והתמונה יעברו כשמסנכרנים את המכשיר הזה איתו.",
+  "Your device is set to English.": "המכשיר שלך מוגדר לעברית.",
+  "Use English": "שימוש בעברית"
 }

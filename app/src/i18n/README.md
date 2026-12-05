@@ -23,6 +23,8 @@ Most words on screen come from Rust views. Some are written in the components: b
 - No "check" word where the English has none (review C1, 2026-12-05). A translation follows the English verb: "see", "ask", "test", "look into", "make sure", never a check/verify/inspect word (ja 確認/チェック, ko 확인/체크/점검, zh 检查/确认, de prüfen, fr vérifier, he בדיקה, ...). Japanese "Moth can see" is 把握, "asks" is たずねる; ticking a box is 印を付ける in Japanese and 표시 in Korean. Kept on purpose: a confirm button or "type DELETE to confirm" (確認, 확인, 确认), "controller", "Parental Controls", "two-step" authenticator terms, the Polish TV test card term "Obraz kontrolny", and words that only contain the letters (French échec, Finnish viikolla).
 - A `{}` filled with a setting name ("{} turned on.") gets a phrasing that needs no agreement with it: the names are singular, plural and verb phrases. es/fr/it/pt/he agree with "option" instead ("Option activée : {}."), sv says "{} är på.". Arabic says "update" (the app) with ترقية/رقِّ and "refresh" (stores and data) with تحديث; sync is مزامنة.
 
+- Two Rust keys are not translations of their English: "Your device is set to English." and "Use English" name the catalogue's own language ("Dein Gerät ist auf Deutsch eingestellt.", "Deutsch verwenden"). First run's Profile step shows them in the device's language when it differs from Moth's (`first_run::device_languages`).
+
 ## Checking layouts
 
 In `npm run dev`:

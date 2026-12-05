@@ -3558,5 +3558,17 @@
   "Reading {}": "جارٍ قراءة {}",
   "Achievements {} of {}": "الإنجازات {} من {}",
   "Rarity {} of {}": "الندرة {} من {}",
-  "Art {} of {}": "الأغلفة {} من {}"
+  "Art {} of {}": "الأغلفة {} من {}",
+  "Set up your profile": "أعدّ ملفك الشخصي",
+  "Only on this computer. You can change it later in Settings.": "على هذا الحاسوب فقط. يمكنك تغييره لاحقًا من الإعدادات.",
+  "Only on this phone. You can change it later in Settings.": "على هذا الهاتف فقط. يمكنك تغييره لاحقًا من الإعدادات.",
+  "Nickname": "الاسم المستعار",
+  "e.g. NightOwl": "مثلًا NightOwl",
+  "Your nickname": "اسمك المستعار",
+  "Choose picture": "اختر صورة",
+  "Change picture": "غيّر الصورة",
+  "Already use Moth on another device?": "هل تستخدم Moth على جهاز آخر؟",
+  "Skip this. Your nickname and picture come over when you sync this device with it.": "تخطَّ هذه الخطوة. يصل اسمك المستعار وصورتك عندما تزامن هذا الجهاز معه.",
+  "Your device is set to English.": "جهازك مضبوط على العربية.",
+  "Use English": "استخدم العربية"
 }

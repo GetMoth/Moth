@@ -3057,5 +3057,17 @@
   "Reading {}": "Leyendo {}",
   "Achievements {} of {}": "Logros {} de {}",
   "Rarity {} of {}": "Rareza {} de {}",
-  "Art {} of {}": "Imágenes {} de {}"
+  "Art {} of {}": "Imágenes {} de {}",
+  "Set up your profile": "Configura tu perfil",
+  "Only on this computer. You can change it later in Settings.": "Solo en este ordenador. Puedes cambiarlo luego en Ajustes.",
+  "Only on this phone. You can change it later in Settings.": "Solo en este teléfono. Puedes cambiarlo luego en Ajustes.",
+  "Nickname": "Apodo",
+  "e.g. NightOwl": "p. ej., NightOwl",
+  "Your nickname": "Tu apodo",
+  "Choose picture": "Elegir imagen",
+  "Change picture": "Cambiar imagen",
+  "Already use Moth on another device?": "¿Ya usas Moth en otro dispositivo?",
+  "Skip this. Your nickname and picture come over when you sync this device with it.": "Omite esto. Tu apodo y tu imagen llegan cuando sincronizas este dispositivo con él.",
+  "Your device is set to English.": "Tu dispositivo está en español.",
+  "Use English": "Usar español"
 }

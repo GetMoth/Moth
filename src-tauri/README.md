@@ -3364,6 +3364,9 @@ picture and an edit on either side travels.
   its synced copy. A value another device already recorded is written here only where this device
   has none; a name, handle or picture held on both sides is kept and recorded now (so the later of
   the two devices to update decides) and neither profile is wiped.
+- **First-run seeds.** `set_display_name`, `choose_avatar` and `clear_avatar` take `first_run`; with it the row is
+  recorded as a seed (see First run, Profile). Tests: `profile::a_profile_set_on_first_run_*`,
+  `a_settings_edit_after_first_run_is_an_ordinary_edit_*`.
 - **Limits.** A picture that arrives from another device replaces the 256 original with the 128 copy
   (shown scaled). Names filled from Steam's persona (`fetch_profile`, only when no name is set) are
   recorded like an edit on the next pass. Tests: `device_sync::adversarial_tests::profile`.
@@ -3627,8 +3630,9 @@ preview that shows it on this device only. It does sync to paired devices, throu
 
 The step list depends on the case, so a reload while the import runs can take the current step away
 (Starts tonight when games arrive, Lighting when the import ends empty). The page then moves to the
-first step at or after its ordinal, else the last one (`resumeStep`), and Back/Continue find their
-neighbour by ordinal, not by position in the list. A step whose part of the view is missing shows a
+first step at or after its place in the flow, else the last one (`resumeStep`), and Back/Continue find their
+neighbour by flow place (`Step::rank`, `FLOW` in `steps.ts`), not by position in the list or by stored ordinal:
+Profile's ordinal is 8 but it comes second. A step whose part of the view is missing shows a
 "Loading…" card with Continue (Finish on the last step) instead of a blank dialog. A finish whose
 first pick failed to start puts the reason (`play_error`, or the `PlayResult`'s `problem`) after the
 landing toast, which keeps its Undo.
@@ -3678,7 +3682,7 @@ never reach `dist`.
 - **Stores and Sources steps** (v22 D1, `first_run/sources.rs`): screen 1 has Steam, Epic and GOG tiles, screen 2 has itch.io, Xbox, PlayStation and Nintendo plus the pairing card and the folder and nearby-device suggestions (`shared_folder.rs`; `onboarding::NearbyProvider` is `pair_discovery::LanNearby` since D2; `NoNearby` remains for callers that must not touch the network). Each tile carries a `ConnectorLine` from the shared connector state machine. The Steam and Name steps are gone.
 - **Due**: `is_due(done, games, sessions)` is false for any library that has games or sessions,
   whatever the flag says.
-- **Steps**: seven screens under six dots (Hello, Stores, Evenings, Lighting, Reveal, First three, Starts tonight); with no stores, Lighting, Reveal and First three give way to `StartsTonight`. "Where do you play?" (`Stores`) holds every store, the consoles, the pairing card and the optional price key on one screen (2026-12-02, Nenad: one page instead of "Where do you play?" plus "Anywhere else?"). `Step::Sources` stays in the enum only so a saved ordinal 2 resumes on Stores; `steps()` never lists it.
+- **Steps**: eight screens under seven dots (Hello, Profile, Stores, Evenings, Lighting, Reveal, First three, Starts tonight); with no stores, Lighting, Reveal and First three give way to `StartsTonight`. "Where do you play?" (`Stores`) holds every store, the consoles, the pairing card and the optional price key on one screen (2026-12-02, Nenad: one page instead of "Where do you play?" plus "Anywhere else?"). `Step::Sources` stays in the enum only so a saved ordinal 2 resumes on Stores; `steps()` never lists it.
 
 ## Remote Play (Phase 15a, `src/remote_play.rs`, `moth-core/src/remote_play.rs`)
 
@@ -4063,20 +4067,37 @@ answers. The old onboarding commands are gone; `replay_setup` is first run's.
   sync runs. A fresh run (no resume row, or `hours_set` off) shows 8h in the model, not the stored 4h.
 - **Resume** is `first_run_state(uuid, step, hours_set, started_at, finished_at)` (an older `account` column is dropped on open, see "v20 migration" item 7; the stored step ordinal stays valid), an additive
   `CREATE TABLE IF NOT EXISTS` in `db.rs` (`ADDED_TABLES`), so an old database gets it on its next open.
-  `step` is the `FirstRunStep` ordinal (hello 0, steam 1, name 2, stores 3, evenings 4, lighting 5,
-  reveal 6, first_three 7, starts_tonight 8); the page calls `set_first_run_step` on every screen it
-  enters. Reaching Evenings (step 4 or later) with `hours_set` off writes the 8h default once; sending
+  `step` is the `FirstRunStep` ordinal (`Step::BY_ORDINAL`: hello 0, stores 1, sources 2, evenings 3,
+  lighting 4, reveal 5, first_three 6, starts_tonight 7, profile 8); the page calls `set_first_run_step`
+  on every screen it enters. Profile was added on 2026-12-05 as ordinal 8 rather than 1 so a run saved
+  before it resumes on the same screen (an old run past Hello never sees Profile; a new one stores 8 and
+  a reload, such as the one after a language change, comes back to it). Reaching Evenings (by flow
+  place, so Profile does not count) with `hours_set` off writes the 8h default once; sending
   `hours_per_week` and `week_start` (Evenings confirmed) writes them and sets `hours_set`.
 - **Due** is `!onboarding_done && (is_due(games, sessions) || a run is open)`. `is_due` alone is false
   for any library with games or sessions, so an upgrader whose flag is false still never sees first run;
   the open-run clause keeps first run on screen after a restart mid-run, when the import has filled the
   library. A run is open when the row exists and `finished_at` is empty. `replay_setup` clears the flag,
   opens a row at Hello with `hours_set` on (the person's hours are not reset) and touches no data.
-- **Profile** (`save_first_run_profile`): `check_profile` validates (1 to 40 characters, a valid handle,
-  a blank handle takes the suggestion). It writes `profiles.display_name` and the `account` row's
-  `handle`; no email, no password and no password
-  column. It answers `{ ok, check, undo }`; the token restores the `IdentitySnapshot`. The picture still
-  goes through `choose_avatar`.
+- **Profile** (step 2, "Set up your profile", `Profile.tsx`): no command of its own. The nickname is
+  the display name and is saved on Continue with `set_display_name` (Settings' rules: 1 to 40
+  characters, `ProfileCopy.nickname_max`); the picture uses `choose_avatar` / `clear_avatar` and takes
+  effect at once, as in Settings, Android included (the dialog plugin hands back a `content://` URI
+  that `read_picked_file` reads through the fs plugin). Both are recorded in the synced `profile` list
+  (see "Synced profile"), so the screen's sync note is true. The page passes `first_run: true`, so both
+  go in as seeds (`set_events::record_profile_seed`, the same wall-time-0 sets the first-run weekly hours
+  use): a name or picture somebody chose on a device synced later wins over them, even when the person
+  typed one on a fresh device before pairing. When a chosen value already holds the row (the person saw it
+  prefilled and changed it), the change is an ordinary edit. Edits in Settings > Profile stay ordinary
+  edits, newest wins. Skip for now calls nothing, so a device
+  that skipped holds no profile rows and cannot overwrite another device's name or picture
+  (`device_sync::adversarial_tests::profile::a_device_that_skipped_its_profile_step_...`). The language
+  button opens the Settings language list and sets `language` the same way (`set_setting`, then a
+  reload); a typed nickname waits in `sessionStorage` across that reload. When the device's language
+  is one Moth has and differs from the current one, a strip offers it in that language:
+  `FirstRunCopy.device_languages` holds one line and button per language, each catalogue naming its
+  own language under the keys "Your device is set to English." and "Use English". The default
+  stays English; nothing switches by itself.
 - **Finish** (`finish_first_run`): validates (at most 3 picks, no repeats, each exists in the library,
   hours 2 to 80, week start `monday` or `sunday`, `start_first` needs a pick), then in one transaction
   puts the picks at the front of Up next (`tonight::queue_add` per pick, anything already queued stays

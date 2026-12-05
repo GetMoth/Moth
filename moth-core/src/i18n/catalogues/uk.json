@@ -3336,5 +3336,17 @@
   "Reading {}": "Читаємо {}",
   "Achievements {} of {}": "Досягнення: {} із {}",
   "Rarity {} of {}": "Рідкісність: {} із {}",
-  "Art {} of {}": "Зображення: {} із {}"
+  "Art {} of {}": "Зображення: {} із {}",
+  "Set up your profile": "Налаштуй профіль",
+  "Only on this computer. You can change it later in Settings.": "Лише на цьому комп'ютері. Змінити можна пізніше в налаштуваннях.",
+  "Only on this phone. You can change it later in Settings.": "Лише на цьому телефоні. Змінити можна пізніше в налаштуваннях.",
+  "Nickname": "Нікнейм",
+  "e.g. NightOwl": "наприклад, NightOwl",
+  "Your nickname": "Твій нікнейм",
+  "Choose picture": "Обрати зображення",
+  "Change picture": "Змінити зображення",
+  "Already use Moth on another device?": "Уже користуєшся Moth на іншому пристрої?",
+  "Skip this. Your nickname and picture come over when you sync this device with it.": "Пропусти цей крок. Нікнейм і зображення перенесуться, коли ти синхронізуєш цей пристрій з ним.",
+  "Your device is set to English.": "Твій пристрій налаштовано українською.",
+  "Use English": "Використовувати українську"
 }

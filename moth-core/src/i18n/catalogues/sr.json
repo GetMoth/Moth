@@ -3336,5 +3336,17 @@
   "Reading {}": "Čitamo {}",
   "Achievements {} of {}": "Dostignuća {} od {}",
   "Rarity {} of {}": "Retkost {} od {}",
-  "Art {} of {}": "Slike {} od {}"
+  "Art {} of {}": "Slike {} od {}",
+  "Set up your profile": "Podesi svoj profil",
+  "Only on this computer. You can change it later in Settings.": "Samo na ovom računaru. Kasnije možeš da promeniš u Podešavanjima.",
+  "Only on this phone. You can change it later in Settings.": "Samo na ovom telefonu. Kasnije možeš da promeniš u Podešavanjima.",
+  "Nickname": "Nadimak",
+  "e.g. NightOwl": "npr. NightOwl",
+  "Your nickname": "Tvoj nadimak",
+  "Choose picture": "Izaberi sliku",
+  "Change picture": "Promeni sliku",
+  "Already use Moth on another device?": "Već koristiš Moth na drugom uređaju?",
+  "Skip this. Your nickname and picture come over when you sync this device with it.": "Preskoči ovo. Nadimak i slika stižu kada sinhronizuješ ovaj uređaj sa njim.",
+  "Your device is set to English.": "Tvoj uređaj je podešen na srpski.",
+  "Use English": "Koristi srpski"
 }

@@ -2906,5 +2906,17 @@
   "Reading {}": "Đang đọc {}",
   "Achievements {} of {}": "Thành tựu {} / {}",
   "Rarity {} of {}": "Độ hiếm {} / {}",
-  "Art {} of {}": "Ảnh {} / {}"
+  "Art {} of {}": "Ảnh {} / {}",
+  "Set up your profile": "Thiết lập hồ sơ của bạn",
+  "Only on this computer. You can change it later in Settings.": "Chỉ trên máy tính này. Bạn có thể đổi sau trong Cài đặt.",
+  "Only on this phone. You can change it later in Settings.": "Chỉ trên điện thoại này. Bạn có thể đổi sau trong Cài đặt.",
+  "Nickname": "Biệt danh",
+  "e.g. NightOwl": "vd: NightOwl",
+  "Your nickname": "Biệt danh của bạn",
+  "Choose picture": "Chọn ảnh",
+  "Change picture": "Đổi ảnh",
+  "Already use Moth on another device?": "Bạn đã dùng Moth trên thiết bị khác?",
+  "Skip this. Your nickname and picture come over when you sync this device with it.": "Hãy bỏ qua bước này. Biệt danh và ảnh của bạn sẽ được chuyển sang khi bạn đồng bộ thiết bị này với thiết bị đó.",
+  "Your device is set to English.": "Thiết bị của bạn đang dùng Tiếng Việt.",
+  "Use English": "Dùng Tiếng Việt"
 }

@@ -2989,5 +2989,17 @@
   "Reading {}": "Læser {}",
   "Achievements {} of {}": "Præstationer {} af {}",
   "Rarity {} of {}": "Sjældenhed {} af {}",
-  "Art {} of {}": "Billeder {} af {}"
+  "Art {} of {}": "Billeder {} af {}",
+  "Set up your profile": "Opret din profil",
+  "Only on this computer. You can change it later in Settings.": "Kun på denne computer. Du kan ændre det senere i Indstillinger.",
+  "Only on this phone. You can change it later in Settings.": "Kun på denne telefon. Du kan ændre det senere i Indstillinger.",
+  "Nickname": "Kaldenavn",
+  "e.g. NightOwl": "fx NightOwl",
+  "Your nickname": "Dit kaldenavn",
+  "Choose picture": "Vælg billede",
+  "Change picture": "Skift billede",
+  "Already use Moth on another device?": "Bruger du allerede Moth på en anden enhed?",
+  "Skip this. Your nickname and picture come over when you sync this device with it.": "Spring dette over. Dit kaldenavn og billede kommer med, når du synkroniserer denne enhed med den.",
+  "Your device is set to English.": "Din enhed er sat til dansk.",
+  "Use English": "Brug dansk"
 }
