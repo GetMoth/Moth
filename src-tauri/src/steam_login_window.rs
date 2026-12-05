@@ -8,7 +8,7 @@
 //! window and Steam is never asked to confirm a sign-in. `steam_connect_profile` reads the public profile and signs in to
 //! nothing; it follows `STEAM_PROFILE_SHIPPED`.
 
-use crate::ipc::IpcResult;
+use crate::ipc::{IpcError, IpcResult};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{mpsc, Arc, Mutex};
 use std::time::Duration;
@@ -95,7 +95,7 @@ pub(crate) fn verify(endpoint: &str, assertion: &Assertion) -> Result<String, St
         .redirect(reqwest::redirect::Policy::none())
         .user_agent(crate::fetch::USER_AGENT)
         .build()
-        .map_err(|_| "Could not start the check.".to_string())?;
+        .map_err(|_| moth_core::ipc_error::NO_CONNECTION.to_string())?;
     let resp = client.post(endpoint).form(&verification_form(assertion)).send().map_err(|_| "Could not reach Steam to confirm the sign-in.".to_string())?;
     if !resp.status().is_success() {
         return Err("Steam would not confirm the sign-in.".to_string());
@@ -134,14 +134,15 @@ async fn confirm(app: &AppHandle, session: &Session, assertion: Assertion) -> St
     if let Err(e) = app.state::<Wiping>().check() {
         return StoreConnected::failed(STORE, e);
     }
+    let lang = app_lang(app);
     let checked = tauri::async_runtime::spawn_blocking(move || verify_if_shipped(ENDPOINT, &assertion)).await;
     let id = match checked {
         Ok(Ok(id)) => id,
         Ok(Err(e)) => {
             session.note("verification refused");
-            return StoreConnected::failed(STORE, e);
+            return StoreConnected::failed(STORE, moth_core::i18n::tr(lang, &e));
         }
-        Err(_) => return StoreConnected::failed(STORE, "The check was interrupted."),
+        Err(_) => return StoreConnected::failed(STORE, moth_core::i18n::tr(lang, moth_core::ipc_error::INTERRUPTED)),
     };
     let community = moth_core::steam_public::COMMUNITY.to_string();
     let lookup = id.clone();
@@ -262,11 +263,11 @@ fn start_if_shipped(lang: Lang, open: impl FnOnce() -> Result<(), String>) -> Re
 }
 
 /// `steam_connect_profile`: the profile lookup, refused without a request while the profile route is off.
-fn resolve_if_shipped(lang: Lang, community: &str, input: &str) -> Result<moth_core::steam_public::ProfileFacts, String> {
+fn resolve_if_shipped(lang: Lang, community: &str, input: &str) -> Result<moth_core::steam_public::ProfileFacts, IpcError> {
     if !STEAM_PROFILE_SHIPPED {
-        return Err(moth_core::connect_copy::steam_key_intro(lang));
+        return Err(moth_core::connect_copy::steam_key_intro(lang).into());
     }
-    crate::steam_public_fetch::resolve(community, input)
+    crate::steam_public_fetch::resolve(community, input).map_err(|e| crate::steam_public_fetch::for_reader(lang, &e))
 }
 
 /// Opens the Steam sign-in window, or focuses it when already open. `async` because a window
@@ -306,7 +307,7 @@ pub async fn steam_connect_profile(app: AppHandle, wiping: State<'_, Wiping>, in
     let lang = app_lang(&app);
     refuse_if_off(&app)?;
     let community = moth_core::steam_public::COMMUNITY.to_string();
-    let facts = tauri::async_runtime::spawn_blocking(move || resolve_if_shipped(lang, &community, &input)).await.map_err(|_| "The check was interrupted.".to_string())??;
+    let facts = tauri::async_runtime::spawn_blocking(move || resolve_if_shipped(lang, &community, &input)).await.map_err(|_| IpcError::localized(lang, moth_core::ipc_error::INTERRUPTED))??;
     link(&app, facts.steam_id, facts.name).await?;
     Ok(StoreConnected::connected(crate::steam_login_window::app_lang(&app), STORE, NAME))
 }

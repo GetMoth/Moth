@@ -96,8 +96,8 @@ fn xbox_says_games_and_achievements_only_until_a_game_carries_hours() {
 #[test]
 fn a_failed_key_sync_shows_the_short_reason_and_the_toast_keeps_the_library() {
     let mut i = input();
-    i.stores.push(StoreIn { id: "xbox".into(), connected: true, last_error: Some("OpenXBL rejected this key. Check it was copied whole.".into()), ..Default::default() });
-    assert_eq!(key_row(&i, "xbox").health.unwrap().label, "Needs attention · OpenXBL rejected this key. Check it was copied whole.");
+    i.stores.push(StoreIn { id: "xbox".into(), connected: true, last_error: Some("OpenXBL didn't accept this key. Copy the whole key and paste it again.".into()), ..Default::default() });
+    assert_eq!(key_row(&i, "xbox").health.unwrap().label, "Needs attention · OpenXBL didn't accept this key. Copy the whole key and paste it again.");
     assert!(disconnect_toast(crate::i18n::Lang::English, "itch").starts_with("itch.io disconnected. Your sessions stay."));
     assert!(disconnect_toast(crate::i18n::Lang::English, "xbox").contains("restore your Xbox library"));
 }
@@ -395,7 +395,7 @@ fn detect_games_has_no_alert_while_the_switch_is_on_and_the_watcher_is_fine() {
 #[test]
 fn detect_games_says_off_with_the_reason_and_a_restart_when_the_watcher_failed() {
     let mut i = input();
-    i.watcher = crate::watcher_health::WatcherHealth { state: crate::watcher_health::WatcherState::Failed, error: Some("database is locked".into()), retry_in_secs: Some(5), restarts: 1 };
+    i.watcher = crate::watcher_health::WatcherHealth { state: crate::watcher_health::WatcherState::Failed, error: Some("database is locked".into()), retry_in_secs: Some(5), restarts: 1, status_file_failures: None };
     let alert = detect_row(&i).alert.unwrap();
     assert!(alert.text.starts_with("Off right now: recording isn't running."), "{}", alert.text);
     assert!(alert.text.contains("database is locked"));

@@ -24,10 +24,16 @@ fn client() -> Result<reqwest::blocking::Client, String> {
         .redirect(reqwest::redirect::Policy::none())
         .user_agent(crate::fetch::USER_AGENT)
         .build()
-        .map_err(|_| "Could not start the check.".to_string())
+        .map_err(|_| moth_core::ipc_error::NO_CONNECTION.to_string())
 }
 
-const OFFLINE: &str = "Could not reach Steam. Check your internet connection and try again.";
+/// `ipc_error::UNREACHABLE` for Steam, in English; `for_reader` gives it its code and the reader's language.
+pub const OFFLINE: &str = "Couldn't reach Steam. Make sure you're online, then try again.";
+
+/// One of this module's English errors for the page, in `lang`.
+pub fn for_reader(lang: moth_core::i18n::Lang, english: &str) -> crate::ipc::IpcError {
+    if english == OFFLINE { moth_core::ipc_error::unreachable(lang, "Steam").into() } else { crate::ipc::IpcError::localized(lang, english) }
+}
 const UNREADABLE: &str = "Steam sent an answer Moth could not read.";
 
 /// The page's text, at most `bounded::LIBRARY` (the games list is the whole library); a larger one is unreadable.
@@ -98,6 +104,17 @@ mod tests {
 
     fn profile(privacy: &str) -> String {
         format!("<profile><steamID64>{ID}</steamID64><steamID><![CDATA[Nenad]]></steamID><privacyState>{privacy}</privacyState></profile>")
+    }
+
+    #[test]
+    fn steam_out_of_reach_is_a_network_error_in_the_readers_language() {
+        let offline = resolve("http://127.0.0.1:1", "nenad").unwrap_err();
+        assert_eq!(offline, OFFLINE);
+        let de = for_reader(moth_core::i18n::Lang::German, &offline);
+        assert_eq!(de.code, moth_core::ipc_error::ErrorCode::Network);
+        assert!(de.message.contains("Steam") && !de.message.contains("Couldn't"), "{}", de.message);
+        let missing = for_reader(moth_core::i18n::Lang::German, steam_public::NOT_FOUND);
+        assert_ne!(missing.message, steam_public::NOT_FOUND);
     }
 
     #[test]

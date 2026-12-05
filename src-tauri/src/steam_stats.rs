@@ -386,7 +386,7 @@ impl StatsOutcome {
         self.held.push(appid.to_string());
         if self.held.len() >= KEY_REFUSALS {
             self.held.clear();
-            self.aborted = Some(moth_core::steam_setup::explain_status(403));
+            self.aborted = Some(moth_core::steam_setup::explain_status(moth_core::i18n::Lang::English, 403));
             self.failed += 1;
         }
         false
@@ -400,7 +400,7 @@ impl StatsOutcome {
         }
         self.held.clear();
         if self.aborted.is_none() {
-            self.aborted = Some(moth_core::steam_setup::explain_status(403));
+            self.aborted = Some(moth_core::steam_setup::explain_status(moth_core::i18n::Lang::English, 403));
             self.failed += 1;
         }
     }

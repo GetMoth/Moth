@@ -46,8 +46,16 @@ pub struct Classified {
     pub detail: Option<String>,
 }
 
-pub const SOMETHING_WENT_WRONG: &str = "Something went wrong. Try again, and if it keeps happening, send a problem report.";
-pub const COULDNT_REACH: &str = "Moth couldn't reach the service. Check your internet connection and try again.";
+pub const SOMETHING_WENT_WRONG: &str = crate::i18n::i18n_key("Something went wrong. Try again, and if it keeps happening, send a problem report.");
+pub const COULDNT_REACH: &str = crate::i18n::i18n_key("Moth couldn't reach the service. Make sure you're online, then try again.");
+/// A command's worker stopped before it answered (connecting a store, saving a key).
+pub const INTERRUPTED: &str = crate::i18n::i18n_key("Moth couldn't finish this. Try again.");
+/// Moth couldn't set up the connection for a call (the HTTP client didn't start).
+pub const NO_CONNECTION: &str = crate::i18n::i18n_key("Moth couldn't open a connection. Try again.");
+/// A key a service turned away; `{}` is the service. Its sentences get `ErrorCode::Invalid` where they are made.
+pub const KEY_REFUSED: &str = crate::i18n::i18n_key("{} didn't accept this key. Copy the whole key and paste it again.");
+/// A service, store or site that didn't answer; `{}` is its name. Its sentences get `ErrorCode::Network` where they are made.
+pub const UNREACHABLE: &str = crate::i18n::i18n_key("Couldn't reach {}. Make sure you're online, then try again.");
 
 const TECHNICAL: &[&str] = &[
     "os error",
@@ -148,6 +156,46 @@ fn catalog_words(kind: CatalogKind) -> String {
     kind.entry().sentence()
 }
 
+/// `classify` on the English text, then the message in `lang`. Translated text never goes to `classify`.
+pub fn classify_in(lang: crate::i18n::Lang, english: &str) -> Classified {
+    let c = classify(english);
+    Classified { message: crate::i18n::tr(lang, &c.message), ..c }
+}
+
+/// A sentence made with its code known, so nothing has to read it back.
+pub fn written(code: ErrorCode, message: impl Into<String>) -> Classified {
+    Classified { code, message: message.into(), detail: None }
+}
+
+/// `UNREACHABLE` for `name`, in `lang`, as a network failure.
+pub fn unreachable(lang: crate::i18n::Lang, name: &str) -> Classified {
+    written(ErrorCode::Network, crate::i18n::tr_with(lang, UNREACHABLE, &[name]))
+}
+
+/// `KEY_REFUSED` for `service`, in `lang`, as an invalid input.
+pub fn key_refused(lang: crate::i18n::Lang, service: &str) -> Classified {
+    written(ErrorCode::Invalid, crate::i18n::tr_with(lang, KEY_REFUSED, &[service]))
+}
+
+/// `template` (`UNREACHABLE`, `KEY_REFUSED`) filled with `name` in English, for code that returns English text.
+pub fn english(template: &str, name: &str) -> String {
+    crate::i18n::tr_with(crate::i18n::Lang::English, template, &[name])
+}
+
+/// `classify_in` for a command whose English errors may name one of `names` in a `UNREACHABLE` or `KEY_REFUSED`
+/// sentence: those get their code and are rebuilt in `lang`, the rest are classified and translated as usual.
+pub fn classify_named(lang: crate::i18n::Lang, english_text: &str, names: &[&str]) -> Classified {
+    for name in names {
+        if english_text == english(UNREACHABLE, name) {
+            return unreachable(lang, name);
+        }
+        if english_text == english(KEY_REFUSED, name) {
+            return key_refused(lang, name);
+        }
+    }
+    classify_in(lang, english_text)
+}
+
 pub fn classify(text: &str) -> Classified {
     if text == crate::cover_view::PICTURE_GONE {
         return Classified { code: ErrorCode::PictureGone, message: text.to_string(), detail: None };
@@ -239,8 +287,28 @@ mod tests {
         let detail = raw.detail.unwrap();
         assert!(detail.contains("https://api.example.com/x?..."), "{detail}");
         assert!(!detail.contains("SECRET"));
-        let kept = classify("Couldn't reach GOG. Check your connection.");
-        assert_eq!((kept.code, kept.message.as_str(), kept.detail), (ErrorCode::Network, "Couldn't reach GOG. Check your connection.", None));
+        let kept = classify("Couldn't reach GOG. Make sure you're online, then try again.");
+        assert_eq!((kept.code, kept.message.as_str(), kept.detail), (ErrorCode::Network, "Couldn't reach GOG. Make sure you're online, then try again.", None));
+    }
+
+    #[test]
+    fn classified_in_english_then_translated_so_codes_survive_another_language() {
+        use crate::i18n::{tr, Lang};
+        let raw = classify_in(Lang::German, "error sending request for url (https://api.example.com/x)");
+        assert_eq!(raw.code, ErrorCode::Network);
+        assert_eq!(raw.message, tr(Lang::German, COULDNT_REACH));
+        assert_ne!(raw.message, COULDNT_REACH);
+        let named = unreachable(Lang::Japanese, "Steam");
+        assert_eq!(named.code, ErrorCode::Network);
+        assert!(named.message.contains("Steam") && !named.message.contains("Couldn't"), "{}", named.message);
+        assert_eq!(classify(&named.message).code, ErrorCode::Internal, "translated text read back by classify would lose the code");
+        let refused = key_refused(Lang::Russian, "SteamGridDB");
+        assert_eq!(refused.code, ErrorCode::Invalid);
+        assert!(refused.message.contains("SteamGridDB") && !refused.message.contains("didn't"), "{}", refused.message);
+        assert_eq!(classify_in(Lang::English, "Pick a name first.").message, "Pick a name first.");
+        let named = classify_named(Lang::Arabic, &english(UNREACHABLE, "getmoth.app"), &["getmoth.app"]);
+        assert_eq!((named.code, named.message), (ErrorCode::Network, crate::i18n::tr_with(Lang::Arabic, UNREACHABLE, &["getmoth.app"])));
+        assert_eq!(classify_named(Lang::German, &english(KEY_REFUSED, "SteamGridDB"), &["SteamGridDB"]).code, ErrorCode::Invalid);
     }
 
     #[test]

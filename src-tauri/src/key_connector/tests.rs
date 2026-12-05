@@ -55,7 +55,7 @@ fn a_rejected_malformed_or_unreadable_key_writes_nothing_and_leaks_nothing() {
     let d = dir();
     let reject = serve(|_| (401, "{}".into()));
     let e = connect(moth_core::i18n::Lang::English, &d, &net(&reject.base), &Wiping::default(), Store::Itch, KEY).unwrap_err();
-    assert_eq!(e, "itch.io rejected this key. Check it was copied whole.");
+    assert_eq!(e, "itch.io didn't accept this key. Copy the whole key and paste it again.");
     let junk = serve(|_| (200, r#"{"user":{}}"#.into()));
     assert!(connect(moth_core::i18n::Lang::English, &d, &net(&junk.base), &Wiping::default(), Store::Itch, KEY).unwrap_err().contains("didn't say whose it is"));
     let e = connect(moth_core::i18n::Lang::English, &d, &net("http://127.0.0.1:1"), &Wiping::default(), Store::Xbox, XKEY).unwrap_err();

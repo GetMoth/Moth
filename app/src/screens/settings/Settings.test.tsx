@@ -316,12 +316,12 @@ describe("Settings", () => {
   it("a rejected key shows Rust's sentence in the dialog and nothing connects", async () => {
     const user = userEvent.setup();
     const { api } = renderApp("settings");
-    vi.spyOn(api, "setStoreKey").mockRejectedValue(new Error("OpenXBL rejected this key. Check it was copied whole."));
+    vi.spyOn(api, "setStoreKey").mockRejectedValue(new Error("OpenXBL didn't accept this key. Copy the whole key and paste it again."));
     await user.click(within(await storeRow("Xbox")).getByRole("button", { name: "Connect" }));
     const dialog = await screen.findByRole("dialog", { name: "Connect Xbox" });
     await user.type(within(dialog).getByLabelText("OpenXBL API key"), "WRONGKEY");
     await user.click(within(dialog).getByRole("button", { name: "Connect Xbox" }));
-    expect(await within(dialog).findByRole("alert")).toHaveTextContent("OpenXBL rejected this key. Check it was copied whole.");
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent("OpenXBL didn't accept this key. Copy the whole key and paste it again.");
     expect(within(await storeRow("Xbox")).queryByRole("button", { name: "Disconnect" })).toBeNull();
   });
 

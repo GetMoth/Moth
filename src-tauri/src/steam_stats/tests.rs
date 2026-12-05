@@ -341,7 +341,7 @@ fn forbidden_page() -> (u16, String) {
 fn a_rejected_key_ends_the_pass_after_a_few_refusals_and_marks_no_game_private() {
     let (dir, stub) = (tmp("badkey"), serve(|_| forbidden_page()));
     let out = run_at(&stub, &dir, &Gate::default(), day(0), &|_| {});
-    assert_eq!(out.aborted.as_deref(), Some("Steam rejected this key. Check it was copied whole."));
+    assert_eq!(out.aborted.as_deref(), Some("Steam didn't accept this key. Copy the whole key and paste it again."));
     assert_eq!((out.private, out.checked, out.none), (0, 0, 0));
     assert_eq!(stub.count("GetPlayerAchievements"), KEY_REFUSALS, "a few refused requests are enough");
     assert!(!dir.join("achievements.json").exists(), "nothing was recorded as private");
@@ -391,7 +391,7 @@ fn a_single_refused_game_with_no_answers_reads_as_a_rejected_key_not_a_private_g
     let net = net(&stub);
     let run = StatsRun { net: &net, key: KEY, steam_id: "7656", gate: &Gate::default(), progress: &|_| {}, today: day(0), limit: None, verified: false };
     let out = fetch_steam_stats(&run, &dir, &only_game_10()).unwrap();
-    assert_eq!(out.aborted.as_deref(), Some("Steam rejected this key. Check it was copied whole."));
+    assert_eq!(out.aborted.as_deref(), Some("Steam didn't accept this key. Copy the whole key and paste it again."));
     assert_eq!((out.private, out.checked, out.none), (0, 0, 0));
     assert!(!dir.join("achievements.json").exists(), "the game stays unsettled and is asked again next pass");
 }

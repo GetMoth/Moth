@@ -289,7 +289,7 @@ fn a_rejected_itch_key_fails_with_a_fixed_sentence_keeps_the_rows_and_marks_the_
     sync(&w, &stub.base, &Gate::default(), Some(Store::Itch), &|_| {}).unwrap();
     let rejected = serve(|_| (401, format!(r#"{{"errors":["bad key {ITCH_KEY}"]}}"#)));
     let err = sync(&w, &rejected.base, &Gate::default(), Some(Store::Itch), &|_| {}).unwrap_err();
-    assert_eq!(err, "itch.io rejected this key. Check it was copied whole.");
+    assert_eq!(err, "itch.io didn't accept this key. Copy the whole key and paste it again.");
     assert_eq!(rows(&w, "itch:4242").len(), 3, "the library survives a failed sync");
     let state = &sync_state(&w)["itch"];
     assert_eq!(state.last_error.as_deref(), Some(err.as_str()));
@@ -340,7 +340,7 @@ fn a_rejected_openxbl_key_is_a_fixed_sentence() {
     let (w, stub) = (world(), serve(|_| (401, "{}".into())));
     connect(&w, "xbox", XBOX_KEY, "2533");
     let err = sync(&w, &stub.base, &Gate::default(), Some(Store::Xbox), &|_| {}).unwrap_err();
-    assert_eq!(err, "OpenXBL rejected this key. Check it was copied whole.");
+    assert_eq!(err, "OpenXBL didn't accept this key. Copy the whole key and paste it again.");
     assert!(rows(&w, "xbox:2533").is_empty() && !w.data.join("achievements.json").exists());
 }
 

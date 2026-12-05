@@ -3,12 +3,14 @@
 //! none), the SteamID as the profile's Steam link. The key goes in and is never sent back to
 //! the webview, only its masked tail. See src-tauri/README.md "Steam setup".
 
-use crate::ipc::IpcResult;
+use crate::ipc::{IpcError, IpcResult};
 use std::path::Path;
 use std::time::Duration;
 
 use anyhow::{Context, Result};
 use moth_core::connect_copy::{steam_dialog, steam_state, SteamDialogCopy};
+use moth_core::i18n::{tr, Lang};
+use moth_core::ipc_error::{INTERRUPTED, NO_CONNECTION};
 use moth_core::steam_setup::{check_key, check_steam_id, explain_status, mask_key};
 use serde::Serialize;
 use serde_json::Value;
@@ -113,19 +115,21 @@ pub fn read_setup(repo_root: &Path, data_dir: &Path, conn: &rusqlite::Connection
 
 /// One GetPlayerSummaries call: Steam answers 403 for a wrong key and an empty list for an
 /// unknown SteamID. Errors are fixed sentences, because reqwest's own text includes the key.
-fn test_with_steam(api_key: &str, steam_id: &str) -> Result<(), String> {
-    let client = reqwest::blocking::Client::builder().timeout(Duration::from_secs(15)).build().map_err(|_| "Could not start the check.".to_string())?;
+fn test_with_steam(lang: Lang, api_key: &str, steam_id: &str) -> Result<(), IpcError> {
+    let client = reqwest::blocking::Client::builder().timeout(Duration::from_secs(15)).build().map_err(|_| IpcError::localized(lang, NO_CONNECTION))?;
     let resp = client
         .get("https://api.steampowered.com/ISteamUser/GetPlayerSummaries/v2/")
         .query(&[("key", api_key), ("steamids", steam_id)])
         .send()
-        .map_err(|_| "Could not reach Steam. Check your internet connection and try again.".to_string())?;
+        .map_err(|_| IpcError::from(moth_core::ipc_error::unreachable(lang, "Steam")))?;
     if !resp.status().is_success() {
-        return Err(explain_status(resp.status().as_u16()));
+        let status = resp.status().as_u16();
+        let text = explain_status(lang, status);
+        return Err(if matches!(status, 401 | 403) { IpcError::invalid(text) } else { IpcError::new(moth_core::ipc_error::ErrorCode::Network, text) });
     }
     let body: Value = crate::bounded::json(resp, crate::bounded::ANSWER).map_err(|_| "Steam sent an answer Moth could not read.".to_string())?;
     let found = body.pointer("/response/players").and_then(Value::as_array).is_some_and(|p| !p.is_empty());
-    if found { Ok(()) } else { Err("Steam accepted the key but does not know that SteamID. Check the 17 digits.".to_string()) }
+    if found { Ok(()) } else { Err(IpcError::invalid(tr(lang, "Steam accepted the key but doesn't know that SteamID. Copy the 17 digits again."))) }
 }
 
 fn write_config(path: &Path, config: &Value) -> Result<()> {
@@ -213,7 +217,7 @@ pub fn disconnect(repo_root: &Path, data_dir: &Path, conn: &rusqlite::Connection
 /// Format check, then `test`, then link the account, then save the key. Nothing is written unless Steam
 /// accepted the pair, and the two writes stand or fall together: if the key cannot be stored the link goes
 /// back to what it was, and if the account cannot be linked the key is never stored.
-pub fn connect(repo_root: &Path, data_dir: &Path, conn: &rusqlite::Connection, wiping: &crate::wiping::Wiping, api_key: &str, steam_id: &str, test: impl FnOnce(&str, &str) -> Result<(), String>) -> Result<SteamSetup, String> {
+pub fn connect(repo_root: &Path, data_dir: &Path, conn: &rusqlite::Connection, wiping: &crate::wiping::Wiping, api_key: &str, steam_id: &str, test: impl FnOnce(&str, &str) -> Result<(), IpcError>) -> Result<SteamSetup, IpcError> {
     let key = check_key(api_key)?;
     let id = check_steam_id(steam_id)?;
     test(&key, &id)?;
@@ -226,14 +230,14 @@ pub fn connect(repo_root: &Path, data_dir: &Path, conn: &rusqlite::Connection, w
             Some(old) => link_account(conn, &old),
             None => conn.execute("DELETE FROM linked_accounts WHERE platform = 'steam'", []).map(|_| ()).map_err(Into::into),
         };
-        return Err(format!("Steam accepted the key but it could not be saved: {e:#}"));
+        return Err(format!("Steam accepted the key but it could not be saved: {e:#}").into());
     }
     if public_steam_id(data_dir).is_some_and(|marked| marked != id) {
         let _ = std::fs::remove_file(profile_marker(data_dir));
     }
     move_cloud_games(data_dir, conn, previous.as_deref(), &id);
     log::info!("steam connected key_stored=true");
-    read_setup(repo_root, data_dir, conn).map_err(|e| e.to_string())
+    Ok(read_setup(repo_root, data_dir, conn).map_err(|e| e.to_string())?)
 }
 
 /// Steam signed in with the Steam app (QR): links the account and saves the sign-in, both or neither, as
@@ -310,15 +314,16 @@ pub async fn set_steam_credentials(app: AppHandle, wiping: tauri::State<'_, crat
     let state = app.state::<AppState>();
     let (repo_root, data_dir, db) = (state.repo_root.clone(), state.data_dir.clone(), state.db_path());
     let wiping = wiping.inner().clone();
-    Ok(tauri::async_runtime::spawn_blocking(move || {
+    let lang = state.open_read().map(|c| crate::repo::language(&c)).unwrap_or_default();
+    tauri::async_runtime::spawn_blocking(move || {
         let conn = crate::db::open(&db).map_err(|e| e.to_string())?;
         if crate::repo::connector_off(&conn, "steam") {
-            return Err(moth_core::unofficial::turned_off_message(crate::repo::language(&conn), "Steam"));
+            return Err(moth_core::unofficial::turned_off_message(lang, "Steam").into());
         }
-        connect(&repo_root, &data_dir, &conn, &wiping, &api_key, &steam_id, test_with_steam)
+        connect(&repo_root, &data_dir, &conn, &wiping, &api_key, &steam_id, |k, i| test_with_steam(lang, k, i))
     })
     .await
-    .map_err(|_| "The check was interrupted.".to_string())??)
+    .map_err(|_| IpcError::localized(lang, INTERRUPTED))?
 }
 
 #[tauri::command(async)]
@@ -401,7 +406,7 @@ mod tests {
             Ok(())
         })
         .unwrap_err();
-        assert!(e.contains("deleting"), "{e}");
+        assert!(e.message.contains("deleting"), "{e}");
         assert!(!read_setup(&r, &d, &c).unwrap().connected && crate::repo::linked_steam_id(&c).unwrap().is_none());
         std::fs::remove_dir_all(&r).ok();
     }
@@ -410,9 +415,10 @@ mod tests {
     fn a_rejected_or_malformed_pair_stores_nothing() {
         let r = root("bad");
         let d = data(&r);
-        assert!(connect(&r, &d, &conn(), &Wiping::default(), "short", ID, |_, _| panic!("no call for a bad format")).unwrap_err().contains("32"));
-        assert!(connect(&r, &d, &conn(), &Wiping::default(), KEY, "123", |_, _| panic!("no call for a bad format")).unwrap_err().contains("17 digits"));
-        assert_eq!(connect(&r, &d, &conn(), &Wiping::default(), KEY, ID, |_, _| Err("Steam rejected this key. Check it was copied whole.".into())).unwrap_err(), "Steam rejected this key. Check it was copied whole.");
+        assert!(connect(&r, &d, &conn(), &Wiping::default(), "short", ID, |_, _| panic!("no call for a bad format")).unwrap_err().message.contains("32"));
+        assert!(connect(&r, &d, &conn(), &Wiping::default(), KEY, "123", |_, _| panic!("no call for a bad format")).unwrap_err().message.contains("17 digits"));
+        let refused = connect(&r, &d, &conn(), &Wiping::default(), KEY, ID, |_, _| Err(IpcError::invalid(explain_status(Lang::English, 403)))).unwrap_err();
+        assert_eq!((refused.code, refused.message.as_str()), (moth_core::ipc_error::ErrorCode::Invalid, "Steam didn't accept this key. Copy the whole key and paste it again."));
         assert!(!paths::config_path(&r).exists() && !key_path(&d).exists());
         let idle = read_setup(&r, &d, &conn()).unwrap();
         assert!(!idle.connected && idle.masked_key.is_none() && idle.steam_id.is_none() && idle.dialog.saved.is_none());
@@ -619,7 +625,7 @@ mod tests {
         let broken = conn();
         broken.execute("DROP TABLE linked_accounts", []).unwrap();
         let e = connect(&r, &d, &broken, &Wiping::default(), KEY, ID, |_, _| Ok(())).unwrap_err();
-        assert!(e.contains("could not link"), "{e}");
+        assert!(e.message.contains("could not link"), "{e}");
         assert!(!key_path(&d).exists(), "no key without a linked account");
         std::fs::remove_dir_all(&r).ok();
     }

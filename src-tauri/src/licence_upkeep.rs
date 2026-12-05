@@ -108,19 +108,19 @@ pub fn message(lang: Lang, done: &Downloaded) -> Option<String> {
 /// the text (`moth_core::licence::find_key`), or for a redeem code the token the licence service gives for one
 /// use of it. Text with no key says why (`licences::problem_text`), and nothing is sent. The refusals of a code
 /// are told apart: an unknown code, a code used up, and no answer from the service.
-pub fn token_for(text: &str, lang: Lang, redeem: &dyn Fn(&str) -> Result<crate::licence_net::Redeemed, NetError>) -> Result<String, String> {
+pub fn token_for(text: &str, lang: Lang, redeem: &dyn Fn(&str) -> Result<crate::licence_net::Redeemed, NetError>) -> Result<String, crate::ipc::IpcError> {
     use crate::licence_net::Redeemed;
-    let code = match licence::find_key(text).map_err(|p| crate::licences::problem_text(lang, p))? {
+    let code = match licence::find_key(text).map_err(|p| crate::ipc::IpcError::invalid(crate::licences::problem_text(lang, p)))? {
         licence::Found::Token(token) => return Ok(token),
         licence::Found::Code(code) => code,
     };
     match redeem(&code) {
         Ok(Redeemed::Token(token)) => Ok(token),
-        Ok(Redeemed::Unknown) => Err(tr(lang, "That code is not known. Check it and try again.")),
-        Ok(Redeemed::UsedUp) => Err(tr(lang, "That code has been used up.")),
+        Ok(Redeemed::Unknown) => Err(crate::ipc::IpcError::not_found(tr(lang, "That code wasn't found. Copy the whole code and paste it again."))),
+        Ok(Redeemed::UsedUp) => Err(crate::ipc::IpcError::invalid(tr(lang, "That code has been used up."))),
         Err(e) => {
             log::warn!("redeem failed reason={}", moth_core::diag_log::value(&format!("{e:?}")));
-            Err(tr(lang, "Couldn't reach Moth to check the code. Check your connection and try again."))
+            Err(moth_core::ipc_error::unreachable(lang, "getmoth.app").into())
         }
     }
 }
@@ -318,9 +318,9 @@ mod tests {
         assert_eq!(token_for(&token, Lang::English, &never), Ok(token.clone()));
         let wrapped = format!("Your key:\n> {}\n> {}\nThanks!", &token[..70], &token[70..]);
         assert_eq!(token_for(&wrapped, Lang::English, &never), Ok(token.clone()), "the token is taken out of the text, clean");
-        assert_eq!(token_for(&token[..token.len() - 5], Lang::English, &never).unwrap_err(), "This key is cut off. Copy the whole key from the email.");
-        assert_eq!(token_for("/home/mira/moth.mothlicence", Lang::English, &never).unwrap_err(), "That's where the file is, not the key. Use Load from file.");
-        assert_eq!(token_for("MOTH-ABCD-EFGH-JKMN", Lang::English, &never).unwrap_err(), "That code doesn't look right. Codes look like MOTH-XXXX-XXXX-XXXX-XXXX.", "a code missing a group is not sent");
+        assert_eq!(token_for(&token[..token.len() - 5], Lang::English, &never).unwrap_err().message, "This key is cut off. Copy the whole key from the email.");
+        assert_eq!(token_for("/home/mira/moth.mothlicence", Lang::English, &never).unwrap_err().message, "That's where the file is, not the key. Use Load from file.");
+        assert_eq!(token_for("MOTH-ABCD-EFGH-JKMN", Lang::English, &never).unwrap_err().message, "That code doesn't look right. Codes look like MOTH-XXXX-XXXX-XXXX-XXXX.", "a code missing a group is not sent");
         let asked = RefCell::new(String::new());
         let ok = |c: &str| {
             *asked.borrow_mut() = c.to_string();
@@ -329,12 +329,15 @@ mod tests {
         assert_eq!(token_for(" moth abcd efgh jkmn pqrs ", Lang::English, &ok).as_deref(), Ok("MOTH-LICENCE-1.t.s"));
         assert_eq!(*asked.borrow(), "MOTH-ABCD-EFGH-JKMN-PQRS", "the code is sent normalised");
         let code = "MOTH-ABCD-EFGH-JKMN-PQRS";
-        assert_eq!(token_for(code, Lang::English, &|_| Ok(Redeemed::Unknown)).unwrap_err(), "That code is not known. Check it and try again.");
-        assert_eq!(token_for(code, Lang::English, &|_| Ok(Redeemed::UsedUp)).unwrap_err(), "That code has been used up.");
+        assert_eq!(token_for(code, Lang::English, &|_| Ok(Redeemed::Unknown)).unwrap_err().message, "That code wasn't found. Copy the whole code and paste it again.");
+        assert_eq!(token_for(code, Lang::English, &|_| Ok(Redeemed::UsedUp)).unwrap_err().message, "That code has been used up.");
         let offline = token_for(code, Lang::English, &|_| Err(NetError::Unreachable)).unwrap_err();
-        assert_eq!(offline, "Couldn't reach Moth to check the code. Check your connection and try again.");
+        assert_eq!((offline.code, offline.message.as_str()), (moth_core::ipc_error::ErrorCode::Network, "Couldn't reach getmoth.app. Make sure you're online, then try again."));
         assert_eq!(token_for(code, Lang::English, &|_| Err(NetError::Paused)).unwrap_err(), offline);
-        assert_ne!(token_for(code, Lang::German, &|_| Ok(Redeemed::UsedUp)).unwrap_err(), "That code has been used up.");
+        assert_ne!(token_for(code, Lang::German, &|_| Ok(Redeemed::UsedUp)).unwrap_err().message, "That code has been used up.");
+        let de = token_for(code, Lang::German, &|_| Err(NetError::Unreachable)).unwrap_err();
+        assert_eq!(de.code, moth_core::ipc_error::ErrorCode::Network);
+        assert!(de.message.contains("getmoth.app") && !de.message.contains("Couldn't"), "{}", de.message);
     }
 
     const SEED: [u8; 32] = [7; 32];

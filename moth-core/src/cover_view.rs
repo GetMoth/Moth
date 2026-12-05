@@ -91,8 +91,8 @@ pub fn sgdb_search_view(lang: Lang, game: &str, clear: bool, options: Vec<CoverO
 }
 
 pub const SGDB_NO_KEY: &str = "Add a SteamGridDB key in Settings to search there.";
-pub const SGDB_UNREACHABLE: &str = "Couldn't reach SteamGridDB. Check your connection and try again.";
-pub const SGDB_KEY_REJECTED: &str = "SteamGridDB did not accept your key. Check it in Settings.";
+pub const SGDB_UNREACHABLE: &str = "Couldn't reach SteamGridDB. Make sure you're online, then try again.";
+pub const SGDB_KEY_REJECTED: &str = crate::i18n::i18n_key("SteamGridDB didn't accept your key. Remove it in Settings, then paste a new one.");
 
 /// "2024 · cover" (or "2024 · banner, cropped to fit") for the picker; the year is left out when unknown.
 pub fn option_meta(lang: Lang, year: Option<i64>, wide: bool) -> String {
@@ -101,10 +101,10 @@ pub fn option_meta(lang: Lang, year: Option<i64>, wide: bool) -> String {
 }
 
 /// Answer of `choose` when the thumbnail is gone; the dialog matches this exact text.
-pub const PICTURE_GONE: &str = "Picture unavailable. Search again.";
+pub const PICTURE_GONE: &str = crate::i18n::i18n_key("Picture unavailable. Search again.");
 
 /// Shown when the search could not reach lutris.net.
-pub const SEARCH_UNREACHABLE: &str = "Couldn't reach lutris.net. Check your connection and try again.";
+pub const SEARCH_UNREACHABLE: &str = "Couldn't reach lutris.net. Make sure you're online, then try again.";
 
 pub fn changed_toast(lang: Lang, name: &str) -> String {
     tr_with(lang, "Changed the cover of {}.", &[name])
@@ -134,11 +134,15 @@ pub fn art_report(lang: Lang, with_cover: usize, total: usize) -> String {
 }
 
 
-pub fn error_text(lang: Lang, english: &str) -> String {
-    if english == PICTURE_GONE {
-        return english.to_string();
+/// A search or pick failure for the page: the code is decided on the English text, then the sentence is put in `lang`.
+pub fn error_text(lang: Lang, english: &str) -> crate::ipc_error::Classified {
+    use crate::ipc_error::{classify_in, unreachable, written, ErrorCode};
+    match english {
+        PICTURE_GONE => written(ErrorCode::PictureGone, tr(lang, PICTURE_GONE)),
+        SGDB_UNREACHABLE => unreachable(lang, "SteamGridDB"),
+        SEARCH_UNREACHABLE => unreachable(lang, "lutris.net"),
+        other => classify_in(lang, other),
     }
-    tr(lang, english)
 }
 
 #[cfg(test)]

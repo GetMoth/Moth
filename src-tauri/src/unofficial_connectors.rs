@@ -178,7 +178,7 @@ impl Failure {
                 let first = chars.next().map(|f| f.to_uppercase().collect::<String>()).unwrap_or_default();
                 format!("{first}{}.", chars.as_str())
             }
-            Failure::Unreachable | Failure::Gone(_) => format!("Couldn't reach {}. Check your connection and try again.", c.company()),
+            Failure::Unreachable | Failure::Gone(_) => moth_core::i18n::tr_with(lang, moth_core::ipc_error::UNREACHABLE, &[c.company()]),
             other => other.sentence(lang, c),
         }
     }

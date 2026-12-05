@@ -50,7 +50,7 @@ pub fn check_key(lang: Lang, store: Store, key: &str) -> Result<String, String> 
 pub fn explain_status(lang: Lang, store: Store, status: u16) -> String {
     let service = service_name(store);
     match status {
-        401 | 403 => tr_with(lang, "{} rejected this key. Check it was copied whole.", &[service]),
+        401 | 403 => tr_with(lang, crate::ipc_error::KEY_REFUSED, &[service]),
         429 => tr_with(lang, "{} got too many requests. Try again later.", &[service]),
         500..=599 => tr_with(lang, "{} is having trouble right now. Try again later.", &[service]),
         other => tr_with(lang, "{} answered with an unexpected status ({}).", &[service, &other.to_string()]),
@@ -58,7 +58,7 @@ pub fn explain_status(lang: Lang, store: Store, status: u16) -> String {
 }
 
 pub fn unreachable_text(lang: Lang, store: Store) -> String {
-    tr_with(lang, "Couldn't reach {}. Check your internet connection and try again.", &[service_name(store)])
+    tr_with(lang, crate::ipc_error::UNREACHABLE, &[service_name(store)])
 }
 
 pub fn unreadable_text(lang: Lang, store: Store) -> String {
@@ -89,7 +89,7 @@ mod tests {
     fn failure_sentences_name_the_service_and_never_a_key() {
         assert!(check_key(Lang::English, Store::Itch, "x").unwrap_err().contains("itch.io/user/settings/api-keys"));
         assert!(check_key(Lang::English, Store::Xbox, "x").unwrap_err().contains("OpenXBL"));
-        assert_eq!(explain_status(Lang::English, Store::Itch, 401), "itch.io rejected this key. Check it was copied whole.");
+        assert_eq!(explain_status(Lang::English, Store::Itch, 401), "itch.io didn't accept this key. Copy the whole key and paste it again.");
         assert!(explain_status(Lang::English, Store::Xbox, 429).starts_with("OpenXBL got too many"));
         assert!(explain_status(Lang::English, Store::Xbox, 502).contains("trouble"));
         assert!(explain_status(Lang::English, Store::Itch, 418).contains("418"));

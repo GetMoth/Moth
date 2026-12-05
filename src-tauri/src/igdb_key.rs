@@ -80,9 +80,10 @@ pub async fn set_igdb_key(app: tauri::AppHandle, wiping: tauri::State<'_, Wiping
     wiping.check()?;
     let data_dir = tauri::Manager::state::<crate::commands::AppState>(&app).data_dir.clone();
     let wiping = wiping.inner().clone();
+    let lang = crate::steam_login_window::app_lang(&app);
     tauri::async_runtime::spawn_blocking(move || save_checked(&data_dir, &IgdbEndpoints::production(), &client_id, &client_secret, &wiping))
         .await
-        .map_err(|_| "The check was interrupted.".to_string())??;
+        .map_err(|_| crate::ipc::IpcError::localized(lang, moth_core::ipc_error::INTERRUPTED))??;
     Ok(true)
 }
 

@@ -1,4 +1,4 @@
-use moth_core::ipc_error::{classify, ErrorCode};
+use moth_core::ipc_error::{classify, classify_in, Classified, ErrorCode};
 use serde::Serialize;
 
 /// What every command answers with when it fails (A24). The page gets `code` and `message`; the raw text
@@ -39,6 +39,19 @@ impl IpcError {
             log::info!("command failed {}", moth_core::diag_log::fields(&[("code", self.code.token()), ("detail", detail)]));
         }
         self
+    }
+}
+
+impl IpcError {
+    /// An English error for a reader of `lang`: classified on the English text, then the message translated.
+    pub fn localized(lang: moth_core::i18n::Lang, english: impl AsRef<str>) -> IpcError {
+        IpcError::from(classify_in(lang, english.as_ref()))
+    }
+}
+
+impl From<Classified> for IpcError {
+    fn from(c: Classified) -> IpcError {
+        IpcError { code: c.code, message: c.message, detail: c.detail }.logged()
     }
 }
 
@@ -85,6 +98,20 @@ mod tests {
         let json = serde_json::to_value(&e).unwrap();
         assert_eq!(json.as_object().unwrap().keys().collect::<Vec<_>>(), ["code", "message"]);
         assert!(!json.to_string().contains("os error"));
+    }
+
+    #[test]
+    fn a_translated_network_error_keeps_its_code() {
+        use moth_core::i18n::{tr, Lang};
+        let e = IpcError::localized(Lang::German, "error sending request for url (https://x.example/y)");
+        assert_eq!((e.code, e.message.as_str()), (ErrorCode::Network, tr(Lang::German, moth_core::ipc_error::COULDNT_REACH).as_str()));
+        let named = IpcError::from(moth_core::ipc_error::unreachable(Lang::Arabic, "getmoth.app"));
+        assert_eq!(named.code, ErrorCode::Network);
+        assert!(named.message.contains("getmoth.app") && !named.message.contains("Couldn't"), "{}", named.message);
+        let gone = IpcError::from(moth_core::cover_view::error_text(Lang::French, moth_core::cover_view::PICTURE_GONE));
+        assert_eq!(gone.code, ErrorCode::PictureGone);
+        assert_eq!(serde_json::to_value(&gone).unwrap()["code"], "picture_gone");
+        assert_ne!(gone.message, moth_core::cover_view::PICTURE_GONE);
     }
 
     #[test]

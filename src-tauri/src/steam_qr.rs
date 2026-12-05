@@ -28,7 +28,7 @@ use moth_core::steam_qr::{self as rules, Minted, PollAnswer, QrSession, QrStep, 
 use tauri::{AppHandle, Manager, State};
 
 use crate::commands::AppState;
-use crate::ipc::IpcResult;
+use crate::ipc::{IpcError, IpcResult};
 use crate::wiping::Wiping;
 
 /// The secret store's name for the saved sign-in (the refresh token).
@@ -429,7 +429,7 @@ pub async fn steam_qr_start(app: AppHandle, wiping: State<'_, Wiping>) -> IpcRes
     wiping.check()?;
     crate::steam_login_window::refuse_if_off(&app)?;
     let lang = crate::steam_login_window::app_lang(&app);
-    let view = tauri::async_runtime::spawn_blocking(move || start_if_shipped(&FLOWS, &Endpoints::production(), lang, now_ms())).await.map_err(|_| "The check was interrupted.".to_string())??;
+    let view = tauri::async_runtime::spawn_blocking(move || start_if_shipped(&FLOWS, &Endpoints::production(), lang, now_ms())).await.map_err(|_| IpcError::localized(lang, moth_core::ipc_error::INTERRUPTED))??;
     note(&app, &format!("started, {}", phase_word(&view)));
     Ok(view)
 }
@@ -440,7 +440,7 @@ pub async fn steam_qr_start(app: AppHandle, wiping: State<'_, Wiping>) -> IpcRes
 pub async fn steam_qr_poll(app: AppHandle, wiping: State<'_, Wiping>) -> IpcResult<SteamQrView> {
     wiping.check()?;
     let lang = crate::steam_login_window::app_lang(&app);
-    let polled = tauri::async_runtime::spawn_blocking(move || poll_if_shipped(&FLOWS, &Endpoints::production(), lang, now_ms())).await.map_err(|_| "The check was interrupted.".to_string())?;
+    let polled = tauri::async_runtime::spawn_blocking(move || poll_if_shipped(&FLOWS, &Endpoints::production(), lang, now_ms())).await.map_err(|_| IpcError::localized(lang, moth_core::ipc_error::INTERRUPTED))?;
     let view = match polled {
         Polled::View(view) => *view,
         Polled::Approved { refresh_token, steam_id } => {
@@ -725,7 +725,7 @@ mod tests {
     #[test]
     fn with_the_qr_sign_in_off_the_failures_it_left_read_as_nothing() {
         assert!(leftover_failure(EXPIRED) && leftover_failure(&moth_core::sync::short_reason(UNANSWERED)));
-        assert!(!leftover_failure("offline") && !leftover_failure("Steam rejected this key. Check it was copied whole."));
+        assert!(!leftover_failure("offline") && !leftover_failure("Steam didn't accept this key. Copy the whole key and paste it again."));
     }
 
     #[test]

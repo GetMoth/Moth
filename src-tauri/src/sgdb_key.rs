@@ -31,7 +31,7 @@ pub fn verify(fetcher: &dyn Fetcher, endpoints: &Endpoints, key: &str) -> Result
     if looks_valid(key) {
         art_fetch::sgdb_search(fetcher, endpoints, "Portal");
     }
-    if fetcher.key_rejected() { Err("SteamGridDB did not accept that key.".into()) } else { Ok(()) }
+    if fetcher.key_rejected() { Err(moth_core::ipc_error::english(moth_core::ipc_error::KEY_REFUSED, "SteamGridDB")) } else { Ok(()) }
 }
 
 /// Format check, one test call, then save, and forget the "no cover" markers of earlier runs (they may
@@ -75,13 +75,15 @@ pub async fn set_sgdb_key(app: tauri::AppHandle, wiping: tauri::State<'_, Wiping
     wiping.check()?;
     let data_dir = tauri::Manager::state::<crate::commands::AppState>(&app).data_dir.clone();
     let wiping = wiping.inner().clone();
+    let lang = crate::steam_login_window::app_lang(&app);
     tauri::async_runtime::spawn_blocking(move || {
         let key = api_key.trim().to_string();
         let fetcher = HttpFetcher::new().with_sgdb_key(Some(key.clone()));
         save_checked(&data_dir, &fetcher, &Endpoints::default(), &key, &wiping)
     })
     .await
-    .map_err(|_| "The check was interrupted.".to_string())??;
+    .map_err(|_| crate::ipc::IpcError::localized(lang, moth_core::ipc_error::INTERRUPTED))?
+    .map_err(|e| crate::ipc::IpcError::from(moth_core::ipc_error::classify_named(lang, &e, &["SteamGridDB"])))?;
     crate::covers::spawn_fill(app);
     Ok(true)
 }
@@ -101,7 +103,7 @@ mod tests {
     fn saving_a_key_asks_for_a_cover_fill() {
         let src = include_str!("sgdb_key.rs");
         let body = crate::test_support::body_of(src, "pub async fn set_sgdb_key(");
-        let (saved, spawned) = (body.find("??").expect("set_sgdb_key must propagate the save error"), body.find("spawn_fill(").expect("set_sgdb_key must spawn a cover fill after saving"));
+        let (saved, spawned) = (body.find("classify_named(lang, &e, &[\"SteamGridDB\"])))?;").expect("set_sgdb_key must propagate the save error"), body.find("spawn_fill(").expect("set_sgdb_key must spawn a cover fill after saving"));
         assert!(saved < spawned, "the fill is spawned only after a successful save");
     }
 

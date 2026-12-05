@@ -5,7 +5,7 @@
 //! the account link and keeps every game and session. See src-tauri/README.md "itch.io and Xbox
 //! connectors".
 
-use crate::ipc::IpcResult;
+use crate::ipc::{IpcError, IpcResult};
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result};
@@ -142,7 +142,7 @@ pub async fn set_store_key(app: AppHandle, wiping: tauri::State<'_, Wiping>, sto
     let lang = crate::repo::language(&app.state::<AppState>().open_read()?);
     let setup = tauri::async_runtime::spawn_blocking(move || connect(lang, &data_dir, &ConnectorNet::default(), &flag, store, &key))
         .await
-        .map_err(|_| "The check was interrupted.".to_string())??;
+        .map_err(|_| IpcError::localized(lang, moth_core::ipc_error::INTERRUPTED))??;
     let state = app.state::<AppState>();
     if let Some(auth) = read_auth(&state.data_dir, store) {
         link_account(&state.open()?, store, &auth.user_id).map_err(|e| e.to_string())?;

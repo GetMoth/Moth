@@ -26,13 +26,14 @@ pub fn mask_key(key: &str) -> String {
     format!("•••• {tail}")
 }
 
-/// What Steam's answer to one test call means.
-pub fn explain_status(status: u16) -> String {
+/// What Steam's answer to one test call means, in the same words as the other keyed stores (`api_key::explain_status`).
+pub fn explain_status(lang: crate::i18n::Lang, status: u16) -> String {
+    use crate::i18n::tr_with;
     match status {
-        401 | 403 => "Steam rejected this key. Check it was copied whole.".to_string(),
-        429 => "Steam says too many requests. Try again in a minute.".to_string(),
-        500..=599 => "Steam is having trouble right now. Try again later.".to_string(),
-        other => format!("Steam answered with an unexpected status ({other})."),
+        401 | 403 => tr_with(lang, crate::ipc_error::KEY_REFUSED, &["Steam"]),
+        429 => tr_with(lang, "{} got too many requests. Try again later.", &["Steam"]),
+        500..=599 => tr_with(lang, "{} is having trouble right now. Try again later.", &["Steam"]),
+        other => tr_with(lang, "{} answered with an unexpected status ({}).", &["Steam", &other.to_string()]),
     }
 }
 
@@ -60,7 +61,9 @@ mod tests {
 
     #[test]
     fn steam_failures_read_plainly() {
-        assert!(explain_status(403).starts_with("Steam rejected this key"));
-        assert!(explain_status(503).contains("trouble"));
+        assert_eq!(explain_status(crate::i18n::Lang::English, 403), "Steam didn't accept this key. Copy the whole key and paste it again.");
+        assert!(explain_status(crate::i18n::Lang::English, 503).contains("trouble"));
+        let de = explain_status(crate::i18n::Lang::German, 403);
+        assert!(de.starts_with("Steam") && !de.contains("didn't"), "{de}");
     }
 }

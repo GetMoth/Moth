@@ -157,11 +157,12 @@ pub fn verify_key(ep: &ItadEndpoints, key: &str, gate: &Gate) -> Result<(), NetE
     net.send("/games/prices/v3?country=US", Some(ids_body(&["018d937f-21e1-728e-86d7-9acb3c59f2bb".to_string()]))).map(|_| ())
 }
 
+/// English errors; `set_itad_key` gives them their code and the reader's language (`ipc_error::classify_named`).
 pub fn check_key(ep: &ItadEndpoints, key: &str, gate: &Gate) -> Result<(), String> {
     match verify_key(ep, key, gate) {
         Ok(()) => Ok(()),
-        Err(NetError::Refused) => Err("IsThereAnyDeal did not accept that key.".into()),
-        Err(_) => Err("Moth could not check the key right now, so it was not saved. Try again in a moment.".into()),
+        Err(NetError::Refused) => Err(moth_core::ipc_error::english(moth_core::ipc_error::KEY_REFUSED, "IsThereAnyDeal")),
+        Err(_) => Err(moth_core::i18n::i18n_key("Moth couldn't test the key right now, so it wasn't saved. Try again in a moment.").into()),
     }
 }
 
@@ -185,6 +186,12 @@ pub struct ItadSummary {
 }
 
 impl ItadSummary {
+    /// What the Deals note keeps about this run.
+    pub fn outcome(&self, looked_at: usize, paused: bool) -> moth_core::deals_note::Outcome {
+        let n = |v: usize| u32::try_from(v).unwrap_or(u32::MAX);
+        moth_core::deals_note::Outcome::Done { looked_at: n(looked_at), matched: n(self.matched), unmatched: n(self.unmatched), priced: n(self.priced), failed: n(self.failed), stopped: self.stopped, refused: self.refused, paused }
+    }
+
     pub fn log_line(&self) -> String {
         let mut line = format!("itad: {} matched, {} unmatched, {} priced", self.matched, self.unmatched, self.priced);
         if self.failed > 0 {
@@ -567,11 +574,13 @@ mod tests {
         let gate = Gate::default();
         let refused = crate::stub_http::serve(|_| (403, "{}".into()));
         let err = crate::itad_key::save_checked(&dir, KEY, &wiping, |k| check_key(&ep(&refused), k, &gate)).unwrap_err();
-        assert!(err.contains("did not accept"), "{err}");
+        assert_eq!(err, "IsThereAnyDeal didn't accept this key. Copy the whole key and paste it again.");
         assert_eq!(crate::itad_key::saved(&dir), Ok(false));
         let down = crate::stub_http::serve(|_| (503, "{}".into()));
         let err = crate::itad_key::save_checked(&dir, KEY, &wiping, |k| check_key(&ep(&down), k, &gate)).unwrap_err();
-        assert!(err.contains("could not check"), "{err}");
+        assert!(err.contains("couldn't test the key"), "{err}");
+        let de = crate::ipc::IpcError::from(moth_core::ipc_error::classify_named(moth_core::i18n::Lang::German, &err, &["IsThereAnyDeal"]));
+        assert!(!de.message.contains("couldn't"), "{}", de.message);
         assert_eq!(crate::itad_key::saved(&dir), Ok(false));
         let good = crate::stub_http::serve(|_| (200, "[]".into()));
         assert_eq!(crate::itad_key::save_checked(&dir, KEY, &wiping, |k| check_key(&ep(&good), k, &gate)), Ok(()));
