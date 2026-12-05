@@ -1,0 +1,145 @@
+name: mirror
+
+# After Nenad publishes a GitHub release, copies its files to updates.getmoth.app (the R2 bucket moth-updates)
+# and then puts a second signed manifest there as v1/manifest.json, with download addresses on updates.getmoth.app,
+# so an update still downloads when GitHub is down. How to cut a release: src-tauri/README.md "Updates".
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'A published release tag to copy, e.g. v0.1.1'
+        required: true
+      dry_run:
+        description: 'Build and sign the mirror manifest but upload nothing'
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mirror
+  cancel-in-progress: false
+
+env:
+  WRANGLER_VERSION: 4.40.0
+  BUCKET: moth-updates
+  HOST: https://updates.getmoth.app
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    # The update key's seed and the Cloudflare token are secrets of this environment, with Nenad as required reviewer.
+    environment: release
+    env:
+      TAG: ${{ inputs.tag || github.event.release.tag_name }}
+      DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || 'false' }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: A published, final release
+        run: |
+          case "$TAG" in v[0-9]*) ;; *) echo "::error::$TAG is not a version tag"; exit 1 ;; esac
+          gh release view "$TAG" --json isDraft,isPrerelease --jq '"\(.isDraft) \(.isPrerelease)"' > state.txt
+          if [ "$(cat state.txt)" != "false false" ]; then
+            echo "::error::$TAG is a draft or a pre-release (state: $(cat state.txt)); nothing was copied."
+            exit 1
+          fi
+      - name: The secrets are set
+        env:
+          MOTH_UPDATE_SEED: ${{ secrets.MOTH_UPDATE_SEED }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        # Only their presence is tested; Actions masks secret values in the log, and they are never printed.
+        run: |
+          for name in MOTH_UPDATE_SEED CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID; do
+            if [ -z "${!name}" ]; then
+              echo "::error::The $name secret is missing (release environment). Nothing was copied."
+              exit 1
+            fi
+          done
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: refs/tags/${{ env.TAG }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - name: Download the release files
+        run: |
+          mkdir release
+          gh release download "$TAG" --dir release
+          ls -l release
+          test -f release/update-manifest.json && test -f release/update-manifest.json.sig
+      - name: The GitHub manifest is the one this tag signed
+        run: node scripts/sign_update_manifest.mjs verify release/update-manifest.json
+      - name: Write the mirror manifest
+        run: |
+          one() {
+            local found
+            mapfile -t found < <(find release -maxdepth 1 -type f -name "$1")
+            if [ "${#found[@]}" -ne 1 ]; then
+              echo "::error::expected exactly one $1 in the release" >&2
+              return 1
+            fi
+            printf '%s' "${found[0]}"
+          }
+          version="${TAG#v}"
+          mkdir mirror
+          node scripts/release_manifest.mjs write --version "$version" \
+            --base-url "$HOST/releases/$TAG" \
+            --out mirror/manifest.json \
+            --asset "windows_exe=$(one '*-setup.exe')" --asset "app_image=$(one '*.AppImage')" \
+            --asset "deb=$(one '*.deb')" --asset "rpm=$(one '*.rpm')"
+      - name: Sign it
+        env:
+          MOTH_UPDATE_SEED: ${{ secrets.MOTH_UPDATE_SEED }}
+        run: node scripts/sign_update_manifest.mjs sign mirror/manifest.json
+      - name: Check the signature against the key compiled into this tag
+        run: node scripts/sign_update_manifest.mjs verify mirror/manifest.json
+      - name: Same files, same hashes as the GitHub manifest
+        run: |
+          node -e '
+            const fs = require("fs");
+            const a = JSON.parse(fs.readFileSync("release/update-manifest.json", "utf8"));
+            const b = JSON.parse(fs.readFileSync("mirror/manifest.json", "utf8"));
+            const pick = (m) => JSON.stringify(m.assets.map((x) => [x.kind, x.sha256, x.size]).sort());
+            if (a.version !== b.version || pick(a) !== pick(b)) { console.error("The two manifests disagree."); process.exit(1); }
+          '
+      - name: Only the latest release becomes the live list
+        id: latest
+        run: |
+          latest="$(gh api "repos/$GH_REPO/releases/latest" --jq .tag_name)"
+          if [ "$latest" = "$TAG" ]; then echo "live=true" >> "$GITHUB_OUTPUT"; else echo "live=false" >> "$GITHUB_OUTPUT"; echo "::warning::$TAG is not the latest release ($latest); its files are copied but v1/manifest.json is left alone."; fi
+      - name: Copy the files, then the manifest
+        if: env.DRY_RUN != 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          LIVE: ${{ steps.latest.outputs.live }}
+        run: |
+          put() {
+            npx --yes "wrangler@$WRANGLER_VERSION" r2 object put "$BUCKET/$1" --file "$2" --content-type "$3" --cache-control "$4" --remote
+          }
+          immutable='public, max-age=31536000, immutable'
+          for f in release/*; do
+            put "releases/$TAG/$(basename "$f")" "$f" application/octet-stream "$immutable"
+          done
+          put "releases/$TAG/manifest.json" mirror/manifest.json application/json "$immutable"
+          put "releases/$TAG/manifest.json.sig" mirror/manifest.json.sig text/plain "$immutable"
+          if [ "$LIVE" = "true" ]; then
+            put v1/manifest.json mirror/manifest.json application/json 'public, max-age=300'
+            put v1/manifest.json.sig mirror/manifest.json.sig text/plain 'public, max-age=300'
+          fi
+      - name: What the host now serves
+        if: env.DRY_RUN != 'true' && steps.latest.outputs.live == 'true'
+        run: |
+          curl -fsS "$HOST/v1/manifest.json" -o served.json
+          curl -fsS "$HOST/v1/manifest.json.sig" -o served.sig
+          cmp served.json mirror/manifest.json
+          cmp served.sig mirror/manifest.json.sig
+          exe="$(find release -maxdepth 1 -name '*-setup.exe')"
+          curl -fsS "$HOST/releases/$TAG/$(basename "$exe")" | sha256sum | cut -d' ' -f1 > served.sha
+          sha256sum "$exe" | cut -d' ' -f1 | cmp - served.sha
