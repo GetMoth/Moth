@@ -28,6 +28,12 @@ function Bump() {
   );
 }
 
+async function placeButton() {
+  const place = await screen.findByRole("button", { name: "Place the hours" });
+  await waitFor(() => expect(place).toBeEnabled());
+  return place;
+}
+
 function setup(extra: Partial<MothApi> = {}, group = GROUP) {
   const base = fixtureApi();
   const api: MothApi = {
@@ -81,7 +87,7 @@ describe("PlaceHoursDialog", () => {
     const api = setup();
     await screen.findByRole("dialog", { name: "Place the missing hours" });
     expect(screen.getByText("Steam says 6h of Hollow Knight: Silksong between 14 and 24 Sep that Moth didn't see.")).toBeInTheDocument();
-    await user.click(await screen.findByRole("button", { name: "Place the hours" }));
+    await user.click(await placeButton());
     const [id, days] = vi.mocked(api.placeStoreHours).mock.calls[0] ?? [];
     expect(id).toBe("acct|1030300|2026-09-14|2026-09-24");
     expect(days?.reduce((sum, d) => sum + d.minutes, 0)).toBe(360);
@@ -92,8 +98,7 @@ describe("PlaceHoursDialog", () => {
     const base = fixtureApi();
     const placeStoreHours = vi.fn(() => new Promise<never>(() => undefined));
     setup({ placeStoreHours, checkPlacement: base.checkPlacement.bind(base) });
-    const place = await screen.findByRole("button", { name: "Place the hours" });
-    await waitFor(() => expect(place).toBeEnabled());
+    const place = await placeButton();
     await user.click(place);
     await user.click(place);
     expect(placeStoreHours).toHaveBeenCalledTimes(1);
@@ -165,16 +170,16 @@ describe("PlaceHoursDialog", () => {
       }),
       getPendingPlacements: () => (gone ? Promise.resolve({ groups: [], pending: 0, notes: [] }) : base.getPendingPlacements()),
     });
-    await user.click(await screen.findByRole("button", { name: "Place the hours" }));
-    expect(await screen.findByText("That question was already answered.")).toBeInTheDocument();
+    await user.click(await placeButton());
+    await screen.findByText("That question was already answered.");
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-    expect(screen.getByText("That question was already answered.")).toBeInTheDocument();
+    expect(await screen.findByText("That question was already answered.")).toBeInTheDocument();
   });
 
   it("shows a failure inside the dialog and does not toast it again after Cancel", async () => {
     const user = userEvent.setup();
     setup({ placeStoreHours: vi.fn(() => Promise.reject(new Error("Database busy."))) });
-    await user.click(await screen.findByRole("button", { name: "Place the hours" }));
+    await user.click(await placeButton());
     expect(await screen.findByRole("alert")).toHaveTextContent("Database busy.");
     expect(screen.getAllByText("Database busy.")).toHaveLength(1);
     await user.click(screen.getByRole("button", { name: "Cancel" }));
