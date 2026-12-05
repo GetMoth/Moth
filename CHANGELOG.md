@@ -6,7 +6,6 @@ Easier Steam setup, clearer game lengths, a first-run progress bar and plainer w
 
 ### Steam
 
-- Connect Steam with your profile name, without an API key.
 - The Steam key steps now explain Steam Guard.
 
 ### Game lengths

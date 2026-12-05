@@ -3,7 +3,6 @@
   "date": "2026-12-05",
   "summary": "Easier Steam setup, clearer game lengths, a first-run progress bar and plainer wording.",
   "changes": [
-    "Connect Steam with your profile name, without an API key.",
     "The Steam key steps now explain Steam Guard.",
     "A game without a length says why, with two ways to fix it.",
     "HowLongToBeat and IGDB are explained in one place.",
@@ -20,7 +19,6 @@
     {
       "title": "Steam",
       "changes": [
-        "Connect Steam with your profile name, without an API key.",
         "The Steam key steps now explain Steam Guard."
       ]
     },

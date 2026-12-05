@@ -77,7 +77,7 @@
 
 ## Connecting your stores
 
-Steam, GOG, Epic, itch.io and Xbox connect in Settings, Stores; PlayStation, Switch and the EA app are experimental connectors you turn on there. Steam connects with your profile name or your own free Steam Web API key; Moth never signs in to your Steam account. Moth only reads: it never buys, changes or posts anything. Some connections are unofficial and could, at worst, get an account banned. How to connect each one, and what each needs, is in the [guide](https://getmoth.app/guide#stores).
+Steam, GOG, Epic, itch.io and Xbox connect in Settings, Stores; PlayStation, Switch and the EA app are experimental connectors you turn on there. Steam connects with your own free Steam Web API key; Moth never signs in to your Steam account. Moth only reads: it never buys, changes or posts anything. Some connections are unofficial and could, at worst, get an account banned. How to connect each one, and what each needs, is in the [guide](https://getmoth.app/guide#stores).
 
 ## Data sources
 
@@ -85,7 +85,7 @@ What Moth reads from each service. The same list is at [getmoth.app/data-sources
 
 | Source | How | What Moth takes |
 |---|---|---|
-| [Steam](https://store.steampowered.com) | Profile name or your own key | Library, play time, wishlist, covers and release dates. Connect with your profile name, or with a free key. Your profile's game details must be public. Covers and release dates need no key. |
+| [Steam](https://store.steampowered.com) | Your own key | Library, play time, wishlist, covers and release dates. Connect with a free key. Your profile's game details must be public. Covers and release dates need no key. |
 | [GOG](https://www.gog.com) | Unofficial, experimental | Library, play time and wishlist. |
 | [Epic Games Store](https://store.epicgames.com) | Unofficial, experimental | Library, play time and wishlist. |
 | [Xbox](https://www.xbox.com) | Experimental | Library and achievements, plus play time when the service returns it. Connects through Microsoft sign-in or [OpenXBL](https://xbl.io), a third-party service with its own terms. |
