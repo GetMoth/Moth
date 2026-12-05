@@ -179,7 +179,7 @@ pub fn emulated_view(lang: Lang, line: String, choices: Vec<crate::emulation::Em
         args: String::new(),
         note: None,
         advanced: None,
-        emu: (!choices.is_empty()).then(|| EmuSetup { choices, chosen, default_label }),
+        emu: (!choices.is_empty()).then_some(EmuSetup { choices, chosen, default_label }),
     }
 }
 
