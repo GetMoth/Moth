@@ -3588,5 +3588,9 @@
   "Couldn't start the price refresh on this device.": "Không bắt đầu làm mới giá được trên thiết bị này.",
   "Couldn't open the library to refresh prices.": "Không mở được thư viện để làm mới giá.",
   "Couldn't read the wishlist.": "Không đọc được danh sách mong muốn.",
-  "Price refresh failed. Moth tries again later.": "Làm mới giá thất bại. Moth sẽ thử lại sau."
+  "Price refresh failed. Moth tries again later.": "Làm mới giá thất bại. Moth sẽ thử lại sau.",
+  "Moth won't start {}: it isn't a game's own program.": "Moth sẽ không chạy {}: đây không phải chương trình của chính trò chơi.",
+  "The game's folder is no longer there.": "Thư mục của trò chơi không còn nữa.",
+  "{} is no longer inside the game's folder.": "{} không còn nằm trong thư mục của trò chơi.",
+  "{}. {} {}": "{}. {} {}"
 }

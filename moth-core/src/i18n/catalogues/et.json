@@ -3666,5 +3666,9 @@
   "Couldn't start the price refresh on this device.": "Hindade värskendamist ei saanud selles seadmes alustada.",
   "Couldn't open the library to refresh prices.": "Kogu ei saanud hindade värskendamiseks avada.",
   "Couldn't read the wishlist.": "Soovinimekirja ei saanud lugeda.",
-  "Price refresh failed. Moth tries again later.": "Hindade värskendamine ebaõnnestus. Moth proovib hiljem uuesti."
+  "Price refresh failed. Moth tries again later.": "Hindade värskendamine ebaõnnestus. Moth proovib hiljem uuesti.",
+  "Moth won't start {}: it isn't a game's own program.": "Moth ei käivita faili {}: see pole mängu enda programm.",
+  "The game's folder is no longer there.": "Mängu kausta pole enam.",
+  "{} is no longer inside the game's folder.": "{} pole enam mängu kaustas.",
+  "{}. {} {}": "{}. {} {}"
 }

@@ -459,7 +459,7 @@
  {
   "key": "Allow Moth to write there, or choose another folder.",
   "placeholders": 0,
-  "where": "moth-core/src/error_catalog.rs:171"
+  "where": "moth-core/src/error_catalog.rs:175"
  },
  {
   "key": "Allow logging missed play",
@@ -544,7 +544,7 @@
  {
   "key": "Another Moth window may be open.",
   "placeholders": 0,
-  "where": "moth-core/src/error_catalog.rs:191"
+  "where": "moth-core/src/error_catalog.rs:195"
  },
  {
   "key": "Another device",
@@ -559,7 +559,7 @@
  {
   "key": "Another device's changes are dated ahead of this clock. Moth holds them until this clock catches up.",
   "placeholders": 0,
-  "where": "moth-core/src/error_catalog.rs:194"
+  "where": "moth-core/src/error_catalog.rs:198"
  },
  {
   "key": "Another game…",
@@ -812,7 +812,7 @@
  {
   "key": "Can't open a sync file",
   "placeholders": 0,
-  "where": "moth-core/src/error_catalog.rs:199"
+  "where": "moth-core/src/error_catalog.rs:203"
  },
  {
   "key": "Can't reach Steam.",
@@ -822,7 +822,7 @@
  {
   "key": "Can't reach {}",
   "placeholders": 1,
-  "where": "moth-core/src/error_catalog.rs:181"
+  "where": "moth-core/src/error_catalog.rs:185"
  },
  {
   "key": "Can't reach {}. Use the same Wi-Fi, or pick a shared folder.",
@@ -832,12 +832,12 @@
  {
   "key": "Can't read a store's game list",
   "placeholders": 0,
-  "where": "moth-core/src/error_catalog.rs:206"
+  "where": "moth-core/src/error_catalog.rs:210"
  },
  {
   "key": "Can't read a sync file from another device",
   "placeholders": 0,
-  "where": "moth-core/src/error_catalog.rs:147"
+  "where": "moth-core/src/error_catalog.rs:151"
  },
  {
   "key": "Can't read the game list from {}",
@@ -847,7 +847,7 @@
  {
   "key": "Can't write to the sync folder",
   "placeholders": 0,
-  "where": "moth-core/src/error_catalog.rs:169"
+  "where": "moth-core/src/error_catalog.rs:173"
  },
  {
   "key": "Cancel refresh",
@@ -952,12 +952,12 @@
  {
   "key": "Clocks don't match",
   "placeholders": 0,
-  "where": "moth-core/src/error_catalog.rs:193"
+  "where": "moth-core/src/error_catalog.rs:197"
  },
  {
   "key": "Close it, then retry.",
   "placeholders": 0,
-  "where": "moth-core/src/error_catalog.rs:191"
+  "where": "moth-core/src/error_catalog.rs:195"
  },
  {
   "key": "Close to the ending.",
@@ -1174,7 +1174,7 @@
  {
   "key": "Couldn't open the library to refresh prices.",
   "placeholders": 0,
-  "where": "moth-core/src/deals_note.rs:41"
+  "where": "moth-core/src/deals_note.rs:44"
  },
  {
   "key": "Couldn't reach",
@@ -1204,7 +1204,7 @@
  {
   "key": "Couldn't read the wishlist.",
   "placeholders": 0,
-  "where": "moth-core/src/deals_note.rs:42"
+  "where": "moth-core/src/deals_note.rs:45"
  },
  {
   "key": "Couldn't receive",
@@ -1239,7 +1239,7 @@
  {
   "key": "Couldn't send the report. Try again, or save it to a file.",
   "placeholders": 0,
-  "where": "moth-core/src/error_catalog.rs:340"
+  "where": "moth-core/src/error_catalog.rs:344"
  },
  {
   "key": "Couldn't start looking for updates.",
@@ -1249,7 +1249,7 @@
  {
   "key": "Couldn't start the price refresh on this device.",
   "placeholders": 0,
-  "where": "moth-core/src/deals_note.rs:40"
+  "where": "moth-core/src/deals_note.rs:43"
  },
  {
   "key": "Count 1 game",
@@ -1315,7 +1315,7 @@
  {
   "key": "Data in use",
   "placeholders": 0,
-  "where": "moth-core/src/error_catalog.rs:191"
+  "where": "moth-core/src/error_catalog.rs:195"
  },
  {
   "key": "Database integrity",
@@ -1435,7 +1435,7 @@
  {
   "key": "Disk full",
   "placeholders": 0,
-  "where": "moth-core/src/error_catalog.rs:190"
+  "where": "moth-core/src/error_catalog.rs:194"
  },
  {
   "key": "Disk space for Windows games",
@@ -1832,7 +1832,7 @@
  {
   "key": "Free some space, then retry.",
   "placeholders": 0,
-  "where": "moth-core/src/error_catalog.rs:190"
+  "where": "moth-core/src/error_catalog.rs:194"
  },
  {
   "key": "Friday",
@@ -2380,7 +2380,7 @@
  {
   "key": "IsThereAnyDeal didn't accept the key",
   "placeholders": 0,
-  "where": "moth-core/src/deals_note.rs:57"
+  "where": "moth-core/src/deals_note.rs:60"
  },
  {
   "key": "It didn't answer. It may be off, asleep or on another network.",
@@ -2405,17 +2405,17 @@
  {
   "key": "It may be read-only.",
   "placeholders": 0,
-  "where": "moth-core/src/error_catalog.rs:170"
+  "where": "moth-core/src/error_catalog.rs:174"
  },
  {
   "key": "It may still be downloading, or Moth lacks permission.",
   "placeholders": 0,
-  "where": "moth-core/src/error_catalog.rs:200"
+  "where": "moth-core/src/error_catalog.rs:204"
  },
  {
   "key": "It may use a different sync code.",
   "placeholders": 0,
-  "where": "moth-core/src/error_catalog.rs:148"
+  "where": "moth-core/src/error_catalog.rs:152"
  },
  {
   "key": "It records any game that starts on this computer.",
@@ -2455,12 +2455,12 @@
  {
   "key": "It was moved or its drive is disconnected.",
   "placeholders": 0,
-  "where": "moth-core/src/error_catalog.rs:164"
+  "where": "moth-core/src/error_catalog.rs:168"
  },
  {
   "key": "It's off or on another network.",
   "placeholders": 0,
-  "where": "moth-core/src/error_catalog.rs:182"
+  "where": "moth-core/src/error_catalog.rs:186"
  },
  {
   "key": "Its first sale since it came out",
@@ -3153,7 +3153,7 @@
  {
   "key": "Moth can't read your saved sign-ins.",
   "placeholders": 0,
-  "where": "moth-core/src/error_catalog.rs:160"
+  "where": "moth-core/src/error_catalog.rs:164"
  },
  {
   "key": "Moth can't read {} anymore and paused it.",
@@ -3163,12 +3163,12 @@
  {
   "key": "Moth can't refresh the store.",
   "placeholders": 0,
-  "where": "moth-core/src/error_catalog.rs:188"
+  "where": "moth-core/src/error_catalog.rs:192"
  },
  {
   "key": "Moth can't refresh {}.",
   "placeholders": 1,
-  "where": "moth-core/src/error_catalog.rs:187"
+  "where": "moth-core/src/error_catalog.rs:191"
  },
  {
   "key": "Moth can't save to this folder. Allow Moth to write there, or choose another.",
@@ -3178,7 +3178,7 @@
  {
   "key": "Moth can't save.",
   "placeholders": 0,
-  "where": "moth-core/src/error_catalog.rs:190"
+  "where": "moth-core/src/error_catalog.rs:194"
  },
  {
   "key": "Moth can't see your apps yet",
@@ -3258,7 +3258,7 @@
  {
   "key": "Moth found conflicting data and paused sync.",
   "placeholders": 0,
-  "where": "moth-core/src/error_catalog.rs:154"
+  "where": "moth-core/src/error_catalog.rs:158"
  },
  {
   "key": "Moth gets your Xbox games and achievements from OpenXBL (xbl.io), a third-party service with its own terms. It receives your key and nothing else. The key stays on this device.",
@@ -3418,6 +3418,11 @@
   "where": "moth-core/src/toasts.rs:67"
  },
  {
+  "key": "Moth won't start {}: it isn't a game's own program.",
+  "placeholders": 1,
+  "where": "src-tauri/src/launcher/facts.rs:116"
+ },
+ {
   "key": "Moth {}",
   "placeholders": 1,
   "where": "moth-core/src/update.rs:639"
@@ -3555,7 +3560,7 @@
  {
   "key": "No IsThereAnyDeal key saved.",
   "placeholders": 0,
-  "where": "moth-core/src/deals_note.rs:38"
+  "where": "moth-core/src/deals_note.rs:41"
  },
  {
   "key": "No Vulkan driver found",
@@ -3570,7 +3575,7 @@
  {
   "key": "No connection. Save it to a file instead?",
   "placeholders": 0,
-  "where": "moth-core/src/error_catalog.rs:340"
+  "where": "moth-core/src/error_catalog.rs:344"
  },
  {
   "key": "No cover found. Moth draws one.",
@@ -4021,7 +4026,7 @@
  {
   "key": "Online storage sign-in expired",
   "placeholders": 0,
-  "where": "moth-core/src/error_catalog.rs:175"
+  "where": "moth-core/src/error_catalog.rs:179"
  },
  {
   "key": "Only HowLongToBeat lengths can be chosen.",
@@ -4422,7 +4427,7 @@
  {
   "key": "Price refresh failed. Moth tries again later.",
   "placeholders": 0,
-  "where": "moth-core/src/deals_note.rs:43"
+  "where": "moth-core/src/deals_note.rs:46"
  },
  {
   "key": "Prices & covers",
@@ -4547,12 +4552,12 @@
  {
   "key": "Reconnect the drive or choose the folder again.",
   "placeholders": 0,
-  "where": "moth-core/src/error_catalog.rs:165"
+  "where": "moth-core/src/error_catalog.rs:169"
  },
  {
   "key": "Reconnect the store.",
   "placeholders": 0,
-  "where": "moth-core/src/error_catalog.rs:188"
+  "where": "moth-core/src/error_catalog.rs:192"
  },
  {
   "key": "Reconnect to refresh.",
@@ -4562,7 +4567,7 @@
  {
   "key": "Reconnect {}.",
   "placeholders": 1,
-  "where": "moth-core/src/error_catalog.rs:187"
+  "where": "moth-core/src/error_catalog.rs:191"
  },
  {
   "key": "Record",
@@ -4788,7 +4793,7 @@
  {
   "key": "Report is too large. Save it to a file.",
   "placeholders": 0,
-  "where": "moth-core/src/error_catalog.rs:340"
+  "where": "moth-core/src/error_catalog.rs:344"
  },
  {
   "key": "Reports help find the cause. You can read each one.",
@@ -5018,7 +5023,7 @@
  {
   "key": "Secure storage locked",
   "placeholders": 0,
-  "where": "moth-core/src/error_catalog.rs:92"
+  "where": "moth-core/src/error_catalog.rs:96"
  },
  {
   "key": "See all upcoming",
@@ -5043,7 +5048,7 @@
  {
   "key": "Send a report.",
   "placeholders": 0,
-  "where": "moth-core/src/error_catalog.rs:155"
+  "where": "moth-core/src/error_catalog.rs:159"
  },
  {
   "key": "Send problem reports automatically",
@@ -5128,7 +5133,7 @@
  {
   "key": "Set the correct date, time and time zone on both devices.",
   "placeholders": 0,
-  "where": "moth-core/src/error_catalog.rs:195"
+  "where": "moth-core/src/error_catalog.rs:199"
  },
  {
   "key": "Settings > System > Date and time: turn on Automatic time.",
@@ -5243,7 +5248,7 @@
  {
   "key": "Sign in again.",
   "placeholders": 0,
-  "where": "moth-core/src/error_catalog.rs:177"
+  "where": "moth-core/src/error_catalog.rs:181"
  },
  {
   "key": "Sign in in the window that opened.",
@@ -5588,7 +5593,7 @@
  {
   "key": "Store sign-in expired",
   "placeholders": 0,
-  "where": "moth-core/src/error_catalog.rs:188"
+  "where": "moth-core/src/error_catalog.rs:192"
  },
  {
   "key": "Store: {}",
@@ -5668,7 +5673,7 @@
  {
   "key": "Sync folder not found",
   "placeholders": 0,
-  "where": "moth-core/src/error_catalog.rs:163"
+  "where": "moth-core/src/error_catalog.rs:167"
  },
  {
   "key": "Sync key",
@@ -5678,12 +5683,12 @@
  {
   "key": "Sync paused",
   "placeholders": 0,
-  "where": "moth-core/src/error_catalog.rs:153"
+  "where": "moth-core/src/error_catalog.rs:157"
  },
  {
   "key": "Sync stops until you sign in.",
   "placeholders": 0,
-  "where": "moth-core/src/error_catalog.rs:176"
+  "where": "moth-core/src/error_catalog.rs:180"
  },
  {
   "key": "Sync trace",
@@ -5798,7 +5803,7 @@
  {
   "key": "Thanks. Report saved.",
   "placeholders": 0,
-  "where": "moth-core/src/error_catalog.rs:340"
+  "where": "moth-core/src/error_catalog.rs:344"
  },
  {
   "key": "That code doesn't look right. Codes look like MOTH-XXXX-XXXX-XXXX-XXXX.",
@@ -5999,6 +6004,11 @@
   "key": "The game you've started",
   "placeholders": 0,
   "where": "moth-core/src/first_run/reveal.rs:298"
+ },
+ {
+  "key": "The game's folder is no longer there.",
+  "placeholders": 0,
+  "where": "src-tauri/src/launcher/facts.rs:118"
  },
  {
   "key": "The games Moth can see are already in your Library.",
@@ -6431,7 +6441,7 @@
  {
   "key": "Turn it on or use the same Wi-Fi.",
   "placeholders": 0,
-  "where": "moth-core/src/error_catalog.rs:183"
+  "where": "moth-core/src/error_catalog.rs:187"
  },
  {
   "key": "Turn off the switch in Settings. Applies to this device only.",
@@ -6521,12 +6531,12 @@
  {
   "key": "Unlock your keyring, then retry.",
   "placeholders": 0,
-  "where": "moth-core/src/error_catalog.rs:94"
+  "where": "moth-core/src/error_catalog.rs:98"
  },
  {
   "key": "Unlock your phone, then retry.",
   "placeholders": 0,
-  "where": "moth-core/src/error_catalog.rs:92"
+  "where": "moth-core/src/error_catalog.rs:96"
  },
  {
   "key": "Unofficial · Experimental",
@@ -6637,7 +6647,7 @@
  {
   "key": "Use the same sync code on both.",
   "placeholders": 0,
-  "where": "moth-core/src/error_catalog.rs:149"
+  "where": "moth-core/src/error_catalog.rs:153"
  },
  {
   "key": "Use {}",
@@ -6682,7 +6692,7 @@
  {
   "key": "Wait for the download, or allow Moth to read the folder.",
   "placeholders": 0,
-  "where": "moth-core/src/error_catalog.rs:201"
+  "where": "moth-core/src/error_catalog.rs:205"
  },
  {
   "key": "Waiting",
@@ -7050,7 +7060,7 @@
  {
   "key": "You've sent a lot of reports. Try again in an hour.",
   "placeholders": 0,
-  "where": "moth-core/src/error_catalog.rs:340"
+  "where": "moth-core/src/error_catalog.rs:344"
  },
  {
   "key": "Your EA app games and their play time, from your EA account.",
@@ -7321,7 +7331,7 @@
  {
   "key": "another device",
   "placeholders": 0,
-  "where": "moth-core/src/error_catalog.rs:181"
+  "where": "moth-core/src/error_catalog.rs:185"
  },
  {
   "key": "banner, cropped to fit",
@@ -7747,7 +7757,7 @@
  {
   "key": "prices are paused for now",
   "placeholders": 0,
-  "where": "moth-core/src/deals_note.rs:60"
+  "where": "moth-core/src/deals_note.rs:63"
  },
  {
   "key": "process tree and launch marker; {} launch awaited",
@@ -7910,7 +7920,7 @@
  {
   "key": "stopped early",
   "placeholders": 0,
-  "where": "moth-core/src/deals_note.rs:54"
+  "where": "moth-core/src/deals_note.rs:57"
  },
  {
   "key": "stores are tested only when you press {}",
@@ -8569,7 +8579,7 @@
  {
   "key": "{} failed|other",
   "placeholders": 1,
-  "where": "moth-core/src/deals_note.rs:50"
+  "where": "moth-core/src/deals_note.rs:53"
  },
  {
   "key": "{} folder",
@@ -8590,7 +8600,7 @@
  {
   "key": "{} found|other",
   "placeholders": 1,
-  "where": "moth-core/src/deals_note.rs:47"
+  "where": "moth-core/src/deals_note.rs:50"
  },
  {
   "key": "{} game and its cover are in",
@@ -8874,6 +8884,11 @@
   "where": "moth-core/src/start_failure.rs:50"
  },
  {
+  "key": "{} is no longer inside the game's folder.",
+  "placeholders": 1,
+  "where": "src-tauri/src/launcher/facts.rs:120"
+ },
+ {
   "key": "{} is no longer pinned to a slot.",
   "placeholders": 1,
   "where": "moth-core/src/toasts.rs:73"
@@ -9025,7 +9040,7 @@
  {
   "key": "{} not found|other",
   "placeholders": 1,
-  "where": "moth-core/src/deals_note.rs:48"
+  "where": "moth-core/src/deals_note.rs:51"
  },
  {
   "key": "{} not refreshed for {}",
@@ -9072,12 +9087,12 @@
   "key": "{} price refreshed",
   "plural_of": "{} prices refreshed|other",
   "placeholders": 1,
-  "where": "moth-core/src/deals_note.rs:49"
+  "where": "moth-core/src/deals_note.rs:52"
  },
  {
   "key": "{} prices refreshed|other",
   "placeholders": 1,
-  "where": "moth-core/src/deals_note.rs:49"
+  "where": "moth-core/src/deals_note.rs:52"
  },
  {
   "key": "{} problem in the last 30 days.",
@@ -9253,12 +9268,12 @@
   "key": "{} wishlist game",
   "plural_of": "{} wishlist games|other",
   "placeholders": 1,
-  "where": "moth-core/src/deals_note.rs:45"
+  "where": "moth-core/src/deals_note.rs:48"
  },
  {
   "key": "{} wishlist games|other",
   "placeholders": 1,
-  "where": "moth-core/src/deals_note.rs:45"
+  "where": "moth-core/src/deals_note.rs:48"
  },
  {
   "key": "{} wishlisted game or DLC",
@@ -9410,6 +9425,11 @@
   "key": "{}. {}",
   "placeholders": 2,
   "where": "moth-core/src/connector_state.rs:144"
+ },
+ {
+  "key": "{}. {} {}",
+  "placeholders": 3,
+  "where": "moth-core/src/error_catalog.rs:88"
  },
  {
   "key": "{}: add {} more of PlayStation play?",

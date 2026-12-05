@@ -3604,5 +3604,9 @@
   "Couldn't start the price refresh on this device.": "Bu cihazda fiyat yenileme başlatılamadı.",
   "Couldn't open the library to refresh prices.": "Fiyatları yenilemek için kitaplık açılamadı.",
   "Couldn't read the wishlist.": "İstek listesi okunamadı.",
-  "Price refresh failed. Moth tries again later.": "Fiyat yenileme başarısız. Moth daha sonra yeniden deneyecek."
+  "Price refresh failed. Moth tries again later.": "Fiyat yenileme başarısız. Moth daha sonra yeniden deneyecek.",
+  "Moth won't start {}: it isn't a game's own program.": "Moth {} dosyasını başlatmaz: bu, oyunun kendi programı değil.",
+  "The game's folder is no longer there.": "Oyunun klasörü artık yok.",
+  "{} is no longer inside the game's folder.": "{} artık oyunun klasöründe değil.",
+  "{}. {} {}": "{}. {} {}"
 }

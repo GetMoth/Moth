@@ -4042,5 +4042,9 @@
   "Couldn't start the price refresh on this device.": "Не вдалося почати поновлення цін на цьому пристрої.",
   "Couldn't open the library to refresh prices.": "Не вдалося відкрити бібліотеку, щоб поновити ціни.",
   "Couldn't read the wishlist.": "Не вдалося прочитати список бажаного.",
-  "Price refresh failed. Moth tries again later.": "Не вдалося поновити ціни. Moth спробує пізніше."
+  "Price refresh failed. Moth tries again later.": "Не вдалося поновити ціни. Moth спробує пізніше.",
+  "Moth won't start {}: it isn't a game's own program.": "Moth не запустить {}: це не програма самої гри.",
+  "The game's folder is no longer there.": "Папки гри більше немає.",
+  "{} is no longer inside the game's folder.": "Файлу {} більше немає в папці гри.",
+  "{}. {} {}": "{}. {} {}"
 }

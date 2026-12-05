@@ -3464,7 +3464,9 @@ preview that shows it on this device only. It does sync to paired devices, throu
   minute, is a failure (`start_failed`): the live session is dropped unsaved and `launch-failed` carries
   one sentence (`failure_reason`) to a toast with "Use a timer instead" (`play_timer`). A program that is
   gone before the start (`launcher::checked_program`) gets the same sentence in the reader's language:
-  `spawn::start` reads the language first and passes it in. The Launch setup checks still pass English.
+  `spawn::start` reads the language first and passes it in, and so do Launch setup's `save` and
+  `pick_launch_program`. A program that isn't a game's own, or has left the game's folder, is said in
+  that language too.
 
 
 ## Launchers on this computer (Phase 14a2, `src/launcher_places.rs`, `moth-core/src/installed/{heroic,launchers}.rs`)

@@ -3738,5 +3738,9 @@
   "Couldn't start the price refresh on this device.": "Impossibile avviare il ricaricamento dei prezzi su questo dispositivo.",
   "Couldn't open the library to refresh prices.": "Impossibile aprire la libreria per ricaricare i prezzi.",
   "Couldn't read the wishlist.": "Impossibile leggere la lista desideri.",
-  "Price refresh failed. Moth tries again later.": "Ricaricamento dei prezzi non riuscito. Moth riproverà più tardi."
+  "Price refresh failed. Moth tries again later.": "Ricaricamento dei prezzi non riuscito. Moth riproverà più tardi.",
+  "Moth won't start {}: it isn't a game's own program.": "Moth non avvierà {}: non è un programma del gioco.",
+  "The game's folder is no longer there.": "La cartella del gioco non c'è più.",
+  "{} is no longer inside the game's folder.": "{} non è più nella cartella del gioco.",
+  "{}. {} {}": "{}. {} {}"
 }

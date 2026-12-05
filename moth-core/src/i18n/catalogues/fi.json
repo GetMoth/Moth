@@ -3667,5 +3667,9 @@
   "Couldn't start the price refresh on this device.": "Hintojen uudelleenhakua ei voitu aloittaa tällä laitteella.",
   "Couldn't open the library to refresh prices.": "Kirjastoa ei voitu avata hintojen uudelleenhakua varten.",
   "Couldn't read the wishlist.": "Toivelistaa ei voitu lukea.",
-  "Price refresh failed. Moth tries again later.": "Hintojen uudelleenhaku epäonnistui. Moth yrittää myöhemmin uudelleen."
+  "Price refresh failed. Moth tries again later.": "Hintojen uudelleenhaku epäonnistui. Moth yrittää myöhemmin uudelleen.",
+  "Moth won't start {}: it isn't a game's own program.": "Moth ei käynnistä tiedostoa {}: se ei ole pelin oma ohjelma.",
+  "The game's folder is no longer there.": "Pelin kansiota ei enää ole.",
+  "{} is no longer inside the game's folder.": "{} ei ole enää pelin kansiossa.",
+  "{}. {} {}": "{}. {} {}"
 }

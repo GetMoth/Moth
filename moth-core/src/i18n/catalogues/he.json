@@ -3748,5 +3748,9 @@
   "Couldn't start the price refresh on this device.": "לא ניתן היה להתחיל את רענון המחירים במכשיר הזה.",
   "Couldn't open the library to refresh prices.": "לא ניתן היה לפתוח את הספרייה כדי לרענן מחירים.",
   "Couldn't read the wishlist.": "לא ניתן היה לקרוא את רשימת המשאלות.",
-  "Price refresh failed. Moth tries again later.": "רענון המחירים נכשל. Moth ינסה שוב מאוחר יותר."
+  "Price refresh failed. Moth tries again later.": "רענון המחירים נכשל. Moth ינסה שוב מאוחר יותר.",
+  "Moth won't start {}: it isn't a game's own program.": "Moth לא יפעיל את {}: זו לא תוכנה של המשחק עצמו.",
+  "The game's folder is no longer there.": "תיקיית המשחק כבר לא קיימת.",
+  "{} is no longer inside the game's folder.": "{} כבר לא נמצא בתוך תיקיית המשחק.",
+  "{}. {} {}": "{}. {} {}"
 }

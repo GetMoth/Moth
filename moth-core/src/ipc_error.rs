@@ -160,7 +160,7 @@ fn catalog_words(kind: CatalogKind) -> String {
 pub fn classify_in(lang: crate::i18n::Lang, english: &str) -> Classified {
     let c = classify(english);
     let message = match classify_catalog(english, Source::Other) {
-        Some(kind @ (CatalogKind::DatabaseLocked | CatalogKind::SecretStoreLocked | CatalogKind::DiskFull)) if c.message == catalog_words(kind) => kind.entry_in(lang).sentence(),
+        Some(kind @ (CatalogKind::DatabaseLocked | CatalogKind::SecretStoreLocked | CatalogKind::DiskFull)) if c.message == catalog_words(kind) => kind.entry_in(lang).sentence_in(lang),
         _ => crate::i18n::tr(lang, &c.message),
     };
     Classified { message, ..c }
@@ -288,10 +288,17 @@ mod tests {
         use crate::i18n::Lang;
         for (raw, kind) in [("database is locked", CatalogKind::DatabaseLocked), ("No space left on device (os error 28)", CatalogKind::DiskFull), ("the secret store is locked: locked", CatalogKind::SecretStoreLocked)] {
             let german = classify_in(Lang::German, raw);
-            assert_eq!(german.message, kind.entry_in(Lang::German).sentence(), "{raw}");
+            assert_eq!(german.message, kind.entry_in(Lang::German).sentence_in(Lang::German), "{raw}");
             assert_ne!(german.message, kind.entry().sentence(), "{raw}");
             assert_eq!(german.code, classify(raw).code);
         }
+    }
+
+    #[test]
+    fn a_japanese_catalog_sentence_has_no_ascii_full_stop() {
+        let ja = classify_in(crate::i18n::Lang::Japanese, "the secret store is locked: locked");
+        assert!(!ja.message.contains(". ") && !ja.message.contains("。 "), "{}", ja.message);
+        assert!(ja.message.contains('。'), "{}", ja.message);
     }
 
     #[test]

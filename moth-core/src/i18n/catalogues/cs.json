@@ -3960,5 +3960,9 @@
   "Couldn't start the price refresh on this device.": "Obnovení cen se na tomto zařízení nepodařilo spustit.",
   "Couldn't open the library to refresh prices.": "Knihovnu se nepodařilo otevřít, takže ceny nelze obnovit.",
   "Couldn't read the wishlist.": "Seznam přání se nepodařilo načíst.",
-  "Price refresh failed. Moth tries again later.": "Obnovení cen selhalo. Moth to zkusí později znovu."
+  "Price refresh failed. Moth tries again later.": "Obnovení cen selhalo. Moth to zkusí později znovu.",
+  "Moth won't start {}: it isn't a game's own program.": "Moth {} nespustí: není to vlastní program hry.",
+  "The game's folder is no longer there.": "Složka hry už neexistuje.",
+  "{} is no longer inside the game's folder.": "Soubor {} už není ve složce hry.",
+  "{}. {} {}": "{}. {} {}"
 }

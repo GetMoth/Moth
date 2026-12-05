@@ -4271,5 +4271,9 @@
   "Couldn't start the price refresh on this device.": "تعذّر بدء تحديث الأسعار على هذا الجهاز.",
   "Couldn't open the library to refresh prices.": "تعذّر فتح المكتبة لتحديث الأسعار.",
   "Couldn't read the wishlist.": "تعذّرت قراءة قائمة الأمنيات.",
-  "Price refresh failed. Moth tries again later.": "فشل تحديث الأسعار. سيحاول Moth مجددًا لاحقًا."
+  "Price refresh failed. Moth tries again later.": "فشل تحديث الأسعار. سيحاول Moth مجددًا لاحقًا.",
+  "Moth won't start {}: it isn't a game's own program.": "لن يشغّل Moth الملف {}: ليس برنامج اللعبة نفسها.",
+  "The game's folder is no longer there.": "لم يعد مجلد اللعبة موجودًا.",
+  "{} is no longer inside the game's folder.": "لم يعد {} داخل مجلد اللعبة.",
+  "{}. {} {}": "{}. {} {}"
 }

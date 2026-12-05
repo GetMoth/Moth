@@ -4,7 +4,7 @@
 use chrono::{DateTime, Datelike};
 use serde::{Deserialize, Serialize};
 
-use crate::i18n::{day_label, tr, tr_plural, Lang};
+use crate::i18n::{day_label, tr, tr_plural, tr_with, Lang};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
@@ -19,6 +19,9 @@ pub enum Outcome {
     /// The refresh itself failed; the reason goes to the log only. Records from before carry a `detail`, which is ignored.
     Failed,
     Done { looked_at: u32, matched: u32, unmatched: u32, priced: u32, failed: u32, stopped: bool, refused: bool, paused: bool },
+    /// A kind written by a newer version; it reads as a plain failure.
+    #[serde(other)]
+    Unknown,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -36,11 +39,11 @@ pub fn parse(text: &str) -> Option<DealsNote> {
 fn outcome_text(lang: Lang, outcome: &Outcome) -> String {
     match outcome {
         Outcome::NoKey => tr(lang, "No IsThereAnyDeal key saved."),
-        Outcome::KeyLocked => crate::error_catalog::CatalogKind::SecretStoreLocked.entry_in(lang).sentence(),
+        Outcome::KeyLocked => crate::error_catalog::CatalogKind::SecretStoreLocked.entry_in(lang).sentence_in(lang),
         Outcome::CouldNotStart => tr(lang, "Couldn't start the price refresh on this device."),
         Outcome::CouldNotOpenLibrary => tr(lang, "Couldn't open the library to refresh prices."),
         Outcome::WishlistUnreadable => tr(lang, "Couldn't read the wishlist."),
-        Outcome::Failed => tr(lang, "Price refresh failed. Moth tries again later."),
+        Outcome::Failed | Outcome::Unknown => tr(lang, "Price refresh failed. Moth tries again later."),
         Outcome::Done { looked_at, matched, unmatched, priced, failed, stopped, refused, paused } => {
             let mut parts = vec![tr_plural(lang, (*looked_at).into(), "{} wishlist game", "{} wishlist games")];
             let counts = [
@@ -59,7 +62,7 @@ fn outcome_text(lang: Lang, outcome: &Outcome) -> String {
             if *paused {
                 parts.push(tr(lang, "prices are paused for now"));
             }
-            parts.join(", ")
+            parts.into_iter().reduce(|a, b| tr_with(lang, "{}, {}", &[&a, &b])).unwrap_or_default()
         }
     }
 }
@@ -115,6 +118,22 @@ mod tests {
         assert_eq!(parse("Dec 5, 21:04 · No key to check prices with."), None);
         let stored = serde_json::to_string(&note(Outcome::WishlistUnreadable)).unwrap();
         assert_eq!(parse(&stored), Some(note(Outcome::WishlistUnreadable)));
+    }
+
+    #[test]
+    fn a_kind_from_a_newer_version_reads_as_a_failure() {
+        let newer = parse(r#"{"at":"2026-12-05T21:04:00+01:00","outcome":{"kind":"something_new","extra":1}}"#).expect("reads");
+        assert_eq!(newer.outcome, Outcome::Unknown);
+        assert_eq!(line(Lang::German, &newer), line(Lang::German, &note(Outcome::Failed)));
+    }
+
+    #[test]
+    fn japanese_counts_and_sentences_use_japanese_punctuation() {
+        let done = Outcome::Done { looked_at: 12, matched: 10, unmatched: 2, priced: 9, failed: 1, stopped: true, refused: false, paused: false };
+        let ja = line(Lang::Japanese, &note(done));
+        assert!(ja.contains('、') && !ja.contains(", "), "{ja}");
+        let locked = line(Lang::Japanese, &note(Outcome::KeyLocked));
+        assert!(!locked.contains(". ") && !locked.contains("。 "), "{locked}");
     }
 
     #[test]

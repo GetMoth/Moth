@@ -4042,5 +4042,9 @@
   "Couldn't start the price refresh on this device.": "Не удалось начать повторную загрузку цен на этом устройстве.",
   "Couldn't open the library to refresh prices.": "Не удалось открыть библиотеку, чтобы загрузить цены заново.",
   "Couldn't read the wishlist.": "Не удалось прочитать список желаемого.",
-  "Price refresh failed. Moth tries again later.": "Не удалось загрузить цены заново. Moth попробует позже."
+  "Price refresh failed. Moth tries again later.": "Не удалось загрузить цены заново. Moth попробует позже.",
+  "Moth won't start {}: it isn't a game's own program.": "Moth не запустит {}: это не программа самой игры.",
+  "The game's folder is no longer there.": "Папки игры больше нет.",
+  "{} is no longer inside the game's folder.": "Файла {} больше нет в папке игры.",
+  "{}. {} {}": "{}. {} {}"
 }

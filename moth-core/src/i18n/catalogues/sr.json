@@ -4042,5 +4042,9 @@
   "Couldn't start the price refresh on this device.": "Nije moguće pokrenuti osvežavanje cena na ovom uređaju.",
   "Couldn't open the library to refresh prices.": "Nije moguće otvoriti biblioteku radi osvežavanja cena.",
   "Couldn't read the wishlist.": "Nije moguće pročitati listu želja.",
-  "Price refresh failed. Moth tries again later.": "Osvežavanje cena nije uspelo. Moth će pokušati ponovo kasnije."
+  "Price refresh failed. Moth tries again later.": "Osvežavanje cena nije uspelo. Moth će pokušati ponovo kasnije.",
+  "Moth won't start {}: it isn't a game's own program.": "Moth neće pokrenuti {}: to nije program same igre.",
+  "The game's folder is no longer there.": "Fascikla igre više ne postoji.",
+  "{} is no longer inside the game's folder.": "Datoteka {} više nije u fascikli igre.",
+  "{}. {} {}": "{}. {} {}"
 }

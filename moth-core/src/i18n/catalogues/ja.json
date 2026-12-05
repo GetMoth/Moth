@@ -2483,5 +2483,9 @@
   "Couldn't start the price refresh on this device.": "このデバイスでは価格の再読み込みを開始できませんでした。",
   "Couldn't open the library to refresh prices.": "価格を再読み込みするためにライブラリを開けませんでした。",
   "Couldn't read the wishlist.": "ウィッシュリストを読み込めませんでした。",
-  "Price refresh failed. Moth tries again later.": "価格の再読み込みに失敗しました。Moth があとでもう一度試します。"
+  "Price refresh failed. Moth tries again later.": "価格の再読み込みに失敗しました。Moth があとでもう一度試します。",
+  "Moth won't start {}: it isn't a game's own program.": "Moth は {} を起動しません。ゲーム自身のプログラムではありません。",
+  "The game's folder is no longer there.": "ゲームのフォルダーがもうありません。",
+  "{} is no longer inside the game's folder.": "{} はもうゲームのフォルダー内にありません。",
+  "{}. {} {}": "{}。{}{}"
 }

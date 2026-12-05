@@ -3591,5 +3591,9 @@
   "Couldn't start the price refresh on this device.": "이 기기에서 가격 새로 고침을 시작하지 못했어요.",
   "Couldn't open the library to refresh prices.": "가격을 새로 고치려고 라이브러리를 열지 못했어요.",
   "Couldn't read the wishlist.": "위시리스트를 읽지 못했어요.",
-  "Price refresh failed. Moth tries again later.": "가격 새로 고침에 실패했어요. Moth가 나중에 다시 시도해요."
+  "Price refresh failed. Moth tries again later.": "가격 새로 고침에 실패했어요. Moth가 나중에 다시 시도해요.",
+  "Moth won't start {}: it isn't a game's own program.": "Moth는 {}을(를) 실행하지 않아요. 게임 자체의 프로그램이 아니에요.",
+  "The game's folder is no longer there.": "게임 폴더가 더 이상 없어요.",
+  "{} is no longer inside the game's folder.": "{}이(가) 더 이상 게임 폴더 안에 없어요.",
+  "{}. {} {}": "{}. {} {}"
 }

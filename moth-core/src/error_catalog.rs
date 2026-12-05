@@ -78,12 +78,16 @@ pub struct CatalogEntry {
 
 impl CatalogEntry {
     pub fn sentence(&self) -> String {
-        let mut out = format!("{}. {}", self.title, self.cause);
-        for fix in &self.fixes {
-            out.push(' ');
-            out.push_str(fix);
+        self.sentence_in(Lang::English)
+    }
+
+    /// Title, cause and fix as one line, joined by a translated template so ja/zh get their own full stops.
+    /// Every entry has exactly one fix (`every_entry_has_one_fix`).
+    pub fn sentence_in(&self, lang: Lang) -> String {
+        match self.fixes.first() {
+            Some(fix) => tr_with(lang, "{}. {} {}", &[&self.title, &self.cause, fix]),
+            None => tr_with(lang, "{}. {}", &[&self.title, &self.cause]),
         }
-        out
     }
 }
 
@@ -361,6 +365,25 @@ mod tests {
         }
         let tokens: std::collections::BTreeSet<_> = ALL.iter().map(|k| k.token()).collect();
         assert_eq!(tokens.len(), ALL.len());
+    }
+
+    #[test]
+    fn every_entry_has_one_fix() {
+        for kind in ALL {
+            assert_eq!(kind.entry().fixes.len(), 1, "{kind:?}");
+        }
+    }
+
+    #[test]
+    fn a_japanese_sentence_uses_japanese_full_stops() {
+        for kind in [CatalogKind::SecretStoreLocked, CatalogKind::DatabaseLocked, CatalogKind::DiskFull] {
+            let e = kind.entry_in(Lang::Japanese);
+            let s = e.sentence_in(Lang::Japanese);
+            assert!(s.contains(&e.title) && s.contains(&e.cause) && s.contains(&e.fixes[0]), "{s}");
+            assert!(!s.contains(". ") && !s.contains("。 ") && s.contains(&format!("{}。", e.title)), "{s}");
+        }
+        let en = CatalogKind::DiskFull.entry();
+        assert_eq!(en.sentence(), "Disk full. Moth can't save. Free some space, then retry.");
     }
 
     #[test]

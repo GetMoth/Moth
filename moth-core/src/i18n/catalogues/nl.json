@@ -3670,5 +3670,9 @@
   "Couldn't start the price refresh on this device.": "Kon het vernieuwen van prijzen op dit apparaat niet starten.",
   "Couldn't open the library to refresh prices.": "Kon de bibliotheek niet openen om prijzen te vernieuwen.",
   "Couldn't read the wishlist.": "Kon de verlanglijst niet lezen.",
-  "Price refresh failed. Moth tries again later.": "Prijzen vernieuwen mislukt. Moth probeert het later opnieuw."
+  "Price refresh failed. Moth tries again later.": "Prijzen vernieuwen mislukt. Moth probeert het later opnieuw.",
+  "Moth won't start {}: it isn't a game's own program.": "Moth start {} niet: het is geen eigen programma van de game.",
+  "The game's folder is no longer there.": "De map van de game is er niet meer.",
+  "{} is no longer inside the game's folder.": "{} staat niet meer in de map van de game.",
+  "{}. {} {}": "{}. {} {}"
 }

@@ -3591,5 +3591,9 @@
   "Couldn't start the price refresh on this device.": "无法在此设备上开始刷新价格。",
   "Couldn't open the library to refresh prices.": "无法打开游戏库来刷新价格。",
   "Couldn't read the wishlist.": "无法读取愿望单。",
-  "Price refresh failed. Moth tries again later.": "价格刷新失败。Moth 稍后会再试。"
+  "Price refresh failed. Moth tries again later.": "价格刷新失败。Moth 稍后会再试。",
+  "Moth won't start {}: it isn't a game's own program.": "Moth 不会启动 {}：它不是游戏自己的程序。",
+  "The game's folder is no longer there.": "游戏的文件夹已不存在。",
+  "{} is no longer inside the game's folder.": "{} 已不在游戏的文件夹中。",
+  "{}. {} {}": "{}。{}{}"
 }

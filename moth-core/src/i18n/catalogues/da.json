@@ -3670,5 +3670,9 @@
   "Couldn't start the price refresh on this device.": "Kunne ikke starte genhentningen af priser på denne enhed.",
   "Couldn't open the library to refresh prices.": "Kunne ikke åbne biblioteket for at hente priser igen.",
   "Couldn't read the wishlist.": "Kunne ikke læse ønskelisten.",
-  "Price refresh failed. Moth tries again later.": "Genhentning af priser mislykkedes. Moth prøver igen senere."
+  "Price refresh failed. Moth tries again later.": "Genhentning af priser mislykkedes. Moth prøver igen senere.",
+  "Moth won't start {}: it isn't a game's own program.": "Moth starter ikke {}: det er ikke spillets eget program.",
+  "The game's folder is no longer there.": "Spillets mappe findes ikke længere.",
+  "{} is no longer inside the game's folder.": "{} ligger ikke længere i spillets mappe.",
+  "{}. {} {}": "{}. {} {}"
 }

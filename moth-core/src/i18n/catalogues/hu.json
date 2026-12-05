@@ -3670,5 +3670,9 @@
   "Couldn't start the price refresh on this device.": "Az árak újratöltését nem sikerült elindítani ezen az eszközön.",
   "Couldn't open the library to refresh prices.": "Nem sikerült megnyitni a könyvtárat az árak újratöltéséhez.",
   "Couldn't read the wishlist.": "Nem sikerült beolvasni a kívánságlistát.",
-  "Price refresh failed. Moth tries again later.": "Az árak újratöltése sikertelen. A Moth később újra megpróbálja."
+  "Price refresh failed. Moth tries again later.": "Az árak újratöltése sikertelen. A Moth később újra megpróbálja.",
+  "Moth won't start {}: it isn't a game's own program.": "A Moth nem indítja el ezt: {}. Ez nem a játék saját programja.",
+  "The game's folder is no longer there.": "A játék mappája már nincs meg.",
+  "{} is no longer inside the game's folder.": "{} már nincs a játék mappájában.",
+  "{}. {} {}": "{}. {} {}"
 }

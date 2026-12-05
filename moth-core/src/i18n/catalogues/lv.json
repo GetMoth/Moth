@@ -3893,5 +3893,9 @@
   "Couldn't start the price refresh on this device.": "Šajā ierīcē neizdevās sākt cenu atsvaidzināšanu.",
   "Couldn't open the library to refresh prices.": "Neizdevās atvērt bibliotēku, lai atsvaidzinātu cenas.",
   "Couldn't read the wishlist.": "Neizdevās nolasīt vēlmju sarakstu.",
-  "Price refresh failed. Moth tries again later.": "Cenu atsvaidzināšana neizdevās. Moth vēlāk mēģinās vēlreiz."
+  "Price refresh failed. Moth tries again later.": "Cenu atsvaidzināšana neizdevās. Moth vēlāk mēģinās vēlreiz.",
+  "Moth won't start {}: it isn't a game's own program.": "Moth nepalaidīs {}: tā nav pašas spēles programma.",
+  "The game's folder is no longer there.": "Spēles mapes vairs nav.",
+  "{} is no longer inside the game's folder.": "{} vairs nav spēles mapē.",
+  "{}. {} {}": "{}. {} {}"
 }

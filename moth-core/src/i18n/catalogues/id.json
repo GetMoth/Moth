@@ -3588,5 +3588,9 @@
   "Couldn't start the price refresh on this device.": "Gagal memulai penyegaran harga di perangkat ini.",
   "Couldn't open the library to refresh prices.": "Gagal membuka pustaka untuk menyegarkan harga.",
   "Couldn't read the wishlist.": "Gagal membaca wishlist.",
-  "Price refresh failed. Moth tries again later.": "Penyegaran harga gagal. Moth akan mencoba lagi nanti."
+  "Price refresh failed. Moth tries again later.": "Penyegaran harga gagal. Moth akan mencoba lagi nanti.",
+  "Moth won't start {}: it isn't a game's own program.": "Moth tidak akan menjalankan {}: ini bukan program milik game.",
+  "The game's folder is no longer there.": "Folder game sudah tidak ada.",
+  "{} is no longer inside the game's folder.": "{} sudah tidak ada di dalam folder game.",
+  "{}. {} {}": "{}. {} {}"
 }
