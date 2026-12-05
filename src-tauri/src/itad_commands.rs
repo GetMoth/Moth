@@ -6,13 +6,14 @@ use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use anyhow::Result;
+use moth_core::deals_note::{self, DealsNote, Outcome};
 use moth_core::deals_view::{self, DealInput, DealsView};
 use moth_core::prices_view::{self, PanelState, PricesSetup};
 use rusqlite::Connection;
 use tauri::State;
 
 use crate::commands::AppState;
-use crate::ipc::IpcResult;
+use crate::ipc::{IpcError, IpcResult};
 use crate::itad::{ItadEndpoints, ItadSummary, PricesRun, Wish};
 use crate::sync_control::{Gate, SyncControl};
 use crate::wiping::Wiping;
@@ -20,20 +21,23 @@ use crate::{itad_key, repo};
 
 static REFUSED: AtomicBool = AtomicBool::new(false);
 static RUNNING: AtomicBool = AtomicBool::new(false);
-const LAST_CHECK_FILE: &str = "itad_last_check.txt";
+const LAST_CHECK_FILE: &str = "itad_last_check.json";
+/// The plain-text note older versions wrote, in their language; removed when the first record replaces it.
+const OLD_LAST_CHECK_FILE: &str = "itad_last_check.txt";
 
-/// Keeps what the last price check did (when and why it stopped) so Deals can always say it, also after a restart.
-pub(crate) fn note_check(data_dir: &Path, text: String) {
-    let at = chrono::Local::now().format("%b %-d, %H:%M");
+/// Keeps what the last price refresh did (when and why it stopped) so Deals can always say it, also after a restart.
+pub(crate) fn note_check(data_dir: &Path, outcome: Outcome) {
+    let note = DealsNote { at: chrono::Local::now().to_rfc3339_opts(chrono::SecondsFormat::Secs, false), outcome };
+    let Ok(text) = serde_json::to_string(&note) else { return };
     let target = data_dir.join(LAST_CHECK_FILE);
     let tmp = data_dir.join(format!("{LAST_CHECK_FILE}.tmp"));
-    if std::fs::write(&tmp, format!("{at} · {text}")).is_ok() {
-        let _ = std::fs::rename(&tmp, target);
+    if std::fs::write(&tmp, text).is_ok() && std::fs::rename(&tmp, target).is_ok() {
+        let _ = std::fs::remove_file(data_dir.join(OLD_LAST_CHECK_FILE));
     }
 }
 
-fn last_check(data_dir: &Path) -> String {
-    std::fs::read_to_string(data_dir.join(LAST_CHECK_FILE)).unwrap_or_default()
+fn last_check(data_dir: &Path) -> Option<DealsNote> {
+    std::fs::read_to_string(data_dir.join(LAST_CHECK_FILE)).ok().and_then(|t| deals_note::parse(&t))
 }
 
 struct Running;
@@ -76,7 +80,7 @@ fn wishes(conn: &Connection, data_dir: &Path) -> Result<Vec<Wish>> {
 /// left alone (`itad.rs` keeps that rule). `None` means nothing was asked.
 pub fn refresh_in(conn: &mut Connection, data_dir: &Path, gate: &Gate) -> Option<ItadSummary> {
     let Some(key) = itad_key::load(data_dir) else {
-        note_check(data_dir, "No key to check prices with.".into());
+        note_check(data_dir, Outcome::NoKey);
         return None;
     };
     let _running = Running::start()?;
@@ -84,7 +88,7 @@ pub fn refresh_in(conn: &mut Connection, data_dir: &Path, gate: &Gate) -> Option
         Ok(w) => w,
         Err(e) => {
             log::warn!("itad wishlist: {e:#}");
-            note_check(data_dir, format!("Could not read the wishlist: {e:#}"));
+            note_check(data_dir, Outcome::WishlistUnreadable { detail: format!("{e:#}") });
             return None;
         }
     };
@@ -93,7 +97,8 @@ pub fn refresh_in(conn: &mut Connection, data_dir: &Path, gate: &Gate) -> Option
     let run = PricesRun { endpoints: &endpoints, gate, key: &key, country: &country, now: &now_text() };
     match crate::itad::refresh_prices(conn, &wished, &run) {
         Ok(summary) => {
-            note_check(data_dir, format!("{} games looked at, {}{}{}", wished.len(), summary.log_line(), if summary.refused { ", the key was refused" } else { "" }, if crate::itad::paused() { ", prices are paused for now" } else { "" }));
+            log::info!("{}", summary.log_line());
+            note_check(data_dir, summary.outcome(wished.len(), crate::itad::paused()));
             refresh_histories(conn, &wished, &run);
             REFUSED.store(summary.refused, Ordering::Release);
             if summary.priced + summary.unmatched > 0 {
@@ -103,7 +108,7 @@ pub fn refresh_in(conn: &mut Connection, data_dir: &Path, gate: &Gate) -> Option
         }
         Err(e) => {
             log::warn!("itad prices: {e:#}");
-            note_check(data_dir, format!("The check failed: {e:#}"));
+            note_check(data_dir, Outcome::Failed { detail: format!("{e:#}") });
             None
         }
     }
@@ -201,9 +206,8 @@ fn deals_for(conn: &Connection, data_dir: &Path, candidates: Vec<Candidate>) -> 
         .collect();
     let any_checked = loaded.iter().any(|l| l.4.is_some());
     let mut view = deals_view::deals_view(lang, panel_state(any_checked, data_dir), &repo::prices_country(conn), chrono::Local::now().date_naive(), &now_text(), &inputs);
-    let noted = last_check(data_dir);
-    if !noted.is_empty() {
-        view.last_check = noted;
+    if let Some(noted) = last_check(data_dir) {
+        view.last_check = deals_note::line(lang, &noted);
     }
     Ok(view)
 }
@@ -219,6 +223,7 @@ pub fn get_deals(state: State<AppState>, wiping: State<Wiping>) -> IpcResult<Dea
 #[tauri::command]
 pub async fn refresh_deals(app: tauri::AppHandle, wiping: State<'_, Wiping>, control: State<'_, SyncControl>) -> IpcResult<DealsView> {
     wiping.check()?;
+    let lang = crate::steam_login_window::app_lang(&app);
     let gate = control.gate(&wiping);
     let data_dir = tauri::Manager::state::<AppState>(&app).data_dir.clone();
     tauri::async_runtime::spawn_blocking(move || -> Result<DealsView, String> {
@@ -227,7 +232,7 @@ pub async fn refresh_deals(app: tauri::AppHandle, wiping: State<'_, Wiping>, con
         build_deals_view(&conn, &data_dir).map_err(|e| e.to_string())
     })
     .await
-    .map_err(|_| "The check was interrupted.".to_string())?
+    .map_err(|_| IpcError::localized(lang, moth_core::ipc_error::INTERRUPTED))?
     .map_err(Into::into)
 }
 
@@ -242,6 +247,7 @@ pub fn get_prices_setup(state: State<AppState>, wiping: State<Wiping>) -> IpcRes
 #[tauri::command]
 pub async fn set_itad_key(app: tauri::AppHandle, wiping: State<'_, Wiping>, control: State<'_, SyncControl>, key: String) -> IpcResult<PricesSetup> {
     wiping.check()?;
+    let lang = crate::steam_login_window::app_lang(&app);
     let gate = control.gate(&wiping);
     let wipe = wiping.inner().clone();
     let data_dir = tauri::Manager::state::<AppState>(&app).data_dir.clone();
@@ -259,8 +265,8 @@ pub async fn set_itad_key(app: tauri::AppHandle, wiping: State<'_, Wiping>, cont
         Ok(setup)
     })
     .await
-    .map_err(|_| "The check was interrupted.".to_string())?
-    .map_err(Into::into)
+    .map_err(|_| IpcError::localized(lang, moth_core::ipc_error::INTERRUPTED))?
+    .map_err(|e| IpcError::from(moth_core::ipc_error::classify_named(lang, &e, &["IsThereAnyDeal"])))
 }
 
 /// Removes the key and every stored price: nothing more is asked, nothing old is shown.
@@ -312,12 +318,27 @@ mod tests {
     fn the_last_check_is_kept_with_its_time_and_the_newest_one_wins() {
         let dir = std::env::temp_dir().join(format!("moth-itadcmd-note-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        assert_eq!(last_check(&dir), "");
-        note_check(&dir, "No key to check prices with.".into());
-        note_check(&dir, "12 games looked at".into());
-        let line = last_check(&dir);
-        assert!(line.ends_with(" · 12 games looked at"), "{line}");
+        assert_eq!(last_check(&dir), None);
+        note_check(&dir, Outcome::NoKey);
+        note_check(&dir, Outcome::Failed { detail: "timed out".into() });
+        let note = last_check(&dir).unwrap();
+        assert_eq!(note.outcome, Outcome::Failed { detail: "timed out".into() });
+        assert!(chrono::DateTime::parse_from_rfc3339(&note.at).is_ok(), "{}", note.at);
         assert!(!dir.join(format!("{LAST_CHECK_FILE}.tmp")).exists());
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn an_old_text_note_is_ignored_and_replaced_by_the_next_refresh() {
+        let conn = mem_conn();
+        let dir = std::env::temp_dir().join(format!("moth-itadcmd-oldnote-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join(OLD_LAST_CHECK_FILE), "Dec 5, 21:04 · No key to check prices with.").unwrap();
+        std::fs::write(dir.join(LAST_CHECK_FILE), "Dec 5, 21:04 · not a record").unwrap();
+        assert_eq!(build_deals_view(&conn, &dir).unwrap().last_check, "");
+        note_check(&dir, Outcome::NoKey);
+        assert!(!dir.join(OLD_LAST_CHECK_FILE).exists());
+        assert!(build_deals_view(&conn, &dir).unwrap().last_check.ends_with(" · No IsThereAnyDeal key saved."));
         std::fs::remove_dir_all(dir).ok();
     }
 
@@ -345,9 +366,12 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("moth-itadcmd-lastcheck-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         assert_eq!(build_deals_view(&conn, &dir).unwrap().last_check, "");
-        note_check(&dir, "3 games looked at".into());
+        note_check(&dir, Outcome::Done { looked_at: 3, matched: 3, unmatched: 0, priced: 2, failed: 0, stopped: false, refused: false, paused: false });
         let line = build_deals_view(&conn, &dir).unwrap().last_check;
-        assert!(line.ends_with(" · 3 games looked at"), "{line}");
+        assert!(line.ends_with(" · 3 games looked at, 3 matched, 0 unmatched, 2 priced"), "{line}");
+        repo::set_settings_value(&conn, &repo::current_user(&conn).unwrap(), "language", "de").unwrap();
+        let de = build_deals_view(&conn, &dir).unwrap().last_check;
+        assert!(!de.contains("looked at") && de.contains('3'), "{de}");
         std::fs::remove_dir_all(dir).ok();
     }
 

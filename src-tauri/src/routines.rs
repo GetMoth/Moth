@@ -124,8 +124,8 @@ pub(crate) fn prices_step(data_dir: &Path) -> PricesStep {
 /// A device with no store connected (a phone) never starts a store sync, so its wishlist prices are checked here. A game
 /// checked in the last day is left alone, so every half hour costs nothing until something is due.
 fn maybe_prices(app: &tauri::AppHandle, state: &AppState, wiping: &crate::wiping::Wiping) {
-    let note = |text: String| crate::itad_commands::note_check(&state.data_dir, text);
-    let Some(control) = app.try_state::<crate::sync_control::SyncControl>() else { return note("Prices could not start on this device.".into()) };
+    let note = |detail: String| crate::itad_commands::note_check(&state.data_dir, moth_core::deals_note::Outcome::Failed { detail });
+    let Some(control) = app.try_state::<crate::sync_control::SyncControl>() else { return note("prices could not start on this device".into()) };
     match prices_step(&state.data_dir) {
         PricesStep::Run => {}
         PricesStep::Skip => return,
@@ -133,7 +133,7 @@ fn maybe_prices(app: &tauri::AppHandle, state: &AppState, wiping: &crate::wiping
     }
     let mut conn = match crate::db::open(&state.data_dir.join("moth.sqlite3")) {
         Ok(c) => c,
-        Err(e) => return note(format!("Could not open the library: {e}")),
+        Err(e) => return note(format!("could not open the library: {e}")),
     };
     let gate = control.gate(wiping);
     crate::itad_commands::refresh_in(&mut conn, &state.data_dir, &gate);

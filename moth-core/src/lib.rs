@@ -61,6 +61,7 @@ pub mod hltb_problem;
 pub mod igdb;
 pub mod prices;
 pub mod prices_view;
+pub mod deals_note;
 pub mod deals_view;
 pub mod installed;
 pub mod itch;

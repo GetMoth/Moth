@@ -9,8 +9,8 @@ const CURRENCY: Record<string, string> = { CH: "CHF", GB: "GBP", US: "USD", CA: 
 const COUNTRIES = ["DE", "AT", "CH", "FR", "ES", "IT", "NL", "GB", "US", "CA", "AU", "PL", "RS", "SE", "JP", "BR"];
 
 /**
- * The Deals panel on fixture data. `?prices=off|checking|error` shows the other panel states and `?prices=nosale` a check
- * that found nothing on sale.
+ * The Deals panel on fixture data. `?prices=off|checking|error` shows the other panel states, `?prices=nosale` a refresh
+ * that found nothing on sale and `?prices=noted` the status line of the last refresh (as `moth_core::deals_note::line` words it).
  */
 export function wishPricesFixture(search: string = globalThis.location?.search ?? ""): { api: WishPricesApi } {
   const forced = new URLSearchParams(search).get("prices");
@@ -24,6 +24,7 @@ export function wishPricesFixture(search: string = globalThis.location?.search ?
     v.country = country;
     if (!keySaved) v.state = "off";
     else if (forced === "checking" || forced === "error") v.state = forced;
+    if (forced === "noted") v.last_check = "5 Dec 21:04 · 12 games looked at, 10 matched, 2 unmatched, 9 priced";
     if (forced === "nosale") {
       v.items = v.items.filter((i) => !i.on_sale);
       v.subtitle = "Nothing on sale";
