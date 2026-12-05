@@ -1,6 +1,7 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { DataChanged } from "../../bindings/DataChanged";
 import { DEFAULT_PREFS } from "../../shell/prefs";
 import { renderApp, type Overrides } from "../../testApp";
 import { deviceCode } from "./profileDraft";
@@ -160,6 +161,24 @@ describe("first run: Profile", () => {
     await within(first.dialog).findByRole("heading", { name: "Where do you play?" });
     expect(save).toHaveBeenCalledOnce();
     expect(step).toHaveBeenCalledOnce();
+  });
+
+  it("a name that arrives by sync fills an untouched field and leaves a typed one alone", async () => {
+    const user = userEvent.setup();
+    let changed: (c: DataChanged) => void = () => undefined;
+    const { dialog, api } = await open({ onDataChanged: (cb) => ((changed = cb), () => undefined) });
+    const field = within(dialog).getByLabelText("Display name");
+    expect(field).toHaveValue("Mira");
+    await api.setDisplayName("Nora");
+    act(() => changed({ areas: [] }));
+    await waitFor(() => expect(field).toHaveValue("Nora"));
+    await user.clear(field);
+    await user.type(field, "Typed");
+    await api.setDisplayName("Lena");
+    act(() => changed({ areas: [] }));
+    await waitFor(() => expect(dialog.querySelector(".fr-ps-avatar")).not.toBeNull());
+    await new Promise((r) => setTimeout(r, 20));
+    expect(field).toHaveValue("Typed");
   });
 
   it("an empty field takes the page's direction, so an Arabic or Hebrew placeholder reads right to left; a typed name finds its own", async () => {

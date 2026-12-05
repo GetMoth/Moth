@@ -98,6 +98,14 @@ export function Profile({ copy, phone, onNext }: ProfileProps) {
     );
   };
 
+  const leave = useCallback(() => {
+    clearDraft();
+    onNext();
+    window.setTimeout(() => {
+      inFlight.current = false;
+    }, 0);
+  }, [onNext]);
+
   const next = useCallback(async () => {
     if (inFlight.current) return;
     inFlight.current = true;
@@ -115,16 +123,14 @@ export function Profile({ copy, phone, onNext }: ProfileProps) {
       }
       setBusy(false);
     }
-    clearDraft();
-    onNext();
-  }, [api, typed, saved, onNext]);
+    leave();
+  }, [api, typed, saved, leave]);
 
   const skip = useCallback(() => {
     if (inFlight.current) return;
     inFlight.current = true;
-    clearDraft();
-    onNext();
-  }, [onNext]);
+    leave();
+  }, [leave]);
 
   useScreenActions({ primary: () => void next(), skip });
 

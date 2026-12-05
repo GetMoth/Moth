@@ -92,8 +92,8 @@ export function PairFlow({ start = "choose", onClose, onPaired }: { start?: "cho
     (next: PairingView | null) => {
       gen.current += 1;
       if (next === null) {
-        activeStep.current = null;
         close();
+        activeStep.current = null;
       } else {
         activeStep.current = next.step;
         setView(next);
