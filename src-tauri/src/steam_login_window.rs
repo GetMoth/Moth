@@ -446,7 +446,7 @@ mod tests {
         const { assert!(!STEAM_PROFILE_SHIPPED && !STEAM_WINDOW_SHIPPED, "the profile-name route is off by Nenad's decision of 2026-12-05") };
         let stub = willing();
         let refused = resolve_if_shipped(Lang::English, &stub.base, "mira").unwrap_err();
-        assert_eq!(refused, "Moth reads your library with a Steam Web API key and your SteamID. The key stays on this device.");
+        assert_eq!(refused.message, "Moth reads your library with a Steam Web API key and your SteamID. The key stays on this device.");
         assert!(stub.requests().is_empty(), "the public profile is not asked");
     }
 

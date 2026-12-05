@@ -68,11 +68,12 @@ describe("Settings v22", () => {
     expect(screen.getByRole("button", { name: "Sync now" })).toBeInTheDocument();
   });
 
-  it("the Steam row keeps its key field, tagged Optional, and a Get a key link", async () => {
+  it("the Steam row keeps its key field, with no Optional tag, a hint that the key reads the library, and a Get a key link", async () => {
     renderApp("settings");
     await openGroup("Stores");
     expect(await screen.findByText("Steam Web API key")).toBeInTheDocument();
-    expect(screen.getByText("Optional")).toBeInTheDocument();
+    expect(screen.queryByText("Optional")).toBeNull();
+    expect(screen.getByText("Moth reads your Steam library with this key. It stays in your keyring and never syncs.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Save key" })).toBeDisabled();
     expect(screen.getByText("Get a key from Steam")).toBeInTheDocument();
   });
