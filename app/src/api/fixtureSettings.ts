@@ -34,7 +34,7 @@ import { inLang } from "./fixtureLang";
 const files = import.meta.glob<unknown>("./fixtures/settings/*.json", { eager: true, import: "default" });
 
 function load<T>(name: string): T {
-  const found = (name === "settings" || name === "settings-phone" ? inLang<unknown>(name) : null) ?? files[`./fixtures/settings/${name}.json`];
+  const found = (name === "settings" || name === "settings-phone" || name === "check-view" ? inLang<unknown>(name) : null) ?? files[`./fixtures/settings/${name}.json`];
   if (!found) throw new Error(`fixture scene settings/${name} is missing; run moth-core's tests`);
   return structuredClone(found) as T;
 }
@@ -64,7 +64,7 @@ const SAMPLE_UPDATE: UpdateView = {
   current: "0.1.0",
   latest: null,
   title: "Moth 0.1.0 is up to date",
-  sub: "Checked just now.",
+  sub: "Looked for updates just now.",
   check_label: "Look for updates",
   install_label: null,
   notes: null,

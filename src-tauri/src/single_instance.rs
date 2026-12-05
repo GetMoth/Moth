@@ -57,11 +57,12 @@ pub enum Failure {
 }
 
 impl Failure {
-    pub fn message(&self) -> String {
+    pub fn message(&self, lang: moth_core::i18n::Lang) -> String {
+        use moth_core::i18n::{tr, tr_with};
         match self {
-            Failure::Io(e) => format!("Moth could not check whether it is already running ({e}). Nothing was changed."),
-            Failure::HeldByUnverified => "Another Moth is already open and is not responding. Close it, then open Moth again. Nothing was changed.".to_string(),
-            Failure::StillHeld => "The other Moth did not close in time. Close it, then open Moth again. Nothing was changed.".to_string(),
+            Failure::Io(e) => tr_with(lang, "Moth couldn't tell whether another Moth is already open ({}). Open Moth again.", &[e]),
+            Failure::HeldByUnverified => tr(lang, "Another Moth is already open and isn't responding. Close it, then open Moth again."),
+            Failure::StillHeld => tr(lang, "The other Moth didn't close in time. Close it, then open Moth again."),
         }
     }
 }
@@ -232,15 +233,22 @@ pub fn claim(app: &tauri::AppHandle, data_dir: &Path) -> bool {
         }
         Err(failure) => {
             log::error!("not starting: {failure:?}");
-            show_failure(app, &failure);
+            show_failure(app, &failure, stored_language(data_dir));
             false
         }
     }
 }
 
 /// The dialog is not blocking: setup runs on the main thread, which the dialog needs. Closing it ends the process.
-fn show_failure(app: &tauri::AppHandle, failure: &Failure) {
-    show_fatal(app, failure.message());
+fn show_failure(app: &tauri::AppHandle, failure: &Failure, lang: moth_core::i18n::Lang) {
+    show_fatal(app, failure.message(lang));
+}
+
+/// The language saved in the database, read before anything else is open; English when it can't be read.
+fn stored_language(data_dir: &Path) -> moth_core::i18n::Lang {
+    rusqlite::Connection::open_with_flags(data_dir.join("moth.sqlite3"), rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY | rusqlite::OpenFlags::SQLITE_OPEN_NO_MUTEX)
+        .map(|conn| crate::repo::language(&conn))
+        .unwrap_or_default()
 }
 
 /// An error dialog whose closing ends the process, for a start that cannot go on.
@@ -326,6 +334,22 @@ mod tests {
             self.killed.lock().unwrap().push(pid);
             false
         }
+    }
+
+    #[test]
+    fn the_failure_is_worded_in_the_saved_language_or_english_without_a_database() {
+        let dir = scratch("lang");
+        assert_eq!(stored_language(&dir), moth_core::i18n::Lang::English);
+        assert_eq!(Failure::StillHeld.message(stored_language(&dir)), "The other Moth didn't close in time. Close it, then open Moth again.");
+        {
+            let conn = crate::db::open(&dir.join("moth.sqlite3")).unwrap();
+            crate::repo::set_settings_value(&conn, &crate::repo::current_user(&conn).unwrap(), "language", "de").unwrap();
+        }
+        let de = stored_language(&dir);
+        assert_eq!(de, moth_core::i18n::Lang::German);
+        let io = Failure::Io("os error 5".into()).message(de);
+        assert!(io.contains("os error 5") && !io.contains("couldn't tell"), "{io}");
+        std::fs::remove_dir_all(&dir).ok();
     }
 
     fn scratch(name: &str) -> PathBuf {

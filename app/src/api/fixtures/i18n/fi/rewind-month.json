@@ -704,7 +704,7 @@
         "kind": "achievements",
         "unlocked": 0,
         "perfect": 1,
-        "line": "Lasketaan päiviltä, jolloin Moth tarkisti, joten joitakin voi puuttua.",
+        "line": "Moth laskee saavutukset, kun kaupat haetaan uudelleen; osa voi puuttua.",
         "games": [
           {
             "game": {

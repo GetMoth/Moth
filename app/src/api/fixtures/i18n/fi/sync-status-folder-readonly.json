@@ -93,7 +93,7 @@
       "status": "Vain luku",
       "notice": {
         "title": "Synkronointikansioon ei voi kirjoittaa",
-        "text": "Moth ei voi tallentaa tähän kansioon. Tarkista sen käyttöoikeudet tai valitse toinen."
+        "text": "Moth ei voi tallentaa tähän kansioon. Salli Mothin kirjoittaa sinne tai valitse toinen."
       },
       "suggestion": null
     }

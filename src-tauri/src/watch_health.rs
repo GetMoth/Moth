@@ -6,7 +6,7 @@ use std::sync::Mutex;
 
 use moth_core::watcher_health::{WatcherHealth, WatcherNotice, WatcherState};
 
-static HEALTH: Mutex<WatcherHealth> = Mutex::new(WatcherHealth { state: WatcherState::Starting, error: None, retry_in_secs: None, restarts: 0 });
+static HEALTH: Mutex<WatcherHealth> = Mutex::new(WatcherHealth { state: WatcherState::Starting, error: None, retry_in_secs: None, restarts: 0, status_file_failures: None });
 
 pub fn publish(health: &WatcherHealth) {
     let mut h = HEALTH.lock().unwrap_or_else(|p| p.into_inner());
@@ -19,8 +19,8 @@ pub fn current() -> WatcherHealth {
 
 /// The Needs-you item while recording is down; `None` when it is fine.
 #[tauri::command(async)]
-pub fn get_watcher_notice() -> Option<WatcherNotice> {
-    moth_core::watcher_health::notice(&current())
+pub fn get_watcher_notice(state: tauri::State<crate::commands::AppState>) -> Option<WatcherNotice> {
+    moth_core::watcher_health::notice(crate::change_cover::lang_of(&state), &current())
 }
 
 /// Restart now instead of waiting for the next automatic try; answers with the notice that still applies.
@@ -28,6 +28,7 @@ pub fn get_watcher_notice() -> Option<WatcherNotice> {
 /// that thread, so waiting for the join on it would stall both until the join gave up.
 #[tauri::command]
 pub async fn restart_watcher(app: tauri::AppHandle) -> Option<WatcherNotice> {
+    let lang = crate::steam_login_window::app_lang(&app);
     tauri::async_runtime::spawn_blocking(move || {
         use tauri::Manager;
         let debug = app.state::<std::sync::Arc<crate::watch::WatchDebug>>();
@@ -42,18 +43,23 @@ pub async fn restart_watcher(app: tauri::AppHandle) -> Option<WatcherNotice> {
                 app.state::<std::sync::Arc<crate::watch::WatchDebug>>().log_line(if healed { "the old recorder ended; a new one started" } else { "gave up waiting for the old recorder" });
             });
         }
-        restart_answer(restarted, &current())
+        restart_answer(lang, restarted, &current())
     })
     .await
     .ok()
     .flatten()
 }
 
-fn restart_answer(restarted: bool, health: &WatcherHealth) -> Option<WatcherNotice> {
+fn restart_answer(lang: moth_core::i18n::Lang, restarted: bool, health: &WatcherHealth) -> Option<WatcherNotice> {
+    use moth_core::i18n::tr;
     if restarted {
-        return moth_core::watcher_health::notice(health);
+        return moth_core::watcher_health::notice(lang, health);
     }
-    Some(WatcherNotice { title: "Recording isn't running".to_string(), sub: "The old recorder is still stopping. Moth will start a new one as soon as it ends; Restart tries again now.".to_string(), action: "Restart".to_string() })
+    Some(WatcherNotice {
+        title: tr(lang, "Recording isn't running"),
+        sub: tr(lang, "The old recorder is still stopping. Moth will start a new one as soon as it ends; Restart tries again now."),
+        action: tr(lang, "Restart"),
+    })
 }
 
 #[cfg(test)]
@@ -62,9 +68,10 @@ mod tests {
 
     #[test]
     fn a_refused_restart_says_to_try_again_and_a_done_one_reports_the_health() {
-        let down = WatcherHealth { state: WatcherState::Failed, error: Some("x".into()), retry_in_secs: Some(5), restarts: 1 };
-        assert!(restart_answer(false, &WatcherHealth::default()).unwrap().sub.contains("Restart tries again"));
-        assert!(restart_answer(true, &WatcherHealth::default()).is_none());
-        assert!(restart_answer(true, &down).is_some());
+        let en = moth_core::i18n::Lang::English;
+        let down = WatcherHealth { state: WatcherState::Failed, error: Some("x".into()), retry_in_secs: Some(5), restarts: 1, status_file_failures: None };
+        assert!(restart_answer(en, false, &WatcherHealth::default()).unwrap().sub.contains("Restart tries again"));
+        assert!(restart_answer(en, true, &WatcherHealth::default()).is_none());
+        assert!(restart_answer(en, true, &down).is_some());
     }
 }

@@ -44,7 +44,7 @@ fn find_mismatch(w: &World, members: &[String], copy_appid: &str, store: &str, s
     library::store_mismatches(w, members)
         .into_iter()
         .find(|m| m.appid == copy_appid && m.store == store && (m.store_hours * 60.0).round() as i64 == store_minutes)
-        .ok_or_else(|| format!("{store}'s hours changed since this alert; check again"))
+        .ok_or_else(|| moth_core::i18n::tr_with(w.lang(), "{} now reports different hours. Open the game again.", &[store]))
 }
 
 #[tauri::command]
@@ -70,7 +70,7 @@ pub fn library_store_check_now(state: State<AppState>, undo: State<UndoStore>, w
         (StoreCheckAction::Fix, false) => Err("Moth counted more than the store; there is nothing to add.".to_string()),
         (StoreCheckAction::Fix, true) => {
             if m.held {
-                return Err("Needs you already asks about these hours; place them there.".to_string());
+                return Err(moth_core::i18n::tr(w.lang(), "Notifications already asks about these hours. Place them there."));
             }
             let minutes = m.diff_hours * 60.0;
             let end = crate::placement::store_read_end(&conn, &copy_appid, chrono::Local::now());

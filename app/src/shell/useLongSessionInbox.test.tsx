@@ -34,6 +34,7 @@ describe("useLongSessionInbox", () => {
     });
     const [item] = reg.snapshot();
     expect(item?.title).toBe("Was all of that play?");
+    expect(item?.kind).toBe("Long session");
     expect(item?.sub).toBe("Hades II · 9h 12m on Wed 14 Oct");
     act(() => item?.actions.find((a) => a.id === "review")?.run());
     expect(go).toHaveBeenCalledWith("year", { tab: "time" });

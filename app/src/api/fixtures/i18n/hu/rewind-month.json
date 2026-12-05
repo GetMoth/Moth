@@ -704,7 +704,7 @@
         "kind": "achievements",
         "unlocked": 0,
         "perfect": 1,
-        "line": "Azokon a napokon számolva, amikor a Moth ellenőrzött; néhány kimaradhatott.",
+        "line": "A Moth az áruházak újratöltésekor számolja a teljesítményeket; néhány hiányozhat.",
         "games": [
           {
             "game": {

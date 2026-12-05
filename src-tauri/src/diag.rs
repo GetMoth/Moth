@@ -106,25 +106,25 @@ pub fn op(kind: &str) -> Op {
     Op { previous, id }
 }
 
-pub fn testing_view() -> TestingView {
+pub fn testing_view(lang: moth_core::i18n::Lang) -> TestingView {
     let saved = SAVED.read().unwrap_or_else(|e| e.into_inner()).clone();
-    dl::testing_view(saved.developer, saved.label.as_deref())
+    dl::testing_view(lang, saved.developer, saved.label.as_deref())
 }
 
-fn change(logs_dir: &Path, edit: impl FnOnce(&mut Saved)) -> TestingView {
+fn change(logs_dir: &Path, lang: moth_core::i18n::Lang, edit: impl FnOnce(&mut Saved)) -> TestingView {
     let mut saved = SAVED.read().unwrap_or_else(|e| e.into_inner()).clone();
     edit(&mut saved);
     write_saved(logs_dir, &saved);
     publish(saved);
-    testing_view()
+    testing_view(lang)
 }
 
 fn logs_dir(state: &AppState) -> PathBuf {
     crate::problems::logs_dir_for(&state.repo_root)
 }
 
-pub fn set_developer(logs_dir: &Path, on: bool) -> TestingView {
-    let view = change(logs_dir, |s| {
+pub fn set_developer(logs_dir: &Path, lang: moth_core::i18n::Lang, on: bool) -> TestingView {
+    let view = change(logs_dir, lang, |s| {
         s.developer = on;
         if !on {
             s.label = None;
@@ -134,9 +134,9 @@ pub fn set_developer(logs_dir: &Path, on: bool) -> TestingView {
     view
 }
 
-pub fn set_label(logs_dir: &Path, raw: &str) -> TestingView {
+pub fn set_label(logs_dir: &Path, lang: moth_core::i18n::Lang, raw: &str) -> TestingView {
     let label = dl::clean_label(raw);
-    let view = change(logs_dir, |s| s.label = label.clone());
+    let view = change(logs_dir, lang, |s| s.label = label.clone());
     match label {
         Some(l) => log::info!("test label set label={}", dl::value(&l)),
         None => log::info!("test label cleared"),
@@ -185,18 +185,18 @@ pub fn startup(webview: Option<String>, repo_root: &Path, data_dir: &Path) {
 }
 
 #[tauri::command(async)]
-pub fn get_testing_view() -> TestingView {
-    testing_view()
+pub fn get_testing_view(state: State<AppState>) -> TestingView {
+    testing_view(crate::change_cover::lang_of(&state))
 }
 
 #[tauri::command(async)]
 pub fn set_developer_tools(state: State<AppState>, on: bool) -> TestingView {
-    set_developer(&logs_dir(&state), on)
+    set_developer(&logs_dir(&state), crate::change_cover::lang_of(&state), on)
 }
 
 #[tauri::command(async)]
 pub fn set_test_label(state: State<AppState>, label: String) -> TestingView {
-    set_label(&logs_dir(&state), &label)
+    set_label(&logs_dir(&state), crate::change_cover::lang_of(&state), &label)
 }
 
 #[tauri::command(async)]
@@ -241,14 +241,14 @@ mod tests {
         init(&dir);
         assert_eq!(context().test, None);
         assert!(!debug_on());
-        let view = set_label(&dir, "  W5 ");
+        let view = set_label(&dir, moth_core::i18n::Lang::English, "  W5 ");
         assert_eq!(view.label.as_deref(), Some("W5"));
         assert_eq!(context().test.as_deref(), Some("W5"));
         assert!(debug_on());
         *SAVED.write().unwrap() = Saved::default();
         init(&dir);
         assert_eq!(context().test.as_deref(), Some("W5"));
-        assert_eq!(set_label(&dir, "").label, None);
+        assert_eq!(set_label(&dir, moth_core::i18n::Lang::English, "").label, None);
         assert_eq!(context().test, None);
         assert!(!debug_on());
         let _ = std::fs::remove_dir_all(&dir);
@@ -259,9 +259,9 @@ mod tests {
         let _guard = TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         let dir = scratch("switch");
         init(&dir);
-        assert!(set_developer(&dir, true).developer && debug_on());
-        set_label(&dir, "S2");
-        let view = set_developer(&dir, false);
+        assert!(set_developer(&dir, moth_core::i18n::Lang::English, true).developer && debug_on());
+        set_label(&dir, moth_core::i18n::Lang::English, "S2");
+        let view = set_developer(&dir, moth_core::i18n::Lang::English, false);
         assert!(!view.developer && view.label.is_none() && !debug_on());
         assert_eq!(read_saved(&dir), Saved::default());
         let _ = std::fs::remove_dir_all(&dir);
@@ -318,8 +318,8 @@ mod leak_tests {
         let _ = log::set_logger(&ToFile);
         log::set_max_level(log::LevelFilter::Debug);
         init(&dir);
-        set_developer(&dir, true);
-        set_label(&dir, "LEAK1");
+        set_developer(&dir, moth_core::i18n::Lang::English, true);
+        set_label(&dir, moth_core::i18n::Lang::English, "LEAK1");
 
         let key = SyncKey::from_bytes([7; 32]);
         let mut markers: Vec<String> = crate::secrets::KEPT_IN_KEYCHAIN.iter().map(|n| format!("leak-marker-{n}")).collect();
@@ -386,7 +386,7 @@ mod leak_tests {
         }
         assert!(!text.contains("api_key=") && !text.contains("?key="), "a query string reached the log");
 
-        set_developer(&dir, false);
+        set_developer(&dir, moth_core::i18n::Lang::English, false);
         *FILE.lock().unwrap() = None;
         let _ = std::fs::remove_dir_all(&dir);
     }

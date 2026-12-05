@@ -714,7 +714,7 @@ fn recorded_matches(conn: &Connection, tables: &[Synced]) -> Result<bool> {
 }
 
 /// What differs between the synced tables and the log, read without writing anything: the keys that would
-/// need a set, per area (`lists`, `settings`, `identities`). For "Check this device" and the developer export.
+/// need a set, per area (`lists`, `settings`, `identities`). For "Test this device" and the developer export.
 pub fn drift(conn: &Connection) -> Result<Vec<(&'static str, Vec<String>)>> {
     let recorded = local_recorded(conn)?;
     let mut out = vec![];

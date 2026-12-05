@@ -7,7 +7,7 @@ use serde::Serialize;
 use crate::data_export::ExportKind;
 use crate::data_io::ImportSummary;
 use crate::format::fh;
-use crate::i18n::{self, tr, tr_plural_grouped_with, tr_plural_with, tr_with, Lang};
+use crate::i18n::{self, tr, tr_plural, tr_plural_grouped_with, tr_plural_with, tr_with, Lang};
 use crate::same_guess::SameGuess;
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -76,7 +76,7 @@ pub struct SameBlock {
 fn same_block(lang: Lang, pairs: &[SameGuess]) -> Option<SameBlock> {
     (!pairs.is_empty()).then(|| SameBlock {
         title: tr(lang, "Maybe the same game"),
-        count: tr_with(lang, "{} to check", &[&pairs.len().to_string()]),
+        count: tr_plural(lang, pairs.len() as i64, "{} to decide", "{} to decide"),
         note: tr(lang, "These names are close to games already in Moth. Merge the ones that are the same game. The rest are imported as new games."),
         merge_all: tr(lang, "Merge all"),
         keep_all: tr(lang, "Keep all separate"),

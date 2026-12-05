@@ -52,7 +52,7 @@ object MothKeystore {
         }
     }
 
-    // "hardware", "software", "none" or "unknown", for Check this device.
+    // "hardware", "software", "none" or "unknown", for Test this device.
     fun kind(): String {
         return try {
             val store = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }

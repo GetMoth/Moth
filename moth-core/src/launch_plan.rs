@@ -283,11 +283,11 @@ pub fn failure_cause(o: &StartOutcome) -> crate::start_failure::Cause {
 }
 
 /// One sentence on why a start failed.
-pub fn failure_reason(o: &StartOutcome, file: &str) -> String {
+pub fn failure_reason(lang: crate::i18n::Lang, o: &StartOutcome, file: &str) -> String {
     if o.spawn_error == Some(SpawnError::Other) {
-        return format!("Moth couldn't start {file}.");
+        return crate::i18n::tr_with(lang, "Moth couldn't start {}.", &[file]);
     }
-    crate::start_failure::sentence(failure_cause(o), file)
+    crate::start_failure::sentence(lang, failure_cause(o), file)
 }
 
 #[cfg(test)]
@@ -420,10 +420,10 @@ mod tests {
     #[test]
     fn failure_reasons_are_one_plain_sentence() {
         let gone = StartOutcome { spawn_error: Some(SpawnError::NotFound), secs: 0.0, exit_ok: false, log_tail: "" };
-        assert_eq!(failure_reason(&gone, "Hades.exe"), "Hades.exe is no longer in its folder.");
+        assert_eq!(failure_reason(crate::i18n::Lang::English, &gone, "Hades.exe"), "Hades.exe is no longer in its folder.");
         let lib = StartOutcome { spawn_error: None, secs: 1.0, exit_ok: false, log_tail: "./game: error while loading shared libraries: libSDL2.so" };
-        assert_eq!(failure_reason(&lib, "game"), "The game is missing a library it needs on this system.");
+        assert_eq!(failure_reason(crate::i18n::Lang::English, &lib, "game"), "The game is missing a library it needs on this system.");
         let plain = StartOutcome { spawn_error: None, secs: 1.0, exit_ok: false, log_tail: "" };
-        assert_eq!(failure_reason(&plain, "game"), "The game closed right after starting.");
+        assert_eq!(failure_reason(crate::i18n::Lang::English, &plain, "game"), "The game closed right after starting.");
     }
 }

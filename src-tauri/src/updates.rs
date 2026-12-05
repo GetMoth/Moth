@@ -284,7 +284,7 @@ pub fn download_verified(lang: Lang, url: &str, dest: &Path, expected_sha: &str,
         wiping.check()?;
         file.sync_all().map_err(|e| save_failed(lang, &e))?;
         if !update::sha256_matches(&format!("{:x}", hash.finalize()), expected_sha) {
-            return Err(tr(lang, "The download didn't match its checksum, so Moth threw it away and installed nothing."));
+            return Err(tr(lang, "The download was damaged, so Moth deleted it and installed nothing. Try again."));
         }
         place_part(lang, &part, dest, wiping)
     })();
@@ -795,9 +795,9 @@ mod tests {
         assert_eq!(std::fs::read(&dest).unwrap(), body);
         let bad = d.join("bad.AppImage");
         let why = download_verified(Lang::English, &stub.base, &bad, &sha(b"something else"), 1000, &wiping).unwrap_err();
-        assert!(why.contains("checksum") && !bad.exists() && !bad.with_extension("part").exists(), "{why}");
+        assert!(why.contains("was damaged") && !bad.exists() && !bad.with_extension("part").exists(), "{why}");
         let arabic = download_verified(Lang::Arabic, &stub.base, &bad, &sha(b"something else"), 1000, &wiping).unwrap_err();
-        assert_eq!(arabic, tr(Lang::Arabic, "The download didn't match its checksum, so Moth threw it away and installed nothing."));
+        assert_eq!(arabic, tr(Lang::Arabic, "The download was damaged, so Moth deleted it and installed nothing. Try again."));
         assert_ne!(arabic, why, "install errors are in the user's language");
         let big = d.join("big.AppImage");
         assert!(download_verified(Lang::English, &stub.base, &big, &sha(&body), 4, &wiping).unwrap_err().contains("larger"));

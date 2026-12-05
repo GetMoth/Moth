@@ -32,7 +32,7 @@ const desktop = (): ReadonlyArray<readonly [string, string]> => [
   [t("Game card as a side sheet"), t("Full-screen game card, B returns to the cover you came from")],
   [t("Hover controls on the queue (earlier, later, remove)"), t("X on a queued cover opens a short list: Move earlier, Move later, Move with the D-pad, Remove from queue")],
   [t("Drag to reorder the queue"), t("Choose Move with the D-pad from that list: ← → moves the cover, A places it")],
-  [t("Checkbox on hover for bulk select"), t("Hold X, or choose Select games from the Menu, then press A to tick covers")],
+  [t("Selection boxes on hover"), t("Hold X, or choose Select games from the Menu, then press A to tick covers")],
   [t("Date pickers (Log missed play, Finish by)"), t("A row of days, and week buttons for Finish by")],
   [t("Typing in search and New list"), t("On-screen keyboard; Steam + X opens the Deck's own")],
   [t("⌘K command palette"), t("Menu opens the same list of actions; choose with the D-pad")],

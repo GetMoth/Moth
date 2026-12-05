@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useApi } from "../api";
 import type { PlacementView } from "../bindings/PlacementView";
 import { useInboxItems, useShell, type InboxItem } from "./context";
+import { useToast } from "../components/toast-context";
 import { useInboxLoadFailure } from "./useInboxLoadFailure";
 import { useSingleFlight } from "./useSingleFlight";
 import { useUndoable } from "./useUndoable";
@@ -12,7 +13,8 @@ export function usePlacementInbox() {
   const api = useApi();
   const undoable = useUndoable();
   const { once } = useSingleFlight();
-  const { revision, openDialog, inbox } = useShell();
+  const { revision, openDialog, inbox, bumpRevision } = useShell();
+  const toast = useToast();
   const hide = inbox.hide;
   const [view, setView] = useState<PlacementView | null>(null);
 
@@ -49,7 +51,7 @@ export function usePlacementInbox() {
             id: "suggested",
             label: t("Use the suggested days"),
             icon: "magic-wand",
-            run: () => void once(() => undoable(() => api.placeAllSuggested(g.key), (d) => d.summary)),
+            run: () => void once(() => undoable(() => api.placeAllSuggested(g.key), (d) => d.summary, (message) => (toast(message), bumpRevision()))),
           },
           {
             id: "place",
@@ -64,7 +66,7 @@ export function usePlacementInbox() {
         ],
       })),
     ],
-    [view, api, undoable, once, hide, openDialog],
+    [view, api, undoable, once, hide, openDialog, toast, bumpRevision],
   );
 
   useInboxItems("placement", items);

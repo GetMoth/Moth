@@ -3,6 +3,8 @@
 
 use serde::{Deserialize, Serialize};
 
+use crate::i18n::{tr, tr_plural, tr_with, Lang};
+
 /// Waits between restarts after a failure: 5 s, 15 s, 1 min, then every 5 min.
 const BACKOFF_SECS: [u64; 4] = [5, 15, 60, 300];
 /// A run at least this long counts as stable: the next failure starts the schedule over.
@@ -32,6 +34,9 @@ pub struct WatcherHealth {
     pub retry_in_secs: Option<u32>,
     /// How many times it has been restarted since the app started.
     pub restarts: u32,
+    /// Recording runs but the status file failed this many polls in a row; worded where it is shown.
+    #[serde(default)]
+    pub status_file_failures: Option<u32>,
 }
 
 /// The Needs-you item: a title, a line under it and the button.
@@ -79,15 +84,23 @@ pub fn one_line(error: &str) -> String {
     format!("{}…", cut.trim_end())
 }
 
-fn reason(h: &WatcherHealth) -> String {
+fn reason(lang: Lang, h: &WatcherHealth) -> String {
+    if let Some(n) = h.status_file_failures {
+        return tr_plural(
+            lang,
+            n.into(),
+            "Moth is recording but couldn't save its status file {} time in a row, so a crash could lose recent play.",
+            "Moth is recording but couldn't save its status file {} times in a row, so a crash could lose recent play.",
+        );
+    }
     h.error.clone().unwrap_or_else(|| "unknown error".to_string())
 }
 
-pub fn notice(h: &WatcherHealth) -> Option<WatcherNotice> {
+pub fn notice(lang: Lang, h: &WatcherHealth) -> Option<WatcherNotice> {
     h.failed().then(|| WatcherNotice {
-        title: "Recording isn't running".to_string(),
-        sub: format!("{} Moth keeps trying; restart it now if you're about to play.", reason(h)),
-        action: "Restart".to_string(),
+        title: tr(lang, "Recording isn't running"),
+        sub: tr_with(lang, "{} Moth keeps trying; restart it now if you're about to play.", &[&reason(lang, h)]),
+        action: tr(lang, "Restart"),
     })
 }
 
@@ -100,14 +113,14 @@ pub struct Detecting {
     pub restartable: bool,
 }
 
-pub fn detecting(h: &WatcherHealth, switch_on: bool) -> Detecting {
+pub fn detecting(lang: Lang, h: &WatcherHealth, switch_on: bool) -> Detecting {
     let off = |reason: String, restartable: bool| Detecting { effective: false, reason: Some(reason), restartable };
     if !switch_on {
-        return off("Off: this switch is off, so Moth will not start recording by itself.".to_string(), false);
+        return off(tr(lang, "Off: this switch is off, so Moth will not start recording by itself."), false);
     }
     match h.state {
-        WatcherState::Failed => off(format!("Off right now: recording isn't running. {}", reason(h)), true),
-        WatcherState::Stopped => off("Off for the moment: Moth paused recording while it works on your data.".to_string(), false),
+        WatcherState::Failed => off(tr_with(lang, "Off right now: recording isn't running. {}", &[&reason(lang, h)]), true),
+        WatcherState::Stopped => off(tr(lang, "Off for the moment: Moth paused recording while it works on your data."), false),
         WatcherState::Starting | WatcherState::Running => Detecting { effective: true, reason: None, restartable: false },
     }
 }
@@ -122,7 +135,7 @@ mod tests {
     use super::*;
 
     fn failed(error: &str) -> WatcherHealth {
-        WatcherHealth { state: WatcherState::Failed, error: Some(error.into()), retry_in_secs: Some(5), restarts: 1 }
+        WatcherHealth { state: WatcherState::Failed, error: Some(error.into()), retry_in_secs: Some(5), restarts: 1, status_file_failures: None }
     }
 
     #[test]
@@ -149,25 +162,42 @@ mod tests {
 
     #[test]
     fn only_a_failed_watcher_raises_a_notice_and_it_carries_the_reason() {
-        assert_eq!(notice(&WatcherHealth::default()), None);
-        assert_eq!(notice(&WatcherHealth { state: WatcherState::Stopped, ..Default::default() }), None);
-        let n = notice(&failed("database is locked")).unwrap();
+        assert_eq!(notice(Lang::English, &WatcherHealth::default()), None);
+        assert_eq!(notice(Lang::English, &WatcherHealth { state: WatcherState::Stopped, ..Default::default() }), None);
+        let n = notice(Lang::English, &failed("database is locked")).unwrap();
         assert_eq!(n.title, "Recording isn't running");
         assert!(n.sub.contains("database is locked"));
         assert_eq!(n.action, "Restart");
     }
 
     #[test]
+    fn a_status_file_that_keeps_failing_is_counted_in_the_readers_language() {
+        let h = |n| WatcherHealth { state: WatcherState::Failed, status_file_failures: Some(n), ..Default::default() };
+        assert!(notice(Lang::English, &h(1)).unwrap().sub.starts_with("Moth is recording but couldn't save its status file 1 time in a row,"));
+        assert!(notice(Lang::English, &h(6)).unwrap().sub.starts_with("Moth is recording but couldn't save its status file 6 times in a row,"));
+        for n in [1, 2, 5] {
+            for lang in [Lang::Russian, Lang::Arabic] {
+                let sub = notice(lang, &h(n)).unwrap().sub;
+                assert!(sub.contains(&n.to_string()) && !sub.contains("status file"), "{lang:?} {n}: {sub}");
+            }
+        }
+        let ru = |n| reason(Lang::Russian, &h(n));
+        assert!(ru(1) != ru(2) && ru(2) != ru(5), "Russian has its one, few and many forms");
+        let ar = |n| reason(Lang::Arabic, &h(n));
+        assert!(ar(1) != ar(2) && ar(2) != ar(5), "Arabic has its one, two and few forms");
+    }
+
+    #[test]
     fn detecting_is_off_with_a_reason_when_the_switch_is_off_or_the_watcher_is_down() {
-        let ok = detecting(&WatcherHealth { state: WatcherState::Running, ..Default::default() }, true);
+        let ok = detecting(Lang::English, &WatcherHealth { state: WatcherState::Running, ..Default::default() }, true);
         assert!(ok.effective && ok.reason.is_none());
-        let switch = detecting(&WatcherHealth::default(), false);
+        let switch = detecting(Lang::English, &WatcherHealth::default(), false);
         assert!(!switch.effective && !switch.restartable);
         assert!(switch.reason.unwrap().contains("switch is off"));
-        let down = detecting(&failed("boom"), true);
+        let down = detecting(Lang::English, &failed("boom"), true);
         assert!(!down.effective && down.restartable);
         assert!(down.reason.unwrap().contains("boom"));
-        assert!(!detecting(&WatcherHealth { state: WatcherState::Stopped, ..Default::default() }, true).effective);
+        assert!(!detecting(Lang::English, &WatcherHealth { state: WatcherState::Stopped, ..Default::default() }, true).effective);
     }
 
     #[test]

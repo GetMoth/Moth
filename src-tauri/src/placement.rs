@@ -255,7 +255,7 @@ impl Loaded {
     }
 
     fn find(&self, id: &str) -> Result<Delta, String> {
-        self.pending().into_iter().find(|d| d.id() == id).ok_or_else(|| "That question was already answered, or the hours changed. Check the inbox again.".to_string())
+        self.pending().into_iter().find(|d| d.id() == id).ok_or_else(|| moth_core::i18n::tr(self.lang, "That question was already answered, or the hours changed."))
     }
 
     fn stored(&self, id: &str, answer: Answer) -> Option<&Decision> {

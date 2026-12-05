@@ -93,7 +93,7 @@
       "status": "Schreibgeschützt",
       "notice": {
         "title": "Im Sync-Ordner kann nicht geschrieben werden",
-        "text": "Moth kann nicht in diesem Ordner speichern. Prüfe die Berechtigungen oder wähle einen anderen."
+        "text": "Moth kann nicht in diesem Ordner speichern. Erlaube Moth, dort zu schreiben, oder wähle einen anderen."
       },
       "suggestion": null
     }

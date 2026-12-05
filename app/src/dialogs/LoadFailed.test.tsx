@@ -67,7 +67,7 @@ describe("load failures show inline with Retry", () => {
     expect(getSwapView).toHaveBeenCalledTimes(2);
   });
 
-  it("Check this device", async () => {
+  it("Test this device", async () => {
     const base = fixtureApi();
     const getSelfCheckView = failOnce(() => base.getSelfCheckView());
     mount({ ...base, getSelfCheckView }, <CheckDevice />);

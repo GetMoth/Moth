@@ -8,9 +8,9 @@ import { useToast } from "../../components/toast-context";
 import { messageOf } from "../../shell/useUndoable";
 import { t } from "../../i18n/t";
 
-const mark = () => ({ pass: t("OK"), warn: t("Check"), fail: t("Failed") }) as const;
+const mark = () => ({ pass: t("OK"), warn: t("Warning"), fail: t("Failed") }) as const;
 
-/** Settings → Help → Check this device: a read-only look at the data, sign-ins, sync and this device. */
+/** Settings → Help → Test this device: a read-only look at the data, sign-ins, sync and this device. */
 export function CheckDevice() {
   const api = useApi();
   const toast = useToast();

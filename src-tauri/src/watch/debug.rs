@@ -144,14 +144,14 @@ impl WatchDebug {
             return self.mark_running();
         }
         let now = self.health();
-        self.set_health(WatcherHealth { state: WatcherState::Failed, error: Some(format!("Moth is recording but cannot save its status file ({n} checks in a row), so a crash could lose recent play.")), retry_in_secs: None, restarts: now.restarts });
+        self.set_health(WatcherHealth { state: WatcherState::Failed, error: None, retry_in_secs: None, restarts: now.restarts, status_file_failures: Some(n) });
     }
 
     /// A poll went through: the watcher is recording.
     pub(crate) fn mark_running(&self) {
         let now = self.health();
         if now.state != WatcherState::Running {
-            self.set_health(WatcherHealth { state: WatcherState::Running, error: None, retry_in_secs: None, restarts: now.restarts });
+            self.set_health(WatcherHealth { state: WatcherState::Running, error: None, retry_in_secs: None, restarts: now.restarts, status_file_failures: None });
         }
     }
 }
@@ -164,7 +164,7 @@ mod tests {
     #[test]
     fn mark_running_flips_health_once_and_keeps_the_restart_count() {
         let debug = WatchDebug::default();
-        debug.set_health(WatcherHealth { state: WatcherState::Failed, error: Some("x".into()), retry_in_secs: Some(5), restarts: 2 });
+        debug.set_health(WatcherHealth { state: WatcherState::Failed, error: Some("x".into()), retry_in_secs: Some(5), restarts: 2, status_file_failures: None });
         debug.mark_running();
         let h = debug.health();
         assert_eq!((h.state, h.error, h.retry_in_secs, h.restarts), (WatcherState::Running, None, None, 2));

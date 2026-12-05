@@ -565,7 +565,7 @@ export interface MothApi {
   /** Settings → Help → Testing: the developer switch, the current test label and the wording. */
   getTestingView(): Promise<TestingView>;
   setDeveloperTools(on: boolean): Promise<TestingView>;
-  /** Settings → Help → Check this device: the wording and the last result kept on this device. */
+  /** Settings → Help → Test this device: the wording and the last result kept on this device. */
   getSelfCheckView(): Promise<CheckView>;
   /** Runs the read-only check; `online` adds the connector calls. */
   runSelfCheck(online: boolean): Promise<CheckView>;

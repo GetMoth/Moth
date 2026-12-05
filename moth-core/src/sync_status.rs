@@ -440,7 +440,7 @@ fn ways(lang: Lang, i: &StatusIn) -> SyncWays {
         };
         let notice = match f.state {
             FolderState::Missing if on => Some(SyncNotice { title: tr(lang, "Sync folder not found"), text: tr(lang, "The folder was moved or the drive isn't connected. Reconnect it or choose the folder again.") }),
-            FolderState::ReadOnly if on => Some(SyncNotice { title: tr(lang, "Can't write to the sync folder"), text: tr(lang, "Moth can't save to this folder. Check its permissions or choose another.") }),
+            FolderState::ReadOnly if on => Some(SyncNotice { title: tr(lang, "Can't write to the sync folder"), text: tr(lang, "Moth can't save to this folder. Allow Moth to write there, or choose another.") }),
             _ => None,
         };
         let suggestion = if on { None } else { f.suggestion.as_ref().map(|p| FolderSuggestion { label: tr_with(lang, "Use {}", &[p]), path: p.clone() }) };

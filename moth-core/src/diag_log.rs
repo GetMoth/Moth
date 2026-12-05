@@ -189,27 +189,28 @@ pub struct TestingView {
     pub export_cta: String,
 }
 
-pub fn testing_view(developer: bool, label: Option<&str>) -> TestingView {
+pub fn testing_view(lang: crate::i18n::Lang, developer: bool, label: Option<&str>) -> TestingView {
+    use crate::i18n::tr;
     TestingView {
         developer,
         label: label.map(str::to_string),
-        title: "Testing".into(),
-        switch_label: "Testing tools".into(),
-        switch_sub: "Adds detail to this device's log and shows a test label and a Mark button.".into(),
-        intro: "Type the step you are on. Every line Moth writes to its log is stamped with it until you clear it.".into(),
-        label_title: "Current test".into(),
-        label_hint: "For example W5".into(),
+        title: tr(lang, "Testing"),
+        switch_label: tr(lang, "Testing tools"),
+        switch_sub: tr(lang, "Adds detail to this device's log and shows a test label and a Mark button."),
+        intro: tr(lang, "Type the step you are on. Every line Moth writes to its log is stamped with it until you clear it."),
+        label_title: tr(lang, "Current test"),
+        label_hint: tr(lang, "For example W5"),
         label_max: LABEL_MAX_CHARS as u32,
-        set_cta: "Set".into(),
-        clear_cta: "Clear".into(),
-        note_title: "Mark".into(),
-        note_hint: "One line about what looks wrong".into(),
-        mark_cta: "Mark".into(),
-        export_label: "Developer export".into(),
-        export_sub: "Saves one zip with the logs, the recent sessions, your Library and the last device check, for sending to the developer. It stays on this device until you send it yourself.".into(),
-        titles_label: "Include game titles".into(),
-        titles_sub: "On by default so the developer can tell which game a line is about. Turn it off to replace titles and ids with placeholders.".into(),
-        export_cta: "Save export".into(),
+        set_cta: tr(lang, "Set"),
+        clear_cta: tr(lang, "Clear"),
+        note_title: tr(lang, "Mark"),
+        note_hint: tr(lang, "One line about what looks wrong"),
+        mark_cta: tr(lang, "Mark"),
+        export_label: tr(lang, "Developer export"),
+        export_sub: tr(lang, "Saves one zip with the logs, the recent sessions, your Library and the last device test, for sending to the developer. It stays on this device until you send it yourself."),
+        titles_label: tr(lang, "Include game titles"),
+        titles_sub: tr(lang, "On by default so the developer can tell which game a line is about. Turn it off to replace titles and ids with placeholders."),
+        export_cta: tr(lang, "Save export"),
     }
 }
 
@@ -304,9 +305,9 @@ mod tests {
 
     #[test]
     fn the_testing_view_reflects_the_switch_and_label() {
-        let v = testing_view(true, Some("W5"));
+        let v = testing_view(crate::i18n::Lang::English, true, Some("W5"));
         assert!(v.developer && v.label.as_deref() == Some("W5") && v.label_max == 40);
-        assert!(!testing_view(false, None).developer);
+        assert!(!testing_view(crate::i18n::Lang::English, false, None).developer);
     }
 
     #[test]

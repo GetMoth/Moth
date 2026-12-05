@@ -442,7 +442,7 @@ mod tests {
         }
         assert_eq!(goals_before(en, &dir, &mut prefs, &["3".to_string()], "900", today).unwrap(), "Goal set for 1 game.");
         let toast = goals_before(en, &dir, &mut prefs, &["4".to_string(), "5".to_string()], "gog:1179418179", today).unwrap();
-        assert_eq!(toast, "Goal set. Moth checks for a release date every day.");
+        assert_eq!(toast, "Goal set. Moth looks for a release date every day.");
         assert!(["4", "5"].iter().all(|g| prefs.plan_due_release[*g] == "gog:1179418179" && !prefs.plan_due.contains_key(*g) && prefs.game_goals.contains_key(*g)));
         let before = prefs.clone();
         assert!(goals_before(en, &dir, &mut prefs, &["6".to_string()], "nope", today).is_err());

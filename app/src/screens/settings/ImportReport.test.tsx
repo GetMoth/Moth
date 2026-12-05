@@ -16,7 +16,7 @@ const report: Report = {
   conflicts: [],
   skipped: [],
   same: {
-    title: "Maybe the same game", count: "2 to check", note: "n", merge_all: "Merge all", keep_all: "Keep all separate", merge: "Merge", keep: "Keep separate", merged: "Merged", undo: "Undo", kept: "Kept separate · won't ask again", new_sub: "Added", existing_sub: "Have",
+    title: "Maybe the same game", count: "2 to decide", note: "n", merge_all: "Merge all", keep_all: "Keep all separate", merge: "Merge", keep: "Keep separate", merged: "Merged", undo: "Undo", kept: "Kept separate · won't ask again", new_sub: "Added", existing_sub: "Have",
     pairs: [
       { new_appid: "local:a", new_name: "Witcher 3 GOTY", existing_appid: "292030", existing_name: "The Witcher 3" },
       { new_appid: "local:b", new_name: "Hollow Knight Voidheart", existing_appid: "367520", existing_name: "Hollow Knight" },

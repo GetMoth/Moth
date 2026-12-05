@@ -93,7 +93,7 @@ fn line(rw: &Rw, t: &Tally) -> String {
         parts.push(tr_plural(lang, i64::from(t.perfect), "{} game at 100%.", "{} games at 100%."));
     }
     parts.extend(rarest_text(rw, t));
-    parts.push(tr(lang, "Counted on the days Moth checked; some may be missed."));
+    parts.push(tr(lang, "Moth counts achievements when the stores refresh; some may be missing."));
     parts.join(" ")
 }
 

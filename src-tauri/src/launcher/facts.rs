@@ -101,15 +101,15 @@ pub(super) fn spawn_error(e: &std::io::Error) -> SpawnError {
     }
 }
 
-pub(super) fn reason_now(err: SpawnError, file: &str) -> String {
-    failure_reason(&StartOutcome { spawn_error: Some(err), secs: 0.0, exit_ok: false, log_tail: "" }, file)
+pub(super) fn reason_now(lang: moth_core::i18n::Lang, err: SpawnError, file: &str) -> String {
+    failure_reason(lang, &StartOutcome { spawn_error: Some(err), secs: 0.0, exit_ok: false, log_tail: "" }, file)
 }
 
 /// The safety checks, right before starting: the file still exists, is still inside the folder Moth
 /// recorded for the game, and is not a shell or a system program. Answers the resolved path.
 pub fn checked_program(program: &Program, folder: Option<&str>) -> Result<PathBuf, String> {
     let file = program.file_name().to_string();
-    let resolved = std::fs::canonicalize(&program.path).ok().filter(|p| p.is_file()).ok_or_else(|| reason_now(SpawnError::NotFound, &file))?;
+    let resolved = std::fs::canonicalize(&program.path).ok().filter(|p| p.is_file()).ok_or_else(|| reason_now(moth_core::i18n::Lang::English, SpawnError::NotFound, &file))?;
     let shown = crate::installed_scan::strip_verbatim(&resolved.to_string_lossy());
     check_launch_text(&shown).map_err(|_| format!("Moth won't start {file}: it isn't a game's own program."))?;
     if let Some(folder) = folder {

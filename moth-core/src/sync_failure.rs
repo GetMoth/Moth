@@ -100,7 +100,7 @@ pub fn reason_text(lang: Lang, reason: SyncReason) -> String {
             SyncReason::PeerOlder => "It runs an older Moth. Update Moth on that device.",
             SyncReason::PeerNewer => "It runs a newer Moth. Update Moth on this device.",
             SyncReason::SameDevice => "It is this device, or a copy with the same name.",
-            SyncReason::NotWritten => "Your changes couldn't be written. Check the place has room and isn't read-only.",
+            SyncReason::NotWritten => "Your changes couldn't be written. Free some space, or allow Moth to write there.",
             SyncReason::FileDamaged => "The other device's file is damaged.",
             SyncReason::FileUnreadable => "The other device's file couldn't be read.",
             SyncReason::NewerFormat => "The other device saves in a newer format. Update Moth here.",

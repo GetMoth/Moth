@@ -361,7 +361,7 @@ class MothPlugin(private val activity: Activity) : Plugin(activity) {
         }
     }
 
-    // Read-only facts for "Check this device"; no package names and no usage rows leave here.
+    // Read-only facts for "Test this device"; no package names and no usage rows leave here.
     @Command
     fun deviceState(invoke: Invoke) {
         background(invoke, "could not read the device state") {

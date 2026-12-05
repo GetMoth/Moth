@@ -152,7 +152,7 @@ fn write_settings_scenes() {
     };
     let setup = |masked: Option<&str>| setup_in(masked, SteamState::Fine);
     let counts = crate::sync::SyncCounts { games: 902, games_added: 2, rarity_filled: 72, achievements_private: 12, ..Default::default() };
-    write("sync-summary", &crate::sync::summary(crate::sync::SyncOutcome::Done, "steam", counts, vec![]));
+    write("sync-summary", &crate::sync::summary(Lang::English, crate::sync::SyncOutcome::Done, "steam", counts, vec![]));
     write("steam-setup", &setup(Some("•••• 1234")));
     write("steam-setup-idle", &setup(None));
     write("steam-setup-private", &setup_in(None, SteamState::Private));
@@ -243,15 +243,22 @@ fn write_send_reports() {
     write("auto-reports", &rp::auto_reports_view(Lang::English, true, true, &history, 120));
     write("auto-reports-off", &rp::auto_reports_view(Lang::English, false, false, &[], 120));
     write("sent-preview", &rp::sent_preview(Lang::English, &history[1], &bundle, 120));
-    write("testing", &crate::diag_log::testing_view(false, None));
+    write("testing", &crate::diag_log::testing_view(Lang::English, false, None));
+    write("check-view", &check_view(Lang::English));
+}
+
+/// Settings › Help › Test this device after a run without the stores: a pass, a warning and the skipped stores line.
+fn check_view(lang: Lang) -> crate::self_check::CheckView {
     use crate::self_check as sc;
     let findings = vec![
-        (sc::Group::Core, sc::database_line(Lang::English, Ok(()))),
-        (sc::Group::Core, sc::schema_line(Lang::English, Some(7), 7)),
-        (sc::Group::Secrets, sc::round_trip_line(Lang::English, "os_keychain", Ok(()))),
-        (sc::Group::Secrets, sc::secret_line(Lang::English, "steam_api_key", &sc::SecretState::Absent)),
+        (sc::Group::Core, sc::database_line(lang, Ok(()))),
+        (sc::Group::Core, sc::schema_line(lang, Some(7), 7)),
+        (sc::Group::Core, sc::quick_check_line(lang, &[])),
+        (sc::Group::Secrets, sc::round_trip_line(lang, "os_keychain", Ok(()))),
+        (sc::Group::Secrets, sc::secret_line(lang, "steam_api_key", &sc::SecretState::Absent)),
+        (sc::Group::Connectors, sc::connectors_skipped_line(lang)),
     ];
-    write("check-view", &sc::view(Lang::English, Some(sc::assemble(Lang::English, "2026-10-22 09:30", false, findings))));
+    sc::view(lang, Some(sc::assemble(lang, "2026-10-22 09:30", false, findings)))
 }
 
 #[test]
@@ -265,5 +272,6 @@ fn write_settings_language_scenes() {
         fs::create_dir_all(&dir).unwrap();
         fs::write(dir.join("settings.json"), serde_json::to_string_pretty(&settings_view::build(&input)).unwrap() + "\n").unwrap();
         fs::write(dir.join("settings-phone.json"), serde_json::to_string_pretty(&settings_view::for_phone(lang, settings_view::build(&input))).unwrap() + "\n").unwrap();
+        fs::write(dir.join("check-view.json"), serde_json::to_string(&check_view(lang)).unwrap() + "\n").unwrap();
     }
 }

@@ -93,7 +93,7 @@
       "status": "Csak olvasható",
       "notice": {
         "title": "Nem lehet írni a szinkronmappába",
-        "text": "A Moth nem tud ebbe a mappába menteni. Ellenőrizd a jogosultságait, vagy válassz másikat."
+        "text": "A Moth nem tud ebbe a mappába menteni. Engedd, hogy oda írjon, vagy válassz másikat."
       },
       "suggestion": null
     }

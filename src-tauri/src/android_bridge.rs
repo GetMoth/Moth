@@ -182,7 +182,7 @@ pub fn forget_usage() -> Result<()> {
     call::<_, serde_json::Value>("forgetUsage", None_ {}).map(|_| ())
 }
 
-/// What the phone says about itself for "Check this device"; `None` when the plugin does not answer.
+/// What the phone says about itself for "Test this device"; `None` when the plugin does not answer.
 pub fn device_state() -> Option<moth_core::self_check::AndroidReadings> {
     call("deviceState", None_ {}).ok()
 }

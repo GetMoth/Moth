@@ -37,7 +37,7 @@ describe("a failed action says so inside the dialog and keeps it open", () => {
     expect(screen.getByRole("dialog")).toBeInTheDocument();
   });
 
-  it("Check Umu again", async () => {
+  it("Try again for umu-launcher", async () => {
     const getProtonStatus = vi.fn().mockRejectedValue(new Error("Couldn't look."));
     const help = { title: "Install umu", body: "Windows games need umu.", command: "sudo pacman -S umu-launcher", link: null, link_label: "Open", copy_label: "Copy", check_label: "Try again", timer_note: "Play keeps the timer." };
     const dialog = await open({ getProtonStatus }, { kind: "umu", help });

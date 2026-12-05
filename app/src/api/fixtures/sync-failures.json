@@ -23,7 +23,7 @@
       "label": "Couldn't send",
       "tone": "late"
     },
-    "text": "Your changes couldn't be written. Check the place has room and isn't read-only."
+    "text": "Your changes couldn't be written. Free some space, or allow Moth to write there."
   },
   {
     "step": "receive",

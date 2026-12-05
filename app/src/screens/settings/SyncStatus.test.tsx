@@ -45,7 +45,7 @@ describe("SyncStatus", () => {
     await user.click(await screen.findByRole("button", { name: "Sync now" }));
     const list = await screen.findByRole("list", { name: "Sync problems" });
     expect(within(list).getByText("Couldn't send")).toBeInTheDocument();
-    expect(within(list).getByText("Your changes couldn't be written. Check the place has room and isn't read-only.")).toBeInTheDocument();
+    expect(within(list).getByText("Your changes couldn't be written. Free some space, or allow Moth to write there.")).toBeInTheDocument();
     expect(within(list).getByText("Couldn't receive")).toBeInTheDocument();
     expect(within(list).getByText("Folder · Mira's phone")).toBeInTheDocument();
     expect(within(list).getByText("The other device's file is damaged.")).toBeInTheDocument();

@@ -168,7 +168,7 @@ impl CatalogKind {
             CatalogKind::SyncFolderReadOnly => (
                 tr(lang, "Can't write to the sync folder"),
                 tr(lang, "It may be read-only."),
-                vec![tr(lang, "Check its permissions or choose another folder.")],
+                vec![tr(lang, "Allow Moth to write there, or choose another folder.")],
                 Some(ActionId::ChooseFolder),
             ),
             CatalogKind::DriveSignInExpired => (
@@ -192,13 +192,13 @@ impl CatalogKind {
             CatalogKind::ClockOutOfStep => (
                 tr(lang, "Clocks don't match"),
                 tr(lang, "Another device's changes are dated ahead of this clock. Moth holds them until this clock catches up."),
-                vec![tr(lang, "Check the date, time and time zone on both devices.")],
+                vec![tr(lang, "Set the correct date, time and time zone on both devices.")],
                 None,
             ),
             CatalogKind::SyncFileUnreadable => (
                 tr(lang, "Can't open a sync file"),
                 tr(lang, "It may still be downloading, or Moth lacks permission."),
-                vec![tr(lang, "Wait for the download, or check the folder's permissions.")],
+                vec![tr(lang, "Wait for the download, or allow Moth to read the folder.")],
                 Some(ActionId::OpenSyncSettings),
             ),
             // The words of the store's Changed line (`connector_state`); the report tells us which store changed.
@@ -386,7 +386,7 @@ mod tests {
             (CatalogKind::SyncPausedForRepair, "Sync paused", "Moth found conflicting data and paused sync.", &["Send a report."], ActionId::SendReport),
             (CatalogKind::SecretStoreLocked, "Keyring locked", "Moth can't read your saved sign-ins.", &["Unlock your keyring, then retry."], ActionId::Retry),
             (CatalogKind::SyncFolderMissing, "Sync folder not found", "It was moved or its drive is disconnected.", &["Reconnect the drive or choose the folder again."], ActionId::ChooseFolder),
-            (CatalogKind::SyncFolderReadOnly, "Can't write to the sync folder", "It may be read-only.", &["Check its permissions or choose another folder."], ActionId::ChooseFolder),
+            (CatalogKind::SyncFolderReadOnly, "Can't write to the sync folder", "It may be read-only.", &["Allow Moth to write there, or choose another folder."], ActionId::ChooseFolder),
             (CatalogKind::DriveSignInExpired, "Online storage sign-in expired", "Sync stops until you sign in.", &["Sign in again."], ActionId::Reconnect),
             (CatalogKind::LanDeviceUnreachable, "Can't reach another device", "It's off or on another network.", &["Turn it on or use the same Wi-Fi."], ActionId::OpenSyncSettings),
             (CatalogKind::StoreLoginExpired, "Store sign-in expired", "Moth can't refresh the store.", &["Reconnect the store."], ActionId::Reconnect),
@@ -505,7 +505,7 @@ mod tests {
         let e = CatalogKind::ClockOutOfStep.entry();
         assert_eq!(e.title, "Clocks don't match");
         assert!(e.cause.contains("holds them"));
-        assert_eq!(e.fixes, vec!["Check the date, time and time zone on both devices.".to_string()]);
+        assert_eq!(e.fixes, vec!["Set the correct date, time and time zone on both devices.".to_string()]);
         assert_eq!(e.action, None);
         assert_eq!(CatalogKind::ClockOutOfStep.token(), "clock_out_of_step");
         assert_eq!(classify("another device's clock is ahead", Source::Other), None);

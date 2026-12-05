@@ -70,6 +70,7 @@ pub(super) fn command_for(req: &StartRequest, resolved: &Path) -> Command {
 pub fn start(app: Option<tauri::AppHandle>, db_path: PathBuf, data_dir: &Path, req: StartRequest) -> Result<(), String> {
     let Some(_claim) = StartClaim::take(req.appid) else { return Err(already_running_text(req.name)) };
     let resolved = checked_program(req.program, req.folder)?;
+    let lang = app.as_ref().map(crate::steam_login_window::app_lang).unwrap_or_default();
     let file = req.program.file_name().to_string();
     let log_file = log_path(data_dir, req.appid);
     let _ = std::fs::create_dir_all(log_file.parent().unwrap_or(data_dir));
@@ -85,7 +86,7 @@ pub fn start(app: Option<tauri::AppHandle>, db_path: PathBuf, data_dir: &Path, r
     own_process_group(&mut cmd);
     let child = cmd.spawn().map_err(|e| {
         log::warn!("launch failed appid={} kind={:?}", req.appid, spawn_error(&e));
-        reason_now(spawn_error(&e), &file)
+        reason_now(lang, spawn_error(&e), &file)
     })?;
     let root_pid = child.id();
     let job = crate::launcher_job::assign(&child);
@@ -178,7 +179,8 @@ impl RootWatch {
             return;
         }
         failed.store(true, Ordering::SeqCst);
-        let reason = failure_reason(&outcome, &file);
+        let lang = app.as_ref().map(crate::steam_login_window::app_lang).unwrap_or_default();
+        let reason = failure_reason(lang, &outcome, &file);
         let cause = failure_cause(&outcome);
         log::warn!("launch verdict appid={appid} failed cause={cause:?}");
         let fixes = moth_core::start_failure::fixes(cause, &fixes_in);

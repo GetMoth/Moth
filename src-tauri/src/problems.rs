@@ -287,7 +287,7 @@ pub fn snapshot(state: &AppState) -> anyhow::Result<HealthSnapshot> {
     let world = crate::library::World::load(&conn, &state.data_dir)?;
     let c = crate::settings::connections(&state.repo_root, &state.data_dir);
     let stores: Vec<String> = [("steam", c.steam), ("gog", c.gog), ("epic", c.epic), ("itch", c.itch), ("xbox", c.xbox)].into_iter().filter(|(_, on)| *on).map(|(id, _)| id.to_string()).collect();
-    let (focus, idle) = DETECTION.lock().unwrap_or_else(|p| p.into_inner()).clone().unwrap_or_else(|| ("not checked yet".into(), "not checked yet".into()));
+    let (focus, idle) = DETECTION.lock().unwrap_or_else(|p| p.into_inner()).clone().unwrap_or_else(|| ("recording hasn't started yet".into(), "recording hasn't started yet".into()));
     let about = crate::build_info::about_in();
     let display = moth_core::settings_view::display_prefs(&toggles, &values);
     Ok(HealthSnapshot {

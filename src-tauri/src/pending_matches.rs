@@ -24,7 +24,7 @@ use crate::wiping::Wiping;
 const LEGACY_FILE: &str = "pending_matches.json";
 const SESSION_SOURCE: &str = "unmatched";
 const MIN_SESSION_SECONDS: f64 = crate::watch::MIN_SESSION_SECONDS;
-const GONE: &str = "That program is no longer waiting. Check the inbox again.";
+const GONE: &str = moth_core::i18n::i18n_key("That program was already added or ignored.");
 const COLUMNS: &str = "key, name, example_cmdline, first_seen, last_seen, minutes_seen, run_start, run_end, run_minutes";
 
 fn stamp(t: DateTime<Utc>) -> String {
@@ -198,7 +198,7 @@ fn game_dir_of(conn: &Connection, appid: &str) -> Result<Option<String>> {
 }
 
 fn add_in(tx: &Connection, id: &str, game: &UnmatchedGame, now: DateTime<Utc>) -> Result<Done> {
-    let pending = get(tx, id)?.ok_or_else(|| anyhow!(GONE))?;
+    let pending = get(tx, id)?.ok_or_else(|| anyhow!(moth_core::i18n::tr(repo::language(tx), GONE)))?;
     let (appid, created_game) = target(tx, game)?;
     let previous_dir = game_dir_of(tx, &appid)?;
     repo::set_game_dir(tx, &appid, &pending.key)?;
@@ -219,7 +219,7 @@ pub fn add(conn: &Connection, id: &str, game: &UnmatchedGame, now: DateTime<Utc>
 /// Ignore: the program is remembered and never asked about again.
 pub fn ignore(conn: &Connection, id: &str) -> Result<Done> {
     crate::db::write(conn, |tx| {
-        let pending = get(tx, id)?.ok_or_else(|| anyhow!(GONE))?;
+        let pending = get(tx, id)?.ok_or_else(|| anyhow!(moth_core::i18n::tr(repo::language(tx), GONE)))?;
         crate::set_events::put(tx, "", "ignored_processes", &[id], Some(serde_json::Value::from(1)))?;
         forget(tx, id)?;
         Ok(Done { toast: unmatched::ignored_toast(repo::language(tx), &pending.name), reverse: Reverse::Ignored { pending } })

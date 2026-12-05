@@ -6,6 +6,7 @@ import { Button } from "../components/Button";
 import { Dialog } from "../components/Dialog";
 import { PlainInput } from "../components/Input";
 import { useToast } from "../components/toast-context";
+import { useShell } from "../shell/context";
 import { useDebouncedValue } from "../shell/useDebouncedValue";
 import { useSingleFlight } from "../shell/useSingleFlight";
 import { t } from "../i18n/t";
@@ -31,6 +32,8 @@ function usePicker(id: string, query: string | null): UnmatchedPicker | null {
 export function UnmatchedDialog({ id, onClose }: { id: string; onClose: () => void }) {
   const api = useApi();
   const undoable = useUndoable();
+  const toast = useToast();
+  const { bumpRevision } = useShell();
   const [typed, setTyped] = useState<string | null>(null);
   const picker = usePicker(id, useDebouncedValue(typed, 150));
   const current = picker !== null && picker.query === typed;
@@ -49,7 +52,7 @@ export function UnmatchedDialog({ id, onClose }: { id: string; onClose: () => vo
   const { busy, once } = useSingleFlight();
   const answer = (game: UnmatchedGame) =>
     once(async () => {
-      const done = await undoable(() => api.resolveUnmatched(id, game));
+      const done = await undoable(() => api.resolveUnmatched(id, game), undefined, (message) => (toast(message), bumpRevision()));
       if (done) onClose();
     });
 

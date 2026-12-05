@@ -239,7 +239,7 @@ export function protonFixture(): Pick<
       Promise.resolve({
         line: "Windows games run through Proton",
         ok: true,
-        action: "Check Windows games support",
+        action: "Show details",
       }),
     getWindowsSupport: () =>
       Promise.resolve({

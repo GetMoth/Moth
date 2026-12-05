@@ -198,7 +198,7 @@ mod tests {
         debug.heartbeat_failed(&e);
         debug.mark_running_or_degraded();
         let h = debug.health();
-        assert!(h.state == WatcherState::Failed && moth_core::watcher_health::notice(&h).unwrap().sub.contains("6 checks"));
+        assert!(h.state == WatcherState::Failed && moth_core::watcher_health::notice(moth_core::i18n::Lang::English, &h).unwrap().sub.contains("6 times in a row"));
         debug.heartbeat_ok();
         debug.mark_running_or_degraded();
         assert_eq!(debug.health().state, WatcherState::Running);

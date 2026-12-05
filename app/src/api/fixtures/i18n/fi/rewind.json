@@ -1024,7 +1024,7 @@
         "kind": "achievements",
         "unlocked": 146,
         "perfect": 1,
-        "line": "1 peli 100 %:ssa. Lasketaan päiviltä, jolloin Moth tarkisti, joten joitakin voi puuttua.",
+        "line": "1 peli 100 %:ssa. Moth laskee saavutukset, kun kaupat haetaan uudelleen; osa voi puuttua.",
         "games": [
           {
             "game": {

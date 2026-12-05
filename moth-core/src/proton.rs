@@ -265,15 +265,16 @@ pub fn umu_help(lang: crate::i18n::Lang, os_release: &str) -> UmuHelp {
 pub struct ProtonStatus {
     pub line: String,
     pub ok: bool,
-    /// "Check Windows games support" / "How"
+    /// "Show details" / "How"
     pub action: String,
 }
 
-pub fn status(umu_found: bool) -> ProtonStatus {
+pub fn status(lang: crate::i18n::Lang, umu_found: bool) -> ProtonStatus {
+    use crate::i18n::tr;
     if umu_found {
-        ProtonStatus { line: "Windows games run through Proton".into(), ok: true, action: "Check Windows games support".into() }
+        ProtonStatus { line: tr(lang, "Windows games run through Proton"), ok: true, action: tr(lang, "Show details") }
     } else {
-        ProtonStatus { line: "Windows games need umu-launcher".into(), ok: false, action: "How".into() }
+        ProtonStatus { line: tr(lang, "Windows games need umu-launcher"), ok: false, action: tr(lang, "How") }
     }
 }
 
@@ -416,8 +417,8 @@ mod tests {
 
     #[test]
     fn the_status_line_and_names() {
-        assert!(status(true).ok && !status(false).ok);
-        assert_eq!(status(false).line, "Windows games need umu-launcher");
+        assert!(status(crate::i18n::Lang::English, true).ok && !status(crate::i18n::Lang::English, false).ok);
+        assert_eq!(status(crate::i18n::Lang::English, false).line, "Windows games need umu-launcher");
         assert_eq!(proton_name("/x/compatibilitytools.d/GE-Proton9-20/"), "GE-Proton9-20");
         assert_eq!(runs_through(Some("/x/GE-Proton9-20"), true), "Runs through GE-Proton9-20 (it didn't start with the default).");
         assert_eq!(runs_through(None, false), "Runs through Proton.");

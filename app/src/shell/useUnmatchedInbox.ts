@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useApi } from "../api";
 import type { UnmatchedView } from "../bindings/UnmatchedView";
 import { useInboxItems, useShell, type InboxItem } from "./context";
+import { useToast } from "../components/toast-context";
 import { useInboxLoadFailure } from "./useInboxLoadFailure";
 import { useUndoable } from "./useUndoable";
 import { t } from "../i18n/t";
@@ -14,7 +15,8 @@ import { t } from "../i18n/t";
 export function useUnmatchedInbox() {
   const api = useApi();
   const undoable = useUndoable();
-  const { revision, openDialog, inbox } = useShell();
+  const { revision, openDialog, inbox, bumpRevision } = useShell();
+  const toast = useToast();
   const { hide, open } = inbox;
   const [view, setView] = useState<UnmatchedView | null>(null);
   const [day, setDay] = useState(0);
@@ -43,7 +45,7 @@ export function useUnmatchedInbox() {
         title: u.title,
         sub: u.sub,
         actions: [
-          { id: "ignore", label: u.ignore_label, icon: "eye-slash", run: () => void undoable(() => api.ignoreUnmatched(u.id)) },
+          { id: "ignore", label: u.ignore_label, icon: "eye-slash", run: () => void undoable(() => api.ignoreUnmatched(u.id), undefined, (message) => (toast(message), bumpRevision())) },
           {
             id: "add",
             label: u.add_label,
@@ -56,7 +58,7 @@ export function useUnmatchedInbox() {
           },
         ],
       })),
-    [view, api, undoable, hide, openDialog],
+    [view, api, undoable, hide, openDialog, toast, bumpRevision],
   );
 
   useInboxItems("unmatched", items);

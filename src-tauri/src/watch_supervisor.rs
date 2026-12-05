@@ -27,7 +27,7 @@ pub fn supervise(stop: &AtomicBool, debug: &WatchDebug, data_dir: &std::path::Pa
         record_failure(debug, data_dir, &reason, wait, restarts);
         sleep_checking_stop(stop, wait);
     }
-    debug.set_health(WatcherHealth { state: WatcherState::Stopped, error: None, retry_in_secs: None, restarts });
+    debug.set_health(WatcherHealth { state: WatcherState::Stopped, error: None, retry_in_secs: None, restarts, status_file_failures: None });
 }
 
 /// Why the attempt ended, or `None` when it ended because it was asked to.
@@ -52,7 +52,7 @@ fn record_failure(debug: &WatchDebug, data_dir: &std::path::Path, reason: &str, 
     if let Err(e) = crate::bridge::write_watch_failure(data_dir, &chrono::Utc::now().to_rfc3339(), std::process::id(), &short) {
         debug.log_line(format!("could not write the status file: {e:#}"));
     }
-    debug.set_health(WatcherHealth { state: WatcherState::Failed, error: Some(short), retry_in_secs: Some(wait.as_secs() as u32), restarts });
+    debug.set_health(WatcherHealth { state: WatcherState::Failed, error: Some(short), retry_in_secs: Some(wait.as_secs() as u32), restarts, status_file_failures: None });
 }
 
 #[cfg(test)]

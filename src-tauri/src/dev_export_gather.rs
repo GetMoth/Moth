@@ -1,7 +1,7 @@
 //! Gathers the developer export (A78 R6) and saves it. What goes in, the titles switch and the size cap
 //! are `moth_core::dev_export`; this module reads the install and the log files and hands over the
 //! finished zip: a save dialog on a computer, the share sheet on a phone. The export is saved locally and
-//! never posted. See src-tauri/README.md "Check this device and the developer export".
+//! never posted. See src-tauri/README.md "Test this device and the developer export".
 
 use std::collections::BTreeMap;
 use std::path::Path;

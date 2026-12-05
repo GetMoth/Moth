@@ -93,7 +93,7 @@
       "status": "Read-only",
       "notice": {
         "title": "Can't write to the sync folder",
-        "text": "Moth can't save to this folder. Check its permissions or choose another."
+        "text": "Moth can't save to this folder. Allow Moth to write there, or choose another."
       },
       "suggestion": null
     }

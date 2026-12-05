@@ -199,8 +199,10 @@ pub enum BackupAnswer {
     /// Ludusavi knows the game but found no saves on this computer.
     NoSaves,
     Unknown,
-    /// Ignored or cancelled by Ludusavi.
-    Skipped,
+    /// Turned off in Ludusavi's game list (`decision: "Ignored"`).
+    Ignored,
+    /// Ludusavi stopped before it got to the game (`decision: "Cancelled"`, or any other answer that isn't "Processed").
+    Cancelled,
     Unreadable,
 }
 
@@ -231,7 +233,8 @@ pub fn parse_backup(stdout: &str, title: &str) -> BackupAnswer {
     let Some(game) = game else { return BackupAnswer::NoSaves };
     match game.get("decision").and_then(Value::as_str) {
         Some("Processed") | None => {}
-        Some(_) => return BackupAnswer::Skipped,
+        Some("Ignored") => return BackupAnswer::Ignored,
+        Some(_) => return BackupAnswer::Cancelled,
     }
     let (files, bytes, failed_files) = count_entries(game.get("files"));
     let (keys, _, failed_keys) = count_entries(game.get("registry"));
@@ -272,7 +275,10 @@ pub enum Failure {
     NoAnswer,
     /// Some files or registry keys couldn't be copied.
     Entries,
-    Skipped,
+    /// Turned off in Ludusavi. Records written before the split say `skipped` and read as this.
+    #[serde(alias = "skipped")]
+    Ignored,
+    Cancelled,
 }
 
 /// One game's last backup, as kept in `save_backups.json`.
@@ -352,7 +358,8 @@ pub fn record(run: &Run, at: DateTime<Utc>, previous: Option<&BackupRecord>, fol
                 }
                 BackupAnswer::NoSaves => r.outcome = Outcome::NoSaves,
                 BackupAnswer::Unknown => r.outcome = Outcome::NotKnown,
-                BackupAnswer::Skipped => fail(&mut r, Failure::Skipped),
+                BackupAnswer::Ignored => fail(&mut r, Failure::Ignored),
+                BackupAnswer::Cancelled => fail(&mut r, Failure::Cancelled),
                 BackupAnswer::Unreadable => fail(&mut r, Failure::NoAnswer),
             }
         }
@@ -393,7 +400,8 @@ pub fn failure_text(lang: Lang, r: &BackupRecord) -> String {
         Failure::TimedOut => tr(lang, "Ludusavi took too long and was stopped."),
         Failure::NoAnswer => tr(lang, "Ludusavi gave no answer Moth could read."),
         Failure::Entries => tr_with(lang, "Ludusavi couldn't copy some saves ({}).", &[&r.failed_entries.to_string()]),
-        Failure::Skipped => tr(lang, "Ludusavi skipped this game. Check it in Ludusavi."),
+        Failure::Ignored => tr(lang, "This game is turned off in Ludusavi. Turn it on there to back it up."),
+        Failure::Cancelled => tr(lang, "Ludusavi stopped before backing up this game. Try again."),
     }
 }
 
@@ -416,7 +424,7 @@ pub struct SaveBackupCard {
 }
 
 pub fn card(lang: Lang, r: Option<&BackupRecord>, now: DateTime<Utc>) -> SaveBackupCard {
-    let checked = |r: &BackupRecord| tr_with(lang, "Checked {}", &[&age(lang, r.at, now)]);
+    let checked = |r: &BackupRecord| tr_with(lang, "Backup ran {}", &[&age(lang, r.at, now)]);
     let (line, sub, failed) = match r {
         None => (tr(lang, "Saves not backed up yet"), Some(tr(lang, "Ludusavi keeps the copies. Restoring stays in Ludusavi.")), false),
         Some(r) => match r.outcome {
@@ -558,7 +566,8 @@ mod tests {
         assert_eq!(parse_backup(include_str!("../testdata/ludusavi_backup.json"), "foo"), BackupAnswer::Partial { files: 1, bytes: 100, failed: 2 }, "a failed file and a failed registry key");
         assert_eq!(parse_backup(include_str!("../testdata/ludusavi_backup_nothing.json"), "Portal 2"), BackupAnswer::NoSaves);
         assert_eq!(parse_backup(include_str!("../testdata/ludusavi_find_unknown.json"), "Quail Game"), BackupAnswer::Unknown);
-        assert_eq!(parse_backup(r#"{"games": {"X": {"decision": "Ignored", "change": "Same", "files": {}, "registry": {}}}}"#, "X"), BackupAnswer::Skipped);
+        assert_eq!(parse_backup(r#"{"games": {"X": {"decision": "Ignored", "change": "Same", "files": {}, "registry": {}}}}"#, "X"), BackupAnswer::Ignored);
+        assert_eq!(parse_backup(r#"{"games": {"X": {"decision": "Cancelled", "change": "Same", "files": {}, "registry": {}}}}"#, "X"), BackupAnswer::Cancelled);
         assert_eq!(parse_backup(r#"{"games": {"X": {"decision": "Processed", "change": "New", "files": {}, "registry": {"HKEY_CURRENT_USER/Software/X": {"change": "New"}}}}}"#, "X"), BackupAnswer::Saved { files: 0, bytes: 0 }, "registry-only saves");
         assert_eq!(parse_backup("   ", "X"), BackupAnswer::Unreadable);
         assert_eq!(parse_backup("[1, 2]", "X"), BackupAnswer::Unreadable);
@@ -628,7 +637,13 @@ mod tests {
         assert_eq!(c.line, "Save backup failed just now");
         assert_eq!(c.sub.as_deref(), Some("Ludusavi couldn't be started. Last backed up 3 h ago."));
         let unknown = record(&Run::Lookup(Lookup::Unknown), t("2026-11-12T10:00:00Z"), None, None);
-        assert_eq!(card(en, Some(&unknown), now).sub.as_deref(), Some("Checked 2 days ago"));
+        assert_eq!(card(en, Some(&unknown), now).sub.as_deref(), Some("Backup ran 2 days ago"));
+        let off = record(&Run::Backup { title: "X".into(), answer: BackupAnswer::Ignored }, now, None, None);
+        assert_eq!(failure_text(en, &off), "This game is turned off in Ludusavi. Turn it on there to back it up.");
+        let stopped = record(&Run::Backup { title: "X".into(), answer: BackupAnswer::Cancelled }, now, None, None);
+        assert_eq!(failure_text(en, &stopped), "Ludusavi stopped before backing up this game. Try again.");
+        let older: BackupRecord = serde_json::from_str(&serde_json::to_string(&off).unwrap().replace("\"ignored\"", "\"skipped\"")).unwrap();
+        assert_eq!(older.failure, Some(Failure::Ignored), "a record from before the split still reads");
         assert_eq!(toast(en, &ok), "Saves backed up.");
         assert_eq!(toast(en, &record(&Run::Backup { title: "foo".into(), answer: BackupAnswer::Partial { files: 1, bytes: 1, failed: 3 } }, now, None, None)), "Ludusavi couldn't copy some saves (3).");
     }

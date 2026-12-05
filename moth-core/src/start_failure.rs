@@ -43,17 +43,18 @@ pub fn classify(log_tail: &str) -> Cause {
     PATTERNS.iter().find(|(_, words)| words.iter().any(|w| tail.contains(w))).map_or(Cause::ClosedRightAway, |(c, _)| *c)
 }
 
-/// One sentence, in plain words.
-pub fn sentence(cause: Cause, file: &str) -> String {
+/// One sentence, in plain words, in `lang`.
+pub fn sentence(lang: crate::i18n::Lang, cause: Cause, file: &str) -> String {
+    use crate::i18n::{tr, tr_with};
     match cause {
-        Cause::FileGone => format!("{file} is no longer in its folder."),
-        Cause::NotAllowed => format!("Your system won't let Moth start {file}. Check that the file can be run."),
-        Cause::NoVulkan => "Your graphics driver has no Vulkan, which Proton needs.".into(),
-        Cause::AntiCheat => "This game's anti-cheat blocks Linux.".into(),
-        Cause::NoDiskSpace => "Not enough disk space for the game to start.".into(),
-        Cause::BrokenPrefix => "Proton couldn't set up this game.".into(),
-        Cause::MissingLibrary => "The game is missing a library it needs on this system.".into(),
-        Cause::ClosedRightAway => "The game closed right after starting.".into(),
+        Cause::FileGone => tr_with(lang, "{} is no longer in its folder.", &[file]),
+        Cause::NotAllowed => tr_with(lang, "Your system won't let Moth start {}. Allow the file to run, then try again.", &[file]),
+        Cause::NoVulkan => tr(lang, "Your graphics driver has no Vulkan, which Proton needs."),
+        Cause::AntiCheat => tr(lang, "This game's anti-cheat blocks Linux."),
+        Cause::NoDiskSpace => tr(lang, "Not enough disk space for the game to start."),
+        Cause::BrokenPrefix => tr(lang, "Proton couldn't set up this game."),
+        Cause::MissingLibrary => tr(lang, "The game is missing a library it needs on this system."),
+        Cause::ClosedRightAway => tr(lang, "The game closed right after starting."),
     }
 }
 
@@ -156,7 +157,10 @@ mod tests {
         assert_eq!(classify(LIBS), Cause::MissingLibrary);
         assert_eq!(classify("fixme:ntdll:whatever\n"), Cause::ClosedRightAway);
         assert_eq!(classify(""), Cause::ClosedRightAway);
-        assert_eq!(sentence(Cause::NoVulkan, "x"), "Your graphics driver has no Vulkan, which Proton needs.");
+        assert_eq!(sentence(crate::i18n::Lang::English, Cause::NoVulkan, "x"), "Your graphics driver has no Vulkan, which Proton needs.");
+        assert_eq!(sentence(crate::i18n::Lang::English, Cause::NotAllowed, "game.exe"), "Your system won't let Moth start game.exe. Allow the file to run, then try again.");
+        let de = sentence(crate::i18n::Lang::German, Cause::NotAllowed, "game.exe");
+        assert!(de.contains("game.exe") && !de.contains("Allow"), "{de}");
     }
 
     #[test]

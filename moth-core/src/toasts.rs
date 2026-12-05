@@ -80,7 +80,7 @@ pub fn due_set(lang: Lang, name: &str, set: bool) -> String {
 
 /// A goal that waits for a release with no date yet.
 pub fn goal_waits_for_date(lang: Lang) -> String {
-    tr(lang, "Goal set. Moth checks for a release date every day.")
+    tr(lang, "Goal set. Moth looks for a release date every day.")
 }
 
 /// Goals for `games` games before one release: one toast for the whole list. A release with no date yet says Moth checks every day.

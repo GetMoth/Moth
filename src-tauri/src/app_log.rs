@@ -74,9 +74,9 @@ mod tests {
         crate::diag::init(&dir);
         assert!(wanted(log::Level::Info, "zbus") && wanted(log::Level::Warn, "moth_lib::db"));
         assert!(!wanted(log::Level::Debug, "moth_lib::db"));
-        crate::diag::set_developer(&dir, true);
+        crate::diag::set_developer(&dir, moth_core::i18n::Lang::English, true);
         assert!(wanted(log::Level::Debug, "moth_lib::db") && !wanted(log::Level::Debug, "zbus"));
-        crate::diag::set_developer(&dir, false);
+        crate::diag::set_developer(&dir, moth_core::i18n::Lang::English, false);
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

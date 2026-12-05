@@ -1024,7 +1024,7 @@
         "kind": "achievements",
         "unlocked": 146,
         "perfect": 1,
-        "line": "1 Spiel bei 100 %. Gezählt an den Tagen, an denen Moth nachgesehen hat; manche können fehlen.",
+        "line": "1 Spiel bei 100 %. Moth zählt Erfolge, wenn die Stores aktualisiert werden; einige können fehlen.",
         "games": [
           {
             "game": {

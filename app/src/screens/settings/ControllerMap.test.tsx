@@ -49,7 +49,7 @@ describe("Controller map copy is the v24 text (Moth TV v24.dc.html, frames 1a an
       "Game card as a side sheet", "Full-screen game card, B returns to the cover you came from",
       "Hover controls on the queue (earlier, later, remove)", "X on a queued cover opens a short list: Move earlier, Move later, Move with the D-pad, Remove from queue",
       "Drag to reorder the queue", "Choose Move with the D-pad from that list: ← → moves the cover, A places it",
-      "Checkbox on hover for bulk select", "Hold X, or choose Select games from the Menu, then press A to tick covers",
+      "Selection boxes on hover", "Hold X, or choose Select games from the Menu, then press A to tick covers",
       "Date pickers (Log missed play, Finish by)", "A row of days, and week buttons for Finish by",
       "Typing in search and New list", "On-screen keyboard; Steam + X opens the Deck's own",
       "⌘K command palette", "Menu opens the same list of actions; choose with the D-pad",

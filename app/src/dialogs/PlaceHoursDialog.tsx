@@ -77,6 +77,7 @@ function DayRowView({ row, onChange, onRemove }: { row: Row; onChange: (patch: P
 function Form({ group, question: q, onClose }: { group: PlacementGroup; question: PlacementQuestion; onClose: () => void }) {
   const api = useApi();
   const undoable = useUndoable();
+  const { bumpRevision } = useShell();
   const [rows, setRows] = useState<Row[]>(() => rowsOf(q));
   const input = useMemo<PlacementDayInput[]>(() => rows.map((r) => ({ date: r.date, start_time: r.start, minutes: r.minutes })), [rows]);
   const check = useCheck(q.id, input);
@@ -97,7 +98,7 @@ function Form({ group, question: q, onClose }: { group: PlacementGroup; question
   const finish = (run: () => Promise<{ summary: string; undo: string }>) =>
     once(async () => {
       setFailed(null);
-      const done = await undoable(run, (d) => d.summary, setFailed);
+      const done = await undoable(run, (d) => d.summary, (message) => (setFailed(message), bumpRevision()));
       if (done && group.questions.length === 1) onClose();
       return !!done;
     });

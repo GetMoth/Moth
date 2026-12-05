@@ -56,9 +56,9 @@ describe("Settings → Help → Testing", () => {
     const runSelfCheck = vi.spyOn(api, "runSelfCheck");
     await openHelp();
     expect(await screen.findByText("Database opens")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Check online too" }));
+    await user.click(screen.getByRole("button", { name: "Test stores too" }));
     expect(runSelfCheck).toHaveBeenCalledWith(true);
-    await user.click(screen.getByRole("button", { name: "Run check" }));
+    await user.click(screen.getByRole("button", { name: "Run test" }));
     expect(runSelfCheck).toHaveBeenLastCalledWith(false);
   });
 });

@@ -1,6 +1,6 @@
-//! "Check this device" (A78 R4): the result model, how lines are grouped, and the rules that turn plain
+//! "Test this device" (A78 R4): the result model, how lines are grouped, and the rules that turn plain
 //! readings into pass / warn / fail with a reason. Nothing here reads a file, the network or the clock;
-//! `src-tauri/src/check_device.rs` takes the readings. See src-tauri/README.md "Check this device".
+//! `src-tauri/src/check_device.rs` takes the readings. See src-tauri/README.md "Test this device".
 
 use serde::{Deserialize, Serialize};
 
@@ -52,7 +52,7 @@ impl Group {
             Group::Sync => tr(lang, "Sync"),
             Group::Desktop => tr(lang, "Windows / Linux"),
             Group::Android => tr(lang, "Android"),
-            Group::Connectors => tr(lang, "Connectors (online)"),
+            Group::Connectors => tr(lang, "Stores (online)"),
         }
     }
 }
@@ -183,9 +183,9 @@ pub fn schema_line(lang: Lang, stored: Option<i64>, current: i64) -> CheckLine {
 pub fn quick_check_line(lang: Lang, rows: &[String]) -> CheckLine {
     let label = tr(lang, "Database integrity");
     if rows.len() == 1 && rows[0] == "ok" {
-        pass("quick_check", &label, tr(lang, "quick_check ok"))
+        pass("quick_check", &label, tr(lang, "no damage found"))
     } else if rows.is_empty() {
-        warn("quick_check", &label, tr(lang, "quick_check gave no answer"))
+        warn("quick_check", &label, tr(lang, "the database didn't answer"))
     } else {
         fail("quick_check", &label, first_diffs(rows))
     }
@@ -456,7 +456,7 @@ pub fn android_lines(lang: Lang, readings: Option<&AndroidReadings>, mapped: usi
     ]
 }
 
-// ---- Connectors (online) ----------------------------------------------------------------------
+// ---- Stores (online) --------------------------------------------------------------------------
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct OnlineReading {
@@ -467,7 +467,7 @@ pub struct OnlineReading {
 
 pub fn connector_label(lang: Lang, store: &str) -> String {
     let name = crate::stores::Store::ALL.iter().find(|s| s.id() == store).map_or(store, |s| s.name());
-    tr_with(lang, "Connector: {}", &[name])
+    tr_with(lang, "Store: {}", &[name])
 }
 
 pub fn connector_line(lang: Lang, store: &str, r: &OnlineReading) -> CheckLine {
@@ -487,7 +487,7 @@ pub fn connector_line(lang: Lang, store: &str, r: &OnlineReading) -> CheckLine {
 }
 
 pub fn connectors_skipped_line(lang: Lang) -> CheckLine {
-    pass("connectors_skipped", &tr(lang, "Connectors"), tr(lang, "online checks run only when you tap Check online too"))
+    pass("connectors_skipped", &tr(lang, "Stores"), tr_with(lang, "stores are tested only when you press {}", &[&tr(lang, "Test stores too")]))
 }
 
 // ---- Wording for the page ---------------------------------------------------------------------
@@ -510,16 +510,16 @@ pub fn view(lang: Lang, last: Option<CheckResult>) -> CheckView {
     let summary = last
         .as_ref()
         .map(|r| {
-            let key = if r.online { "{} · {} passed, {} to look at, {} failed · with online checks" } else { "{} · {} passed, {} to look at, {} failed" };
+            let key = if r.online { "{} · OK: {} · Warning: {} · Failed: {} · stores tested" } else { "{} · OK: {} · Warning: {} · Failed: {}" };
             tr_with(lang, key, &[&r.at, &r.pass.to_string(), &r.warn.to_string(), &r.fail.to_string()])
         })
         .unwrap_or_default();
     CheckView {
-        title: tr(lang, "Check this device"),
-        intro: tr(lang, "Checks your data, sign-ins, sync and this device. Nothing changes."),
-        run_cta: tr(lang, "Run check"),
-        online_cta: tr(lang, "Check online too"),
-        running: tr(lang, "Checking…"),
+        title: tr(lang, "Test this device"),
+        intro: tr(lang, "Tests your data, sign-ins, sync and recording."),
+        run_cta: tr(lang, "Run test"),
+        online_cta: tr(lang, "Test stores too"),
+        running: tr(lang, "Testing…"),
         busy: tr(lang, "Moth is busy with something else. Try again in a moment."),
         none_yet: tr(lang, "Not run yet on this device."),
         summary,
@@ -533,8 +533,8 @@ mod tests {
 
     #[test]
     fn a_connector_is_labelled_by_its_store_name_not_its_id() {
-        assert_eq!(connector_label(Lang::English, "gog"), "Connector: GOG");
-        assert_eq!(connector_label(Lang::English, "unknown"), "Connector: unknown");
+        assert_eq!(connector_label(Lang::English, "gog"), "Store: GOG");
+        assert_eq!(connector_label(Lang::English, "unknown"), "Store: unknown");
     }
 
     #[test]
@@ -648,7 +648,23 @@ mod tests {
     fn the_view_summarises_the_last_result() {
         assert_eq!(view(Lang::English, None).summary, "");
         let r = assemble(Lang::English, "2026-10-22 10:00", true, vec![(Group::Core, pass("a", "A", "x"))]);
-        assert!(view(Lang::English, Some(r)).summary.contains("1 passed") && view(Lang::English, None).last.is_none());
+        assert!(view(Lang::English, Some(r)).summary.contains("OK: 1") && view(Lang::English, None).last.is_none());
+    }
+
+    #[test]
+    fn the_device_test_page_is_worded_as_a_test_in_every_language() {
+        let r = || assemble(Lang::English, "2026-12-05 21:00", true, vec![(Group::Core, pass("a", "A", "x")), (Group::Core, warn("b", "B", "y"))]);
+        let en = view(Lang::English, Some(r()));
+        assert_eq!((en.title.as_str(), en.run_cta.as_str(), en.online_cta.as_str(), en.running.as_str()), ("Test this device", "Run test", "Test stores too", "Testing…"));
+        assert_eq!(en.summary, "2026-12-05 21:00 · OK: 1 · Warning: 1 · Failed: 0 · stores tested");
+        assert_eq!(connectors_skipped_line(Lang::English).reason, "stores are tested only when you press Test stores too");
+        for lang in [Lang::German, Lang::Arabic, Lang::Japanese] {
+            let v = view(lang, Some(r()));
+            assert!(v.title != en.title && v.run_cta != en.run_cta && v.online_cta != en.online_cta && v.running != en.running, "{lang:?}: {v:?}");
+            assert!(v.summary.contains("2026-12-05 21:00") && !v.summary.contains("Warning"), "{lang:?}: {}", v.summary);
+            let skipped = connectors_skipped_line(lang);
+            assert!(skipped.reason.contains(&tr(lang, "Test stores too")) && skipped.label == tr(lang, "Stores"), "{lang:?}: {skipped:?}");
+        }
     }
 
     #[test]

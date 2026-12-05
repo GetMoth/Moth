@@ -125,7 +125,7 @@ fn named_switch(input: &SettingsInput, key: &str, label: &str, name: &str) -> Bu
 fn detect_games(i: &SettingsInput) -> Built {
     let lang = i.lang;
     let mut b = switch(i, "detect_games", "Detect games automatically", "Records when a game from a connected store starts.");
-    let d = crate::watcher_health::detecting(&i.watcher, on(i, "detect_games"));
+    let d = crate::watcher_health::detecting(lang, &i.watcher, on(i, "detect_games"));
     b.row.alert = d.reason.map(|text| RowAlert { text, action: d.restartable.then(|| "restart_watcher".to_string()), action_label: d.restartable.then(|| tr(lang, "Restart")) });
     b
 }
@@ -181,7 +181,7 @@ fn tracking(i: &SettingsInput) -> Vec<Built> {
         segments(i.lang, "idle_minutes", "Stop when idle", "No input for this long ends the session.", value(i, "idle_minutes", "45"), &[("15", "15 min"), ("30", "30 min"), ("45", "45 min"), ("60", "60 min")], "Idle stop set to {} minutes."),
         switch(i, "start_at_login", "Start Moth when you log in", "Starts in the tray so the first game is recorded."),
         switch(i, "allow_manual_sessions", "Allow logging missed play", "Lets you log console or handheld play Moth can't see."),
-        named_switch(i, "check_store_hours", "Ask before adding store hours", "Check store hours"),
+        named_switch(i, "check_store_hours", "Ask before adding store hours", "Questions about store hours"),
         switch(i, "track_other_accounts", "Also record games run by other accounts", "Records games run by other accounts on a shared computer. When off, those in your game folders go to Notifications."),
     ]
 }

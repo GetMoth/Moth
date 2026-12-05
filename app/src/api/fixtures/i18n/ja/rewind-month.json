@@ -704,7 +704,7 @@
         "kind": "achievements",
         "unlocked": 0,
         "perfect": 1,
-        "line": "Moth が確認した日で数えているため、見逃しがある場合があります。",
+        "line": "Moth はストアの再読み込み時に実績を数えます。一部が欠けている場合があります。",
         "games": [
           {
             "game": {

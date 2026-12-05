@@ -7,6 +7,7 @@ use crate::ipc::IpcResult;
 use std::collections::{HashMap, HashSet};
 use std::path::Path;
 
+use moth_core::i18n::Lang;
 use moth_core::stores::Store;
 use moth_core::sync::{progress, summary, SyncCounts, SyncOutcome, SyncPhase, SyncProgress, SyncSummary};
 use rusqlite::Connection;
@@ -604,7 +605,7 @@ fn finish(mut run: Run) -> Result<SyncSummary, String> {
         return Err(wipe_message(run.env.gate));
     }
     if run.stop == Some(Stop::Cancelled) {
-        return Ok(summary(SyncOutcome::Cancelled, label, run.counts, fail_lines(&run.failures)));
+        return Ok(summary(Lang::English, SyncOutcome::Cancelled, label, run.counts, fail_lines(&run.failures)));
     }
     run.record();
     if let Err(e) = run.settle_kinds() {
@@ -613,7 +614,7 @@ fn finish(mut run: Run) -> Result<SyncSummary, String> {
     if run.scope.is_some() && run.update.fetched.is_empty() && !run.failures.is_empty() && run.scope != Some(Store::Local) {
         return Err(run.failures[0].1.clone());
     }
-    Ok(summary(SyncOutcome::Done, label, run.counts, fail_lines(&run.failures)))
+    Ok(summary(Lang::English, SyncOutcome::Done, label, run.counts, fail_lines(&run.failures)))
 }
 
 /// Syncs every cloud store (`scope` None) or one store: library, hours and genres, achievements and
@@ -671,13 +672,14 @@ impl SyncScope {
 }
 
 /// What a refused second sync gets back instead of an error.
-fn already_running(label: &str) -> SyncSummary {
-    summary(SyncOutcome::AlreadyRunning, label, SyncCounts::default(), vec![])
+fn already_running(lang: Lang, label: &str) -> SyncSummary {
+    summary(lang, SyncOutcome::AlreadyRunning, label, SyncCounts::default(), vec![])
 }
 
 async fn start(app: tauri::AppHandle, state: &AppState, control: &SyncControl, wiping: &Wiping, scope: Option<Store>) -> Result<SyncSummary, String> {
     let label = scope.map_or("all", Store::id);
-    let Some(guard) = control.begin(label) else { return Ok(already_running(label)) };
+    let lang = state.open_read().map(|c| repo::language(&c)).unwrap_or_default();
+    let Some(guard) = control.begin(label) else { return Ok(already_running(lang, label)) };
     let tasks = crate::tasks::Tasks::of(&app);
     let work = match tasks.as_ref().map(|t| t.enter("library_sync")).transpose() {
         Ok(work) => work,
@@ -685,7 +687,6 @@ async fn start(app: tauri::AppHandle, state: &AppState, control: &SyncControl, w
         Err(_) => return Err("Moth is restoring or closing, so this sync was not started.".to_string()),
     };
     let (repo_root, data_dir, gate, emitter) = (state.repo_root.clone(), state.data_dir.clone(), control.gate(wiping).with_background(tasks), app.clone());
-    let lang = state.open_read().map(|c| repo::language(&c)).unwrap_or_default();
     let result = tauri::async_runtime::spawn_blocking(move || {
         let _guard = guard;
         let _work = work;
@@ -703,7 +704,7 @@ async fn start(app: tauri::AppHandle, state: &AppState, control: &SyncControl, w
     .await
     .map_err(|e| e.to_string());
     crate::covers::spawn_fill(app.clone());
-    let result = result??;
+    let result = result??.in_lang(lang);
     if result.outcome == SyncOutcome::Done {
         crate::installed_run::request(&app, crate::installed_run::Trigger::AfterSync);
     }

@@ -159,7 +159,7 @@ fn a_second_sync_is_refused_while_one_runs() {
     let control = SyncControl::default();
     let first = control.begin("all").unwrap();
     assert!(control.begin("steam").is_none());
-    let refused = already_running("steam");
+    let refused = already_running(Lang::English, "steam");
     assert_eq!((refused.outcome, refused.toast.as_str()), (SyncOutcome::AlreadyRunning, "A refresh is already running."));
     drop(first);
     assert!(control.begin("steam").is_some());

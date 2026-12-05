@@ -5,6 +5,6 @@
  */
 export type ProtonStatus = { line: string, ok: boolean, 
 /**
- * "Check Windows games support" / "How"
+ * "Show details" / "How"
  */
 action: string, };

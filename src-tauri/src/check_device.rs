@@ -1,7 +1,7 @@
-//! "Check this device" (A78 R4): takes the readings the pure rules in `moth_core::self_check` judge. It
+//! "Test this device" (A78 R4): takes the readings the pure rules in `moth_core::self_check` judge. It
 //! reads the install and this device and writes nothing to the library or the event log. The only files it
 //! touches are a throwaway secret it writes and removes and `logs/self-check.json`, the last result kept
-//! for the developer export. See src-tauri/README.md "Check this device and the developer export".
+//! for the developer export. See src-tauri/README.md "Test this device and the developer export".
 
 use std::path::Path;
 use std::sync::Mutex;
@@ -105,7 +105,7 @@ fn sync(lang: Lang, state: &AppState, conn: &Connection) -> Vec<CheckLine> {
 
 #[cfg(not(target_os = "android"))]
 fn platform(lang: Lang, _conn: &Connection) -> Vec<(Group, CheckLine)> {
-    let (focus, idle) = crate::problems::detection().unwrap_or_else(|| (tr(lang, "not checked yet"), tr(lang, "not checked yet")));
+    let (focus, idle) = crate::problems::detection().unwrap_or_else(|| (tr(lang, "recording hasn't started yet"), tr(lang, "recording hasn't started yet")));
     let health = crate::watch_health::current();
     let failed = health.state == moth_core::watcher_health::WatcherState::Failed;
     let awaiting = crate::launcher::awaiting().len();
@@ -163,10 +163,10 @@ fn online(lang: Lang, state: &AppState, conn: &Connection, wiping: &Wiping) -> V
         }
     }
     if [Store::Itch, Store::Xbox].into_iter().any(|s| crate::key_connector::is_connected(data_dir, s)) {
-        out.push(sc::line("connector_others", &tr(lang, "Connectors: itch.io, Xbox"), sc::CheckStatus::Pass, tr(lang, "no call made yet; the sync reports their state")));
+        out.push(sc::line("connector_others", &tr(lang, "Stores: itch.io, Xbox"), sc::CheckStatus::Pass, tr(lang, "no call made yet; the next refresh reports their state")));
     }
     if out.is_empty() {
-        out.push(sc::line("connector_none", &tr(lang, "Connectors"), sc::CheckStatus::Pass, tr(lang, "no store is connected")));
+        out.push(sc::line("connector_none", &tr(lang, "Stores"), sc::CheckStatus::Pass, tr(lang, "no store is connected")));
     }
     out
 }

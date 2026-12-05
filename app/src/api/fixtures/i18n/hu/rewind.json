@@ -1024,7 +1024,7 @@
         "kind": "achievements",
         "unlocked": 146,
         "perfect": 1,
-        "line": "1 játék 100%-on. Azokon a napokon számolva, amikor a Moth ellenőrzött; néhány kimaradhatott.",
+        "line": "1 játék 100%-on. A Moth az áruházak újratöltésekor számolja a teljesítményeket; néhány hiányozhat.",
         "games": [
           {
             "game": {

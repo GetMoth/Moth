@@ -39,7 +39,7 @@ export function useLongSessionInbox() {
     () =>
       long.map((s) => ({
         id: `long-${s.id}`,
-        kind: t("Check"),
+        kind: t("Long session"),
         icon: "hourglass",
         title: s.title,
         sub: s.sub,

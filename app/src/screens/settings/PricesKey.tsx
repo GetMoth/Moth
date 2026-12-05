@@ -47,14 +47,14 @@ export function PricesKey() {
       <p className="st-note">{t("Prices (optional) shows what your released wishlist games cost in every store, and whether that is their lowest price ever. With a free IsThereAnyDeal key, your wishlist game names go to isthereanydeal.com once a day. Without it, nothing is sent.")}</p>
       {saved && prices.state === "error" && (
         <p className="st-note st-keyfield-error" role="alert">
-          {t("IsThereAnyDeal didn't accept this key. Check it, or paste a new one.")}
+          {t("IsThereAnyDeal didn't accept this key. Remove it, then paste a new one.")}
         </p>
       )}
       {!saved && (
         <ol className="st-note st-keyfield-steps" data-testid="prices-key-steps">
           <li>{t("Sign in or sign up on isthereanydeal.com. It is free.")}</li>
           <li>{t("Register an app there and copy its API key.")}</li>
-          <li>{t("Paste the key below. Moth checks it at once.")}</li>
+          <li>{t("Paste the key below. Moth tests it right away.")}</li>
         </ol>
       )}
       {saved ? (

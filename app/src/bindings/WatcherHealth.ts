@@ -9,4 +9,8 @@ error: string | null, retry_in_secs: number | null,
 /**
  * How many times it has been restarted since the app started.
  */
-restarts: number, };
+restarts: number, 
+/**
+ * Recording runs but the status file failed this many polls in a row; worded where it is shown.
+ */
+status_file_failures: number | null, };

@@ -1,8 +1,8 @@
 //! The developer export (A78 R6): a second profile of the problem-report builder, saved on this device
-//! and never posted. It adds titles (unless switched off), every log file, the last "Check this device"
+//! and never posted. It adds titles (unless switched off), every log file, the last "Test this device"
 //! result, recent sessions, the library's identifiers, platform state and the differences the history
 //! checks found. Pure: `src-tauri/src/dev_export_gather.rs` reads the install and hands this plain data.
-//! See src-tauri/README.md "Check this device and the developer export".
+//! See src-tauri/README.md "Test this device and the developer export".
 
 use std::collections::BTreeMap;
 

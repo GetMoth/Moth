@@ -29,7 +29,7 @@ function UmuSteps({ help, onFound }: { help: UmuHelp; onFound: () => void }) {
       if (s?.ok) {
         toast(t("umu-launcher found. Play starts Windows games through Proton now."));
         onFound();
-      } else toast(t("umu-launcher not found. Install it, then check again."));
+      } else toast(t("umu-launcher not found. Install it, then try again."));
     }, (e: unknown) => setFailed(messageOf(e)));
   };
   return (
@@ -64,7 +64,7 @@ export function UmuDialog({ help, onClose }: { help: UmuHelp; onClose: () => voi
   );
 }
 
-/** "Check Windows games support" from Settings → Tracking: each line in plain words, with what to
+/** "Windows games support", opened by "Show details" in Settings → Tracking: each line in plain words, with what to
  *  do said once for a line that isn't fine. */
 export function WindowsSupportDialog({ onClose }: { onClose: () => void }) {
   const api = useApi();
@@ -74,9 +74,9 @@ export function WindowsSupportDialog({ onClose }: { onClose: () => void }) {
   useEffect(load, [api, toast]);
   return (
     <Dialog title={d?.title ?? t("Windows games support")} onClose={onClose} closeLabel={t("Close")} className="dg-umu-dialog">
-      {!d && <p className="dg-how-sub">{t("Checking…")}</p>}
+      {!d && <p className="dg-how-sub">{t("Loading…")}</p>}
       {d && (
-        <ul className="dg-diag" aria-label={t("What Moth checked")}>
+        <ul className="dg-diag" aria-label={t("What Moth found")}>
           {d.lines.map((l) => (
             <li key={l.label} className="dg-diag-line" data-ok={l.ok}>
               <Icon name={l.ok ? "check-circle" : "warning-circle"} size={18} />

@@ -250,8 +250,8 @@ pub fn diagnosis(lang: moth_core::i18n::Lang, data_dir: &Path) -> Diagnosis {
 
 /// The Tracking status line; `None` off Linux, where nothing about Proton shows.
 #[tauri::command(async)]
-pub fn get_proton_status() -> Option<ProtonStatus> {
-    cfg!(target_os = "linux").then(|| proton::status(umu().is_some()))
+pub fn get_proton_status(state: State<AppState>) -> Option<ProtonStatus> {
+    cfg!(target_os = "linux").then(|| proton::status(crate::change_cover::lang_of(&state), umu().is_some()))
 }
 
 #[tauri::command(async)]

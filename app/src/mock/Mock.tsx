@@ -52,7 +52,7 @@ function Report() {
       <div className="mk-block">
         <div className="mk-block-head">
           <h3>Maybe the same game</h3>
-          <span className="mk-count">12 to check</span>
+          <span className="mk-count">12 to decide</span>
           <span className="mk-acts">
             <Button variant="secondary">Merge all</Button>
             <Button variant="ghost">Keep all separate</Button>
@@ -82,7 +82,7 @@ function Report() {
             )}
           </div>
         ))}
-        <span className="mk-more">8 more to check</span>
+        <span className="mk-more">8 more to decide</span>
       </div>
 
       <div className="mk-block">
@@ -131,7 +131,7 @@ function Help() {
     <div className="mk-col" style={{ maxWidth: 560 }}>
       <div className="mk-state">
         <h3>Export your library from Playnite</h3>
-        <span className="mk-placeholder">Steps are placeholders until a real Playnite export is checked</span>
+        <span className="mk-placeholder">Steps are placeholders until a real Playnite export is tried</span>
         <ol className="mk-steps">
           <li>In Playnite, open Add-ons and install a JSON library export add-on.</li>
           <li>Run it from the Extensions menu. It writes <code>games_export.json</code> into Playnite's folder.</li>

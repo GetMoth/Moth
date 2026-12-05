@@ -1020,7 +1020,7 @@ pub fn sync_folder_until(conn: &Connection, root: &Path, key: &SyncKey, stop: &d
     result
 }
 
-/// How a transport's latest pass ended since Moth started, for "Check this device".
+/// How a transport's latest pass ended since Moth started, for "Test this device".
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LastPass {
     pub at: String,
