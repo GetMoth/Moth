@@ -12,6 +12,7 @@ import { useUnmatchedInbox } from "../shell/useUnmatchedInbox";
 import { Dialogs } from "./Dialogs";
 
 const TUNIC = "/home/mira/Games/Heroic/Tunic";
+const UNPACKING = "/home/mira/Games/Itch/Unpacking";
 
 function Opener({ id }: { id: string }) {
   const { openDialog } = useShell();
@@ -97,6 +98,39 @@ describe("UnmatchedDialog", () => {
     await user.click(await screen.findByRole("button", { name: "Add as new game: Tunic" }));
     expect(await screen.findByText("That program is no longer waiting.")).toBeInTheDocument();
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  });
+
+  it("a late answer after the dialog was closed leaves the next dialog open", async () => {
+    const user = userEvent.setup();
+    const base = withApi({});
+    let gone = false;
+    let late: ((v: Awaited<ReturnType<MothApi["getUnmatched"]>>) => void) | null = null;
+    const api = withApi({
+      resolveUnmatched: () => {
+        gone = true;
+        return Promise.reject(new Error("That program is no longer waiting."));
+      },
+      getUnmatched: () => {
+        if (gone && late === null) return new Promise((resolve) => (late = resolve));
+        return base.getUnmatched();
+      },
+    });
+    function OpenOther() {
+      const { openDialog } = useShell();
+      return <button onClick={() => openDialog({ kind: "unmatched", id: UNPACKING })}>open other</button>;
+    }
+    mount(api, <><Opener id={TUNIC} /><OpenOther /><Dialogs /></>);
+    await user.click(await screen.findByRole("button", { name: "Add as new game: Tunic" }));
+    await screen.findByText("That program is no longer waiting.");
+    await waitFor(() => expect(late).not.toBeNull());
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await user.click(screen.getByRole("button", { name: "open other" }));
+    await screen.findByRole("dialog", { name: "Which game is Unpacking?" });
+    const items = (await base.getUnmatched()).items.filter((i) => i.id !== TUNIC);
+    late!({ items });
+    await new Promise((r) => setTimeout(r, 20));
+    expect(screen.getByRole("dialog", { name: "Which game is Unpacking?" })).toBeInTheDocument();
   });
 });
 

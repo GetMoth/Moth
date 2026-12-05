@@ -37,6 +37,16 @@ export function UnmatchedDialog({ id, onClose }: { id: string; onClose: () => vo
   const [typed, setTyped] = useState<string | null>(null);
   const picker = usePicker(id, useDebouncedValue(typed, 150));
   const current = picker !== null && picker.query === typed;
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+  const close = () => {
+    if (mounted.current) onClose();
+  };
 
   useEffect(() => {
     let live = true;
@@ -56,11 +66,11 @@ export function UnmatchedDialog({ id, onClose }: { id: string; onClose: () => vo
         toast(message);
         bumpRevision();
         void api.getUnmatched().then(
-          (v) => v.items.some((i) => i.id === id) || onClose(),
+          (v) => v.items.some((i) => i.id === id) || close(),
           () => undefined,
         );
       });
-      if (done) onClose();
+      if (done) close();
     });
 
   return (
