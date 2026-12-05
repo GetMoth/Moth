@@ -317,7 +317,7 @@ pub fn apply_noting(conn: &Connection, _data_dir: &Path, app: Option<&tauri::App
     let device = saved?.flatten();
     if let (Some(e), Some(device), Some(app), false) = (&ended, device.clone(), app, discarding) {
         let name = repo::game_name(conn, &e.appid).unwrap_or_else(|_| e.appid.clone());
-        let note = moth_core::cloud::end_note(&name, &device, e.played_secs / 60.0);
+        let note = moth_core::cloud::end_note(repo::language(conn), &name, &device, e.played_secs / 60.0);
         let _ = tauri::Emitter::emit(app, crate::events::CLOUD_SESSION_ENDED, crate::cloud_play::CloudEnded { appid: e.appid.clone(), note });
     }
     Ok(Applied { state, ended, prior, device })

@@ -227,14 +227,16 @@ pub fn connect(repo_root: &Path, data_dir: &Path, conn: &rusqlite::Connection, w
     test(&key, &id)?;
     wiping.check()?;
     let _linking = crate::disconnect::guard();
-    let previous = crate::repo::linked_steam_id(conn).map_err(|e| format!("Steam accepted the key but Moth could not link the account: {e:#}"))?;
-    link_account(conn, &id).map_err(|e| format!("Steam accepted the key but Moth could not link the account: {e:#}"))?;
+    let lang = crate::repo::language(conn);
+    let not_linked = |e: anyhow::Error| IpcError::with_detail(moth_core::ipc_error::ErrorCode::Internal, moth_core::i18n::tr(lang, KEY_NOT_LINKED), format!("{e:#}"));
+    let previous = crate::repo::linked_steam_id(conn).map_err(not_linked)?;
+    link_account(conn, &id).map_err(not_linked)?;
     if let Err(e) = crate::secrets::save(&key_path(data_dir), key.as_bytes()) {
         let _ = match previous {
             Some(old) => link_account(conn, &old),
             None => conn.execute("DELETE FROM linked_accounts WHERE platform = 'steam'", []).map(|_| ()).map_err(Into::into),
         };
-        return Err(format!("Steam accepted the key but it could not be saved: {e:#}").into());
+        return Err(IpcError::with_detail(moth_core::ipc_error::ErrorCode::Internal, moth_core::i18n::tr(lang, KEY_NOT_SAVED), format!("{e:#}")));
     }
     if public_steam_id(data_dir).is_some_and(|marked| marked != id) {
         let _ = std::fs::remove_file(profile_marker(data_dir));
@@ -244,6 +246,18 @@ pub fn connect(repo_root: &Path, data_dir: &Path, conn: &rusqlite::Connection, w
     Ok(read_setup(repo_root, data_dir, conn).map_err(|e| e.to_string())?)
 }
 
+const KEY_NOT_LINKED: &str = moth_core::i18n::i18n_key("Steam accepted the key but Moth could not link the account.");
+const KEY_NOT_SAVED: &str = moth_core::i18n::i18n_key("Steam accepted the key but it could not be saved.");
+const SIGNED_IN_NO_ID: &str = moth_core::i18n::i18n_key("Steam signed you in but sent no SteamID Moth could use.");
+const SIGNED_IN_NOT_LINKED: &str = moth_core::i18n::i18n_key("Steam signed you in but Moth could not link the account.");
+pub(crate) const SIGNED_IN_NOT_SAVED: &str = moth_core::i18n::i18n_key("Steam signed you in but Moth could not save it.");
+
+/// A sign-in that could not be kept: the raw error goes to the log, the page gets the fixed English sentence, translated where it is shown.
+pub(crate) fn sign_in_failed(english: &'static str, e: &dyn std::fmt::Display) -> String {
+    log::warn!("steam sign-in not kept reason={}", moth_core::diag_log::value(&format!("{e:#}")));
+    english.to_string()
+}
+
 /// Steam signed in with the Steam app (QR): links the account and saves the sign-in, both or neither, as
 /// `connect` does for a key. A different account's GOG and Epic games and achievements follow as they do there.
 pub fn connect_session(data_dir: &Path, conn: &rusqlite::Connection, wiping: &crate::wiping::Wiping, steam_id: &str, refresh_token: &str) -> Result<(), String> {
@@ -251,18 +265,18 @@ pub fn connect_session(data_dir: &Path, conn: &rusqlite::Connection, wiping: &cr
         return Err(moth_core::steam_qr::NO_SIGN_IN.to_string());
     }
     if !moth_core::steam_public::is_steam_id(steam_id) {
-        return Err("Steam signed you in but sent no SteamID Moth could use.".to_string());
+        return Err(SIGNED_IN_NO_ID.to_string());
     }
     wiping.check()?;
     let _linking = crate::disconnect::guard();
-    let previous = crate::repo::linked_steam_id(conn).map_err(|e| format!("Steam signed you in but Moth could not link the account: {e:#}"))?;
-    link_account(conn, steam_id).map_err(|e| format!("Steam signed you in but Moth could not link the account: {e:#}"))?;
+    let previous = crate::repo::linked_steam_id(conn).map_err(|e| sign_in_failed(SIGNED_IN_NOT_LINKED, &e))?;
+    link_account(conn, steam_id).map_err(|e| sign_in_failed(SIGNED_IN_NOT_LINKED, &e))?;
     if let Err(e) = crate::steam_qr::save_session(data_dir, refresh_token) {
         let _ = match previous {
             Some(old) => link_account(conn, &old),
             None => conn.execute("DELETE FROM linked_accounts WHERE platform = 'steam'", []).map(|_| ()).map_err(Into::into),
         };
-        return Err(format!("Steam signed you in but Moth could not save it: {e:#}"));
+        return Err(sign_in_failed(SIGNED_IN_NOT_SAVED, &e));
     }
     if public_steam_id(data_dir).is_some_and(|marked| marked != steam_id) {
         let _ = std::fs::remove_file(profile_marker(data_dir));
@@ -369,6 +383,24 @@ mod tests {
         assert_eq!((err.code, err.message.as_str()), (moth_core::ipc_error::ErrorCode::Network, german.as_str()));
         assert_ne!(err.message, crate::steam_public_fetch::STEAM_UNREADABLE);
         assert!(stub.requests()[0].contains("/ISteamUser/GetPlayerSummaries/v2/"));
+    }
+
+    #[test]
+    fn a_key_steam_accepted_that_cannot_be_saved_is_said_in_the_readers_language_and_links_nothing() {
+        let r = root("unsaved-de");
+        let d = r.join("files").join("not-a-folder");
+        std::fs::write(&d, b"").unwrap();
+        let c = conn();
+        crate::repo::set_settings_value(&c, &crate::repo::current_user(&c).unwrap(), "language", "de").unwrap();
+        let e = connect(&r, &d, &c, &Wiping::default(), KEY, ID, |_, _| Ok(())).unwrap_err();
+        assert_eq!((e.code, e.message.as_str()), (moth_core::ipc_error::ErrorCode::Internal, "Steam hat den Schlüssel angenommen, aber er konnte nicht gespeichert werden."));
+        assert!(e.detail.is_some(), "the raw error stays in the log");
+        assert!(crate::repo::linked_steam_id(&c).unwrap().is_none());
+        for english in [KEY_NOT_LINKED, SIGNED_IN_NO_ID, SIGNED_IN_NOT_LINKED, SIGNED_IN_NOT_SAVED] {
+            assert_ne!(moth_core::i18n::tr(Lang::German, english), english, "{english} has a German line");
+        }
+        assert_eq!(sign_in_failed(SIGNED_IN_NOT_SAVED, &"disk said no"), SIGNED_IN_NOT_SAVED, "the page gets the fixed sentence, not the raw error");
+        std::fs::remove_dir_all(&r).ok();
     }
 
     #[test]

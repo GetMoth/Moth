@@ -86,11 +86,13 @@ pub fn refresh(app: &AppHandle, state: &LiveState) {
 
 fn status_line(app: &AppHandle, state: &LiveState) -> String {
     let name = |appid: &str| app.state::<AppState>().open().ok().and_then(|c| crate::repo::game_name(&c, appid).ok()).unwrap_or_else(|| appid.to_string());
-    status_text(state, moth_core::watcher_health::tray_line(&crate::watch_health::current()), chrono::Utc::now(), &chrono::Local, name)
+    let lang = crate::steam_login_window::app_lang(app);
+    let down = moth_core::watcher_health::tray_line(&crate::watch_health::current()).map(|line| moth_core::i18n::tr(lang, &line));
+    status_text(lang, state, down, chrono::Utc::now(), &chrono::Local, name)
 }
 
 /// The tray's first line: the watcher being down wins, then the running game, then a detection pause, else idle.
-fn status_text<Tz: chrono::TimeZone>(state: &LiveState, watcher_down: Option<String>, now: chrono::DateTime<chrono::Utc>, tz: &Tz, name: impl Fn(&str) -> String) -> String
+fn status_text<Tz: chrono::TimeZone>(lang: moth_core::i18n::Lang, state: &LiveState, watcher_down: Option<String>, now: chrono::DateTime<chrono::Utc>, tz: &Tz, name: impl Fn(&str) -> String) -> String
 where
     Tz::Offset: std::fmt::Display,
 {
@@ -100,12 +102,12 @@ where
     match &state.live {
         Some(l) => {
             let since = l.start.with_timezone(tz).format("%H:%M");
-            let what = if l.paused_at.is_some() { "Paused" } else { "Recording" };
-            format!("{what} · {} · since {since}", name(&l.appid))
+            let what = moth_core::i18n::tr(lang, if l.paused_at.is_some() { "Paused" } else { "Recording" });
+            moth_core::i18n::tr_with(lang, "{} · {} · since {}", &[&what, &name(&l.appid), &since.to_string()])
         }
         None => match state.detection_paused_until.filter(|u| *u > now) {
-            Some(until) => format!("Detection paused until {}", until.with_timezone(tz).format("%H:%M")),
-            None => "Watching for games".to_string(),
+            Some(until) => moth_core::i18n::tr_with(lang, "Detection paused until {}", &[&until.with_timezone(tz).format("%H:%M").to_string()]),
+            None => moth_core::i18n::tr(lang, "Watching for games"),
         },
     }
 }
@@ -118,18 +120,20 @@ fn build_menu(app: &AppHandle, state: &LiveState) -> tauri::Result<Menu<tauri::W
     let live = state.live.as_ref();
     let paused = live.is_some_and(|l| l.paused_at.is_some());
     let detection_paused = state.detection_paused_until.is_some_and(|u| u > chrono::Utc::now());
+    let lang = crate::steam_login_window::app_lang(app);
+    let tr = |english: &str| moth_core::i18n::tr(lang, english);
     let status = MenuItem::with_id(app, "status", status_line(app, state), false, None::<&str>)?;
-    let pause = MenuItem::with_id(app, if paused { "resume" } else { "pause" }, if paused { "Resume" } else { "Pause" }, live.is_some(), None::<&str>)?;
-    let stop = MenuItem::with_id(app, "stop", "Stop and save", live.is_some(), None::<&str>)?;
-    let swap = MenuItem::with_id(app, "swap", "This isn't the right game", live.is_some(), None::<&str>)?;
-    let log = MenuItem::with_id(app, "log", "Log missed play", true, None::<&str>)?;
-    let open = MenuItem::with_id(app, "open", "Open Moth", true, None::<&str>)?;
+    let pause = MenuItem::with_id(app, if paused { "resume" } else { "pause" }, tr(if paused { "Resume" } else { "Pause" }), live.is_some(), None::<&str>)?;
+    let stop = MenuItem::with_id(app, "stop", tr("Stop and save"), live.is_some(), None::<&str>)?;
+    let swap = MenuItem::with_id(app, "swap", tr("This isn't the right game"), live.is_some(), None::<&str>)?;
+    let log = MenuItem::with_id(app, "log", tr("Log missed play"), true, None::<&str>)?;
+    let open = MenuItem::with_id(app, "open", tr("Open Moth"), true, None::<&str>)?;
     let detect = if detection_paused {
-        MenuItem::with_id(app, "resume_detection", "Resume detection", true, None::<&str>)?
+        MenuItem::with_id(app, "resume_detection", tr("Resume detection"), true, None::<&str>)?
     } else {
-        MenuItem::with_id(app, "pause_detection", "Pause detection for 1 hour", true, None::<&str>)?
+        MenuItem::with_id(app, "pause_detection", tr("Pause detection for 1 hour"), true, None::<&str>)?
     };
-    let quit = MenuItem::with_id(app, "quit", "Quit Moth", true, None::<&str>)?;
+    let quit = MenuItem::with_id(app, "quit", tr("Quit Moth"), true, None::<&str>)?;
     let sep = || PredefinedMenuItem::separator(app);
     Menu::with_items(app, &[&status, &sep()?, &pause, &stop, &sep()?, &swap, &log, &open, &detect, &sep()?, &quit])
 }
@@ -176,6 +180,7 @@ pub fn show_window(app: &AppHandle) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use moth_core::i18n::Lang;
 
     #[test]
     fn menu_ids_map_to_live_actions_and_screen_items_do_not() {
@@ -196,17 +201,17 @@ mod tests {
         let now = Utc.with_ymd_and_hms(2026, 10, 15, 20, 0, 0).unwrap();
         let name = |a: &str| format!("Game {a}");
         let mut state = LiveState::default();
-        assert_eq!(status_text(&state, None, now, &tz, name), "Watching for games");
+        assert_eq!(status_text(Lang::English, &state, None, now, &tz, name), "Watching for games");
         state.detection_paused_until = Some(now - chrono::Duration::minutes(1));
-        assert_eq!(status_text(&state, None, now, &tz, name), "Watching for games", "an expired pause is ignored");
+        assert_eq!(status_text(Lang::English, &state, None, now, &tz, name), "Watching for games", "an expired pause is ignored");
         state.detection_paused_until = Some(now + chrono::Duration::minutes(30));
-        assert_eq!(status_text(&state, None, now, &tz, name), "Detection paused until 21:30");
+        assert_eq!(status_text(Lang::English, &state, None, now, &tz, name), "Detection paused until 21:30");
         let start = Utc.with_ymd_and_hms(2026, 10, 15, 18, 5, 0).unwrap();
         state.live = Some(moth_core::live::Live { appid: "7".into(), session_id: "s".into(), start, source: moth_core::live::LiveSource::Timer, paused_at: None, paused_secs: 0.0, process_key: None, ends_on_sleep: false });
-        assert_eq!(status_text(&state, None, now, &tz, name), "Recording · Game 7 · since 19:05");
+        assert_eq!(status_text(Lang::English, &state, None, now, &tz, name), "Recording · Game 7 · since 19:05");
         state.live.as_mut().unwrap().paused_at = Some(now);
-        assert_eq!(status_text(&state, None, now, &tz, name), "Paused · Game 7 · since 19:05");
-        assert_eq!(status_text(&state, Some("Recording isn't running".into()), now, &tz, name), "Recording isn't running");
+        assert_eq!(status_text(Lang::English, &state, None, now, &tz, name), "Paused · Game 7 · since 19:05");
+        assert_eq!(status_text(Lang::English, &state, Some("Recording isn't running".into()), now, &tz, name), "Recording isn't running");
     }
 
     #[test]

@@ -40,11 +40,21 @@ pub fn snapshot(conn: &Connection) -> Result<IdentitySnapshot> {
 }
 
 pub fn restore(conn: &Connection, before: &IdentitySnapshot) -> Result<()> {
+    restore_as(conn, before, false)
+}
+
+/// `restore`; with `first_run` (Undo of a finished setup) the name goes back as a seed while no chosen name holds it
+/// (`set_events::record_profile_seed`), so an Undo never sends a newer "no name" that wipes another device's.
+pub fn restore_as(conn: &Connection, before: &IdentitySnapshot, first_run: bool) -> Result<()> {
     set_display_name_sql(conn, &before.uuid, before.display_name.as_deref())?;
     if before.handle.is_some() || load_handle(conn, &before.uuid)?.is_some() {
         save_handle(conn, &before.uuid, before.handle.as_deref())?;
     }
-    crate::set_events::sync_lists(conn)?;
+    if first_run {
+        crate::set_events::record_profile_seed(conn, "name")?;
+    } else {
+        crate::set_events::sync_lists(conn)?;
+    }
     Ok(())
 }
 
@@ -93,7 +103,7 @@ pub fn set_name_as(conn: &Connection, undo: &UndoStore, name: &str, first_run: b
     } else {
         crate::set_events::sync_lists(conn)?;
     }
-    let token = undo.push(UndoEntry::Identity { before: Box::new(before) });
+    let token = undo.push(UndoEntry::Identity { before: Box::new(before), first_run });
     Ok(Ok((profile::name_saved_toast(&name), token)))
 }
 
@@ -106,7 +116,7 @@ pub fn set_handle(conn: &Connection, undo: &UndoStore, handle: &str) -> Result<R
     let before = snapshot(conn)?;
     save_handle(conn, &before.uuid, Some(&handle))?;
     crate::set_events::sync_lists(conn)?;
-    let token = undo.push(UndoEntry::Identity { before: Box::new(before) });
+    let token = undo.push(UndoEntry::Identity { before: Box::new(before), first_run: false });
     Ok(Ok((profile::handle_saved_toast(&handle), token)))
 }
 

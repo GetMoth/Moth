@@ -20,7 +20,7 @@ pub fn links(conn: &Connection, appid: &str) -> rusqlite::Result<Vec<(Service, S
 }
 
 fn view(conn: &Connection, appid: &str) -> Result<CloudView, String> {
-    Ok(cloud::view(&links(conn, appid).map_err(|e| e.to_string())?.into_iter().map(|(s, _)| s).collect::<Vec<_>>()))
+    Ok(cloud::view(crate::repo::language(conn), &links(conn, appid).map_err(|e| e.to_string())?.into_iter().map(|(s, _)| s).collect::<Vec<_>>()))
 }
 
 /// The device a running session counts on, when it isn't this PC.
@@ -63,14 +63,15 @@ pub fn add(conn: &Connection, appid: &str, link: &str) -> Result<Service, String
 
 #[tauri::command]
 pub async fn add_cloud_link(app: tauri::AppHandle, appid: String, link: String) -> IpcResult<CloudChange> {
-    crate::writer::run(&app, "add_cloud_link", move |app| add_cloud_link_now(tauri::Manager::state(app), appid, link)).await
+    let lang = crate::change_cover::lang_of(&tauri::Manager::state(&app));
+    crate::writer::run(&app, "add_cloud_link", move |app| add_cloud_link_now(tauri::Manager::state(app), appid, link)).await.map_err(|e| e.translated(lang))
 }
 
 pub fn add_cloud_link_now(state: State<AppState>, appid: String, link: String) -> Result<CloudChange, String> {
     let conn = state.open()?;
     crate::commands::ensure_game_known(&conn, &appid)?;
     let service = add(&conn, &appid, &link)?;
-    Ok(CloudChange { view: view(&conn, &appid)?, toast: format!("Linked to {}. Its play counts towards this game.", service.name()) })
+    Ok(CloudChange { view: view(&conn, &appid)?, toast: moth_core::i18n::tr_with(crate::repo::language(&conn), "Linked to {}. Its play counts towards this game.", &[service.name()]) })
 }
 
 #[tauri::command]
@@ -81,12 +82,12 @@ pub async fn remove_cloud_link(app: tauri::AppHandle, appid: String, service: Se
 pub fn remove_cloud_link_now(state: State<AppState>, appid: String, service: Service) -> Result<CloudChange, String> {
     let conn = state.open()?;
     conn.execute("DELETE FROM cloud_links WHERE appid = ?1 AND service = ?2", params![appid, service.id()]).map_err(|e| e.to_string())?;
-    Ok(CloudChange { view: view(&conn, &appid)?, toast: format!("{} link removed. Its sessions stay.", service.name()) })
+    Ok(CloudChange { view: view(&conn, &appid)?, toast: moth_core::i18n::tr_with(crate::repo::language(&conn), "{} link removed. Its sessions stay.", &[service.name()]) })
 }
 
 /// Opens the service's link and records with a timer on its device.
 pub fn start(app: Option<&AppHandle>, state: &AppState, conn: &Connection, appid: &str, service: Service) -> Result<(), String> {
-    let url = links(conn, appid).map_err(|e| e.to_string())?.into_iter().find(|(s, _)| *s == service).map(|(_, u)| u).ok_or("This game has no link to that service.")?;
+    let url = links(conn, appid).map_err(|e| e.to_string())?.into_iter().find(|(s, _)| *s == service).map(|(_, u)| u).ok_or_else(|| moth_core::i18n::tr(crate::repo::language(conn), "This game has no link to that service."))?;
     crate::outer_env::open_url(&url)?;
     let live = crate::live::apply(conn, &state.data_dir, app, crate::live::Action::StartCloudTimer(appid.to_string())).map_err(|e| e.to_string())?;
     if let Some(l) = live.live.as_ref().filter(|l| l.appid == appid) {

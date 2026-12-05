@@ -47,6 +47,11 @@ impl IpcError {
     pub fn localized(lang: moth_core::i18n::Lang, english: impl AsRef<str>) -> IpcError {
         IpcError::from(classify_in(lang, english.as_ref()))
     }
+
+    /// An error already classified on its English text, with the message then put in `lang`.
+    pub fn translated(self, lang: moth_core::i18n::Lang) -> IpcError {
+        IpcError { message: moth_core::i18n::tr(lang, &self.message), ..self }
+    }
 }
 
 impl From<Classified> for IpcError {

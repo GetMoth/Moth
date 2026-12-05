@@ -466,7 +466,7 @@ async fn save(app: &AppHandle, lang: Lang, refresh_token: String, steam_id: Stri
     .await;
     match saved {
         Ok(()) => rules::ended_view(lang, SteamQrPhase::Done, Some(rules::connected_message(lang))),
-        Err(e) => rules::ended_view(lang, SteamQrPhase::Failed, Some(e.message)),
+        Err(e) => rules::ended_view(lang, SteamQrPhase::Failed, Some(moth_core::i18n::tr(lang, &e.message))),
     }
 }
 

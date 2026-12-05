@@ -4,6 +4,7 @@
 
 use serde::Serialize;
 
+use crate::i18n::{tr, tr_with, Lang};
 use crate::launch::Os;
 use crate::launch_plan::{direct_possible, is_windows_program, plan, runs_natively, LaunchPlan, PlanInput, SetupReason};
 
@@ -109,16 +110,17 @@ pub fn candidates(files: &[FolderFile], game_name: &str, record: Option<&str>, o
 }
 
 /// The words for where a launcher URL goes.
-pub fn launcher_label(url: &str) -> &'static str {
-    match url.split(':').next().unwrap_or("") {
+fn opens_in(lang: Lang, url: &str) -> String {
+    let name = match url.split(':').next().unwrap_or("") {
         "steam" => "Steam",
         "heroic" => "Heroic",
         "lutris" => "Lutris",
         "goggalaxy" => "GOG Galaxy",
-        "com.epicgames.launcher" => "the Epic Games Launcher",
-        "shell" => "the Xbox app",
-        _ => "its launcher",
-    }
+        "com.epicgames.launcher" => return tr(lang, "Opens in the Epic Games Launcher."),
+        "shell" => return tr(lang, "Opens in the Xbox app."),
+        _ => return tr(lang, "Opens in its launcher."),
+    };
+    tr_with(lang, "Opens in {}.", &[name])
 }
 
 #[derive(Debug, Clone, Serialize, PartialEq)]
@@ -164,7 +166,11 @@ pub struct EmuSetup {
 }
 
 /// "How it starts" for an emulated game.
-pub fn emulated_view(line: String, choices: Vec<crate::emulation::EmuChoice>, chosen: Option<String>, system: &str) -> LaunchSetupView {
+pub fn emulated_view(lang: Lang, line: String, choices: Vec<crate::emulation::EmuChoice>, chosen: Option<String>, system: Option<&str>) -> LaunchSetupView {
+    let default_label = match system {
+        Some(system) => tr_with(lang, "Like the other {} games", &[system]),
+        None => tr(lang, "Like the other emulated games"),
+    };
     LaunchSetupView {
         line,
         editable: false,
@@ -173,7 +179,7 @@ pub fn emulated_view(line: String, choices: Vec<crate::emulation::EmuChoice>, ch
         args: String::new(),
         note: None,
         advanced: None,
-        emu: (!choices.is_empty()).then(|| EmuSetup { choices, chosen, default_label: format!("Like the other {system} games") }),
+        emu: (!choices.is_empty()).then(|| EmuSetup { choices, chosen, default_label }),
     }
 }
 
@@ -208,14 +214,14 @@ fn join_args(args: &[String]) -> String {
 }
 
 /// The line for a plan, in plain words.
-pub fn describe(p: &LaunchPlan) -> String {
+pub fn describe(lang: Lang, p: &LaunchPlan) -> String {
     match p {
-        LaunchPlan::Url(url) => format!("Opens in {}.", launcher_label(url)),
-        LaunchPlan::Spawn(program) => format!("Starts {} directly.", program.file_name()),
-        LaunchPlan::Timer => "Play records with a timer: Moth can't start this game.".to_string(),
-        LaunchPlan::Proton(program) => format!("Starts {} through Proton.", program.file_name()),
-        LaunchPlan::NeedsSetup(SetupReason::ChooseProgram) => "Choose its program so Moth can start it.".to_string(),
-        LaunchPlan::NeedsSetup(SetupReason::NeedsUmu) => "Play records with a timer until umu-launcher is installed.".to_string(),
+        LaunchPlan::Url(url) => opens_in(lang, url),
+        LaunchPlan::Spawn(program) => tr_with(lang, "Starts {} directly.", &[program.file_name()]),
+        LaunchPlan::Timer => tr(lang, "Play records with a timer: Moth can't start this game."),
+        LaunchPlan::Proton(program) => tr_with(lang, "Starts {} through Proton.", &[program.file_name()]),
+        LaunchPlan::NeedsSetup(SetupReason::ChooseProgram) => tr(lang, "Choose its program so Moth can start it."),
+        LaunchPlan::NeedsSetup(SetupReason::NeedsUmu) => tr(lang, "Play records with a timer until umu-launcher is installed."),
     }
 }
 
@@ -234,20 +240,20 @@ pub fn view(inp: &SetupInput) -> LaunchSetupView {
     }
     let args = pinned.map(|c| join_args(&c.args)).or_else(|| p.install.program.as_ref().map(|r| join_args(&r.args))).unwrap_or_default();
     let windows_here = editable && p.os == Os::Linux && current.as_deref().is_some_and(is_windows_program);
-    let note = (windows_here && !p.umu).then(|| "Windows games need umu-launcher to start on Linux. Until then Play uses a timer.".to_string());
+    let note = (windows_here && !p.umu).then(|| tr(inp.lang, "Windows games need umu-launcher to start on Linux. Until then Play uses a timer."));
     let chosen = plan(p);
     let line = match (&chosen, config) {
         (LaunchPlan::Proton(_), Some(c)) => crate::proton::runs_through(inp.lang, c.proton.as_deref(), c.remembered),
         (LaunchPlan::Proton(_), None) => crate::proton::runs_through(inp.lang, None, false),
-        _ => describe(&chosen),
+        _ => describe(inp.lang, &chosen),
     };
     let advanced = windows_here.then(|| AdvancedView {
-        title: "Advanced".into(),
-        env_label: "Environment variables".into(),
-        env_hint: "One per line, like DXVK_HUD=fps. Most games need none.".into(),
+        title: tr(inp.lang, "Advanced"),
+        env_label: tr(inp.lang, "Environment variables"),
+        env_hint: tr(inp.lang, "One per line, like DXVK_HUD=fps. Most games need none."),
         env: config.map(|c| crate::proton::env_lines(&c.env)).unwrap_or_default(),
         proton_label: "Proton".into(),
-        default_proton: "UMU-Proton (kept up to date by umu-launcher)".into(),
+        default_proton: tr(inp.lang, "UMU-Proton (kept up to date by umu-launcher)"),
         protons: inp.protons.to_vec(),
         proton: config.and_then(|c| c.proton.clone()),
     });
@@ -324,6 +330,33 @@ mod tests {
         let folder_only = InstallFacts { program: None, ..manual.clone() };
         let v = view(&input("local:celeste", &folder_only, None, None, &files));
         assert_eq!((v.line.as_str(), v.program.as_deref()), ("Choose its program so Moth can start it.", Some("/g/celeste/Celeste")), "the best candidate is preselected");
+    }
+
+    #[test]
+    fn the_line_the_note_and_the_advanced_labels_leave_in_the_readers_language() {
+        let de = |mut i: SetupInput<'_>| {
+            i.lang = Lang::German;
+            view(&i)
+        };
+        let none = InstallFacts::default();
+        assert_eq!(de(input("1145360", &none, None, None, &[])).line, "Öffnet sich in Steam.");
+        let manual = InstallFacts { source: Some(Source::Manual), folder: Some("/g/celeste".into()), program: Some(Program::bare("/g/celeste/Celeste")), xbox_app: None };
+        let files = [file("/g/celeste/Celeste", "Celeste", 10)];
+        assert_eq!(de(input("local:celeste", &manual, None, None, &files)).line, "Startet Celeste direkt.");
+        let folder_only = InstallFacts { program: None, ..manual.clone() };
+        assert_eq!(de(input("local:celeste", &folder_only, None, None, &files)).line, "Wähle sein Programm, damit Moth es starten kann.");
+        let hades = InstallFacts { source: Some(Source::Manual), folder: Some("/g/hades".into()), program: Some(Program::bare("/g/hades/Hades.exe")), xbox_app: None };
+        let v = de(input("local:hades", &hades, None, None, &[]));
+        assert_eq!(v.line, "Spielen zeichnet mit einem Timer auf, bis umu-launcher installiert ist.");
+        assert_eq!(v.note.as_deref(), Some("Windows-Spiele brauchen umu-launcher, um unter Linux zu starten. Bis dahin nutzt Spielen einen Timer."));
+        let a = v.advanced.unwrap();
+        assert_eq!((a.title.as_str(), a.env_label.as_str()), ("Erweitert", "Umgebungsvariablen"));
+        assert_eq!(a.env_hint, "Eine pro Zeile, etwa DXVK_HUD=fps. Die meisten Spiele brauchen keine.");
+        assert_eq!(a.default_proton, "UMU-Proton (von umu-launcher aktuell gehalten)");
+        assert_eq!(describe(Lang::German, &LaunchPlan::Url("com.epicgames.launcher://apps/x".into())), "Öffnet sich im Epic Games Launcher.");
+        assert_eq!(describe(Lang::German, &LaunchPlan::Timer), "Spielen zeichnet mit einem Timer auf: Moth kann dieses Spiel nicht starten.");
+        let emu = |system| emulated_view(Lang::German, String::new(), vec![crate::emulation::EmuChoice { id: "retroarch".into(), label: "RetroArch".into() }], None, system).emu.unwrap().default_label;
+        assert_eq!((emu(Some("SNES")), emu(None)), ("Wie die anderen SNES-Spiele".to_string(), "Wie die anderen emulierten Spiele".to_string()));
     }
 
     #[test]

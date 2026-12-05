@@ -46,7 +46,7 @@ pub fn pending(conn: &Connection) -> Result<Vec<Batch>> {
 }
 
 pub fn build_view(conn: &Connection) -> Result<ArrivalsView> {
-    Ok(arrivals::view(&pending(conn)?))
+    Ok(arrivals::view(crate::repo::language(conn), &pending(conn)?))
 }
 
 /// Records `verdict` for the undecided games of the open batch `id` and returns the toast. Only
@@ -69,7 +69,7 @@ pub fn answer(conn: &Connection, id: &str, verdict: ArrivalVerdict) -> Result<St
                 }
             }
         }
-        Ok(arrivals::answered_toast(verdict, batch.appids.len()))
+        Ok(arrivals::answered_toast(crate::repo::language(tx), verdict, batch.appids.len()))
     })
 }
 

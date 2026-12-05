@@ -125,7 +125,7 @@ pub(crate) async fn link(app: &AppHandle, steam_id: String, name: Option<String>
     crate::writer::run(app, "steam_connect", move |app| {
         let state = app.state::<AppState>();
         let conn = state.open()?;
-        crate::steam_setup::connect_public(&state.data_dir, &conn, &steam_id, name.as_deref()).map_err(|e| format!("Steam signed you in but Moth could not save it: {e:#}"))
+        crate::steam_setup::connect_public(&state.data_dir, &conn, &steam_id, name.as_deref()).map_err(|e| crate::steam_setup::sign_in_failed(crate::steam_setup::SIGNED_IN_NOT_SAVED, &e))
     })
     .await
 }
@@ -164,7 +164,7 @@ async fn confirm(app: &AppHandle, session: &Session, assertion: Assertion) -> St
             session.note("verified and linked");
             StoreConnected::connected(crate::steam_login_window::app_lang(app), STORE, NAME)
         }
-        Err(e) => StoreConnected::failed(STORE, e.to_string()),
+        Err(e) => StoreConnected::failed(STORE, moth_core::i18n::tr(lang, &e.message)),
     }
 }
 

@@ -504,15 +504,14 @@ pub fn put_many_unchosen(conn: &Connection, uuid: &str, edits: Vec<Edit>) -> Res
 
 /// Records one profile row (`name` or `avatar`) set on first run's Profile step as a seed, like the first-run weekly
 /// hours: a name or picture somebody chose, here or on a device synced later, wins over it. When a chosen value
-/// already holds the row, the person saw it prefilled and changed it, so it is recorded as an ordinary edit.
+/// already holds the row, the person saw it prefilled and changed it, so it is recorded as an ordinary edit. A row the
+/// table no longer holds (Undo back to no name) is a seed removal, never a newer chosen "no name".
 pub fn record_profile_seed(conn: &Connection, field: &str) -> Result<()> {
     let key = pref_key("profile", &[field.to_string()]);
     if !chosen_value_holds(conn, &key)? {
         let t = synced_table("profile").expect("profile is a synced list");
-        let value = rows_of(conn, t)?.remove(&key);
-        if let Some(value) = value.filter(|v| !v.is_null()) {
-            put_many_unchosen(conn, &crate::repo::current_user(conn)?, vec![("profile", vec![field.to_string()], Some(value))])?;
-        }
+        let value = rows_of(conn, t)?.remove(&key).filter(|v| !v.is_null());
+        put_many_unchosen(conn, &crate::repo::current_user(conn)?, vec![("profile", vec![field.to_string()], value)])?;
     }
     sync_lists(conn)?;
     Ok(())

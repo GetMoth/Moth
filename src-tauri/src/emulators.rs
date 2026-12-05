@@ -200,16 +200,16 @@ pub struct ScanReport {
 
 impl ScanReport {
     /// Words about folders the scan couldn't trust, appended to the usual toast.
-    pub fn note(&self) -> Option<String> {
+    pub fn note(&self, lang: moth_core::i18n::Lang) -> Option<String> {
         let name = |p: &String| Path::new(p).file_name().map_or_else(|| p.clone(), |n| n.to_string_lossy().into_owned());
         let mut parts = Vec::new();
         if !self.unavailable.is_empty() {
             let names: Vec<String> = self.unavailable.iter().map(name).collect();
-            parts.push(format!("{} not available right now, so its games were kept.", names.join(", ")));
+            parts.push(moth_core::i18n::tr_with(lang, "{} not available right now, so its games were kept.", &[&names.join(", ")]));
         }
         if !self.partial.is_empty() {
             let names: Vec<String> = self.partial.iter().map(name).collect();
-            parts.push(format!("{} has more than Moth reads at once ({} files), so nothing was removed from it.", names.join(", "), SCAN_FILES));
+            parts.push(moth_core::i18n::tr_with(lang, "{} has more than Moth reads at once ({} files), so nothing was removed from it.", &[&names.join(", "), &moth_core::i18n::group(lang, SCAN_FILES as i64)]));
         }
         (!parts.is_empty()).then(|| parts.join(" "))
     }
@@ -380,7 +380,8 @@ fn changed(app: &AppHandle, conn: &mut Connection, toast: Option<String>) -> Res
     let report = scan_report(conn)?;
     fetch_covers_later(app.clone());
     let _ = app.emit(crate::events::INSTALLED_CHANGED, ());
-    let toast = toast.or_else(|| Some(emulation::scan_toast(crate::repo::language(conn), report.games, report.read))).map(|t| match report.note() {
+    let lang = crate::repo::language(conn);
+    let toast = toast.or_else(|| Some(emulation::scan_toast(lang, report.games, report.read))).map(|t| match report.note(lang) {
         Some(note) => format!("{t} {note}"),
         None => t,
     });
@@ -416,7 +417,8 @@ pub fn remove_emu_folder(app: AppHandle, state: State<AppState>, path: String) -
     let mut conn = state.open()?;
     conn.execute("DELETE FROM emu_folders WHERE path = ?1", [&path]).map_err(|e| e.to_string())?;
     conn.execute("DELETE FROM emu_games WHERE folder = ?1", [&path]).map_err(|e| e.to_string())?;
-    Ok(changed(&app, &mut conn, Some("Folder removed. Its games and their play stay in your Library.".into()))?)
+    let toast = moth_core::i18n::tr(crate::repo::language(&conn), "Folder removed. Its games and their play stay in your Library.");
+    Ok(changed(&app, &mut conn, Some(toast))?)
 }
 
 #[tauri::command(async)]
@@ -438,9 +440,10 @@ pub fn set_emu_game_emulator(state: State<AppState>, appid: String, emulator: Op
         None => None,
     };
     conn.execute("UPDATE emu_games SET emulator = ?2 WHERE appid = ?1", params![appid, chosen.map(Emulator::id)]).map_err(|e| e.to_string())?;
+    let lang = crate::repo::language(&conn);
     Ok(match chosen {
-        Some(e) => format!("This game starts in {} now.", e.name()),
-        None => format!("This game starts like the other {} games.", g.system.name()),
+        Some(e) => moth_core::i18n::tr_with(lang, "This game starts in {} now.", &[e.name()]),
+        None => moth_core::i18n::tr_with(lang, "This game starts like the other {} games.", &[g.system.name()]),
     })
 }
 
@@ -552,7 +555,7 @@ mod tests {
         let report = scan_report(&conn).unwrap();
         assert_eq!(rows(&conn), ["emu:snes:chrono-trigger-usa"], "the mount point is there but empty");
         assert_eq!(report.unavailable, [dir.to_string_lossy().to_string()]);
-        assert!(report.note().unwrap().contains("not available right now"));
+        assert!(report.note(moth_core::i18n::Lang::English).unwrap().contains("not available right now"));
 
         let gone = dir.join("missing");
         conn.execute("UPDATE emu_folders SET path = ?1", [gone.to_string_lossy()]).unwrap();
@@ -619,7 +622,7 @@ mod tests {
         let report = scan_with_limit(&conn, 3).unwrap();
         assert_eq!(rows(&conn).len(), 6, "games past the limit were not seen, not gone");
         assert_eq!(report.partial.len(), 1);
-        assert!(report.note().unwrap().contains("more than Moth reads at once"));
+        assert!(report.note(moth_core::i18n::Lang::English).unwrap().contains("more than Moth reads at once"));
         scan(&conn).unwrap();
         assert_eq!(rows(&conn).len(), 5, "a full read drops the one that is gone");
         std::fs::remove_dir_all(dir).ok();

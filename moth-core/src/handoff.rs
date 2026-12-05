@@ -100,20 +100,19 @@ pub fn uninstall_url(i: &HandoffIn) -> Option<String> {
 }
 
 fn uninstall_note(i: &HandoffIn) -> Option<String> {
-    let name = i.name;
-    let words = match (i.installed_via, i.source) {
-        (Some(InstalledVia::Heroic { .. }), _) => format!("Uninstall {name} in Heroic: open the game there, then its menu, Uninstall."),
-        (Some(InstalledVia::Lutris(_)), _) => format!("Uninstall {name} in Lutris: right-click it there, then Uninstall."),
-        (None, _) if Store::of(i.appid) == Store::Steam => format!("Steam asks before it removes {name}."),
-        (None, Some(Source::Gog)) if i.os != Os::Linux => format!("{name} opens in GOG Galaxy; uninstall it from its page there."),
-        (None, Some(Source::Epic)) => format!("Uninstall {name} in the Epic Games Launcher: Library, the game's ⋯ menu, Uninstall."),
-        (None, Some(Source::Itch)) => format!("Uninstall {name} in the itch app: the game's ⋯ menu, Manage, Uninstall."),
-        (None, Some(Source::Xbox)) if i.os == Os::Windows => format!("Find {name} in Installed apps, then Uninstall."),
-        (None, Some(Source::Xbox)) => format!("Uninstall {name} in the Xbox app."),
-        (None, Some(Source::Manual | Source::Folder)) => format!("Moth didn't install {name}, so there's no launcher to hand this to. Delete its folder yourself if you want it gone; Moth keeps its play history."),
+    let english = match (i.installed_via, i.source) {
+        (Some(InstalledVia::Heroic { .. }), _) => "Uninstall {} in Heroic: open the game there, then its menu, Uninstall.",
+        (Some(InstalledVia::Lutris(_)), _) => "Uninstall {} in Lutris: right-click it there, then Uninstall.",
+        (None, _) if Store::of(i.appid) == Store::Steam => "Steam asks before it removes {}.",
+        (None, Some(Source::Gog)) if i.os != Os::Linux => "{} opens in GOG Galaxy; uninstall it from its page there.",
+        (None, Some(Source::Epic)) => "Uninstall {} in the Epic Games Launcher: Library, the game's ⋯ menu, Uninstall.",
+        (None, Some(Source::Itch)) => "Uninstall {} in the itch app: the game's ⋯ menu, Manage, Uninstall.",
+        (None, Some(Source::Xbox)) if i.os == Os::Windows => "Find {} in Installed apps, then Uninstall.",
+        (None, Some(Source::Xbox)) => "Uninstall {} in the Xbox app.",
+        (None, Some(Source::Manual | Source::Folder)) => "Moth didn't install {}, so there's no launcher to hand this to. Delete its folder yourself if you want it gone; Moth keeps its play history.",
         _ => return None,
     };
-    Some(words)
+    Some(tr_with(i.lang, english, &[i.name]))
 }
 
 /// The game's store page, or a search for it where Moth knows no page.
@@ -203,11 +202,11 @@ pub fn legendary_app_name(metadata_json: &str, item_id: &str) -> Option<String> 
 }
 
 pub fn housekeeping(i: &HandoffIn) -> Housekeeping {
-    let open_folder = i.folder.map(|_| HandoffButton { label: "Open install folder".into(), note: None });
-    let uninstall = i.folder.and_then(|_| uninstall_note(i)).map(|note| HandoffButton { label: "Uninstall…".into(), note: Some(note) });
-    let store = store_url(i.appid, i.name, i.os).map(|_| HandoffButton { label: "Show in store".into(), note: None });
+    let open_folder = i.folder.map(|_| HandoffButton { label: tr(i.lang, "Open install folder"), note: None });
+    let uninstall = i.folder.and_then(|_| uninstall_note(i)).map(|note| HandoffButton { label: tr(i.lang, "Uninstall…"), note: Some(note) });
+    let store = store_url(i.appid, i.name, i.os).map(|_| HandoffButton { label: tr(i.lang, "Show in store"), note: None });
     let remove_install = (i.source.is_some() && i.folder.is_none())
-        .then(|| HandoffButton { label: "Remove from installed".into(), note: Some(format!("{} is no longer listed as installed. Moth keeps its play history.", i.name)) });
+        .then(|| HandoffButton { label: tr(i.lang, "Remove from installed"), note: Some(tr_with(i.lang, "{} is no longer listed as installed. Moth keeps its play history.", &[i.name])) });
     let install = install_note(i).map(|note| HandoffButton { label: tr(i.lang, "Install"), note: Some(note) });
     Housekeeping { open_folder, uninstall, store, remove_install, install, install_hint: install_hint(i) }
 }
@@ -292,6 +291,16 @@ mod tests {
 
     fn not_installed(appid: &str, helpers: InstallHelpers) -> HandoffIn<'_> {
         HandoffIn { appid, name: "Hades", os: Os::Linux, phone: false, source: None, folder: None, installed_via: None, owned: true, helpers, lang: Lang::English }
+    }
+
+    #[test]
+    fn the_card_buttons_and_notes_leave_in_the_readers_language() {
+        let via = InstalledVia::Heroic { runner: "gog".into(), app_name: "1".into() };
+        let h = housekeeping(&HandoffIn { lang: Lang::German, ..inp("gog:1", Some(Source::Gog), Os::Linux, Some(&via)) });
+        let u = h.uninstall.unwrap();
+        assert_eq!((u.label.as_str(), u.note.as_deref()), ("Deinstallieren…", Some("Hades in Heroic deinstallieren: Öffne das Spiel dort, dann sein Menü, Deinstallieren.")));
+        let gone = housekeeping(&HandoffIn { lang: Lang::German, folder: None, ..inp("gog:1", Some(Source::Gog), Os::Linux, None) }).remove_install.unwrap();
+        assert_eq!(gone.note.as_deref(), Some("Hades ist nicht mehr als installiert aufgeführt. Moth behält die Spielzeit."));
     }
 
     #[test]

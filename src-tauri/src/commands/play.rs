@@ -94,7 +94,7 @@ pub(super) fn fixes_for(appid: &str, proton: Option<&moth_core::proton::ProtonRu
     let used = proton.and_then(|r| r.proton.clone());
     let other_protons = if proton.is_some() { crate::proton_run::protons().into_iter().filter(|p| Some(&p.path) != used.as_ref()).map(|p| (p.name, p.path)).collect() } else { vec![] };
     let steam_id = (moth_core::stores::Store::of(appid) == moth_core::stores::Store::Steam).then(|| appid.to_string());
-    moth_core::start_failure::FixesIn { proton: proton.is_some(), other_protons, steam_id, editable }
+    moth_core::start_failure::FixesIn { proton: proton.is_some(), other_protons, steam_id, editable, lang: moth_core::i18n::Lang::default() }
 }
 
 /// Play (Phase 14): the launch plan decides. Another launcher always starts the game when one can, and

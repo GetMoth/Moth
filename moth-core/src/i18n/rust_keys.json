@@ -311,6 +311,11 @@
   "where": "moth-core/src/sync.rs:72"
  },
  {
+  "key": "Add a cloud link…",
+  "placeholders": 0,
+  "where": "moth-core/src/cloud.rs:148"
+ },
+ {
   "key": "Add a folder…",
   "placeholders": 0,
   "where": "moth-core/src/emulation.rs:607"
@@ -517,9 +522,19 @@
   "where": "moth-core/src/connect_copy.rs:109"
  },
  {
+  "key": "Also on",
+  "placeholders": 0,
+  "where": "moth-core/src/cloud.rs:146"
+ },
+ {
   "key": "Also record games run by other accounts",
   "placeholders": 0,
   "where": "moth-core/src/settings_view/groups.rs:185"
+ },
+ {
+  "key": "Always works; play still counts.",
+  "placeholders": 0,
+  "where": "moth-core/src/start_failure.rs:131"
  },
  {
   "key": "Amazon Games",
@@ -565,6 +580,11 @@
   "key": "Another Moth window may be open.",
   "placeholders": 0,
   "where": "moth-core/src/error_catalog.rs:195"
+ },
+ {
+  "key": "Another Proton found on this computer.",
+  "placeholders": 0,
+  "where": "moth-core/src/start_failure.rs:120"
  },
  {
   "key": "Another device",
@@ -784,6 +804,11 @@
   "where": "moth-core/src/library_import/bottles.rs:135"
  },
  {
+  "key": "Bought now",
+  "placeholders": 0,
+  "where": "moth-core/src/arrivals.rs:57"
+ },
+ {
   "key": "Brick",
   "placeholders": 0,
   "where": "moth-core/src/rewind_view/copy.rs:86"
@@ -960,6 +985,11 @@
   "where": "moth-core/src/cover_view.rs:47"
  },
  {
+  "key": "Choose its program so Moth can start it.",
+  "placeholders": 0,
+  "where": "moth-core/src/launch_setup.rs:223"
+ },
+ {
   "key": "Choose picture",
   "placeholders": 0,
   "where": "moth-core/src/first_run/copy.rs:48"
@@ -973,6 +1003,11 @@
   "key": "Choose the folder again",
   "placeholders": 0,
   "where": "moth-core/src/sync_status.rs:415"
+ },
+ {
+  "key": "Choose the game's program again.",
+  "placeholders": 0,
+  "where": "moth-core/src/start_failure.rs:115"
  },
  {
   "key": "Choose the game's program first.",
@@ -1018,6 +1053,11 @@
   "key": "Closest to your most-played genre, {}.",
   "placeholders": 1,
   "where": "moth-core/src/first_run/picks.rs:163"
+ },
+ {
+  "key": "Cloud play records with a timer: press Stop when you're done.",
+  "placeholders": 0,
+  "where": "moth-core/src/cloud.rs:150"
  },
  {
   "key": "Code expired.",
@@ -1272,6 +1312,11 @@
   "where": "src-tauri/src/change_cover.rs:58"
  },
  {
+  "key": "Couldn't save the picture.",
+  "placeholders": 0,
+  "where": "src-tauri/src/avatar.rs:34"
+ },
+ {
   "key": "Couldn't save the update: {}",
   "placeholders": 1,
   "where": "src-tauri/src/updates.rs:298"
@@ -1312,6 +1357,18 @@
   "where": "moth-core/src/first_run/copy.rs:135"
  },
  {
+  "key": "Counted 1 game as bought now.",
+  "plural_of": "Counted {} games as bought now.|other",
+  "placeholders": 1,
+  "where": "moth-core/src/arrivals.rs:66"
+ },
+ {
+  "key": "Counted 1 game as owned before.",
+  "plural_of": "Counted {} games as owned before.|other",
+  "placeholders": 1,
+  "where": "moth-core/src/arrivals.rs:67"
+ },
+ {
   "key": "Counted once across {} store.",
   "plural_of": "Counted once across {} stores.|other",
   "placeholders": 1,
@@ -1331,6 +1388,16 @@
   "key": "Counted once.",
   "placeholders": 0,
   "where": "moth-core/src/first_run/reveal.rs:131"
+ },
+ {
+  "key": "Counted {} games as bought now.|other",
+  "placeholders": 1,
+  "where": "moth-core/src/arrivals.rs:66"
+ },
+ {
+  "key": "Counted {} games as owned before.|other",
+  "placeholders": 1,
+  "where": "moth-core/src/arrivals.rs:67"
  },
  {
   "key": "Counting {}.",
@@ -1386,6 +1453,11 @@
   "key": "Deals on your wishlist and DLC in every store, with a free IsThereAnyDeal key",
   "placeholders": 0,
   "where": "moth-core/src/first_run/sources.rs:363"
+ },
+ {
+  "key": "Decide later",
+  "placeholders": 0,
+  "where": "moth-core/src/arrivals.rs:59"
  },
  {
   "key": "Default",
@@ -1448,9 +1520,19 @@
   "where": "moth-core/src/settings_view/groups.rs:127"
  },
  {
+  "key": "Detection paused until {}",
+  "placeholders": 1,
+  "where": "src-tauri/src/tray.rs:109"
+ },
+ {
   "key": "Developer export",
   "placeholders": 0,
   "where": "moth-core/src/diag_log.rs:209"
+ },
+ {
+  "key": "Did you buy them now, or did you have them before? Buying them now counts them in this year's new games; having them before keeps them out.",
+  "placeholders": 0,
+  "where": "moth-core/src/arrivals.rs:56"
  },
  {
   "key": "Different games can't be merged.",
@@ -1594,6 +1676,11 @@
   "where": "moth-core/src/connect_copy.rs:106"
  },
  {
+  "key": "Edit how it starts",
+  "placeholders": 0,
+  "where": "moth-core/src/start_failure.rs:115"
+ },
+ {
   "key": "Effects",
   "placeholders": 0,
   "where": "moth-core/src/settings_view/groups.rs:218"
@@ -1647,6 +1734,11 @@
   "key": "Enter the code instead",
   "placeholders": 0,
   "where": "moth-core/src/pairing/view.rs:119"
+ },
+ {
+  "key": "Environment variables",
+  "placeholders": 0,
+  "where": "moth-core/src/launch_setup.rs:252"
  },
  {
   "key": "Epic",
@@ -1740,6 +1832,11 @@
   "where": "moth-core/src/first_run/copy.rs:125"
  },
  {
+  "key": "Find {} in Installed apps, then Uninstall.",
+  "placeholders": 1,
+  "where": "moth-core/src/handoff.rs:115"
+ },
+ {
   "key": "Finding {} on this network",
   "placeholders": 1,
   "where": "moth-core/src/pairing/view.rs:188"
@@ -1808,6 +1905,11 @@
   "key": "Folder and Uninstall on the game card",
   "placeholders": 0,
   "where": "moth-core/src/settings_view/groups.rs:200"
+ },
+ {
+  "key": "Folder removed. Its games and their play stay in your Library.",
+  "placeholders": 0,
+  "where": "src-tauri/src/emulators.rs:420"
  },
  {
   "key": "For example W5",
@@ -2086,6 +2188,11 @@
   "where": "moth-core/src/rewind_view/copy.rs:86"
  },
  {
+  "key": "Had them before",
+  "placeholders": 0,
+  "where": "moth-core/src/arrivals.rs:58"
+ },
+ {
   "key": "Handle",
   "placeholders": 0,
   "where": "moth-core/src/settings_view/profile.rs:106"
@@ -2108,17 +2215,17 @@
  {
   "key": "Heroic asks before it installs {}. It needs your Epic account signed in there.",
   "placeholders": 1,
-  "where": "moth-core/src/handoff.rs:175"
+  "where": "moth-core/src/handoff.rs:174"
  },
  {
   "key": "Heroic asks before it installs {}. It needs your GOG account signed in there.",
   "placeholders": 1,
-  "where": "moth-core/src/handoff.rs:174"
+  "where": "moth-core/src/handoff.rs:173"
  },
  {
   "key": "Heroic doesn't list {} yet. Its store page opens instead.",
   "placeholders": 1,
-  "where": "moth-core/src/handoff.rs:192"
+  "where": "moth-core/src/handoff.rs:191"
  },
  {
   "key": "Hid {} non-game",
@@ -2380,17 +2487,17 @@
  {
   "key": "Install",
   "placeholders": 0,
-  "where": "moth-core/src/handoff.rs:211"
+  "where": "moth-core/src/handoff.rs:210"
  },
  {
   "key": "Install it from Steam on a computer.",
   "placeholders": 0,
-  "where": "moth-core/src/handoff.rs:187"
+  "where": "moth-core/src/handoff.rs:186"
  },
  {
   "key": "Install it from Steam. Moth can't find Steam on this computer.",
   "placeholders": 0,
-  "where": "moth-core/src/handoff.rs:187"
+  "where": "moth-core/src/handoff.rs:186"
  },
  {
   "key": "Install it with the command below.",
@@ -2748,6 +2855,16 @@
   "where": "moth-core/src/settings_view/about.rs:110"
  },
  {
+  "key": "Like the other emulated games",
+  "placeholders": 0,
+  "where": "moth-core/src/launch_setup.rs:172"
+ },
+ {
+  "key": "Like the other {} games",
+  "placeholders": 1,
+  "where": "moth-core/src/launch_setup.rs:171"
+ },
+ {
   "key": "Line {} ({}): {}",
   "placeholders": 3,
   "where": "moth-core/src/data_copy.rs:133"
@@ -2761,6 +2878,11 @@
   "key": "Linen",
   "placeholders": 0,
   "where": "moth-core/src/rewind_view/copy.rs:86"
+ },
+ {
+  "key": "Linked to {}. Its play counts towards this game.",
+  "placeholders": 1,
+  "where": "src-tauri/src/cloud_play.rs:74"
  },
  {
   "key": "Lists every key and button.",
@@ -3311,6 +3433,11 @@
   "where": "moth-core/src/report_preview.rs:45"
  },
  {
+  "key": "Moth didn't install {}, so there's no launcher to hand this to. Delete its folder yourself if you want it gone; Moth keeps its play history.",
+  "placeholders": 1,
+  "where": "moth-core/src/handoff.rs:115"
+ },
+ {
   "key": "Moth doesn't know where this game is installed.",
   "placeholders": 0,
   "where": "src-tauri/src/launch_setup.rs:165"
@@ -3458,6 +3585,11 @@
   "where": "moth-core/src/unmatched.rs:106"
  },
  {
+  "key": "Moth set this game's Proton files aside and starts it with new ones.",
+  "placeholders": 0,
+  "where": "src-tauri/src/proton_run.rs:333"
+ },
+ {
   "key": "Moth sets {} itself.",
   "placeholders": 1,
   "where": "moth-core/src/proton.rs:77"
@@ -3541,6 +3673,11 @@
   "key": "Moved {} to #{} in the queue.",
   "placeholders": 2,
   "where": "moth-core/src/toasts.rs:189"
+ },
+ {
+  "key": "Moves this game's Proton files aside (saves stay recoverable) and starts with new ones.",
+  "placeholders": 0,
+  "where": "moth-core/src/start_failure.rs:118"
  },
  {
   "key": "My planned time is up",
@@ -4099,6 +4236,11 @@
   "where": "moth-core/src/first_run/picks.rs:159"
  },
  {
+  "key": "One per line, like DXVK_HUD=fps. Most games need none.",
+  "placeholders": 0,
+  "where": "moth-core/src/launch_setup.rs:253"
+ },
+ {
   "key": "Online storage sign-in expired",
   "placeholders": 0,
   "where": "moth-core/src/error_catalog.rs:179"
@@ -4137,6 +4279,11 @@
   "key": "Open EA's token page",
   "placeholders": 0,
   "where": "moth-core/src/unofficial.rs:122"
+ },
+ {
+  "key": "Open Moth",
+  "placeholders": 0,
+  "where": "src-tauri/src/tray.rs:130"
  },
  {
   "key": "Open Steam privacy settings",
@@ -4214,9 +4361,34 @@
   "where": "moth-core/src/settings_view/about.rs:110"
  },
  {
+  "key": "Opens a bug report with what went wrong attached, paths removed.",
+  "placeholders": 0,
+  "where": "moth-core/src/start_failure.rs:132"
+ },
+ {
   "key": "Opens a short form on GitHub.",
   "placeholders": 0,
   "where": "moth-core/src/settings_view/help.rs:48"
+ },
+ {
+  "key": "Opens in its launcher.",
+  "placeholders": 0,
+  "where": "moth-core/src/launch_setup.rs:121"
+ },
+ {
+  "key": "Opens in the Epic Games Launcher.",
+  "placeholders": 0,
+  "where": "moth-core/src/launch_setup.rs:119"
+ },
+ {
+  "key": "Opens in the Xbox app.",
+  "placeholders": 0,
+  "where": "moth-core/src/launch_setup.rs:120"
+ },
+ {
+  "key": "Opens in {}.",
+  "placeholders": 1,
+  "where": "moth-core/src/launch_setup.rs:123"
  },
  {
   "key": "Optional, not installed",
@@ -4315,9 +4487,19 @@
   "where": "moth-core/src/rewind_view/moments.rs:102"
  },
  {
+  "key": "Paste the game's link from Xbox Cloud Gaming or GeForce NOW.",
+  "placeholders": 0,
+  "where": "moth-core/src/cloud.rs:149"
+ },
+ {
   "key": "Paste the link here. It starts with npf54789befb391a838://auth.",
   "placeholders": 0,
   "where": "moth-core/src/unofficial.rs:78"
+ },
+ {
+  "key": "Pause detection for 1 hour",
+  "placeholders": 0,
+  "where": "src-tauri/src/tray.rs:134"
  },
  {
   "key": "Phosphor",
@@ -4405,6 +4587,11 @@
   "where": "moth-core/src/toasts.rs:198"
  },
  {
+  "key": "Play on {}",
+  "placeholders": 1,
+  "where": "moth-core/src/cloud.rs:147"
+ },
+ {
   "key": "Play on {} ({})",
   "placeholders": 2,
   "where": "moth-core/src/remote_play.rs:289"
@@ -4413,6 +4600,16 @@
   "key": "Play recap",
   "placeholders": 0,
   "where": "moth-core/src/rewind_view/copy.rs:71"
+ },
+ {
+  "key": "Play records with a timer until umu-launcher is installed.",
+  "placeholders": 0,
+  "where": "moth-core/src/launch_setup.rs:224"
+ },
+ {
+  "key": "Play records with a timer: Moth can't start this game.",
+  "placeholders": 0,
+  "where": "moth-core/src/launch_setup.rs:221"
  },
  {
   "key": "Play reminders",
@@ -4478,6 +4675,11 @@
   "key": "PlayStation, Switch, Xbox and EA app play time through unpublished services. They can stop working at any time.",
   "placeholders": 0,
   "where": "moth-core/src/unofficial.rs:446"
+ },
+ {
+  "key": "Played {} on {} for {}.",
+  "placeholders": 3,
+  "where": "moth-core/src/cloud.rs:158"
  },
  {
   "key": "Played, logged by hand",
@@ -4555,6 +4757,16 @@
   "where": "moth-core/src/connect_copy.rs:105"
  },
  {
+  "key": "Profile picture changed.",
+  "placeholders": 0,
+  "where": "src-tauri/src/avatar.rs:35"
+ },
+ {
+  "key": "Profile picture removed.",
+  "placeholders": 0,
+  "where": "src-tauri/src/avatar.rs:36"
+ },
+ {
   "key": "Progress and streaks",
   "placeholders": 0,
   "where": "moth-core/src/settings_view/groups.rs:239"
@@ -4563,6 +4775,11 @@
   "key": "Proton couldn't set up this game.",
   "placeholders": 0,
   "where": "moth-core/src/start_failure.rs:55"
+ },
+ {
+  "key": "ProtonDB, where people post what made a game run.",
+  "placeholders": 0,
+  "where": "moth-core/src/start_failure.rs:125"
  },
  {
   "key": "Public recap link",
@@ -4583,6 +4800,11 @@
   "key": "Queue and hours a week are ready. Change either any time.",
   "placeholders": 0,
   "where": "moth-core/src/first_run/copy.rs:12"
+ },
+ {
+  "key": "Quit Moth",
+  "placeholders": 0,
+  "where": "src-tauri/src/tray.rs:136"
  },
  {
   "key": "RAWG (.json, .csv)",
@@ -4861,6 +5083,11 @@
   "where": "moth-core/src/cover_view.rs:46"
  },
  {
+  "key": "Remove from installed",
+  "placeholders": 0,
+  "where": "moth-core/src/handoff.rs:209"
+ },
+ {
   "key": "Remove one",
   "placeholders": 0,
   "where": "moth-core/src/decision_view.rs:183"
@@ -4911,6 +5138,11 @@
   "where": "moth-core/src/settings_view/data.rs:127"
  },
  {
+  "key": "Report a problem",
+  "placeholders": 0,
+  "where": "moth-core/src/start_failure.rs:132"
+ },
+ {
   "key": "Report is too large. Save it to a file.",
   "placeholders": 0,
   "where": "moth-core/src/error_catalog.rs:344"
@@ -4939,6 +5171,11 @@
   "key": "Restore in Ludusavi",
   "placeholders": 0,
   "where": "moth-core/src/save_backup.rs:454"
+ },
+ {
+  "key": "Resume detection",
+  "placeholders": 0,
+  "where": "src-tauri/src/tray.rs:132"
  },
  {
   "key": "Resume refreshing",
@@ -5169,6 +5406,11 @@
   "key": "See all upcoming",
   "placeholders": 0,
   "where": "moth-core/src/library_view.rs:694"
+ },
+ {
+  "key": "See what others did",
+  "placeholders": 0,
+  "where": "moth-core/src/start_failure.rs:125"
  },
  {
   "key": "See what's in it",
@@ -5571,6 +5813,16 @@
   "where": "moth-core/src/emulation.rs:500"
  },
  {
+  "key": "Starts {} directly.",
+  "placeholders": 1,
+  "where": "moth-core/src/launch_setup.rs:220"
+ },
+ {
+  "key": "Starts {} through Proton.",
+  "placeholders": 1,
+  "where": "moth-core/src/launch_setup.rs:222"
+ },
+ {
   "key": "State",
   "placeholders": 0,
   "where": "moth-core/src/sync_status.rs:372"
@@ -5606,14 +5858,29 @@
   "where": "moth-core/src/connect_copy.rs:146"
  },
  {
+  "key": "Steam accepted the key but Moth could not link the account.",
+  "placeholders": 0,
+  "where": "src-tauri/src/steam_setup.rs:231"
+ },
+ {
   "key": "Steam accepted the key but doesn't know that SteamID. Copy the 17 digits again.",
   "placeholders": 0,
   "where": "src-tauri/src/steam_setup.rs:136"
  },
  {
+  "key": "Steam accepted the key but it could not be saved.",
+  "placeholders": 0,
+  "where": "src-tauri/src/steam_setup.rs:239"
+ },
+ {
+  "key": "Steam asks before it removes {}.",
+  "placeholders": 1,
+  "where": "moth-core/src/handoff.rs:115"
+ },
+ {
   "key": "Steam asks where to install {}.",
   "placeholders": 1,
-  "where": "moth-core/src/handoff.rs:173"
+  "where": "moth-core/src/handoff.rs:172"
  },
  {
   "key": "Steam can't see your games yet",
@@ -5684,6 +5951,21 @@
   "key": "Steam profile name or ID",
   "placeholders": 0,
   "where": "moth-core/src/connect_copy.rs:98"
+ },
+ {
+  "key": "Steam signed you in but Moth could not link the account.",
+  "placeholders": 0,
+  "where": "src-tauri/src/steam_setup.rs:252"
+ },
+ {
+  "key": "Steam signed you in but Moth could not save it.",
+  "placeholders": 0,
+  "where": "src-tauri/src/steam_setup.rs:253"
+ },
+ {
+  "key": "Steam signed you in but sent no SteamID Moth could use.",
+  "placeholders": 0,
+  "where": "src-tauri/src/steam_setup.rs:251"
  },
  {
   "key": "Steam stopped accepting the saved key. Add a key to connect again.",
@@ -6026,6 +6308,21 @@
   "where": "moth-core/src/api_key.rs:45"
  },
  {
+  "key": "That isn't an Xbox Cloud Gaming or GeForce NOW game link. Open the game on the service's site and copy the address.",
+  "placeholders": 0,
+  "where": "moth-core/src/cloud.rs:67"
+ },
+ {
+  "key": "That picture is too large. Pick one under 8000 pixels wide and tall.",
+  "placeholders": 0,
+  "where": "src-tauri/src/avatar.rs:32"
+ },
+ {
+  "key": "That picture is too small. Pick one at least 32 pixels wide and tall.",
+  "placeholders": 0,
+  "where": "src-tauri/src/avatar.rs:31"
+ },
+ {
   "key": "That program isn't Ludusavi.",
   "placeholders": 0,
   "where": "src-tauri/src/save_backups.rs:408"
@@ -6193,7 +6490,7 @@
  {
   "key": "The itch app installs {}. It needs your itch.io account signed in there.",
   "placeholders": 1,
-  "where": "moth-core/src/handoff.rs:176"
+  "where": "moth-core/src/handoff.rs:175"
  },
  {
   "key": "The line shown while a Moth timer runs",
@@ -6347,6 +6644,11 @@
   "where": "moth-core/src/pairing/view.rs:110"
  },
  {
+  "key": "There is no profile picture to remove.",
+  "placeholders": 0,
+  "where": "src-tauri/src/avatar.rs:37"
+ },
+ {
   "key": "There's already a session starting at that time.",
   "placeholders": 0,
   "where": "src-tauri/src/year_edit.rs:58"
@@ -6480,9 +6782,34 @@
   "where": "moth-core/src/library_import/bottles.rs:182"
  },
  {
+  "key": "This game has no Proton files yet; it starts fresh anyway.",
+  "placeholders": 0,
+  "where": "src-tauri/src/proton_run.rs:335"
+ },
+ {
+  "key": "This game has no link to that service.",
+  "placeholders": 0,
+  "where": "src-tauri/src/cloud_play.rs:90"
+ },
+ {
+  "key": "This game is running. Close it first, then start fresh.",
+  "placeholders": 0,
+  "where": "src-tauri/src/proton_run.rs:327"
+ },
+ {
   "key": "This game is turned off in Ludusavi. Turn it on there to back it up.",
   "placeholders": 0,
   "where": "moth-core/src/save_backup.rs:406"
+ },
+ {
+  "key": "This game starts in {} now.",
+  "placeholders": 1,
+  "where": "src-tauri/src/emulators.rs:445"
+ },
+ {
+  "key": "This game starts like the other {} games.",
+  "placeholders": 1,
+  "where": "src-tauri/src/emulators.rs:446"
  },
  {
   "key": "This game's anti-cheat blocks Linux.",
@@ -6508,6 +6835,11 @@
   "key": "This is what was sent.",
   "placeholders": 0,
   "where": "moth-core/src/report_preview.rs:264"
+ },
+ {
+  "key": "This isn't the right game",
+  "placeholders": 0,
+  "where": "src-tauri/src/tray.rs:128"
  },
  {
   "key": "This key ended on {}.",
@@ -6615,6 +6947,11 @@
   "where": "moth-core/src/pairing/view.rs:126"
  },
  {
+  "key": "Try {}",
+  "placeholders": 1,
+  "where": "moth-core/src/start_failure.rs:120"
+ },
+ {
   "key": "Tuesday",
   "placeholders": 0,
   "where": "moth-core/src/tonight_view/mod.rs:96"
@@ -6675,6 +7012,11 @@
   "where": "moth-core/src/diag_log.rs:200"
  },
  {
+  "key": "UMU-Proton (kept up to date by umu-launcher)",
+  "placeholders": 0,
+  "where": "moth-core/src/launch_setup.rs:256"
+ },
+ {
   "key": "Ubisoft Connect",
   "placeholders": 0,
   "where": "moth-core/src/settings_view/stores.rs:449"
@@ -6698,6 +7040,36 @@
   "key": "Undo import",
   "placeholders": 0,
   "where": "moth-core/src/data_copy.rs:139"
+ },
+ {
+  "key": "Uninstall {} in Heroic: open the game there, then its menu, Uninstall.",
+  "placeholders": 1,
+  "where": "moth-core/src/handoff.rs:115"
+ },
+ {
+  "key": "Uninstall {} in Lutris: right-click it there, then Uninstall.",
+  "placeholders": 1,
+  "where": "moth-core/src/handoff.rs:115"
+ },
+ {
+  "key": "Uninstall {} in the Epic Games Launcher: Library, the game's ⋯ menu, Uninstall.",
+  "placeholders": 1,
+  "where": "moth-core/src/handoff.rs:115"
+ },
+ {
+  "key": "Uninstall {} in the Xbox app.",
+  "placeholders": 1,
+  "where": "moth-core/src/handoff.rs:115"
+ },
+ {
+  "key": "Uninstall {} in the itch app: the game's ⋯ menu, Manage, Uninstall.",
+  "placeholders": 1,
+  "where": "moth-core/src/handoff.rs:115"
+ },
+ {
+  "key": "Uninstall…",
+  "placeholders": 0,
+  "where": "moth-core/src/handoff.rs:206"
  },
  {
   "key": "Unknown streaming app.",
@@ -6931,9 +7303,19 @@
   "where": "moth-core/src/long_sessions.rs:70"
  },
  {
+  "key": "Watching for games",
+  "placeholders": 0,
+  "where": "src-tauri/src/tray.rs:110"
+ },
+ {
   "key": "Web API key",
   "placeholders": 0,
   "where": "moth-core/src/connect_copy.rs:147"
+ },
+ {
+  "key": "WebP pictures can't be used for a profile picture yet. Pick a PNG or JPEG.",
+  "placeholders": 0,
+  "where": "src-tauri/src/avatar.rs:33"
  },
  {
   "key": "Wednesday",
@@ -7079,6 +7461,11 @@
   "key": "Windows games need umu-launcher",
   "placeholders": 0,
   "where": "moth-core/src/proton.rs:283"
+ },
+ {
+  "key": "Windows games need umu-launcher to start on Linux. Until then Play uses a timer.",
+  "placeholders": 0,
+  "where": "moth-core/src/launch_setup.rs:243"
  },
  {
   "key": "Windows games need umu-launcher.",
@@ -8805,6 +9192,12 @@
   "where": "moth-core/src/first_run/cases.rs:319"
  },
  {
+  "key": "{} game arrived from {}",
+  "plural_of": "{} games arrived from {}|other",
+  "placeholders": 2,
+  "where": "moth-core/src/arrivals.rs:55"
+ },
+ {
   "key": "{} game has never been opened, all on {}.",
   "plural_of": "{} games have never been opened, all on {}.|other",
   "placeholders": 2,
@@ -8888,6 +9281,11 @@
   "where": "moth-core/src/rewind_view/closing.rs:77"
  },
  {
+  "key": "{} games arrived from {}|other",
+  "placeholders": 2,
+  "where": "moth-core/src/arrivals.rs:55"
+ },
+ {
   "key": "{} games finished this year, {} last year|other",
   "placeholders": 2,
   "where": "moth-core/src/rewind_view/closing.rs:69"
@@ -8945,7 +9343,7 @@
  {
   "key": "{} games start in {} now.",
   "placeholders": 2,
-  "where": "src-tauri/src/emulators.rs:428"
+  "where": "src-tauri/src/emulators.rs:430"
  },
  {
   "key": "{} games were in your library when Moth first read the store, so they aren't counted as added.|other",
@@ -8993,6 +9391,11 @@
   "plural_of": "{} had no release year and are counted with the older games.|other",
   "placeholders": 1,
   "where": "moth-core/src/year_view/collection.rs:346"
+ },
+ {
+  "key": "{} has more than Moth reads at once ({} files), so nothing was removed from it.",
+  "placeholders": 2,
+  "where": "src-tauri/src/emulators.rs:212"
  },
  {
   "key": "{} hidden and no longer counted as a game.",
@@ -9090,6 +9493,11 @@
   "where": "src-tauri/src/launcher/facts.rs:144"
  },
  {
+  "key": "{} is no longer listed as installed. Moth keeps its play history.",
+  "placeholders": 1,
+  "where": "moth-core/src/handoff.rs:209"
+ },
+ {
   "key": "{} is no longer pinned to a slot.",
   "placeholders": 1,
   "where": "moth-core/src/toasts.rs:73"
@@ -9171,6 +9579,11 @@
   "where": "moth-core/src/report_preview.rs:59"
  },
  {
+  "key": "{} link removed. Its sessions stay.",
+  "placeholders": 1,
+  "where": "src-tauri/src/cloud_play.rs:85"
+ },
+ {
   "key": "{} marked finished, from before Moth.",
   "placeholders": 1,
   "where": "moth-core/src/toasts.rs:175"
@@ -9239,6 +9652,11 @@
   "where": "moth-core/src/toasts.rs:147"
  },
  {
+  "key": "{} not available right now, so its games were kept.",
+  "placeholders": 1,
+  "where": "src-tauri/src/emulators.rs:208"
+ },
+ {
   "key": "{} not found|other",
   "placeholders": 1,
   "where": "moth-core/src/deals_note.rs:51"
@@ -9267,6 +9685,11 @@
   "key": "{} on sale · {} at their lowest price",
   "placeholders": 2,
   "where": "moth-core/src/deals_view.rs:138"
+ },
+ {
+  "key": "{} opens in GOG Galaxy; uninstall it from its page there.",
+  "placeholders": 1,
+  "where": "moth-core/src/handoff.rs:115"
  },
  {
   "key": "{} package mapped",
@@ -9566,6 +9989,11 @@
   "key": "{} · {} · last seen {}",
   "placeholders": 3,
   "where": "moth-core/src/sync_status.rs:357"
+ },
+ {
+  "key": "{} · {} · since {}",
+  "placeholders": 3,
+  "where": "src-tauri/src/tray.rs:106"
  },
  {
   "key": "{}% of all your hours.",

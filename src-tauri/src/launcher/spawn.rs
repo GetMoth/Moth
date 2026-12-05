@@ -183,7 +183,7 @@ impl RootWatch {
         let reason = failure_reason(lang, &outcome, &file);
         let cause = failure_cause(&outcome);
         log::warn!("launch verdict appid={appid} failed cause={cause:?}");
-        let fixes = moth_core::start_failure::fixes(cause, &fixes_in);
+        let fixes = moth_core::start_failure::fixes(cause, &FixesIn { lang, ..fixes_in.clone() });
         if !super::state::is_started(&appid) {
             discard_live(app.as_ref(), &db_path, &appid);
         }

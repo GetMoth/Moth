@@ -95,15 +95,18 @@ pub struct FixesIn {
     pub steam_id: Option<String>,
     /// "How it starts" can change this game's program.
     pub editable: bool,
+    /// The reader's language, for the labels.
+    pub lang: crate::i18n::Lang,
 }
 
-fn fix(kind: StartFixKind, label: &str, sub: Option<&str>) -> StartFix {
-    StartFix { kind, label: label.into(), sub: sub.map(String::from), url: None, proton: None }
+fn fix(lang: crate::i18n::Lang, kind: StartFixKind, label: &str, sub: Option<&str>) -> StartFix {
+    StartFix { kind, label: crate::i18n::tr(lang, label), sub: sub.map(|s| crate::i18n::tr(lang, s)), url: None, proton: None }
 }
 
 /// The fixes in the order the card offers them: the first is the button, the rest "Other fixes".
 pub fn fixes(cause: Cause, i: &FixesIn) -> Vec<StartFix> {
     let mut out = Vec::new();
+    let fix = |kind, label: &str, sub| fix(i.lang, kind, label, sub);
     let pointless_retry = matches!(cause, Cause::FileGone | Cause::AntiCheat | Cause::NoVulkan);
     if !pointless_retry {
         out.push(fix(StartFixKind::TryAgain, "Try again", None));
@@ -114,7 +117,7 @@ pub fn fixes(cause: Cause, i: &FixesIn) -> Vec<StartFix> {
     if i.proton && !matches!(cause, Cause::AntiCheat | Cause::NoVulkan | Cause::NoDiskSpace) {
         out.push(fix(StartFixKind::StartFresh, "New", Some("Moves this game's Proton files aside (saves stay recoverable) and starts with new ones.")));
         if let Some((name, path)) = i.other_protons.first() {
-            out.push(StartFix { proton: Some(path.clone()), ..fix(StartFixKind::AnotherProton, &format!("Try {name}"), Some("Another Proton found on this computer.")) });
+            out.push(StartFix { proton: Some(path.clone()), ..fix(StartFixKind::AnotherProton, &crate::i18n::tr_with(i.lang, "Try {}", &[name]), Some("Another Proton found on this computer.")) });
         }
     }
     if i.proton {
@@ -165,12 +168,22 @@ mod tests {
 
     #[test]
     fn a_broken_prefix_offers_try_again_then_start_fresh_then_another_proton() {
-        let i = FixesIn { proton: true, other_protons: vec![("GE-Proton9-20".into(), "/c/GE-Proton9-20".into())], steam_id: Some("1145360".into()), editable: true };
+        let i = FixesIn { proton: true, other_protons: vec![("GE-Proton9-20".into(), "/c/GE-Proton9-20".into())], steam_id: Some("1145360".into()), editable: true, ..Default::default() };
         let kinds: Vec<StartFixKind> = fixes(Cause::BrokenPrefix, &i).iter().map(|f| f.kind).collect();
         assert_eq!(kinds, [StartFixKind::TryAgain, StartFixKind::StartFresh, StartFixKind::AnotherProton, StartFixKind::SeeWhatOthersDid, StartFixKind::EditHowItStarts, StartFixKind::UseTimer, StartFixKind::Report]);
         let list = fixes(Cause::BrokenPrefix, &i);
         assert_eq!(list[2].label, "Try GE-Proton9-20");
         assert_eq!(list[3].url.as_deref(), Some("https://www.protondb.com/app/1145360"));
+    }
+
+    #[test]
+    fn the_fixes_leave_in_the_readers_language() {
+        let i = FixesIn { proton: true, other_protons: vec![("GE-Proton9-20".into(), "/c/GE-Proton9-20".into())], steam_id: Some("1145360".into()), editable: true, lang: crate::i18n::Lang::German };
+        let list = fixes(Cause::BrokenPrefix, &i);
+        assert_eq!(list[0].label, "Erneut versuchen");
+        assert_eq!(list[2].label, "GE-Proton9-20 versuchen");
+        assert!(list.iter().any(|f| f.label == "Sieh nach, was andere gemacht haben"));
+        assert!(list.iter().all(|f| f.sub.as_deref().is_none_or(|s| !s.is_empty() && s != "Always works; play still counts.")));
     }
 
     #[test]

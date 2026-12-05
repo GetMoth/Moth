@@ -391,8 +391,8 @@ pub fn set_setting_now(app: tauri::AppHandle, state: State<AppState>, undo: Stat
 }
 
 /// The display name. Answers like any Settings change.
-#[tauri::command]
 /// `first_run`: typed on first run's Profile step, recorded as a seed (see `profile::set_name_as`).
+#[tauri::command]
 pub async fn set_display_name(app: tauri::AppHandle, name: String, first_run: Option<bool>) -> IpcResult<SettingsChange> {
     crate::writer::run(&app, "set_display_name", move |app| set_display_name_now(app.clone(), tauri::Manager::state(app), tauri::Manager::state(app), name, first_run.unwrap_or(false))).await
 }

@@ -64,7 +64,7 @@ pub struct CloudLink {
 }
 
 /// Why a pasted link wasn't taken, in one sentence.
-pub const NOT_A_LINK: &str = "That isn't an Xbox Cloud Gaming or GeForce NOW game link. Open the game on the service's site and copy the address.";
+pub const NOT_A_LINK: &str = crate::i18n::i18n_key("That isn't an Xbox Cloud Gaming or GeForce NOW game link. Open the game on the service's site and copy the address.");
 
 fn xbox(url: &Url) -> Option<CloudLink> {
     let segments: Vec<&str> = url.path_segments()?.filter(|s| !s.is_empty()).collect();
@@ -140,30 +140,22 @@ pub struct CloudView {
     pub note: String,
 }
 
-pub fn view(links: &[Service]) -> CloudView {
+pub fn view(lang: crate::i18n::Lang, links: &[Service]) -> CloudView {
+    use crate::i18n::{tr, tr_with};
     CloudView {
-        title: "Also on".into(),
-        links: links.iter().map(|s| CloudRow { service: *s, name: s.name().into(), play_label: format!("Play on {}", s.name()), remove_label: "Remove".into() }).collect(),
-        add_label: "Add a cloud link…".into(),
-        add_hint: "Paste the game's link from Xbox Cloud Gaming or GeForce NOW.".into(),
-        note: "Cloud play records with a timer: press Stop when you're done.".into(),
-    }
-}
-
-fn duration(minutes: f64) -> String {
-    let m = minutes.round().max(0.0) as i64;
-    match (m / 60, m % 60) {
-        (0, m) => format!("{m}m"),
-        (h, 0) => format!("{h}h"),
-        (h, m) => format!("{h}h {m}m"),
+        title: tr(lang, "Also on"),
+        links: links.iter().map(|s| CloudRow { service: *s, name: s.name().into(), play_label: tr_with(lang, "Play on {}", &[s.name()]), remove_label: tr(lang, "Remove") }).collect(),
+        add_label: tr(lang, "Add a cloud link…"),
+        add_hint: tr(lang, "Paste the game's link from Xbox Cloud Gaming or GeForce NOW."),
+        note: tr(lang, "Cloud play records with a timer: press Stop when you're done."),
     }
 }
 
 /// The note at the end of a cloud session: switching games inside the service can't be seen, so it
 /// says which game got the time.
-pub fn end_note(name: &str, device: &str, minutes: f64) -> String {
+pub fn end_note(lang: crate::i18n::Lang, name: &str, device: &str, minutes: f64) -> String {
     let service = Service::ALL.iter().find(|s| s.device() == device).map_or(device, |s| s.name());
-    format!("Played {name} on {service} for {}.", duration(minutes))
+    crate::i18n::tr_with(lang, "Played {} on {} for {}.", &[name, service, &crate::format::fhm_l(lang, minutes / 60.0)])
 }
 
 #[cfg(test)]
@@ -205,7 +197,10 @@ mod tests {
     #[test]
     fn devices_and_notes() {
         assert!(is_cloud_device("Cloud · Xbox") && !is_cloud_device("PC"));
-        assert_eq!(end_note("Forza Horizon 5", "Cloud · Xbox", 72.0), "Played Forza Horizon 5 on Xbox Cloud for 1h 12m.");
-        assert_eq!(view(&[Service::GeforceNow]).links[0].play_label, "Play on GeForce NOW");
+        assert_eq!(end_note(crate::i18n::Lang::English, "Forza Horizon 5", "Cloud · Xbox", 72.0), "Played Forza Horizon 5 on Xbox Cloud for 1h 12m.");
+        assert_eq!(view(crate::i18n::Lang::English, &[Service::GeforceNow]).links[0].play_label, "Play on GeForce NOW");
+        let de = view(crate::i18n::Lang::German, &[Service::GeforceNow]);
+        assert_eq!((de.title.as_str(), de.links[0].play_label.as_str()), ("Auch auf", "Auf GeForce NOW spielen"));
+        assert_eq!(end_note(crate::i18n::Lang::German, "Forza Horizon 5", "Cloud · Xbox", 72.0), "Forza Horizon 5 auf Xbox Cloud für 1 h 12 min gespielt.");
     }
 }

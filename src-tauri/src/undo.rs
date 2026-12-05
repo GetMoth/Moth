@@ -27,16 +27,16 @@ pub enum UndoEntry {
     ChoiceRules { added: Vec<(String, String)> },
     /// One Settings switch or choice goes back to its old value (a toggle holds "true"/"false").
     Setting { uuid: String, key: String, before: String, after: String },
-    /// A local account action or name edit: the profile name and the account row go back.
-    Identity { before: Box<crate::profile::IdentitySnapshot> },
+    /// A local account action or name edit: the profile name and the account row go back. `first_run`: the name goes back as a seed while nobody chose one (`profile::restore_as`).
+    Identity { before: Box<crate::profile::IdentitySnapshot>, first_run: bool },
     /// An unmatched program's Add or Ignore: the mapping, session and new game go, and it is waiting again.
     Unmatched(Box<crate::pending_matches::Reverse>),
     /// "Same game as…" or "Not the same game": the identity rows go back to what they were, unless they changed again since (`after` is what the action wrote).
     GameIdentity { before: crate::library_identity::IdentityBefore, after: crate::library_identity::IdentityBefore },
     /// A custom cover was set, replaced or removed: the previous custom file (or none) comes back.
     Cover { art_dir: std::path::PathBuf, key: String, before: crate::change_cover::Previous },
-    /// The profile picture was set, replaced or removed: the previous file (or none) comes back.
-    Avatar { data_dir: std::path::PathBuf, before: Option<Vec<u8>> },
+    /// The profile picture was set, replaced or removed: the previous file (or none) comes back. `first_run`: as a seed while nobody chose one.
+    Avatar { data_dir: std::path::PathBuf, before: Option<Vec<u8>>, first_run: bool },
     /// "How it starts": a game's chosen program goes back to what it was (a choice, or none).
     LaunchConfig { appid: String, before: Option<crate::launch_setup::StoredConfig> },
     /// A launcher's switch and chosen folder in Settings → Stores (Phase 14a2).
@@ -195,7 +195,7 @@ fn apply_ref(conn: &mut Connection, entry: &UndoEntry) -> Result<()> {
         }
         UndoEntry::ImportedHours { uuid, written, before } => crate::imported_hours::restore(conn, uuid, written, before),
         UndoEntry::Setting { uuid, key, before, after } => crate::settings::restore_setting_with(conn, uuid, key, before, after, &crate::desktop::reconcile),
-        UndoEntry::Identity { before } => crate::profile::restore(conn, before),
+        UndoEntry::Identity { before, first_run } => crate::profile::restore_as(conn, before, *first_run),
         UndoEntry::SettingsAdded { uuid, toggles, values } => crate::backup::remove_settings(conn, uuid, toggles, values),
         UndoEntry::Dismissals { uuid, fills, checks } => crate::backup::remove_dismissals(conn, uuid, fills, checks),
         UndoEntry::IgnoredProcesses { keys } => crate::backup::remove_ignored(conn, keys),
@@ -204,9 +204,9 @@ fn apply_ref(conn: &mut Connection, entry: &UndoEntry) -> Result<()> {
         UndoEntry::Unmatched(reverse) => crate::pending_matches::revert(conn, (**reverse).clone()),
         UndoEntry::GameIdentity { before, after } => crate::library_identity::restore(conn, before, after),
         UndoEntry::Cover { art_dir, key, before } => Ok(crate::change_cover::restore_custom(art_dir, key, before)?),
-        UndoEntry::Avatar { data_dir, before } => {
+        UndoEntry::Avatar { data_dir, before, first_run } => {
             crate::avatar::restore(data_dir, before)?;
-            crate::avatar::record(conn, data_dir)
+            crate::avatar::record_as(conn, data_dir, *first_run)
         }
         UndoEntry::LaunchConfig { appid, before } => crate::launch_setup::restore(conn, appid, before.as_ref()),
         UndoEntry::LauncherPref { launcher, enabled, folder } => crate::launcher_places::restore(conn, launcher, *enabled, folder.clone()),

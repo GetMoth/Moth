@@ -316,22 +316,23 @@ pub fn game_in_use(conn: &Connection, appid: &str) -> bool {
 
 #[tauri::command]
 pub async fn start_fresh(app: tauri::AppHandle, appid: String) -> IpcResult<FreshStart> {
-    crate::writer::run(&app, "start_fresh", move |app| start_fresh_now(app.clone(), appid)).await
+    let lang = crate::steam_login_window::app_lang(&app);
+    crate::writer::run(&app, "start_fresh", move |app| start_fresh_now(app.clone(), appid)).await.map_err(|e| e.translated(lang))
 }
 
 pub fn start_fresh_now(app: AppHandle, appid: String) -> Result<FreshStart, String> {
     let state = app.state::<AppState>();
     crate::commands::ensure_game_known(&state.open()?, &appid)?;
     if game_in_use(&state.open()?, &appid) {
-        return Err("This game is running. Close it first, then start fresh.".into());
+        return Err(moth_core::i18n::i18n_key("This game is running. Close it first, then start fresh.").into());
     }
     let stamp = chrono::Local::now().format("%Y-%m-%d").to_string();
     match move_aside(&state.data_dir, &appid, &stamp)? {
         Some((prefix, aside)) => {
             let undo = app.state::<UndoStore>().push(UndoEntry::Prefix { prefix, aside });
-            Ok(FreshStart { toast: "Moth set this game's Proton files aside and starts it with new ones.".into(), undo: Some(undo) })
+            Ok(FreshStart { toast: moth_core::i18n::tr(crate::steam_login_window::app_lang(&app), "Moth set this game's Proton files aside and starts it with new ones."), undo: Some(undo) })
         }
-        None => Ok(FreshStart { toast: "This game has no Proton files yet; it starts fresh anyway.".into(), undo: None }),
+        None => Ok(FreshStart { toast: moth_core::i18n::tr(crate::steam_login_window::app_lang(&app), "This game has no Proton files yet; it starts fresh anyway."), undo: None }),
     }
 }
 

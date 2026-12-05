@@ -3,6 +3,7 @@
 
 use serde::{Deserialize, Serialize};
 
+use crate::i18n::{tr, tr_plural, tr_plural_with, Lang};
 use crate::year_view::{Batch, Decision};
 
 #[derive(Debug, Clone, Serialize)]
@@ -44,26 +45,26 @@ pub fn batch_id(b: &Batch) -> String {
     format!("{}|{}", b.store, b.at)
 }
 
-pub fn view(batches: &[Batch]) -> ArrivalsView {
-    ArrivalsView { prompts: batches.iter().map(prompt).collect() }
+pub fn view(lang: Lang, batches: &[Batch]) -> ArrivalsView {
+    ArrivalsView { prompts: batches.iter().map(|b| prompt(lang, b)).collect() }
 }
 
-fn prompt(b: &Batch) -> ArrivalPrompt {
+fn prompt(lang: Lang, b: &Batch) -> ArrivalPrompt {
     ArrivalPrompt {
         id: batch_id(b),
-        title: format!("{} games arrived from {}", b.appids.len(), b.store),
-        body: "Did you buy them now, or did you have them before? Buying them now counts them in this year's new games; having them before keeps them out.".to_string(),
-        bought_label: "Bought now".to_string(),
-        before_label: "Had them before".to_string(),
-        later_label: "Decide later".to_string(),
+        title: tr_plural_with(lang, b.appids.len() as i64, "{} game arrived from {}", "{} games arrived from {}", &[b.store]),
+        body: tr(lang, "Did you buy them now, or did you have them before? Buying them now counts them in this year's new games; having them before keeps them out."),
+        bought_label: tr(lang, "Bought now"),
+        before_label: tr(lang, "Had them before"),
+        later_label: tr(lang, "Decide later"),
     }
 }
 
-pub fn answered_toast(verdict: ArrivalVerdict, count: usize) -> String {
-    let games = if count == 1 { "1 game".to_string() } else { format!("{count} games") };
+pub fn answered_toast(lang: Lang, verdict: ArrivalVerdict, count: usize) -> String {
+    let n = count as i64;
     match verdict {
-        ArrivalVerdict::Bought => format!("Counted {games} as bought now."),
-        ArrivalVerdict::Before => format!("Counted {games} as owned before."),
+        ArrivalVerdict::Bought => tr_plural(lang, n, "Counted 1 game as bought now.", "Counted {} games as bought now."),
+        ArrivalVerdict::Before => tr_plural(lang, n, "Counted 1 game as owned before.", "Counted {} games as owned before."),
     }
 }
 
@@ -78,21 +79,25 @@ mod tests {
 
     #[test]
     fn the_prompt_names_the_count_and_the_store() {
-        let v = view(&[batch(3)]);
+        let v = view(Lang::English, &[batch(3)]);
         assert_eq!(v.prompts[0].title, "3 games arrived from Epic");
+        assert_eq!(view(Lang::English, &[batch(1)]).prompts[0].title, "1 game arrived from Epic");
+        let de = view(Lang::German, &[batch(3)]);
+        assert_eq!((de.prompts[0].title.as_str(), de.prompts[0].bought_label.as_str()), ("3 Spiele sind von Epic gekommen", "Jetzt gekauft"));
         assert_eq!(v.prompts[0].id, "Epic|2026-09-01");
     }
 
     #[test]
     fn toasts_say_what_was_counted() {
-        assert_eq!(answered_toast(ArrivalVerdict::Bought, 3), "Counted 3 games as bought now.");
-        assert_eq!(answered_toast(ArrivalVerdict::Before, 1), "Counted 1 game as owned before.");
+        assert_eq!(answered_toast(Lang::English, ArrivalVerdict::Bought, 3), "Counted 3 games as bought now.");
+        assert_eq!(answered_toast(Lang::English, ArrivalVerdict::Before, 1), "Counted 1 game as owned before.");
+        assert_eq!(answered_toast(Lang::German, ArrivalVerdict::Bought, 3), "3 Spiele als jetzt gekauft gezählt.");
     }
 
     #[test]
     fn write_arrivals_fixture() {
         let dir = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../app/src/api/fixtures/arrivals");
         std::fs::create_dir_all(&dir).unwrap();
-        std::fs::write(dir.join("view.json"), serde_json::to_string_pretty(&view(&[batch(3)])).unwrap() + "\n").unwrap();
+        std::fs::write(dir.join("view.json"), serde_json::to_string_pretty(&view(Lang::English, &[batch(3)])).unwrap() + "\n").unwrap();
     }
 }

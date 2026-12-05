@@ -480,8 +480,8 @@ pub fn finish(conn: &mut Connection, draft: &FirstRunDraft, undo: &UndoStore, da
     }
     let mut entries = vec![UndoEntry::Prefs { uuid: user.clone(), before: Box::new(before_prefs), after: Box::new(after_prefs) }];
     if let Some(b) = baseline {
-        entries.push(UndoEntry::Identity { before: Box::new(b.identity) });
-        entries.push(UndoEntry::Avatar { data_dir: data_dir.to_path_buf(), before: b.avatar });
+        entries.push(UndoEntry::Identity { before: Box::new(b.identity), first_run: true });
+        entries.push(UndoEntry::Avatar { data_dir: data_dir.to_path_buf(), before: b.avatar, first_run: true });
     }
     entries.push(UndoEntry::FirstRun { uuid: user, before: Some(first_run_state::Row { finished_at: None, ..before_row }) });
     Ok(Finished { toast: first_run::landing_toast(repo::language(conn)), undo: undo.push(UndoEntry::Many(entries)), start: args.start_first.then(|| args.picks[0].clone()) })

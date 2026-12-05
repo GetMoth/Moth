@@ -507,6 +507,67 @@ mod profile {
         }
     }
 
+    fn finish_and_undo(conn: &mut Connection, dir: &Path, draft: &crate::onboarding::FirstRunDraft) {
+        let undo = UndoStore::default();
+        let done = crate::onboarding::finish(conn, draft, &undo, dir, &crate::onboarding::FinishArgs { picks: &[], start_first: false, hours_per_week: 8, week_start: "monday" }).unwrap();
+        crate::undo::apply(conn, undo.take(&done.undo).unwrap()).unwrap();
+    }
+
+    fn chosen(conn: &Connection, field: &str) -> bool {
+        crate::set_events::chosen_value_holds(conn, &moth_core::events::sets::pref_key("profile", &[field.to_string()])).unwrap()
+    }
+
+    #[test]
+    fn undoing_a_finished_setup_never_wipes_the_name_and_picture_chosen_on_the_device_paired_next() {
+        let (dir_a, dir_b, share) = (folder("profile-undo-a"), folder("profile-undo-b"), folder("profile-undo-share"));
+        let a = device(&dir_a);
+        rename(&a, "Mira");
+        let original = picture(51);
+        set_picture(&a, &dir_a, &original);
+        round(&[&a], &share, &key(9));
+        let mut b = device(&dir_b);
+        let draft = crate::onboarding::FirstRunDraft::default();
+        crate::onboarding::set_step(&mut b, &draft, &dir_b, 8, None, None).unwrap();
+        first_run_profile(&b, &dir_b, "Owl", &picture(52));
+        finish_and_undo(&mut b, &dir_b, &draft);
+        assert_eq!(name(&b), None, "Undo puts back the empty profile");
+        assert!(crate::avatar::current(&dir_b).is_none());
+        assert!(!chosen(&b, "name") && !chosen(&b, "avatar"), "what Undo put back is a seed, not a newer chosen value");
+        round(&[&b, &a], &share, &key(9));
+        round(&[&b, &a], &share, &key(9));
+        assert_eq!((name(&a).as_deref(), name(&b).as_deref()), (Some("Mira"), Some("Mira")));
+        assert_eq!(crate::avatar::current(&dir_a).unwrap(), original, "the paired device keeps its picture");
+        assert!(crate::avatar::current(&dir_b).is_some(), "and its picture reaches the device that undid its setup");
+        for d in [dir_a, dir_b, share] {
+            let _ = std::fs::remove_dir_all(d);
+        }
+    }
+
+    #[test]
+    fn undoing_a_finished_setup_puts_a_chosen_name_and_picture_back_as_edits() {
+        let (dir_a, dir_b, share) = (folder("profile-undo-chosen-a"), folder("profile-undo-chosen-b"), folder("profile-undo-chosen-share"));
+        let a = device(&dir_a);
+        rename(&a, "Older");
+        let mut b = device(&dir_b);
+        rename(&b, "Nora");
+        let chosen_picture = picture(61);
+        set_picture(&b, &dir_b, &chosen_picture);
+        let draft = crate::onboarding::FirstRunDraft::default();
+        crate::onboarding::set_step(&mut b, &draft, &dir_b, 8, None, None).unwrap();
+        first_run_profile(&b, &dir_b, "Owl", &picture(62));
+        assert!(chosen(&b, "name"), "changing a chosen name on the step is an edit");
+        finish_and_undo(&mut b, &dir_b, &draft);
+        assert_eq!(name(&b).as_deref(), Some("Nora"));
+        assert_eq!(crate::avatar::current(&dir_b).unwrap(), chosen_picture);
+        assert!(chosen(&b, "name") && chosen(&b, "avatar"), "a value somebody chose comes back as a chosen edit");
+        round(&[&b, &a], &share, &key(10));
+        round(&[&b, &a], &share, &key(10));
+        assert_eq!((name(&a).as_deref(), name(&b).as_deref()), (Some("Nora"), Some("Nora")), "the restored name is the newer edit");
+        for d in [dir_a, dir_b, share] {
+            let _ = std::fs::remove_dir_all(d);
+        }
+    }
+
     #[test]
     fn a_settings_edit_after_first_run_is_an_ordinary_edit_and_the_newer_one_wins() {
         let (dir_a, dir_b, share) = (folder("profile-seed-edit-a"), folder("profile-seed-edit-b"), folder("profile-seed-edit-share"));

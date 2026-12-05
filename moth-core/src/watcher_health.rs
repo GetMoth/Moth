@@ -127,7 +127,7 @@ pub fn detecting(lang: Lang, h: &WatcherHealth, switch_on: bool) -> Detecting {
 
 /// The tray tooltip line while the watcher is down.
 pub fn tray_line(h: &WatcherHealth) -> Option<String> {
-    h.failed().then(|| "Recording isn't running".to_string())
+    h.failed().then(|| crate::i18n::i18n_key("Recording isn't running").to_string())
 }
 
 #[cfg(test)]

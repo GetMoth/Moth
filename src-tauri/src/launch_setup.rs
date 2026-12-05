@@ -121,8 +121,8 @@ fn executable(_meta: &std::fs::Metadata) -> bool {
 
 fn view_for(conn: &Connection, appid: &str) -> Result<LaunchSetupView, String> {
     if let Some((line, choices, chosen)) = crate::emulators::describe(conn, appid)? {
-        let system = moth_core::emulation::system_of(appid).map_or("emulated", |s| s.name());
-        return Ok(launch_setup::emulated_view(line, choices, chosen, system));
+        let system = moth_core::emulation::system_of(appid).map(|s| s.name());
+        return Ok(launch_setup::emulated_view(repo::language(conn), line, choices, chosen, system));
     }
     let via = repo::installed_via(conn, appid).map_err(|e| e.to_string())?;
     let install = launcher::facts(conn, appid).map_err(|e| e.to_string())?;

@@ -28,10 +28,13 @@ const MAX_STORED_BYTES: u64 = 2 * 1024 * 1024;
 
 pub const NOT_A_PICTURE: &str = "That file isn't a PNG, JPEG or WebP picture.";
 pub const TOO_LARGE: &str = "Picture is too large. Use one under 8 MB.";
-pub const TOO_SMALL: &str = "That picture is too small. Pick one at least 32 pixels wide and tall.";
-pub const TOO_BIG_SIDES: &str = "That picture is too large. Pick one under 8000 pixels wide and tall.";
-pub const WEBP_UNSUPPORTED: &str = "WebP pictures can't be used for a profile picture yet. Pick a PNG or JPEG.";
-const COULD_NOT_SAVE: &str = "Couldn't save the picture.";
+pub const TOO_SMALL: &str = moth_core::i18n::i18n_key("That picture is too small. Pick one at least 32 pixels wide and tall.");
+pub const TOO_BIG_SIDES: &str = moth_core::i18n::i18n_key("That picture is too large. Pick one under 8000 pixels wide and tall.");
+pub const WEBP_UNSUPPORTED: &str = moth_core::i18n::i18n_key("WebP pictures can't be used for a profile picture yet. Pick a PNG or JPEG.");
+const COULD_NOT_SAVE: &str = moth_core::i18n::i18n_key("Couldn't save the picture.");
+const PICTURE_CHANGED: &str = moth_core::i18n::i18n_key("Profile picture changed.");
+const PICTURE_REMOVED: &str = moth_core::i18n::i18n_key("Profile picture removed.");
+const NOTHING_TO_REMOVE: &str = moth_core::i18n::i18n_key("There is no profile picture to remove.");
 
 pub fn path(data_dir: &Path) -> PathBuf {
     data_dir.join(FILE)
@@ -248,7 +251,7 @@ pub fn serve(data_dir: &Path, request: &tauri::http::Request<Vec<u8>>) -> tauri:
 }
 
 fn changed(app: &AppHandle, state: &AppState, undo: &UndoStore, before: Option<Vec<u8>>, toast: &str, first_run: bool) -> Result<SettingsChange, String> {
-    changed_with(&state.data_dir, undo, before, toast, || {
+    changed_with(&state.data_dir, undo, before, toast, first_run, || {
         let conn = state.open()?;
         let permission = crate::notify_permission::current(app, &conn).map_err(|e| e.to_string())?;
         let view = settings::build_view(&conn, &state.data_dir, &state.repo_root, permission).map_err(|e| e.to_string())?;
@@ -260,8 +263,8 @@ fn changed(app: &AppHandle, state: &AppState, undo: &UndoStore, before: Option<V
 /// The picture on disk has already changed from `before`. The undo entry holding `before` is made
 /// first; if the view cannot then be built, the entry is dropped and `before` goes back on disk, so
 /// a failure never leaves a lost picture with no way back.
-fn changed_with(data_dir: &Path, undo: &UndoStore, before: Option<Vec<u8>>, toast: &str, build: impl FnOnce() -> Result<moth_core::settings_view::SettingsView, String>) -> Result<SettingsChange, String> {
-    let token = undo.push(UndoEntry::Avatar { data_dir: data_dir.to_path_buf(), before: before.clone() });
+fn changed_with(data_dir: &Path, undo: &UndoStore, before: Option<Vec<u8>>, toast: &str, first_run: bool, build: impl FnOnce() -> Result<moth_core::settings_view::SettingsView, String>) -> Result<SettingsChange, String> {
+    let token = undo.push(UndoEntry::Avatar { data_dir: data_dir.to_path_buf(), before: before.clone(), first_run });
     match build() {
         Ok(view) => Ok(SettingsChange { view, toast: toast.to_string(), undo: Some(token) }),
         Err(e) => {
@@ -291,21 +294,23 @@ pub async fn choose_avatar(app: AppHandle, state: State<'_, AppState>, wiping: S
         wiping.check()?;
         let before = current(&state.data_dir);
         store(&state.data_dir, &png)?;
-        changed(app, &state, &tauri::Manager::state(app), before, "Profile picture changed.", first_run).map(Some)
+        changed(app, &state, &tauri::Manager::state(app), before, &moth_core::i18n::tr(lang, PICTURE_CHANGED), first_run).map(Some)
     })
     .await
+    .map_err(|e| e.translated(lang))
 }
 
 #[tauri::command]
 pub async fn clear_avatar(app: tauri::AppHandle, first_run: Option<bool>) -> IpcResult<SettingsChange> {
-    crate::writer::run(&app, "clear_avatar", move |app| clear_avatar_now(app.clone(), tauri::Manager::state(app), tauri::Manager::state(app), tauri::Manager::state(app), first_run.unwrap_or(false))).await
+    let lang = crate::change_cover::lang_of(&tauri::Manager::state(&app));
+    crate::writer::run(&app, "clear_avatar", move |app| clear_avatar_now(app.clone(), tauri::Manager::state(app), tauri::Manager::state(app), tauri::Manager::state(app), first_run.unwrap_or(false))).await.map_err(|e| e.translated(lang))
 }
 
 pub fn clear_avatar_now(app: AppHandle, state: State<AppState>, undo: State<UndoStore>, wiping: State<Wiping>, first_run: bool) -> Result<SettingsChange, String> {
     wiping.check()?;
-    let before = current(&state.data_dir).ok_or("There is no profile picture to remove.")?;
+    let before = current(&state.data_dir).ok_or(NOTHING_TO_REMOVE)?;
     remove(&state.data_dir);
-    changed(&app, &state, &undo, Some(before), "Profile picture removed.", first_run)
+    changed(&app, &state, &undo, Some(before), &moth_core::i18n::tr(crate::change_cover::lang_of(&state), PICTURE_REMOVED), first_run)
 }
 
 #[cfg(test)]
