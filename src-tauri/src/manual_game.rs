@@ -6,6 +6,7 @@
 use crate::ipc::IpcResult;
 use std::path::{Path, PathBuf};
 
+use moth_core::i18n::{tr, tr_with, Lang};
 use moth_core::installed::{copy, programs};
 use serde::Serialize;
 use tauri::{AppHandle, Manager, State};
@@ -38,20 +39,20 @@ pub struct PickedLocation {
 
 /// A chosen location made safe to keep: it exists, is the right kind, is absolute and not a system
 /// folder or shell. The stored path is the resolved one with any Windows `\\?\` prefix dropped.
-pub fn check_location(chosen: &Path, kind: LocationKind, home: Option<&str>) -> Result<Pick, String> {
+pub fn check_location(lang: Lang, chosen: &Path, kind: LocationKind, home: Option<&str>) -> Result<Pick, String> {
     match kind {
         LocationKind::Folder => {
-            let path = installed_scan::check_folder(chosen, home).map_err(|p| p.message().to_string())?;
+            let path = installed_scan::check_folder(chosen, home).map_err(|p| p.message_in(lang))?;
             Ok(Pick { path: PathBuf::from(path), program: false })
         }
-        LocationKind::Program => check_program(chosen),
+        LocationKind::Program => check_program(lang, chosen),
     }
 }
 
-fn check_program(chosen: &Path) -> Result<Pick, String> {
-    let resolved = std::fs::canonicalize(chosen).ok().filter(|p| p.is_file()).ok_or_else(|| copy::program_problem("program"))?;
+fn check_program(lang: Lang, chosen: &Path) -> Result<Pick, String> {
+    let resolved = std::fs::canonicalize(chosen).ok().filter(|p| p.is_file()).ok_or_else(|| copy::program_problem(lang, true))?;
     let shown = installed_scan::strip_verbatim(&resolved.to_string_lossy());
-    programs::check_program_text(&shown).map_err(|p| p.message().to_string())?;
+    programs::check_program_text(&shown).map_err(|p| p.message_in(lang))?;
     Ok(Pick { path: PathBuf::from(shown), program: true })
 }
 
@@ -72,7 +73,7 @@ pub async fn pick_game_location(app: AppHandle, kind: LocationKind) -> IpcResult
         LocationKind::Program => app.dialog().file().blocking_pick_file(),
     };
     let Some(picked) = picked else { return Ok(None) };
-    let pick = check_location(&picked.into_path().map_err(|e| e.to_string())?, kind, home().as_deref())?;
+    let pick = check_location(crate::steam_login_window::app_lang(&app), &picked.into_path().map_err(|e| e.to_string())?, kind, home().as_deref())?;
     let label = label_of(&pick.path);
     let program = pick.program;
     scanner.set_pick(Some(pick));
@@ -94,7 +95,7 @@ pub fn register(conn: &rusqlite::Connection, name: &str, pick: Option<&Pick>, no
     crate::commands::refuse_merged_alias(conn, name)?;
     let appid = crate::commands::resolve_or_create_appid(conn, name, None)?;
     if before.contains_key(&appid) && !on_wishlist(conn, &appid)? {
-        return Err(format!("{name} is already in your Library."));
+        return Err(tr_with(repo::language(conn), "{} is already in your Library.", &[name]));
     }
     if let Some(pick) = pick {
         let text = location_text(pick);
@@ -160,12 +161,13 @@ pub async fn library_add_manual_game(app: tauri::AppHandle, name: String, use_lo
 
 pub fn library_add_manual_game_now(state: State<AppState>, undo: State<UndoStore>, scanner: State<InstalledScanner>, wiping: State<Wiping>, name: String, use_location: bool) -> Change {
     wiping.check()?;
-    let name = copy::manual_name(&name)?;
-    let pick = if use_location { Some(scanner.take_pick().ok_or("Choose the folder or program again.")?) } else { None };
+    let lang = crate::change_cover::lang_of(&state);
+    let name = copy::manual_name(lang, &name)?;
+    let pick = if use_location { Some(scanner.take_pick().ok_or_else(|| tr(lang, "Choose the folder or program again."))?) } else { None };
     let added = (|| {
         let (mut conn, w) = load(&state)?;
         if w.cards.iter().any(|c| c.ownership != "wishlist" && c.name.to_lowercase() == name.to_lowercase()) {
-            return Err(format!("{name} is already in your Library."));
+            return Err(tr_with(lang, "{} is already in your Library.", &[&name]));
         }
         let now = chrono::Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Secs, true);
         let (appid, entry) = add_game(&mut conn, &name, pick.as_ref(), &now)?;
@@ -180,7 +182,7 @@ pub fn library_add_manual_game_now(state: State<AppState>, undo: State<UndoStore
             return Err(e);
         }
     };
-    respond(&state, &mut conn, &undo, entry, Some(&appid), copy::manual_added(&name, pick.is_some()))
+    respond(&state, &mut conn, &undo, entry, Some(&appid), copy::manual_added(lang, &name, pick.is_some()))
 }
 
 

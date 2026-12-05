@@ -55,6 +55,24 @@
   "where": "src-tauri/src/report_gather.rs:152"
  },
  {
+  "key": "1 found",
+  "plural_of": "{} found|other",
+  "placeholders": 1,
+  "where": "moth-core/src/installed/copy.rs:107"
+ },
+ {
+  "key": "1 install found, but it isn't in your Library yet.",
+  "plural_of": "{} installs found, but none are in your Library yet.|other",
+  "placeholders": 1,
+  "where": "moth-core/src/installed/copy.rs:38"
+ },
+ {
+  "key": "1 installed game found.",
+  "plural_of": "{} installed games found.|other",
+  "placeholders": 1,
+  "where": "moth-core/src/installed/copy.rs:40"
+ },
+ {
   "key": "1 session in the backup had another length than here; kept as it was, as you asked.",
   "plural_of": "{} sessions in the backup had another length than here; kept as they were, as you asked.|other",
   "placeholders": 1,
@@ -374,6 +392,11 @@
   "where": "moth-core/src/unmatched.rs:176"
  },
  {
+  "key": "Add folder…",
+  "placeholders": 0,
+  "where": "moth-core/src/installed/copy.rs:122"
+ },
+ {
   "key": "Add it",
   "placeholders": 0,
   "where": "moth-core/src/choices.rs:121"
@@ -443,6 +466,11 @@
   "key": "Added {} to the queue.",
   "placeholders": 1,
   "where": "moth-core/src/toasts.rs:167"
+ },
+ {
+  "key": "Added {} to your game folders.",
+  "placeholders": 1,
+  "where": "moth-core/src/installed/copy.rs:128"
  },
  {
   "key": "Added {} to {}.",
@@ -1044,6 +1072,21 @@
   "where": "moth-core/src/save_backup.rs:511"
  },
  {
+  "key": "Choose a folder from the folder dialog; Moth needs its full location.",
+  "placeholders": 0,
+  "where": "moth-core/src/installed/folders.rs:28"
+ },
+ {
+  "key": "Choose an existing folder on this computer.",
+  "placeholders": 0,
+  "where": "moth-core/src/installed/copy.rs:160"
+ },
+ {
+  "key": "Choose an existing program on this computer.",
+  "placeholders": 0,
+  "where": "moth-core/src/installed/copy.rs:160"
+ },
+ {
   "key": "Choose folder",
   "placeholders": 0,
   "where": "moth-core/src/error_catalog.rs:38"
@@ -1057,6 +1100,11 @@
   "key": "Choose from search",
   "placeholders": 0,
   "where": "moth-core/src/cover_view.rs:47"
+ },
+ {
+  "key": "Choose its folder…",
+  "placeholders": 0,
+  "where": "moth-core/src/installed/launchers.rs:141"
  },
  {
   "key": "Choose its program so Moth can start it.",
@@ -1079,6 +1127,11 @@
   "where": "moth-core/src/sync_status.rs:415"
  },
  {
+  "key": "Choose the folder or program again.",
+  "placeholders": 0,
+  "where": "src-tauri/src/manual_game.rs:166"
+ },
+ {
   "key": "Choose the game's program again.",
   "placeholders": 0,
   "where": "moth-core/src/start_failure.rs:115"
@@ -1087,6 +1140,11 @@
   "key": "Choose the game's program first.",
   "placeholders": 0,
   "where": "src-tauri/src/launch_setup.rs:233"
+ },
+ {
+  "key": "Choose the game's program, not a folder.",
+  "placeholders": 0,
+  "where": "moth-core/src/installed/folders.rs:41"
  },
  {
   "key": "Christmas",
@@ -2061,6 +2119,11 @@
   "where": "src-tauri/src/emulators.rs:420"
  },
  {
+  "key": "Folders with one folder per game. Moth matches the names and records them when they run.",
+  "placeholders": 0,
+  "where": "moth-core/src/installed/copy.rs:120"
+ },
+ {
   "key": "Followed the launcher's folder for {}, as you chose.",
   "placeholders": 1,
   "where": "moth-core/src/choice_words.rs:217"
@@ -2091,6 +2154,11 @@
   "where": "moth-core/src/sync_status.rs:346"
  },
  {
+  "key": "Forget this folder",
+  "placeholders": 0,
+  "where": "moth-core/src/installed/launchers.rs:143"
+ },
+ {
   "key": "Forget {}?",
   "placeholders": 1,
   "where": "moth-core/src/sync_status.rs:347"
@@ -2099,6 +2167,22 @@
   "key": "Found",
   "placeholders": 0,
   "where": "moth-core/src/proton.rs:330"
+ },
+ {
+  "key": "Found (Flatpak) · {}",
+  "placeholders": 1,
+  "where": "moth-core/src/installed/launchers.rs:126"
+ },
+ {
+  "key": "Found in 1 place · {2}",
+  "plural_of": "Found in {1} places · {2}|other",
+  "placeholders": 0,
+  "where": "moth-core/src/installed/launchers.rs:128"
+ },
+ {
+  "key": "Found in {1} places · {2}|other",
+  "placeholders": 0,
+  "where": "moth-core/src/installed/launchers.rs:128"
  },
  {
   "key": "Found in {}",
@@ -2128,7 +2212,7 @@
  {
   "key": "Found · {}",
   "placeholders": 1,
-  "where": "moth-core/src/proton.rs:332"
+  "where": "moth-core/src/installed/launchers.rs:127"
  },
  {
   "key": "Free a few GB where Moth keeps its data. Proton files need room.",
@@ -2226,6 +2310,11 @@
   "where": "moth-core/src/hltb_problem.rs:103"
  },
  {
+  "key": "Game names can be up to {} characters.",
+  "placeholders": 1,
+  "where": "moth-core/src/installed/copy.rs:146"
+ },
+ {
   "key": "Game on this phone",
   "placeholders": 0,
   "where": "moth-core/src/phone_glance.rs:132"
@@ -2259,6 +2348,11 @@
   "key": "Games set aside",
   "placeholders": 0,
   "where": "moth-core/src/settings_view/groups.rs:328"
+ },
+ {
+  "key": "Games they installed start through them. Nothing to sign in to.",
+  "placeholders": 0,
+  "where": "moth-core/src/installed/launchers.rs:160"
  },
  {
   "key": "Get a key at",
@@ -2677,6 +2771,11 @@
   "key": "Installed first",
   "placeholders": 0,
   "where": "moth-core/src/library_view.rs:678"
+ },
+ {
+  "key": "Installed games",
+  "placeholders": 0,
+  "where": "moth-core/src/installed/copy.rs:113"
  },
  {
   "key": "Installed {}.",
@@ -3603,6 +3702,11 @@
   "where": "moth-core/src/settings_view/data.rs:122"
  },
  {
+  "key": "Moth can't read that folder.",
+  "placeholders": 0,
+  "where": "moth-core/src/installed/folders.rs:35"
+ },
+ {
   "key": "Moth can't read your saved sign-ins.",
   "placeholders": 0,
   "where": "moth-core/src/error_catalog.rs:164"
@@ -3661,6 +3765,11 @@
   "key": "Moth couldn't finish this. Try again.",
   "placeholders": 0,
   "where": "moth-core/src/ipc_error.rs:52"
+ },
+ {
+  "key": "Moth couldn't look for installed games just now.",
+  "placeholders": 0,
+  "where": "src-tauri/src/installed_run.rs:173"
  },
  {
   "key": "Moth couldn't open a connection. Try again.",
@@ -3748,6 +3857,11 @@
   "where": "moth-core/src/first_run/copy.rs:113"
  },
  {
+  "key": "Moth is already looking for installed games.",
+  "placeholders": 0,
+  "where": "moth-core/src/installed/copy.rs:55"
+ },
+ {
   "key": "Moth is already looking for updates or downloading one.",
   "placeholders": 0,
   "where": "src-tauri/src/updates.rs:418"
@@ -3756,6 +3870,21 @@
   "key": "Moth is busy with something else. Try again in a moment.",
   "placeholders": 0,
   "where": "moth-core/src/self_check.rs:523"
+ },
+ {
+  "key": "Moth is closing, so this was not saved.",
+  "placeholders": 0,
+  "where": "moth-core/src/installed/folders.rs:41"
+ },
+ {
+  "key": "Moth is deleting its data, so the scan was stopped.",
+  "placeholders": 0,
+  "where": "moth-core/src/installed/copy.rs:56"
+ },
+ {
+  "key": "Moth is deleting its data, so this was stopped.",
+  "placeholders": 0,
+  "where": "moth-core/src/installed/folders.rs:41"
  },
  {
   "key": "Moth is exempt",
@@ -3779,9 +3908,19 @@
   "where": "moth-core/src/settings_view/groups.rs:248"
  },
  {
+  "key": "Moth is restoring a backup, so this was not saved. Try again in a moment.",
+  "placeholders": 0,
+  "where": "moth-core/src/installed/folders.rs:41"
+ },
+ {
   "key": "Moth learns your pace after a few sessions. Start here.",
   "placeholders": 0,
   "where": "moth-core/src/first_run/reveal.rs:289"
+ },
+ {
+  "key": "Moth leaves {}'s games alone. Their sessions stay.",
+  "placeholders": 1,
+  "where": "moth-core/src/installed/launchers.rs:171"
  },
  {
   "key": "Moth left these alone because they aren't Moth's:",
@@ -3792,6 +3931,11 @@
   "key": "Moth looks for Ludusavi by itself again.",
   "placeholders": 0,
   "where": "src-tauri/src/save_backups.rs:418"
+ },
+ {
+  "key": "Moth looks for {} in the usual places only.",
+  "placeholders": 1,
+  "where": "moth-core/src/installed/launchers.rs:179"
  },
  {
   "key": "Moth lost track of a {2} session that began {3}, and the store reported no extra hours for it in 1 day. Moth stopped waiting. You can add the time by hand.",
@@ -3865,6 +4009,11 @@
   "where": "moth-core/src/connect_copy.rs:17"
  },
  {
+  "key": "Moth reads {} from {} too.",
+  "placeholders": 2,
+  "where": "moth-core/src/installed/launchers.rs:178"
+ },
+ {
   "key": "Moth recorded play on days where you placed this game's store hours, so the same time may be counted twice. Keeping both leaves your totals as they are.",
   "placeholders": 0,
   "where": "moth-core/src/choice_words.rs:79"
@@ -3904,6 +4053,11 @@
   "key": "Moth uses this Ludusavi now.",
   "placeholders": 0,
   "where": "src-tauri/src/save_backups.rs:411"
+ },
+ {
+  "key": "Moth uses {}'s games again.",
+  "placeholders": 1,
+  "where": "moth-core/src/installed/launchers.rs:169"
  },
  {
   "key": "Moth will keep an encrypted copy in {}",
@@ -4101,6 +4255,11 @@
   "where": "moth-core/src/emulation.rs:501"
  },
  {
+  "key": "No folders added.",
+  "placeholders": 0,
+  "where": "moth-core/src/installed/copy.rs:121"
+ },
+ {
   "key": "No folders yet.",
   "placeholders": 0,
   "where": "moth-core/src/emulation.rs:606"
@@ -4124,6 +4283,11 @@
   "key": "No input for this long ends the session.",
   "placeholders": 0,
   "where": "moth-core/src/settings_view/groups.rs:181"
+ },
+ {
+  "key": "No installed games found. Moth looked in Steam, Epic, GOG, itch.io, Xbox, Heroic, Lutris and your game folders.",
+  "placeholders": 0,
+  "where": "moth-core/src/installed/copy.rs:36"
  },
  {
   "key": "No key, no sign-in. Play time shows if your profile shares it.",
@@ -4253,7 +4417,12 @@
  {
   "key": "Not found",
   "placeholders": 0,
-  "where": "moth-core/src/sync_status.rs:436"
+  "where": "moth-core/src/installed/launchers.rs:125"
+ },
+ {
+  "key": "Not found on this computer. If one is installed somewhere else, choose its folder.",
+  "placeholders": 0,
+  "where": "moth-core/src/installed/launchers.rs:154"
  },
  {
   "key": "Not on Wi-Fi",
@@ -4737,6 +4906,11 @@
   "where": "moth-core/src/pairing/view.rs:136"
  },
  {
+  "key": "Other launchers",
+  "placeholders": 0,
+  "where": "moth-core/src/installed/launchers.rs:152"
+ },
+ {
   "key": "Other ways",
   "placeholders": 0,
   "where": "moth-core/src/steam_qr.rs:546"
@@ -5128,6 +5302,11 @@
   "where": "moth-core/src/settings_view/data.rs:207"
  },
  {
+  "key": "Puts games your launchers installed first. Moth never changes their files.",
+  "placeholders": 0,
+  "where": "moth-core/src/installed/copy.rs:114"
+ },
+ {
   "key": "Questions about store hours",
   "placeholders": 0,
   "where": "moth-core/src/settings_view/groups.rs:184"
@@ -5469,6 +5648,11 @@
   "where": "moth-core/src/toasts.rs:194"
  },
  {
+  "key": "Removed {} from your game folders.",
+  "placeholders": 1,
+  "where": "moth-core/src/installed/copy.rs:132"
+ },
+ {
   "key": "Removed {} from {}.",
   "placeholders": 2,
   "where": "moth-core/src/toasts.rs:163"
@@ -5714,6 +5898,11 @@
   "where": "moth-core/src/library_dialogs.rs:363"
  },
  {
+  "key": "Scan now",
+  "placeholders": 0,
+  "where": "moth-core/src/installed/copy.rs:117"
+ },
+ {
   "key": "Scan the code",
   "placeholders": 0,
   "where": "moth-core/src/pairing/view.rs:117"
@@ -5731,7 +5920,7 @@
  {
   "key": "Scanning…",
   "placeholders": 0,
-  "where": "moth-core/src/library_dialogs.rs:364"
+  "where": "moth-core/src/installed/copy.rs:118"
  },
  {
   "key": "Schema version",
@@ -6674,6 +6863,11 @@
   "where": "moth-core/src/art_image.rs:57"
  },
  {
+  "key": "That folder doesn't exist.",
+  "placeholders": 0,
+  "where": "moth-core/src/installed/folders.rs:33"
+ },
+ {
   "key": "That game has no release date ahead yet.",
   "placeholders": 0,
   "where": "src-tauri/src/commands/tonight.rs:317"
@@ -6682,6 +6876,21 @@
   "key": "That game isn't in your Library.",
   "placeholders": 0,
   "where": "src-tauri/src/notify_permission.rs:61"
+ },
+ {
+  "key": "That is a shell or system tool, not a game. Choose the game's own program, or its folder instead.",
+  "placeholders": 0,
+  "where": "moth-core/src/installed/folders.rs:41"
+ },
+ {
+  "key": "That is a system folder. Choose the folder your games are in instead.",
+  "placeholders": 0,
+  "where": "moth-core/src/installed/folders.rs:30"
+ },
+ {
+  "key": "That is not a folder.",
+  "placeholders": 0,
+  "where": "moth-core/src/installed/folders.rs:32"
  },
  {
   "key": "That is not a way to keep this answer.",
@@ -6694,9 +6903,24 @@
   "where": "src-tauri/src/choice_questions.rs:89"
  },
  {
+  "key": "That is your whole home folder. Choose the folder your games are in instead.",
+  "placeholders": 0,
+  "where": "moth-core/src/installed/folders.rs:31"
+ },
+ {
   "key": "That isn't EA's token. Copy the whole line EA's token page shows.",
   "placeholders": 0,
   "where": "moth-core/src/ea.rs:76"
+ },
+ {
+  "key": "That isn't a Heroic folder: Heroic's folder holds legendaryConfig, gog_store or sideload_apps.",
+  "placeholders": 0,
+  "where": "moth-core/src/installed/launchers.rs:61"
+ },
+ {
+  "key": "That isn't a Lutris folder: Lutris's folder holds its pga.db.",
+  "placeholders": 0,
+  "where": "moth-core/src/installed/launchers.rs:62"
  },
  {
   "key": "That isn't a valid date.",
@@ -6714,6 +6938,16 @@
   "where": "moth-core/src/cloud.rs:67"
  },
  {
+  "key": "That location contains \"..\", so Moth can't tell which folder it means.",
+  "placeholders": 0,
+  "where": "moth-core/src/installed/folders.rs:29"
+ },
+ {
+  "key": "That name needs some letters or numbers.",
+  "placeholders": 0,
+  "where": "moth-core/src/installed/copy.rs:149"
+ },
+ {
   "key": "That picture is too large. Pick one under 8000 pixels wide and tall.",
   "placeholders": 0,
   "where": "src-tauri/src/avatar.rs:32"
@@ -6729,9 +6963,24 @@
   "where": "src-tauri/src/save_backups.rs:408"
  },
  {
+  "key": "That program lives in a system folder. Choose the game's own program, or its folder instead.",
+  "placeholders": 0,
+  "where": "moth-core/src/installed/folders.rs:41"
+ },
+ {
   "key": "That program was already added or ignored.",
   "placeholders": 0,
   "where": "src-tauri/src/pending_matches.rs:27"
+ },
+ {
+  "key": "That program's name is too common (like game.exe or launcher.exe) for Moth to tell it from other programs. Choose the game's folder instead.",
+  "placeholders": 0,
+  "where": "moth-core/src/installed/folders.rs:41"
+ },
+ {
+  "key": "That program's name is too short for Moth to recognise reliably. Choose the game's folder instead.",
+  "placeholders": 0,
+  "where": "moth-core/src/installed/folders.rs:41"
  },
  {
   "key": "That question was already answered, or the hours changed.",
@@ -7473,6 +7722,11 @@
   "where": "moth-core/src/pairing/view.rs:113"
  },
  {
+  "key": "Type the game's name first.",
+  "placeholders": 0,
+  "where": "moth-core/src/installed/copy.rs:143"
+ },
+ {
   "key": "Type the step you are on. Every line Moth writes to its log is stamped with it until you clear it.",
   "placeholders": 0,
   "where": "moth-core/src/diag_log.rs:200"
@@ -7692,6 +7946,11 @@
   "key": "Use {}",
   "placeholders": 1,
   "where": "moth-core/src/first_run/sources.rs:305"
+ },
+ {
+  "key": "Use {}'s games",
+  "placeholders": 1,
+  "where": "moth-core/src/installed/launchers.rs:139"
  },
  {
   "key": "Used the backup's length for 1 session, as you asked.",
@@ -8057,6 +8316,11 @@
   "key": "You already have a view called {}. Pick another name.",
   "placeholders": 1,
   "where": "moth-core/src/saved_views.rs:156"
+ },
+ {
+  "key": "You can add up to 32 game folders.",
+  "placeholders": 0,
+  "where": "moth-core/src/installed/folders.rs:34"
  },
  {
   "key": "You can log phone play by hand, or turn this on later in You.",
@@ -8806,6 +9070,11 @@
   "where": "moth-core/src/self_check.rs:179"
  },
  {
+  "key": "none found yet",
+  "placeholders": 0,
+  "where": "moth-core/src/installed/copy.rs:107"
+ },
+ {
   "key": "none use the generated placeholder",
   "placeholders": 0,
   "where": "moth-core/src/cover_view.rs:129"
@@ -8966,6 +9235,44 @@
   "key": "reverted",
   "placeholders": 0,
   "where": "moth-core/src/game_card/details.rs:124"
+ },
+ {
+  "key": "scanned 1 day ago",
+  "plural_of": "scanned {} days ago|other",
+  "placeholders": 1,
+  "where": "moth-core/src/installed/copy.rs:102"
+ },
+ {
+  "key": "scanned 1 h ago",
+  "plural_of": "scanned {} h ago|other",
+  "placeholders": 1,
+  "where": "moth-core/src/installed/copy.rs:101"
+ },
+ {
+  "key": "scanned 1 min ago",
+  "plural_of": "scanned {} min ago|other",
+  "placeholders": 1,
+  "where": "moth-core/src/installed/copy.rs:100"
+ },
+ {
+  "key": "scanned just now",
+  "placeholders": 0,
+  "where": "moth-core/src/installed/copy.rs:99"
+ },
+ {
+  "key": "scanned {} days ago|other",
+  "placeholders": 1,
+  "where": "moth-core/src/installed/copy.rs:102"
+ },
+ {
+  "key": "scanned {} h ago|other",
+  "placeholders": 1,
+  "where": "moth-core/src/installed/copy.rs:101"
+ },
+ {
+  "key": "scanned {} min ago|other",
+  "placeholders": 1,
+  "where": "moth-core/src/installed/copy.rs:100"
  },
  {
   "key": "screen error",
@@ -9479,9 +9786,14 @@
   "where": "moth-core/src/toasts.rs:49"
  },
  {
+  "key": "{} added to your Library, and counted as installed.",
+  "placeholders": 1,
+  "where": "moth-core/src/installed/copy.rs:155"
+ },
+ {
   "key": "{} added to your Library.",
   "placeholders": 1,
-  "where": "moth-core/src/toasts.rs:179"
+  "where": "moth-core/src/installed/copy.rs:155"
  },
  {
   "key": "{} added to your wishlist.",
@@ -9976,14 +10288,29 @@
   "where": "moth-core/src/first_run/cases.rs:403"
  },
  {
+  "key": "{} installed games found.|other",
+  "placeholders": 1,
+  "where": "moth-core/src/installed/copy.rs:40"
+ },
+ {
   "key": "{} installed|other",
   "placeholders": 1,
   "where": "moth-core/src/first_run/cases.rs:276"
  },
  {
+  "key": "{} installs found, but none are in your Library yet.|other",
+  "placeholders": 1,
+  "where": "moth-core/src/installed/copy.rs:38"
+ },
+ {
   "key": "{} is already in your Library.",
   "placeholders": 1,
   "where": "moth-core/src/library_dialogs.rs:357"
+ },
+ {
+  "key": "{} is already one of your game folders.",
+  "placeholders": 1,
+  "where": "moth-core/src/installed/copy.rs:136"
  },
  {
   "key": "{} is already refreshing.",
@@ -10542,6 +10869,11 @@
   "key": "{} · held while sync is paused",
   "placeholders": 1,
   "where": "moth-core/src/sync_status.rs:357"
+ },
+ {
+  "key": "{} · not scanned yet",
+  "placeholders": 1,
+  "where": "moth-core/src/installed/copy.rs:110"
  },
  {
   "key": "{} · refreshed {}",

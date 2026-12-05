@@ -25,15 +25,20 @@ pub enum Problem {
 impl Problem {
     pub fn message(self) -> &'static str {
         match self {
-            Problem::NotAbsolute => "Choose a folder from the folder dialog; Moth needs its full location.",
-            Problem::Traversal => "That location contains \"..\", so Moth can't tell which folder it means.",
-            Problem::SystemFolder => "That is a system folder. Choose the folder your games are in instead.",
-            Problem::HomeFolder => "That is your whole home folder. Choose the folder your games are in instead.",
-            Problem::NotAFolder => "That is not a folder.",
-            Problem::Missing => "That folder doesn't exist.",
-            Problem::TooMany => "You can add up to 32 game folders.",
-            Problem::Unreadable => "Moth can't read that folder.",
+            Problem::NotAbsolute => crate::i18n::i18n_key("Choose a folder from the folder dialog; Moth needs its full location."),
+            Problem::Traversal => crate::i18n::i18n_key("That location contains \"..\", so Moth can't tell which folder it means."),
+            Problem::SystemFolder => crate::i18n::i18n_key("That is a system folder. Choose the folder your games are in instead."),
+            Problem::HomeFolder => crate::i18n::i18n_key("That is your whole home folder. Choose the folder your games are in instead."),
+            Problem::NotAFolder => crate::i18n::i18n_key("That is not a folder."),
+            Problem::Missing => crate::i18n::i18n_key("That folder doesn't exist."),
+            Problem::TooMany => crate::i18n::i18n_key("You can add up to 32 game folders."),
+            Problem::Unreadable => crate::i18n::i18n_key("Moth can't read that folder."),
         }
+    }
+
+    /// The message in `lang`; `message` stays the English key so an error can be classified first.
+    pub fn message_in(self, lang: crate::i18n::Lang) -> String {
+        crate::i18n::tr(lang, self.message())
     }
 }
 

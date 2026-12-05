@@ -142,7 +142,7 @@ fn text(p: &Path) -> String {
     crate::installed_scan::strip_verbatim(&p.to_string_lossy())
 }
 
-pub fn view_from(paths: &PathEnv, prefs: &LauncherPrefs, exclude: &[String]) -> LaunchersView {
+pub fn view_from(lang: moth_core::i18n::Lang, paths: &PathEnv, prefs: &LauncherPrefs, exclude: &[String]) -> LaunchersView {
     let found = discover(paths, prefs, exclude, true);
     let inputs: Vec<LauncherIn> = Launcher::ALL
         .into_iter()
@@ -153,7 +153,7 @@ pub fn view_from(paths: &PathEnv, prefs: &LauncherPrefs, exclude: &[String]) -> 
             chosen: prefs.get(launcher).folder.clone(),
         })
         .collect();
-    launchers::view(&inputs)
+    launchers::view(lang, &inputs)
 }
 
 fn exclude(state: &AppState) -> Vec<String> {
@@ -165,7 +165,7 @@ fn paths() -> PathEnv {
 }
 
 fn view(conn: &Connection, state: &AppState) -> Result<LaunchersView, String> {
-    Ok(view_from(&paths(), &load(conn).map_err(|e| e.to_string())?, &exclude(state)))
+    Ok(view_from(crate::repo::language(conn), &paths(), &load(conn).map_err(|e| e.to_string())?, &exclude(state)))
 }
 
 #[derive(Debug, Serialize)]
@@ -181,7 +181,7 @@ fn launcher_of(id: &str) -> Result<Launcher, String> {
 }
 
 /// Saves a launcher's new preference, keeps the old one for Undo and rescans.
-fn change(app: &AppHandle, launcher: Launcher, edit: impl FnOnce(&mut LauncherPref), toast: impl FnOnce(&LauncherPref) -> String) -> Result<LaunchersChange, String> {
+fn change(app: &AppHandle, launcher: Launcher, edit: impl FnOnce(&mut LauncherPref), toast: impl FnOnce(moth_core::i18n::Lang, &LauncherPref) -> String) -> Result<LaunchersChange, String> {
     let state = app.state::<AppState>();
     let conn = state.open()?;
     let before = load_one(&conn, launcher).map_err(|e| e.to_string())?;
@@ -190,7 +190,7 @@ fn change(app: &AppHandle, launcher: Launcher, edit: impl FnOnce(&mut LauncherPr
     save(&conn, launcher, &after).map_err(|e| e.to_string())?;
     let undo = app.state::<UndoStore>().push(UndoEntry::LauncherPref { launcher: launcher.id().into(), enabled: before.enabled, folder: before.folder });
     crate::installed_run::request(app, crate::installed_run::Trigger::Manual);
-    Ok(LaunchersChange { view: view(&conn, &state)?, toast: Some(toast(&after)), undo: Some(undo) })
+    Ok(LaunchersChange { view: view(&conn, &state)?, toast: Some(toast(crate::repo::language(&conn), &after)), undo: Some(undo) })
 }
 
 /// Undo: puts a launcher's switch and folder back.
@@ -207,16 +207,16 @@ pub fn get_launchers(state: State<AppState>) -> IpcResult<LaunchersView> {
 #[tauri::command(async)]
 pub fn set_launcher_use(app: AppHandle, id: String, on: bool) -> IpcResult<LaunchersChange> {
     let launcher = launcher_of(&id)?;
-    Ok(change(&app, launcher, |p| p.enabled = on, |p| launchers::use_toast(launcher, p.enabled))?)
+    Ok(change(&app, launcher, |p| p.enabled = on, |lang, p| launchers::use_toast(lang, launcher, p.enabled))?)
 }
 
 /// A chosen folder, resolved and checked like a game folder, that must hold this launcher's records.
-pub fn check_launcher_folder(launcher: Launcher, chosen: &Path) -> Result<String, String> {
+pub fn check_launcher_folder(lang: moth_core::i18n::Lang, launcher: Launcher, chosen: &Path) -> Result<String, String> {
     let home = std::env::var(if cfg!(windows) { "USERPROFILE" } else { "HOME" }).ok();
-    let resolved = crate::installed_scan::check_folder(chosen, home.as_deref()).map_err(|p| p.message().to_string())?;
+    let resolved = crate::installed_scan::check_folder(chosen, home.as_deref()).map_err(|p| p.message_in(lang))?;
     let children: Vec<String> = std::fs::read_dir(&resolved).map_err(|e| e.to_string())?.flatten().map(|e| e.file_name().to_string_lossy().into_owned()).collect();
     if !launchers::looks_like(launcher, &children) {
-        return Err(launchers::not_its_folder(launcher));
+        return Err(launchers::not_its_folder(lang, launcher));
     }
     Ok(resolved)
 }
@@ -229,8 +229,8 @@ pub async fn choose_launcher_folder(app: AppHandle, id: String) -> IpcResult<Lau
         let state = app.state::<AppState>();
         return Ok(LaunchersChange { view: view(&state.open()?, &state)?, toast: None, undo: None });
     };
-    let folder = check_launcher_folder(launcher, &picked.into_path().map_err(|e| e.to_string())?)?;
-    Ok(change(&app, launcher, |p| p.folder = Some(folder.clone()), |p| launchers::folder_toast(launcher, p.folder.as_deref()))?)
+    let folder = check_launcher_folder(crate::steam_login_window::app_lang(&app), launcher, &picked.into_path().map_err(|e| e.to_string())?)?;
+    Ok(change(&app, launcher, |p| p.folder = Some(folder.clone()), |lang, p| launchers::folder_toast(lang, launcher, p.folder.as_deref()))?)
 }
 
 #[tauri::command]
@@ -240,7 +240,7 @@ pub async fn forget_launcher_folder(app: tauri::AppHandle, id: String) -> IpcRes
 
 pub fn forget_launcher_folder_now(app: AppHandle, id: String) -> Result<LaunchersChange, String> {
     let launcher = launcher_of(&id)?;
-    change(&app, launcher, |p| p.folder = None, |_| launchers::folder_toast(launcher, None))
+    change(&app, launcher, |p| p.folder = None, |lang, _| launchers::folder_toast(lang, launcher, None))
 }
 
 #[cfg(test)]
@@ -277,7 +277,7 @@ mod tests {
         assert_eq!(ids, ["gog:1", "gog:2", "gog:3", "gog:4"]);
         let off = LauncherPrefs { heroic: LauncherPref { enabled: false, folder: None }, ..Default::default() };
         assert!(enabled_games(&paths, &off, &[]).is_empty(), "a switched-off launcher's games are left alone");
-        let view = view_from(&paths, &off, &[]);
+        let view = view_from(moth_core::i18n::Lang::English, &paths, &off, &[]);
         assert_eq!(view.rows[0].status, "Found in 3 places · 3 games", "the row still says what is there");
         assert!(!view.rows[0].on);
         std::fs::remove_dir_all(home).ok();
@@ -310,10 +310,10 @@ mod tests {
         let dir = temp("check");
         let lutris = dir.join("lutris");
         std::fs::create_dir_all(&lutris).unwrap();
-        assert!(check_launcher_folder(Launcher::Lutris, &lutris).unwrap_err().contains("pga.db"));
+        assert!(check_launcher_folder(moth_core::i18n::Lang::English, Launcher::Lutris, &lutris).unwrap_err().contains("pga.db"));
         std::fs::write(lutris.join("pga.db"), b"").unwrap();
-        assert!(check_launcher_folder(Launcher::Lutris, &lutris).is_ok());
-        assert!(check_launcher_folder(Launcher::Heroic, &lutris).is_err());
+        assert!(check_launcher_folder(moth_core::i18n::Lang::English, Launcher::Lutris, &lutris).is_ok());
+        assert!(check_launcher_folder(moth_core::i18n::Lang::English, Launcher::Heroic, &lutris).is_err());
         std::fs::remove_dir_all(dir).ok();
     }
 }

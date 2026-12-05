@@ -18,12 +18,17 @@ pub enum ProgramProblem {
 impl ProgramProblem {
     pub fn message(self) -> &'static str {
         match self {
-            ProgramProblem::Shell => "That is a shell or system tool, not a game. Choose the game's own program, or its folder instead.",
-            ProgramProblem::SystemProgram => "That program lives in a system folder. Choose the game's own program, or its folder instead.",
-            ProgramProblem::TooShort => "That program's name is too short for Moth to recognise reliably. Choose the game's folder instead.",
-            ProgramProblem::TooGeneric => "That program's name is too common (like game.exe or launcher.exe) for Moth to tell it from other programs. Choose the game's folder instead.",
-            ProgramProblem::NoName => "Choose the game's program, not a folder.",
+            ProgramProblem::Shell => crate::i18n::i18n_key("That is a shell or system tool, not a game. Choose the game's own program, or its folder instead."),
+            ProgramProblem::SystemProgram => crate::i18n::i18n_key("That program lives in a system folder. Choose the game's own program, or its folder instead."),
+            ProgramProblem::TooShort => crate::i18n::i18n_key("That program's name is too short for Moth to recognise reliably. Choose the game's folder instead."),
+            ProgramProblem::TooGeneric => crate::i18n::i18n_key("That program's name is too common (like game.exe or launcher.exe) for Moth to tell it from other programs. Choose the game's folder instead."),
+            ProgramProblem::NoName => crate::i18n::i18n_key("Choose the game's program, not a folder."),
         }
+    }
+
+    /// The message in `lang`; `message` stays the English key so an error can be classified first.
+    pub fn message_in(self, lang: crate::i18n::Lang) -> String {
+        crate::i18n::tr(lang, self.message())
     }
 }
 

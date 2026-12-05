@@ -98,7 +98,8 @@ fn now_text() -> String {
 
 /// One scan against `conn`: read the launchers, tie installs to games, record the result.
 pub fn run_scan(conn: &mut Connection, env: &Env, wiping: &Wiping) -> Result<(ScanSummary, store::Applied), String> {
-    let stopped = || (copy::refused_summary(ScanOutcome::Stopped), store::Applied::default());
+    let lang = crate::repo::language(conn);
+    let stopped = || (copy::refused_summary(lang, ScanOutcome::Stopped), store::Applied::default());
     if wiping.active() {
         return Ok(stopped());
     }
@@ -123,7 +124,7 @@ pub fn run_scan(conn: &mut Connection, env: &Env, wiping: &Wiping) -> Result<(Sc
     }
     let names: Vec<String> = matching.unmatched.iter().map(|f| f.name.clone()).collect();
     let took_ms = u32::try_from(started.elapsed().as_millis()).unwrap_or(u32::MAX);
-    let summary = copy::scan_summary(&ScanIn { found: u32::try_from(scan.found.len()).unwrap_or(u32::MAX), matched_by_source: &by_source, unmatched: &names, took_ms });
+    let summary = copy::scan_summary(lang, &ScanIn { found: u32::try_from(scan.found.len()).unwrap_or(u32::MAX), matched_by_source: &by_source, unmatched: &names, took_ms });
     Ok((summary, applied))
 }
 
@@ -136,9 +137,9 @@ fn build_env(conn: &Connection, state: &AppState) -> Result<Env, String> {
 }
 
 /// Opens the database (through `open`) only when no wipe is under way, then scans.
-fn scan_unless_wiping(wiping: &Wiping, open: impl FnOnce() -> Result<(Connection, Env), String>) -> Result<(ScanSummary, store::Applied), String> {
+fn scan_unless_wiping(lang: moth_core::i18n::Lang, wiping: &Wiping, open: impl FnOnce() -> Result<(Connection, Env), String>) -> Result<(ScanSummary, store::Applied), String> {
     if wiping.active() {
-        return Ok((copy::refused_summary(ScanOutcome::Stopped), store::Applied::default()));
+        return Ok((copy::refused_summary(lang, ScanOutcome::Stopped), store::Applied::default()));
     }
     let (mut conn, env) = open()?;
     run_scan(&mut conn, &env, wiping)
@@ -147,15 +148,16 @@ fn scan_unless_wiping(wiping: &Wiping, open: impl FnOnce() -> Result<(Connection
 /// Runs a scan if the gate allows, emits `installed-changed` when the list changed.
 pub fn execute(app: &AppHandle, trigger: Trigger) -> ScanSummary {
     let (Some(state), Some(scanner), Some(wiping)) = (app.try_state::<AppState>(), app.try_state::<InstalledScanner>(), app.try_state::<Wiping>()) else {
-        return copy::refused_summary(ScanOutcome::Stopped);
+        return copy::refused_summary(crate::steam_login_window::app_lang(app), ScanOutcome::Stopped);
     };
-    let Some(_guard) = scanner.begin(trigger, Instant::now()) else { return copy::refused_summary(ScanOutcome::AlreadyRunning) };
-    let result = scan_unless_wiping(&wiping, || {
+    let lang = crate::steam_login_window::app_lang(app);
+    let Some(_guard) = scanner.begin(trigger, Instant::now()) else { return copy::refused_summary(lang, ScanOutcome::AlreadyRunning) };
+    let result = scan_unless_wiping(lang, &wiping, || {
         let conn = state.open()?;
         let env = build_env(&conn, &state)?;
         Ok((conn, env))
     });
-    let (summary, announce) = scan_outcome(result, trigger);
+    let (summary, announce) = scan_outcome(lang, result, trigger);
     if announce {
         let _ = app.emit(crate::events::INSTALLED_CHANGED, ());
     }
@@ -163,12 +165,12 @@ pub fn execute(app: &AppHandle, trigger: Trigger) -> ScanSummary {
 }
 
 /// The summary to answer with and whether `installed-changed` goes out: a changed list always, a manual scan even when nothing changed.
-pub(crate) fn scan_outcome(result: Result<(ScanSummary, store::Applied), String>, trigger: Trigger) -> (ScanSummary, bool) {
+pub(crate) fn scan_outcome(lang: moth_core::i18n::Lang, result: Result<(ScanSummary, store::Applied), String>, trigger: Trigger) -> (ScanSummary, bool) {
     match result {
         Ok((summary, applied)) => (summary, applied.any() || trigger == Trigger::Manual),
         Err(e) => {
             log::warn!("installed scan failed: {e}");
-            (ScanSummary { line: "Moth couldn't look for installed games just now.".into(), ..copy::refused_summary(ScanOutcome::Stopped) }, false)
+            (ScanSummary { line: moth_core::i18n::tr(lang, "Moth couldn't look for installed games just now."), ..copy::refused_summary(lang, ScanOutcome::Stopped) }, false)
         }
     }
 }
@@ -222,7 +224,7 @@ fn view(conn: &Connection, scanner: &InstalledScanner) -> Result<InstalledView, 
     let rows = game_installs(conn).map_err(|e| e.to_string())?;
     let by_source = counts_by_source(&rows);
     let folders = store::list_folders(conn).map_err(|e| e.to_string())?;
-    Ok(copy::installed_view(&ViewIn { installed: u32::try_from(rows.len()).unwrap_or(u32::MAX), by_source: &by_source, minutes_since_scan: scanner.minutes_since_scan(Instant::now()), folders: &folders }))
+    Ok(copy::installed_view(crate::repo::language(conn), &ViewIn { installed: u32::try_from(rows.len()).unwrap_or(u32::MAX), by_source: &by_source, minutes_since_scan: scanner.minutes_since_scan(Instant::now()), folders: &folders }))
 }
 
 #[derive(Debug, Serialize)]
@@ -251,9 +253,9 @@ fn home() -> Option<String> {
 fn add_checked(conn: &Connection, chosen: &std::path::Path) -> Result<(String, bool), String> {
     let existing = store::list_folders(conn).map_err(|e| e.to_string())?;
     if existing.len() >= moth_core::installed::folders::MAX_FOLDERS {
-        return Err(moth_core::installed::folders::Problem::TooMany.message().to_string());
+        return Err(moth_core::installed::folders::Problem::TooMany.message_in(crate::repo::language(conn)));
     }
-    let path = installed_scan::check_folder(chosen, home().as_deref()).map_err(|p| p.message().to_string())?;
+    let path = installed_scan::check_folder(chosen, home().as_deref()).map_err(|p| p.message_in(crate::repo::language(conn)))?;
     let added = store::add_folder(conn, &path, &now_text()).map_err(|e| e.to_string())?;
     Ok((path, added))
 }
@@ -273,7 +275,8 @@ pub async fn add_game_folder(app: AppHandle) -> IpcResult<FolderChange> {
     if added {
         request(&app, Trigger::Manual);
     }
-    let toast = if added { copy::folder_added(&label) } else { copy::folder_known(&label) };
+    let lang = crate::repo::language(&conn);
+    let toast = if added { copy::folder_added(lang, &label) } else { copy::folder_known(lang, &label) };
     Ok(FolderChange { view: view(&conn, &scanner)?, toast: Some(toast) })
 }
 
@@ -289,7 +292,7 @@ pub fn remove_game_folder_now(app: AppHandle, state: State<AppState>, scanner: S
     if removed {
         request(&app, Trigger::Manual);
     }
-    let toast = removed.then(|| copy::folder_removed(&moth_core::installed::folders::label(&path)));
+    let toast = removed.then(|| copy::folder_removed(crate::repo::language(&conn), &moth_core::installed::folders::label(&path)));
     Ok(FolderChange { view: view(&conn, &scanner)?, toast })
 }
 

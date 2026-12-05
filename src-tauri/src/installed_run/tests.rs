@@ -129,13 +129,13 @@ fn during_a_wipe_the_database_is_not_even_opened() {
     let wiping = Wiping::default();
     wiping.begin();
     let opened = std::cell::Cell::new(false);
-    let result = scan_unless_wiping(&wiping, || {
+    let result = scan_unless_wiping(moth_core::i18n::Lang::English, &wiping, || {
         opened.set(true);
         Err("opened".into())
     });
     assert!(!opened.get() && result.is_ok());
     wiping.end();
-    assert_eq!(scan_unless_wiping(&wiping, || Err("opened".into())).unwrap_err(), "opened", "without a wipe it does try to open");
+    assert_eq!(scan_unless_wiping(moth_core::i18n::Lang::English, &wiping, || Err("opened".into())).unwrap_err(), "opened", "without a wipe it does try to open");
 }
 
 #[test]
@@ -184,12 +184,12 @@ fn adding_a_folder_stores_the_resolved_path_once_and_refuses_bad_ones() {
 
 #[test]
 fn a_scan_outcome_announces_changes_and_manual_scans_but_not_failures() {
-    let quiet = || Ok((copy::refused_summary(ScanOutcome::Stopped), store::Applied::default()));
-    let changed = || Ok((copy::refused_summary(ScanOutcome::Stopped), store::Applied { added: 1, removed: 0, changed: 0 }));
-    assert!(!scan_outcome(quiet(), Trigger::Timer).1, "nothing changed on a timer scan");
-    assert!(scan_outcome(quiet(), Trigger::Manual).1, "a manual scan always answers");
-    assert!(scan_outcome(changed(), Trigger::Startup).1);
-    let (summary, announce) = scan_outcome(Err("disk".into()), Trigger::Manual);
+    let quiet = || Ok((copy::refused_summary(moth_core::i18n::Lang::English, ScanOutcome::Stopped), store::Applied::default()));
+    let changed = || Ok((copy::refused_summary(moth_core::i18n::Lang::English, ScanOutcome::Stopped), store::Applied { added: 1, removed: 0, changed: 0 }));
+    assert!(!scan_outcome(moth_core::i18n::Lang::English, quiet(), Trigger::Timer).1, "nothing changed on a timer scan");
+    assert!(scan_outcome(moth_core::i18n::Lang::English, quiet(), Trigger::Manual).1, "a manual scan always answers");
+    assert!(scan_outcome(moth_core::i18n::Lang::English, changed(), Trigger::Startup).1);
+    let (summary, announce) = scan_outcome(moth_core::i18n::Lang::English, Err("disk".into()), Trigger::Manual);
     assert!(!announce, "a failed scan announces nothing even when manual");
     assert_eq!(summary.line, "Moth couldn't look for installed games just now.");
 }

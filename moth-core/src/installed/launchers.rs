@@ -5,6 +5,8 @@
 
 use serde::Serialize;
 
+use crate::i18n::{tr, tr_plural, tr_plural_with, tr_with, Lang};
+
 /// The local launchers Moth reads.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Launcher {
@@ -54,10 +56,10 @@ pub fn looks_like(launcher: Launcher, children: &[String]) -> bool {
 }
 
 /// Why a chosen folder was refused, in one sentence.
-pub fn not_its_folder(launcher: Launcher) -> String {
+pub fn not_its_folder(lang: Lang, launcher: Launcher) -> String {
     match launcher {
-        Launcher::Heroic => "That isn't a Heroic folder: Heroic's folder holds legendaryConfig, gog_store or sideload_apps.".into(),
-        Launcher::Lutris => "That isn't a Lutris folder: Lutris's folder holds its pga.db.".into(),
+        Launcher::Heroic => tr(lang, "That isn't a Heroic folder: Heroic's folder holds legendaryConfig, gog_store or sideload_apps."),
+        Launcher::Lutris => tr(lang, "That isn't a Lutris folder: Lutris's folder holds its pga.db."),
     }
 }
 
@@ -116,68 +118,65 @@ pub struct LaunchersView {
     pub other: Option<OtherLaunchers>,
 }
 
-fn games(n: u32) -> String {
-    format!("{n} {}", if n == 1 { "game" } else { "games" })
-}
-
-fn status(l: &LauncherIn) -> String {
+fn status(lang: Lang, l: &LauncherIn) -> String {
     let total: u32 = l.places.iter().map(|p| p.games).sum();
+    let games = tr_plural(lang, total.into(), "1 game", "{} games");
     match l.places.as_slice() {
-        [] => "Not found".into(),
-        [one] if is_flatpak(&one.path) => format!("Found (Flatpak) · {}", games(total)),
-        [_] => format!("Found · {}", games(total)),
-        many => format!("Found in {} places · {}", many.len(), games(total)),
+        [] => tr(lang, "Not found"),
+        [one] if is_flatpak(&one.path) => tr_with(lang, "Found (Flatpak) · {}", &[&games]),
+        [_] => tr_with(lang, "Found · {}", &[&games]),
+        many => tr_plural_with(lang, many.len() as i64, "Found in 1 place · {2}", "Found in {1} places · {2}", &[&games]),
     }
 }
 
-fn row(l: &LauncherIn) -> LauncherRow {
+fn row(lang: Lang, l: &LauncherIn) -> LauncherRow {
     let name = l.launcher.name();
     LauncherRow {
         id: l.launcher.id().into(),
         name: name.into(),
-        status: status(l),
+        status: status(lang, l),
         found: !l.places.is_empty(),
-        use_label: format!("Use {name}'s games"),
+        use_label: tr_with(lang, "Use {}'s games", &[name]),
         on: l.enabled,
-        choose_label: "Choose its folder…".into(),
+        choose_label: tr(lang, "Choose its folder…"),
         chosen: l.chosen.clone(),
-        forget_label: "Forget this folder".into(),
+        forget_label: tr(lang, "Forget this folder"),
     }
 }
 
-pub fn view(launchers: &[LauncherIn]) -> LaunchersView {
-    let mut rows: Vec<LauncherRow> = launchers.iter().map(row).collect();
+pub fn view(lang: Lang, launchers: &[LauncherIn]) -> LaunchersView {
+    let mut rows: Vec<LauncherRow> = launchers.iter().map(|l| row(lang, l)).collect();
     rows.sort_by_key(|r| !r.found);
     let missing: Vec<&str> = rows.iter().filter(|r| !r.found).map(|r| r.name.as_str()).collect();
     let other = (!missing.is_empty()).then(|| OtherLaunchers {
-        title: "Other launchers".into(),
+        title: tr(lang, "Other launchers"),
         names: missing.join(", "),
-        sub: "Not found on this computer. If one is installed somewhere else, choose its folder.".into(),
-        show: "Show".into(),
-        hide: "Hide".into(),
+        sub: tr(lang, "Not found on this computer. If one is installed somewhere else, choose its folder."),
+        show: tr(lang, "Show"),
+        hide: tr(lang, "Hide"),
     });
     LaunchersView {
-        title: "Launchers on this computer".into(),
-        sub: "Games they installed start through them. Nothing to sign in to.".into(),
+        title: tr(lang, "Launchers on this computer"),
+        sub: tr(lang, "Games they installed start through them. Nothing to sign in to."),
         rows,
         other,
     }
 }
 
-pub fn use_toast(launcher: Launcher, on: bool) -> String {
+pub fn use_toast(lang: Lang, launcher: Launcher, on: bool) -> String {
     let name = launcher.name();
     if on {
-        format!("Moth uses {name}'s games again.")
+        tr_with(lang, "Moth uses {}'s games again.", &[name])
     } else {
-        format!("Moth leaves {name}'s games alone. Their sessions stay.")
+        tr_with(lang, "Moth leaves {}'s games alone. Their sessions stay.", &[name])
     }
 }
 
-pub fn folder_toast(launcher: Launcher, chosen: Option<&str>) -> String {
+pub fn folder_toast(lang: Lang, launcher: Launcher, chosen: Option<&str>) -> String {
     let name = launcher.name();
     match chosen {
-        Some(path) => format!("Moth reads {name} from {path} too."),
-        None => format!("Moth looks for {name} in the usual places only."),
+        Some(path) => tr_with(lang, "Moth reads {} from {} too.", &[name, path]),
+        None => tr_with(lang, "Moth looks for {} in the usual places only.", &[name]),
     }
 }
 
@@ -191,7 +190,7 @@ mod tests {
 
     #[test]
     fn the_status_says_where_it_was_found_and_how_many_games() {
-        let v = view(&[
+        let v = view(Lang::English, &[
             input(Launcher::Heroic, &[("/home/m/.var/app/com.heroicgameslauncher.hgl/config/heroic", 23)]),
             input(Launcher::Lutris, &[("/home/m/.local/share/lutris/pga.db", 1)]),
         ]);
@@ -199,13 +198,13 @@ mod tests {
         assert_eq!(v.rows[1].status, "Found · 1 game");
         assert_eq!(v.rows[0].use_label, "Use Heroic's games");
         assert!(v.other.is_none());
-        let both = view(&[input(Launcher::Heroic, &[("/a/heroic", 3), ("/home/m/.var/app/x/heroic", 4)])]);
+        let both = view(Lang::English, &[input(Launcher::Heroic, &[("/a/heroic", 3), ("/home/m/.var/app/x/heroic", 4)])]);
         assert_eq!(both.rows[0].status, "Found in 2 places · 7 games");
     }
 
     #[test]
     fn a_launcher_that_isnt_found_sits_behind_other_launchers() {
-        let v = view(&[input(Launcher::Lutris, &[]), input(Launcher::Heroic, &[(r"C:\Users\M\AppData\Roaming\heroic", 2)])]);
+        let v = view(Lang::English, &[input(Launcher::Lutris, &[]), input(Launcher::Heroic, &[(r"C:\Users\M\AppData\Roaming\heroic", 2)])]);
         assert_eq!(v.rows.iter().map(|r| r.id.as_str()).collect::<Vec<_>>(), ["heroic", "lutris"], "found first");
         assert_eq!(v.rows[1].status, "Not found");
         let other = v.other.expect("a dead row is folded away");
@@ -219,14 +218,21 @@ mod tests {
         assert!(looks_like(Launcher::Lutris, &names(&["pga.db", "games"])));
         assert!(!looks_like(Launcher::Lutris, &names(&["gog_store"])));
         assert!(!looks_like(Launcher::Heroic, &[]));
-        assert!(not_its_folder(Launcher::Lutris).contains("pga.db"));
+        assert!(not_its_folder(Lang::English, Launcher::Lutris).contains("pga.db"));
     }
 
     #[test]
     fn toasts_say_what_changed() {
-        assert_eq!(use_toast(Launcher::Heroic, false), "Moth leaves Heroic's games alone. Their sessions stay.");
-        assert_eq!(folder_toast(Launcher::Lutris, Some("/mnt/lutris")), "Moth reads Lutris from /mnt/lutris too.");
+        assert_eq!(use_toast(Lang::English, Launcher::Heroic, false), "Moth leaves Heroic's games alone. Their sessions stay.");
+        assert_eq!(folder_toast(Lang::English, Launcher::Lutris, Some("/mnt/lutris")), "Moth reads Lutris from /mnt/lutris too.");
         assert_eq!(Launcher::from_id("lutris"), Some(Launcher::Lutris));
         assert!(is_flatpak(r"C:\x\.var\app\y") && !is_flatpak("/home/m/.config/heroic"));
+    }
+
+    #[test]
+    fn a_german_reader_gets_the_launcher_rows_in_german() {
+        let v = view(Lang::German, &[input(Launcher::Heroic, &[("/a/heroic", 3)]), input(Launcher::Lutris, &[])]);
+        assert!(!v.title.contains("Launchers on") && !v.rows[0].status.contains("Found") && v.rows[0].status.contains('3'), "{} / {}", v.title, v.rows[0].status);
+        assert!(!use_toast(Lang::German, Launcher::Heroic, true).contains("again"));
     }
 }

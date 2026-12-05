@@ -12,15 +12,15 @@ fn a_location_must_exist_be_the_right_kind_and_not_a_system_folder() {
     let t = Tree::new("manual-check");
     let folder = t.dir("Games/Dwarf Fortress");
     let program = t.file("Games/Dwarf Fortress/df.exe", "x");
-    let ok = check_location(&folder, LocationKind::Folder, None).unwrap();
+    let ok = check_location(moth_core::i18n::Lang::English, &folder, LocationKind::Folder, None).unwrap();
     assert!(!ok.program && ok.path.is_absolute());
-    assert!(check_location(&program, LocationKind::Program, None).unwrap().program);
-    assert!(check_location(&program, LocationKind::Folder, None).is_err(), "a program is not a folder");
-    assert!(check_location(&folder, LocationKind::Program, None).is_err(), "a folder is not a program");
-    assert!(check_location(&t.0.join("nope"), LocationKind::Folder, None).unwrap_err().contains("doesn't exist"));
-    assert!(check_location(Path::new("relative/path"), LocationKind::Program, None).is_err());
-    assert!(check_location(Path::new("/"), LocationKind::Folder, None).unwrap_err().contains("system folder"));
-    assert!(check_location(&t.0, LocationKind::Folder, t.0.to_str()).unwrap_err().contains("home folder"));
+    assert!(check_location(moth_core::i18n::Lang::English, &program, LocationKind::Program, None).unwrap().program);
+    assert!(check_location(moth_core::i18n::Lang::English, &program, LocationKind::Folder, None).is_err(), "a program is not a folder");
+    assert!(check_location(moth_core::i18n::Lang::English, &folder, LocationKind::Program, None).is_err(), "a folder is not a program");
+    assert!(check_location(moth_core::i18n::Lang::English, &t.0.join("nope"), LocationKind::Folder, None).unwrap_err().contains("doesn't exist"));
+    assert!(check_location(moth_core::i18n::Lang::English, Path::new("relative/path"), LocationKind::Program, None).is_err());
+    assert!(check_location(moth_core::i18n::Lang::English, Path::new("/"), LocationKind::Folder, None).unwrap_err().contains("system folder"));
+    assert!(check_location(moth_core::i18n::Lang::English, &t.0, LocationKind::Folder, t.0.to_str()).unwrap_err().contains("home folder"));
 }
 
 #[test]
@@ -39,7 +39,7 @@ fn windows_system_and_home_folders_are_refused_even_with_the_verbatim_prefix() {
 fn a_chosen_folder_is_stored_as_the_resolved_path_check_folder_returns() {
     let t = Tree::new("manual-resolved");
     let folder = t.dir("Games/../Games/Hades");
-    let pick = check_location(&folder, LocationKind::Folder, None).unwrap();
+    let pick = check_location(moth_core::i18n::Lang::English, &folder, LocationKind::Folder, None).unwrap();
     assert_eq!(pick.path, PathBuf::from(installed_scan::check_folder(&folder, None).unwrap()));
     assert!(!pick.path.to_string_lossy().contains(".."));
 }
@@ -49,12 +49,12 @@ fn a_shell_a_system_program_or_a_generic_name_is_not_kept_as_a_games_program() {
     let t = Tree::new("manual-programs");
     for bad in ["bash", "Launcher.exe", "game.exe", "setup.exe", "run.sh", "a.s"] {
         let file = t.file(&format!("g/{bad}"), "x");
-        assert!(check_location(&file, LocationKind::Program, None).is_err(), "{bad}");
+        assert!(check_location(moth_core::i18n::Lang::English, &file, LocationKind::Program, None).is_err(), "{bad}");
     }
     let launcher = t.file("g/EpicGamesLauncher.exe", "x");
-    assert!(check_location(&launcher, LocationKind::Program, None).is_ok());
+    assert!(check_location(moth_core::i18n::Lang::English, &launcher, LocationKind::Program, None).is_ok());
     #[cfg(unix)]
-    assert!(check_location(Path::new("/bin/sh"), LocationKind::Program, None).is_err());
+    assert!(check_location(moth_core::i18n::Lang::English, Path::new("/bin/sh"), LocationKind::Program, None).is_err());
 }
 
 #[test]
