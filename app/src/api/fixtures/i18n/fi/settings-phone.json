@@ -1977,7 +1977,7 @@
     ],
     "status": {
       "kind": "up_to_date",
-      "text": "Ajan tasalla",
+      "text": "Tämä on uusin versio",
       "tone": "good"
     },
     "command_label": "Päivityskomento",

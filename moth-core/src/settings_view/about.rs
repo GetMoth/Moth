@@ -92,7 +92,7 @@ pub fn decide(lang: Lang, build: &BuildStamp, repo_head: Option<&str>) -> Update
     if build.dirty {
         return status(UpdateKind::Local, Tone::Late, tr_with(lang, "Built from local changes. Run `{}` to update.", &[UPDATE_COMMAND]));
     }
-    status(UpdateKind::UpToDate, Tone::Good, tr(lang, "Up to date"))
+    status(UpdateKind::UpToDate, Tone::Good, tr(lang, "This is the latest version"))
 }
 
 pub(super) fn about(lang: Lang, input: &AboutIn) -> AboutSection {

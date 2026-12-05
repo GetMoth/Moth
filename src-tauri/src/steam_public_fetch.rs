@@ -30,16 +30,18 @@ fn client() -> Result<reqwest::blocking::Client, String> {
 /// `ipc_error::UNREACHABLE` for Steam, in English; `for_reader` gives it its code and the reader's language.
 pub const OFFLINE: &str = "Couldn't reach Steam. Make sure you're online, then try again.";
 
-/// One of this module's English errors for the page, in `lang`.
+/// One of this module's English errors for the page, in `lang`; `OFFLINE` and `STEAM_UNREADABLE` get their code.
 pub fn for_reader(lang: moth_core::i18n::Lang, english: &str) -> crate::ipc::IpcError {
-    if english == OFFLINE { moth_core::ipc_error::unreachable(lang, "Steam").into() } else { crate::ipc::IpcError::localized(lang, english) }
+    moth_core::ipc_error::classify_named(lang, english, &["Steam"]).into()
 }
-const UNREADABLE: &str = "Steam sent an answer Moth could not read.";
+
+/// `ipc_error::ANSWER_UNREADABLE` for Steam, in English; `for_reader` translates it.
+pub const STEAM_UNREADABLE: &str = "Steam sent an answer Moth couldn't read.";
 
 /// The page's text, at most `bounded::LIBRARY` (the games list is the whole library); a larger one is unreadable.
 fn body_text(resp: reqwest::blocking::Response) -> Result<String, String> {
     crate::bounded::text(resp, crate::bounded::LIBRARY).map_err(|e| match e {
-        crate::bounded::Refused::TooLarge(_) => UNREADABLE.to_string(),
+        crate::bounded::Refused::TooLarge(_) => STEAM_UNREADABLE.to_string(),
         _ => OFFLINE.to_string(),
     })
 }
@@ -76,11 +78,11 @@ pub fn resolve(community: &str, input: &str) -> Result<ProfileFacts, String> {
         return Err(steam_public::NOT_FOUND.to_string());
     }
     if status != 200 {
-        return Err(UNREADABLE.to_string());
+        return Err(STEAM_UNREADABLE.to_string());
     }
     steam_public::parse_profile_xml(&body).map_err(|e| match e {
         ProfileError::NotFound => steam_public::NOT_FOUND.to_string(),
-        ProfileError::Unreadable => UNREADABLE.to_string(),
+        ProfileError::Unreadable => STEAM_UNREADABLE.to_string(),
     })
     .map(|mut facts| {
         if let ProfileRef::Id(id) = &target {
@@ -113,6 +115,10 @@ mod tests {
         let de = for_reader(moth_core::i18n::Lang::German, &offline);
         assert_eq!(de.code, moth_core::ipc_error::ErrorCode::Network);
         assert!(de.message.contains("Steam") && !de.message.contains("Couldn't"), "{}", de.message);
+        assert_eq!(STEAM_UNREADABLE, moth_core::ipc_error::english(moth_core::ipc_error::ANSWER_UNREADABLE, "Steam"));
+        let unreadable = for_reader(moth_core::i18n::Lang::German, STEAM_UNREADABLE);
+        assert_eq!(unreadable.message, moth_core::i18n::tr_with(moth_core::i18n::Lang::German, moth_core::ipc_error::ANSWER_UNREADABLE, &["Steam"]));
+        assert_ne!(unreadable.message, STEAM_UNREADABLE);
         let missing = for_reader(moth_core::i18n::Lang::German, steam_public::NOT_FOUND);
         assert_ne!(missing.message, steam_public::NOT_FOUND);
     }
@@ -161,7 +167,7 @@ mod tests {
         assert_eq!(games(&chain.base, ID).unwrap(), Games::Unreadable);
         let foreign = serve_raw(|_| Answer { status: 302, body: vec![], content_type: "text/html", location: Some("https://example.com/x".into()) });
         assert_eq!(games(&foreign.base, ID).unwrap(), Games::Unreadable);
-        assert!(resolve(&chain.base, "nobody").unwrap_err().contains("could not read"));
+        assert!(resolve(&chain.base, "nobody").unwrap_err().contains("couldn't read"));
     }
 
     #[test]
@@ -170,7 +176,7 @@ mod tests {
             let body = if t.contains("big") { vec![b' '; crate::bounded::LIBRARY as usize + 1] } else { b"<gamesList><games><game><appID>10</appID><name>A</name></game></games></gamesList>".to_vec() };
             Answer { status: 200, body, content_type: "text/xml", location: None }
         });
-        assert_eq!(get(&stub.base, &format!("{}/big", stub.base)).unwrap_err(), UNREADABLE);
+        assert_eq!(get(&stub.base, &format!("{}/big", stub.base)).unwrap_err(), STEAM_UNREADABLE);
         let Games::List(list) = games(&stub.base, ID).unwrap() else { panic!("the list is read") };
         assert_eq!(list.games.len(), 1);
     }

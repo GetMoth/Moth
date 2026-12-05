@@ -43,7 +43,7 @@
       "sub": "Android · 同じネットワーク · 最終接続 たった今",
       "state": "ok",
       "chip": {
-        "label": "最新です",
+        "label": "同期済み",
         "tone": "good"
       },
       "link": "ok",
@@ -63,7 +63,7 @@
         },
         {
           "label": "状態",
-          "value": "最新です"
+          "value": "同期済み"
         }
       ],
       "forget": {

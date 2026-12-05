@@ -85,7 +85,7 @@
       "sub": "SteamOS · Sama verkko · nähty viimeksi 5 min sitten",
       "state": "ok",
       "chip": {
-        "label": "Ajan tasalla",
+        "label": "Synkronoitu",
         "tone": "good"
       },
       "link": "ok",
@@ -105,7 +105,7 @@
         },
         {
           "label": "Tila",
-          "value": "Ajan tasalla"
+          "value": "Synkronoitu"
         }
       ],
       "forget": {

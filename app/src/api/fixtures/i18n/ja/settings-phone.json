@@ -1977,7 +1977,7 @@
     ],
     "status": {
       "kind": "up_to_date",
-      "text": "最新です",
+      "text": "これが最新バージョンです",
       "tone": "good"
     },
     "command_label": "アップデートコマンド",

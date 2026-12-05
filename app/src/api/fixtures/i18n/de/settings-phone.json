@@ -1977,7 +1977,7 @@
     ],
     "status": {
       "kind": "up_to_date",
-      "text": "Auf dem neuesten Stand",
+      "text": "Das ist die neueste Version",
       "tone": "good"
     },
     "command_label": "Update-Befehl",

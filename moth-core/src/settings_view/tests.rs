@@ -352,7 +352,7 @@ fn about_lists_version_build_and_date() {
     let rows: Vec<(&str, &str)> = v.rows.iter().map(|r| (r.id.as_str(), r.value.as_str())).collect();
     assert_eq!(rows, [("version", "0.1.0"), ("build", "0123456"), ("built", "14 Oct 2026")]);
     assert_eq!((v.command.as_str(), v.rollback_command.as_str()), ("moth-update", "nix profile rollback"));
-    assert_eq!(v.status.text, "Up to date");
+    assert_eq!(v.status.text, "This is the latest version");
     assert_eq!(v.status.tone, Tone::Good);
 }
 

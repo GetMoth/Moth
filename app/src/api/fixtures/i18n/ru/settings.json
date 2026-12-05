@@ -2261,7 +2261,7 @@
     ],
     "status": {
       "kind": "up_to_date",
-      "text": "Актуально",
+      "text": "Это последняя версия",
       "tone": "good"
     },
     "command_label": "Команда обновления",

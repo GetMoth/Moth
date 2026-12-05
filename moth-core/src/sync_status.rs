@@ -285,7 +285,7 @@ fn not_seen_for(lang: Lang, secs: i64) -> String {
 
 fn chip(lang: Lang, state: PeerState, p: &PeerFacts) -> SyncChip {
     let (label, tone) = match state {
-        PeerState::Ok => (tr(lang, "Up to date"), Tone::Good),
+        PeerState::Ok => (tr(lang, "In sync"), Tone::Good),
         PeerState::Syncing => (tr(lang, "Syncing"), Tone::Plain),
         PeerState::Behind => (tr_with(lang, "Behind by {}", &[&plural(lang, p.behind_by, "{} change", "{} changes")]), Tone::Plain),
         PeerState::Waiting => (tr(lang, "Waiting"), Tone::Plain),

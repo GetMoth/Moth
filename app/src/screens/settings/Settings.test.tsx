@@ -85,7 +85,7 @@ describe("Settings", () => {
     await openGroup("Help & about");
     await openDetail("Licences and data sources");
     const about = document.querySelector<HTMLElement>(".st-about-more")!;
-    expect(within(about).getByText("Up to date")).toBeInTheDocument();
+    expect(within(about).getByText("This is the latest version")).toBeInTheDocument();
     expect(within(about).getByText("0123456")).toBeInTheDocument();
     expect(within(about).getByText("nix profile rollback")).toBeInTheDocument();
     await user.click(within(about).getByText("Update command"));

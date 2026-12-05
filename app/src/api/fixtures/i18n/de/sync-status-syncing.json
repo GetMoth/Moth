@@ -85,7 +85,7 @@
       "sub": "SteamOS · Gleiches Netzwerk · zuletzt gesehen Vor 5 Min.",
       "state": "ok",
       "chip": {
-        "label": "Auf dem neuesten Stand",
+        "label": "Synchron",
         "tone": "good"
       },
       "link": "ok",
@@ -105,7 +105,7 @@
         },
         {
           "label": "Status",
-          "value": "Auf dem neuesten Stand"
+          "value": "Synchron"
         }
       ],
       "forget": {

@@ -60,7 +60,7 @@ impl ImportLines {
 
 /// The progress text in `lang`: "Reading GOG", "Rarity 31 of 72".
 fn progress_text(lang: Lang, store: &str, phase: SyncPhase, done: u32, total: u32) -> String {
-    let (done, total) = (done.to_string(), total.to_string());
+    let (done, total) = (crate::i18n::group(lang, done.into()), crate::i18n::group(lang, total.into()));
     match phase {
         SyncPhase::Library => match store {
             "local" => tr(lang, "Reading this PC"),
@@ -229,6 +229,9 @@ mod tests {
         assert!(gog.contains("GOG"), "{gog}");
         let art = ImportLines::default().fill(de, progress("steam", SyncPhase::Art, 31, 72)).text;
         assert!(art.contains("31") && art.contains("72") && art != "Art 31 of 72", "{art}");
+        assert_eq!(progress("steam", SyncPhase::Achievements, 1180, 1412).text, "Achievements 1,180 of 1,412");
+        let hu = ImportLines::default().fill(crate::i18n::Lang::Hungarian, progress("steam", SyncPhase::Achievements, 1180, 1412)).text;
+        assert!(hu.contains(&crate::i18n::group(crate::i18n::Lang::Hungarian, 1180)), "{hu}");
     }
 
     #[test]

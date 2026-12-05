@@ -43,7 +43,7 @@
       "sub": "Android · Same network · last seen just now",
       "state": "ok",
       "chip": {
-        "label": "Up to date",
+        "label": "In sync",
         "tone": "good"
       },
       "link": "ok",
@@ -63,7 +63,7 @@
         },
         {
           "label": "State",
-          "value": "Up to date"
+          "value": "In sync"
         }
       ],
       "forget": {

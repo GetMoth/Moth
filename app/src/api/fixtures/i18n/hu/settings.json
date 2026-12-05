@@ -2261,7 +2261,7 @@
     ],
     "status": {
       "kind": "up_to_date",
-      "text": "Naprakész",
+      "text": "Ez a legújabb verzió",
       "tone": "good"
     },
     "command_label": "Frissítési parancs",

@@ -228,8 +228,9 @@ pub fn reset_launch_program_now(state: State<AppState>, undo: State<UndoStore>, 
 }
 
 /// The program Moth starts now (the saved one, else the install's own, else the best candidate).
-fn current_program(conn: &Connection, appid: &str) -> Result<String, String> {
-    view_for(conn, appid)?.program.ok_or_else(|| "Choose the game's program first.".to_string())
+fn current_program(conn: &Connection, appid: &str) -> IpcResult<String> {
+    use moth_core::ipc_error::{written, ErrorCode};
+    view_for(conn, appid)?.program.ok_or_else(|| written(ErrorCode::Invalid, moth_core::i18n::tr(repo::language(conn), "Choose the game's program first.")).into())
 }
 
 /// Advanced (Linux, Windows games): environment variables and another Proton. Undoable like any
@@ -239,7 +240,8 @@ pub fn save_advanced(conn: &Connection, appid: &str, env: &str, proton: Option<S
     let env = moth_core::proton::parse_env_lines(env)?;
     if let Some(p) = &proton {
         if !found.iter().any(|f| &f.path == p) {
-            return Err(String::from("That Proton is no longer on this computer.").into());
+            let text = moth_core::i18n::tr(repo::language(conn), "That Proton is no longer on this computer.");
+            return Err(moth_core::ipc_error::written(moth_core::ipc_error::ErrorCode::NotFound, text).into());
         }
     }
     let before = load_stored(conn, appid).map_err(|e| e.to_string())?;
@@ -275,7 +277,7 @@ pub fn set_launch_advanced_now(state: State<AppState>, undo: State<UndoStore>, a
     crate::commands::ensure_game_known(&conn, &appid)?;
     let before = save_advanced(&conn, &appid, &env, proton, &crate::proton_run::protons())?;
     let token = undo.push(UndoEntry::LaunchConfig { appid: appid.clone(), before });
-    Ok(LaunchSetupChange { view: view_for(&conn, &appid)?, toast: "Saved. Play uses it from the next start.".into(), undo: token })
+    Ok(LaunchSetupChange { view: view_for(&conn, &appid)?, toast: moth_core::i18n::tr(repo::language(&conn), "Saved. Play uses it from the next start."), undo: token })
 }
 
 pub fn stored_now(conn: &Connection, appid: &str) -> Option<StoredConfig> {
@@ -287,7 +289,7 @@ pub fn remember_proton(db_path: &Path, appid: &str, proton: &str, seen_at_start:
     let result = (|| -> Result<(), String> {
         let conn = crate::db::open(db_path).map_err(|e| e.to_string())?;
         if seen_at_start.is_none() {
-            current_program(&conn, appid)?;
+            current_program(&conn, appid).map_err(|_| "no program is chosen yet".to_string())?;
         }
         crate::db::write_msg(&conn, |tx| {
             let current = load_stored(tx, appid).map_err(|e| e.to_string())?;
@@ -478,6 +480,23 @@ mod tests {
         assert_eq!(german.message, moth_core::i18n::tr(moth_core::i18n::Lang::German, "Another launcher starts this game, so there is nothing to choose."));
         assert_ne!(german.message, err.message);
         assert_eq!(german.code, moth_core::ipc_error::ErrorCode::Invalid);
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn the_advanced_refusals_leave_in_the_readers_language() {
+        use moth_core::i18n::{tr, Lang};
+        use moth_core::ipc_error::ErrorCode;
+        let conn = crate::db::open(Path::new(":memory:")).unwrap();
+        let dir = temp("advanced-de");
+        hand_added(&conn, &dir);
+        repo::set_settings_value(&conn, &repo::current_user(&conn).unwrap(), "language", "de").unwrap();
+        let gone = save_advanced(&conn, "local:celeste", "", Some("/nowhere/proton".into()), &[]).unwrap_err();
+        assert_eq!((gone.code, gone.message.as_str()), (ErrorCode::NotFound, tr(Lang::German, "That Proton is no longer on this computer.").as_str()));
+        assert_ne!(gone.message, "That Proton is no longer on this computer.");
+        let none = save_advanced(&conn, "local:celeste", "", None, &[]).unwrap_err();
+        assert_eq!((none.code, none.message.as_str()), (ErrorCode::Invalid, tr(Lang::German, "Choose the game's program first.").as_str()));
+        assert_ne!(none.message, "Choose the game's program first.");
         std::fs::remove_dir_all(dir).ok();
     }
 }

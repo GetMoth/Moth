@@ -402,7 +402,6 @@
   "Recently played": "最近プレイ",
   "Reconnect {}.": "{} を再接続してください。",
   "Recording isn't running": "記録が動作していません",
-  "Recording note": "記録メモ",
   "Recording stopped": "記録が停止しました",
   "Records games as they launch": "ゲームの起動時に記録します",
   "Records when a game from a connected store starts.": "接続したストアのゲームが始まったときに記録します。",
@@ -519,7 +518,6 @@
   "Switch": "Switch",
   "Sync folder": "同期フォルダー",
   "Sync folder not found": "同期フォルダーが見つかりません",
-  "Sync is paused": "同期は一時停止中です",
   "Sync key": "同期キー",
   "Sync trace": "同期トレース",
   "Sync: {}": "同期：{}",
@@ -2110,5 +2108,10 @@
   "Already use Moth on another device?": "ほかのデバイスで Moth を使っていますか？",
   "Skip this. Your nickname and picture come over when you sync this device with it.": "ここはスキップしてかまいません。そのデバイスとこのデバイスを同期すると、ニックネームと画像が引き継がれます。",
   "Your device is set to English.": "お使いのデバイスは日本語に設定されています。",
-  "Use English": "日本語を使う"
+  "Use English": "日本語を使う",
+  "In sync": "同期済み",
+  "This is the latest version": "これが最新バージョンです",
+  "That Proton is no longer on this computer.": "その Proton はこのコンピューターにもうありません。",
+  "Choose the game's program first.": "先にゲームのプログラムを選んでください。",
+  "Saved. Play uses it from the next start.": "保存しました。次回の起動から「プレイ」で使われます。"
 }

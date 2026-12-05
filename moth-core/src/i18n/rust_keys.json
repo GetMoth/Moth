@@ -965,6 +965,11 @@
   "where": "moth-core/src/sync_status.rs:415"
  },
  {
+  "key": "Choose the game's program first.",
+  "placeholders": 0,
+  "where": "src-tauri/src/launch_setup.rs:233"
+ },
+ {
   "key": "Christmas",
   "placeholders": 0,
   "where": "moth-core/src/settings_view/groups.rs:215"
@@ -2326,6 +2331,11 @@
   "key": "In a month",
   "placeholders": 0,
   "where": "moth-core/src/week_picks.rs:48"
+ },
+ {
+  "key": "In sync",
+  "placeholders": 0,
+  "where": "moth-core/src/sync_status.rs:288"
  },
  {
   "key": "In the Steam app, open Steam Guard and scan this code.",
@@ -5031,6 +5041,11 @@
   "where": "moth-core/src/permission.rs:82"
  },
  {
+  "key": "Saved. Play uses it from the next start.",
+  "placeholders": 0,
+  "where": "src-tauri/src/launch_setup.rs:280"
+ },
+ {
   "key": "Saves backed up {}",
   "placeholders": 1,
   "where": "moth-core/src/save_backup.rs:434"
@@ -5911,6 +5926,11 @@
   "where": "moth-core/src/error_catalog.rs:344"
  },
  {
+  "key": "That Proton is no longer on this computer.",
+  "placeholders": 0,
+  "where": "src-tauri/src/launch_setup.rs:243"
+ },
+ {
   "key": "That code doesn't look right. Codes look like MOTH-XXXX-XXXX-XXXX-XXXX.",
   "placeholders": 0,
   "where": "src-tauri/src/licences.rs:128"
@@ -6440,6 +6460,11 @@
   "where": "moth-core/src/report_preview.rs:130"
  },
  {
+  "key": "This is the latest version",
+  "placeholders": 0,
+  "where": "moth-core/src/settings_view/about.rs:95"
+ },
+ {
   "key": "This is what was sent.",
   "placeholders": 0,
   "where": "moth-core/src/report_preview.rs:264"
@@ -6683,7 +6708,7 @@
  {
   "key": "Up to date",
   "placeholders": 0,
-  "where": "moth-core/src/settings_view/about.rs:95"
+  "where": "moth-core/src/settings_view/stores.rs:321"
  },
  {
   "key": "Update Moth",

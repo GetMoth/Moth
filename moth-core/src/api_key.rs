@@ -62,7 +62,7 @@ pub fn unreachable_text(lang: Lang, store: Store) -> String {
 }
 
 pub fn unreadable_text(lang: Lang, store: Store) -> String {
-    tr_with(lang, "{} sent an answer Moth couldn't read.", &[service_name(store)])
+    tr_with(lang, crate::ipc_error::ANSWER_UNREADABLE, &[service_name(store)])
 }
 
 pub fn unknown_account_text(lang: Lang, store: Store) -> String {

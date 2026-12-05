@@ -5,6 +5,7 @@
 // counts as live when its text is a string in a .rs/.ts/.tsx/.kt file, or when every fixed piece around its
 // {} slots is one, cut where a string or a template slot starts or ends ("Update " + name, `${n} updated.`).
 // A piece that is only part of a longer sentence ("Update Moth") does not count.
+// Tests, `#[cfg(test)]` modules and whole-line comments are left out, so a text quoted only there counts as dead.
 // A text built from pieces at run time can show up here although it is in use: treat the list as candidates.
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, dirname, extname } from "node:path";
@@ -17,13 +18,20 @@ const listed = new Set([...read(join(i18n, "rust_keys.json")).map((k) => k.key),
 
 const SKIP = new Set(["node_modules", "target", "catalogues", "fixtures", "bindings", "gen", "dist", "build"]);
 const SOURCE = new Set([".rs", ".ts", ".tsx", ".kt"]);
+const TEST_FILE = /(\.test\.tsx?|(^|_)tests?\.rs)$/;
+const TEST_DIR = new Set(["tests", "__tests__"]);
+// A top-level `#[cfg(test)] mod x {` runs to the next `}` in column 0; whole-line `//` comments go too.
+const withoutTests = (src) =>
+  src
+    .replace(/^#\[cfg\(test\)\]\s*\n(?:#\[[^\n]*\]\s*\n)*mod [A-Za-z_][A-Za-z0-9_]* \{[\s\S]*?^\}/gm, "")
+    .replace(/^[ \t]*\/\/.*$/gm, "");
 const parts = [];
 function walk(dir) {
   for (const name of readdirSync(dir)) {
-    if (SKIP.has(name)) continue;
+    if (SKIP.has(name) || TEST_DIR.has(name)) continue;
     const p = join(dir, name);
     if (statSync(p).isDirectory()) walk(p);
-    else if (SOURCE.has(extname(name))) parts.push(readFileSync(p, "utf8"));
+    else if (SOURCE.has(extname(name)) && !TEST_FILE.test(name)) parts.push(withoutTests(readFileSync(p, "utf8")));
   }
 }
 for (const d of ["moth-core/src", "src-tauri/src", "app/src", "src-tauri/gen/android/app/src/main"]) walk(join(root, d));

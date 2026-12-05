@@ -1977,7 +1977,7 @@
     ],
     "status": {
       "kind": "up_to_date",
-      "text": "محدّث",
+      "text": "هذا أحدث إصدار",
       "tone": "good"
     },
     "command_label": "أمر الترقية",

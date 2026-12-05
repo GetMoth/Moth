@@ -85,7 +85,7 @@
       "sub": "SteamOS · Ugyanaz a hálózat · utoljára látva: 5 perce",
       "state": "ok",
       "chip": {
-        "label": "Naprakész",
+        "label": "Szinkronban",
         "tone": "good"
       },
       "link": "ok",
@@ -105,7 +105,7 @@
         },
         {
           "label": "Állapot",
-          "value": "Naprakész"
+          "value": "Szinkronban"
         }
       ],
       "forget": {

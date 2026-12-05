@@ -43,7 +43,7 @@
       "sub": "Android · 同じネットワーク · 最終接続 2 分前",
       "state": "ok",
       "chip": {
-        "label": "最新です",
+        "label": "同期済み",
         "tone": "good"
       },
       "link": "ok",
@@ -63,7 +63,7 @@
         },
         {
           "label": "状態",
-          "value": "最新です"
+          "value": "同期済み"
         }
       ],
       "forget": {
@@ -82,7 +82,7 @@
       "sub": "SteamOS · 同じネットワーク · 最終接続 5 分前",
       "state": "ok",
       "chip": {
-        "label": "最新です",
+        "label": "同期済み",
         "tone": "good"
       },
       "link": "ok",
@@ -102,7 +102,7 @@
         },
         {
           "label": "状態",
-          "value": "最新です"
+          "value": "同期済み"
         }
       ],
       "forget": {

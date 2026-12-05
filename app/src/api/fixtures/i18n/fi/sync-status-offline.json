@@ -43,7 +43,7 @@
       "sub": "Android · Sama verkko · nähty viimeksi 2 päivää sitten",
       "state": "ok",
       "chip": {
-        "label": "Ajan tasalla",
+        "label": "Synkronoitu",
         "tone": "good"
       },
       "link": "ok",
@@ -63,7 +63,7 @@
         },
         {
           "label": "Tila",
-          "value": "Ajan tasalla"
+          "value": "Synkronoitu"
         }
       ],
       "forget": {

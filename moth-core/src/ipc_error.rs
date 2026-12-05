@@ -56,6 +56,8 @@ pub const NO_CONNECTION: &str = crate::i18n::i18n_key("Moth couldn't open a conn
 pub const KEY_REFUSED: &str = crate::i18n::i18n_key("{} didn't accept this key. Copy the whole key and paste it again.");
 /// A service, store or site that didn't answer; `{}` is its name. Its sentences get `ErrorCode::Network` where they are made.
 pub const UNREACHABLE: &str = crate::i18n::i18n_key("Couldn't reach {}. Make sure you're online, then try again.");
+/// A service answered, but not in a shape Moth can read.
+pub const ANSWER_UNREADABLE: &str = crate::i18n::i18n_key("{} sent an answer Moth couldn't read.");
 
 const TECHNICAL: &[&str] = &[
     "os error",
@@ -176,6 +178,11 @@ pub fn unreachable(lang: crate::i18n::Lang, name: &str) -> Classified {
     written(ErrorCode::Network, crate::i18n::tr_with(lang, UNREACHABLE, &[name]))
 }
 
+/// `ANSWER_UNREADABLE` for `name`, in `lang`, as a network failure.
+pub fn unreadable(lang: crate::i18n::Lang, name: &str) -> Classified {
+    written(ErrorCode::Network, crate::i18n::tr_with(lang, ANSWER_UNREADABLE, &[name]))
+}
+
 /// `KEY_REFUSED` for `service`, in `lang`, as an invalid input.
 pub fn key_refused(lang: crate::i18n::Lang, service: &str) -> Classified {
     written(ErrorCode::Invalid, crate::i18n::tr_with(lang, KEY_REFUSED, &[service]))
@@ -186,12 +193,15 @@ pub fn english(template: &str, name: &str) -> String {
     crate::i18n::tr_with(crate::i18n::Lang::English, template, &[name])
 }
 
-/// `classify_in` for a command whose English errors may name one of `names` in a `UNREACHABLE` or `KEY_REFUSED`
+/// `classify_in` for a command whose English errors may name one of `names` in a `UNREACHABLE`, `ANSWER_UNREADABLE` or `KEY_REFUSED`
 /// sentence: those get their code and are rebuilt in `lang`, the rest are classified and translated as usual.
 pub fn classify_named(lang: crate::i18n::Lang, english_text: &str, names: &[&str]) -> Classified {
     for name in names {
         if english_text == english(UNREACHABLE, name) {
             return unreachable(lang, name);
+        }
+        if english_text == english(ANSWER_UNREADABLE, name) {
+            return unreadable(lang, name);
         }
         if english_text == english(KEY_REFUSED, name) {
             return key_refused(lang, name);
@@ -331,6 +341,8 @@ mod tests {
         let named = classify_named(Lang::Arabic, &english(UNREACHABLE, "getmoth.app"), &["getmoth.app"]);
         assert_eq!((named.code, named.message), (ErrorCode::Network, crate::i18n::tr_with(Lang::Arabic, UNREACHABLE, &["getmoth.app"])));
         assert_eq!(classify_named(Lang::German, &english(KEY_REFUSED, "SteamGridDB"), &["SteamGridDB"]).code, ErrorCode::Invalid);
+        let unreadable = classify_named(Lang::German, &english(ANSWER_UNREADABLE, "Steam"), &["Steam"]);
+        assert_eq!((unreadable.code, unreadable.message), (ErrorCode::Network, crate::i18n::tr_with(Lang::German, ANSWER_UNREADABLE, &["Steam"])));
     }
 
     #[test]

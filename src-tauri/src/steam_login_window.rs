@@ -100,7 +100,7 @@ pub(crate) fn verify(endpoint: &str, assertion: &Assertion) -> Result<String, St
     if !resp.status().is_success() {
         return Err("Steam would not confirm the sign-in.".to_string());
     }
-    let body = crate::bounded::text(resp, crate::bounded::SIGN_IN).map_err(|_| "Steam sent an answer Moth could not read.".to_string())?;
+    let body = crate::bounded::text(resp, crate::bounded::SIGN_IN).map_err(|_| crate::steam_public_fetch::STEAM_UNREADABLE.to_string())?;
     if reply_is_valid(&body) {
         Ok(assertion.steam_id.clone())
     } else {
@@ -140,7 +140,7 @@ async fn confirm(app: &AppHandle, session: &Session, assertion: Assertion) -> St
         Ok(Ok(id)) => id,
         Ok(Err(e)) => {
             session.note("verification refused");
-            return StoreConnected::failed(STORE, moth_core::i18n::tr(lang, &e));
+            return StoreConnected::failed(STORE, moth_core::ipc_error::classify_named(lang, &e, &["Steam"]).message);
         }
         Err(_) => return StoreConnected::failed(STORE, moth_core::i18n::tr(lang, moth_core::ipc_error::INTERRUPTED)),
     };
@@ -378,7 +378,7 @@ mod tests {
     #[test]
     fn an_answer_over_64_kb_is_not_a_sign_in() {
         let huge = crate::stub_http::serve_raw(|_| crate::stub_http::Answer::bytes(format!("is_valid:true\n{}", " ".repeat(64 << 10)).into_bytes(), "text/plain"));
-        assert_eq!(verify(&huge.base, &assertion()).unwrap_err(), "Steam sent an answer Moth could not read.");
+        assert_eq!(verify(&huge.base, &assertion()).unwrap_err(), crate::steam_public_fetch::STEAM_UNREADABLE);
     }
 
     /// A stub that answers every call as a yes: Steam's sign-in page, its confirmation and the profile lookup. The tests

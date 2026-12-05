@@ -43,7 +43,7 @@
       "sub": "Android · Same network · last seen 2 min ago",
       "state": "ok",
       "chip": {
-        "label": "Up to date",
+        "label": "In sync",
         "tone": "good"
       },
       "link": "ok",
@@ -63,7 +63,7 @@
         },
         {
           "label": "State",
-          "value": "Up to date"
+          "value": "In sync"
         }
       ],
       "forget": {
@@ -82,7 +82,7 @@
       "sub": "SteamOS · Same network · last seen 5 min ago",
       "state": "ok",
       "chip": {
-        "label": "Up to date",
+        "label": "In sync",
         "tone": "good"
       },
       "link": "ok",
@@ -102,7 +102,7 @@
         },
         {
           "label": "State",
-          "value": "Up to date"
+          "value": "In sync"
         }
       ],
       "forget": {

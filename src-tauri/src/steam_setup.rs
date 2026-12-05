@@ -127,7 +127,7 @@ fn test_with_steam(lang: Lang, api_key: &str, steam_id: &str) -> Result<(), IpcE
         let text = explain_status(lang, status);
         return Err(if matches!(status, 401 | 403) { IpcError::invalid(text) } else { IpcError::new(moth_core::ipc_error::ErrorCode::Network, text) });
     }
-    let body: Value = crate::bounded::json(resp, crate::bounded::ANSWER).map_err(|_| "Steam sent an answer Moth could not read.".to_string())?;
+    let body: Value = crate::bounded::json(resp, crate::bounded::ANSWER).map_err(|_| IpcError::from(moth_core::ipc_error::unreadable(lang, "Steam")))?;
     let found = body.pointer("/response/players").and_then(Value::as_array).is_some_and(|p| !p.is_empty());
     if found { Ok(()) } else { Err(IpcError::invalid(tr(lang, "Steam accepted the key but doesn't know that SteamID. Copy the 17 digits again."))) }
 }
