@@ -8,6 +8,7 @@ import type { PlacementView } from "../bindings/PlacementView";
 import { Button } from "../components/Button";
 import { Dialog } from "../components/Dialog";
 import { Select } from "../components/Input";
+import { DialogError } from "../components/DialogError";
 import { useToast } from "../components/toast-context";
 import { NumberStepper } from "../pad/NumberStepper";
 import { clockLabel, minutesLabel } from "../pad/dates";
@@ -93,11 +94,33 @@ function Form({ group, question: q, onClose }: { group: PlacementGroup; question
     if (day) setRows((rs) => [...rs, { date, label: day.label, minutes: 0, start: day.start }].sort(byDate));
   };
   const toast = useToast();
+  const toastRef = useRef(toast);
+  useEffect(() => {
+    toastRef.current = toast;
+  });
+  const unseen = useRef<string | null>(null);
+  useEffect(
+    () => () => {
+      if (unseen.current) toastRef.current(unseen.current);
+    },
+    [],
+  );
+  const close = () => {
+    unseen.current = null;
+    onClose();
+  };
   const { busy, once } = useSingleFlight();
+  const [failed, setFailed] = useState<string | null>(null);
   const finish = (run: () => Promise<{ summary: string; undo: string }>) =>
     once(async () => {
-      const done = await undoable(run, (d) => d.summary, (message) => (toast(message), bumpRevision()));
-      if (done && group.questions.length === 1) onClose();
+      setFailed(null);
+      unseen.current = null;
+      const done = await undoable(run, (d) => d.summary, (message) => {
+        setFailed(message);
+        unseen.current = message;
+        bumpRevision();
+      });
+      if (done && group.questions.length === 1) close();
       return !!done;
     });
   usePadAction(
@@ -112,11 +135,11 @@ function Form({ group, question: q, onClose }: { group: PlacementGroup; question
   return (
     <Dialog
       title={t("Place the missing hours")}
-      onClose={onClose}
+      onClose={close}
       className="dg-place"
       actions={
         <>
-          <Button variant="ghost" onClick={onClose}>{t("Cancel")}</Button>
+          <Button variant="ghost" onClick={close}>{t("Cancel")}</Button>
           <Button variant="secondary" disabled={busy} onClick={() => void finish(() => api.markNotPlay(q.id))}>{t("Not played")}</Button>
           <Button variant="primary" disabled={!check?.ok || busy} onClick={() => void finish(() => api.placeStoreHours(q.id, input))}>{t("Place the hours")}</Button>
         </>
@@ -134,7 +157,7 @@ function Form({ group, question: q, onClose }: { group: PlacementGroup; question
           <Select aria-label={t("Add a day")} value="" onChange={(e) => addDay(e.target.value)} options={[{ value: "", label: t("Add a day…") }, ...free.map((d) => ({ value: d.date, label: d.label }))]} />
           <Button variant="ghost" size="sm" icon="arrows-out-line-horizontal" onClick={() => setRows(rowsOf(q))}>{t("Reset to suggested")}</Button>
           {group.questions.length > 1 && (
-            <Button variant="ghost" size="sm" icon="magic-wand" disabled={busy} onClick={() => void finish(() => api.placeAllSuggested(group.key)).then((ok) => ok && onClose())}>{t("Use suggested days for all games")}</Button>
+            <Button variant="ghost" size="sm" icon="magic-wand" disabled={busy} onClick={() => void finish(() => api.placeAllSuggested(group.key)).then((ok) => ok && close())}>{t("Use suggested days for all games")}</Button>
           )}
         </div>
         <div className="dg-total" data-ok={check?.ok ?? false}>
@@ -142,6 +165,7 @@ function Form({ group, question: q, onClose }: { group: PlacementGroup; question
           <span>{check?.total_label}</span>
         </div>
         <div className="dg-error" role="status">{check?.message}</div>
+        <DialogError message={failed} />
       </div>
     </Dialog>
   );

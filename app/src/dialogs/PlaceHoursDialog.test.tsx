@@ -171,6 +171,17 @@ describe("PlaceHoursDialog", () => {
     expect(screen.getByText("That question was already answered.")).toBeInTheDocument();
   });
 
+  it("shows a failure inside the dialog and does not toast it again after Cancel", async () => {
+    const user = userEvent.setup();
+    setup({ placeStoreHours: vi.fn(() => Promise.reject(new Error("Database busy."))) });
+    await user.click(await screen.findByRole("button", { name: "Place the hours" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Database busy.");
+    expect(screen.getAllByText("Database busy.")).toHaveLength(1);
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(screen.queryByText("Database busy.")).toBeNull();
+  });
+
   it("closes itself when its sync has nothing left to place", async () => {
     setup({ getPendingPlacements: () => Promise.resolve({ groups: [], pending: 0, notes: [] }) });
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
