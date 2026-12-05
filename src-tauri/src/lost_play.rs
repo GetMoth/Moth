@@ -7,8 +7,9 @@ use chrono::{DateTime, Duration, FixedOffset, Local, Offset, TimeZone, Utc};
 use rusqlite::{params, Connection};
 use serde_json::json;
 
-use moth_core::choices::{game_scope, ChoiceKind, ChoiceOption, ChoiceQuestion, RememberOffer};
-use moth_core::format::fhm;
+use moth_core::choice_words::{self, Copy};
+use moth_core::choices::{game_scope, ChoiceKind, ChoiceQuestion};
+use moth_core::i18n::{tr, Lang};
 use moth_core::live::Ended;
 use moth_core::lost_play::{self, Bound, LostPlay, Standing};
 use moth_core::placement::Delta;
@@ -140,17 +141,21 @@ pub fn bind<Tz: TimeZone>(conn: &Connection, pending: &[Delta], tz: &Tz, now: Da
     Ok(bound)
 }
 
-fn when_label<Tz: TimeZone>(tz: &Tz, at: DateTime<FixedOffset>) -> String {
-    at.with_timezone(&tz.offset_from_utc_datetime(&at.naive_utc()).fix()).format("%a %-d %b, %H:%M").to_string()
+/// "Thu 14 Aug, 20:15" in `lang`.
+fn when_label<Tz: TimeZone>(lang: Lang, tz: &Tz, at: DateTime<FixedOffset>) -> String {
+    use chrono::Datelike;
+    let local = at.with_timezone(&tz.offset_from_utc_datetime(&at.naive_utc()).fix()).naive_local();
+    moth_core::i18n::tr_with(lang, "{}, {}", &[&moth_core::i18n::day_label_dow(lang, local.date(), local.date().year()), &local.format("%H:%M").to_string()])
 }
 
-/// The plain notices, newest last.
+/// The plain notices in the reader's language, newest last.
 pub fn notes<Tz: TimeZone>(conn: &Connection, tz: &Tz) -> Result<Vec<String>> {
+    let lang = crate::repo::language(conn);
     load(conn)?
         .into_iter()
         .map(|m| {
             let name = crate::repo::game_name(conn, &m.play.appid).unwrap_or_else(|_| m.play.appid.clone());
-            Ok(lost_play::note(m.standing, &name, &when_label(tz, m.play.start), m.play.window_minutes()))
+            Ok(lost_play::note(lang, m.standing, &name, &when_label(lang, tz, m.play.start), m.play.window_minutes()))
         })
         .collect()
 }
@@ -160,26 +165,30 @@ fn question_id(mark: i64) -> String {
 }
 
 fn ask(conn: &Connection, mark: &Mark, found: &[&Delta], now: DateTime<Utc>) -> Result<()> {
-    let name = crate::repo::game_name(conn, &mark.play.appid).unwrap_or_else(|_| mark.play.appid.clone());
     let links = crate::repo::load_identities(conn)?;
-    let question = ChoiceQuestion {
-        id: question_id(mark.play.id),
-        kind: ChoiceKind::LostPlayCopy.key().to_string(),
-        title: format!("{name}: which copy's hours are the session Moth lost?"),
-        sub: format!("Moth lost track of a {name} session that began {}. More than one copy of the game has store hours Moth did not see around then; pick the one you played.", when_label(&Local, mark.play.start)),
-        options: found.iter().map(|d| ChoiceOption { id: copy_key(d), label: format!("{} ({})", d.store, fhm(d.minutes / 60.0)) }).collect(),
-        offers: vec![RememberOffer { scope: game_scope(&root(&links, &mark.play.appid)), label: format!("Every time for {name}") }],
-    };
-    choice_questions::raise(conn, &question, &json!({"mark": mark.play.id}), now)?;
-    conn.execute("UPDATE choice_questions SET question = ?1 WHERE id = ?2", params![serde_json::to_string(&question)?, question.id])?;
+    let copies: Vec<serde_json::Value> = found.iter().map(|d| json!([copy_key(d), d.store, d.minutes])).collect();
+    let context = json!({"mark": mark.play.id, "appid": mark.play.appid, "start": mark.play.start.to_rfc3339(), "scope": game_scope(&root(&links, &mark.play.appid)), "copies": copies});
+    let question = reworded(conn, crate::repo::language(conn), &question_id(mark.play.id), &context).ok_or_else(|| anyhow::anyhow!("the question context could not be read"))?;
+    choice_questions::raise(conn, &question, &context, now)?;
+    conn.execute("UPDATE choice_questions SET question = ?1, context = ?3 WHERE id = ?2", params![serde_json::to_string(&question)?, question.id, context.to_string()])?;
     Ok(())
+}
+
+/// The stored question worded again in `lang`; `None` for a row raised before the context carried the copies.
+pub fn reworded(conn: &Connection, lang: Lang, id: &str, context: &serde_json::Value) -> Option<ChoiceQuestion> {
+    let appid = context["appid"].as_str()?;
+    let name = crate::repo::game_name(conn, appid).unwrap_or_else(|_| appid.to_string());
+    let when = when_label(lang, &Local, DateTime::parse_from_rfc3339(context["start"].as_str()?).ok()?);
+    let rows = context["copies"].as_array()?;
+    let copies: Vec<Copy> = rows.iter().map(|c| Some(Copy { id: c[0].as_str()?, store: c[1].as_str()?, minutes: c[2].as_f64()? })).collect::<Option<_>>()?;
+    Some(choice_words::lost_copy(lang, id, context["scope"].as_str()?, &name, &when, &copies))
 }
 
 pub fn apply(conn: &Connection, answered: &Answered) -> Result<String> {
     if let Some(mark) = answered.context["mark"].as_i64() {
         conn.execute("UPDATE lost_play SET chosen = ?1 WHERE id = ?2", params![answered.option, mark])?;
     }
-    Ok("Noted. Moth will use that copy's hours.".to_string())
+    Ok(tr(crate::repo::language(conn), "Noted. Moth will use that copy's hours."))
 }
 
 /// Closes the marks that waited too long, forgets old notices and the marks a placed answer used, and asks

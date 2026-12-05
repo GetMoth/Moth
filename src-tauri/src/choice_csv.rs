@@ -4,7 +4,9 @@ use std::collections::HashMap;
 
 use anyhow::Result;
 use chrono::Utc;
-use moth_core::choices::{process_scope, ChoiceKind, ChoiceOption, ChoiceQuestion, RememberOffer, ANY};
+use moth_core::choice_words;
+use moth_core::choices::{process_scope, ChoiceKind, ChoiceQuestion};
+use moth_core::i18n::{tr, Lang};
 use moth_core::data_io::{HeldRow, SKIP_ROW};
 use rusqlite::{Connection, OptionalExtension};
 use serde_json::json;
@@ -39,31 +41,35 @@ pub fn ask(conn: &Connection, unsettled: &[HeldRow]) -> Result<()> {
     let mut ids = Vec::new();
     for h in unsettled {
         let id = format!("{}:{}", ChoiceKind::CsvMatch.key(), h.key);
-        let mut options: Vec<ChoiceOption> = h.candidates.iter().map(|c| ChoiceOption { id: c.clone(), label: crate::repo::game_name(conn, c).map(|n| format!("{n} ({c})")).unwrap_or_else(|_| c.clone()) }).collect();
-        options.push(ChoiceOption { id: SKIP_ROW.into(), label: "Leave this row out".into() });
-        let question = ChoiceQuestion {
-            id: id.clone(),
-            kind: ChoiceKind::CsvMatch.key().to_string(),
-            title: format!("Which game is \"{}\" in your file?", h.row.name),
-            sub: "The name fits more than one game you own, so its hours were not added. Choose one and import the file again to add them.".to_string(),
-            options,
-            offers: vec![RememberOffer { scope: scope(&h.key), label: "Every time for this name".to_string() }, RememberOffer { scope: ANY.to_string(), label: "Every time, for every name like this".to_string() }],
-        };
-        choice_questions::raise(conn, &question, &json!({"key": h.key}), Utc::now())?;
+        let context = json!({"key": h.key, "name": h.row.name, "candidates": h.candidates});
+        let question = reworded(conn, crate::repo::language(conn), &id, &context).ok_or_else(|| anyhow::anyhow!("the question context could not be read"))?;
+        choice_questions::raise(conn, &question, &context, Utc::now())?;
         ids.push(id);
     }
     choice_questions::withdraw_kind_not_in(conn, ChoiceKind::CsvMatch, &ids)
 }
 
+/// The stored question worded again in `lang`; `None` for a row raised before the context carried the name and the games.
+pub fn reworded(conn: &Connection, lang: Lang, id: &str, context: &serde_json::Value) -> Option<ChoiceQuestion> {
+    let candidates: Vec<(String, String)> = context["candidates"]
+        .as_array()?
+        .iter()
+        .filter_map(|c| c.as_str())
+        .map(|c| (c.to_string(), crate::repo::game_name(conn, c).map(|n| format!("{n} ({c})")).unwrap_or_else(|_| c.to_string())))
+        .collect();
+    Some(choice_words::csv_match(lang, id, &scope(context["key"].as_str()?), context["name"].as_str()?, &candidates, SKIP_ROW))
+}
+
 pub fn apply(conn: &Connection, answered: &Answered) -> Result<String> {
     let key = answered.context["key"].as_str().unwrap_or_default();
     conn.execute("INSERT OR REPLACE INTO csv_settled (key, choice) VALUES (?1, ?2)", [key, answered.option.as_str()])?;
-    Ok("Saved. Import the file again to add it.".to_string())
+    Ok(tr(crate::repo::language(conn), "Saved. Import the file again to add it."))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use moth_core::choices::ANY;
     use moth_core::data_io::{PlannedRow, Target};
 
     fn conn() -> Connection {

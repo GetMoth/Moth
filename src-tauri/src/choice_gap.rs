@@ -2,8 +2,9 @@
 
 use anyhow::Result;
 use chrono::{DateTime, Utc};
-use moth_core::choices::{game_scope, ChoiceKind, ChoiceOption, ChoiceQuestion, RememberOffer, ANY};
-use moth_core::format::fhm;
+use moth_core::choice_words::{self, Decided};
+use moth_core::choices::{game_scope, ChoiceKind, ChoiceQuestion};
+use moth_core::i18n::{tr, Lang};
 use moth_core::live::{EndReason, Ended};
 use rusqlite::{params, Connection, OptionalExtension};
 use serde_json::json;
@@ -23,31 +24,32 @@ pub fn after_end(conn: &Connection, ended: &Ended, now: DateTime<Utc>) -> Result
     if !ended.kept || !matches!(ended.reason, EndReason::Idle | EndReason::Slept) || (now - ended.end).num_seconds() < SHORTEST_SECS {
         return Ok(());
     }
-    let why = if ended.reason == EndReason::Slept { "asleep" } else { "idle" };
+    let slept = ended.reason == EndReason::Slept;
     match crate::choice_rules::resolve(conn, ChoiceKind::GapCounts, &[game_scope(&ended.appid)])?.map(|r| r.choice) {
         Some(c) if c == SKIP => Ok(()),
         Some(c) if c == COUNT => {
             if extend(conn, &ended.appid, &ended.start.to_rfc3339(), &ended.end.to_rfc3339(), &now.to_rfc3339())? {
-                choice_questions::journal(conn, ChoiceKind::GapCounts, &format!("Counted the {} {why} after {} as play, as you chose.", fhm((now - ended.end).num_seconds() as f64 / 3600.0), name(conn, &ended.appid)), None, now)?;
+                let record = Decided::GapCounted { name: name(conn, &ended.appid), minutes: (now - ended.end).num_seconds() as f64 / 60.0, slept };
+                choice_questions::journal(conn, ChoiceKind::GapCounts, &record.stored(), None, now)?;
             }
             Ok(())
         }
-        _ => ask(conn, ended, why, now),
+        _ => ask(conn, ended, slept, now),
     }
 }
 
-fn ask(conn: &Connection, ended: &Ended, why: &str, now: DateTime<Utc>) -> Result<()> {
-    let name = name(conn, &ended.appid);
-    let gap = fhm((now - ended.end).num_seconds() as f64 / 3600.0);
-    let question = ChoiceQuestion {
-        id: format!("{}:{}#{}", ChoiceKind::GapCounts.key(), ended.appid, ended.end.to_rfc3339()),
-        kind: ChoiceKind::GapCounts.key().to_string(),
-        title: format!("{name}: count the {gap} the computer was {why}?"),
-        sub: "The game stayed open while you were away. Moth ended the session where the play stopped and counted none of the gap.".to_string(),
-        options: vec![ChoiceOption { id: COUNT.into(), label: "Count it as play".into() }, ChoiceOption { id: SKIP.into(), label: "Don't count it".into() }],
-        offers: vec![RememberOffer { scope: game_scope(&ended.appid), label: format!("Every time for {name}") }, RememberOffer { scope: ANY.to_string(), label: "Every time, for every game".to_string() }],
-    };
-    choice_questions::raise(conn, &question, &json!({"appid": ended.appid, "start": ended.start.to_rfc3339(), "end": ended.end.to_rfc3339(), "to": now.to_rfc3339()}), now)
+fn ask(conn: &Connection, ended: &Ended, slept: bool, now: DateTime<Utc>) -> Result<()> {
+    let id = format!("{}:{}#{}", ChoiceKind::GapCounts.key(), ended.appid, ended.end.to_rfc3339());
+    let context = json!({"appid": ended.appid, "start": ended.start.to_rfc3339(), "end": ended.end.to_rfc3339(), "to": now.to_rfc3339(), "slept": slept});
+    let question = choice_words::gap(crate::repo::language(conn), &id, &ended.appid, &name(conn, &ended.appid), (now - ended.end).num_seconds() as f64 / 60.0, slept);
+    choice_questions::raise(conn, &question, &context, now)
+}
+
+/// The stored question worded again in `lang`; `None` for a row raised before the context said why the gap was.
+pub fn reworded(conn: &Connection, lang: Lang, id: &str, context: &serde_json::Value) -> Option<ChoiceQuestion> {
+    let appid = context["appid"].as_str()?;
+    let gap = DateTime::parse_from_rfc3339(context["to"].as_str()?).ok()? - DateTime::parse_from_rfc3339(context["end"].as_str()?).ok()?;
+    Some(choice_words::gap(lang, id, appid, &name(conn, appid), gap.num_seconds() as f64 / 60.0, context["slept"].as_bool()?))
 }
 
 fn extend(conn: &Connection, appid: &str, start: &str, end: &str, to: &str) -> Result<bool> {
@@ -62,16 +64,18 @@ fn extend(conn: &Connection, appid: &str, start: &str, end: &str, to: &str) -> R
 }
 
 pub fn apply(conn: &Connection, answered: &Answered) -> Result<String> {
+    let lang = crate::repo::language(conn);
     if answered.option == SKIP {
-        return Ok("Left the gap uncounted.".to_string());
+        return Ok(tr(lang, "Left the gap uncounted."));
     }
     let field = |k: &str| answered.context[k].as_str().unwrap_or_default();
-    Ok(if extend(conn, field("appid"), field("start"), field("end"), field("to"))? { "Counted the gap as play.".to_string() } else { "That session is no longer there.".to_string() })
+    Ok(if extend(conn, field("appid"), field("start"), field("end"), field("to"))? { tr(lang, "Counted the gap as play.") } else { tr(lang, "That session is no longer there.") })
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use moth_core::choices::ANY;
     use crate::repo;
 
     fn conn() -> Connection {

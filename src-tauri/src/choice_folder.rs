@@ -4,7 +4,9 @@ use std::collections::HashMap;
 
 use anyhow::Result;
 use chrono::Utc;
-use moth_core::choices::{process_scope, ChoiceKind, ChoiceOption, ChoiceQuestion, RememberOffer, ANY};
+use moth_core::choice_words;
+use moth_core::choices::{process_scope, ChoiceKind, ChoiceQuestion};
+use moth_core::i18n::{tr, Lang};
 use moth_core::installed::matcher::{ambiguity_key, Ambiguous};
 use rusqlite::{Connection, OptionalExtension};
 use serde_json::json;
@@ -43,31 +45,30 @@ pub fn ask(conn: &Connection, unsettled: &[Ambiguous]) -> Result<()> {
     for a in unsettled {
         let key = ambiguity_key(&a.found);
         let id = format!("{}:{key}", ChoiceKind::FolderName.key());
-        let mut options = vec![ChoiceOption { id: ALL.into(), label: "All of them".into() }];
-        options.extend(a.candidates.iter().map(|c| ChoiceOption { id: c.clone(), label: crate::repo::game_name(conn, c).unwrap_or_else(|_| c.clone()) }));
-        let question = ChoiceQuestion {
-            id: id.clone(),
-            kind: ChoiceKind::FolderName.key().to_string(),
-            title: format!("Which game is the folder \"{}\"?", a.found.name),
-            sub: "The name fits more than one game you own. Until you choose, Moth links the folder to none of them, so no play is recorded for it.".to_string(),
-            options,
-            offers: vec![RememberOffer { scope: process_scope(&key), label: "Every time for this folder".to_string() }, RememberOffer { scope: ANY.to_string(), label: "Every time, for every folder like this".to_string() }],
-        };
-        choice_questions::raise(conn, &question, &json!({"key": key}), Utc::now())?;
+        let context = json!({"key": key, "name": a.found.name, "candidates": a.candidates});
+        let question = reworded(conn, crate::repo::language(conn), &id, &context).ok_or_else(|| anyhow::anyhow!("the question context could not be read"))?;
+        choice_questions::raise(conn, &question, &context, Utc::now())?;
         ids.push(id);
     }
     choice_questions::withdraw_kind_not_in(conn, ChoiceKind::FolderName, &ids)
 }
 
+/// The stored question worded again in `lang`; `None` for a row raised before the context carried the name and the games.
+pub fn reworded(conn: &Connection, lang: Lang, id: &str, context: &serde_json::Value) -> Option<ChoiceQuestion> {
+    let candidates: Vec<(String, String)> = context["candidates"].as_array()?.iter().filter_map(|c| c.as_str()).map(|c| (c.to_string(), crate::repo::game_name(conn, c).unwrap_or_else(|_| c.to_string()))).collect();
+    Some(choice_words::folder(lang, id, &process_scope(context["key"].as_str()?), context["name"].as_str()?, &candidates, ALL))
+}
+
 pub fn apply(conn: &Connection, answered: &Answered) -> Result<String> {
     let key = answered.context["key"].as_str().unwrap_or_default();
     conn.execute("INSERT OR REPLACE INTO folder_settled (key, choice) VALUES (?1, ?2)", [key, answered.option.as_str()])?;
-    Ok("Saved. The next scan links the folder.".to_string())
+    Ok(tr(crate::repo::language(conn), "Saved. The next scan links the folder."))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use moth_core::choices::ANY;
     use moth_core::installed::{Found, Source};
 
     fn conn() -> Connection {

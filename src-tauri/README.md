@@ -5808,6 +5808,22 @@ The pure parts (code, offer expiry and tries, SPAKE2 exchange and sealed channel
 
 Nenad's rule (2026-10-30): when data conflicts or is unclear, Moth asks instead of deciding, then offers to remember the answer so the next one is automatic. `moth_core::choices` is the pure part: a closed `ChoiceKind` list (one per conflict type, added as each conversion lands), scope strings (`*`, `game:<appid>`, `pair:<a>|<b>`, `account:<id>`, `process:<key>`, wrapped as `device:<id>|<scope>` for kinds that are about this computer only) and `resolve`, which looks through the scopes most specific first and ends at `*`. `choice_rules(kind, scope, choice, decided_at)` holds the saved answers as a synced set family (`set_events`, unprofiled like `ignored_processes`); `choice_rules.rs` lists, remembers, forgets and resolves them. A producer computes the conflict, calls `resolve`, applies a saved answer or raises a question; what `choice` means is the producer's. Open questions (`choice_questions`) and a 90-day journal of what Moth decided on its own (`auto_choices`, each with an optional undo payload) are local tables in `choice_questions.rs`. `choice_commands.rs` exposes them: `get_choice_questions`, `answer_choice` (validates the option and the offered scope, saves the rule, then `choice_apply::apply` does the producer's work), `get_remembered_choices`, `forget_choice` and `undo_decided`. The Needs-you items (`useChoiceInbox`) open a "Just this time / one button per offered scope" step (`RememberChoiceDialog`), and Settings > Data lists the rules ("Ask me again") and the journal ("Undo"). Each conversion adds its `ChoiceKind`, its producer and its arm in `choice_apply`.
 
+### Remembered choices: the reader's language (2026-12-05)
+
+A question is worded when Notifications reads it, not when it is raised. Each producer keeps the facts its wording
+needs in the row's `context` (the game's appid, the minutes, asleep or idle, the copies and their minutes, the
+folder or spreadsheet name and the candidate games), and `choice_questions::pending` hands them to the kind's
+`reworded`, which calls the pure wording in `moth_core::choice_words` with the reader's language. Game names are
+looked up again at that moment. The journal under Remembered choices stores a `choice_words::Decided` record as
+JSON in `auto_choices.text`; `view` words it in the reader's language. The saved rules read through
+`choices::rule_row`, which names the answer (`choice_words::answer_label`) and the game instead of the raw ids.
+
+Rows from before keep showing: a question raised before its context carried the facts (gap, placed, stream,
+overlap, CSV, folder and lost-play questions) is shown as it was stored, in the language of that time, until it
+is answered or withdrawn; exit, launcher, Proton, PlayStation account, restore and several-games questions are
+worded again from what their old context already held. A journal line stored as plain English text stays as it
+was written. No migration: both tables already hold JSON or text, and a record tells itself apart by parsing.
+
 ### Remembered choices: several games running (conversion 1)
 
 With nothing in focus and no busiest game, `LiveState::tick` no longer starts the alphabetically first running game. It starts nothing and returns the candidates in `TickOutcome.undecided`; `Observation.preferred` carries the game a saved answer names. `choice_several.rs` resolves that answer (every pair of running games, most specific first, then `*`; the answer only counts if that game is running), raises or takes back the one open question per poll, and journals the pick. Answering starts the chosen game from that moment through `Action::StartChosen` if nothing else is recording, so the time before the answer is not counted.

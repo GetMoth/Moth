@@ -5,7 +5,6 @@
 use chrono::{DateTime, Duration, FixedOffset, Timelike};
 
 use crate::domain::Session;
-use crate::format::fhm;
 use crate::placement::{suggestion, Context, Delta, PlacementDayInput};
 
 pub const EXPIRY_DAYS: i64 = 7;
@@ -104,13 +103,14 @@ impl Standing {
     }
 }
 
-/// `when` is the start in the person's words ("Thu 14 Aug, 20:15").
-pub fn note(standing: Standing, game: &str, when: &str, window: i64) -> String {
-    let up_to = fhm(window as f64 / 60.0);
+/// `when` is the start in the reader's words ("Thu 14 Aug, 20:15"); the note is worded in `lang`.
+pub fn note(lang: crate::i18n::Lang, standing: Standing, game: &str, when: &str, window: i64) -> String {
+    use crate::i18n::{tr_plural_with, tr_with};
+    let up_to = crate::format::fhm_l(lang, window as f64 / 60.0);
     match standing {
-        Standing::Waiting => format!("Moth lost track of a {game} session that began {when}: the game closed while Moth was off. When the store counts the extra hours, Moth will offer to place them from that start (up to {up_to})."),
-        Standing::NoHours => format!("Moth lost track of a {game} session that began {when}: the game closed while Moth was off. Its store does not report play time, so Moth cannot fill it in. You can add the time by hand."),
-        Standing::Expired => format!("Moth lost track of a {game} session that began {when}, and the store reported no extra hours for it in {EXPIRY_DAYS} days. Moth stopped waiting. You can add the time by hand."),
+        Standing::Waiting => tr_with(lang, "Moth lost track of a {} session that began {}: the game closed while Moth was off. When the store counts the extra hours, Moth will offer to place them from that start (up to {}).", &[game, when, &up_to]),
+        Standing::NoHours => tr_with(lang, "Moth lost track of a {} session that began {}: the game closed while Moth was off. Its store does not report play time, so Moth cannot fill it in. You can add the time by hand.", &[game, when]),
+        Standing::Expired => tr_plural_with(lang, EXPIRY_DAYS, "Moth lost track of a {2} session that began {3}, and the store reported no extra hours for it in 1 day. Moth stopped waiting. You can add the time by hand.", "Moth lost track of a {2} session that began {3}, and the store reported no extra hours for it in {1} days. Moth stopped waiting. You can add the time by hand.", &[game, when]),
     }
 }
 

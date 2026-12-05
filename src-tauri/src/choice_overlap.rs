@@ -2,8 +2,9 @@
 
 use anyhow::Result;
 use chrono::{DateTime, Local, Utc};
-use moth_core::choices::{game_scope, ChoiceKind, ChoiceOption, ChoiceQuestion, RememberOffer, ANY};
-use moth_core::format::fhm;
+use moth_core::choice_words;
+use moth_core::choices::{game_scope, ChoiceKind, ChoiceQuestion};
+use moth_core::i18n::{tr, tr_plural_with, Lang};
 use rusqlite::Connection;
 use serde_json::json;
 
@@ -41,36 +42,33 @@ fn name(conn: &Connection, appid: &str) -> String {
 
 pub fn ask(conn: &Connection, edit: &YearSessionEdit, covered_minutes: f64) -> Result<()> {
     let YearSessionEdit::Add { appid, start, end, device } = edit else { return Ok(()) };
-    let name = name(conn, appid);
-    let question = ChoiceQuestion {
-        id: format!("{}:{appid}#{start}#{end}", ChoiceKind::LogOverlap.key()),
-        kind: ChoiceKind::LogOverlap.key().to_string(),
-        title: format!("{name}: {} of the time you added is already recorded. What should Moth add?", fhm(covered_minutes / 60.0)),
-        sub: "Adding all of it counts those hours twice; adding only the part nothing covers keeps the total honest if the recording was right.".to_string(),
-        options: vec![
-            ChoiceOption { id: GAPS.into(), label: "Only the part not already recorded".into() },
-            ChoiceOption { id: WHOLE.into(), label: "All of it".into() },
-            ChoiceOption { id: NONE.into(), label: "Nothing".into() },
-        ],
-        offers: vec![RememberOffer { scope: game_scope(appid), label: format!("Every time for {name}") }, RememberOffer { scope: ANY.to_string(), label: "Every time, for every game".to_string() }],
-    };
-    choice_questions::raise(conn, &question, &json!({"appid": appid, "start": start, "end": end, "device": device}), chrono::Utc::now())
+    let id = format!("{}:{appid}#{start}#{end}", ChoiceKind::LogOverlap.key());
+    let question = choice_words::overlap(crate::repo::language(conn), &id, appid, &name(conn, appid), covered_minutes);
+    choice_questions::raise(conn, &question, &json!({"appid": appid, "start": start, "end": end, "device": device, "covered": covered_minutes}), chrono::Utc::now())
+}
+
+/// The stored question worded again in `lang`; `None` for a row raised before the context carried the minutes.
+pub fn reworded(conn: &Connection, lang: Lang, id: &str, context: &serde_json::Value) -> Option<ChoiceQuestion> {
+    let appid = context["appid"].as_str()?;
+    Some(choice_words::overlap(lang, id, appid, &name(conn, appid), context["covered"].as_f64()?))
 }
 
 pub fn apply(conn: &Connection, answered: &Answered) -> Result<String> {
     let text = |k: &str| answered.context[k].as_str().unwrap_or_default().to_string();
     let edit = YearSessionEdit::Add { appid: text("appid"), start: text("start"), end: text("end"), device: answered.context["device"].as_str().map(str::to_string) };
     let ids = crate::year_edit::apply_with(conn, &edit, Local::now().naive_local(), Some(answered.option.as_str())).map_err(anyhow::Error::msg)?.1;
+    let lang = crate::repo::language(conn);
     Ok(match (answered.option.as_str(), ids.len()) {
-        (NONE, _) | (_, 0) => "Nothing was added.".to_string(),
-        (_, 1) => "Added the session.".to_string(),
-        (_, n) => format!("Added {n} sessions around what was recorded."),
+        (NONE, _) | (_, 0) => tr(lang, "Nothing was added."),
+        (_, 1) => tr(lang, "Added the session."),
+        (_, n) => tr_plural_with(lang, n as i64, "Added 1 session around what was recorded.", "Added {} sessions around what was recorded.", &[]),
     })
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use moth_core::choices::ANY;
     use chrono::NaiveDateTime;
 
     fn conn() -> Connection {

@@ -11,17 +11,11 @@ use crate::{repo, set_events};
 
 const HOURS: &str = "hours_per_week";
 
-fn shown(table: &str, value: &Value) -> String {
-    if table == "settings_toggles" {
-        return if value.as_i64().unwrap_or(0) == 0 && value.as_bool() != Some(true) { "off" } else { "on" }.to_string();
-    }
-    value.as_f64().map_or_else(|| value.to_string(), |h| format!("{h} h"))
-}
-
-fn label(table: &str, parts: &[String]) -> Option<String> {
+/// The setting a synced row is and whether it is a toggle; `None` for a row Moth does not write down.
+fn setting(table: &str, parts: &[String]) -> Option<(String, bool)> {
     match (table, parts) {
-        ("prefs_scalar", [column]) if column == HOURS => Some("weekly hours".to_string()),
-        ("settings_toggles", [name]) => Some(name.replace('_', " ")),
+        ("prefs_scalar", [column]) if column == HOURS => Some(("weekly_hours".to_string(), false)),
+        ("settings_toggles", [name]) => Some((name.clone(), true)),
         _ => None,
     }
 }
@@ -35,13 +29,13 @@ fn default_of(table: &str, parts: &[String]) -> Option<Value> {
 }
 
 pub fn note(conn: &Connection, table: &str, parts: &[String], before: Option<&Value>, after: &Value) -> Result<()> {
-    let (Some(before), Some(label)) = (before, label(table, parts)) else { return Ok(()) };
+    let (Some(before), Some((setting, toggle))) = (before, setting(table, parts)) else { return Ok(()) };
     if before == after || default_of(table, parts).as_ref() == Some(before) {
         return Ok(());
     }
-    let text = format!("Another device changed {label} from {} to {}.", shown(table, before), shown(table, after));
+    let record = moth_core::choice_words::Decided::SettingChanged { setting, toggle, from: before.clone(), to: after.clone() };
     let undo = json!({"table": table, "parts": parts, "before": before});
-    choice_questions::journal(conn, ChoiceKind::SyncConflict, &text, Some(&undo), Utc::now())
+    choice_questions::journal(conn, ChoiceKind::SyncConflict, &record.stored(), Some(&undo), Utc::now())
 }
 
 fn undo_local_row(conn: &Connection, table: &str, payload: &Value) -> Result<()> {
@@ -114,7 +108,7 @@ mod tests {
         note(&c, "prefs_scalar", &["hours_per_week".to_string()], Some(&json!(9)), &json!(14)).unwrap();
         let view = choice_questions::view(&c, Utc::now()).unwrap();
         assert_eq!(view.decided.len(), 1);
-        assert_eq!(view.decided[0].text, "Another device changed weekly hours from 9 h to 14 h.");
+        assert_eq!(view.decided[0].text, "Another device changed weekly hours from 9h to 14h.");
         set_events::put(&c, &uuid, "prefs_scalar", &["hours_per_week"], Some(json!(14))).unwrap();
         let (kind, payload) = choice_questions::take_undo(&c, view.decided[0].id.parse().unwrap()).unwrap();
         assert_eq!(kind, ChoiceKind::SyncConflict);

@@ -5,6 +5,7 @@
 
 use anyhow::{anyhow, Result};
 use chrono::{DateTime, Duration, Utc};
+use moth_core::choice_words::Decided;
 use moth_core::choices::{self, ChoiceKind, ChoiceQuestion, ChoiceQuestions, DecidedRow, RememberedChoices};
 use rusqlite::{params, Connection, OptionalExtension};
 use serde_json::Value;
@@ -36,8 +37,30 @@ pub fn withdraw_kind_not_in(conn: &Connection, kind: ChoiceKind, keep: &[String]
     stale.iter().try_for_each(|id| withdraw(conn, id))
 }
 
-/// The open questions. A kind that can be worded again (PlayStation caps) is shown in the reader's language; any
-/// other row, and one raised before its context carried what the wording needs, is shown as it was stored.
+/// A stored question worded again in `lang` from its context; `None` when the row was raised before its context
+/// carried what the wording needs.
+fn reworded(conn: &Connection, lang: moth_core::i18n::Lang, kind: ChoiceKind, id: &str, context: &Value) -> Option<ChoiceQuestion> {
+    match kind {
+        ChoiceKind::SeveralRunning => crate::choice_several::reworded(conn, lang, id),
+        ChoiceKind::RestoreConflict => crate::choice_restore::reworded(lang, id, context),
+        ChoiceKind::PsnAccount => Some(moth_core::choice_words::psn_account(lang, id)),
+        ChoiceKind::PlacedVsRecorded => crate::choice_placed::reworded(conn, lang, id, context),
+        ChoiceKind::StreamVsPsn => crate::choice_stream::reworded(conn, lang, id, context),
+        ChoiceKind::GapCounts => crate::choice_gap::reworded(conn, lang, id, context),
+        ChoiceKind::FolderName => crate::choice_folder::reworded(conn, lang, id, context),
+        ChoiceKind::PsnCap => crate::choice_cap::reworded(conn, lang, id, context),
+        ChoiceKind::CsvMatch => crate::choice_csv::reworded(conn, lang, id, context),
+        ChoiceKind::LogOverlap => crate::choice_overlap::reworded(conn, lang, id, context),
+        ChoiceKind::LauncherOverwrite => crate::choice_launcher::reworded(conn, lang, id, context),
+        ChoiceKind::ExitBlock => crate::choice_exit::reworded(conn, lang, id, context),
+        ChoiceKind::ProtonKeep => crate::choice_proton::reworded(conn, lang, id, context),
+        ChoiceKind::LostPlayCopy => crate::lost_play::reworded(conn, lang, id, context),
+        ChoiceKind::SyncConflict => None,
+    }
+}
+
+/// The open questions, each worded again in the reader's language from the facts its context keeps. A row raised
+/// before its context carried those facts is shown as it was stored (in the language of that time).
 pub fn pending(conn: &Connection) -> Result<ChoiceQuestions> {
     let lang = crate::repo::language(conn);
     let mut stmt = conn.prepare("SELECT question, kind, context FROM choice_questions ORDER BY raised_at, id")?;
@@ -45,10 +68,7 @@ pub fn pending(conn: &Connection) -> Result<ChoiceQuestions> {
     let mut items = Vec::new();
     for (question, kind, context) in rows {
         let Ok(stored) = serde_json::from_str::<ChoiceQuestion>(&question) else { continue };
-        let fresh = (kind == ChoiceKind::PsnCap.key())
-            .then(|| serde_json::from_str::<Value>(&context).ok())
-            .flatten()
-            .and_then(|c| crate::choice_cap::reworded(conn, lang, &stored.id, &c));
+        let fresh = ChoiceKind::from_key(&kind).zip(serde_json::from_str::<Value>(&context).ok()).and_then(|(k, c)| reworded(conn, lang, k, &stored.id, &c));
         items.push(fresh.unwrap_or(stored));
     }
     Ok(ChoiceQuestions { items })
@@ -66,11 +86,11 @@ pub fn answer(conn: &Connection, id: &str, option: &str, remember: Option<&str>)
     let question: ChoiceQuestion = serde_json::from_str(&question)?;
     let kind = ChoiceKind::from_key(&question.kind).ok_or_else(|| anyhow!(GONE))?;
     if !question.options.iter().any(|o| o.id == option) {
-        return Err(anyhow!("That is not one of the answers."));
+        return Err(anyhow!(moth_core::i18n::i18n_key("That is not one of the answers.")));
     }
     if let Some(scope) = remember {
         if !question.offers.iter().any(|o| o.scope == scope) {
-            return Err(anyhow!("That is not a way to keep this answer."));
+            return Err(anyhow!(moth_core::i18n::i18n_key("That is not a way to keep this answer.")));
         }
         crate::choice_rules::remember(conn, kind, scope, option)?;
     }
@@ -86,8 +106,8 @@ pub fn journal(conn: &Connection, kind: ChoiceKind, text: &str, undo: Option<&Va
 
 pub fn take_undo(conn: &Connection, id: i64) -> Result<(ChoiceKind, Value)> {
     let (kind, undo): (String, Option<String>) = conn.query_row("SELECT kind, undo FROM auto_choices WHERE id = ?1", [id], |r| Ok((r.get(0)?, r.get(1)?)))?;
-    let kind = ChoiceKind::from_key(&kind).ok_or_else(|| anyhow!("That decision cannot be undone."))?;
-    let undo = undo.ok_or_else(|| anyhow!("That decision cannot be undone."))?;
+    let kind = ChoiceKind::from_key(&kind).ok_or_else(|| anyhow!(moth_core::i18n::i18n_key("That decision cannot be undone.")))?;
+    let undo = undo.ok_or_else(|| anyhow!(moth_core::i18n::i18n_key("That decision cannot be undone.")))?;
     conn.execute("UPDATE auto_choices SET undo = NULL WHERE id = ?1", [id])?;
     Ok((kind, serde_json::from_str(&undo)?))
 }
@@ -97,10 +117,12 @@ pub fn view(conn: &Connection, now: DateTime<Utc>) -> Result<RememberedChoices> 
     let own = crate::session_events::device_id(conn)?;
     let rules = crate::choice_rules::visible(conn)?;
     let names = if rules.iter().any(|r| choices::scope_device(&r.scope).is_some_and(|d| d != own.as_str())) { crate::sync_peers::peer_names(conn)? } else { Default::default() };
-    let rules = rules.iter().map(|r| choices::rule_row(r, own.as_str(), |d| names.get(d).cloned())).collect();
+    let lang = crate::repo::language(conn);
+    let game = |appid: &str| crate::repo::game_name(conn, appid).ok();
+    let rules = rules.iter().map(|r| choices::rule_row(lang, r, own.as_str(), |d| names.get(d).cloned(), game)).collect();
     let mut stmt = conn.prepare("SELECT id, text, decided_at, undo IS NOT NULL FROM auto_choices ORDER BY decided_at DESC, id DESC LIMIT 200")?;
     let decided = stmt
-        .query_map([], |r| Ok(DecidedRow { id: r.get::<_, i64>(0)?.to_string(), text: r.get(1)?, when: r.get(2)?, undoable: r.get(3)? }))?
+        .query_map([], |r| Ok(DecidedRow { id: r.get::<_, i64>(0)?.to_string(), text: Decided::text_of(lang, &r.get::<_, String>(1)?), when: r.get(2)?, undoable: r.get(3)? }))?
         .collect::<rusqlite::Result<_>>()?;
     Ok(RememberedChoices { rules, decided })
 }
@@ -157,5 +179,37 @@ mod tests {
         assert!(take_undo(&conn, v.decided[0].id.parse().unwrap()).is_err());
         assert_eq!(take_undo(&conn, id).unwrap().1["x"], 2);
         assert!(take_undo(&conn, id).is_err());
+    }
+
+    fn set_language(conn: &Connection, code: &str) {
+        crate::repo::set_settings_value(conn, &crate::repo::current_user(conn).unwrap(), "language", code).unwrap();
+    }
+
+    #[test]
+    fn a_question_and_a_journal_record_are_worded_in_the_language_chosen_when_read() {
+        let conn = conn();
+        let english = moth_core::choice_words::gap(moth_core::i18n::Lang::English, "gap_counts:7#e", "7", "7", 90.0, true);
+        raise(&conn, &english, &serde_json::json!({"appid": "7", "start": "2026-10-30T08:00:00Z", "end": "2026-10-30T08:30:00Z", "to": "2026-10-30T10:00:00Z", "slept": true}), now()).unwrap();
+        journal(&conn, ChoiceKind::PlacedVsRecorded, &Decided::PlacedReduced { name: "Hades".into(), minutes: 45.0 }.stored(), None, now()).unwrap();
+        assert_eq!(pending(&conn).unwrap().items, vec![english.clone()]);
+        assert_eq!(view(&conn, now()).unwrap().decided[0].text, "Took 45m off the store time placed for Hades, as you chose.");
+        set_language(&conn, "de");
+        let de = pending(&conn).unwrap().items.remove(0);
+        assert_eq!((de.id.as_str(), de.options.len()), (english.id.as_str(), 2));
+        assert!(de.title.starts_with("7") && de.title != english.title && !de.title.contains("asleep"), "{}", de.title);
+        assert_ne!(de.options[0].label, english.options[0].label);
+        let line = view(&conn, now()).unwrap().decided.remove(0).text;
+        assert!(line.contains("Hades") && !line.contains("as you chose"), "{line}");
+    }
+
+    #[test]
+    fn rows_stored_as_english_text_by_an_older_version_still_show_as_they_were() {
+        let conn = conn();
+        let old = ChoiceQuestion { id: "gap_counts:7#old".into(), kind: "gap_counts".into(), title: "Hades: count the 1h the computer was asleep?".into(), sub: "Old words.".into(), options: vec![], offers: vec![] };
+        raise(&conn, &old, &serde_json::json!({"appid": "7", "start": "s", "end": "2026-10-30T08:30:00Z", "to": "2026-10-30T09:30:00Z"}), now()).unwrap();
+        journal(&conn, ChoiceKind::GapCounts, "Counted the 1h asleep after Hades as play, as you chose.", None, now()).unwrap();
+        set_language(&conn, "de");
+        assert_eq!(pending(&conn).unwrap().items, vec![old]);
+        assert_eq!(view(&conn, now()).unwrap().decided[0].text, "Counted the 1h asleep after Hades as play, as you chose.");
     }
 }

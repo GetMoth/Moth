@@ -118,6 +118,7 @@ pub mod week_picks;
 pub mod world;
 pub mod prefs_merge;
 pub mod choices;
+pub mod choice_words;
 pub mod library_ops;
 pub mod finish_release;
 pub mod release_check;

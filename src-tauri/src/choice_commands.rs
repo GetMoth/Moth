@@ -25,7 +25,8 @@ pub fn get_remembered_choices(state: State<AppState>) -> IpcResult<RememberedCho
 
 #[tauri::command]
 pub async fn answer_choice(app: tauri::AppHandle, id: String, option: String, remember: Option<String>) -> IpcResult<String> {
-    crate::writer::run(&app, "answer_choice", move |app| answer_choice_now(tauri::Manager::state(app), tauri::Manager::state(app), id, option, remember)).await
+    let lang = crate::steam_login_window::app_lang(&app);
+    crate::writer::run(&app, "answer_choice", move |app| answer_choice_now(tauri::Manager::state(app), tauri::Manager::state(app), id, option, remember)).await.map_err(|e| e.translated(lang))
 }
 
 pub fn answer_choice_now(state: State<AppState>, wiping: State<Wiping>, id: String, option: String, remember: Option<String>) -> Result<String, String> {
@@ -42,7 +43,8 @@ pub fn answer_choice_now(state: State<AppState>, wiping: State<Wiping>, id: Stri
 
 #[tauri::command]
 pub async fn forget_choice(app: tauri::AppHandle, kind: String, scope: String) -> IpcResult<RememberedChoices> {
-    crate::writer::run(&app, "forget_choice", move |app| forget_choice_now(tauri::Manager::state(app), tauri::Manager::state(app), kind, scope)).await
+    let lang = crate::steam_login_window::app_lang(&app);
+    crate::writer::run(&app, "forget_choice", move |app| forget_choice_now(tauri::Manager::state(app), tauri::Manager::state(app), kind, scope)).await.map_err(|e| e.translated(lang))
 }
 
 pub fn forget_choice_now(state: State<AppState>, wiping: State<Wiping>, kind: String, scope: String) -> Result<RememberedChoices, String> {
@@ -55,7 +57,8 @@ pub fn forget_choice_now(state: State<AppState>, wiping: State<Wiping>, kind: St
 
 #[tauri::command]
 pub async fn undo_decided(app: tauri::AppHandle, id: String) -> IpcResult<RememberedChoices> {
-    crate::writer::run(&app, "undo_decided", move |app| undo_decided_now(tauri::Manager::state(app), tauri::Manager::state(app), id)).await
+    let lang = crate::steam_login_window::app_lang(&app);
+    crate::writer::run(&app, "undo_decided", move |app| undo_decided_now(tauri::Manager::state(app), tauri::Manager::state(app), id)).await.map_err(|e| e.translated(lang))
 }
 
 pub fn undo_decided_now(state: State<AppState>, wiping: State<Wiping>, id: String) -> Result<RememberedChoices, String> {

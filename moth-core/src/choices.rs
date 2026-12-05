@@ -4,6 +4,8 @@
 
 use serde::{Deserialize, Serialize};
 
+use crate::i18n::{tr, tr_with, Lang};
+
 pub const ANY: &str = "*";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -170,15 +172,19 @@ pub fn rekey_scope(scope: &str, alias: &str, canonical: &str) -> Rekey {
     Rekey::To(device.map_or(rebuilt.clone(), |d| format!("{d}|{rebuilt}")))
 }
 
-/// What a scope string says about its reach, for the Settings sentence.
-pub fn scope_label(scope: &str) -> String {
+/// What a scope string says about its reach, for the Settings sentence, in `lang`; `game_name` names an appid.
+pub fn scope_label(lang: Lang, scope: &str, game_name: impl Fn(&str) -> Option<String>) -> String {
     let rest = scope.split_once('|').filter(|_| scope.starts_with("device:")).map_or(scope, |(_, rest)| rest);
+    let named = |appid: &str| game_name(appid).unwrap_or_else(|| appid.to_string());
     match rest.split_once(':') {
-        _ if rest == ANY => "everywhere".to_string(),
-        Some(("game", appid)) => format!("for {appid}"),
-        Some(("pair", pair)) => format!("for {}", pair.replace('|', " and ")),
-        Some(("account", id)) => format!("for account {id}"),
-        Some(("process", key)) => format!("for {key}"),
+        _ if rest == ANY => tr(lang, "everywhere"),
+        Some(("game", appid)) => tr_with(lang, "for {}", &[&named(appid)]),
+        Some(("pair", pair)) => match pair.split_once('|') {
+            Some((a, b)) => tr_with(lang, "for {} and {}", &[&named(a), &named(b)]),
+            None => tr_with(lang, "for {}", &[pair]),
+        },
+        Some(("account", id)) => tr_with(lang, "for account {}", &[id]),
+        Some(("process", key)) => tr_with(lang, "for {}", &[key.strip_prefix("csv:").unwrap_or(key)]),
         _ => rest.to_string(),
     }
 }
@@ -249,19 +255,21 @@ pub fn scope_device(scope: &str) -> Option<&str> {
     scope.strip_prefix("device:").and_then(|rest| rest.split_once('|')).map(|(device, _)| device)
 }
 
-/// `own` is this device's id; `paired_name` names a device by id and is `None` for one that is not paired (any more).
-pub fn rule_row(rule: &Rule, own: &str, paired_name: impl Fn(&str) -> Option<String>) -> RuleRow {
-    let choice = rule.choice.replace('_', " ");
-    let reach = scope_label(&rule.scope);
-    let device = match scope_device(&rule.scope) {
-        None => String::new(),
-        Some(d) if d == own => ", on this computer".to_string(),
+/// `own` is this device's id; `paired_name` names a device by id and is `None` for one that is not paired (any more);
+/// `game_name` names an appid. Worded in `lang`.
+pub fn rule_row(lang: Lang, rule: &Rule, own: &str, paired_name: impl Fn(&str) -> Option<String>, game_name: impl Fn(&str) -> Option<String>) -> RuleRow {
+    let choice = crate::choice_words::answer_label(lang, rule.kind, &rule.choice, &game_name);
+    let reach = scope_label(lang, &rule.scope, &game_name);
+    let reach = match scope_device(&rule.scope) {
+        None => reach,
+        Some(d) if d == own => tr_with(lang, "{}, on this computer", &[&reach]),
         Some(d) => match paired_name(d) {
-            Some(name) => format!(", on {name}"),
-            None => ", on a device that is no longer paired".to_string(),
+            Some(name) => tr_with(lang, "{}, on {}", &[&reach, &name]),
+            None => tr_with(lang, "{}, on a device that is no longer paired", &[&reach]),
         },
     };
-    RuleRow { kind: rule.kind.key().to_string(), scope: rule.scope.clone(), text: format!("{}: {choice} ({reach}{device})", rule.kind.title()), hide_only: scope_device(&rule.scope).is_some_and(|d| d != own) }
+    let text = tr_with(lang, "{}: {} ({})", &[&tr(lang, rule.kind.title()), &choice, &reach]);
+    RuleRow { kind: rule.kind.key().to_string(), scope: rule.scope.clone(), text, hide_only: scope_device(&rule.scope).is_some_and(|d| d != own) }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -314,9 +322,13 @@ mod tests {
 
     #[test]
     fn a_saved_rule_reads_as_one_sentence_with_its_reach() {
-        let row = rule_row(&rule(ChoiceKind::PsnAccount, &game_scope("7"), "keep_both"), "d1", |_| None);
+        let row = rule_row(Lang::English, &rule(ChoiceKind::PsnAccount, &game_scope("7"), "keep_both"), "d1", |_| None, |_| None);
         assert_eq!(row.text, "A PlayStation sign-in that looks like another account: keep both (for 7)");
-        let here = rule_row(&rule(ChoiceKind::SeveralRunning, &on_device(ANY, "d1"), "alphabetical"), "d1", |_| None);
+        let named = rule_row(Lang::English, &rule(ChoiceKind::GapCounts, &game_scope("7"), "skip"), "d1", |_| None, |a| (a == "7").then(|| "Hades".to_string()));
+        assert_eq!(named.text, "Time while Moth was off, asleep or the person was idle: Don't count it (for Hades)");
+        let de = rule_row(Lang::German, &rule(ChoiceKind::GapCounts, &game_scope("7"), "skip"), "d1", |_| None, |a| (a == "7").then(|| "Hades".to_string()));
+        assert!(de.text.contains("Hades") && !de.text.contains("count it") && !de.text.contains("for Hades"), "{}", de.text);
+        let here = rule_row(Lang::English, &rule(ChoiceKind::SeveralRunning, &on_device(ANY, "d1"), "alphabetical"), "d1", |_| None, |_| None);
         assert!(here.text.ends_with("(everywhere, on this computer)"), "{}", here.text);
         assert!(!here.hide_only && !row.hide_only);
     }
@@ -324,20 +336,21 @@ mod tests {
     #[test]
     fn a_rule_from_another_device_says_which_device_or_that_it_is_no_longer_paired() {
         let theirs = rule(ChoiceKind::LostPlayCopy, &on_device(&game_scope("7"), "d2"), "acct|7");
-        let named = rule_row(&theirs, "d1", |d| (d == "d2").then(|| "Steam Deck".to_string()));
+        let named = rule_row(Lang::English, &theirs, "d1", |d| (d == "d2").then(|| "Steam Deck".to_string()), |_| None);
         assert!(named.text.ends_with("(for 7, on Steam Deck)"), "{}", named.text);
         assert!(named.hide_only);
-        let unknown = rule_row(&theirs, "d1", |_| None);
+        let unknown = rule_row(Lang::English, &theirs, "d1", |_| None, |_| None);
         assert!(unknown.text.ends_with("(for 7, on a device that is no longer paired)"), "{}", unknown.text);
     }
 
     #[test]
     fn scopes_read_as_plain_words() {
-        assert_eq!(scope_label(ANY), "everywhere");
-        assert_eq!(scope_label(&game_scope("7")), "for 7");
-        assert_eq!(scope_label(&on_device(&game_scope("7"), "d1")), "for 7");
-        assert_eq!(scope_label(&pair_scope("a", "b")), "for a and b");
-        assert_eq!(scope_label(&process_scope("Hades")), "for Hades");
+        let none = |_: &str| None;
+        assert_eq!(scope_label(Lang::English, ANY, none), "everywhere");
+        assert_eq!(scope_label(Lang::English, &game_scope("7"), none), "for 7");
+        assert_eq!(scope_label(Lang::English, &on_device(&game_scope("7"), "d1"), none), "for 7");
+        assert_eq!(scope_label(Lang::English, &pair_scope("a", "b"), none), "for a and b");
+        assert_eq!(scope_label(Lang::English, &process_scope("Hades"), none), "for Hades");
     }
 
     #[test]

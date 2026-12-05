@@ -2,7 +2,9 @@
 
 use anyhow::Result;
 use chrono::Utc;
-use moth_core::choices::{game_scope, ChoiceKind, ChoiceOption, ChoiceQuestion, RememberOffer, ANY};
+use moth_core::choice_words::{self, Decided};
+use moth_core::choices::{game_scope, ChoiceKind, ChoiceQuestion};
+use moth_core::i18n::{tr, Lang};
 use rusqlite::{params, Connection, OptionalExtension};
 use serde_json::json;
 
@@ -34,12 +36,6 @@ impl Place {
         }
     }
 
-    fn label(self) -> &'static str {
-        match self {
-            Place::Exe => "program",
-            Place::Dir => "folder",
-        }
-    }
 }
 
 fn current(conn: &Connection, appid: &str, place: Place) -> Result<Option<String>> {
@@ -68,18 +64,16 @@ fn name(conn: &Connection, appid: &str) -> String {
 }
 
 fn ask(conn: &Connection, appid: &str, place: Place, mine: &str, path: &str) -> Result<String> {
-    let name = name(conn, appid);
     let id = id(appid, place, mine, path);
-    let question = ChoiceQuestion {
-        id: id.clone(),
-        kind: ChoiceKind::LauncherOverwrite.key().to_string(),
-        title: format!("{name}: use the launcher's {} instead of yours?", place.label()),
-        sub: format!("The launcher lists {path}, but you set {mine}. Moth keeps yours until you choose."),
-        options: vec![ChoiceOption { id: FOLLOW.into(), label: "Use the launcher's".into() }, ChoiceOption { id: KEEP.into(), label: "Keep mine".into() }],
-        offers: vec![RememberOffer { scope: game_scope(appid), label: format!("Every time for {name}") }, RememberOffer { scope: ANY.to_string(), label: "Every time, for every game".to_string() }],
-    };
+    let question = choice_words::launcher(repo::language(conn), &id, appid, &name(conn, appid), place == Place::Exe, path, mine);
     choice_questions::raise(conn, &question, &json!({"appid": appid, "place": place.id(), "path": path, "mine": mine}), Utc::now())?;
     Ok(id)
+}
+
+/// The stored question worded again in `lang`.
+pub fn reworded(conn: &Connection, lang: Lang, id: &str, context: &serde_json::Value) -> Option<ChoiceQuestion> {
+    let (appid, place) = (context["appid"].as_str()?, Place::from_id(context["place"].as_str()?)?);
+    Some(choice_words::launcher(lang, id, appid, &name(conn, appid), place == Place::Exe, context["path"].as_str()?, context["mine"].as_str()?))
 }
 
 /// Applies what a launcher reports for one place of one game, answering the question id raised (if any) so the pass can withdraw the rest.
@@ -102,7 +96,7 @@ pub fn sync(conn: &Connection, appid: &str, place: Place, path: &str, asked: &mu
     match crate::choice_rules::resolve(conn, ChoiceKind::LauncherOverwrite, &[game_scope(appid)])?.map(|r| r.choice).as_deref() {
         Some(FOLLOW) => {
             write(conn, appid, place, path)?;
-            choice_questions::journal(conn, ChoiceKind::LauncherOverwrite, &format!("Followed the launcher's {} for {}, as you chose.", place.label(), name(conn, appid)), None, Utc::now())
+            choice_questions::journal(conn, ChoiceKind::LauncherOverwrite, &Decided::LauncherFollowed { name: name(conn, appid), exe: place == Place::Exe }.stored(), None, Utc::now())
         }
         Some(KEEP) => Ok(()),
         _ => {
@@ -117,23 +111,26 @@ pub fn settle(conn: &Connection, asked: &[String]) -> Result<()> {
 }
 
 pub fn apply(conn: &Connection, answered: &Answered) -> Result<String> {
+    let lang = repo::language(conn);
     let text = |k: &str| answered.context[k].as_str().unwrap_or_default().to_string();
     let (appid, path) = (text("appid"), text("path"));
-    let Some(place) = Place::from_id(&text("place")) else { return Ok("Saved.".to_string()) };
+    let Some(place) = Place::from_id(&text("place")) else { return Ok(tr(lang, "Saved.")) };
+    let exe = place == Place::Exe;
     if answered.option == FOLLOW {
         if current(conn, &appid, place)?.as_deref() != Some(text("mine").as_str()) {
-            return Ok(format!("Your {} changed since this was asked, so nothing was replaced.", place.label()));
+            return Ok(if exe { tr(lang, "Your program changed since this was asked, so nothing was replaced.") } else { tr(lang, "Your folder changed since this was asked, so nothing was replaced.") });
         }
         write(conn, &appid, place, &path)?;
-        return Ok(format!("Now using the launcher's {}.", place.label()));
+        return Ok(if exe { tr(lang, "Now using the launcher's program.") } else { tr(lang, "Now using the launcher's folder.") });
     }
     conn.execute("INSERT OR IGNORE INTO launcher_kept (appid, place, path) VALUES (?1, ?2, ?3)", params![appid, place.id(), path])?;
-    Ok(format!("Keeping your {}.", place.label()))
+    Ok(if exe { tr(lang, "Keeping your program.") } else { tr(lang, "Keeping your folder.") })
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use moth_core::choices::ANY;
 
     fn conn() -> Connection {
         crate::db::open(std::path::Path::new(":memory:")).unwrap()

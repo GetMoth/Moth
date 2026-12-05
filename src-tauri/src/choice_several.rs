@@ -2,8 +2,9 @@
 
 use anyhow::Result;
 use chrono::{DateTime, Utc};
+use moth_core::choice_words::Decided;
 use moth_core::choices::{pair_scope, ChoiceKind, ChoiceOption, ChoiceQuestion, RememberOffer, ANY};
-use moth_core::i18n::{tr, tr_with};
+use moth_core::i18n::{tr, tr_with, Lang};
 use rusqlite::Connection;
 use serde_json::json;
 
@@ -34,8 +35,7 @@ pub fn preferred(conn: &Connection, running: &[String]) -> Option<String> {
 
 pub fn journal_pick(conn: &Connection, appid: &str, now: DateTime<Utc>) {
     let name = game_name(conn, appid).unwrap_or_else(|_| appid.to_string());
-    let text = format!("Counted the time for {name} because you chose it when several games were open");
-    if let Err(e) = choice_questions::journal(conn, ChoiceKind::SeveralRunning, &text, None, now) {
+    if let Err(e) = choice_questions::journal(conn, ChoiceKind::SeveralRunning, &Decided::SeveralPicked { name }.stored(), None, now) {
         log::warn!("choices: could not write the journal reason={}", moth_core::diag_log::value(&format!("{e:#}")));
     }
 }
@@ -51,15 +51,20 @@ fn settle_now(conn: &Connection, undecided: &[String], now: DateTime<Utc>) -> Re
     let keep = (!undecided.is_empty()).then(|| format!("{PREFIX}{}", undecided.join("|")));
     choice_questions::withdraw_kind_except(conn, ChoiceKind::SeveralRunning, keep.as_deref())?;
     if let Some(id) = keep {
-        choice_questions::raise(conn, &question(conn, id, undecided)?, &json!({}), now)?;
+        choice_questions::raise(conn, &question(conn, crate::repo::language(conn), id, undecided)?, &json!({}), now)?;
     }
     Ok(())
 }
 
-fn question(conn: &Connection, id: String, undecided: &[String]) -> Result<ChoiceQuestion> {
+/// The stored question worded again in `lang`: the games are in its id.
+pub fn reworded(conn: &Connection, lang: Lang, id: &str) -> Option<ChoiceQuestion> {
+    let undecided: Vec<String> = id.strip_prefix(PREFIX)?.split('|').map(str::to_string).collect();
+    question(conn, lang, id.to_string(), &undecided).ok()
+}
+
+fn question(conn: &Connection, lang: Lang, id: String, undecided: &[String]) -> Result<ChoiceQuestion> {
     let names = undecided.iter().map(|a| Ok((a.clone(), game_name(conn, a)?))).collect::<Result<Vec<_>>>()?;
     let list = names.iter().map(|(_, n)| n.as_str()).collect::<Vec<_>>().join(", ");
-    let lang = crate::repo::language(conn);
     let mut offers = Vec::new();
     if let [a, b] = undecided {
         let (na, nb) = (&names[0].1, &names[1].1);

@@ -2,8 +2,9 @@
 
 use anyhow::Result;
 use chrono::Utc;
-use moth_core::choices::{game_scope, ChoiceKind, ChoiceOption, ChoiceQuestion, RememberOffer, ANY};
-use moth_core::format::fhm;
+use moth_core::choice_words::{self, Decided};
+use moth_core::choices::{game_scope, ChoiceKind, ChoiceQuestion};
+use moth_core::i18n::{tr, Lang};
 use rusqlite::Connection;
 use serde_json::json;
 
@@ -32,16 +33,19 @@ pub fn verdict(conn: &Connection, appid: &str, key: &str) -> Result<Verdict> {
 }
 
 pub fn ask(conn: &Connection, appid: &str, key: &str, minutes: u32) -> Result<()> {
-    let name = crate::repo::game_name(conn, appid).unwrap_or_else(|_| appid.to_string());
-    let question = ChoiceQuestion {
-        id: format!("{}:{key}", ChoiceKind::PlacedVsRecorded.key()),
-        kind: ChoiceKind::PlacedVsRecorded.key().to_string(),
-        title: format!("{name}: take {} off the store time you placed?", fhm(f64::from(minutes) / 60.0)),
-        sub: "Moth recorded play on days where you placed this game's store hours, so the same time may be counted twice. Keeping both leaves your totals as they are.".to_string(),
-        options: vec![ChoiceOption { id: REDUCE.into(), label: "Take it off the placed store time".into() }, ChoiceOption { id: KEEP.into(), label: "Keep both".into() }],
-        offers: vec![RememberOffer { scope: game_scope(appid), label: format!("Every time for {name}") }, RememberOffer { scope: ANY.to_string(), label: "Every time, for every game".to_string() }],
-    };
-    choice_questions::raise(conn, &question, &json!({"key": key}), Utc::now())
+    let id = format!("{}:{key}", ChoiceKind::PlacedVsRecorded.key());
+    let question = choice_words::placed(crate::repo::language(conn), &id, appid, &name(conn, appid), f64::from(minutes));
+    choice_questions::raise(conn, &question, &json!({"key": key, "appid": appid, "minutes": minutes}), Utc::now())
+}
+
+fn name(conn: &Connection, appid: &str) -> String {
+    crate::repo::game_name(conn, appid).unwrap_or_else(|_| appid.to_string())
+}
+
+/// The stored question worded again in `lang`; `None` for a row raised before the context carried the game and minutes.
+pub fn reworded(conn: &Connection, lang: Lang, id: &str, context: &serde_json::Value) -> Option<ChoiceQuestion> {
+    let appid = context["appid"].as_str()?;
+    Some(choice_words::placed(lang, id, appid, &name(conn, appid), context["minutes"].as_f64()?))
 }
 
 pub fn settle(conn: &Connection, asked: &[String]) -> Result<()> {
@@ -50,23 +54,25 @@ pub fn settle(conn: &Connection, asked: &[String]) -> Result<()> {
 }
 
 pub fn journal_reduced(conn: &Connection, appid: &str, minutes: u32) -> Result<()> {
-    let name = crate::repo::game_name(conn, appid).unwrap_or_else(|_| appid.to_string());
-    choice_questions::journal(conn, ChoiceKind::PlacedVsRecorded, &format!("Took {} off the store time placed for {name}, as you chose.", fhm(f64::from(minutes) / 60.0)), None, Utc::now())
+    let record = Decided::PlacedReduced { name: name(conn, appid), minutes: f64::from(minutes) };
+    choice_questions::journal(conn, ChoiceKind::PlacedVsRecorded, &record.stored(), None, Utc::now())
 }
 
 pub fn apply(conn: &Connection, answered: &Answered) -> Result<String> {
+    let lang = crate::repo::language(conn);
     let key = answered.context["key"].as_str().unwrap_or_default();
     if answered.option == KEEP {
         conn.execute("INSERT OR IGNORE INTO placement_kept (key) VALUES (?1)", [key])?;
-        return Ok("Kept both.".to_string());
+        return Ok(tr(lang, "Kept both."));
     }
     let n = crate::placement::reduce_forced(conn, key)?;
-    Ok(if n > 0 { "Took it off the placed store time.".to_string() } else { "Nothing left to take off.".to_string() })
+    Ok(if n > 0 { tr(lang, "Took it off the placed store time.") } else { tr(lang, "Nothing left to take off.") })
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use moth_core::choices::ANY;
 
     fn conn() -> Connection {
         crate::db::open(std::path::Path::new(":memory:")).unwrap()

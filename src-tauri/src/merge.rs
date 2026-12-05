@@ -3,6 +3,7 @@ use std::collections::BTreeMap;
 use anyhow::{bail, Context, Result};
 use serde_json::Value;
 use chrono::{DateTime, FixedOffset};
+use moth_core::i18n::i18n_key;
 use moth_core::merge::{plan_union, MergePlan, SessionSpan};
 use rusqlite::{params, Connection, OptionalExtension};
 
@@ -431,7 +432,7 @@ fn rekey_journal_undo(conn: &Connection, alias: &str, canonical: &str) -> Result
 type Row = serde_json::Map<String, Value>;
 type Clash = (&'static str, &'static str, Row, Row);
 
-const CLASH_TABLES: [(&str, &str); 3] = [("exe_paths", "program path"), ("launch_configs", "launch setup"), ("game_dirs", "game folder")];
+const CLASH_TABLES: [(&str, &str); 3] = [("exe_paths", i18n_key("program path")), ("launch_configs", i18n_key("launch setup")), ("game_dirs", i18n_key("game folder"))];
 
 fn row_json(conn: &Connection, table: &str, appid: &str) -> Result<Option<serde_json::Map<String, Value>>> {
     let mut stmt = conn.prepare(&format!("SELECT * FROM {table} WHERE appid = ?1"))?;
@@ -460,7 +461,7 @@ fn show_row(row: &serde_json::Map<String, Value>) -> String {
 
 fn journal_clashes(conn: &Connection, alias: &str, canonical: &str, dropped: Vec<Clash>) -> Result<()> {
     for (table, label, theirs, mine) in dropped {
-        let text = format!("A game link joined {alias} to {canonical}. Both had a {label}: kept {canonical}'s ({}), dropped {alias}'s ({}).", show_row(&mine), show_row(&theirs));
+        let text = moth_core::choice_words::Decided::LinkClash { alias: alias.to_string(), canonical: canonical.to_string(), what: label.to_string(), kept: show_row(&mine), dropped: show_row(&theirs) }.stored();
         let mut row = theirs;
         row.remove("appid");
         let undo = serde_json::json!({"local_table": table, "appid": canonical, "row": row});
@@ -497,7 +498,7 @@ fn rekey_rules(conn: &Connection, uuid: &str, alias: &str, canonical: &str) -> R
                 match rows.iter().find(|(p, _)| *p == there) {
                     None => edits.push(("choice_rules", there, Some(new_value))),
                     Some((_, kept)) if *kept != new_value => {
-                        let text = format!("A game link joined {alias} to {canonical}. Both had a saved answer for {kind}: kept {canonical}'s ({kept}), dropped {alias}'s ({new_value}).");
+                        let text = moth_core::choice_words::Decided::RuleClash { alias: alias.to_string(), canonical: canonical.to_string(), kind: kind.clone(), kept: kept.to_string(), dropped: new_value.to_string() }.stored();
                         let own = crate::session_events::device_id(conn)?;
                         let mine = moth_core::choices::scope_device(&there[1]).is_none_or(|d| d == own.as_str());
                         let undo = mine.then(|| serde_json::json!({"table": "choice_rules", "parts": there, "before": new_value}));

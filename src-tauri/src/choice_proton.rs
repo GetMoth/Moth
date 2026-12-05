@@ -2,7 +2,9 @@
 
 use anyhow::Result;
 use chrono::Utc;
-use moth_core::choices::{game_scope, ChoiceKind, ChoiceOption, ChoiceQuestion, RememberOffer, ANY};
+use moth_core::choice_words::{self, Decided};
+use moth_core::choices::{game_scope, ChoiceKind, ChoiceQuestion};
+use moth_core::i18n::{tr, Lang};
 use rusqlite::Connection;
 use serde_json::json;
 
@@ -27,22 +29,21 @@ pub fn settle(conn: &Connection, appid: &str, proton: &str) -> Result<()> {
     match crate::choice_rules::resolve(conn, ChoiceKind::ProtonKeep, &[game_scope(appid)])?.map(|r| r.choice).as_deref() {
         Some(KEEP) => {
             keep(conn, appid, proton)?;
-            choice_questions::journal(conn, ChoiceKind::ProtonKeep, &format!("Kept the Proton that made {name} start, as you chose."), None, Utc::now())
+            choice_questions::journal(conn, ChoiceKind::ProtonKeep, &Decided::ProtonKept { name }.stored(), None, Utc::now())
         }
         Some(LEAVE) => Ok(()),
         _ => {
-            let question = ChoiceQuestion {
-                id: format!("{}:{appid}", ChoiceKind::ProtonKeep.key()),
-                kind: ChoiceKind::ProtonKeep.key().to_string(),
-                title: format!("{name}: keep the Proton that made it start?"),
-                sub: format!("{proton} made it start, but its launch setup changed meanwhile, so Moth did not save it."),
-                options: vec![ChoiceOption { id: KEEP.into(), label: "Keep it".into() }, ChoiceOption { id: LEAVE.into(), label: "Leave the setup as it is".into() }],
-                offers: vec![RememberOffer { scope: game_scope(appid), label: format!("Every time for {name}") }, RememberOffer { scope: ANY.to_string(), label: "Every time, for every game".to_string() }],
-            };
+            let question = choice_words::proton(repo::language(conn), &format!("{}:{appid}", ChoiceKind::ProtonKeep.key()), appid, &name, proton);
             choice_questions::withdraw(conn, &question.id)?;
             choice_questions::raise(conn, &question, &json!({"appid": appid, "proton": proton}), Utc::now())
         }
     }
+}
+
+/// The stored question worded again in `lang`.
+pub fn reworded(conn: &Connection, lang: Lang, id: &str, context: &serde_json::Value) -> Option<ChoiceQuestion> {
+    let appid = context["appid"].as_str()?;
+    Some(choice_words::proton(lang, id, appid, &name(conn, appid), context["proton"].as_str()?))
 }
 
 pub fn apply(conn: &Connection, answered: &Answered) -> Result<String> {
@@ -51,20 +52,22 @@ pub fn apply(conn: &Connection, answered: &Answered) -> Result<String> {
 }
 
 fn apply_with(conn: &Connection, answered: &Answered, found: &[String]) -> Result<String> {
+    let lang = repo::language(conn);
     if answered.option != KEEP {
-        return Ok("Leaving the setup as it is.".to_string());
+        return Ok(tr(lang, "Leaving the setup as it is."));
     }
     let text = |k: &str| answered.context[k].as_str().unwrap_or_default().to_string();
     if !found.contains(&text("proton")) {
-        return Ok("That Proton is no longer on this computer, so nothing was saved.".to_string());
+        return Ok(tr(lang, "That Proton is no longer on this computer, so nothing was saved."));
     }
     keep(conn, &text("appid"), &text("proton"))?;
-    Ok("Kept the Proton that worked.".to_string())
+    Ok(tr(lang, "Kept the Proton that worked."))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use moth_core::choices::ANY;
 
     fn conn() -> Connection {
         crate::db::open(std::path::Path::new(":memory:")).unwrap()

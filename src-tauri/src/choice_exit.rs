@@ -2,7 +2,9 @@
 
 use anyhow::Result;
 use chrono::Utc;
-use moth_core::choices::{game_scope, ChoiceKind, ChoiceOption, ChoiceQuestion, RememberOffer, ANY};
+use moth_core::choice_words::{self, Decided};
+use moth_core::choices::{game_scope, ChoiceKind, ChoiceQuestion};
+use moth_core::i18n::{tr, Lang};
 use rusqlite::Connection;
 use serde_json::json;
 
@@ -17,18 +19,20 @@ fn id(appid: &str) -> String {
 }
 
 fn ask(conn: &Connection, appid: &str) -> Result<String> {
-    let name = repo::game_name(conn, appid).unwrap_or_else(|_| appid.to_string());
     let id = id(appid);
-    let question = ChoiceQuestion {
-        id: id.clone(),
-        kind: ChoiceKind::ExitBlock.key().to_string(),
-        title: format!("{name}: record it again now that Detect games is on?"),
-        sub: "You stopped or removed this game's session and it may still be running. Moth leaves it unrecorded until it exits, or until you say.".to_string(),
-        options: vec![ChoiceOption { id: RECORD.into(), label: "Record it".into() }, ChoiceOption { id: KEEP.into(), label: "Keep it stopped".into() }],
-        offers: vec![RememberOffer { scope: game_scope(appid), label: format!("Every time for {name}") }, RememberOffer { scope: ANY.to_string(), label: "Every time, for every game".to_string() }],
-    };
+    let question = choice_words::exit_block(repo::language(conn), &id, appid, &name(conn, appid));
     choice_questions::raise(conn, &question, &json!({"appid": appid}), Utc::now())?;
     Ok(id)
+}
+
+fn name(conn: &Connection, appid: &str) -> String {
+    repo::game_name(conn, appid).unwrap_or_else(|_| appid.to_string())
+}
+
+/// The stored question worded again in `lang`.
+pub fn reworded(conn: &Connection, lang: Lang, id: &str, context: &serde_json::Value) -> Option<ChoiceQuestion> {
+    let appid = context["appid"].as_str()?;
+    Some(choice_words::exit_block(lang, id, appid, &name(conn, appid)))
 }
 
 /// Called when Detect games goes from off to on: games Moth started itself and that still run (`keep`) stay blocked, a remembered rule decides the rest, and what no rule covers is asked about.
@@ -51,8 +55,7 @@ fn detect_turned_on_locked(conn: &Connection, keep: &[String]) -> Result<()> {
     if !record.is_empty() {
         live::with_state(conn, |s| record.iter().for_each(|a| s.unblock(a)))?;
         for appid in &record {
-            let name = repo::game_name(conn, appid).unwrap_or_else(|_| appid.clone());
-            choice_questions::journal(conn, ChoiceKind::ExitBlock, &format!("Recording {name} again, as you chose."), None, Utc::now())?;
+            choice_questions::journal(conn, ChoiceKind::ExitBlock, &Decided::ExitRecorded { name: name(conn, appid) }.stored(), None, Utc::now())?;
         }
     }
     Ok(())
@@ -65,8 +68,9 @@ pub fn withdraw_lifted(conn: &Connection, state: &moth_core::live::LiveState) ->
 
 pub fn apply(conn: &Connection, answered: &Answered) -> Result<String> {
     let appid = answered.context["appid"].as_str().unwrap_or_default().to_string();
+    let lang = repo::language(conn);
     if answered.option != RECORD {
-        return Ok("Keeping it stopped.".to_string());
+        return Ok(tr(lang, "Keeping it stopped."));
     }
     let lifted = live::with_state(conn, |s| {
         let was = s.exit_blocked.iter().any(|(a, _)| *a == appid);
@@ -74,7 +78,7 @@ pub fn apply(conn: &Connection, answered: &Answered) -> Result<String> {
         !was
     })?
     .0;
-    Ok(if lifted { "It had already exited." } else { "Recording it again." }.to_string())
+    Ok(if lifted { tr(lang, "It had already exited.") } else { tr(lang, "Recording it again.") })
 }
 
 #[cfg(test)]

@@ -2,7 +2,9 @@
 
 use anyhow::Result;
 use chrono::{DateTime, Utc};
-use moth_core::choices::{ChoiceKind, ChoiceOption, ChoiceQuestion, RememberOffer, ANY};
+use moth_core::choice_words::{self, Decided};
+use moth_core::choices::ChoiceKind;
+use moth_core::i18n::{tr, tr_plural_with};
 use moth_core::data_io::{differing_duplicates, BackupSession};
 use rusqlite::Connection;
 use serde_json::{json, Value};
@@ -12,10 +14,6 @@ use crate::repo::{self, SessionRow};
 
 pub const KEEP: &str = "keep";
 pub const BACKUP: &str = "backup";
-
-fn sessions_word(n: usize) -> String {
-    format!("{n} session{}", if n == 1 { "" } else { "s" })
-}
 
 fn row_json(r: &SessionRow) -> Value {
     json!({"id": r.id, "appid": r.appid, "start": r.start, "end": r.end, "minutes": r.minutes, "source": r.source, "flagged": r.flagged, "note": r.note, "edited": r.edited, "kind": r.kind, "device": r.device})
@@ -52,32 +50,31 @@ pub fn settle(conn: &Connection, here: &[SessionRow], incoming: &[BackupSession]
             json!({"id": id, "end": incoming[i].end, "minutes": incoming[i].minutes, "here_end": row.and_then(|r| r.end.clone()), "here_minutes": row.and_then(|r| r.minutes), "here_start": row.map(|r| r.start.clone())})
         })
         .collect();
-    let n = sessions_word(changes.len());
+    let (n, lang) = (changes.len(), crate::repo::language(conn));
     match crate::choice_rules::resolve(conn, ChoiceKind::RestoreConflict, &[])?.map(|r| r.choice) {
         Some(c) if c == BACKUP => {
-            let done = use_backup(conn, &changes, now)?;
-            Ok(Some(format!("{done}, as you asked.")))
+            let used = use_backup(conn, &changes, now)?;
+            Ok(Some(tr_plural_with(lang, used as i64, "Used the backup's length for 1 session, as you asked.", "Used the backup's lengths for {} sessions, as you asked.", &[])))
         }
         Some(c) if c == KEEP => {
-            choice_questions::journal(conn, ChoiceKind::RestoreConflict, &format!("Kept {n} as they were here; the backup had other lengths"), None, now)?;
-            Ok(Some(format!("{n} in the backup had another length than here; kept as they were, as you asked.")))
+            choice_questions::journal(conn, ChoiceKind::RestoreConflict, &Decided::RestoreKept { sessions: n }.stored(), None, now)?;
+            Ok(Some(tr_plural_with(lang, n as i64, "1 session in the backup had another length than here; kept as it was, as you asked.", "{} sessions in the backup had another length than here; kept as they were, as you asked.", &[])))
         }
         _ => {
-            let question = ChoiceQuestion {
-                id: format!("{}{}", ChoiceKind::RestoreConflict.key(), uuid::Uuid::new_v4()),
-                kind: ChoiceKind::RestoreConflict.key().to_string(),
-                title: format!("{n} in the backup have a different length than the same sessions here. Which is right?"),
-                sub: "The restore kept what is here. Choosing the backup's replaces those lengths.".to_string(),
-                options: vec![ChoiceOption { id: KEEP.into(), label: "Keep what is here".into() }, ChoiceOption { id: BACKUP.into(), label: "Use the backup's".into() }],
-                offers: vec![RememberOffer { scope: ANY.to_string(), label: "Every time a restored session differs".to_string() }],
-            };
+            let question = choice_words::restore(lang, &format!("{}{}", ChoiceKind::RestoreConflict.key(), uuid::Uuid::new_v4()), n);
             choice_questions::raise(conn, &question, &json!({"changes": changes}), now)?;
-            Ok(Some(format!("{n} in the backup had another length than here; kept as they were. Moth is asking which to use.")))
+            Ok(Some(tr_plural_with(lang, n as i64, "1 session in the backup had another length than here; kept as it was. Moth is asking which to use.", "{} sessions in the backup had another length than here; kept as they were. Moth is asking which to use.", &[])))
         }
     }
 }
 
-fn use_backup(conn: &Connection, changes: &[Value], now: DateTime<Utc>) -> Result<String> {
+/// The stored question worded again in `lang`.
+pub fn reworded(lang: moth_core::i18n::Lang, id: &str, context: &Value) -> Option<moth_core::choices::ChoiceQuestion> {
+    Some(choice_words::restore(lang, id, context["changes"].as_array()?.len()))
+}
+
+/// Puts the backup's lengths in; how many sessions it changed.
+fn use_backup(conn: &Connection, changes: &[Value], now: DateTime<Utc>) -> Result<usize> {
     let mut before = Vec::new();
     for c in changes {
         let (Some(id), Some(end), Some(minutes)) = (c["id"].as_i64(), c["end"].as_str(), c["minutes"].as_f64()) else { continue };
@@ -89,19 +86,20 @@ fn use_backup(conn: &Connection, changes: &[Value], now: DateTime<Utc>) -> Resul
             before.push(row_json(&row));
         }
     }
-    let text = format!("Used the backup's lengths for {}", sessions_word(before.len()));
     if !before.is_empty() {
-        choice_questions::journal(conn, ChoiceKind::RestoreConflict, &text, Some(&json!({"before": before})), now)?;
+        choice_questions::journal(conn, ChoiceKind::RestoreConflict, &Decided::RestoreUsed { sessions: before.len() }.stored(), Some(&json!({"before": before})), now)?;
     }
-    Ok(text)
+    Ok(before.len())
 }
 
 pub fn apply(conn: &Connection, answered: &Answered) -> Result<String> {
+    let lang = crate::repo::language(conn);
     if answered.option != BACKUP {
-        return Ok("Kept what is here.".to_string());
+        return Ok(tr(lang, "Kept what is here."));
     }
     let changes = answered.context["changes"].as_array().cloned().unwrap_or_default();
-    Ok(format!("{}.", use_backup(conn, &changes, Utc::now())?))
+    let used = use_backup(conn, &changes, Utc::now())?;
+    Ok(tr_plural_with(lang, used as i64, "Used the backup's length for 1 session.", "Used the backup's lengths for {} sessions.", &[]))
 }
 
 pub fn undo(conn: &Connection, payload: &Value) -> Result<()> {
@@ -113,6 +111,7 @@ pub fn undo(conn: &Connection, payload: &Value) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use moth_core::choices::ANY;
 
     fn conn() -> Connection {
         crate::db::open(std::path::Path::new(":memory:")).unwrap()

@@ -4,7 +4,6 @@ use anyhow::Result;
 use chrono::{Duration, Utc};
 use moth_core::choices::{game_scope, psn_cap_question, ChoiceKind, ChoiceQuestion};
 use moth_core::events::console::PsnState;
-use moth_core::format::fhm;
 use moth_core::psn::Cut;
 use rusqlite::{params, Connection, OptionalExtension};
 use serde_json::json;
@@ -89,7 +88,7 @@ pub fn settle(conn: &Connection, state: &PsnState, account: &str) -> Result<usiz
         match verdict(conn, &cut.appid, &basis)? {
             Verdict::Count => {
                 add(conn, cut, &basis)?;
-                choice_questions::journal(conn, ChoiceKind::PsnCap, &format!("Added {} of PlayStation play for {}, as you chose.", fhm(cut.extra as f64 / 60.0), name(conn, &cut.appid)), None, Utc::now())?;
+                choice_questions::journal(conn, ChoiceKind::PsnCap, &moth_core::choice_words::Decided::PsnCapAdded { name: name(conn, &cut.appid), minutes: cut.extra as f64 }.stored(), None, Utc::now())?;
                 counted += 1;
             }
             Verdict::Skip => {}
@@ -107,7 +106,8 @@ pub fn settle(conn: &Connection, state: &PsnState, account: &str) -> Result<usiz
 pub fn apply(conn: &Connection, answered: &Answered) -> Result<String> {
     let basis = answered.context["basis"].as_str().unwrap_or_default();
     conn.execute("INSERT OR REPLACE INTO psn_cap_answers (basis, choice) VALUES (?1, ?2)", params![basis, answered.option])?;
-    Ok(if answered.option == COUNT { "It will be added.".to_string() } else { "Left out.".to_string() })
+    let lang = repo::language(conn);
+    Ok(if answered.option == COUNT { moth_core::i18n::tr(lang, "It will be added.") } else { moth_core::i18n::tr(lang, "Left out.") })
 }
 
 #[cfg(test)]

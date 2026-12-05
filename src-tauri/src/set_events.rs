@@ -1174,7 +1174,7 @@ fn apply_identities(conn: &Connection) -> Result<(usize, Vec<(String, String)>)>
     for appid in &plan.refused {
         log::warn!("sync: leaving out the older link of {appid}: a newer one closes a loop with it");
         if let Some(canonical) = recorded.get(appid).filter(|c| *c != appid && held.get(appid) == Some(*c)) {
-            let text = format!("Two devices linked the same games from opposite sides. Kept the newer link and dropped the link of {appid} to {canonical}.");
+            let text = moth_core::choice_words::Decided::LinkDropped { appid: appid.clone(), canonical: canonical.clone() }.stored();
             let undo = serde_json::json!({"identity": {"appid": appid, "canonical": canonical, "merged": is_merged(&flags, appid)}});
             if let Err(e) = crate::choice_questions::journal(conn, moth_core::choices::ChoiceKind::SyncConflict, &text, Some(&undo), chrono::Utc::now()) {
                 log::warn!("sync: could not journal the dropped link of {appid}: {e}");
@@ -1669,7 +1669,7 @@ mod tests {
         assert_eq!(column_of(&conn, "hours_per_week"), json!(14));
         let view = crate::choice_questions::view(&conn, chrono::Utc::now()).unwrap();
         assert_eq!(view.decided.len(), 1);
-        assert!(view.decided[0].text.contains("weekly hours from 9 h to 14 h"));
+        assert!(view.decided[0].text.contains("weekly hours from 9h to 14h"));
     }
 
     #[test]

@@ -2,8 +2,9 @@
 
 use anyhow::Result;
 use chrono::Utc;
-use moth_core::choices::{game_scope, ChoiceKind, ChoiceOption, ChoiceQuestion, RememberOffer, ANY};
-use moth_core::format::fhm;
+use moth_core::choice_words::{self, Decided};
+use moth_core::choices::{game_scope, ChoiceKind, ChoiceQuestion};
+use moth_core::i18n::{tr, Lang};
 use rusqlite::Connection;
 use serde_json::json;
 
@@ -39,16 +40,15 @@ fn name(conn: &Connection, appid: &str) -> String {
 }
 
 pub fn ask(conn: &Connection, appid: &str, key: &str, streamed: f64) -> Result<()> {
-    let name = name(conn, appid);
-    let question = ChoiceQuestion {
-        id: format!("{}:{key}", ChoiceKind::StreamVsPsn.key()),
-        kind: ChoiceKind::StreamVsPsn.key().to_string(),
-        title: format!("{name}: take {} of Remote Play off the PlayStation hours?", fhm(streamed / 60.0)),
-        sub: "PlayStation also counted this time, so it may be in your totals twice. Keeping both leaves PlayStation's figure as it reported it.".to_string(),
-        options: vec![ChoiceOption { id: DEDUCT.into(), label: "Take it off the PlayStation hours".into() }, ChoiceOption { id: KEEP.into(), label: "Keep both".into() }],
-        offers: vec![RememberOffer { scope: game_scope(appid), label: format!("Every time for {name}") }, RememberOffer { scope: ANY.to_string(), label: "Every time, for every game".to_string() }],
-    };
-    choice_questions::raise(conn, &question, &json!({"key": key}), Utc::now())
+    let id = format!("{}:{key}", ChoiceKind::StreamVsPsn.key());
+    let question = choice_words::stream(crate::repo::language(conn), &id, appid, &name(conn, appid), streamed);
+    choice_questions::raise(conn, &question, &json!({"key": key, "appid": appid, "streamed": streamed}), Utc::now())
+}
+
+/// The stored question worded again in `lang`; `None` for a row raised before the context carried the game and minutes.
+pub fn reworded(conn: &Connection, lang: Lang, id: &str, context: &serde_json::Value) -> Option<ChoiceQuestion> {
+    let appid = context["appid"].as_str()?;
+    Some(choice_words::stream(lang, id, appid, &name(conn, appid), context["streamed"].as_f64()?))
 }
 
 pub fn settle(conn: &Connection, asked: &[String]) -> Result<()> {
@@ -57,22 +57,24 @@ pub fn settle(conn: &Connection, asked: &[String]) -> Result<()> {
 }
 
 pub fn journal_deducted(conn: &Connection, appid: &str, streamed: f64) -> Result<()> {
-    choice_questions::journal(conn, ChoiceKind::StreamVsPsn, &format!("Took {} of Remote Play off the PlayStation hours for {}, as you chose.", fhm(streamed / 60.0), name(conn, appid)), None, Utc::now())
+    choice_questions::journal(conn, ChoiceKind::StreamVsPsn, &Decided::StreamDeducted { name: name(conn, appid), minutes: streamed }.stored(), None, Utc::now())
 }
 
 pub fn apply(conn: &Connection, answered: &Answered) -> Result<String> {
+    let lang = crate::repo::language(conn);
     let key = answered.context["key"].as_str().unwrap_or_default();
     if answered.option == KEEP {
         conn.execute("INSERT OR IGNORE INTO stream_kept (key) VALUES (?1)", [key])?;
-        return Ok("Kept both.".to_string());
+        return Ok(tr(lang, "Kept both."));
     }
     let n = crate::console_events::merge_remote_play_forced(conn, key)?;
-    Ok(if n > 0 { "Took it off the PlayStation hours; nothing was left of that session.".to_string() } else { "Took it off the PlayStation hours.".to_string() })
+    Ok(if n > 0 { tr(lang, "Took it off the PlayStation hours; nothing was left of that session.") } else { tr(lang, "Took it off the PlayStation hours.") })
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use moth_core::choices::ANY;
 
     fn conn() -> Connection {
         crate::db::open(std::path::Path::new(":memory:")).unwrap()

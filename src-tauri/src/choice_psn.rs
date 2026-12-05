@@ -2,7 +2,9 @@
 
 use anyhow::{anyhow, Result};
 use chrono::{DateTime, Utc};
-use moth_core::choices::{ChoiceKind, ChoiceOption, ChoiceQuestion, RememberOffer, ANY};
+use moth_core::choice_words::{self, Decided};
+use moth_core::choices::ChoiceKind;
+use moth_core::i18n::tr;
 use moth_core::psn::Title;
 use rusqlite::Connection;
 use serde_json::{json, Value};
@@ -12,7 +14,7 @@ use crate::unofficial_connectors::{finish_psn_connect_as, PsnList};
 
 pub const SAME: &str = "same";
 pub const OTHER: &str = "other";
-pub const ASKED: &str = "Moth can't tell whether this PlayStation account is the one it already knows, so it has not added its games yet. Answer the question in Needs you to finish connecting.";
+pub const ASKED: &str = moth_core::i18n::i18n_key("Moth can't tell whether this PlayStation account is the one it already knows, so it has not added its games yet. Answer the question in Notifications to finish connecting.");
 
 pub fn saved_answer(conn: &Connection) -> Result<Option<bool>> {
     Ok(crate::choice_rules::resolve(conn, ChoiceKind::PsnAccount, &[])?.and_then(|r| match r.choice.as_str() {
@@ -51,14 +53,7 @@ fn list_from(v: &Value) -> Option<PsnList> {
 }
 
 pub fn ask(conn: &Connection, list: &PsnList, identity: Option<&str>, now: DateTime<Utc>) -> Result<()> {
-    let question = ChoiceQuestion {
-        id: pending_id(),
-        kind: ChoiceKind::PsnAccount.key().to_string(),
-        title: "Is this the same PlayStation account as before?".to_string(),
-        sub: "Few of the games Moth already knows are on this sign-in. Another account starts over and removes the PlayStation games and totals kept here.".to_string(),
-        options: vec![ChoiceOption { id: SAME.into(), label: "Same account, keep my history".into() }, ChoiceOption { id: OTHER.into(), label: "A different account, start over".into() }],
-        offers: vec![RememberOffer { scope: ANY.to_string(), label: "Every time Moth cannot tell".to_string() }],
-    };
+    let question = choice_words::psn_account(crate::repo::language(conn), &pending_id());
     choice_questions::withdraw(conn, &question.id)?;
     choice_questions::raise(conn, &question, &json!({"list": list_json(list), "identity": identity, "readAt": now.to_rfc3339()}), now)
 }
@@ -76,22 +71,23 @@ pub fn is_pending(conn: &Connection) -> Result<bool> {
 }
 
 pub fn journal_rule(conn: &Connection, other: bool) -> Result<()> {
-    let text = if other { "Started over as a different PlayStation account, as you chose." } else { "Kept your PlayStation history for the new sign-in, as you chose." };
-    choice_questions::journal(conn, ChoiceKind::PsnAccount, text, None, Utc::now())
+    choice_questions::journal(conn, ChoiceKind::PsnAccount, &Decided::PsnAccount { other }.stored(), None, Utc::now())
 }
 
 pub fn apply(conn: &Connection, answered: &Answered) -> Result<String> {
-    let list = list_from(&answered.context["list"]).ok_or_else(|| anyhow!("The PlayStation list was lost; connect again."))?;
+    let list = list_from(&answered.context["list"]).ok_or_else(|| anyhow!(moth_core::i18n::i18n_key("The PlayStation list was lost; connect again.")))?;
     let identity = answered.context["identity"].as_str().map(str::to_string);
     let other = answered.option == OTHER;
     let read_at = answered.context["readAt"].as_str().and_then(|d| DateTime::parse_from_rfc3339(d).ok()).map_or_else(Utc::now, |d| d.with_timezone(&Utc));
     finish_psn_connect_as(conn, &list, identity, other, read_at).map_err(|e| anyhow!(e))?;
-    Ok(if other { "Connected as a different account.".to_string() } else { "Connected; your history is kept.".to_string() })
+    let lang = crate::repo::language(conn);
+    Ok(if other { tr(lang, "Connected as a different account.") } else { tr(lang, "Connected; your history is kept.") })
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use moth_core::choices::ANY;
 
     fn list() -> PsnList {
         let t = |id: &str, m| Title { title_id: id.into(), name: id.into(), category: "ps5_native_game".into(), minutes: m, last_played: Some("2026-10-29T10:00:00Z".parse().unwrap()) };

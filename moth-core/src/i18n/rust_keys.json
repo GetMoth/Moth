@@ -55,6 +55,24 @@
   "where": "src-tauri/src/report_gather.rs:152"
  },
  {
+  "key": "1 session in the backup had another length than here; kept as it was, as you asked.",
+  "plural_of": "{} sessions in the backup had another length than here; kept as they were, as you asked.|other",
+  "placeholders": 1,
+  "where": "src-tauri/src/choice_restore.rs:61"
+ },
+ {
+  "key": "1 session in the backup had another length than here; kept as it was. Moth is asking which to use.",
+  "plural_of": "{} sessions in the backup had another length than here; kept as they were. Moth is asking which to use.|other",
+  "placeholders": 1,
+  "where": "src-tauri/src/choice_restore.rs:66"
+ },
+ {
+  "key": "1 session in the backup has a different length than the same session here. Which is right?",
+  "plural_of": "{} sessions in the backup have a different length than the same sessions here. Which is right?|other",
+  "placeholders": 1,
+  "where": "moth-core/src/choice_words.rs:111"
+ },
+ {
   "key": "1. Open this address in a browser and sign in to {}.",
   "placeholders": 1,
   "where": "moth-core/src/connect_copy.rs:232"
@@ -122,12 +140,12 @@
  {
   "key": "A PlayStation sign-in that looks like another account",
   "placeholders": 0,
-  "where": "moth-core/src/unofficial.rs:240"
+  "where": "moth-core/src/choice_words.rs:233"
  },
  {
   "key": "A Proton that made a game start after its launch setup changed meanwhile",
   "placeholders": 0,
-  "where": "moth-core/src/unofficial.rs:240"
+  "where": "moth-core/src/choice_words.rs:233"
  },
  {
   "key": "A backup of this game is already running.",
@@ -150,14 +168,29 @@
   "where": "moth-core/src/settings_view/devices.rs:128"
  },
  {
+  "key": "A different account, start over",
+  "placeholders": 0,
+  "where": "moth-core/src/choice_words.rs:102"
+ },
+ {
   "key": "A folder whose name fits more than one game",
   "placeholders": 0,
-  "where": "moth-core/src/unofficial.rs:240"
+  "where": "moth-core/src/choice_words.rs:233"
  },
  {
   "key": "A followed game comes out",
   "placeholders": 0,
   "where": "moth-core/src/settings_view/groups.rs:245"
+ },
+ {
+  "key": "A game link joined {} to {}. Both had a saved answer for {}: kept {}'s ({}), dropped {}'s ({}).",
+  "placeholders": 7,
+  "where": "moth-core/src/choice_words.rs:234"
+ },
+ {
+  "key": "A game link joined {} to {}. Both had a {}: kept {}'s ({}), dropped {}'s ({}).",
+  "placeholders": 7,
+  "where": "moth-core/src/choice_words.rs:231"
  },
  {
   "key": "A game listed once per platform becomes one game in Moth, with the larger play time.",
@@ -172,7 +205,7 @@
  {
   "key": "A game still running after you stopped recording it",
   "placeholders": 0,
-  "where": "moth-core/src/unofficial.rs:240"
+  "where": "moth-core/src/choice_words.rs:233"
  },
  {
   "key": "A launcher or installer, not a game.",
@@ -182,7 +215,7 @@
  {
   "key": "A launcher rescan that would change a folder or program you set",
   "placeholders": 0,
-  "where": "moth-core/src/unofficial.rs:240"
+  "where": "moth-core/src/choice_words.rs:233"
  },
  {
   "key": "A list with a completion status brings Completed and Beaten over as Finished, Abandoned as Dropped and On Hold as Set aside. Other lists bring hours only.",
@@ -212,7 +245,7 @@
  {
   "key": "A restored session that differs from the one here",
   "placeholders": 0,
-  "where": "moth-core/src/unofficial.rs:240"
+  "where": "moth-core/src/choice_words.rs:233"
  },
  {
   "key": "A screen couldn't load",
@@ -343,7 +376,7 @@
  {
   "key": "Add it",
   "placeholders": 0,
-  "where": "moth-core/src/choices.rs:119"
+  "where": "moth-core/src/choices.rs:121"
  },
  {
   "key": "Add to Library",
@@ -354,6 +387,12 @@
   "key": "Add to wishlist",
   "placeholders": 0,
   "where": "moth-core/src/library_dialogs.rs:356"
+ },
+ {
+  "key": "Added 1 session around what was recorded.",
+  "plural_of": "Added {} sessions around what was recorded.|other",
+  "placeholders": 1,
+  "where": "src-tauri/src/choice_overlap.rs:64"
  },
  {
   "key": "Added by hand",
@@ -371,6 +410,11 @@
   "where": "moth-core/src/toasts.rs:115"
  },
  {
+  "key": "Added the session.",
+  "placeholders": 0,
+  "where": "src-tauri/src/choice_overlap.rs:63"
+ },
+ {
   "key": "Added {}",
   "placeholders": 1,
   "where": "moth-core/src/tonight_view/week.rs:221"
@@ -381,9 +425,19 @@
   "where": "moth-core/src/unmatched.rs:183"
  },
  {
+  "key": "Added {} of PlayStation play for {}, as you chose.",
+  "placeholders": 2,
+  "where": "moth-core/src/choice_words.rs:222"
+ },
+ {
   "key": "Added {} of {}.",
   "placeholders": 2,
   "where": "moth-core/src/toasts.rs:33"
+ },
+ {
+  "key": "Added {} sessions around what was recorded.|other",
+  "placeholders": 1,
+  "where": "src-tauri/src/choice_overlap.rs:64"
  },
  {
   "key": "Added {} to the queue.",
@@ -399,6 +453,11 @@
   "key": "Added {}. Moth will record it from now on.",
   "placeholders": 1,
   "where": "moth-core/src/unmatched.rs:184"
+ },
+ {
+  "key": "Adding all of it counts those hours twice; adding only the part nothing covers keeps the total honest if the recording was right.",
+  "placeholders": 0,
+  "where": "moth-core/src/choice_words.rs:68"
  },
  {
   "key": "Adds detail to this device's log and shows a test label and a Mark button.",
@@ -424,6 +483,16 @@
   "key": "Agree to the terms and click Register.",
   "placeholders": 0,
   "where": "moth-core/src/connect_copy.rs:155"
+ },
+ {
+  "key": "All of it",
+  "placeholders": 0,
+  "where": "moth-core/src/choice_words.rs:69"
+ },
+ {
+  "key": "All of them",
+  "placeholders": 0,
+  "where": "moth-core/src/choice_words.rs:146"
  },
  {
   "key": "All optional. You can add any of these later in Settings.",
@@ -549,7 +618,7 @@
  {
   "key": "An imported name that fits more than one game",
   "placeholders": 0,
-  "where": "moth-core/src/unofficial.rs:240"
+  "where": "moth-core/src/choice_words.rs:233"
  },
  {
   "key": "An old colour TV: scanlines, static and teletext colours, with the game you're playing on its own small screen",
@@ -590,6 +659,11 @@
   "key": "Another device",
   "placeholders": 0,
   "where": "moth-core/src/decision_view.rs:151"
+ },
+ {
+  "key": "Another device changed {} from {} to {}.",
+  "placeholders": 3,
+  "where": "moth-core/src/choice_words.rs:229"
  },
  {
   "key": "Another device is recording",
@@ -1150,9 +1224,19 @@
   "where": "moth-core/src/connect_copy.rs:204"
  },
  {
+  "key": "Connected as a different account.",
+  "placeholders": 0,
+  "where": "src-tauri/src/choice_psn.rs:84"
+ },
+ {
   "key": "Connected stores supply your library and play history.",
   "placeholders": 0,
   "where": "moth-core/src/settings_view/stores.rs:453"
+ },
+ {
+  "key": "Connected; your history is kept.",
+  "placeholders": 0,
+  "where": "src-tauri/src/choice_psn.rs:84"
  },
  {
   "key": "Consoles and other devices",
@@ -1352,6 +1436,11 @@
   "where": "moth-core/src/first_run/copy.rs:134"
  },
  {
+  "key": "Count it as play",
+  "placeholders": 0,
+  "where": "moth-core/src/choice_words.rs:34"
+ },
+ {
   "key": "Count {n} games",
   "placeholders": 0,
   "where": "moth-core/src/first_run/copy.rs:135"
@@ -1390,6 +1479,26 @@
   "where": "moth-core/src/first_run/reveal.rs:131"
  },
  {
+  "key": "Counted the gap as play.",
+  "placeholders": 0,
+  "where": "src-tauri/src/choice_gap.rs:72"
+ },
+ {
+  "key": "Counted the time for {} because you chose it when several games were open.",
+  "placeholders": 1,
+  "where": "moth-core/src/choice_words.rs:225"
+ },
+ {
+  "key": "Counted the {} asleep after {} as play, as you chose.",
+  "placeholders": 2,
+  "where": "moth-core/src/choice_words.rs:213"
+ },
+ {
+  "key": "Counted the {} idle after {} as play, as you chose.",
+  "placeholders": 2,
+  "where": "moth-core/src/choice_words.rs:214"
+ },
+ {
   "key": "Counted {} games as bought now.|other",
   "placeholders": 1,
   "where": "moth-core/src/arrivals.rs:66"
@@ -1402,7 +1511,7 @@
  {
   "key": "Counting {}.",
   "placeholders": 1,
-  "where": "src-tauri/src/choice_several.rs:86"
+  "where": "src-tauri/src/choice_several.rs:91"
  },
  {
   "key": "Counts only, never names",
@@ -1585,6 +1694,11 @@
   "where": "moth-core/src/settings_view/data.rs:164"
  },
  {
+  "key": "Don't count it",
+  "placeholders": 0,
+  "where": "moth-core/src/choice_words.rs:34"
+ },
+ {
   "key": "Don't offer this again",
   "placeholders": 0,
   "where": "moth-core/src/report_preview.rs:156"
@@ -1761,14 +1875,44 @@
   "where": "moth-core/src/self_check.rs:259"
  },
  {
+  "key": "Every time Moth cannot tell",
+  "placeholders": 0,
+  "where": "moth-core/src/choice_words.rs:103"
+ },
+ {
+  "key": "Every time a restored session differs",
+  "placeholders": 0,
+  "where": "moth-core/src/choice_words.rs:114"
+ },
+ {
+  "key": "Every time for this folder",
+  "placeholders": 0,
+  "where": "moth-core/src/choice_words.rs:154"
+ },
+ {
+  "key": "Every time for this name",
+  "placeholders": 0,
+  "where": "moth-core/src/choice_words.rs:140"
+ },
+ {
   "key": "Every time for {}",
   "placeholders": 1,
-  "where": "moth-core/src/choices.rs:121"
+  "where": "moth-core/src/choice_words.rs:19"
+ },
+ {
+  "key": "Every time, for every folder like this",
+  "placeholders": 0,
+  "where": "moth-core/src/choice_words.rs:154"
  },
  {
   "key": "Every time, for every game",
   "placeholders": 0,
-  "where": "moth-core/src/choices.rs:122"
+  "where": "moth-core/src/choice_words.rs:19"
+ },
+ {
+  "key": "Every time, for every name like this",
+  "placeholders": 0,
+  "where": "moth-core/src/choice_words.rs:140"
  },
  {
   "key": "Everything done by {2} at {3} a week, {1} game side by side",
@@ -1820,6 +1964,11 @@
   "key": "Faugus Launcher",
   "placeholders": 0,
   "where": "moth-core/src/settings_view/data.rs:122"
+ },
+ {
+  "key": "Few of the games Moth already knows are on this sign-in. Another account starts over and removes the PlayStation games and totals kept here.",
+  "placeholders": 0,
+  "where": "moth-core/src/choice_words.rs:101"
  },
  {
   "key": "Files started in your emulator count as the game. Add a folder per system.",
@@ -1910,6 +2059,16 @@
   "key": "Folder removed. Its games and their play stay in your Library.",
   "placeholders": 0,
   "where": "src-tauri/src/emulators.rs:420"
+ },
+ {
+  "key": "Followed the launcher's folder for {}, as you chose.",
+  "placeholders": 1,
+  "where": "moth-core/src/choice_words.rs:217"
+ },
+ {
+  "key": "Followed the launcher's program for {}, as you chose.",
+  "placeholders": 1,
+  "where": "moth-core/src/choice_words.rs:216"
  },
  {
   "key": "For example W5",
@@ -2540,6 +2699,11 @@
   "where": "src-tauri/src/updates.rs:386"
  },
  {
+  "key": "Is this the same PlayStation account as before?",
+  "placeholders": 0,
+  "where": "moth-core/src/choice_words.rs:100"
+ },
+ {
   "key": "IsThereAnyDeal didn't accept the key",
   "placeholders": 0,
   "where": "moth-core/src/deals_note.rs:60"
@@ -2553,6 +2717,11 @@
   "key": "It didn't answer. The devices may use different sync codes.",
   "placeholders": 0,
   "where": "moth-core/src/sync_failure.rs:92"
+ },
+ {
+  "key": "It had already exited.",
+  "placeholders": 0,
+  "where": "src-tauri/src/choice_exit.rs:81"
  },
  {
   "key": "It has changes the others don't have yet",
@@ -2620,6 +2789,11 @@
   "where": "moth-core/src/error_catalog.rs:168"
  },
  {
+  "key": "It will be added.",
+  "placeholders": 0,
+  "where": "src-tauri/src/choice_cap.rs:110"
+ },
+ {
   "key": "It's off or on another network.",
   "placeholders": 0,
   "where": "moth-core/src/error_catalog.rs:186"
@@ -2652,12 +2826,42 @@
  {
   "key": "Keep both",
   "placeholders": 0,
-  "where": "moth-core/src/decision_view.rs:207"
+  "where": "moth-core/src/choice_words.rs:80"
+ },
+ {
+  "key": "Keep it stopped",
+  "placeholders": 0,
+  "where": "moth-core/src/choice_words.rs:45"
+ },
+ {
+  "key": "Keep mine",
+  "placeholders": 0,
+  "where": "moth-core/src/choice_words.rs:58"
  },
  {
   "key": "Keep separate",
   "placeholders": 0,
   "where": "moth-core/src/data_copy.rs:84"
+ },
+ {
+  "key": "Keep what is here",
+  "placeholders": 0,
+  "where": "moth-core/src/choice_words.rs:113"
+ },
+ {
+  "key": "Keeping it stopped.",
+  "placeholders": 0,
+  "where": "src-tauri/src/choice_exit.rs:73"
+ },
+ {
+  "key": "Keeping your folder.",
+  "placeholders": 0,
+  "where": "src-tauri/src/choice_launcher.rs:127"
+ },
+ {
+  "key": "Keeping your program.",
+  "placeholders": 0,
+  "where": "src-tauri/src/choice_launcher.rs:127"
  },
  {
   "key": "Keeping {} as Moth recorded it.",
@@ -2680,14 +2884,50 @@
   "where": "moth-core/src/saved_views.rs:135"
  },
  {
+  "key": "Kept 1 session as it was here; the backup had another length.",
+  "plural_of": "Kept {} sessions as they were here; the backup had other lengths.|other",
+  "placeholders": 1,
+  "where": "moth-core/src/choice_words.rs:223"
+ },
+ {
+  "key": "Kept both.",
+  "placeholders": 0,
+  "where": "src-tauri/src/choice_placed.rs:66"
+ },
+ {
   "key": "Kept separate · won't ask again",
   "placeholders": 0,
   "where": "moth-core/src/data_copy.rs:87"
  },
  {
+  "key": "Kept the Proton that made {} start, as you chose.",
+  "placeholders": 1,
+  "where": "moth-core/src/choice_words.rs:219"
+ },
+ {
+  "key": "Kept the Proton that worked.",
+  "placeholders": 0,
+  "where": "src-tauri/src/choice_proton.rs:64"
+ },
+ {
   "key": "Kept the store's hours",
   "placeholders": 0,
   "where": "moth-core/src/data_copy.rs:116"
+ },
+ {
+  "key": "Kept what is here.",
+  "placeholders": 0,
+  "where": "src-tauri/src/choice_restore.rs:98"
+ },
+ {
+  "key": "Kept your PlayStation history for the new sign-in, as you chose.",
+  "placeholders": 0,
+  "where": "moth-core/src/choice_words.rs:221"
+ },
+ {
+  "key": "Kept {} sessions as they were here; the backup had other lengths.|other",
+  "placeholders": 1,
+  "where": "moth-core/src/choice_words.rs:223"
  },
  {
   "key": "Key added. Your themes are unlocked.",
@@ -2792,7 +3032,32 @@
  {
   "key": "Leave it out",
   "placeholders": 0,
-  "where": "moth-core/src/choices.rs:119"
+  "where": "moth-core/src/choices.rs:121"
+ },
+ {
+  "key": "Leave the setup as it is",
+  "placeholders": 0,
+  "where": "moth-core/src/choice_words.rs:91"
+ },
+ {
+  "key": "Leave this row out",
+  "placeholders": 0,
+  "where": "moth-core/src/choice_words.rs:133"
+ },
+ {
+  "key": "Leaving the setup as it is.",
+  "placeholders": 0,
+  "where": "src-tauri/src/choice_proton.rs:57"
+ },
+ {
+  "key": "Left out.",
+  "placeholders": 0,
+  "where": "src-tauri/src/choice_cap.rs:110"
+ },
+ {
+  "key": "Left the gap uncounted.",
+  "placeholders": 0,
+  "where": "src-tauri/src/choice_gap.rs:69"
  },
  {
   "key": "Length that counts",
@@ -3295,7 +3560,7 @@
  {
   "key": "More new PlayStation play than time since the last refresh",
   "placeholders": 0,
-  "where": "moth-core/src/unofficial.rs:240"
+  "where": "moth-core/src/choice_words.rs:233"
  },
  {
   "key": "More settings on your computer: recording, start at login, {}.",
@@ -3378,9 +3643,14 @@
   "where": "moth-core/src/first_run/copy.rs:128"
  },
  {
+  "key": "Moth can't tell whether this PlayStation account is the one it already knows, so it has not added its games yet. Answer the question in Notifications to finish connecting.",
+  "placeholders": 0,
+  "where": "src-tauri/src/choice_psn.rs:17"
+ },
+ {
   "key": "Moth can't tell which game is open. Nothing is counted until you answer.",
   "placeholders": 0,
-  "where": "src-tauri/src/choice_several.rs:73"
+  "where": "src-tauri/src/choice_several.rs:78"
  },
  {
   "key": "Moth closed unexpectedly",
@@ -3524,6 +3794,32 @@
   "where": "src-tauri/src/save_backups.rs:418"
  },
  {
+  "key": "Moth lost track of a {2} session that began {3}, and the store reported no extra hours for it in 1 day. Moth stopped waiting. You can add the time by hand.",
+  "plural_of": "Moth lost track of a {2} session that began {3}, and the store reported no extra hours for it in {1} days. Moth stopped waiting. You can add the time by hand.|other",
+  "placeholders": 0,
+  "where": "moth-core/src/lost_play.rs:113"
+ },
+ {
+  "key": "Moth lost track of a {2} session that began {3}, and the store reported no extra hours for it in {1} days. Moth stopped waiting. You can add the time by hand.|other",
+  "placeholders": 0,
+  "where": "moth-core/src/lost_play.rs:113"
+ },
+ {
+  "key": "Moth lost track of a {} session that began {}. More than one copy of the game has store hours Moth did not see around then; pick the one you played.",
+  "placeholders": 2,
+  "where": "moth-core/src/choice_words.rs:171"
+ },
+ {
+  "key": "Moth lost track of a {} session that began {}: the game closed while Moth was off. Its store does not report play time, so Moth cannot fill it in. You can add the time by hand.",
+  "placeholders": 2,
+  "where": "moth-core/src/lost_play.rs:112"
+ },
+ {
+  "key": "Moth lost track of a {} session that began {}: the game closed while Moth was off. When the store counts the extra hours, Moth will offer to place them from that start (up to {}).",
+  "placeholders": 3,
+  "where": "moth-core/src/lost_play.rs:111"
+ },
+ {
   "key": "Moth needs an update.",
   "placeholders": 0,
   "where": "moth-core/src/connector_state.rs:139"
@@ -3567,6 +3863,11 @@
   "key": "Moth reads your library with a Steam Web API key and your SteamID. The key stays on this device.",
   "placeholders": 0,
   "where": "moth-core/src/connect_copy.rs:17"
+ },
+ {
+  "key": "Moth recorded play on days where you placed this game's store hours, so the same time may be counted twice. Keeping both leaves your totals as they are.",
+  "placeholders": 0,
+  "where": "moth-core/src/choice_words.rs:79"
  },
  {
   "key": "Moth recorded {} problem in the last 30 days. A report includes it.",
@@ -4016,6 +4317,16 @@
   "where": "moth-core/src/report_preview.rs:132"
  },
  {
+  "key": "Noted. Moth will use that copy's hours.",
+  "placeholders": 0,
+  "where": "src-tauri/src/lost_play.rs:191"
+ },
+ {
+  "key": "Nothing",
+  "placeholders": 0,
+  "where": "moth-core/src/choice_words.rs:69"
+ },
+ {
   "key": "Nothing came in from {} yet, so no history to import.",
   "placeholders": 1,
   "where": "moth-core/src/first_run/cases.rs:472"
@@ -4044,6 +4355,11 @@
   "key": "Nothing is posted. Saved on this computer.",
   "placeholders": 0,
   "where": "moth-core/src/first_run/reveal.rs:339"
+ },
+ {
+  "key": "Nothing left to take off.",
+  "placeholders": 0,
+  "where": "src-tauri/src/choice_placed.rs:69"
  },
  {
   "key": "Nothing matches. Try a different filter, or",
@@ -4083,7 +4399,7 @@
  {
   "key": "Nothing was added.",
   "placeholders": 0,
-  "where": "src-tauri/src/year_edit.rs:263"
+  "where": "src-tauri/src/choice_overlap.rs:62"
  },
  {
   "key": "Nothing was merged.",
@@ -4129,6 +4445,16 @@
   "key": "Notify me",
   "placeholders": 0,
   "where": "moth-core/src/settings_view/groups.rs:284"
+ },
+ {
+  "key": "Now using the launcher's folder.",
+  "placeholders": 0,
+  "where": "src-tauri/src/choice_launcher.rs:124"
+ },
+ {
+  "key": "Now using the launcher's program.",
+  "placeholders": 0,
+  "where": "src-tauri/src/choice_launcher.rs:124"
  },
  {
   "key": "Of the games you've started, the {} with a length",
@@ -4274,6 +4600,11 @@
   "key": "Only sessions on the same or neighbouring days can be merged.",
   "placeholders": 0,
   "where": "moth-core/src/year_edit.rs:98"
+ },
+ {
+  "key": "Only the part not already recorded",
+  "placeholders": 0,
+  "where": "moth-core/src/choice_words.rs:69"
  },
  {
   "key": "Open EA's token page",
@@ -4662,14 +4993,19 @@
   "where": "moth-core/src/settings_view/groups.rs:228"
  },
  {
+  "key": "PlayStation also counted this time, so it may be in your totals twice. Keeping both leaves PlayStation's figure as it reported it.",
+  "placeholders": 0,
+  "where": "moth-core/src/choice_words.rs:123"
+ },
+ {
   "key": "PlayStation lists more play for it than has passed since the last refresh, so only the recent part was counted. Adding the rest records it as play; leaving it out keeps the totals as they are.",
   "placeholders": 0,
-  "where": "moth-core/src/choices.rs:110"
+  "where": "moth-core/src/choices.rs:112"
  },
  {
   "key": "PlayStation reports more new play than has passed since the last refresh, so only part of it was counted. Adding the rest records it as play; leaving it out keeps the totals as they are.",
   "placeholders": 0,
-  "where": "moth-core/src/choices.rs:112"
+  "where": "moth-core/src/choices.rs:114"
  },
  {
   "key": "PlayStation, Switch, Xbox and EA app play time through unpublished services. They can stop working at any time.",
@@ -4912,6 +5248,11 @@
   "where": "moth-core/src/first_run/copy.rs:111"
  },
  {
+  "key": "Record it",
+  "placeholders": 0,
+  "where": "moth-core/src/choice_words.rs:45"
+ },
+ {
   "key": "Recorded from this phone's app use.",
   "placeholders": 0,
   "where": "moth-core/src/phone_glance.rs:134"
@@ -4922,6 +5263,11 @@
   "where": "moth-core/src/settings_view/nav.rs:51"
  },
  {
+  "key": "Recording it again.",
+  "placeholders": 0,
+  "where": "src-tauri/src/choice_exit.rs:81"
+ },
+ {
   "key": "Recording notification",
   "placeholders": 0,
   "where": "moth-core/src/settings_view/groups.rs:248"
@@ -4930,6 +5276,11 @@
   "key": "Recording stopped",
   "placeholders": 0,
   "where": "moth-core/src/report_preview.rs:45"
+ },
+ {
+  "key": "Recording {} again, as you chose.",
+  "placeholders": 1,
+  "where": "moth-core/src/choice_words.rs:215"
  },
  {
   "key": "Records games as they launch",
@@ -5075,7 +5426,7 @@
  {
   "key": "Remote Play minutes that PlayStation also counted",
   "placeholders": 0,
-  "where": "moth-core/src/unofficial.rs:240"
+  "where": "moth-core/src/choice_words.rs:233"
  },
  {
   "key": "Remove custom cover",
@@ -5228,6 +5579,11 @@
   "where": "moth-core/src/proton.rs:194"
  },
  {
+  "key": "Same account, keep my history",
+  "placeholders": 0,
+  "where": "moth-core/src/choice_words.rs:102"
+ },
+ {
   "key": "Same network",
   "placeholders": 0,
   "where": "moth-core/src/sync_status.rs:330"
@@ -5308,9 +5664,19 @@
   "where": "moth-core/src/permission.rs:82"
  },
  {
+  "key": "Saved. Import the file again to add it.",
+  "placeholders": 0,
+  "where": "src-tauri/src/choice_csv.rs:66"
+ },
+ {
   "key": "Saved. Play uses it from the next start.",
   "placeholders": 0,
   "where": "src-tauri/src/launch_setup.rs:286"
+ },
+ {
+  "key": "Saved. The next scan links the folder.",
+  "placeholders": 0,
+  "where": "src-tauri/src/choice_folder.rs:65"
  },
  {
   "key": "Saves backed up {}",
@@ -5540,7 +5906,7 @@
  {
   "key": "Several games are open: {}. Which are you playing?",
   "placeholders": 1,
-  "where": "src-tauri/src/choice_several.rs:72"
+  "where": "src-tauri/src/choice_several.rs:77"
  },
  {
   "key": "Shared folder",
@@ -5788,6 +6154,11 @@
   "where": "moth-core/src/first_run/picks.rs:319"
  },
  {
+  "key": "Started over as a different PlayStation account, as you chose.",
+  "placeholders": 0,
+  "where": "moth-core/src/choice_words.rs:220"
+ },
+ {
   "key": "Starting {}. Game detection is off, so Moth records nothing for {}.",
   "placeholders": 2,
   "where": "moth-core/src/remote_play.rs:296"
@@ -6025,7 +6396,7 @@
  {
   "key": "Store hours placed on a day Moth later recorded play on",
   "placeholders": 0,
-  "where": "moth-core/src/unofficial.rs:240"
+  "where": "moth-core/src/choice_words.rs:233"
  },
  {
   "key": "Store mismatches",
@@ -6183,6 +6554,16 @@
   "where": "moth-core/src/settings_view/groups.rs:282"
  },
  {
+  "key": "Take it off the PlayStation hours",
+  "placeholders": 0,
+  "where": "moth-core/src/choice_words.rs:124"
+ },
+ {
+  "key": "Take it off the placed store time",
+  "placeholders": 0,
+  "where": "moth-core/src/choice_words.rs:80"
+ },
+ {
   "key": "Teal",
   "placeholders": 0,
   "where": "moth-core/src/rewind_view/copy.rs:87"
@@ -6248,6 +6629,11 @@
   "where": "moth-core/src/error_catalog.rs:344"
  },
  {
+  "key": "That Proton is no longer on this computer, so nothing was saved.",
+  "placeholders": 0,
+  "where": "src-tauri/src/choice_proton.rs:61"
+ },
+ {
   "key": "That Proton is no longer on this computer.",
   "placeholders": 0,
   "where": "src-tauri/src/launch_setup.rs:243"
@@ -6273,6 +6659,11 @@
   "where": "moth-core/src/first_run/picks.rs:237"
  },
  {
+  "key": "That decision cannot be undone.",
+  "placeholders": 0,
+  "where": "src-tauri/src/choice_questions.rs:109"
+ },
+ {
   "key": "That file is not valid JSON.",
   "placeholders": 0,
   "where": "moth-core/src/library_import/faugus.rs:21"
@@ -6291,6 +6682,16 @@
   "key": "That game isn't in your Library.",
   "placeholders": 0,
   "where": "src-tauri/src/notify_permission.rs:61"
+ },
+ {
+  "key": "That is not a way to keep this answer.",
+  "placeholders": 0,
+  "where": "src-tauri/src/choice_questions.rs:93"
+ },
+ {
+  "key": "That is not one of the answers.",
+  "placeholders": 0,
+  "where": "src-tauri/src/choice_questions.rs:89"
  },
  {
   "key": "That isn't EA's token. Copy the whole line EA's token page shows.",
@@ -6348,6 +6749,11 @@
   "where": "src-tauri/src/year_edit.rs:68"
  },
  {
+  "key": "That session is no longer there.",
+  "placeholders": 0,
+  "where": "src-tauri/src/choice_gap.rs:72"
+ },
+ {
   "key": "That stream can't be read.",
   "placeholders": 0,
   "where": "src-tauri/src/remote_play.rs:206"
@@ -6396,6 +6802,11 @@
   "key": "The Microsoft sign-in wasn't finished in time. Try again.",
   "placeholders": 0,
   "where": "src-tauri/src/xbox_live.rs:92"
+ },
+ {
+  "key": "The PlayStation list was lost; connect again.",
+  "placeholders": 0,
+  "where": "src-tauri/src/choice_psn.rs:78"
  },
  {
   "key": "The app's own icon from this phone.",
@@ -6463,6 +6874,11 @@
   "where": "moth-core/src/start_failure.rs:56"
  },
  {
+  "key": "The game stayed open while you were away. Moth ended the session where the play stopped and counted none of the gap.",
+  "placeholders": 0,
+  "where": "moth-core/src/choice_words.rs:33"
+ },
+ {
   "key": "The game you've started",
   "placeholders": 0,
   "where": "moth-core/src/first_run/reveal.rs:298"
@@ -6493,9 +6909,24 @@
   "where": "moth-core/src/handoff.rs:175"
  },
  {
+  "key": "The launcher lists {}, but you set {}. Moth keeps yours until you choose.",
+  "placeholders": 2,
+  "where": "moth-core/src/choice_words.rs:57"
+ },
+ {
   "key": "The line shown while a Moth timer runs",
   "placeholders": 0,
   "where": "src-tauri/src/phone_timer.rs:44"
+ },
+ {
+  "key": "The name fits more than one game you own, so its hours were not added. Choose one and import the file again to add them.",
+  "placeholders": 0,
+  "where": "moth-core/src/choice_words.rs:138"
+ },
+ {
+  "key": "The name fits more than one game you own. Until you choose, Moth links the folder to none of them, so no play is recorded for it.",
+  "placeholders": 0,
+  "where": "moth-core/src/choice_words.rs:152"
  },
  {
   "key": "The old recorder is still stopping. Moth will start a new one as soon as it ends; Restart tries again now.",
@@ -6531,6 +6962,11 @@
   "key": "The repo has newer commits ({} → {})",
   "placeholders": 2,
   "where": "moth-core/src/settings_view/about.rs:89"
+ },
+ {
+  "key": "The restore kept what is here. Choosing the backup's replaces those lengths.",
+  "placeholders": 0,
+  "where": "moth-core/src/choice_words.rs:112"
  },
  {
   "key": "The shortest of the games installed and waiting.",
@@ -6889,12 +7325,12 @@
  {
   "key": "Time added over play Moth already recorded",
   "placeholders": 0,
-  "where": "moth-core/src/unofficial.rs:240"
+  "where": "moth-core/src/choice_words.rs:233"
  },
  {
   "key": "Time while Moth was off, asleep or the person was idle",
   "placeholders": 0,
-  "where": "moth-core/src/unofficial.rs:240"
+  "where": "moth-core/src/choice_words.rs:233"
  },
  {
   "key": "Time's up",
@@ -6920,6 +7356,31 @@
   "key": "Times from IGDB.",
   "placeholders": 0,
   "where": "moth-core/src/game_card/mod.rs:50"
+ },
+ {
+  "key": "Took it off the PlayStation hours.",
+  "placeholders": 0,
+  "where": "src-tauri/src/choice_stream.rs:71"
+ },
+ {
+  "key": "Took it off the PlayStation hours; nothing was left of that session.",
+  "placeholders": 0,
+  "where": "src-tauri/src/choice_stream.rs:71"
+ },
+ {
+  "key": "Took it off the placed store time.",
+  "placeholders": 0,
+  "where": "src-tauri/src/choice_placed.rs:69"
+ },
+ {
+  "key": "Took {} of Remote Play off the PlayStation hours for {}, as you chose.",
+  "placeholders": 2,
+  "where": "moth-core/src/choice_words.rs:226"
+ },
+ {
+  "key": "Took {} off the store time placed for {}, as you chose.",
+  "placeholders": 2,
+  "where": "moth-core/src/choice_words.rs:218"
  },
  {
   "key": "Tool",
@@ -6979,7 +7440,12 @@
  {
   "key": "Two devices changed the same thing",
   "placeholders": 0,
-  "where": "moth-core/src/unofficial.rs:240"
+  "where": "moth-core/src/choice_words.rs:233"
+ },
+ {
+  "key": "Two devices linked the same games from opposite sides. Kept the newer link and dropped the link of {} to {}.",
+  "placeholders": 2,
+  "where": "moth-core/src/choice_words.rs:236"
  },
  {
   "key": "Two devices recorded the same moment. Choose what to keep.",
@@ -7208,6 +7674,16 @@
   "where": "moth-core/src/first_run/sources.rs:338"
  },
  {
+  "key": "Use the backup's",
+  "placeholders": 0,
+  "where": "moth-core/src/choice_words.rs:113"
+ },
+ {
+  "key": "Use the launcher's",
+  "placeholders": 0,
+  "where": "moth-core/src/choice_words.rs:58"
+ },
+ {
   "key": "Use the same sync code on both.",
   "placeholders": 0,
   "where": "moth-core/src/error_catalog.rs:153"
@@ -7216,6 +7692,28 @@
   "key": "Use {}",
   "placeholders": 1,
   "where": "moth-core/src/first_run/sources.rs:305"
+ },
+ {
+  "key": "Used the backup's length for 1 session, as you asked.",
+  "plural_of": "Used the backup's lengths for {} sessions, as you asked.|other",
+  "placeholders": 1,
+  "where": "src-tauri/src/choice_restore.rs:57"
+ },
+ {
+  "key": "Used the backup's length for 1 session.",
+  "plural_of": "Used the backup's lengths for {} sessions.|other",
+  "placeholders": 1,
+  "where": "moth-core/src/choice_words.rs:224"
+ },
+ {
+  "key": "Used the backup's lengths for {} sessions, as you asked.|other",
+  "placeholders": 1,
+  "where": "src-tauri/src/choice_restore.rs:57"
+ },
+ {
+  "key": "Used the backup's lengths for {} sessions.|other",
+  "placeholders": 1,
+  "where": "moth-core/src/choice_words.rs:224"
  },
  {
   "key": "Used to estimate finish dates.",
@@ -7400,12 +7898,12 @@
  {
   "key": "Whenever several games are open, if this one is",
   "placeholders": 0,
-  "where": "src-tauri/src/choice_several.rs:68"
+  "where": "src-tauri/src/choice_several.rs:73"
  },
  {
   "key": "Whenever {} and {} are open together",
   "placeholders": 2,
-  "where": "src-tauri/src/choice_several.rs:66"
+  "where": "src-tauri/src/choice_several.rs:71"
  },
  {
   "key": "Where do I find this?",
@@ -7430,12 +7928,22 @@
  {
   "key": "Which copy of a game supplies the hours of play Moth lost track of",
   "placeholders": 0,
-  "where": "moth-core/src/unofficial.rs:240"
+  "where": "moth-core/src/choice_words.rs:233"
+ },
+ {
+  "key": "Which game is \"{}\" in your file?",
+  "placeholders": 1,
+  "where": "moth-core/src/choice_words.rs:137"
  },
  {
   "key": "Which game is being played when several are open",
   "placeholders": 0,
-  "where": "moth-core/src/unofficial.rs:240"
+  "where": "moth-core/src/choice_words.rs:233"
+ },
+ {
+  "key": "Which game is the folder \"{}\"?",
+  "placeholders": 1,
+  "where": "moth-core/src/choice_words.rs:151"
  },
  {
   "key": "White ice, cobalt and aurora colours, with frost over the game you're playing",
@@ -7611,6 +8119,11 @@
   "where": "moth-core/src/saved_views.rs:185"
  },
  {
+  "key": "You stopped or removed this game's session and it may still be running. Moth leaves it unrecorded until it exits, or until you say.",
+  "placeholders": 0,
+  "where": "moth-core/src/choice_words.rs:44"
+ },
+ {
   "key": "You're already paired with {}. Nothing to do.",
   "placeholders": 1,
   "where": "moth-core/src/pairing/view.rs:196"
@@ -7689,6 +8202,11 @@
   "key": "Your first two",
   "placeholders": 0,
   "where": "moth-core/src/first_run/picks.rs:308"
+ },
+ {
+  "key": "Your folder changed since this was asked, so nothing was replaced.",
+  "placeholders": 0,
+  "where": "src-tauri/src/choice_launcher.rs:121"
  },
  {
   "key": "Your games are still loading",
@@ -7807,6 +8325,11 @@
   "key": "Your profile name, or the number in its address",
   "placeholders": 0,
   "where": "moth-core/src/connect_copy.rs:99"
+ },
+ {
+  "key": "Your program changed since this was asked, so nothing was replaced.",
+  "placeholders": 0,
+  "where": "src-tauri/src/choice_launcher.rs:121"
  },
  {
   "key": "Your stores don't share play time. Moth counts from your first session today. Start here.",
@@ -8012,6 +8535,11 @@
   "where": "moth-core/src/game_card/details.rs:124"
  },
  {
+  "key": "everywhere",
+  "placeholders": 0,
+  "where": "moth-core/src/choices.rs:180"
+ },
+ {
   "key": "export_full",
   "placeholders": 0,
   "where": "moth-core/src/settings_view/data.rs:107"
@@ -8052,9 +8580,19 @@
   "where": "moth-core/src/first_run/mod.rs:124"
  },
  {
-  "key": "folder",
-  "placeholders": 0,
-  "where": "moth-core/src/error_catalog.rs:38"
+  "key": "for account {}",
+  "placeholders": 1,
+  "where": "moth-core/src/choices.rs:186"
+ },
+ {
+  "key": "for {}",
+  "placeholders": 1,
+  "where": "moth-core/src/choices.rs:181"
+ },
+ {
+  "key": "for {} and {}",
+  "placeholders": 2,
+  "where": "moth-core/src/choices.rs:183"
  },
  {
   "key": "four",
@@ -8070,6 +8608,11 @@
   "key": "game",
   "placeholders": 0,
   "where": "moth-core/src/first_run/reveal.rs:315"
+ },
+ {
+  "key": "game folder",
+  "placeholders": 0,
+  "where": "src-tauri/src/merge.rs:435"
  },
  {
   "key": "game found",
@@ -8166,6 +8709,11 @@
   "key": "last pass {}: {}",
   "placeholders": 2,
   "where": "moth-core/src/self_check.rs:285"
+ },
+ {
+  "key": "launch setup",
+  "placeholders": 0,
+  "where": "src-tauri/src/merge.rs:435"
  },
  {
   "key": "locked: {}",
@@ -8305,12 +8853,17 @@
  {
   "key": "off",
   "placeholders": 0,
-  "where": "moth-core/src/self_check.rs:308"
+  "where": "moth-core/src/choice_words.rs:243"
  },
  {
   "key": "ok",
   "placeholders": 0,
   "where": "moth-core/src/self_check.rs:284"
+ },
+ {
+  "key": "on",
+  "placeholders": 0,
+  "where": "moth-core/src/choice_words.rs:243"
  },
  {
   "key": "one",
@@ -8359,9 +8912,9 @@
   "where": "src-tauri/src/check_device.rs:116"
  },
  {
-  "key": "program",
+  "key": "program path",
   "placeholders": 0,
-  "where": "moth-core/src/error_catalog.rs:38"
+  "where": "src-tauri/src/merge.rs:435"
  },
  {
   "key": "queue",
@@ -8669,6 +9222,11 @@
   "key": "watcher",
   "placeholders": 0,
   "where": "moth-core/src/report_preview.rs:45"
+ },
+ {
+  "key": "weekly hours",
+  "placeholders": 0,
+  "where": "moth-core/src/choice_words.rs:228"
  },
  {
   "key": "what you play.",
@@ -9445,7 +10003,7 @@
  {
   "key": "{} is being counted now, so nothing changed.",
   "placeholders": 1,
-  "where": "src-tauri/src/choice_several.rs:85"
+  "where": "src-tauri/src/choice_several.rs:90"
  },
  {
   "key": "{} is connected with key {} for {}.",
@@ -9582,6 +10140,11 @@
   "key": "{} link removed. Its sessions stay.",
   "placeholders": 1,
   "where": "src-tauri/src/cloud_play.rs:85"
+ },
+ {
+  "key": "{} made it start, but its launch setup changed meanwhile, so Moth did not save it.",
+  "placeholders": 1,
+  "where": "moth-core/src/choice_words.rs:90"
  },
  {
   "key": "{} marked finished, from before Moth.",
@@ -9773,6 +10336,21 @@
   "key": "{} sessions",
   "placeholders": 1,
   "where": "moth-core/src/settings_view/data.rs:108"
+ },
+ {
+  "key": "{} sessions in the backup had another length than here; kept as they were, as you asked.|other",
+  "placeholders": 1,
+  "where": "src-tauri/src/choice_restore.rs:61"
+ },
+ {
+  "key": "{} sessions in the backup had another length than here; kept as they were. Moth is asking which to use.|other",
+  "placeholders": 1,
+  "where": "src-tauri/src/choice_restore.rs:66"
+ },
+ {
+  "key": "{} sessions in the backup have a different length than the same sessions here. Which is right?|other",
+  "placeholders": 1,
+  "where": "moth-core/src/choice_words.rs:111"
  },
  {
   "key": "{} sign-in address",
@@ -10031,6 +10609,21 @@
   "where": "moth-core/src/first_run/reveal.rs:189"
  },
  {
+  "key": "{}, on a device that is no longer paired",
+  "placeholders": 1,
+  "where": "moth-core/src/choices.rs:268"
+ },
+ {
+  "key": "{}, on this computer",
+  "placeholders": 1,
+  "where": "moth-core/src/choices.rs:265"
+ },
+ {
+  "key": "{}, on {}",
+  "placeholders": 2,
+  "where": "moth-core/src/choices.rs:267"
+ },
+ {
   "key": "{}, over 80% of the way",
   "placeholders": 1,
   "where": "moth-core/src/first_run/reveal.rs:180"
@@ -10063,12 +10656,67 @@
  {
   "key": "{}: add {} more of PlayStation play?",
   "placeholders": 2,
-  "where": "moth-core/src/choices.rs:117"
+  "where": "moth-core/src/choices.rs:119"
  },
  {
   "key": "{}: another device saves in a newer format; update Moth here to receive its changes",
   "placeholders": 1,
   "where": "src-tauri/src/device_sync.rs:1245"
+ },
+ {
+  "key": "{}: count the {} the computer was asleep?",
+  "placeholders": 2,
+  "where": "moth-core/src/choice_words.rs:28"
+ },
+ {
+  "key": "{}: count the {} the computer was idle?",
+  "placeholders": 2,
+  "where": "moth-core/src/choice_words.rs:28"
+ },
+ {
+  "key": "{}: keep the Proton that made it start?",
+  "placeholders": 1,
+  "where": "moth-core/src/choice_words.rs:89"
+ },
+ {
+  "key": "{}: record it again now that Detect games is on?",
+  "placeholders": 1,
+  "where": "moth-core/src/choice_words.rs:43"
+ },
+ {
+  "key": "{}: take {} of Remote Play off the PlayStation hours?",
+  "placeholders": 2,
+  "where": "moth-core/src/choice_words.rs:122"
+ },
+ {
+  "key": "{}: take {} off the store time you placed?",
+  "placeholders": 2,
+  "where": "moth-core/src/choice_words.rs:78"
+ },
+ {
+  "key": "{}: use the launcher's folder instead of yours?",
+  "placeholders": 1,
+  "where": "moth-core/src/choice_words.rs:52"
+ },
+ {
+  "key": "{}: use the launcher's program instead of yours?",
+  "placeholders": 1,
+  "where": "moth-core/src/choice_words.rs:52"
+ },
+ {
+  "key": "{}: which copy's hours are the session Moth lost?",
+  "placeholders": 1,
+  "where": "moth-core/src/choice_words.rs:170"
+ },
+ {
+  "key": "{}: {} ({})",
+  "placeholders": 3,
+  "where": "moth-core/src/choices.rs:271"
+ },
+ {
+  "key": "{}: {} of the time you added is already recorded. What should Moth add?",
+  "placeholders": 2,
+  "where": "moth-core/src/choice_words.rs:67"
  },
  {
   "key": "{}; next out is {} in {}.",
