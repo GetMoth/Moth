@@ -41,7 +41,7 @@ describe("Change cover", () => {
   it("the search dialog says what was sent and picking a result sends only its number", async () => {
     const user = userEvent.setup();
     const api = setup(true);
-    expect(await screen.findByText(/sent the game's name to lutris.net, and nothing else/)).toBeTruthy();
+    expect(await screen.findByText(/Only the game's name was sent./)).toBeTruthy();
     await user.click(await screen.findByRole("button", { name: /Result 2/ }));
     expect(api.chooseCover).toHaveBeenCalledWith("1", "lutris", 1);
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
@@ -78,7 +78,7 @@ describe("Change cover", () => {
     const base = fixtureApi();
     const locked = vi.fn(() => Promise.reject(new Error("The keychain is locked.")));
     renderWith({ ...base, getSgdbKeySaved: locked });
-    await screen.findByText(/sent the game's name to lutris.net/);
+    await screen.findByText(/Only the game's name was sent/);
     await waitFor(() => expect(locked).toHaveBeenCalled());
     await new Promise((r) => setTimeout(r, 0));
     expect(screen.queryByRole("tab")).toBeNull();
@@ -112,7 +112,7 @@ describe("Change cover", () => {
 
   it("without a saved key there is no tab", async () => {
     setup(true);
-    await screen.findByText(/sent the game's name to lutris.net/);
+    await screen.findByText(/Only the game's name was sent/);
     await new Promise((r) => setTimeout(r, 0));
     expect(screen.queryByRole("tab")).toBeNull();
   });
