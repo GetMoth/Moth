@@ -517,18 +517,19 @@ pub fn put_many_unchosen(conn: &Connection, uuid: &str, edits: Vec<Edit>) -> Res
 }
 
 /// Records one profile row (`name` or `avatar`) as first run's Profile step (or the Undo of a finished setup) leaves
-/// it. What the step puts there is this device's own step value: a seed while nothing else holds the row, and an
-/// ordinary edit, marked as the step's (`step_mark`), when it changes a value the person saw that the step did not put
-/// there (another device's, or this device's from before the setup). A removal, or an Undo, of the step's own value
-/// retracts it instead of recording an empty one, so what held the row before stands. A removal of a value the step did
-/// not put there is the person's own removal of what they saw, recorded as an ordinary edit. README "Synced profile".
+/// it. What the step puts there is this device's own step value, marked as the step's (`step_mark`): a seed while
+/// nothing else holds the row, and an ordinary edit when it changes a value the person saw that this run's step did not
+/// put there (another device's, or this device's from before the run). A removal, or an Undo, of the step's own value
+/// retracts it and projects the row from what the log then holds, so what held the row before stands. A removal of a
+/// value the step did not put there is the person's own removal of what they saw, recorded as an ordinary edit. README
+/// "Synced profile".
 pub fn record_profile_seed(conn: &Connection, field: &str, undoing: bool) -> Result<()> {
     crate::db::write(conn, |conn| {
+        mark_open_run_seeds(conn)?;
         let key = pref_key("profile", &[field.to_string()]);
         let t = synced_table("profile").expect("profile is a synced list");
         let held = rows_of(conn, t)?.remove(&key).filter(|v| !v.is_null());
         let empty = held.as_ref().is_none_or(|v| field == "avatar" && v.as_str() == Some(""));
-        let own = crate::session_events::device_id(conn)?;
         let step_values = crate::session_events::own_live_step_values_of(conn, &key)?;
         let latest = crate::session_events::latest_event_of(conn, &key)?;
         let step_holds = latest.as_ref().is_some_and(|id| step_values.contains(id));
@@ -537,11 +538,9 @@ pub fn record_profile_seed(conn: &Connection, field: &str, undoing: bool) -> Res
             for target in step_values {
                 emit(conn, Fact::Reverted { target }, Some("manual"))?;
             }
-            if empty {
-                if crate::session_events::latest_event_of(conn, &key)?.is_none_or(|id| id.device != own) {
-                    project_profile_row(conn, field, &key)?;
-                }
-            } else if !chosen_value_holds(conn, &key)? {
+            if empty || crate::session_events::latest_event_of(conn, &key)?.is_some() {
+                project_profile_row(conn, field, &key)?;
+            } else {
                 put_many_unchosen(conn, &uuid, vec![("profile", vec![field.to_string()], held)])?;
             }
         } else if empty {
@@ -550,21 +549,55 @@ pub fn record_profile_seed(conn: &Connection, field: &str, undoing: bool) -> Res
             }
         } else if (latest.is_some() && !step_holds) || chosen_value_holds(conn, &key)? {
             if put_many(conn, &uuid, vec![("profile", vec![field.to_string()], held)])? > 0 {
-                if let Some(id) = crate::session_events::latest_event_of(conn, &key)?.filter(|id| id.device == own) {
-                    conn.execute("INSERT OR REPLACE INTO install (key, value) VALUES (?1, ?2)", rusqlite::params![crate::session_events::step_mark(&id), key])?;
-                }
+                mark_step_value(conn, &key)?;
             }
-        } else {
-            put_many_unchosen(conn, &uuid, vec![("profile", vec![field.to_string()], held)])?;
+        } else if put_many_unchosen(conn, &uuid, vec![("profile", vec![field.to_string()], held)])? > 0 {
+            mark_step_value(conn, &key)?;
         }
         sync_lists(conn)?;
         Ok(())
     })
 }
 
-/// A new run of first run (Settings' "Run setup again") starts with no step values: what an earlier run left is the person's.
+/// Marks the set this device just wrote for `key` as a value of the run's Profile step.
+fn mark_step_value(conn: &Connection, key: &str) -> Result<()> {
+    let own = crate::session_events::device_id(conn)?;
+    if let Some(id) = crate::session_events::latest_event_of(conn, key)?.filter(|id| id.device == own) {
+        conn.execute("INSERT OR REPLACE INTO install (key, value) VALUES (?1, ?2)", rusqlite::params![crate::session_events::step_mark(&id), key])?;
+    }
+    Ok(())
+}
+
+/// The `install` key that says the seeds of a build that did not mark them have been settled (`mark_open_run_seeds`).
+const STEP_SEEDS_SETTLED: &str = "profile_step_seeds_settled";
+
+/// Once per install, marks the seeds an older build wrote unmarked in the run still open. README "Synced profile".
+pub(crate) fn mark_open_run_seeds(conn: &Connection) -> Result<()> {
+    let settled: bool = conn.query_row("SELECT EXISTS (SELECT 1 FROM install WHERE key = ?1)", [STEP_SEEDS_SETTLED], |r| r.get(0))?;
+    if settled {
+        return Ok(());
+    }
+    let uuid = crate::repo::current_user(conn)?;
+    if crate::first_run_state::is_open(crate::first_run_state::load(conn, &uuid)?.as_ref()) {
+        let own = crate::session_events::device_id(conn)?;
+        let [name, avatar] = ["name", "avatar"].map(|field| pref_key("profile", &[field.to_string()]));
+        conn.execute(
+            "INSERT OR IGNORE INTO install (key, value) SELECT ?1 || e.device || ':' || e.seq, e.target FROM event_log e
+             WHERE e.device = ?2 AND e.kind = 'set' AND e.wall_ms = 0 AND e.target IN (?3, ?4)
+             AND e.seq > coalesce((SELECT max(f.seq) FROM event_log f WHERE f.device = ?2 AND f.kind = 'set' AND f.target = ?5 AND json_extract(f.json, '$.payload.data.value') = 1), 0)
+             AND NOT EXISTS (SELECT 1 FROM event_log c WHERE c.target = e.device || ':' || e.seq AND c.kind IN ('reverted', 'restored'))",
+            rusqlite::params![crate::session_events::STEP_MARK_PREFIX, own.as_str(), name, avatar, scalar_key("onboarding_done")],
+        )?;
+    }
+    conn.execute("INSERT OR IGNORE INTO install (key, value) VALUES (?1, '1')", [STEP_SEEDS_SETTLED])?;
+    Ok(())
+}
+
+/// A new run of first run (Settings' "Run setup again") starts with no step values: what an earlier run left is the
+/// person's. Also called when this install takes a new device id, where the old marks name events it no longer owns.
 pub fn forget_step_marks(conn: &Connection) -> Result<()> {
     conn.execute("DELETE FROM install WHERE substr(key, 1, ?2) = ?1", rusqlite::params![crate::session_events::STEP_MARK_PREFIX, crate::session_events::STEP_MARK_PREFIX.len() as i64])?;
+    conn.execute("INSERT OR IGNORE INTO install (key, value) VALUES (?1, '1')", [STEP_SEEDS_SETTLED])?;
     Ok(())
 }
 

@@ -469,6 +469,7 @@ pub fn finish(conn: &mut Connection, draft: &FirstRunDraft, undo: &UndoStore, da
         prefs.week_start = args.week_start.to_string();
         prefs.onboarding_done = true;
         let open = first_run_state::load(conn, &user).map_err(|e| e.to_string())?.unwrap_or(first_run_state::Row { step: FIRST_THREE_STEP, hours_set: true, started_at: now_text(), finished_at: None });
+        crate::set_events::mark_open_run_seeds(conn).map_err(|e| e.to_string())?;
         save_first_run_prefs(conn, &user, &prefs).map_err(|e| e.to_string())?;
         first_run_state::mark_finished(conn, &user, &now_text()).map_err(|e| e.to_string())?;
         Ok((open, before, prefs))

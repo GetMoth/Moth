@@ -313,13 +313,13 @@ pub(crate) fn step_mark(id: &EventId) -> String {
 
 pub(crate) const STEP_MARK_PREFIX: &str = "profile_step:";
 
-/// This device's own values of a key from first run that nothing has reverted: its seeds (sets stamped at wall time 0)
-/// and the ordinary edits its Profile step made (`step_mark`).
+/// This device's own values of a key that the Profile step of the run under way wrote and nothing has reverted: the sets
+/// it marked (`step_mark`), seeds and ordinary edits alike.
 pub(crate) fn own_live_step_values_of(conn: &Connection, key: &str) -> Result<Vec<EventId>> {
     let device = device_id(conn)?;
     let mut stmt = conn.prepare(
         "SELECT seq FROM event_log e WHERE e.device = ?1 AND e.kind = 'set' AND e.target = ?2
-         AND (e.wall_ms = 0 OR EXISTS (SELECT 1 FROM install i WHERE i.key = ?3 || e.device || ':' || e.seq))
+         AND EXISTS (SELECT 1 FROM install i WHERE i.key = ?3 || e.device || ':' || e.seq)
          AND NOT EXISTS (SELECT 1 FROM event_log c WHERE c.target = e.device || ':' || e.seq AND c.kind IN ('reverted', 'restored')) ORDER BY seq",
     )?;
     let seqs = stmt.query_map(params![device.as_str(), key, STEP_MARK_PREFIX], |r| r.get::<_, i64>(0))?.collect::<rusqlite::Result<Vec<_>>>()?;

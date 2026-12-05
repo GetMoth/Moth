@@ -1175,4 +1175,453 @@ mod profile {
         assert!(crate::avatar::current(&dir).is_some());
         let _ = std::fs::remove_dir_all(dir);
     }
+
+    fn finish_setup(conn: &mut Connection, draft: &crate::onboarding::FirstRunDraft, dir: &Path, undo: &UndoStore) -> String {
+        crate::onboarding::finish(conn, draft, undo, dir, &crate::onboarding::FinishArgs { picks: &[], start_first: false, hours_per_week: 8, week_start: "monday" }).unwrap().undo
+    }
+
+    fn step_marks(conn: &Connection) -> i64 {
+        conn.query_row("SELECT count(*) FROM install WHERE substr(key, 1, 13) = 'profile_step:'", [], |r| r.get(0)).unwrap()
+    }
+
+    /// The state a build before marked seeds left: its seeds unmarked and the one-time settling not done.
+    fn as_left_by_an_older_build(conn: &Connection) {
+        conn.execute("DELETE FROM install WHERE substr(key, 1, 12) = 'profile_step'", []).unwrap();
+    }
+
+    fn rerun_setup(conn: &mut Connection, dir: &Path, draft: &crate::onboarding::FirstRunDraft) -> crate::onboarding::FirstRunDraft {
+        crate::onboarding::replay(conn, draft).unwrap();
+        open_setup(conn, dir)
+    }
+
+    #[test]
+    fn removing_on_run_setup_again_the_picture_an_earlier_run_seeded_is_a_choice_either_id_order() {
+        for (case, (id_a, id_b)) in [("da", "db"), ("db", "da")].into_iter().enumerate() {
+            let (dir_a, dir_b, share) = (folder(&format!("rerun-seed-a{case}")), folder(&format!("rerun-seed-b{case}")), folder(&format!("rerun-seed-s{case}")));
+            let a = device_named(&dir_a, id_a);
+            first_run_profile(&a, &dir_a, "Kit", &picture(171));
+            let mut b = device_named(&dir_b, id_b);
+            let draft = open_setup(&mut b, &dir_b);
+            first_run_profile(&b, &dir_b, "Owl", &picture(172));
+            finish_setup(&mut b, &draft, &dir_b, &UndoStore::default());
+            round(&[&a, &b], &share, &key(40));
+            assert!(crate::avatar::current(&dir_b).is_some(), "case {case}: a seeded picture shows when the run starts again");
+            rerun_setup(&mut b, &dir_b, &draft);
+            remove_on_step(&b, &dir_b);
+            round(&[&a, &b], &share, &key(40));
+            round(&[&a, &b], &share, &key(40));
+            assert!(chosen(&b, "avatar") && chosen(&a, "avatar"), "case {case}: removing what an earlier run left is the person's removal");
+            assert!(crate::avatar::current(&dir_a).is_none() && crate::avatar::current(&dir_b).is_none(), "case {case}: and no seed brings a picture back");
+            for d in [dir_a, dir_b, share] {
+                let _ = std::fs::remove_dir_all(d);
+            }
+        }
+    }
+
+    #[test]
+    fn typing_over_an_earlier_runs_seeded_name_on_run_setup_again_is_a_choice_a_later_seed_never_beats() {
+        let (dir_b, dir_c, share) = (folder("rerun-name-b"), folder("rerun-name-c"), folder("rerun-name-s"));
+        let mut b = device_named(&dir_b, "db");
+        let draft = open_setup(&mut b, &dir_b);
+        crate::profile::set_name_as(&b, &UndoStore::default(), "Owl", true).unwrap().unwrap();
+        finish_setup(&mut b, &draft, &dir_b, &UndoStore::default());
+        let draft = rerun_setup(&mut b, &dir_b, &draft);
+        crate::profile::set_name_as(&b, &UndoStore::default(), "Nova", true).unwrap().unwrap();
+        finish_setup(&mut b, &draft, &dir_b, &UndoStore::default());
+        assert!(chosen(&b, "name"), "a name typed over the one an earlier run left is an ordinary edit");
+        let mut c = device_named(&dir_c, "dc");
+        open_setup(&mut c, &dir_c);
+        crate::profile::set_name_as(&c, &UndoStore::default(), "Zed", true).unwrap().unwrap();
+        round(&[&b, &c], &share, &key(41));
+        round(&[&b, &c], &share, &key(41));
+        assert_eq!((name(&b).as_deref(), name(&c).as_deref()), (Some("Nova"), Some("Nova")), "a fresh device's seed never overwrites it");
+        for d in [dir_b, dir_c, share] {
+            let _ = std::fs::remove_dir_all(d);
+        }
+    }
+
+    #[test]
+    fn removing_a_pick_made_over_this_devices_own_settings_picture_on_run_setup_again_puts_that_picture_back_alone_and_paired() {
+        for paired in [false, true] {
+            let tag = if paired { "paired" } else { "alone" };
+            let (dir_a, dir_b, share) = (folder(&format!("rerun-own-a{tag}")), folder(&format!("rerun-own-b{tag}")), folder(&format!("rerun-own-s{tag}")));
+            let a = device_named(&dir_a, "da");
+            let mut b = device_named(&dir_b, "db");
+            let draft = open_setup(&mut b, &dir_b);
+            finish_setup(&mut b, &draft, &dir_b, &UndoStore::default());
+            let x = picture(211);
+            set_picture(&b, &dir_b, &x);
+            if paired {
+                round(&[&a, &b], &share, &key(45));
+            }
+            rerun_setup(&mut b, &dir_b, &draft);
+            pick_on_step(&b, &dir_b, &picture(212));
+            remove_on_step(&b, &dir_b);
+            assert_eq!(avatar_row(&b), crate::avatar::synced_copy(&x), "{tag}: the Settings picture holds the row again");
+            assert!(crate::avatar::current(&dir_b).is_some(), "{tag}: and shows at once");
+            assert!(chosen(&b, "avatar"), "{tag}: it is still the person's chosen picture");
+            if paired {
+                round(&[&a, &b], &share, &key(45));
+                round(&[&a, &b], &share, &key(45));
+                assert_eq!(avatar_row(&a), crate::avatar::synced_copy(&x), "{tag}: the other device keeps it too");
+                assert_eq!(avatar_row(&b), avatar_row(&a), "{tag}: both devices agree");
+            }
+            for d in [dir_a, dir_b, share] {
+                let _ = std::fs::remove_dir_all(d);
+            }
+        }
+    }
+
+    #[test]
+    fn undoing_a_setup_after_the_other_device_renamed_in_settings_keeps_the_newer_name() {
+        let (dir_a, dir_b, share) = (folder("undo-elsewhere-a"), folder("undo-elsewhere-b"), folder("undo-elsewhere-s"));
+        let a = device_named(&dir_a, "da");
+        rename(&a, "Mira");
+        let mut b = device_named(&dir_b, "db");
+        let draft = open_setup(&mut b, &dir_b);
+        round(&[&a, &b], &share, &key(42));
+        crate::profile::set_name_as(&b, &UndoStore::default(), "Owl", true).unwrap().unwrap();
+        let undo = UndoStore::default();
+        let token = finish_setup(&mut b, &draft, &dir_b, &undo);
+        round(&[&a, &b], &share, &key(42));
+        rename(&a, "Nora");
+        round(&[&a, &b], &share, &key(42));
+        crate::undo::apply(&mut b, undo.take(&token).unwrap()).unwrap();
+        round(&[&a, &b], &share, &key(42));
+        round(&[&a, &b], &share, &key(42));
+        assert_eq!((name(&a).as_deref(), name(&b).as_deref()), (Some("Nora"), Some("Nora")));
+        for d in [dir_a, dir_b, share] {
+            let _ = std::fs::remove_dir_all(d);
+        }
+    }
+
+    #[test]
+    fn the_profile_steps_marks_go_when_a_new_run_starts_or_the_device_id_changes() {
+        let (dir_a, dir_b, share) = (folder("marks-a"), folder("marks-b"), folder("marks-s"));
+        let a = device_named(&dir_a, "da");
+        rename(&a, "Mira");
+        set_picture(&a, &dir_a, &picture(181));
+        let mut b = device_named(&dir_b, "db");
+        let draft = open_setup(&mut b, &dir_b);
+        round(&[&a, &b], &share, &key(43));
+        for i in 0..5u8 {
+            crate::profile::set_name_as(&b, &UndoStore::default(), &format!("Owl{i}"), true).unwrap().unwrap();
+            pick_on_step(&b, &dir_b, &picture(190 + i));
+        }
+        assert_eq!(step_marks(&b), 10, "every value the step wrote is marked");
+        finish_setup(&mut b, &draft, &dir_b, &UndoStore::default());
+        rename(&b, "Zed");
+        set_picture(&b, &dir_b, &picture(199));
+        assert_eq!(step_marks(&b), 10, "Settings edits are never marked");
+        crate::avatar::remove(&dir_b);
+        crate::avatar::record(&b, &dir_b).unwrap();
+        round(&[&a, &b], &share, &key(43));
+        assert!(crate::avatar::current(&dir_a).is_none() && crate::avatar::current(&dir_b).is_none() && chosen(&b, "avatar"), "a removal in Settings is an ordinary removal");
+        let draft = rerun_setup(&mut b, &dir_b, &draft);
+        assert_eq!(step_marks(&b), 0, "a new run starts with no step values");
+        pick_on_step(&b, &dir_b, &picture(200));
+        assert_eq!(step_marks(&b), 1);
+        crate::device_sync::take_new_id(&b).unwrap();
+        assert_eq!(step_marks(&b), 0, "a new device id drops the marks of events it no longer owns");
+        drop(draft);
+        for d in [dir_a, dir_b, share] {
+            let _ = std::fs::remove_dir_all(d);
+        }
+    }
+
+    #[test]
+    fn undoing_a_setup_after_a_later_settings_pick_on_the_same_device_keeps_that_pick_everywhere() {
+        let (dir_a, dir_b, share) = (folder("undo-own-settings-a"), folder("undo-own-settings-b"), folder("undo-own-settings-s"));
+        let a = device_named(&dir_a, "da");
+        set_picture(&a, &dir_a, &picture(201));
+        let mut b = device_named(&dir_b, "db");
+        let draft = open_setup(&mut b, &dir_b);
+        round(&[&a, &b], &share, &key(44));
+        pick_on_step(&b, &dir_b, &picture(202));
+        let undo = UndoStore::default();
+        let token = finish_setup(&mut b, &draft, &dir_b, &undo);
+        let p3 = picture(203);
+        set_picture(&b, &dir_b, &p3);
+        crate::undo::apply(&mut b, undo.take(&token).unwrap()).unwrap();
+        assert_eq!(avatar_row(&b), crate::avatar::synced_copy(&p3), "the Settings pick stays on the device that undid its setup");
+        assert!(crate::avatar::current(&dir_b).is_some(), "and shows there");
+        round(&[&a, &b], &share, &key(44));
+        round(&[&a, &b], &share, &key(44));
+        assert_eq!(avatar_row(&a), crate::avatar::synced_copy(&p3), "and reaches the other device");
+        assert_eq!(avatar_row(&b), crate::avatar::synced_copy(&p3));
+        for d in [dir_a, dir_b, share] {
+            let _ = std::fs::remove_dir_all(d);
+        }
+    }
+
+    #[test]
+    fn a_first_run_under_way_when_the_app_updates_still_takes_back_the_seeds_it_wrote_before() {
+        for undo_it in [false, true] {
+            let dir = folder(&format!("upgrade-open-{undo_it}"));
+            let mut b = device_named(&dir, "db");
+            let draft = open_setup(&mut b, &dir);
+            first_run_profile(&b, &dir, "Owl", &picture(221));
+            as_left_by_an_older_build(&b);
+            if undo_it {
+                let undo = UndoStore::default();
+                let token = finish_setup(&mut b, &draft, &dir, &undo);
+                crate::undo::apply(&mut b, undo.take(&token).unwrap()).unwrap();
+                assert_eq!(name(&b), None, "Undo takes the name the run seeded before the update back");
+            } else {
+                remove_on_step(&b, &dir);
+            }
+            assert!(crate::avatar::current(&dir).is_none() && avatar_row(&b).is_none(), "undo {undo_it}: the seeded picture is taken back");
+            assert!(!chosen(&b, "avatar") && !chosen(&b, "name"), "undo {undo_it}: nothing became a chosen value");
+            let _ = std::fs::remove_dir_all(dir);
+        }
+    }
+
+    #[test]
+    fn run_setup_again_under_way_when_the_app_updates_takes_back_only_its_own_seed_and_leaves_the_earlier_runs() {
+        let dir = folder("upgrade-rerun");
+        let mut b = device_named(&dir, "db");
+        let draft = open_setup(&mut b, &dir);
+        let earlier = picture(231);
+        pick_on_step(&b, &dir, &earlier);
+        finish_setup(&mut b, &draft, &dir, &UndoStore::default());
+        rerun_setup(&mut b, &dir, &draft);
+        let later = picture(232);
+        crate::avatar::store(&dir, &later).unwrap();
+        let copy = crate::avatar::synced_copy(&later).unwrap();
+        let uuid = repo::current_user(&b).unwrap();
+        set_events::put_many_unchosen(&b, &uuid, vec![("profile", vec!["avatar".to_string()], Some(json!(copy)))]).unwrap();
+        b.execute("UPDATE profile_avatar SET applied = data", []).unwrap();
+        as_left_by_an_older_build(&b);
+        remove_on_step(&b, &dir);
+        assert_eq!(avatar_row(&b), crate::avatar::synced_copy(&earlier), "the seed of the run under way is taken back and the earlier run's stands");
+        assert!(crate::avatar::current(&dir).is_some() && !chosen(&b, "avatar"));
+        remove_on_step(&b, &dir);
+        assert!(crate::avatar::current(&dir).is_none() && chosen(&b, "avatar"), "removing what the earlier run left is the person's removal");
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[derive(Clone, Copy, Debug, PartialEq)]
+    enum Field {
+        Name,
+        Picture,
+    }
+
+    /// What B holds when its Profile step opens: nothing (first run), or a value an earlier run left, chosen in
+    /// Settings or seeded on that run's step (then "Run setup again").
+    #[derive(Clone, Copy, Debug, PartialEq)]
+    enum Earlier {
+        Fresh,
+        RunChosen,
+        RunSeeded,
+    }
+
+    #[derive(Clone, Copy, Debug, PartialEq)]
+    enum Val {
+        A,
+        B0,
+        B1,
+        B2,
+    }
+
+    struct Values {
+        names: [&'static str; 4],
+        pictures: [Vec<u8>; 4],
+    }
+
+    impl Values {
+        fn new() -> Values {
+            Values { names: ["Ann", "Bea", "Bel", "Bix"], pictures: [picture(241), picture(242), picture(243), picture(244)] }
+        }
+
+        fn set(&self, field: Field, conn: &Connection, dir: &Path, v: Val, on_step: bool) {
+            match field {
+                Field::Name => {
+                    crate::profile::set_name_as(conn, &UndoStore::default(), self.names[v as usize], on_step).unwrap().unwrap();
+                }
+                Field::Picture if on_step => pick_on_step(conn, dir, &self.pictures[v as usize]),
+                Field::Picture => set_picture(conn, dir, &self.pictures[v as usize]),
+            }
+        }
+
+        /// The value a device holds, as one of the four, or `None` for none.
+        fn held(&self, field: Field, conn: &Connection) -> Option<Option<Val>> {
+            let all = [Val::A, Val::B0, Val::B1, Val::B2];
+            match field {
+                Field::Name => match name(conn) {
+                    None => Some(None),
+                    Some(n) => all.into_iter().find(|v| self.names[*v as usize] == n).map(Some),
+                },
+                Field::Picture => match avatar_row(conn) {
+                    None => Some(None),
+                    Some(row) => all.into_iter().find(|v| crate::avatar::synced_copy(&self.pictures[*v as usize]).as_deref() == Some(row.as_str())).map(Some),
+                },
+            }
+        }
+
+        fn shows(&self, field: Field, conn: &Connection, dir: &Path) -> Option<Val> {
+            match field {
+                Field::Name => self.held(field, conn).flatten(),
+                Field::Picture => crate::avatar::current(dir).and_then(|_| self.held(field, conn).flatten()),
+            }
+        }
+    }
+
+    #[test]
+    fn every_profile_step_history_keeps_choices_over_seeds_for_the_picture_on_a_first_run() {
+        profile_history_matrix(Field::Picture, Earlier::Fresh);
+    }
+
+    #[test]
+    fn every_profile_step_history_keeps_choices_over_seeds_for_the_picture_after_a_settings_pick_and_run_setup_again() {
+        profile_history_matrix(Field::Picture, Earlier::RunChosen);
+    }
+
+    #[test]
+    fn every_profile_step_history_keeps_choices_over_seeds_for_the_picture_after_a_seeded_run_and_run_setup_again() {
+        profile_history_matrix(Field::Picture, Earlier::RunSeeded);
+    }
+
+    #[test]
+    fn every_profile_step_history_keeps_choices_over_seeds_for_the_name_on_a_first_run() {
+        profile_history_matrix(Field::Name, Earlier::Fresh);
+    }
+
+    #[test]
+    fn every_profile_step_history_keeps_choices_over_seeds_for_the_name_after_a_settings_edit_and_run_setup_again() {
+        profile_history_matrix(Field::Name, Earlier::RunChosen);
+    }
+
+    #[test]
+    fn every_profile_step_history_keeps_choices_over_seeds_for_the_name_after_a_seeded_run_and_run_setup_again() {
+        profile_history_matrix(Field::Name, Earlier::RunSeeded);
+    }
+
+    /// Every combination of A's value (chosen, seeded, none), B's own earlier run, B's act on the step, a Settings edit
+    /// on B after the step (before the Undo, for Undo), a sync before the step or not, and both device-id orders. The
+    /// model is the one in `expected`: the newest value somebody chose wins, else the seed of the largest device id.
+    fn profile_history_matrix(field: Field, earlier: Earlier) {
+        let values = Values::new();
+        let field_key = moth_core::events::sets::pref_key("profile", &[if field == Field::Name { "name" } else { "avatar" }.to_string()]);
+        let field_name = if field == Field::Name { "name" } else { "avatar" };
+        let acts: &[Act] = if field == Field::Name { &[Act::Pick, Act::PickThenUndo] } else { &[Act::Pick, Act::PickThenRemove, Act::PickThenUndo, Act::RemoveWhatShows] };
+        let mut failures = Vec::new();
+        let mut ran = 0;
+        for held in [Held::Chosen, Held::Seeded, Held::Empty] {
+            for &act in acts {
+                for settings_after in [false, true] {
+                    for sync_before in [false, true] {
+                        for ids in [["da", "db"], ["db", "da"]] {
+                            let tag = format!("{field:?}/{earlier:?}/{held:?}/{act:?}/settings-after:{settings_after}/sync-before:{sync_before}/{}{}", ids[0], ids[1]);
+                            let n = ran;
+                            ran += 1;
+                            let label = format!("hx-{field:?}-{earlier:?}");
+                            let (dir_a, dir_b, share) = (memory_folder(&format!("{label}-a{n}")), memory_folder(&format!("{label}-b{n}")), memory_folder(&format!("{label}-s{n}")));
+                            let mut chosen_values: Vec<Option<Val>> = Vec::new();
+                            let mut seeds: Vec<(Val, &str)> = Vec::new();
+                            let a = device_named(&dir_a, ids[0]);
+                            match held {
+                                Held::Chosen => {
+                                    values.set(field, &a, &dir_a, Val::A, false);
+                                    chosen_values.push(Some(Val::A));
+                                }
+                                Held::Seeded => {
+                                    values.set(field, &a, &dir_a, Val::A, true);
+                                    seeds.push((Val::A, ids[0]));
+                                }
+                                Held::Empty => {}
+                            }
+                            let a_events = own_events_on(&a, &field_key);
+                            let mut b = device_named(&dir_b, ids[1]);
+                            let mut draft = open_setup(&mut b, &dir_b);
+                            if earlier != Earlier::Fresh {
+                                if earlier == Earlier::RunSeeded {
+                                    values.set(field, &b, &dir_b, Val::B0, true);
+                                    seeds.push((Val::B0, ids[1]));
+                                }
+                                finish_setup(&mut b, &draft, &dir_b, &UndoStore::default());
+                                if earlier == Earlier::RunChosen {
+                                    values.set(field, &b, &dir_b, Val::B0, false);
+                                    chosen_values.push(Some(Val::B0));
+                                }
+                                draft = rerun_setup(&mut b, &dir_b, &draft);
+                            }
+                            if sync_before {
+                                round(&[&a, &b], &share, &key(50));
+                            }
+                            let undo = UndoStore::default();
+                            if act != Act::RemoveWhatShows {
+                                let shown = values.shows(field, &b, &dir_b).is_some();
+                                values.set(field, &b, &dir_b, Val::B1, true);
+                                if shown {
+                                    chosen_values.push(Some(Val::B1));
+                                } else {
+                                    seeds.push((Val::B1, ids[1]));
+                                }
+                            }
+                            match act {
+                                Act::PickThenUndo => {
+                                    let token = finish_setup(&mut b, &draft, &dir_b, &undo);
+                                    if settings_after {
+                                        values.set(field, &b, &dir_b, Val::B2, false);
+                                        chosen_values.push(Some(Val::B2));
+                                    }
+                                    crate::undo::apply(&mut b, undo.take(&token).unwrap()).unwrap();
+                                    chosen_values.retain(|v| *v != Some(Val::B1));
+                                    seeds.retain(|(v, _)| *v != Val::B1);
+                                }
+                                Act::PickThenRemove | Act::RemoveWhatShows => {
+                                    match values.shows(field, &b, &dir_b) {
+                                        None => {}
+                                        Some(Val::B1) => {
+                                            chosen_values.retain(|v| *v != Some(Val::B1));
+                                            seeds.retain(|(v, _)| *v != Val::B1);
+                                            remove_on_step(&b, &dir_b);
+                                        }
+                                        Some(_) => {
+                                            chosen_values.push(None);
+                                            remove_on_step(&b, &dir_b);
+                                        }
+                                    }
+                                }
+                                Act::Pick => {}
+                            }
+                            if settings_after && act != Act::PickThenUndo {
+                                values.set(field, &b, &dir_b, Val::B2, false);
+                                chosen_values.push(Some(Val::B2));
+                            }
+                            round(&[&a, &b], &share, &key(50));
+                            let want = match chosen_values.last() {
+                                Some(v) => *v,
+                                None => seeds.iter().max_by_key(|(_, id)| *id).map(|(v, _)| *v),
+                            };
+                            let mut problems = Vec::new();
+                            for (who, conn, dir) in [("A", &a, &dir_a), ("B", &b, &dir_b)] {
+                                let got = values.held(field, conn);
+                                if got != Some(want) {
+                                    problems.push(format!("{who} holds {got:?}, wants {want:?}"));
+                                }
+                                if field == Field::Picture && crate::avatar::current(dir).is_some() != want.is_some() {
+                                    problems.push(format!("{who}'s file does not match its row"));
+                                }
+                                if chosen(conn, field_name) != !chosen_values.is_empty() {
+                                    problems.push(format!("{who}'s value is {}chosen, wants {}chosen", if chosen(conn, field_name) { "" } else { "not " }, if chosen_values.is_empty() { "not " } else { "" }));
+                                }
+                            }
+                            if own_events_on(&a, &field_key) != a_events {
+                                problems.push("A recorded an event it never made".to_string());
+                            }
+                            if !problems.is_empty() {
+                                failures.push(format!("{tag}: {}", problems.join("; ")));
+                            }
+                            for d in [dir_a, dir_b, share] {
+                                let _ = std::fs::remove_dir_all(d);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        assert_eq!(ran, 3 * acts.len() * 8);
+        assert!(failures.is_empty(), "{} of {ran} scenarios broke a rule:\n{}", failures.len(), failures.join("\n"));
+    }
 }

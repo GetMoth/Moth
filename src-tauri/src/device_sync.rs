@@ -406,6 +406,7 @@ fn take_new_id(conn: &Connection) -> Result<DeviceId> {
         let fresh = format!("d{}", Uuid::new_v4().simple());
         tx.execute("INSERT OR REPLACE INTO install (key, value) VALUES ('device_id', ?1)", [&fresh])?;
         tx.execute("DELETE FROM install WHERE key LIKE 'sync_out%' OR key LIKE 'own_verified%' OR key LIKE 'own_recheck%' OR key LIKE 'own_repacked%'", [])?;
+        crate::set_events::forget_step_marks(tx)?;
         Ok(DeviceId::new(fresh)?)
     })
 }

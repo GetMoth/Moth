@@ -3382,23 +3382,28 @@ picture and an edit on either side travels.
   the two devices to update decides) and neither profile is wiped.
 - **What the Profile step records (`set_events::record_profile_seed`).** `set_display_name` and `choose_avatar`
   record a seed, and `clear_avatar` follows the removal rule below, when they get `first_run`. Everything the step
-  writes is this device's own *step value*, and there are three rules:
+  writes in the run under way is this device's own *step value*. Each one, seed or edit, is marked with an `install`
+  row `profile_step:<device>:<seq>` (`session_events::step_mark`), and only marked events count as step values
+  (`own_live_step_values_of`). There are three rules:
   1. **A pick is a seed while nothing else holds the row.** A seed is recorded at wall time 0, the same kind of set
      the first-run weekly hours use. A name or picture somebody chose, here or on a device paired later, wins over
-     it. When the step changes a value the person could see that the step did not put there, the change is an
+     it. When the step changes a value the person could see that this run's step did not put there, the change is an
      ordinary edit at a chosen wall time. That covers another device's value (chosen or seeded) and this device's
-     own value from before the setup. The edit is marked as the step's own, with an `install` row
-     `profile_step:<device>:<seq>` (`session_events::step_mark`). "Run setup again" clears the marks
-     (`forget_step_marks`), because what an earlier run left is the person's.
-  2. **Remove, or the Undo of a finished setup, of the step's own value takes it back.** The device's live seeds and
-     marked edits for the row get `Reverted` (`own_live_step_values_of`), and the row is projected from what the log
-     then holds. So whatever held the row before the step stands, on this device and on every paired one. Nothing
-     empty is recorded. A removal of your own pick never affects others.
+     own value from before the run: one chosen in Settings, or one an earlier run seeded or chose. "Run setup again"
+     clears the marks (`forget_step_marks`), because what an earlier run left is the person's. Finishing a run keeps
+     its marks, so the Undo of that finished setup can still take its values back; Settings edits are never marked.
+  2. **Remove, or the Undo of a finished setup, of the step's own value takes it back.** The device's marked values
+     for the row get `Reverted`, and the row is always projected from what the log then holds. So whatever held the
+     row before the step stands, on this device and on every paired one, this device's own Settings value included,
+     and so does a Settings edit made after the step. The projection matches the log, so the `sync_lists` that follows
+     records nothing: no "" is ever recorded as a chosen removal there. Only when the log holds nothing for the row
+     and the Undo puts back a value is that value recorded, as a seed. A removal of your own pick never affects others.
   3. **Remove of a value the step did not put there is a choice.** If the picture shown came from another device
-     (or from this device before the setup), the person removed a picture they could see. That removal is an
-     ordinary edit that records "" at a chosen wall time, so a seed another device writes later cannot bring the
-     picture back. This holds after pairing too (F3-4, kept on purpose): when the devices are already paired, Remove
-     on the Profile step removes the picture you see, even one chosen in Settings on the other device.
+     (or from this device before the run, an earlier run's seed included), the person removed a picture they could
+     see. That removal is an ordinary edit that records "" at a chosen wall time, so a seed another device writes
+     later cannot bring the picture back. This holds after pairing too (F3-4, kept on purpose): when the devices are
+     already paired, Remove on the Profile step removes the picture you see, even one chosen in Settings on the other
+     device.
 
   A name cannot be emptied on the Profile step (`check_name` refuses it), so only the picture reaches the removal
   branch. Undo can still empty both.
@@ -3408,9 +3413,25 @@ picture and an edit on either side travels.
   device's seed. `clear_avatar` builds its answer after recording, so the picture now in place shows at once
   (F3-3). A second Remove then removes that picture as a choice (rule 3).
 
+  Marks are pruned when they stop mattering: "Run setup again" and a switch to a new device id
+  (`device_sync::take_new_id`) delete them all. They are local to the install (never exported, synced or backed up).
+
+  Upgrading from a build that did not mark seeds (it counted every own wall-time-0 set as a step value): once per
+  install, the first `record_profile_seed` or Finish runs `mark_open_run_seeds`. If a run is open, it marks this
+  device's live name and picture seeds written after the device's newest own `onboarding_done = 1` set (its last
+  finished run), so a run under way at the update keeps taking back its own seeds, and an earlier run's seeds stay
+  the person's. If that `onboarding_done` set was compacted away, every live own seed is marked, which is how the old
+  build behaved, for that one run only. With no run open nothing is marked. Then `profile_step_seeds_settled` is set,
+  and "Run setup again" or an id switch sets it too. Mixed versions: marks never leave the device, and a device only
+  ever takes back its own events, so each device follows the rules of the build it runs. A peer on an older build
+  still treats its own earlier-run seeds as its step's; its events reach this device as ordinary seeds, sets and
+  `Reverted`, which every build applies the same way.
+
   Tests: `profile::a_profile_set_on_first_run_*`, `a_settings_edit_after_first_run_is_an_ordinary_edit_*`,
-  `undoing_a_finished_setup_*`, `undoing_a_setup_*`, `removing_*`, and the matrix
-  `every_profile_step_picture_scenario_keeps_choices_over_seeds_and_takes_back_only_its_own_pick`. The matrix covers
+  `undoing_a_finished_setup_*`, `undoing_a_setup_*`, `removing_*`, `typing_over_an_earlier_runs_seeded_name_*`,
+  `the_profile_steps_marks_go_*`, `a_first_run_under_way_when_the_app_updates_*`,
+  `run_setup_again_under_way_when_the_app_updates_*`, and two matrices. The first,
+  `every_profile_step_picture_scenario_keeps_choices_over_seeds_and_takes_back_only_its_own_pick` (144 cases), covers
   every combination of:
   - A chosen, seeded or empty;
   - B's pick, pick then Remove, pick then Undo, or Remove of what shows;
@@ -3418,9 +3439,19 @@ picture and an edit on either side travels.
   - both device-id orders;
   - two or three devices.
 
+  The second, `every_profile_step_history_keeps_choices_over_seeds_*` (432 cases), covers every combination of:
+  - the name or the picture;
+  - B on a first run, or on "Run setup again" after an earlier run that left a value chosen in Settings or seeded;
+  - A chosen, seeded or empty;
+  - B's pick, pick then Remove, pick then Undo, or Remove of what shows (the name has no Remove);
+  - a Settings edit on B after the step or not (for Undo, between Finish and the Undo);
+  - a sync before the step or not;
+  - both device-id orders.
+
   Each case is checked against a model of what each person meant: the newest value somebody chose on purpose
-  wins; with none, the seed with the largest device id wins; with no seed, there is no picture. The matrix also
-  asserts that a device never records a picture event it did not make.
+  wins; with none, the seed with the largest device id wins; with no seed, there is no value. The matrices also
+  assert that a device never records an event it did not make, and the second one that a value is chosen exactly
+  when the model holds a chosen value.
 - **A projection of nothing is never a choice.** When the log holds no picture, `delete_row` deletes the
   `profile_avatar` row and the file (`avatar::forget`). It does not leave an empty row. The empty string in
   `profile_avatar` therefore always means a recorded removal. If an empty row is ever found with nothing in the
@@ -4203,15 +4234,16 @@ answers. The old onboarding commands are gone; `replay_setup` is first run's.
   read right to left; once something is typed the field is `dir="auto"`, so a Latin name stays left to right.
   On a phone, "Start on this phone instead" goes through the usage-access screens to Profile; their end
   clears the recording flag, so Back from Profile returns to Hello, not to the usage-access screen.
-- **Undo of a finished setup** gives back the empty name and picture by retracting this device's own seeds for
-  the row (`session_events::own_live_seeds_of`, a `Reverted` event for each), never by recording an empty seed:
+- **Undo of a finished setup** takes back the values this run's Profile step wrote, seeds and marked edits alike
+  (`session_events::own_live_step_values_of`, a `Reverted` event for each), never by recording an empty seed:
   seeds all carry wall time 0, so a new empty one would win or lose against another device's seed by device id and
   could wipe that device's name or picture. After the retraction the table follows the log
-  (`set_events::project_profile_row`): another device's seed or chosen value that the log holds stands, and with
-  nothing left the row stays empty (the picture row is dropped, so nothing looks like a chosen removal). The same
-  path covers a sync that landed between Finish and Undo, and a chosen value that arrived from another device meanwhile is kept, while one this device chose itself during setup is removed by the Undo as an ordinary edit. The
-  restored picture file is put in place at once (`avatar::materialize_in`). A name or picture that was chosen before
-  setup still comes back as an ordinary edit. Test:
+  (`set_events::project_profile_row`): what held the row before the step stands (another device's seed or chosen
+  value, or this device's own value from before the run), and so does a value chosen in Settings after Finish, on
+  this device or another. With nothing left the row stays empty (the picture row is dropped, so nothing looks like a
+  chosen removal); only a value the Undo puts back that the log never held is recorded, as a seed. The same path
+  covers a sync that landed between Finish and Undo. The restored picture file is put in place at once
+  (`avatar::materialize_in`). See "What the Profile step records" (Synced profile). Test:
   `device_sync::adversarial_tests::profile::undoing_a_setup_never_wipes_the_profile_another_device_seeded_whichever_device_id_is_larger`
   (both device-id orderings, with and without a sync before the Undo). The page's guard release after `leave` is a
   timer that is cleared when Profile unmounts. Changing the language rebuilds the tray menu and tooltip at once
