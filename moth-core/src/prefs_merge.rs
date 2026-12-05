@@ -5,16 +5,18 @@ use std::collections::{HashMap, HashSet};
 use std::fmt::Display;
 
 use crate::events::sets::KEY_SEPARATOR;
+use crate::i18n::{i18n_key, tr, tr_with, Lang};
 use crate::prefs::Prefs;
 
 #[derive(Default)]
 struct Tally {
+    lang: Lang,
     added: usize,
     conflicts: Vec<String>,
 }
 
 impl Tally {
-    fn map<V: Clone + PartialEq + Display>(&mut self, label: &str, current: &mut HashMap<String, V>, incoming: &HashMap<String, V>) {
+    fn keyed<V: Clone + PartialEq + Display>(&mut self, label: &str, current: &mut HashMap<String, V>, incoming: &HashMap<String, V>) {
         let mut keys: Vec<&String> = incoming.keys().collect();
         keys.sort();
         for key in keys {
@@ -24,7 +26,7 @@ impl Tally {
                     current.insert(key.clone(), value.clone());
                     self.added += 1;
                 }
-                Some(have) if have != value => self.conflicts.push(format!("{label} for {key}: kept {have}, the backup had {value}.")),
+                Some(have) if have != value => self.conflicts.push(tr_with(self.lang, "{} for {}: kept {}, the backup had {}.", &[&tr(self.lang, label), key, &have.to_string(), &value.to_string()])),
                 Some(_) => {}
             }
         }
@@ -40,7 +42,7 @@ impl Tally {
         }
     }
 
-    fn scalar<V: Clone + PartialEq + Display>(&mut self, label: &str, current: &mut V, default: &V, incoming: &V) {
+    fn single<V: Clone + PartialEq + Display>(&mut self, label: &str, current: &mut V, default: &V, incoming: &V) {
         if current == incoming {
             return;
         }
@@ -48,7 +50,7 @@ impl Tally {
             *current = incoming.clone();
             self.added += 1;
         } else {
-            self.conflicts.push(format!("{label}: kept {current}, the backup had {incoming}."));
+            self.conflicts.push(tr_with(self.lang, "{}: kept {}, the backup had {}.", &[&tr(self.lang, label), &current.to_string(), &incoming.to_string()]));
         }
     }
 }
@@ -56,15 +58,20 @@ impl Tally {
 /// A backup's shelves and dates are read back by every view, so what cannot be read is dropped
 /// here and listed, and numbers are held to the range the app itself allows.
 pub fn sanitise_prefs(incoming: &Prefs) -> (Prefs, Vec<String>) {
+    sanitise_prefs_in(Lang::English, incoming)
+}
+
+/// `sanitise_prefs` with what was skipped worded in `lang`.
+pub fn sanitise_prefs_in(lang: Lang, incoming: &Prefs) -> (Prefs, Vec<String>) {
     let mut p = incoming.clone();
     let mut bad = vec![];
     let goal = crate::onboarding::GOAL_MIN as f64..=crate::onboarding::GOAL_MAX as f64;
     p.hours_per_week = if p.hours_per_week.is_finite() { p.hours_per_week.clamp(*goal.start(), *goal.end()) } else { Prefs::default().hours_per_week };
-    for (label, map) in [("Finished date", &mut p.completed), ("Set aside", &mut p.set_aside), ("Dropped", &mut p.dropped), ("Finish-by date", &mut p.plan_due)] {
+    for (label, map) in [(i18n_key("Finished date"), &mut p.completed), (i18n_key("Set aside"), &mut p.set_aside), (i18n_key("Dropped"), &mut p.dropped), (i18n_key("Finish-by date"), &mut p.plan_due)] {
         map.retain(|appid, day| {
             let ok = crate::dateutil::try_parse_date(day).is_some();
             if !ok {
-                bad.push(format!("{label} for {appid} (\"{day}\") is not a date and was skipped."));
+                bad.push(tr_with(lang, "{} for {} (\"{}\") is not a date and was skipped.", &[&tr(lang, label), appid, day]));
             }
             ok
         });
@@ -77,21 +84,21 @@ pub fn sanitise_prefs(incoming: &Prefs) -> (Prefs, Vec<String>) {
     p.plan_reminders.retain(|day, appid| {
         let ok = crate::dateutil::try_parse_date(day).is_some();
         if !ok {
-            bad.push(format!("Night reminder for {appid} (\"{day}\") is not a date and was skipped."));
+            bad.push(tr_with(lang, "{} for {} (\"{}\") is not a date and was skipped.", &[&tr(lang, "Night reminder"), appid, day]));
         }
         ok
     });
     p.manual_times.retain(|appid, h| {
         let ok = crate::data_io::hours_ok(*h);
         if !ok {
-            bad.push(format!("Manual length for {appid} is out of range and was skipped."));
+            bad.push(tr_with(lang, "{} for {} is out of range and was skipped.", &[&tr(lang, "Manual length"), appid]));
         }
         ok
     });
     p.hour_fixes.retain(|appid, h| {
         let ok = h.is_finite() && h.abs() <= 100_000.0;
         if !ok {
-            bad.push(format!("Hours fix for {appid} is out of range and was skipped."));
+            bad.push(tr_with(lang, "{} for {} is out of range and was skipped.", &[&tr(lang, "Hours fix"), appid]));
         }
         ok
     });
@@ -100,13 +107,13 @@ pub fn sanitise_prefs(incoming: &Prefs) -> (Prefs, Vec<String>) {
     p.wishlist_added.retain(|appid, day| wished.contains(appid) && crate::wishlist_import::is_day(day));
     p.dismissed_wishlist_import.sort();
     p.dismissed_wishlist_import.dedup();
-    drop_separator_keys(&mut p, &mut bad);
-    clean_shelves(&mut p, &mut bad);
+    drop_separator_keys(lang, &mut p, &mut bad);
+    clean_shelves(lang, &mut p, &mut bad);
     bad.sort();
     (p, bad)
 }
 
-fn drop_separator_keys(p: &mut Prefs, bad: &mut Vec<String>) {
+fn drop_separator_keys(lang: Lang, p: &mut Prefs, bad: &mut Vec<String>) {
     let mut dropped = 0usize;
     fn keep_keys<V>(map: &mut HashMap<String, V>, dropped: &mut usize) {
         map.retain(|k, _| {
@@ -185,12 +192,12 @@ fn drop_separator_keys(p: &mut Prefs, bad: &mut Vec<String>) {
         });
     }
     if dropped > 0 {
-        bad.push(format!("{dropped} game id(s) holding a control character could not be kept and were skipped."));
+        bad.push(crate::i18n::tr_plural(lang, dropped as i64, "1 game id holding a control character could not be kept and was skipped.", "{} game ids holding a control character could not be kept and were skipped."));
     }
 }
 
 /// Shelves come in under the rules `create_shelf` applies to a typed one.
-fn clean_shelves(p: &mut Prefs, bad: &mut Vec<String>) {
+fn clean_shelves(lang: Lang, p: &mut Prefs, bad: &mut Vec<String>) {
     let mut dropped = 0usize;
     let mut fine = |name: &str| {
         let name = name.trim();
@@ -207,7 +214,7 @@ fn clean_shelves(p: &mut Prefs, bad: &mut Vec<String>) {
         }
     }
     if dropped > 0 {
-        bad.push(format!("{dropped} shelf name(s) that were empty, too long or held control characters were skipped."));
+        bad.push(crate::i18n::tr_plural(lang, dropped as i64, "1 shelf name that was empty, too long or held control characters was skipped.", "{} shelf names that were empty, too long or held control characters were skipped."));
     }
 }
 
@@ -220,7 +227,12 @@ pub struct PrefsMerge {
 /// Adds what the backup has and you don't; anything you already chose differently stays and is
 /// reported. Scalars (weekly goal, order, ...) are taken only while yours is still the default.
 pub fn merge_prefs(current: &Prefs, incoming: &Prefs) -> PrefsMerge {
-    let (mut p, d, mut t) = (current.clone(), Prefs::default(), Tally::default());
+    merge_prefs_in(Lang::English, current, incoming)
+}
+
+/// `merge_prefs` with the conflicts worded in `lang`.
+pub fn merge_prefs_in(lang: Lang, current: &Prefs, incoming: &Prefs) -> PrefsMerge {
+    let (mut p, d, mut t) = (current.clone(), Prefs::default(), Tally { lang, ..Tally::default() });
     let mut incoming = incoming.clone();
     let has_status = |a: &String| current.completed.contains_key(a) || current.set_aside.contains_key(a) || current.dropped.contains_key(a) || current.endless.contains(a);
     incoming.completed.retain(|a, _| current.completed.contains_key(a) || !has_status(a));
@@ -229,11 +241,11 @@ pub fn merge_prefs(current: &Prefs, incoming: &Prefs) -> PrefsMerge {
     incoming.endless.retain(|a| !has_status(a));
     incoming.finished_before_moth.retain(|a| !has_status(a));
     let incoming = &incoming;
-    t.scalar("Weekly hours", &mut p.hours_per_week, &d.hours_per_week, &incoming.hours_per_week);
-    t.scalar("Goal", &mut p.goal, &d.goal, &incoming.goal);
-    t.scalar("Order", &mut p.sort_order, &d.sort_order, &incoming.sort_order);
-    t.scalar("Plan slots", &mut p.plan_slots, &d.plan_slots, &incoming.plan_slots);
-    t.scalar("Week start", &mut p.week_start, &d.week_start, &incoming.week_start);
+    t.single(i18n_key("Weekly hours"), &mut p.hours_per_week, &d.hours_per_week, &incoming.hours_per_week);
+    t.single(i18n_key("Goal"), &mut p.goal, &d.goal, &incoming.goal);
+    t.single(i18n_key("Order"), &mut p.sort_order, &d.sort_order, &incoming.sort_order);
+    t.single(i18n_key("Plan slots"), &mut p.plan_slots, &d.plan_slots, &incoming.plan_slots);
+    t.single(i18n_key("Week start"), &mut p.week_start, &d.week_start, &incoming.week_start);
     t.list(&mut p.selected, &incoming.selected);
     t.list(&mut p.endless, &incoming.endless);
     t.list(&mut p.wishlist, &incoming.wishlist);
@@ -244,27 +256,27 @@ pub fn merge_prefs(current: &Prefs, incoming: &Prefs) -> PrefsMerge {
     for (appid, shelves) in &incoming.tags {
         t.list(p.tags.entry(appid.clone()).or_default(), shelves);
     }
-    t.map("Finished date", &mut p.completed, &incoming.completed);
+    t.keyed(i18n_key("Finished date"), &mut p.completed, &incoming.completed);
     for appid in incoming.finished_before_moth.iter().filter(|a| !current.completed.contains_key(*a) && p.completed.contains_key(*a)) {
         if !p.finished_before_moth.contains(appid) {
             p.finished_before_moth.push(appid.clone());
         }
     }
-    t.map("Manual length", &mut p.manual_times, &incoming.manual_times);
-    t.map("Set aside", &mut p.set_aside, &incoming.set_aside);
-    t.map("Worth noting", &mut p.worth_noting, &incoming.worth_noting);
-    t.map("Dropped", &mut p.dropped, &incoming.dropped);
-    t.map("Pinned lane", &mut p.plan_pins, &incoming.plan_pins);
-    t.map("Finish-by date", &mut p.plan_due, &incoming.plan_due);
-    t.map("Finish-by release", &mut p.plan_due_release, &incoming.plan_due_release);
-    t.map("Goal", &mut p.game_goals, &incoming.game_goals);
-    t.map("Length that counts", &mut p.length_choice, &incoming.length_choice);
-    t.map("Saved view", &mut p.saved_views, &incoming.saved_views);
-    t.map("Night reminder", &mut p.plan_reminders, &incoming.plan_reminders);
-    t.map("Ownership", &mut p.ownership, &incoming.ownership);
-    t.map("Hours fix", &mut p.hour_fixes, &incoming.hour_fixes);
-    t.map("Ignored store hours", &mut p.recon_ignored, &incoming.recon_ignored);
-    t.map("Game or not", &mut p.kind_choice, &incoming.kind_choice);
+    t.keyed(i18n_key("Manual length"), &mut p.manual_times, &incoming.manual_times);
+    t.keyed(i18n_key("Set aside"), &mut p.set_aside, &incoming.set_aside);
+    t.keyed(i18n_key("Worth noting"), &mut p.worth_noting, &incoming.worth_noting);
+    t.keyed(i18n_key("Dropped"), &mut p.dropped, &incoming.dropped);
+    t.keyed(i18n_key("Pinned lane"), &mut p.plan_pins, &incoming.plan_pins);
+    t.keyed(i18n_key("Finish-by date"), &mut p.plan_due, &incoming.plan_due);
+    t.keyed(i18n_key("Finish-by release"), &mut p.plan_due_release, &incoming.plan_due_release);
+    t.keyed(i18n_key("Goal"), &mut p.game_goals, &incoming.game_goals);
+    t.keyed(i18n_key("Length that counts"), &mut p.length_choice, &incoming.length_choice);
+    t.keyed(i18n_key("Saved view"), &mut p.saved_views, &incoming.saved_views);
+    t.keyed(i18n_key("Night reminder"), &mut p.plan_reminders, &incoming.plan_reminders);
+    t.keyed(i18n_key("Ownership"), &mut p.ownership, &incoming.ownership);
+    t.keyed(i18n_key("Hours fix"), &mut p.hour_fixes, &incoming.hour_fixes);
+    t.keyed(i18n_key("Ignored store hours"), &mut p.recon_ignored, &incoming.recon_ignored);
+    t.keyed(i18n_key("Game or not"), &mut p.kind_choice, &incoming.kind_choice);
     let imported: Vec<(String, String)> = incoming.wishlist_origin.iter().filter(|(a, _)| p.wishlist.contains(a) && !current.wishlist.contains(a)).map(|(a, o)| (a.clone(), o.clone())).collect();
     p.wishlist_origin.extend(imported);
     for (appid, day) in incoming.wishlist_added.iter().filter(|(a, d)| p.wishlist.contains(a) && crate::wishlist_import::is_day(d)) {
@@ -425,5 +437,16 @@ mod tests {
         let (clean, _) = sanitise_prefs(&inc);
         let json = serde_json::to_string(&clean).unwrap();
         assert!(!json.contains("\\u001f") && !json.contains(KEY_SEPARATOR), "{json}");
+    }
+
+    #[test]
+    fn a_german_reader_gets_the_conflicts_in_german() {
+        let mut mine = Prefs { hours_per_week: 31.0, ..Prefs::default() };
+        mine.completed.insert("7".into(), "2026-01-02".into());
+        let mut theirs = Prefs { hours_per_week: 33.0, ..Prefs::default() };
+        theirs.completed.insert("7".into(), "2026-03-04".into());
+        let merged = merge_prefs_in(Lang::German, &mine, &theirs);
+        assert_eq!(merged.conflicts.len(), 2);
+        assert!(merged.conflicts.iter().all(|c| !c.contains("the backup had")), "{:?}", merged.conflicts);
     }
 }

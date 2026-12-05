@@ -33,7 +33,7 @@ pub fn default_faugus() -> Option<PathBuf> {
 }
 
 pub fn read_text(path: &Path) -> Result<String, String> {
-    let file = std::fs::File::open(path).map_err(|_| "That file could not be opened.".to_string())?;
+    let file = std::fs::File::open(path).map_err(|_| moth_core::i18n::i18n_key("That file could not be opened.").to_string())?;
     read_text_capped_from(file)
 }
 
@@ -56,7 +56,7 @@ fn play_totals(base: &Path) -> Vec<PlayTotal> {
 /// A Bottles file's text, or `None` when it is over `bottles::MAX_FILE_BYTES`. Its size is checked
 /// before anything is read, and the read stops one byte past the cap in case it grew meanwhile.
 pub fn read_bottles_text(path: &Path) -> Result<Option<String>, String> {
-    let file = std::fs::File::open(path).map_err(|_| "That file could not be opened.".to_string())?;
+    let file = std::fs::File::open(path).map_err(|_| moth_core::i18n::i18n_key("That file could not be opened.").to_string())?;
     if file.metadata().is_ok_and(|m| m.len() > bottles::MAX_FILE_BYTES) {
         return Ok(None);
     }
@@ -66,7 +66,7 @@ pub fn read_bottles_text(path: &Path) -> Result<Option<String>, String> {
 /// Reads at most one byte past `bottles::MAX_FILE_BYTES`; `None` when there was more than the cap.
 pub fn read_bottles_from(reader: impl Read) -> Result<Option<String>, String> {
     let mut bytes = Vec::new();
-    reader.take(bottles::MAX_FILE_BYTES + 1).read_to_end(&mut bytes).map_err(|_| "That file could not be read.".to_string())?;
+    reader.take(bottles::MAX_FILE_BYTES + 1).read_to_end(&mut bytes).map_err(|_| moth_core::i18n::i18n_key("That file could not be read.").to_string())?;
     Ok((bytes.len() as u64 <= bottles::MAX_FILE_BYTES).then(|| decode_text(&bytes)))
 }
 

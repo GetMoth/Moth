@@ -2094,6 +2094,15 @@ also links the SteamID to the profile (`linked_accounts`), which nothing else wr
 - **Tones.** `settings_view::Tone` is now `game_card::Tone` (`plain`, `good`, `late`); two ts-rs types both named `Tone` had overwritten each other and the binding lacked the old `quiet`/`warn`.
 - **Declined notifications.** `PermissionView.declined_note` ("Saved. Moth can't notify you until you allow notifications in Settings.") replaces the toast of a reminder/alert that was saved after "Not now" (Settings' own ask excluded).
 
+### Import and restore reports in the reader's language (2026-12-05)
+
+A report is built for the answer and never stored, so its skipped-row reasons and conflicts are worded when they
+are made: `data_io::read_import_table_in`, `plan_sessions_in`, `playnite::parse_in`,
+`prefs_merge::{sanitise_prefs_in, merge_prefs_in}` and the backup steps take the reader's language (the plain
+names stay as English wrappers for tests). Rows read from a file count by name, not by the wording of their
+reason. File errors keep their English so `import_file` can classify them, then put them in the reader's
+language (`data_io::picked::localized`).
+
 ## Phase 11a: legacy removal
 
 The old `files/web` UI, the mockups and `packaging/` (autostart units for the removed Python
@@ -2724,6 +2733,13 @@ How the data above changes what the person sees. All ranking is pure, in `moth-c
   it agrees with the Library's Installed filter, except that it counts installs and the Library counts games
   (Hades from two stores is two installs, one game).
 - *Refresh.* Library and Tonight reload on `installed-changed` (`api.onInstalledChanged`).
+
+### Installed games in the reader's language (2026-12-05)
+
+`moth_core::installed::{copy, launchers}` take the reader's `Lang` for every label, status, toast and refusal
+(the scan summary is built per answer and never stored). Folder and program refusals keep their English as the
+catalogue key (`Problem::message`, `ProgramProblem::message`) so callers can still tell them apart, and
+`message_in(lang)` is what reaches the page.
 
 ## Games and not-games (`moth-core/src/game_kind.rs`, `src/game_kinds.rs`)
 
@@ -3826,6 +3842,15 @@ never reach `dist`.
   and only the service's minutes are noted in `switch_play`.
 - **Disconnect** takes `RUNNING` (waits for a sync in flight) before deleting the token and marking the row;
   `record_at` ignores a disconnected row.
+
+### Connector refusals in the reader's language (2026-12-05)
+
+The sign-in refusals the connect dialog quotes are whole catalogue sentences in `SIGN_IN_WHY` (Sony, Nintendo,
+Microsoft, EA); `Failure::connect_sentence` translates those and keeps the old capitalised form for any other
+reason. A waiting pass (`Failure::Waiting`, the PlayStation account question) and a Delete-all stop are worded in
+the reader's language too. Raw detail from a refused Microsoft sign-in, a failed listener or a disconnect goes to
+the log; the page gets a sentence. A store row's `last_error` is still a sentence in the language of the refresh
+that wrote it; it is written again on every refresh.
 
 ## Console achievements (G4, `console_achievements.rs`, `moth-core/src/{console_achievements,psn_trophies}.rs`, 2026-11-14)
 

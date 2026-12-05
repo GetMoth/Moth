@@ -61,6 +61,24 @@
   "where": "moth-core/src/installed/copy.rs:107"
  },
  {
+  "key": "1 game could not be read.",
+  "plural_of": "{} games could not be read.|other",
+  "placeholders": 1,
+  "where": "src-tauri/src/covers.rs:608"
+ },
+ {
+  "key": "1 game id holding a control character could not be kept and was skipped.",
+  "plural_of": "{} game ids holding a control character could not be kept and were skipped.|other",
+  "placeholders": 1,
+  "where": "moth-core/src/prefs_merge.rs:195"
+ },
+ {
+  "key": "1 game or session row with a game id holding a control character was skipped.",
+  "plural_of": "{} game or session rows with a game id holding a control character were skipped.|other",
+  "placeholders": 1,
+  "where": "src-tauri/src/backup/restore.rs:121"
+ },
+ {
   "key": "1 install found, but it isn't in your Library yet.",
   "plural_of": "{} installs found, but none are in your Library yet.|other",
   "placeholders": 1,
@@ -89,6 +107,12 @@
   "plural_of": "{} sessions in the backup have a different length than the same sessions here. Which is right?|other",
   "placeholders": 1,
   "where": "moth-core/src/choice_words.rs:111"
+ },
+ {
+  "key": "1 shelf name that was empty, too long or held control characters was skipped.",
+  "plural_of": "{} shelf names that were empty, too long or held control characters were skipped.|other",
+  "placeholders": 1,
+  "where": "moth-core/src/prefs_merge.rs:217"
  },
  {
   "key": "1. Open this address in a browser and sign in to {}.",
@@ -243,7 +267,7 @@
  {
   "key": "A name far longer than any game's was skipped.",
   "placeholders": 0,
-  "where": "moth-core/src/library_import/infinite_backlog.rs:70"
+  "where": "moth-core/src/data_io.rs:455"
  },
  {
   "key": "A play reminder",
@@ -254,6 +278,11 @@
   "key": "A program in the bottle {} has no name.",
   "placeholders": 1,
   "where": "moth-core/src/library_import/bottles.rs:87"
+ },
+ {
+  "key": "A quoted value starting on line {} never closes.",
+  "placeholders": 1,
+  "where": "moth-core/src/csv_text.rs:23"
  },
  {
   "key": "A refresh is already running.",
@@ -289,6 +318,36 @@
   "key": "A session has to end after it starts.",
   "placeholders": 0,
   "where": "moth-core/src/year_edit.rs:35"
+ },
+ {
+  "key": "A session that ends before it starts was skipped ({} at \"{}\").",
+  "placeholders": 2,
+  "where": "moth-core/src/data_io.rs:700"
+ },
+ {
+  "key": "A session that starts before 1970 was skipped ({} at \"{}\").",
+  "placeholders": 2,
+  "where": "moth-core/src/data_io.rs:696"
+ },
+ {
+  "key": "A session with a missing game or start was skipped ({} at \"{}\").",
+  "placeholders": 2,
+  "where": "moth-core/src/data_io.rs:690"
+ },
+ {
+  "key": "A session with an impossible length was skipped ({} at \"{}\").",
+  "placeholders": 2,
+  "where": "moth-core/src/data_io.rs:704"
+ },
+ {
+  "key": "A session with an unreadable end was skipped ({} at \"{}\").",
+  "placeholders": 2,
+  "where": "moth-core/src/data_io.rs:693"
+ },
+ {
+  "key": "A session with text far longer than Moth writes was skipped.",
+  "placeholders": 0,
+  "where": "moth-core/src/data_io.rs:685"
  },
  {
   "key": "A short description with private data removed. You see it before sending.",
@@ -2094,6 +2153,21 @@
   "where": "moth-core/src/toasts.rs:78"
  },
  {
+  "key": "Finish-by date",
+  "placeholders": 0,
+  "where": "moth-core/src/prefs_merge.rs:70"
+ },
+ {
+  "key": "Finish-by release",
+  "placeholders": 0,
+  "where": "moth-core/src/prefs_merge.rs:271"
+ },
+ {
+  "key": "Finished date",
+  "placeholders": 0,
+  "where": "moth-core/src/prefs_merge.rs:70"
+ },
+ {
   "key": "Finished in {}",
   "placeholders": 1,
   "where": "moth-core/src/library_view.rs:318"
@@ -2345,6 +2419,11 @@
   "where": "moth-core/src/phone_glance.rs:132"
  },
  {
+  "key": "Game or not",
+  "placeholders": 0,
+  "where": "moth-core/src/prefs_merge.rs:279"
+ },
+ {
   "key": "Game titles, ids, file paths, names, email addresses, tokens or keys.",
   "placeholders": 0,
   "where": "moth-core/src/report_preview.rs:237"
@@ -2527,6 +2606,16 @@
   "where": "moth-core/src/settings_view/groups.rs:220"
  },
  {
+  "key": "Hours \"{}\" could be {} or {}; read as {} because nothing else in the file says. Fix the file if that is wrong.",
+  "placeholders": 4,
+  "where": "moth-core/src/data_io.rs:462"
+ },
+ {
+  "key": "Hours \"{}\" not understood; the game was kept without hours.",
+  "placeholders": 1,
+  "where": "moth-core/src/data_io.rs:467"
+ },
+ {
   "key": "Hours a week must be a whole number.",
   "placeholders": 0,
   "where": "moth-core/src/settings_view.rs:233"
@@ -2545,6 +2634,22 @@
   "key": "Hours a week: {}.",
   "placeholders": 1,
   "where": "moth-core/src/toasts.rs:202"
+ },
+ {
+  "key": "Hours fix",
+  "placeholders": 0,
+  "where": "moth-core/src/prefs_merge.rs:101"
+ },
+ {
+  "key": "Hours from before Moth for 1 game were not restored because that game is not in your Library yet. Restore the same file again after the store has been refreshed.",
+  "plural_of": "Hours from before Moth for {} games were not restored because those games are not in your Library yet. Restore the same file again after the store has been refreshed.|other",
+  "placeholders": 1,
+  "where": "src-tauri/src/backup/steps.rs:37"
+ },
+ {
+  "key": "Hours from before Moth for {} games were not restored because those games are not in your Library yet. Restore the same file again after the store has been refreshed.|other",
+  "placeholders": 1,
+  "where": "src-tauri/src/backup/steps.rs:37"
  },
  {
   "key": "Hours imported",
@@ -2673,6 +2778,11 @@
   "where": "moth-core/src/settings_view/data.rs:162"
  },
  {
+  "key": "Ignored store hours",
+  "placeholders": 0,
+  "where": "moth-core/src/prefs_merge.rs:278"
+ },
+ {
   "key": "Ignoring {}.",
   "placeholders": 1,
   "where": "moth-core/src/unmatched.rs:189"
@@ -2696,6 +2806,16 @@
   "key": "Import progress",
   "placeholders": 0,
   "where": "moth-core/src/first_run/cases.rs:302"
+ },
+ {
+  "key": "Imported hours for {} were out of range and skipped.",
+  "placeholders": 1,
+  "where": "src-tauri/src/backup/steps.rs:24"
+ },
+ {
+  "key": "Imported hours for {}: kept {}, the backup had {}.",
+  "placeholders": 3,
+  "where": "src-tauri/src/backup/steps.rs:32"
  },
  {
   "key": "Imported {}.",
@@ -3560,6 +3680,11 @@
   "where": "moth-core/src/update.rs:635"
  },
  {
+  "key": "Manual length",
+  "placeholders": 0,
+  "where": "moth-core/src/prefs_merge.rs:94"
+ },
+ {
   "key": "Mapped games",
   "placeholders": 0,
   "where": "moth-core/src/self_check.rs:377"
@@ -3890,6 +4015,11 @@
   "key": "Moth holds back new changes until the clocks match.",
   "placeholders": 0,
   "where": "moth-core/src/settings_view/devices.rs:128"
+ },
+ {
+  "key": "Moth imported the first {} games; this file lists {}.",
+  "placeholders": 2,
+  "where": "moth-core/src/data_io.rs:426"
  },
  {
   "key": "Moth imports every game you own, records what you play, and plans what to play next.",
@@ -4265,6 +4395,11 @@
   "where": "moth-core/src/settings_view/groups.rs:215"
  },
  {
+  "key": "Night reminder",
+  "placeholders": 0,
+  "where": "moth-core/src/prefs_merge.rs:87"
+ },
+ {
   "key": "Nintendo",
   "placeholders": 0,
   "where": "moth-core/src/settings_view/stores.rs:449"
@@ -4293,6 +4428,11 @@
   "key": "No IsThereAnyDeal key saved.",
   "placeholders": 0,
   "where": "moth-core/src/deals_note.rs:41"
+ },
+ {
+  "key": "No Name, Title or Game column found. The first row has: {}.",
+  "placeholders": 1,
+  "where": "moth-core/src/data_io.rs:415"
  },
  {
   "key": "No Vulkan driver found",
@@ -4337,7 +4477,7 @@
  {
   "key": "No game name in this row.",
   "placeholders": 0,
-  "where": "moth-core/src/library_import/infinite_backlog.rs:66"
+  "where": "moth-core/src/data_io.rs:451"
  },
  {
   "key": "No games found on this phone. Add one later from You → Recording.",
@@ -4976,6 +5116,11 @@
   "where": "moth-core/src/pairing/view.rs:136"
  },
  {
+  "key": "Order",
+  "placeholders": 0,
+  "where": "moth-core/src/prefs_merge.rs:246"
+ },
+ {
   "key": "Other launchers",
   "placeholders": 0,
   "where": "moth-core/src/installed/launchers.rs:152"
@@ -5014,6 +5159,11 @@
   "key": "Over 80% to the ending",
   "placeholders": 0,
   "where": "moth-core/src/first_run/reveal.rs:181"
+ },
+ {
+  "key": "Ownership",
+  "placeholders": 0,
+  "where": "moth-core/src/prefs_merge.rs:276"
  },
  {
   "key": "Pair",
@@ -5152,9 +5302,19 @@
   "where": "moth-core/src/settings_view/groups.rs:215"
  },
  {
+  "key": "Pinned lane",
+  "placeholders": 0,
+  "where": "moth-core/src/prefs_merge.rs:269"
+ },
+ {
   "key": "Plan & alerts",
   "placeholders": 0,
   "where": "moth-core/src/settings_view/nav.rs:46"
+ },
+ {
+  "key": "Plan slots",
+  "placeholders": 0,
+  "where": "moth-core/src/prefs_merge.rs:247"
  },
  {
   "key": "Planning {} at once.",
@@ -5893,6 +6053,11 @@
   "where": "moth-core/src/toasts.rs:99"
  },
  {
+  "key": "Saved view",
+  "placeholders": 0,
+  "where": "moth-core/src/prefs_merge.rs:274"
+ },
+ {
   "key": "Saved view {}.",
   "placeholders": 1,
   "where": "moth-core/src/saved_views.rs:189"
@@ -6146,6 +6311,16 @@
   "key": "Set up your profile",
   "placeholders": 0,
   "where": "moth-core/src/first_run/copy.rs:40"
+ },
+ {
+  "key": "Setting {} was not restored: this version does not accept it.",
+  "placeholders": 1,
+  "where": "src-tauri/src/backup/steps.rs:197"
+ },
+ {
+  "key": "Setting {}: kept {}, the backup had {}.",
+  "placeholders": 3,
+  "where": "src-tauri/src/backup/steps.rs:191"
  },
  {
   "key": "Settings > System > Date and time: turn on Automatic time.",
@@ -6933,9 +7108,29 @@
   "where": "src-tauri/src/choice_questions.rs:109"
  },
  {
+  "key": "That export is over {} MB, more than Moth can read back in, so it was not saved.",
+  "placeholders": 1,
+  "where": "src-tauri/src/data_io/export.rs:91"
+ },
+ {
+  "key": "That file could not be opened.",
+  "placeholders": 0,
+  "where": "src-tauri/src/data_io/dispatch.rs:49"
+ },
+ {
+  "key": "That file could not be read.",
+  "placeholders": 0,
+  "where": "src-tauri/src/data_io/picked.rs:27"
+ },
+ {
   "key": "That file is not valid JSON.",
   "placeholders": 0,
   "where": "moth-core/src/library_import/faugus.rs:21"
+ },
+ {
+  "key": "That file is over {} MB; Moth reads files up to {} MB.",
+  "placeholders": 2,
+  "where": "src-tauri/src/data_io/picked.rs:11"
  },
  {
   "key": "That file isn't a PNG, JPEG or WebP picture.",
@@ -7210,7 +7405,7 @@
  {
   "key": "The file is empty.",
   "placeholders": 0,
-  "where": "moth-core/src/library_import/infinite_backlog.rs:52"
+  "where": "moth-core/src/data_io.rs:409"
  },
  {
   "key": "The folder was moved or the drive isn't connected. Reconnect it or choose the folder again.",
@@ -7246,6 +7441,11 @@
   "key": "The games Moth can see are already in your Library.",
   "placeholders": 0,
   "where": "moth-core/src/library_dialogs.rs:369"
+ },
+ {
+  "key": "The import did not finish.",
+  "placeholders": 0,
+  "where": "src-tauri/src/data_io/dispatch.rs:115"
  },
  {
   "key": "The installer is opening. Finish it, then start Moth.",
@@ -7561,6 +7761,11 @@
   "where": "moth-core/src/library_import/faugus.rs:22"
  },
  {
+  "key": "This does not look like a Playnite library export: no list of games found.",
+  "placeholders": 0,
+  "where": "moth-core/src/playnite.rs:78"
+ },
+ {
   "key": "This does not look like a RAWG library: no list of games found.",
   "placeholders": 0,
   "where": "moth-core/src/library_import/rawg.rs:65"
@@ -7569,6 +7774,11 @@
   "key": "This does not look like an Infinite Backlog collection: no Game name column found.",
   "placeholders": 0,
   "where": "moth-core/src/library_import/infinite_backlog.rs:54"
+ },
+ {
+  "key": "This export lists {} games, more than Moth reads in one import ({}).",
+  "placeholders": 2,
+  "where": "moth-core/src/playnite.rs:80"
  },
  {
   "key": "This file holds {} of the {} games in that RAWG list. Save the next page (page={} in the address) and import it too.",
@@ -7585,6 +7795,11 @@
   "key": "This file lists {} games, more than Moth reads in one import ({}).|other",
   "placeholders": 2,
   "where": "moth-core/src/library_import/bottles.rs:182"
+ },
+ {
+  "key": "This file's hours already include the time Moth recorded for this game, so they were not added again.",
+  "placeholders": 0,
+  "where": "src-tauri/src/data_io/apply.rs:201"
  },
  {
   "key": "This game has no Proton files yet; it starts fresh anyway.",
@@ -7620,6 +7835,11 @@
   "key": "This game's anti-cheat blocks Linux.",
   "placeholders": 0,
   "where": "moth-core/src/start_failure.rs:53"
+ },
+ {
+  "key": "This is a Moth Sessions file: its hours are single sittings, not a game's total, so it can't be imported as a library. Use a Full backup to bring sessions back, or a Library file for hours.",
+  "placeholders": 0,
+  "where": "moth-core/src/data_io.rs:411"
  },
  {
   "key": "This is a child account: an adult has to add it to a Microsoft family before Xbox lets Moth read it.",
@@ -7660,6 +7880,11 @@
   "key": "This key starts on {}.",
   "placeholders": 1,
   "where": "src-tauri/src/licences.rs:160"
+ },
+ {
+  "key": "This name fits more than one game you own, so its hours were not added. Answer the question, then import the file again.",
+  "placeholders": 0,
+  "where": "src-tauri/src/data_io/apply.rs:182"
  },
  {
   "key": "This reminder needs a game.",
@@ -8205,6 +8430,11 @@
   "where": "moth-core/src/tonight_view/mod.rs:96"
  },
  {
+  "key": "Week start",
+  "placeholders": 0,
+  "where": "moth-core/src/prefs_merge.rs:248"
+ },
+ {
   "key": "Week starts on",
   "placeholders": 0,
   "where": "moth-core/src/settings_view/groups.rs:237"
@@ -8213,6 +8443,11 @@
   "key": "Week starts on {}.",
   "placeholders": 1,
   "where": "moth-core/src/settings_view/groups.rs:237"
+ },
+ {
+  "key": "Weekly hours",
+  "placeholders": 0,
+  "where": "moth-core/src/prefs_merge.rs:244"
  },
  {
   "key": "Weekly progress and streaks",
@@ -8388,6 +8623,11 @@
   "key": "Working · {} last wrote {}",
   "placeholders": 2,
   "where": "moth-core/src/sync_status.rs:438"
+ },
+ {
+  "key": "Worth noting",
+  "placeholders": 0,
+  "where": "moth-core/src/prefs_merge.rs:267"
  },
  {
   "key": "Xbox",
@@ -10171,6 +10411,26 @@
   "where": "moth-core/src/emulation.rs:617"
  },
  {
+  "key": "{} for {} (\"{}\") is not a date and was skipped.",
+  "placeholders": 3,
+  "where": "moth-core/src/prefs_merge.rs:74"
+ },
+ {
+  "key": "{} for {} are waiting for {}: they show once {} has been refreshed.",
+  "placeholders": 4,
+  "where": "src-tauri/src/backup/restore.rs:46"
+ },
+ {
+  "key": "{} for {} is out of range and was skipped.",
+  "placeholders": 2,
+  "where": "moth-core/src/prefs_merge.rs:94"
+ },
+ {
+  "key": "{} for {}: kept {}, the backup had {}.",
+  "placeholders": 4,
+  "where": "moth-core/src/prefs_merge.rs:29"
+ },
+ {
   "key": "{} found in {}.",
   "placeholders": 2,
   "where": "moth-core/src/emulation.rs:617"
@@ -10235,10 +10495,20 @@
   "where": "moth-core/src/sync.rs:132"
  },
  {
+  "key": "{} game ids holding a control character could not be kept and were skipped.|other",
+  "placeholders": 1,
+  "where": "moth-core/src/prefs_merge.rs:195"
+ },
+ {
   "key": "{} game is in",
   "plural_of": "All {} games are in|other",
   "placeholders": 1,
   "where": "moth-core/src/first_run/cases.rs:319"
+ },
+ {
+  "key": "{} game or session rows with a game id holding a control character were skipped.|other",
+  "placeholders": 1,
+  "where": "src-tauri/src/backup/restore.rs:121"
  },
  {
   "key": "{} game read from {}",
@@ -10279,6 +10549,11 @@
   "key": "{} games arrived from {}|other",
   "placeholders": 2,
   "where": "moth-core/src/arrivals.rs:55"
+ },
+ {
+  "key": "{} games could not be read.|other",
+  "placeholders": 1,
+  "where": "src-tauri/src/covers.rs:608"
  },
  {
   "key": "{} games finished this year, {} last year|other",
@@ -10810,6 +11085,11 @@
   "where": "moth-core/src/choice_words.rs:111"
  },
  {
+  "key": "{} shelf names that were empty, too long or held control characters were skipped.|other",
+  "placeholders": 1,
+  "where": "moth-core/src/prefs_merge.rs:217"
+ },
+ {
   "key": "{} sign-in address",
   "placeholders": 1,
   "where": "moth-core/src/connect_copy.rs:233"
@@ -11141,6 +11421,11 @@
   "where": "moth-core/src/choice_words.rs:89"
  },
  {
+  "key": "{}: kept {}, the backup had {}.",
+  "placeholders": 3,
+  "where": "moth-core/src/prefs_merge.rs:53"
+ },
+ {
   "key": "{}: record it again now that Detect games is on?",
   "placeholders": 1,
   "where": "moth-core/src/choice_words.rs:43"
@@ -11244,5 +11529,16 @@
   "key": "{}–{} in total, from the main story time you typed.",
   "placeholders": 2,
   "where": "moth-core/src/game_card/plan.rs:111"
+ },
+ {
+  "key": "…and 1 more.",
+  "plural_of": "…and {} more.|other",
+  "placeholders": 1,
+  "where": "src-tauri/src/backup/restore.rs:64"
+ },
+ {
+  "key": "…and {} more.|other",
+  "placeholders": 1,
+  "where": "src-tauri/src/backup/restore.rs:64"
  }
 ]

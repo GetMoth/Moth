@@ -1,23 +1,39 @@
 use super::MAX_IMPORT_BYTES;
 use moth_core::data_io::decode_text;
+use moth_core::i18n::Lang;
 use tauri::AppHandle;
 use tauri_plugin_dialog::FilePath;
 use tauri_plugin_fs::{FsExt, OpenOptions};
+
+/// The refusal of a file over the size cap, in `lang`.
+pub fn too_large(lang: Lang) -> String {
+    let mb = (MAX_IMPORT_BYTES / (1024 * 1024)).to_string();
+    moth_core::i18n::tr_with(lang, "That file is over {} MB; Moth reads files up to {} MB.", &[&mb, &mb])
+}
+
+/// A file error from reading an import (English, so it can be classified first) in `lang`.
+pub fn localized(lang: Lang, english: &str) -> String {
+    if english == too_large(Lang::English) {
+        too_large(lang)
+    } else {
+        moth_core::i18n::tr(lang, english)
+    }
+}
 
 /// Reads text from `reader`, refusing anything over the size cap (one byte past it is enough to know).
 pub fn read_text_capped_from(reader: impl std::io::Read) -> Result<String, String> {
     use std::io::Read;
     let mut bytes = Vec::new();
-    reader.take(MAX_IMPORT_BYTES + 1).read_to_end(&mut bytes).map_err(|_| "That file could not be read.".to_string())?;
+    reader.take(MAX_IMPORT_BYTES + 1).read_to_end(&mut bytes).map_err(|_| moth_core::i18n::i18n_key("That file could not be read.").to_string())?;
     if bytes.len() as u64 > MAX_IMPORT_BYTES {
-        return Err(format!("That file is over {} MB; Moth reads files up to {} MB.", MAX_IMPORT_BYTES / (1024 * 1024), MAX_IMPORT_BYTES / (1024 * 1024)));
+        return Err(too_large(Lang::English));
     }
     Ok(decode_text(&bytes))
 }
 
 /// Reads a file the system picker returned (a path, or an Android `content://` URI) as text, capped.
 pub fn read_picked_text(app: &AppHandle, picked: &FilePath) -> Result<String, String> {
-    let file = app.fs().open(picked.clone(), OpenOptions::new().read(true).to_owned()).map_err(|_| "That file could not be opened.".to_string())?;
+    let file = app.fs().open(picked.clone(), OpenOptions::new().read(true).to_owned()).map_err(|_| moth_core::i18n::i18n_key("That file could not be opened.").to_string())?;
     read_text_capped_from(file)
 }
 

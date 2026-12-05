@@ -87,7 +87,8 @@ pub async fn export_file(app: AppHandle, kind: ExportKind) -> IpcResult<ExportOu
     .await
     .map_err(|e| e.to_string())??;
     if text.len() > MAX_EXPORT_BYTES {
-        return Err(format!("That export is over {} MB, more than Moth can read back in, so it was not saved.", MAX_IMPORT_BYTES / (1024 * 1024)).into());
+        let lang = crate::steam_login_window::app_lang(&app);
+        return Err(moth_core::i18n::tr_with(lang, "That export is over {} MB, more than Moth can read back in, so it was not saved.", &[&(MAX_IMPORT_BYTES / (1024 * 1024)).to_string()]).into());
     }
     let name = kind.file_name(&now.format("%Y-%m-%d").to_string());
     let dialog_app = app.clone();

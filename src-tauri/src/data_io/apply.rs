@@ -1,7 +1,7 @@
 use std::collections::{HashMap, HashSet};
 
 use anyhow::Result;
-use moth_core::data_io::{plan_import, read_import_table, ImportKind, ImportPlan, ImportRow, ImportStatus, ImportSummary, KnownGame, PlannedRow, Target};
+use moth_core::data_io::{plan_import, ImportKind, ImportPlan, ImportRow, ImportStatus, ImportSummary, KnownGame, PlannedRow, Target};
 use moth_core::i18n::Lang;
 use moth_core::library_import::bottles::BottlesFiles;
 use rusqlite::Connection;
@@ -179,7 +179,7 @@ fn import_rows_held(conn: &mut Connection, rows: &[ImportRow], today: &str) -> R
         let held: Vec<_> = plan
             .held
             .iter()
-            .map(|h| moth_core::data_io::SkippedRow { line: h.line as u32, name: h.row.name.clone(), reason: "This name fits more than one game you own, so its hours were not added. Answer the question, then import the file again.".into() })
+            .map(|h| moth_core::data_io::SkippedRow { line: h.line as u32, name: h.row.name.clone(), reason: moth_core::i18n::tr(crate::repo::language(conn), "This name fits more than one game you own, so its hours were not added. Answer the question, then import the file again.") })
             .collect();
         let applied = apply_plan(conn, &plan, today)?;
         Ok((ImportSummary { rows_read: rows.len() as u32, ..applied.summary }, applied.undo, held))
@@ -198,7 +198,7 @@ fn drop_hours_already_recorded(conn: &Connection, parsed: &mut moth_core::data_i
         parsed.skipped.push(moth_core::data_io::SkippedRow {
             line: row.line as u32,
             name: row.name.clone(),
-            reason: "This file's hours already include the time Moth recorded for this game, so they were not added again.".into(),
+            reason: moth_core::i18n::tr(crate::repo::language(conn), "This file's hours already include the time Moth recorded for this game, so they were not added again."),
         });
         row.hours = None;
     }
@@ -206,11 +206,11 @@ fn drop_hours_already_recorded(conn: &Connection, parsed: &mut moth_core::data_i
 }
 
 pub fn import_csv_text(conn: &mut Connection, text: &str, today: &str) -> Result<(ImportSummary, UndoEntry), String> {
-    let mut parsed = read_import_table(text)?;
+    let mut parsed = moth_core::data_io::read_import_table_in(crate::repo::language(conn), text)?;
     if parsed.hours_are_totals {
         drop_hours_already_recorded(conn, &mut parsed)?;
     }
-    let rows_read = (parsed.rows.len() + parsed.skipped.iter().filter(|s| s.reason.starts_with("No game name")).count()) as u32;
+    let rows_read = (parsed.rows.len() + parsed.skipped.iter().filter(|s| moth_core::data_io::name_key(&s.name).is_empty()).count()) as u32;
     let (summary, undo, held) = import_rows_held(conn, &parsed.rows, today)?;
     parsed.skipped.extend(held);
     let mut conflicts = parsed.notes;
@@ -247,7 +247,7 @@ pub fn import_named(conn: &mut Connection, file: ImportFile, today: &str) -> Res
     let ImportFile { kind, lang, name, text } = file;
     match kind {
         ImportKind::Csv => import_csv_text(conn, text, today),
-        ImportKind::Playnite => import_parsed(conn, kind, moth_core::playnite::parse(text)?, today),
+        ImportKind::Playnite => import_parsed(conn, kind, moth_core::playnite::parse_in(lang, text)?, today),
         ImportKind::Rawg => import_parsed(conn, kind, moth_core::library_import::rawg::parse(lang, name, text)?, today),
         ImportKind::InfiniteBacklog => import_parsed(conn, kind, moth_core::library_import::infinite_backlog::parse(lang, text)?, today),
         ImportKind::Bottles => import_bottles(conn, lang, &crate::launcher_imports::single_bottles_file(text.to_string(), String::new()), today),

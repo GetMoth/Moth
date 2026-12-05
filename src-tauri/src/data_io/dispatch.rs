@@ -46,7 +46,7 @@ fn read_picked(app: &AppHandle, kind: ImportKind, picked: &FilePath) -> Result<S
     match (kind, picked) {
         (ImportKind::Bottles, FilePath::Path(path)) => crate::launcher_imports::read_picked_bottles(path).map(Source::Bottles),
         (ImportKind::Bottles, _) => {
-            let file = app.fs().open(picked.clone(), OpenOptions::new().read(true).to_owned()).map_err(|_| "That file could not be opened.".to_string())?;
+            let file = app.fs().open(picked.clone(), OpenOptions::new().read(true).to_owned()).map_err(|_| moth_core::i18n::i18n_key("That file could not be opened.").to_string())?;
             let files = match crate::launcher_imports::read_bottles_from(file)? {
                 Some(text) => crate::launcher_imports::single_bottles_file(text, String::new()),
                 None => crate::launcher_imports::too_large_bottle(String::new()),
@@ -74,6 +74,11 @@ fn dialog_filter(kind: ImportKind) -> (&'static str, &'static [&'static str]) {
 /// goes through the native Open dialog. The whole import is one undo.
 #[tauri::command]
 pub async fn import_file(app: AppHandle, kind: ImportKind, pick: Option<bool>) -> IpcResult<ImportOutcome> {
+    let lang = crate::steam_login_window::app_lang(&app);
+    import_file_in(app, kind, pick).await.map_err(|e| crate::ipc::IpcError { message: super::picked::localized(lang, &e.message), ..e })
+}
+
+async fn import_file_in(app: AppHandle, kind: ImportKind, pick: Option<bool>) -> IpcResult<ImportOutcome> {
     app.state::<crate::wiping::Wiping>().check()?;
     let found = if kind.reads_default_place() && !pick.unwrap_or(false) { tauri::async_runtime::spawn_blocking(move || read_default_place(kind)).await.map_err(|e| e.to_string())?.transpose()? } else { None };
     let (file_name, source, picked) = match found {
@@ -107,7 +112,7 @@ pub async fn import_file(app: AppHandle, kind: ImportKind, pick: Option<bool>) -
         })
     })
     .await
-    .map_err(|e| format!("The import did not finish: {e}"))??;
+    .map_err(|e| crate::ipc::IpcError::with_detail(moth_core::ipc_error::ErrorCode::Internal, moth_core::i18n::tr(lang, "The import did not finish."), e.to_string()))??;
     let token = app.state::<UndoStore>().push(undo);
     let summary = ImportSummary { kind: Some(kind), file_name, ..summary };
     Ok(ImportOutcome { imported: true, report: Some(import_report(lang, &summary)), toast: Some(import_toast(lang, &summary)), undo: Some(token) })

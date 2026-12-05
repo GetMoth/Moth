@@ -68,10 +68,16 @@ fn cover_of(game: &Value) -> Option<String> {
 }
 
 pub fn parse(text: &str) -> Result<ParsedImport, String> {
-    let doc: Value = serde_json::from_str(text.trim_start_matches('\u{feff}')).map_err(|_| "That file is not valid JSON.".to_string())?;
-    let games = games_of(&doc).ok_or_else(|| "This does not look like a Playnite library export: no list of games found.".to_string())?;
+    parse_in(crate::i18n::Lang::English, text)
+}
+
+/// `parse` with its report and errors worded in `lang`.
+pub fn parse_in(lang: crate::i18n::Lang, text: &str) -> Result<ParsedImport, String> {
+    use crate::i18n::{tr, tr_with};
+    let doc: Value = serde_json::from_str(text.trim_start_matches('\u{feff}')).map_err(|_| tr(lang, "That file is not valid JSON."))?;
+    let games = games_of(&doc).ok_or_else(|| tr(lang, "This does not look like a Playnite library export: no list of games found."))?;
     if games.len() > MAX_GAMES {
-        return Err(format!("This export lists {} games, more than Moth reads in one import ({MAX_GAMES}).", games.len()));
+        return Err(tr_with(lang, "This export lists {} games, more than Moth reads in one import ({}).", &[&games.len().to_string(), &MAX_GAMES.to_string()]));
     }
     let mut out = ParsedImport::default();
     for (i, game) in games.iter().enumerate() {
@@ -81,7 +87,7 @@ pub fn parse(text: &str) -> Result<ParsedImport, String> {
         }
         let name = clean_text(field(game, &["Name", "name"]), MAX_NAME_CHARS).unwrap_or_default();
         if name_key(&name).is_empty() {
-            out.skipped.push(SkippedRow { line: line as u32, name, reason: "No game name".into() });
+            out.skipped.push(SkippedRow { line: line as u32, name, reason: tr(lang, "No game name") });
             continue;
         }
         let status = status_text(game).and_then(|s| status_of(&s));

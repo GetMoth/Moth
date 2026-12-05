@@ -48,7 +48,7 @@ fn row_status(completion: &str, times_completed: &str, ownership: &str) -> Optio
 }
 
 pub fn parse(lang: Lang, text: &str) -> Result<ParsedImport, String> {
-    let table = csv_text::parse_numbered(text).map_err(|e| e.to_string())?;
+    let table = csv_text::parse_numbered(text).map_err(|e| e.message(lang))?;
     let Some(header) = table.rows.first() else { return Err(tr(lang, "The file is empty.")) };
     let Some(name_at) = find_column(header, &NAME) else {
         return Err(tr(lang, "This does not look like an Infinite Backlog collection: no Game name column found."));

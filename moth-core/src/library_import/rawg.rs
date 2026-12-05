@@ -90,7 +90,7 @@ pub fn parse(lang: Lang, file_name: &str, text: &str) -> Result<ParsedImport, St
         let doc = json(trimmed).ok_or_else(|| tr(lang, "That file is not valid JSON."))?;
         return parse_json(lang, file_name, &doc);
     }
-    let mut parsed = read_import_table_with(text, status_of)?;
+    let mut parsed = read_import_table_with(lang, text, status_of)?;
     for row in &mut parsed.rows {
         row.hours = None;
     }

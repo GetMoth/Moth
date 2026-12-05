@@ -9,6 +9,8 @@ use crate::playnite::MAX_GAMES;
 use crate::numeric::round;
 use chrono::Datelike;
 
+use crate::i18n::{tr, tr_with, Lang};
+
 /// A file's text: UTF-8 (with or without a byte-order mark), UTF-16 with a byte-order mark, or
 /// else Windows-1252 as Excel writes "CSV" on some systems.
 pub fn decode_text(bytes: &[u8]) -> String {
@@ -393,30 +395,35 @@ pub fn parse_status(cell: &str) -> Option<ImportStatus> {
 /// name column is required, hours and status are optional. A Moth Sessions CSV is refused: its
 /// hours are single sittings, not a game's total. Report lines are the file's own line numbers.
 pub fn read_import_table(text: &str) -> Result<ParsedImport, String> {
-    read_import_table_with(text, parse_status)
+    read_import_table_in(Lang::English, text)
 }
 
-/// `read_import_table` with another program's status words.
-pub fn read_import_table_with(text: &str, status_of: fn(&str) -> Option<ImportStatus>) -> Result<ParsedImport, String> {
-    let table = csv_text::parse_numbered(text).map_err(|e| e.to_string())?;
-    let Some(header) = table.rows.first() else { return Err("The file is empty.".to_string()) };
+/// `read_import_table` with its report and errors worded in `lang`.
+pub fn read_import_table_in(lang: Lang, text: &str) -> Result<ParsedImport, String> {
+    read_import_table_with(lang, text, parse_status)
+}
+
+/// `read_import_table_in` with another program's status words.
+pub fn read_import_table_with(lang: Lang, text: &str, status_of: fn(&str) -> Option<ImportStatus>) -> Result<ParsedImport, String> {
+    let table = csv_text::parse_numbered(text).map_err(|e| e.message(lang))?;
+    let Some(header) = table.rows.first() else { return Err(tr(lang, "The file is empty.")) };
     if is_sessions_header(header) {
-        return Err("This is a Moth Sessions file: its hours are single sittings, not a game's total, so it can't be imported as a library. Use a Full backup to bring sessions back, or a Library file for hours.".to_string());
+        return Err(tr(lang, "This is a Moth Sessions file: its hours are single sittings, not a game's total, so it can't be imported as a library. Use a Full backup to bring sessions back, or a Library file for hours."));
     }
     let Some(name_at) = find_column(header, &NAME_COLUMNS) else {
         let seen: Vec<&str> = header.iter().map(|h| h.trim()).filter(|h| !h.is_empty()).take(8).collect();
-        return Err(format!("No Name, Title or Game column found. The first row has: {}.", seen.join(", ")));
+        return Err(tr_with(lang, "No Name, Title or Game column found. The first row has: {}.", &[&seen.join(", ")]));
     };
     let (hours_at, status_at) = (find_column(header, &HOURS_COLUMNS), find_column(header, &STATUS_COLUMNS));
     let style = number_style(table.delimiter, hours_at.into_iter().flat_map(|at| table.rows.iter().skip(1).filter_map(move |r| r.get(at).map(String::as_str))));
     let mut out = ParsedImport { hours_are_totals: is_legacy_library_header(header), ..ParsedImport::default() };
     for (cells, &line) in table.rows.iter().zip(&table.lines).skip(1) {
         let skipped_before = out.skipped.len();
-        read_one_row(&mut out, line, cells, (name_at, hours_at, status_at), style, status_of);
+        read_one_row(lang, &mut out, line, cells, (name_at, hours_at, status_at), style, status_of);
         if out.rows.len() > MAX_GAMES {
             out.rows.pop();
             out.skipped.truncate(skipped_before);
-            out.notes.push(format!("Moth imported the first {MAX_GAMES} games; this file lists {}.", table.rows.len() - 1));
+            out.notes.push(tr_with(lang, "Moth imported the first {} games; this file lists {}.", &[&MAX_GAMES.to_string(), &(table.rows.len() - 1).to_string()]));
             break;
         }
     }
@@ -437,27 +444,27 @@ fn is_legacy_library_header(header: &[String]) -> bool {
     header_keys(header) == ["name", "status", "hours", "store", "estimate hours"]
 }
 
-fn read_one_row(out: &mut ParsedImport, line: usize, cells: &[String], (name_at, hours_at, status_at): (usize, Option<usize>, Option<usize>), style: NumberStyle, status_of: fn(&str) -> Option<ImportStatus>) {
+fn read_one_row(lang: Lang, out: &mut ParsedImport, line: usize, cells: &[String], (name_at, hours_at, status_at): (usize, Option<usize>, Option<usize>), style: NumberStyle, status_of: fn(&str) -> Option<ImportStatus>) {
     let cell = |at: Option<usize>| at.and_then(|i| cells.get(i)).map(|c| c.trim()).unwrap_or("");
     let name = csv_text::unguard(cell(Some(name_at))).to_string();
     if name_key(&name).is_empty() {
-        out.skipped.push(SkippedRow { line: line as u32, name, reason: "No game name in this row.".to_string() });
+        out.skipped.push(SkippedRow { line: line as u32, name, reason: tr(lang, "No game name in this row.") });
         return;
     }
     if too_long(&name, MAX_NAME_CHARS) {
-        out.skipped.push(SkippedRow { line: line as u32, name: name.chars().take(40).chain("…".chars()).collect(), reason: "A name far longer than any game's was skipped.".to_string() });
+        out.skipped.push(SkippedRow { line: line as u32, name: name.chars().take(40).chain("…".chars()).collect(), reason: tr(lang, "A name far longer than any game's was skipped.") });
         return;
     }
     let hours = match parse_hours_in(cell(hours_at), style) {
         Ok(reading) => {
             if reading.ambiguous {
                 let text = cell(hours_at);
-                out.skipped.push(SkippedRow { line: line as u32, name: name.clone(), reason: format!("Hours \"{text}\" could be {} or {}; read as {} because nothing else in the file says. Fix the file if that is wrong.", text.replace(',', "."), text.replace(',', ""), text.replace(',', "")) });
+                out.skipped.push(SkippedRow { line: line as u32, name: name.clone(), reason: tr_with(lang, "Hours \"{}\" could be {} or {}; read as {} because nothing else in the file says. Fix the file if that is wrong.", &[text, &text.replace(',', "."), &text.replace(',', ""), &text.replace(',', "")]) });
             }
             reading.hours
         }
         Err(BadHours) => {
-            out.skipped.push(SkippedRow { line: line as u32, name: name.clone(), reason: format!("Hours \"{}\" not understood; the game was kept without hours.", cell(hours_at)) });
+            out.skipped.push(SkippedRow { line: line as u32, name: name.clone(), reason: tr_with(lang, "Hours \"{}\" not understood; the game was kept without hours.", &[cell(hours_at)]) });
             None
         }
     };
@@ -627,10 +634,15 @@ pub fn hours_ok(hours: f64) -> bool {
 /// A backup session already in the database is the same game at the same start; it is a duplicate and is
 /// left alone. The same start on a different game is a different session and is added.
 pub fn plan_sessions(existing: &[(String, String)], incoming: &[BackupSession]) -> SessionPlan {
+    plan_sessions_in(Lang::English, existing, incoming)
+}
+
+/// `plan_sessions` with the reasons for invalid sessions worded in `lang`.
+pub fn plan_sessions_in(lang: Lang, existing: &[(String, String)], incoming: &[BackupSession]) -> SessionPlan {
     let mut taken: std::collections::HashSet<(&str, &str)> = existing.iter().map(|(start, appid)| (start.as_str(), appid.as_str())).collect();
     let mut plan = SessionPlan::default();
     for (i, s) in incoming.iter().enumerate() {
-        if let Some(problem) = session_problem(s) {
+        if let Some(problem) = session_problem(lang, s) {
             plan.invalid.push(problem);
             continue;
         }
@@ -649,7 +661,7 @@ pub fn differing_duplicates(existing: &[(i64, String, String, Option<f64>)], inc
     incoming
         .iter()
         .enumerate()
-        .filter(|(_, s)| session_problem(s).is_none() && s.end.is_some())
+        .filter(|(_, s)| session_problem(Lang::English, s).is_none() && s.end.is_some())
         .filter_map(|(i, s)| {
             let (id, mine) = here.get(&(s.start.as_str(), s.appid.as_str()))?;
             let (a, b) = (mine.as_ref()?, s.minutes.as_ref()?);
@@ -668,27 +680,28 @@ pub fn too_long(text: &str, limit: usize) -> bool {
 }
 
 /// Why a backup session cannot be imported, in the words the summary shows.
-fn session_problem(s: &BackupSession) -> Option<String> {
+fn session_problem(lang: Lang, s: &BackupSession) -> Option<String> {
     if too_long(&s.appid, MAX_APPID_CHARS) || [Some(&s.kind), s.source.as_ref(), s.device.as_ref()].into_iter().flatten().any(|t| too_long(t, MAX_LABEL_CHARS)) || s.note.as_deref().is_some_and(|n| too_long(n, MAX_NOTE_CHARS)) {
-        return Some("A session with text far longer than Moth writes was skipped.".to_string());
+        return Some(tr(lang, "A session with text far longer than Moth writes was skipped."));
     }
     let appid = if s.appid.is_empty() { "?" } else { &s.appid };
+    let at = [appid, s.start.as_str()];
     if s.appid.is_empty() || !is_timestamp(&s.start) {
-        return Some(format!("A session with a missing game or start was skipped ({appid} at \"{}\").", s.start));
+        return Some(tr_with(lang, "A session with a missing game or start was skipped ({} at \"{}\").", &at));
     }
     if s.end.as_deref().is_some_and(|e| !is_timestamp(e)) {
-        return Some(format!("A session with an unreadable end was skipped ({appid} at \"{}\").", s.start));
+        return Some(tr_with(lang, "A session with an unreadable end was skipped ({} at \"{}\").", &at));
     }
     if crate::dateutil::try_parse_dt(&s.start).is_some_and(|t| t.year() < crate::dateutil::FIRST_YEAR) {
-        return Some(format!("A session that starts before 1970 was skipped ({appid} at \"{}\").", s.start));
+        return Some(tr_with(lang, "A session that starts before 1970 was skipped ({} at \"{}\").", &at));
     }
     if let (Some(start), Some(end)) = (crate::dateutil::try_parse_dt(&s.start), s.end.as_deref().and_then(crate::dateutil::try_parse_dt)) {
         if end < start {
-            return Some(format!("A session that ends before it starts was skipped ({appid} at \"{}\").", s.start));
+            return Some(tr_with(lang, "A session that ends before it starts was skipped ({} at \"{}\").", &at));
         }
     }
     if !session_minutes_ok(s.minutes) {
-        return Some(format!("A session with an impossible length was skipped ({appid} at \"{}\").", s.start));
+        return Some(tr_with(lang, "A session with an impossible length was skipped ({} at \"{}\").", &at));
     }
     None
 }
@@ -755,17 +768,17 @@ mod tests {
     #[test]
     fn a_session_starting_before_1970_is_skipped() {
         let early = BackupSession { appid: "730".into(), start: "0026-01-01T10:00:00+00:00".into(), ..BackupSession::default() };
-        assert!(session_problem(&early).is_some_and(|p| p.contains("before 1970")));
+        assert!(session_problem(Lang::English, &early).is_some_and(|p| p.contains("before 1970")));
     }
 
     #[test]
     fn a_session_with_oversized_text_is_skipped() {
         let ok = BackupSession { appid: "730".into(), start: "2026-01-01T10:00:00+00:00".into(), ..BackupSession::default() };
-        assert!(session_problem(&ok).is_none());
+        assert!(session_problem(Lang::English, &ok).is_none());
         for bad in [BackupSession { note: Some("x".repeat(MAX_NOTE_CHARS + 1)), ..ok.clone() }, BackupSession { source: Some("x".repeat(MAX_LABEL_CHARS + 1)), ..ok.clone() }, BackupSession { appid: "9".repeat(MAX_APPID_CHARS + 1), ..ok.clone() }] {
-            assert!(session_problem(&bad).is_some());
+            assert!(session_problem(Lang::English, &bad).is_some());
         }
-        assert!(session_problem(&BackupSession { note: Some("x".repeat(MAX_NOTE_CHARS)), ..ok }).is_none());
+        assert!(session_problem(Lang::English, &BackupSession { note: Some("x".repeat(MAX_NOTE_CHARS)), ..ok }).is_none());
     }
 
     #[test]
@@ -1082,5 +1095,15 @@ Hades,3\n").unwrap();
         for no in ["delete", "DELETE ", "", "Delete", "DELET"] {
             assert!(!delete_confirmed(no));
         }
+    }
+
+    #[test]
+    fn a_german_reader_gets_the_import_report_and_errors_in_german() {
+        let e = read_import_table_in(Lang::German, "Foo,Bar\n1,2\n").unwrap_err();
+        assert!(e.contains("Foo, Bar") && !e.contains("column found"), "{e}");
+        let parsed = read_import_table_in(Lang::German, "Game,Hours\nCeleste,oops\n").unwrap();
+        assert!(parsed.skipped[0].reason.contains("oops") && !parsed.skipped[0].reason.contains("not understood"), "{}", parsed.skipped[0].reason);
+        let plan = plan_sessions_in(Lang::German, &[], &[BackupSession { appid: "7".into(), start: "nope".into(), ..BackupSession::default() }]);
+        assert!(!plan.invalid[0].contains("was skipped"), "{}", plan.invalid[0]);
     }
 }

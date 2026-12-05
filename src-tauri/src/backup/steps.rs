@@ -8,10 +8,12 @@ use super::build::{dismissed_fills, ignored_programs, kept_sessions, stored_sett
 use super::restore::has_separator;
 use crate::imported_hours::{self, ImportedRow};
 use crate::repo;
+use moth_core::i18n::{tr_plural, tr_with};
 
 /// Adds the backup's pre-Moth hours for games Moth has and no hours yet. Returns the appids written and the conflicts.
 pub(super) fn restore_hours(conn: &Connection, uuid: &str, doc: &BackupDoc, known: &HashSet<String>, now: &str) -> Result<(Vec<String>, Vec<String>)> {
     let (mut out, mut conflicts, mut waiting) = (vec![], vec![], 0);
+    let lang = repo::language(conn);
     let have = imported_hours::load_by_appid(conn, uuid)?;
     for row in &doc.imported_hours {
         if !known.contains(&row.appid) {
@@ -19,7 +21,7 @@ pub(super) fn restore_hours(conn: &Connection, uuid: &str, doc: &BackupDoc, know
             continue;
         }
         if !moth_core::data_io::hours_ok(row.hours) {
-            conflicts.push(format!("Imported hours for {} were out of range and skipped.", row.appid));
+            conflicts.push(tr_with(lang, "Imported hours for {} were out of range and skipped.", &[&row.appid]));
             continue;
         }
         match have.get(&row.appid) {
@@ -27,13 +29,12 @@ pub(super) fn restore_hours(conn: &Connection, uuid: &str, doc: &BackupDoc, know
                 imported_hours::upsert(conn, uuid, &ImportedRow { source: "backup".into(), imported_at: now.to_string(), ..row.clone() })?;
                 out.push(row.appid.clone());
             }
-            Some(h) if (h - row.hours).abs() > 0.005 => conflicts.push(format!("Imported hours for {}: kept {h}, the backup had {}.", row.appid, row.hours)),
+            Some(h) if (h - row.hours).abs() > 0.005 => conflicts.push(tr_with(lang, "Imported hours for {}: kept {}, the backup had {}.", &[&row.appid, &h.to_string(), &row.hours.to_string()])),
             Some(_) => {}
         }
     }
     if waiting > 0 {
-        let noun = if waiting == 1 { "game" } else { "games" };
-        conflicts.push(format!("Hours from before Moth for {waiting} {noun} were not restored because those games are not in your library yet. Restore the same file again after the store has synced."));
+        conflicts.push(tr_plural(lang, waiting, "Hours from before Moth for 1 game were not restored because that game is not in your Library yet. Restore the same file again after the store has been refreshed.", "Hours from before Moth for {} games were not restored because those games are not in your Library yet. Restore the same file again after the store has been refreshed."));
     }
     Ok((out, conflicts))
 }
@@ -180,24 +181,25 @@ pub(super) fn accepted_setting(key: &str, value: &str) -> bool {
 pub(super) fn restore_settings(conn: &Connection, uuid: &str, doc: &BackupDoc, conflicts: &mut Vec<String>) -> Result<(Vec<String>, Vec<String>)> {
     let have = stored_settings(conn, uuid)?;
     let (mut toggles, mut values) = (vec![], vec![]);
+    let lang = repo::language(conn);
     for (key, on) in doc.settings.toggles.iter().filter(|(k, _)| repo::is_settings_toggle(k) && !is_device_setting(k)) {
         match have.toggles.get(key) {
             None => {
                 repo::set_settings_toggle(conn, uuid, key, *on)?;
                 toggles.push(key.clone());
             }
-            Some(h) if h != on => conflicts.push(format!("Setting {key}: kept {h}, the backup had {on}.")),
+            Some(h) if h != on => conflicts.push(tr_with(lang, "Setting {}: kept {}, the backup had {}.", &[key, &h.to_string(), &on.to_string()])),
             Some(_) => {}
         }
     }
     for (key, value) in doc.settings.values.iter().filter(|(k, _)| !is_device_setting(k)) {
         match have.values.get(key) {
-            None if !accepted_setting(key, value) => conflicts.push(format!("Setting {} was not restored: this version does not accept it.", key.chars().take(60).collect::<String>())),
+            None if !accepted_setting(key, value) => conflicts.push(tr_with(lang, "Setting {} was not restored: this version does not accept it.", &[&key.chars().take(60).collect::<String>()])),
             None => {
                 repo::set_settings_value(conn, uuid, key, value)?;
                 values.push(key.clone());
             }
-            Some(h) if h != value => conflicts.push(format!("Setting {key}: kept {h}, the backup had {value}.")),
+            Some(h) if h != value => conflicts.push(tr_with(lang, "Setting {}: kept {}, the backup had {}.", &[key, h, value])),
             _ => {}
         }
     }

@@ -1,13 +1,14 @@
 use std::collections::{HashMap, HashSet};
 
 use anyhow::Result;
-use moth_core::data_io::{plan_sessions, BackupSession, ImportSummary, SkippedRow};
+use moth_core::data_io::{plan_sessions_in, BackupSession, ImportSummary, SkippedRow};
 use moth_core::stores::Store;
 use rusqlite::Connection;
 
 use super::build::all_games;
 use super::steps::*;
-use super::{merge_prefs, sanitise_prefs, BackupDoc, BackupGame, MAX_CONFLICTS_SHOWN};
+use moth_core::prefs_merge::{merge_prefs_in, sanitise_prefs_in};
+use super::{BackupDoc, BackupGame, MAX_CONFLICTS_SHOWN};
 use crate::repo::{self, SessionRow};
 use crate::undo::UndoEntry;
 
@@ -30,14 +31,21 @@ fn games_to_create(doc: &BackupDoc, known: &HashSet<String>) -> Vec<BackupGame> 
 }
 
 /// One line per store whose games the backup played but this library does not have yet.
-fn waiting_for_store(sessions: &[&BackupSession]) -> Vec<String> {
+fn waiting_for_store(lang: moth_core::i18n::Lang, sessions: &[&BackupSession]) -> Vec<String> {
     let mut by_store: std::collections::BTreeMap<&'static str, (usize, HashSet<&str>)> = Default::default();
     for s in sessions.iter().filter(|s| Store::of(&s.appid) != Store::Local) {
         let entry = by_store.entry(Store::of(&s.appid).name()).or_default();
         entry.0 += 1;
         entry.1.insert(s.appid.as_str());
     }
-    by_store.into_iter().map(|(store, (n, games))| format!("{n} session{} for {} game{} are waiting for {store}: they show once {store} has synced those games.", if n == 1 { "" } else { "s" }, games.len(), if games.len() == 1 { "" } else { "s" })).collect()
+    by_store
+        .into_iter()
+        .map(|(store, (n, games))| {
+            let sessions = moth_core::i18n::tr_plural(lang, n as i64, "1 session", "{} sessions");
+            let games = moth_core::i18n::tr_plural(lang, games.len() as i64, "1 game", "{} games");
+            moth_core::i18n::tr_with(lang, "{} for {} are waiting for {}: they show once {} has been refreshed.", &[&sessions, &games, store, store])
+        })
+        .collect()
 }
 
 fn session_row(s: &BackupSession) -> SessionRow {
@@ -49,11 +57,11 @@ pub(crate) fn cap_skipped(mut skipped: Vec<SkippedRow>) -> Vec<SkippedRow> {
     skipped
 }
 
-fn cap(mut conflicts: Vec<String>) -> Vec<String> {
+fn cap(lang: moth_core::i18n::Lang, mut conflicts: Vec<String>) -> Vec<String> {
     if conflicts.len() > MAX_CONFLICTS_SHOWN {
         let more = conflicts.len() - MAX_CONFLICTS_SHOWN;
         conflicts.truncate(MAX_CONFLICTS_SHOWN);
-        conflicts.push(format!("...and {more} more."));
+        conflicts.push(moth_core::i18n::tr_plural(lang, more as i64, "…and 1 more.", "…and {} more."));
     }
     conflicts
 }
@@ -62,15 +70,16 @@ fn cap(mut conflicts: Vec<String>) -> Vec<String> {
 /// game and start, keeps what you already have where the two differ and says so.
 pub fn restore(conn: &Connection, doc: &BackupDoc, now: &str) -> Result<(ImportSummary, UndoEntry)> {
     let uuid = repo::current_user(conn)?;
+    let lang = repo::language(conn);
     let here = repo::load_sessions(conn)?;
     let existing: Vec<(String, String)> = here.iter().map(|s| (s.start.clone(), s.appid.clone())).collect();
-    let mut plan = plan_sessions(&existing, &doc.sessions);
+    let mut plan = plan_sessions_in(lang, &existing, &doc.sessions);
     let before = plan.add.len();
     plan.add.retain(|&i| !has_separator(&doc.sessions[i].appid));
     let skipped_ids = before - plan.add.len() + doc.games.iter().filter(|g| has_separator(&g.appid)).count();
     let known = known_appids(conn)?;
     let created = games_to_create(doc, &known);
-    let (incoming_prefs, bad_prefs) = sanitise_prefs(&doc.prefs);
+    let (incoming_prefs, bad_prefs) = sanitise_prefs_in(lang, &doc.prefs);
     let mut conflicts: Vec<String> = Vec::new();
     conflicts.extend(crate::choice_restore::settle(conn, &here, &doc.sessions, chrono::Utc::now())?);
     let played: HashSet<&str> = plan.add.iter().map(|&i| doc.sessions[i].appid.as_str()).collect();
@@ -81,7 +90,7 @@ pub fn restore(conn: &Connection, doc: &BackupDoc, now: &str) -> Result<(ImportS
     let unknown: Vec<&BackupSession> = plan.add.iter().map(|&i| &doc.sessions[i]).filter(|s| !known.contains(&s.appid) && !names.contains(&s.appid)).collect();
     let fallback: Vec<&BackupSession> = unknown.iter().copied().filter(|s| Store::of(&s.appid) == Store::Local).collect();
     repo::insert_guessed_local_games_with_sessions(conn, &fallback.iter().map(|s| (s.appid.clone(), s.appid.strip_prefix("local:").unwrap_or(&s.appid).to_string())).collect::<Vec<_>>())?;
-    conflicts.extend(waiting_for_store(&unknown));
+    conflicts.extend(waiting_for_store(lang, &unknown));
     let named_now = known_appids(conn)?;
     let mut local_games: Vec<String> = names.into_iter().chain(fallback.iter().map(|s| s.appid.clone())).filter(|id| named_now.contains(id)).collect();
     local_games.sort();
@@ -95,7 +104,7 @@ pub fn restore(conn: &Connection, doc: &BackupDoc, now: &str) -> Result<(ImportS
     conflicts.extend(hours_conflicts);
 
     let before = repo::load_prefs(conn, &uuid)?;
-    let merged = merge_prefs(&before, &incoming_prefs);
+    let merged = merge_prefs_in(lang, &before, &incoming_prefs);
     conflicts.extend(merged.conflicts);
     if merged.added > 0 {
         repo::save_prefs(conn, &uuid, &merged.prefs)?;
@@ -109,7 +118,7 @@ pub fn restore(conn: &Connection, doc: &BackupDoc, now: &str) -> Result<(ImportS
     repo::adopt_backup_profile(conn, &uuid, doc.profile.tracking_since.as_deref(), doc.profile.display_name.as_deref())?;
 
     let hours_by_game: HashMap<&str, f64> = doc.imported_hours.iter().map(|r| (r.appid.as_str(), r.hours)).collect();
-    let separator_skips = (skipped_ids > 0).then(|| format!("{skipped_ids} game or session row(s) with a game id holding a control character were skipped."));
+    let separator_skips = (skipped_ids > 0).then(|| moth_core::i18n::tr_plural(lang, skipped_ids as i64, "1 game or session row with a game id holding a control character was skipped.", "{} game or session rows with a game id holding a control character were skipped."));
     let skipped: Vec<SkippedRow> = plan.invalid.iter().chain(&bad_prefs).chain(separator_skips.iter()).enumerate().map(|(i, reason)| SkippedRow { line: i as u32 + 1, name: String::new(), reason: reason.clone() }).collect();
     let summary = ImportSummary {
         kind: Some(moth_core::data_io::ImportKind::MothJson),
@@ -120,7 +129,7 @@ pub fn restore(conn: &Connection, doc: &BackupDoc, now: &str) -> Result<(ImportS
         settings_restored: (toggles.len() + values.len()) as u32,
         library_items_restored: (merged.added + hours_written.len() + identity_before.len() + ignored.len() + choices.len() + fills.len() + checks.len()) as u32,
         hours_imported: hours_written.iter().filter_map(|a| hours_by_game.get(a.as_str())).sum(),
-        conflicts: cap(conflicts),
+        conflicts: cap(lang, conflicts),
         skipped: cap_skipped(skipped),
         ..Default::default()
     };

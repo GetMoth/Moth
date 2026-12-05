@@ -16,6 +16,15 @@ impl std::fmt::Display for CsvError {
     }
 }
 
+impl CsvError {
+    /// The error in `lang`.
+    pub fn message(&self, lang: crate::i18n::Lang) -> String {
+        match self {
+            CsvError::UnterminatedQuote { line } => crate::i18n::tr_with(lang, "A quoted value starting on line {} never closes.", &[&line.to_string()]),
+        }
+    }
+}
+
 const DELIMITERS: [char; 3] = [',', ';', '\t'];
 
 /// The delimiter used most outside quotes in the first line; a comma when none appears.

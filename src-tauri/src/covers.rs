@@ -598,14 +598,14 @@ pub fn get_art_report(state: tauri::State<crate::commands::AppState>) -> IpcResu
     let (games, unreadable) = art_games_counted(&conn).map_err(|e| e.to_string())?;
     let index = ArtIndex::scan(&state.data_dir.join("art"));
     let with_cover = games.iter().filter(|g| cover_url(&index, &g.appid).is_some()).count();
-    Ok(report_with_unreadable(moth_core::cover_view::art_report(crate::repo::language(&conn), with_cover, games.len()), unreadable))
+    let lang = crate::repo::language(&conn);
+    Ok(report_with_unreadable(lang, moth_core::cover_view::art_report(lang, with_cover, games.len()), unreadable))
 }
 
-fn report_with_unreadable(report: String, unreadable: usize) -> String {
+fn report_with_unreadable(lang: moth_core::i18n::Lang, report: String, unreadable: usize) -> String {
     match unreadable {
         0 => report,
-        1 => format!("{report} 1 game could not be read."),
-        n => format!("{report} {n} games could not be read."),
+        n => moth_core::i18n::tr_with(lang, "{} {}", &[&report, &moth_core::i18n::tr_plural(lang, n as i64, "1 game could not be read.", "{} games could not be read.")]),
     }
 }
 
@@ -1304,8 +1304,8 @@ mod tests {
         assert_eq!(art_games(&conn).unwrap().len(), 1, "the plan still covers every readable game");
         conn.execute("INSERT INTO local_games (appid, name) VALUES (X'ff00', 'Odd')", []).unwrap();
         assert!(known_appids(&conn).unwrap().contains(&"local:ok".to_string()));
-        assert_eq!(report_with_unreadable("Art: 1 of 1.".into(), 1), "Art: 1 of 1. 1 game could not be read.");
-        assert_eq!(report_with_unreadable("Art: 1 of 1.".into(), 0), "Art: 1 of 1.");
+        assert_eq!(report_with_unreadable(moth_core::i18n::Lang::English, "Art: 1 of 1.".into(), 1), "Art: 1 of 1. 1 game could not be read.");
+        assert_eq!(report_with_unreadable(moth_core::i18n::Lang::English, "Art: 1 of 1.".into(), 0), "Art: 1 of 1.");
     }
 
     #[test]
