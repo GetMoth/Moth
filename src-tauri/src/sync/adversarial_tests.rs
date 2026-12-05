@@ -460,6 +460,90 @@ mod profile {
     }
 
     #[test]
+    fn a_device_that_skipped_its_profile_step_takes_the_name_and_picture_and_sends_nothing_back() {
+        let (dir_a, dir_b, share) = (folder("profile-skip-a"), folder("profile-skip-b"), folder("profile-skip-share"));
+        let a = device(&dir_a);
+        rename(&a, "Mira");
+        let original = picture(21);
+        set_picture(&a, &dir_a, &original);
+        round(&[&a], &share, &key(3));
+        let b = device(&dir_b);
+        round(&[&b, &a], &share, &key(3));
+        round(&[&b, &a], &share, &key(3));
+        assert_eq!((name(&a).as_deref(), name(&b).as_deref()), (Some("Mira"), Some("Mira")));
+        assert!(crate::avatar::current(&dir_b).is_some(), "the picture arrives on the device that skipped");
+        assert_eq!(crate::avatar::current(&dir_a).unwrap(), original, "the device that set it keeps its own");
+        let profile_events = |c: &Connection| -> i64 { c.query_row("SELECT count(DISTINCT device) FROM event_log WHERE target LIKE 'pref:profile:%'", [], |r| r.get(0)).unwrap() };
+        assert_eq!((profile_events(&a), profile_events(&b)), (1, 1), "skipping sets nothing, so only a's profile edits exist on either device");
+        for d in [dir_a, dir_b, share] {
+            let _ = std::fs::remove_dir_all(d);
+        }
+    }
+
+    fn first_run_profile(conn: &Connection, dir: &Path, name: &str, png: &[u8]) {
+        crate::profile::set_name_as(conn, &UndoStore::default(), name, true).unwrap().unwrap();
+        crate::avatar::store(dir, png).unwrap();
+        crate::avatar::record_as(conn, dir, true).unwrap();
+    }
+
+    #[test]
+    fn a_profile_set_on_first_run_never_replaces_the_one_chosen_on_an_already_synced_device() {
+        let (dir_a, dir_b, share) = (folder("profile-seed-a"), folder("profile-seed-b"), folder("profile-seed-share"));
+        let a = device(&dir_a);
+        rename(&a, "Mira");
+        let original = picture(31);
+        set_picture(&a, &dir_a, &original);
+        round(&[&a], &share, &key(6));
+        let b = device(&dir_b);
+        let typed = picture(77);
+        first_run_profile(&b, &dir_b, "Typed anyway", &typed);
+        round(&[&b, &a], &share, &key(6));
+        round(&[&b, &a], &share, &key(6));
+        assert_eq!((name(&a).as_deref(), name(&b).as_deref()), (Some("Mira"), Some("Mira")));
+        assert_eq!(crate::avatar::current(&dir_a).unwrap(), original, "the synced device keeps its own picture");
+        assert_ne!(crate::avatar::current(&dir_b).unwrap(), typed, "the first-run picture gave way to the chosen one");
+        for d in [dir_a, dir_b, share] {
+            let _ = std::fs::remove_dir_all(d);
+        }
+    }
+
+    #[test]
+    fn a_settings_edit_after_first_run_is_an_ordinary_edit_and_the_newer_one_wins() {
+        let (dir_a, dir_b, share) = (folder("profile-seed-edit-a"), folder("profile-seed-edit-b"), folder("profile-seed-edit-share"));
+        let a = device(&dir_a);
+        rename(&a, "Mira");
+        round(&[&a], &share, &key(7));
+        let b = device(&dir_b);
+        first_run_profile(&b, &dir_b, "Typed", &picture(12));
+        round(&[&b, &a], &share, &key(7));
+        assert_eq!(name(&b).as_deref(), Some("Mira"));
+        rename(&b, "Nora");
+        set_picture(&b, &dir_b, &picture(13));
+        round(&[&b, &a], &share, &key(7));
+        assert_eq!((name(&a).as_deref(), name(&b).as_deref()), (Some("Nora"), Some("Nora")));
+        assert!(crate::avatar::current(&dir_a).is_some(), "the picture chosen in Settings reaches the other device");
+        for d in [dir_a, dir_b, share] {
+            let _ = std::fs::remove_dir_all(d);
+        }
+    }
+
+    #[test]
+    fn a_profile_set_on_first_run_travels_when_no_device_chose_one() {
+        let (dir_a, dir_b, share) = (folder("profile-seed-only-a"), folder("profile-seed-only-b"), folder("profile-seed-only-share"));
+        let (a, b) = (device(&dir_a), device(&dir_b));
+        first_run_profile(&b, &dir_b, "NightOwl", &picture(44));
+        round(&[&b, &a], &share, &key(8));
+        assert_eq!((name(&a).as_deref(), name(&b).as_deref()), (Some("NightOwl"), Some("NightOwl")));
+        assert!(crate::avatar::current(&dir_a).is_some());
+        let (ea, eb) = (events(&a), events(&b));
+        round(&[&b, &a], &share, &key(8));
+        assert_eq!((events(&a), events(&b)), (ea, eb), "a seed is not recorded again as an edit");
+        for d in [dir_a, dir_b, share] {
+            let _ = std::fs::remove_dir_all(d);
+        }
+    }
+
+    #[test]
     fn removing_the_picture_removes_it_on_the_other_device() {
         let (dir_a, dir_b, share) = (folder("profile-rm-a"), folder("profile-rm-b"), folder("profile-rm-share"));
         let (a, b) = (device(&dir_a), device(&dir_b));

@@ -499,8 +499,8 @@ export interface MothApi {
   getSettingsView(): Promise<SettingsView>;
   /** Answers with the fresh view, the toast and an undo token. */
   setSetting(key: string, value: string): Promise<SettingsChange>;
-  /** The one display name. */
-  setDisplayName(name: string): Promise<SettingsChange>;
+  /** The one display name. `firstRun`: typed on first run's Profile step, kept as a seed so a name chosen on another device wins. */
+  setDisplayName(name: string, options?: { firstRun?: boolean }): Promise<SettingsChange>;
   /** The handle (3 to 30 letters, numbers, dots and underscores), saved as it is typed in Settings > Profile. */
   setHandle(handle: string): Promise<SettingsChange>;
   /** Opens a web link the settings view names, in the system browser. */
@@ -508,9 +508,9 @@ export interface MothApi {
   /** "Later" on the update inbox item: it comes back with the next daily check. */
   deferUpdate(): Promise<void>;
   /** Opens the native picture dialog and sets the profile picture; null when it was closed. Rejects with a sentence when the file is refused. */
-  chooseAvatar(): Promise<SettingsChange | null>;
+  chooseAvatar(options?: { firstRun?: boolean }): Promise<SettingsChange | null>;
   /** Back to the initial. */
-  clearAvatar(): Promise<SettingsChange>;
+  clearAvatar(options?: { firstRun?: boolean }): Promise<SettingsChange>;
   /** What the shell reads at startup: display settings and whether onboarding is due. */
   getShellPrefs(): Promise<ShellPrefs>;
   uiCopy(): Promise<Record<string, string>>;

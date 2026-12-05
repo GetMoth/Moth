@@ -392,13 +392,14 @@ pub fn set_setting_now(app: tauri::AppHandle, state: State<AppState>, undo: Stat
 
 /// The display name. Answers like any Settings change.
 #[tauri::command]
-pub async fn set_display_name(app: tauri::AppHandle, name: String) -> IpcResult<SettingsChange> {
-    crate::writer::run(&app, "set_display_name", move |app| set_display_name_now(app.clone(), tauri::Manager::state(app), tauri::Manager::state(app), name)).await
+/// `first_run`: typed on first run's Profile step, recorded as a seed (see `profile::set_name_as`).
+pub async fn set_display_name(app: tauri::AppHandle, name: String, first_run: Option<bool>) -> IpcResult<SettingsChange> {
+    crate::writer::run(&app, "set_display_name", move |app| set_display_name_now(app.clone(), tauri::Manager::state(app), tauri::Manager::state(app), name, first_run.unwrap_or(false))).await
 }
 
-pub fn set_display_name_now(app: tauri::AppHandle, state: State<AppState>, undo: State<UndoStore>, name: String) -> Result<SettingsChange, String> {
+pub fn set_display_name_now(app: tauri::AppHandle, state: State<AppState>, undo: State<UndoStore>, name: String, first_run: bool) -> Result<SettingsChange, String> {
     let conn = state.open()?;
-    let (toast, token) = crate::profile::set_name(&conn, &undo, &name).map_err(|e| e.to_string())?.map_err(|e| e.message)?;
+    let (toast, token) = crate::profile::set_name_as(&conn, &undo, &name, first_run).map_err(|e| e.to_string())?.map_err(|e| e.message)?;
     let permission = crate::notify_permission::current(&app, &conn).map_err(|e| e.to_string())?;
     let view = build_view(&conn, &state.data_dir, &state.repo_root, permission).map_err(|e| e.to_string())?;
     Ok(SettingsChange { view, toast, undo: Some(token) })

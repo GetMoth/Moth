@@ -169,6 +169,12 @@ pub fn synced_valid(text: &str) -> bool {
 /// Records the picture on disk as this device's own edit: the synced copy goes in `profile_avatar`
 /// (marked as already on disk, so it is never written back over the original) and the log.
 pub fn record(conn: &rusqlite::Connection, data_dir: &Path) -> anyhow::Result<()> {
+    record_as(conn, data_dir, false)
+}
+
+/// `record`, or with `first_run` the picture chosen on first run's Profile step, kept as a seed
+/// (`set_events::record_profile_seed`) so a picture chosen on another device wins over it.
+pub fn record_as(conn: &rusqlite::Connection, data_dir: &Path, first_run: bool) -> anyhow::Result<()> {
     let uuid = crate::repo::current_user(conn)?;
     let held: bool = conn.query_row("SELECT EXISTS(SELECT 1 FROM profile_avatar WHERE uuid = ?1)", [&uuid], |r| r.get(0))?;
     let data = match current(data_dir) {
@@ -178,7 +184,11 @@ pub fn record(conn: &rusqlite::Connection, data_dir: &Path) -> anyhow::Result<()
     if let Some(data) = data {
         conn.execute("INSERT INTO profile_avatar (uuid, data, applied) VALUES (?1, ?2, ?2) ON CONFLICT(uuid) DO UPDATE SET data = excluded.data, applied = excluded.applied", rusqlite::params![uuid, data])?;
     }
-    crate::set_events::sync_lists(conn)?;
+    if first_run {
+        crate::set_events::record_profile_seed(conn, "avatar")?;
+    } else {
+        crate::set_events::sync_lists(conn)?;
+    }
     Ok(())
 }
 
@@ -237,12 +247,12 @@ pub fn serve(data_dir: &Path, request: &tauri::http::Request<Vec<u8>>) -> tauri:
     }
 }
 
-fn changed(app: &AppHandle, state: &AppState, undo: &UndoStore, before: Option<Vec<u8>>, toast: &str) -> Result<SettingsChange, String> {
+fn changed(app: &AppHandle, state: &AppState, undo: &UndoStore, before: Option<Vec<u8>>, toast: &str, first_run: bool) -> Result<SettingsChange, String> {
     changed_with(&state.data_dir, undo, before, toast, || {
         let conn = state.open()?;
         let permission = crate::notify_permission::current(app, &conn).map_err(|e| e.to_string())?;
         let view = settings::build_view(&conn, &state.data_dir, &state.repo_root, permission).map_err(|e| e.to_string())?;
-        record(&conn, &state.data_dir).map_err(|e| e.to_string())?;
+        record_as(&conn, &state.data_dir, first_run).map_err(|e| e.to_string())?;
         Ok(view)
     })
 }
@@ -262,9 +272,11 @@ fn changed_with(data_dir: &Path, undo: &UndoStore, before: Option<Vec<u8>>, toas
     }
 }
 
-/// Opens the native dialog and sets the chosen picture; `None` when the dialog was closed.
+/// Opens the native dialog and sets the chosen picture; `None` when the dialog was closed. `first_run`: picked on
+/// first run's Profile step, recorded as a seed (`record_as`).
 #[tauri::command]
-pub async fn choose_avatar(app: AppHandle, state: State<'_, AppState>, wiping: State<'_, Wiping>) -> IpcResult<Option<SettingsChange>> {
+pub async fn choose_avatar(app: AppHandle, state: State<'_, AppState>, wiping: State<'_, Wiping>, first_run: Option<bool>) -> IpcResult<Option<SettingsChange>> {
+    let first_run = first_run.unwrap_or(false);
     wiping.check()?;
     let Some(picked) = crate::change_cover::pick_file(&app).await? else { return Ok(None) };
     wiping.check()?;
@@ -279,21 +291,21 @@ pub async fn choose_avatar(app: AppHandle, state: State<'_, AppState>, wiping: S
         wiping.check()?;
         let before = current(&state.data_dir);
         store(&state.data_dir, &png)?;
-        changed(app, &state, &tauri::Manager::state(app), before, "Profile picture changed.").map(Some)
+        changed(app, &state, &tauri::Manager::state(app), before, "Profile picture changed.", first_run).map(Some)
     })
     .await
 }
 
 #[tauri::command]
-pub async fn clear_avatar(app: tauri::AppHandle) -> IpcResult<SettingsChange> {
-    crate::writer::run(&app, "clear_avatar", move |app| clear_avatar_now(app.clone(), tauri::Manager::state(app), tauri::Manager::state(app), tauri::Manager::state(app))).await
+pub async fn clear_avatar(app: tauri::AppHandle, first_run: Option<bool>) -> IpcResult<SettingsChange> {
+    crate::writer::run(&app, "clear_avatar", move |app| clear_avatar_now(app.clone(), tauri::Manager::state(app), tauri::Manager::state(app), tauri::Manager::state(app), first_run.unwrap_or(false))).await
 }
 
-pub fn clear_avatar_now(app: AppHandle, state: State<AppState>, undo: State<UndoStore>, wiping: State<Wiping>) -> Result<SettingsChange, String> {
+pub fn clear_avatar_now(app: AppHandle, state: State<AppState>, undo: State<UndoStore>, wiping: State<Wiping>, first_run: bool) -> Result<SettingsChange, String> {
     wiping.check()?;
     let before = current(&state.data_dir).ok_or("There is no profile picture to remove.")?;
     remove(&state.data_dir);
-    changed(&app, &state, &undo, Some(before), "Profile picture removed.")
+    changed(&app, &state, &undo, Some(before), "Profile picture removed.", first_run)
 }
 
 #[cfg(test)]

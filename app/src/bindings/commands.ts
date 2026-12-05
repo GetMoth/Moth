@@ -352,8 +352,8 @@ export interface Commands {
   search_cover_options: { args: { appid: string }; result: CoverSearchView };
   search_sgdb_cover_options: { args: { appid: string }; result: CoverSearchView };
   choose_cover: { args: { appid: string; source: PickerSource; index: number }; result: LibraryChange };
-  choose_avatar: { args: null; result: SettingsChange | null };
-  clear_avatar: { args: null; result: SettingsChange };
+  choose_avatar: { args: { firstRun?: boolean | null }; result: SettingsChange | null };
+  clear_avatar: { args: { firstRun?: boolean | null }; result: SettingsChange };
   save_share_image: { args: { png: string; suggestedName: string }; result: SaveShareResult };
   share_with_system: { args: { png: string; suggestedName: string }; result: string };
   copy_share_image: { args: { png: string }; result: void };
@@ -382,7 +382,7 @@ export interface Commands {
   set_setting: { args: { key: string; value: string }; result: SettingsChange };
   ui_copy: { args: null; result: Record<string, string> };
   set_device_locale: { args: { locale: string }; result: void };
-  set_display_name: { args: { name: string }; result: SettingsChange };
+  set_display_name: { args: { name: string; firstRun?: boolean | null }; result: SettingsChange };
   set_handle: { args: { handle: string }; result: SettingsChange };
   open_link: { args: { url: string }; result: void };
   get_shell_prefs: { args: null; result: ShellPrefs };

@@ -76,13 +76,23 @@ pub fn save_local_profile(conn: &Connection, name: &str, handle: &str) -> Result
 
 /// Edits the one display name.
 pub fn set_name(conn: &Connection, undo: &UndoStore, name: &str) -> Result<Result<(String, String), FieldError>> {
+    set_name_as(conn, undo, name, false)
+}
+
+/// Edits the display name; `first_run` records it as a seed (`set_events::record_profile_seed`), so a name chosen on
+/// another device is never replaced by one typed on first run.
+pub fn set_name_as(conn: &Connection, undo: &UndoStore, name: &str, first_run: bool) -> Result<Result<(String, String), FieldError>> {
     let name = match profile::check_name(name) {
         Ok(n) => n,
         Err(e) => return Ok(Err(e)),
     };
     let before = snapshot(conn)?;
     set_display_name_sql(conn, &before.uuid, Some(&name))?;
-    crate::set_events::sync_lists(conn)?;
+    if first_run {
+        crate::set_events::record_profile_seed(conn, "name")?;
+    } else {
+        crate::set_events::sync_lists(conn)?;
+    }
     let token = undo.push(UndoEntry::Identity { before: Box::new(before) });
     Ok(Ok((profile::name_saved_toast(&name), token)))
 }
