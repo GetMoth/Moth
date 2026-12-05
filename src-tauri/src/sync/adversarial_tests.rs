@@ -437,7 +437,7 @@ mod profile {
         assert_eq!((name(&b).as_deref(), handle(&b).as_deref()), (Some("Mira"), Some("mira.plays")));
         let arrived = crate::avatar::current(&dir_b).expect("the picture arrives");
         let small = image::load_from_memory(&arrived).unwrap();
-        assert_eq!((small.width(), small.height()), (128, 128));
+        assert_eq!((small.width(), small.height()), (256, 256));
         assert_eq!(crate::avatar::current(&dir_a).unwrap(), original, "the sender keeps its full-size original");
 
         rename(&b, "Nora");
@@ -445,7 +445,7 @@ mod profile {
         round(&[&a, &b], &share, &key(1));
         assert_eq!(name(&a).as_deref(), Some("Nora"));
         assert_ne!(crate::avatar::current(&dir_a).unwrap(), original);
-        assert_eq!(image::load_from_memory(&crate::avatar::current(&dir_a).unwrap()).unwrap().width(), 128);
+        assert_eq!(image::load_from_memory(&crate::avatar::current(&dir_a).unwrap()).unwrap().width(), 256);
 
         rename(&a, "Mira again");
         round(&[&a, &b], &share, &key(1));
@@ -547,7 +547,7 @@ mod profile {
             out.into_inner()
         };
         let copy = crate::avatar::synced_copy(&noisy).expect("fits");
-        assert!(copy.len() < 128 * 1024 && crate::avatar::synced_valid(&copy));
+        assert!(copy.len() <= 512 * 1024 && crate::avatar::synced_valid(&copy));
     }
 
     #[test]

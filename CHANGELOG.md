@@ -19,6 +19,7 @@ Easier Steam setup, clearer game lengths, a first-run progress bar and plainer w
 - Desktop panels can be resized again. Phone, TV and Steam Deck stay fixed.
 - Fixed overlapping rows in Settings in every theme.
 - The theme list no longer shows a scroll bar.
+- A synced profile picture now arrives sharp on your other devices.
 
 ### Loading
 

@@ -3344,9 +3344,11 @@ The display name, handle and picture are the synced list `profile` (SYNC_SPEC A1
 picture and an edit on either side travels.
 
 - **Source tables.** The name is `profiles.display_name` and the handle `account.handle` as before;
-  the picture's synced copy is `profile_avatar (uuid, data, applied)`. `data` is a 128x128 PNG as
-  base64 (`avatar::synced_copy`, capped at 128 KiB, about 90 KB real) or an empty string once the
-  picture was removed. `applied` is the `data` the file on disk corresponds to.
+  the picture's synced copy is `profile_avatar (uuid, data, applied)`. `data` is a 256x256 PNG as
+  base64 (`avatar::synced_copy`, capped at 512 KiB; a busy picture that would not fit travels at
+  128x128 instead; since 0.1.1, before that always 128x128) or an empty string once the
+  picture was removed. A copy that is too big, damaged or not a PNG is refused and the picture stays;
+  only an empty string removes it. An app from before 0.1.1 refuses a copy over 128 KiB the same way. `applied` is the `data` the file on disk corresponds to.
 - **Recording.** Every local edit calls `set_events::sync_lists` (`profile::set_name`, `set_handle`,
   `restore`, and `avatar::record` after a pick, a clear or an Undo). Rows are never derived from the
   file during a sync pass, so a picture that arrived from a peer is never re-encoded and recorded
@@ -3364,8 +3366,7 @@ picture and an edit on either side travels.
   its synced copy. A value another device already recorded is written here only where this device
   has none; a name, handle or picture held on both sides is kept and recorded now (so the later of
   the two devices to update decides) and neither profile is wiped.
-- **Limits.** A picture that arrives from another device replaces the 256 original with the 128 copy
-  (shown scaled). Names filled from Steam's persona (`fetch_profile`, only when no name is set) are
+- **Limits.** A picture that arrives from another device replaces the local one with the arrived copy (256, or 128 for a busy picture or a picture set before 0.1.1; shown scaled). Names filled from Steam's persona (`fetch_profile`, only when no name is set) are
   recorded like an edit on the next pass. Tests: `device_sync::adversarial_tests::profile`.
 
 ## Profile picture (`avatar.rs`)

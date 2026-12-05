@@ -124,18 +124,22 @@ pub fn restore(data_dir: &Path, before: &Option<Vec<u8>>) -> std::io::Result<()>
     }
 }
 
-/// The side of the copy that travels to paired devices; the picture here stays at `SIZE`.
-const SYNCED_SIDE: u32 = 128;
-const MAX_SYNCED_B64: usize = 128 * 1024;
+/// The sides the copy that travels to paired devices may have, largest first: the picture itself (`SIZE`), then half of it
+/// for a busy picture whose full copy would not fit.
+const SYNCED_SIDES: [u32; 2] = [SIZE, SIZE / 2];
+const MAX_SYNCED_B64: usize = 512 * 1024;
 
-/// The small copy of the picture that is recorded for sync: a 128x128 PNG as base64 (about 90 KB at
-/// most), or None when it cannot be made or would not fit.
+/// The copy of the picture that is recorded for sync: a PNG as base64 at `SIZE`, or at half of it when the full copy would
+/// exceed `MAX_SYNCED_B64`; None when neither fits or the picture cannot be read.
 pub fn synced_copy(png: &[u8]) -> Option<String> {
-    let small = image::load_from_memory_with_format(png, ImageFormat::Png).ok()?.resize_exact(SYNCED_SIDE, SYNCED_SIDE, image::imageops::FilterType::Lanczos3);
-    let mut out = Cursor::new(Vec::new());
-    DynamicImage::ImageRgba8(small.to_rgba8()).write_to(&mut out, ImageFormat::Png).ok()?;
-    let text = BASE64.encode(out.into_inner());
-    (text.len() <= MAX_SYNCED_B64).then_some(text)
+    let picture = image::load_from_memory_with_format(png, ImageFormat::Png).ok()?;
+    SYNCED_SIDES.iter().find_map(|&side| {
+        let resized = if picture.width() == side && picture.height() == side { picture.clone() } else { picture.resize_exact(side, side, image::imageops::FilterType::Lanczos3) };
+        let mut out = Cursor::new(Vec::new());
+        DynamicImage::ImageRgba8(resized.to_rgba8()).write_to(&mut out, ImageFormat::Png).ok()?;
+        let text = BASE64.encode(out.into_inner());
+        (text.len() <= MAX_SYNCED_B64).then_some(text)
+    })
 }
 
 fn synced_bytes(text: &str) -> Option<Vec<u8>> {
