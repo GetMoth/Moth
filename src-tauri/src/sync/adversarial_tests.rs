@@ -604,6 +604,56 @@ mod profile {
     }
 
     #[test]
+    fn removing_its_own_seeded_picture_on_the_profile_step_never_wipes_a_picture_chosen_on_the_device_paired_next() {
+        let (dir_a, dir_b, share) = (folder("profile-own-seed-chosen-a"), folder("profile-own-seed-chosen-b"), folder("profile-own-seed-chosen-share"));
+        let a = device(&dir_a);
+        rename(&a, "Mira");
+        let original = picture(91);
+        set_picture(&a, &dir_a, &original);
+        round(&[&a], &share, &key(13));
+        let mut b = device(&dir_b);
+        let draft = crate::onboarding::FirstRunDraft::default();
+        crate::onboarding::set_step(&mut b, &draft, &dir_b, 8, None, None).unwrap();
+        crate::avatar::store(&dir_b, &picture(92)).unwrap();
+        crate::avatar::record_as(&b, &dir_b, true, false).unwrap();
+        crate::avatar::remove(&dir_b);
+        crate::avatar::record_as(&b, &dir_b, true, false).unwrap();
+        assert!(!chosen(&b, "avatar"), "removing its own seed records nothing chosen");
+        round(&[&a, &b], &share, &key(13));
+        round(&[&a, &b], &share, &key(13));
+        assert_eq!(crate::avatar::current(&dir_a).unwrap(), original, "the picture chosen in Settings survives the pairing");
+        assert!(crate::avatar::current(&dir_b).is_some(), "and reaches the device that removed its own seed");
+        for d in [dir_a, dir_b, share] {
+            let _ = std::fs::remove_dir_all(d);
+        }
+    }
+
+    #[test]
+    fn removing_its_own_seeded_picture_on_the_profile_step_never_wipes_a_picture_the_other_device_seeded_either_id_order() {
+        for (case, (id_a, id_b)) in [("da", "db"), ("db", "da")].into_iter().enumerate() {
+            let (dir_a, dir_b, share) = (folder(&format!("profile-own-seed-seed-a{case}")), folder(&format!("profile-own-seed-seed-b{case}")), folder(&format!("profile-own-seed-seed-share{case}")));
+            let a = device_named(&dir_a, id_a);
+            let mut b = device_named(&dir_b, id_b);
+            first_run_profile(&a, &dir_a, "Kit", &picture(93));
+            let draft = crate::onboarding::FirstRunDraft::default();
+            crate::onboarding::set_step(&mut b, &draft, &dir_b, 8, None, None).unwrap();
+            crate::avatar::store(&dir_b, &picture(94)).unwrap();
+            crate::avatar::record_as(&b, &dir_b, true, false).unwrap();
+            crate::avatar::remove(&dir_b);
+            crate::avatar::record_as(&b, &dir_b, true, false).unwrap();
+            assert!(!chosen(&b, "avatar"), "case {case}: removing its own seed records nothing chosen");
+            round(&[&a, &b], &share, &key(14));
+            round(&[&a, &b], &share, &key(14));
+            assert!(crate::avatar::current(&dir_a).is_some(), "case {case}: the other device keeps its picture");
+            assert!(crate::avatar::current(&dir_b).is_some(), "case {case}: and it shows on the device that removed its own seed");
+            assert!(!chosen(&a, "avatar"), "case {case}: nothing became a chosen value");
+            for d in [dir_a, dir_b, share] {
+                let _ = std::fs::remove_dir_all(d);
+            }
+        }
+    }
+
+    #[test]
     fn undoing_a_finished_setup_puts_a_chosen_name_and_picture_back_as_edits() {
         let (dir_a, dir_b, share) = (folder("profile-undo-chosen-a"), folder("profile-undo-chosen-b"), folder("profile-undo-chosen-share"));
         let a = device(&dir_a);

@@ -49,8 +49,8 @@ fn refusal(e: image::ImageError) -> &'static str {
 
 /// Checks and re-encodes a picked picture: magic bytes, size, a real decode within limits, then a
 /// centred square crop at 256x256 as a fresh PNG (no metadata).
-pub fn process_in(lang: moth_core::i18n::Lang, bytes: &[u8]) -> Result<Vec<u8>, String> {
-    process(bytes).map_err(|e| moth_core::i18n::tr(lang, e))
+pub fn process_english(bytes: &[u8]) -> Result<Vec<u8>, String> {
+    process(bytes).map_err(str::to_string)
 }
 
 pub fn process(bytes: &[u8]) -> Result<Vec<u8>, &'static str> {
@@ -285,26 +285,25 @@ pub async fn choose_avatar(app: AppHandle, state: State<'_, AppState>, wiping: S
     let Some(picked) = crate::change_cover::pick_file(&app).await? else { return Ok(None) };
     wiping.check()?;
     let read_app = app.clone();
-    let lang = crate::change_cover::lang_of(&state);
-    let png = tauri::async_runtime::spawn_blocking(move || process_in(lang, &crate::change_cover::read_picked_file(&read_app, &picked)?))
+    let png = tauri::async_runtime::spawn_blocking(move || process_english(&crate::change_cover::read_picked_file(&read_app, &picked)?))
         .await
-        .map_err(|e| e.to_string())??;
+        .map_err(|e| e.to_string())?
+        .map_err(|e| crate::ipc::IpcError::localized(crate::change_cover::lang_of(&state), e))?;
     crate::writer::run(&app, "choose_avatar", move |app| {
         let state: State<AppState> = tauri::Manager::state(app);
         let wiping: State<Wiping> = tauri::Manager::state(app);
         wiping.check()?;
         let before = current(&state.data_dir);
         store(&state.data_dir, &png)?;
-        changed(app, &state, &tauri::Manager::state(app), before, &moth_core::i18n::tr(lang, PICTURE_CHANGED), first_run).map(Some)
+        changed(app, &state, &tauri::Manager::state(app), before, &moth_core::i18n::tr(crate::change_cover::lang_of(&state), PICTURE_CHANGED), first_run).map(Some)
     })
     .await
-    .map_err(|e| e.translated(lang))
+    .map_err(|e| e.translated(crate::change_cover::lang_of(&tauri::Manager::state(&app))))
 }
 
 #[tauri::command]
 pub async fn clear_avatar(app: tauri::AppHandle, first_run: Option<bool>) -> IpcResult<SettingsChange> {
-    let lang = crate::change_cover::lang_of(&tauri::Manager::state(&app));
-    crate::writer::run(&app, "clear_avatar", move |app| clear_avatar_now(app.clone(), tauri::Manager::state(app), tauri::Manager::state(app), tauri::Manager::state(app), first_run.unwrap_or(false))).await.map_err(|e| e.translated(lang))
+    crate::writer::run(&app, "clear_avatar", move |app| clear_avatar_now(app.clone(), tauri::Manager::state(app), tauri::Manager::state(app), tauri::Manager::state(app), first_run.unwrap_or(false))).await.map_err(|e| e.translated(crate::change_cover::lang_of(&tauri::Manager::state(&app))))
 }
 
 pub fn clear_avatar_now(app: AppHandle, state: State<AppState>, undo: State<UndoStore>, wiping: State<Wiping>, first_run: bool) -> Result<SettingsChange, String> {
