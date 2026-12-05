@@ -342,7 +342,8 @@ fn finishing_writes_prefs_and_one_undo_entry_and_undo_returns_to_first_run() {
     let (draft, undo) = (FirstRunDraft::default(), UndoStore::default());
     seed_library(&conn);
     set_step(&mut conn, &draft, &t.data(), 4, None, None).unwrap();
-    crate::profile::save_local_profile(&conn, "Mira", "mira.plays").unwrap().unwrap();
+    crate::profile::set_name_as(&conn, &UndoStore::default(), "Mira", true).unwrap().unwrap();
+    crate::profile::set_handle(&conn, &UndoStore::default(), "mira.plays").unwrap().unwrap();
     crate::avatar::store(&t.data(), b"picture").unwrap();
     let mut p = prefs(&conn);
     p.selected = vec!["105".into(), "101".into()];
