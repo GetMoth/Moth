@@ -3345,7 +3345,7 @@
   "Part of your data could not be removed. Your backup is safe in {}. Restart Moth, then delete again.": "Không xóa hết được một phần dữ liệu của bạn. Bản sao lưu của bạn vẫn an toàn trong {}. Hãy khởi động lại Moth, rồi xóa lại.",
   "Part of your data could not be removed. Your backup is safe in {}. Your game saves were moved to {}. Restart Moth, then delete again.": "Không xóa hết được một phần dữ liệu của bạn. Bản sao lưu của bạn vẫn an toàn trong {}. Dữ liệu lưu game đã được chuyển đến {}. Hãy khởi động lại Moth, rồi xóa lại.",
   "Part of your data is already deleted. Restart Moth, then delete again.": "Một phần dữ liệu của bạn đã bị xóa. Hãy khởi động lại Moth, rồi xóa lại.",
-  "Pick the game {} is another copy of. Their hours and sessions will be counted together.": "Chọn game mà {} là một bản sao khác. Giờ chơi và các phiên của chúng sẽ được tính chung.",
+  "Pick the game {} is another copy of. Their hours and sessions will be counted together.": "Chọn game mà {} là một bản sao khác của nó. Giờ chơi và các phiên của chúng sẽ được tính chung.",
   "Placed {2}; 1 still needs you.": "Đã xếp {2}; còn 1 game cần bạn xử lý.",
   "Placed {2}; {1} still need you.|other": "Đã xếp {2}; còn {1} game cần bạn xử lý.",
   "Placed {} of {}.": "Đã xếp {1} của {2}.",

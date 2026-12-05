@@ -2752,7 +2752,7 @@
   "Prices & covers": "Hinnat ja kannet",
   "Privacy & data": "Yksityisyys ja data",
   "Progress and streaks": "Edistyminen ja putket",
-  "Refresh automatically": "Päivitä automaattisesti",
+  "Refresh automatically": "Hae uudelleen automaattisesti",
   "Show covers": "Näytä kannet",
   "Stop when idle": "Pysäytä, kun ei toimintaa",
   "TV and controller": "TV ja ohjain",
@@ -3553,5 +3553,5 @@
   "A shared folder": "Jaettu kansio",
   "Moth found a shared folder. Use it to sync your devices?": "Moth löysi jaetun kansion. Käytetäänkö sitä laitteidesi synkronointiin?",
   "The {} copy": "{}-kopio",
-  "Waiting for {}: {} for {}. This shows once {} has been refreshed.": "Odottaa: {1}. {2}, {3}. Tämä tulee näkyviin, kun {4} on haettu uudelleen."
+  "Waiting for {}: {} for {}. This shows once {} has been refreshed.": "Odotetaan palvelua {1}: {2}, {3}. Tämä tulee näkyviin, kun {4} on haettu uudelleen."
 }
