@@ -384,8 +384,8 @@ fn store_sessions_without_their_game_are_restored_as_sessions_only_with_a_note()
     let games = all_games(&b).unwrap();
     assert_eq!(games.iter().map(|g| g.appid.as_str()).collect::<Vec<_>>(), ["local:y"], "no store game is made up");
     assert!(b.query_row("SELECT count(*) FROM owned_games", [], |r| r.get::<_, i64>(0)).unwrap() == 0);
-    assert!(summary.conflicts.iter().any(|c| c.contains("2 sessions for 1 game are waiting for Steam")), "{:?}", summary.conflicts);
-    assert!(summary.conflicts.iter().any(|c| c.contains("waiting for GOG")), "{:?}", summary.conflicts);
+    assert!(summary.conflicts.iter().any(|c| c.contains("Waiting for Steam: 2 sessions for 1 game")), "{:?}", summary.conflicts);
+    assert!(summary.conflicts.iter().any(|c| c.contains("Waiting for GOG")), "{:?}", summary.conflicts);
 }
 
 #[test]

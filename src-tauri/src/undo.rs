@@ -209,7 +209,7 @@ fn apply_ref(conn: &mut Connection, entry: &UndoEntry) -> Result<()> {
         UndoEntry::Cover { art_dir, key, before } => Ok(crate::change_cover::restore_custom(art_dir, key, before)?),
         UndoEntry::Avatar { data_dir, before, first_run } => {
             crate::avatar::restore(data_dir, before)?;
-            crate::avatar::record_as(conn, data_dir, *first_run)
+            crate::avatar::record_as(conn, data_dir, *first_run, true)
         }
         UndoEntry::LaunchConfig { appid, before } => crate::launch_setup::restore(conn, appid, before.as_ref()),
         UndoEntry::LauncherPref { launcher, enabled, folder } => crate::launcher_places::restore(conn, launcher, *enabled, folder.clone()),

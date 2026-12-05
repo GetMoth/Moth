@@ -363,9 +363,17 @@ pub fn ui_copy(state: State<AppState>) -> IpcResult<std::collections::BTreeMap<S
     Ok(moth_core::i18n::ui_copy(lang))
 }
 
+pub(crate) fn refresh_tray(app: &tauri::AppHandle) {
+    let Ok(conn) = tauri::Manager::state::<AppState>(app).open_read() else { return };
+    if let Ok(live) = crate::live::read_state(&conn) {
+        crate::platform::tray_refresh(app, &live);
+    }
+}
+
 #[tauri::command(async)]
-pub fn set_device_locale(locale: String) {
+pub fn set_device_locale(app: tauri::AppHandle, locale: String) {
     repo::set_device_language(&locale);
+    refresh_tray(&app);
 }
 
 #[tauri::command]
@@ -381,9 +389,7 @@ pub fn set_setting_now(app: tauri::AppHandle, state: State<AppState>, undo: Stat
         crate::desktop::reconcile(&conn);
     }
     if key == "language" {
-        if let Ok(live) = crate::live::read_state(&conn) {
-            crate::platform::tray_refresh(&app, &live);
-        }
+        refresh_tray(&app);
     }
     if key == moth_core::playing_elsewhere::SWITCH_KEY {
         // A phone shows or removes the lines soon, and its background job learns whether to keep running for them.

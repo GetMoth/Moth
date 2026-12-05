@@ -3389,6 +3389,10 @@ picture and an edit on either side travels.
   empty picture), as `revert_prefs` does for the hours. Otherwise sync's next pair after Undo (Hello's
   "Show a code") would wipe the other device's profile. A row somebody chose comes back as an ordinary
   edit. Tests: `profile::undoing_a_finished_setup_*`.
+- **Removal on the profile step.** Only Undo retracts the device's own seeds and projects the row back
+  (`record_profile_seed(.., undoing)`); a first-run removal (`clear_avatar`, an emptied name) is an ordinary
+  edit that records "" at a chosen wall time, so a seed another device wrote later cannot bring the picture
+  back. Test: `removing_the_picture_on_the_profile_step_stays_removed_after_another_device_seeded_one`.
 - **Limits.** A picture that arrives from another device replaces the 256 original with the 128 copy
   (shown scaled). Names filled from Steam's persona (`fetch_profile`, only when no name is set) are
   recorded like an edit on the next pass. Tests: `device_sync::adversarial_tests::profile`.

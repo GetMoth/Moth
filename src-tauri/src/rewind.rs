@@ -233,7 +233,7 @@ pub fn dismiss_nudge(conn: &Connection, key: &str) -> Result<()> {
 #[tauri::command(async)]
 pub fn get_rewind_view(state: State<AppState>, scope: RewindScope) -> IpcResult<RewindView> {
     let conn = state.open()?;
-    rewind_view::validate_scope(scope).map_err(|e| moth_core::i18n::tr(repo::language(&conn), &e))?;
+    rewind_view::validate_scope(scope)?;
     Ok(build_view(&conn, &state.data_dir, scope).map_err(|e| e.to_string())?)
 }
 
@@ -252,7 +252,7 @@ pub fn list_saved_rewinds(state: State<AppState>) -> IpcResult<Vec<SavedRewind>>
 #[tauri::command(async)]
 pub fn rebuild_rewind(state: State<AppState>, undo: State<UndoStore>, scope: RewindScope) -> IpcResult<RewindRebuilt> {
     let conn = state.open()?;
-    rewind_view::validate_scope(scope).map_err(|e| moth_core::i18n::tr(repo::language(&conn), &e))?;
+    rewind_view::validate_scope(scope)?;
     let (view, before) = rebuild(&conn, &state.data_dir, scope).map_err(|e| e.to_string())?;
     let uuid = repo::current_user(&conn).map_err(|e| e.to_string())?;
     let toast = moth_core::i18n::tr_with(repo::language(&conn), "Rebuilt your {} recap.", &[&view.period_label]);

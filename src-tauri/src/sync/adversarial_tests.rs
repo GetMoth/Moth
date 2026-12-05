@@ -483,7 +483,7 @@ mod profile {
     fn first_run_profile(conn: &Connection, dir: &Path, name: &str, png: &[u8]) {
         crate::profile::set_name_as(conn, &UndoStore::default(), name, true).unwrap().unwrap();
         crate::avatar::store(dir, png).unwrap();
-        crate::avatar::record_as(conn, dir, true).unwrap();
+        crate::avatar::record_as(conn, dir, true, false).unwrap();
     }
 
     #[test]
@@ -572,6 +572,31 @@ mod profile {
             assert_eq!(name(&b), name(&a), "case {case}: both devices end on the same name");
             assert!(crate::avatar::current(&dir_b).is_some(), "case {case}: and the undone device takes the other's picture");
             assert!(!chosen(&a, "name") && !chosen(&b, "name"), "case {case}: nothing became a chosen value");
+            for d in [dir_a, dir_b, share] {
+                let _ = std::fs::remove_dir_all(d);
+            }
+        }
+    }
+
+    #[test]
+    fn removing_the_picture_on_the_profile_step_stays_removed_after_another_device_seeded_one() {
+        for (case, (id_a, id_b)) in [("da", "db"), ("db", "da")].into_iter().enumerate() {
+            let (dir_a, dir_b, share) = (folder(&format!("profile-remove-a{case}")), folder(&format!("profile-remove-b{case}")), folder(&format!("profile-remove-share{case}")));
+            let a = device_named(&dir_a, id_a);
+            let mut b = device_named(&dir_b, id_b);
+            first_run_profile(&a, &dir_a, "Kit", &picture(81));
+            let draft = crate::onboarding::FirstRunDraft::default();
+            crate::onboarding::set_step(&mut b, &draft, &dir_b, 8, None, None).unwrap();
+            round(&[&a, &b], &share, &key(12));
+            round(&[&a, &b], &share, &key(12));
+            assert!(crate::avatar::current(&dir_b).is_some(), "case {case}: the seeded picture reached the device in first run");
+            crate::avatar::remove(&dir_b);
+            crate::avatar::record_as(&b, &dir_b, true, false).unwrap();
+            assert!(crate::avatar::current(&dir_b).is_none(), "case {case}: Remove takes the picture off");
+            round(&[&a, &b], &share, &key(12));
+            round(&[&a, &b], &share, &key(12));
+            assert!(crate::avatar::current(&dir_b).is_none(), "case {case}: it stays removed after another sync");
+            assert!(crate::avatar::current(&dir_a).is_none(), "case {case}: and the removal reaches the other device");
             for d in [dir_a, dir_b, share] {
                 let _ = std::fs::remove_dir_all(d);
             }

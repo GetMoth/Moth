@@ -99,7 +99,7 @@ pub fn handle_saved_toast(lang: crate::i18n::Lang, handle: &str) -> String {
 }
 
 pub fn name_saved_toast(lang: crate::i18n::Lang, name: &str) -> String {
-    crate::i18n::tr_with(lang, "Your Monthly recap card now says {}.", &[name])
+    crate::i18n::tr_with(lang, "Your monthly recap card now says {}.", &[name])
 }
 
 #[cfg(test)]

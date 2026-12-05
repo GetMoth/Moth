@@ -40,7 +40,7 @@ pub fn exit_block(lang: Lang, id: &str, appid: &str, name: &str) -> ChoiceQuesti
     question(
         id,
         ChoiceKind::ExitBlock,
-        tr_with(lang, "{}: record it again now that Detect games is on?", &[name]),
+        tr_with(lang, "{}: record it again now that Detect games automatically is on?", &[name]),
         tr(lang, "You stopped or removed this game's session and it may still be running. Moth leaves it unrecorded until it exits, or until you say."),
         vec![option("record", tr(lang, "Record it")), option("keep", tr(lang, "Keep it stopped"))],
         per_game(lang, appid, name),
@@ -225,7 +225,7 @@ impl Decided {
             Decided::SeveralPicked { name } => tr_with(lang, "Counted the time for {} because you chose it when several games were open.", &[name]),
             Decided::StreamDeducted { name, minutes } => tr_with(lang, "Took {} of Remote Play off the PlayStation hours for {}, as you chose.", &[&hm(lang, *minutes), name]),
             Decided::SettingChanged { setting, toggle, from, to } => {
-                let label = if *toggle { setting.replace('_', " ") } else { tr(lang, "weekly hours") };
+                let label = if *toggle { toggle_label(lang, setting) } else { tr(lang, "weekly hours") };
                 tr_with(lang, "Another device changed {} from {} to {}.", &[&label, &shown(lang, *toggle, from), &shown(lang, *toggle, to)])
             }
             Decided::LinkClash { alias, canonical, what, kept, dropped } => tr_with(lang, "A game link joined {} to {}. Both had a {}: kept {}'s ({}), dropped {}'s ({}).", &[alias, canonical, &tr(lang, what), canonical, kept, alias, dropped]),
@@ -278,7 +278,24 @@ pub fn answer_label(lang: Lang, kind: ChoiceKind, choice: &str, game_name: impl 
     }
     match kind {
         ChoiceKind::SeveralRunning | ChoiceKind::FolderName | ChoiceKind::CsvMatch => game_name(choice).unwrap_or_else(|| choice.to_string()),
+        ChoiceKind::LostPlayCopy => choice.split_once('|').map_or_else(|| choice.to_string(), |(_, appid)| tr_with(lang, "The {} copy", &[crate::stores::store_of(appid)])),
         _ => choice.replace('_', " "),
+    }
+}
+
+fn toggle_label(lang: Lang, key: &str) -> String {
+    match key {
+        "goals_and_streaks" => tr(lang, "Progress and streaks"),
+        "public_rewind_link" => tr(lang, "Public recap link"),
+        "share_hours" => tr(lang, "Hours played"),
+        "share_top" => tr(lang, "Top games"),
+        "share_type" => tr(lang, "Play type"),
+        "share_genres" => tr(lang, "Genres"),
+        "share_achievements" => tr(lang, "Achievements"),
+        "share_dropped" => tr(lang, "Games set aside"),
+        "device_android" => tr(lang, "Android"),
+        "device_ios" => "iOS".to_string(),
+        _ => key.replace('_', " "),
     }
 }
 
@@ -309,9 +326,20 @@ mod tests {
     }
 
     #[test]
+    fn a_synced_toggle_is_named_as_its_settings_row_in_the_reader_language() {
+        let changed = |key: &str| Decided::SettingChanged { setting: key.into(), toggle: true, from: serde_json::json!(1), to: serde_json::json!(0) };
+        let de = changed("share_hours").text(Lang::German);
+        assert!(!de.contains("share") && !de.contains('_'), "{de}");
+        assert!(de.contains(&tr(Lang::German, "Hours played")), "{de}");
+        assert!(changed("goals_and_streaks").text(Lang::German).contains("Fortschritt und Serien"));
+        assert_eq!(changed("goals_and_streaks").text(Lang::English), "Another device changed Progress and streaks from on to off.");
+    }
+
+    #[test]
     fn a_saved_answer_reads_as_its_option_or_its_game() {
         assert_eq!(answer_label(Lang::English, ChoiceKind::GapCounts, "skip", |_| None), "Don't count it");
         assert_eq!(answer_label(Lang::English, ChoiceKind::SeveralRunning, "7", |a| (a == "7").then(|| "Hades".to_string())), "Hades");
-        assert_eq!(answer_label(Lang::English, ChoiceKind::LostPlayCopy, "acct|7", |_| None), "acct|7");
+        assert_eq!(answer_label(Lang::English, ChoiceKind::LostPlayCopy, "acct|7", |_| None), "The Steam copy");
+        assert_eq!(answer_label(Lang::English, ChoiceKind::LostPlayCopy, "acct|gog:7", |_| None), "The GOG copy");
     }
 }

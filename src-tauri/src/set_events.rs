@@ -505,21 +505,22 @@ pub fn put_many_unchosen(conn: &Connection, uuid: &str, edits: Vec<Edit>) -> Res
 /// Records one profile row (`name` or `avatar`) set on first run's Profile step as a seed, like the first-run weekly
 /// hours: a name or picture somebody chose, here or on a device synced later, wins over it. When a chosen value
 /// already holds the row, the person saw it prefilled and changed it, so it is recorded as an ordinary edit. A row the
-/// table no longer holds (Undo back to no name or no picture) retracts this device's own seeds for it instead of
+/// table no longer holds (`undoing`: Undo back to no name or no picture) retracts this device's own seeds for it instead of
 /// recording an empty one, so whatever another device holds for the row stands and the table follows the log. An edit this device made itself and chose is still removed by the Undo, as an ordinary edit.
-pub fn record_profile_seed(conn: &Connection, field: &str) -> Result<()> {
+/// An empty row that is not an Undo (Remove picture on the Profile step) is the person's own removal and is recorded as an ordinary edit.
+pub fn record_profile_seed(conn: &Connection, field: &str, undoing: bool) -> Result<()> {
     crate::db::write(conn, |conn| {
         let key = pref_key("profile", &[field.to_string()]);
         let t = synced_table("profile").expect("profile is a synced list");
         let held = rows_of(conn, t)?.remove(&key).filter(|v| !v.is_null());
         let empty = held.as_ref().is_none_or(|v| field == "avatar" && v.as_str() == Some(""));
-        if empty {
+        if empty && undoing {
             retract_own_seeds(conn, &key)?;
             let own = crate::session_events::device_id(conn)?;
             if crate::session_events::latest_event_of(conn, &key)?.is_none_or(|id| id.device != own) {
                 project_profile_row(conn, field, &key)?;
             }
-        } else if !chosen_value_holds(conn, &key)? {
+        } else if !empty && !chosen_value_holds(conn, &key)? {
             put_many_unchosen(conn, &crate::repo::current_user(conn)?, vec![("profile", vec![field.to_string()], held)])?;
         }
         sync_lists(conn)?;

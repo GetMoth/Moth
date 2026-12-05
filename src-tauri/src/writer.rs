@@ -139,10 +139,9 @@ impl Writer {
 /// with the app handle.
 pub async fn run<T: Send + 'static>(app: &tauri::AppHandle, name: &'static str, job: impl FnOnce(&tauri::AppHandle) -> Result<T, String> + Send + 'static) -> crate::ipc::IpcResult<T> {
     use tauri::Manager;
-    let lang = crate::steam_login_window::app_lang(app);
-    app.state::<crate::wiping::Wiping>().check().map_err(|e| crate::ipc::IpcError::from(e).translated(lang))?;
+    app.state::<crate::wiping::Wiping>().check().map_err(|e| crate::ipc::IpcError::from(e).translated(crate::steam_login_window::app_lang(app)))?;
     let handle = app.clone();
-    app.state::<Writer>().submit(name, move || job(&handle)).await.map_err(|e| crate::ipc::IpcError::from(e).translated(lang))
+    app.state::<Writer>().submit(name, move || job(&handle)).await.map_err(|e| crate::ipc::IpcError::from(e).translated(crate::steam_login_window::app_lang(app)))
 }
 
 #[cfg(test)]

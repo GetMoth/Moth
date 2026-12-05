@@ -86,7 +86,7 @@ pub(crate) fn bump_generation(data_dir: &Path, store: &str) {
 
 pub fn disconnect(store: DisconnectStore, wiping: &Wiping, repo_root: &Path, data_dir: &Path, conn: &Connection) -> Result<String, String> {
     let lang = crate::repo::language(conn);
-    wiping.check().map_err(|e| moth_core::i18n::tr(lang, &e))?;
+    wiping.check()?;
     let failed = |english: &str, args: &[&str], e: String| {
         log::warn!("disconnect failed reason={}", moth_core::diag_log::value(&e));
         moth_core::i18n::tr_with(lang, english, args)

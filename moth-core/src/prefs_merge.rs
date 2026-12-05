@@ -214,7 +214,7 @@ fn clean_shelves(lang: Lang, p: &mut Prefs, bad: &mut Vec<String>) {
         }
     }
     if dropped > 0 {
-        bad.push(crate::i18n::tr_plural(lang, dropped as i64, "1 shelf name that was empty, too long or held control characters was skipped.", "{} shelf names that were empty, too long or held control characters were skipped."));
+        bad.push(crate::i18n::tr_plural(lang, dropped as i64, "1 list name that was empty, too long or held control characters was skipped.", "{} list names that were empty, too long or held control characters were skipped."));
     }
 }
 
@@ -266,7 +266,7 @@ pub fn merge_prefs_in(lang: Lang, current: &Prefs, incoming: &Prefs) -> PrefsMer
     t.keyed(i18n_key("Set aside"), &mut p.set_aside, &incoming.set_aside);
     t.keyed(i18n_key("Worth noting"), &mut p.worth_noting, &incoming.worth_noting);
     t.keyed(i18n_key("Dropped"), &mut p.dropped, &incoming.dropped);
-    t.keyed(i18n_key("Pinned lane"), &mut p.plan_pins, &incoming.plan_pins);
+    t.keyed(i18n_key("Pinned Plan slots"), &mut p.plan_pins, &incoming.plan_pins);
     t.keyed(i18n_key("Finish-by date"), &mut p.plan_due, &incoming.plan_due);
     t.keyed(i18n_key("Finish-by release"), &mut p.plan_due_release, &incoming.plan_due_release);
     t.keyed(i18n_key("Goal"), &mut p.game_goals, &incoming.game_goals);

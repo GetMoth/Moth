@@ -172,12 +172,12 @@ pub fn synced_valid(text: &str) -> bool {
 /// Records the picture on disk as this device's own edit: the synced copy goes in `profile_avatar`
 /// (marked as already on disk, so it is never written back over the original) and the log.
 pub fn record(conn: &rusqlite::Connection, data_dir: &Path) -> anyhow::Result<()> {
-    record_as(conn, data_dir, false)
+    record_as(conn, data_dir, false, false)
 }
 
 /// `record`, or with `first_run` the picture chosen on first run's Profile step, kept as a seed
 /// (`set_events::record_profile_seed`) so a picture chosen on another device wins over it.
-pub fn record_as(conn: &rusqlite::Connection, data_dir: &Path, first_run: bool) -> anyhow::Result<()> {
+pub fn record_as(conn: &rusqlite::Connection, data_dir: &Path, first_run: bool, undoing: bool) -> anyhow::Result<()> {
     let uuid = crate::repo::current_user(conn)?;
     let held: bool = conn.query_row("SELECT EXISTS(SELECT 1 FROM profile_avatar WHERE uuid = ?1)", [&uuid], |r| r.get(0))?;
     let data = match current(data_dir) {
@@ -188,7 +188,7 @@ pub fn record_as(conn: &rusqlite::Connection, data_dir: &Path, first_run: bool) 
         conn.execute("INSERT INTO profile_avatar (uuid, data, applied) VALUES (?1, ?2, ?2) ON CONFLICT(uuid) DO UPDATE SET data = excluded.data, applied = excluded.applied", rusqlite::params![uuid, data])?;
     }
     if first_run {
-        crate::set_events::record_profile_seed(conn, "avatar")?;
+        crate::set_events::record_profile_seed(conn, "avatar", undoing)?;
         materialize_in(conn, data_dir)?;
     } else {
         crate::set_events::sync_lists(conn)?;
@@ -256,7 +256,7 @@ fn changed(app: &AppHandle, state: &AppState, undo: &UndoStore, before: Option<V
         let conn = state.open()?;
         let permission = crate::notify_permission::current(app, &conn).map_err(|e| e.to_string())?;
         let view = settings::build_view(&conn, &state.data_dir, &state.repo_root, permission).map_err(|e| e.to_string())?;
-        record_as(&conn, &state.data_dir, first_run).map_err(|e| e.to_string())?;
+        record_as(&conn, &state.data_dir, first_run, false).map_err(|e| e.to_string())?;
         Ok(view)
     })
 }

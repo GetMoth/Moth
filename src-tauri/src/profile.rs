@@ -51,7 +51,7 @@ pub fn restore_as(conn: &Connection, before: &IdentitySnapshot, first_run: bool)
         save_handle(conn, &before.uuid, before.handle.as_deref())?;
     }
     if first_run {
-        crate::set_events::record_profile_seed(conn, "name")?;
+        crate::set_events::record_profile_seed(conn, "name", true)?;
     } else {
         crate::set_events::sync_lists(conn)?;
     }
@@ -99,7 +99,7 @@ pub fn set_name_as(conn: &Connection, undo: &UndoStore, name: &str, first_run: b
     let before = snapshot(conn)?;
     set_display_name_sql(conn, &before.uuid, Some(&name))?;
     if first_run {
-        crate::set_events::record_profile_seed(conn, "name")?;
+        crate::set_events::record_profile_seed(conn, "name", false)?;
     } else {
         crate::set_events::sync_lists(conn)?;
     }
@@ -152,7 +152,7 @@ mod tests {
     fn the_name_edits_and_undo_restores_it() {
         let (c, undo) = (conn(), UndoStore::default());
         let (toast, token) = set_name(&c, &undo, "  Mira ").unwrap().unwrap();
-        assert_eq!(toast, "Your Monthly recap card now says Mira.");
+        assert_eq!(toast, "Your monthly recap card now says Mira.");
         assert_eq!(name_of(&c).as_deref(), Some("Mira"));
         assert!(set_name(&c, &undo, "").unwrap().is_err() && set_name(&c, &undo, &"x".repeat(41)).unwrap().is_err());
         let mut c = c;

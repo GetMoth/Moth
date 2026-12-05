@@ -493,7 +493,7 @@ fn classify_after_psn(conn: &Connection, data_dir: &Path) {
 }
 
 pub(crate) fn connect_psn(conn: &mut Connection, data_dir: &Path, wiping: &Wiping, pasted: &str) -> Result<u32, String> {
-    let npsso = psn::clean_npsso(pasted).map_err(|e| moth_core::i18n::tr(repo::language(conn), &e))?;
+    let npsso = psn::clean_npsso(pasted)?;
     let net = Net::live();
     let lang = repo::language(conn);
     let fail = |f: Failure| f.connect_sentence(lang, Connector::PlayStation);
@@ -1055,10 +1055,10 @@ pub fn open_connector_page(state: State<AppState>, id: String) -> IpcResult<()> 
 /// Connects with what the person pasted: the PlayStation token, or the Nintendo link.
 #[tauri::command]
 pub async fn connect_experimental(app: AppHandle, id: String, pasted: String) -> IpcResult<ExperimentalChange> {
-    let lang = crate::steam_login_window::app_lang(&app);
+    let handle = app.clone();
     tauri::async_runtime::spawn_blocking(move || connect_experimental_blocking(app, id, pasted))
         .await
-        .map_err(|e| IpcError::with_detail(moth_core::ipc_error::ErrorCode::Internal, moth_core::i18n::tr(lang, "The connection did not finish."), e.to_string()))?
+        .map_err(|e| IpcError::with_detail(moth_core::ipc_error::ErrorCode::Internal, moth_core::i18n::tr(crate::steam_login_window::app_lang(&handle), "The connection did not finish."), e.to_string()))?
 }
 
 fn connect_experimental_blocking(app: AppHandle, id: String, pasted: String) -> IpcResult<ExperimentalChange> {
@@ -1073,16 +1073,16 @@ fn connect_experimental_blocking(app: AppHandle, id: String, pasted: String) -> 
     let _one_at_a_time = RUNNING.lock().unwrap_or_else(|e| e.into_inner());
     let mut conn = state.open()?;
     require_on(&conn, c)?;
-    let games = crate::connectors::of(c).connect(&mut conn, &state, &wiping, &app, &pasted).map_err(|e| moth_core::i18n::tr(repo::language(&conn), &e))?;
+    let games = crate::connectors::of(c).connect(&mut conn, &state, &wiping, &app, &pasted)?;
     Ok(ExperimentalChange { view: view(&conn)?, toast: Some(unofficial::connected_toast(repo::language(&conn), c, games)) })
 }
 
 #[tauri::command]
 pub async fn sync_experimental(app: AppHandle, id: String) -> IpcResult<ExperimentalChange> {
-    let lang = crate::steam_login_window::app_lang(&app);
+    let handle = app.clone();
     tauri::async_runtime::spawn_blocking(move || sync_experimental_blocking(app, id))
         .await
-        .map_err(|e| IpcError::with_detail(moth_core::ipc_error::ErrorCode::Internal, moth_core::i18n::tr(lang, "The refresh did not finish."), e.to_string()))?
+        .map_err(|e| IpcError::with_detail(moth_core::ipc_error::ErrorCode::Internal, moth_core::i18n::tr(crate::steam_login_window::app_lang(&handle), "The refresh did not finish."), e.to_string()))?
 }
 
 fn sync_experimental_blocking(app: AppHandle, id: String) -> IpcResult<ExperimentalChange> {
@@ -1107,7 +1107,7 @@ fn sync_experimental_blocking(app: AppHandle, id: String) -> IpcResult<Experimen
 /// first, so that sync can't write the token back or record on the disconnected row.
 #[tauri::command]
 pub async fn disconnect_experimental(app: AppHandle, id: String) -> IpcResult<ExperimentalChange> {
-    let lang = crate::steam_login_window::app_lang(&app);
+    let handle = app.clone();
     tauri::async_runtime::spawn_blocking(move || {
         let state = app.state::<AppState>();
         let c = connector(&id)?;
@@ -1116,7 +1116,7 @@ pub async fn disconnect_experimental(app: AppHandle, id: String) -> IpcResult<Ex
         Ok(ExperimentalChange { view: view(&conn)?, toast: Some(unofficial::disconnect_toast(repo::language(&conn), c)) })
     })
     .await
-    .map_err(|e| IpcError::with_detail(moth_core::ipc_error::ErrorCode::Internal, moth_core::i18n::tr(lang, "The disconnect did not finish."), e.to_string()))?
+    .map_err(|e| IpcError::with_detail(moth_core::ipc_error::ErrorCode::Internal, moth_core::i18n::tr(crate::steam_login_window::app_lang(&handle), "The disconnect did not finish."), e.to_string()))?
 }
 
 fn disconnect(conn: &Connection, data_dir: &Path, c: Connector) -> Result<(), String> {

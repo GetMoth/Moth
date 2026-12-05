@@ -488,7 +488,7 @@ pub fn delete_everything(confirm: &str, data_dir: &Path, repo_root: &Path, stop_
 /// stop and copies the database.
 #[tauri::command]
 pub async fn delete_all_data(app: AppHandle, confirm: String) -> IpcResult<DeleteResult> {
-    let lang = crate::steam_login_window::app_lang(&app);
+    let handle = app.clone();
     tauri::async_runtime::spawn_blocking(move || {
         let _run = crate::wiping::start_delete_run()?;
         let state = app.state::<AppState>();
@@ -556,7 +556,7 @@ pub async fn delete_all_data(app: AppHandle, confirm: String) -> IpcResult<Delet
         result
     })
     .await
-    .map_err(|e| IpcError::with_detail(ErrorCode::Internal, moth_core::i18n::tr(lang, "The delete did not finish."), e.to_string()))?
+    .map_err(|e| IpcError::with_detail(ErrorCode::Internal, moth_core::i18n::tr(crate::steam_login_window::app_lang(&handle), "The delete did not finish."), e.to_string()))?
 }
 
 /// Restarts Moth so onboarding begins on the empty data.

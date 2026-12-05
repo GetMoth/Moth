@@ -76,7 +76,11 @@ fn dialog_filter(lang: Lang, kind: ImportKind) -> (String, &'static [&'static st
 #[tauri::command]
 pub async fn import_file(app: AppHandle, kind: ImportKind, pick: Option<bool>) -> IpcResult<ImportOutcome> {
     let lang = crate::steam_login_window::app_lang(&app);
-    import_file_in(app, kind, pick).await.map_err(|e| crate::ipc::IpcError { message: super::picked::localized(lang, &e.message), ..e })
+    let outcome = import_file_in(app.clone(), kind, pick).await.map_err(|e| crate::ipc::IpcError { message: super::picked::localized(lang, &e.message), ..e })?;
+    if outcome.imported && kind == ImportKind::MothJson {
+        crate::settings::refresh_tray(&app);
+    }
+    Ok(outcome)
 }
 
 async fn import_file_in(app: AppHandle, kind: ImportKind, pick: Option<bool>) -> IpcResult<ImportOutcome> {

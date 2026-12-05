@@ -43,7 +43,7 @@ fn waiting_for_store(lang: moth_core::i18n::Lang, sessions: &[&BackupSession]) -
         .map(|(store, (n, games))| {
             let sessions = moth_core::i18n::tr_plural(lang, n as i64, "1 session", "{} sessions");
             let games = moth_core::i18n::tr_plural(lang, games.len() as i64, "1 game", "{} games");
-            moth_core::i18n::tr_with(lang, "{} for {} are waiting for {}: they show once {} has been refreshed.", &[&sessions, &games, store, store])
+            moth_core::i18n::tr_with(lang, "Waiting for {}: {} for {}. They show once {} has been refreshed.", &[store, &sessions, &games, store])
         })
         .collect()
 }
