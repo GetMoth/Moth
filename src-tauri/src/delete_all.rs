@@ -155,7 +155,7 @@ fn is_moth_entry(name: &str, is_dir: bool) -> bool {
     // `prefixes`: Windows games' Proton files (Phase 14c), where those games keep their saves.
     // `theme_packs`: imported paid theme packs (`theme_packs.rs`), still sealed.
     const DIRS: [&str; 7] = ["art", "backups", "events", "logs", "prefixes", "theme_packs", "updates"];
-    const FILES: [&str; 55] = [
+    const FILES: [&str; 52] = [
         "update_state.json",
         "stores_unreadable.json",
         "licence_state.json",
@@ -208,16 +208,13 @@ fn is_moth_entry(name: &str, is_dir: bool) -> bool {
         "dlc_releases.json",
         "connector_art.json",
         "lutris_genres.json",
-        "itad_last_check.json",
-        "itad_last_check.txt",
-        "prices_shops.json",
     ];
     const PREFIXES: [&str; 5] = ["moth.sqlite3", "removed-features-export-", "prefs.json.", "settings.json.", "pending_matches.json."];
     const SUFFIXES: [&str; 6] = [".log", ".jsonl", ".bak", ".tmp", ".part", ".sealed"];
     if is_dir {
         return DIRS.contains(&name);
     }
-    FILES.contains(&name) || PREFIXES.iter().any(|p| name.starts_with(p)) || SUFFIXES.iter().any(|s| name.ends_with(s)) || name.starts_with("pre-")
+    FILES.contains(&name) || crate::itad_commands::FILES.contains(&name) || PREFIXES.iter().any(|p| name.starts_with(p)) || SUFFIXES.iter().any(|s| name.ends_with(s)) || name.starts_with("pre-")
 }
 
 fn remove_one(path: &Path) -> std::io::Result<()> {

@@ -3408,7 +3408,7 @@ preview that shows it on this device only. It does sync to paired devices, throu
   from `avatar::url`.
 - **Delete.** `delete_all::is_moth_entry` lists `avatar.png` (the `.part` suffix rule covers a
   leftover temp file), so Delete all data removes it. The Deals files (`itad_last_check.json`, the old
-  `itad_last_check.txt`, `prices_shops.json`, `itad_commands::FILES`) are listed the same way, and a test keeps the two lists together.
+  `itad_last_check.txt`, `prices_shops.json`, `itad_commands::FILES`) are Moth's too: `is_moth_entry` reads that list, so a new Deals file is added in one place.
 
 ## Focus backends (`focus.rs`, P16-lite A39)
 
