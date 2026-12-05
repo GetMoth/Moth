@@ -324,7 +324,7 @@ fn open_existing(app: &AppHandle, wanted: LoginProvider) -> Result<bool, String>
     for provider in PROVIDERS {
         if let Some(window) = app.get_webview_window(&label(provider)) {
             if provider != wanted {
-                return Err(format!("Finish or cancel the {} sign-in first.", provider.name()));
+                return Err(moth_core::i18n::tr_with(crate::steam_login_window::app_lang(app), "Finish or cancel the {} sign-in first.", &[provider.name()]));
             }
             let _ = window.set_focus();
             return Ok(true);

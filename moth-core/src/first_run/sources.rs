@@ -369,9 +369,10 @@ pub fn stores_screen(lang: Lang, input: &SourcesIn) -> StoresScreen {
 }
 
 fn folder_card(lang: Lang, f: &FolderIn) -> FolderSuggestion {
+    let named = !f.provider.is_empty();
     FolderSuggestion {
-        provider: f.provider.clone(),
-        title: tr_with(lang, "Moth found a {} folder. Use it to sync your devices?", &[&f.provider]),
+        provider: if named { f.provider.clone() } else { tr(lang, "A shared folder") },
+        title: if named { tr_with(lang, "Moth found a {} folder. Use it to sync your devices?", &[&f.provider]) } else { tr(lang, "Moth found a shared folder. Use it to sync your devices?") },
         sub: tr_with(lang, "Moth will keep an encrypted copy in {}", &[&f.path]),
         accept: tr(lang, "Use it"),
         decline: tr(lang, "Not now"),

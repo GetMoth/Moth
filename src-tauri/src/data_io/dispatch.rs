@@ -57,15 +57,16 @@ fn read_picked(app: &AppHandle, kind: ImportKind, picked: &FilePath) -> Result<S
     }
 }
 
-fn dialog_filter(kind: ImportKind) -> (&'static str, &'static [&'static str]) {
+fn dialog_filter(lang: Lang, kind: ImportKind) -> (String, &'static [&'static str]) {
+    use moth_core::i18n::tr;
     match kind {
-        ImportKind::Csv => ("Spreadsheet (CSV)", &["csv", "txt"]),
-        ImportKind::MothJson => ("Moth backup (JSON)", &["json"]),
-        ImportKind::Playnite => ("Playnite export (JSON)", &["json"]),
-        ImportKind::Rawg => ("RAWG library (JSON or CSV)", &["json", "csv", "txt"]),
-        ImportKind::InfiniteBacklog => ("Infinite Backlog collection (CSV)", &["csv", "txt"]),
-        ImportKind::Bottles => ("Bottles library (library.yml)", &["yml", "yaml"]),
-        ImportKind::Faugus => ("Faugus Launcher games (games.json)", &["json"]),
+        ImportKind::Csv => (tr(lang, "Spreadsheet (CSV)"), &["csv", "txt"]),
+        ImportKind::MothJson => (tr(lang, "Moth backup (JSON)"), &["json"]),
+        ImportKind::Playnite => (tr(lang, "Playnite export (JSON)"), &["json"]),
+        ImportKind::Rawg => (tr(lang, "RAWG library (JSON or CSV)"), &["json", "csv", "txt"]),
+        ImportKind::InfiniteBacklog => (tr(lang, "Infinite Backlog collection (CSV)"), &["csv", "txt"]),
+        ImportKind::Bottles => (tr(lang, "Bottles library (library.yml)"), &["yml", "yaml"]),
+        ImportKind::Faugus => (tr(lang, "Faugus Launcher games (games.json)"), &["json"]),
     }
 }
 
@@ -84,9 +85,9 @@ async fn import_file_in(app: AppHandle, kind: ImportKind, pick: Option<bool>) ->
     let (file_name, source, picked) = match found {
         Some((label, source)) => (label, source, None),
         None => {
-            let (name, extensions) = dialog_filter(kind);
+            let (name, extensions) = dialog_filter(crate::steam_login_window::app_lang(&app), kind);
             let dialog_app = app.clone();
-            let picked = tauri::async_runtime::spawn_blocking(move || dialog_app.dialog().file().add_filter(name, extensions).blocking_pick_file()).await.map_err(|e| e.to_string())?;
+            let picked = tauri::async_runtime::spawn_blocking(move || dialog_app.dialog().file().add_filter(&name, extensions).blocking_pick_file()).await.map_err(|e| e.to_string())?;
             let Some(picked) = picked else {
                 return Ok(ImportOutcome { imported: false, report: None, toast: None, undo: None });
             };

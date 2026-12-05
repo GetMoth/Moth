@@ -127,12 +127,12 @@ fn cloud_login(data_dir: &Path) -> Result<bool, String> {
 
 /// Which `owned_games` bucket the Steam/GOG/Epic step writes to, `None` to skip it. Only a Steam-only sync
 /// truly needs a SteamID; GOG and Epic sync under their own bucket until one is linked.
-const NOTHING_CONNECTED: &str = "Nothing is connected yet. Connect a store in Settings first.";
+const NOTHING_CONNECTED: &str = moth_core::i18n::i18n_key("Nothing is connected yet. Connect a store in Settings first.");
 
 fn library_account(steam_id: Option<&str>, scope: Option<Store>, cloud_login: bool, key_store: bool) -> Result<Option<String>, String> {
     match (steam_id, scope) {
         (Some(id), _) => Ok(Some(id.to_string())),
-        (None, Some(Store::Steam)) => Err("Steam isn't connected yet.".to_string()),
+        (None, Some(Store::Steam)) => Err(moth_core::i18n::i18n_key("Steam isn't connected yet.").to_string()),
         (None, Some(Store::Gog | Store::Epic)) => Ok(Some(repo::CLOUD_BUCKET.to_string())),
         (None, None) if cloud_login => Ok(Some(repo::CLOUD_BUCKET.to_string())),
         (None, None) if key_store => Ok(None),
@@ -234,7 +234,7 @@ impl Run<'_> {
             None => linked.is_some(),
         };
         if moved {
-            return Err("The Steam account changed during the sync; run it again.".to_string());
+            return Err(moth_core::i18n::i18n_key("The Steam account changed during the refresh; refresh again.").to_string());
         }
         Ok(())
     }
@@ -522,7 +522,7 @@ impl Run<'_> {
 }
 
 fn wipe_message(gate: &Gate) -> String {
-    gate.wiping_flag().check().err().unwrap_or_else(|| "Moth is deleting its data, so this was stopped.".to_string())
+    gate.wiping_flag().check().err().unwrap_or_else(|| moth_core::background::Refusal::Wiping.message().to_string())
 }
 
 fn fail_lines(failures: &[(Store, String)]) -> Vec<String> {
@@ -544,7 +544,7 @@ fn open_run<'a>(env: &'a SyncEnv<'a>, scope: Option<Store>, emit: &'a dyn Fn(Syn
     }
     if scope == Some(Store::Steam) && ((config.key.is_none() && config.public_id.is_none() && !config.signed_in) || config.steam_id.is_none()) {
         crate::secrets::present(&crate::steam_setup::key_path(env.data_dir)).map_err(|e| e.to_string())?;
-        return Err("Steam isn't connected yet.".to_string());
+        return Err(moth_core::i18n::i18n_key("Steam isn't connected yet.").to_string());
     }
     if let Some(store @ (Store::Gog | Store::Epic)) = scope {
         if repo::connector_off(&conn, store.id()) {
@@ -552,7 +552,7 @@ fn open_run<'a>(env: &'a SyncEnv<'a>, scope: Option<Store>, emit: &'a dyn Fn(Syn
         }
         let file = if store == Store::Gog { "gog_auth.json" } else { "epic_auth.json" };
         if config.steam_id.is_none() && !crate::secrets::present(&env.data_dir.join(file)).map_err(|e| e.to_string())? {
-            return Err(format!("{} isn't connected yet.", store.name()));
+            return Err(moth_core::i18n::tr_with(repo::language(&conn), "{} isn't connected yet.", &[store.name()]));
         }
     }
     if let Some(store @ (Store::Steam | Store::Itch | Store::Xbox)) = scope {
@@ -563,7 +563,7 @@ fn open_run<'a>(env: &'a SyncEnv<'a>, scope: Option<Store>, emit: &'a dyn Fn(Syn
     if let Some(store @ (Store::Itch | Store::Xbox)) = scope {
         if connected_key_stores(env.data_dir, scope).is_empty() {
             crate::secrets::present(&crate::key_connector::auth_path(env.data_dir, store)).map_err(|e| e.to_string())?;
-            return Err(format!("{} isn't connected yet.", store.name()));
+            return Err(moth_core::i18n::tr_with(repo::language(&conn), "{} isn't connected yet.", &[store.name()]));
         }
     }
     let steam_off = repo::connector_off(&conn, "steam");
@@ -684,7 +684,7 @@ async fn start(app: tauri::AppHandle, state: &AppState, control: &SyncControl, w
     let work = match tasks.as_ref().map(|t| t.enter("library_sync")).transpose() {
         Ok(work) => work,
         Err(moth_core::background::Refusal::Wiping) => return Err(wiping.check().err().unwrap_or_default()),
-        Err(_) => return Err("Moth is restoring or closing, so this sync was not started.".to_string()),
+        Err(_) => return Err(moth_core::i18n::i18n_key("Moth is restoring or closing, so this refresh was not started.").to_string()),
     };
     let (repo_root, data_dir, gate, emitter) = (state.repo_root.clone(), state.data_dir.clone(), control.gate(wiping).with_background(tasks), app.clone());
     let result = tauri::async_runtime::spawn_blocking(move || {

@@ -423,8 +423,8 @@ pub fn feature_url(health: &HealthSnapshot) -> String {
 // Toasts
 // ---------------------------------------------------------------------------------------------
 
-pub fn saved_toast(path: &str) -> String {
-    format!("Report saved to {path}.")
+pub fn saved_toast(lang: crate::i18n::Lang, path: &str) -> String {
+    crate::i18n::tr_with(lang, "Report saved to {}.", &[path])
 }
 
 #[cfg(test)]

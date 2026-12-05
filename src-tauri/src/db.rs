@@ -61,7 +61,7 @@ fn note_newer(path: &Path) {
         log::error!("open: {} was made by a newer Moth (schema version above {}); opened read-only", path.display(), crate::schema::VERSION);
         crate::problems::record(
             moth_core::problem_report::ProblemKind::Sync,
-            "This data was made by a newer Moth, so this older version only reads it. Update Moth to change anything.",
+            moth_core::i18n::i18n_key("This data was made by a newer Moth, so this older version only reads it. Update Moth to change anything."),
             None,
         );
     }

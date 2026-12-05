@@ -94,7 +94,7 @@ pub fn candidates(w: &World, appid: &str, query: &str) -> Result<SameGameCandida
             Some(CandidateGame { appid: g.primary.clone(), name: primary.name.clone(), stores })
         })
         .collect();
-    Ok(same_game::candidates(&name, query, &games))
+    Ok(same_game::candidates(w.lang(), &name, query, &games))
 }
 
 pub fn link_plan(w: &World, appid: &str, other: &str, links: &std::collections::HashMap<String, String>) -> Result<Vec<IdentityRow>, String> {

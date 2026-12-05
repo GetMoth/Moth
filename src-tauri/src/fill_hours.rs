@@ -3,6 +3,7 @@
 //! keeps the "don't ask again" answers in `fill_hours_dismissed`. See src-tauri/README.md
 //! "Finished with no hours".
 
+use moth_core::i18n::{tr, tr_with};
 use crate::ipc::IpcResult;
 use std::collections::HashSet;
 
@@ -68,19 +69,20 @@ pub fn view(conn: &Connection, w: &World, only: Option<&str>) -> Result<FillHour
         let primary = w.members(appid).into_iter().next().unwrap_or_default();
         games.retain(|g| g.appid == primary);
     }
-    Ok(zero_hour_finished(&games, &dismissed_groups(w, &load_dismissed(conn)?)))
+    Ok(zero_hour_finished(crate::repo::language(conn), &games, &dismissed_groups(w, &load_dismissed(conn)?)))
 }
 
 /// Writes `hours` as the game's hours from before Moth and marks its finish as one from before Moth.
 pub fn fill(w: &World, prefs: &mut Prefs, appid: &str, hours: f64) -> Result<String, String> {
-    let hours = valid_hours(hours)?;
+    let lang = w.lang();
+    let hours = valid_hours(hours).map_err(|_| tr_with(lang, "Hours must be more than 0 and at most {}.", &[&(moth_core::fill_hours::MAX_HOURS as i64).to_string()]))?;
     let members = w.members(appid);
-    let game = candidates(w).into_iter().find(|g| Some(&g.appid) == members.first()).ok_or_else(|| format!("Moth can't find that game any more ({appid})"))?;
+    let game = candidates(w).into_iter().find(|g| Some(&g.appid) == members.first()).ok_or_else(|| tr(lang, "Moth can't find that game any more."))?;
     if !members.iter().any(|m| prefs.completed.contains_key(m)) {
-        return Err(format!("{} isn't marked finished any more", game.name));
+        return Err(tr_with(lang, "{} isn't marked finished any more.", &[&game.name]));
     }
     if game.lifetime_hours > 0.0 {
-        return Err(format!("{} already has hours, so there is nothing to fill in. Change them on its card.", game.name));
+        return Err(tr_with(lang, "{} already has hours, so there is nothing to fill in. Change them on its card.", &[&game.name]));
     }
     let hidden = members.first().and_then(|m| prefs.hour_fixes.get(m)).copied().unwrap_or(0.0).min(0.0).abs();
     library_ops::fix_hours(prefs, &members, &HoursFix::Total { hours }, hidden, 0.0, 0.0)?;
@@ -114,11 +116,12 @@ const NOTHING: &str = "nothing was written";
 
 /// Applies each good entry and returns the toast; the others come back as refusals, untouched.
 pub fn fill_batch(w: &World, prefs: &mut Prefs, entries: &[FillHoursEntry]) -> Result<(String, Vec<FillHoursRefusal>), String> {
+    let lang = w.lang();
     if entries.is_empty() {
-        return Err("There are no hours to save.".into());
+        return Err(tr(lang, "There are no hours to save."));
     }
     if entries.len() > MAX_BATCH {
-        return Err(format!("Too many games at once (at most {MAX_BATCH})."));
+        return Err(tr_with(lang, "Too many games at once (at most {}).", &[&MAX_BATCH.to_string()]));
     }
     let mut refused = vec![];
     let mut done: Vec<String> = vec![];
@@ -126,7 +129,7 @@ pub fn fill_batch(w: &World, prefs: &mut Prefs, entries: &[FillHoursEntry]) -> R
     for e in entries {
         let primary = w.members(&e.appid).into_iter().next().unwrap_or_else(|| e.appid.clone());
         if done.contains(&primary) {
-            refused.push(FillHoursRefusal { appid: e.appid.clone(), message: "That game is listed twice.".into() });
+            refused.push(FillHoursRefusal { appid: e.appid.clone(), message: tr(lang, "That game is listed twice.") });
             continue;
         }
         match fill(w, prefs, &e.appid, e.hours) {

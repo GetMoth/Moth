@@ -403,27 +403,32 @@ fn stamp() -> String {
 const QUIET_WITHIN: std::time::Duration = std::time::Duration::from_secs(30);
 
 /// What the page reads when the wipe failed after the backup: a written sentence naming the backup folder, with the raw error kept as the detail.
-fn partly_failed(backup_dir: &Path, saves_note: &str, raw: &str) -> IpcError {
-    IpcError::with_detail(ErrorCode::Internal, format!("Part of your data could not be removed. Your backup is safe in {}.{saves_note} Restart Moth, then delete again.", backup_dir.display()), raw)
+fn partly_failed(lang: moth_core::i18n::Lang, backup_dir: &Path, saves: Option<&Path>, raw: &str) -> IpcError {
+    let backup = backup_dir.display().to_string();
+    let message = match saves {
+        Some(saves) => moth_core::i18n::tr_with(lang, "Part of your data could not be removed. Your backup is safe in {}. Your game saves were moved to {}. Restart Moth, then delete again.", &[&backup, &saves.display().to_string()]),
+        None => moth_core::i18n::tr_with(lang, "Part of your data could not be removed. Your backup is safe in {}. Restart Moth, then delete again.", &[&backup]),
+    };
+    IpcError::with_detail(ErrorCode::Internal, message, raw)
 }
 
 /// What the page reads when the safety backup failed: nothing was deleted, and the raw error stays in the detail.
-fn backup_failed(raw: &str) -> IpcError {
-    IpcError::with_detail(ErrorCode::Internal, "Nothing was deleted. The safety backup failed, so Moth stopped. Try again, or free some disk space first.", raw)
+fn backup_failed(lang: moth_core::i18n::Lang, raw: &str) -> IpcError {
+    IpcError::with_detail(ErrorCode::Internal, moth_core::i18n::tr(lang, "Nothing was deleted. The safety backup failed, so Moth stopped. Try again, or free some disk space first."), raw)
 }
 
 /// The checks, then `stop_background` (which must have stopped and joined every writer before it
 /// returns, or answer why it could not, in which case nothing has been changed), then the backup, then the wipe. `resume` runs when the backup fails and nothing was
 /// deleted. Pure of Tauri so tests can run it on a temp tree.
 pub fn delete_everything(confirm: &str, data_dir: &Path, repo_root: &Path, stop_background: impl FnOnce() -> Result<(), String>, resume: impl FnOnce()) -> Result<DeleteResult, IpcError> {
+    let lang = open_for_backup(&data_dir.join("moth.sqlite3")).map(|c| crate::repo::language(&c)).unwrap_or_default();
     if !delete_confirmed(confirm) {
-        return Err("Type DELETE to confirm.".into());
+        return Err(IpcError::localized(lang, "Type DELETE to confirm."));
     }
     let config = paths::config_path(repo_root);
     let stamp = stamp();
-    let backup_dir = paths::safety_backup_dir(data_dir, &stamp).ok_or("Moth could not find a safe place for the backup.")?;
+    let backup_dir = paths::safety_backup_dir(data_dir, &stamp).ok_or_else(|| IpcError::localized(lang, "Moth could not find a safe place for the backup."))?;
     check_roots(data_dir, &config, &backup_dir).map_err(|e| e.to_string())?;
-    let lang = open_for_backup(&data_dir.join("moth.sqlite3")).map(|c| crate::repo::language(&c)).unwrap_or_default();
     stop_background()?;
     let _no_sync_pass = crate::device_sync::block_passes();
     let saved = open_for_backup(&data_dir.join("moth.sqlite3"))
@@ -431,20 +436,20 @@ pub fn delete_everything(confirm: &str, data_dir: &Path, repo_root: &Path, stop_
         .and_then(|conn| write_safety_backup(&conn, &backup_dir, &chrono::Local::now().to_rfc3339()))
         .map_err(|e| {
             resume();
-            backup_failed(&format!("{e:#}"))
+            backup_failed(lang, &format!("{e:#}"))
         })?;
     let _destructive = crate::wiping::enter_destructive();
     crate::db::refuse_opens(&data_dir.join("moth.sqlite3"));
-    let dest = paths::kept_prefixes_dir(data_dir, &stamp).ok_or("Moth could not find a safe place for the game saves.")?;
+    let dest = paths::kept_prefixes_dir(data_dir, &stamp).ok_or_else(|| IpcError::localized(lang, "Moth could not find a safe place for the game saves."))?;
     let keychain_id = crate::secrets::held_id(data_dir);
     let kept = keep_prefixes(data_dir, &dest);
     let mut keep = vec![crate::secrets::ID_FILE];
     if matches!(kept, PrefixesKept::Left(_)) {
         keep.push("prefixes");
     }
-    let saves_note = match &kept {
-        PrefixesKept::Moved(p) => format!(" Your game saves were moved to {}.", p.display()),
-        _ => String::new(),
+    let saves_moved = match &kept {
+        PrefixesKept::Moved(p) => Some(p.clone()),
+        _ => None,
     };
     let keychain_left = crate::secrets::remove_all(data_dir, keychain_id);
     let wiped = wipe_keeping(data_dir, &config, &backup_dir, &keep);
@@ -455,7 +460,7 @@ pub fn delete_everything(confirm: &str, data_dir: &Path, repo_root: &Path, stop_
         }
         Ok(w)
     });
-    let wiped = wiped.map_err(|e| partly_failed(&saved.dir, &saves_note, &format!("{e:#}")))?;
+    let wiped = wiped.map_err(|e| partly_failed(lang, &saved.dir, saves_moved.as_deref(), &format!("{e:#}")))?;
     let saves = match &kept {
         PrefixesKept::Nothing => SavesKept::Nothing,
         PrefixesKept::Moved(p) => SavesKept::Moved(p.display().to_string()),
@@ -483,6 +488,7 @@ pub fn delete_everything(confirm: &str, data_dir: &Path, repo_root: &Path, stop_
 /// stop and copies the database.
 #[tauri::command]
 pub async fn delete_all_data(app: AppHandle, confirm: String) -> IpcResult<DeleteResult> {
+    let lang = crate::steam_login_window::app_lang(&app);
     tauri::async_runtime::spawn_blocking(move || {
         let _run = crate::wiping::start_delete_run()?;
         let state = app.state::<AppState>();
@@ -504,7 +510,8 @@ pub async fn delete_all_data(app: AppHandle, confirm: String) -> IpcResult<Delet
                         Err(crate::tasks::Stuck(names)) => {
                             wiping.end();
                             crate::covers::spawn_fill(app.clone());
-                            return Err(moth_core::background::still_busy_message(&names, "the delete"));
+                            log::info!("delete all: still finishing {}", moth_core::diag_log::value(&names.join(",")));
+                            return Err(moth_core::background::still_busy_message(false));
                         }
                     }
                 } else {
@@ -549,7 +556,7 @@ pub async fn delete_all_data(app: AppHandle, confirm: String) -> IpcResult<Delet
         result
     })
     .await
-    .map_err(|e| format!("The delete did not finish: {e}"))?
+    .map_err(|e| IpcError::with_detail(ErrorCode::Internal, moth_core::i18n::tr(lang, "The delete did not finish."), e.to_string()))?
 }
 
 /// Restarts Moth so onboarding begins on the empty data.
@@ -581,7 +588,7 @@ mod tests {
 
     #[test]
     fn a_wipe_that_fails_after_the_backup_tells_the_page_where_the_backup_is_and_to_restart() {
-        let e = partly_failed(Path::new("/home/a/moth-backup-1"), "", "permission denied (os error 13)");
+        let e = partly_failed(moth_core::i18n::Lang::English, Path::new("/home/a/moth-backup-1"), None, "permission denied (os error 13)");
         assert_eq!(e.message, "Part of your data could not be removed. Your backup is safe in /home/a/moth-backup-1. Restart Moth, then delete again.");
         assert_eq!(e.detail.as_deref(), Some("permission denied (os error 13)"));
         let json = serde_json::to_string(&e).unwrap();

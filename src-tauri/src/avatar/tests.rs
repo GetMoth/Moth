@@ -199,7 +199,7 @@ fn a_failed_view_after_removing_the_picture_puts_it_back_and_leaves_no_undo_toke
     let undo = UndoStore::default();
     let before = current(&dir);
     remove(&dir);
-    let err = changed_with(&dir, &undo, before, "Profile picture removed.", false, || Err("settings unavailable".to_string())).unwrap_err();
+    let err = changed_with(moth_core::i18n::Lang::English, &dir, &undo, before, "Profile picture removed.", false, || Err("settings unavailable".to_string())).unwrap_err();
     assert_eq!(err, "settings unavailable");
     assert_eq!(current(&dir), Some(old), "the picture is back");
     assert_eq!(undo.held(), 0, "a failed change leaves no undo entry");

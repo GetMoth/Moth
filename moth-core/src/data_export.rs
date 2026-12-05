@@ -25,8 +25,8 @@ impl ExportKind {
 
     pub fn filter_name(self) -> &'static str {
         match self {
-            ExportKind::Backup => "Moth backup (JSON)",
-            ExportKind::Sessions | ExportKind::Library => "Spreadsheet (CSV)",
+            ExportKind::Backup => crate::i18n::i18n_key("Moth backup (JSON)"),
+            ExportKind::Sessions | ExportKind::Library => crate::i18n::i18n_key("Spreadsheet (CSV)"),
         }
     }
 

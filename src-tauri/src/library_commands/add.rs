@@ -26,7 +26,7 @@ pub(super) fn adopt_wishlist(state: &AppState, undo: &UndoStore, appid: &str) ->
 fn add_by_name(state: &AppState, undo: &UndoStore, name: &str, to: AddTo) -> Change {
     let (mut conn, w) = load(state)?;
     if w.cards.iter().any(|c| c.ownership != "wishlist" && c.name.to_lowercase() == name.to_lowercase()) {
-        return Err(format!("{name} is already in your Library"));
+        return Err(moth_core::i18n::tr_with(w.lang(), "{} is already in your Library.", &[name]));
     }
     let local_before = repo::load_local_games(&conn).map_err(err)?;
     let before = w.prefs.clone();

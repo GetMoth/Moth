@@ -546,7 +546,7 @@ pub fn effective(kind: Kind, reason: &str, choice: Option<Choice>) -> Effective 
     match choice {
         Some(Choice::Game) => Effective { kind: Kind::Game, reason: String::new(), hidden: false, by_user: true },
         Some(Choice::NotGame) if kind.hidden_by_default() => Effective { kind, reason: reason.to_string(), hidden: true, by_user: true },
-        Some(Choice::NotGame) => Effective { kind: Kind::OtherNongame, reason: "Marked by you".to_string(), hidden: true, by_user: true },
+        Some(Choice::NotGame) => Effective { kind: Kind::OtherNongame, reason: crate::i18n::i18n_key("Marked by you").to_string(), hidden: true, by_user: true },
         None => Effective { kind, reason: if kind == Kind::Game { String::new() } else { reason.to_string() }, hidden: kind.hidden_by_default(), by_user: false },
     }
 }

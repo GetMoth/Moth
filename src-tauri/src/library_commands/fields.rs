@@ -15,7 +15,8 @@ pub fn library_set_status_now(state: State<AppState>, undo: State<UndoStore>, wi
         let members = w.members(&appid);
         let played: f64 = members.iter().filter_map(|m| w.card(m)).map(|c| c.played_hours).sum();
         if !status_allowed(status, played) {
-            return Err(format!("{} doesn't fit a game with {} play", status.label(), if played > 0.0 { "this much" } else { "no" }));
+            let label = moth_core::i18n::tr(w.lang(), status.label());
+            return Err(if played > 0.0 { moth_core::i18n::tr_with(w.lang(), "{} doesn't fit a game with this much play.", &[&label]) } else { moth_core::i18n::tr_with(w.lang(), "{} doesn't fit a game with no play.", &[&label]) });
         }
         if before_moth == Some(true) && status != Status::Finished {
             return Err("only a finished game can be finished before Moth".into());

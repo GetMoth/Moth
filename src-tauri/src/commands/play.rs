@@ -57,14 +57,14 @@ pub(crate) fn start_play(app: &tauri::AppHandle, conn: &Connection, data_dir: &s
     }
     let status = views::live_status(conn, data_dir).map_err(|e| e.to_string())?;
     let name = repo::game_name(conn, appid).map_err(|e| e.to_string())?;
-    let message = moth_core::play_text::message(false, false, timer, &name);
+    let message = moth_core::play_text::message(repo::language(conn), false, false, timer, &name);
     Ok(crate::tonight::PlayResult { launched: false, started: false, timer, confirm: None, problem: None, umu: None, message, status })
 }
 
 pub(super) fn result_of(conn: &Connection, data_dir: &std::path::Path, appid: &str, r: PlayParts) -> Result<crate::tonight::PlayResult, String> {
     let status = views::live_status(conn, data_dir).map_err(|e| e.to_string())?;
     let name = repo::game_name(conn, appid).map_err(|e| e.to_string())?;
-    let message = moth_core::play_text::message(r.launched, r.started, r.timer, &name);
+    let message = moth_core::play_text::message(repo::language(conn), r.launched, r.started, r.timer, &name);
     Ok(crate::tonight::PlayResult { launched: r.launched, started: r.started, timer: r.timer, confirm: r.confirm, problem: r.problem, umu: r.umu, message, status })
 }
 
@@ -174,7 +174,10 @@ pub(super) fn play_on_phone(app: &tauri::AppHandle, state: &State<AppState>, con
             let recorded = stopped.and_then(|()| if timer { start_timer(Some(app), state, conn, appid.clone()) } else { Ok(()) });
             PlayParts { launched: true, started: true, timer, problem: recording_note(repo::language(conn), recorded), ..Default::default() }
         }
-        Err(e) => PlayParts { problem: Some(format!("Could not open the app: {e}")), ..Default::default() },
+        Err(e) => {
+            log::warn!("play: could not open the app reason={}", moth_core::diag_log::value(&e.to_string()));
+            PlayParts { problem: Some(moth_core::i18n::tr(repo::language(conn), "Moth could not open the app.")), ..Default::default() }
+        }
     };
     result_of(conn, &state.data_dir, &appid, parts)
 }

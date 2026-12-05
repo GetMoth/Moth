@@ -268,9 +268,9 @@ pub fn release_status(lang: Lang, raw_date: Option<&str>, coming_soon: bool, tod
     let raw = raw_date.map(str::trim).filter(|s| !s.is_empty());
     let Some(raw) = raw else {
         if coming_soon {
-            return ReleaseStatus { label: "Coming soon".to_string(), category: "upcoming".to_string(), days_until: None };
+            return ReleaseStatus { label: tr(lang, "Coming soon"), category: "upcoming".to_string(), days_until: None };
         }
-        return ReleaseStatus { label: "Release date unknown".to_string(), category: "unknown".to_string(), days_until: None };
+        return ReleaseStatus { label: tr(lang, "Release date unknown"), category: "unknown".to_string(), days_until: None };
     };
     let Some(date) = parse_steam_release_date(raw) else {
         // Real Steam text that isn't a plain calendar date (e.g. "Q1 2027", "To be announced") -- shown as-is, not discarded, but the category comes from coming_soon rather than being assumed "upcoming" (that mislabels an already-released game's odd text).
@@ -279,10 +279,10 @@ pub fn release_status(lang: Lang, raw_date: Option<&str>, coming_soon: bool, tod
     };
     let days = (date - today).num_days();
     if days <= 0 {
-        return ReleaseStatus { label: "Out now".to_string(), category: "out_now".to_string(), days_until: Some(days) };
+        return ReleaseStatus { label: tr(lang, "Out now"), category: "out_now".to_string(), days_until: Some(days) };
     }
     if days == 1 {
-        return ReleaseStatus { label: "Out tomorrow".to_string(), category: "soon".to_string(), days_until: Some(days) };
+        return ReleaseStatus { label: tr(lang, "Out tomorrow"), category: "soon".to_string(), days_until: Some(days) };
     }
     if days <= RELEASE_SOON_DAYS {
         let weekday = tr(lang, &date.format("%A").to_string());
@@ -291,14 +291,15 @@ pub fn release_status(lang: Lang, raw_date: Option<&str>, coming_soon: bool, tod
     if days <= 60 {
         // MOTH_V2_SPEC.md Phase 8 review: weeks==1 is unreachable here (days is already >7, so ceil(days/7) is at least 2) -- no singular branch to keep dead code out.
         let weeks = (days as f64 / 7.0).ceil() as i64;
-        return ReleaseStatus { label: format!("In {weeks} weeks"), category: "upcoming".to_string(), days_until: Some(days) };
+        return ReleaseStatus { label: crate::i18n::tr_plural(lang, weeks, "In 1 week", "In {} weeks"), category: "upcoming".to_string(), days_until: Some(days) };
     }
-    let season = match date.month() {
-        1..=4 => "Early",
-        5..=8 => "Mid",
-        _ => "Late",
+    let year = date.year().to_string();
+    let label = match date.month() {
+        1..=4 => tr_with(lang, "Early {}", &[&year]),
+        5..=8 => tr_with(lang, "Mid {}", &[&year]),
+        _ => tr_with(lang, "Late {}", &[&year]),
     };
-    ReleaseStatus { label: format!("{season} {}", date.year()), category: "upcoming".to_string(), days_until: Some(days) }
+    ReleaseStatus { label, category: "upcoming".to_string(), days_until: Some(days) }
 }
 
 /// MOTH_V2_SPEC.md Phase 8: wishlist "match %" reuses Phase 2's Taste-tab

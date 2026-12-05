@@ -59,10 +59,11 @@ where
     let back = if prefs.week_start == "sunday" { today.weekday().num_days_from_sunday() } else { today.weekday().num_days_from_monday() };
     let week_from = today - Duration::days(i64::from(back));
     Ok(coming_back_view(&ComingBackInput {
+        lang: repo::language(conn),
         appid: appid.to_string(),
         name: card.name.clone(),
         session_id: last.id,
-        store_label: moth_core::stores::store_of(appid).to_string(),
+        store_label: moth_core::i18n::tr(repo::language(conn), moth_core::stores::store_of(appid)),
         start_clock: clock(&start, &tz),
         end_clock: clock(&end, &tz),
         minutes: last.minutes.unwrap_or(0.0),

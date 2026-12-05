@@ -121,17 +121,17 @@ fn stub_input(conn: &Connection, data_dir: &Path) -> Result<RewindInput> {
     input_with(conn, &world, year, queue_stub(&world), placeholder_scope(&world), true)
 }
 
-fn refusal(scope: RewindScope) -> &'static str {
+fn refusal(lang: moth_core::i18n::Lang, scope: RewindScope) -> String {
     match scope {
-        RewindScope::Year { .. } => "That year isn't over yet, so its Rewind isn't ready.",
-        RewindScope::Month { .. } => "That month isn't over yet, so its Rewind isn't ready.",
+        RewindScope::Year { .. } => moth_core::i18n::tr(lang, "That year isn't over yet, so its recap isn't ready."),
+        RewindScope::Month { .. } => moth_core::i18n::tr(lang, "That month isn't over yet, so its recap isn't ready."),
     }
 }
 
 /// The Rewind built from today's data, not looked up.
 fn build_fresh(conn: &Connection, data_dir: &Path, scope: RewindScope) -> Result<RewindView> {
     let world = World::load(conn, data_dir)?;
-    anyhow::ensure!(rewind_view::scope_allowed(scope, world.today()), "{}", refusal(scope));
+    anyhow::ensure!(rewind_view::scope_allowed(scope, world.today()), "{}", refusal(world.lang(), scope));
     let up_next = rewind_view::up_next_in(world.lang(), &crate::tonight::build_view(conn, data_dir)?.up_next);
     let year = crate::year::input(conn, &world, YearQuery::default())?;
     Ok(rewind_view::build(&input_with(conn, &world, year, up_next, scope, true)?))
@@ -209,7 +209,7 @@ pub fn saved_list(conn: &Connection, data_dir: &Path) -> Result<Vec<SavedRewind>
 pub fn rebuild(conn: &Connection, data_dir: &Path, scope: RewindScope) -> Result<(RewindView, Option<rewind_saved::Saved>)> {
     let uuid = repo::current_user(conn)?;
     let view = build_fresh(conn, data_dir, scope)?;
-    anyhow::ensure!(view.playable, "There isn't enough play in this recap any more, so the saved copy was kept.");
+    anyhow::ensure!(view.playable, "{}", moth_core::i18n::tr(repo::language(conn), "There isn't enough play in this recap any more, so the saved copy was kept."));
     let before = rewind_saved::load_raw(conn, &uuid, &rewind_saved::scope_key(scope))?;
     rewind_saved::save(conn, &uuid, scope, &view, &now())?;
     Ok((view, before))
@@ -232,8 +232,8 @@ pub fn dismiss_nudge(conn: &Connection, key: &str) -> Result<()> {
 
 #[tauri::command(async)]
 pub fn get_rewind_view(state: State<AppState>, scope: RewindScope) -> IpcResult<RewindView> {
-    rewind_view::validate_scope(scope)?;
     let conn = state.open()?;
+    rewind_view::validate_scope(scope).map_err(|e| moth_core::i18n::tr(repo::language(&conn), &e))?;
     Ok(build_view(&conn, &state.data_dir, scope).map_err(|e| e.to_string())?)
 }
 
@@ -251,11 +251,11 @@ pub fn list_saved_rewinds(state: State<AppState>) -> IpcResult<Vec<SavedRewind>>
 
 #[tauri::command(async)]
 pub fn rebuild_rewind(state: State<AppState>, undo: State<UndoStore>, scope: RewindScope) -> IpcResult<RewindRebuilt> {
-    rewind_view::validate_scope(scope)?;
     let conn = state.open()?;
+    rewind_view::validate_scope(scope).map_err(|e| moth_core::i18n::tr(repo::language(&conn), &e))?;
     let (view, before) = rebuild(&conn, &state.data_dir, scope).map_err(|e| e.to_string())?;
     let uuid = repo::current_user(&conn).map_err(|e| e.to_string())?;
-    let toast = format!("Rebuilt your {} recap", view.period_label);
+    let toast = moth_core::i18n::tr_with(repo::language(&conn), "Rebuilt your {} recap.", &[&view.period_label]);
     let token = undo.push(UndoEntry::SavedRewind { uuid, scope_key: rewind_saved::scope_key(scope), before: before.map(Box::new) });
     Ok(RewindRebuilt { view, toast, undo: token })
 }

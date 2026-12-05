@@ -1,6 +1,8 @@
 //! What the phone shows while a Moth timer runs: one ongoing line, and one "Still playing?" question
 //! after three hours. Plain data in, plain data out; the notification calls live in `src-tauri`.
 
+use crate::i18n::{tr, tr_with, Lang};
+
 pub const ONGOING_ID: i32 = 7101;
 pub const QUESTION_ID: i32 = 7102;
 
@@ -39,14 +41,17 @@ fn clock(secs: f64) -> String {
 }
 
 /// `asked` is the session the question was last sent for.
-pub fn decide(timer: Option<&RunningTimer>, asked: Option<&str>) -> Shown {
+pub fn decide(lang: Lang, timer: Option<&RunningTimer>, asked: Option<&str>) -> Shown {
     let Some(t) = timer else { return Shown::default() };
-    let state = if t.paused { "paused" } else { "playing" };
-    let ongoing = Some(match t.kind {
-        Kind::Timer => (format!("{} ({state})", t.name), format!("{} so far. Open Moth to stop the timer.", clock(t.played_secs))),
-        Kind::Own => (format!("Moth is recording {} ({state})", t.name), format!("{} so far.", clock(t.played_secs))),    });
+    let played = clock(t.played_secs);
+    let ongoing = Some(match (t.kind, t.paused) {
+        (Kind::Timer, false) => (tr_with(lang, "{} (playing)", &[&t.name]), tr_with(lang, "{} so far. Open Moth to stop the timer.", &[&played])),
+        (Kind::Timer, true) => (tr_with(lang, "{} (paused)", &[&t.name]), tr_with(lang, "{} so far. Open Moth to stop the timer.", &[&played])),
+        (Kind::Own, false) => (tr_with(lang, "Moth is recording {} (playing)", &[&t.name]), tr_with(lang, "{} so far.", &[&played])),
+        (Kind::Own, true) => (tr_with(lang, "Moth is recording {} (paused)", &[&t.name]), tr_with(lang, "{} so far.", &[&played])),
+    });
     let due = t.kind == Kind::Timer && !t.paused && t.played_secs >= STILL_PLAYING_SECS && asked != Some(t.session_id);
-    let still_playing = due.then(|| ("Still playing?".to_string(), format!("The {} timer has run {}. Stop it if you finished, or leave it if you are still at it.", t.name, clock(t.played_secs))));
+    let still_playing = due.then(|| (tr(lang, "Still playing?"), tr_with(lang, "The {} timer has run {}. Stop it if you finished, or leave it if you are still at it.", &[&t.name, &played])));
     Shown { ongoing, still_playing }
 }
 
@@ -122,12 +127,12 @@ mod tests {
 
     #[test]
     fn no_timer_shows_nothing() {
-        assert_eq!(decide(None, None), Shown::default());
+        assert_eq!(decide(Lang::English, None, None), Shown::default());
     }
 
     #[test]
     fn a_running_timer_shows_its_clock_and_no_question_before_three_hours() {
-        let shown = decide(Some(&timer(4500.0, false)), None);
+        let shown = decide(Lang::English, Some(&timer(4500.0, false)), None);
         assert_eq!(shown.ongoing, Some(("Celeste (playing)".into(), "1:15 so far. Open Moth to stop the timer.".into())));
         assert_eq!(shown.still_playing, None);
     }
@@ -135,16 +140,16 @@ mod tests {
     #[test]
     fn the_question_comes_once_per_session_and_not_while_paused() {
         let long = timer(STILL_PLAYING_SECS + 60.0, false);
-        assert!(decide(Some(&long), None).still_playing.is_some());
-        assert_eq!(decide(Some(&long), Some("s1")).still_playing, None);
-        assert!(decide(Some(&long), Some("older")).still_playing.is_some());
-        assert_eq!(decide(Some(&timer(STILL_PLAYING_SECS + 60.0, true)), None).still_playing, None);
+        assert!(decide(Lang::English, Some(&long), None).still_playing.is_some());
+        assert_eq!(decide(Lang::English, Some(&long), Some("s1")).still_playing, None);
+        assert!(decide(Lang::English, Some(&long), Some("older")).still_playing.is_some());
+        assert_eq!(decide(Lang::English, Some(&timer(STILL_PLAYING_SECS + 60.0, true)), None).still_playing, None);
     }
 
     #[test]
     fn a_detected_game_gets_a_line_but_never_the_question() {
         let own = RunningTimer { kind: Kind::Own, ..timer(STILL_PLAYING_SECS + 60.0, false) };
-        let shown = decide(Some(&own), None);
+        let shown = decide(Lang::English, Some(&own), None);
         assert_eq!(shown.ongoing, Some(("Moth is recording Celeste (playing)".into(), "3:01 so far.".into())));
         assert_eq!(shown.still_playing, None);
     }

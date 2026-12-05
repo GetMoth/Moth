@@ -23,7 +23,7 @@ impl Wiping {
     }
 
     pub fn check(&self) -> Result<(), String> {
-        if self.active() { Err("Moth is deleting its data, so this was stopped.".to_string()) } else { Ok(()) }
+        if self.active() { Err(moth_core::background::Refusal::Wiping.message().to_string()) } else { Ok(()) }
     }
 }
 
@@ -54,7 +54,7 @@ impl Drop for Destructive<'_> {
 #[derive(Debug)]
 pub struct DeleteRun<'a>(&'a AtomicBool);
 
-const DELETE_RUNNING_MESSAGE: &str = "Moth is already deleting its data. Wait for it to finish.";
+const DELETE_RUNNING_MESSAGE: &str = moth_core::i18n::i18n_key("Moth is already deleting its data. Wait for it to finish.");
 
 impl<'a> DeleteRun<'a> {
     fn take(flag: &'a AtomicBool) -> Option<DeleteRun<'a>> {
@@ -78,8 +78,8 @@ pub fn destructive() -> bool {
     DESTRUCTIVE.load(Ordering::SeqCst)
 }
 
-pub const PARTLY_DELETED_MESSAGE: &str = "Part of your data is already deleted. Restart Moth, then delete again.";
-pub const WIPE_DONE_MESSAGE: &str = "Your data was deleted. Restart Moth first.";
+pub const PARTLY_DELETED_MESSAGE: &str = moth_core::i18n::i18n_key("Part of your data is already deleted. Restart Moth, then delete again.");
+pub const WIPE_DONE_MESSAGE: &str = moth_core::i18n::i18n_key("Your data was deleted. Restart Moth first.");
 
 fn refuse_retry(partly: &AtomicBool, complete: &AtomicBool) -> Result<(), crate::ipc::IpcError> {
     let message = if complete.load(Ordering::SeqCst) {

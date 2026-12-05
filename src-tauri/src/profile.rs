@@ -104,12 +104,12 @@ pub fn set_name_as(conn: &Connection, undo: &UndoStore, name: &str, first_run: b
         crate::set_events::sync_lists(conn)?;
     }
     let token = undo.push(UndoEntry::Identity { before: Box::new(before), first_run });
-    Ok(Ok((profile::name_saved_toast(&name), token)))
+    Ok(Ok((profile::name_saved_toast(repo::language(conn), &name), token)))
 }
 
 /// Edits the handle. A refused one writes nothing and comes back as the field's message.
 pub fn set_handle(conn: &Connection, undo: &UndoStore, handle: &str) -> Result<Result<(String, String), FieldError>> {
-    let handle = match profile::check_handle(handle) {
+    let handle = match profile::check_handle_in(repo::language(conn), handle) {
         Ok(h) => h,
         Err(e) => return Ok(Err(e)),
     };
@@ -117,7 +117,7 @@ pub fn set_handle(conn: &Connection, undo: &UndoStore, handle: &str) -> Result<R
     save_handle(conn, &before.uuid, Some(&handle))?;
     crate::set_events::sync_lists(conn)?;
     let token = undo.push(UndoEntry::Identity { before: Box::new(before), first_run: false });
-    Ok(Ok((profile::handle_saved_toast(&handle), token)))
+    Ok(Ok((profile::handle_saved_toast(repo::language(conn), &handle), token)))
 }
 
 #[cfg(test)]
@@ -152,7 +152,7 @@ mod tests {
     fn the_name_edits_and_undo_restores_it() {
         let (c, undo) = (conn(), UndoStore::default());
         let (toast, token) = set_name(&c, &undo, "  Mira ").unwrap().unwrap();
-        assert_eq!(toast, "Your Rewind card now says Mira.");
+        assert_eq!(toast, "Your Monthly recap card now says Mira.");
         assert_eq!(name_of(&c).as_deref(), Some("Mira"));
         assert!(set_name(&c, &undo, "").unwrap().is_err() && set_name(&c, &undo, &"x".repeat(41)).unwrap().is_err());
         let mut c = c;

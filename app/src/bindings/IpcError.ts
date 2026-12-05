@@ -3,6 +3,7 @@ import type { ErrorCode } from "./ErrorCode";
 
 /**
  * What every command answers with when it fails (A24). The page gets `code` and `message`; the raw text
- * stays here, in the developer log.
+ * stays here, in the developer log. A message that is still an English catalogue key when it leaves is put in
+ * the reader's language (`set_reader_language`), so an error classified on its English text reads translated.
  */
 export type IpcError = { code: ErrorCode, message: string, };

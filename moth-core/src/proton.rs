@@ -245,7 +245,7 @@ fn install_command(os: &OsRelease) -> Option<String> {
     } else if os.id == "nobara" {
         Some("sudo dnf install umu-launcher".into())
     } else if os.id == "nixos" {
-        Some("Add pkgs.umu-launcher to environment.systemPackages in your NixOS configuration".into())
+        Some("environment.systemPackages = [ pkgs.umu-launcher ];".into())
     } else {
         None
     }

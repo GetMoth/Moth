@@ -571,7 +571,7 @@ pub fn start(app: &tauri::AppHandle) {
     tasks.spawn_job("secrets_sweep", move |_| {
         let stuck = sweep_stale_copies(&dir);
         if !stuck.is_empty() {
-            crate::problems::record(moth_core::problem_report::ProblemKind::Sync, &format!("Moth could not remove an old plain-text copy of a saved sign-in: {}", stuck.join(", ")), None);
+            crate::problems::record(moth_core::problem_report::ProblemKind::Sync, moth_core::i18n::i18n_key("Moth could not remove an old plain-text copy of a saved sign-in."), Some(&stuck.join(", ")));
         }
     });
 }

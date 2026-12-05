@@ -2,7 +2,6 @@ use std::collections::BTreeMap;
 
 use serde::Serialize;
 
-use crate::format::fh;
 use crate::phone_usage::PhoneSession;
 use crate::year_view::CoverRef;
 
@@ -137,16 +136,16 @@ pub fn hours_by_package(sessions: &[PhoneSession]) -> BTreeMap<String, f64> {
 }
 
 /// The sheet's rows: games first (most hours first, then A to Z), the apps that are probably not games after them.
-pub fn found_apps(apps: Vec<FoundInput>, library: &LibraryIndex) -> Vec<PhoneFoundApp> {
+pub fn found_apps(lang: crate::i18n::Lang, apps: Vec<FoundInput>, library: &LibraryIndex) -> Vec<PhoneFoundApp> {
     let mut rows: Vec<PhoneFoundApp> = apps
         .into_iter()
         .map(|a| {
             let matched = library.find(&a.label).map(|g| CoverRef { appid: g.appid.clone(), name: g.name.clone() });
             let add_note = match &matched {
-                Some(m) => format!("{} · same as your PC game", m.name),
-                None => "Adds as a new game".to_string(),
+                Some(m) => crate::i18n::tr_with(lang, "{} · same as your PC game", &[&m.name]),
+                None => crate::i18n::tr(lang, "Adds as a new game"),
             };
-            PhoneFoundApp { hours_label: a.hours_week.map(fh), hours_week: a.hours_week, ticked: a.is_game, package: a.package, label: a.label, is_game: a.is_game, matched, add_note }
+            PhoneFoundApp { hours_label: a.hours_week.map(|h| crate::format::fh_l(lang, h)), hours_week: a.hours_week, ticked: a.is_game, package: a.package, label: a.label, is_game: a.is_game, matched, add_note }
         })
         .collect();
     rows.sort_by(|a, b| {
@@ -224,7 +223,7 @@ mod tests {
     fn rows_put_games_first_by_hours_and_say_what_adding_does() {
         let l = lib(&[("local:hollow", "Hollow Knight")]);
         let inp = |p: &str, label: &str, game: bool, h: Option<f64>| FoundInput { package: p.into(), label: label.into(), is_game: game, hours_week: h };
-        let rows = found_apps(vec![inp("a.maps", "Maps", false, None), inp("a.celeste", "Celeste", true, Some(0.5)), inp("a.hollow", "Hollow Knight Mobile", true, Some(2.4))], &l);
+        let rows = found_apps(crate::i18n::Lang::English, vec![inp("a.maps", "Maps", false, None), inp("a.celeste", "Celeste", true, Some(0.5)), inp("a.hollow", "Hollow Knight Mobile", true, Some(2.4))], &l);
         assert_eq!(rows.iter().map(|r| r.package.as_str()).collect::<Vec<_>>(), ["a.hollow", "a.celeste", "a.maps"]);
         assert_eq!(rows[0].matched.as_ref().unwrap().appid, "local:hollow");
         assert_eq!(rows[0].add_note, "Hollow Knight · same as your PC game");

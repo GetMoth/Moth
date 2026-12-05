@@ -21,7 +21,7 @@ pub fn looks_valid(key: &str) -> bool {
 pub fn save_checked(data_dir: &Path, key: &str, wiping: &Wiping, verify: impl Fn(&str) -> Result<(), String>) -> Result<(), String> {
     let key = key.trim();
     if !looks_valid(key) {
-        return Err("That does not look like an IsThereAnyDeal key.".into());
+        return Err(moth_core::i18n::i18n_key("That does not look like an IsThereAnyDeal key.").into());
     }
     wiping.check()?;
     verify(key)?;
@@ -37,7 +37,7 @@ pub fn saved(data_dir: &Path) -> Result<bool, String> {
     match crate::secrets::state(&path(data_dir)) {
         SecretState::Present => Ok(true),
         SecretState::Absent => Ok(false),
-        SecretState::Locked(_) => Err("Your keychain is locked, so Moth cannot tell whether an IsThereAnyDeal key is saved.".into()),
+        SecretState::Locked(_) => Err(moth_core::i18n::i18n_key("Your keychain is locked, so Moth cannot tell whether an IsThereAnyDeal key is saved.").into()),
     }
 }
 

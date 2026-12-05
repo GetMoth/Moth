@@ -45,7 +45,7 @@ impl<T> Completion<T> {
 
 impl<T> Drop for Completion<T> {
     fn drop(&mut self) {
-        self.put(Err("Moth is closing, so this was not saved.".to_string()));
+        self.put(Err(moth_core::background::Refusal::Stopping.message().to_string()));
     }
 }
 
@@ -124,7 +124,7 @@ impl Writer {
             }
             completion.finish(outcome.unwrap_or_else(|_| {
                 log::warn!("writer job panicked {}", moth_core::diag_log::fields(&[("name", name)]));
-                Err("Something went wrong saving this. Nothing was changed.".to_string())
+                Err(moth_core::i18n::i18n_key("Something went wrong saving this. Nothing was changed.").to_string())
             }));
         });
         let sent = self.queue.lock().unwrap_or_else(|e| e.into_inner()).as_ref().map(|tx| tx.send(run));
@@ -139,9 +139,10 @@ impl Writer {
 /// with the app handle.
 pub async fn run<T: Send + 'static>(app: &tauri::AppHandle, name: &'static str, job: impl FnOnce(&tauri::AppHandle) -> Result<T, String> + Send + 'static) -> crate::ipc::IpcResult<T> {
     use tauri::Manager;
-    app.state::<crate::wiping::Wiping>().check()?;
+    let lang = crate::steam_login_window::app_lang(app);
+    app.state::<crate::wiping::Wiping>().check().map_err(|e| crate::ipc::IpcError::from(e).translated(lang))?;
     let handle = app.clone();
-    Ok(app.state::<Writer>().submit(name, move || job(&handle)).await?)
+    app.state::<Writer>().submit(name, move || job(&handle)).await.map_err(|e| crate::ipc::IpcError::from(e).translated(lang))
 }
 
 #[cfg(test)]

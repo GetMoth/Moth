@@ -39,7 +39,7 @@ pub fn verify(fetcher: &dyn Fetcher, endpoints: &Endpoints, key: &str) -> Result
 pub fn save_checked(data_dir: &Path, fetcher: &dyn Fetcher, endpoints: &Endpoints, key: &str, wiping: &Wiping) -> Result<(), String> {
     let key = key.trim();
     if !looks_valid(key) {
-        return Err("That does not look like a SteamGridDB key.".into());
+        return Err(moth_core::i18n::i18n_key("That does not look like a SteamGridDB key.").into());
     }
     wiping.check()?;
     verify(fetcher, endpoints, key)?;
@@ -58,7 +58,7 @@ pub fn saved(data_dir: &Path) -> Result<bool, String> {
     match crate::secrets::state(&path(data_dir)) {
         SecretState::Present => Ok(true),
         SecretState::Absent => Ok(false),
-        SecretState::Locked(_) => Err("Your keychain is locked, so Moth cannot tell whether a SteamGridDB key is saved.".into()),
+        SecretState::Locked(_) => Err(moth_core::i18n::i18n_key("Your keychain is locked, so Moth cannot tell whether a SteamGridDB key is saved.").into()),
     }
 }
 
@@ -66,7 +66,7 @@ pub fn saved(data_dir: &Path) -> Result<bool, String> {
 #[tauri::command(async)]
 pub fn get_sgdb_key_saved(state: tauri::State<crate::commands::AppState>, wiping: tauri::State<Wiping>) -> crate::ipc::IpcResult<bool> {
     wiping.check()?;
-    Ok(saved(&state.data_dir)?)
+    Ok(saved(&state.data_dir).map_err(|e| crate::ipc::IpcError::localized(crate::change_cover::lang_of(&state), e))?)
 }
 
 /// Tests the key with one call to SteamGridDB and, if it accepts it, saves it. The blocking client is built and used off the async workers.

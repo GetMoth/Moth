@@ -32,8 +32,8 @@ const SEARCH_PACE: Duration = Duration::from_millis(300);
 const SPARE_RESULTS: usize = 4;
 /// When SteamGridDB has no clear match for the name, the picker shows pictures of its first few results (each labelled with its game).
 const PICKER_CANDIDATES: usize = 3;
-const SAVE_FAILED: &str = "Couldn't save the pictures.";
-const SUPERSEDED: &str = "A newer search replaced this one.";
+const SAVE_FAILED: &str = moth_core::i18n::i18n_key("Couldn't save the pictures.");
+const SUPERSEDED: &str = moth_core::i18n::i18n_key("A newer search replaced this one.");
 
 /// Stops a search that a wipe or a newer search has overtaken; an error, so the answer is never kept as "no covers".
 fn still_wanted(wiping: &Wiping, ticket: &SearchTicket) -> Result<(), String> {
@@ -66,7 +66,7 @@ pub fn set_custom(lang: moth_core::i18n::Lang, art_dir: &Path, key: &str, bytes:
 pub fn remove_custom(art_dir: &Path, key: &str) -> Result<Previous, String> {
     let before = current_custom(art_dir, key);
     if before.0.is_none() {
-        return Err("This game has no custom cover.".to_string());
+        return Err(moth_core::i18n::i18n_key("This game has no custom cover.").to_string());
     }
     files::remove_kind(art_dir, key, ArtKind::Custom);
     Ok(before)
@@ -85,13 +85,13 @@ pub fn restore_custom(art_dir: &Path, key: &str, before: &Previous) -> std::io::
 /// Reads at most the picture cap plus one byte, so an over-cap file is seen without reading the rest.
 pub(crate) fn read_capped(reader: impl Read) -> Result<Vec<u8>, String> {
     let mut bytes = Vec::new();
-    reader.take(MAX_PICKED_BYTES as u64 + 1).read_to_end(&mut bytes).map_err(|_| "Couldn't read that file.".to_string())?;
+    reader.take(MAX_PICKED_BYTES as u64 + 1).read_to_end(&mut bytes).map_err(|_| moth_core::i18n::i18n_key("Couldn't read that file.").to_string())?;
     Ok(bytes)
 }
 
 /// Reads a picture the dialog returned (a path, or an Android `content://` URI) through the fs plugin.
 pub(crate) fn read_picked_file(app: &AppHandle, picked: &FilePath) -> Result<Vec<u8>, String> {
-    let file = app.fs().open(picked.clone(), OpenOptions::new().read(true).to_owned()).map_err(|_| "Couldn't open that file.".to_string())?;
+    let file = app.fs().open(picked.clone(), OpenOptions::new().read(true).to_owned()).map_err(|_| moth_core::i18n::i18n_key("Couldn't open that file.").to_string())?;
     read_capped(file)
 }
 
@@ -105,14 +105,14 @@ fn art_dir(state: &AppState) -> PathBuf {
 }
 
 fn cover_key(appid: &str) -> Result<String, String> {
-    key_of(appid).ok_or_else(|| "That game can't have a custom cover.".to_string())
+    key_of(appid).ok_or_else(|| moth_core::i18n::i18n_key("That game can't have a custom cover.").to_string())
 }
 
 /// A cover is only written for a game Moth knows (owned, hand-added, played or wished for), so the
 /// art folder never fills with files for appids the page made up.
 pub(crate) fn ensure_known(conn: &rusqlite::Connection, appid: &str) -> Result<(), String> {
     let known = crate::covers::known_appids(conn).map_err(|e| e.to_string())?;
-    if known.iter().any(|a| a == appid) { Ok(()) } else { Err("That game isn't in your Library.".to_string()) }
+    if known.iter().any(|a| a == appid) { Ok(()) } else { Err(moth_core::i18n::i18n_key("That game isn't in your Library.").to_string()) }
 }
 
 /// The cover key for `appid`, after the wipe flag and the library have been checked.
@@ -333,7 +333,7 @@ fn sgdb_key_or_reason(data_dir: &Path, wiping: &Wiping) -> Result<String, String
 /// The SteamGridDB tab of the picker; only with a saved key. `choose_cover` then picks one of that source's slots.
 #[tauri::command]
 pub async fn search_sgdb_cover_options(state: State<'_, AppState>, wiping: State<'_, Wiping>, searches: State<'_, CoverSearches>, appid: String) -> IpcResult<CoverSearchView> {
-    let key = checked_key(&state, &wiping, &appid)?;
+    let key = checked_key(&state, &wiping, &appid).map_err(|e| cover_view::error_text(lang_of(&state), &e))?;
     let dir = art_dir(&state);
     let ticket = searches.begin(&dir, &key, PickerSource::Sgdb);
     let (_, world) = load(&state)?;
@@ -355,7 +355,7 @@ pub async fn search_sgdb_cover_options(state: State<'_, AppState>, wiping: State
 /// The "Choose from search" dialog's content. Searching sends the game's name to lutris.net.
 #[tauri::command]
 pub async fn search_cover_options(state: State<'_, AppState>, wiping: State<'_, Wiping>, searches: State<'_, CoverSearches>, appid: String) -> IpcResult<CoverSearchView> {
-    let key = checked_key(&state, &wiping, &appid)?;
+    let key = checked_key(&state, &wiping, &appid).map_err(|e| cover_view::error_text(lang_of(&state), &e))?;
     let dir = art_dir(&state);
     let ticket = searches.begin(&dir, &key, PickerSource::Lutris);
     let (_, world) = load(&state)?;

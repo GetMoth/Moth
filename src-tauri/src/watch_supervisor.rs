@@ -47,7 +47,7 @@ fn panic_text(payload: &(dyn std::any::Any + Send)) -> String {
 fn record_failure(debug: &WatchDebug, data_dir: &std::path::Path, reason: &str, wait: Duration, restarts: u32) {
     let short = watcher_health::one_line(reason);
     eprintln!("watcher stopped: {reason}");
-    crate::problems::record(moth_core::problem_report::ProblemKind::Watcher, &format!("Recording stopped: {short}"), Some(reason));
+    crate::problems::record(moth_core::problem_report::ProblemKind::Watcher, moth_core::i18n::i18n_key("Recording stopped. Moth starts it again by itself."), Some(reason));
     debug.log_line(format!("watcher stopped: {reason}; restarting in {}s", wait.as_secs()));
     if let Err(e) = crate::bridge::write_watch_failure(data_dir, &chrono::Utc::now().to_rfc3339(), std::process::id(), &short) {
         debug.log_line(format!("could not write the status file: {e:#}"));

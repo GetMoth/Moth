@@ -30,12 +30,17 @@ pub fn check_name(lang: crate::i18n::Lang, name: &str) -> Result<String, FieldEr
 }
 
 pub fn check_handle(handle: &str) -> Result<String, FieldError> {
+    check_handle_in(crate::i18n::Lang::English, handle)
+}
+
+/// `check_handle` with the refusal worded in `lang`.
+pub fn check_handle_in(lang: crate::i18n::Lang, handle: &str) -> Result<String, FieldError> {
     let handle = handle.trim().trim_start_matches('@').to_lowercase();
     let len = handle.chars().count();
     let charset = handle.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || matches!(c, '.' | '_'));
     let edge = handle.chars().next().is_some_and(|c| c.is_ascii_alphanumeric()) && handle.chars().last().is_some_and(|c| c.is_ascii_alphanumeric());
     if !(HANDLE_MIN..=HANDLE_MAX).contains(&len) || !charset || !edge {
-        return Err(problem("handle", &format!("Handles use {HANDLE_MIN} to {HANDLE_MAX} letters, numbers, dots and underscores. No spaces.")));
+        return Err(problem("handle", &crate::i18n::tr_with(lang, "Handles use {} to {} letters, numbers, dots and underscores. No spaces.", &[&HANDLE_MIN.to_string(), &HANDLE_MAX.to_string()])));
     }
     Ok(handle)
 }
@@ -89,12 +94,12 @@ pub fn handle_hint(lang: crate::i18n::Lang) -> String {
     crate::i18n::tr_with(lang, "{} to {} letters, numbers, dots or underscores.", &[&HANDLE_MIN.to_string(), &HANDLE_MAX.to_string()])
 }
 
-pub fn handle_saved_toast(handle: &str) -> String {
-    format!("Your handle is now @{handle}.")
+pub fn handle_saved_toast(lang: crate::i18n::Lang, handle: &str) -> String {
+    crate::i18n::tr_with(lang, "Your handle is now @{}.", &[handle])
 }
 
-pub fn name_saved_toast(name: &str) -> String {
-    format!("Your Rewind card now says {name}.")
+pub fn name_saved_toast(lang: crate::i18n::Lang, name: &str) -> String {
+    crate::i18n::tr_with(lang, "Your Monthly recap card now says {}.", &[name])
 }
 
 #[cfg(test)]

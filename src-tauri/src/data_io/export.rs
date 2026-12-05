@@ -92,7 +92,8 @@ pub async fn export_file(app: AppHandle, kind: ExportKind) -> IpcResult<ExportOu
     }
     let name = kind.file_name(&now.format("%Y-%m-%d").to_string());
     let dialog_app = app.clone();
-    let picked = tauri::async_runtime::spawn_blocking(move || dialog_app.dialog().file().set_file_name(name).add_filter(kind.filter_name(), &[kind.extension()]).blocking_save_file()).await.map_err(|e| e.to_string())?;
+    let filter = moth_core::i18n::tr(crate::steam_login_window::app_lang(&app), kind.filter_name());
+    let picked = tauri::async_runtime::spawn_blocking(move || dialog_app.dialog().file().set_file_name(name).add_filter(&filter, &[kind.extension()]).blocking_save_file()).await.map_err(|e| e.to_string())?;
     let Some(picked) = picked else {
         return Ok(ExportOutcome { saved: false, path: None, rows: 0, bytes: 0, toast: None });
     };

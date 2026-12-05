@@ -104,7 +104,7 @@ fn sync_facts(conn: &Connection, today: chrono::NaiveDate, states: &HashMap<Stri
     let error = state.and_then(|s| s.last_error.clone());
     let secs = state.and_then(|s| s.last_sync_at.as_deref()).and_then(|at| crate::sync_state::seconds_since(at, chrono::Utc::now()));
     if let Some(secs) = secs {
-        return Ok(SyncFacts { synced: Some(moth_core::sync::ago(secs)), days: Some(secs / 86_400), secs: Some(secs), error });
+        return Ok(SyncFacts { synced: Some(moth_core::self_check::ago(repo::language(conn), secs.saturating_mul(1000))), days: Some(secs / 86_400), secs: Some(secs), error });
     }
     if id != "steam" {
         return Ok(SyncFacts { synced: None, days: None, secs: None, error });
@@ -359,6 +359,7 @@ pub fn ui_copy(state: State<AppState>) -> IpcResult<std::collections::BTreeMap<S
     let user = repo::current_user(&conn).map_err(|e| e.to_string())?;
     let values = repo::load_settings_values(&conn, &user).map_err(|e| e.to_string())?;
     let lang = repo::resolve_language(values.get("language").map_or("en", String::as_str));
+    crate::ipc::set_reader_language(lang);
     Ok(moth_core::i18n::ui_copy(lang))
 }
 

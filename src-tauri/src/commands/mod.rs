@@ -75,7 +75,7 @@ pub(crate) fn local_appid_for(conn: &Connection, name: &str) -> rusqlite::Result
 pub(crate) fn refuse_merged_alias(conn: &Connection, name: &str) -> Result<(), String> {
     let appid = local_appid_for(conn, name).map_err(|e| e.to_string())?;
     if crate::set_events::hidden_aliases(conn).map_err(|e| e.to_string())?.contains(&appid) {
-        return Err(format!("{name} is already in your Library."));
+        return Err(moth_core::i18n::tr_with(repo::language(conn), "{} is already in your Library.", &[name]));
     }
     Ok(())
 }

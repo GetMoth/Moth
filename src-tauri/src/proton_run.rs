@@ -288,7 +288,10 @@ pub fn move_aside(data_dir: &Path, appid: &str, stamp: &str) -> Result<Option<(P
         aside = prefix.with_file_name(format!("{}.old-{stamp}-{n}", prefix.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default()));
         n += 1;
     }
-    std::fs::rename(&prefix, &aside).map_err(|e| format!("Moth couldn't move the game's Proton files aside: {e}"))?;
+    std::fs::rename(&prefix, &aside).map_err(|e| {
+        log::warn!("proton: could not move the prefix aside reason={}", moth_core::diag_log::value(&e.to_string()));
+        moth_core::i18n::i18n_key("Moth couldn't move the game's Proton files aside.").to_string()
+    })?;
     Ok(Some((prefix, aside)))
 }
 

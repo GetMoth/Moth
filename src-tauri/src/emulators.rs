@@ -396,14 +396,14 @@ pub fn get_emulation(state: State<AppState>) -> IpcResult<EmulationView> {
 /// Opens the native folder dialog (the page never supplies a path) and adds it for `system`.
 #[tauri::command]
 pub async fn add_emu_folder(app: AppHandle, system: String) -> IpcResult<EmulationChange> {
-    let system = System::from_id(&system).ok_or("Unknown system.")?;
+    let system = System::from_id(&system).ok_or_else(|| crate::ipc::IpcError::localized(crate::steam_login_window::app_lang(&app), "Unknown system."))?;
     let state = app.state::<AppState>();
     let mut conn = state.open()?;
     let dialog_app = app.clone();
     let picked = tauri::async_runtime::spawn_blocking(move || crate::platform::pick_folder(&dialog_app)).await.map_err(|e| e.to_string())?;
     let Some(picked) = picked else { return Ok(EmulationChange { view: view(&conn)?, toast: None }) };
     let home = home().map(|h| h.to_string_lossy().into_owned());
-    let path = crate::installed_scan::check_folder(&picked.into_path().map_err(|e| e.to_string())?, home.as_deref()).map_err(|p| p.message().to_string())?;
+    let path = crate::installed_scan::check_folder(&picked.into_path().map_err(|e| e.to_string())?, home.as_deref()).map_err(|p| p.message_in(crate::repo::language(&conn)))?;
     conn.execute(
         "INSERT INTO emu_folders (path, system, added_at) VALUES (?1, ?2, ?3) ON CONFLICT(path) DO UPDATE SET system = excluded.system",
         params![path, system.id(), chrono::Utc::now().to_rfc3339()],
@@ -423,8 +423,8 @@ pub fn remove_emu_folder(app: AppHandle, state: State<AppState>, path: String) -
 
 #[tauri::command(async)]
 pub fn set_emu_default(state: State<AppState>, system: String, emulator: String) -> IpcResult<EmulationChange> {
-    let system = System::from_id(&system).ok_or("Unknown system.")?;
-    let emulator = Emulator::from_id(&emulator).filter(|e| system.emulators().contains(e)).ok_or("That emulator doesn't run this system.")?;
+    let system = System::from_id(&system).ok_or_else(|| crate::ipc::IpcError::localized(crate::change_cover::lang_of(&state), "Unknown system."))?;
+    let emulator = Emulator::from_id(&emulator).filter(|e| system.emulators().contains(e)).ok_or_else(|| crate::ipc::IpcError::localized(crate::change_cover::lang_of(&state), "That emulator doesn't run this system."))?;
     let conn = state.open()?;
     conn.execute("INSERT INTO emu_choice (system, emulator) VALUES (?1, ?2) ON CONFLICT(system) DO UPDATE SET emulator = excluded.emulator", params![system.id(), emulator.id()]).map_err(|e| e.to_string())?;
     Ok(EmulationChange { view: view(&conn)?, toast: Some(moth_core::i18n::tr_with(crate::repo::language(&conn), "{} games start in {} now.", &[system.name(), emulator.name()])) })
@@ -434,9 +434,9 @@ pub fn set_emu_default(state: State<AppState>, system: String, emulator: String)
 #[tauri::command(async)]
 pub fn set_emu_game_emulator(state: State<AppState>, appid: String, emulator: Option<String>) -> IpcResult<String> {
     let conn = state.open()?;
-    let g = game(&conn, &appid).map_err(|e| e.to_string())?.ok_or("That isn't an emulated game.")?;
+    let g = game(&conn, &appid).map_err(|e| e.to_string())?.ok_or_else(|| crate::ipc::IpcError::localized(crate::change_cover::lang_of(&state), "That isn't an emulated game."))?;
     let chosen = match emulator.as_deref() {
-        Some(id) => Some(Emulator::from_id(id).filter(|e| g.system.emulators().contains(e)).ok_or("That emulator doesn't run this system.")?),
+        Some(id) => Some(Emulator::from_id(id).filter(|e| g.system.emulators().contains(e)).ok_or_else(|| crate::ipc::IpcError::localized(crate::change_cover::lang_of(&state), "That emulator doesn't run this system."))?),
         None => None,
     };
     conn.execute("UPDATE emu_games SET emulator = ?2 WHERE appid = ?1", params![appid, chosen.map(Emulator::id)]).map_err(|e| e.to_string())?;

@@ -32,7 +32,7 @@ pub fn parse(text: &str) -> Option<Credentials> {
 pub fn verify(endpoints: &IgdbEndpoints, creds: &Credentials) -> Result<(), String> {
     let Ok(http) = reqwest::blocking::Client::builder().redirect(reqwest::redirect::Policy::none()).timeout(std::time::Duration::from_secs(15)).build() else { return Ok(()) };
     match crate::igdb::fetch_token(&http, endpoints, creds) {
-        Err(NetError::Refused) => Err("Twitch did not accept that Client ID and Secret.".into()),
+        Err(NetError::Refused) => Err(moth_core::i18n::i18n_key("Twitch did not accept that Client ID and Secret.").into()),
         _ => Ok(()),
     }
 }
@@ -41,7 +41,7 @@ pub fn verify(endpoints: &IgdbEndpoints, creds: &Credentials) -> Result<(), Stri
 pub fn save_checked(data_dir: &Path, endpoints: &IgdbEndpoints, client_id: &str, client_secret: &str, wiping: &Wiping) -> Result<(), String> {
     let creds = Credentials { client_id: client_id.trim().to_string(), client_secret: client_secret.trim().to_string() };
     if !moth_core::igdb::looks_valid(&creds.client_id, &creds.client_secret) {
-        return Err("That does not look like a Twitch Client ID and Secret.".into());
+        return Err(moth_core::i18n::i18n_key("That does not look like a Twitch Client ID and Secret.").into());
     }
     wiping.check()?;
     verify(endpoints, &creds)?;
@@ -62,7 +62,7 @@ pub fn saved(data_dir: &Path) -> Result<bool, String> {
     match crate::secrets::state(&path(data_dir)) {
         SecretState::Present => Ok(true),
         SecretState::Absent => Ok(false),
-        SecretState::Locked(_) => Err("Your keychain is locked, so Moth cannot tell whether an IGDB key is saved.".into()),
+        SecretState::Locked(_) => Err(moth_core::i18n::i18n_key("Your keychain is locked, so Moth cannot tell whether an IGDB key is saved.").into()),
     }
 }
 
@@ -70,7 +70,7 @@ pub fn saved(data_dir: &Path) -> Result<bool, String> {
 #[tauri::command(async)]
 pub fn get_igdb_key_saved(state: tauri::State<crate::commands::AppState>, wiping: tauri::State<Wiping>) -> crate::ipc::IpcResult<bool> {
     wiping.check()?;
-    Ok(saved(&state.data_dir)?)
+    Ok(saved(&state.data_dir).map_err(|e| crate::ipc::IpcError::localized(crate::change_cover::lang_of(&state), e))?)
 }
 
 /// Tests the pair with one token call to Twitch and, unless Twitch refuses it, saves it. The next sync
@@ -83,7 +83,8 @@ pub async fn set_igdb_key(app: tauri::AppHandle, wiping: tauri::State<'_, Wiping
     let lang = crate::steam_login_window::app_lang(&app);
     tauri::async_runtime::spawn_blocking(move || save_checked(&data_dir, &IgdbEndpoints::production(), &client_id, &client_secret, &wiping))
         .await
-        .map_err(|_| crate::ipc::IpcError::localized(lang, moth_core::ipc_error::INTERRUPTED))??;
+        .map_err(|_| crate::ipc::IpcError::localized(lang, moth_core::ipc_error::INTERRUPTED))?
+        .map_err(|e| crate::ipc::IpcError::localized(lang, e))?;
     Ok(true)
 }
 

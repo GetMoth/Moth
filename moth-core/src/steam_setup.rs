@@ -6,7 +6,7 @@ pub fn check_key(key: &str) -> Result<String, String> {
     if k.len() == 32 && k.chars().all(|c| c.is_ascii_hexdigit()) {
         Ok(k.to_ascii_uppercase())
     } else {
-        Err("A Steam Web API key is 32 letters and digits (0-9, A-F). Copy it from steamcommunity.com/dev/apikey.".to_string())
+        Err(crate::i18n::i18n_key("A Steam Web API key is 32 letters and digits (0-9, A-F). Copy it from steamcommunity.com/dev/apikey.").to_string())
     }
 }
 
@@ -16,7 +16,7 @@ pub fn check_steam_id(id: &str) -> Result<String, String> {
     if i.len() == 17 && i.starts_with("7656119") && i.chars().all(|c| c.is_ascii_digit()) {
         Ok(i.to_string())
     } else {
-        Err("A SteamID is 17 digits starting 7656119. Find it on your Steam profile page or at steamid.io.".to_string())
+        Err(crate::i18n::i18n_key("A SteamID is 17 digits starting 7656119. Find it on your Steam profile page or at steamid.io.").to_string())
     }
 }
 

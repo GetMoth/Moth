@@ -2,18 +2,42 @@ use moth_core::ipc_error::{classify, classify_in, Classified, ErrorCode};
 use serde::Serialize;
 
 /// What every command answers with when it fails (A24). The page gets `code` and `message`; the raw text
-/// stays here, in the developer log.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+/// stays here, in the developer log. A message that is still an English catalogue key when it leaves is put in
+/// the reader's language (`set_reader_language`), so an error classified on its English text reads translated.
+#[derive(Debug, Clone, PartialEq, Eq)]
 #[cfg_attr(test, derive(ts_rs::TS), ts(export))]
 pub struct IpcError {
     pub code: ErrorCode,
     pub message: String,
-    #[serde(skip)]
     #[cfg_attr(test, ts(skip))]
     pub detail: Option<String>,
 }
 
 pub type IpcResult<T> = Result<T, IpcError>;
+
+static READER: std::sync::Mutex<Option<moth_core::i18n::Lang>> = std::sync::Mutex::new(None);
+
+/// The language the page was loaded in; set when it asks for its copy (`settings::ui_copy`), which it does at
+/// every start and after the language changes.
+pub fn set_reader_language(lang: moth_core::i18n::Lang) {
+    *READER.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = Some(lang);
+}
+
+fn shown_message(reader: Option<moth_core::i18n::Lang>, message: &str) -> String {
+    reader.map_or_else(|| message.to_string(), |lang| moth_core::i18n::tr(lang, message))
+}
+
+impl Serialize for IpcError {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        use serde::ser::SerializeStruct;
+        let reader = *READER.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        let message = shown_message(reader, &self.message);
+        let mut out = serializer.serialize_struct("IpcError", 2)?;
+        out.serialize_field("code", &self.code)?;
+        out.serialize_field("message", &message)?;
+        out.end()
+    }
+}
 
 impl IpcError {
     pub fn new(code: ErrorCode, message: impl Into<String>) -> IpcError {
@@ -129,5 +153,13 @@ mod tests {
         }
         let e = command().unwrap_err();
         assert_eq!(e.to_string(), e.message);
+    }
+
+    #[test]
+    fn an_english_key_leaves_in_the_readers_language_and_other_text_as_it_is() {
+        let busy = moth_core::background::Refusal::Stopping.message();
+        assert_eq!(shown_message(None, busy), busy);
+        assert_ne!(shown_message(Some(moth_core::i18n::Lang::German), busy), busy);
+        assert_eq!(shown_message(Some(moth_core::i18n::Lang::German), "Hades.exe: 42"), "Hades.exe: 42");
     }
 }

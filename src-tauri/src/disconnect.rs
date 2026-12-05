@@ -85,21 +85,26 @@ pub(crate) fn bump_generation(data_dir: &Path, store: &str) {
 }
 
 pub fn disconnect(store: DisconnectStore, wiping: &Wiping, repo_root: &Path, data_dir: &Path, conn: &Connection) -> Result<String, String> {
-    wiping.check()?;
+    let lang = crate::repo::language(conn);
+    wiping.check().map_err(|e| moth_core::i18n::tr(lang, &e))?;
+    let failed = |english: &str, args: &[&str], e: String| {
+        log::warn!("disconnect failed reason={}", moth_core::diag_log::value(&e));
+        moth_core::i18n::tr_with(lang, english, args)
+    };
     match store {
-        DisconnectStore::Steam => crate::steam_setup::disconnect(repo_root, data_dir, conn).map_err(|e| format!("Steam could not be disconnected: {e:#}"))?,
+        DisconnectStore::Steam => crate::steam_setup::disconnect(repo_root, data_dir, conn).map_err(|e| failed("{} could not be disconnected.", &["Steam"], format!("{e:#}")))?,
         DisconnectStore::Gog | DisconnectStore::Epic => {
             let _held = guard();
             if store == DisconnectStore::Epic {
-                crate::epic_sync::clear_all(conn).map_err(|e| format!("Could not clear Epic's saved state: {e}"))?;
+                crate::epic_sync::clear_all(conn).map_err(|e| failed("{} could not be disconnected.", &["Epic"], e.to_string()))?;
             }
             let path = data_dir.join(format!("{}_auth.json", store.id()));
-            crate::secrets::remove(&path).map_err(|e| format!("Could not remove the login: {e}"))?;
+            crate::secrets::remove(&path).map_err(|e| failed("Could not remove the sign-in.", &[], e.to_string()))?;
             bump_generation(data_dir, store.id());
         }
         DisconnectStore::Itch | DisconnectStore::Xbox => {
             let kind = moth_core::api_key::key_store(store.id()).ok_or("Unknown store.")?;
-            crate::key_connector::disconnect(data_dir, conn, kind).map_err(|e| format!("{} could not be disconnected: {e:#}", kind.name()))?
+            crate::key_connector::disconnect(data_dir, conn, kind).map_err(|e| failed("{} could not be disconnected.", &[kind.name()], format!("{e:#}")))?
         }
     }
     Ok(settings_view::disconnect_toast(crate::repo::language(conn), store.id()))

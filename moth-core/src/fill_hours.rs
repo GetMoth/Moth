@@ -5,7 +5,8 @@ use std::collections::HashSet;
 
 use serde::{Deserialize, Serialize};
 
-use crate::format::fh;
+use crate::format::fh_l;
+use crate::i18n::{tr, tr_with, Lang};
 
 pub const MAX_HOURS: f64 = 10_000.0;
 /// Most games one Save may carry.
@@ -63,29 +64,29 @@ pub struct FillHoursRefusal {
     pub message: String,
 }
 
-fn prompt(g: &FinishedGame) -> FillHoursPrompt {
+fn prompt(lang: Lang, g: &FinishedGame) -> FillHoursPrompt {
     let main = g.hltb_main.filter(|h| h.is_finite() && *h > 0.0);
     let body = match main {
-        Some(h) => format!("{} is marked finished but has no hours. How Long to Beat says {} (main story).", g.name, fh(h)),
-        None => format!("{} is marked finished but has no hours.", g.name),
+        Some(h) => tr_with(lang, "{} is marked finished but has no hours. How Long to Beat says {} (main story).", &[&g.name, &fh_l(lang, h)]),
+        None => tr_with(lang, "{} is marked finished but has no hours.", &[&g.name]),
     };
     FillHoursPrompt {
         appid: g.appid.clone(),
         name: g.name.clone(),
         store: g.store.clone(),
-        title: "Finished, with no hours".to_string(),
+        title: tr(lang, "Finished, with no hours"),
         body,
         hltb_main: main,
-        use_label: main.map(|h| format!("Use {}", fh(h))),
-        hint: main.is_none().then(|| "No HowLongToBeat time yet".to_string()),
+        use_label: main.map(|h| tr_with(lang, "Use {}", &[&fh_l(lang, h)])),
+        hint: main.is_none().then(|| tr(lang, "No HowLongToBeat time yet")),
     }
 }
 
 /// Finished, not hidden, nothing played anywhere and not dismissed; by name.
-pub fn zero_hour_finished(games: &[FinishedGame], dismissed: &HashSet<String>) -> FillHoursView {
+pub fn zero_hour_finished(lang: Lang, games: &[FinishedGame], dismissed: &HashSet<String>) -> FillHoursView {
     let mut open: Vec<&FinishedGame> = games.iter().filter(|g| g.finished && !g.hidden && g.lifetime_hours <= 0.0 && !dismissed.contains(&g.appid)).collect();
     open.sort_by_cached_key(|g| (g.name.to_lowercase(), g.appid.clone()));
-    FillHoursView { prompts: open.into_iter().map(prompt).collect() }
+    FillHoursView { prompts: open.into_iter().map(|g| prompt(lang, g)).collect() }
 }
 
 /// The hours a person may give an old game.
@@ -126,7 +127,7 @@ mod tests {
 
     #[test]
     fn a_finished_game_with_no_hours_is_listed_with_its_how_long_to_beat_time() {
-        let v = zero_hour_finished(&[game("1", "Old Game", true, 0.0, Some(12.0))], &HashSet::new());
+        let v = zero_hour_finished(Lang::English, &[game("1", "Old Game", true, 0.0, Some(12.0))], &HashSet::new());
         assert_eq!(v.prompts[0].body, "Old Game is marked finished but has no hours. How Long to Beat says 12h (main story).");
         assert_eq!(v.prompts[0].use_label.as_deref(), Some("Use 12h"));
         assert_eq!(v.prompts[0].hint, None);
@@ -134,7 +135,7 @@ mod tests {
 
     #[test]
     fn without_a_time_only_the_hint_is_offered() {
-        let v = zero_hour_finished(&[game("1", "Old Game", true, 0.0, None), game("2", "Zero", true, 0.0, Some(0.0))], &HashSet::new());
+        let v = zero_hour_finished(Lang::English, &[game("1", "Old Game", true, 0.0, None), game("2", "Zero", true, 0.0, Some(0.0))], &HashSet::new());
         assert!(v.prompts.iter().all(|p| p.use_label.is_none() && p.hltb_main.is_none()));
         assert_eq!(v.prompts[0].hint.as_deref(), Some("No HowLongToBeat time yet"));
         assert_eq!(v.prompts[0].body, "Old Game is marked finished but has no hours.");
@@ -142,7 +143,7 @@ mod tests {
 
     #[test]
     fn games_with_any_hours_are_not_listed() {
-        let v = zero_hour_finished(&[game("1", "Store minutes", true, 0.5, None), game("2", "Sessions", true, 3.0, Some(5.0)), game("3", "Fix", true, 10.0, None)], &HashSet::new());
+        let v = zero_hour_finished(Lang::English, &[game("1", "Store minutes", true, 0.5, None), game("2", "Sessions", true, 3.0, Some(5.0)), game("3", "Fix", true, 10.0, None)], &HashSet::new());
         assert!(v.prompts.is_empty());
     }
 
@@ -151,13 +152,13 @@ mod tests {
         let mut hidden = game("3", "Hidden", true, 0.0, None);
         hidden.hidden = true;
         let dismissed: HashSet<String> = ["4".to_string()].into();
-        let v = zero_hour_finished(&[game("1", "Unfinished", false, 0.0, None), game("2", "Open", true, 0.0, None), hidden, game("4", "Dismissed", true, 0.0, None)], &dismissed);
+        let v = zero_hour_finished(Lang::English, &[game("1", "Unfinished", false, 0.0, None), game("2", "Open", true, 0.0, None), hidden, game("4", "Dismissed", true, 0.0, None)], &dismissed);
         assert_eq!(ids(&v), ["2"]);
     }
 
     #[test]
     fn the_list_is_by_name() {
-        let v = zero_hour_finished(&[game("1", "beta", true, 0.0, None), game("2", "Alpha", true, 0.0, None)], &HashSet::new());
+        let v = zero_hour_finished(Lang::English, &[game("1", "beta", true, 0.0, None), game("2", "Alpha", true, 0.0, None)], &HashSet::new());
         assert_eq!(ids(&v), ["2", "1"]);
     }
 
@@ -177,6 +178,6 @@ mod tests {
         let games = [game("fx-1", "Old Racer", true, 0.0, Some(12.0)), game("fx-2", "Backyard Quest", true, 0.0, None)];
         let dir = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../app/src/api/fixtures/fill_hours");
         std::fs::create_dir_all(&dir).unwrap();
-        std::fs::write(dir.join("view.json"), serde_json::to_string_pretty(&zero_hour_finished(&games, &HashSet::new())).unwrap() + "\n").unwrap();
+        std::fs::write(dir.join("view.json"), serde_json::to_string_pretty(&zero_hour_finished(Lang::English, &games, &HashSet::new())).unwrap() + "\n").unwrap();
     }
 }

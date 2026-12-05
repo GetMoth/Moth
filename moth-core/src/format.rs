@@ -41,6 +41,20 @@ pub fn hours_whole(lang: Lang, h: i64) -> String {
     tr_with(lang, "{}h", &[&h.to_string()])
 }
 
+/// `fh` in `lang`: `27,3 h`-style numbers and the language's hour and minute marks.
+pub fn fh_l(lang: Lang, hours: f64) -> String {
+    if hours.is_nan() {
+        return "–".to_string();
+    }
+    if hours > 0.0 && hours < 1.0 {
+        let minutes = ((hours * 60.0).round() as i64).max(1);
+        return if minutes >= 60 { hours_whole(lang, 1) } else { tr_with(lang, "{}m", &[&minutes.to_string()]) };
+    }
+    let r = (hours * 10.0).round() / 10.0;
+    let places = if r.fract() == 0.0 { 0 } else { 1 };
+    tr_with(lang, "{}h", &[&crate::i18n::decimal(lang, r, places)])
+}
+
 pub fn fhm_l(lang: Lang, hours: f64) -> String {
     let m = (hours * 60.0).round() as i64;
     if m < 60 {

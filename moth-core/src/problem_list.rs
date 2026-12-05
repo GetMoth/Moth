@@ -73,9 +73,9 @@ fn icon(kind: Option<CatalogKind>) -> &'static str {
 }
 
 fn plain_title(lang: Lang, kind: ProblemKind, message: &str) -> String {
-    let first = message.lines().next().unwrap_or("").trim();
+    let first = tr(lang, message.lines().next().unwrap_or("").trim());
     let label = tr(lang, kind.label());
-    let text = if first.is_empty() { label.as_str() } else { first };
+    let text = if first.is_empty() { label.as_str() } else { first.as_str() };
     if text.chars().count() <= TITLE_CHARS {
         return text.to_string();
     }

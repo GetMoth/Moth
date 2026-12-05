@@ -118,7 +118,7 @@ pub fn build(inp: &CardInput) -> GameCardView {
         header: header(inp),
         actions: actions(inp),
         alerts: alerts(inp, note.as_ref()),
-        same_game: owned.then(|| same_game::action(&inp.copies.iter().map(|c| (c.appid.clone(), c.store.clone())).collect::<Vec<_>>())),
+        same_game: owned.then(|| same_game::action(inp.lang, &inp.copies.iter().map(|c| (c.appid.clone(), c.store.clone())).collect::<Vec<_>>())),
         tabs: tabs(lang, owned, achievements.is_some()),
         overview: overview(inp, done),
         sessions: owned.then(|| sessions_tab(inp)),

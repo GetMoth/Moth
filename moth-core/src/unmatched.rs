@@ -160,9 +160,9 @@ pub struct Candidate {
 pub fn picker(lang: Lang, name: &str, query: &str, hits: &[Candidate]) -> UnmatchedPicker {
     let typed: String = query.trim().chars().take(NAME_CAP).collect();
     UnmatchedPicker {
-        title: format!("Which game is {name}?"),
-        body: "Moth will record it whenever it runs from now on, and keeps the time it already saw.".to_string(),
-        placeholder: "Search your games".to_string(),
+        title: tr_with(lang, "Which game is {}?", &[name]),
+        body: tr(lang, "Moth will record it whenever it runs from now on, and keeps the time it already saw."),
+        placeholder: tr(lang, "Search your games"),
         query: query.to_string(),
         hits: hits
             .iter()

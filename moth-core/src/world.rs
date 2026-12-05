@@ -454,7 +454,7 @@ pub fn library_view(w: &WorldData) -> LibraryView {
 }
 
 pub fn library_shelves(w: &WorldData) -> LibraryShelves {
-    library_shelves::shelves(&library_view(w).tiles, &w.prefs.shelves)
+    library_shelves::shelves(w.lang(), &library_view(w).tiles, &w.prefs.shelves)
 }
 
 fn card_sessions(w: &WorldData, ids: &[String]) -> Vec<CardSession> {

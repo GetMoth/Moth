@@ -19,10 +19,13 @@ enum Quiet {
 fn admit_import(tasks: Option<&crate::tasks::Tasks>, wiping: &crate::wiping::Wiping, kind: ImportKind) -> Result<Quiet, String> {
     wiping.check()?;
     match (kind, tasks) {
-        (ImportKind::MothJson, Some(tasks)) => tasks.pause(crate::tasks::Scope::Passes, RESTORE_QUIET_WITHIN).map(Quiet::Pause).map_err(|s| moth_core::background::still_busy_message(&s.0, "the restore")),
+        (ImportKind::MothJson, Some(tasks)) => tasks.pause(crate::tasks::Scope::Passes, RESTORE_QUIET_WITHIN).map(Quiet::Pause).map_err(|s| {
+            log::info!("restore: still finishing {}", moth_core::diag_log::value(&s.0.join(",")));
+            moth_core::background::still_busy_message(true)
+        }),
         (_, Some(tasks)) => tasks.enter("import").map(Quiet::Work).map_err(|refusal| match refusal {
             moth_core::background::Refusal::Wiping => wiping.check().err().unwrap_or_else(|| moth_core::background::Refusal::Wiping.message().to_string()),
-            _ => "Moth is restoring or closing, so this import was not started.".to_string(),
+            _ => moth_core::i18n::i18n_key("Moth is restoring or closing, so this import was not started.").to_string(),
         }),
         _ => Ok(Quiet::Nothing),
     }

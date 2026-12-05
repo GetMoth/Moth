@@ -437,7 +437,7 @@ fn same_game_dialogs() -> (SameGameCandidates, SameGameCandidates) {
         .filter(|sp| sp.status != Status::Wishlist && sp.appid != SILKSONG)
         .map(|sp| CandidateGame { appid: sp.appid.into(), name: sp.name.into(), stores: sp.stores.iter().map(|s| s.to_string()).collect() })
         .collect();
-    (same_game_candidates("Hollow Knight: Silksong", "", &games), same_game_candidates("Hollow Knight: Silksong", "a", &games))
+    (same_game_candidates(crate::i18n::Lang::English, "Hollow Knight: Silksong", "", &games), same_game_candidates(crate::i18n::Lang::English, "Hollow Knight: Silksong", "a", &games))
 }
 
 fn write(dir: &PathBuf, name: &str, value: &impl Serialize) {
@@ -450,10 +450,10 @@ fn write_library_scenes() {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../app/src/api/fixtures");
     let library = build_library(Lang::English, &library_input(true));
     write(&root.join("library"), "default", &library);
-    let home = crate::library_shelves::shelves(&library.tiles, &library_input(true).shelves);
+    let home = crate::library_shelves::shelves(crate::i18n::Lang::English, &library.tiles, &library_input(true).shelves);
     write(&root.join("library"), "shelves", &home);
     write(&root.join("library"), "empty", &build_library(Lang::English, &LibraryInput { today: today(), games: vec![], shelves: vec![] }));
-    write(&root.join("library"), "empty-shelves", &crate::library_shelves::shelves(&[], &[]));
+    write(&root.join("library"), "empty-shelves", &crate::library_shelves::shelves(crate::i18n::Lang::English, &[], &[]));
     let cards = [("silksong", silksong()), ("hades-finished", hades()), ("pentiment-late", pentiment()), ("balatro-endless", balatro()), ("dead-cells-dropped", dead_cells()), ("hades-ii-wishlist", hades_ii(false)), ("hades-ii-wishlist-alert", hades_ii(true)), ("replaced-wishlist", replaced()), ("release-pick", release_pick_card()), ("release-chosen", release_card(40.0, Some(40), false)), ("release-moved", release_card(40.0, Some(40), true)), ("release-late", release_card(5.0, Some(5), false)), ("release-nodate", release_card(40.0, None, false)), ("silksong-goal", silksong_goal()), ("pentiment-no-length", pentiment_no_length())];
     for (name, card) in &cards {
         write(&root.join("cards"), name, card);

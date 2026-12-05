@@ -1,6 +1,7 @@
 use serde::Serialize;
 
-use crate::format::{fh, fhm};
+use crate::format::{fh_l, fhm_l};
+use crate::i18n::{tr, tr_with, Lang};
 
 /// A recorded session shorter than this does not bring up the "Welcome back" question.
 pub const MIN_MINUTES: f64 = 10.0;
@@ -8,6 +9,7 @@ pub const MIN_MINUTES: f64 = 10.0;
 pub const NEAR_FINISH_HOURS: f64 = 1.0;
 
 pub struct ComingBackInput {
+    pub lang: Lang,
     pub appid: String,
     pub name: String,
     pub session_id: i64,
@@ -70,13 +72,15 @@ fn short_name(name: &str) -> &str {
 }
 
 fn sentence(i: &ComingBackInput) -> String {
-    let saved = format!("Saved from {}, {} to {}.", i.store_label, i.start_clock, i.end_clock);
-    let in_so_far = format!("That's {} in", fh(i.played_hours));
-    match i.left_hours {
-        Some(left) if left >= 0.05 => format!("{saved} {in_so_far}, and about {} left for you.", fh(left)),
-        Some(_) => format!("{saved} {in_so_far}, which is the estimate."),
-        None => format!("{saved} {in_so_far}."),
-    }
+    let lang = i.lang;
+    let saved = tr_with(lang, "Saved from {}, {} to {}.", &[&i.store_label, &i.start_clock, &i.end_clock]);
+    let played = fh_l(lang, i.played_hours);
+    let rest = match i.left_hours {
+        Some(left) if left >= 0.05 => tr_with(lang, "That's {} in, and about {} left for you.", &[&played, &fh_l(lang, left)]),
+        Some(_) => tr_with(lang, "That's {} in, which is the estimate.", &[&played]),
+        None => tr_with(lang, "That's {} in.", &[&played]),
+    };
+    tr_with(lang, "{} {}", &[&saved, &rest])
 }
 
 /// The "Welcome back" question after a recorded session (frame 1s), or none when it was too short. The likeliest answer comes
@@ -87,9 +91,10 @@ pub fn coming_back_view(i: &ComingBackInput) -> Option<ComingBackView> {
     }
     let short = short_name(&i.name);
     let near = !i.finished && i.left_hours.is_some_and(|l| l <= NEAR_FINISH_HOURS);
-    let keep = if i.in_queue { (ComingBackKey::Keep, "Keep it in the queue".to_string()) } else { (ComingBackKey::Add, "Add to queue".to_string()) };
-    let finish = (ComingBackKey::Finish, "Mark finished".to_string());
-    let swap = (ComingBackKey::Swap, format!("That wasn't {short}"));
+    let lang = i.lang;
+    let keep = if i.in_queue { (ComingBackKey::Keep, tr(lang, "Keep it in the queue")) } else { (ComingBackKey::Add, tr(lang, "Add to queue")) };
+    let finish = (ComingBackKey::Finish, tr(lang, "Mark finished"));
+    let swap = (ComingBackKey::Swap, tr_with(lang, "That wasn't {}", &[short]));
     let order = match (near, i.finished) {
         (true, _) => vec![finish, keep, swap],
         (false, true) => vec![keep, swap],
@@ -101,9 +106,9 @@ pub fn coming_back_view(i: &ComingBackInput) -> Option<ComingBackView> {
         appid: i.appid.clone(),
         name: i.name.clone(),
         session_id: i.session_id,
-        title: format!("{} of {short}.", fhm(i.minutes / 60.0)),
+        title: tr_with(lang, "{} of {}.", &[&fhm_l(lang, i.minutes / 60.0), short]),
         sentence: sentence(i),
-        footer: format!("Today {} · this week {}", fhm(i.tonight_hours), fh(i.week_hours)),
+        footer: tr_with(lang, "Today {} · this week {}", &[&fhm_l(lang, i.tonight_hours), &fh_l(lang, i.week_hours)]),
         actions,
         focus,
     })
@@ -115,6 +120,7 @@ mod tests {
 
     fn input(minutes: f64, left: Option<f64>) -> ComingBackInput {
         ComingBackInput {
+            lang: Lang::English,
             appid: "1145360".into(),
             name: "Hades: Complete".into(),
             session_id: 7,
@@ -200,5 +206,12 @@ mod tests {
     fn write_coming_back_scenes() {
         write("far", &coming_back_view(&input(72.0, Some(27.0))).unwrap());
         write("near", &coming_back_view(&input(72.0, Some(0.6))).unwrap());
+    }
+
+    #[test]
+    fn a_german_reader_gets_the_question_in_german() {
+        let v = coming_back_view(&ComingBackInput { lang: Lang::German, ..input(72.0, Some(27.0)) }).unwrap();
+        assert!(!v.sentence.contains("Saved from") && v.sentence.contains("32,1"), "{}", v.sentence);
+        assert!(!v.footer.contains("this week") && v.actions.iter().all(|a| a.label != "Keep it in the queue" && a.label != "Mark finished"), "{:?}", v.actions);
     }
 }

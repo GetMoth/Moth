@@ -22,12 +22,12 @@ const KEY: &str = "notify_recording";
 pub fn shown_now(conn: &Connection, asked: Option<&str>) -> anyhow::Result<(Shown, Option<String>)> {
     let state = crate::live::read_state(conn)?;
     let note = recording_note_on(conn);
-    let name_of = |appid: &str| crate::repo::game_name(conn, appid).ok().filter(|n| n != appid).unwrap_or_else(|| "Your game".into());
+    let name_of = |appid: &str| crate::repo::game_name(conn, appid).ok().filter(|n| n != appid).unwrap_or_else(|| moth_core::i18n::tr(crate::repo::language(conn), "Your game"));
     if let Some(live) = state.live.as_ref().filter(|l| l.source == LiveSource::Timer || note) {
         let kind = if live.source == LiveSource::Timer { Kind::Timer } else { Kind::Own };
         let name = name_of(&live.appid);
         let timer = RunningTimer { kind, session_id: &live.session_id, name: &name, played_secs: live.played_secs(chrono::Utc::now()), paused: live.paused_at.is_some() };
-        return Ok((decide(Some(&timer), asked), Some(live.session_id.clone())));
+        return Ok((decide(crate::repo::language(conn), Some(&timer), asked), Some(live.session_id.clone())));
     }
     Ok((Shown::default(), None))
 }

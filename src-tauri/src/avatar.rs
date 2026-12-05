@@ -251,7 +251,7 @@ pub fn serve(data_dir: &Path, request: &tauri::http::Request<Vec<u8>>) -> tauri:
 }
 
 fn changed(app: &AppHandle, state: &AppState, undo: &UndoStore, before: Option<Vec<u8>>, toast: &str, first_run: bool) -> Result<SettingsChange, String> {
-    changed_with(&state.data_dir, undo, before, toast, first_run, || {
+    changed_with(crate::change_cover::lang_of(state), &state.data_dir, undo, before, toast, first_run, || {
         let conn = state.open()?;
         let permission = crate::notify_permission::current(app, &conn).map_err(|e| e.to_string())?;
         let view = settings::build_view(&conn, &state.data_dir, &state.repo_root, permission).map_err(|e| e.to_string())?;
@@ -263,13 +263,13 @@ fn changed(app: &AppHandle, state: &AppState, undo: &UndoStore, before: Option<V
 /// The picture on disk has already changed from `before`. The undo entry holding `before` is made
 /// first; if the view cannot then be built, the entry is dropped and `before` goes back on disk, so
 /// a failure never leaves a lost picture with no way back.
-fn changed_with(data_dir: &Path, undo: &UndoStore, before: Option<Vec<u8>>, toast: &str, first_run: bool, build: impl FnOnce() -> Result<moth_core::settings_view::SettingsView, String>) -> Result<SettingsChange, String> {
+fn changed_with(lang: moth_core::i18n::Lang, data_dir: &Path, undo: &UndoStore, before: Option<Vec<u8>>, toast: &str, first_run: bool, build: impl FnOnce() -> Result<moth_core::settings_view::SettingsView, String>) -> Result<SettingsChange, String> {
     let token = undo.push(UndoEntry::Avatar { data_dir: data_dir.to_path_buf(), before: before.clone(), first_run });
     match build() {
         Ok(view) => Ok(SettingsChange { view, toast: toast.to_string(), undo: Some(token) }),
         Err(e) => {
             undo.take(&token);
-            restore(data_dir, &before).map_err(|_| format!("{e} The previous picture could not be put back."))?;
+            restore(data_dir, &before).map_err(|_| moth_core::i18n::tr_with(lang, "{} The previous picture could not be put back.", &[&moth_core::i18n::tr(lang, &e)]))?;
             Err(e)
         }
     }

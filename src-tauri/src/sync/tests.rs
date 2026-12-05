@@ -335,7 +335,7 @@ fn a_library_read_that_was_overtaken_by_an_unlink_writes_nothing() {
     let control = SyncControl::default();
     let gate = control.gate(&Wiping::default());
     let _guard = control.begin("steam").unwrap();
-    assert!(sync(&w, &stub.base, &gate, Some(Store::Steam), &|_| {}).unwrap_err().contains("changed during the sync"));
+    assert!(sync(&w, &stub.base, &gate, Some(Store::Steam), &|_| {}).unwrap_err().contains("changed during the refresh"));
     assert!(owned(&w).is_empty(), "the read belonged to the account that was unlinked while it ran");
 }
 

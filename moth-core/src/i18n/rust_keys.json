@@ -55,6 +55,12 @@
   "where": "src-tauri/src/report_gather.rs:152"
  },
  {
+  "key": "1 could not be added.",
+  "plural_of": "{} could not be added.|other",
+  "placeholders": 1,
+  "where": "src-tauri/src/phone_games.rs:333"
+ },
+ {
   "key": "1 found",
   "plural_of": "{} found|other",
   "placeholders": 1,
@@ -77,6 +83,12 @@
   "plural_of": "{} game or session rows with a game id holding a control character were skipped.|other",
   "placeholders": 1,
   "where": "src-tauri/src/backup/restore.rs:121"
+ },
+ {
+  "key": "1 game's hours",
+  "plural_of": "{} games' hours|other",
+  "placeholders": 1,
+  "where": "src-tauri/src/placement.rs:498"
  },
  {
   "key": "1 install found, but it isn't in your Library yet.",
@@ -190,6 +202,16 @@
   "where": "moth-core/src/choice_words.rs:233"
  },
  {
+  "key": "A Steam Web API key is 32 letters and digits (0-9, A-F). Copy it from steamcommunity.com/dev/apikey.",
+  "placeholders": 0,
+  "where": "moth-core/src/steam_setup.rs:9"
+ },
+ {
+  "key": "A SteamID is 17 digits starting 7656119. Find it on your Steam profile page or at steamid.io.",
+  "placeholders": 0,
+  "where": "moth-core/src/steam_setup.rs:19"
+ },
+ {
   "key": "A backup of this game is already running.",
   "placeholders": 0,
   "where": "src-tauri/src/save_backups.rs:327"
@@ -268,6 +290,11 @@
   "key": "A name far longer than any game's was skipped.",
   "placeholders": 0,
   "where": "moth-core/src/data_io.rs:455"
+ },
+ {
+  "key": "A newer search replaced this one.",
+  "placeholders": 0,
+  "where": "src-tauri/src/change_cover.rs:36"
  },
  {
   "key": "A play reminder",
@@ -350,6 +377,11 @@
   "where": "moth-core/src/data_io.rs:685"
  },
  {
+  "key": "A shared folder",
+  "placeholders": 0,
+  "where": "moth-core/src/first_run/sources.rs:374"
+ },
+ {
   "key": "A short description with private data removed. You see it before sending.",
   "placeholders": 0,
   "where": "moth-core/src/settings_view/help.rs:47"
@@ -421,6 +453,11 @@
   "where": "moth-core/src/sync.rs:72"
  },
  {
+  "key": "Add a SteamGridDB key in Settings to search there.",
+  "placeholders": 0,
+  "where": "moth-core/src/cover_view.rs:93"
+ },
+ {
   "key": "Add a cloud link…",
   "placeholders": 0,
   "where": "moth-core/src/cloud.rs:148"
@@ -471,6 +508,12 @@
   "where": "moth-core/src/library_dialogs.rs:356"
  },
  {
+  "key": "Added 1 game.",
+  "plural_of": "Added {} games.|other",
+  "placeholders": 1,
+  "where": "src-tauri/src/phone_games.rs:331"
+ },
+ {
   "key": "Added 1 session around what was recorded.",
   "plural_of": "Added {} sessions around what was recorded.|other",
   "placeholders": 1,
@@ -505,6 +548,11 @@
   "key": "Added {} and saved {} of play.",
   "placeholders": 2,
   "where": "moth-core/src/unmatched.rs:183"
+ },
+ {
+  "key": "Added {} games.|other",
+  "placeholders": 1,
+  "where": "src-tauri/src/phone_games.rs:331"
  },
  {
   "key": "Added {} of PlayStation play for {}, as you chose.",
@@ -584,7 +632,7 @@
  {
   "key": "All optional. You can add any of these later in Settings.",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:392"
+  "where": "moth-core/src/first_run/sources.rs:393"
  },
  {
   "key": "All your devices are up to date",
@@ -743,6 +791,11 @@
   "where": "moth-core/src/start_failure.rs:120"
  },
  {
+  "key": "Another copy of Moth was writing under this device's name, so this one took a new name. Things you changed here since the data folder was copied stay on this device.",
+  "placeholders": 0,
+  "where": "src-tauri/src/device_sync.rs:427"
+ },
+ {
   "key": "Another device",
   "placeholders": 0,
   "where": "moth-core/src/decision_view.rs:151"
@@ -756,6 +809,11 @@
   "key": "Another device is recording",
   "placeholders": 0,
   "where": "moth-core/src/settings_view/groups.rs:258"
+ },
+ {
+  "key": "Another device saves its changes in a newer format than this Moth reads. Update Moth here; until then nothing more is taken from that device, and nothing is lost.",
+  "placeholders": 0,
+  "where": "src-tauri/src/device_sync.rs:615"
  },
  {
   "key": "Another device's changes are dated ahead of this clock. Moth holds them until this clock catches up.",
@@ -780,7 +838,7 @@
  {
   "key": "Anywhere else?",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:391"
+  "where": "moth-core/src/first_run/sources.rs:392"
  },
  {
   "key": "Apple Arcade",
@@ -955,6 +1013,11 @@
   "where": "moth-core/src/settings_view/data.rs:122"
  },
  {
+  "key": "Bottles library (library.yml)",
+  "placeholders": 0,
+  "where": "src-tauri/src/data_io/dispatch.rs:68"
+ },
+ {
   "key": "Bottles' library.yml could not be read ({}).",
   "placeholders": 1,
   "where": "moth-core/src/library_import/bottles.rs:143"
@@ -1104,6 +1167,11 @@
   "key": "Change picture",
   "placeholders": 0,
   "where": "moth-core/src/first_run/copy.rs:49"
+ },
+ {
+  "key": "Change what's shown",
+  "placeholders": 0,
+  "where": "moth-core/src/public_page.rs:154"
  },
  {
   "key": "Change {} key",
@@ -1276,6 +1344,11 @@
   "where": "moth-core/src/unofficial.rs:99"
  },
  {
+  "key": "Coming soon",
+  "placeholders": 0,
+  "where": "moth-core/src/planner.rs:271"
+ },
+ {
   "key": "Common",
   "placeholders": 0,
   "where": "moth-core/src/game_card/achievements.rs:23"
@@ -1417,6 +1490,17 @@
   "where": "moth-core/src/self_check.rs:50"
  },
  {
+  "key": "Could not add 1 app.",
+  "plural_of": "Could not add {} apps.|other",
+  "placeholders": 1,
+  "where": "src-tauri/src/phone_games.rs:332"
+ },
+ {
+  "key": "Could not add {} apps.|other",
+  "placeholders": 1,
+  "where": "src-tauri/src/phone_games.rs:332"
+ },
+ {
   "key": "Could not reach Steam to confirm the sign-in.",
   "placeholders": 0,
   "where": "src-tauri/src/steam_login_window.rs:111"
@@ -1424,7 +1508,7 @@
  {
   "key": "Could not remove the sign-in.",
   "placeholders": 0,
-  "where": "src-tauri/src/unofficial_connectors.rs:1126"
+  "where": "src-tauri/src/disconnect.rs:102"
  },
  {
   "key": "Couldn't download the update. Make sure you're online.",
@@ -1463,6 +1547,11 @@
   "where": "moth-core/src/sync_failure.rs:80"
  },
  {
+  "key": "Couldn't open that file.",
+  "placeholders": 0,
+  "where": "src-tauri/src/change_cover.rs:94"
+ },
+ {
   "key": "Couldn't open the installer: {}",
   "placeholders": 1,
   "where": "src-tauri/src/updates.rs:361"
@@ -1495,7 +1584,7 @@
  {
   "key": "Couldn't read that file.",
   "placeholders": 0,
-  "where": "src-tauri/src/licence_commands.rs:50"
+  "where": "src-tauri/src/change_cover.rs:88"
  },
  {
   "key": "Couldn't read the wishlist.",
@@ -1521,6 +1610,11 @@
   "key": "Couldn't save the picture.",
   "placeholders": 0,
   "where": "src-tauri/src/avatar.rs:34"
+ },
+ {
+  "key": "Couldn't save the pictures.",
+  "placeholders": 0,
+  "where": "src-tauri/src/change_cover.rs:35"
  },
  {
   "key": "Couldn't save the update: {}",
@@ -1761,6 +1855,16 @@
   "where": "moth-core/src/diag_log.rs:209"
  },
  {
+  "key": "Developer export saved to {}.",
+  "placeholders": 1,
+  "where": "src-tauri/src/dev_export_gather.rs:177"
+ },
+ {
+  "key": "Developer export {} is ready to send.",
+  "placeholders": 1,
+  "where": "src-tauri/src/dev_export_gather.rs:168"
+ },
+ {
   "key": "Did you buy them now, or did you have them before? Buying them now counts them in this year's new games; having them before keeps them out.",
   "placeholders": 0,
   "where": "moth-core/src/arrivals.rs:56"
@@ -1906,6 +2010,11 @@
   "where": "moth-core/src/library_dialogs.rs:277"
  },
  {
+  "key": "Early {}",
+  "placeholders": 1,
+  "where": "moth-core/src/planner.rs:298"
+ },
+ {
   "key": "Earned Streak keeper: {} day in a row.",
   "plural_of": "Earned Streak keeper: {} days in a row.|other",
   "placeholders": 1,
@@ -1964,7 +2073,7 @@
  {
   "key": "Enter a code",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:398"
+  "where": "moth-core/src/first_run/sources.rs:399"
  },
  {
   "key": "Enter a code from another device",
@@ -1980,6 +2089,11 @@
   "key": "Enter the code instead",
   "placeholders": 0,
   "where": "moth-core/src/pairing/view.rs:119"
+ },
+ {
+  "key": "Enter your Steam profile name, the web address of your profile, or the 17-digit ID.",
+  "placeholders": 0,
+  "where": "moth-core/src/steam_public.rs:9"
  },
  {
   "key": "Environment variables",
@@ -2108,6 +2222,11 @@
   "where": "moth-core/src/settings_view/data.rs:122"
  },
  {
+  "key": "Faugus Launcher games (games.json)",
+  "placeholders": 0,
+  "where": "src-tauri/src/data_io/dispatch.rs:69"
+ },
+ {
   "key": "Few of the games Moth already knows are on this sign-in. Another account starts over and removes the PlayStation games and totals kept here.",
   "placeholders": 0,
   "where": "moth-core/src/choice_words.rs:101"
@@ -2151,6 +2270,11 @@
   "key": "Finish by date removed.",
   "placeholders": 0,
   "where": "moth-core/src/toasts.rs:78"
+ },
+ {
+  "key": "Finish or cancel the {} sign-in first.",
+  "placeholders": 1,
+  "where": "src-tauri/src/store_login_window.rs:327"
  },
  {
   "key": "Finish-by date",
@@ -2555,6 +2679,11 @@
   "where": "moth-core/src/settings_view/profile.rs:106"
  },
  {
+  "key": "Handles use {} to {} letters, numbers, dots and underscores. No spaces.",
+  "placeholders": 2,
+  "where": "moth-core/src/profile.rs:43"
+ },
+ {
   "key": "Help",
   "placeholders": 0,
   "where": "moth-core/src/settings_view/help.rs:44"
@@ -2655,6 +2784,11 @@
   "key": "Hours imported",
   "placeholders": 0,
   "where": "moth-core/src/data_copy.rs:115"
+ },
+ {
+  "key": "Hours must be more than 0 and at most {}.",
+  "placeholders": 1,
+  "where": "src-tauri/src/fill_hours.rs:78"
  },
  {
   "key": "Hours you imported earlier for {} game were replaced. Where a store counts time, the store's time is kept. Undo puts the earlier hours back and removes everything this import added.",
@@ -2833,6 +2967,12 @@
   "where": "moth-core/src/first_run/sources.rs:268"
  },
  {
+  "key": "In 1 week",
+  "plural_of": "In {} weeks|other",
+  "placeholders": 1,
+  "where": "moth-core/src/planner.rs:294"
+ },
+ {
   "key": "In 2 weeks",
   "placeholders": 0,
   "where": "moth-core/src/week_picks.rs:48"
@@ -2873,6 +3013,11 @@
   "where": "moth-core/src/unofficial.rs:56"
  },
  {
+  "key": "In {} weeks|other",
+  "placeholders": 1,
+  "where": "moth-core/src/planner.rs:294"
+ },
+ {
   "key": "Include game titles",
   "placeholders": 0,
   "where": "moth-core/src/diag_log.rs:211"
@@ -2881,6 +3026,11 @@
   "key": "Infinite Backlog (.csv)",
   "placeholders": 0,
   "where": "moth-core/src/settings_view/data.rs:122"
+ },
+ {
+  "key": "Infinite Backlog collection (CSV)",
+  "placeholders": 0,
+  "where": "src-tauri/src/data_io/dispatch.rs:67"
  },
  {
   "key": "Install",
@@ -3020,7 +3170,7 @@
  {
   "key": "It started, but Moth couldn't record it.",
   "placeholders": 0,
-  "where": "src-tauri/src/commands/play.rs:360"
+  "where": "src-tauri/src/commands/play.rs:363"
  },
  {
   "key": "It syncs the next time it's on",
@@ -3045,12 +3195,12 @@
  {
   "key": "It's opening, but Moth couldn't start recording it.",
   "placeholders": 0,
-  "where": "src-tauri/src/commands/play.rs:349"
+  "where": "src-tauri/src/commands/play.rs:352"
  },
  {
   "key": "It's opening, but Moth couldn't start the timer.",
   "placeholders": 0,
-  "where": "src-tauri/src/commands/play.rs:348"
+  "where": "src-tauri/src/commands/play.rs:351"
  },
  {
   "key": "Its first sale since it came out",
@@ -3071,6 +3221,11 @@
   "key": "Keep both",
   "placeholders": 0,
   "where": "moth-core/src/choice_words.rs:80"
+ },
+ {
+  "key": "Keep it in the queue",
+  "placeholders": 0,
+  "where": "moth-core/src/coming_back.rs:95"
  },
  {
   "key": "Keep it stopped",
@@ -3264,9 +3419,19 @@
   "where": "moth-core/src/settings_view/devices.rs:83"
  },
  {
+  "key": "Late {}",
+  "placeholders": 1,
+  "where": "moth-core/src/planner.rs:300"
+ },
+ {
   "key": "Launcher follow mode",
   "placeholders": 0,
   "where": "moth-core/src/self_check.rs:349"
+ },
+ {
+  "key": "Launching {}. Moth records once it opens.",
+  "placeholders": 1,
+  "where": "moth-core/src/play_text.rs:8"
  },
  {
   "key": "Least time left",
@@ -3302,6 +3467,11 @@
   "key": "Left the gap uncounted.",
   "placeholders": 0,
   "where": "src-tauri/src/choice_gap.rs:69"
+ },
+ {
+  "key": "Left {} of {} out.",
+  "placeholders": 2,
+  "where": "src-tauri/src/placement.rs:451"
  },
  {
   "key": "Length that counts",
@@ -3356,7 +3526,7 @@
  {
   "key": "Library, play and lists match on both. No server.",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:396"
+  "where": "moth-core/src/first_run/sources.rs:397"
  },
  {
   "key": "Licence",
@@ -3665,6 +3835,11 @@
   "where": "moth-core/src/game_card/mod.rs:51"
  },
  {
+  "key": "Make it public",
+  "placeholders": 0,
+  "where": "moth-core/src/public_page.rs:111"
+ },
+ {
   "key": "Makes grey text brighter and dividers stronger.",
   "placeholders": 0,
   "where": "moth-core/src/settings_view/groups.rs:220"
@@ -3693,6 +3868,11 @@
   "key": "Mark",
   "placeholders": 0,
   "where": "moth-core/src/diag_log.rs:206"
+ },
+ {
+  "key": "Marked by you",
+  "placeholders": 0,
+  "where": "moth-core/src/game_kind.rs:549"
  },
  {
   "key": "Matched to your library",
@@ -3802,6 +3982,11 @@
   "where": "src-tauri/src/unofficial_connectors.rs:193"
  },
  {
+  "key": "Mid {}",
+  "placeholders": 1,
+  "where": "moth-core/src/planner.rs:299"
+ },
+ {
   "key": "Midnight",
   "placeholders": 0,
   "where": "moth-core/src/rewind_view/copy.rs:88"
@@ -3832,6 +4017,11 @@
   "where": "moth-core/src/library_view.rs:678"
  },
  {
+  "key": "Most played this year",
+  "placeholders": 0,
+  "where": "moth-core/src/public_page.rs:149"
+ },
+ {
   "key": "Most played · from {}",
   "placeholders": 1,
   "where": "moth-core/src/first_run/reveal.rs:260"
@@ -3855,6 +4045,16 @@
   "key": "Moth backup (.json)",
   "placeholders": 0,
   "where": "moth-core/src/settings_view/data.rs:122"
+ },
+ {
+  "key": "Moth backup (JSON)",
+  "placeholders": 0,
+  "where": "moth-core/src/data_export.rs:28"
+ },
+ {
+  "key": "Moth can't find that game any more.",
+  "placeholders": 0,
+  "where": "src-tauri/src/fill_hours.rs:80"
  },
  {
   "key": "Moth can't read that folder.",
@@ -3917,9 +4117,29 @@
   "where": "moth-core/src/report_preview.rs:45"
  },
  {
+  "key": "Moth could not find a safe place for the backup.",
+  "placeholders": 0,
+  "where": "src-tauri/src/delete_all.rs:430"
+ },
+ {
+  "key": "Moth could not find a safe place for the game saves.",
+  "placeholders": 0,
+  "where": "src-tauri/src/delete_all.rs:443"
+ },
+ {
   "key": "Moth could not listen for the sign-in.",
   "placeholders": 0,
   "where": "src-tauri/src/xbox_live.rs:80"
+ },
+ {
+  "key": "Moth could not open the app.",
+  "placeholders": 0,
+  "where": "src-tauri/src/commands/play.rs:179"
+ },
+ {
+  "key": "Moth could not remove an old plain-text copy of a saved sign-in.",
+  "placeholders": 0,
+  "where": "src-tauri/src/secrets.rs:574"
  },
  {
   "key": "Moth couldn't finish this. Try again.",
@@ -3927,9 +4147,19 @@
   "where": "moth-core/src/ipc_error.rs:52"
  },
  {
+  "key": "Moth couldn't fit its suggested days around your recorded play. Place them one at a time.",
+  "placeholders": 0,
+  "where": "src-tauri/src/placement.rs:496"
+ },
+ {
   "key": "Moth couldn't look for installed games just now.",
   "placeholders": 0,
   "where": "src-tauri/src/installed_run.rs:173"
+ },
+ {
+  "key": "Moth couldn't move the game's Proton files aside.",
+  "placeholders": 0,
+  "where": "src-tauri/src/proton_run.rs:293"
  },
  {
   "key": "Moth couldn't open a connection. Try again.",
@@ -3962,6 +4192,11 @@
   "where": "src-tauri/src/itad.rs:165"
  },
  {
+  "key": "Moth counted more than the store; there is nothing to add.",
+  "placeholders": 0,
+  "where": "src-tauri/src/library_commands/sessions.rs:70"
+ },
+ {
   "key": "Moth counts achievements when the stores refresh; some may be missing.",
   "placeholders": 0,
   "where": "moth-core/src/rewind_view/achievements.rs:96"
@@ -3982,6 +4217,11 @@
   "where": "moth-core/src/handoff.rs:115"
  },
  {
+  "key": "Moth doesn't know what installed this game.",
+  "placeholders": 0,
+  "where": "src-tauri/src/handoffs.rs:131"
+ },
+ {
   "key": "Moth doesn't know where this game is installed.",
   "placeholders": 0,
   "where": "src-tauri/src/launch_setup.rs:165"
@@ -3992,9 +4232,14 @@
   "where": "moth-core/src/steam_qr.rs:25"
  },
  {
+  "key": "Moth found a shared folder. Use it to sync your devices?",
+  "placeholders": 0,
+  "where": "moth-core/src/first_run/sources.rs:375"
+ },
+ {
   "key": "Moth found a {} folder. Use it to sync your devices?",
   "placeholders": 1,
-  "where": "moth-core/src/first_run/sources.rs:374"
+  "where": "moth-core/src/first_run/sources.rs:375"
  },
  {
   "key": "Moth found conflicting data and paused sync.",
@@ -4027,6 +4272,11 @@
   "where": "moth-core/src/first_run/copy.rs:113"
  },
  {
+  "key": "Moth is already deleting its data. Wait for it to finish.",
+  "placeholders": 0,
+  "where": "src-tauri/src/wiping.rs:57"
+ },
+ {
   "key": "Moth is already looking for installed games.",
   "placeholders": 0,
   "where": "moth-core/src/installed/copy.rs:55"
@@ -4044,7 +4294,7 @@
  {
   "key": "Moth is closing, so this was not saved.",
   "placeholders": 0,
-  "where": "moth-core/src/installed/folders.rs:41"
+  "where": "moth-core/src/background.rs:29"
  },
  {
   "key": "Moth is connected to Google Drive. You can close this tab.",
@@ -4059,7 +4309,7 @@
  {
   "key": "Moth is deleting its data, so this was stopped.",
   "placeholders": 0,
-  "where": "moth-core/src/installed/folders.rs:41"
+  "where": "moth-core/src/background.rs:27"
  },
  {
   "key": "Moth is exempt",
@@ -4083,14 +4333,49 @@
   "where": "moth-core/src/settings_view/groups.rs:248"
  },
  {
+  "key": "Moth is recording {} (paused)",
+  "placeholders": 1,
+  "where": "moth-core/src/phone_timer.rs:51"
+ },
+ {
+  "key": "Moth is recording {} (playing)",
+  "placeholders": 1,
+  "where": "moth-core/src/phone_timer.rs:50"
+ },
+ {
   "key": "Moth is restoring a backup, so this was not saved. Try again in a moment.",
   "placeholders": 0,
-  "where": "moth-core/src/installed/folders.rs:41"
+  "where": "moth-core/src/background.rs:28"
+ },
+ {
+  "key": "Moth is restoring or closing, so this import was not started.",
+  "placeholders": 0,
+  "where": "src-tauri/src/data_io/quiet.rs:28"
+ },
+ {
+  "key": "Moth is restoring or closing, so this refresh was not started.",
+  "placeholders": 0,
+  "where": "src-tauri/src/sync.rs:687"
  },
  {
   "key": "Moth is signed in to Xbox. You can close this tab.",
   "placeholders": 0,
   "where": "src-tauri/src/xbox_live.rs:87"
+ },
+ {
+  "key": "Moth is still finishing background work, so the delete was not started and nothing was changed. Try again in a moment.",
+  "placeholders": 0,
+  "where": "moth-core/src/background.rs:114"
+ },
+ {
+  "key": "Moth is still finishing background work, so the restore was not started and nothing was changed. Try again in a moment.",
+  "placeholders": 0,
+  "where": "moth-core/src/background.rs:112"
+ },
+ {
+  "key": "Moth knows no store page for this game.",
+  "placeholders": 0,
+  "where": "src-tauri/src/handoffs.rs:169"
  },
  {
   "key": "Moth learns your pace after a few sessions. Start here.",
@@ -4217,7 +4502,7 @@
  {
   "key": "Moth set this game's Proton files aside and starts it with new ones.",
   "placeholders": 0,
-  "where": "src-tauri/src/proton_run.rs:333"
+  "where": "src-tauri/src/proton_run.rs:336"
  },
  {
   "key": "Moth sets {} itself.",
@@ -4242,12 +4527,17 @@
  {
   "key": "Moth will keep an encrypted copy in {}",
   "placeholders": 1,
-  "where": "moth-core/src/first_run/sources.rs:375"
+  "where": "moth-core/src/first_run/sources.rs:376"
  },
  {
   "key": "Moth will plan {} to finish by then.",
   "placeholders": 1,
   "where": "moth-core/src/toasts.rs:78"
+ },
+ {
+  "key": "Moth will record it whenever it runs from now on, and keeps the time it already saw.",
+  "placeholders": 0,
+  "where": "moth-core/src/unmatched.rs:164"
  },
  {
   "key": "Moth will remind you about {} on {}.",
@@ -4505,6 +4795,11 @@
   "where": "moth-core/src/settings_view/help.rs:52"
  },
  {
+  "key": "No launcher on this computer can install this game.",
+  "placeholders": 0,
+  "where": "src-tauri/src/handoffs.rs:170"
+ },
+ {
   "key": "No length yet · {}",
   "placeholders": 1,
   "where": "moth-core/src/tonight_view/plan.rs:131"
@@ -4533,6 +4828,11 @@
   "key": "No problems recorded in the last 30 days.",
   "placeholders": 0,
   "where": "moth-core/src/settings_view/help.rs:40"
+ },
+ {
+  "key": "No shared folder was found. Choose one instead.",
+  "placeholders": 0,
+  "where": "src-tauri/src/sync_screen.rs:128"
  },
  {
   "key": "No source lists a length for this game.",
@@ -4568,6 +4868,11 @@
   "key": "No wishlisted games yet.",
   "placeholders": 0,
   "where": "moth-core/src/tonight_view/week.rs:230"
+ },
+ {
+  "key": "Nobody can open it until you make it public. Moth has no server yet, so this is a preview.",
+  "placeholders": 0,
+  "where": "moth-core/src/public_page.rs:110"
  },
  {
   "key": "None chosen",
@@ -4681,6 +4986,11 @@
   "where": "moth-core/src/settings_view/devices.rs:83"
  },
  {
+  "key": "Not the same game",
+  "placeholders": 0,
+  "where": "moth-core/src/same_game.rs:39"
+ },
+ {
   "key": "Not yet",
   "placeholders": 0,
   "where": "moth-core/src/sync_status.rs:332"
@@ -4719,6 +5029,11 @@
   "key": "Nothing in the last 30 days.",
   "placeholders": 0,
   "where": "moth-core/src/settings_view/help.rs:33"
+ },
+ {
+  "key": "Nothing is connected yet. Connect a store in Settings first.",
+  "placeholders": 0,
+  "where": "src-tauri/src/sync.rs:130"
  },
  {
   "key": "Nothing is lost. What this Moth can't read yet waits until it's updated.",
@@ -4761,6 +5076,11 @@
   "where": "moth-core/src/report_preview.rs:244"
  },
  {
+  "key": "Nothing to add.",
+  "placeholders": 0,
+  "where": "src-tauri/src/phone_games.rs:330"
+ },
+ {
   "key": "Nothing to fix.",
   "placeholders": 0,
   "where": "moth-core/src/problem_list.rs:147"
@@ -4771,9 +5091,24 @@
   "where": "moth-core/src/sync_status.rs:402"
  },
  {
+  "key": "Nothing to undo — it changed again.",
+  "placeholders": 0,
+  "where": "src-tauri/src/undo.rs:232"
+ },
+ {
+  "key": "Nothing to undo: that change is too old or was already undone.",
+  "placeholders": 0,
+  "where": "src-tauri/src/commands/tonight.rs:230"
+ },
+ {
   "key": "Nothing was added.",
   "placeholders": 0,
   "where": "src-tauri/src/choice_overlap.rs:62"
+ },
+ {
+  "key": "Nothing was deleted. The safety backup failed, so Moth stopped. Try again, or free some disk space first.",
+  "placeholders": 0,
+  "where": "src-tauri/src/delete_all.rs:417"
  },
  {
   "key": "Nothing was merged.",
@@ -5141,6 +5476,11 @@
   "where": "moth-core/src/library_view.rs:302"
  },
  {
+  "key": "Out tomorrow",
+  "placeholders": 0,
+  "where": "moth-core/src/planner.rs:285"
+ },
+ {
   "key": "Out {}",
   "placeholders": 1,
   "where": "moth-core/src/library_view.rs:377"
@@ -5168,7 +5508,7 @@
  {
   "key": "Pair",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:404"
+  "where": "moth-core/src/first_run/sources.rs:405"
  },
  {
   "key": "Pair a device to add up play across devices.",
@@ -5199,6 +5539,21 @@
   "key": "Paper",
   "placeholders": 0,
   "where": "moth-core/src/settings_view/groups.rs:215"
+ },
+ {
+  "key": "Part of your data could not be removed. Your backup is safe in {}. Restart Moth, then delete again.",
+  "placeholders": 1,
+  "where": "src-tauri/src/delete_all.rs:410"
+ },
+ {
+  "key": "Part of your data could not be removed. Your backup is safe in {}. Your game saves were moved to {}. Restart Moth, then delete again.",
+  "placeholders": 2,
+  "where": "src-tauri/src/delete_all.rs:409"
+ },
+ {
+  "key": "Part of your data is already deleted. Restart Moth, then delete again.",
+  "placeholders": 0,
+  "where": "src-tauri/src/wiping.rs:81"
  },
  {
   "key": "Passed {} hour.",
@@ -5262,6 +5617,11 @@
   "where": "moth-core/src/settings_view/data.rs:173"
  },
  {
+  "key": "Pick the game {} is another copy of. Their hours and sessions will be counted together.",
+  "placeholders": 1,
+  "where": "moth-core/src/same_game.rs:79"
+ },
+ {
   "key": "Picked a cover for {}.",
   "placeholders": 1,
   "where": "moth-core/src/cover_view.rs:114"
@@ -5305,6 +5665,27 @@
   "key": "Pinned lane",
   "placeholders": 0,
   "where": "moth-core/src/prefs_merge.rs:269"
+ },
+ {
+  "key": "Placed {2}; 1 still needs you.",
+  "plural_of": "Placed {2}; {1} still need you.|other",
+  "placeholders": 0,
+  "where": "src-tauri/src/placement.rs:499"
+ },
+ {
+  "key": "Placed {2}; {1} still need you.|other",
+  "placeholders": 0,
+  "where": "src-tauri/src/placement.rs:499"
+ },
+ {
+  "key": "Placed {} of {}.",
+  "placeholders": 2,
+  "where": "src-tauri/src/placement.rs:435"
+ },
+ {
+  "key": "Placed {} on the suggested days.",
+  "placeholders": 1,
+  "where": "src-tauri/src/placement.rs:499"
  },
  {
   "key": "Plan & alerts",
@@ -5427,6 +5808,16 @@
   "where": "moth-core/src/library_dialogs.rs:268"
  },
  {
+  "key": "Playing lately",
+  "placeholders": 0,
+  "where": "moth-core/src/public_page.rs:104"
+ },
+ {
+  "key": "Playing right now",
+  "placeholders": 0,
+  "where": "moth-core/src/public_page.rs:100"
+ },
+ {
   "key": "Playing {}",
   "placeholders": 1,
   "where": "moth-core/src/phone_glance.rs:135"
@@ -5440,6 +5831,11 @@
   "key": "Playnite export (.json)",
   "placeholders": 0,
   "where": "moth-core/src/settings_view/data.rs:122"
+ },
+ {
+  "key": "Playnite export (JSON)",
+  "placeholders": 0,
+  "where": "src-tauri/src/data_io/dispatch.rs:65"
  },
  {
   "key": "Playnite has no export button of its own. Install a JSON export add-on from Playnite's Add-ons window (Browse, Generic), for example \"playnite-json\", and run it from the Playnite menu.",
@@ -5557,6 +5953,11 @@
   "where": "moth-core/src/settings_view/data.rs:122"
  },
  {
+  "key": "RAWG library (JSON or CSV)",
+  "placeholders": 0,
+  "where": "src-tauri/src/data_io/dispatch.rs:66"
+ },
+ {
   "key": "Rare",
   "placeholders": 0,
   "where": "moth-core/src/game_card/achievements.rs:23"
@@ -5617,6 +6018,11 @@
   "where": "moth-core/src/first_run/reveal.rs:269"
  },
  {
+  "key": "Rebuilt your {} recap.",
+  "placeholders": 1,
+  "where": "src-tauri/src/rewind.rs:258"
+ },
+ {
   "key": "Receiving changes",
   "placeholders": 0,
   "where": "moth-core/src/sync_status.rs:405"
@@ -5624,7 +6030,7 @@
  {
   "key": "Recently played",
   "placeholders": 0,
-  "where": "moth-core/src/library_view.rs:678"
+  "where": "moth-core/src/library_shelves.rs:117"
  },
  {
   "key": "Reconnect Steam",
@@ -5685,6 +6091,11 @@
   "key": "Recording stopped",
   "placeholders": 0,
   "where": "moth-core/src/report_preview.rs:45"
+ },
+ {
+  "key": "Recording stopped. Moth starts it again by itself.",
+  "placeholders": 0,
+  "where": "src-tauri/src/watch_supervisor.rs:50"
  },
  {
   "key": "Recording {} again, as you chose.",
@@ -5913,6 +6324,11 @@
   "where": "moth-core/src/error_catalog.rs:344"
  },
  {
+  "key": "Report saved to {}.",
+  "placeholders": 1,
+  "where": "moth-core/src/problem_report.rs:427"
+ },
+ {
   "key": "Reports help find the cause. You can read each one.",
   "placeholders": 0,
   "where": "moth-core/src/report_preview.rs:231"
@@ -6046,6 +6462,11 @@
   "key": "Saved a full backup to {}.",
   "placeholders": 1,
   "where": "moth-core/src/data_copy.rs:179"
+ },
+ {
+  "key": "Saved from {}, {} to {}.",
+  "placeholders": 3,
+  "where": "moth-core/src/coming_back.rs:76"
  },
  {
   "key": "Saved hours for {}.",
@@ -6365,7 +6786,7 @@
  {
   "key": "Show a code",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:397"
+  "where": "moth-core/src/first_run/sources.rs:398"
  },
  {
   "key": "Show a code on this device",
@@ -6421,6 +6842,11 @@
   "key": "Shows a notification on this phone while another of your devices records a game.",
   "placeholders": 0,
   "where": "moth-core/src/playing_elsewhere.rs:21"
+ },
+ {
+  "key": "Shows only what you picked under 'Shared in your monthly recap'.",
+  "placeholders": 0,
+  "where": "moth-core/src/public_page.rs:153"
  },
  {
   "key": "Shows unlocked achievements from stores that share them.",
@@ -6523,9 +6949,19 @@
   "where": "moth-core/src/settings_view/groups.rs:219"
  },
  {
+  "key": "Some of what another device sent could not be applied here, because it comes from a newer Moth. It is kept and applies after Moth is updated.",
+  "placeholders": 0,
+  "where": "src-tauri/src/set_events.rs:1266"
+ },
+ {
   "key": "Some received changes couldn't be applied.",
   "placeholders": 0,
   "where": "moth-core/src/sync_failure.rs:92"
+ },
+ {
+  "key": "Something went wrong saving this. Nothing was changed.",
+  "placeholders": 0,
+  "where": "src-tauri/src/writer.rs:127"
  },
  {
   "key": "Something went wrong. Try again, and if it keeps happening, send a problem report.",
@@ -6578,6 +7014,11 @@
   "where": "moth-core/src/toasts.rs:17"
  },
  {
+  "key": "Spreadsheet (CSV)",
+  "placeholders": 0,
+  "where": "moth-core/src/data_export.rs:29"
+ },
+ {
   "key": "Start Moth when you log in",
   "placeholders": 0,
   "where": "moth-core/src/settings_view/groups.rs:182"
@@ -6606,6 +7047,11 @@
   "key": "Starting {}. Game detection is off, so Moth records nothing for {}.",
   "placeholders": 2,
   "where": "moth-core/src/remote_play.rs:296"
+ },
+ {
+  "key": "Starting {}. Moth records from now.",
+  "placeholders": 1,
+  "where": "moth-core/src/play_text.rs:6"
  },
  {
   "key": "Starting {}. Moth records play on {} as {} until you close it.",
@@ -6708,6 +7154,11 @@
   "where": "src-tauri/src/steam_login_window.rs:113"
  },
  {
+  "key": "Steam did not send back a sign-in Moth could use. Try again.",
+  "placeholders": 0,
+  "where": "src-tauri/src/steam_login_window.rs:192"
+ },
+ {
   "key": "Steam didn't sign you in. Try again.",
   "placeholders": 0,
   "where": "moth-core/src/steam_qr.rs:556"
@@ -6736,6 +7187,11 @@
   "key": "Steam is turned off on this device; no call was made",
   "placeholders": 0,
   "where": "src-tauri/src/check_device.rs:138"
+ },
+ {
+  "key": "Steam isn't connected yet.",
+  "placeholders": 0,
+  "where": "src-tauri/src/sync.rs:135"
  },
  {
   "key": "Steam key",
@@ -6811,6 +7267,11 @@
   "key": "Step {} of {}",
   "placeholders": 2,
   "where": "moth-core/src/first_run/mod.rs:232"
+ },
+ {
+  "key": "Still playing?",
+  "placeholders": 0,
+  "where": "moth-core/src/phone_timer.rs:54"
  },
  {
   "key": "Still reading. Covers come next.",
@@ -6980,7 +7441,7 @@
  {
   "key": "Syncing through {}",
   "placeholders": 1,
-  "where": "moth-core/src/first_run/sources.rs:378"
+  "where": "moth-core/src/first_run/sources.rs:379"
  },
  {
   "key": "System",
@@ -7108,6 +7569,31 @@
   "where": "src-tauri/src/choice_questions.rs:109"
  },
  {
+  "key": "That decision is gone.",
+  "placeholders": 0,
+  "where": "src-tauri/src/choice_commands.rs:67"
+ },
+ {
+  "key": "That does not look like a SteamGridDB key.",
+  "placeholders": 0,
+  "where": "src-tauri/src/sgdb_key.rs:42"
+ },
+ {
+  "key": "That does not look like a Twitch Client ID and Secret.",
+  "placeholders": 0,
+  "where": "src-tauri/src/igdb_key.rs:44"
+ },
+ {
+  "key": "That does not look like an IsThereAnyDeal key.",
+  "placeholders": 0,
+  "where": "src-tauri/src/itad_key.rs:24"
+ },
+ {
+  "key": "That emulator doesn't run this system.",
+  "placeholders": 0,
+  "where": "src-tauri/src/emulators.rs:427"
+ },
+ {
   "key": "That export is over {} MB, more than Moth can read back in, so it was not saved.",
   "placeholders": 1,
   "where": "src-tauri/src/data_io/export.rs:91"
@@ -7143,14 +7629,24 @@
   "where": "moth-core/src/installed/folders.rs:33"
  },
  {
+  "key": "That game can't have a custom cover.",
+  "placeholders": 0,
+  "where": "src-tauri/src/change_cover.rs:108"
+ },
+ {
   "key": "That game has no release date ahead yet.",
   "placeholders": 0,
   "where": "src-tauri/src/commands/tonight.rs:317"
  },
  {
+  "key": "That game is listed twice.",
+  "placeholders": 0,
+  "where": "src-tauri/src/fill_hours.rs:132"
+ },
+ {
   "key": "That game isn't in your Library.",
   "placeholders": 0,
-  "where": "src-tauri/src/notify_permission.rs:61"
+  "where": "src-tauri/src/change_cover.rs:115"
  },
  {
   "key": "That is a shell or system tool, not a game. Choose the game's own program, or its folder instead.",
@@ -7166,6 +7662,11 @@
   "key": "That is not a folder.",
   "placeholders": 0,
   "where": "moth-core/src/installed/folders.rs:32"
+ },
+ {
+  "key": "That is not a saved choice.",
+  "placeholders": 0,
+  "where": "src-tauri/src/choice_commands.rs:53"
  },
  {
   "key": "That is not a way to keep this answer.",
@@ -7208,6 +7709,11 @@
   "where": "src-tauri/src/notify_permission.rs:66"
  },
  {
+  "key": "That isn't a year or month a recap can cover.",
+  "placeholders": 0,
+  "where": "moth-core/src/rewind_view/scope.rs:33"
+ },
+ {
   "key": "That isn't a {} key. Copy the whole key from {}.",
   "placeholders": 2,
   "where": "moth-core/src/api_key.rs:45"
@@ -7216,6 +7722,11 @@
   "key": "That isn't an Xbox Cloud Gaming or GeForce NOW game link. Open the game on the service's site and copy the address.",
   "placeholders": 0,
   "where": "moth-core/src/cloud.rs:67"
+ },
+ {
+  "key": "That isn't an emulated game.",
+  "placeholders": 0,
+  "where": "src-tauri/src/emulators.rs:437"
  },
  {
   "key": "That isn't the link from \"Select this person\". It starts with npf54789befb391a838://auth.",
@@ -7231,6 +7742,11 @@
   "key": "That location contains \"..\", so Moth can't tell which folder it means.",
   "placeholders": 0,
   "where": "moth-core/src/installed/folders.rs:29"
+ },
+ {
+  "key": "That month isn't over yet, so its recap isn't ready.",
+  "placeholders": 0,
+  "where": "src-tauri/src/rewind.rs:127"
  },
  {
   "key": "That name needs some letters or numbers.",
@@ -7275,12 +7791,17 @@
  {
   "key": "That question was already answered, or the hours changed.",
   "placeholders": 0,
-  "where": "src-tauri/src/placement.rs:258"
+  "where": "src-tauri/src/placement.rs:257"
  },
  {
   "key": "That question was already answered.",
   "placeholders": 0,
   "where": "src-tauri/src/pending_matches.rs:201"
+ },
+ {
+  "key": "That report is no longer on this device.",
+  "placeholders": 0,
+  "where": "src-tauri/src/report_gather.rs:228"
  },
  {
   "key": "That session is gone.",
@@ -7313,6 +7834,16 @@
   "where": "moth-core/src/saved_views.rs:177"
  },
  {
+  "key": "That wasn't {}",
+  "placeholders": 1,
+  "where": "moth-core/src/coming_back.rs:97"
+ },
+ {
+  "key": "That year isn't over yet, so its recap isn't ready.",
+  "placeholders": 0,
+  "where": "src-tauri/src/rewind.rs:126"
+ },
+ {
   "key": "That's empty. Paste the key from the email.",
   "placeholders": 0,
   "where": "src-tauri/src/licences.rs:124"
@@ -7333,6 +7864,21 @@
   "where": "src-tauri/src/licences.rs:126"
  },
  {
+  "key": "That's {} in, and about {} left for you.",
+  "placeholders": 2,
+  "where": "moth-core/src/coming_back.rs:79"
+ },
+ {
+  "key": "That's {} in, which is the estimate.",
+  "placeholders": 1,
+  "where": "moth-core/src/coming_back.rs:80"
+ },
+ {
+  "key": "That's {} in.",
+  "placeholders": 1,
+  "where": "moth-core/src/coming_back.rs:81"
+ },
+ {
   "key": "The Ludusavi you picked can't be started.",
   "placeholders": 0,
   "where": "moth-core/src/save_backup.rs:500"
@@ -7346,6 +7892,11 @@
   "key": "The PlayStation list was lost; connect again.",
   "placeholders": 0,
   "where": "src-tauri/src/choice_psn.rs:78"
+ },
+ {
+  "key": "The Steam account changed during the refresh; refresh again.",
+  "placeholders": 0,
+  "where": "src-tauri/src/sync.rs:237"
  },
  {
   "key": "The app's own icon from this phone.",
@@ -7386,6 +7937,11 @@
   "key": "The default: violet and amber",
   "placeholders": 0,
   "where": "moth-core/src/settings_view/groups.rs:215"
+ },
+ {
+  "key": "The delete did not finish.",
+  "placeholders": 0,
+  "where": "src-tauri/src/delete_all.rs:559"
  },
  {
   "key": "The disconnect did not finish.",
@@ -7435,7 +7991,7 @@
  {
   "key": "The game's folder is no longer there.",
   "placeholders": 0,
-  "where": "src-tauri/src/launcher/facts.rs:142"
+  "where": "src-tauri/src/handoffs.rs:118"
  },
  {
   "key": "The games Moth can see are already in your Library.",
@@ -7445,7 +8001,7 @@
  {
   "key": "The import did not finish.",
   "placeholders": 0,
-  "where": "src-tauri/src/data_io/dispatch.rs:115"
+  "where": "src-tauri/src/data_io/dispatch.rs:116"
  },
  {
   "key": "The installer is opening. Finish it, then start Moth.",
@@ -7461,6 +8017,11 @@
   "key": "The itch app installs {}. It needs your itch.io account signed in there.",
   "placeholders": 1,
   "where": "moth-core/src/handoff.rs:175"
+ },
+ {
+  "key": "The last run did not close properly.",
+  "placeholders": 0,
+  "where": "src-tauri/src/problems.rs:213"
  },
  {
   "key": "The launcher lists {}, but you set {}. Moth keeps yours until you choose.",
@@ -7521,6 +8082,11 @@
   "key": "The repo has newer commits ({} → {})",
   "placeholders": 2,
   "where": "moth-core/src/settings_view/about.rs:89"
+ },
+ {
+  "key": "The report did not finish.",
+  "placeholders": 0,
+  "where": "src-tauri/src/report_gather.rs:223"
  },
  {
   "key": "The restore kept what is here. Choosing the backup's replaces those lengths.",
@@ -7619,6 +8185,11 @@
   "where": "moth-core/src/first_run/reveal.rs:300"
  },
  {
+  "key": "The {} timer has run {}. Stop it if you finished, or leave it if you are still at it.",
+  "placeholders": 2,
+  "where": "moth-core/src/phone_timer.rs:54"
+ },
+ {
   "key": "The {} you've started",
   "placeholders": 1,
   "where": "moth-core/src/first_run/reveal.rs:294"
@@ -7649,9 +8220,19 @@
   "where": "moth-core/src/pairing/view.rs:110"
  },
  {
+  "key": "There are no hours to save.",
+  "placeholders": 0,
+  "where": "src-tauri/src/fill_hours.rs:121"
+ },
+ {
   "key": "There is no profile picture to remove.",
   "placeholders": 0,
   "where": "src-tauri/src/avatar.rs:37"
+ },
+ {
+  "key": "There isn't enough play in this recap any more, so the saved copy was kept.",
+  "placeholders": 0,
+  "where": "src-tauri/src/rewind.rs:212"
  },
  {
   "key": "There's already a session starting at that time.",
@@ -7730,6 +8311,11 @@
   "where": "moth-core/src/update.rs:263"
  },
  {
+  "key": "This data was made by a newer Moth, so this older version only reads it. Update Moth to change anything.",
+  "placeholders": 0,
+  "where": "src-tauri/src/db.rs:64"
+ },
+ {
   "key": "This device",
   "placeholders": 0,
   "where": "moth-core/src/settings_view/devices.rs:119"
@@ -7804,7 +8390,12 @@
  {
   "key": "This game has no Proton files yet; it starts fresh anyway.",
   "placeholders": 0,
-  "where": "src-tauri/src/proton_run.rs:335"
+  "where": "src-tauri/src/proton_run.rs:338"
+ },
+ {
+  "key": "This game has no custom cover.",
+  "placeholders": 0,
+  "where": "src-tauri/src/change_cover.rs:69"
  },
  {
   "key": "This game has no link to that service.",
@@ -7814,7 +8405,7 @@
  {
   "key": "This game is running. Close it first, then start fresh.",
   "placeholders": 0,
-  "where": "src-tauri/src/proton_run.rs:327"
+  "where": "src-tauri/src/proton_run.rs:330"
  },
  {
   "key": "This game is turned off in Ludusavi. Turn it on there to back it up.",
@@ -7835,6 +8426,11 @@
   "key": "This game's anti-cheat blocks Linux.",
   "placeholders": 0,
   "where": "moth-core/src/start_failure.rs:53"
+ },
+ {
+  "key": "This game's folder is still there; uninstall it instead.",
+  "placeholders": 0,
+  "where": "src-tauri/src/handoffs.rs:157"
  },
  {
   "key": "This is a Moth Sessions file: its hours are single sittings, not a game's total, so it can't be imported as a library. Use a Full backup to bring sessions back, or a Library file for hours.",
@@ -7952,6 +8548,16 @@
   "where": "moth-core/src/game_card/mod.rs:50"
  },
  {
+  "key": "Today {} · this week {}",
+  "placeholders": 2,
+  "where": "moth-core/src/coming_back.rs:111"
+ },
+ {
+  "key": "Too many games at once (at most {}).",
+  "placeholders": 1,
+  "where": "src-tauri/src/fill_hours.rs:124"
+ },
+ {
   "key": "Took it off the PlayStation hours.",
   "placeholders": 0,
   "where": "src-tauri/src/choice_stream.rs:71"
@@ -8037,6 +8643,11 @@
   "where": "src-tauri/src/unofficial_connectors.rs:978"
  },
  {
+  "key": "Twitch did not accept that Client ID and Secret.",
+  "placeholders": 0,
+  "where": "src-tauri/src/igdb_key.rs:35"
+ },
+ {
   "key": "Two devices changed the same thing",
   "placeholders": 0,
   "where": "moth-core/src/choice_words.rs:233"
@@ -8055,6 +8666,16 @@
   "key": "Type DELETE to confirm",
   "placeholders": 0,
   "where": "moth-core/src/settings_view/data.rs:215"
+ },
+ {
+  "key": "Type DELETE to confirm.",
+  "placeholders": 0,
+  "where": "src-tauri/src/delete_all.rs:426"
+ },
+ {
+  "key": "Type a name to find the game.",
+  "placeholders": 0,
+  "where": "moth-core/src/same_game.rs:81"
  },
  {
   "key": "Type any domain name, for example localhost.",
@@ -8145,6 +8766,11 @@
   "key": "Unknown streaming app.",
   "placeholders": 0,
   "where": "src-tauri/src/remote_play.rs:265"
+ },
+ {
+  "key": "Unknown system.",
+  "placeholders": 0,
+  "where": "src-tauri/src/emulators.rs:399"
  },
  {
   "key": "Unlock it to sign in to {}.",
@@ -8265,7 +8891,7 @@
  {
   "key": "Use it",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:376"
+  "where": "moth-core/src/first_run/sources.rs:377"
  },
  {
   "key": "Use name",
@@ -8295,7 +8921,7 @@
  {
   "key": "Use {}",
   "placeholders": 1,
-  "where": "moth-core/src/first_run/sources.rs:305"
+  "where": "moth-core/src/fill_hours.rs:80"
  },
  {
   "key": "Use {}'s games",
@@ -8540,6 +9166,11 @@
   "where": "moth-core/src/report_preview.rs:110"
  },
  {
+  "key": "Where your page will live once sync arrives.",
+  "placeholders": 0,
+  "where": "moth-core/src/public_page.rs:138"
+ },
+ {
   "key": "Which build this is.",
   "placeholders": 0,
   "where": "moth-core/src/settings_view/about.rs:111"
@@ -8563,6 +9194,11 @@
   "key": "Which game is the folder \"{}\"?",
   "placeholders": 1,
   "where": "moth-core/src/choice_words.rs:151"
+ },
+ {
+  "key": "Which game is {}?",
+  "placeholders": 1,
+  "where": "moth-core/src/unmatched.rs:163"
  },
  {
   "key": "White ice, cobalt and aurora colours, with frost over the game you're playing",
@@ -8765,7 +9401,7 @@
  {
   "key": "You're offline. Stores need internet. Pairing works on the same network.",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:409"
+  "where": "moth-core/src/first_run/sources.rs:410"
  },
  {
   "key": "You've played past every IGDB time, so there's no estimate.",
@@ -8788,6 +9424,11 @@
   "where": "moth-core/src/unofficial.rs:113"
  },
  {
+  "key": "Your Monthly recap card now says {}.",
+  "placeholders": 1,
+  "where": "moth-core/src/profile.rs:102"
+ },
+ {
   "key": "Your Steam game details are private. Set them to Public in Steam privacy settings, then retry.",
   "placeholders": 0,
   "where": "moth-core/src/first_run/sources.rs:133"
@@ -8806,6 +9447,11 @@
   "key": "Your data is deleted. A safety backup is in {}.",
   "placeholders": 1,
   "where": "moth-core/src/data_copy.rs:212"
+ },
+ {
+  "key": "Your data was deleted. Restart Moth first.",
+  "placeholders": 0,
+  "where": "src-tauri/src/wiping.rs:82"
  },
  {
   "key": "Your device is set to English.",
@@ -8838,6 +9484,11 @@
   "where": "src-tauri/src/choice_launcher.rs:121"
  },
  {
+  "key": "Your game",
+  "placeholders": 0,
+  "where": "src-tauri/src/phone_timer.rs:25"
+ },
+ {
   "key": "Your games are still loading",
   "placeholders": 0,
   "where": "moth-core/src/first_run/cases.rs:252"
@@ -8846,6 +9497,26 @@
   "key": "Your graphics driver has no Vulkan, which Proton needs.",
   "placeholders": 0,
   "where": "moth-core/src/start_failure.rs:52"
+ },
+ {
+  "key": "Your handle is now @{}.",
+  "placeholders": 1,
+  "where": "moth-core/src/profile.rs:98"
+ },
+ {
+  "key": "Your keychain is locked, so Moth cannot tell whether a SteamGridDB key is saved.",
+  "placeholders": 0,
+  "where": "src-tauri/src/sgdb_key.rs:61"
+ },
+ {
+  "key": "Your keychain is locked, so Moth cannot tell whether an IGDB key is saved.",
+  "placeholders": 0,
+  "where": "src-tauri/src/igdb_key.rs:65"
+ },
+ {
+  "key": "Your keychain is locked, so Moth cannot tell whether an IsThereAnyDeal key is saved.",
+  "placeholders": 0,
+  "where": "src-tauri/src/itad_key.rs:40"
  },
  {
   "key": "Your library and play time",
@@ -8941,9 +9612,14 @@
   "where": "moth-core/src/cover_view.rs:31"
  },
  {
+  "key": "Your page is private",
+  "placeholders": 0,
+  "where": "moth-core/src/public_page.rs:109"
+ },
+ {
   "key": "Your phone or another computer",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:395"
+  "where": "moth-core/src/first_run/sources.rs:396"
  },
  {
   "key": "Your profile name",
@@ -9520,6 +10196,11 @@
   "where": "moth-core/src/report_preview.rs:45"
  },
  {
+  "key": "played in {}",
+  "placeholders": 1,
+  "where": "moth-core/src/public_page.rs:124"
+ },
+ {
   "key": "played, from my stores",
   "placeholders": 0,
   "where": "moth-core/src/first_run/reveal.rs:372"
@@ -10066,6 +10747,16 @@
   "where": "moth-core/src/library_view.rs:686"
  },
  {
+  "key": "{} (paused)",
+  "placeholders": 1,
+  "where": "moth-core/src/phone_timer.rs:49"
+ },
+ {
+  "key": "{} (playing)",
+  "placeholders": 1,
+  "where": "moth-core/src/phone_timer.rs:48"
+ },
+ {
   "key": "{} ({} of history)",
   "placeholders": 2,
   "where": "moth-core/src/self_check.rs:371"
@@ -10093,7 +10784,7 @@
  {
   "key": "{} Install it with: {}",
   "placeholders": 2,
-  "where": "src-tauri/src/commands/play.rs:329"
+  "where": "src-tauri/src/commands/play.rs:332"
  },
  {
   "key": "{} KB",
@@ -10131,9 +10822,24 @@
   "where": "moth-core/src/toasts.rs:58"
  },
  {
+  "key": "{} Nothing was changed.",
+  "placeholders": 1,
+  "where": "src-tauri/src/undo.rs:76"
+ },
+ {
   "key": "{} Searching sent the game's name and your key to steamgriddb.com, and nothing else.",
   "placeholders": 1,
   "where": "moth-core/src/cover_view.rs:87"
+ },
+ {
+  "key": "{} The change could not be taken back.",
+  "placeholders": 1,
+  "where": "src-tauri/src/undo.rs:73"
+ },
+ {
+  "key": "{} The previous picture could not be put back.",
+  "placeholders": 1,
+  "where": "src-tauri/src/avatar.rs:272"
  },
  {
   "key": "{} above its lowest ever",
@@ -10174,6 +10880,11 @@
   "key": "{} all say {}.",
   "placeholders": 2,
   "where": "moth-core/src/decision_view.rs:119"
+ },
+ {
+  "key": "{} already has hours, so there is nothing to fill in. Change them on its card.",
+  "placeholders": 1,
+  "where": "src-tauri/src/fill_hours.rs:85"
  },
  {
   "key": "{} and {} are now one game.",
@@ -10246,6 +10957,16 @@
   "plural_of": "{} copies · {}|other",
   "placeholders": 2,
   "where": "moth-core/src/game_card/header.rs:103"
+ },
+ {
+  "key": "{} could not be added.|other",
+  "placeholders": 1,
+  "where": "src-tauri/src/phone_games.rs:333"
+ },
+ {
+  "key": "{} could not be disconnected.",
+  "placeholders": 1,
+  "where": "src-tauri/src/disconnect.rs:95"
  },
  {
   "key": "{} counted as games.",
@@ -10367,6 +11088,16 @@
   "key": "{} disconnected. Your games and sessions stay on this device.",
   "placeholders": 1,
   "where": "moth-core/src/settings_view/stores.rs:342"
+ },
+ {
+  "key": "{} doesn't fit a game with no play.",
+  "placeholders": 1,
+  "where": "src-tauri/src/library_commands/fields.rs:19"
+ },
+ {
+  "key": "{} doesn't fit a game with this much play.",
+  "placeholders": 1,
+  "where": "src-tauri/src/library_commands/fields.rs:19"
  },
  {
   "key": "{} doesn't offer this. Moth reads the same play history {} shows, through a service {} hasn't published. It can stop working at any time, and Moth will tell you when it does.",
@@ -10621,6 +11352,11 @@
   "where": "moth-core/src/year_view/collection.rs:283"
  },
  {
+  "key": "{} games' hours|other",
+  "placeholders": 1,
+  "where": "src-tauri/src/placement.rs:498"
+ },
+ {
   "key": "{} games, each counted once|other",
   "placeholders": 1,
   "where": "moth-core/src/first_run/cases.rs:283"
@@ -10773,6 +11509,16 @@
   "where": "src-tauri/src/bounded.rs:77"
  },
  {
+  "key": "{} is marked finished but has no hours.",
+  "placeholders": 1,
+  "where": "moth-core/src/fill_hours.rs:71"
+ },
+ {
+  "key": "{} is marked finished but has no hours. How Long to Beat says {} (main story).",
+  "placeholders": 2,
+  "where": "moth-core/src/fill_hours.rs:70"
+ },
+ {
   "key": "{} is no longer in its folder.",
   "placeholders": 1,
   "where": "moth-core/src/start_failure.rs:50"
@@ -10810,7 +11556,7 @@
  {
   "key": "{} is on this network. Pair with it?",
   "placeholders": 1,
-  "where": "moth-core/src/first_run/sources.rs:404"
+  "where": "moth-core/src/first_run/sources.rs:405"
  },
  {
   "key": "{} is this device, or a copy that has the same name. Take it out of the list, or give the copy its own data.",
@@ -10833,9 +11579,19 @@
   "where": "moth-core/src/saved_views.rs:171"
  },
  {
+  "key": "{} isn't connected yet.",
+  "placeholders": 1,
+  "where": "src-tauri/src/sync.rs:555"
+ },
+ {
   "key": "{} isn't installed on this computer.",
   "placeholders": 1,
   "where": "src-tauri/src/remote_play.rs:267"
+ },
+ {
+  "key": "{} isn't marked finished any more.",
+  "placeholders": 1,
+  "where": "src-tauri/src/fill_hours.rs:82"
  },
  {
   "key": "{} isn't on the wishlist",
@@ -10977,6 +11733,11 @@
   "where": "moth-core/src/times_up.rs:46"
  },
  {
+  "key": "{} of {}.",
+  "placeholders": 2,
+  "where": "moth-core/src/coming_back.rs:109"
+ },
+ {
   "key": "{} on sale · {} at their lowest price",
   "placeholders": 2,
   "where": "moth-core/src/deals_view.rs:138"
@@ -11023,6 +11784,11 @@
   "key": "{} problems in the last 30 days.|other",
   "placeholders": 1,
   "where": "moth-core/src/settings_view/help.rs:34"
+ },
+ {
+  "key": "{} recap",
+  "placeholders": 1,
+  "where": "moth-core/src/public_page.rs:144"
  },
  {
   "key": "{} refreshed · {}.",
@@ -11120,6 +11886,16 @@
   "where": "moth-core/src/first_run/cases.rs:254"
  },
  {
+  "key": "{} so far.",
+  "placeholders": 1,
+  "where": "moth-core/src/phone_timer.rs:50"
+ },
+ {
+  "key": "{} so far. Open Moth to stop the timer.",
+  "placeholders": 1,
+  "where": "moth-core/src/phone_timer.rs:48"
+ },
+ {
   "key": "{} store",
   "plural_of": "{} stores|other",
   "placeholders": 1,
@@ -11154,7 +11930,7 @@
  {
   "key": "{} to {} letters, numbers, dots or underscores.",
   "placeholders": 2,
-  "where": "moth-core/src/profile.rs:89"
+  "where": "moth-core/src/profile.rs:94"
  },
  {
   "key": "{} today",
@@ -11289,6 +12065,11 @@
   "key": "{} · refreshed {}",
   "placeholders": 2,
   "where": "moth-core/src/unofficial.rs:417"
+ },
+ {
+  "key": "{} · same as your PC game",
+  "placeholders": 1,
+  "where": "moth-core/src/phone_match.rs:145"
  },
  {
   "key": "{} · this device",

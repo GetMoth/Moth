@@ -189,7 +189,7 @@ fn judge(app: &AppHandle, session: &Arc<Session>, url: &Url) -> bool {
         SteamNav::BadReturn => {
             let declined = matches!(parse_assertion(url, &session.nonce), Err(moth_core::steam_openid::AssertionError::Cancelled));
             session.note(if declined { "sign-in declined" } else { "hand-back without a usable assertion" });
-            let result = if declined { StoreConnected::cancelled(crate::steam_login_window::app_lang(app), STORE) } else { StoreConnected::failed(STORE, "Steam did not send back a sign-in Moth could use. Try again.") };
+            let result = if declined { StoreConnected::cancelled(crate::steam_login_window::app_lang(app), STORE) } else { StoreConnected::failed(STORE, moth_core::i18n::tr(crate::steam_login_window::app_lang(app), "Steam did not send back a sign-in Moth could use. Try again.")) };
             give_up(app, session, result);
             false
         }

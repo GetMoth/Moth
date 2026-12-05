@@ -5529,6 +5529,7 @@ Rule: a lock in this table is taken for a short in-memory change unless the Held
 | `UNSENT` | `report_gather.rs` | memory | the bundle the last failed `send_report` held, for 30 minutes, so "Save to file" writes that same bundle |
 | `TOKENS` | `igdb.rs` | memory | Twitch tokens for IGDB, by Client ID and token address, until they expire; cleared when the key is saved or removed. Reached through `IgdbEndpoints::production()`; tests use their own `TokenCache` |
 | `DEVICE_LANGUAGE` | `repo/settings.rs` | memory | the device's language, set at startup by `set_device_locale`; read only to resolve the `auto` language setting |
+| `READER` | `ipc.rs` | memory | the language the page was loaded in, set by `ui_copy`; read when an `IpcError` is serialized to put an English catalogue key in that language |
 | `SERIAL` | `updates.rs` (tests) | none | test-only; keeps the tests that touch `REMOTE_OFF` from running at once |
 | `LAST_PASSES` | `device_sync.rs` | memory | last pass per transport for the self-check; held for a map insert or read |
 | `LAST` | `check_device.rs` | memory | last self-check result; held for a clone or replace |
@@ -5601,6 +5602,15 @@ Defaults chosen without Nenad: an unclassified authored message keeps code `inte
 
 The page: `tauri.ts` `call()` turns a rejection shaped like `IpcError` into a `MothError` (`app/src/api/errors.ts`, an `Error` with `.code`). `messageOf(e)` is the one place that turns any rejection into the sentence shown; the per-file `e instanceof Error ? e.message : String(e)` copies are gone.
 
+
+Errors in the reader's language (2026-12-05): an error is classified on its English text and translated after.
+`IpcError` serializes its message through `tr` in the language the page was loaded in (`ipc::set_reader_language`,
+set by `settings::ui_copy`, which the page calls at every start and after the language changes), so any message
+that is still an English catalogue key when it leaves reads translated; a sentence already worded (with names or
+numbers filled in) passes unchanged. English messages that are meant as keys are marked with `i18n_key` so
+`scripts/rust_keys.mjs` finds them. Busy refusals (`background::Refusal`, `still_busy_message`) stay English
+constants for `ipc_error::classify`; which work is still running goes to the log. A problem's title is
+translated when its stored message is a catalogue key; other stored messages show as they were.
 ### The generated contract (A25)
 
 `command_names.rs` has two tests. The first compares the `generate_handler!` list in `lib.rs` with the command names `tauri.ts` calls. The second (`contract`) parses each registered command's source with `syn` (dev-dependency) and writes `app/src/bindings/commands.ts`:

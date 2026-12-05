@@ -227,7 +227,7 @@ pub async fn undo_change(app: tauri::AppHandle, token: String) -> IpcResult<()> 
 
 pub fn undo_change_now(app: tauri::AppHandle, state: State<AppState>, undo: State<UndoStore>, token: String) -> Result<(), String> {
     let mut conn = state.open()?;
-    let entry = undo.take(&token).ok_or("Nothing to undo: that change is too old or was already undone.")?;
+    let entry = undo.take(&token).ok_or(moth_core::i18n::i18n_key("Nothing to undo: that change is too old or was already undone."))?;
     let covers = entry.changes_covers();
     let live = entry.changes_live();
     let lookup_back_on = entry.restores_lookup();

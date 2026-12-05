@@ -318,12 +318,12 @@ fn folder_in(conn: &Connection) -> Result<Option<FolderIn>> {
     }
     if let Some(chosen) = crate::device_sync::chosen_folder(conn)? {
         let name = chosen.file_name().and_then(|n| n.to_str()).map(String::from).unwrap_or_default();
-        let provider = moth_core::shared_folder::pick(&[name]).map_or("A shared folder", |f| f.provider);
+        let provider = moth_core::shared_folder::pick(&[name]).map_or("", |f| f.provider);
         return Ok(Some(FolderIn { provider: provider.into(), path: format!("{}/Moth", crate::sync_screen::tilde(&chosen)), chosen: true }));
     }
     Ok(crate::sync_screen::detected_folder().map(|dir| {
         let name = dir.file_name().and_then(|n| n.to_str()).map(String::from).unwrap_or_default();
-        let provider = moth_core::shared_folder::pick(&[name]).map_or("A shared folder", |f| f.provider);
+        let provider = moth_core::shared_folder::pick(&[name]).map_or("", |f| f.provider);
         FolderIn { provider: provider.into(), path: format!("{}/Moth", crate::sync_screen::tilde(&dir)), chosen: false }
     }))
 }

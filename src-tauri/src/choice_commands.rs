@@ -50,7 +50,7 @@ pub async fn forget_choice(app: tauri::AppHandle, kind: String, scope: String) -
 pub fn forget_choice_now(state: State<AppState>, wiping: State<Wiping>, kind: String, scope: String) -> Result<RememberedChoices, String> {
     wiping.check()?;
     let conn = state.open()?;
-    let kind = ChoiceKind::from_key(&kind).ok_or("That is not a saved choice.")?;
+    let kind = ChoiceKind::from_key(&kind).ok_or(moth_core::i18n::i18n_key("That is not a saved choice."))?;
     choice_rules::forget_here(&conn, kind, &scope).map_err(err)?;
     choice_questions::view(&conn, Utc::now()).map_err(err)
 }
@@ -64,7 +64,7 @@ pub async fn undo_decided(app: tauri::AppHandle, id: String) -> IpcResult<Rememb
 pub fn undo_decided_now(state: State<AppState>, wiping: State<Wiping>, id: String) -> Result<RememberedChoices, String> {
     wiping.check()?;
     let conn = state.open()?;
-    let id: i64 = id.parse().map_err(|_| "That decision is gone.")?;
+    let id: i64 = id.parse().map_err(|_| moth_core::i18n::i18n_key("That decision is gone."))?;
     undo_decided_in(&conn, id)
 }
 

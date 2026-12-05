@@ -165,7 +165,7 @@ fn deliver(app: &AppHandle, built: DevArchive) -> IpcResult<Option<String>> {
     let file = dir.join(&built.file_name);
     std::fs::write(&file, &built.bytes).map_err(|e| format!("could not prepare the export: {e}"))?;
     crate::android_bridge::share_file(&file, "application/zip").map_err(|e| e.to_string())?;
-    Ok(Some(format!("Developer export {} is ready to send.", built.file_name)))
+    Ok(Some(moth_core::i18n::tr_with(crate::steam_login_window::app_lang(app), "Developer export {} is ready to send.", &[&built.file_name])))
 }
 
 #[cfg(not(target_os = "android"))]
@@ -174,7 +174,7 @@ fn deliver(app: &AppHandle, built: DevArchive) -> IpcResult<Option<String>> {
     let Some(picked) = app.dialog().file().set_file_name(&built.file_name).add_filter("Zip", &["zip"]).blocking_save_file() else { return Ok(None) };
     let shown = picked.to_string();
     crate::data_io::write_picked(app, picked, &built.bytes)?;
-    Ok(Some(format!("Developer export saved to {shown}.")))
+    Ok(Some(moth_core::i18n::tr_with(crate::steam_login_window::app_lang(app), "Developer export saved to {}.", &[&shown])))
 }
 
 #[cfg(test)]

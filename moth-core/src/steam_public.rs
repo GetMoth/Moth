@@ -6,7 +6,7 @@ pub const COMMUNITY: &str = "https://steamcommunity.com";
 pub const PRIVACY_SETTINGS_URL: &str = "https://steamcommunity.com/my/edit/settings?snapshot=true";
 pub const FIND_ID_URL: &str = "https://help.steampowered.com/en/faqs/view/2816-BE67-5B69-0FEC";
 
-pub const NOT_A_PROFILE: &str = "Enter your Steam profile name, the web address of your profile, or the 17-digit ID.";
+pub const NOT_A_PROFILE: &str = crate::i18n::i18n_key("Enter your Steam profile name, the web address of your profile, or the 17-digit ID.");
 pub const NOT_FOUND: &str = crate::i18n::i18n_key("Steam doesn't know that profile name. Fix the spelling and try again.");
 /// Stored as the Steam sync error when the games list is private, so first run can show frame 1f.
 pub const PRIVATE_ERROR: &str = "Steam can't see your games yet";

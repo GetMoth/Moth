@@ -301,7 +301,7 @@ impl<Tz: chrono::TimeZone + Copy> CardShaper<'_, Tz> {
             store_minutes: owned.playtime_minutes,
             imported_hours: owned.imported_hours,
             not_game: kind.effective.hidden,
-            kind_label: kind.effective.reason,
+            kind_label: crate::i18n::tr(self.lang, &kind.effective.reason),
             kind_by_user: kind.effective.by_user,
             kind_includes: kind.includes,
             name: owned.name,

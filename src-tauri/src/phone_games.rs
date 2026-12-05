@@ -226,7 +226,7 @@ pub(crate) fn found_view(conn: &rusqlite::Connection, available: bool, usage_acc
         }
     }
     hidden.sort_by_key(|a| a.label.to_lowercase());
-    let apps = found_apps(open, &index);
+    let apps = found_apps(crate::repo::language(conn), open, &index);
     let count = found_count(&apps);
     Ok(PhoneFoundView { available, usage_access, count, count_label: moth_core::i18n::tr_with(crate::repo::language(conn), "Found on this phone · {}", &[&count.to_string()]), apps, dismissed: hidden })
 }
@@ -261,7 +261,7 @@ pub(crate) fn add_items(conn: &mut rusqlite::Connection, items: Vec<PhoneAddItem
             let (appid, is_new) = match &item.choice {
                 PhoneChoice::SameGame { appid } => (appid.clone(), false),
                 PhoneChoice::NewGame => {
-                    let name = moth_core::installed::copy::manual_name(&item.label)?;
+                    let name = moth_core::installed::copy::manual_name(moth_core::i18n::Lang::English, &item.label)?;
                     let known = crate::commands::local_appid_for(conn, &name).map_err(|e| e.to_string())?;
                     if crate::repo::load_local_games(conn).map_err(|e| e.to_string())?.contains_key(&known) {
                         (known, false)
@@ -325,11 +325,12 @@ pub fn add_phone_games(state: State<AppState>, wiping: State<crate::wiping::Wipi
     schedule_background(&conn);
     let w = crate::library::World::load(&conn, &state.data_dir).map_err(|e| e.to_string())?;
     let n = joined + created;
+    let lang = w.lang();
     let toast = match (n, failed.len()) {
-        (0, 0) => "Nothing to add".to_string(),
-        (n, 0) => format!("Added {n} {}", if n == 1 { "game" } else { "games" }),
-        (0, f) => format!("Could not add {f} {}", if f == 1 { "app" } else { "apps" }),
-        (n, f) => format!("Added {n}, {f} could not be added"),
+        (0, 0) => moth_core::i18n::tr(lang, "Nothing to add."),
+        (n, 0) => moth_core::i18n::tr_plural(lang, n as i64, "Added 1 game.", "Added {} games."),
+        (0, f) => moth_core::i18n::tr_plural(lang, f as i64, "Could not add 1 app.", "Could not add {} apps."),
+        (n, f) => moth_core::i18n::tr_with(lang, "{} {}", &[&moth_core::i18n::tr_plural(lang, n as i64, "Added 1 game.", "Added {} games."), &moth_core::i18n::tr_plural(lang, f as i64, "1 could not be added.", "{} could not be added.")]),
     };
     Ok(PhoneAddResult { joined, created, failed, toast, found: build_found(&conn).map_err(|e| e.to_string())?, library: crate::library::library_view(&w) })
 }

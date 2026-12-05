@@ -424,7 +424,7 @@ pub(crate) fn switch_shared_id(conn: &Connection, own: DeviceId) -> Result<Devic
     let fresh = take_new_id(conn)?;
     crate::diag::note_device(fresh.as_str());
     log::warn!("another install writes under this device id; took a new one old={} new={}", moth_core::diag_log::short_id(own.as_str()), moth_core::diag_log::short_id(fresh.as_str()));
-    crate::problems::record(moth_core::problem_report::ProblemKind::Sync, "Another copy of Moth was writing under this device's name, so this one took a new name. Things you changed here since the data folder was copied stay on this device.", None);
+    crate::problems::record(moth_core::problem_report::ProblemKind::Sync, moth_core::i18n::i18n_key("Another copy of Moth was writing under this device's name, so this one took a new name. Things you changed here since the data folder was copied stay on this device."), None);
     Ok(fresh)
 }
 
@@ -612,7 +612,7 @@ pub(crate) fn take_chunk(conn: &Connection, key: &SyncKey, device: &DeviceId, fi
         Ok(chunk) => chunk,
         Err(ChunkError::Format(version)) => {
             log::warn!("chunk refused peer={} range={} reason=newer_format format={version}; waiting for an update", moth_core::diag_log::short_id(device.as_str()), moth_core::diag_log::range(first, last));
-            crate::problems::record(moth_core::problem_report::ProblemKind::Sync, "Another device saves its changes in a newer format than this Moth reads. Update Moth here; until then nothing more is taken from that device, and nothing is lost.", Some(&format!("events {first} to {last}: format {version}")));
+            crate::problems::record(moth_core::problem_report::ProblemKind::Sync, moth_core::i18n::i18n_key("Another device saves its changes in a newer format than this Moth reads. Update Moth here; until then nothing more is taken from that device, and nothing is lost."), Some(&format!("events {first} to {last}: format {version}")));
             crate::sync_peers::note_format(conn, device.as_str(), u32::from(version), first);
             report.paused += 1;
             report.note(SyncStep::Receive, SyncReason::NewerFormat, device);

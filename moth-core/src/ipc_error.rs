@@ -350,7 +350,7 @@ mod tests {
         assert_eq!(classify(Refusal::Wiping.message()).code, ErrorCode::Wiping);
         assert_eq!(classify(Refusal::Paused.message()).code, ErrorCode::Busy);
         assert_eq!(classify(Refusal::Stopping.message()).code, ErrorCode::Busy);
-        let busy = crate::background::still_busy_message(&["library_sync".to_string()], "the delete");
+        let busy = crate::background::still_busy_message(false);
         assert_eq!(classify(&busy).code, ErrorCode::Busy);
         assert_eq!(classify(&busy).message, busy);
     }

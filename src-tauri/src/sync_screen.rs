@@ -125,7 +125,7 @@ pub async fn sync_use_detected_folder(app: tauri::AppHandle) -> IpcResult<SyncSt
     crate::writer::run(&app, "sync_use_detected_folder", move |app| {
         let state: State<AppState> = tauri::Manager::state(app);
         let conn = state.open()?;
-        let folder = detected_folder().ok_or("No shared folder was found. Choose one instead.")?;
+        let folder = detected_folder().ok_or(moth_core::i18n::i18n_key("No shared folder was found. Choose one instead."))?;
         crate::device_sync::choose_folder(&conn, folder.to_str()).map_err(|e| e.to_string())?;
         build(&conn, &state.data_dir).map_err(|e| e.to_string())
     })

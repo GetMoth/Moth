@@ -2,7 +2,7 @@ use std::collections::HashMap;
 
 use chrono::{Datelike, NaiveDate};
 
-use crate::format::{ago_text, fh, fhm};
+use crate::format::{fh, fhm};
 use crate::plan::Plan;
 
 
@@ -97,7 +97,7 @@ pub(super) fn now_view(inp: &TonightInput, by_id: &HashMap<&str, &ViewGame>, p: 
         .map(|g| now_game(inp, g, p, 0.0, false));
     NowView {
         state,
-        last_played_ago: focus.filter(|_| state == NowState::Idle).map(|g| ago_text(g.days_quiet)),
+        last_played_ago: focus.filter(|_| state == NowState::Idle).map(|g| crate::i18n::helpers::ago_text(inp.lang, g.days_quiet)),
         since: inp.live.as_ref().map(|l| l.started_clock.clone()),
         source_label: inp.live.as_ref().map(|l| l.source_label.clone()),
         played_secs: inp.live.as_ref().map(|l| l.played_secs),

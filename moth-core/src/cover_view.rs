@@ -90,7 +90,7 @@ pub fn sgdb_search_view(lang: Lang, game: &str, clear: bool, options: Vec<CoverO
     }
 }
 
-pub const SGDB_NO_KEY: &str = "Add a SteamGridDB key in Settings to search there.";
+pub const SGDB_NO_KEY: &str = crate::i18n::i18n_key("Add a SteamGridDB key in Settings to search there.");
 pub const SGDB_UNREACHABLE: &str = "Couldn't reach SteamGridDB. Make sure you're online, then try again.";
 pub const SGDB_KEY_REJECTED: &str = crate::i18n::i18n_key("SteamGridDB didn't accept your key. Remove it in Settings, then paste a new one.");
 

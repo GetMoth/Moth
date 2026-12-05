@@ -65,12 +65,15 @@ pub fn push_then_build<T>(conn: &mut Connection, undo: &UndoStore, entry: UndoEn
     match build(conn) {
         Ok(built) => Ok((built, token)),
         Err(e) => {
+            let lang = crate::repo::language(conn);
+            let e = moth_core::i18n::tr(lang, &e);
             if let Some(entry) = undo.take(&token) {
                 if let Err(back) = apply(conn, entry) {
-                    return Err(format!("{e} (and the change could not be taken back: {back:#})"));
+                    log::warn!("undo: the change could not be taken back reason={}", moth_core::diag_log::value(&format!("{back:#}")));
+                    return Err(moth_core::i18n::tr_with(lang, "{} The change could not be taken back.", &[&e]));
                 }
             }
-            Err(format!("{e} Nothing was changed."))
+            Err(moth_core::i18n::tr_with(lang, "{} Nothing was changed.", &[&e]))
         }
     }
 }
@@ -226,7 +229,7 @@ pub struct NothingToUndo;
 
 impl std::fmt::Display for NothingToUndo {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.write_str("Nothing to undo \u{2014} it changed again.")
+        f.write_str(moth_core::i18n::i18n_key("Nothing to undo \u{2014} it changed again."))
     }
 }
 

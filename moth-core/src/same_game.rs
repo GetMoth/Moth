@@ -1,6 +1,7 @@
 //! "Same game as...": the copy-identity action on the game card. Pure planning of the
 //! identity rows to write, and the dialog's candidate list; storage is the caller's.
 
+use crate::i18n::{tr, tr_with, Lang};
 use std::collections::{BTreeSet, HashMap};
 
 use serde::Serialize;
@@ -31,11 +32,11 @@ pub struct SameGameAction {
     pub copies: Vec<SameGameCopy>,
 }
 
-pub fn action(copies: &[(String, String)]) -> SameGameAction {
+pub fn action(lang: Lang, copies: &[(String, String)]) -> SameGameAction {
     let listed = if copies.len() > 1 { copies } else { &[] };
     SameGameAction {
-        label: "Same game as…".to_string(),
-        copies: listed.iter().map(|(appid, store)| SameGameCopy { appid: appid.clone(), store: store.clone(), unlink_label: "Not the same game".to_string() }).collect(),
+        label: tr(lang, "Same game as…"),
+        copies: listed.iter().map(|(appid, store)| SameGameCopy { appid: appid.clone(), store: store.clone(), unlink_label: tr(lang, "Not the same game") }).collect(),
     }
 }
 
@@ -69,16 +70,16 @@ pub struct SameGameCandidates {
 
 /// Up to `CANDIDATE_LIMIT` games whose name matches every word typed, alphabetical; nothing typed
 /// lists nothing.
-pub fn candidates(name: &str, query: &str, games: &[CandidateGame]) -> SameGameCandidates {
+pub fn candidates(lang: Lang, name: &str, query: &str, games: &[CandidateGame]) -> SameGameCandidates {
     let q = query.trim();
     let mut hits: Vec<&CandidateGame> = if q.is_empty() { vec![] } else { games.iter().filter(|g| matches(q, &[&g.name])).collect() };
     hits.sort_by_key(|g| (g.name.to_lowercase(), g.appid.clone()));
     SameGameCandidates {
-        title: "Same game as…".to_string(),
-        body: format!("Pick the game {name} is another copy of. Their hours and sessions will be counted together."),
-        placeholder: "Search your games".to_string(),
-        empty_text: if q.is_empty() { "Type a name to find the game.".to_string() } else { format!("No game matches “{q}”.") },
-        confirm_label: "Same game".to_string(),
+        title: tr(lang, "Same game as…"),
+        body: tr_with(lang, "Pick the game {} is another copy of. Their hours and sessions will be counted together.", &[name]),
+        placeholder: tr(lang, "Search your games"),
+        empty_text: if q.is_empty() { tr(lang, "Type a name to find the game.") } else { tr_with(lang, "No game matches “{}”.", &[q]) },
+        confirm_label: tr(lang, "Same game"),
         results: hits.into_iter().take(CANDIDATE_LIMIT).map(|g| SameGameCandidate { appid: g.appid.clone(), name: g.name.clone(), meta: g.stores.join(" · ") }).collect(),
     }
 }
@@ -192,17 +193,17 @@ mod tests {
     #[test]
     fn candidates_are_a_bounded_name_search() {
         let games: Vec<CandidateGame> = (0..12).map(|i| game(&i.to_string(), &format!("Hades {i:02}"))).chain([game("99", "Celeste")]).collect();
-        let v = candidates("Hades", "hades", &games);
+        let v = candidates(Lang::English, "Hades", "hades", &games);
         assert_eq!((v.results.len(), v.results[0].name.as_str()), (CANDIDATE_LIMIT, "Hades 00"));
-        assert!(candidates("Hades", "  ", &games).results.is_empty());
-        assert_eq!(candidates("Hades", "cel", &games).results[0].appid, "99");
-        assert_eq!(candidates("Hades", "zzz", &games).empty_text, "No game matches “zzz”.");
+        assert!(candidates(Lang::English, "Hades", "  ", &games).results.is_empty());
+        assert_eq!(candidates(Lang::English, "Hades", "cel", &games).results[0].appid, "99");
+        assert_eq!(candidates(Lang::English, "Hades", "zzz", &games).empty_text, "No game matches “zzz”.");
     }
 
     #[test]
     fn the_card_lists_copies_only_when_there_are_several() {
-        assert!(action(&[("1".into(), "Steam".into())]).copies.is_empty());
-        let a = action(&[("1".into(), "Steam".into()), ("gog:1".into(), "GOG".into())]);
+        assert!(action(Lang::English, &[("1".into(), "Steam".into())]).copies.is_empty());
+        let a = action(Lang::English, &[("1".into(), "Steam".into()), ("gog:1".into(), "GOG".into())]);
         assert_eq!((a.copies.len(), a.label.as_str()), (2, "Same game as…"));
     }
 }

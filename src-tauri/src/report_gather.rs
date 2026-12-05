@@ -164,7 +164,7 @@ async fn save_text(app: &AppHandle, text: String) -> IpcResult<Option<String>> {
     let Some(picked) = picked else { return Ok(None) };
     let shown = crate::data_io::picked_label_for(app, &picked);
     crate::data_io::write_picked(app, picked, text.as_bytes())?;
-    Ok(Some(pr::saved_toast(&shown)))
+    Ok(Some(pr::saved_toast(crate::steam_login_window::app_lang(app), &shown)))
 }
 
 /// The bundle the last send could not deliver, with the note and problem it was built for, kept in
@@ -208,6 +208,7 @@ pub async fn save_report_to_file(app: AppHandle, note: Option<String>, problem: 
 
 #[tauri::command]
 pub async fn send_report(app: AppHandle, note: Option<String>, problem: Option<String>) -> IpcResult<SendOutcome> {
+    let lang = crate::steam_login_window::app_lang(&app);
     tauri::async_runtime::spawn_blocking(move || {
         let state = app.state::<AppState>();
         let bundle = bundle_from_request(&state, note.clone(), problem.clone())?;
@@ -219,19 +220,19 @@ pub async fn send_report(app: AppHandle, note: Option<String>, problem: Option<S
         Ok(outcome)
     })
     .await
-    .map_err(|e| format!("The report did not finish: {e}"))?
+    .map_err(|e| crate::ipc::IpcError::with_detail(moth_core::ipc_error::ErrorCode::Internal, moth_core::i18n::tr(lang, "The report did not finish."), e.to_string()))?
 }
 
 #[tauri::command(async)]
 pub fn get_sent_report_preview(state: State<AppState>, id: String) -> IpcResult<SentPreview> {
-    let (entry, bundle) = crate::auto_report::sent_report(&state, &id).ok_or("That report is no longer on this device.")?;
+    let (entry, bundle) = crate::auto_report::sent_report(&state, &id).ok_or_else(|| crate::ipc::IpcError::localized(crate::change_cover::lang_of(&state), "That report is no longer on this device."))?;
     Ok(rp::sent_preview(state.open_read().map(|c| crate::repo::language(&c)).unwrap_or_default(), &entry, &bundle, crate::auto_report::local_offset_minutes()))
 }
 
 #[tauri::command]
 pub async fn save_sent_report_to_file(app: AppHandle, id: String) -> IpcResult<Option<String>> {
     let state = app.state::<AppState>();
-    let (_, bundle) = crate::auto_report::sent_report(&state, &id).ok_or("That report is no longer on this device.")?;
+    let (_, bundle) = crate::auto_report::sent_report(&state, &id).ok_or_else(|| crate::ipc::IpcError::localized(crate::change_cover::lang_of(&state), "That report is no longer on this device."))?;
     save_text(&app, rp::text(&bundle)).await
 }
 

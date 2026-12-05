@@ -210,7 +210,7 @@ pub fn start(logs_dir: PathBuf) {
         let problems: Vec<ProblemRecord> = read(&logs_dir.join(PROBLEMS_FILE));
         if let Some(note) = pr::left_behind(&marker, boot_time(), &problems) {
             if note.panic.is_none() {
-                record_in(&logs_dir, ProblemKind::UncleanExit, "The last run did not close properly", Some(&format!("started {} on version {}, last alive {}", marker.started_at, marker.version, marker.last_alive.as_deref().unwrap_or("unknown"))));
+                record_in(&logs_dir, ProblemKind::UncleanExit, moth_core::i18n::i18n_key("The last run did not close properly."), Some(&format!("started {} on version {}, last alive {}", marker.started_at, marker.version, marker.last_alive.as_deref().unwrap_or("unknown"))));
             }
             // A developer stopping `cargo tauri dev` is not a crash worth a dialog.
             if !cfg!(debug_assertions) {

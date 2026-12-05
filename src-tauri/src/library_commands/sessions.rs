@@ -67,7 +67,7 @@ pub fn library_store_check_now(state: State<AppState>, undo: State<UndoStore>, w
             library_ops::keep_moths_excess(p, &copy_appid, &store, -m.diff_hours);
             Ok(toasts::store_hours_kept(w.lang(), &name_of(w, &appid)))
         }),
-        (StoreCheckAction::Fix, false) => Err("Moth counted more than the store; there is nothing to add.".to_string()),
+        (StoreCheckAction::Fix, false) => Err(moth_core::i18n::tr(w.lang(), "Moth counted more than the store; there is nothing to add.")),
         (StoreCheckAction::Fix, true) => {
             if m.held {
                 return Err(moth_core::i18n::tr(w.lang(), "Notifications already asks about these hours. Place them there."));

@@ -7,7 +7,8 @@
 use chrono::Datelike;
 use serde::Serialize;
 
-use crate::format::fh;
+use crate::format::fh_l;
+use crate::i18n::{tr, tr_plural, tr_with, Lang};
 use crate::rewind_view::{RewindEntry, ShareFlags};
 use crate::year_view::{self, Ctx, CoverRef, YearInput};
 
@@ -94,61 +95,63 @@ fn cover(ctx: &Ctx, appid: &str) -> CoverRef {
 }
 
 fn playing(ctx: &Ctx, input: &YearInput) -> Option<PlayingLine> {
+    let lang = input.lang;
     if let Some(live) = &input.live {
-        return Some(PlayingLine { label: "Playing right now".into(), cover: cover(ctx, &live.appid) });
+        return Some(PlayingLine { label: tr(lang, "Playing right now"), cover: cover(ctx, &live.appid) });
     }
     let last = ctx.sessions.iter().max_by_key(|s| s.start)?;
     let fresh = (input.today - last.start.date()).num_days() <= RECENT_DAYS;
-    (fresh && ctx.game(&last.appid).is_some_and(|g| g.playing)).then(|| PlayingLine { label: "Playing lately".into(), cover: cover(ctx, &last.appid) })
+    (fresh && ctx.game(&last.appid).is_some_and(|g| g.playing)).then(|| PlayingLine { label: tr(lang, "Playing lately"), cover: cover(ctx, &last.appid) })
 }
 
-fn banner(public: bool) -> Option<PrivateBanner> {
+fn banner(lang: Lang, public: bool) -> Option<PrivateBanner> {
     (!public).then(|| PrivateBanner {
-        title: "Your page is private".into(),
-        body: "Nobody can open it until you make it public. Moth has no server yet, so this is a preview.".into(),
-        cta: "Make it public".into(),
+        title: tr(lang, "Your page is private"),
+        body: tr(lang, "Nobody can open it until you make it public. Moth has no server yet, so this is a preview."),
+        cta: tr(lang, "Make it public"),
     })
 }
 
 pub fn build(year: &YearInput, page: &PublicPageInput) -> PublicPageView {
     let ctx = Ctx::new(year);
+    let lang = year.lang;
     let w = ctx.window_facts(ctx.year_span());
     let this_year = year.today.format("%Y").to_string();
     let rewind_year = year.today.year() - 1;
-    let name = page.name.clone().filter(|n| !n.trim().is_empty()).unwrap_or_else(|| "You".to_string());
+    let name = page.name.clone().filter(|n| !n.trim().is_empty()).unwrap_or_else(|| tr(lang, "You"));
     let mut stats = vec![];
     if page.share.hours {
-        stats.push(PageStat { value: fh(w.hours), label: format!("played in {this_year}") });
+        stats.push(PageStat { value: fh_l(lang, w.hours), label: tr_with(lang, "played in {}", &[&this_year]) });
     }
-    stats.push(PageStat { value: w.game_hours.len().to_string(), label: "games".into() });
-    stats.push(PageStat { value: w.finished.len().to_string(), label: "finished".into() });
+    stats.push(PageStat { value: w.game_hours.len().to_string(), label: tr_plural(lang, w.game_hours.len() as i64, "game", "games") });
+    stats.push(PageStat { value: w.finished.len().to_string(), label: tr(lang, "finished") });
     let top = if page.share.top {
-        w.game_hours.iter().take(TOP_COUNT).map(|(a, h)| PageGame { cover: cover(&ctx, a), hours_label: page.share.hours.then(|| fh(*h)) }).collect()
+        w.game_hours.iter().take(TOP_COUNT).map(|(a, h)| PageGame { cover: cover(&ctx, a), hours_label: page.share.hours.then(|| fh_l(lang, *h)) }).collect()
     } else {
         vec![]
     };
     let kind = if page.share.kind { year_view::build(year).overview.kind.map(|k| k.name) } else { None };
     PublicPageView {
         private: !page.public,
-        banner: banner(page.public),
+        banner: banner(lang, page.public),
         address: page.handle.as_ref().map(|h| format!("{ADDRESS_HOST}{h}")),
-        address_note: page.handle.as_ref().map(|_| "Where your page will live once sync arrives.".to_string()),
+        address_note: page.handle.as_ref().map(|_| tr(lang, "Where your page will live once sync arrives.")),
         initial: name.chars().next().map(|c| c.to_uppercase().to_string()).unwrap_or_default(),
         avatar_url: page.avatar_url.clone(),
         name,
         handle: page.handle.clone(),
         kind,
-        rewind_label: format!("{rewind_year} recap"),
+        rewind_label: tr_with(lang, "{} recap", &[&rewind_year.to_string()]),
         rewind_playable: page.rewind.playable,
         rewind_year,
         stats,
         playing: playing(&ctx, year),
-        top_title: "Most played this year".into(),
+        top_title: tr(lang, "Most played this year"),
         top,
-        finished_title: format!("Finished in {this_year}"),
+        finished_title: tr_with(lang, "Finished in {}", &[&this_year]),
         finished: w.finished.iter().take(FINISHED_COUNT).map(|g| cover(&ctx, &g.appid)).collect(),
-        footer: "Shows only what you picked under 'Shared in your Rewind'.".into(),
-        change_label: "Change what's shown".into(),
+        footer: tr(lang, "Shows only what you picked under 'Shared in your monthly recap'."),
+        change_label: tr(lang, "Change what's shown"),
     }
 }
 

@@ -24,9 +24,9 @@ pub enum Refusal {
 impl Refusal {
     pub fn message(self) -> &'static str {
         match self {
-            Refusal::Wiping => "Moth is deleting its data, so this was stopped.",
-            Refusal::Paused => "Moth is restoring a backup, so this was not saved. Try again in a moment.",
-            Refusal::Stopping => "Moth is closing, so this was not saved.",
+            Refusal::Wiping => crate::i18n::i18n_key("Moth is deleting its data, so this was stopped."),
+            Refusal::Paused => crate::i18n::i18n_key("Moth is restoring a backup, so this was not saved. Try again in a moment."),
+            Refusal::Stopping => crate::i18n::i18n_key("Moth is closing, so this was not saved."),
         }
     }
 
@@ -105,9 +105,14 @@ pub fn quiesce_line(scope: &str, waited_ms: u64, stuck: &[String]) -> String {
 }
 
 /// What the person reads when a delete or a restore cannot go on because work is still running.
-pub fn still_busy_message(stuck: &[String], action: &str) -> String {
-    let names = if stuck.is_empty() { "background work".to_string() } else { stuck.iter().map(|n| n.replace('_', " ")).collect::<Vec<_>>().join(", ") };
-    format!("Moth is still finishing {names}, so {action} was not started and nothing was changed. Try again in a moment.")
+/// `restore` says which was refused (a restore, else Delete all). The English stays a catalogue key so the error
+/// is classified first and translated after; which work is still running is the caller's to log.
+pub fn still_busy_message(restore: bool) -> String {
+    if restore {
+        crate::i18n::i18n_key("Moth is still finishing background work, so the restore was not started and nothing was changed. Try again in a moment.").to_string()
+    } else {
+        crate::i18n::i18n_key("Moth is still finishing background work, so the delete was not started and nothing was changed. Try again in a moment.").to_string()
+    }
 }
 
 #[cfg(test)]
@@ -160,8 +165,8 @@ mod tests {
 
     #[test]
     fn the_busy_sentence_says_what_is_running_and_that_nothing_changed() {
-        let text = still_busy_message(&["folder_sync".into(), "routines".into()], "the delete");
-        assert!(text.contains("folder sync, routines") && text.contains("the delete was not started") && text.contains("nothing was changed"));
-        assert!(still_busy_message(&[], "the restore").contains("background work"));
+        let text = still_busy_message(false);
+        assert!(text.contains("the delete was not started") && text.contains("nothing was changed") && !text.contains("folder"));
+        assert!(still_busy_message(true).contains("the restore"));
     }
 }

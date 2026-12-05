@@ -30,7 +30,7 @@ pub fn validate(scope: RewindScope) -> Result<(), String> {
         RewindScope::Month { year, month } => (year, month),
     };
     if !(FIRST_YEAR..=LAST_YEAR).contains(&year) || !(1..=12).contains(&month) {
-        return Err("That isn't a year or month a Rewind can cover.".into());
+        return Err(crate::i18n::i18n_key("That isn't a year or month a recap can cover.").into());
     }
     Ok(())
 }

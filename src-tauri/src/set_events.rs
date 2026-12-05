@@ -1263,7 +1263,7 @@ fn apply_remote_in(conn: &Connection, uuid: &str) -> Result<usize> {
         crate::db::after_commit(conn, crate::licence_upkeep::licences_arrived);
     }
     if newly > 0 {
-        crate::problems::record(moth_core::problem_report::ProblemKind::Sync, "Some of what another device sent could not be applied here, because it comes from a newer Moth. It is kept and applies after Moth is updated.", None);
+        crate::problems::record(moth_core::problem_report::ProblemKind::Sync, moth_core::i18n::i18n_key("Some of what another device sent could not be applied here, because it comes from a newer Moth. It is kept and applies after Moth is updated."), None);
     }
     Ok(n)
 }

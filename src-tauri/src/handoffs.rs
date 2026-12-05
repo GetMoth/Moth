@@ -115,7 +115,7 @@ pub fn get_housekeeping(state: State<AppState>, appid: String) -> IpcResult<Hous
 pub fn open_install_folder(state: State<AppState>, appid: String) -> IpcResult<()> {
     let conn = state.open()?;
     crate::commands::ensure_game_known(&conn, &appid)?;
-    let folder = crate::launcher::facts(&conn, &appid).map_err(|e| e.to_string())?.folder.filter(|f| Path::new(f).is_dir()).ok_or("The game's folder is no longer there.")?;
+    let folder = crate::launcher::facts(&conn, &appid).map_err(|e| e.to_string())?.folder.filter(|f| Path::new(f).is_dir()).ok_or_else(|| moth_core::i18n::tr(repo::language(&conn), "The game's folder is no longer there."))?;
     Ok(tauri_plugin_opener::open_path(folder, None::<&str>).map_err(|e| e.to_string())?)
 }
 
@@ -128,7 +128,7 @@ pub fn uninstall_game(state: State<AppState>, appid: String) -> IpcResult<String
     if let Some(url) = url {
         crate::outer_env::open_url(&url)?;
     }
-    Ok(note.ok_or_else(|| "Moth doesn't know what installed this game.".to_string())?)
+    Ok(note.ok_or_else(|| moth_core::i18n::tr(repo::language(&conn), "Moth doesn't know what installed this game."))?)
 }
 
 /// "Remove from installed"'s answer: the toast and the token that puts the rows back.
@@ -154,7 +154,7 @@ pub fn remove_from_installed_now(app: tauri::AppHandle, state: State<AppState>, 
 
 fn remove_in(conn: &Connection, undo: &UndoStore, appid: &str) -> Result<InstallRemoved, String> {
     crate::commands::ensure_game_known(conn, appid)?;
-    let note = with_input(conn, appid, |i| handoff::housekeeping(i).remove_install.and_then(|b| b.note))?.ok_or("This game's folder is still there; uninstall it instead.")?;
+    let note = with_input(conn, appid, |i| handoff::housekeeping(i).remove_install.and_then(|b| b.note))?.ok_or_else(|| moth_core::i18n::tr(repo::language(&conn), "This game's folder is still there; uninstall it instead."))?;
     let removed = crate::installed_store::remove_game(conn, appid).map_err(|e| e.to_string())?;
     let token = undo.push(UndoEntry::RemovedInstall { appid: appid.to_string(), removed: Box::new(removed) });
     Ok(InstallRemoved { toast: note, undo: token })
@@ -166,8 +166,8 @@ fn install_plan(conn: &Connection, appid: &str, env: &Env, phone: bool) -> Resul
         let app_name = (handoff::install_via(i) == Some(InstallVia::HeroicEpic)).then(|| heroic_epic_app_name(conn, &env.paths, moth_core::stores::external_id(appid))).flatten();
         match (handoff::install_url(i, app_name.as_deref()), handoff::install_note(i)) {
             (Some(url), Some(note)) => Ok((url, note)),
-            (None, Some(_)) => handoff::store_url(appid, i.name, i.os).map(|url| (url, handoff::install_fallback_note(i.lang, i.name))).ok_or_else(|| "Moth knows no store page for this game.".to_string()),
-            _ => Err("No launcher on this computer can install this game.".to_string()),
+            (None, Some(_)) => handoff::store_url(appid, i.name, i.os).map(|url| (url, handoff::install_fallback_note(i.lang, i.name))).ok_or_else(|| moth_core::i18n::tr(repo::language(&conn), "Moth knows no store page for this game.")),
+            _ => Err(moth_core::i18n::tr(repo::language(&conn), "No launcher on this computer can install this game.")),
         }
     })?
 }
@@ -187,7 +187,7 @@ pub fn show_in_store(state: State<AppState>, appid: String) -> IpcResult<()> {
     let conn = state.open()?;
     crate::commands::ensure_game_known(&conn, &appid)?;
     let name = repo::game_name(&conn, &appid).map_err(|e| e.to_string())?;
-    let url = handoff::store_url(&appid, &name, crate::commands::current_os()).ok_or("Moth knows no store page for this game.")?;
+    let url = handoff::store_url(&appid, &name, crate::commands::current_os()).ok_or_else(|| moth_core::i18n::tr(repo::language(&conn), "Moth knows no store page for this game."))?;
     Ok(crate::outer_env::open_url(&url)?)
 }
 

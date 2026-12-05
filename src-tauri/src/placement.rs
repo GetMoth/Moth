@@ -12,7 +12,6 @@ use tauri::State;
 
 use moth_core::devices::store_default_device;
 use moth_core::domain::Session;
-use moth_core::format::fhm;
 use moth_core::placement::{self, Answer, Context, Decision, Delta, DeltaEntry, Draft, PlacementCheck, PlacementDayInput, PlacementView, StoreHistory, Zone};
 
 use crate::commands::AppState;
@@ -433,7 +432,7 @@ fn place_checked(conn: &Connection, id: &str, days: Vec<PlacementDayInput>) -> R
         let loaded = Loaded::load(conn).map_err(|e| Refused::Broken(err(e)))?;
         let delta = loaded.find(id).map_err(Refused::Declined)?;
         let drafts = loaded.with_context(|ctx| placement::drafts_for(&delta, &days, ctx)).map_err(Refused::Declined)?;
-        let summary = format!("Placed {} of {}.", fhm(delta.minutes / 60.0), loaded.game_name(&delta));
+        let summary = moth_core::i18n::tr_with(loaded.lang, "Placed {} of {}.", &[&moth_core::format::fhm_l(loaded.lang, delta.minutes / 60.0), &loaded.game_name(&delta)]);
         let decision = Decision { delta, answer: Answer::Placed, days };
         Ok((store_answer(conn, &loaded, decision, &drafts).map_err(|e| Refused::Broken(err(e)))?, summary))
     })
@@ -449,7 +448,7 @@ pub fn not_play(conn: &Connection, id: &str) -> Result<(UndoEntry, String), Stri
     crate::db::write_msg(conn, |conn| {
         let loaded = Loaded::load(conn).map_err(err)?;
         let delta = loaded.find(id)?;
-        let summary = format!("Left {} of {} out.", fhm(delta.minutes / 60.0), loaded.game_name(&delta));
+        let summary = moth_core::i18n::tr_with(loaded.lang, "Left {} of {} out.", &[&moth_core::format::fhm_l(loaded.lang, delta.minutes / 60.0), &loaded.game_name(&delta)]);
         let (id, before) = (delta.id(), loaded.stored(&delta.id(), Answer::NotPlay));
         let combined = placement::combine(before, Decision { delta, answer: Answer::NotPlay, days: vec![] }, &loaded.placed);
         let void = loaded.stored(&id, Answer::Placed).filter(|d| !placement::is_live(d, &loaded.placed)).cloned();
@@ -474,6 +473,7 @@ pub fn place_suggested(conn: &Connection, group: Option<&str>) -> Result<(UndoEn
 }
 
 fn place_suggested_in(conn: &Connection, group: Option<&str>) -> Result<(UndoEntry, String), String> {
+    let lang = repo::language(conn);
     let pending = Loaded::load(conn).map_err(err)?.pending();
     let ids: Vec<String> = pending.iter().filter(|d| group.is_none_or(|g| placement::group_key(&d.account, d.from_at, d.to_at) == g)).map(Delta::id).collect();
     let (mut entries, mut left, mut broken) = (vec![], 0, None);
@@ -493,9 +493,10 @@ fn place_suggested_in(conn: &Connection, group: Option<&str>) -> Result<(UndoEnt
         left = ids.len() - entries.len();
     }
     if entries.is_empty() {
-        return Err(broken.unwrap_or_else(|| "Moth couldn't fit its suggested days around your recorded play. Place them one at a time.".to_string()));
+        return Err(broken.unwrap_or_else(|| moth_core::i18n::tr(lang, "Moth couldn't fit its suggested days around your recorded play. Place them one at a time.")));
     }
-    let summary = if left == 0 { format!("Placed {} on the suggested days.", plural(entries.len())) } else { format!("Placed {}; {left} still need you.", plural(entries.len())) };
+    let placed = moth_core::i18n::tr_plural(lang, entries.len() as i64, "1 game's hours", "{} games' hours");
+    let summary = if left == 0 { moth_core::i18n::tr_with(lang, "Placed {} on the suggested days.", &[&placed]) } else { moth_core::i18n::tr_plural_with(lang, left as i64, "Placed {2}; 1 still needs you.", "Placed {2}; {1} still need you.", &[&placed]) };
     Ok((UndoEntry::Many(entries), summary))
 }
 
@@ -503,10 +504,6 @@ fn suggest(conn: &Connection, id: &str) -> Result<Vec<PlacementDayInput>, String
     let loaded = Loaded::load(conn).map_err(err)?;
     let delta = loaded.find(id)?;
     Ok(loaded.with_context(|ctx| placement::suggested_days(&delta, ctx)))
-}
-
-fn plural(n: usize) -> String {
-    if n == 1 { "1 game's hours".to_string() } else { format!("{n} games' hours") }
 }
 
 #[derive(Debug, Serialize)]

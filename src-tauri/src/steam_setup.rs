@@ -222,12 +222,12 @@ pub fn disconnect(repo_root: &Path, data_dir: &Path, conn: &rusqlite::Connection
 /// accepted the pair, and the two writes stand or fall together: if the key cannot be stored the link goes
 /// back to what it was, and if the account cannot be linked the key is never stored.
 pub fn connect(repo_root: &Path, data_dir: &Path, conn: &rusqlite::Connection, wiping: &crate::wiping::Wiping, api_key: &str, steam_id: &str, test: impl FnOnce(&str, &str) -> Result<(), IpcError>) -> Result<SteamSetup, IpcError> {
-    let key = check_key(api_key)?;
-    let id = check_steam_id(steam_id)?;
-    test(&key, &id)?;
-    wiping.check()?;
-    let _linking = crate::disconnect::guard();
     let lang = crate::repo::language(conn);
+    let key = check_key(api_key).map_err(|e| IpcError::localized(lang, e))?;
+    let id = check_steam_id(steam_id).map_err(|e| IpcError::localized(lang, e))?;
+    test(&key, &id)?;
+    wiping.check().map_err(|e| IpcError::localized(lang, e))?;
+    let _linking = crate::disconnect::guard();
     let not_linked = |e: anyhow::Error| IpcError::with_detail(moth_core::ipc_error::ErrorCode::Internal, moth_core::i18n::tr(lang, KEY_NOT_LINKED), format!("{e:#}"));
     let previous = crate::repo::linked_steam_id(conn).map_err(not_linked)?;
     link_account(conn, &id).map_err(not_linked)?;
