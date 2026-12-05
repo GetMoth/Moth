@@ -6951,7 +6951,7 @@
  {
   "key": "Some of what another device sent could not be applied here, because it comes from a newer Moth. It is kept and applies after Moth is updated.",
   "placeholders": 0,
-  "where": "src-tauri/src/set_events.rs:1299"
+  "where": "src-tauri/src/set_events.rs:1300"
  },
  {
   "key": "Some received changes couldn't be applied.",
@@ -8001,7 +8001,7 @@
  {
   "key": "The import did not finish.",
   "placeholders": 0,
-  "where": "src-tauri/src/data_io/dispatch.rs:120"
+  "where": "src-tauri/src/data_io/dispatch.rs:119"
  },
  {
   "key": "The installer is opening. Finish it, then start Moth.",
@@ -9026,7 +9026,7 @@
   "where": "moth-core/src/connect_copy.rs:258"
  },
  {
-  "key": "Waiting for {}: {} for {}. They show once {} has been refreshed.",
+  "key": "Waiting for {}: {} for {}. This shows once {} has been refreshed.",
   "placeholders": 4,
   "where": "src-tauri/src/backup/restore.rs:46"
  },

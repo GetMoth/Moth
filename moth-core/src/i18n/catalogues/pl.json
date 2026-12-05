@@ -1183,7 +1183,7 @@
   "of {} played": "z {} zagranych",
   "of {} since {}": "z {} od {}",
   "of {} so far": "z {} do tej pory",
-  "off": "wył.",
+  "off": "wyłączone",
   "ok": "ok",
   "on last year": "względem zeszłego roku",
   "on new games": "na nowe gry",
@@ -3733,7 +3733,6 @@
   "Weekly hours": "Godziny tygodniowo",
   "Worth noting": "Warto zauważyć",
   "{} for {} (\"{}\") is not a date and was skipped.": "{1} dla {2}: „{3}” nie jest datą – pominięto.",
-  "Waiting for {}: {} for {}. They show once {} has been refreshed.": "Na {1} czeka: {2} dla {3}. Pojawią się po odświeżeniu {4}.",
   "{} for {} is out of range and was skipped.": "{1} dla {2} jest poza zakresem i została pominięta.",
   "{} for {}: kept {}, the backup had {}.": "{1} dla {2}: zachowano {3}, kopia zapasowa miała {4}.",
   "{}: kept {}, the backup had {}.": "{}: zachowano {}, kopia zapasowa miała {}.",
@@ -3961,5 +3960,15 @@
   "{} · same as your PC game": "{} · to samo co twoja gra na PC",
   "A shared folder": "Folder współdzielony",
   "Moth found a shared folder. Use it to sync your devices?": "Moth znalazł folder współdzielony. Użyć go do synchronizacji twoich urządzeń?",
-  "The {} copy": "Kopia z {}"
+  "The {} copy": "Kopia ze sklepu {}",
+  "Waiting for {}: {} for {}. This shows once {} has been refreshed.": "Na {1} czeka: {2} dla {3}. Pojawi się po odświeżeniu {4}.",
+  "{} games have no length yet and aren't counted.|one": "{} gra nie ma jeszcze długości i nie jest liczona.",
+  "{} games have no length yet and aren't counted.|few": "{} gry nie mają jeszcze długości i nie są liczone.",
+  "{} games have no length yet and aren't counted.|many": "{} gier nie ma jeszcze długości i nie są liczone.",
+  "{} games have no length yet, so they aren't on the timeline.|one": "{} gra nie ma jeszcze długości, więc nie ma jej na osi czasu.",
+  "{} games have no length yet, so they aren't on the timeline.|few": "{} gry nie mają jeszcze długości, więc nie ma ich na osi czasu.",
+  "{} games have no length yet, so they aren't on the timeline.|many": "{} gier nie ma jeszcze długości, więc nie ma ich na osi czasu.",
+  "{2}. Moth tries again by itself; {1} games have no length until then.|one": "{2}. Moth sam spróbuje ponownie; {1} gra do tego czasu nie ma długości.",
+  "{2}. Moth tries again by itself; {1} games have no length until then.|few": "{2}. Moth sam spróbuje ponownie; {1} gry do tego czasu nie mają długości.",
+  "{2}. Moth tries again by itself; {1} games have no length until then.|many": "{2}. Moth sam spróbuje ponownie; {1} gier do tego czasu nie ma długości."
 }

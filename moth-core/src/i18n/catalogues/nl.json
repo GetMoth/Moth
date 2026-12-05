@@ -3364,7 +3364,6 @@
   "Weekly hours": "Uren per week",
   "Worth noting": "Het vermelden waard",
   "{} for {} (\"{}\") is not a date and was skipped.": "{1} voor {2} (\"{3}\") is geen datum en is overgeslagen.",
-  "Waiting for {}: {} for {}. They show once {} has been refreshed.": "Wacht op {1}: {2} voor {3}. Ze verschijnen zodra {4} is vernieuwd.",
   "{} for {} is out of range and was skipped.": "{1} voor {2} ligt buiten het bereik en is overgeslagen.",
   "{} for {}: kept {}, the backup had {}.": "{1} voor {2}: {3} behouden, de back-up had {4}.",
   "{}: kept {}, the backup had {}.": "{}: {} behouden, de back-up had {}.",
@@ -3556,5 +3555,6 @@
   "{} · same as your PC game": "{} · hetzelfde als je pc-game",
   "A shared folder": "Een gedeelde map",
   "Moth found a shared folder. Use it to sync your devices?": "Moth heeft een gedeelde map gevonden. Gebruiken om je apparaten te synchroniseren?",
-  "The {} copy": "De {}-kopie"
+  "The {} copy": "De {}-kopie",
+  "Waiting for {}: {} for {}. This shows once {} has been refreshed.": "Wacht op {1}: {2} voor {3}. Het verschijnt zodra {4} is vernieuwd."
 }

@@ -3273,7 +3273,6 @@
   "Weekly hours": "주간 시간",
   "Worth noting": "주목할 점",
   "{} for {} (\"{}\") is not a date and was skipped.": "{2}의 {1} 값(\"{3}\")은 날짜가 아니라서 건너뛰었어요.",
-  "Waiting for {}: {} for {}. They show once {} has been refreshed.": "{1}을(를) 기다리는 중이에요: {3}에 대한 {2}. {4}을(를) 새로 고치면 표시돼요.",
   "{} for {} is out of range and was skipped.": "{2}의 {1} 값이 범위를 벗어나 건너뛰었어요.",
   "{} for {}: kept {}, the backup had {}.": "{2}의 {1}: 현재 값 {3}을(를) 유지했어요. 백업에는 {4}이(가) 있었어요.",
   "{}: kept {}, the backup had {}.": "{}: 현재 값 {}을(를) 유지했어요. 백업에는 {}이(가) 있었어요.",
@@ -3447,5 +3446,6 @@
   "{} · same as your PC game": "{} · PC 게임과 같아요",
   "A shared folder": "공유 폴더",
   "Moth found a shared folder. Use it to sync your devices?": "공유 폴더를 찾았어요. 기기 동기화에 사용할까요?",
-  "The {} copy": "{} 사본"
+  "The {} copy": "{} 사본",
+  "Waiting for {}: {} for {}. This shows once {} has been refreshed.": "{1}을(를) 기다리는 중이에요: {3}에 대한 {2}. {4}을(를) 새로 고치면 표시돼요."
 }

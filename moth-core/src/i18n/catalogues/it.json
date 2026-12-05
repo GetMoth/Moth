@@ -3278,7 +3278,7 @@
   "for {} and {}": "per {} e {}",
   "game folder": "cartella del gioco",
   "launch setup": "configurazione di avvio",
-  "on": "attivo",
+  "on": "attivato",
   "program path": "percorso del programma",
   "weekly hours": "ore settimanali",
   "{} made it start, but its launch setup changed meanwhile, so Moth did not save it.": "{} l'ha fatto avviare, ma nel frattempo la sua configurazione di avvio è cambiata, quindi Moth non l'ha salvato.",
@@ -3420,7 +3420,6 @@
   "Weekly hours": "Ore settimanali",
   "Worth noting": "Da segnalare",
   "{} for {} (\"{}\") is not a date and was skipped.": "{} per {}: “{}” non è una data, valore saltato.",
-  "Waiting for {}: {} for {}. They show once {} has been refreshed.": "In attesa di {1}: {2} per {3}. Compariranno dopo la ricarica di {4}.",
   "{} for {} is out of range and was skipped.": "{} per {} è fuori intervallo ed è stata saltata.",
   "{} for {}: kept {}, the backup had {}.": "{} per {}: mantenuto {}, il backup aveva {}.",
   "{}: kept {}, the backup had {}.": "{}: mantenuto {}, il backup aveva {}.",
@@ -3624,5 +3623,6 @@
   "{} · same as your PC game": "{} · uguale al tuo gioco per PC",
   "A shared folder": "Una cartella condivisa",
   "Moth found a shared folder. Use it to sync your devices?": "Moth ha trovato una cartella condivisa. Usarla per sincronizzare i tuoi dispositivi?",
-  "The {} copy": "La copia di {}"
+  "The {} copy": "La copia di {}",
+  "Waiting for {}: {} for {}. This shows once {} has been refreshed.": "In attesa di {1}: {2} per {3}. Comparirà dopo la ricarica di {4}."
 }

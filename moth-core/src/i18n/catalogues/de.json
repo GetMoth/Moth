@@ -3114,7 +3114,7 @@
   "Adding all of it counts those hours twice; adding only the part nothing covers keeps the total honest if the recording was right.": "Wenn du alles hinzufügst, werden diese Stunden doppelt gezählt; wenn du nur den Teil hinzufügst, den nichts abdeckt, bleibt die Summe richtig, falls die Aufzeichnung stimmte.",
   "All of it": "Alles",
   "All of them": "Alle",
-  "Another device changed {} from {} to {}.": "Ein anderes Gerät hat {} von {} auf {} geändert.",
+  "Another device changed {} from {} to {}.": "Ein anderes Gerät hat „{}“ von {} auf {} geändert.",
   "Connected as a different account.": "Als anderes Konto verbunden.",
   "Connected; your history is kept.": "Verbunden; dein Verlauf bleibt erhalten.",
   "Count it as play": "Als Spielzeit zählen",
@@ -3356,7 +3356,6 @@
   "Weekly hours": "Wochenstunden",
   "Worth noting": "Erwähnenswert",
   "{} for {} (\"{}\") is not a date and was skipped.": "{} für {} („{}“) ist kein Datum und wurde übersprungen.",
-  "Waiting for {}: {} for {}. They show once {} has been refreshed.": "Warten auf {1}: {2} für {3}. Die Einträge erscheinen, sobald {4} aktualisiert wurde.",
   "{} for {} is out of range and was skipped.": "{} für {} liegt außerhalb des gültigen Bereichs und wurde übersprungen.",
   "{} for {}: kept {}, the backup had {}.": "{} für {}: {} behalten, das Backup hatte {}.",
   "{}: kept {}, the backup had {}.": "{}: {} behalten, das Backup hatte {}.",
@@ -3560,5 +3559,6 @@
   "{} · same as your PC game": "{} · wie dein PC-Spiel",
   "A shared folder": "Ein geteilter Ordner",
   "Moth found a shared folder. Use it to sync your devices?": "Moth hat einen geteilten Ordner gefunden. Damit deine Geräte synchronisieren?",
-  "The {} copy": "Die {}-Kopie"
+  "The {} copy": "Die {}-Kopie",
+  "Waiting for {}: {} for {}. This shows once {} has been refreshed.": "Warten auf {1}: {2} für {3}. Das erscheint, sobald {4} aktualisiert wurde."
 }

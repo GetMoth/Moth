@@ -3432,7 +3432,6 @@
   "Weekly hours": "Horas semanais",
   "Worth noting": "Vale a pena notar",
   "{} for {} (\"{}\") is not a date and was skipped.": "{1} de {2}: \"{3}\" não é uma data, valor ignorado.",
-  "Waiting for {}: {} for {}. They show once {} has been refreshed.": "Aguardando {1}: {2} para {3}. Aparecem depois que {4} for recarregado.",
   "{} for {} is out of range and was skipped.": "{1} de {2} está fora do intervalo e foi ignorada.",
   "{} for {}: kept {}, the backup had {}.": "{1} de {2}: mantido {3}, o backup tinha {4}.",
   "{}: kept {}, the backup had {}.": "{}: mantido {}, o backup tinha {}.",
@@ -3624,5 +3623,6 @@
   "{} · same as your PC game": "{} · igual ao seu jogo de PC",
   "A shared folder": "Uma pasta compartilhada",
   "Moth found a shared folder. Use it to sync your devices?": "O Moth encontrou uma pasta compartilhada. Usá-la para sincronizar seus dispositivos?",
-  "The {} copy": "A cópia ({})"
+  "The {} copy": "A cópia ({})",
+  "Waiting for {}: {} for {}. This shows once {} has been refreshed.": "Aguardando {1}: {2} para {3}. Aparece depois que {4} for recarregado."
 }

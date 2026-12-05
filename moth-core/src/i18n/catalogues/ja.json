@@ -2455,7 +2455,6 @@
   "Weekly hours": "週ごとの時間",
   "Worth noting": "注目点",
   "{} for {} (\"{}\") is not a date and was skipped.": "{}（{}、「{}」）は日付ではないため、スキップしました。",
-  "Waiting for {}: {} for {}. They show once {} has been refreshed.": "{1} を待っています：{3}の{2}。{4} を再読み込みすると表示されます。",
   "{} for {} is out of range and was skipped.": "{}（{}）は範囲外のため、スキップしました。",
   "{} for {}: kept {}, the backup had {}.": "{}（{}）：{}を残しました（バックアップは{}）。",
   "{}: kept {}, the backup had {}.": "{}：{}を残しました（バックアップは{}）。",
@@ -2641,5 +2640,6 @@
   "{} · same as your PC game": "{} · PC のゲームと同じ",
   "A shared folder": "共有フォルダー",
   "Moth found a shared folder. Use it to sync your devices?": "共有フォルダーが見つかりました。デバイスの同期に使いますか？",
-  "The {} copy": "{} のコピー"
+  "The {} copy": "{} のコピー",
+  "Waiting for {}: {} for {}. This shows once {} has been refreshed.": "{1} を待っています：{3}の{2}。{4} を再読み込みすると表示されます。"
 }

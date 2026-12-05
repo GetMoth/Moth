@@ -3457,7 +3457,7 @@
   "Adding all of it counts those hours twice; adding only the part nothing covers keeps the total honest if the recording was right.": "Если добавить всё, эти часы посчитаются дважды; если добавить только то, что нигде не учтено, итог останется честным, при условии что запись верна.",
   "All of it": "Всё",
   "All of them": "Все",
-  "Another device changed {} from {} to {}.": "Другое устройство изменило {} с {} на {}.",
+  "Another device changed {} from {} to {}.": "Другое устройство изменило настройку «{}» с {} на {}.",
   "Connected as a different account.": "Подключено как другой аккаунт.",
   "Connected; your history is kept.": "Подключено; твоя история сохранена.",
   "Count it as play": "Засчитать как игру",
@@ -3733,7 +3733,6 @@
   "Weekly hours": "Часы в неделю",
   "Worth noting": "Стоит отметить",
   "{} for {} (\"{}\") is not a date and was skipped.": "{1} для {2} («{3}») — не дата, пропущено.",
-  "Waiting for {}: {} for {}. They show once {} has been refreshed.": "Ждём {1}: {2} для {3}. Они появятся после повторной загрузки {4}.",
   "{} for {} is out of range and was skipped.": "{1} для {2} вне допустимого диапазона, пропущено.",
   "{} for {}: kept {}, the backup had {}.": "{1} для {2}: оставлено {3}, в резервной копии было {4}.",
   "{}: kept {}, the backup had {}.": "{}: оставлено {}, в резервной копии было {}.",
@@ -3961,5 +3960,15 @@
   "{} · same as your PC game": "{} · как твоя игра на ПК",
   "A shared folder": "Общая папка",
   "Moth found a shared folder. Use it to sync your devices?": "Moth нашёл общую папку. Использовать её для синхронизации устройств?",
-  "The {} copy": "Копия из {}"
+  "The {} copy": "Копия из {}",
+  "Waiting for {}: {} for {}. This shows once {} has been refreshed.": "Ждём {1}: {2} для {3}. Это появится после повторной загрузки {4}.",
+  "{} games have no length yet and aren't counted.|one": "{} игра пока без длительности, поэтому не учитывается.",
+  "{} games have no length yet and aren't counted.|few": "{} игры пока без длительности, поэтому не учитываются.",
+  "{} games have no length yet and aren't counted.|many": "{} игр пока без длительности, поэтому они не учитываются.",
+  "{} games have no length yet, so they aren't on the timeline.|one": "{} игра пока без длительности, поэтому её нет в хронологии.",
+  "{} games have no length yet, so they aren't on the timeline.|few": "{} игры пока без длительности, поэтому их нет в хронологии.",
+  "{} games have no length yet, so they aren't on the timeline.|many": "{} игр пока без длительности, поэтому их нет в хронологии.",
+  "{2}. Moth tries again by itself; {1} games have no length until then.|one": "{2}. Moth попробует снова сам; у {1} игры до тех пор нет длительности.",
+  "{2}. Moth tries again by itself; {1} games have no length until then.|few": "{2}. Moth попробует снова сам; у {1} игр до тех пор нет длительности.",
+  "{2}. Moth tries again by itself; {1} games have no length until then.|many": "{2}. Moth попробует снова сам; у {1} игр до тех пор нет длительности."
 }
