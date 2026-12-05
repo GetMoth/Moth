@@ -103,6 +103,12 @@
   "where": "moth-core/src/installed/copy.rs:40"
  },
  {
+  "key": "1 list name that was empty, too long or held control characters was skipped.",
+  "plural_of": "{} list names that were empty, too long or held control characters were skipped.|other",
+  "placeholders": 1,
+  "where": "moth-core/src/prefs_merge.rs:217"
+ },
+ {
   "key": "1 session in the backup had another length than here; kept as it was, as you asked.",
   "plural_of": "{} sessions in the backup had another length than here; kept as they were, as you asked.|other",
   "placeholders": 1,
@@ -119,12 +125,6 @@
   "plural_of": "{} sessions in the backup have a different length than the same sessions here. Which is right?|other",
   "placeholders": 1,
   "where": "moth-core/src/choice_words.rs:111"
- },
- {
-  "key": "1 shelf name that was empty, too long or held control characters was skipped.",
-  "plural_of": "{} shelf names that were empty, too long or held control characters were skipped.|other",
-  "placeholders": 1,
-  "where": "moth-core/src/prefs_merge.rs:217"
  },
  {
   "key": "1. Open this address in a browser and sign in to {}.",
@@ -768,7 +768,7 @@
  {
   "key": "Android",
   "placeholders": 0,
-  "where": "moth-core/src/self_check.rs:54"
+  "where": "moth-core/src/choice_words.rs:296"
  },
  {
   "key": "Android returned no event",
@@ -2575,7 +2575,7 @@
  {
   "key": "Games set aside",
   "placeholders": 0,
-  "where": "moth-core/src/settings_view/groups.rs:328"
+  "where": "moth-core/src/choice_words.rs:295"
  },
  {
   "key": "Games they installed start through them. Nothing to sign in to.",
@@ -5662,7 +5662,7 @@
   "where": "moth-core/src/settings_view/groups.rs:215"
  },
  {
-  "key": "Pinned lane",
+  "key": "Pinned Plan slots",
   "placeholders": 0,
   "where": "moth-core/src/prefs_merge.rs:269"
  },
@@ -5905,7 +5905,7 @@
  {
   "key": "Progress and streaks",
   "placeholders": 0,
-  "where": "moth-core/src/settings_view/groups.rs:239"
+  "where": "moth-core/src/choice_words.rs:288"
  },
  {
   "key": "Proton couldn't set up this game.",
@@ -5920,7 +5920,7 @@
  {
   "key": "Public recap link",
   "placeholders": 0,
-  "where": "moth-core/src/settings_view/groups.rs:270"
+  "where": "moth-core/src/choice_words.rs:289"
  },
  {
   "key": "Pulled from connected stores. Moth never sees payment details, and store sign-ins stay on this device.",
@@ -6951,7 +6951,7 @@
  {
   "key": "Some of what another device sent could not be applied here, because it comes from a newer Moth. It is kept and applies after Moth is updated.",
   "placeholders": 0,
-  "where": "src-tauri/src/set_events.rs:1266"
+  "where": "src-tauri/src/set_events.rs:1299"
  },
  {
   "key": "Some received changes couldn't be applied.",
@@ -7571,7 +7571,7 @@
  {
   "key": "That decision is gone.",
   "placeholders": 0,
-  "where": "src-tauri/src/choice_commands.rs:67"
+  "where": "src-tauri/src/choice_commands.rs:64"
  },
  {
   "key": "That does not look like a SteamGridDB key.",
@@ -7666,7 +7666,7 @@
  {
   "key": "That is not a saved choice.",
   "placeholders": 0,
-  "where": "src-tauri/src/choice_commands.rs:53"
+  "where": "src-tauri/src/choice_commands.rs:51"
  },
  {
   "key": "That is not a way to keep this answer.",
@@ -8001,7 +8001,7 @@
  {
   "key": "The import did not finish.",
   "placeholders": 0,
-  "where": "src-tauri/src/data_io/dispatch.rs:116"
+  "where": "src-tauri/src/data_io/dispatch.rs:120"
  },
  {
   "key": "The installer is opening. Finish it, then start Moth.",
@@ -8162,6 +8162,11 @@
   "key": "The week starts on Monday or Sunday.",
   "placeholders": 0,
   "where": "moth-core/src/settings_view.rs:244"
+ },
+ {
+  "key": "The {} copy",
+  "placeholders": 1,
+  "where": "moth-core/src/choice_words.rs:281"
  },
  {
   "key": "The {} copy is no longer counted as {}.",
@@ -8590,7 +8595,7 @@
  {
   "key": "Top games",
   "placeholders": 0,
-  "where": "moth-core/src/settings_view/groups.rs:328"
+  "where": "moth-core/src/choice_words.rs:291"
  },
  {
   "key": "Top genre",
@@ -9021,6 +9026,11 @@
   "where": "moth-core/src/connect_copy.rs:258"
  },
  {
+  "key": "Waiting for {}: {} for {}. They show once {} has been refreshed.",
+  "placeholders": 4,
+  "where": "src-tauri/src/backup/restore.rs:46"
+ },
+ {
   "key": "Waiting.",
   "placeholders": 0,
   "where": "moth-core/src/first_run/reveal.rs:192"
@@ -9424,11 +9434,6 @@
   "where": "moth-core/src/unofficial.rs:113"
  },
  {
-  "key": "Your Monthly recap card now says {}.",
-  "placeholders": 1,
-  "where": "moth-core/src/profile.rs:102"
- },
- {
   "key": "Your Steam game details are private. Set them to Public in Steam privacy settings, then retry.",
   "placeholders": 0,
   "where": "moth-core/src/first_run/sources.rs:133"
@@ -9605,6 +9610,11 @@
   "key": "Your median session is {} minutes. Sessions are short.|other",
   "placeholders": 1,
   "where": "moth-core/src/planner.rs:225"
+ },
+ {
+  "key": "Your monthly recap card now says {}.",
+  "placeholders": 1,
+  "where": "moth-core/src/profile.rs:102"
  },
  {
   "key": "Your own picture.",
@@ -10839,7 +10849,7 @@
  {
   "key": "{} The previous picture could not be put back.",
   "placeholders": 1,
-  "where": "src-tauri/src/avatar.rs:272"
+  "where": "src-tauri/src/avatar.rs:273"
  },
  {
   "key": "{} above its lowest ever",
@@ -11145,11 +11155,6 @@
   "key": "{} for {} (\"{}\") is not a date and was skipped.",
   "placeholders": 3,
   "where": "moth-core/src/prefs_merge.rs:74"
- },
- {
-  "key": "{} for {} are waiting for {}: they show once {} has been refreshed.",
-  "placeholders": 4,
-  "where": "src-tauri/src/backup/restore.rs:46"
  },
  {
   "key": "{} for {} is out of range and was skipped.",
@@ -11630,6 +11635,11 @@
   "where": "src-tauri/src/cloud_play.rs:85"
  },
  {
+  "key": "{} list names that were empty, too long or held control characters were skipped.|other",
+  "placeholders": 1,
+  "where": "moth-core/src/prefs_merge.rs:217"
+ },
+ {
   "key": "{} made it start, but its launch setup changed meanwhile, so Moth did not save it.",
   "placeholders": 1,
   "where": "moth-core/src/choice_words.rs:90"
@@ -11849,11 +11859,6 @@
   "key": "{} sessions in the backup have a different length than the same sessions here. Which is right?|other",
   "placeholders": 1,
   "where": "moth-core/src/choice_words.rs:111"
- },
- {
-  "key": "{} shelf names that were empty, too long or held control characters were skipped.|other",
-  "placeholders": 1,
-  "where": "moth-core/src/prefs_merge.rs:217"
  },
  {
   "key": "{} sign-in address",
@@ -12207,7 +12212,7 @@
   "where": "moth-core/src/prefs_merge.rs:53"
  },
  {
-  "key": "{}: record it again now that Detect games is on?",
+  "key": "{}: record it again now that Detect games automatically is on?",
   "placeholders": 1,
   "where": "moth-core/src/choice_words.rs:43"
  },

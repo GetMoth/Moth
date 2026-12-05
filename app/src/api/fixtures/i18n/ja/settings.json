@@ -682,7 +682,7 @@
         },
         {
           "key": "start_at_login",
-          "label": "ログイン時に Moth を起動",
+          "label": "サインイン時に Moth を起動",
           "sub": "",
           "kind": "switch",
           "options": [
