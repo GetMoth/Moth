@@ -81,6 +81,23 @@ describe("UnmatchedDialog", () => {
     expect(await screen.findByText(/already in your Library/)).toBeInTheDocument();
     expect(screen.getByRole("dialog")).toBeInTheDocument();
   });
+
+  it("closes with the reason when the program is gone", async () => {
+    const user = userEvent.setup();
+    const base = withApi({});
+    let gone = false;
+    const api = withApi({
+      resolveUnmatched: () => {
+        gone = true;
+        return Promise.reject(new Error("That program is no longer waiting."));
+      },
+      getUnmatched: () => base.getUnmatched().then((v) => (gone ? { ...v, items: v.items.filter((i) => i.id !== TUNIC) } : v)),
+    });
+    mount(api, <><Opener id={TUNIC} /><Dialogs /></>);
+    await user.click(await screen.findByRole("button", { name: "Add as new game: Tunic" }));
+    expect(await screen.findByText("That program is no longer waiting.")).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  });
 });
 
 function InboxProbe() {

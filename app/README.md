@@ -581,7 +581,7 @@ Run the phone in the emulator, then work through the pending list on a real phon
 - `DeviceSync` reloads its `SyncView` on every revision, and closing `PairFlow` bumps the revision, so a LAN edit never sends a stale peer list.
 - Single-flight guards (`useSingleFlight`, or a ref in `useLibraryData.mutate`) cover library mutations, card changes and the bell, Same game, Change cover and the Needs-you suggested days. A second call while one is pending is ignored.
 - Pad tests wait for focus to land inside the dialog (an effect-driven signal) before pressing a button; `findByRole` alone is not enough under load.
-- `PlaceHoursDialog` closes on a failed reload only while no view has loaded; later failures toast and keep the edited rows. `ProblemsList` forgets a fixed problem's hide state when it leaves or recurs. `FinishByDate` flushes its draft on unmount.
+- `PlaceHoursDialog` closes on a failed reload only while no view has loaded; later failures toast and keep the edited rows. A failed Place or Not played toasts its reason (the reload after it may close the dialog or move to the next game, so an inline line would vanish). `UnmatchedDialog` toasts a refused answer, reloads, and closes when the program is no longer waiting. `ProblemsList` forgets a fixed problem's hide state when it leaves or recurs. `FinishByDate` flushes its draft on unmount.
 - The old `reviewLoop3.test.tsx` tests now sit next to their components.
 
 ## Review loop frontend round 5

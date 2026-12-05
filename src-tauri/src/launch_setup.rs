@@ -166,12 +166,12 @@ fn editable_folder(conn: &Connection, appid: &str) -> Result<String, String> {
 /// person's yes, so it won't ask again before starting.
 pub fn save(conn: &Connection, appid: &str, program: &str, args: &str) -> Result<(String, Option<StoredConfig>), String> {
     let folder = editable_folder(conn, appid)?;
-    let resolved = launcher::checked_program(&moth_core::launch_plan::Program::bare(program), Some(&folder))?;
+    let resolved = launcher::checked_program(moth_core::i18n::Lang::English, &moth_core::launch_plan::Program::bare(program), Some(&folder))?;
     let path = crate::installed_scan::strip_verbatim(&resolved.to_string_lossy());
     let before = load_stored(conn, appid).map_err(|e| e.to_string())?;
     let args = serde_json::to_string(&split_args(args)).map_err(|e| e.to_string())?;
     // A new program keeps the game's Advanced choices.
-    let install_dir = launcher::facts(conn, appid).ok().and_then(|f| f.program).filter(|p| launcher::checked_program(p, Some(&folder)).is_ok_and(|r| crate::installed_scan::strip_verbatim(&r.to_string_lossy()) == path)).and_then(|p| p.working_dir);
+    let install_dir = launcher::facts(conn, appid).ok().and_then(|f| f.program).filter(|p| launcher::checked_program(moth_core::i18n::Lang::English, p, Some(&folder)).is_ok_and(|r| crate::installed_scan::strip_verbatim(&r.to_string_lossy()) == path)).and_then(|p| p.working_dir);
     let after = match &before {
         Some(b) => StoredConfig { program: path.clone(), args, working_dir: install_dir, ..b.clone() },
         None => StoredConfig { working_dir: install_dir, ..StoredConfig::new(path.clone(), args) },
@@ -302,7 +302,7 @@ pub async fn pick_launch_program(app: AppHandle, state: State<'_, AppState>, app
     let folder = editable_folder(&state.open()?, &appid)?;
     let Some(picked) = app.dialog().file().set_directory(&folder).blocking_pick_file() else { return Ok(None) };
     let path = picked.into_path().map_err(|e| e.to_string())?;
-    let resolved = launcher::checked_program(&moth_core::launch_plan::Program::bare(path.to_string_lossy()), Some(&folder))?;
+    let resolved = launcher::checked_program(moth_core::i18n::Lang::English, &moth_core::launch_plan::Program::bare(path.to_string_lossy()), Some(&folder))?;
     let shown = crate::installed_scan::strip_verbatim(&resolved.to_string_lossy());
     let root = std::fs::canonicalize(&folder).map_err(|e| e.to_string())?;
     let label = resolved.strip_prefix(&root).map(|r| r.to_string_lossy().replace('\\', "/")).unwrap_or_else(|_| shown.clone());

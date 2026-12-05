@@ -8,7 +8,6 @@ import type { PlacementView } from "../bindings/PlacementView";
 import { Button } from "../components/Button";
 import { Dialog } from "../components/Dialog";
 import { Select } from "../components/Input";
-import { DialogError } from "../components/DialogError";
 import { useToast } from "../components/toast-context";
 import { NumberStepper } from "../pad/NumberStepper";
 import { clockLabel, minutesLabel } from "../pad/dates";
@@ -93,12 +92,11 @@ function Form({ group, question: q, onClose }: { group: PlacementGroup; question
     const day = free.find((d) => d.date === date);
     if (day) setRows((rs) => [...rs, { date, label: day.label, minutes: 0, start: day.start }].sort(byDate));
   };
+  const toast = useToast();
   const { busy, once } = useSingleFlight();
-  const [failed, setFailed] = useState<string | null>(null);
   const finish = (run: () => Promise<{ summary: string; undo: string }>) =>
     once(async () => {
-      setFailed(null);
-      const done = await undoable(run, (d) => d.summary, (message) => (setFailed(message), bumpRevision()));
+      const done = await undoable(run, (d) => d.summary, (message) => (toast(message), bumpRevision()));
       if (done && group.questions.length === 1) onClose();
       return !!done;
     });
@@ -144,7 +142,6 @@ function Form({ group, question: q, onClose }: { group: PlacementGroup; question
           <span>{check?.total_label}</span>
         </div>
         <div className="dg-error" role="status">{check?.message}</div>
-        <DialogError message={failed} />
       </div>
     </Dialog>
   );

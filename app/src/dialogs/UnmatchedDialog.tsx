@@ -52,7 +52,14 @@ export function UnmatchedDialog({ id, onClose }: { id: string; onClose: () => vo
   const { busy, once } = useSingleFlight();
   const answer = (game: UnmatchedGame) =>
     once(async () => {
-      const done = await undoable(() => api.resolveUnmatched(id, game), undefined, (message) => (toast(message), bumpRevision()));
+      const done = await undoable(() => api.resolveUnmatched(id, game), undefined, (message) => {
+        toast(message);
+        bumpRevision();
+        void api.getUnmatched().then(
+          (v) => v.items.some((i) => i.id === id) || onClose(),
+          () => undefined,
+        );
+      });
       if (done) onClose();
     });
 

@@ -17,10 +17,15 @@ pub fn current() -> WatcherHealth {
     HEALTH.lock().unwrap_or_else(|p| p.into_inner()).clone()
 }
 
-/// The Needs-you item while recording is down; `None` when it is fine.
+/// The Needs-you item while recording is down; `None` when it is fine. Polled, so the language (a
+/// database read) is looked up only when there is a notice to word.
 #[tauri::command(async)]
 pub fn get_watcher_notice(state: tauri::State<crate::commands::AppState>) -> Option<WatcherNotice> {
-    moth_core::watcher_health::notice(crate::change_cover::lang_of(&state), &current())
+    notice_with(&current(), || crate::change_cover::lang_of(&state))
+}
+
+fn notice_with(health: &WatcherHealth, lang: impl FnOnce() -> moth_core::i18n::Lang) -> Option<WatcherNotice> {
+    health.failed().then(|| moth_core::watcher_health::notice(lang(), health)).flatten()
 }
 
 /// Restart now instead of waiting for the next automatic try; answers with the notice that still applies.
@@ -73,5 +78,20 @@ mod tests {
         assert!(restart_answer(en, false, &WatcherHealth::default()).unwrap().sub.contains("Restart tries again"));
         assert!(restart_answer(en, true, &WatcherHealth::default()).is_none());
         assert!(restart_answer(en, true, &down).is_some());
+    }
+
+    #[test]
+    fn a_healthy_poll_does_not_look_up_the_language() {
+        let en = moth_core::i18n::Lang::English;
+        let asked = std::cell::Cell::new(0);
+        let lang = || {
+            asked.set(asked.get() + 1);
+            en
+        };
+        assert!(notice_with(&WatcherHealth { state: WatcherState::Running, ..Default::default() }, lang).is_none());
+        assert_eq!(asked.get(), 0);
+        let down = WatcherHealth { state: WatcherState::Failed, error: Some("x".into()), retry_in_secs: Some(5), restarts: 1, status_file_failures: None };
+        assert_eq!(notice_with(&down, lang), moth_core::watcher_health::notice(en, &down));
+        assert_eq!(asked.get(), 1);
     }
 }

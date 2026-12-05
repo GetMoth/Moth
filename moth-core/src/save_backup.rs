@@ -279,6 +279,9 @@ pub enum Failure {
     #[serde(alias = "skipped")]
     Ignored,
     Cancelled,
+    /// A kind this version doesn't know (written by a newer one); reads as `NoAnswer`.
+    #[serde(other)]
+    Other,
 }
 
 /// One game's last backup, as kept in `save_backups.json`.
@@ -398,7 +401,7 @@ pub fn failure_text(lang: Lang, r: &BackupRecord) -> String {
     match r.failure.unwrap_or(Failure::NoAnswer) {
         Failure::NotStarted => tr(lang, "Ludusavi couldn't be started."),
         Failure::TimedOut => tr(lang, "Ludusavi took too long and was stopped."),
-        Failure::NoAnswer => tr(lang, "Ludusavi gave no answer Moth could read."),
+        Failure::NoAnswer | Failure::Other => tr(lang, "Ludusavi gave no answer Moth could read."),
         Failure::Entries => tr_with(lang, "Ludusavi couldn't copy some saves ({}).", &[&r.failed_entries.to_string()]),
         Failure::Ignored => tr(lang, "This game is turned off in Ludusavi. Turn it on there to back it up."),
         Failure::Cancelled => tr(lang, "Ludusavi stopped before backing up this game. Try again."),
@@ -644,6 +647,9 @@ mod tests {
         assert_eq!(failure_text(en, &stopped), "Ludusavi stopped before backing up this game. Try again.");
         let older: BackupRecord = serde_json::from_str(&serde_json::to_string(&off).unwrap().replace("\"ignored\"", "\"skipped\"")).unwrap();
         assert_eq!(older.failure, Some(Failure::Ignored), "a record from before the split still reads");
+        let newer: BackupRecord = serde_json::from_str(&serde_json::to_string(&off).unwrap().replace("\"ignored\"", "\"some_new_kind\"")).unwrap();
+        assert_eq!(newer.failure, Some(Failure::Other), "a record from a newer version still reads");
+        assert_eq!(failure_text(en, &newer), "Ludusavi gave no answer Moth could read.");
         assert_eq!(toast(en, &ok), "Saves backed up.");
         assert_eq!(toast(en, &record(&Run::Backup { title: "foo".into(), answer: BackupAnswer::Partial { files: 1, bytes: 1, failed: 3 } }, now, None, None)), "Ludusavi couldn't copy some saves (3).");
     }

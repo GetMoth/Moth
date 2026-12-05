@@ -271,11 +271,15 @@ fn session_kind() -> String {
 }
 
 fn watcher_line() -> String {
-    let h = crate::watch_health::current();
+    watcher_line_of(&crate::watch_health::current())
+}
+
+fn watcher_line_of(h: &moth_core::watcher_health::WatcherHealth) -> String {
     let state = format!("{:?}", h.state).to_lowercase();
     let restarts = if h.restarts == 0 { String::new() } else { format!(", {} restarts", h.restarts) };
-    let error = h.error.map(|e| format!(" ({e})")).unwrap_or_default();
-    format!("{state}{restarts}{error}")
+    let failures = h.status_file_failures.map(|n| format!(", status_file_failures={n}")).unwrap_or_default();
+    let error = h.error.as_ref().map(|e| format!(" ({e})")).unwrap_or_default();
+    format!("{state}{restarts}{failures}{error}")
 }
 
 /// The install's state right now.
@@ -397,6 +401,15 @@ pub fn open_feature_request(state: State<AppState>) -> IpcResult<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_degraded_watcher_says_why_in_the_report_line() {
+        use moth_core::watcher_health::{WatcherHealth, WatcherState};
+        let degraded = WatcherHealth { state: WatcherState::Failed, error: None, retry_in_secs: None, restarts: 2, status_file_failures: Some(7) };
+        assert_eq!(watcher_line_of(&degraded), "failed, 2 restarts, status_file_failures=7");
+        let down = WatcherHealth { state: WatcherState::Failed, error: Some("x".into()), retry_in_secs: Some(5), restarts: 0, status_file_failures: None };
+        assert_eq!(watcher_line_of(&down), "failed (x)");
+    }
 
     fn scratch(name: &str) -> PathBuf {
         let dir = std::env::temp_dir().join(format!("moth-problems-{name}-{}", std::process::id()));

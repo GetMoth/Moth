@@ -106,10 +106,11 @@ pub(super) fn reason_now(lang: moth_core::i18n::Lang, err: SpawnError, file: &st
 }
 
 /// The safety checks, right before starting: the file still exists, is still inside the folder Moth
-/// recorded for the game, and is not a shell or a system program. Answers the resolved path.
-pub fn checked_program(program: &Program, folder: Option<&str>) -> Result<PathBuf, String> {
+/// recorded for the game, and is not a shell or a system program. Answers the resolved path; a missing
+/// file is said in `lang`.
+pub fn checked_program(lang: moth_core::i18n::Lang, program: &Program, folder: Option<&str>) -> Result<PathBuf, String> {
     let file = program.file_name().to_string();
-    let resolved = std::fs::canonicalize(&program.path).ok().filter(|p| p.is_file()).ok_or_else(|| reason_now(moth_core::i18n::Lang::English, SpawnError::NotFound, &file))?;
+    let resolved = std::fs::canonicalize(&program.path).ok().filter(|p| p.is_file()).ok_or_else(|| reason_now(lang, SpawnError::NotFound, &file))?;
     let shown = crate::installed_scan::strip_verbatim(&resolved.to_string_lossy());
     check_launch_text(&shown).map_err(|_| format!("Moth won't start {file}: it isn't a game's own program."))?;
     if let Some(folder) = folder {
@@ -146,13 +147,17 @@ mod tests {
         std::fs::write(game.join("run-game"), b"").unwrap();
         std::fs::write(dir.join("outside"), b"").unwrap();
         let folder = game.to_string_lossy().into_owned();
-        assert!(checked_program(&Program::bare(game.join("run-game").to_string_lossy()), Some(&folder)).is_ok());
-        let err = checked_program(&Program::bare(dir.join("outside").to_string_lossy()), Some(&folder)).unwrap_err();
+        assert!(checked_program(moth_core::i18n::Lang::English, &Program::bare(game.join("run-game").to_string_lossy()), Some(&folder)).is_ok());
+        let err = checked_program(moth_core::i18n::Lang::English, &Program::bare(dir.join("outside").to_string_lossy()), Some(&folder)).unwrap_err();
         assert_eq!(err, "outside is no longer inside the game's folder.");
-        let gone = checked_program(&Program::bare(game.join("missing").to_string_lossy()), Some(&folder)).unwrap_err();
+        let gone = checked_program(moth_core::i18n::Lang::English, &Program::bare(game.join("missing").to_string_lossy()), Some(&folder)).unwrap_err();
         assert_eq!(gone, "missing is no longer in its folder.");
+        let lang = moth_core::i18n::Lang::German;
+        let german = checked_program(lang, &Program::bare(game.join("missing").to_string_lossy()), Some(&folder)).unwrap_err();
+        assert_eq!(german, reason_now(lang, SpawnError::NotFound, "missing"));
+        assert_ne!(german, gone);
         std::fs::write(game.join("bash"), b"").unwrap();
-        assert!(checked_program(&Program::bare(game.join("bash").to_string_lossy()), Some(&folder)).unwrap_err().contains("isn't a game's own program"));
+        assert!(checked_program(moth_core::i18n::Lang::English, &Program::bare(game.join("bash").to_string_lossy()), Some(&folder)).unwrap_err().contains("isn't a game's own program"));
         std::fs::remove_dir_all(dir).ok();
     }
 

@@ -159,7 +159,11 @@ fn catalog_words(kind: CatalogKind) -> String {
 /// `classify` on the English text, then the message in `lang`. Translated text never goes to `classify`.
 pub fn classify_in(lang: crate::i18n::Lang, english: &str) -> Classified {
     let c = classify(english);
-    Classified { message: crate::i18n::tr(lang, &c.message), ..c }
+    let message = match classify_catalog(english, Source::Other) {
+        Some(kind @ (CatalogKind::DatabaseLocked | CatalogKind::SecretStoreLocked | CatalogKind::DiskFull)) if c.message == catalog_words(kind) => kind.entry_in(lang).sentence(),
+        _ => crate::i18n::tr(lang, &c.message),
+    };
+    Classified { message, ..c }
 }
 
 /// A sentence made with its code known, so nothing has to read it back.
@@ -277,6 +281,17 @@ mod tests {
         assert_eq!(full.message, CatalogKind::DiskFull.entry().sentence());
         assert!(full.detail.is_some());
         assert_eq!(classify("the secret store is locked: locked").code, ErrorCode::Locked);
+    }
+
+    #[test]
+    fn catalog_sentences_are_built_in_the_asked_language() {
+        use crate::i18n::Lang;
+        for (raw, kind) in [("database is locked", CatalogKind::DatabaseLocked), ("No space left on device (os error 28)", CatalogKind::DiskFull), ("the secret store is locked: locked", CatalogKind::SecretStoreLocked)] {
+            let german = classify_in(Lang::German, raw);
+            assert_eq!(german.message, kind.entry_in(Lang::German).sentence(), "{raw}");
+            assert_ne!(german.message, kind.entry().sentence(), "{raw}");
+            assert_eq!(german.code, classify(raw).code);
+        }
     }
 
     #[test]

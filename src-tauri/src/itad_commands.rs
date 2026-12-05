@@ -24,6 +24,8 @@ static RUNNING: AtomicBool = AtomicBool::new(false);
 const LAST_CHECK_FILE: &str = "itad_last_check.json";
 /// The plain-text note older versions wrote, in their language; removed when the first record replaces it.
 const OLD_LAST_CHECK_FILE: &str = "itad_last_check.txt";
+/// Every file the Deals note and the shop choice live in, for Delete all.
+pub(crate) const FILES: [&str; 3] = [LAST_CHECK_FILE, OLD_LAST_CHECK_FILE, SHOPS_FILE];
 
 /// Keeps what the last price refresh did (when and why it stopped) so Deals can always say it, also after a restart.
 pub(crate) fn note_check(data_dir: &Path, outcome: Outcome) {

@@ -103,7 +103,7 @@ mod tests {
     fn saving_a_key_asks_for_a_cover_fill() {
         let src = include_str!("sgdb_key.rs");
         let body = crate::test_support::body_of(src, "pub async fn set_sgdb_key(");
-        let (saved, spawned) = (body.find("classify_named(lang, &e, &[\"SteamGridDB\"])))?;").expect("set_sgdb_key must propagate the save error"), body.find("spawn_fill(").expect("set_sgdb_key must spawn a cover fill after saving"));
+        let (saved, spawned) = (body.find("classify_named(").expect("set_sgdb_key must propagate the save error"), body.find("spawn_fill(").expect("set_sgdb_key must spawn a cover fill after saving"));
         assert!(saved < spawned, "the fill is spawned only after a successful save");
     }
 

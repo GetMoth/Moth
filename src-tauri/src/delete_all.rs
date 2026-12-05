@@ -155,7 +155,7 @@ fn is_moth_entry(name: &str, is_dir: bool) -> bool {
     // `prefixes`: Windows games' Proton files (Phase 14c), where those games keep their saves.
     // `theme_packs`: imported paid theme packs (`theme_packs.rs`), still sealed.
     const DIRS: [&str; 7] = ["art", "backups", "events", "logs", "prefixes", "theme_packs", "updates"];
-    const FILES: [&str; 52] = [
+    const FILES: [&str; 55] = [
         "update_state.json",
         "stores_unreadable.json",
         "licence_state.json",
@@ -208,6 +208,9 @@ fn is_moth_entry(name: &str, is_dir: bool) -> bool {
         "dlc_releases.json",
         "connector_art.json",
         "lutris_genres.json",
+        "itad_last_check.json",
+        "itad_last_check.txt",
+        "prices_shops.json",
     ];
     const PREFIXES: [&str; 5] = ["moth.sqlite3", "removed-features-export-", "prefs.json.", "settings.json.", "pending_matches.json."];
     const SUFFIXES: [&str; 6] = [".log", ".jsonl", ".bak", ".tmp", ".part", ".sealed"];
@@ -604,6 +607,13 @@ mod tests {
             assert!(moth_core::device_settings::connector_off_key(c.id()).is_some(), "{} has no off switch key", c.id());
             assert!(crate::secrets::KEPT_IN_KEYCHAIN.contains(&auth.as_str()), "{auth} is not in KEPT_IN_KEYCHAIN");
             assert!(is_moth_entry(&auth, false), "{auth} is not in is_moth_entry FILES");
+        }
+    }
+
+    #[test]
+    fn the_deals_files_are_moths_to_delete() {
+        for name in crate::itad_commands::FILES {
+            assert!(is_moth_entry(name, false), "{name} would survive Delete all");
         }
     }
 

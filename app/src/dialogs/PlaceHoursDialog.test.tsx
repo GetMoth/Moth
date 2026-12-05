@@ -154,6 +154,23 @@ describe("PlaceHoursDialog", () => {
     expect(screen.getByRole("dialog", { name: "Place the missing hours" })).toBeInTheDocument();
   });
 
+  it("still says why placing failed when the question is gone and the dialog closes", async () => {
+    const user = userEvent.setup();
+    let gone = false;
+    const base = fixtureApi();
+    setup({
+      placeStoreHours: vi.fn(() => {
+        gone = true;
+        return Promise.reject(new Error("That question was already answered."));
+      }),
+      getPendingPlacements: () => (gone ? Promise.resolve({ groups: [], pending: 0, notes: [] }) : base.getPendingPlacements()),
+    });
+    await user.click(await screen.findByRole("button", { name: "Place the hours" }));
+    expect(await screen.findByText("That question was already answered.")).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(screen.getByText("That question was already answered.")).toBeInTheDocument();
+  });
+
   it("closes itself when its sync has nothing left to place", async () => {
     setup({ getPendingPlacements: () => Promise.resolve({ groups: [], pending: 0, notes: [] }) });
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
