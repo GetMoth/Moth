@@ -86,7 +86,7 @@ impl ChoiceKind {
             Self::StreamVsPsn => "Remote Play minutes that PlayStation also counted",
             Self::GapCounts => "Time while Moth was off, asleep or the person was idle",
             Self::FolderName => "A folder whose name fits more than one game",
-            Self::PsnCap => "A PlayStation gain larger than the time since the last check",
+            Self::PsnCap => "More new PlayStation play than time since the last refresh",
             Self::CsvMatch => "An imported name that fits more than one game",
             Self::LogOverlap => "Time added over play Moth already recorded",
             Self::LauncherOverwrite => "A launcher rescan that would change a folder or program you set",
@@ -95,6 +95,32 @@ impl ChoiceKind {
             Self::ProtonKeep => "A Proton that made a game start after its launch setup changed meanwhile",
             Self::LostPlayCopy => "Which copy of a game supplies the hours of play Moth lost track of",
         }
+    }
+}
+
+/// The answers a PlayStation cap question offers (`choice_cap` in src-tauri reads them back).
+pub const PSN_CAP_COUNT: &str = "count";
+pub const PSN_CAP_SKIP: &str = "skip";
+
+/// The PlayStation question "add the rest of this gain?", worded in `lang` each time it is shown. `first_seen` is a
+/// title seen for the first time, whose whole listed play was more than the time since the last refresh.
+pub fn psn_cap_question(lang: crate::i18n::Lang, id: &str, appid: &str, name: &str, extra_minutes: i64, first_seen: bool) -> ChoiceQuestion {
+    use crate::i18n::{tr, tr_with};
+    let what = if first_seen {
+        tr(lang, "PlayStation lists more play for it than has passed since the last refresh, so only the recent part was counted. Adding the rest records it as play; leaving it out keeps the totals as they are.")
+    } else {
+        tr(lang, "PlayStation reports more new play than has passed since the last refresh, so only part of it was counted. Adding the rest records it as play; leaving it out keeps the totals as they are.")
+    };
+    ChoiceQuestion {
+        id: id.to_string(),
+        kind: ChoiceKind::PsnCap.key().to_string(),
+        title: tr_with(lang, "{}: add {} more of PlayStation play?", &[name, &crate::format::fhm_l(lang, extra_minutes as f64 / 60.0)]),
+        sub: what,
+        options: vec![ChoiceOption { id: PSN_CAP_COUNT.into(), label: tr(lang, "Add it") }, ChoiceOption { id: PSN_CAP_SKIP.into(), label: tr(lang, "Leave it out") }],
+        offers: vec![
+            RememberOffer { scope: game_scope(appid), label: tr_with(lang, "Every time for {}", &[name]) },
+            RememberOffer { scope: ANY.to_string(), label: tr(lang, "Every time, for every game") },
+        ],
     }
 }
 

@@ -2,7 +2,7 @@
 
 use anyhow::Result;
 use chrono::{Duration, Utc};
-use moth_core::choices::{game_scope, ChoiceKind, ChoiceOption, ChoiceQuestion, RememberOffer, ANY};
+use moth_core::choices::{game_scope, psn_cap_question, ChoiceKind, ChoiceQuestion};
 use moth_core::events::console::PsnState;
 use moth_core::format::fhm;
 use moth_core::psn::Cut;
@@ -14,8 +14,8 @@ use crate::choice_questions::{self, Answered};
 use crate::repo;
 use crate::session_events::basis_pairs;
 
-pub const COUNT: &str = "count";
-pub const SKIP: &str = "skip";
+pub const COUNT: &str = moth_core::choices::PSN_CAP_COUNT;
+pub const SKIP: &str = moth_core::choices::PSN_CAP_SKIP;
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum Verdict {
@@ -60,18 +60,19 @@ fn add(conn: &Connection, cut: &Cut, basis: &str) -> Result<()> {
     Ok(())
 }
 
+/// Raises the question. The context keeps what `reworded` needs to word it again in the reader's language.
 fn ask(conn: &Connection, cut: &Cut, basis: &str) -> Result<()> {
-    let name = name(conn, &cut.appid);
-    let what = if cut.first_seen { "PlayStation lists more play for it than has passed since the last check, so only the recent part was counted." } else { "PlayStation reports more new play than has passed since the last check, so only part of it was counted." };
-    let question = ChoiceQuestion {
-        id: format!("{}:{basis}", ChoiceKind::PsnCap.key()),
-        kind: ChoiceKind::PsnCap.key().to_string(),
-        title: format!("{name}: add {} more of PlayStation play?", fhm(cut.extra as f64 / 60.0)),
-        sub: format!("{what} Adding the rest records it as play; leaving it out keeps the totals as they are."),
-        options: vec![ChoiceOption { id: COUNT.into(), label: "Add it".into() }, ChoiceOption { id: SKIP.into(), label: "Leave it out".into() }],
-        offers: vec![RememberOffer { scope: game_scope(&cut.appid), label: format!("Every time for {name}") }, RememberOffer { scope: ANY.to_string(), label: "Every time, for every game".to_string() }],
-    };
-    choice_questions::raise(conn, &question, &json!({"basis": basis, "appid": cut.appid}), Utc::now())
+    let id = format!("{}:{basis}", ChoiceKind::PsnCap.key());
+    let question = psn_cap_question(repo::language(conn), &id, &cut.appid, &name(conn, &cut.appid), cut.extra, cut.first_seen);
+    choice_questions::raise(conn, &question, &json!({"basis": basis, "appid": cut.appid, "extra_minutes": cut.extra, "first_seen": cut.first_seen}), Utc::now())
+}
+
+/// The stored question worded again in `lang`; `None` for a row raised before the context carried the minutes.
+pub fn reworded(conn: &Connection, lang: moth_core::i18n::Lang, id: &str, context: &serde_json::Value) -> Option<ChoiceQuestion> {
+    let appid = context["appid"].as_str()?;
+    let extra = context["extra_minutes"].as_i64()?;
+    let first_seen = context["first_seen"].as_bool()?;
+    Some(psn_cap_question(lang, id, appid, &name(conn, appid), extra, first_seen))
 }
 
 /// Settles each cut the fold found: counted when the person (or a rule) said so, left out when they
@@ -153,10 +154,34 @@ mod tests {
         settle(&c, &state(), "a").unwrap();
         assert_eq!(sessions(&c), 0);
         assert!(choice_questions::pending(&c).unwrap().items.is_empty());
-        crate::choice_rules::remember(&c, ChoiceKind::PsnCap, ANY, COUNT).unwrap();
+        crate::choice_rules::remember(&c, ChoiceKind::PsnCap, moth_core::choices::ANY, COUNT).unwrap();
         let other = PsnState { cuts: vec![(200, cut())], ..PsnState::default() };
         assert_eq!(settle(&c, &other, "a").unwrap(), 1);
         assert_eq!(sessions(&c), 1);
+    }
+
+    #[test]
+    fn the_question_is_worded_in_the_language_chosen_when_it_is_read() {
+        let c = conn();
+        settle(&c, &state(), "a").unwrap();
+        let english = choice_questions::pending(&c).unwrap().items.remove(0);
+        assert_eq!(english.title, "ps:CUSA1: add 1h 30m more of PlayStation play?");
+        assert!(english.sub.starts_with("PlayStation reports more new play than has passed since the last refresh"), "{}", english.sub);
+        repo::set_settings_value(&c, &repo::current_user(&c).unwrap(), "language", "ja").unwrap();
+        let ja = choice_questions::pending(&c).unwrap().items.remove(0);
+        assert_eq!(ja.id, english.id);
+        assert!(ja.title.contains("PlayStation") && !ja.title.contains("more of") && !ja.sub.contains("refresh"), "{} / {}", ja.title, ja.sub);
+        assert_eq!(ja.options.iter().map(|o| o.id.as_str()).collect::<Vec<_>>(), [COUNT, SKIP]);
+        assert_ne!(ja.options[0].label, "Add it");
+    }
+
+    #[test]
+    fn a_question_raised_by_an_older_version_is_shown_as_it_was_stored() {
+        let c = conn();
+        let old = ChoiceQuestion { id: "psn_cap:old".into(), kind: "psn_cap".into(), title: "Old title".into(), sub: "Old words.".into(), options: vec![], offers: vec![] };
+        choice_questions::raise(&c, &old, &json!({"basis": "old", "appid": "ps:CUSA1"}), Utc::now()).unwrap();
+        repo::set_settings_value(&c, &repo::current_user(&c).unwrap(), "language", "de").unwrap();
+        assert_eq!(choice_questions::pending(&c).unwrap().items, vec![old]);
     }
 
     #[test]

@@ -36,14 +36,20 @@ pub fn withdraw_kind_not_in(conn: &Connection, kind: ChoiceKind, keep: &[String]
     stale.iter().try_for_each(|id| withdraw(conn, id))
 }
 
+/// The open questions. A kind that can be worded again (PlayStation caps) is shown in the reader's language; any
+/// other row, and one raised before its context carried what the wording needs, is shown as it was stored.
 pub fn pending(conn: &Connection) -> Result<ChoiceQuestions> {
-    let mut stmt = conn.prepare("SELECT question FROM choice_questions ORDER BY raised_at, id")?;
-    let rows = stmt.query_map([], |r| r.get::<_, String>(0))?;
+    let lang = crate::repo::language(conn);
+    let mut stmt = conn.prepare("SELECT question, kind, context FROM choice_questions ORDER BY raised_at, id")?;
+    let rows: Vec<(String, String, String)> = stmt.query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))?.collect::<rusqlite::Result<_>>()?;
     let mut items = Vec::new();
-    for row in rows {
-        if let Ok(q) = serde_json::from_str::<ChoiceQuestion>(&row?) {
-            items.push(q);
-        }
+    for (question, kind, context) in rows {
+        let Ok(stored) = serde_json::from_str::<ChoiceQuestion>(&question) else { continue };
+        let fresh = (kind == ChoiceKind::PsnCap.key())
+            .then(|| serde_json::from_str::<Value>(&context).ok())
+            .flatten()
+            .and_then(|c| crate::choice_cap::reworded(conn, lang, &stored.id, &c));
+        items.push(fresh.unwrap_or(stored));
     }
     Ok(ChoiceQuestions { items })
 }
