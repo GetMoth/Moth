@@ -45,13 +45,13 @@ pub fn decide(lang: Lang, timer: Option<&RunningTimer>, asked: Option<&str>) -> 
     let Some(t) = timer else { return Shown::default() };
     let played = clock(t.played_secs);
     let ongoing = Some(match (t.kind, t.paused) {
-        (Kind::Timer, false) => (tr_with(lang, "{} (playing)", &[&t.name]), tr_with(lang, "{} so far. Open Moth to stop the timer.", &[&played])),
-        (Kind::Timer, true) => (tr_with(lang, "{} (paused)", &[&t.name]), tr_with(lang, "{} so far. Open Moth to stop the timer.", &[&played])),
-        (Kind::Own, false) => (tr_with(lang, "Moth is recording {} (playing)", &[&t.name]), tr_with(lang, "{} so far.", &[&played])),
-        (Kind::Own, true) => (tr_with(lang, "Moth is recording {} (paused)", &[&t.name]), tr_with(lang, "{} so far.", &[&played])),
+        (Kind::Timer, false) => (tr_with(lang, "{} (playing)", &[t.name]), tr_with(lang, "{} so far. Open Moth to stop the timer.", &[&played])),
+        (Kind::Timer, true) => (tr_with(lang, "{} (paused)", &[t.name]), tr_with(lang, "{} so far. Open Moth to stop the timer.", &[&played])),
+        (Kind::Own, false) => (tr_with(lang, "Moth is recording {} (playing)", &[t.name]), tr_with(lang, "{} so far.", &[&played])),
+        (Kind::Own, true) => (tr_with(lang, "Moth is recording {} (paused)", &[t.name]), tr_with(lang, "{} so far.", &[&played])),
     });
     let due = t.kind == Kind::Timer && !t.paused && t.played_secs >= STILL_PLAYING_SECS && asked != Some(t.session_id);
-    let still_playing = due.then(|| (tr(lang, "Still playing?"), tr_with(lang, "The {} timer has run {}. Stop it if you finished, or leave it if you are still at it.", &[&t.name, &played])));
+    let still_playing = due.then(|| (tr(lang, "Still playing?"), tr_with(lang, "The {} timer has run {}. Stop it if you finished, or leave it if you are still at it.", &[t.name, &played])));
     Shown { ongoing, still_playing }
 }
 

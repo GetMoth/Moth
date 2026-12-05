@@ -70,7 +70,7 @@ pub fn saved(data_dir: &Path) -> Result<bool, String> {
 #[tauri::command(async)]
 pub fn get_igdb_key_saved(state: tauri::State<crate::commands::AppState>, wiping: tauri::State<Wiping>) -> crate::ipc::IpcResult<bool> {
     wiping.check()?;
-    Ok(saved(&state.data_dir).map_err(|e| crate::ipc::IpcError::localized(crate::change_cover::lang_of(&state), e))?)
+    saved(&state.data_dir).map_err(|e| crate::ipc::IpcError::localized(crate::change_cover::lang_of(&state), e))
 }
 
 /// Tests the pair with one token call to Twitch and, unless Twitch refuses it, saves it. The next sync

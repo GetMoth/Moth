@@ -66,7 +66,7 @@ pub fn saved(data_dir: &Path) -> Result<bool, String> {
 #[tauri::command(async)]
 pub fn get_sgdb_key_saved(state: tauri::State<crate::commands::AppState>, wiping: tauri::State<Wiping>) -> crate::ipc::IpcResult<bool> {
     wiping.check()?;
-    Ok(saved(&state.data_dir).map_err(|e| crate::ipc::IpcError::localized(crate::change_cover::lang_of(&state), e))?)
+    saved(&state.data_dir).map_err(|e| crate::ipc::IpcError::localized(crate::change_cover::lang_of(&state), e))
 }
 
 /// Tests the key with one call to SteamGridDB and, if it accepts it, saves it. The blocking client is built and used off the async workers.

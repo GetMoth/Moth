@@ -154,7 +154,7 @@ pub fn remove_from_installed_now(app: tauri::AppHandle, state: State<AppState>, 
 
 fn remove_in(conn: &Connection, undo: &UndoStore, appid: &str) -> Result<InstallRemoved, String> {
     crate::commands::ensure_game_known(conn, appid)?;
-    let note = with_input(conn, appid, |i| handoff::housekeeping(i).remove_install.and_then(|b| b.note))?.ok_or_else(|| moth_core::i18n::tr(repo::language(&conn), "This game's folder is still there; uninstall it instead."))?;
+    let note = with_input(conn, appid, |i| handoff::housekeeping(i).remove_install.and_then(|b| b.note))?.ok_or_else(|| moth_core::i18n::tr(repo::language(conn), "This game's folder is still there; uninstall it instead."))?;
     let removed = crate::installed_store::remove_game(conn, appid).map_err(|e| e.to_string())?;
     let token = undo.push(UndoEntry::RemovedInstall { appid: appid.to_string(), removed: Box::new(removed) });
     Ok(InstallRemoved { toast: note, undo: token })
@@ -166,8 +166,8 @@ fn install_plan(conn: &Connection, appid: &str, env: &Env, phone: bool) -> Resul
         let app_name = (handoff::install_via(i) == Some(InstallVia::HeroicEpic)).then(|| heroic_epic_app_name(conn, &env.paths, moth_core::stores::external_id(appid))).flatten();
         match (handoff::install_url(i, app_name.as_deref()), handoff::install_note(i)) {
             (Some(url), Some(note)) => Ok((url, note)),
-            (None, Some(_)) => handoff::store_url(appid, i.name, i.os).map(|url| (url, handoff::install_fallback_note(i.lang, i.name))).ok_or_else(|| moth_core::i18n::tr(repo::language(&conn), "Moth knows no store page for this game.")),
-            _ => Err(moth_core::i18n::tr(repo::language(&conn), "No launcher on this computer can install this game.")),
+            (None, Some(_)) => handoff::store_url(appid, i.name, i.os).map(|url| (url, handoff::install_fallback_note(i.lang, i.name))).ok_or_else(|| moth_core::i18n::tr(repo::language(conn), "Moth knows no store page for this game.")),
+            _ => Err(moth_core::i18n::tr(repo::language(conn), "No launcher on this computer can install this game.")),
         }
     })?
 }
