@@ -40,7 +40,6 @@
   "Against last week": "Par rapport à la semaine dernière",
   "Alert me on release": "M'alerter à la sortie",
   "All": "Tous",
-  "All evening": "Toute la soirée",
   "All of your hours with a genre went to {}.": "Toutes tes heures avec un genre sont allées à {}.",
   "All unlocked": "Tous débloqués",
   "All your games": "Tous tes jeux",
@@ -1098,7 +1097,6 @@
   "Then scan or type it on the other one": "Puis scanne-le ou saisis-le sur l'autre",
   "These look like games": "Ça ressemble à des jeux",
   "These names are close to games already in Moth. Merge if they are the same game. Anything you leave is imported as its own game, so nothing is lost.": "Ces noms ressemblent à des jeux déjà dans Moth. Fusionne-les s'il s'agit du même jeu. Tout ce que tu laisses est importé comme un jeu à part, donc rien n'est perdu.",
-  "Things Moth noticed": "Ce que Moth a remarqué",
   "This clock is about {} ahead.": "Cette horloge avance d'environ {}.",
   "This code has expired": "Ce code a expiré",
   "This device": "Cet appareil",
@@ -3082,5 +3080,15 @@
   "This is the latest version": "C'est la dernière version",
   "That Proton is no longer on this computer.": "Ce Proton n'est plus sur cet ordinateur.",
   "Choose the game's program first.": "Choisis d'abord le programme du jeu.",
-  "Saved. Play uses it from the next start.": "Enregistré. Jouer l'utilise dès le prochain lancement."
+  "Saved. Play uses it from the next start.": "Enregistré. Jouer l'utilise dès le prochain lancement.",
+  "\"{}\" needs a name, = and a value.": "« {} » doit avoir un nom, un = et une valeur.",
+  "\"{}\" isn't a variable name: use capital letters, digits and _.": "« {} » n'est pas un nom de variable : utilise des majuscules, des chiffres et _.",
+  "Moth sets {} itself.": "Moth définit {} lui-même.",
+  "{} can make the game start other programs or load other code. Save only if you wrote this line yourself.": "{} peut faire lancer d'autres programmes au jeu ou lui faire charger un autre code. N'enregistre que si tu as écrit cette ligne toi-même.",
+  "Runs through {} (it didn't start with the default).": "Passe par {} (le jeu ne démarrait pas avec celui par défaut).",
+  "Runs through {}.": "Passe par {}.",
+  "Runs through Proton.": "Passe par Proton.",
+  "Could not reach Steam to confirm the sign-in.": "Impossible de joindre Steam pour confirmer la connexion.",
+  "Steam would not confirm the sign-in.": "Steam n'a pas voulu confirmer la connexion.",
+  "Steam did not confirm the sign-in.": "Steam n'a pas confirmé la connexion."
 }

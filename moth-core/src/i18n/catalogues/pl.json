@@ -74,7 +74,6 @@
   "Against last week": "W porównaniu z zeszłym tygodniem",
   "Alert me on release": "Powiadom o premierze",
   "All": "Wszystkie",
-  "All evening": "Cały wieczór",
   "All of your hours with a genre went to {}.": "Wszystkie twoje godziny z gatunkiem poszły na {}.",
   "All optional. You can add any of these later in Settings.": "Wszystko opcjonalne. Każdą z tych rzeczy możesz dodać później w Ustawieniach.",
   "All unlocked": "Wszystko odblokowane",
@@ -845,7 +844,6 @@
   "These days add up to {}; {} said {}.": "Te dni dają razem {}; {} podał {}.",
   "These look like games": "Wyglądają jak gry",
   "These names are close to games already in Moth. Merge if they are the same game. Anything you leave is imported as its own game, so nothing is lost.": "Te nazwy są bliskie grom już w Moth. Scal, jeśli to ta sama gra. Wszystko, co zostawisz, zostanie zaimportowane jako osobna gra, więc nic nie zginie.",
-  "Things Moth noticed": "Rzeczy, które zauważył Moth",
   "This clock is about {} ahead.": "Ten zegar spieszy o około {}.",
   "This code has expired": "Ten kod wygasł",
   "This device": "To urządzenie",
@@ -3347,5 +3345,15 @@
   "This is the latest version": "To najnowsza wersja",
   "That Proton is no longer on this computer.": "Tego Protona nie ma już na tym komputerze.",
   "Choose the game's program first.": "Najpierw wybierz program gry.",
-  "Saved. Play uses it from the next start.": "Zapisano. „Graj” użyje tego od następnego uruchomienia."
+  "Saved. Play uses it from the next start.": "Zapisano. „Graj” użyje tego od następnego uruchomienia.",
+  "\"{}\" needs a name, = and a value.": "„{}” wymaga nazwy, znaku = i wartości.",
+  "\"{}\" isn't a variable name: use capital letters, digits and _.": "„{}” nie jest nazwą zmiennej: użyj wielkich liter, cyfr i _.",
+  "Moth sets {} itself.": "Moth sam ustawia {}.",
+  "{} can make the game start other programs or load other code. Save only if you wrote this line yourself.": "{} może sprawić, że gra uruchomi inne programy lub wczyta inny kod. Zapisz tylko wtedy, gdy ta linia pochodzi od ciebie.",
+  "Runs through {} (it didn't start with the default).": "Działa przez {} (z domyślnym się nie uruchamiała).",
+  "Runs through {}.": "Działa przez {}.",
+  "Runs through Proton.": "Działa przez Proton.",
+  "Could not reach Steam to confirm the sign-in.": "Nie udało się połączyć ze Steam, aby potwierdzić logowanie.",
+  "Steam would not confirm the sign-in.": "Steam nie chciał potwierdzić logowania.",
+  "Steam did not confirm the sign-in.": "Steam nie potwierdził logowania."
 }

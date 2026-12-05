@@ -12,6 +12,8 @@
 
 use serde::Serialize;
 
+use crate::i18n::{tr, tr_with, Lang};
+use crate::ipc_error::{written, Classified, ErrorCode};
 use crate::launch_plan::Program;
 use crate::stores::{external_id, Store};
 
@@ -57,17 +59,22 @@ pub fn env_name_ok(name: &str) -> bool {
 /// Names Moth sets itself; the person's Advanced list can't override them.
 const OWN_NAMES: [&str; 5] = ["WINEPREFIX", "GAMEID", "STORE", "PROTONPATH", "MOTH_LAUNCH"];
 
-/// "Advanced" environment lines, `NAME=value` one per line; blank lines are skipped.
-pub fn parse_env_lines(text: &str) -> Result<Vec<(String, String)>, String> {
+fn refused(lang: Lang, english: &str, arg: &str) -> Classified {
+    written(ErrorCode::Invalid, tr_with(lang, english, &[arg]))
+}
+
+/// "Advanced" environment lines, `NAME=value` one per line; blank lines are skipped. A refusal is
+/// written in `lang`.
+pub fn parse_env_lines(lang: Lang, text: &str) -> Result<Vec<(String, String)>, Classified> {
     let mut out: Vec<(String, String)> = Vec::new();
     for line in text.lines().map(str::trim).filter(|l| !l.is_empty()) {
-        let Some((name, value)) = line.split_once('=') else { return Err(format!("\"{line}\" needs a name, = and a value.")) };
+        let Some((name, value)) = line.split_once('=') else { return Err(refused(lang, "\"{}\" needs a name, = and a value.", line)) };
         let name = name.trim();
         if !env_name_ok(name) {
-            return Err(format!("\"{name}\" isn't a variable name: use capital letters, digits and _."));
+            return Err(refused(lang, "\"{}\" isn't a variable name: use capital letters, digits and _.", name));
         }
         if OWN_NAMES.contains(&name) {
-            return Err(format!("Moth sets {name} itself."));
+            return Err(refused(lang, "Moth sets {} itself.", name));
         }
         out.retain(|(n, _)| n != name);
         out.push((name.to_string(), value.to_string()));
@@ -103,12 +110,12 @@ fn runs_code(name: &str) -> bool {
 }
 
 /// What to tell the person before they save variables that make a program run other code, or none when the lines are plain.
-pub fn env_warning(env: &[(String, String)]) -> Option<String> {
+pub fn env_warning(lang: Lang, env: &[(String, String)]) -> Option<String> {
     let names: Vec<&str> = env.iter().map(|(n, _)| n.as_str()).filter(|n| runs_code(n)).collect();
     if names.is_empty() {
         return None;
     }
-    Some(format!("{} can make the game start other programs or load other code. Save only if you wrote this line yourself.", names.join(", ")))
+    Some(tr_with(lang, "{} can make the game start other programs or load other code. Save only if you wrote this line yourself.", &[&names.join(", ")]))
 }
 
 pub fn env_lines(env: &[(String, String)]) -> String {
@@ -181,11 +188,11 @@ pub fn proton_name(path: &str) -> String {
 }
 
 /// The words for how a Windows game runs on Linux.
-pub fn runs_through(proton: Option<&str>, remembered: bool) -> String {
+pub fn runs_through(lang: Lang, proton: Option<&str>, remembered: bool) -> String {
     match (proton, remembered) {
-        (Some(p), true) => format!("Runs through {} (it didn't start with the default).", proton_name(p)),
-        (Some(p), false) => format!("Runs through {}.", proton_name(p)),
-        (None, _) => "Runs through Proton.".to_string(),
+        (Some(p), true) => tr_with(lang, "Runs through {} (it didn't start with the default).", &[&proton_name(p)]),
+        (Some(p), false) => tr_with(lang, "Runs through {}.", &[&proton_name(p)]),
+        (None, _) => tr(lang, "Runs through Proton."),
     }
 }
 
@@ -270,7 +277,6 @@ pub struct ProtonStatus {
 }
 
 pub fn status(lang: crate::i18n::Lang, umu_found: bool) -> ProtonStatus {
-    use crate::i18n::tr;
     if umu_found {
         ProtonStatus { line: tr(lang, "Windows games run through Proton"), ok: true, action: tr(lang, "Show details") }
     } else {
@@ -320,7 +326,6 @@ fn gb(lang: crate::i18n::Lang, bytes: u64) -> String {
 }
 
 pub fn diagnosis(lang: crate::i18n::Lang, d: &DiagnosisIn, os_release: &str) -> Diagnosis {
-    use crate::i18n::{tr, tr_with};
     let line = |label: &str, value: String, ok: bool, fix: Option<String>| DiagnosisLine { label: label.into(), value, ok, fix: if ok { None } else { fix } };
     let found = tr(lang, "Found");
     let umu = match (&d.umu, d.umu_found) {
@@ -377,19 +382,19 @@ mod tests {
 
     #[test]
     fn advanced_lines_are_checked() {
-        assert_eq!(parse_env_lines("DXVK_HUD=fps\n\nPROTON_USE_WINED3D=1\nDXVK_HUD=full").unwrap(), [("PROTON_USE_WINED3D".to_string(), "1".to_string()), ("DXVK_HUD".to_string(), "full".to_string())]);
-        assert!(parse_env_lines("lower=1").is_err());
-        assert!(parse_env_lines("NOVALUE").is_err());
-        assert!(parse_env_lines("WINEPREFIX=/x").unwrap_err().contains("Moth sets"));
-        assert!(parse_env_lines("A B=1").is_err());
+        assert_eq!(parse_env_lines(Lang::English, "DXVK_HUD=fps\n\nPROTON_USE_WINED3D=1\nDXVK_HUD=full").unwrap(), [("PROTON_USE_WINED3D".to_string(), "1".to_string()), ("DXVK_HUD".to_string(), "full".to_string())]);
+        assert!(parse_env_lines(Lang::English, "lower=1").is_err());
+        assert!(parse_env_lines(Lang::English, "NOVALUE").is_err());
+        assert!(parse_env_lines(Lang::English, "WINEPREFIX=/x").unwrap_err().message.contains("Moth sets"));
+        assert!(parse_env_lines(Lang::English, "A B=1").is_err());
         assert!(!env_name_ok("1A") && env_name_ok("A1_B"));
-        assert_eq!(env_warning(&parse_env_lines("DXVK_HUD=fps").unwrap()), None);
+        assert_eq!(env_warning(Lang::English, &parse_env_lines(Lang::English, "DXVK_HUD=fps").unwrap()), None);
         for name in ["BASH_ENV", "GAMEMODERUNEXEC", "PYTHONHOME", "PYTHONUSERBASE", "WINEDLLPATH", "VK_LAYER_PATH", "VK_ICD_FILENAMES", "LD_DEBUG", "PYTHONINSPECT"] {
-            assert!(env_warning(&parse_env_lines(&format!("{name}=/tmp/x")).unwrap()).is_some(), "{name} does not warn");
+            assert!(env_warning(Lang::English, &parse_env_lines(Lang::English, &format!("{name}=/tmp/x")).unwrap()).is_some(), "{name} does not warn");
         }
-        let warned = env_warning(&parse_env_lines("DXVK_HUD=fps\nLD_PRELOAD=/tmp/x.so\nPATH=/tmp").unwrap()).unwrap();
+        let warned = env_warning(Lang::English, &parse_env_lines(Lang::English, "DXVK_HUD=fps\nLD_PRELOAD=/tmp/x.so\nPATH=/tmp").unwrap()).unwrap();
         assert!(warned.starts_with("LD_PRELOAD, PATH can make"));
-        assert_eq!(env_lines(&parse_env_lines("A=1\nB=x=y").unwrap()), "A=1\nB=x=y");
+        assert_eq!(env_lines(&parse_env_lines(Lang::English, "A=1\nB=x=y").unwrap()), "A=1\nB=x=y");
     }
 
     #[test]
@@ -420,8 +425,12 @@ mod tests {
         assert!(status(crate::i18n::Lang::English, true).ok && !status(crate::i18n::Lang::English, false).ok);
         assert_eq!(status(crate::i18n::Lang::English, false).line, "Windows games need umu-launcher");
         assert_eq!(proton_name("/x/compatibilitytools.d/GE-Proton9-20/"), "GE-Proton9-20");
-        assert_eq!(runs_through(Some("/x/GE-Proton9-20"), true), "Runs through GE-Proton9-20 (it didn't start with the default).");
-        assert_eq!(runs_through(None, false), "Runs through Proton.");
+        assert_eq!(runs_through(Lang::English, Some("/x/GE-Proton9-20"), true), "Runs through GE-Proton9-20 (it didn't start with the default).");
+        assert_eq!(runs_through(Lang::English, None, false), "Runs through Proton.");
+        for (german, english) in [(runs_through(Lang::German, Some("/x/GE"), true), "Runs through GE (it didn't start with the default)."), (runs_through(Lang::German, Some("/x/GE"), false), "Runs through GE."), (runs_through(Lang::German, None, false), "Runs through Proton.")] {
+            assert_ne!(german, english, "the line is in the reader's language");
+        }
+        assert!(runs_through(Lang::German, Some("/x/GE-Proton9-20"), false).contains("GE-Proton9-20"));
         assert!(looks_like_proton("Proton 9.0") && looks_like_proton("GE-Proton9-20") && !looks_like_proton("wine-ge"));
     }
 }

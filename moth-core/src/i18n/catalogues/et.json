@@ -62,7 +62,6 @@
   "Against last week": "Võrreldes eelmise nädalaga",
   "Alert me on release": "Teavita mind ilmumisel",
   "All": "Kõik",
-  "All evening": "Terve õhtu",
   "All of your hours with a genre went to {}.": "Kõik sinu žanriga tunnid läksid siia: {}.",
   "All unlocked": "Kõik avatud",
   "All your games": "Kõik sinu mängud",
@@ -1100,7 +1099,6 @@
   "Then scan or type it on the other one": "Seejärel skanni või sisesta see teises seadmes",
   "These look like games": "Need paistavad olevat mängud",
   "These names are close to games already in Moth. Merge if they are the same game. Anything you leave is imported as its own game, so nothing is lost.": "Need nimed on lähedased mängudele, mis on juba Mothis. Liida, kui tegu on sama mänguga. Kõik, mille jätad, imporditakse eraldi mänguna, nii et midagi ei lähe kaduma.",
-  "Things Moth noticed": "Mida Moth märkas",
   "This clock is about {} ahead.": "See kell on umbes {} ees.",
   "This code has expired": "See kood on aegunud",
   "This device": "See seade",
@@ -3000,5 +2998,15 @@
   "This is the latest version": "See on uusim versioon",
   "That Proton is no longer on this computer.": "Seda Protoni enam selles arvutis pole.",
   "Choose the game's program first.": "Vali kõigepealt mängu programm.",
-  "Saved. Play uses it from the next start.": "Salvestatud. Nupp „Mängi” kasutab seda järgmisest käivitusest."
+  "Saved. Play uses it from the next start.": "Salvestatud. Nupp „Mängi” kasutab seda järgmisest käivitusest.",
+  "\"{}\" needs a name, = and a value.": "„{}” vajab nime, = märki ja väärtust.",
+  "\"{}\" isn't a variable name: use capital letters, digits and _.": "„{}” ei ole muutuja nimi: kasuta suurtähti, numbreid ja _.",
+  "Moth sets {} itself.": "Muutuja {} määrab Moth ise.",
+  "{} can make the game start other programs or load other code. Save only if you wrote this line yourself.": "{} võib panna mängu käivitama teisi programme või laadima muud koodi. Salvesta ainult siis, kui see rida on sinu kirjutatud.",
+  "Runs through {} (it didn't start with the default).": "Töötab Proton-versiooniga {} (vaikeversiooniga ei käivitunud).",
+  "Runs through {}.": "Töötab Proton-versiooniga {}.",
+  "Runs through Proton.": "Töötab Protoni kaudu.",
+  "Could not reach Steam to confirm the sign-in.": "Steamiga ei saadud ühendust, et sisselogimist kinnitada.",
+  "Steam would not confirm the sign-in.": "Steam keeldus sisselogimist kinnitamast.",
+  "Steam did not confirm the sign-in.": "Steam ei kinnitanud sisselogimist."
 }

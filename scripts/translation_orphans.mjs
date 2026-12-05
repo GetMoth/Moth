@@ -5,7 +5,8 @@
 // counts as live when its text is a string in a .rs/.ts/.tsx/.kt file, or when every fixed piece around its
 // {} slots is one, cut where a string or a template slot starts or ends ("Update " + name, `${n} updated.`).
 // A piece that is only part of a longer sentence ("Update Moth") does not count.
-// Tests, `#[cfg(test)]` modules and whole-line comments are left out, so a text quoted only there counts as dead.
+// Tests, `#[cfg(test)]` modules, whole-line comments and line-leading block comments are left out, so a text
+// quoted only there counts as dead.
 // A text built from pieces at run time can show up here although it is in use: treat the list as candidates.
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, dirname, extname } from "node:path";
@@ -20,11 +21,44 @@ const SKIP = new Set(["node_modules", "target", "catalogues", "fixtures", "bindi
 const SOURCE = new Set([".rs", ".ts", ".tsx", ".kt"]);
 const TEST_FILE = /(\.test\.tsx?|(^|_)tests?\.rs)$/;
 const TEST_DIR = new Set(["tests", "__tests__"]);
-// A top-level `#[cfg(test)] mod x {` runs to the next `}` in column 0; whole-line `//` comments go too.
-const withoutTests = (src) =>
-  src
-    .replace(/^#\[cfg\(test\)\]\s*\n(?:#\[[^\n]*\]\s*\n)*mod [A-Za-z_][A-Za-z0-9_]* \{[\s\S]*?^\}/gm, "")
+// A `#[cfg(test)]` module (at any depth, `cfg(all(test, ..))` too) runs to its matching `}`, counted past
+// strings, raw strings and char literals. Whole-line `//` comments and block comments that start a line
+// (JSX `{/* */}` too) go as well.
+const TEST_MOD = /^[ \t]*#\[cfg\((?:all\()?test\b[^\n]*\]\s*\n(?:[ \t]*#\[[^\n]*\]\s*\n)*[ \t]*(?:pub(?:\([a-z]+\))? )?mod [A-Za-z_][A-Za-z0-9_]*\s*\{/gm;
+function closeOf(src, open) {
+  let depth = 0;
+  for (let i = open; i < src.length; i++) {
+    const c = src[i];
+    const raw = /^r(#*)"/.exec(src.slice(i, i + 10));
+    const char = c === "'" && /^'(?:\\[^']{1,8}|[^\\'])'/.exec(src.slice(i, i + 12));
+    if (raw && !/[A-Za-z0-9_]/.test((src[i - 1] === "b" ? src[i - 2] : src[i - 1]) ?? "")) {
+      const end = src.indexOf('"' + raw[1], i + raw[0].length);
+      if (end < 0) return src.length;
+      i = end + raw[1].length;
+    } else if (c === '"') {
+      for (i++; i < src.length && src[i] !== '"'; i++) if (src[i] === "\\") i++;
+    } else if (char) {
+      i += char[0].length - 1;
+    } else if (c === "/" && src[i + 1] === "/") {
+      i = src.indexOf("\n", i);
+      if (i < 0) return src.length;
+    } else if (c === "{") depth++;
+    else if (c === "}" && --depth === 0) return i + 1;
+  }
+  return src.length;
+}
+function withoutTests(src) {
+  let out = "";
+  let at = 0;
+  for (const m of src.matchAll(TEST_MOD)) {
+    if (m.index < at) continue;
+    out += src.slice(at, m.index);
+    at = closeOf(src, m.index + m[0].length - 1);
+  }
+  return (out + src.slice(at))
+    .replace(/^[ \t]*\{?\/\*[\s\S]*?\*\/\}?/gm, "")
     .replace(/^[ \t]*\/\/.*$/gm, "");
+}
 const parts = [];
 function walk(dir) {
   for (const name of readdirSync(dir)) {

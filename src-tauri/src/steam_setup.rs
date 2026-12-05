@@ -116,9 +116,13 @@ pub fn read_setup(repo_root: &Path, data_dir: &Path, conn: &rusqlite::Connection
 /// One GetPlayerSummaries call: Steam answers 403 for a wrong key and an empty list for an
 /// unknown SteamID. Errors are fixed sentences, because reqwest's own text includes the key.
 fn test_with_steam(lang: Lang, api_key: &str, steam_id: &str) -> Result<(), IpcError> {
+    test_at(lang, "https://api.steampowered.com", api_key, steam_id)
+}
+
+fn test_at(lang: Lang, base: &str, api_key: &str, steam_id: &str) -> Result<(), IpcError> {
     let client = reqwest::blocking::Client::builder().timeout(Duration::from_secs(15)).build().map_err(|_| IpcError::localized(lang, NO_CONNECTION))?;
     let resp = client
-        .get("https://api.steampowered.com/ISteamUser/GetPlayerSummaries/v2/")
+        .get(format!("{base}/ISteamUser/GetPlayerSummaries/v2/"))
         .query(&[("key", api_key), ("steamids", steam_id)])
         .send()
         .map_err(|_| IpcError::from(moth_core::ipc_error::unreachable(lang, "Steam")))?;
@@ -355,6 +359,16 @@ mod tests {
         let d = r.join("files").join("data");
         std::fs::create_dir_all(&d).unwrap();
         d
+    }
+
+    #[test]
+    fn an_answer_steam_sends_that_moth_cannot_read_is_said_in_the_readers_language() {
+        let stub = crate::stub_http::serve(|_| (200, "<html>not json</html>".to_string()));
+        let err = test_at(Lang::German, &stub.base, KEY, ID).unwrap_err();
+        let german = moth_core::i18n::tr_with(Lang::German, moth_core::ipc_error::ANSWER_UNREADABLE, &["Steam"]);
+        assert_eq!((err.code, err.message.as_str()), (moth_core::ipc_error::ErrorCode::Network, german.as_str()));
+        assert_ne!(err.message, crate::steam_public_fetch::STEAM_UNREADABLE);
+        assert!(stub.requests()[0].contains("/ISteamUser/GetPlayerSummaries/v2/"));
     }
 
     #[test]

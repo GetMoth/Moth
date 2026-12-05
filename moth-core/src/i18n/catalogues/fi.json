@@ -74,7 +74,6 @@
   "Against last week": "Viime viikkoon verrattuna",
   "Alert me on release": "Ilmoita julkaisusta",
   "All": "Kaikki",
-  "All evening": "Koko ilta",
   "All of your hours with a genre went to {}.": "Kaikki lajityypin sisältävät tuntisi menivät lajille {}.",
   "All optional. You can add any of these later in Settings.": "Kaikki valinnaisia. Voit lisätä nämä myöhemmin Asetuksissa.",
   "All unlocked": "Kaikki avattu",
@@ -834,7 +833,6 @@
   "These days add up to {}; {} said {}.": "Nämä päivät tekevät yhteensä {}; {} sanoi {}.",
   "These look like games": "Nämä näyttävät peleiltä",
   "These names are close to games already in Moth. Merge if they are the same game. Anything you leave is imported as its own game, so nothing is lost.": "Nämä nimet ovat lähellä Mothissa jo olevia pelejä. Yhdistä, jos ne ovat sama peli. Mitä jätät, tuodaan omana pelinään, joten mitään ei katoa.",
-  "Things Moth noticed": "Asiat, jotka Moth huomasi",
   "This clock is about {} ahead.": "Tämä kello on noin {} edellä.",
   "This code has expired": "Tämä koodi on vanhentunut",
   "This device": "Tämä laite",
@@ -2997,5 +2995,15 @@
   "This is the latest version": "Tämä on uusin versio",
   "That Proton is no longer on this computer.": "Sitä Protonia ei enää ole tällä tietokoneella.",
   "Choose the game's program first.": "Valitse ensin pelin ohjelma.",
-  "Saved. Play uses it from the next start.": "Tallennettu. Pelaa käyttää sitä seuraavasta käynnistyksestä alkaen."
+  "Saved. Play uses it from the next start.": "Tallennettu. Pelaa käyttää sitä seuraavasta käynnistyksestä alkaen.",
+  "\"{}\" needs a name, = and a value.": "\"{}\" tarvitsee nimen, =-merkin ja arvon.",
+  "\"{}\" isn't a variable name: use capital letters, digits and _.": "\"{}\" ei ole muuttujan nimi: käytä isoja kirjaimia, numeroita ja _-merkkiä.",
+  "Moth sets {} itself.": "Moth asettaa muuttujan {} itse.",
+  "{} can make the game start other programs or load other code. Save only if you wrote this line yourself.": "{} voi saada pelin käynnistämään muita ohjelmia tai lataamaan muuta koodia. Tallenna vain, jos kirjoitit rivin itse.",
+  "Runs through {} (it didn't start with the default).": "Käynnistyy Proton-versiolla {} (oletusversiolla peli ei käynnistynyt).",
+  "Runs through {}.": "Käynnistyy Proton-versiolla {}.",
+  "Runs through Proton.": "Käynnistyy Protonin kautta.",
+  "Could not reach Steam to confirm the sign-in.": "Steamiin ei saatu yhteyttä kirjautumisen vahvistamiseksi.",
+  "Steam would not confirm the sign-in.": "Steam ei suostunut vahvistamaan kirjautumista.",
+  "Steam did not confirm the sign-in.": "Steam ei vahvistanut kirjautumista."
 }

@@ -73,7 +73,6 @@
   "Against last week": "Oproti minulému týdnu",
   "Alert me on release": "Upozornit při vydání",
   "All": "Vše",
-  "All evening": "Celý večer",
   "All of your hours with a genre went to {}.": "Všechny tvé hodiny se žánrem připadly na {}.",
   "All optional. You can add any of these later in Settings.": "Vše je volitelné. Cokoli z toho můžeš přidat později v Nastavení.",
   "All unlocked": "Vše odemčeno",
@@ -812,7 +811,6 @@
   "These days add up to {}; {} said {}.": "Tyto dny dohromady dávají {}; {} uvádělo {}.",
   "These look like games": "Tohle vypadá jako hry",
   "These names are close to games already in Moth. Merge if they are the same game. Anything you leave is imported as its own game, so nothing is lost.": "Tyto názvy se blíží hrám, které už v Mothu jsou. Sluč, pokud jde o stejnou hru. Cokoli ponecháš, se importuje jako samostatná hra, takže nic nepřijdeš.",
-  "Things Moth noticed": "Věci, kterých si Moth všiml",
   "This clock is about {} ahead.": "Tyto hodiny předbíhají asi o {}.",
   "This code has expired": "Tento kód vypršel",
   "This device": "Toto zařízení",
@@ -3273,5 +3271,15 @@
   "This is the latest version": "Toto je nejnovější verze",
   "That Proton is no longer on this computer.": "Tento Proton už v tomto počítači není.",
   "Choose the game's program first.": "Nejdřív vyber program hry.",
-  "Saved. Play uses it from the next start.": "Uloženo. Hrát to použije od příštího spuštění."
+  "Saved. Play uses it from the next start.": "Uloženo. Hrát to použije od příštího spuštění.",
+  "\"{}\" needs a name, = and a value.": "„{}“ potřebuje název, = a hodnotu.",
+  "\"{}\" isn't a variable name: use capital letters, digits and _.": "„{}“ není název proměnné: použij velká písmena, číslice a _.",
+  "Moth sets {} itself.": "Moth nastavuje {} sám.",
+  "{} can make the game start other programs or load other code. Save only if you wrote this line yourself.": "{} může způsobit, že hra spustí jiné programy nebo načte jiný kód. Ulož jen v případě, že tento řádek pochází od tebe.",
+  "Runs through {} (it didn't start with the default).": "Běží přes {} (s výchozím se nespouštěla).",
+  "Runs through {}.": "Běží přes {}.",
+  "Runs through Proton.": "Běží přes Proton.",
+  "Could not reach Steam to confirm the sign-in.": "Nepodařilo se spojit se Steamem kvůli potvrzení přihlášení.",
+  "Steam would not confirm the sign-in.": "Steam nechtěl přihlášení potvrdit.",
+  "Steam did not confirm the sign-in.": "Steam přihlášení nepotvrdil."
 }

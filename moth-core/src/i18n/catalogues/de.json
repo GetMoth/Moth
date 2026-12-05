@@ -62,7 +62,6 @@
   "Against last week": "Gegenüber letzter Woche",
   "Alert me on release": "Bei Erscheinen benachrichtigen",
   "All": "Alle",
-  "All evening": "Den ganzen Abend",
   "All of your hours with a genre went to {}.": "Alle deine Stunden mit einem Genre gingen an {}.",
   "All unlocked": "Alle freigeschaltet",
   "All your games": "Alle deine Spiele",
@@ -1100,7 +1099,6 @@
   "Then scan or type it on the other one": "Dann auf dem anderen scannen oder eintippen",
   "These look like games": "Das sieht nach Spielen aus",
   "These names are close to games already in Moth. Merge if they are the same game. Anything you leave is imported as its own game, so nothing is lost.": "Diese Namen ähneln Spielen, die schon in Moth sind. Führe sie zusammen, wenn es dasselbe Spiel ist. Alles, was du stehen lässt, wird als eigenes Spiel importiert, damit nichts verloren geht.",
-  "Things Moth noticed": "Dinge, die Moth aufgefallen sind",
   "This clock is about {} ahead.": "Diese Uhr geht etwa {} vor.",
   "This code has expired": "Dieser Code ist abgelaufen",
   "This device": "Dieses Gerät",
@@ -3004,5 +3002,15 @@
   "This is the latest version": "Das ist die neueste Version",
   "That Proton is no longer on this computer.": "Dieses Proton ist nicht mehr auf diesem Computer.",
   "Choose the game's program first.": "Wähle zuerst das Programm des Spiels.",
-  "Saved. Play uses it from the next start.": "Gespeichert. Spielen nutzt es ab dem nächsten Start."
+  "Saved. Play uses it from the next start.": "Gespeichert. Spielen nutzt es ab dem nächsten Start.",
+  "\"{}\" needs a name, = and a value.": "„{}“ braucht einen Namen, = und einen Wert.",
+  "\"{}\" isn't a variable name: use capital letters, digits and _.": "„{}“ ist kein Variablenname: Verwende Großbuchstaben, Ziffern und _.",
+  "Moth sets {} itself.": "Moth setzt {} selbst.",
+  "{} can make the game start other programs or load other code. Save only if you wrote this line yourself.": "{} kann das Spiel andere Programme starten oder anderen Code laden lassen. Speichere nur, wenn du diese Zeile selbst geschrieben hast.",
+  "Runs through {} (it didn't start with the default).": "Läuft über {} (mit dem Standard startete es nicht).",
+  "Runs through {}.": "Läuft über {}.",
+  "Runs through Proton.": "Läuft über Proton.",
+  "Could not reach Steam to confirm the sign-in.": "Moth konnte Steam nicht erreichen, um die Anmeldung zu bestätigen.",
+  "Steam would not confirm the sign-in.": "Steam wollte die Anmeldung nicht bestätigen.",
+  "Steam did not confirm the sign-in.": "Steam hat die Anmeldung nicht bestätigt."
 }

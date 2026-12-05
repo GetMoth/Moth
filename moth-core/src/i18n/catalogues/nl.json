@@ -74,7 +74,6 @@
   "Against last week": "Ten opzichte van vorige week",
   "Alert me on release": "Waarschuw me bij release",
   "All": "Alle",
-  "All evening": "De hele avond",
   "All of your hours with a genre went to {}.": "Al je uren met een genre gingen naar {}.",
   "All optional. You can add any of these later in Settings.": "Alles is optioneel. Je kunt dit later in Instellingen toevoegen.",
   "All unlocked": "Allemaal ontgrendeld",
@@ -824,7 +823,6 @@
   "These days add up to {}; {} said {}.": "Deze dagen tellen op tot {}; {} meldde {}.",
   "These look like games": "Dit lijken games",
   "These names are close to games already in Moth. Merge if they are the same game. Anything you leave is imported as its own game, so nothing is lost.": "Deze namen lijken op games die al in Moth staan. Voeg samen als het dezelfde game is. Wat je laat staan wordt als eigen game geïmporteerd, dus er gaat niets verloren.",
-  "Things Moth noticed": "Dingen die Moth opviel",
   "This clock is about {} ahead.": "Deze klok loopt ongeveer {} voor.",
   "This code has expired": "Deze code is verlopen",
   "This device": "Dit apparaat",
@@ -3000,5 +2998,15 @@
   "This is the latest version": "Dit is de nieuwste versie",
   "That Proton is no longer on this computer.": "Die Proton staat niet meer op deze computer.",
   "Choose the game's program first.": "Kies eerst het programma van de game.",
-  "Saved. Play uses it from the next start.": "Opgeslagen. Spelen gebruikt het vanaf de volgende start."
+  "Saved. Play uses it from the next start.": "Opgeslagen. Spelen gebruikt het vanaf de volgende start.",
+  "\"{}\" needs a name, = and a value.": "\"{}\" heeft een naam, = en een waarde nodig.",
+  "\"{}\" isn't a variable name: use capital letters, digits and _.": "\"{}\" is geen variabelenaam: gebruik hoofdletters, cijfers en _.",
+  "Moth sets {} itself.": "Moth stelt {} zelf in.",
+  "{} can make the game start other programs or load other code. Save only if you wrote this line yourself.": "{} kan de game andere programma's laten starten of andere code laten laden. Sla alleen op als je deze regel zelf hebt geschreven.",
+  "Runs through {} (it didn't start with the default).": "Draait via {} (startte niet met de standaard).",
+  "Runs through {}.": "Draait via {}.",
+  "Runs through Proton.": "Draait via Proton.",
+  "Could not reach Steam to confirm the sign-in.": "Kon Steam niet bereiken om de aanmelding te bevestigen.",
+  "Steam would not confirm the sign-in.": "Steam wilde de aanmelding niet bevestigen.",
+  "Steam did not confirm the sign-in.": "Steam heeft de aanmelding niet bevestigd."
 }

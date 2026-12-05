@@ -207,10 +207,10 @@ function setConnected(view: SettingsView, id: string, connected: boolean) {
   const row = view.stores.rows.find((r) => r.id === id);
   if (!row) return;
   row.connected = connected;
-  row.sub = connected ? "0 games · synced just now" : "Not connected";
-  row.health = connected ? { label: "In sync", tone: "good" } : null;
+  row.sub = connected ? "0 games · refreshed just now" : "Not connected";
+  row.health = connected ? { label: "Up to date", tone: "good" } : null;
   row.line = row.line && (connected
-    ? { state: "connected", icon: "check-circle", tone: "good", text: "0 games · Synced just now", action: null, sync_now: false, why: null, inbox: null }
+    ? { state: "connected", icon: "check-circle", tone: "good", text: "0 games · Refreshed just now", action: null, sync_now: false, why: null, inbox: null }
     : { state: "not_connected", icon: null, tone: "plain", text: "Not connected", action: null, sync_now: false, why: null, inbox: null });
   const keyAction = ["steam", "itch", "xbox"].includes(id) ? [{ kind: "change_key" as const, label: "Change key" }] : [];
   const pause = row.experimental ? [{ kind: "turn_off" as const, label: "Stop refreshing" }] : [];

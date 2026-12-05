@@ -73,7 +73,6 @@
   "Against last week": "Frente a la semana pasada",
   "Alert me on release": "Avisarme al salir",
   "All": "Todos",
-  "All evening": "Toda la velada",
   "All of your hours with a genre went to {}.": "Todas tus horas con género fueron a {}.",
   "All optional. You can add any of these later in Settings.": "Todo es opcional. Puedes añadir cualquiera de ellos más tarde en Ajustes.",
   "All unlocked": "Todos desbloqueados",
@@ -798,7 +797,6 @@
   "These days add up to {}; {} said {}.": "Estos días suman {}; {} decía {}.",
   "These look like games": "Estos parecen juegos",
   "These names are close to games already in Moth. Merge if they are the same game. Anything you leave is imported as its own game, so nothing is lost.": "Estos nombres se parecen a juegos que ya están en Moth. Fusiona si son el mismo juego. Lo que dejes se importa como juego propio, así que no se pierde nada.",
-  "Things Moth noticed": "Cosas que Moth notó",
   "This clock is about {} ahead.": "Este reloj va unos {} adelantado.",
   "This code has expired": "Este código ha caducado",
   "This device": "Este dispositivo",
@@ -3068,5 +3066,15 @@
   "This is the latest version": "Es la versión más reciente",
   "That Proton is no longer on this computer.": "Ese Proton ya no está en este ordenador.",
   "Choose the game's program first.": "Elige primero el programa del juego.",
-  "Saved. Play uses it from the next start.": "Guardado. Jugar lo usará desde el próximo inicio."
+  "Saved. Play uses it from the next start.": "Guardado. Jugar lo usará desde el próximo inicio.",
+  "\"{}\" needs a name, = and a value.": "«{}» necesita un nombre, = y un valor.",
+  "\"{}\" isn't a variable name: use capital letters, digits and _.": "«{}» no es un nombre de variable: usa mayúsculas, dígitos y _.",
+  "Moth sets {} itself.": "Moth define {} por su cuenta.",
+  "{} can make the game start other programs or load other code. Save only if you wrote this line yourself.": "{} puede hacer que el juego inicie otros programas o cargue otro código. Guarda solo si esta línea la escribiste tú.",
+  "Runs through {} (it didn't start with the default).": "Se ejecuta con {} (no arrancaba con el predeterminado).",
+  "Runs through {}.": "Se ejecuta con {}.",
+  "Runs through Proton.": "Se ejecuta con Proton.",
+  "Could not reach Steam to confirm the sign-in.": "No se pudo contactar con Steam para confirmar el inicio de sesión.",
+  "Steam would not confirm the sign-in.": "Steam no quiso confirmar el inicio de sesión.",
+  "Steam did not confirm the sign-in.": "Steam no confirmó el inicio de sesión."
 }

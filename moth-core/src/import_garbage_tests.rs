@@ -211,7 +211,7 @@ const TEXT_PARSERS: &[TextParser] = &[
     ("installed::xbox::game", |t| ignore(crate::installed::xbox::game(t, t, Some(t)))),
     ("installed::xbox::cut_off", |t| ignore(crate::installed::xbox::cut_off(t))),
     ("proton::parse_lookup", |t| ignore(crate::proton::parse_lookup(t))),
-    ("proton::parse_env_lines", |t| ignore(crate::proton::parse_env_lines(t))),
+    ("proton::parse_env_lines", |t| ignore(crate::proton::parse_env_lines(crate::i18n::Lang::English, t))),
     ("proton::parse_os_release", |t| ignore(crate::proton::parse_os_release(t))),
     ("update::parse_manifest", |t| ignore(crate::update::parse_manifest(t))),
     ("update::parse_notes", |t| ignore(crate::update::parse_notes(t))),

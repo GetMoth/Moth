@@ -40,7 +40,6 @@
   "Against last week": "Dibanding minggu lalu",
   "Alert me on release": "Ingatkan saat rilis",
   "All": "Semua",
-  "All evening": "Sepanjang malam",
   "All of your hours with a genre went to {}.": "Semua jam mainmu dengan genre masuk ke {}.",
   "All unlocked": "Semua terbuka",
   "All your games": "Semua game-mu",
@@ -1100,7 +1099,6 @@
   "Then scan or type it on the other one": "Lalu pindai atau ketik di perangkat satunya",
   "These look like games": "Ini tampak seperti game",
   "These names are close to games already in Moth. Merge if they are the same game. Anything you leave is imported as its own game, so nothing is lost.": "Nama-nama ini mirip dengan game yang sudah ada di Moth. Gabungkan kalau game-nya sama. Yang kamu biarkan diimpor sebagai game tersendiri, jadi tidak ada yang hilang.",
-  "Things Moth noticed": "Hal yang diperhatikan Moth",
   "This clock is about {} ahead.": "Jam ini sekitar {} lebih maju.",
   "This code has expired": "Kode ini sudah kedaluwarsa",
   "This device": "Perangkat ini",
@@ -2917,5 +2915,15 @@
   "This is the latest version": "Ini versi terbaru",
   "That Proton is no longer on this computer.": "Proton itu sudah tidak ada di komputer ini.",
   "Choose the game's program first.": "Pilih program game-nya dulu.",
-  "Saved. Play uses it from the next start.": "Tersimpan. Main memakainya mulai saat dijalankan berikutnya."
+  "Saved. Play uses it from the next start.": "Tersimpan. Main memakainya mulai saat dijalankan berikutnya.",
+  "\"{}\" needs a name, = and a value.": "\"{}\" perlu nama, = dan nilai.",
+  "\"{}\" isn't a variable name: use capital letters, digits and _.": "\"{}\" bukan nama variabel: gunakan huruf kapital, angka, dan _.",
+  "Moth sets {} itself.": "Moth mengatur {} sendiri.",
+  "{} can make the game start other programs or load other code. Save only if you wrote this line yourself.": "{} dapat membuat game menjalankan program lain atau memuat kode lain. Simpan hanya jika kamu sendiri yang menulis baris ini.",
+  "Runs through {} (it didn't start with the default).": "Berjalan lewat {} (tidak bisa mulai dengan versi bawaan).",
+  "Runs through {}.": "Berjalan lewat {}.",
+  "Runs through Proton.": "Berjalan lewat Proton.",
+  "Could not reach Steam to confirm the sign-in.": "Tidak dapat menghubungi Steam untuk mengonfirmasi proses masuk.",
+  "Steam would not confirm the sign-in.": "Steam menolak mengonfirmasi proses masuk.",
+  "Steam did not confirm the sign-in.": "Steam tidak mengonfirmasi proses masuk."
 }

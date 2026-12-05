@@ -75,7 +75,6 @@
   "Against last week": "До минулого тижня",
   "Alert me on release": "Нагадати про вихід",
   "All": "Усі",
-  "All evening": "Увесь вечір",
   "All of your hours with a genre went to {}.": "Усі твої години з жанром пішли на {}.",
   "All optional. You can add any of these later in Settings.": "Усе необов'язково. Будь-що з цього можна додати пізніше в Налаштуваннях.",
   "All unlocked": "Усе відкрито",
@@ -881,7 +880,6 @@
   "These days add up to {}; {} said {}.": "Ці дні дають у сумі {}; {} казав {}.",
   "These look like games": "Схоже на ігри",
   "These names are close to games already in Moth. Merge if they are the same game. Anything you leave is imported as its own game, so nothing is lost.": "Ці назви близькі до ігор, які вже є в Moth. Об'єднай, якщо це та сама гра. Усе, що залишиш, імпортується як окрема гра, тож нічого не втрачається.",
-  "Things Moth noticed": "Що помітив Moth",
   "This clock is about {} ahead.": "Цей годинник поспішає приблизно на {}.",
   "This code has expired": "Цей код застарів",
   "This device": "Цей пристрій",
@@ -3347,5 +3345,15 @@
   "This is the latest version": "Це найновіша версія",
   "That Proton is no longer on this computer.": "Цього Proton більше немає на цьому комп'ютері.",
   "Choose the game's program first.": "Спочатку вибери програму гри.",
-  "Saved. Play uses it from the next start.": "Збережено. «Грати» застосує це з наступного запуску."
+  "Saved. Play uses it from the next start.": "Збережено. «Грати» застосує це з наступного запуску.",
+  "\"{}\" needs a name, = and a value.": "«{}»: потрібні назва, = і значення.",
+  "\"{}\" isn't a variable name: use capital letters, digits and _.": "«{}» не є назвою змінної: використовуй великі літери, цифри та _.",
+  "Moth sets {} itself.": "Moth сам задає {}.",
+  "{} can make the game start other programs or load other code. Save only if you wrote this line yourself.": "{} може змусити гру запускати інші програми або завантажувати інший код. Зберігай, лише якщо цей рядок твій.",
+  "Runs through {} (it didn't start with the default).": "Запускається через {} (зі стандартним не запускалася).",
+  "Runs through {}.": "Запускається через {}.",
+  "Runs through Proton.": "Запускається через Proton.",
+  "Could not reach Steam to confirm the sign-in.": "Не вдалося зв'язатися зі Steam, щоб підтвердити вхід.",
+  "Steam would not confirm the sign-in.": "Steam відмовився підтвердити вхід.",
+  "Steam did not confirm the sign-in.": "Steam не підтвердив вхід."
 }

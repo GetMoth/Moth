@@ -461,9 +461,9 @@ export function experimentalFixture(): Pick<
         name: "PlayStation",
         tag: TAG,
         off: s.off.has("playstation"),
-        sub: s.off.has("playstation") ? "Turned off" : s.ps ? "42 games · synced just now" : "Play time per game for PS4 and PS5, from the PlayStation App's play history.",
+        sub: s.off.has("playstation") ? "Turned off" : s.ps ? "42 games · refreshed just now" : "Play time per game for PS4 and PS5, from the PlayStation App's play history.",
         problem: null,
-        line: lineOf(s.ps, s.off.has("playstation"), "42 games · Synced just now"),
+        line: lineOf(s.ps, s.off.has("playstation"), "42 games · Refreshed just now"),
         connected: s.ps && !s.off.has("playstation"),
         actions: s.off.has("playstation")
           ? [{ kind: "turn_on", label: "Resume refreshing" }]

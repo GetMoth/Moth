@@ -200,6 +200,7 @@ pub struct SetupInput<'a> {
     pub files: &'a [FolderFile],
     /// The Proton builds found on this computer (Linux).
     pub protons: &'a [crate::proton::ProtonChoice],
+    pub lang: crate::i18n::Lang,
 }
 
 fn join_args(args: &[String]) -> String {
@@ -236,8 +237,8 @@ pub fn view(inp: &SetupInput) -> LaunchSetupView {
     let note = (windows_here && !p.umu).then(|| "Windows games need umu-launcher to start on Linux. Until then Play uses a timer.".to_string());
     let chosen = plan(p);
     let line = match (&chosen, config) {
-        (LaunchPlan::Proton(_), Some(c)) => crate::proton::runs_through(c.proton.as_deref(), c.remembered),
-        (LaunchPlan::Proton(_), None) => crate::proton::runs_through(None, false),
+        (LaunchPlan::Proton(_), Some(c)) => crate::proton::runs_through(inp.lang, c.proton.as_deref(), c.remembered),
+        (LaunchPlan::Proton(_), None) => crate::proton::runs_through(inp.lang, None, false),
         _ => describe(&chosen),
     };
     let advanced = windows_here.then(|| AdvancedView {
@@ -303,7 +304,7 @@ mod tests {
     }
 
     fn input<'a>(appid: &'a str, install: &'a InstallFacts, via: Option<&'a InstalledVia>, config: Option<&'a LaunchConfig>, files: &'a [FolderFile]) -> SetupInput<'a> {
-        SetupInput { plan: PlanInput { appid, os: Os::Linux, installed_via: via, install, config, umu: false }, game_name: "Celeste", files, protons: &[] }
+        SetupInput { plan: PlanInput { appid, os: Os::Linux, installed_via: via, install, config, umu: false }, game_name: "Celeste", files, protons: &[], lang: crate::i18n::Lang::English }
     }
 
     #[test]

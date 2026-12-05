@@ -10,6 +10,16 @@
   "where": "moth-core/src/data_copy.rs:209"
  },
  {
+  "key": "\"{}\" isn't a variable name: use capital letters, digits and _.",
+  "placeholders": 1,
+  "where": "moth-core/src/proton.rs:74"
+ },
+ {
+  "key": "\"{}\" needs a name, = and a value.",
+  "placeholders": 1,
+  "where": "moth-core/src/proton.rs:71"
+ },
+ {
   "key": "#7fd4c4",
   "placeholders": 0,
   "where": "moth-core/src/year_view/collection.rs:274"
@@ -665,7 +675,7 @@
  {
   "key": "Available",
   "placeholders": 0,
-  "where": "moth-core/src/proton.rs:332"
+  "where": "moth-core/src/proton.rs:337"
  },
  {
   "key": "Back to my code",
@@ -1128,7 +1138,7 @@
  {
   "key": "Copy",
   "placeholders": 0,
-  "where": "moth-core/src/proton.rs:256"
+  "where": "moth-core/src/proton.rs:263"
  },
  {
   "key": "Copy command",
@@ -1164,6 +1174,11 @@
   "key": "Core",
   "placeholders": 0,
   "where": "moth-core/src/self_check.rs:50"
+ },
+ {
+  "key": "Could not reach Steam to confirm the sign-in.",
+  "placeholders": 0,
+  "where": "src-tauri/src/steam_login_window.rs:111"
  },
  {
   "key": "Couldn't download the update. Make sure you're online.",
@@ -1475,7 +1490,7 @@
  {
   "key": "Disk space for Windows games",
   "placeholders": 0,
-  "where": "moth-core/src/proton.rs:336"
+  "where": "moth-core/src/proton.rs:341"
  },
  {
   "key": "Display name",
@@ -1822,7 +1837,7 @@
  {
   "key": "Found",
   "placeholders": 0,
-  "where": "moth-core/src/proton.rs:325"
+  "where": "moth-core/src/proton.rs:330"
  },
  {
   "key": "Found in {}",
@@ -1852,12 +1867,12 @@
  {
   "key": "Found · {}",
   "placeholders": 1,
-  "where": "moth-core/src/proton.rs:327"
+  "where": "moth-core/src/proton.rs:332"
  },
  {
   "key": "Free a few GB where Moth keeps its data. Proton files need room.",
   "placeholders": 0,
-  "where": "moth-core/src/proton.rs:339"
+  "where": "moth-core/src/proton.rs:344"
  },
  {
   "key": "Free disk space",
@@ -1997,7 +2012,7 @@
  {
   "key": "Get umu-launcher",
   "placeholders": 0,
-  "where": "moth-core/src/proton.rs:255"
+  "where": "moth-core/src/proton.rs:262"
  },
  {
   "key": "GitHub issue",
@@ -2380,12 +2395,12 @@
  {
   "key": "Install it with the command below.",
   "placeholders": 0,
-  "where": "moth-core/src/proton.rs:329"
+  "where": "moth-core/src/proton.rs:334"
  },
  {
   "key": "Install your graphics card's Vulkan driver (Mesa for AMD and Intel, NVIDIA driver for NVIDIA).",
   "placeholders": 0,
-  "where": "moth-core/src/proton.rs:334"
+  "where": "moth-core/src/proton.rs:339"
  },
  {
   "key": "Installed and waiting",
@@ -2465,7 +2480,7 @@
  {
   "key": "It runs Windows games through Proton and updates Proton itself.",
   "placeholders": 0,
-  "where": "moth-core/src/proton.rs:252"
+  "where": "moth-core/src/proton.rs:259"
  },
  {
   "key": "It runs a newer Moth. Update Moth on this device.",
@@ -3443,6 +3458,11 @@
   "where": "moth-core/src/unmatched.rs:106"
  },
  {
+  "key": "Moth sets {} itself.",
+  "placeholders": 1,
+  "where": "moth-core/src/proton.rs:77"
+ },
+ {
   "key": "Moth starts from today",
   "placeholders": 0,
   "where": "moth-core/src/first_run/cases.rs:475"
@@ -3620,7 +3640,7 @@
  {
   "key": "No Vulkan driver found",
   "placeholders": 0,
-  "where": "moth-core/src/proton.rs:334"
+  "where": "moth-core/src/proton.rs:339"
  },
  {
   "key": "No clear match for “{}”. These are the closest results, labelled by game.",
@@ -4201,7 +4221,7 @@
  {
   "key": "Optional, not installed",
   "placeholders": 0,
-  "where": "moth-core/src/proton.rs:342"
+  "where": "moth-core/src/proton.rs:347"
  },
  {
   "key": "Optional: its folder, so Moth can record it.",
@@ -4956,6 +4976,21 @@
   "where": "src-tauri/src/phone_timer.rs:44"
  },
  {
+  "key": "Runs through Proton.",
+  "placeholders": 0,
+  "where": "moth-core/src/proton.rs:195"
+ },
+ {
+  "key": "Runs through {} (it didn't start with the default).",
+  "placeholders": 1,
+  "where": "moth-core/src/proton.rs:193"
+ },
+ {
+  "key": "Runs through {}.",
+  "placeholders": 1,
+  "where": "moth-core/src/proton.rs:194"
+ },
+ {
   "key": "Same network",
   "placeholders": 0,
   "where": "moth-core/src/sync_status.rs:330"
@@ -5038,7 +5073,7 @@
  {
   "key": "Saved. Play uses it from the next start.",
   "placeholders": 0,
-  "where": "src-tauri/src/launch_setup.rs:280"
+  "where": "src-tauri/src/launch_setup.rs:286"
  },
  {
   "key": "Saves backed up {}",
@@ -5313,7 +5348,7 @@
  {
   "key": "Show details",
   "placeholders": 0,
-  "where": "moth-core/src/proton.rs:275"
+  "where": "moth-core/src/proton.rs:281"
  },
  {
   "key": "Show game covers",
@@ -5573,7 +5608,7 @@
  {
   "key": "Steam accepted the key but doesn't know that SteamID. Copy the 17 digits again.",
   "placeholders": 0,
-  "where": "src-tauri/src/steam_setup.rs:132"
+  "where": "src-tauri/src/steam_setup.rs:136"
  },
  {
   "key": "Steam asks where to install {}.",
@@ -5584,6 +5619,11 @@
   "key": "Steam can't see your games yet",
   "placeholders": 0,
   "where": "moth-core/src/first_run/sources.rs:132"
+ },
+ {
+  "key": "Steam did not confirm the sign-in.",
+  "placeholders": 0,
+  "where": "src-tauri/src/steam_login_window.rs:113"
  },
  {
   "key": "Steam didn't sign you in. Try again.",
@@ -5654,6 +5694,11 @@
   "key": "Steam stopped accepting the saved key. Pick a way to connect again.",
   "placeholders": 0,
   "where": "moth-core/src/connect_copy.rs:122"
+ },
+ {
+  "key": "Steam would not confirm the sign-in.",
+  "placeholders": 0,
+  "where": "src-tauri/src/steam_login_window.rs:112"
  },
  {
   "key": "SteamGridDB didn't accept your key. Remove it in Settings, then paste a new one.",
@@ -6698,7 +6743,7 @@
  {
   "key": "Until then, Play records this game with a timer.",
   "placeholders": 0,
-  "where": "moth-core/src/proton.rs:258"
+  "where": "moth-core/src/proton.rs:265"
  },
  {
   "key": "Up to date",
@@ -7033,17 +7078,17 @@
  {
   "key": "Windows games need umu-launcher",
   "placeholders": 0,
-  "where": "moth-core/src/proton.rs:277"
+  "where": "moth-core/src/proton.rs:283"
  },
  {
   "key": "Windows games need umu-launcher.",
   "placeholders": 0,
-  "where": "moth-core/src/proton.rs:251"
+  "where": "moth-core/src/proton.rs:258"
  },
  {
   "key": "Windows games run through Proton",
   "placeholders": 0,
-  "where": "moth-core/src/proton.rs:275"
+  "where": "moth-core/src/proton.rs:281"
  },
  {
   "key": "Wishlisted games and DLC for games you own, by release date. Once out, prices in every store.",
@@ -8426,7 +8471,7 @@
  {
   "key": "{} GB free",
   "placeholders": 1,
-  "where": "moth-core/src/proton.rs:319"
+  "where": "moth-core/src/proton.rs:325"
  },
  {
   "key": "{} Install it with: {}",
@@ -8537,6 +8582,11 @@
   "key": "{} both say {}.",
   "placeholders": 2,
   "where": "moth-core/src/decision_view.rs:119"
+ },
+ {
+  "key": "{} can make the game start other programs or load other code. Save only if you wrote this line yourself.",
+  "placeholders": 1,
+  "where": "moth-core/src/proton.rs:118"
  },
  {
   "key": "{} change",

@@ -73,7 +73,6 @@
   "Against last week": "A múlt héthez képest",
   "Alert me on release": "Értesíts a megjelenéskor",
   "All": "Mind",
-  "All evening": "Egész este",
   "All of your hours with a genre went to {}.": "A műfajjal rendelkező óráid mind a(z) {} műfajra mentek.",
   "All optional. You can add any of these later in Settings.": "Minden nem kötelező. Bármelyiket később is hozzáadhatod a Beállításokban.",
   "All unlocked": "Mind feloldva",
@@ -798,7 +797,6 @@
   "These days add up to {}; {} said {}.": "Ezek a napok összesen {}; {} szerint {}.",
   "These look like games": "Ezek játéknak tűnnek",
   "These names are close to games already in Moth. Merge if they are the same game. Anything you leave is imported as its own game, so nothing is lost.": "Ezek a nevek közel állnak a Mothban már meglévő játékokhoz. Egyesítsd, ha ugyanaz a játék. Amit meghagysz, az külön játékként importálódik, így semmi nem vész el.",
-  "Things Moth noticed": "Amit a Moth észrevett",
   "This clock is about {} ahead.": "Ez az óra kb. {} előre jár.",
   "This code has expired": "Ez a kód lejárt",
   "This device": "Ez az eszköz",
@@ -3000,5 +2998,15 @@
   "This is the latest version": "Ez a legújabb verzió",
   "That Proton is no longer on this computer.": "Ez a Proton már nincs ezen a számítógépen.",
   "Choose the game's program first.": "Előbb válaszd ki a játék programját.",
-  "Saved. Play uses it from the next start.": "Mentve. A Játék gomb a következő indítástól ezt használja."
+  "Saved. Play uses it from the next start.": "Mentve. A Játék gomb a következő indítástól ezt használja.",
+  "\"{}\" needs a name, = and a value.": "„{}”: kell egy név, egy = és egy érték.",
+  "\"{}\" isn't a variable name: use capital letters, digits and _.": "„{}” nem változónév: használj nagybetűket, számjegyeket és _ jelet.",
+  "Moth sets {} itself.": "Ezt a Moth maga állítja be: {}.",
+  "{} can make the game start other programs or load other code. Save only if you wrote this line yourself.": "Ezzel a játék más programokat indíthat vagy más kódot tölthet be: {}. Csak akkor mentsd, ha ezt a sort te írtad.",
+  "Runs through {} (it didn't start with the default).": "Ezzel fut: {} (az alapértelmezettel nem indult el).",
+  "Runs through {}.": "Ezzel fut: {}.",
+  "Runs through Proton.": "Protonnal fut.",
+  "Could not reach Steam to confirm the sign-in.": "Nem sikerült elérni a Steamet a bejelentkezés megerősítéséhez.",
+  "Steam would not confirm the sign-in.": "A Steam nem volt hajlandó megerősíteni a bejelentkezést.",
+  "Steam did not confirm the sign-in.": "A Steam nem erősítette meg a bejelentkezést."
 }

@@ -133,7 +133,7 @@ fn view_for(conn: &Connection, appid: &str) -> Result<LaunchSetupView, String> {
     let editable = moth_core::launch_plan::direct_possible(&plan);
     let files = if editable { install.folder.as_deref().map(|f| walk(Path::new(f))).unwrap_or_default() } else { vec![] };
     let protons = if editable && os == moth_core::launch::Os::Linux { crate::proton_run::protons() } else { vec![] };
-    Ok(launch_setup::view(&launch_setup::SetupInput { plan, game_name: &name, files: &files, protons: &protons }))
+    Ok(launch_setup::view(&launch_setup::SetupInput { plan, game_name: &name, files: &files, protons: &protons, lang: repo::language(conn) }))
 }
 
 #[tauri::command(async)]
@@ -237,7 +237,7 @@ fn current_program(conn: &Connection, appid: &str) -> IpcResult<String> {
 /// other change to how a game starts.
 pub fn save_advanced(conn: &Connection, appid: &str, env: &str, proton: Option<String>, found: &[moth_core::proton::ProtonChoice]) -> IpcResult<Option<StoredConfig>> {
     editable_folder(conn, appid)?;
-    let env = moth_core::proton::parse_env_lines(env)?;
+    let env = moth_core::proton::parse_env_lines(repo::language(conn), env)?;
     if let Some(p) = &proton {
         if !found.iter().any(|f| &f.path == p) {
             let text = moth_core::i18n::tr(repo::language(conn), "That Proton is no longer on this computer.");
@@ -263,17 +263,23 @@ pub async fn set_launch_advanced(app: tauri::AppHandle, appid: String, env: Stri
 }
 
 #[tauri::command(async)]
-pub fn check_launch_env(env: String) -> IpcResult<Option<String>> {
-    Ok(moth_core::proton::env_warning(&moth_core::proton::parse_env_lines(&env)?))
+pub fn check_launch_env(state: State<AppState>, env: String) -> IpcResult<Option<String>> {
+    env_check(&state.open_read()?, &env)
+}
+
+/// The confirmation the Advanced lines need before they are saved, in the reader's language.
+pub fn env_check(conn: &Connection, env: &str) -> IpcResult<Option<String>> {
+    let lang = repo::language(conn);
+    Ok(moth_core::proton::env_warning(lang, &moth_core::proton::parse_env_lines(lang, env)?))
 }
 
 pub fn set_launch_advanced_now(state: State<AppState>, undo: State<UndoStore>, appid: String, env: String, proton: Option<String>, confirmed: bool) -> IpcResult<LaunchSetupChange> {
+    let conn = state.open()?;
     if !confirmed {
-        if let Some(warning) = moth_core::proton::env_warning(&moth_core::proton::parse_env_lines(&env)?) {
-            return Err(warning.into());
+        if let Some(warning) = env_check(&conn, &env)? {
+            return Err(moth_core::ipc_error::written(moth_core::ipc_error::ErrorCode::Invalid, warning).into());
         }
     }
-    let conn = state.open()?;
     crate::commands::ensure_game_known(&conn, &appid)?;
     let before = save_advanced(&conn, &appid, &env, proton, &crate::proton_run::protons())?;
     let token = undo.push(UndoEntry::LaunchConfig { appid: appid.clone(), before });
@@ -485,7 +491,7 @@ mod tests {
 
     #[test]
     fn the_advanced_refusals_leave_in_the_readers_language() {
-        use moth_core::i18n::{tr, Lang};
+        use moth_core::i18n::{tr, tr_with, Lang};
         use moth_core::ipc_error::ErrorCode;
         let conn = crate::db::open(Path::new(":memory:")).unwrap();
         let dir = temp("advanced-de");
@@ -497,6 +503,17 @@ mod tests {
         let none = save_advanced(&conn, "local:celeste", "", None, &[]).unwrap_err();
         assert_eq!((none.code, none.message.as_str()), (ErrorCode::Invalid, tr(Lang::German, "Choose the game's program first.").as_str()));
         assert_ne!(none.message, "Choose the game's program first.");
+        for (env, key, arg) in [("NOVALUE", "\"{}\" needs a name, = and a value.", "NOVALUE"), ("lower=1", "\"{}\" isn't a variable name: use capital letters, digits and _.", "lower"), ("WINEPREFIX=/x", "Moth sets {} itself.", "WINEPREFIX")] {
+            let err = save_advanced(&conn, "local:celeste", env, None, &[]).unwrap_err();
+            assert_eq!((err.code, err.message.as_str()), (ErrorCode::Invalid, tr_with(Lang::German, key, &[arg]).as_str()));
+            assert_ne!(err.message, tr_with(Lang::English, key, &[arg]));
+            assert_eq!(env_check(&conn, env).unwrap_err().message, err.message);
+        }
+        let key = "{} can make the game start other programs or load other code. Save only if you wrote this line yourself.";
+        let warned = env_check(&conn, "LD_PRELOAD=/tmp/x.so").unwrap().unwrap();
+        assert_eq!(warned, tr_with(Lang::German, key, &["LD_PRELOAD"]));
+        assert_ne!(warned, tr_with(Lang::English, key, &["LD_PRELOAD"]));
+        assert_eq!(env_check(&conn, "DXVK_HUD=fps").unwrap(), None);
         std::fs::remove_dir_all(dir).ok();
     }
 }

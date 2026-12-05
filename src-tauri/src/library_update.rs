@@ -89,10 +89,11 @@ fn steam_library(env: &LibraryEnv, conn: &rusqlite::Connection, store_account: &
 fn public_steam_library(env: &LibraryEnv, conn: &rusqlite::Connection, store_account: &str) -> Result<Option<StoreLibrary>> {
     use moth_core::steam_public::{Games, PRIVATE_ERROR};
     let Some(id) = env.steam_public else { return Ok(None) };
-    let list = match crate::steam_public_fetch::games(&env.net.community, id).map_err(|e| anyhow!(e))? {
+    let reader = |english: &str| anyhow!(crate::steam_public_fetch::for_reader(crate::repo::language(conn), english).message);
+    let list = match crate::steam_public_fetch::games(&env.net.community, id).map_err(|e| reader(&e))? {
         Games::List(list) => list,
         Games::Private => return Err(anyhow!(PRIVATE_ERROR)),
-        Games::Unreadable => return Err(anyhow!("Steam sent a games list Moth could not read")),
+        Games::Unreadable => return Err(reader(crate::steam_public_fetch::STEAM_UNREADABLE)),
     };
     let saved: HashMap<String, OwnedGame> = crate::repo::load_owned_games(conn, store_account)?.into_iter().filter(|(appid, _)| Store::of(appid) == Store::Steam).collect();
     let mut measured: HashSet<String> = list.games.iter().filter(|g| g.playtime_minutes.is_some()).map(|g| g.appid.to_string()).collect();

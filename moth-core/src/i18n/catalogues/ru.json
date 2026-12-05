@@ -74,7 +74,6 @@
   "Against last week": "К прошлой неделе",
   "Alert me on release": "Оповестить о выходе",
   "All": "Все",
-  "All evening": "Весь вечер",
   "All of your hours with a genre went to {}.": "Все твои часы с жанром ушли на {}.",
   "All optional. You can add any of these later in Settings.": "Всё необязательно. Любой из пунктов можно добавить позже в настройках.",
   "All unlocked": "Всё открыто",
@@ -824,7 +823,6 @@
   "These days add up to {}; {} said {}.": "Эти дни дают в сумме {}; {} говорил {}.",
   "These look like games": "Похоже на игры",
   "These names are close to games already in Moth. Merge if they are the same game. Anything you leave is imported as its own game, so nothing is lost.": "Эти названия близки к играм, которые уже есть в Moth. Объедини, если это одна игра. Всё, что ты оставишь, импортируется как отдельная игра, так что ничего не потеряется.",
-  "Things Moth noticed": "Что заметил Moth",
   "This clock is about {} ahead.": "Эти часы спешат примерно на {}.",
   "This code has expired": "Срок действия кода истёк",
   "This device": "Это устройство",
@@ -3347,5 +3345,15 @@
   "This is the latest version": "Это последняя версия",
   "That Proton is no longer on this computer.": "Этого Proton больше нет на этом компьютере.",
   "Choose the game's program first.": "Сначала выбери программу игры.",
-  "Saved. Play uses it from the next start.": "Сохранено. «Играть» применит это со следующего запуска."
+  "Saved. Play uses it from the next start.": "Сохранено. «Играть» применит это со следующего запуска.",
+  "\"{}\" needs a name, = and a value.": "«{}»: нужны имя, = и значение.",
+  "\"{}\" isn't a variable name: use capital letters, digits and _.": "«{}» не имя переменной: используй заглавные буквы, цифры и _.",
+  "Moth sets {} itself.": "Moth сам задаёт {}.",
+  "{} can make the game start other programs or load other code. Save only if you wrote this line yourself.": "{} может заставить игру запускать другие программы или загружать другой код. Сохраняй, только если эта строка твоя.",
+  "Runs through {} (it didn't start with the default).": "Запускается через {} (со стандартным не запускалась).",
+  "Runs through {}.": "Запускается через {}.",
+  "Runs through Proton.": "Запускается через Proton.",
+  "Could not reach Steam to confirm the sign-in.": "Не удалось связаться со Steam, чтобы подтвердить вход.",
+  "Steam would not confirm the sign-in.": "Steam отказался подтвердить вход.",
+  "Steam did not confirm the sign-in.": "Steam не подтвердил вход."
 }

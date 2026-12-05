@@ -75,7 +75,6 @@
   "Against last week": "Geçen haftaya karşı",
   "Alert me on release": "Çıkışta haber ver",
   "All": "Tümü",
-  "All evening": "Tüm akşam",
   "All of your hours with a genre went to {}.": "Türü olan tüm saatlerin {} türüne gitti.",
   "All optional. You can add any of these later in Settings.": "Hepsi isteğe bağlı. Bunlardan istediğini sonra Ayarlar'dan ekleyebilirsin.",
   "All unlocked": "Hepsi açıldı",
@@ -860,7 +859,6 @@
   "These days add up to {}; {} said {}.": "Bu günler toplamda {} eder; {} {} demişti.",
   "These look like games": "Bunlar oyuna benziyor",
   "These names are close to games already in Moth. Merge if they are the same game. Anything you leave is imported as its own game, so nothing is lost.": "Bu adlar Moth'ta zaten olan oyunlara yakın. Aynı oyunsa birleştir. Bıraktığın her şey ayrı oyun olarak içe aktarılır, yani hiçbir şey kaybolmaz.",
-  "Things Moth noticed": "Moth'un fark ettikleri",
   "This clock is about {} ahead.": "Bu saat yaklaşık {} ileride.",
   "This code has expired": "Bu kodun süresi doldu",
   "This device": "Bu cihaz",
@@ -2934,5 +2932,15 @@
   "This is the latest version": "Bu en son sürüm",
   "That Proton is no longer on this computer.": "Bu Proton artık bu bilgisayarda yok.",
   "Choose the game's program first.": "Önce oyunun programını seç.",
-  "Saved. Play uses it from the next start.": "Kaydedildi. Oyna bir sonraki başlatmadan itibaren bunu kullanır."
+  "Saved. Play uses it from the next start.": "Kaydedildi. Oyna bir sonraki başlatmadan itibaren bunu kullanır.",
+  "\"{}\" needs a name, = and a value.": "\"{}\" için bir ad, = ve bir değer gerekiyor.",
+  "\"{}\" isn't a variable name: use capital letters, digits and _.": "\"{}\" bir değişken adı değil: büyük harf, rakam ve _ kullan.",
+  "Moth sets {} itself.": "{} değerini Moth kendisi ayarlar.",
+  "{} can make the game start other programs or load other code. Save only if you wrote this line yourself.": "{} oyunun başka programlar başlatmasına veya başka kod yüklemesine yol açabilir. Yalnızca bu satırı kendin yazdıysan kaydet.",
+  "Runs through {} (it didn't start with the default).": "{} ile çalışır (varsayılanla başlamadı).",
+  "Runs through {}.": "{} ile çalışır.",
+  "Runs through Proton.": "Proton ile çalışır.",
+  "Could not reach Steam to confirm the sign-in.": "Girişi onaylamak için Steam'e ulaşılamadı.",
+  "Steam would not confirm the sign-in.": "Steam girişi onaylamayı reddetti.",
+  "Steam did not confirm the sign-in.": "Steam girişi onaylamadı."
 }

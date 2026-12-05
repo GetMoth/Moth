@@ -96,16 +96,28 @@ pub(crate) fn verify(endpoint: &str, assertion: &Assertion) -> Result<String, St
         .user_agent(crate::fetch::USER_AGENT)
         .build()
         .map_err(|_| moth_core::ipc_error::NO_CONNECTION.to_string())?;
-    let resp = client.post(endpoint).form(&verification_form(assertion)).send().map_err(|_| "Could not reach Steam to confirm the sign-in.".to_string())?;
+    let resp = client.post(endpoint).form(&verification_form(assertion)).send().map_err(|_| CONFIRM_UNREACHABLE.to_string())?;
     if !resp.status().is_success() {
-        return Err("Steam would not confirm the sign-in.".to_string());
+        return Err(CONFIRM_REFUSED.to_string());
     }
     let body = crate::bounded::text(resp, crate::bounded::SIGN_IN).map_err(|_| crate::steam_public_fetch::STEAM_UNREADABLE.to_string())?;
     if reply_is_valid(&body) {
         Ok(assertion.steam_id.clone())
     } else {
-        Err("Steam did not confirm the sign-in.".to_string())
+        Err(NOT_CONFIRMED.to_string())
     }
+}
+
+const CONFIRM_UNREACHABLE: &str = moth_core::i18n::i18n_key("Could not reach Steam to confirm the sign-in.");
+const CONFIRM_REFUSED: &str = moth_core::i18n::i18n_key("Steam would not confirm the sign-in.");
+const NOT_CONFIRMED: &str = moth_core::i18n::i18n_key("Steam did not confirm the sign-in.");
+
+/// `verify`'s English refusal in `lang`.
+fn refusal(lang: moth_core::i18n::Lang, english: &str) -> String {
+    if [CONFIRM_UNREACHABLE, CONFIRM_REFUSED, NOT_CONFIRMED].contains(&english) {
+        return moth_core::i18n::tr(lang, english);
+    }
+    moth_core::ipc_error::classify_named(lang, english, &["Steam"]).message
 }
 
 /// Links the account and records the keyless connection, on the single writer.
@@ -140,7 +152,7 @@ async fn confirm(app: &AppHandle, session: &Session, assertion: Assertion) -> St
         Ok(Ok(id)) => id,
         Ok(Err(e)) => {
             session.note("verification refused");
-            return StoreConnected::failed(STORE, moth_core::ipc_error::classify_named(lang, &e, &["Steam"]).message);
+            return StoreConnected::failed(STORE, refusal(lang, &e));
         }
         Err(_) => return StoreConnected::failed(STORE, moth_core::i18n::tr(lang, moth_core::ipc_error::INTERRUPTED)),
     };
@@ -379,6 +391,20 @@ mod tests {
     fn an_answer_over_64_kb_is_not_a_sign_in() {
         let huge = crate::stub_http::serve_raw(|_| crate::stub_http::Answer::bytes(format!("is_valid:true\n{}", " ".repeat(64 << 10)).into_bytes(), "text/plain"));
         assert_eq!(verify(&huge.base, &assertion()).unwrap_err(), crate::steam_public_fetch::STEAM_UNREADABLE);
+    }
+
+    #[test]
+    fn a_refused_confirmation_is_said_in_the_readers_language() {
+        let no = serve(|_| (200, "is_valid:false\n".to_string()));
+        let broken = serve(|_| (500, String::new()));
+        let huge = crate::stub_http::serve_raw(|_| crate::stub_http::Answer::bytes(" ".repeat(65 << 10).into_bytes(), "text/plain"));
+        let unreadable = moth_core::i18n::tr_with(Lang::German, moth_core::ipc_error::ANSWER_UNREADABLE, &["Steam"]);
+        for (endpoint, german) in [(no.base.clone(), moth_core::i18n::tr(Lang::German, NOT_CONFIRMED)), (broken.base.clone(), moth_core::i18n::tr(Lang::German, CONFIRM_REFUSED)), ("http://127.0.0.1:1".to_string(), moth_core::i18n::tr(Lang::German, CONFIRM_UNREACHABLE)), (huge.base.clone(), unreadable)] {
+            let english = verify(&endpoint, &assertion()).unwrap_err();
+            let said = refusal(Lang::German, &english);
+            assert_eq!(said, german);
+            assert_ne!(said, english, "{english} stays English");
+        }
     }
 
     /// A stub that answers every call as a yes: Steam's sign-in page, its confirmation and the profile lookup. The tests
