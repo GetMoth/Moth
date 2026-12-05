@@ -796,7 +796,7 @@
       "rows": [
         {
           "key": "auto_sync",
-          "label": "自動で更新",
+          "label": "自動で再読み込み",
           "sub": "",
           "kind": "switch",
           "options": [
@@ -2083,7 +2083,7 @@
         "title": "Playnite からエクスポートする方法",
         "steps": [
           "Playnite には書き出しボタンがありません。Playnite のアドオン画面（ブラウズ、汎用）から JSON 書き出しアドオン（例：「playnite-json」）を入れ、Playnite のメニューから実行してください。",
-          "games_export.json というファイルが保存されます。上の「Playnite の書き出し (.json)」でそのファイルを選んでください。",
+          "games_export.json というファイルが保存されます。上の「Playnite エクスポート（.json）」でそのファイルを選んでください。",
           "クリア状況のあるリストでは、Completed と Beaten は「クリア」、Abandoned は「中断」、On Hold は「保留」として取り込まれます。ほかのリストはプレイ時間だけを取り込みます。",
           "Moth はファイルを読むだけです。Playnite 本体のライブラリは開かず、「取り込みを元に戻す」でファイルが追加したものをすべて取り消せます。"
         ]
