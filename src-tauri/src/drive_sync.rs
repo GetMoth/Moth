@@ -80,8 +80,9 @@ fn code_from_request(head: &str, state: &str) -> Option<Result<String>> {
     crate::loopback::code_from_request(head, state, "Google")
 }
 
-fn wait_for_code(listener: &TcpListener, state: &str) -> Result<String> {
-    let pages = crate::loopback::Pages { ok: "Moth is connected to Google Drive. You can close this tab.", not_ours: "Moth did not get a sign-in here." };
+fn wait_for_code(lang: moth_core::i18n::Lang, listener: &TcpListener, state: &str) -> Result<String> {
+    let (ok, not_ours) = (moth_core::i18n::tr(lang, "Moth is connected to Google Drive. You can close this tab."), moth_core::i18n::tr(lang, "Moth did not get a sign-in here."));
+    let pages = crate::loopback::Pages { ok: &ok, not_ours: &not_ours };
     crate::loopback::wait_for_code(listener, state, "Google", &pages, SIGN_IN_WAIT, &|| false)
 }
 
@@ -115,7 +116,7 @@ fn token_call(client: &Client, form: &[(&str, &str)]) -> Result<TokenReply> {
 }
 
 /// Signs in through the browser and keeps the refresh token; blocks until the person finishes or time runs out.
-pub fn connect_account(data_dir: &Path, wiping: &crate::wiping::Wiping) -> Result<()> {
+pub fn connect_account(lang: moth_core::i18n::Lang, data_dir: &Path, wiping: &crate::wiping::Wiping) -> Result<()> {
     ensure!(ENABLED, "Google Drive is not part of this build");
     let client = load_client(data_dir)?;
     let listener = TcpListener::bind("127.0.0.1:0")?;
@@ -123,7 +124,7 @@ pub fn connect_account(data_dir: &Path, wiping: &crate::wiping::Wiping) -> Resul
     let (verifier, challenge) = pkce();
     let state = b64url(&random_bytes::<16>());
     crate::outer_env::open_url(&authorize_url(&client.client_id, &redirect, &state, &challenge)?).map_err(|e| anyhow!("cannot open the browser: {e}"))?;
-    let code = wait_for_code(&listener, &state)?;
+    let code = wait_for_code(lang, &listener, &state)?;
     let reply = token_call(&client, &[("grant_type", "authorization_code"), ("code", &code), ("code_verifier", &verifier), ("redirect_uri", &redirect)])?;
     ensure!(reply.scope.as_deref().is_some_and(|s| s.split(' ').any(|p| p == SCOPE)), "Google Drive access was not granted");
     let refresh = reply.refresh_token.ok_or_else(|| anyhow!("Google gave no long-lived sign-in"))?;
@@ -396,14 +397,15 @@ pub fn available(data_dir: &Path) -> bool {
 /// Opens the browser sign-in and waits for it to finish.
 #[tauri::command]
 pub async fn drive_connect(app: tauri::AppHandle) -> IpcResult<crate::device_sync::SyncView> {
+    let lang = crate::steam_login_window::app_lang(&app);
     tauri::async_runtime::spawn_blocking(move || {
         let (state, wiping) = (app.state::<AppState>(), app.state::<crate::wiping::Wiping>());
         wiping.check()?;
-        connect_account(&state.data_dir, &wiping).map_err(|e| format!("{e:#}"))?;
+        connect_account(lang, &state.data_dir, &wiping).map_err(|e| format!("{e:#}"))?;
         Ok(crate::device_sync::view(&state)?)
     })
     .await
-    .map_err(|e| format!("The sign-in did not finish: {e}"))?
+    .map_err(|e| crate::ipc::IpcError::with_detail(moth_core::ipc_error::ErrorCode::Internal, moth_core::i18n::tr(lang, "The sign-in did not finish."), e.to_string()))?
 }
 
 #[tauri::command(async)]
@@ -868,7 +870,7 @@ mod tests {
             let right = ask("/?code=abc&state=st");
             (wrong, right)
         });
-        assert_eq!(wait_for_code(&listener, "st").unwrap(), "abc");
+        assert_eq!(wait_for_code(moth_core::i18n::Lang::English, &listener, "st").unwrap(), "abc");
         let (wrong, right) = client.join().unwrap();
         assert!(wrong.contains("did not get a sign-in"), "{wrong}");
         assert!(right.contains("connected to Google Drive"), "{right}");

@@ -75,19 +75,23 @@ impl XboxNet {
 pub fn browser_sign_in(net: &XboxNet, state: &AppState, wiping: &Wiping) -> Result<String, String> {
     let lang = repo::language(&state.open()?);
     let client_id = client_id().ok_or_else(|| tr(lang, "Sign in with Microsoft isn't part of this build."))?;
-    let listener = TcpListener::bind("127.0.0.1:0").map_err(|e| format!("Moth could not listen for the sign-in: {e}"))?;
+    let listener = TcpListener::bind("127.0.0.1:0").map_err(|e| {
+        log::warn!("xbox: could not listen for the sign-in reason={}", moth_core::diag_log::value(&e.to_string()));
+        tr(lang, "Moth could not listen for the sign-in.")
+    })?;
     let port = listener.local_addr().map_err(|e| e.to_string())?.port();
     let redirect = format!("http://localhost:{port}/");
     let (verifier, challenge) = crate::loopback::pkce();
     let st = crate::loopback::state();
     crate::outer_env::open_url(&live::authorize_url(&client_id, &redirect, &st, &challenge))?;
-    let pages = crate::loopback::Pages { ok: "Moth is signed in to Xbox. You can close this tab.", not_ours: "Moth did not get a sign-in here." };
+    let (ok, not_ours) = (tr(lang, "Moth is signed in to Xbox. You can close this tab."), tr(lang, "Moth did not get a sign-in here."));
+    let pages = crate::loopback::Pages { ok: &ok, not_ours: &not_ours };
     let code = crate::loopback::wait_for_code(&listener, &st, "Microsoft", &pages, SIGN_IN_WAIT, &|| wiping.active()).map_err(|e| {
         let e = e.to_string();
         if e.contains("refused") {
             tr(lang, "Microsoft refused the sign-in.")
         } else if wiping.active() {
-            "Moth is deleting its data, so this was stopped.".to_string()
+            tr(lang, "Moth is deleting its data, so this was stopped.")
         } else {
             tr(lang, "The Microsoft sign-in wasn't finished in time. Try again.")
         }
@@ -106,9 +110,12 @@ fn ms_token(net: &XboxNet, form: &[(&'static str, String)]) -> Result<MsTokens, 
         return live::parse_ms_tokens(&json_text(body)?).ok_or_else(|| Failure::Changed("Microsoft's token answer had no access token".into()));
     }
     match (status, live::ms_error(&body)) {
-        (400 | 401, Some(e)) if live::needs_sign_in(&e) => Err(Failure::SignIn("Microsoft wants you to sign in again".into())),
-        (400 | 401, Some(e)) => Err(Failure::SignIn(format!("Microsoft refused the sign-in ({e})"))),
-        (400 | 401, None) => Err(Failure::SignIn("Microsoft refused the sign-in".into())),
+        (400 | 401, Some(e)) if live::needs_sign_in(&e) => Err(Failure::SignIn(crate::unofficial_connectors::SIGN_IN_WHY[3].into())),
+        (400 | 401, Some(e)) => {
+            log::info!("xbox: the sign-in was refused reason={}", moth_core::diag_log::value(&e));
+            Err(Failure::SignIn(crate::unofficial_connectors::SIGN_IN_WHY[4].into()))
+        }
+        (400 | 401, None) => Err(Failure::SignIn(crate::unofficial_connectors::SIGN_IN_WHY[4].into())),
         _ => Err(Failure::Unreachable),
     }
 }

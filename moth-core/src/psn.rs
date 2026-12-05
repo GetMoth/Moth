@@ -47,7 +47,7 @@ pub fn clean_npsso(pasted: &str) -> Result<String, String> {
     if t.len() == 64 && t.chars().all(|c| c.is_ascii_alphanumeric()) {
         Ok(t)
     } else {
-        Err("That isn't a sign-in token: it's 64 letters and digits, from the token page after you sign in.".into())
+        Err(crate::i18n::i18n_key("That isn't a sign-in token: it's 64 letters and digits, from the token page after you sign in.").into())
     }
 }
 

@@ -69,7 +69,7 @@ fn post(url: &str, token: &str, body: &Value, what: &str) -> Result<String, Fail
     let resp = client(false)?.post(url).header(AUTHORIZATION, auth).header(ACCEPT, "application/json").json(body).send();
     let answer = text(resp, what)?;
     match ea::graphql_error(&answer) {
-        Some(GraphQlError::SignIn) => Err(Failure::SignIn("EA refused the token".into())),
+        Some(GraphQlError::SignIn) => Err(Failure::SignIn(crate::unofficial_connectors::SIGN_IN_WHY[5].into())),
         Some(GraphQlError::Other(why)) => {
             log::info!("answer unexpected call={what} graphql error");
             Err(Failure::Gone(why))
@@ -205,7 +205,7 @@ pub(crate) fn sync(conn: &mut Connection, data_dir: &Path, ctx: &Ctx) -> Result<
     ctx.go()?;
     let secret = read_secret(data_dir)?;
     if !ea::token_usable(secret.expires_at, ctx.now.timestamp()) {
-        return Err(Failure::SignIn("EA's token has run out".into()));
+        return Err(Failure::SignIn(crate::unofficial_connectors::SIGN_IN_WHY[6].into()));
     }
     let read = read_account(&ctx.net.ea, &secret.token, &|| ctx.go())?;
     ctx.go()?;

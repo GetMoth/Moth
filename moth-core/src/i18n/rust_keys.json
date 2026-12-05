@@ -1363,6 +1363,11 @@
   "where": "src-tauri/src/steam_login_window.rs:111"
  },
  {
+  "key": "Could not remove the sign-in.",
+  "placeholders": 0,
+  "where": "src-tauri/src/unofficial_connectors.rs:1126"
+ },
+ {
   "key": "Couldn't download the update. Make sure you're online.",
   "placeholders": 0,
   "where": "src-tauri/src/updates.rs:265"
@@ -1802,6 +1807,11 @@
   "where": "src-tauri/src/ea.rs:232"
  },
  {
+  "key": "EA refused the token.",
+  "placeholders": 0,
+  "where": "src-tauri/src/unofficial_connectors.rs:195"
+ },
+ {
   "key": "EA says this browser is signed out. Sign in on ea.com in the same browser, then open the token page again.",
   "placeholders": 0,
   "where": "moth-core/src/ea.rs:80"
@@ -1810,6 +1820,11 @@
   "key": "EA's token",
   "placeholders": 0,
   "where": "moth-core/src/unofficial.rs:124"
+ },
+ {
+  "key": "EA's token has run out.",
+  "placeholders": 0,
+  "where": "src-tauri/src/unofficial_connectors.rs:196"
  },
  {
   "key": "EA's token lasts about four hours, and EA gives apps like Moth no lasting sign-in. Moth refreshes while it lasts; after that, open the token page again and paste the new one.",
@@ -2002,6 +2017,16 @@
   "key": "Experimental connectors",
   "placeholders": 0,
   "where": "moth-core/src/unofficial.rs:444"
+ },
+ {
+  "key": "Experimental connectors off. Nothing unofficial refreshes.",
+  "placeholders": 0,
+  "where": "src-tauri/src/unofficial_connectors.rs:1013"
+ },
+ {
+  "key": "Experimental connectors on. They're unofficial: read each one's note before connecting.",
+  "placeholders": 0,
+  "where": "src-tauri/src/unofficial_connectors.rs:1013"
  },
  {
   "key": "Expired on {}. Renew to use it again",
@@ -3639,12 +3664,17 @@
  {
   "key": "Microsoft gave no lasting sign-in. Try again.",
   "placeholders": 0,
-  "where": "src-tauri/src/xbox_live.rs:96"
+  "where": "src-tauri/src/xbox_live.rs:100"
  },
  {
   "key": "Microsoft refused the sign-in.",
   "placeholders": 0,
-  "where": "src-tauri/src/xbox_live.rs:88"
+  "where": "src-tauri/src/unofficial_connectors.rs:194"
+ },
+ {
+  "key": "Microsoft wants you to sign in again.",
+  "placeholders": 0,
+  "where": "src-tauri/src/unofficial_connectors.rs:193"
  },
  {
   "key": "Midnight",
@@ -3762,6 +3792,11 @@
   "where": "moth-core/src/report_preview.rs:45"
  },
  {
+  "key": "Moth could not listen for the sign-in.",
+  "placeholders": 0,
+  "where": "src-tauri/src/xbox_live.rs:80"
+ },
+ {
   "key": "Moth couldn't finish this. Try again.",
   "placeholders": 0,
   "where": "moth-core/src/ipc_error.rs:52"
@@ -3805,6 +3840,11 @@
   "key": "Moth counts achievements when the stores refresh; some may be missing.",
   "placeholders": 0,
   "where": "moth-core/src/rewind_view/achievements.rs:96"
+ },
+ {
+  "key": "Moth did not get a sign-in here.",
+  "placeholders": 0,
+  "where": "src-tauri/src/drive_sync.rs:84"
  },
  {
   "key": "Moth didn't close properly",
@@ -3877,6 +3917,11 @@
   "where": "moth-core/src/installed/folders.rs:41"
  },
  {
+  "key": "Moth is connected to Google Drive. You can close this tab.",
+  "placeholders": 0,
+  "where": "src-tauri/src/drive_sync.rs:84"
+ },
+ {
   "key": "Moth is deleting its data, so the scan was stopped.",
   "placeholders": 0,
   "where": "moth-core/src/installed/copy.rs:56"
@@ -3911,6 +3956,11 @@
   "key": "Moth is restoring a backup, so this was not saved. Try again in a moment.",
   "placeholders": 0,
   "where": "moth-core/src/installed/folders.rs:41"
+ },
+ {
+  "key": "Moth is signed in to Xbox. You can close this tab.",
+  "placeholders": 0,
+  "where": "src-tauri/src/xbox_live.rs:87"
  },
  {
   "key": "Moth learns your pace after a few sessions. Start here.",
@@ -4218,6 +4268,21 @@
   "key": "Nintendo",
   "placeholders": 0,
   "where": "moth-core/src/settings_view/stores.rs:449"
+ },
+ {
+  "key": "Nintendo didn't accept that link. Open the sign-in again.",
+  "placeholders": 0,
+  "where": "src-tauri/src/unofficial_connectors.rs:751"
+ },
+ {
+  "key": "Nintendo didn't give a sign-in.",
+  "placeholders": 0,
+  "where": "src-tauri/src/unofficial_connectors.rs:192"
+ },
+ {
+  "key": "Nintendo didn't say whose account it is.",
+  "placeholders": 0,
+  "where": "src-tauri/src/unofficial_connectors.rs:754"
  },
  {
   "key": "No Bottles library or bottles were found there.",
@@ -4839,6 +4904,11 @@
   "key": "Open the Nintendo sign-in",
   "placeholders": 0,
   "where": "moth-core/src/unofficial.rs:80"
+ },
+ {
+  "key": "Open the Nintendo sign-in first.",
+  "placeholders": 0,
+  "where": "src-tauri/src/unofficial_connectors.rs:746"
  },
  {
   "key": "Open the key page in your browser and sign in.",
@@ -6293,6 +6363,16 @@
   "where": "moth-core/src/report_preview.rs:45"
  },
  {
+  "key": "Sony didn't accept that token. Sign in on playstation.com and copy a fresh one.",
+  "placeholders": 0,
+  "where": "src-tauri/src/unofficial_connectors.rs:190"
+ },
+ {
+  "key": "Sony didn't give a sign-in.",
+  "placeholders": 0,
+  "where": "src-tauri/src/unofficial_connectors.rs:191"
+ },
+ {
   "key": "Soundtrack",
   "placeholders": 0,
   "where": "moth-core/src/error_catalog.rs:38"
@@ -6923,6 +7003,11 @@
   "where": "moth-core/src/installed/launchers.rs:62"
  },
  {
+  "key": "That isn't a sign-in token: it's 64 letters and digits, from the token page after you sign in.",
+  "placeholders": 0,
+  "where": "moth-core/src/psn.rs:50"
+ },
+ {
   "key": "That isn't a valid date.",
   "placeholders": 0,
   "where": "src-tauri/src/notify_permission.rs:66"
@@ -6936,6 +7021,16 @@
   "key": "That isn't an Xbox Cloud Gaming or GeForce NOW game link. Open the game on the service's site and copy the address.",
   "placeholders": 0,
   "where": "moth-core/src/cloud.rs:67"
+ },
+ {
+  "key": "That isn't the link from \"Select this person\". It starts with npf54789befb391a838://auth.",
+  "placeholders": 0,
+  "where": "moth-core/src/nintendo.rs:57"
+ },
+ {
+  "key": "That link belongs to another sign-in. Open the Nintendo sign-in again and copy the new link.",
+  "placeholders": 0,
+  "where": "moth-core/src/nintendo.rs:62"
  },
  {
   "key": "That location contains \"..\", so Moth can't tell which folder it means.",
@@ -7050,7 +7145,7 @@
  {
   "key": "The Microsoft sign-in wasn't finished in time. Try again.",
   "placeholders": 0,
-  "where": "src-tauri/src/xbox_live.rs:92"
+  "where": "src-tauri/src/xbox_live.rs:96"
  },
  {
   "key": "The PlayStation list was lost; connect again.",
@@ -7083,6 +7178,11 @@
   "where": "moth-core/src/pairing/view.rs:194"
  },
  {
+  "key": "The connection did not finish.",
+  "placeholders": 0,
+  "where": "src-tauri/src/unofficial_connectors.rs:1061"
+ },
+ {
   "key": "The copied link",
   "placeholders": 0,
   "where": "moth-core/src/unofficial.rs:82"
@@ -7091,6 +7191,11 @@
   "key": "The default: violet and amber",
   "placeholders": 0,
   "where": "moth-core/src/settings_view/groups.rs:215"
+ },
+ {
+  "key": "The disconnect did not finish.",
+  "placeholders": 0,
+  "where": "src-tauri/src/unofficial_connectors.rs:1119"
  },
  {
   "key": "The download was damaged, so Moth deleted it and installed nothing. Try again.",
@@ -7208,6 +7313,11 @@
   "where": "moth-core/src/sync_failure.rs:92"
  },
  {
+  "key": "The refresh did not finish.",
+  "placeholders": 0,
+  "where": "src-tauri/src/unofficial_connectors.rs:1085"
+ },
+ {
   "key": "The repo has newer commits ({} → {})",
   "placeholders": 2,
   "where": "moth-core/src/settings_view/about.rs:89"
@@ -7221,6 +7331,16 @@
   "key": "The shortest of the games installed and waiting.",
   "placeholders": 0,
   "where": "moth-core/src/first_run/picks.rs:160"
+ },
+ {
+  "key": "The sign-in did not finish.",
+  "placeholders": 0,
+  "where": "src-tauri/src/drive_sync.rs:408"
+ },
+ {
+  "key": "The sign-in expired or was refused.",
+  "placeholders": 0,
+  "where": "src-tauri/src/unofficial_connectors.rs:197"
  },
  {
   "key": "The sign-in token works like your password. Moth keeps it only on this device, in the system keychain (the Keystore on Android; on a computer, a protected file if the keychain is unavailable or refuses), and sends it to {} only.",
@@ -7685,6 +7805,11 @@
   "key": "Turn on automatic time in your system's date and time settings.",
   "placeholders": 0,
   "where": "moth-core/src/settings_view/devices.rs:101"
+ },
+ {
+  "key": "Turn on experimental connectors in Settings → Stores first.",
+  "placeholders": 0,
+  "where": "src-tauri/src/unofficial_connectors.rs:978"
  },
  {
   "key": "Two devices changed the same thing",
@@ -10266,6 +10391,11 @@
   "key": "{} has more than Moth reads at once ({} files), so nothing was removed from it.",
   "placeholders": 2,
   "where": "src-tauri/src/emulators.rs:212"
+ },
+ {
+  "key": "{} has no page to open.",
+  "placeholders": 1,
+  "where": "src-tauri/src/unofficial_connectors.rs:1050"
  },
  {
   "key": "{} hidden and no longer counted as a game.",

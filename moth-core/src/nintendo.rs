@@ -52,14 +52,14 @@ pub fn authorize_url(state: &str, challenge: &str) -> String {
 }
 
 /// The code in the pasted link, checked against the sign-in it came from.
-pub fn code_from_link(pasted: &str, state: &str) -> Result<String, String> {
+pub fn code_from_link(lang: crate::i18n::Lang, pasted: &str, state: &str) -> Result<String, String> {
     let link = pasted.trim();
-    let not_it = || "That isn't the link from \"Select this person\". It starts with npf54789befb391a838://auth.".to_string();
+    let not_it = || crate::i18n::tr(lang, "That isn't the link from \"Select this person\". It starts with npf54789befb391a838://auth.");
     let rest = link.strip_prefix(REDIRECT_URI).ok_or_else(not_it)?;
     let params = rest.trim_start_matches('#').trim_start_matches('?');
     let pairs: HashMap<String, String> = url::form_urlencoded::parse(params.as_bytes()).into_owned().collect();
     if pairs.get("state").map(String::as_str) != Some(state) {
-        return Err("That link belongs to another sign-in. Open the Nintendo sign-in again and copy the new link.".into());
+        return Err(crate::i18n::tr(lang, "That link belongs to another sign-in. Open the Nintendo sign-in again and copy the new link."));
     }
     pairs.get("session_token_code").filter(|c| !c.is_empty()).cloned().ok_or_else(not_it)
 }
@@ -215,9 +215,9 @@ mod tests {
         let url = authorize_url("st4te", "ch4ll");
         assert!(url.starts_with("https://accounts.nintendo.com/connect/1.0.0/authorize?state=st4te"));
         assert!(url.contains("client_id=54789befb391a838") && url.contains("session_token_code_challenge_method=S256"));
-        assert_eq!(code_from_link("npf54789befb391a838://auth#session_state=x&session_token_code=c0de&state=st4te", "st4te").unwrap(), "c0de");
-        assert!(code_from_link("npf54789befb391a838://auth#session_token_code=c0de&state=other", "st4te").unwrap_err().contains("another sign-in"));
-        assert!(code_from_link("https://example.com", "st4te").is_err());
+        assert_eq!(code_from_link(crate::i18n::Lang::English, "npf54789befb391a838://auth#session_state=x&session_token_code=c0de&state=st4te", "st4te").unwrap(), "c0de");
+        assert!(code_from_link(crate::i18n::Lang::English, "npf54789befb391a838://auth#session_token_code=c0de&state=other", "st4te").unwrap_err().contains("another sign-in"));
+        assert!(code_from_link(crate::i18n::Lang::English, "https://example.com", "st4te").is_err());
     }
 
     #[test]

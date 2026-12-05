@@ -13,7 +13,7 @@
 //!
 //! See src-tauri/README.md "Experimental connectors".
 
-use crate::ipc::IpcResult;
+use crate::ipc::{IpcError, IpcResult};
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
@@ -161,8 +161,8 @@ impl Failure {
             Failure::SignIn(_) => unofficial::sign_in_again(lang),
             Failure::Changed(_) => unofficial::stopped_working(lang, c),
             Failure::Local(_) => unofficial::couldnt_save(lang, c),
-            Failure::Waiting(why) => why.clone(),
-            Failure::Wiping => "Moth is deleting its data, so this was stopped.".into(),
+            Failure::Waiting(why) => moth_core::i18n::tr(lang, why),
+            Failure::Wiping => moth_core::i18n::tr(lang, "Moth is deleting its data, so this was stopped."),
             Failure::Busy(c) => unofficial::already_syncing(lang, *c),
         }
     }
@@ -173,6 +173,7 @@ impl Failure {
     /// unreachable service does not promise a retry nobody has scheduled.
     pub(crate) fn connect_sentence(&self, lang: moth_core::i18n::Lang, c: Connector) -> String {
         match self {
+            Failure::SignIn(why) if SIGN_IN_WHY.contains(&why.as_str()) => moth_core::i18n::tr(lang, why),
             Failure::SignIn(why) => {
                 let mut chars = why.trim().trim_end_matches('.').chars();
                 let first = chars.next().map(|f| f.to_uppercase().collect::<String>()).unwrap_or_default();
@@ -183,6 +184,18 @@ impl Failure {
         }
     }
 }
+
+/// Why a sign-in was refused, as whole sentences the connect dialog shows in the reader's language.
+pub(crate) const SIGN_IN_WHY: [&str; 8] = [
+    moth_core::i18n::i18n_key("Sony didn't accept that token. Sign in on playstation.com and copy a fresh one."),
+    moth_core::i18n::i18n_key("Sony didn't give a sign-in."),
+    moth_core::i18n::i18n_key("Nintendo didn't give a sign-in."),
+    moth_core::i18n::i18n_key("Microsoft wants you to sign in again."),
+    moth_core::i18n::i18n_key("Microsoft refused the sign-in."),
+    moth_core::i18n::i18n_key("EA refused the token."),
+    moth_core::i18n::i18n_key("EA's token has run out."),
+    moth_core::i18n::i18n_key("The sign-in expired or was refused."),
+];
 
 /// Where the services are; tests point it at a local stub.
 #[derive(Debug, Clone)]
@@ -281,7 +294,7 @@ pub(crate) fn text_capped(resp: Result<reqwest::blocking::Response, reqwest::Err
         return crate::bounded::text(resp, cap).map_err(|_| Failure::Unreachable);
     }
     if status.as_u16() == 401 || status.as_u16() == 403 || (status.as_u16() == 400 && what.contains("token")) {
-        return Err(Failure::SignIn("the sign-in expired or was refused".into()));
+        return Err(Failure::SignIn(SIGN_IN_WHY[7].into()));
     }
     log::info!("answer unexpected call={what} status={}", status.as_u16());
     if matches!(status.as_u16(), 400 | 404 | 410) {
@@ -309,13 +322,13 @@ pub(crate) fn read<T>(parsed: Result<T, ParseError>) -> Result<T, Failure> {
 fn psn_code(npsso: &str) -> Result<String, Failure> {
     let resp = client(false)?.get(psn::authorize_url()).header("Cookie", format!("npsso={npsso}")).send().map_err(|_| Failure::Unreachable)?;
     let location = resp.headers().get("location").and_then(|l| l.to_str().ok()).unwrap_or_default().to_string();
-    psn::code_from_location(&location).ok_or_else(|| Failure::SignIn("Sony didn't accept that token. Sign in on playstation.com and copy a fresh one".into()))
+    psn::code_from_location(&location).ok_or_else(|| Failure::SignIn(SIGN_IN_WHY[0].into()))
 }
 
 fn psn_token(net: &Net, form: &[(&str, &str)]) -> Result<psn::Tokens, Failure> {
     let resp = client(false)?.post(format!("{}/token", net.psn_auth)).header("Authorization", psn::BASIC_AUTH).form(form).send();
     let body = json_text(text(resp, "the token exchange")?)?;
-    psn::parse_tokens(&body).ok_or_else(|| Failure::SignIn("Sony didn't give a sign-in".into()))
+    psn::parse_tokens(&body).ok_or_else(|| Failure::SignIn(SIGN_IN_WHY[1].into()))
 }
 
 /// What Sony's list gave: the titles with a readable total, the ones without, and whether the list
@@ -480,7 +493,7 @@ fn classify_after_psn(conn: &Connection, data_dir: &Path) {
 }
 
 pub(crate) fn connect_psn(conn: &mut Connection, data_dir: &Path, wiping: &Wiping, pasted: &str) -> Result<u32, String> {
-    let npsso = psn::clean_npsso(pasted)?;
+    let npsso = psn::clean_npsso(pasted).map_err(|e| moth_core::i18n::tr(repo::language(conn), &e))?;
     let net = Net::live();
     let lang = repo::language(conn);
     let fail = |f: Failure| f.connect_sentence(lang, Connector::PlayStation);
@@ -570,7 +583,7 @@ fn random(n_bytes: usize) -> String {
 fn nintendo_access(net: &Net, session_token: &str) -> Result<String, Failure> {
     let body = serde_json::json!({ "client_id": nintendo::CLIENT_ID, "session_token": session_token, "grant_type": "urn:ietf:params:oauth:grant-type:jwt-bearer-session-token" });
     let resp = client(false)?.post(format!("{}/api/token", net.nintendo_accounts)).header("Accept", "application/json").json(&body).send();
-    nintendo::parse_access_token(&json_text(text(resp, "the token exchange")?)?).ok_or_else(|| Failure::SignIn("Nintendo didn't give a sign-in".into()))
+    nintendo::parse_access_token(&json_text(text(resp, "the token exchange")?)?).ok_or_else(|| Failure::SignIn(SIGN_IN_WHY[2].into()))
 }
 
 fn moon_get(net: &Net, access: &str, path: &str) -> Result<String, Failure> {
@@ -729,16 +742,16 @@ pub(crate) fn connect_nintendo(conn: &mut Connection, data_dir: &Path, wiping: &
 }
 
 fn connect_nintendo_via(net: &Net, conn: &mut Connection, data_dir: &Path, wiping: &Wiping, login: &NintendoLogin, pasted: &str) -> Result<u32, String> {
-    let (state, verifier) = login.0.lock().unwrap_or_else(|e| e.into_inner()).clone().ok_or("Open the Nintendo sign-in first.")?;
-    let code = nintendo::code_from_link(pasted, &state)?;
     let lang = repo::language(conn);
+    let (state, verifier) = login.0.lock().unwrap_or_else(|e| e.into_inner()).clone().ok_or_else(|| moth_core::i18n::tr(lang, "Open the Nintendo sign-in first."))?;
+    let code = nintendo::code_from_link(lang, pasted, &state)?;
     let fail = |f: Failure| f.connect_sentence(lang, Connector::Nintendo);
     let form = [("client_id", nintendo::CLIENT_ID), ("session_token_code", code.as_str()), ("session_token_code_verifier", verifier.as_str())];
     let resp = client(false).map_err(fail)?.post(format!("{}/api/session_token", net.nintendo_accounts)).header("Accept", "application/json").form(&form).send();
-    let session = nintendo::parse_session_token(&text(resp, "the session token").map_err(fail)?).ok_or("Nintendo didn't accept that link. Open the sign-in again.")?;
+    let session = nintendo::parse_session_token(&text(resp, "the session token").map_err(fail)?).ok_or_else(|| moth_core::i18n::tr(lang, "Nintendo didn't accept that link. Open the sign-in again."))?;
     let access = nintendo_access(net, &session).map_err(fail)?;
     let resp = client(true).map_err(fail)?.get(&net.nintendo_user).bearer_auth(&access).header("Accept", "application/json").send();
-    let user_id = nintendo::parse_user_id(&text(resp, "the account").map_err(fail)?).ok_or("Nintendo didn't say whose account it is.")?;
+    let user_id = nintendo::parse_user_id(&text(resp, "the account").map_err(fail)?).ok_or_else(|| moth_core::i18n::tr(lang, "Nintendo didn't say whose account it is."))?;
     wiping.check()?;
     save_secret(data_dir, Connector::Nintendo, &Secret { token: session, user_id: user_id.clone() }).map_err(|e| e.to_string())?;
     *login.0.lock().unwrap_or_else(|e| e.into_inner()) = None;
@@ -962,7 +975,7 @@ fn require_switch(conn: &Connection) -> Result<(), String> {
     if switch_on(conn) {
         Ok(())
     } else {
-        Err("Turn on experimental connectors in Settings → Stores first.".into())
+        Err(moth_core::i18n::tr(repo::language(conn), "Turn on experimental connectors in Settings → Stores first."))
     }
 }
 
@@ -996,8 +1009,9 @@ pub fn set_experimental_now(state: State<AppState>, on: bool) -> Result<Experime
     let conn = state.open()?;
     let user = repo::current_user(&conn).map_err(|e| e.to_string())?;
     repo::set_settings_toggle(&conn, &user, unofficial::TOGGLE_KEY, on).map_err(|e| e.to_string())?;
-    let toast = if on { "Experimental connectors on. They're unofficial: read each one's note before connecting." } else { "Experimental connectors off. Nothing unofficial refreshes." };
-    Ok(ExperimentalChange { view: view(&conn)?, toast: Some(toast.into()) })
+    let lang = repo::language(&conn);
+    let toast = if on { moth_core::i18n::tr(lang, "Experimental connectors on. They're unofficial: read each one's note before connecting.") } else { moth_core::i18n::tr(lang, "Experimental connectors off. Nothing unofficial refreshes.") };
+    Ok(ExperimentalChange { view: view(&conn)?, toast: Some(toast) })
 }
 
 /// The per-connector off switch (device-local): `store` is `gog`, `epic`, `playstation` or `nintendo`.
@@ -1029,10 +1043,11 @@ pub fn start_nintendo_login(state: State<AppState>, login: State<NintendoLogin>)
 #[tauri::command(async)]
 pub fn open_connector_page(state: State<AppState>, id: String) -> IpcResult<()> {
     let c = connector(&id)?;
-    require_on(&state.open()?, c)?;
+    let conn = state.open()?;
+    require_on(&conn, c)?;
     let url = c.open_url();
     if url.is_empty() {
-        return Err(format!("{} has no page to open.", c.name()).into());
+        return Err(moth_core::i18n::tr_with(repo::language(&conn), "{} has no page to open.", &[c.name()]).into());
     }
     Ok(crate::outer_env::open_url(url)?)
 }
@@ -1040,9 +1055,10 @@ pub fn open_connector_page(state: State<AppState>, id: String) -> IpcResult<()> 
 /// Connects with what the person pasted: the PlayStation token, or the Nintendo link.
 #[tauri::command]
 pub async fn connect_experimental(app: AppHandle, id: String, pasted: String) -> IpcResult<ExperimentalChange> {
+    let lang = crate::steam_login_window::app_lang(&app);
     tauri::async_runtime::spawn_blocking(move || connect_experimental_blocking(app, id, pasted))
         .await
-        .map_err(|e| format!("The connection did not finish: {e}"))?
+        .map_err(|e| IpcError::with_detail(moth_core::ipc_error::ErrorCode::Internal, moth_core::i18n::tr(lang, "The connection did not finish."), e.to_string()))?
 }
 
 fn connect_experimental_blocking(app: AppHandle, id: String, pasted: String) -> IpcResult<ExperimentalChange> {
@@ -1057,15 +1073,16 @@ fn connect_experimental_blocking(app: AppHandle, id: String, pasted: String) -> 
     let _one_at_a_time = RUNNING.lock().unwrap_or_else(|e| e.into_inner());
     let mut conn = state.open()?;
     require_on(&conn, c)?;
-    let games = crate::connectors::of(c).connect(&mut conn, &state, &wiping, &app, &pasted)?;
+    let games = crate::connectors::of(c).connect(&mut conn, &state, &wiping, &app, &pasted).map_err(|e| moth_core::i18n::tr(repo::language(&conn), &e))?;
     Ok(ExperimentalChange { view: view(&conn)?, toast: Some(unofficial::connected_toast(repo::language(&conn), c, games)) })
 }
 
 #[tauri::command]
 pub async fn sync_experimental(app: AppHandle, id: String) -> IpcResult<ExperimentalChange> {
+    let lang = crate::steam_login_window::app_lang(&app);
     tauri::async_runtime::spawn_blocking(move || sync_experimental_blocking(app, id))
         .await
-        .map_err(|e| format!("The sync did not finish: {e}"))?
+        .map_err(|e| IpcError::with_detail(moth_core::ipc_error::ErrorCode::Internal, moth_core::i18n::tr(lang, "The refresh did not finish."), e.to_string()))?
 }
 
 fn sync_experimental_blocking(app: AppHandle, id: String) -> IpcResult<ExperimentalChange> {
@@ -1090,6 +1107,7 @@ fn sync_experimental_blocking(app: AppHandle, id: String) -> IpcResult<Experimen
 /// first, so that sync can't write the token back or record on the disconnected row.
 #[tauri::command]
 pub async fn disconnect_experimental(app: AppHandle, id: String) -> IpcResult<ExperimentalChange> {
+    let lang = crate::steam_login_window::app_lang(&app);
     tauri::async_runtime::spawn_blocking(move || {
         let state = app.state::<AppState>();
         let c = connector(&id)?;
@@ -1098,12 +1116,15 @@ pub async fn disconnect_experimental(app: AppHandle, id: String) -> IpcResult<Ex
         Ok(ExperimentalChange { view: view(&conn)?, toast: Some(unofficial::disconnect_toast(repo::language(&conn), c)) })
     })
     .await
-    .map_err(|e| format!("The disconnect did not finish: {e}"))?
+    .map_err(|e| IpcError::with_detail(moth_core::ipc_error::ErrorCode::Internal, moth_core::i18n::tr(lang, "The disconnect did not finish."), e.to_string()))?
 }
 
 fn disconnect(conn: &Connection, data_dir: &Path, c: Connector) -> Result<(), String> {
     let _one_at_a_time = RUNNING.lock().unwrap_or_else(|e| e.into_inner());
-    crate::secrets::remove(&auth_path(data_dir, c)).map_err(|e| format!("Could not remove the login: {e}"))?;
+    crate::secrets::remove(&auth_path(data_dir, c)).map_err(|e| {
+        log::warn!("unofficial: could not remove the login reason={}", moth_core::diag_log::value(&e.to_string()));
+        moth_core::i18n::tr(repo::language(conn), "Could not remove the sign-in.")
+    })?;
     let mut row = load_row(conn, c).map_err(|e| e.to_string())?;
     row.connected = false;
     row.last_error = None;
@@ -1254,7 +1275,7 @@ mod tests {
         assert_eq!(again, Err(Failure::Busy(Connector::PlayStation)));
         assert!(t.elapsed() < Duration::from_secs(2), "it did not queue behind the network");
         assert_eq!(stub.count("/titles"), 1, "no second fetch");
-        let refused = Failure::SignIn("Sony didn't accept that token. Sign in on playstation.com and copy a fresh one".into());
+        let refused = Failure::SignIn(SIGN_IN_WHY[0].into());
         assert_eq!(refused.connect_sentence(moth_core::i18n::Lang::English, Connector::PlayStation), "Sony didn't accept that token. Sign in on playstation.com and copy a fresh one.");
         assert_eq!(refused.sentence(moth_core::i18n::Lang::English, Connector::PlayStation), "Sign in again to keep refreshing.");
         assert!(!Failure::Unreachable.connect_sentence(moth_core::i18n::Lang::English, Connector::PlayStation).contains("later"));
@@ -2681,5 +2702,16 @@ mod tests {
         broken.psn_trophy = Some(format!("{}/trophy", down.base));
         assert!(sync_psn(&mut conn, &dir, &Ctx { net: &broken, wiping: &Wiping::default(), now: now() }).is_ok(), "trophies are best effort");
         std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn a_german_reader_gets_the_connect_refusals_and_waits_in_german() {
+        let de = moth_core::i18n::Lang::German;
+        let refused = Failure::SignIn(SIGN_IN_WHY[0].into()).connect_sentence(de, Connector::PlayStation);
+        assert!(refused.contains("playstation.com") && !refused.contains("didn't accept"), "{refused}");
+        let waiting = Failure::Waiting(crate::choice_psn::ASKED.to_string()).sentence(de, Connector::PlayStation);
+        assert!(!waiting.contains("Moth can't tell"), "{waiting}");
+        assert_ne!(Failure::Wiping.sentence(de, Connector::PlayStation), moth_core::background::Refusal::Wiping.message());
+        assert!(!moth_core::nintendo::code_from_link(de, "https://example.com", "st").unwrap_err().contains("That isn't"));
     }
 }
