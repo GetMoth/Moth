@@ -796,7 +796,7 @@
       "rows": [
         {
           "key": "auto_sync",
-          "label": "Automatikus frissítés",
+          "label": "Automatikus újratöltés",
           "sub": "",
           "kind": "switch",
           "options": [

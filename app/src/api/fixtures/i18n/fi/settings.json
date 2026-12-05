@@ -796,7 +796,7 @@
       "rows": [
         {
           "key": "auto_sync",
-          "label": "Päivitä automaattisesti",
+          "label": "Hae uudelleen automaattisesti",
           "sub": "",
           "kind": "switch",
           "options": [
