@@ -20,11 +20,11 @@ fn problem(field: &str, message: &str) -> FieldError {
     FieldError { field: field.to_string(), message: message.to_string() }
 }
 
-pub fn check_name(name: &str) -> Result<String, FieldError> {
+pub fn check_name(lang: crate::i18n::Lang, name: &str) -> Result<String, FieldError> {
     let name = name.trim();
     let len = name.chars().count();
     if len == 0 || len > NAME_MAX || name.chars().any(char::is_control) {
-        return Err(problem("name", &format!("Use 1 to {NAME_MAX} characters for your name.")));
+        return Err(problem("name", &crate::i18n::tr_with(lang, "Use 1 to {} characters for your display name.", &[&NAME_MAX.to_string()])));
     }
     Ok(name.to_string())
 }
@@ -103,10 +103,13 @@ mod tests {
 
     #[test]
     fn names_take_one_to_forty_printable_characters() {
-        assert_eq!(check_name("  Mira  ").unwrap(), "Mira");
+        let en = crate::i18n::Lang::default();
+        assert_eq!(check_name(en, "  Mira  ").unwrap(), "Mira");
         for bad in ["", "   ", "a\nb", &"x".repeat(41)] {
-            assert_eq!(check_name(bad).unwrap_err().field, "name", "{bad:?}");
+            assert_eq!(check_name(en, bad).unwrap_err().field, "name", "{bad:?}");
         }
+        assert_eq!(check_name(en, "").unwrap_err().message, "Use 1 to 40 characters for your display name.");
+        assert_eq!(check_name(crate::i18n::Lang::from_code("de").unwrap(), "").unwrap_err().message, "Verwende 1 bis 40 Zeichen für deinen Anzeigenamen.");
     }
 
     #[test]

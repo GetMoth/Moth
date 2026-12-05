@@ -72,7 +72,7 @@ pub fn adopt_backup_profile(conn: &Connection, uuid: &str, tracking_since: Optio
         conn.execute("UPDATE profiles SET tracking_since = ?1 WHERE uuid = ?2", params![date.to_string(), uuid])?;
     }
     if current.display_name.is_none() {
-        if let Ok(name) = display_name.map_or_else(|| Err(()), |n| moth_core::profile::check_name(n).map_err(|_| ())) {
+        if let Ok(name) = display_name.map_or_else(|| Err(()), |n| moth_core::profile::check_name(moth_core::i18n::Lang::default(), n).map_err(|_| ())) {
             conn.execute("UPDATE profiles SET display_name = ?1 WHERE uuid = ?2 AND display_name IS NULL", params![name, uuid])?;
         }
     }

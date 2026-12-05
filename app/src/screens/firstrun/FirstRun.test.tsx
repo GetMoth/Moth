@@ -120,6 +120,24 @@ describe("first run: router", () => {
     expect(await within(dialog).findByRole("heading", { name: "Set up your profile" })).toBeInTheDocument();
   });
 
+  it("on a phone, Start on this phone instead goes through the recording screens to Profile, and Back returns to Hello", async () => {
+    const was = window.innerWidth;
+    Object.defineProperty(window, "innerWidth", { configurable: true, value: 400 });
+    try {
+      const user = userEvent.setup();
+      const { dialog } = await open({ getPlatformHints: () => Promise.resolve({ deck: false, game_mode: false, on_battery: null, phone: true }) });
+      await user.click(await within(dialog).findByRole("button", { name: "Start on this phone instead" }));
+      await user.click(await within(dialog).findByRole("button", { name: "Not now" }));
+      expect(await within(dialog).findByRole("heading", { name: "Set up your profile" })).toBeInTheDocument();
+      expect(within(dialog).getByText("Only on this phone. You can change it later in Settings.")).toBeInTheDocument();
+      await user.keyboard("{Escape}");
+      expect(await within(dialog).findByRole("button", { name: "Start on this phone instead" })).toBeInTheDocument();
+      expect(within(dialog).queryByRole("button", { name: "Not now" })).toBeNull();
+    } finally {
+      Object.defineProperty(window, "innerWidth", { configurable: true, value: was });
+    }
+  });
+
   it("a stored step 2 from the old Sources screen resumes on Stores", async () => {
     const { dialog } = await open({ getFirstRunStep: () => Promise.resolve({ step: 2, hours_set: false, finished: false }) });
     expect(await within(dialog).findByRole("heading", { name: "Where do you play?" })).toBeInTheDocument();
@@ -139,11 +157,13 @@ describe("first run: router", () => {
     const user = userEvent.setup();
     const { dialog, api } = await open({ getFirstRunStep: () => Promise.resolve({ step: 6, hours_set: true, finished: false }) });
     const finish = vi.spyOn(api, "finishFirstRun");
+    sessionStorage.setItem("moth.firstrun.name", "Typed earlier");
     await within(dialog).findByRole("heading", { name: "Your first three" });
     await user.click(within(dialog).getByRole("button", { name: "Look around first" }));
     expect(finish).toHaveBeenCalledWith(["653530", "1135690", "1145360"], false, 8, "monday");
     expect(await screen.findByText(/Queue and hours a week are ready/)).toBeInTheDocument();
     await waitFor(() => expect(screen.queryByRole("dialog", { name: "Set up Moth" })).not.toBeInTheDocument());
+    expect(sessionStorage.getItem("moth.firstrun.name")).toBeNull();
   });
 });
 
@@ -168,10 +188,12 @@ describe("first run: load failure", () => {
   it("Skip setup leaves first run when nothing can be read", async () => {
     const user = userEvent.setup();
     const skip = vi.fn(() => Promise.resolve());
+    sessionStorage.setItem("moth.firstrun.name", "Typed earlier");
     renderApp("tonight", { getFirstRunView: () => Promise.reject(new Error("No view.")), skipFirstRun: skip }, DUE);
     const dialog = await screen.findByRole("dialog", { name: "Set up Moth" });
     await user.click(await within(dialog).findByRole("button", { name: "Skip setup" }));
     expect(skip).toHaveBeenCalledOnce();
     await waitFor(() => expect(screen.queryByRole("dialog", { name: "Set up Moth" })).not.toBeInTheDocument());
+    expect(sessionStorage.getItem("moth.firstrun.name")).toBeNull();
   });
 });

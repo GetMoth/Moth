@@ -120,7 +120,13 @@ export function FirstRun({ onDone }: FirstRunProps) {
     <div role="dialog" aria-modal="true" aria-label={t("Set up Moth")} className="fr-root" data-step={step ?? undefined} data-case={view?.case}>
       {f.loadError && !view && <LoadFailed message={f.loadError} onRetry={f.retry} onSkip={() => void f.skip()} />}
       {copy && step === "hello" && !recording && <Hello copy={copy} onNext={() => (phone ? setRecording(true) : f.go(1))} phone={phone} onPair={() => setPairing(true)} />}
-      {copy && step === "hello" && recording && <PhoneRecording copy={copy} onDone={() => f.go(1)} />}
+      {copy && step === "hello" && recording && <PhoneRecording
+          copy={copy}
+          onDone={() => {
+            setRecording(false);
+            f.go(1);
+          }}
+        />}
       {copy && step === "profile" && <Profile copy={copy} phone={phone} onNext={() => f.go(1)} />}
       {pairing && <PairFlow onClose={() => setPairing(false)} onPaired={() => void f.skip()} />}
       {copy && view && step === "stores" && <Stores copy={copy} view={view} hidden={f.hidden} onHide={f.hide} onBack={() => f.go(-1)} onNext={() => f.go(1)} onConnected={f.connected} onChanged={f.reload} />}

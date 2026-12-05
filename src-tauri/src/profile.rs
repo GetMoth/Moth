@@ -58,7 +58,7 @@ pub fn profile_in(conn: &Connection, data_dir: &std::path::Path) -> Result<Profi
 /// nothing; an accepted one answers with the snapshot of what it replaced.
 #[cfg(test)]
 pub fn save_local_profile(conn: &Connection, name: &str, handle: &str) -> Result<Result<IdentitySnapshot, FieldError>> {
-    let name = match profile::check_name(name) {
+    let name = match profile::check_name(moth_core::i18n::Lang::default(), name) {
         Ok(n) => n,
         Err(e) => return Ok(Err(e)),
     };
@@ -82,7 +82,7 @@ pub fn set_name(conn: &Connection, undo: &UndoStore, name: &str) -> Result<Resul
 /// Edits the display name; `first_run` records it as a seed (`set_events::record_profile_seed`), so a name chosen on
 /// another device is never replaced by one typed on first run.
 pub fn set_name_as(conn: &Connection, undo: &UndoStore, name: &str, first_run: bool) -> Result<Result<(String, String), FieldError>> {
-    let name = match profile::check_name(name) {
+    let name = match profile::check_name(repo::language(conn), name) {
         Ok(n) => n,
         Err(e) => return Ok(Err(e)),
     };

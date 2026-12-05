@@ -4079,9 +4079,11 @@ answers. The old onboarding commands are gone; `replay_setup` is first run's.
   the open-run clause keeps first run on screen after a restart mid-run, when the import has filled the
   library. A run is open when the row exists and `finished_at` is empty. `replay_setup` clears the flag,
   opens a row at Hello with `hours_set` on (the person's hours are not reset) and touches no data.
-- **Profile** (step 2, "Set up your profile", `Profile.tsx`): no command of its own. The nickname is
-  the display name and is saved on Continue with `set_display_name` (Settings' rules: 1 to 40
-  characters, `ProfileCopy.nickname_max`); the picture uses `choose_avatar` / `clear_avatar` and takes
+- **Profile** (step 2, "Set up your profile", `Profile.tsx`): no command of its own. The field is
+  labelled "Display name", as in Settings > Profile (Nenad, 2026-12-05, over "Nickname"), and is saved on
+  Continue with `set_display_name` (Settings' rules: 1 to 40 characters, `ProfileCopy.name_max`; the
+  refusal "Use 1 to {} characters for your display name." comes from `profile::check_name` in the
+  app's language); the picture uses `choose_avatar` / `clear_avatar` and takes
   effect at once, as in Settings, Android included (the dialog plugin hands back a `content://` URI
   that `read_picked_file` reads through the fs plugin). Both are recorded in the synced `profile` list
   (see "Synced profile"), so the screen's sync note is true. The page passes `first_run: true`, so both
@@ -4089,15 +4091,35 @@ answers. The old onboarding commands are gone; `replay_setup` is first run's.
   use): a name or picture somebody chose on a device synced later wins over them, even when the person
   typed one on a fresh device before pairing. When a chosen value already holds the row (the person saw it
   prefilled and changed it), the change is an ordinary edit. Edits in Settings > Profile stay ordinary
-  edits, newest wins. Skip for now calls nothing, so a device
-  that skipped holds no profile rows and cannot overwrite another device's name or picture
-  (`device_sync::adversarial_tests::profile::a_device_that_skipped_its_profile_step_...`). The language
+  edits, newest wins. Skip for now saves no name; a picture already picked (or removed) on the step
+  was written at once and stays as a seed. A device that skipped without picking holds no profile rows
+  and cannot overwrite another device's name or picture
+  (`device_sync::adversarial_tests::profile::a_device_that_skipped_its_profile_step_...`). Continue,
+  Enter and the pad's Next share one in-flight guard with Skip and the picture and language actions, so
+  a double press saves once and moves once. The page reads the Settings view again on every shell
+  revision (a sync merge emits `data-changed`), so a name or picture that arrives from another device
+  while the step is open replaces what is shown unless the person already typed over it; the field then
+  holds the value they saw. A sync landing between that refresh and the press of Continue can still turn
+  the typed name into an ordinary edit over the synced one; the window is a single round trip and the
+  person sees their own typed name win, so it is left as is. The language
   button opens the Settings language list and sets `language` the same way (`set_setting`, then a
-  reload); a typed nickname waits in `sessionStorage` across that reload. When the device's language
+  reload); a typed name waits in `sessionStorage` (`profileDraft.ts`) across that reload. The draft is
+  cleared by Continue, Skip for now, Skip setup, a pairing (which skips first run) and Finish; Back keeps
+  it, since the run goes on and a return to Profile should show what was typed. When the device's language
   is one Moth has and differs from the current one, a strip offers it in that language:
   `FirstRunCopy.device_languages` holds one line and button per language, each catalogue naming its
-  own language under the keys "Your device is set to English." and "Use English". The default
-  stays English; nothing switches by itself.
+  own language under the keys "Your device is set to English." and "Use English". `deviceCode` maps the
+  device locale through `Intl.Locale` (`no` to `nb`, the old `iw`/`in` to `he`/`id`) and gives no offer
+  when Moth's catalogue is written in another script: Moth's `zh` is Simplified, so zh-TW, zh-HK, zh-MO
+  and any `zh-Hant` device see no strip. pt-PT is offered Moth's Brazilian `pt` and a Cyrillic `sr`
+  device Moth's Latin `sr`, since both read them. The default stays English; nothing switches by itself.
+  An empty name field takes the page's direction (`dir` is unset), so the Arabic and Hebrew placeholders
+  read right to left; once something is typed the field is `dir="auto"`, so a Latin name stays left to right.
+  On a phone, "Start on this phone instead" goes through the usage-access screens to Profile; their end
+  clears the recording flag, so Back from Profile returns to Hello, not to the usage-access screen.
+- **Downgrades.** A build from before Profile clamps a stored step 8 to its `MAX_STEP` 7
+  (`first_run_state.rs`), so a run paused on Profile resumes on the last screen (Starts tonight or First
+  three) after a downgrade. Nothing else changes: there is no schema change, and upgrading again is safe.
 - **Finish** (`finish_first_run`): validates (at most 3 picks, no repeats, each exists in the library,
   hours 2 to 80, week start `monday` or `sunday`, `start_first` needs a pick), then in one transaction
   puts the picks at the front of Up next (`tonight::queue_add` per pick, anything already queued stays

@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DEFAULT_PREFS } from "../../shell/prefs";
 import { renderApp, type Overrides } from "../../testApp";
+import { deviceCode } from "./profileDraft";
 
 const DUE = { display: DEFAULT_PREFS, onboarding_done: false, first_run_due: true, language: "en", rtl: false };
 const AT_PROFILE = { getFirstRunStep: () => Promise.resolve({ step: 8, hours_set: false, finished: false }) };
@@ -28,15 +29,15 @@ describe("first run: Profile", () => {
     const { dialog } = await open();
     expect(dialog.querySelector(".fr-step-of")).toHaveTextContent("Step 2 of 7");
     expect(within(dialog).getByText("Only on this computer. You can change it later in Settings.")).toBeInTheDocument();
-    expect(dialog.querySelector(".fr-ps-sync")).toHaveTextContent("Already use Moth on another device? Skip this. Your nickname and picture come over when you sync this device with it.");
-    expect(within(dialog).getByLabelText("Nickname")).toHaveAttribute("maxLength", "40");
+    expect(dialog.querySelector(".fr-ps-sync")).toHaveTextContent("Already use Moth on another device? Skip this. Your display name and picture come over when you sync this device with it.");
+    expect(within(dialog).getByLabelText("Display name")).toHaveAttribute("maxLength", "40");
   });
 
-  it("Continue saves the nickname through the Settings name and moves on", async () => {
+  it("Continue saves the display name through the Settings name and moves on", async () => {
     const user = userEvent.setup();
     const { dialog, api } = await open();
     const save = vi.spyOn(api, "setDisplayName");
-    const field = within(dialog).getByLabelText("Nickname");
+    const field = within(dialog).getByLabelText("Display name");
     expect(field).toHaveValue("Mira");
     await user.clear(field);
     await user.type(field, "NightOwl");
@@ -51,11 +52,11 @@ describe("first run: Profile", () => {
     const user = userEvent.setup();
     const { dialog, api } = await open();
     const writes = [vi.spyOn(api, "setDisplayName"), vi.spyOn(api, "chooseAvatar"), vi.spyOn(api, "clearAvatar"), vi.spyOn(api, "setSetting"), vi.spyOn(api, "setHandle")];
-    await user.type(within(dialog).getByLabelText("Nickname"), "Typed but skipped");
+    await user.type(within(dialog).getByLabelText("Display name"), "Typed but skipped");
     await user.click(within(dialog).getByRole("button", { name: "Skip for now" }));
     await within(dialog).findByRole("heading", { name: "Where do you play?" });
     for (const w of writes) expect(w).not.toHaveBeenCalled();
-    expect(sessionStorage.getItem("moth.firstrun.nickname")).toBeNull();
+    expect(sessionStorage.getItem("moth.firstrun.name")).toBeNull();
   });
 
   it("chooses and removes the picture through the Settings picture commands", async () => {
@@ -82,15 +83,15 @@ describe("first run: Profile", () => {
     vi.stubGlobal("location", { ...window.location, reload });
     const { dialog, api } = await open();
     const set = vi.spyOn(api, "setSetting");
-    await user.clear(within(dialog).getByLabelText("Nickname"));
-    await user.type(within(dialog).getByLabelText("Nickname"), "Nora");
+    await user.clear(within(dialog).getByLabelText("Display name"));
+    await user.type(within(dialog).getByLabelText("Display name"), "Nora");
     const strip = dialog.querySelector(".fr-lang-suggest") as HTMLElement;
     expect(strip).toHaveAttribute("lang", "de");
     expect(strip).toHaveTextContent("Dein Gerät ist auf Deutsch eingestellt.");
     await user.click(within(strip).getByRole("button", { name: "Deutsch verwenden" }));
     expect(set).toHaveBeenCalledWith("language", "de");
     await waitFor(() => expect(reload).toHaveBeenCalled());
-    expect(sessionStorage.getItem("moth.firstrun.nickname")).toBe("Nora");
+    expect(sessionStorage.getItem("moth.firstrun.name")).toBe("Nora");
   });
 
   it("shows no device line when the device speaks English or a language Moth lacks", async () => {
@@ -118,7 +119,7 @@ describe("first run: Profile", () => {
     const user = userEvent.setup();
     const first = await open();
     const save = vi.spyOn(first.api, "setDisplayName");
-    const field = within(first.dialog).getByLabelText("Nickname");
+    const field = within(first.dialog).getByLabelText("Display name");
     await user.clear(field);
     await user.type(field, "Owl{Enter}");
     await within(first.dialog).findByRole("heading", { name: "Where do you play?" });
@@ -127,17 +128,93 @@ describe("first run: Profile", () => {
     const second = await open();
     const again = vi.spyOn(second.api, "setDisplayName");
     (document.activeElement as HTMLElement | null)?.blur();
-    await user.clear(within(second.dialog).getByLabelText("Nickname"));
-    await user.type(within(second.dialog).getByLabelText("Nickname"), "Pad");
+    await user.clear(within(second.dialog).getByLabelText("Display name"));
+    await user.type(within(second.dialog).getByLabelText("Display name"), "Pad");
     (document.activeElement as HTMLElement | null)?.blur();
     await user.keyboard("{PageDown}");
     await within(second.dialog).findByRole("heading", { name: "Where do you play?" });
     expect(again).toHaveBeenCalledWith("Pad", { firstRun: true });
   });
 
-  it("a nickname typed before a language reload comes back", async () => {
-    sessionStorage.setItem("moth.firstrun.nickname", "Kept");
+  it("a display name typed before a language reload comes back", async () => {
+    sessionStorage.setItem("moth.firstrun.name", "Kept");
     const { dialog } = await open();
-    expect(within(dialog).getByLabelText("Nickname")).toHaveValue("Kept");
+    expect(within(dialog).getByLabelText("Display name")).toHaveValue("Kept");
+  });
+
+  it("a double Enter or a second Next while saving writes the name once and moves on once", async () => {
+    let release: () => void = () => undefined;
+    const held = new Promise<void>((r) => (release = r));
+    const user = userEvent.setup();
+    const first = await open();
+    const real = first.api.setDisplayName.bind(first.api);
+    const save = vi.spyOn(first.api, "setDisplayName").mockImplementation(async (...args) => {
+      await held;
+      return real(...args);
+    });
+    const step = vi.spyOn(first.api, "setFirstRunStep");
+    const field = within(first.dialog).getByLabelText("Display name");
+    await user.clear(field);
+    await user.type(field, "Owl{Enter}{Enter}");
+    release();
+    await within(first.dialog).findByRole("heading", { name: "Where do you play?" });
+    expect(save).toHaveBeenCalledOnce();
+    expect(step).toHaveBeenCalledOnce();
+  });
+
+  it("an empty field takes the page's direction, so an Arabic or Hebrew placeholder reads right to left; a typed name finds its own", async () => {
+    const user = userEvent.setup();
+    const { dialog } = await open();
+    const field = within(dialog).getByLabelText("Display name");
+    expect(field).toHaveAttribute("dir", "auto");
+    await user.clear(field);
+    expect(field).not.toHaveAttribute("dir");
+    await user.type(field, "Nora");
+    expect(field).toHaveAttribute("dir", "auto");
+  });
+
+  it("shows the name error from Rust in the screen", async () => {
+    const user = userEvent.setup();
+    const { dialog } = await open({ setDisplayName: () => Promise.reject(new Error("Verwende 1 bis 40 Zeichen für deinen Anzeigenamen.")) });
+    const field = within(dialog).getByLabelText("Display name");
+    await user.clear(field);
+    await user.type(field, "Nora");
+    await user.click(within(dialog).getByRole("button", { name: /^Continue/ }));
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent("Verwende 1 bis 40 Zeichen für deinen Anzeigenamen.");
+    await user.click(within(dialog).getByRole("button", { name: "Skip for now" }));
+    await within(dialog).findByRole("heading", { name: "Where do you play?" });
+  });
+
+  it("offers no Simplified Chinese to a Traditional Chinese device", async () => {
+    vi.spyOn(navigator, "language", "get").mockReturnValue("zh-TW");
+    const { dialog } = await open();
+    expect(dialog.querySelector(".fr-lang-suggest")).toBeNull();
+  });
+});
+
+describe("deviceCode", () => {
+  it("maps a device locale to Moth's catalogue only when the script matches", () => {
+    const cases: [string, string | null][] = [
+      ["zh-TW", null],
+      ["zh-HK", null],
+      ["zh-MO", null],
+      ["zh-Hant", null],
+      ["zh-Hant-CN", null],
+      ["zh_TW", null],
+      ["zh", "zh"],
+      ["zh-CN", "zh"],
+      ["zh-SG", "zh"],
+      ["zh-Hans-HK", "zh"],
+      ["no", "nb"],
+      ["nb-NO", "nb"],
+      ["iw-IL", "he"],
+      ["in-ID", "id"],
+      ["pt-PT", "pt"],
+      ["sr-Latn-RS", "sr"],
+      ["de-AT", "de"],
+      ["not a locale", null],
+      ["", null],
+    ];
+    for (const [tag, code] of cases) expect(deviceCode(tag), tag).toBe(code);
   });
 });

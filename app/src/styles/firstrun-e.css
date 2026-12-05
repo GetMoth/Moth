@@ -57,3 +57,5 @@
 .fr-ps-avatar:disabled { cursor: default; }
 :root[dir="rtl"] .fr-ps-badge { right: auto; left: 2px; }
 :root[dir="rtl"] .fr-side .fr-ps-badge { left: 8px; }
+.fr-ps-col .fr-body { max-width: 520px; }
+.fr-ps-phone .fr-ps-card { gap: 16px; }

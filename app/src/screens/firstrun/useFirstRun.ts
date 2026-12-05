@@ -10,6 +10,7 @@ import { useToast } from "../../components/toast-context";
 import { useShell } from "../../shell/context";
 import { useSync } from "../../shell/sync";
 import { messageOf, useUndoable } from "../../shell/useUndoable";
+import { clearDraft } from "./profileDraft";
 import { CASE_STEPS, STEP_ORDER, neighbour, ordinalOf, resumeStep } from "./steps";
 
 export type Evenings = { hours: number; weekStart: "monday" | "sunday" };
@@ -191,6 +192,7 @@ export function useFirstRun(onDone: () => void) {
       );
       setBusy(false);
       if (!done) return;
+      clearDraft();
       onDone();
     },
     [api, busy, evenings, onDone, undoable],
@@ -199,6 +201,7 @@ export function useFirstRun(onDone: () => void) {
   const skip = useCallback(async () => {
     try {
       await api.skipFirstRun();
+      clearDraft();
       onDone();
     } catch (e) {
       fail(e);

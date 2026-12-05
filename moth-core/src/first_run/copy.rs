@@ -12,19 +12,19 @@ pub fn landing_toast(lang: Lang) -> String {
     tr(lang, LANDING_TOAST)
 }
 
-/// The Profile step: nickname, picture and language, plus the sync note.
+/// The Profile step: display name, picture and language, plus the sync note.
 #[derive(Debug, Clone, Serialize)]
 #[cfg_attr(any(test, feature = "ts"), derive(ts_rs::TS), ts(export, rename = "FirstRunProfile"))]
 pub struct ProfileCopy {
     pub title: String,
     pub sub: String,
     pub sub_phone: String,
-    pub nickname: String,
-    pub nickname_placeholder: String,
-    /// Under the picture while the nickname is empty.
-    pub nickname_empty: String,
-    /// The longest nickname, the same limit as Settings' name.
-    pub nickname_max: u32,
+    pub name: String,
+    pub name_placeholder: String,
+    /// Under the picture while the name is empty.
+    pub name_empty: String,
+    /// The longest name, the same limit as Settings' display name.
+    pub name_max: u32,
     pub language: String,
     pub choose: String,
     pub change: String,
@@ -40,10 +40,10 @@ pub fn profile_copy(lang: Lang) -> ProfileCopy {
         title: tr(lang, "Set up your profile"),
         sub: tr(lang, "Only on this computer. You can change it later in Settings."),
         sub_phone: tr(lang, "Only on this phone. You can change it later in Settings."),
-        nickname: tr(lang, "Nickname"),
-        nickname_placeholder: tr(lang, "e.g. NightOwl"),
-        nickname_empty: tr(lang, "Your nickname"),
-        nickname_max: crate::profile::NAME_MAX as u32,
+        name: tr(lang, "Display name"),
+        name_placeholder: tr(lang, "e.g. NightOwl"),
+        name_empty: tr(lang, "Your display name"),
+        name_max: crate::profile::NAME_MAX as u32,
         language: tr(lang, "Language"),
         choose: tr(lang, "Choose picture"),
         change: tr(lang, "Change picture"),
@@ -51,7 +51,7 @@ pub fn profile_copy(lang: Lang) -> ProfileCopy {
         primary: tr(lang, "Continue"),
         skip: tr(lang, "Skip for now"),
         sync_lead: tr(lang, "Already use Moth on another device?"),
-        sync_body: tr(lang, "Skip this. Your nickname and picture come over when you sync this device with it."),
+        sync_body: tr(lang, "Skip this. Your display name and picture come over when you sync this device with it."),
     }
 }
 
@@ -193,7 +193,7 @@ mod tests {
     #[test]
     fn profile_copy_says_where_it_lives_and_keeps_the_settings_name_limit() {
         let p = profile_copy(Lang::English);
-        assert_eq!((p.title.as_str(), p.nickname.as_str(), p.nickname_max), ("Set up your profile", "Nickname", 40));
+        assert_eq!((p.title.as_str(), p.name.as_str(), p.name_max), ("Set up your profile", "Display name", 40));
         assert!(p.sub.contains("this computer") && p.sub_phone.contains("this phone"));
         let de = profile_copy(Lang::German);
         assert_ne!(de.title, p.title);

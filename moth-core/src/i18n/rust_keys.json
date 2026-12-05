@@ -1480,7 +1480,7 @@
  {
   "key": "Display name",
   "placeholders": 0,
-  "where": "moth-core/src/settings_view/profile.rs:104"
+  "where": "moth-core/src/first_run/copy.rs:43"
  },
  {
   "key": "Do the same for dropped, toplay (your wishlist), playing and owned, saving each under its status name, and pick each file. The report says when a list has a next page to save as well.",
@@ -3593,11 +3593,6 @@
   "where": "moth-core/src/first_run/reveal.rs:227"
  },
  {
-  "key": "Nickname",
-  "placeholders": 0,
-  "where": "moth-core/src/first_run/copy.rs:43"
- },
- {
   "key": "Night",
   "placeholders": 0,
   "where": "moth-core/src/settings_view/groups.rs:215"
@@ -5416,7 +5411,7 @@
   "where": "moth-core/src/first_run/picks.rs:114"
  },
  {
-  "key": "Skip this. Your nickname and picture come over when you sync this device with it.",
+  "key": "Skip this. Your display name and picture come over when you sync this device with it.",
   "placeholders": 0,
   "where": "moth-core/src/first_run/copy.rs:54"
  },
@@ -6756,6 +6751,11 @@
   "where": "moth-core/src/update.rs:671"
  },
  {
+  "key": "Use 1 to {} characters for your display name.",
+  "placeholders": 1,
+  "where": "moth-core/src/profile.rs:27"
+ },
+ {
   "key": "Use English",
   "placeholders": 0,
   "where": "moth-core/src/first_run/copy.rs:71"
@@ -7239,6 +7239,11 @@
   "where": "moth-core/src/first_run/copy.rs:71"
  },
  {
+  "key": "Your display name",
+  "placeholders": 0,
+  "where": "moth-core/src/first_run/copy.rs:45"
+ },
+ {
   "key": "Your first game goes here",
   "placeholders": 0,
   "where": "moth-core/src/first_run/cases.rs:485"
@@ -7350,11 +7355,6 @@
   "key": "Your median session is {} minutes. Sessions are short.|other",
   "placeholders": 1,
   "where": "moth-core/src/planner.rs:225"
- },
- {
-  "key": "Your nickname",
-  "placeholders": 0,
-  "where": "moth-core/src/first_run/copy.rs:45"
  },
  {
   "key": "Your own picture.",

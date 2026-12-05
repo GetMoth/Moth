@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { useApi } from "../../api";
 import type { FirstRunCopy } from "../../bindings/FirstRunCopy";
 import type { OptionRow } from "../../bindings/OptionRow";
@@ -9,43 +9,19 @@ import { Icon } from "../../components/Icon";
 import { Input } from "../../components/Input";
 import { Dust } from "../../fx";
 import { uiLang } from "../../i18n/t";
+import { useShell } from "../../shell/context";
 import { messageOf } from "../../shell/useUndoable";
 import { LanguagePicker } from "../settings/LanguagePicker";
 import { Dots } from "./parts";
+import { clearDraft, deviceCode, readDraft, writeDraft } from "./profileDraft";
 import { useScreenActions } from "./screenActions";
 import { useFocusOnEnter } from "./useLocalProfile";
-
-const DRAFT = "moth.firstrun.nickname";
-
-function readDraft(): string | null {
-  try {
-    return sessionStorage.getItem(DRAFT);
-  } catch {
-    return null;
-  }
-}
-
-function writeDraft(value: string | null) {
-  try {
-    if (value === null) sessionStorage.removeItem(DRAFT);
-    else sessionStorage.setItem(DRAFT, value);
-  } catch {
-    return;
-  }
-}
-
-/** The device's language as a Moth code, or null: "nb" for a bare "no", the base language otherwise. */
-function deviceCode(): string | null {
-  if (typeof navigator === "undefined" || !navigator.language) return null;
-  const base = navigator.language.toLowerCase().split(/[-_]/)[0] ?? "";
-  return base === "no" ? "nb" : base || null;
-}
 
 const languageRow = (view: SettingsView): OptionRow | null => view.groups.flatMap((g) => g.rows).find((r) => r.key === "language") ?? null;
 
 export type ProfileProps = { copy: FirstRunCopy; phone?: boolean; onNext: () => void };
 
-/** Step 2: the nickname (Settings' display name), the picture and the language. Continue saves the nickname; Skip saves nothing. */
+/** Step 2: the display name, the picture and the language (README: First run, Profile). */
 export function Profile({ copy, phone, onNext }: ProfileProps) {
   const api = useApi();
   const p = copy.profile;
@@ -55,21 +31,26 @@ export function Profile({ copy, phone, onNext }: ProfileProps) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const primary = useFocusOnEnter<HTMLButtonElement>();
+  const inFlight = useRef(false);
+  const shownSaved = useRef<string | null>(null);
+  const { revision } = useShell();
 
   useEffect(() => {
     let live = true;
     api.getSettingsView().then(
       (v) => {
         if (!live) return;
+        const was = shownSaved.current;
+        shownSaved.current = v.profile.name.value;
         setView(v);
-        setName((n) => n ?? v.profile.name.value);
+        setName((n) => (n === null || n === was ? v.profile.name.value : n));
       },
       (e: unknown) => live && setError(messageOf(e)),
     );
     return () => {
       live = false;
     };
-  }, [api]);
+  }, [api, revision]);
 
   const typed = name ?? "";
   const saved = view?.profile.name.value ?? "";
@@ -86,23 +67,31 @@ export function Profile({ copy, phone, onNext }: ProfileProps) {
   };
 
   const pictureRun = (go: () => Promise<SettingsChange | null>) => {
+    if (inFlight.current) return;
+    inFlight.current = true;
     setError(null);
     setBusy(true);
     go()
       .then((change) => change && setView(change.view))
       .catch((e: unknown) => setError(messageOf(e)))
-      .finally(() => setBusy(false));
+      .finally(() => {
+        inFlight.current = false;
+        setBusy(false);
+      });
   };
   const choose = () => pictureRun(() => api.chooseAvatar({ firstRun: true }));
   const remove = () => pictureRun(() => api.clearAvatar({ firstRun: true }));
 
   const pickLanguage = (value: string) => {
+    if (inFlight.current) return;
+    inFlight.current = true;
     setError(null);
     setBusy(true);
     writeDraft(typed);
     api.setSetting("language", value).then(
       () => window.location.reload(),
       (e: unknown) => {
+        inFlight.current = false;
         setBusy(false);
         setError(messageOf(e));
       },
@@ -110,24 +99,30 @@ export function Profile({ copy, phone, onNext }: ProfileProps) {
   };
 
   const next = useCallback(async () => {
+    if (inFlight.current) return;
+    inFlight.current = true;
     const wanted = typed.trim();
     if (wanted && wanted !== saved) {
+      setError(null);
       setBusy(true);
       try {
         await api.setDisplayName(wanted, { firstRun: true });
       } catch (e) {
+        inFlight.current = false;
         setBusy(false);
         setError(messageOf(e));
         return;
       }
       setBusy(false);
     }
-    writeDraft(null);
+    clearDraft();
     onNext();
   }, [api, typed, saved, onNext]);
 
   const skip = useCallback(() => {
-    writeDraft(null);
+    if (inFlight.current) return;
+    inFlight.current = true;
+    clearDraft();
     onNext();
   }, [onNext]);
 
@@ -153,7 +148,7 @@ export function Profile({ copy, phone, onNext }: ProfileProps) {
       </button>
       {!phone && (
         <span className="fr-ps-previewname" dir="auto" data-empty={typed.trim() ? undefined : ""}>
-          {typed.trim() || p.nickname_empty}
+          {typed.trim() || p.name_empty}
         </span>
       )}
       <div className="fr-ps-picbtns">
@@ -171,7 +166,7 @@ export function Profile({ copy, phone, onNext }: ProfileProps) {
 
   const fields = (
     <div className="fr-ps-fields">
-      <Input label={p.nickname} placeholder={p.nickname_placeholder} maxLength={p.nickname_max} autoComplete="nickname" dir="auto" value={typed} onChange={(e) => type(e.target.value)} onKeyDown={enter} />
+      <Input label={p.name} placeholder={p.name_placeholder} maxLength={p.name_max} autoComplete="nickname" dir={typed ? "auto" : undefined} value={typed} onChange={(e) => type(e.target.value)} onKeyDown={enter} />
       <div className="fr-pf-lang">
         <span className="fr-pf-label" id="fr-ps-lang">
           {p.language}
