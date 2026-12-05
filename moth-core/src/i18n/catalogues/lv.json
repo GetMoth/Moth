@@ -3800,5 +3800,5 @@
   "A shared folder": "Koplietota mape",
   "Moth found a shared folder. Use it to sync your devices?": "Moth atrada koplietotu mapi. Izmantot to ierīču sinhronizēšanai?",
   "The {} copy": "{} kopija",
-  "Waiting for {}: {} for {}. This shows once {} has been refreshed.": "Gaida {1}: {2} {3}. Tas parādīsies pēc {4} atsvaidzināšanas."
+  "Waiting for {}: {} for {}. This shows once {} has been refreshed.": "Gaida {1}: {2}, {3}. Tas parādīsies pēc {4} atsvaidzināšanas."
 }

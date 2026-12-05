@@ -3406,7 +3406,7 @@
   "Added {} games.|one": "{} Spiel hinzugefügt.",
   "Added {} games.|other": "{} Spiele hinzugefügt.",
   "Another copy of Moth was writing under this device's name, so this one took a new name. Things you changed here since the data folder was copied stay on this device.": "Eine andere Kopie von Moth hat unter dem Namen dieses Geräts geschrieben, deshalb hat dieses einen neuen Namen bekommen. Was du hier geändert hast, seit der Datenordner kopiert wurde, bleibt auf diesem Gerät.",
-  "Another device saves its changes in a newer format than this Moth reads. Update Moth here; until then nothing more is taken from that device, and nothing is lost.": "Ein anderes Gerät speichert seine Änderungen in einem neueren Format, als dieses Moth lesen kann. Installiere hier das Update für Moth. Bis dahin wird von diesem Gerät nichts mehr übernommen, und es geht nichts verloren.",
+  "Another device saves its changes in a newer format than this Moth reads. Update Moth here; until then nothing more is taken from that device, and nothing is lost.": "Ein anderes Gerät speichert seine Änderungen in einem neueren Format, als dieses Moth lesen kann. Installiere hier ein Moth-Update. Bis dahin wird von diesem Gerät nichts mehr übernommen, und es geht nichts verloren.",
   "Change what's shown": "Anzeige ändern",
   "Could not add 1 app.": "1 App konnte nicht hinzugefügt werden.",
   "Could not add {} apps.|one": "{} App konnte nicht hinzugefügt werden.",
