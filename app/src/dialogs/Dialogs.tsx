@@ -26,7 +26,7 @@ function Open({ dialog, close }: { dialog: NonNullable<ReturnType<typeof useShel
   if (dialog.kind === "coming") return <ComingUpDialog onClose={close} />;
   if (dialog.kind === "swap") return <SwapDialog onClose={close} />;
   if (dialog.kind === "place") return <PlaceHoursDialog group={dialog.group} onClose={close} />;
-  if (dialog.kind === "unmatched") return <UnmatchedDialog id={dialog.id} onClose={close} />;
+  if (dialog.kind === "unmatched") return <UnmatchedDialog key={dialog.id} id={dialog.id} onClose={close} />;
   if (dialog.kind === "remember") return <RememberChoiceDialog id={dialog.id} option={dialog.option} onClose={close} />;
   if (dialog.kind === "same") return <SameGameDialog appid={dialog.appid} onClose={close} />;
   if (dialog.kind === "art") return <CoverSearchDialog appid={dialog.appid} onClose={close} />;

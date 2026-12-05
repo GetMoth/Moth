@@ -361,6 +361,22 @@ mod tests {
     }
 
     #[test]
+    fn a_program_outside_the_folder_is_refused_in_the_readers_language() {
+        let conn = crate::db::open(Path::new(":memory:")).unwrap();
+        repo::set_settings_value(&conn, &repo::current_user(&conn).unwrap(), "language", "de").unwrap();
+        let dir = temp("german");
+        hand_added(&conn, &dir);
+        let elsewhere = temp("german-outside");
+        let outside = elsewhere.join("outside");
+        std::fs::write(&outside, b"x").unwrap();
+        let err = save(&conn, "local:celeste", &outside.to_string_lossy(), "").unwrap_err();
+        assert_eq!(err, moth_core::i18n::tr_with(moth_core::i18n::Lang::German, "{} is no longer inside the game's folder.", &["outside"]));
+        assert_ne!(err, "outside is no longer inside the game's folder.");
+        std::fs::remove_dir_all(dir).ok();
+        std::fs::remove_dir_all(elsewhere).ok();
+    }
+
+    #[test]
     fn starting_over_keeps_the_advanced_choices_and_drops_the_program() {
         let conn = crate::db::open(Path::new(":memory:")).unwrap();
         let dir = temp("reset");

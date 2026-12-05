@@ -3753,7 +3753,7 @@
   "Couldn't open the library to refresh prices.": "Impossible d'ouvrir la bibliothèque pour actualiser les prix.",
   "Couldn't read the wishlist.": "Impossible de lire la liste de souhaits.",
   "Price refresh failed. Moth tries again later.": "Échec de l'actualisation des prix. Moth réessaiera plus tard.",
-  "Moth won't start {}: it isn't a game's own program.": "Moth ne lancera pas {} : ce n'est pas un programme du jeu.",
+  "Moth won't start {}: it isn't a game's own program.": "Moth ne lancera pas {} : ce n'est pas le programme du jeu lui-même.",
   "The game's folder is no longer there.": "Le dossier du jeu n'existe plus.",
   "{} is no longer inside the game's folder.": "{} n'est plus dans le dossier du jeu.",
   "{}. {} {}": "{}. {} {}"
