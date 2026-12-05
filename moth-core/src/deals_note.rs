@@ -4,14 +4,20 @@
 use chrono::{DateTime, Datelike};
 use serde::{Deserialize, Serialize};
 
-use crate::i18n::{day_label, tr, tr_plural, tr_with, Lang};
+use crate::i18n::{day_label, tr, tr_plural, Lang};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum Outcome {
     NoKey,
-    WishlistUnreadable { detail: String },
-    Failed { detail: String },
+    /// The keychain could not say whether a key is saved.
+    KeyLocked,
+    /// The refresh could not be set up on this device.
+    CouldNotStart,
+    CouldNotOpenLibrary,
+    WishlistUnreadable,
+    /// The refresh itself failed; the reason goes to the log only. Records from before carry a `detail`, which is ignored.
+    Failed,
     Done { looked_at: u32, matched: u32, unmatched: u32, priced: u32, failed: u32, stopped: bool, refused: bool, paused: bool },
 }
 
@@ -30,23 +36,25 @@ pub fn parse(text: &str) -> Option<DealsNote> {
 fn outcome_text(lang: Lang, outcome: &Outcome) -> String {
     match outcome {
         Outcome::NoKey => tr(lang, "No IsThereAnyDeal key saved."),
-        Outcome::WishlistUnreadable { detail } => tr_with(lang, "Couldn't read the wishlist: {}", &[detail]),
-        Outcome::Failed { detail } => tr_with(lang, "Price refresh failed: {}", &[detail]),
+        Outcome::KeyLocked => crate::error_catalog::CatalogKind::SecretStoreLocked.entry_in(lang).sentence(),
+        Outcome::CouldNotStart => tr(lang, "Couldn't start the price refresh on this device."),
+        Outcome::CouldNotOpenLibrary => tr(lang, "Couldn't open the library to refresh prices."),
+        Outcome::WishlistUnreadable => tr(lang, "Couldn't read the wishlist."),
+        Outcome::Failed => tr(lang, "Price refresh failed. Moth tries again later."),
         Outcome::Done { looked_at, matched, unmatched, priced, failed, stopped, refused, paused } => {
-            let mut parts = vec![
-                tr_plural(lang, (*looked_at).into(), "{} game looked at", "{} games looked at"),
-                tr_plural(lang, (*matched).into(), "{} matched", "{} matched"),
-                tr_plural(lang, (*unmatched).into(), "{} unmatched", "{} unmatched"),
-                tr_plural(lang, (*priced).into(), "{} priced", "{} priced"),
+            let mut parts = vec![tr_plural(lang, (*looked_at).into(), "{} wishlist game", "{} wishlist games")];
+            let counts = [
+                (*matched, tr_plural(lang, (*matched).into(), "{} found", "{} found")),
+                (*unmatched, tr_plural(lang, (*unmatched).into(), "{} not found", "{} not found")),
+                (*priced, tr_plural(lang, (*priced).into(), "{} price refreshed", "{} prices refreshed")),
+                (*failed, tr_plural(lang, (*failed).into(), "{} failed", "{} failed")),
             ];
-            if *failed > 0 {
-                parts.push(tr_plural(lang, (*failed).into(), "{} failed", "{} failed"));
-            }
+            parts.extend(counts.into_iter().filter(|(n, _)| *n > 0).map(|(_, text)| text));
             if *stopped {
                 parts.push(tr(lang, "stopped early"));
             }
             if *refused {
-                parts.push(tr(lang, "the key was refused"));
+                parts.push(tr(lang, "IsThereAnyDeal didn't accept the key"));
             }
             if *paused {
                 parts.push(tr(lang, "prices are paused for now"));
@@ -56,7 +64,7 @@ fn outcome_text(lang: Lang, outcome: &Outcome) -> String {
     }
 }
 
-/// "5 Dec 21:00 · 12 games looked at, 3 matched, …" in `lang`; just the outcome when the time can't be read.
+/// "5 Dec 21:00 · 12 wishlist games, 10 found, …" in `lang`; just the outcome when the time can't be read.
 pub fn line(lang: Lang, note: &DealsNote) -> String {
     let text = outcome_text(lang, &note.outcome);
     match DateTime::parse_from_rfc3339(&note.at) {
@@ -79,11 +87,14 @@ mod tests {
     #[test]
     fn each_outcome_reads_as_a_line_with_its_local_time() {
         assert_eq!(line(Lang::English, &note(Outcome::NoKey)), "5 Dec 21:04 \u{b7} No IsThereAnyDeal key saved.");
-        assert_eq!(line(Lang::English, &note(Outcome::Failed { detail: "timed out".into() })), "5 Dec 21:04 \u{b7} Price refresh failed: timed out");
+        assert_eq!(line(Lang::English, &note(Outcome::Failed)), "5 Dec 21:04 \u{b7} Price refresh failed. Moth tries again later.");
+        assert_eq!(line(Lang::English, &note(Outcome::CouldNotOpenLibrary)), "5 Dec 21:04 \u{b7} Couldn't open the library to refresh prices.");
         let done = Outcome::Done { looked_at: 12, matched: 10, unmatched: 2, priced: 9, failed: 1, stopped: true, refused: false, paused: true };
-        assert_eq!(line(Lang::English, &note(done)), "5 Dec 21:04 \u{b7} 12 games looked at, 10 matched, 2 unmatched, 9 priced, 1 failed, stopped early, prices are paused for now");
+        assert_eq!(line(Lang::English, &note(done)), "5 Dec 21:04 \u{b7} 12 wishlist games, 10 found, 2 not found, 9 prices refreshed, 1 failed, stopped early, prices are paused for now");
         let one = Outcome::Done { looked_at: 1, matched: 1, unmatched: 0, priced: 1, failed: 0, stopped: false, refused: true, paused: false };
-        assert_eq!(line(Lang::English, &note(one)), "5 Dec 21:04 \u{b7} 1 game looked at, 1 matched, 0 unmatched, 1 priced, the key was refused");
+        assert_eq!(line(Lang::English, &note(one)), "5 Dec 21:04 \u{b7} 1 wishlist game, 1 found, 1 price refreshed, IsThereAnyDeal didn't accept the key");
+        let none = Outcome::Done { looked_at: 3, matched: 0, unmatched: 0, priced: 0, failed: 0, stopped: false, refused: false, paused: false };
+        assert_eq!(line(Lang::English, &note(none)), "5 Dec 21:04 \u{b7} 3 wishlist games");
     }
 
     #[test]
@@ -91,13 +102,27 @@ mod tests {
         let de = line(Lang::German, &note(Outcome::NoKey));
         assert!(de.contains("IsThereAnyDeal") && !de.contains("saved") && !de.contains("Dec"), "{de}");
         let ru = line(Lang::Russian, &note(Outcome::Done { looked_at: 5, matched: 5, unmatched: 0, priced: 5, failed: 0, stopped: false, refused: false, paused: false }));
-        assert!(!ru.contains("looked at"), "{ru}");
+        assert!(!ru.contains("wishlist") && !ru.contains("found"), "{ru}");
+        for outcome in [Outcome::KeyLocked, Outcome::CouldNotStart, Outcome::CouldNotOpenLibrary, Outcome::WishlistUnreadable, Outcome::Failed] {
+            let en = line(Lang::English, &note(outcome.clone()));
+            let ja = line(Lang::Japanese, &note(outcome));
+            assert_ne!(en.split(" \u{b7} ").nth(1), ja.split(" \u{b7} ").nth(1), "{ja}");
+        }
     }
 
     #[test]
     fn an_old_plain_text_note_is_not_read() {
         assert_eq!(parse("Dec 5, 21:04 · No key to check prices with."), None);
-        let stored = serde_json::to_string(&note(Outcome::WishlistUnreadable { detail: "x".into() })).unwrap();
-        assert_eq!(parse(&stored), Some(note(Outcome::WishlistUnreadable { detail: "x".into() })));
+        let stored = serde_json::to_string(&note(Outcome::WishlistUnreadable)).unwrap();
+        assert_eq!(parse(&stored), Some(note(Outcome::WishlistUnreadable)));
+    }
+
+    #[test]
+    fn a_record_with_the_old_detail_still_reads_and_shows_no_detail() {
+        for kind in ["failed", "wishlist_unreadable"] {
+            let old = format!(r#"{{"at":"2026-12-05T21:04:00+01:00","outcome":{{"kind":"{kind}","detail":"error sending request for url"}}}}"#);
+            let read = parse(&old).unwrap_or_else(|| panic!("{kind} did not read"));
+            assert!(!line(Lang::English, &read).contains("error sending"), "{kind}");
+        }
     }
 }

@@ -90,7 +90,7 @@ pub fn refresh_in(conn: &mut Connection, data_dir: &Path, gate: &Gate) -> Option
         Ok(w) => w,
         Err(e) => {
             log::warn!("itad wishlist: {e:#}");
-            note_check(data_dir, Outcome::WishlistUnreadable { detail: format!("{e:#}") });
+            note_check(data_dir, Outcome::WishlistUnreadable);
             return None;
         }
     };
@@ -110,7 +110,7 @@ pub fn refresh_in(conn: &mut Connection, data_dir: &Path, gate: &Gate) -> Option
         }
         Err(e) => {
             log::warn!("itad prices: {e:#}");
-            note_check(data_dir, Outcome::Failed { detail: format!("{e:#}") });
+            note_check(data_dir, Outcome::Failed);
             None
         }
     }
@@ -322,9 +322,9 @@ mod tests {
         std::fs::create_dir_all(&dir).unwrap();
         assert_eq!(last_check(&dir), None);
         note_check(&dir, Outcome::NoKey);
-        note_check(&dir, Outcome::Failed { detail: "timed out".into() });
+        note_check(&dir, Outcome::Failed);
         let note = last_check(&dir).unwrap();
-        assert_eq!(note.outcome, Outcome::Failed { detail: "timed out".into() });
+        assert_eq!(note.outcome, Outcome::Failed);
         assert!(chrono::DateTime::parse_from_rfc3339(&note.at).is_ok(), "{}", note.at);
         assert!(!dir.join(format!("{LAST_CHECK_FILE}.tmp")).exists());
         std::fs::remove_dir_all(dir).ok();
@@ -370,10 +370,10 @@ mod tests {
         assert_eq!(build_deals_view(&conn, &dir).unwrap().last_check, "");
         note_check(&dir, Outcome::Done { looked_at: 3, matched: 3, unmatched: 0, priced: 2, failed: 0, stopped: false, refused: false, paused: false });
         let line = build_deals_view(&conn, &dir).unwrap().last_check;
-        assert!(line.ends_with(" · 3 games looked at, 3 matched, 0 unmatched, 2 priced"), "{line}");
+        assert!(line.ends_with(" · 3 wishlist games, 3 found, 2 prices refreshed"), "{line}");
         repo::set_settings_value(&conn, &repo::current_user(&conn).unwrap(), "language", "de").unwrap();
         let de = build_deals_view(&conn, &dir).unwrap().last_check;
-        assert!(!de.contains("looked at") && de.contains('3'), "{de}");
+        assert!(!de.contains("wishlist") && de.contains('3'), "{de}");
         std::fs::remove_dir_all(dir).ok();
     }
 

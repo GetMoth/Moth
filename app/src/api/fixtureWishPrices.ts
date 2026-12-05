@@ -24,7 +24,7 @@ export function wishPricesFixture(search: string = globalThis.location?.search ?
     v.country = country;
     if (!keySaved) v.state = "off";
     else if (forced === "checking" || forced === "error") v.state = forced;
-    if (forced === "noted") v.last_check = "5 Dec 21:04 · 12 games looked at, 10 matched, 2 unmatched, 9 priced";
+    if (forced === "noted") v.last_check = "5 Dec 21:04 · 12 wishlist games, 10 found, 2 not found, 9 prices refreshed";
     if (forced === "nosale") {
       v.items = v.items.filter((i) => !i.on_sale);
       v.subtitle = "Nothing on sale";

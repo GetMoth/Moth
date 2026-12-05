@@ -666,12 +666,12 @@
  {
   "key": "Back up now",
   "placeholders": 0,
-  "where": "moth-core/src/save_backup.rs:448"
+  "where": "moth-core/src/save_backup.rs:451"
  },
  {
   "key": "Back up saves after playing",
   "placeholders": 0,
-  "where": "moth-core/src/save_backup.rs:505"
+  "where": "moth-core/src/save_backup.rs:508"
  },
  {
   "key": "Back up, export, or import games from another app.",
@@ -681,12 +681,12 @@
  {
   "key": "Backing up…",
   "placeholders": 0,
-  "where": "moth-core/src/save_backup.rs:449"
+  "where": "moth-core/src/save_backup.rs:452"
  },
  {
   "key": "Backup ran {}",
   "placeholders": 1,
-  "where": "moth-core/src/save_backup.rs:427"
+  "where": "moth-core/src/save_backup.rs:430"
  },
  {
   "key": "Balanced",
@@ -907,7 +907,7 @@
  {
   "key": "Choose Ludusavi…",
   "placeholders": 0,
-  "where": "moth-core/src/save_backup.rs:508"
+  "where": "moth-core/src/save_backup.rs:511"
  },
  {
   "key": "Choose folder",
@@ -1172,6 +1172,11 @@
   "where": "src-tauri/src/updates.rs:361"
  },
  {
+  "key": "Couldn't open the library to refresh prices.",
+  "placeholders": 0,
+  "where": "moth-core/src/deals_note.rs:41"
+ },
+ {
   "key": "Couldn't reach",
   "placeholders": 0,
   "where": "moth-core/src/sync_failure.rs:80"
@@ -1197,9 +1202,9 @@
   "where": "src-tauri/src/licence_commands.rs:50"
  },
  {
-  "key": "Couldn't read the wishlist: {}",
-  "placeholders": 1,
-  "where": "moth-core/src/deals_note.rs:33"
+  "key": "Couldn't read the wishlist.",
+  "placeholders": 0,
+  "where": "moth-core/src/deals_note.rs:42"
  },
  {
   "key": "Couldn't receive",
@@ -1240,6 +1245,11 @@
   "key": "Couldn't start looking for updates.",
   "placeholders": 0,
   "where": "moth-core/src/update.rs:267"
+ },
+ {
+  "key": "Couldn't start the price refresh on this device.",
+  "placeholders": 0,
+  "where": "moth-core/src/deals_note.rs:40"
  },
  {
   "key": "Count 1 game",
@@ -1762,7 +1772,7 @@
  {
   "key": "Forget",
   "placeholders": 0,
-  "where": "moth-core/src/save_backup.rs:510"
+  "where": "moth-core/src/save_backup.rs:513"
  },
  {
   "key": "Forget this device",
@@ -2368,6 +2378,11 @@
   "where": "src-tauri/src/updates.rs:386"
  },
  {
+  "key": "IsThereAnyDeal didn't accept the key",
+  "placeholders": 0,
+  "where": "moth-core/src/deals_note.rs:57"
+ },
+ {
   "key": "It didn't answer. It may be off, asleep or on another network.",
   "placeholders": 0,
   "where": "moth-core/src/sync_failure.rs:92"
@@ -2555,7 +2570,7 @@
  {
   "key": "Last backed up {}.",
   "placeholders": 1,
-  "where": "moth-core/src/save_backup.rs:437"
+  "where": "moth-core/src/save_backup.rs:440"
  },
  {
   "key": "Last background run",
@@ -2856,42 +2871,42 @@
  {
   "key": "Ludusavi copies a game's saves to its backup folder. Restoring stays in Ludusavi.",
   "placeholders": 0,
-  "where": "moth-core/src/save_backup.rs:502"
+  "where": "moth-core/src/save_backup.rs:505"
  },
  {
   "key": "Ludusavi couldn't be started.",
   "placeholders": 0,
-  "where": "moth-core/src/save_backup.rs:399"
+  "where": "moth-core/src/save_backup.rs:402"
  },
  {
   "key": "Ludusavi couldn't copy some saves ({}).",
   "placeholders": 1,
-  "where": "moth-core/src/save_backup.rs:402"
+  "where": "moth-core/src/save_backup.rs:405"
  },
  {
   "key": "Ludusavi doesn't know this game",
   "placeholders": 0,
-  "where": "moth-core/src/save_backup.rs:433"
+  "where": "moth-core/src/save_backup.rs:436"
  },
  {
   "key": "Ludusavi doesn't know this game.",
   "placeholders": 0,
-  "where": "moth-core/src/save_backup.rs:460"
+  "where": "moth-core/src/save_backup.rs:463"
  },
  {
   "key": "Ludusavi found no saves for this game",
   "placeholders": 0,
-  "where": "moth-core/src/save_backup.rs:432"
+  "where": "moth-core/src/save_backup.rs:435"
  },
  {
   "key": "Ludusavi found no saves for this game.",
   "placeholders": 0,
-  "where": "moth-core/src/save_backup.rs:459"
+  "where": "moth-core/src/save_backup.rs:462"
  },
  {
   "key": "Ludusavi gave no answer Moth could read.",
   "placeholders": 0,
-  "where": "moth-core/src/save_backup.rs:401"
+  "where": "moth-core/src/save_backup.rs:404"
  },
  {
   "key": "Ludusavi isn't found on this computer.",
@@ -2901,27 +2916,27 @@
  {
   "key": "Ludusavi isn't found on this computer. Moth backs up saves through it and downloads nothing itself.",
   "placeholders": 0,
-  "where": "moth-core/src/save_backup.rs:498"
+  "where": "moth-core/src/save_backup.rs:501"
  },
  {
   "key": "Ludusavi keeps the copies. Restoring stays in Ludusavi.",
   "placeholders": 0,
-  "where": "moth-core/src/save_backup.rs:429"
+  "where": "moth-core/src/save_backup.rs:432"
  },
  {
   "key": "Ludusavi stopped before backing up this game. Try again.",
   "placeholders": 0,
-  "where": "moth-core/src/save_backup.rs:404"
+  "where": "moth-core/src/save_backup.rs:407"
  },
  {
   "key": "Ludusavi took too long and was stopped.",
   "placeholders": 0,
-  "where": "moth-core/src/save_backup.rs:400"
+  "where": "moth-core/src/save_backup.rs:403"
  },
  {
   "key": "Ludusavi's page",
   "placeholders": 0,
-  "where": "moth-core/src/save_backup.rs:511"
+  "where": "moth-core/src/save_backup.rs:514"
  },
  {
   "key": "Lutris",
@@ -3540,7 +3555,7 @@
  {
   "key": "No IsThereAnyDeal key saved.",
   "placeholders": 0,
-  "where": "moth-core/src/deals_note.rs:32"
+  "where": "moth-core/src/deals_note.rs:38"
  },
  {
   "key": "No Vulkan driver found",
@@ -4051,7 +4066,7 @@
  {
   "key": "Open backup folder",
   "placeholders": 0,
-  "where": "moth-core/src/save_backup.rs:450"
+  "where": "moth-core/src/save_backup.rs:453"
  },
  {
   "key": "Open camera",
@@ -4405,9 +4420,9 @@
   "where": "moth-core/src/unofficial.rs:97"
  },
  {
-  "key": "Price refresh failed: {}",
-  "placeholders": 1,
-  "where": "moth-core/src/deals_note.rs:34"
+  "key": "Price refresh failed. Moth tries again later.",
+  "placeholders": 0,
+  "where": "moth-core/src/deals_note.rs:43"
  },
  {
   "key": "Prices & covers",
@@ -4798,7 +4813,7 @@
  {
   "key": "Restore in Ludusavi",
   "placeholders": 0,
-  "where": "moth-core/src/save_backup.rs:451"
+  "where": "moth-core/src/save_backup.rs:454"
  },
  {
   "key": "Resume refreshing",
@@ -4863,7 +4878,7 @@
  {
   "key": "Save backup failed {}",
   "placeholders": 1,
-  "where": "moth-core/src/save_backup.rs:439"
+  "where": "moth-core/src/save_backup.rs:442"
  },
  {
   "key": "Save changes to {}",
@@ -4918,12 +4933,12 @@
  {
   "key": "Saves backed up {}",
   "placeholders": 1,
-  "where": "moth-core/src/save_backup.rs:431"
+  "where": "moth-core/src/save_backup.rs:434"
  },
  {
   "key": "Saves backed up.",
   "placeholders": 0,
-  "where": "moth-core/src/save_backup.rs:458"
+  "where": "moth-core/src/save_backup.rs:461"
  },
  {
   "key": "Saves in a newer format. Update Moth here.",
@@ -4933,7 +4948,7 @@
  {
   "key": "Saves not backed up yet",
   "placeholders": 0,
-  "where": "moth-core/src/save_backup.rs:429"
+  "where": "moth-core/src/save_backup.rs:432"
  },
  {
   "key": "Saves one zip with the logs, the recent sessions, your Library and the last device test, for sending to the developer. It stays on this device until you send it yourself.",
@@ -5908,7 +5923,7 @@
  {
   "key": "The Ludusavi you picked can't be started.",
   "placeholders": 0,
-  "where": "moth-core/src/save_backup.rs:497"
+  "where": "moth-core/src/save_backup.rs:500"
  },
  {
   "key": "The Microsoft sign-in wasn't finished in time. Try again.",
@@ -6013,7 +6028,7 @@
  {
   "key": "The old recorder is still stopping. Moth will start a new one as soon as it ends; Restart tries again now.",
   "placeholders": 0,
-  "where": "src-tauri/src/watch_health.rs:60"
+  "where": "src-tauri/src/watch_health.rs:65"
  },
  {
   "key": "The other Moth didn't close in time. Close it, then open Moth again.",
@@ -6281,7 +6296,7 @@
  {
   "key": "This game is turned off in Ludusavi. Turn it on there to back it up.",
   "placeholders": 0,
-  "where": "moth-core/src/save_backup.rs:403"
+  "where": "moth-core/src/save_backup.rs:406"
  },
  {
   "key": "This game's anti-cheat blocks Linux.",
@@ -6637,12 +6652,12 @@
  {
   "key": "Uses Ludusavi at {}.",
   "placeholders": 1,
-  "where": "moth-core/src/save_backup.rs:496"
+  "where": "moth-core/src/save_backup.rs:499"
  },
  {
   "key": "Uses Ludusavi from Flathub.",
   "placeholders": 0,
-  "where": "moth-core/src/save_backup.rs:495"
+  "where": "moth-core/src/save_backup.rs:498"
  },
  {
   "key": "Using it may not be allowed by {}'s terms. Moth can't promise your account won't be affected.",
@@ -6797,7 +6812,7 @@
  {
   "key": "When a game closes, Ludusavi backs it up in the background.",
   "placeholders": 0,
-  "where": "moth-core/src/save_backup.rs:506"
+  "where": "moth-core/src/save_backup.rs:509"
  },
  {
   "key": "Whenever several games are open, if this one is",
@@ -7732,7 +7747,7 @@
  {
   "key": "prices are paused for now",
   "placeholders": 0,
-  "where": "moth-core/src/deals_note.rs:52"
+  "where": "moth-core/src/deals_note.rs:60"
  },
  {
   "key": "process tree and launch marker; {} launch awaited",
@@ -7895,7 +7910,7 @@
  {
   "key": "stopped early",
   "placeholders": 0,
-  "where": "moth-core/src/deals_note.rs:46"
+  "where": "moth-core/src/deals_note.rs:54"
  },
  {
   "key": "stores are tested only when you press {}",
@@ -7966,11 +7981,6 @@
   "key": "the event log is empty",
   "placeholders": 0,
   "where": "moth-core/src/self_check.rs:261"
- },
- {
-  "key": "the key was refused",
-  "placeholders": 0,
-  "where": "moth-core/src/deals_note.rs:49"
  },
  {
   "key": "the library call failed: {}",
@@ -8255,7 +8265,7 @@
  {
   "key": "{} GB",
   "placeholders": 1,
-  "where": "moth-core/src/save_backup.rs:388"
+  "where": "moth-core/src/save_backup.rs:391"
  },
  {
   "key": "{} GB free",
@@ -8270,12 +8280,12 @@
  {
   "key": "{} KB",
   "placeholders": 1,
-  "where": "moth-core/src/save_backup.rs:384"
+  "where": "moth-core/src/save_backup.rs:387"
  },
  {
   "key": "{} MB",
   "placeholders": 1,
-  "where": "moth-core/src/save_backup.rs:386"
+  "where": "moth-core/src/save_backup.rs:389"
  },
  {
   "key": "{} MB free",
@@ -8559,7 +8569,7 @@
  {
   "key": "{} failed|other",
   "placeholders": 1,
-  "where": "moth-core/src/deals_note.rs:43"
+  "where": "moth-core/src/deals_note.rs:50"
  },
  {
   "key": "{} folder",
@@ -8576,6 +8586,11 @@
   "key": "{} found in {}.",
   "placeholders": 2,
   "where": "moth-core/src/emulation.rs:617"
+ },
+ {
+  "key": "{} found|other",
+  "placeholders": 1,
+  "where": "moth-core/src/deals_note.rs:47"
  },
  {
   "key": "{} game and its cover are in",
@@ -8630,12 +8645,6 @@
   "plural_of": "All {} games are in|other",
   "placeholders": 1,
   "where": "moth-core/src/first_run/cases.rs:319"
- },
- {
-  "key": "{} game looked at",
-  "plural_of": "{} games looked at|other",
-  "placeholders": 1,
-  "where": "moth-core/src/deals_note.rs:37"
  },
  {
   "key": "{} game read from {}",
@@ -8711,11 +8720,6 @@
   "key": "{} games have private achievements|other",
   "placeholders": 1,
   "where": "moth-core/src/sync.rs:125"
- },
- {
-  "key": "{} games looked at|other",
-  "placeholders": 1,
-  "where": "moth-core/src/deals_note.rs:37"
  },
  {
   "key": "{} games read from {}|other",
@@ -8961,11 +8965,6 @@
   "where": "moth-core/src/toasts.rs:171"
  },
  {
-  "key": "{} matched|other",
-  "placeholders": 1,
-  "where": "moth-core/src/deals_note.rs:38"
- },
- {
   "key": "{} min",
   "placeholders": 1,
   "where": "moth-core/src/self_check.rs:158"
@@ -9024,6 +9023,11 @@
   "where": "moth-core/src/toasts.rs:147"
  },
  {
+  "key": "{} not found|other",
+  "placeholders": 1,
+  "where": "moth-core/src/deals_note.rs:48"
+ },
+ {
   "key": "{} not refreshed for {}",
   "placeholders": 2,
   "where": "moth-core/src/connector_state.rs:246"
@@ -9065,9 +9069,15 @@
   "where": "moth-core/src/toasts.rs:72"
  },
  {
-  "key": "{} priced|other",
+  "key": "{} price refreshed",
+  "plural_of": "{} prices refreshed|other",
   "placeholders": 1,
-  "where": "moth-core/src/deals_note.rs:40"
+  "where": "moth-core/src/deals_note.rs:49"
+ },
+ {
+  "key": "{} prices refreshed|other",
+  "placeholders": 1,
+  "where": "moth-core/src/deals_note.rs:49"
  },
  {
   "key": "{} problem in the last 30 days.",
@@ -9200,22 +9210,17 @@
  {
   "key": "{} turned off.",
   "placeholders": 1,
-  "where": "moth-core/src/save_backup.rs:517"
+  "where": "moth-core/src/save_backup.rs:520"
  },
  {
   "key": "{} turned on.",
   "placeholders": 1,
-  "where": "moth-core/src/save_backup.rs:517"
+  "where": "moth-core/src/save_backup.rs:520"
  },
  {
   "key": "{} turned on. It refreshes again with the next refresh.",
   "placeholders": 1,
   "where": "moth-core/src/unofficial.rs:296"
- },
- {
-  "key": "{} unmatched|other",
-  "placeholders": 1,
-  "where": "moth-core/src/deals_note.rs:39"
  },
  {
   "key": "{} use the generated placeholder|other",
@@ -9243,6 +9248,17 @@
   "key": "{} weeks ago|other",
   "placeholders": 1,
   "where": "moth-core/src/year_view/sessions.rs:179"
+ },
+ {
+  "key": "{} wishlist game",
+  "plural_of": "{} wishlist games|other",
+  "placeholders": 1,
+  "where": "moth-core/src/deals_note.rs:45"
+ },
+ {
+  "key": "{} wishlist games|other",
+  "placeholders": 1,
+  "where": "moth-core/src/deals_note.rs:45"
  },
  {
   "key": "{} wishlisted game or DLC",
