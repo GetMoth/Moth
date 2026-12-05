@@ -64,8 +64,8 @@ pub fn is_awaiting(appid: &str) -> bool {
     starting || started().iter().any(|s| s.appid == appid && s.awaiting_game)
 }
 
-pub fn already_running_text(name: &str) -> String {
-    format!("{name} is already running.")
+pub fn already_running_text(lang: moth_core::i18n::Lang, name: &str) -> String {
+    moth_core::i18n::tr_with(lang, "{} is already running.", &[name])
 }
 
 pub(super) fn started() -> std::sync::MutexGuard<'static, Vec<Started>> {

@@ -1599,7 +1599,6 @@
   "last pass {} failed: {}": "последний проход {} не удался: {}",
   "last pass {}: {}": "последний проход {}: {}",
   "last week {}": "на прошлой неделе {}",
-  "local": "local",
   "lock-key": "lock-key",
   "locked: {}": "заблокировано: {}",
   "long games finished": "длинных игр пройдено",
@@ -3987,8 +3986,6 @@
   "stopped early": "остановлено досрочно",
   "stores are tested only when you press {}": "магазины тестируются, только когда нажимаешь «{}»",
   "the database didn't answer": "база данных не ответила",
-  "this PC": "этот ПК",
-  "your stores": "твои магазины",
   "{2} refreshed: {1} game": "{2} — загружено заново: {1} игра",
   "{2} refreshed: {1} games|one": "{2} — загружено заново: {1} игра",
   "{2} refreshed: {1} games|few": "{2} — загружено заново: {1} игры",
@@ -4046,5 +4043,15 @@
   "Moth won't start {}: it isn't a game's own program.": "Moth не запустит {}: это не программа самой игры.",
   "The game's folder is no longer there.": "Папки игры больше нет.",
   "{} is no longer inside the game's folder.": "Файла {} больше нет в папке игры.",
-  "{}. {} {}": "{}. {} {}"
+  "{}. {} {}": "{}. {} {}",
+  "This PC refreshed: {} game": "Этот ПК — загружено заново: {} игра",
+  "This PC refreshed: {} games|one": "Этот ПК — загружено заново: {} игра",
+  "This PC refreshed: {} games|few": "Этот ПК — загружено заново: {} игры",
+  "This PC refreshed: {} games|many": "Этот ПК — загружено заново: {} игр",
+  "This PC refreshed: {} games|other": "Этот ПК — загружено заново: {} игр",
+  "{} is already running.": "Игра {} уже запущена.",
+  "It's opening, but Moth couldn't start the timer.": "Игра открывается, но Moth не смог запустить таймер.",
+  "It's opening, but Moth couldn't start recording it.": "Игра открывается, но Moth не смог начать её запись.",
+  "Play starts {} now.": "Теперь «Играть» запускает файл {}.",
+  "Play starts it the way Moth found it.": "«Играть» запускает игру так, как её нашёл Moth."
 }

@@ -3,7 +3,7 @@
 //! with which arguments. Choices live in `launch_configs`, are undoable, and are checked like any other
 //! program Moth starts: a file inside the game's folder, not a shell or a system program.
 
-use crate::ipc::IpcResult;
+use crate::ipc::{IpcError, IpcResult};
 use std::path::{Path, PathBuf};
 
 use moth_core::launch_plan::{split_args, LaunchConfig, PlanInput};
@@ -164,10 +164,10 @@ fn editable_folder(conn: &Connection, appid: &str) -> Result<String, String> {
 
 /// Saves the program (one inside the game's folder) and its arguments. Choosing it here is the
 /// person's yes, so it won't ask again before starting.
-pub fn save(conn: &Connection, appid: &str, program: &str, args: &str) -> Result<(String, Option<StoredConfig>), String> {
+pub fn save(conn: &Connection, appid: &str, program: &str, args: &str) -> Result<(String, Option<StoredConfig>), IpcError> {
     let folder = editable_folder(conn, appid)?;
     let lang = repo::language(conn);
-    let resolved = launcher::checked_program(lang, &moth_core::launch_plan::Program::bare(program), Some(&folder))?;
+    let resolved = launcher::checked_program(lang, &moth_core::launch_plan::Program::bare(program), Some(&folder)).map_err(launcher::ProgramRefusal::ipc)?;
     let path = crate::installed_scan::strip_verbatim(&resolved.to_string_lossy());
     let before = load_stored(conn, appid).map_err(|e| e.to_string())?;
     let args = serde_json::to_string(&split_args(args)).map_err(|e| e.to_string())?;
@@ -185,15 +185,19 @@ pub fn save(conn: &Connection, appid: &str, program: &str, args: &str) -> Result
 
 #[tauri::command]
 pub async fn set_launch_program(app: tauri::AppHandle, appid: String, program: String, args: String) -> IpcResult<LaunchSetupChange> {
-    crate::writer::run(&app, "set_launch_program", move |app| set_launch_program_now(tauri::Manager::state(app), tauri::Manager::state(app), appid, program, args)).await
+    crate::writer::run(&app, "set_launch_program", move |app| Ok(set_launch_program_now(tauri::Manager::state(app), tauri::Manager::state(app), appid, program, args))).await?
 }
 
-pub fn set_launch_program_now(state: State<AppState>, undo: State<UndoStore>, appid: String, program: String, args: String) -> Result<LaunchSetupChange, String> {
+pub fn set_launch_program_now(state: State<AppState>, undo: State<UndoStore>, appid: String, program: String, args: String) -> IpcResult<LaunchSetupChange> {
     let conn = state.open()?;
     crate::commands::ensure_game_known(&conn, &appid)?;
     let (file, before) = save(&conn, &appid, &program, &args)?;
     let token = undo.push(UndoEntry::LaunchConfig { appid: appid.clone(), before });
-    Ok(LaunchSetupChange { view: view_for(&conn, &appid)?, toast: format!("Play starts {file} now."), undo: token })
+    Ok(LaunchSetupChange { view: view_for(&conn, &appid)?, toast: program_toast(repo::language(&conn), &file), undo: token })
+}
+
+fn program_toast(lang: moth_core::i18n::Lang, file: &str) -> String {
+    moth_core::i18n::tr_with(lang, "Play starts {} now.", &[file])
 }
 
 /// Back to what the install says (the launcher record's program, or the best candidate).
@@ -217,7 +221,7 @@ pub fn reset_launch_program_now(state: State<AppState>, undo: State<UndoStore>, 
     let conn = state.open()?;
     let before = reset_in(&conn, &appid)?;
     let token = undo.push(UndoEntry::LaunchConfig { appid: appid.clone(), before });
-    Ok(LaunchSetupChange { view: view_for(&conn, &appid)?, toast: "Play starts it the way Moth found it.".into(), undo: token })
+    Ok(LaunchSetupChange { view: view_for(&conn, &appid)?, toast: moth_core::i18n::tr(repo::language(&conn), "Play starts it the way Moth found it."), undo: token })
 }
 
 /// The program Moth starts now (the saved one, else the install's own, else the best candidate).
@@ -303,7 +307,7 @@ pub async fn pick_launch_program(app: AppHandle, state: State<'_, AppState>, app
     let folder = editable_folder(&state.open()?, &appid)?;
     let Some(picked) = app.dialog().file().set_directory(&folder).blocking_pick_file() else { return Ok(None) };
     let path = picked.into_path().map_err(|e| e.to_string())?;
-    let resolved = launcher::checked_program(crate::change_cover::lang_of(&state), &moth_core::launch_plan::Program::bare(path.to_string_lossy()), Some(&folder))?;
+    let resolved = launcher::checked_program(crate::change_cover::lang_of(&state), &moth_core::launch_plan::Program::bare(path.to_string_lossy()), Some(&folder)).map_err(launcher::ProgramRefusal::ipc)?;
     let shown = crate::installed_scan::strip_verbatim(&resolved.to_string_lossy());
     let root = std::fs::canonicalize(&folder).map_err(|e| e.to_string())?;
     let label = resolved.strip_prefix(&root).map(|r| r.to_string_lossy().replace('\\', "/")).unwrap_or_else(|_| shown.clone());
@@ -354,7 +358,7 @@ mod tests {
         assert!(launcher::trusted(&conn, "local:celeste", &cfg.program).unwrap(), "choosing it here is the yes");
         let outside = temp("outside").join("x");
         std::fs::write(&outside, b"x").unwrap();
-        assert!(save(&conn, "local:celeste", &outside.to_string_lossy(), "").unwrap_err().contains("inside the game's folder"));
+        assert!(save(&conn, "local:celeste", &outside.to_string_lossy(), "").unwrap_err().message.contains("inside the game's folder"));
         restore(&conn, "local:celeste", None).unwrap();
         assert!(load(&conn, "local:celeste").unwrap().is_none());
         std::fs::remove_dir_all(dir).ok();
@@ -370,10 +374,19 @@ mod tests {
         let outside = elsewhere.join("outside");
         std::fs::write(&outside, b"x").unwrap();
         let err = save(&conn, "local:celeste", &outside.to_string_lossy(), "").unwrap_err();
-        assert_eq!(err, moth_core::i18n::tr_with(moth_core::i18n::Lang::German, "{} is no longer inside the game's folder.", &["outside"]));
-        assert_ne!(err, "outside is no longer inside the game's folder.");
+        assert_eq!(err.message, moth_core::i18n::tr_with(moth_core::i18n::Lang::German, "{} is no longer inside the game's folder.", &["outside"]));
+        assert_ne!(err.message, "outside is no longer inside the game's folder.");
+        assert_eq!(err.code, moth_core::ipc_error::classify("outside is no longer inside the game's folder.").code, "the code comes from the English sentence");
         std::fs::remove_dir_all(dir).ok();
         std::fs::remove_dir_all(elsewhere).ok();
+    }
+
+    #[test]
+    fn the_new_program_toast_is_in_the_readers_language() {
+        assert_eq!(program_toast(moth_core::i18n::Lang::English, "Game.exe"), "Play starts Game.exe now.");
+        let german = program_toast(moth_core::i18n::Lang::German, "Game.exe");
+        assert!(german.contains("Game.exe"), "{german}");
+        assert_ne!(german, "Play starts Game.exe now.");
     }
 
     #[test]

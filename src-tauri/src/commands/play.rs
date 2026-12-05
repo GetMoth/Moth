@@ -277,9 +277,9 @@ impl PlayOn<'_> {
         crate::outer_env::open_url(url)?;
         let timer = timer_needed(conn, appid)? || url_play_needs_timer(conn, appid)?;
         let note = if timer {
-            start_timer(app, state, conn, appid.to_string()).err().map(|e| format!("It's opening, but Moth couldn't start the timer: {e}"))
+            start_timer(app, state, conn, appid.to_string()).err().map(|e| opening_note(repo::language(conn), OpeningNote::Timer, &e))
         } else {
-            crate::live::apply(conn, &state.data_dir, app, crate::live::Action::Unblock(appid.to_string())).err().map(|e| format!("It's opening, but Moth couldn't lift the block on recording: {e}"))
+            crate::live::apply(conn, &state.data_dir, app, crate::live::Action::Unblock(appid.to_string())).err().map(|e| opening_note(repo::language(conn), OpeningNote::Unblock, &e.to_string()))
         };
         Ok(PlayParts { launched: true, timer: timer && note.is_none(), problem: note, ..Default::default() })
     }
@@ -312,7 +312,7 @@ fn already_started(app: Option<&tauri::AppHandle>, conn: &Connection, data_dir: 
     let recording = crate::live::read_state(conn).map_err(|e| e.to_string())?.live.is_some_and(|l| l.followed() == appid || l.appid == appid);
     if recording || crate::launcher::is_awaiting(appid) {
         let name = repo::game_name(conn, appid).map_err(|e| e.to_string())?;
-        return result_of(conn, data_dir, appid, PlayParts { problem: Some(crate::launcher::already_running_text(&name)), ..Default::default() });
+        return result_of(conn, data_dir, appid, PlayParts { problem: Some(crate::launcher::already_running_text(repo::language(conn), &name)), ..Default::default() });
     }
     let note = recording_note(repo::language(conn), crate::live::apply(conn, data_dir, app, crate::live::Action::StartLaunched(appid.to_string())).map(|_| ()).map_err(|e| e.to_string()));
     result_of(conn, data_dir, appid, PlayParts { problem: note, ..Default::default() })
@@ -335,6 +335,22 @@ pub(super) fn note_umu_missing_once(conn: &Connection, help: &moth_core::proton:
 /// The game has started, so recording that it did must not turn Play into an error (a second Play
 /// would start it again): a failure becomes a note, and the watcher still follows the game Moth started.
 #[cfg_attr(target_os = "android", allow(dead_code))]
+#[derive(Debug, Clone, Copy)]
+enum OpeningNote {
+    Timer,
+    Unblock,
+}
+
+/// The note when a launcher opened the game but recording didn't follow: one fixed sentence in the reader's
+/// language; the error itself goes to the log.
+fn opening_note(lang: moth_core::i18n::Lang, what: OpeningNote, error: &str) -> String {
+    log::warn!("opened through a launcher, recording did not follow {}", moth_core::diag_log::fields(&[("what", &format!("{what:?}")), ("error", error)]));
+    match what {
+        OpeningNote::Timer => moth_core::i18n::tr(lang, "It's opening, but Moth couldn't start the timer."),
+        OpeningNote::Unblock => moth_core::i18n::tr(lang, "It's opening, but Moth couldn't start recording it."),
+    }
+}
+
 pub(super) fn recording_note(lang: moth_core::i18n::Lang, recorded: Result<(), String>) -> Option<String> {
     recorded.err().map(|e| moth_core::i18n::tr_with(lang, "It started, but Moth couldn't record it: {}", &[&e]))
 }
@@ -472,6 +488,20 @@ mod tests {
         let conn = mem_conn();
         let appid = known_steam_game(&conn, false);
         assert!(timer_needed(&conn, appid).unwrap());
+    }
+
+    #[test]
+    fn play_notes_are_in_the_readers_language_without_the_raw_error() {
+        use moth_core::i18n::Lang;
+        assert_eq!(opening_note(Lang::English, OpeningNote::Timer, "disk full"), "It's opening, but Moth couldn't start the timer.");
+        assert_eq!(opening_note(Lang::English, OpeningNote::Unblock, "disk full"), "It's opening, but Moth couldn't start recording it.");
+        for what in [OpeningNote::Timer, OpeningNote::Unblock] {
+            let german = opening_note(Lang::German, what, "disk full");
+            assert!(!german.contains("disk full") && !german.contains("Moth couldn't"), "{german}");
+        }
+        assert_eq!(crate::launcher::already_running_text(Lang::English, "Celeste"), "Celeste is already running.");
+        let german = crate::launcher::already_running_text(Lang::German, "Celeste");
+        assert!(german.contains("Celeste") && german != "Celeste is already running.", "{german}");
     }
 
     #[test]

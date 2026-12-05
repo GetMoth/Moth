@@ -1655,7 +1655,6 @@
   "last pass {} failed: {}": "siste kjøring {} mislyktes: {}",
   "last pass {}: {}": "siste kjøring {}: {}",
   "last week {}": "forrige uke {}",
-  "local": "local",
   "lock-key": "lock-key",
   "locked: {}": "låst: {}",
   "long games finished": "lange spill fullført",
@@ -3631,8 +3630,6 @@
   "stopped early": "stoppet tidlig",
   "stores are tested only when you press {}": "butikker testes bare når du trykker «{}»",
   "the database didn't answer": "databasen svarte ikke",
-  "this PC": "denne PC-en",
-  "your stores": "butikkene dine",
   "{2} refreshed: {1} game": "{2} hentet på nytt: {1} spill",
   "{2} refreshed: {1} games|one": "{2} hentet på nytt: {1} spill",
   "{2} refreshed: {1} games|other": "{2} hentet på nytt: {1} spill",
@@ -3674,5 +3671,13 @@
   "Moth won't start {}: it isn't a game's own program.": "Moth starter ikke {}: det er ikke spillets eget program.",
   "The game's folder is no longer there.": "Spillmappen finnes ikke lenger.",
   "{} is no longer inside the game's folder.": "{} ligger ikke lenger i spillmappen.",
-  "{}. {} {}": "{}. {} {}"
+  "{}. {} {}": "{}. {} {}",
+  "This PC refreshed: {} game": "Denne PC-en hentet på nytt: {} spill",
+  "This PC refreshed: {} games|one": "Denne PC-en hentet på nytt: {} spill",
+  "This PC refreshed: {} games|other": "Denne PC-en hentet på nytt: {} spill",
+  "{} is already running.": "{} kjører allerede.",
+  "It's opening, but Moth couldn't start the timer.": "Det åpnes, men Moth klarte ikke å starte tidtakeren.",
+  "It's opening, but Moth couldn't start recording it.": "Det åpnes, men Moth klarte ikke å begynne å registrere det.",
+  "Play starts {} now.": "Spill-knappen starter nå {}.",
+  "Play starts it the way Moth found it.": "Spill-knappen starter det slik Moth fant det."
 }

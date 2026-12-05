@@ -1831,7 +1831,6 @@
   "kind {}": "Art {}",
   "last pass {} failed: {}": "letzter Durchlauf {} fehlgeschlagen: {}",
   "last pass {}: {}": "letzter Durchlauf {}: {}",
-  "local": "lokal",
   "lock-key": "lock-key",
   "locked: {}": "gesperrt: {}",
   "lutris": "lutris",
@@ -3635,8 +3634,6 @@
   "stopped early": "vorzeitig angehalten",
   "stores are tested only when you press {}": "Stores werden nur getestet, wenn du „{}“ drückst",
   "the database didn't answer": "die Datenbank hat nicht geantwortet",
-  "this PC": "dieser PC",
-  "your stores": "deine Stores",
   "{2} refreshed: {1} game": "{2} aktualisiert: {1} Spiel",
   "{2} refreshed: {1} games|one": "{2} aktualisiert: {1} Spiel",
   "{2} refreshed: {1} games|other": "{2} aktualisiert: {1} Spiele",
@@ -3678,5 +3675,13 @@
   "Moth won't start {}: it isn't a game's own program.": "Moth startet {} nicht: Es ist nicht das eigene Programm des Spiels.",
   "The game's folder is no longer there.": "Der Ordner des Spiels ist nicht mehr da.",
   "{} is no longer inside the game's folder.": "{} liegt nicht mehr im Ordner des Spiels.",
-  "{}. {} {}": "{}. {} {}"
+  "{}. {} {}": "{}. {} {}",
+  "This PC refreshed: {} game": "Dieser PC aktualisiert: {} Spiel",
+  "This PC refreshed: {} games|one": "Dieser PC aktualisiert: {} Spiel",
+  "This PC refreshed: {} games|other": "Dieser PC aktualisiert: {} Spiele",
+  "{} is already running.": "{} läuft bereits.",
+  "It's opening, but Moth couldn't start the timer.": "Es wird geöffnet, aber Moth konnte den Timer nicht starten.",
+  "It's opening, but Moth couldn't start recording it.": "Es wird geöffnet, aber Moth konnte die Aufzeichnung nicht starten.",
+  "Play starts {} now.": "Spielen startet jetzt {}.",
+  "Play starts it the way Moth found it.": "Spielen startet es so, wie Moth es vorgefunden hat."
 }

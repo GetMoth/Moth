@@ -990,7 +990,6 @@
   "kind {}": "種類 {}",
   "last pass {} failed: {}": "前回の実行 {} は失敗：{}",
   "last pass {}: {}": "前回の実行 {}：{}",
-  "local": "ローカル",
   "lock-key": "lock-key",
   "locked: {}": "ロック中：{}",
   "lutris": "lutris",
@@ -2452,8 +2451,6 @@
   "stopped early": "途中で停止",
   "stores are tested only when you press {}": "ストアは「{}」を押したときだけテストされます",
   "the database didn't answer": "データベースが応答しませんでした",
-  "this PC": "この PC",
-  "your stores": "お使いのストア",
   "{2} refreshed: {1} game": "{2} を再読み込みしました：{1} 本",
   "{2} refreshed: {1} games|other": "{2} を再読み込みしました：{1} 本",
   "{} Moth keeps trying; restart it now if you're about to play.": "{} Moth は再試行を続けます。これからプレイする場合は、今すぐ再起動してください。",
@@ -2487,5 +2484,12 @@
   "Moth won't start {}: it isn't a game's own program.": "Moth は {} を起動しません。ゲーム自身のプログラムではありません。",
   "The game's folder is no longer there.": "ゲームのフォルダーがもうありません。",
   "{} is no longer inside the game's folder.": "{} はもうゲームのフォルダー内にありません。",
-  "{}. {} {}": "{}。{}{}"
+  "{}. {} {}": "{}。{}{}",
+  "This PC refreshed: {} game": "この PC を再読み込みしました：{} 本",
+  "This PC refreshed: {} games|other": "この PC を再読み込みしました：{} 本",
+  "{} is already running.": "{} はすでに実行中です。",
+  "It's opening, but Moth couldn't start the timer.": "起動中ですが、Moth はタイマーを開始できませんでした。",
+  "It's opening, but Moth couldn't start recording it.": "起動中ですが、Moth は記録を開始できませんでした。",
+  "Play starts {} now.": "「プレイ」で {} を起動するようになりました。",
+  "Play starts it the way Moth found it.": "「プレイ」は Moth が見つけたときの方法で起動します。"
 }

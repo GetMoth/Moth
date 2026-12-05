@@ -1573,7 +1573,6 @@
   "last pass {} failed: {}": "az utolsó futás {} sikertelen: {}",
   "last pass {}: {}": "az utolsó futás {1}: {2}",
   "last week {}": "múlt hét {}",
-  "local": "local",
   "lock-key": "lock-key",
   "locked: {}": "zárolva: {}",
   "long games finished": "befejezett hosszú játékok",
@@ -3631,8 +3630,6 @@
   "stopped early": "korán leállt",
   "stores are tested only when you press {}": "az áruházakat csak a(z) „{}” gomb teszteli",
   "the database didn't answer": "az adatbázis nem válaszolt",
-  "this PC": "ez a PC",
-  "your stores": "az áruházaid",
   "{2} refreshed: {1} game": "{2} újratöltve: {1} játék",
   "{2} refreshed: {1} games|one": "{2} újratöltve: {1} játék",
   "{2} refreshed: {1} games|other": "{2} újratöltve: {1} játék",
@@ -3674,5 +3671,13 @@
   "Moth won't start {}: it isn't a game's own program.": "A Moth nem indítja el ezt: {}. Ez nem a játék saját programja.",
   "The game's folder is no longer there.": "A játék mappája már nincs meg.",
   "{} is no longer inside the game's folder.": "{} már nincs a játék mappájában.",
-  "{}. {} {}": "{}. {} {}"
+  "{}. {} {}": "{}. {} {}",
+  "This PC refreshed: {} game": "Ez a PC újratöltve: {} játék",
+  "This PC refreshed: {} games|one": "Ez a PC újratöltve: {} játék",
+  "This PC refreshed: {} games|other": "Ez a PC újratöltve: {} játék",
+  "{} is already running.": "{} már fut.",
+  "It's opening, but Moth couldn't start the timer.": "Megnyílik, de a Moth nem tudta elindítani az időzítőt.",
+  "It's opening, but Moth couldn't start recording it.": "Megnyílik, de a Moth nem tudta elkezdeni a rögzítését.",
+  "Play starts {} now.": "A Játék gomb mostantól ezt indítja: {}.",
+  "Play starts it the way Moth found it.": "A Játék gomb úgy indítja, ahogy a Moth megtalálta."
 }

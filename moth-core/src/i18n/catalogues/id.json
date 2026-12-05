@@ -1833,7 +1833,6 @@
   "kind {}": "jenis {}",
   "last pass {} failed: {}": "proses terakhir {} gagal: {}",
   "last pass {}: {}": "proses terakhir {}: {}",
-  "local": "local",
   "lock-key": "lock-key",
   "locked: {}": "terkunci: {}",
   "lutris": "lutris",
@@ -3557,8 +3556,6 @@
   "stopped early": "berhenti lebih awal",
   "stores are tested only when you press {}": "toko hanya diuji saat kamu menekan \"{}\"",
   "the database didn't answer": "database tidak menjawab",
-  "this PC": "PC ini",
-  "your stores": "tokomu",
   "{2} refreshed: {1} game": "{2} disegarkan: {1} game",
   "{2} refreshed: {1} games|other": "{2} disegarkan: {1} game",
   "{} Moth keeps trying; restart it now if you're about to play.": "{} Moth terus mencoba; mulai ulang sekarang jika kamu mau bermain.",
@@ -3592,5 +3589,12 @@
   "Moth won't start {}: it isn't a game's own program.": "Moth tidak akan menjalankan {}: ini bukan program milik game.",
   "The game's folder is no longer there.": "Folder game sudah tidak ada.",
   "{} is no longer inside the game's folder.": "{} sudah tidak ada di dalam folder game.",
-  "{}. {} {}": "{}. {} {}"
+  "{}. {} {}": "{}. {} {}",
+  "This PC refreshed: {} game": "PC ini disegarkan: {} game",
+  "This PC refreshed: {} games|other": "PC ini disegarkan: {} game",
+  "{} is already running.": "{} sudah berjalan.",
+  "It's opening, but Moth couldn't start the timer.": "Sedang dibuka, tapi Moth tidak bisa memulai timer.",
+  "It's opening, but Moth couldn't start recording it.": "Sedang dibuka, tapi Moth tidak bisa mulai mencatatnya.",
+  "Play starts {} now.": "Main sekarang menjalankan {}.",
+  "Play starts it the way Moth found it.": "Main menjalankannya seperti saat Moth menemukannya."
 }

@@ -68,8 +68,8 @@ pub(super) fn command_for(req: &StartRequest, resolved: &Path) -> Command {
 }
 
 pub fn start(app: Option<tauri::AppHandle>, db_path: PathBuf, data_dir: &Path, req: StartRequest) -> Result<(), String> {
-    let Some(_claim) = StartClaim::take(req.appid) else { return Err(already_running_text(req.name)) };
     let lang = app.as_ref().map(crate::steam_login_window::app_lang).unwrap_or_default();
+    let Some(_claim) = StartClaim::take(req.appid) else { return Err(already_running_text(lang, req.name)) };
     let resolved = checked_program(lang, req.program, req.folder)?;
     let file = req.program.file_name().to_string();
     let log_file = log_path(data_dir, req.appid);

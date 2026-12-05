@@ -1831,7 +1831,6 @@
   "kind {}": "liik {}",
   "last pass {} failed: {}": "viimane läbikäik {} ebaõnnestus: {}",
   "last pass {}: {}": "viimane läbikäik {}: {}",
-  "local": "kohalik",
   "lock-key": "lock-key",
   "locked: {}": "lukus: {}",
   "lutris": "lutris",
@@ -3627,8 +3626,6 @@
   "stopped early": "peatus enne lõppu",
   "stores are tested only when you press {}": "poode testitakse ainult siis, kui vajutad „{}”",
   "the database didn't answer": "andmebaas ei vastanud",
-  "this PC": "see arvuti",
-  "your stores": "sinu poed",
   "{2} refreshed: {1} game": "{2} värskendatud: {1} mäng",
   "{2} refreshed: {1} games|one": "{2} värskendatud: {1} mäng",
   "{2} refreshed: {1} games|other": "{2} värskendatud: {1} mängu",
@@ -3670,5 +3667,13 @@
   "Moth won't start {}: it isn't a game's own program.": "Moth ei käivita faili {}: see pole mängu enda programm.",
   "The game's folder is no longer there.": "Mängu kausta pole enam.",
   "{} is no longer inside the game's folder.": "{} pole enam mängu kaustas.",
-  "{}. {} {}": "{}. {} {}"
+  "{}. {} {}": "{}. {} {}",
+  "This PC refreshed: {} game": "See arvuti värskendatud: {} mäng",
+  "This PC refreshed: {} games|one": "See arvuti värskendatud: {} mäng",
+  "This PC refreshed: {} games|other": "See arvuti värskendatud: {} mängu",
+  "{} is already running.": "{} juba töötab.",
+  "It's opening, but Moth couldn't start the timer.": "See avaneb, aga Moth ei saanud taimerit käivitada.",
+  "It's opening, but Moth couldn't start recording it.": "See avaneb, aga Moth ei saanud selle salvestamist alustada.",
+  "Play starts {} now.": "Nupp „Mängi” käivitab nüüd faili {}.",
+  "Play starts it the way Moth found it.": "Nupp „Mängi” käivitab selle nii, nagu Moth selle leidis."
 }

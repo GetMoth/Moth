@@ -1700,7 +1700,6 @@
   "last pass {} failed: {}": "останній прохід {} не вдався: {}",
   "last pass {}: {}": "останній прохід {}: {}",
   "last week {}": "минулого тижня {}",
-  "local": "local",
   "lock-key": "lock-key",
   "locked: {}": "заблоковано: {}",
   "long games finished": "пройдені довгі ігри",
@@ -3987,8 +3986,6 @@
   "stopped early": "зупинено достроково",
   "stores are tested only when you press {}": "магазини тестуються, лише коли натискаєш «{}»",
   "the database didn't answer": "база даних не відповіла",
-  "this PC": "цей ПК",
-  "your stores": "твої магазини",
   "{2} refreshed: {1} game": "{2} — поновлено: {1} гра",
   "{2} refreshed: {1} games|one": "{2} — поновлено: {1} гра",
   "{2} refreshed: {1} games|few": "{2} — поновлено: {1} гри",
@@ -4046,5 +4043,15 @@
   "Moth won't start {}: it isn't a game's own program.": "Moth не запустить {}: це не програма самої гри.",
   "The game's folder is no longer there.": "Папки гри більше немає.",
   "{} is no longer inside the game's folder.": "Файлу {} більше немає в папці гри.",
-  "{}. {} {}": "{}. {} {}"
+  "{}. {} {}": "{}. {} {}",
+  "This PC refreshed: {} game": "Цей ПК — поновлено: {} гра",
+  "This PC refreshed: {} games|one": "Цей ПК — поновлено: {} гра",
+  "This PC refreshed: {} games|few": "Цей ПК — поновлено: {} гри",
+  "This PC refreshed: {} games|many": "Цей ПК — поновлено: {} ігор",
+  "This PC refreshed: {} games|other": "Цей ПК — поновлено: {} ігор",
+  "{} is already running.": "Гра {} вже запущена.",
+  "It's opening, but Moth couldn't start the timer.": "Гра відкривається, але Moth не зміг запустити таймер.",
+  "It's opening, but Moth couldn't start recording it.": "Гра відкривається, але Moth не зміг почати її запис.",
+  "Play starts {} now.": "Тепер «Грати» запускає файл {}.",
+  "Play starts it the way Moth found it.": "«Грати» запускає гру так, як її знайшов Moth."
 }

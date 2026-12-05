@@ -138,12 +138,18 @@ fn notes(lang: Lang, c: &SyncCounts) -> Vec<String> {
     out
 }
 
+fn store_title(id: &str) -> Option<&'static str> {
+    Store::ALL.iter().find(|s| s.id() == id).map(|s| s.name())
+}
+
 fn headline(lang: Lang, store: &str, c: &SyncCounts) -> String {
     let games = i64::from(c.games);
-    let head = if store == "all" {
-        tr_plural(lang, games, "Refreshed: {} game", "Refreshed: {} games")
+    let head = if store == Store::Local.id() {
+        tr_plural(lang, games, "This PC refreshed: {} game", "This PC refreshed: {} games")
+    } else if let Some(title) = store_title(store) {
+        tr_plural_with(lang, games, "{2} refreshed: {1} game", "{2} refreshed: {1} games", &[&tr(lang, title)])
     } else {
-        tr_plural_with(lang, games, "{2} refreshed: {1} game", "{2} refreshed: {1} games", &[&tr(lang, store_name(store))])
+        tr_plural(lang, games, "Refreshed: {} game", "Refreshed: {} games")
     };
     if c.games_added > 0 { tr_with(lang, "{}, {} new", &[&head, &c.games_added.to_string()]) } else { head }
 }
@@ -243,6 +249,10 @@ mod tests {
         assert_eq!(f.toast, "GOG refreshed: 1 game · 1 failed");
         let all = summary(Lang::English, SyncOutcome::Done, "all", SyncCounts { games: 2, ..Default::default() }, vec![]);
         assert_eq!(all.toast, "Refreshed: 2 games");
+        let pc = summary(Lang::English, SyncOutcome::Done, "local", SyncCounts { games: 1, ..Default::default() }, vec![]);
+        assert_eq!(pc.toast, "This PC refreshed: 1 game");
+        let german = summary(Lang::German, SyncOutcome::Done, "local", SyncCounts { games: 3, ..Default::default() }, vec![]);
+        assert!(german.toast.starts_with(char::is_uppercase) && german.toast.contains('3'), "{}", german.toast);
     }
 
     #[test]

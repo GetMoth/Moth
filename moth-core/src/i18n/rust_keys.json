@@ -197,7 +197,7 @@
  {
   "key": "A refresh is already running.",
   "placeholders": 0,
-  "where": "moth-core/src/sync.rs:158"
+  "where": "moth-core/src/sync.rs:164"
  },
  {
   "key": "A restored session that differs from the one here",
@@ -2445,7 +2445,7 @@
  {
   "key": "It started, but Moth couldn't record it: {}",
   "placeholders": 1,
-  "where": "src-tauri/src/commands/play.rs:339"
+  "where": "src-tauri/src/commands/play.rs:355"
  },
  {
   "key": "It syncs the next time it's on",
@@ -2461,6 +2461,16 @@
   "key": "It's off or on another network.",
   "placeholders": 0,
   "where": "moth-core/src/error_catalog.rs:186"
+ },
+ {
+  "key": "It's opening, but Moth couldn't start recording it.",
+  "placeholders": 0,
+  "where": "src-tauri/src/commands/play.rs:350"
+ },
+ {
+  "key": "It's opening, but Moth couldn't start the timer.",
+  "placeholders": 0,
+  "where": "src-tauri/src/commands/play.rs:349"
  },
  {
   "key": "Its first sale since it came out",
@@ -3420,7 +3430,7 @@
  {
   "key": "Moth won't start {}: it isn't a game's own program.",
   "placeholders": 1,
-  "where": "src-tauri/src/launcher/facts.rs:116"
+  "where": "src-tauri/src/launcher/facts.rs:140"
  },
  {
   "key": "Moth {}",
@@ -4345,6 +4355,16 @@
   "where": "moth-core/src/settings_view/data.rs:206"
  },
  {
+  "key": "Play starts it the way Moth found it.",
+  "placeholders": 0,
+  "where": "src-tauri/src/launch_setup.rs:224"
+ },
+ {
+  "key": "Play starts {} now.",
+  "placeholders": 1,
+  "where": "src-tauri/src/launch_setup.rs:200"
+ },
+ {
   "key": "Play time \"{}\" not understood; the game was kept without hours.",
   "placeholders": 1,
   "where": "moth-core/src/library_import/infinite_backlog.rs:74"
@@ -4642,7 +4662,7 @@
  {
   "key": "Refresh stopped. What was fetched is kept, and the next refresh picks up from there.",
   "placeholders": 0,
-  "where": "moth-core/src/sync.rs:159"
+  "where": "moth-core/src/sync.rs:165"
  },
  {
   "key": "Refresh stores automatically",
@@ -4663,12 +4683,12 @@
   "key": "Refreshed: {} game",
   "plural_of": "Refreshed: {} games|other",
   "placeholders": 1,
-  "where": "moth-core/src/sync.rs:144"
+  "where": "moth-core/src/sync.rs:152"
  },
  {
   "key": "Refreshed: {} games|other",
   "placeholders": 1,
-  "where": "moth-core/src/sync.rs:144"
+  "where": "moth-core/src/sync.rs:152"
  },
  {
   "key": "Refreshing",
@@ -6008,7 +6028,7 @@
  {
   "key": "The game's folder is no longer there.",
   "placeholders": 0,
-  "where": "src-tauri/src/launcher/facts.rs:118"
+  "where": "src-tauri/src/launcher/facts.rs:142"
  },
  {
   "key": "The games Moth can see are already in your Library.",
@@ -6220,6 +6240,17 @@
   "key": "This Microsoft account has no Xbox profile yet. Sign in once on xbox.com to make one, then try again.",
   "placeholders": 0,
   "where": "moth-core/src/xbox_live.rs:148"
+ },
+ {
+  "key": "This PC refreshed: {} game",
+  "plural_of": "This PC refreshed: {} games|other",
+  "placeholders": 1,
+  "where": "moth-core/src/sync.rs:148"
+ },
+ {
+  "key": "This PC refreshed: {} games|other",
+  "placeholders": 1,
+  "where": "moth-core/src/sync.rs:148"
  },
  {
   "key": "This bottle's bottle.yml could not be read ({}).",
@@ -7575,11 +7606,6 @@
   "where": "moth-core/src/self_check.rs:285"
  },
  {
-  "key": "local",
-  "placeholders": 0,
-  "where": "moth-core/src/sync.rs:146"
- },
- {
   "key": "locked: {}",
   "placeholders": 1,
   "where": "moth-core/src/self_check.rs:243"
@@ -7784,12 +7810,12 @@
   "key": "rarity for {} game",
   "plural_of": "rarity for {} games|other",
   "placeholders": 1,
-  "where": "moth-core/src/sync.rs:152"
+  "where": "moth-core/src/sync.rs:158"
  },
  {
   "key": "rarity for {} games|other",
   "placeholders": 1,
-  "where": "moth-core/src/sync.rs:152"
+  "where": "moth-core/src/sync.rs:158"
  },
  {
   "key": "reachable and writable",
@@ -8013,11 +8039,6 @@
   "where": "moth-core/src/self_check.rs:207"
  },
  {
-  "key": "this PC",
-  "placeholders": 0,
-  "where": "moth-core/src/sync.rs:146"
- },
- {
   "key": "this device",
   "placeholders": 0,
   "where": "moth-core/src/pairing/view.rs:179"
@@ -8103,11 +8124,6 @@
   "where": "moth-core/src/i18n/helpers.rs:41"
  },
  {
-  "key": "your stores",
-  "placeholders": 0,
-  "where": "moth-core/src/sync.rs:146"
- },
- {
   "key": "your.handle",
   "placeholders": 0,
   "where": "moth-core/src/settings_view/profile.rs:108"
@@ -8185,12 +8201,12 @@
   "key": "{2} refreshed: {1} game",
   "plural_of": "{2} refreshed: {1} games|other",
   "placeholders": 0,
-  "where": "moth-core/src/sync.rs:146"
+  "where": "moth-core/src/sync.rs:150"
  },
  {
   "key": "{2} refreshed: {1} games|other",
   "placeholders": 0,
-  "where": "moth-core/src/sync.rs:146"
+  "where": "moth-core/src/sync.rs:150"
  },
  {
   "key": "{2} topped all {1} month",
@@ -8834,6 +8850,11 @@
   "where": "moth-core/src/unofficial.rs:462"
  },
  {
+  "key": "{} is already running.",
+  "placeholders": 1,
+  "where": "src-tauri/src/launcher/state.rs:68"
+ },
+ {
   "key": "{} is back in the Library.",
   "placeholders": 1,
   "where": "moth-core/src/toasts.rs:138"
@@ -8886,7 +8907,7 @@
  {
   "key": "{} is no longer inside the game's folder.",
   "placeholders": 1,
-  "where": "src-tauri/src/launcher/facts.rs:120"
+  "where": "src-tauri/src/launcher/facts.rs:144"
  },
  {
   "key": "{} is no longer pinned to a slot.",
@@ -9354,7 +9375,7 @@
  {
   "key": "{} · {} failed",
   "placeholders": 2,
-  "where": "moth-core/src/sync.rs:161"
+  "where": "moth-core/src/sync.rs:167"
  },
  {
   "key": "{} · {} on {}",
@@ -9409,7 +9430,7 @@
  {
   "key": "{}, {} new",
   "placeholders": 2,
-  "where": "moth-core/src/sync.rs:148"
+  "where": "moth-core/src/sync.rs:154"
  },
  {
   "key": "{}, {}% of the way",

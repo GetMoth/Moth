@@ -1629,7 +1629,6 @@
   "last pass {} failed: {}": "viimeinen kierros {} epäonnistui: {}",
   "last pass {}: {}": "viimeinen kierros {}: {}",
   "last week {}": "viime viikolla {}",
-  "local": "local",
   "lock-key": "lock-key",
   "locked: {}": "lukittu: {}",
   "long games finished": "pitkää peliä läpäisty",
@@ -3628,8 +3627,6 @@
   "stopped early": "pysähtyi kesken",
   "stores are tested only when you press {}": "kaupat testataan vain, kun painat ”{}”",
   "the database didn't answer": "tietokanta ei vastannut",
-  "this PC": "tämä PC",
-  "your stores": "kauppasi",
   "{2} refreshed: {1} game": "{2} haettu uudelleen: {1} peli",
   "{2} refreshed: {1} games|one": "{2} haettu uudelleen: {1} peli",
   "{2} refreshed: {1} games|other": "{2} haettu uudelleen: {1} peliä",
@@ -3671,5 +3668,13 @@
   "Moth won't start {}: it isn't a game's own program.": "Moth ei käynnistä tiedostoa {}: se ei ole pelin oma ohjelma.",
   "The game's folder is no longer there.": "Pelin kansiota ei enää ole.",
   "{} is no longer inside the game's folder.": "{} ei ole enää pelin kansiossa.",
-  "{}. {} {}": "{}. {} {}"
+  "{}. {} {}": "{}. {} {}",
+  "This PC refreshed: {} game": "Tämä PC haettu uudelleen: {} peli",
+  "This PC refreshed: {} games|one": "Tämä PC haettu uudelleen: {} peli",
+  "This PC refreshed: {} games|other": "Tämä PC haettu uudelleen: {} peliä",
+  "{} is already running.": "{} on jo käynnissä.",
+  "It's opening, but Moth couldn't start the timer.": "Se avautuu, mutta Moth ei voinut käynnistää ajastinta.",
+  "It's opening, but Moth couldn't start recording it.": "Se avautuu, mutta Moth ei voinut aloittaa sen tallentamista.",
+  "Play starts {} now.": "Pelaa käynnistää nyt tiedoston {}.",
+  "Play starts it the way Moth found it.": "Pelaa käynnistää sen niin kuin Moth sen löysi."
 }

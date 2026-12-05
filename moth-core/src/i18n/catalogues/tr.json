@@ -1655,7 +1655,6 @@
   "last pass {} failed: {}": "son geçiş {1} başarısız: {2}",
   "last pass {}: {}": "son geçiş {1}: {2}",
   "last week {}": "geçen hafta {}",
-  "local": "local",
   "lock-key": "lock-key",
   "locked: {}": "kilitli: {}",
   "long games finished": "uzun oyun bitirildi",
@@ -3565,8 +3564,6 @@
   "stopped early": "erken durdu",
   "stores are tested only when you press {}": "mağazalar yalnızca \"{}\" düğmesine bastığında test edilir",
   "the database didn't answer": "veritabanı yanıt vermedi",
-  "this PC": "bu bilgisayar",
-  "your stores": "mağazaların",
   "{2} refreshed: {1} game": "{2} yenilendi: {1} oyun",
   "{2} refreshed: {1} games|one": "{2} yenilendi: {1} oyun",
   "{2} refreshed: {1} games|other": "{2} yenilendi: {1} oyun",
@@ -3608,5 +3605,13 @@
   "Moth won't start {}: it isn't a game's own program.": "Moth {} dosyasını başlatmaz: bu, oyunun kendi programı değil.",
   "The game's folder is no longer there.": "Oyunun klasörü artık yok.",
   "{} is no longer inside the game's folder.": "{} artık oyunun klasöründe değil.",
-  "{}. {} {}": "{}. {} {}"
+  "{}. {} {}": "{}. {} {}",
+  "This PC refreshed: {} game": "Bu bilgisayar yenilendi: {} oyun",
+  "This PC refreshed: {} games|one": "Bu bilgisayar yenilendi: {} oyun",
+  "This PC refreshed: {} games|other": "Bu bilgisayar yenilendi: {} oyun",
+  "{} is already running.": "{} zaten çalışıyor.",
+  "It's opening, but Moth couldn't start the timer.": "Açılıyor ama Moth zamanlayıcıyı başlatamadı.",
+  "It's opening, but Moth couldn't start recording it.": "Açılıyor ama Moth kaydetmeye başlayamadı.",
+  "Play starts {} now.": "Oyna artık {} dosyasını başlatır.",
+  "Play starts it the way Moth found it.": "Oyna onu Moth'un bulduğu şekilde başlatır."
 }
