@@ -953,6 +953,7 @@
   "Refresh all stores": "Osveži sve prodavnice",
   "Refresh {}": "Osveži {}",
   "Refreshing": "Osvežavanje",
+  "Refreshing…": "Osvežavanje…",
   "Refreshing paused": "Osvežavanje pauzirano",
   "Refreshing · {} of {} games": "Osvežavanje igara · {} od {}",
   "Release alerts": "Upozorenja o izlasku",
@@ -2252,7 +2253,7 @@
   "In Moth on your PC, open Settings → Devices → Pair a device.": "U Moth-u na računaru otvori Podešavanja → Uređaji → Upari uređaj.",
   "It syncs the next time it's on": "Sinhronizuje se sledeći put kad bude uključen",
   "It records any game that starts on this computer.": "Beleži svaku igru koja se pokrene na ovom računaru.",
-  "It started, but Moth couldn't record it: {}": "Pokrenuta je, ali Moth nije mogao da je zabeleži: {}",
+  "It started, but Moth couldn't record it.": "Pokrenuta je, ali Moth nije mogao da je zabeleži.",
   "One game, from {}.": "Samo jedna igra, iz {}.",
   "Loading lengths from HowLongToBeat": "Učitavanje dužina sa HowLongToBeat",
   "Library and play time": "Biblioteka i vreme igranja",
@@ -3327,5 +3328,13 @@
   "It's opening, but Moth couldn't start the timer.": "Igra se otvara, ali Moth nije mogao da pokrene tajmer.",
   "It's opening, but Moth couldn't start recording it.": "Igra se otvara, ali Moth nije mogao da počne da je beleži.",
   "Play starts {} now.": "„Igraj“ sada pokreće datoteku {}.",
-  "Play starts it the way Moth found it.": "„Igraj“ je pokreće onako kako ju je Moth pronašao."
+  "Play starts it the way Moth found it.": "„Igraj“ je pokreće onako kako ju je Moth pronašao.",
+  "Another launcher starts this game, so there is nothing to choose.": "Ovu igru pokreće drugi pokretač, pa nema šta da se bira.",
+  "Moth doesn't know where this game is installed.": "Moth ne zna gde je ova igra instalirana.",
+  "Reading this PC": "Čitamo ovaj PC",
+  "Reading your stores": "Čitamo tvoje prodavnice",
+  "Reading {}": "Čitamo {}",
+  "Achievements {} of {}": "Dostignuća {} od {}",
+  "Rarity {} of {}": "Retkost {} od {}",
+  "Art {} of {}": "Slike {} od {}"
 }

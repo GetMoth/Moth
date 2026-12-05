@@ -960,6 +960,7 @@
   "Refresh all stores": "Segarkan semua toko",
   "Refresh {}": "Segarkan {}",
   "Refreshing": "Menyegarkan",
+  "Refreshing…": "Menyegarkan…",
   "Refreshing paused": "Penyegaran dijeda",
   "Refreshing · {} of {} games": "Menyegarkan · {} dari {} game",
   "Release alerts": "Peringatan rilis",
@@ -2069,7 +2070,7 @@
   "In Moth on your PC, open Settings → Devices → Pair a device.": "Di Moth pada PC-mu, buka Pengaturan → Perangkat → Pasangkan perangkat.",
   "It syncs the next time it's on": "Disinkronkan saat perangkat itu menyala lagi",
   "It records any game that starts on this computer.": "Mencatat game apa pun yang dimulai di komputer ini.",
-  "It started, but Moth couldn't record it: {}": "Sudah mulai, tapi Moth tidak bisa mencatatnya: {}",
+  "It started, but Moth couldn't record it.": "Sudah mulai, tapi Moth tidak bisa mencatatnya.",
   "One game, from {}.": "Satu game, dari {}.",
   "Loading lengths from HowLongToBeat": "Memuat durasi dari HowLongToBeat",
   "Library and play time": "Pustaka dan waktu main",
@@ -2897,5 +2898,13 @@
   "It's opening, but Moth couldn't start the timer.": "Sedang dibuka, tapi Moth tidak bisa memulai timer.",
   "It's opening, but Moth couldn't start recording it.": "Sedang dibuka, tapi Moth tidak bisa mulai mencatatnya.",
   "Play starts {} now.": "Main sekarang menjalankan {}.",
-  "Play starts it the way Moth found it.": "Main menjalankannya seperti saat Moth menemukannya."
+  "Play starts it the way Moth found it.": "Main menjalankannya seperti saat Moth menemukannya.",
+  "Another launcher starts this game, so there is nothing to choose.": "Launcher lain menjalankan game ini, jadi tidak ada yang perlu dipilih.",
+  "Moth doesn't know where this game is installed.": "Moth tidak tahu di mana game ini terpasang.",
+  "Reading this PC": "Membaca PC ini",
+  "Reading your stores": "Membaca tokomu",
+  "Reading {}": "Membaca {}",
+  "Achievements {} of {}": "Pencapaian {} dari {}",
+  "Rarity {} of {}": "Kelangkaan {} dari {}",
+  "Art {} of {}": "Gambar {} dari {}"
 }

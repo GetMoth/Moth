@@ -151,15 +151,18 @@ pub struct LaunchSetupChange {
     pub undo: String,
 }
 
-/// The game's folder, when "How it starts" applies to it.
-fn editable_folder(conn: &Connection, appid: &str) -> Result<String, String> {
+/// The game's folder, when "How it starts" applies to it. The two refusals are written in the reader's
+/// language with their code set here.
+fn editable_folder(conn: &Connection, appid: &str) -> IpcResult<String> {
+    use moth_core::ipc_error::{written, ErrorCode};
     let via = repo::installed_via(conn, appid).map_err(|e| e.to_string())?;
     let install = launcher::facts(conn, appid).map_err(|e| e.to_string())?;
     let plan = PlanInput { appid, os: crate::commands::current_os(), installed_via: via.as_ref(), install: &install, config: None, umu: false };
+    let lang = repo::language(conn);
     if !moth_core::launch_plan::direct_possible(&plan) {
-        return Err("Another launcher starts this game, so there is nothing to choose.".into());
+        return Err(written(ErrorCode::Invalid, moth_core::i18n::tr(lang, "Another launcher starts this game, so there is nothing to choose.")).into());
     }
-    install.folder.ok_or_else(|| "Moth doesn't know where this game is installed.".into())
+    install.folder.ok_or_else(|| written(ErrorCode::NotFound, moth_core::i18n::tr(lang, "Moth doesn't know where this game is installed.")).into())
 }
 
 /// Saves the program (one inside the game's folder) and its arguments. Choosing it here is the
@@ -231,12 +234,12 @@ fn current_program(conn: &Connection, appid: &str) -> Result<String, String> {
 
 /// Advanced (Linux, Windows games): environment variables and another Proton. Undoable like any
 /// other change to how a game starts.
-pub fn save_advanced(conn: &Connection, appid: &str, env: &str, proton: Option<String>, found: &[moth_core::proton::ProtonChoice]) -> Result<Option<StoredConfig>, String> {
+pub fn save_advanced(conn: &Connection, appid: &str, env: &str, proton: Option<String>, found: &[moth_core::proton::ProtonChoice]) -> IpcResult<Option<StoredConfig>> {
     editable_folder(conn, appid)?;
     let env = moth_core::proton::parse_env_lines(env)?;
     if let Some(p) = &proton {
         if !found.iter().any(|f| &f.path == p) {
-            return Err("That Proton is no longer on this computer.".into());
+            return Err(String::from("That Proton is no longer on this computer.").into());
         }
     }
     let before = load_stored(conn, appid).map_err(|e| e.to_string())?;
@@ -254,7 +257,7 @@ pub fn save_advanced(conn: &Connection, appid: &str, env: &str, proton: Option<S
 
 #[tauri::command]
 pub async fn set_launch_advanced(app: tauri::AppHandle, appid: String, env: String, proton: Option<String>, confirmed: Option<bool>) -> IpcResult<LaunchSetupChange> {
-    crate::writer::run(&app, "set_launch_advanced", move |app| set_launch_advanced_now(tauri::Manager::state(app), tauri::Manager::state(app), appid, env, proton, confirmed == Some(true))).await
+    crate::writer::run(&app, "set_launch_advanced", move |app| Ok(set_launch_advanced_now(tauri::Manager::state(app), tauri::Manager::state(app), appid, env, proton, confirmed == Some(true)))).await?
 }
 
 #[tauri::command(async)]
@@ -262,10 +265,10 @@ pub fn check_launch_env(env: String) -> IpcResult<Option<String>> {
     Ok(moth_core::proton::env_warning(&moth_core::proton::parse_env_lines(&env)?))
 }
 
-pub fn set_launch_advanced_now(state: State<AppState>, undo: State<UndoStore>, appid: String, env: String, proton: Option<String>, confirmed: bool) -> Result<LaunchSetupChange, String> {
+pub fn set_launch_advanced_now(state: State<AppState>, undo: State<UndoStore>, appid: String, env: String, proton: Option<String>, confirmed: bool) -> IpcResult<LaunchSetupChange> {
     if !confirmed {
         if let Some(warning) = moth_core::proton::env_warning(&moth_core::proton::parse_env_lines(&env)?) {
-            return Err(warning);
+            return Err(warning.into());
         }
     }
     let conn = state.open()?;
@@ -376,7 +379,6 @@ mod tests {
         let err = save(&conn, "local:celeste", &outside.to_string_lossy(), "").unwrap_err();
         assert_eq!(err.message, moth_core::i18n::tr_with(moth_core::i18n::Lang::German, "{} is no longer inside the game's folder.", &["outside"]));
         assert_ne!(err.message, "outside is no longer inside the game's folder.");
-        assert_eq!(err.code, moth_core::ipc_error::classify("outside is no longer inside the game's folder.").code, "the code comes from the English sentence");
         std::fs::remove_dir_all(dir).ok();
         std::fs::remove_dir_all(elsewhere).ok();
     }
@@ -468,7 +470,14 @@ mod tests {
         let conn = crate::db::open(Path::new(":memory:")).unwrap();
         let dir = temp("steam");
         conn.execute("INSERT INTO installed_games (appid, source, path, detected_at, last_seen) VALUES ('1145360', 'steam', ?1, 'd', 'd')", [dir.to_string_lossy()]).unwrap();
-        assert!(editable_folder(&conn, "1145360").unwrap_err().contains("Another launcher"));
+        let err = editable_folder(&conn, "1145360").unwrap_err();
+        assert!(err.message.contains("Another launcher"), "{}", err.message);
+        assert_eq!(err.code, moth_core::ipc_error::ErrorCode::Invalid);
+        repo::set_settings_value(&conn, &repo::current_user(&conn).unwrap(), "language", "de").unwrap();
+        let german = editable_folder(&conn, "1145360").unwrap_err();
+        assert_eq!(german.message, moth_core::i18n::tr(moth_core::i18n::Lang::German, "Another launcher starts this game, so there is nothing to choose."));
+        assert_ne!(german.message, err.message);
+        assert_eq!(german.code, moth_core::ipc_error::ErrorCode::Invalid);
         std::fs::remove_dir_all(dir).ok();
     }
 }

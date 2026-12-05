@@ -165,6 +165,15 @@ mod tests {
     use crate::launcher::test_support::*;
 
     #[test]
+    fn a_refusal_takes_its_code_from_the_english_and_shows_the_translation() {
+        use moth_core::ipc_error::ErrorCode;
+        let ipc = ProgramRefusal { english: "Game.exe not found".into(), text: "Game.exe introuvable".into() }.ipc();
+        assert_eq!((ipc.code, ipc.message.as_str()), (ErrorCode::NotFound, "Game.exe introuvable"));
+        let swapped = ProgramRefusal { english: "Game.exe introuvable".into(), text: "Game.exe not found".into() }.ipc();
+        assert_eq!(swapped.code, ErrorCode::Internal, "the shown text is never read for the code");
+    }
+
+    #[test]
     fn the_program_must_still_be_inside_its_folder_and_not_a_shell() {
         let dir = temp("check");
         let game = dir.join("Game");

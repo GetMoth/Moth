@@ -956,6 +956,7 @@
   "Refresh all stores": "Làm mới tất cả cửa hàng",
   "Refresh {}": "Làm mới {}",
   "Refreshing": "Đang làm mới",
+  "Refreshing…": "Đang làm mới…",
   "Refreshing paused": "Đã tạm dừng làm mới",
   "Refreshing · {} of {} games": "Đang làm mới · {} trên {} game",
   "Release alerts": "Cảnh báo phát hành",
@@ -2092,7 +2093,7 @@
   "In Moth on your PC, open Settings → Devices → Pair a device.": "Trong Moth trên PC của bạn, mở Cài đặt → Thiết bị → Ghép nối một thiết bị.",
   "It syncs the next time it's on": "Nó sẽ đồng bộ vào lần tới khi được bật",
   "It records any game that starts on this computer.": "Nó ghi nhận mọi game bắt đầu chạy trên máy tính này.",
-  "It started, but Moth couldn't record it: {}": "Game đã bắt đầu, nhưng Moth không ghi nhận được: {}",
+  "It started, but Moth couldn't record it.": "Game đã bắt đầu, nhưng Moth không ghi nhận được.",
   "One game, from {}.": "Một game, từ {}.",
   "Loading lengths from HowLongToBeat": "Đang tải độ dài từ HowLongToBeat",
   "Library and play time": "Thư viện và thời gian chơi",
@@ -2897,5 +2898,13 @@
   "It's opening, but Moth couldn't start the timer.": "Game đang mở, nhưng Moth không bật được bộ đếm giờ.",
   "It's opening, but Moth couldn't start recording it.": "Game đang mở, nhưng Moth không bắt đầu ghi nhận được.",
   "Play starts {} now.": "Giờ đây Chơi sẽ chạy {}.",
-  "Play starts it the way Moth found it.": "Chơi sẽ chạy game theo cách Moth đã tìm thấy."
+  "Play starts it the way Moth found it.": "Chơi sẽ chạy game theo cách Moth đã tìm thấy.",
+  "Another launcher starts this game, so there is nothing to choose.": "Một launcher khác khởi động game này, nên không có gì để chọn.",
+  "Moth doesn't know where this game is installed.": "Moth không biết game này được cài ở đâu.",
+  "Reading this PC": "Đang đọc PC này",
+  "Reading your stores": "Đang đọc các cửa hàng của bạn",
+  "Reading {}": "Đang đọc {}",
+  "Achievements {} of {}": "Thành tựu {} / {}",
+  "Rarity {} of {}": "Độ hiếm {} / {}",
+  "Art {} of {}": "Ảnh {} / {}"
 }

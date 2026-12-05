@@ -968,6 +968,7 @@
   "Refresh all stores": "Värskenda kõiki poode",
   "Refresh {}": "Värskenda {}",
   "Refreshing": "Värskendamine",
+  "Refreshing…": "Värskendamine…",
   "Refreshing paused": "Värskendamine peatatud",
   "Refreshing · {} of {} games": "Värskendamine · {} / {} mängu",
   "Release alerts": "Ilmumisteavitused",
@@ -2064,7 +2065,7 @@
   "In Moth on your PC, open Settings → Devices → Pair a device.": "Ava arvutis Mothis Seaded → Seadmed → Seo seade.",
   "It syncs the next time it's on": "See sünkroonitakse järgmine kord, kui see on sisse lülitatud",
   "It records any game that starts on this computer.": "See salvestab iga mängu, mis selles arvutis käivitub.",
-  "It started, but Moth couldn't record it: {}": "See käivitus, aga Moth ei saanud seda salvestada: {}",
+  "It started, but Moth couldn't record it.": "See käivitus, aga Moth ei saanud seda salvestada.",
   "One game, from {}.": "Üks mäng, allikast {}.",
   "Loading lengths from HowLongToBeat": "Pikkuste laadimine HowLongToBeatist",
   "Library and play time": "Kogu ja mänguaeg",
@@ -2980,5 +2981,13 @@
   "It's opening, but Moth couldn't start the timer.": "See avaneb, aga Moth ei saanud taimerit käivitada.",
   "It's opening, but Moth couldn't start recording it.": "See avaneb, aga Moth ei saanud selle salvestamist alustada.",
   "Play starts {} now.": "Nupp „Mängi” käivitab nüüd faili {}.",
-  "Play starts it the way Moth found it.": "Nupp „Mängi” käivitab selle nii, nagu Moth selle leidis."
+  "Play starts it the way Moth found it.": "Nupp „Mängi” käivitab selle nii, nagu Moth selle leidis.",
+  "Another launcher starts this game, so there is nothing to choose.": "Seda mängu käivitab teine käivitaja, nii et pole midagi valida.",
+  "Moth doesn't know where this game is installed.": "Moth ei tea, kuhu see mäng on paigaldatud.",
+  "Reading this PC": "Loen seda arvutit",
+  "Reading your stores": "Loen sinu poode",
+  "Reading {}": "Loen: {}",
+  "Achievements {} of {}": "Saavutused {} / {}",
+  "Rarity {} of {}": "Haruldus {} / {}",
+  "Art {} of {}": "Pildid {} / {}"
 }

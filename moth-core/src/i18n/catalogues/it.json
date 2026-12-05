@@ -927,6 +927,7 @@
   "Refresh all stores": "Ricarica tutti gli store",
   "Refresh {}": "Ricarica {}",
   "Refreshing": "Ricaricamento in corso",
+  "Refreshing…": "Ricaricamento in corso…",
   "Refreshing paused": "Ricaricamento in pausa",
   "Refreshing · {} of {} games": "Ricaricamento · {} di {} giochi",
   "Release alerts": "Avvisi di uscita",
@@ -2063,7 +2064,7 @@
   "In Moth on your PC, open Settings → Devices → Pair a device.": "In Moth sul tuo PC, apri Impostazioni → Dispositivi → Associa un dispositivo.",
   "It syncs the next time it's on": "Si sincronizza alla prossima accensione",
   "It records any game that starts on this computer.": "Registra qualsiasi gioco che si avvia su questo computer.",
-  "It started, but Moth couldn't record it: {}": "È partito, ma Moth non è riuscito a registrarlo: {}",
+  "It started, but Moth couldn't record it.": "È partito, ma Moth non è riuscito a registrarlo.",
   "One game, from {}.": "Un gioco, da {}.",
   "Loading lengths from HowLongToBeat": "Caricamento delle durate da HowLongToBeat",
   "Library and play time": "Libreria e tempo di gioco",
@@ -3048,5 +3049,13 @@
   "It's opening, but Moth couldn't start the timer.": "Si sta aprendo, ma Moth non è riuscito ad avviare il timer.",
   "It's opening, but Moth couldn't start recording it.": "Si sta aprendo, ma Moth non è riuscito a iniziare a registrarlo.",
   "Play starts {} now.": "Ora Gioca avvia {}.",
-  "Play starts it the way Moth found it.": "Gioca lo avvia come Moth l'ha trovato."
+  "Play starts it the way Moth found it.": "Gioca lo avvia come Moth l'ha trovato.",
+  "Another launcher starts this game, so there is nothing to choose.": "Questo gioco lo avvia un altro launcher, quindi non c'è niente da scegliere.",
+  "Moth doesn't know where this game is installed.": "Moth non sa dove è installato questo gioco.",
+  "Reading this PC": "Lettura di questo PC",
+  "Reading your stores": "Lettura dei tuoi store",
+  "Reading {}": "Lettura di {}",
+  "Achievements {} of {}": "Trofei {} su {}",
+  "Rarity {} of {}": "Rarità {} su {}",
+  "Art {} of {}": "Immagini {} su {}"
 }

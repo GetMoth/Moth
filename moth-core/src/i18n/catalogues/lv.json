@@ -1079,6 +1079,7 @@
   "Refresh all stores": "Atsvaidzināt visus veikalus",
   "Refresh {}": "Atsvaidzināt {}",
   "Refreshing": "Atsvaidzina",
+  "Refreshing…": "Atsvaidzina…",
   "Refreshing paused": "Atsvaidzināšana apturēta",
   "Refreshing · {} of {} games": "Atsvaidzina spēles · {} no {}",
   "Release alerts": "Izdošanas paziņojumi",
@@ -2217,7 +2218,7 @@
   "In Moth on your PC, open Settings → Devices → Pair a device.": "Datorā Moth atver Iestatījumi → Ierīces → Savienot ierīci pārī.",
   "It syncs the next time it's on": "Tas sinhronizēsies nākamreiz, kad būs ieslēgts",
   "It records any game that starts on this computer.": "Tas ieraksta jebkuru spēli, kas sākas šajā datorā.",
-  "It started, but Moth couldn't record it: {}": "Tā sākās, bet Moth to nevarēja ierakstīt: {}",
+  "It started, but Moth couldn't record it.": "Tā sākās, bet Moth to nevarēja ierakstīt.",
   "One game, from {}.": "Viena spēle, no {}.",
   "Loading lengths from HowLongToBeat": "Garumu ielāde no HowLongToBeat",
   "Library and play time": "Bibliotēka un spēles laiks",
@@ -3190,5 +3191,13 @@
   "It's opening, but Moth couldn't start the timer.": "Spēle atveras, bet Moth nevarēja palaist taimeri.",
   "It's opening, but Moth couldn't start recording it.": "Spēle atveras, bet Moth nevarēja sākt to ierakstīt.",
   "Play starts {} now.": "„Spēlēt” tagad palaiž failu {}.",
-  "Play starts it the way Moth found it.": "„Spēlēt” to palaiž tā, kā Moth to atrada."
+  "Play starts it the way Moth found it.": "„Spēlēt” to palaiž tā, kā Moth to atrada.",
+  "Another launcher starts this game, so there is nothing to choose.": "Šo spēli palaiž cits palaidējs, tāpēc nav ko izvēlēties.",
+  "Moth doesn't know where this game is installed.": "Moth nezina, kur šī spēle ir instalēta.",
+  "Reading this PC": "Nolasām šo datoru",
+  "Reading your stores": "Nolasām tavus veikalus",
+  "Reading {}": "Nolasām: {}",
+  "Achievements {} of {}": "Sasniegumi {} no {}",
+  "Rarity {} of {}": "Retums {} no {}",
+  "Art {} of {}": "Attēli {} no {}"
 }

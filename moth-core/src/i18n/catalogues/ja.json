@@ -410,6 +410,7 @@
   "Refresh all stores": "すべてのストアを再読み込み",
   "Refresh {}": "{} を再読み込み",
   "Refreshing": "再読み込み中",
+  "Refreshing…": "再読み込み中…",
   "Refreshing paused": "再読み込みを一時停止中",
   "Refreshing · {} of {} games": "再読み込み中 · {} / {} 本",
   "Release alerts": "発売アラート",
@@ -1258,7 +1259,7 @@
   "In Moth on your PC, open Settings → Devices → Pair a device.": "PC の Moth で、設定 → デバイス → デバイスをペアリング を開いてください。",
   "It syncs the next time it's on": "次にオンになったときに同期します",
   "It records any game that starts on this computer.": "このコンピューターで起動したゲームをすべて記録します。",
-  "It started, but Moth couldn't record it: {}": "起動しましたが、Moth は記録できませんでした：{}",
+  "It started, but Moth couldn't record it.": "起動しましたが、Moth は記録できませんでした。",
   "One game, from {}.": "{} からの 1 件のみ。",
   "Loading lengths from HowLongToBeat": "HowLongToBeat から所要時間を取得中",
   "Library and play time": "ライブラリとプレイ時間",
@@ -2089,5 +2090,13 @@
   "It's opening, but Moth couldn't start the timer.": "起動中ですが、Moth はタイマーを開始できませんでした。",
   "It's opening, but Moth couldn't start recording it.": "起動中ですが、Moth は記録を開始できませんでした。",
   "Play starts {} now.": "「プレイ」で {} を起動するようになりました。",
-  "Play starts it the way Moth found it.": "「プレイ」は Moth が見つけたときの方法で起動します。"
+  "Play starts it the way Moth found it.": "「プレイ」は Moth が見つけたときの方法で起動します。",
+  "Another launcher starts this game, so there is nothing to choose.": "このゲームは別のランチャーが起動するため、選ぶものはありません。",
+  "Moth doesn't know where this game is installed.": "このゲームがどこにインストールされているか、Moth にはわかりません。",
+  "Reading this PC": "この PC を読み込み中",
+  "Reading your stores": "ストアを読み込み中",
+  "Reading {}": "{} を読み込み中",
+  "Achievements {} of {}": "実績 {} / {}",
+  "Rarity {} of {}": "レア度 {} / {}",
+  "Art {} of {}": "画像 {} / {}"
 }

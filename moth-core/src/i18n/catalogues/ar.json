@@ -612,6 +612,7 @@
   "Refresh all stores": "تحديث كل المتاجر",
   "Refresh {}": "تحديث {}",
   "Refreshing": "جارٍ التحديث",
+  "Refreshing…": "جارٍ التحديث…",
   "Refreshing paused": "التحديث متوقف مؤقتًا",
   "Refreshing · {} of {} games": "جارٍ التحديث · الألعاب: {} من {}",
   "Release alerts": "تنبيهات الإصدار",
@@ -2062,7 +2063,7 @@
   "Includes {} from before Moth, from your {} play time, counted as {}.": "تشمل {} من قبل Moth، من وقت لعبك {}، محسوبة على أنها {}.",
   "It syncs the next time it's on": "يُزامَن في المرة القادمة التي يعمل فيها",
   "It records any game that starts on this computer.": "يسجّل أي لعبة تبدأ على هذا الحاسوب.",
-  "It started, but Moth couldn't record it: {}": "بدأت، لكن Moth لم يستطع تسجيلها: {}",
+  "It started, but Moth couldn't record it.": "بدأت، لكن Moth لم يستطع تسجيلها.",
   "Planned to start {}, at {} a week.": "مخططة للبدء {}، بمعدل {} في الأسبوع.",
   "Still in your queue, about {} left. Keep it or set it aside.": "ما زالت في الطابور، وبقي حوالي {}. أبقِها أو أجّلها.",
   "Still in your queue. Keep it or set it aside.": "ما زالت في الطابور. أبقِها أو أجّلها.",
@@ -3549,5 +3550,13 @@
   "It's opening, but Moth couldn't start the timer.": "يجري فتحها، لكن Moth لم يستطع تشغيل المؤقت.",
   "It's opening, but Moth couldn't start recording it.": "يجري فتحها، لكن Moth لم يستطع بدء تسجيلها.",
   "Play starts {} now.": "يشغّل «العب» الآن {}.",
-  "Play starts it the way Moth found it.": "يشغّلها «العب» بالطريقة التي وجدها بها Moth."
+  "Play starts it the way Moth found it.": "يشغّلها «العب» بالطريقة التي وجدها بها Moth.",
+  "Another launcher starts this game, so there is nothing to choose.": "مشغّل آخر يشغّل هذه اللعبة، لذا لا يوجد ما تختاره.",
+  "Moth doesn't know where this game is installed.": "لا يعرف Moth أين ثُبّتت هذه اللعبة.",
+  "Reading this PC": "جارٍ قراءة هذا الحاسوب",
+  "Reading your stores": "جارٍ قراءة متاجرك",
+  "Reading {}": "جارٍ قراءة {}",
+  "Achievements {} of {}": "الإنجازات {} من {}",
+  "Rarity {} of {}": "الندرة {} من {}",
+  "Art {} of {}": "الأغلفة {} من {}"
 }

@@ -42,15 +42,15 @@ export function coversFixture(host: Host): { api: Pick<MothApi, "getArtReport" |
 
   const search = (game: string): CoverSearchView => ({
     title: "Choose a cover",
-    body: `Pictures lutris.net has for \u201c${game}\u201d. Searching sent the game's name to lutris.net, and nothing else.`,
-    empty_text: `lutris.net has no cover for \u201c${game}\u201d that Moth can use. Try Change cover to pick a picture from this device.`,
+    body: `Pictures from lutris.net for \u201c${game}\u201d. Only the game's name was sent.`,
+    empty_text: `lutris.net has no cover for \u201c${game}\u201d. Use Change cover to pick a picture.`,
     options: [0, 1, 2].map((index) => ({ index, title: `Result ${index + 1}`, meta: "2024 · cover", url: "", wide: false })),
   });
 
   const sgdb = (game: string): CoverSearchView => ({
     title: "Choose a cover",
-    body: `SteamGridDB had no clear match for \u201c${game}\u201d, so these are its closest results, each labelled with its game. Searching sent the game's name and your key to steamgriddb.com, and nothing else.`,
-    empty_text: `SteamGridDB has no cover for \u201c${game}\u201d that Moth can use. Try the lutris.net tab, or Change cover to pick a picture from this device.`,
+    body: `No clear match for \u201c${game}\u201d. These are the closest results, labelled by game. Searching sent the game's name and your key to steamgriddb.com, and nothing else.`,
+    empty_text: `No usable cover for \u201c${game}\u201d. Try lutris.net, or use Change cover to pick a picture.`,
     options: ["Hades", "Hades II"].map((title, index) => ({ index, title, meta: "cover", url: "", wide: false })),
   });
 

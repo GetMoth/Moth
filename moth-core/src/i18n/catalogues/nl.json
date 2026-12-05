@@ -633,6 +633,7 @@
   "Refresh {}": "{} vernieuwen",
   "Refreshed {}": "Vernieuwd {}",
   "Refreshing": "Vernieuwen",
+  "Refreshing…": "Vernieuwen…",
   "Refreshing paused": "Vernieuwen gepauzeerd",
   "Refreshing · {} of {} games": "Vernieuwen · {} van {} games",
   "Release alerts": "Releasemeldingen",
@@ -1891,7 +1892,7 @@
   "Includes {} from before Moth, from your {} play time, counted as {}.": "Bevat {} van vóór Moth, uit je speeltijd op {}, geteld als {}.",
   "It syncs the next time it's on": "Wordt gesynchroniseerd zodra het weer aan staat",
   "It records any game that starts on this computer.": "Het neemt elke game op die op deze computer start.",
-  "It started, but Moth couldn't record it: {}": "Het is gestart, maar Moth kon het niet opnemen: {}",
+  "It started, but Moth couldn't record it.": "Het is gestart, maar Moth kon het niet opnemen.",
   "Planned to start {}, at {} a week.": "Gepland om {} te starten, met {} per week.",
   "Still in your queue, about {} left. Keep it or set it aside.": "Staat nog in je wachtrij, ongeveer {} over. Houd het of zet het opzij.",
   "Still in your queue. Keep it or set it aside.": "Staat nog in je wachtrij. Houd het of zet het opzij.",
@@ -2980,5 +2981,13 @@
   "It's opening, but Moth couldn't start the timer.": "Het wordt geopend, maar Moth kon de timer niet starten.",
   "It's opening, but Moth couldn't start recording it.": "Het wordt geopend, maar Moth kon niet beginnen met opnemen.",
   "Play starts {} now.": "Spelen start nu {}.",
-  "Play starts it the way Moth found it.": "Spelen start het zoals Moth het vond."
+  "Play starts it the way Moth found it.": "Spelen start het zoals Moth het vond.",
+  "Another launcher starts this game, so there is nothing to choose.": "Een andere launcher start deze game, dus er valt niets te kiezen.",
+  "Moth doesn't know where this game is installed.": "Moth weet niet waar deze game geïnstalleerd is.",
+  "Reading this PC": "Deze pc wordt gelezen",
+  "Reading your stores": "Je winkels worden gelezen",
+  "Reading {}": "{} wordt gelezen",
+  "Achievements {} of {}": "Prestaties {} van {}",
+  "Rarity {} of {}": "Zeldzaamheid {} van {}",
+  "Art {} of {}": "Afbeeldingen {} van {}"
 }

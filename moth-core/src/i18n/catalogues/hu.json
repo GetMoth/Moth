@@ -612,6 +612,7 @@
   "Refresh all stores": "Minden áruház újratöltése",
   "Refresh {}": "{} újratöltése",
   "Refreshing": "Újratöltés",
+  "Refreshing…": "Újratöltés…",
   "Refreshing paused": "Az újratöltés szünetel",
   "Refreshing · {} of {} games": "Újratöltés · {} / {} játék",
   "Release alerts": "Megjelenési értesítések",
@@ -1864,7 +1865,7 @@
   "Includes {} from before Moth, from your {} play time, counted as {}.": "Tartalmaz {} Moth előtti időt a(z) {} játékidődből, így számolva: {}.",
   "It syncs the next time it's on": "Legközelebb szinkronizál, amikor be van kapcsolva",
   "It records any game that starts on this computer.": "Minden játékot rögzít, ami ezen a számítógépen elindul.",
-  "It started, but Moth couldn't record it: {}": "Elindult, de a Moth nem tudta rögzíteni: {}",
+  "It started, but Moth couldn't record it.": "Elindult, de a Moth nem tudta rögzíteni.",
   "Planned to start {}, at {} a week.": "Kezdés: {}, heti {} mellett.",
   "Still in your queue, about {} left. Keep it or set it aside.": "Még a Sorodban van, kb. {} van hátra. Tartsd meg, vagy tedd félre.",
   "Still in your queue. Keep it or set it aside.": "Még a Sorodban van. Tartsd meg, vagy tedd félre.",
@@ -2980,5 +2981,13 @@
   "It's opening, but Moth couldn't start the timer.": "Megnyílik, de a Moth nem tudta elindítani az időzítőt.",
   "It's opening, but Moth couldn't start recording it.": "Megnyílik, de a Moth nem tudta elkezdeni a rögzítését.",
   "Play starts {} now.": "A Játék gomb mostantól ezt indítja: {}.",
-  "Play starts it the way Moth found it.": "A Játék gomb úgy indítja, ahogy a Moth megtalálta."
+  "Play starts it the way Moth found it.": "A Játék gomb úgy indítja, ahogy a Moth megtalálta.",
+  "Another launcher starts this game, so there is nothing to choose.": "Ezt a játékot egy másik indító indítja, így nincs mit választani.",
+  "Moth doesn't know where this game is installed.": "A Moth nem tudja, hova van telepítve ez a játék.",
+  "Reading this PC": "Beolvasás: ez a PC",
+  "Reading your stores": "Áruházaid beolvasása",
+  "Reading {}": "Beolvasás: {}",
+  "Achievements {} of {}": "Trófeák {} / {}",
+  "Rarity {} of {}": "Ritkaság {} / {}",
+  "Art {} of {}": "Képek {} / {}"
 }

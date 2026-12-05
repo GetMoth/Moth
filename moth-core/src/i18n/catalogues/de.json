@@ -968,6 +968,7 @@
   "Refresh all stores": "Alle Stores aktualisieren",
   "Refresh {}": "{} aktualisieren",
   "Refreshing": "Aktualisiere",
+  "Refreshing…": "Aktualisiere…",
   "Refreshing paused": "Aktualisierung pausiert",
   "Refreshing · {} of {} games": "Aktualisiere · {} von {} Spielen",
   "Release alerts": "Erscheinungshinweise",
@@ -2065,7 +2066,7 @@
   "In Moth on your PC, open Settings → Devices → Pair a device.": "Öffne in Moth auf deinem PC Einstellungen → Geräte → Gerät koppeln.",
   "It syncs the next time it's on": "Es synchronisiert beim nächsten Einschalten",
   "It records any game that starts on this computer.": "Es zeichnet jedes Spiel auf, das auf diesem Computer startet.",
-  "It started, but Moth couldn't record it: {}": "Es wurde gestartet, aber Moth konnte es nicht aufzeichnen: {}",
+  "It started, but Moth couldn't record it.": "Es wurde gestartet, aber Moth konnte es nicht aufzeichnen.",
   "One game, from {}.": "Ein Spiel, von {}.",
   "Loading lengths from HowLongToBeat": "Längen werden von HowLongToBeat geladen",
   "Library and play time": "Bibliothek und Spielzeit",
@@ -2984,5 +2985,13 @@
   "It's opening, but Moth couldn't start the timer.": "Es wird geöffnet, aber Moth konnte den Timer nicht starten.",
   "It's opening, but Moth couldn't start recording it.": "Es wird geöffnet, aber Moth konnte die Aufzeichnung nicht starten.",
   "Play starts {} now.": "Spielen startet jetzt {}.",
-  "Play starts it the way Moth found it.": "Spielen startet es so, wie Moth es vorgefunden hat."
+  "Play starts it the way Moth found it.": "Spielen startet es so, wie Moth es vorgefunden hat.",
+  "Another launcher starts this game, so there is nothing to choose.": "Ein anderer Launcher startet dieses Spiel, darum gibt es nichts auszuwählen.",
+  "Moth doesn't know where this game is installed.": "Moth weiß nicht, wo dieses Spiel installiert ist.",
+  "Reading this PC": "Dieser PC wird gelesen",
+  "Reading your stores": "Deine Stores werden gelesen",
+  "Reading {}": "{} wird gelesen",
+  "Achievements {} of {}": "Erfolge {} von {}",
+  "Rarity {} of {}": "Seltenheit {} von {}",
+  "Art {} of {}": "Artwork {} von {}"
 }

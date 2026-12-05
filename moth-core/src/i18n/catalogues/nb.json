@@ -657,6 +657,7 @@
   "Refresh {}": "Hent {} på nytt",
   "Refreshed {}": "Hentet på nytt {}",
   "Refreshing": "Henter på nytt",
+  "Refreshing…": "Henter på nytt…",
   "Refreshing paused": "Ny henting satt på pause",
   "Refreshing · {} of {} games": "Henter på nytt · {} av {} spill",
   "Release alerts": "Utgivelsesvarsler",
@@ -1895,7 +1896,7 @@
   "It syncs the next time it's on": "Den synkroniseres neste gang den er på",
   "It records any game that starts on this computer.": "Den registrerer alle spill som starter på denne datamaskinen.",
   "It runs Windows games through Proton and updates Proton itself.": "Den kjører Windows-spill gjennom Proton og oppdaterer Proton selv.",
-  "It started, but Moth couldn't record it: {}": "Det startet, men Moth kunne ikke registrere det: {}",
+  "It started, but Moth couldn't record it.": "Det startet, men Moth kunne ikke registrere det.",
   "Planned to start {}, at {} a week.": "Planlagt start {}, med {} i uken.",
   "Still in your queue, about {} left. Keep it or set it aside.": "Ligger fortsatt i køen din, omtrent {} igjen. Behold det eller legg det til side.",
   "Still in your queue. Keep it or set it aside.": "Ligger fortsatt i køen din. Behold det eller legg det til side.",
@@ -2980,5 +2981,13 @@
   "It's opening, but Moth couldn't start the timer.": "Det åpnes, men Moth klarte ikke å starte tidtakeren.",
   "It's opening, but Moth couldn't start recording it.": "Det åpnes, men Moth klarte ikke å begynne å registrere det.",
   "Play starts {} now.": "Spill-knappen starter nå {}.",
-  "Play starts it the way Moth found it.": "Spill-knappen starter det slik Moth fant det."
+  "Play starts it the way Moth found it.": "Spill-knappen starter det slik Moth fant det.",
+  "Another launcher starts this game, so there is nothing to choose.": "Et annet startprogram starter dette spillet, så det er ingenting å velge.",
+  "Moth doesn't know where this game is installed.": "Moth vet ikke hvor dette spillet er installert.",
+  "Reading this PC": "Leser denne PC-en",
+  "Reading your stores": "Leser butikkene dine",
+  "Reading {}": "Leser {}",
+  "Achievements {} of {}": "Prestasjoner {} av {}",
+  "Rarity {} of {}": "Sjeldenhet {} av {}",
+  "Art {} of {}": "Bilder {} av {}"
 }

@@ -332,8 +332,6 @@ pub(super) fn note_umu_missing_once(conn: &Connection, help: &moth_core::proton:
     }
 }
 
-/// The game has started, so recording that it did must not turn Play into an error (a second Play
-/// would start it again): a failure becomes a note, and the watcher still follows the game Moth started.
 #[cfg_attr(target_os = "android", allow(dead_code))]
 #[derive(Debug, Clone, Copy)]
 enum OpeningNote {
@@ -343,6 +341,7 @@ enum OpeningNote {
 
 /// The note when a launcher opened the game but recording didn't follow: one fixed sentence in the reader's
 /// language; the error itself goes to the log.
+#[cfg_attr(target_os = "android", allow(dead_code))]
 fn opening_note(lang: moth_core::i18n::Lang, what: OpeningNote, error: &str) -> String {
     log::warn!("opened through a launcher, recording did not follow {}", moth_core::diag_log::fields(&[("what", &format!("{what:?}")), ("error", error)]));
     match what {
@@ -351,8 +350,15 @@ fn opening_note(lang: moth_core::i18n::Lang, what: OpeningNote, error: &str) -> 
     }
 }
 
+/// The game has started, so recording that it did must not turn Play into an error (a second Play
+/// would start it again): a failure becomes a note, and the watcher still follows the game Moth started.
+/// The note is one fixed sentence in the reader's language; the error itself goes to the log.
+#[cfg_attr(target_os = "android", allow(dead_code))]
 pub(super) fn recording_note(lang: moth_core::i18n::Lang, recorded: Result<(), String>) -> Option<String> {
-    recorded.err().map(|e| moth_core::i18n::tr_with(lang, "It started, but Moth couldn't record it: {}", &[&e]))
+    recorded.err().map(|e| {
+        log::warn!("started, recording did not follow {}", moth_core::diag_log::fields(&[("error", &e)]));
+        moth_core::i18n::tr(lang, "It started, but Moth couldn't record it.")
+    })
 }
 
 /// "Use a timer instead" after a start failed: records with a timer, starts nothing.
@@ -434,7 +440,9 @@ mod tests {
         assert_eq!(iso_day(" 2026-10-17 ").unwrap().1, "2026-10-17");
         assert!(iso_day("5/1/2026").is_err() && iso_day("2026-13-01").is_err());
         assert_eq!(recording_note(moth_core::i18n::Lang::English, Ok(())), None);
-        assert!(recording_note(moth_core::i18n::Lang::English, Err("disk full".into())).unwrap().contains("started"));
+        assert_eq!(recording_note(moth_core::i18n::Lang::English, Err("disk full".into())).as_deref(), Some("It started, but Moth couldn't record it."));
+        let german = recording_note(moth_core::i18n::Lang::German, Err("disk full".into())).unwrap();
+        assert!(!german.contains("disk full") && !german.contains("Moth couldn't"), "{german}");
     }
 
     #[test]

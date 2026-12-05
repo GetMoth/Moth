@@ -624,6 +624,7 @@
   "Refresh all stores": "Obnovit všechny obchody",
   "Refresh {}": "Obnovit {}",
   "Refreshing": "Obnovování",
+  "Refreshing…": "Obnovování…",
   "Refreshing paused": "Obnovování pozastaveno",
   "Refreshing · {} of {} games": "Obnovování · {} z {} her",
   "Release alerts": "Upozornění na vydání",
@@ -1969,7 +1970,7 @@
   "Includes {} from before Moth, from your {} play time, counted as {}.": "Zahrnuje {} z doby před Mothem, z tvého herního času ({}), započtené jako {}.",
   "It syncs the next time it's on": "Synchronizuje se při příštím zapnutí",
   "It records any game that starts on this computer.": "Zaznamenává každou hru spuštěnou na tomto počítači.",
-  "It started, but Moth couldn't record it: {}": "Hra se spustila, ale Moth ji nemohl zaznamenat: {}",
+  "It started, but Moth couldn't record it.": "Hra se spustila, ale Moth ji nemohl zaznamenat.",
   "Planned to start {}, at {} a week.": "Začátek naplánován na {}, při {} týdně.",
   "Still in your queue, about {} left. Keep it or set it aside.": "Pořád je ve tvé frontě, zbývá asi {}. Nech ji tam, nebo ji odlož.",
   "Still in your queue. Keep it or set it aside.": "Pořád je ve tvé frontě. Nech ji tam, nebo ji odlož.",
@@ -3253,5 +3254,13 @@
   "It's opening, but Moth couldn't start the timer.": "Hra se otevírá, ale Moth nemohl spustit stopky.",
   "It's opening, but Moth couldn't start recording it.": "Hra se otevírá, ale Moth ji nemohl začít zaznamenávat.",
   "Play starts {} now.": "Hrát teď spouští {}.",
-  "Play starts it the way Moth found it.": "Hrát ji spouští tak, jak ji Moth našel."
+  "Play starts it the way Moth found it.": "Hrát ji spouští tak, jak ji Moth našel.",
+  "Another launcher starts this game, so there is nothing to choose.": "Tuhle hru spouští jiný launcher, takže tu není co vybírat.",
+  "Moth doesn't know where this game is installed.": "Moth neví, kde je tahle hra nainstalovaná.",
+  "Reading this PC": "Načítám toto PC",
+  "Reading your stores": "Načítám tvoje obchody",
+  "Reading {}": "Načítám {}",
+  "Achievements {} of {}": "Úspěchy {} z {}",
+  "Rarity {} of {}": "Vzácnost {} z {}",
+  "Art {} of {}": "Obrázky {} z {}"
 }

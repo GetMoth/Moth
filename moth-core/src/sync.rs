@@ -43,7 +43,7 @@ pub struct ImportLines {
 }
 
 impl ImportLines {
-    pub fn fill(&mut self, lang: crate::i18n::Lang, mut p: SyncProgress) -> SyncProgress {
+    pub fn fill(&mut self, lang: Lang, mut p: SyncProgress) -> SyncProgress {
         if p.phase == SyncPhase::Library && p.done > 0 && p.store != "all" {
             match self.read.iter_mut().find(|(id, _)| *id == p.store) {
                 Some(entry) => entry.1 = p.done,
@@ -52,25 +52,32 @@ impl ImportLines {
         }
         let named: Vec<(String, u32)> = self.read.iter().map(|(id, n)| (Store::ALL.iter().find(|s| s.id() == id).map_or_else(|| id.clone(), |s| s.name().to_string()), *n)).collect();
         p.line = crate::first_run::progress_line(lang, p.phase, p.done, p.total, &named);
+        p.text = progress_text(lang, &p.store, p.phase, p.done, p.total);
+        p.chip = tr(lang, SYNCING_CHIP);
         p
     }
 }
 
-fn store_name(id: &str) -> &'static str {
-    match id {
-        "all" => "your stores",
-        "local" => "this PC",
-        other => Store::ALL.iter().find(|s| s.id() == other).map_or("your stores", |s| s.name()),
+/// The progress text in `lang`: "Reading GOG", "Rarity 31 of 72".
+fn progress_text(lang: Lang, store: &str, phase: SyncPhase, done: u32, total: u32) -> String {
+    let (done, total) = (done.to_string(), total.to_string());
+    match phase {
+        SyncPhase::Library => match store {
+            "local" => tr(lang, "Reading this PC"),
+            other => match Store::ALL.iter().find(|s| s.id() == other) {
+                Some(s) => tr_with(lang, "Reading {}", &[s.name()]),
+                None => tr(lang, "Reading your stores"),
+            },
+        },
+        SyncPhase::Achievements => tr_with(lang, "Achievements {} of {}", &[&done, &total]),
+        SyncPhase::Rarity => tr_with(lang, "Rarity {} of {}", &[&done, &total]),
+        SyncPhase::Art => tr_with(lang, "Art {} of {}", &[&done, &total]),
     }
 }
 
+/// The event in English; `ImportLines::fill` puts it in the reader's language as it leaves.
 pub fn progress(store: &str, phase: SyncPhase, done: u32, total: u32) -> SyncProgress {
-    let text = match phase {
-        SyncPhase::Library => format!("Reading {}", store_name(store)),
-        SyncPhase::Achievements => format!("Achievements {done} of {total}"),
-        SyncPhase::Rarity => format!("Rarity {done} of {total}"),
-        SyncPhase::Art => format!("Art {done} of {total}"),
-    };
+    let text = progress_text(Lang::English, store, phase, done, total);
     SyncProgress { store: store.into(), phase, done, total, text, chip: SYNCING_CHIP.into(), line: vec![] }
 }
 
@@ -207,6 +214,21 @@ mod tests {
         assert_eq!(progress("gog", SyncPhase::Library, 0, 0).text, "Reading GOG");
         assert_eq!(progress("all", SyncPhase::Library, 0, 0).text, "Reading your stores");
         assert_eq!(progress("steam", SyncPhase::Art, 1, 2).chip, SYNCING_CHIP);
+        assert_eq!(progress("local", SyncPhase::Library, 0, 0).text, "Reading this PC");
+    }
+
+    #[test]
+    fn the_progress_text_and_chip_leave_in_the_readers_language() {
+        let de = Lang::German;
+        for (store, phase, english) in [("local", SyncPhase::Library, "Reading this PC"), ("all", SyncPhase::Library, "Reading your stores"), ("gog", SyncPhase::Library, "Reading GOG"), ("steam", SyncPhase::Rarity, "Rarity 31 of 72")] {
+            let p = ImportLines::default().fill(de, progress(store, phase, 31, 72));
+            assert_ne!(p.text, english);
+            assert_ne!(p.chip, SYNCING_CHIP);
+        }
+        let gog = ImportLines::default().fill(de, progress("gog", SyncPhase::Library, 0, 0)).text;
+        assert!(gog.contains("GOG"), "{gog}");
+        let art = ImportLines::default().fill(de, progress("steam", SyncPhase::Art, 31, 72)).text;
+        assert!(art.contains("31") && art.contains("72") && art != "Art 31 of 72", "{art}");
     }
 
     #[test]

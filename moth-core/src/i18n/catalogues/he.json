@@ -612,6 +612,7 @@
   "Refresh all stores": "רענן את כל החנויות",
   "Refresh {}": "רענן {}",
   "Refreshing": "מרענן",
+  "Refreshing…": "מרענן…",
   "Refreshing paused": "הרענון הושהה",
   "Refreshing · {} of {} games": "מרענן · {} מתוך {} משחקים",
   "Release alerts": "התראות יציאה",
@@ -1861,7 +1862,7 @@
   "Includes {} from before Moth, from your {} play time, counted as {}.": "כולל {} מלפני Moth, מזמן המשחק שלך ב-{}, נספר כ-{}.",
   "It syncs the next time it's on": "יסונכרן בפעם הבאה שהוא דולק",
   "It records any game that starts on this computer.": "מתעד כל משחק שמתחיל במחשב הזה.",
-  "It started, but Moth couldn't record it: {}": "זה התחיל, אבל Moth לא הצליח לתעד אותו: {}",
+  "It started, but Moth couldn't record it.": "זה התחיל, אבל Moth לא הצליח לתעד אותו.",
   "Planned to start {}, at {} a week.": "מתוכנן להתחיל ב-{}, ב-{} בשבוע.",
   "Still in your queue, about {} left. Keep it or set it aside.": "עדיין בתור, ונשארו בערך {}. השאר אותו או שים אותו בצד.",
   "Still in your queue. Keep it or set it aside.": "עדיין בתור. השאר אותו או שים אותו בצד.",
@@ -3059,5 +3060,13 @@
   "It's opening, but Moth couldn't start the timer.": "המשחק נפתח, אבל Moth לא הצליח להפעיל את הטיימר.",
   "It's opening, but Moth couldn't start recording it.": "המשחק נפתח, אבל Moth לא הצליח להתחיל לתעד אותו.",
   "Play starts {} now.": "\"הפעלה\" מפעילה עכשיו את {}.",
-  "Play starts it the way Moth found it.": "\"הפעלה\" מפעילה אותו כפי ש-Moth מצא אותו."
+  "Play starts it the way Moth found it.": "\"הפעלה\" מפעילה אותו כפי ש-Moth מצא אותו.",
+  "Another launcher starts this game, so there is nothing to choose.": "משגר אחר מפעיל את המשחק הזה, אז אין מה לבחור.",
+  "Moth doesn't know where this game is installed.": "Moth לא יודע איפה המשחק הזה מותקן.",
+  "Reading this PC": "קוראים את המחשב הזה",
+  "Reading your stores": "קוראים את החנויות שלך",
+  "Reading {}": "קוראים את {}",
+  "Achievements {} of {}": "הישגים {} מתוך {}",
+  "Rarity {} of {}": "נדירות {} מתוך {}",
+  "Art {} of {}": "תמונות {} מתוך {}"
 }

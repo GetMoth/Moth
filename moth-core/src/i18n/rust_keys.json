@@ -197,7 +197,7 @@
  {
   "key": "A refresh is already running.",
   "placeholders": 0,
-  "where": "moth-core/src/sync.rs:164"
+  "where": "moth-core/src/sync.rs:171"
  },
  {
   "key": "A restored session that differs from the one here",
@@ -294,6 +294,11 @@
   "key": "About: {}",
   "placeholders": 1,
   "where": "moth-core/src/report_preview.rs:131"
+ },
+ {
+  "key": "Achievements {} of {}",
+  "placeholders": 2,
+  "where": "moth-core/src/sync.rs:72"
  },
  {
   "key": "Add a folder…",
@@ -567,6 +572,11 @@
   "where": "moth-core/src/remote_play.rs:268"
  },
  {
+  "key": "Another launcher starts this game, so there is nothing to choose.",
+  "placeholders": 0,
+  "where": "src-tauri/src/launch_setup.rs:163"
+ },
+ {
   "key": "Any length",
   "placeholders": 0,
   "where": "moth-core/src/library_view.rs:662"
@@ -585,6 +595,11 @@
   "key": "Arctic",
   "placeholders": 0,
   "where": "moth-core/src/settings_view/groups.rs:215"
+ },
+ {
+  "key": "Art {} of {}",
+  "placeholders": 2,
+  "where": "moth-core/src/sync.rs:74"
  },
  {
   "key": "Art: {2} of {1} game has a cover",
@@ -1149,12 +1164,12 @@
   "key": "Couldn't load achievements for {} game; Moth tries again at the next refresh",
   "plural_of": "Couldn't load achievements for {} games; Moth tries again at the next refresh|other",
   "placeholders": 1,
-  "where": "moth-core/src/sync.rs:131"
+  "where": "moth-core/src/sync.rs:138"
  },
  {
   "key": "Couldn't load achievements for {} games; Moth tries again at the next refresh|other",
   "placeholders": 1,
-  "where": "moth-core/src/sync.rs:131"
+  "where": "moth-core/src/sync.rs:138"
  },
  {
   "key": "Couldn't look for updates",
@@ -2074,12 +2089,12 @@
   "key": "Hid {} non-game",
   "plural_of": "Hid {} non-games|other",
   "placeholders": 1,
-  "where": "moth-core/src/sync.rs:128"
+  "where": "moth-core/src/sync.rs:135"
  },
  {
   "key": "Hid {} non-games|other",
   "placeholders": 1,
-  "where": "moth-core/src/sync.rs:128"
+  "where": "moth-core/src/sync.rs:135"
  },
  {
   "key": "Hidden",
@@ -2443,9 +2458,9 @@
   "where": "moth-core/src/settings_view/data.rs:153"
  },
  {
-  "key": "It started, but Moth couldn't record it: {}",
-  "placeholders": 1,
-  "where": "src-tauri/src/commands/play.rs:355"
+  "key": "It started, but Moth couldn't record it.",
+  "placeholders": 0,
+  "where": "src-tauri/src/commands/play.rs:360"
  },
  {
   "key": "It syncs the next time it's on",
@@ -2465,12 +2480,12 @@
  {
   "key": "It's opening, but Moth couldn't start recording it.",
   "placeholders": 0,
-  "where": "src-tauri/src/commands/play.rs:350"
+  "where": "src-tauri/src/commands/play.rs:349"
  },
  {
   "key": "It's opening, but Moth couldn't start the timer.",
   "placeholders": 0,
-  "where": "src-tauri/src/commands/play.rs:349"
+  "where": "src-tauri/src/commands/play.rs:348"
  },
  {
   "key": "Its first sale since it came out",
@@ -3254,6 +3269,11 @@
   "key": "Moth didn't close properly",
   "placeholders": 0,
   "where": "moth-core/src/report_preview.rs:45"
+ },
+ {
+  "key": "Moth doesn't know where this game is installed.",
+  "placeholders": 0,
+  "where": "src-tauri/src/launch_setup.rs:165"
  },
  {
   "key": "Moth doesn't sign in to your Steam account. Steam's security can treat third-party sign-ins as a stolen session.",
@@ -4357,12 +4377,12 @@
  {
   "key": "Play starts it the way Moth found it.",
   "placeholders": 0,
-  "where": "src-tauri/src/launch_setup.rs:224"
+  "where": "src-tauri/src/launch_setup.rs:227"
  },
  {
   "key": "Play starts {} now.",
   "placeholders": 1,
-  "where": "src-tauri/src/launch_setup.rs:200"
+  "where": "src-tauri/src/launch_setup.rs:203"
  },
  {
   "key": "Play time \"{}\" not understood; the game was kept without hours.",
@@ -4520,6 +4540,11 @@
   "where": "moth-core/src/game_card/achievements.rs:23"
  },
  {
+  "key": "Rarity {} of {}",
+  "placeholders": 2,
+  "where": "moth-core/src/sync.rs:73"
+ },
+ {
   "key": "Reached through",
   "placeholders": 0,
   "where": "moth-core/src/sync_status.rs:371"
@@ -4540,6 +4565,11 @@
   "where": "moth-core/src/sync_status.rs:399"
  },
  {
+  "key": "Reading this PC",
+  "placeholders": 0,
+  "where": "moth-core/src/sync.rs:66"
+ },
+ {
   "key": "Reading your games",
   "placeholders": 0,
   "where": "moth-core/src/first_run/cases.rs:306"
@@ -4548,6 +4578,16 @@
   "key": "Reading your games from {}",
   "placeholders": 1,
   "where": "moth-core/src/first_run/cases.rs:306"
+ },
+ {
+  "key": "Reading your stores",
+  "placeholders": 0,
+  "where": "moth-core/src/sync.rs:69"
+ },
+ {
+  "key": "Reading {}",
+  "placeholders": 1,
+  "where": "moth-core/src/sync.rs:68"
  },
  {
   "key": "Ready to play.",
@@ -4662,7 +4702,7 @@
  {
   "key": "Refresh stopped. What was fetched is kept, and the next refresh picks up from there.",
   "placeholders": 0,
-  "where": "moth-core/src/sync.rs:165"
+  "where": "moth-core/src/sync.rs:172"
  },
  {
   "key": "Refresh stores automatically",
@@ -4683,12 +4723,12 @@
   "key": "Refreshed: {} game",
   "plural_of": "Refreshed: {} games|other",
   "placeholders": 1,
-  "where": "moth-core/src/sync.rs:152"
+  "where": "moth-core/src/sync.rs:159"
  },
  {
   "key": "Refreshed: {} games|other",
   "placeholders": 1,
-  "where": "moth-core/src/sync.rs:152"
+  "where": "moth-core/src/sync.rs:159"
  },
  {
   "key": "Refreshing",
@@ -4704,6 +4744,11 @@
   "key": "Refreshing · {} of {} games",
   "placeholders": 2,
   "where": "moth-core/src/connector_state.rs:230"
+ },
+ {
+  "key": "Refreshing…",
+  "placeholders": 0,
+  "where": "moth-core/src/sync.rs:56"
  },
  {
   "key": "Regular {}",
@@ -6245,12 +6290,12 @@
   "key": "This PC refreshed: {} game",
   "plural_of": "This PC refreshed: {} games|other",
   "placeholders": 1,
-  "where": "moth-core/src/sync.rs:148"
+  "where": "moth-core/src/sync.rs:155"
  },
  {
   "key": "This PC refreshed: {} games|other",
   "placeholders": 1,
-  "where": "moth-core/src/sync.rs:148"
+  "where": "moth-core/src/sync.rs:155"
  },
  {
   "key": "This bottle's bottle.yml could not be read ({}).",
@@ -7810,12 +7855,12 @@
   "key": "rarity for {} game",
   "plural_of": "rarity for {} games|other",
   "placeholders": 1,
-  "where": "moth-core/src/sync.rs:158"
+  "where": "moth-core/src/sync.rs:165"
  },
  {
   "key": "rarity for {} games|other",
   "placeholders": 1,
-  "where": "moth-core/src/sync.rs:158"
+  "where": "moth-core/src/sync.rs:165"
  },
  {
   "key": "reachable and writable",
@@ -8201,12 +8246,12 @@
   "key": "{2} refreshed: {1} game",
   "plural_of": "{2} refreshed: {1} games|other",
   "placeholders": 0,
-  "where": "moth-core/src/sync.rs:150"
+  "where": "moth-core/src/sync.rs:157"
  },
  {
   "key": "{2} refreshed: {1} games|other",
   "placeholders": 0,
-  "where": "moth-core/src/sync.rs:150"
+  "where": "moth-core/src/sync.rs:157"
  },
  {
   "key": "{2} topped all {1} month",
@@ -8664,7 +8709,7 @@
   "key": "{} game has private achievements",
   "plural_of": "{} games have private achievements|other",
   "placeholders": 1,
-  "where": "moth-core/src/sync.rs:125"
+  "where": "moth-core/src/sync.rs:132"
  },
  {
   "key": "{} game is in",
@@ -8745,7 +8790,7 @@
  {
   "key": "{} games have private achievements|other",
   "placeholders": 1,
-  "where": "moth-core/src/sync.rs:125"
+  "where": "moth-core/src/sync.rs:132"
  },
  {
   "key": "{} games read from {}|other",
@@ -9375,7 +9420,7 @@
  {
   "key": "{} · {} failed",
   "placeholders": 2,
-  "where": "moth-core/src/sync.rs:167"
+  "where": "moth-core/src/sync.rs:174"
  },
  {
   "key": "{} · {} on {}",
@@ -9430,7 +9475,7 @@
  {
   "key": "{}, {} new",
   "placeholders": 2,
-  "where": "moth-core/src/sync.rs:154"
+  "where": "moth-core/src/sync.rs:161"
  },
  {
   "key": "{}, {}% of the way",

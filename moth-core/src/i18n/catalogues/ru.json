@@ -633,6 +633,7 @@
   "Refresh {}": "Загрузить {} заново",
   "Refreshed {}": "Загружено заново {}",
   "Refreshing": "Повторная загрузка",
+  "Refreshing…": "Повторная загрузка…",
   "Refreshing paused": "Повторная загрузка приостановлена",
   "Refreshing · {} of {} games": "Повторная загрузка · игры: {} из {}",
   "Release alerts": "Оповещения о выходе",
@@ -2052,7 +2053,7 @@
   "Includes {} from before Moth, from your {} play time, counted as {}.": "Включает {} до Moth из твоего игрового времени в {}, учтено как {}.",
   "It syncs the next time it's on": "Синхронизируется при следующем включении",
   "It records any game that starts on this computer.": "Записывает любую игру, которая запускается на этом компьютере.",
-  "It started, but Moth couldn't record it: {}": "Игра запустилась, но Moth не смог её записать: {}",
+  "It started, but Moth couldn't record it.": "Игра запустилась, но Moth не смог её записать.",
   "Planned to start {}, at {} a week.": "Начало по плану: {}, при {} в неделю.",
   "Still in your queue, about {} left. Keep it or set it aside.": "Она всё ещё в очереди, осталось около {}. Оставь её или отложи.",
   "Still in your queue. Keep it or set it aside.": "Она всё ещё в очереди. Оставь её или отложи.",
@@ -3327,5 +3328,13 @@
   "It's opening, but Moth couldn't start the timer.": "Игра открывается, но Moth не смог запустить таймер.",
   "It's opening, but Moth couldn't start recording it.": "Игра открывается, но Moth не смог начать её запись.",
   "Play starts {} now.": "Теперь «Играть» запускает файл {}.",
-  "Play starts it the way Moth found it.": "«Играть» запускает игру так, как её нашёл Moth."
+  "Play starts it the way Moth found it.": "«Играть» запускает игру так, как её нашёл Moth.",
+  "Another launcher starts this game, so there is nothing to choose.": "Эту игру запускает другой лаунчер, так что выбирать нечего.",
+  "Moth doesn't know where this game is installed.": "Moth не знает, где установлена эта игра.",
+  "Reading this PC": "Читаем этот ПК",
+  "Reading your stores": "Читаем твои магазины",
+  "Reading {}": "Читаем {}",
+  "Achievements {} of {}": "Достижения: {} из {}",
+  "Rarity {} of {}": "Редкость: {} из {}",
+  "Art {} of {}": "Изображения: {} из {}"
 }

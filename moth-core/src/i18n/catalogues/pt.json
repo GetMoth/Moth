@@ -633,6 +633,7 @@
   "Refresh {}": "Recarregar {}",
   "Refreshed {}": "Recarregado {}",
   "Refreshing": "Recarregando",
+  "Refreshing…": "Recarregando…",
   "Refreshing paused": "Recarregamento pausado",
   "Refreshing · {} of {} games": "Recarregando · {} de {} jogos",
   "Release alerts": "Alertas de lançamento",
@@ -1892,7 +1893,7 @@
   "Includes {} from before Moth, from your {} play time, counted as {}.": "Inclui {} de antes do Moth, do seu tempo de jogo na {}, contadas como {}.",
   "It syncs the next time it's on": "Sincroniza na próxima vez que ligar",
   "It records any game that starts on this computer.": "Grava qualquer jogo que inicie neste computador.",
-  "It started, but Moth couldn't record it: {}": "Ele iniciou, mas o Moth não conseguiu gravá-lo: {}",
+  "It started, but Moth couldn't record it.": "Ele iniciou, mas o Moth não conseguiu gravá-lo.",
   "Planned to start {}, at {} a week.": "Início previsto para {}, a {} por semana.",
   "Still in your queue, about {} left. Keep it or set it aside.": "Ainda na sua fila, faltam cerca de {}. Mantenha ou deixe de lado.",
   "Still in your queue. Keep it or set it aside.": "Ainda na sua fila. Mantenha ou deixe de lado.",
@@ -3048,5 +3049,13 @@
   "It's opening, but Moth couldn't start the timer.": "Está abrindo, mas o Moth não conseguiu iniciar o cronômetro.",
   "It's opening, but Moth couldn't start recording it.": "Está abrindo, mas o Moth não conseguiu começar a gravá-lo.",
   "Play starts {} now.": "Jogar agora inicia {}.",
-  "Play starts it the way Moth found it.": "Jogar o inicia do jeito que o Moth o encontrou."
+  "Play starts it the way Moth found it.": "Jogar o inicia do jeito que o Moth o encontrou.",
+  "Another launcher starts this game, so there is nothing to choose.": "Outro launcher inicia este jogo, então não há nada para escolher.",
+  "Moth doesn't know where this game is installed.": "O Moth não sabe onde este jogo está instalado.",
+  "Reading this PC": "Lendo este PC",
+  "Reading your stores": "Lendo suas lojas",
+  "Reading {}": "Lendo {}",
+  "Achievements {} of {}": "Conquistas {} de {}",
+  "Rarity {} of {}": "Raridade {} de {}",
+  "Art {} of {}": "Imagens {} de {}"
 }

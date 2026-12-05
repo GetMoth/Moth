@@ -651,6 +651,7 @@
   "Refresh {}": "Odśwież {}",
   "Refreshed {}": "Odświeżono {}",
   "Refreshing": "Odświeżanie",
+  "Refreshing…": "Odświeżanie…",
   "Refreshing paused": "Odświeżanie wstrzymane",
   "Refreshing · {} of {} games": "Odświeżanie · {} z {} gier",
   "Release alerts": "Alerty o premierach",
@@ -2052,7 +2053,7 @@
   "Includes {} from before Moth, from your {} play time, counted as {}.": "Zawiera {} sprzed Motha, z twojego czasu gry w {}, policzone jako {}.",
   "It syncs the next time it's on": "Zsynchronizuje się przy następnym włączeniu",
   "It records any game that starts on this computer.": "Rejestruje każdą grę uruchomioną na tym komputerze.",
-  "It started, but Moth couldn't record it: {}": "Gra się uruchomiła, ale Moth nie mógł jej zarejestrować: {}",
+  "It started, but Moth couldn't record it.": "Gra się uruchomiła, ale Moth nie mógł jej zarejestrować.",
   "Planned to start {}, at {} a week.": "Start zaplanowany na {}, przy {} tygodniowo.",
   "Still in your queue, about {} left. Keep it or set it aside.": "Wciąż w twojej kolejce, zostało około {}. Zostaw ją lub odłóż.",
   "Still in your queue. Keep it or set it aside.": "Wciąż w twojej kolejce. Zostaw ją lub odłóż.",
@@ -3327,5 +3328,13 @@
   "It's opening, but Moth couldn't start the timer.": "Gra się otwiera, ale Moth nie mógł włączyć stopera.",
   "It's opening, but Moth couldn't start recording it.": "Gra się otwiera, ale Moth nie mógł zacząć jej rejestrować.",
   "Play starts {} now.": "„Graj” uruchamia teraz plik {}.",
-  "Play starts it the way Moth found it.": "„Graj” uruchamia ją tak, jak Moth ją znalazł."
+  "Play starts it the way Moth found it.": "„Graj” uruchamia ją tak, jak Moth ją znalazł.",
+  "Another launcher starts this game, so there is nothing to choose.": "Tę grę uruchamia inny launcher, więc nie ma czego wybierać.",
+  "Moth doesn't know where this game is installed.": "Moth nie wie, gdzie ta gra jest zainstalowana.",
+  "Reading this PC": "Wczytywanie tego komputera",
+  "Reading your stores": "Wczytywanie twoich sklepów",
+  "Reading {}": "Wczytywanie: {}",
+  "Achievements {} of {}": "Osiągnięcia {} z {}",
+  "Rarity {} of {}": "Rzadkość {} z {}",
+  "Art {} of {}": "Grafiki {} z {}"
 }

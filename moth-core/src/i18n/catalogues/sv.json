@@ -657,6 +657,7 @@
   "Refresh {}": "Hämta {} igen",
   "Refreshed {}": "Hämtade igen {}",
   "Refreshing": "Hämtar igen",
+  "Refreshing…": "Hämtar igen…",
   "Refreshing paused": "Hämtningen är pausad",
   "Refreshing · {} of {} games": "Hämtar igen · {} av {} spel",
   "Release alerts": "Utgivningsaviseringar",
@@ -1895,7 +1896,7 @@
   "It syncs the next time it's on": "Synkas nästa gång den är på",
   "It records any game that starts on this computer.": "Registrerar alla spel som startar på den här datorn.",
   "It runs Windows games through Proton and updates Proton itself.": "Kör Windows-spel via Proton och uppdaterar Proton själv.",
-  "It started, but Moth couldn't record it: {}": "Det startade, men Moth kunde inte registrera det: {}",
+  "It started, but Moth couldn't record it.": "Det startade, men Moth kunde inte registrera det.",
   "Planned to start {}, at {} a week.": "Planerad start {}, med {} i veckan.",
   "Still in your queue, about {} left. Keep it or set it aside.": "Ligger kvar i din kö, ungefär {} kvar. Behåll det eller lägg det åt sidan.",
   "Still in your queue. Keep it or set it aside.": "Ligger kvar i din kö. Behåll det eller lägg det åt sidan.",
@@ -2980,5 +2981,13 @@
   "It's opening, but Moth couldn't start the timer.": "Det öppnas, men Moth kunde inte starta timern.",
   "It's opening, but Moth couldn't start recording it.": "Det öppnas, men Moth kunde inte börja registrera det.",
   "Play starts {} now.": "Spela startar nu {}.",
-  "Play starts it the way Moth found it.": "Spela startar det så som Moth hittade det."
+  "Play starts it the way Moth found it.": "Spela startar det så som Moth hittade det.",
+  "Another launcher starts this game, so there is nothing to choose.": "En annan launcher startar det här spelet, så det finns inget att välja.",
+  "Moth doesn't know where this game is installed.": "Moth vet inte var det här spelet är installerat.",
+  "Reading this PC": "Läser in den här datorn",
+  "Reading your stores": "Läser in dina butiker",
+  "Reading {}": "Läser in {}",
+  "Achievements {} of {}": "Prestationer {} av {}",
+  "Rarity {} of {}": "Sällsynthet {} av {}",
+  "Art {} of {}": "Bilder {} av {}"
 }

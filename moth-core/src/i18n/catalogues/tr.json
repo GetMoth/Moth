@@ -657,6 +657,7 @@
   "Refresh {}": "{} yenile",
   "Refreshed {}": "{} yenilendi",
   "Refreshing": "Yenileniyor",
+  "Refreshing…": "Yenileniyor…",
   "Refreshing paused": "Yenileme duraklatıldı",
   "Refreshing · {} of {} games": "Yenileniyor · {} / {} oyun",
   "Release alerts": "Çıkış uyarıları",
@@ -1895,7 +1896,7 @@
   "It syncs the next time it's on": "Bir sonraki açılışta eşitlenir",
   "It records any game that starts on this computer.": "Bu bilgisayarda başlayan her oyunu kaydeder.",
   "It runs Windows games through Proton and updates Proton itself.": "Windows oyunlarını Proton ile çalıştırır ve Proton'u kendisi günceller.",
-  "It started, but Moth couldn't record it: {}": "Başladı ama Moth kaydedemedi: {}",
+  "It started, but Moth couldn't record it.": "Başladı ama Moth kaydedemedi.",
   "Planned to start {}, at {} a week.": "{} tarihinde başlaması planlandı, haftada {} ile.",
   "Still in your queue, about {} left. Keep it or set it aside.": "Hâlâ sırada, yaklaşık {} kaldı. Tut ya da askıya al.",
   "Still in your queue. Keep it or set it aside.": "Hâlâ sırada. Tut ya da askıya al.",
@@ -2914,5 +2915,13 @@
   "It's opening, but Moth couldn't start the timer.": "Açılıyor ama Moth zamanlayıcıyı başlatamadı.",
   "It's opening, but Moth couldn't start recording it.": "Açılıyor ama Moth kaydetmeye başlayamadı.",
   "Play starts {} now.": "Oyna artık {} dosyasını başlatır.",
-  "Play starts it the way Moth found it.": "Oyna onu Moth'un bulduğu şekilde başlatır."
+  "Play starts it the way Moth found it.": "Oyna onu Moth'un bulduğu şekilde başlatır.",
+  "Another launcher starts this game, so there is nothing to choose.": "Bu oyunu başka bir başlatıcı başlatıyor, bu yüzden seçecek bir şey yok.",
+  "Moth doesn't know where this game is installed.": "Moth bu oyunun nereye kurulduğunu bilmiyor.",
+  "Reading this PC": "Bu bilgisayar okunuyor",
+  "Reading your stores": "Mağazaların okunuyor",
+  "Reading {}": "Okunuyor: {}",
+  "Achievements {} of {}": "Başarımlar {} / {}",
+  "Rarity {} of {}": "Nadirlik {} / {}",
+  "Art {} of {}": "Görseller {} / {}"
 }

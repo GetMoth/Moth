@@ -729,6 +729,7 @@
   "Refresh all stores": "Hent alle butikker igen",
   "Refresh {}": "Hent {} igen",
   "Refreshing": "Henter igen",
+  "Refreshing…": "Henter igen…",
   "Refreshing paused": "Genhentning sat på pause",
   "Refreshing · {} of {} games": "Henter igen · {} af {} spil",
   "Release alerts": "Udgivelsesalarmer",
@@ -2261,7 +2262,7 @@
   "In Moth on your PC, open Settings → Devices → Pair a device.": "Åbn Moth på din pc, og gå til Indstillinger → Enheder → Par en enhed.",
   "It syncs the next time it's on": "Synkroniseres næste gang den er tændt",
   "It records any game that starts on this computer.": "Registrerer alle spil, der starter på denne computer.",
-  "It started, but Moth couldn't record it: {}": "Det startede, men Moth kunne ikke registrere det: {}",
+  "It started, but Moth couldn't record it.": "Det startede, men Moth kunne ikke registrere det.",
   "One game, from {}.": "Ét spil, fra {}.",
   "2. Copy the code or the page text and paste it here.": "2. Kopiér koden eller sidens tekst, og indsæt den her.",
   "2. Paste the code or the address here.": "2. Indsæt koden eller adressen her.",
@@ -2980,5 +2981,13 @@
   "It's opening, but Moth couldn't start the timer.": "Det åbner, men Moth kunne ikke starte timeren.",
   "It's opening, but Moth couldn't start recording it.": "Det åbner, men Moth kunne ikke begynde at registrere det.",
   "Play starts {} now.": "Spil-knappen starter nu {}.",
-  "Play starts it the way Moth found it.": "Spil-knappen starter det, som Moth fandt det."
+  "Play starts it the way Moth found it.": "Spil-knappen starter det, som Moth fandt det.",
+  "Another launcher starts this game, so there is nothing to choose.": "En anden launcher starter dette spil, så der er intet at vælge.",
+  "Moth doesn't know where this game is installed.": "Moth ved ikke, hvor dette spil er installeret.",
+  "Reading this PC": "Læser denne pc",
+  "Reading your stores": "Læser dine butikker",
+  "Reading {}": "Læser {}",
+  "Achievements {} of {}": "Præstationer {} af {}",
+  "Rarity {} of {}": "Sjældenhed {} af {}",
+  "Art {} of {}": "Billeder {} af {}"
 }

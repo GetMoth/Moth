@@ -989,6 +989,7 @@
   "Refresh all stores": "刷新所有商店",
   "Refresh {}": "刷新 {}",
   "Refreshing": "正在刷新",
+  "Refreshing…": "正在刷新…",
   "Refreshing paused": "刷新已暂停",
   "Refreshing · {} of {} games": "正在刷新 · {}/{} 款游戏",
   "Release alerts": "发售提醒",
@@ -2101,7 +2102,7 @@
   "In Moth on your PC, open Settings → Devices → Pair a device.": "在电脑上的 Moth 里，打开设置 → 设备 → 配对设备。",
   "It syncs the next time it's on": "下次开机时会同步",
   "It records any game that starts on this computer.": "它会记录这台电脑上启动的任何游戏。",
-  "It started, but Moth couldn't record it: {}": "它已启动，但 Moth 无法记录：{}",
+  "It started, but Moth couldn't record it.": "它已启动，但 Moth 无法记录。",
   "One game, from {}.": "只有一款游戏，来自 {}。",
   "Loading lengths from HowLongToBeat": "正在从 HowLongToBeat 加载时长",
   "Library and play time": "游戏库和游玩时长",
@@ -2900,5 +2901,13 @@
   "It's opening, but Moth couldn't start the timer.": "正在打开，但 Moth 无法启动计时器。",
   "It's opening, but Moth couldn't start recording it.": "正在打开，但 Moth 无法开始记录。",
   "Play starts {} now.": "“开始游玩”现在会启动 {}。",
-  "Play starts it the way Moth found it.": "“开始游玩”会按 Moth 找到时的方式启动它。"
+  "Play starts it the way Moth found it.": "“开始游玩”会按 Moth 找到时的方式启动它。",
+  "Another launcher starts this game, so there is nothing to choose.": "这款游戏由其他启动器启动，所以无需选择。",
+  "Moth doesn't know where this game is installed.": "Moth 不知道这款游戏安装在哪里。",
+  "Reading this PC": "正在读取这台电脑",
+  "Reading your stores": "正在读取你的商店",
+  "Reading {}": "正在读取 {}",
+  "Achievements {} of {}": "成就 {} / {}",
+  "Rarity {} of {}": "稀有度 {} / {}",
+  "Art {} of {}": "图片 {} / {}"
 }

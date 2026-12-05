@@ -636,6 +636,7 @@
   "Refresh all stores": "Hae kaikki kaupat uudelleen",
   "Refresh {}": "Hae {} uudelleen",
   "Refreshing": "Haetaan uudelleen",
+  "Refreshing…": "Haetaan uudelleen…",
   "Refreshing paused": "Uudelleenhaku tauolla",
   "Refreshing · {} of {} games": "Haetaan uudelleen · {} / {} peliä",
   "Release alerts": "Julkaisuhälytykset",
@@ -1865,7 +1866,7 @@
   "It syncs the next time it's on": "Synkronoituu seuraavalla kerralla, kun se on päällä",
   "It records any game that starts on this computer.": "Se tallentaa jokaisen pelin, joka käynnistyy tällä tietokoneella.",
   "It runs Windows games through Proton and updates Proton itself.": "Se ajaa Windows-pelejä Protonin kautta ja päivittää Protonin itse.",
-  "It started, but Moth couldn't record it: {}": "Se käynnistyi, mutta Moth ei voinut tallentaa sitä: {}",
+  "It started, but Moth couldn't record it.": "Se käynnistyi, mutta Moth ei voinut tallentaa sitä.",
   "Planned to start {}, at {} a week.": "Suunniteltu alkamaan {}, tahdilla {} viikossa.",
   "Still in your queue, about {} left. Keep it or set it aside.": "On yhä jonossasi, noin {} jäljellä. Pidä se siellä tai jätä se sivuun.",
   "Still in your queue. Keep it or set it aside.": "On yhä jonossasi. Pidä se siellä tai jätä se sivuun.",
@@ -2977,5 +2978,13 @@
   "It's opening, but Moth couldn't start the timer.": "Se avautuu, mutta Moth ei voinut käynnistää ajastinta.",
   "It's opening, but Moth couldn't start recording it.": "Se avautuu, mutta Moth ei voinut aloittaa sen tallentamista.",
   "Play starts {} now.": "Pelaa käynnistää nyt tiedoston {}.",
-  "Play starts it the way Moth found it.": "Pelaa käynnistää sen niin kuin Moth sen löysi."
+  "Play starts it the way Moth found it.": "Pelaa käynnistää sen niin kuin Moth sen löysi.",
+  "Another launcher starts this game, so there is nothing to choose.": "Tämän pelin käynnistää toinen käynnistin, joten valittavaa ei ole.",
+  "Moth doesn't know where this game is installed.": "Moth ei tiedä, mihin tämä peli on asennettu.",
+  "Reading this PC": "Luetaan tätä PC:tä",
+  "Reading your stores": "Luetaan kauppojasi",
+  "Reading {}": "Luetaan: {}",
+  "Achievements {} of {}": "Saavutukset {} / {}",
+  "Rarity {} of {}": "Harvinaisuus {} / {}",
+  "Art {} of {}": "Kuvat {} / {}"
 }

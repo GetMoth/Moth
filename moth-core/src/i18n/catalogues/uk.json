@@ -675,6 +675,7 @@
   "Refresh {}": "Поновити {}",
   "Refreshed {}": "Поновлено {}",
   "Refreshing": "Поновлення",
+  "Refreshing…": "Поновлення…",
   "Refreshing paused": "Поновлення призупинено",
   "Refreshing · {} of {} games": "Поновлення ігор · {} з {}",
   "Release alerts": "Сповіщення про вихід",
@@ -2056,7 +2057,7 @@
   "It syncs the next time it's on": "Синхронізується, коли пристрій увімкнеться наступного разу",
   "It records any game that starts on this computer.": "Записує будь-яку гру, що запускається на цьому комп'ютері.",
   "It runs Windows games through Proton and updates Proton itself.": "Запускає ігри Windows через Proton і сам оновлює Proton.",
-  "It started, but Moth couldn't record it: {}": "Гра запустилася, але Moth не зміг її записати: {}",
+  "It started, but Moth couldn't record it.": "Гра запустилася, але Moth не зміг її записати.",
   "Planned to start {}, at {} a week.": "Планується почати {}, при {} на тиждень.",
   "Still in your queue, about {} left. Keep it or set it aside.": "Вона досі в черзі, залишилось близько {}. Залиш її або відклади.",
   "Still in your queue. Keep it or set it aside.": "Вона досі в черзі. Залиш її або відклади.",
@@ -3327,5 +3328,13 @@
   "It's opening, but Moth couldn't start the timer.": "Гра відкривається, але Moth не зміг запустити таймер.",
   "It's opening, but Moth couldn't start recording it.": "Гра відкривається, але Moth не зміг почати її запис.",
   "Play starts {} now.": "Тепер «Грати» запускає файл {}.",
-  "Play starts it the way Moth found it.": "«Грати» запускає гру так, як її знайшов Moth."
+  "Play starts it the way Moth found it.": "«Грати» запускає гру так, як її знайшов Moth.",
+  "Another launcher starts this game, so there is nothing to choose.": "Цю гру запускає інший лаунчер, тож обирати нічого.",
+  "Moth doesn't know where this game is installed.": "Moth не знає, де встановлено цю гру.",
+  "Reading this PC": "Читаємо цей ПК",
+  "Reading your stores": "Читаємо твої магазини",
+  "Reading {}": "Читаємо {}",
+  "Achievements {} of {}": "Досягнення: {} із {}",
+  "Rarity {} of {}": "Рідкісність: {} із {}",
+  "Art {} of {}": "Зображення: {} із {}"
 }
