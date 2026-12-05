@@ -306,14 +306,23 @@ pub(crate) fn latest_event_of(conn: &Connection, key: &str) -> Result<Option<Eve
     Ok(found.and_then(|(device, seq)| Some(EventId { device: DeviceId::new(device).ok()?, seq: seq as u64 })))
 }
 
-/// This device's own seeds (sets stamped at wall time 0) of a key that nothing has reverted.
-pub(crate) fn own_live_seeds_of(conn: &Connection, key: &str) -> Result<Vec<EventId>> {
+/// The `install` key that marks one of this device's sets as made on first run's Profile step.
+pub(crate) fn step_mark(id: &EventId) -> String {
+    format!("{STEP_MARK_PREFIX}{}", id_text(id))
+}
+
+pub(crate) const STEP_MARK_PREFIX: &str = "profile_step:";
+
+/// This device's own values of a key from first run that nothing has reverted: its seeds (sets stamped at wall time 0)
+/// and the ordinary edits its Profile step made (`step_mark`).
+pub(crate) fn own_live_step_values_of(conn: &Connection, key: &str) -> Result<Vec<EventId>> {
     let device = device_id(conn)?;
     let mut stmt = conn.prepare(
-        "SELECT seq FROM event_log e WHERE e.device = ?1 AND e.kind = 'set' AND e.target = ?2 AND e.wall_ms = 0
+        "SELECT seq FROM event_log e WHERE e.device = ?1 AND e.kind = 'set' AND e.target = ?2
+         AND (e.wall_ms = 0 OR EXISTS (SELECT 1 FROM install i WHERE i.key = ?3 || e.device || ':' || e.seq))
          AND NOT EXISTS (SELECT 1 FROM event_log c WHERE c.target = e.device || ':' || e.seq AND c.kind IN ('reverted', 'restored')) ORDER BY seq",
     )?;
-    let seqs = stmt.query_map(params![device.as_str(), key], |r| r.get::<_, i64>(0))?.collect::<rusqlite::Result<Vec<_>>>()?;
+    let seqs = stmt.query_map(params![device.as_str(), key, STEP_MARK_PREFIX], |r| r.get::<_, i64>(0))?.collect::<rusqlite::Result<Vec<_>>>()?;
     Ok(seqs.into_iter().map(|seq| EventId { device: device.clone(), seq: seq as u64 }).collect())
 }
 

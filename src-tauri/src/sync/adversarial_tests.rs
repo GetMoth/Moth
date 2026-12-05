@@ -653,6 +653,358 @@ mod profile {
         }
     }
 
+    fn avatar_key() -> String {
+        moth_core::events::sets::pref_key("profile", &["avatar".to_string()])
+    }
+
+    fn own_events_on(conn: &Connection, key: &str) -> i64 {
+        let id = session_events::device_id(conn).unwrap();
+        conn.query_row("SELECT count(*) FROM event_log WHERE device = ?1 AND target = ?2", rusqlite::params![id.as_str(), key], |r| r.get(0)).unwrap()
+    }
+
+    fn avatar_row(conn: &Connection) -> Option<String> {
+        conn.query_row("SELECT data FROM profile_avatar", [], |r| r.get::<_, String>(0)).ok().filter(|d| !d.is_empty())
+    }
+
+    fn pick_on_step(conn: &Connection, dir: &Path, png: &[u8]) {
+        crate::avatar::store(dir, png).unwrap();
+        crate::avatar::record_as(conn, dir, true, false).unwrap();
+    }
+
+    fn remove_on_step(conn: &Connection, dir: &Path) {
+        crate::avatar::remove(dir);
+        crate::avatar::record_as(conn, dir, true, false).unwrap();
+    }
+
+    fn open_setup(conn: &mut Connection, dir: &Path) -> crate::onboarding::FirstRunDraft {
+        let draft = crate::onboarding::FirstRunDraft::default();
+        crate::onboarding::set_step(conn, &draft, dir, 8, None, None).unwrap();
+        draft
+    }
+
+    #[test]
+    fn a_seed_retracted_after_a_sync_is_never_recorded_back_as_a_removal_so_a_third_devices_picture_travels() {
+        for (case, (id_a, id_b, id_c, b_acts)) in [("da", "db", "dc", true), ("dc", "db", "da", true), ("da", "db", "dc", false), ("dc", "db", "da", false)].into_iter().enumerate() {
+            let (dir_a, dir_b, dir_c, share) = (folder(&format!("echo-a{case}")), folder(&format!("echo-b{case}")), folder(&format!("echo-c{case}")), folder(&format!("echo-share{case}")));
+            let a = device_named(&dir_a, id_a);
+            rename(&a, "Mira");
+            let mut b = device_named(&dir_b, id_b);
+            open_setup(&mut b, &dir_b);
+            if b_acts {
+                pick_on_step(&b, &dir_b, &picture(122));
+            }
+            round(&[&a, &b], &share, &key(22));
+            if b_acts {
+                assert!(crate::avatar::current(&dir_a).is_some(), "case {case}: the seed reached the set-up device");
+                remove_on_step(&b, &dir_b);
+            }
+            round(&[&a, &b], &share, &key(22));
+            round(&[&a, &b], &share, &key(22));
+            assert_eq!(own_events_on(&a, &avatar_key()), 0, "case {case}: the device that only received the seed records nothing when it is taken back");
+            assert!(!chosen(&a, "avatar") && !chosen(&b, "avatar"), "case {case}: nothing became a chosen removal");
+            assert!(crate::avatar::current(&dir_a).is_none() && avatar_row(&a).is_none(), "case {case}: the taken-back seed is gone from the set-up device");
+            let mut c = device_named(&dir_c, id_c);
+            open_setup(&mut c, &dir_c);
+            let own_c = picture(123);
+            pick_on_step(&c, &dir_c, &own_c);
+            round(&[&a, &b, &c], &share, &key(22));
+            round(&[&a, &b, &c], &share, &key(22));
+            for (who, conn, dir) in [("a", &a, &dir_a), ("b", &b, &dir_b), ("c", &c, &dir_c)] {
+                assert_eq!(avatar_row(conn), crate::avatar::synced_copy(&own_c), "case {case}: the third device's picture holds on {who}");
+                assert!(crate::avatar::current(dir).is_some(), "case {case}: and is on disk on {who}");
+            }
+            for d in [dir_a, dir_b, dir_c, share] {
+                let _ = std::fs::remove_dir_all(d);
+            }
+        }
+    }
+
+    #[test]
+    fn undoing_a_setup_after_a_sync_takes_its_picture_back_everywhere_without_a_removal_being_recorded() {
+        for (case, (id_a, id_b, id_c)) in [("da", "db", "dc"), ("dc", "db", "da")].into_iter().enumerate() {
+            let (dir_a, dir_b, dir_c, share) = (folder(&format!("undo-echo-a{case}")), folder(&format!("undo-echo-b{case}")), folder(&format!("undo-echo-c{case}")), folder(&format!("undo-echo-share{case}")));
+            let a = device_named(&dir_a, id_a);
+            let mut b = device_named(&dir_b, id_b);
+            let draft = open_setup(&mut b, &dir_b);
+            first_run_profile(&b, &dir_b, "Owl", &picture(131));
+            let undo = UndoStore::default();
+            let done = crate::onboarding::finish(&mut b, &draft, &undo, &dir_b, &crate::onboarding::FinishArgs { picks: &[], start_first: false, hours_per_week: 8, week_start: "monday" }).unwrap();
+            round(&[&a, &b], &share, &key(23));
+            assert!(crate::avatar::current(&dir_a).is_some() && name(&a).as_deref() == Some("Owl"), "case {case}: the seeded profile reached the other device");
+            crate::undo::apply(&mut b, undo.take(&done.undo).unwrap()).unwrap();
+            round(&[&a, &b], &share, &key(23));
+            round(&[&a, &b], &share, &key(23));
+            for field in ["avatar", "name"] {
+                let key = moth_core::events::sets::pref_key("profile", &[field.to_string()]);
+                assert_eq!(own_events_on(&a, &key), 0, "case {case}: the other device records no {field} of its own");
+                assert!(!chosen(&a, field) && !chosen(&b, field), "case {case}: no {field} became a chosen value");
+            }
+            assert!(crate::avatar::current(&dir_a).is_none() && name(&a).is_none(), "case {case}: the undone profile is gone from the other device too");
+            let mut c = device_named(&dir_c, id_c);
+            open_setup(&mut c, &dir_c);
+            pick_on_step(&c, &dir_c, &picture(132));
+            round(&[&a, &b, &c], &share, &key(23));
+            round(&[&a, &b, &c], &share, &key(23));
+            for (who, dir) in [("a", &dir_a), ("b", &dir_b), ("c", &dir_c)] {
+                assert!(crate::avatar::current(dir).is_some(), "case {case}: the third device's picture shows on {who}");
+            }
+            for d in [dir_a, dir_b, dir_c, share] {
+                let _ = std::fs::remove_dir_all(d);
+            }
+        }
+    }
+
+    #[test]
+    fn removing_a_picture_picked_over_the_one_shown_on_the_profile_step_puts_the_shown_one_back_everywhere() {
+        for (case, (id_a, id_b, a_chosen)) in [("da", "db", true), ("db", "da", true), ("da", "db", false), ("db", "da", false)].into_iter().enumerate() {
+            let (dir_a, dir_b, share) = (folder(&format!("pick-over-a{case}")), folder(&format!("pick-over-b{case}")), folder(&format!("pick-over-share{case}")));
+            let a = device_named(&dir_a, id_a);
+            let original = picture(141);
+            if a_chosen {
+                rename(&a, "Mira");
+                set_picture(&a, &dir_a, &original);
+            } else {
+                first_run_profile(&a, &dir_a, "Kit", &original);
+            }
+            let mut b = device_named(&dir_b, id_b);
+            open_setup(&mut b, &dir_b);
+            round(&[&a, &b], &share, &key(24));
+            assert!(crate::avatar::current(&dir_b).is_some(), "case {case}: the other device's picture shows on the step");
+            let own = picture(142);
+            pick_on_step(&b, &dir_b, &own);
+            assert_eq!(crate::avatar::current(&dir_b).as_deref(), Some(&own[..]), "case {case}: the pick shows");
+            round(&[&a, &b], &share, &key(24));
+            assert_ne!(crate::avatar::current(&dir_a).as_deref(), Some(&original[..]), "case {case}: a pick over a picture the person saw is their choice and travels");
+            remove_on_step(&b, &dir_b);
+            assert!(crate::avatar::current(&dir_b).is_some(), "case {case}: taking the pick back shows the picture that was there");
+            round(&[&a, &b], &share, &key(24));
+            round(&[&a, &b], &share, &key(24));
+            assert!(crate::avatar::current(&dir_a).is_some(), "case {case}: the other device has its picture again");
+            assert_eq!(avatar_row(&a), crate::avatar::synced_copy(&original), "case {case}: the one it had before the pick");
+            assert_eq!(avatar_row(&b), avatar_row(&a), "case {case}: both devices agree");
+            for d in [dir_a, dir_b, share] {
+                let _ = std::fs::remove_dir_all(d);
+            }
+        }
+    }
+
+    #[test]
+    fn undoing_a_setup_that_changed_the_name_shown_on_the_profile_step_puts_that_name_back_everywhere() {
+        let (dir_a, dir_b, share) = (folder("name-over-a"), folder("name-over-b"), folder("name-over-share"));
+        let a = device(&dir_a);
+        rename(&a, "Mira");
+        let mut b = device(&dir_b);
+        let draft = open_setup(&mut b, &dir_b);
+        round(&[&a, &b], &share, &key(25));
+        assert_eq!(name(&b).as_deref(), Some("Mira"));
+        crate::profile::set_name_as(&b, &UndoStore::default(), "Owl", true).unwrap().unwrap();
+        let undo = UndoStore::default();
+        let done = crate::onboarding::finish(&mut b, &draft, &undo, &dir_b, &crate::onboarding::FinishArgs { picks: &[], start_first: false, hours_per_week: 8, week_start: "monday" }).unwrap();
+        round(&[&a, &b], &share, &key(25));
+        assert_eq!(name(&a).as_deref(), Some("Owl"), "the name typed over the one shown travels");
+        crate::undo::apply(&mut b, undo.take(&done.undo).unwrap()).unwrap();
+        round(&[&a, &b], &share, &key(25));
+        round(&[&a, &b], &share, &key(25));
+        assert_eq!((name(&a).as_deref(), name(&b).as_deref()), (Some("Mira"), Some("Mira")), "Undo takes the typed name back instead of sending no name");
+        for d in [dir_a, dir_b, share] {
+            let _ = std::fs::remove_dir_all(d);
+        }
+    }
+
+    #[derive(Clone, Copy, Debug, PartialEq)]
+    enum Held {
+        Chosen,
+        Seeded,
+        Empty,
+    }
+
+    #[derive(Clone, Copy, Debug, PartialEq)]
+    enum Act {
+        Pick,
+        PickThenRemove,
+        PickThenUndo,
+        RemoveWhatShows,
+    }
+
+    #[derive(Clone, Copy, Debug, PartialEq)]
+    enum Sync {
+        NoneBefore,
+        Before,
+        AfterPick,
+    }
+
+    #[derive(Clone, Copy, Debug, PartialEq)]
+    enum Who {
+        A,
+        B,
+        C,
+    }
+
+    /// What the person on B saw when they pressed Remove.
+    #[derive(Clone, Copy, Debug, PartialEq)]
+    enum Saw {
+        Nothing,
+        OwnPick,
+        Other,
+    }
+
+    /// The picture every device should end on, from what each person meant: the newest value somebody chose on purpose
+    /// (a pick or a removal of a picture they saw) wins; with none, the seed of the largest device id; with no seed, none.
+    fn expected(chosen: &[Option<Who>], seeds: &[(Who, &str)]) -> Option<Who> {
+        match chosen.last() {
+            Some(value) => *value,
+            None => seeds.iter().max_by_key(|(_, id)| *id).map(|(who, _)| *who),
+        }
+    }
+
+    #[test]
+    fn every_profile_step_picture_scenario_keeps_choices_over_seeds_and_takes_back_only_its_own_pick_when_a_chose_one() {
+        profile_step_matrix(Held::Chosen);
+    }
+
+    #[test]
+    fn every_profile_step_picture_scenario_keeps_choices_over_seeds_and_takes_back_only_its_own_pick_when_a_seeded_one() {
+        profile_step_matrix(Held::Seeded);
+    }
+
+    #[test]
+    fn every_profile_step_picture_scenario_keeps_choices_over_seeds_and_takes_back_only_its_own_pick_when_a_has_none() {
+        profile_step_matrix(Held::Empty);
+    }
+
+    /// A folder in memory where the system has one, so the matrix's many passes are not slowed by disk syncs.
+    fn memory_folder(name: &str) -> PathBuf {
+        let shm = Path::new("/dev/shm");
+        if !shm.is_dir() {
+            return folder(name);
+        }
+        let d = shm.join(format!("moth-adv-{name}-{}-{}", std::process::id(), Uuid::new_v4().simple()));
+        std::fs::create_dir_all(&d).unwrap();
+        d
+    }
+
+    fn profile_step_matrix(held: Held) {
+        let mut failures = Vec::new();
+        let mut ran = 0;
+        let (pa, pb, pc) = (picture(151), picture(152), picture(153));
+        let copies = [crate::avatar::synced_copy(&pa).unwrap(), crate::avatar::synced_copy(&pb).unwrap(), crate::avatar::synced_copy(&pc).unwrap()];
+        for act in [Act::Pick, Act::PickThenRemove, Act::PickThenUndo, Act::RemoveWhatShows] {
+            for sync in [Sync::NoneBefore, Sync::Before, Sync::AfterPick] {
+                for ids in [["da", "db", "dc"], ["dc", "db", "da"]] {
+                    for devices in [2, 3] {
+                        let tag = format!("{held:?}/{act:?}/{sync:?}/{}{}{}/{devices}", ids[0], ids[1], ids[2]);
+                        let n = ran;
+                        ran += 1;
+                        let (dir_a, dir_b, dir_c, share) = (memory_folder(&format!("mx-{held:?}-a{n}")), memory_folder(&format!("mx-{held:?}-b{n}")), memory_folder(&format!("mx-{held:?}-c{n}")), memory_folder(&format!("mx-{held:?}-s{n}")));
+                        let mut chosen_values: Vec<Option<Who>> = Vec::new();
+                        let mut seeds: Vec<(Who, &str)> = Vec::new();
+                        let a = device_named(&dir_a, ids[0]);
+                        match held {
+                            Held::Chosen => {
+                                set_picture(&a, &dir_a, &pa);
+                                chosen_values.push(Some(Who::A));
+                            }
+                            Held::Seeded => {
+                                first_run_profile(&a, &dir_a, "Kit", &pa);
+                                seeds.push((Who::A, ids[0]));
+                            }
+                            Held::Empty => {}
+                        }
+                        let a_events = own_events_on(&a, &avatar_key());
+                        let mut b = device_named(&dir_b, ids[1]);
+                        let draft = open_setup(&mut b, &dir_b);
+                        if sync == Sync::Before {
+                            round(&[&a, &b], &share, &key(30));
+                        }
+                        let mut saw = Saw::Nothing;
+                        let mut undo_token = None;
+                        let undo = UndoStore::default();
+                        if act != Act::RemoveWhatShows {
+                            let replaced_a_shown_picture = crate::avatar::current(&dir_b).is_some();
+                            pick_on_step(&b, &dir_b, &pb);
+                            if replaced_a_shown_picture {
+                                chosen_values.push(Some(Who::B));
+                            } else {
+                                seeds.push((Who::B, ids[1]));
+                            }
+                            if act == Act::PickThenUndo {
+                                undo_token = Some(crate::onboarding::finish(&mut b, &draft, &undo, &dir_b, &crate::onboarding::FinishArgs { picks: &[], start_first: false, hours_per_week: 8, week_start: "monday" }).unwrap().undo);
+                            }
+                        }
+                        if sync == Sync::AfterPick {
+                            round(&[&a, &b], &share, &key(30));
+                        }
+                        match act {
+                            Act::PickThenRemove | Act::RemoveWhatShows => {
+                                saw = match crate::avatar::current(&dir_b) {
+                                    None => Saw::Nothing,
+                                    Some(p) if p == pb => Saw::OwnPick,
+                                    Some(_) => Saw::Other,
+                                };
+                                if saw != Saw::Nothing {
+                                    remove_on_step(&b, &dir_b);
+                                }
+                            }
+                            Act::PickThenUndo => crate::undo::apply(&mut b, undo.take(&undo_token.unwrap()).unwrap()).unwrap(),
+                            Act::Pick => {}
+                        }
+                        match saw {
+                            Saw::OwnPick => {
+                                chosen_values.retain(|v| *v != Some(Who::B));
+                                seeds.retain(|(w, _)| *w != Who::B);
+                            }
+                            Saw::Other => chosen_values.push(None),
+                            Saw::Nothing => {}
+                        }
+                        if act == Act::PickThenUndo {
+                            chosen_values.retain(|v| *v != Some(Who::B));
+                            seeds.retain(|(w, _)| *w != Who::B);
+                        }
+                        round(&[&a, &b], &share, &key(30));
+                        round(&[&a, &b], &share, &key(30));
+                        let mut all: Vec<(Who, &Connection, &Path)> = vec![(Who::A, &a, &dir_a), (Who::B, &b, &dir_b)];
+                        let c;
+                        if devices == 3 {
+                            let mut fresh = device_named(&dir_c, ids[2]);
+                            open_setup(&mut fresh, &dir_c);
+                            pick_on_step(&fresh, &dir_c, &pc);
+                            seeds.push((Who::C, ids[2]));
+                            c = fresh;
+                            all.push((Who::C, &c, &dir_c));
+                            let conns: Vec<&Connection> = all.iter().map(|(_, conn, _)| *conn).collect();
+                            round(&conns, &share, &key(30));
+                            round(&conns, &share, &key(30));
+                        }
+                        let want = expected(&chosen_values, &seeds).map(|who| copies[who as usize].clone());
+                        let mut problems = Vec::new();
+                        for (who, conn, dir) in &all {
+                            if avatar_row(conn) != want {
+                                problems.push(format!("{who:?} ends on the wrong picture"));
+                            }
+                            if crate::avatar::current(dir).is_some() != want.is_some() {
+                                problems.push(format!("{who:?}'s file does not match its row"));
+                            }
+                            if chosen_values.is_empty() && chosen(conn, "avatar") {
+                                problems.push(format!("{who:?} holds a chosen value nobody chose"));
+                            }
+                        }
+                        if own_events_on(&a, &avatar_key()) != a_events {
+                            problems.push("A recorded a picture event it never made".to_string());
+                        }
+                        if !problems.is_empty() {
+                            failures.push(format!("{tag} (B saw {saw:?}): {}", problems.join("; ")));
+                        }
+                        for d in [dir_a, dir_b, dir_c, share] {
+                            let _ = std::fs::remove_dir_all(d);
+                        }
+                    }
+                }
+            }
+        }
+        assert_eq!(ran, 48);
+        assert!(failures.is_empty(), "{} of {ran} scenarios broke a rule:\n{}", failures.len(), failures.join("\n"));
+    }
+
     #[test]
     fn undoing_a_finished_setup_puts_a_chosen_name_and_picture_back_as_edits() {
         let (dir_a, dir_b, share) = (folder("profile-undo-chosen-a"), folder("profile-undo-chosen-b"), folder("profile-undo-chosen-share"));

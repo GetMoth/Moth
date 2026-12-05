@@ -60,6 +60,7 @@ pub fn replay(conn: &mut Connection, draft: &FirstRunDraft) -> Result<()> {
     crate::db::write(conn, |tx| {
         set_done(tx, false)?;
         let user = repo::current_user(tx)?;
+        crate::set_events::forget_step_marks(tx)?;
         first_run_state::start_replay(tx, &user, &now_text())
     })?;
     draft.clear();

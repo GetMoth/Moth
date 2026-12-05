@@ -209,10 +209,24 @@ pub(crate) fn seed_from_file(conn: &rusqlite::Connection, uuid: &str, data_dir: 
 /// disk, so the same copy is never written twice and a local original is never replaced by its own
 /// synced copy.
 pub fn materialize(conn: &rusqlite::Connection) -> anyhow::Result<()> {
-    match conn.path().filter(|p| !p.is_empty()).and_then(|p| Path::new(p).parent()) {
+    match data_dir_of(conn) {
         Some(dir) => materialize_in(conn, dir),
         None => Ok(()),
     }
+}
+
+fn data_dir_of(conn: &rusqlite::Connection) -> Option<&Path> {
+    conn.path().filter(|p| !p.is_empty()).and_then(|p| Path::new(p).parent())
+}
+
+/// The log holds no picture for this profile: the synced copy and the file go. No row is left, so nothing reads as a
+/// removal somebody chose.
+pub(crate) fn forget(conn: &rusqlite::Connection, uuid: &str) -> anyhow::Result<()> {
+    conn.execute("DELETE FROM profile_avatar WHERE uuid = ?1", [uuid])?;
+    if let Some(dir) = data_dir_of(conn) {
+        remove(dir);
+    }
+    Ok(())
 }
 
 pub(crate) fn materialize_in(conn: &rusqlite::Connection, data_dir: &Path) -> anyhow::Result<()> {
@@ -252,13 +266,20 @@ pub fn serve(data_dir: &Path, request: &tauri::http::Request<Vec<u8>>) -> tauri:
 }
 
 fn changed(app: &AppHandle, state: &AppState, undo: &UndoStore, before: Option<Vec<u8>>, toast: &str, first_run: bool) -> Result<SettingsChange, String> {
-    changed_with(crate::change_cover::lang_of(state), &state.data_dir, undo, before, toast, first_run, || {
+    let recorded = std::cell::Cell::new(false);
+    let out = changed_with(crate::change_cover::lang_of(state), &state.data_dir, undo, before, toast, first_run, || {
         let conn = state.open()?;
-        let permission = crate::notify_permission::current(app, &conn).map_err(|e| e.to_string())?;
-        let view = settings::build_view(&conn, &state.data_dir, &state.repo_root, permission).map_err(|e| e.to_string())?;
         record_as(&conn, &state.data_dir, first_run, false).map_err(|e| e.to_string())?;
-        Ok(view)
-    })
+        recorded.set(true);
+        let permission = crate::notify_permission::current(app, &conn).map_err(|e| e.to_string())?;
+        settings::build_view(&conn, &state.data_dir, &state.repo_root, permission).map_err(|e| e.to_string())
+    });
+    if out.is_err() && recorded.get() {
+        if let Err(e) = state.open().map_err(|e| anyhow::anyhow!(e)).and_then(|conn| record_as(&conn, &state.data_dir, first_run, false)) {
+            log::warn!("avatar: could not record the picture put back after a failed change: {e:#}");
+        }
+    }
+    out
 }
 
 /// The picture on disk has already changed from `before`. The undo entry holding `before` is made

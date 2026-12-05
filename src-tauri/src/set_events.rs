@@ -427,6 +427,20 @@ fn rows_of(conn: &Connection, t: &Synced) -> Result<BTreeMap<String, Value>> {
     Ok(out)
 }
 
+/// The rows of a synced table that may differ from the log as local edits. An empty picture row the log holds nothing
+/// for is no picture, the same as no row: it is never recorded, so a projection of nothing cannot come back as a chosen
+/// removal.
+fn local_rows(conn: &Connection, t: &Synced, recorded: &BTreeMap<String, Value>) -> Result<BTreeMap<String, Value>> {
+    let mut rows = rows_of(conn, t)?;
+    if t.table == "profile" {
+        let key = pref_key("profile", &["avatar".to_string()]);
+        if !recorded.contains_key(&key) && rows.get(&key).is_some_and(|v| v.as_str() == Some("")) {
+            rows.remove(&key);
+        }
+    }
+    Ok(rows)
+}
+
 /// A scalar preference still at its default that neither its own key nor the old one-array row has ever carried a value for: nobody chose it, so it is recorded at wall time 0.
 fn is_scalar_seed(conn: &Connection, table: &str, key: &str, value: &Value) -> Result<bool> {
     if table != "prefs_scalar" {
@@ -446,7 +460,7 @@ fn sync_in(conn: &Connection, tables: &[Synced]) -> Result<usize> {
     let mut n = 0;
     for t in tables {
         let prefix = format!("{PREF_PREFIX}{}:", t.table);
-        let pending = changes(&prefix, &recorded, &rows_of(conn, t)?);
+        let pending = changes(&prefix, &recorded, &local_rows(conn, t, &recorded)?);
         for (key, value) in pending {
             let value = if value.is_null() { value } else { outgoing(conn, &key, value)? };
             if is_scalar_seed(conn, t.table, &key, &value)? {
@@ -502,12 +516,12 @@ pub fn put_many_unchosen(conn: &Connection, uuid: &str, edits: Vec<Edit>) -> Res
     })
 }
 
-/// Records one profile row (`name` or `avatar`) set on first run's Profile step as a seed, like the first-run weekly
-/// hours: a name or picture somebody chose, here or on a device synced later, wins over it. When a chosen value
-/// already holds the row, the person saw it prefilled and changed it, so it is recorded as an ordinary edit. A row the
-/// table no longer holds (`undoing`: Undo back to no name or no picture) retracts this device's own seeds for it instead of
-/// recording an empty one, so whatever another device holds for the row stands and the table follows the log. An edit this device made itself and chose is still removed by the Undo, as an ordinary edit.
-/// An empty row that is not an Undo (Remove picture on the Profile step) retracts the same way when only this device's own seed holds the row, and is otherwise the person's own removal, recorded as an ordinary edit.
+/// Records one profile row (`name` or `avatar`) as first run's Profile step (or the Undo of a finished setup) leaves
+/// it. What the step puts there is this device's own step value: a seed while nothing else holds the row, and an
+/// ordinary edit, marked as the step's (`step_mark`), when it changes a value the person saw that the step did not put
+/// there (another device's, or this device's from before the setup). A removal, or an Undo, of the step's own value
+/// retracts it instead of recording an empty one, so what held the row before stands. A removal of a value the step did
+/// not put there is the person's own removal of what they saw, recorded as an ordinary edit. README "Synced profile".
 pub fn record_profile_seed(conn: &Connection, field: &str, undoing: bool) -> Result<()> {
     crate::db::write(conn, |conn| {
         let key = pref_key("profile", &[field.to_string()]);
@@ -515,24 +529,42 @@ pub fn record_profile_seed(conn: &Connection, field: &str, undoing: bool) -> Res
         let held = rows_of(conn, t)?.remove(&key).filter(|v| !v.is_null());
         let empty = held.as_ref().is_none_or(|v| field == "avatar" && v.as_str() == Some(""));
         let own = crate::session_events::device_id(conn)?;
-        let own_seed_holds = !chosen_value_holds(conn, &key)? && crate::session_events::latest_event_of(conn, &key)?.is_some_and(|id| id.device == own);
-        if empty && (undoing || own_seed_holds) {
-            retract_own_seeds(conn, &key)?;
-            if crate::session_events::latest_event_of(conn, &key)?.is_none_or(|id| id.device != own) {
+        let step_values = crate::session_events::own_live_step_values_of(conn, &key)?;
+        let latest = crate::session_events::latest_event_of(conn, &key)?;
+        let step_holds = latest.as_ref().is_some_and(|id| step_values.contains(id));
+        let uuid = crate::repo::current_user(conn)?;
+        if undoing || (empty && step_holds) {
+            for target in step_values {
+                emit(conn, Fact::Reverted { target }, Some("manual"))?;
+            }
+            if empty {
+                if crate::session_events::latest_event_of(conn, &key)?.is_none_or(|id| id.device != own) {
+                    project_profile_row(conn, field, &key)?;
+                }
+            } else if !chosen_value_holds(conn, &key)? {
+                put_many_unchosen(conn, &uuid, vec![("profile", vec![field.to_string()], held)])?;
+            }
+        } else if empty {
+            if latest.is_none() {
                 project_profile_row(conn, field, &key)?;
             }
-        } else if !empty && !chosen_value_holds(conn, &key)? {
-            put_many_unchosen(conn, &crate::repo::current_user(conn)?, vec![("profile", vec![field.to_string()], held)])?;
+        } else if (latest.is_some() && !step_holds) || chosen_value_holds(conn, &key)? {
+            if put_many(conn, &uuid, vec![("profile", vec![field.to_string()], held)])? > 0 {
+                if let Some(id) = crate::session_events::latest_event_of(conn, &key)?.filter(|id| id.device == own) {
+                    conn.execute("INSERT OR REPLACE INTO install (key, value) VALUES (?1, ?2)", rusqlite::params![crate::session_events::step_mark(&id), key])?;
+                }
+            }
+        } else {
+            put_many_unchosen(conn, &uuid, vec![("profile", vec![field.to_string()], held)])?;
         }
         sync_lists(conn)?;
         Ok(())
     })
 }
 
-fn retract_own_seeds(conn: &Connection, key: &str) -> Result<()> {
-    for target in crate::session_events::own_live_seeds_of(conn, key)? {
-        emit(conn, Fact::Reverted { target }, Some("manual"))?;
-    }
+/// A new run of first run (Settings' "Run setup again") starts with no step values: what an earlier run left is the person's.
+pub fn forget_step_marks(conn: &Connection) -> Result<()> {
+    conn.execute("DELETE FROM install WHERE substr(key, 1, ?2) = ?1", rusqlite::params![crate::session_events::STEP_MARK_PREFIX, crate::session_events::STEP_MARK_PREFIX.len() as i64])?;
     Ok(())
 }
 
@@ -542,9 +574,6 @@ fn project_profile_row(conn: &Connection, field: &str, key: &str) -> Result<()> 
     match local_recorded(conn)?.get(key).filter(|v| !v.is_null()) {
         Some(v) => {
             write_row(conn, "profile", &uuid, &parts, v)?;
-        }
-        None if field == "avatar" => {
-            conn.execute("DELETE FROM profile_avatar WHERE uuid = ?1", [&uuid])?;
         }
         None => delete_row(conn, "profile", &uuid, &parts)?,
     }
@@ -755,7 +784,7 @@ fn recorded_matches(conn: &Connection, tables: &[Synced]) -> Result<bool> {
     let recorded = local_recorded(conn)?;
     for t in tables {
         let prefix = format!("{PREF_PREFIX}{}:", t.table);
-        if !changes(&prefix, &recorded, &rows_of(conn, t)?).is_empty() {
+        if !changes(&prefix, &recorded, &local_rows(conn, t, &recorded)?).is_empty() {
             return Ok(false);
         }
     }
@@ -771,7 +800,7 @@ pub fn drift(conn: &Connection) -> Result<Vec<(&'static str, Vec<String>)>> {
         let mut keys = vec![];
         for t in tables {
             let prefix = format!("{PREF_PREFIX}{}:", t.table);
-            let rows = rows_of(conn, t)?;
+            let rows = local_rows(conn, t, &recorded)?;
             let pending = changes(&prefix, &recorded, &rows);
             for (key, value) in pending {
                 if is_scalar_seed(conn, t.table, &key, &value)? {
@@ -1157,9 +1186,7 @@ fn delete_row(conn: &Connection, table: &str, uuid: &str, parts: &[String]) -> R
                 conn.execute("UPDATE profiles SET display_name = NULL WHERE uuid = ?1", [uuid])?;
             }
             [field] if field == "handle" => crate::profile::save_handle(conn, uuid, None)?,
-            [field] if field == "avatar" => {
-                conn.execute("UPDATE profile_avatar SET data = '' WHERE uuid = ?1", [uuid])?;
-            }
+            [field] if field == "avatar" => crate::avatar::forget(conn, uuid)?,
             _ => {}
         },
         "shelves" => {
