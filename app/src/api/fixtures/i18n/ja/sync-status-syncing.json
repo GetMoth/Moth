@@ -43,7 +43,7 @@
       "name": "Mira's phone",
       "icon": "device-mobile",
       "this_device": false,
-      "sub": "Android · 同じネットワーク · 最終確認 たった今",
+      "sub": "Android · 同じネットワーク · 最終接続 たった今",
       "state": "syncing",
       "chip": {
         "label": "同期中",
@@ -57,7 +57,7 @@
           "value": "Android"
         },
         {
-          "label": "最終確認",
+          "label": "最終接続",
           "value": "たった今"
         },
         {
@@ -82,7 +82,7 @@
       "name": "Steam Deck",
       "icon": "game-controller",
       "this_device": false,
-      "sub": "SteamOS · 同じネットワーク · 最終確認 5 分前",
+      "sub": "SteamOS · 同じネットワーク · 最終接続 5 分前",
       "state": "ok",
       "chip": {
         "label": "最新です",
@@ -96,7 +96,7 @@
           "value": "SteamOS"
         },
         {
-          "label": "最終確認",
+          "label": "最終接続",
           "value": "5 分前"
         },
         {

@@ -998,7 +998,7 @@
   "Screen set to {}.": "Экран: {}.",
   "Scroll to begin": "Прокрути, чтобы начать",
   "Search by name, or add your own.": "Ищи по названию или добавь свою.",
-  "Secret store round trip": "Проверка хранилища секретов",
+  "Secret store round trip": "Хранилище секретов: запись и чтение",
   "Secrets": "Секреты",
   "See all {}": "Показать все: {}",
   "See what's in it": "Посмотреть, что внутри",

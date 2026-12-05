@@ -40,10 +40,10 @@
       "name": "Mira's phone",
       "icon": "device-mobile",
       "this_device": false,
-      "sub": "Android · 同じネットワーク · 最終確認 5 日前",
+      "sub": "Android · 同じネットワーク · 最終接続 5 日前",
       "state": "far",
       "chip": {
-        "label": "5 日間、確認されていません",
+        "label": "5 日間、接続がありません",
         "tone": "late"
       },
       "link": "far",
@@ -54,7 +54,7 @@
           "value": "Android"
         },
         {
-          "label": "最終確認",
+          "label": "最終接続",
           "value": "5 日前"
         },
         {
@@ -63,7 +63,7 @@
         },
         {
           "label": "状態",
-          "value": "5 日間、確認されていません"
+          "value": "5 日間、接続がありません"
         }
       ],
       "forget": {

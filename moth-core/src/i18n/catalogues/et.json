@@ -1462,7 +1462,7 @@
   "Screen": "Ekraan",
   "Screen set to {}.": "Ekraani valik: {}.",
   "Search by name, or add your own.": "Otsi nime järgi või lisa enda oma.",
-  "Secret store round trip": "Saladuste hoidla edasi-tagasi kontroll",
+  "Secret store round trip": "Saladuste hoidla kirjutamine ja lugemine",
   "Secrets": "Saladused",
   "See what's in it": "Vaata, mis selles on",
   "Seen {}": "Nähtud {}",

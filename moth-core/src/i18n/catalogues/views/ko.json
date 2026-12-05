@@ -785,7 +785,7 @@
  "{} played this run · since {}": "이번 도전에서 {} 플레이 · {} 이후",
  "{} release": "{} 출시작",
  "{} reports {}. Moth didn't record some of this play.": "{}의 기록은 {}이에요. Moth가 기록하지 않은 플레이가 있어요.",
- "{} reports {}. Moth didn't record some of this play. Notifications asks you to place it.": "{}의 기록은 {}이에요. Moth가 기록하지 않은 플레이가 있어요. 알림에서 어디에 넣을지 확인하세요.",
+ "{} reports {}. Moth didn't record some of this play. Notifications asks you to place it.": "{}의 기록은 {}이에요. Moth가 기록하지 않은 플레이가 있어요. 알림에서 어디에 넣을지 물어봐요.",
  "{} reports {}. Moth may have counted idle time.": "{}의 기록은 {}이에요. Moth가 방치 시간을 센 걸 수도 있어요.",
  "{} says {}": "{}의 기록은 {}",
  "{} says {} across {} between {} and {} that Moth didn't see.": "{}에 따르면 Moth가 보지 못한 플레이가 {} 있고, {}에 걸쳐 {}에서 {} 사이에 있어요.",

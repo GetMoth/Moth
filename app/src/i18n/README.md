@@ -20,6 +20,7 @@ Most words on screen come from Rust views. Some are written in the components: b
 - Translations are in `moth-core/src/i18n/catalogues/ui/<code>.json`. Rust copy has its own files one folder up, so the two never conflict.
 - Every language must translate every key. `keys.test.ts` fails when a UI catalogue misses one, and moth-core's `every_catalogue_has_every_rust_and_ui_key` fails for Rust and UI keys alike. Machine drafts are fine; they improve from user feedback. Before 2026-12-02 nothing checked this and 13 keys slipped through in every language.
 - At startup `main.tsx` loads `api.uiCopy()`: the entries for the chosen language. Changing the language reloads the app.
+- No "check" word where the English has none (review C1, 2026-12-05). A translation follows the English verb: "see", "ask", "test", "look into", "make sure", never a check/verify/inspect word (ja 確認/チェック, ko 확인/체크/점검, zh 检查/确认, de prüfen, fr vérifier, he בדיקה, ...). Japanese "Moth can see" is 把握, "asks" is たずねる; ticking a box is 印を付ける in Japanese and 표시 in Korean. Kept on purpose: a confirm button or "type DELETE to confirm" (確認, 확인, 确认), "controller", "Parental Controls", "two-step" authenticator terms, and words that only contain the letters (French échec, Finnish viikolla).
 
 ## Checking layouts
 

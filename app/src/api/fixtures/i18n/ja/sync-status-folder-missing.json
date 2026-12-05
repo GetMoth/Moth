@@ -40,7 +40,7 @@
       "name": "Mira's phone",
       "icon": "device-mobile",
       "this_device": false,
-      "sub": "Android · 同じネットワーク · 最終確認 たった今",
+      "sub": "Android · 同じネットワーク · 最終接続 たった今",
       "state": "ok",
       "chip": {
         "label": "最新です",
@@ -54,7 +54,7 @@
           "value": "Android"
         },
         {
-          "label": "最終確認",
+          "label": "最終接続",
           "value": "たった今"
         },
         {

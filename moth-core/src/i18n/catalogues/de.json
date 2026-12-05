@@ -3576,7 +3576,7 @@
   "Moth is recording but couldn't save its status file {} times in a row, so a crash could lose recent play.|other": "Moth zeichnet auf, konnte seine Statusdatei aber {}-mal in Folge nicht speichern, daher könnte ein Absturz die letzte Spielzeit verlieren.",
   "No IsThereAnyDeal key saved.": "Kein IsThereAnyDeal-Schlüssel gespeichert.",
   "Not enough disk space for the game to start.": "Nicht genug Speicherplatz, um das Spiel zu starten.",
-  "Notifications already asks about these hours. Place them there.": "Benachrichtigungen fragt bereits nach diesen Stunden. Ordne sie dort zu.",
+  "Notifications already asks about these hours. Place them there.": "In den Benachrichtigungen wird bereits nach diesen Stunden gefragt. Ordne sie dort zu.",
   "Off for the moment: Moth paused recording while it works on your data.": "Vorübergehend aus: Moth hat die Aufzeichnung pausiert, während es an deinen Daten arbeitet.",
   "Off right now: recording isn't running. {}": "Gerade aus: Die Aufzeichnung läuft nicht. {}",
   "Off: this switch is off, so Moth will not start recording by itself.": "Aus: Dieser Schalter ist aus, daher startet Moth die Aufzeichnung nicht von selbst.",

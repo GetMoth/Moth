@@ -785,7 +785,7 @@
  "{} played this run · since {}": "这一轮已玩 {} · 自 {} 起",
  "{} release": "{} 发行",
  "{} reports {}. Moth didn't record some of this play.": "{} 报告 {}。这些游玩中有一部分 Moth 没有记录。",
- "{} reports {}. Moth didn't record some of this play. Notifications asks you to place it.": "{} 报告 {}。这些游玩中有一部分 Moth 没有记录。请在通知中确认放到哪里。",
+ "{} reports {}. Moth didn't record some of this play. Notifications asks you to place it.": "{} 报告 {}。这些游玩中有一部分 Moth 没有记录。通知会问你放到哪里。",
  "{} reports {}. Moth may have counted idle time.": "{} 上报的是 {}。Moth 可能把挂机时间也算进去了。",
  "{} says {}": "{} 记录为 {}",
  "{} says {} across {} between {} and {} that Moth didn't see.": "{} 表示 Moth 没看到的游玩有 {}，涉及 {}，发生在 {} 到 {} 之间。",
