@@ -1001,7 +1001,7 @@ fn write_profile(conn: &Connection, uuid: &str, parts: &[String], value: &Value)
     let ([field], Some(text)) = (parts, value.as_str()) else { return Ok(false) };
     match field.as_str() {
         "name" => {
-            if moth_core::profile::check_name(text).ok().as_deref() != Some(text) {
+            if moth_core::profile::check_name(moth_core::i18n::Lang::default(), text).ok().as_deref() != Some(text) {
                 return Ok(false);
             }
             conn.execute("UPDATE profiles SET display_name = ?2 WHERE uuid = ?1", rusqlite::params![uuid, text])?;
