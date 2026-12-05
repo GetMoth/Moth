@@ -380,6 +380,11 @@ pub fn set_setting_now(app: tauri::AppHandle, state: State<AppState>, undo: Stat
     if key == crate::desktop::START_AT_LOGIN_KEY {
         crate::desktop::reconcile(&conn);
     }
+    if key == "language" {
+        if let Ok(live) = crate::live::read_state(&conn) {
+            crate::platform::tray_refresh(&app, &live);
+        }
+    }
     if key == moth_core::playing_elsewhere::SWITCH_KEY {
         // A phone shows or removes the lines soon, and its background job learns whether to keep running for them.
         crate::playing_elsewhere::look_soon();

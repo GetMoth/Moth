@@ -32,8 +32,11 @@ export function Profile({ copy, phone, onNext }: ProfileProps) {
   const [error, setError] = useState<string | null>(null);
   const primary = useFocusOnEnter<HTMLButtonElement>();
   const inFlight = useRef(false);
+  const release = useRef<number | undefined>(undefined);
   const shownSaved = useRef<string | null>(null);
   const { revision } = useShell();
+
+  useEffect(() => () => window.clearTimeout(release.current), []);
 
   useEffect(() => {
     let live = true;
@@ -101,7 +104,7 @@ export function Profile({ copy, phone, onNext }: ProfileProps) {
   const leave = useCallback(() => {
     clearDraft();
     onNext();
-    window.setTimeout(() => {
+    release.current = window.setTimeout(() => {
       inFlight.current = false;
     }, 0);
   }, [onNext]);

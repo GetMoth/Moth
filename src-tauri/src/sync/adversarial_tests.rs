@@ -543,6 +543,41 @@ mod profile {
         }
     }
 
+    fn device_named(dir: &Path, id: &str) -> Connection {
+        let conn = device(dir);
+        conn.execute("INSERT OR REPLACE INTO install (key, value) VALUES ('device_id', ?1)", [id]).unwrap();
+        conn
+    }
+
+    #[test]
+    fn undoing_a_setup_never_wipes_the_profile_another_device_seeded_whichever_device_id_is_larger() {
+        for (case, (id_a, id_b, sync_before_undo)) in [("da", "db", false), ("db", "da", false), ("da", "db", true), ("db", "da", true)].into_iter().enumerate() {
+            let (dir_a, dir_b, share) = (folder(&format!("profile-undo-seeds-a{case}")), folder(&format!("profile-undo-seeds-b{case}")), folder(&format!("profile-undo-seeds-share{case}")));
+            let a = device_named(&dir_a, id_a);
+            let mut b = device_named(&dir_b, id_b);
+            first_run_profile(&a, &dir_a, "Kit", &picture(71));
+            let draft = crate::onboarding::FirstRunDraft::default();
+            crate::onboarding::set_step(&mut b, &draft, &dir_b, 8, None, None).unwrap();
+            first_run_profile(&b, &dir_b, "Owl", &picture(72));
+            let undo = UndoStore::default();
+            let done = crate::onboarding::finish(&mut b, &draft, &undo, &dir_b, &crate::onboarding::FinishArgs { picks: &[], start_first: false, hours_per_week: 8, week_start: "monday" }).unwrap();
+            if sync_before_undo {
+                round(&[&a, &b], &share, &key(11));
+            }
+            crate::undo::apply(&mut b, undo.take(&done.undo).unwrap()).unwrap();
+            round(&[&a, &b], &share, &key(11));
+            round(&[&a, &b], &share, &key(11));
+            assert_eq!(name(&a).as_deref(), Some("Kit"), "case {case}: the other device keeps its name");
+            assert!(crate::avatar::current(&dir_a).is_some(), "case {case}: the other device keeps its picture");
+            assert_eq!(name(&b), name(&a), "case {case}: both devices end on the same name");
+            assert!(crate::avatar::current(&dir_b).is_some(), "case {case}: and the undone device takes the other's picture");
+            assert!(!chosen(&a, "name") && !chosen(&b, "name"), "case {case}: nothing became a chosen value");
+            for d in [dir_a, dir_b, share] {
+                let _ = std::fs::remove_dir_all(d);
+            }
+        }
+    }
+
     #[test]
     fn undoing_a_finished_setup_puts_a_chosen_name_and_picture_back_as_edits() {
         let (dir_a, dir_b, share) = (folder("profile-undo-chosen-a"), folder("profile-undo-chosen-b"), folder("profile-undo-chosen-share"));

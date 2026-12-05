@@ -505,15 +505,47 @@ pub fn put_many_unchosen(conn: &Connection, uuid: &str, edits: Vec<Edit>) -> Res
 /// Records one profile row (`name` or `avatar`) set on first run's Profile step as a seed, like the first-run weekly
 /// hours: a name or picture somebody chose, here or on a device synced later, wins over it. When a chosen value
 /// already holds the row, the person saw it prefilled and changed it, so it is recorded as an ordinary edit. A row the
-/// table no longer holds (Undo back to no name) is a seed removal, never a newer chosen "no name".
+/// table no longer holds (Undo back to no name or no picture) retracts this device's own seeds for it instead of
+/// recording an empty one, so whatever another device holds for the row stands and the table follows the log. An edit this device made itself and chose is still removed by the Undo, as an ordinary edit.
 pub fn record_profile_seed(conn: &Connection, field: &str) -> Result<()> {
-    let key = pref_key("profile", &[field.to_string()]);
-    if !chosen_value_holds(conn, &key)? {
+    crate::db::write(conn, |conn| {
+        let key = pref_key("profile", &[field.to_string()]);
         let t = synced_table("profile").expect("profile is a synced list");
-        let value = rows_of(conn, t)?.remove(&key).filter(|v| !v.is_null());
-        put_many_unchosen(conn, &crate::repo::current_user(conn)?, vec![("profile", vec![field.to_string()], value)])?;
+        let held = rows_of(conn, t)?.remove(&key).filter(|v| !v.is_null());
+        let empty = held.as_ref().is_none_or(|v| field == "avatar" && v.as_str() == Some(""));
+        if empty {
+            retract_own_seeds(conn, &key)?;
+            let own = crate::session_events::device_id(conn)?;
+            if crate::session_events::latest_event_of(conn, &key)?.is_none_or(|id| id.device != own) {
+                project_profile_row(conn, field, &key)?;
+            }
+        } else if !chosen_value_holds(conn, &key)? {
+            put_many_unchosen(conn, &crate::repo::current_user(conn)?, vec![("profile", vec![field.to_string()], held)])?;
+        }
+        sync_lists(conn)?;
+        Ok(())
+    })
+}
+
+fn retract_own_seeds(conn: &Connection, key: &str) -> Result<()> {
+    for target in crate::session_events::own_live_seeds_of(conn, key)? {
+        emit(conn, Fact::Reverted { target }, Some("manual"))?;
     }
-    sync_lists(conn)?;
+    Ok(())
+}
+
+fn project_profile_row(conn: &Connection, field: &str, key: &str) -> Result<()> {
+    let uuid = crate::repo::current_user(conn)?;
+    let parts = [field.to_string()];
+    match local_recorded(conn)?.get(key).filter(|v| !v.is_null()) {
+        Some(v) => {
+            write_row(conn, "profile", &uuid, &parts, v)?;
+        }
+        None if field == "avatar" => {
+            conn.execute("DELETE FROM profile_avatar WHERE uuid = ?1", [&uuid])?;
+        }
+        None => delete_row(conn, "profile", &uuid, &parts)?,
+    }
     Ok(())
 }
 

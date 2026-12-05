@@ -4153,6 +4153,19 @@ answers. The old onboarding commands are gone; `replay_setup` is first run's.
   read right to left; once something is typed the field is `dir="auto"`, so a Latin name stays left to right.
   On a phone, "Start on this phone instead" goes through the usage-access screens to Profile; their end
   clears the recording flag, so Back from Profile returns to Hello, not to the usage-access screen.
+- **Undo of a finished setup** gives back the empty name and picture by retracting this device's own seeds for
+  the row (`session_events::own_live_seeds_of`, a `Reverted` event for each), never by recording an empty seed:
+  seeds all carry wall time 0, so a new empty one would win or lose against another device's seed by device id and
+  could wipe that device's name or picture. After the retraction the table follows the log
+  (`set_events::project_profile_row`): another device's seed or chosen value that the log holds stands, and with
+  nothing left the row stays empty (the picture row is dropped, so nothing looks like a chosen removal). The same
+  path covers a sync that landed between Finish and Undo, and a chosen value that arrived from another device meanwhile is kept, while one this device chose itself during setup is removed by the Undo as an ordinary edit. The
+  restored picture file is put in place at once (`avatar::materialize_in`). A name or picture that was chosen before
+  setup still comes back as an ordinary edit. Test:
+  `device_sync::adversarial_tests::profile::undoing_a_setup_never_wipes_the_profile_another_device_seeded_whichever_device_id_is_larger`
+  (both device-id orderings, with and without a sync before the Undo). The page's guard release after `leave` is a
+  timer that is cleared when Profile unmounts. Changing the language rebuilds the tray menu and tooltip at once
+  (`settings::set_setting_now`), not on the next recording state change.
 - **Downgrades.** A build from before Profile clamps a stored step 8 to its `MAX_STEP` 7
   (`first_run_state.rs`), so a run paused on Profile resumes on the last screen (Starts tonight or First
   three) after a downgrade. Nothing else changes: there is no schema change, and upgrading again is safe.

@@ -306,6 +306,17 @@ pub(crate) fn latest_event_of(conn: &Connection, key: &str) -> Result<Option<Eve
     Ok(found.and_then(|(device, seq)| Some(EventId { device: DeviceId::new(device).ok()?, seq: seq as u64 })))
 }
 
+/// This device's own seeds (sets stamped at wall time 0) of a key that nothing has reverted.
+pub(crate) fn own_live_seeds_of(conn: &Connection, key: &str) -> Result<Vec<EventId>> {
+    let device = device_id(conn)?;
+    let mut stmt = conn.prepare(
+        "SELECT seq FROM event_log e WHERE e.device = ?1 AND e.kind = 'set' AND e.target = ?2 AND e.wall_ms = 0
+         AND NOT EXISTS (SELECT 1 FROM event_log c WHERE c.target = e.device || ':' || e.seq AND c.kind IN ('reverted', 'restored')) ORDER BY seq",
+    )?;
+    let seqs = stmt.query_map(params![device.as_str(), key], |r| r.get::<_, i64>(0))?.collect::<rusqlite::Result<Vec<_>>>()?;
+    Ok(seqs.into_iter().map(|seq| EventId { device: device.clone(), seq: seq as u64 }).collect())
+}
+
 /// Whether the log holds any event about a key under `prefix`, reverted or not.
 pub(crate) fn has_events_under(conn: &Connection, prefix: &str) -> Result<bool> {
     Ok(conn.query_row(HAS_UNDER_SQL, params![prefix, prefix_end(prefix)], |r| r.get(0))?)

@@ -189,6 +189,7 @@ pub fn record_as(conn: &rusqlite::Connection, data_dir: &Path, first_run: bool) 
     }
     if first_run {
         crate::set_events::record_profile_seed(conn, "avatar")?;
+        materialize_in(conn, data_dir)?;
     } else {
         crate::set_events::sync_lists(conn)?;
     }
