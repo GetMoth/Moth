@@ -258,7 +258,7 @@ fn step_and_evenings_inputs_are_validated_before_anything_is_written() {
     let t = Tree::new();
     let mut conn = t.conn();
     let draft = FirstRunDraft::default();
-    for (step, hours, week) in [(9, None, None), (4, Some(1), None), (4, Some(81), None), (4, Some(8), Some("friday")), (4, None, Some("friday"))] {
+    for (step, hours, week) in [(11, None, None), (4, Some(1), None), (4, Some(81), None), (4, Some(8), Some("friday")), (4, None, Some("friday"))] {
         assert!(set_step(&mut conn, &draft, &t.data(), step, hours, week).is_err(), "{step} {hours:?} {week:?}");
     }
     assert!(first_run_state::load(&conn, &user(&conn)).unwrap().is_none());
@@ -578,4 +578,88 @@ fn backup_leaves_the_state_out_and_delete_all_removes_it_with_the_database() {
     let fresh = t.conn();
     assert!(first_run_state::load(&fresh, &user(&fresh)).unwrap().is_none());
     assert!(due(&fresh));
+}
+
+/// A set another device made, as the sync brings it in.
+fn their_set(conn: &Connection, device: &str, seq: u64, key: &str, value: serde_json::Value) {
+    use moth_core::events::{Attribution, DeviceId, Event, EventId, Fact, Hlc, Payload};
+    let id = EventId { device: DeviceId::new(device).unwrap(), seq };
+    let (source, precision) = moth_core::events::sessions::classify(Some("manual"));
+    let wall_ms = 1_900_000_000_000 + seq;
+    let event = Event { id: id.clone(), hlc: Hlc { wall_ms, counter: 0, device: id.device.clone() }, source, precision, attribution: Attribution::Exact, schema: moth_core::events::CURRENT_SCHEMA, payload: Payload::Fact(Fact::Set { key: key.into(), value }), extra: Default::default(), payload_extra: Default::default() };
+    crate::session_events::import_at(conn, &[event], wall_ms).unwrap();
+}
+
+#[test]
+fn the_phone_steps_are_ordinals_nine_and_ten_and_write_no_hours() {
+    let t = Tree::new();
+    let mut conn = t.conn();
+    let draft = FirstRunDraft::default();
+    assert_eq!((Step::Sync.ordinal(), Step::PhoneGames.ordinal()), (9, 10));
+    for step in [Step::Sync, Step::PhoneGames, Step::Stores, Step::Profile] {
+        let r = set_step(&mut conn, &draft, &t.data(), step.ordinal(), None, None).unwrap();
+        assert_eq!((r.step, r.hours_set), (step.ordinal(), false), "{step:?} comes before Evenings");
+    }
+    assert_eq!(prefs(&conn).hours_per_week, 4.0);
+    assert_eq!(first_run_state::load(&conn, &user(&conn)).unwrap().unwrap().step, 8, "a closed phone run resumes on its saved step");
+    assert!(set_step(&mut conn, &draft, &t.data(), 11, None, None).is_err());
+}
+
+#[test]
+fn a_phone_paired_with_nothing_has_no_paired_block_and_finishes_on_the_default_as_a_seed() {
+    let t = Tree::new();
+    let mut conn = t.conn();
+    let (draft, undo) = (FirstRunDraft::default(), UndoStore::default());
+    let view = build_first_run_view(&conn, &t.data(), &t.repo(), None).unwrap();
+    assert!(view.paired.is_none());
+    assert_eq!(view.phone_steps, [Step::Sync, Step::PhoneGames, Step::Stores, Step::Profile]);
+    assert_eq!(view.phone_finish_hours, 8);
+    assert!(view.stores.tiles.iter().chain(&view.sources.tiles).all(|t| t.synced_from.is_none()));
+    for step in [Step::Sync, Step::PhoneGames, Step::Stores, Step::Profile] {
+        set_step(&mut conn, &draft, &t.data(), step.ordinal(), None, None).unwrap();
+    }
+    finish(&mut conn, &draft, &undo, &t.data(), &args(&[], false, view.phone_finish_hours, "monday")).unwrap();
+    let after = prefs(&conn);
+    assert_eq!((after.hours_per_week, after.onboarding_done, after.selected.len()), (8.0, true, 0), "every step skipped: done, 8 h a week, an empty queue");
+    assert!(!crate::set_events::prefs_chosen(&conn).unwrap(), "the default is a seed, so a device paired later still wins");
+    assert!(!due(&conn));
+}
+
+#[test]
+fn a_paired_phone_names_the_pc_shows_what_came_over_and_finishes_on_the_synced_hours() {
+    let t = Tree::new();
+    let mut conn = t.conn();
+    let (draft, undo) = (FirstRunDraft::default(), UndoStore::default());
+    crate::sync_peers::tests::theirs(&conn, "dpc", 1, 1_000_000);
+    seed_library(&conn);
+    let hours_key = moth_core::events::sets::pref_key("prefs_scalar", &["hours_per_week".to_string()]);
+    their_set(&conn, "dpc", 2, &hours_key, serde_json::json!(12.0));
+    their_set(&conn, "dpc", 3, &moth_core::events::sets::pref_key("profile", &["name".to_string()]), serde_json::json!("Mira"));
+    crate::set_events::apply_remote(&conn, &user(&conn)).unwrap();
+
+    let view = build_first_run_view(&conn, &t.data(), &t.repo(), None).unwrap();
+    let paired = view.paired.as_ref().expect("the other device in the log is a paired device");
+    let pc = crate::sync_peers::roster(&conn, chrono::Utc::now().timestamp()).unwrap().peers[0].name.clone();
+    assert_eq!(paired.device_name, pc);
+    assert_eq!(paired.games, 11);
+    assert_eq!(paired.name_from.as_deref(), Some(format!("From {pc}").as_str()), "the name came over from the PC");
+    assert_eq!(paired.avatar_from, None);
+    let steam = view.stores.tiles.iter().find(|t| t.id == "steam").unwrap();
+    assert_eq!((steam.synced_from.as_deref(), steam.synced_line.as_deref()), (Some(pc.as_str()), Some("11 games")), "Steam is not signed in here, its games came over");
+    assert_eq!(view.phone_finish_hours, 12, "the hours a week came from the PC");
+
+    finish(&mut conn, &draft, &undo, &t.data(), &args(&[], false, view.phone_finish_hours, "monday")).unwrap();
+    assert_eq!(prefs(&conn).hours_per_week, 12.0);
+    assert_eq!(crate::set_events::profile_writer(&conn, "name").unwrap().as_deref(), Some("dpc"), "finishing writes no name of its own");
+}
+
+#[test]
+fn a_device_paired_a_moment_ago_counts_before_anything_came_over() {
+    let t = Tree::new();
+    let conn = t.conn();
+    crate::sync_peers::note_paired(&conn, "dnewpc", "Mira's PC").unwrap();
+    let view = build_first_run_view(&conn, &t.data(), &t.repo(), None).unwrap();
+    let paired = view.paired.expect("paired, nothing synced yet");
+    assert_eq!((paired.device_name.as_str(), paired.phase, paired.games), ("Mira's PC", moth_core::first_run::PairedPhase::Paired, 0));
+    assert_eq!(paired.title, "Paired with Mira's PC");
 }

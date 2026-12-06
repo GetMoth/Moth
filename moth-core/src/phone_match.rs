@@ -112,7 +112,7 @@ pub struct PhoneFoundApp {
     pub hours_label: Option<String>,
     /// The library game this app most likely is (appid, name, cover key); `None` adds as a new game.
     pub matched: Option<CoverRef>,
-    /// "Hollow Knight · same as your PC game" or "Adds as a new game".
+    /// "Same as Hollow Knight on your PC" or "Adds as a new game".
     pub add_note: String,
     /// Ticked when the sheet opens: the apps guessed to be games.
     pub ticked: bool,
@@ -142,7 +142,7 @@ pub fn found_apps(lang: crate::i18n::Lang, apps: Vec<FoundInput>, library: &Libr
         .map(|a| {
             let matched = library.find(&a.label).map(|g| CoverRef { appid: g.appid.clone(), name: g.name.clone() });
             let add_note = match &matched {
-                Some(m) => crate::i18n::tr_with(lang, "{} · same as your PC game", &[&m.name]),
+                Some(m) => crate::i18n::tr_with(lang, "Same as {} on your PC", &[&m.name]),
                 None => crate::i18n::tr(lang, "Adds as a new game"),
             };
             PhoneFoundApp { hours_label: a.hours_week.map(|h| crate::format::fh_l(lang, h)), hours_week: a.hours_week, ticked: a.is_game, package: a.package, label: a.label, is_game: a.is_game, matched, add_note }
@@ -226,7 +226,7 @@ mod tests {
         let rows = found_apps(crate::i18n::Lang::English, vec![inp("a.maps", "Maps", false, None), inp("a.celeste", "Celeste", true, Some(0.5)), inp("a.hollow", "Hollow Knight Mobile", true, Some(2.4))], &l);
         assert_eq!(rows.iter().map(|r| r.package.as_str()).collect::<Vec<_>>(), ["a.hollow", "a.celeste", "a.maps"]);
         assert_eq!(rows[0].matched.as_ref().unwrap().appid, "local:hollow");
-        assert_eq!(rows[0].add_note, "Hollow Knight · same as your PC game");
+        assert_eq!(rows[0].add_note, "Same as Hollow Knight on your PC");
         assert_eq!((rows[0].hours_label.as_deref(), rows[1].hours_label.as_deref()), (Some("2.4h"), Some("30m")));
         assert_eq!((rows[1].add_note.as_str(), rows[2].ticked, rows[2].hours_week), ("Adds as a new game", false, None));
         assert_eq!(found_count(&rows), 2);

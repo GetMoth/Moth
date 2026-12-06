@@ -172,6 +172,15 @@ pub fn forget_none(conn: &Connection) -> Result<()> {
     Ok(())
 }
 
+/// Devices paired here that have sent nothing yet, by id, with the name noted when the pairing finished: the roster
+/// lists a device only once its first event arrives. Forgotten ones are left out.
+pub(crate) fn waiting_peers(conn: &Connection) -> Result<Vec<(String, String)>> {
+    let listed: HashSet<String> = peer_ids(conn)?.into_iter().chain(own_ids(conn)?).collect();
+    let mut stmt = conn.prepare("SELECT key, value FROM install WHERE substr(key, 1, ?2) = ?1 ORDER BY key")?;
+    let rows = stmt.query_map(rusqlite::params![NAME, NAME.len() as i64], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?)))?.collect::<rusqlite::Result<Vec<_>>>()?;
+    Ok(rows.into_iter().filter_map(|(key, name)| Some((key.strip_prefix(NAME)?.to_string(), name))).filter(|(id, name)| !name.is_empty() && !listed.contains(id) && !is_forgotten(conn, id)).collect())
+}
+
 /// A finished pairing: this device is welcome back and keeps a name already chosen for it, else carries the name it gave itself.
 /// Returns the name it ends up with.
 pub fn note_paired(conn: &Connection, device: &str, name: &str) -> Result<String> {

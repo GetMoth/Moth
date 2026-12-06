@@ -26,4 +26,12 @@ offline_status: string,
 /**
  * What the tile says on a device that cannot open the sign-in window.
  */
-cannot_open: string, };
+cannot_open: string, 
+/**
+ * The paired device whose library brought this store's games, while it is not connected here.
+ */
+synced_from: string | null, 
+/**
+ * "812 games", or "Connected on Mira's PC" for a console.
+ */
+synced_line: string | null, };

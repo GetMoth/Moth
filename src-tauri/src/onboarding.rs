@@ -310,7 +310,45 @@ fn source_in(conn: &Connection, id: &str, connections: &crate::settings::Connect
         off_by_user: repo::connector_off_by_user(conn, id),
         off_by_moth: crate::updates::remote_off(id),
         account,
+        library_games: counts.get(library_store(id)).copied().unwrap_or(0),
     })
+}
+
+/// The library's store id for a source: the Nintendo connector's games are Switch cards.
+fn library_store(id: &str) -> &str {
+    if id == "nintendo" {
+        Store::Switch.id()
+    } else {
+        id
+    }
+}
+
+fn device_kind(kind: moth_core::sync_status::Kind) -> moth_core::pairing::preview::DeviceKind {
+    use moth_core::pairing::preview::DeviceKind;
+    use moth_core::sync_status::Kind;
+    match kind {
+        Kind::Android => DeviceKind::Phone,
+        Kind::Deck => DeviceKind::Deck,
+        Kind::Desktop => DeviceKind::Pc,
+    }
+}
+
+/// The paired device first run names (`first_run::phone::pick_peer`), whether a sync pass is still running, and which
+/// profile fields came over from it. A device paired a moment ago counts before its first event arrives. `None` while
+/// this device is paired with nothing.
+fn paired_in(conn: &Connection) -> Result<Option<first_run::PairedIn>> {
+    let roster = crate::sync_peers::roster(conn, chrono::Utc::now().timestamp())?;
+    let mut peers: Vec<first_run::PeerIn> = roster.peers.iter().map(|p| first_run::PeerIn { name: p.name.clone(), kind: device_kind(p.kind), os: p.os.clone(), last_seen_secs: p.last_seen_secs }).collect();
+    let waiting = crate::sync_peers::waiting_peers(conn)?;
+    peers.extend(waiting.iter().map(|(_, name)| first_run::PeerIn { name: name.clone(), kind: moth_core::pairing::preview::DeviceKind::Pc, os: String::new(), last_seen_secs: None }));
+    let Some(peer) = first_run::phone::pick_peer(&peers).cloned() else {
+        return Ok(None);
+    };
+    let from = |field: &str| -> Result<Option<String>> {
+        let writer = crate::set_events::profile_writer(conn, field)?;
+        Ok(writer.and_then(|id| roster.peers.iter().find(|p| p.id == id)).map(|p| p.name.clone()))
+    };
+    Ok(Some(first_run::PairedIn { name_from: from("name")?, avatar_from: from("avatar")?, peer, this_name: roster.this_name.clone(), this_os: crate::sync_peers::this_os().into(), syncing: crate::device_sync::pass_running() }))
 }
 
 fn folder_in(conn: &Connection) -> Result<Option<FolderIn>> {
@@ -339,7 +377,7 @@ fn sources_from(conn: &Connection, data_dir: &Path, loaded: &Loaded, running: Op
     if let Some(steam) = sources.iter_mut().find(|s| s.id == "steam") {
         steam.account = crate::steam_setup::public_steam_name(data_dir);
     }
-    Ok(SourcesIn { sources, folder: folder_in(conn)?, nearby: nearby.nearby(), folder_allowed: !cfg!(target_os = "android") })
+    Ok(SourcesIn { sources, folder: folder_in(conn)?, nearby: nearby.nearby(), folder_allowed: !cfg!(target_os = "android"), paired: paired_in(conn)? })
 }
 
 /// How the person's profile and prefs looked before first run touched them, so Undo of the whole
@@ -536,7 +574,7 @@ pub fn get_first_run_step(state: State<AppState>) -> IpcResult<FirstRunResume> {
     Ok(FirstRunResume::from(first_run_state::load(&conn, &user).map_err(|e| e.to_string())?.as_ref()))
 }
 
-/// `step` is the `FirstRunStep` ordinal (hello 0 to starts_tonight 7, profile 8). `hours_per_week` and
+/// `step` is the `FirstRunStep` ordinal (hello 0 to starts_tonight 7, profile 8, the phone's sync 9 and phone games 10). `hours_per_week` and
 /// `week_start` are sent when Evenings is confirmed.
 #[tauri::command]
 pub async fn set_first_run_step(app: tauri::AppHandle, step: u8, hours_per_week: Option<u32>, week_start: Option<String>) -> IpcResult<FirstRunResume> {

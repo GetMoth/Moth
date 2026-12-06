@@ -613,6 +613,14 @@ fn project_profile_row(conn: &Connection, field: &str, key: &str) -> Result<()> 
     Ok(())
 }
 
+/// The paired device whose set holds the profile row (`name` or `avatar`), when it is not this install's: the row came
+/// over by sync. First run's phone Profile step says so beside the field.
+pub fn profile_writer(conn: &Connection, field: &str) -> Result<Option<String>> {
+    let key = pref_key("profile", &[field.to_string()]);
+    let own = crate::sync_peers::own_ids(conn)?;
+    Ok(crate::session_events::latest_event_of(conn, &key)?.map(|id| moth_core::events::sessions::owner_of(id.device.as_str()).to_string()).filter(|d| !own.contains(d)))
+}
+
 /// Whether a value somebody chose (wall time above 0) holds this key: a row another device sent, or one the person edited.
 pub(crate) fn chosen_value_holds(conn: &Connection, key: &str) -> Result<bool> {
     let wall: Option<i64> = conn.query_row("SELECT wall_ms FROM set_latest WHERE key = ?1", [key], |r| r.get(0)).optional()?;

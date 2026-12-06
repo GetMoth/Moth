@@ -11,12 +11,14 @@ use crate::planner;
 
 pub mod cases;
 pub mod copy;
+pub mod phone;
 pub mod picks;
 pub mod reveal;
 pub mod sources;
 
 pub use cases::{classify, import_bar, lamp, lighting_view, no_stores_view, progress_line, retry_text, sample_covers, Case, Counter, ImportBar, ImportState, Lamp, LampState, LightingView, NoStoresView};
 pub use copy::{device_languages, evenings, hello_copy, landing_toast, profile_copy, DeviceLanguage, EveningsView, HelloCopy, ProfileCopy, LANDING_TOAST};
+pub use phone::{finish_hours, paired_view, phone_copy, phone_dots, phone_resume, phone_step_label, steps_phone, PairedIn, PairedPhase, PairedStore, PairedView, PeerIn, PhoneCopy, PhoneResume, PHONE_DOTS};
 pub use picks::{first_three, Candidate, first_three_plan_line, first_three_view, FirstThreeView, Pick, Slot};
 pub use sources::{sources_screen, stores_screen, FolderIn, NearbyIn, SourceIn, SourcesIn, SourcesScreen, StoresScreen};
 pub use reveal::{build_reveal, share_stats, Reveal, RevealShare, ShareShape, ShareStat};
@@ -141,11 +143,15 @@ pub enum Step {
     StartsTonight,
     /// "Set up your profile", right after Hello. Added last so the saved ordinals 0 to 7 keep their screens.
     Profile,
+    /// The phone's first step, "Sync with your other device". Ordinal 9, after Profile, so every saved ordinal keeps its screen.
+    Sync,
+    /// The phone's "Let Moth see which games you open". Ordinal 10.
+    PhoneGames,
 }
 
 impl Step {
     /// Every step in stored-ordinal order: the position in this list is what `first_run_state.step` holds.
-    pub const BY_ORDINAL: [Step; 9] = [Self::Hello, Self::Stores, Self::Sources, Self::Evenings, Self::Lighting, Self::Reveal, Self::FirstThree, Self::StartsTonight, Self::Profile];
+    pub const BY_ORDINAL: [Step; 11] = [Self::Hello, Self::Stores, Self::Sources, Self::Evenings, Self::Lighting, Self::Reveal, Self::FirstThree, Self::StartsTonight, Self::Profile, Self::Sync, Self::PhoneGames];
 
     pub fn ordinal(self) -> u8 {
         Self::BY_ORDINAL.iter().position(|s| *s == self).unwrap_or(0) as u8
@@ -155,19 +161,20 @@ impl Step {
         Self::BY_ORDINAL.get(usize::from(ordinal)).copied()
     }
 
-    /// Where the screen sits in the flow, for "before" and "after": Profile's ordinal is 8 but it comes second.
+    /// Where the screen sits in the flow, for "before" and "after": Profile's ordinal is 8 but it comes second. The
+    /// phone's Sync and PhoneGames stand where Hello does, ahead of Stores and Evenings.
     pub fn rank(self) -> u8 {
         match self {
-            Self::Hello => 0,
+            Self::Hello | Self::Sync | Self::PhoneGames => 0,
             Self::Profile => 1,
             other => other.ordinal() + 1,
         }
     }
 
-    /// Which of the seven dots the screen sits under.
+    /// Which of the seven dots the screen sits under. The phone's own steps have their own row (`phone_dots`).
     pub fn dot(self) -> usize {
         match self {
-            Self::Hello => 0,
+            Self::Hello | Self::Sync | Self::PhoneGames => 0,
             Self::Profile => 1,
             Self::Stores | Self::Sources => 2,
             Self::Evenings => 3,
@@ -221,6 +228,11 @@ pub struct FirstRunCopy {
     /// One line and button per language, each in its own language, for "Your device is set to ...".
     pub device_languages: Vec<DeviceLanguage>,
     pub dots: Vec<StepDots>,
+    /// The phone's four-dot row: Sync, phone games, stores, profile.
+    pub phone_dots: Vec<StepDots>,
+    /// Where a step saved by the older seven-step phone run lands in the four-step one.
+    pub phone_resume: Vec<PhoneResume>,
+    pub phone: PhoneCopy,
     pub landing_toast: String,
 }
 
@@ -238,6 +250,9 @@ pub fn shared_copy(lang: Lang) -> FirstRunCopy {
         profile: profile_copy(lang),
         device_languages: device_languages(),
         dots: SCREENS.iter().map(|s| StepDots { step: *s, dots: dots(*s), label: step_label(lang, *s) }).collect(),
+        phone_dots: steps_phone().into_iter().map(|s| StepDots { step: s, dots: phone_dots(s), label: phone_step_label(lang, s) }).collect(),
+        phone_resume: phone_resume(),
+        phone: phone_copy(lang),
         landing_toast: landing_toast(lang),
     }
 }
@@ -263,6 +278,12 @@ pub struct FirstRunView {
     /// The import's lamp beside the dots on the steps that have no import bar of their own.
     pub lamp: Option<Lamp>,
     pub landing_toast: String,
+    /// The phone's run: always the same four steps.
+    pub phone_steps: Vec<Step>,
+    /// The device this phone is paired with and what came over from it; `None` while it is paired with nothing.
+    pub paired: Option<PairedView>,
+    /// The hours a week the phone's Finish sends: the synced or earlier chosen value, else the default.
+    pub phone_finish_hours: u32,
 }
 
 pub fn build(lang: Lang, input: &FirstRunInput, sources: &SourcesIn) -> FirstRunView {
@@ -270,6 +291,9 @@ pub fn build(lang: Lang, input: &FirstRunInput, sources: &SourcesIn) -> FirstRun
     FirstRunView {
         case,
         steps: steps(case),
+        phone_steps: steps_phone(),
+        paired: sources.paired.as_ref().map(|p| paired_view(lang, p, input, sources)),
+        phone_finish_hours: finish_hours(input.hours_per_week),
         stores: stores_screen(lang, sources),
         sources: sources_screen(lang, sources),
         evenings: evenings(lang, input.hours_per_week, &input.week_start),
@@ -342,7 +366,7 @@ mod tests {
             assert_eq!(Step::from_ordinal(n as u8), Some(*step));
             assert_eq!(step.ordinal(), n as u8);
         }
-        assert_eq!((Step::Profile.ordinal(), Step::from_ordinal(8), Step::from_ordinal(9)), (8, Some(Step::Profile), None));
+        assert_eq!((Step::Profile.ordinal(), Step::from_ordinal(8), Step::from_ordinal(9)), (8, Some(Step::Profile), Some(Step::Sync)));
         let ranks: Vec<u8> = SCREENS.iter().map(|s| s.rank()).collect();
         assert!(ranks.windows(2).all(|w| w[0] < w[1]), "SCREENS is in flow order and the ranks follow it");
         assert!(Step::Profile.rank() < Step::Stores.rank() && Step::Profile.rank() > Step::Hello.rank());
