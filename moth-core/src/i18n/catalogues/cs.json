@@ -2328,7 +2328,7 @@
   "{} had no release year and are counted with the older games.": "Hry bez roku vydání ({}) se počítají mezi starší.",
   "{} has had most of your play days.": "{} mělo většinu tvých dní hraní.",
   "{} hasn't been played in {} days": "{} se nehrálo {} dní",
-  "{} in one session of {}": "{} v jedné relaci o délce {}",
+  "{} in one session of {}": "{} v jedné relaci hry {}",
   "{} played so far.": "{} zatím odehráno.",
   "{} played": "{} hráno",
   "{} is finished, from before Moth. It's left out of Stats.": "{} je dohráno, z doby před Mothem. Ve Statistikách se nepočítá.",

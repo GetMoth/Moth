@@ -1595,7 +1595,7 @@
   "Starts in {}.": "Start in {}.",
   "System": "Systeem",
   "{} found in {}.": "{} gevonden in {}.",
-  "{} games start in {} now.": "{} games starten nu in {}.",
+  "{} games start in {} now.": "{}-games starten nu in {}.",
   "{} emulated game": "{} geëmuleerde game",
   "{} emulated games": "{} geëmuleerde games",
   "{} emulated games|other": "{} geëmuleerde games",

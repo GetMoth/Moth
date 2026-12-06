@@ -11,7 +11,7 @@
           "appid": "1030300",
           "game": "Hollow Knight: Silksong",
           "store": "Steam",
-          "title": "Steam kertoo 6 h / Hollow Knight: Silksong aikavälillä 14. – 24. syys, jota Moth ei nähnyt.",
+          "title": "Steam kertoo 6 h pelaamisesta pelissä Hollow Knight: Silksong aikavälillä 14. – 24. syys, jota Moth ei nähnyt.",
           "interval_label": "14. ja 24. syys",
           "hours_label": "6 h",
           "minutes": 360,
@@ -91,7 +91,7 @@
           "appid": "753640",
           "game": "Outer Wilds",
           "store": "Steam",
-          "title": "Steam kertoo 1 h 30 min / Outer Wilds aikavälillä 14. – 24. syys, jota Moth ei nähnyt.",
+          "title": "Steam kertoo 1 h 30 min pelaamisesta pelissä Outer Wilds aikavälillä 14. – 24. syys, jota Moth ei nähnyt.",
           "interval_label": "14. ja 24. syys",
           "hours_label": "1 h 30 min",
           "minutes": 90,
@@ -165,7 +165,7 @@
     {
       "key": "acct|2026-09-02|2026-09-14",
       "store": "Steam",
-      "title": "Steam kertoo 45 min / Pentiment aikavälillä 2. – 14. syys, jota Moth ei nähnyt.",
+      "title": "Steam kertoo 45 min pelaamisesta pelissä Pentiment aikavälillä 2. – 14. syys, jota Moth ei nähnyt.",
       "interval_label": "2. ja 14. syys",
       "questions": [
         {
@@ -173,7 +173,7 @@
           "appid": "1205520",
           "game": "Pentiment",
           "store": "Steam",
-          "title": "Steam kertoo 45 min / Pentiment aikavälillä 2. – 14. syys, jota Moth ei nähnyt.",
+          "title": "Steam kertoo 45 min pelaamisesta pelissä Pentiment aikavälillä 2. – 14. syys, jota Moth ei nähnyt.",
           "interval_label": "2. ja 14. syys",
           "hours_label": "45 min",
           "minutes": 45,

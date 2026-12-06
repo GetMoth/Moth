@@ -1038,7 +1038,7 @@
   "Starts in {}.": "{}で起動します。",
   "System": "システム",
   "{} found in {}.": "{}を{}で見つけました。",
-  "{} games start in {} now.": "{}本のゲームが{}で起動するようになりました。",
+  "{} games start in {} now.": "{1} のゲームは {2} で起動するようになりました。",
   "{} emulated game": "{} 本のエミュレーターゲーム",
   "{} emulated games": "{} 本のエミュレーターゲーム",
   "{} emulated games|other": "{} 本のエミュレーターゲーム",

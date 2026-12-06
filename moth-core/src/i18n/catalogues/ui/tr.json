@@ -1045,7 +1045,7 @@
  "{} when you started, {} added since": "Başladığında {}, o zamandan beri {} eklendi",
  "{} with Moth": "Moth ile {}",
  "{} · DLC for {}": "{} · {} DLC'si",
- "{} · after {}": "{} · {} sonra",
+ "{} · after {}": "{1} · {2} oyunundan sonra",
  "{} · {}": "{} · {}",
  "{} · {} / {}": "{} · {} / {}",
  "{} · {} · {}": "{} · {} · {}",

@@ -1565,7 +1565,7 @@
   "Starts in {}.": "Starter i {}.",
   "System": "System",
   "{} found in {}.": "{} fundet i {}.",
-  "{} games start in {} now.": "{} spil starter nu i {}.",
+  "{} games start in {} now.": "{}-spil starter nu i {}.",
   "{} emulated game": "{} emuleret spil",
   "{} emulated games": "{} emulerede spil",
   "{} emulated games|other": "{} emulerede spil",

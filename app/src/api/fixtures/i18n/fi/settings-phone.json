@@ -763,7 +763,7 @@
             },
             {
               "value": "polar",
-              "label": "Napaseutu",
+              "label": "Polar",
               "on": false,
               "hint": "Yönsininen ja minttu, revontulet jokaisen sivun yllä ja pelaamasi peli jään sisällä",
               "licence": null,

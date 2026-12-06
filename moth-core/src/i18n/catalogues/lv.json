@@ -3741,7 +3741,7 @@
   "Today {} · this week {}": "Šodien {} · šonedēļ {}",
   "Too many games at once (at most {}).": "Pārāk daudz spēļu vienlaikus (ne vairāk kā {}).",
   "Twitch did not accept that Client ID and Secret.": "Twitch nepieņēma šo Client ID un Secret.",
-  "Type DELETE to confirm.": "Ieraksti DELETE, lai turpinātu.",
+  "Type DELETE to confirm.": "Ieraksti DELETE, lai apstiprinātu.",
   "Type a name to find the game.": "Ieraksti nosaukumu, lai atrastu spēli.",
   "Unknown system.": "Nezināma sistēma.",
   "Where your page will live once sync arrives.": "Šeit būs tava lapa, kad pienāks sinhronizācija.",
