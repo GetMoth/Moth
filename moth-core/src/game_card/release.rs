@@ -1,6 +1,6 @@
 use chrono::NaiveDate;
 
-use crate::i18n::{tr, tr_plural, tr_with, Lang};
+use crate::i18n::{tr, tr_plural, tr_with, DatePrep, Lang};
 use crate::plan::PlanItem;
 
 use super::*;
@@ -52,7 +52,7 @@ fn chosen(inp: &CardInput, it: &PlanItem) -> Option<ChosenRelease> {
     let c = inp.release.wishlist.iter().find(|c| &c.appid == linked)?;
     match (c.day.filter(|d| *d > inp.today), it.due_day) {
         (Some(d), _) => {
-            let moved = inp.release.moved.map(|(from, to, store)| ReleaseMoved { text: tr_with(lang, "{} moved from {} to {}. Finish by moved with it.", &[&c.name, &dl(lang, inp.today, from), &dl(lang, inp.today, to)]), source: crate::finish_release::from_store(lang, store) });
+            let moved = inp.release.moved.map(|(from, to, store)| ReleaseMoved { text: tr_with(lang, "{} moved from {} to {}. Finish by moved with it.", &[&c.name, &phrase(lang, inp.today, from, DatePrep::From), &phrase(lang, inp.today, to, DatePrep::To)]), source: crate::finish_release::from_store(lang, store) });
             Some(ChosenRelease { appid: c.appid.clone(), name: c.name.clone(), title: tr_with(lang, "Before {}", &[&c.name]), date_label: dl(lang, inp.today, d), sub: tr_plural(lang, days_until(inp, d), "in {} day", "in {} days"), has_date: true, track: Some(track(inp, it, d)), moved })
         }
         (None, Some(due_day)) => {

@@ -30,7 +30,7 @@ pub(super) fn estimate_sentence(lang: Lang, g: &ViewGame, played: f64, p: &Plan,
     };
     let date = date_at(today, day);
     let credits_label = crate::i18n::day_label(lang, date, today.year());
-    let slots = vec![mono(fh(left)), mono(fh(weekly)), mono(credits_label.clone())];
+    let slots = vec![mono(fh(left)), mono(fh(weekly)), mono(crate::i18n::day_phrase(lang, date, today.year(), crate::i18n::DatePrep::Around))];
     let parts = match step.as_deref().filter(|s| *s != "done") {
         Some(s) => rich(lang, "About {} left ({}). At {} a week you'll finish around {}.", vec![slots[0].clone(), plain(s), slots[1].clone(), slots[2].clone()]),
         None => rich(lang, "About {} left. At {} a week you'll finish around {}.", slots),

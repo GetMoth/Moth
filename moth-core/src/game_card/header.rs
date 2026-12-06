@@ -32,6 +32,10 @@ pub(super) fn dl(lang: Lang, today: NaiveDate, d: NaiveDate) -> String {
     day_label(lang, d, today.year())
 }
 
+pub(super) fn phrase(lang: Lang, today: NaiveDate, d: NaiveDate, prep: crate::i18n::DatePrep) -> String {
+    crate::i18n::day_phrase(lang, d, today.year(), prep)
+}
+
 pub(super) fn date_at(today: NaiveDate, day: f64) -> NaiveDate {
     today + Duration::days(day.round() as i64)
 }

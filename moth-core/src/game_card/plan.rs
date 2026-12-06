@@ -4,7 +4,7 @@ use chrono::NaiveDate;
 use crate::estimate::TimeSource;
 use crate::goal::Length;
 use crate::format::fh;
-use crate::i18n::{tr, tr_plural, tr_with};
+use crate::i18n::{tr, tr_plural, tr_with, DatePrep};
 use crate::plan::PlanItem;
 use crate::status::Status;
 use crate::tonight_view::TextPart;
@@ -146,7 +146,7 @@ pub(super) fn late_callout(inp: &CardInput, it: &PlanItem) -> Option<LateCallout
         text: tr_with(
             lang,
             "At this pace it ends {}, {} after {}. Move it earlier in the queue or play it more.",
-            &[&dl(lang, inp.today, date_at(inp.today, it.end_day)), &tr_plural(lang, -slack, "{} day", "{} days"), &dl(lang, inp.today, date_at(inp.today, due))],
+            &[&phrase(lang, inp.today, date_at(inp.today, it.end_day), DatePrep::On), &tr_plural(lang, -slack, "{} day", "{} days"), &phrase(lang, inp.today, date_at(inp.today, due), DatePrep::After)],
         ),
         can_move_to_front: inp.game.up_next.is_some_and(|i| i > 0),
     })

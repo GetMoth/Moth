@@ -217,3 +217,32 @@ fn every_catalogue_has_every_rust_and_ui_key() {
     }
     assert!(missing.is_empty(), "{} texts have no translation, e.g. {:?}", missing.len(), &missing[..missing.len().min(10)]);
 }
+
+#[test]
+fn a_date_phrase_carries_the_article_preposition_or_case_its_language_joins_to_the_date() {
+    use DatePrep::*;
+    let d = |m, dd| chrono::NaiveDate::from_ymd_opt(2026, m, dd).unwrap();
+    let at = |lang, date, prep| day_phrase(lang, date, 2026, prep);
+    assert_eq!(at(Lang::English, d(3, 5), From), "5 Mar");
+    assert_eq!(at(Lang::Italian, d(3, 8), On), "l'8 mar");
+    assert_eq!(at(Lang::Italian, d(3, 8), From), "dall'8 mar");
+    assert_eq!(at(Lang::Italian, d(3, 11), To), "all'11 mar");
+    assert_eq!(at(Lang::Italian, d(3, 11), Around), "intorno all'11 mar");
+    assert_eq!(at(Lang::Italian, d(3, 5), By), "entro il 5 mar");
+    assert_eq!(at(Lang::Italian, d(3, 1), On), "il 1\u{b0} mar");
+    assert_eq!(at(Lang::French, d(3, 1), On), "le 1er mars");
+    assert_eq!(at(Lang::French, d(3, 1), From), "du 1er mars");
+    assert_eq!(at(Lang::French, d(3, 3), To), "au 3 mars");
+    assert_eq!(at(Lang::German, d(3, 5), On), "am 5. M\u{e4}r");
+    assert_eq!(at(Lang::German, d(3, 5), After), "nach dem 5. M\u{e4}r");
+    assert_eq!(at(Lang::Spanish, d(3, 3), After), "despu\u{e9}s del 3 mar");
+    assert_eq!(at(Lang::Dutch, d(3, 5), On), "op 5 mrt");
+    assert_eq!(at(Lang::Russian, d(3, 5), From), "\u{441} 5 \u{43c}\u{430}\u{440}");
+    assert_eq!(at(Lang::Estonian, d(3, 5), On), "5. m\u{e4}rtsil");
+    assert_eq!(at(Lang::Estonian, d(3, 5), Until), "5. m\u{e4}rtsini");
+    assert_eq!(day_phrase(Lang::Estonian, d(3, 5), 2025, On), "2026. aasta 5. m\u{e4}rtsil");
+    assert_eq!(at(Lang::Latvian, d(3, 5), On), "5. mart\u{101}");
+    assert_eq!(at(Lang::Latvian, d(3, 5), From), "no 5. marta");
+    assert_eq!(at(Lang::Latvian, d(4, 10), To), "uz 10. apr\u{12b}li");
+    assert_eq!(day_phrase(Lang::Latvian, d(3, 5), 2025, On), "2026. gada 5. mart\u{101}");
+}

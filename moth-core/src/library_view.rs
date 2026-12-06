@@ -6,7 +6,7 @@ use serde::Serialize;
 
 use crate::estimate::Estimate;
 use crate::format::fh;
-use crate::i18n::day_label;
+use crate::i18n::{day_label, day_phrase, DatePrep};
 use crate::i18n::helpers::{join_and, plural, thousands};
 use crate::i18n::{tr, tr_plural_with, tr_with, Lang};
 use crate::glow::{glow, pull, Glow, PullInput};
@@ -301,7 +301,7 @@ fn wish_meta(lang: Lang, g: &LibraryGame, today: NaiveDate) -> String {
     match (d, g.match_pct) {
         (d, Some(m)) if d <= 0 => tr_with(lang, "Out now · {}% match", &[&format!("{m:.0}")]),
         (d, None) if d <= 0 => tr(lang, "Out now"),
-        (d, _) if d < 60 => tr_plural_with(lang, d, "Out {2} · in {1} day", "Out {2} · in {1} days", &[&day_label(lang, date, today.year())]),
+        (d, _) if d < 60 => tr_plural_with(lang, d, "Out {2} · in {1} day", "Out {2} · in {1} days", &[&day_phrase(lang, date, today.year(), DatePrep::On)]),
         _ => tr_with(lang, "Expected {}", &[&date.year().to_string()]),
     }
 }

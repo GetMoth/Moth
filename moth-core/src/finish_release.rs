@@ -3,7 +3,7 @@ use std::collections::HashSet;
 use chrono::{Datelike, NaiveDate};
 use serde::Serialize;
 
-use crate::i18n::{tr, tr_with, Lang};
+use crate::i18n::{tr, tr_with, DatePrep, Lang};
 use crate::planner::parse_steam_release_date;
 use crate::prefs::Prefs;
 use crate::status::Status;
@@ -27,8 +27,8 @@ pub fn moved_rows(lang: Lang, moved: &[DateMoved], name_of: &dyn Fn(&str) -> Opt
         .iter()
         .filter_map(|m| {
             let (title, release) = (name_of(&m.appid)?, name_of(&m.release_appid)?);
-            let dl = |d: NaiveDate| crate::i18n::day_label(lang, d, today.year());
-            Some(ReleaseMovedRow { appid: m.appid.clone(), title, kind: tr(lang, "Release date moved"), text: tr_with(lang, "{} moved from {} to {}. Finish by moved with it.", &[&release, &dl(m.from), &dl(m.to)]), source: from_store(lang, m.source) })
+            let at = |d: NaiveDate, prep| crate::i18n::day_phrase(lang, d, today.year(), prep);
+            Some(ReleaseMovedRow { appid: m.appid.clone(), title, kind: tr(lang, "Release date moved"), text: tr_with(lang, "{} moved from {} to {}. Finish by moved with it.", &[&release, &at(m.from, DatePrep::From), &at(m.to, DatePrep::To)]), source: from_store(lang, m.source) })
         })
         .collect()
 }
@@ -344,6 +344,18 @@ mod tests {
         assert_eq!((rows[0].title.as_str(), rows[0].kind.as_str()), ("Witcher 3", "Release date moved"));
         assert_eq!(rows[0].text, "Witcher 4 moved from 12 Mar 2027 to 2 Apr 2027. Finish by moved with it.");
         assert_eq!(rows[0].source, "From Steam");
+    }
+
+    #[test]
+    fn the_moved_row_joins_each_date_to_its_preposition() {
+        let d = |y, m, dd| NaiveDate::from_ymd_opt(y, m, dd).unwrap();
+        let moved = [DateMoved { appid: "1".into(), release_appid: "900".into(), from: d(2026, 12, 8), to: d(2026, 12, 11), source: Store::Steam }];
+        let names = |id: &str| Some(if id == "1" { "Witcher 3" } else { "Witcher 4" }.to_string());
+        let text = |lang| moved_rows(lang, &moved, &names, d(2026, 11, 7))[0].text.clone();
+        assert!(text(Lang::Italian).starts_with("Witcher 4 \u{e8} passato dall'8 dic all'11 dic."), "{}", text(Lang::Italian));
+        assert!(text(Lang::German).starts_with("Witcher 4 wurde vom 8. Dez auf den 11. Dez verschoben."), "{}", text(Lang::German));
+        assert!(text(Lang::Latvian).starts_with("Witcher 4 pārcelta no 8. decembra uz 11. decembri."), "{}", text(Lang::Latvian));
+        assert!(text(Lang::Estonian).starts_with("Witcher 4 tõsteti 8. detsembrilt 11. detsembrile."), "{}", text(Lang::Estonian));
     }
 
     #[test]

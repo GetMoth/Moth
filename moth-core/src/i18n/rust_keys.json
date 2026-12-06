@@ -47,7 +47,7 @@
  {
   "key": "%B",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/picks.rs:126"
+  "where": "moth-core/src/first_run/picks.rs:125"
  },
  {
   "key": "%Y-%m-%dT%H:%M:%SZ",
@@ -642,7 +642,7 @@
  {
   "key": "All {} dates are estimates.",
   "placeholders": 1,
-  "where": "moth-core/src/first_run/picks.rs:239"
+  "where": "moth-core/src/first_run/picks.rs:238"
  },
  {
   "key": "All {} from {}.",
@@ -708,7 +708,7 @@
  {
   "key": "Already on this computer.",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/picks.rs:166"
+  "where": "moth-core/src/first_run/picks.rs:165"
  },
  {
   "key": "Already paired",
@@ -889,12 +889,12 @@
  {
   "key": "At {} a week, {} at a time: {}.",
   "placeholders": 3,
-  "where": "moth-core/src/first_run/picks.rs:229"
+  "where": "moth-core/src/first_run/picks.rs:228"
  },
  {
   "key": "At {} a week: {}.",
   "placeholders": 2,
-  "where": "moth-core/src/first_run/picks.rs:231"
+  "where": "moth-core/src/first_run/picks.rs:230"
  },
  {
   "key": "At {}h a week, a {}-hour game takes about {}.",
@@ -1000,7 +1000,7 @@
  {
   "key": "Both dates are estimates.",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/picks.rs:238"
+  "where": "moth-core/src/first_run/picks.rs:237"
  },
  {
   "key": "Both from {}.",
@@ -1301,17 +1301,17 @@
  {
   "key": "Close to the ending.",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/picks.rs:157"
+  "where": "moth-core/src/first_run/picks.rs:156"
  },
  {
   "key": "Closest to what you've put the most hours into.",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/picks.rs:164"
+  "where": "moth-core/src/first_run/picks.rs:163"
  },
  {
   "key": "Closest to your most-played genre, {}.",
   "placeholders": 1,
-  "where": "moth-core/src/first_run/picks.rs:163"
+  "where": "moth-core/src/first_run/picks.rs:162"
  },
  {
   "key": "Cloud play records with a timer: press Stop when you're done.",
@@ -1772,7 +1772,7 @@
  {
   "key": "Dates change as you swap. They're set once you start.",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/picks.rs:318"
+  "where": "moth-core/src/first_run/picks.rs:317"
  },
  {
   "key": "Deals on your wishlist and DLC in every store, with a free IsThereAnyDeal key",
@@ -2304,7 +2304,7 @@
  {
   "key": "First suggestion",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/picks.rs:308"
+  "where": "moth-core/src/first_run/picks.rs:307"
  },
  {
   "key": "Fix in Stats",
@@ -3060,7 +3060,7 @@
  {
   "key": "Installed and waiting",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/picks.rs:114"
+  "where": "moth-core/src/first_run/picks.rs:113"
  },
  {
   "key": "Installed first",
@@ -4622,7 +4622,7 @@
  {
   "key": "Nearly done",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/picks.rs:114"
+  "where": "moth-core/src/first_run/picks.rs:113"
  },
  {
   "key": "Needs a Web API key",
@@ -4817,7 +4817,7 @@
  {
   "key": "No lengths yet, so there are no dates. Type a length on a game's card, or add an IGDB key in Settings > Prices & covers.",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/picks.rs:298"
+  "where": "moth-core/src/first_run/picks.rs:297"
  },
  {
   "key": "No other devices yet",
@@ -5263,7 +5263,7 @@
  {
   "key": "One more session reaches the ending.",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/picks.rs:156"
+  "where": "moth-core/src/first_run/picks.rs:155"
  },
  {
   "key": "One of {} ready to play.",
@@ -5273,7 +5273,7 @@
  {
   "key": "One or two sessions, and it's already on this computer.",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/picks.rs:159"
+  "where": "moth-core/src/first_run/picks.rs:158"
  },
  {
   "key": "One per line, like DXVK_HUD=fps. Most games need none.",
@@ -6927,7 +6927,7 @@
  {
   "key": "Similar to your top games",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/picks.rs:114"
+  "where": "moth-core/src/first_run/picks.rs:113"
  },
  {
   "key": "Skip this. Your display name and picture come over when you sync this device with it.",
@@ -7052,7 +7052,7 @@
  {
   "key": "Start with {}",
   "placeholders": 1,
-  "where": "moth-core/src/first_run/picks.rs:319"
+  "where": "moth-core/src/first_run/picks.rs:318"
  },
  {
   "key": "Started over as a different PlayStation account, as you chose.",
@@ -7382,7 +7382,7 @@
  {
   "key": "Swap",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/picks.rs:322"
+  "where": "moth-core/src/first_run/picks.rs:321"
  },
  {
   "key": "Sweetheart",
@@ -7582,7 +7582,7 @@
  {
   "key": "That date is an estimate.",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/picks.rs:237"
+  "where": "moth-core/src/first_run/picks.rs:236"
  },
  {
   "key": "That decision cannot be undone.",
@@ -8117,7 +8117,7 @@
  {
   "key": "The shortest of the games installed and waiting.",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/picks.rs:160"
+  "where": "moth-core/src/first_run/picks.rs:159"
  },
  {
   "key": "The sign-in did not finish.",
@@ -8566,7 +8566,7 @@
  {
   "key": "Times from HowLongToBeat are still arriving: {} of {} so far.",
   "placeholders": 2,
-  "where": "moth-core/src/first_run/picks.rs:208"
+  "where": "moth-core/src/first_run/picks.rs:207"
  },
  {
   "key": "Times from IGDB.",
@@ -9497,12 +9497,12 @@
  {
   "key": "Your first three",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/picks.rs:308"
+  "where": "moth-core/src/first_run/picks.rs:307"
  },
  {
   "key": "Your first two",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/picks.rs:308"
+  "where": "moth-core/src/first_run/picks.rs:307"
  },
  {
   "key": "Your folder changed since this was asked, so nothing was replaced.",
@@ -10014,12 +10014,12 @@
  {
   "key": "installed and waiting",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/picks.rs:270"
+  "where": "moth-core/src/first_run/picks.rs:269"
  },
  {
   "key": "installed, never started",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/picks.rs:145"
+  "where": "moth-core/src/first_run/picks.rs:144"
  },
  {
   "key": "itch.io",
@@ -10074,12 +10074,12 @@
  {
   "key": "never started",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/picks.rs:144"
+  "where": "moth-core/src/first_run/picks.rs:143"
  },
  {
   "key": "never started · installed",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/picks.rs:143"
+  "where": "moth-core/src/first_run/picks.rs:142"
  },
  {
   "key": "nine",
@@ -10394,7 +10394,7 @@
  {
   "key": "short",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/picks.rs:270"
+  "where": "moth-core/src/first_run/picks.rs:269"
  },
  {
   "key": "sign-in no longer valid",
@@ -10425,7 +10425,7 @@
  {
   "key": "similar to your top games",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/picks.rs:270"
+  "where": "moth-core/src/first_run/picks.rs:269"
  },
  {
   "key": "six",
@@ -10800,7 +10800,7 @@
  {
   "key": "{} Dates are estimates and appear in Plan once known.",
   "placeholders": 1,
-  "where": "moth-core/src/first_run/picks.rs:210"
+  "where": "moth-core/src/first_run/picks.rs:209"
  },
  {
   "key": "{} GB",
@@ -10940,7 +10940,7 @@
  {
   "key": "{} around {}",
   "placeholders": 2,
-  "where": "moth-core/src/first_run/picks.rs:224"
+  "where": "moth-core/src/first_run/picks.rs:223"
  },
  {
   "key": "{} both say {}.",
@@ -10981,13 +10981,13 @@
  {
   "key": "{} copies · {}|other",
   "placeholders": 2,
-  "where": "moth-core/src/game_card/header.rs:103"
+  "where": "moth-core/src/game_card/header.rs:107"
  },
  {
   "key": "{} copy · {}",
   "plural_of": "{} copies · {}|other",
   "placeholders": 2,
-  "where": "moth-core/src/game_card/header.rs:103"
+  "where": "moth-core/src/game_card/header.rs:107"
  },
  {
   "key": "{} could not be added.|other",
@@ -11973,7 +11973,7 @@
  {
   "key": "{} today",
   "placeholders": 1,
-  "where": "moth-core/src/first_run/picks.rs:222"
+  "where": "moth-core/src/first_run/picks.rs:221"
  },
  {
   "key": "{} turned off.",
@@ -12062,7 +12062,7 @@
  {
   "key": "{} {} Dates are estimates and appear in Plan once known.",
   "placeholders": 2,
-  "where": "moth-core/src/first_run/picks.rs:234"
+  "where": "moth-core/src/first_run/picks.rs:233"
  },
  {
   "key": "{} {} so far",
@@ -12147,12 +12147,12 @@
  {
   "key": "{}% through",
   "placeholders": 1,
-  "where": "moth-core/src/first_run/picks.rs:140"
+  "where": "moth-core/src/first_run/picks.rs:139"
  },
  {
   "key": "{}% through · last played in {}",
   "placeholders": 2,
-  "where": "moth-core/src/first_run/picks.rs:139"
+  "where": "moth-core/src/first_run/picks.rs:138"
  },
  {
   "key": "{}'s clock is {} ahead. Its newest changes are held back until this device's clock reaches them.",

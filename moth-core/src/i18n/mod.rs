@@ -2,10 +2,12 @@ use std::collections::HashMap;
 use std::sync::OnceLock;
 
 mod fmt;
+mod phrase;
 pub(crate) mod helpers;
 mod plural;
 
 pub use fmt::{day_label, day_label_dow, decimal, group, group_separator, month_short, weekday_short};
+pub use phrase::{day_phrase, DatePrep};
 
 pub use plural::{plural_category, PluralCategory};
 

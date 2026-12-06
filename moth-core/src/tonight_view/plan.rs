@@ -166,7 +166,7 @@ pub(super) fn plan_view(inp: &TonightInput, p: &Plan, games: &[PlanGame], by_id:
         today_at: tl.today_at,
         ticks: tl.ticks.iter().map(|t| TickView { at: t.at, label: t.label.clone() }).collect(),
         duration_label: tl.duration_label.clone(),
-        note: format!("{split} {}", tr_with(inp.lang, "Everything in the queue is done around {}, {} from now.", &[&done_label, &tl.duration_label])),
+        note: format!("{split} {}", tr_with(inp.lang, "Everything in the queue is done around {}, {} from now.", &[&phrase(inp.lang, today, p.last_day, crate::i18n::DatePrep::Around), &tl.duration_label])),
         reality: reality_check(inp.lang, &inp.day_hours, today, p.weekly_hours),
         done_label,
         late_count,
@@ -176,9 +176,9 @@ pub(super) fn plan_view(inp: &TonightInput, p: &Plan, games: &[PlanGame], by_id:
         },
         games_planned: n as u32,
         done_line: if p.lanes == 1 {
-            tr_with(inp.lang, "Everything done by {} at {} a week, one game at a time", &[&dl(inp.lang, today, p.last_day), &fh(p.weekly_hours)])
+            tr_with(inp.lang, "Everything done by {} at {} a week, one game at a time", &[&phrase(inp.lang, today, p.last_day, crate::i18n::DatePrep::By), &fh(p.weekly_hours)])
         } else {
-            crate::i18n::tr_plural_with(inp.lang, p.lanes as i64, "Everything done by {2} at {3} a week, {1} game side by side", "Everything done by {2} at {3} a week, {1} games side by side", &[&dl(inp.lang, today, p.last_day), &fh(p.weekly_hours)])
+            crate::i18n::tr_plural_with(inp.lang, p.lanes as i64, "Everything done by {2} at {3} a week, {1} game side by side", "Everything done by {2} at {3} a week, {1} games side by side", &[&phrase(inp.lang, today, p.last_day, crate::i18n::DatePrep::By), &fh(p.weekly_hours)])
         },
         footer: tr_plural(inp.lang, n as i64, "{} game planned", "{} games planned"),
         no_length: (!missing.is_empty()).then(|| tr_plural(inp.lang, missing.len() as i64, "{} game has no length yet, so it isn't on the timeline.", "{} games have no length yet, so they aren't on the timeline.")),

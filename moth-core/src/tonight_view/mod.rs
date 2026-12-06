@@ -120,6 +120,10 @@ fn dl(lang: Lang, today: NaiveDate, day: f64) -> String {
     crate::i18n::day_label(lang, date_at(today, day), today.year())
 }
 
+fn phrase(lang: Lang, today: NaiveDate, day: f64, prep: crate::i18n::DatePrep) -> String {
+    crate::i18n::day_phrase(lang, date_at(today, day), today.year(), prep)
+}
+
 fn live_hours(inp: &TonightInput) -> f64 {
     inp.live.as_ref().map_or(0.0, |l| l.played_secs / 3600.0)
 }

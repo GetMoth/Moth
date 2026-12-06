@@ -9,8 +9,7 @@ use serde::Serialize;
 use super::cases::Case;
 use super::{number_word, thousands, CardIn, FirstRunInput};
 use crate::format::fh;
-use crate::i18n::day_label as day_label_tr;
-use crate::i18n::{tr, tr_with, Lang};
+use crate::i18n::{day_phrase, tr, tr_with, DatePrep, Lang};
 use crate::plan::{plan, PlanGame, DEFAULT_LANES};
 use crate::planner::wishlist_taste_match_pct;
 
@@ -221,7 +220,7 @@ pub fn first_three_plan_line(lang: Lang, picks: &[Pick], hours_per_week: f64, to
         parts.push(if tonight {
             tr_with(lang, "{} today", &[name])
         } else {
-            tr_with(lang, "{} around {}", &[name, &day_label_tr(lang, today + Duration::days(item.end_day.ceil() as i64), today.year())])
+            tr_with(lang, "{} around {}", &[name, &day_phrase(lang, today + Duration::days(item.end_day.ceil() as i64), today.year(), DatePrep::Around)])
         });
     }
     let list = parts.join(", ");
