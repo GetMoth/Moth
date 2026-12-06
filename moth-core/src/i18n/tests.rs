@@ -327,3 +327,12 @@ fn a_slot_that_ends_in_a_full_stop_does_not_double_the_sentence_s_one() {
     let hu = tr_with(Lang::Hungarian, "Leaves {} on {}.", &["Game Pass", &day_label(Lang::Hungarian, chrono::NaiveDate::from_ymd_opt(2026, 3, 8).unwrap(), 2026)]);
     assert!(hu.ends_with("m\u{e1}rc. 8.") && !hu.ends_with(".."), "{hu}");
 }
+
+#[test]
+fn vietnamese_weekdays_are_lower_case_in_a_sentence() {
+    let d = |dd| chrono::NaiveDate::from_ymd_opt(2026, 10, dd).unwrap();
+    assert_eq!(weekday_in_sentence(Lang::Vietnamese, d(12)), "th\u{1ee9} hai");
+    assert_eq!(weekday_in_sentence(Lang::Vietnamese, d(18)), "ch\u{1ee7} nh\u{1ead}t");
+    assert_eq!(weekday_in_sentence(Lang::German, d(12)), "Montag");
+    assert_eq!(weekday_in_sentence(Lang::French, d(12)), "lundi");
+}

@@ -636,7 +636,6 @@
   "Refreshing": "Повторная загрузка",
   "Refreshing…": "Повторная загрузка…",
   "Refreshing paused": "Повторная загрузка приостановлена",
-  "Refreshing · {} of {} games": "Повторная загрузка · игры: {} из {}",
   "Release alerts": "Оповещения о выходе",
   "Release date moved": "Дата выхода сдвинулась",
   "Release date unknown": "Дата выхода неизвестна",
@@ -3047,7 +3046,6 @@
   "about every month": "примерно раз в месяц",
   "lowest on {}": "минимум {}",
   "{} above its lowest ever": "на {} выше минимума за всё время",
-  "{} on sale · {} at their lowest price": "{} со скидкой · {} по самой низкой цене",
   "On sale": "Со скидкой",
   "At its lowest price": "По самой низкой цене",
   "Consoles and other devices": "Консоли и другие устройства",
@@ -4016,5 +4014,15 @@
   "{2} of {1} games you played|one": "{2} из {1} сыгранной игры",
   "{2} of {1} games you played|few": "{2} из {1} сыгранных игр",
   "{2} of {1} games you played|many": "{2} из {1} сыгранных игр",
-  "{2} of {1} games you played|other": "{2} из {1} сыгранных игр"
+  "{2} of {1} games you played|other": "{2} из {1} сыгранных игр",
+  "{2} on sale · {1} at its lowest price": "{2} со скидкой · {1} по самой низкой цене",
+  "{2} on sale · {1} at their lowest price|one": "{2} со скидкой · {1} по самой низкой цене",
+  "{2} on sale · {1} at their lowest price|few": "{2} со скидкой · {1} по самой низкой цене",
+  "{2} on sale · {1} at their lowest price|many": "{2} со скидкой · {1} по самой низкой цене",
+  "{2} on sale · {1} at their lowest price|other": "{2} со скидкой · {1} по самой низкой цене",
+  "Refreshing · {2} of {1} game": "Повторная загрузка · игры: {2} из {1}",
+  "Refreshing · {2} of {1} games|one": "Повторная загрузка · игры: {2} из {1}",
+  "Refreshing · {2} of {1} games|few": "Повторная загрузка · игры: {2} из {1}",
+  "Refreshing · {2} of {1} games|many": "Повторная загрузка · игры: {2} из {1}",
+  "Refreshing · {2} of {1} games|other": "Повторная загрузка · игры: {2} из {1}"
 }

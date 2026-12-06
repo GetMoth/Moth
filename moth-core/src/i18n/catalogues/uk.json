@@ -678,7 +678,6 @@
   "Refreshing": "Поновлення",
   "Refreshing…": "Поновлення…",
   "Refreshing paused": "Поновлення призупинено",
-  "Refreshing · {} of {} games": "Поновлення ігор · {} з {}",
   "Release alerts": "Сповіщення про вихід",
   "Release date moved": "Дату виходу перенесено",
   "Release date unknown": "Дата виходу невідома",
@@ -3047,7 +3046,6 @@
   "about every month": "приблизно раз на місяць",
   "lowest on {}": "мінімум {}",
   "{} above its lowest ever": "на {} вище за мінімум за весь час",
-  "{} on sale · {} at their lowest price": "{} зі знижкою · {} за найнижчою ціною",
   "On sale": "Зі знижкою",
   "At its lowest price": "За найнижчою ціною",
   "Consoles and other devices": "Консолі та інші пристрої",
@@ -4016,5 +4014,15 @@
   "{2} of {1} games you played|one": "{2} з {1} зіграної гри",
   "{2} of {1} games you played|few": "{2} із {1} зіграних ігор",
   "{2} of {1} games you played|many": "{2} із {1} зіграних ігор",
-  "{2} of {1} games you played|other": "{2} із {1} зіграних ігор"
+  "{2} of {1} games you played|other": "{2} із {1} зіграних ігор",
+  "{2} on sale · {1} at its lowest price": "{2} зі знижкою · {1} за найнижчою ціною",
+  "{2} on sale · {1} at their lowest price|one": "{2} зі знижкою · {1} за найнижчою ціною",
+  "{2} on sale · {1} at their lowest price|few": "{2} зі знижкою · {1} за найнижчою ціною",
+  "{2} on sale · {1} at their lowest price|many": "{2} зі знижкою · {1} за найнижчою ціною",
+  "{2} on sale · {1} at their lowest price|other": "{2} зі знижкою · {1} за найнижчою ціною",
+  "Refreshing · {2} of {1} game": "Поновлення ігор · {2} з {1}",
+  "Refreshing · {2} of {1} games|one": "Поновлення ігор · {2} з {1}",
+  "Refreshing · {2} of {1} games|few": "Поновлення ігор · {2} з {1}",
+  "Refreshing · {2} of {1} games|many": "Поновлення ігор · {2} з {1}",
+  "Refreshing · {2} of {1} games|other": "Поновлення ігор · {2} з {1}"
 }

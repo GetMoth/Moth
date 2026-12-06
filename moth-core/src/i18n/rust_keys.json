@@ -6205,8 +6205,14 @@
   "where": "moth-core/src/connector_state.rs:276"
  },
  {
-  "key": "Refreshing · {} of {} games",
-  "placeholders": 2,
+  "key": "Refreshing · {2} of {1} game",
+  "plural_of": "Refreshing · {2} of {1} games|other",
+  "placeholders": 0,
+  "where": "moth-core/src/connector_state.rs:230"
+ },
+ {
+  "key": "Refreshing · {2} of {1} games|other",
+  "placeholders": 0,
   "where": "moth-core/src/connector_state.rs:230"
  },
  {
@@ -10739,6 +10745,17 @@
   "where": "moth-core/src/year_view/glance.rs:75"
  },
  {
+  "key": "{2} on sale · {1} at its lowest price",
+  "plural_of": "{2} on sale · {1} at their lowest price|other",
+  "placeholders": 0,
+  "where": "moth-core/src/deals_view.rs:138"
+ },
+ {
+  "key": "{2} on sale · {1} at their lowest price|other",
+  "placeholders": 0,
+  "where": "moth-core/src/deals_view.rs:138"
+ },
+ {
   "key": "{2} refreshed: {1} game",
   "plural_of": "{2} refreshed: {1} games|other",
   "placeholders": 0,
@@ -11819,11 +11836,6 @@
   "key": "{} of {}.",
   "placeholders": 2,
   "where": "moth-core/src/coming_back.rs:109"
- },
- {
-  "key": "{} on sale · {} at their lowest price",
-  "placeholders": 2,
-  "where": "moth-core/src/deals_view.rs:138"
  },
  {
   "key": "{} opens in GOG Galaxy; uninstall it from its page there.",

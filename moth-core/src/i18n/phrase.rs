@@ -162,7 +162,6 @@ fn latvian(date: NaiveDate, this_year: i32, prep: DatePrep) -> String {
 
 const FI_INESSIVE: [&str; 12] = ["tammikuussa", "helmikuussa", "maaliskuussa", "huhtikuussa", "toukokuussa", "kesäkuussa", "heinäkuussa", "elokuussa", "syyskuussa", "lokakuussa", "marraskuussa", "joulukuussa"];
 const HU_INESSIVE: [&str; 12] = ["januárban", "februárban", "márciusban", "áprilisban", "májusban", "júniusban", "júliusban", "augusztusban", "szeptemberben", "októberben", "novemberben", "decemberben"];
-/// Hungarian "in March of 2025": the month takes the possessive before the case ending.
 const HU_INESSIVE_OF_YEAR: [&str; 12] = ["januárjában", "februárjában", "márciusában", "áprilisában", "májusában", "júniusában", "júliusában", "augusztusában", "szeptemberében", "októberében", "novemberében", "decemberében"];
 
 /// "in March" (or "in March 2025") for a language that says it with a case ending on the month; `None` where the

@@ -957,7 +957,6 @@
   "Refreshing": "Đang làm mới",
   "Refreshing…": "Đang làm mới…",
   "Refreshing paused": "Đã tạm dừng làm mới",
-  "Refreshing · {} of {} games": "Đang làm mới · {} trên {} game",
   "Release alerts": "Cảnh báo phát hành",
   "Release date moved": "Ngày phát hành đã dời",
   "Release date unknown": "Chưa rõ ngày phát hành",
@@ -2666,7 +2665,6 @@
   "about every month": "khoảng mỗi tháng",
   "lowest on {}": "thấp nhất vào {}",
   "{} above its lowest ever": "cao hơn mức thấp nhất từ trước đến nay {}",
-  "{} on sale · {} at their lowest price": "{} đang giảm giá · {} ở mức giá thấp nhất",
   "On sale": "Đang giảm giá",
   "At its lowest price": "Giá thấp nhất",
   "Consoles and other devices": "Máy console và thiết bị khác",
@@ -3458,5 +3456,9 @@
   "You started {} more than you finished.": "Bạn bắt đầu nhiều hơn số đã hoàn thành {} game.",
   "You started {} more than you finished.|other": "Bạn bắt đầu nhiều hơn số đã hoàn thành {} game.",
   "{2} of {1} game you played": "{2} trong {1} game bạn đã chơi",
-  "{2} of {1} games you played|other": "{2} trong {1} game bạn đã chơi"
+  "{2} of {1} games you played|other": "{2} trong {1} game bạn đã chơi",
+  "{2} on sale · {1} at its lowest price": "{2} đang giảm giá · {1} ở mức giá thấp nhất",
+  "{2} on sale · {1} at their lowest price|other": "{2} đang giảm giá · {1} ở mức giá thấp nhất",
+  "Refreshing · {2} of {1} game": "Đang làm mới · {2} trên {1} game",
+  "Refreshing · {2} of {1} games|other": "Đang làm mới · {2} trên {1} game"
 }

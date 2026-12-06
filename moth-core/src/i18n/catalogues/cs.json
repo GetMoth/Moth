@@ -627,7 +627,6 @@
   "Refreshing": "Obnovování",
   "Refreshing…": "Obnovování…",
   "Refreshing paused": "Obnovování pozastaveno",
-  "Refreshing · {} of {} games": "Obnovování · {} z {} her",
   "Release alerts": "Upozornění na vydání",
   "Release date moved": "Datum vydání se posunulo",
   "Release date unknown": "Datum vydání neznámé",
@@ -2955,7 +2954,6 @@
   "about every month": "zhruba každý měsíc",
   "lowest on {}": "nejnižší cena: {}",
   "{} above its lowest ever": "{} nad nejnižší cenou vůbec",
-  "{} on sale · {} at their lowest price": "{} ve slevě · {} za nejnižší cenu",
   "On sale": "Ve slevě",
   "At its lowest price": "Za nejnižší cenu",
   "Added {}": "Přidáno {}",
@@ -3901,5 +3899,13 @@
   "{2} of {1} game you played": "{2} z {1} hry, kterou jsi hrál",
   "{2} of {1} games you played|one": "{2} z {1} hry, kterou jsi hrál",
   "{2} of {1} games you played|few": "{2} z {1} her, které jsi hrál",
-  "{2} of {1} games you played|other": "{2} z {1} her, které jsi hrál"
+  "{2} of {1} games you played|other": "{2} z {1} her, které jsi hrál",
+  "{2} on sale · {1} at its lowest price": "{2} ve slevě · {1} za nejnižší cenu",
+  "{2} on sale · {1} at their lowest price|one": "{2} ve slevě · {1} za nejnižší cenu",
+  "{2} on sale · {1} at their lowest price|few": "{2} ve slevě · {1} za nejnižší cenu",
+  "{2} on sale · {1} at their lowest price|other": "{2} ve slevě · {1} za nejnižší cenu",
+  "Refreshing · {2} of {1} game": "Obnovování · {2} z {1} hry",
+  "Refreshing · {2} of {1} games|one": "Obnovování · {2} z {1} hry",
+  "Refreshing · {2} of {1} games|few": "Obnovování · {2} z {1} her",
+  "Refreshing · {2} of {1} games|other": "Obnovování · {2} z {1} her"
 }

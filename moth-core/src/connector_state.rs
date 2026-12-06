@@ -7,7 +7,7 @@ use serde::Serialize;
 
 use crate::error_catalog::{classify, CatalogKind, Source};
 use crate::game_card::Tone;
-use crate::i18n::{self, tr, tr_plural, tr_with, Lang};
+use crate::i18n::{self, tr, tr_plural, tr_plural_with, tr_with, Lang};
 
 /// A refresh older than this reads "Last refreshed" and offers a quiet Refresh.
 pub const STALE_AFTER_SECS: i64 = 3600;
@@ -227,7 +227,7 @@ pub fn line(lang: Lang, i: &StateIn) -> ConnectorLine {
         S::Syncing => {
             out.icon = Some("arrows-clockwise".into());
             out.text = match i.progress {
-                Some((done, total)) if total > 0 => tr_with(lang, "Refreshing \u{b7} {} of {} games", &[&done.to_string(), &total.to_string()]),
+                Some((done, total)) if total > 0 => tr_plural_with(lang, total.into(), "Refreshing \u{b7} {2} of {1} game", "Refreshing \u{b7} {2} of {1} games", &[&done.to_string()]),
                 _ => tr(lang, "Refreshing"),
             };
         }
@@ -324,6 +324,11 @@ mod tests {
         assert_eq!(line(Lang::English, &StateIn { syncing: true, progress: Some((18, 48)), ..base() }).text, "Refreshing \u{b7} 18 of 48 games");
         assert_eq!(line(Lang::English, &StateIn { syncing: true, ..base() }).text, "Refreshing");
         assert_eq!(line(Lang::English, &StateIn { syncing: true, progress: Some((3, 0)), ..base() }).text, "Refreshing");
+        let one = |lang| line(lang, &StateIn { syncing: true, progress: Some((1, 1)), ..base() }).text;
+        assert_eq!(one(Lang::English), "Refreshing \u{b7} 1 of 1 game");
+        assert_eq!(one(Lang::German), "Aktualisiere \u{b7} 1 von 1 Spiel");
+        assert_eq!(one(Lang::Finnish), "Haetaan uudelleen \u{b7} 1 / 1 peli");
+        assert_eq!(line(Lang::German, &StateIn { syncing: true, progress: Some((18, 48)), ..base() }).text, "Aktualisiere \u{b7} 18 von 48 Spielen");
     }
 
     #[test]

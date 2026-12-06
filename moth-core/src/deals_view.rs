@@ -5,7 +5,7 @@
 use chrono::NaiveDate;
 use serde::Serialize;
 
-use crate::i18n::{tr, tr_with, Lang};
+use crate::i18n::{tr, tr_plural_with, tr_with, Lang};
 use crate::prices::{HistorySeries, PriceSummary};
 use crate::prices_view::{cut_percent, game_view, history_view, money, GameInput, PanelState, WishOfferView};
 
@@ -135,7 +135,7 @@ pub fn deals_view(lang: Lang, state: PanelState, country: &str, today: NaiveDate
     let lowest = items.iter().filter(|i| i.at_lowest).count() as u32;
     let subtitle = match (state, items.len()) {
         (PanelState::Ready, 0) => String::new(),
-        (PanelState::Ready, _) => tr_with(lang, "{} on sale \u{b7} {} at their lowest price", &[&on_sale.to_string(), &lowest.to_string()]),
+        (PanelState::Ready, _) => tr_plural_with(lang, lowest.into(), "{2} on sale \u{b7} {1} at its lowest price", "{2} on sale \u{b7} {1} at their lowest price", &[&on_sale.to_string()]),
         _ => String::new(),
     };
     let filters = vec![
@@ -180,7 +180,10 @@ mod tests {
         assert_eq!((v.items[0].cut_pct, v.items[1].cut_pct, v.items[2].cut_pct), (50, 40, 0));
         assert!(v.items[0].at_lowest && !v.items[1].at_lowest && !v.items[2].on_sale);
         assert_eq!(v.items[0].dlc_of.as_ref().unwrap().name, "Owned");
-        assert_eq!(v.subtitle, "2 on sale \u{b7} 1 at their lowest price");
+        assert_eq!(v.subtitle, "2 on sale \u{b7} 1 at its lowest price");
+        let subtitle = |lang| deals_view(lang, PanelState::Ready, "DE", d("2026-11-28"), "2026-11-28T10:00:00Z", &inputs).subtitle;
+        assert_eq!(subtitle(Lang::German), "2 im Angebot \u{b7} 1 zum niedrigsten Preis");
+        assert_eq!(subtitle(Lang::French), "2 en promo \u{b7} 1 \u{e0} son prix le plus bas");
         assert_eq!(v.filters.iter().map(|f| f.count).collect::<Vec<_>>(), [2, 1, 3]);
         assert_eq!((v.checked.as_str(), v.last_check.as_str()), ("", ""));
     }

@@ -658,7 +658,6 @@
   "Refreshing": "Yenileniyor",
   "Refreshing…": "Yenileniyor…",
   "Refreshing paused": "Yenileme duraklatıldı",
-  "Refreshing · {} of {} games": "Yenileniyor · {} / {} oyun",
   "Release alerts": "Çıkış uyarıları",
   "Release date moved": "Çıkış tarihi değişti",
   "Release date unknown": "Çıkış tarihi bilinmiyor",
@@ -2672,7 +2671,6 @@
   "about every month": "yaklaşık ayda bir",
   "lowest on {}": "en düşük {}",
   "{} above its lowest ever": "şimdiye kadarki en düşüğün {} üstünde",
-  "{} on sale · {} at their lowest price": "{} indirimde · {} en düşük fiyatta",
   "On sale": "İndirimde",
   "At its lowest price": "En düşük fiyatta",
   "Consoles and other devices": "Konsollar ve diğer cihazlar",
@@ -3514,5 +3512,11 @@
   "You started {} more than you finished.|other": "Bitirdiğinden {} fazla oyuna başladın.",
   "{2} of {1} game you played": "Oynadığın {1} oyunun {2} tanesi",
   "{2} of {1} games you played|one": "Oynadığın {1} oyunun {2} tanesi",
-  "{2} of {1} games you played|other": "Oynadığın {1} oyunun {2} tanesi"
+  "{2} of {1} games you played|other": "Oynadığın {1} oyunun {2} tanesi",
+  "{2} on sale · {1} at its lowest price": "{2} indirimde · {1} en düşük fiyatta",
+  "{2} on sale · {1} at their lowest price|one": "{2} indirimde · {1} en düşük fiyatta",
+  "{2} on sale · {1} at their lowest price|other": "{2} indirimde · {1} en düşük fiyatta",
+  "Refreshing · {2} of {1} game": "Yenileniyor · {2} / {1} oyun",
+  "Refreshing · {2} of {1} games|one": "Yenileniyor · {2} / {1} oyun",
+  "Refreshing · {2} of {1} games|other": "Yenileniyor · {2} / {1} oyun"
 }

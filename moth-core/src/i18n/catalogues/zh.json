@@ -990,7 +990,6 @@
   "Refreshing": "正在刷新",
   "Refreshing…": "正在刷新…",
   "Refreshing paused": "刷新已暂停",
-  "Refreshing · {} of {} games": "正在刷新 · {}/{} 款游戏",
   "Release alerts": "发售提醒",
   "Release date moved": "发售日期已变动",
   "Release date unknown": "发售日期未知",
@@ -2669,7 +2668,6 @@
   "about every month": "大约每月一次",
   "lowest on {}": "{} 最低",
   "{} above its lowest ever": "比历史最低高 {}",
-  "{} on sale · {} at their lowest price": "{}款打折 · {}款为史低价",
   "On sale": "打折中",
   "At its lowest price": "史低价",
   "Consoles and other devices": "主机和其他设备",
@@ -3461,5 +3459,9 @@
   "You started {} more than you finished.": "开始的比完成的多 {} 款。",
   "You started {} more than you finished.|other": "开始的比完成的多 {} 款。",
   "{2} of {1} game you played": "你玩过的游戏中的 {2}/{1} 款",
-  "{2} of {1} games you played|other": "你玩过的游戏中的 {2}/{1} 款"
+  "{2} of {1} games you played|other": "你玩过的游戏中的 {2}/{1} 款",
+  "{2} on sale · {1} at its lowest price": "{2}款打折 · {1}款为史低价",
+  "{2} on sale · {1} at their lowest price|other": "{2}款打折 · {1}款为史低价",
+  "Refreshing · {2} of {1} game": "正在刷新 · {2}/{1} 款游戏",
+  "Refreshing · {2} of {1} games|other": "正在刷新 · {2}/{1} 款游戏"
 }

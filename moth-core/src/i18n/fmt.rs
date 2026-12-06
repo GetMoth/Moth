@@ -84,6 +84,9 @@ pub fn weekday_in_sentence(lang: Lang, date: NaiveDate) -> String {
         lang,
         Lang::Czech | Lang::Danish | Lang::Spanish | Lang::Estonian | Lang::Finnish | Lang::French | Lang::Hungarian | Lang::Italian | Lang::Latvian | Lang::Norwegian | Lang::Dutch | Lang::Polish | Lang::Portuguese | Lang::Russian | Lang::Serbian | Lang::Swedish | Lang::Turkish | Lang::Ukrainian | Lang::Vietnamese
     );
+    if lang == Lang::Vietnamese {
+        return name.to_lowercase();
+    }
     let mut chars = name.chars();
     match chars.next() {
         Some(first) if lower => first.to_lowercase().chain(chars).collect(),

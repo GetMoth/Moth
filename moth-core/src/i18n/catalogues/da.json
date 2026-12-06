@@ -733,7 +733,6 @@
   "Refreshing": "Henter igen",
   "Refreshing…": "Henter igen…",
   "Refreshing paused": "Genhentning sat på pause",
-  "Refreshing · {} of {} games": "Henter igen · {} af {} spil",
   "Release alerts": "Udgivelsesalarmer",
   "Release date moved": "Udgivelsesdato flyttet",
   "Release date unknown": "Udgivelsesdato ukendt",
@@ -2704,7 +2703,6 @@
   "about every month": "cirka hver måned",
   "lowest on {}": "laveste pris den {}",
   "{} above its lowest ever": "{} over den laveste nogensinde",
-  "{} on sale · {} at their lowest price": "{} på tilbud · {} til laveste pris",
   "On sale": "På tilbud",
   "At its lowest price": "Til laveste pris",
   "Added {}": "Tilføjet {}",
@@ -3580,5 +3578,11 @@
   "You started {} more than you finished.|other": "Du startede {} flere, end du gennemførte.",
   "{2} of {1} game you played": "{2} af {1} spil, du spillede",
   "{2} of {1} games you played|one": "{2} af {1} spil, du spillede",
-  "{2} of {1} games you played|other": "{2} af {1} spil, du spillede"
+  "{2} of {1} games you played|other": "{2} af {1} spil, du spillede",
+  "{2} on sale · {1} at its lowest price": "{2} på tilbud · {1} til laveste pris",
+  "{2} on sale · {1} at their lowest price|one": "{2} på tilbud · {1} til laveste pris",
+  "{2} on sale · {1} at their lowest price|other": "{2} på tilbud · {1} til laveste pris",
+  "Refreshing · {2} of {1} game": "Henter igen · {2} af {1} spil",
+  "Refreshing · {2} of {1} games|one": "Henter igen · {2} af {1} spil",
+  "Refreshing · {2} of {1} games|other": "Henter igen · {2} af {1} spil"
 }

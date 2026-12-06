@@ -420,7 +420,6 @@
   "Refreshing": "再読み込み中",
   "Refreshing…": "再読み込み中…",
   "Refreshing paused": "再読み込みを一時停止中",
-  "Refreshing · {} of {} games": "再読み込み中 · {} / {} 本",
   "Release alerts": "発売アラート",
   "Release date moved": "発売日が変更されました",
   "Release date unknown": "発売日は未定です",
@@ -1838,7 +1837,6 @@
   "about every month": "約1か月ごと",
   "lowest on {}": "{}に最安",
   "{} above its lowest ever": "過去最安値より {} 高い",
-  "{} on sale · {} at their lowest price": "{}件がセール中 · {}件が最安値",
   "On sale": "セール中",
   "At its lowest price": "最安値",
   "Added {}": "{} に追加",
@@ -2659,5 +2657,9 @@
   "You started {} more than you finished.": "クリアした数より {} 本多く始めています。",
   "You started {} more than you finished.|other": "クリアした数より {} 本多く始めています。",
   "{2} of {1} game you played": "プレイしたゲーム{2}/{1}本",
-  "{2} of {1} games you played|other": "プレイしたゲーム{2}/{1}本"
+  "{2} of {1} games you played|other": "プレイしたゲーム{2}/{1}本",
+  "{2} on sale · {1} at its lowest price": "{2}件がセール中 · {1}件が最安値",
+  "{2} on sale · {1} at their lowest price|other": "{2}件がセール中 · {1}件が最安値",
+  "Refreshing · {2} of {1} game": "再読み込み中 · {2} / {1} 本",
+  "Refreshing · {2} of {1} games|other": "再読み込み中 · {2} / {1} 本"
 }

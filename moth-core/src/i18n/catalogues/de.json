@@ -973,7 +973,6 @@
   "Refreshing": "Aktualisiere",
   "Refreshing…": "Aktualisiere…",
   "Refreshing paused": "Aktualisierung pausiert",
-  "Refreshing · {} of {} games": "Aktualisiere · {} von {} Spielen",
   "Release alerts": "Erscheinungshinweise",
   "Release date moved": "Erscheinungsdatum verschoben",
   "Release date unknown": "Erscheinungsdatum unbekannt",
@@ -2708,7 +2707,6 @@
   "about every month": "etwa jeden Monat",
   "lowest on {}": "Tiefstpreis {}",
   "{} above its lowest ever": "{} über dem bisherigen Tiefstpreis",
-  "{} on sale · {} at their lowest price": "{} im Angebot · {} zum niedrigsten Preis",
   "On sale": "Im Angebot",
   "At its lowest price": "Zum niedrigsten Preis",
   "Added {}": "Hinzugefügt {}",
@@ -3584,5 +3582,11 @@
   "You started {} more than you finished.|other": "Du hast {} mehr angefangen als durchgespielt.",
   "{2} of {1} game you played": "{2} von {1} Spiel, das du gespielt hast",
   "{2} of {1} games you played|one": "{2} von {1} Spiel, das du gespielt hast",
-  "{2} of {1} games you played|other": "{2} von {1} Spielen, die du gespielt hast"
+  "{2} of {1} games you played|other": "{2} von {1} Spielen, die du gespielt hast",
+  "{2} on sale · {1} at its lowest price": "{2} im Angebot · {1} zum niedrigsten Preis",
+  "{2} on sale · {1} at their lowest price|one": "{2} im Angebot · {1} zum niedrigsten Preis",
+  "{2} on sale · {1} at their lowest price|other": "{2} im Angebot · {1} zum niedrigsten Preis",
+  "Refreshing · {2} of {1} game": "Aktualisiere · {2} von {1} Spiel",
+  "Refreshing · {2} of {1} games|one": "Aktualisiere · {2} von {1} Spiel",
+  "Refreshing · {2} of {1} games|other": "Aktualisiere · {2} von {1} Spielen"
 }

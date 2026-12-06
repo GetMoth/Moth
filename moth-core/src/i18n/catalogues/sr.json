@@ -963,7 +963,6 @@
   "Refreshing": "Osvežavanje",
   "Refreshing…": "Osvežavanje…",
   "Refreshing paused": "Osvežavanje pauzirano",
-  "Refreshing · {} of {} games": "Osvežavanje igara · {} od {}",
   "Release alerts": "Upozorenja o izlasku",
   "Release date moved": "Datum izlaska pomeren",
   "Release date unknown": "Datum izlaska nepoznat",
@@ -3047,7 +3046,6 @@
   "about every month": "otprilike svakog meseca",
   "lowest on {}": "najniža cena: {}",
   "{} above its lowest ever": "{} iznad najniže ikad",
-  "{} on sale · {} at their lowest price": "{} na popustu · {} po najnižoj ceni",
   "On sale": "Na popustu",
   "At its lowest price": "Po najnižoj ceni",
   "Consoles and other devices": "Konzole i drugi uređaji",
@@ -4016,5 +4014,15 @@
   "{2} of {1} games you played|one": "{2} od {1} igre koju si igrao",
   "{2} of {1} games you played|few": "{2} od {1} igre koje si igrao",
   "{2} of {1} games you played|many": "{2} od {1} igara koje si igrao",
-  "{2} of {1} games you played|other": "{2} od {1} igara koje si igrao"
+  "{2} of {1} games you played|other": "{2} od {1} igara koje si igrao",
+  "{2} on sale · {1} at its lowest price": "{2} na popustu · {1} po najnižoj ceni",
+  "{2} on sale · {1} at their lowest price|one": "{2} na popustu · {1} po najnižoj ceni",
+  "{2} on sale · {1} at their lowest price|few": "{2} na popustu · {1} po najnižoj ceni",
+  "{2} on sale · {1} at their lowest price|many": "{2} na popustu · {1} po najnižoj ceni",
+  "{2} on sale · {1} at their lowest price|other": "{2} na popustu · {1} po najnižoj ceni",
+  "Refreshing · {2} of {1} game": "Osvežavanje igara · {2} od {1}",
+  "Refreshing · {2} of {1} games|one": "Osvežavanje igara · {2} od {1}",
+  "Refreshing · {2} of {1} games|few": "Osvežavanje igara · {2} od {1}",
+  "Refreshing · {2} of {1} games|many": "Osvežavanje igara · {2} od {1}",
+  "Refreshing · {2} of {1} games|other": "Osvežavanje igara · {2} od {1}"
 }

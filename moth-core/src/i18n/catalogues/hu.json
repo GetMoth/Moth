@@ -613,7 +613,6 @@
   "Refreshing": "Újratöltés",
   "Refreshing…": "Újratöltés…",
   "Refreshing paused": "Az újratöltés szünetel",
-  "Refreshing · {} of {} games": "Újratöltés · {} / {} játék",
   "Release alerts": "Megjelenési értesítések",
   "Release date moved": "A megjelenés időpontja elcsúszott",
   "Release date unknown": "A megjelenés időpontja ismeretlen",
@@ -2704,7 +2703,6 @@
   "about every month": "nagyjából havonta",
   "lowest on {}": "legolcsóbb: {}",
   "{} above its lowest ever": "{} az eddigi legalacsonyabb ár fölött",
-  "{} on sale · {} at their lowest price": "{} akciós · {} a legalacsonyabb áron",
   "On sale": "Akciós",
   "At its lowest price": "Legalacsonyabb áron",
   "Added {}": "Hozzáadva {}",
@@ -3580,5 +3578,11 @@
   "You started {} more than you finished.|other": "{} játékkal többet kezdtél el, mint amennyit befejeztél.",
   "{2} of {1} game you played": "{2} a(z) {1} játszott játékból",
   "{2} of {1} games you played|one": "{2} a(z) {1} játszott játékból",
-  "{2} of {1} games you played|other": "{2} a(z) {1} játszott játékból"
+  "{2} of {1} games you played|other": "{2} a(z) {1} játszott játékból",
+  "{2} on sale · {1} at its lowest price": "{2} akciós · {1} a legalacsonyabb áron",
+  "{2} on sale · {1} at their lowest price|one": "{2} akciós · {1} a legalacsonyabb áron",
+  "{2} on sale · {1} at their lowest price|other": "{2} akciós · {1} a legalacsonyabb áron",
+  "Refreshing · {2} of {1} game": "Újratöltés · {2} / {1} játék",
+  "Refreshing · {2} of {1} games|one": "Újratöltés · {2} / {1} játék",
+  "Refreshing · {2} of {1} games|other": "Újratöltés · {2} / {1} játék"
 }

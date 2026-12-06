@@ -654,7 +654,6 @@
   "Refreshing": "Odświeżanie",
   "Refreshing…": "Odświeżanie…",
   "Refreshing paused": "Odświeżanie wstrzymane",
-  "Refreshing · {} of {} games": "Odświeżanie · {} z {} gier",
   "Release alerts": "Alerty o premierach",
   "Release date moved": "Data premiery przesunięta",
   "Release date unknown": "Data premiery nieznana",
@@ -3047,7 +3046,6 @@
   "about every month": "mniej więcej co miesiąc",
   "lowest on {}": "najniższa cena: {}",
   "{} above its lowest ever": "{} powyżej najniższej w historii",
-  "{} on sale · {} at their lowest price": "{} w promocji · {} w najniższej cenie",
   "On sale": "W promocji",
   "At its lowest price": "W najniższej cenie",
   "Consoles and other devices": "Konsole i inne urządzenia",
@@ -4014,5 +4012,15 @@
   "{2} of {1} games you played|one": "{2} z {1} gry, w którą grałeś",
   "{2} of {1} games you played|few": "{2} z {1} gier, w które grałeś",
   "{2} of {1} games you played|many": "{2} z {1} gier, w które grałeś",
-  "{2} of {1} games you played|other": "{2} z {1} gier, w które grałeś"
+  "{2} of {1} games you played|other": "{2} z {1} gier, w które grałeś",
+  "{2} on sale · {1} at its lowest price": "{2} w promocji · {1} w najniższej cenie",
+  "{2} on sale · {1} at their lowest price|one": "{2} w promocji · {1} w najniższej cenie",
+  "{2} on sale · {1} at their lowest price|few": "{2} w promocji · {1} w najniższej cenie",
+  "{2} on sale · {1} at their lowest price|many": "{2} w promocji · {1} w najniższej cenie",
+  "{2} on sale · {1} at their lowest price|other": "{2} w promocji · {1} w najniższej cenie",
+  "Refreshing · {2} of {1} game": "Odświeżanie · {2} z {1} gry",
+  "Refreshing · {2} of {1} games|one": "Odświeżanie · {2} z {1} gry",
+  "Refreshing · {2} of {1} games|few": "Odświeżanie · {2} z {1} gier",
+  "Refreshing · {2} of {1} games|many": "Odświeżanie · {2} z {1} gier",
+  "Refreshing · {2} of {1} games|other": "Odświeżanie · {2} z {1} gier"
 }

@@ -614,7 +614,6 @@
   "Refreshing": "מרענן",
   "Refreshing…": "מרענן…",
   "Refreshing paused": "הרענון הושהה",
-  "Refreshing · {} of {} games": "מרענן · {} מתוך {} משחקים",
   "Release alerts": "התראות יציאה",
   "Release date moved": "תאריך היציאה הוזז",
   "Release date unknown": "תאריך היציאה לא ידוע",
@@ -2765,7 +2764,6 @@
   "about every month": "בערך כל חודש",
   "lowest on {}": "הנמוך ביותר ב-{}",
   "{} above its lowest ever": "{} מעל הנמוך ביותר אי פעם",
-  "{} on sale · {} at their lowest price": "{} במבצע · {} במחיר הנמוך ביותר",
   "On sale": "במבצע",
   "At its lowest price": "במחיר הנמוך ביותר",
   "Added {}": "נוסף {}",
@@ -3698,5 +3696,13 @@
   "{2} of {1} game you played": "{2} מתוך {1} משחקים ששיחקת",
   "{2} of {1} games you played|one": "{2} מתוך {1} משחקים ששיחקת",
   "{2} of {1} games you played|two": "{2} מתוך {1} משחקים ששיחקת",
-  "{2} of {1} games you played|other": "{2} מתוך {1} משחקים ששיחקת"
+  "{2} of {1} games you played|other": "{2} מתוך {1} משחקים ששיחקת",
+  "{2} on sale · {1} at its lowest price": "{2} במבצע · {1} במחיר הנמוך ביותר",
+  "{2} on sale · {1} at their lowest price|one": "{2} במבצע · {1} במחיר הנמוך ביותר",
+  "{2} on sale · {1} at their lowest price|two": "{2} במבצע · {1} במחיר הנמוך ביותר",
+  "{2} on sale · {1} at their lowest price|other": "{2} במבצע · {1} במחיר הנמוך ביותר",
+  "Refreshing · {2} of {1} game": "מרענן · {2} מתוך {1} משחק",
+  "Refreshing · {2} of {1} games|one": "מרענן · {2} מתוך {1} משחק",
+  "Refreshing · {2} of {1} games|two": "מרענן · {2} מתוך {1} משחקים",
+  "Refreshing · {2} of {1} games|other": "מרענן · {2} מתוך {1} משחקים"
 }

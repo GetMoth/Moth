@@ -634,7 +634,6 @@
   "Refreshing": "Vernieuwen",
   "Refreshing…": "Vernieuwen…",
   "Refreshing paused": "Vernieuwen gepauzeerd",
-  "Refreshing · {} of {} games": "Vernieuwen · {} van {} games",
   "Release alerts": "Releasemeldingen",
   "Release date moved": "Releasedatum verplaatst",
   "Release date unknown": "Releasedatum onbekend",
@@ -2734,7 +2733,6 @@
   "about every month": "ongeveer elke maand",
   "lowest on {}": "laagste prijs {}",
   "{} above its lowest ever": "{} boven de laagste prijs ooit",
-  "{} on sale · {} at their lowest price": "{} in de aanbieding · {} voor de laagste prijs",
   "On sale": "In de aanbieding",
   "At its lowest price": "Voor de laagste prijs",
   "Consoles and other devices": "Consoles en andere apparaten",
@@ -3580,5 +3578,11 @@
   "You started {} more than you finished.|other": "Je begon er {} meer dan je uitspeelde.",
   "{2} of {1} game you played": "{2} van {1} game die je speelde",
   "{2} of {1} games you played|one": "{2} van {1} game die je speelde",
-  "{2} of {1} games you played|other": "{2} van {1} games die je speelde"
+  "{2} of {1} games you played|other": "{2} van {1} games die je speelde",
+  "{2} on sale · {1} at its lowest price": "{2} in de aanbieding · {1} voor de laagste prijs",
+  "{2} on sale · {1} at their lowest price|one": "{2} in de aanbieding · {1} voor de laagste prijs",
+  "{2} on sale · {1} at their lowest price|other": "{2} in de aanbieding · {1} voor de laagste prijs",
+  "Refreshing · {2} of {1} game": "Vernieuwen · {2} van {1} game",
+  "Refreshing · {2} of {1} games|one": "Vernieuwen · {2} van {1} game",
+  "Refreshing · {2} of {1} games|other": "Vernieuwen · {2} van {1} games"
 }

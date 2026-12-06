@@ -637,7 +637,6 @@
   "Refreshing": "Haetaan uudelleen",
   "Refreshing…": "Haetaan uudelleen…",
   "Refreshing paused": "Uudelleenhaku tauolla",
-  "Refreshing · {} of {} games": "Haetaan uudelleen · {} / {} peliä",
   "Release alerts": "Julkaisuhälytykset",
   "Release date moved": "Julkaisupäivä siirtyi",
   "Release date unknown": "Julkaisupäivä tuntematon",
@@ -2701,7 +2700,6 @@
   "about every month": "noin kerran kuussa",
   "lowest on {}": "halvimmillaan {}",
   "{} above its lowest ever": "{} yli halvimman koskaan",
-  "{} on sale · {} at their lowest price": "{} alennuksessa · {} halvimmillaan",
   "On sale": "Alennuksessa",
   "At its lowest price": "Halvimmillaan",
   "Added {}": "Lisätty {}",
@@ -3577,5 +3575,11 @@
   "You started {} more than you finished.|other": "Aloitit {} enemmän kuin läpäisit.",
   "{2} of {1} game you played": "{2} / {1} pelaamistasi pelistä",
   "{2} of {1} games you played|one": "{2} / {1} pelaamistasi pelistä",
-  "{2} of {1} games you played|other": "{2} / {1} pelaamistasi pelistä"
+  "{2} of {1} games you played|other": "{2} / {1} pelaamistasi pelistä",
+  "{2} on sale · {1} at its lowest price": "{2} alennuksessa · {1} halvimmillaan",
+  "{2} on sale · {1} at their lowest price|one": "{2} alennuksessa · {1} halvimmillaan",
+  "{2} on sale · {1} at their lowest price|other": "{2} alennuksessa · {1} halvimmillaan",
+  "Refreshing · {2} of {1} game": "Haetaan uudelleen · {2} / {1} peli",
+  "Refreshing · {2} of {1} games|one": "Haetaan uudelleen · {2} / {1} peli",
+  "Refreshing · {2} of {1} games|other": "Haetaan uudelleen · {2} / {1} peliä"
 }

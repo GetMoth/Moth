@@ -1089,7 +1089,6 @@
   "Refreshing": "Atsvaidzina",
   "Refreshing…": "Atsvaidzina…",
   "Refreshing paused": "Atsvaidzināšana apturēta",
-  "Refreshing · {} of {} games": "Atsvaidzina spēles · {} no {}",
   "Release alerts": "Izdošanas paziņojumi",
   "Release date moved": "Izdošanas datums pārcelts",
   "Release date unknown": "Izdošanas datums nav zināms",
@@ -2929,7 +2928,6 @@
   "about every month": "aptuveni reizi mēnesī",
   "lowest on {}": "zemākā cena {}",
   "{} above its lowest ever": "{} virs zemākās cenas jebkad",
-  "{} on sale · {} at their lowest price": "{} ar atlaidi · {} par zemāko cenu",
   "On sale": "Ar atlaidi",
   "At its lowest price": "Par zemāko cenu",
   "Consoles and other devices": "Konsoles un citas ierīces",
@@ -3834,5 +3832,13 @@
   "{2} of {1} game you played": "{2} no {1} spēles, ko spēlēji",
   "{2} of {1} games you played|zero": "{2} no {1} spēlēm, ko spēlēji",
   "{2} of {1} games you played|one": "{2} no {1} spēles, ko spēlēji",
-  "{2} of {1} games you played|other": "{2} no {1} spēlēm, ko spēlēji"
+  "{2} of {1} games you played|other": "{2} no {1} spēlēm, ko spēlēji",
+  "{2} on sale · {1} at its lowest price": "{2} ar atlaidi · {1} par zemāko cenu",
+  "{2} on sale · {1} at their lowest price|zero": "{2} ar atlaidi · {1} par zemāko cenu",
+  "{2} on sale · {1} at their lowest price|one": "{2} ar atlaidi · {1} par zemāko cenu",
+  "{2} on sale · {1} at their lowest price|other": "{2} ar atlaidi · {1} par zemāko cenu",
+  "Refreshing · {2} of {1} game": "Atsvaidzina spēles · {2} no {1}",
+  "Refreshing · {2} of {1} games|zero": "Atsvaidzina spēles · {2} no {1}",
+  "Refreshing · {2} of {1} games|one": "Atsvaidzina spēles · {2} no {1}",
+  "Refreshing · {2} of {1} games|other": "Atsvaidzina spēles · {2} no {1}"
 }

@@ -961,7 +961,6 @@
   "Refreshing": "Menyegarkan",
   "Refreshing…": "Menyegarkan…",
   "Refreshing paused": "Penyegaran dijeda",
-  "Refreshing · {} of {} games": "Menyegarkan · {} dari {} game",
   "Release alerts": "Peringatan rilis",
   "Release date moved": "Tanggal rilis bergeser",
   "Release date unknown": "Tanggal rilis belum diketahui",
@@ -2637,7 +2636,6 @@
   "about every month": "sekitar sebulan sekali",
   "lowest on {}": "terendah pada {}",
   "{} above its lowest ever": "{} di atas harga terendahnya",
-  "{} on sale · {} at their lowest price": "{} diskon · {} di harga terendah",
   "On sale": "Diskon",
   "At its lowest price": "Di harga terendah",
   "Added {}": "Ditambahkan {}",
@@ -3458,5 +3456,9 @@
   "You started {} more than you finished.": "Kamu memulai {} lebih banyak daripada yang kamu tamatkan.",
   "You started {} more than you finished.|other": "Kamu memulai {} lebih banyak daripada yang kamu tamatkan.",
   "{2} of {1} game you played": "{2} dari {1} game yang kamu mainkan",
-  "{2} of {1} games you played|other": "{2} dari {1} game yang kamu mainkan"
+  "{2} of {1} games you played|other": "{2} dari {1} game yang kamu mainkan",
+  "{2} on sale · {1} at its lowest price": "{2} diskon · {1} di harga terendah",
+  "{2} on sale · {1} at their lowest price|other": "{2} diskon · {1} di harga terendah",
+  "Refreshing · {2} of {1} game": "Menyegarkan · {2} dari {1} game",
+  "Refreshing · {2} of {1} games|other": "Menyegarkan · {2} dari {1} game"
 }
