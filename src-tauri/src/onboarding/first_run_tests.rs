@@ -862,3 +862,93 @@ fn a_waiting_device_shows_its_own_kind_and_never_outranks_a_device_that_synced()
     assert_eq!(roster.peers[0].kind, moth_core::sync_status::Kind::Android);
     assert_eq!(view.paired.expect("paired").device_name, roster.peers[0].name, "a phone that already synced is named before a Deck paired a moment ago");
 }
+
+/// The old one-array row an older build writes, holding `hours` and `week`, dated `wall_ms`.
+fn old_build_row_at(conn: &Connection, device: &str, hours: f64, week: &str, wall_ms: u64) {
+    let legacy = moth_core::events::sets::pref_key("prefs", &[]);
+    their_set_at(conn, device, 1, &legacy, serde_json::json!([hours, "main", "name", null, 4, null, 0, week]), wall_ms);
+}
+
+fn settings_here(conn: &Connection, hours: f64) {
+    let mut p = prefs(conn);
+    p.hours_per_week = hours;
+    repo::save_prefs(conn, &user(conn), &p).unwrap();
+    assert_eq!(writer_of(conn, &hours_key()).as_deref(), Some(crate::session_events::device_id(conn).unwrap().as_str()), "the column has a set of its own, made here");
+}
+
+#[test]
+fn an_old_build_choice_during_a_phone_rerun_stays_through_undo_over_hours_chosen_here() {
+    let t = Tree::new();
+    let mut conn = t.conn();
+    let (draft, undo) = (FirstRunDraft::default(), UndoStore::default());
+    settings_here(&conn, 6.0);
+    replay(&mut conn, &draft).unwrap();
+    set_step(&mut conn, &draft, &t.data(), Step::Sync.ordinal(), None, None).unwrap();
+    old_build_row_at(&conn, "dold", 9.0, "monday", now_ms() + 5);
+    assert_eq!(prefs(&conn).hours_per_week, 9.0, "the newer old-build row holds the column over the set made here");
+    for step in [Step::PhoneGames, Step::Stores, Step::Profile] {
+        set_step(&mut conn, &draft, &t.data(), step.ordinal(), None, None).unwrap();
+    }
+    let done = finish(&mut conn, &draft, &undo, &t.data(), &phone_finish()).unwrap();
+    assert_eq!(prefs(&conn).hours_per_week, 9.0);
+    undo_all(&mut conn, &undo, &done.undo);
+    assert_eq!(prefs(&conn).hours_per_week, 9.0, "Undo puts no older 6 over the old build's 9");
+}
+
+#[test]
+fn undo_on_a_pc_puts_back_the_hours_an_old_build_chose_during_the_run() {
+    let t = Tree::new();
+    let mut conn = t.conn();
+    let (draft, undo) = (FirstRunDraft::default(), UndoStore::default());
+    seed_library(&conn);
+    set_step(&mut conn, &draft, &t.data(), Step::Hello.ordinal(), None, None).unwrap();
+    old_build_row_at(&conn, "dold", 9.0, "monday", now_ms());
+    assert_eq!(prefs(&conn).hours_per_week, 9.0);
+    set_step(&mut conn, &draft, &t.data(), Step::Evenings.ordinal(), Some(14), Some("monday")).unwrap();
+    let done = finish(&mut conn, &draft, &undo, &t.data(), &args(&[], false, 14, "monday")).unwrap();
+    undo_all(&mut conn, &undo, &done.undo);
+    assert_eq!(hours_and_week(&conn), (9.0, "monday".to_string()), "Undo takes the run's 14 back to the old build's 9, not the 4 from before");
+}
+
+#[test]
+fn an_old_build_row_carrying_the_baseline_hours_is_not_taken_for_a_choice_of_them() {
+    let t = Tree::new();
+    let mut conn = t.conn();
+    let (draft, undo) = (FirstRunDraft::default(), UndoStore::default());
+    settings_here(&conn, 10.0);
+    replay(&mut conn, &draft).unwrap();
+    set_step(&mut conn, &draft, &t.data(), Step::Sync.ordinal(), None, None).unwrap();
+    their_set_at(&conn, "dpc", 1, &hours_key(), serde_json::json!(12.0), now_ms() + 5);
+    old_build_row_at(&conn, "dold", 10.0, "sunday", now_ms() + 10);
+    assert_eq!(hours_and_week(&conn), (10.0, "sunday".to_string()), "the old build changed the week start and carried the hours along");
+    for step in [Step::PhoneGames, Step::Stores, Step::Profile] {
+        set_step(&mut conn, &draft, &t.data(), step.ordinal(), None, None).unwrap();
+    }
+    let done = finish(&mut conn, &draft, &undo, &t.data(), &phone_finish()).unwrap();
+    undo_all(&mut conn, &undo, &done.undo);
+    assert_eq!(hours_and_week(&conn), (12.0, "sunday".to_string()), "the PC's 12 is the newest choice of hours; the old build's week start stays");
+}
+
+#[test]
+fn undo_after_a_restart_mid_run_still_goes_back_to_the_hours_from_before_the_run() {
+    let t = Tree::new();
+    let mut conn = t.conn();
+    let undo = UndoStore::default();
+    seed_library(&conn);
+    settings_here(&conn, 10.0);
+    let draft = FirstRunDraft::default();
+    replay(&mut conn, &draft).unwrap();
+    set_step(&mut conn, &draft, &t.data(), Step::Evenings.ordinal(), Some(14), Some("sunday")).unwrap();
+    let restarted = FirstRunDraft::default();
+    let done = finish(&mut conn, &restarted, &undo, &t.data(), &args(&[], false, 14, "sunday")).unwrap();
+    undo_all(&mut conn, &undo, &done.undo);
+    assert_eq!(hours_and_week(&conn), (10.0, "monday".to_string()), "the kept baseline outlives the restart");
+
+    let next = FirstRunDraft::default();
+    replay(&mut conn, &next).unwrap();
+    settings_here(&conn, 7.0);
+    set_step(&mut conn, &next, &t.data(), Step::Evenings.ordinal(), Some(20), Some("monday")).unwrap();
+    let done = finish(&mut conn, &FirstRunDraft::default(), &undo, &t.data(), &args(&[], false, 20, "monday")).unwrap();
+    undo_all(&mut conn, &undo, &done.undo);
+    assert_eq!(prefs(&conn).hours_per_week, 7.0, "a new run keeps a new baseline, never the last run's");
+}

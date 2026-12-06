@@ -4193,9 +4193,21 @@ what the steps show, not which there are. Desktop and the Deck keep Hello, Profi
   - none: the baseline, as on a device with nothing paired. Choices another device made before the baseline don't count,
     so a phone's old 6 does not stop Undo going back to 10 chosen later in this PC's Settings.
 
-  An older build writes the whole one-array row (`pref:prefs:`) whenever it changes any of the eight scalars. That row
-  counts only while the column has no set of its own in the log, and only when its element for the column differs from
-  the baseline, so an old build that changed the sort order does not turn off this part of Undo.
+  An older build writes the whole one-array row (`pref:prefs:`) whenever it changes any of the eight scalars. Its sets
+  are candidates beside the column's own, in log order, and its element for the column counts only when it differs from
+  the baseline, so an old build that changed the sort order or the week start, carrying the hours along, does not turn
+  off this part of Undo or stand in for a choice of hours. Which of the two keys holds the column is decided by the
+  same rule the projection folds with (`set_events::legacy_holding`): the row holds a column when the column has no set
+  of its own or the row is newer. `pref_holder` and the "holds" test of `pref_chosen_since` both read it, so they can't
+  drift from what the table shows. Before this, the Undo rule read the row only while the column had no set at all, so
+  an old build's 9 that came in during a rerun on a phone with its own 6 was wiped back to 6.
+
+  The baseline's hours, week start and holders are also kept in the local `install` table
+  (`first_run_state::keep_baseline`, keyed by profile, tied to the run by its `started_at`) by the first step write of a
+  run, so a restart mid-run takes them back instead of a new baseline that already holds the run's own Evenings answer.
+  Run setup again, Finish and Skip remove it. A key in `install` was picked over a column on `first_run_state` so the
+  schema version does not move. The profile and picture part of the baseline stays in memory only: after a restart
+  mid-run, Undo puts back the name and picture as they were at the restart.
 
   "Another device" means an owner outside `sync_peers::own_ids` (the current id and the pre-log owner). After
   `device_sync::take_new_id`, sets this install wrote under its old id read as another device's, so a run that spans the
@@ -4335,7 +4347,8 @@ answers. The old onboarding commands are gone; `replay_setup` is first run's.
   returns to first run even though the library now has games. The identity, picture and original
   hours come from a baseline kept in memory (`FirstRunDraft`) by the first first-run call of the run
   (view, step or profile), so they predate anything chosen on a later screen; replay and finish clear
-  it. Stores and imported games are not part of Undo. `start_first` runs the same code as Tonight's
+  it. The hours and week start part is also kept on disk, so it outlives a restart mid-run (see "Undo of Finish
+  leaves another device's hours alone"). Stores and imported games are not part of Undo. `start_first` runs the same code as Tonight's
   Play (`commands::start_play`: open the launcher URL, else a timer for the first pick, which becomes the
   live game); a failed launch is reported in `play_error` and does not undo the setup. Undo does not stop
   a game that was launched.

@@ -212,24 +212,40 @@ fn stamp_of(conn: &Connection, key: &str) -> Result<Option<(i64, i64)>> {
     Ok(conn.query_row("SELECT wall_ms, counter FROM set_latest WHERE key = ?1", [key], |r| Ok((r.get(0)?, r.get(1)?))).optional()?)
 }
 
-/// Folds the old one-array row into the per-column keys: a column takes the old row's value when the log has no value of its own for it, or the old row is newer (a device that has not updated wrote it).
+/// Folds the old one-array row into the per-column keys, by `legacy_holding`.
 fn fold_legacy_prefs(conn: &Connection, recorded: &mut BTreeMap<String, Value>) -> Result<()> {
-    let legacy_key = legacy_prefs_key();
-    let Some(legacy) = recorded.remove(&legacy_key) else { return Ok(()) };
-    let Ok((Value::Array(values), _)) = known_form("prefs", &legacy) else { return Ok(()) };
-    let legacy_stamp = stamp_of(conn, &legacy_key)?;
-    for (column, value) in SCALAR_COLUMNS.iter().zip(values) {
+    let Some(legacy) = recorded.remove(&legacy_prefs_key()) else { return Ok(()) };
+    for (column, value) in legacy_holding(conn, &legacy)? {
         let key = scalar_key(column);
-        let own = stamp_of(conn, &key)?;
-        if own.is_none() || legacy_stamp > own {
-            if value.is_null() {
-                recorded.remove(&key);
-            } else {
-                recorded.insert(key, value);
-            }
+        if value.is_null() {
+            recorded.remove(&key);
+        } else {
+            recorded.insert(key, value);
         }
     }
     Ok(())
+}
+
+/// The columns the old one-array row holds, with its element for each: a column takes the row's value when the log has
+/// no value of its own for it, or the row is newer (a device that has not updated wrote it). The projection
+/// (`fold_legacy_prefs`) and the Undo rule (`pref_holder`, `pref_chosen_since`) both decide by this.
+fn legacy_holding(conn: &Connection, legacy: &Value) -> Result<Vec<(&'static str, Value)>> {
+    let Ok((Value::Array(values), _)) = known_form("prefs", legacy) else { return Ok(Vec::new()) };
+    let legacy_stamp = stamp_of(conn, &legacy_prefs_key())?;
+    let mut out = Vec::new();
+    for (column, value) in SCALAR_COLUMNS.iter().zip(values) {
+        let own = stamp_of(conn, &scalar_key(column))?;
+        if own.is_none() || legacy_stamp > own {
+            out.push((*column, value));
+        }
+    }
+    Ok(out)
+}
+
+/// Whether the old one-array row holds a prefs column now (`legacy_holding`).
+fn legacy_holds(conn: &Connection, column: &str) -> Result<bool> {
+    let Some(legacy) = present_prefix(conn, &legacy_prefs_key(), norm)?.remove(&legacy_prefs_key()) else { return Ok(false) };
+    Ok(legacy_holding(conn, &legacy)?.iter().any(|(c, _)| *c == column))
 }
 
 fn json_of(v: Sql) -> Value {
@@ -635,16 +651,15 @@ pub enum ChosenSince {
     Nothing,
 }
 
-/// The key a prefs column's value is read from: its own key once the log has a set of it, else the old one-array row.
-fn column_source(conn: &Connection, column: &str) -> Result<(String, bool)> {
-    let scalar = scalar_key(column);
-    let has: bool = conn.query_row("SELECT EXISTS (SELECT 1 FROM event_log WHERE kind = 'set' AND target = ?1)", [&scalar], |r| r.get(0))?;
-    Ok(if has { (scalar, false) } else { (legacy_prefs_key(), true) })
+/// The key whose set holds a prefs column now: the old one-array row when it holds the column (`legacy_holds`), else the
+/// column's own key.
+fn column_source(conn: &Connection, column: &str) -> Result<String> {
+    Ok(if legacy_holds(conn, column)? { legacy_prefs_key() } else { scalar_key(column) })
 }
 
 /// The log stamp of the set that holds a prefs column now (`column_source`), if any does.
 pub fn pref_holder(conn: &Connection, column: &str) -> Result<Option<PrefStamp>> {
-    let (key, _) = column_source(conn, column)?;
+    let key = column_source(conn, column)?;
     Ok(conn.query_row("SELECT wall_ms, counter, device, seq FROM set_latest WHERE key = ?1", [&key], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?))).optional()?)
 }
 
@@ -656,24 +671,29 @@ fn same_value(a: &Value, b: &Value) -> bool {
 }
 
 /// The newest value another device chose for a prefs column (`hours_per_week`, `week_start`) in a set newer than
-/// `since`: wall time above 0, not reverted. An old one-array row counts only while the column has no set of its own,
-/// and only when its element for the column differs from `baseline`. README "Undo of Finish leaves another device's hours alone".
+/// `since`: wall time above 0, not reverted, in the column's own key or in an old one-array row, whose element for the
+/// column counts only when it differs from `baseline`. It holds when its key holds the column (`column_source`) and it
+/// is that key's newest set. README "Undo of Finish leaves another device's hours alone".
 pub fn pref_chosen_since(conn: &Connection, column: &str, since: Option<&PrefStamp>, baseline: &Value) -> Result<ChosenSince> {
     let own = crate::sync_peers::own_ids(conn)?;
-    let (key, legacy) = column_source(conn, column)?;
+    let (scalar, legacy_key) = (scalar_key(column), legacy_prefs_key());
+    let holder = column_source(conn, column)?;
     let index = SCALAR_COLUMNS.iter().position(|c| *c == column);
     let (wall, counter, device, seq) = since.cloned().unwrap_or((-1, 0, String::new(), 0));
     let mut stmt = conn.prepare(
-        "SELECT e.device, e.seq, e.json FROM event_log e WHERE e.kind = 'set' AND e.target = ?1 AND e.wall_ms > 0
-         AND (e.wall_ms, e.counter, e.device, e.seq) > (?2, ?3, ?4, ?5)
+        "SELECT e.target, e.device, e.seq, e.json FROM event_log e WHERE e.kind = 'set' AND e.target IN (?1, ?2) AND e.wall_ms > 0
+         AND (e.wall_ms, e.counter, e.device, e.seq) > (?3, ?4, ?5, ?6)
          AND NOT EXISTS (SELECT 1 FROM event_log c WHERE c.target = e.device || ':' || e.seq AND c.kind IN ('reverted', 'restored'))
          ORDER BY e.wall_ms DESC, e.counter DESC, e.device DESC, e.seq DESC",
     )?;
-    let rows = stmt.query_map(rusqlite::params![key, wall, counter, device, seq], |r| Ok((r.get::<_, String>(0)?, r.get::<_, i64>(1)?, r.get::<_, String>(2)?)))?.collect::<rusqlite::Result<Vec<_>>>()?;
-    for (device, seq, json) in rows {
+    let rows = stmt
+        .query_map(rusqlite::params![scalar, legacy_key, wall, counter, device, seq], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?, r.get::<_, i64>(2)?, r.get::<_, String>(3)?)))?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    for (key, device, seq, json) in rows {
         if own.contains(moth_core::events::sessions::owner_of(&device)) {
             continue;
         }
+        let legacy = key == legacy_key;
         let Ok(event) = serde_json::from_str::<moth_core::events::Event>(&json) else { continue };
         let moth_core::events::Payload::Fact(Fact::Set { value, .. }) = event.payload else { continue };
         let value = if legacy {
@@ -688,7 +708,7 @@ pub fn pref_chosen_since(conn: &Connection, column: &str, since: Option<&PrefSta
         if legacy && same_value(&value, baseline) {
             continue;
         }
-        let holds = crate::session_events::latest_event_of(conn, &key)?.is_some_and(|id| id.device.as_str() == device && id.seq == seq as u64);
+        let holds = key == holder && crate::session_events::latest_event_of(conn, &key)?.is_some_and(|id| id.device.as_str() == device && id.seq == seq as u64);
         return Ok(if holds { ChosenSince::Holds } else { ChosenSince::Value(value) });
     }
     Ok(ChosenSince::Nothing)

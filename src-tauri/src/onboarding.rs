@@ -62,6 +62,7 @@ pub fn replay(conn: &mut Connection, draft: &FirstRunDraft) -> Result<()> {
         set_done(tx, false)?;
         let user = repo::current_user(tx)?;
         crate::set_events::forget_step_marks(tx)?;
+        first_run_state::forget_baseline(tx, &user)?;
         first_run_state::start_replay(tx, &user, &now_text())
     })?;
     draft.clear();
@@ -383,7 +384,9 @@ fn sources_from(conn: &Connection, data_dir: &Path, loaded: &Loaded, running: Op
 
 /// How the person's profile and prefs looked before first run touched them, so Undo of the whole
 /// setup can put them back. Kept in memory for the length of one run; the first screen that
-/// asks for it takes it, so it predates any picture or name chosen on a later screen.
+/// asks for it takes it, so it predates any picture or name chosen on a later screen. The weekly
+/// hours, week start and their holders are also kept in the database (`first_run_state::keep_baseline`),
+/// so a restart mid-run takes them back.
 #[derive(Default)]
 pub struct FirstRunDraft(Mutex<Option<Baseline>>);
 
@@ -402,8 +405,17 @@ impl FirstRunDraft {
         let mut slot = self.0.lock().unwrap_or_else(|e| e.into_inner());
         if slot.is_none() {
             let user = repo::current_user(conn)?;
-            let holders = [crate::set_events::pref_holder(conn, EVENINGS_COLUMNS[0])?, crate::set_events::pref_holder(conn, EVENINGS_COLUMNS[1])?];
-            *slot = Some(Baseline { prefs: repo::load_prefs(conn, &user)?, holders, identity: crate::profile::snapshot(conn)?, avatar: crate::avatar::current(data_dir) });
+            let mut prefs = repo::load_prefs(conn, &user)?;
+            let run = first_run_state::load(conn, &user)?.filter(|r| r.finished_at.is_none());
+            let holders = match run.map(|r| first_run_state::load_baseline(conn, &user, &r.started_at)).transpose()?.flatten() {
+                Some(saved) => {
+                    prefs.hours_per_week = saved.hours_per_week;
+                    prefs.week_start = saved.week_start;
+                    saved.holders
+                }
+                None => [crate::set_events::pref_holder(conn, EVENINGS_COLUMNS[0])?, crate::set_events::pref_holder(conn, EVENINGS_COLUMNS[1])?],
+            };
+            *slot = Some(Baseline { prefs, holders, identity: crate::profile::snapshot(conn)?, avatar: crate::avatar::current(data_dir) });
         }
         Ok(())
     }
@@ -450,6 +462,10 @@ pub fn set_step(conn: &mut Connection, draft: &FirstRunDraft, data_dir: &Path, s
     let user = repo::current_user(conn).map_err(|e| e.to_string())?;
     crate::db::write_msg(conn, |conn| {
         let mut row = first_run_state::set_step(conn, &user, step, &now_text()).map_err(|e| e.to_string())?;
+        if let Some((base, holders)) = draft.evenings() {
+            let saved = first_run_state::SavedBaseline { started_at: row.started_at.clone(), hours_per_week: base.hours_per_week, week_start: base.week_start, holders };
+            first_run_state::keep_baseline(conn, &user, &saved).map_err(|e| e.to_string())?;
+        }
         let default_due = !row.hours_set && first_run::Step::from_ordinal(step).is_some_and(|s| s.rank() >= first_run::Step::Evenings.rank());
         if hours.is_some() || week_start.is_some() || default_due {
             let mut prefs = repo::load_prefs(conn, &user).map_err(|e| e.to_string())?;
@@ -541,6 +557,7 @@ pub fn finish(conn: &mut Connection, draft: &FirstRunDraft, undo: &UndoStore, da
         crate::set_events::mark_open_run_seeds(conn).map_err(msg)?;
         save_first_run_prefs(conn, &user, &prefs).map_err(msg)?;
         first_run_state::mark_finished(conn, &user, &now_text()).map_err(msg)?;
+        first_run_state::forget_baseline(conn, &user).map_err(msg)?;
         Ok((open, undo_to, prefs))
     })?;
     let baseline = draft.take();
@@ -584,6 +601,7 @@ pub fn skip(conn: &mut Connection, draft: &FirstRunDraft) -> Result<(), String> 
         }
         prefs.onboarding_done = true;
         save_first_run_prefs(conn, &user, &prefs).map_err(|e| e.to_string())?;
+        first_run_state::forget_baseline(conn, &user).map_err(|e| e.to_string())?;
         first_run_state::mark_finished(conn, &user, &now_text()).map_err(|e| e.to_string())
     })?;
     draft.clear();
