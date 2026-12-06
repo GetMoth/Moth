@@ -42,7 +42,7 @@
  {
   "key": "%A",
   "placeholders": 0,
-  "where": "moth-core/src/planner.rs:288"
+  "where": "moth-core/src/i18n/fmt.rs:70"
  },
  {
   "key": "%B",

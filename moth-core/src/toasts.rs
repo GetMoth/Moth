@@ -203,7 +203,7 @@ pub fn goal_set(lang: Lang, label: &str) -> String {
 }
 
 pub fn reminder_set(lang: Lang, name: &str, day: NaiveDate, on: bool) -> String {
-    let weekday = tr(lang, &day.format("%A").to_string());
+    let weekday = crate::i18n::weekday_in_sentence(lang, day);
     if on { tr_with(lang, "Moth will remind you about {} on {}.", &[name, &weekday]) } else { tr_with(lang, "Reminder off for {}.", &[&weekday]) }
 }
 
@@ -254,5 +254,14 @@ mod tests {
         let thursday = NaiveDate::from_ymd_opt(2026, 10, 15).unwrap();
         assert_eq!(reminder_set(Lang::English, "Hades", thursday, true), "Moth will remind you about Hades on Thursday.");
         assert_eq!(reminder_set(Lang::English, "Hades", thursday, false), "Reminder off for Thursday.");
+    }
+
+    #[test]
+    fn a_reminder_writes_the_weekday_in_lower_case_where_the_language_does() {
+        let monday = NaiveDate::from_ymd_opt(2026, 10, 12).unwrap();
+        assert_eq!(reminder_set(Lang::German, "Hades", monday, true), "Moth erinnert dich an Hades am Montag.");
+        assert_eq!(reminder_set(Lang::French, "Hades", monday, true), "Rappel pour Hades : lundi.");
+        assert_eq!(reminder_set(Lang::Spanish, "Hades", monday, true), "Moth te avisar\u{e1} de Hades. D\u{ed}a: lunes.");
+        assert_eq!(reminder_set(Lang::Polish, "Hades", monday, false), "Przypomnienie wy\u{142}\u{105}czone: poniedzia\u{142}ek.");
     }
 }

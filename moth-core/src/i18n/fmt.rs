@@ -65,6 +65,20 @@ pub fn weekday_short(lang: Lang, date: NaiveDate) -> String {
     in_sentence(lang, tr(lang, WEEKDAYS[date.weekday().num_days_from_monday() as usize]))
 }
 
+/// The full weekday name as it reads inside a sentence: lower case in the languages that write it so ("lundi", "lunes").
+pub fn weekday_in_sentence(lang: Lang, date: NaiveDate) -> String {
+    let name = tr(lang, &date.format("%A").to_string());
+    let lower = matches!(
+        lang,
+        Lang::Czech | Lang::Danish | Lang::Spanish | Lang::Estonian | Lang::Finnish | Lang::French | Lang::Hungarian | Lang::Italian | Lang::Latvian | Lang::Norwegian | Lang::Dutch | Lang::Polish | Lang::Portuguese | Lang::Russian | Lang::Serbian | Lang::Swedish | Lang::Turkish | Lang::Ukrainian | Lang::Vietnamese
+    );
+    let mut chars = name.chars();
+    match chars.next() {
+        Some(first) if lower => first.to_lowercase().chain(chars).collect(),
+        _ => name,
+    }
+}
+
 fn cjk(lang: Lang) -> bool {
     matches!(lang, Lang::Japanese | Lang::Chinese | Lang::Korean)
 }
