@@ -4165,6 +4165,33 @@ tokens with `prompt=none`, as Lutris does) would let background refresh work pas
 is a long-lived session secret, so it is not built. Play the watcher also records on this PC for a game
 it knows under another appid is not merged with the EA sessions (the same as any second copy).
 
+## Phone first run (`moth-core/src/first_run/phone.rs`, `app/src/screens/firstrun/Sync.tsx`, `PhoneGames.tsx`)
+
+The phone takes four steps, the same on every phone: Sync, phone games, stores, profile (`steps_phone`). Pairing changes
+what the steps show, not which there are. Desktop and the Deck keep Hello, Profile, Stores and the rest.
+
+- **Ordinals.** `Step::Sync` is stored as 9 and `Step::PhoneGames` as 10, after Profile (8), so every saved run keeps its
+  screen. Both rank with Hello, ahead of Evenings, so entering them writes no default hours. `phone_resume` maps a saved
+  step into the four-step run and never moves it back: Hello to Sync, Sources to Stores, Profile stays (the four-step
+  run saves Profile under the same ordinal), and everything after Stores to Profile, where Finish is.
+- **No Hours a week, Reveal or First three on the phone.** A paired phone gets the hours and the queue from the PC by
+  sync. `phone_finish_hours` is the stored hours when somebody chose them (here or on the paired device), else 8; a
+  default 8 is written as a seed, so a PC's chosen hours still win when they arrive later. The queue starts empty.
+  Skipping all four steps finishes first run.
+- **Paired.** `FirstRunView.paired` comes from `sync_peers::roster`, plus devices paired a moment ago that have sent
+  nothing yet (`sync_peers::waiting_peers`, the name noted at pairing). `pick_peer` names a PC or Deck before another
+  phone, then the one heard from last; phone-to-phone pairing still works. The phase is paired (nothing yet), syncing
+  (a pass runs and games are in) or done. Device sync reports no game total, so the syncing state shows the games so
+  far without "/ total" and an indeterminate bar.
+- **Stores by sync.** Credentials never sync, so a store counts as "Synced from" a device when it is not connected here
+  and the library holds its games (`SourceIn.library_games`, Switch cards for Nintendo). Stores not connected yet say
+  "Connect it on <device>" with no sign-in on the phone; consoles keep Connect, and synced consoles offer "Sign in
+  here", so the phone reads them while the PC is off. The IsThereAnyDeal key does not sync, so Prices sits under "Not
+  connected yet" when paired.
+- **Profile.** `name_from` / `avatar_from` name the device whose set holds the profile row (`set_events::profile_writer`).
+  The step's seed and mark rules are the desktop Profile's, unchanged; on the phone it is the last step, so its
+  primary reads Finish and Skip finishes too.
+
 ## First run: Rust glue and API seam (`src-tauri/src/onboarding.rs`, `first_run_state.rs`, Phase 13c step 2)
 
 The model above is pure; this layer reads the real library, keeps the resume row and writes the
