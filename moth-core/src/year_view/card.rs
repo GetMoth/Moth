@@ -180,11 +180,11 @@ fn sentence(ctx: &Ctx, w: &WindowFacts, lib: Option<&Library>) -> String {
     };
     let mut tail = vec![];
     if !w.finished.is_empty() {
-        tail.push(tr_with(lang, "{} finished", &[&w.finished.len().to_string()]));
+        tail.push(tr_plural(lang, w.finished.len() as i64, "{} finished", "{} finished"));
     }
     let aside = set_aside(ctx, w);
     if aside > 0 {
-        tail.push(tr_with(lang, "{} set aside", &[&aside.to_string()]));
+        tail.push(tr_plural(lang, aside as i64, "{} set aside", "{} set aside"));
     }
     if super::facts::late_hours_share(w) >= 0.5 {
         tail.push(tr(lang, "most of it after 21:00"));
@@ -247,7 +247,7 @@ fn stats(ctx: &Ctx, w: &WindowFacts, lib: Option<&Library>) -> Vec<CardStat> {
         _ => String::new(),
     };
     let finished_sub = if aside > 0 {
-        tr_with(lang, "{} set aside", &[&aside.to_string()])
+        tr_plural(lang, aside as i64, "{} set aside", "{} set aside")
     } else if w.finished.is_empty() {
         match window {
             YearWindow::Year => tr(lang, "none yet this year"),

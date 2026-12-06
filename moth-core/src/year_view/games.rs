@@ -372,7 +372,7 @@ fn span_note(lang: Lang, counts: &[(Status, usize); 5]) -> String {
         clauses.push(tr_with(lang, "{} endless", &[&n(Status::Endless).to_string()]));
     }
     if n(Status::Aside) > 0 {
-        clauses.push(tr_with(lang, "{} set aside", &[&n(Status::Aside).to_string()]));
+        clauses.push(tr_plural(lang, n(Status::Aside) as i64, "{} set aside", "{} set aside"));
     }
     if n(Status::Dropped) > 0 {
         clauses.push(tr_with(lang, "{} dropped", &[&n(Status::Dropped).to_string()]));

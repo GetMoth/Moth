@@ -2651,5 +2651,13 @@
   "{2} · {1} failed": "{2} · {1} 件失敗",
   "{2} · {1} failed|other": "{2} · {1} 件失敗",
   "about every {} month": "約 {} か月ごと",
-  "about every {} months|other": "約 {} か月ごと"
+  "about every {} months|other": "約 {} か月ごと",
+  "{} finished": "{}本をクリア",
+  "{} finished|other": "{}本をクリア",
+  "{} set aside": "{}本を保留",
+  "{} set aside|other": "{}本を保留",
+  "You started {} more than you finished.": "クリアした数より {} 本多く始めています。",
+  "You started {} more than you finished.|other": "クリアした数より {} 本多く始めています。",
+  "{2} of {1} game you played": "プレイしたゲーム{2}/{1}本",
+  "{2} of {1} games you played|other": "プレイしたゲーム{2}/{1}本"
 }

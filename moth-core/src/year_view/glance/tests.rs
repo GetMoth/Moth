@@ -132,6 +132,23 @@ fn shelf_balance_counts_games_started_and_finished_in_the_period() {
 }
 
 #[test]
+fn shelf_balance_and_the_finishing_line_take_the_plural_form() {
+    use crate::i18n::{tr_plural_with, Lang};
+    let line = |lang| {
+        let mut i = world(YearWindow::Year, 0);
+        i.lang = lang;
+        build(&i).overview.balance.unwrap().line
+    };
+    assert_eq!(line(Lang::German), "Du hast 1 mehr angefangen als durchgespielt.");
+    assert_eq!(line(Lang::Swedish), "Du b\u{f6}rjade p\u{e5} 1 spel mer \u{e4}n du klarade.");
+    assert_eq!(line(Lang::Hebrew), "\u{5d4}\u{5ea}\u{5d7}\u{5dc}\u{5ea} 1 \u{5de}\u{5e9}\u{5d7}\u{5e7} \u{5d9}\u{5d5}\u{5ea}\u{5e8} \u{5de}\u{5de}\u{5d4} \u{5e9}\u{5e1}\u{5d9}\u{5d9}\u{5de}\u{5ea}.");
+    let of = |lang, seen| tr_plural_with(lang, seen, "{2} of {1} game you played", "{2} of {1} games you played", &["1"]);
+    assert_eq!(of(Lang::German, 1), "1 von 1 Spiel, das du gespielt hast");
+    assert_eq!(of(Lang::Latvian, 21), "1 no 21 sp\u{113}les, ko sp\u{113}l\u{113}ji");
+    assert_eq!(of(Lang::Russian, 3), "1 \u{438}\u{437} 3 \u{441}\u{44b}\u{433}\u{440}\u{430}\u{43d}\u{43d}\u{44b}\u{445} \u{438}\u{433}\u{440}");
+}
+
+#[test]
 fn shelf_balance_follows_the_month() {
     let b = build(&world(YearWindow::Month, 0)).overview.balance.unwrap();
     assert_eq!((b.started, b.finished, b.net_label.as_str()), (1, 1, "0"));

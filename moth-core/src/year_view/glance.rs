@@ -9,7 +9,7 @@ use super::facts::{pct, Ctx, WindowFacts};
 use super::overview::CoverRef;
 use super::time::weekday_averages;
 use crate::format::fh;
-use crate::i18n::{tr, tr_with, Lang};
+use crate::i18n::{tr, tr_plural, tr_plural_with, tr_with, Lang};
 
 #[derive(Debug, Clone, Serialize)]
 #[cfg_attr(any(test, feature = "ts"), derive(ts_rs::TS), ts(export))]
@@ -72,7 +72,7 @@ fn finishing(lang: Lang, w: &WindowFacts) -> Option<GlanceCard> {
     if seen.is_empty() {
         return None;
     }
-    let line = tr_with(lang, "{} of {} games you played", &[&finished.len().to_string(), &seen.len().to_string()]);
+    let line = tr_plural_with(lang, seen.len() as i64, "{2} of {1} game you played", "{2} of {1} games you played", &[&finished.len().to_string()]);
     Some(card("finishing", "games", &tr(lang, "Finishing"), pct(finished.len() as f64 / seen.len() as f64), line, &tr(lang, "Games")))
 }
 
@@ -101,7 +101,7 @@ pub(crate) fn balance(ctx: &Ctx, w: &WindowFacts) -> Option<ShelfBalance> {
     let line = match net {
         n if n > 0 => tr(lang, "You finished more than you started. The backlog got smaller."),
         0 => tr(lang, "You finished as many as you started. The backlog stayed the same size."),
-        n => tr_with(lang, "You started {} more than you finished.", &[&(-n).to_string()]),
+        n => tr_plural(lang, -n, "You started {} more than you finished.", "You started {} more than you finished."),
     };
     let most = started.max(finished) as f64;
     let net_label = if net > 0 { format!("+{net}") } else { net.to_string() };

@@ -9415,6 +9415,11 @@
   "where": "moth-core/src/saved_views.rs:185"
  },
  {
+  "key": "You started {} more than you finished.|other",
+  "placeholders": 1,
+  "where": "moth-core/src/year_view/glance.rs:104"
+ },
+ {
   "key": "You stopped or removed this game's session and it may still be running. Moth leaves it unrecorded until it exits, or until you say.",
   "placeholders": 0,
   "where": "moth-core/src/choice_words.rs:44"
@@ -10723,6 +10728,17 @@
   "where": "moth-core/src/year_view/collection.rs:337"
  },
  {
+  "key": "{2} of {1} game you played",
+  "plural_of": "{2} of {1} games you played|other",
+  "placeholders": 0,
+  "where": "moth-core/src/year_view/glance.rs:75"
+ },
+ {
+  "key": "{2} of {1} games you played|other",
+  "placeholders": 0,
+  "where": "moth-core/src/year_view/glance.rs:75"
+ },
+ {
   "key": "{2} refreshed: {1} game",
   "plural_of": "{2} refreshed: {1} games|other",
   "placeholders": 0,
@@ -11191,6 +11207,11 @@
   "key": "{} failed|other",
   "placeholders": 1,
   "where": "moth-core/src/deals_note.rs:53"
+ },
+ {
+  "key": "{} finished|other",
+  "placeholders": 1,
+  "where": "moth-core/src/year_view/card.rs:183"
  },
  {
   "key": "{} folder",
@@ -11923,6 +11944,16 @@
   "key": "{} sessions in the backup have a different length than the same sessions here. Which is right?|other",
   "placeholders": 1,
   "where": "moth-core/src/choice_words.rs:111"
+ },
+ {
+  "key": "{} set aside",
+  "placeholders": 1,
+  "where": "moth-core/src/year_view/card.rs:265"
+ },
+ {
+  "key": "{} set aside|other",
+  "placeholders": 1,
+  "where": "moth-core/src/year_view/card.rs:187"
  },
  {
   "key": "{} sign-in address",

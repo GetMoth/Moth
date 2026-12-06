@@ -63,6 +63,20 @@ fn the_recording_start_reads_as_a_date_in_its_sentence() {
 }
 
 #[test]
+fn a_single_finish_takes_the_singular_on_the_year_card() {
+    use crate::i18n::Lang;
+    let sentence = |lang| {
+        let mut i = thin();
+        i.lang = lang;
+        i.games[0].finished_on = Some(day("2026-08-14"));
+        build(&i).card.sentence
+    };
+    assert!(sentence(Lang::German).contains("1 durchgespielt"), "{}", sentence(Lang::German));
+    assert!(sentence(Lang::Swedish).contains("1 avklarat"), "{}", sentence(Lang::Swedish));
+    assert!(sentence(Lang::French).contains("1 termin\u{e9}") && !sentence(Lang::French).contains("termin\u{e9}(s)"), "{}", sentence(Lang::French));
+}
+
+#[test]
 fn a_thin_history_says_when_watching_began_and_hides_comparisons() {
     let v = build(&thin());
     assert_eq!(v.watching_note.as_deref(), Some("Moth has been recording since 13 Aug."));
