@@ -3421,9 +3421,12 @@ picture and an edit on either side travels.
   device's live name and picture seeds written after the device's newest own `onboarding_done` set that is either a chosen value (wall time above 0, like
   "Run setup again" writing 0) or 1 (Finish), each written only when the row changes. A wall-time-0 set of 0 is not a
   boundary: a first run mirrors its defaults that way after its first seed. So a run under way at the update
-  keeps taking back its own seeds, and an earlier run's seeds stay the person's. A device that never wrote its own
-  `onboarding_done` set (the log already held the value from another device) or whose sets were compacted away has no
-  boundary: every live own seed is marked, which is how the old build behaved, for that one run only. With no run open nothing is marked. Then `profile_step_seeds_settled` is set,
+  keeps taking back its own seeds, and an earlier run's seeds stay the person's. A device with no own `onboarding_done` set that is chosen (wall time above 0) or equal to 1 has no
+  boundary: a device that only wrote its fresh run's wall-time-0 0 (the log already held the value from another device,
+  so "Run setup again" and Finish wrote nothing of their own), or whose sets were compacted away, falls back to marking
+  every live own seed, which is how the old build behaved, for that one run only. The path that remains is a dev build
+  that wrote unmarked seeds with the update landing mid-rerun on such a device: Remove on the step then retracts the
+  earlier run's picture seed instead of recording the person's removal. No chosen value is lost. With no run open nothing is marked. Then `profile_step_seeds_settled` is set,
   and "Run setup again" or an id switch sets it too. Mixed versions: marks never leave the device, and a device only
   ever takes back its own events, so each device follows the rules of the build it runs. A peer on an older build
   still treats its own earlier-run seeds as its step's; its events reach this device as ordinary seeds, sets and
