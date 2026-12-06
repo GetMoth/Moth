@@ -38,6 +38,8 @@ async function toStores(w: Awaited<ReturnType<typeof walk>>) {
   await w.press("Import my games");
   await w.record("Set up your profile");
   await w.press("Skip for now");
+  await w.record(/^Found your\s*Steam library$/);
+  await w.press("Skip for now");
   await w.record("Where do you play?");
 }
 
@@ -71,7 +73,7 @@ describe.each(Object.keys(KEY_COPY))("the whole flow: %s", (scene) => {
     await throughReveal(w, lighting);
     await w.press("Show me where to start");
     await w.record(/Your first (two|three|pick)/);
-    expect(w.seen.map((s) => s.step)).toEqual(["hello", "profile", "stores", "evenings", "lighting", "reveal", "first_three"]);
+    expect(w.seen.map((s) => s.step)).toEqual(["hello", "profile", "steam_library", "stores", "evenings", "lighting", "reveal", "first_three"]);
     const all = w.seen.map((s) => s.text).join("\n");
     for (const re of KEY_COPY[scene]!) expect(all).toMatch(re);
     for (const s of w.seen) {
@@ -90,7 +92,7 @@ describe("the whole flow: no stores", () => {
     await toEvenings(w);
     await w.press("Continue");
     await w.record("Moth starts from today");
-    expect(w.seen.map((s) => s.step)).toEqual(["hello", "profile", "stores", "evenings", "starts_tonight"]);
+    expect(w.seen.map((s) => s.step)).toEqual(["hello", "profile", "steam_library", "stores", "evenings", "starts_tonight"]);
     const last = w.seen[w.seen.length - 1]!;
     expect(last.text).toContain("Add a game you're playing");
     expect(last.text).not.toContain("!");

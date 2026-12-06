@@ -26,9 +26,9 @@ afterEach(() => {
 });
 
 describe("first run: Profile", () => {
-  it("is step 2 of 7 and says where the profile lives and how it syncs", async () => {
+  it("is step 2 of 8 and says where the profile lives and how it syncs", async () => {
     const { dialog } = await open();
-    expect(dialog.querySelector(".fr-step-of")).toHaveTextContent("Step 2 of 7");
+    expect(dialog.querySelector(".fr-step-of")).toHaveTextContent("Step 2 of 8");
     expect(within(dialog).getByText("Only on this computer. You can change it later in Settings.")).toBeInTheDocument();
     expect(dialog.querySelector(".fr-ps-sync")).toHaveTextContent("Already use Moth on another device? Skip this. Your display name and picture come over when you sync this device with it.");
     expect(within(dialog).getByLabelText("Display name")).toHaveAttribute("maxLength", "40");
@@ -44,7 +44,7 @@ describe("first run: Profile", () => {
     await user.type(field, "NightOwl");
     expect(dialog.querySelector(".fr-ps-previewname")).toHaveTextContent("NightOwl");
     await user.click(within(dialog).getByRole("button", { name: /^Continue/ }));
-    await within(dialog).findByRole("heading", { name: "Where do you play?" });
+    await within(dialog).findByRole("heading", { name: /^Found your\s*Steam library$/ });
     expect(save).toHaveBeenCalledWith("NightOwl", { firstRun: true });
     expect((await api.getSettingsView()).profile.name.value).toBe("NightOwl");
   });
@@ -55,7 +55,7 @@ describe("first run: Profile", () => {
     const writes = [vi.spyOn(api, "setDisplayName"), vi.spyOn(api, "chooseAvatar"), vi.spyOn(api, "clearAvatar"), vi.spyOn(api, "setSetting"), vi.spyOn(api, "setHandle")];
     await user.type(within(dialog).getByLabelText("Display name"), "Typed but skipped");
     await user.click(within(dialog).getByRole("button", { name: "Skip for now" }));
-    await within(dialog).findByRole("heading", { name: "Where do you play?" });
+    await within(dialog).findByRole("heading", { name: /^Found your\s*Steam library$/ });
     for (const w of writes) expect(w).not.toHaveBeenCalled();
     expect(sessionStorage.getItem("moth.firstrun.name")).toBeNull();
   });
@@ -123,7 +123,7 @@ describe("first run: Profile", () => {
     const field = within(first.dialog).getByLabelText("Display name");
     await user.clear(field);
     await user.type(field, "Owl{Enter}");
-    await within(first.dialog).findByRole("heading", { name: "Where do you play?" });
+    await within(first.dialog).findByRole("heading", { name: /^Found your\s*Steam library$/ });
     expect(save).toHaveBeenCalledWith("Owl", { firstRun: true });
     first.unmount();
     const second = await open();
@@ -133,7 +133,7 @@ describe("first run: Profile", () => {
     await user.type(within(second.dialog).getByLabelText("Display name"), "Pad");
     (document.activeElement as HTMLElement | null)?.blur();
     await user.keyboard("{PageDown}");
-    await within(second.dialog).findByRole("heading", { name: "Where do you play?" });
+    await within(second.dialog).findByRole("heading", { name: /^Found your\s*Steam library$/ });
     expect(again).toHaveBeenCalledWith("Pad", { firstRun: true });
   });
 
@@ -158,7 +158,7 @@ describe("first run: Profile", () => {
     await user.clear(field);
     await user.type(field, "Owl{Enter}{Enter}");
     release();
-    await within(first.dialog).findByRole("heading", { name: "Where do you play?" });
+    await within(first.dialog).findByRole("heading", { name: /^Found your\s*Steam library$/ });
     expect(save).toHaveBeenCalledOnce();
     expect(step).toHaveBeenCalledOnce();
   });
@@ -201,7 +201,7 @@ describe("first run: Profile", () => {
     await user.click(within(dialog).getByRole("button", { name: /^Continue/ }));
     expect(await within(dialog).findByRole("alert")).toHaveTextContent("Verwende 1 bis 40 Zeichen für deinen Anzeigenamen.");
     await user.click(within(dialog).getByRole("button", { name: "Skip for now" }));
-    await within(dialog).findByRole("heading", { name: "Where do you play?" });
+    await within(dialog).findByRole("heading", { name: /^Found your\s*Steam library$/ });
   });
 
   it("offers no Simplified Chinese to a Traditional Chinese device", async () => {

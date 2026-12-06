@@ -21,7 +21,7 @@ describe("fixture first run", () => {
     const cases = { usual: "usual", huge: "huge", tiny: "tiny", no_hours: "no_hours", no_stores: "no_stores", store_failed: "store_failed", estimates_loading: "estimates_loading" } as const;
     for (const [scene, expected] of Object.entries(cases)) expect((await withScene(scene).getFirstRunView()).case).toBe(expected);
     const api = withScene("usual");
-    expect((await api.getFirstRunView()).steps).toEqual(["hello", "profile", "stores", "evenings", "lighting", "reveal", "first_three"]);
+    expect((await api.getFirstRunView()).steps).toEqual(["hello", "profile", "steam_library", "stores", "evenings", "lighting", "reveal", "first_three"]);
     expect((await api.getFirstRunCopy()).landing_toast).toMatch(/^Queue and hours a week are ready/);
   });
 
@@ -53,7 +53,8 @@ describe("fixture first run", () => {
     expect(await api.setFirstRunStep(2)).toMatchObject({ step: 2 });
     expect(await api.setFirstRunStep(8)).toMatchObject({ step: 8, hours_set: false });
     expect((await api.setFirstRunStep(3, { hoursPerWeek: 12, weekStart: "sunday" })).hours_set).toBe(true);
-    await expect(api.setFirstRunStep(9)).rejects.toThrow();
+    expect(await api.setFirstRunStep(9)).toMatchObject({ step: 9 });
+    await expect(api.setFirstRunStep(10)).rejects.toThrow();
     await expect(api.setFirstRunStep(3, { hoursPerWeek: 1 })).rejects.toThrow();
     expect((await api.getFirstRunView()).evenings.week.find((w) => w.on)?.value).toBe("sunday");
   });

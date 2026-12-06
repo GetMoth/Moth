@@ -515,9 +515,9 @@ describe("Save as image", () => {
 });
 
 describe("Step count and the import lamp", () => {
-  it("says which step of seven sits beside the dots", async () => {
+  it("says which step of eight sits beside the dots on a desktop", async () => {
     const { dialog } = await openAt("usual", "evenings");
-    expect(dialog.querySelector(".fr-step-of")).toHaveTextContent("Step 4 of 7");
+    expect(dialog.querySelector(".fr-step-of")).toHaveTextContent("Step 5 of 8");
   });
 
   it("while stores send games the lamp shows the real count and that covers come next", async () => {
@@ -545,7 +545,7 @@ describe("Step count and the import lamp", () => {
 
   it("a finished import that was never seen running shows no lamp", async () => {
     const { dialog } = await openAt("wall_done", "evenings");
-    expect(dialog.querySelector(".fr-step-of")).toHaveTextContent("Step 4 of 7");
+    expect(dialog.querySelector(".fr-step-of")).toHaveTextContent("Step 5 of 8");
     expect(dialog.querySelector(".fr-lamp")).toBeNull();
   });
 
@@ -562,7 +562,7 @@ describe("Step count and the import lamp", () => {
 
   it("is never on the stores step, on Lighting (its own import bar) or on the reveal (its own swarm)", async () => {
     const stores = await openAt("wall_reading", "stores");
-    expect(stores.dialog.querySelector(".fr-step-of")).toHaveTextContent("Step 3 of 7");
+    expect(stores.dialog.querySelector(".fr-step-of")).toHaveTextContent("Step 4 of 8");
     expect(stores.dialog.querySelector(".fr-lamp")).toBeNull();
     stores.unmount();
     const lighting = await openAt("wall_reading", "lighting");
