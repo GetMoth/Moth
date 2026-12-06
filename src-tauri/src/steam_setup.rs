@@ -105,6 +105,9 @@ pub fn connect_local(data_dir: &Path, conn: &rusqlite::Connection, steam_id: &st
     let _linking = crate::disconnect::guard();
     let previous = crate::repo::linked_steam_id(conn)?;
     link_account(conn, steam_id)?;
+    if public_steam_id(data_dir).is_some_and(|marked| marked != steam_id) {
+        let _ = std::fs::remove_file(profile_marker(data_dir));
+    }
     move_cloud_games(data_dir, conn, previous.as_deref(), steam_id);
     Ok(())
 }
