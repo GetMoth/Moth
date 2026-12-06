@@ -2231,7 +2231,7 @@
   "{} days in a row": "{} nap egymás után",
   "{} days in a row|other": "{} nap egymás után",
   "{} days left|other": "{} nap van hátra",
-  "{} of {} finished games were within 15% of HowLongToBeat's main story time.": "A {} befejezett játékból {} a HowLongToBeat fő történetidejének 15%-án belül volt.",
+  "{} of {} finished games were within 15% of HowLongToBeat's main story time.": "A {2} befejezett játékból {1} a HowLongToBeat fő történetidejének 15%-án belül volt.",
   "{} of {}, the {} you planned.": "{1} ({2}), a tervezett {3}.",
   "{} on average, your biggest day of the week": "átlagosan {}, a hét legnagyobb napja",
   "{} over {} day.": "{} {} nap alatt.",

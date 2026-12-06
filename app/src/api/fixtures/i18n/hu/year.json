@@ -5692,7 +5692,7 @@
         "value": "4/6",
         "label": "15%-on belül"
       },
-      "note": "A 4 befejezett játékból 6 a HowLongToBeat fő történetidejének 15%-án belül volt.",
+      "note": "A 6 befejezett játékból 4 a HowLongToBeat fő történetidejének 15%-án belül volt.",
       "band": 0.5,
       "rows": [
         {
