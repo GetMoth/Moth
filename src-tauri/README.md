@@ -4175,20 +4175,38 @@ what the steps show, not which there are. Desktop and the Deck keep Hello, Profi
   step into the four-step run and never moves it back: Hello to Sync, Sources to Stores, Profile stays (the four-step
   run saves Profile under the same ordinal), and everything after Stores to Profile, where Finish is.
 - **No Hours a week, Reveal or First three on the phone.** A paired phone gets the hours and the queue from the PC by
-  sync. The phone's Finish sends no hours and no week start (`FinishArgs` `None`): Rust decides inside the write, so
-  the stored value stays when somebody chose one (here or on the paired device), else 8 goes in as a seed, so a PC's
+  sync. The phone's Finish sends no hours and no week start (`FinishArgs` `None`; `useFirstRun`'s `finish` with
+  `given: null`): Rust decides inside the write, so the stored value stays when somebody chose one (here, on the paired
+  device, or in an older build's one-array row) or when this run already set the hours, else 8 goes in as a seed, so a PC's
   chosen hours still win when they arrive later. The page never sends a value from a view that may be older than the
   sync, so a default can't be saved as a choice over hours that came in meanwhile. The queue starts empty. Skipping all
   four steps finishes first run.
-- **Undo of Finish leaves another device's hours alone.** Undo puts the hours and week start back to the run's
-  baseline (`FirstRunDraft`, taken on the first screen), except a column a paired device chose
-  (`set_events::pref_chosen_elsewhere`: a set with a wall time above 0 from another device, not reverted). For that
-  column the undo entry's "before" is the value at Finish, so Undo writes nothing there and the other device's choice
-  keeps its event. This was picked over refreshing the baseline when a pairing settles: it is decided from the log in
-  the same write as Finish, so it does not depend on which sync path (pairing pass, LAN, folder) brought the values or
-  when; a refresh hook would have to run from all of them and would still miss values that land between that refresh
-  and Finish. Values that land after Finish are already safe: `revert_prefs` blocks a row that no longer holds what
-  Finish wrote.
+- **Undo of Finish leaves another device's hours alone.** When `FirstRunDraft` takes the baseline (on the first
+  screen), it also records, per column (`hours_per_week`, `week_start`), the log stamp of the set that holds it
+  (`set_events::pref_holder`). At Finish, in the same write, `onboarding::undo_evenings` asks `set_events::pref_chosen_since`
+  for the newest set another device made after that holder (wall time above 0, not reverted), and sets the undo entry's
+  "before" for the column:
+  - that set holds the column at Finish: the value at Finish, so Undo writes nothing and the other device's choice keeps
+    its event (a phone that paired mid-run, or a view older than the sync);
+  - such a set exists but the run replaced it: that set's value, so Undo takes the run's own Evenings answer back to the
+    choice that came in during the run (a PC's 12 arriving, then 14 picked here: Undo gives 12);
+  - none: the baseline, as on a device with nothing paired. Choices another device made before the baseline don't count,
+    so a phone's old 6 does not stop Undo going back to 10 chosen later in this PC's Settings.
+
+  An older build writes the whole one-array row (`pref:prefs:`) whenever it changes any of the eight scalars. That row
+  counts only while the column has no set of its own in the log, and only when its element for the column differs from
+  the baseline, so an old build that changed the sort order does not turn off this part of Undo.
+
+  "Another device" means an owner outside `sync_peers::own_ids` (the current id and the pre-log owner). After
+  `device_sync::take_new_id`, sets this install wrote under its old id read as another device's, so a run that spans the
+  switch keeps its own Evenings answer through Undo. That is safe: the rule only ever keeps the value at Finish or puts
+  back a set somebody chose, never a default over a choice, and never wipes one; the cost is only that Undo leaves the
+  hours as picked in that rare run.
+
+  This was picked over refreshing the baseline when a pairing settles: it is decided from the log in the same write as
+  Finish, so it does not depend on which sync path (pairing pass, LAN, folder) brought the values or when; a refresh
+  hook would have to run from all of them and would still miss values that land between that refresh and Finish.
+  Values that land after Finish are already safe: `revert_prefs` blocks a row that no longer holds what Finish wrote.
 - **Paired.** `FirstRunView.paired` comes from `sync_peers::roster`, plus devices paired a moment ago that have sent
   nothing yet (`sync_peers::waiting_peers`, with the name and the kind the device gave during pairing, kept as
   `peer_kind:<id>`; one paired before the kind was kept reads as a PC). `pick_peer` names a device heard from before
@@ -4208,9 +4226,10 @@ what the steps show, not which there are. Desktop and the Deck keep Hello, Profi
   The step's seed and mark rules are the desktop Profile's, unchanged; on the phone it is the last step, so its
   primary reads Finish and Skip finishes too.
 - **Pairing UI.** Pairing on step 1 no longer ends setup: the sheet's Done reloads the view and step 1 shows the paired
-  state. "Scan its code instead" on the inline code waits for the shown code's cancel before the sheet opens its own
-  session; the two commands run on separate threads, so a cancel that lands late would close the new session. On the
-  phone the first step is Sync, so it offers no Back.
+  state. "Scan its code instead" on the inline code (`Sync.tsx` `scanInstead`) waits for the shown code's cancel before
+  the sheet opens its own session; the two commands run on separate threads, so a cancel that lands late would close
+  the new session. On the phone the first step is Sync, so it offers no Back (`FirstRun.tsx` takes the first of the
+  run's own steps, not Hello; a PhoneFlow test guards it).
 
 ## First run: Rust glue and API seam (`src-tauri/src/onboarding.rs`, `first_run_state.rs`, Phase 13c step 2)
 

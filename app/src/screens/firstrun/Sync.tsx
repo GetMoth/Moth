@@ -54,7 +54,7 @@ function Waiting({ copy, onHandOver, onScan, onAlone }: { copy: FirstRunCopy; on
   }, [api, take]);
 
   const fresh = () => api.pairingOpen("show").then(take, (e: unknown) => setError(messageOf(e)));
-  /** The shown code is cancelled before the sheet opens its own session, so the cancel never lands on the new one. */
+  /** Cancels the shown code, then opens the sheet. */
   const scanInstead = () => {
     handed.current = true;
     void api.pairingAct("cancel").then(onScan, onScan);

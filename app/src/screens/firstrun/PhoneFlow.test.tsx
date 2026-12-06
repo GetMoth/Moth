@@ -13,6 +13,12 @@ import usual from "../../api/fixtures/first_run/usual.json";
 import { DEFAULT_PREFS } from "../../shell/prefs";
 import { renderApp, type Overrides } from "../../testApp";
 import { Sync } from "./Sync";
+import { firstRunPrompts } from "../../pad/prompts";
+
+vi.mock("../../pad/prompts", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../../pad/prompts")>();
+  return { ...actual, firstRunPrompts: vi.fn(actual.firstRunPrompts) };
+});
 
 const DUE = { display: DEFAULT_PREFS, onboarding_done: false, first_run_due: true, language: "en", rtl: false };
 const PHONE = { getPlatformHints: () => Promise.resolve({ deck: false, game_mode: false, on_battery: null, phone: true }) };
@@ -48,6 +54,14 @@ describe("phone first run: four steps", () => {
     expect(within(dialog).getByText("Settings → Devices → Pair a device").tagName).toBe("STRONG");
     expect(dialog.querySelector(".pf-kinds")).toBeNull();
     expect(within(dialog).queryByRole("button", { name: "Back" })).toBeNull();
+  });
+
+  it("Sync is the first step, so the pad offers no Back there either", async () => {
+    vi.mocked(firstRunPrompts).mockClear();
+    await open();
+    await waitFor(() => expect(vi.mocked(firstRunPrompts)).toHaveBeenCalledWith("sync", expect.anything()));
+    const onSync = vi.mocked(firstRunPrompts).mock.calls.filter(([step]) => step === "sync");
+    expect(onSync.every(([, can]) => !can.back)).toBe(true);
   });
 
   it("skipping all four finishes first run with no picks and leaves the hours to Rust, never the view's default 8", async () => {

@@ -185,7 +185,7 @@ export function useFirstRun(onDone: () => void, phone = false) {
     [scope, startImport],
   );
 
-  /** `given: null` sends no hours or week start, so Rust keeps what is stored (or seeds the default). */
+  /** `given: null` sends no hours or week start. */
   const finish = useCallback(
     async (picks: string[] = [], startFirst = false, given?: Evenings | null) => {
       if (busy) return;
@@ -204,7 +204,7 @@ export function useFirstRun(onDone: () => void, phone = false) {
     [api, busy, evenings, onDone, undoable],
   );
 
-  /** The phone's Finish (and the Skip on its last step): no picks and no hours, so a value synced in after the view loaded still stands. */
+  /** The phone's Finish (and the Skip on its last step): no picks and no hours. */
   const finishPhone = useCallback(() => finish([], false, null), [finish]);
 
   const skip = useCallback(async () => {

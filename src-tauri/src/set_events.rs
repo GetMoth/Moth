@@ -621,16 +621,77 @@ pub fn profile_writer(conn: &Connection, field: &str) -> Result<Option<String>> 
     Ok(crate::session_events::latest_event_of(conn, &key)?.map(|id| moth_core::events::sessions::owner_of(id.device.as_str()).to_string()).filter(|d| !own.contains(d)))
 }
 
-/// Whether a paired device chose this prefs column (`hours_per_week`, `week_start`): a set of its key, or of the old one-array
-/// row, with a wall time above 0 that another device wrote and nothing reverted.
-pub fn pref_chosen_elsewhere(conn: &Connection, column: &str) -> Result<bool> {
+/// Where a set sits in the log, ordered like the log: wall time, counter, device, sequence.
+pub type PrefStamp = (i64, i64, String, i64);
+
+/// What another device chose for a prefs column after a point in the log (`pref_chosen_since`).
+#[derive(Debug, Clone, PartialEq)]
+pub enum ChosenSince {
+    /// The newest such choice is the value the column holds now.
+    Holds,
+    /// The newest such choice, which something newer has replaced since.
+    Value(Value),
+    /// No other device chose the column since.
+    Nothing,
+}
+
+/// The key a prefs column's value is read from: its own key once the log has a set of it, else the old one-array row.
+fn column_source(conn: &Connection, column: &str) -> Result<(String, bool)> {
+    let scalar = scalar_key(column);
+    let has: bool = conn.query_row("SELECT EXISTS (SELECT 1 FROM event_log WHERE kind = 'set' AND target = ?1)", [&scalar], |r| r.get(0))?;
+    Ok(if has { (scalar, false) } else { (legacy_prefs_key(), true) })
+}
+
+/// The log stamp of the set that holds a prefs column now (`column_source`), if any does.
+pub fn pref_holder(conn: &Connection, column: &str) -> Result<Option<PrefStamp>> {
+    let (key, _) = column_source(conn, column)?;
+    Ok(conn.query_row("SELECT wall_ms, counter, device, seq FROM set_latest WHERE key = ?1", [&key], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?))).optional()?)
+}
+
+fn same_value(a: &Value, b: &Value) -> bool {
+    match (a.as_f64(), b.as_f64()) {
+        (Some(x), Some(y)) => x == y,
+        _ => a == b,
+    }
+}
+
+/// The newest value another device chose for a prefs column (`hours_per_week`, `week_start`) in a set newer than
+/// `since`: wall time above 0, not reverted. An old one-array row counts only while the column has no set of its own,
+/// and only when its element for the column differs from `baseline`. README "Undo of Finish leaves another device's hours alone".
+pub fn pref_chosen_since(conn: &Connection, column: &str, since: Option<&PrefStamp>, baseline: &Value) -> Result<ChosenSince> {
     let own = crate::sync_peers::own_ids(conn)?;
+    let (key, legacy) = column_source(conn, column)?;
+    let index = SCALAR_COLUMNS.iter().position(|c| *c == column);
+    let (wall, counter, device, seq) = since.cloned().unwrap_or((-1, 0, String::new(), 0));
     let mut stmt = conn.prepare(
-        "SELECT DISTINCT e.device FROM event_log e WHERE e.kind = 'set' AND e.target IN (?1, ?2) AND e.wall_ms > 0
-         AND NOT EXISTS (SELECT 1 FROM event_log c WHERE c.target = e.device || ':' || e.seq AND c.kind IN ('reverted', 'restored'))",
+        "SELECT e.device, e.seq, e.json FROM event_log e WHERE e.kind = 'set' AND e.target = ?1 AND e.wall_ms > 0
+         AND (e.wall_ms, e.counter, e.device, e.seq) > (?2, ?3, ?4, ?5)
+         AND NOT EXISTS (SELECT 1 FROM event_log c WHERE c.target = e.device || ':' || e.seq AND c.kind IN ('reverted', 'restored'))
+         ORDER BY e.wall_ms DESC, e.counter DESC, e.device DESC, e.seq DESC",
     )?;
-    let devices = stmt.query_map(rusqlite::params![scalar_key(column), legacy_prefs_key()], |r| r.get::<_, String>(0))?.collect::<rusqlite::Result<Vec<_>>>()?;
-    Ok(devices.iter().any(|d| !own.contains(moth_core::events::sessions::owner_of(d))))
+    let rows = stmt.query_map(rusqlite::params![key, wall, counter, device, seq], |r| Ok((r.get::<_, String>(0)?, r.get::<_, i64>(1)?, r.get::<_, String>(2)?)))?.collect::<rusqlite::Result<Vec<_>>>()?;
+    for (device, seq, json) in rows {
+        if own.contains(moth_core::events::sessions::owner_of(&device)) {
+            continue;
+        }
+        let Ok(event) = serde_json::from_str::<moth_core::events::Event>(&json) else { continue };
+        let moth_core::events::Payload::Fact(Fact::Set { value, .. }) = event.payload else { continue };
+        let value = if legacy {
+            match (known_form("prefs", &value), index) {
+                (Ok((Value::Array(values), _)), Some(i)) => values.get(i).cloned(),
+                _ => None,
+            }
+        } else {
+            known_form("prefs_scalar", &value).ok().map(|(v, _)| v)
+        };
+        let Some(value) = value.filter(|v| !v.is_null()) else { continue };
+        if legacy && same_value(&value, baseline) {
+            continue;
+        }
+        let holds = crate::session_events::latest_event_of(conn, &key)?.is_some_and(|id| id.device.as_str() == device && id.seq == seq as u64);
+        return Ok(if holds { ChosenSince::Holds } else { ChosenSince::Value(value) });
+    }
+    Ok(ChosenSince::Nothing)
 }
 
 /// Whether a value somebody chose (wall time above 0) holds this key: a row another device sent, or one the person edited.

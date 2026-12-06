@@ -21,6 +21,7 @@ use crate::first_run_state::{self, FirstRunResume};
 use crate::library::World;
 use crate::prefs::Prefs;
 use crate::repo;
+use crate::set_events::PrefStamp;
 use crate::sync_control::SyncControl;
 use crate::sync_state::StoreSync;
 use crate::tonight::PlayResult;
@@ -388,18 +389,28 @@ pub struct FirstRunDraft(Mutex<Option<Baseline>>);
 
 struct Baseline {
     prefs: Prefs,
+    /// The sets that held the weekly hours and the week start when the baseline was taken.
+    holders: [Option<PrefStamp>; 2],
     identity: IdentitySnapshot,
     avatar: Option<Vec<u8>>,
 }
+
+const EVENINGS_COLUMNS: [&str; 2] = ["hours_per_week", "week_start"];
 
 impl FirstRunDraft {
     fn ensure(&self, conn: &Connection, data_dir: &Path) -> Result<()> {
         let mut slot = self.0.lock().unwrap_or_else(|e| e.into_inner());
         if slot.is_none() {
             let user = repo::current_user(conn)?;
-            *slot = Some(Baseline { prefs: repo::load_prefs(conn, &user)?, identity: crate::profile::snapshot(conn)?, avatar: crate::avatar::current(data_dir) });
+            let holders = [crate::set_events::pref_holder(conn, EVENINGS_COLUMNS[0])?, crate::set_events::pref_holder(conn, EVENINGS_COLUMNS[1])?];
+            *slot = Some(Baseline { prefs: repo::load_prefs(conn, &user)?, holders, identity: crate::profile::snapshot(conn)?, avatar: crate::avatar::current(data_dir) });
         }
         Ok(())
+    }
+
+    /// The baseline's weekly hours and week start, and the sets that held them.
+    fn evenings(&self) -> Option<(Prefs, [Option<PrefStamp>; 2])> {
+        self.0.lock().unwrap_or_else(|e| e.into_inner()).as_ref().map(|b| (b.prefs.clone(), b.holders.clone()))
     }
 
     fn take(&self) -> Option<Baseline> {
@@ -496,12 +507,13 @@ pub struct Finished {
 
 /// Up next takes the picks (ahead of anything already queued), the weekly hours and week start are
 /// set and onboarding is done, all or nothing. One undo entry puts back Up next, the hours and week
-/// start (unless a paired device chose them), the profile and picture, and reopens first run.
+/// start (or what a paired device chose for them during the run, `undo_evenings`), the profile and picture, and reopens first run.
 pub fn finish(conn: &mut Connection, draft: &FirstRunDraft, undo: &UndoStore, data_dir: &Path, args: &FinishArgs) -> Result<Finished, String> {
     check_finish(conn, args)?;
     draft.ensure(conn, data_dir).map_err(|e| e.to_string())?;
     let user = repo::current_user(conn).map_err(|e| e.to_string())?;
-    let (before_row, before_prefs, after_prefs, theirs) = crate::db::write_msg(conn, |conn| {
+    let evenings = draft.evenings();
+    let (before_row, before_prefs, after_prefs) = crate::db::write_msg(conn, |conn| {
         let msg = |e: anyhow::Error| e.to_string();
         let before = repo::load_prefs(conn, &user).map_err(msg)?;
         let mut prefs = before.clone();
@@ -521,23 +533,17 @@ pub fn finish(conn: &mut Connection, draft: &FirstRunDraft, undo: &UndoStore, da
             prefs.week_start = w.to_string();
         }
         prefs.onboarding_done = true;
-        let theirs = (crate::set_events::pref_chosen_elsewhere(conn, "hours_per_week").map_err(msg)?, crate::set_events::pref_chosen_elsewhere(conn, "week_start").map_err(msg)?);
+        let mut undo_to = before.clone();
+        if let Some((base, holders)) = &evenings {
+            undo_evenings(conn, &mut undo_to, base, holders).map_err(msg)?;
+        }
         let open = saved.unwrap_or(first_run_state::Row { step: FIRST_THREE_STEP, hours_set: true, started_at: now_text(), finished_at: None });
         crate::set_events::mark_open_run_seeds(conn).map_err(msg)?;
         save_first_run_prefs(conn, &user, &prefs).map_err(msg)?;
         first_run_state::mark_finished(conn, &user, &now_text()).map_err(msg)?;
-        Ok((open, before, prefs, theirs))
+        Ok((open, undo_to, prefs))
     })?;
     let baseline = draft.take();
-    let mut before_prefs = before_prefs;
-    if let Some(b) = &baseline {
-        if !theirs.0 {
-            before_prefs.hours_per_week = b.prefs.hours_per_week;
-        }
-        if !theirs.1 {
-            before_prefs.week_start = b.prefs.week_start.clone();
-        }
-    }
     let mut entries = vec![UndoEntry::Prefs { uuid: user.clone(), before: Box::new(before_prefs), after: Box::new(after_prefs) }];
     if let Some(b) = baseline {
         entries.push(UndoEntry::Identity { before: Box::new(b.identity), first_run: true });
@@ -545,6 +551,26 @@ pub fn finish(conn: &mut Connection, draft: &FirstRunDraft, undo: &UndoStore, da
     }
     entries.push(UndoEntry::FirstRun { uuid: user, before: Some(first_run_state::Row { finished_at: None, ..before_row }) });
     Ok(Finished { toast: first_run::landing_toast(repo::language(conn)), undo: undo.push(UndoEntry::Many(entries)), start: args.start_first.then(|| args.picks[0].clone()) })
+}
+
+/// Sets the weekly hours and week start Undo of Finish goes back to, in `undo_to` (which holds the values at Finish):
+/// per column, a choice another device made after the baseline's holder stays when it holds the column, is put back when
+/// the run replaced it, and otherwise the baseline is. README "Undo of Finish leaves another device's hours alone".
+fn undo_evenings(conn: &Connection, undo_to: &mut Prefs, base: &Prefs, holders: &[Option<PrefStamp>; 2]) -> Result<()> {
+    use crate::set_events::{pref_chosen_since, ChosenSince};
+    let hours = pref_chosen_since(conn, EVENINGS_COLUMNS[0], holders[0].as_ref(), &serde_json::Value::from(base.hours_per_week))?;
+    match hours {
+        ChosenSince::Holds => {}
+        ChosenSince::Value(v) => undo_to.hours_per_week = v.as_f64().unwrap_or(base.hours_per_week),
+        ChosenSince::Nothing => undo_to.hours_per_week = base.hours_per_week,
+    }
+    let week = pref_chosen_since(conn, EVENINGS_COLUMNS[1], holders[1].as_ref(), &serde_json::Value::from(base.week_start.as_str()))?;
+    match week {
+        ChosenSince::Holds => {}
+        ChosenSince::Value(v) => undo_to.week_start = v.as_str().map_or_else(|| base.week_start.clone(), str::to_string),
+        ChosenSince::Nothing => undo_to.week_start = base.week_start.clone(),
+    }
+    Ok(())
 }
 
 /// Skip for now: onboarding is done with the defaults and no picks. Hours already chosen stay.
