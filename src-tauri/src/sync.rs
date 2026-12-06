@@ -174,14 +174,15 @@ impl Run<'_> {
         self.stop.is_some()
     }
 
-    /// What Heroic's caches hold, read only when GOG or Epic is in scope and has no sign-in.
+    /// What GOG Galaxy's database and Heroic's caches hold (the one with more games per store), read only when GOG or Epic is in scope and has no sign-in.
     fn heroic(&self) -> crate::heroic_library::HeroicLibrary {
         let wanted = self.env.read_this_pc && [Store::Gog, Store::Epic].into_iter().any(|s| in_scope(self.scope, s));
         let prefs = crate::launcher_places::load(&self.conn).unwrap_or_default();
         if !wanted {
             return Default::default();
         }
-        crate::heroic_library::read(&crate::installed_scan::Env::from_process(None, vec![]).paths, &prefs)
+        let paths = crate::installed_scan::Env::from_process(None, vec![]).paths;
+        crate::galaxy_library::merged(crate::galaxy_library::read(&paths), crate::heroic_library::read(&paths, &prefs)).0
     }
 
     /// The games Steam's own files on this PC hold for the linked account; nothing when Steam is not in scope, is switched off, is not linked or is not here.

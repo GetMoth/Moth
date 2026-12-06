@@ -145,7 +145,7 @@ fn key_values(cur: &mut Cursor, strings: Option<&[String]>, depth: usize) -> Opt
 fn string_table(bytes: &[u8], offset: u64) -> Option<Vec<String>> {
     let mut cur = Cursor { bytes, pos: usize::try_from(offset).ok()? };
     let count = cur.u32()? as usize;
-    if count > bytes.len().saturating_sub(cur.pos) / 2 {
+    if count > bytes.len().saturating_sub(cur.pos) {
         return None;
     }
     (0..count).map(|_| cur.cstr()).collect()

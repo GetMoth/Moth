@@ -81,6 +81,7 @@ pub mod itad_key;
 pub mod imported_hours;
 pub mod installed_run;
 pub mod installed_scan;
+pub mod galaxy_library;
 pub mod heroic_library;
 pub mod steam_local_read;
 pub mod installed_store;

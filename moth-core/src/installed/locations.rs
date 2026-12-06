@@ -48,6 +48,8 @@ pub struct Locations {
     pub epic_manifests: Vec<String>,
     /// Epic's native Linux launcher: its `installations.jsonl` files (a file, not a folder).
     pub epic_native: Vec<String>,
+    /// GOG Galaxy's `galaxy-2.0.db` (Windows only; Galaxy has no Linux client).
+    pub galaxy_dbs: Vec<String>,
     /// Heroic config folders (Epic and GOG games installed through Heroic).
     pub heroic: Vec<String>,
     pub lutris_dbs: Vec<String>,
@@ -100,6 +102,7 @@ fn windows(env: &PathEnv) -> Locations {
     Locations {
         steam_roots: vec![r"C:\Program Files (x86)\Steam".into(), r"C:\Program Files\Steam".into()],
         epic_manifests: vec![env.windows_data("PROGRAMDATA", r"C:\ProgramData", "Epic/EpicGamesLauncher/Data/Manifests")],
+        galaxy_dbs: vec![env.windows_data("PROGRAMDATA", r"C:\ProgramData", "GOG.com/Galaxy/storage/galaxy-2.0.db")],
         heroic: some([roaming("heroic")]),
         itch: some([roaming("itch")]),
         xbox: vec![r"C:\XboxGames".into()],
