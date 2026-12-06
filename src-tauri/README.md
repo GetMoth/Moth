@@ -3418,14 +3418,20 @@ picture and an edit on either side travels.
 
   Upgrading from a build that did not mark seeds (it counted every own wall-time-0 set as a step value): once per
   install, the first `record_profile_seed` or Finish runs `mark_open_run_seeds`. If a run is open, it marks this
-  device's live name and picture seeds written after the device's newest own `onboarding_done = 1` set (its last
-  finished run), so a run under way at the update keeps taking back its own seeds, and an earlier run's seeds stay
-  the person's. If that `onboarding_done` set was compacted away, every live own seed is marked, which is how the old
-  build behaved, for that one run only. With no run open nothing is marked. Then `profile_step_seeds_settled` is set,
+  device's live name and picture seeds written after the device's newest own `onboarding_done` set that is either a chosen value (wall time above 0, like
+  "Run setup again" writing 0) or 1 (Finish), each written only when the row changes. A wall-time-0 set of 0 is not a
+  boundary: a first run mirrors its defaults that way after its first seed. So a run under way at the update
+  keeps taking back its own seeds, and an earlier run's seeds stay the person's. A device that never wrote its own
+  `onboarding_done` set (the log already held the value from another device) or whose sets were compacted away has no
+  boundary: every live own seed is marked, which is how the old build behaved, for that one run only. With no run open nothing is marked. Then `profile_step_seeds_settled` is set,
   and "Run setup again" or an id switch sets it too. Mixed versions: marks never leave the device, and a device only
   ever takes back its own events, so each device follows the rules of the build it runs. A peer on an older build
   still treats its own earlier-run seeds as its step's; its events reach this device as ordinary seeds, sets and
   `Reverted`, which every build applies the same way.
+  Downgrade, then upgrade again: an older build ignores `profile_step_seeds_settled` and deletes only the `profile_step:`
+  marks, so the flag survives. If the person runs setup again on the older build, the seeds it writes are unmarked when
+  the newer build returns, because the settled gate returns early. They then count as the person's (Remove records a
+  chosen removal, Undo keeps the typed value). No chosen value is lost. Downgrades are not a supported path.
 
   Tests: `profile::a_profile_set_on_first_run_*`, `a_settings_edit_after_first_run_is_an_ordinary_edit_*`,
   `undoing_a_finished_setup_*`, `undoing_a_setup_*`, `removing_*`, `typing_over_an_earlier_runs_seeded_name_*`,

@@ -383,7 +383,7 @@ export function settingsFixture(): { api: Api; owns(token: string): boolean; und
       igdbKeySaved = false;
       return Promise.resolve(false);
     },
-    // `?scene=steam-private` and `?scene=steam-reconnect` open the Steam dialog with Rust's private box or reconnect line.
+    // `?scene=steam-private` and `?scene=steam-reconnect` open the Steam dialog with the dormant profile route's private box or the reconnect line.
     getSteamSetup: () => Promise.resolve(load<SteamSetup>(STEAM_SCENES[sceneParam() ?? ""] ?? (settings.stores.rows.find((r) => r.id === "steam")?.connected ? "steam-setup" : "steam-setup-idle"))),
     setSteamCredentials: () => {
       setConnected(settings, "steam", true);

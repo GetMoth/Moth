@@ -584,7 +584,7 @@ pub(crate) fn mark_open_run_seeds(conn: &Connection) -> Result<()> {
         conn.execute(
             "INSERT OR IGNORE INTO install (key, value) SELECT ?1 || e.device || ':' || e.seq, e.target FROM event_log e
              WHERE e.device = ?2 AND e.kind = 'set' AND e.wall_ms = 0 AND e.target IN (?3, ?4)
-             AND e.seq > coalesce((SELECT max(f.seq) FROM event_log f WHERE f.device = ?2 AND f.kind = 'set' AND f.target = ?5 AND json_extract(f.json, '$.payload.data.value') = 1), 0)
+             AND e.seq > coalesce((SELECT max(f.seq) FROM event_log f WHERE f.device = ?2 AND f.kind = 'set' AND f.target = ?5 AND (f.wall_ms > 0 OR json_extract(f.json, '$.payload.data.value') = 1)), 0)
              AND NOT EXISTS (SELECT 1 FROM event_log c WHERE c.target = e.device || ':' || e.seq AND c.kind IN ('reverted', 'restored'))",
             rusqlite::params![crate::session_events::STEP_MARK_PREFIX, own.as_str(), name, avatar, scalar_key("onboarding_done")],
         )?;

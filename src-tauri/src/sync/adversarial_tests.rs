@@ -1624,4 +1624,24 @@ mod profile {
         assert_eq!(ran, 3 * acts.len() * 8);
         assert!(failures.is_empty(), "{} of {ran} scenarios broke a rule:\n{}", failures.len(), failures.join("\n"));
     }
+
+    #[test]
+    fn removing_an_earlier_runs_picture_after_an_update_is_a_choice_when_the_log_held_the_done_flag_from_another_device() {
+        let (dir_a, dir_b, share) = (folder("late-done-a"), folder("late-done-b"), folder("late-done-s"));
+        let mut a = device_named(&dir_a, "da");
+        let da = open_setup(&mut a, &dir_a);
+        finish_setup(&mut a, &da, &dir_a, &UndoStore::default());
+        let mut b = device_named(&dir_b, "db");
+        let draft = open_setup(&mut b, &dir_b);
+        pick_on_step(&b, &dir_b, &picture(252));
+        round(&[&a, &b], &share, &key(61));
+        finish_setup(&mut b, &draft, &dir_b, &UndoStore::default());
+        rerun_setup(&mut b, &dir_b, &draft);
+        as_left_by_an_older_build(&b);
+        remove_on_step(&b, &dir_b);
+        assert!(chosen(&b, "avatar"), "removing an earlier run's seed is a choice (README rule 3)");
+        for d in [dir_a, dir_b, share] {
+            let _ = std::fs::remove_dir_all(d);
+        }
+    }
 }
