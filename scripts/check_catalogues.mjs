@@ -82,13 +82,16 @@ function present(cat, plurals, key, pluralOf) {
 
 const pluralStems = (cat) => new Set(Object.keys(cat).filter((k) => CATEGORY.test(k)).map(baseOf));
 
+/** A dual form ("|two") may name the number in its own word ("شهرين") and leave out the count slot when that is the only slot. */
+const dualWithoutCount = (key, value, base) => key.endsWith("|two") && slots(value) === 0 && slots(base) === 1;
+
 /** Translations whose slot count differs from the English key's. Only keys the lists know are compared. */
 function slotProblems(cat, english) {
   const out = [];
   for (const [k, v] of Object.entries(cat)) {
     const base = baseOf(k);
     if (!english.has(k) && !english.has(base) && !english.has(`${base}|other`)) continue;
-    if (slots(v) !== slots(base)) out.push(`${JSON.stringify(k)} has ${slots(v)} slot(s), English has ${slots(base)}`);
+    if (slots(v) !== slots(base) && !dualWithoutCount(k, v, base)) out.push(`${JSON.stringify(k)} has ${slots(v)} slot(s), English has ${slots(base)}`);
   }
   return out;
 }
