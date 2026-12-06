@@ -2646,6 +2646,8 @@ ordinal 9 and third in the flow (`hello → profile → steam_library → stores
 - **No account** offers Open Steam (`open_steam_client`, which hands `steam://open/main` to the system; `open_link`
   takes web links only) and Look again; the window regaining focus reads Steam's files again, as the private-details
   retry on Stores does.
+  `open_steam_client` lives in `onboarding.rs` and is registered in `lib.rs`. It is the one command this step adds to the
+  backend contract (Moth Main's `first_run_steam_*` commands had no way to start the Steam client).
 - **Key box** (decision 5): optional, under the main action. With an account (`chosen`) the key is typed in place and
   tested as it lands (paste, or 32 characters typed) with `set_steam_credentials(key, chosen)`, so the SteamID is never
   typed. Without one (no account, nothing, installed only) Add a key opens the existing Steam key dialog. A refused key
