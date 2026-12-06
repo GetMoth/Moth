@@ -1,0 +1,59 @@
+/* Desktop first-run step 3, "Found your Steam library" (README: First run, Steam library step). */
+.sl-col { gap: 24px; }
+.sl-head { gap: 14px; }
+.sl-h1 { max-width: 560px; }
+.sl-lit { color: var(--c-text); text-shadow: none; }
+.sl-col .fr-body { max-width: 480px; }
+.sl-figs { display: flex; align-items: baseline; gap: 28px; flex-wrap: wrap; margin-top: 6px; }
+.sl-fig { display: inline-flex; align-items: baseline; gap: 8px; }
+.sl-fig b { font: 600 44px / 1 var(--font-display); letter-spacing: -0.03em; color: var(--c-highlight); font-variant-numeric: tabular-nums; text-shadow: 0 0 28px rgba(var(--c-highlight-rgb), 0.28); }
+.sl-fig small { font: 400 15px / 1 var(--font-body); color: var(--c-text-2); }
+.sl-account { display: inline-flex; align-items: center; gap: 10px; }
+.sl-avatar { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: color-mix(in srgb, var(--c-text) 10%, var(--c-surface)); box-shadow: inset 0 0 0 1px var(--c-control-ring); font: 600 14px / 1 var(--font-heading); color: var(--c-text); }
+.sl-account-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.sl-account-text b { font: 500 14px / 1.2 var(--font-body); color: var(--c-text); }
+.sl-account-text span { font: 400 13px / 1.3 var(--font-body); color: var(--c-text-3); }
+.sl-btnrow { display: flex; flex-wrap: wrap; gap: 8px; }
+.sl-folder { display: flex; flex-direction: column; gap: 10px; }
+.sl-folder .sl-key-err { margin: 0; font: 400 14px / 1.45 var(--font-body); }
+.sl-back { align-self: flex-start; margin-top: -8px; }
+
+/* The key: quiet, under the main action; it is never the way in. */
+.sl-key { display: flex; flex-direction: column; gap: 12px; max-width: 480px; padding: 14px 16px; border-radius: 14px; background: var(--c-surface); box-shadow: inset 0 0 0 1px var(--c-control-ring); }
+.sl-key-head { display: flex; align-items: flex-start; gap: 12px; }
+.sl-key-head > i { flex: none; margin-top: 1px; font-size: 20px; color: var(--c-text-2); }
+.sl-key-text { display: flex; flex-direction: column; gap: 3px; font: 400 14px / 1.45 var(--font-body); color: var(--c-text-2); }
+.sl-key-text strong { font-weight: 500; color: var(--c-text); }
+.sl-key-btns { display: flex; flex-wrap: wrap; gap: 8px; padding-inline-start: 32px; }
+.sl-key-field { display: flex; flex-direction: column; gap: 10px; padding-inline-start: 32px; }
+.sl-key-field .sl-key-btns { padding-inline-start: 0; }
+.sl-key-err { color: var(--p-coral-2); }
+.sl-key[data-state="refused"] { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--p-coral-2) 55%, transparent); }
+.sl-key[data-state="private"] { box-shadow: inset 0 0 0 1px var(--c-amber); }
+.sl-key[data-state="private"] .sl-key-head > i { color: var(--c-amber); }
+.sl-key[data-state="added"] .sl-key-head > i { color: var(--c-teal); }
+
+/* Several accounts: names and the last sign-in only. */
+.sl-accounts { display: flex; flex-direction: column; gap: 8px; max-width: 480px; }
+.sl-acc { position: relative; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; background: var(--c-surface); box-shadow: inset 0 0 0 1px var(--c-control-ring); cursor: pointer; }
+.sl-acc input { position: absolute; opacity: 0; pointer-events: none; }
+.sl-acc:has(input:focus-visible) { outline: 2px solid var(--c-text-2); outline-offset: 2px; }
+.sl-acc[data-on] { box-shadow: var(--sel-ring); background: var(--sel-bg); }
+.sl-acc-text { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.sl-acc-text b { font: 500 15px / 1.2 var(--font-body); color: var(--c-text); }
+.sl-acc-text span { font: 400 13px / 1.3 var(--font-body); color: var(--c-text-3); }
+
+/* Side: the library's own covers, or dim frames. */
+.sl-shelf { position: relative; display: grid; grid-template-columns: repeat(3, 132px); gap: 14px; transform: rotate(-4deg); }
+.sl-cv { display: block; aspect-ratio: 2 / 3; border-radius: var(--radius-control); overflow: hidden; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45); animation: frRise 0.7s var(--ease-out) both; }
+.sl-cv > * { width: 100% !important; height: 100%; }
+.sl-cv-empty { display: block; width: 100%; height: 100%; border-radius: var(--radius-control); background: color-mix(in srgb, var(--c-text) 3%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-text) 10%, transparent); }
+.sl-shelf[data-dim] .sl-cv { box-shadow: none; }
+.sl-badge { position: absolute; inset-inline-end: -14px; top: -14px; display: grid; place-items: center; border-radius: 12px; background: var(--c-bg); padding: 4px; box-shadow: 0 0 0 1px var(--c-control-ring); transform: rotate(4deg); }
+.sl-shelf[data-dim] .sl-badge { opacity: 0.6; }
+@media (max-width: 960px) {
+  .sl-shelf { grid-template-columns: repeat(3, 96px); gap: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sl-cv { animation: none; }
+}

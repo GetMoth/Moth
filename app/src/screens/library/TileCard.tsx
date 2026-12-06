@@ -10,6 +10,7 @@ import { useWarmCard } from "../card/useWarmCard";
 import { useLongPress } from "./useLongPress";
 import { InstalledBadge } from "./InstalledBadge";
 import { QuickStatus } from "./QuickStatus";
+import { SharedTag } from "./SharedTag";
 import { t } from "../../i18n/t";
 
 export type TileProps = {
@@ -43,8 +44,9 @@ export const TileCard = memo(function TileCard({ tile, selected, anySelected, on
             ))}
           </span>
         )}
-        {(tile.installed_label || tile.up_next_label) && (
+        {(tile.installed_label || tile.up_next_label || tile.family_shared) && (
           <span className="lb-flags">
+            {tile.family_shared && <SharedTag />}
             {tile.installed_label && <InstalledBadge label={tile.installed_label} />}
             {tile.up_next_label && (
               <span className="lb-queue" title={t("Position in queue")}>
@@ -55,6 +57,7 @@ export const TileCard = memo(function TileCard({ tile, selected, anySelected, on
         )}
       </span>
       <StoreBar stores={stores} className="lb-store-bar" />
+      {tile.family_shared && <SharedTag chip />}
       {tile.phone_play && (
         <span className="lb-phone" title={t("Played on your phone")}>
           <Icon name="device-mobile" size={10} />

@@ -37,6 +37,12 @@ export function CardHeader({ header, status, onClose }: { header: Header; status
         <h2 className="cd-name">{header.name}</h2>
         <span className="cd-meta">{header.meta}</span>
         {header.copies && <CopiesWithLogos copies={header.copies} />}
+        {header.shared_line && (
+          <span className="cd-shared">
+            {header.shared_tag && <span className="lb-shared">{header.shared_tag}</span>}
+            {header.shared_line}
+          </span>
+        )}
       </div>
     </div>
   );

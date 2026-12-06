@@ -112,3 +112,7 @@ html[data-motion="reduce"][data-tv="1"] .lbtv-item .lbtv-cover:focus { transform
 
 .sv-tv { margin: 0 0 calc(8 * var(--tv-u)); }
 .sv-tv-chip .pad-day-sub { font-family: var(--font-body); font-variant-numeric: tabular-nums; }
+.lbtv-cover .lb-shared-chip {
+  position: absolute; top: calc(12 * var(--tv-u)); inset-inline-start: calc(12 * var(--tv-u)); display: grid; place-items: center; height: calc(34 * var(--tv-u)); padding: 0 calc(10 * var(--tv-u)); box-sizing: border-box;
+  border-radius: calc(10 * var(--tv-u)); background: var(--c-bg); font: 500 calc(20 * var(--tv-u)) / 1 var(--font-mono); color: var(--c-text-2);
+}

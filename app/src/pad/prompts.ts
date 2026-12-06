@@ -121,7 +121,7 @@ export function firstRunPrompts(step: string | null, can: { back: boolean; next:
     if (can.back) rows.push(["b", t("Back")]);
     return p(rows);
   }
-  if (step === "profile") {
+  if (step === "profile" || step === "steam_library") {
     const rows: Row[] = [["a", t("Choose")], ["y", t("Skip for now")], ["dpad", t("Move")]];
     if (can.back) rows.push(["b", t("Back")]);
     if (can.next) rows.push(["rb", t("Next")]);

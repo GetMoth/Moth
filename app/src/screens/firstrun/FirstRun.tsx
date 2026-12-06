@@ -21,6 +21,7 @@ import { Profile } from "./Profile";
 import { Reveal } from "./Reveal";
 import { LampContext, type LampState } from "./lampContext";
 import { ScreenActionsContext, type ScreenActions, type ScreenActionsHost } from "./screenActions";
+import { SteamLibrary } from "./SteamLibrary";
 import { Stores } from "./Stores";
 import { neighbour } from "./steps";
 import { usePhone, useWindowNarrow } from "../../shell/usePhonePlatform";
@@ -93,7 +94,7 @@ export function FirstRun({ onDone }: FirstRunProps) {
 
   const back = step && !first ? () => f.go(-1) : null;
   const forward = step === "hello" || step === "stores" || step === "evenings" || step === "reveal" || (step === "lighting" && f.view?.lighting?.can_see) ? () => f.go(1) : null;
-  const onProfile = step === "profile";
+  const onProfile = step === "profile" || step === "steam_library";
   usePrompts("firstrun", firstRunPrompts(step, { back: !!back, next: !!forward || onProfile }), shell.topLayer ? 0 : LAYER_RANK);
   const latest = useRef({ back, forward, onProfile });
   useEffect(() => {
@@ -128,6 +129,7 @@ export function FirstRun({ onDone }: FirstRunProps) {
           }}
         />}
       {copy && step === "profile" && <Profile copy={copy} phone={phone} onNext={() => f.go(1)} />}
+      {copy && step === "steam_library" && <SteamLibrary copy={copy} privateCopy={view?.stores.steam_private ?? null} onBack={() => f.go(-1)} onNext={() => f.go(1)} onConnected={f.connected} />}
       {pairing && <PairFlow onClose={() => setPairing(false)} onPaired={() => void f.skip()} />}
       {copy && view && step === "stores" && <Stores copy={copy} view={view} hidden={f.hidden} onHide={f.hide} onBack={() => f.go(-1)} onNext={() => f.go(1)} onConnected={f.connected} onChanged={f.reload} />}
       {copy && view && step === "evenings" && f.evenings && (

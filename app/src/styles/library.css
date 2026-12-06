@@ -245,3 +245,7 @@ button.lb-qs:focus-visible { outline: 2px solid var(--color-accent); outline-off
 .lb-tile[data-rim="never"], .lb-row[data-rim="never"] { --rim: var(--status-not-started); }
 .lb-chips-end { margin-inline-start: auto; }
 .m-shell[data-phone] .lb-chips-end > i { display: none; }
+/* Shared: a Steam game a family member shares (README: Library, Shared tag). Neutral tint only. */
+.lb-shared { flex: none; padding: 1px 6px; border-radius: 4px; background: color-mix(in srgb, var(--c-text) 10%, transparent); font: 500 12px var(--font-mono); color: var(--c-text-2); }
+.lb-shared-chip { display: none; }
+.m-shell[data-phone] .lb .lb-shared-chip { position: absolute; top: 4px; inset-inline-start: 4px; z-index: 2; display: grid; place-items: center; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 5px; background: rgba(11, 10, 20, 0.85); font: 500 10px / 1 var(--font-mono); color: var(--c-text-2); pointer-events: none; }

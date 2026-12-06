@@ -3,7 +3,7 @@ import type { FirstRunStep } from "../../bindings/FirstRunStep";
 import { Lamp } from "./Lamp";
 import { useLamp } from "./lampContext";
 
-const OWN_PROGRESS: readonly FirstRunStep[] = ["hello", "profile", "stores", "sources", "lighting", "reveal"];
+const OWN_PROGRESS: readonly FirstRunStep[] = ["hello", "profile", "steam_library", "stores", "sources", "lighting", "reveal"];
 
 export function Dots({ copy, step }: { copy: FirstRunCopy; step: FirstRunStep }) {
   const row = copy.dots.find((d) => d.step === step);

@@ -4,8 +4,9 @@ import { CoverArt } from "../../components/CoverArt";
 import { Icon } from "../../components/Icon";
 import { LIVE_RING, glowStyle } from "../../components/glowStyle";
 import { t } from "../../i18n/t";
+import { SharedTag } from "./SharedTag";
 
-export type CoverInfo = Pick<LibraryTile, "appid" | "name" | "status" | "glow" | "live" | "meta" | "up_next_label" | "installed_label">;
+export type CoverInfo = Pick<LibraryTile, "appid" | "name" | "status" | "glow" | "live" | "meta" | "up_next_label" | "installed_label" | "family_shared">;
 
 export type TvCoverProps = {
   cover: CoverInfo;
@@ -34,6 +35,7 @@ export const TvCover = memo(function TvCover({ cover, attrs, selected, position 
       >
         <CoverArt name={cover.name} appid={cover.appid} filter={cover.live ? "none" : lit.filter} />
         {position && cover.up_next_label && <span className="lbtv-pos">{cover.up_next_label}</span>}
+        {cover.family_shared && <SharedTag chip />}
         {selected !== null && (
           <span className="lbtv-box" data-on={selected} aria-hidden="true">
             {selected && <Icon name="check" />}
