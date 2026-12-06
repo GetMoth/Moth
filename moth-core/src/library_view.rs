@@ -8,7 +8,7 @@ use crate::estimate::Estimate;
 use crate::format::fh;
 use crate::i18n::day_label;
 use crate::i18n::helpers::{join_and, plural, thousands};
-use crate::i18n::{tr, tr_with, Lang};
+use crate::i18n::{tr, tr_plural_with, tr_with, Lang};
 use crate::glow::{glow, pull, Glow, PullInput};
 use crate::search::haystack;
 use crate::status::Status;
@@ -301,7 +301,7 @@ fn wish_meta(lang: Lang, g: &LibraryGame, today: NaiveDate) -> String {
     match (d, g.match_pct) {
         (d, Some(m)) if d <= 0 => tr_with(lang, "Out now · {}% match", &[&format!("{m:.0}")]),
         (d, None) if d <= 0 => tr(lang, "Out now"),
-        (d, _) if d < 60 => tr_with(lang, "Out {} · in {} days", &[&day_label(lang, date, today.year()), &d.to_string()]),
+        (d, _) if d < 60 => tr_plural_with(lang, d, "Out {2} · in {1} day", "Out {2} · in {1} days", &[&day_label(lang, date, today.year())]),
         _ => tr_with(lang, "Expected {}", &[&date.year().to_string()]),
     }
 }
@@ -765,6 +765,22 @@ mod tests {
 
     fn tile_of<'a>(v: &'a LibraryView, id: &str) -> &'a LibraryTile {
         v.tiles.iter().find(|t| t.appid == id).unwrap()
+    }
+
+    #[test]
+    fn release_countdown_uses_the_plural_form() {
+        let meta = |lang, days: i64| {
+            let mut g = game("9", "Soon", Status::Wishlist, 0.0);
+            g.release_date = Some(today() + chrono::Duration::days(days));
+            wish_meta(lang, &g, today())
+        };
+        assert_eq!(meta(Lang::English, 1), "Out 27 Sep \u{b7} in 1 day");
+        assert_eq!(meta(Lang::English, 5), "Out 1 Oct \u{b7} in 5 days");
+        assert!(meta(Lang::German, 1).ends_with("in 1 Tag"), "{}", meta(Lang::German, 1));
+        assert!(meta(Lang::German, 5).ends_with("in 5 Tagen"), "{}", meta(Lang::German, 5));
+        assert!(meta(Lang::Russian, 1).ends_with("через 1 день"), "{}", meta(Lang::Russian, 1));
+        assert!(meta(Lang::Russian, 5).ends_with("через 5 дней"), "{}", meta(Lang::Russian, 5));
+        assert!(meta(Lang::Czech, 2).ends_with("za 2 dny"), "{}", meta(Lang::Czech, 2));
     }
 
     #[test]

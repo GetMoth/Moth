@@ -8,7 +8,7 @@ use chrono::{Datelike, NaiveDate};
 use serde::Serialize;
 
 use crate::i18n::{day_label, decimal};
-use crate::i18n::{tr, tr_with, Lang};
+use crate::i18n::{tr, tr_plural_with, tr_with, Lang};
 use crate::prices::{age_seconds, cheapest, dated_low, is_lowest_ever, sort_cheapest_first, HistorySeries, PriceSummary, StorePrice};
 
 /// What the panel can say about prices as a whole.
@@ -308,10 +308,9 @@ pub fn sale_story(lang: Lang, steps: &[(String, i64)], regular: i64, lowest_on: 
 }
 
 fn tr_plural_sales(lang: Lang, n: i64, every: &str, low: Option<&str>) -> String {
-    let count = n.to_string();
     match low {
-        None => tr_with(lang, "{} sales this year, {}", &[&count, every]),
-        Some(low) => tr_with(lang, "{} sales this year, {} \u{b7} {}", &[&count, every, low]),
+        None => tr_plural_with(lang, n, "{} sale this year, {}", "{} sales this year, {}", &[every]),
+        Some(low) => tr_plural_with(lang, n, "{} sale this year, {} \u{b7} {}", "{} sales this year, {} \u{b7} {}", &[every, low]),
     }
 }
 
@@ -488,6 +487,16 @@ mod tests {
         let steps: Vec<(String, i64)> = [("2026-01-02", 2249), ("2026-01-16", 2999), ("2026-04-03", 2249), ("2026-04-10", 2999), ("2026-06-01", 1999)].iter().map(|(a, b)| (a.to_string(), *b)).collect();
         let text = sale_story(Lang::English, &steps, 2999, Some(d("2026-06-01")), d("2026-11-27"));
         assert_eq!(text, "3 sales this year, about every 3 months \u{b7} lowest on 1 Jun");
+    }
+
+    #[test]
+    fn story_counts_sales_with_the_plural_form() {
+        let steps: Vec<(String, i64)> = [("2026-01-02", 2249), ("2026-01-16", 2999), ("2026-04-03", 2249)].iter().map(|(a, b)| (a.to_string(), *b)).collect();
+        let story = |lang| sale_story(lang, &steps, 2999, None, d("2026-11-27"));
+        assert!(story(Lang::German).starts_with("2 Sales dieses Jahr, "), "{}", story(Lang::German));
+        assert!(story(Lang::Czech).starts_with("2 slevy letos, "), "{}", story(Lang::Czech));
+        assert!(story(Lang::Serbian).starts_with("2 rasprodaje ove godine, "), "{}", story(Lang::Serbian));
+        assert!(story(Lang::Swedish).starts_with("2 reor i år, "), "{}", story(Lang::Swedish));
     }
 
     #[test]

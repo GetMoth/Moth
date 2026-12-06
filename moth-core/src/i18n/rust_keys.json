@@ -3722,12 +3722,12 @@
  {
   "key": "Lowest ever {}",
   "placeholders": 1,
-  "where": "moth-core/src/prices_view.rs:351"
+  "where": "moth-core/src/prices_view.rs:350"
  },
  {
   "key": "Lowest ever {}, on {}",
   "placeholders": 2,
-  "where": "moth-core/src/prices_view.rs:350"
+  "where": "moth-core/src/prices_view.rs:349"
  },
  {
   "key": "Lowest {}",
@@ -4827,7 +4827,7 @@
  {
   "key": "No price found",
   "placeholders": 0,
-  "where": "moth-core/src/prices_view.rs:333"
+  "where": "moth-core/src/prices_view.rs:332"
  },
  {
   "key": "No problems recorded in the last 30 days.",
@@ -5028,7 +5028,7 @@
  {
   "key": "Nothing has been cheaper.",
   "placeholders": 0,
-  "where": "moth-core/src/prices_view.rs:355"
+  "where": "moth-core/src/prices_view.rs:354"
  },
  {
   "key": "Nothing in the last 30 days.",
@@ -5486,14 +5486,20 @@
   "where": "moth-core/src/planner.rs:285"
  },
  {
+  "key": "Out {2} · in {1} day",
+  "plural_of": "Out {2} · in {1} days|other",
+  "placeholders": 0,
+  "where": "moth-core/src/library_view.rs:304"
+ },
+ {
+  "key": "Out {2} · in {1} days|other",
+  "placeholders": 0,
+  "where": "moth-core/src/library_view.rs:304"
+ },
+ {
   "key": "Out {}",
   "placeholders": 1,
   "where": "moth-core/src/library_view.rs:377"
- },
- {
-  "key": "Out {} · in {} days",
-  "placeholders": 2,
-  "where": "moth-core/src/library_view.rs:304"
  },
  {
   "key": "Over 30h",
@@ -5851,6 +5857,11 @@
   "key": "Point the camera at the code on your other device.",
   "placeholders": 0,
   "where": "moth-core/src/pairing/view.rs:118"
+ },
+ {
+  "key": "Polar",
+  "placeholders": 0,
+  "where": "moth-core/src/settings_view/groups.rs:215"
  },
  {
   "key": "Portrait",
@@ -10864,7 +10875,7 @@
  {
   "key": "{} above its lowest ever",
   "placeholders": 1,
-  "where": "moth-core/src/prices_view.rs:357"
+  "where": "moth-core/src/prices_view.rs:356"
  },
  {
   "key": "{} accepted the key but didn't say whose it is.",
@@ -11836,14 +11847,26 @@
   "where": "moth-core/src/events/lan.rs:238"
  },
  {
-  "key": "{} sales this year, {}",
+  "key": "{} sale this year, {}",
+  "plural_of": "{} sales this year, {}|other",
   "placeholders": 2,
+  "where": "moth-core/src/prices_view.rs:312"
+ },
+ {
+  "key": "{} sale this year, {} · {}",
+  "plural_of": "{} sales this year, {} · {}|other",
+  "placeholders": 3,
   "where": "moth-core/src/prices_view.rs:313"
  },
  {
-  "key": "{} sales this year, {} · {}",
+  "key": "{} sales this year, {} · {}|other",
   "placeholders": 3,
-  "where": "moth-core/src/prices_view.rs:314"
+  "where": "moth-core/src/prices_view.rs:313"
+ },
+ {
+  "key": "{} sales this year, {}|other",
+  "placeholders": 2,
+  "where": "moth-core/src/prices_view.rs:312"
  },
  {
   "key": "{} sent an answer Moth couldn't read.",
