@@ -594,7 +594,7 @@
   "{}: {} against {} main story": "{}：{}，主线为 {}",
   "{}; next out is {} in {}.": "{}；下一个发布的是 {}，{}后。",
   "{}d ago": "{} 天前",
-  "{}–{} {}": "{}–{} {}",
+  "{}–{} {}": "{3}{1}–{2}日",
   "~{} left": "还剩约 {}",
   " Game saves in Proton prefixes are moved to {}, not deleted.": " Proton 前缀中的游戏存档已移动到 {}，没有被删除。",
   "#7fd4c4": "#7fd4c4",

@@ -3708,7 +3708,7 @@
   "Imported hours for {} were out of range and skipped.": "Zaimportowane godziny dla {} były poza zakresem i zostały pominięte.",
   "Imported hours for {}: kept {}, the backup had {}.": "Zaimportowane godziny dla {}: zachowano {}, kopia zapasowa miała {}.",
   "Manual length": "Długość ręczna",
-  "Moth imported the first {} games; this file lists {}.": "Moth zaimportował pierwsze {} gier; ten plik zawiera ich {}.",
+  "Moth imported the first {} games; this file lists {}.": "Moth zaimportował pierwszych {} gier; ten plik zawiera ich {}.",
   "Moth is restoring or closing, so this import was not started.": "Moth przywraca dane albo się zamyka, więc ten import nie został rozpoczęty.",
   "Night reminder": "Nocne przypomnienie",
   "No Name, Title or Game column found. The first row has: {}.": "Nie znaleziono kolumny Name, Title ani Game. Pierwszy wiersz zawiera: {}.",

@@ -3105,7 +3105,7 @@
   "1 session in the backup has a different length than the same session here. Which is right?": "1 Sitzung im Backup hat eine andere Länge als dieselbe Sitzung hier. Welche stimmt?",
   "A different account, start over": "Ein anderes Konto, neu anfangen",
   "A game link joined {} to {}. Both had a saved answer for {}: kept {}'s ({}), dropped {}'s ({}).": "Eine Spielverknüpfung hat {} mit {} zusammengeführt. Beide hatten eine gespeicherte Antwort für {}: behalten wurde die von {} ({}), verworfen die von {} ({}).",
-  "A game link joined {} to {}. Both had a {}: kept {}'s ({}), dropped {}'s ({}).": "Eine Spielverknüpfung hat {} mit {} zusammengeführt. Beide hatten einen Eintrag für {}: behalten wurde der von {} ({}), verworfen der von {} ({}).",
+  "A game link joined {} to {}. Both had a {}: kept {}'s ({}), dropped {}'s ({}).": "Eine Spielverknüpfung hat {} mit {} zusammengeführt. Beide hatten einen Eintrag für „{}“: behalten wurde der von {} ({}), verworfen der von {} ({}).",
   "Added 1 session around what was recorded.": "1 Sitzung rund um die Aufzeichnung hinzugefügt.",
   "Added the session.": "Sitzung hinzugefügt.",
   "Added {} of PlayStation play for {}, as you chose.": "{} PlayStation-Spielzeit für {} hinzugefügt, wie du es gewählt hast.",

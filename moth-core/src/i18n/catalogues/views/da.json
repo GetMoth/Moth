@@ -768,7 +768,7 @@
  "{} genres this year": "{} genrer i år",
  "{} genres|one": "{} genre",
  "{} genres|other": "{} genrer",
- "{} goal · {}": "{} mål · {}",
+ "{} goal · {}": "Mål for {} · {}",
  "{} had no release year and are counted with the older games.": "{} havde intet udgivelsesår og tælles med de ældre spil.",
  "{} had the most, {} games. {} of the {} you added came out in {} or {}; the other {} were older games.": "{} havde flest, {} spil. {} af de {}, du tilføjede, udkom i {} eller {}, de andre {} var ældre spil.",
  "{} had {} of your hours {}.": "{} stod for {} af dine timer {}.",

@@ -3098,7 +3098,7 @@
   "{} · {} · since {}": "{} · {} · sinds {}",
   "A different account, start over": "Een ander account, begin opnieuw",
   "A game link joined {} to {}. Both had a saved answer for {}: kept {}'s ({}), dropped {}'s ({}).": "Een gamekoppeling voegde {} samen met {}. Beide hadden een opgeslagen antwoord voor {}: dat van {} ({}) bewaard, dat van {} ({}) weggegooid.",
-  "A game link joined {} to {}. Both had a {}: kept {}'s ({}), dropped {}'s ({}).": "Een gamekoppeling voegde {} samen met {}. Beide hadden een waarde voor {}: die van {} ({}) bewaard, die van {} ({}) weggegooid.",
+  "A game link joined {} to {}. Both had a {}: kept {}'s ({}), dropped {}'s ({}).": "Een gamekoppeling voegde {} samen met {}. Beide hadden een waarde voor ‘{}’: die van {} ({}) bewaard, die van {} ({}) weggegooid.",
   "Added the session.": "De sessie is toegevoegd.",
   "Added {} of PlayStation play for {}, as you chose.": "{1} PlayStation-speeltijd voor {2} toegevoegd, zoals je koos.",
   "Adding all of it counts those hours twice; adding only the part nothing covers keeps the total honest if the recording was right.": "Als je alles toevoegt, tellen die uren dubbel; als je alleen het deel toevoegt dat nergens in zit, blijft het totaal eerlijk als de opname klopte.",
