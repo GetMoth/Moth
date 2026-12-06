@@ -169,9 +169,15 @@ impl<'a> Ctx<'a> {
         }
         let lang = self.lang();
         let m = self.window_month_start();
+        let year = (m.year() != self.today().year()).then_some(m.year());
+        if let Some(phrase) = crate::i18n::in_month(lang, m.month(), year) {
+            return phrase;
+        }
         let name = month_full_n(lang, m.month());
-        // A month of another year keeps its year beside it, so the translation can put its case ending on the month.
-        if m.year() == self.today().year() { tr_with(lang, "in {}", &[&name]) } else { tr_with(lang, "in {} {}", &[&name, &m.year().to_string()]) }
+        match year {
+            None => tr_with(lang, "in {}", &[&name]),
+            Some(y) => tr_with(lang, "in {} {}", &[&name, &y.to_string()]),
+        }
     }
 
     /// The period without its "in": "this year", "this month", "August" or "August 2025".

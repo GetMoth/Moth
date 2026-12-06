@@ -137,3 +137,25 @@ fn latvian(date: NaiveDate, this_year: i32, prep: DatePrep) -> String {
         To => format!("uz {day}{accusative}"),
     }
 }
+
+const FI_INESSIVE: [&str; 12] = ["tammikuussa", "helmikuussa", "maaliskuussa", "huhtikuussa", "toukokuussa", "kesäkuussa", "heinäkuussa", "elokuussa", "syyskuussa", "lokakuussa", "marraskuussa", "joulukuussa"];
+const HU_INESSIVE: [&str; 12] = ["januárban", "februárban", "márciusban", "áprilisban", "májusban", "júniusban", "júliusban", "augusztusban", "szeptemberben", "októberben", "novemberben", "decemberben"];
+/// Hungarian "in March of 2025": the month takes the possessive before the case ending.
+const HU_INESSIVE_OF_YEAR: [&str; 12] = ["januárjában", "februárjában", "márciusában", "áprilisában", "májusában", "júniusában", "júliusában", "augusztusában", "szeptemberében", "októberében", "novemberében", "decemberében"];
+
+/// "in March" (or "in March 2025") for a language that says it with a case ending on the month; `None` where the
+/// catalogue's "in {}" frame says it. `month` is 1 to 12.
+pub fn in_month(lang: Lang, month: u32, year: Option<i32>) -> Option<String> {
+    let at = (month.clamp(1, 12) - 1) as usize;
+    Some(match (lang, year) {
+        (Lang::Finnish, None) => FI_INESSIVE[at].to_string(),
+        (Lang::Finnish, Some(y)) => format!("{} {y}", FI_INESSIVE[at]),
+        (Lang::Estonian, None) => format!("{}s", ET_GENITIVE[at]),
+        (Lang::Estonian, Some(y)) => format!("{y}. aasta {}s", ET_GENITIVE[at]),
+        (Lang::Latvian, None) => LV_CASES[at][3].to_string(),
+        (Lang::Latvian, Some(y)) => format!("{y}. gada {}", LV_CASES[at][3]),
+        (Lang::Hungarian, None) => HU_INESSIVE[at].to_string(),
+        (Lang::Hungarian, Some(y)) => format!("{y} {}", HU_INESSIVE_OF_YEAR[at]),
+        _ => return None,
+    })
+}

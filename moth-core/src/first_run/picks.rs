@@ -135,7 +135,10 @@ fn source_line(lang: Lang, slot: Slot, c: &CardIn, today: NaiveDate) -> String {
         Slot::NearlyDone => {
             let pct = (c.progress().unwrap_or(0.0) * 100.0 + 1e-9).floor() as i64;
             match c.last_played {
-                Some(d) => tr_with(lang, "{}% through · last played in {}", &[&pct.to_string(), &month_label(lang, d, today)]),
+                Some(d) => {
+                    let when = crate::i18n::in_month(lang, d.month(), (d.year() != today.year()).then_some(d.year())).unwrap_or_else(|| month_label(lang, d, today));
+                    tr_with(lang, "{}% through · last played in {}", &[&pct.to_string(), &when])
+                }
                 None => tr_with(lang, "{}% through", &[&pct.to_string()]),
             }
         }
@@ -360,6 +363,11 @@ mod tests {
         assert_eq!(slots, [Slot::NearlyDone, Slot::ShortAndInstalled, Slot::ClosestToWhatYouLove]);
         assert_eq!((picks[0].tag.as_str(), picks[0].left_label.as_str()), ("Nearly done", "~1.8h left"));
         assert_eq!(picks[0].source_line, "82% through · last played in March");
+        let line = |lang| first_three(lang, &library(), &taste(), 8.0, day(2026, 9, 26))[0].source_line.clone();
+        assert_eq!(line(Lang::German), "82 % geschafft \u{b7} zuletzt gespielt im M\u{e4}rz");
+        assert_eq!(line(Lang::Finnish), "82 % l\u{e4}pi \u{b7} pelattu viimeksi maaliskuussa");
+        assert_eq!(line(Lang::Hungarian), "82%-n\u{e1}l tart \u{b7} utolj\u{e1}ra j\u{e1}tszva m\u{e1}rciusban");
+        assert_eq!(line(Lang::Latvian), "82 % paveikts \u{b7} p\u{113}d\u{113}joreiz sp\u{113}l\u{113}ta mart\u{101}");
         assert_eq!(picks[0].why, "One more session reaches the ending.");
         assert_eq!((picks[1].left_label.as_str(), picks[1].source_line.as_str()), ("~4h", "installed, never started"));
         assert_eq!(picks[1].why, "One or two sessions, and it's already on this computer.");

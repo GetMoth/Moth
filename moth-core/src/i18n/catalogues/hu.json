@@ -1470,7 +1470,7 @@
   "{}% of your month": "a hónapod {}%-a",
   "{}% of your year": "az éved {}%-a",
   "{}% through": "{}%-nál tart",
-  "{}% through · last played in {}": "{1}%-nál tart · utoljára játszva: {2}",
+  "{}% through · last played in {}": "{1}%-nál tart · utoljára játszva {2}",
   "{}, and {}.": "{} és {}.",
   "{}, from {}": "{1}, innen: {2}",
   "{}, nothing played": "{}, nincs játék",

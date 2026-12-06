@@ -246,3 +246,17 @@ fn a_date_phrase_carries_the_article_preposition_or_case_its_language_joins_to_t
     assert_eq!(at(Lang::Latvian, d(4, 10), To), "uz 10. apr\u{12b}li");
     assert_eq!(day_phrase(Lang::Latvian, d(3, 5), 2025, On), "2026. gada 5. mart\u{101}");
 }
+
+#[test]
+fn in_month_puts_the_case_ending_on_the_month_where_the_language_needs_one() {
+    assert_eq!(in_month(Lang::German, 3, None), None);
+    assert_eq!(in_month(Lang::English, 3, Some(2025)), None);
+    assert_eq!(in_month(Lang::Finnish, 3, None).as_deref(), Some("maaliskuussa"));
+    assert_eq!(in_month(Lang::Finnish, 3, Some(2025)).as_deref(), Some("maaliskuussa 2025"));
+    assert_eq!(in_month(Lang::Estonian, 3, None).as_deref(), Some("m\u{e4}rtsis"));
+    assert_eq!(in_month(Lang::Estonian, 3, Some(2025)).as_deref(), Some("2025. aasta m\u{e4}rtsis"));
+    assert_eq!(in_month(Lang::Latvian, 3, None).as_deref(), Some("mart\u{101}"));
+    assert_eq!(in_month(Lang::Latvian, 3, Some(2025)).as_deref(), Some("2025. gada mart\u{101}"));
+    assert_eq!(in_month(Lang::Hungarian, 3, None).as_deref(), Some("m\u{e1}rciusban"));
+    assert_eq!(in_month(Lang::Hungarian, 3, Some(2025)).as_deref(), Some("2025 m\u{e1}rcius\u{e1}ban"));
+}

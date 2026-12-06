@@ -1524,7 +1524,7 @@
   "{}% of your month": "{} % kuukaudestasi",
   "{}% of your year": "{} % vuodestasi",
   "{}% through": "{} % läpi",
-  "{}% through · last played in {}": "{} % läpi · pelattu viimeksi: {}",
+  "{}% through · last played in {}": "{} % läpi · pelattu viimeksi {}",
   "{}, and {}.": "{} ja {}.",
   "{}, from {}": "{}, lähteestä {}",
   "{}, nothing played": "{}, ei pelattu",

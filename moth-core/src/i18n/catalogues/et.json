@@ -1485,7 +1485,7 @@
   "{}% of all your hours.": "{}% kõigist sinu tundidest.",
   "{}% of library": "{}% kogust",
   "{}% through": "{}% läbitud",
-  "{}% through · last played in {}": "{}% läbitud · viimati mängitud: {}",
+  "{}% through · last played in {}": "{}% läbitud · viimati mängitud {}",
   "{}, from {}": "{}, allikas: {}",
   "{}, over 80% of the way": "{}, üle 80% teest läbitud",
   "{}, {}% of the way": "{}, {}% teest läbitud",

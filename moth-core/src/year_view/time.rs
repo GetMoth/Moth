@@ -304,6 +304,9 @@ fn month_label(ctx: &Ctx, m: NaiveDate) -> String {
 /// "in Aug", or "in Aug '25" when the chart spans years: the year is its own slot so the month can take a case ending.
 fn in_month(ctx: &Ctx, m: NaiveDate) -> String {
     let lang = ctx.lang();
+    if let Some(phrase) = crate::i18n::in_month(lang, m.month(), multi_year(ctx).then_some(m.year())) {
+        return phrase;
+    }
     if multi_year(ctx) {
         tr_with(lang, "in {} {}", &[&month_short(lang, m), &format!("'{:02}", m.year() % 100)])
     } else {
