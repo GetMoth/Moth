@@ -120,18 +120,18 @@ describe("first run and Year outside the phone shell", () => {
   beforeEach(() => setWidth(390));
   afterEach(() => setWidth(wide));
 
-  it("first run on a phone opens with pairing", async () => {
+  it("first run on a phone opens on Sync with your other device", async () => {
     const { api } = renderApp("tonight", {}, { first_run_due: true, onboarding_done: false } as never);
     const copy = await api.getFirstRunCopy();
     const dialog = await screen.findByRole("dialog", { name: "Set up Moth" });
-    expect(await within(dialog).findByRole("heading", { level: 1 })).toHaveTextContent(copy.hello.pair_title);
+    expect(await within(dialog).findByRole("heading", { level: 1 })).toHaveTextContent(copy.phone.sync_title);
   });
 
   it("first run follows a rotation from portrait to a wide window", async () => {
     const { api } = renderApp("tonight", { getPlatformHints: () => Promise.resolve({ deck: false, game_mode: false, on_battery: null, phone: true }) } as never, { first_run_due: true, onboarding_done: false } as never);
     const copy = await api.getFirstRunCopy();
     const dialog = await screen.findByRole("dialog", { name: "Set up Moth" });
-    expect(await within(dialog).findByRole("heading", { level: 1 })).toHaveTextContent(copy.hello.pair_title);
+    expect(await within(dialog).findByRole("heading", { level: 1 })).toHaveTextContent(copy.phone.sync_title);
     act(() => {
       setWidth(1280);
       window.dispatchEvent(new Event("resize"));

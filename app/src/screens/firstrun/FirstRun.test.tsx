@@ -120,44 +120,6 @@ describe("first run: router", () => {
     expect(await within(dialog).findByRole("heading", { name: "Set up your profile" })).toBeInTheDocument();
   });
 
-  it("on a phone, Start on this phone instead goes through the recording screens to Profile, and Back returns to Hello", async () => {
-    const was = window.innerWidth;
-    Object.defineProperty(window, "innerWidth", { configurable: true, value: 400 });
-    try {
-      const user = userEvent.setup();
-      const { dialog } = await open({ getPlatformHints: () => Promise.resolve({ deck: false, game_mode: false, on_battery: null, phone: true }) });
-      await user.click(await within(dialog).findByRole("button", { name: "Start on this phone instead" }));
-      await user.click(await within(dialog).findByRole("button", { name: "Not now" }));
-      expect(await within(dialog).findByRole("heading", { name: "Set up your profile" })).toBeInTheDocument();
-      expect(within(dialog).getByText("Only on this phone. You can change it later in Settings.")).toBeInTheDocument();
-      await user.keyboard("{Escape}");
-      expect(await within(dialog).findByRole("button", { name: "Start on this phone instead" })).toBeInTheDocument();
-      expect(within(dialog).queryByRole("button", { name: "Not now" })).toBeNull();
-    } finally {
-      Object.defineProperty(window, "innerWidth", { configurable: true, value: was });
-    }
-  });
-
-  it("pairing from Hello ends setup and clears a name typed earlier", async () => {
-    const was = window.innerWidth;
-    Object.defineProperty(window, "innerWidth", { configurable: true, value: 400 });
-    vi.stubGlobal("location", { ...window.location, search: "?scene=pair-paired" });
-    sessionStorage.setItem("moth.firstrun.name", "Typed before pairing");
-    try {
-      const user = userEvent.setup();
-      const skip = vi.fn(() => Promise.resolve());
-      const { dialog } = await open({ skipFirstRun: skip, getPlatformHints: () => Promise.resolve({ deck: false, game_mode: false, on_battery: null, phone: true }) });
-      await user.click(await within(dialog).findByRole("button", { name: "Open camera" }));
-      await user.click(await screen.findByRole("button", { name: "Done" }));
-      await waitFor(() => expect(skip).toHaveBeenCalled());
-      expect(sessionStorage.getItem("moth.firstrun.name")).toBeNull();
-    } finally {
-      vi.unstubAllGlobals();
-      sessionStorage.clear();
-      Object.defineProperty(window, "innerWidth", { configurable: true, value: was });
-    }
-  });
-
   it("a stored step 2 from the old Sources screen resumes on Stores", async () => {
     const { dialog } = await open({ getFirstRunStep: () => Promise.resolve({ step: 2, hours_set: false, finished: false }) });
     expect(await within(dialog).findByRole("heading", { name: "Where do you play?" })).toBeInTheDocument();
