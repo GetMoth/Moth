@@ -71,11 +71,11 @@
             "mono": true
           },
           {
-            "text": " pro Woche bist du etwa am ",
+            "text": " pro Woche bist du ",
             "mono": false
           },
           {
-            "text": "7. Okt",
+            "text": "etwa am 7. Okt",
             "mono": true
           },
           {
@@ -733,7 +733,7 @@
     "note": "Deine 14h pro Woche, verteilt auf 2 Spiele: etwa 7h pro Spiel. Alles in der Warteschlange ist etwa am 4. Dez fertig, 2 Monate ab heute.",
     "reality": null,
     "games_planned": 5,
-    "done_line": "Alles erledigt bis 4. Dez bei 14h pro Woche, 2 Spiele nebeneinander",
+    "done_line": "Alles erledigt bis zum 4. Dez bei 14h pro Woche, 2 Spiele nebeneinander",
     "footer": "5 Spiele geplant",
     "no_length": null,
     "no_length_games": [],

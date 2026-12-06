@@ -3924,7 +3924,7 @@
         "value": "+55%",
         "label": "viime vuoteen verrattuna"
       },
-      "note": "552h toistaiseksi, 195.6h edellä viime vuotta samana päivänä.",
+      "note": "552h toistaiseksi, 195.6h enemmän kuin viime vuonna samaan päivään mennessä.",
       "foot": "Viiva laskee yhteen jokaisen tunnin, jonka pelasit tänä vuonna. Katkoviiva on viime vuosi samana päivänä.",
       "points": [
         {
@@ -4702,7 +4702,7 @@
     "months": {
       "key": {
         "value": "74.5h",
-        "label": "heinä"
+        "label": "heinäkuussa"
       },
       "note": "heinä oli suurin kuukautesi: 74.5h.",
       "foot": "Palkit ovat tämän vuoden kuukausia. Viivat ovat samat kuukaudet viime vuonna. Korostettuna: suurin kuukautesi ja tämä kuukausi.",
