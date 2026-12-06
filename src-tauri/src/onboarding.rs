@@ -340,7 +340,7 @@ fn paired_in(conn: &Connection) -> Result<Option<first_run::PairedIn>> {
     let roster = crate::sync_peers::roster(conn, chrono::Utc::now().timestamp())?;
     let mut peers: Vec<first_run::PeerIn> = roster.peers.iter().map(|p| first_run::PeerIn { name: p.name.clone(), kind: device_kind(p.kind), os: p.os.clone(), last_seen_secs: p.last_seen_secs }).collect();
     let waiting = crate::sync_peers::waiting_peers(conn)?;
-    peers.extend(waiting.iter().map(|(_, name)| first_run::PeerIn { name: name.clone(), kind: moth_core::pairing::preview::DeviceKind::Pc, os: String::new(), last_seen_secs: None }));
+    peers.extend(waiting.iter().map(|w| first_run::PeerIn { name: w.name.clone(), kind: w.kind.unwrap_or(moth_core::pairing::preview::DeviceKind::Pc), os: String::new(), last_seen_secs: None }));
     let Some(peer) = first_run::phone::pick_peer(&peers).cloned() else {
         return Ok(None);
     };
@@ -411,6 +411,15 @@ impl FirstRunDraft {
     }
 }
 
+/// Checks whichever of the two was sent.
+fn check_given(hours: Option<u32>, week_start: Option<&str>) -> Result<(), String> {
+    match (hours, week_start) {
+        (Some(h), w) => check_hours_and_week(h, w.unwrap_or(WEEK_STARTS[0])),
+        (None, Some(w)) => check_hours_and_week(*HOURS_RANGE.start(), w),
+        (None, None) => Ok(()),
+    }
+}
+
 fn check_hours_and_week(hours: u32, week_start: &str) -> Result<(), String> {
     if !HOURS_RANGE.contains(&hours) {
         return Err(format!("{hours} hours a week is outside {}..={}", HOURS_RANGE.start(), HOURS_RANGE.end()));
@@ -425,11 +434,7 @@ fn check_hours_and_week(hours: u32, week_start: &str) -> Result<(), String> {
 /// default (8h) is written the first time the Evenings screen or a later one is reached.
 pub fn set_step(conn: &mut Connection, draft: &FirstRunDraft, data_dir: &Path, step: u8, hours: Option<u32>, week_start: Option<&str>) -> Result<FirstRunResume, String> {
     first_run_state::validate(step)?;
-    if let Some(h) = hours {
-        check_hours_and_week(h, week_start.unwrap_or(WEEK_STARTS[0]))?;
-    } else if let Some(w) = week_start {
-        check_hours_and_week(*HOURS_RANGE.start(), w)?;
-    }
+    check_given(hours, week_start)?;
     draft.ensure(conn, data_dir).map_err(|e| e.to_string())?;
     let user = repo::current_user(conn).map_err(|e| e.to_string())?;
     crate::db::write_msg(conn, |conn| {
@@ -458,12 +463,14 @@ pub fn set_step(conn: &mut Connection, draft: &FirstRunDraft, data_dir: &Path, s
 pub struct FinishArgs<'a> {
     pub picks: &'a [String],
     pub start_first: bool,
-    pub hours_per_week: u32,
-    pub week_start: &'a str,
+    /// `None` (the phone's Finish): the stored hours stay when somebody chose them or the run set them, else the default.
+    pub hours_per_week: Option<u32>,
+    /// `None`: the stored week start stays.
+    pub week_start: Option<&'a str>,
 }
 
 fn check_finish(conn: &Connection, args: &FinishArgs) -> Result<(), String> {
-    check_hours_and_week(args.hours_per_week, args.week_start)?;
+    check_given(args.hours_per_week, args.week_start)?;
     if args.picks.len() > PICKS_MAX {
         return Err(format!("first run starts with at most {PICKS_MAX} games, not {}", args.picks.len()));
     }
@@ -489,13 +496,14 @@ pub struct Finished {
 
 /// Up next takes the picks (ahead of anything already queued), the weekly hours and week start are
 /// set and onboarding is done, all or nothing. One undo entry puts back Up next, the hours and week
-/// start, the profile and picture, and reopens first run.
+/// start (unless a paired device chose them), the profile and picture, and reopens first run.
 pub fn finish(conn: &mut Connection, draft: &FirstRunDraft, undo: &UndoStore, data_dir: &Path, args: &FinishArgs) -> Result<Finished, String> {
     check_finish(conn, args)?;
     draft.ensure(conn, data_dir).map_err(|e| e.to_string())?;
     let user = repo::current_user(conn).map_err(|e| e.to_string())?;
-    let (before_row, before_prefs, after_prefs) = crate::db::write_msg(conn, |conn| {
-        let before = repo::load_prefs(conn, &user).map_err(|e| e.to_string())?;
+    let (before_row, before_prefs, after_prefs, theirs) = crate::db::write_msg(conn, |conn| {
+        let msg = |e: anyhow::Error| e.to_string();
+        let before = repo::load_prefs(conn, &user).map_err(msg)?;
         let mut prefs = before.clone();
         for appid in args.picks {
             crate::tonight::queue_add(&mut prefs, appid);
@@ -503,20 +511,32 @@ pub fn finish(conn: &mut Connection, draft: &FirstRunDraft, undo: &UndoStore, da
         let mut selected = args.picks.to_vec();
         selected.extend(prefs.selected.iter().filter(|a| !args.picks.contains(a)).cloned());
         prefs.selected = selected;
-        prefs.hours_per_week = f64::from(args.hours_per_week);
-        prefs.week_start = args.week_start.to_string();
+        let saved = first_run_state::load(conn, &user).map_err(msg)?;
+        match args.hours_per_week {
+            Some(h) => prefs.hours_per_week = f64::from(h),
+            None if !saved.as_ref().is_some_and(|r| r.hours_set) && !crate::set_events::prefs_chosen(conn).map_err(msg)? => prefs.hours_per_week = f64::from(first_run::DEFAULT_HOURS),
+            None => {}
+        }
+        if let Some(w) = args.week_start {
+            prefs.week_start = w.to_string();
+        }
         prefs.onboarding_done = true;
-        let open = first_run_state::load(conn, &user).map_err(|e| e.to_string())?.unwrap_or(first_run_state::Row { step: FIRST_THREE_STEP, hours_set: true, started_at: now_text(), finished_at: None });
-        crate::set_events::mark_open_run_seeds(conn).map_err(|e| e.to_string())?;
-        save_first_run_prefs(conn, &user, &prefs).map_err(|e| e.to_string())?;
-        first_run_state::mark_finished(conn, &user, &now_text()).map_err(|e| e.to_string())?;
-        Ok((open, before, prefs))
+        let theirs = (crate::set_events::pref_chosen_elsewhere(conn, "hours_per_week").map_err(msg)?, crate::set_events::pref_chosen_elsewhere(conn, "week_start").map_err(msg)?);
+        let open = saved.unwrap_or(first_run_state::Row { step: FIRST_THREE_STEP, hours_set: true, started_at: now_text(), finished_at: None });
+        crate::set_events::mark_open_run_seeds(conn).map_err(msg)?;
+        save_first_run_prefs(conn, &user, &prefs).map_err(msg)?;
+        first_run_state::mark_finished(conn, &user, &now_text()).map_err(msg)?;
+        Ok((open, before, prefs, theirs))
     })?;
     let baseline = draft.take();
     let mut before_prefs = before_prefs;
     if let Some(b) = &baseline {
-        before_prefs.hours_per_week = b.prefs.hours_per_week;
-        before_prefs.week_start = b.prefs.week_start.clone();
+        if !theirs.0 {
+            before_prefs.hours_per_week = b.prefs.hours_per_week;
+        }
+        if !theirs.1 {
+            before_prefs.week_start = b.prefs.week_start.clone();
+        }
     }
     let mut entries = vec![UndoEntry::Prefs { uuid: user.clone(), before: Box::new(before_prefs), after: Box::new(after_prefs) }];
     if let Some(b) = baseline {
@@ -599,17 +619,17 @@ pub fn evenings_for(lang: moth_core::i18n::Lang, hours_per_week: u32, week_start
     Ok(first_run::evenings(lang, f64::from(hours_per_week), week_start))
 }
 
-/// Finish: see `finish`. Starting the first pick is the same call Tonight's Play makes (the launch plan
+/// Finish: see `finish`. The phone sends no hours or week start, so what is stored, or the default, stays. Starting the first pick is the same call Tonight's Play makes (the launch plan
 /// decides; `launch: false` is TV's, which only records); a launch
 /// that fails does not undo the setup.
 #[tauri::command(async)]
-pub fn finish_first_run(app: tauri::AppHandle, state: State<AppState>, picks: Vec<String>, start_first: bool, hours_per_week: u32, week_start: String, launch: Option<bool>) -> IpcResult<FirstRunFinished> {
+pub fn finish_first_run(app: tauri::AppHandle, state: State<AppState>, picks: Vec<String>, start_first: bool, hours_per_week: Option<u32>, week_start: Option<String>, launch: Option<bool>) -> IpcResult<FirstRunFinished> {
     use tauri::Manager;
     app.state::<Wiping>().check()?;
     let (draft, undo) = (app.state::<FirstRunDraft>(), app.state::<UndoStore>());
     let done = {
         let mut conn = state.open()?;
-        finish(&mut conn, &draft, &undo, &state.data_dir, &FinishArgs { picks: &picks, start_first, hours_per_week, week_start: &week_start })?
+        finish(&mut conn, &draft, &undo, &state.data_dir, &FinishArgs { picks: &picks, start_first, hours_per_week, week_start: week_start.as_deref() })?
     };
     let (play, play_error) = match &done.start {
         Some(appid) => match crate::commands::play_with_plan(app.clone(), state, appid.clone(), None, launch) {

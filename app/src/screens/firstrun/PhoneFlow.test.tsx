@@ -8,6 +8,8 @@ import type { FirstRunView } from "../../bindings/FirstRunView";
 import type { PhoneFoundView } from "../../bindings/PhoneFoundView";
 import deShared from "../../api/fixtures/i18n/de/first_run-shared.json";
 import deSynced from "../../api/fixtures/i18n/de/first_run-phone_synced.json";
+import phonePaired from "../../api/fixtures/first_run/phone_paired.json";
+import usual from "../../api/fixtures/first_run/usual.json";
 import { DEFAULT_PREFS } from "../../shell/prefs";
 import { renderApp, type Overrides } from "../../testApp";
 import { Sync } from "./Sync";
@@ -48,7 +50,7 @@ describe("phone first run: four steps", () => {
     expect(within(dialog).queryByRole("button", { name: "Back" })).toBeNull();
   });
 
-  it("skipping all four finishes first run at 8 h a week with no picks", async () => {
+  it("skipping all four finishes first run with no picks and leaves the hours to Rust, never the view's default 8", async () => {
     const user = userEvent.setup();
     const { dialog, api } = await open();
     const finish = vi.spyOn(api, "finishFirstRun");
@@ -63,7 +65,7 @@ describe("phone first run: four steps", () => {
     expect(within(dialog).getByText("Step 4 of 4")).toBeInTheDocument();
     expect(within(dialog).getByRole("button", { name: "Finish" })).toBeInTheDocument();
     await user.click(within(dialog).getByRole("button", { name: "Skip for now" }));
-    await waitFor(() => expect(finish).toHaveBeenCalledWith([], false, 8, "monday"));
+    await waitFor(() => expect(finish).toHaveBeenCalledWith([], false, null, null));
     await waitFor(() => expect(screen.queryByRole("dialog", { name: "Set up Moth" })).not.toBeInTheDocument());
   });
 
@@ -78,6 +80,48 @@ describe("phone first run: four steps", () => {
     await user.click(within(dialog).getByRole("button", { name: "I don't have Moth on another device" }));
     await heading(dialog, "Let Moth see which games you open");
     expect(cancel).toHaveBeenCalledWith("cancel");
+  });
+
+  it("Scan its code instead cancels the shown code before the sheet opens its own session", async () => {
+    const user = userEvent.setup();
+    let release: () => void = () => {};
+    const calls: string[] = [];
+    const { dialog, api } = await open({
+      pairingAct: (action) => {
+        calls.push(`act:${action}`);
+        return new Promise((resolve) => (release = () => resolve(null)));
+      },
+    });
+    const opened = vi.spyOn(api, "pairingOpen");
+    vi.spyOn(api, "scanPairingCode").mockReturnValue(new Promise(() => {}));
+    await user.click(await within(dialog).findByRole("button", { name: "Show a code here" }));
+    await within(dialog).findByText("Waiting for your other device");
+    await user.click(within(dialog).getByRole("button", { name: "Scan its code instead" }));
+    expect(calls).toEqual(["act:cancel"]);
+    expect(opened).not.toHaveBeenCalledWith("choose");
+    await act(async () => release());
+    await waitFor(() => expect(opened).toHaveBeenCalledWith("choose"));
+    expect(calls).toEqual(["act:cancel"]);
+  });
+
+  it("pairing from step 1 does not end setup: Done shows the paired state and Continue reaches phone games", async () => {
+    const user = userEvent.setup();
+    vi.stubGlobal("location", { ...window.location, search: "?scene=pair-paired" });
+    let paired = false;
+    const { dialog, api } = await open({
+      getFirstRunView: () => Promise.resolve(structuredClone((paired ? phonePaired : usual) as unknown as FirstRunView)),
+      pairingAct: (action) => {
+        if (action === "done") paired = true;
+        return Promise.resolve(null);
+      },
+    });
+    const skip = vi.spyOn(api, "skipFirstRun");
+    await user.click(await within(dialog).findByRole("button", { name: "Show a code here" }));
+    await user.click(await screen.findByRole("button", { name: "Done" }));
+    await heading(dialog, "Paired with Mira's PC");
+    await user.click(within(dialog).getByRole("button", { name: /^Continue/ }));
+    await heading(dialog, "Let Moth see which games you open");
+    expect(skip).not.toHaveBeenCalled();
   });
 
   it("Scan its code opens the pairing sheet on the camera, Enter the code on the typed code", async () => {
@@ -161,7 +205,7 @@ describe("phone first run: stores and profile", () => {
     expect(within(missing).getByText("Prices")).toBeInTheDocument();
   });
 
-  it("paired Profile says where the name came from and Finish sends the synced hours", async () => {
+  it("paired Profile says where the name came from and Finish sends no hours, so the synced ones stand", async () => {
     const user = userEvent.setup();
     const { dialog, api } = await open({ getFirstRunStep: () => Promise.resolve({ step: 8, hours_set: false, finished: false }) }, "phone_synced");
     const finish = vi.spyOn(api, "finishFirstRun");
@@ -171,7 +215,7 @@ describe("phone first run: stores and profile", () => {
     await heading(dialog, "Your stores");
     await user.click(within(dialog).getByRole("button", { name: /^Continue/ }));
     await user.click(await within(dialog).findByRole("button", { name: "Finish" }));
-    await waitFor(() => expect(finish).toHaveBeenCalledWith([], false, 12, "monday"));
+    await waitFor(() => expect(finish).toHaveBeenCalledWith([], false, null, null));
   });
 });
 

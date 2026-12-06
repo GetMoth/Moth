@@ -185,14 +185,15 @@ export function useFirstRun(onDone: () => void, phone = false) {
     [scope, startImport],
   );
 
+  /** `given: null` sends no hours or week start, so Rust keeps what is stored (or seeds the default). */
   const finish = useCallback(
-    async (picks: string[] = [], startFirst = false, given?: Evenings) => {
+    async (picks: string[] = [], startFirst = false, given?: Evenings | null) => {
       if (busy) return;
       setBusy(true);
-      const e = given ?? evenings ?? { hours: 8, weekStart: "monday" as const };
+      const e = given === null ? null : (given ?? evenings ?? { hours: 8, weekStart: "monday" as const });
       const why = (d: FirstRunFinished) => d.play_error ?? d.play?.problem ?? null;
       const done = await undoable(
-        () => api.finishFirstRun(picks, startFirst, e.hours, e.weekStart),
+        () => api.finishFirstRun(picks, startFirst, e?.hours ?? null, e?.weekStart ?? null),
         (d) => (why(d) ? `${d.toast} ${why(d)}` : d.toast),
       );
       setBusy(false);
@@ -203,12 +204,8 @@ export function useFirstRun(onDone: () => void, phone = false) {
     [api, busy, evenings, onDone, undoable],
   );
 
-  /** The phone's Finish (and the Skip on its last step): the synced or default hours, no picks. */
-  const finishPhone = useCallback(() => {
-    if (!view) return Promise.resolve();
-    const weekStart = view.evenings.week.find((w) => w.on)?.value === "sunday" ? "sunday" : "monday";
-    return finish([], false, { hours: view.phone_finish_hours, weekStart });
-  }, [view, finish]);
+  /** The phone's Finish (and the Skip on its last step): no picks and no hours, so a value synced in after the view loaded still stands. */
+  const finishPhone = useCallback(() => finish([], false, null), [finish]);
 
   const skip = useCallback(async () => {
     try {

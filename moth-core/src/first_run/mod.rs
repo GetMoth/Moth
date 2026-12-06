@@ -18,7 +18,7 @@ pub mod sources;
 
 pub use cases::{classify, import_bar, lamp, lighting_view, no_stores_view, progress_line, retry_text, sample_covers, Case, Counter, ImportBar, ImportState, Lamp, LampState, LightingView, NoStoresView};
 pub use copy::{device_languages, evenings, hello_copy, landing_toast, profile_copy, DeviceLanguage, EveningsView, HelloCopy, ProfileCopy, LANDING_TOAST};
-pub use phone::{finish_hours, paired_view, phone_copy, phone_dots, phone_resume, phone_step_label, steps_phone, PairedIn, PairedPhase, PairedStore, PairedView, PeerIn, PhoneCopy, PhoneResume, PHONE_DOTS};
+pub use phone::{paired_view, phone_copy, phone_dots, phone_resume, phone_step_label, steps_phone, PairedIn, PairedPhase, PairedStore, PairedView, PeerIn, PhoneCopy, PhoneResume, PHONE_DOTS};
 pub use picks::{first_three, Candidate, first_three_plan_line, first_three_view, FirstThreeView, Pick, Slot};
 pub use sources::{sources_screen, stores_screen, FolderIn, NearbyIn, SourceIn, SourcesIn, SourcesScreen, StoresScreen};
 pub use reveal::{build_reveal, share_stats, Reveal, RevealShare, ShareShape, ShareStat};
@@ -141,9 +141,9 @@ pub enum Step {
     FirstThree,
     /// Replaces Lighting, Reveal and FirstThree when nothing came in.
     StartsTonight,
-    /// "Set up your profile", right after Hello. Added last so the saved ordinals 0 to 7 keep their screens.
+    /// "Set up your profile", right after Hello. Ordinal 8.
     Profile,
-    /// The phone's first step, "Sync with your other device". Ordinal 9, after Profile, so every saved ordinal keeps its screen.
+    /// The phone's first step, "Sync with your other device". Ordinal 9.
     Sync,
     /// The phone's "Let Moth see which games you open". Ordinal 10.
     PhoneGames,
@@ -282,8 +282,6 @@ pub struct FirstRunView {
     pub phone_steps: Vec<Step>,
     /// The device this phone is paired with and what came over from it; `None` while it is paired with nothing.
     pub paired: Option<PairedView>,
-    /// The hours a week the phone's Finish sends: the synced or earlier chosen value, else the default.
-    pub phone_finish_hours: u32,
 }
 
 pub fn build(lang: Lang, input: &FirstRunInput, sources: &SourcesIn) -> FirstRunView {
@@ -293,7 +291,6 @@ pub fn build(lang: Lang, input: &FirstRunInput, sources: &SourcesIn) -> FirstRun
         steps: steps(case),
         phone_steps: steps_phone(),
         paired: sources.paired.as_ref().map(|p| paired_view(lang, p, input, sources)),
-        phone_finish_hours: finish_hours(input.hours_per_week),
         stores: stores_screen(lang, sources),
         sources: sources_screen(lang, sources),
         evenings: evenings(lang, input.hours_per_week, &input.week_start),

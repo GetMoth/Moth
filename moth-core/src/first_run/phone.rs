@@ -3,9 +3,8 @@
 
 use serde::Serialize;
 
-use super::{plural, thousands, Dot, FirstRunInput, SourcesIn, Step, DEFAULT_HOURS};
+use super::{plural, thousands, Dot, FirstRunInput, SourcesIn, Step};
 use crate::i18n::{tr, tr_plural, tr_with, Lang};
-use crate::onboarding::{GOAL_MAX, GOAL_MIN};
 use crate::pairing::preview::DeviceKind;
 use crate::pairing::view::DeviceCard;
 
@@ -67,15 +66,6 @@ pub struct PhoneResume {
 /// One entry per stored ordinal, in ordinal order.
 pub fn phone_resume() -> Vec<PhoneResume> {
     Step::BY_ORDINAL.iter().map(|s| PhoneResume { from: *s, to: s.phone_resume() }).collect()
-}
-
-/// The hours a week the phone's Finish sends. `hours_per_week` is what the caller resolved: the stored value when
-/// somebody chose one (here, or on the paired device, which syncs it over), else the default.
-pub fn finish_hours(hours_per_week: f64) -> u32 {
-    if !hours_per_week.is_finite() {
-        return DEFAULT_HOURS;
-    }
-    (hours_per_week.round().max(0.0) as u32).clamp(GOAL_MIN, GOAL_MAX)
 }
 
 /// The fixed words of the four phone steps.
@@ -179,10 +169,10 @@ pub struct PeerIn {
     pub last_seen_secs: Option<i64>,
 }
 
-/// The device first run talks about: a PC or Steam Deck before another phone (it holds the store sign-ins), then the one
-/// heard from most recently.
+/// The device first run talks about: one heard from before one never heard from, then a PC or Steam Deck before another
+/// phone (it holds the store sign-ins), then the one heard from most recently.
 pub fn pick_peer(peers: &[PeerIn]) -> Option<&PeerIn> {
-    peers.iter().min_by_key(|p| (p.kind == DeviceKind::Phone, p.last_seen_secs.is_none(), p.last_seen_secs.unwrap_or(0)))
+    peers.iter().min_by_key(|p| (p.last_seen_secs.is_none(), p.kind == DeviceKind::Phone, p.last_seen_secs.unwrap_or(0)))
 }
 
 /// What the caller knows about the pairing, for the Sync step, the stores step's "Synced from" group and the profile.
@@ -381,26 +371,13 @@ mod tests {
     }
 
     #[test]
-    fn finish_sends_the_synced_or_chosen_hours_else_the_default() {
-        assert_eq!(finish_hours(f64::from(DEFAULT_HOURS)), 8);
-        assert_eq!(finish_hours(12.0), 12, "a paired phone keeps the hours that came from the PC");
-        assert_eq!(finish_hours(12.6), 13);
-        assert_eq!(finish_hours(0.0), GOAL_MIN);
-        assert_eq!(finish_hours(500.0), GOAL_MAX);
-        assert_eq!(finish_hours(f64::NAN), DEFAULT_HOURS);
-        let mut i = input(vec![], vec![]);
-        assert_eq!(build(Lang::English, &i, &SourcesIn::default()).phone_finish_hours, 8);
-        i.hours_per_week = 14.0;
-        assert_eq!(build(Lang::English, &i, &SourcesIn::default()).phone_finish_hours, 14);
-    }
-
-    #[test]
     fn a_pc_or_deck_is_named_before_another_phone() {
         let phone = PeerIn { name: "Sam's phone".into(), kind: DeviceKind::Phone, os: "Android".into(), last_seen_secs: Some(1) };
         let deck = PeerIn { name: "Deck".into(), kind: DeviceKind::Deck, os: "SteamOS".into(), last_seen_secs: Some(90) };
         let never = PeerIn { last_seen_secs: None, ..pc(None) };
         assert_eq!(pick_peer(&[phone.clone(), never.clone(), deck.clone()]).map(|p| p.name.as_str()), Some("Deck"));
         assert_eq!(pick_peer(std::slice::from_ref(&phone)).map(|p| p.name.as_str()), Some("Sam's phone"), "phone to phone still pairs");
+        assert_eq!(pick_peer(&[never.clone(), phone.clone()]).map(|p| p.name.as_str()), Some("Sam's phone"), "a PC paired a moment ago waits behind a phone that already synced");
         assert_eq!(pick_peer(&[]), None);
     }
 

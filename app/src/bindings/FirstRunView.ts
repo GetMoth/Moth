@@ -23,8 +23,4 @@ phone_steps: Array<FirstRunStep>,
 /**
  * The device this phone is paired with and what came over from it; `None` while it is paired with nothing.
  */
-paired: FirstRunPaired | null, 
-/**
- * The hours a week the phone's Finish sends: the synced or earlier chosen value, else the default.
- */
-phone_finish_hours: number, };
+paired: FirstRunPaired | null, };

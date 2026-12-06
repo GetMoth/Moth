@@ -4171,16 +4171,29 @@ The phone takes four steps, the same on every phone: Sync, phone games, stores, 
 what the steps show, not which there are. Desktop and the Deck keep Hello, Profile, Stores and the rest.
 
 - **Ordinals.** `Step::Sync` is stored as 9 and `Step::PhoneGames` as 10, after Profile (8), so every saved run keeps its
-  screen. Both rank with Hello, ahead of Evenings, so entering them writes no default hours. `phone_resume` maps a saved
+  screen (Profile is 8 for the same reason). Both rank with Hello, ahead of Evenings, so entering them writes no default hours. `phone_resume` maps a saved
   step into the four-step run and never moves it back: Hello to Sync, Sources to Stores, Profile stays (the four-step
   run saves Profile under the same ordinal), and everything after Stores to Profile, where Finish is.
 - **No Hours a week, Reveal or First three on the phone.** A paired phone gets the hours and the queue from the PC by
-  sync. `phone_finish_hours` is the stored hours when somebody chose them (here or on the paired device), else 8; a
-  default 8 is written as a seed, so a PC's chosen hours still win when they arrive later. The queue starts empty.
-  Skipping all four steps finishes first run.
+  sync. The phone's Finish sends no hours and no week start (`FinishArgs` `None`): Rust decides inside the write, so
+  the stored value stays when somebody chose one (here or on the paired device), else 8 goes in as a seed, so a PC's
+  chosen hours still win when they arrive later. The page never sends a value from a view that may be older than the
+  sync, so a default can't be saved as a choice over hours that came in meanwhile. The queue starts empty. Skipping all
+  four steps finishes first run.
+- **Undo of Finish leaves another device's hours alone.** Undo puts the hours and week start back to the run's
+  baseline (`FirstRunDraft`, taken on the first screen), except a column a paired device chose
+  (`set_events::pref_chosen_elsewhere`: a set with a wall time above 0 from another device, not reverted). For that
+  column the undo entry's "before" is the value at Finish, so Undo writes nothing there and the other device's choice
+  keeps its event. This was picked over refreshing the baseline when a pairing settles: it is decided from the log in
+  the same write as Finish, so it does not depend on which sync path (pairing pass, LAN, folder) brought the values or
+  when; a refresh hook would have to run from all of them and would still miss values that land between that refresh
+  and Finish. Values that land after Finish are already safe: `revert_prefs` blocks a row that no longer holds what
+  Finish wrote.
 - **Paired.** `FirstRunView.paired` comes from `sync_peers::roster`, plus devices paired a moment ago that have sent
-  nothing yet (`sync_peers::waiting_peers`, the name noted at pairing). `pick_peer` names a PC or Deck before another
-  phone, then the one heard from last; phone-to-phone pairing still works. The phase is paired (nothing yet), syncing
+  nothing yet (`sync_peers::waiting_peers`, with the name and the kind the device gave during pairing, kept as
+  `peer_kind:<id>`; one paired before the kind was kept reads as a PC). `pick_peer` names a device heard from before
+  one never heard from, so a PC paired a moment ago does not push aside a phone that already synced; then a PC or Deck
+  before another phone, then the one heard from last; phone-to-phone pairing still works. The phase is paired (nothing yet), syncing
   (a pass runs and games are in) or done. Device sync reports no game total, so the syncing state shows the games so
   far without "/ total" and an indeterminate bar.
 - **Stores by sync.** Credentials never sync, so a store counts as "Synced from" a device when it is not connected here
@@ -4191,6 +4204,10 @@ what the steps show, not which there are. Desktop and the Deck keep Hello, Profi
 - **Profile.** `name_from` / `avatar_from` name the device whose set holds the profile row (`set_events::profile_writer`).
   The step's seed and mark rules are the desktop Profile's, unchanged; on the phone it is the last step, so its
   primary reads Finish and Skip finishes too.
+- **Pairing UI.** Pairing on step 1 no longer ends setup: the sheet's Done reloads the view and step 1 shows the paired
+  state. "Scan its code instead" on the inline code waits for the shown code's cancel before the sheet opens its own
+  session; the two commands run on separate threads, so a cancel that lands late would close the new session. On the
+  phone the first step is Sync, so it offers no Back.
 
 ## First run: Rust glue and API seam (`src-tauri/src/onboarding.rs`, `first_run_state.rs`, Phase 13c step 2)
 
@@ -4201,7 +4218,7 @@ answers. The old onboarding commands are gone; `replay_setup` is first run's.
   `get_first_run_copy()` (Hello, Steam, Name, dots, landing toast), `get_first_run_view()`
   (builds `FirstRunInput` from `World` and calls `first_run::build`),
   `get_first_run_step()`, `set_first_run_step(step, hours_per_week?, week_start?)`,
-  `save_first_run_profile(name, handle)`, `finish_first_run(picks, start_first, hours_per_week, week_start)`,
+  `save_first_run_profile(name, handle)`, `finish_first_run(picks, start_first, hours_per_week?, week_start?)`,
   `skip_first_run()`, `replay_setup()`. The shell reads `ShellPrefs.first_run_due` next to
   `onboarding_done`. Alternates for Swap are in the view, so there is no swap command.
 - **Input** (`build_input`): one `CardIn` per merged identity (`World.groups`), skipping groups with a

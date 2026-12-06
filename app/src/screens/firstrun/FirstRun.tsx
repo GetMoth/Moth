@@ -86,7 +86,7 @@ export function FirstRun({ onDone }: FirstRunProps) {
   );
   const { copy, step, view } = f;
   const lampState = useMemo<LampState>(() => ({ lamp: f.lamp, busy: f.importing, retry: f.retryImport }), [f.lamp, f.importing, f.retryImport]);
-  const first = step === "hello";
+  const first = step === f.steps[0];
   const missing = !!view && ((step === "lighting" && !view.lighting) || (step === "reveal" && !view.reveal) || (step === "first_three" && !view.first_three) || (step === "starts_tonight" && !view.no_stores));
   const last = step ? neighbour(f.steps, step, 1) === null : false;
 

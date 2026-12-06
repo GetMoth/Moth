@@ -54,6 +54,11 @@ function Waiting({ copy, onHandOver, onScan, onAlone }: { copy: FirstRunCopy; on
   }, [api, take]);
 
   const fresh = () => api.pairingOpen("show").then(take, (e: unknown) => setError(messageOf(e)));
+  /** The shown code is cancelled before the sheet opens its own session, so the cancel never lands on the new one. */
+  const scanInstead = () => {
+    handed.current = true;
+    void api.pairingAct("cancel").then(onScan, onScan);
+  };
 
   return (
     <PhoneScreen
@@ -88,7 +93,7 @@ function Waiting({ copy, onHandOver, onScan, onAlone }: { copy: FirstRunCopy; on
       }
       actions={
         <>
-          <Button variant="secondary" icon="camera" onClick={onScan}>
+          <Button variant="secondary" icon="camera" onClick={scanInstead}>
             {c.scan_instead}
           </Button>
           <Button variant="ghost" className="fr-quiet" onClick={onAlone}>

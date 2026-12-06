@@ -133,10 +133,10 @@ export function firstRunFixture(play: (appid: string) => Promise<PlayResult>): F
     steamConnectProfile: () => Promise.reject(new Error(STEAM_KEY_INTRO)),
     finishFirstRun: async (picks, startFirst, hoursPerWeek, week) => {
       if (picks.length > 3 || new Set(picks).size !== picks.length) throw new Error("first run starts with at most 3 different games");
-      if (!Number.isInteger(hoursPerWeek) || hoursPerWeek < 2 || hoursPerWeek > 40) throw new Error(`${hoursPerWeek} hours a week is outside 2..=40`);
+      if (hoursPerWeek !== null && (!Number.isInteger(hoursPerWeek) || hoursPerWeek < 2 || hoursPerWeek > 40)) throw new Error(`${hoursPerWeek} hours a week is outside 2..=40`);
       if (startFirst && picks.length === 0) throw new Error("there is no game to start");
-      weekStart = week;
-      hours = hoursPerWeek;
+      if (week !== null) weekStart = week;
+      if (hoursPerWeek !== null) hours = hoursPerWeek;
       resume = { ...resume, step: 6, hours_set: true, finished: true };
       const token = `firstrun-${++n}`;
       tokens.add(token);

@@ -621,6 +621,18 @@ pub fn profile_writer(conn: &Connection, field: &str) -> Result<Option<String>> 
     Ok(crate::session_events::latest_event_of(conn, &key)?.map(|id| moth_core::events::sessions::owner_of(id.device.as_str()).to_string()).filter(|d| !own.contains(d)))
 }
 
+/// Whether a paired device chose this prefs column (`hours_per_week`, `week_start`): a set of its key, or of the old one-array
+/// row, with a wall time above 0 that another device wrote and nothing reverted.
+pub fn pref_chosen_elsewhere(conn: &Connection, column: &str) -> Result<bool> {
+    let own = crate::sync_peers::own_ids(conn)?;
+    let mut stmt = conn.prepare(
+        "SELECT DISTINCT e.device FROM event_log e WHERE e.kind = 'set' AND e.target IN (?1, ?2) AND e.wall_ms > 0
+         AND NOT EXISTS (SELECT 1 FROM event_log c WHERE c.target = e.device || ':' || e.seq AND c.kind IN ('reverted', 'restored'))",
+    )?;
+    let devices = stmt.query_map(rusqlite::params![scalar_key(column), legacy_prefs_key()], |r| r.get::<_, String>(0))?.collect::<rusqlite::Result<Vec<_>>>()?;
+    Ok(devices.iter().any(|d| !own.contains(moth_core::events::sessions::owner_of(d))))
+}
+
 /// Whether a value somebody chose (wall time above 0) holds this key: a row another device sent, or one the person edited.
 pub(crate) fn chosen_value_holds(conn: &Connection, key: &str) -> Result<bool> {
     let wall: Option<i64> = conn.query_row("SELECT wall_ms FROM set_latest WHERE key = ?1", [key], |r| r.get(0)).optional()?;

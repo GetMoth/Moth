@@ -176,6 +176,7 @@ fn settle(conn: &rusqlite::Connection, peer: &Peer, ip: IpAddr) -> Result<String
         let mut taken: Vec<String> = roster.peers.iter().filter(|p| p.id != own_entry).map(|p| p.name.clone()).collect();
         taken.push(roster.this_name);
         let name = crate::sync_peers::note_paired(conn, &peer.device, &numbered(&peer.name, &taken))?;
+        crate::sync_peers::note_paired_kind(conn, &peer.device, peer.kind)?;
         let address = SocketAddr::new(ip, crate::lan_sync::PORT).to_string();
         let mut list = crate::lan_sync::peers(conn)?;
         if !list.contains(&address) {

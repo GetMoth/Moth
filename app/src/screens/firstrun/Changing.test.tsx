@@ -9,6 +9,9 @@ import { DEFAULT_PREFS } from "../../shell/prefs";
 import { renderApp, type Overrides } from "../../testApp";
 import { FIRST_RUN_SCENES } from "../../api/fixtureFirstRun";
 import { neighbour, resumeStep } from "./steps";
+import type { FirstRunCopy } from "../../bindings/FirstRunCopy";
+import type { FirstRunStep } from "../../bindings/FirstRunStep";
+import shared from "../../api/fixtures/first_run/shared.json";
 
 vi.mock("../rewind/share/browser", () => {
   const ctx = new Proxy({} as Record<string, unknown>, {
@@ -82,6 +85,13 @@ describe("steps by ordinal", () => {
     expect(neighbour(steps, "reveal", -1)).toBe("lighting");
     expect(neighbour(steps, "stores", 1)).toBe("sources");
     expect(resumeStep(7, steps)).toBe("lighting");
+  });
+
+  it("a phone resumes an older saved step through Rust's phone_resume table, never further back", () => {
+    const phoneSteps: FirstRunStep[] = ["sync", "phone_games", "stores", "profile"];
+    const table = (shared as unknown as FirstRunCopy).phone_resume;
+    const at = (n: number) => resumeStep(n, phoneSteps, table);
+    expect([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(at)).toEqual(["sync", "stores", "stores", "profile", "profile", "profile", "profile", "profile", "profile", "sync", "phone_games"]);
   });
 });
 
