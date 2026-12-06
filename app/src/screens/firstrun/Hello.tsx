@@ -7,39 +7,12 @@ import { Dots } from "./parts";
 import { useFocusOnEnter } from "./useLocalProfile";
 import { t } from "../../i18n/t";
 
-export type HelloProps = { copy: FirstRunCopy; onNext: () => void; phone?: boolean; onPair?: () => void };
+export type HelloProps = { copy: FirstRunCopy; onNext: () => void };
 
 /** Frame 1a: the headline, the one local-first line, and the Moth mark built by moths as the single moth effect. */
-export function Hello({ copy, onNext, phone, onPair }: HelloProps) {
+export function Hello({ copy, onNext }: HelloProps) {
   const { hello } = copy;
   const primary = useFocusOnEnter<HTMLButtonElement>();
-  if (phone && onPair) {
-    return (
-      <>
-        <Dust n={46} />
-        <div className="fr-col">
-          <Dots copy={copy} step="hello" />
-          <div className="fr-text">
-            <span className="fr-wordmark">
-              <LogoMark size={30} />
-              moth
-            </span>
-            <h1 className="fr-h1">{hello.pair_title}</h1>
-            <p className="fr-body fr-body-lg">{hello.pair_body}</p>
-          </div>
-          <div className="fr-actions fr-actions-start">
-            <Button ref={primary} variant="primary" className="fr-primary" onClick={onPair}>
-              <Icon name="camera" />
-              {hello.pair_primary}
-            </Button>
-            <Button variant="ghost" className="fr-quiet" onClick={onNext}>
-              {hello.pair_secondary}
-            </Button>
-          </div>
-        </div>
-      </>
-    );
-  }
   return (
     <>
       <Dust n={46} />

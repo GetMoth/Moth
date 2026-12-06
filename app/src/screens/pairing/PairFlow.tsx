@@ -58,15 +58,24 @@ function PairPrompts({ screen, onNewCode }: { screen: PromptScreen; onNewCode?: 
   return null;
 }
 
+export type PairFlowProps = {
+  /** `resume` picks up a pairing session already open (the phone's first run shows its code inline, then hands over here). */
+  start?: "choose" | "show" | "resume";
+  /** Opens the joining side straight on the camera or the typed code (the phone's first run, step 1). */
+  join?: "camera" | "typed";
+  onClose: () => void;
+  onPaired?: () => void;
+};
+
 /** The pairing flow of v22 request 03: one dialog on the desktop, full screen on a phone, the keypad on the Deck and a big code on a TV. */
-export function PairFlow({ start = "choose", onClose, onPaired }: { start?: "choose" | "show"; onClose: () => void; onPaired?: () => void }) {
+export function PairFlow({ start = "choose", join: opensOn, onClose, onPaired }: PairFlowProps) {
   const api = useApi();
   const { tv, deck } = useDisplay();
   const shellLayout = useLayout();
   const narrow = useWindowNarrow();
   const phone = usePhone({ mobile: shellLayout.mobile || narrow });
   const [view, setView] = useState<PairingView | null>(null);
-  const [local, setLocal] = useState<Local>(() => startScreen(api.platform));
+  const [local, setLocal] = useState<Local>(() => (opensOn === "typed" ? "typed" : startScreen(api.platform)));
   const [typed, setTyped] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [offWifi, setOffWifi] = useState(false);
@@ -105,7 +114,7 @@ export function PairFlow({ start = "choose", onClose, onPaired }: { start?: "cho
 
   useEffect(() => {
     let live = true;
-    api.pairingOpen(start).then((v) => live && take(v), (e: unknown) => live && (setError(messageOf(e)), undefined));
+    (start === "resume" ? api.pairingStatus() : api.pairingOpen(start)).then((v) => live && take(v), (e: unknown) => live && (setError(messageOf(e)), undefined));
     return () => {
       live = false;
     };
@@ -202,6 +211,14 @@ export function PairFlow({ start = "choose", onClose, onPaired }: { start?: "cho
     if (phone) scan();
     else setLocal("typed");
   };
+
+  const scanned = useRef(false);
+  const ready = view !== null;
+  useEffect(() => {
+    if (opensOn !== "camera" || !ready || scanned.current) return;
+    scanned.current = true;
+    scan();
+  }, [opensOn, ready, scan]);
 
   if (!view) {
     return (

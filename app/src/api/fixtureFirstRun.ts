@@ -12,7 +12,7 @@ import type { MothApi } from "./MothApi";
  * (fixtures/first_run/*.json, written by moth-core's `fixture_first_run` test), so no label or rule
  * lives here. `?firstrun=usual|huge|tiny|no_hours|no_stores|store_failed|estimates_loading` makes
  * first run due on that scene (`wall_reading|wall_covers|wall_done`: a 60-game library's import bar on Lighting), and `?firstrun=sources_idle|waiting|connected|importing|failed|locked|private|other_*` opens
- * the Stores or Sources screen on one of the v22 frames (`&firstrunstep=N` opens it at stored ordinal N, 8 for Profile; `&land=MS` on `store_failed`
+ * the Stores or Sources screen on one of the v22 frames (`&firstrunstep=N` opens it at stored ordinal N, 8 for Profile, 9 for the phone's Sync, 10 for its phone games; `phone_paired|phone_syncing|phone_synced` are a phone paired with Mira's PC; `&land=MS` on `store_failed`
  * lets the failed store land after MS milliseconds, sending a sync-progress event, so the numbers can be watched updating in
  * place); without the parameter it is never due. Mutations only move the resume step and flip flags; a Steam key saved in
  * the key dialog (`steamConnected`) shows `sources_connected`. Only imported behind `import.meta.env.DEV`.
@@ -45,6 +45,9 @@ export const FIRST_RUN_SCENES = [
   "sources_other_folder",
   "sources_other_folder_chosen",
   "sources_other_nearby",
+  "phone_paired",
+  "phone_syncing",
+  "phone_synced",
 ] as const;
 type Scene = (typeof FIRST_RUN_SCENES)[number];
 
@@ -66,7 +69,7 @@ type Api = Pick<
   "getFirstRunCopy" | "getFirstRunView" | "getFirstRunStep" | "getFirstRunEvenings" | "setFirstRunStep" | "steamLoginStart" | "steamLoginCancel" | "steamConnectProfile" | "steamQrStart" | "steamQrPoll" | "steamQrCancel" | "finishFirstRun" | "skipFirstRun"
 >;
 
-const sceneStep = (scene: Scene | null): number => (scene?.startsWith("sources_other_") ? 2 : scene?.startsWith("sources_") ? 1 : 0);
+const sceneStep = (scene: Scene | null): number => (scene?.startsWith("phone_") ? 9 : scene?.startsWith("sources_other_") ? 2 : scene?.startsWith("sources_") ? 1 : 0);
 
 const LANDED_SCENE: Scene = "usual";
 
@@ -96,10 +99,7 @@ export function firstRunFixture(play: (appid: string) => Promise<PlayResult>): F
   let n = 0;
 
   const api: Api = {
-    getFirstRunCopy: () => {
-      const { hello, profile, device_languages, dots, landing_toast } = load<FirstRunCopy>("shared");
-      return Promise.resolve({ hello, profile, device_languages, dots, landing_toast });
-    },
+    getFirstRunCopy: () => Promise.resolve(load<FirstRunCopy>("shared")),
     getFirstRunView: () => {
       const name = landed ? LANDED_SCENE : signedIn ? "sources_connected" : (scene ?? "usual");
       const view = name.startsWith("sources_") ? { ...load<FirstRunView>(LANDED_SCENE), ...load<Pick<FirstRunView, "stores" | "sources">>(name) } : load<FirstRunView>(name);
@@ -114,7 +114,7 @@ export function firstRunFixture(play: (appid: string) => Promise<PlayResult>): F
     },
     getFirstRunStep: () => Promise.resolve({ ...resume }),
     setFirstRunStep: (step, options) => {
-      if (!Number.isInteger(step) || step < 0 || step > 8) return Promise.reject(new Error(`step ${step} is outside 0..=8`));
+      if (!Number.isInteger(step) || step < 0 || step > 10) return Promise.reject(new Error(`step ${step} is outside 0..=10`));
       const h = options?.hoursPerWeek;
       if (h !== undefined && (!Number.isInteger(h) || h < 2 || h > 40)) return Promise.reject(new Error(`${h} hours a week is outside 2..=40`));
       if (options?.weekStart) weekStart = options.weekStart;

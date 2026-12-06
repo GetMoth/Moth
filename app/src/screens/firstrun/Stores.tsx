@@ -15,6 +15,7 @@ import { usePhonePlatform } from "../../shell/usePhonePlatform";
 import { messageOf } from "../../shell/useUndoable";
 import { t } from "../../i18n/t";
 import { Dots } from "./parts";
+import { PhoneScreen } from "./phoneParts";
 import { PricesKey } from "../settings/PricesKey";
 import { SteamDialog } from "../settings/SteamDialog";
 import { SteamQr } from "../settings/SteamQr";
@@ -33,6 +34,8 @@ export type StoresProps = {
   onNext: () => void;
   onConnected: (store: string) => void;
   onChanged: () => void;
+  /** The phone's step 3: compact rows, the pair tile moved to step 1, and once paired the stores that came over by sync. */
+  phone?: boolean;
 };
 
 type SteamMode = "idle" | "qr" | "window" | "profile" | "key";
@@ -149,7 +152,7 @@ function Meter({ total, text, label, tiles }: { total: number; text: string; lab
  * Steam window (`steam_fallback.window`), each with "Use a key instead". Continue is always lit and never waits for an
  * import; Skip for now goes on the same way.
  */
-export function Stores({ copy, view, hidden, onHide, onBack, onNext, onConnected, onChanged }: StoresProps) {
+export function Stores({ copy, view, hidden, onHide, onBack, onNext, onConnected, onChanged, phone: phoneRun }: StoresProps) {
   const api = useApi();
   const toast = useToast();
   const sync = useSync();
@@ -243,66 +246,64 @@ export function Stores({ copy, view, hidden, onHide, onBack, onNext, onConnected
 
   const connect = (tile: FirstRunSourceTile) => (tile.id === "steam" ? setMode(steamFirst) : flows.connect(tile));
   const first = allTiles.find((tile) => tile.state === "not_connected")?.id;
-  const tileFor = (tile: FirstRunSourceTile) => {
-    const waiting =
-      tile.id === "steam" && mode === "window"
-        ? { id: "steam", text: f.waiting, cancel: f.cancel }
-        : flows.waiting?.id === tile.id
-          ? { id: tile.id, text: flows.waiting.login_window?.waiting ?? "", cancel: f.cancel }
-          : tile.state === "connecting"
-            ? { id: tile.id, text: tile.status, cancel: f.cancel }
-            : null;
-    return (
-      <Tile key={tile.id} tile={tile}>
-        {tile.id === "steam" && f.warning && !isLive(tile) && <span className="fr-store-unofficial">{f.warning}</span>}
-        {!(tile.id === "steam" && mode === "qr") && (
-          <SourceStateBlock
-            tile={tile}
-            online={online}
-            controller={controller}
-            busy={flows.busy === tile.id}
-            waiting={waiting}
-            blocked={flows.blocked.has(tile.id)}
-            pairLabel={s.pair_button}
-            first={tile.id === first}
-            onConnect={() => connect(tile)}
-            onDisconnect={() => flows.disconnect(tile)}
-            onPair={() => setPairing(true)}
-            onLine={(kind) => (tile.id === "steam" && kind !== "cancel" ? setMode(steamFirst) : onLineAction(tile, kind, flows))}
-            onWaitingCancel={() => (tile.id === "steam" ? setMode("idle") : flows.cancelWaiting())}
-            onTurnOff={(off) => flows.turnOff(tile, off)}
-          />
-        )}
-        {tile.id === "steam" && mode === "qr" && (
-          <SteamQr
-            onDone={(message) => finished(true, message)}
-            onCancel={() => setMode("idle")}
-            onError={(message) => {
-              setMode("idle");
-              toast(message);
-            }}
-            others={{ window: f.window ? () => setMode("window") : undefined, key: () => setMode("key") }}
-          />
-        )}
-        {tile.id === "steam" && mode === "window" && (
-          <button type="button" className="st-link" onClick={() => setMode("key")}>
-            {f.use_key}
-          </button>
-        )}
-      </Tile>
-    );
-  };
+  const waitingOf = (tile: FirstRunSourceTile) =>
+    tile.id === "steam" && mode === "window"
+      ? { id: "steam", text: f.waiting, cancel: f.cancel }
+      : flows.waiting?.id === tile.id
+        ? { id: tile.id, text: flows.waiting.login_window?.waiting ?? "", cancel: f.cancel }
+        : tile.state === "connecting"
+          ? { id: tile.id, text: tile.status, cancel: f.cancel }
+          : null;
+  /** Only a Connect button: nothing waits, fails or runs for this tile. */
+  const plain = (tile: FirstRunSourceTile) => tile.state === "not_connected" && !waitingOf(tile) && !flows.blocked.has(tile.id) && !(tile.id === "steam" && mode !== "idle");
+  const steamWarning = (tile: FirstRunSourceTile) => tile.id === "steam" && f.warning && !isLive(tile) && <span className="fr-store-unofficial">{f.warning}</span>;
+  const blockFor = (tile: FirstRunSourceTile, warning = true) => (
+    <>
+      {warning && steamWarning(tile)}
+      {!(tile.id === "steam" && mode === "qr") && (
+        <SourceStateBlock
+          tile={tile}
+          online={online}
+          controller={controller}
+          busy={flows.busy === tile.id}
+          waiting={waitingOf(tile)}
+          blocked={flows.blocked.has(tile.id)}
+          pairLabel={s.pair_button}
+          first={tile.id === first}
+          onConnect={() => connect(tile)}
+          onDisconnect={() => flows.disconnect(tile)}
+          onPair={() => setPairing(true)}
+          onLine={(kind) => (tile.id === "steam" && kind !== "cancel" ? setMode(steamFirst) : onLineAction(tile, kind, flows))}
+          onWaitingCancel={() => (tile.id === "steam" ? setMode("idle") : flows.cancelWaiting())}
+          onTurnOff={(off) => flows.turnOff(tile, off)}
+        />
+      )}
+      {tile.id === "steam" && mode === "qr" && (
+        <SteamQr
+          onDone={(message) => finished(true, message)}
+          onCancel={() => setMode("idle")}
+          onError={(message) => {
+            setMode("idle");
+            toast(message);
+          }}
+          others={{ window: f.window ? () => setMode("window") : undefined, key: () => setMode("key") }}
+        />
+      )}
+      {tile.id === "steam" && mode === "window" && (
+        <button type="button" className="st-link" onClick={() => setMode("key")}>
+          {f.use_key}
+        </button>
+      )}
+    </>
+  );
+  const tileFor = (tile: FirstRunSourceTile) => (
+    <Tile key={tile.id} tile={tile}>
+      {blockFor(tile)}
+    </Tile>
+  );
 
-  return (
-    <div ref={rootRef} className="fr-col fr-col-stores">
-      <div className="fr-where-head">
-        <div className="fr-text fr-rise">
-          <Dots copy={copy} step="stores" />
-          <h2 className="fr-h2">{s.title}</h2>
-          <p className="fr-body">{s.sub}</p>
-        </div>
-        <Meter total={s.total} text={s.total_text} label={s.total_label} tiles={allTiles} />
-      </div>
+  const suggestions = (
+    <>
       {!online && (
         <p className="fr-note fr-offline-note" role="status">
           <Icon name="wifi-slash" />
@@ -344,27 +345,170 @@ export function Stores({ copy, view, hidden, onHide, onBack, onNext, onConnected
           </span>
         </section>
       ))}
+    </>
+  );
+  const privateBlock = steam?.private_games && (
+    <div className="fr-private" role="status" data-testid="steam-private">
+      <Icon name="eye-slash" size={22} />
+      <span className="fr-private-text">
+        <strong>{s.steam_private.heading}</strong>
+        <span>{s.steam_private.body}</span>
+      </span>
+      <Button variant="secondary" size="sm" onClick={() => void api.openLink(s.steam_private.settings_url).catch((e: unknown) => toast(messageOf(e)))}>
+        {s.steam_private.open_settings}
+      </Button>
+      <Button variant="ghost" size="sm" disabled={sync.scope !== null} onClick={retrySteam}>
+        {s.steam_private.try_again}
+      </Button>
+    </div>
+  );
+  const steamDialog = (mode === "key" || mode === "profile") && <SteamDialog profileFirst={mode === "profile"} note={f.warning} onClose={() => setMode("idle")} onSaved={() => finished(true, null)} />;
+
+  if (phoneRun) {
+    const c = copy.phone;
+    const paired = view.paired;
+    const consoles = new Set(deviceTiles.map((tile) => tile.id));
+    /** One compact row: a Connect button on the right while that is all it needs, else the whole state block under the name. */
+    const row = (tile: FirstRunSourceTile, opts: { line?: string; synced?: boolean; offer: boolean; sub?: ReactNode }) => {
+      const compact = plain(tile);
+      return (
+        <li key={tile.id} className="pf-store" data-store={tile.id} data-state={opts.synced ? "synced" : tile.state} style={{ "--brand": brandColor(tile.id) } as CSSProperties}>
+          <span className="fr-tile-logo">
+            <BrandLogo id={tile.id} size={20} color="currentColor" />
+          </span>
+          <span className="pf-store-text">
+            <span className="pf-store-name">
+              {tile.name}
+              {tile.experimental && <span className="m-unofficial">{t("Experimental")}</span>}
+            </span>
+            <span className="pf-store-reads">{opts.line ?? tile.reads}</span>
+          </span>
+          {opts.synced ? (
+            <span className="pf-synced" aria-hidden="true">
+              <Icon name="check-circle" fill />
+            </span>
+          ) : compact && opts.offer ? (
+            <span className="pf-store-action">{blockFor(tile, false)}</span>
+          ) : (
+            <span />
+          )}
+          {compact && opts.offer && steamWarning(tile)}
+          {!compact && <div className="pf-store-state">{blockFor(tile)}</div>}
+          {compact && opts.sub}
+        </li>
+      );
+    };
+    const prices = (
+      <div className="pf-prices-row">
+        <PricesRow copy={s.prices} />
+      </div>
+    );
+    const experimentalOffered = allTiles.some((tile) => tile.experimental && !isLive(tile) && !tile.synced_from && (!paired || consoles.has(tile.id)));
+    const foot = experimentalOffered && <p className="pf-foot">{c.experimental_note}</p>;
+    let groups: ReactNode;
+    if (paired) {
+      const synced = allTiles.filter((tile) => tile.synced_from || isLive(tile));
+      const missing = allTiles.filter((tile) => !synced.includes(tile));
+      groups = (
+        <>
+          {synced.length > 0 && (
+            <section className="pf-group" aria-label={paired.synced_label}>
+              <p className="fr-group-label">{paired.synced_label}</p>
+              <ul className="pf-stores">
+                {synced.map((tile) =>
+                  isLive(tile)
+                    ? row(tile, { line: tile.status, offer: false })
+                    : row(tile, {
+                        line: tile.synced_line ?? undefined,
+                        synced: true,
+                        offer: false,
+                        sub: consoles.has(tile.id) && (
+                          <span className="pf-store-also">
+                            {paired.console_also}
+                            <Button variant="ghost" size="sm" disabled={!online || flows.busy === tile.id} onClick={() => connect(tile)}>
+                              {paired.sign_in_here}
+                            </Button>
+                          </span>
+                        ),
+                      }),
+                )}
+              </ul>
+            </section>
+          )}
+          {privateBlock}
+          <section className="pf-group" aria-label={paired.missing_label}>
+            <p className="fr-group-label">{paired.missing_label}</p>
+            <ul className="pf-stores">{missing.map((tile) => (consoles.has(tile.id) ? row(tile, { offer: true }) : row(tile, { line: paired.connect_there, offer: false })))}</ul>
+            {prices}
+          </section>
+          {foot}
+        </>
+      );
+    } else {
+      groups = (
+        <>
+          <section className="pf-group" aria-label={c.stores_label}>
+            <p className="fr-group-label">{c.stores_label}</p>
+            <ul className="pf-stores">{storeTiles.map((tile) => row(tile, { offer: true }))}</ul>
+          </section>
+          {privateBlock}
+          <section className="pf-group" aria-label={c.consoles_label}>
+            <p className="fr-group-label">{c.consoles_label}</p>
+            <ul className="pf-stores">{deviceTiles.map((tile) => row(tile, { offer: true }))}</ul>
+          </section>
+          {foot}
+          <section className="pf-group" aria-label={c.optional_label}>
+            <p className="fr-group-label">{c.optional_label}</p>
+            {prices}
+          </section>
+        </>
+      );
+    }
+    return (
+      <div ref={rootRef} className="pf-stores-root">
+        <PhoneScreen
+          dots={<Dots copy={copy} step="stores" phone />}
+          title={paired ? paired.stores_title : c.stores_title}
+          body={paired ? paired.stores_body : c.stores_body}
+          middle={
+            <>
+              {suggestions}
+              {groups}
+              {flows.dialogs}
+              {steamDialog}
+            </>
+          }
+          primary={{ label: c.continue_label, onClick: onNext }}
+          actions={
+            <Button variant="ghost" className="fr-quiet" onClick={onNext}>
+              {c.skip}
+            </Button>
+          }
+          back={{ label: c.back, onClick: onBack }}
+        />
+        {pairing && <PairFlow onClose={() => setPairing(false)} />}
+      </div>
+    );
+  }
+
+  return (
+    <div ref={rootRef} className="fr-col fr-col-stores">
+      <div className="fr-where-head">
+        <div className="fr-text fr-rise">
+          <Dots copy={copy} step="stores" />
+          <h2 className="fr-h2">{s.title}</h2>
+          <p className="fr-body">{s.sub}</p>
+        </div>
+        <Meter total={s.total} text={s.total_text} label={s.total_label} tiles={allTiles} />
+      </div>
+      {suggestions}
       <section className="fr-group" aria-label={s.stores_label}>
         <p className="fr-group-label">{s.stores_label}</p>
         <ul className="fr-stores" aria-label={s.title}>
           {storeTiles.map(tileFor)}
         </ul>
       </section>
-      {steam?.private_games && (
-        <div className="fr-private" role="status" data-testid="steam-private">
-          <Icon name="eye-slash" size={22} />
-          <span className="fr-private-text">
-            <strong>{s.steam_private.heading}</strong>
-            <span>{s.steam_private.body}</span>
-          </span>
-          <Button variant="secondary" size="sm" onClick={() => void api.openLink(s.steam_private.settings_url).catch((e: unknown) => toast(messageOf(e)))}>
-            {s.steam_private.open_settings}
-          </Button>
-          <Button variant="ghost" size="sm" disabled={sync.scope !== null} onClick={retrySteam}>
-            {s.steam_private.try_again}
-          </Button>
-        </div>
-      )}
+      {privateBlock}
       <section className="fr-group" aria-label={s.devices_label}>
         <p className="fr-group-label">{s.devices_label}</p>
         <ul className="fr-stores" aria-label={s.devices_label}>
@@ -377,7 +521,7 @@ export function Stores({ copy, view, hidden, onHide, onBack, onNext, onConnected
         <PricesRow copy={s.prices} />
       </section>
       {flows.dialogs}
-      {(mode === "key" || mode === "profile") && <SteamDialog profileFirst={mode === "profile"} note={f.warning} onClose={() => setMode("idle")} onSaved={() => finished(true, null)} />}
+      {steamDialog}
       <div className="fr-actions fr-actions-stores">
         <Button variant="ghost" className="fr-quiet fr-back" onClick={onBack}>
           {s.back_label}

@@ -3,10 +3,11 @@ import type { FirstRunStep } from "../../bindings/FirstRunStep";
 import { Lamp } from "./Lamp";
 import { useLamp } from "./lampContext";
 
-const OWN_PROGRESS: readonly FirstRunStep[] = ["hello", "profile", "stores", "sources", "lighting", "reveal"];
+const OWN_PROGRESS: readonly FirstRunStep[] = ["hello", "profile", "stores", "sources", "lighting", "reveal", "sync", "phone_games"];
 
-export function Dots({ copy, step }: { copy: FirstRunCopy; step: FirstRunStep }) {
-  const row = copy.dots.find((d) => d.step === step);
+/** The dot row; `phone` takes the phone's four-dot row. */
+export function Dots({ copy, step, phone }: { copy: FirstRunCopy; step: FirstRunStep; phone?: boolean }) {
+  const row = (phone ? copy.phone_dots : copy.dots).find((d) => d.step === step);
   const { lamp, busy, retry } = useLamp();
   return (
     <div className="fr-top">
