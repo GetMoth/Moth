@@ -6,6 +6,7 @@
 pub mod copy;
 pub mod epic;
 pub mod folders;
+pub mod galaxy;
 pub mod heroic;
 pub mod itch;
 pub mod launchers;

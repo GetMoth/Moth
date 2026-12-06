@@ -216,8 +216,8 @@ pub async fn first_run_steam_choose_folder(app: AppHandle) -> IpcResult<SteamLib
 pub fn first_run_steam_accept(app: AppHandle, wiping: State<crate::wiping::Wiping>) -> IpcResult<SteamLibraryRead> {
     wiping.check()?;
     let read = current(&app);
-    let picked = app.state::<FirstRunSteam>().0.lock().map(|g| g.is_some()).unwrap_or(false);
-    let (Some(id), true) = (read.chosen.clone(), read.state == SteamLibraryState::Found || (read.state == SteamLibraryState::SeveralAccounts && picked)) else {
+    let picked = app.state::<FirstRunSteam>().0.lock().ok().and_then(|g| g.clone());
+    let (Some(id), true) = (read.chosen.clone(), read.state == SteamLibraryState::Found || (read.state == SteamLibraryState::SeveralAccounts && picked.as_deref() == read.chosen.as_deref())) else {
         return Err("Steam has no library on this computer to add.".to_string().into());
     };
     let state = app.state::<AppState>();

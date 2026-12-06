@@ -119,7 +119,7 @@ fn local_rows(local: &[moth_core::installed::steam_local::LocalGame], saved: Has
             (appid, OwnedGame { name: g.name.clone(), playtime_minutes: minutes, installed: None })
         })
         .collect();
-    if games.len() * 2 >= saved.len() {
+    if saved.len() < 4 || games.len() * 2 >= saved.len() {
         return games;
     }
     let mut kept = saved;
