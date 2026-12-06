@@ -28,6 +28,7 @@ Most words on screen come from Rust views. Some are written in the components: b
 - `i18n::day_range` writes a run of days in the order `day_label` uses for one day: "7–13 Sep", "7.–13. Sep", "szept. 7–13.", "9月7〜13日".
 - The setting a game link clashed on ("Both had {}") has sentence-form keys ("a program path", "a launch setup", "a game folder"), so a translation can give the article or case its frame needs ("einen Spielordner", "složku hry"). merge.rs keeps the bare label in the journal; `choice_words::clash_kind` maps it when the line is read.
 - `i18n::weekday_in_sentence` writes the full weekday in lower case in the languages that do so mid-sentence ("lundi", "lunes", "poniedziałek"); the catalogue keeps the capitalised name for labels. A toast that opens with the weekday (Turkish "Pazartesi için hatırlatma kapalı.") gets its capital back in `toasts::reminder_set`.
+- `day_label` and `day_range` write the month in its in-date form: the genitive "мая" in Russian, "maja" in Polish, "maja", "juna", "jula" in Serbian. The other short months in those languages are abbreviations that read the same in either case. The catalogue's "May" stays nominative, because it is also the full month name.
 
 - Two Rust keys are not translations of their English: "Your device is set to English." and "Use English" name the catalogue's own language ("Dein Gerät ist auf Deutsch eingestellt.", "Deutsch verwenden"). First run's Profile step shows them in the device's language when it differs from Moth's (`first_run::device_languages`).
 

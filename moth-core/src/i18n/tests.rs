@@ -294,3 +294,15 @@ fn since_and_the_weekday_phrase_carry_the_preposition_or_case() {
     assert_eq!(day_phrase_dow(Lang::English, d(3, 8), 2026), "Sun 8 Mar");
     assert!(joins_date(Lang::Latvian) && !joins_date(Lang::Polish));
 }
+
+#[test]
+fn a_date_writes_the_month_in_its_in_date_form() {
+    let all = |lang| (1..=12u32).map(|m| day_label(lang, chrono::NaiveDate::from_ymd_opt(2026, m, 5).unwrap(), 2026)).collect::<Vec<_>>();
+    assert_eq!(all(Lang::Russian), ["5 \u{44f}\u{43d}\u{432}", "5 \u{444}\u{435}\u{432}", "5 \u{43c}\u{430}\u{440}", "5 \u{430}\u{43f}\u{440}", "5 \u{43c}\u{430}\u{44f}", "5 \u{438}\u{44e}\u{43d}", "5 \u{438}\u{44e}\u{43b}", "5 \u{430}\u{432}\u{433}", "5 \u{441}\u{435}\u{43d}", "5 \u{43e}\u{43a}\u{442}", "5 \u{43d}\u{43e}\u{44f}", "5 \u{434}\u{435}\u{43a}"]);
+    assert_eq!(all(Lang::Polish), ["5 sty", "5 lut", "5 mar", "5 kwi", "5 maja", "5 cze", "5 lip", "5 sie", "5 wrz", "5 pa\u{17a}", "5 lis", "5 gru"]);
+    assert_eq!(all(Lang::Serbian), ["5. jan", "5. feb", "5. mar", "5. apr", "5. maja", "5. juna", "5. jula", "5. avg", "5. sep", "5. okt", "5. nov", "5. dec"]);
+    assert_eq!(all(Lang::Ukrainian), ["5 \u{441}\u{456}\u{447}", "5 \u{43b}\u{44e}\u{442}", "5 \u{431}\u{435}\u{440}", "5 \u{43a}\u{432}\u{456}", "5 \u{442}\u{440}\u{430}", "5 \u{447}\u{435}\u{440}", "5 \u{43b}\u{438}\u{43f}", "5 \u{441}\u{435}\u{440}", "5 \u{432}\u{435}\u{440}", "5 \u{436}\u{43e}\u{432}", "5 \u{43b}\u{438}\u{441}", "5 \u{433}\u{440}\u{443}\u{434}"]);
+    assert_eq!(all(Lang::German)[4], "5. Mai");
+    assert_eq!(day_range(Lang::Russian, chrono::NaiveDate::from_ymd_opt(2026, 5, 4).unwrap(), chrono::NaiveDate::from_ymd_opt(2026, 5, 10).unwrap()), "4\u{2013}10 \u{43c}\u{430}\u{44f}");
+    assert_eq!(day_phrase(Lang::Russian, chrono::NaiveDate::from_ymd_opt(2026, 5, 5).unwrap(), 2026, DatePrep::Around), "\u{43e}\u{43a}\u{43e}\u{43b}\u{43e} 5 \u{43c}\u{430}\u{44f}");
+}

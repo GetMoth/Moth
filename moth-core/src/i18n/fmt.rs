@@ -65,6 +65,18 @@ pub fn weekday_short(lang: Lang, date: NaiveDate) -> String {
     in_sentence(lang, tr(lang, WEEKDAYS[date.weekday().num_days_from_monday() as usize]))
 }
 
+/// The month as it reads after a day number, where that differs from `month_short`: the genitive ("5 мая", "5 maja").
+fn month_in_date(lang: Lang, date: NaiveDate) -> String {
+    let genitive = match (lang, date.month()) {
+        (Lang::Russian, 5) => Some("\u{43c}\u{430}\u{44f}"),
+        (Lang::Polish | Lang::Serbian, 5) => Some("maja"),
+        (Lang::Serbian, 6) => Some("juna"),
+        (Lang::Serbian, 7) => Some("jula"),
+        _ => None,
+    };
+    genitive.map_or_else(|| month_short(lang, date), str::to_string)
+}
+
 /// The full weekday name as it reads inside a sentence: lower case in the languages that write it so ("lundi", "lunes").
 pub fn weekday_in_sentence(lang: Lang, date: NaiveDate) -> String {
     let name = tr(lang, &date.format("%A").to_string());
@@ -84,7 +96,7 @@ fn cjk(lang: Lang) -> bool {
 }
 
 fn day_month(lang: Lang, date: NaiveDate) -> String {
-    let (d, m) = (date.day(), month_short(lang, date));
+    let (d, m) = (date.day(), month_in_date(lang, date));
     match lang {
         Lang::Japanese | Lang::Chinese => format!("{m}{d}\u{65e5}"),
         Lang::Korean => format!("{m} {d}\u{c77c}"),
@@ -102,7 +114,7 @@ pub fn day_range(lang: Lang, from: NaiveDate, to: NaiveDate) -> String {
     if (from.year(), from.month()) != (to.year(), to.month()) {
         return format!("{} \u{2013} {}", day_month(lang, from), day_month(lang, to));
     }
-    let (a, b, m) = (from.day(), to.day(), month_short(lang, from));
+    let (a, b, m) = (from.day(), to.day(), month_in_date(lang, from));
     match lang {
         Lang::Japanese => format!("{m}{a}\u{301c}{b}\u{65e5}"),
         Lang::Chinese => format!("{m}{a}\u{2013}{b}\u{65e5}"),
