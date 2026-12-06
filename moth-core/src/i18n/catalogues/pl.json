@@ -1750,7 +1750,7 @@
   "Starts in {}.": "Uruchamia się w {}.",
   "System": "System",
   "{} found in {}.": "Znaleziono {} w {}.",
-  "{} games start in {} now.": "Gry ({}) uruchamiają się teraz w {}.",
+  "{} games start in {} now.": "Gry na {} uruchamiają się teraz w {}.",
   "{} emulated game": "{} gra z emulatora",
   "{} emulated games": "{} gier z emulatora",
   "{} emulated games|other": "{} gry z emulatora",

@@ -1565,7 +1565,7 @@
   "Starts in {}.": "Itt indul: {}.",
   "System": "Rendszer",
   "{} found in {}.": "{} található itt: {}.",
-  "{} games start in {} now.": "{} játék mostantól itt indul: {}.",
+  "{} games start in {} now.": "{}-játékok mostantól itt indulnak: {}.",
   "{} emulated game": "{} emulált játék",
   "{} emulated games": "{} emulált játék",
   "{} emulated games|other": "{} emulált játék",
