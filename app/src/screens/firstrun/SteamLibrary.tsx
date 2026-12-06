@@ -1,8 +1,10 @@
 import "../../styles/firstrun-steam.css";
 import { useCallback, useEffect, useRef, useState, type ClipboardEvent, type ReactNode } from "react";
 import { useApi } from "../../api";
+import { MothError } from "../../api/errors";
 import type { FirstRunCopy } from "../../bindings/FirstRunCopy";
 import type { FirstRunSteamPrivate } from "../../bindings/FirstRunSteamPrivate";
+import type { SteamKeyState } from "../../bindings/SteamKeyState";
 import type { SteamLibraryRead } from "../../bindings/SteamLibraryRead";
 import { BrandLogo } from "../../components/BrandLogo";
 import { Button } from "../../components/Button";
@@ -50,7 +52,14 @@ function Figure({ n, text }: { n: number; text: string }) {
   );
 }
 
-const signedIn = (w: Words, days: number) => (days === 0 ? w.signed_in_today : tp(days, "Signed in {} day ago", "Signed in {} days ago"));
+/** "Signed in today", then days up to 13, weeks up to 59 days, months up to a year, then "last year" (README: Steam library step). */
+function signedIn(w: Words, days: number): string {
+  if (days <= 0) return w.signed_in_today;
+  if (days < 14) return tp(days, "Signed in {} day ago", "Signed in {} days ago");
+  if (days < 60) return tp(Math.round(days / 7), "Signed in {} week ago", "Signed in {} weeks ago");
+  if (days < 365) return tp(Math.floor(days / 30), "Signed in {} month ago", "Signed in {} months ago");
+  return w.signed_in_last_year;
+}
 
 function Initial({ name }: { name: string }) {
   return (
@@ -86,11 +95,14 @@ type KeyBoxProps = {
   /** The installed-only screen's stronger offer. */
   installed: boolean;
   privateCopy: FirstRunSteamPrivate | null;
+  /** A Steam refresh this step started is running, and the read after it has not landed. */
+  reading: boolean;
   onSaved: () => void;
+  onRetry: () => void;
 };
 
 /** The optional Steam key under the main action. With an account to pair it with, the key is typed in place; without one, the Steam key dialog asks for the SteamID too. */
-function KeyBox({ w, read, installed, privateCopy, onSaved }: KeyBoxProps) {
+function KeyBox({ w, read, installed, privateCopy, reading, onSaved, onRetry }: KeyBoxProps) {
   const api = useApi();
   const toast = useToast();
   const sync = useSync();
@@ -100,7 +112,7 @@ function KeyBox({ w, read, installed, privateCopy, onSaved }: KeyBoxProps) {
   const [dialog, setDialog] = useState(false);
   const field = useRef<HTMLDivElement>(null);
   const account = read?.chosen ?? null;
-  const keyState: string = read?.key.state ?? "none";
+  const keyState: SteamKeyState = read?.key.state ?? "none";
   const open = (url: string) => void api.openLink(url).catch((e: unknown) => toast(messageOf(e)));
 
   const test = (value: string) => {
@@ -115,7 +127,14 @@ function KeyBox({ w, read, installed, privateCopy, onSaved }: KeyBoxProps) {
           setMode("offer");
           onSaved();
         },
-        () => setMode("refused"),
+        (e: unknown) => {
+          if (e instanceof MothError && e.code === "invalid") {
+            setMode("refused");
+            return;
+          }
+          setMode("field");
+          toast(messageOf(e));
+        },
       )
       .finally(() => setBusy(false));
   };
@@ -202,10 +221,16 @@ function KeyBox({ w, read, installed, privateCopy, onSaved }: KeyBoxProps) {
           <Button variant="secondary" size="sm" icon="arrow-square-out" onClick={() => open(privateCopy.settings_url)}>
             {privateCopy.open_settings}
           </Button>
-          <Button variant="ghost" size="sm" icon="arrow-clockwise" disabled={sync.scope !== null} onClick={() => sync.start("steam")}>
+          <Button variant="ghost" size="sm" icon="arrow-clockwise" disabled={sync.scope !== null || reading} onClick={onRetry}>
             {privateCopy.try_again}
           </Button>
         </span>
+      </div>
+    );
+  } else if (reading) {
+    box = (
+      <div className="sl-key" data-state="reading" role="status" aria-busy="true">
+        {head("check-circle", w.added_title, w.key_reading)}
       </div>
     );
   } else if (keyState === "added") {
@@ -293,7 +318,9 @@ export function SteamLibrary({ copy, privateCopy, onBack, onNext, onConnected }:
   }, [api, take]);
 
   const scene: Scene = failed ? "nothing" : sceneOf(read, asking);
-  const keyState: string = read?.key.state ?? "none";
+  const keyState: SteamKeyState = read?.key.state ?? "none";
+  const sync = useSync();
+  const [reading, setReading] = useState(false);
 
   const rescan = useCallback(() => {
     api.rescanSteamLibrary().then(take, (e: unknown) => toast(messageOf(e)));
@@ -364,12 +391,20 @@ export function SteamLibrary({ copy, privateCopy, onBack, onNext, onConnected }:
       .finally(() => setBusy(false));
   };
 
-  const reload = () => {
-    api.getSteamLibrary().then(take, (e: unknown) => toast(messageOf(e)));
+  const reload = () => api.getSteamLibrary().then(take, (e: unknown) => toast(messageOf(e)));
+
+  /** Refreshes Steam the way Settings does, then reads again: only then are the owned and shared counts, or the private state, real. */
+  const refresh = () => {
+    setReading(true);
+    sync.start("steam", () => void reload().finally(() => setReading(false)));
+  };
+  const keySaved = () => {
+    void reload();
+    refresh();
   };
 
   const takes = scene === "found" || scene === "several";
-  useScreenActions({ primary: () => (takes ? void accept() : skip()), skip });
+  useScreenActions({ primary: () => (scene === "loading" ? undefined : takes ? void accept() : skip()), skip });
 
   const account = read?.accounts.find((a) => a.id === read.chosen) ?? read?.accounts[0] ?? null;
   const hours = read?.minutes === null || read?.minutes === undefined ? null : Math.round(Number(read.minutes) / 60);
@@ -491,7 +526,7 @@ export function SteamLibrary({ copy, privateCopy, onBack, onNext, onConnected }:
         </div>
         {middle}
         <div className="fr-actions fr-actions-start">
-          <Button ref={primary} variant="primary" className="fr-primary" disabled={busy} onClick={() => (takes ? void accept() : skip())}>
+          <Button ref={primary} variant="primary" className="fr-primary" disabled={busy || scene === "loading"} onClick={() => (takes ? void accept() : skip())}>
             {primaryLabel}
             <Icon name="arrow-right" />
           </Button>
@@ -501,7 +536,7 @@ export function SteamLibrary({ copy, privateCopy, onBack, onNext, onConnected }:
             </Button>
           )}
         </div>
-        {withKey && scene !== "loading" && <KeyBox w={w} read={read} installed={scene === "installed_only"} privateCopy={privateCopy} onSaved={reload} />}
+        {withKey && scene !== "loading" && <KeyBox w={w} read={read} installed={scene === "installed_only"} privateCopy={privateCopy} reading={reading} onSaved={keySaved} onRetry={refresh} />}
         <Button variant="ghost" className="fr-quiet fr-back sl-back" icon="arrow-left" onClick={onBack}>
           {w.back}
         </Button>

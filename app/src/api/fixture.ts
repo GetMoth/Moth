@@ -25,6 +25,7 @@ import { rewindFixture } from "./fixtureRewind";
 import { fixturePhone, settingsFixture } from "./fixtureSettings";
 import { yearFixture } from "./fixtureYear";
 import type { MothApi } from "./MothApi";
+import { MothError } from "./errors";
 import { phoneFixture } from "./fixturePhone";
 import { pairingFixture } from "./fixturePairing";
 import { syncFixture } from "./fixtureSync";
@@ -253,9 +254,19 @@ export function fixtureApi(): MothApi {
     ...settings.api,
     ...firstRun.api,
     setSteamCredentials: (apiKey, steamId) =>
-      (steamKeysRefused() ? Promise.reject(new Error("Steam refused this key.")) : settings.api.setSteamCredentials(apiKey, steamId)).then((setup) => {
+      (steamKeysRefused() ? Promise.reject(new MothError({ code: "invalid", message: "Steam refused this key." })) : settings.api.setSteamCredentials(apiKey, steamId)).then((setup) => {
         firstRun.steamConnected();
         return setup;
+      }),
+    syncStore: (store) =>
+      settings.api.syncStore(store).then((summary) => {
+        if (store === "steam") firstRun.steamRefreshed();
+        return summary;
+      }),
+    syncLibrary: () =>
+      settings.api.syncLibrary().then((summary) => {
+        firstRun.steamRefreshed();
+        return summary;
       }),
     getComingBack: () => Promise.resolve(structuredClone(comingBackFixture(new URLSearchParams(globalThis.location?.search).get("coming")))),
     getPlatformHints: () => Promise.resolve({ deck: false, game_mode: false, on_battery: null, phone: fixturePhone() }),

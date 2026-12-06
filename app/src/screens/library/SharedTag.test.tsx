@@ -9,6 +9,7 @@ import shared from "../../api/fixtures/cards/balatro-shared.json";
 import plain from "../../api/fixtures/cards/balatro-endless.json";
 import { CardHeader } from "../card/CardHeader";
 import { Library } from "./Library";
+import { TvCover, type CoverInfo } from "./TvCover";
 
 const BALATRO = "2379780";
 
@@ -54,6 +55,14 @@ describe("Shared tag", () => {
     render(<CardHeader header={shared.header as Header} status={null} onClose={() => undefined} />);
     expect(document.querySelector(".cd-shared")).toHaveTextContent("SharedFrom a family member's Steam library");
     expect(screen.getByText("Shared")).toHaveClass("lb-shared");
+  });
+
+  it("the TV cover carries the Shared chip only for a family-shared game", () => {
+    const cover = (family_shared: boolean): CoverInfo => ({ appid: BALATRO, name: "Balatro", status: "playing", glow: { brightness: 1, saturate: 1, ring: "none", pool: 0, pull: 0, moths: [] }, live: false, meta: "", up_next_label: null, installed_label: null, family_shared });
+    const { rerender } = render(<TvCover cover={cover(true)} attrs={{}} selected={null} onActivate={() => undefined} />);
+    expect(document.querySelector(".lbtv-cover .lb-shared-chip")).toHaveTextContent("Shared");
+    rerender(<TvCover cover={cover(false)} attrs={{}} selected={null} onActivate={() => undefined} />);
+    expect(document.querySelector(".lb-shared-chip")).toBeNull();
   });
 
   it("a game of the person's own has no shared line", () => {

@@ -67,3 +67,10 @@ test("a malformed file, a missing file or a slot mismatch fails without --strict
   assert.equal(bad({ "de.json": { "Hi {}": "Hallo" }, "ui/de.json": {}, "views/de.json": {} }).failed, true);
   assert.equal(bad({ "de.json": { "Hi {}": "Hallo {}" }, "ui/de.json": {}, "views/de.json": {} }).failed, false);
 });
+
+test("a two form may leave out the count, but no other form and no key with more slots", () => {
+  const counted = (rust, cat) => run(tree({ rust, ui: [], cats: { "ar.json": cat, "ui/ar.json": {}, "views/ar.json": {} } }), { log: quiet }).failed;
+  assert.equal(counted([{ key: "{} days ago|other" }], { "{} days ago|two": "قبل يومين", "{} days ago|other": "قبل {} يوم" }), false);
+  assert.equal(counted([{ key: "{} days ago|other" }], { "{} days ago|other": "قبل يوم" }), true);
+  assert.equal(counted([{ key: "{} days in {}|other" }], { "{} days in {}|two": "يومين في" }), true);
+});

@@ -48,9 +48,11 @@ export function SyncProvider({ children }: { children: ReactNode }) {
   }, [api, revision]);
 
   const running = useRef<symbol | null>(null);
+  const waiting = useRef<(() => void)[]>([]);
 
   const start = useCallback(
-    (id: SyncScope) => {
+    (id: SyncScope, onEnd?: () => void) => {
+      if (onEnd) waiting.current.push(onEnd);
       if (running.current) return;
       const mine = Symbol(id);
       running.current = mine;
@@ -59,6 +61,9 @@ export function SyncProvider({ children }: { children: ReactNode }) {
         running.current = null;
         setScope(null);
         setProgress(null);
+        const ended = waiting.current;
+        waiting.current = [];
+        ended.forEach((cb) => cb());
       };
       try {
         setScope(id);

@@ -274,7 +274,7 @@
  {
   "key": "A key brings in your Steam library and hours without Steam on this computer.",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/steam_library.rs:90"
+  "where": "moth-core/src/first_run/steam_library.rs:107"
  },
  {
   "key": "A launcher or installer, not a game.",
@@ -460,7 +460,7 @@
  {
   "key": "Add a Steam key",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/steam_library.rs:92"
+  "where": "moth-core/src/first_run/steam_library.rs:109"
  },
  {
   "key": "Add a SteamGridDB key in Settings to search there.",
@@ -490,7 +490,7 @@
  {
   "key": "Add a key",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/steam_library.rs:91"
+  "where": "moth-core/src/first_run/steam_library.rs:108"
  },
  {
   "key": "Add a theme key first. This pack needs one.",
@@ -615,9 +615,9 @@
   "where": "moth-core/src/diag_log.rs:199"
  },
  {
-  "key": "Adds every game you own with its hours, and marks the ones that are yours.",
+  "key": "Adds every game you own with its hours, and tags the ones family shares with you.",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/steam_library.rs:88"
+  "where": "moth-core/src/first_run/steam_library.rs:105"
  },
  {
   "key": "Adds exact play time and achievements. Stored in your keyring, never synced.",
@@ -1181,7 +1181,7 @@
  {
   "key": "Change key",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/steam_library.rs:102"
+  "where": "moth-core/src/first_run/steam_library.rs:120"
  },
  {
   "key": "Change picture",
@@ -1271,7 +1271,7 @@
  {
   "key": "Choose the Steam folder",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/steam_library.rs:81"
+  "where": "moth-core/src/first_run/steam_library.rs:98"
  },
  {
   "key": "Choose the folder again",
@@ -1472,7 +1472,7 @@
  {
   "key": "Continue without Steam",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/steam_library.rs:78"
+  "where": "moth-core/src/first_run/steam_library.rs:95"
  },
  {
   "key": "Copied. Paste it in a terminal, then restart Moth.",
@@ -2453,14 +2453,14 @@
   "where": "src-tauri/src/phone_games.rs:231"
  },
  {
-  "key": "Found your",
+  "key": "Found your\nSteam library",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/steam_library.rs:66"
+  "where": "moth-core/src/first_run/steam_library.rs:74"
  },
  {
-  "key": "Found your installed",
+  "key": "Found your installed\nSteam games",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/steam_library.rs:83"
+  "where": "moth-core/src/first_run/steam_library.rs:75"
  },
  {
   "key": "Found {}",
@@ -2731,7 +2731,7 @@
  {
   "key": "Have a Steam key?",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/steam_library.rs:89"
+  "where": "moth-core/src/first_run/steam_library.rs:106"
  },
  {
   "key": "Help",
@@ -3381,7 +3381,7 @@
  {
   "key": "Key added",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/steam_library.rs:101"
+  "where": "moth-core/src/first_run/steam_library.rs:118"
  },
  {
   "key": "Key added. Your themes are unlocked.",
@@ -3391,7 +3391,7 @@
  {
   "key": "Key saved, but your Steam game details are private",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/steam_library.rs:99"
+  "where": "moth-core/src/first_run/steam_library.rs:116"
  },
  {
   "key": "Keyring locked",
@@ -3937,7 +3937,7 @@
  {
   "key": "Marks the games you own and adds any that Steam hasn't saved on this computer.",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/steam_library.rs:87"
+  "where": "moth-core/src/first_run/steam_library.rs:104"
  },
  {
   "key": "Matched to your library",
@@ -4074,7 +4074,7 @@
  {
   "key": "More than one Steam account has been used on this computer. Pick yours, most recent first.",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/steam_library.rs:70"
+  "where": "moth-core/src/first_run/steam_library.rs:87"
  },
  {
   "key": "More than your next {} games put together.",
@@ -4425,7 +4425,7 @@
  {
   "key": "Moth is restoring or closing, so this refresh was not started.",
   "placeholders": 0,
-  "where": "src-tauri/src/sync.rs:711"
+  "where": "src-tauri/src/sync.rs:712"
  },
  {
   "key": "Moth is signed in to Xbox. You can close this tab.",
@@ -4802,7 +4802,7 @@
  {
   "key": "No Steam library on this computer",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/steam_library.rs:79"
+  "where": "moth-core/src/first_run/steam_library.rs:96"
  },
  {
   "key": "No Vulkan driver found",
@@ -4962,7 +4962,7 @@
  {
   "key": "None of these are mine",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/steam_library.rs:73"
+  "where": "moth-core/src/first_run/steam_library.rs:90"
  },
  {
   "key": "Northern lights",
@@ -5413,12 +5413,12 @@
  {
   "key": "Open Steam",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/steam_library.rs:76"
+  "where": "moth-core/src/first_run/steam_library.rs:93"
  },
  {
   "key": "Open Steam and sign in once. Moth reads your library from it as soon as you come back to this window.",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/steam_library.rs:75"
+  "where": "moth-core/src/first_run/steam_library.rs:92"
  },
  {
   "key": "Open Steam privacy settings",
@@ -5483,7 +5483,7 @@
  {
   "key": "Open the Steam key page",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/steam_library.rs:96"
+  "where": "moth-core/src/first_run/steam_library.rs:113"
  },
  {
   "key": "Open the key page in your browser and sign in.",
@@ -5543,7 +5543,7 @@
  {
   "key": "Optional: add a Steam key",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/steam_library.rs:86"
+  "where": "moth-core/src/first_run/steam_library.rs:103"
  },
  {
   "key": "Optional: its folder, so Moth can record it.",
@@ -5680,7 +5680,7 @@
  {
   "key": "Paste",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/steam_library.rs:95"
+  "where": "moth-core/src/first_run/steam_library.rs:112"
  },
  {
   "key": "Paste the game's link from Xbox Cloud Gaming or GeForce NOW.",
@@ -6096,7 +6096,7 @@
  {
   "key": "Read from Steam on this computer. No key and no sign-in needed.",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/steam_library.rs:68"
+  "where": "moth-core/src/first_run/steam_library.rs:85"
  },
  {
   "key": "Read what changed, then update. Your data stays.",
@@ -6117,6 +6117,11 @@
   "key": "Reading this PC",
   "placeholders": 0,
   "where": "moth-core/src/sync.rs:66"
+ },
+ {
+  "key": "Reading your Steam library…",
+  "placeholders": 0,
+  "where": "moth-core/src/first_run/steam_library.rs:119"
  },
  {
   "key": "Reading your games",
@@ -6857,7 +6862,7 @@
  {
   "key": "Set them to Public in Steam privacy settings so the key can mark the games you own. Moth tries again when you come back. Your library above stays either way.",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/steam_library.rs:100"
+  "where": "moth-core/src/first_run/steam_library.rs:117"
  },
  {
   "key": "Set up your profile",
@@ -7040,14 +7045,19 @@
   "where": "moth-core/src/first_run/sources.rs:298"
  },
  {
+  "key": "Signed in last year",
+  "placeholders": 0,
+  "where": "moth-core/src/first_run/steam_library.rs:82"
+ },
+ {
   "key": "Signed in to Steam on this computer",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/steam_library.rs:64"
+  "where": "moth-core/src/first_run/steam_library.rs:80"
  },
  {
   "key": "Signed in today",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/steam_library.rs:65"
+  "where": "moth-core/src/first_run/steam_library.rs:81"
  },
  {
   "key": "Similar to your top games",
@@ -7262,22 +7272,22 @@
  {
   "key": "Steam accepted the key but Moth could not link the account.",
   "placeholders": 0,
-  "where": "src-tauri/src/steam_setup.rs:243"
+  "where": "src-tauri/src/steam_setup.rs:246"
  },
  {
   "key": "Steam accepted the key but doesn't know that SteamID. Copy the 17 digits again.",
   "placeholders": 0,
-  "where": "src-tauri/src/steam_setup.rs:148"
+  "where": "src-tauri/src/steam_setup.rs:151"
  },
  {
   "key": "Steam accepted the key but it could not be saved.",
   "placeholders": 0,
-  "where": "src-tauri/src/steam_setup.rs:251"
+  "where": "src-tauri/src/steam_setup.rs:254"
  },
  {
   "key": "Steam accounts",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/steam_library.rs:71"
+  "where": "moth-core/src/first_run/steam_library.rs:88"
  },
  {
   "key": "Steam asks before it removes {}.",
@@ -7320,14 +7330,9 @@
   "where": "moth-core/src/steam_public.rs:10"
  },
  {
-  "key": "Steam games",
-  "placeholders": 0,
-  "where": "moth-core/src/first_run/steam_library.rs:84"
- },
- {
   "key": "Steam hasn't saved your play time or the rest of your library on this computer, so only installed games came in. Hours start counting from tonight.",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/steam_library.rs:85"
+  "where": "moth-core/src/first_run/steam_library.rs:102"
  },
  {
   "key": "Steam is connected with key {} for SteamID {}.",
@@ -7342,7 +7347,7 @@
  {
   "key": "Steam is here, but no one is signed in",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/steam_library.rs:74"
+  "where": "moth-core/src/first_run/steam_library.rs:91"
  },
  {
   "key": "Steam is turned off on this device; no call was made",
@@ -7357,17 +7362,12 @@
  {
   "key": "Steam isn't installed here, or keeps its files in a folder Moth doesn't know. You can connect other stores next.",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/steam_library.rs:80"
+  "where": "moth-core/src/first_run/steam_library.rs:97"
  },
  {
   "key": "Steam key",
   "placeholders": 0,
   "where": "moth-core/src/connect_copy.rs:111"
- },
- {
-  "key": "Steam library",
-  "placeholders": 0,
-  "where": "moth-core/src/first_run/steam_library.rs:67"
  },
  {
   "key": "Steam needs a Web API key now. Add a key to connect again.",
@@ -7402,22 +7402,22 @@
  {
   "key": "Steam refused this key. Copy it again from your Steam key page: it has 32 letters and numbers.",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/steam_library.rs:94"
+  "where": "moth-core/src/first_run/steam_library.rs:111"
  },
  {
   "key": "Steam signed you in but Moth could not link the account.",
   "placeholders": 0,
-  "where": "src-tauri/src/steam_setup.rs:264"
+  "where": "src-tauri/src/steam_setup.rs:267"
  },
  {
   "key": "Steam signed you in but Moth could not save it.",
   "placeholders": 0,
-  "where": "src-tauri/src/steam_setup.rs:265"
+  "where": "src-tauri/src/steam_setup.rs:268"
  },
  {
   "key": "Steam signed you in but sent no SteamID Moth could use.",
   "placeholders": 0,
-  "where": "src-tauri/src/steam_setup.rs:263"
+  "where": "src-tauri/src/steam_setup.rs:266"
  },
  {
   "key": "Steam stopped accepting the saved key. Add a key to connect again.",
@@ -7447,7 +7447,7 @@
  {
   "key": "Step {} of {}",
   "placeholders": 2,
-  "where": "moth-core/src/first_run/mod.rs:261"
+  "where": "moth-core/src/first_run/mod.rs:278"
  },
  {
   "key": "Still playing?",
@@ -7812,7 +7812,7 @@
  {
   "key": "That folder doesn't hold a Steam library.",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/steam_library.rs:82"
+  "where": "moth-core/src/first_run/steam_library.rs:99"
  },
  {
   "key": "That game can't have a custom cover.",
@@ -8082,7 +8082,7 @@
  {
   "key": "The Steam account changed during the refresh; refresh again.",
   "placeholders": 0,
-  "where": "src-tauri/src/sync.rs:261"
+  "where": "src-tauri/src/sync.rs:262"
  },
  {
   "key": "The app's own icon from this phone.",
@@ -9112,7 +9112,7 @@
  {
   "key": "Use this account",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/steam_library.rs:72"
+  "where": "moth-core/src/first_run/steam_library.rs:89"
  },
  {
   "key": "Use {}",
@@ -9374,7 +9374,7 @@
  {
   "key": "Which Steam account is yours?",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/steam_library.rs:69"
+  "where": "moth-core/src/first_run/steam_library.rs:86"
  },
  {
   "key": "Which build this is.",
@@ -10630,7 +10630,7 @@
  {
   "key": "steam",
   "placeholders": 0,
-  "where": "moth-core/src/game_card/details.rs:124"
+  "where": "moth-core/src/fixture_settings.rs:156"
  },
  {
   "key": "stopped early",
@@ -11797,7 +11797,7 @@
  {
   "key": "{} isn't connected yet.",
   "placeholders": 1,
-  "where": "src-tauri/src/sync.rs:579"
+  "where": "src-tauri/src/sync.rs:580"
  },
  {
   "key": "{} isn't installed on this computer.",

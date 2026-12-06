@@ -326,6 +326,7 @@ fn rendered_in(lang: Lang) -> Vec<(String, String)> {
     out.push(("shared".into(), render(&shared(lang, true))));
     out.push(("shared_phone".into(), render(&shared(lang, false))));
     out.push(("evenings".into(), render(&evenings_by_hours(lang))));
+    out.push(("step_order".into(), render(&first_run::Step::BY_ORDINAL)));
     out
 }
 

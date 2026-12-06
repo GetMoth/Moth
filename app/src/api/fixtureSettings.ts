@@ -179,8 +179,10 @@ const SEND_SCENES: Record<string, string> = {
 const STEAM_SCENES: Record<string, string> = { "steam-private": "steam-setup-private", "steam-reconnect": "steam-setup-reconnect" };
 const SETTINGS_SCENES = ["settings", "settings-denied", "settings-differ", "settings-phone"];
 
-/** The browser preview stands in for the Android build below 720px, where Rust sends the phone's Settings. */
+/** The browser preview stands in for the Android build with `?platform=android`, or below 720px when no `?platform=` is given; `?platform=desktop` keeps a narrow window a desktop. */
 export function fixturePhone(): boolean {
+  const platform = typeof location === "undefined" ? null : new URLSearchParams(location.search).get("platform");
+  if (platform) return platform === "android";
   return typeof window !== "undefined" && window.innerWidth < 720;
 }
 /** A synthetic 1x1 picture standing in for the one the native dialog would pick. */

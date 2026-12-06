@@ -1,12 +1,15 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { MothError } from "../../api/errors";
 import type { SteamKeyState } from "../../bindings/SteamKeyState";
+import type { SteamLibraryRead } from "../../bindings/SteamLibraryRead";
+import type { SyncSummary } from "../../bindings/SyncSummary";
 import { DEFAULT_PREFS } from "../../shell/prefs";
 import { renderApp, type Overrides } from "../../testApp";
 
 const DUE = { display: DEFAULT_PREFS, onboarding_done: false, first_run_due: true, language: "en", rtl: false };
-const AT_STEAM = { getFirstRunStep: () => Promise.resolve({ step: 9, hours_set: false, finished: false }) };
+const AT_STEAM = { getFirstRunStep: () => Promise.resolve({ step: 11, hours_set: false, finished: false }) };
 const KEY = "0123456789ABCDEF0123456789ABCDEF";
 
 function scene(name: string, extra = "") {
@@ -71,8 +74,8 @@ describe("first run: Steam library (desktop step 3)", () => {
     expect(radios).toHaveLength(3);
     expect(radios[0]).toBeChecked();
     expect(list).toHaveTextContent("Mira_88Signed in today");
-    expect(list).toHaveTextContent("dusk.owlSigned in 21 days ago");
-    expect(list).toHaveTextContent("NikolaSigned in 400 days ago");
+    expect(list).toHaveTextContent("dusk.owlSigned in 3 weeks ago");
+    expect(list).toHaveTextContent("NikolaSigned in last year");
     expect(list.textContent).not.toMatch(/games|hours|\bh\b/);
     expect(dialog.querySelector(".sl-key")).toBeNull();
     await user.click(within(list).getByText("dusk.owl"));
@@ -138,13 +141,14 @@ describe("first run: Steam library (desktop step 3)", () => {
     expect(accept).not.toHaveBeenCalled();
   });
 
-  it("one day ago reads in the singular", async () => {
+  it("the last sign-in reads in days, then weeks, then months, then last year", async () => {
     scene("several");
+    const days = [1, 13, 14, 59, 60, 364, 365, 800];
     const { dialog } = await open("Which Steam account is yours?", {
       getSteamLibrary: () =>
         Promise.resolve({
           state: "several_accounts",
-          accounts: ["Mira_88", "dusk.owl"].map((name, i) => ({ id: `7656119800000000${i + 1}`, display_name: name, last_signed_in: 0n, days_ago: i })),
+          accounts: days.map((d, i) => ({ id: `7656119800000000${i + 1}`, display_name: `acc${i}`, last_signed_in: 0n, days_ago: d })),
           chosen: "76561198000000001",
           games: 118,
           minutes: 74400n,
@@ -154,7 +158,17 @@ describe("first run: Steam library (desktop step 3)", () => {
           key: { state: "none", owned: null, shared: null },
         }),
     });
-    expect(within(dialog).getByRole("radiogroup")).toHaveTextContent("Signed in 1 day ago");
+    const lines = [...within(dialog).getByRole("radiogroup").querySelectorAll(".sl-acc-text span")].map((s) => s.textContent);
+    expect(lines).toEqual([
+      "Signed in 1 day ago",
+      "Signed in 13 days ago",
+      "Signed in 2 weeks ago",
+      "Signed in 8 weeks ago",
+      "Signed in 2 months ago",
+      "Signed in 12 months ago",
+      "Signed in last year",
+      "Signed in last year",
+    ]);
   });
 
   it("no account: Open Steam, Look again, and Continue without Steam needs nothing typed", async () => {
@@ -199,17 +213,21 @@ describe("first run: Steam library (desktop step 3)", () => {
     const { dialog, api } = await open(/^Found your installed\s*Steam games$/);
     const accept = vi.spyOn(api, "acceptSteamLibrary");
     expect([...dialog.querySelectorAll(".sl-fig")].map((f) => f.textContent)).toEqual(["14installed games"]);
-    expect(within(dialog).getByText("Adds every game you own with its hours, and marks the ones that are yours.")).toBeInTheDocument();
+    expect(within(dialog).getByText("Adds every game you own with its hours, and tags the ones family shares with you.")).toBeInTheDocument();
     await user.click(within(dialog).getByRole("button", { name: /^Continue/ }));
     await toStores(dialog);
     expect(accept).not.toHaveBeenCalled();
   });
 
-  it("the key is tested as it lands, with the chosen account's SteamID, and the box then says what it marked", async () => {
+  it("the key is tested as it lands, with the chosen account's SteamID, and the box counts only after the Steam refresh it starts", async () => {
     scene("found");
     const user = userEvent.setup();
     const { dialog, api } = await open(FOUND);
     const save = vi.spyOn(api, "setSteamCredentials");
+    const refresh = api.syncStore.bind(api);
+    let finish: () => void = () => undefined;
+    const gate = new Promise<void>((resolve) => (finish = resolve));
+    const sync = vi.spyOn(api, "syncStore").mockImplementation((store) => gate.then(() => refresh(store)));
     await user.click(within(dialog).getByRole("button", { name: "Add a key" }));
     expect(within(dialog).getByLabelText("Steam key")).toBeInTheDocument();
     await user.click(within(dialog).getByRole("button", { name: "Not now" }));
@@ -217,9 +235,26 @@ describe("first run: Steam library (desktop step 3)", () => {
     await user.click(within(dialog).getByRole("button", { name: "Add a key" }));
     await user.type(within(dialog).getByLabelText("Steam key"), KEY);
     await waitFor(() => expect(save).toHaveBeenCalledWith(KEY, "76561198000000001"));
-    const box = await within(dialog).findByRole("status");
-    expect(box).toHaveTextContent("Key added");
-    expect(box).toHaveTextContent("112 of these games are yours. 6 are shared with you by family. Shared games get a small Shared tag.");
+    await waitFor(() => expect(sync).toHaveBeenCalledWith("steam"));
+    const reading = await within(dialog).findByRole("status");
+    expect(reading).toHaveTextContent("Key addedReading your Steam library…");
+    expect(dialog.textContent).not.toMatch(/of these games/);
+    finish();
+    await waitFor(() => expect(within(dialog).getByRole("status")).toHaveTextContent("112 of these games are yours. 6 are shared with you by family. Shared games get a small Shared tag."));
+    expect(within(dialog).getByRole("status")).toHaveTextContent("Key added");
+  });
+
+  it("only an invalid key reads as refused: an offline or unsaved key toasts its own reason and keeps the field", async () => {
+    scene("found");
+    const user = userEvent.setup();
+    const offline = new MothError({ code: "network", message: "Can't reach Steam. Try again when you're online." });
+    const { dialog } = await open(FOUND, { setSteamCredentials: () => Promise.reject(offline) });
+    await user.click(within(dialog).getByRole("button", { name: "Add a key" }));
+    await user.type(within(dialog).getByLabelText("Steam key"), KEY);
+    expect(await screen.findByText("Can't reach Steam. Try again when you're online.")).toBeInTheDocument();
+    expect(within(dialog).queryByText(/Steam refused this key/)).toBeNull();
+    expect(dialog.querySelector(".sl-key")).toHaveAttribute("data-state", "field");
+    expect(within(dialog).getByLabelText("Steam key")).toBeInTheDocument();
   });
 
   it("a refused key keeps the field open with the reason", async () => {
@@ -254,6 +289,22 @@ describe("first run: Steam library (desktop step 3)", () => {
     expect(within(box).getByRole("button", { name: "Try again" })).toBeInTheDocument();
   });
 
+  it("private details: Try again refreshes Steam and reads again when it ends, without waiting for the window's focus", async () => {
+    scene("private");
+    const user = userEvent.setup();
+    const { dialog, api } = await open(FOUND);
+    const fixed: SteamLibraryRead = { ...(await api.getSteamLibrary()), key: { state: "added", owned: 112, shared: 6 } };
+    const summary: SyncSummary = await api.syncStore("steam");
+    let finish: () => void = () => undefined;
+    const sync = vi.spyOn(api, "syncStore").mockImplementation(() => new Promise((resolve) => (finish = () => resolve(summary))));
+    const read = vi.spyOn(api, "getSteamLibrary").mockResolvedValue(fixed);
+    await user.click(within(within(dialog).getByRole("status")).getByRole("button", { name: "Try again" }));
+    expect(sync).toHaveBeenCalledWith("steam");
+    expect(read).not.toHaveBeenCalled();
+    finish();
+    await waitFor(() => expect(within(dialog).getByRole("status")).toHaveTextContent("Key added112 of these games are yours."));
+  });
+
   it("Back returns to Profile", async () => {
     scene("found");
     const user = userEvent.setup();
@@ -283,9 +334,26 @@ describe("first run: Steam library (desktop step 3)", () => {
 });
 
 describe("first run on a phone", () => {
+  it("a narrow desktop window keeps the desktop flow with the Steam library step", async () => {
+    const width = window.innerWidth;
+    Object.defineProperty(window, "innerWidth", { configurable: true, value: 400 });
+    try {
+      const user = userEvent.setup();
+      renderApp("tonight", { getFirstRunStep: () => Promise.resolve({ step: 8, hours_set: false, finished: false }), getPlatformHints: () => Promise.resolve({ deck: false, game_mode: false, on_battery: null, phone: false }) }, DUE);
+      const dialog = await screen.findByRole("dialog", { name: "Set up Moth" });
+      await within(dialog).findByRole("heading", { name: "Set up your profile" });
+      expect(dialog.querySelector(".fr-step-of")).toHaveTextContent("Step 2 of 8");
+      await user.click(within(dialog).getByRole("button", { name: "Skip for now" }));
+      await within(dialog).findByRole("heading", { name: FOUND });
+    } finally {
+      Object.defineProperty(window, "innerWidth", { configurable: true, value: width });
+    }
+  });
+
   it("has no Steam library step: Profile leads to Where do you play? and the dots count seven", async () => {
     const width = window.innerWidth;
     Object.defineProperty(window, "innerWidth", { configurable: true, value: 400 });
+    window.history.replaceState(null, "", "/?platform=android");
     try {
       const user = userEvent.setup();
       const view = renderApp("tonight", { getFirstRunStep: () => Promise.resolve({ step: 8, hours_set: false, finished: false }) }, DUE);
@@ -299,5 +367,12 @@ describe("first run on a phone", () => {
     } finally {
       Object.defineProperty(window, "innerWidth", { configurable: true, value: width });
     }
+  });
+
+  it("a stored Steam library step (11) resumes on Where do you play?", async () => {
+    window.history.replaceState(null, "", "/?platform=android");
+    renderApp("tonight", AT_STEAM, DUE);
+    const dialog = await screen.findByRole("dialog", { name: "Set up Moth" });
+    await toStores(dialog);
   });
 });

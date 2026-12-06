@@ -15,6 +15,8 @@ pub struct SteamLibraryCopy {
     /// Under the account name: "Signed in to Steam on this computer".
     pub account_line: String,
     pub signed_in_today: String,
+    /// An account last signed in a year or more ago; under a year the page counts days, weeks or months.
+    pub signed_in_last_year: String,
     pub found_top: String,
     pub found_lit: String,
     pub found_body: String,
@@ -53,18 +55,33 @@ pub struct SteamLibraryCopy {
     pub private_title: String,
     pub private_body: String,
     pub added_title: String,
+    /// In the Key added box while Steam is asked for the games the key owns.
+    pub key_reading: String,
     pub change_key: String,
 }
 
+/// A headline whose second line is lit. Each language's catalogue entry puts the break where its own words split, so
+/// neither half is a fragment another screen could borrow.
+fn headline(lang: Lang, english: &str) -> (String, String) {
+    let text = tr(lang, english);
+    match text.split_once('\n') {
+        Some((top, lit)) => (top.trim().to_string(), lit.trim().to_string()),
+        None => (String::new(), text),
+    }
+}
+
 pub fn steam_library_copy(lang: Lang) -> SteamLibraryCopy {
+    let (found_top, found_lit) = headline(lang, "Found your\nSteam library");
+    let (installed_top, installed_lit) = headline(lang, "Found your installed\nSteam games");
     SteamLibraryCopy {
         back: tr(lang, "Back"),
         primary: tr(lang, "Continue"),
         skip: tr(lang, "Skip for now"),
         account_line: tr(lang, "Signed in to Steam on this computer"),
         signed_in_today: tr(lang, "Signed in today"),
-        found_top: tr(lang, "Found your"),
-        found_lit: tr(lang, "Steam library"),
+        signed_in_last_year: tr(lang, "Signed in last year"),
+        found_top,
+        found_lit,
         found_body: tr(lang, "Read from Steam on this computer. No key and no sign-in needed."),
         several_title: tr(lang, "Which Steam account is yours?"),
         several_body: tr(lang, "More than one Steam account has been used on this computer. Pick yours, most recent first."),
@@ -80,12 +97,12 @@ pub fn steam_library_copy(lang: Lang) -> SteamLibraryCopy {
         nothing_body: tr(lang, "Steam isn't installed here, or keeps its files in a folder Moth doesn't know. You can connect other stores next."),
         choose_folder: tr(lang, "Choose the Steam folder"),
         folder_error: tr(lang, "That folder doesn't hold a Steam library."),
-        installed_top: tr(lang, "Found your installed"),
-        installed_lit: tr(lang, "Steam games"),
+        installed_top,
+        installed_lit,
         installed_body: tr(lang, "Steam hasn't saved your play time or the rest of your library on this computer, so only installed games came in. Hours start counting from tonight."),
         key_title: tr(lang, "Optional: add a Steam key"),
         key_body: tr(lang, "Marks the games you own and adds any that Steam hasn't saved on this computer."),
-        key_body_installed: tr(lang, "Adds every game you own with its hours, and marks the ones that are yours."),
+        key_body_installed: tr(lang, "Adds every game you own with its hours, and tags the ones family shares with you."),
         key_none_title: tr(lang, "Have a Steam key?"),
         key_none_body: tr(lang, "A key brings in your Steam library and hours without Steam on this computer."),
         key_add: tr(lang, "Add a key"),
@@ -99,6 +116,7 @@ pub fn steam_library_copy(lang: Lang) -> SteamLibraryCopy {
         private_title: tr(lang, "Key saved, but your Steam game details are private"),
         private_body: tr(lang, "Set them to Public in Steam privacy settings so the key can mark the games you own. Moth tries again when you come back. Your library above stays either way."),
         added_title: tr(lang, "Key added"),
+        key_reading: tr(lang, "Reading your Steam library…"),
         change_key: tr(lang, "Change key"),
     }
 }
@@ -116,6 +134,7 @@ mod tests {
     fn english_reads_as_designed() {
         let c = steam_library_copy(Lang::English);
         assert_eq!((c.found_top.as_str(), c.found_lit.as_str()), ("Found your", "Steam library"));
+        assert_eq!((c.installed_top.as_str(), c.installed_lit.as_str()), ("Found your installed", "Steam games"));
         assert_eq!(c.choose_folder, "Choose the Steam folder");
         assert_eq!(c.folder_error, "That folder doesn't hold a Steam library.");
         assert_eq!(c.key_page_url, STEAM_KEY_PAGE);
@@ -125,7 +144,7 @@ mod tests {
     fn german_has_every_word_translated() {
         let en = steam_library_copy(Lang::English);
         let de = steam_library_copy(Lang::German);
-        assert_eq!(de.found_lit, "Steam-Bibliothek");
+        assert_eq!((de.found_top.as_str(), de.found_lit.as_str()), ("Gefunden: deine", "Steam-Spiele"));
         assert_eq!(de.choose_folder, "Steam-Ordner wählen");
         assert_eq!(de.folder_error, "Dieser Ordner enthält keine Steam-Bibliothek.");
         for (e, d) in all(&en).iter().zip(all(&de)) {
@@ -143,6 +162,10 @@ mod tests {
             let words = all(&steam_library_copy(lang));
             let same: Vec<&String> = en.iter().zip(&words).filter(|(e, w)| e == w && !e.starts_with("https://")).map(|(e, _)| e).collect();
             assert!(same.is_empty(), "{lang:?} keeps English: {same:?}");
+            let c = steam_library_copy(lang);
+            for (top, lit) in [(&c.found_top, &c.found_lit), (&c.installed_top, &c.installed_lit)] {
+                assert!(!top.is_empty() && !lit.is_empty() && !lit.contains('\n'), "{lang:?} splits its headline in two: {top:?} / {lit:?}");
+            }
         }
         assert!(en.iter().all(|w| !w.to_lowercase().contains("check")));
     }

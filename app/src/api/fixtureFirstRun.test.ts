@@ -53,8 +53,10 @@ describe("fixture first run", () => {
     expect(await api.setFirstRunStep(2)).toMatchObject({ step: 2 });
     expect(await api.setFirstRunStep(8)).toMatchObject({ step: 8, hours_set: false });
     expect((await api.setFirstRunStep(3, { hoursPerWeek: 12, weekStart: "sunday" })).hours_set).toBe(true);
-    expect(await api.setFirstRunStep(9)).toMatchObject({ step: 9 });
+    expect(await api.setFirstRunStep(11)).toMatchObject({ step: 11 });
+    await expect(api.setFirstRunStep(9)).rejects.toThrow();
     await expect(api.setFirstRunStep(10)).rejects.toThrow();
+    await expect(api.setFirstRunStep(12)).rejects.toThrow();
     await expect(api.setFirstRunStep(3, { hoursPerWeek: 1 })).rejects.toThrow();
     expect((await api.getFirstRunView()).evenings.week.find((w) => w.on)?.value).toBe("sunday");
   });

@@ -648,6 +648,13 @@ mod tests {
         }
         std::fs::remove_dir_all(&dir).ok();
     }
+
+    #[test]
+    fn open_steam_hands_the_client_its_fixed_address_and_nothing_else() {
+        crate::outer_env::OPENED.with(|o| o.borrow_mut().clear());
+        open_steam_client().unwrap();
+        assert_eq!(crate::outer_env::OPENED.with(|o| o.borrow().clone()), ["steam://open/main"]);
+    }
 }
 
 #[cfg(test)]

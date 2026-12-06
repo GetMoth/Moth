@@ -4,7 +4,11 @@ export type FirstRunSteamLibrary = { back: string, primary: string, skip: string
 /**
  * Under the account name: "Signed in to Steam on this computer".
  */
-account_line: string, signed_in_today: string, found_top: string, found_lit: string, found_body: string, several_title: string, several_body: string, 
+account_line: string, signed_in_today: string, 
+/**
+ * An account last signed in a year or more ago; under a year the page counts days, weeks or months.
+ */
+signed_in_last_year: string, found_top: string, found_lit: string, found_body: string, several_title: string, several_body: string, 
 /**
  * What the account list is called, for a screen reader.
  */
@@ -12,4 +16,8 @@ several_label: string, several_primary: string, several_none: string, no_account
 /**
  * The key box on the installed-only screen, where a key brings in more.
  */
-key_body_installed: string, key_none_title: string, key_none_body: string, key_add: string, key_field_title: string, key_label: string, key_refused: string, paste: string, key_page: string, key_page_url: string, not_now: string, private_title: string, private_body: string, added_title: string, change_key: string, };
+key_body_installed: string, key_none_title: string, key_none_body: string, key_add: string, key_field_title: string, key_label: string, key_refused: string, paste: string, key_page: string, key_page_url: string, not_now: string, private_title: string, private_body: string, added_title: string, 
+/**
+ * In the Key added box while Steam is asked for the games the key owns.
+ */
+key_reading: string, change_key: string, };

@@ -10,7 +10,8 @@ export type SyncState = {
   progress: SyncProgress | null;
   /** Rust's words for the Sync all button, its refusal and the palette entries; null until the view loads. */
   copy: SyncStatus | null;
-  start: (scope: SyncScope) => void;
+  /** Starts a sync, or joins the one running; `onEnd` runs when that sync ends, however it ends. */
+  start: (scope: SyncScope, onEnd?: () => void) => void;
   cancel: () => void;
 };
 

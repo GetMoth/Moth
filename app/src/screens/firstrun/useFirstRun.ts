@@ -11,7 +11,7 @@ import { useShell } from "../../shell/context";
 import { useSync } from "../../shell/sync";
 import { messageOf, useUndoable } from "../../shell/useUndoable";
 import { clearDraft } from "./profileDraft";
-import { CASE_STEPS, STEP_ORDER, neighbour, ordinalOf, resumeStep } from "./steps";
+import { CASE_STEPS, STORED_STEPS, neighbour, ordinalOf, resumeStep } from "./steps";
 
 export type Evenings = { hours: number; weekStart: "monday" | "sunday" };
 
@@ -49,7 +49,7 @@ export function useFirstRun(onDone: () => void) {
   const hide = useCallback((id: string) => setHidden((h) => new Set(h).add(id)), []);
 
   const fail = useCallback((e: unknown) => toast(messageOf(e)), [toast]);
-  const steps = view?.steps ?? STEP_ORDER;
+  const steps = view?.steps ?? STORED_STEPS;
   const vanished = !!chosen && !!view && CASE_STEPS.includes(chosen) && !view.steps.includes(chosen);
   const step = chosen && view && vanished ? resumeStep(ordinalOf(chosen), view.steps) : chosen;
 

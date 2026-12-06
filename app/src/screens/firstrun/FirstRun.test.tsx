@@ -92,7 +92,7 @@ describe("first run: router", () => {
     expect(within(dialog).getByText("Prices")).toBeInTheDocument();
     await user.click(within(dialog).getByRole("button", { name: /^Continue/ }));
     expect(await within(dialog).findByRole("heading", { name: "Hours a week" })).toBeInTheDocument();
-    expect(set.mock.calls.map((c) => c[0])).toEqual([0, 8, 9, 1, 3]);
+    expect(set.mock.calls.map((c) => c[0])).toEqual([0, 8, 11, 1, 3]);
   });
 
   it("resumes from the stored step and Back and Escape go to the screen before", async () => {
@@ -130,8 +130,8 @@ describe("first run: router", () => {
     expect(await within(dialog).findByRole("heading", { name: "Set up your profile" })).toBeInTheDocument();
   });
 
-  it("a stored step 9 resumes on the Steam library step", async () => {
-    const { dialog } = await open({ getFirstRunStep: () => Promise.resolve({ step: 9, hours_set: false, finished: false }) });
+  it("a stored step 11 resumes on the Steam library step", async () => {
+    const { dialog } = await open({ getFirstRunStep: () => Promise.resolve({ step: 11, hours_set: false, finished: false }) });
     expect(await within(dialog).findByRole("heading", { name: /^Found your\s*Steam library$/ })).toBeInTheDocument();
   });
 

@@ -2621,13 +2621,34 @@ is never read and no file is written in Steam's folders.
 ## First run: the Steam library step (desktop, `SteamLibrary.tsx`, `first_run/steam_library.rs`, 2026-12-06)
 
 Approved design: `steamlib-mock/DESIGN.md` (Nenad's decisions of 2026-12-06). The step is `Step::SteamLibrary`, stored
-ordinal 9 and third in the flow (`hello → profile → steam_library → stores → …`), so the desktop dots read "Step 3 of 8".
+ordinal 11 and third in the flow (`hello → profile → steam_library → stores → …`), so the desktop dots read "Step 3 of 8".
+
+- **Stored ordinals (round S1, C5).** `Step::BY_ORDINAL` is `[Option<Step>; 12]`: 0 to 8 as before, 9 and 10 `None`,
+  11 `SteamLibrary`. The phone-onboarding branch (moth-phone) stores `Sync` as 9 and `PhoneGames` as 10, so the two
+  branches no longer share a number. At merge time the resolution is: put `Some(Self::Sync)` and
+  `Some(Self::PhoneGames)` into slots 9 and 10 (the array keeps its length 12), add `"sync", "phone_games"` in the
+  same two places in `STEP_ORDER` (`steps.ts`), give `Sync | PhoneGames` rank 0 next to Hello, keep `SteamLibrary => 2`
+  and `other => ordinal() + 2` in `rank()`, add `Sync | PhoneGames => 0` to `dot(desktop)`, and `SteamLibrary =>
+  Stores` to the phone's `phone_resume`. `MAX_STEP` is `Step::MAX_ORDINAL` (`BY_ORDINAL.len() - 1`), never a literal,
+  and `first_run_state::validate` refuses an ordinal with no step, so a gap cannot be written. Two tests hold the
+  lists together: moth-core's fixture test writes `BY_ORDINAL` to `app/src/api/fixtures/first_run/step_order.json`
+  and `steps.test.ts` compares `STEP_ORDER` with it, so a resolution that orders them differently fails. A stored 11
+  on Android resumes on Stores (`resumeStep`: the first step at or after the Steam step's flow place).
+- **Phone or desktop is the platform, never the window width.** In the app the step list comes from Rust's
+  `desktop` flag (the build target), so a narrow desktop window still gets the desktop flow with this step. The browser
+  fixture follows the same rule: `?platform=android` makes the preview the Android build (no step, `shared_phone`
+  dots, phone platform hint); without it first run is the desktop flow at any width. `fixturePhone()` (the preview's
+  platform hint for the rest of the app) reads `?platform=android|desktop` first and only falls back to the 720px
+  layout guess when the parameter is absent, so a narrow first-run preview of the phone takes `?platform=android`.
+  The phone branch picks its phone run with `usePhone({ mobile: narrow })`, which needs Rust's phone hint as well, so it
+  already follows the platform in the app; when it merges, its fixture must drop its own width test for the same flag.
 
 - **Desktop only.** Steam's files are never on a phone, and a phone's Steam library comes from the paired PC. So
   `first_run::steps(case, desktop)` and `shared_copy(lang, desktop)` take a `desktop` flag: `onboarding.rs` passes
   `!cfg!(target_os = "android")` (`FirstRunInput.desktop`). On Android the step is not in `steps`, there are seven dots
   and no `SteamLibrary` dot row. `Step::dot(desktop)` moves Stores and everything after it one dot right on a desktop.
-  The browser fixture stands in for the phone below 720px: it drops the step from `steps` and serves `shared_phone`.
+  The browser fixture stands in for the phone with `?platform=android`: it drops the step from `steps` and serves
+  `shared_phone`.
 - **Why its own step and not a Stores tile.** The read finishes before the screen opens, so the first thing after
   Profile is the person's own games and hours (highlight colour, the key numbers). Choosing between accounts, saying
   why nothing was found and offering a key each need a full screen with a way forward, and a tile among nine has no
@@ -2645,28 +2666,49 @@ ordinal 9 and third in the flow (`hello → profile → steam_library → stores
   "That folder doesn't hold a Steam library." from the copy, not the command's English error.
 - **No account** offers Open Steam (`open_steam_client`, which hands `steam://open/main` to the system; `open_link`
   takes web links only) and Look again; the window regaining focus reads Steam's files again, as the private-details
-  retry on Stores does.
+  retry on Stores does. A Rust test asserts it opens exactly `steam://open/main`; `command_names` holds its
+  registration to the adapter.
   `open_steam_client` lives in `onboarding.rs` and is registered in `lib.rs`. It is the one command this step adds to the
   backend contract (Moth Main's `first_run_steam_*` commands had no way to start the Steam client).
 - **Key box** (decision 5): optional, under the main action. With an account (`chosen`) the key is typed in place and
   tested as it lands (paste, or 32 characters typed) with `set_steam_credentials(key, chosen)`, so the SteamID is never
-  typed. Without one (no account, nothing, installed only) Add a key opens the existing Steam key dialog. A refused key
-  keeps the field open with the reason. `key.state` *added* shows how many games are the person's and how many are
-  shared. The *private* scene (key saved, game details private) is built and tested but `SteamKeyState` has no
-  `private` yet; it lights up when Rust sends it, reusing the Stores screen's privacy-settings link and Try again.
+  typed. Without one (no account, nothing, installed only) Add a key opens the existing Steam key dialog. The box is
+  quiet and sits under the main action because the key is never the way in. Only an `invalid` error (Steam's 401/403,
+  a key or SteamID of the wrong shape) shows "Steam refused this key"; any other failure (offline, Steam down, the
+  connector off, a wipe, a key that could not be saved) toasts its own translated message and keeps the field.
+  Saving a key only tests and stores it (`steam_setup::connect`); nothing imports the owned list, so right after the
+  save Rust's `key_status` counts 0 owned and 0 shared. The step therefore starts the same Steam refresh as Settings ›
+  Stores (`useSync().start("steam")`, which calls `sync_store`), shows "Reading your Steam library…" in the box, and
+  when that refresh ends (`start`'s `onEnd`, which also fires when the step joins a refresh already running) reads
+  `first_run_steam_library` again. Only then does `key.state` *added* show how many games are the person's and how
+  many are shared. `SteamKeyState` has *private* (since the Moth Main merge 23bebb21): `key_status` reports it when
+  the stored Steam sync error is the private-profile one, which only a refresh writes; so the private box appears
+  after that same refresh, and its Try again starts another refresh and reads again when it ends, not only when the
+  window regains focus. The dev fixture behaves the same: a saved key counts 0 until a `sync_store("steam")` ends.
 - **Words.** The fixed words are `FirstRunCopy.steam_library` (`first_run::steam_library_copy`). Counts that come with
   the read (games, hours, installed games, days since a sign-in, owned and shared games) are worded on the page with
   `tp`, the UI twin of `tr_plural`, because `SteamLibraryRead` carries numbers and no words. Hours are the read's
   minutes over 60, rounded. The several-accounts line is count-free ("More than one Steam account…") so it needs no
-  number word.
-- **Fixture.** `?firstrun=usual&firstrunstep=9&steamlib=found|several|no_account|nothing|installed_only|keyed|private|key_refused`
+  number word. The last sign-in reads as the design has it: "Signed in today", days up to 13, weeks (days / 7,
+  rounded) from 14 to 59 days, months (days / 30, whole) up to 364, then "Signed in last year" (`signed_in_today` and
+  `signed_in_last_year` come with the copy; the counted forms are ui plural keys). No relative-time helper in moth-core
+  or the frontend had these steps (`relative_age` stops at days, `ago_text` too).
+- **Headlines.** "Found your / Steam library" and "Found your installed / Steam games" are one catalogue key each
+  with a line break where the lit line starts (`"Found your\nSteam library"`); `steam_library_copy` splits it into
+  `found_top` and `found_lit`. Each language puts the break where its own words split (Turkish puts the noun first and
+  "bulundu" on the lit line), and no half is a generic fragment another screen could borrow. German and Hungarian
+  say "Steam games" on the lit line ("Gefunden: deine / Steam-Spiele", "Megvannak a / Steam-játékaid"):
+  "Steam-Bibliothek" and "Steam-könyvtárad" are wider than the 560px column at 56px and broke into three lines at
+  1440px (measured with the real fonts). Font size is never changed for a language.
+- **Fixture.** `?firstrun=usual&firstrunstep=11&steamlib=found|several|no_account|nothing|installed_only|keyed|private|key_refused`
   (`fixtures/steam_library/*.json`, hand-written data); `&steamfolder=ok` makes Choose the Steam folder find one.
 
 **Shared tag.** A game whose `family_shared` is set (only with a key whose owned list leaves it out, see above) gets a
 "Shared" text pill with the tooltip "Shared with you by family on Steam" (`SharedTag.tsx`). It uses no colour of its
-own: the queue pill's shape with a 10% text tint. Desktop puts it in the tile's flag row; the phone grid hides that
+own, only a neutral tint: the queue pill's shape with a 10% text tint, so it never competes with the status colours. Desktop puts it in the tile's flag row; the phone grid hides that
 row, so the phone shows it as a chip on the cover's top-start corner (the phone glyph sits top-end); the TV shelves
-draw the same chip. The game card shows Rust's `shared_tag` and `shared_line` under the copies line. Dev fixture:
+draw the same chip (tested in `SharedTag.test.tsx`). The list view (`ListRow.tsx`) has no Shared tag: the approved
+design shows it on tiles, covers and the card only, so the row is unchanged. The game card shows Rust's `shared_tag` and `shared_line` under the copies line. Dev fixture:
 `?shared=1` (four Steam games shared) and `&cardScene=balatro-shared`.
 
 ## Heroic as a fallback library (`moth-core/src/installed/heroic.rs`, `src/heroic_library.rs`, 2026-12-06)
@@ -3839,7 +3881,7 @@ The step list depends on the case, so a reload while the import runs can take th
 (Starts tonight when games arrive, Lighting when the import ends empty). The page then moves to the
 first step at or after its place in the flow, else the last one (`resumeStep`), and Back/Continue find their
 neighbour by flow place (`Step::rank`, `FLOW` in `steps.ts`), not by position in the list or by stored ordinal:
-Profile's ordinal is 8 but it comes second, and the desktop Steam library step's is 9 but it comes third. A step whose part of the view is missing shows a
+Profile's ordinal is 8 but it comes second, and the desktop Steam library step's is 11 but it comes third. A step whose part of the view is missing shows a
 "Loading…" card with Continue (Finish on the last step) instead of a blank dialog. A finish whose
 first pick failed to start puts the reason (`play_error`, or the `PlayResult`'s `problem`) after the
 landing toast, which keeps its Undo.
@@ -4353,7 +4395,7 @@ answers. The old onboarding commands are gone; `replay_setup` is first run's.
 - **Downgrades.** A build from before Profile clamps a stored step 8 to its `MAX_STEP` 7
   (`first_run_state.rs`), so a run paused on Profile resumes on the last screen (Starts tonight or First
   three) after a downgrade. Nothing else changes: there is no schema change, and upgrading again is safe.
-  A build from before the Steam library step clamps its 9 to 8 the same way, so a run paused there resumes on Profile.
+  A build from before the Steam library step clamps its 11 to 8 the same way, so a run paused there resumes on Profile.
 - **Finish** (`finish_first_run`): validates (at most 3 picks, no repeats, each exists in the library,
   hours 2 to 80, week start `monday` or `sunday`, `start_first` needs a pick), then in one transaction
   puts the picks at the front of Up next (`tonight::queue_add` per pick, anything already queued stays

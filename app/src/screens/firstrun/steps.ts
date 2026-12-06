@@ -1,7 +1,13 @@
 import type { FirstRunStep } from "../../bindings/FirstRunStep";
 
-/** The FirstRunStep ordinals Rust stores (hello 0 to starts_tonight 7, then profile 8 and steam_library 9, added last so saved runs keep their screens). */
-export const STEP_ORDER: readonly FirstRunStep[] = ["hello", "stores", "sources", "evenings", "lighting", "reveal", "first_three", "starts_tonight", "profile", "steam_library"];
+/**
+ * The FirstRunStep ordinals Rust stores (`Step::BY_ORDINAL`): hello 0 to starts_tonight 7, profile 8, steam_library 11. 9 and 10
+ * are held for the phone's steps (src-tauri/README.md "First run"). `steps.test.ts` holds this to Rust's table.
+ */
+export const STEP_ORDER: readonly (FirstRunStep | null)[] = ["hello", "stores", "sources", "evenings", "lighting", "reveal", "first_three", "starts_tonight", "profile", null, null, "steam_library"];
+
+/** Every step with an ordinal, in ordinal order. */
+export const STORED_STEPS: readonly FirstRunStep[] = STEP_ORDER.filter((s): s is FirstRunStep => s !== null);
 
 /** The order the screens come in: Profile and the desktop Steam library step follow Hello although their stored ordinals are the last ones. */
 const FLOW: readonly FirstRunStep[] = ["hello", "profile", "steam_library", "stores", "sources", "evenings", "lighting", "reveal", "first_three", "starts_tonight"];

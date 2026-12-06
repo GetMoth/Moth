@@ -19,12 +19,13 @@ import type { MothApi } from "./MothApi";
  * the key dialog (`steamConnected`) shows `sources_connected`. The desktop Steam library step reads
  * `fixtures/steam_library/<scene>.json`, chosen with `?steamlib=found|several|no_account|nothing|installed_only|keyed|private|key_refused`
  * (`found` by default; `key_refused` is `found` with every key refused, `&steamfolder=ok` makes Choose the Steam folder find one).
- * Below 720px the preview stands in for the phone, which has no Steam library step: the step leaves the flow and the dots
- * come from `shared_phone`. Only imported behind `import.meta.env.DEV`.
+ * A key saved on the step counts nothing until a Steam refresh ends (`steamRefreshed`), as Rust's read does. `?platform=android`
+ * stands in for the phone, which has no Steam library step: the step leaves the flow and the dots come from `shared_phone`.
+ * The window's width never decides it, so a narrow desktop window keeps the step. Only imported behind `import.meta.env.DEV`.
  */
 
 import { inLang } from "./fixtureLang";
-import { fixturePhone } from "./fixtureSettings";
+import stepOrder from "./fixtures/first_run/step_order.json";
 const files = import.meta.glob<unknown>("./fixtures/first_run/*.json", { eager: true, import: "default" });
 const steamFiles = import.meta.glob<SteamLibraryRead>("./fixtures/steam_library/*.json", { eager: true, import: "default" });
 
@@ -45,7 +46,10 @@ function steamRead(name: string): SteamLibraryRead {
   return structuredClone(found);
 }
 
-const STEAM_STEP = 9;
+const LAST_STEP = stepOrder.length - 1;
+
+/** `?platform=android`: the preview runs first run as the Android build does. */
+const android = (): boolean => typeof location !== "undefined" && new URLSearchParams(location.search).get("platform") === "android";
 
 export const FIRST_RUN_SCENES = [
   "usual",
@@ -101,7 +105,7 @@ const STEAM_KEY_INTRO = "Moth reads your library with a Steam Web API key and yo
 const NO_SIGN_IN = "Moth doesn't sign in to your Steam account. Steam's security can treat third-party sign-ins as a stolen session.";
 
 /** `steamConnected`: a Steam key was saved (the settings fixture's `setSteamCredentials`), so the screen shows Steam found. */
-type Fixture = { api: Api; due(): boolean; replay(): void; owns(token: string): boolean; undo(token: string): Promise<void>; onProgress(cb: (p: SyncProgress) => void): () => void; land(): void; steamConnected(): void };
+type Fixture = { api: Api; due(): boolean; replay(): void; owns(token: string): boolean; undo(token: string): Promise<void>; onProgress(cb: (p: SyncProgress) => void): () => void; land(): void; steamConnected(): void; steamRefreshed(): void };
 
 export function firstRunFixture(play: (appid: string) => Promise<PlayResult>): Fixture {
   const scene = sceneParam();
@@ -124,14 +128,17 @@ export function firstRunFixture(play: (appid: string) => Promise<PlayResult>): F
   const steamBase = steamScene() === "key_refused" ? "found" : steamScene();
   let steam = steamRead(steamBase);
   let steamKeyed = false;
+  let steamCounted = false;
   const steamNow = (): SteamLibraryRead => {
-    if (steamKeyed && (steam.state === "found" || steam.state === "several_accounts")) return { ...structuredClone(steam), key: steamRead("keyed").key };
+    if (steamKeyed && (steam.state === "found" || steam.state === "several_accounts")) {
+      return { ...structuredClone(steam), key: steamCounted ? steamRead("keyed").key : { state: "added", owned: 0, shared: 0 } };
+    }
     return structuredClone(steam);
   };
 
   const api: Api = {
     getFirstRunCopy: () => {
-      const { hello, profile, steam_library, device_languages, dots, landing_toast } = load<FirstRunCopy>(fixturePhone() ? "shared_phone" : "shared");
+      const { hello, profile, steam_library, device_languages, dots, landing_toast } = load<FirstRunCopy>(android() ? "shared_phone" : "shared");
       return Promise.resolve({ hello, profile, steam_library, device_languages, dots, landing_toast });
     },
     getFirstRunView: () => {
@@ -139,7 +146,7 @@ export function firstRunFixture(play: (appid: string) => Promise<PlayResult>): F
       const view = name.startsWith("sources_") ? { ...load<FirstRunView>(LANDED_SCENE), ...load<Pick<FirstRunView, "stores" | "sources">>(name) } : load<FirstRunView>(name);
       if (hours !== view.evenings.stepper.hours) view.evenings = load<Record<string, FirstRunEvenings>>("evenings")[String(hours)] ?? view.evenings;
       for (const w of view.evenings.week) w.on = w.value === weekStart;
-      if (fixturePhone()) view.steps = view.steps.filter((s) => s !== "steam_library");
+      if (android()) view.steps = view.steps.filter((s) => s !== "steam_library");
       return Promise.resolve(view);
     },
     getFirstRunEvenings: (hours, week) => {
@@ -149,7 +156,8 @@ export function firstRunFixture(play: (appid: string) => Promise<PlayResult>): F
     },
     getFirstRunStep: () => Promise.resolve({ ...resume }),
     setFirstRunStep: (step, options) => {
-      if (!Number.isInteger(step) || step < 0 || step > STEAM_STEP) return Promise.reject(new Error(`step ${step} is outside 0..=${STEAM_STEP}`));
+      if (!Number.isInteger(step) || step < 0 || step > LAST_STEP) return Promise.reject(new Error(`step ${step} is outside 0..=${LAST_STEP}`));
+      if (!stepOrder[step]) return Promise.reject(new Error(`step ${step} is not a screen on this device`));
       const h = options?.hoursPerWeek;
       if (h !== undefined && (!Number.isInteger(h) || h < 2 || h > 40)) return Promise.reject(new Error(`${h} hours a week is outside 2..=40`));
       if (options?.weekStart) weekStart = options.weekStart;
@@ -213,6 +221,10 @@ export function firstRunFixture(play: (appid: string) => Promise<PlayResult>): F
     steamConnected: () => {
       signedIn = true;
       steamKeyed = true;
+      steamCounted = false;
+    },
+    steamRefreshed: () => {
+      if (steamKeyed) steamCounted = true;
     },
     onProgress: (cb) => {
       listeners.add(cb);

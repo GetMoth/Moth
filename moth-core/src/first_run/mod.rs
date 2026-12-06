@@ -152,24 +152,41 @@ pub enum Step {
     StartsTonight,
     /// "Set up your profile", right after Hello. Added last so the saved ordinals 0 to 7 keep their screens.
     Profile,
-    /// "Found your Steam library", after Profile on a desktop only. Added last, so saved ordinals 0 to 8 keep their screens.
+    /// "Found your Steam library", after Profile on a desktop only. Stored as 11: 9 and 10 belong to the phone's steps.
     SteamLibrary,
 }
 
 impl Step {
-    /// Every step in stored-ordinal order: the position in this list is what `first_run_state.step` holds.
-    pub const BY_ORDINAL: [Step; 10] = [Self::Hello, Self::Stores, Self::Sources, Self::Evenings, Self::Lighting, Self::Reveal, Self::FirstThree, Self::StartsTonight, Self::Profile, Self::SteamLibrary];
+    /// Every stored ordinal and its step: the position in this list is what `first_run_state.step` holds. 9 and 10 are
+    /// held for the phone's Sync and PhoneGames steps (src-tauri/README.md "First run", stored ordinals).
+    pub const BY_ORDINAL: [Option<Step>; 12] = [
+        Some(Self::Hello),
+        Some(Self::Stores),
+        Some(Self::Sources),
+        Some(Self::Evenings),
+        Some(Self::Lighting),
+        Some(Self::Reveal),
+        Some(Self::FirstThree),
+        Some(Self::StartsTonight),
+        Some(Self::Profile),
+        None,
+        None,
+        Some(Self::SteamLibrary),
+    ];
+
+    /// The highest ordinal a row may hold.
+    pub const MAX_ORDINAL: u8 = (Self::BY_ORDINAL.len() - 1) as u8;
 
     pub fn ordinal(self) -> u8 {
-        Self::BY_ORDINAL.iter().position(|s| *s == self).unwrap_or(0) as u8
+        Self::BY_ORDINAL.iter().position(|s| *s == Some(self)).unwrap_or(0) as u8
     }
 
     pub fn from_ordinal(ordinal: u8) -> Option<Step> {
-        Self::BY_ORDINAL.get(usize::from(ordinal)).copied()
+        Self::BY_ORDINAL.get(usize::from(ordinal)).copied().flatten()
     }
 
     /// Where the screen sits in the flow, for "before" and "after": Profile (ordinal 8) comes second and the Steam library
-    /// step (ordinal 9) third.
+    /// step (ordinal 11) third.
     pub fn rank(self) -> u8 {
         match self {
             Self::Hello => 0,
@@ -382,7 +399,13 @@ mod tests {
             assert_eq!(Step::from_ordinal(n as u8), Some(*step));
             assert_eq!(step.ordinal(), n as u8);
         }
-        assert_eq!((Step::Profile.ordinal(), Step::from_ordinal(8), Step::from_ordinal(9), Step::from_ordinal(10)), (8, Some(Step::Profile), Some(Step::SteamLibrary), None));
+        assert_eq!((Step::Profile.ordinal(), Step::from_ordinal(8)), (8, Some(Step::Profile)));
+        assert_eq!((Step::from_ordinal(9), Step::from_ordinal(10)), (None, None), "9 and 10 are the phone branch's");
+        assert_eq!((Step::SteamLibrary.ordinal(), Step::from_ordinal(11), Step::from_ordinal(12)), (11, Some(Step::SteamLibrary), None));
+        assert_eq!(Step::MAX_ORDINAL, 11);
+        for step in SCREENS {
+            assert_eq!(Step::from_ordinal(step.ordinal()), Some(step), "{step:?} round-trips");
+        }
         let ranks: Vec<u8> = SCREENS.iter().map(|s| s.rank()).collect();
         assert!(ranks.windows(2).all(|w| w[0] < w[1]), "SCREENS is in flow order and the ranks follow it");
         assert!(Step::Profile.rank() < Step::Stores.rank() && Step::Profile.rank() > Step::Hello.rank());
