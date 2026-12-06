@@ -267,11 +267,16 @@ fn fill(text: &str, args: &[&str]) -> String {
         } else {
             name.parse::<usize>().ok().and_then(|n| n.checked_sub(1))
         };
+        rest = &tail[end + 1..];
         match slot.and_then(|s| args.get(s)) {
-            Some(v) => out.push_str(v),
+            Some(v) => {
+                out.push_str(v);
+                if v.ends_with('.') && rest.starts_with('.') && !rest.starts_with("..") {
+                    rest = &rest[1..];
+                }
+            }
             None => out.push_str(&tail[..=end]),
         }
-        rest = &tail[end + 1..];
     }
     out.push_str(rest);
     out

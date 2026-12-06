@@ -49,8 +49,8 @@ pub fn decimal(lang: Lang, value: f64, places: usize) -> String {
 const MONTHS: [&str; 12] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const WEEKDAYS: [&str; 7] = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
-fn in_sentence(lang: Lang, word: String) -> String {
-    if lang == Lang::Finnish {
+fn lower_in(lang: Lang, word: String, langs: &[Lang]) -> String {
+    if langs.contains(&lang) {
         word.to_lowercase()
     } else {
         word
@@ -58,11 +58,11 @@ fn in_sentence(lang: Lang, word: String) -> String {
 }
 
 pub fn month_short(lang: Lang, date: NaiveDate) -> String {
-    in_sentence(lang, tr(lang, MONTHS[date.month0() as usize]))
+    lower_in(lang, tr(lang, MONTHS[date.month0() as usize]), &[Lang::Finnish, Lang::Czech, Lang::Danish])
 }
 
 pub fn weekday_short(lang: Lang, date: NaiveDate) -> String {
-    in_sentence(lang, tr(lang, WEEKDAYS[date.weekday().num_days_from_monday() as usize]))
+    lower_in(lang, tr(lang, WEEKDAYS[date.weekday().num_days_from_monday() as usize]), &[Lang::Finnish])
 }
 
 /// The month as it reads after a day number, where that differs from `month_short`: the genitive ("5 мая", "5 maja").

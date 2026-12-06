@@ -306,3 +306,24 @@ fn a_date_writes_the_month_in_its_in_date_form() {
     assert_eq!(day_range(Lang::Russian, chrono::NaiveDate::from_ymd_opt(2026, 5, 4).unwrap(), chrono::NaiveDate::from_ymd_opt(2026, 5, 10).unwrap()), "4\u{2013}10 \u{43c}\u{430}\u{44f}");
     assert_eq!(day_phrase(Lang::Russian, chrono::NaiveDate::from_ymd_opt(2026, 5, 5).unwrap(), 2026, DatePrep::Around), "\u{43e}\u{43a}\u{43e}\u{43b}\u{43e} 5 \u{43c}\u{430}\u{44f}");
 }
+
+#[test]
+fn czech_and_danish_short_months_are_lower_case() {
+    let d = |m| chrono::NaiveDate::from_ymd_opt(2026, m, 8).unwrap();
+    assert_eq!(day_label(Lang::Czech, d(9), 2026), "8. z\u{e1}\u{159}");
+    assert_eq!(day_label(Lang::Czech, d(12), 2026), "8. pro");
+    assert_eq!(day_label(Lang::Danish, d(3), 2026), "8. mar");
+    assert_eq!(day_label(Lang::Danish, d(5), 2026), "8. maj");
+    assert_eq!(day_label(Lang::German, d(3), 2026), "8. M\u{e4}r");
+    assert_eq!(day_range(Lang::Czech, d(9), chrono::NaiveDate::from_ymd_opt(2026, 9, 13).unwrap()), "8.\u{2013}13. z\u{e1}\u{159}");
+}
+
+#[test]
+fn a_slot_that_ends_in_a_full_stop_does_not_double_the_sentence_s_one() {
+    assert_eq!(fill("ekkor ker\u{fc}l ki: {}.", &["m\u{e1}rc. 8."]), "ekkor ker\u{fc}l ki: m\u{e1}rc. 8.");
+    assert_eq!(fill("tu finiras vers {}.", &["le 11 nov."]), "tu finiras vers le 11 nov.");
+    assert_eq!(fill("Endet am {}.", &["8. M\u{e4}r"]), "Endet am 8. M\u{e4}r.");
+    assert_eq!(fill("Wait for {}...", &["v1."]), "Wait for v1....");
+    let hu = tr_with(Lang::Hungarian, "Leaves {} on {}.", &["Game Pass", &day_label(Lang::Hungarian, chrono::NaiveDate::from_ymd_opt(2026, 3, 8).unwrap(), 2026)]);
+    assert!(hu.ends_with("m\u{e1}rc. 8.") && !hu.ends_with(".."), "{hu}");
+}
