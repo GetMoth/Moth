@@ -5,7 +5,7 @@ use super::YearWindow;
 use super::dates::{day_label, day_label_dow, month_full_n, month_short, weekday_full_n, weekday_short_n};
 use super::facts::{first_of_month, hours_of, late_hours_share, pct, same_day_in_year, shift_months, watch_from, week_start, Ctx, Span, WindowFacts};
 use crate::format::fh;
-use crate::i18n::{tr, tr_with, Lang};
+use crate::i18n::{tr, tr_with, DatePrep, Lang};
 
 
 const HEAT_TIERS: [f64; 5] = [0.5, 1.0, 2.0, 3.5, f64::INFINITY];
@@ -245,9 +245,17 @@ fn heat_cell(ctx: &Ctx, year: &WindowFacts, day: NaiveDate, from: NaiveDate) -> 
     }
 }
 
+fn since_day(lang: Lang, from: NaiveDate, this_year: i32) -> String {
+    if crate::i18n::joins_date(lang) {
+        crate::i18n::day_phrase(lang, from, this_year, DatePrep::Since)
+    } else {
+        tr_with(lang, "since {}", &[&day_label(lang, from, this_year)])
+    }
+}
+
 fn since_phrase(ctx: &Ctx, year: &WindowFacts, from: NaiveDate) -> String {
     if from > year.span.from {
-        tr_with(ctx.lang(), "since {}", &[&day_label(ctx.lang(), from, ctx.today().year())])
+        since_day(ctx.lang(), from, ctx.today().year())
     } else if is_all(ctx) {
         tr(ctx.lang(), "in all")
     } else {
@@ -379,7 +387,7 @@ fn running(ctx: &Ctx, year: &WindowFacts) -> Option<RunningChart> {
         )
     } else {
         let place = if from > year.span.from {
-            tr_with(lang, "since Moth started recording on {}", &[&day_label(lang, from, ctx.today().year())])
+            tr_with(lang, "since Moth started recording on {}", &[&crate::i18n::day_phrase(lang, from, ctx.today().year(), DatePrep::On)])
         } else if is_all(ctx) {
             tr(lang, "in all")
         } else {

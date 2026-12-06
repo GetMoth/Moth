@@ -1,9 +1,9 @@
 use chrono::{Datelike, NaiveDate};
 
-use super::{day_label, month_short, Lang};
+use super::{day_label, day_label_dow, month_short, weekday_short, Lang};
 
 /// The role a date plays in a sentence. `From` and `To` are the two ends of a move ("moved from 3 Mar to 10 Apr"),
-/// `Until` the end of a span.
+/// `Until` the end of a span, `Since` the start of one that runs to now.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum DatePrep {
     On,
@@ -13,6 +13,24 @@ pub enum DatePrep {
     From,
     To,
     Until,
+    Since,
+}
+
+/// Whether `day_phrase` carries the preposition or case for `lang`, so its catalogue texts leave it out.
+pub fn joins_date(lang: Lang) -> bool {
+    matches!(lang, Lang::Italian | Lang::French | Lang::Spanish | Lang::German | Lang::Dutch | Lang::Russian | Lang::Estonian | Lang::Latvian)
+}
+
+/// `day_phrase` for the On role with the weekday in front of the day ("am Mo 5. Mär", "le lun. 5 mars", "E 5. märtsil").
+pub fn day_phrase_dow(lang: Lang, date: NaiveDate, this_year: i32) -> String {
+    let weekday = weekday_short(lang, date);
+    match lang {
+        Lang::French => format!("le {weekday} {}", french(lang, date, this_year, DatePrep::On).trim_start_matches("le ")),
+        Lang::Estonian => format!("{weekday} {}", estonian(date, this_year, DatePrep::On)),
+        Lang::Latvian => format!("{weekday} {}", latvian(date, this_year, DatePrep::On)),
+        Lang::Italian => day_label_dow(lang, date, this_year),
+        _ => format!("{}{}", lead(lang, DatePrep::On).unwrap_or(""), day_label_dow(lang, date, this_year)),
+    }
 }
 
 /// A date ready to drop into a sentence for its role (see app/src/i18n/README.md for which languages carry the preposition).
@@ -31,11 +49,11 @@ pub fn day_phrase(lang: Lang, date: NaiveDate, this_year: i32, prep: DatePrep) -
 
 fn lead(lang: Lang, prep: DatePrep) -> Option<&'static str> {
     use DatePrep::*;
-    let table: [&str; 7] = match lang {
-        Lang::Spanish => ["el ", "para el ", "hacia el ", "después del ", "del ", "al ", "hasta el "],
-        Lang::German => ["am ", "bis zum ", "etwa am ", "nach dem ", "vom ", "auf den ", "bis zum "],
-        Lang::Dutch => ["op ", "tegen ", "rond ", "na ", "van ", "naar ", "tot "],
-        Lang::Russian => ["", "к ", "около ", "после ", "с ", "на ", "до "],
+    let table: [&str; 8] = match lang {
+        Lang::Spanish => ["el ", "para el ", "hacia el ", "después del ", "del ", "al ", "hasta el ", "desde el "],
+        Lang::German => ["am ", "bis zum ", "etwa am ", "nach dem ", "vom ", "auf den ", "bis zum ", "seit dem "],
+        Lang::Dutch => ["op ", "tegen ", "rond ", "na ", "van ", "naar ", "tot ", "sinds "],
+        Lang::Russian => ["", "к ", "около ", "после ", "с ", "на ", "до ", "с "],
         _ => return None,
     };
     let at = match prep {
@@ -46,6 +64,7 @@ fn lead(lang: Lang, prep: DatePrep) -> Option<&'static str> {
         From => 4,
         To => 5,
         Until => 6,
+        Since => 7,
     };
     Some(table[at])
 }
@@ -64,7 +83,7 @@ fn italian(lang: Lang, date: NaiveDate, this_year: i32, prep: DatePrep) -> Strin
         By => ("entro il ", "entro l'"),
         Around => ("intorno al ", "intorno all'"),
         After => ("dopo il ", "dopo l'"),
-        From => ("dal ", "dall'"),
+        From | Since => ("dal ", "dall'"),
         To => ("al ", "all'"),
         Until => ("fino al ", "fino all'"),
     };
@@ -84,6 +103,7 @@ fn french(lang: Lang, date: NaiveDate, this_year: i32, prep: DatePrep) -> String
         From => "du ",
         To => "au ",
         Until => "jusqu'au ",
+        Since => "depuis le ",
     };
     format!("{lead}{day} {}{}", month_short(lang, date), year_tail(date, this_year))
 }
@@ -104,6 +124,7 @@ fn estonian(date: NaiveDate, this_year: i32, prep: DatePrep) -> String {
         From => format!("{day}{stem}lt"),
         To => format!("{day}{stem}le"),
         Until => format!("{day}{stem}ni"),
+        Since => format!("{day}{stem}st"),
     }
 }
 
@@ -133,6 +154,7 @@ fn latvian(date: NaiveDate, this_year: i32, prep: DatePrep) -> String {
         By | Until => format!("līdz {day}{dative}"),
         Around => format!("ap {day}{accusative}"),
         After => format!("pēc {day}{genitive}"),
+        Since => format!("kopš {day}{genitive}"),
         From => format!("no {day}{genitive}"),
         To => format!("uz {day}{accusative}"),
     }

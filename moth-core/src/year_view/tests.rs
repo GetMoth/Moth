@@ -48,6 +48,21 @@ fn thin() -> YearInput {
 }
 
 #[test]
+fn the_recording_start_reads_as_a_date_in_its_sentence() {
+    use crate::i18n::Lang;
+    let note = |lang| {
+        let mut i = thin();
+        i.lang = lang;
+        let v = build(&i);
+        (v.watching_note.unwrap_or_default(), v.card.stats[0].sub.clone())
+    };
+    assert_eq!(note(Lang::German), ("Moth zeichnet seit dem 13. Aug auf.".to_string(), "von 14 seit dem 13. Aug".to_string()));
+    assert_eq!(note(Lang::Estonian).0, "Moth on salvestanud 13. augustist.");
+    assert_eq!(note(Lang::Latvian).0, "Moth ieraksta kop\u{161} 13. augusta.");
+    assert_eq!(note(Lang::Italian).1, "su 14 dal 13 ago");
+}
+
+#[test]
 fn a_thin_history_says_when_watching_began_and_hides_comparisons() {
     let v = build(&thin());
     assert_eq!(v.watching_note.as_deref(), Some("Moth has been recording since 13 Aug."));

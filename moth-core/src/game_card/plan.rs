@@ -115,7 +115,7 @@ pub(super) fn sentence(inp: &CardInput, done: Option<NaiveDate>) -> Vec<TextPart
     }
     let weekly = mono(fh(inp.plan.hours_per_lane));
     let tail = match plan_item(inp).filter(|i| i.start_day > 0.5) {
-        Some(i) => rich(lang, "Planned to start {}, at {} a week.", vec![mono(dl(lang, inp.today, date_at(inp.today, i.start_day))), weekly]),
+        Some(i) => rich(lang, "Planned to start {}, at {} a week.", vec![mono(phrase(lang, inp.today, date_at(inp.today, i.start_day), DatePrep::On)), weekly]),
         None => rich(lang, "The date assumes {} a week on this game, its share of your weekly hours.", vec![weekly]),
     };
     parts.push(plain(" "));

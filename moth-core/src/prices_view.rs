@@ -7,7 +7,7 @@ use std::collections::BTreeMap;
 use chrono::{Datelike, NaiveDate};
 use serde::Serialize;
 
-use crate::i18n::{day_label, day_phrase, decimal, DatePrep};
+use crate::i18n::{day_phrase, decimal, DatePrep};
 use crate::i18n::{tr, tr_plural, tr_plural_with, tr_with, Lang};
 use crate::prices::{age_seconds, cheapest, dated_low, is_lowest_ever, sort_cheapest_first, HistorySeries, PriceSummary, StorePrice};
 
@@ -346,7 +346,7 @@ pub fn game_view(lang: Lang, input: &GameInput, today: NaiveDate) -> WishGameVie
     } else {
         let day = input.summary.history_low.as_ref().zip(input.series).and_then(|(low, s)| dated_low(low, s).day).and_then(|d| day_of(&d));
         match day {
-            Some(d) => tr_with(lang, "Lowest ever {}, on {}", &[&money(lang, low_cents, &currency), &day_label(lang, d, today.year())]),
+            Some(d) => tr_with(lang, "Lowest ever {}, on {}", &[&money(lang, low_cents, &currency), &day_phrase(lang, d, today.year(), DatePrep::On)]),
             None => tr_with(lang, "Lowest ever {}", &[&money(lang, low_cents, &currency)]),
         }
     };

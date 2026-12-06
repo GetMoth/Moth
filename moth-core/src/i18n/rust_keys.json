@@ -2975,7 +2975,7 @@
  {
   "key": "In 2 weeks",
   "placeholders": 0,
-  "where": "moth-core/src/week_picks.rs:48"
+  "where": "moth-core/src/week_picks.rs:44"
  },
  {
   "key": "In Infinite Backlog, export your game collection as CSV. The file is named like InfiniteBacklog_GameCollection_2025-12-20.csv.",
@@ -2990,7 +2990,7 @@
  {
   "key": "In a month",
   "placeholders": 0,
-  "where": "moth-core/src/week_picks.rs:48"
+  "where": "moth-core/src/week_picks.rs:44"
  },
  {
   "key": "In sync",
@@ -12113,7 +12113,7 @@
  {
   "key": "{} · ends {}",
   "placeholders": 2,
-  "where": "moth-core/src/week_picks.rs:66"
+  "where": "moth-core/src/week_picks.rs:62"
  },
  {
   "key": "{} · from your wishlist",

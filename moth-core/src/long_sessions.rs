@@ -6,7 +6,7 @@ use std::collections::HashSet;
 
 use chrono::{Datelike, NaiveDate};
 
-use crate::i18n::{day_label_dow, tr, tr_with, Lang};
+use crate::i18n::{day_phrase_dow, tr, tr_with, Lang};
 use serde::Serialize;
 
 /// Never ask about anything shorter than this.
@@ -68,7 +68,7 @@ pub fn long_sessions(lang: Lang, sessions: &[SessionFact], today: NaiveDate, ans
             id: s.id,
             start: s.start.clone(),
             title: tr(lang, "Was all of that play?"),
-            sub: tr_with(lang, "{} · {} on {}", &[&s.name, &length(lang, s.minutes), &day_label_dow(lang, s.day, s.day.year())]),
+            sub: tr_with(lang, "{} · {} on {}", &[&s.name, &length(lang, s.minutes), &day_phrase_dow(lang, s.day, s.day.year())]),
             keep: tr(lang, "Keep it"),
             review: tr(lang, "Fix in Stats"),
         })
@@ -96,6 +96,17 @@ mod tests {
         assert_eq!(asked[0].sub, "Hades II · 9h 12m on Wed 14 Oct");
         let kept: HashSet<i64> = [asked[0].id].into();
         assert!(long_sessions(Lang::English, &list, today, &kept).is_empty());
+    }
+
+    #[test]
+    fn the_day_of_a_long_session_reads_as_a_date_in_its_sentence() {
+        let today = NaiveDate::from_ymd_opt(2026, 10, 15).unwrap();
+        let mut list: Vec<SessionFact> = (1..=20).map(|i| s(&format!("2026-09-{i:02}T20:00"), (2026, 9, i), 80.0, true)).collect();
+        list.push(s("2026-10-14T20:00", (2026, 10, 14), 552.0, true));
+        let sub = |lang| long_sessions(lang, &list, today, &HashSet::new())[0].sub.clone();
+        assert!(sub(Lang::German).ends_with(" am Mi 14. Okt"), "{}", sub(Lang::German));
+        assert!(sub(Lang::Italian).ends_with(" mer 14 ott") && !sub(Lang::Italian).contains(" il "), "{}", sub(Lang::Italian));
+        assert!(sub(Lang::Latvian).ends_with(" 14. oktobr\u{12b}"), "{}", sub(Lang::Latvian));
     }
 
     #[test]

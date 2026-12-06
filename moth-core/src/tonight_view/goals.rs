@@ -3,7 +3,7 @@ use serde::Serialize;
 
 use super::TonightInput;
 use crate::format::fh;
-use crate::i18n::{tr, tr_plural, tr_with, Lang};
+use crate::i18n::{day_phrase, tr, tr_plural, tr_with, DatePrep, Lang};
 use crate::game_card::{BigStat, Tone};
 use crate::goal::{self, GameGoal, GoalInput, GoalProgress, Length, Mode, Play, Verdict};
 use crate::stats::WeekStart;
@@ -115,7 +115,7 @@ fn progress_of(inp: &TonightInput, g: &GoalIn, length_hours: f64) -> GoalProgres
 
 fn say_of(lang: Lang, p: &GoalProgress, g: &GoalIn, today: NaiveDate) -> GoalSay {
     let target = g.target;
-    let when = target.map(|t| crate::i18n::day_label(lang, t, today.year())).unwrap_or_default();
+    let when = target.map(|t| day_phrase(lang, t, today.year(), DatePrep::On)).unwrap_or_default();
     match &p.verdict {
         Verdict::Done => GoalSay { lead: tr(lang, "Goal reached."), rest: String::new(), tone: Tone::Good },
         // Waits for a release with no date yet: Moth checks every day, there is nothing to pick.
@@ -157,8 +157,8 @@ fn full_of(inp: &TonightInput, g: &GoalIn, length_hours: f64, p: &GoalProgress) 
     let title = if g.goal.mode == Mode::NewRun { tr_with(lang, "{}, new run", &[&g.name]) } else { g.name.clone() };
     let how = format!("{} · {}, {}", mode_name(lang, g.goal.mode), length_name(lang, g.goal.length), fh(length_hours));
     let subtitle = match (&g.release_name, g.target) {
-        (Some(r), Some(t)) => format!("{} · {} · {how}", tr_with(lang, "before {}", &[r]), tr_with(lang, "out {}", &[&crate::i18n::day_label(lang, t, today.year())])),
-        (None, Some(t)) => format!("{} · {how}", tr_with(lang, "by {}", &[&crate::i18n::day_label(lang, t, today.year())])),
+        (Some(r), Some(t)) => format!("{} · {} · {how}", tr_with(lang, "before {}", &[r]), tr_with(lang, "out {}", &[&day_phrase(lang, t, today.year(), DatePrep::On)])),
+        (None, Some(t)) => format!("{} · {how}", tr_with(lang, "by {}", &[&day_phrase(lang, t, today.year(), DatePrep::By)])),
         (Some(r), None) => format!("{} · {} · {how}", tr_with(lang, "before {}", &[r]), tr(lang, "no date yet")),
         (None, None) => format!("{} · {how}", tr(lang, "no date yet")),
     };
@@ -175,13 +175,12 @@ fn full_of(inp: &TonightInput, g: &GoalIn, length_hours: f64, p: &GoalProgress) 
         (Verdict::Late { .. }, Some(d)) if length_hours > 0.0 => Some(((p.done_hours + p.pace_per_week * d.max(0) as f64 / 7.0) / length_hours).clamp(0.0, 1.0)),
         _ => None,
     };
-    let mut legend = vec![tr_with(lang, "{} played this run · since {}", &[&fh(p.run_hours), &crate::i18n::day_label(lang, g.goal.start_day, today.year())])];
+    let mut legend = vec![tr_with(lang, "{} played this run · since {}", &[&fh(p.run_hours), &day_phrase(lang, g.goal.start_day, today.year(), DatePrep::Since)])];
     if let Some(f) = p.projected_finish.filter(|_| p.to_go_hours > 0.0 && p.pace_per_week > 0.0) {
         legend.push(tr_with(lang, "at your pace: {}", &[&crate::i18n::day_label(lang, f, today.year())]));
     }
     if let Some(t) = g.target {
-        let d = crate::i18n::day_label(lang, t, today.year());
-        legend.push(if g.release_name.is_some() { tr_with(lang, "out {}", &[&d]) } else { tr_with(lang, "by {}", &[&d]) });
+        legend.push(if g.release_name.is_some() { tr_with(lang, "out {}", &[&day_phrase(lang, t, today.year(), DatePrep::On)]) } else { tr_with(lang, "by {}", &[&day_phrase(lang, t, today.year(), DatePrep::By)]) });
     }
     let (weeks, need_line) = weeks_of(lang, p);
     let weeks_note = match p.needed_per_week.filter(|_| p.to_go_hours > 0.0) {

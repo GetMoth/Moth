@@ -145,7 +145,7 @@ pub fn bind<Tz: TimeZone>(conn: &Connection, pending: &[Delta], tz: &Tz, now: Da
 fn when_label<Tz: TimeZone>(lang: Lang, tz: &Tz, at: DateTime<FixedOffset>) -> String {
     use chrono::Datelike;
     let local = at.with_timezone(&tz.offset_from_utc_datetime(&at.naive_utc()).fix()).naive_local();
-    moth_core::i18n::tr_with(lang, "{}, {}", &[&moth_core::i18n::day_label_dow(lang, local.date(), local.date().year()), &local.format("%H:%M").to_string()])
+    moth_core::i18n::tr_with(lang, "{}, {}", &[&moth_core::i18n::day_phrase_dow(lang, local.date(), local.date().year()), &local.format("%H:%M").to_string()])
 }
 
 /// The plain notices in the reader's language, newest last.
@@ -281,6 +281,15 @@ mod tests {
     fn first_day(loaded: &Loaded, now: &str) -> Vec<moth_core::placement::PlacementDayInput> {
         let delta = loaded.pending().remove(0);
         loaded.with_context_at(&Utc, stamp_of(now).fixed_offset(), |ctx| core_placement::suggested_days(&delta, ctx))
+    }
+
+    #[test]
+    fn the_start_of_a_lost_session_reads_as_a_date_in_its_sentence() {
+        let start = DateTime::parse_from_rfc3339("2026-08-14T20:15:00+00:00").unwrap();
+        assert_eq!(when_label(Lang::German, &Utc, start), "am Fr 14. Aug, 20:15");
+        assert_eq!(when_label(Lang::Latvian, &Utc, start), "Pk 14. august\u{101}, 20:15");
+        assert_eq!(when_label(Lang::Estonian, &Utc, start), "R 14. augustil, 20:15");
+        assert_eq!(when_label(Lang::English, &Utc, start), "Fri 14 Aug, 20:15");
     }
 
     #[test]

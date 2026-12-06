@@ -441,7 +441,7 @@ fn entry_from(lang: Lang, listed: &[RewindMonth], today: NaiveDate) -> RewindEnt
             let (year, month) = next_month(today);
             let this = month_full_n(lang, today.month());
             let first = NaiveDate::from_ymd_opt(year, month, 1).unwrap_or(today);
-            RewindEntry { playable: false, label: tr_with(lang, "The {} recap arrives on {}", &[&this, &crate::i18n::day_label(lang, first, today.year())]), scope: None }
+            RewindEntry { playable: false, label: tr_with(lang, "The {} recap arrives on {}", &[&this, &crate::i18n::day_phrase(lang, first, today.year(), crate::i18n::DatePrep::On)]), scope: None }
         }
     }
 }

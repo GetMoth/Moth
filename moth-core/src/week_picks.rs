@@ -32,10 +32,6 @@ fn day_month(lang: Lang, d: NaiveDate) -> String {
     i18n::day_label(lang, d, d.year())
 }
 
-fn long_day(lang: Lang, d: NaiveDate) -> String {
-    i18n::day_label_dow(lang, d, d.year())
-}
-
 fn week_end(ws: WeekStart, d: NaiveDate) -> NaiveDate {
     ws.week_start_of(d) + Duration::days(6)
 }
@@ -63,7 +59,7 @@ pub fn week_list(lang: Lang, today: NaiveDate, ws: WeekStart) -> Vec<WeekPick> {
         .map(|i| {
             let end = first + Duration::days(i * 7);
             let name = if i == 0 { tr(lang, "This week") } else { tr_with(lang, "Week of {}", &[&day_month(lang, end - Duration::days(6))]) };
-            WeekPick { value: end.to_string(), label: tr_with(lang, "{} · ends {}", &[&name, &long_day(lang, end)]) }
+            WeekPick { value: end.to_string(), label: tr_with(lang, "{} · ends {}", &[&name, &i18n::day_phrase_dow(lang, end, end.year())]) }
         })
         .collect()
 }

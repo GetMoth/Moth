@@ -285,6 +285,17 @@ fn the_details_tab_says_where_a_game_is_installed_by_folder_name_and_never_the_p
 }
 
 #[test]
+fn the_leaving_date_reads_as_a_date_in_its_sentence() {
+    use crate::i18n::Lang;
+    let note = |lang, d| subscription_note(lang, "game_pass", Some(d), None, today()).unwrap().text;
+    let march_8 = chrono::NaiveDate::from_ymd_opt(2027, 3, 8).unwrap();
+    assert_eq!(note(Lang::German, march_8), "Verl\u{e4}sst Game Pass am 8. M\u{e4}r 2027.");
+    assert_eq!(note(Lang::Italian, march_8), "Esce da Game Pass l'8 mar 2027.");
+    assert_eq!(note(Lang::Estonian, march_8), "Lahkub teenusest Game Pass 2027. aasta 8. m\u{e4}rtsil.");
+    assert_eq!(note(Lang::Latvian, march_8), "Pamet Game Pass 2027. gada 8. mart\u{101}.");
+}
+
+#[test]
 fn subscription_leaving_soon_is_urgent_and_compares_with_the_finish_date() {
     let leaves = today() + Duration::days(10);
     let n = subscription_note(crate::i18n::Lang::English, "game_pass", Some(leaves), Some(today() + Duration::days(30)), today()).unwrap();

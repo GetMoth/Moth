@@ -218,7 +218,7 @@ pub(super) fn undated_item(inp: &TonightInput, g: &ViewGame) -> RadarItem {
 }
 
 fn added_text(inp: &TonightInput, added: Option<NaiveDate>) -> String {
-    added.map(|d| tr_with(inp.lang, "Added {}", &[&crate::i18n::day_label(inp.lang, d, inp.today.year())])).unwrap_or_default()
+    added.map(|d| tr_with(inp.lang, "Added {}", &[&crate::i18n::day_phrase(inp.lang, d, inp.today.year(), crate::i18n::DatePrep::On)])).unwrap_or_default()
 }
 
 pub(super) fn radar_view(inp: &TonightInput) -> RadarView {

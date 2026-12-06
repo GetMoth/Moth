@@ -273,3 +273,24 @@ fn a_day_range_follows_each_language_s_day_month_order() {
     assert_eq!(day_range(Lang::Hungarian, d(9, 7), d(9, 13)), "szept. 7\u{2013}13.");
     assert_eq!(day_range(Lang::Japanese, d(9, 7), d(9, 7)), "9\u{6708}7\u{65e5}");
 }
+
+#[test]
+fn since_and_the_weekday_phrase_carry_the_preposition_or_case() {
+    use DatePrep::Since;
+    let d = |m, dd| chrono::NaiveDate::from_ymd_opt(2026, m, dd).unwrap();
+    let at = |lang, date| day_phrase(lang, date, 2026, Since);
+    assert_eq!(at(Lang::German, d(3, 8)), "seit dem 8. M\u{e4}r");
+    assert_eq!(at(Lang::Italian, d(3, 8)), "dall'8 mar");
+    assert_eq!(at(Lang::Italian, d(3, 1)), "dal 1\u{b0} mar");
+    assert_eq!(at(Lang::French, d(3, 1)), "depuis le 1er mars");
+    assert_eq!(at(Lang::Spanish, d(3, 8)), "desde el 8 mar");
+    assert_eq!(at(Lang::Estonian, d(3, 8)), "8. m\u{e4}rtsist");
+    assert_eq!(at(Lang::Latvian, d(3, 8)), "kop\u{161} 8. marta");
+    assert_eq!(at(Lang::English, d(3, 8)), "8 Mar");
+    assert_eq!(day_phrase_dow(Lang::German, d(3, 8), 2026), "am So 8. M\u{e4}r");
+    assert_eq!(day_phrase_dow(Lang::French, d(3, 1), 2026), "le dim. 1er mars");
+    assert_eq!(day_phrase_dow(Lang::Estonian, d(3, 8), 2026), "P 8. m\u{e4}rtsil");
+    assert_eq!(day_phrase_dow(Lang::Italian, d(3, 8), 2026), "dom 8 mar");
+    assert_eq!(day_phrase_dow(Lang::English, d(3, 8), 2026), "Sun 8 Mar");
+    assert!(joins_date(Lang::Latvian) && !joins_date(Lang::Polish));
+}

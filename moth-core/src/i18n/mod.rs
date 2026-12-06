@@ -7,7 +7,7 @@ pub(crate) mod helpers;
 mod plural;
 
 pub use fmt::{day_label, day_label_dow, day_range, decimal, group, group_separator, month_short, weekday_in_sentence, weekday_short};
-pub use phrase::{day_phrase, in_month, DatePrep};
+pub use phrase::{day_phrase, day_phrase_dow, in_month, joins_date, DatePrep};
 
 pub use plural::{plural_category, PluralCategory};
 

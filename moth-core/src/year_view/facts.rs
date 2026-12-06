@@ -3,7 +3,7 @@ use std::collections::{BTreeMap, HashMap};
 use chrono::{Datelike, Duration, NaiveDate, Timelike};
 
 use super::{YearGame, YearInput, YearSession, YearWindow};
-use super::dates::{day_label, month_full_n};
+use super::dates::month_full_n;
 use crate::i18n::{tr, tr_with, Lang};
 use crate::tonight_view::TextPart;
 
@@ -204,7 +204,7 @@ impl<'a> Ctx<'a> {
 
     pub fn watching_note(&self) -> Option<String> {
         let first = self.first_day?;
-        (first > self.year_span().from).then(|| tr_with(self.lang(), "Moth has been recording since {}.", &[&day_label(self.lang(), first, self.today().year())]))
+        (first > self.year_span().from).then(|| tr_with(self.lang(), "Moth has been recording since {}.", &[&crate::i18n::day_phrase(self.lang(), first, self.today().year(), crate::i18n::DatePrep::Since)]))
     }
 
     pub fn sessions_in(&self, span: Span) -> Vec<&'a YearSession> {

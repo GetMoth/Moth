@@ -241,7 +241,7 @@ fn comebacks_section(ctx: &Ctx, year: &WindowFacts) -> Option<GamesComebacks> {
         .into_iter()
         .filter(|c| year.span.contains(c.back_on))
         .take(COMEBACK_ROWS)
-        .map(|c| GamesComeback { game: cover(ctx, &c.appid), gap_label: tr_plural(ctx.lang(), c.gap_days, "Away for {} day", "Away for {} days"), back_label: tr_with(ctx.lang(), "Back on {}", &[&day_label(ctx.lang(), c.back_on, y)]) })
+        .map(|c| GamesComeback { game: cover(ctx, &c.appid), gap_label: tr_plural(ctx.lang(), c.gap_days, "Away for {} day", "Away for {} days"), back_label: tr_with(ctx.lang(), "Back on {}", &[&crate::i18n::day_phrase(ctx.lang(), c.back_on, y, crate::i18n::DatePrep::On)]) })
         .collect();
     (!items.is_empty()).then(|| GamesComebacks { lead: tr(ctx.lang(), "Games you left for a month or more, then played again."), items })
 }

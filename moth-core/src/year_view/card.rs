@@ -225,7 +225,7 @@ fn days_sub(ctx: &Ctx, span: Span) -> String {
     let lang = ctx.lang();
     let n = n.to_string();
     if from > span.from {
-        tr_with(lang, "of {} since {}", &[&n, &day_label(lang, from, ctx.today().year())])
+        tr_with(lang, "of {} since {}", &[&n, &crate::i18n::day_phrase(lang, from, ctx.today().year(), crate::i18n::DatePrep::Since)])
     } else if span.to == ctx.today() {
         tr_with(lang, "of {} so far", &[&n])
     } else {

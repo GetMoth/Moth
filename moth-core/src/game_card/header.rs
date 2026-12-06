@@ -223,7 +223,7 @@ pub fn subscription_note(lang: Lang, ownership: &str, leaves_on: Option<NaiveDat
         _ => return None,
     };
     let leaves = leaves_on?;
-    let args = [service, &dl(lang, today, leaves)];
+    let args = [service, &phrase(lang, today, leaves, crate::i18n::DatePrep::On)];
     let text = match finish_on {
         Some(f) if f > leaves => tr_with(lang, "Leaves {} on {}. At your pace you'd finish after that.", &args),
         Some(_) => tr_with(lang, "Leaves {} on {}. You'll finish before then.", &args),
