@@ -264,51 +264,51 @@
       "week_choices": [
         {
           "value": "2026-09-27",
-          "label": "Diese Woche · endet So 27. Sep"
+          "label": "Diese Woche · endet am So 27. Sep"
         },
         {
           "value": "2026-10-04",
-          "label": "Woche vom 28. Sep · endet So 4. Okt"
+          "label": "Woche vom 28. Sep · endet am So 4. Okt"
         },
         {
           "value": "2026-10-11",
-          "label": "Woche vom 5. Okt · endet So 11. Okt"
+          "label": "Woche vom 5. Okt · endet am So 11. Okt"
         },
         {
           "value": "2026-10-18",
-          "label": "Woche vom 12. Okt · endet So 18. Okt"
+          "label": "Woche vom 12. Okt · endet am So 18. Okt"
         },
         {
           "value": "2026-10-25",
-          "label": "Woche vom 19. Okt · endet So 25. Okt"
+          "label": "Woche vom 19. Okt · endet am So 25. Okt"
         },
         {
           "value": "2026-11-01",
-          "label": "Woche vom 26. Okt · endet So 1. Nov"
+          "label": "Woche vom 26. Okt · endet am So 1. Nov"
         },
         {
           "value": "2026-11-08",
-          "label": "Woche vom 2. Nov · endet So 8. Nov"
+          "label": "Woche vom 2. Nov · endet am So 8. Nov"
         },
         {
           "value": "2026-11-15",
-          "label": "Woche vom 9. Nov · endet So 15. Nov"
+          "label": "Woche vom 9. Nov · endet am So 15. Nov"
         },
         {
           "value": "2026-11-22",
-          "label": "Woche vom 16. Nov · endet So 22. Nov"
+          "label": "Woche vom 16. Nov · endet am So 22. Nov"
         },
         {
           "value": "2026-11-29",
-          "label": "Woche vom 23. Nov · endet So 29. Nov"
+          "label": "Woche vom 23. Nov · endet am So 29. Nov"
         },
         {
           "value": "2026-12-06",
-          "label": "Woche vom 30. Nov · endet So 6. Dez"
+          "label": "Woche vom 30. Nov · endet am So 6. Dez"
         },
         {
           "value": "2026-12-13",
-          "label": "Woche vom 7. Dez · endet So 13. Dez"
+          "label": "Woche vom 7. Dez · endet am So 13. Dez"
         }
       ],
       "late": null,
@@ -1257,7 +1257,7 @@
       "can_step_down": true,
       "has_adjustment": false,
       "tracked_hours": 27.1,
-      "note": "Von Moth aufgezeichnet. Korrigiere es, wenn die Summe nicht stimmt.. Davon 1h 26m aus der laufenden Aufzeichnung."
+      "note": "Von Moth aufgezeichnet. Korrigiere es, wenn die Summe nicht stimmt. Davon 1h 26m aus der laufenden Aufzeichnung."
     }
   },
   "achievements": {
