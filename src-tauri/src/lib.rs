@@ -130,6 +130,7 @@ pub use moth_core::library_ops;
 pub mod notify_permission;
 pub mod first_run_state;
 pub mod first_run_steam;
+pub mod first_run_stores;
 pub mod onboarding;
 pub mod paths;
 pub mod pending_matches;
@@ -753,6 +754,7 @@ fn invoke_handler() -> impl Fn(tauri::ipc::Invoke<tauri::Wry>) -> bool + Send + 
     onboarding::skip_first_run,
     first_run_steam::first_run_steam_library,
     first_run_steam::first_run_steam_rescan,
+    first_run_stores::first_run_store_read,
     first_run_steam::first_run_steam_pick,
     first_run_steam::first_run_steam_choose_folder,
     first_run_steam::first_run_steam_accept,
