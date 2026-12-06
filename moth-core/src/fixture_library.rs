@@ -388,6 +388,26 @@ fn balatro() -> GameCardView {
     build_card(&inp)
 }
 
+/// Balatro from a family member's Steam library: a key is added and does not list it as owned.
+fn balatro_shared() -> GameCardView {
+    let mut inp = base_card(&spec(BALATRO));
+    inp.sessions = sessions(12, &[(7, 3), (8, 4), (9, 5)], &["PC"]);
+    inp.game.family_shared = true;
+    inp.details = CardDetails { developer: Some("LocalThunk".into()), release_date: NaiveDate::from_ymd_opt(2024, 2, 20), genres: vec!["Roguelike".into(), "Card Game".into()], critics: Some("90 on IGDB".into()), from_hltb: false, ..Default::default() };
+    build_card(&inp)
+}
+
+/// Steam games a family member shares with the person: in the local library, not in the key's owned list.
+const FAMILY_SHARED: [&str; 4] = [BALATRO, "753640", "413150", "646570"];
+
+fn shared_library_input() -> LibraryInput {
+    let mut input = library_input(true);
+    for g in input.games.iter_mut().filter(|g| FAMILY_SHARED.contains(&g.appid.as_str())) {
+        g.family_shared = true;
+    }
+    input
+}
+
 fn dead_cells() -> GameCardView {
     let mut inp = base_card(&spec(DEAD_CELLS));
     inp.sessions = sessions(5, &[(5, 5)], &["PC"]);
@@ -456,6 +476,14 @@ fn write_library_scenes() {
     write(&root.join("library"), "shelves", &home);
     write(&root.join("library"), "empty", &build_library(Lang::English, &LibraryInput { today: today(), games: vec![], shelves: vec![] }));
     write(&root.join("library"), "empty-shelves", &crate::library_shelves::shelves(crate::i18n::Lang::English, &[], &[]));
+    let shared_input = shared_library_input();
+    let shared = build_library(Lang::English, &shared_input);
+    assert_eq!(shared.tiles.iter().filter(|t| t.family_shared).count(), FAMILY_SHARED.len(), "every shared sample game is in the library");
+    write(&root.join("library"), "shared", &shared);
+    write(&root.join("library"), "shared-shelves", &crate::library_shelves::shelves(crate::i18n::Lang::English, &shared.tiles, &shared_input.shelves));
+    let shared_card = balatro_shared();
+    assert_eq!((shared_card.header.shared_tag.as_deref(), shared_card.header.shared_line.as_deref()), (Some("Shared"), Some("From a family member's Steam library")));
+    write(&root.join("cards"), "balatro-shared", &shared_card);
     let cards = [("silksong", silksong()), ("hades-finished", hades()), ("pentiment-late", pentiment()), ("balatro-endless", balatro()), ("dead-cells-dropped", dead_cells()), ("hades-ii-wishlist", hades_ii(false)), ("hades-ii-wishlist-alert", hades_ii(true)), ("replaced-wishlist", replaced()), ("release-pick", release_pick_card()), ("release-chosen", release_card(40.0, Some(40), false)), ("release-moved", release_card(40.0, Some(40), true)), ("release-late", release_card(5.0, Some(5), false)), ("release-nodate", release_card(40.0, None, false)), ("silksong-goal", silksong_goal()), ("pentiment-no-length", pentiment_no_length())];
     for (name, card) in &cards {
         write(&root.join("cards"), name, card);

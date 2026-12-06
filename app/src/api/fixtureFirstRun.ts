@@ -3,6 +3,7 @@ import type { FirstRunEvenings } from "../bindings/FirstRunEvenings";
 import type { FirstRunResume } from "../bindings/FirstRunResume";
 import type { FirstRunView } from "../bindings/FirstRunView";
 import type { SteamQrView } from "../bindings/SteamQrView";
+import type { SteamLibraryRead } from "../bindings/SteamLibraryRead";
 import type { PlayResult } from "../bindings/PlayResult";
 import type { SyncProgress } from "../bindings/SyncProgress";
 import type { MothApi } from "./MothApi";
@@ -15,11 +16,36 @@ import type { MothApi } from "./MothApi";
  * the Stores or Sources screen on one of the v22 frames (`&firstrunstep=N` opens it at stored ordinal N, 8 for Profile; `&land=MS` on `store_failed`
  * lets the failed store land after MS milliseconds, sending a sync-progress event, so the numbers can be watched updating in
  * place); without the parameter it is never due. Mutations only move the resume step and flip flags; a Steam key saved in
- * the key dialog (`steamConnected`) shows `sources_connected`. Only imported behind `import.meta.env.DEV`.
+ * the key dialog (`steamConnected`) shows `sources_connected`. The desktop Steam library step reads
+ * `fixtures/steam_library/<scene>.json`, chosen with `?steamlib=found|several|no_account|nothing|installed_only|keyed|private|key_refused`
+ * (`found` by default; `key_refused` is `found` with every key refused, `&steamfolder=ok` makes Choose the Steam folder find one).
+ * Below 720px the preview stands in for the phone, which has no Steam library step: the step leaves the flow and the dots
+ * come from `shared_phone`. Only imported behind `import.meta.env.DEV`.
  */
 
 import { inLang } from "./fixtureLang";
+import { fixturePhone } from "./fixtureSettings";
 const files = import.meta.glob<unknown>("./fixtures/first_run/*.json", { eager: true, import: "default" });
+const steamFiles = import.meta.glob<SteamLibraryRead>("./fixtures/steam_library/*.json", { eager: true, import: "default" });
+
+export const STEAM_LIBRARY_SCENES = ["found", "several", "no_account", "nothing", "installed_only", "keyed", "private", "key_refused"] as const;
+type SteamScene = (typeof STEAM_LIBRARY_SCENES)[number];
+
+function steamScene(): SteamScene {
+  const wanted = typeof location === "undefined" ? null : new URLSearchParams(location.search).get("steamlib");
+  return (STEAM_LIBRARY_SCENES as readonly string[]).includes(wanted ?? "") ? (wanted as SteamScene) : "found";
+}
+
+/** `?steamlib=key_refused`: every key is refused, so the refused key box can be seen. */
+export const steamKeysRefused = (): boolean => steamScene() === "key_refused";
+
+function steamRead(name: string): SteamLibraryRead {
+  const found = steamFiles[`./fixtures/steam_library/${name}.json`];
+  if (!found) throw new Error(`fixture scene steam_library/${name} is missing`);
+  return structuredClone(found);
+}
+
+const STEAM_STEP = 9;
 
 export const FIRST_RUN_SCENES = [
   "usual",
@@ -64,6 +90,7 @@ function sceneParam(): Scene | null {
 type Api = Pick<
   MothApi,
   "getFirstRunCopy" | "getFirstRunView" | "getFirstRunStep" | "getFirstRunEvenings" | "setFirstRunStep" | "steamLoginStart" | "steamLoginCancel" | "steamConnectProfile" | "steamQrStart" | "steamQrPoll" | "steamQrCancel" | "finishFirstRun" | "skipFirstRun"
+  | "getSteamLibrary" | "rescanSteamLibrary" | "pickSteamAccount" | "chooseSteamFolder" | "acceptSteamLibrary" | "skipSteamLibrary" | "openSteamClient"
 >;
 
 const sceneStep = (scene: Scene | null): number => (scene?.startsWith("sources_other_") ? 2 : scene?.startsWith("sources_") ? 1 : 0);
@@ -94,17 +121,25 @@ export function firstRunFixture(play: (appid: string) => Promise<PlayResult>): F
   const landAfter = typeof location === "undefined" ? 0 : Number(new URLSearchParams(location.search).get("land"));
   if (scene === "store_failed" && landAfter > 0) setTimeout(land, landAfter);
   let n = 0;
+  const steamBase = steamScene() === "key_refused" ? "found" : steamScene();
+  let steam = steamRead(steamBase);
+  let steamKeyed = false;
+  const steamNow = (): SteamLibraryRead => {
+    if (steamKeyed && (steam.state === "found" || steam.state === "several_accounts")) return { ...structuredClone(steam), key: steamRead("keyed").key };
+    return structuredClone(steam);
+  };
 
   const api: Api = {
     getFirstRunCopy: () => {
-      const { hello, profile, device_languages, dots, landing_toast } = load<FirstRunCopy>("shared");
-      return Promise.resolve({ hello, profile, device_languages, dots, landing_toast });
+      const { hello, profile, steam_library, device_languages, dots, landing_toast } = load<FirstRunCopy>(fixturePhone() ? "shared_phone" : "shared");
+      return Promise.resolve({ hello, profile, steam_library, device_languages, dots, landing_toast });
     },
     getFirstRunView: () => {
       const name = landed ? LANDED_SCENE : signedIn ? "sources_connected" : (scene ?? "usual");
       const view = name.startsWith("sources_") ? { ...load<FirstRunView>(LANDED_SCENE), ...load<Pick<FirstRunView, "stores" | "sources">>(name) } : load<FirstRunView>(name);
       if (hours !== view.evenings.stepper.hours) view.evenings = load<Record<string, FirstRunEvenings>>("evenings")[String(hours)] ?? view.evenings;
       for (const w of view.evenings.week) w.on = w.value === weekStart;
+      if (fixturePhone()) view.steps = view.steps.filter((s) => s !== "steam_library");
       return Promise.resolve(view);
     },
     getFirstRunEvenings: (hours, week) => {
@@ -114,7 +149,7 @@ export function firstRunFixture(play: (appid: string) => Promise<PlayResult>): F
     },
     getFirstRunStep: () => Promise.resolve({ ...resume }),
     setFirstRunStep: (step, options) => {
-      if (!Number.isInteger(step) || step < 0 || step > 8) return Promise.reject(new Error(`step ${step} is outside 0..=8`));
+      if (!Number.isInteger(step) || step < 0 || step > STEAM_STEP) return Promise.reject(new Error(`step ${step} is outside 0..=${STEAM_STEP}`));
       const h = options?.hoursPerWeek;
       if (h !== undefined && (!Number.isInteger(h) || h < 2 || h > 40)) return Promise.reject(new Error(`${h} hours a week is outside 2..=40`));
       if (options?.weekStart) weekStart = options.weekStart;
@@ -148,6 +183,28 @@ export function firstRunFixture(play: (appid: string) => Promise<PlayResult>): F
       resume = { ...resume, hours_set: true, finished: true };
       return Promise.resolve();
     },
+    getSteamLibrary: () => Promise.resolve(steamNow()),
+    rescanSteamLibrary: () => Promise.resolve(steamNow()),
+    pickSteamAccount: (accountId) => {
+      if (!steam.accounts.some((a) => a.id === accountId)) return Promise.reject(new Error("not a Steam account"));
+      steam = { ...steam, state: "found", chosen: accountId };
+      return Promise.resolve(steamNow());
+    },
+    chooseSteamFolder: () => {
+      if (typeof location === "undefined" || new URLSearchParams(location.search).get("steamfolder") !== "ok") return Promise.reject(new Error("That folder doesn't hold a Steam library."));
+      steam = steamRead("folder");
+      return Promise.resolve(steamNow());
+    },
+    acceptSteamLibrary: () => {
+      if (!steam.chosen || (steam.state !== "found" && steam.state !== "several_accounts")) return Promise.reject(new Error("Steam has no library on this computer to add."));
+      signedIn = true;
+      return Promise.resolve(steamNow());
+    },
+    skipSteamLibrary: () => {
+      if (steam.state === "found" && steamBase === "several") steam = steamRead("several");
+      return Promise.resolve();
+    },
+    openSteamClient: () => Promise.resolve(),
   };
 
   return {
@@ -155,6 +212,7 @@ export function firstRunFixture(play: (appid: string) => Promise<PlayResult>): F
     land,
     steamConnected: () => {
       signedIn = true;
+      steamKeyed = true;
     },
     onProgress: (cb) => {
       listeners.add(cb);

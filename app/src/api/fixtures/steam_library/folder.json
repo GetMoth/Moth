@@ -1,0 +1,32 @@
+{
+  "state": "found",
+  "accounts": [
+    {
+      "id": "76561198000000001",
+      "display_name": "Mira_88",
+      "last_signed_in": 1790380800,
+      "days_ago": 0
+    }
+  ],
+  "chosen": "76561198000000001",
+  "games": 118,
+  "minutes": 74400,
+  "installed": 14,
+  "covers": [
+    "1030300",
+    "753640",
+    "2379780",
+    "1145360",
+    "413150",
+    "553420",
+    "646570",
+    "292030",
+    "1086940"
+  ],
+  "folder_custom": true,
+  "key": {
+    "state": "none",
+    "owned": null,
+    "shared": null
+  }
+}

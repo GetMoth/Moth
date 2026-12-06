@@ -1,10 +1,10 @@
 import type { FirstRunStep } from "../../bindings/FirstRunStep";
 
-/** The FirstRunStep ordinals Rust stores (hello 0 to starts_tonight 7, then profile 8, added last so saved runs keep their screens). */
-export const STEP_ORDER: readonly FirstRunStep[] = ["hello", "stores", "sources", "evenings", "lighting", "reveal", "first_three", "starts_tonight", "profile"];
+/** The FirstRunStep ordinals Rust stores (hello 0 to starts_tonight 7, then profile 8 and steam_library 9, added last so saved runs keep their screens). */
+export const STEP_ORDER: readonly FirstRunStep[] = ["hello", "stores", "sources", "evenings", "lighting", "reveal", "first_three", "starts_tonight", "profile", "steam_library"];
 
-/** The order the screens come in: Profile follows Hello although its stored ordinal is the last one. */
-const FLOW: readonly FirstRunStep[] = ["hello", "profile", "stores", "sources", "evenings", "lighting", "reveal", "first_three", "starts_tonight"];
+/** The order the screens come in: Profile and the desktop Steam library step follow Hello although their stored ordinals are the last ones. */
+const FLOW: readonly FirstRunStep[] = ["hello", "profile", "steam_library", "stores", "sources", "evenings", "lighting", "reveal", "first_three", "starts_tonight"];
 
 export const ordinalOf = (step: FirstRunStep): number => STEP_ORDER.indexOf(step);
 

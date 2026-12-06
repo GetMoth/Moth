@@ -212,6 +212,9 @@ fn taste_hours(world: &World, cards: &[CardIn]) -> HashMap<String, f64> {
     out
 }
 
+/// Steam's own files can be on this machine: the first-run Steam library step is in the flow everywhere but Android.
+const DESKTOP: bool = !cfg!(target_os = "android");
+
 /// `running` is the scope of a sync or import still reading (`all` or a store id).
 pub fn build_input(conn: &Connection, data_dir: &Path, repo_root: &Path, running: Option<&str>) -> Result<FirstRunInput> {
     input_from(conn, &Loaded::load(conn, data_dir, repo_root)?, running)
@@ -234,6 +237,7 @@ fn input_from(conn: &Connection, loaded: &Loaded, running: Option<&str>) -> Resu
         today: world.today(),
         genre_hours,
         cards,
+        desktop: DESKTOP,
     })
 }
 
@@ -519,7 +523,13 @@ pub struct FirstRunFinished {
 /// Words that do not depend on the library (Hello, the dots).
 #[tauri::command(async)]
 pub fn get_first_run_copy(state: State<AppState>) -> FirstRunCopy {
-    first_run::shared_copy(state.open_read().map(|c| repo::language(&c)).unwrap_or_default())
+    first_run::shared_copy(state.open_read().map(|c| repo::language(&c)).unwrap_or_default(), DESKTOP)
+}
+
+/// "Open Steam" on the first-run Steam library step: the system hands `steam://open/main` to the Steam client.
+#[tauri::command(async)]
+pub fn open_steam_client() -> IpcResult<()> {
+    Ok(crate::outer_env::open_url("steam://open/main")?)
 }
 
 #[tauri::command(async)]
@@ -536,7 +546,7 @@ pub fn get_first_run_step(state: State<AppState>) -> IpcResult<FirstRunResume> {
     Ok(FirstRunResume::from(first_run_state::load(&conn, &user).map_err(|e| e.to_string())?.as_ref()))
 }
 
-/// `step` is the `FirstRunStep` ordinal (hello 0 to starts_tonight 7, profile 8). `hours_per_week` and
+/// `step` is the `FirstRunStep` ordinal (hello 0 to starts_tonight 7, profile 8, steam_library 9). `hours_per_week` and
 /// `week_start` are sent when Evenings is confirmed.
 #[tauri::command]
 pub async fn set_first_run_step(app: tauri::AppHandle, step: u8, hours_per_week: Option<u32>, week_start: Option<String>) -> IpcResult<FirstRunResume> {

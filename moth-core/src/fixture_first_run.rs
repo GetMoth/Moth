@@ -109,7 +109,7 @@ fn store(id: &str, name: &str, state: StoreState, count: u32, reports_hours: boo
 }
 
 fn base(cards: Vec<CardIn>, stores: Vec<StoreIn>) -> FirstRunInput {
-    FirstRunInput { cards, stores, hours_per_week: 8.0, week_start: "monday".into(), today: date(2026, 9, 26), genre_hours: taste(), lengths_pending: false, covers_filling: true }
+    FirstRunInput { cards, stores, hours_per_week: 8.0, week_start: "monday".into(), today: date(2026, 9, 26), genre_hours: taste(), lengths_pending: false, covers_filling: true, desktop: true }
 }
 
 fn idle_stores() -> Vec<StoreIn> {
@@ -292,12 +292,14 @@ fn source_scenes() -> Vec<(&'static str, SourcesIn)> {
     ]
 }
 
-fn shared(lang: Lang) -> Value {
+/// The words every screen shares; `desktop` adds the Steam library step to the dot rows (the phone fixture takes `shared_phone`).
+fn shared(lang: Lang, desktop: bool) -> Value {
     json!({
         "hello": hello_copy(lang),
         "profile": first_run::profile_copy(lang),
+        "steam_library": first_run::steam_library_copy(lang),
         "device_languages": first_run::device_languages(),
-        "dots": first_run::SCREENS.iter().map(|s| json!({ "step": s, "dots": dots(*s), "label": first_run::step_label(lang, *s) })).collect::<Vec<_>>(),
+        "dots": first_run::screens(desktop).map(|s| json!({ "step": s, "dots": dots(s, desktop), "label": first_run::step_label(lang, s, desktop) })).collect::<Vec<_>>(),
         "landing_toast": first_run::LANDING_TOAST,
     })
 }
@@ -321,7 +323,8 @@ fn rendered_in(lang: Lang) -> Vec<(String, String)> {
     for (name, sources) in source_scenes() {
         out.push((format!("sources_{name}"), render(&json!({ "stores": first_run::stores_screen(lang, &sources), "sources": first_run::sources_screen(lang, &sources) }))));
     }
-    out.push(("shared".into(), render(&shared(lang))));
+    out.push(("shared".into(), render(&shared(lang, true))));
+    out.push(("shared_phone".into(), render(&shared(lang, false))));
     out.push(("evenings".into(), render(&evenings_by_hours(lang))));
     out
 }
@@ -346,7 +349,7 @@ fn write_first_run_language_scenes() {
         let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../app/src/api/fixtures/i18n").join(code);
         fs::create_dir_all(&dir).unwrap();
         for (name, text) in rendered_in(lang) {
-            if name == "usual" || name == "shared" || name == "evenings" || name.starts_with("sources_") {
+            if name == "usual" || name == "shared" || name == "shared_phone" || name == "evenings" || name.starts_with("sources_") {
                 fs::write(dir.join(format!("first_run-{name}.json")), text).unwrap();
             }
         }

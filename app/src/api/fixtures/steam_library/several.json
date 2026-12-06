@@ -1,0 +1,44 @@
+{
+  "state": "several_accounts",
+  "accounts": [
+    {
+      "id": "76561198000000001",
+      "display_name": "Mira_88",
+      "last_signed_in": 1790380800,
+      "days_ago": 0
+    },
+    {
+      "id": "76561198000000002",
+      "display_name": "dusk.owl",
+      "last_signed_in": 1788566400,
+      "days_ago": 21
+    },
+    {
+      "id": "76561198000000003",
+      "display_name": "Nikola",
+      "last_signed_in": 1755820800,
+      "days_ago": 400
+    }
+  ],
+  "chosen": "76561198000000001",
+  "games": 118,
+  "minutes": 74400,
+  "installed": 14,
+  "covers": [
+    "1030300",
+    "753640",
+    "2379780",
+    "1145360",
+    "413150",
+    "553420",
+    "646570",
+    "292030",
+    "1086940"
+  ],
+  "folder_custom": false,
+  "key": {
+    "state": "none",
+    "owned": null,
+    "shared": null
+  }
+}

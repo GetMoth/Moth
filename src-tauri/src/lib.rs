@@ -744,6 +744,7 @@ fn invoke_handler() -> impl Fn(tauri::ipc::Invoke<tauri::Wry>) -> bool + Send + 
     public_page::get_public_page_view,
     onboarding::replay_setup,
     onboarding::get_first_run_copy,
+    onboarding::open_steam_client,
     onboarding::get_first_run_view,
     onboarding::get_first_run_step,
     onboarding::set_first_run_step,

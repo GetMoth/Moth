@@ -1,0 +1,1229 @@
+{
+  "shelves": [
+    {
+      "key": "playing",
+      "title": "Playing",
+      "count": 7,
+      "covers": [
+        {
+          "appid": "1030300",
+          "name": "Hollow Knight: Silksong",
+          "status": "playing",
+          "glow": {
+            "brightness": 1.08,
+            "saturate": 1.1,
+            "ring": "strong",
+            "pool": 1.0,
+            "pull": 1.0,
+            "moths": [
+              {
+                "duration_s": 2.6,
+                "delay_s": -0.0,
+                "reverse": false,
+                "size_px": 3.6,
+                "colour": "#ffd08c",
+                "flutter_s": 0.6
+              },
+              {
+                "duration_s": 3.4,
+                "delay_s": -1.1,
+                "reverse": true,
+                "size_px": 3.1,
+                "colour": "#c3aeff",
+                "flutter_s": 0.8
+              },
+              {
+                "duration_s": 4.2,
+                "delay_s": -2.2,
+                "reverse": false,
+                "size_px": 2.6,
+                "colour": "#ffb347",
+                "flutter_s": 1.0
+              }
+            ]
+          },
+          "live": true,
+          "meta": "11.7h left · 70%",
+          "up_next_label": "#1",
+          "installed_label": "Installed · Steam",
+          "family_shared": false
+        },
+        {
+          "appid": "753640",
+          "name": "Outer Wilds",
+          "status": "playing",
+          "glow": {
+            "brightness": 1.0248,
+            "saturate": 1.028,
+            "ring": "strong",
+            "pool": 0.88,
+            "pull": 0.88,
+            "moths": [
+              {
+                "duration_s": 2.6,
+                "delay_s": -0.0,
+                "reverse": false,
+                "size_px": 3.6,
+                "colour": "#ffd08c",
+                "flutter_s": 0.6
+              },
+              {
+                "duration_s": 3.4,
+                "delay_s": -1.1,
+                "reverse": true,
+                "size_px": 3.1,
+                "colour": "#c3aeff",
+                "flutter_s": 0.8
+              },
+              {
+                "duration_s": 4.2,
+                "delay_s": -2.2,
+                "reverse": false,
+                "size_px": 2.6,
+                "colour": "#ffb347",
+                "flutter_s": 1.0
+              }
+            ]
+          },
+          "live": false,
+          "meta": "8.5h left · 53%",
+          "up_next_label": "#4",
+          "installed_label": "Installed · Steam",
+          "family_shared": true
+        },
+        {
+          "appid": "1205520",
+          "name": "Pentiment",
+          "status": "playing",
+          "glow": {
+            "brightness": 0.9097999999999999,
+            "saturate": 0.878,
+            "ring": "strong",
+            "pool": 0.63,
+            "pull": 0.63,
+            "moths": [
+              {
+                "duration_s": 2.6,
+                "delay_s": -0.0,
+                "reverse": false,
+                "size_px": 3.6,
+                "colour": "#ffd08c",
+                "flutter_s": 0.6
+              },
+              {
+                "duration_s": 3.4,
+                "delay_s": -1.1,
+                "reverse": true,
+                "size_px": 3.1,
+                "colour": "#c3aeff",
+                "flutter_s": 0.8
+              }
+            ]
+          },
+          "live": false,
+          "meta": "11.8h left · 21%",
+          "up_next_label": "#2",
+          "installed_label": "Installed · Steam",
+          "family_shared": false
+        },
+        {
+          "appid": "553420",
+          "name": "Tunic",
+          "status": "playing",
+          "glow": {
+            "brightness": 0.6890000000000001,
+            "saturate": 0.59,
+            "ring": "none",
+            "pool": 0.0,
+            "pull": 0.15000000000000002,
+            "moths": []
+          },
+          "live": false,
+          "meta": "1.9h left · 86%",
+          "up_next_label": null,
+          "installed_label": "Installed · Heroic",
+          "family_shared": false
+        },
+        {
+          "appid": "292030",
+          "name": "The Witcher 3: Wild Hunt",
+          "status": "playing",
+          "glow": {
+            "brightness": 0.7028,
+            "saturate": 0.608,
+            "ring": "none",
+            "pool": 0.0,
+            "pull": 0.18000000000000002,
+            "moths": []
+          },
+          "live": false,
+          "meta": "105.1h left · 30%",
+          "up_next_label": null,
+          "installed_label": null,
+          "family_shared": false
+        },
+        {
+          "appid": "1086940",
+          "name": "Baldur's Gate 3",
+          "status": "playing",
+          "glow": {
+            "brightness": 0.6867,
+            "saturate": 0.587,
+            "ring": "none",
+            "pool": 0.0,
+            "pull": 0.145,
+            "moths": []
+          },
+          "live": false,
+          "meta": "49h left · 55%",
+          "up_next_label": "#5",
+          "installed_label": null,
+          "family_shared": false
+        },
+        {
+          "appid": "1809540",
+          "name": "Nine Sols",
+          "status": "playing",
+          "glow": {
+            "brightness": 0.62,
+            "saturate": 0.5,
+            "ring": "none",
+            "pool": 0.0,
+            "pull": 0.0,
+            "moths": []
+          },
+          "live": false,
+          "meta": "17h left · 47%",
+          "up_next_label": null,
+          "installed_label": null,
+          "family_shared": false
+        }
+      ],
+      "see_all": null,
+      "filter": {
+        "status": "playing",
+        "shelf": null,
+        "sort": null
+      }
+    },
+    {
+      "key": "queue",
+      "title": "Queue",
+      "count": 5,
+      "covers": [
+        {
+          "appid": "1030300",
+          "name": "Hollow Knight: Silksong",
+          "status": "playing",
+          "glow": {
+            "brightness": 1.08,
+            "saturate": 1.1,
+            "ring": "strong",
+            "pool": 1.0,
+            "pull": 1.0,
+            "moths": [
+              {
+                "duration_s": 2.6,
+                "delay_s": -0.0,
+                "reverse": false,
+                "size_px": 3.6,
+                "colour": "#ffd08c",
+                "flutter_s": 0.6
+              },
+              {
+                "duration_s": 3.4,
+                "delay_s": -1.1,
+                "reverse": true,
+                "size_px": 3.1,
+                "colour": "#c3aeff",
+                "flutter_s": 0.8
+              },
+              {
+                "duration_s": 4.2,
+                "delay_s": -2.2,
+                "reverse": false,
+                "size_px": 2.6,
+                "colour": "#ffb347",
+                "flutter_s": 1.0
+              }
+            ]
+          },
+          "live": true,
+          "meta": "11.7h left · 70%",
+          "up_next_label": "#1",
+          "installed_label": "Installed · Steam",
+          "family_shared": false
+        },
+        {
+          "appid": "1205520",
+          "name": "Pentiment",
+          "status": "playing",
+          "glow": {
+            "brightness": 0.9097999999999999,
+            "saturate": 0.878,
+            "ring": "strong",
+            "pool": 0.63,
+            "pull": 0.63,
+            "moths": [
+              {
+                "duration_s": 2.6,
+                "delay_s": -0.0,
+                "reverse": false,
+                "size_px": 3.6,
+                "colour": "#ffd08c",
+                "flutter_s": 0.6
+              },
+              {
+                "duration_s": 3.4,
+                "delay_s": -1.1,
+                "reverse": true,
+                "size_px": 3.1,
+                "colour": "#c3aeff",
+                "flutter_s": 0.8
+              }
+            ]
+          },
+          "live": false,
+          "meta": "11.8h left · 21%",
+          "up_next_label": "#2",
+          "installed_label": "Installed · Steam",
+          "family_shared": false
+        },
+        {
+          "appid": "632470",
+          "name": "Disco Elysium",
+          "status": "never",
+          "glow": {
+            "brightness": 0.6890000000000001,
+            "saturate": 0.59,
+            "ring": "none",
+            "pool": 0.0,
+            "pull": 0.15000000000000002,
+            "moths": []
+          },
+          "live": false,
+          "meta": "Never played · ~24h",
+          "up_next_label": "#3",
+          "installed_label": null,
+          "family_shared": false
+        },
+        {
+          "appid": "753640",
+          "name": "Outer Wilds",
+          "status": "playing",
+          "glow": {
+            "brightness": 1.0248,
+            "saturate": 1.028,
+            "ring": "strong",
+            "pool": 0.88,
+            "pull": 0.88,
+            "moths": [
+              {
+                "duration_s": 2.6,
+                "delay_s": -0.0,
+                "reverse": false,
+                "size_px": 3.6,
+                "colour": "#ffd08c",
+                "flutter_s": 0.6
+              },
+              {
+                "duration_s": 3.4,
+                "delay_s": -1.1,
+                "reverse": true,
+                "size_px": 3.1,
+                "colour": "#c3aeff",
+                "flutter_s": 0.8
+              },
+              {
+                "duration_s": 4.2,
+                "delay_s": -2.2,
+                "reverse": false,
+                "size_px": 2.6,
+                "colour": "#ffb347",
+                "flutter_s": 1.0
+              }
+            ]
+          },
+          "live": false,
+          "meta": "8.5h left · 53%",
+          "up_next_label": "#4",
+          "installed_label": "Installed · Steam",
+          "family_shared": true
+        },
+        {
+          "appid": "1086940",
+          "name": "Baldur's Gate 3",
+          "status": "playing",
+          "glow": {
+            "brightness": 0.6867,
+            "saturate": 0.587,
+            "ring": "none",
+            "pool": 0.0,
+            "pull": 0.145,
+            "moths": []
+          },
+          "live": false,
+          "meta": "49h left · 55%",
+          "up_next_label": "#5",
+          "installed_label": null,
+          "family_shared": false
+        }
+      ],
+      "see_all": null,
+      "filter": {
+        "status": "queue",
+        "shelf": null,
+        "sort": null
+      }
+    },
+    {
+      "key": "installed",
+      "title": "Installed",
+      "count": 8,
+      "covers": [
+        {
+          "appid": "1030300",
+          "name": "Hollow Knight: Silksong",
+          "status": "playing",
+          "glow": {
+            "brightness": 1.08,
+            "saturate": 1.1,
+            "ring": "strong",
+            "pool": 1.0,
+            "pull": 1.0,
+            "moths": [
+              {
+                "duration_s": 2.6,
+                "delay_s": -0.0,
+                "reverse": false,
+                "size_px": 3.6,
+                "colour": "#ffd08c",
+                "flutter_s": 0.6
+              },
+              {
+                "duration_s": 3.4,
+                "delay_s": -1.1,
+                "reverse": true,
+                "size_px": 3.1,
+                "colour": "#c3aeff",
+                "flutter_s": 0.8
+              },
+              {
+                "duration_s": 4.2,
+                "delay_s": -2.2,
+                "reverse": false,
+                "size_px": 2.6,
+                "colour": "#ffb347",
+                "flutter_s": 1.0
+              }
+            ]
+          },
+          "live": true,
+          "meta": "11.7h left · 70%",
+          "up_next_label": "#1",
+          "installed_label": "Installed · Steam",
+          "family_shared": false
+        },
+        {
+          "appid": "753640",
+          "name": "Outer Wilds",
+          "status": "playing",
+          "glow": {
+            "brightness": 1.0248,
+            "saturate": 1.028,
+            "ring": "strong",
+            "pool": 0.88,
+            "pull": 0.88,
+            "moths": [
+              {
+                "duration_s": 2.6,
+                "delay_s": -0.0,
+                "reverse": false,
+                "size_px": 3.6,
+                "colour": "#ffd08c",
+                "flutter_s": 0.6
+              },
+              {
+                "duration_s": 3.4,
+                "delay_s": -1.1,
+                "reverse": true,
+                "size_px": 3.1,
+                "colour": "#c3aeff",
+                "flutter_s": 0.8
+              },
+              {
+                "duration_s": 4.2,
+                "delay_s": -2.2,
+                "reverse": false,
+                "size_px": 2.6,
+                "colour": "#ffb347",
+                "flutter_s": 1.0
+              }
+            ]
+          },
+          "live": false,
+          "meta": "8.5h left · 53%",
+          "up_next_label": "#4",
+          "installed_label": "Installed · Steam",
+          "family_shared": true
+        },
+        {
+          "appid": "2379780",
+          "name": "Balatro",
+          "status": "endless",
+          "glow": {
+            "brightness": 0.9811,
+            "saturate": 0.9709999999999999,
+            "ring": "strong",
+            "pool": 0.7849999999999999,
+            "pull": 0.7849999999999999,
+            "moths": [
+              {
+                "duration_s": 2.6,
+                "delay_s": -0.0,
+                "reverse": false,
+                "size_px": 3.6,
+                "colour": "#ffd08c",
+                "flutter_s": 0.6
+              },
+              {
+                "duration_s": 3.4,
+                "delay_s": -1.1,
+                "reverse": true,
+                "size_px": 3.1,
+                "colour": "#c3aeff",
+                "flutter_s": 0.8
+              }
+            ]
+          },
+          "live": false,
+          "meta": "14h played",
+          "up_next_label": null,
+          "installed_label": "Installed · Steam",
+          "family_shared": true
+        },
+        {
+          "appid": "local:zenless-zone-zero",
+          "name": "Zenless Zone Zero",
+          "status": "endless",
+          "glow": {
+            "brightness": 0.9742,
+            "saturate": 0.962,
+            "ring": "strong",
+            "pool": 0.77,
+            "pull": 0.77,
+            "moths": [
+              {
+                "duration_s": 2.6,
+                "delay_s": -0.0,
+                "reverse": false,
+                "size_px": 3.6,
+                "colour": "#ffd08c",
+                "flutter_s": 0.6
+              },
+              {
+                "duration_s": 3.4,
+                "delay_s": -1.1,
+                "reverse": true,
+                "size_px": 3.1,
+                "colour": "#c3aeff",
+                "flutter_s": 0.8
+              }
+            ]
+          },
+          "live": false,
+          "meta": "Phone + PC · 120h",
+          "up_next_label": null,
+          "installed_label": "Installed · Added by hand",
+          "family_shared": false
+        },
+        {
+          "appid": "1205520",
+          "name": "Pentiment",
+          "status": "playing",
+          "glow": {
+            "brightness": 0.9097999999999999,
+            "saturate": 0.878,
+            "ring": "strong",
+            "pool": 0.63,
+            "pull": 0.63,
+            "moths": [
+              {
+                "duration_s": 2.6,
+                "delay_s": -0.0,
+                "reverse": false,
+                "size_px": 3.6,
+                "colour": "#ffd08c",
+                "flutter_s": 0.6
+              },
+              {
+                "duration_s": 3.4,
+                "delay_s": -1.1,
+                "reverse": true,
+                "size_px": 3.1,
+                "colour": "#c3aeff",
+                "flutter_s": 0.8
+              }
+            ]
+          },
+          "live": false,
+          "meta": "11.8h left · 21%",
+          "up_next_label": "#2",
+          "installed_label": "Installed · Steam",
+          "family_shared": false
+        },
+        {
+          "appid": "413150",
+          "name": "Stardew Valley",
+          "status": "endless",
+          "glow": {
+            "brightness": 0.7303999999999999,
+            "saturate": 0.644,
+            "ring": "none",
+            "pool": 0.0,
+            "pull": 0.24,
+            "moths": []
+          },
+          "live": false,
+          "meta": "160.7h played",
+          "up_next_label": null,
+          "installed_label": "Installed · Steam",
+          "family_shared": true
+        },
+        {
+          "appid": "553420",
+          "name": "Tunic",
+          "status": "playing",
+          "glow": {
+            "brightness": 0.6890000000000001,
+            "saturate": 0.59,
+            "ring": "none",
+            "pool": 0.0,
+            "pull": 0.15000000000000002,
+            "moths": []
+          },
+          "live": false,
+          "meta": "1.9h left · 86%",
+          "up_next_label": null,
+          "installed_label": "Installed · Heroic",
+          "family_shared": false
+        },
+        {
+          "appid": "1145360",
+          "name": "Hades",
+          "status": "finished",
+          "glow": {
+            "brightness": 0.62,
+            "saturate": 0.5,
+            "ring": "none",
+            "pool": 0.0,
+            "pull": 0.0,
+            "moths": []
+          },
+          "live": false,
+          "meta": "Finished in 31.9h",
+          "up_next_label": null,
+          "installed_label": "Installed · GOG",
+          "family_shared": false
+        }
+      ],
+      "see_all": null,
+      "filter": {
+        "status": "installed",
+        "shelf": null,
+        "sort": null
+      }
+    },
+    {
+      "key": "shelf:Couch co-op",
+      "title": "Couch co-op",
+      "count": 2,
+      "covers": [
+        {
+          "appid": "1145360",
+          "name": "Hades",
+          "status": "finished",
+          "glow": {
+            "brightness": 0.62,
+            "saturate": 0.5,
+            "ring": "none",
+            "pool": 0.0,
+            "pull": 0.0,
+            "moths": []
+          },
+          "live": false,
+          "meta": "Finished in 31.9h",
+          "up_next_label": null,
+          "installed_label": "Installed · GOG",
+          "family_shared": false
+        },
+        {
+          "appid": "646570",
+          "name": "Slay the Spire",
+          "status": "endless",
+          "glow": {
+            "brightness": 0.9121,
+            "saturate": 0.881,
+            "ring": "strong",
+            "pool": 0.635,
+            "pull": 0.635,
+            "moths": [
+              {
+                "duration_s": 2.6,
+                "delay_s": -0.0,
+                "reverse": false,
+                "size_px": 3.6,
+                "colour": "#ffd08c",
+                "flutter_s": 0.6
+              },
+              {
+                "duration_s": 3.4,
+                "delay_s": -1.1,
+                "reverse": true,
+                "size_px": 3.1,
+                "colour": "#c3aeff",
+                "flutter_s": 0.8
+              }
+            ]
+          },
+          "live": false,
+          "meta": "210h played",
+          "up_next_label": null,
+          "installed_label": null,
+          "family_shared": true
+        }
+      ],
+      "see_all": null,
+      "filter": {
+        "status": null,
+        "shelf": "Couch co-op",
+        "sort": null
+      }
+    },
+    {
+      "key": "shelf:Short evenings",
+      "title": "Short evenings",
+      "count": 1,
+      "covers": [
+        {
+          "appid": "1030300",
+          "name": "Hollow Knight: Silksong",
+          "status": "playing",
+          "glow": {
+            "brightness": 1.08,
+            "saturate": 1.1,
+            "ring": "strong",
+            "pool": 1.0,
+            "pull": 1.0,
+            "moths": [
+              {
+                "duration_s": 2.6,
+                "delay_s": -0.0,
+                "reverse": false,
+                "size_px": 3.6,
+                "colour": "#ffd08c",
+                "flutter_s": 0.6
+              },
+              {
+                "duration_s": 3.4,
+                "delay_s": -1.1,
+                "reverse": true,
+                "size_px": 3.1,
+                "colour": "#c3aeff",
+                "flutter_s": 0.8
+              },
+              {
+                "duration_s": 4.2,
+                "delay_s": -2.2,
+                "reverse": false,
+                "size_px": 2.6,
+                "colour": "#ffb347",
+                "flutter_s": 1.0
+              }
+            ]
+          },
+          "live": true,
+          "meta": "11.7h left · 70%",
+          "up_next_label": "#1",
+          "installed_label": "Installed · Steam",
+          "family_shared": false
+        }
+      ],
+      "see_all": null,
+      "filter": {
+        "status": null,
+        "shelf": "Short evenings",
+        "sort": null
+      }
+    },
+    {
+      "key": "recent",
+      "title": "Recently played",
+      "count": 22,
+      "covers": [
+        {
+          "appid": "1030300",
+          "name": "Hollow Knight: Silksong",
+          "status": "playing",
+          "glow": {
+            "brightness": 1.08,
+            "saturate": 1.1,
+            "ring": "strong",
+            "pool": 1.0,
+            "pull": 1.0,
+            "moths": [
+              {
+                "duration_s": 2.6,
+                "delay_s": -0.0,
+                "reverse": false,
+                "size_px": 3.6,
+                "colour": "#ffd08c",
+                "flutter_s": 0.6
+              },
+              {
+                "duration_s": 3.4,
+                "delay_s": -1.1,
+                "reverse": true,
+                "size_px": 3.1,
+                "colour": "#c3aeff",
+                "flutter_s": 0.8
+              },
+              {
+                "duration_s": 4.2,
+                "delay_s": -2.2,
+                "reverse": false,
+                "size_px": 2.6,
+                "colour": "#ffb347",
+                "flutter_s": 1.0
+              }
+            ]
+          },
+          "live": true,
+          "meta": "11.7h left · 70%",
+          "up_next_label": "#1",
+          "installed_label": "Installed · Steam",
+          "family_shared": false
+        },
+        {
+          "appid": "2379780",
+          "name": "Balatro",
+          "status": "endless",
+          "glow": {
+            "brightness": 0.9811,
+            "saturate": 0.9709999999999999,
+            "ring": "strong",
+            "pool": 0.7849999999999999,
+            "pull": 0.7849999999999999,
+            "moths": [
+              {
+                "duration_s": 2.6,
+                "delay_s": -0.0,
+                "reverse": false,
+                "size_px": 3.6,
+                "colour": "#ffd08c",
+                "flutter_s": 0.6
+              },
+              {
+                "duration_s": 3.4,
+                "delay_s": -1.1,
+                "reverse": true,
+                "size_px": 3.1,
+                "colour": "#c3aeff",
+                "flutter_s": 0.8
+              }
+            ]
+          },
+          "live": false,
+          "meta": "14h played",
+          "up_next_label": null,
+          "installed_label": "Installed · Steam",
+          "family_shared": true
+        },
+        {
+          "appid": "local:zenless-zone-zero",
+          "name": "Zenless Zone Zero",
+          "status": "endless",
+          "glow": {
+            "brightness": 0.9742,
+            "saturate": 0.962,
+            "ring": "strong",
+            "pool": 0.77,
+            "pull": 0.77,
+            "moths": [
+              {
+                "duration_s": 2.6,
+                "delay_s": -0.0,
+                "reverse": false,
+                "size_px": 3.6,
+                "colour": "#ffd08c",
+                "flutter_s": 0.6
+              },
+              {
+                "duration_s": 3.4,
+                "delay_s": -1.1,
+                "reverse": true,
+                "size_px": 3.1,
+                "colour": "#c3aeff",
+                "flutter_s": 0.8
+              }
+            ]
+          },
+          "live": false,
+          "meta": "Phone + PC · 120h",
+          "up_next_label": null,
+          "installed_label": "Installed · Added by hand",
+          "family_shared": false
+        },
+        {
+          "appid": "753640",
+          "name": "Outer Wilds",
+          "status": "playing",
+          "glow": {
+            "brightness": 1.0248,
+            "saturate": 1.028,
+            "ring": "strong",
+            "pool": 0.88,
+            "pull": 0.88,
+            "moths": [
+              {
+                "duration_s": 2.6,
+                "delay_s": -0.0,
+                "reverse": false,
+                "size_px": 3.6,
+                "colour": "#ffd08c",
+                "flutter_s": 0.6
+              },
+              {
+                "duration_s": 3.4,
+                "delay_s": -1.1,
+                "reverse": true,
+                "size_px": 3.1,
+                "colour": "#c3aeff",
+                "flutter_s": 0.8
+              },
+              {
+                "duration_s": 4.2,
+                "delay_s": -2.2,
+                "reverse": false,
+                "size_px": 2.6,
+                "colour": "#ffb347",
+                "flutter_s": 1.0
+              }
+            ]
+          },
+          "live": false,
+          "meta": "8.5h left · 53%",
+          "up_next_label": "#4",
+          "installed_label": "Installed · Steam",
+          "family_shared": true
+        },
+        {
+          "appid": "1205520",
+          "name": "Pentiment",
+          "status": "playing",
+          "glow": {
+            "brightness": 0.9097999999999999,
+            "saturate": 0.878,
+            "ring": "strong",
+            "pool": 0.63,
+            "pull": 0.63,
+            "moths": [
+              {
+                "duration_s": 2.6,
+                "delay_s": -0.0,
+                "reverse": false,
+                "size_px": 3.6,
+                "colour": "#ffd08c",
+                "flutter_s": 0.6
+              },
+              {
+                "duration_s": 3.4,
+                "delay_s": -1.1,
+                "reverse": true,
+                "size_px": 3.1,
+                "colour": "#c3aeff",
+                "flutter_s": 0.8
+              }
+            ]
+          },
+          "live": false,
+          "meta": "11.8h left · 21%",
+          "up_next_label": "#2",
+          "installed_label": "Installed · Steam",
+          "family_shared": false
+        },
+        {
+          "appid": "646570",
+          "name": "Slay the Spire",
+          "status": "endless",
+          "glow": {
+            "brightness": 0.9121,
+            "saturate": 0.881,
+            "ring": "strong",
+            "pool": 0.635,
+            "pull": 0.635,
+            "moths": [
+              {
+                "duration_s": 2.6,
+                "delay_s": -0.0,
+                "reverse": false,
+                "size_px": 3.6,
+                "colour": "#ffd08c",
+                "flutter_s": 0.6
+              },
+              {
+                "duration_s": 3.4,
+                "delay_s": -1.1,
+                "reverse": true,
+                "size_px": 3.1,
+                "colour": "#c3aeff",
+                "flutter_s": 0.8
+              }
+            ]
+          },
+          "live": false,
+          "meta": "210h played",
+          "up_next_label": null,
+          "installed_label": null,
+          "family_shared": true
+        },
+        {
+          "appid": "413150",
+          "name": "Stardew Valley",
+          "status": "endless",
+          "glow": {
+            "brightness": 0.7303999999999999,
+            "saturate": 0.644,
+            "ring": "none",
+            "pool": 0.0,
+            "pull": 0.24,
+            "moths": []
+          },
+          "live": false,
+          "meta": "160.7h played",
+          "up_next_label": null,
+          "installed_label": "Installed · Steam",
+          "family_shared": true
+        },
+        {
+          "appid": "292030",
+          "name": "The Witcher 3: Wild Hunt",
+          "status": "playing",
+          "glow": {
+            "brightness": 0.7028,
+            "saturate": 0.608,
+            "ring": "none",
+            "pool": 0.0,
+            "pull": 0.18000000000000002,
+            "moths": []
+          },
+          "live": false,
+          "meta": "105.1h left · 30%",
+          "up_next_label": null,
+          "installed_label": null,
+          "family_shared": false
+        },
+        {
+          "appid": "553420",
+          "name": "Tunic",
+          "status": "playing",
+          "glow": {
+            "brightness": 0.6890000000000001,
+            "saturate": 0.59,
+            "ring": "none",
+            "pool": 0.0,
+            "pull": 0.15000000000000002,
+            "moths": []
+          },
+          "live": false,
+          "meta": "1.9h left · 86%",
+          "up_next_label": null,
+          "installed_label": "Installed · Heroic",
+          "family_shared": false
+        },
+        {
+          "appid": "548430",
+          "name": "Deep Rock Galactic",
+          "status": "endless",
+          "glow": {
+            "brightness": 0.6545,
+            "saturate": 0.545,
+            "ring": "none",
+            "pool": 0.0,
+            "pull": 0.07499999999999998,
+            "moths": []
+          },
+          "live": false,
+          "meta": "142.5h played",
+          "up_next_label": null,
+          "installed_label": null,
+          "family_shared": false
+        },
+        {
+          "appid": "1086940",
+          "name": "Baldur's Gate 3",
+          "status": "playing",
+          "glow": {
+            "brightness": 0.6867,
+            "saturate": 0.587,
+            "ring": "none",
+            "pool": 0.0,
+            "pull": 0.145,
+            "moths": []
+          },
+          "live": false,
+          "meta": "49h left · 55%",
+          "up_next_label": "#5",
+          "installed_label": null,
+          "family_shared": false
+        },
+        {
+          "appid": "1809540",
+          "name": "Nine Sols",
+          "status": "playing",
+          "glow": {
+            "brightness": 0.62,
+            "saturate": 0.5,
+            "ring": "none",
+            "pool": 0.0,
+            "pull": 0.0,
+            "moths": []
+          },
+          "live": false,
+          "meta": "17h left · 47%",
+          "up_next_label": null,
+          "installed_label": null,
+          "family_shared": false
+        }
+      ],
+      "see_all": "See all 22",
+      "filter": {
+        "status": null,
+        "shelf": null,
+        "sort": "recent"
+      }
+    },
+    {
+      "key": "never",
+      "title": "Not started",
+      "count": 6,
+      "covers": [
+        {
+          "appid": "632470",
+          "name": "Disco Elysium",
+          "status": "never",
+          "glow": {
+            "brightness": 0.6890000000000001,
+            "saturate": 0.59,
+            "ring": "none",
+            "pool": 0.0,
+            "pull": 0.15000000000000002,
+            "moths": []
+          },
+          "live": false,
+          "meta": "Never played · ~24h",
+          "up_next_label": "#3",
+          "installed_label": null,
+          "family_shared": false
+        },
+        {
+          "appid": "1091500",
+          "name": "Cyberpunk 2077",
+          "status": "never",
+          "glow": {
+            "brightness": 0.62,
+            "saturate": 0.5,
+            "ring": "none",
+            "pool": 0.0,
+            "pull": 0.0,
+            "moths": []
+          },
+          "live": false,
+          "meta": "Never played · ~51h",
+          "up_next_label": null,
+          "installed_label": null,
+          "family_shared": false
+        },
+        {
+          "appid": "1245620",
+          "name": "Elden Ring",
+          "status": "never",
+          "glow": {
+            "brightness": 0.62,
+            "saturate": 0.5,
+            "ring": "none",
+            "pool": 0.0,
+            "pull": 0.0,
+            "moths": []
+          },
+          "live": false,
+          "meta": "Never played · ~60h",
+          "up_next_label": null,
+          "installed_label": null,
+          "family_shared": false
+        },
+        {
+          "appid": "1627720",
+          "name": "Lies of P",
+          "status": "never",
+          "glow": {
+            "brightness": 0.62,
+            "saturate": 0.5,
+            "ring": "none",
+            "pool": 0.0,
+            "pull": 0.0,
+            "moths": []
+          },
+          "live": false,
+          "meta": "Never played · ~35h",
+          "up_next_label": null,
+          "installed_label": null,
+          "family_shared": false
+        },
+        {
+          "appid": "1244090",
+          "name": "Sea of Stars",
+          "status": "never",
+          "glow": {
+            "brightness": 0.62,
+            "saturate": 0.5,
+            "ring": "none",
+            "pool": 0.0,
+            "pull": 0.0,
+            "moths": []
+          },
+          "live": false,
+          "meta": "Never played · ~30h",
+          "up_next_label": null,
+          "installed_label": null,
+          "family_shared": false
+        },
+        {
+          "appid": "814380",
+          "name": "Sekiro: Shadows Die Twice",
+          "status": "never",
+          "glow": {
+            "brightness": 0.62,
+            "saturate": 0.5,
+            "ring": "none",
+            "pool": 0.0,
+            "pull": 0.0,
+            "moths": []
+          },
+          "live": false,
+          "meta": "Never played · ~32h",
+          "up_next_label": null,
+          "installed_label": null,
+          "family_shared": false
+        }
+      ],
+      "see_all": null,
+      "filter": {
+        "status": "never",
+        "shelf": null,
+        "sort": null
+      }
+    }
+  ],
+  "all_count": 28
+}

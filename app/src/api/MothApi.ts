@@ -29,6 +29,7 @@ import type { SavedViewsView } from "../bindings/SavedViewsView";
 import type { ViewMode } from "../bindings/ViewMode";
 import type { WatcherNotice } from "../bindings/WatcherNotice";
 import type { SteamQrView } from "../bindings/SteamQrView";
+import type { SteamLibraryRead } from "../bindings/SteamLibraryRead";
 import type { SteamSetup } from "../bindings/SteamSetup";
 import type { StoreConnected } from "../bindings/StoreConnected";
 import type { StoreChange } from "../bindings/StoreChange";
@@ -599,6 +600,20 @@ export interface MothApi {
   setFirstRunStep(step: number, options?: { hoursPerWeek?: number; weekStart?: "monday" | "sunday" }): Promise<FirstRunResume>;
   /** The Evenings screen for a number of hours a week (2 to 80): the worked example and the stepper's limits. Nothing is saved. */
   getFirstRunEvenings(hoursPerWeek: number, weekStart: "monday" | "sunday"): Promise<FirstRunEvenings>;
+  /** The desktop Steam library step: what Steam's own files on this computer hold, read when the step opens. */
+  getSteamLibrary(): Promise<SteamLibraryRead>;
+  /** Reads Steam's files again: "Look again", and the window regaining focus. */
+  rescanSteamLibrary(): Promise<SteamLibraryRead>;
+  /** The account the person picked among several; the figures and covers follow it. */
+  pickSteamAccount(accountId: string): Promise<SteamLibraryRead>;
+  /** Opens the folder picker and reads that folder. Rejects when it holds no Steam library; a cancelled picker answers the current read. */
+  chooseSteamFolder(): Promise<SteamLibraryRead>;
+  /** Takes the chosen account's library in as the Steam source, without a key. */
+  acceptSteamLibrary(): Promise<SteamLibraryRead>;
+  /** Adds nothing from Steam and forgets the account choice. */
+  skipSteamLibrary(): Promise<void>;
+  /** Starts the Steam client ("Open Steam" while no one is signed in). */
+  openSteamClient(): Promise<void>;
   /** Steam: opens Moth's own sign-in window (OpenID). The result arrives as `onStoreConnected`; the page never sees the assertion. */
   steamLoginStart(): Promise<void>;
   /** Closes the Steam window; `onStoreConnected` then reports the cancel. */

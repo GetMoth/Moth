@@ -421,6 +421,7 @@ export interface Commands {
   get_public_page_view: { args: null; result: PublicPageView };
   replay_setup: { args: null; result: void };
   get_first_run_copy: { args: null; result: FirstRunCopy };
+  open_steam_client: { args: null; result: void };
   get_first_run_view: { args: null; result: FirstRunView };
   get_first_run_step: { args: null; result: FirstRunResume };
   set_first_run_step: { args: { step: number; hoursPerWeek?: number | null; weekStart?: string | null }; result: FirstRunResume };

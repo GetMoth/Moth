@@ -6,7 +6,7 @@ use anyhow::Result;
 use rusqlite::{params, Connection, OptionalExtension};
 use serde::Serialize;
 
-pub const MAX_STEP: u8 = 8;
+pub const MAX_STEP: u8 = 9;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Row {
@@ -16,7 +16,7 @@ pub struct Row {
     pub finished_at: Option<String>,
 }
 
-/// What the page needs to resume: the `FirstRunStep` ordinal (hello 0 ... starts-tonight 7, profile 8), the
+/// What the page needs to resume: the `FirstRunStep` ordinal (hello 0 ... starts-tonight 7, profile 8, steam library 9), the
 /// whether the evenings default has been written.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[cfg_attr(test, derive(ts_rs::TS), ts(export))]

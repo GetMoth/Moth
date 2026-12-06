@@ -15,7 +15,8 @@ import type { MothApi } from "./MothApi";
  * The Library half of the dev fixture. Views are the ones
  * `moth_core::library_view::build` and `game_card::build` generated
  * (fixtures/{library,cards,dialogs}/*.json, written by moth-core's
- * `fixture_library` test). Changes only flip flags on those views: tile and
+ * `fixture_library` test; `?shared=1` takes the library where a key marks four Steam games as shared by family, and
+ * `&cardScene=balatro-shared` its card). Changes only flip flags on those views: tile and
  * card fields, shelf membership. Band and facet counts do not follow, and a
  * game with no generated card answers `card: null`. Only imported behind
  * `import.meta.env.DEV`.
@@ -85,12 +86,13 @@ function pad(library: LibraryView, count: number): void {
 
 function initial(): Model {
   const startEmpty = typeof location !== "undefined" && new URLSearchParams(location.search).get("scene") === "library-empty";
-  const library = (startEmpty ? null : inLang<LibraryView>("library")) ?? structuredClone(pick(libraries, "library", startEmpty ? "empty" : SCENES.library));
+  const shared = !startEmpty && typeof location !== "undefined" && new URLSearchParams(location.search).get("shared") === "1";
+  const library = (startEmpty || shared ? null : inLang<LibraryView>("library")) ?? structuredClone(pick(libraries, "library", startEmpty ? "empty" : shared ? "shared" : SCENES.library));
   pad(library, paddedGames());
   stress(library);
   const cardScene = typeof location === "undefined" ? null : new URLSearchParams(location.search).get("cardScene");
   const cards = new Map([...SCENES.cards, ...(cardScene ? [cardScene] : [])].map((n) => (n === "silksong" ? inLang<GameCardView>("card") : null) ?? structuredClone(pick(cardFiles, "cards", n))).map((c) => [c.appid, c]));
-  const shelves = structuredClone(pick(libraries as unknown as Record<string, LibraryShelves>, "library", startEmpty ? "empty-shelves" : "shelves"));
+  const shelves = structuredClone(pick(libraries as unknown as Record<string, LibraryShelves>, "library", startEmpty ? "empty-shelves" : shared ? "shared-shelves" : "shelves"));
   return { library, shelves, cards };
 }
 

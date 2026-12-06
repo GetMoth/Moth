@@ -17,7 +17,7 @@ import { PADDED_APPID_BASE, libraryFixture, paddedGames } from "./fixtureLibrary
 import { placementFixture } from "./fixturePlacement";
 import { arrivalsFixture } from "./fixtureArrivals";
 import { fillHoursFixture } from "./fixtureFillHours";
-import { firstRunFixture } from "./fixtureFirstRun";
+import { firstRunFixture, steamKeysRefused } from "./fixtureFirstRun";
 import { choicesFixture } from "./fixtureChoices";
 import { unmatchedFixture } from "./fixtureUnmatched";
 import { comingBackFixture } from "./fixtureComingBack";
@@ -253,7 +253,7 @@ export function fixtureApi(): MothApi {
     ...settings.api,
     ...firstRun.api,
     setSteamCredentials: (apiKey, steamId) =>
-      settings.api.setSteamCredentials(apiKey, steamId).then((setup) => {
+      (steamKeysRefused() ? Promise.reject(new Error("Steam refused this key.")) : settings.api.setSteamCredentials(apiKey, steamId)).then((setup) => {
         firstRun.steamConnected();
         return setup;
       }),

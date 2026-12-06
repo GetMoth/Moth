@@ -1,0 +1,15 @@
+{
+  "state": "nothing",
+  "accounts": [],
+  "chosen": null,
+  "games": 0,
+  "minutes": null,
+  "installed": 0,
+  "covers": [],
+  "folder_custom": false,
+  "key": {
+    "state": "none",
+    "owned": null,
+    "shared": null
+  }
+}

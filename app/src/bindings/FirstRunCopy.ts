@@ -2,12 +2,17 @@
 import type { FirstRunDeviceLanguage } from "./FirstRunDeviceLanguage";
 import type { FirstRunHello } from "./FirstRunHello";
 import type { FirstRunProfile } from "./FirstRunProfile";
+import type { FirstRunSteamLibrary } from "./FirstRunSteamLibrary";
 import type { FirstRunStepDots } from "./FirstRunStepDots";
 
 /**
  * The words that do not depend on the library: Hello, Profile, the dots and the landing toast.
  */
 export type FirstRunCopy = { hello: FirstRunHello, profile: FirstRunProfile, 
+/**
+ * "Found your Steam library" (desktop only).
+ */
+steam_library: FirstRunSteamLibrary, 
 /**
  * One line and button per language, each in its own language, for "Your device is set to ...".
  */

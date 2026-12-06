@@ -1,0 +1,657 @@
+{
+  "appid": "2379780",
+  "header": {
+    "appid": "2379780",
+    "name": "Balatro",
+    "glow": {
+      "brightness": 0.9811,
+      "saturate": 0.9709999999999999,
+      "ring": "strong",
+      "pool": 0.7849999999999999,
+      "pull": 0.7849999999999999,
+      "moths": [
+        {
+          "duration_s": 2.6,
+          "delay_s": -0.0,
+          "reverse": false,
+          "size_px": 3.6,
+          "colour": "#ffd08c",
+          "flutter_s": 0.6
+        },
+        {
+          "duration_s": 3.4,
+          "delay_s": -1.1,
+          "reverse": true,
+          "size_px": 3.1,
+          "colour": "#c3aeff",
+          "flutter_s": 0.8
+        }
+      ]
+    },
+    "status": "endless",
+    "status_label": "Endless",
+    "status_icon": "infinity",
+    "live": false,
+    "meta": "LocalThunk · 2024",
+    "copies": null,
+    "shared_tag": "Shared",
+    "shared_line": "From a family member's Steam library"
+  },
+  "actions": {
+    "play": {
+      "kind": "start",
+      "label": "Start session",
+      "icon": "play"
+    },
+    "status_options": [
+      {
+        "status": "playing",
+        "label": "Playing",
+        "icon": "play-circle",
+        "current": false,
+        "enabled": true
+      },
+      {
+        "status": "endless",
+        "label": "Endless",
+        "icon": "infinity",
+        "current": true,
+        "enabled": true
+      },
+      {
+        "status": "never",
+        "label": "Never played",
+        "icon": "circle-dashed",
+        "current": false,
+        "enabled": false
+      },
+      {
+        "status": "finished",
+        "label": "Finished",
+        "icon": "flag-checkered",
+        "current": false,
+        "enabled": true
+      },
+      {
+        "status": "aside",
+        "label": "Set aside",
+        "icon": "moon",
+        "current": false,
+        "enabled": true
+      },
+      {
+        "status": "dropped",
+        "label": "Dropped",
+        "icon": "x-circle",
+        "current": false,
+        "enabled": true
+      }
+    ],
+    "up_next": {
+      "on": false,
+      "position": null,
+      "label": "Queue",
+      "short_label": "Queue",
+      "long_label": "Add to queue"
+    },
+    "extra": {
+      "kind": "log_time",
+      "label": "Log missed play"
+    },
+    "finished_before_moth": null,
+    "hidden": false,
+    "hide_reason": null,
+    "is_wishlist": false,
+    "goal_before": null
+  },
+  "alerts": [],
+  "same_game": {
+    "label": "Same game as…",
+    "copies": []
+  },
+  "tabs": [
+    {
+      "key": "overview",
+      "label": "Overview"
+    },
+    {
+      "key": "sessions",
+      "label": "Sessions"
+    },
+    {
+      "key": "details",
+      "label": "Details"
+    }
+  ],
+  "overview": {
+    "stats": [
+      {
+        "label": "Played",
+        "value": "14h",
+        "tone": "plain"
+      },
+      {
+        "label": "Length",
+        "value": "Endless",
+        "tone": "plain"
+      },
+      {
+        "label": "Last played",
+        "value": "Yesterday",
+        "tone": "plain"
+      }
+    ],
+    "bar": null,
+    "sentence": [
+      {
+        "text": "Endless, so there's no finish estimate.",
+        "mono": false
+      }
+    ],
+    "plan": null,
+    "where_hours": null,
+    "achievements": null,
+    "main_time": null,
+    "lengths": null
+  },
+  "sessions": {
+    "count": 12,
+    "count_label": "12 sessions",
+    "last_line": "Last played yesterday",
+    "months": [
+      {
+        "letter": "O",
+        "height": 0.0,
+        "tier": "empty",
+        "tip": "Oct · 0h"
+      },
+      {
+        "letter": "N",
+        "height": 0.0,
+        "tier": "empty",
+        "tip": "Nov · 0h"
+      },
+      {
+        "letter": "D",
+        "height": 0.0,
+        "tier": "empty",
+        "tip": "Dec · 0h"
+      },
+      {
+        "letter": "J",
+        "height": 0.0,
+        "tier": "empty",
+        "tip": "Jan · 0h"
+      },
+      {
+        "letter": "F",
+        "height": 0.0,
+        "tier": "empty",
+        "tip": "Feb · 0h"
+      },
+      {
+        "letter": "M",
+        "height": 0.0,
+        "tier": "empty",
+        "tip": "Mar · 0h"
+      },
+      {
+        "letter": "A",
+        "height": 0.0,
+        "tier": "empty",
+        "tip": "Apr · 0h"
+      },
+      {
+        "letter": "M",
+        "height": 0.0,
+        "tier": "empty",
+        "tip": "May · 0h"
+      },
+      {
+        "letter": "J",
+        "height": 0.0,
+        "tier": "empty",
+        "tip": "Jun · 0h"
+      },
+      {
+        "letter": "J",
+        "height": 46.0,
+        "tier": "other",
+        "tip": "Jul · 4.8h"
+      },
+      {
+        "letter": "A",
+        "height": 73.0,
+        "tier": "other",
+        "tip": "Aug · 7.5h"
+      },
+      {
+        "letter": "S",
+        "height": 100.0,
+        "tier": "top",
+        "tip": "Sep · 10.3h"
+      }
+    ],
+    "recent": [
+      {
+        "day_label": "Tue 15 Sep",
+        "time": "22:17",
+        "device": "PC",
+        "icon": "desktop",
+        "length_label": "2h 45m"
+      },
+      {
+        "day_label": "Sat 12 Sep",
+        "time": "21:10",
+        "device": "PC",
+        "icon": "desktop",
+        "length_label": "2h 10m"
+      },
+      {
+        "day_label": "Wed 9 Sep",
+        "time": "20:03",
+        "device": "PC",
+        "icon": "desktop",
+        "length_label": "1h 35m"
+      },
+      {
+        "day_label": "Sun 6 Sep",
+        "time": "22:56",
+        "device": "PC",
+        "icon": "desktop",
+        "length_label": "1h"
+      },
+      {
+        "day_label": "Thu 3 Sep",
+        "time": "21:49",
+        "device": "PC",
+        "icon": "desktop",
+        "length_label": "2h 45m"
+      }
+    ],
+    "days": [
+      {
+        "day": "2026-09-15",
+        "day_label": "Tue 15 Sep",
+        "total_label": "2h 45m",
+        "sessions": [
+          {
+            "time": "22:17",
+            "device": "PC",
+            "logo": "pc",
+            "icon": "desktop",
+            "kind": "recorded",
+            "kind_label": "Recorded",
+            "length_label": "2h 45m",
+            "minutes": 165.0
+          }
+        ]
+      },
+      {
+        "day": "2026-09-12",
+        "day_label": "Sat 12 Sep",
+        "total_label": "2h 10m",
+        "sessions": [
+          {
+            "time": "21:10",
+            "device": "PC",
+            "logo": "pc",
+            "icon": "desktop",
+            "kind": "recorded",
+            "kind_label": "Recorded",
+            "length_label": "2h 10m",
+            "minutes": 130.0
+          }
+        ]
+      },
+      {
+        "day": "2026-09-09",
+        "day_label": "Wed 9 Sep",
+        "total_label": "1h 35m",
+        "sessions": [
+          {
+            "time": "20:03",
+            "device": "PC",
+            "logo": "pc",
+            "icon": "desktop",
+            "kind": "recorded",
+            "kind_label": "Recorded",
+            "length_label": "1h 35m",
+            "minutes": 95.0
+          }
+        ]
+      },
+      {
+        "day": "2026-09-06",
+        "day_label": "Sun 6 Sep",
+        "total_label": "1h",
+        "sessions": [
+          {
+            "time": "22:56",
+            "device": "PC",
+            "logo": "pc",
+            "icon": "desktop",
+            "kind": "recorded",
+            "kind_label": "Recorded",
+            "length_label": "1h",
+            "minutes": 60.0
+          }
+        ]
+      },
+      {
+        "day": "2026-09-03",
+        "day_label": "Thu 3 Sep",
+        "total_label": "2h 45m",
+        "sessions": [
+          {
+            "time": "21:49",
+            "device": "PC",
+            "logo": "pc",
+            "icon": "desktop",
+            "kind": "recorded",
+            "kind_label": "Recorded",
+            "length_label": "2h 45m",
+            "minutes": 165.0
+          }
+        ]
+      },
+      {
+        "day": "2026-08-12",
+        "day_label": "Wed 12 Aug",
+        "total_label": "2h 10m",
+        "sessions": [
+          {
+            "time": "20:42",
+            "device": "PC",
+            "logo": "pc",
+            "icon": "desktop",
+            "kind": "recorded",
+            "kind_label": "Recorded",
+            "length_label": "2h 10m",
+            "minutes": 130.0
+          }
+        ]
+      },
+      {
+        "day": "2026-08-09",
+        "day_label": "Sun 9 Aug",
+        "total_label": "1h 35m",
+        "sessions": [
+          {
+            "time": "22:35",
+            "device": "PC",
+            "logo": "pc",
+            "icon": "desktop",
+            "kind": "recorded",
+            "kind_label": "Recorded",
+            "length_label": "1h 35m",
+            "minutes": 95.0
+          }
+        ]
+      },
+      {
+        "day": "2026-08-06",
+        "day_label": "Thu 6 Aug",
+        "total_label": "1h",
+        "sessions": [
+          {
+            "time": "21:28",
+            "device": "PC",
+            "logo": "pc",
+            "icon": "desktop",
+            "kind": "recorded",
+            "kind_label": "Recorded",
+            "length_label": "1h",
+            "minutes": 60.0
+          }
+        ]
+      },
+      {
+        "day": "2026-08-03",
+        "day_label": "Mon 3 Aug",
+        "total_label": "2h 45m",
+        "sessions": [
+          {
+            "time": "20:21",
+            "device": "PC",
+            "logo": "pc",
+            "icon": "desktop",
+            "kind": "recorded",
+            "kind_label": "Recorded",
+            "length_label": "2h 45m",
+            "minutes": 165.0
+          }
+        ]
+      },
+      {
+        "day": "2026-07-09",
+        "day_label": "Thu 9 Jul",
+        "total_label": "2h 10m",
+        "sessions": [
+          {
+            "time": "22:14",
+            "device": "PC",
+            "logo": "pc",
+            "icon": "desktop",
+            "kind": "recorded",
+            "kind_label": "Recorded",
+            "length_label": "2h 10m",
+            "minutes": 130.0
+          }
+        ]
+      },
+      {
+        "day": "2026-07-06",
+        "day_label": "Mon 6 Jul",
+        "total_label": "1h 35m",
+        "sessions": [
+          {
+            "time": "21:07",
+            "device": "PC",
+            "logo": "pc",
+            "icon": "desktop",
+            "kind": "recorded",
+            "kind_label": "Recorded",
+            "length_label": "1h 35m",
+            "minutes": 95.0
+          }
+        ]
+      },
+      {
+        "day": "2026-07-03",
+        "day_label": "Fri 3 Jul",
+        "total_label": "1h",
+        "sessions": [
+          {
+            "time": "20:00",
+            "device": "PC",
+            "logo": "pc",
+            "icon": "desktop",
+            "kind": "recorded",
+            "kind_label": "Recorded",
+            "length_label": "1h",
+            "minutes": 60.0
+          }
+        ]
+      }
+    ],
+    "more_label": null,
+    "busiest_month": 11,
+    "earlier_label": "7 earlier sessions",
+    "fix": {
+      "modes": [
+        {
+          "id": "before",
+          "label": "Before Moth",
+          "note": "Hours played before Moth. They add to the game's total, not to any month or year."
+        },
+        {
+          "id": "session",
+          "label": "A missed session",
+          "note": "Play Moth didn't see. Counts like a recorded session."
+        }
+      ],
+      "value": 14.0,
+      "step": 0.5,
+      "can_step_down": true,
+      "has_adjustment": false,
+      "tracked_hours": 14.0,
+      "note": "Recorded by Moth. Fix it if the total is wrong.."
+    }
+  },
+  "achievements": null,
+  "details": {
+    "sections": {
+      "computer": {
+        "installed": true,
+        "summary": "Installed · Steam · Balatro",
+        "store": "Steam",
+        "launcher": "Steam",
+        "folder": "Balatro",
+        "size_label": null
+      },
+      "copies": {
+        "count_label": "1 copy",
+        "rows": [
+          {
+            "appid": "2379780",
+            "store": "Steam",
+            "hours": 14.0,
+            "hours_label": "14h",
+            "ownership": "digital",
+            "ownership_label": "Digital",
+            "ownership_icon": "download-simple",
+            "role_label": ""
+          }
+        ],
+        "options": [
+          {
+            "key": "digital",
+            "label": "Digital",
+            "icon": "download-simple"
+          },
+          {
+            "key": "physical",
+            "label": "Physical",
+            "icon": "disc"
+          },
+          {
+            "key": "game_pass",
+            "label": "Game Pass",
+            "icon": "xbox-logo"
+          },
+          {
+            "key": "ps_plus",
+            "label": "PS Plus",
+            "icon": "playstation-logo"
+          },
+          {
+            "key": "borrowed",
+            "label": "Borrowed",
+            "icon": "hand-arrow-down"
+          }
+        ],
+        "merged_line": null,
+        "can_split": false,
+        "can_add_copy": true
+      },
+      "about": {
+        "source_label": null,
+        "rows": [
+          {
+            "label": "Developer",
+            "value": "LocalThunk"
+          },
+          {
+            "label": "Released",
+            "value": "20 Feb 2024"
+          },
+          {
+            "label": "Genres",
+            "value": "Roguelike, Card Game"
+          },
+          {
+            "label": "Critics",
+            "value": "90 on IGDB"
+          }
+        ],
+        "empty_line": null,
+        "can_look_up": true
+      },
+      "in_moth": {
+        "cover_appid": "2379780",
+        "can_change_cover": true
+      }
+    },
+    "ownership": [
+      {
+        "key": "digital",
+        "label": "Digital",
+        "icon": "download-simple",
+        "on": true
+      },
+      {
+        "key": "physical",
+        "label": "Physical",
+        "icon": "disc",
+        "on": false
+      },
+      {
+        "key": "game_pass",
+        "label": "Game Pass",
+        "icon": "xbox-logo",
+        "on": false
+      },
+      {
+        "key": "ps_plus",
+        "label": "PS Plus",
+        "icon": "playstation-logo",
+        "on": false
+      },
+      {
+        "key": "borrowed",
+        "label": "Borrowed",
+        "icon": "hand-arrow-down",
+        "on": false
+      }
+    ],
+    "kind": {
+      "label": "Game",
+      "note": "Moth counts this as a game.",
+      "includes": null,
+      "actions": [
+        {
+          "label": "Not a game",
+          "choice": "not_game"
+        }
+      ]
+    },
+    "ownership_note": null,
+    "install_line": "Installed · Steam · Balatro",
+    "wishlist_line": null,
+    "rows": [
+      {
+        "label": "Developer",
+        "value": "LocalThunk"
+      },
+      {
+        "label": "Released",
+        "value": "20 Feb 2024"
+      },
+      {
+        "label": "Genres",
+        "value": "Roguelike, Card Game"
+      },
+      {
+        "label": "Critics",
+        "value": "90 on IGDB"
+      },
+      {
+        "label": "Latest update",
+        "value": "—"
+      }
+    ],
+    "source_line": ""
+  },
+  "price": null
+}
