@@ -73,7 +73,7 @@ fn owned_games_request(url: &str, api_key: &str, steam_id: &str) -> Result<Vec<S
     let body = library_body(resp, url, Store::Steam)?;
     match moth_core::store_answer::steam_owned_games(&body).map_err(crate::store_unreadable::from_answer)? {
         SteamOwned::Games(games) => Ok(games),
-        SteamOwned::Private => Err(anyhow!("Steam returned no games -- usually means the profile's game details are set to private")),
+        SteamOwned::Private => Err(anyhow!(moth_core::steam_public::PRIVATE_ERROR)),
     }
 }
 
@@ -1776,7 +1776,7 @@ mod tests {
         let empty: &'static str = Box::leak(body("{\"response\":{\"game_count\":0}}").into_boxed_str());
         let hidden: &'static str = Box::leak(body("{\"response\":{}}").into_boxed_str());
         assert!(fetch_owned_games_from(&one_shot_server(Some(empty)), KEY, "76561198000000000").unwrap().is_empty());
-        assert!(fetch_owned_games_from(&one_shot_server(Some(hidden)), KEY, "76561198000000000").unwrap_err().to_string().contains("private"));
+        assert_eq!(fetch_owned_games_from(&one_shot_server(Some(hidden)), KEY, "76561198000000000").unwrap_err().to_string(), moth_core::steam_public::PRIVATE_ERROR);
     }
 
     #[test]
