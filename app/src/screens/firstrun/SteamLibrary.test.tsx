@@ -1,6 +1,7 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { SteamKeyState } from "../../bindings/SteamKeyState";
 import { DEFAULT_PREFS } from "../../shell/prefs";
 import { renderApp, type Overrides } from "../../testApp";
 
@@ -81,6 +82,25 @@ describe("first run: Steam library (desktop step 3)", () => {
     await user.click(within(dialog).getByRole("button", { name: /^Use this account/ }));
     await toStores(dialog);
     expect(accept).toHaveBeenCalledTimes(1);
+  });
+
+  it("several accounts: Continue on the preselected first account still picks before it accepts", async () => {
+    scene("several");
+    const user = userEvent.setup();
+    const { dialog, api } = await open("Which Steam account is yours?");
+    const order: string[] = [];
+    const pick = vi.spyOn(api, "pickSteamAccount").mockImplementation((id) => {
+      order.push(`pick:${id}`);
+      return api.getSteamLibrary();
+    });
+    vi.spyOn(api, "acceptSteamLibrary").mockImplementation(() => {
+      order.push("accept");
+      return api.getSteamLibrary();
+    });
+    await user.click(within(dialog).getByRole("button", { name: /^Use this account/ }));
+    await toStores(dialog);
+    expect(pick).toHaveBeenCalledTimes(1);
+    expect(order).toEqual(["pick:76561198000000001", "accept"]);
   });
 
   it("several accounts: None of these are mine adds nothing", async () => {
@@ -201,6 +221,8 @@ describe("first run: Steam library (desktop step 3)", () => {
     scene("private");
     const user = userEvent.setup();
     const { dialog, api } = await open(FOUND);
+    const state: SteamKeyState = (await api.getSteamLibrary()).key.state;
+    expect(state).toBe("private");
     const link = vi.spyOn(api, "openLink");
     const box = within(dialog).getByRole("status");
     expect(box).toHaveTextContent("Key saved, but your Steam game details are private");

@@ -329,7 +329,10 @@ export function SteamLibrary({ copy, privateCopy, onBack, onNext, onConnected }:
     setBusy(true);
     try {
       const chosen = scene === "several" ? (picked ?? read?.accounts[0]?.id ?? null) : null;
-      if (chosen && read?.chosen !== chosen) await api.pickSteamAccount(chosen);
+      if (scene === "several") {
+        if (!chosen) throw new Error(w.several_title);
+        await api.pickSteamAccount(chosen);
+      }
       await api.acceptSteamLibrary();
       onConnected("steam");
       onNext();
@@ -339,7 +342,7 @@ export function SteamLibrary({ copy, privateCopy, onBack, onNext, onConnected }:
       leaving.current = false;
       setBusy(false);
     }
-  }, [api, scene, picked, read, onConnected, onNext, toast]);
+  }, [api, scene, picked, read, w.several_title, onConnected, onNext, toast]);
 
   const pick = (id: string) => {
     setPicked(id);

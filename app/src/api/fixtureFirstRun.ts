@@ -196,7 +196,7 @@ export function firstRunFixture(play: (appid: string) => Promise<PlayResult>): F
       return Promise.resolve(steamNow());
     },
     acceptSteamLibrary: () => {
-      if (!steam.chosen || (steam.state !== "found" && steam.state !== "several_accounts")) return Promise.reject(new Error("Steam has no library on this computer to add."));
+      if (!steam.chosen || steam.state !== "found") return Promise.reject(new Error("Steam has no library on this computer to add."));
       signedIn = true;
       return Promise.resolve(steamNow());
     },
