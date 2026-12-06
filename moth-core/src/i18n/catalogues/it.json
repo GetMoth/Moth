@@ -3642,7 +3642,7 @@
   "{} set aside|one": "{} messo da parte",
   "{} set aside|other": "{} messi da parte",
   "You started {} more than you finished.": "Ne hai iniziati {} in più di quanti ne hai finiti.",
-  "You started {} more than you finished.|one": "Ne hai iniziati {} in più di quanti ne hai finiti.",
+  "You started {} more than you finished.|one": "Ne hai iniziato {} in più di quanti ne hai finiti.",
   "You started {} more than you finished.|other": "Ne hai iniziati {} in più di quanti ne hai finiti.",
   "{2} of {1} game you played": "{2} su {1} gioco che hai giocato",
   "{2} of {1} games you played|one": "{2} su {1} gioco che hai giocato",

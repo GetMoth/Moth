@@ -336,3 +336,32 @@ fn vietnamese_weekdays_are_lower_case_in_a_sentence() {
     assert_eq!(weekday_in_sentence(Lang::German, d(12)), "Montag");
     assert_eq!(weekday_in_sentence(Lang::French, d(12)), "lundi");
 }
+
+#[test]
+fn russian_from_and_since_take_so_before_the_second() {
+    use DatePrep::*;
+    let d = |dd| chrono::NaiveDate::from_ymd_opt(2026, 5, dd).unwrap();
+    assert_eq!(day_phrase(Lang::Russian, d(2), 2026, From), "со 2 мая");
+    assert_eq!(day_phrase(Lang::Russian, d(2), 2026, Since), "со 2 мая");
+    assert_eq!(day_phrase(Lang::Russian, d(12), 2026, Since), "с 12 мая");
+    assert_eq!(day_phrase(Lang::Russian, d(2), 2026, To), "на 2 мая");
+}
+
+#[test]
+fn a_weekday_date_inside_a_sentence_has_a_lower_case_weekday_in_czech_danish_norwegian_and_swedish() {
+    let d = chrono::NaiveDate::from_ymd_opt(2026, 3, 8).unwrap();
+    for lang in [Lang::Czech, Lang::Danish, Lang::Norwegian, Lang::Swedish] {
+        let phrase = day_phrase_dow(lang, d, 2026);
+        assert_eq!(phrase, format!("{} {}", weekday_short(lang, d).to_lowercase(), day_label(lang, d, 2026)));
+        assert_ne!(phrase, day_label_dow(lang, d, 2026), "{lang:?}");
+    }
+    assert_eq!(day_phrase_dow(Lang::Polish, d, 2026), day_label_dow(Lang::Polish, d, 2026));
+}
+
+#[test]
+fn the_clock_reads_since_a_time_in_every_language() {
+    assert_eq!(tr_with(Lang::Italian, "since {}", &["20:15"]), "dalle 20:15");
+    assert_eq!(tr_with(Lang::Turkish, "since {}", &["20:15"]), "20:15 itibar\u{131}yla");
+    assert_eq!(tr_with(Lang::Estonian, "since {}", &["20:15"]), "alates 20:15");
+    assert_eq!(tr_with(Lang::German, "since {}", &["20:15"]), "seit 20:15");
+}

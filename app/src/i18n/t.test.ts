@@ -21,6 +21,15 @@ describe("t", () => {
     expect(fill("{} {}", ["a"])).toBe("a {}");
   });
 
+  it("keeps a single full stop after a slot that ends in one, like moth-core", () => {
+    expect(fill("Moves to {}.", ["11 Oct."])).toBe("Moves to 11 Oct.");
+    expect(fill("Moves to {}.", ["11 Oct"])).toBe("Moves to 11 Oct.");
+    expect(fill("Moves to {}..", ["11 Oct."])).toBe("Moves to 11 Oct...");
+    expect(fill("Wait {}...", ["v1."])).toBe("Wait v1....");
+    expect(fill("{1}. {2}.", ["a.", "b"])).toBe("a. b.");
+    expect(fill("Moves to {}.", [])).toBe("Moves to {}.");
+  });
+
   it("stretches untranslated text in the pseudo locale and keeps its slots", () => {
     setPseudoLocale(true);
     const long = t("Move {} earlier", "Hades");

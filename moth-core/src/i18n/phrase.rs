@@ -29,6 +29,7 @@ pub fn day_phrase_dow(lang: Lang, date: NaiveDate, this_year: i32) -> String {
         Lang::Estonian => format!("{weekday} {}", estonian(date, this_year, DatePrep::On)),
         Lang::Latvian => format!("{weekday} {}", latvian(date, this_year, DatePrep::On)),
         Lang::Italian => day_label_dow(lang, date, this_year),
+        Lang::Czech | Lang::Danish | Lang::Norwegian | Lang::Swedish => format!("{} {}", weekday.to_lowercase(), day_label(lang, date, this_year)),
         _ => format!("{}{}", lead(lang, DatePrep::On).unwrap_or(""), day_label_dow(lang, date, this_year)),
     }
 }
@@ -40,6 +41,7 @@ pub fn day_phrase(lang: Lang, date: NaiveDate, this_year: i32, prep: DatePrep) -
         Lang::French => french(lang, date, this_year, prep),
         Lang::Estonian => estonian(date, this_year, prep),
         Lang::Latvian => latvian(date, this_year, prep),
+        Lang::Russian if date.day() == 2 && matches!(prep, DatePrep::From | DatePrep::Since) => format!("\u{441}\u{43e} {}", day_label(lang, date, this_year)),
         _ => match lead(lang, prep) {
             Some(lead) => format!("{lead}{}", day_label(lang, date, this_year)),
             None => day_label(lang, date, this_year),

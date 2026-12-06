@@ -2,6 +2,7 @@ use chrono::{Datelike, Duration, NaiveDate};
 use serde::{Deserialize, Serialize};
 
 use super::YearWindow;
+use super::shared::sentence_case;
 use super::dates::{day_label, day_label_dow, month_full_n, month_short, weekday_full_n, weekday_short_n};
 use super::facts::{first_of_month, hours_of, late_hours_share, pct, same_day_in_year, shift_months, watch_from, week_start, Ctx, Span, WindowFacts};
 use crate::format::fh;
@@ -470,7 +471,7 @@ fn months_headline(ctx: &Ctx, rows: &[(NaiveDate, f64, f64)], best: Option<usize
     match best {
         Some(i) if rows.len() > 1 => (
             KeyFigure { value: fh(rows[i].1), label: in_month(ctx, rows[i].0) },
-            tr_with(lang, "{} was your biggest month at {}.", &[&month_label(ctx, rows[i].0), &fh(rows[i].1)]),
+            sentence_case(&tr_with(lang, "{} was your biggest month at {}.", &[&month_label(ctx, rows[i].0), &fh(rows[i].1)])),
         ),
         _ => {
             let (m, h, _) = rows[rows.len() - 1];

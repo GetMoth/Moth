@@ -63,6 +63,37 @@ fn the_recording_start_reads_as_a_date_in_its_sentence() {
 }
 
 #[test]
+fn the_heat_chart_note_says_since_the_recording_start_with_each_languages_own_preposition() {
+    use crate::i18n::Lang;
+    let note = |lang| {
+        let mut i = thin();
+        i.lang = lang;
+        build(&i).time.heat.unwrap().note
+    };
+    assert!(note(Lang::German).contains("seit dem 13. Aug"), "{}", note(Lang::German));
+    assert!(note(Lang::Polish).contains("od 13 sie"), "{}", note(Lang::Polish));
+    assert!(note(Lang::English).contains("since 13 Aug"), "{}", note(Lang::English));
+    assert!(note(Lang::Italian).contains("dal 13 ago"), "{}", note(Lang::Italian));
+    assert!(note(Lang::Swedish).contains("sedan 13 aug"), "{}", note(Lang::Swedish));
+}
+
+#[test]
+fn the_biggest_month_sentence_starts_with_a_capital_in_every_language() {
+    use crate::i18n::Lang;
+    let mut sessions = vec![];
+    for (i, m) in ["2026-03-10T20:00", "2026-04-10T20:00"].iter().enumerate() {
+        sessions.push(session(i as i64 + 1, "1", m, 120.0 * (i as f64 + 1.0)));
+    }
+    for lang in [Lang::Czech, Lang::Danish, Lang::Finnish] {
+        let mut i = input("2026-08-26", sessions.clone(), vec![game("1", "Silksong")]);
+        i.lang = lang;
+        let note = build(&i).time.months.unwrap().note;
+        let first = note.chars().next().unwrap();
+        assert!(first.is_uppercase(), "{lang:?}: {note}");
+    }
+}
+
+#[test]
 fn a_single_finish_takes_the_singular_on_the_year_card() {
     use crate::i18n::Lang;
     let sentence = |lang| {
