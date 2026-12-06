@@ -3571,7 +3571,7 @@
   "Settings → Devices → Pair a device": "Beállítások → Eszközök → Eszköz párosítása",
   "Show a code here": "Jelenítsd meg itt a kódot",
   "Sign in here": "Bejelentkezés itt",
-  "Sign in here too and the phone reads it while {} is off.": "Jelentkezz be itt is, és a telefon akkor is olvassa, amikor ez ki van kapcsolva: {}.",
+  "Sign in here too and the phone reads it while {} is off.": "Jelentkezz be itt is, és a telefon akkor is olvassa, amikor ki van kapcsolva ez az eszköz: {}.",
   "Sync with your other device": "Szinkronizálás a másik eszközöddel",
   "Synced from {}": "Szinkronizálva innen: {}",
   "Synced with {}": "Szinkronizálva ezzel: {}",
