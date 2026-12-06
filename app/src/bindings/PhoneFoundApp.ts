@@ -22,7 +22,7 @@ hours_label: string | null,
  */
 matched: CoverRef | null, 
 /**
- * "Same as Hollow Knight on your PC" or "Adds as a new game".
+ * "Same as Hollow Knight in your library" or "Adds as a new game".
  */
 add_note: string, 
 /**

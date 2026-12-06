@@ -128,12 +128,12 @@ pub fn phone_copy(lang: Lang) -> PhoneCopy {
         show: tr(lang, "Show a code here"),
         alone: tr(lang, "I don't have Moth on another device"),
         waiting_title: tr(lang, "Scan this on your other device"),
-        waiting_body: tr(lang, "On your PC or Steam Deck, open Settings → Devices → Pair a device, then scan or type this."),
+        waiting_body: tr(lang, "On your other device, open Settings → Devices → Pair a device, then scan or type this."),
         waiting_status: tr(lang, "Waiting for your other device"),
         scan_instead: tr(lang, "Scan its code instead"),
         ask_title: tr(lang, "Let Moth see which games you open"),
         ask_body: tr(lang, "Moth reads only which games were open, never messages, sites or typing. It stays on this phone."),
-        ask_steps: vec![tr(lang, "Tap Open settings"), tr(lang, "Find Moth in the list and switch it on."), tr(lang, "Come back here")],
+        ask_steps: vec![tr(lang, "Tap Open settings"), tr(lang, "Find Moth in the list and switch it on"), tr(lang, "Come back here")],
         open_settings: tr(lang, "Open settings"),
         denied_title: tr(lang, "Moth can't see your phone games yet"),
         denied_body: tr(lang, "Usage access is still off. Turn it on, or log phone play by hand. You can also turn it on later in Settings."),
@@ -250,7 +250,7 @@ pub struct PairedView {
     pub sign_in_here: String,
     pub profile_title: String,
     pub profile_sub: String,
-    /// "From Mira's PC" beside the name, when the name came over by sync.
+    /// "Synced from Mira's PC" beside the name, when the name came over by sync.
     pub name_from: Option<String>,
     /// The same for the picture.
     pub avatar_from: Option<String>,
@@ -280,7 +280,7 @@ pub fn paired_view(lang: Lang, p: &PairedIn, input: &FirstRunInput, sources: &So
             (tr(lang, "Your library is here"), None, Some(if recent { tr_with(lang, "Synced with {} just now", &[device]) } else { tr_with(lang, "Synced with {}", &[device]) }))
         }
     };
-    let from = |d: &Option<String>| d.as_ref().map(|d| tr_with(lang, "From {}", &[d]));
+    let from = |d: &Option<String>| d.as_ref().map(|d| tr_with(lang, "Synced from {}", &[d]));
     PairedView {
         device_name: device.clone(),
         this_device: DeviceCard { name: p.this_name.clone(), platform: DeviceKind::Phone.platform(&p.this_os), icon: DeviceKind::Phone.icon().into(), tag: Some(tr(lang, "this device")) },
@@ -291,7 +291,7 @@ pub fn paired_view(lang: Lang, p: &PairedIn, input: &FirstRunInput, sources: &So
         status,
         games,
         games_text: thousands(lang, i64::from(games)),
-        games_label: if phase == PairedPhase::Done { tr(lang, if games == 1 { "game" } else { "games" }) } else { tr_plural(lang, i64::from(games), "game found", "games found") },
+        games_label: if phase == PairedPhase::Done { tr_plural(lang, i64::from(games), "game", "games") } else { tr_plural(lang, i64::from(games), "game found", "games found") },
         hours_text: thousands(lang, hours.round() as i64),
         hours_label: tr(lang, "hours played"),
         stores,
@@ -300,7 +300,7 @@ pub fn paired_view(lang: Lang, p: &PairedIn, input: &FirstRunInput, sources: &So
         synced_label: tr_with(lang, "Synced from {}", &[device]),
         missing_label: tr(lang, "Not connected yet"),
         connect_there: tr_with(lang, "Connect it on {}", &[device]),
-        console_also: tr(lang, "Sign in here too and the phone reads it while the PC is off."),
+        console_also: tr_with(lang, "Sign in here too and the phone reads it while {} is off.", &[device]),
         sign_in_here: tr(lang, "Sign in here"),
         profile_title: tr(lang, "Your profile"),
         profile_sub: tr_with(lang, "Your display name and picture came over from {}. Change them here or later in Settings.", &[device]),
@@ -401,10 +401,27 @@ mod tests {
         assert_eq!((done.title.as_str(), done.games_text.as_str(), done.games_label.as_str(), done.hours_text.as_str()), ("Your library is here", "1,287", "games", "1,287"));
         assert_eq!(done.status.as_deref(), Some("Synced with Mira's PC just now"));
         assert_eq!(done.stores.iter().map(|s| s.label.as_str()).collect::<Vec<_>>(), ["Steam 812", "GOG 296", "Epic 179", "PlayStation 64"]);
-        assert_eq!((done.name_from.as_deref(), done.avatar_from.as_deref()), (Some("From Mira's PC"), None));
+        assert_eq!((done.name_from.as_deref(), done.avatar_from.as_deref()), (Some("Synced from Mira's PC"), None));
         assert_eq!(done.stores_body, "Mira's PC reads these, so there is nothing to sign in to here.");
         let later = build(Lang::English, &input(lib(3), vec![]), &with_library(Some(paired(false, Some(4000))))).paired.unwrap();
         assert_eq!(later.status.as_deref(), Some("Synced with Mira's PC"));
+        assert_eq!(later.console_also, "Sign in here too and the phone reads it while Mira's PC is off.");
+        let one = build(Lang::English, &input(lib(1), vec![]), &with_library(Some(paired(false, Some(20))))).paired.unwrap();
+        assert_eq!(one.games_label, "game");
+    }
+
+    #[test]
+    fn the_games_figure_takes_the_plural_form_its_count_needs() {
+        let label = |n: usize| build(Lang::Russian, &input(lib(n), vec![]), &with_library(Some(paired(false, Some(20))))).paired.unwrap().games_label;
+        assert_eq!((label(1).as_str(), label(3).as_str(), label(21).as_str(), label(1287).as_str()), ("игра", "игры", "игра", "игр"));
+    }
+
+    #[test]
+    fn a_deck_peer_is_named_where_the_pc_used_to_be() {
+        let deck = PairedIn { peer: PeerIn { name: "Steam Deck".into(), kind: DeviceKind::Deck, os: "SteamOS".into(), last_seen_secs: Some(9) }, ..paired(false, Some(9)) };
+        let p = build(Lang::English, &input(lib(2), vec![]), &with_library(Some(deck))).paired.unwrap();
+        assert_eq!(p.console_also, "Sign in here too and the phone reads it while Steam Deck is off.");
+        assert_eq!(p.other_device.icon, DeviceKind::Deck.icon());
     }
 
     #[test]

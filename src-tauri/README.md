@@ -4199,9 +4199,12 @@ what the steps show, not which there are. Desktop and the Deck keep Hello, Profi
 - **Stores by sync.** Credentials never sync, so a store counts as "Synced from" a device when it is not connected here
   and the library holds its games (`SourceIn.library_games`, Switch cards for Nintendo). Stores not connected yet say
   "Connect it on <device>" with no sign-in on the phone; consoles keep Connect, and synced consoles offer "Sign in
-  here", so the phone reads them while the PC is off. The IsThereAnyDeal key does not sync, so Prices sits under "Not
+  here", so the phone reads them while the paired device (named in the line) is off. Copy names that device or says
+  "your other device", never "PC", since the peer can be a Deck or a phone. The IsThereAnyDeal key does not sync, so Prices sits under "Not
   connected yet" when paired.
-- **Profile.** `name_from` / `avatar_from` name the device whose set holds the profile row (`set_events::profile_writer`).
+- **Profile.** `name_from` / `avatar_from` name the device whose set holds the profile row (`set_events::profile_writer`),
+  as "Synced from <device>". It does not reuse "From {}": that key is the store-name tag, and cs, pl and sr translate it
+  as "from the store".
   The step's seed and mark rules are the desktop Profile's, unchanged; on the phone it is the last step, so its
   primary reads Finish and Skip finishes too.
 - **Pairing UI.** Pairing on step 1 no longer ends setup: the sheet's Done reloads the view and step 1 shows the paired

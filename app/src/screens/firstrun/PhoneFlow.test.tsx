@@ -148,7 +148,7 @@ describe("phone first run: phone games", () => {
     await user.click(within(dialog).getByRole("button", { name: "Open settings" }));
     await act(async () => document.dispatchEvent(new Event("visibilitychange")));
     await heading(dialog, "These look like games");
-    expect(within(dialog).getByText("Same as Hollow Knight on your PC")).toBeInTheDocument();
+    expect(within(dialog).getByText("Same as Hollow Knight in your library")).toBeInTheDocument();
     expect(within(dialog).queryByText("Maps")).toBeNull();
     await user.click(within(dialog).getByRole("button", { name: "Count 2 games" }));
     await heading(dialog, "Connect your stores");

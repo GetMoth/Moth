@@ -646,7 +646,7 @@ fn a_paired_phone_names_the_pc_shows_what_came_over_and_finishes_on_the_synced_h
     let pc = crate::sync_peers::roster(&conn, chrono::Utc::now().timestamp()).unwrap().peers[0].name.clone();
     assert_eq!(paired.device_name, pc);
     assert_eq!(paired.games, 11);
-    assert_eq!(paired.name_from.as_deref(), Some(format!("From {pc}").as_str()), "the name came over from the PC");
+    assert_eq!(paired.name_from.as_deref(), Some(format!("Synced from {pc}").as_str()), "the name came over from the PC");
     assert_eq!(paired.avatar_from, None);
     let steam = view.stores.tiles.iter().find(|t| t.id == "steam").unwrap();
     assert_eq!((steam.synced_from.as_deref(), steam.synced_line.as_deref()), (Some(pc.as_str()), Some("11 games")), "Steam is not signed in here, its games came over");

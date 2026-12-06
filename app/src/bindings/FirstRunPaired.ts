@@ -21,7 +21,7 @@ stores: Array<FirstRunPairedStore>, stores_title: string, stores_body: string, s
  */
 connect_there: string, console_also: string, sign_in_here: string, profile_title: string, profile_sub: string, 
 /**
- * "From Mira's PC" beside the name, when the name came over by sync.
+ * "Synced from Mira's PC" beside the name, when the name came over by sync.
  */
 name_from: string | null, 
 /**

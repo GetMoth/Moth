@@ -21,7 +21,7 @@ export function phoneFixture(host: Host): Pick<MothApi, "getPhoneFound" | "addPh
     games: [{ appid: "local:hollow", name: "Hollow Knight" }, { appid: "local:celeste", name: "Celeste" }],
   };
   const found: PhoneFoundApp[] = [
-    { package: "com.example.hollow", label: "Hollow Knight", is_game: true, hours_week: 2.4, hours_label: "2.4h", matched: { appid: "local:hollow", name: "Hollow Knight" }, add_note: "Same as Hollow Knight on your PC", ticked: true },
+    { package: "com.example.hollow", label: "Hollow Knight", is_game: true, hours_week: 2.4, hours_label: "2.4h", matched: { appid: "local:hollow", name: "Hollow Knight" }, add_note: "Same as Hollow Knight in your library", ticked: true },
     { package: "com.example.new", label: "Brand New", is_game: true, hours_week: 0.7, hours_label: "40m", matched: null, add_note: "Adds as a new game", ticked: true },
     { package: "com.example.maps", label: "Maps", is_game: false, hours_week: null, hours_label: null, matched: null, add_note: "Adds as a new game", ticked: false },
   ];
