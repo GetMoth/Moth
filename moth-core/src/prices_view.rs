@@ -7,7 +7,7 @@ use std::collections::BTreeMap;
 use chrono::{Datelike, NaiveDate};
 use serde::Serialize;
 
-use crate::i18n::{day_label, decimal};
+use crate::i18n::{day_label, day_phrase, decimal, DatePrep};
 use crate::i18n::{tr, tr_plural_with, tr_with, Lang};
 use crate::prices::{age_seconds, cheapest, dated_low, is_lowest_ever, sort_cheapest_first, HistorySeries, PriceSummary, StorePrice};
 
@@ -293,7 +293,7 @@ pub fn sale_story(lang: Lang, steps: &[(String, i64)], regular: i64, lowest_on: 
             }
         }
     }
-    let low_text = lowest_on.filter(|d| *d != today).map(|d| tr_with(lang, "lowest on {}", &[&day_label(lang, d, today.year())]));
+    let low_text = lowest_on.filter(|d| *d != today).map(|d| tr_with(lang, "lowest on {}", &[&day_phrase(lang, d, today.year(), DatePrep::On)]));
     if starts.len() <= 1 {
         return match low_text {
             None => tr(lang, "Its first sale since it came out"),
@@ -505,6 +505,15 @@ mod tests {
         assert_eq!(sale_story(Lang::English, &steps, 2949, Some(d("2026-11-27")), d("2026-11-27")), "Its first sale since it came out");
         assert_eq!(sale_story(Lang::English, &steps, 2949, Some(d("2026-09-02")), d("2026-11-27")), "First sale since it came out \u{b7} lowest on 2 Sep");
         assert_eq!(sale_story(Lang::English, &steps, 2949, None, d("2026-11-27")), "Its first sale since it came out");
+    }
+
+    #[test]
+    fn the_lowest_day_reads_as_a_date_not_a_store() {
+        let steps = vec![("2026-11-20".to_string(), 2654)];
+        let story = |lang| sale_story(lang, &steps, 2949, Some(d("2026-05-01")), d("2026-11-27"));
+        for (lang, tail) in [(Lang::German, "Tiefstpreis am 1. Mai"), (Lang::French, "prix le plus bas le 1er mai"), (Lang::Estonian, "madalaim hind 1. mail"), (Lang::Finnish, "halvimmillaan 1. touko"), (Lang::Hungarian, "legolcsóbb: máj. 1.")] {
+            assert!(story(lang).ends_with(tail), "{lang:?}: {}", story(lang));
+        }
     }
 
     #[test]
