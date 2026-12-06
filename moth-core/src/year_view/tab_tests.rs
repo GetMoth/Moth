@@ -665,6 +665,19 @@ fn year_and_month_keep_their_chapters_and_name_no_year() {
 }
 
 #[test]
+fn a_week_cell_writes_its_day_range_in_the_language_s_order() {
+    let range = |lang| {
+        let mut i = two_years(YearWindow::Month, None);
+        (i.lang, i.week_starts_sunday) = (lang, false);
+        build(&i).overview.months[1].range_label.clone()
+    };
+    assert_eq!(range(crate::i18n::Lang::German), "7.\u{2013}13. Sep");
+    assert_eq!(range(crate::i18n::Lang::Latvian), "7.\u{2013}13. sept");
+    assert_eq!(range(crate::i18n::Lang::Japanese), "9\u{6708}7\u{301c}13\u{65e5}");
+    assert_eq!(range(crate::i18n::Lang::Hungarian), "szept. 7\u{2013}13.");
+}
+
+#[test]
 fn the_month_window_is_a_strip_of_weeks_cut_at_the_month_edges() {
     let mut i = two_years(YearWindow::Month, None);
     i.week_starts_sunday = false;

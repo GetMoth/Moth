@@ -600,7 +600,6 @@
   "{}: {} against {} main story": "{}: {}, 메인 스토리 {}",
   "{}; next out is {} in {}.": "{}; 다음 출시: {} ({} 후).",
   "{}d ago": "{}일 전",
-  "{}–{} {}": "{3} {1}–{2}일",
   "~{} left": "약 {} 남음",
   " Game saves in Proton prefixes are moved to {}, not deleted.": " Proton 프리픽스 안의 게임 세이브는 {}(으)로 옮겨지며, 삭제되지 않아요.",
   "#7fd4c4": "#7fd4c4",

@@ -288,13 +288,12 @@ fn week_strip(ctx: &Ctx) -> Vec<MonthCell> {
     let max = facts.iter().flatten().map(|w| w.hours).fold(0.0, f64::max);
     let best = facts.iter().position(|w| w.as_ref().is_some_and(|w| w.hours == max && max > 0.0));
     let lang = ctx.lang();
-    let mon = month_short_n(lang, month_start.month());
     weeks
         .iter()
         .zip(&facts)
         .enumerate()
         .map(|(i, ((from, to, partial), w))| {
-            let range = if from == to { tr_with(lang, "{} {}", &[&from.day().to_string(), &mon]) } else { tr_with(lang, "{}–{} {}", &[&from.day().to_string(), &to.day().to_string(), &mon]) };
+            let range = crate::i18n::day_range(lang, *from, *to);
             let label = if from == to { from.day().to_string() } else { format!("{}–{}", from.day(), to.day()) };
             let running = *from <= today && today <= *to;
             match w {

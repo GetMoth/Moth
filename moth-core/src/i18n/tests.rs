@@ -260,3 +260,16 @@ fn in_month_puts_the_case_ending_on_the_month_where_the_language_needs_one() {
     assert_eq!(in_month(Lang::Hungarian, 3, None).as_deref(), Some("m\u{e1}rciusban"));
     assert_eq!(in_month(Lang::Hungarian, 3, Some(2025)).as_deref(), Some("2025 m\u{e1}rcius\u{e1}ban"));
 }
+
+#[test]
+fn a_day_range_follows_each_language_s_day_month_order() {
+    let d = |m, dd| chrono::NaiveDate::from_ymd_opt(2026, m, dd).unwrap();
+    assert_eq!(day_range(Lang::English, d(9, 7), d(9, 13)), "7\u{2013}13 Sep");
+    assert_eq!(day_range(Lang::English, d(9, 7), d(9, 7)), "7 Sep");
+    assert_eq!(day_range(Lang::German, d(9, 7), d(9, 13)), "7.\u{2013}13. Sep");
+    assert_eq!(day_range(Lang::Japanese, d(9, 7), d(9, 13)), "9\u{6708}7\u{301c}13\u{65e5}");
+    assert_eq!(day_range(Lang::Korean, d(9, 7), d(9, 13)), "9\u{c6d4} 7\u{2013}13\u{c77c}");
+    assert_eq!(day_range(Lang::Chinese, d(9, 7), d(9, 13)), "9\u{6708}7\u{2013}13\u{65e5}");
+    assert_eq!(day_range(Lang::Hungarian, d(9, 7), d(9, 13)), "szept. 7\u{2013}13.");
+    assert_eq!(day_range(Lang::Japanese, d(9, 7), d(9, 7)), "9\u{6708}7\u{65e5}");
+}

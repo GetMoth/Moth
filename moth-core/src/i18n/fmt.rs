@@ -80,6 +80,25 @@ fn day_month(lang: Lang, date: NaiveDate) -> String {
     }
 }
 
+/// A run of days, ordered and marked the way `day_month` writes one day: "1–5 Mar", "1.–5. Mär", "3月1〜5日".
+pub fn day_range(lang: Lang, from: NaiveDate, to: NaiveDate) -> String {
+    if from == to {
+        return day_month(lang, from);
+    }
+    if (from.year(), from.month()) != (to.year(), to.month()) {
+        return format!("{} \u{2013} {}", day_month(lang, from), day_month(lang, to));
+    }
+    let (a, b, m) = (from.day(), to.day(), month_short(lang, from));
+    match lang {
+        Lang::Japanese => format!("{m}{a}\u{301c}{b}\u{65e5}"),
+        Lang::Chinese => format!("{m}{a}\u{2013}{b}\u{65e5}"),
+        Lang::Korean => format!("{m} {a}\u{2013}{b}\u{c77c}"),
+        Lang::Hungarian => format!("{m} {a}\u{2013}{b}."),
+        Lang::German | Lang::Czech | Lang::Danish | Lang::Norwegian | Lang::Finnish | Lang::Serbian | Lang::Latvian | Lang::Estonian => format!("{a}.\u{2013}{b}. {m}"),
+        _ => format!("{a}\u{2013}{b} {m}"),
+    }
+}
+
 pub fn day_label(lang: Lang, date: NaiveDate, this_year: i32) -> String {
     let base = day_month(lang, date);
     if date.year() == this_year {
