@@ -2950,8 +2950,6 @@
   "{} to decide|other": "{} eldöntendő",
   "{} · OK: {} · Warning: {} · Failed: {}": "{} · OK: {} · Figyelmeztetés: {} · Sikertelen: {}",
   "{} · OK: {} · Warning: {} · Failed: {} · stores tested": "{} · OK: {} · Figyelmeztetés: {} · Sikertelen: {} · áruházak tesztelve",
-  "{} · {} failed": "{} · {} sikertelen",
-  "{}, {} new": "{}, {} új",
   "{}: add {} more of PlayStation play?": "{}: hozzáadsz még {} PlayStation-játékidőt?",
   "{} wishlist game": "{} játék a kívánságlistán",
   "{} wishlist games|one": "{} játék a kívánságlistán",
@@ -3566,5 +3564,11 @@
   "The {} copy": "A(z) {}-példány",
   "Waiting for {}: {} for {}. This shows once {} has been refreshed.": "Várakozás a(z) {1} áruházra: {2} ({3}). Megjelenik, miután a(z) {4} újratöltődött.",
   "Steam only gives a key to accounts with Steam Guard on the phone.": "A Steam csak a telefonon Steam Guardot használó fiókoknak ad kulcsot.",
-  "Moth reads your Steam library with this key. It stays in your keyring and never syncs.": "A Moth ezzel a kulccsal olvassa a Steam-könyvtáradat. A kulcstartóban marad, és soha nem szinkronizálódik."
+  "Moth reads your Steam library with this key. It stays in your keyring and never syncs.": "A Moth ezzel a kulccsal olvassa a Steam-könyvtáradat. A kulcstartóban marad, és soha nem szinkronizálódik.",
+  "{2}, {1} new": "{2}, {1} új",
+  "{2}, {1} new|one": "{2}, {1} új",
+  "{2}, {1} new|other": "{2}, {1} új",
+  "{2} · {1} failed": "{2} · {1} sikertelen",
+  "{2} · {1} failed|one": "{2} · {1} sikertelen",
+  "{2} · {1} failed|other": "{2} · {1} sikertelen"
 }

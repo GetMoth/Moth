@@ -3295,8 +3295,6 @@
   "{} to decide|other": "{} чекають рішення",
   "{} · OK: {} · Warning: {} · Failed: {}": "{} · ОК: {} · Попередження: {} · Не вдалося: {}",
   "{} · OK: {} · Warning: {} · Failed: {} · stores tested": "{} · ОК: {} · Попередження: {} · Не вдалося: {} · магазини протестовано",
-  "{} · {} failed": "{} · не вдалося: {}",
-  "{}, {} new": "{}, нових: {}",
   "{}: add {} more of PlayStation play?": "{}: додати ще {} гри на PlayStation?",
   "{} wishlist game": "{} гра зі списку бажаного",
   "{} wishlist games|one": "{} гра зі списку бажаного",
@@ -3988,5 +3986,15 @@
   "{2}. Moth tries again by itself; {1} games have no length until then.|few": "{2}. Moth спробує ще раз сам; у {1} ігор до того часу немає тривалості.",
   "{2}. Moth tries again by itself; {1} games have no length until then.|many": "{2}. Moth спробує ще раз сам; у {1} ігор до того часу немає тривалості.",
   "Steam only gives a key to accounts with Steam Guard on the phone.": "Steam дає ключ лише акаунтам зі Steam Guard на телефоні.",
-  "Moth reads your Steam library with this key. It stays in your keyring and never syncs.": "Moth читає твою бібліотеку Steam за цим ключем. Він зберігається у сховищі ключів і ніколи не синхронізується."
+  "Moth reads your Steam library with this key. It stays in your keyring and never syncs.": "Moth читає твою бібліотеку Steam за цим ключем. Він зберігається у сховищі ключів і ніколи не синхронізується.",
+  "{2}, {1} new": "{2}, нових: {1}",
+  "{2}, {1} new|one": "{2}, нових: {1}",
+  "{2}, {1} new|few": "{2}, нових: {1}",
+  "{2}, {1} new|many": "{2}, нових: {1}",
+  "{2}, {1} new|other": "{2}, нових: {1}",
+  "{2} · {1} failed": "{2} · не вдалося: {1}",
+  "{2} · {1} failed|one": "{2} · не вдалося: {1}",
+  "{2} · {1} failed|few": "{2} · не вдалося: {1}",
+  "{2} · {1} failed|many": "{2} · не вдалося: {1}",
+  "{2} · {1} failed|other": "{2} · не вдалося: {1}"
 }

@@ -2954,8 +2954,6 @@
   "{} to decide|other": "{} offen",
   "{} · OK: {} · Warning: {} · Failed: {}": "{} · OK: {} · Warnung: {} · Fehlgeschlagen: {}",
   "{} · OK: {} · Warning: {} · Failed: {} · stores tested": "{} · OK: {} · Warnung: {} · Fehlgeschlagen: {} · Stores getestet",
-  "{} · {} failed": "{} · {} fehlgeschlagen",
-  "{}, {} new": "{}, {} neu",
   "{}: add {} more of PlayStation play?": "{}: {} mehr PlayStation-Spielzeit hinzufügen?",
   "{} wishlist game": "{} Spiel auf der Wunschliste",
   "{} wishlist games|one": "{} Spiel auf der Wunschliste",
@@ -3570,5 +3568,11 @@
   "The {} copy": "Die {}-Kopie",
   "Waiting for {}: {} for {}. This shows once {} has been refreshed.": "Warten auf {1}: {2} für {3}. Das erscheint, sobald {4} aktualisiert wurde.",
   "Steam only gives a key to accounts with Steam Guard on the phone.": "Steam gibt nur Konten mit Steam Guard auf dem Handy einen Schlüssel.",
-  "Moth reads your Steam library with this key. It stays in your keyring and never syncs.": "Moth liest deine Steam-Bibliothek mit diesem Schlüssel. Er bleibt in deinem Schlüsselbund und wird nie synchronisiert."
+  "Moth reads your Steam library with this key. It stays in your keyring and never syncs.": "Moth liest deine Steam-Bibliothek mit diesem Schlüssel. Er bleibt in deinem Schlüsselbund und wird nie synchronisiert.",
+  "{2}, {1} new": "{2}, {1} neu",
+  "{2}, {1} new|one": "{2}, {1} neu",
+  "{2}, {1} new|other": "{2}, {1} neu",
+  "{2} · {1} failed": "{2} · {1} fehlgeschlagen",
+  "{2} · {1} failed|one": "{2} · {1} fehlgeschlagen",
+  "{2} · {1} failed|other": "{2} · {1} fehlgeschlagen"
 }

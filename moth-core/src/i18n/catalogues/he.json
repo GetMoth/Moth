@@ -3027,8 +3027,6 @@
   "{} to decide|other": "{} להחלטה",
   "{} · OK: {} · Warning: {} · Failed: {}": "{} · תקין: {} · אזהרה: {} · נכשל: {}",
   "{} · OK: {} · Warning: {} · Failed: {} · stores tested": "{} · תקין: {} · אזהרה: {} · נכשל: {} · החנויות נבחנו",
-  "{} · {} failed": "{} · נכשלו: {}",
-  "{}, {} new": "{}, {} חדשים",
   "{}: add {} more of PlayStation play?": "{}: להוסיף עוד {} של זמן משחק ב-PlayStation?",
   "{} wishlist game": "{} משחק ברשימת המשאלות",
   "{} wishlist games|one": "{} משחק ברשימת המשאלות",
@@ -3677,5 +3675,13 @@
   "The {} copy": "העותק של {}",
   "Waiting for {}: {} for {}. This shows once {} has been refreshed.": "ממתין ל-{1}: {2} עבור {3}. זה יופיע לאחר ש-{4} ירוענן.",
   "Steam only gives a key to accounts with Steam Guard on the phone.": "Steam נותן מפתח רק לחשבונות עם Steam Guard בטלפון.",
-  "Moth reads your Steam library with this key. It stays in your keyring and never syncs.": "Moth קורא את ספריית ה-Steam שלך באמצעות המפתח הזה. הוא נשאר בצרור המפתחות ולא מסונכרן לעולם."
+  "Moth reads your Steam library with this key. It stays in your keyring and never syncs.": "Moth קורא את ספריית ה-Steam שלך באמצעות המפתח הזה. הוא נשאר בצרור המפתחות ולא מסונכרן לעולם.",
+  "{2}, {1} new": "{2}, {1} חדש",
+  "{2}, {1} new|one": "{2}, {1} חדש",
+  "{2}, {1} new|two": "{2}, {1} חדשים",
+  "{2}, {1} new|other": "{2}, {1} חדשים",
+  "{2} · {1} failed": "{2} · נכשל: {1}",
+  "{2} · {1} failed|one": "{2} · נכשל: {1}",
+  "{2} · {1} failed|two": "{2} · נכשלו: {1}",
+  "{2} · {1} failed|other": "{2} · נכשלו: {1}"
 }

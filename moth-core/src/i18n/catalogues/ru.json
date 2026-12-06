@@ -3295,8 +3295,6 @@
   "{} to decide|other": "{} ждут решения",
   "{} · OK: {} · Warning: {} · Failed: {}": "{} · ОК: {} · Предупреждение: {} · Не удалось: {}",
   "{} · OK: {} · Warning: {} · Failed: {} · stores tested": "{} · ОК: {} · Предупреждение: {} · Не удалось: {} · магазины протестированы",
-  "{} · {} failed": "{} · не удалось: {}",
-  "{}, {} new": "{}, новых: {}",
   "{}: add {} more of PlayStation play?": "{}: добавить ещё {} игры на PlayStation?",
   "{} wishlist game": "{} игра из списка желаемого",
   "{} wishlist games|one": "{} игра из списка желаемого",
@@ -3988,5 +3986,15 @@
   "{2}. Moth tries again by itself; {1} games have no length until then.|few": "{2}. Moth попробует снова сам; у {1} игр до тех пор нет длительности.",
   "{2}. Moth tries again by itself; {1} games have no length until then.|many": "{2}. Moth попробует снова сам; у {1} игр до тех пор нет длительности.",
   "Steam only gives a key to accounts with Steam Guard on the phone.": "Steam выдаёт ключ только аккаунтам с Steam Guard на телефоне.",
-  "Moth reads your Steam library with this key. It stays in your keyring and never syncs.": "Moth читает твою библиотеку Steam по этому ключу. Он хранится в связке ключей и никогда не синхронизируется."
+  "Moth reads your Steam library with this key. It stays in your keyring and never syncs.": "Moth читает твою библиотеку Steam по этому ключу. Он хранится в связке ключей и никогда не синхронизируется.",
+  "{2}, {1} new": "{2}, новых: {1}",
+  "{2}, {1} new|one": "{2}, новых: {1}",
+  "{2}, {1} new|few": "{2}, новых: {1}",
+  "{2}, {1} new|many": "{2}, новых: {1}",
+  "{2}, {1} new|other": "{2}, новых: {1}",
+  "{2} · {1} failed": "{2} · не удалось: {1}",
+  "{2} · {1} failed|one": "{2} · не удалось: {1}",
+  "{2} · {1} failed|few": "{2} · не удалось: {1}",
+  "{2} · {1} failed|many": "{2} · не удалось: {1}",
+  "{2} · {1} failed|other": "{2} · не удалось: {1}"
 }

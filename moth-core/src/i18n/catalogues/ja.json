@@ -2066,8 +2066,6 @@
   "{} to decide|other": "未決定 {} 件",
   "{} · OK: {} · Warning: {} · Failed: {}": "{} · OK：{} · 警告：{} · 失敗：{}",
   "{} · OK: {} · Warning: {} · Failed: {} · stores tested": "{} · OK：{} · 警告：{} · 失敗：{} · ストアもテスト済み",
-  "{} · {} failed": "{} · {} 件失敗",
-  "{}, {} new": "{}、新規 {} 本",
   "{}: add {} more of PlayStation play?": "{}：PlayStation のプレイを {} 追加しますか？",
   "{} wishlist game": "ウィッシュリストのゲーム {} 本",
   "{} wishlist games|other": "ウィッシュリストのゲーム {} 本",
@@ -2648,5 +2646,9 @@
   "The {} copy": "{} のコピー",
   "Waiting for {}: {} for {}. This shows once {} has been refreshed.": "{1} を待っています：{3}の{2}。{4} を再読み込みすると表示されます。",
   "Steam only gives a key to accounts with Steam Guard on the phone.": "Steam がキーを発行するのは、スマートフォンで Steam Guard を使っているアカウントだけです。",
-  "Moth reads your Steam library with this key. It stays in your keyring and never syncs.": "Moth はこのキーで Steam ライブラリを読み取ります。キーはキーリングに保存され、同期されません。"
+  "Moth reads your Steam library with this key. It stays in your keyring and never syncs.": "Moth はこのキーで Steam ライブラリを読み取ります。キーはキーリングに保存され、同期されません。",
+  "{2}, {1} new": "{2}、新規 {1} 本",
+  "{2}, {1} new|other": "{2}、新規 {1} 本",
+  "{2} · {1} failed": "{2} · {1} 件失敗",
+  "{2} · {1} failed|other": "{2} · {1} 件失敗"
 }

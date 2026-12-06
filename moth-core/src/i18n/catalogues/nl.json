@@ -2950,8 +2950,6 @@
   "{} to decide|other": "{} te beslissen",
   "{} · OK: {} · Warning: {} · Failed: {}": "{} · OK: {} · Waarschuwing: {} · Mislukt: {}",
   "{} · OK: {} · Warning: {} · Failed: {} · stores tested": "{} · OK: {} · Waarschuwing: {} · Mislukt: {} · winkels getest",
-  "{} · {} failed": "{} · {} mislukt",
-  "{}, {} new": "{}, {} nieuw",
   "{}: add {} more of PlayStation play?": "{}: {} extra PlayStation-speeltijd toevoegen?",
   "{} wishlist game": "{} game op de verlanglijst",
   "{} wishlist games|one": "{} game op de verlanglijst",
@@ -3566,5 +3564,11 @@
   "The {} copy": "De {}-kopie",
   "Waiting for {}: {} for {}. This shows once {} has been refreshed.": "Wacht op {1}: {2} voor {3}. Het verschijnt zodra {4} is vernieuwd.",
   "Steam only gives a key to accounts with Steam Guard on the phone.": "Steam geeft alleen een sleutel aan accounts met Steam Guard op de telefoon.",
-  "Moth reads your Steam library with this key. It stays in your keyring and never syncs.": "Moth leest je Steam-bibliotheek met deze sleutel. Hij blijft in je sleutelhanger en wordt nooit gesynchroniseerd."
+  "Moth reads your Steam library with this key. It stays in your keyring and never syncs.": "Moth leest je Steam-bibliotheek met deze sleutel. Hij blijft in je sleutelhanger en wordt nooit gesynchroniseerd.",
+  "{2}, {1} new": "{2}, {1} nieuw",
+  "{2}, {1} new|one": "{2}, {1} nieuw",
+  "{2}, {1} new|other": "{2}, {1} nieuw",
+  "{2} · {1} failed": "{2} · {1} mislukt",
+  "{2} · {1} failed|one": "{2} · {1} mislukt",
+  "{2} · {1} failed|other": "{2} · {1} mislukt"
 }

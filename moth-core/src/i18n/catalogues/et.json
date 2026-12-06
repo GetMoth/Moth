@@ -2950,8 +2950,6 @@
   "{} to decide|other": "{} otsustada",
   "{} · OK: {} · Warning: {} · Failed: {}": "{} · OK: {} · Hoiatus: {} · Ebaõnnestus: {}",
   "{} · OK: {} · Warning: {} · Failed: {} · stores tested": "{} · OK: {} · Hoiatus: {} · Ebaõnnestus: {} · poed testitud",
-  "{} · {} failed": "{} · {} ebaõnnestus",
-  "{}, {} new": "{}, {} uut",
   "{}: add {} more of PlayStation play?": "{}: kas lisada veel {} PlayStationi mänguaega?",
   "{} wishlist game": "{} mäng soovinimekirjas",
   "{} wishlist games|one": "{} mäng soovinimekirjas",
@@ -3566,5 +3564,11 @@
   "The {} copy": "{} koopia",
   "Waiting for {}: {} for {}. This shows once {} has been refreshed.": "Ootab teenust {1}: {2} {3} jaoks. See ilmub pärast seda, kui {4} on värskendatud.",
   "Steam only gives a key to accounts with Steam Guard on the phone.": "Steam annab võtme ainult kontodele, millel on telefonis Steam Guard.",
-  "Moth reads your Steam library with this key. It stays in your keyring and never syncs.": "Moth loeb selle võtmega sinu Steami kogu. Võti jääb sinu võtmehoidlasse ja seda ei sünkroonita kunagi."
+  "Moth reads your Steam library with this key. It stays in your keyring and never syncs.": "Moth loeb selle võtmega sinu Steami kogu. Võti jääb sinu võtmehoidlasse ja seda ei sünkroonita kunagi.",
+  "{2}, {1} new": "{2}, {1} uus",
+  "{2}, {1} new|one": "{2}, {1} uus",
+  "{2}, {1} new|other": "{2}, {1} uut",
+  "{2} · {1} failed": "{2} · {1} ebaõnnestus",
+  "{2} · {1} failed|one": "{2} · {1} ebaõnnestus",
+  "{2} · {1} failed|other": "{2} · {1} ebaõnnestus"
 }

@@ -2872,8 +2872,6 @@
   "{} to decide|other": "{} 个待决定",
   "{} · OK: {} · Warning: {} · Failed: {}": "{} · 正常：{} · 警告：{} · 失败：{}",
   "{} · OK: {} · Warning: {} · Failed: {} · stores tested": "{} · 正常：{} · 警告：{} · 失败：{} · 已测试商店",
-  "{} · {} failed": "{} · {} 个失败",
-  "{}, {} new": "{}，新增 {} 款",
   "{}: add {} more of PlayStation play?": "{}：要添加另外 {} 的 PlayStation 游玩时间吗？",
   "{} wishlist game": "愿望单中 {} 款游戏",
   "{} wishlist games|other": "愿望单中 {} 款游戏",
@@ -3454,5 +3452,9 @@
   "The {} copy": "{} 的副本",
   "Waiting for {}: {} for {}. This shows once {} has been refreshed.": "正在等待 {1}：{3}的{2}。{4} 刷新后会显示。",
   "Steam only gives a key to accounts with Steam Guard on the phone.": "Steam 只向手机上启用了 Steam Guard 的账户发放密钥。",
-  "Moth reads your Steam library with this key. It stays in your keyring and never syncs.": "Moth 用这个密钥读取你的 Steam 游戏库。密钥存放在系统钥匙串中，不会同步。"
+  "Moth reads your Steam library with this key. It stays in your keyring and never syncs.": "Moth 用这个密钥读取你的 Steam 游戏库。密钥存放在系统钥匙串中，不会同步。",
+  "{2}, {1} new": "{2}，新增 {1} 款",
+  "{2}, {1} new|other": "{2}，新增 {1} 款",
+  "{2} · {1} failed": "{2} · {1} 个失败",
+  "{2} · {1} failed|other": "{2} · {1} 个失败"
 }

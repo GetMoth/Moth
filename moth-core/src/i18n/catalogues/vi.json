@@ -2869,8 +2869,6 @@
   "{} to decide|other": "{} cần quyết định",
   "{} · OK: {} · Warning: {} · Failed: {}": "{} · OK: {} · Cảnh báo: {} · Thất bại: {}",
   "{} · OK: {} · Warning: {} · Failed: {} · stores tested": "{} · OK: {} · Cảnh báo: {} · Thất bại: {} · đã thử nghiệm cửa hàng",
-  "{} · {} failed": "{} · {} thất bại",
-  "{}, {} new": "{}, {} mới",
   "{}: add {} more of PlayStation play?": "{}: thêm {} thời gian chơi PlayStation nữa?",
   "{} wishlist game": "{} game trong danh sách mong muốn",
   "{} wishlist games|other": "{} game trong danh sách mong muốn",
@@ -3451,5 +3449,9 @@
   "The {} copy": "Bản sao {}",
   "Waiting for {}: {} for {}. This shows once {} has been refreshed.": "Đang chờ {1}: {2} cho {3}. Mục này sẽ hiện sau khi {4} được làm mới.",
   "Steam only gives a key to accounts with Steam Guard on the phone.": "Steam chỉ cấp khóa cho tài khoản có Steam Guard trên điện thoại.",
-  "Moth reads your Steam library with this key. It stays in your keyring and never syncs.": "Moth đọc thư viện Steam của bạn bằng khóa này. Khóa ở lại trong kho khóa của bạn và không bao giờ đồng bộ."
+  "Moth reads your Steam library with this key. It stays in your keyring and never syncs.": "Moth đọc thư viện Steam của bạn bằng khóa này. Khóa ở lại trong kho khóa của bạn và không bao giờ đồng bộ.",
+  "{2}, {1} new": "{2}, {1} mới",
+  "{2}, {1} new|other": "{2}, {1} mới",
+  "{2} · {1} failed": "{2} · {1} thất bại",
+  "{2} · {1} failed|other": "{2} · {1} thất bại"
 }

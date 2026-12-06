@@ -158,7 +158,7 @@ fn headline(lang: Lang, store: &str, c: &SyncCounts) -> String {
     } else {
         tr_plural(lang, games, "Refreshed: {} game", "Refreshed: {} games")
     };
-    if c.games_added > 0 { tr_with(lang, "{}, {} new", &[&head, &c.games_added.to_string()]) } else { head }
+    if c.games_added > 0 { tr_plural_with(lang, c.games_added.into(), "{2}, {1} new", "{2}, {1} new", &[&head]) } else { head }
 }
 
 fn rarity_tail(lang: Lang, c: &SyncCounts) -> String {
@@ -171,7 +171,7 @@ pub fn summary(lang: Lang, status: SyncOutcome, store: &str, counts: SyncCounts,
         SyncOutcome::AlreadyRunning => tr(lang, "A refresh is already running."),
         SyncOutcome::Cancelled => format!("{}{}", tr(lang, "Refresh stopped. What was fetched is kept, and the next refresh picks up from there."), rarity_tail(lang, &counts)),
         SyncOutcome::Done if failures.is_empty() => format!("{}{}", headline(lang, store, &counts), rarity_tail(lang, &counts)),
-        SyncOutcome::Done => tr_with(lang, "{} · {} failed", &[&format!("{}{}", headline(lang, store, &counts), rarity_tail(lang, &counts)), &failures.len().to_string()]),
+        SyncOutcome::Done => tr_plural_with(lang, failures.len() as i64, "{2} \u{b7} {1} failed", "{2} \u{b7} {1} failed", &[&format!("{}{}", headline(lang, store, &counts), rarity_tail(lang, &counts))]),
     };
     let notes = if status == SyncOutcome::AlreadyRunning { vec![] } else { notes(lang, &counts) };
     SyncSummary { outcome: status, store: store.into(), toast, notes, failures, counts }
@@ -278,6 +278,21 @@ mod tests {
         assert_eq!(pc.toast, "This PC refreshed: 1 game");
         let german = summary(Lang::German, SyncOutcome::Done, "local", SyncCounts { games: 3, ..Default::default() }, vec![]);
         assert!(german.toast.starts_with(char::is_uppercase) && german.toast.contains('3'), "{}", german.toast);
+    }
+
+    #[test]
+    fn the_new_and_failed_counts_take_the_plural_form() {
+        let toast = |lang, added, failed: usize| summary(lang, SyncOutcome::Done, "all", SyncCounts { games: 40, games_added: added, ..Default::default() }, vec!["x".to_string(); failed]).toast;
+        assert!(toast(Lang::German, 1, 0).ends_with(", 1 neu"), "{}", toast(Lang::German, 1, 0));
+        assert!(toast(Lang::Estonian, 1, 0).ends_with(", 1 uus"), "{}", toast(Lang::Estonian, 1, 0));
+        assert!(toast(Lang::Estonian, 2, 0).ends_with(", 2 uut"), "{}", toast(Lang::Estonian, 2, 0));
+        assert!(toast(Lang::Finnish, 1, 0).ends_with(", 1 uusi"), "{}", toast(Lang::Finnish, 1, 0));
+        assert!(toast(Lang::Latvian, 21, 0).ends_with(", 21 jauna"), "{}", toast(Lang::Latvian, 21, 0));
+        assert!(toast(Lang::Latvian, 2, 0).ends_with(", 2 jaunas"), "{}", toast(Lang::Latvian, 2, 0));
+        assert!(toast(Lang::Hebrew, 1, 0).ends_with(", 1 \u{5d7}\u{5d3}\u{5e9}"), "{}", toast(Lang::Hebrew, 1, 0));
+        assert!(toast(Lang::Hebrew, 0, 1).ends_with(" \u{b7} \u{5e0}\u{5db}\u{5e9}\u{5dc}: 1"), "{}", toast(Lang::Hebrew, 0, 1));
+        assert!(toast(Lang::Hebrew, 0, 3).ends_with(" \u{b7} \u{5e0}\u{5db}\u{5e9}\u{5dc}\u{5d5}: 3"), "{}", toast(Lang::Hebrew, 0, 3));
+        assert_eq!(toast(Lang::English, 1, 2), "Refreshed: 40 games, 1 new \u{b7} 2 failed");
     }
 
     #[test]

@@ -2950,8 +2950,6 @@
   "{} to decide|other": "{} å avgjøre",
   "{} · OK: {} · Warning: {} · Failed: {}": "{} · OK: {} · Advarsel: {} · Mislyktes: {}",
   "{} · OK: {} · Warning: {} · Failed: {} · stores tested": "{} · OK: {} · Advarsel: {} · Mislyktes: {} · butikker testet",
-  "{} · {} failed": "{} · {} mislyktes",
-  "{}, {} new": "{}, nye: {}",
   "{}: add {} more of PlayStation play?": "{}: legge til {} mer PlayStation-spilling?",
   "{} wishlist game": "{} spill på ønskelisten",
   "{} wishlist games|one": "{} spill på ønskelisten",
@@ -3566,5 +3564,11 @@
   "The {} copy": "{}-kopien",
   "Waiting for {}: {} for {}. This shows once {} has been refreshed.": "Venter på {1}: {2} for {3}. Det vises når {4} er hentet på nytt.",
   "Steam only gives a key to accounts with Steam Guard on the phone.": "Steam gir bare nøkkel til kontoer med Steam Guard på telefonen.",
-  "Moth reads your Steam library with this key. It stays in your keyring and never syncs.": "Moth leser Steam-biblioteket ditt med denne nøkkelen. Den blir i nøkkelringen din og synkroniseres aldri."
+  "Moth reads your Steam library with this key. It stays in your keyring and never syncs.": "Moth leser Steam-biblioteket ditt med denne nøkkelen. Den blir i nøkkelringen din og synkroniseres aldri.",
+  "{2}, {1} new": "{2}, nye: {1}",
+  "{2}, {1} new|one": "{2}, nye: {1}",
+  "{2}, {1} new|other": "{2}, nye: {1}",
+  "{2} · {1} failed": "{2} · {1} mislyktes",
+  "{2} · {1} failed|one": "{2} · {1} mislyktes",
+  "{2} · {1} failed|other": "{2} · {1} mislyktes"
 }

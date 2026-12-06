@@ -3163,8 +3163,6 @@
   "{} to decide|other": "{} jāizlemj",
   "{} · OK: {} · Warning: {} · Failed: {}": "{} · Labi: {} · Brīdinājums: {} · Neizdevās: {}",
   "{} · OK: {} · Warning: {} · Failed: {} · stores tested": "{} · Labi: {} · Brīdinājums: {} · Neizdevās: {} · veikali testēti",
-  "{} · {} failed": "{} · {} neizdevās",
-  "{}, {} new": "{}, {} jaunas",
   "{}: add {} more of PlayStation play?": "{}: pievienot vēl {} PlayStation spēles laika?",
   "{} wishlist game": "{} spēle vēlmju sarakstā",
   "{} wishlist games|zero": "{} spēles vēlmju sarakstā",
@@ -3813,5 +3811,13 @@
   "The {} copy": "{} kopija",
   "Waiting for {}: {} for {}. This shows once {} has been refreshed.": "Gaida {1}: {2}, {3}. Tas parādīsies pēc {4} atsvaidzināšanas.",
   "Steam only gives a key to accounts with Steam Guard on the phone.": "Steam atslēgu dod tikai kontiem, kuriem tālrunī ir Steam Guard.",
-  "Moth reads your Steam library with this key. It stays in your keyring and never syncs.": "Moth nolasa tavu Steam bibliotēku ar šo atslēgu. Tā paliek tavā atslēgu saišķī un nekad netiek sinhronizēta."
+  "Moth reads your Steam library with this key. It stays in your keyring and never syncs.": "Moth nolasa tavu Steam bibliotēku ar šo atslēgu. Tā paliek tavā atslēgu saišķī un nekad netiek sinhronizēta.",
+  "{2}, {1} new": "{2}, {1} jauna",
+  "{2}, {1} new|zero": "{2}, {1} jaunas",
+  "{2}, {1} new|one": "{2}, {1} jauna",
+  "{2}, {1} new|other": "{2}, {1} jaunas",
+  "{2} · {1} failed": "{2} · {1} neizdevās",
+  "{2} · {1} failed|zero": "{2} · {1} neizdevās",
+  "{2} · {1} failed|one": "{2} · {1} neizdevās",
+  "{2} · {1} failed|other": "{2} · {1} neizdevās"
 }

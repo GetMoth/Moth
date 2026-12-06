@@ -3224,8 +3224,6 @@
   "{} to decide|other": "{} k rozhodnutí",
   "{} · OK: {} · Warning: {} · Failed: {}": "{} · OK: {} · Varování: {} · Selhalo: {}",
   "{} · OK: {} · Warning: {} · Failed: {} · stores tested": "{} · OK: {} · Varování: {} · Selhalo: {} · obchody otestovány",
-  "{} · {} failed": "{} · selhalo: {}",
-  "{}, {} new": "{}, nové: {}",
   "{}: add {} more of PlayStation play?": "{}: přidat ještě {} hraní na PlayStation?",
   "{} wishlist game": "{} hra ze seznamu přání",
   "{} wishlist games|one": "{} hra ze seznamu přání",
@@ -3880,5 +3878,13 @@
   "{2}. Moth tries again by itself; {1} games have no length until then.|one": "{2}. Moth to zkusí znovu sám; {1} hra do té doby nemá délku.",
   "{2}. Moth tries again by itself; {1} games have no length until then.|few": "{2}. Moth to zkusí znovu sám; {1} hry do té doby nemají délku.",
   "Steam only gives a key to accounts with Steam Guard on the phone.": "Steam dává klíč jen účtům se Steam Guard v telefonu.",
-  "Moth reads your Steam library with this key. It stays in your keyring and never syncs.": "Moth čte tvou knihovnu Steam pomocí tohoto klíče. Zůstává v klíčence a nikdy se nesynchronizuje."
+  "Moth reads your Steam library with this key. It stays in your keyring and never syncs.": "Moth čte tvou knihovnu Steam pomocí tohoto klíče. Zůstává v klíčence a nikdy se nesynchronizuje.",
+  "{2}, {1} new": "{2}, nové: {1}",
+  "{2}, {1} new|one": "{2}, nové: {1}",
+  "{2}, {1} new|few": "{2}, nové: {1}",
+  "{2}, {1} new|other": "{2}, nové: {1}",
+  "{2} · {1} failed": "{2} · selhalo: {1}",
+  "{2} · {1} failed|one": "{2} · selhalo: {1}",
+  "{2} · {1} failed|few": "{2} · selhalo: {1}",
+  "{2} · {1} failed|other": "{2} · selhalo: {1}"
 }

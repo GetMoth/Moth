@@ -2869,8 +2869,6 @@
   "{} to decide|other": "{} perlu diputuskan",
   "{} · OK: {} · Warning: {} · Failed: {}": "{} · OK: {} · Peringatan: {} · Gagal: {}",
   "{} · OK: {} · Warning: {} · Failed: {} · stores tested": "{} · OK: {} · Peringatan: {} · Gagal: {} · toko diuji",
-  "{} · {} failed": "{} · {} gagal",
-  "{}, {} new": "{}, {} baru",
   "{}: add {} more of PlayStation play?": "{}: tambahkan {} lagi waktu main PlayStation?",
   "{} wishlist game": "{} game di wishlist",
   "{} wishlist games|other": "{} game di wishlist",
@@ -3451,5 +3449,9 @@
   "The {} copy": "Salinan {}",
   "Waiting for {}: {} for {}. This shows once {} has been refreshed.": "Menunggu {1}: {2} untuk {3}. Akan muncul setelah {4} disegarkan.",
   "Steam only gives a key to accounts with Steam Guard on the phone.": "Steam hanya memberi kunci kepada akun dengan Steam Guard di ponsel.",
-  "Moth reads your Steam library with this key. It stays in your keyring and never syncs.": "Moth membaca pustaka Steam-mu dengan kunci ini. Kunci tetap di keyring-mu dan tidak pernah disinkronkan."
+  "Moth reads your Steam library with this key. It stays in your keyring and never syncs.": "Moth membaca pustaka Steam-mu dengan kunci ini. Kunci tetap di keyring-mu dan tidak pernah disinkronkan.",
+  "{2}, {1} new": "{2}, {1} baru",
+  "{2}, {1} new|other": "{2}, {1} baru",
+  "{2} · {1} failed": "{2} · {1} gagal",
+  "{2} · {1} failed|other": "{2} · {1} gagal"
 }

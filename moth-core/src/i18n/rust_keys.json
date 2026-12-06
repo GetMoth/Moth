@@ -10761,6 +10761,11 @@
   "where": "moth-core/src/year_view/progress.rs:236"
  },
  {
+  "key": "{2} · {1} failed|other",
+  "placeholders": 0,
+  "where": "moth-core/src/sync.rs:174"
+ },
+ {
   "key": "{2} · {1} row read",
   "plural_of": "{2} · {1} rows read|other",
   "placeholders": 0,
@@ -10770,6 +10775,11 @@
   "key": "{2} · {1} rows read|other",
   "placeholders": 0,
   "where": "moth-core/src/data_copy.rs:137"
+ },
+ {
+  "key": "{2}, {1} new|other",
+  "placeholders": 0,
+  "where": "moth-core/src/sync.rs:161"
  },
  {
   "key": "{2}. Moth tries again by itself; {1} game has no length until then.",
@@ -12130,11 +12140,6 @@
   "where": "moth-core/src/sync_status.rs:386"
  },
  {
-  "key": "{} · {} failed",
-  "placeholders": 2,
-  "where": "moth-core/src/sync.rs:174"
- },
- {
   "key": "{} · {} on {}",
   "placeholders": 3,
   "where": "moth-core/src/long_sessions.rs:71"
@@ -12203,11 +12208,6 @@
   "key": "{}, over 80% of the way",
   "placeholders": 1,
   "where": "moth-core/src/first_run/reveal.rs:180"
- },
- {
-  "key": "{}, {} new",
-  "placeholders": 2,
-  "where": "moth-core/src/sync.rs:161"
  },
  {
   "key": "{}, {}% of the way",
