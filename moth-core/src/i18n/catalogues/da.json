@@ -3101,7 +3101,7 @@
   "1 session in the backup has a different length than the same session here. Which is right?": "1 session i backuppen har en anden længde end den samme session her. Hvilken er rigtig?",
   "A different account, start over": "En anden konto, start forfra",
   "A game link joined {} to {}. Both had a saved answer for {}: kept {}'s ({}), dropped {}'s ({}).": "Et spillink forbandt {} med {}. Begge havde et gemt svar på {}: beholdt {}s ({}), droppede {}s ({}).",
-  "A game link joined {} to {}. Both had a {}: kept {}'s ({}), dropped {}'s ({}).": "Et spillink forbandt {} med {}. Begge havde {}: beholdt {}s ({}), droppede {}s ({}).",
+  "A game link joined {} to {}. Both had a {}: kept {}'s ({}), dropped {}'s ({}).": "Et spillink forbandt {} med {}. Begge havde en værdi for {}: beholdt {}s ({}), droppede {}s ({}).",
   "Added 1 session around what was recorded.": "Tilføjede 1 session omkring det, der var registreret.",
   "Added the session.": "Tilføjede sessionen.",
   "Added {} of PlayStation play for {}, as you chose.": "Tilføjede {} PlayStation-spilletid for {}, som du valgte.",

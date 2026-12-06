@@ -159,7 +159,7 @@
  "Every hour you've played.": "Iga sinu mängitud tund.",
  "Every session {}, short on the left to long on the right.": "Iga seanss {}, vasakul lühike, paremal pikk.",
  "Every session, short on the left to long on the right.": "Iga seanss, vasakul lühike, paremal pikk.",
- "Everything done by {} at {} a week, one game at a time": "Kõik valmis {}, tempoga {} nädalas, üks mäng korraga",
+ "Everything done by {} at {} a week, one game at a time": "Kõik valmis hiljemalt {}, tempoga {} nädalas, üks mäng korraga",
  "Everything done by {} at {} a week, {} games side by side": "Kõik valmis {}, tempoga {} nädalas, {} mängu kõrvuti",
  "Everything in the queue is done around {}, {} from now.": "Kõik järjekorras olev saab valmis umbes {}, {} pärast.",
  "Explorer": "Avastaja",
