@@ -2639,7 +2639,6 @@
   "Small discount": "Diskon kecil",
   "Wishlisted games and DLC for games you own, by release date. Once out, prices in every store.": "Game di wishlist dan DLC untuk game yang kamu miliki, berdasarkan tanggal rilis. Setelah rilis, harga di semua toko.",
   "about every month": "sekitar sebulan sekali",
-  "about every {} months": "sekitar tiap {} bulan",
   "lowest on {}": "terendah pada {}",
   "{} above its lowest ever": "{} di atas harga terendahnya",
   "{} on sale · {} at their lowest price": "{} diskon · {} di harga terendah",
@@ -3453,5 +3452,7 @@
   "{2}, {1} new": "{2}, {1} baru",
   "{2}, {1} new|other": "{2}, {1} baru",
   "{2} · {1} failed": "{2} · {1} gagal",
-  "{2} · {1} failed|other": "{2} · {1} gagal"
+  "{2} · {1} failed|other": "{2} · {1} gagal",
+  "about every {} month": "sekitar tiap {} bulan",
+  "about every {} months|other": "sekitar tiap {} bulan"
 }

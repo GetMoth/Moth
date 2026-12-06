@@ -8,7 +8,7 @@ use chrono::{Datelike, NaiveDate};
 use serde::Serialize;
 
 use crate::i18n::{day_label, day_phrase, decimal, DatePrep};
-use crate::i18n::{tr, tr_plural_with, tr_with, Lang};
+use crate::i18n::{tr, tr_plural, tr_plural_with, tr_with, Lang};
 use crate::prices::{age_seconds, cheapest, dated_low, is_lowest_ever, sort_cheapest_first, HistorySeries, PriceSummary, StorePrice};
 
 /// What the panel can say about prices as a whole.
@@ -302,7 +302,7 @@ pub fn sale_story(lang: Lang, steps: &[(String, i64)], regular: i64, lowest_on: 
     }
     let span_days = (*starts.last().unwrap() - starts[0]).num_days() as f64;
     let gap = span_days / (starts.len() - 1) as f64 / 30.0;
-    let every = if gap < 1.5 { tr(lang, "about every month") } else { tr_with(lang, "about every {} months", &[&(gap.round() as i64).to_string()]) };
+    let every = if gap < 1.5 { tr(lang, "about every month") } else { tr_plural(lang, gap.round() as i64, "about every {} month", "about every {} months") };
     let n = starts.len() as i64;
     tr_plural_sales(lang, n, &every, low_text.as_deref())
 }
@@ -497,6 +497,20 @@ mod tests {
         assert!(story(Lang::Czech).starts_with("2 slevy letos, "), "{}", story(Lang::Czech));
         assert!(story(Lang::Serbian).starts_with("2 rasprodaje ove godine, "), "{}", story(Lang::Serbian));
         assert!(story(Lang::Swedish).starts_with("2 reor i år, "), "{}", story(Lang::Swedish));
+    }
+
+    #[test]
+    fn the_months_between_sales_take_the_plural_form() {
+        let story = |lang, gap_months: i64| {
+            let second = d("2026-01-02") + chrono::Duration::days(gap_months * 30);
+            let steps: Vec<(String, i64)> = vec![("2026-01-02".into(), 2249), ("2026-01-16".into(), 2999), (second.to_string(), 2249)];
+            sale_story(lang, &steps, 2999, None, d("2026-11-27"))
+        };
+        assert!(story(Lang::German, 3).ends_with("etwa alle 3 Monate"), "{}", story(Lang::German, 3));
+        assert!(story(Lang::Czech, 3).ends_with("zhruba ka\u{17e}d\u{e9} 3 m\u{11b}s\u{ed}ce"), "{}", story(Lang::Czech, 3));
+        assert!(story(Lang::Czech, 5).ends_with("zhruba ka\u{17e}d\u{fd}ch 5 m\u{11b}s\u{ed}c\u{16f}"), "{}", story(Lang::Czech, 5));
+        assert!(story(Lang::Serbian, 2).ends_with("otprilike svaka 2 meseca"), "{}", story(Lang::Serbian, 2));
+        assert!(!story(Lang::Swedish, 2).contains("2:e"), "{}", story(Lang::Swedish, 2));
     }
 
     #[test]

@@ -3049,7 +3049,6 @@
   "Small discount": "Невелика знижка",
   "Wishlisted games and DLC for games you own, by release date. Once out, prices in every store.": "Ігри зі списку бажаного та DLC до твоїх ігор за датою виходу. Після виходу — ціни в усіх магазинах.",
   "about every month": "приблизно раз на місяць",
-  "about every {} months": "приблизно раз на {} міс.",
   "lowest on {}": "мінімум {}",
   "{} above its lowest ever": "на {} вище за мінімум за весь час",
   "{} on sale · {} at their lowest price": "{} зі знижкою · {} за найнижчою ціною",
@@ -3996,5 +3995,10 @@
   "{2} · {1} failed|one": "{2} · не вдалося: {1}",
   "{2} · {1} failed|few": "{2} · не вдалося: {1}",
   "{2} · {1} failed|many": "{2} · не вдалося: {1}",
-  "{2} · {1} failed|other": "{2} · не вдалося: {1}"
+  "{2} · {1} failed|other": "{2} · не вдалося: {1}",
+  "about every {} month": "приблизно раз на {} міс.",
+  "about every {} months|one": "приблизно раз на {} міс.",
+  "about every {} months|few": "приблизно раз на {} міс.",
+  "about every {} months|many": "приблизно раз на {} міс.",
+  "about every {} months|other": "приблизно раз на {} міс."
 }

@@ -2767,7 +2767,6 @@
   "Small discount": "הנחה קטנה",
   "Wishlisted games and DLC for games you own, by release date. Once out, prices in every store.": "משחקים מרשימת המשאלות ותוספי DLC למשחקים שבבעלותך, לפי תאריך יציאה. אחרי היציאה, מחירים בכל חנות.",
   "about every month": "בערך כל חודש",
-  "about every {} months": "בערך כל {} חודשים",
   "lowest on {}": "הנמוך ביותר ב-{}",
   "{} above its lowest ever": "{} מעל הנמוך ביותר אי פעם",
   "{} on sale · {} at their lowest price": "{} במבצע · {} במחיר הנמוך ביותר",
@@ -3683,5 +3682,9 @@
   "{2} · {1} failed": "{2} · נכשל: {1}",
   "{2} · {1} failed|one": "{2} · נכשל: {1}",
   "{2} · {1} failed|two": "{2} · נכשלו: {1}",
-  "{2} · {1} failed|other": "{2} · נכשלו: {1}"
+  "{2} · {1} failed|other": "{2} · נכשלו: {1}",
+  "about every {} month": "בערך כל {} חודש",
+  "about every {} months|one": "בערך כל {} חודש",
+  "about every {} months|two": "בערך כל {} חודשים",
+  "about every {} months|other": "בערך כל {} חודשים"
 }

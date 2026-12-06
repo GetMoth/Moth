@@ -2736,7 +2736,6 @@
   "Small discount": "Kleine korting",
   "Wishlisted games and DLC for games you own, by release date. Once out, prices in every store.": "Games op je verlanglijst en DLC voor games die je bezit, op releasedatum. Zodra ze uit zijn, prijzen in elke winkel.",
   "about every month": "ongeveer elke maand",
-  "about every {} months": "ongeveer elke {} maanden",
   "lowest on {}": "laagste prijs {}",
   "{} above its lowest ever": "{} boven de laagste prijs ooit",
   "{} on sale · {} at their lowest price": "{} in de aanbieding · {} voor de laagste prijs",
@@ -3570,5 +3569,8 @@
   "{2}, {1} new|other": "{2}, {1} nieuw",
   "{2} · {1} failed": "{2} · {1} mislukt",
   "{2} · {1} failed|one": "{2} · {1} mislukt",
-  "{2} · {1} failed|other": "{2} · {1} mislukt"
+  "{2} · {1} failed|other": "{2} · {1} mislukt",
+  "about every {} month": "ongeveer elke {} maand",
+  "about every {} months|one": "ongeveer elke {} maand",
+  "about every {} months|other": "ongeveer elke {} maanden"
 }

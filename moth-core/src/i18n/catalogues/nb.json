@@ -2736,7 +2736,6 @@
   "Small discount": "Liten rabatt",
   "Wishlisted games and DLC for games you own, by release date. Once out, prices in every store.": "Spill på ønskelisten og DLC til spill du eier, etter utgivelsesdato. Når de er ute, priser i alle butikker.",
   "about every month": "omtrent hver måned",
-  "about every {} months": "omtrent hver {}. måned",
   "lowest on {}": "laveste pris den {}",
   "{} above its lowest ever": "{} over laveste noensinne",
   "{} on sale · {} at their lowest price": "{} på salg · {} til laveste pris",
@@ -3570,5 +3569,8 @@
   "{2}, {1} new|other": "{2}, nye: {1}",
   "{2} · {1} failed": "{2} · {1} mislyktes",
   "{2} · {1} failed|one": "{2} · {1} mislyktes",
-  "{2} · {1} failed|other": "{2} · {1} mislyktes"
+  "{2} · {1} failed|other": "{2} · {1} mislyktes",
+  "about every {} month": "omtrent hver {}. måned",
+  "about every {} months|one": "omtrent hver {}. måned",
+  "about every {} months|other": "omtrent hver {}. måned"
 }

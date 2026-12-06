@@ -9754,7 +9754,13 @@
   "where": "moth-core/src/prices_view.rs:305"
  },
  {
-  "key": "about every {} months",
+  "key": "about every {} month",
+  "plural_of": "about every {} months|other",
+  "placeholders": 1,
+  "where": "moth-core/src/prices_view.rs:305"
+ },
+ {
+  "key": "about every {} months|other",
   "placeholders": 1,
   "where": "moth-core/src/prices_view.rs:305"
  },

@@ -2957,7 +2957,6 @@
   "Small discount": "Malá sleva",
   "Wishlisted games and DLC for games you own, by release date. Once out, prices in every store.": "Hry ze seznamu přání a DLC her, které vlastníš, podle data vydání. Po vydání ceny v každém obchodě.",
   "about every month": "zhruba každý měsíc",
-  "about every {} months": "zhruba každých {} měsíců",
   "lowest on {}": "nejnižší cena: {}",
   "{} above its lowest ever": "{} nad nejnižší cenou vůbec",
   "{} on sale · {} at their lowest price": "{} ve slevě · {} za nejnižší cenu",
@@ -3886,5 +3885,9 @@
   "{2} · {1} failed": "{2} · selhalo: {1}",
   "{2} · {1} failed|one": "{2} · selhalo: {1}",
   "{2} · {1} failed|few": "{2} · selhalo: {1}",
-  "{2} · {1} failed|other": "{2} · selhalo: {1}"
+  "{2} · {1} failed|other": "{2} · selhalo: {1}",
+  "about every {} month": "zhruba každý {} měsíc",
+  "about every {} months|one": "zhruba každý {} měsíc",
+  "about every {} months|few": "zhruba každé {} měsíce",
+  "about every {} months|other": "zhruba každých {} měsíců"
 }

@@ -2767,7 +2767,6 @@
   "Small discount": "Descuento pequeño",
   "Wishlisted games and DLC for games you own, by release date. Once out, prices in every store.": "Juegos de tu lista de deseos y DLC de juegos que tienes, por fecha de lanzamiento. Cuando salen, precios en cada tienda.",
   "about every month": "cada mes aproximadamente",
-  "about every {} months": "cada {} meses aproximadamente",
   "lowest on {}": "precio más bajo {}",
   "{} above its lowest ever": "{} por encima de su mínimo histórico",
   "{} on sale · {} at their lowest price": "{} en oferta · {} a su precio más bajo",
@@ -3638,5 +3637,8 @@
   "{2}, {1} new|other": "{2}, nuevos: {1}",
   "{2} · {1} failed": "{2} · {1} con error",
   "{2} · {1} failed|one": "{2} · {1} con error",
-  "{2} · {1} failed|other": "{2} · {1} con error"
+  "{2} · {1} failed|other": "{2} · {1} con error",
+  "about every {} month": "cada {} mes aproximadamente",
+  "about every {} months|one": "cada {} mes aproximadamente",
+  "about every {} months|other": "cada {} meses aproximadamente"
 }

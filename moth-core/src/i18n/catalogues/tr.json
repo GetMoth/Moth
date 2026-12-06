@@ -2674,7 +2674,6 @@
   "Small discount": "Küçük indirim",
   "Wishlisted games and DLC for games you own, by release date. Once out, prices in every store.": "İstek listesindeki oyunlar ve sahip olduğun oyunların DLC'leri, çıkış tarihine göre. Çıkınca her mağazadaki fiyatlar.",
   "about every month": "yaklaşık ayda bir",
-  "about every {} months": "yaklaşık {} ayda bir",
   "lowest on {}": "en düşük {}",
   "{} above its lowest ever": "şimdiye kadarki en düşüğün {} üstünde",
   "{} on sale · {} at their lowest price": "{} indirimde · {} en düşük fiyatta",
@@ -3504,5 +3503,8 @@
   "{2}, {1} new|other": "{2}, {1} yeni",
   "{2} · {1} failed": "{2} · {1} başarısız",
   "{2} · {1} failed|one": "{2} · {1} başarısız",
-  "{2} · {1} failed|other": "{2} · {1} başarısız"
+  "{2} · {1} failed|other": "{2} · {1} başarısız",
+  "about every {} month": "yaklaşık {} ayda bir",
+  "about every {} months|one": "yaklaşık {} ayda bir",
+  "about every {} months|other": "yaklaşık {} ayda bir"
 }

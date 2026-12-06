@@ -3049,7 +3049,6 @@
   "Small discount": "Небольшая скидка",
   "Wishlisted games and DLC for games you own, by release date. Once out, prices in every store.": "Игры из списка желаемого и DLC к твоим играм по дате выхода. После выхода — цены во всех магазинах.",
   "about every month": "примерно раз в месяц",
-  "about every {} months": "примерно раз в {} мес.",
   "lowest on {}": "минимум {}",
   "{} above its lowest ever": "на {} выше минимума за всё время",
   "{} on sale · {} at their lowest price": "{} со скидкой · {} по самой низкой цене",
@@ -3996,5 +3995,10 @@
   "{2} · {1} failed|one": "{2} · не удалось: {1}",
   "{2} · {1} failed|few": "{2} · не удалось: {1}",
   "{2} · {1} failed|many": "{2} · не удалось: {1}",
-  "{2} · {1} failed|other": "{2} · не удалось: {1}"
+  "{2} · {1} failed|other": "{2} · не удалось: {1}",
+  "about every {} month": "примерно раз в {} мес.",
+  "about every {} months|one": "примерно раз в {} мес.",
+  "about every {} months|few": "примерно раз в {} мес.",
+  "about every {} months|many": "примерно раз в {} мес.",
+  "about every {} months|other": "примерно раз в {} мес."
 }

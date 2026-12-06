@@ -2703,7 +2703,6 @@
   "Small discount": "Pieni alennus",
   "Wishlisted games and DLC for games you own, by release date. Once out, prices in every store.": "Toivelistan pelit ja omistamiesi pelien DLC:t julkaisupäivän mukaan. Julkaisun jälkeen hinnat kaikissa kaupoissa.",
   "about every month": "noin kerran kuussa",
-  "about every {} months": "noin {} kuukauden välein",
   "lowest on {}": "halvimmillaan {}",
   "{} above its lowest ever": "{} yli halvimman koskaan",
   "{} on sale · {} at their lowest price": "{} alennuksessa · {} halvimmillaan",
@@ -3567,5 +3566,8 @@
   "{2}, {1} new|other": "{2}, {1} uutta",
   "{2} · {1} failed": "{2} · {1} epäonnistui",
   "{2} · {1} failed|one": "{2} · {1} epäonnistui",
-  "{2} · {1} failed|other": "{2} · {1} epäonnistui"
+  "{2} · {1} failed|other": "{2} · {1} epäonnistui",
+  "about every {} month": "noin {} kuukauden välein",
+  "about every {} months|one": "noin {} kuukauden välein",
+  "about every {} months|other": "noin {} kuukauden välein"
 }

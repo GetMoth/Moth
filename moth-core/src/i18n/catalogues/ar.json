@@ -3203,7 +3203,6 @@
   "Small discount": "خصم صغير",
   "Wishlisted games and DLC for games you own, by release date. Once out, prices in every store.": "ألعاب قائمة الأمنيات وإضافات DLC للألعاب التي تملكها، حسب تاريخ الإصدار. بعد الصدور تظهر الأسعار في كل متجر.",
   "about every month": "تقريبًا كل شهر",
-  "about every {} months": "تقريبًا كل {} أشهر",
   "lowest on {}": "الأدنى في {}",
   "{} above its lowest ever": "أعلى بـ {} من أدنى سعر على الإطلاق",
   "{} on sale · {} at their lowest price": "{} في العرض · {} بأدنى سعر",
@@ -4288,5 +4287,12 @@
   "{2} · {1} failed|two": "{2} · فشل: {1}",
   "{2} · {1} failed|few": "{2} · فشل: {1}",
   "{2} · {1} failed|many": "{2} · فشل: {1}",
-  "{2} · {1} failed|other": "{2} · فشل: {1}"
+  "{2} · {1} failed|other": "{2} · فشل: {1}",
+  "about every {} month": "تقريبًا كل {} شهر",
+  "about every {} months|zero": "تقريبًا كل {} شهر",
+  "about every {} months|one": "تقريبًا كل {} شهر",
+  "about every {} months|two": "تقريبًا كل {} شهر",
+  "about every {} months|few": "تقريبًا كل {} أشهر",
+  "about every {} months|many": "تقريبًا كل {} شهرًا",
+  "about every {} months|other": "تقريبًا كل {} شهر"
 }

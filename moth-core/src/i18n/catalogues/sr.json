@@ -3049,7 +3049,6 @@
   "Small discount": "Mali popust",
   "Wishlisted games and DLC for games you own, by release date. Once out, prices in every store.": "Igre sa liste želja i DLC za igre koje poseduješ, po datumu izlaska. Kad izađu, cene u svim prodavnicama.",
   "about every month": "otprilike svakog meseca",
-  "about every {} months": "otprilike svakih {} meseci",
   "lowest on {}": "najniža cena: {}",
   "{} above its lowest ever": "{} iznad najniže ikad",
   "{} on sale · {} at their lowest price": "{} na popustu · {} po najnižoj ceni",
@@ -3996,5 +3995,10 @@
   "{2} · {1} failed|one": "{2} · nije uspelo: {1}",
   "{2} · {1} failed|few": "{2} · nije uspelo: {1}",
   "{2} · {1} failed|many": "{2} · nije uspelo: {1}",
-  "{2} · {1} failed|other": "{2} · nije uspelo: {1}"
+  "{2} · {1} failed|other": "{2} · nije uspelo: {1}",
+  "about every {} month": "otprilike svaki {} mesec",
+  "about every {} months|one": "otprilike svaki {} mesec",
+  "about every {} months|few": "otprilike svaka {} meseca",
+  "about every {} months|many": "otprilike svakih {} meseci",
+  "about every {} months|other": "otprilike svakih {} meseci"
 }

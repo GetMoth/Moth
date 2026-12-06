@@ -2671,7 +2671,6 @@
   "Small discount": "小幅折扣",
   "Wishlisted games and DLC for games you own, by release date. Once out, prices in every store.": "按发售日期列出愿望单中的游戏，以及你已拥有游戏的 DLC。发售后显示各商店的价格。",
   "about every month": "大约每月一次",
-  "about every {} months": "大约每 {} 个月一次",
   "lowest on {}": "{} 最低",
   "{} above its lowest ever": "比历史最低高 {}",
   "{} on sale · {} at their lowest price": "{}款打折 · {}款为史低价",
@@ -3456,5 +3455,7 @@
   "{2}, {1} new": "{2}，新增 {1} 款",
   "{2}, {1} new|other": "{2}，新增 {1} 款",
   "{2} · {1} failed": "{2} · {1} 个失败",
-  "{2} · {1} failed|other": "{2} · {1} 个失败"
+  "{2} · {1} failed|other": "{2} · {1} 个失败",
+  "about every {} month": "大约每 {} 个月一次",
+  "about every {} months|other": "大约每 {} 个月一次"
 }

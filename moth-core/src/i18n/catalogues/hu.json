@@ -2706,7 +2706,6 @@
   "Small discount": "Kis kedvezmény",
   "Wishlisted games and DLC for games you own, by release date. Once out, prices in every store.": "Kívánságlistás játékok és a birtokolt játékokhoz tartozó DLC-k megjelenés szerint. Megjelenés után az árak minden áruházban.",
   "about every month": "nagyjából havonta",
-  "about every {} months": "nagyjából {} havonta",
   "lowest on {}": "legolcsóbb: {}",
   "{} above its lowest ever": "{} az eddigi legalacsonyabb ár fölött",
   "{} on sale · {} at their lowest price": "{} akciós · {} a legalacsonyabb áron",
@@ -3570,5 +3569,8 @@
   "{2}, {1} new|other": "{2}, {1} új",
   "{2} · {1} failed": "{2} · {1} sikertelen",
   "{2} · {1} failed|one": "{2} · {1} sikertelen",
-  "{2} · {1} failed|other": "{2} · {1} sikertelen"
+  "{2} · {1} failed|other": "{2} · {1} sikertelen",
+  "about every {} month": "nagyjából {} havonta",
+  "about every {} months|one": "nagyjából {} havonta",
+  "about every {} months|other": "nagyjából {} havonta"
 }
