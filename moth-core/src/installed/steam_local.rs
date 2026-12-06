@@ -68,12 +68,15 @@ pub fn playtimes(localconfig: &str) -> HashMap<u32, Played> {
         .iter()
         .filter_map(|(id, node)| {
             let id: u32 = id.parse().ok()?;
-            let minutes = node.text("Playtime").and_then(|t| t.trim().parse().ok()).unwrap_or(0);
+            let minutes = node.text("Playtime").and_then(|t| t.trim().parse::<u64>().ok()).unwrap_or(0).min(MAX_MINUTES);
             let last_played = node.text("LastPlayed").and_then(|t| t.trim().parse().ok()).filter(|t| *t > 0);
             Some((id, Played { minutes, last_played }))
         })
         .collect()
 }
+
+/// A play total beyond a thousand years of minutes is a damaged file, not play.
+const MAX_MINUTES: u64 = 1_000_000_000;
 
 struct Cursor<'a> {
     bytes: &'a [u8],
@@ -142,7 +145,7 @@ fn key_values(cur: &mut Cursor, strings: Option<&[String]>, depth: usize) -> Opt
 fn string_table(bytes: &[u8], offset: u64) -> Option<Vec<String>> {
     let mut cur = Cursor { bytes, pos: usize::try_from(offset).ok()? };
     let count = cur.u32()? as usize;
-    if count > bytes.len() {
+    if count > bytes.len().saturating_sub(cur.pos) / 2 {
         return None;
     }
     (0..count).map(|_| cur.cstr()).collect()

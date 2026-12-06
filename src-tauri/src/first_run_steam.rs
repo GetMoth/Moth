@@ -48,6 +48,8 @@ pub struct SteamLocalAccount {
 pub enum SteamKeyState {
     None,
     Added,
+    /// A key is saved but Steam shows no games: the profile's game details are private.
+    Private,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -124,7 +126,7 @@ pub fn build(read: LocalRead, picked: Option<&str>, now: i64, folder_custom: boo
                 accounts: accounts_view(&accounts, now),
                 chosen: Some(chosen.steam_id),
                 games: u32::try_from(games.len()).unwrap_or(u32::MAX),
-                minutes: Some(games.iter().map(|g| g.minutes).sum()),
+                minutes: Some(games.iter().fold(0u64, |t, g| t.saturating_add(g.minutes))),
                 installed,
                 covers: covers(&games),
                 folder_custom,
@@ -155,7 +157,9 @@ fn key_status(state: &AppState) -> SteamKeyStatus {
         let all = crate::repo::load_owned_games(&conn, &id).ok()?.keys().filter(|a| moth_core::stores::Store::of(a) == moth_core::stores::Store::Steam).count();
         Some((u32::try_from(all.saturating_sub(shared)).ok()?, u32::try_from(shared).ok()?))
     });
-    SteamKeyStatus { state: SteamKeyState::Added, owned: counts.map(|c| c.0), shared: counts.map(|c| c.1) }
+    let private = state.open_read().ok().and_then(|conn| crate::sync_state::load(&conn).ok()).and_then(|mut s| s.remove("steam")).and_then(|s| s.last_error).is_some_and(|e| e.contains("private"));
+    let state = if private { SteamKeyState::Private } else { SteamKeyState::Added };
+    SteamKeyStatus { state, owned: counts.map(|c| c.0), shared: counts.map(|c| c.1) }
 }
 
 fn read_now(state: &AppState, picked: Option<&str>, folder: Option<&Path>) -> SteamLibraryRead {
@@ -212,7 +216,8 @@ pub async fn first_run_steam_choose_folder(app: AppHandle) -> IpcResult<SteamLib
 pub fn first_run_steam_accept(app: AppHandle, wiping: State<crate::wiping::Wiping>) -> IpcResult<SteamLibraryRead> {
     wiping.check()?;
     let read = current(&app);
-    let (Some(id), SteamLibraryState::Found | SteamLibraryState::SeveralAccounts) = (read.chosen.clone(), read.state) else {
+    let picked = app.state::<FirstRunSteam>().0.lock().map(|g| g.is_some()).unwrap_or(false);
+    let (Some(id), true) = (read.chosen.clone(), read.state == SteamLibraryState::Found || (read.state == SteamLibraryState::SeveralAccounts && picked)) else {
         return Err("Steam has no library on this computer to add.".to_string().into());
     };
     let state = app.state::<AppState>();

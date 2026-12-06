@@ -80,7 +80,7 @@ pub struct LibraryUpdate {
 fn steam_library(env: &LibraryEnv, conn: &rusqlite::Connection, store_account: &str) -> Result<Option<StoreLibrary>> {
     let Some((key, id)) = env.steam else {
         if env.steam_public.is_none() && !env.steam_local.is_empty() {
-            return Ok(Some(local_steam_library(env, conn)));
+            return local_steam_library(env, conn, store_account).map(Some);
         }
         return public_steam_library(env, conn, store_account);
     };
@@ -99,13 +99,32 @@ fn steam_library(env: &LibraryEnv, conn: &rusqlite::Connection, store_account: &
 }
 
 /// Steam with no key and no profile link: the library is what Steam's own files on this PC hold. Every game counts as playable and none is tagged, since nothing tells owned from family-shared until a key is added.
-fn local_steam_library(env: &LibraryEnv, conn: &rusqlite::Connection) -> StoreLibrary {
-    let games: HashMap<String, OwnedGame> = env.steam_local.iter().map(|g| (g.appid.to_string(), OwnedGame { name: g.name.clone(), playtime_minutes: g.minutes as i64, installed: None })).collect();
+/// A read that lists fewer than half the saved games (Steam rebuilding its cache) is laid over the saved rows instead of replacing them, and saved minutes stay when larger.
+fn local_steam_library(env: &LibraryEnv, conn: &rusqlite::Connection, store_account: &str) -> Result<StoreLibrary> {
+    let saved: HashMap<String, OwnedGame> = crate::repo::load_owned_games(conn, store_account)?.into_iter().filter(|(appid, _)| Store::of(appid) == Store::Steam).collect();
+    let games = local_rows(env.steam_local, saved);
     let listed: HashSet<String> = games.keys().cloned().collect();
     let mut measured: HashSet<String> = games.iter().filter(|(_, g)| g.playtime_minutes > 0).map(|(a, _)| a.clone()).collect();
     let played = crate::repo::appids_with_sessions(conn).unwrap_or_default();
     measured.extend(moth_core::store_playtime::unplayed_unreported(&listed, &measured, |a| played.contains(a)));
-    StoreLibrary { store: Store::Steam, games, auth: None, meta: HashMap::new(), token: Default::default(), generation: 0, measured, listed, family: Default::default() }
+    Ok(StoreLibrary { store: Store::Steam, games, auth: None, meta: HashMap::new(), token: Default::default(), generation: 0, measured, listed, family: Default::default() })
+}
+
+fn local_rows(local: &[moth_core::installed::steam_local::LocalGame], saved: HashMap<String, OwnedGame>) -> HashMap<String, OwnedGame> {
+    let games: HashMap<String, OwnedGame> = local
+        .iter()
+        .map(|g| {
+            let appid = g.appid.to_string();
+            let minutes = i64::try_from(g.minutes).unwrap_or(i64::MAX).max(saved.get(&appid).map_or(0, |s| s.playtime_minutes));
+            (appid, OwnedGame { name: g.name.clone(), playtime_minutes: minutes, installed: None })
+        })
+        .collect();
+    if games.len() * 2 >= saved.len() {
+        return games;
+    }
+    let mut kept = saved;
+    kept.extend(games);
+    kept
 }
 
 /// Steam read from the public profile: no key, so hours only where the document carries them.
@@ -358,8 +377,10 @@ pub fn update_library(conn: &mut rusqlite::Connection, env: &LibraryEnv, store_a
         Some(family) => family,
         None => crate::repo::load_family_shared(conn, store_account)?,
     };
-    crate::repo::replace_owned_games(conn, store_account, &merged)?;
-    crate::repo::set_family_shared(conn, store_account, &family)?;
+    crate::db::write(conn, |_| {
+        crate::repo::replace_owned_games(conn, store_account, &merged)?;
+        crate::repo::set_family_shared(conn, store_account, &family)
+    })?;
     for change in &tokens {
         crate::epic_sync::apply(conn, store_account, change, chrono::Utc::now())?;
     }
@@ -533,6 +554,27 @@ mod tests {
         assert!(believe_answer(Store::Steam, 0, &steam_saved).is_err());
         assert!(believe_answer(Store::Steam, 1, &steam_saved).is_ok());
         assert!(believe_answer(Store::Epic, 0, &[("gog:1".to_string(), game("G", 0))].into()).is_ok(), "nothing saved for Epic, so an empty list is believed");
+    }
+
+    fn local(appid: u32, minutes: u64) -> moth_core::installed::steam_local::LocalGame {
+        moth_core::installed::steam_local::LocalGame { appid, name: format!("G{appid}"), minutes, last_played: None }
+    }
+
+    #[test]
+    fn a_local_read_that_shrinks_to_under_half_is_laid_over_the_saved_rows() {
+        let saved: HashMap<String, OwnedGame> = (1..=10).map(|i| (i.to_string(), game("Old", 50))).collect();
+        let rows = local_rows(&[local(1, 10), local(2, 90)], saved.clone());
+        assert_eq!(rows.len(), 10, "a cache rebuilt to two folders keeps the other eight");
+        assert_eq!(rows["1"].playtime_minutes, 50, "saved minutes stay when larger");
+        assert_eq!(rows["2"].playtime_minutes, 90);
+        let whole: Vec<_> = (1..=6).map(|i| local(i, 5)).collect();
+        assert_eq!(local_rows(&whole, saved).len(), 6, "a list of half or more replaces");
+    }
+
+    #[test]
+    fn a_damaged_local_total_never_goes_negative() {
+        let rows = local_rows(&[local(1, u64::MAX)], HashMap::new());
+        assert_eq!(rows["1"].playtime_minutes, i64::MAX);
     }
 
     #[test]
