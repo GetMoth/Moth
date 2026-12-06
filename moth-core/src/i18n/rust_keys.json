@@ -252,7 +252,7 @@
   "where": "moth-core/src/choice_words.rs:234"
  },
  {
-  "key": "A game link joined {} to {}. Both had a {}: kept {}'s ({}), dropped {}'s ({}).",
+  "key": "A game link joined {} to {}. Both had {}: kept {}'s ({}), dropped {}'s ({}).",
   "placeholders": 7,
   "where": "moth-core/src/choice_words.rs:231"
  },
@@ -9709,9 +9709,24 @@
   "where": "moth-core/src/connector_state.rs:201"
  },
  {
+  "key": "a game folder",
+  "placeholders": 0,
+  "where": "moth-core/src/choice_words.rs:231"
+ },
+ {
   "key": "a key is saved, but no Steam account is linked",
   "placeholders": 0,
   "where": "src-tauri/src/check_device.rs:143"
+ },
+ {
+  "key": "a launch setup",
+  "placeholders": 0,
+  "where": "moth-core/src/choice_words.rs:231"
+ },
+ {
+  "key": "a program path",
+  "placeholders": 0,
+  "where": "moth-core/src/choice_words.rs:231"
  },
  {
   "key": "a week",
@@ -9948,7 +9963,7 @@
  {
   "key": "game folder",
   "placeholders": 0,
-  "where": "src-tauri/src/merge.rs:435"
+  "where": "moth-core/src/choice_words.rs:231"
  },
  {
   "key": "game found",
@@ -10049,7 +10064,7 @@
  {
   "key": "launch setup",
   "placeholders": 0,
-  "where": "src-tauri/src/merge.rs:435"
+  "where": "moth-core/src/choice_words.rs:231"
  },
  {
   "key": "locked: {}",
@@ -10260,7 +10275,7 @@
  {
   "key": "program path",
   "placeholders": 0,
-  "where": "src-tauri/src/merge.rs:435"
+  "where": "moth-core/src/choice_words.rs:231"
  },
  {
   "key": "queue",

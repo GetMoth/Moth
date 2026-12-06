@@ -1,4 +1,5 @@
 {
+  "A game link joined {} to {}. Both had {}: kept {}'s ({}), dropped {}'s ({}).": "Eine Spielverknüpfung hat {} mit {} zusammengeführt. Beide hatten {}: behalten wurde der Wert von {} ({}), verworfen der von {} ({}).",
   "Out {2} · in {1} day": "Erscheint {2} · in {1} Tag",
   "Out {2} · in {1} days|one": "Erscheint {2} · in {1} Tag",
   "Out {2} · in {1} days|other": "Erscheint {2} · in {1} Tagen",
@@ -8,6 +9,9 @@
   "No length yet, so there's no finish date. Type one on the game's card, or add an IGDB key in Settings > Prices & covers.": "Noch keine Länge, daher gibt es kein Enddatum. Gib eine auf der Karte des Spiels ein oder füge in Einstellungen > Preise & Cover einen IGDB-Schlüssel hinzu.",
   "No lengths yet, so there are no dates. Type a length on a game's card, or add an IGDB key in Settings > Prices & covers.": "Noch keine Längen, daher gibt es keine Termine. Gib auf der Karte eines Spiels eine Länge ein oder füge in Einstellungen > Preise & Cover einen IGDB-Schlüssel hinzu.",
   "No source lists a length for this game.": "Keine Quelle nennt eine Länge für dieses Spiel.",
+  "a game folder": "einen Spielordner",
+  "a launch setup": "eine Starteinrichtung",
+  "a program path": "einen Programmpfad",
   "{2}. Moth tries again by itself; {1} game has no length until then.": "{2}. Moth versucht es von selbst noch einmal; {1} Spiel hat bis dahin keine Länge.",
   "{2}. Moth tries again by itself; {1} games have no length until then.|other": "{2}. Moth versucht es von selbst noch einmal; {1} Spiele haben bis dahin keine Länge.",
   "{} game has no length yet, so it isn't on the timeline.": "{} Spiel hat noch keine Länge und steht deshalb nicht in der Zeitleiste.",
@@ -3110,7 +3114,6 @@
   "1 session in the backup has a different length than the same session here. Which is right?": "1 Sitzung im Backup hat eine andere Länge als dieselbe Sitzung hier. Welche stimmt?",
   "A different account, start over": "Ein anderes Konto, neu anfangen",
   "A game link joined {} to {}. Both had a saved answer for {}: kept {}'s ({}), dropped {}'s ({}).": "Eine Spielverknüpfung hat {} mit {} zusammengeführt. Beide hatten eine gespeicherte Antwort für {}: behalten wurde die von {} ({}), verworfen die von {} ({}).",
-  "A game link joined {} to {}. Both had a {}: kept {}'s ({}), dropped {}'s ({}).": "Eine Spielverknüpfung hat {} mit {} zusammengeführt. Beide hatten einen Eintrag für „{}“: behalten wurde der von {} ({}), verworfen der von {} ({}).",
   "Added 1 session around what was recorded.": "1 Sitzung rund um die Aufzeichnung hinzugefügt.",
   "Added the session.": "Sitzung hinzugefügt.",
   "Added {} of PlayStation play for {}, as you chose.": "{} PlayStation-Spielzeit für {} hinzugefügt, wie du es gewählt hast.",

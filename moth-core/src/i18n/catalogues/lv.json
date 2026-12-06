@@ -1,4 +1,5 @@
 {
+  "A game link joined {} to {}. Both had {}: kept {}'s ({}), dropped {}'s ({}).": "Spēļu saite apvienoja {} ar {}. Abām bija {}: paturēta {} vērtība ({}), atmesta {} vērtība ({}).",
   "Added {}": "Pievienots: {}",
   "Connect a store here, or pair a device to copy its games.": "Pieslēdz veikalu šeit vai savieno ierīci pārī, lai nokopētu tās spēles.",
   "Couldn't look for updates": "Neizdevās meklēt atjauninājumus",
@@ -30,6 +31,9 @@
   "No length yet, so there's no finish date. Type one on the game's card, or add an IGDB key in Settings > Prices & covers.": "Garuma vēl nav, tāpēc beigu datuma nav. Ievadi to spēles kartītē vai pievieno IGDB atslēgu sadaļā Iestatījumi > Cenas un vāki.",
   "No lengths yet, so there are no dates. Type a length on a game's card, or add an IGDB key in Settings > Prices & covers.": "Garumu vēl nav, tāpēc datumu nav. Ievadi garumu spēles kartītē vai pievieno IGDB atslēgu sadaļā Iestatījumi > Cenas un vāki.",
   "No source lists a length for this game.": "Neviens avots nenorāda šīs spēles garumu.",
+  "a game folder": "spēles mape",
+  "a launch setup": "palaišanas iestatījumi",
+  "a program path": "programmas ceļš",
   "{2}. Moth tries again by itself; {1} game has no length until then.": "{2}. Moth mēģina vēlreiz pats; {1} spēlei līdz tam nav garuma.",
   "{2}. Moth tries again by itself; {1} games have no length until then.|one": "{2}. Moth mēģina vēlreiz pats; {1} spēlei līdz tam nav garuma.",
   "{2}. Moth tries again by itself; {1} games have no length until then.|other": "{2}. Moth mēģina vēlreiz pats; {1} spēlēm līdz tam nav garuma.",
@@ -3324,7 +3328,6 @@
   "{} · {} · since {}": "{} · {} · kopš {}",
   "A different account, start over": "Cits konts, sākt no jauna",
   "A game link joined {} to {}. Both had a saved answer for {}: kept {}'s ({}), dropped {}'s ({}).": "Spēļu saite apvienoja {} ar {}. Abām bija saglabāta atbilde uz: {}. Paturēta {} atbilde ({}), atmesta {} atbilde ({}).",
-  "A game link joined {} to {}. Both had a {}: kept {}'s ({}), dropped {}'s ({}).": "Spēļu saite apvienoja {} ar {}. Abām bija {}: paturēta {} vērtība ({}), atmesta {} vērtība ({}).",
   "Added the session.": "Sesija pievienota.",
   "Added {} of PlayStation play for {}, as you chose.": "Pievienots {1} PlayStation spēlēšanas laika spēlei {2}, kā tu izvēlējies.",
   "Adding all of it counts those hours twice; adding only the part nothing covers keeps the total honest if the recording was right.": "Pievienojot visu, šīs stundas tiek skaitītas divreiz; pievienojot tikai daļu, ko nekas nesedz, kopsumma paliek godīga, ja ieraksts bija pareizs.",

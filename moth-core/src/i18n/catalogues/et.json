@@ -1,4 +1,5 @@
 {
+  "A game link joined {} to {}. Both had {}: kept {}'s ({}), dropped {}'s ({}).": "Mängulink ühendas mängud {} ja {}. Mõlemal oli {}: jäeti alles mängu {} väärtus ({}), jäeti kõrvale mängu {} väärtus ({}).",
   "Out {2} · in {1} day": "Ilmub {2} · {1} päeva pärast",
   "Out {2} · in {1} days|one": "Ilmub {2} · {1} päeva pärast",
   "Out {2} · in {1} days|other": "Ilmub {2} · {1} päeva pärast",
@@ -8,6 +9,9 @@
   "No length yet, so there's no finish date. Type one on the game's card, or add an IGDB key in Settings > Prices & covers.": "Pikkust veel pole, seega lõppkuupäeva ei ole. Sisesta see mängu kaardil või lisa IGDB võti kohas Seaded > Hinnad ja kaanepildid.",
   "No lengths yet, so there are no dates. Type a length on a game's card, or add an IGDB key in Settings > Prices & covers.": "Pikkusi veel pole, seega kuupäevi ei ole. Sisesta pikkus mängu kaardil või lisa IGDB võti kohas Seaded > Hinnad ja kaanepildid.",
   "No source lists a length for this game.": "Ükski allikas ei anna sellele mängule pikkust.",
+  "a game folder": "mängukaust",
+  "a launch setup": "käivitusseadistus",
+  "a program path": "programmi tee",
   "{2}. Moth tries again by itself; {1} game has no length until then.": "{2}. Moth proovib ise uuesti; {1} mängul pole seni pikkust.",
   "{2}. Moth tries again by itself; {1} games have no length until then.|other": "{2}. Moth proovib ise uuesti; {1} mängul pole seni pikkust.",
   "{} game has no length yet, so it isn't on the timeline.": "{} mängul pole veel pikkust, seega pole seda ajajoonel.",
@@ -3106,7 +3110,6 @@
   "1 session in the backup has a different length than the same session here. Which is right?": "1 seanss varukoopias on teistsuguse pikkusega kui sama seanss siin. Kumb on õige?",
   "A different account, start over": "Teine konto, alusta otsast",
   "A game link joined {} to {}. Both had a saved answer for {}: kept {}'s ({}), dropped {}'s ({}).": "Mängulink ühendas mängud {} ja {}. Mõlemal oli salvestatud vastus küsimusele {}: jäeti alles mängu {} vastus ({}), jäeti kõrvale mängu {} vastus ({}).",
-  "A game link joined {} to {}. Both had a {}: kept {}'s ({}), dropped {}'s ({}).": "Mängulink ühendas mängud {} ja {}. Mõlemal oli {}: jäeti alles mängu {} väärtus ({}), jäeti kõrvale mängu {} väärtus ({}).",
   "Added 1 session around what was recorded.": "Lisati 1 seanss salvestatu ümber.",
   "Added the session.": "Seanss lisati.",
   "Added {} of PlayStation play for {}, as you chose.": "Lisati {} PlayStationi mänguaega mängule {}, nagu valisid.",

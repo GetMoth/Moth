@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::choices::{game_scope, ChoiceKind, ChoiceOption, ChoiceQuestion, RememberOffer, ANY};
 use crate::format::fhm_l;
-use crate::i18n::{tr, tr_plural_with, tr_with, Lang};
+use crate::i18n::{i18n_key, tr, tr_plural_with, tr_with, Lang};
 
 fn hm(lang: Lang, minutes: f64) -> String {
     fhm_l(lang, minutes / 60.0)
@@ -228,7 +228,7 @@ impl Decided {
                 let label = if *toggle { toggle_label(lang, setting) } else { tr(lang, "weekly hours") };
                 tr_with(lang, "Another device changed {} from {} to {}.", &[&label, &shown(lang, *toggle, from), &shown(lang, *toggle, to)])
             }
-            Decided::LinkClash { alias, canonical, what, kept, dropped } => tr_with(lang, "A game link joined {} to {}. Both had a {}: kept {}'s ({}), dropped {}'s ({}).", &[alias, canonical, &tr(lang, what), canonical, kept, alias, dropped]),
+            Decided::LinkClash { alias, canonical, what, kept, dropped } => tr_with(lang, "A game link joined {} to {}. Both had {}: kept {}'s ({}), dropped {}'s ({}).", &[alias, canonical, &tr(lang, clash_kind(what)), canonical, kept, alias, dropped]),
             Decided::RuleClash { alias, canonical, kind, kept, dropped } => {
                 let kind = ChoiceKind::from_key(kind).map_or_else(|| kind.clone(), |k| tr(lang, k.title()));
                 tr_with(lang, "A game link joined {} to {}. Both had a saved answer for {}: kept {}'s ({}), dropped {}'s ({}).", &[alias, canonical, &kind, canonical, kept, alias, dropped])
@@ -299,9 +299,30 @@ fn toggle_label(lang: Lang, key: &str) -> String {
     }
 }
 
+/// The setting a game link clashed on (merge.rs keeps it in the journal by its label) as it reads after "Both had".
+fn clash_kind(what: &str) -> &str {
+    match what {
+        "program path" => i18n_key("a program path"),
+        "launch setup" => i18n_key("a launch setup"),
+        "game folder" => i18n_key("a game folder"),
+        other => other,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_link_clash_names_the_setting_in_its_sentence_form() {
+        let clash = |what: &str| Decided::LinkClash { alias: "Doom".into(), canonical: "DOOM".into(), what: what.into(), kept: "a".into(), dropped: "b".into() };
+        assert_eq!(clash("game folder").text(Lang::English), "A game link joined Doom to DOOM. Both had a game folder: kept DOOM's (a), dropped Doom's (b).");
+        assert!(clash("game folder").text(Lang::German).contains("Beide hatten einen Spielordner: behalten wurde der Wert von DOOM (a)"), "{}", clash("game folder").text(Lang::German));
+        assert!(clash("launch setup").text(Lang::German).contains("Beide hatten eine Starteinrichtung:"), "{}", clash("launch setup").text(Lang::German));
+        assert!(clash("program path").text(Lang::Dutch).contains("Beide hadden een programmapad:"), "{}", clash("program path").text(Lang::Dutch));
+        assert!(clash("game folder").text(Lang::Swedish).contains("B\u{e5}da hade en spelmapp:"), "{}", clash("game folder").text(Lang::Swedish));
+        assert!(clash("game folder").text(Lang::Czech).contains("Ob\u{11b} m\u{11b}ly slo\u{17e}ku hry:"), "{}", clash("game folder").text(Lang::Czech));
+    }
 
     #[test]
     fn a_question_is_worded_in_the_language_asked_for() {
