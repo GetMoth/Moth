@@ -131,6 +131,7 @@ pub struct CardKind {
 
 #[derive(Debug, Clone, Default)]
 pub struct CardGame {
+    pub family_shared: bool,
     pub appid: String,
     pub name: String,
     pub status: Option<Status>,
@@ -235,6 +236,9 @@ pub struct CardHeader {
     /// "Team Cherry · 2025"; "—" for what isn't known.
     pub meta: String,
     pub copies: Option<CopiesLine>,
+    /// "Shared" and "From a family member's Steam library" for a game the key does not list as owned.
+    pub shared_tag: Option<String>,
+    pub shared_line: Option<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]

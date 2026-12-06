@@ -30,11 +30,13 @@ fn merged_owned(conn: &Connection, steam_id: Option<&str>) -> Result<HashMap<Str
     let mut out: HashMap<String, OwnedEntry> = repo::load_shared_only_games(conn)?
         .into_iter()
         .chain(repo::load_local_games(conn)?.into_iter().map(|(appid, name)| (appid, (name, 0))))
-        .map(|(appid, (name, minutes))| (appid, OwnedEntry { name, playtime_minutes: minutes, installed_source: None, installed_folder: None, imported_hours: 0.0 }))
+        .map(|(appid, (name, minutes))| (appid, OwnedEntry { name, playtime_minutes: minutes, installed_source: None, installed_folder: None, family_shared: false, imported_hours: 0.0 }))
         .collect();
     for bucket in repo::shown_buckets(conn, steam_id)? {
+        let shared = repo::load_family_shared(conn, &bucket)?;
         for (appid, g) in repo::load_owned_games(conn, &bucket)? {
-            out.insert(appid, OwnedEntry { name: g.name, playtime_minutes: g.playtime_minutes, installed_source: None, installed_folder: None, imported_hours: 0.0 });
+            let family_shared = shared.contains(&appid);
+            out.insert(appid, OwnedEntry { name: g.name, playtime_minutes: g.playtime_minutes, installed_source: None, installed_folder: None, family_shared, imported_hours: 0.0 });
         }
     }
     for (appid, row) in crate::installed_store::load_installed(conn)? {

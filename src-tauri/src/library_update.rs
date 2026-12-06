@@ -30,6 +30,10 @@ pub struct LibraryEnv<'a> {
     pub steam: Option<(&'a str, &'a str)>,
     /// The SteamID of a Steam connected without a key; its library is read from the public profile.
     pub steam_public: Option<&'a str>,
+    /// What Steam's own files on this PC hold for the linked account (empty when Steam is not here or not readable).
+    pub steam_local: &'a [moth_core::installed::steam_local::LocalGame],
+    /// What Heroic's own caches hold; stands in for a GOG or Epic that has no sign-in.
+    pub heroic: &'a crate::heroic_library::HeroicLibrary,
     pub gate: &'a Gate,
 }
 
@@ -48,6 +52,8 @@ pub struct StoreLibrary {
     pub measured: HashSet<String>,
     /// The games the answer itself contained; a partial public list is laid over the saved rows, which are not listed.
     pub listed: HashSet<String>,
+    /// Steam only: the games found in Steam's files on this PC that the key's list does not hold (family-shared).
+    pub family: HashSet<String>,
 }
 
 #[derive(Default)]
@@ -72,9 +78,14 @@ pub struct LibraryUpdate {
 }
 
 fn steam_library(env: &LibraryEnv, conn: &rusqlite::Connection, store_account: &str) -> Result<Option<StoreLibrary>> {
-    let Some((key, id)) = env.steam else { return public_steam_library(env, conn, store_account) };
+    let Some((key, id)) = env.steam else {
+        if env.steam_public.is_none() && !env.steam_local.is_empty() {
+            return Ok(Some(local_steam_library(env, conn)));
+        }
+        return public_steam_library(env, conn, store_account);
+    };
     let url = format!("{}/IPlayerService/GetOwnedGames/v1/", env.net.base);
-    let games: HashMap<String, OwnedGame> = crate::fetch::fetch_owned_games_from(&url, key, id)?
+    let mut games: HashMap<String, OwnedGame> = crate::fetch::fetch_owned_games_from(&url, key, id)?
         .into_iter()
         .map(|g| (g.appid.to_string(), OwnedGame { name: g.name, playtime_minutes: g.playtime_forever, installed: None }))
         .collect();
@@ -82,7 +93,19 @@ fn steam_library(env: &LibraryEnv, conn: &rusqlite::Connection, store_account: &
     believe_answer(Store::Steam, games.len(), &saved)?;
     let measured: HashSet<String> = games.keys().cloned().collect();
     let listed = measured.clone();
-    Ok(Some(StoreLibrary { store: Store::Steam, games, auth: None, meta: HashMap::new(), token: Default::default(), generation: 0, measured, listed }))
+    let remembered = if env.steam_local.is_empty() { crate::repo::load_family_shared(conn, store_account)? } else { HashSet::new() };
+    let family = crate::steam_local_read::family_shared(env.steam_local, &remembered, &saved, &mut games);
+    Ok(Some(StoreLibrary { store: Store::Steam, games, auth: None, meta: HashMap::new(), token: Default::default(), generation: 0, measured, listed, family }))
+}
+
+/// Steam with no key and no profile link: the library is what Steam's own files on this PC hold. Every game counts as playable and none is tagged, since nothing tells owned from family-shared until a key is added.
+fn local_steam_library(env: &LibraryEnv, conn: &rusqlite::Connection) -> StoreLibrary {
+    let games: HashMap<String, OwnedGame> = env.steam_local.iter().map(|g| (g.appid.to_string(), OwnedGame { name: g.name.clone(), playtime_minutes: g.minutes as i64, installed: None })).collect();
+    let listed: HashSet<String> = games.keys().cloned().collect();
+    let mut measured: HashSet<String> = games.iter().filter(|(_, g)| g.playtime_minutes > 0).map(|(a, _)| a.clone()).collect();
+    let played = crate::repo::appids_with_sessions(conn).unwrap_or_default();
+    measured.extend(moth_core::store_playtime::unplayed_unreported(&listed, &measured, |a| played.contains(a)));
+    StoreLibrary { store: Store::Steam, games, auth: None, meta: HashMap::new(), token: Default::default(), generation: 0, measured, listed, family: Default::default() }
 }
 
 /// Steam read from the public profile: no key, so hours only where the document carries them.
@@ -101,7 +124,7 @@ fn public_steam_library(env: &LibraryEnv, conn: &rusqlite::Connection, store_acc
     let games = public_rows(list, &saved)?;
     let played = crate::repo::appids_with_sessions(conn)?;
     measured.extend(moth_core::store_playtime::unplayed_unreported(&listed, &measured, |a| played.contains(a) || games.get(a).is_some_and(|g| g.playtime_minutes > 0)));
-    Ok(Some(StoreLibrary { store: Store::Steam, games, auth: None, meta: HashMap::new(), token: Default::default(), generation: 0, measured, listed }))
+    Ok(Some(StoreLibrary { store: Store::Steam, games, auth: None, meta: HashMap::new(), token: Default::default(), generation: 0, measured, listed, family: Default::default() }))
 }
 
 /// The Steam rows after a public-profile read: the list itself when it is whole, the saved rows with the
@@ -138,9 +161,23 @@ fn believe_answer(store: Store, fetched: usize, saved: &HashMap<String, OwnedGam
     }
 }
 
+/// A store with no sign-in, read from Heroic's caches: its saved minutes stay when they are larger, and nothing counts as measured (Heroic only knows play it ran itself).
+fn heroic_fallback(store: Store, from: &HashMap<String, OwnedGame>, conn: &rusqlite::Connection, store_account: &str) -> Result<Option<StoreLibrary>> {
+    if from.is_empty() {
+        return Ok(None);
+    }
+    let saved = crate::repo::load_owned_games(conn, store_account)?;
+    let games: HashMap<String, OwnedGame> = from
+        .iter()
+        .map(|(appid, g)| (appid.clone(), OwnedGame { name: g.name.clone(), playtime_minutes: g.playtime_minutes.max(saved.get(appid).map_or(0, |s| s.playtime_minutes)), installed: None }))
+        .collect();
+    let listed = games.keys().cloned().collect();
+    Ok(Some(StoreLibrary { store, games, auth: None, meta: HashMap::new(), token: Default::default(), generation: 0, measured: HashSet::new(), listed, family: Default::default() }))
+}
+
 fn gog_library(env: &LibraryEnv, conn: &rusqlite::Connection, store_account: &str) -> Result<Option<StoreLibrary>> {
     if !crate::secrets::present(&env.data_dir.join("gog_auth.json"))? {
-        return Ok(None);
+        return heroic_fallback(Store::Gog, &env.heroic.gog, conn, store_account);
     }
     let (auth, generation) = match crate::fetch::gog_refresh_gen(env.data_dir, env.gate.wiping_flag())? {
         crate::fetch::Refresh::Fresh { auth, generation } => (auth, generation),
@@ -156,12 +193,12 @@ fn gog_library(env: &LibraryEnv, conn: &rusqlite::Connection, store_account: &st
     let played = crate::store_playtime::gog(&crate::store_playtime::GogEndpoints::production(), &auth, &owned, env.gate);
     let measured = crate::store_playtime::settle(Store::Gog, played, &mut games, &saved, &env.repo_root.join("logs"));
     let listed = games.keys().cloned().collect();
-    Ok(Some(StoreLibrary { store: Store::Gog, games, auth: Some(auth), meta, token: Default::default(), generation, measured, listed }))
+    Ok(Some(StoreLibrary { store: Store::Gog, games, auth: Some(auth), meta, token: Default::default(), generation, measured, listed, family: Default::default() }))
 }
 
 fn epic_library(env: &LibraryEnv, conn: &rusqlite::Connection, store_account: &str) -> Result<Option<StoreLibrary>> {
     if !crate::secrets::present(&env.data_dir.join("epic_auth.json"))? {
-        return Ok(None);
+        return heroic_fallback(Store::Epic, &env.heroic.epic, conn, store_account);
     }
     let wine_prefix = crate::bridge::read_epic_wine_prefix(env.repo_root)?;
     let (auth, generation) = match crate::fetch::epic_refresh_gen(env.data_dir, env.gate.wiping_flag())? {
@@ -180,7 +217,7 @@ fn epic_library(env: &LibraryEnv, conn: &rusqlite::Connection, store_account: &s
     let played = app_names.and_then(|names| crate::store_playtime::epic(&ep, &auth, &names));
     let measured = crate::store_playtime::settle(Store::Epic, played, &mut read.games, &saved, &env.repo_root.join("logs"));
     let listed = read.games.keys().cloned().collect();
-    Ok(Some(StoreLibrary { store: Store::Epic, games: read.games, auth: Some(auth), meta: read.meta, token: read.token, generation, measured, listed }))
+    Ok(Some(StoreLibrary { store: Store::Epic, games: read.games, auth: Some(auth), meta: read.meta, token: read.token, generation, measured, listed, family: Default::default() }))
 }
 
 /// `Ok(None)` when the store is not connected. Local has no cloud library to read.
@@ -310,6 +347,7 @@ pub fn update_library(conn: &mut rusqlite::Connection, env: &LibraryEnv, store_a
     }
     let measured: HashSet<String> = fetched.iter().flat_map(|l| l.measured.iter().cloned()).collect();
     let listed: HashSet<String> = fetched.iter().flat_map(|l| l.listed.iter().cloned()).collect();
+    let fetched_steam_family: Option<HashSet<String>> = fetched.iter().find(|l| l.store == Store::Steam).map(|l| l.family.clone());
     let merged = merge(existing, fetched);
     let total_minutes = total_of(merged.values());
     let per_game: HashMap<String, SnapshotRow> = merged.iter().filter(|(appid, _)| listed.contains(*appid)).map(|(appid, g)| (appid.clone(), SnapshotRow { minutes: g.playtime_minutes, measured: measured.contains(appid) })).collect();
@@ -317,7 +355,12 @@ pub fn update_library(conn: &mut rusqlite::Connection, env: &LibraryEnv, store_a
         update.stop = Some(stop);
         return Ok(update);
     }
+    let family: HashSet<String> = match fetched_steam_family {
+        Some(family) => family,
+        None => crate::repo::load_family_shared(conn, store_account)?,
+    };
     crate::repo::replace_owned_games(conn, store_account, &merged)?;
+    crate::repo::set_family_shared(conn, store_account, &family)?;
     for change in &tokens {
         crate::epic_sync::apply(conn, store_account, change, chrono::Utc::now())?;
     }
@@ -496,7 +539,7 @@ mod tests {
     #[test]
     fn merging_replaces_only_the_fetched_stores() {
         let existing: HashMap<String, OwnedGame> = [("10".to_string(), game("Old Steam", 5)), ("gog:1".to_string(), game("Kept GOG", 0)), ("local:x".to_string(), game("Local", 0))].into();
-        let fresh = StoreLibrary { store: Store::Steam, games: [("20".to_string(), game("New Steam", 9))].into(), auth: None, meta: HashMap::new(), token: Default::default(), generation: 0, measured: HashSet::new(), listed: HashSet::new() };
+        let fresh = StoreLibrary { store: Store::Steam, games: [("20".to_string(), game("New Steam", 9))].into(), auth: None, meta: HashMap::new(), token: Default::default(), generation: 0, measured: HashSet::new(), listed: HashSet::new(), family: Default::default() };
         let merged = merge(existing, vec![fresh]);
         let mut ids: Vec<_> = merged.keys().cloned().collect();
         ids.sort();
@@ -563,7 +606,7 @@ mod tests {
     fn a_read_whose_store_was_disconnected_meanwhile_is_dropped() {
         let dir = std::env::temp_dir().join(format!("moth-gen-{}", uuid::Uuid::new_v4()));
         let (gog, epic) = (crate::disconnect::generation(&dir, "gog"), crate::disconnect::generation(&dir, "epic"));
-        let lib = |store, generation| StoreLibrary { store, games: HashMap::new(), auth: None, meta: HashMap::new(), token: Default::default(), generation, measured: HashSet::new(), listed: HashSet::new() };
+        let lib = |store, generation| StoreLibrary { store, games: HashMap::new(), auth: None, meta: HashMap::new(), token: Default::default(), generation, measured: HashSet::new(), listed: HashSet::new(), family: Default::default() };
         let mut fetched = vec![lib(Store::Steam, 0), lib(Store::Gog, gog), lib(Store::Epic, epic.wrapping_sub(1))];
         drop_disconnected(&mut fetched, &dir);
         let kept: Vec<Store> = fetched.iter().map(|l| l.store).collect();

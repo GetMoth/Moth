@@ -210,3 +210,48 @@ fn a_failed_view_after_removing_the_picture_puts_it_back_and_leaves_no_undo_toke
 fn a_picture_wider_than_the_limit_says_so_instead_of_calling_it_no_picture() {
     assert_eq!(process(&png(MAX_SIDE + 1, 40)), Err(TOO_BIG_SIDES));
 }
+
+fn noisy_png(side: u32) -> Vec<u8> {
+    let mut x = 12345u32;
+    let img = ImageBuffer::from_fn(side, side, |_, _| {
+        x = x.wrapping_mul(1664525).wrapping_add(1013904223);
+        Rgba([(x >> 8) as u8, (x >> 16) as u8, (x >> 24) as u8, 255])
+    });
+    let mut out = Cursor::new(Vec::new());
+    DynamicImage::ImageRgba8(img).write_to(&mut out, ImageFormat::Png).unwrap();
+    out.into_inner()
+}
+
+fn side_of(text: &str) -> u32 {
+    image::load_from_memory(&BASE64.decode(text).unwrap()).unwrap().width()
+}
+
+#[test]
+fn the_synced_copy_keeps_the_full_256_picture_and_comes_back_whole() {
+    let copy = synced_copy(&png(256, 256)).unwrap();
+    assert_eq!(side_of(&copy), 256);
+    assert!(synced_valid(&copy));
+    assert_eq!(side_of(&BASE64.encode(synced_bytes(&copy).unwrap())), 256);
+}
+
+#[test]
+fn a_busy_picture_whose_full_copy_would_not_fit_travels_at_half_the_side() {
+    let copy = synced_copy(&noisy_png(256)).unwrap();
+    assert!(copy.len() <= MAX_SYNCED_B64 && synced_valid(&copy));
+    assert!(side_of(&copy) == 256 || side_of(&copy) == 128);
+}
+
+#[test]
+fn an_older_128_copy_still_applies() {
+    let old = BASE64.encode(png(128, 128));
+    assert!(synced_valid(&old));
+    assert!(synced_bytes(&old).is_some());
+}
+
+#[test]
+fn an_oversized_or_damaged_copy_is_refused_and_only_an_empty_one_means_removed() {
+    assert!(!synced_valid(&"A".repeat(MAX_SYNCED_B64 + 1)));
+    assert!(!synced_valid(&BASE64.encode(png(600, 600))));
+    assert!(!synced_valid(&BASE64.encode(b"not a picture")));
+    assert!(synced_valid(""));
+}

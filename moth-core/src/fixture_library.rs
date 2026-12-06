@@ -141,6 +141,7 @@ fn library_game(sp: &Spec) -> LibraryGame {
     let words: Vec<String> = sp.genres.iter().chain(gamesdb_words_of(sp.appid)).map(|w| w.to_string()).collect();
     let wishlist = sp.status == Status::Wishlist;
     LibraryGame {
+        family_shared: false,
         appid: sp.appid.into(),
         name: sp.name.into(),
         status_set: Some(sp.status),
@@ -215,6 +216,7 @@ fn base_card(sp: &Spec) -> CardInput {
         today: today(),
         week_start: WeekStart::Monday,
         game: CardGame {
+            family_shared: false,
             appid: sp.appid.into(),
             name: sp.name.into(),
             status: Some(sp.status),

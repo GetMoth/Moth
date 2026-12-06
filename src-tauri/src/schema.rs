@@ -9,7 +9,7 @@ const LEGACY_EVENT_TABLES: [&str; 4] = ["events", "derivation_rules_meta", "deri
 
 /// The schema version this build writes (`PRAGMA user_version`). A file with a higher number was made
 /// by a newer Moth and is opened read-only; see src-tauri/README.md "Schema version".
-pub const VERSION: i64 = 25;
+pub const VERSION: i64 = 26;
 
 const REMOVED_PLAY_TABLE: &str = "CREATE TABLE IF NOT EXISTS removed_play (id INTEGER PRIMARY KEY, appid TEXT NOT NULL, start TEXT NOT NULL, end TEXT NOT NULL, minutes REAL NOT NULL);";
 
@@ -128,6 +128,9 @@ pub fn migrate(conn: &mut Connection, path: &Path) -> Result<()> {
     }
     if stored_version(conn)? < 25 {
         timed("25", || step_25_wishlist_added(conn))?;
+    }
+    if stored_version(conn)? < 26 {
+        timed("26", || step_26_family_shared(conn))?;
     }
     log::info!("migration end from={version} to={} ms={}", stored_version(conn).unwrap_or(0), started.elapsed().as_millis());
     Ok(())
@@ -366,6 +369,18 @@ fn step_25_wishlist_added(conn: &mut Connection) -> Result<()> {
         tx.execute_batch(crate::schema_v20::NEW_TABLES)?;
         crate::set_events::adopt_new_lists(tx)?;
         tx.pragma_update(None, "user_version", 25)?;
+        Ok::<_, anyhow::Error>(())
+    })
+}
+
+/// `owned_games.family_shared`: 1 for a game read from Steam's files on this PC that the Web API key's list does not hold (a family-shared game). Rows from every other source stay 0.
+fn step_26_family_shared(conn: &mut Connection) -> Result<()> {
+    crate::db::write(conn, |tx| {
+        let has_column: i64 = tx.query_row("SELECT count(*) FROM pragma_table_info('owned_games') WHERE name = 'family_shared'", [], |r| r.get(0))?;
+        if has_column == 0 {
+            tx.execute_batch("ALTER TABLE owned_games ADD COLUMN family_shared INTEGER NOT NULL DEFAULT 0;")?;
+        }
+        tx.pragma_update(None, "user_version", 26)?;
         Ok::<_, anyhow::Error>(())
     })
 }

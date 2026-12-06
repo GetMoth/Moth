@@ -22,7 +22,9 @@
         "Steam",
         "GOG"
       ]
-    }
+    },
+    "shared_tag": null,
+    "shared_line": null
   },
   "actions": {
     "play": {

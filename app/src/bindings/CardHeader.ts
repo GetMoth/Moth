@@ -11,4 +11,8 @@ status_label: string, status_icon: string, live: boolean,
 /**
  * "Team Cherry · 2025"; "—" for what isn't known.
  */
-meta: string, copies: CopiesLine | null, };
+meta: string, copies: CopiesLine | null, 
+/**
+ * "Shared" and "From a family member's Steam library" for a game the key does not list as owned.
+ */
+shared_tag: string | null, shared_line: string | null, };

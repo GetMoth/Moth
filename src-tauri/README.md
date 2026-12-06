@@ -2588,6 +2588,47 @@ accounts planted, and after disconnecting.
 - `pending_matches::free_sibling` never panics: when every numbered name is taken it falls back to a name with the process id.
 - Left as they were: `settings_view::stores::row` (5 parameters, each a distinct catalog field, reads clearly) and the per-step `data_io` fns taking `conn` plus a `Run`.
 
+## Steam library from the PC (`moth-core/src/installed/steam_local.rs`, `src/steam_local_read.rs`, `library_update.rs`, 2026-12-05)
+
+A person with Steam on this PC gets their library with hours and no key: Moth reads Steam's own files.
+Only four are opened: `config/loginusers.vdf` (accounts, most recent first by `Timestamp`; the login name
+is never taken), `userdata/<account>/config/localconfig.vdf` (`apps` block: `Playtime` minutes = the
+account total, matching the key's list to the minute on 59 of 61 games measured), `appcache/appinfo.vdf`
+(names and types; formats 28 and 29, anything else gives up and the key path is used) and the folder names
+in `appcache/librarycache`. `config.vdf`, `ssfn*` and `licensecache` are never opened. The reader is pure
+in `moth-core` (bytes in, plain data out, fuzzed with truncated input); `steam_local_read.rs` is the thin
+file layer and reuses `installed_scan`'s Steam roots (including the Windows registry path).
+
+The cache lists owned and family-shared games alike and nothing local tells them apart. So:
+- **No key:** every game found is playable and untagged (`local_steam_library`).
+- **With a key:** the key's list is the owned set. A local game it does not list is added and marked
+  `owned_games.family_shared = 1` (schema step 26), and the card shows it as Shared. A device without
+  Steam keeps the rows already marked, so a sync there does not drop them (`family_shared`).
+- Hours of a game the key lists stay the key's; shared games use the local `Playtime`.
+
+Not measured, so not claimed: Flatpak and Deck paths, Windows paths on a real machine, how fresh
+`localconfig` is while Steam is closed.
+
+**First-run step (`first_run_steam.rs`).** `first_run_steam_library` / `_rescan` return one `SteamLibraryRead`
+(state found, several accounts, no account, installed only, nothing; at most three accounts with name and
+days since sign-in, never totals per account because the PC may be shared; game count, total minutes, installed
+count, nine cover ids and the key status). `_pick` keeps the chosen account in memory until first run ends,
+`_choose_folder` takes a Steam folder only if it holds Steam's files and remembers it in `data_dir/steam_folder`
+(sync reads it too, `remembered_folder`), `_accept` links the account with `steam_setup::connect_local` (no
+key, no marker, same cloud-game move as a key connect) and `_skip` forgets the pick. The account's login name
+is never read and no file is written in Steam's folders.
+
+## Heroic as a fallback library (`moth-core/src/installed/heroic.rs`, `src/heroic_library.rs`, 2026-12-06)
+
+Heroic keeps full GOG and Epic libraries of its signed-in accounts as JSON caches. While Moth has no
+sign-in for that store, `library_update` takes the list from there (`heroic_fallback`): `store_cache/gog_library.json`
+(`games`) and `legendary_library.json` (`library`) for rows, `store/timestamp.json` `totalPlayed` for minutes
+(larger wins across Heroic places, first name wins). Once the store is connected the sign-in's list takes over.
+A bad or empty Heroic file never wipes saved rows (`believe_answer`). Token files are never opened:
+`gog_store/auth.json`, `legendaryConfig/legendary/user.json`, `entitlements.json`, Heroic's `config.json`,
+`Cookies` and `Local Storage`. Tests turn the read off with `SyncEnv.read_this_pc = false` so a developer's
+real Heroic cache never reaches an assertion.
+
 ## Installed games (Phase 12c part 1, `moth-core/src/installed/`, `src/installed_{scan,store,run}.rs`, `src/manual_game.rs`)
 
 Moth finds the games that are installed on this computer from each launcher's own install records and
@@ -3360,9 +3401,11 @@ The display name, handle and picture are the synced list `profile` (SYNC_SPEC A1
 picture and an edit on either side travels.
 
 - **Source tables.** The name is `profiles.display_name` and the handle `account.handle` as before;
-  the picture's synced copy is `profile_avatar (uuid, data, applied)`. `data` is a 128x128 PNG as
-  base64 (`avatar::synced_copy`, capped at 128 KiB, about 90 KB real) or an empty string once the
-  picture was removed. `applied` is the `data` the file on disk corresponds to.
+  the picture's synced copy is `profile_avatar (uuid, data, applied)`. `data` is a 256x256 PNG as
+  base64 (`avatar::synced_copy`, capped at 512 KiB; a busy picture that would not fit travels at
+  128x128 instead; since 0.1.1, before that always 128x128) or an empty string once the
+  picture was removed. A copy that is too big, damaged or not a PNG is refused and the picture stays;
+  only an empty string removes it. An app from before 0.1.1 refuses a copy over 128 KiB the same way. `applied` is the `data` the file on disk corresponds to.
 - **Recording.** Every local edit calls `set_events::sync_lists` (`profile::set_name`, `set_handle`,
   `restore`, and `avatar::record` after a pick, a clear or an Undo). Rows are never derived from the
   file during a sync pass, so a picture that arrived from a peer is never re-encoded and recorded
@@ -3478,8 +3521,7 @@ picture and an edit on either side travels.
   (see their sections).
 
   Test: `a_seed_retracted_after_a_sync_is_never_recorded_back_as_a_removal_*`.
-- **Limits.** A picture that arrives from another device replaces the 256 original with the 128 copy
-  (shown scaled). Names filled from Steam's persona (`fetch_profile`, only when no name is set) are
+- **Limits.** A picture that arrives from another device replaces the local one with the arrived copy (256, or 128 for a busy picture or a picture set before 0.1.1; shown scaled). Names filled from Steam's persona (`fetch_profile`, only when no name is set) are
   recorded like an edit on the next pass. Tests: `device_sync::adversarial_tests::profile`.
 
 ## Profile picture (`avatar.rs`)
@@ -5812,7 +5854,7 @@ Connector review round (C1-C10): the check covers every store, including Steam, 
 - **Busy guard.** An `AtomicBool` keeps checks and downloads from overlapping (no lock-table row needed).
 - **Sync compatibility (`moth_core::sync_compat`, `sync_peers.rs`).** Each build speaks a `SyncLevel { version, min_reader }`: `SYNC_VERSION` (= `CURRENT_SCHEMA`; a test keeps the chunk `FORMAT` at or below it) is the newest sync version it reads, `MIN_READER` (1 today) the oldest that reads what it writes. Raise `MIN_READER` only in the release whose writer starts writing what older builds cannot read (a new chunk format, keyed set values once `WRITE_KEYED` flips); readers ship a release earlier (A02). Devices say their level in the LAN hello (`sync`, same protocol 2; absent means a build from before the advert, taken as the baseline 1/1) and in a sealed `moth-about` file in their own folder of a shared folder (XChaCha20-Poly1305 under the sync key, AAD `moth-about-1|<device>`, written only when missing, unreadable or different; not a chunk name, so every build's chunk listing skips it). `sync_peers::note_level` keeps it as `peer_sync:<device>` in the install ledger (dropped on forget; a LAN hello without it clears it, a missing or unreadable folder file changes nothing). Drive does not carry the advert yet (it is hidden behind its feature); a LAN-only device reached only through a relay is judged by the baseline. The rule (`sync_compat::judge`): this device must update when the peer's `min_reader` is above this build's version or a chunk of it could not be opened (`peer_format:`); the peer must update when its version is below this build's `MIN_READER`, or below the manifest's `min_sync_version` once this build meets that floor. Nobody is refused: skew never damages data because what cannot be read waits (a newer chunk format pauses only that device, unknown set values stay unapplied, unknown fields pass through; A02, A17), and LAN still refuses another protocol version (A18). It is told, calmly and with no dismiss: `UpdateView.sync_strip` (the strip under the top bar) says "Update Moth to keep syncing with <device>" (or "with your other devices" for several, or below the manifest floor) with an "Update Moth" button to Settings > About only when this install can update from here (`UpdatePhase::Available`), and on the other side "<device> needs an update" with no button; this device's own update comes first. Settings > Devices says which side updates ("This device needs an update" / "A device needs a newer Moth") and marks the row. Today every build is 1/1, so nothing shows until the first bump. Compaction and packed pieces needed no bump: `src/sync/repack_tests.rs` has a device without the advert read a compacted, packed stream whole (before and after it saw the small chunks) and a compacting device read and compact an un-updated device's stream without taking anything twice, with no strip on either side, the strip naming the old devices once `MIN_READER` is raised and turning on at the old device when a peer's advert asks for a newer reader while data still arrives.
 - **Check state and the fallback.** `check_with` reloads `update_state.json` after the fetch and writes only `last_checked`, `latest`, `latest_from_fallback` and `failed`, so a "Later" pressed during the fetch survives. A fallback manifest of the same version as the known one returns the known manifest (`Source::Known`) and leaves `latest_from_fallback` as it was; only a strictly newer fallback replaces it (and is then a notice only). The unit tests that touch the `REMOTE_OFF` static hold a test-only mutex (`serial()`).
-- **Release workflow** (`.github/workflows/release.yml`, P18; written, never run yet). Runs on a pushed `v*` tag, or by hand (`workflow_dispatch`) for an existing tag. Every job checks out `refs/tags/<tag>`, so a branch or commit of the same name is never built in its place. `preflight` checks with `scripts/release_manifest.mjs check-tag` that the tag equals the version in `tauri.conf.json`, `Cargo.toml` and `app/package.json` and that `release-notes/<version>.json` passes `validate_notes` and is embedded, and refuses while `UPDATE_PUBLIC_KEY` is the placeholder. `windows` builds the NSIS installer like the CI `windows-installer` job; `linux` builds the AppImage and deb on Ubuntu 22.04 (older glibc). Both stamp the build with the commit the tag points to (`git rev-parse HEAD` after checking out the tag), not `github.sha`, which on a manual run is the head of the branch the run was started from. `publish` runs in the `release` environment: it fails first if the secret `MOTH_UPDATE_SEED` is missing (the value is never printed; Actions masks it), writes `update-manifest.json` (`release_manifest.mjs write`: version, the release notes, and per installer its kind, `https://github.com/<repo>/releases/download/<tag>/<file>` address, sha256 and size; no `disabled_connectors` or `min_sync_version`, which are set on the live list), signs it with `sign_update_manifest.mjs sign`, checks it with `verify` against the key compiled into that tag, adds `LICENSE.txt`, `THIRD_PARTY_NOTICES.md` and `SHA256SUMS.txt`, and attaches everything to a **draft** release (an already published release is refused). Nothing is deployed to `updates.getmoth.app`: the step is in the file, commented out, until Nenad decides how the site is deployed; until then copy the signed manifest there by hand. `moth-core/tests/release_manifest.rs` parses the script's output (fixture `moth-core/testdata/update_manifest_release.json`, kept equal by `scripts/release_manifest.test.mjs`) with `parse_manifest`. To cut a release: bump the three versions, add `release-notes/<version>.json` and its `EMBEDDED_NOTES` entry, merge, tag `v<version>` on `main` and push the tag; review and publish the draft.
+- **Release workflow** (`.github/workflows/release.yml`, P18; written, never run yet). Runs on a pushed `v*` tag, or by hand (`workflow_dispatch`) for an existing tag. Every job checks out `refs/tags/<tag>`, so a branch or commit of the same name is never built in its place. `preflight` checks with `scripts/release_manifest.mjs check-tag` that the tag equals the version in `tauri.conf.json`, `Cargo.toml` and `app/package.json` and that `release-notes/<version>.json` passes `validate_notes` and is embedded, and refuses while `UPDATE_PUBLIC_KEY` is the placeholder. `windows` builds the NSIS installer like the CI `windows-installer` job; `linux` builds the AppImage and deb on Ubuntu 22.04 (older glibc). Both stamp the build with the commit the tag points to (`git rev-parse HEAD` after checking out the tag), not `github.sha`, which on a manual run is the head of the branch the run was started from. `publish` runs in the `release` environment: it fails first if the secret `MOTH_UPDATE_SEED` is missing (the value is never printed; Actions masks it), writes `update-manifest.json` (`release_manifest.mjs write`: version, the release notes, and per installer its kind, `https://github.com/<repo>/releases/download/<tag>/<file>` address, sha256 and size; no `disabled_connectors` or `min_sync_version`, which are set on the live list), signs it with `sign_update_manifest.mjs sign`, checks it with `verify` against the key compiled into that tag, adds `LICENSE.txt`, `THIRD_PARTY_NOTICES.md` and `SHA256SUMS.txt`, and attaches everything to a **draft** release (an already published release is refused). Nothing is deployed from `release.yml`. Publishing the draft starts `.github/workflows/mirror.yml` (also by hand with `workflow_dispatch`, where `dry_run` defaults to true: it builds and signs but uploads nothing). It runs in the `release` environment, needs `MOTH_UPDATE_SEED`, `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`, refuses a draft or pre-release, downloads the release files, verifies the GitHub manifest, writes a second manifest whose addresses are `https://updates.getmoth.app/releases/<tag>/<file>`, signs it, checks that it names the same versions, sizes and hashes, then uploads with wrangler to the R2 bucket `moth-updates`: the files first, `v1/manifest.json` and its `.sig` last, and only when the tag is the latest release (so an old tag never rolls the live list back). It then fetches the host and compares. The app reads `updates.getmoth.app` first, so a stale `v1/manifest.json` there hides a newer GitHub release: never publish a release without the mirror running, and check `curl https://updates.getmoth.app/v1/manifest.json` shows the new version. `moth-core/tests/release_manifest.rs` parses the script's output (fixture `moth-core/testdata/update_manifest_release.json`, kept equal by `scripts/release_manifest.test.mjs`) with `parse_manifest`. To cut a release: bump the three versions, add `release-notes/<version>.json` and its `EMBEDDED_NOTES` entry, merge, tag `v<version>` on `main` and push the tag; review and publish the draft.
 
 ## v22 Phase A: Settings, connector row, small notices
 

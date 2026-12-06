@@ -142,6 +142,7 @@ const CHOICE_TABLES: [&str; 10] = ["choice_questions", "auto_choices", "placemen
 /// the older shape could hold.
 fn reshape_to(conn: &Connection, version: i64) {
     let undo: Vec<(i64, String)> = vec![
+        (26, "ALTER TABLE owned_games DROP COLUMN family_shared;".into()),
         (25, "DROP TABLE prefs_wishlist_added;".into()),
         (24, "DROP TABLE wishlist_price_history; DROP TABLE wishlist_prices; DROP TABLE wishlist_price_lows; DROP TABLE itad_matches;".into()),
         (23, "DROP TABLE prefs_length_choice; DELETE FROM set_adopted WHERE list = 'prefs_length_choice';".into()),
@@ -222,7 +223,7 @@ fn version_24_gains_the_wishlist_day_table_keeps_its_wishlist_and_a_day_can_then
     drop(conn);
     let mut conn = Connection::open(&path).unwrap();
     migrate(&mut conn, &path).unwrap();
-    assert_eq!(stored_version(&conn).unwrap(), 25);
+    assert_eq!(stored_version(&conn).unwrap(), 26);
     assert!(user_tables(&conn).contains("prefs_wishlist_added"));
     let uuid = repo::current_user(&conn).unwrap();
     let mut prefs = repo::load_prefs(&conn, &uuid).unwrap();

@@ -80,9 +80,64 @@ pub fn sideload(library: &str) -> Vec<HeroicApp> {
         .collect()
 }
 
+/// One game in a library Heroic cached after the person signed in to a store inside Heroic.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct HeroicOwned {
+    /// `gog`, `legendary` (Epic) or `nile` (Amazon).
+    pub runner: &'static str,
+    pub app_name: String,
+    pub title: String,
+    pub installed: bool,
+}
+
+/// The owned library in `store_cache/gog_library.json` (`{"games": [...]}`), `legendary_library.json`
+/// (`{"library": [...]}`) or `nile_library.json`. Any other shape gives nothing. Entries Epic hands
+/// out through EA or Ubisoft are kept: they are in the person's Epic library. The sign-in files that
+/// sit beside these are never passed in.
+pub fn owned_library(runner: &'static str, text_json: &str) -> Vec<HeroicOwned> {
+    let Ok(doc) = serde_json::from_str::<Value>(text_json) else { return vec![] };
+    let rows = doc.get("games").or_else(|| doc.get("library")).and_then(Value::as_array);
+    let Some(rows) = rows else { return vec![] };
+    rows.iter()
+        .filter_map(|g| {
+            let app_name = text(g, "app_name")?;
+            let title = text(g, "title").unwrap_or_else(|| app_name.clone());
+            let installed = g.get("is_installed").and_then(Value::as_bool).unwrap_or(false);
+            Some(HeroicOwned { runner, app_name, title, installed })
+        })
+        .collect()
+}
+
+/// Minutes played per app name from Heroic's `store/timestamp.json` (only games run through Heroic).
+pub fn play_minutes(text_json: &str) -> HashMap<String, u64> {
+    let Ok(doc) = serde_json::from_str::<Value>(text_json) else { return HashMap::new() };
+    let Some(map) = doc.as_object() else { return HashMap::new() };
+    map.iter().filter_map(|(k, v)| Some((k.clone(), v.get("totalPlayed")?.as_u64()?))).collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn heroic_libraries_read_in_either_shape_and_skip_anything_else() {
+        let gog = r#"{"games":[{"app_name":"1","title":"Witcher","is_installed":true},{"app_name":"2"},{"title":"no id"}],"__timestamp":{}}"#;
+        let epic = r#"{"library":[{"app_name":"x","title":"Fortnite","is_installed":false,"isEAManaged":true}]}"#;
+        let g = owned_library("gog", gog);
+        assert_eq!(g.len(), 2);
+        assert!(g[0].installed && !g[1].installed);
+        assert_eq!(g[1].title, "2");
+        assert_eq!(owned_library("legendary", epic)[0].title, "Fortnite");
+        assert!(owned_library("nile", "{}").is_empty() && owned_library("nile", "[1]").is_empty() && owned_library("gog", "nope").is_empty());
+    }
+
+    #[test]
+    fn heroic_play_time_is_minutes_per_app() {
+        let m = play_minutes(r#"{"a":{"totalPlayed":30,"lastPlayed":""},"b":{"lastPlayed":""},"c":5}"#);
+        assert_eq!(m.len(), 1);
+        assert_eq!(m["a"], 30);
+        assert!(play_minutes("[]").is_empty());
+    }
 
     #[test]
     fn amazon_games_take_their_title_from_the_library() {

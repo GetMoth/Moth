@@ -2,7 +2,7 @@ name: release
 
 # Builds a release from a version tag: the Windows installer, the Linux AppImage, deb and rpm, a signed
 # update manifest and SHA256 sums, all attached to a DRAFT GitHub release that Nenad reviews and
-# publishes by hand. Nothing goes to updates.getmoth.app from here (see the commented step at the end).
+# publishes by hand. Publishing it starts mirror.yml, which copies the files to updates.getmoth.app.
 # How to cut a release: src-tauri/README.md "Updates".
 on:
   push:
@@ -230,17 +230,3 @@ jobs:
           else
             gh release create "$TAG" dist/* --draft --verify-tag --title "Moth $VERSION" --notes-file release-body.md
           fi
-
-      # NOT ENABLED: publishing the manifest to updates.getmoth.app (the address every copy of Moth
-      # checks first). Do this by hand after the draft release is published and tested, or enable this
-      # step once Nenad decides how the site is deployed (a Cloudflare token as a `release` environment
-      # secret). The fallback address reads the same update-manifest.json from the latest GitHub release.
-      #
-      # - name: Deploy the manifest to updates.getmoth.app
-      #   env:
-      #     CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      #   run: |
-      #     cp dist/update-manifest.json dist/update-manifest.json.sig <site>/v1/
-      #     mv <site>/v1/update-manifest.json <site>/v1/manifest.json
-      #     mv <site>/v1/update-manifest.json.sig <site>/v1/manifest.json.sig
-      #     npx wrangler pages deploy <site> --project-name <project>

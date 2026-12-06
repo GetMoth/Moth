@@ -1,0 +1,56 @@
+{
+  "version": "0.1.1",
+  "date": "2026-12-05",
+  "summary": "Easier Steam setup, clearer game lengths, a first-run progress bar and plainer wording.",
+  "changes": [
+    "The Steam key steps now explain Steam Guard.",
+    "A game without a length says why, with two ways to fix it.",
+    "HowLongToBeat and IGDB are explained in one place.",
+    "Desktop panels can be resized again. Phone, TV and Steam Deck stay fixed.",
+    "Fixed overlapping rows in Settings in every theme.",
+    "The theme list no longer shows a scroll bar.",
+    "The library shows a progress bar while games and covers load on first run.",
+    "Pages load with the Moth mark instead of a grey bar.",
+    "What's new groups the changes under headings.",
+    "Clearer wording across Moth: Test this device in Settings › Help, and error messages that say what happened and what to do.",
+    "A synced profile picture now arrives sharp on your other devices."
+  ],
+  "sections": [
+    {
+      "title": "Steam",
+      "changes": [
+        "The Steam key steps now explain Steam Guard."
+      ]
+    },
+    {
+      "title": "Game lengths",
+      "changes": [
+        "A game without a length says why, with two ways to fix it.",
+        "HowLongToBeat and IGDB are explained in one place."
+      ]
+    },
+    {
+      "title": "Layout and themes",
+      "changes": [
+        "Desktop panels can be resized again. Phone, TV and Steam Deck stay fixed.",
+        "Fixed overlapping rows in Settings in every theme.",
+        "The theme list no longer shows a scroll bar.",
+        "A synced profile picture now arrives sharp on your other devices."
+      ]
+    },
+    {
+      "title": "Loading",
+      "changes": [
+        "The library shows a progress bar while games and covers load on first run.",
+        "Pages load with the Moth mark instead of a grey bar.",
+        "What's new groups the changes under headings."
+      ]
+    },
+    {
+      "title": "Wording",
+      "changes": [
+        "Clearer wording across Moth: Test this device in Settings › Help, and error messages that say what happened and what to do."
+      ]
+    }
+  ]
+}

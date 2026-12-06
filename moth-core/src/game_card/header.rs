@@ -124,6 +124,8 @@ pub(super) fn header(inp: &CardInput) -> CardHeader {
         live: inp.live.is_some(),
         meta: meta_line(&inp.details),
         copies: copies_line(inp.lang, &inp.copies),
+        shared_tag: inp.game.family_shared.then(|| tr(inp.lang, "Shared")),
+        shared_line: inp.game.family_shared.then(|| tr(inp.lang, "From a family member's Steam library")),
     }
 }
 

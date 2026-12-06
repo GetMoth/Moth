@@ -55,6 +55,7 @@ pub struct LibraryGame {
     pub installed_source: Option<String>,
     /// Played on a phone, or a phone app is paired with it, or a copy is an Android store copy.
     pub phone_play: bool,
+    pub family_shared: bool,
 }
 
 impl LibraryGame {
@@ -134,6 +135,7 @@ pub struct LibraryTile {
     pub installed_label: Option<String>,
     /// Played on this phone or another one of your phones: the tile's phone glyph.
     pub phone_play: bool,
+    pub family_shared: bool,
     pub not_game: bool,
     /// Why the tile is out of the grid: set for a not-game and for a hidden game; `Show again` undoes either.
     pub hide_reason: Option<crate::game_card::HideReason>,
@@ -504,6 +506,7 @@ fn tile(lang: Lang, g: &LibraryGame, today: NaiveDate, glow: Glow, ranks: SortRa
         installed: g.installed,
         installed_label: installed_label(lang, g),
         phone_play: g.phone_play,
+        family_shared: g.family_shared,
         not_game: g.not_game,
         hide_reason: if g.not_game { Some(crate::game_card::HideReason::NotAGame) } else { g.hidden.then_some(crate::game_card::HideReason::DontWant) },
         kind_label: g.kind_label.clone(),

@@ -6,15 +6,17 @@
 
 <p align="center">
   Free game backlog and playtime tracker.<br>
+  Play wherever you want. Moth keeps count.<br>
   Moth times your games in the background, brings in your past hours from Steam, GOG and Epic, and tells you when you'll finish the games you want to play next.<br>
   For Windows, Linux, Steam Deck and Android (no macOS or iPhone), in 27 languages.<br>
   There's no account, and paid themes only change the look.<br>
-  <b>Moth isn't out yet: the beta is coming soon.</b>
+  <b>The beta is out: <a href="https://getmoth.app/download">download Moth</a>.</b>
 </p>
 
 <p align="center">
   <a href="https://getmoth.app">Website</a> ·
-  <a href="https://getmoth.app/#free">Get notified about the beta</a> ·
+  <a href="https://getmoth.app/download">Download</a> ·
+  <a href="https://discord.gg/VsFQhtpmTs">Discord</a> ·
   <a href="https://getmoth.app/#faq">FAQ</a>
 </p>
 
@@ -75,7 +77,7 @@
 
 ## Connecting your stores
 
-Steam, GOG, Epic, itch.io and Xbox connect in Settings, Stores; PlayStation, Switch and the EA app are experimental connectors you turn on there. Steam connects with your own free Steam Web API key only; Moth never signs in to your Steam account. Moth only reads: it never buys, changes or posts anything. Some connections are unofficial and could, at worst, get an account banned. How to connect each one, and what each needs, is in the [guide](https://getmoth.app/guide#stores).
+Steam, GOG, Epic, itch.io and Xbox connect in Settings, Stores; PlayStation, Switch and the EA app are experimental connectors you turn on there. Steam connects with your own free Steam Web API key; Moth never signs in to your Steam account. Moth only reads: it never buys, changes or posts anything. Some connections are unofficial and could, at worst, get an account banned. How to connect each one, and what each needs, is in the [guide](https://getmoth.app/guide#stores).
 
 ## Data sources
 
@@ -83,7 +85,7 @@ What Moth reads from each service. The same list is at [getmoth.app/data-sources
 
 | Source | How | What Moth takes |
 |---|---|---|
-| [Steam](https://store.steampowered.com) | Your own key | Library, play time, wishlist, covers and release dates. The key is free, and your profile's game details must be public. Covers and release dates need no key. |
+| [Steam](https://store.steampowered.com) | Your own key | Library, play time, wishlist, covers and release dates. Connect with a free key. Your profile's game details must be public. Covers and release dates need no key. |
 | [GOG](https://www.gog.com) | Unofficial, experimental | Library, play time and wishlist. |
 | [Epic Games Store](https://store.epicgames.com) | Unofficial, experimental | Library, play time and wishlist. |
 | [Xbox](https://www.xbox.com) | Experimental | Library and achievements, plus play time when the service returns it. Connects through Microsoft sign-in or [OpenXBL](https://xbl.io), a third-party service with its own terms. |
@@ -107,7 +109,7 @@ Moth is an independent app. It is not made by, connected to, or endorsed by Valv
 
 ## Getting Moth
 
-When the beta opens, the downloads will be on the [Releases](../../releases) page.
+The beta is out. Download it from [getmoth.app/download](https://getmoth.app/download) or the [Releases](../../releases) page.
 
 | You have | You'll download |
 |---|---|
@@ -125,7 +127,7 @@ Every feature is free. Moth comes with a free theme, Night; ten paid themes brin
 
 - One theme: €3.
 - A pack: €10 for five themes. Pack 1 is Void, Arctic, Sweetheart, Christmas and Coffee; Pack 2 is Paper, Cassette, Polar, CRT and Reef.
-- Membership: €20 a year or €3 a month for all ten and every new theme.
+- Membership: €20 a year for all ten and every new theme.
 
 Themes you buy are yours to keep. Membership renews by itself, with no new key to paste; if you cancel, membership themes lock. A key works on all your paired devices.
 
@@ -163,4 +165,4 @@ Text in the app follows [`COPY_GUIDE.md`](COPY_GUIDE.md). Before contributing, r
 - The name Moth and the logo aren't covered by the code licence; see [`TRADEMARK.md`](TRADEMARK.md).
 - Third-party licences: [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
 - Security problems: report them privately as described in [`SECURITY.md`](SECURITY.md).
-- Contact: mothtracker@gmail.com
+- Questions and help: [Discord](https://discord.gg/VsFQhtpmTs) or mothtracker@gmail.com

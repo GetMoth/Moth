@@ -13,4 +13,4 @@ meta: string,
 /**
  * "#2": the place in Up next.
  */
-up_next_label: string | null, installed_label: string | null, };
+up_next_label: string | null, installed_label: string | null, family_shared: boolean, };

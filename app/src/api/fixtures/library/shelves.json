@@ -45,7 +45,8 @@
           "live": true,
           "meta": "11.7h left · 70%",
           "up_next_label": "#1",
-          "installed_label": "Installed · Steam"
+          "installed_label": "Installed · Steam",
+          "family_shared": false
         },
         {
           "appid": "753640",
@@ -87,7 +88,8 @@
           "live": false,
           "meta": "8.5h left · 53%",
           "up_next_label": "#4",
-          "installed_label": "Installed · Steam"
+          "installed_label": "Installed · Steam",
+          "family_shared": false
         },
         {
           "appid": "1205520",
@@ -121,7 +123,8 @@
           "live": false,
           "meta": "11.8h left · 21%",
           "up_next_label": "#2",
-          "installed_label": "Installed · Steam"
+          "installed_label": "Installed · Steam",
+          "family_shared": false
         },
         {
           "appid": "553420",
@@ -138,7 +141,8 @@
           "live": false,
           "meta": "1.9h left · 86%",
           "up_next_label": null,
-          "installed_label": "Installed · Heroic"
+          "installed_label": "Installed · Heroic",
+          "family_shared": false
         },
         {
           "appid": "292030",
@@ -155,7 +159,8 @@
           "live": false,
           "meta": "105.1h left · 30%",
           "up_next_label": null,
-          "installed_label": null
+          "installed_label": null,
+          "family_shared": false
         },
         {
           "appid": "1086940",
@@ -172,7 +177,8 @@
           "live": false,
           "meta": "49h left · 55%",
           "up_next_label": "#5",
-          "installed_label": null
+          "installed_label": null,
+          "family_shared": false
         },
         {
           "appid": "1809540",
@@ -189,7 +195,8 @@
           "live": false,
           "meta": "17h left · 47%",
           "up_next_label": null,
-          "installed_label": null
+          "installed_label": null,
+          "family_shared": false
         }
       ],
       "see_all": null,
@@ -244,7 +251,8 @@
           "live": true,
           "meta": "11.7h left · 70%",
           "up_next_label": "#1",
-          "installed_label": "Installed · Steam"
+          "installed_label": "Installed · Steam",
+          "family_shared": false
         },
         {
           "appid": "1205520",
@@ -278,7 +286,8 @@
           "live": false,
           "meta": "11.8h left · 21%",
           "up_next_label": "#2",
-          "installed_label": "Installed · Steam"
+          "installed_label": "Installed · Steam",
+          "family_shared": false
         },
         {
           "appid": "632470",
@@ -295,7 +304,8 @@
           "live": false,
           "meta": "Never played · ~24h",
           "up_next_label": "#3",
-          "installed_label": null
+          "installed_label": null,
+          "family_shared": false
         },
         {
           "appid": "753640",
@@ -337,7 +347,8 @@
           "live": false,
           "meta": "8.5h left · 53%",
           "up_next_label": "#4",
-          "installed_label": "Installed · Steam"
+          "installed_label": "Installed · Steam",
+          "family_shared": false
         },
         {
           "appid": "1086940",
@@ -354,7 +365,8 @@
           "live": false,
           "meta": "49h left · 55%",
           "up_next_label": "#5",
-          "installed_label": null
+          "installed_label": null,
+          "family_shared": false
         }
       ],
       "see_all": null,
@@ -409,7 +421,8 @@
           "live": true,
           "meta": "11.7h left · 70%",
           "up_next_label": "#1",
-          "installed_label": "Installed · Steam"
+          "installed_label": "Installed · Steam",
+          "family_shared": false
         },
         {
           "appid": "753640",
@@ -451,7 +464,8 @@
           "live": false,
           "meta": "8.5h left · 53%",
           "up_next_label": "#4",
-          "installed_label": "Installed · Steam"
+          "installed_label": "Installed · Steam",
+          "family_shared": false
         },
         {
           "appid": "2379780",
@@ -485,7 +499,8 @@
           "live": false,
           "meta": "14h played",
           "up_next_label": null,
-          "installed_label": "Installed · Steam"
+          "installed_label": "Installed · Steam",
+          "family_shared": false
         },
         {
           "appid": "local:zenless-zone-zero",
@@ -519,7 +534,8 @@
           "live": false,
           "meta": "Phone + PC · 120h",
           "up_next_label": null,
-          "installed_label": "Installed · Added by hand"
+          "installed_label": "Installed · Added by hand",
+          "family_shared": false
         },
         {
           "appid": "1205520",
@@ -553,7 +569,8 @@
           "live": false,
           "meta": "11.8h left · 21%",
           "up_next_label": "#2",
-          "installed_label": "Installed · Steam"
+          "installed_label": "Installed · Steam",
+          "family_shared": false
         },
         {
           "appid": "413150",
@@ -570,7 +587,8 @@
           "live": false,
           "meta": "160.7h played",
           "up_next_label": null,
-          "installed_label": "Installed · Steam"
+          "installed_label": "Installed · Steam",
+          "family_shared": false
         },
         {
           "appid": "553420",
@@ -587,7 +605,8 @@
           "live": false,
           "meta": "1.9h left · 86%",
           "up_next_label": null,
-          "installed_label": "Installed · Heroic"
+          "installed_label": "Installed · Heroic",
+          "family_shared": false
         },
         {
           "appid": "1145360",
@@ -604,7 +623,8 @@
           "live": false,
           "meta": "Finished in 31.9h",
           "up_next_label": null,
-          "installed_label": "Installed · GOG"
+          "installed_label": "Installed · GOG",
+          "family_shared": false
         }
       ],
       "see_all": null,
@@ -634,7 +654,8 @@
           "live": false,
           "meta": "Finished in 31.9h",
           "up_next_label": null,
-          "installed_label": "Installed · GOG"
+          "installed_label": "Installed · GOG",
+          "family_shared": false
         },
         {
           "appid": "646570",
@@ -668,7 +689,8 @@
           "live": false,
           "meta": "210h played",
           "up_next_label": null,
-          "installed_label": null
+          "installed_label": null,
+          "family_shared": false
         }
       ],
       "see_all": null,
@@ -723,7 +745,8 @@
           "live": true,
           "meta": "11.7h left · 70%",
           "up_next_label": "#1",
-          "installed_label": "Installed · Steam"
+          "installed_label": "Installed · Steam",
+          "family_shared": false
         }
       ],
       "see_all": null,
@@ -778,7 +801,8 @@
           "live": true,
           "meta": "11.7h left · 70%",
           "up_next_label": "#1",
-          "installed_label": "Installed · Steam"
+          "installed_label": "Installed · Steam",
+          "family_shared": false
         },
         {
           "appid": "2379780",
@@ -812,7 +836,8 @@
           "live": false,
           "meta": "14h played",
           "up_next_label": null,
-          "installed_label": "Installed · Steam"
+          "installed_label": "Installed · Steam",
+          "family_shared": false
         },
         {
           "appid": "local:zenless-zone-zero",
@@ -846,7 +871,8 @@
           "live": false,
           "meta": "Phone + PC · 120h",
           "up_next_label": null,
-          "installed_label": "Installed · Added by hand"
+          "installed_label": "Installed · Added by hand",
+          "family_shared": false
         },
         {
           "appid": "753640",
@@ -888,7 +914,8 @@
           "live": false,
           "meta": "8.5h left · 53%",
           "up_next_label": "#4",
-          "installed_label": "Installed · Steam"
+          "installed_label": "Installed · Steam",
+          "family_shared": false
         },
         {
           "appid": "1205520",
@@ -922,7 +949,8 @@
           "live": false,
           "meta": "11.8h left · 21%",
           "up_next_label": "#2",
-          "installed_label": "Installed · Steam"
+          "installed_label": "Installed · Steam",
+          "family_shared": false
         },
         {
           "appid": "646570",
@@ -956,7 +984,8 @@
           "live": false,
           "meta": "210h played",
           "up_next_label": null,
-          "installed_label": null
+          "installed_label": null,
+          "family_shared": false
         },
         {
           "appid": "413150",
@@ -973,7 +1002,8 @@
           "live": false,
           "meta": "160.7h played",
           "up_next_label": null,
-          "installed_label": "Installed · Steam"
+          "installed_label": "Installed · Steam",
+          "family_shared": false
         },
         {
           "appid": "292030",
@@ -990,7 +1020,8 @@
           "live": false,
           "meta": "105.1h left · 30%",
           "up_next_label": null,
-          "installed_label": null
+          "installed_label": null,
+          "family_shared": false
         },
         {
           "appid": "553420",
@@ -1007,7 +1038,8 @@
           "live": false,
           "meta": "1.9h left · 86%",
           "up_next_label": null,
-          "installed_label": "Installed · Heroic"
+          "installed_label": "Installed · Heroic",
+          "family_shared": false
         },
         {
           "appid": "548430",
@@ -1024,7 +1056,8 @@
           "live": false,
           "meta": "142.5h played",
           "up_next_label": null,
-          "installed_label": null
+          "installed_label": null,
+          "family_shared": false
         },
         {
           "appid": "1086940",
@@ -1041,7 +1074,8 @@
           "live": false,
           "meta": "49h left · 55%",
           "up_next_label": "#5",
-          "installed_label": null
+          "installed_label": null,
+          "family_shared": false
         },
         {
           "appid": "1809540",
@@ -1058,7 +1092,8 @@
           "live": false,
           "meta": "17h left · 47%",
           "up_next_label": null,
-          "installed_label": null
+          "installed_label": null,
+          "family_shared": false
         }
       ],
       "see_all": "See all 22",
@@ -1088,7 +1123,8 @@
           "live": false,
           "meta": "Never played · ~24h",
           "up_next_label": "#3",
-          "installed_label": null
+          "installed_label": null,
+          "family_shared": false
         },
         {
           "appid": "1091500",
@@ -1105,7 +1141,8 @@
           "live": false,
           "meta": "Never played · ~51h",
           "up_next_label": null,
-          "installed_label": null
+          "installed_label": null,
+          "family_shared": false
         },
         {
           "appid": "1245620",
@@ -1122,7 +1159,8 @@
           "live": false,
           "meta": "Never played · ~60h",
           "up_next_label": null,
-          "installed_label": null
+          "installed_label": null,
+          "family_shared": false
         },
         {
           "appid": "1627720",
@@ -1139,7 +1177,8 @@
           "live": false,
           "meta": "Never played · ~35h",
           "up_next_label": null,
-          "installed_label": null
+          "installed_label": null,
+          "family_shared": false
         },
         {
           "appid": "1244090",
@@ -1156,7 +1195,8 @@
           "live": false,
           "meta": "Never played · ~30h",
           "up_next_label": null,
-          "installed_label": null
+          "installed_label": null,
+          "family_shared": false
         },
         {
           "appid": "814380",
@@ -1173,7 +1213,8 @@
           "live": false,
           "meta": "Never played · ~32h",
           "up_next_label": null,
-          "installed_label": null
+          "installed_label": null,
+          "family_shared": false
         }
       ],
       "see_all": null,

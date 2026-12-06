@@ -26,7 +26,7 @@ fn main() -> Result<()> {
     let gate = control.gate(&moth_lib::wiping::Wiping::default());
     let net = SteamNet::default();
     let connectors = moth_lib::key_http::ConnectorNet::default();
-    let env = SyncEnv { repo_root: &repo_root, data_dir: &data_dir, net: &net, connectors: &connectors, gate: &gate, keyless_steam: moth_core::steam_openid::STEAM_PROFILE_SHIPPED };
+    let env = SyncEnv { read_this_pc: false, repo_root: &repo_root, data_dir: &data_dir, net: &net, connectors: &connectors, gate: &gate, keyless_steam: moth_core::steam_openid::STEAM_PROFILE_SHIPPED };
     let summary = run(&env, Some(moth_core::stores::Store::Steam), &|p| println!("  {}", p.text)).map_err(anyhow::Error::msg)?;
     println!("{}\nnotes: {:?}\nfailures: {:?}\ncounts: {:?}", summary.toast, summary.notes, summary.failures, summary.counts);
 
