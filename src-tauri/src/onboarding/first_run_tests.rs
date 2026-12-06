@@ -258,7 +258,7 @@ fn step_and_evenings_inputs_are_validated_before_anything_is_written() {
     let t = Tree::new();
     let mut conn = t.conn();
     let draft = FirstRunDraft::default();
-    for (step, hours, week) in [(9, None, None), (4, Some(1), None), (4, Some(81), None), (4, Some(8), Some("friday")), (4, None, Some("friday"))] {
+    for (step, hours, week) in [(10, None, None), (4, Some(1), None), (4, Some(81), None), (4, Some(8), Some("friday")), (4, None, Some("friday"))] {
         assert!(set_step(&mut conn, &draft, &t.data(), step, hours, week).is_err(), "{step} {hours:?} {week:?}");
     }
     assert!(first_run_state::load(&conn, &user(&conn)).unwrap().is_none());
