@@ -21,7 +21,7 @@ installed_label: string | null,
 /**
  * Played on this phone or another one of your phones: the tile's phone glyph.
  */
-phone_play: boolean, not_game: boolean, 
+phone_play: boolean, family_shared: boolean, not_game: boolean, 
 /**
  * Why the tile is out of the grid: set for a not-game and for a hidden game; `Show again` undoes either.
  */

@@ -26,6 +26,25 @@ pub fn load_owned_games(conn: &Connection, store_account: &str) -> Result<HashMa
     Ok(out)
 }
 
+/// The appids of one account's rows that came only from Steam's files on this PC (family-shared games).
+pub fn load_family_shared(conn: &Connection, store_account: &str) -> Result<std::collections::HashSet<String>> {
+    let mut stmt = conn.prepare("SELECT appid FROM owned_games WHERE store_account = ?1 AND family_shared = 1")?;
+    let out = stmt.query_map([store_account], |r| r.get::<_, String>(0))?.collect::<rusqlite::Result<_>>()?;
+    Ok(out)
+}
+
+/// Marks exactly `ids` as family-shared for one account and clears the mark on every other row.
+pub fn set_family_shared(conn: &Connection, store_account: &str, ids: &std::collections::HashSet<String>) -> Result<()> {
+    crate::db::write(conn, |tx| {
+        tx.execute("UPDATE owned_games SET family_shared = 0 WHERE store_account = ?1 AND family_shared <> 0", [store_account])?;
+        let mut mark = tx.prepare_cached("UPDATE owned_games SET family_shared = 1 WHERE store_account = ?1 AND appid = ?2")?;
+        for id in ids {
+            mark.execute(params![store_account, id])?;
+        }
+        Ok(())
+    })
+}
+
 pub fn replace_owned_games(conn: &Connection, store_account: &str, games: &HashMap<String, OwnedGame>) -> Result<()> {
     crate::db::write(conn, |tx| {
         let before = owned_appids(tx, store_account)?;

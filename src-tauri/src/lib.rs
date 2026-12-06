@@ -81,6 +81,8 @@ pub mod itad_key;
 pub mod imported_hours;
 pub mod installed_run;
 pub mod installed_scan;
+pub mod heroic_library;
+pub mod steam_local_read;
 pub mod installed_store;
 pub mod idle;
 pub mod live;
@@ -126,6 +128,7 @@ pub mod library_identity;
 pub use moth_core::library_ops;
 pub mod notify_permission;
 pub mod first_run_state;
+pub mod first_run_steam;
 pub mod onboarding;
 pub mod paths;
 pub mod pending_matches;
@@ -378,6 +381,7 @@ fn manage_state(app: &tauri::App) -> bool {
   app.manage(undo::UndoStore::default());
   app.manage(cover_files::CoverSearches::default());
   app.manage(onboarding::FirstRunDraft::default());
+  app.manage(first_run_steam::FirstRunSteam::default());
   app.manage(installed_run::InstalledScanner::default());
   if platform::DESKTOP_LOOPS {
     installed_run::start_schedule(app.handle());
@@ -443,8 +447,20 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     // unless the login entry started Moth with --hidden into the tray (Phase 12g).
     desktop::show_main(app.handle(), has_tray);
     reconcile_login_entry(app.handle());
+    sharpen_profile_picture(app.handle());
   }
   Ok(())
+}
+
+fn sharpen_profile_picture(app: &tauri::AppHandle) {
+  let handle = app.clone();
+  drop(app.state::<writer::Writer>().submit("profile_picture", move || {
+    let conn = handle.state::<commands::AppState>().open()?;
+    if let Err(e) = db::write(&conn, avatar::sharpen_synced_copy) {
+      log::warn!("profile picture: could not send the sharper copy: {e:#}");
+    }
+    Ok(())
+  }));
 }
 
 /// On the writer, after anything already queued and before a later change of the switch.
@@ -734,6 +750,12 @@ fn invoke_handler() -> impl Fn(tauri::ipc::Invoke<tauri::Wry>) -> bool + Send + 
     onboarding::get_first_run_evenings,
     onboarding::finish_first_run,
     onboarding::skip_first_run,
+    first_run_steam::first_run_steam_library,
+    first_run_steam::first_run_steam_rescan,
+    first_run_steam::first_run_steam_pick,
+    first_run_steam::first_run_steam_choose_folder,
+    first_run_steam::first_run_steam_accept,
+    first_run_steam::first_run_steam_skip,
     notify_permission::get_permission_view,
     notify_permission::answer_notification_permission,
     times_up::set_tonight_budget,

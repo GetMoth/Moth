@@ -186,6 +186,23 @@ pub fn record(conn: &rusqlite::Connection, data_dir: &Path) -> anyhow::Result<()
     Ok(())
 }
 
+pub fn sharpen_synced_copy(conn: &rusqlite::Connection) -> anyhow::Result<()> {
+    let Some(dir) = conn.path().filter(|p| !p.is_empty()).and_then(|p| Path::new(p).parent()) else { return Ok(()) };
+    let Some(png) = current(dir) else { return Ok(()) };
+    let uuid = crate::repo::current_user(conn)?;
+    let stored: Option<String> = rusqlite::OptionalExtension::optional(conn.query_row("SELECT data FROM profile_avatar WHERE uuid = ?1", [&uuid], |r| r.get(0)))?;
+    let Some(stored) = stored.filter(|s| !s.is_empty()) else { return Ok(()) };
+    let width = |bytes: &[u8]| image::load_from_memory_with_format(bytes, ImageFormat::Png).ok().map(|i| i.width());
+    let (Some(held), Some(file)) = (synced_bytes(&stored).and_then(|b| width(&b)), width(&png)) else { return Ok(()) };
+    if file <= held {
+        return Ok(());
+    }
+    match synced_copy(&png) {
+        Some(copy) if copy != stored => record(conn, dir),
+        _ => Ok(()),
+    }
+}
+
 /// A picture already on this device when the profile started to sync becomes its synced copy.
 pub(crate) fn seed_from_file(conn: &rusqlite::Connection, uuid: &str, data_dir: &Path) -> anyhow::Result<()> {
     if let Some(data) = current(data_dir).and_then(|png| synced_copy(&png)) {

@@ -411,6 +411,7 @@ fn library_game(w: &WorldData, queue: &[usize], g: &Game, group: usize) -> Libra
     let p = g.primary();
     let (release_date, release_text) = release_of(w, &p.appid);
     LibraryGame {
+        family_shared: g.members.iter().all(|c| c.family_shared),
         appid: p.appid.clone(),
         name: p.name.clone(),
         status_set: Some(g.status),
@@ -592,6 +593,7 @@ fn card_game(w: &WorldData, g: &Game, group: usize) -> CardGame {
         _ => None,
     };
     CardGame {
+        family_shared: g.members.iter().all(|c| c.family_shared),
         appid: p.appid.clone(),
         name: p.name.clone(),
         status: Some(g.status),

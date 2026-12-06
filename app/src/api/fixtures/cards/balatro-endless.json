@@ -33,7 +33,9 @@
     "status_icon": "infinity",
     "live": false,
     "meta": "LocalThunk · 2024",
-    "copies": null
+    "copies": null,
+    "shared_tag": null,
+    "shared_line": null
   },
   "actions": {
     "play": {

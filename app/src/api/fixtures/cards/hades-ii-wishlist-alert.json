@@ -41,7 +41,9 @@
     "status_icon": "bookmark-simple",
     "live": false,
     "meta": "Supergiant Games · 2026",
-    "copies": null
+    "copies": null,
+    "shared_tag": null,
+    "shared_line": null
   },
   "actions": {
     "play": null,

@@ -32,6 +32,8 @@ pub struct SyncEnv<'a> {
     /// A Steam linked without a key is read from its public profile: `moth_core::steam_openid::STEAM_PROFILE_SHIPPED`
     /// in the app; with it off such a Steam is not read at all (it needs a key).
     pub keyless_steam: bool,
+    /// Steam's and Heroic's own files on this PC are read; tests turn it off so they never see the machine they run on.
+    pub read_this_pc: bool,
 }
 
 struct Config {
@@ -148,8 +150,8 @@ fn scoped(owned: &HashMap<String, OwnedGame>, scope: Option<Store>) -> HashMap<S
     owned.iter().filter(|(a, _)| scope.is_none_or(|s| Store::of(a) == s)).map(|(a, g)| (a.clone(), g.clone())).collect()
 }
 
-fn library_env<'e>(env: &'e SyncEnv<'e>, steam: Option<&'e (String, String)>, public: Option<&'e str>) -> LibraryEnv<'e> {
-    LibraryEnv { repo_root: env.repo_root, data_dir: env.data_dir, net: env.net, connectors: env.connectors, steam: steam.map(|(k, i)| (k.as_str(), i.as_str())), steam_public: public, gate: env.gate }
+fn library_env<'e>(env: &'e SyncEnv<'e>, steam: Option<&'e (String, String)>, public: Option<&'e str>, local: &'e [moth_core::installed::steam_local::LocalGame], heroic: &'e crate::heroic_library::HeroicLibrary) -> LibraryEnv<'e> {
+    LibraryEnv { repo_root: env.repo_root, data_dir: env.data_dir, net: env.net, connectors: env.connectors, steam: steam.map(|(k, i)| (k.as_str(), i.as_str())), steam_public: public, steam_local: local, heroic, gate: env.gate }
 }
 
 impl Run<'_> {
@@ -172,6 +174,25 @@ impl Run<'_> {
         self.stop.is_some()
     }
 
+    /// What Heroic's caches hold, read only when GOG or Epic is in scope and has no sign-in.
+    fn heroic(&self) -> crate::heroic_library::HeroicLibrary {
+        let wanted = self.env.read_this_pc && [Store::Gog, Store::Epic].into_iter().any(|s| in_scope(self.scope, s));
+        let prefs = crate::launcher_places::load(&self.conn).unwrap_or_default();
+        if !wanted {
+            return Default::default();
+        }
+        crate::heroic_library::read(&crate::installed_scan::Env::from_process(None, vec![]).paths, &prefs)
+    }
+
+    /// The games Steam's own files on this PC hold for the linked account; nothing when Steam is not in scope, is switched off, is not linked or is not here.
+    fn local_steam(&self) -> Vec<moth_core::installed::steam_local::LocalGame> {
+        let Some(id) = self.config.steam_id.as_deref().filter(|_| self.env.read_this_pc && self.config.linked && in_scope(self.scope, Store::Steam) && !self.steam_off) else { return vec![] };
+        match crate::steam_local_read::read_with_folder(&crate::installed_scan::Env::from_process(None, vec![]), Some(id), crate::first_run_steam::remembered_folder(self.env.data_dir).as_deref()) {
+            crate::steam_local_read::LocalRead::Found { chosen, games, .. } if chosen.steam_id == id => games,
+            _ => vec![],
+        }
+    }
+
     /// Steam, GOG and Epic: one bucket under the SteamID.
     fn steam_bucket_library(&mut self, account: &str) -> Result<(), String> {
         if let Some(why) = self.config.session_failure.clone().filter(|_| in_scope(self.scope, Store::Steam) && !self.steam_off) {
@@ -184,7 +205,9 @@ impl Run<'_> {
         }
         let steam = self.steam_pair().map(|(k, i)| (k.to_string(), i.to_string()));
         let public = if steam.is_none() { self.config.public_id.as_deref() } else { None };
-        let env = library_env(self.env, steam.as_ref(), public);
+        let local = self.local_steam();
+        let heroic = self.heroic();
+        let env = library_env(self.env, steam.as_ref(), public, &local, &heroic);
         let update = update_library(&mut self.conn, &env, account, self.scope, self.config.steam_id.clone().filter(|_| self.config.linked)).map_err(|e| e.to_string())?;
         self.tell_counts(&update);
         self.update.absorb(update);
@@ -203,7 +226,8 @@ impl Run<'_> {
             if self.halted() {
                 break;
             }
-            let env = library_env(self.env, None, None);
+            let no_heroic = crate::heroic_library::HeroicLibrary::default();
+            let env = library_env(self.env, None, None, &[], &no_heroic);
             let update = update_key_store(&mut self.conn, &env, store).map_err(|e| e.to_string())?;
             self.tell_counts(&update);
             self.update.absorb(update);
@@ -691,7 +715,7 @@ async fn start(app: tauri::AppHandle, state: &AppState, control: &SyncControl, w
         let _guard = guard;
         let _work = work;
         let (net, connectors) = (SteamNet::default(), ConnectorNet::default());
-        let env = SyncEnv { repo_root: &repo_root, data_dir: &data_dir, net: &net, connectors: &connectors, gate: &gate, keyless_steam: moth_core::steam_openid::STEAM_PROFILE_SHIPPED };
+        let env = SyncEnv { repo_root: &repo_root, data_dir: &data_dir, net: &net, connectors: &connectors, gate: &gate, keyless_steam: moth_core::steam_openid::STEAM_PROFILE_SHIPPED, read_this_pc: true };
         let lines = std::sync::Mutex::new(moth_core::sync::ImportLines::default());
         run(&env, scope, &|p| {
             let p = match lines.lock() {

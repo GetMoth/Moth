@@ -20,6 +20,7 @@ CREATE TABLE owned_games (
     name                 TEXT NOT NULL,
     playtime_minutes     INTEGER NOT NULL DEFAULT 0,
     installed            INTEGER,
+    family_shared        INTEGER NOT NULL DEFAULT 0,
     PRIMARY KEY (store_account, appid)
 );
 

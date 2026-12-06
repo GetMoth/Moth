@@ -68,7 +68,7 @@ fn sync_keyless(w: &World, base: &str, gate: &Gate, scope: Option<Store>, on: &d
 fn sync_with(w: &World, base: &str, gate: &Gate, scope: Option<Store>, on: &dyn Fn(SyncProgress), keyless_steam: bool) -> Result<SyncSummary, String> {
     let net = net(base);
     let connectors = crate::key_http::ConnectorNet { itch: base.into(), xbox: base.into(), timeout: Duration::from_secs(5) };
-    run(&SyncEnv { repo_root: &w.repo, data_dir: &w.data, net: &net, connectors: &connectors, gate, keyless_steam }, scope, on)
+    run(&SyncEnv { repo_root: &w.repo, data_dir: &w.data, net: &net, connectors: &connectors, gate, keyless_steam, read_this_pc: false }, scope, on)
 }
 
 pub(super) fn owned(w: &World) -> Vec<String> {

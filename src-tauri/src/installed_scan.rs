@@ -231,7 +231,7 @@ fn steam_library(lib: &Path) -> Option<Vec<Found>> {
     complete.then_some(found)
 }
 
-fn steam_roots(env: &Env, loc: &Locations) -> Vec<PathBuf> {
+pub(crate) fn steam_roots(env: &Env, loc: &Locations) -> Vec<PathBuf> {
     let from_registry = env.registry.query(r"HKCU\Software\Valve\Steam", &["/v", "SteamPath"]).and_then(|t| registry::single_value(&t, "SteamPath"));
     unique_dirs(loc.steam_roots.iter().cloned().chain(from_registry))
 }

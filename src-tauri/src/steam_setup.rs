@@ -97,6 +97,18 @@ pub fn connect_public(data_dir: &Path, conn: &rusqlite::Connection, steam_id: &s
     Ok(())
 }
 
+/// Links the account Steam's own files on this PC name, with no key and no sign-in: the library comes from those files.
+pub fn connect_local(data_dir: &Path, conn: &rusqlite::Connection, steam_id: &str) -> Result<()> {
+    if !moth_core::steam_public::is_steam_id(steam_id) {
+        anyhow::bail!("not a SteamID");
+    }
+    let _linking = crate::disconnect::guard();
+    let previous = crate::repo::linked_steam_id(conn)?;
+    link_account(conn, steam_id)?;
+    move_cloud_games(data_dir, conn, previous.as_deref(), steam_id);
+    Ok(())
+}
+
 pub fn key_path(data_dir: &Path) -> std::path::PathBuf {
     data_dir.join(KEY_FIELD)
 }

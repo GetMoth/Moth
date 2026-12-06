@@ -32,6 +32,7 @@ fn input() -> CardInput {
         week_start: WeekStart::Monday,
         today: today(),
         game: CardGame {
+            family_shared: false,
             appid: "1".into(),
             name: "Hollow Knight: Silksong".into(),
             status: Some(Status::Playing),

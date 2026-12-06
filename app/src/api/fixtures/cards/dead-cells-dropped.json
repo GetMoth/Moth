@@ -16,7 +16,9 @@
     "status_icon": "x-circle",
     "live": false,
     "meta": "Motion Twin · 2018",
-    "copies": null
+    "copies": null,
+    "shared_tag": null,
+    "shared_line": null
   },
   "actions": {
     "play": {

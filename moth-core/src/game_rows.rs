@@ -37,6 +37,7 @@ pub struct GameCard {
     pub installed_source: Option<String>,
     /// The install folder's own name (never the whole path), when the scan recorded a path.
     pub installed_folder: Option<String>,
+    pub family_shared: bool,
     pub ownership: String,
     pub hidden: bool,
     pub dropped: bool,
@@ -97,6 +98,8 @@ pub struct OwnedEntry {
     pub playtime_minutes: i64,
     pub installed_source: Option<String>,
     pub installed_folder: Option<String>,
+    /// Not in the key's owned list: shared with the person by family.
+    pub family_shared: bool,
     /// Pre-Moth hours from an import; `crate::data_io::played_hours` says when they count.
     pub imported_hours: f64,
 }
@@ -282,6 +285,7 @@ impl<Tz: chrono::TimeZone + Copy> CardShaper<'_, Tz> {
             installed: owned.installed_source.is_some(),
             installed_source: owned.installed_source,
             installed_folder: owned.installed_folder,
+            family_shared: owned.family_shared,
             ownership: if self.wishlist.contains(appid.as_str()) { "wishlist".into() } else { "owned".into() },
             hidden: self.hidden.contains(appid.as_str()),
             dropped: prefs.dropped.contains_key(&appid),
@@ -321,7 +325,7 @@ mod tests {
     use crate::estimate::TimeSource;
 
     fn input(times: &[(&str, Option<f64>, TimeSource)]) -> CardsInput {
-        let owned = times.iter().map(|(a, _, _)| (a.to_string(), OwnedEntry { name: format!("Game {a}"), playtime_minutes: 120, installed_source: None, installed_folder: None, imported_hours: 0.0 })).collect();
+        let owned = times.iter().map(|(a, _, _)| (a.to_string(), OwnedEntry { name: format!("Game {a}"), playtime_minutes: 120, installed_source: None, installed_folder: None, family_shared: false, imported_hours: 0.0 })).collect();
         let hltb = times.iter().map(|(a, main, source)| (a.to_string(), HltbEstimate { main: *main, extra: main.map(|m| m * 1.5), full: main.map(|m| m * 2.0), needs_review: false, source: *source })).collect();
         CardsInput { owned, kinds: HashMap::new(), hltb, achievements: HashMap::new(), genres: HashMap::new(), release_dates: HashMap::new(), session_hours: HashMap::new(), phone_hours: HashMap::new(), session_counts: HashMap::new(), sessions: vec![], lang: crate::i18n::Lang::English }
     }

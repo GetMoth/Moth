@@ -21,6 +21,7 @@ pub struct LibraryShelfCover {
     /// "#2": the place in Up next.
     pub up_next_label: Option<String>,
     pub installed_label: Option<String>,
+    pub family_shared: bool,
 }
 
 /// What the Library filters to for "See all" on a shelf: exactly one field is set.
@@ -67,6 +68,7 @@ fn cover(t: &LibraryTile) -> LibraryShelfCover {
         meta: t.meta.clone(),
         up_next_label: t.up_next_label.clone(),
         installed_label: t.installed_label.clone(),
+        family_shared: t.family_shared,
     }
 }
 

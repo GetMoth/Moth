@@ -13,6 +13,7 @@ pub mod locations;
 pub mod matcher;
 pub mod programs;
 pub mod registry;
+pub mod steam_local;
 pub mod vdf;
 pub mod xbox;
 

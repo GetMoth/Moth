@@ -33,7 +33,9 @@
     "status_icon": "play-circle",
     "live": false,
     "meta": "Obsidian Entertainment · 2022",
-    "copies": null
+    "copies": null,
+    "shared_tag": null,
+    "shared_line": null
   },
   "actions": {
     "play": {

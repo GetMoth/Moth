@@ -2579,6 +2579,47 @@ accounts planted, and after disconnecting.
 - `pending_matches::free_sibling` never panics: when every numbered name is taken it falls back to a name with the process id.
 - Left as they were: `settings_view::stores::row` (5 parameters, each a distinct catalog field, reads clearly) and the per-step `data_io` fns taking `conn` plus a `Run`.
 
+## Steam library from the PC (`moth-core/src/installed/steam_local.rs`, `src/steam_local_read.rs`, `library_update.rs`, 2026-12-05)
+
+A person with Steam on this PC gets their library with hours and no key: Moth reads Steam's own files.
+Only four are opened: `config/loginusers.vdf` (accounts, most recent first by `Timestamp`; the login name
+is never taken), `userdata/<account>/config/localconfig.vdf` (`apps` block: `Playtime` minutes = the
+account total, matching the key's list to the minute on 59 of 61 games measured), `appcache/appinfo.vdf`
+(names and types; formats 28 and 29, anything else gives up and the key path is used) and the folder names
+in `appcache/librarycache`. `config.vdf`, `ssfn*` and `licensecache` are never opened. The reader is pure
+in `moth-core` (bytes in, plain data out, fuzzed with truncated input); `steam_local_read.rs` is the thin
+file layer and reuses `installed_scan`'s Steam roots (including the Windows registry path).
+
+The cache lists owned and family-shared games alike and nothing local tells them apart. So:
+- **No key:** every game found is playable and untagged (`local_steam_library`).
+- **With a key:** the key's list is the owned set. A local game it does not list is added and marked
+  `owned_games.family_shared = 1` (schema step 26), and the card shows it as Shared. A device without
+  Steam keeps the rows already marked, so a sync there does not drop them (`family_shared`).
+- Hours of a game the key lists stay the key's; shared games use the local `Playtime`.
+
+Not measured, so not claimed: Flatpak and Deck paths, Windows paths on a real machine, how fresh
+`localconfig` is while Steam is closed.
+
+**First-run step (`first_run_steam.rs`).** `first_run_steam_library` / `_rescan` return one `SteamLibraryRead`
+(state found, several accounts, no account, installed only, nothing; at most three accounts with name and
+days since sign-in, never totals per account because the PC may be shared; game count, total minutes, installed
+count, nine cover ids and the key status). `_pick` keeps the chosen account in memory until first run ends,
+`_choose_folder` takes a Steam folder only if it holds Steam's files and remembers it in `data_dir/steam_folder`
+(sync reads it too, `remembered_folder`), `_accept` links the account with `steam_setup::connect_local` (no
+key, no marker, same cloud-game move as a key connect) and `_skip` forgets the pick. The account's login name
+is never read and no file is written in Steam's folders.
+
+## Heroic as a fallback library (`moth-core/src/installed/heroic.rs`, `src/heroic_library.rs`, 2026-12-06)
+
+Heroic keeps full GOG and Epic libraries of its signed-in accounts as JSON caches. While Moth has no
+sign-in for that store, `library_update` takes the list from there (`heroic_fallback`): `store_cache/gog_library.json`
+(`games`) and `legendary_library.json` (`library`) for rows, `store/timestamp.json` `totalPlayed` for minutes
+(larger wins across Heroic places, first name wins). Once the store is connected the sign-in's list takes over.
+A bad or empty Heroic file never wipes saved rows (`believe_answer`). Token files are never opened:
+`gog_store/auth.json`, `legendaryConfig/legendary/user.json`, `entitlements.json`, Heroic's `config.json`,
+`Cookies` and `Local Storage`. Tests turn the read off with `SyncEnv.read_this_pc = false` so a developer's
+real Heroic cache never reaches an assertion.
+
 ## Installed games (Phase 12c part 1, `moth-core/src/installed/`, `src/installed_{scan,store,run}.rs`, `src/manual_game.rs`)
 
 Moth finds the games that are installed on this computer from each launcher's own install records and
