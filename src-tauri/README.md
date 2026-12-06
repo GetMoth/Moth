@@ -2618,6 +2618,55 @@ count, nine cover ids and the key status). `_pick` keeps the chosen account in m
 key, no marker, same cloud-game move as a key connect) and `_skip` forgets the pick. The account's login name
 is never read and no file is written in Steam's folders.
 
+## First run: the Steam library step (desktop, `SteamLibrary.tsx`, `first_run/steam_library.rs`, 2026-12-06)
+
+Approved design: `steamlib-mock/DESIGN.md` (Nenad's decisions of 2026-12-06). The step is `Step::SteamLibrary`, stored
+ordinal 9 and third in the flow (`hello → profile → steam_library → stores → …`), so the desktop dots read "Step 3 of 8".
+
+- **Desktop only.** Steam's files are never on a phone, and a phone's Steam library comes from the paired PC. So
+  `first_run::steps(case, desktop)` and `shared_copy(lang, desktop)` take a `desktop` flag: `onboarding.rs` passes
+  `!cfg!(target_os = "android")` (`FirstRunInput.desktop`). On Android the step is not in `steps`, there are seven dots
+  and no `SteamLibrary` dot row. `Step::dot(desktop)` moves Stores and everything after it one dot right on a desktop.
+  The browser fixture stands in for the phone below 720px: it drops the step from `steps` and serves `shared_phone`.
+- **Why its own step and not a Stores tile.** The read finishes before the screen opens, so the first thing after
+  Profile is the person's own games and hours (highlight colour, the key numbers). Choosing between accounts, saying
+  why nothing was found and offering a key each need a full screen with a way forward, and a tile among nine has no
+  room for them. Stores keeps its job: once accepted, its Steam tile is already connected.
+- **Scenes** follow `SteamLibraryRead.state`: found, several accounts, no account, installed only, nothing. Every
+  scene has a forward button that needs nothing typed (Continue, Skip for now, None of these are mine, Continue
+  without Steam), so first run still completes with every step skipped. Continue on *found* and Use this account
+  call `first_run_steam_accept`; every other forward button calls `first_run_steam_skip`. Installed only has no
+  account to link (`chosen` is none), so its Continue goes on without adding anything; the installed scan brings
+  those games in as it does today.
+- **Several accounts** show the display name and the last sign-in only, never games or hours, because the PC may be
+  shared (decision 2). A choice calls `first_run_steam_pick`, which turns the read into *found* for that account; the
+  page keeps the account list on screen until Use this account, so the side covers follow the choice.
+- **Nothing** has its own screen (decision 3) with Choose the Steam folder. A refused folder shows
+  "That folder doesn't hold a Steam library." from the copy, not the command's English error.
+- **No account** offers Open Steam (`open_steam_client`, which hands `steam://open/main` to the system; `open_link`
+  takes web links only) and Look again; the window regaining focus reads Steam's files again, as the private-details
+  retry on Stores does.
+- **Key box** (decision 5): optional, under the main action. With an account (`chosen`) the key is typed in place and
+  tested as it lands (paste, or 32 characters typed) with `set_steam_credentials(key, chosen)`, so the SteamID is never
+  typed. Without one (no account, nothing, installed only) Add a key opens the existing Steam key dialog. A refused key
+  keeps the field open with the reason. `key.state` *added* shows how many games are the person's and how many are
+  shared. The *private* scene (key saved, game details private) is built and tested but `SteamKeyState` has no
+  `private` yet; it lights up when Rust sends it, reusing the Stores screen's privacy-settings link and Try again.
+- **Words.** The fixed words are `FirstRunCopy.steam_library` (`first_run::steam_library_copy`). Counts that come with
+  the read (games, hours, installed games, days since a sign-in, owned and shared games) are worded on the page with
+  `tp`, the UI twin of `tr_plural`, because `SteamLibraryRead` carries numbers and no words. Hours are the read's
+  minutes over 60, rounded. The several-accounts line is count-free ("More than one Steam account…") so it needs no
+  number word.
+- **Fixture.** `?firstrun=usual&firstrunstep=9&steamlib=found|several|no_account|nothing|installed_only|keyed|private|key_refused`
+  (`fixtures/steam_library/*.json`, hand-written data); `&steamfolder=ok` makes Choose the Steam folder find one.
+
+**Shared tag.** A game whose `family_shared` is set (only with a key whose owned list leaves it out, see above) gets a
+"Shared" text pill with the tooltip "Shared with you by family on Steam" (`SharedTag.tsx`). It uses no colour of its
+own: the queue pill's shape with a 10% text tint. Desktop puts it in the tile's flag row; the phone grid hides that
+row, so the phone shows it as a chip on the cover's top-start corner (the phone glyph sits top-end); the TV shelves
+draw the same chip. The game card shows Rust's `shared_tag` and `shared_line` under the copies line. Dev fixture:
+`?shared=1` (four Steam games shared) and `&cardScene=balatro-shared`.
+
 ## Heroic as a fallback library (`moth-core/src/installed/heroic.rs`, `src/heroic_library.rs`, 2026-12-06)
 
 Heroic keeps full GOG and Epic libraries of its signed-in accounts as JSON caches. While Moth has no
@@ -3788,7 +3837,7 @@ The step list depends on the case, so a reload while the import runs can take th
 (Starts tonight when games arrive, Lighting when the import ends empty). The page then moves to the
 first step at or after its place in the flow, else the last one (`resumeStep`), and Back/Continue find their
 neighbour by flow place (`Step::rank`, `FLOW` in `steps.ts`), not by position in the list or by stored ordinal:
-Profile's ordinal is 8 but it comes second. A step whose part of the view is missing shows a
+Profile's ordinal is 8 but it comes second, and the desktop Steam library step's is 9 but it comes third. A step whose part of the view is missing shows a
 "Loading…" card with Continue (Finish on the last step) instead of a blank dialog. A finish whose
 first pick failed to start puts the reason (`play_error`, or the `PlayResult`'s `problem`) after the
 landing toast, which keeps its Undo.
@@ -3838,7 +3887,7 @@ never reach `dist`.
 - **Stores and Sources steps** (v22 D1, `first_run/sources.rs`): screen 1 has Steam, Epic and GOG tiles, screen 2 has itch.io, Xbox, PlayStation and Nintendo plus the pairing card and the folder and nearby-device suggestions (`shared_folder.rs`; `onboarding::NearbyProvider` is `pair_discovery::LanNearby` since D2; `NoNearby` remains for callers that must not touch the network). Each tile carries a `ConnectorLine` from the shared connector state machine. The Steam and Name steps are gone.
 - **Due**: `is_due(done, games, sessions)` is false for any library that has games or sessions,
   whatever the flag says.
-- **Steps**: eight screens under seven dots (Hello, Profile, Stores, Evenings, Lighting, Reveal, First three, Starts tonight); with no stores, Lighting, Reveal and First three give way to `StartsTonight`. "Where do you play?" (`Stores`) holds every store, the consoles, the pairing card and the optional price key on one screen (2026-12-02, Nenad: one page instead of "Where do you play?" plus "Anywhere else?"). `Step::Sources` stays in the enum only so a saved ordinal 2 resumes on Stores; `steps()` never lists it.
+- **Steps**: eight screens under seven dots on a phone (Hello, Profile, Stores, Evenings, Lighting, Reveal, First three, Starts tonight), nine under eight on a desktop, where the Steam library step comes after Profile (see "First run: the Steam library step"); with no stores, Lighting, Reveal and First three give way to `StartsTonight`. "Where do you play?" (`Stores`) holds every store, the consoles, the pairing card and the optional price key on one screen (2026-12-02, Nenad: one page instead of "Where do you play?" plus "Anywhere else?"). `Step::Sources` stays in the enum only so a saved ordinal 2 resumes on Stores; `steps()` never lists it.
 
 ## Remote Play (Phase 15a, `src/remote_play.rs`, `moth-core/src/remote_play.rs`)
 
@@ -4233,7 +4282,7 @@ answers. The old onboarding commands are gone; `replay_setup` is first run's.
 - **Resume** is `first_run_state(uuid, step, hours_set, started_at, finished_at)` (an older `account` column is dropped on open, see "v20 migration" item 7; the stored step ordinal stays valid), an additive
   `CREATE TABLE IF NOT EXISTS` in `db.rs` (`ADDED_TABLES`), so an old database gets it on its next open.
   `step` is the `FirstRunStep` ordinal (`Step::BY_ORDINAL`: hello 0, stores 1, sources 2, evenings 3,
-  lighting 4, reveal 5, first_three 6, starts_tonight 7, profile 8); the page calls `set_first_run_step`
+  lighting 4, reveal 5, first_three 6, starts_tonight 7, profile 8, steam_library 9); the page calls `set_first_run_step`
   on every screen it enters. Profile was added on 2026-12-05 as ordinal 8 rather than 1 so a run saved
   before it resumes on the same screen (an old run past Hello never sees Profile; a new one stores 8 and
   a reload, such as the one after a language change, comes back to it). Reaching Evenings (by flow
@@ -4302,6 +4351,7 @@ answers. The old onboarding commands are gone; `replay_setup` is first run's.
 - **Downgrades.** A build from before Profile clamps a stored step 8 to its `MAX_STEP` 7
   (`first_run_state.rs`), so a run paused on Profile resumes on the last screen (Starts tonight or First
   three) after a downgrade. Nothing else changes: there is no schema change, and upgrading again is safe.
+  A build from before the Steam library step clamps its 9 to 8 the same way, so a run paused there resumes on Profile.
 - **Finish** (`finish_first_run`): validates (at most 3 picks, no repeats, each exists in the library,
   hours 2 to 80, week start `monday` or `sunday`, `start_first` needs a pick), then in one transaction
   puts the picks at the front of Up next (`tonight::queue_add` per pick, anything already queued stays
