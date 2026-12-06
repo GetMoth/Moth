@@ -1076,5 +1076,17 @@
  "Selection boxes on hover": "ホバーで選択ボックス",
  "Warning": "警告",
  "What Moth found": "Moth が見つけたもの",
- "umu-launcher not found. Install it, then try again.": "umu-launcher が見つかりません。インストールしてから、もう一度お試しください。"
+ "umu-launcher not found. Install it, then try again.": "umu-launcher が見つかりません。インストールしてから、もう一度お試しください。",
+ "Shared": "共有",
+ "Shared with you by family on Steam": "Steam で家族から共有されています",
+ "{} hour": "{} 時間",
+ "{} hours|other": "{} 時間",
+ "{} installed game": "インストール済み {} 本",
+ "{} installed games|other": "インストール済み {} 本",
+ "Signed in {} day ago": "{} 日前にサインイン",
+ "Signed in {} days ago|other": "{} 日前にサインイン",
+ "{} of these games is yours.": "このうち {} 本があなたのゲームです。",
+ "{} of these games are yours.|other": "このうち {} 本があなたのゲームです。",
+ "{} is shared with you by family. Shared games get a small Shared tag.": "{} 本は家族から共有されています。共有のゲームには小さな「共有」タグが付きます。",
+ "{} are shared with you by family. Shared games get a small Shared tag.|other": "{} 本は家族から共有されています。共有のゲームには小さな「共有」タグが付きます。"
 }

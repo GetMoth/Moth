@@ -1101,5 +1101,22 @@
  "Selection boxes on hover": "Kijelölőnégyzetek rámutatáskor",
  "Warning": "Figyelmeztetés",
  "What Moth found": "Amit a Moth talált",
- "umu-launcher not found. Install it, then try again.": "umu-launcher nem található. Telepítsd, majd próbáld újra."
+ "umu-launcher not found. Install it, then try again.": "umu-launcher nem található. Telepítsd, majd próbáld újra.",
+ "Shared": "Megosztott",
+ "Shared with you by family on Steam": "A családod osztja meg veled a Steamen",
+ "{} hour": "{} óra",
+ "{} hours|one": "{} óra",
+ "{} hours|other": "{} óra",
+ "{} installed game": "{} telepített játék",
+ "{} installed games|one": "{} telepített játék",
+ "{} installed games|other": "{} telepített játék",
+ "Signed in {} day ago": "{} napja jelentkezett be",
+ "Signed in {} days ago|one": "{} napja jelentkezett be",
+ "Signed in {} days ago|other": "{} napja jelentkezett be",
+ "{} of these games is yours.": "Ezek közül {} játék a tiéd.",
+ "{} of these games are yours.|one": "Ezek közül {} játék a tiéd.",
+ "{} of these games are yours.|other": "Ezek közül {} játék a tiéd.",
+ "{} is shared with you by family. Shared games get a small Shared tag.": "{} játékot a családod oszt meg veled. A megosztott játékokon kis Megosztott címke van.",
+ "{} are shared with you by family. Shared games get a small Shared tag.|one": "{} játékot a családod oszt meg veled. A megosztott játékokon kis Megosztott címke van.",
+ "{} are shared with you by family. Shared games get a small Shared tag.|other": "{} játékot a családod oszt meg veled. A megosztott játékokon kis Megosztott címke van."
 }

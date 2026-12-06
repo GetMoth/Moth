@@ -1101,5 +1101,22 @@
  "Selection boxes on hover": "Valintaruudut osoitettaessa",
  "Warning": "Varoitus",
  "What Moth found": "Mitä Moth löysi",
- "umu-launcher not found. Install it, then try again.": "umu-launcher puuttuu. Asenna se ja yritä uudelleen."
+ "umu-launcher not found. Install it, then try again.": "umu-launcher puuttuu. Asenna se ja yritä uudelleen.",
+ "Shared": "Jaettu",
+ "Shared with you by family on Steam": "Perheesi jakaa tämän kanssasi Steamissa",
+ "{} hour": "{} tunti",
+ "{} hours|one": "{} tunti",
+ "{} hours|other": "{} tuntia",
+ "{} installed game": "{} asennettu peli",
+ "{} installed games|one": "{} asennettu peli",
+ "{} installed games|other": "{} asennettua peliä",
+ "Signed in {} day ago": "Kirjautunut {} päivä sitten",
+ "Signed in {} days ago|one": "Kirjautunut {} päivä sitten",
+ "Signed in {} days ago|other": "Kirjautunut {} päivää sitten",
+ "{} of these games is yours.": "Näistä peleistä {} on sinun.",
+ "{} of these games are yours.|one": "Näistä peleistä {} on sinun.",
+ "{} of these games are yours.|other": "Näistä peleistä {} on sinun.",
+ "{} is shared with you by family. Shared games get a small Shared tag.": "{} on perheesi jakama. Jaetuissa peleissä on pieni Jaettu-merkki.",
+ "{} are shared with you by family. Shared games get a small Shared tag.|one": "{} on perheesi jakama. Jaetuissa peleissä on pieni Jaettu-merkki.",
+ "{} are shared with you by family. Shared games get a small Shared tag.|other": "{} on perheesi jakamia. Jaetuissa peleissä on pieni Jaettu-merkki."
 }

@@ -1076,5 +1076,17 @@
  "Selection boxes on hover": "Kotak pilih saat diarahkan kursor",
  "Warning": "Peringatan",
  "What Moth found": "Temuan Moth",
- "umu-launcher not found. Install it, then try again.": "umu-launcher tidak ditemukan. Pasang, lalu coba lagi."
+ "umu-launcher not found. Install it, then try again.": "umu-launcher tidak ditemukan. Pasang, lalu coba lagi.",
+ "Shared": "Dibagikan",
+ "Shared with you by family on Steam": "Dibagikan keluarga kepadamu di Steam",
+ "{} hour": "{} jam",
+ "{} hours|other": "{} jam",
+ "{} installed game": "{} game terpasang",
+ "{} installed games|other": "{} game terpasang",
+ "Signed in {} day ago": "Masuk {} hari lalu",
+ "Signed in {} days ago|other": "Masuk {} hari lalu",
+ "{} of these games is yours.": "{} dari game ini milikmu.",
+ "{} of these games are yours.|other": "{} dari game ini milikmu.",
+ "{} is shared with you by family. Shared games get a small Shared tag.": "{} dibagikan keluarga kepadamu. Game yang dibagikan mendapat label kecil Dibagikan.",
+ "{} are shared with you by family. Shared games get a small Shared tag.|other": "{} dibagikan keluarga kepadamu. Game yang dibagikan mendapat label kecil Dibagikan."
 }

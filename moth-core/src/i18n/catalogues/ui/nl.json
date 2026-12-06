@@ -1091,5 +1091,22 @@
  "Selection boxes on hover": "Selectievakjes bij hover",
  "Warning": "Waarschuwing",
  "What Moth found": "Wat Moth vond",
- "umu-launcher not found. Install it, then try again.": "umu-launcher niet gevonden. Installeer het en probeer het opnieuw."
+ "umu-launcher not found. Install it, then try again.": "umu-launcher niet gevonden. Installeer het en probeer het opnieuw.",
+ "Shared": "Gedeeld",
+ "Shared with you by family on Steam": "Met je gedeeld door je familie op Steam",
+ "{} hour": "{} uur",
+ "{} hours|one": "{} uur",
+ "{} hours|other": "{} uur",
+ "{} installed game": "{} geïnstalleerde game",
+ "{} installed games|one": "{} geïnstalleerde game",
+ "{} installed games|other": "{} geïnstalleerde games",
+ "Signed in {} day ago": "{} dag geleden aangemeld",
+ "Signed in {} days ago|one": "{} dag geleden aangemeld",
+ "Signed in {} days ago|other": "{} dagen geleden aangemeld",
+ "{} of these games is yours.": "{} van deze games is van jou.",
+ "{} of these games are yours.|one": "{} van deze games is van jou.",
+ "{} of these games are yours.|other": "{} van deze games zijn van jou.",
+ "{} is shared with you by family. Shared games get a small Shared tag.": "{} deelt je familie met je. Gedeelde games krijgen een klein Gedeeld-label.",
+ "{} are shared with you by family. Shared games get a small Shared tag.|one": "{} deelt je familie met je. Gedeelde games krijgen een klein Gedeeld-label.",
+ "{} are shared with you by family. Shared games get a small Shared tag.|other": "{} deelt je familie met je. Gedeelde games krijgen een klein Gedeeld-label."
 }

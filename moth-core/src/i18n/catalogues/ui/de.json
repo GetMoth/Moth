@@ -1091,5 +1091,22 @@
  "Selection boxes on hover": "Auswahlfelder beim Darüberfahren",
  "Warning": "Warnung",
  "What Moth found": "Was Moth gefunden hat",
- "umu-launcher not found. Install it, then try again.": "umu-launcher nicht gefunden. Installiere es und versuche es dann erneut."
+ "umu-launcher not found. Install it, then try again.": "umu-launcher nicht gefunden. Installiere es und versuche es dann erneut.",
+ "Shared": "Geteilt",
+ "Shared with you by family on Steam": "Von deiner Familie auf Steam mit dir geteilt",
+ "{} hour": "{} Stunde",
+ "{} hours|one": "{} Stunde",
+ "{} hours|other": "{} Stunden",
+ "{} installed game": "{} installiertes Spiel",
+ "{} installed games|one": "{} installiertes Spiel",
+ "{} installed games|other": "{} installierte Spiele",
+ "Signed in {} day ago": "Vor {} Tag angemeldet",
+ "Signed in {} days ago|one": "Vor {} Tag angemeldet",
+ "Signed in {} days ago|other": "Vor {} Tagen angemeldet",
+ "{} of these games is yours.": "{} dieser Spiele gehört dir.",
+ "{} of these games are yours.|one": "{} dieser Spiele gehört dir.",
+ "{} of these games are yours.|other": "{} dieser Spiele gehören dir.",
+ "{} is shared with you by family. Shared games get a small Shared tag.": "{} teilt deine Familie mit dir. Geteilte Spiele bekommen ein kleines Geteilt-Schild.",
+ "{} are shared with you by family. Shared games get a small Shared tag.|one": "{} teilt deine Familie mit dir. Geteilte Spiele bekommen ein kleines Geteilt-Schild.",
+ "{} are shared with you by family. Shared games get a small Shared tag.|other": "{} teilt deine Familie mit dir. Geteilte Spiele bekommen ein kleines Geteilt-Schild."
 }

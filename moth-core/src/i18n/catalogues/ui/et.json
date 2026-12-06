@@ -1101,5 +1101,22 @@
  "Selection boxes on hover": "Valikukastid kursoriga üle liikudes",
  "Warning": "Hoiatus",
  "What Moth found": "Mida Moth leidis",
- "umu-launcher not found. Install it, then try again.": "umu-launcher puudub. Paigalda see ja proovi uuesti."
+ "umu-launcher not found. Install it, then try again.": "umu-launcher puudub. Paigalda see ja proovi uuesti.",
+ "Shared": "Jagatud",
+ "Shared with you by family on Steam": "Pere jagab seda sinuga Steamis",
+ "{} hour": "{} tund",
+ "{} hours|one": "{} tund",
+ "{} hours|other": "{} tundi",
+ "{} installed game": "{} paigaldatud mäng",
+ "{} installed games|one": "{} paigaldatud mäng",
+ "{} installed games|other": "{} paigaldatud mängu",
+ "Signed in {} day ago": "Sisse logitud {} päev tagasi",
+ "Signed in {} days ago|one": "Sisse logitud {} päev tagasi",
+ "Signed in {} days ago|other": "Sisse logitud {} päeva tagasi",
+ "{} of these games is yours.": "Neist mängudest {} on sinu.",
+ "{} of these games are yours.|one": "Neist mängudest {} on sinu.",
+ "{} of these games are yours.|other": "Neist mängudest {} on sinu omad.",
+ "{} is shared with you by family. Shared games get a small Shared tag.": "{} jagab sinuga pere. Jagatud mängudel on väike silt Jagatud.",
+ "{} are shared with you by family. Shared games get a small Shared tag.|one": "{} jagab sinuga pere. Jagatud mängudel on väike silt Jagatud.",
+ "{} are shared with you by family. Shared games get a small Shared tag.|other": "{} jagab sinuga pere. Jagatud mängudel on väike silt Jagatud."
 }

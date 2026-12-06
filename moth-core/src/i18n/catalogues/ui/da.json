@@ -1091,5 +1091,22 @@
  "Selection boxes on hover": "Markeringsfelter ved hover",
  "Warning": "Advarsel",
  "What Moth found": "Hvad Moth fandt",
- "umu-launcher not found. Install it, then try again.": "umu-launcher blev ikke fundet. Installér det, og prøv så igen."
+ "umu-launcher not found. Install it, then try again.": "umu-launcher blev ikke fundet. Installér det, og prøv så igen.",
+ "Shared": "Delt",
+ "Shared with you by family on Steam": "Delt med dig af familien på Steam",
+ "{} hour": "{} time",
+ "{} hours|one": "{} time",
+ "{} hours|other": "{} timer",
+ "{} installed game": "{} installeret spil",
+ "{} installed games|one": "{} installeret spil",
+ "{} installed games|other": "{} installerede spil",
+ "Signed in {} day ago": "Logget ind for {} dag siden",
+ "Signed in {} days ago|one": "Logget ind for {} dag siden",
+ "Signed in {} days ago|other": "Logget ind for {} dage siden",
+ "{} of these games is yours.": "{} af disse spil er dit.",
+ "{} of these games are yours.|one": "{} af disse spil er dit.",
+ "{} of these games are yours.|other": "{} af disse spil er dine.",
+ "{} is shared with you by family. Shared games get a small Shared tag.": "{} deles med dig af familien. Delte spil får et lille Delt-mærke.",
+ "{} are shared with you by family. Shared games get a small Shared tag.|one": "{} deles med dig af familien. Delte spil får et lille Delt-mærke.",
+ "{} are shared with you by family. Shared games get a small Shared tag.|other": "{} deles med dig af familien. Delte spil får et lille Delt-mærke."
 }

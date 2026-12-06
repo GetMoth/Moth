@@ -1091,5 +1091,22 @@
  "Selection boxes on hover": "Valgbokser ved hovring",
  "Warning": "Advarsel",
  "What Moth found": "Hva Moth fant",
- "umu-launcher not found. Install it, then try again.": "umu-launcher ble ikke funnet. Installer det, og prøv igjen."
+ "umu-launcher not found. Install it, then try again.": "umu-launcher ble ikke funnet. Installer det, og prøv igjen.",
+ "Shared": "Delt",
+ "Shared with you by family on Steam": "Delt med deg av familien på Steam",
+ "{} hour": "{} time",
+ "{} hours|one": "{} time",
+ "{} hours|other": "{} timer",
+ "{} installed game": "{} installert spill",
+ "{} installed games|one": "{} installert spill",
+ "{} installed games|other": "{} installerte spill",
+ "Signed in {} day ago": "Logget inn for {} dag siden",
+ "Signed in {} days ago|one": "Logget inn for {} dag siden",
+ "Signed in {} days ago|other": "Logget inn for {} dager siden",
+ "{} of these games is yours.": "{} av disse spillene er ditt.",
+ "{} of these games are yours.|one": "{} av disse spillene er ditt.",
+ "{} of these games are yours.|other": "{} av disse spillene er dine.",
+ "{} is shared with you by family. Shared games get a small Shared tag.": "{} deles med deg av familien. Delte spill får en liten Delt-merkelapp.",
+ "{} are shared with you by family. Shared games get a small Shared tag.|one": "{} deles med deg av familien. Delte spill får en liten Delt-merkelapp.",
+ "{} are shared with you by family. Shared games get a small Shared tag.|other": "{} deles med deg av familien. Delte spill får en liten Delt-merkelapp."
 }

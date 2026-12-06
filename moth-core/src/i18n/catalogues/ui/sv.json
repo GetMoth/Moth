@@ -1091,5 +1091,22 @@
  "Selection boxes on hover": "Markeringsrutor vid hovring",
  "Warning": "Varning",
  "What Moth found": "Vad Moth hittade",
- "umu-launcher not found. Install it, then try again.": "umu-launcher hittades inte. Installera det och försök sedan igen."
+ "umu-launcher not found. Install it, then try again.": "umu-launcher hittades inte. Installera det och försök sedan igen.",
+ "Shared": "Delad",
+ "Shared with you by family on Steam": "Delad med dig av familjen på Steam",
+ "{} hour": "{} timme",
+ "{} hours|one": "{} timme",
+ "{} hours|other": "{} timmar",
+ "{} installed game": "{} installerat spel",
+ "{} installed games|one": "{} installerat spel",
+ "{} installed games|other": "{} installerade spel",
+ "Signed in {} day ago": "Inloggad för {} dag sedan",
+ "Signed in {} days ago|one": "Inloggad för {} dag sedan",
+ "Signed in {} days ago|other": "Inloggad för {} dagar sedan",
+ "{} of these games is yours.": "{} av spelen är ditt.",
+ "{} of these games are yours.|one": "{} av spelen är ditt.",
+ "{} of these games are yours.|other": "{} av spelen är dina.",
+ "{} is shared with you by family. Shared games get a small Shared tag.": "{} delas med dig av familjen. Delade spel får en liten Delad-etikett.",
+ "{} are shared with you by family. Shared games get a small Shared tag.|one": "{} delas med dig av familjen. Delade spel får en liten Delad-etikett.",
+ "{} are shared with you by family. Shared games get a small Shared tag.|other": "{} delas med dig av familjen. Delade spel får en liten Delad-etikett."
 }

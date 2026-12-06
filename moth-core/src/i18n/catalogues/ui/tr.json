@@ -1091,5 +1091,22 @@
  "Selection boxes on hover": "Üzerine gelince seçim kutuları",
  "Warning": "Uyarı",
  "What Moth found": "Moth'un buldukları",
- "umu-launcher not found. Install it, then try again.": "umu-launcher bulunamadı. Kur, sonra tekrar dene."
+ "umu-launcher not found. Install it, then try again.": "umu-launcher bulunamadı. Kur, sonra tekrar dene.",
+ "Shared": "Paylaşılan",
+ "Shared with you by family on Steam": "Steam'de ailen seninle paylaşıyor",
+ "{} hour": "{} saat",
+ "{} hours|one": "{} saat",
+ "{} hours|other": "{} saat",
+ "{} installed game": "{} kurulu oyun",
+ "{} installed games|one": "{} kurulu oyun",
+ "{} installed games|other": "{} kurulu oyun",
+ "Signed in {} day ago": "{} gün önce giriş yapıldı",
+ "Signed in {} days ago|one": "{} gün önce giriş yapıldı",
+ "Signed in {} days ago|other": "{} gün önce giriş yapıldı",
+ "{} of these games is yours.": "Bu oyunlardan {} tanesi senin.",
+ "{} of these games are yours.|one": "Bu oyunlardan {} tanesi senin.",
+ "{} of these games are yours.|other": "Bu oyunlardan {} tanesi senin.",
+ "{} is shared with you by family. Shared games get a small Shared tag.": "{} tanesini ailen seninle paylaşıyor. Paylaşılan oyunlarda küçük bir Paylaşılan etiketi olur.",
+ "{} are shared with you by family. Shared games get a small Shared tag.|one": "{} tanesini ailen seninle paylaşıyor. Paylaşılan oyunlarda küçük bir Paylaşılan etiketi olur.",
+ "{} are shared with you by family. Shared games get a small Shared tag.|other": "{} tanesini ailen seninle paylaşıyor. Paylaşılan oyunlarda küçük bir Paylaşılan etiketi olur."
 }

@@ -1076,5 +1076,17 @@
  "Selection boxes on hover": "悬停显示选择框",
  "Warning": "警告",
  "What Moth found": "Moth 发现的内容",
- "umu-launcher not found. Install it, then try again.": "找不到 umu-launcher。请安装后重试。"
+ "umu-launcher not found. Install it, then try again.": "找不到 umu-launcher。请安装后重试。",
+ "Shared": "共享",
+ "Shared with you by family on Steam": "家人在 Steam 上与你共享",
+ "{} hour": "{} 小时",
+ "{} hours|other": "{} 小时",
+ "{} installed game": "{} 款已安装游戏",
+ "{} installed games|other": "{} 款已安装游戏",
+ "Signed in {} day ago": "{} 天前登录",
+ "Signed in {} days ago|other": "{} 天前登录",
+ "{} of these games is yours.": "其中 {} 款是你的。",
+ "{} of these games are yours.|other": "其中 {} 款是你的。",
+ "{} is shared with you by family. Shared games get a small Shared tag.": "{} 款由家人与你共享。共享的游戏会带有一个小小的“共享”标签。",
+ "{} are shared with you by family. Shared games get a small Shared tag.|other": "{} 款由家人与你共享。共享的游戏会带有一个小小的“共享”标签。"
 }

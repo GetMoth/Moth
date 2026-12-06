@@ -1076,5 +1076,17 @@
  "Selection boxes on hover": "Ô chọn khi rê chuột",
  "Warning": "Cảnh báo",
  "What Moth found": "Những gì Moth tìm thấy",
- "umu-launcher not found. Install it, then try again.": "Không tìm thấy umu-launcher. Hãy cài đặt, rồi thử lại."
+ "umu-launcher not found. Install it, then try again.": "Không tìm thấy umu-launcher. Hãy cài đặt, rồi thử lại.",
+ "Shared": "Được chia sẻ",
+ "Shared with you by family on Steam": "Gia đình chia sẻ với bạn trên Steam",
+ "{} hour": "{} giờ",
+ "{} hours|other": "{} giờ",
+ "{} installed game": "{} game đã cài",
+ "{} installed games|other": "{} game đã cài",
+ "Signed in {} day ago": "Đã đăng nhập {} ngày trước",
+ "Signed in {} days ago|other": "Đã đăng nhập {} ngày trước",
+ "{} of these games is yours.": "{} game trong số này là của bạn.",
+ "{} of these games are yours.|other": "{} game trong số này là của bạn.",
+ "{} is shared with you by family. Shared games get a small Shared tag.": "{} game được gia đình chia sẻ với bạn. Game được chia sẻ có một nhãn nhỏ Được chia sẻ.",
+ "{} are shared with you by family. Shared games get a small Shared tag.|other": "{} game được gia đình chia sẻ với bạn. Game được chia sẻ có một nhãn nhỏ Được chia sẻ."
 }

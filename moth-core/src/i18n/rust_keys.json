@@ -139,7 +139,7 @@
  {
   "key": "15 to 30h",
   "placeholders": 0,
-  "where": "moth-core/src/library_view.rs:663"
+  "where": "moth-core/src/library_view.rs:666"
  },
  {
   "key": "2 weeks",
@@ -169,7 +169,7 @@
  {
   "key": "5 to 15h",
   "placeholders": 0,
-  "where": "moth-core/src/library_view.rs:663"
+  "where": "moth-core/src/library_view.rs:666"
  },
  {
   "key": "60 min",
@@ -270,6 +270,11 @@
   "key": "A game still running after you stopped recording it",
   "placeholders": 0,
   "where": "moth-core/src/choice_words.rs:233"
+ },
+ {
+  "key": "A key brings in your Steam library and hours without Steam on this computer.",
+  "placeholders": 0,
+  "where": "moth-core/src/first_run/steam_library.rs:90"
  },
  {
   "key": "A launcher or installer, not a game.",
@@ -453,6 +458,11 @@
   "where": "moth-core/src/sync.rs:72"
  },
  {
+  "key": "Add a Steam key",
+  "placeholders": 0,
+  "where": "moth-core/src/first_run/steam_library.rs:92"
+ },
+ {
   "key": "Add a SteamGridDB key in Settings to search there.",
   "placeholders": 0,
   "where": "moth-core/src/cover_view.rs:93"
@@ -476,6 +486,11 @@
   "key": "Add a game you're playing",
   "placeholders": 0,
   "where": "moth-core/src/first_run/cases.rs:482"
+ },
+ {
+  "key": "Add a key",
+  "placeholders": 0,
+  "where": "moth-core/src/first_run/steam_library.rs:91"
  },
  {
   "key": "Add a theme key first. This pack needs one.",
@@ -598,6 +613,11 @@
   "key": "Adds detail to this device's log and shows a test label and a Mark button.",
   "placeholders": 0,
   "where": "moth-core/src/diag_log.rs:199"
+ },
+ {
+  "key": "Adds every game you own with its hours, and marks the ones that are yours.",
+  "placeholders": 0,
+  "where": "moth-core/src/first_run/steam_library.rs:88"
  },
  {
   "key": "Adds exact play time and achievements. Stored in your keyring, never synced.",
@@ -833,7 +853,7 @@
  {
   "key": "Any length",
   "placeholders": 0,
-  "where": "moth-core/src/library_view.rs:662"
+  "where": "moth-core/src/library_view.rs:665"
  },
  {
   "key": "Anywhere else?",
@@ -1161,7 +1181,7 @@
  {
   "key": "Change key",
   "placeholders": 0,
-  "where": "moth-core/src/settings_view/stores.rs:394"
+  "where": "moth-core/src/first_run/steam_library.rs:102"
  },
  {
   "key": "Change picture",
@@ -1247,6 +1267,11 @@
   "key": "Choose program…",
   "placeholders": 0,
   "where": "moth-core/src/library_dialogs.rs:360"
+ },
+ {
+  "key": "Choose the Steam folder",
+  "placeholders": 0,
+  "where": "moth-core/src/first_run/steam_library.rs:81"
  },
  {
   "key": "Choose the folder again",
@@ -1401,7 +1426,7 @@
  {
   "key": "Connect stores on your computer, or add the game you're playing.",
   "placeholders": 0,
-  "where": "moth-core/src/library_view.rs:689"
+  "where": "moth-core/src/library_view.rs:692"
  },
  {
   "key": "Connect the EA app",
@@ -1443,6 +1468,11 @@
   "key": "Continue with {} games|other",
   "placeholders": 1,
   "where": "moth-core/src/first_run/sources.rs:360"
+ },
+ {
+  "key": "Continue without Steam",
+  "placeholders": 0,
+  "where": "moth-core/src/first_run/steam_library.rs:78"
  },
  {
   "key": "Copied. Paste it in a terminal, then restart Moth.",
@@ -1952,7 +1982,7 @@
  {
   "key": "Dropped at {}",
   "placeholders": 1,
-  "where": "moth-core/src/library_view.rs:331"
+  "where": "moth-core/src/library_view.rs:333"
  },
  {
   "key": "Duplicates",
@@ -2184,7 +2214,7 @@
  {
   "key": "Expected {}",
   "placeholders": 1,
-  "where": "moth-core/src/library_view.rs:305"
+  "where": "moth-core/src/library_view.rs:307"
  },
  {
   "key": "Experimental connectors",
@@ -2294,7 +2324,7 @@
  {
   "key": "Finished in {}",
   "placeholders": 1,
-  "where": "moth-core/src/library_view.rs:318"
+  "where": "moth-core/src/library_view.rs:320"
  },
  {
   "key": "First sale since it came out · {}",
@@ -2423,6 +2453,16 @@
   "where": "src-tauri/src/phone_games.rs:231"
  },
  {
+  "key": "Found your",
+  "placeholders": 0,
+  "where": "moth-core/src/first_run/steam_library.rs:66"
+ },
+ {
+  "key": "Found your installed",
+  "placeholders": 0,
+  "where": "moth-core/src/first_run/steam_library.rs:83"
+ },
+ {
   "key": "Found {}",
   "placeholders": 1,
   "where": "moth-core/src/first_run/sources.rs:226"
@@ -2461,6 +2501,11 @@
   "key": "From SteamGridDB.",
   "placeholders": 0,
   "where": "moth-core/src/cover_view.rs:33"
+ },
+ {
+  "key": "From a family member's Steam library",
+  "placeholders": 0,
+  "where": "moth-core/src/game_card/header.rs:128"
  },
  {
   "key": "From lutris.net.",
@@ -2684,6 +2729,11 @@
   "where": "moth-core/src/profile.rs:43"
  },
  {
+  "key": "Have a Steam key?",
+  "placeholders": 0,
+  "where": "moth-core/src/first_run/steam_library.rs:89"
+ },
+ {
   "key": "Help",
   "placeholders": 0,
   "where": "moth-core/src/settings_view/help.rs:44"
@@ -2727,7 +2777,7 @@
  {
   "key": "Hidden",
   "placeholders": 0,
-  "where": "moth-core/src/library_view.rs:655"
+  "where": "moth-core/src/library_view.rs:658"
  },
  {
   "key": "High contrast",
@@ -3065,7 +3115,7 @@
  {
   "key": "Installed first",
   "placeholders": 0,
-  "where": "moth-core/src/library_view.rs:678"
+  "where": "moth-core/src/library_view.rs:681"
  },
  {
   "key": "Installed games",
@@ -3080,7 +3130,7 @@
  {
   "key": "Installed · {}",
   "placeholders": 1,
-  "where": "moth-core/src/library_view.rs:385"
+  "where": "moth-core/src/library_view.rs:387"
  },
  {
   "key": "Installed, never started",
@@ -3329,9 +3379,19 @@
   "where": "moth-core/src/choice_words.rs:223"
  },
  {
+  "key": "Key added",
+  "placeholders": 0,
+  "where": "moth-core/src/first_run/steam_library.rs:101"
+ },
+ {
   "key": "Key added. Your themes are unlocked.",
   "placeholders": 0,
   "where": "src-tauri/src/licences.rs:172"
+ },
+ {
+  "key": "Key saved, but your Steam game details are private",
+  "placeholders": 0,
+  "where": "moth-core/src/first_run/steam_library.rs:99"
  },
  {
   "key": "Keyring locked",
@@ -3436,7 +3496,7 @@
  {
   "key": "Least time left",
   "placeholders": 0,
-  "where": "moth-core/src/library_view.rs:678"
+  "where": "moth-core/src/library_view.rs:681"
  },
  {
   "key": "Leave it out",
@@ -3571,7 +3631,7 @@
  {
   "key": "Live",
   "placeholders": 0,
-  "where": "moth-core/src/library_view.rs:374"
+  "where": "moth-core/src/library_view.rs:376"
  },
  {
   "key": "Loading lengths from HowLongToBeat",
@@ -3875,6 +3935,11 @@
   "where": "moth-core/src/game_kind.rs:549"
  },
  {
+  "key": "Marks the games you own and adds any that Steam hasn't saved on this computer.",
+  "placeholders": 0,
+  "where": "moth-core/src/first_run/steam_library.rs:87"
+ },
+ {
   "key": "Matched to your library",
   "placeholders": 0,
   "where": "moth-core/src/data_copy.rs:113"
@@ -4007,6 +4072,11 @@
   "where": "moth-core/src/settings_view.rs:169"
  },
  {
+  "key": "More than one Steam account has been used on this computer. Pick yours, most recent first.",
+  "placeholders": 0,
+  "where": "moth-core/src/first_run/steam_library.rs:70"
+ },
+ {
   "key": "More than your next {} games put together.",
   "placeholders": 1,
   "where": "moth-core/src/first_run/reveal.rs:252"
@@ -4014,7 +4084,7 @@
  {
   "key": "Most played",
   "placeholders": 0,
-  "where": "moth-core/src/library_view.rs:678"
+  "where": "moth-core/src/library_view.rs:681"
  },
  {
   "key": "Most played this year",
@@ -4355,7 +4425,7 @@
  {
   "key": "Moth is restoring or closing, so this refresh was not started.",
   "placeholders": 0,
-  "where": "src-tauri/src/sync.rs:687"
+  "where": "src-tauri/src/sync.rs:711"
  },
  {
   "key": "Moth is signed in to Xbox. You can close this tab.",
@@ -4662,7 +4732,7 @@
  {
   "key": "Never played · ~{}",
   "placeholders": 1,
-  "where": "moth-core/src/library_view.rs:334"
+  "where": "moth-core/src/library_view.rs:336"
  },
  {
   "key": "Never started.",
@@ -4672,7 +4742,7 @@
  {
   "key": "New list",
   "placeholders": 0,
-  "where": "moth-core/src/library_view.rs:697"
+  "where": "moth-core/src/library_view.rs:700"
  },
  {
   "key": "Next after that",
@@ -4728,6 +4798,11 @@
   "key": "No Name, Title or Game column found. The first row has: {}.",
   "placeholders": 1,
   "where": "moth-core/src/data_io.rs:415"
+ },
+ {
+  "key": "No Steam library on this computer",
+  "placeholders": 0,
+  "where": "moth-core/src/first_run/steam_library.rs:79"
  },
  {
   "key": "No Vulkan driver found",
@@ -4885,6 +4960,11 @@
   "where": "moth-core/src/sync_status.rs:447"
  },
  {
+  "key": "None of these are mine",
+  "placeholders": 0,
+  "where": "moth-core/src/first_run/steam_library.rs:73"
+ },
+ {
   "key": "Northern lights",
   "placeholders": 0,
   "where": "moth-core/src/rewind_view/copy.rs:88"
@@ -4922,7 +5002,7 @@
  {
   "key": "Not counted as a game",
   "placeholders": 0,
-  "where": "moth-core/src/library_view.rs:343"
+  "where": "moth-core/src/library_view.rs:345"
  },
  {
   "key": "Not enough disk space for the game to start.",
@@ -5038,7 +5118,7 @@
  {
   "key": "Nothing is connected yet. Connect a store in Settings first.",
   "placeholders": 0,
-  "where": "src-tauri/src/sync.rs:130"
+  "where": "src-tauri/src/sync.rs:132"
  },
  {
   "key": "Nothing is lost. What this Moth can't read yet waits until it's updated.",
@@ -5058,7 +5138,7 @@
  {
   "key": "Nothing matches. Try a different filter, or",
   "placeholders": 0,
-  "where": "moth-core/src/library_view.rs:687"
+  "where": "moth-core/src/library_view.rs:690"
  },
  {
   "key": "Nothing needs your decision.",
@@ -5243,7 +5323,7 @@
  {
   "key": "On your phone",
   "placeholders": 0,
-  "where": "moth-core/src/library_view.rs:720"
+  "where": "moth-core/src/library_view.rs:723"
  },
  {
   "key": "One device shows a code, the other scans or types it. Library, play and lists then match on both. No server.",
@@ -5331,6 +5411,16 @@
   "where": "src-tauri/src/tray.rs:130"
  },
  {
+  "key": "Open Steam",
+  "placeholders": 0,
+  "where": "moth-core/src/first_run/steam_library.rs:76"
+ },
+ {
+  "key": "Open Steam and sign in once. Moth reads your library from it as soon as you come back to this window.",
+  "placeholders": 0,
+  "where": "moth-core/src/first_run/steam_library.rs:75"
+ },
+ {
   "key": "Open Steam privacy settings",
   "placeholders": 0,
   "where": "moth-core/src/first_run/sources.rs:134"
@@ -5391,6 +5481,11 @@
   "where": "src-tauri/src/unofficial_connectors.rs:746"
  },
  {
+  "key": "Open the Steam key page",
+  "placeholders": 0,
+  "where": "moth-core/src/first_run/steam_library.rs:96"
+ },
+ {
   "key": "Open the key page in your browser and sign in.",
   "placeholders": 0,
   "where": "moth-core/src/connect_copy.rs:160"
@@ -5446,6 +5541,11 @@
   "where": "moth-core/src/proton.rs:347"
  },
  {
+  "key": "Optional: add a Steam key",
+  "placeholders": 0,
+  "where": "moth-core/src/first_run/steam_library.rs:86"
+ },
+ {
   "key": "Optional: its folder, so Moth can record it.",
   "placeholders": 0,
   "where": "moth-core/src/library_dialogs.rs:358"
@@ -5478,7 +5578,7 @@
  {
   "key": "Out now · {}% match",
   "placeholders": 1,
-  "where": "moth-core/src/library_view.rs:302"
+  "where": "moth-core/src/library_view.rs:304"
  },
  {
   "key": "Out tomorrow",
@@ -5489,22 +5589,22 @@
   "key": "Out {2} · in {1} day",
   "plural_of": "Out {2} · in {1} days|other",
   "placeholders": 0,
-  "where": "moth-core/src/library_view.rs:304"
+  "where": "moth-core/src/library_view.rs:306"
  },
  {
   "key": "Out {2} · in {1} days|other",
   "placeholders": 0,
-  "where": "moth-core/src/library_view.rs:304"
+  "where": "moth-core/src/library_view.rs:306"
  },
  {
   "key": "Out {}",
   "placeholders": 1,
-  "where": "moth-core/src/library_view.rs:377"
+  "where": "moth-core/src/library_view.rs:379"
  },
  {
   "key": "Over 30h",
   "placeholders": 0,
-  "where": "moth-core/src/library_view.rs:663"
+  "where": "moth-core/src/library_view.rs:666"
  },
  {
   "key": "Over 80% to the ending",
@@ -5576,6 +5676,11 @@
   "key": "Passed {} hours.|other",
   "placeholders": 1,
   "where": "moth-core/src/rewind_view/moments.rs:102"
+ },
+ {
+  "key": "Paste",
+  "placeholders": 0,
+  "where": "moth-core/src/first_run/steam_library.rs:95"
  },
  {
   "key": "Paste the game's link from Xbox Cloud Gaming or GeForce NOW.",
@@ -5989,6 +6094,11 @@
   "where": "moth-core/src/sync_status.rs:371"
  },
  {
+  "key": "Read from Steam on this computer. No key and no sign-in needed.",
+  "placeholders": 0,
+  "where": "moth-core/src/first_run/steam_library.rs:68"
+ },
+ {
   "key": "Read what changed, then update. Your data stays.",
   "placeholders": 0,
   "where": "moth-core/src/update.rs:633"
@@ -6046,7 +6156,7 @@
  {
   "key": "Recently played",
   "placeholders": 0,
-  "where": "moth-core/src/library_shelves.rs:117"
+  "where": "moth-core/src/library_shelves.rs:119"
  },
  {
   "key": "Reconnect Steam",
@@ -6247,12 +6357,12 @@
  {
   "key": "Release date unknown",
   "placeholders": 0,
-  "where": "moth-core/src/library_view.rs:299"
+  "where": "moth-core/src/library_view.rs:301"
  },
  {
   "key": "Release dates come from Steam. Turn on alerts on a game's card.",
   "placeholders": 0,
-  "where": "moth-core/src/library_view.rs:693"
+  "where": "moth-core/src/library_view.rs:696"
  },
  {
   "key": "Reminder off for {}.",
@@ -6632,7 +6742,7 @@
  {
   "key": "See all upcoming",
   "placeholders": 0,
-  "where": "moth-core/src/library_view.rs:694"
+  "where": "moth-core/src/library_view.rs:697"
  },
  {
   "key": "See what others did",
@@ -6652,7 +6762,7 @@
  {
   "key": "Select games in the grid to put them on a list.",
   "placeholders": 0,
-  "where": "moth-core/src/library_view.rs:695"
+  "where": "moth-core/src/library_view.rs:698"
  },
  {
   "key": "Send a report.",
@@ -6737,12 +6847,17 @@
  {
   "key": "Set aside at {}",
   "placeholders": 1,
-  "where": "moth-core/src/library_view.rs:330"
+  "where": "moth-core/src/library_view.rs:332"
  },
  {
   "key": "Set the correct date, time and time zone on both devices.",
   "placeholders": 0,
   "where": "moth-core/src/error_catalog.rs:199"
+ },
+ {
+  "key": "Set them to Public in Steam privacy settings so the key can mark the games you own. Moth tries again when you come back. Your library above stays either way.",
+  "placeholders": 0,
+  "where": "moth-core/src/first_run/steam_library.rs:100"
  },
  {
   "key": "Set up your profile",
@@ -6925,6 +7040,16 @@
   "where": "moth-core/src/first_run/sources.rs:298"
  },
  {
+  "key": "Signed in to Steam on this computer",
+  "placeholders": 0,
+  "where": "moth-core/src/first_run/steam_library.rs:64"
+ },
+ {
+  "key": "Signed in today",
+  "placeholders": 0,
+  "where": "moth-core/src/first_run/steam_library.rs:65"
+ },
+ {
   "key": "Similar to your top games",
   "placeholders": 0,
   "where": "moth-core/src/first_run/picks.rs:113"
@@ -7007,7 +7132,7 @@
  {
   "key": "Soundtracks, DLC, tools and engines aren't counted as games. Open one and choose This is a game to count it.",
   "placeholders": 0,
-  "where": "moth-core/src/library_view.rs:696"
+  "where": "moth-core/src/library_view.rs:699"
  },
  {
   "key": "Source code",
@@ -7137,17 +7262,22 @@
  {
   "key": "Steam accepted the key but Moth could not link the account.",
   "placeholders": 0,
-  "where": "src-tauri/src/steam_setup.rs:231"
+  "where": "src-tauri/src/steam_setup.rs:243"
  },
  {
   "key": "Steam accepted the key but doesn't know that SteamID. Copy the 17 digits again.",
   "placeholders": 0,
-  "where": "src-tauri/src/steam_setup.rs:136"
+  "where": "src-tauri/src/steam_setup.rs:148"
  },
  {
   "key": "Steam accepted the key but it could not be saved.",
   "placeholders": 0,
-  "where": "src-tauri/src/steam_setup.rs:239"
+  "where": "src-tauri/src/steam_setup.rs:251"
+ },
+ {
+  "key": "Steam accounts",
+  "placeholders": 0,
+  "where": "moth-core/src/first_run/steam_library.rs:71"
  },
  {
   "key": "Steam asks before it removes {}.",
@@ -7190,6 +7320,16 @@
   "where": "moth-core/src/steam_public.rs:10"
  },
  {
+  "key": "Steam games",
+  "placeholders": 0,
+  "where": "moth-core/src/first_run/steam_library.rs:84"
+ },
+ {
+  "key": "Steam hasn't saved your play time or the rest of your library on this computer, so only installed games came in. Hours start counting from tonight.",
+  "placeholders": 0,
+  "where": "moth-core/src/first_run/steam_library.rs:85"
+ },
+ {
   "key": "Steam is connected with key {} for SteamID {}.",
   "placeholders": 2,
   "where": "moth-core/src/connect_copy.rs:139"
@@ -7200,6 +7340,11 @@
   "where": "moth-core/src/connect_copy.rs:140"
  },
  {
+  "key": "Steam is here, but no one is signed in",
+  "placeholders": 0,
+  "where": "moth-core/src/first_run/steam_library.rs:74"
+ },
+ {
   "key": "Steam is turned off on this device; no call was made",
   "placeholders": 0,
   "where": "src-tauri/src/check_device.rs:138"
@@ -7207,12 +7352,22 @@
  {
   "key": "Steam isn't connected yet.",
   "placeholders": 0,
-  "where": "src-tauri/src/sync.rs:135"
+  "where": "src-tauri/src/sync.rs:137"
+ },
+ {
+  "key": "Steam isn't installed here, or keeps its files in a folder Moth doesn't know. You can connect other stores next.",
+  "placeholders": 0,
+  "where": "moth-core/src/first_run/steam_library.rs:80"
  },
  {
   "key": "Steam key",
   "placeholders": 0,
   "where": "moth-core/src/connect_copy.rs:111"
+ },
+ {
+  "key": "Steam library",
+  "placeholders": 0,
+  "where": "moth-core/src/first_run/steam_library.rs:67"
  },
  {
   "key": "Steam needs a Web API key now. Add a key to connect again.",
@@ -7245,19 +7400,24 @@
   "where": "moth-core/src/connect_copy.rs:101"
  },
  {
+  "key": "Steam refused this key. Copy it again from your Steam key page: it has 32 letters and numbers.",
+  "placeholders": 0,
+  "where": "moth-core/src/first_run/steam_library.rs:94"
+ },
+ {
   "key": "Steam signed you in but Moth could not link the account.",
   "placeholders": 0,
-  "where": "src-tauri/src/steam_setup.rs:252"
+  "where": "src-tauri/src/steam_setup.rs:264"
  },
  {
   "key": "Steam signed you in but Moth could not save it.",
   "placeholders": 0,
-  "where": "src-tauri/src/steam_setup.rs:253"
+  "where": "src-tauri/src/steam_setup.rs:265"
  },
  {
   "key": "Steam signed you in but sent no SteamID Moth could use.",
   "placeholders": 0,
-  "where": "src-tauri/src/steam_setup.rs:251"
+  "where": "src-tauri/src/steam_setup.rs:263"
  },
  {
   "key": "Steam stopped accepting the saved key. Add a key to connect again.",
@@ -7287,7 +7447,7 @@
  {
   "key": "Step {} of {}",
   "placeholders": 2,
-  "where": "moth-core/src/first_run/mod.rs:232"
+  "where": "moth-core/src/first_run/mod.rs:261"
  },
  {
   "key": "Still playing?",
@@ -7357,7 +7517,7 @@
  {
   "key": "Suggested first",
   "placeholders": 0,
-  "where": "moth-core/src/library_view.rs:678"
+  "where": "moth-core/src/library_view.rs:681"
  },
  {
   "key": "Suggested: keep both",
@@ -7650,6 +7810,11 @@
   "where": "moth-core/src/installed/folders.rs:33"
  },
  {
+  "key": "That folder doesn't hold a Steam library.",
+  "placeholders": 0,
+  "where": "moth-core/src/first_run/steam_library.rs:82"
+ },
+ {
   "key": "That game can't have a custom cover.",
   "placeholders": 0,
   "where": "src-tauri/src/change_cover.rs:108"
@@ -7917,7 +8082,7 @@
  {
   "key": "The Steam account changed during the refresh; refresh again.",
   "placeholders": 0,
-  "where": "src-tauri/src/sync.rs:237"
+  "where": "src-tauri/src/sync.rs:261"
  },
  {
   "key": "The app's own icon from this phone.",
@@ -8561,7 +8726,7 @@
  {
   "key": "Times come from HowLongToBeat.",
   "placeholders": 0,
-  "where": "moth-core/src/library_view.rs:692"
+  "where": "moth-core/src/library_view.rs:695"
  },
  {
   "key": "Times from HowLongToBeat are still arriving: {} of {} so far.",
@@ -8751,7 +8916,7 @@
  {
   "key": "Under 5h",
   "placeholders": 0,
-  "where": "moth-core/src/library_view.rs:663"
+  "where": "moth-core/src/library_view.rs:666"
  },
  {
   "key": "Undo import",
@@ -8943,6 +9108,11 @@
   "key": "Use the same sync code on both.",
   "placeholders": 0,
   "where": "moth-core/src/error_catalog.rs:153"
+ },
+ {
+  "key": "Use this account",
+  "placeholders": 0,
+  "where": "moth-core/src/first_run/steam_library.rs:72"
  },
  {
   "key": "Use {}",
@@ -9200,6 +9370,11 @@
   "key": "Where your page will live once sync arrives.",
   "placeholders": 0,
   "where": "moth-core/src/public_page.rs:138"
+ },
+ {
+  "key": "Which Steam account is yours?",
+  "placeholders": 0,
+  "where": "moth-core/src/first_run/steam_library.rs:69"
  },
  {
   "key": "Which build this is.",
@@ -9557,7 +9732,7 @@
  {
   "key": "Your library is empty",
   "placeholders": 0,
-  "where": "moth-core/src/library_view.rs:688"
+  "where": "moth-core/src/library_view.rs:691"
  },
  {
   "key": "Your library is loading",
@@ -9701,7 +9876,7 @@
  {
   "key": "Z to A",
   "placeholders": 0,
-  "where": "moth-core/src/library_view.rs:678"
+  "where": "moth-core/src/library_view.rs:681"
  },
  {
   "key": "a day",
@@ -9783,7 +9958,7 @@
  {
   "key": "all",
   "placeholders": 0,
-  "where": "moth-core/src/library_view.rs:655"
+  "where": "moth-core/src/library_view.rs:658"
  },
  {
   "key": "android",
@@ -9813,7 +9988,7 @@
  {
   "key": "clear them all",
   "placeholders": 0,
-  "where": "moth-core/src/library_view.rs:691"
+  "where": "moth-core/src/library_view.rs:694"
  },
  {
   "key": "cloud",
@@ -9878,7 +10053,7 @@
  {
   "key": "eight",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/mod.rs:124"
+  "where": "moth-core/src/first_run/mod.rs:135"
  },
  {
   "key": "epic",
@@ -9928,7 +10103,7 @@
  {
   "key": "five",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/mod.rs:124"
+  "where": "moth-core/src/first_run/mod.rs:135"
  },
  {
   "key": "for account {}",
@@ -9948,7 +10123,7 @@
  {
   "key": "four",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/mod.rs:124"
+  "where": "moth-core/src/first_run/mod.rs:135"
  },
  {
   "key": "frontend",
@@ -10004,7 +10179,7 @@
  {
   "key": "hidden",
   "placeholders": 0,
-  "where": "moth-core/src/library_view.rs:655"
+  "where": "moth-core/src/library_view.rs:658"
  },
  {
   "key": "import",
@@ -10019,7 +10194,7 @@
  {
   "key": "installed",
   "placeholders": 0,
-  "where": "moth-core/src/library_view.rs:655"
+  "where": "moth-core/src/library_view.rs:658"
  },
  {
   "key": "installed and ready",
@@ -10099,12 +10274,12 @@
  {
   "key": "nine",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/mod.rs:124"
+  "where": "moth-core/src/first_run/mod.rs:135"
  },
  {
   "key": "no",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/mod.rs:124"
+  "where": "moth-core/src/first_run/mod.rs:135"
  },
  {
   "key": "no Android app is mapped to a game",
@@ -10199,7 +10374,7 @@
  {
   "key": "notgame",
   "placeholders": 0,
-  "where": "moth-core/src/library_view.rs:655"
+  "where": "moth-core/src/library_view.rs:658"
  },
  {
   "key": "of {}",
@@ -10224,7 +10399,7 @@
  {
   "key": "one",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/mod.rs:124"
+  "where": "moth-core/src/first_run/mod.rs:135"
  },
  {
   "key": "opened and readable",
@@ -10280,7 +10455,7 @@
  {
   "key": "queue",
   "placeholders": 0,
-  "where": "moth-core/src/library_view.rs:655"
+  "where": "moth-core/src/library_view.rs:658"
  },
  {
   "key": "rarity for {} game",
@@ -10404,7 +10579,7 @@
  {
   "key": "seven",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/mod.rs:124"
+  "where": "moth-core/src/first_run/mod.rs:135"
  },
  {
   "key": "short",
@@ -10445,7 +10620,7 @@
  {
   "key": "six",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/mod.rs:124"
+  "where": "moth-core/src/first_run/mod.rs:135"
  },
  {
   "key": "software-backed: keys aren't in secure hardware",
@@ -10485,7 +10660,7 @@
  {
   "key": "ten",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/mod.rs:124"
+  "where": "moth-core/src/first_run/mod.rs:135"
  },
  {
   "key": "that folder's name isn't text Moth can keep",
@@ -10560,7 +10735,7 @@
  {
   "key": "three",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/mod.rs:124"
+  "where": "moth-core/src/first_run/mod.rs:135"
  },
  {
   "key": "today",
@@ -10575,7 +10750,7 @@
  {
   "key": "two",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/mod.rs:124"
+  "where": "moth-core/src/first_run/mod.rs:135"
  },
  {
   "key": "unasked",
@@ -10785,12 +10960,12 @@
  {
   "key": "{n} match",
   "placeholders": 0,
-  "where": "moth-core/src/library_view.rs:685"
+  "where": "moth-core/src/library_view.rs:688"
  },
  {
   "key": "{n} matches",
   "placeholders": 0,
-  "where": "moth-core/src/library_view.rs:686"
+  "where": "moth-core/src/library_view.rs:689"
  },
  {
   "key": "{} (paused)",
@@ -10885,7 +11060,7 @@
  {
   "key": "{} The previous picture could not be put back.",
   "placeholders": 1,
-  "where": "src-tauri/src/avatar.rs:294"
+  "where": "src-tauri/src/avatar.rs:315"
  },
  {
   "key": "{} above its lowest ever",
@@ -11622,7 +11797,7 @@
  {
   "key": "{} isn't connected yet.",
   "placeholders": 1,
-  "where": "src-tauri/src/sync.rs:555"
+  "where": "src-tauri/src/sync.rs:579"
  },
  {
   "key": "{} isn't installed on this computer.",
@@ -11652,7 +11827,7 @@
  {
   "key": "{} left",
   "placeholders": 1,
-  "where": "moth-core/src/library_view.rs:321"
+  "where": "moth-core/src/library_view.rs:323"
  },
  {
   "key": "{} line",
@@ -12157,7 +12332,7 @@
  {
   "key": "{}% of library",
   "placeholders": 1,
-  "where": "moth-core/src/library_view.rs:609"
+  "where": "moth-core/src/library_view.rs:612"
  },
  {
   "key": "{}% through",

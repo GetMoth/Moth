@@ -1076,5 +1076,17 @@
  "Selection boxes on hover": "마우스를 올리면 선택 상자",
  "Warning": "경고",
  "What Moth found": "Moth가 찾은 항목",
- "umu-launcher not found. Install it, then try again.": "umu-launcher를 찾을 수 없어요. 설치한 다음 다시 시도해 주세요."
+ "umu-launcher not found. Install it, then try again.": "umu-launcher를 찾을 수 없어요. 설치한 다음 다시 시도해 주세요.",
+ "Shared": "공유됨",
+ "Shared with you by family on Steam": "Steam에서 가족이 공유한 게임이에요",
+ "{} hour": "{}시간",
+ "{} hours|other": "{}시간",
+ "{} installed game": "설치된 게임 {}개",
+ "{} installed games|other": "설치된 게임 {}개",
+ "Signed in {} day ago": "{}일 전에 로그인함",
+ "Signed in {} days ago|other": "{}일 전에 로그인함",
+ "{} of these games is yours.": "이 중 {}개가 내 게임이에요.",
+ "{} of these games are yours.|other": "이 중 {}개가 내 게임이에요.",
+ "{} is shared with you by family. Shared games get a small Shared tag.": "{}개는 가족이 공유한 게임이에요. 공유된 게임에는 작은 공유됨 태그가 붙어요.",
+ "{} are shared with you by family. Shared games get a small Shared tag.|other": "{}개는 가족이 공유한 게임이에요. 공유된 게임에는 작은 공유됨 태그가 붙어요."
 }
