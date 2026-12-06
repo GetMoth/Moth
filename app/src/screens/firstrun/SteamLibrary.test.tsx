@@ -103,6 +103,29 @@ describe("first run: Steam library (desktop step 3)", () => {
     expect(order).toEqual(["pick:76561198000000001", "accept"]);
   });
 
+  it("several accounts: after the selection changes, the account last picked is the one accepted", async () => {
+    scene("several");
+    const user = userEvent.setup();
+    const { dialog, api } = await open("Which Steam account is yours?");
+    const order: string[] = [];
+    vi.spyOn(api, "pickSteamAccount").mockImplementation((id) => {
+      order.push(`pick:${id}`);
+      return api.getSteamLibrary();
+    });
+    vi.spyOn(api, "acceptSteamLibrary").mockImplementation(() => {
+      order.push("accept");
+      return api.getSteamLibrary();
+    });
+    const list = within(dialog).getByRole("radiogroup", { name: "Steam accounts" });
+    await user.click(within(list).getByText("dusk.owl"));
+    await user.click(within(list).getByText("Nikola"));
+    await user.click(within(dialog).getByRole("button", { name: /^Use this account/ }));
+    await toStores(dialog);
+    expect(order.at(-2)).toBe("pick:76561198000000003");
+    expect(order.at(-1)).toBe("accept");
+    expect(order.filter((o) => o.startsWith("pick:")).every((o, i, a) => i < a.length - 1 || o === "pick:76561198000000003")).toBe(true);
+  });
+
   it("several accounts: None of these are mine adds nothing", async () => {
     scene("several");
     const user = userEvent.setup();
