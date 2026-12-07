@@ -165,8 +165,14 @@ function PricesRow({ copy }: { copy: FirstRunView["stores"]["prices"] }) {
 }
 
 /** How many games came in so far, and from where. */
-function Meter({ total, text, label, tiles }: { total: number; text: string; label: string; tiles: FirstRunSourceTile[] }) {
-  const parts = tiles.filter((tile) => isLive(tile) && tile.games > 0);
+function Meter({ total, text, label, tiles, found }: { total: number; text: string; label: string; tiles: FirstRunSourceTile[]; found: Partial<Record<string, StoreLocalRead>> }) {
+  const parts = tiles
+    .map((tile) => {
+      const read = found[tile.id];
+      const here = read && !read.signed_in && read.source !== "none" && !isLive(tile) ? read.games : 0;
+      return { id: tile.id, name: tile.name, games: isLive(tile) ? tile.games : here };
+    })
+    .filter((part) => part.games > 0);
   if (total === 0) return null;
   return (
     <div className="fr-meter" aria-live="polite" data-testid="games-found">
@@ -365,7 +371,7 @@ export function Stores({ copy, view, hidden, onHide, onBack, onNext, onConnected
           <h2 className="fr-h2">{s.title}</h2>
           <p className="fr-body">{s.sub}</p>
         </div>
-        <Meter total={s.total} text={s.total_text} label={s.total_label} tiles={allTiles} />
+        <Meter total={s.total} text={s.total_text} label={s.total_label} tiles={allTiles} found={localReads} />
       </div>
       {!online && (
         <p className="fr-note fr-offline-note" role="status">

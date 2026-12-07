@@ -72,6 +72,16 @@ describe("Stores: GOG and Epic tiles fill in from this computer", () => {
     }
   });
 
+  it("the games-found meter counts what this computer found for a store with no sign-in", async () => {
+    const { dialog } = await open({ gog: { store: "gog", source: "galaxy", games: 86, minutes: BigInt(24_720), installed: 12, signed_in: false } }, "?firstrun=sources_other_nearby");
+    const meter = await waitFor(() => {
+      const el = dialog.querySelector<HTMLElement>('[data-testid="games-found"] .fr-meter-legend');
+      expect(el?.textContent).toMatch(/GOG 86/);
+      return el!;
+    });
+    expect(meter.textContent).toMatch(/Steam/);
+  });
+
   it("speaks the reader's language: German", async () => {
     setUiCopy(de, "de");
     const { dialog } = await open({ gog: { store: "gog", source: "galaxy", games: 86, minutes: BigInt(24_720), installed: 12, signed_in: false }, epic: { store: "epic", source: "installed", games: 5, minutes: null, installed: 5, signed_in: false } }, "?firstrun=sources_idle&lang=de");
