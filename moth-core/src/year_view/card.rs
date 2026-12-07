@@ -2,6 +2,7 @@ use serde::Serialize;
 
 use super::dates::{day_label, month_full_n};
 use super::facts::{Ctx, Span, WindowFacts};
+use super::shared::sentence_case;
 use super::YearWindow;
 use crate::format::fh;
 use crate::i18n::{tr, tr_plural, tr_with, Lang};
@@ -191,18 +192,13 @@ fn sentence(ctx: &Ctx, w: &WindowFacts, lib: Option<&Library>) -> String {
     }
     match tail.len() {
         0 => {}
-        1 => out.push_str(&format!(" {}", tr_with(lang, "{}.", &[&capitalise(&tail[0])]))),
-        n => out.push_str(&format!(" {}", tr_with(lang, "{}, and {}.", &[&capitalise(&tail[..n - 1].join(", ")), &tail[n - 1]]))),
+        1 => out.push_str(&format!(" {}", tr_with(lang, "{}.", &[&sentence_case(&tail[0])]))),
+        n => out.push_str(&format!(" {}", tr_with(lang, "{}, and {}.", &[&sentence_case(&tail[..n - 1].join(", ")), &tail[n - 1]]))),
     }
     if ctx.input.query.window == YearWindow::Month {
         out.push_str(&top_nights(ctx, w));
     }
     out
-}
-
-fn capitalise(s: &str) -> String {
-    let mut c = s.chars();
-    c.next().map_or_else(String::new, |f| f.to_uppercase().collect::<String>() + c.as_str())
 }
 
 fn top_nights(ctx: &Ctx, w: &WindowFacts) -> String {

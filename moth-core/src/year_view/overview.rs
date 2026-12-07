@@ -3,6 +3,7 @@ use serde::{Deserialize, Serialize};
 
 use super::card::CardStat;
 use super::dates::{day_label_dow, month_full_n, month_short, month_short_n};
+use super::shared::sentence_case;
 use super::facts::{first_of_month, last_of_month, mono, pct, plain, Ctx, Span, WindowFacts};
 use super::glance::{self, GlanceCard, ShelfBalance};
 use super::standing::PlayerType;
@@ -359,8 +360,8 @@ fn heading(ctx: &Ctx, all: bool) -> String {
 fn week_lead(lang: Lang, cells: &[MonthCell]) -> String {
     let played: Vec<&MonthCell> = cells.iter().filter(|c| !c.empty).collect();
     match played.iter().find(|c| c.best) {
-        Some(best) if played.len() > 1 => tr_with(lang, "{} was your biggest week, at {}.", &[&best.range_label, &best.hours_label]),
-        Some(only) => tr_with(lang, "{} is the only week with play so far, at {}.", &[&only.range_label, &only.hours_label]),
+        Some(best) if played.len() > 1 => sentence_case(&tr_with(lang, "{} was your biggest week, at {}.", &[&best.range_label, &best.hours_label])),
+        Some(only) => sentence_case(&tr_with(lang, "{} is the only week with play so far, at {}.", &[&only.range_label, &only.hours_label])),
         None => tr(lang, "Pick a week to open it."),
     }
 }
@@ -371,8 +372,8 @@ fn lead(lang: Lang, months: &[MonthFacts], all: bool) -> String {
     }
     let max = months.iter().map(|m| m.w.hours).fold(0.0, f64::max);
     match months.iter().find(|m| m.w.hours == max && max > 0.0) {
-        Some(best) if months.len() > 1 => tr_with(lang, "{} was your biggest month, at {}. Pick a month to open it.", &[&month_name(lang, best, all), &fh(max)]),
-        Some(only) => tr_with(lang, "{} is the only month with play so far, at {}.", &[&month_name(lang, only, all), &fh(only.w.hours)]),
+        Some(best) if months.len() > 1 => sentence_case(&tr_with(lang, "{} was your biggest month, at {}. Pick a month to open it.", &[&month_name(lang, best, all), &fh(max)])),
+        Some(only) => sentence_case(&tr_with(lang, "{} is the only month with play so far, at {}.", &[&month_name(lang, only, all), &fh(only.w.hours)])),
         None => String::new(),
     }
 }

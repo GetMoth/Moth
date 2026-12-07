@@ -338,6 +338,18 @@ fn vietnamese_weekdays_are_lower_case_in_a_sentence() {
 }
 
 #[test]
+fn russian_by_takes_ko_before_the_second_and_tuesday_takes_vo() {
+    use DatePrep::*;
+    let d = |dd| chrono::NaiveDate::from_ymd_opt(2026, 5, dd).unwrap();
+    assert_eq!(day_phrase(Lang::Russian, d(2), 2026, By), "ко 2 мая");
+    assert_eq!(day_phrase(Lang::Russian, d(12), 2026, By), "к 12 мая");
+    assert_eq!(day_phrase(Lang::Russian, d(11), 2026, By), "к 11 мая");
+    assert!(day_phrase_dow(Lang::Russian, d(12), 2026).starts_with("во "), "a Tuesday");
+    assert!(day_phrase_dow(Lang::Russian, d(11), 2026).starts_with("в "), "a Monday");
+    assert!(!day_phrase_dow(Lang::Russian, d(11), 2026).starts_with("во "));
+}
+
+#[test]
 fn russian_from_and_since_take_so_before_the_second() {
     use DatePrep::*;
     let d = |dd| chrono::NaiveDate::from_ymd_opt(2026, 5, dd).unwrap();

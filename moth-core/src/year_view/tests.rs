@@ -94,6 +94,21 @@ fn the_biggest_month_sentence_starts_with_a_capital_in_every_language() {
 }
 
 #[test]
+fn the_overview_lead_starts_with_a_capital_where_the_month_opens_the_sentence() {
+    use crate::i18n::Lang;
+    let two = vec![session(1, "1", "2026-03-10T20:00", 120.0), session(2, "1", "2026-04-10T20:00", 240.0)];
+    let one = vec![session(1, "1", "2026-03-10T20:00", 120.0)];
+    for lang in [Lang::Danish, Lang::Russian, Lang::Hungarian, Lang::Finnish, Lang::Norwegian, Lang::Swedish, Lang::Ukrainian] {
+        for sessions in [&two, &one] {
+            let mut i = input("2026-08-26", sessions.clone(), vec![game("1", "Silksong")]);
+            i.lang = lang;
+            let lead = build(&i).overview.lead;
+            assert!(lead.chars().next().unwrap().is_uppercase(), "{lang:?}: {lead}");
+        }
+    }
+}
+
+#[test]
 fn a_single_finish_takes_the_singular_on_the_year_card() {
     use crate::i18n::Lang;
     let sentence = |lang| {

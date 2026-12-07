@@ -10,7 +10,7 @@ use serde::Serialize;
 use super::dates::{month_full_n, month_short};
 use super::facts::{first_of_month, shift_months, watch_from, Ctx, Span, WindowFacts};
 use super::overview::CoverRef;
-use super::shared::{along, cover, unit, hours_map, key, month_axis, share_label, PINK, TEAL, VIOLET};
+use super::shared::{along, cover, unit, hours_map, key, month_axis, sentence_case, share_label, PINK, TEAL, VIOLET};
 use super::time::{AxisTick, KeyFigure};
 use super::{Acquired, YearGame, YearWindow};
 use crate::format::fh;
@@ -334,6 +334,7 @@ pub(super) fn flow_note(months: &[MonthFlow], added: &[(&YearGame, NaiveDate)], 
     let unknown = added.iter().filter(|(g, _)| g.release_year.is_none()).count();
     let y = ctx.today().year();
     let most = tr_plural_with(lang, i64::from(best.added), "{2} brought the most, {1} game.", "{2} brought the most, {1} games.", &[&month_full_n(lang, best.month)]);
+    let most = if ctx.input.query.window == YearWindow::Month { most } else { sentence_case(&most) };
     let older = tr_plural_with(
         lang,
         i64::from(total as u32 - new),

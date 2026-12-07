@@ -65,7 +65,7 @@ fn reason(conn: &Connection, data_dir: &std::path::Path, kind: AskKind, appid: O
         AskKind::Night => {
             let date = chrono::NaiveDate::parse_from_str(day.unwrap_or(""), "%Y-%m-%d").map_err(|_| tr(repo::language(conn), "That isn't a valid date."))?;
             let year = chrono::Datelike::year(&chrono::Local::now().date_naive());
-            Ok(AskReason::Night { game: name_of(appid)?, day: moth_core::i18n::day_label_dow(repo::language(conn), date, year) })
+            Ok(AskReason::Night { game: name_of(appid)?, day: moth_core::i18n::day_phrase_dow(repo::language(conn), date, year) })
         }
         AskKind::Settings => Ok(AskReason::Settings),
     }
