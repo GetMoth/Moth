@@ -40,6 +40,10 @@ pub struct WishOfferView {
     pub strength: u8,
     /// The store's link exactly as ITAD gave it.
     pub url: String,
+    /// A CheapShark dollar price converted at a daily rate: shown as "about".
+    pub approx: bool,
+    /// A CheapShark price left in US dollars because no rate is known today.
+    pub usd: bool,
 }
 
 #[derive(Debug, Clone, Default, Serialize)]
@@ -324,6 +328,8 @@ fn offer_view(lang: Lang, p: &StorePrice, lowest: i64, regular: i64) -> Option<W
         cut: discount(p.amount_cents, regular),
         cut_weak: strength < 35,
         strength,
+        approx: p.url.as_deref().is_some_and(|u| crate::cheapshark::is_converted(u, &p.currency)),
+        usd: p.url.as_deref().is_some_and(|u| crate::cheapshark::is_unconverted(u, &p.currency)),
         url: p.url.clone()?,
     })
 }

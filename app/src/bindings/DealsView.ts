@@ -15,4 +15,12 @@ subtitle: string,
 /**
  * When the last price check ran and what it did, empty before the first one.
  */
-last_check: string, filters: Array<DealFilter>, items: Array<DealItem>, };
+last_check: string, filters: Array<DealFilter>, items: Array<DealItem>, 
+/**
+ * An IsThereAnyDeal key is saved, so its credit shows.
+ */
+itad: boolean, 
+/**
+ * Some price here was converted from dollars, so the exchange-rate credit shows.
+ */
+rates: boolean, };

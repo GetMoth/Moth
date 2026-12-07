@@ -1,11 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
 import { useApi } from "../../api";
 import type { PricesSetup } from "../../bindings/PricesSetup";
-import { t, uiLang } from "../../i18n/t";
+import { t } from "../../i18n/t";
 import { useShell } from "../../shell/context";
 import { ArtReport } from "./ArtReport";
 import { DetailRow, Rows } from "./detail";
-import { currencyAndCountry } from "./priceLabels";
 
 const optional = (on: boolean) => (on ? t("Optional · On") : t("Optional · Off"));
 
@@ -24,12 +23,9 @@ export function PricesRows() {
       live = false;
     };
   }, [api, revision]);
-  const shops = setup ? (setup.chosen.length === 0 || setup.chosen.length >= setup.shops.length ? t("All {}", setup.shops.length) : t("{} of {}", setup.chosen.length, setup.shops.length)) : "";
   return (
     <Rows id="prices" title={t("Prices")}>
-      <DetailRow id="prices" label={t("IsThereAnyDeal key")} value={setup ? (setup.key_saved ? t("Saved") : t("Not added")) : ""} />
-      <DetailRow id="prices" label={t("Currency")} value={setup ? currencyAndCountry(uiLang(), setup) : ""} />
-      {setup && setup.shops.length > 0 && <DetailRow id="prices" label={t("Shops")} value={shops} />}
+      <DetailRow id="prices" label={t("Prices")} value={setup ? (setup.key_saved ? t("CheapShark and IsThereAnyDeal") : t("CheapShark \u00b7 No key needed")) : ""} />
     </Rows>
   );
 }

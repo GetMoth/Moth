@@ -84,7 +84,7 @@ struct Net<'a> {
     gate: &'a Gate,
 }
 
-fn read(response: reqwest::blocking::Response) -> Result<String, NetError> {
+pub(crate) fn read(response: reqwest::blocking::Response) -> Result<String, NetError> {
     let status = response.status().as_u16();
     if status == 401 || status == 403 {
         return Err(NetError::Refused);
@@ -103,7 +103,7 @@ fn read(response: reqwest::blocking::Response) -> Result<String, NetError> {
     String::from_utf8(body).map_err(|_| NetError::Unreadable)
 }
 
-fn retry_after(response: &reqwest::blocking::Response) -> Option<Duration> {
+pub(crate) fn retry_after(response: &reqwest::blocking::Response) -> Option<Duration> {
     response.headers().get("retry-after")?.to_str().ok()?.trim().parse::<u64>().ok().map(Duration::from_secs)
 }
 

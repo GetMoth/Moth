@@ -77,6 +77,7 @@ pub mod igdb;
 pub mod igdb_key;
 pub mod itad_commands;
 pub mod itad;
+pub mod cheapshark;
 pub mod itad_key;
 pub mod imported_hours;
 pub mod installed_run;

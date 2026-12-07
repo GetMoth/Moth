@@ -25,7 +25,7 @@ const LAST_CHECK_FILE: &str = "itad_last_check.json";
 /// The plain-text note older versions wrote, in their language; removed when the first record replaces it.
 const OLD_LAST_CHECK_FILE: &str = "itad_last_check.txt";
 /// Every file the Deals note and the shop choice live in, for Delete all.
-pub(crate) const FILES: [&str; 3] = [LAST_CHECK_FILE, OLD_LAST_CHECK_FILE, SHOPS_FILE];
+pub(crate) const FILES: [&str; 4] = [LAST_CHECK_FILE, OLD_LAST_CHECK_FILE, SHOPS_FILE, crate::cheapshark::STATE_FILE];
 
 /// Keeps what the last price refresh did (when and why it stopped) so Deals can always say it, also after a restart.
 pub(crate) fn note_check(data_dir: &Path, outcome: Outcome) {
@@ -81,11 +81,32 @@ fn wishes(conn: &Connection, data_dir: &Path) -> Result<Vec<Wish>> {
 /// One check of every wishlist game, when a key is saved and no other check is running. A game checked in the last day is
 /// left alone (`itad.rs` keeps that rule). `None` means nothing was asked.
 pub fn refresh_in(conn: &mut Connection, data_dir: &Path, gate: &Gate) -> Option<ItadSummary> {
+    let _running = Running::start()?;
+    let itad = refresh_itad(conn, data_dir, gate);
+    refresh_cheapshark(conn, data_dir, gate);
+    itad
+}
+
+/// CheapShark's pass: no key, wishlist games and released DLC only; it fills the shops and games ITAD has no row for.
+fn refresh_cheapshark(conn: &mut Connection, data_dir: &Path, gate: &Gate) {
+    let Ok(wished) = wishes(conn, data_dir) else { return };
+    let country = repo::prices_country(conn);
+    match crate::cheapshark::refresh(conn, data_dir, &wished, &country, gate, &crate::cheapshark::Endpoints::production(), &now_text()) {
+        Ok(s) => {
+            log::info!("cheapshark priced={} unmatched={} stopped={:?}", s.priced, s.unmatched, s.stopped);
+            if s.priced > 0 {
+                crate::data_changed::announce(vec![moth_core::data_changed::DataArea::Library]);
+            }
+        }
+        Err(e) => log::warn!("cheapshark: {e:#}"),
+    }
+}
+
+fn refresh_itad(conn: &mut Connection, data_dir: &Path, gate: &Gate) -> Option<ItadSummary> {
     let Some(key) = itad_key::load(data_dir) else {
         note_check(data_dir, Outcome::NoKey);
         return None;
     };
-    let _running = Running::start()?;
     let wished = match wishes(conn, data_dir) {
         Ok(w) => w,
         Err(e) => {
@@ -155,10 +176,8 @@ fn series_for(conn: &Connection, appid: &str, summary: &moth_core::prices::Price
     Some(moth_core::prices::build_series(&events, &currency))
 }
 
-fn panel_state(any_checked: bool, data_dir: &Path) -> PanelState {
-    if !itad_key::saved(data_dir).unwrap_or(false) {
-        PanelState::Off
-    } else if REFUSED.load(Ordering::Acquire) {
+fn panel_state(any_checked: bool) -> PanelState {
+    if REFUSED.load(Ordering::Acquire) {
         PanelState::Error
     } else if RUNNING.load(Ordering::Acquire) && !any_checked {
         PanelState::Checking
@@ -207,7 +226,8 @@ fn deals_for(conn: &Connection, data_dir: &Path, candidates: Vec<Candidate>) -> 
         .map(|(appid, name, parent, summary, checked_at, series)| DealInput { appid, name, dlc_of: parent.as_ref().map(|(a, n)| (a.as_str(), n.as_str())), summary, checked_at: checked_at.as_deref(), series: series.as_ref() })
         .collect();
     let any_checked = loaded.iter().any(|l| l.4.is_some());
-    let mut view = deals_view::deals_view(lang, panel_state(any_checked, data_dir), &repo::prices_country(conn), chrono::Local::now().date_naive(), &now_text(), &inputs);
+    let mut view = deals_view::deals_view(lang, panel_state(any_checked), &repo::prices_country(conn), chrono::Local::now().date_naive(), &now_text(), &inputs);
+    view.itad = itad_key::saved(data_dir).unwrap_or(false);
     if let Some(noted) = last_check(data_dir) {
         view.last_check = deals_note::line(lang, &noted);
     }
@@ -353,12 +373,12 @@ mod tests {
     }
 
     #[test]
-    fn the_deals_are_off_without_a_key_and_empty() {
+    fn the_deals_are_ready_without_a_key_and_empty() {
         let conn = mem_conn();
         let dir = std::env::temp_dir().join(format!("moth-itadcmd-view-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let view = build_deals_view(&conn, &dir).unwrap();
-        assert_eq!(view.state, PanelState::Off);
+        assert_eq!(view.state, PanelState::Ready);
         assert!(view.items.is_empty());
     }
 
@@ -378,12 +398,12 @@ mod tests {
     }
 
     #[test]
-    fn a_card_price_is_off_without_a_key_and_holds_only_that_game() {
+    fn a_card_price_works_without_a_key_and_holds_only_that_game() {
         let conn = mem_conn();
         let dir = std::env::temp_dir().join(format!("moth-itadcmd-card-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let view = card_price(&conn, &dir, "1145350", "Hades II").unwrap();
-        assert_eq!(view.state, PanelState::Off);
+        assert_eq!(view.state, PanelState::Ready);
         assert!(view.items.is_empty());
     }
 
