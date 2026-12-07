@@ -15,10 +15,11 @@ use crate::heroic_library::HeroicLibrary;
 use crate::repo::OwnedGame;
 
 const MAX_DB_BYTES: u64 = 2 << 30;
+const MAX_WAL_BYTES: u64 = 256 << 20;
 const MAX_ROWS: usize = 200_000;
 
 const SQL: &str = "SELECT lr.releaseKey, \
-    (SELECT json_extract(gp.value, '$.title') FROM GamePieces gp JOIN GamePieceTypes gt ON gt.id = gp.gamePieceTypeId WHERE gp.releaseKey = lr.releaseKey AND gt.type LIKE '%title' LIMIT 1), \
+    (SELECT json_extract(gp.value, '$.title') FROM GamePieces gp JOIN GamePieceTypes gt ON gt.id = gp.gamePieceTypeId WHERE gp.releaseKey = lr.releaseKey AND gt.type IN ('title', 'originalTitle') ORDER BY (gt.type = 'title') DESC, gp.languageId LIMIT 1), \
     (SELECT MAX(minutesInGame) FROM GameTimes gt WHERE gt.releaseKey = lr.releaseKey), \
     (SELECT MAX(isOwned) FROM LicensedReleases l WHERE l.libraryId = lr.id), \
     (SELECT MAX(isHidden) FROM UserReleaseProperties u WHERE u.releaseKey = lr.releaseKey), \
@@ -33,7 +34,7 @@ impl Scratch {
     fn new() -> Option<Self> {
         let nanos = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).ok()?.subsec_nanos();
         let dir = std::env::temp_dir().join(format!("moth-galaxy-{}-{nanos}", std::process::id()));
-        std::fs::create_dir_all(&dir).ok()?;
+        std::fs::create_dir(&dir).ok()?;
         Some(Self(dir))
     }
 }
@@ -44,24 +45,61 @@ impl Drop for Scratch {
     }
 }
 
-/// Copies the database and its `-wal` and `-shm` beside it, so writes Galaxy has not folded in yet are seen.
-fn copy_db(db: &Path, into: &Path) -> Option<PathBuf> {
-    let meta = std::fs::metadata(db).ok()?;
-    if !meta.is_file() || meta.len() > MAX_DB_BYTES {
-        return None;
-    }
-    let target = into.join("galaxy.db");
-    std::fs::copy(db, &target).ok()?;
-    for suffix in ["-wal", "-shm"] {
-        let mut from = db.as_os_str().to_owned();
-        from.push(suffix);
-        let mut to = target.as_os_str().to_owned();
-        to.push(suffix);
-        if Path::new(&from).is_file() {
-            let _ = std::fs::copy(&from, &to);
+fn beside(path: &Path, suffix: &str) -> PathBuf {
+    let mut p = path.as_os_str().to_owned();
+    p.push(suffix);
+    PathBuf::from(p)
+}
+
+fn stamp(path: &Path) -> Option<(u64, std::time::SystemTime)> {
+    let m = std::fs::metadata(path).ok()?;
+    Some((m.len(), m.modified().ok()?))
+}
+
+/// Removes scratch folders an earlier crash left behind (they hold a copy of Galaxy's database).
+fn sweep_stale() {
+    let Ok(entries) = std::fs::read_dir(std::env::temp_dir()) else { return };
+    for e in entries.flatten() {
+        let old = e.metadata().and_then(|m| m.modified()).ok().and_then(|t| t.elapsed().ok()).is_some_and(|age| age > std::time::Duration::from_secs(3600));
+        if old && e.file_name().to_string_lossy().starts_with("moth-galaxy-") {
+            let _ = std::fs::remove_dir_all(e.path());
         }
     }
-    Some(target)
+}
+
+/// Copies the database, then its `-wal`, beside each other so writes Galaxy has not folded in yet are
+/// seen. The `-shm` is not copied: SQLite rebuilds it from the log. If either file changed while
+/// copying, the copy is taken once more; a second change gives up.
+fn copy_db(db: &Path, into: &Path) -> Option<PathBuf> {
+    let target = into.join("galaxy.db");
+    let wal = beside(db, "-wal");
+    for _ in 0..2 {
+        let before = (stamp(db)?, stamp(&wal));
+        if !std::fs::metadata(db).ok()?.is_file() || before.0 .0 > MAX_DB_BYTES || before.1.is_some_and(|w| w.0 > MAX_WAL_BYTES) {
+            return None;
+        }
+        std::fs::copy(db, &target).ok()?;
+        let _ = std::fs::remove_file(beside(&target, "-wal"));
+        if before.1.is_some() {
+            std::fs::copy(&wal, beside(&target, "-wal")).ok()?;
+        }
+        if before == (stamp(db)?, stamp(&wal)) {
+            return Some(target);
+        }
+    }
+    None
+}
+
+/// The tables the query reads must be real tables: a planted view of the same name would run its own SQL.
+fn has_library_tables(conn: &Connection) -> bool {
+    let n: i64 = conn
+        .query_row(
+            "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name IN ('LibraryReleases','LicensedReleases','ReleaseProperties','UserReleaseProperties','GamePieces','GamePieceTypes','GameTimes')",
+            [],
+            |r| r.get(0),
+        )
+        .unwrap_or(0);
+    n == 7
 }
 
 fn rows_of(conn: &Connection) -> Option<Vec<GalaxyRow>> {
@@ -82,13 +120,21 @@ pub fn read_db(db: &Path) -> Option<Vec<GalaxyGame>> {
     let scratch = Scratch::new()?;
     let copy = copy_db(db, &scratch.0)?;
     let conn = Connection::open_with_flags(&copy, OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX).ok()?;
+    conn.pragma_update(None, "trusted_schema", false).ok()?;
+    if !has_library_tables(&conn) {
+        return None;
+    }
     Some(galaxy::owned_games(&rows_of(&conn)?))
 }
 
 /// What Galaxy holds for GOG and Epic, in the shape of the Heroic library so the sync takes either.
 pub fn read(paths: &PathEnv) -> HeroicLibrary {
     let mut out = HeroicLibrary::default();
-    for db in locations(paths).galaxy_dbs {
+    let dbs = locations(paths).galaxy_dbs;
+    if !dbs.is_empty() {
+        sweep_stale();
+    }
+    for db in dbs {
         let Some(games) = read_db(Path::new(&db)) else { continue };
         for g in games {
             let (prefix, target) = match g.store {
@@ -142,12 +188,12 @@ mod tests {
              CREATE TABLE GamePieces(releaseKey TEXT, gamePieceTypeId INTEGER, userId INTEGER, value TEXT, languageId INTEGER);
              CREATE TABLE GameTimes(userId INTEGER, releaseKey TEXT, minutesInGame INTEGER);
              CREATE TABLE ProductAuthorizations(clientSecret TEXT);
-             INSERT INTO GamePieceTypes VALUES (1, 'originalTitle'), (2, 'title');
+             INSERT INTO GamePieceTypes VALUES (1, 'originalTitle'), (2, 'title'), (3, 'sortingTitle');
              INSERT INTO LibraryReleases VALUES (1,1,'gog_10'), (2,1,'epic_AAA'), (3,1,'steam_5'), (4,1,'gog_11'), (5,1,'epic_BBB');
              INSERT INTO LicensedReleases VALUES (1,1), (2,1), (3,1), (4,1), (5,0);
              INSERT INTO ReleaseProperties VALUES ('gog_10',0,1,'10'), ('epic_AAA',-1,-1,'A'), ('gog_11',1,1,'11');
              INSERT INTO UserReleaseProperties VALUES (1,'gog_10',0,1);
-             INSERT INTO GamePieces VALUES ('gog_10',2,1,'{\"title\":\"Witcher 3\"}',0), ('epic_AAA',2,1,'{\"title\":\"Fortnite\"}',0), ('gog_11',2,1,'{\"title\":\"Witcher DLC\"}',0), ('epic_BBB',2,1,'{\"title\":\"Pass\"}',0);
+             INSERT INTO GamePieces VALUES ('gog_10',3,1,'{\"title\":\"witcher 3, the\"}',0), ('gog_10',2,1,'{\"title\":\"Witcher 3\"}',0), ('epic_AAA',2,1,'{\"title\":\"Fortnite\"}',0), ('gog_11',2,1,'{\"title\":\"Witcher DLC\"}',0), ('epic_BBB',2,1,'{\"title\":\"Pass\"}',0);
              INSERT INTO GameTimes VALUES (1,'gog_10',600), (1,'epic_AAA',30);
              INSERT INTO ProductAuthorizations VALUES ('secret');",
         )
@@ -165,6 +211,16 @@ mod tests {
         assert_eq!(titles, [("Fortnite", Some(30)), ("Witcher 3", Some(600))]);
         assert_eq!(std::fs::metadata(&db).unwrap().len(), before);
         assert!(read_db(&scratch.0.join("missing.db")).is_none());
+    }
+
+    #[test]
+    fn a_view_standing_in_for_a_library_table_is_refused() {
+        let scratch = Scratch::new().unwrap();
+        let db = fixture(&scratch.0);
+        let c = Connection::open(&db).unwrap();
+        c.execute_batch("DROP TABLE GameTimes; CREATE VIEW GameTimes AS SELECT 1 AS userId, 'gog_10' AS releaseKey, 5 AS minutesInGame;").unwrap();
+        drop(c);
+        assert!(read_db(&db).is_none());
     }
 
     #[test]

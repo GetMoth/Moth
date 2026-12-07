@@ -3,6 +3,6 @@ import type { SteamKeyState } from "./SteamKeyState";
 
 export type SteamKeyStatus = { state: SteamKeyState, 
 /**
- * Games the key lists as owned, and local games it does not list (family-shared); only with a key.
+ * Games the key lists as owned, and local games it does not list (family-shared); none until a keyed read has succeeded.
  */
 owned: number | null, shared: number | null, };

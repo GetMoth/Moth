@@ -56,7 +56,7 @@ pub enum SteamKeyState {
 #[cfg_attr(test, derive(ts_rs::TS), ts(export))]
 pub struct SteamKeyStatus {
     pub state: SteamKeyState,
-    /// Games the key lists as owned, and local games it does not list (family-shared); only with a key.
+    /// Games the key lists as owned, and local games it does not list (family-shared); none until a keyed read has succeeded.
     pub owned: Option<u32>,
     pub shared: Option<u32>,
 }
@@ -151,13 +151,27 @@ fn key_status(state: &AppState) -> SteamKeyStatus {
     if crate::steam_setup::steam_key(&state.repo_root, &state.data_dir).is_none() {
         return no_key();
     }
-    let counts = state.open_read().ok().and_then(|conn| {
-        let id = crate::repo::linked_steam_id(&conn).ok().flatten()?;
-        let shared = crate::repo::load_family_shared(&conn, &id).ok()?.len();
-        let all = crate::repo::load_owned_games(&conn, &id).ok()?.keys().filter(|a| moth_core::stores::Store::of(a) == moth_core::stores::Store::Steam).count();
+    match state.open_read() {
+        Ok(conn) => key_status_in(&conn),
+        Err(_) => SteamKeyStatus { state: SteamKeyState::Added, owned: None, shared: None },
+    }
+}
+
+/// A saved key's state and counts. The counts stay none until a keyed read has succeeded, so a failed or
+/// unfinished first read shows no figure rather than a false 0.
+fn key_status_in(conn: &rusqlite::Connection) -> SteamKeyStatus {
+    let sync = crate::sync_state::load(conn).ok().and_then(|mut s| s.remove("steam"));
+    let read_once = sync.as_ref().is_some_and(|s| s.last_sync_at.is_some());
+    let private = sync.and_then(|s| s.last_error).is_some_and(|e| e == moth_core::steam_public::PRIVATE_ERROR);
+    let counts = (|| {
+        if !read_once {
+            return None;
+        }
+        let id = crate::repo::linked_steam_id(conn).ok().flatten()?;
+        let shared = crate::repo::load_family_shared(conn, &id).ok()?.len();
+        let all = crate::repo::load_owned_games(conn, &id).ok()?.keys().filter(|a| moth_core::stores::Store::of(a) == moth_core::stores::Store::Steam).count();
         Some((u32::try_from(all.saturating_sub(shared)).ok()?, u32::try_from(shared).ok()?))
-    });
-    let private = state.open_read().ok().and_then(|conn| crate::sync_state::load(&conn).ok()).and_then(|mut s| s.remove("steam")).and_then(|s| s.last_error).is_some_and(|e| e.contains("private"));
+    })();
     let state = if private { SteamKeyState::Private } else { SteamKeyState::Added };
     SteamKeyStatus { state, owned: counts.map(|c| c.0), shared: counts.map(|c| c.1) }
 }
@@ -239,6 +253,30 @@ pub fn first_run_steam_skip(picked: State<FirstRunSteam>) -> IpcResult<()> {
 mod tests {
     use super::*;
     use moth_core::installed::steam_local::LocalAccount;
+
+    #[test]
+    fn the_private_state_comes_from_the_error_the_keyed_read_stores_and_counts_wait_for_a_good_read() {
+        let conn = crate::db::open(Path::new(":memory:")).unwrap();
+        let stub = |body: &'static str| {
+            use std::io::{Read, Write};
+            let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+            let url = format!("http://{}/owned", listener.local_addr().unwrap());
+            std::thread::spawn(move || {
+                let (mut s, _) = listener.accept().unwrap();
+                let mut buf = [0u8; 2048];
+                let _ = s.read(&mut buf);
+                let _ = write!(s, "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len());
+            });
+            url
+        };
+        let err = crate::fetch::fetch_owned_games_from(&stub(r#"{"response":{}}"#), "0123456789ABCDEF0123456789ABCD12", "76561198000000000").unwrap_err();
+        let stored = moth_core::sync::short_reason(&crate::bounded::reason_in(moth_core::i18n::Lang::English, &err));
+        crate::sync_state::record_error(&conn, "steam", &stored).unwrap();
+        let k = key_status_in(&conn);
+        assert_eq!((k.state, k.owned, k.shared), (SteamKeyState::Private, None, None));
+        crate::sync_state::record_error(&conn, "steam", "Steam sign-in expired: sign in again").unwrap();
+        assert_eq!(key_status_in(&conn).state, SteamKeyState::Added);
+    }
 
     fn account(id: &str, seen: i64) -> LocalAccount {
         LocalAccount { steam_id: id.into(), display_name: format!("name-{id}"), last_seen: seen }
