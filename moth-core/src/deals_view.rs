@@ -51,6 +51,10 @@ pub struct DealItem {
     pub shop: String,
     /// The cheapest store's link exactly as ITAD gave it; empty when it gave none.
     pub url: String,
+    /// The cheapest price is a CheapShark dollar price converted at a daily rate, so it is shown as "about".
+    pub approx: bool,
+    /// The cheapest price is a CheapShark price left in US dollars (no rate today).
+    pub usd: bool,
     pub verdict: String,
     /// "Nothing has been cheaper." or "€2.00 above its lowest ever".
     pub verdict_line: String,
@@ -88,6 +92,10 @@ pub struct DealsView {
     pub last_check: String,
     pub filters: Vec<DealFilter>,
     pub items: Vec<DealItem>,
+    /// An IsThereAnyDeal key is saved, so its credit shows.
+    pub itad: bool,
+    /// Some price here was converted from dollars, so the exchange-rate credit shows.
+    pub rates: bool,
 }
 
 fn item_of(lang: Lang, today: NaiveDate, input: &DealInput) -> Option<DealItem> {
@@ -116,6 +124,8 @@ fn item_of(lang: Lang, today: NaiveDate, input: &DealInput) -> Option<DealItem> 
         cheapest: v.cheapest.unwrap_or_default(),
         shop: v.shop.unwrap_or_default(),
         url: v.offers.first().map(|o| o.url.clone()).unwrap_or_default(),
+        approx: v.offers.first().is_some_and(|o| o.approx),
+        usd: v.offers.first().is_some_and(|o| o.usd),
         verdict: v.verdict.unwrap_or_default(),
         verdict_line: v.above.unwrap_or_default(),
         sale_story: history.as_ref().map(|h| h.story.clone()).unwrap_or_default(),
@@ -144,7 +154,8 @@ pub fn deals_view(lang: Lang, state: PanelState, country: &str, today: NaiveDate
         DealFilter { key: "all".into(), label: tr(lang, "All"), count: items.len() as u32 },
     ];
     let last_check = checked.clone();
-    DealsView { state, today: today.format("%Y-%m-%d").to_string(), checked, country: country.to_string(), subtitle, last_check, filters, items }
+    let rates = items.iter().any(|i| i.approx || i.offers.iter().any(|o| o.approx));
+    DealsView { state, today: today.format("%Y-%m-%d").to_string(), checked, country: country.to_string(), subtitle, last_check, filters, items, itad: false, rates }
 }
 
 #[cfg(test)]
@@ -192,5 +203,31 @@ mod tests {
         let v = deals_view(Lang::English, PanelState::Ready, "DE", d("2026-11-28"), "2026-11-28T10:00:00Z", &inputs);
         assert_eq!(v.last_check, "Refreshed 3 h ago");
         assert_eq!(v.last_check, v.checked);
+    }
+
+    fn from_cheapshark(currency: &str) -> PriceSummary {
+        let mut s = summary(2999, 4999, 2000);
+        s.prices[0].currency = currency.into();
+        s.history_low.as_mut().unwrap().currency = currency.into();
+        s.prices[0].url = Some(crate::cheapshark::redirect_url("abc"));
+        s
+    }
+
+    #[test]
+    fn a_converted_cheapshark_price_is_about_and_a_dollar_one_is_marked_usd() {
+        let (eur, usd, itad) = (from_cheapshark("EUR"), from_cheapshark("USD"), summary(2999, 4999, 2000));
+        let inputs = [
+            DealInput { appid: "1", name: "A", dlc_of: None, summary: &eur, checked_at: None, series: None },
+            DealInput { appid: "2", name: "B", dlc_of: None, summary: &usd, checked_at: None, series: None },
+            DealInput { appid: "3", name: "C", dlc_of: None, summary: &itad, checked_at: None, series: None },
+        ];
+        let v = deals_view(Lang::English, PanelState::Ready, "DE", d("2026-11-28"), "2026-11-28T10:00:00Z", &inputs);
+        let by = |id: &str| v.items.iter().find(|i| i.appid == id).unwrap();
+        assert!(by("1").approx && !by("1").usd && by("1").offers[0].approx);
+        assert!(!by("2").approx && by("2").usd && by("2").offers[0].usd);
+        assert!(!by("3").approx && !by("3").usd);
+        assert!(v.rates);
+        let plain = deals_view(Lang::English, PanelState::Ready, "DE", d("2026-11-28"), "2026-11-28T10:00:00Z", &inputs[2..]);
+        assert!(!plain.rates);
     }
 }

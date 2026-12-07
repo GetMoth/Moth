@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useApi } from "../../api";
 import { Button } from "../../components/Button";
 import { coverImage } from "../../components/coverImage";
@@ -13,14 +13,57 @@ import { countFor, kindOf, showsIn, usePricesView, type PriceFilterKey, type Pri
 import { strengthStyle } from "./wishMath";
 
 const ITAD_SITE = "https://isthereanydeal.com/";
+const CHEAPSHARK_SITE = "https://www.cheapshark.com";
+const RATES_SITE = "https://www.exchangerate-api.com";
 
-/** The credit IsThereAnyDeal gets wherever its prices show. The name is a brand and is not translated. */
-export function Credit() {
+function CreditLink({ href, children }: { href: string; children: ReactNode }) {
   const api = useApi();
   return (
-    <button type="button" className="tn-wish-credit" onClick={() => void api.openLink(ITAD_SITE).catch(() => {})}>
-      {t("Prices by {}", "IsThereAnyDeal")}
+    <button type="button" className="tn-wish-credit" onClick={() => void api.openLink(href).catch(() => {})}>
+      {children}
     </button>
+  );
+}
+
+/** The credits wherever prices show: each source by name (brands, not translated), and the exchange rates when a price was converted. */
+export function Credit({ itad = true, rates = false }: { itad?: boolean; rates?: boolean }) {
+  return (
+    <>
+      {itad && <CreditLink href={ITAD_SITE}>{t("Prices by {}", "IsThereAnyDeal")}</CreditLink>}
+      {itad && " \u00b7 "}
+      <CreditLink href={CHEAPSHARK_SITE}>{t("Prices by {}", "CheapShark")}</CreditLink>
+      {rates && " \u00b7 "}
+      {rates && <CreditLink href={RATES_SITE}>{t("Rates by {}", "ExchangeRate-API")}</CreditLink>}
+    </>
+  );
+}
+
+/** A price: a converted CheapShark price reads "about"; one with no rate stays in US dollars and says so. */
+function Price({ text, approx, usd }: { text: string; approx: boolean; usd: boolean }) {
+  if (approx) return <AboutPrice text={text} />;
+  if (usd) {
+    return (
+      <>
+        {text}
+        <span className="tn-usd" title={t("In US dollars: no exchange rate today")}>
+          USD
+        </span>
+      </>
+    );
+  }
+  return <>{text}</>;
+}
+
+/** "about {}" with the price in the slot, so a language can put the word where it belongs; only the word is muted. */
+function AboutPrice({ text }: { text: string }) {
+  const marker = "\u0000";
+  const [before, after] = t("about {}", marker).split(marker);
+  return (
+    <>
+      {before && <span className="tn-approx">{before}</span>}
+      {text}
+      {after && <span className="tn-approx tn-approx-after">{after}</span>}
+    </>
   );
 }
 
@@ -46,7 +89,7 @@ function PriceRow({ item, on, onPick }: { item: PriceItem; on: boolean; onPick: 
       <Cut text={item.cut} strength={item.strength} />
       <span className="tn-wish-game-pricebox">
         <span className="tn-wish-game-price tn-deal" style={strengthStyle(item.strength)}>
-          {item.cheapest}
+          <Price text={item.cheapest} approx={item.approx} usd={item.usd} />
         </span>
         {item.strength >= 50 ? (
           <span className="tn-wish-game-verdict tn-deal" style={strengthStyle(item.strength)}>
@@ -62,14 +105,14 @@ function PriceRow({ item, on, onPick }: { item: PriceItem; on: boolean; onPick: 
 function OfferRow({ offer: o, first }: { offer: PriceOffer; first: string }) {
   const api = useApi();
   return (
-    <button type="button" className="tn-wish-offer" data-same={o.title === first ? "" : undefined} onClick={() => void api.openLink(o.url).catch(() => {})} aria-label={t("{} at {}, {}", o.title, o.shop, o.price)}>
+    <button type="button" className="tn-wish-offer" data-same={o.title === first ? "" : undefined} onClick={() => void api.openLink(o.url).catch(() => {})} aria-label={t("{} at {}, {}", o.title, o.shop, o.approx ? t("about {}", o.price) : o.price)}>
       <span className="tn-wish-offer-shop">{o.shop}</span>
       <span className="tn-wish-offer-title">{o.title}</span>
       <span className="tn-wish-offer-cut">
         <Cut text={o.cut} strength={o.strength} />
       </span>
       <span className="tn-wish-offer-price tn-deal" style={strengthStyle(o.strength)}>
-        {o.price}
+        <Price text={o.price} approx={o.approx} usd={o.usd} />
       </span>
       <Icon name="arrow-square-out" size={14} />
     </button>
@@ -103,7 +146,7 @@ function TopStores({ item }: { item: PriceItem }) {
  * The picked game: a verdict ("Good price"), today's price with its discount and a link to the cheapest store, the meter from
  * lowest ever to regular, how often it goes on sale, a year of prices, and the stores.
  */
-export function PriceDetail({ item, view, onOpen }: { item: PriceItem; view: Pick<PricesView, "today" | "checked">; onOpen: () => void }) {
+export function PriceDetail({ item, view, onOpen }: { item: PriceItem; view: Pick<PricesView, "today" | "checked" | "itad" | "rates">; onOpen: () => void }) {
   const api = useApi();
   return (
     <div className="tn-wish-detail" aria-live="polite">
@@ -119,7 +162,7 @@ export function PriceDetail({ item, view, onOpen }: { item: PriceItem; view: Pic
         </div>
         <div className="tn-wish-now-block">
           <span className="tn-wish-big tn-deal" style={strengthStyle(item.strength)}>
-            {item.cheapest}
+            <Price text={item.cheapest} approx={item.approx} usd={item.usd} />
           </span>
           <span className="tn-wish-shop">
             <Cut text={item.cut} strength={item.strength} big />
@@ -135,7 +178,7 @@ export function PriceDetail({ item, view, onOpen }: { item: PriceItem; view: Pic
       <PriceChart item={item} today={view.today} />
       <TopStores item={item} />
       <p className="tn-wish-checked">
-        {view.checked} · <Credit />
+        {view.checked} · <Credit itad={view.itad} rates={view.rates} />
       </p>
     </div>
   );
@@ -275,7 +318,7 @@ export function Prices({ onOpen, onWishlist, wishlistEmpty = false }: { onOpen: 
             </Button>
           )}
           <p className="tn-wish-checked">
-            {view.checked} · <Credit />
+            {view.checked} · <Credit itad={view.itad} rates={view.rates} />
           </p>
         </div>
       ) : (

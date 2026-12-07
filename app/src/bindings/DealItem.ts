@@ -26,7 +26,15 @@ meter: number, cheapest: string, shop: string,
 /**
  * The cheapest store's link exactly as ITAD gave it; empty when it gave none.
  */
-url: string, verdict: string, 
+url: string, 
+/**
+ * The cheapest price is a CheapShark dollar price converted at a daily rate, so it is shown as "about".
+ */
+approx: boolean, 
+/**
+ * The cheapest price is a CheapShark price left in US dollars (no rate today).
+ */
+usd: boolean, verdict: string, 
 /**
  * "Nothing has been cheaper." or "€2.00 above its lowest ever".
  */

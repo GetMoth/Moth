@@ -20,4 +20,12 @@ strength: number,
 /**
  * The store's link exactly as ITAD gave it.
  */
-url: string, };
+url: string, 
+/**
+ * A CheapShark dollar price converted at a daily rate: shown as "about".
+ */
+approx: boolean, 
+/**
+ * A CheapShark price left in US dollars because no rate is known today.
+ */
+usd: boolean, };

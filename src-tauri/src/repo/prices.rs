@@ -84,6 +84,38 @@ pub fn save_prices(conn: &Connection, appid: &str, summary: &PriceSummary, now: 
     })
 }
 
+/// CheapShark's rows for a game: each shop's row is written unless an ITAD row already holds that shop, and CheapShark rows for
+/// shops it no longer lists are removed. Its cheapest-ever price stands in as the history low only when ITAD has no match for the game.
+pub fn save_cheapshark_prices(conn: &Connection, appid: &str, summary: &PriceSummary, now: &str) -> Result<()> {
+    let like = format!("{}%", crate::cheapshark::LINK_PREFIX);
+    crate::db::write(conn, |tx| {
+        let shops: Vec<&str> = summary.prices.iter().map(|p| p.shop.as_str()).collect();
+        let mut stmt = tx.prepare("SELECT shop FROM wishlist_prices WHERE appid = ?1 AND url LIKE ?2")?;
+        let ours = stmt.query_map(params![appid, like], |r| r.get::<_, String>(0))?.collect::<rusqlite::Result<Vec<_>>>()?;
+        drop(stmt);
+        for shop in ours.iter().filter(|s| !shops.contains(&s.as_str())) {
+            tx.execute("DELETE FROM wishlist_prices WHERE appid = ?1 AND shop = ?2", params![appid, shop])?;
+        }
+        for p in &summary.prices {
+            tx.execute(
+                "INSERT INTO wishlist_prices (appid, shop, amount_cents, currency, regular_cents, cut, url, matched_title, checked_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)
+                 ON CONFLICT(appid, shop) DO UPDATE SET amount_cents = excluded.amount_cents, currency = excluded.currency, regular_cents = excluded.regular_cents, cut = excluded.cut, url = excluded.url, matched_title = excluded.matched_title, checked_at = excluded.checked_at
+                 WHERE wishlist_prices.url LIKE ?10",
+                params![appid, p.shop, p.amount_cents, p.currency, p.regular_cents, p.cut, p.url, p.matched_title, now, like],
+            )?;
+        }
+        let itad_knows: bool = tx.query_row("SELECT EXISTS(SELECT 1 FROM itad_matches WHERE appid = ?1 AND itad_id IS NOT NULL)", [appid], |r| r.get(0))?;
+        if let (Some(low), false) = (&summary.history_low, itad_knows) {
+            tx.execute(
+                "INSERT INTO wishlist_price_lows (appid, amount_cents, currency, checked_at) VALUES (?1, ?2, ?3, ?4)
+                 ON CONFLICT(appid) DO UPDATE SET amount_cents = excluded.amount_cents, currency = excluded.currency, checked_at = excluded.checked_at",
+                params![appid, low.amount_cents, low.currency, now],
+            )?;
+        }
+        Ok(())
+    })
+}
+
 pub fn load_prices(conn: &Connection, appid: &str) -> Result<(PriceSummary, Option<String>)> {
     let mut stmt = conn.prepare("SELECT shop, amount_cents, currency, regular_cents, cut, url, matched_title, checked_at FROM wishlist_prices WHERE appid = ?1 ORDER BY shop")?;
     let mut checked: Option<String> = None;

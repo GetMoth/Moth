@@ -308,6 +308,7 @@ fn source_in(conn: &Connection, id: &str, connections: &crate::settings::Connect
         connecting: false,
         importing: importing && !private_games,
         games,
+        found_here: if connected || !matches!(id, "steam" | "gog" | "epic") { 0 } else { games },
         last_error: if private_games { None } else { last_error },
         locked: connections.locked.contains(&id),
         private_games,

@@ -22,7 +22,7 @@ export type PriceState = DealsView["state"];
 /** Items come sorted by biggest discount first; each filter's flag is set in Rust, so the panel never decides what is on sale. */
 export type PricesView = DealsView;
 
-const waiting: PricesView = { state: "checking", today: "", checked: "", country: "", subtitle: "", last_check: "", filters: [], items: [] };
+const waiting: PricesView = { state: "checking", today: "", checked: "", country: "", subtitle: "", last_check: "", filters: [], items: [], itad: false, rates: false };
 
 /** The Deals panel from `MothApi`, read again whenever the shell's data changes. Shows "checking" until the first answer. */
 export function usePricesView(): PricesView {

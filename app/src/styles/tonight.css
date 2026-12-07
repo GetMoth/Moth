@@ -627,3 +627,6 @@ p.tn-wish-verdict-sub { margin: -4px 0 0; }
 [data-a11y="hc"] .tn-nolen { box-shadow: inset 0 0 0 1px var(--c-amber); }
 [data-tv="1"] .tn-nolen { padding: calc(16 * var(--tv-u)) calc(22 * var(--tv-u)); font-size: var(--tv-body); }
 [data-tv="1"] .tn-nolen > i { font-size: 1.2em; }
+.tn-approx { font: 500 0.72em / 1 var(--font-body); color: var(--c-text-3); margin-inline-end: 0.15em; letter-spacing: 0; text-shadow: none; -webkit-text-fill-color: currentColor; }
+.tn-usd { display: inline-block; margin-inline-start: 6px; padding: 1px 5px; border-radius: 4px; font: 500 10px / 1.4 var(--font-mono); color: var(--c-text-3); box-shadow: inset 0 0 0 1px var(--c-hairline); vertical-align: middle; letter-spacing: 0.04em; -webkit-text-fill-color: currentColor; }
+.tn-approx-after { margin-inline-start: 0.15em; margin-inline-end: 0; }

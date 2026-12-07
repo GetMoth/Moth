@@ -59,6 +59,7 @@ pub mod google_domains;
 pub mod handoff;
 pub mod hltb_problem;
 pub mod igdb;
+pub mod cheapshark;
 pub mod prices;
 pub mod prices_view;
 pub mod deals_note;

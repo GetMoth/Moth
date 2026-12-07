@@ -35,6 +35,8 @@ const SOURCES: Source[] = [
   { name: "IGDB", url: "https://www.igdb.com", logo: null, tag: KEY, lines: () => [t("Game data from IGDB.com: lengths and game info. Uses your own Twitch app key.")], note: false },
   { name: "SteamGridDB", url: "https://www.steamgriddb.com", logo: null, tag: KEY, lines: () => [t("Artwork, read with your own key."), t("Artwork from SteamGridDB.")], note: false },
   { name: "IsThereAnyDeal", url: "https://isthereanydeal.com", logo: null, tag: KEY, lines: () => [t("Wishlist prices and price history, read with your own key."), t("Prices from IsThereAnyDeal.com. Moth is not affiliated with IsThereAnyDeal.")], note: false },
+  { name: "CheapShark", url: "https://www.cheapshark.com", logo: null, tag: null, lines: () => [t("Store prices without a key, in US dollars, converted to your currency.")], note: false },
+  { name: "ExchangeRate-API", url: "https://www.exchangerate-api.com", logo: null, tag: null, lines: () => [t("Exchange rates for prices that come in US dollars.")], note: false },
 ];
 
 function Row({ s }: { s: Source }) {
@@ -80,7 +82,7 @@ export function DataSources() {
       </ul>
       <p className="st-sources-legal">
         {t(
-          "Moth is an independent app. It is not made by, connected to, or endorsed by Valve, Steam, GOG, Epic Games, Microsoft, Xbox, Sony Interactive Entertainment, PlayStation, Nintendo, IsThereAnyDeal, HowLongToBeat, IGDB, Twitch or SteamGridDB. All product names, logos and brands belong to their respective owners and are used only to say which service a game came from.",
+          "Moth is an independent app. It is not made by, connected to, or endorsed by Valve, Steam, GOG, Epic Games, Microsoft, Xbox, Sony Interactive Entertainment, PlayStation, Nintendo, IsThereAnyDeal, CheapShark, ExchangeRate-API, HowLongToBeat, IGDB, Twitch or SteamGridDB. All product names, logos and brands belong to their respective owners and are used only to say which service a game came from.",
         )}
       </p>
       <p className="st-sources-legal">{t("Steam and the Steam logo are trademarks and/or registered trademarks of Valve Corporation.")}</p>
