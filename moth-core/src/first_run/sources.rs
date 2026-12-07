@@ -26,6 +26,8 @@ pub struct SourceIn {
     pub connecting: bool,
     pub importing: bool,
     pub games: u32,
+    /// Games already in the library from this PC's own files while the store is not signed in; they count as found.
+    pub found_here: u32,
     pub last_error: Option<String>,
     pub locked: bool,
     /// Steam answered, but the profile's game details are private.
@@ -322,7 +324,7 @@ fn tiles(lang: Lang, ids: &[&str], all: &[SourceIn]) -> Vec<SourceTile> {
 pub fn stores_screen(lang: Lang, input: &SourcesIn) -> StoresScreen {
     let tiles = tiles(lang, &STORE_IDS, &input.sources);
     let connected = tiles.iter().filter(|t| t.can_disconnect).count() as u32;
-    let total: u32 = input.sources.iter().filter(|s| s.connected || s.importing).map(|s| s.games).sum();
+    let total: u32 = input.sources.iter().map(|s| if s.connected || s.importing { s.games } else { s.found_here }).sum();
     StoresScreen {
         title: tr(lang, "Where do you play?"),
         sub: tr(lang, "Connect any, or none. You can add more later in Settings."),
@@ -594,5 +596,14 @@ mod tests {
         assert_eq!(s.prices.add, "Add a price key");
         let one = stores_screen(Lang::English, &with(vec![SourceIn { connected: true, games: 1, ..src("steam") }]));
         assert_eq!((one.total_label.as_str(), one.continue_with.as_str()), ("game found", "Continue with 1 game"));
+    }
+
+    #[test]
+    fn games_found_on_this_pc_count_until_a_sign_in_takes_over() {
+        let found = SourceIn { games: 40, found_here: 40, ..src("gog") };
+        let s = stores_screen(Lang::English, &with(vec![found.clone(), SourceIn { connected: true, games: 100, ..src("steam") }]));
+        assert_eq!((s.total, s.continue_with.as_str()), (140, "Continue with 140 games"));
+        let signed_in = SourceIn { connected: true, games: 250, found_here: 0, ..found };
+        assert_eq!(stores_screen(Lang::English, &with(vec![signed_in])).total, 250);
     }
 }
