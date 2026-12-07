@@ -462,7 +462,7 @@ pub fn set_step(conn: &mut Connection, draft: &FirstRunDraft, data_dir: &Path, s
     let user = repo::current_user(conn).map_err(|e| e.to_string())?;
     crate::db::write_msg(conn, |conn| {
         let mut row = first_run_state::set_step(conn, &user, step, &now_text()).map_err(|e| e.to_string())?;
-        if let Some((base, holders)) = draft.evenings() {
+        if let Some((base, holders)) = draft.evenings().filter(|_| row.finished_at.is_none()) {
             let saved = first_run_state::SavedBaseline { started_at: row.started_at.clone(), hours_per_week: base.hours_per_week, week_start: base.week_start, holders };
             first_run_state::keep_baseline(conn, &user, &saved).map_err(|e| e.to_string())?;
         }

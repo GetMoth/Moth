@@ -4198,13 +4198,16 @@ what the steps show, not which there are. Desktop and the Deck keep Hello, Profi
   the baseline, so an old build that changed the sort order or the week start, carrying the hours along, does not turn
   off this part of Undo or stand in for a choice of hours. Which of the two keys holds the column is decided by the
   same rule the projection folds with (`set_events::legacy_holding`): the row holds a column when the column has no set
-  of its own or the row is newer. `pref_holder` and the "holds" test of `pref_chosen_since` both read it, so they can't
-  drift from what the table shows. Before this, the Undo rule read the row only while the column had no set at all, so
+  of its own or the row is newer. `pref_holder` and the "holds" test of `pref_chosen_since` both read it. The fold compares
+  only wall time and counter, while the log is ordered by device and sequence too, so on an equal (wall, counter) the
+  column's own set holds it even when the old row's device sorts later; `pref_chosen_since` therefore skips a candidate
+  from the other key that is not older than the holder, and Undo leaves the value the table shows. The fold itself is
+  left as it is, so every device keeps showing the same winner. Before this, the Undo rule read the row only while the column had no set at all, so
   an old build's 9 that came in during a rerun on a phone with its own 6 was wiped back to 6.
 
   The baseline's hours, week start and holders are also kept in the local `install` table
   (`first_run_state::keep_baseline`, keyed by profile, tied to the run by its `started_at`) by the first step write of a
-  run, so a restart mid-run takes them back instead of a new baseline that already holds the run's own Evenings answer.
+  run that has not finished (a stray step write after Finish keeps nothing, or a later Undo would go back to it), so a restart mid-run takes them back instead of a new baseline that already holds the run's own Evenings answer.
   Run setup again, Finish and Skip remove it. A key in `install` was picked over a column on `first_run_state` so the
   schema version does not move. The profile and picture part of the baseline stays in memory only: after a restart
   mid-run, Undo puts back the name and picture as they were at the restart.

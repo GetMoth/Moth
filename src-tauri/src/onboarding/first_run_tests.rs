@@ -952,3 +952,48 @@ fn undo_after_a_restart_mid_run_still_goes_back_to_the_hours_from_before_the_run
     undo_all(&mut conn, &undo, &done.undo);
     assert_eq!(prefs(&conn).hours_per_week, 7.0, "a new run keeps a new baseline, never the last run's");
 }
+
+#[test]
+fn undo_keeps_the_pc_hours_when_an_old_build_row_ties_with_them_and_its_device_sorts_after() {
+    for old_device in ["dzz", "daa"] {
+        let t = Tree::new();
+        let mut conn = t.conn();
+        let (draft, undo) = (FirstRunDraft::default(), UndoStore::default());
+        settings_here(&conn, 6.0);
+        replay(&mut conn, &draft).unwrap();
+        set_step(&mut conn, &draft, &t.data(), Step::Sync.ordinal(), None, None).unwrap();
+        let tie = now_ms() + 5;
+        their_set_at(&conn, "dpc", 1, &hours_key(), serde_json::json!(12.0), tie);
+        old_build_row_at(&conn, old_device, 9.0, "monday", tie);
+        assert_eq!(prefs(&conn).hours_per_week, 12.0, "on an equal stamp the column's own set holds it ({old_device})");
+        for step in [Step::PhoneGames, Step::Stores, Step::Profile] {
+            set_step(&mut conn, &draft, &t.data(), step.ordinal(), None, None).unwrap();
+        }
+        let done = finish(&mut conn, &draft, &undo, &t.data(), &phone_finish()).unwrap();
+        assert_eq!(prefs(&conn).hours_per_week, 12.0);
+        undo_all(&mut conn, &undo, &done.undo);
+        assert_eq!(prefs(&conn).hours_per_week, 12.0, "Undo leaves the value the table shows, not the tied old row's 9 ({old_device})");
+    }
+}
+
+#[test]
+fn a_step_written_after_finish_keeps_no_baseline_for_the_next_run() {
+    let t = Tree::new();
+    let mut conn = t.conn();
+    let undo = UndoStore::default();
+    seed_library(&conn);
+    settings_here(&conn, 10.0);
+    let draft = FirstRunDraft::default();
+    replay(&mut conn, &draft).unwrap();
+    set_step(&mut conn, &draft, &t.data(), Step::Evenings.ordinal(), Some(14), Some("monday")).unwrap();
+    let done = finish(&mut conn, &draft, &undo, &t.data(), &args(&[], false, 14, "monday")).unwrap();
+    set_step(&mut conn, &draft, &t.data(), Step::StartsTonight.ordinal(), None, None).unwrap();
+    undo_all(&mut conn, &undo, &done.undo);
+    assert_eq!(prefs(&conn).hours_per_week, 10.0);
+
+    let restarted = FirstRunDraft::default();
+    set_step(&mut conn, &restarted, &t.data(), Step::Evenings.ordinal(), Some(15), Some("monday")).unwrap();
+    let done = finish(&mut conn, &restarted, &undo, &t.data(), &args(&[], false, 15, "monday")).unwrap();
+    undo_all(&mut conn, &undo, &done.undo);
+    assert_eq!(prefs(&conn).hours_per_week, 10.0, "Undo goes back to the hours from before the run, not to a baseline a stray step saved after Finish");
+}

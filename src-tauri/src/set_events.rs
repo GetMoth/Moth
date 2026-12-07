@@ -681,15 +681,21 @@ pub fn pref_chosen_since(conn: &Connection, column: &str, since: Option<&PrefSta
     let index = SCALAR_COLUMNS.iter().position(|c| *c == column);
     let (wall, counter, device, seq) = since.cloned().unwrap_or((-1, 0, String::new(), 0));
     let mut stmt = conn.prepare(
-        "SELECT e.target, e.device, e.seq, e.json FROM event_log e WHERE e.kind = 'set' AND e.target IN (?1, ?2) AND e.wall_ms > 0
+        "SELECT e.target, e.device, e.seq, e.json, e.wall_ms, e.counter FROM event_log e WHERE e.kind = 'set' AND e.target IN (?1, ?2) AND e.wall_ms > 0
          AND (e.wall_ms, e.counter, e.device, e.seq) > (?3, ?4, ?5, ?6)
          AND NOT EXISTS (SELECT 1 FROM event_log c WHERE c.target = e.device || ':' || e.seq AND c.kind IN ('reverted', 'restored'))
          ORDER BY e.wall_ms DESC, e.counter DESC, e.device DESC, e.seq DESC",
     )?;
     let rows = stmt
-        .query_map(rusqlite::params![scalar, legacy_key, wall, counter, device, seq], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?, r.get::<_, i64>(2)?, r.get::<_, String>(3)?)))?
+        .query_map(rusqlite::params![scalar, legacy_key, wall, counter, device, seq], |r| {
+            Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?, r.get::<_, i64>(2)?, r.get::<_, String>(3)?, (r.get::<_, i64>(4)?, r.get::<_, i64>(5)?)))
+        })?
         .collect::<rusqlite::Result<Vec<_>>>()?;
-    for (key, device, seq, json) in rows {
+    let holder_at = stamp_of(conn, &holder)?;
+    for (key, device, seq, json, at) in rows {
+        if key != holder && holder_at.is_some_and(|h| at >= h) {
+            continue;
+        }
         if own.contains(moth_core::events::sessions::owner_of(&device)) {
             continue;
         }
