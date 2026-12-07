@@ -14,7 +14,6 @@
 
 <p align="center">
   <a href="https://getmoth.app">Website</a> ·
-  <a href="https://getmoth.app/#free">Get notified about the beta</a> ·
   <a href="https://getmoth.app/#faq">FAQ</a>
 </p>
 
