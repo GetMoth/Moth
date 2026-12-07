@@ -9,7 +9,7 @@
   Moth times your games in the background, brings in your past hours from Steam, GOG and Epic, and tells you when you'll finish the games you want to play next.<br>
   For Windows, Linux, Steam Deck and Android (no macOS or iPhone), in 27 languages.<br>
   There's no account, and paid themes only change the look.<br>
-  <b>Moth isn't out yet: the beta is coming soon.</b>
+
 </p>
 
 <p align="center">
