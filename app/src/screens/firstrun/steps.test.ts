@@ -21,3 +21,12 @@ describe("stored step ordinals", () => {
     expect(resumeStep(11, PHONE)).toBe("stores");
   });
 });
+
+describe("a held ordinal never skips setup", () => {
+  it("9 and 10, written by a build with the phone steps, start over at Hello on a desktop", () => {
+    const desktop = ["hello", "profile", "steam_library", "stores", "evenings", "lighting", "starts_tonight"] as const;
+    expect(resumeStep(9, desktop)).toBe("hello");
+    expect(resumeStep(10, desktop)).toBe("hello");
+    expect(resumeStep(11, desktop)).toBe("steam_library");
+  });
+});

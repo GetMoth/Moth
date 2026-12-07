@@ -1092,5 +1092,10 @@
  "{} of these games is yours.": "{} dari game ini milikmu.",
  "{} of these games are yours.|other": "{} dari game ini milikmu.",
  "{} is shared with you by family. Shared games get a small Shared tag.": "{} dibagikan keluarga kepadamu. Game yang dibagikan mendapat label kecil Dibagikan.",
- "{} are shared with you by family. Shared games get a small Shared tag.|other": "{} dibagikan keluarga kepadamu. Game yang dibagikan mendapat label kecil Dibagikan."
+ "{} are shared with you by family. Shared games get a small Shared tag.|other": "{} dibagikan keluarga kepadamu. Game yang dibagikan mendapat label kecil Dibagikan.",
+ "From GOG Galaxy on this computer": "Dari GOG Galaxy di komputer ini",
+ "From Heroic on this computer": "Dari Heroic di komputer ini",
+ "Sign in to Epic to see your whole library": "Masuk ke Epic untuk melihat seluruh pustakamu",
+ "Sign in to GOG to see your whole library": "Masuk ke GOG untuk melihat seluruh pustakamu",
+ "Sign in for your whole library and hours": "Masuk untuk melihat seluruh pustakamu dan jam mainmu"
 }

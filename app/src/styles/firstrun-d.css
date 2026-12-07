@@ -31,6 +31,12 @@
 .fr-store-reads { font: 400 13px / 1.4 var(--font-body); color: var(--c-text-2); }
 .fr-store-unofficial { font: 400 12px / 1.4 var(--font-body); color: var(--c-text-3); }
 .fr-store .fr-src-state { margin-top: auto; padding-top: 10px; }
+.fr-store[data-found] { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--brand) 40%, var(--c-control-ring)); }
+.fr-store-local { display: grid; gap: 6px; }
+.fr-local-source { display: inline-flex; align-items: center; gap: 6px; font: 400 12px / 1.4 var(--font-body); color: var(--c-text-3); }
+.fr-local-figs { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.fr-local-fig { font: 400 13px / 1.4 var(--font-body); color: var(--c-text-2); }
+.fr-local-fig b { font: 600 30px / 1 var(--font-display); letter-spacing: -0.03em; color: var(--c-highlight); font-variant-numeric: tabular-nums; margin-inline-end: 6px; }
 
 .fr-src-state { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-width: 0; }
 .fr-src-state[data-offline="true"] { opacity: 0.7; }

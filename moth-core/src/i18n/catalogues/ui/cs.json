@@ -1178,5 +1178,10 @@
  "{} are shared with you by family. Shared games get a small Shared tag.|few": "Sdílených od rodiny: {}. Sdílené hry mají malý štítek Sdílená.",
  "{} are shared with you by family. Shared games get a small Shared tag.|many": "Sdílených od rodiny: {}. Sdílené hry mají malý štítek Sdílená.",
  "{} are shared with you by family. Shared games get a small Shared tag.|one": "Sdílených od rodiny: {}. Sdílené hry mají malý štítek Sdílená.",
- "{} are shared with you by family. Shared games get a small Shared tag.|other": "Sdílených od rodiny: {}. Sdílené hry mají malý štítek Sdílená."
+ "{} are shared with you by family. Shared games get a small Shared tag.|other": "Sdílených od rodiny: {}. Sdílené hry mají malý štítek Sdílená.",
+ "From GOG Galaxy on this computer": "Z GOG Galaxy na tomto počítači",
+ "From Heroic on this computer": "Z Heroic na tomto počítači",
+ "Sign in to Epic to see your whole library": "Přihlas se k Epic a uvidíš celou knihovnu",
+ "Sign in to GOG to see your whole library": "Přihlas se ke GOG a uvidíš celou knihovnu",
+ "Sign in for your whole library and hours": "Přihlas se a uvidíš celou knihovnu i hodiny"
 }

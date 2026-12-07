@@ -1124,5 +1124,10 @@
  "{} of these games are yours.|other": "Neist mängudest {} on sinu omad.",
  "{} is shared with you by family. Shared games get a small Shared tag.": "{} jagab sinuga pere. Jagatud mängudel on väike silt Jagatud.",
  "{} are shared with you by family. Shared games get a small Shared tag.|one": "{} jagab sinuga pere. Jagatud mängudel on väike silt Jagatud.",
- "{} are shared with you by family. Shared games get a small Shared tag.|other": "{} jagab sinuga pere. Jagatud mängudel on väike silt Jagatud."
+ "{} are shared with you by family. Shared games get a small Shared tag.|other": "{} jagab sinuga pere. Jagatud mängudel on väike silt Jagatud.",
+ "From GOG Galaxy on this computer": "GOG Galaxyst selles arvutis",
+ "From Heroic on this computer": "Heroicust selles arvutis",
+ "Sign in to Epic to see your whole library": "Logi Epicusse sisse, et näha kogu oma kogu",
+ "Sign in to GOG to see your whole library": "Logi GOG-i sisse, et näha kogu oma kogu",
+ "Sign in for your whole library and hours": "Logi sisse, et näha kogu oma kogu ja tunde"
 }

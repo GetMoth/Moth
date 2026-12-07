@@ -1092,5 +1092,10 @@
  "{} of these games is yours.": "이 중 {}개가 내 게임이에요.",
  "{} of these games are yours.|other": "이 중 {}개가 내 게임이에요.",
  "{} is shared with you by family. Shared games get a small Shared tag.": "{}개는 가족이 공유한 게임이에요. 공유된 게임에는 작은 공유됨 태그가 붙어요.",
- "{} are shared with you by family. Shared games get a small Shared tag.|other": "{}개는 가족이 공유한 게임이에요. 공유된 게임에는 작은 공유됨 태그가 붙어요."
+ "{} are shared with you by family. Shared games get a small Shared tag.|other": "{}개는 가족이 공유한 게임이에요. 공유된 게임에는 작은 공유됨 태그가 붙어요.",
+ "From GOG Galaxy on this computer": "이 컴퓨터의 GOG Galaxy에서",
+ "From Heroic on this computer": "이 컴퓨터의 Heroic에서",
+ "Sign in to Epic to see your whole library": "Epic에 로그인하면 라이브러리 전체를 볼 수 있어요",
+ "Sign in to GOG to see your whole library": "GOG에 로그인하면 라이브러리 전체를 볼 수 있어요",
+ "Sign in for your whole library and hours": "로그인하면 라이브러리 전체와 플레이 시간을 볼 수 있어요"
 }

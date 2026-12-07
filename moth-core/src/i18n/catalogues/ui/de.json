@@ -1114,5 +1114,10 @@
  "{} of these games are yours.|other": "{} dieser Spiele gehören dir.",
  "{} is shared with you by family. Shared games get a small Shared tag.": "{} teilt deine Familie mit dir. Geteilte Spiele bekommen ein kleines Geteilt-Schild.",
  "{} are shared with you by family. Shared games get a small Shared tag.|one": "{} teilt deine Familie mit dir. Geteilte Spiele bekommen ein kleines Geteilt-Schild.",
- "{} are shared with you by family. Shared games get a small Shared tag.|other": "{} teilt deine Familie mit dir. Geteilte Spiele bekommen ein kleines Geteilt-Schild."
+ "{} are shared with you by family. Shared games get a small Shared tag.|other": "{} teilt deine Familie mit dir. Geteilte Spiele bekommen ein kleines Geteilt-Schild.",
+ "From GOG Galaxy on this computer": "Aus GOG Galaxy auf diesem Computer",
+ "From Heroic on this computer": "Aus Heroic auf diesem Computer",
+ "Sign in to Epic to see your whole library": "Melde dich bei Epic an, um deine ganze Bibliothek zu sehen",
+ "Sign in to GOG to see your whole library": "Melde dich bei GOG an, um deine ganze Bibliothek zu sehen",
+ "Sign in for your whole library and hours": "Melde dich an, um deine ganze Bibliothek und deine Stunden zu sehen"
 }

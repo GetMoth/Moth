@@ -1114,5 +1114,10 @@
  "{} of these games are yours.|other": "{} van deze games zijn van jou.",
  "{} is shared with you by family. Shared games get a small Shared tag.": "{} deelt je familie met je. Gedeelde games krijgen een klein Gedeeld-label.",
  "{} are shared with you by family. Shared games get a small Shared tag.|one": "{} deelt je familie met je. Gedeelde games krijgen een klein Gedeeld-label.",
- "{} are shared with you by family. Shared games get a small Shared tag.|other": "{} deelt je familie met je. Gedeelde games krijgen een klein Gedeeld-label."
+ "{} are shared with you by family. Shared games get a small Shared tag.|other": "{} deelt je familie met je. Gedeelde games krijgen een klein Gedeeld-label.",
+ "From GOG Galaxy on this computer": "Uit GOG Galaxy op deze computer",
+ "From Heroic on this computer": "Uit Heroic op deze computer",
+ "Sign in to Epic to see your whole library": "Meld je aan bij Epic om je hele bibliotheek te zien",
+ "Sign in to GOG to see your whole library": "Meld je aan bij GOG om je hele bibliotheek te zien",
+ "Sign in for your whole library and hours": "Meld je aan om je hele bibliotheek en je uren te zien"
 }

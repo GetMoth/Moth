@@ -15,6 +15,7 @@ import { useToast } from "../../components/toast-context";
 import { Dust } from "../../fx";
 import { num, tp } from "../../i18n/t";
 import { useSync } from "../../shell/sync";
+import { startSteamAfter } from "./steamRefresh";
 import { messageOf } from "../../shell/useUndoable";
 import { SteamDialog } from "../settings/SteamDialog";
 import { Dots } from "./parts";
@@ -396,8 +397,18 @@ export function SteamLibrary({ copy, privateCopy, onBack, onNext, onConnected }:
   /** Refreshes Steam the way Settings does, then reads again: only then are the owned and shared counts, or the private state, real. */
   const refresh = () => {
     setReading(true);
-    sync.start("steam", () => void reload().finally(() => setReading(false)));
+    startSteamAfter(sync, () => void reload().finally(() => setReading(false)));
   };
+
+  const steamScope = sync.scope;
+  const wasSteam = useRef(steamScope === "steam");
+  useEffect(() => {
+    if (steamScope === "steam") wasSteam.current = true;
+    else if (steamScope === null && wasSteam.current) {
+      wasSteam.current = false;
+      void reload();
+    }
+  });
   const keySaved = () => {
     void reload();
     refresh();
@@ -420,8 +431,12 @@ export function SteamLibrary({ copy, privateCopy, onBack, onNext, onConnected }:
   if (scene === "found" && read) {
     title = (
       <>
-        {w.found_top}
-        <br />
+        {w.found_top && (
+          <>
+            {w.found_top}
+            <br />
+          </>
+        )}
         <span className="fr-lit-text sl-lit">{w.found_lit}</span>
       </>
     );
@@ -489,8 +504,12 @@ export function SteamLibrary({ copy, privateCopy, onBack, onNext, onConnected }:
   } else if (scene === "installed_only" && read) {
     title = (
       <>
-        {w.installed_top}
-        <br />
+        {w.installed_top && (
+          <>
+            {w.installed_top}
+            <br />
+          </>
+        )}
         <span className="fr-lit-text sl-lit">{w.installed_lit}</span>
       </>
     );
@@ -536,7 +555,7 @@ export function SteamLibrary({ copy, privateCopy, onBack, onNext, onConnected }:
             </Button>
           )}
         </div>
-        {withKey && scene !== "loading" && <KeyBox w={w} read={read} installed={scene === "installed_only"} privateCopy={privateCopy} reading={reading} onSaved={keySaved} onRetry={refresh} />}
+        {withKey && scene !== "loading" && <KeyBox w={w} read={read} installed={scene === "installed_only"} privateCopy={privateCopy} reading={reading || (sync.scope === "steam" && read?.key.state === "added")} onSaved={keySaved} onRetry={refresh} />}
         <Button variant="ghost" className="fr-quiet fr-back sl-back" icon="arrow-left" onClick={onBack}>
           {w.back}
         </Button>

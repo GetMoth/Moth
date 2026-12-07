@@ -30,6 +30,8 @@ import type { ViewMode } from "../bindings/ViewMode";
 import type { WatcherNotice } from "../bindings/WatcherNotice";
 import type { SteamQrView } from "../bindings/SteamQrView";
 import type { SteamLibraryRead } from "../bindings/SteamLibraryRead";
+import type { LocalStore } from "../bindings/LocalStore";
+import type { StoreLocalRead } from "../bindings/StoreLocalRead";
 import type { SteamSetup } from "../bindings/SteamSetup";
 import type { StoreConnected } from "../bindings/StoreConnected";
 import type { StoreChange } from "../bindings/StoreChange";
@@ -614,6 +616,8 @@ export interface MothApi {
   skipSteamLibrary(): Promise<void>;
   /** Starts the Steam client ("Open Steam" while no one is signed in). */
   openSteamClient(): Promise<void>;
+  /** What GOG Galaxy, Heroic or the installed games on this computer hold for GOG or Epic, read again on each call. Read only. */
+  getStoreLocalRead(store: LocalStore): Promise<StoreLocalRead>;
   /** Steam: opens Moth's own sign-in window (OpenID). The result arrives as `onStoreConnected`; the page never sees the assertion. */
   steamLoginStart(): Promise<void>;
   /** Closes the Steam window; `onStoreConnected` then reports the cancel. */

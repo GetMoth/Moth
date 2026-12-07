@@ -4,6 +4,9 @@ import type { FirstRunResume } from "../bindings/FirstRunResume";
 import type { FirstRunView } from "../bindings/FirstRunView";
 import type { SteamQrView } from "../bindings/SteamQrView";
 import type { SteamLibraryRead } from "../bindings/SteamLibraryRead";
+import type { LocalStore } from "../bindings/LocalStore";
+import type { StoreLocalRead } from "../bindings/StoreLocalRead";
+import type { StoreLocalSource } from "../bindings/StoreLocalSource";
 import type { PlayResult } from "../bindings/PlayResult";
 import type { SyncProgress } from "../bindings/SyncProgress";
 import type { MothApi } from "./MothApi";
@@ -39,6 +42,20 @@ function steamScene(): SteamScene {
 
 /** `?steamlib=key_refused`: every key is refused, so the refused key box can be seen. */
 export const steamKeysRefused = (): boolean => steamScene() === "key_refused";
+
+/** `?tiles=gog:galaxy,epic:installed` picks what each store's local read finds; nothing is found otherwise. */
+export function storeLocalRead(store: LocalStore): StoreLocalRead {
+  const params = typeof location === "undefined" ? null : new URLSearchParams(location.search);
+  const wanted = (params?.get("tiles") ?? "").split(",").map((p) => p.split(":")).find(([s]) => s === store)?.[1];
+  const source: StoreLocalSource = wanted === "galaxy" || wanted === "heroic" || wanted === "installed" ? wanted : "none";
+  const found: Record<StoreLocalSource, Omit<StoreLocalRead, "store" | "source" | "signed_in">> = {
+    galaxy: { games: store === "gog" ? 86 : 41, minutes: BigInt(store === "gog" ? 24_720 : 9_300), installed: 12 },
+    heroic: { games: store === "gog" ? 64 : 37, minutes: BigInt(store === "gog" ? 18_000 : 7_800), installed: 9 },
+    installed: { games: 5, minutes: null, installed: 5 },
+    none: { games: 0, minutes: null, installed: 0 },
+  };
+  return { store, source, ...found[source], signed_in: params?.get(`${store}signedin`) === "1" };
+}
 
 function steamRead(name: string): SteamLibraryRead {
   const found = steamFiles[`./fixtures/steam_library/${name}.json`];
@@ -94,7 +111,7 @@ function sceneParam(): Scene | null {
 type Api = Pick<
   MothApi,
   "getFirstRunCopy" | "getFirstRunView" | "getFirstRunStep" | "getFirstRunEvenings" | "setFirstRunStep" | "steamLoginStart" | "steamLoginCancel" | "steamConnectProfile" | "steamQrStart" | "steamQrPoll" | "steamQrCancel" | "finishFirstRun" | "skipFirstRun"
-  | "getSteamLibrary" | "rescanSteamLibrary" | "pickSteamAccount" | "chooseSteamFolder" | "acceptSteamLibrary" | "skipSteamLibrary" | "openSteamClient"
+  | "getSteamLibrary" | "rescanSteamLibrary" | "pickSteamAccount" | "chooseSteamFolder" | "acceptSteamLibrary" | "skipSteamLibrary" | "openSteamClient" | "getStoreLocalRead"
 >;
 
 const sceneStep = (scene: Scene | null): number => (scene?.startsWith("sources_other_") ? 2 : scene?.startsWith("sources_") ? 1 : 0);
@@ -213,6 +230,7 @@ export function firstRunFixture(play: (appid: string) => Promise<PlayResult>): F
       return Promise.resolve();
     },
     openSteamClient: () => Promise.resolve(),
+    getStoreLocalRead: (store) => Promise.resolve(storeLocalRead(store)),
   };
 
   return {

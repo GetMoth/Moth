@@ -1124,5 +1124,10 @@
  "{} of these games are yours.|other": "Näistä peleistä {} on sinun.",
  "{} is shared with you by family. Shared games get a small Shared tag.": "{} on perheesi jakama. Jaetuissa peleissä on pieni Jaettu-merkki.",
  "{} are shared with you by family. Shared games get a small Shared tag.|one": "{} on perheesi jakama. Jaetuissa peleissä on pieni Jaettu-merkki.",
- "{} are shared with you by family. Shared games get a small Shared tag.|other": "{} on perheesi jakamia. Jaetuissa peleissä on pieni Jaettu-merkki."
+ "{} are shared with you by family. Shared games get a small Shared tag.|other": "{} on perheesi jakamia. Jaetuissa peleissä on pieni Jaettu-merkki.",
+ "From GOG Galaxy on this computer": "GOG Galaxysta tällä tietokoneella",
+ "From Heroic on this computer": "Heroicista tällä tietokoneella",
+ "Sign in to Epic to see your whole library": "Kirjaudu Epiciin, niin näet koko kirjastosi",
+ "Sign in to GOG to see your whole library": "Kirjaudu GOGiin, niin näet koko kirjastosi",
+ "Sign in for your whole library and hours": "Kirjaudu, niin näet koko kirjastosi ja tuntisi"
 }

@@ -1178,5 +1178,10 @@
  "{} are shared with you by family. Shared games get a small Shared tag.|few": "Udostępnione przez rodzinę: {}. Takie gry mają małą etykietę Udostępniona.",
  "{} are shared with you by family. Shared games get a small Shared tag.|many": "Udostępnione przez rodzinę: {}. Takie gry mają małą etykietę Udostępniona.",
  "{} are shared with you by family. Shared games get a small Shared tag.|one": "Udostępnione przez rodzinę: {}. Takie gry mają małą etykietę Udostępniona.",
- "{} are shared with you by family. Shared games get a small Shared tag.|other": "Udostępnione przez rodzinę: {}. Takie gry mają małą etykietę Udostępniona."
+ "{} are shared with you by family. Shared games get a small Shared tag.|other": "Udostępnione przez rodzinę: {}. Takie gry mają małą etykietę Udostępniona.",
+ "From GOG Galaxy on this computer": "Z GOG Galaxy na tym komputerze",
+ "From Heroic on this computer": "Z Heroic na tym komputerze",
+ "Sign in to Epic to see your whole library": "Zaloguj się do Epic, żeby zobaczyć całą bibliotekę",
+ "Sign in to GOG to see your whole library": "Zaloguj się do GOG, żeby zobaczyć całą bibliotekę",
+ "Sign in for your whole library and hours": "Zaloguj się, żeby zobaczyć całą bibliotekę i godziny"
 }

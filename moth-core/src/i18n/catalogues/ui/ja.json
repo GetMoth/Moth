@@ -1092,5 +1092,10 @@
  "{} of these games is yours.": "このうち {} 本があなたのゲームです。",
  "{} of these games are yours.|other": "このうち {} 本があなたのゲームです。",
  "{} is shared with you by family. Shared games get a small Shared tag.": "{} 本は家族から共有されています。共有のゲームには小さな「共有」タグが付きます。",
- "{} are shared with you by family. Shared games get a small Shared tag.|other": "{} 本は家族から共有されています。共有のゲームには小さな「共有」タグが付きます。"
+ "{} are shared with you by family. Shared games get a small Shared tag.|other": "{} 本は家族から共有されています。共有のゲームには小さな「共有」タグが付きます。",
+ "From GOG Galaxy on this computer": "このコンピューターの GOG Galaxy から",
+ "From Heroic on this computer": "このコンピューターの Heroic から",
+ "Sign in to Epic to see your whole library": "Epic にサインインすると、ライブラリ全体が見られます",
+ "Sign in to GOG to see your whole library": "GOG にサインインすると、ライブラリ全体が見られます",
+ "Sign in for your whole library and hours": "サインインすると、ライブラリ全体とプレイ時間が見られます"
 }

@@ -1156,5 +1156,10 @@
  "{} is shared with you by family. Shared games get a small Shared tag.": "Deljenih od porodice: {}. Deljene igre imaju malu oznaku Deljena.",
  "{} are shared with you by family. Shared games get a small Shared tag.|few": "Deljenih od porodice: {}. Deljene igre imaju malu oznaku Deljena.",
  "{} are shared with you by family. Shared games get a small Shared tag.|one": "Deljenih od porodice: {}. Deljene igre imaju malu oznaku Deljena.",
- "{} are shared with you by family. Shared games get a small Shared tag.|other": "Deljenih od porodice: {}. Deljene igre imaju malu oznaku Deljena."
+ "{} are shared with you by family. Shared games get a small Shared tag.|other": "Deljenih od porodice: {}. Deljene igre imaju malu oznaku Deljena.",
+ "From GOG Galaxy on this computer": "Iz GOG Galaxy na ovom računaru",
+ "From Heroic on this computer": "Iz Heroic na ovom računaru",
+ "Sign in to Epic to see your whole library": "Prijavi se na Epic da vidiš celu biblioteku",
+ "Sign in to GOG to see your whole library": "Prijavi se na GOG da vidiš celu biblioteku",
+ "Sign in for your whole library and hours": "Prijavi se da vidiš celu biblioteku i sate"
 }

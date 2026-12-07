@@ -1092,5 +1092,10 @@
  "{} of these games is yours.": "其中 {} 款是你的。",
  "{} of these games are yours.|other": "其中 {} 款是你的。",
  "{} is shared with you by family. Shared games get a small Shared tag.": "{} 款由家人与你共享。共享的游戏会带有一个小小的“共享”标签。",
- "{} are shared with you by family. Shared games get a small Shared tag.|other": "{} 款由家人与你共享。共享的游戏会带有一个小小的“共享”标签。"
+ "{} are shared with you by family. Shared games get a small Shared tag.|other": "{} 款由家人与你共享。共享的游戏会带有一个小小的“共享”标签。",
+ "From GOG Galaxy on this computer": "来自这台电脑上的 GOG Galaxy",
+ "From Heroic on this computer": "来自这台电脑上的 Heroic",
+ "Sign in to Epic to see your whole library": "登录 Epic 即可查看你的完整游戏库",
+ "Sign in to GOG to see your whole library": "登录 GOG 即可查看你的完整游戏库",
+ "Sign in for your whole library and hours": "登录即可查看你的完整游戏库和游玩时长"
 }

@@ -1151,5 +1151,10 @@
  "{} is shared with you by family. Shared games get a small Shared tag.": "Ģimenes koplietotas: {}. Koplietotām spēlēm ir maza birka Koplietota.",
  "{} are shared with you by family. Shared games get a small Shared tag.|one": "Ģimenes koplietotas: {}. Koplietotām spēlēm ir maza birka Koplietota.",
  "{} are shared with you by family. Shared games get a small Shared tag.|other": "Ģimenes koplietotas: {}. Koplietotām spēlēm ir maza birka Koplietota.",
- "{} are shared with you by family. Shared games get a small Shared tag.|zero": "Ģimenes koplietotas: {}. Koplietotām spēlēm ir maza birka Koplietota."
+ "{} are shared with you by family. Shared games get a small Shared tag.|zero": "Ģimenes koplietotas: {}. Koplietotām spēlēm ir maza birka Koplietota.",
+ "From GOG Galaxy on this computer": "No GOG Galaxy šajā datorā",
+ "From Heroic on this computer": "No Heroic šajā datorā",
+ "Sign in to Epic to see your whole library": "Piesakies Epic, lai redzētu visu savu bibliotēku",
+ "Sign in to GOG to see your whole library": "Piesakies GOG, lai redzētu visu savu bibliotēku",
+ "Sign in for your whole library and hours": "Piesakies, lai redzētu visu savu bibliotēku un stundas"
 }

@@ -68,9 +68,10 @@ test("a malformed file, a missing file or a slot mismatch fails without --strict
   assert.equal(bad({ "de.json": { "Hi {}": "Hallo {}" }, "ui/de.json": {}, "views/de.json": {} }).failed, false);
 });
 
-test("a two form may leave out the count, but no other form and no key with more slots", () => {
-  const counted = (rust, cat) => run(tree({ rust, ui: [], cats: { "ar.json": cat, "ui/ar.json": {}, "views/ar.json": {} } }), { log: quiet }).failed;
-  assert.equal(counted([{ key: "{} days ago|other" }], { "{} days ago|two": "قبل يومين", "{} days ago|other": "قبل {} يوم" }), false);
-  assert.equal(counted([{ key: "{} days ago|other" }], { "{} days ago|other": "قبل يوم" }), true);
-  assert.equal(counted([{ key: "{} days in {}|other" }], { "{} days in {}|two": "يومين في" }), true);
+test("a dual form may leave out the count slot but no other form may", () => {
+  const base = { rust: [{ key: "every {} months" }], ui: [] };
+  const run1 = (entries) => run(tree({ ...base, cats: { "ar.json": entries, "ui/ar.json": {}, "views/ar.json": {} } }), { log: quiet });
+  assert.equal(run1({ "every {} months": "كل {} شهر", "every {} months|two": "كل شهرين" }).failed, false);
+  assert.equal(run1({ "every {} months": "كل {} شهر", "every {} months|few": "كل أشهر" }).failed, true);
+  assert.equal(run1({ "every {} months": "كل {} شهر", "every {} months|two": "كل {} {} شهرين" }).failed, true);
 });

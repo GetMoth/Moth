@@ -20,6 +20,8 @@ type BlockProps = {
   blocked: boolean;
   pairLabel: string;
   first?: boolean;
+  /** The connect button's label when not "Connect": "Sign in" on a store this computer already found games for. */
+  connectLabel?: string;
   onConnect: () => void;
   onDisconnect: () => void;
   onPair: () => void;
@@ -65,7 +67,7 @@ export function SourceStateBlock(p: BlockProps) {
   } else if (tile.state === "not_connected") {
     body = p.online ? (
       <Button data-first-connect={p.first ? "" : undefined} variant="secondary" size="sm" disabled={p.busy} onClick={p.onConnect}>
-        {t("Connect")}
+        {p.connectLabel ?? t("Connect")}
       </Button>
     ) : (
       <span className="fr-src-offline">

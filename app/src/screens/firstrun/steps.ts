@@ -16,9 +16,10 @@ export const ordinalOf = (step: FirstRunStep): number => STEP_ORDER.indexOf(step
 
 const rankOf = (step: FirstRunStep): number => FLOW.indexOf(step);
 
-/** Where a stored ordinal lands among the steps the person's view actually has: the first at or after it, else the last. The old Sources screen (2) is part of Stores now. */
+/** Where a stored ordinal lands among the steps the person's view actually has: the first at or after it, else the last. The old Sources screen (2) is part of Stores now. A held ordinal (9, 10) starts over at Hello. */
 export function resumeStep(ordinal: number, steps: readonly FirstRunStep[]): FirstRunStep {
-  const saved: FirstRunStep = STEP_ORDER[ordinal] ?? "starts_tonight";
+  const known = STEP_ORDER[ordinal];
+  const saved: FirstRunStep = known ?? (ordinal < STEP_ORDER.length ? "hello" : "starts_tonight");
   const at = rankOf(saved === "sources" ? "stores" : saved);
   const found = steps.find((s) => rankOf(s) >= at);
   return found ?? steps[steps.length - 1] ?? "hello";

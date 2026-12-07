@@ -1178,5 +1178,10 @@
  "{} are shared with you by family. Shared games get a small Shared tag.|few": "Общих от семьи: {}. У общих игр есть маленькая метка «Общая».",
  "{} are shared with you by family. Shared games get a small Shared tag.|many": "Общих от семьи: {}. У общих игр есть маленькая метка «Общая».",
  "{} are shared with you by family. Shared games get a small Shared tag.|one": "Общих от семьи: {}. У общих игр есть маленькая метка «Общая».",
- "{} are shared with you by family. Shared games get a small Shared tag.|other": "Общих от семьи: {}. У общих игр есть маленькая метка «Общая»."
+ "{} are shared with you by family. Shared games get a small Shared tag.|other": "Общих от семьи: {}. У общих игр есть маленькая метка «Общая».",
+ "From GOG Galaxy on this computer": "Из GOG Galaxy на этом компьютере",
+ "From Heroic on this computer": "Из Heroic на этом компьютере",
+ "Sign in to Epic to see your whole library": "Войди в Epic, чтобы увидеть всю библиотеку",
+ "Sign in to GOG to see your whole library": "Войди в GOG, чтобы увидеть всю библиотеку",
+ "Sign in for your whole library and hours": "Войди, чтобы увидеть всю библиотеку и часы"
 }

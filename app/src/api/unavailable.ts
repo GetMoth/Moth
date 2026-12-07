@@ -249,6 +249,7 @@ export const unavailableApi: MothApi = {
   acceptSteamLibrary: fail,
   skipSteamLibrary: fail,
   openSteamClient: fail,
+  getStoreLocalRead: fail,
   getPermissionView: fail,
   getStoreLoginUrl: fail,
   openStoreLogin: fail,

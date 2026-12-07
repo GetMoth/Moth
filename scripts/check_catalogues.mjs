@@ -14,8 +14,7 @@
 // release check. What does fail is what would break a build or a lookup, or hide a missing key from this report:
 //   - a catalogue that is not a flat JSON object of non-empty strings, or a language missing one of its three
 //     files (catalogues/<code>.json, ui/<code>.json, views/<code>.json);
-//   - a translation whose `{}`/`{1}` slot count differs from its English key (the text would drop or repeat a value),
-//     except a zero, one or two plural form that leaves out its only slot, the count, because the word says it;
+//   - a translation whose `{}`/`{1}` slot count differs from its English key (the text would drop or repeat a value);
 //   - a broken English source list: not an array, an entry without a key, a duplicate key, or a Rust `plural_of`
 //     pointing at a key the list does not have.
 //
@@ -83,8 +82,8 @@ function present(cat, plurals, key, pluralOf) {
 
 const pluralStems = (cat) => new Set(Object.keys(cat).filter((k) => CATEGORY.test(k)).map(baseOf));
 
-/** A zero, one or two form may leave out the count when the word says it (Arabic يومين, "two days"): only for a key whose one slot is the count. */
-const dropsOnlyTheCount = (k, v, base) => /\|(zero|one|two)$/.test(k) && slots(base) === 1 && slots(v) === 0;
+/** A dual form ("|two") may name the number in its own word ("شهرين") and leave out the count slot when that is the only slot. */
+const dualWithoutCount = (key, value, base) => key.endsWith("|two") && slots(value) === 0 && slots(base) === 1;
 
 /** Translations whose slot count differs from the English key's. Only keys the lists know are compared. */
 function slotProblems(cat, english) {
@@ -92,7 +91,7 @@ function slotProblems(cat, english) {
   for (const [k, v] of Object.entries(cat)) {
     const base = baseOf(k);
     if (!english.has(k) && !english.has(base) && !english.has(`${base}|other`)) continue;
-    if (slots(v) !== slots(base) && !dropsOnlyTheCount(k, v, base)) out.push(`${JSON.stringify(k)} has ${slots(v)} slot(s), English has ${slots(base)}`);
+    if (slots(v) !== slots(base) && !dualWithoutCount(k, v, base)) out.push(`${JSON.stringify(k)} has ${slots(v)} slot(s), English has ${slots(base)}`);
   }
   return out;
 }

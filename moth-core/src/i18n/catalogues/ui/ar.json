@@ -1202,5 +1202,10 @@
  "{} are shared with you by family. Shared games get a small Shared tag.|one": "مشتركة من العائلة: {}. تحمل الألعاب المشتركة وسم «مشتركة» صغيرًا.",
  "{} are shared with you by family. Shared games get a small Shared tag.|other": "مشتركة من العائلة: {}. تحمل الألعاب المشتركة وسم «مشتركة» صغيرًا.",
  "{} are shared with you by family. Shared games get a small Shared tag.|two": "مشتركة من العائلة: {}. تحمل الألعاب المشتركة وسم «مشتركة» صغيرًا.",
- "{} are shared with you by family. Shared games get a small Shared tag.|zero": "مشتركة من العائلة: {}. تحمل الألعاب المشتركة وسم «مشتركة» صغيرًا."
+ "{} are shared with you by family. Shared games get a small Shared tag.|zero": "مشتركة من العائلة: {}. تحمل الألعاب المشتركة وسم «مشتركة» صغيرًا.",
+ "From GOG Galaxy on this computer": "من GOG Galaxy على هذا الحاسوب",
+ "From Heroic on this computer": "من Heroic على هذا الحاسوب",
+ "Sign in to Epic to see your whole library": "سجّل الدخول إلى Epic لترى مكتبتك كاملة",
+ "Sign in to GOG to see your whole library": "سجّل الدخول إلى GOG لترى مكتبتك كاملة",
+ "Sign in for your whole library and hours": "سجّل الدخول لترى مكتبتك كاملة وساعاتك"
 }

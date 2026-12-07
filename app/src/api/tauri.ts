@@ -307,6 +307,7 @@ export const tauriApi: MothApi = {
   acceptSteamLibrary: () => call("first_run_steam_accept"),
   skipSteamLibrary: () => call("first_run_steam_skip"),
   openSteamClient: () => call("open_steam_client"),
+  getStoreLocalRead: (store) => call("first_run_store_read", { store }),
   getPermissionView: (request) => call("get_permission_view", { kind: request.kind, appid: request.appid ?? null, day: request.day ?? null }),
   answerNotificationPermission: () => call("answer_notification_permission"),
   importFile: (kind, pick) => call("import_file", pick ? { kind, pick } : { kind }),

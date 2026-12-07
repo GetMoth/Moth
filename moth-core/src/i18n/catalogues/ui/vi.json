@@ -1092,5 +1092,10 @@
  "{} of these games is yours.": "{} game trong số này là của bạn.",
  "{} of these games are yours.|other": "{} game trong số này là của bạn.",
  "{} is shared with you by family. Shared games get a small Shared tag.": "{} game được gia đình chia sẻ với bạn. Game được chia sẻ có một nhãn nhỏ Được chia sẻ.",
- "{} are shared with you by family. Shared games get a small Shared tag.|other": "{} game được gia đình chia sẻ với bạn. Game được chia sẻ có một nhãn nhỏ Được chia sẻ."
+ "{} are shared with you by family. Shared games get a small Shared tag.|other": "{} game được gia đình chia sẻ với bạn. Game được chia sẻ có một nhãn nhỏ Được chia sẻ.",
+ "From GOG Galaxy on this computer": "Từ GOG Galaxy trên máy tính này",
+ "From Heroic on this computer": "Từ Heroic trên máy tính này",
+ "Sign in to Epic to see your whole library": "Đăng nhập Epic để xem toàn bộ thư viện của bạn",
+ "Sign in to GOG to see your whole library": "Đăng nhập GOG để xem toàn bộ thư viện của bạn",
+ "Sign in for your whole library and hours": "Đăng nhập để xem toàn bộ thư viện và số giờ chơi của bạn"
 }

@@ -4,6 +4,8 @@ import { brandColor } from "../../brand/brands";
 import type { FirstRunCopy } from "../../bindings/FirstRunCopy";
 import type { FirstRunSourceTile } from "../../bindings/FirstRunSourceTile";
 import type { FirstRunView } from "../../bindings/FirstRunView";
+import type { LocalStore } from "../../bindings/LocalStore";
+import type { StoreLocalRead } from "../../bindings/StoreLocalRead";
 import { BrandLogo } from "../../components/BrandLogo";
 import { Button } from "../../components/Button";
 import { Dialog } from "../../components/Dialog";
@@ -13,7 +15,7 @@ import { MothSwarm } from "../../fx";
 import { useSync } from "../../shell/sync";
 import { usePhonePlatform } from "../../shell/usePhonePlatform";
 import { messageOf } from "../../shell/useUndoable";
-import { t } from "../../i18n/t";
+import { num, t, tp } from "../../i18n/t";
 import { Dots } from "./parts";
 import { PricesKey } from "../settings/PricesKey";
 import { SteamDialog } from "../settings/SteamDialog";
@@ -37,10 +39,10 @@ export type StoresProps = {
 
 type SteamMode = "idle" | "qr" | "window" | "profile" | "key";
 
-function Tile({ tile, children }: { tile: FirstRunSourceTile; children: ReactNode }) {
+function Tile({ tile, local, children }: { tile: FirstRunSourceTile; local?: ReactNode; children: ReactNode }) {
   const style = { "--brand": brandColor(tile.id) } as CSSProperties;
   return (
-    <li className="fr-store" data-store={tile.id} data-state={tile.state} style={style}>
+    <li className="fr-store" data-store={tile.id} data-state={tile.state} data-found={local ? "" : undefined} style={style}>
       <span className="fr-store-top">
         <span className="fr-tile-logo">
           <BrandLogo id={tile.id} size={22} color="currentColor" />
@@ -50,10 +52,57 @@ function Tile({ tile, children }: { tile: FirstRunSourceTile; children: ReactNod
           {tile.experimental && <span className="m-unofficial">{t("Experimental")}</span>}
         </span>
       </span>
-      <span className="fr-store-reads">{tile.reads}</span>
+      {local ?? <span className="fr-store-reads">{tile.reads}</span>}
       {tile.unofficial && !isLive(tile) && <span className="fr-store-unofficial">{tile.unofficial}</span>}
       {children}
     </li>
+  );
+}
+
+const LOCAL_STORES: readonly LocalStore[] = ["gog", "epic"];
+
+/** A count with its number lit, as the Steam library step writes it. */
+function Lit({ n, text }: { n: number; text: string }) {
+  const raw = String(n);
+  const at = text.indexOf(raw);
+  if (at < 0) return <span>{text}</span>;
+  return (
+    <span className="fr-local-fig">
+      {text.slice(0, at)}
+      <b>{num(n)}</b>
+      {text.slice(at + raw.length)}
+    </span>
+  );
+}
+
+/**
+ * What this computer found for GOG or Epic before any sign-in (`first_run_store_read`): the installed count, or the
+ * games and hours GOG Galaxy or Heroic hold, then the line asking for the sign-in that brings the whole library.
+ * Nothing when nothing was found, the store is signed in, or the tile is live.
+ */
+function localBlock(tile: FirstRunSourceTile, read: StoreLocalRead | undefined): ReactNode {
+  if (!read || read.signed_in || read.source === "none" || isLive(tile)) return null;
+  if (read.source === "installed") {
+    return (
+      <span className="fr-store-local">
+        <Lit n={read.installed} text={tp(read.installed, "{} installed game", "{} installed games")} />
+        <span className="fr-store-reads">{read.store === "epic" ? t("Sign in to Epic to see your whole library") : t("Sign in to GOG to see your whole library")}</span>
+      </span>
+    );
+  }
+  const hours = read.minutes === null ? null : Math.round(Number(read.minutes) / 60);
+  return (
+    <span className="fr-store-local">
+      <span className="fr-local-source">
+        <Icon name="desktop" size={14} />
+        {read.source === "galaxy" ? t("From GOG Galaxy on this computer") : t("From Heroic on this computer")}
+      </span>
+      <span className="fr-local-figs">
+        <Lit n={read.games} text={tp(read.games, "{} game", "{} games")} />
+        {hours !== null && <Lit n={hours} text={tp(hours, "{} hour", "{} hours")} />}
+      </span>
+      <span className="fr-store-reads">{t("Sign in for your whole library and hours")}</span>
+    </span>
   );
 }
 
@@ -164,6 +213,19 @@ export function Stores({ copy, view, hidden, onHide, onBack, onNext, onConnected
   const [mode, setMode] = useState<SteamMode>("idle");
   const [pairing, setPairing] = useState(false);
   const flows = useSourceConnect({ onConnected, onChanged });
+  const [localReads, setLocalReads] = useState<Partial<Record<string, StoreLocalRead>>>({});
+  useEffect(() => {
+    let live = true;
+    for (const store of LOCAL_STORES) {
+      api.getStoreLocalRead(store).then(
+        (read) => live && setLocalReads((all) => ({ ...all, [store]: read })),
+        () => undefined,
+      );
+    }
+    return () => {
+      live = false;
+    };
+  }, [api, view]);
   const { markBlocked } = flows;
   const steam = s.tiles.find((tile) => tile.id === "steam");
   const continueRef = useRef<HTMLButtonElement | null>(null);
@@ -252,8 +314,9 @@ export function Stores({ copy, view, hidden, onHide, onBack, onNext, onConnected
           : tile.state === "connecting"
             ? { id: tile.id, text: tile.status, cancel: f.cancel }
             : null;
+    const local = localBlock(tile, localReads[tile.id]);
     return (
-      <Tile key={tile.id} tile={tile}>
+      <Tile key={tile.id} tile={tile} local={local}>
         {tile.id === "steam" && f.warning && !isLive(tile) && <span className="fr-store-unofficial">{f.warning}</span>}
         {!(tile.id === "steam" && mode === "qr") && (
           <SourceStateBlock
@@ -265,6 +328,7 @@ export function Stores({ copy, view, hidden, onHide, onBack, onNext, onConnected
             blocked={flows.blocked.has(tile.id)}
             pairLabel={s.pair_button}
             first={tile.id === first}
+            connectLabel={local ? t("Sign in") : undefined}
             onConnect={() => connect(tile)}
             onDisconnect={() => flows.disconnect(tile)}
             onPair={() => setPairing(true)}

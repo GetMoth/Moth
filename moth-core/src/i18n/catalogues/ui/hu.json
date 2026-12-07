@@ -1124,5 +1124,10 @@
  "{} of these games are yours.|other": "Ezek közül {} játék a tiéd.",
  "{} is shared with you by family. Shared games get a small Shared tag.": "{} játékot a családod oszt meg veled. A megosztott játékokon kis Megosztott címke van.",
  "{} are shared with you by family. Shared games get a small Shared tag.|one": "{} játékot a családod oszt meg veled. A megosztott játékokon kis Megosztott címke van.",
- "{} are shared with you by family. Shared games get a small Shared tag.|other": "{} játékot a családod oszt meg veled. A megosztott játékokon kis Megosztott címke van."
+ "{} are shared with you by family. Shared games get a small Shared tag.|other": "{} játékot a családod oszt meg veled. A megosztott játékokon kis Megosztott címke van.",
+ "From GOG Galaxy on this computer": "A GOG Galaxyből ezen a számítógépen",
+ "From Heroic on this computer": "A Heroicból ezen a számítógépen",
+ "Sign in to Epic to see your whole library": "Jelentkezz be az Epicbe, hogy lásd a teljes könyvtáradat",
+ "Sign in to GOG to see your whole library": "Jelentkezz be a GOG-ba, hogy lásd a teljes könyvtáradat",
+ "Sign in for your whole library and hours": "Jelentkezz be, hogy lásd a teljes könyvtáradat és az óráidat"
 }

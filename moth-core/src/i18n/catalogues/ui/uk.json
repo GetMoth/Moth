@@ -1178,5 +1178,10 @@
  "{} are shared with you by family. Shared games get a small Shared tag.|few": "Спільних від родини: {}. Спільні ігри мають маленьку позначку «Спільна».",
  "{} are shared with you by family. Shared games get a small Shared tag.|many": "Спільних від родини: {}. Спільні ігри мають маленьку позначку «Спільна».",
  "{} are shared with you by family. Shared games get a small Shared tag.|one": "Спільних від родини: {}. Спільні ігри мають маленьку позначку «Спільна».",
- "{} are shared with you by family. Shared games get a small Shared tag.|other": "Спільних від родини: {}. Спільні ігри мають маленьку позначку «Спільна»."
+ "{} are shared with you by family. Shared games get a small Shared tag.|other": "Спільних від родини: {}. Спільні ігри мають маленьку позначку «Спільна».",
+ "From GOG Galaxy on this computer": "З GOG Galaxy на цьому комп'ютері",
+ "From Heroic on this computer": "З Heroic на цьому комп'ютері",
+ "Sign in to Epic to see your whole library": "Увійди в Epic, щоб побачити всю бібліотеку",
+ "Sign in to GOG to see your whole library": "Увійди в GOG, щоб побачити всю бібліотеку",
+ "Sign in for your whole library and hours": "Увійди, щоб побачити всю бібліотеку й години"
 }

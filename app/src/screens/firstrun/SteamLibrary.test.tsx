@@ -1,12 +1,13 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { startSteamAfter } from "./steamRefresh";
 import { MothError } from "../../api/errors";
 import type { SteamKeyState } from "../../bindings/SteamKeyState";
 import type { SteamLibraryRead } from "../../bindings/SteamLibraryRead";
 import type { SyncSummary } from "../../bindings/SyncSummary";
 import { DEFAULT_PREFS } from "../../shell/prefs";
-import { renderApp, type Overrides } from "../../testApp";
+import { renderApp, testApi, type Overrides } from "../../testApp";
 
 const DUE = { display: DEFAULT_PREFS, onboarding_done: false, first_run_due: true, language: "en", rtl: false };
 const AT_STEAM = { getFirstRunStep: () => Promise.resolve({ step: 11, hours_set: false, finished: false }) };
@@ -374,5 +375,45 @@ describe("first run on a phone", () => {
     renderApp("tonight", AT_STEAM, DUE);
     const dialog = await screen.findByRole("dialog", { name: "Set up Moth" });
     await toStores(dialog);
+  });
+});
+
+describe("startSteamAfter: a saved key always gets a Steam refresh of its own", () => {
+  it("starts Steam at once when nothing runs", () => {
+    const calls: string[] = [];
+    const sync = { scope: null, start: (s: string, onEnd?: () => void) => (calls.push(s), onEnd?.()) };
+    const after = vi.fn();
+    startSteamAfter(sync as never, after);
+    expect(calls).toEqual(["steam"]);
+    expect(after).toHaveBeenCalledTimes(1);
+  });
+
+  it("waits for a running sync, even a Steam one, then starts Steam's own", () => {
+    for (const running of ["gog", "steam", "all"]) {
+      const calls: string[] = [];
+      const ends: (() => void)[] = [];
+      const sync = { scope: running, start: (s: string, onEnd?: () => void) => (calls.push(s), onEnd && ends.push(onEnd)) };
+      const after = vi.fn();
+      startSteamAfter(sync as never, after);
+      expect(calls, running).toEqual([running]);
+      expect(after).not.toHaveBeenCalled();
+      ends.shift()!();
+      expect(calls, running).toEqual([running, "steam"]);
+      ends.shift()!();
+      expect(after).toHaveBeenCalledTimes(1);
+    }
+  });
+});
+
+describe("a headline whose translation has no line break", () => {
+  it("is one line, with no empty first line", async () => {
+    scene("found");
+    const base = testApi();
+    const copy = await base.getFirstRunCopy();
+    const flat = { ...copy, steam_library: { ...copy.steam_library, found_top: "", found_lit: "Found your Steam library" } };
+    const { dialog } = await open(FOUND, { getFirstRunCopy: () => Promise.resolve(flat) });
+    const heading = within(dialog).getByRole("heading", { name: FOUND });
+    expect(heading.querySelector("br")).toBeNull();
+    expect(heading.textContent).toBe("Found your Steam library");
   });
 });

@@ -1114,5 +1114,10 @@
  "{} of these games are yours.|other": "{} av spelen är dina.",
  "{} is shared with you by family. Shared games get a small Shared tag.": "{} delas med dig av familjen. Delade spel får en liten Delad-etikett.",
  "{} are shared with you by family. Shared games get a small Shared tag.|one": "{} delas med dig av familjen. Delade spel får en liten Delad-etikett.",
- "{} are shared with you by family. Shared games get a small Shared tag.|other": "{} delas med dig av familjen. Delade spel får en liten Delad-etikett."
+ "{} are shared with you by family. Shared games get a small Shared tag.|other": "{} delas med dig av familjen. Delade spel får en liten Delad-etikett.",
+ "From GOG Galaxy on this computer": "Från GOG Galaxy på den här datorn",
+ "From Heroic on this computer": "Från Heroic på den här datorn",
+ "Sign in to Epic to see your whole library": "Logga in på Epic för att se hela ditt bibliotek",
+ "Sign in to GOG to see your whole library": "Logga in på GOG för att se hela ditt bibliotek",
+ "Sign in for your whole library and hours": "Logga in för att se hela ditt bibliotek och dina timmar"
 }

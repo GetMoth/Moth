@@ -2,6 +2,7 @@
 .sl-col { gap: 24px; }
 .sl-head { gap: 14px; }
 .sl-h1 { max-width: 560px; }
+.fr-h1.sl-h1 { font-size: clamp(40px, 4.2vw, 48px); }
 .sl-lit { color: var(--c-text); text-shadow: none; }
 .sl-col .fr-body { max-width: 480px; }
 .sl-figs { display: flex; align-items: baseline; gap: 28px; flex-wrap: wrap; margin-top: 6px; }

@@ -1114,5 +1114,10 @@
  "{} of these games are yours.|other": "Bu oyunlardan {} tanesi senin.",
  "{} is shared with you by family. Shared games get a small Shared tag.": "{} tanesini ailen seninle paylaşıyor. Paylaşılan oyunlarda küçük bir Paylaşılan etiketi olur.",
  "{} are shared with you by family. Shared games get a small Shared tag.|one": "{} tanesini ailen seninle paylaşıyor. Paylaşılan oyunlarda küçük bir Paylaşılan etiketi olur.",
- "{} are shared with you by family. Shared games get a small Shared tag.|other": "{} tanesini ailen seninle paylaşıyor. Paylaşılan oyunlarda küçük bir Paylaşılan etiketi olur."
+ "{} are shared with you by family. Shared games get a small Shared tag.|other": "{} tanesini ailen seninle paylaşıyor. Paylaşılan oyunlarda küçük bir Paylaşılan etiketi olur.",
+ "From GOG Galaxy on this computer": "Bu bilgisayardaki GOG Galaxy'den",
+ "From Heroic on this computer": "Bu bilgisayardaki Heroic'ten",
+ "Sign in to Epic to see your whole library": "Tüm kitaplığını görmek için Epic'e giriş yap",
+ "Sign in to GOG to see your whole library": "Tüm kitaplığını görmek için GOG'a giriş yap",
+ "Sign in for your whole library and hours": "Tüm kitaplığını ve saatlerini görmek için giriş yap"
 }

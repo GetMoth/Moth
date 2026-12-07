@@ -260,6 +260,7 @@ const ROWS: [keyof MothApi, unknown[], string, unknown?][] = [
   ["acceptSteamLibrary", [], "first_run_steam_accept"],
   ["skipSteamLibrary", [], "first_run_steam_skip"],
   ["openSteamClient", [], "open_steam_client"],
+  ["getStoreLocalRead", ["gog"], "first_run_store_read", { store: "gog" }],
   ["getPermissionView", [{ kind: "release", appid: "10" }], "get_permission_view", { kind: "release", appid: "10", day: null }],
   ["answerNotificationPermission", [], "answer_notification_permission"],
   ["importFile", ["csv"], "import_file", { kind: "csv" }],

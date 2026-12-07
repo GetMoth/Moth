@@ -1136,5 +1136,10 @@
  "{} is shared with you by family. Shared games get a small Shared tag.": "{} משחק משותף איתך על ידי המשפחה. משחקים משותפים מקבלים תווית קטנה משותף.",
  "{} are shared with you by family. Shared games get a small Shared tag.|one": "{} משחק משותף איתך על ידי המשפחה. משחקים משותפים מקבלים תווית קטנה משותף.",
  "{} are shared with you by family. Shared games get a small Shared tag.|other": "{} משחקים משותפים איתך על ידי המשפחה. משחקים משותפים מקבלים תווית קטנה משותף.",
- "{} are shared with you by family. Shared games get a small Shared tag.|two": "{} משחקים משותפים איתך על ידי המשפחה. משחקים משותפים מקבלים תווית קטנה משותף."
+ "{} are shared with you by family. Shared games get a small Shared tag.|two": "{} משחקים משותפים איתך על ידי המשפחה. משחקים משותפים מקבלים תווית קטנה משותף.",
+ "From GOG Galaxy on this computer": "מ-GOG Galaxy במחשב הזה",
+ "From Heroic on this computer": "מ-Heroic במחשב הזה",
+ "Sign in to Epic to see your whole library": "היכנס ל-Epic כדי לראות את כל הספרייה שלך",
+ "Sign in to GOG to see your whole library": "היכנס ל-GOG כדי לראות את כל הספרייה שלך",
+ "Sign in for your whole library and hours": "היכנס כדי לראות את כל הספרייה שלך ואת השעות"
 }
