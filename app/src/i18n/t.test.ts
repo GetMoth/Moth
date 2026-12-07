@@ -21,6 +21,15 @@ describe("t", () => {
     expect(fill("{} {}", ["a"])).toBe("a {}");
   });
 
+  it("keeps a single full stop after a slot that ends in one, like moth-core", () => {
+    expect(fill("Moves to {}.", ["11 Oct."])).toBe("Moves to 11 Oct.");
+    expect(fill("Moves to {}.", ["11 Oct"])).toBe("Moves to 11 Oct.");
+    expect(fill("Moves to {}..", ["11 Oct."])).toBe("Moves to 11 Oct...");
+    expect(fill("Wait {}...", ["v1."])).toBe("Wait v1....");
+    expect(fill("{1}. {2}.", ["a.", "b"])).toBe("a. b.");
+    expect(fill("Moves to {}.", [])).toBe("Moves to {}.");
+  });
+
   it("stretches untranslated text in the pseudo locale and keeps its slots", () => {
     setPseudoLocale(true);
     const long = t("Move {} earlier", "Hades");
@@ -69,6 +78,17 @@ describe("num and dateIn", () => {
     expect(josa("Hollow Knight: Silksong", "을(를)")).toBe("을");
     expect(josa("Pokémon™", "이(가)")).toBe("이");
     expect(josa("★", "을(를)")).toBe("을(를)");
+  });
+
+  it("Korean keeps the full stop after a slot, with or without a particle, and never doubles it", () => {
+    setUiCopy({ "Added {}.": "{}을(를) 추가했어요.", "Open {}.": "{}.", "Saved {}": "{}(으)로.", "Skip {}...": "{}..." }, "ko");
+    expect(t("Added {}.", "Hades")).toBe("Hades를 추가했어요.");
+    expect(t("Open {}.", "Hades")).toBe("Hades.");
+    expect(t("Open {}.", "Hades.")).toBe("Hades.");
+    expect(t("Skip {}...", "Hades")).toBe("Hades...");
+    setUiCopy({ "End {}": "{}을(를)." }, "ko");
+    expect(t("End {}", "서울")).toBe("서울을.");
+    expect(t("End {}", "라이브러리")).toBe("라이브러리를.");
   });
 
   it("other languages keep a literal 을(를) untouched", () => {

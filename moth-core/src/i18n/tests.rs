@@ -273,3 +273,107 @@ fn a_day_range_follows_each_language_s_day_month_order() {
     assert_eq!(day_range(Lang::Hungarian, d(9, 7), d(9, 13)), "szept. 7\u{2013}13.");
     assert_eq!(day_range(Lang::Japanese, d(9, 7), d(9, 7)), "9\u{6708}7\u{65e5}");
 }
+
+#[test]
+fn since_and_the_weekday_phrase_carry_the_preposition_or_case() {
+    use DatePrep::Since;
+    let d = |m, dd| chrono::NaiveDate::from_ymd_opt(2026, m, dd).unwrap();
+    let at = |lang, date| day_phrase(lang, date, 2026, Since);
+    assert_eq!(at(Lang::German, d(3, 8)), "seit dem 8. M\u{e4}r");
+    assert_eq!(at(Lang::Italian, d(3, 8)), "dall'8 mar");
+    assert_eq!(at(Lang::Italian, d(3, 1)), "dal 1\u{b0} mar");
+    assert_eq!(at(Lang::French, d(3, 1)), "depuis le 1er mars");
+    assert_eq!(at(Lang::Spanish, d(3, 8)), "desde el 8 mar");
+    assert_eq!(at(Lang::Estonian, d(3, 8)), "8. m\u{e4}rtsist");
+    assert_eq!(at(Lang::Latvian, d(3, 8)), "kop\u{161} 8. marta");
+    assert_eq!(at(Lang::English, d(3, 8)), "8 Mar");
+    assert_eq!(day_phrase_dow(Lang::German, d(3, 8), 2026), "am So 8. M\u{e4}r");
+    assert_eq!(day_phrase_dow(Lang::French, d(3, 1), 2026), "le dim. 1er mars");
+    assert_eq!(day_phrase_dow(Lang::Estonian, d(3, 8), 2026), "P 8. m\u{e4}rtsil");
+    assert_eq!(day_phrase_dow(Lang::Italian, d(3, 8), 2026), "dom 8 mar");
+    assert_eq!(day_phrase_dow(Lang::English, d(3, 8), 2026), "Sun 8 Mar");
+    assert!(joins_date(Lang::Latvian) && !joins_date(Lang::Polish));
+}
+
+#[test]
+fn a_date_writes_the_month_in_its_in_date_form() {
+    let all = |lang| (1..=12u32).map(|m| day_label(lang, chrono::NaiveDate::from_ymd_opt(2026, m, 5).unwrap(), 2026)).collect::<Vec<_>>();
+    assert_eq!(all(Lang::Russian), ["5 \u{44f}\u{43d}\u{432}", "5 \u{444}\u{435}\u{432}", "5 \u{43c}\u{430}\u{440}", "5 \u{430}\u{43f}\u{440}", "5 \u{43c}\u{430}\u{44f}", "5 \u{438}\u{44e}\u{43d}", "5 \u{438}\u{44e}\u{43b}", "5 \u{430}\u{432}\u{433}", "5 \u{441}\u{435}\u{43d}", "5 \u{43e}\u{43a}\u{442}", "5 \u{43d}\u{43e}\u{44f}", "5 \u{434}\u{435}\u{43a}"]);
+    assert_eq!(all(Lang::Polish), ["5 sty", "5 lut", "5 mar", "5 kwi", "5 maja", "5 cze", "5 lip", "5 sie", "5 wrz", "5 pa\u{17a}", "5 lis", "5 gru"]);
+    assert_eq!(all(Lang::Serbian), ["5. jan", "5. feb", "5. mar", "5. apr", "5. maja", "5. juna", "5. jula", "5. avg", "5. sep", "5. okt", "5. nov", "5. dec"]);
+    assert_eq!(all(Lang::Ukrainian), ["5 \u{441}\u{456}\u{447}", "5 \u{43b}\u{44e}\u{442}", "5 \u{431}\u{435}\u{440}", "5 \u{43a}\u{432}\u{456}", "5 \u{442}\u{440}\u{430}", "5 \u{447}\u{435}\u{440}", "5 \u{43b}\u{438}\u{43f}", "5 \u{441}\u{435}\u{440}", "5 \u{432}\u{435}\u{440}", "5 \u{436}\u{43e}\u{432}", "5 \u{43b}\u{438}\u{441}", "5 \u{433}\u{440}\u{443}\u{434}"]);
+    assert_eq!(all(Lang::German)[4], "5. Mai");
+    assert_eq!(day_range(Lang::Russian, chrono::NaiveDate::from_ymd_opt(2026, 5, 4).unwrap(), chrono::NaiveDate::from_ymd_opt(2026, 5, 10).unwrap()), "4\u{2013}10 \u{43c}\u{430}\u{44f}");
+    assert_eq!(day_phrase(Lang::Russian, chrono::NaiveDate::from_ymd_opt(2026, 5, 5).unwrap(), 2026, DatePrep::Around), "\u{43e}\u{43a}\u{43e}\u{43b}\u{43e} 5 \u{43c}\u{430}\u{44f}");
+}
+
+#[test]
+fn czech_and_danish_short_months_are_lower_case() {
+    let d = |m| chrono::NaiveDate::from_ymd_opt(2026, m, 8).unwrap();
+    assert_eq!(day_label(Lang::Czech, d(9), 2026), "8. z\u{e1}\u{159}");
+    assert_eq!(day_label(Lang::Czech, d(12), 2026), "8. pro");
+    assert_eq!(day_label(Lang::Danish, d(3), 2026), "8. mar");
+    assert_eq!(day_label(Lang::Danish, d(5), 2026), "8. maj");
+    assert_eq!(day_label(Lang::German, d(3), 2026), "8. M\u{e4}r");
+    assert_eq!(day_range(Lang::Czech, d(9), chrono::NaiveDate::from_ymd_opt(2026, 9, 13).unwrap()), "8.\u{2013}13. z\u{e1}\u{159}");
+}
+
+#[test]
+fn a_slot_that_ends_in_a_full_stop_does_not_double_the_sentence_s_one() {
+    assert_eq!(fill("ekkor ker\u{fc}l ki: {}.", &["m\u{e1}rc. 8."]), "ekkor ker\u{fc}l ki: m\u{e1}rc. 8.");
+    assert_eq!(fill("tu finiras vers {}.", &["le 11 nov."]), "tu finiras vers le 11 nov.");
+    assert_eq!(fill("Endet am {}.", &["8. M\u{e4}r"]), "Endet am 8. M\u{e4}r.");
+    assert_eq!(fill("Wait for {}...", &["v1."]), "Wait for v1....");
+    let hu = tr_with(Lang::Hungarian, "Leaves {} on {}.", &["Game Pass", &day_label(Lang::Hungarian, chrono::NaiveDate::from_ymd_opt(2026, 3, 8).unwrap(), 2026)]);
+    assert!(hu.ends_with("m\u{e1}rc. 8.") && !hu.ends_with(".."), "{hu}");
+}
+
+#[test]
+fn vietnamese_weekdays_are_lower_case_in_a_sentence() {
+    let d = |dd| chrono::NaiveDate::from_ymd_opt(2026, 10, dd).unwrap();
+    assert_eq!(weekday_in_sentence(Lang::Vietnamese, d(12)), "th\u{1ee9} hai");
+    assert_eq!(weekday_in_sentence(Lang::Vietnamese, d(18)), "ch\u{1ee7} nh\u{1ead}t");
+    assert_eq!(weekday_in_sentence(Lang::German, d(12)), "Montag");
+    assert_eq!(weekday_in_sentence(Lang::French, d(12)), "lundi");
+}
+
+#[test]
+fn russian_by_takes_ko_before_the_second_and_tuesday_takes_vo() {
+    use DatePrep::*;
+    let d = |dd| chrono::NaiveDate::from_ymd_opt(2026, 5, dd).unwrap();
+    assert_eq!(day_phrase(Lang::Russian, d(2), 2026, By), "ко 2 мая");
+    assert_eq!(day_phrase(Lang::Russian, d(12), 2026, By), "к 12 мая");
+    assert_eq!(day_phrase(Lang::Russian, d(11), 2026, By), "к 11 мая");
+    assert!(day_phrase_dow(Lang::Russian, d(12), 2026).starts_with("во "), "a Tuesday");
+    assert!(day_phrase_dow(Lang::Russian, d(11), 2026).starts_with("в "), "a Monday");
+    assert!(!day_phrase_dow(Lang::Russian, d(11), 2026).starts_with("во "));
+}
+
+#[test]
+fn russian_from_and_since_take_so_before_the_second() {
+    use DatePrep::*;
+    let d = |dd| chrono::NaiveDate::from_ymd_opt(2026, 5, dd).unwrap();
+    assert_eq!(day_phrase(Lang::Russian, d(2), 2026, From), "со 2 мая");
+    assert_eq!(day_phrase(Lang::Russian, d(2), 2026, Since), "со 2 мая");
+    assert_eq!(day_phrase(Lang::Russian, d(12), 2026, Since), "с 12 мая");
+    assert_eq!(day_phrase(Lang::Russian, d(2), 2026, To), "на 2 мая");
+}
+
+#[test]
+fn a_weekday_date_inside_a_sentence_has_a_lower_case_weekday_in_czech_danish_norwegian_and_swedish() {
+    let d = chrono::NaiveDate::from_ymd_opt(2026, 3, 8).unwrap();
+    for lang in [Lang::Czech, Lang::Danish, Lang::Norwegian, Lang::Swedish] {
+        let phrase = day_phrase_dow(lang, d, 2026);
+        assert_eq!(phrase, format!("{} {}", weekday_short(lang, d).to_lowercase(), day_label(lang, d, 2026)));
+        assert_ne!(phrase, day_label_dow(lang, d, 2026), "{lang:?}");
+    }
+    assert_eq!(day_phrase_dow(Lang::Polish, d, 2026), day_label_dow(Lang::Polish, d, 2026));
+}
+
+#[test]
+fn the_clock_reads_since_a_time_in_every_language() {
+    assert_eq!(tr_with(Lang::Italian, "since {}", &["20:15"]), "dalle 20:15");
+    assert_eq!(tr_with(Lang::Turkish, "since {}", &["20:15"]), "20:15 itibar\u{131}yla");
+    assert_eq!(tr_with(Lang::Estonian, "since {}", &["20:15"]), "alates 20:15");
+    assert_eq!(tr_with(Lang::German, "since {}", &["20:15"]), "seit 20:15");
+}

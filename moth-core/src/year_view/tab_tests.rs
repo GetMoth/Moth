@@ -306,6 +306,37 @@ fn the_collection_flow_keeps_empty_months_between_busy_ones() {
 }
 
 #[test]
+fn the_flow_note_opens_with_a_capital_unless_the_month_window_wraps_it() {
+    use crate::i18n::Lang;
+    let note = |lang, window| {
+        let query = YearQuery { window, ..YearQuery::default() };
+        let v = build(&YearInput {
+            lang,
+            today: day("2026-09-26"),
+            query,
+            week_starts_sunday: false,
+            goals_on: true,
+            goal_hours: 14.0,
+            display_name: None,
+            avatar_url: None,
+            tracking_since: Some(day("2026-05-01")),
+            sessions: vec![play(1, "1", "2026-09-02T10:00", 60.0)],
+            games: vec![added_on("1", "2026-05-10"), added_on("2", "2026-05-12")],
+            untracked: vec![],
+            live: None,
+        });
+        v.collection.flow.unwrap().note
+    };
+    for lang in [Lang::Hungarian, Lang::Russian, Lang::Ukrainian] {
+        let n = note(lang, YearWindow::Year);
+        assert!(n.chars().next().unwrap().is_uppercase(), "{lang:?}: {n}");
+    }
+    let wrapped = note(Lang::Russian, YearWindow::Month);
+    let (_, rest) = wrapped.split_once(": ").expect("the Month window wraps the note");
+    assert!(rest.chars().next().unwrap().is_lowercase(), "{wrapped}");
+}
+
+#[test]
 fn the_flow_note_never_panics_without_months() {
     let input = YearInput {
         lang: crate::i18n::Lang::English,

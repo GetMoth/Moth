@@ -2,6 +2,7 @@ use serde::Serialize;
 
 use super::dates::{day_label, month_full_n};
 use super::facts::{Ctx, Span, WindowFacts};
+use super::shared::sentence_case;
 use super::YearWindow;
 use crate::format::fh;
 use crate::i18n::{tr, tr_plural, tr_with, Lang};
@@ -180,29 +181,24 @@ fn sentence(ctx: &Ctx, w: &WindowFacts, lib: Option<&Library>) -> String {
     };
     let mut tail = vec![];
     if !w.finished.is_empty() {
-        tail.push(tr_with(lang, "{} finished", &[&w.finished.len().to_string()]));
+        tail.push(tr_plural(lang, w.finished.len() as i64, "{} finished", "{} finished"));
     }
     let aside = set_aside(ctx, w);
     if aside > 0 {
-        tail.push(tr_with(lang, "{} set aside", &[&aside.to_string()]));
+        tail.push(tr_plural(lang, aside as i64, "{} set aside", "{} set aside"));
     }
     if super::facts::late_hours_share(w) >= 0.5 {
         tail.push(tr(lang, "most of it after 21:00"));
     }
     match tail.len() {
         0 => {}
-        1 => out.push_str(&format!(" {}", tr_with(lang, "{}.", &[&capitalise(&tail[0])]))),
-        n => out.push_str(&format!(" {}", tr_with(lang, "{}, and {}.", &[&capitalise(&tail[..n - 1].join(", ")), &tail[n - 1]]))),
+        1 => out.push_str(&format!(" {}", tr_with(lang, "{}.", &[&sentence_case(&tail[0])]))),
+        n => out.push_str(&format!(" {}", tr_with(lang, "{}, and {}.", &[&sentence_case(&tail[..n - 1].join(", ")), &tail[n - 1]]))),
     }
     if ctx.input.query.window == YearWindow::Month {
         out.push_str(&top_nights(ctx, w));
     }
     out
-}
-
-fn capitalise(s: &str) -> String {
-    let mut c = s.chars();
-    c.next().map_or_else(String::new, |f| f.to_uppercase().collect::<String>() + c.as_str())
 }
 
 fn top_nights(ctx: &Ctx, w: &WindowFacts) -> String {
@@ -225,7 +221,7 @@ fn days_sub(ctx: &Ctx, span: Span) -> String {
     let lang = ctx.lang();
     let n = n.to_string();
     if from > span.from {
-        tr_with(lang, "of {} since {}", &[&n, &day_label(lang, from, ctx.today().year())])
+        tr_with(lang, "of {} since {}", &[&n, &crate::i18n::day_phrase(lang, from, ctx.today().year(), crate::i18n::DatePrep::Since)])
     } else if span.to == ctx.today() {
         tr_with(lang, "of {} so far", &[&n])
     } else {
@@ -247,7 +243,7 @@ fn stats(ctx: &Ctx, w: &WindowFacts, lib: Option<&Library>) -> Vec<CardStat> {
         _ => String::new(),
     };
     let finished_sub = if aside > 0 {
-        tr_with(lang, "{} set aside", &[&aside.to_string()])
+        tr_plural(lang, aside as i64, "{} set aside", "{} set aside")
     } else if w.finished.is_empty() {
         match window {
             YearWindow::Year => tr(lang, "none yet this year"),

@@ -204,7 +204,12 @@ pub fn goal_set(lang: Lang, label: &str) -> String {
 
 pub fn reminder_set(lang: Lang, name: &str, day: NaiveDate, on: bool) -> String {
     let weekday = crate::i18n::weekday_in_sentence(lang, day);
-    if on { tr_with(lang, "Moth will remind you about {} on {}.", &[name, &weekday]) } else { tr_with(lang, "Reminder off for {}.", &[&weekday]) }
+    let text = if on { tr_with(lang, "Moth will remind you about {} on {}.", &[name, &weekday]) } else { tr_with(lang, "Reminder off for {}.", &[&weekday]) };
+    if !text.starts_with(&weekday) {
+        return text;
+    }
+    let mut chars = text.chars();
+    chars.next().map(|first| first.to_uppercase().chain(chars).collect()).unwrap_or_default()
 }
 
 #[cfg(test)]
@@ -263,5 +268,14 @@ mod tests {
         assert_eq!(reminder_set(Lang::French, "Hades", monday, true), "Rappel pour Hades : lundi.");
         assert_eq!(reminder_set(Lang::Spanish, "Hades", monday, true), "Moth te avisar\u{e1} de Hades. D\u{ed}a: lunes.");
         assert_eq!(reminder_set(Lang::Polish, "Hades", monday, false), "Przypomnienie wy\u{142}\u{105}czone: poniedzia\u{142}ek.");
+    }
+
+    #[test]
+    fn a_reminder_that_opens_with_the_weekday_starts_with_a_capital() {
+        let monday = NaiveDate::from_ymd_opt(2026, 10, 12).unwrap();
+        assert_eq!(reminder_set(Lang::Turkish, "Hades", monday, false), "Pazartesi i\u{e7}in hat\u{131}rlatma kapal\u{131}.");
+        assert_eq!(reminder_set(Lang::Ukrainian, "Hades", monday, false), "\u{41d}\u{430}\u{433}\u{430}\u{434}\u{443}\u{432}\u{430}\u{43d}\u{43d}\u{44f} \u{432}\u{438}\u{43c}\u{43a}\u{43d}\u{435}\u{43d}\u{43e}: \u{43f}\u{43e}\u{43d}\u{435}\u{434}\u{456}\u{43b}\u{43e}\u{43a}.");
+        assert_eq!(reminder_set(Lang::German, "Hades", monday, false), "Erinnerung f\u{fc}r Montag ausgeschaltet.");
+        assert_eq!(reminder_set(Lang::French, "Hades", monday, false), "Rappel d\u{e9}sactiv\u{e9} : lundi.");
     }
 }

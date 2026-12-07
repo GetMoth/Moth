@@ -7,7 +7,7 @@ pub(crate) mod helpers;
 mod plural;
 
 pub use fmt::{day_label, day_label_dow, day_range, decimal, group, group_separator, month_short, weekday_in_sentence, weekday_short};
-pub use phrase::{day_phrase, in_month, DatePrep};
+pub use phrase::{day_phrase, day_phrase_dow, in_month, joins_date, DatePrep};
 
 pub use plural::{plural_category, PluralCategory};
 
@@ -267,11 +267,16 @@ fn fill(text: &str, args: &[&str]) -> String {
         } else {
             name.parse::<usize>().ok().and_then(|n| n.checked_sub(1))
         };
+        rest = &tail[end + 1..];
         match slot.and_then(|s| args.get(s)) {
-            Some(v) => out.push_str(v),
+            Some(v) => {
+                out.push_str(v);
+                if v.ends_with('.') && rest.starts_with('.') && !rest.starts_with("..") {
+                    rest = &rest[1..];
+                }
+            }
             None => out.push_str(&tail[..=end]),
         }
-        rest = &tail[end + 1..];
     }
     out.push_str(rest);
     out

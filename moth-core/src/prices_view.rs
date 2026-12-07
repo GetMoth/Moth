@@ -7,8 +7,8 @@ use std::collections::BTreeMap;
 use chrono::{Datelike, NaiveDate};
 use serde::Serialize;
 
-use crate::i18n::{day_label, decimal};
-use crate::i18n::{tr, tr_plural_with, tr_with, Lang};
+use crate::i18n::{day_phrase, decimal, DatePrep};
+use crate::i18n::{tr, tr_plural, tr_plural_with, tr_with, Lang};
 use crate::prices::{age_seconds, cheapest, dated_low, is_lowest_ever, sort_cheapest_first, HistorySeries, PriceSummary, StorePrice};
 
 /// What the panel can say about prices as a whole.
@@ -297,7 +297,7 @@ pub fn sale_story(lang: Lang, steps: &[(String, i64)], regular: i64, lowest_on: 
             }
         }
     }
-    let low_text = lowest_on.filter(|d| *d != today).map(|d| tr_with(lang, "lowest on {}", &[&day_label(lang, d, today.year())]));
+    let low_text = lowest_on.filter(|d| *d != today).map(|d| tr_with(lang, "lowest on {}", &[&day_phrase(lang, d, today.year(), DatePrep::On)]));
     if starts.len() <= 1 {
         return match low_text {
             None => tr(lang, "Its first sale since it came out"),
@@ -306,7 +306,7 @@ pub fn sale_story(lang: Lang, steps: &[(String, i64)], regular: i64, lowest_on: 
     }
     let span_days = (*starts.last().unwrap() - starts[0]).num_days() as f64;
     let gap = span_days / (starts.len() - 1) as f64 / 30.0;
-    let every = if gap < 1.5 { tr(lang, "about every month") } else { tr_with(lang, "about every {} months", &[&(gap.round() as i64).to_string()]) };
+    let every = if gap < 1.5 { tr(lang, "about every month") } else { tr_plural(lang, gap.round() as i64, "about every {} month", "about every {} months") };
     let n = starts.len() as i64;
     tr_plural_sales(lang, n, &every, low_text.as_deref())
 }
@@ -352,7 +352,7 @@ pub fn game_view(lang: Lang, input: &GameInput, today: NaiveDate) -> WishGameVie
     } else {
         let day = input.summary.history_low.as_ref().zip(input.series).and_then(|(low, s)| dated_low(low, s).day).and_then(|d| day_of(&d));
         match day {
-            Some(d) => tr_with(lang, "Lowest ever {}, on {}", &[&money(lang, low_cents, &currency), &day_label(lang, d, today.year())]),
+            Some(d) => tr_with(lang, "Lowest ever {}, on {}", &[&money(lang, low_cents, &currency), &day_phrase(lang, d, today.year(), DatePrep::On)]),
             None => tr_with(lang, "Lowest ever {}", &[&money(lang, low_cents, &currency)]),
         }
     };
@@ -506,11 +506,34 @@ mod tests {
     }
 
     #[test]
+    fn the_months_between_sales_take_the_plural_form() {
+        let story = |lang, gap_months: i64| {
+            let second = d("2026-01-02") + chrono::Duration::days(gap_months * 30);
+            let steps: Vec<(String, i64)> = vec![("2026-01-02".into(), 2249), ("2026-01-16".into(), 2999), (second.to_string(), 2249)];
+            sale_story(lang, &steps, 2999, None, d("2026-11-27"))
+        };
+        assert!(story(Lang::German, 3).ends_with("etwa alle 3 Monate"), "{}", story(Lang::German, 3));
+        assert!(story(Lang::Czech, 3).ends_with("zhruba ka\u{17e}d\u{e9} 3 m\u{11b}s\u{ed}ce"), "{}", story(Lang::Czech, 3));
+        assert!(story(Lang::Czech, 5).ends_with("zhruba ka\u{17e}d\u{fd}ch 5 m\u{11b}s\u{ed}c\u{16f}"), "{}", story(Lang::Czech, 5));
+        assert!(story(Lang::Serbian, 2).ends_with("otprilike svaka 2 meseca"), "{}", story(Lang::Serbian, 2));
+        assert!(!story(Lang::Swedish, 2).contains("2:e"), "{}", story(Lang::Swedish, 2));
+    }
+
+    #[test]
     fn story_first_sale() {
         let steps = vec![("2026-11-20".to_string(), 2654)];
         assert_eq!(sale_story(Lang::English, &steps, 2949, Some(d("2026-11-27")), d("2026-11-27")), "Its first sale since it came out");
         assert_eq!(sale_story(Lang::English, &steps, 2949, Some(d("2026-09-02")), d("2026-11-27")), "First sale since it came out \u{b7} lowest on 2 Sep");
         assert_eq!(sale_story(Lang::English, &steps, 2949, None, d("2026-11-27")), "Its first sale since it came out");
+    }
+
+    #[test]
+    fn the_lowest_day_reads_as_a_date_not_a_store() {
+        let steps = vec![("2026-11-20".to_string(), 2654)];
+        let story = |lang| sale_story(lang, &steps, 2949, Some(d("2026-05-01")), d("2026-11-27"));
+        for (lang, tail) in [(Lang::German, "Tiefstpreis am 1. Mai"), (Lang::French, "prix le plus bas le 1er mai"), (Lang::Estonian, "madalaim hind 1. mail"), (Lang::Finnish, "halvimmillaan 1. touko"), (Lang::Hungarian, "legolcsóbb: máj. 1.")] {
+            assert!(story(lang).ends_with(tail), "{lang:?}: {}", story(lang));
+        }
     }
 
     #[test]

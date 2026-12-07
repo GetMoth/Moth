@@ -41,16 +41,20 @@ export function tp(n: number, one: string, other: string, ...args: (string | num
 export function fill(text: string, args: string[]): string {
   let next = 0;
   const korean = lang === "ko";
-  return text.replace(korean ? KO_SLOT : /\{(\d*)\}/g, (slot, n: string, pair: unknown) => {
+  return text.replace(korean ? KO_SLOT : SLOT, (slot, n: string, second: string | undefined, third: string | undefined) => {
     const at = n === "" ? next++ : Number(n) - 1;
     if (!(at >= 0 && at < args.length)) return slot;
     const value = args[at] as string;
-    return typeof pair === "string" ? value + josa(value, pair) : value;
+    const pair = korean ? second : undefined;
+    const dot = korean ? third : second;
+    if (typeof pair === "string") return value + josa(value, pair) + (dot ?? "");
+    return value + (dot && !value.endsWith(".") ? dot : "");
   });
 }
 
+const SLOT = /\{(\d*)\}(\.(?!\.))?/g;
 const KO_PAIRS: Record<string, [string, string]> = { "을(를)": ["을", "를"], "를(을)": ["을", "를"], "이(가)": ["이", "가"], "가(이)": ["이", "가"], "은(는)": ["은", "는"], "는(은)": ["은", "는"], "과(와)": ["과", "와"], "와(과)": ["과", "와"], "(으)로": ["으로", "로"] };
-const KO_SLOT = new RegExp(`\\{(\\d*)\\}(${Object.keys(KO_PAIRS).map((k) => k.replace(/[()]/g, "\\$&")).join("|")})?`, "g");
+const KO_SLOT = new RegExp(`\\{(\\d*)\\}(${Object.keys(KO_PAIRS).map((k) => k.replace(/[()]/g, "\\$&")).join("|")})?(\\.(?!\\.))?`, "g");
 const DIGIT_FINAL = [21, 8, 0, 16, 0, 0, 1, 8, 8, 0];
 
 /** Korean particle after a filled-in word: the form for a final consonant or the one without, as Korean speakers read the word's last syllable, digit or letter. */

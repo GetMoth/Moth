@@ -42,7 +42,7 @@
  {
   "key": "%A",
   "placeholders": 0,
-  "where": "moth-core/src/i18n/fmt.rs:70"
+  "where": "moth-core/src/i18n/fmt.rs:82"
  },
  {
   "key": "%B",
@@ -384,7 +384,7 @@
  {
   "key": "A shared folder",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:374"
+  "where": "moth-core/src/first_run/sources.rs:376"
  },
  {
   "key": "A short description with private data removed. You see it before sending.",
@@ -652,7 +652,7 @@
  {
   "key": "All optional. You can add any of these later in Settings.",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:393"
+  "where": "moth-core/src/first_run/sources.rs:395"
  },
  {
   "key": "All your devices are up to date",
@@ -858,7 +858,7 @@
  {
   "key": "Anywhere else?",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:392"
+  "where": "moth-core/src/first_run/sources.rs:394"
  },
  {
   "key": "Apple Arcade",
@@ -899,7 +899,7 @@
  {
   "key": "At its lowest price",
   "placeholders": 0,
-  "where": "moth-core/src/deals_view.rs:143"
+  "where": "moth-core/src/deals_view.rs:153"
  },
  {
   "key": "At most one a day. Choose which in Settings.",
@@ -1421,7 +1421,7 @@
  {
   "key": "Connect any, or none. You can add more later in Settings.",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:328"
+  "where": "moth-core/src/first_run/sources.rs:330"
  },
  {
   "key": "Connect stores on your computer, or add the game you're playing.",
@@ -1456,18 +1456,18 @@
  {
   "key": "Consoles and other devices",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:355"
+  "where": "moth-core/src/first_run/sources.rs:357"
  },
  {
   "key": "Continue with {} game",
   "plural_of": "Continue with {} games|other",
   "placeholders": 1,
-  "where": "moth-core/src/first_run/sources.rs:360"
+  "where": "moth-core/src/first_run/sources.rs:362"
  },
  {
   "key": "Continue with {} games|other",
   "placeholders": 1,
-  "where": "moth-core/src/first_run/sources.rs:360"
+  "where": "moth-core/src/first_run/sources.rs:362"
  },
  {
   "key": "Continue without Steam",
@@ -1807,7 +1807,7 @@
  {
   "key": "Deals on your wishlist and DLC in every store, with a free IsThereAnyDeal key",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:363"
+  "where": "moth-core/src/first_run/sources.rs:365"
  },
  {
   "key": "Decide later",
@@ -1922,12 +1922,12 @@
  {
   "key": "Disconnected Steam. Your Steam games are hidden until you reconnect.",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:288"
+  "where": "moth-core/src/first_run/sources.rs:290"
  },
  {
   "key": "Disconnected {}. Your games stay.",
   "placeholders": 1,
-  "where": "moth-core/src/first_run/sources.rs:288"
+  "where": "moth-core/src/first_run/sources.rs:290"
  },
  {
   "key": "Disk full",
@@ -2103,7 +2103,7 @@
  {
   "key": "Enter a code",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:399"
+  "where": "moth-core/src/first_run/sources.rs:401"
  },
  {
   "key": "Enter a code from another device",
@@ -2244,7 +2244,7 @@
  {
   "key": "Fair price",
   "placeholders": 0,
-  "where": "moth-core/src/prices_view.rs:226"
+  "where": "moth-core/src/prices_view.rs:230"
  },
  {
   "key": "Faugus Launcher",
@@ -2329,7 +2329,7 @@
  {
   "key": "First sale since it came out · {}",
   "placeholders": 1,
-  "where": "moth-core/src/prices_view.rs:300"
+  "where": "moth-core/src/prices_view.rs:304"
  },
  {
   "key": "First suggestion",
@@ -2465,12 +2465,12 @@
  {
   "key": "Found {}",
   "placeholders": 1,
-  "where": "moth-core/src/first_run/sources.rs:226"
+  "where": "moth-core/src/first_run/sources.rs:228"
  },
  {
   "key": "Found {} with play history",
   "placeholders": 1,
-  "where": "moth-core/src/first_run/sources.rs:262"
+  "where": "moth-core/src/first_run/sources.rs:264"
  },
  {
   "key": "Found · {}",
@@ -2555,7 +2555,7 @@
  {
   "key": "Full price",
   "placeholders": 0,
-  "where": "moth-core/src/prices_view.rs:226"
+  "where": "moth-core/src/prices_view.rs:230"
  },
  {
   "key": "GOG",
@@ -2686,7 +2686,7 @@
  {
   "key": "Good price",
   "placeholders": 0,
-  "where": "moth-core/src/prices_view.rs:226"
+  "where": "moth-core/src/prices_view.rs:230"
  },
  {
   "key": "Google Drive",
@@ -3009,12 +3009,12 @@
  {
   "key": "Importing · {} so far",
   "placeholders": 1,
-  "where": "moth-core/src/first_run/sources.rs:267"
+  "where": "moth-core/src/first_run/sources.rs:269"
  },
  {
   "key": "Importing…",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:268"
+  "where": "moth-core/src/first_run/sources.rs:270"
  },
  {
   "key": "In 1 week",
@@ -3025,7 +3025,7 @@
  {
   "key": "In 2 weeks",
   "placeholders": 0,
-  "where": "moth-core/src/week_picks.rs:48"
+  "where": "moth-core/src/week_picks.rs:44"
  },
  {
   "key": "In Infinite Backlog, export your game collection as CSV. The file is named like InfiniteBacklog_GameCollection_2025-12-20.csv.",
@@ -3040,7 +3040,7 @@
  {
   "key": "In a month",
   "placeholders": 0,
-  "where": "moth-core/src/week_picks.rs:48"
+  "where": "moth-core/src/week_picks.rs:44"
  },
  {
   "key": "In sync",
@@ -3255,7 +3255,7 @@
  {
   "key": "Its first sale since it came out",
   "placeholders": 0,
-  "where": "moth-core/src/prices_view.rs:299"
+  "where": "moth-core/src/prices_view.rs:303"
  },
  {
   "key": "Keep all",
@@ -3586,7 +3586,7 @@
  {
   "key": "Library, play and lists match on both. No server.",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:397"
+  "where": "moth-core/src/first_run/sources.rs:399"
  },
  {
   "key": "Licence",
@@ -3777,22 +3777,22 @@
  {
   "key": "Lowest ever",
   "placeholders": 0,
-  "where": "moth-core/src/prices_view.rs:226"
+  "where": "moth-core/src/prices_view.rs:230"
  },
  {
   "key": "Lowest ever {}",
   "placeholders": 1,
-  "where": "moth-core/src/prices_view.rs:350"
+  "where": "moth-core/src/prices_view.rs:356"
  },
  {
   "key": "Lowest ever {}, on {}",
   "placeholders": 2,
-  "where": "moth-core/src/prices_view.rs:349"
+  "where": "moth-core/src/prices_view.rs:355"
  },
  {
   "key": "Lowest {}",
   "placeholders": 1,
-  "where": "moth-core/src/deals_view.rs:122"
+  "where": "moth-core/src/deals_view.rs:132"
  },
  {
   "key": "Ludusavi copies a game's saves to its backup folder. Restoring stays in Ludusavi.",
@@ -4304,12 +4304,12 @@
  {
   "key": "Moth found a shared folder. Use it to sync your devices?",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:375"
+  "where": "moth-core/src/first_run/sources.rs:377"
  },
  {
   "key": "Moth found a {} folder. Use it to sync your devices?",
   "placeholders": 1,
-  "where": "moth-core/src/first_run/sources.rs:375"
+  "where": "moth-core/src/first_run/sources.rs:377"
  },
  {
   "key": "Moth found conflicting data and paused sync.",
@@ -4602,7 +4602,7 @@
  {
   "key": "Moth will keep an encrypted copy in {}",
   "placeholders": 1,
-  "where": "moth-core/src/first_run/sources.rs:376"
+  "where": "moth-core/src/first_run/sources.rs:378"
  },
  {
   "key": "Moth will plan {} to finish by then.",
@@ -4717,7 +4717,7 @@
  {
   "key": "Needs the internet",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:308"
+  "where": "moth-core/src/first_run/sources.rs:310"
  },
  {
   "key": "Needs your decision",
@@ -4902,7 +4902,7 @@
  {
   "key": "No price found",
   "placeholders": 0,
-  "where": "moth-core/src/prices_view.rs:332"
+  "where": "moth-core/src/prices_view.rs:338"
  },
  {
   "key": "No problems recorded in the last 30 days.",
@@ -5108,7 +5108,7 @@
  {
   "key": "Nothing has been cheaper.",
   "placeholders": 0,
-  "where": "moth-core/src/prices_view.rs:354"
+  "where": "moth-core/src/prices_view.rs:360"
  },
  {
   "key": "Nothing in the last 30 days.",
@@ -5303,7 +5303,7 @@
  {
   "key": "On sale",
   "placeholders": 0,
-  "where": "moth-core/src/deals_view.rs:142"
+  "where": "moth-core/src/deals_view.rs:152"
  },
  {
   "key": "On the \"Linking an External Account\" page, right-click \"Select this person\" and copy the link.",
@@ -5423,7 +5423,7 @@
  {
   "key": "Open Steam privacy settings",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:134"
+  "where": "moth-core/src/first_run/sources.rs:136"
  },
  {
   "key": "Open Wi-Fi settings",
@@ -5619,7 +5619,7 @@
  {
   "key": "Pair",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:405"
+  "where": "moth-core/src/first_run/sources.rs:407"
  },
  {
   "key": "Pair a device to add up play across devices.",
@@ -6296,7 +6296,7 @@
  {
   "key": "Refreshed {}",
   "placeholders": 1,
-  "where": "moth-core/src/deals_view.rs:131"
+  "where": "moth-core/src/deals_view.rs:141"
  },
  {
   "key": "Refreshed: {} game",
@@ -6320,8 +6320,14 @@
   "where": "moth-core/src/connector_state.rs:276"
  },
  {
-  "key": "Refreshing · {} of {} games",
-  "placeholders": 2,
+  "key": "Refreshing · {2} of {1} game",
+  "plural_of": "Refreshing · {2} of {1} games|other",
+  "placeholders": 0,
+  "where": "moth-core/src/connector_state.rs:230"
+ },
+ {
+  "key": "Refreshing · {2} of {1} games|other",
+  "placeholders": 0,
   "where": "moth-core/src/connector_state.rs:230"
  },
  {
@@ -6332,7 +6338,7 @@
  {
   "key": "Regular {}",
   "placeholders": 1,
-  "where": "moth-core/src/deals_view.rs:123"
+  "where": "moth-core/src/deals_view.rs:133"
  },
  {
   "key": "Release alert off for {}.",
@@ -6922,7 +6928,7 @@
  {
   "key": "Show a code",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:398"
+  "where": "moth-core/src/first_run/sources.rs:400"
  },
  {
   "key": "Show a code on this device",
@@ -7042,7 +7048,7 @@
  {
   "key": "Signed in as {}",
   "placeholders": 1,
-  "where": "moth-core/src/first_run/sources.rs:298"
+  "where": "moth-core/src/first_run/sources.rs:300"
  },
  {
   "key": "Signed in last year",
@@ -7077,7 +7083,7 @@
  {
   "key": "Small discount",
   "placeholders": 0,
-  "where": "moth-core/src/prices_view.rs:226"
+  "where": "moth-core/src/prices_view.rs:230"
  },
  {
   "key": "So Moth can remind you about {} on {}.",
@@ -7302,7 +7308,7 @@
  {
   "key": "Steam can't see your games yet",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:132"
+  "where": "moth-core/src/first_run/sources.rs:134"
  },
  {
   "key": "Steam did not confirm the sign-in.",
@@ -7557,7 +7563,7 @@
  {
   "key": "Switch play history",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:293"
+  "where": "moth-core/src/first_run/sources.rs:295"
  },
  {
   "key": "Sync code on this device ends with {}",
@@ -7622,7 +7628,7 @@
  {
   "key": "Syncing through {}",
   "placeholders": 1,
-  "where": "moth-core/src/first_run/sources.rs:379"
+  "where": "moth-core/src/first_run/sources.rs:381"
  },
  {
   "key": "System",
@@ -8514,7 +8520,7 @@
  {
   "key": "This device can't open the {} sign-in. Sign in on another device, then sync.",
   "placeholders": 1,
-  "where": "moth-core/src/first_run/sources.rs:309"
+  "where": "moth-core/src/first_run/sources.rs:311"
  },
  {
   "key": "This device has {} game and the other has {}. They will be combined.",
@@ -8986,18 +8992,18 @@
  {
   "key": "Unofficial. It may stop working when the service changes.",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:294"
+  "where": "moth-core/src/first_run/sources.rs:296"
  },
  {
   "key": "Unopened, {} day",
   "plural_of": "Unopened, {} days|other",
   "placeholders": 1,
-  "where": "moth-core/src/year_view/collection.rs:483"
+  "where": "moth-core/src/year_view/collection.rs:484"
  },
  {
   "key": "Unopened, {} days|other",
   "placeholders": 1,
-  "where": "moth-core/src/year_view/collection.rs:483"
+  "where": "moth-core/src/year_view/collection.rs:484"
  },
  {
   "key": "Until then, Play records this game with a timer.",
@@ -9067,12 +9073,12 @@
  {
   "key": "Use a key instead",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:343"
+  "where": "moth-core/src/first_run/sources.rs:345"
  },
  {
   "key": "Use a profile name instead",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:333"
+  "where": "moth-core/src/first_run/sources.rs:335"
  },
  {
   "key": "Use experimental connectors",
@@ -9082,7 +9088,7 @@
  {
   "key": "Use it",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:377"
+  "where": "moth-core/src/first_run/sources.rs:379"
  },
  {
   "key": "Use name",
@@ -9092,7 +9098,7 @@
  {
   "key": "Use the Steam window instead",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:338"
+  "where": "moth-core/src/first_run/sources.rs:340"
  },
  {
   "key": "Use the backup's",
@@ -9194,7 +9200,7 @@
  {
   "key": "Waiting for the Steam window",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:331"
+  "where": "moth-core/src/first_run/sources.rs:333"
  },
  {
   "key": "Waiting for the store window",
@@ -9204,7 +9210,7 @@
  {
   "key": "Waiting for the {} window",
   "placeholders": 1,
-  "where": "moth-core/src/first_run/sources.rs:264"
+  "where": "moth-core/src/first_run/sources.rs:266"
  },
  {
   "key": "Waiting for {}",
@@ -9359,7 +9365,7 @@
  {
   "key": "Where do you play?",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:327"
+  "where": "moth-core/src/first_run/sources.rs:329"
  },
  {
   "key": "Where each device is in the shared history",
@@ -9590,6 +9596,11 @@
   "where": "moth-core/src/saved_views.rs:185"
  },
  {
+  "key": "You started {} more than you finished.|other",
+  "placeholders": 1,
+  "where": "moth-core/src/year_view/glance.rs:104"
+ },
+ {
   "key": "You stopped or removed this game's session and it may still be running. Moth leaves it unrecorded until it exits, or until you say.",
   "placeholders": 0,
   "where": "moth-core/src/choice_words.rs:44"
@@ -9602,12 +9613,12 @@
  {
   "key": "You're offline. Stores need internet. Add them later in Settings.",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:352"
+  "where": "moth-core/src/first_run/sources.rs:354"
  },
  {
   "key": "You're offline. Stores need internet. Pairing works on the same network.",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:410"
+  "where": "moth-core/src/first_run/sources.rs:412"
  },
  {
   "key": "You've played past every IGDB time, so there's no estimate.",
@@ -9632,7 +9643,7 @@
  {
   "key": "Your Steam game details are private. Set them to Public in Steam privacy settings, then retry.",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:133"
+  "where": "moth-core/src/first_run/sources.rs:135"
  },
  {
   "key": "Your backlog stays on this device",
@@ -9722,12 +9733,12 @@
  {
   "key": "Your library and play time",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:293"
+  "where": "moth-core/src/first_run/sources.rs:295"
  },
  {
   "key": "Your library and play time, read with a Steam Web API key",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:293"
+  "where": "moth-core/src/first_run/sources.rs:295"
  },
  {
   "key": "Your library is empty",
@@ -9752,27 +9763,27 @@
  {
   "key": "Your library stays on this device.",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:351"
+  "where": "moth-core/src/first_run/sources.rs:353"
  },
  {
   "key": "Your library, and play time when Epic provides it",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:293"
+  "where": "moth-core/src/first_run/sources.rs:295"
  },
  {
   "key": "Your library, and play time when GOG provides it",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:293"
+  "where": "moth-core/src/first_run/sources.rs:295"
  },
  {
   "key": "Your library, and play time where your public profile shows it",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:293"
+  "where": "moth-core/src/first_run/sources.rs:295"
  },
  {
   "key": "Your library. itch.io doesn't share play time.",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:293"
+  "where": "moth-core/src/first_run/sources.rs:295"
  },
  {
   "key": "Your longest streak was {} day in a row, {} to {}.",
@@ -9825,7 +9836,7 @@
  {
   "key": "Your phone or another computer",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:396"
+  "where": "moth-core/src/first_run/sources.rs:398"
  },
  {
   "key": "Your profile name",
@@ -9926,12 +9937,18 @@
  {
   "key": "about every month",
   "placeholders": 0,
-  "where": "moth-core/src/prices_view.rs:305"
+  "where": "moth-core/src/prices_view.rs:309"
  },
  {
-  "key": "about every {} months",
+  "key": "about every {} month",
+  "plural_of": "about every {} months|other",
   "placeholders": 1,
-  "where": "moth-core/src/prices_view.rs:305"
+  "where": "moth-core/src/prices_view.rs:309"
+ },
+ {
+  "key": "about every {} months|other",
+  "placeholders": 1,
+  "where": "moth-core/src/prices_view.rs:309"
  },
  {
   "key": "about {} hour from now",
@@ -10144,7 +10161,7 @@
   "key": "game found",
   "plural_of": "games found|other",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:359"
+  "where": "moth-core/src/first_run/sources.rs:361"
  },
  {
   "key": "game-controller",
@@ -10154,7 +10171,7 @@
  {
   "key": "games found|other",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:359"
+  "where": "moth-core/src/first_run/sources.rs:361"
  },
  {
   "key": "games on {}",
@@ -10249,7 +10266,7 @@
  {
   "key": "lowest on {}",
   "placeholders": 1,
-  "where": "moth-core/src/prices_view.rs:296"
+  "where": "moth-core/src/prices_view.rs:300"
  },
  {
   "key": "lutris.net has no cover for “{}”. Use Change cover to pick a picture.",
@@ -10884,12 +10901,34 @@
   "key": "{2} of the {3} you added came out in {4} or {5}; the other {1} was an older game.",
   "plural_of": "{2} of the {3} you added came out in {4} or {5}; the other {1} were older games.|other",
   "placeholders": 0,
-  "where": "moth-core/src/year_view/collection.rs:337"
+  "where": "moth-core/src/year_view/collection.rs:338"
  },
  {
   "key": "{2} of the {3} you added came out in {4} or {5}; the other {1} were older games.|other",
   "placeholders": 0,
-  "where": "moth-core/src/year_view/collection.rs:337"
+  "where": "moth-core/src/year_view/collection.rs:338"
+ },
+ {
+  "key": "{2} of {1} game you played",
+  "plural_of": "{2} of {1} games you played|other",
+  "placeholders": 0,
+  "where": "moth-core/src/year_view/glance.rs:75"
+ },
+ {
+  "key": "{2} of {1} games you played|other",
+  "placeholders": 0,
+  "where": "moth-core/src/year_view/glance.rs:75"
+ },
+ {
+  "key": "{2} on sale · {1} at its lowest price",
+  "plural_of": "{2} on sale · {1} at their lowest price|other",
+  "placeholders": 0,
+  "where": "moth-core/src/deals_view.rs:148"
+ },
+ {
+  "key": "{2} on sale · {1} at their lowest price|other",
+  "placeholders": 0,
+  "where": "moth-core/src/deals_view.rs:148"
  },
  {
   "key": "{2} refreshed: {1} game",
@@ -10936,6 +10975,11 @@
   "where": "moth-core/src/year_view/progress.rs:236"
  },
  {
+  "key": "{2} · {1} failed|other",
+  "placeholders": 0,
+  "where": "moth-core/src/sync.rs:174"
+ },
+ {
   "key": "{2} · {1} row read",
   "plural_of": "{2} · {1} rows read|other",
   "placeholders": 0,
@@ -10945,6 +10989,11 @@
   "key": "{2} · {1} rows read|other",
   "placeholders": 0,
   "where": "moth-core/src/data_copy.rs:137"
+ },
+ {
+  "key": "{2}, {1} new|other",
+  "placeholders": 0,
+  "where": "moth-core/src/sync.rs:161"
  },
  {
   "key": "{2}. Moth tries again by itself; {1} game has no length until then.",
@@ -11065,7 +11114,7 @@
  {
   "key": "{} above its lowest ever",
   "placeholders": 1,
-  "where": "moth-core/src/prices_view.rs:356"
+  "where": "moth-core/src/prices_view.rs:362"
  },
  {
   "key": "{} accepted the key but didn't say whose it is.",
@@ -11215,7 +11264,7 @@
   "key": "{} day to first play",
   "plural_of": "{} days to first play|other",
   "placeholders": 1,
-  "where": "moth-core/src/year_view/collection.rs:482"
+  "where": "moth-core/src/year_view/collection.rs:483"
  },
  {
   "key": "{} days",
@@ -11235,7 +11284,7 @@
  {
   "key": "{} days to first play|other",
   "placeholders": 1,
-  "where": "moth-core/src/year_view/collection.rs:482"
+  "where": "moth-core/src/year_view/collection.rs:483"
  },
  {
   "key": "{} device",
@@ -11350,6 +11399,11 @@
   "key": "{} failed|other",
   "placeholders": 1,
   "where": "moth-core/src/deals_note.rs:53"
+ },
+ {
+  "key": "{} finished|other",
+  "placeholders": 1,
+  "where": "moth-core/src/year_view/card.rs:184"
  },
  {
   "key": "{} folder",
@@ -11606,13 +11660,13 @@
  {
   "key": "{} had no release year and are counted with the older games.|other",
   "placeholders": 1,
-  "where": "moth-core/src/year_view/collection.rs:346"
+  "where": "moth-core/src/year_view/collection.rs:347"
  },
  {
   "key": "{} had no release year and is counted with the older games.",
   "plural_of": "{} had no release year and are counted with the older games.|other",
   "placeholders": 1,
-  "where": "moth-core/src/year_view/collection.rs:346"
+  "where": "moth-core/src/year_view/collection.rs:347"
  },
  {
   "key": "{} has more than Moth reads at once ({} files), so nothing was removed from it.",
@@ -11772,7 +11826,7 @@
  {
   "key": "{} is on this network. Pair with it?",
   "placeholders": 1,
-  "where": "moth-core/src/first_run/sources.rs:405"
+  "where": "moth-core/src/first_run/sources.rs:407"
  },
  {
   "key": "{} is this device, or a copy that has the same name. Take it out of the list, or give the copy its own data.",
@@ -11959,11 +12013,6 @@
   "where": "moth-core/src/coming_back.rs:109"
  },
  {
-  "key": "{} on sale · {} at their lowest price",
-  "placeholders": 2,
-  "where": "moth-core/src/deals_view.rs:138"
- },
- {
   "key": "{} opens in GOG Galaxy; uninstall it from its page there.",
   "placeholders": 1,
   "where": "moth-core/src/handoff.rs:115"
@@ -12040,23 +12089,23 @@
   "key": "{} sale this year, {}",
   "plural_of": "{} sales this year, {}|other",
   "placeholders": 2,
-  "where": "moth-core/src/prices_view.rs:312"
+  "where": "moth-core/src/prices_view.rs:316"
  },
  {
   "key": "{} sale this year, {} · {}",
   "plural_of": "{} sales this year, {} · {}|other",
   "placeholders": 3,
-  "where": "moth-core/src/prices_view.rs:313"
+  "where": "moth-core/src/prices_view.rs:317"
  },
  {
   "key": "{} sales this year, {} · {}|other",
   "placeholders": 3,
-  "where": "moth-core/src/prices_view.rs:313"
+  "where": "moth-core/src/prices_view.rs:317"
  },
  {
   "key": "{} sales this year, {}|other",
   "placeholders": 2,
-  "where": "moth-core/src/prices_view.rs:312"
+  "where": "moth-core/src/prices_view.rs:316"
  },
  {
   "key": "{} sent an answer Moth couldn't read.",
@@ -12082,6 +12131,16 @@
   "key": "{} sessions in the backup have a different length than the same sessions here. Which is right?|other",
   "placeholders": 1,
   "where": "moth-core/src/choice_words.rs:111"
+ },
+ {
+  "key": "{} set aside",
+  "placeholders": 1,
+  "where": "moth-core/src/year_view/card.rs:261"
+ },
+ {
+  "key": "{} set aside|other",
+  "placeholders": 1,
+  "where": "moth-core/src/year_view/card.rs:188"
  },
  {
   "key": "{} sign-in address",
@@ -12272,7 +12331,7 @@
  {
   "key": "{} · ends {}",
   "placeholders": 2,
-  "where": "moth-core/src/week_picks.rs:66"
+  "where": "moth-core/src/week_picks.rs:62"
  },
  {
   "key": "{} · from your wishlist",
@@ -12303,11 +12362,6 @@
   "key": "{} · this device",
   "placeholders": 1,
   "where": "moth-core/src/sync_status.rs:386"
- },
- {
-  "key": "{} · {} failed",
-  "placeholders": 2,
-  "where": "moth-core/src/sync.rs:174"
  },
  {
   "key": "{} · {} on {}",
@@ -12378,11 +12432,6 @@
   "key": "{}, over 80% of the way",
   "placeholders": 1,
   "where": "moth-core/src/first_run/reveal.rs:180"
- },
- {
-  "key": "{}, {} new",
-  "placeholders": 2,
-  "where": "moth-core/src/sync.rs:161"
  },
  {
   "key": "{}, {}% of the way",

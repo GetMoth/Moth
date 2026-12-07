@@ -520,8 +520,8 @@ fn games_note(lang: Lang, groups: &[StatusGroup], total: usize, when: &str) -> S
         if c > 0 {
             let cs = c.to_string();
             clauses.push(match text {
-                0 => tr_with(lang, "{} finished", &[&cs]),
-                1 => tr_with(lang, "{} set aside", &[&cs]),
+                0 => tr_plural(lang, c as i64, "{} finished", "{} finished"),
+                1 => tr_plural(lang, c as i64, "{} set aside", "{} set aside"),
                 2 => tr_with(lang, "{} still going", &[&cs]),
                 _ => tr_with(lang, "{} dropped", &[&cs]),
             });

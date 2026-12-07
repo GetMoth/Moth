@@ -299,7 +299,7 @@ fn toggle_label(lang: Lang, key: &str) -> String {
     }
 }
 
-/// The setting a game link clashed on (merge.rs keeps it in the journal by its label) as it reads after "Both had".
+/// The setting a game link clashed on as it reads after "Both had".
 fn clash_kind(what: &str) -> &str {
     match what {
         "program path" => i18n_key("a program path"),

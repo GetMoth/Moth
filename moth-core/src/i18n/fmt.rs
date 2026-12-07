@@ -49,8 +49,8 @@ pub fn decimal(lang: Lang, value: f64, places: usize) -> String {
 const MONTHS: [&str; 12] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const WEEKDAYS: [&str; 7] = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
-fn in_sentence(lang: Lang, word: String) -> String {
-    if lang == Lang::Finnish {
+fn lower_in(lang: Lang, word: String, langs: &[Lang]) -> String {
+    if langs.contains(&lang) {
         word.to_lowercase()
     } else {
         word
@@ -58,11 +58,23 @@ fn in_sentence(lang: Lang, word: String) -> String {
 }
 
 pub fn month_short(lang: Lang, date: NaiveDate) -> String {
-    in_sentence(lang, tr(lang, MONTHS[date.month0() as usize]))
+    lower_in(lang, tr(lang, MONTHS[date.month0() as usize]), &[Lang::Finnish, Lang::Czech, Lang::Danish])
 }
 
 pub fn weekday_short(lang: Lang, date: NaiveDate) -> String {
-    in_sentence(lang, tr(lang, WEEKDAYS[date.weekday().num_days_from_monday() as usize]))
+    lower_in(lang, tr(lang, WEEKDAYS[date.weekday().num_days_from_monday() as usize]), &[Lang::Finnish])
+}
+
+/// The month as it reads after a day number, where that differs from `month_short`: the genitive ("5 мая", "5 maja").
+fn month_in_date(lang: Lang, date: NaiveDate) -> String {
+    let genitive = match (lang, date.month()) {
+        (Lang::Russian, 5) => Some("\u{43c}\u{430}\u{44f}"),
+        (Lang::Polish | Lang::Serbian, 5) => Some("maja"),
+        (Lang::Serbian, 6) => Some("juna"),
+        (Lang::Serbian, 7) => Some("jula"),
+        _ => None,
+    };
+    genitive.map_or_else(|| month_short(lang, date), str::to_string)
 }
 
 /// The full weekday name as it reads inside a sentence: lower case in the languages that write it so ("lundi", "lunes").
@@ -72,6 +84,9 @@ pub fn weekday_in_sentence(lang: Lang, date: NaiveDate) -> String {
         lang,
         Lang::Czech | Lang::Danish | Lang::Spanish | Lang::Estonian | Lang::Finnish | Lang::French | Lang::Hungarian | Lang::Italian | Lang::Latvian | Lang::Norwegian | Lang::Dutch | Lang::Polish | Lang::Portuguese | Lang::Russian | Lang::Serbian | Lang::Swedish | Lang::Turkish | Lang::Ukrainian | Lang::Vietnamese
     );
+    if lang == Lang::Vietnamese {
+        return name.to_lowercase();
+    }
     let mut chars = name.chars();
     match chars.next() {
         Some(first) if lower => first.to_lowercase().chain(chars).collect(),
@@ -84,7 +99,7 @@ fn cjk(lang: Lang) -> bool {
 }
 
 fn day_month(lang: Lang, date: NaiveDate) -> String {
-    let (d, m) = (date.day(), month_short(lang, date));
+    let (d, m) = (date.day(), month_in_date(lang, date));
     match lang {
         Lang::Japanese | Lang::Chinese => format!("{m}{d}\u{65e5}"),
         Lang::Korean => format!("{m} {d}\u{c77c}"),
@@ -102,7 +117,7 @@ pub fn day_range(lang: Lang, from: NaiveDate, to: NaiveDate) -> String {
     if (from.year(), from.month()) != (to.year(), to.month()) {
         return format!("{} \u{2013} {}", day_month(lang, from), day_month(lang, to));
     }
-    let (a, b, m) = (from.day(), to.day(), month_short(lang, from));
+    let (a, b, m) = (from.day(), to.day(), month_in_date(lang, from));
     match lang {
         Lang::Japanese => format!("{m}{a}\u{301c}{b}\u{65e5}"),
         Lang::Chinese => format!("{m}{a}\u{2013}{b}\u{65e5}"),

@@ -76,7 +76,7 @@
     }
   },
   "overview": {
-    "lead": "heinäkuu oli suurin kuukautesi, 74.5h. Valitse kuukausi avataksesi sen.",
+    "lead": "Heinäkuu oli suurin kuukautesi, 74.5h. Valitse kuukausi avataksesi sen.",
     "heading": "Viikko viikolta · 2026",
     "months": [
       {
@@ -4704,7 +4704,7 @@
         "value": "74.5h",
         "label": "heinäkuussa"
       },
-      "note": "heinä oli suurin kuukautesi: 74.5h.",
+      "note": "Heinä oli suurin kuukautesi: 74.5h.",
       "foot": "Palkit ovat tämän vuoden kuukausia. Viivat ovat samat kuukaudet viime vuonna. Korostettuna: suurin kuukautesi ja tämä kuukausi.",
       "bars": [
         {

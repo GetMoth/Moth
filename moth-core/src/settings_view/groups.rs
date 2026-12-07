@@ -153,8 +153,8 @@ fn with_access(mut choice: OptionChoice, key: &str, input: &SettingsInput) -> Op
     let (state, date, status) = match crate::licence::access(&themes.licences, &choice.value, today) {
         Access::Owned => (ThemeLicenceState::Owned, None, None),
         Access::Locked => (ThemeLicenceState::Locked, None, Some(tr(lang, "Locked"))),
-        Access::Ending(d) => (ThemeLicenceState::Ending, Some(d), Some(tr_with(lang, "Ends on {}", &[&crate::i18n::day_label(lang, d, today.year())]))),
-        Access::Expired(d) => (ThemeLicenceState::Expired, Some(d), Some(tr_with(lang, "Expired on {}. Renew to use it again", &[&crate::i18n::day_label(lang, d, today.year())]))),
+        Access::Ending(d) => (ThemeLicenceState::Ending, Some(d), Some(tr_with(lang, "Ends on {}", &[&crate::i18n::day_phrase(lang, d, today.year(), crate::i18n::DatePrep::On)]))),
+        Access::Expired(d) => (ThemeLicenceState::Expired, Some(d), Some(tr_with(lang, "Expired on {}. Renew to use it again", &[&crate::i18n::day_phrase(lang, d, today.year(), crate::i18n::DatePrep::On)]))),
     };
     choice.licence = Some(ThemeLicence { state, date: date.map(|d| d.to_string()) });
     choice.status = status;
