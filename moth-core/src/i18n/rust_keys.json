@@ -144,7 +144,7 @@
  {
   "key": "2 weeks",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/copy.rs:165"
+  "where": "moth-core/src/first_run/copy.rs:121"
  },
  {
   "key": "2. Copy the code or the page text and paste it here.",
@@ -384,7 +384,7 @@
  {
   "key": "A shared folder",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:376"
+  "where": "moth-core/src/first_run/sources.rs:397"
  },
  {
   "key": "A short description with private data removed. You see it before sending.",
@@ -652,7 +652,7 @@
  {
   "key": "All optional. You can add any of these later in Settings.",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:395"
+  "where": "moth-core/src/first_run/sources.rs:416"
  },
  {
   "key": "All your devices are up to date",
@@ -709,11 +709,6 @@
   "key": "Allow logging missed play",
   "placeholders": 0,
   "where": "moth-core/src/settings_view/groups.rs:183"
- },
- {
-  "key": "Allow usage access for Moth",
-  "placeholders": 0,
-  "where": "moth-core/src/first_run/copy.rs:124"
  },
  {
   "key": "Allow usage access in Settings, under Recording.",
@@ -858,7 +853,7 @@
  {
   "key": "Anywhere else?",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:394"
+  "where": "moth-core/src/first_run/sources.rs:415"
  },
  {
   "key": "Apple Arcade",
@@ -919,7 +914,7 @@
  {
   "key": "At {}h a week, a {}-hour game takes about {}.",
   "placeholders": 3,
-  "where": "moth-core/src/first_run/copy.rs:178"
+  "where": "moth-core/src/first_run/copy.rs:134"
  },
  {
   "key": "Auto follows the connected controller.",
@@ -1176,7 +1171,7 @@
  {
   "key": "Change it any time in Settings.",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/copy.rs:179"
+  "where": "moth-core/src/first_run/copy.rs:135"
  },
  {
   "key": "Change key",
@@ -1364,6 +1359,11 @@
   "where": "moth-core/src/pairing/view.rs:192"
  },
  {
+  "key": "Come back here",
+  "placeholders": 0,
+  "where": "moth-core/src/first_run/phone.rs:136"
+ },
+ {
   "key": "Come back to Moth: it finishes by itself.",
   "placeholders": 0,
   "where": "moth-core/src/unofficial.rs:99"
@@ -1421,7 +1421,12 @@
  {
   "key": "Connect any, or none. You can add more later in Settings.",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:330"
+  "where": "moth-core/src/first_run/sources.rs:351"
+ },
+ {
+  "key": "Connect it on {}",
+  "placeholders": 1,
+  "where": "moth-core/src/first_run/phone.rs:302"
  },
  {
   "key": "Connect stores on your computer, or add the game you're playing.",
@@ -1434,6 +1439,11 @@
   "where": "moth-core/src/unofficial.rs:114"
  },
  {
+  "key": "Connect your stores",
+  "placeholders": 0,
+  "where": "moth-core/src/first_run/phone.rs:148"
+ },
+ {
   "key": "Connect {}",
   "placeholders": 1,
   "where": "moth-core/src/connect_copy.rs:211"
@@ -1442,6 +1452,11 @@
   "key": "Connected as a different account.",
   "placeholders": 0,
   "where": "src-tauri/src/choice_psn.rs:84"
+ },
+ {
+  "key": "Connected on {}",
+  "placeholders": 1,
+  "where": "moth-core/src/first_run/phone.rs:315"
  },
  {
   "key": "Connected stores supply your library and play history.",
@@ -1454,20 +1469,25 @@
   "where": "src-tauri/src/choice_psn.rs:84"
  },
  {
+  "key": "Consoles",
+  "placeholders": 0,
+  "where": "moth-core/src/first_run/phone.rs:151"
+ },
+ {
   "key": "Consoles and other devices",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:357"
+  "where": "moth-core/src/first_run/sources.rs:378"
  },
  {
   "key": "Continue with {} game",
   "plural_of": "Continue with {} games|other",
   "placeholders": 1,
-  "where": "moth-core/src/first_run/sources.rs:362"
+  "where": "moth-core/src/first_run/sources.rs:383"
  },
  {
   "key": "Continue with {} games|other",
   "placeholders": 1,
-  "where": "moth-core/src/first_run/sources.rs:362"
+  "where": "moth-core/src/first_run/sources.rs:383"
  },
  {
   "key": "Continue without Steam",
@@ -1677,19 +1697,9 @@
   "where": "moth-core/src/deals_note.rs:43"
  },
  {
-  "key": "Count 1 game",
-  "placeholders": 0,
-  "where": "moth-core/src/first_run/copy.rs:134"
- },
- {
   "key": "Count it as play",
   "placeholders": 0,
   "where": "moth-core/src/choice_words.rs:34"
- },
- {
-  "key": "Count {n} games",
-  "placeholders": 0,
-  "where": "moth-core/src/first_run/copy.rs:135"
  },
  {
   "key": "Counted 1 game as bought now.",
@@ -1765,6 +1775,11 @@
   "where": "moth-core/src/report_preview.rs:109"
  },
  {
+  "key": "Covers and play come in after the games. You can go on, it keeps syncing.",
+  "placeholders": 0,
+  "where": "moth-core/src/first_run/phone.rs:277"
+ },
+ {
   "key": "Covers stored. From {}",
   "placeholders": 1,
   "where": "moth-core/src/first_run/cases.rs:423"
@@ -1807,7 +1822,7 @@
  {
   "key": "Deals on your wishlist and DLC in every store, with a free IsThereAnyDeal key",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:365"
+  "where": "moth-core/src/first_run/sources.rs:386"
  },
  {
   "key": "Decide later",
@@ -1922,12 +1937,12 @@
  {
   "key": "Disconnected Steam. Your Steam games are hidden until you reconnect.",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:290"
+  "where": "moth-core/src/first_run/sources.rs:298"
  },
  {
   "key": "Disconnected {}. Your games stay.",
   "placeholders": 1,
-  "where": "moth-core/src/first_run/sources.rs:290"
+  "where": "moth-core/src/first_run/sources.rs:298"
  },
  {
   "key": "Disk full",
@@ -2103,7 +2118,7 @@
  {
   "key": "Enter a code",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:401"
+  "where": "moth-core/src/first_run/sources.rs:422"
  },
  {
   "key": "Enter a code from another device",
@@ -2113,7 +2128,7 @@
  {
   "key": "Enter the code",
   "placeholders": 0,
-  "where": "moth-core/src/pairing/view.rs:112"
+  "where": "moth-core/src/first_run/phone.rs:127"
  },
  {
   "key": "Enter the code instead",
@@ -2232,6 +2247,11 @@
   "where": "src-tauri/src/unofficial_connectors.rs:1013"
  },
  {
+  "key": "Experimental: unofficial, it may stop working when the service changes.",
+  "placeholders": 0,
+  "where": "moth-core/src/first_run/phone.rs:153"
+ },
+ {
   "key": "Expired on {}. Renew to use it again",
   "placeholders": 1,
   "where": "moth-core/src/settings_view/groups.rs:157"
@@ -2267,9 +2287,9 @@
   "where": "moth-core/src/emulation.rs:604"
  },
  {
-  "key": "Find Moth in the list and switch it on.",
+  "key": "Find Moth in the list and switch it on",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/copy.rs:125"
+  "where": "moth-core/src/first_run/phone.rs:136"
  },
  {
   "key": "Find {} in Installed apps, then Uninstall.",
@@ -2295,6 +2315,11 @@
   "key": "Finds games installed on this phone",
   "placeholders": 0,
   "where": "moth-core/src/library_dialogs.rs:365"
+ },
+ {
+  "key": "Finish",
+  "placeholders": 0,
+  "where": "moth-core/src/first_run/phone.rs:154"
  },
  {
   "key": "Finish by date removed.",
@@ -2465,12 +2490,12 @@
  {
   "key": "Found {}",
   "placeholders": 1,
-  "where": "moth-core/src/first_run/sources.rs:228"
+  "where": "moth-core/src/first_run/sources.rs:236"
  },
  {
   "key": "Found {} with play history",
   "placeholders": 1,
-  "where": "moth-core/src/first_run/sources.rs:264"
+  "where": "moth-core/src/first_run/sources.rs:272"
  },
  {
   "key": "Found · {}",
@@ -2628,6 +2653,11 @@
   "where": "moth-core/src/installed/launchers.rs:160"
  },
  {
+  "key": "Games you play later show up in Library, under Found on this phone. You can also add one by hand in Settings, under Recording.",
+  "placeholders": 0,
+  "where": "moth-core/src/first_run/phone.rs:146"
+ },
+ {
   "key": "Get a key at",
   "placeholders": 0,
   "where": "moth-core/src/connect_copy.rs:213"
@@ -2727,6 +2757,11 @@
   "key": "Handles use {} to {} letters, numbers, dots and underscores. No spaces.",
   "placeholders": 2,
   "where": "moth-core/src/profile.rs:43"
+ },
+ {
+  "key": "Have Moth on a PC, Steam Deck or another phone? Pair this phone with it and your library, play and lists come over. No server.",
+  "placeholders": 0,
+  "where": "moth-core/src/first_run/phone.rs:124"
  },
  {
   "key": "Have a Steam key?",
@@ -2864,7 +2899,7 @@
  {
   "key": "How many hours a week do you play? Moth uses this to estimate finish dates.",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/copy.rs:177"
+  "where": "moth-core/src/first_run/copy.rs:133"
  },
  {
   "key": "How to export from Infinite Backlog",
@@ -2927,6 +2962,11 @@
   "where": "moth-core/src/settings_view/stores.rs:453"
  },
  {
+  "key": "I don't have Moth on another device",
+  "placeholders": 0,
+  "where": "moth-core/src/first_run/phone.rs:129"
+ },
+ {
   "key": "I understand this is unofficial and experimental",
   "placeholders": 0,
   "where": "moth-core/src/unofficial.rs:245"
@@ -2984,7 +3024,7 @@
  {
   "key": "Import my games",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/copy.rs:115"
+  "where": "moth-core/src/first_run/copy.rs:93"
  },
  {
   "key": "Import progress",
@@ -3009,12 +3049,12 @@
  {
   "key": "Importing · {} so far",
   "placeholders": 1,
-  "where": "moth-core/src/first_run/sources.rs:269"
+  "where": "moth-core/src/first_run/sources.rs:277"
  },
  {
   "key": "Importing…",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:270"
+  "where": "moth-core/src/first_run/sources.rs:278"
  },
  {
   "key": "In 1 week",
@@ -3031,11 +3071,6 @@
   "key": "In Infinite Backlog, export your game collection as CSV. The file is named like InfiniteBacklog_GameCollection_2025-12-20.csv.",
   "placeholders": 0,
   "where": "moth-core/src/settings_view/data.rs:172"
- },
- {
-  "key": "In Moth on your PC, open Settings → Devices → Pair a device.",
-  "placeholders": 0,
-  "where": "moth-core/src/first_run/copy.rs:117"
  },
  {
   "key": "In a month",
@@ -3546,7 +3581,7 @@
  {
   "key": "Let Moth see which games you open",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/copy.rs:120"
+  "where": "moth-core/src/first_run/phone.rs:134"
  },
  {
   "key": "Let Moth send notifications?",
@@ -3586,7 +3621,7 @@
  {
   "key": "Library, play and lists match on both. No server.",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:399"
+  "where": "moth-core/src/first_run/sources.rs:420"
  },
  {
   "key": "Licence",
@@ -4059,7 +4094,7 @@
  {
   "key": "Monday",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/copy.rs:174"
+  "where": "moth-core/src/first_run/copy.rs:130"
  },
  {
   "key": "More new PlayStation play than time since the last refresh",
@@ -4169,7 +4204,7 @@
  {
   "key": "Moth can't see your phone games yet",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/copy.rs:128"
+  "where": "moth-core/src/first_run/phone.rs:138"
  },
  {
   "key": "Moth can't tell whether this PlayStation account is the one it already knows, so it has not added its games yet. Answer the question in Notifications to finish connecting.",
@@ -4304,12 +4339,12 @@
  {
   "key": "Moth found a shared folder. Use it to sync your devices?",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:377"
+  "where": "moth-core/src/first_run/sources.rs:398"
  },
  {
   "key": "Moth found a {} folder. Use it to sync your devices?",
   "placeholders": 1,
-  "where": "moth-core/src/first_run/sources.rs:377"
+  "where": "moth-core/src/first_run/sources.rs:398"
  },
  {
   "key": "Moth found conflicting data and paused sync.",
@@ -4339,7 +4374,7 @@
  {
   "key": "Moth imports every game you own, records what you play, and plans what to play next.",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/copy.rs:113"
+  "where": "moth-core/src/first_run/copy.rs:91"
  },
  {
   "key": "Moth is already deleting its data. Wait for it to finish.",
@@ -4526,7 +4561,7 @@
  {
   "key": "Moth reads only which games were open, never messages, sites or typing. It stays on this phone.",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/copy.rs:121"
+  "where": "moth-core/src/first_run/phone.rs:135"
  },
  {
   "key": "Moth reads the daily play summaries only; it changes no Parental Controls setting.",
@@ -4602,7 +4637,7 @@
  {
   "key": "Moth will keep an encrypted copy in {}",
   "placeholders": 1,
-  "where": "moth-core/src/first_run/sources.rs:378"
+  "where": "moth-core/src/first_run/sources.rs:399"
  },
  {
   "key": "Moth will plan {} to finish by then.",
@@ -4717,7 +4752,7 @@
  {
   "key": "Needs the internet",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:310"
+  "where": "moth-core/src/first_run/sources.rs:318"
  },
  {
   "key": "Needs your decision",
@@ -4850,9 +4885,9 @@
   "where": "moth-core/src/data_io.rs:451"
  },
  {
-  "key": "No games found on this phone. Add one later from You → Recording.",
+  "key": "No games on this phone yet",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/copy.rs:137"
+  "where": "moth-core/src/first_run/phone.rs:145"
  },
  {
   "key": "No input for this long ends the session.",
@@ -4988,6 +5023,11 @@
   "key": "Not connected",
   "placeholders": 0,
   "where": "moth-core/src/connector_state.rs:211"
+ },
+ {
+  "key": "Not connected yet",
+  "placeholders": 0,
+  "where": "moth-core/src/first_run/phone.rs:301"
  },
  {
   "key": "Not connected · games and achievements through OpenXBL",
@@ -5311,6 +5351,11 @@
   "where": "moth-core/src/unofficial.rs:77"
  },
  {
+  "key": "On the other device, open {}.",
+  "placeholders": 1,
+  "where": "moth-core/src/first_run/phone.rs:125"
+ },
+ {
   "key": "On this computer, never started",
   "placeholders": 0,
   "where": "moth-core/src/first_run/reveal.rs:200"
@@ -5319,6 +5364,11 @@
   "key": "On your other device, choose Pair a device and scan this.",
   "placeholders": 0,
   "where": "moth-core/src/pairing/view.rs:135"
+ },
+ {
+  "key": "On your other device, open Settings → Devices → Pair a device, then scan or type this.",
+  "placeholders": 0,
+  "where": "moth-core/src/first_run/phone.rs:131"
  },
  {
   "key": "On your phone",
@@ -5423,7 +5473,7 @@
  {
   "key": "Open Steam privacy settings",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:136"
+  "where": "moth-core/src/first_run/sources.rs:144"
  },
  {
   "key": "Open Wi-Fi settings",
@@ -5441,11 +5491,6 @@
   "where": "moth-core/src/save_backup.rs:453"
  },
  {
-  "key": "Open camera",
-  "placeholders": 0,
-  "where": "moth-core/src/first_run/copy.rs:118"
- },
- {
   "key": "Open sea",
   "placeholders": 0,
   "where": "moth-core/src/rewind_view/copy.rs:90"
@@ -5453,7 +5498,7 @@
  {
   "key": "Open settings again",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/copy.rs:126"
+  "where": "moth-core/src/first_run/phone.rs:141"
  },
  {
   "key": "Open sync settings",
@@ -5541,6 +5586,11 @@
   "where": "moth-core/src/proton.rs:347"
  },
  {
+  "key": "Optional. Each store signs in through your browser or a code. You can add more later in Settings.",
+  "placeholders": 0,
+  "where": "moth-core/src/first_run/phone.rs:149"
+ },
+ {
   "key": "Optional: add a Steam key",
   "placeholders": 0,
   "where": "moth-core/src/first_run/steam_library.rs:103"
@@ -5619,7 +5669,7 @@
  {
   "key": "Pair",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:407"
+  "where": "moth-core/src/first_run/sources.rs:428"
  },
  {
   "key": "Pair a device to add up play across devices.",
@@ -5634,7 +5684,7 @@
  {
   "key": "Paired with {}",
   "placeholders": 1,
-  "where": "moth-core/src/pairing/view.rs:193"
+  "where": "moth-core/src/first_run/phone.rs:276"
  },
  {
   "key": "Pairing",
@@ -6191,7 +6241,7 @@
  {
   "key": "Record",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/copy.rs:111"
+  "where": "moth-core/src/first_run/copy.rs:89"
  },
  {
   "key": "Record it",
@@ -6551,6 +6601,11 @@
   "where": "moth-core/src/choice_words.rs:102"
  },
  {
+  "key": "Same as {} in your library",
+  "placeholders": 1,
+  "where": "moth-core/src/phone_match.rs:145"
+ },
+ {
   "key": "Same network",
   "placeholders": 0,
   "where": "moth-core/src/sync_status.rs:330"
@@ -6691,6 +6746,16 @@
   "where": "moth-core/src/library_dialogs.rs:363"
  },
  {
+  "key": "Scan its code",
+  "placeholders": 0,
+  "where": "moth-core/src/first_run/phone.rs:126"
+ },
+ {
+  "key": "Scan its code instead",
+  "placeholders": 0,
+  "where": "moth-core/src/first_run/phone.rs:133"
+ },
+ {
   "key": "Scan now",
   "placeholders": 0,
   "where": "moth-core/src/installed/copy.rs:117"
@@ -6701,9 +6766,9 @@
   "where": "moth-core/src/pairing/view.rs:117"
  },
  {
-  "key": "Scan the code on your computer",
+  "key": "Scan this on your other device",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/copy.rs:116"
+  "where": "moth-core/src/first_run/phone.rs:130"
  },
  {
   "key": "Scan with the Steam app",
@@ -6901,6 +6966,11 @@
   "where": "moth-core/src/data_copy.rs:119"
  },
  {
+  "key": "Settings → Devices → Pair a device",
+  "placeholders": 0,
+  "where": "moth-core/src/first_run/phone.rs:125"
+ },
+ {
   "key": "Several games are open: {}. Which are you playing?",
   "placeholders": 1,
   "where": "src-tauri/src/choice_several.rs:77"
@@ -6928,7 +6998,12 @@
  {
   "key": "Show a code",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:400"
+  "where": "moth-core/src/first_run/sources.rs:421"
+ },
+ {
+  "key": "Show a code here",
+  "placeholders": 0,
+  "where": "moth-core/src/first_run/phone.rs:128"
  },
  {
   "key": "Show a code on this device",
@@ -7006,6 +7081,16 @@
   "where": "moth-core/src/error_catalog.rs:181"
  },
  {
+  "key": "Sign in here",
+  "placeholders": 0,
+  "where": "moth-core/src/first_run/phone.rs:304"
+ },
+ {
+  "key": "Sign in here too and the phone reads it while {} is off.",
+  "placeholders": 1,
+  "where": "moth-core/src/first_run/phone.rs:303"
+ },
+ {
   "key": "Sign in in the window that opened.",
   "placeholders": 0,
   "where": "moth-core/src/connect_copy.rs:266"
@@ -7048,7 +7133,7 @@
  {
   "key": "Signed in as {}",
   "placeholders": 1,
-  "where": "moth-core/src/first_run/sources.rs:300"
+  "where": "moth-core/src/first_run/sources.rs:308"
  },
  {
   "key": "Signed in last year",
@@ -7078,7 +7163,7 @@
  {
   "key": "Skip, use {}h",
   "placeholders": 1,
-  "where": "moth-core/src/first_run/copy.rs:182"
+  "where": "moth-core/src/first_run/copy.rs:138"
  },
  {
   "key": "Small discount",
@@ -7108,7 +7193,7 @@
  {
   "key": "Some of what another device sent could not be applied here, because it comes from a newer Moth. It is kept and applies after Moth is updated.",
   "placeholders": 0,
-  "where": "src-tauri/src/set_events.rs:1360"
+  "where": "src-tauri/src/set_events.rs:1467"
  },
  {
   "key": "Some received changes couldn't be applied.",
@@ -7184,11 +7269,6 @@
   "key": "Start here.",
   "placeholders": 0,
   "where": "moth-core/src/first_run/reveal.rs:303"
- },
- {
-  "key": "Start on this phone instead",
-  "placeholders": 0,
-  "where": "moth-core/src/first_run/copy.rs:119"
  },
  {
   "key": "Start with {}",
@@ -7308,7 +7388,7 @@
  {
   "key": "Steam can't see your games yet",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:134"
+  "where": "moth-core/src/first_run/sources.rs:142"
  },
  {
   "key": "Steam did not confirm the sign-in.",
@@ -7453,7 +7533,7 @@
  {
   "key": "Step {} of {}",
   "placeholders": 2,
-  "where": "moth-core/src/first_run/mod.rs:278"
+  "where": "moth-core/src/first_run/mod.rs:290"
  },
  {
   "key": "Still playing?",
@@ -7538,7 +7618,7 @@
  {
   "key": "Sunday",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/copy.rs:174"
+  "where": "moth-core/src/first_run/copy.rs:130"
  },
  {
   "key": "Sunset",
@@ -7563,7 +7643,7 @@
  {
   "key": "Switch play history",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:295"
+  "where": "moth-core/src/first_run/sources.rs:303"
  },
  {
   "key": "Sync code on this device ends with {}",
@@ -7601,6 +7681,11 @@
   "where": "moth-core/src/report_preview.rs:110"
  },
  {
+  "key": "Sync with your other device",
+  "placeholders": 0,
+  "where": "moth-core/src/first_run/phone.rs:123"
+ },
+ {
   "key": "Sync: {}",
   "placeholders": 1,
   "where": "moth-core/src/self_check.rs:278"
@@ -7611,9 +7696,24 @@
   "where": "moth-core/src/settings_view/data.rs:208"
  },
  {
+  "key": "Synced from {}",
+  "placeholders": 1,
+  "where": "moth-core/src/first_run/phone.rs:283"
+ },
+ {
   "key": "Synced tables match the event log",
   "placeholders": 0,
   "where": "src-tauri/src/check_device.rs:57"
+ },
+ {
+  "key": "Synced with {}",
+  "placeholders": 1,
+  "where": "moth-core/src/first_run/phone.rs:280"
+ },
+ {
+  "key": "Synced with {} just now",
+  "placeholders": 1,
+  "where": "moth-core/src/first_run/phone.rs:280"
  },
  {
   "key": "Synced {} match the event log",
@@ -7628,7 +7728,12 @@
  {
   "key": "Syncing through {}",
   "placeholders": 1,
-  "where": "moth-core/src/first_run/sources.rs:381"
+  "where": "moth-core/src/first_run/sources.rs:402"
+ },
+ {
+  "key": "Syncing with {}",
+  "placeholders": 1,
+  "where": "moth-core/src/first_run/phone.rs:276"
  },
  {
   "key": "System",
@@ -7654,6 +7759,11 @@
   "key": "Take it off the placed store time",
   "placeholders": 0,
   "where": "moth-core/src/choice_words.rs:80"
+ },
+ {
+  "key": "Tap Open settings",
+  "placeholders": 0,
+  "where": "moth-core/src/first_run/phone.rs:136"
  },
  {
   "key": "Teal",
@@ -8454,7 +8564,7 @@
  {
   "key": "These look like games",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/copy.rs:132"
+  "where": "moth-core/src/first_run/phone.rs:143"
  },
  {
   "key": "These names are close to games already in Moth. Merge the ones that are the same game. The rest are imported as new games.",
@@ -8520,7 +8630,7 @@
  {
   "key": "This device can't open the {} sign-in. Sign in on another device, then sync.",
   "placeholders": 1,
-  "where": "moth-core/src/first_run/sources.rs:311"
+  "where": "moth-core/src/first_run/sources.rs:319"
  },
  {
   "key": "This device has {} game and the other has {}. They will be combined.",
@@ -8705,9 +8815,9 @@
   "where": "moth-core/src/tonight_view/mod.rs:96"
  },
  {
-  "key": "Ticked games are counted. Change in You → Recording.",
+  "key": "Ticked games are counted. Change this in Settings, under Recording.",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/copy.rs:133"
+  "where": "moth-core/src/first_run/phone.rs:144"
  },
  {
   "key": "Time added over play Moth already recorded",
@@ -8992,7 +9102,7 @@
  {
   "key": "Unofficial. It may stop working when the service changes.",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:296"
+  "where": "moth-core/src/first_run/sources.rs:304"
  },
  {
   "key": "Unopened, {} day",
@@ -9061,6 +9171,21 @@
   "where": "moth-core/src/update.rs:671"
  },
  {
+  "key": "Usage access is off for Moth",
+  "placeholders": 0,
+  "where": "moth-core/src/first_run/phone.rs:140"
+ },
+ {
+  "key": "Usage access is on",
+  "placeholders": 0,
+  "where": "moth-core/src/first_run/phone.rs:147"
+ },
+ {
+  "key": "Usage access is still off. Turn it on, or log phone play by hand. You can also turn it on later in Settings.",
+  "placeholders": 0,
+  "where": "moth-core/src/first_run/phone.rs:139"
+ },
+ {
   "key": "Use 1 to {} characters for your display name.",
   "placeholders": 1,
   "where": "moth-core/src/profile.rs:27"
@@ -9073,12 +9198,12 @@
  {
   "key": "Use a key instead",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:345"
+  "where": "moth-core/src/first_run/sources.rs:366"
  },
  {
   "key": "Use a profile name instead",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:335"
+  "where": "moth-core/src/first_run/sources.rs:356"
  },
  {
   "key": "Use experimental connectors",
@@ -9088,7 +9213,7 @@
  {
   "key": "Use it",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:379"
+  "where": "moth-core/src/first_run/sources.rs:400"
  },
  {
   "key": "Use name",
@@ -9098,7 +9223,7 @@
  {
   "key": "Use the Steam window instead",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:340"
+  "where": "moth-core/src/first_run/sources.rs:361"
  },
  {
   "key": "Use the backup's",
@@ -9200,7 +9325,7 @@
  {
   "key": "Waiting for the Steam window",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:333"
+  "where": "moth-core/src/first_run/sources.rs:354"
  },
  {
   "key": "Waiting for the store window",
@@ -9210,7 +9335,12 @@
  {
   "key": "Waiting for the {} window",
   "placeholders": 1,
-  "where": "moth-core/src/first_run/sources.rs:266"
+  "where": "moth-core/src/first_run/sources.rs:274"
+ },
+ {
+  "key": "Waiting for your other device",
+  "placeholders": 0,
+  "where": "moth-core/src/first_run/phone.rs:132"
  },
  {
   "key": "Waiting for {}",
@@ -9365,7 +9495,7 @@
  {
   "key": "Where do you play?",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:329"
+  "where": "moth-core/src/first_run/sources.rs:350"
  },
  {
   "key": "Where each device is in the shared history",
@@ -9536,11 +9666,6 @@
   "where": "moth-core/src/installed/folders.rs:34"
  },
  {
-  "key": "You can log phone play by hand, or turn this on later in You.",
-  "placeholders": 0,
-  "where": "moth-core/src/first_run/copy.rs:129"
- },
- {
   "key": "You finished {} game {}, so your backlog grew by {}.",
   "plural_of": "You finished {} games {}, so your backlog grew by {}.|other",
   "placeholders": 3,
@@ -9613,12 +9738,12 @@
  {
   "key": "You're offline. Stores need internet. Add them later in Settings.",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:354"
+  "where": "moth-core/src/first_run/sources.rs:375"
  },
  {
   "key": "You're offline. Stores need internet. Pairing works on the same network.",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:412"
+  "where": "moth-core/src/first_run/sources.rs:433"
  },
  {
   "key": "You've played past every IGDB time, so there's no estimate.",
@@ -9643,7 +9768,7 @@
  {
   "key": "Your Steam game details are private. Set them to Public in Steam privacy settings, then retry.",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:135"
+  "where": "moth-core/src/first_run/sources.rs:143"
  },
  {
   "key": "Your backlog stays on this device",
@@ -9674,6 +9799,11 @@
   "key": "Your display name",
   "placeholders": 0,
   "where": "moth-core/src/first_run/copy.rs:45"
+ },
+ {
+  "key": "Your display name and picture came over from {}. Change them here or later in Settings.",
+  "placeholders": 1,
+  "where": "moth-core/src/first_run/phone.rs:306"
  },
  {
   "key": "Your first game goes here",
@@ -9733,12 +9863,12 @@
  {
   "key": "Your library and play time",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:295"
+  "where": "moth-core/src/first_run/sources.rs:303"
  },
  {
   "key": "Your library and play time, read with a Steam Web API key",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:295"
+  "where": "moth-core/src/first_run/sources.rs:303"
  },
  {
   "key": "Your library is empty",
@@ -9746,9 +9876,19 @@
   "where": "moth-core/src/library_view.rs:691"
  },
  {
+  "key": "Your library is here",
+  "placeholders": 0,
+  "where": "moth-core/src/first_run/phone.rs:280"
+ },
+ {
   "key": "Your library is loading",
   "placeholders": 0,
   "where": "moth-core/src/first_run/cases.rs:441"
+ },
+ {
+  "key": "Your library is on its way. Go on with setup while it syncs.",
+  "placeholders": 0,
+  "where": "moth-core/src/first_run/phone.rs:276"
  },
  {
   "key": "Your library is ready",
@@ -9758,32 +9898,32 @@
  {
   "key": "Your library stays on this computer.",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/copy.rs:114"
+  "where": "moth-core/src/first_run/copy.rs:92"
  },
  {
   "key": "Your library stays on this device.",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:353"
+  "where": "moth-core/src/first_run/sources.rs:374"
  },
  {
   "key": "Your library, and play time when Epic provides it",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:295"
+  "where": "moth-core/src/first_run/sources.rs:303"
  },
  {
   "key": "Your library, and play time when GOG provides it",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:295"
+  "where": "moth-core/src/first_run/sources.rs:303"
  },
  {
   "key": "Your library, and play time where your public profile shows it",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:295"
+  "where": "moth-core/src/first_run/sources.rs:303"
  },
  {
   "key": "Your library. itch.io doesn't share play time.",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:295"
+  "where": "moth-core/src/first_run/sources.rs:303"
  },
  {
   "key": "Your longest streak was {} day in a row, {} to {}.",
@@ -9836,7 +9976,12 @@
  {
   "key": "Your phone or another computer",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:398"
+  "where": "moth-core/src/first_run/sources.rs:419"
+ },
+ {
+  "key": "Your profile",
+  "placeholders": 0,
+  "where": "moth-core/src/first_run/phone.rs:305"
  },
  {
   "key": "Your profile name",
@@ -9852,6 +9997,11 @@
   "key": "Your program changed since this was asked, so nothing was replaced.",
   "placeholders": 0,
   "where": "src-tauri/src/choice_launcher.rs:121"
+ },
+ {
+  "key": "Your stores",
+  "placeholders": 0,
+  "where": "moth-core/src/first_run/phone.rs:298"
  },
  {
   "key": "Your stores don't share play time. Moth counts from your first session today. Start here.",
@@ -9871,7 +10021,7 @@
  {
   "key": "Your week starts on",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/copy.rs:180"
+  "where": "moth-core/src/first_run/copy.rs:136"
  },
  {
   "key": "Your {2} a week, split across {1} game: about {3} each.",
@@ -9917,12 +10067,12 @@
  {
   "key": "a week",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/copy.rs:164"
+  "where": "moth-core/src/first_run/copy.rs:120"
  },
  {
   "key": "a week, about",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/copy.rs:172"
+  "where": "moth-core/src/first_run/copy.rs:128"
  },
  {
   "key": "about a minute from now",
@@ -10070,7 +10220,7 @@
  {
   "key": "eight",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/mod.rs:135"
+  "where": "moth-core/src/first_run/mod.rs:137"
  },
  {
   "key": "epic",
@@ -10120,7 +10270,7 @@
  {
   "key": "five",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/mod.rs:135"
+  "where": "moth-core/src/first_run/mod.rs:137"
  },
  {
   "key": "for account {}",
@@ -10140,17 +10290,12 @@
  {
   "key": "four",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/mod.rs:135"
+  "where": "moth-core/src/first_run/mod.rs:137"
  },
  {
   "key": "frontend",
   "placeholders": 0,
   "where": "moth-core/src/report_preview.rs:45"
- },
- {
-  "key": "game",
-  "placeholders": 0,
-  "where": "moth-core/src/first_run/reveal.rs:315"
  },
  {
   "key": "game folder",
@@ -10161,7 +10306,7 @@
   "key": "game found",
   "plural_of": "games found|other",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:361"
+  "where": "moth-core/src/first_run/phone.rs:294"
  },
  {
   "key": "game-controller",
@@ -10171,7 +10316,7 @@
  {
   "key": "games found|other",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:361"
+  "where": "moth-core/src/first_run/phone.rs:294"
  },
  {
   "key": "games on {}",
@@ -10291,12 +10436,12 @@
  {
   "key": "nine",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/mod.rs:135"
+  "where": "moth-core/src/first_run/mod.rs:137"
  },
  {
   "key": "no",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/mod.rs:135"
+  "where": "moth-core/src/first_run/mod.rs:137"
  },
  {
   "key": "no Android app is mapped to a game",
@@ -10416,7 +10561,7 @@
  {
   "key": "one",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/mod.rs:135"
+  "where": "moth-core/src/first_run/mod.rs:137"
  },
  {
   "key": "opened and readable",
@@ -10596,7 +10741,7 @@
  {
   "key": "seven",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/mod.rs:135"
+  "where": "moth-core/src/first_run/mod.rs:137"
  },
  {
   "key": "short",
@@ -10637,7 +10782,7 @@
  {
   "key": "six",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/mod.rs:135"
+  "where": "moth-core/src/first_run/mod.rs:137"
  },
  {
   "key": "software-backed: keys aren't in secure hardware",
@@ -10677,7 +10822,7 @@
  {
   "key": "ten",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/mod.rs:135"
+  "where": "moth-core/src/first_run/mod.rs:137"
  },
  {
   "key": "that folder's name isn't text Moth can keep",
@@ -10747,12 +10892,12 @@
  {
   "key": "this device",
   "placeholders": 0,
-  "where": "moth-core/src/pairing/view.rs:179"
+  "where": "moth-core/src/first_run/phone.rs:286"
  },
  {
   "key": "three",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/mod.rs:135"
+  "where": "moth-core/src/first_run/mod.rs:137"
  },
  {
   "key": "today",
@@ -10767,7 +10912,7 @@
  {
   "key": "two",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/mod.rs:135"
+  "where": "moth-core/src/first_run/mod.rs:137"
  },
  {
   "key": "unasked",
@@ -10822,7 +10967,7 @@
  {
   "key": "what you play.",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/copy.rs:112"
+  "where": "moth-core/src/first_run/copy.rs:90"
  },
  {
   "key": "wrote, read and deleted a throwaway value through {}",
@@ -11826,7 +11971,7 @@
  {
   "key": "{} is on this network. Pair with it?",
   "placeholders": 1,
-  "where": "moth-core/src/first_run/sources.rs:407"
+  "where": "moth-core/src/first_run/sources.rs:428"
  },
  {
   "key": "{} is this device, or a copy that has the same name. Take it out of the list, or give the copy its own data.",
@@ -12054,6 +12199,11 @@
   "key": "{} problems in the last 30 days.|other",
   "placeholders": 1,
   "where": "moth-core/src/settings_view/help.rs:34"
+ },
+ {
+  "key": "{} reads these, so there is nothing to sign in to here.",
+  "placeholders": 1,
+  "where": "moth-core/src/first_run/phone.rs:299"
  },
  {
   "key": "{} recap",
@@ -12354,11 +12504,6 @@
   "where": "moth-core/src/unofficial.rs:417"
  },
  {
-  "key": "{} · same as your PC game",
-  "placeholders": 1,
-  "where": "moth-core/src/phone_match.rs:145"
- },
- {
   "key": "{} · this device",
   "placeholders": 1,
   "where": "moth-core/src/sync_status.rs:386"
@@ -12561,7 +12706,7 @@
  {
   "key": "{}h a week",
   "placeholders": 1,
-  "where": "moth-core/src/first_run/copy.rs:172"
+  "where": "moth-core/src/first_run/copy.rs:128"
  },
  {
   "key": "{}h played, before Moth",

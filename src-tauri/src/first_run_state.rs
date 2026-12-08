@@ -16,7 +16,7 @@ pub struct Row {
     pub finished_at: Option<String>,
 }
 
-/// What the page needs to resume: the `FirstRunStep` ordinal (hello 0 ... starts-tonight 7, profile 8, steam library 11), the
+/// What the page needs to resume: the `FirstRunStep` ordinal (hello 0 ... starts-tonight 7, profile 8, sync 9, phone games 10, steam library 11), the
 /// whether the evenings default has been written.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[cfg_attr(test, derive(ts_rs::TS), ts(export))]
@@ -98,4 +98,38 @@ pub fn mark_finished(conn: &Connection, uuid: &str, now: &str) -> Result<()> {
 /// A run is open when a row exists and is not finished.
 pub fn is_open(row: Option<&Row>) -> bool {
     row.is_some_and(|r| r.finished_at.is_none())
+}
+
+/// The weekly hours and week start a run's baseline holds, with the sets that held them (`set_events::pref_holder`), kept
+/// so Undo of Finish after a restart mid-run still goes back to the values from before the run. Tied to the run by
+/// `started_at`. See src-tauri/README.md "Undo of Finish leaves another device's hours alone".
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct SavedBaseline {
+    pub started_at: String,
+    pub hours_per_week: f64,
+    pub week_start: String,
+    pub holders: [Option<crate::set_events::PrefStamp>; 2],
+}
+
+fn baseline_key(uuid: &str) -> String {
+    format!("first_run_baseline:{uuid}")
+}
+
+/// Keeps the baseline of the run under way unless one is already kept for it.
+pub fn keep_baseline(conn: &Connection, uuid: &str, baseline: &SavedBaseline) -> Result<()> {
+    if load_baseline(conn, uuid, &baseline.started_at)?.is_none() {
+        conn.execute("INSERT OR REPLACE INTO install (key, value) VALUES (?1, ?2)", params![baseline_key(uuid), serde_json::to_string(baseline)?])?;
+    }
+    Ok(())
+}
+
+/// The kept baseline, when it belongs to the run that started at `started_at`.
+pub fn load_baseline(conn: &Connection, uuid: &str, started_at: &str) -> Result<Option<SavedBaseline>> {
+    let text: Option<String> = conn.query_row("SELECT value FROM install WHERE key = ?1", [baseline_key(uuid)], |r| r.get(0)).optional()?;
+    Ok(text.and_then(|t| serde_json::from_str::<SavedBaseline>(&t).ok()).filter(|b| b.started_at == started_at))
+}
+
+pub fn forget_baseline(conn: &Connection, uuid: &str) -> Result<()> {
+    conn.execute("DELETE FROM install WHERE key = ?1", [baseline_key(uuid)])?;
+    Ok(())
 }

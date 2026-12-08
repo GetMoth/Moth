@@ -4300,6 +4300,87 @@ tokens with `prompt=none`, as Lutris does) would let background refresh work pas
 is a long-lived session secret, so it is not built. Play the watcher also records on this PC for a game
 it knows under another appid is not merged with the EA sessions (the same as any second copy).
 
+## Phone first run (`moth-core/src/first_run/phone.rs`, `app/src/screens/firstrun/Sync.tsx`, `PhoneGames.tsx`)
+
+The phone takes four steps, the same on every phone: Sync, phone games, stores, profile (`steps_phone`). Pairing changes
+what the steps show, not which there are. Desktop and the Deck keep Hello, Profile, Stores and the rest.
+
+- **Ordinals.** `Step::Sync` is stored as 9 and `Step::PhoneGames` as 10, after Profile (8), so every saved run keeps its
+  screen (Profile is 8 for the same reason). Both rank with Hello, ahead of Evenings, so entering them writes no default hours. `phone_resume` maps a saved
+  step into the four-step run and never moves it back: Hello to Sync, Sources to Stores, Profile stays (the four-step
+  run saves Profile under the same ordinal), and everything after Stores to Profile, where Finish is.
+- **No Hours a week, Reveal or First three on the phone.** A paired phone gets the hours and the queue from the PC by
+  sync. The phone's Finish sends no hours and no week start (`FinishArgs` `None`; `useFirstRun`'s `finish` with
+  `given: null`): Rust decides inside the write, so the stored value stays when somebody chose one (here, on the paired
+  device, or in an older build's one-array row) or when this run already set the hours, else 8 goes in as a seed, so a PC's
+  chosen hours still win when they arrive later. The page never sends a value from a view that may be older than the
+  sync, so a default can't be saved as a choice over hours that came in meanwhile. The queue starts empty. Skipping all
+  four steps finishes first run.
+- **Undo of Finish leaves another device's hours alone.** When `FirstRunDraft` takes the baseline (on the first
+  screen), it also records, per column (`hours_per_week`, `week_start`), the log stamp of the set that holds it
+  (`set_events::pref_holder`). At Finish, in the same write, `onboarding::undo_evenings` asks `set_events::pref_chosen_since`
+  for the newest set another device made after that holder (wall time above 0, not reverted), and sets the undo entry's
+  "before" for the column:
+  - that set holds the column at Finish: the value at Finish, so Undo writes nothing and the other device's choice keeps
+    its event (a phone that paired mid-run, or a view older than the sync);
+  - such a set exists but the run replaced it: that set's value, so Undo takes the run's own Evenings answer back to the
+    choice that came in during the run (a PC's 12 arriving, then 14 picked here: Undo gives 12);
+  - none: the baseline, as on a device with nothing paired. Choices another device made before the baseline don't count,
+    so a phone's old 6 does not stop Undo going back to 10 chosen later in this PC's Settings.
+
+  An older build writes the whole one-array row (`pref:prefs:`) whenever it changes any of the eight scalars. Its sets
+  are candidates beside the column's own, in log order, and its element for the column counts only when it differs from
+  the baseline, so an old build that changed the sort order or the week start, carrying the hours along, does not turn
+  off this part of Undo or stand in for a choice of hours. Which of the two keys holds the column is decided by the
+  same rule the projection folds with (`set_events::legacy_holding`): the row holds a column when the column has no set
+  of its own or the row is newer. `pref_holder` and the "holds" test of `pref_chosen_since` both read it. The fold compares
+  only wall time and counter, while the log is ordered by device and sequence too, so on an equal (wall, counter) the
+  column's own set holds it even when the old row's device sorts later; `pref_chosen_since` therefore skips a candidate
+  from the other key that is not older than the holder, and Undo leaves the value the table shows. The fold itself is
+  left as it is, so every device keeps showing the same winner. Before this, the Undo rule read the row only while the column had no set at all, so
+  an old build's 9 that came in during a rerun on a phone with its own 6 was wiped back to 6.
+
+  The baseline's hours, week start and holders are also kept in the local `install` table
+  (`first_run_state::keep_baseline`, keyed by profile, tied to the run by its `started_at`) by the first step write of a
+  run that has not finished (a stray step write after Finish keeps nothing, or a later Undo would go back to it), so a restart mid-run takes them back instead of a new baseline that already holds the run's own Evenings answer.
+  Run setup again, Finish and Skip remove it. A key in `install` was picked over a column on `first_run_state` so the
+  schema version does not move. The profile and picture part of the baseline stays in memory only: after a restart
+  mid-run, Undo puts back the name and picture as they were at the restart.
+
+  "Another device" means an owner outside `sync_peers::own_ids` (the current id and the pre-log owner). After
+  `device_sync::take_new_id`, sets this install wrote under its old id read as another device's, so a run that spans the
+  switch keeps its own Evenings answer through Undo. That is safe: the rule only ever keeps the value at Finish or puts
+  back a set somebody chose, never a default over a choice, and never wipes one; the cost is only that Undo leaves the
+  hours as picked in that rare run.
+
+  This was picked over refreshing the baseline when a pairing settles: it is decided from the log in the same write as
+  Finish, so it does not depend on which sync path (pairing pass, LAN, folder) brought the values or when; a refresh
+  hook would have to run from all of them and would still miss values that land between that refresh and Finish.
+  Values that land after Finish are already safe: `revert_prefs` blocks a row that no longer holds what Finish wrote.
+- **Paired.** `FirstRunView.paired` comes from `sync_peers::roster`, plus devices paired a moment ago that have sent
+  nothing yet (`sync_peers::waiting_peers`, with the name and the kind the device gave during pairing, kept as
+  `peer_kind:<id>`; one paired before the kind was kept reads as a PC). `pick_peer` names a device heard from before
+  one never heard from, so a PC paired a moment ago does not push aside a phone that already synced; then a PC or Deck
+  before another phone, then the one heard from last; phone-to-phone pairing still works. The phase is paired (nothing yet), syncing
+  (a pass runs and games are in) or done. Device sync reports no game total, so the syncing state shows the games so
+  far without "/ total" and an indeterminate bar.
+- **Stores by sync.** Credentials never sync, so a store counts as "Synced from" a device when it is not connected here
+  and the library holds its games (`SourceIn.library_games`, Switch cards for Nintendo). Stores not connected yet say
+  "Connect it on <device>" with no sign-in on the phone; consoles keep Connect, and synced consoles offer "Sign in
+  here", so the phone reads them while the paired device (named in the line) is off. Copy names that device or says
+  "your other device", never "PC", since the peer can be a Deck or a phone. The IsThereAnyDeal key does not sync, so Prices sits under "Not
+  connected yet" when paired.
+- **Profile.** `name_from` / `avatar_from` name the device whose set holds the profile row (`set_events::profile_writer`),
+  as "Synced from <device>". It does not reuse "From {}": that key is the store-name tag, and cs, pl and sr translate it
+  as "from the store".
+  The step's seed and mark rules are the desktop Profile's, unchanged; on the phone it is the last step, so its
+  primary reads Finish and Skip finishes too.
+- **Pairing UI.** Pairing on step 1 no longer ends setup: the sheet's Done reloads the view and step 1 shows the paired
+  state. "Scan its code instead" on the inline code (`Sync.tsx` `scanInstead`) waits for the shown code's cancel before
+  the sheet opens its own session; the two commands run on separate threads, so a cancel that lands late would close
+  the new session. On the phone the first step is Sync, so it offers no Back (`FirstRun.tsx` takes the first of the
+  run's own steps, not Hello; a PhoneFlow test guards it).
+
 ## First run: Rust glue and API seam (`src-tauri/src/onboarding.rs`, `first_run_state.rs`, Phase 13c step 2)
 
 The model above is pure; this layer reads the real library, keeps the resume row and writes the
@@ -4309,7 +4390,7 @@ answers. The old onboarding commands are gone; `replay_setup` is first run's.
   `get_first_run_copy()` (Hello, Steam, Name, dots, landing toast), `get_first_run_view()`
   (builds `FirstRunInput` from `World` and calls `first_run::build`),
   `get_first_run_step()`, `set_first_run_step(step, hours_per_week?, week_start?)`,
-  `save_first_run_profile(name, handle)`, `finish_first_run(picks, start_first, hours_per_week, week_start)`,
+  `save_first_run_profile(name, handle)`, `finish_first_run(picks, start_first, hours_per_week?, week_start?)`,
   `skip_first_run()`, `replay_setup()`. The shell reads `ShellPrefs.first_run_due` next to
   `onboarding_done`. Alternates for Swap are in the view, so there is no swap command.
 - **Input** (`build_input`): one `CardIn` per merged identity (`World.groups`), skipping groups with a
@@ -4405,7 +4486,8 @@ answers. The old onboarding commands are gone; `replay_setup` is first run's.
   returns to first run even though the library now has games. The identity, picture and original
   hours come from a baseline kept in memory (`FirstRunDraft`) by the first first-run call of the run
   (view, step or profile), so they predate anything chosen on a later screen; replay and finish clear
-  it. Stores and imported games are not part of Undo. `start_first` runs the same code as Tonight's
+  it. The hours and week start part is also kept on disk, so it outlives a restart mid-run (see "Undo of Finish
+  leaves another device's hours alone"). Stores and imported games are not part of Undo. `start_first` runs the same code as Tonight's
   Play (`commands::start_play`: open the launcher URL, else a timer for the first pick, which becomes the
   live game); a failed launch is reported in `play_error` and does not undo the setup. Undo does not stop
   a game that was launched.

@@ -509,7 +509,7 @@ mod profile {
 
     fn finish_and_undo(conn: &mut Connection, dir: &Path, draft: &crate::onboarding::FirstRunDraft) {
         let undo = UndoStore::default();
-        let done = crate::onboarding::finish(conn, draft, &undo, dir, &crate::onboarding::FinishArgs { picks: &[], start_first: false, hours_per_week: 8, week_start: "monday" }).unwrap();
+        let done = crate::onboarding::finish(conn, draft, &undo, dir, &crate::onboarding::FinishArgs { picks: &[], start_first: false, hours_per_week: Some(8), week_start: Some("monday") }).unwrap();
         crate::undo::apply(conn, undo.take(&done.undo).unwrap()).unwrap();
     }
 
@@ -560,7 +560,7 @@ mod profile {
             crate::onboarding::set_step(&mut b, &draft, &dir_b, 8, None, None).unwrap();
             first_run_profile(&b, &dir_b, "Owl", &picture(72));
             let undo = UndoStore::default();
-            let done = crate::onboarding::finish(&mut b, &draft, &undo, &dir_b, &crate::onboarding::FinishArgs { picks: &[], start_first: false, hours_per_week: 8, week_start: "monday" }).unwrap();
+            let done = crate::onboarding::finish(&mut b, &draft, &undo, &dir_b, &crate::onboarding::FinishArgs { picks: &[], start_first: false, hours_per_week: Some(8), week_start: Some("monday") }).unwrap();
             if sync_before_undo {
                 round(&[&a, &b], &share, &key(11));
             }
@@ -728,7 +728,7 @@ mod profile {
             let draft = open_setup(&mut b, &dir_b);
             first_run_profile(&b, &dir_b, "Owl", &picture(131));
             let undo = UndoStore::default();
-            let done = crate::onboarding::finish(&mut b, &draft, &undo, &dir_b, &crate::onboarding::FinishArgs { picks: &[], start_first: false, hours_per_week: 8, week_start: "monday" }).unwrap();
+            let done = crate::onboarding::finish(&mut b, &draft, &undo, &dir_b, &crate::onboarding::FinishArgs { picks: &[], start_first: false, hours_per_week: Some(8), week_start: Some("monday") }).unwrap();
             round(&[&a, &b], &share, &key(23));
             assert!(crate::avatar::current(&dir_a).is_some() && name(&a).as_deref() == Some("Owl"), "case {case}: the seeded profile reached the other device");
             crate::undo::apply(&mut b, undo.take(&done.undo).unwrap()).unwrap();
@@ -799,7 +799,7 @@ mod profile {
         assert_eq!(name(&b).as_deref(), Some("Mira"));
         crate::profile::set_name_as(&b, &UndoStore::default(), "Owl", true).unwrap().unwrap();
         let undo = UndoStore::default();
-        let done = crate::onboarding::finish(&mut b, &draft, &undo, &dir_b, &crate::onboarding::FinishArgs { picks: &[], start_first: false, hours_per_week: 8, week_start: "monday" }).unwrap();
+        let done = crate::onboarding::finish(&mut b, &draft, &undo, &dir_b, &crate::onboarding::FinishArgs { picks: &[], start_first: false, hours_per_week: Some(8), week_start: Some("monday") }).unwrap();
         round(&[&a, &b], &share, &key(25));
         assert_eq!(name(&a).as_deref(), Some("Owl"), "the name typed over the one shown travels");
         crate::undo::apply(&mut b, undo.take(&done.undo).unwrap()).unwrap();
@@ -928,7 +928,7 @@ mod profile {
                                 seeds.push((Who::B, ids[1]));
                             }
                             if act == Act::PickThenUndo {
-                                undo_token = Some(crate::onboarding::finish(&mut b, &draft, &undo, &dir_b, &crate::onboarding::FinishArgs { picks: &[], start_first: false, hours_per_week: 8, week_start: "monday" }).unwrap().undo);
+                                undo_token = Some(crate::onboarding::finish(&mut b, &draft, &undo, &dir_b, &crate::onboarding::FinishArgs { picks: &[], start_first: false, hours_per_week: Some(8), week_start: Some("monday") }).unwrap().undo);
                             }
                         }
                         if sync == Sync::AfterPick {
@@ -1177,7 +1177,7 @@ mod profile {
     }
 
     fn finish_setup(conn: &mut Connection, draft: &crate::onboarding::FirstRunDraft, dir: &Path, undo: &UndoStore) -> String {
-        crate::onboarding::finish(conn, draft, undo, dir, &crate::onboarding::FinishArgs { picks: &[], start_first: false, hours_per_week: 8, week_start: "monday" }).unwrap().undo
+        crate::onboarding::finish(conn, draft, undo, dir, &crate::onboarding::FinishArgs { picks: &[], start_first: false, hours_per_week: Some(8), week_start: Some("monday") }).unwrap().undo
     }
 
     fn step_marks(conn: &Connection) -> i64 {

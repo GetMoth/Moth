@@ -262,7 +262,7 @@ fn step_and_evenings_inputs_are_validated_before_anything_is_written() {
     let t = Tree::new();
     let mut conn = t.conn();
     let draft = FirstRunDraft::default();
-    for (step, hours, week) in [(12, None, None), (9, None, None), (10, None, None), (4, Some(1), None), (4, Some(81), None), (4, Some(8), Some("friday")), (4, None, Some("friday"))] {
+    for (step, hours, week) in [(12, None, None), (4, Some(1), None), (4, Some(81), None), (4, Some(8), Some("friday")), (4, None, Some("friday"))] {
         assert!(set_step(&mut conn, &draft, &t.data(), step, hours, week).is_err(), "{step} {hours:?} {week:?}");
     }
     assert!(first_run_state::load(&conn, &user(&conn)).unwrap().is_none());
@@ -337,7 +337,12 @@ fn the_evenings_preview_answers_for_any_hours_in_range_and_refuses_the_rest() {
 }
 
 fn args<'a>(picks: &'a [String], start_first: bool, hours: u32, week: &'a str) -> FinishArgs<'a> {
-    FinishArgs { picks, start_first, hours_per_week: hours, week_start: week }
+    FinishArgs { picks, start_first, hours_per_week: Some(hours), week_start: Some(week) }
+}
+
+/// The phone's Finish: no picks, and no hours or week start, so the backend keeps what is stored or seeds the default.
+fn phone_finish<'a>() -> FinishArgs<'a> {
+    FinishArgs { picks: &[], start_first: false, hours_per_week: None, week_start: None }
 }
 
 #[test]
@@ -582,4 +587,430 @@ fn backup_leaves_the_state_out_and_delete_all_removes_it_with_the_database() {
     let fresh = t.conn();
     assert!(first_run_state::load(&fresh, &user(&fresh)).unwrap().is_none());
     assert!(due(&fresh));
+}
+
+/// A set another device made, as the sync brings it in.
+fn their_set(conn: &Connection, device: &str, seq: u64, key: &str, value: serde_json::Value) {
+    use moth_core::events::{Attribution, DeviceId, Event, EventId, Fact, Hlc, Payload};
+    let id = EventId { device: DeviceId::new(device).unwrap(), seq };
+    let (source, precision) = moth_core::events::sessions::classify(Some("manual"));
+    let wall_ms = 1_900_000_000_000 + seq;
+    let event = Event { id: id.clone(), hlc: Hlc { wall_ms, counter: 0, device: id.device.clone() }, source, precision, attribution: Attribution::Exact, schema: moth_core::events::CURRENT_SCHEMA, payload: Payload::Fact(Fact::Set { key: key.into(), value }), extra: Default::default(), payload_extra: Default::default() };
+    crate::session_events::import_at(conn, &[event], wall_ms).unwrap();
+}
+
+#[test]
+fn the_phone_steps_are_ordinals_nine_and_ten_and_write_no_hours() {
+    let t = Tree::new();
+    let mut conn = t.conn();
+    let draft = FirstRunDraft::default();
+    assert_eq!((Step::Sync.ordinal(), Step::PhoneGames.ordinal()), (9, 10));
+    for step in [Step::Sync, Step::PhoneGames, Step::Stores, Step::Profile] {
+        let r = set_step(&mut conn, &draft, &t.data(), step.ordinal(), None, None).unwrap();
+        assert_eq!((r.step, r.hours_set), (step.ordinal(), false), "{step:?} comes before Evenings");
+    }
+    assert_eq!(prefs(&conn).hours_per_week, 4.0);
+    assert_eq!(first_run_state::load(&conn, &user(&conn)).unwrap().unwrap().step, 8, "a closed phone run resumes on its saved step");
+    assert!(set_step(&mut conn, &draft, &t.data(), 11, None, None).is_err());
+}
+
+#[test]
+fn a_phone_paired_with_nothing_has_no_paired_block_and_finishes_on_the_default_as_a_seed() {
+    let t = Tree::new();
+    let mut conn = t.conn();
+    let (draft, undo) = (FirstRunDraft::default(), UndoStore::default());
+    let view = build_first_run_view(&conn, &t.data(), &t.repo(), None).unwrap();
+    assert!(view.paired.is_none());
+    assert_eq!(view.phone_steps, [Step::Sync, Step::PhoneGames, Step::Stores, Step::Profile]);
+    assert!(view.stores.tiles.iter().chain(&view.sources.tiles).all(|t| t.synced_from.is_none()));
+    for step in [Step::Sync, Step::PhoneGames, Step::Stores, Step::Profile] {
+        set_step(&mut conn, &draft, &t.data(), step.ordinal(), None, None).unwrap();
+    }
+    finish(&mut conn, &draft, &undo, &t.data(), &phone_finish()).unwrap();
+    let after = prefs(&conn);
+    assert_eq!((after.hours_per_week, after.onboarding_done, after.selected.len()), (8.0, true, 0), "every step skipped: done, 8 h a week, an empty queue");
+    assert!(!crate::set_events::prefs_chosen(&conn).unwrap(), "the default is a seed, so a device paired later still wins");
+    assert!(!due(&conn));
+}
+
+#[test]
+fn a_paired_phone_names_the_pc_shows_what_came_over_and_finishes_on_the_synced_hours() {
+    let t = Tree::new();
+    let mut conn = t.conn();
+    let (draft, undo) = (FirstRunDraft::default(), UndoStore::default());
+    crate::sync_peers::tests::theirs(&conn, "dpc", 1, 1_000_000);
+    seed_library(&conn);
+    let hours_key = moth_core::events::sets::pref_key("prefs_scalar", &["hours_per_week".to_string()]);
+    their_set(&conn, "dpc", 2, &hours_key, serde_json::json!(12.0));
+    their_set(&conn, "dpc", 3, &moth_core::events::sets::pref_key("profile", &["name".to_string()]), serde_json::json!("Mira"));
+    crate::set_events::apply_remote(&conn, &user(&conn)).unwrap();
+
+    let view = build_first_run_view(&conn, &t.data(), &t.repo(), None).unwrap();
+    let paired = view.paired.as_ref().expect("the other device in the log is a paired device");
+    let pc = crate::sync_peers::roster(&conn, chrono::Utc::now().timestamp()).unwrap().peers[0].name.clone();
+    assert_eq!(paired.device_name, pc);
+    assert_eq!(paired.games, 11);
+    assert_eq!(paired.name_from.as_deref(), Some(format!("Synced from {pc}").as_str()), "the name came over from the PC");
+    assert_eq!(paired.avatar_from, None);
+    let steam = view.stores.tiles.iter().find(|t| t.id == "steam").unwrap();
+    assert_eq!((steam.synced_from.as_deref(), steam.synced_line.as_deref()), (Some(pc.as_str()), Some("11 games")), "Steam is not signed in here, its games came over");
+
+    finish(&mut conn, &draft, &undo, &t.data(), &phone_finish()).unwrap();
+    assert_eq!(prefs(&conn).hours_per_week, 12.0);
+    assert_eq!(crate::set_events::profile_writer(&conn, "name").unwrap().as_deref(), Some("dpc"), "finishing writes no name of its own");
+}
+
+#[test]
+fn a_device_paired_a_moment_ago_counts_before_anything_came_over() {
+    let t = Tree::new();
+    let conn = t.conn();
+    crate::sync_peers::note_paired(&conn, "dnewpc", "Mira's PC").unwrap();
+    let view = build_first_run_view(&conn, &t.data(), &t.repo(), None).unwrap();
+    let paired = view.paired.expect("paired, nothing synced yet");
+    assert_eq!((paired.device_name.as_str(), paired.phase, paired.games), ("Mira's PC", moth_core::first_run::PairedPhase::Paired, 0));
+    assert_eq!(paired.title, "Paired with Mira's PC");
+}
+
+fn week_key() -> String {
+    moth_core::events::sets::pref_key("prefs_scalar", &["week_start".to_string()])
+}
+
+fn hours_key() -> String {
+    moth_core::events::sets::pref_key("prefs_scalar", &["hours_per_week".to_string()])
+}
+
+fn writer_of(conn: &Connection, key: &str) -> Option<String> {
+    crate::session_events::latest_event_of(conn, key).unwrap().map(|id| moth_core::events::sessions::owner_of(id.device.as_str()).to_string())
+}
+
+/// The PC's chosen 12 h and Sunday, and its name for the person, come over once the phone has paired.
+fn pc_profile_arrives(conn: &Connection) {
+    crate::sync_peers::tests::theirs(conn, "dpc", 1, 1_000_000);
+    their_set(conn, "dpc", 2, &hours_key(), serde_json::json!(12.0));
+    their_set(conn, "dpc", 3, &week_key(), serde_json::json!("sunday"));
+    their_set(conn, "dpc", 4, &moth_core::events::sets::pref_key("profile", &["name".to_string()]), serde_json::json!("Mira"));
+    crate::set_events::apply_remote(conn, &user(conn)).unwrap();
+}
+
+#[test]
+fn a_paired_phone_keeps_the_pc_profile_and_hours_through_finish_and_undo() {
+    let t = Tree::new();
+    let mut conn = t.conn();
+    let (draft, undo) = (FirstRunDraft::default(), UndoStore::default());
+    set_step(&mut conn, &draft, &t.data(), Step::Sync.ordinal(), None, None).unwrap();
+    pc_profile_arrives(&conn);
+    for step in [Step::PhoneGames, Step::Stores, Step::Profile] {
+        set_step(&mut conn, &draft, &t.data(), step.ordinal(), None, None).unwrap();
+    }
+    for sent in [args(&[], false, 12, "sunday"), phone_finish()] {
+        let done = finish(&mut conn, &draft, &undo, &t.data(), &sent).unwrap();
+        undo_all(&mut conn, &undo, &done.undo);
+        let back = prefs(&conn);
+        assert_eq!((back.hours_per_week, back.week_start.as_str(), back.onboarding_done), (12.0, "sunday", false), "Undo puts no pre-pairing default over the PC's choice");
+        assert!(crate::set_events::prefs_chosen(&conn).unwrap());
+        assert_eq!((writer_of(&conn, &hours_key()).as_deref(), writer_of(&conn, &week_key()).as_deref()), (Some("dpc"), Some("dpc")));
+        assert_eq!(repo::load_profile(&conn).unwrap().display_name.as_deref(), Some("Mira"));
+        assert_eq!(crate::set_events::profile_writer(&conn, "name").unwrap().as_deref(), Some("dpc"));
+        set_step(&mut conn, &draft, &t.data(), Step::Profile.ordinal(), None, None).unwrap();
+    }
+}
+
+#[test]
+fn the_phone_finish_keeps_hours_a_paired_device_chose_after_the_view_was_built() {
+    let t = Tree::new();
+    let mut conn = t.conn();
+    let (draft, undo) = (FirstRunDraft::default(), UndoStore::default());
+    crate::sync_peers::note_paired(&conn, "dpc", "Mira's PC").unwrap();
+    for step in [Step::Sync, Step::PhoneGames, Step::Stores, Step::Profile] {
+        set_step(&mut conn, &draft, &t.data(), step.ordinal(), None, None).unwrap();
+    }
+    let stale = build_first_run_view(&conn, &t.data(), &t.repo(), None).unwrap();
+    assert_eq!(stale.evenings.stepper.hours, 8, "the view was built before the PC's hours came");
+    pc_profile_arrives(&conn);
+    finish(&mut conn, &draft, &undo, &t.data(), &phone_finish()).unwrap();
+    let after = prefs(&conn);
+    assert_eq!((after.hours_per_week, after.week_start.as_str(), after.onboarding_done), (12.0, "sunday", true));
+    assert_eq!((writer_of(&conn, &hours_key()).as_deref(), writer_of(&conn, &week_key()).as_deref()), (Some("dpc"), Some("dpc")), "the phone wrote no hours of its own");
+}
+
+/// A set another device made at `wall_ms`, as the sync brings it in. Near-now walls keep this device's later writes the newest in the log.
+fn their_set_at(conn: &Connection, device: &str, seq: u64, key: &str, value: serde_json::Value, wall_ms: u64) {
+    use moth_core::events::{Attribution, DeviceId, Event, EventId, Fact, Hlc, Payload};
+    let id = EventId { device: DeviceId::new(device).unwrap(), seq };
+    let (source, precision) = moth_core::events::sessions::classify(Some("manual"));
+    let event = Event { id: id.clone(), hlc: Hlc { wall_ms, counter: 0, device: id.device.clone() }, source, precision, attribution: Attribution::Exact, schema: moth_core::events::CURRENT_SCHEMA, payload: Payload::Fact(Fact::Set { key: key.into(), value }), extra: Default::default(), payload_extra: Default::default() };
+    crate::session_events::import_at(conn, &[event], wall_ms).unwrap();
+    crate::set_events::apply_remote(conn, &user(conn)).unwrap();
+}
+
+fn now_ms() -> u64 {
+    chrono::Utc::now().timestamp_millis() as u64
+}
+
+fn hours_and_week(conn: &Connection) -> (f64, String) {
+    let p = prefs(conn);
+    (p.hours_per_week, p.week_start)
+}
+
+#[test]
+fn undo_after_a_replay_goes_back_to_hours_chosen_here_after_an_older_choice_on_the_phone() {
+    let t = Tree::new();
+    let mut conn = t.conn();
+    let (draft, undo) = (FirstRunDraft::default(), UndoStore::default());
+    seed_library(&conn);
+    their_set_at(&conn, "dphone", 1, &hours_key(), serde_json::json!(6.0), now_ms() - 60_000);
+    assert_eq!(prefs(&conn).hours_per_week, 6.0);
+    let mut p = prefs(&conn);
+    p.hours_per_week = 10.0;
+    repo::save_prefs(&conn, &user(&conn), &p).unwrap();
+    assert_eq!(writer_of(&conn, &hours_key()).as_deref(), Some(crate::session_events::device_id(&conn).unwrap().as_str()), "Settings here wrote the newest hours");
+
+    replay(&mut conn, &draft).unwrap();
+    set_step(&mut conn, &draft, &t.data(), Step::Evenings.ordinal(), Some(14), Some("monday")).unwrap();
+    let done = finish(&mut conn, &draft, &undo, &t.data(), &args(&[], false, 14, "monday")).unwrap();
+    undo_all(&mut conn, &undo, &done.undo);
+    assert_eq!(hours_and_week(&conn), (10.0, "monday".to_string()), "the phone's older 6 does not keep the run's 14");
+}
+
+#[test]
+fn undo_puts_back_the_hours_a_paired_device_chose_during_the_run() {
+    let t = Tree::new();
+    let mut conn = t.conn();
+    let (draft, undo) = (FirstRunDraft::default(), UndoStore::default());
+    seed_library(&conn);
+    set_step(&mut conn, &draft, &t.data(), Step::Hello.ordinal(), None, None).unwrap();
+    assert_eq!(prefs(&conn).hours_per_week, 4.0);
+    their_set_at(&conn, "dpc", 1, &hours_key(), serde_json::json!(12.0), now_ms());
+    assert_eq!(prefs(&conn).hours_per_week, 12.0);
+    set_step(&mut conn, &draft, &t.data(), Step::Evenings.ordinal(), Some(14), Some("monday")).unwrap();
+    let done = finish(&mut conn, &draft, &undo, &t.data(), &args(&[], false, 14, "monday")).unwrap();
+    undo_all(&mut conn, &undo, &done.undo);
+    assert_eq!(hours_and_week(&conn), (12.0, "monday".to_string()), "Undo leaves the PC's 12, not the run's 14 or the 4 from before");
+    assert!(crate::set_events::prefs_chosen(&conn).unwrap(), "the 12 stays a choice");
+}
+
+/// The old one-array row an older build writes, holding `hours` and Monday.
+fn old_build_row(conn: &Connection, device: &str, hours: f64) {
+    let legacy = moth_core::events::sets::pref_key("prefs", &[]);
+    their_set_at(conn, device, 1, &legacy, serde_json::json!([hours, "main", "name", null, 4, null, 0, "monday"]), now_ms());
+}
+
+#[test]
+fn an_old_build_row_holding_the_default_hours_does_not_turn_off_undo() {
+    let t = Tree::new();
+    let mut conn = t.conn();
+    let (draft, undo) = (FirstRunDraft::default(), UndoStore::default());
+    seed_library(&conn);
+    set_step(&mut conn, &draft, &t.data(), Step::Hello.ordinal(), None, None).unwrap();
+    old_build_row(&conn, "dold", 4.0);
+    set_step(&mut conn, &draft, &t.data(), Step::Evenings.ordinal(), Some(14), Some("sunday")).unwrap();
+    let done = finish(&mut conn, &draft, &undo, &t.data(), &args(&[], false, 14, "sunday")).unwrap();
+    undo_all(&mut conn, &undo, &done.undo);
+    assert_eq!(hours_and_week(&conn), (4.0, "monday".to_string()));
+}
+
+#[test]
+fn hours_an_old_build_chose_during_a_phone_run_stay_through_undo() {
+    let t = Tree::new();
+    let mut conn = t.conn();
+    let (draft, undo) = (FirstRunDraft::default(), UndoStore::default());
+    set_step(&mut conn, &draft, &t.data(), Step::Sync.ordinal(), None, None).unwrap();
+    old_build_row(&conn, "dold", 9.0);
+    for step in [Step::PhoneGames, Step::Stores, Step::Profile] {
+        set_step(&mut conn, &draft, &t.data(), step.ordinal(), None, None).unwrap();
+    }
+    let done = finish(&mut conn, &draft, &undo, &t.data(), &phone_finish()).unwrap();
+    assert_eq!(prefs(&conn).hours_per_week, 9.0);
+    undo_all(&mut conn, &undo, &done.undo);
+    assert_eq!(prefs(&conn).hours_per_week, 9.0, "Undo puts no 4 over the old build's choice");
+}
+
+#[test]
+fn after_a_device_id_switch_undo_keeps_the_runs_own_choice_and_never_a_default() {
+    let t = Tree::new();
+    let mut conn = t.conn();
+    let (draft, undo) = (FirstRunDraft::default(), UndoStore::default());
+    seed_library(&conn);
+    set_step(&mut conn, &draft, &t.data(), Step::Hello.ordinal(), None, None).unwrap();
+    set_step(&mut conn, &draft, &t.data(), Step::Evenings.ordinal(), Some(14), Some("sunday")).unwrap();
+    let old = crate::session_events::device_id(&conn).unwrap();
+    crate::device_sync::switch_shared_id(&conn, old).unwrap();
+    let done = finish(&mut conn, &draft, &undo, &t.data(), &args(&[], false, 14, "sunday")).unwrap();
+    undo_all(&mut conn, &undo, &done.undo);
+    assert_eq!(hours_and_week(&conn), (14.0, "sunday".to_string()), "the old id's sets read as another device's choice, so Undo leaves them");
+    assert!(crate::set_events::prefs_chosen(&conn).unwrap());
+}
+
+/// A session another phone recorded, so the roster knows it as a phone that has synced.
+fn phone_played(conn: &Connection, device: &str) {
+    use moth_core::events::{Attribution, DeviceId, Event, EventId, Fact, Hlc, Payload};
+    let id = EventId { device: DeviceId::new(device).unwrap(), seq: 1 };
+    let state = moth_core::events::sessions::SessionState { appid: "730".into(), start: "2026-10-01T20:00:00+02:00".into(), end: None, minutes: Some(5.0), source: Some("android_usage".into()), flagged: false, note: None, edited: false, kind: "auto".into(), place: None };
+    let (source, precision) = moth_core::events::sessions::classify(Some("android_usage"));
+    let event = Event { id: id.clone(), hlc: Hlc { wall_ms: 1_000_000, counter: 0, device: id.device.clone() }, source, precision, attribution: Attribution::Exact, schema: moth_core::events::CURRENT_SCHEMA, payload: Payload::Fact(Fact::SessionRecorded(state.into())), extra: Default::default(), payload_extra: Default::default() };
+    crate::session_events::import_at(conn, &[event], 1_000_000).unwrap();
+}
+
+#[test]
+fn a_waiting_device_shows_its_own_kind_and_never_outranks_a_device_that_synced() {
+    let t = Tree::new();
+    let conn = t.conn();
+    crate::sync_peers::note_paired(&conn, "ddeck", "Steam Deck").unwrap();
+    crate::sync_peers::note_paired_kind(&conn, "ddeck", moth_core::pairing::preview::DeviceKind::Deck).unwrap();
+    let view = build_first_run_view(&conn, &t.data(), &t.repo(), None).unwrap();
+    assert_eq!(view.paired.expect("paired a moment ago").other_device.icon, moth_core::pairing::preview::DeviceKind::Deck.icon());
+
+    phone_played(&conn, "dsynced");
+    let view = build_first_run_view(&conn, &t.data(), &t.repo(), None).unwrap();
+    let roster = crate::sync_peers::roster(&conn, chrono::Utc::now().timestamp()).unwrap();
+    assert_eq!(roster.peers[0].kind, moth_core::sync_status::Kind::Android);
+    assert_eq!(view.paired.expect("paired").device_name, roster.peers[0].name, "a phone that already synced is named before a Deck paired a moment ago");
+}
+
+/// The old one-array row an older build writes, holding `hours` and `week`, dated `wall_ms`.
+fn old_build_row_at(conn: &Connection, device: &str, hours: f64, week: &str, wall_ms: u64) {
+    let legacy = moth_core::events::sets::pref_key("prefs", &[]);
+    their_set_at(conn, device, 1, &legacy, serde_json::json!([hours, "main", "name", null, 4, null, 0, week]), wall_ms);
+}
+
+fn settings_here(conn: &Connection, hours: f64) {
+    let mut p = prefs(conn);
+    p.hours_per_week = hours;
+    repo::save_prefs(conn, &user(conn), &p).unwrap();
+    assert_eq!(writer_of(conn, &hours_key()).as_deref(), Some(crate::session_events::device_id(conn).unwrap().as_str()), "the column has a set of its own, made here");
+}
+
+#[test]
+fn an_old_build_choice_during_a_phone_rerun_stays_through_undo_over_hours_chosen_here() {
+    let t = Tree::new();
+    let mut conn = t.conn();
+    let (draft, undo) = (FirstRunDraft::default(), UndoStore::default());
+    settings_here(&conn, 6.0);
+    replay(&mut conn, &draft).unwrap();
+    set_step(&mut conn, &draft, &t.data(), Step::Sync.ordinal(), None, None).unwrap();
+    old_build_row_at(&conn, "dold", 9.0, "monday", now_ms() + 5);
+    assert_eq!(prefs(&conn).hours_per_week, 9.0, "the newer old-build row holds the column over the set made here");
+    for step in [Step::PhoneGames, Step::Stores, Step::Profile] {
+        set_step(&mut conn, &draft, &t.data(), step.ordinal(), None, None).unwrap();
+    }
+    let done = finish(&mut conn, &draft, &undo, &t.data(), &phone_finish()).unwrap();
+    assert_eq!(prefs(&conn).hours_per_week, 9.0);
+    undo_all(&mut conn, &undo, &done.undo);
+    assert_eq!(prefs(&conn).hours_per_week, 9.0, "Undo puts no older 6 over the old build's 9");
+}
+
+#[test]
+fn undo_on_a_pc_puts_back_the_hours_an_old_build_chose_during_the_run() {
+    let t = Tree::new();
+    let mut conn = t.conn();
+    let (draft, undo) = (FirstRunDraft::default(), UndoStore::default());
+    seed_library(&conn);
+    set_step(&mut conn, &draft, &t.data(), Step::Hello.ordinal(), None, None).unwrap();
+    old_build_row_at(&conn, "dold", 9.0, "monday", now_ms());
+    assert_eq!(prefs(&conn).hours_per_week, 9.0);
+    set_step(&mut conn, &draft, &t.data(), Step::Evenings.ordinal(), Some(14), Some("monday")).unwrap();
+    let done = finish(&mut conn, &draft, &undo, &t.data(), &args(&[], false, 14, "monday")).unwrap();
+    undo_all(&mut conn, &undo, &done.undo);
+    assert_eq!(hours_and_week(&conn), (9.0, "monday".to_string()), "Undo takes the run's 14 back to the old build's 9, not the 4 from before");
+}
+
+#[test]
+fn an_old_build_row_carrying_the_baseline_hours_is_not_taken_for_a_choice_of_them() {
+    let t = Tree::new();
+    let mut conn = t.conn();
+    let (draft, undo) = (FirstRunDraft::default(), UndoStore::default());
+    settings_here(&conn, 10.0);
+    replay(&mut conn, &draft).unwrap();
+    set_step(&mut conn, &draft, &t.data(), Step::Sync.ordinal(), None, None).unwrap();
+    their_set_at(&conn, "dpc", 1, &hours_key(), serde_json::json!(12.0), now_ms() + 5);
+    old_build_row_at(&conn, "dold", 10.0, "sunday", now_ms() + 10);
+    assert_eq!(hours_and_week(&conn), (10.0, "sunday".to_string()), "the old build changed the week start and carried the hours along");
+    for step in [Step::PhoneGames, Step::Stores, Step::Profile] {
+        set_step(&mut conn, &draft, &t.data(), step.ordinal(), None, None).unwrap();
+    }
+    let done = finish(&mut conn, &draft, &undo, &t.data(), &phone_finish()).unwrap();
+    undo_all(&mut conn, &undo, &done.undo);
+    assert_eq!(hours_and_week(&conn), (12.0, "sunday".to_string()), "the PC's 12 is the newest choice of hours; the old build's week start stays");
+}
+
+#[test]
+fn undo_after_a_restart_mid_run_still_goes_back_to_the_hours_from_before_the_run() {
+    let t = Tree::new();
+    let mut conn = t.conn();
+    let undo = UndoStore::default();
+    seed_library(&conn);
+    settings_here(&conn, 10.0);
+    let draft = FirstRunDraft::default();
+    replay(&mut conn, &draft).unwrap();
+    set_step(&mut conn, &draft, &t.data(), Step::Evenings.ordinal(), Some(14), Some("sunday")).unwrap();
+    let restarted = FirstRunDraft::default();
+    let done = finish(&mut conn, &restarted, &undo, &t.data(), &args(&[], false, 14, "sunday")).unwrap();
+    undo_all(&mut conn, &undo, &done.undo);
+    assert_eq!(hours_and_week(&conn), (10.0, "monday".to_string()), "the kept baseline outlives the restart");
+
+    let next = FirstRunDraft::default();
+    replay(&mut conn, &next).unwrap();
+    settings_here(&conn, 7.0);
+    set_step(&mut conn, &next, &t.data(), Step::Evenings.ordinal(), Some(20), Some("monday")).unwrap();
+    let done = finish(&mut conn, &FirstRunDraft::default(), &undo, &t.data(), &args(&[], false, 20, "monday")).unwrap();
+    undo_all(&mut conn, &undo, &done.undo);
+    assert_eq!(prefs(&conn).hours_per_week, 7.0, "a new run keeps a new baseline, never the last run's");
+}
+
+#[test]
+fn undo_keeps_the_pc_hours_when_an_old_build_row_ties_with_them_and_its_device_sorts_after() {
+    for old_device in ["dzz", "daa"] {
+        let t = Tree::new();
+        let mut conn = t.conn();
+        let (draft, undo) = (FirstRunDraft::default(), UndoStore::default());
+        settings_here(&conn, 6.0);
+        replay(&mut conn, &draft).unwrap();
+        set_step(&mut conn, &draft, &t.data(), Step::Sync.ordinal(), None, None).unwrap();
+        let tie = now_ms() + 5;
+        their_set_at(&conn, "dpc", 1, &hours_key(), serde_json::json!(12.0), tie);
+        old_build_row_at(&conn, old_device, 9.0, "monday", tie);
+        assert_eq!(prefs(&conn).hours_per_week, 12.0, "on an equal stamp the column's own set holds it ({old_device})");
+        for step in [Step::PhoneGames, Step::Stores, Step::Profile] {
+            set_step(&mut conn, &draft, &t.data(), step.ordinal(), None, None).unwrap();
+        }
+        let done = finish(&mut conn, &draft, &undo, &t.data(), &phone_finish()).unwrap();
+        assert_eq!(prefs(&conn).hours_per_week, 12.0);
+        undo_all(&mut conn, &undo, &done.undo);
+        assert_eq!(prefs(&conn).hours_per_week, 12.0, "Undo leaves the value the table shows, not the tied old row's 9 ({old_device})");
+    }
+}
+
+#[test]
+fn a_step_written_after_finish_keeps_no_baseline_for_the_next_run() {
+    let t = Tree::new();
+    let mut conn = t.conn();
+    let undo = UndoStore::default();
+    seed_library(&conn);
+    settings_here(&conn, 10.0);
+    let draft = FirstRunDraft::default();
+    replay(&mut conn, &draft).unwrap();
+    set_step(&mut conn, &draft, &t.data(), Step::Evenings.ordinal(), Some(14), Some("monday")).unwrap();
+    let done = finish(&mut conn, &draft, &undo, &t.data(), &args(&[], false, 14, "monday")).unwrap();
+    set_step(&mut conn, &draft, &t.data(), Step::StartsTonight.ordinal(), None, None).unwrap();
+    undo_all(&mut conn, &undo, &done.undo);
+    assert_eq!(prefs(&conn).hours_per_week, 10.0);
+
+    let restarted = FirstRunDraft::default();
+    set_step(&mut conn, &restarted, &t.data(), Step::Evenings.ordinal(), Some(15), Some("monday")).unwrap();
+    let done = finish(&mut conn, &restarted, &undo, &t.data(), &args(&[], false, 15, "monday")).unwrap();
+    undo_all(&mut conn, &undo, &done.undo);
+    assert_eq!(prefs(&conn).hours_per_week, 10.0, "Undo goes back to the hours from before the run, not to a baseline a stray step saved after Finish");
+}
+
+#[test]
+fn a_paired_device_that_never_sends_anything_stops_counting_as_on_its_way() {
+    let t = Tree::new();
+    let conn = t.conn();
+    crate::sync_peers::note_paired(&conn, "dgone", "Old laptop").unwrap();
+    let now = chrono::Utc::now().timestamp();
+    assert_eq!(crate::sync_peers::waiting_peers(&conn, now).unwrap().len(), 1, "a moment after pairing it is on its way");
+    assert!(crate::sync_peers::waiting_peers(&conn, now + 31 * 60).unwrap().is_empty(), "half an hour later with nothing sent, it no longer counts");
+
+    conn.execute("DELETE FROM install WHERE key = 'peer_paired_at:dgone'", []).unwrap();
+    assert!(crate::sync_peers::waiting_peers(&conn, now).unwrap().is_empty(), "a pairing an older build made keeps no time, so it never counts as on its way");
 }

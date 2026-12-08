@@ -5,6 +5,7 @@ import type { FirstRunFirstThree } from "./FirstRunFirstThree";
 import type { FirstRunLamp } from "./FirstRunLamp";
 import type { FirstRunLighting } from "./FirstRunLighting";
 import type { FirstRunNoStores } from "./FirstRunNoStores";
+import type { FirstRunPaired } from "./FirstRunPaired";
 import type { FirstRunReveal } from "./FirstRunReveal";
 import type { FirstRunSourcesScreen } from "./FirstRunSourcesScreen";
 import type { FirstRunStep } from "./FirstRunStep";
@@ -14,4 +15,12 @@ export type FirstRunView = { case: FirstRunCase, steps: Array<FirstRunStep>, sto
 /**
  * The import's lamp beside the dots on the steps that have no import bar of their own.
  */
-lamp: FirstRunLamp | null, landing_toast: string, };
+lamp: FirstRunLamp | null, landing_toast: string, 
+/**
+ * The phone's run: always the same four steps.
+ */
+phone_steps: Array<FirstRunStep>, 
+/**
+ * The device this phone is paired with and what came over from it; `None` while it is paired with nothing.
+ */
+paired: FirstRunPaired | null, };

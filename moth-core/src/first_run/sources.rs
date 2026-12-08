@@ -36,6 +36,8 @@ pub struct SourceIn {
     pub off_by_moth: bool,
     /// The signed-in account, when the store gave one ("Mira").
     pub account: Option<String>,
+    /// Games in the library from this store, the ones another device synced over included.
+    pub library_games: u32,
 }
 
 /// A synced-folder provider found on this computer.
@@ -60,6 +62,8 @@ pub struct SourcesIn {
     pub nearby: Vec<NearbyIn>,
     /// The folder suggestion applies to this device (desktop and Deck, not a phone).
     pub folder_allowed: bool,
+    /// The device this one is paired with, for the phone's Sync step and its "Synced from" stores.
+    pub paired: Option<super::PairedIn>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -91,6 +95,10 @@ pub struct SourceTile {
     pub offline_status: String,
     /// What the tile says on a device that cannot open the sign-in window.
     pub cannot_open: String,
+    /// The paired device whose library brought this store's games, while it is not connected here.
+    pub synced_from: Option<String>,
+    /// "812 games", or "Connected on Mira's PC" for a console.
+    pub synced_line: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -309,20 +317,33 @@ pub fn tile(lang: Lang, s: &SourceIn) -> SourceTile {
         disconnect_toast,
         offline_status: tr(lang, "Needs the internet"),
         cannot_open: tr_with(lang, "This device can't open the {} sign-in. Sign in on another device, then sync.", &[name]),
+        synced_from: None,
+        synced_line: None,
     }
 }
 
-fn tiles(lang: Lang, ids: &[&str], all: &[SourceIn]) -> Vec<SourceTile> {
+/// The store's own short name ("Epic", "Nintendo").
+pub fn short_name(id: &str) -> &'static str {
+    meta(id).0
+}
+
+fn tiles(lang: Lang, ids: &[&str], input: &SourcesIn) -> Vec<SourceTile> {
+    let device = input.paired.as_ref().map(|p| p.peer.name.as_str());
     ids.iter()
         .map(|id| {
-            let found = all.iter().find(|s| s.id == *id).cloned().unwrap_or_else(|| SourceIn { id: (*id).into(), ..SourceIn::default() });
-            tile(lang, &found)
+            let found = input.sources.iter().find(|s| s.id == *id).cloned().unwrap_or_else(|| SourceIn { id: (*id).into(), ..SourceIn::default() });
+            let mut t = tile(lang, &found);
+            if let Some(device) = device.filter(|_| !found.connected && found.library_games > 0) {
+                t.synced_from = Some(device.to_string());
+                t.synced_line = Some(super::phone::synced_line(lang, id, found.library_games, device));
+            }
+            t
         })
         .collect()
 }
 
 pub fn stores_screen(lang: Lang, input: &SourcesIn) -> StoresScreen {
-    let tiles = tiles(lang, &STORE_IDS, &input.sources);
+    let tiles = tiles(lang, &STORE_IDS, input);
     let connected = tiles.iter().filter(|t| t.can_disconnect).count() as u32;
     let total: u32 = input.sources.iter().map(|s| if s.connected || s.importing { s.games } else { s.found_here }).sum();
     StoresScreen {
@@ -384,7 +405,7 @@ fn folder_card(lang: Lang, f: &FolderIn) -> FolderSuggestion {
 }
 
 pub fn sources_screen(lang: Lang, input: &SourcesIn) -> SourcesScreen {
-    let tiles = tiles(lang, &OTHER_IDS, &input.sources).into_iter().map(|mut t| {
+    let tiles = tiles(lang, &OTHER_IDS, input).into_iter().map(|mut t| {
         if t.experimental {
             t.unofficial = Some(tr(lang, UNOFFICIAL_SWITCH));
         }

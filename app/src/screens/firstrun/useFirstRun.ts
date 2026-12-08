@@ -11,7 +11,7 @@ import { useShell } from "../../shell/context";
 import { useSync } from "../../shell/sync";
 import { messageOf, useUndoable } from "../../shell/useUndoable";
 import { clearDraft } from "./profileDraft";
-import { CASE_STEPS, STORED_STEPS, neighbour, ordinalOf, resumeStep } from "./steps";
+import { CASE_STEPS, PHONE_ONLY, STEP_ORDER, neighbour, ordinalOf, resumeStep } from "./steps";
 
 export type Evenings = { hours: number; weekStart: "monday" | "sunday" };
 
@@ -23,7 +23,7 @@ const SCOPES: readonly SyncScope[] = ["all", "steam", "gog", "epic", "itch", "xb
  * view is read again when the step changes, a sync starts or ends, progress arrives, or (on Lighting) more covers are stored, and a store that connects
  * starts the import at once, whichever screen the person is on.
  */
-export function useFirstRun(onDone: () => void) {
+export function useFirstRun(onDone: () => void, phone = false) {
   const api = useApi();
   const toast = useToast();
   const sync = useSync();
@@ -49,9 +49,14 @@ export function useFirstRun(onDone: () => void) {
   const hide = useCallback((id: string) => setHidden((h) => new Set(h).add(id)), []);
 
   const fail = useCallback((e: unknown) => toast(messageOf(e)), [toast]);
-  const steps = view?.steps ?? STORED_STEPS;
-  const vanished = !!chosen && !!view && CASE_STEPS.includes(chosen) && !view.steps.includes(chosen);
-  const step = chosen && view && vanished ? resumeStep(ordinalOf(chosen), view.steps) : chosen;
+  const steps = (phone ? view?.phone_steps : view?.steps) ?? STEP_ORDER;
+  const vanished = !!chosen && !!view && (phone ? !view.phone_steps.includes(chosen) : [...CASE_STEPS, ...PHONE_ONLY].includes(chosen) && !view.steps.includes(chosen));
+  const step = chosen && view && vanished ? resumeStep(ordinalOf(chosen), steps, copy?.phone_resume) : chosen;
+
+  const onPhone = useRef(phone);
+  useEffect(() => {
+    onPhone.current = phone;
+  }, [phone]);
 
   useEffect(() => {
     let live = true;
@@ -59,7 +64,7 @@ export function useFirstRun(onDone: () => void) {
       const [c, resume] = await Promise.all([api.getFirstRunCopy(), api.getFirstRunStep()]);
       const v = await api.getFirstRunView();
       if (!live) return;
-      const at = resumeStep(resume.step, v.steps);
+      const at = resumeStep(resume.step, onPhone.current ? v.phone_steps : v.steps, c.phone_resume);
       setCopy(c);
       setView(v);
       fromView(v);
@@ -180,14 +185,15 @@ export function useFirstRun(onDone: () => void) {
     [scope, startImport],
   );
 
+  /** `given: null` sends no hours or week start. */
   const finish = useCallback(
-    async (picks: string[] = [], startFirst = false) => {
+    async (picks: string[] = [], startFirst = false, given?: Evenings | null) => {
       if (busy) return;
       setBusy(true);
-      const e = evenings ?? { hours: 8, weekStart: "monday" as const };
+      const e = given === null ? null : (given ?? evenings ?? { hours: 8, weekStart: "monday" as const });
       const why = (d: FirstRunFinished) => d.play_error ?? d.play?.problem ?? null;
       const done = await undoable(
-        () => api.finishFirstRun(picks, startFirst, e.hours, e.weekStart),
+        () => api.finishFirstRun(picks, startFirst, e?.hours ?? null, e?.weekStart ?? null),
         (d) => (why(d) ? `${d.toast} ${why(d)}` : d.toast),
       );
       setBusy(false);
@@ -197,6 +203,9 @@ export function useFirstRun(onDone: () => void) {
     },
     [api, busy, evenings, onDone, undoable],
   );
+
+  /** The phone's Finish (and the Skip on its last step): no picks and no hours. */
+  const finishPhone = useCallback(() => finish([], false, null), [finish]);
 
   const skip = useCallback(async () => {
     try {
@@ -214,5 +223,5 @@ export function useFirstRun(onDone: () => void) {
   if (live && !lampSeen) setLampSeen(true);
   const lamp = view?.lamp && (view.lamp.state !== "done" || lampSeen) ? view.lamp : null;
 
-  return { loadError, retry, copy, view, step, steps, hidden, hide, evenings, setEvenings, busy, enter, go, connected, finish, skip, fail, reload, lamp, importing: scope !== null, retryImport };
+  return { loadError, retry, copy, view, step, steps, hidden, hide, evenings, setEvenings, busy, enter, go, connected, finish, finishPhone, skip, fail, reload, lamp, importing: scope !== null, retryImport };
 }

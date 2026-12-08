@@ -3,26 +3,27 @@ import "../../styles/firstrun-b.css";
 import "../../styles/firstrun-c.css";
 import "../../styles/firstrun-d.css";
 import "../../styles/firstrun-e.css";
-import { useEffect, useMemo, useRef, useState } from "react";
+import "../../styles/firstrun-phone.css";
+import { useEffect, useMemo, useRef } from "react";
 import { usePrompts } from "../../pad/usePrompts";
 import { LAYER_RANK } from "../../pad/promptRegistry";
 import { firstRunPrompts } from "../../pad/prompts";
 import { Button } from "../../components/Button";
 import { useShell } from "../../shell/context";
-import { PairFlow } from "../pairing/PairFlow";
 import type { FirstRunAction } from "../../shell/keymap";
 import { Evenings } from "./Evenings";
 import { FirstThree } from "./FirstThree";
 import { Hello } from "./Hello";
 import { Lighting } from "./Lighting";
 import { NoStores } from "./NoStores";
-import { PhoneRecording } from "./PhoneRecording";
+import { PhoneGames } from "./PhoneGames";
 import { Profile } from "./Profile";
 import { Reveal } from "./Reveal";
 import { LampContext, type LampState } from "./lampContext";
 import { ScreenActionsContext, type ScreenActions, type ScreenActionsHost } from "./screenActions";
 import { SteamLibrary } from "./SteamLibrary";
 import { Stores } from "./Stores";
+import { Sync } from "./Sync";
 import { neighbour } from "./steps";
 import { usePhone, useWindowNarrow } from "../../shell/usePhonePlatform";
 import { useFirstRun } from "./useFirstRun";
@@ -68,11 +69,9 @@ export type FirstRunProps = { onDone: () => void };
 
 /** First run (v21 section 3), shown over the app while `first_run_due`: one step router, a dot row and the background import. */
 export function FirstRun({ onDone }: FirstRunProps) {
-  const f = useFirstRun(onDone);
   const narrow = useWindowNarrow();
   const phone = usePhone({ mobile: narrow });
-  const [pairing, setPairing] = useState(false);
-  const [recording, setRecording] = useState(false);
+  const f = useFirstRun(onDone, phone);
   const shell = useShell();
   const screenRef = useRef<ScreenActions | null>(null);
   const host = useMemo<ScreenActionsHost>(
@@ -88,13 +87,13 @@ export function FirstRun({ onDone }: FirstRunProps) {
   );
   const { copy, step, view } = f;
   const lampState = useMemo<LampState>(() => ({ lamp: f.lamp, busy: f.importing, retry: f.retryImport }), [f.lamp, f.importing, f.retryImport]);
-  const first = step === "hello";
+  const first = step === f.steps[0];
   const missing = !!view && ((step === "lighting" && !view.lighting) || (step === "reveal" && !view.reveal) || (step === "first_three" && !view.first_three) || (step === "starts_tonight" && !view.no_stores));
   const last = step ? neighbour(f.steps, step, 1) === null : false;
 
   const back = step && !first ? () => f.go(-1) : null;
   const forward = step === "hello" || step === "stores" || step === "evenings" || step === "reveal" || (step === "lighting" && f.view?.lighting?.can_see) ? () => f.go(1) : null;
-  const onProfile = step === "profile" || step === "steam_library";
+  const onProfile = step === "profile" || step === "steam_library" || step === "sync" || step === "phone_games";
   usePrompts("firstrun", firstRunPrompts(step, { back: !!back, next: !!forward || onProfile }), shell.topLayer ? 0 : LAYER_RANK);
   const latest = useRef({ back, forward, onProfile });
   useEffect(() => {
@@ -120,18 +119,12 @@ export function FirstRun({ onDone }: FirstRunProps) {
     <LampContext.Provider value={lampState}>
     <div role="dialog" aria-modal="true" aria-label={t("Set up Moth")} className="fr-root" data-step={step ?? undefined} data-case={view?.case}>
       {f.loadError && !view && <LoadFailed message={f.loadError} onRetry={f.retry} onSkip={() => void f.skip()} />}
-      {copy && step === "hello" && !recording && <Hello copy={copy} onNext={() => (phone ? setRecording(true) : f.go(1))} phone={phone} onPair={() => setPairing(true)} />}
-      {copy && step === "hello" && recording && <PhoneRecording
-          copy={copy}
-          onDone={() => {
-            setRecording(false);
-            f.go(1);
-          }}
-        />}
-      {copy && step === "profile" && <Profile copy={copy} phone={phone} onNext={() => f.go(1)} />}
+      {copy && step === "hello" && <Hello copy={copy} onNext={() => f.go(1)} />}
+      {copy && view && step === "sync" && <Sync copy={copy} view={view} onNext={() => f.go(1)} onPaired={() => void f.reload()} />}
+      {copy && step === "phone_games" && <PhoneGames copy={copy} onBack={() => f.go(-1)} onNext={() => f.go(1)} />}
+      {copy && step === "profile" && <Profile copy={copy} phone={phone} paired={phone ? view?.paired : null} last={phone && last} onBack={phone ? () => f.go(-1) : undefined} onNext={phone && last ? () => void f.finishPhone() : () => f.go(1)} />}
       {copy && step === "steam_library" && <SteamLibrary copy={copy} privateCopy={view?.stores.steam_private ?? null} onBack={() => f.go(-1)} onNext={() => f.go(1)} onConnected={f.connected} />}
-      {pairing && <PairFlow onClose={() => setPairing(false)} onPaired={() => void f.skip()} />}
-      {copy && view && step === "stores" && <Stores copy={copy} view={view} hidden={f.hidden} onHide={f.hide} onBack={() => f.go(-1)} onNext={() => f.go(1)} onConnected={f.connected} onChanged={f.reload} />}
+      {copy && view && step === "stores" && <Stores copy={copy} view={view} phone={phone} hidden={f.hidden} onHide={f.hide} onBack={() => f.go(-1)} onNext={() => f.go(1)} onConnected={f.connected} onChanged={f.reload} />}
       {copy && view && step === "evenings" && f.evenings && (
         <Evenings copy={copy} view={view} value={f.evenings} onChange={f.setEvenings} onBack={() => f.go(-1)} onNext={() => f.go(1)} onSkip={(answer) => f.go(1, answer)} />
       )}

@@ -11,7 +11,7 @@ use chrono::NaiveDate;
 use serde_json::{json, Value};
 
 use crate::i18n::Lang;
-use crate::first_run::{self, dots, hello_copy, CardIn, FirstRunInput, FolderIn, NearbyIn, SourceIn, SourcesIn, StoreIn, StoreState};
+use crate::first_run::{self, CardIn, FirstRunInput, FolderIn, NearbyIn, SourceIn, SourcesIn, StoreIn, StoreState};
 
 fn date(y: i32, m: u32, d: u32) -> NaiveDate {
     NaiveDate::from_ymd_opt(y, m, d).unwrap()
@@ -248,7 +248,7 @@ fn scenes() -> Vec<(&'static str, FirstRunInput)> {
 
 /// The sources a scene's stores imply: connected where the store answered.
 fn sources_for(input: &FirstRunInput) -> SourcesIn {
-    let sources = input.stores.iter().map(|s| SourceIn { id: s.id.clone(), name: s.name.clone(), connected: s.has_data(), games: s.count, ..SourceIn::default() }).collect();
+    let sources = input.stores.iter().map(|s| SourceIn { id: s.id.clone(), name: s.name.clone(), connected: s.has_data(), games: s.count, library_games: s.count, ..SourceIn::default() }).collect();
     SourcesIn { sources, folder_allowed: true, ..SourcesIn::default() }
 }
 
@@ -294,14 +294,46 @@ fn source_scenes() -> Vec<(&'static str, SourcesIn)> {
 
 /// The words every screen shares; `desktop` adds the Steam library step to the dot rows (the phone fixture takes `shared_phone`).
 fn shared(lang: Lang, desktop: bool) -> Value {
-    json!({
-        "hello": hello_copy(lang),
-        "profile": first_run::profile_copy(lang),
-        "steam_library": first_run::steam_library_copy(lang),
-        "device_languages": first_run::device_languages(),
-        "dots": first_run::screens(desktop).map(|s| json!({ "step": s, "dots": dots(s, desktop), "label": first_run::step_label(lang, s, desktop) })).collect::<Vec<_>>(),
-        "landing_toast": first_run::LANDING_TOAST,
-    })
+    serde_json::to_value(first_run::shared_copy(lang, desktop)).unwrap()
+}
+
+/// The phone's paired scenes: a phone whose library comes over from Mira's PC (Steam, Epic, GOG and PlayStation there,
+/// nothing connected on the phone), just paired, while games arrive, and once done. The Sync step and the stores step read them.
+fn phone_scenes() -> Vec<(&'static str, FirstRunInput, SourcesIn)> {
+    use first_run::{PairedIn, PeerIn};
+    use crate::pairing::preview::DeviceKind;
+    let at = |syncing: bool, last_seen: Option<i64>, name_from: bool| PairedIn {
+        peer: PeerIn { name: "Mira's PC".into(), kind: DeviceKind::Pc, os: "Linux".into(), last_seen_secs: last_seen },
+        this_name: "Mira's phone".into(),
+        this_os: "Android".into(),
+        syncing,
+        name_from: name_from.then(|| "Mira's PC".into()),
+        avatar_from: name_from.then(|| "Mira's PC".into()),
+    };
+    let library = |n: usize| {
+        let mut cards = filler(&[("Steam", "", n * 812 / 1287), ("GOG", "gog:", n * 296 / 1287), ("Epic", "epic:", n * 179 / 1287)], 1.0);
+        if cards.len() > 8 {
+            place(&mut cards, &heroes());
+        }
+        cards
+    };
+    let synced = |cards: &[CardIn], paired: PairedIn| {
+        let count = |store: &str| cards.iter().filter(|c| c.store == store).count() as u32;
+        let s = |id: &str, n: u32| SourceIn { id: id.into(), library_games: n, ..SourceIn::default() };
+        let ps = if cards.is_empty() { 0 } else { 64 };
+        SourcesIn { sources: vec![s("steam", count("Steam")), s("epic", count("Epic")), s("gog", count("GOG")), s("itch", 0), s("xbox", 0), s("playstation", ps), s("nintendo", 0)], paired: Some(paired), ..SourcesIn::default() }
+    };
+    let scene = |n: usize, paired: PairedIn| {
+        let cards = library(n);
+        let sources = synced(&cards, paired);
+        let mut input = base(cards, vec![]);
+        input.hours_per_week = if n == 0 { 8.0 } else { 12.0 };
+        (input, sources)
+    };
+    let (a, b) = scene(0, at(true, Some(1), false));
+    let (c, d) = scene(412, at(true, Some(1), false));
+    let (e, f) = scene(1287, at(false, Some(3), true));
+    vec![("phone_paired", a, b), ("phone_syncing", c, d), ("phone_synced", e, f)]
 }
 
 /// The Evenings screen for every hours a week the stepper can reach, week starting Monday.
@@ -320,6 +352,9 @@ fn all_rendered() -> Vec<(String, String)> {
 
 fn rendered_in(lang: Lang) -> Vec<(String, String)> {
     let mut out: Vec<(String, String)> = scenes().iter().map(|(name, input)| ((*name).to_string(), render(&first_run::build(lang, input, &sources_for(input))))).collect();
+    for (name, input, sources) in phone_scenes() {
+        out.push((name.to_string(), render(&first_run::build(lang, &input, &sources))));
+    }
     for (name, sources) in source_scenes() {
         out.push((format!("sources_{name}"), render(&json!({ "stores": first_run::stores_screen(lang, &sources), "sources": first_run::sources_screen(lang, &sources) }))));
     }
@@ -350,7 +385,7 @@ fn write_first_run_language_scenes() {
         let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../app/src/api/fixtures/i18n").join(code);
         fs::create_dir_all(&dir).unwrap();
         for (name, text) in rendered_in(lang) {
-            if name == "usual" || name == "shared" || name == "shared_phone" || name == "evenings" || name.starts_with("sources_") {
+            if name == "usual" || name == "shared" || name == "shared_phone" || name == "evenings" || name.starts_with("sources_") || name.starts_with("phone_") {
                 fs::write(dir.join(format!("first_run-{name}.json")), text).unwrap();
             }
         }

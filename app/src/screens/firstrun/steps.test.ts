@@ -11,9 +11,8 @@ describe("stored step ordinals", () => {
     expect(STEP_ORDER).toEqual(stepOrder);
   });
 
-  it("store the Steam library step as 11 and leave 9 and 10 to the phone's steps", () => {
-    expect(ordinalOf("steam_library")).toBe(11);
-    expect([STEP_ORDER[9], STEP_ORDER[10]]).toEqual([null, null]);
+  it("store the phone's steps as 9 and 10 and the Steam library step as 11", () => {
+    expect([STEP_ORDER[9], STEP_ORDER[10], ordinalOf("steam_library")]).toEqual(["sync", "phone_games", 11]);
   });
 
   it("resume a stored 11 on the Steam library step on a desktop and on Stores on a phone", () => {

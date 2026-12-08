@@ -11,6 +11,7 @@ use crate::planner;
 
 pub mod cases;
 pub mod copy;
+pub mod phone;
 pub mod picks;
 pub mod reveal;
 pub mod sources;
@@ -18,6 +19,7 @@ pub mod steam_library;
 
 pub use cases::{classify, import_bar, lamp, lighting_view, no_stores_view, progress_line, retry_text, sample_covers, Case, Counter, ImportBar, ImportState, Lamp, LampState, LightingView, NoStoresView};
 pub use copy::{device_languages, evenings, hello_copy, landing_toast, profile_copy, DeviceLanguage, EveningsView, HelloCopy, ProfileCopy, LANDING_TOAST};
+pub use phone::{paired_view, phone_copy, phone_dots, phone_resume, phone_step_label, steps_phone, PairedIn, PairedPhase, PairedStore, PairedView, PeerIn, PhoneCopy, PhoneResume, PHONE_DOTS};
 pub use picks::{first_three, Candidate, first_three_plan_line, first_three_view, FirstThreeView, Pick, Slot};
 pub use sources::{sources_screen, stores_screen, FolderIn, NearbyIn, SourceIn, SourcesIn, SourcesScreen, StoresScreen};
 pub use reveal::{build_reveal, share_stats, Reveal, RevealShare, ShareShape, ShareStat};
@@ -150,15 +152,19 @@ pub enum Step {
     FirstThree,
     /// Replaces Lighting, Reveal and FirstThree when nothing came in.
     StartsTonight,
-    /// "Set up your profile", right after Hello. Added last so the saved ordinals 0 to 7 keep their screens.
+    /// "Set up your profile", right after Hello. Ordinal 8.
     Profile,
-    /// "Found your Steam library", after Profile on a desktop only. Stored as 11: 9 and 10 belong to the phone's steps.
+    /// The phone's first step, "Sync with your other device". Ordinal 9.
+    Sync,
+    /// The phone's "Let Moth see which games you open". Ordinal 10.
+    PhoneGames,
+    /// "Found your Steam library", after Profile on a desktop only. Ordinal 11.
     SteamLibrary,
 }
 
 impl Step {
-    /// Every stored ordinal and its step: the position in this list is what `first_run_state.step` holds. 9 and 10 are
-    /// held for the phone's Sync and PhoneGames steps (src-tauri/README.md "First run", stored ordinals).
+    /// Every stored ordinal and its step: the position in this list is what `first_run_state.step` holds. A `None` slot
+    /// would be an ordinal no build writes; every slot is in use today.
     pub const BY_ORDINAL: [Option<Step>; 12] = [
         Some(Self::Hello),
         Some(Self::Stores),
@@ -169,8 +175,8 @@ impl Step {
         Some(Self::FirstThree),
         Some(Self::StartsTonight),
         Some(Self::Profile),
-        None,
-        None,
+        Some(Self::Sync),
+        Some(Self::PhoneGames),
         Some(Self::SteamLibrary),
     ];
 
@@ -186,10 +192,10 @@ impl Step {
     }
 
     /// Where the screen sits in the flow, for "before" and "after": Profile (ordinal 8) comes second and the Steam library
-    /// step (ordinal 11) third.
+    /// step (ordinal 11) third. The phone's Sync and PhoneGames stand where Hello does, ahead of Stores and Evenings.
     pub fn rank(self) -> u8 {
         match self {
-            Self::Hello => 0,
+            Self::Hello | Self::Sync | Self::PhoneGames => 0,
             Self::Profile => 1,
             Self::SteamLibrary => 2,
             other => other.ordinal() + 2,
@@ -197,10 +203,11 @@ impl Step {
     }
 
     /// Which dot the screen sits under: seven on a phone, eight on a desktop, where the Steam library step takes the third.
+    /// The phone's own steps have their own row (`phone_dots`).
     pub fn dot(self, desktop: bool) -> usize {
         let after_profile = usize::from(desktop);
         match self {
-            Self::Hello => 0,
+            Self::Hello | Self::Sync | Self::PhoneGames => 0,
             Self::Profile => 1,
             Self::SteamLibrary => 2,
             Self::Stores | Self::Sources => 2 + after_profile,
@@ -262,6 +269,11 @@ pub struct FirstRunCopy {
     /// One line and button per language, each in its own language, for "Your device is set to ...".
     pub device_languages: Vec<DeviceLanguage>,
     pub dots: Vec<StepDots>,
+    /// The phone's four-dot row: Sync, phone games, stores, profile.
+    pub phone_dots: Vec<StepDots>,
+    /// Where a step saved by the older seven-step phone run lands in the four-step one.
+    pub phone_resume: Vec<PhoneResume>,
+    pub phone: PhoneCopy,
     pub landing_toast: String,
 }
 
@@ -285,6 +297,9 @@ pub fn shared_copy(lang: Lang, desktop: bool) -> FirstRunCopy {
         steam_library: steam_library_copy(lang),
         device_languages: device_languages(),
         dots: screens(desktop).map(|s| StepDots { step: s, dots: dots(s, desktop), label: step_label(lang, s, desktop) }).collect(),
+        phone_dots: steps_phone().into_iter().map(|s| StepDots { step: s, dots: phone_dots(s), label: phone_step_label(lang, s) }).collect(),
+        phone_resume: phone_resume(),
+        phone: phone_copy(lang),
         landing_toast: landing_toast(lang),
     }
 }
@@ -310,6 +325,10 @@ pub struct FirstRunView {
     /// The import's lamp beside the dots on the steps that have no import bar of their own.
     pub lamp: Option<Lamp>,
     pub landing_toast: String,
+    /// The phone's run: always the same four steps.
+    pub phone_steps: Vec<Step>,
+    /// The device this phone is paired with and what came over from it; `None` while it is paired with nothing.
+    pub paired: Option<PairedView>,
 }
 
 pub fn build(lang: Lang, input: &FirstRunInput, sources: &SourcesIn) -> FirstRunView {
@@ -317,6 +336,8 @@ pub fn build(lang: Lang, input: &FirstRunInput, sources: &SourcesIn) -> FirstRun
     FirstRunView {
         case,
         steps: steps(case, input.desktop),
+        phone_steps: steps_phone(),
+        paired: sources.paired.as_ref().map(|p| paired_view(lang, p, input, sources)),
         stores: stores_screen(lang, sources),
         sources: sources_screen(lang, sources),
         evenings: evenings(lang, input.hours_per_week, &input.week_start),
@@ -400,7 +421,7 @@ mod tests {
             assert_eq!(step.ordinal(), n as u8);
         }
         assert_eq!((Step::Profile.ordinal(), Step::from_ordinal(8)), (8, Some(Step::Profile)));
-        assert_eq!((Step::from_ordinal(9), Step::from_ordinal(10)), (None, None), "9 and 10 are the phone branch's");
+        assert_eq!((Step::from_ordinal(9), Step::from_ordinal(10)), (Some(Step::Sync), Some(Step::PhoneGames)));
         assert_eq!((Step::SteamLibrary.ordinal(), Step::from_ordinal(11), Step::from_ordinal(12)), (11, Some(Step::SteamLibrary), None));
         assert_eq!(Step::MAX_ORDINAL, 11);
         for step in SCREENS {

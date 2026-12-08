@@ -428,7 +428,7 @@ export interface Commands {
   get_first_run_step: { args: null; result: FirstRunResume };
   set_first_run_step: { args: { step: number; hoursPerWeek?: number | null; weekStart?: string | null }; result: FirstRunResume };
   get_first_run_evenings: { args: { hoursPerWeek: number; weekStart: string }; result: FirstRunEvenings };
-  finish_first_run: { args: { picks: Array<string>; startFirst: boolean; hoursPerWeek: number; weekStart: string; launch?: boolean | null }; result: FirstRunFinished };
+  finish_first_run: { args: { picks: Array<string>; startFirst: boolean; hoursPerWeek?: number | null; weekStart?: string | null; launch?: boolean | null }; result: FirstRunFinished };
   skip_first_run: { args: null; result: void };
   first_run_steam_library: { args: null; result: SteamLibraryRead };
   first_run_steam_rescan: { args: null; result: SteamLibraryRead };

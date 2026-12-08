@@ -351,19 +351,16 @@ describe("first run on a phone", () => {
     }
   });
 
-  it("has no Steam library step: Profile leads to Where do you play? and the dots count seven", async () => {
+  it("has no Steam library step: Profile is the last of the four phone steps, and Steam's files are never read", async () => {
     const width = window.innerWidth;
     Object.defineProperty(window, "innerWidth", { configurable: true, value: 400 });
     window.history.replaceState(null, "", "/?platform=android");
     try {
-      const user = userEvent.setup();
-      const view = renderApp("tonight", { getFirstRunStep: () => Promise.resolve({ step: 8, hours_set: false, finished: false }) }, DUE);
+      const read = vi.fn(() => Promise.reject(new Error("a phone never reads Steam's files")));
+      renderApp("tonight", { getSteamLibrary: read, getFirstRunStep: () => Promise.resolve({ step: 8, hours_set: false, finished: false }), getPlatformHints: () => Promise.resolve({ deck: false, game_mode: false, on_battery: null, phone: true }) }, DUE);
       const dialog = await screen.findByRole("dialog", { name: "Set up Moth" });
       await within(dialog).findByRole("heading", { name: "Set up your profile" });
-      expect(dialog.querySelector(".fr-step-of")).toHaveTextContent("Step 2 of 7");
-      const read = vi.spyOn(view.api, "getSteamLibrary");
-      await user.click(within(dialog).getByRole("button", { name: "Skip for now" }));
-      await toStores(dialog);
+      expect(dialog.querySelector(".fr-step-of")).toHaveTextContent("Step 4 of 4");
       expect(read).not.toHaveBeenCalled();
     } finally {
       Object.defineProperty(window, "innerWidth", { configurable: true, value: width });

@@ -82,28 +82,6 @@ pub struct HelloCopy {
     pub body: String,
     pub local_line: String,
     pub primary: String,
-    pub pair_title: String,
-    pub pair_body: String,
-    pub pair_primary: String,
-    pub pair_secondary: String,
-    pub rec_why_title: String,
-    pub rec_why_body: String,
-    pub rec_why_primary: String,
-    pub rec_why_secondary: String,
-    pub rec_wait_title: String,
-    pub rec_wait_body: String,
-    pub rec_wait_primary: String,
-    pub rec_wait_secondary: String,
-    pub rec_denied_title: String,
-    pub rec_denied_body: String,
-    pub rec_denied_primary: String,
-    pub rec_denied_secondary: String,
-    pub rec_apps_title: String,
-    pub rec_apps_body: String,
-    pub rec_apps_primary_one: String,
-    pub rec_apps_primary_many: String,
-    pub rec_apps_primary_none: String,
-    pub rec_apps_empty: String,
 }
 
 pub fn hello_copy(lang: Lang) -> HelloCopy {
@@ -113,28 +91,6 @@ pub fn hello_copy(lang: Lang) -> HelloCopy {
         body: tr(lang, "Moth imports every game you own, records what you play, and plans what to play next."),
         local_line: tr(lang, "Your library stays on this computer."),
         primary: tr(lang, "Import my games"),
-        pair_title: tr(lang, "Scan the code on your computer"),
-        pair_body: tr(lang, "In Moth on your PC, open Settings → Devices → Pair a device."),
-        pair_primary: tr(lang, "Open camera"),
-        pair_secondary: tr(lang, "Start on this phone instead"),
-        rec_why_title: tr(lang, "Let Moth see which games you open"),
-        rec_why_body: tr(lang, "Moth reads only which games were open, never messages, sites or typing. It stays on this phone."),
-        rec_why_primary: tr(lang, "Open settings"),
-        rec_why_secondary: tr(lang, "Not now"),
-        rec_wait_title: tr(lang, "Allow usage access for Moth"),
-        rec_wait_body: tr(lang, "Find Moth in the list and switch it on."),
-        rec_wait_primary: tr(lang, "Open settings again"),
-        rec_wait_secondary: tr(lang, "Skip for now"),
-        rec_denied_title: tr(lang, "Moth can't see your phone games yet"),
-        rec_denied_body: tr(lang, "You can log phone play by hand, or turn this on later in You."),
-        rec_denied_primary: tr(lang, "Log by hand"),
-        rec_denied_secondary: tr(lang, "Open settings again"),
-        rec_apps_title: tr(lang, "These look like games"),
-        rec_apps_body: tr(lang, "Ticked games are counted. Change in You → Recording."),
-        rec_apps_primary_one: tr(lang, "Count 1 game"),
-        rec_apps_primary_many: tr(lang, "Count {n} games"),
-        rec_apps_primary_none: tr(lang, "Continue"),
-        rec_apps_empty: tr(lang, "No games found on this phone. Add one later from You → Recording."),
     }
 }
 
@@ -214,13 +170,14 @@ mod tests {
     }
 
     #[test]
-    fn hello_has_the_headline_the_local_line_and_both_buttons() {
+    fn hello_has_the_headline_the_local_line_and_its_button() {
         let h = hello_copy(Lang::English);
         assert_eq!((h.headline_top.as_str(), h.headline_lit.as_str()), ("Record", "what you play."));
         assert_eq!(h.local_line, "Your library stays on this computer.");
         assert_eq!(h.primary, "Import my games");
-        assert_eq!((h.pair_title.as_str(), h.pair_primary.as_str(), h.pair_secondary.as_str()), ("Scan the code on your computer", "Open camera", "Start on this phone instead"));
-        assert_eq!((h.rec_why_primary.as_str(), h.rec_denied_primary.as_str(), h.rec_apps_primary_many.as_str()), ("Open settings", "Log by hand", "Count {n} games"));
+        let p = super::super::phone_copy(Lang::English);
+        assert_eq!((p.scan.as_str(), p.alone.as_str()), ("Scan its code", "I don't have Moth on another device"));
+        assert_eq!((p.open_settings.as_str(), p.by_hand.as_str()), ("Open settings", "Log by hand"));
     }
 
     #[test]

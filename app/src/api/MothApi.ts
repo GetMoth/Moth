@@ -635,9 +635,10 @@ export interface MothApi {
   steamQrCancel(): Promise<void>;
   /**
    * Finish: Up next takes the picks, hours and week start are set, setup is done. One undo token
-   * returns to first run. `startFirst` starts the first pick the way Tonight's Play does.
+   * returns to first run. `startFirst` starts the first pick the way Tonight's Play does. `null` hours or week start (the
+   * phone) keeps what is stored, or the default hours while nobody chose any.
    */
-  finishFirstRun(picks: string[], startFirst: boolean, hoursPerWeek: number, weekStart: "monday" | "sunday"): Promise<FirstRunFinished>;
+  finishFirstRun(picks: string[], startFirst: boolean, hoursPerWeek: number | null, weekStart: "monday" | "sunday" | null): Promise<FirstRunFinished>;
   /** Skip for now: done with the defaults and no picks. */
   skipFirstRun(): Promise<void>;
   getPermissionView(request: PermissionRequest): Promise<PermissionView>;

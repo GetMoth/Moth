@@ -16,7 +16,7 @@ import type { MothApi } from "./MothApi";
  * (fixtures/first_run/*.json, written by moth-core's `fixture_first_run` test), so no label or rule
  * lives here. `?firstrun=usual|huge|tiny|no_hours|no_stores|store_failed|estimates_loading` makes
  * first run due on that scene (`wall_reading|wall_covers|wall_done`: a 60-game library's import bar on Lighting), and `?firstrun=sources_idle|waiting|connected|importing|failed|locked|private|other_*` opens
- * the Stores or Sources screen on one of the v22 frames (`&firstrunstep=N` opens it at stored ordinal N, 8 for Profile; `&land=MS` on `store_failed`
+ * the Stores or Sources screen on one of the v22 frames (`&firstrunstep=N` opens it at stored ordinal N, 8 for Profile, 9 for the phone's Sync, 10 for its phone games; `phone_paired|phone_syncing|phone_synced` are a phone paired with Mira's PC; `&land=MS` on `store_failed`
  * lets the failed store land after MS milliseconds, sending a sync-progress event, so the numbers can be watched updating in
  * place); without the parameter it is never due. Mutations only move the resume step and flip flags; a Steam key saved in
  * the key dialog (`steamConnected`) shows `sources_connected`. The desktop Steam library step reads
@@ -92,6 +92,9 @@ export const FIRST_RUN_SCENES = [
   "sources_other_folder",
   "sources_other_folder_chosen",
   "sources_other_nearby",
+  "phone_paired",
+  "phone_syncing",
+  "phone_synced",
 ] as const;
 type Scene = (typeof FIRST_RUN_SCENES)[number];
 
@@ -114,7 +117,7 @@ type Api = Pick<
   | "getSteamLibrary" | "rescanSteamLibrary" | "pickSteamAccount" | "chooseSteamFolder" | "acceptSteamLibrary" | "skipSteamLibrary" | "openSteamClient" | "getStoreLocalRead"
 >;
 
-const sceneStep = (scene: Scene | null): number => (scene?.startsWith("sources_other_") ? 2 : scene?.startsWith("sources_") ? 1 : 0);
+const sceneStep = (scene: Scene | null): number => (scene?.startsWith("phone_") ? 9 : scene?.startsWith("sources_other_") ? 2 : scene?.startsWith("sources_") ? 1 : 0);
 
 const LANDED_SCENE: Scene = "usual";
 
@@ -154,10 +157,7 @@ export function firstRunFixture(play: (appid: string) => Promise<PlayResult>): F
   };
 
   const api: Api = {
-    getFirstRunCopy: () => {
-      const { hello, profile, steam_library, device_languages, dots, landing_toast } = load<FirstRunCopy>(android() ? "shared_phone" : "shared");
-      return Promise.resolve({ hello, profile, steam_library, device_languages, dots, landing_toast });
-    },
+    getFirstRunCopy: () => Promise.resolve(load<FirstRunCopy>(android() ? "shared_phone" : "shared")),
     getFirstRunView: () => {
       const name = landed ? LANDED_SCENE : signedIn ? "sources_connected" : (scene ?? "usual");
       const view = name.startsWith("sources_") ? { ...load<FirstRunView>(LANDED_SCENE), ...load<Pick<FirstRunView, "stores" | "sources">>(name) } : load<FirstRunView>(name);
@@ -193,10 +193,10 @@ export function firstRunFixture(play: (appid: string) => Promise<PlayResult>): F
     steamConnectProfile: () => Promise.reject(new Error(STEAM_KEY_INTRO)),
     finishFirstRun: async (picks, startFirst, hoursPerWeek, week) => {
       if (picks.length > 3 || new Set(picks).size !== picks.length) throw new Error("first run starts with at most 3 different games");
-      if (!Number.isInteger(hoursPerWeek) || hoursPerWeek < 2 || hoursPerWeek > 40) throw new Error(`${hoursPerWeek} hours a week is outside 2..=40`);
+      if (hoursPerWeek !== null && (!Number.isInteger(hoursPerWeek) || hoursPerWeek < 2 || hoursPerWeek > 40)) throw new Error(`${hoursPerWeek} hours a week is outside 2..=40`);
       if (startFirst && picks.length === 0) throw new Error("there is no game to start");
-      weekStart = week;
-      hours = hoursPerWeek;
+      if (week !== null) weekStart = week;
+      if (hoursPerWeek !== null) hours = hoursPerWeek;
       resume = { ...resume, step: 6, hours_set: true, finished: true };
       const token = `firstrun-${++n}`;
       tokens.add(token);

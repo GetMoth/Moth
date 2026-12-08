@@ -6,6 +6,11 @@ import type { MothApi } from "./MothApi";
 
 type Host = Pick<MothApi, "getLibraryView">;
 
+/** `?phonegames=denied` keeps usage access off after Settings; `?phonegames=none` has it on with no games found. */
+function phoneScene(): string | null {
+  return typeof location === "undefined" ? null : new URLSearchParams(location.search).get("phonegames");
+}
+
 export function phoneFixture(host: Host): Pick<MothApi, "getPhoneFound" | "addPhoneGames" | "dismissPhoneApps" | "restorePhoneApps" | "getPhoneGames" | "setPhoneGame" | "removePhoneGame" | "openUsageSettings" | "syncPhoneUsage"> {
   const view: PhoneGamesView = {
     available: true,
@@ -16,10 +21,15 @@ export function phoneFixture(host: Host): Pick<MothApi, "getPhoneFound" | "addPh
     games: [{ appid: "local:hollow", name: "Hollow Knight" }, { appid: "local:celeste", name: "Celeste" }],
   };
   const found: PhoneFoundApp[] = [
-    { package: "com.example.hollow", label: "Hollow Knight", is_game: true, hours_week: 2.4, hours_label: "2.4h", matched: { appid: "local:hollow", name: "Hollow Knight" }, add_note: "Hollow Knight \u00b7 same as your PC game", ticked: true },
+    { package: "com.example.hollow", label: "Hollow Knight", is_game: true, hours_week: 2.4, hours_label: "2.4h", matched: { appid: "local:hollow", name: "Hollow Knight" }, add_note: "Same as Hollow Knight in your library", ticked: true },
     { package: "com.example.new", label: "Brand New", is_game: true, hours_week: 0.7, hours_label: "40m", matched: null, add_note: "Adds as a new game", ticked: true },
     { package: "com.example.maps", label: "Maps", is_game: false, hours_week: null, hours_label: null, matched: null, add_note: "Adds as a new game", ticked: false },
   ];
+  const scene = phoneScene();
+  if (scene === "none") {
+    view.usage_access = true;
+    found.splice(0, found.length);
+  }
   let dismissed: string[] = [];
   const foundView = (): PhoneFoundView => {
     const open = found.filter((a) => !dismissed.includes(a.package));
@@ -71,7 +81,7 @@ export function phoneFixture(host: Host): Pick<MothApi, "getPhoneFound" | "addPh
       return copy();
     },
     openUsageSettings: () => {
-      view.usage_access = true;
+      view.usage_access = scene !== "denied";
       return Promise.resolve();
     },
     syncPhoneUsage: () => Promise.resolve(0),

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { useApi } from "../../api";
 import type { FirstRunCopy } from "../../bindings/FirstRunCopy";
+import type { FirstRunPaired } from "../../bindings/FirstRunPaired";
 import type { OptionRow } from "../../bindings/OptionRow";
 import type { SettingsChange } from "../../bindings/SettingsChange";
 import type { SettingsView } from "../../bindings/SettingsView";
@@ -19,10 +20,19 @@ import { useFocusOnEnter } from "./useLocalProfile";
 
 const languageRow = (view: SettingsView): OptionRow | null => view.groups.flatMap((g) => g.rows).find((r) => r.key === "language") ?? null;
 
-export type ProfileProps = { copy: FirstRunCopy; phone?: boolean; onNext: () => void };
+export type ProfileProps = {
+  copy: FirstRunCopy;
+  phone?: boolean;
+  /** The phone's run: what came over from the paired device, for the title and the "From …" tags. */
+  paired?: FirstRunPaired | null;
+  /** The last step of the phone's run: the primary reads Finish. */
+  last?: boolean;
+  onBack?: () => void;
+  onNext: () => void;
+};
 
-/** Step 2: the display name, the picture and the language (README: First run, Profile). */
-export function Profile({ copy, phone, onNext }: ProfileProps) {
+/** Step 2 on desktop, step 4 (the last) on the phone: the display name, the picture and the language (README: First run, Profile). */
+export function Profile({ copy, phone, paired, last, onBack, onNext }: ProfileProps) {
   const api = useApi();
   const p = copy.profile;
   const [view, setView] = useState<SettingsView | null>(null);
@@ -146,6 +156,9 @@ export function Profile({ copy, phone, onNext }: ProfileProps) {
 
   const initial = (typed.trim()[0] ?? "").toLocaleUpperCase();
   const pictureLabel = picture ? p.change : p.choose;
+  const nameFrom = typed.trim() && typed.trim() === saved.trim() ? paired?.name_from : null;
+  const pictureFrom = picture ? paired?.avatar_from : null;
+  const cameOver = !!(paired?.name_from || paired?.avatar_from);
   const avatarBlock = (
     <div className="fr-ps-avatarblock">
       <button type="button" className="fr-ps-avatar" aria-label={pictureLabel} disabled={busy} onClick={choose}>
@@ -170,12 +183,26 @@ export function Profile({ copy, phone, onNext }: ProfileProps) {
           </Button>
         )}
       </div>
+      {pictureFrom && (
+        <span className="pf-from">
+          <Icon name="devices" />
+          {pictureFrom}
+        </span>
+      )}
     </div>
   );
 
   const fields = (
     <div className="fr-ps-fields">
-      <Input label={p.name} placeholder={p.name_placeholder} maxLength={p.name_max} autoComplete="nickname" dir={typed ? "auto" : undefined} value={typed} onChange={(e) => type(e.target.value)} onKeyDown={enter} />
+      <div className="pf-namefield">
+        <Input label={p.name} placeholder={p.name_placeholder} maxLength={p.name_max} autoComplete="nickname" dir={typed ? "auto" : undefined} value={typed} onChange={(e) => type(e.target.value)} onKeyDown={enter} />
+        {nameFrom && (
+          <span className="pf-from" data-testid="name-from">
+            <Icon name="devices" />
+            {nameFrom}
+          </span>
+        )}
+      </div>
       <div className="fr-pf-lang">
         <span className="fr-pf-label" id="fr-ps-lang">
           {p.language}
@@ -216,8 +243,8 @@ export function Profile({ copy, phone, onNext }: ProfileProps) {
 
   const head = (
     <div className="fr-ps-head">
-      <h1 className={phone ? "fr-ps-title" : "fr-h1 fr-h1-sm"}>{p.title}</h1>
-      <p className={phone ? "fr-ps-sub" : "fr-body"}>{phone ? p.sub_phone : p.sub}</p>
+      <h1 className={phone ? "fr-ps-title" : "fr-h1 fr-h1-sm"}>{phone && cameOver && paired ? paired.profile_title : p.title}</h1>
+      <p className={phone ? "fr-ps-sub" : "fr-body"}>{phone ? (cameOver && paired ? paired.profile_sub : p.sub_phone) : p.sub}</p>
     </div>
   );
 
@@ -226,12 +253,17 @@ export function Profile({ copy, phone, onNext }: ProfileProps) {
   const actions = (
     <>
       <Button ref={primary} variant="primary" className={phone ? "fr-primary fr-ps-go" : "fr-primary"} disabled={busy} onClick={() => void next()}>
-        {p.primary}
-        <Icon name="arrow-right" />
+        {last ? copy.phone.finish : p.primary}
+        <Icon name={last ? "check" : "arrow-right"} />
       </Button>
       <Button variant="ghost" className="fr-quiet" disabled={busy} onClick={skip}>
         {p.skip}
       </Button>
+      {onBack && (
+        <Button variant="ghost" className="fr-quiet fr-back pf-back" icon="arrow-left" disabled={busy} onClick={onBack}>
+          {copy.phone.back}
+        </Button>
+      )}
     </>
   );
 
@@ -239,15 +271,14 @@ export function Profile({ copy, phone, onNext }: ProfileProps) {
     return (
       <>
         <Dust n={46} />
-        <div className="fr-ps fr-ps-phone">
+        <div className="fr-ps fr-ps-phone pf-profile">
           <div className="fr-ps-dots">
-            <Dots copy={copy} step="profile" />
+            <Dots copy={copy} step="profile" phone />
           </div>
           <div className="fr-ps-card">
             {head}
             {avatarBlock}
             {fields}
-            {syncNote}
             <div className="fr-ps-actions">{actions}</div>
           </div>
         </div>
