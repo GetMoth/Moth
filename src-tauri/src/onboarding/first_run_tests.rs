@@ -611,7 +611,7 @@ fn the_phone_steps_are_ordinals_nine_and_ten_and_write_no_hours() {
     }
     assert_eq!(prefs(&conn).hours_per_week, 4.0);
     assert_eq!(first_run_state::load(&conn, &user(&conn)).unwrap().unwrap().step, 8, "a closed phone run resumes on its saved step");
-    assert!(set_step(&mut conn, &draft, &t.data(), 11, None, None).is_err());
+    assert!(set_step(&mut conn, &draft, &t.data(), 12, None, None).is_err());
 }
 
 #[test]
