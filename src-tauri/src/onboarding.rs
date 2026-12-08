@@ -339,9 +339,10 @@ fn device_kind(kind: moth_core::sync_status::Kind) -> moth_core::pairing::previe
 /// profile fields came over from it. A device paired a moment ago counts before its first event arrives. `None` while
 /// this device is paired with nothing.
 fn paired_in(conn: &Connection) -> Result<Option<first_run::PairedIn>> {
-    let roster = crate::sync_peers::roster(conn, chrono::Utc::now().timestamp())?;
+    let now = chrono::Utc::now().timestamp();
+    let roster = crate::sync_peers::roster(conn, now)?;
     let mut peers: Vec<first_run::PeerIn> = roster.peers.iter().map(|p| first_run::PeerIn { name: p.name.clone(), kind: device_kind(p.kind), os: p.os.clone(), last_seen_secs: p.last_seen_secs }).collect();
-    let waiting = crate::sync_peers::waiting_peers(conn)?;
+    let waiting = crate::sync_peers::waiting_peers(conn, now)?;
     peers.extend(waiting.iter().map(|w| first_run::PeerIn { name: w.name.clone(), kind: w.kind.unwrap_or(moth_core::pairing::preview::DeviceKind::Pc), os: String::new(), last_seen_secs: None }));
     let Some(peer) = first_run::phone::pick_peer(&peers).cloned() else {
         return Ok(None);

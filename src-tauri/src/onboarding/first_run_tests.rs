@@ -997,3 +997,16 @@ fn a_step_written_after_finish_keeps_no_baseline_for_the_next_run() {
     undo_all(&mut conn, &undo, &done.undo);
     assert_eq!(prefs(&conn).hours_per_week, 10.0, "Undo goes back to the hours from before the run, not to a baseline a stray step saved after Finish");
 }
+
+#[test]
+fn a_paired_device_that_never_sends_anything_stops_counting_as_on_its_way() {
+    let t = Tree::new();
+    let conn = t.conn();
+    crate::sync_peers::note_paired(&conn, "dgone", "Old laptop").unwrap();
+    let now = chrono::Utc::now().timestamp();
+    assert_eq!(crate::sync_peers::waiting_peers(&conn, now).unwrap().len(), 1, "a moment after pairing it is on its way");
+    assert!(crate::sync_peers::waiting_peers(&conn, now + 31 * 60).unwrap().is_empty(), "half an hour later with nothing sent, it no longer counts");
+
+    conn.execute("DELETE FROM install WHERE key = 'peer_paired_at:dgone'", []).unwrap();
+    assert!(crate::sync_peers::waiting_peers(&conn, now).unwrap().is_empty(), "a pairing an older build made keeps no time, so it never counts as on its way");
+}

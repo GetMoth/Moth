@@ -13,6 +13,9 @@ const SEEN: &str = "peer_seen:";
 const VECTOR: &str = "peer_vec:";
 const NAME: &str = "peer_name:";
 const KIND: &str = "peer_kind:";
+const PAIRED_AT: &str = "peer_paired_at:";
+/// How long a device paired here counts as on its way before its first event arrives.
+const WAIT_SECS: i64 = 30 * 60;
 const FORGOTTEN: &str = "peer_forgotten:";
 const ADDRESS: &str = "peer_address:";
 const FORMAT: &str = "peer_format:";
@@ -127,7 +130,7 @@ pub fn forget(conn: &Connection, device: &str) -> Result<()> {
     let device = owner_of(device);
     ensure!(!device.is_empty() && device != LEGACY_ORIGIN, "that device is not paired");
     put(conn, &format!("{FORGOTTEN}{device}"), "1")?;
-    for prefix in [SEEN, VECTOR, NAME, KIND, FORMAT, LEVEL] {
+    for prefix in [SEEN, VECTOR, NAME, KIND, PAIRED_AT, FORMAT, LEVEL] {
         drop_key(conn, &format!("{prefix}{device}"))?;
     }
     drop_addresses(conn, device)?;
@@ -181,15 +184,19 @@ pub(crate) struct Waiting {
     pub kind: Option<moth_core::pairing::preview::DeviceKind>,
 }
 
-/// Devices paired here that have sent nothing yet: the roster lists a device only once its first event arrives. Forgotten
-/// ones are left out.
-pub(crate) fn waiting_peers(conn: &Connection) -> Result<Vec<Waiting>> {
+/// Devices paired here in the last `WAIT_SECS` that have sent nothing yet: the roster lists a device only once its first
+/// event arrives. Forgotten ones, and pairings older than that or made before the time was kept, are left out.
+pub(crate) fn waiting_peers(conn: &Connection, now: i64) -> Result<Vec<Waiting>> {
     let listed: HashSet<String> = peer_ids(conn)?.into_iter().chain(own_ids(conn)?).collect();
     let mut stmt = conn.prepare("SELECT key, value FROM install WHERE substr(key, 1, ?2) = ?1 ORDER BY key")?;
     let rows = stmt.query_map(rusqlite::params![NAME, NAME.len() as i64], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?)))?.collect::<rusqlite::Result<Vec<_>>>()?;
     let mut out = Vec::new();
     for (id, name) in rows.into_iter().filter_map(|(key, name)| Some((key.strip_prefix(NAME)?.to_string(), name))) {
         if name.is_empty() || listed.contains(&id) || is_forgotten(conn, &id) {
+            continue;
+        }
+        let paired_at = get(conn, &format!("{PAIRED_AT}{id}"))?.and_then(|t| t.parse::<i64>().ok());
+        if !paired_at.is_some_and(|at| (0..=WAIT_SECS).contains(&(now - at))) {
             continue;
         }
         let kind = get(conn, &format!("{KIND}{id}"))?.and_then(|k| serde_json::from_value(serde_json::Value::String(k)).ok());
@@ -212,6 +219,7 @@ pub fn note_paired(conn: &Connection, device: &str, name: &str) -> Result<String
     let device = owner_of(device);
     ensure!(!device.is_empty() && device != LEGACY_ORIGIN, "that device has no id");
     drop_key(conn, &format!("{FORGOTTEN}{device}"))?;
+    put(conn, &format!("{PAIRED_AT}{device}"), &chrono::Utc::now().timestamp().to_string())?;
     let key = format!("{NAME}{device}");
     if let Some(chosen) = get(conn, &key)?.filter(|n| !n.is_empty()) {
         return Ok(chosen);
