@@ -319,6 +319,11 @@ export function Settings() {
   usePrompts("page", promptsFor("settings", { rows, connectors: shown?.id === "stores" }));
   const [confirming, setConfirming] = useState(false);
   const [pairing, setPairing] = useState(false);
+  if (section === "pair") {
+    setSection(null);
+    setSyncOpen(true);
+    setPairing(true);
+  }
   const auto = useAutoReports(view);
   const set = (key: string, value: string) => void change(() => api.setSetting(key, value)).then((ok) => (ok && key === "language" ? window.location.reload() : auto.reload()));
   const pick = (key: string, value: string) => {

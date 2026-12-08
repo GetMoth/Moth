@@ -1,3 +1,4 @@
+import { TimeSource } from "../../components/TimeSource";
 import { useRef, useState } from "react";
 import type { UpNextItem } from "../../bindings/UpNextItem";
 import type { UpNextView } from "../../bindings/UpNextView";
@@ -78,6 +79,7 @@ function QueueCard({ item, index, last, hover, edit, carried, drag, actions }: C
         <span className="tn-card-meta" title={item.line}>
           {item.meta}
         </span>
+        {item.basis && <TimeSource basis={item.basis} />}
         {item.install_note && <span className="tn-card-note">{item.install_note}</span>}
         {item.goal_flag && <span className="tn-card-note tn-goal-flag">{item.goal_flag}</span>}
       </div>

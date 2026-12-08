@@ -14,6 +14,7 @@ import { LAYER_RANK } from "../../pad/promptRegistry";
 import { promptsFor } from "../../pad/prompts";
 import { usePadAction } from "../../pad/usePadAction";
 import { usePrompts } from "../../pad/usePrompts";
+import { GamePicker } from "../../dialogs/GamePicker";
 import { useDisplay } from "../../shell/display";
 import { useSingleFlight } from "../../shell/useSingleFlight";
 import { messageOf } from "../../shell/useUndoable";
@@ -117,14 +118,16 @@ function MoveSession({ item, change, onClose }: { item: SessionItem; change: Cha
   const games = useGames();
   const [appid, setAppid] = useState(item.appid);
   const { busy, once } = useSingleFlight();
-  const options = games.some((g) => g.appid === item.appid) ? games.map((g) => ({ value: g.appid, label: g.name })) : [{ value: item.appid, label: item.name }, ...games.map((g) => ({ value: g.appid, label: g.name }))];
+  const { tv } = useDisplay();
+  const choices: GameChoice[] = games.some((g) => g.appid === item.appid) ? games : [{ appid: item.appid, name: item.name, default_device: item.device, devices: [item.device] }, ...games];
+  const options = choices.map((g) => ({ value: g.appid, label: g.name }));
   const save = () =>
     once(async () => {
       if (await change({ action: "move", id: item.id, appid })) onClose();
     });
   return (
     <Shell title={t("Move to another game")} ready={!busy && games.length > 0 && appid !== item.appid} onSave={() => void save()} onClose={onClose}>
-      <Select label={t("Game")} value={appid} onChange={(e) => setAppid(e.target.value)} options={options} />
+      {tv ? <Select label={t("Game")} value={appid} onChange={(e) => setAppid(e.target.value)} options={options} /> : <GamePicker games={choices} value={appid} onPick={setAppid} />}
     </Shell>
   );
 }

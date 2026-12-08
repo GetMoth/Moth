@@ -114,14 +114,16 @@
 .lb-meta { padding-inline-start: 18px; font: 500 12px var(--font-body); font-variant-numeric: tabular-nums; color: var(--c-text-4); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .lb-list { display: flex; flex-direction: column; }
-.lb-row { display: grid; grid-template-columns: 26px 40px minmax(0, 1fr) 144px 148px; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--c-hairline); }
+.lb-row { display: grid; grid-template-columns: 26px 40px minmax(0, 1fr) 144px 176px; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--c-hairline); }
 .lb-row-select { width: 24px; height: 24px; }
 .lb-row-cover { position: relative; overflow: hidden; width: 40px; aspect-ratio: 2 / 3; padding: 0; border: 0; border-radius: 4px; cursor: pointer; background: var(--c-surface); }
 .lb-row-main { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 0; border: 0; background: none; cursor: pointer; text-align: start; color: var(--c-text); }
 .lb-row-name { font: 600 15px var(--font-body); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lb-row-sub { font: 400 13px var(--font-body); color: var(--c-text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lb-row-status { display: flex; align-items: center; gap: 8px; font: 500 13px var(--font-body); color: var(--c-text-3); white-space: nowrap; }
-.lb-row-meta { font: 500 12px var(--font-body); font-variant-numeric: tabular-nums; color: var(--c-text-4); text-align: end; white-space: nowrap; }
+.lb-row-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; min-width: 0; font: 500 12px var(--font-body); font-variant-numeric: tabular-nums; color: var(--c-text-4); text-align: end; white-space: nowrap; }
+.lb-row-meta > span:first-child { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.lb-row-meta .m-source { align-self: flex-end; white-space: normal; text-align: end; }
 .lb[data-desk="false"] .lb-row-meta { display: none; }
 .lb[data-desk="false"] .lb-row { grid-template-columns: 26px 40px minmax(0, 1fr) auto; }
 

@@ -1,11 +1,17 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
+import { ApiContext, type MothApi } from "../../api";
+import { fixtureApi } from "../../api/fixture";
+import type { DayLog } from "../../bindings/DayLog";
+import { ToastContext } from "../../components/toast-context";
+import { ShellProvider } from "../../shell/ShellProvider";
 import type { ProgressGroup } from "../../bindings/ProgressGroup";
 import type { ProgressStrip as Strip } from "../../bindings/ProgressStrip";
 import type { ProgressUnit } from "../../bindings/ProgressUnit";
 import { ProgressStrip } from "./ProgressStrip";
 
-const unit = (i: number, now = false): ProgressUnit => ({ label: `Wk ${i}`, short: String(i), hours_label: `${i}h`, fraction: i / 40, top: { appid: "1", name: "Hades" }, now, best: false, aria: `Week ${i}, ${i}h, mostly Hades` });
+const unit = (i: number, now = false): ProgressUnit => ({ label: `Wk ${i}`, short: String(i), hours_label: `${i}h`, fraction: i / 40, top: { appid: "1", name: "Hades" }, now, best: false, aria: `Week ${i}, ${i}h, mostly Hades`, date: null });
 
 function strip(n: number, kind: Strip["kind"] = "weeks"): Strip {
   const groups: ProgressGroup[] = [];
@@ -49,5 +55,53 @@ describe("ProgressStrip", () => {
     render(<ProgressStrip strip={{ ...strip(20), same_top: same }} onPick={() => {}} />);
     expect(screen.getByText("Hades topped all 5 months")).toBeInTheDocument();
     expect(screen.queryByText("Each month’s top game")).toBeNull();
+  });
+
+  it("each day dot is a button, one Tab stop, moved through with the arrow keys", () => {
+    const days = strip(6, "days");
+    const units = days.groups.flatMap((g) => g.units);
+    units.forEach((u, i) => {
+      u.date = `2026-09-0${i + 1}`;
+      u.now = false;
+    });
+    render(<ProgressStrip strip={days} onPick={() => {}} />);
+    const dots = [...document.querySelectorAll<HTMLButtonElement>("button[data-day]")];
+    expect(dots).toHaveLength(6);
+    expect(dots.filter((d) => d.tabIndex === 0).map((d) => d.dataset.day)).toEqual(["2026-09-06"]);
+    dots[5]!.focus();
+    fireEvent.keyDown(dots[5]!, { key: "ArrowLeft" });
+    expect(document.activeElement).toBe(dots[4]);
+    fireEvent.keyDown(dots[4]!, { key: "Home" });
+    expect(document.activeElement).toBe(dots[0]);
+    expect(dots[0]!.tabIndex).toBe(0);
+    fireEvent.keyDown(dots[0]!, { key: "End" });
+    expect(document.activeElement).toBe(dots[5]);
+    expect(screen.queryByText("Select a day to see its sessions.")).toBeNull();
+  });
+
+  it("weeks and months stay pictures, not buttons", () => {
+    render(<ProgressStrip strip={strip(20)} onPick={() => {}} />);
+    expect(document.querySelectorAll("button[data-day]")).toHaveLength(0);
+  });
+
+  it("a day opens its sessions in a sheet", async () => {
+    const days = strip(3, "days");
+    days.groups[0]!.units.forEach((u, i) => (u.date = `2026-09-0${i + 1}`));
+    const log: DayLog = { date: "2026-09-02", label: "Wed 2 Sep", total_label: "0h", items: [] };
+    const getDaySessions = vi.fn(() => Promise.resolve(log));
+    const api: MothApi = { ...fixtureApi(), getDaySessions };
+    render(
+      <ApiContext.Provider value={api}>
+        <ToastContext.Provider value={vi.fn()}>
+          <ShellProvider initialScreen="year" captureKeys={false}>
+            <ProgressStrip strip={days} onPick={() => {}} />
+          </ShellProvider>
+        </ToastContext.Provider>
+      </ApiContext.Provider>,
+    );
+    await userEvent.click(document.querySelector<HTMLButtonElement>('button[data-day="2026-09-02"]')!);
+    expect(await screen.findByText("No play on this day.")).toBeInTheDocument();
+    expect(getDaySessions).toHaveBeenCalledWith("2026-09-02");
+    expect(screen.getByRole("button", { name: "Log missed play" })).toBeInTheDocument();
   });
 });

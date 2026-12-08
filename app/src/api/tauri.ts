@@ -110,6 +110,7 @@ export const tauriApi: MothApi = {
   liveDiscard: () => call("live_discard"),
   liveSwap: (appid) => call("live_swap", { appid }),
   undo: (token) => call("undo_change", { token }),
+  keepUndoTokens: (tokens) => call("keep_undo_tokens", { tokens: [...tokens] }),
 
   getTonightView: () => call("get_tonight_view"),
   getComingUp: () => call("get_coming_up"),
@@ -198,6 +199,8 @@ export const tauriApi: MothApi = {
   undoDecided: (id) => call("undo_decided", { id }),
 
   getNightsView: (week) => call("get_nights_view", { week: week ?? null }),
+  getDaySessions: (date) => call("get_day_sessions", { date }),
+  askSyncResend: (device) => call("ask_sync_resend", { device }),
   getYearView: (query) => call("get_year_view", { query: (query ?? null) as YearQuery | null }),
   editYearSession: (edit, query) => call("year_session_edit", { edit, query: (query ?? null) as YearQuery | null }),
 

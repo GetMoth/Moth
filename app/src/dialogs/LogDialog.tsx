@@ -10,6 +10,7 @@ import { useToast } from "../components/toast-context";
 import { messageOf, useUndoable } from "../shell/useUndoable";
 import { useSingleFlight } from "../shell/useSingleFlight";
 import { useDisplay } from "../shell/display";
+import { GamePicker } from "./GamePicker";
 import { LogDialogTv } from "./LogDialogTv";
 import { LastLogRow, RecentStrip } from "./QuickLog";
 import { useLogForm } from "./useLogForm";
@@ -92,7 +93,7 @@ function Form({ view, appid, timer, onClose }: { view: LogSessionView; appid?: s
       <div className="dg-stack">
         {last && !timing && <LastLogRow last={last} busy={busy} onSave={() => void saveLast()} />}
         <RecentStrip view={view} appid={form.appid} onPick={pickGame} />
-        <Select label={t("Game")} value={form.appid} onChange={(e) => pickGame(e.target.value)} options={view.games.map((g) => ({ value: g.appid, label: g.name }))} />
+        <GamePicker games={view.games} value={form.appid} onPick={pickGame} />
         {timing ? (
           <p className="dg-note">{t("Timer instead of a length. Stop it in Moth.")}</p>
         ) : (

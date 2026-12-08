@@ -180,13 +180,16 @@ describe("Month by month", () => {
     for (const id of ids) expect(document.querySelector(`[data-panel="${id}"] .pn-grip`)).not.toBeNull();
   });
 
-  it("This month shows its days so far grouped by week, display only, under the month's chapter", async () => {
+  it("This month shows its days so far grouped by week, each day a button that opens its sessions, under the month's chapter", async () => {
     setup();
     await waitFor(() => expect(document.querySelector(".yr-chapter-kicker, .yr-ov-story")).not.toBeNull());
     expect(screen.getByRole("heading", { name: /^Day by day/ })).toBeInTheDocument();
-    const weeks = within(screen.getByRole("list", { name: "Days" })).getAllByRole("listitem");
-    expect(weeks.length).toBeGreaterThanOrEqual(4);
-    expect(within(screen.getByRole("list", { name: "Days" })).queryAllByRole("button")).toHaveLength(0);
+    const days = screen.getByRole("list", { name: "Days" });
+    expect(within(days).getAllByRole("listitem").length).toBeGreaterThanOrEqual(4);
+    const buttons = within(days).queryAllByRole("button");
+    expect(buttons.length).toBeGreaterThan(0);
+    expect(buttons.every((b) => /^\d{4}-\d{2}-\d{2}$/.test(b.dataset.day ?? ""))).toBe(true);
+    expect(buttons.filter((b) => b.tabIndex === 0)).toHaveLength(1);
   });
 
   it("This year draws its weeks so far, grouped by month, with one month picked and each named with its hours", async () => {

@@ -1,3 +1,4 @@
+import type { DayLog } from "../bindings/DayLog";
 import type { YearChange } from "../bindings/YearChange";
 import type { YearQuery } from "../bindings/YearQuery";
 import type { YearView } from "../bindings/YearView";
@@ -37,7 +38,17 @@ function sceneFor(query: Partial<YearQuery> | undefined, fixed: "thin" | "empty"
   return "default";
 }
 
-type Api = Pick<MothApi, "getYearView" | "getNightsView" | "editYearSession">;
+/** The day's own log when the scene has it; otherwise a recorded day's sessions shown under that date (the scenes log only a week). */
+function daySessions(v: YearView, date: string): DayLog {
+  const days = v.sessions.days;
+  const own = days.find((d) => d.date === date);
+  if (own) return own;
+  const like = days[Number(date.slice(8)) % Math.max(1, days.length)];
+  const label = new Date(`${date}T12:00`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+  return { date, label, total_label: like?.total_label ?? "0m", items: like?.items ?? [] };
+}
+
+type Api = Pick<MothApi, "getYearView" | "getNightsView" | "getDaySessions" | "editYearSession">;
 
 export function yearFixture(): { api: Api; owns(token: string): boolean; undo(token: string): Promise<void> } {
   const fixed = startScene();
@@ -67,6 +78,7 @@ export function yearFixture(): { api: Api; owns(token: string): boolean; undo(to
         const { sessions } = view({ week });
         return Promise.resolve({ sessions, top: view({ week: 0 }).sessions.week.palette });
       },
+      getDaySessions: (date) => Promise.resolve(daySessions(view(undefined), date)),
       editYearSession: (edit, query): Promise<YearChange> => {
         const token = `fixture-year-${++n}`;
         undos.set(token, new Set(gone));

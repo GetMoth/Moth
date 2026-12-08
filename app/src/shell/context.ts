@@ -20,6 +20,9 @@ export type Command = {
 
 export type InboxAction = { id: string; label: string; icon?: string; primary?: boolean; run: () => void };
 
+/** One line under an item that groups several problems (the last sync's), each with its own next step. */
+export type InboxRow = { id: string; chip: string; label: string; text: string; action: InboxAction | null };
+
 export type InboxItem = {
   id: string;
   kind: string;
@@ -32,6 +35,7 @@ export type InboxItem = {
   /** Information only: shown in the list, not counted as something that needs a decision. */
   info?: boolean;
   actions: ReadonlyArray<InboxAction>;
+  rows?: ReadonlyArray<InboxRow>;
 };
 
 export type PaletteController = { move: (d: 1 | -1) => void; run: () => void };
@@ -94,7 +98,7 @@ export function useShell(): ShellApi {
 
 const fields = (...parts: unknown[]) => JSON.stringify(parts);
 export const commandSig = (c: Command) => fields(c.id, c.label, c.sub, c.hint, c.icon, c.keywords);
-export const inboxSig = (i: InboxItem) => fields(i.id, i.kind, i.icon, i.tone, i.title, i.sub, i.actions.map((a) => [a.id, a.label, a.icon, a.primary]));
+export const inboxSig = (i: InboxItem) => fields(i.id, i.kind, i.icon, i.tone, i.title, i.sub, i.actions.map((a) => [a.id, a.label, a.icon, a.primary]), i.rows?.map((r) => [r.id, r.chip, r.label, r.text, r.action?.label]));
 
 function useStable<T extends { id: string }>(items: ReadonlyArray<T>, sig: (item: T) => string, wrap: (item: T, latest: () => ReadonlyArray<T>) => T): ReadonlyArray<T> {
   const latest = useRef(items);
@@ -122,6 +126,7 @@ export function useInboxItems(key: string, items: ReadonlyArray<InboxItem>) {
   const stable = useStable(items, inboxSig, (item, latest) => ({
     ...item,
     actions: item.actions.map((a) => ({ ...a, run: () => byId(latest, item.id)?.actions.find((x) => x.id === a.id)?.run() })),
+    rows: item.rows?.map((r) => ({ ...r, action: r.action && { ...r.action, run: () => byId(latest, item.id)?.rows?.find((x) => x.id === r.id)?.action?.run() } })),
   }));
   useEffect(() => {
     reg.set(key, stable);

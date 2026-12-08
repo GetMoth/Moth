@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ApiContext } from "../../api";
 import { fixtureApi } from "../../api/fixture";
+import { ToastContext } from "../../components/toast-context";
 import { ShellProvider } from "../../shell/ShellProvider";
 import { SyncStatus } from "./SyncStatus";
 
@@ -11,9 +12,11 @@ function setup(scene?: string) {
   const onBack = vi.fn();
   render(
     <ApiContext.Provider value={fixtureApi()}>
-      <ShellProvider initialScreen="settings" captureKeys={false}>
-        <SyncStatus onBack={onBack} onPair={() => undefined} />
-      </ShellProvider>
+      <ToastContext.Provider value={() => {}}>
+        <ShellProvider initialScreen="settings" captureKeys={false}>
+          <SyncStatus onBack={onBack} onPair={() => undefined} />
+        </ShellProvider>
+      </ToastContext.Provider>
     </ApiContext.Provider>,
   );
   return { user: userEvent.setup(), onBack };
@@ -24,11 +27,23 @@ afterEach(() => window.history.replaceState(null, "", "/"));
 describe("SyncStatus", () => {
   it("shows the top line, the ways to sync and the sync code tail, with no device list", async () => {
     const { user, onBack } = setup();
-    expect(await screen.findByRole("heading", { name: "All your devices are up to date" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "How devices find each other" })).toBeInTheDocument();
-    expect(screen.queryByText("Mira's phone", { selector: ".st-row-label" })).toBeNull();
-    expect(screen.getByText("Sync code on this device ends with 00112233")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Settings · Devices" }));
+    expect(
+      await screen.findByRole("heading", {
+        name: "All your devices are up to date",
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "How devices find each other" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText("Mira's phone", { selector: ".st-row-label" }),
+    ).toBeNull();
+    expect(
+      screen.getByText("Sync code on this device ends with 00112233"),
+    ).toBeInTheDocument();
+    await user.click(
+      screen.getByRole("button", { name: "Settings · Devices" }),
+    );
     expect(onBack).toHaveBeenCalled();
   });
 
@@ -37,24 +52,36 @@ describe("SyncStatus", () => {
     const user = userEvent.setup();
     render(
       <ApiContext.Provider value={fixtureApi()}>
-        <ShellProvider initialScreen="settings" captureKeys={false}>
-          <SyncStatus onBack={() => undefined} onPair={() => undefined} />
-        </ShellProvider>
+        <ToastContext.Provider value={() => {}}>
+          <ShellProvider initialScreen="settings" captureKeys={false}>
+            <SyncStatus onBack={() => undefined} onPair={() => undefined} />
+          </ShellProvider>
+        </ToastContext.Provider>
       </ApiContext.Provider>,
     );
     await user.click(await screen.findByRole("button", { name: "Sync now" }));
     const list = await screen.findByRole("list", { name: "Sync problems" });
     expect(within(list).getByText("Couldn't send")).toBeInTheDocument();
-    expect(within(list).getByText("Your changes couldn't be written. Free some space, or allow Moth to write there.")).toBeInTheDocument();
+    expect(
+      within(list).getByText(
+        "Your changes couldn't be written. Free some space, or allow Moth to write there.",
+      ),
+    ).toBeInTheDocument();
     expect(within(list).getByText("Couldn't receive")).toBeInTheDocument();
     expect(within(list).getByText("Folder · Mira's phone")).toBeInTheDocument();
-    expect(within(list).getByText("The other device's file is damaged.")).toBeInTheDocument();
+    expect(
+      within(list).getByText("The other device's file is damaged."),
+    ).toBeInTheDocument();
   });
 
   it("leaves the decisions to the Needs you bell", async () => {
     setup();
-    await screen.findByRole("heading", { name: "All your devices are up to date" });
-    expect(screen.queryByRole("region", { name: "Needs your decision" })).toBeNull();
+    await screen.findByRole("heading", {
+      name: "All your devices are up to date",
+    });
+    expect(
+      screen.queryByRole("region", { name: "Needs your decision" }),
+    ).toBeNull();
   });
 
   it("shows a missing folder in place", async () => {
@@ -79,10 +106,14 @@ describe("SyncStatus", () => {
     const getSyncStatus = vi.fn(base.getSyncStatus);
     const user = userEvent.setup();
     render(
-      <ApiContext.Provider value={{ ...base, pickSyncFolder, clearSyncFolder, getSyncStatus }}>
-        <ShellProvider initialScreen="settings" captureKeys={false}>
-          <SyncStatus onBack={() => undefined} onPair={() => undefined} />
-        </ShellProvider>
+      <ApiContext.Provider
+        value={{ ...base, pickSyncFolder, clearSyncFolder, getSyncStatus }}
+      >
+        <ToastContext.Provider value={() => {}}>
+          <ShellProvider initialScreen="settings" captureKeys={false}>
+            <SyncStatus onBack={() => undefined} onPair={() => undefined} />
+          </ShellProvider>
+        </ToastContext.Provider>
       </ApiContext.Provider>,
     );
     expect(await screen.findByText("~/Dropbox/Moth")).toBeInTheDocument();
@@ -90,7 +121,9 @@ describe("SyncStatus", () => {
     expect(pickSyncFolder).toHaveBeenCalled();
     await user.click(screen.getByRole("button", { name: "Stop" }));
     expect(clearSyncFolder).toHaveBeenCalled();
-    await waitFor(() => expect(getSyncStatus.mock.calls.length).toBeGreaterThan(2));
+    await waitFor(() =>
+      expect(getSyncStatus.mock.calls.length).toBeGreaterThan(2),
+    );
   });
 
   it("turns the same-network way off", async () => {
@@ -120,9 +153,11 @@ describe("SyncStatus", () => {
     try {
       render(
         <ApiContext.Provider value={api}>
-          <ShellProvider initialScreen="settings" captureKeys={false}>
-            <SyncStatus onBack={() => undefined} onPair={() => undefined} />
-          </ShellProvider>
+          <ToastContext.Provider value={() => {}}>
+            <ShellProvider initialScreen="settings" captureKeys={false}>
+              <SyncStatus onBack={() => undefined} onPair={() => undefined} />
+            </ShellProvider>
+          </ToastContext.Provider>
         </ApiContext.Provider>,
       );
       const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
@@ -158,15 +193,19 @@ describe("SyncStatus", () => {
     try {
       render(
         <ApiContext.Provider value={api}>
-          <ShellProvider initialScreen="settings" captureKeys={false}>
-            <SyncStatus onBack={() => undefined} onPair={() => undefined} />
-          </ShellProvider>
+          <ToastContext.Provider value={() => {}}>
+            <ShellProvider initialScreen="settings" captureKeys={false}>
+              <SyncStatus onBack={() => undefined} onPair={() => undefined} />
+            </ShellProvider>
+          </ToastContext.Provider>
         </ApiContext.Provider>,
       );
       expect(await screen.findByRole("alert")).toHaveTextContent("offline");
       await vi.advanceTimersByTimeAsync(10_000);
       expect(
-        await screen.findByRole("heading", { name: "All your devices are up to date" }),
+        await screen.findByRole("heading", {
+          name: "All your devices are up to date",
+        }),
       ).toBeInTheDocument();
       expect(screen.queryByText("offline")).toBeNull();
     } finally {
@@ -179,9 +218,11 @@ describe("SyncStatus races", () => {
   const renderWith = (api: ReturnType<typeof fixtureApi>) => {
     render(
       <ApiContext.Provider value={api}>
-        <ShellProvider initialScreen="settings" captureKeys={false}>
-          <SyncStatus onBack={() => undefined} onPair={() => undefined} />
-        </ShellProvider>
+        <ToastContext.Provider value={() => {}}>
+          <ShellProvider initialScreen="settings" captureKeys={false}>
+            <SyncStatus onBack={() => undefined} onPair={() => undefined} />
+          </ShellProvider>
+        </ToastContext.Provider>
       </ApiContext.Provider>,
     );
     return userEvent.setup();
@@ -204,7 +245,13 @@ describe("SyncStatus races", () => {
     await user.click(button);
     expect(syncDevicesNow).toHaveBeenCalledTimes(1);
     await act(async () =>
-      finish({ exported: 0, imported: 0, rejected: 0, problems: [], failures: [] }),
+      finish({
+        exported: 0,
+        imported: 0,
+        rejected: 0,
+        problems: [],
+        failures: [],
+      }),
     );
     await user.click(button);
     expect(syncDevicesNow).toHaveBeenCalledTimes(2);
@@ -231,7 +278,9 @@ describe("SyncStatus races", () => {
         pickSyncFolder,
         syncNetworkToggle,
       } as typeof base);
-      await screen.findByRole("heading", { name: "All your devices are up to date" });
+      await screen.findByRole("heading", {
+        name: "All your devices are up to date",
+      });
       await act(async () => void vi.advanceTimersByTime(10_000));
       expect(calls).toBe(2);
       await user.click(screen.getByRole("switch"));
@@ -264,15 +313,19 @@ describe("SyncStatus races", () => {
     try {
       render(
         <ApiContext.Provider value={{ ...base, getSyncStatus }}>
-          <ShellProvider initialScreen="settings" captureKeys={false}>
-            <SyncStatus onBack={() => undefined} onPair={() => undefined} />
-          </ShellProvider>
+          <ToastContext.Provider value={() => {}}>
+            <ShellProvider initialScreen="settings" captureKeys={false}>
+              <SyncStatus onBack={() => undefined} onPair={() => undefined} />
+            </ShellProvider>
+          </ToastContext.Provider>
         </ApiContext.Provider>,
       );
       await act(async () => {
         await vi.advanceTimersByTimeAsync(10_000);
       });
-      await screen.findByRole("heading", { name: "All your devices are up to date" });
+      await screen.findByRole("heading", {
+        name: "All your devices are up to date",
+      });
       await act(async () => rejectSlow(new Error("late failure")));
       expect(screen.queryByRole("alert")).toBeNull();
     } finally {

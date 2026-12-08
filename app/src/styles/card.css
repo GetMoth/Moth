@@ -297,6 +297,13 @@ button.btn.cd-clear { min-height: 36px; height: 36px; font-size: 14px; }
 .dg-ql-name { font: 600 14px var(--font-body); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 [dir="rtl"] .dg-ql-name { text-align: right; }
 .dg-ql-sub { font: 400 12px var(--font-mono); color: var(--c-text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dg-game-box { position: relative; }
+.dg-game .dg-game-box .input { width: 100%; padding-inline-start: 44px; }
+.dg-game-box > .dg-game-icon, .dg-game-box > .dg-game-cover { position: absolute; inset-inline-start: 12px; top: 50%; translate: 0 -50%; pointer-events: none; }
+.dg-game-icon { color: var(--c-text-3); }
+.dg-game-cover { width: 20px; border-radius: 3px; }
+.dg-game-list { max-height: 300px; margin-top: 6px; border-radius: 14px; background: color-mix(in srgb, var(--c-text) 3.5%, transparent); box-shadow: inset 0 0 0 1px var(--p-mist-3); }
+.dg-game-list .m-pal-lead { width: 24px; border-radius: 4px; }
 .dg-ql-recent { display: flex; gap: 8px; overflow-x: auto; padding: 2px; scrollbar-width: none; }
 .dg-ql-game { flex: none; padding: 0; border: 0; background: none; border-radius: 8px; cursor: pointer; opacity: 0.72; }
 .dg-ql-game .dg-ql-cover { width: 52px; }

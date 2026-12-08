@@ -4,6 +4,7 @@ import { messageOf } from "../api/errors";
 import { useToast } from "../components/toast-context";
 import { useShell } from "./context";
 import { useOverlays } from "./overlayContext";
+import { forgetChange, rememberChange } from "./recentChanges";
 import { t } from "../i18n/t";
 
 export { messageOf };
@@ -16,12 +17,14 @@ export function useUndoToast() {
   return useCallback(
     (text: string, tokens: (string | null)[]) => {
       const live = tokens.filter((t): t is string => !!t).reverse();
+      const remembered = rememberChange(text, live);
       const undo = async () => {
         try {
           for (const token of live) await api.undo(token);
         } catch (e) {
           toast(messageOf(e));
         }
+        if (remembered !== null) forgetChange(remembered);
         bumpRevision();
       };
       toast(text, live.length ? { undo: () => void undo() } : undefined);

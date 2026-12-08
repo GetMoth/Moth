@@ -1,5 +1,5 @@
 import { PanelCut } from "../../components/PanelParts";
-import type { CSSProperties } from "react";
+import { useState, type CSSProperties, type KeyboardEvent } from "react";
 import type { CoverRef } from "../../bindings/CoverRef";
 import type { ProgressGroup } from "../../bindings/ProgressGroup";
 import type { ProgressStrip as Strip } from "../../bindings/ProgressStrip";
@@ -7,6 +7,8 @@ import type { SameTop as Same } from "../../bindings/SameTop";
 import type { ProgressUnit } from "../../bindings/ProgressUnit";
 import type { ProgressZoom } from "../../bindings/ProgressZoom";
 import { coverImage } from "../../components/coverImage";
+import { Deferred } from "../../shell/Deferred";
+import { DaySheet } from "./DaySheet";
 import { t } from "../../i18n/t";
 
 export type ProgressStripProps = { strip: Strip; onPick: (month: number, year?: number) => void };
@@ -75,10 +77,15 @@ function Solo({ unit, zoom }: { unit: ProgressUnit; zoom: ProgressZoom | null })
   );
 }
 
-function Column({ unit, mode, dots }: { unit: ProgressUnit; mode: Mode; dots: boolean }) {
+/** Opens a day's sheet; `tab` is the one day dot in the Tab order (today's, else the strip's last). */
+type DayPick = { open: (unit: ProgressUnit) => void; tab: string | null };
+
+function Column({ unit, mode, dots, day: pick }: { unit: ProgressUnit; mode: Mode; dots: boolean; day: DayPick }) {
   const value = unit.now || mode === "label";
+  const Tag = dots && unit.date ? "button" : "span";
+  const day = Tag === "button" ? { type: "button" as const, "aria-haspopup": "dialog" as const, tabIndex: unit.date === pick.tab ? 0 : -1, "data-day": unit.date ?? undefined, onClick: () => pick.open(unit) } : { role: "img" };
   return (
-    <span className="yp-col" role="img" aria-label={unit.aria} data-now={unit.now} data-best={unit.best} title={unit.aria} style={{ "--h": pct(unit.fraction, 2) } as CSSProperties}>
+    <Tag className="yp-col" {...day} aria-label={unit.aria} data-now={unit.now} data-best={unit.best} title={unit.aria} style={{ "--h": pct(unit.fraction, 2) } as CSSProperties}>
       {dots ? (
         <span className="yp-dotw">
           {value && <em className="yp-val">{unit.hours_label}</em>}
@@ -96,16 +103,30 @@ function Column({ unit, mode, dots }: { unit: ProgressUnit; mode: Mode; dots: bo
           <Cover cover={unit.top} className="yp-col-cover" />
         </>
       )}
-    </span>
+    </Tag>
   );
 }
 
-function Group({ group, mode, dots, onPick }: { group: ProgressGroup; mode: Mode; dots: boolean; onPick: ProgressStripProps["onPick"] }) {
+/** Left and right move between the day dots, Home and End jump to the ends; the strip is one Tab stop. */
+function moveDay(e: KeyboardEvent<HTMLDivElement>) {
+  const step = { ArrowRight: 1, ArrowLeft: -1, Home: -Infinity, End: Infinity }[e.key];
+  if (step === undefined) return;
+  const days = Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>("button[data-day]"));
+  const at = days.indexOf(document.activeElement as HTMLButtonElement);
+  if (at < 0) return;
+  e.preventDefault();
+  const rtl = getComputedStyle(e.currentTarget).direction === "rtl" && Number.isFinite(step) ? -1 : 1;
+  const next = days[Math.min(days.length - 1, Math.max(0, at + step * rtl))];
+  days.forEach((d) => (d.tabIndex = d === next ? 0 : -1));
+  next?.focus();
+}
+
+function Group({ group, mode, dots, onPick, day }: { group: ProgressGroup; mode: Mode; dots: boolean; onPick: ProgressStripProps["onPick"]; day: DayPick }) {
   const body = (
     <>
       <span className="yp-cols">
         {group.units.map((u) => (
-          <Column key={u.label} unit={u} mode={mode} dots={dots} />
+          <Column key={u.label} unit={u} mode={mode} dots={dots} day={day} />
         ))}
       </span>
       <span className="yp-group-label">{group.label}</span>
@@ -160,6 +181,9 @@ export function ProgressStrip({ strip, onPick }: ProgressStripProps) {
   const units = strip.groups.flatMap((g) => g.units);
   const mode = modeOf(units.length);
   const dots = strip.kind === "days";
+  const [day, setDay] = useState<ProgressUnit | null>(null);
+  const dated = units.filter((u) => u.date);
+  const pick: DayPick = { open: setDay, tab: (dated.find((u) => u.now) ?? dated.at(-1))?.date ?? null };
   return (
     <div className="yr-months-row yp-row">
       <div className="yp" data-mode={mode} data-count={units.length <= 5 ? "few" : "many"} data-chart={dots ? "dots" : "bars"}>
@@ -168,9 +192,9 @@ export function ProgressStrip({ strip, onPick }: ProgressStripProps) {
             <Solo unit={units[0]} zoom={strip.zoom} />
           ) : (
             <>
-              <div className="yp-chart" role="list" aria-label={chartLabel(strip.kind)}>
+              <div className="yp-chart" role="list" aria-label={chartLabel(strip.kind)} onKeyDown={dots ? moveDay : undefined}>
                 {strip.groups.map((g) => (
-                  <Group key={g.label} group={g} mode={mode} dots={dots} onPick={onPick} />
+                  <Group key={g.label} group={g} mode={mode} dots={dots} onPick={onPick} day={pick} />
                 ))}
               </div>
               {(mode === "mid" || mode === "dense") && (strip.same_top ? <SameTop same={strip.same_top} /> : <TopList strip={strip} />)}
@@ -196,6 +220,11 @@ export function ProgressStrip({ strip, onPick }: ProgressStripProps) {
           </div>
         )}
       </div>
+      {day?.date && (
+        <Deferred>
+          <DaySheet date={day.date} label={day.label} onClose={() => setDay(null)} />
+        </Deferred>
+      )}
     </div>
   );
 }

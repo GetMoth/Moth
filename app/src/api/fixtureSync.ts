@@ -7,6 +7,7 @@ import type { SyncFailureView } from "../bindings/SyncFailureView";
 import type { MothApi } from "./MothApi";
 import failures from "./fixtures/sync-failures.json";
 import { inLang } from "./fixtureLang";
+import { lastSyncProblems } from "./fixtureUxIdeas";
 
 const CODE = "0a1b2c3d-4e5f6a7b-8c9d0e1f-2a3b4c5d-6e7f8091-a2b3c4d5-e6f70819-2a3b4c5d";
 
@@ -18,6 +19,7 @@ function scene(): string | null {
 function failedSteps(): SyncFailureView[] {
   const wanted = typeof location === "undefined" ? null : new URLSearchParams(location.search).get("syncfail");
   const all = failures as SyncFailureView[];
+  if (wanted === "problems") return lastSyncProblems()?.failures ?? [];
   return wanted === null ? [] : all.filter((f) => wanted === "1" || wanted === "all" || f.step === wanted);
 }
 
@@ -111,7 +113,7 @@ function sampleRows(): DecisionRow[] {
 
 const DECISION_TEXT = { heading: "Needs your decision", intro: "Two devices recorded the same moment. Choose what to keep.", done: "Done. Both devices will get this.", empty: "Nothing needs your decision." };
 
-export function syncFixture(): Pick<MothApi, "getSyncView" | "pickSyncFolder" | "clearSyncFolder" | "setSyncNetwork" | "connectDrive" | "disconnectDrive" | "syncDevicesNow" | "showSyncCode" | "enterSyncCode" | "getSessionTwins" | "resolveSessionTwins" | "mergeIdenticalTwins" | "getSyncStatus" | "renameSyncDevice" | "forgetSyncDevice" | "syncUseDetectedFolder" | "syncNetworkToggle"> {
+export function syncFixture(): Pick<MothApi, "getSyncView" | "pickSyncFolder" | "clearSyncFolder" | "setSyncNetwork" | "connectDrive" | "disconnectDrive" | "syncDevicesNow" | "showSyncCode" | "enterSyncCode" | "getSessionTwins" | "resolveSessionTwins" | "mergeIdenticalTwins" | "getSyncStatus" | "renameSyncDevice" | "forgetSyncDevice" | "syncUseDetectedFolder" | "syncNetworkToggle" | "askSyncResend"> {
   const wanted = scene();
   const frameName = wanted?.startsWith("sync-") ? wanted.slice(5) : "ok";
   const base = frameView(frameName);
@@ -121,11 +123,13 @@ export function syncFixture(): Pick<MothApi, "getSyncView" | "pickSyncFolder" | 
   let devices = base.devices;
   let network = base.ways.network.on;
   let chosen = false;
+  let problems = lastSyncProblems();
   const viewOf = (): DecisionsView => ({ heading: text.heading, intro: text.intro, done: text.done, empty: text.empty, rows: structuredClone(rows), merge_all: null });
   const statusOf = (): SyncStatusView => ({
     ...base,
     devices: structuredClone(devices),
     decisions: rows.length,
+    last_problems: problems,
     ways: {
       ...base.ways,
       network: network === base.ways.network.on ? base.ways.network : frameView(network ? "ok" : "network-off").ways.network,
@@ -178,6 +182,7 @@ export function syncFixture(): Pick<MothApi, "getSyncView" | "pickSyncFolder" | 
     },
     syncDevicesNow: () => {
       const failed = failedSteps();
+      if (failed.length === 0) problems = null;
       return Promise.resolve<DeviceSyncOutcome>({ exported: 0, imported: 0, rejected: 0, problems: failed.map((f) => `${f.via_label}: ${f.text}`), failures: failed });
     },
     getSessionTwins: () => Promise.resolve(viewOf()),
@@ -190,6 +195,10 @@ export function syncFixture(): Pick<MothApi, "getSyncView" | "pickSyncFolder" | 
       const before = rows.length;
       rows = rows.filter((r) => !(r.suggest_merge && r.can_merge));
       return Promise.resolve(before === rows.length ? "Nothing was merged." : `Merged ${before - rows.length} pairs into single sessions.`);
+    },
+    askSyncResend: (device) => {
+      const name = devices.find((d) => d.id === device)?.name ?? device;
+      return Promise.resolve(`Asked ${name} to send again. Moth syncs when it answers.`);
     },
     showSyncCode: () => Promise.resolve(CODE),
     enterSyncCode: (code) => (code.trim().length < 8 ? Promise.reject(new Error("That code is not valid.")) : Promise.resolve()),

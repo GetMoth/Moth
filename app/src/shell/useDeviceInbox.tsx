@@ -8,6 +8,7 @@ import { NeedsDecision } from "./decisionParts";
 import { openWhenLoaded } from "./lazyLoad";
 import { wantSection } from "../screens/settings/target";
 import { useInboxItems, useShell, type InboxItem } from "./context";
+import { useSyncFix } from "./useSyncFix";
 import { t } from "../i18n/t";
 
 const POLL_MS = 60_000;
@@ -24,6 +25,7 @@ export function useDeviceInbox() {
   const [clocks, setClocks] = useState<DeviceEntry[]>([]);
   const [fixOpen, setFixOpen] = useState<string | null>(null);
   const [sheet, setSheet] = useState(false);
+  const fix = useSyncFix();
 
   useEffect(() => {
     let live = true;
@@ -59,11 +61,31 @@ export function useDeviceInbox() {
       const shown = fixOpen === d.id;
       out.push({ id: `clock:${d.id}`, kind: t("Device clock"), icon: "clock", title: d.name, sub: shown ? hint.fix : hint.text, actions: shown ? [] : [{ id: "fix", label: hint.fix_label, icon: "wrench", run: () => setFixOpen(d.id) }] });
     }
+    const problems = status?.last_problems;
+    if (problems && problems.failures.length > 0) {
+      out.push({
+        id: "sync-problems",
+        kind: t("Sync"),
+        icon: "warning-circle",
+        title: problems.title,
+        sub: t("{} · stays here until a sync goes through", problems.when),
+        rows: problems.failures.map((f, i) => ({
+          id: `${f.step}:${f.reason}:${f.device ?? i}`,
+          chip: f.chip.label,
+          label: (f.device && status.devices.find((d) => d.id === f.device)?.name) || f.via_label,
+          text: f.text,
+          action: f.fix && { id: f.fix.action, label: f.fix.label, icon: fix.icon(f), run: () => fix.run(f) },
+        })),
+        actions: [
+          { id: "open", label: t("Open Sync"), icon: "arrow-right", run: openSync },
+        ],
+      });
+    }
     const notice = status?.ways.folder?.notice;
     if (notice) out.push({ id: "sync-folder", kind: t("Sync"), icon: "warning-circle", title: notice.title, sub: notice.text, actions: [{ id: "open", label: t("Open Sync"), icon: "arrow-right", run: openSync }] });
     if (status?.status === "paused") out.push({ id: "sync-paused", kind: t("Sync"), icon: "warning-circle", title: status.title, sub: status.sub, actions: [{ id: "open", label: t("Open Sync"), icon: "arrow-right", run: openSync }] });
     return out;
-  }, [twins, clocks, status, fixOpen, go, openGame]);
+  }, [twins, clocks, status, fixOpen, go, openGame, fix]);
 
   useInboxItems("devices", items);
   return sheet && twins ? <DecisionSheet label={twins.heading} onClose={() => setSheet(false)} /> : null;

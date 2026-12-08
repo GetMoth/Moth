@@ -2,6 +2,7 @@ import { act, render } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { ApiContext, type MothApi } from "../api";
 import { fixtureApi } from "../api/fixture";
+import { ToastContext } from "../components/toast-context";
 import type { DecisionsView } from "../bindings/DecisionsView";
 import { wantSection, peekSection, takeSection } from "../screens/settings/target";
 import { inboxSig, ShellContext, type InboxItem, type ShellApi } from "./context";
@@ -21,9 +22,11 @@ async function mount(over: Partial<MothApi>) {
   await act(async () => {
     render(
       <ApiContext.Provider value={{ ...base, ...over }}>
-        <ShellContext.Provider value={shell}>
-          <Probe />
-        </ShellContext.Provider>
+        <ToastContext.Provider value={() => {}}>
+          <ShellContext.Provider value={shell}>
+            <Probe />
+          </ShellContext.Provider>
+        </ToastContext.Provider>
       </ApiContext.Provider>,
     );
   });
@@ -69,5 +72,23 @@ describe("useDeviceInbox", () => {
     expect(go).toHaveBeenCalledWith("settings");
     wantSection(null);
     takeSection();
+  });
+
+  it("keeps the last sync's problems as one item, each with its own next step", async () => {
+    const base = fixtureApi();
+    const status = await base.getSyncStatus();
+    const pickSyncFolder = vi.fn(() => base.getSyncView());
+    const problems = {
+      title: "Last sync had 1 problem",
+      when: "Today, 21:04",
+      failures: [{ step: "reach", reason: "folder_missing", via: "folder", via_label: "Folder", device: null, detail: null, chip: { label: "Couldn't reach", tone: "late" }, text: "The sync folder isn't reachable.", fix: { action: "pick_folder", label: "Choose the folder again" } }],
+    } as const;
+    const { reg } = await mount({ getSyncStatus: () => Promise.resolve({ ...status, last_problems: structuredClone(problems) as never }), pickSyncFolder });
+    const item = reg.snapshot().find((i) => i.id === "sync-problems")!;
+    expect(item.sub).toBe("Today, 21:04 · stays here until a sync goes through");
+    expect(item.title).toBe("Last sync had 1 problem");
+    expect(item.rows?.map((r) => [r.chip, r.label, r.action?.label])).toEqual([["Couldn't reach", "Folder", "Choose the folder again"]]);
+    await act(async () => item.rows![0]!.action!.run());
+    expect(pickSyncFolder).toHaveBeenCalledTimes(1);
   });
 });

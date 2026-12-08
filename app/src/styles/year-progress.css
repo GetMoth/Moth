@@ -114,3 +114,6 @@
 }
 @media (prefers-reduced-motion: reduce) { .yp-col, .yp-card { animation: none; } .yp-bar i, .yp-track i { transition: none; } }
 [data-motion="reduce"] .yp-col, [data-motion="reduce"] .yp-card { animation: none; }
+button.yp-col { margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; border-radius: 8px; }
+button.yp-col:hover .yp-dot { box-shadow: 0 0 0 2px var(--c-control-ring); }
+button.yp-col:focus-visible { outline: 2px solid var(--c-amber-light); outline-offset: 2px; }

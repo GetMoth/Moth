@@ -4,6 +4,7 @@ import { Icon } from "../components/Icon";
 import { NotifyBadge } from "./fxSlots";
 import { useShell, type InboxItem } from "./context";
 import { useDisplay } from "./display";
+import { RecentChanges } from "./RecentChanges";
 import { bellLabel, countText, inboxFailed, needCount, useInboxList } from "./inboxText";
 import { t } from "../i18n/t";
 
@@ -59,6 +60,26 @@ export function InboxPanel({ items }: { items: ReadonlyArray<InboxItem> }) {
             <span className="m-inbox-title">{x.title}</span>
             {x.sub && <span className="m-inbox-sub">{x.sub}</span>}
           </div>
+          {x.rows && x.rows.length > 0 && (
+            <ul className="m-inbox-rows">
+              {x.rows.map((r) => (
+                <li key={r.id} className="m-inbox-row">
+                  <span className="ss-chip" data-tone="bad">
+                    {r.chip}
+                  </span>
+                  <span className="m-inbox-text">
+                    <span className="m-inbox-title">{r.label}</span>
+                    <span className="m-inbox-sub">{r.text}</span>
+                  </span>
+                  {r.action && (
+                    <Button size="sm" variant="secondary" icon={r.action.icon} onClick={r.action.run}>
+                      {r.action.label}
+                    </Button>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
           {x.actions.length > 0 && (
             <div className="m-inbox-actions" data-labelled="true">
               {x.actions.map((a) => (
@@ -76,6 +97,7 @@ export function InboxPanel({ items }: { items: ReadonlyArray<InboxItem> }) {
           {t("Nothing to decide.")}
         </div>
       )}
+      <RecentChanges />
     </div>
   );
 }

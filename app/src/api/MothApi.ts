@@ -150,6 +150,7 @@ import type { UpcomingRelease } from "../bindings/UpcomingRelease";
 import type { YearChange } from "../bindings/YearChange";
 import type { YearQuery } from "../bindings/YearQuery";
 import type { YearSessionEdit } from "../bindings/YearSessionEdit";
+import type { DayLog } from "../bindings/DayLog";
 import type { NightsView } from "../bindings/NightsView";
 import type { YearView } from "../bindings/YearView";
 
@@ -281,6 +282,8 @@ export interface MothApi {
   liveSwap(appid: string): Promise<LiveStatus>;
   /** Undoes a change by the token its response carried. Refetch the view afterwards. */
   undo(token: string): Promise<void>;
+  /** Names the undo tokens Notifications › Recent changes shows, so Moth keeps them valid while they show. */
+  keepUndoTokens(tokens: ReadonlyArray<string>): Promise<void>;
 
   getTonightView(): Promise<TonightView>;
   /** The month-by-month list behind the Release radar's "See all upcoming". */
@@ -441,6 +444,10 @@ export interface MothApi {
   getYearView(query?: Partial<YearQuery>): Promise<YearView>;
   /** Tonight's Last 7 nights: one week's log plus this week's palette, without the rest of Year. */
   getNightsView(week?: number): Promise<NightsView>;
+  /** Asks another device to write its sync file again (after this device read a damaged one); answers the sentence to show. */
+  askSyncResend(device: string): Promise<string>;
+  /** One day's sessions (`YYYY-MM-DD`), for the day sheet a Stats dot opens. */
+  getDaySessions(date: string): Promise<DayLog>;
   /** Edits one session by id and answers with the view for the same query. */
   editYearSession(edit: YearSessionEdit, query?: Partial<YearQuery>): Promise<YearChange>;
 

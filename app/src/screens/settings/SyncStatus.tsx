@@ -9,6 +9,7 @@ import { promptsFor } from "../../pad/prompts";
 import { usePadAction } from "../../pad/usePadAction";
 import { usePrompts } from "../../pad/usePrompts";
 import { useDisplay } from "../../shell/display";
+import { useSyncFix } from "../../shell/useSyncFix";
 import { CLIPBOARD_CLEAR_MS, clearIfHolding } from "./clipboardClear";
 import { Section } from "./Section";
 import { DriveRow, KeyRows, PeerRows, SetupNote } from "./SyncRows";
@@ -23,6 +24,7 @@ export function SyncStatus({ onBack, onPair }: { onBack: () => void; onPair: () 
   const [note, setNote] = useState<string | null>(null);
   const [failures, setFailures] = useState<SyncFailureView[]>([]);
   const setup = useSyncSetup();
+  const fix = useSyncFix(onPair);
 
   const issued = useRef(0);
   const applied = useRef(0);
@@ -108,7 +110,8 @@ export function SyncStatus({ onBack, onPair }: { onBack: () => void; onPair: () 
     );
   }
   const folder = view.ways.folder;
-  const troubled = failures.length > 0 && view.status === "ok";
+  const shownFailures = failures.length > 0 ? failures : (view.last_problems?.failures ?? []);
+  const troubled = shownFailures.length > 0 && view.status === "ok";
   return (
     <section className="st-page ss" aria-labelledby="ss-title" ref={root}>
       <Button variant="ghost" icon="caret-left" className="st-phone-back ss-back" onClick={onBack}>
@@ -135,9 +138,9 @@ export function SyncStatus({ onBack, onPair }: { onBack: () => void; onPair: () 
       </header>
       {error && <p role="alert" className="st-row-sub">{error}</p>}
       {note && <p role="status" className="st-row-sub">{note}</p>}
-      {failures.length > 0 && (
+      {shownFailures.length > 0 && (
         <ul className="ss-failures" aria-label={t("Sync problems")}>
-          {failures.map((f, i) => {
+          {shownFailures.map((f, i) => {
             const name = view.devices.find((d) => d.id === f.device)?.name ?? f.detail;
             return (
               <li key={i} className="ss-failure">
@@ -148,6 +151,13 @@ export function SyncStatus({ onBack, onPair }: { onBack: () => void; onPair: () 
                   <span className="st-row-label">{name ? `${f.via_label} · ${name}` : f.via_label}</span>
                   <span className="st-row-sub">{f.text}</span>
                 </span>
+                {f.fix ? (
+                  <Button size="sm" variant="secondary" icon={fix.icon(f)} onClick={() => fix.run(f)}>
+                    {f.fix.label}
+                  </Button>
+                ) : (
+                  <span />
+                )}
               </li>
             );
           })}

@@ -36,16 +36,32 @@ describe("edit session", () => {
 });
 
 describe("move session", () => {
-  it("shows the session's own game when it is not in the list, and picking another enables Save", async () => {
+  it("shows the session's own game, finds another by typing, and picking it enables Save", async () => {
     const change = open("move");
-    const select = (await screen.findByLabelText("Game")) as HTMLSelectElement;
-    await waitFor(() => expect(select.options.length).toBeGreaterThan(1));
-    expect(select.value).toBe("not-in-list");
+    const box = (await screen.findByRole("combobox", { name: "Game" })) as HTMLInputElement;
+    expect(box.value || box.placeholder).toBe("Gone Game");
     expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
-    fireEvent.change(select, { target: { value: select.options[1]!.value } });
+    fireEvent.focus(box);
+    fireEvent.change(box, { target: { value: "celeste" } });
+    const option = await screen.findByRole("option", { name: /Celeste/ });
+    fireEvent.click(option);
     const save = screen.getByRole("button", { name: "Save" });
-    expect(save).toBeEnabled();
+    await waitFor(() => expect(save).toBeEnabled());
     fireEvent.click(save);
-    expect(change).toHaveBeenCalledWith({ action: "move", id: "s1", appid: select.options[1]!.value });
+    expect(change).toHaveBeenCalledWith({ action: "move", id: "s1", appid: "504230" });
+  });
+
+  it("keeps the plain list on a TV, where the pad moves through it", async () => {
+    const change = vi.fn(() => Promise.resolve(true));
+    mountPad(
+      <ApiContext.Provider value={fixtureApi()}>
+        <ToastProvider>
+          <SessionDialog pending={{ kind: "move", item: ITEM }} change={change} onClose={() => {}} />
+        </ToastProvider>
+      </ApiContext.Provider>,
+      { tv: true },
+    );
+    expect(await screen.findByLabelText("Game")).toBeInTheDocument();
+    expect(screen.queryByRole("combobox", { name: "Game" })).toBeNull();
   });
 });

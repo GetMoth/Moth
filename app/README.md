@@ -729,3 +729,29 @@ should not (`CommandPalette`, `useWindowed`, `useProgressive`, `api/unavailable`
 - **Arrows and the D-pad.** While the dialog is the top dialog and its body overflows and is not at that end, ArrowUp/ArrowDown (a capture listener on `window`, `preventDefault`) and the pad's up/down (`usePadAction` with `overLayers` and `first`, returning true) scroll the body by 60% of its height, smoothly unless reduced motion is asked for. Focus stays on Close. At either end, or when the body fits, the key or button falls through to the normal focus movement, so A, B and focus behave as in any other dialog. The right stick still scrolls the body through `padActions.scrollBy`.
 - **Dialog height under zoom.** `html { zoom: var(--ui-zoom) }` scales `vh` lengths too, so `.dialog` caps at `100vh / var(--ui-zoom, 1) - 32px` (the phone sheet at `92dvh` and `100dvh - 24px`, each divided the same way). On TV every dialog also clears the controller bar: `tv-floor.css` caps `.dialog-backdrop > .dialog` at `100vh / var(--ui-zoom, 1) - 2 * (var(--tv-bar-h) + var(--tv-vsafe))`.
 - **Preview.** In `npm run dev` without Tauri, `?whatsnew=1` makes the settings fixture's `getWhatsNew` return a sectioned 0.1.1-like sample (dev sample text, not shipped notes) and `?whatsnew=flat` the same changes without sections. Release notes themselves live in `release-notes/<version>.json` (format in `src-tauri/README.md`, "Updates").
+
+## UX ideas (approved 2026-12-09)
+
+- **Sync problems in Notifications.** `useDeviceInbox` turns `SyncStatusView.last_problems` into one item that
+  stays until a sync goes through; each problem is a row (`InboxItem.rows`) with its own next step.
+  `shell/useSyncFix.ts` runs a step the same way from the bell and from Settings › Sync status (pick the folder,
+  ask the device to send again, sync again, sign in to Drive, or open pairing through `wantSection("pair")`).
+  Sync status shows the failures of this session's Sync now, else the kept ones. The kept record is Rust's
+  (`src-tauri/README.md`, "The last sync's problems stay"); it overlaps audit S3, fixed separately.
+- **Recent changes.** Every toast with Undo also lands in `shell/recentChanges.ts` (the newest five, in memory),
+  shown under Notifications with how long ago and Undo. Undo there takes back that change only; the toast's own
+  Undo removes the row. `useKeepShownTokens` (mounted in the shell) tells Rust which tokens the list shows, so a
+  full undo store never drops them. The rows don't count toward the bell. A "Ctrl+Z undoes the newest" hint
+  belongs in the header once keyboard Undo (audit C1) is in this branch.
+- **Game search box.** `dialogs/GamePicker.tsx` is a combobox over the palette's search (`useGameTiles` plus
+  `matchesQuery`, one typo allowed). Log missed play keeps its Recent strip above it; Stats › Sessions › Move uses
+  it too. TV keeps the native list, which the pad moves through.
+- **Day sheet.** On a days strip each dot is a button (`data-day`); the strip is one Tab stop (today, else the
+  last day), arrows and Home/End move, Enter or a tap opens `screens/year/DaySheet.tsx`, which reads
+  `getDaySessions` and edits through the same `Timeline` as Stats › Sessions. It reads the day again after any
+  change (the shell revision).
+- **Time-left source chip.** `components/TimeSource.tsx` shows `TimeBasis.label` from moth-core
+  (`time_basis.rs`): always the hours, the length that counts and the source ("45h main + extras ·
+  HowLongToBeat"). Queue rows and cards and Library tiles and list rows show it; the game card does not (it is
+  being redesigned). In the Library list it sits under the meta line and wraps inside the 176px column, so it
+  never runs past the row's edge; phone tiles hide it with the meta line.

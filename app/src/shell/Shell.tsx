@@ -30,6 +30,7 @@ import { useDataCopyInbox } from "./useDataCopyInbox";
 import { useHltbInbox } from "./useHltbInbox";
 import { useWatcherInbox } from "./useWatcherInbox";
 import { useDeviceInbox } from "./useDeviceInbox";
+import { useKeepShownTokens } from "./recentChanges";
 import { useReleaseMovedInbox } from "./useReleaseMovedInbox";
 import { useUpdateInbox } from "./useUpdateInbox";
 import { useConnectorInbox } from "./useConnectorInbox";
@@ -128,6 +129,7 @@ export function Shell({ children, showSplash = true, layoutWidth }: ShellProps) 
   const syncStrip = useUpdateInbox();
   useConnectorInbox();
   useTrackingToast();
+  useKeepShownTokens();
   useLongSessionInbox();
   useRewindNudges();
   useProblemCapture();

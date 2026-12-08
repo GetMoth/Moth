@@ -183,6 +183,7 @@ button.m-cover { cursor: pointer; }
 
 /* Phase 15a: Remote Play. */
 /* Phase 15: the tag every unofficial route carries; meant to be noticed. */
+.m-source { display: inline-block; max-width: 100%; box-sizing: border-box; padding: 0 6px; border-radius: 6px; box-shadow: inset 0 0 0 1px var(--c-control-ring); font: 500 11px / 18px var(--font-body); color: var(--c-text-3); white-space: normal; overflow-wrap: anywhere; vertical-align: middle; align-self: flex-start; }
 .m-unofficial { display: inline-block; padding: 1px 8px; border-radius: 999px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-amber) 55%, transparent); color: var(--c-amber-light); font: 600 11px / 1.6 var(--font-body); white-space: nowrap; }
 .m-cover-art[data-base="tile"] { background: var(--color-neutral-900, var(--c-surface)); container-type: inline-size; }
 .m-cover-art[data-base="flat"] { container-type: inline-size; }

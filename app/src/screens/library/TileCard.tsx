@@ -1,3 +1,4 @@
+import { TimeSource } from "../../components/TimeSource";
 import { rimOf } from "./rim";
 import { memo } from "react";
 import type { LibraryTile } from "../../bindings/LibraryTile";
@@ -71,6 +72,7 @@ export const TileCard = memo(function TileCard({ tile, selected, anySelected, on
           <span className="lb-name">{tile.name}</span>
         </span>
         <span className="lb-meta">{tile.meta}</span>
+        {tile.basis && <TimeSource basis={tile.basis} />}
       </div>
     </div>
   );

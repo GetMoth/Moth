@@ -1,3 +1,5 @@
+import type { TimeBasis } from "../../bindings/TimeBasis";
+import { TimeSource } from "../../components/TimeSource";
 import { useId, useRef, useState } from "react";
 import type { BarView } from "../../bindings/BarView";
 import type { DeadlineFlag } from "../../bindings/DeadlineFlag";
@@ -41,7 +43,7 @@ function slotLine(item: UpNextItem, slot: Slot | undefined, todayAt: number): st
   return slot.bar.start_at <= todayAt + 0.002 ? t("Ready to play") : t("Starts {}", slot.bar.start_label);
 }
 
-function Track({ slot, plan, near, meta }: { slot: Slot | undefined; plan: PlanView; near: boolean; meta: string }) {
+function Track({ slot, plan, near, meta, basis }: { slot: Slot | undefined; plan: PlanView; near: boolean; meta: string; basis?: TimeBasis | null }) {
   const bar = slot?.bar;
   const from = bar ? Math.max(0, bar.start_at) : 0;
   const width = bar ? Math.max(0.006, Math.min(bar.end_at, 1) - from) : 0;
@@ -60,6 +62,7 @@ function Track({ slot, plan, near, meta }: { slot: Slot | undefined; plan: PlanV
       {bar && !inside && (
         <span className="tn-q-out" data-live={bar.live} data-near={near} style={end < 0.8 ? { insetInlineStart: `calc(${pct(end)} + 2px)` } : { insetInlineEnd: `calc(${pct(1 - from)} + 6px)` }}>
           {meta}
+          {basis && <TimeSource basis={basis} />}
         </span>
       )}
       {slot?.flags.map((f) => (
@@ -106,7 +109,7 @@ function Row({ item, index, last, slot, plan, near, hover, edit, carried, drag, 
           </span>
         </span>
       </span>
-      <Track slot={slot} plan={plan} near={near} meta={item.meta} />
+      <Track slot={slot} plan={plan} near={near} meta={item.meta} basis={item.basis} />
       <span className="tn-q-done" data-late={bar?.late || undefined}>
         {bar ? bar.end_label : item.meta}
       </span>

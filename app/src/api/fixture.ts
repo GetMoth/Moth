@@ -289,6 +289,7 @@ export function fixtureApi(): MothApi {
     saveShareImage: () => Promise.resolve({ saved: true, path: "/fixture/moth-share.png" }),
     shareShareImage: () => Promise.resolve("shared"),
     copyShareImage: () => Promise.resolve(),
+    keepUndoTokens: () => Promise.resolve(),
     undo: (token) => {
       if (library.owns(token)) return library.undo(token);
       if (placement.owns(token)) return placement.undo(token);

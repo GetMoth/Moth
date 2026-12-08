@@ -1,3 +1,4 @@
+import { TimeSource } from "../../components/TimeSource";
 import { rimOf } from "./rim";
 import { memo } from "react";
 import type { LibraryTile } from "../../bindings/LibraryTile";
@@ -31,7 +32,10 @@ export const ListRow = memo(function ListRow({ tile, selected, onOpen, onToggle 
         {tile.installed_label && <InstalledBadge label={tile.installed_label} />}
         <QuickStatus tile={tile}>{tile.status_label}</QuickStatus>
       </span>
-      <span className="lb-row-meta">{tile.meta}</span>
+      <span className="lb-row-meta">
+        <span>{tile.meta}</span>
+        {tile.basis && <TimeSource basis={tile.basis} />}
+      </span>
     </div>
   );
 });
