@@ -1,34 +1,32 @@
 # Changelog
 
-## 0.1.1 (2026-12-05)
+## 0.1.1 (2026-12-08)
 
-Easier Steam setup, clearer game lengths, a first-run progress bar and plainer wording.
+A new setup on computer and phone, prices without a key, and more of Moth in your language.
 
-### Steam
+### First run
 
-- The Steam key steps now explain Steam Guard.
+- Setup has a new step for your name, picture and language.
+- Phone setup is four short steps: sync with another device, phone games, stores and your profile.
+- On a computer, Moth finds your Steam library from Steam's own files and marks family-shared games Shared.
+- GOG and Epic games found by GOG Galaxy or Heroic on this computer show up before you sign in.
 
-### Game lengths
+### Prices and game lengths
 
-- A game without a length says why, with two ways to fix it.
-- HowLongToBeat and IGDB are explained in one place.
+- Deals and wishlist prices work without a key, from CheapShark. Converted prices say "about".
+- A game without a length says why, with two ways to fix it. HowLongToBeat and IGDB are explained in one place.
 
-### Layout and themes
+### Languages and wording
+
+- More of Moth speaks your language, including errors and notifications, with proper dates and plurals.
+- Plainer wording: Test this device in Settings › Help & about, and errors that say what to do.
+
+### Layout and fixes
 
 - Desktop panels can be resized again. Phone, TV and Steam Deck stay fixed.
-- Fixed overlapping rows in Settings in every theme.
-- The theme list no longer shows a scroll bar.
-- A synced profile picture now arrives sharp on your other devices.
-
-### Loading
-
-- The library shows a progress bar while games and covers load on first run.
-- Pages load with the Moth mark instead of a grey bar.
-- What's new groups the changes under headings.
-
-### Wording
-
-- Clearer wording across Moth: Test this device in Settings › Help, and error messages that say what happened and what to do.
+- Fixed overlapping rows in Settings, and the theme list no longer shows a scroll bar.
+- A synced profile picture now arrives sharp, and undoing setup keeps choices made on your other devices.
+- Pages load with the Moth mark, and What's new groups the changes under headings.
 
 ## 0.1.0 (2026-10-22)
 

@@ -1,55 +1,52 @@
 {
   "version": "0.1.1",
-  "date": "2026-12-05",
-  "summary": "Easier Steam setup, clearer game lengths, a first-run progress bar and plainer wording.",
+  "date": "2026-12-08",
+  "summary": "A new setup on computer and phone, prices without a key, and more of Moth in your language.",
   "changes": [
-    "The Steam key steps now explain Steam Guard.",
-    "A game without a length says why, with two ways to fix it.",
-    "HowLongToBeat and IGDB are explained in one place.",
+    "Setup has a new step for your name, picture and language.",
+    "Phone setup is four short steps: sync with another device, phone games, stores and your profile.",
+    "On a computer, Moth finds your Steam library from Steam's own files and marks family-shared games Shared.",
+    "GOG and Epic games found by GOG Galaxy or Heroic on this computer show up before you sign in.",
+    "Deals and wishlist prices work without a key, from CheapShark. Converted prices say \"about\".",
+    "A game without a length says why, with two ways to fix it. HowLongToBeat and IGDB are explained in one place.",
+    "More of Moth speaks your language, including errors and notifications, with proper dates and plurals.",
+    "Plainer wording: Test this device in Settings › Help & about, and errors that say what to do.",
     "Desktop panels can be resized again. Phone, TV and Steam Deck stay fixed.",
-    "Fixed overlapping rows in Settings in every theme.",
-    "The theme list no longer shows a scroll bar.",
-    "The library shows a progress bar while games and covers load on first run.",
-    "Pages load with the Moth mark instead of a grey bar.",
-    "What's new groups the changes under headings.",
-    "Clearer wording across Moth: Test this device in Settings › Help, and error messages that say what happened and what to do.",
-    "A synced profile picture now arrives sharp on your other devices."
+    "Fixed overlapping rows in Settings, and the theme list no longer shows a scroll bar.",
+    "A synced profile picture now arrives sharp, and undoing setup keeps choices made on your other devices.",
+    "Pages load with the Moth mark, and What's new groups the changes under headings."
   ],
   "sections": [
     {
-      "title": "Steam",
+      "title": "First run",
       "changes": [
-        "The Steam key steps now explain Steam Guard."
+        "Setup has a new step for your name, picture and language.",
+        "Phone setup is four short steps: sync with another device, phone games, stores and your profile.",
+        "On a computer, Moth finds your Steam library from Steam's own files and marks family-shared games Shared.",
+        "GOG and Epic games found by GOG Galaxy or Heroic on this computer show up before you sign in."
       ]
     },
     {
-      "title": "Game lengths",
+      "title": "Prices and game lengths",
       "changes": [
-        "A game without a length says why, with two ways to fix it.",
-        "HowLongToBeat and IGDB are explained in one place."
+        "Deals and wishlist prices work without a key, from CheapShark. Converted prices say \"about\".",
+        "A game without a length says why, with two ways to fix it. HowLongToBeat and IGDB are explained in one place."
       ]
     },
     {
-      "title": "Layout and themes",
+      "title": "Languages and wording",
+      "changes": [
+        "More of Moth speaks your language, including errors and notifications, with proper dates and plurals.",
+        "Plainer wording: Test this device in Settings › Help & about, and errors that say what to do."
+      ]
+    },
+    {
+      "title": "Layout and fixes",
       "changes": [
         "Desktop panels can be resized again. Phone, TV and Steam Deck stay fixed.",
-        "Fixed overlapping rows in Settings in every theme.",
-        "The theme list no longer shows a scroll bar.",
-        "A synced profile picture now arrives sharp on your other devices."
-      ]
-    },
-    {
-      "title": "Loading",
-      "changes": [
-        "The library shows a progress bar while games and covers load on first run.",
-        "Pages load with the Moth mark instead of a grey bar.",
-        "What's new groups the changes under headings."
-      ]
-    },
-    {
-      "title": "Wording",
-      "changes": [
-        "Clearer wording across Moth: Test this device in Settings › Help, and error messages that say what happened and what to do."
+        "Fixed overlapping rows in Settings, and the theme list no longer shows a scroll bar.",
+        "A synced profile picture now arrives sharp, and undoing setup keeps choices made on your other devices.",
+        "Pages load with the Moth mark, and What's new groups the changes under headings."
       ]
     }
   ]
