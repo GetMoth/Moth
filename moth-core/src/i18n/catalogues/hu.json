@@ -3649,5 +3649,21 @@
   "Your library is on its way. Go on with setup while it syncs.": "A könyvtárad úton van. Folytasd a beállítást, amíg szinkronizál.",
   "Your profile": "A profilod",
   "Your stores": "Az áruházaid",
-  "{} reads these, so there is nothing to sign in to here.": "Ezeket ez olvassa: {}, így itt semmibe nem kell bejelentkezni."
+  "{} reads these, so there is nothing to sign in to here.": "Ezeket ez olvassa: {}, így itt semmibe nem kell bejelentkezni.",
+  "Ask it to send again": "Kérd meg, hogy küldje újra",
+  "Ask {} to send again": "Kérd meg ezt: {}, hogy küldje újra",
+  "Asked {} to send again. Moth syncs when it answers.": "Megkérted ezt: {}, hogy küldje újra. A Moth szinkronizál, amikor válaszol.",
+  "Choose a sync folder first.": "Előbb válassz szinkronmappát.",
+  "It isn't paired with this device any more.": "Már nincs párosítva ezzel az eszközzel.",
+  "Last sync had {} problem": "A legutóbbi szinkronnál {} hiba volt",
+  "Last sync had {} problems|one": "A legutóbbi szinkronnál {} hiba volt",
+  "Last sync had {} problems|other": "A legutóbbi szinkronnál {} hiba volt",
+  "Pair again": "Párosítás újra",
+  "Sign in to Google Drive": "Bejelentkezés a Google Drive-ba",
+  "Sync again": "Szinkronizálás újra",
+  "That day isn't a date Moth can read.": "Ez a nap nem olyan dátum, amit a Moth be tud olvasni.",
+  "your estimate": "a te becslésed",
+  "{} 100%": "{} 100%",
+  "{} main + extras": "{} fő történet + extrák",
+  "{} main story": "{} fő történet"
 }

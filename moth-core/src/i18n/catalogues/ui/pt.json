@@ -1149,5 +1149,21 @@
  "Store prices without a key, in US dollars, converted to your currency.": "Preços de lojas sem chave, em dólares americanos, convertidos para a sua moeda.",
  "Where prices come from": "De onde vêm os preços",
  "With a key, your wishlist game names go to isthereanydeal.com once a day.": "Com uma chave, os nomes dos jogos da sua lista de desejos vão para isthereanydeal.com uma vez por dia.",
- "about {}": "cerca de {}"
+ "about {}": "cerca de {}",
+ "Just now": "Agora mesmo",
+ "No game matches {}": "Nenhum jogo corresponde a {}",
+ "No play on this day.": "Sem jogo neste dia.",
+ "Recent changes": "Alterações recentes",
+ "Sessions on {}": "Sessões: {}",
+ "Undo: {}": "Desfazer: {}",
+ "Undone: {}": "Desfeito: {}",
+ "{} min ago": "há {} min",
+ "{} min ago|many": "há {} min",
+ "{} min ago|one": "há {} min",
+ "{} min ago|other": "há {} min",
+ "{} · stays here until a sync goes through": "{} · fica aqui até uma sincronização dar certo",
+ "{}h ago": "há {} h",
+ "{}h ago|many": "há {} h",
+ "{}h ago|one": "há {} h",
+ "{}h ago|other": "há {} h"
 }

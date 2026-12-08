@@ -1105,5 +1105,17 @@
  "Store prices without a key, in US dollars, converted to your currency.": "Harga toko tanpa kunci, dalam dolar AS, dikonversi ke mata uangmu.",
  "Where prices come from": "Dari mana harga berasal",
  "With a key, your wishlist game names go to isthereanydeal.com once a day.": "Dengan kunci, nama game di wishlist-mu dikirim ke isthereanydeal.com sekali sehari.",
- "about {}": "sekitar {}"
+ "about {}": "sekitar {}",
+ "Just now": "Baru saja",
+ "No game matches {}": "Tidak ada game yang cocok dengan {}",
+ "No play on this day.": "Tidak ada main di hari ini.",
+ "Recent changes": "Perubahan terbaru",
+ "Sessions on {}": "Sesi {}",
+ "Undo: {}": "Urungkan: {}",
+ "Undone: {}": "Diurungkan: {}",
+ "{} min ago": "{} mnt lalu",
+ "{} min ago|other": "{} mnt lalu",
+ "{} · stays here until a sync goes through": "{} · tetap di sini sampai sinkronisasi berhasil",
+ "{}h ago": "{} jam lalu",
+ "{}h ago|other": "{} jam lalu"
 }

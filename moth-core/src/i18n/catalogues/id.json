@@ -3525,5 +3525,20 @@
   "Your library is on its way. Go on with setup while it syncs.": "Pustakamu sedang dalam perjalanan. Lanjutkan penyiapan selagi disinkronkan.",
   "Your profile": "Profilmu",
   "Your stores": "Tokomu",
-  "{} reads these, so there is nothing to sign in to here.": "{} membacanya, jadi tidak ada yang perlu dimasuki di sini."
+  "{} reads these, so there is nothing to sign in to here.": "{} membacanya, jadi tidak ada yang perlu dimasuki di sini.",
+  "Ask it to send again": "Minta kirim ulang",
+  "Ask {} to send again": "Minta {} mengirim ulang",
+  "Asked {} to send again. Moth syncs when it answers.": "{} diminta mengirim ulang. Moth menyinkronkan saat ia menjawab.",
+  "Choose a sync folder first.": "Pilih folder sinkronisasi dulu.",
+  "It isn't paired with this device any more.": "Sudah tidak dipasangkan dengan perangkat ini.",
+  "Last sync had {} problem": "Sinkronisasi terakhir punya {} masalah",
+  "Last sync had {} problems|other": "Sinkronisasi terakhir punya {} masalah",
+  "Pair again": "Pasangkan lagi",
+  "Sign in to Google Drive": "Masuk ke Google Drive",
+  "Sync again": "Sinkronkan lagi",
+  "That day isn't a date Moth can read.": "Hari itu bukan tanggal yang bisa dibaca Moth.",
+  "your estimate": "perkiraanmu",
+  "{} 100%": "{} 100%",
+  "{} main + extras": "{} cerita utama + tambahan",
+  "{} main story": "{} cerita utama"
 }

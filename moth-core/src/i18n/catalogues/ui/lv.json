@@ -1164,5 +1164,21 @@
  "Store prices without a key, in US dollars, converted to your currency.": "Veikalu cenas bez atslēgas, ASV dolāros, pārrēķinātas tavā valūtā.",
  "Where prices come from": "No kurienes nāk cenas",
  "With a key, your wishlist game names go to isthereanydeal.com once a day.": "Ar atslēgu tavu vēlmju saraksta spēļu nosaukumi reizi dienā tiek nosūtīti uz isthereanydeal.com.",
- "about {}": "apmēram {}"
+ "about {}": "apmēram {}",
+ "Just now": "Tikko",
+ "No game matches {}": "Neviena spēle neatbilst {}",
+ "No play on this day.": "Šajā dienā nespēlēja.",
+ "Recent changes": "Nesenās izmaiņas",
+ "Sessions on {}": "Sesijas: {}",
+ "Undo: {}": "Atsaukt: {}",
+ "Undone: {}": "Atsaukts: {}",
+ "{} min ago": "pirms {} min",
+ "{} min ago|one": "pirms {} min",
+ "{} min ago|other": "pirms {} min",
+ "{} min ago|zero": "pirms {} min",
+ "{} · stays here until a sync goes through": "{} · paliek šeit, līdz sinhronizācija izdodas",
+ "{}h ago": "pirms {} h",
+ "{}h ago|one": "pirms {} h",
+ "{}h ago|other": "pirms {} h",
+ "{}h ago|zero": "pirms {} h"
 }

@@ -4089,5 +4089,22 @@
   "Your library is on its way. Go on with setup while it syncs.": "Tvoja biblioteka stiže. Nastavi podešavanje dok se sinhronizuje.",
   "Your profile": "Tvoj profil",
   "Your stores": "Tvoje prodavnice",
-  "{} reads these, so there is nothing to sign in to here.": "Uređaj {} ovo čita, pa ovde nema prijavljivanja."
+  "{} reads these, so there is nothing to sign in to here.": "Uređaj {} ovo čita, pa ovde nema prijavljivanja.",
+  "Ask it to send again": "Zatraži ponovno slanje",
+  "Ask {} to send again": "Zatraži od {} ponovno slanje",
+  "Asked {} to send again. Moth syncs when it answers.": "Zatraženo je od {} ponovno slanje. Moth sinhronizuje kad odgovori.",
+  "Choose a sync folder first.": "Prvo izaberi folder za sinhronizaciju.",
+  "It isn't paired with this device any more.": "Više nije uparen sa ovim uređajem.",
+  "Last sync had {} problem": "Poslednja sinhronizacija je imala {} problem",
+  "Last sync had {} problems|few": "Poslednja sinhronizacija je imala {} problema",
+  "Last sync had {} problems|one": "Poslednja sinhronizacija je imala {} problem",
+  "Last sync had {} problems|other": "Poslednja sinhronizacija je imala {} problema",
+  "Pair again": "Upari ponovo",
+  "Sign in to Google Drive": "Prijavi se na Google Drive",
+  "Sync again": "Sinhronizuj ponovo",
+  "That day isn't a date Moth can read.": "Taj dan nije datum koji Moth može da pročita.",
+  "your estimate": "tvoja procena",
+  "{} 100%": "{} 100%",
+  "{} main + extras": "{} glavna priča + dodaci",
+  "{} main story": "{} glavna priča"
 }

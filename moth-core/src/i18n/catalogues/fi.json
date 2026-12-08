@@ -3646,5 +3646,21 @@
   "Your library is on its way. Go on with setup while it syncs.": "Kirjastosi on tulossa. Jatka käyttöönottoa sillä aikaa, kun se synkronoituu.",
   "Your profile": "Profiilisi",
   "Your stores": "Kauppasi",
-  "{} reads these, so there is nothing to sign in to here.": "Laite {} lukee nämä, joten täällä ei tarvitse kirjautua mihinkään."
+  "{} reads these, so there is nothing to sign in to here.": "Laite {} lukee nämä, joten täällä ei tarvitse kirjautua mihinkään.",
+  "Ask it to send again": "Pyydä lähettämään uudelleen",
+  "Ask {} to send again": "Pyydä laitetta {} lähettämään uudelleen",
+  "Asked {} to send again. Moth syncs when it answers.": "Pyysit laitetta {} lähettämään uudelleen. Moth synkronoi, kun se vastaa.",
+  "Choose a sync folder first.": "Valitse ensin synkronointikansio.",
+  "It isn't paired with this device any more.": "Se ei ole enää pariliitetty tähän laitteeseen.",
+  "Last sync had {} problem": "Viimeisessä synkronoinnissa oli {} ongelma",
+  "Last sync had {} problems|one": "Viimeisessä synkronoinnissa oli {} ongelma",
+  "Last sync had {} problems|other": "Viimeisessä synkronoinnissa oli {} ongelmaa",
+  "Pair again": "Pariliitä uudelleen",
+  "Sign in to Google Drive": "Kirjaudu Google Driveen",
+  "Sync again": "Synkronoi uudelleen",
+  "That day isn't a date Moth can read.": "Tämä päivä ei ole päivämäärä, jonka Moth osaa lukea.",
+  "your estimate": "oma arviosi",
+  "{} 100%": "{} 100 %",
+  "{} main + extras": "{} päätarina + lisät",
+  "{} main story": "{} päätarina"
 }

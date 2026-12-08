@@ -139,7 +139,7 @@
  {
   "key": "15 to 30h",
   "placeholders": 0,
-  "where": "moth-core/src/library_view.rs:666"
+  "where": "moth-core/src/library_view.rs:677"
  },
  {
   "key": "2 weeks",
@@ -169,7 +169,7 @@
  {
   "key": "5 to 15h",
   "placeholders": 0,
-  "where": "moth-core/src/library_view.rs:666"
+  "where": "moth-core/src/library_view.rs:677"
  },
  {
   "key": "60 min",
@@ -848,7 +848,7 @@
  {
   "key": "Any length",
   "placeholders": 0,
-  "where": "moth-core/src/library_view.rs:665"
+  "where": "moth-core/src/library_view.rs:676"
  },
  {
   "key": "Anywhere else?",
@@ -887,9 +887,24 @@
   "where": "moth-core/src/settings_view/groups.rs:184"
  },
  {
+  "key": "Ask it to send again",
+  "placeholders": 0,
+  "where": "moth-core/src/sync_failure.rs:177"
+ },
+ {
   "key": "Ask me later",
   "placeholders": 0,
   "where": "moth-core/src/remote_play.rs:270"
+ },
+ {
+  "key": "Ask {} to send again",
+  "placeholders": 1,
+  "where": "moth-core/src/sync_failure.rs:177"
+ },
+ {
+  "key": "Asked {} to send again. Moth syncs when it answers.",
+  "placeholders": 1,
+  "where": "src-tauri/src/sync_screen.rs:112"
  },
  {
   "key": "At its lowest price",
@@ -1000,7 +1015,7 @@
  {
   "key": "Behind by {}",
   "placeholders": 1,
-  "where": "moth-core/src/sync_status.rs:290"
+  "where": "moth-core/src/sync_status.rs:294"
  },
  {
   "key": "Black, silver and one red highlight for the game you're playing. Saves battery on OLED phones and TVs",
@@ -1219,6 +1234,11 @@
   "where": "moth-core/src/installed/folders.rs:28"
  },
  {
+  "key": "Choose a sync folder first.",
+  "placeholders": 0,
+  "where": "src-tauri/src/sync_screen.rs:108"
+ },
+ {
   "key": "Choose an existing folder on this computer.",
   "placeholders": 0,
   "where": "moth-core/src/installed/copy.rs:160"
@@ -1271,7 +1291,7 @@
  {
   "key": "Choose the folder again",
   "placeholders": 0,
-  "where": "moth-core/src/sync_status.rs:415"
+  "where": "moth-core/src/sync_failure.rs:173"
  },
  {
   "key": "Choose the folder or program again.",
@@ -1431,7 +1451,7 @@
  {
   "key": "Connect stores on your computer, or add the game you're playing.",
   "placeholders": 0,
-  "where": "moth-core/src/library_view.rs:692"
+  "where": "moth-core/src/library_view.rs:703"
  },
  {
   "key": "Connect the EA app",
@@ -1512,7 +1532,7 @@
  {
   "key": "Copy sync code",
   "placeholders": 0,
-  "where": "moth-core/src/sync_status.rs:484"
+  "where": "moth-core/src/sync_status.rs:488"
  },
  {
   "key": "Copy the 64 characters between the last quotes and paste them here.",
@@ -1594,7 +1614,7 @@
  {
   "key": "Couldn't merge",
   "placeholders": 0,
-  "where": "moth-core/src/sync_failure.rs:80"
+  "where": "moth-core/src/sync_failure.rs:123"
  },
  {
   "key": "Couldn't open that file.",
@@ -1614,7 +1634,7 @@
  {
   "key": "Couldn't reach",
   "placeholders": 0,
-  "where": "moth-core/src/sync_failure.rs:80"
+  "where": "moth-core/src/sync_failure.rs:123"
  },
  {
   "key": "Couldn't reach the update server. Moth tries again later.",
@@ -1644,7 +1664,7 @@
  {
   "key": "Couldn't receive",
   "placeholders": 0,
-  "where": "moth-core/src/sync_failure.rs:80"
+  "where": "moth-core/src/sync_failure.rs:123"
  },
  {
   "key": "Couldn't replace the current Moth: {}",
@@ -1679,7 +1699,7 @@
  {
   "key": "Couldn't send",
   "placeholders": 0,
-  "where": "moth-core/src/sync_failure.rs:80"
+  "where": "moth-core/src/sync_failure.rs:123"
  },
  {
   "key": "Couldn't send the report. Try again, or save it to a file.",
@@ -1932,7 +1952,7 @@
  {
   "key": "Directly or through a shared folder. No server.",
   "placeholders": 0,
-  "where": "moth-core/src/sync_status.rs:451"
+  "where": "moth-core/src/sync_status.rs:455"
  },
  {
   "key": "Disconnected Steam. Your Steam games are hidden until you reconnect.",
@@ -1997,7 +2017,7 @@
  {
   "key": "Dropped at {}",
   "placeholders": 1,
-  "where": "moth-core/src/library_view.rs:333"
+  "where": "moth-core/src/library_view.rs:335"
  },
  {
   "key": "Duplicates",
@@ -2229,7 +2249,7 @@
  {
   "key": "Expected {}",
   "placeholders": 1,
-  "where": "moth-core/src/library_view.rs:307"
+  "where": "moth-core/src/library_view.rs:309"
  },
  {
   "key": "Experimental connectors",
@@ -2309,7 +2329,7 @@
  {
   "key": "Finds Moth on other devices on this Wi-Fi.",
   "placeholders": 0,
-  "where": "moth-core/src/sync_status.rs:452"
+  "where": "moth-core/src/sync_status.rs:456"
  },
  {
   "key": "Finds games installed on this phone",
@@ -2349,7 +2369,7 @@
  {
   "key": "Finished in {}",
   "placeholders": 1,
-  "where": "moth-core/src/library_view.rs:320"
+  "where": "moth-core/src/library_view.rs:322"
  },
  {
   "key": "First sale since it came out · {}",
@@ -2379,7 +2399,7 @@
  {
   "key": "Folder",
   "placeholders": 0,
-  "where": "moth-core/src/sync_failure.rs:113"
+  "where": "moth-core/src/sync_failure.rs:157"
  },
  {
   "key": "Folder and Uninstall on game cards",
@@ -2429,7 +2449,7 @@
  {
   "key": "Forget this device",
   "placeholders": 0,
-  "where": "moth-core/src/sync_status.rs:346"
+  "where": "moth-core/src/sync_status.rs:350"
  },
  {
   "key": "Forget this folder",
@@ -2439,7 +2459,7 @@
  {
   "key": "Forget {}?",
   "placeholders": 1,
-  "where": "moth-core/src/sync_status.rs:347"
+  "where": "moth-core/src/sync_status.rs:351"
  },
  {
   "key": "Found",
@@ -2721,17 +2741,17 @@
  {
   "key": "Google Drive",
   "placeholders": 0,
-  "where": "moth-core/src/sync_failure.rs:113"
+  "where": "moth-core/src/sync_failure.rs:157"
  },
  {
   "key": "Google Drive isn't reachable.",
   "placeholders": 0,
-  "where": "moth-core/src/sync_failure.rs:92"
+  "where": "moth-core/src/sync_failure.rs:135"
  },
  {
   "key": "Google Drive needs you to sign in again.",
   "placeholders": 0,
-  "where": "moth-core/src/sync_failure.rs:92"
+  "where": "moth-core/src/sync_failure.rs:135"
  },
  {
   "key": "Google Play",
@@ -2812,7 +2832,7 @@
  {
   "key": "Hidden",
   "placeholders": 0,
-  "where": "moth-core/src/library_view.rs:658"
+  "where": "moth-core/src/library_view.rs:669"
  },
  {
   "key": "High contrast",
@@ -2894,7 +2914,7 @@
  {
   "key": "How devices find each other",
   "placeholders": 0,
-  "where": "moth-core/src/sync_status.rs:450"
+  "where": "moth-core/src/sync_status.rs:454"
  },
  {
   "key": "How many hours a week do you play? Moth uses this to estimate finish dates.",
@@ -3080,7 +3100,7 @@
  {
   "key": "In sync",
   "placeholders": 0,
-  "where": "moth-core/src/sync_status.rs:288"
+  "where": "moth-core/src/sync_status.rs:292"
  },
  {
   "key": "In the Steam app, open Steam Guard and scan this code.",
@@ -3150,7 +3170,7 @@
  {
   "key": "Installed first",
   "placeholders": 0,
-  "where": "moth-core/src/library_view.rs:681"
+  "where": "moth-core/src/library_view.rs:692"
  },
  {
   "key": "Installed games",
@@ -3165,7 +3185,7 @@
  {
   "key": "Installed · {}",
   "placeholders": 1,
-  "where": "moth-core/src/library_view.rs:387"
+  "where": "moth-core/src/library_view.rs:397"
  },
  {
   "key": "Installed, never started",
@@ -3190,12 +3210,12 @@
  {
   "key": "It didn't answer. It may be off, asleep or on another network.",
   "placeholders": 0,
-  "where": "moth-core/src/sync_failure.rs:92"
+  "where": "moth-core/src/sync_failure.rs:135"
  },
  {
   "key": "It didn't answer. The devices may use different sync codes.",
   "placeholders": 0,
-  "where": "moth-core/src/sync_failure.rs:92"
+  "where": "moth-core/src/sync_failure.rs:135"
  },
  {
   "key": "It had already exited.",
@@ -3205,12 +3225,17 @@
  {
   "key": "It has changes the others don't have yet",
   "placeholders": 0,
-  "where": "moth-core/src/sync_status.rs:409"
+  "where": "moth-core/src/sync_status.rs:413"
  },
  {
   "key": "It is this device, or a copy with the same name.",
   "placeholders": 0,
-  "where": "moth-core/src/sync_failure.rs:92"
+  "where": "moth-core/src/sync_failure.rs:135"
+ },
+ {
+  "key": "It isn't paired with this device any more.",
+  "placeholders": 0,
+  "where": "moth-core/src/sync_failure.rs:135"
  },
  {
   "key": "It may be read-only.",
@@ -3240,12 +3265,12 @@
  {
   "key": "It runs a newer Moth. Update Moth on this device.",
   "placeholders": 0,
-  "where": "moth-core/src/sync_failure.rs:92"
+  "where": "moth-core/src/sync_failure.rs:135"
  },
  {
   "key": "It runs an older Moth. Update Moth on that device.",
   "placeholders": 0,
-  "where": "moth-core/src/sync_failure.rs:92"
+  "where": "moth-core/src/sync_failure.rs:135"
  },
  {
   "key": "It saves a games_export.json file. Pick that file with Playnite export (.json) above.",
@@ -3260,7 +3285,7 @@
  {
   "key": "It syncs the next time it's on",
   "placeholders": 0,
-  "where": "moth-core/src/sync_status.rs:412"
+  "where": "moth-core/src/sync_status.rs:416"
  },
  {
   "key": "It was moved or its drive is disconnected.",
@@ -3496,7 +3521,7 @@
  {
   "key": "Last seen",
   "placeholders": 0,
-  "where": "moth-core/src/sync_status.rs:370"
+  "where": "moth-core/src/sync_status.rs:374"
  },
  {
   "key": "Last seen recently",
@@ -3507,6 +3532,17 @@
   "key": "Last seen {}",
   "placeholders": 1,
   "where": "moth-core/src/problem_list.rs:89"
+ },
+ {
+  "key": "Last sync had {} problem",
+  "plural_of": "Last sync had {} problems|other",
+  "placeholders": 1,
+  "where": "moth-core/src/sync_failure.rs:241"
+ },
+ {
+  "key": "Last sync had {} problems|other",
+  "placeholders": 1,
+  "where": "moth-core/src/sync_failure.rs:241"
  },
  {
   "key": "Last synced {}",
@@ -3531,7 +3567,7 @@
  {
   "key": "Least time left",
   "placeholders": 0,
-  "where": "moth-core/src/library_view.rs:681"
+  "where": "moth-core/src/library_view.rs:692"
  },
  {
   "key": "Leave it out",
@@ -3666,7 +3702,7 @@
  {
   "key": "Live",
   "placeholders": 0,
-  "where": "moth-core/src/library_view.rs:376"
+  "where": "moth-core/src/library_view.rs:386"
  },
  {
   "key": "Loading lengths from HowLongToBeat",
@@ -4119,7 +4155,7 @@
  {
   "key": "Most played",
   "placeholders": 0,
-  "where": "moth-core/src/library_view.rs:681"
+  "where": "moth-core/src/library_view.rs:692"
  },
  {
   "key": "Most played this year",
@@ -4189,7 +4225,7 @@
  {
   "key": "Moth can't save to this folder. Allow Moth to write there, or choose another.",
   "placeholders": 0,
-  "where": "moth-core/src/sync_status.rs:443"
+  "where": "moth-core/src/sync_status.rs:447"
  },
  {
   "key": "Moth can't save.",
@@ -4762,12 +4798,12 @@
  {
   "key": "Network",
   "placeholders": 0,
-  "where": "moth-core/src/sync_failure.rs:113"
+  "where": "moth-core/src/sync_failure.rs:157"
  },
  {
   "key": "Never played · ~{}",
   "placeholders": 1,
-  "where": "moth-core/src/library_view.rs:336"
+  "where": "moth-core/src/library_view.rs:338"
  },
  {
   "key": "Never started.",
@@ -4777,7 +4813,7 @@
  {
   "key": "New list",
   "placeholders": 0,
-  "where": "moth-core/src/library_view.rs:700"
+  "where": "moth-core/src/library_view.rs:711"
  },
  {
   "key": "Next after that",
@@ -4947,7 +4983,7 @@
  {
   "key": "No shared folder was found. Choose one instead.",
   "placeholders": 0,
-  "where": "src-tauri/src/sync_screen.rs:128"
+  "where": "src-tauri/src/sync_screen.rs:150"
  },
  {
   "key": "No source lists a length for this game.",
@@ -4992,7 +5028,7 @@
  {
   "key": "None chosen",
   "placeholders": 0,
-  "where": "moth-core/src/sync_status.rs:447"
+  "where": "moth-core/src/sync_status.rs:451"
  },
  {
   "key": "None of these are mine",
@@ -5042,7 +5078,7 @@
  {
   "key": "Not counted as a game",
   "placeholders": 0,
-  "where": "moth-core/src/library_view.rs:345"
+  "where": "moth-core/src/library_view.rs:347"
  },
  {
   "key": "Not enough disk space for the game to start.",
@@ -5067,7 +5103,7 @@
  {
   "key": "Not reached yet",
   "placeholders": 0,
-  "where": "moth-core/src/sync_status.rs:337"
+  "where": "moth-core/src/sync_status.rs:341"
  },
  {
   "key": "Not recorded.",
@@ -5098,12 +5134,12 @@
  {
   "key": "Not seen for {}",
   "placeholders": 1,
-  "where": "moth-core/src/sync_status.rs:283"
+  "where": "moth-core/src/sync_status.rs:287"
  },
  {
   "key": "Not seen yet",
   "placeholders": 0,
-  "where": "moth-core/src/sync_status.rs:300"
+  "where": "moth-core/src/sync_status.rs:304"
  },
  {
   "key": "Not synced yet",
@@ -5118,7 +5154,7 @@
  {
   "key": "Not yet",
   "placeholders": 0,
-  "where": "moth-core/src/sync_status.rs:332"
+  "where": "moth-core/src/sync_status.rs:336"
  },
  {
   "key": "Note (optional)",
@@ -5143,7 +5179,7 @@
  {
   "key": "Nothing found right now",
   "placeholders": 0,
-  "where": "moth-core/src/sync_status.rs:430"
+  "where": "moth-core/src/sync_status.rs:434"
  },
  {
   "key": "Nothing has been cheaper.",
@@ -5178,7 +5214,7 @@
  {
   "key": "Nothing matches. Try a different filter, or",
   "placeholders": 0,
-  "where": "moth-core/src/library_view.rs:690"
+  "where": "moth-core/src/library_view.rs:701"
  },
  {
   "key": "Nothing needs your decision.",
@@ -5213,17 +5249,17 @@
  {
   "key": "Nothing to sync yet",
   "placeholders": 0,
-  "where": "moth-core/src/sync_status.rs:402"
+  "where": "moth-core/src/sync_status.rs:406"
  },
  {
   "key": "Nothing to undo — it changed again.",
   "placeholders": 0,
-  "where": "src-tauri/src/undo.rs:232"
+  "where": "src-tauri/src/undo.rs:249"
  },
  {
   "key": "Nothing to undo: that change is too old or was already undone.",
   "placeholders": 0,
-  "where": "src-tauri/src/commands/tonight.rs:230"
+  "where": "src-tauri/src/commands/tonight.rs:237"
  },
  {
   "key": "Nothing was added.",
@@ -5373,7 +5409,7 @@
  {
   "key": "On your phone",
   "placeholders": 0,
-  "where": "moth-core/src/library_view.rs:723"
+  "where": "moth-core/src/library_view.rs:734"
  },
  {
   "key": "One device shows a code, the other scans or types it. Library, play and lists then match on both. No server.",
@@ -5428,7 +5464,7 @@
  {
   "key": "Only on this device",
   "placeholders": 0,
-  "where": "moth-core/src/sync_status.rs:402"
+  "where": "moth-core/src/sync_status.rs:406"
  },
  {
   "key": "Only on this phone. You can change it later in Settings.",
@@ -5628,7 +5664,7 @@
  {
   "key": "Out now · {}% match",
   "placeholders": 1,
-  "where": "moth-core/src/library_view.rs:304"
+  "where": "moth-core/src/library_view.rs:306"
  },
  {
   "key": "Out tomorrow",
@@ -5639,22 +5675,22 @@
   "key": "Out {2} · in {1} day",
   "plural_of": "Out {2} · in {1} days|other",
   "placeholders": 0,
-  "where": "moth-core/src/library_view.rs:306"
+  "where": "moth-core/src/library_view.rs:308"
  },
  {
   "key": "Out {2} · in {1} days|other",
   "placeholders": 0,
-  "where": "moth-core/src/library_view.rs:306"
+  "where": "moth-core/src/library_view.rs:308"
  },
  {
   "key": "Out {}",
   "placeholders": 1,
-  "where": "moth-core/src/library_view.rs:379"
+  "where": "moth-core/src/library_view.rs:389"
  },
  {
   "key": "Over 30h",
   "placeholders": 0,
-  "where": "moth-core/src/library_view.rs:666"
+  "where": "moth-core/src/library_view.rs:677"
  },
  {
   "key": "Over 80% to the ending",
@@ -5677,9 +5713,14 @@
   "where": "moth-core/src/settings_view/devices.rs:125"
  },
  {
+  "key": "Pair again",
+  "placeholders": 0,
+  "where": "moth-core/src/sync_failure.rs:175"
+ },
+ {
   "key": "Paired devices share library, play and lists.",
   "placeholders": 0,
-  "where": "moth-core/src/sync_status.rs:480"
+  "where": "moth-core/src/sync_status.rs:484"
  },
  {
   "key": "Paired with {}",
@@ -6141,7 +6182,7 @@
  {
   "key": "Reached through",
   "placeholders": 0,
-  "where": "moth-core/src/sync_status.rs:371"
+  "where": "moth-core/src/sync_status.rs:375"
  },
  {
   "key": "Read from Steam on this computer. No key and no sign-in needed.",
@@ -6156,12 +6197,12 @@
  {
   "key": "Read-only",
   "placeholders": 0,
-  "where": "moth-core/src/sync_status.rs:437"
+  "where": "moth-core/src/sync_status.rs:441"
  },
  {
   "key": "Reading and editing still work",
   "placeholders": 0,
-  "where": "moth-core/src/sync_status.rs:399"
+  "where": "moth-core/src/sync_status.rs:403"
  },
  {
   "key": "Reading this PC",
@@ -6206,7 +6247,7 @@
  {
   "key": "Receiving changes",
   "placeholders": 0,
-  "where": "moth-core/src/sync_status.rs:405"
+  "where": "moth-core/src/sync_status.rs:409"
  },
  {
   "key": "Recently played",
@@ -6418,12 +6459,12 @@
  {
   "key": "Release date unknown",
   "placeholders": 0,
-  "where": "moth-core/src/library_view.rs:301"
+  "where": "moth-core/src/library_view.rs:303"
  },
  {
   "key": "Release dates come from Steam. Turn on alerts on a game's card.",
   "placeholders": 0,
-  "where": "moth-core/src/library_view.rs:696"
+  "where": "moth-core/src/library_view.rs:707"
  },
  {
   "key": "Reminder off for {}.",
@@ -6608,12 +6649,12 @@
  {
   "key": "Same network",
   "placeholders": 0,
-  "where": "moth-core/src/sync_status.rs:330"
+  "where": "moth-core/src/sync_status.rs:334"
  },
  {
   "key": "Same network still works",
   "placeholders": 0,
-  "where": "moth-core/src/sync_status.rs:415"
+  "where": "moth-core/src/sync_status.rs:419"
  },
  {
   "key": "Saturday",
@@ -6818,7 +6859,7 @@
  {
   "key": "See all upcoming",
   "placeholders": 0,
-  "where": "moth-core/src/library_view.rs:697"
+  "where": "moth-core/src/library_view.rs:708"
  },
  {
   "key": "See what others did",
@@ -6833,12 +6874,12 @@
  {
   "key": "Seen {}",
   "placeholders": 1,
-  "where": "moth-core/src/sync_status.rs:302"
+  "where": "moth-core/src/sync_status.rs:306"
  },
  {
   "key": "Select games in the grid to put them on a list.",
   "placeholders": 0,
-  "where": "moth-core/src/library_view.rs:698"
+  "where": "moth-core/src/library_view.rs:709"
  },
  {
   "key": "Send a report.",
@@ -6923,7 +6964,7 @@
  {
   "key": "Set aside at {}",
   "placeholders": 1,
-  "where": "moth-core/src/library_view.rs:332"
+  "where": "moth-core/src/library_view.rs:334"
  },
  {
   "key": "Set the correct date, time and time zone on both devices.",
@@ -6978,12 +7019,12 @@
  {
   "key": "Shared folder",
   "placeholders": 0,
-  "where": "moth-core/src/sync_status.rs:331"
+  "where": "moth-core/src/sync_status.rs:335"
  },
  {
   "key": "Shared folder · {}",
   "placeholders": 1,
-  "where": "moth-core/src/sync_status.rs:331"
+  "where": "moth-core/src/sync_status.rs:335"
  },
  {
   "key": "Shared in your monthly recap",
@@ -7106,6 +7147,11 @@
   "where": "moth-core/src/unofficial.rs:55"
  },
  {
+  "key": "Sign in to Google Drive",
+  "placeholders": 0,
+  "where": "moth-core/src/sync_failure.rs:174"
+ },
+ {
   "key": "Sign in with Microsoft",
   "placeholders": 0,
   "where": "moth-core/src/settings_view/stores.rs:402"
@@ -7198,7 +7244,7 @@
  {
   "key": "Some received changes couldn't be applied.",
   "placeholders": 0,
-  "where": "moth-core/src/sync_failure.rs:92"
+  "where": "moth-core/src/sync_failure.rs:135"
  },
  {
   "key": "Something went wrong saving this. Nothing was changed.",
@@ -7233,7 +7279,7 @@
  {
   "key": "Soundtracks, DLC, tools and engines aren't counted as games. Open one and choose This is a game to count it.",
   "placeholders": 0,
-  "where": "moth-core/src/library_view.rs:699"
+  "where": "moth-core/src/library_view.rs:710"
  },
  {
   "key": "Source code",
@@ -7323,7 +7369,7 @@
  {
   "key": "State",
   "placeholders": 0,
-  "where": "moth-core/src/sync_status.rs:372"
+  "where": "moth-core/src/sync_status.rs:376"
  },
  {
   "key": "State counts",
@@ -7563,7 +7609,7 @@
  {
   "key": "Stops syncing with it. Nothing is deleted.",
   "placeholders": 0,
-  "where": "moth-core/src/sync_status.rs:348"
+  "where": "moth-core/src/sync_status.rs:352"
  },
  {
   "key": "Store hours placed on a day Moth later recorded play on",
@@ -7603,7 +7649,7 @@
  {
   "key": "Suggested first",
   "placeholders": 0,
-  "where": "moth-core/src/library_view.rs:681"
+  "where": "moth-core/src/library_view.rs:692"
  },
  {
   "key": "Suggested: keep both",
@@ -7646,9 +7692,14 @@
   "where": "moth-core/src/first_run/sources.rs:303"
  },
  {
+  "key": "Sync again",
+  "placeholders": 0,
+  "where": "moth-core/src/sync_failure.rs:180"
+ },
+ {
   "key": "Sync code on this device ends with {}",
   "placeholders": 1,
-  "where": "moth-core/src/sync_status.rs:484"
+  "where": "moth-core/src/sync_status.rs:488"
  },
  {
   "key": "Sync folder",
@@ -7723,7 +7774,7 @@
  {
   "key": "Syncing",
   "placeholders": 0,
-  "where": "moth-core/src/sync_status.rs:289"
+  "where": "moth-core/src/sync_status.rs:293"
  },
  {
   "key": "Syncing through {}",
@@ -7861,6 +7912,11 @@
   "where": "moth-core/src/first_run/picks.rs:239"
  },
  {
+  "key": "That day isn't a date Moth can read.",
+  "placeholders": 0,
+  "where": "src-tauri/src/year.rs:218"
+ },
+ {
   "key": "That decision cannot be undone.",
   "placeholders": 0,
   "where": "src-tauri/src/choice_questions.rs:109"
@@ -7938,7 +7994,7 @@
  {
   "key": "That game has no release date ahead yet.",
   "placeholders": 0,
-  "where": "src-tauri/src/commands/tonight.rs:317"
+  "where": "src-tauri/src/commands/tonight.rs:324"
  },
  {
   "key": "That game is listed twice.",
@@ -8268,7 +8324,7 @@
  {
   "key": "The folder was moved or the drive isn't connected. Reconnect it or choose the folder again.",
   "placeholders": 0,
-  "where": "moth-core/src/sync_status.rs:442"
+  "where": "moth-core/src/sync_status.rs:446"
  },
  {
   "key": "The game closed right after starting.",
@@ -8363,17 +8419,17 @@
  {
   "key": "The other device saves in a newer format. Update Moth here.",
   "placeholders": 0,
-  "where": "moth-core/src/sync_failure.rs:92"
+  "where": "moth-core/src/sync_failure.rs:135"
  },
  {
   "key": "The other device's file couldn't be read.",
   "placeholders": 0,
-  "where": "moth-core/src/sync_failure.rs:92"
+  "where": "moth-core/src/sync_failure.rs:135"
  },
  {
   "key": "The other device's file is damaged.",
   "placeholders": 0,
-  "where": "moth-core/src/sync_failure.rs:92"
+  "where": "moth-core/src/sync_failure.rs:135"
  },
  {
   "key": "The refresh did not finish.",
@@ -8418,12 +8474,12 @@
  {
   "key": "The sync folder is missing",
   "placeholders": 0,
-  "where": "moth-core/src/sync_status.rs:416"
+  "where": "moth-core/src/sync_status.rs:420"
  },
  {
   "key": "The sync folder isn't reachable.",
   "placeholders": 0,
-  "where": "moth-core/src/sync_failure.rs:92"
+  "where": "moth-core/src/sync_failure.rs:135"
  },
  {
   "key": "The theme pack couldn't be saved.",
@@ -8842,7 +8898,7 @@
  {
   "key": "Times come from HowLongToBeat.",
   "placeholders": 0,
-  "where": "moth-core/src/library_view.rs:695"
+  "where": "moth-core/src/library_view.rs:706"
  },
  {
   "key": "Times from HowLongToBeat are still arriving: {} of {} so far.",
@@ -9032,7 +9088,7 @@
  {
   "key": "Under 5h",
   "placeholders": 0,
-  "where": "moth-core/src/library_view.rs:666"
+  "where": "moth-core/src/library_view.rs:677"
  },
  {
   "key": "Undo import",
@@ -9320,7 +9376,7 @@
  {
   "key": "Waiting",
   "placeholders": 0,
-  "where": "moth-core/src/sync_status.rs:291"
+  "where": "moth-core/src/sync_status.rs:295"
  },
  {
   "key": "Waiting for the Steam window",
@@ -9590,17 +9646,17 @@
  {
   "key": "Working",
   "placeholders": 0,
-  "where": "moth-core/src/sync_status.rs:439"
+  "where": "moth-core/src/sync_status.rs:443"
  },
  {
   "key": "Working · found {}",
   "placeholders": 1,
-  "where": "moth-core/src/sync_status.rs:430"
+  "where": "moth-core/src/sync_status.rs:434"
  },
  {
   "key": "Working · {} last wrote {}",
   "placeholders": 2,
-  "where": "moth-core/src/sync_status.rs:438"
+  "where": "moth-core/src/sync_status.rs:442"
  },
  {
   "key": "Worth noting",
@@ -9778,7 +9834,7 @@
  {
   "key": "Your changes couldn't be written. Free some space, or allow Moth to write there.",
   "placeholders": 0,
-  "where": "moth-core/src/sync_failure.rs:92"
+  "where": "moth-core/src/sync_failure.rs:135"
  },
  {
   "key": "Your data is deleted. A safety backup is in {}.",
@@ -9873,7 +9929,7 @@
  {
   "key": "Your library is empty",
   "placeholders": 0,
-  "where": "moth-core/src/library_view.rs:691"
+  "where": "moth-core/src/library_view.rs:702"
  },
  {
   "key": "Your library is here",
@@ -10037,7 +10093,7 @@
  {
   "key": "Z to A",
   "placeholders": 0,
-  "where": "moth-core/src/library_view.rs:681"
+  "where": "moth-core/src/library_view.rs:692"
  },
  {
   "key": "a day",
@@ -10125,7 +10181,7 @@
  {
   "key": "all",
   "placeholders": 0,
-  "where": "moth-core/src/library_view.rs:658"
+  "where": "moth-core/src/library_view.rs:669"
  },
  {
   "key": "android",
@@ -10155,7 +10211,7 @@
  {
   "key": "clear them all",
   "placeholders": 0,
-  "where": "moth-core/src/library_view.rs:694"
+  "where": "moth-core/src/library_view.rs:705"
  },
  {
   "key": "cloud",
@@ -10341,7 +10397,7 @@
  {
   "key": "hidden",
   "placeholders": 0,
-  "where": "moth-core/src/library_view.rs:658"
+  "where": "moth-core/src/library_view.rs:669"
  },
  {
   "key": "import",
@@ -10356,7 +10412,7 @@
  {
   "key": "installed",
   "placeholders": 0,
-  "where": "moth-core/src/library_view.rs:658"
+  "where": "moth-core/src/library_view.rs:669"
  },
  {
   "key": "installed and ready",
@@ -10536,7 +10592,7 @@
  {
   "key": "notgame",
   "placeholders": 0,
-  "where": "moth-core/src/library_view.rs:658"
+  "where": "moth-core/src/library_view.rs:669"
  },
  {
   "key": "of {}",
@@ -10617,7 +10673,7 @@
  {
   "key": "queue",
   "placeholders": 0,
-  "where": "moth-core/src/library_view.rs:658"
+  "where": "moth-core/src/library_view.rs:669"
  },
  {
   "key": "rarity for {} game",
@@ -10827,7 +10883,7 @@
  {
   "key": "that folder's name isn't text Moth can keep",
   "placeholders": 0,
-  "where": "src-tauri/src/device_sync.rs:1212"
+  "where": "src-tauri/src/device_sync.rs:1288"
  },
  {
   "key": "the EA app",
@@ -10980,6 +11036,11 @@
   "where": "moth-core/src/i18n/helpers.rs:41"
  },
  {
+  "key": "your estimate",
+  "placeholders": 0,
+  "where": "moth-core/src/time_basis.rs:60"
+ },
+ {
   "key": "your.handle",
   "placeholders": 0,
   "where": "moth-core/src/settings_view/profile.rs:108"
@@ -11090,34 +11151,34 @@
   "key": "{2} topped all {1} month",
   "plural_of": "{2} topped all {1} months|other",
   "placeholders": 0,
-  "where": "moth-core/src/year_view/progress.rs:235"
+  "where": "moth-core/src/year_view/progress.rs:237"
  },
  {
   "key": "{2} topped all {1} months|other",
   "placeholders": 0,
-  "where": "moth-core/src/year_view/progress.rs:235"
+  "where": "moth-core/src/year_view/progress.rs:237"
  },
  {
   "key": "{2} topped all {1} week",
   "plural_of": "{2} topped all {1} weeks|other",
   "placeholders": 0,
-  "where": "moth-core/src/year_view/progress.rs:234"
+  "where": "moth-core/src/year_view/progress.rs:236"
  },
  {
   "key": "{2} topped all {1} weeks|other",
   "placeholders": 0,
-  "where": "moth-core/src/year_view/progress.rs:234"
+  "where": "moth-core/src/year_view/progress.rs:236"
  },
  {
   "key": "{2} topped all {1} year",
   "plural_of": "{2} topped all {1} years|other",
   "placeholders": 0,
-  "where": "moth-core/src/year_view/progress.rs:236"
+  "where": "moth-core/src/year_view/progress.rs:238"
  },
  {
   "key": "{2} topped all {1} years|other",
   "placeholders": 0,
-  "where": "moth-core/src/year_view/progress.rs:236"
+  "where": "moth-core/src/year_view/progress.rs:238"
  },
  {
   "key": "{2} · {1} failed|other",
@@ -11154,12 +11215,12 @@
  {
   "key": "{n} match",
   "placeholders": 0,
-  "where": "moth-core/src/library_view.rs:688"
+  "where": "moth-core/src/library_view.rs:699"
  },
  {
   "key": "{n} matches",
   "placeholders": 0,
-  "where": "moth-core/src/library_view.rs:689"
+  "where": "moth-core/src/library_view.rs:700"
  },
  {
   "key": "{} (paused)",
@@ -11175,6 +11236,11 @@
   "key": "{} ({} of history)",
   "placeholders": 2,
   "where": "moth-core/src/self_check.rs:371"
+ },
+ {
+  "key": "{} 100%",
+  "placeholders": 1,
+  "where": "moth-core/src/time_basis.rs:55"
  },
  {
   "key": "{} API key",
@@ -11340,12 +11406,12 @@
   "key": "{} change",
   "plural_of": "{} changes|other",
   "placeholders": 1,
-  "where": "moth-core/src/sync_status.rs:290"
+  "where": "moth-core/src/sync_status.rs:294"
  },
  {
   "key": "{} changes|other",
   "placeholders": 1,
-  "where": "moth-core/src/sync_status.rs:290"
+  "where": "moth-core/src/sync_status.rs:294"
  },
  {
   "key": "{} connected",
@@ -11620,7 +11686,7 @@
   "key": "{} game has no length yet and isn't counted.",
   "plural_of": "{} games have no length yet and aren't counted.|other",
   "placeholders": 1,
-  "where": "moth-core/src/tonight_view/picks.rs:110"
+  "where": "moth-core/src/tonight_view/picks.rs:111"
  },
  {
   "key": "{} game has no length yet, so it isn't on the timeline.",
@@ -11724,7 +11790,7 @@
  {
   "key": "{} games have no length yet and aren't counted.|other",
   "placeholders": 1,
-  "where": "moth-core/src/tonight_view/picks.rs:110"
+  "where": "moth-core/src/tonight_view/picks.rs:111"
  },
  {
   "key": "{} games have no length yet, so they aren't on the timeline.|other",
@@ -11901,7 +11967,7 @@
  {
   "key": "{} is far behind",
   "placeholders": 1,
-  "where": "moth-core/src/sync_status.rs:412"
+  "where": "moth-core/src/sync_status.rs:416"
  },
  {
   "key": "{} is finished, from before Moth. It's left out of Stats.",
@@ -12026,7 +12092,7 @@
  {
   "key": "{} left",
   "placeholders": 1,
-  "where": "moth-core/src/library_view.rs:323"
+  "where": "moth-core/src/library_view.rs:325"
  },
  {
   "key": "{} line",
@@ -12055,6 +12121,16 @@
   "where": "moth-core/src/choice_words.rs:90"
  },
  {
+  "key": "{} main + extras",
+  "placeholders": 1,
+  "where": "moth-core/src/time_basis.rs:54"
+ },
+ {
+  "key": "{} main story",
+  "placeholders": 1,
+  "where": "moth-core/src/time_basis.rs:53"
+ },
+ {
   "key": "{} marked finished, from before Moth.",
   "placeholders": 1,
   "where": "moth-core/src/toasts.rs:175"
@@ -12078,12 +12154,12 @@
   "key": "{} minute",
   "plural_of": "{} minutes|other",
   "placeholders": 1,
-  "where": "moth-core/src/sync_status.rs:318"
+  "where": "moth-core/src/sync_status.rs:322"
  },
  {
   "key": "{} minutes|other",
   "placeholders": 1,
-  "where": "moth-core/src/sync_status.rs:318"
+  "where": "moth-core/src/sync_status.rs:322"
  },
  {
   "key": "{} need your decision|other",
@@ -12145,7 +12221,7 @@
  {
   "key": "{} of {} changes",
   "placeholders": 2,
-  "where": "moth-core/src/sync_status.rs:405"
+  "where": "moth-core/src/sync_status.rs:409"
  },
  {
   "key": "{} of {}, the {} you planned.",
@@ -12491,7 +12567,7 @@
  {
   "key": "{} · held while sync is paused",
   "placeholders": 1,
-  "where": "moth-core/src/sync_status.rs:357"
+  "where": "moth-core/src/sync_status.rs:361"
  },
  {
   "key": "{} · not scanned yet",
@@ -12506,7 +12582,7 @@
  {
   "key": "{} · this device",
   "placeholders": 1,
-  "where": "moth-core/src/sync_status.rs:386"
+  "where": "moth-core/src/sync_status.rs:390"
  },
  {
   "key": "{} · {} on {}",
@@ -12516,7 +12592,7 @@
  {
   "key": "{} · {} · last seen {}",
   "placeholders": 3,
-  "where": "moth-core/src/sync_status.rs:357"
+  "where": "moth-core/src/sync_status.rs:361"
  },
  {
   "key": "{} · {} · since {}",
@@ -12531,7 +12607,7 @@
  {
   "key": "{}% of library",
   "placeholders": 1,
-  "where": "moth-core/src/library_view.rs:612"
+  "where": "moth-core/src/library_view.rs:623"
  },
  {
   "key": "{}% through",
@@ -12546,7 +12622,7 @@
  {
   "key": "{}'s clock is {} ahead. Its newest changes are held back until this device's clock reaches them.",
   "placeholders": 2,
-  "where": "moth-core/src/sync_status.rs:325"
+  "where": "moth-core/src/sync_status.rs:329"
  },
  {
   "key": "{}, from {}",
@@ -12606,7 +12682,7 @@
  {
   "key": "{}: another device saves in a newer format; update Moth here to receive its changes",
   "placeholders": 1,
-  "where": "src-tauri/src/device_sync.rs:1246"
+  "where": "src-tauri/src/device_sync.rs:1333"
  },
  {
   "key": "{}: count the {} the computer was asleep?",

@@ -3528,5 +3528,20 @@
   "Your library is on its way. Go on with setup while it syncs.": "라이브러리가 오고 있어요. 동기화하는 동안 나머지 준비를 계속하세요.",
   "Your profile": "내 프로필",
   "Your stores": "내 스토어",
-  "{} reads these, so there is nothing to sign in to here.": "{}이(가) 이걸 읽어서 여기서는 로그인할 게 없어요."
+  "{} reads these, so there is nothing to sign in to here.": "{}이(가) 이걸 읽어서 여기서는 로그인할 게 없어요.",
+  "Ask it to send again": "다시 보내 달라고 요청",
+  "Ask {} to send again": "{}에 다시 보내 달라고 요청",
+  "Asked {} to send again. Moth syncs when it answers.": "{}에 다시 보내 달라고 요청했어요. 응답하면 Moth가 동기화해요.",
+  "Choose a sync folder first.": "먼저 동기화 폴더를 선택하세요.",
+  "It isn't paired with this device any more.": "더 이상 이 기기와 페어링되어 있지 않아요.",
+  "Last sync had {} problem": "마지막 동기화에 문제가 {}개 있었어요",
+  "Last sync had {} problems|other": "마지막 동기화에 문제가 {}개 있었어요",
+  "Pair again": "다시 페어링",
+  "Sign in to Google Drive": "Google 드라이브에 로그인",
+  "Sync again": "다시 동기화",
+  "That day isn't a date Moth can read.": "그날은 Moth가 읽을 수 있는 날짜가 아니에요.",
+  "your estimate": "내 예상",
+  "{} 100%": "{} 100%",
+  "{} main + extras": "{} 메인 스토리 + 추가 요소",
+  "{} main story": "{} 메인 스토리"
 }

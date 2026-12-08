@@ -3769,5 +3769,22 @@
   "Your library is on its way. Go on with setup while it syncs.": "הספרייה שלך בדרך. המשך בהגדרה בזמן שהיא מסתנכרנת.",
   "Your profile": "הפרופיל שלך",
   "Your stores": "החנויות שלך",
-  "{} reads these, so there is nothing to sign in to here.": "{} קורא אותם, אז אין לאן להיכנס כאן."
+  "{} reads these, so there is nothing to sign in to here.": "{} קורא אותם, אז אין לאן להיכנס כאן.",
+  "Ask it to send again": "בקש לשלוח שוב",
+  "Ask {} to send again": "בקש מ־{} לשלוח שוב",
+  "Asked {} to send again. Moth syncs when it answers.": "נשלחה בקשה ל־{} לשלוח שוב. Moth יסנכרן כשיענה.",
+  "Choose a sync folder first.": "בחר קודם תיקיית סנכרון.",
+  "It isn't paired with this device any more.": "הוא כבר לא מצומד למכשיר הזה.",
+  "Last sync had {} problem": "בסנכרון האחרון הייתה {} בעיה",
+  "Last sync had {} problems|one": "בסנכרון האחרון הייתה {} בעיה",
+  "Last sync had {} problems|other": "בסנכרון האחרון היו {} בעיות",
+  "Last sync had {} problems|two": "בסנכרון האחרון היו {} בעיות",
+  "Pair again": "צמד שוב",
+  "Sign in to Google Drive": "התחבר ל־Google Drive",
+  "Sync again": "סנכרן שוב",
+  "That day isn't a date Moth can read.": "היום הזה אינו תאריך ש־Moth יכול לקרוא.",
+  "your estimate": "ההערכה שלך",
+  "{} 100%": "{} ‏100%",
+  "{} main + extras": "{} עלילה ראשית + תוספות",
+  "{} main story": "{} עלילה ראשית"
 }

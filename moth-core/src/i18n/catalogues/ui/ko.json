@@ -1105,5 +1105,17 @@
  "Store prices without a key, in US dollars, converted to your currency.": "키 없이 가져오는 스토어 가격이에요. 미국 달러로 받아 내 통화로 바꿔요.",
  "Where prices come from": "가격 출처",
  "With a key, your wishlist game names go to isthereanydeal.com once a day.": "키를 쓰면 위시리스트 게임 이름이 하루에 한 번 isthereanydeal.com으로 전송돼요.",
- "about {}": "약 {}"
+ "about {}": "약 {}",
+ "Just now": "방금",
+ "No game matches {}": "{}와(과) 일치하는 게임이 없어요",
+ "No play on this day.": "이날은 플레이하지 않았어요.",
+ "Recent changes": "최근 변경",
+ "Sessions on {}": "{} 세션",
+ "Undo: {}": "실행 취소: {}",
+ "Undone: {}": "취소됨: {}",
+ "{} min ago": "{}분 전",
+ "{} min ago|other": "{}분 전",
+ "{} · stays here until a sync goes through": "{} · 동기화가 될 때까지 여기에 남아요",
+ "{}h ago": "{}시간 전",
+ "{}h ago|other": "{}시간 전"
 }

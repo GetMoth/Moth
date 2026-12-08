@@ -1137,5 +1137,19 @@
  "Store prices without a key, in US dollars, converted to your currency.": "Áruházi árak kulcs nélkül, amerikai dollárban, a te pénznemedre átváltva.",
  "Where prices come from": "Honnan jönnek az árak",
  "With a key, your wishlist game names go to isthereanydeal.com once a day.": "Kulccsal a kívánságlistád játékainak nevei naponta egyszer az isthereanydeal.com-ra kerülnek.",
- "about {}": "kb. {}"
+ "about {}": "kb. {}",
+ "Just now": "Épp most",
+ "No game matches {}": "Egy játék sem felel meg ennek: {}",
+ "No play on this day.": "Ezen a napon nem volt játék.",
+ "Recent changes": "Legutóbbi változások",
+ "Sessions on {}": "Menetek: {}",
+ "Undo: {}": "Visszavonás: {}",
+ "Undone: {}": "Visszavonva: {}",
+ "{} min ago": "{} perce",
+ "{} min ago|one": "{} perce",
+ "{} min ago|other": "{} perce",
+ "{} · stays here until a sync goes through": "{} · itt marad, amíg egy szinkron sikerül",
+ "{}h ago": "{} órája",
+ "{}h ago|one": "{} órája",
+ "{}h ago|other": "{} órája"
 }

@@ -3717,5 +3717,22 @@
   "Your library is on its way. Go on with setup while it syncs.": "Tu biblioteca está en camino. Sigue con la configuración mientras se sincroniza.",
   "Your profile": "Tu perfil",
   "Your stores": "Tus tiendas",
-  "{} reads these, so there is nothing to sign in to here.": "{} los lee, así que aquí no hay que iniciar sesión en nada."
+  "{} reads these, so there is nothing to sign in to here.": "{} los lee, así que aquí no hay que iniciar sesión en nada.",
+  "Ask it to send again": "Pedir que lo envíe de nuevo",
+  "Ask {} to send again": "Pedir a {} que lo envíe de nuevo",
+  "Asked {} to send again. Moth syncs when it answers.": "Se pidió a {} que lo envíe de nuevo. Moth sincroniza cuando responda.",
+  "Choose a sync folder first.": "Elige primero una carpeta de sincronización.",
+  "It isn't paired with this device any more.": "Ya no está vinculado con este dispositivo.",
+  "Last sync had {} problem": "La última sincronización tuvo {} problema",
+  "Last sync had {} problems|many": "La última sincronización tuvo {} problemas",
+  "Last sync had {} problems|one": "La última sincronización tuvo {} problema",
+  "Last sync had {} problems|other": "La última sincronización tuvo {} problemas",
+  "Pair again": "Vincular de nuevo",
+  "Sign in to Google Drive": "Iniciar sesión en Google Drive",
+  "Sync again": "Sincronizar de nuevo",
+  "That day isn't a date Moth can read.": "Ese día no es una fecha que Moth pueda leer.",
+  "your estimate": "tu estimación",
+  "{} 100%": "{} 100 %",
+  "{} main + extras": "{} historia principal + extras",
+  "{} main story": "{} historia principal"
 }

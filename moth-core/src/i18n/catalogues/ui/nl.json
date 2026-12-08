@@ -1127,5 +1127,19 @@
  "Store prices without a key, in US dollars, converted to your currency.": "Winkelprijzen zonder sleutel, in Amerikaanse dollars, omgerekend naar jouw valuta.",
  "Where prices come from": "Waar de prijzen vandaan komen",
  "With a key, your wishlist game names go to isthereanydeal.com once a day.": "Met een sleutel gaan de namen van de games op je verlanglijst één keer per dag naar isthereanydeal.com.",
- "about {}": "ca. {}"
+ "about {}": "ca. {}",
+ "Just now": "Zojuist",
+ "No game matches {}": "Geen game past bij {}",
+ "No play on this day.": "Niet gespeeld op deze dag.",
+ "Recent changes": "Recente wijzigingen",
+ "Sessions on {}": "Sessies op {}",
+ "Undo: {}": "Ongedaan maken: {}",
+ "Undone: {}": "Ongedaan gemaakt: {}",
+ "{} min ago": "{} min geleden",
+ "{} min ago|one": "{} min geleden",
+ "{} min ago|other": "{} min geleden",
+ "{} · stays here until a sync goes through": "{} · blijft hier tot een synchronisatie lukt",
+ "{}h ago": "{} u geleden",
+ "{}h ago|one": "{} u geleden",
+ "{}h ago|other": "{} u geleden"
 }

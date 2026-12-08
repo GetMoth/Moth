@@ -3583,5 +3583,21 @@
   "Your library is on its way. Go on with setup while it syncs.": "Kitaplığın yolda. Eşitlenirken kuruluma devam et.",
   "Your profile": "Profilin",
   "Your stores": "Mağazaların",
-  "{} reads these, so there is nothing to sign in to here.": "Bunları {} okuyor, yani burada giriş yapılacak bir şey yok."
+  "{} reads these, so there is nothing to sign in to here.": "Bunları {} okuyor, yani burada giriş yapılacak bir şey yok.",
+  "Ask it to send again": "Yeniden göndermesini iste",
+  "Ask {} to send again": "{} cihazından yeniden göndermesini iste",
+  "Asked {} to send again. Moth syncs when it answers.": "{} cihazından yeniden göndermesi istendi. Yanıt verince Moth eşitler.",
+  "Choose a sync folder first.": "Önce bir eşitleme klasörü seç.",
+  "It isn't paired with this device any more.": "Artık bu cihazla eşleşmiş değil.",
+  "Last sync had {} problem": "Son eşitlemede {} sorun vardı",
+  "Last sync had {} problems|one": "Son eşitlemede {} sorun vardı",
+  "Last sync had {} problems|other": "Son eşitlemede {} sorun vardı",
+  "Pair again": "Yeniden eşleştir",
+  "Sign in to Google Drive": "Google Drive'da oturum aç",
+  "Sync again": "Yeniden eşitle",
+  "That day isn't a date Moth can read.": "Bu gün, Moth'un okuyabildiği bir tarih değil.",
+  "your estimate": "senin tahminin",
+  "{} 100%": "{} %100",
+  "{} main + extras": "{} ana hikâye + ekstralar",
+  "{} main story": "{} ana hikâye"
 }

@@ -3649,5 +3649,21 @@
   "Your library is on its way. Go on with setup while it syncs.": "Je bibliotheek is onderweg. Ga verder met instellen terwijl hij synchroniseert.",
   "Your profile": "Je profiel",
   "Your stores": "Je winkels",
-  "{} reads these, so there is nothing to sign in to here.": "{} leest deze, dus hier hoef je je nergens aan te melden."
+  "{} reads these, so there is nothing to sign in to here.": "{} leest deze, dus hier hoef je je nergens aan te melden.",
+  "Ask it to send again": "Vraag opnieuw te sturen",
+  "Ask {} to send again": "Vraag {} opnieuw te sturen",
+  "Asked {} to send again. Moth syncs when it answers.": "{} gevraagd opnieuw te sturen. Moth synchroniseert zodra het antwoordt.",
+  "Choose a sync folder first.": "Kies eerst een synchronisatiemap.",
+  "It isn't paired with this device any more.": "Het is niet meer gekoppeld aan dit apparaat.",
+  "Last sync had {} problem": "Laatste synchronisatie had {} probleem",
+  "Last sync had {} problems|one": "Laatste synchronisatie had {} probleem",
+  "Last sync had {} problems|other": "Laatste synchronisatie had {} problemen",
+  "Pair again": "Opnieuw koppelen",
+  "Sign in to Google Drive": "Inloggen bij Google Drive",
+  "Sync again": "Opnieuw synchroniseren",
+  "That day isn't a date Moth can read.": "Die dag is geen datum die Moth kan lezen.",
+  "your estimate": "jouw schatting",
+  "{} 100%": "{} 100%",
+  "{} main + extras": "{} hoofdverhaal + extra's",
+  "{} main story": "{} hoofdverhaal"
 }

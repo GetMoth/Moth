@@ -1169,5 +1169,21 @@
  "Store prices without a key, in US dollars, converted to your currency.": "Cene prodavnica bez ključa, u američkim dolarima, preračunate u tvoju valutu.",
  "Where prices come from": "Odakle dolaze cene",
  "With a key, your wishlist game names go to isthereanydeal.com once a day.": "Sa ključem se imena igara sa tvoje liste želja jednom dnevno šalju na isthereanydeal.com.",
- "about {}": "oko {}"
+ "about {}": "oko {}",
+ "Just now": "Upravo sada",
+ "No game matches {}": "Nijedna igra ne odgovara za {}",
+ "No play on this day.": "Tog dana nije bilo igranja.",
+ "Recent changes": "Nedavne promene",
+ "Sessions on {}": "Sesije: {}",
+ "Undo: {}": "Poništi: {}",
+ "Undone: {}": "Poništeno: {}",
+ "{} min ago": "pre {} min",
+ "{} min ago|few": "pre {} min",
+ "{} min ago|one": "pre {} min",
+ "{} min ago|other": "pre {} min",
+ "{} · stays here until a sync goes through": "{} · ostaje ovde dok sinhronizacija ne prođe",
+ "{}h ago": "pre {} h",
+ "{}h ago|few": "pre {} h",
+ "{}h ago|one": "pre {} h",
+ "{}h ago|other": "pre {} h"
 }

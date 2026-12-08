@@ -1137,5 +1137,19 @@
  "Store prices without a key, in US dollars, converted to your currency.": "Poehinnad ilma võtmeta, USA dollarites, ümber arvutatud sinu valuutasse.",
  "Where prices come from": "Kust hinnad tulevad",
  "With a key, your wishlist game names go to isthereanydeal.com once a day.": "Võtmega saadetakse sinu soovinimekirja mängude nimed kord päevas aadressile isthereanydeal.com.",
- "about {}": "umbes {}"
+ "about {}": "umbes {}",
+ "Just now": "Just praegu",
+ "No game matches {}": "Ükski mäng ei vasta otsingule {}",
+ "No play on this day.": "Sel päeval ei mängitud.",
+ "Recent changes": "Hiljutised muudatused",
+ "Sessions on {}": "Seansid: {}",
+ "Undo: {}": "Võta tagasi: {}",
+ "Undone: {}": "Tagasi võetud: {}",
+ "{} min ago": "{} min tagasi",
+ "{} min ago|one": "{} min tagasi",
+ "{} min ago|other": "{} min tagasi",
+ "{} · stays here until a sync goes through": "{} · jääb siia, kuni sünkroonimine õnnestub",
+ "{}h ago": "{} h tagasi",
+ "{}h ago|one": "{} h tagasi",
+ "{}h ago|other": "{} h tagasi"
 }

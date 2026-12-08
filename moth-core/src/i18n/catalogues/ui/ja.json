@@ -1105,5 +1105,17 @@
  "Store prices without a key, in US dollars, converted to your currency.": "キー不要のストア価格です。米ドルで取得し、あなたの通貨に換算します。",
  "Where prices come from": "価格の取得元",
  "With a key, your wishlist game names go to isthereanydeal.com once a day.": "キーを使うと、ウィッシュリストのゲーム名が 1 日 1 回 isthereanydeal.com に送られます。",
- "about {}": "約{}"
+ "about {}": "約{}",
+ "Just now": "たった今",
+ "No game matches {}": "{} に一致するゲームはありません",
+ "No play on this day.": "この日はプレイしていません。",
+ "Recent changes": "最近の変更",
+ "Sessions on {}": "{} のセッション",
+ "Undo: {}": "元に戻す：{}",
+ "Undone: {}": "元に戻しました：{}",
+ "{} min ago": "{}分前",
+ "{} min ago|other": "{}分前",
+ "{} · stays here until a sync goes through": "{} · 同期が通るまでここに残ります",
+ "{}h ago": "{}時間前",
+ "{}h ago|other": "{}時間前"
 }

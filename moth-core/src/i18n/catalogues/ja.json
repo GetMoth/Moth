@@ -2726,5 +2726,20 @@
   "Your library is on its way. Go on with setup while it syncs.": "ライブラリを同期しています。そのあいだにセットアップを進めてください。",
   "Your profile": "プロフィール",
   "Your stores": "ストア",
-  "{} reads these, so there is nothing to sign in to here.": "{} がこれらを読み取るので、ここでサインインするものはありません。"
+  "{} reads these, so there is nothing to sign in to here.": "{} がこれらを読み取るので、ここでサインインするものはありません。",
+  "Ask it to send again": "もう一度送るよう頼む",
+  "Ask {} to send again": "{} にもう一度送るよう頼む",
+  "Asked {} to send again. Moth syncs when it answers.": "{} にもう一度送るよう頼みました。応答したら Moth が同期します。",
+  "Choose a sync folder first.": "先に同期フォルダーを選んでください。",
+  "It isn't paired with this device any more.": "このデバイスとはもうペアリングされていません。",
+  "Last sync had {} problem": "前回の同期で問題が {} 件ありました",
+  "Last sync had {} problems|other": "前回の同期で問題が {} 件ありました",
+  "Pair again": "もう一度ペアリング",
+  "Sign in to Google Drive": "Google ドライブにサインイン",
+  "Sync again": "もう一度同期",
+  "That day isn't a date Moth can read.": "その日は Moth が読める日付ではありません。",
+  "your estimate": "あなたの見積もり",
+  "{} 100%": "{} 100%",
+  "{} main + extras": "{} メインストーリー+やり込み",
+  "{} main story": "{} メインストーリー"
 }

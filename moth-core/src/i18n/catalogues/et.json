@@ -3649,5 +3649,21 @@
   "Your library is on its way. Go on with setup while it syncs.": "Su kogu on teel. Jätka seadistamist, kuni see sünkroonib.",
   "Your profile": "Sinu profiil",
   "Your stores": "Sinu poed",
-  "{} reads these, so there is nothing to sign in to here.": "{} loeb neid, nii et siin pole millessegi sisse logida."
+  "{} reads these, so there is nothing to sign in to here.": "{} loeb neid, nii et siin pole millessegi sisse logida.",
+  "Ask it to send again": "Palu uuesti saata",
+  "Ask {} to send again": "Palu seadmel {} uuesti saata",
+  "Asked {} to send again. Moth syncs when it answers.": "Palusid seadmel {} uuesti saata. Moth sünkroonib, kui see vastab.",
+  "Choose a sync folder first.": "Vali kõigepealt sünkroonimiskaust.",
+  "It isn't paired with this device any more.": "See pole enam selle seadmega seotud.",
+  "Last sync had {} problem": "Viimasel sünkroonimisel oli {} probleem",
+  "Last sync had {} problems|one": "Viimasel sünkroonimisel oli {} probleem",
+  "Last sync had {} problems|other": "Viimasel sünkroonimisel oli {} probleemi",
+  "Pair again": "Seo uuesti",
+  "Sign in to Google Drive": "Logi sisse Google Drive'i",
+  "Sync again": "Sünkrooni uuesti",
+  "That day isn't a date Moth can read.": "See päev pole kuupäev, mida Moth oskab lugeda.",
+  "your estimate": "sinu hinnang",
+  "{} 100%": "{} 100%",
+  "{} main + extras": "{} põhilugu + lisad",
+  "{} main story": "{} põhilugu"
 }

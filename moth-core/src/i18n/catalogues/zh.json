@@ -3528,5 +3528,20 @@
   "Your library is on its way. Go on with setup while it syncs.": "你的游戏库正在路上。同步时可以继续设置。",
   "Your profile": "你的个人资料",
   "Your stores": "你的商店",
-  "{} reads these, so there is nothing to sign in to here.": "{} 会读取这些，所以这里不用登录任何东西。"
+  "{} reads these, so there is nothing to sign in to here.": "{} 会读取这些，所以这里不用登录任何东西。",
+  "Ask it to send again": "请它重新发送",
+  "Ask {} to send again": "请 {} 重新发送",
+  "Asked {} to send again. Moth syncs when it answers.": "已请 {} 重新发送。它回应后 Moth 会同步。",
+  "Choose a sync folder first.": "请先选择同步文件夹。",
+  "It isn't paired with this device any more.": "它已不再与此设备配对。",
+  "Last sync had {} problem": "上次同步有 {} 个问题",
+  "Last sync had {} problems|other": "上次同步有 {} 个问题",
+  "Pair again": "重新配对",
+  "Sign in to Google Drive": "登录 Google 云端硬盘",
+  "Sync again": "重新同步",
+  "That day isn't a date Moth can read.": "这一天不是 Moth 能读取的日期。",
+  "your estimate": "你的估计",
+  "{} 100%": "{} 100%",
+  "{} main + extras": "{} 主线+支线",
+  "{} main story": "{} 主线"
 }

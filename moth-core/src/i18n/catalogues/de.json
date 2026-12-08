@@ -3653,5 +3653,21 @@
   "Your library is on its way. Go on with setup while it syncs.": "Deine Bibliothek ist unterwegs. Mach mit der Einrichtung weiter, während sie synchronisiert.",
   "Your profile": "Dein Profil",
   "Your stores": "Deine Stores",
-  "{} reads these, so there is nothing to sign in to here.": "{} liest diese, also musst du dich hier nirgends anmelden."
+  "{} reads these, so there is nothing to sign in to here.": "{} liest diese, also musst du dich hier nirgends anmelden.",
+  "Ask it to send again": "Erneut senden lassen",
+  "Ask {} to send again": "{} erneut senden lassen",
+  "Asked {} to send again. Moth syncs when it answers.": "{} wurde gebeten, erneut zu senden. Moth synchronisiert, sobald es antwortet.",
+  "Choose a sync folder first.": "Wähle zuerst einen Sync-Ordner.",
+  "It isn't paired with this device any more.": "Es ist nicht mehr mit diesem Gerät gekoppelt.",
+  "Last sync had {} problem": "Letzte Synchronisierung hatte {} Problem",
+  "Last sync had {} problems|one": "Letzte Synchronisierung hatte {} Problem",
+  "Last sync had {} problems|other": "Letzte Synchronisierung hatte {} Probleme",
+  "Pair again": "Erneut koppeln",
+  "Sign in to Google Drive": "Bei Google Drive anmelden",
+  "Sync again": "Erneut synchronisieren",
+  "That day isn't a date Moth can read.": "Dieser Tag ist kein Datum, das Moth lesen kann.",
+  "your estimate": "deine Schätzung",
+  "{} 100%": "{} 100 %",
+  "{} main + extras": "{} Hauptgeschichte + Extras",
+  "{} main story": "{} Hauptgeschichte"
 }

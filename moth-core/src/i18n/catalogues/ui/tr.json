@@ -1127,5 +1127,19 @@
  "Store prices without a key, in US dollars, converted to your currency.": "Anahtarsız mağaza fiyatları, ABD doları cinsinden, para birimine çevrilir.",
  "Where prices come from": "Fiyatlar nereden geliyor",
  "With a key, your wishlist game names go to isthereanydeal.com once a day.": "Anahtarla, istek listendeki oyunların adları günde bir kez isthereanydeal.com'a gönderilir.",
- "about {}": "yaklaşık {}"
+ "about {}": "yaklaşık {}",
+ "Just now": "Az önce",
+ "No game matches {}": "{} ile eşleşen oyun yok",
+ "No play on this day.": "Bu gün oynanmadı.",
+ "Recent changes": "Son değişiklikler",
+ "Sessions on {}": "{} oturumları",
+ "Undo: {}": "Geri al: {}",
+ "Undone: {}": "Geri alındı: {}",
+ "{} min ago": "{} dk önce",
+ "{} min ago|one": "{} dk önce",
+ "{} min ago|other": "{} dk önce",
+ "{} · stays here until a sync goes through": "{} · bir eşitleme başarılı olana kadar burada kalır",
+ "{}h ago": "{} sa önce",
+ "{}h ago|one": "{} sa önce",
+ "{}h ago|other": "{} sa önce"
 }

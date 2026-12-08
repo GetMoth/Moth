@@ -3905,5 +3905,22 @@
   "Your library is on its way. Go on with setup while it syncs.": "Tava bibliotēka ir ceļā. Turpini iestatīšanu, kamēr tā sinhronizējas.",
   "Your profile": "Tavs profils",
   "Your stores": "Tavi veikali",
-  "{} reads these, so there is nothing to sign in to here.": "{} tos nolasa, tāpēc šeit nekur nav jāpiesakās."
+  "{} reads these, so there is nothing to sign in to here.": "{} tos nolasa, tāpēc šeit nekur nav jāpiesakās.",
+  "Ask it to send again": "Lūgt nosūtīt vēlreiz",
+  "Ask {} to send again": "Lūgt {} nosūtīt vēlreiz",
+  "Asked {} to send again. Moth syncs when it answers.": "{} palūgts nosūtīt vēlreiz. Moth sinhronizēs, kad tas atbildēs.",
+  "Choose a sync folder first.": "Vispirms izvēlies sinhronizācijas mapi.",
+  "It isn't paired with this device any more.": "Tā vairs nav savienota pārī ar šo ierīci.",
+  "Last sync had {} problem": "Pēdējā sinhronizācijā bija {} problēma",
+  "Last sync had {} problems|one": "Pēdējā sinhronizācijā bija {} problēma",
+  "Last sync had {} problems|other": "Pēdējā sinhronizācijā bija {} problēmas",
+  "Last sync had {} problems|zero": "Pēdējā sinhronizācijā bija {} problēmu",
+  "Pair again": "Savienot pārī vēlreiz",
+  "Sign in to Google Drive": "Pierakstīties Google Drive",
+  "Sync again": "Sinhronizēt vēlreiz",
+  "That day isn't a date Moth can read.": "Šī diena nav datums, ko Moth spēj nolasīt.",
+  "your estimate": "tavs novērtējums",
+  "{} 100%": "{} 100 %",
+  "{} main + extras": "{} galvenais stāsts + papildinājumi",
+  "{} main story": "{} galvenais sižets"
 }

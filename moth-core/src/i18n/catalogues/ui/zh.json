@@ -1105,5 +1105,17 @@
  "Store prices without a key, in US dollars, converted to your currency.": "无需密钥的商店价格，以美元计，并换算成你的货币。",
  "Where prices come from": "价格来源",
  "With a key, your wishlist game names go to isthereanydeal.com once a day.": "使用密钥后，你愿望单中的游戏名称每天会发送到 isthereanydeal.com 一次。",
- "about {}": "约 {}"
+ "about {}": "约 {}",
+ "Just now": "刚刚",
+ "No game matches {}": "没有与 {} 匹配的游戏",
+ "No play on this day.": "这一天没有游玩。",
+ "Recent changes": "最近的更改",
+ "Sessions on {}": "{} 的游玩记录",
+ "Undo: {}": "撤销：{}",
+ "Undone: {}": "已撤销：{}",
+ "{} min ago": "{} 分钟前",
+ "{} min ago|other": "{} 分钟前",
+ "{} · stays here until a sync goes through": "{} · 同步成功前会一直留在这里",
+ "{}h ago": "{} 小时前",
+ "{}h ago|other": "{} 小时前"
 }

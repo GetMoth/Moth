@@ -3649,5 +3649,21 @@
   "Your library is on its way. Go on with setup while it syncs.": "Ditt bibliotek är på väg. Fortsätt med inställningen medan det synkas.",
   "Your profile": "Din profil",
   "Your stores": "Dina butiker",
-  "{} reads these, so there is nothing to sign in to here.": "{} läser dessa, så det finns inget att logga in på här."
+  "{} reads these, so there is nothing to sign in to here.": "{} läser dessa, så det finns inget att logga in på här.",
+  "Ask it to send again": "Be den skicka igen",
+  "Ask {} to send again": "Be {} skicka igen",
+  "Asked {} to send again. Moth syncs when it answers.": "Bad {} skicka igen. Moth synkar när den svarar.",
+  "Choose a sync folder first.": "Välj en synkmapp först.",
+  "It isn't paired with this device any more.": "Den är inte längre ihopparad med den här enheten.",
+  "Last sync had {} problem": "Senaste synken hade {} problem",
+  "Last sync had {} problems|one": "Senaste synken hade {} problem",
+  "Last sync had {} problems|other": "Senaste synken hade {} problem",
+  "Pair again": "Para ihop igen",
+  "Sign in to Google Drive": "Logga in på Google Drive",
+  "Sync again": "Synka igen",
+  "That day isn't a date Moth can read.": "Den dagen är inte ett datum som Moth kan läsa.",
+  "your estimate": "din uppskattning",
+  "{} 100%": "{} 100 %",
+  "{} main + extras": "{} huvudhistoria + extra",
+  "{} main story": "{} huvudhistoria"
 }

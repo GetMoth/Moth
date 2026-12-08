@@ -1149,5 +1149,21 @@
  "Store prices without a key, in US dollars, converted to your currency.": "מחירי חנויות ללא מפתח, בדולרים אמריקאים, מומרים למטבע שלך.",
  "Where prices come from": "מאיפה המחירים מגיעים",
  "With a key, your wishlist game names go to isthereanydeal.com once a day.": "עם מפתח, שמות המשחקים ברשימת המשאלות שלך נשלחים אל isthereanydeal.com פעם ביום.",
- "about {}": "בערך {}"
+ "about {}": "בערך {}",
+ "Just now": "עכשיו",
+ "No game matches {}": "אין משחק שמתאים ל־{}",
+ "No play on this day.": "לא שוחק ביום הזה.",
+ "Recent changes": "שינויים אחרונים",
+ "Sessions on {}": "סשנים: {}",
+ "Undo: {}": "ביטול: {}",
+ "Undone: {}": "בוטל: {}",
+ "{} min ago": "לפני {} דקה",
+ "{} min ago|one": "לפני {} דקה",
+ "{} min ago|other": "לפני {} דקות",
+ "{} min ago|two": "לפני {} דקות",
+ "{} · stays here until a sync goes through": "{} · נשאר כאן עד שסנכרון מצליח",
+ "{}h ago": "לפני {} שעה",
+ "{}h ago|one": "לפני {} שעה",
+ "{}h ago|other": "לפני {} שעות",
+ "{}h ago|two": "לפני {} שעות"
 }

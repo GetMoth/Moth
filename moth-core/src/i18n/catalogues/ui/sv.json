@@ -1127,5 +1127,19 @@
  "Store prices without a key, in US dollars, converted to your currency.": "Butikspriser utan nyckel, i amerikanska dollar, omräknade till din valuta.",
  "Where prices come from": "Var priserna kommer ifrån",
  "With a key, your wishlist game names go to isthereanydeal.com once a day.": "Med en nyckel skickas namnen på spelen i din önskelista till isthereanydeal.com en gång om dagen.",
- "about {}": "ca {}"
+ "about {}": "ca {}",
+ "Just now": "Nyss",
+ "No game matches {}": "Inget spel matchar {}",
+ "No play on this day.": "Inget spelat den här dagen.",
+ "Recent changes": "Senaste ändringar",
+ "Sessions on {}": "Spelpass {}",
+ "Undo: {}": "Ångra: {}",
+ "Undone: {}": "Ångrat: {}",
+ "{} min ago": "för {} min sedan",
+ "{} min ago|one": "för {} min sedan",
+ "{} min ago|other": "för {} min sedan",
+ "{} · stays here until a sync goes through": "{} · stannar här tills en synk går igenom",
+ "{}h ago": "för {} tim sedan",
+ "{}h ago|one": "för {} tim sedan",
+ "{}h ago|other": "för {} tim sedan"
 }

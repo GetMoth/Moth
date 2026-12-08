@@ -1105,5 +1105,17 @@
  "Store prices without a key, in US dollars, converted to your currency.": "Giá cửa hàng không cần khóa, tính bằng đô la Mỹ, quy đổi sang tiền tệ của bạn.",
  "Where prices come from": "Giá đến từ đâu",
  "With a key, your wishlist game names go to isthereanydeal.com once a day.": "Có khóa, tên các game trong danh sách mong muốn của bạn được gửi tới isthereanydeal.com mỗi ngày một lần.",
- "about {}": "khoảng {}"
+ "about {}": "khoảng {}",
+ "Just now": "Vừa xong",
+ "No game matches {}": "Không có game nào khớp với {}",
+ "No play on this day.": "Không chơi vào ngày này.",
+ "Recent changes": "Thay đổi gần đây",
+ "Sessions on {}": "Phiên ngày {}",
+ "Undo: {}": "Hoàn tác: {}",
+ "Undone: {}": "Đã hoàn tác: {}",
+ "{} min ago": "{} phút trước",
+ "{} min ago|other": "{} phút trước",
+ "{} · stays here until a sync goes through": "{} · ở lại đây cho đến khi đồng bộ thành công",
+ "{}h ago": "{} giờ trước",
+ "{}h ago|other": "{} giờ trước"
 }

@@ -3525,5 +3525,20 @@
   "Your library is on its way. Go on with setup while it syncs.": "Thư viện của bạn đang trên đường đến. Hãy tiếp tục thiết lập trong lúc đồng bộ.",
   "Your profile": "Hồ sơ của bạn",
   "Your stores": "Cửa hàng của bạn",
-  "{} reads these, so there is nothing to sign in to here.": "{} đọc những thứ này, nên ở đây không cần đăng nhập gì."
+  "{} reads these, so there is nothing to sign in to here.": "{} đọc những thứ này, nên ở đây không cần đăng nhập gì.",
+  "Ask it to send again": "Nhờ gửi lại",
+  "Ask {} to send again": "Nhờ {} gửi lại",
+  "Asked {} to send again. Moth syncs when it answers.": "Đã nhờ {} gửi lại. Moth sẽ đồng bộ khi thiết bị trả lời.",
+  "Choose a sync folder first.": "Hãy chọn thư mục đồng bộ trước.",
+  "It isn't paired with this device any more.": "Thiết bị không còn được ghép nối với thiết bị này.",
+  "Last sync had {} problem": "Lần đồng bộ trước có {} vấn đề",
+  "Last sync had {} problems|other": "Lần đồng bộ trước có {} vấn đề",
+  "Pair again": "Ghép nối lại",
+  "Sign in to Google Drive": "Đăng nhập Google Drive",
+  "Sync again": "Đồng bộ lại",
+  "That day isn't a date Moth can read.": "Ngày đó không phải ngày Moth đọc được.",
+  "your estimate": "ước tính của bạn",
+  "{} 100%": "{} 100%",
+  "{} main + extras": "{} cốt truyện chính + phần thêm",
+  "{} main story": "{} cốt truyện chính"
 }
