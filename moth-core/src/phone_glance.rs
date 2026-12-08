@@ -303,7 +303,7 @@ mod tests {
     use crate::tonight_view::{build, ViewGame};
 
     fn game(id: &str, played: f64, total: f64) -> ViewGame {
-        let estimate = Estimate { total, left: (total - played).max(0.0), low: total, high: total, basis: "HowLongToBeat main story".into(), step: None, length: Default::default() };
+        let estimate = Estimate { total, left: (total - played).max(0.0), low: total, high: total, basis: "HowLongToBeat main story".into(), step: None, length: Default::default(), source: Default::default() };
         ViewGame { appid: id.into(), name: id.to_uppercase(), store: "Steam".into(), played_hours: played, estimate: Some(estimate), days_quiet: Some(2), status: PullStatus::Other, pick_candidate: true, ..Default::default() }
     }
 

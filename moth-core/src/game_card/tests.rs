@@ -17,7 +17,7 @@ fn today() -> NaiveDate {
 }
 
 fn est(total: f64) -> Estimate {
-    Estimate { total, left: 0.0, low: total * 0.85, high: total * 1.2, basis: "HowLongToBeat main story".into(), step: None, length: Default::default() }
+    Estimate { total, left: 0.0, low: total * 0.85, high: total * 1.2, basis: "HowLongToBeat main story".into(), step: None, length: Default::default(), source: Default::default() }
 }
 
 fn plan_of(games: &[(&str, f64, Option<f64>)]) -> Plan {

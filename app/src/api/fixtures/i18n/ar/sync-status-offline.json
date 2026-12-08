@@ -100,5 +100,6 @@
     "code_line": "رمز المزامنة على هذا الجهاز ينتهي بـ 00112233",
     "copy_label": "نسخ رمز المزامنة"
   },
-  "offline": "Mira's phone غير متصل."
+  "offline": "Mira's phone غير متصل.",
+  "last_problems": null
 }

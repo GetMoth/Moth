@@ -3,6 +3,7 @@ import type { Glow } from "./Glow";
 import type { HideReason } from "./HideReason";
 import type { SortRanks } from "./SortRanks";
 import type { Status } from "./Status";
+import type { TimeBasis } from "./TimeBasis";
 import type { TimeBucket } from "./TimeBucket";
 
 export type LibraryTile = { appid: string, name: string, status: Status, status_label: string, 
@@ -34,6 +35,10 @@ kind_label: string | null, glow: Glow,
  * 1-based place in Up next.
  */
 up_next: number | null, up_next_label: string | null, meta: string, 
+/**
+ * The hours, length and source behind the time in `meta`; `None` when `meta` shows none.
+ */
+basis: TimeBasis | null, 
 /**
  * List view's second line: "Roguelike · Action · Steam".
  */

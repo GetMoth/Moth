@@ -207,6 +207,19 @@ pub fn get_nights_view(state: State<AppState>, week: Option<i64>) -> IpcResult<y
     Ok(build_nights(&conn, &state.data_dir, week.unwrap_or(0)).map_err(|e| e.to_string())?)
 }
 
+pub fn build_day(conn: &Connection, data_dir: &Path, date: NaiveDate) -> Result<year_view::DayLog> {
+    let world = World::load(conn, data_dir)?;
+    Ok(year_view::build_day(&input(conn, &world, YearQuery::default())?, date))
+}
+
+/// One day's sessions (`YYYY-MM-DD`), for the sheet a Stats › Day by day dot opens.
+#[tauri::command(async)]
+pub fn get_day_sessions(state: State<AppState>, date: String) -> IpcResult<year_view::DayLog> {
+    let day = NaiveDate::parse_from_str(&date, "%Y-%m-%d").map_err(|_| moth_core::i18n::i18n_key("That day isn't a date Moth can read."))?;
+    let conn = state.open_read()?;
+    Ok(build_day(&conn, &state.data_dir, day).map_err(|e| e.to_string())?)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -216,6 +229,15 @@ mod tests {
         std::fs::create_dir_all(&dir).unwrap();
         let conn = crate::db::open(&dir.join("moth.sqlite3")).unwrap();
         (dir, conn)
+    }
+
+    #[test]
+    fn a_day_with_no_play_reads_as_an_empty_day() {
+        let (dir, conn) = scratch();
+        let day = NaiveDate::from_ymd_opt(2026, 9, 3).unwrap();
+        let log = build_day(&conn, &dir, day).unwrap();
+        assert_eq!((log.date.as_str(), log.items.len()), ("2026-09-03", 0));
+        std::fs::remove_dir_all(&dir).ok();
     }
 
     #[test]

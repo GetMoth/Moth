@@ -214,6 +214,13 @@ pub fn build(input: &YearInput) -> YearView {
     }
 }
 
+/// The sessions of one day (with the one being recorded), for Stats › Day by day's day sheet.
+pub fn build_day(input: &YearInput, day: NaiveDate) -> DayLog {
+    let with_live = live::with_live(input);
+    let input = with_live.as_ref().unwrap_or(input);
+    sessions::day_log(&Ctx::new(input), day)
+}
+
 /// Tonight's Last 7 nights panel: seven days ending today (or the seven before, per `week`) and this calendar week's palette, without building the rest of Year.
 #[derive(Debug, Clone, Serialize)]
 #[cfg_attr(any(test, feature = "ts"), derive(ts_rs::TS), ts(export))]

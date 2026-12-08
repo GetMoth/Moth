@@ -100,5 +100,6 @@
     "code_line": "Код синхронизации на этом устройстве заканчивается на 00112233",
     "copy_label": "Копировать код синхронизации"
   },
-  "offline": null
+  "offline": null,
+  "last_problems": null
 }

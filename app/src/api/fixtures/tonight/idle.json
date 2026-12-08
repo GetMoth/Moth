@@ -577,7 +577,13 @@
         "line": "~11.7h left · 27.3h played",
         "done_label": "done ~2 Oct",
         "install_note": null,
-        "goal_flag": null
+        "goal_flag": null,
+        "basis": {
+          "label": "39h main story · HowLongToBeat",
+          "length_label": "39h main story",
+          "source": "HowLongToBeat",
+          "kind": "hltb"
+        }
       },
       {
         "position": 2,
@@ -618,7 +624,13 @@
         "line": "~11.8h left · 3.2h played",
         "done_label": "done ~2 Oct",
         "install_note": null,
-        "goal_flag": null
+        "goal_flag": null,
+        "basis": {
+          "label": "15h main story · HowLongToBeat",
+          "length_label": "15h main story",
+          "source": "HowLongToBeat",
+          "kind": "hltb"
+        }
       },
       {
         "position": 3,
@@ -642,7 +654,13 @@
         "line": "~24h left · not started",
         "done_label": "done ~8 Oct",
         "install_note": "Not installed",
-        "goal_flag": null
+        "goal_flag": null,
+        "basis": {
+          "label": "24h main story · HowLongToBeat",
+          "length_label": "24h main story",
+          "source": "HowLongToBeat",
+          "kind": "hltb"
+        }
       },
       {
         "position": 4,
@@ -691,7 +709,13 @@
         "line": "~8.5h left · 9.5h played",
         "done_label": "done ~1 Oct",
         "install_note": null,
-        "goal_flag": null
+        "goal_flag": null,
+        "basis": {
+          "label": "18h main story · HowLongToBeat",
+          "length_label": "18h main story",
+          "source": "HowLongToBeat",
+          "kind": "hltb"
+        }
       },
       {
         "position": 5,
@@ -715,7 +739,13 @@
         "line": "~49h left · 61h played",
         "done_label": "done ~21 Oct",
         "install_note": "Not installed",
-        "goal_flag": null
+        "goal_flag": null,
+        "basis": {
+          "label": "110h main story · HowLongToBeat",
+          "length_label": "110h main story",
+          "source": "HowLongToBeat",
+          "kind": "hltb"
+        }
       }
     ]
   },

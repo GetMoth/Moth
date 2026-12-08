@@ -103,5 +103,6 @@
     "code_line": "Az eszköz szinkronkódjának vége: 00112233",
     "copy_label": "Szinkronkód másolása"
   },
-  "offline": null
+  "offline": null,
+  "last_problems": null
 }

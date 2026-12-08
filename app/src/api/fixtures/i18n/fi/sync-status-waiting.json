@@ -100,5 +100,6 @@
     "code_line": "Tämän laitteen synkronointikoodi päättyy merkkeihin 00112233",
     "copy_label": "Kopioi synkronointikoodi"
   },
-  "offline": "Mira's phone on offline-tilassa."
+  "offline": "Mira's phone on offline-tilassa.",
+  "last_problems": null
 }

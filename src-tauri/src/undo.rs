@@ -84,17 +84,36 @@ pub fn push_then_build<T>(conn: &mut Connection, undo: &UndoStore, entry: UndoEn
 #[derive(Default)]
 pub struct UndoStore {
     entries: Mutex<VecDeque<(String, UndoEntry)>>,
+    /// Tokens Notifications › Recent changes still shows: a full store drops the oldest other entry first.
+    kept: Mutex<Vec<String>>,
 }
+
+/// At most this many tokens are kept from being dropped, however many the page names.
+const KEPT_MAX: usize = 20;
 
 impl UndoStore {
     pub fn push(&self, entry: UndoEntry) -> String {
         let token = uuid::Uuid::new_v4().simple().to_string();
         let mut entries = self.entries.lock().unwrap_or_else(|e| e.into_inner());
-        if entries.len() == CAPACITY {
-            entries.pop_front();
-        }
+        self.make_room(&mut entries);
         entries.push_back((token.clone(), entry));
         token
+    }
+
+    fn make_room(&self, entries: &mut VecDeque<(String, UndoEntry)>) {
+        if entries.len() < CAPACITY {
+            return;
+        }
+        let kept = self.kept.lock().unwrap_or_else(|e| e.into_inner());
+        let oldest_free = entries.iter().position(|(t, _)| !kept.contains(t)).unwrap_or(0);
+        entries.remove(oldest_free);
+    }
+
+    /// Names the tokens the Recent changes list shows, so they stay valid while it shows them.
+    pub fn keep(&self, tokens: Vec<String>) {
+        let mut tokens = tokens;
+        tokens.truncate(KEPT_MAX);
+        *self.kept.lock().unwrap_or_else(|e| e.into_inner()) = tokens;
     }
 
     /// Forgets every token; the data they referred to is gone (after Delete all data).
@@ -110,9 +129,7 @@ impl UndoStore {
     /// Puts back an entry whose undo failed, under its own token, so a retry can find it.
     pub fn put_back(&self, token: &str, entry: UndoEntry) {
         let mut entries = self.entries.lock().unwrap_or_else(|e| e.into_inner());
-        if entries.len() == CAPACITY {
-            entries.pop_front();
-        }
+        self.make_room(&mut entries);
         entries.push_back((token.to_string(), entry));
     }
 
@@ -242,6 +259,20 @@ mod tests {
     fn gone_prefix() -> UndoEntry {
         let dir = std::env::temp_dir().join(format!("moth-undo-{}", uuid::Uuid::new_v4()));
         UndoEntry::Prefix { prefix: dir.join("prefix"), aside: dir.join("aside-that-is-gone") }
+    }
+
+    #[test]
+    fn a_token_the_recent_list_shows_outlives_a_full_store() {
+        let store = UndoStore::default();
+        let shown = store.push(gone_prefix());
+        let dropped = store.push(gone_prefix());
+        store.keep(vec![shown.clone()]);
+        for _ in 0..CAPACITY {
+            store.push(gone_prefix());
+        }
+        assert_eq!(store.held(), CAPACITY);
+        assert!(store.take(&shown).is_some(), "the shown change can still be undone");
+        assert!(store.take(&dropped).is_none(), "an unshown older change made room");
     }
 
     #[test]

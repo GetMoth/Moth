@@ -103,5 +103,6 @@
     "code_line": "Sync code on this device ends with 00112233",
     "copy_label": "Copy sync code"
   },
-  "offline": null
+  "offline": null,
+  "last_problems": null
 }

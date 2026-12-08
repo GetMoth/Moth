@@ -291,7 +291,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "火 1、17m、ほとんどがZenless Zone Zero"
+              "aria": "火 1、17m、ほとんどがZenless Zone Zero",
+              "date": "2026-09-01"
             },
             {
               "label": "水 2",
@@ -304,7 +305,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "水 2、5.3h、ほとんどがAnimal Well"
+              "aria": "水 2、5.3h、ほとんどがAnimal Well",
+              "date": "2026-09-02"
             },
             {
               "label": "木 3",
@@ -317,7 +319,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "木 3、19m、ほとんどがZenless Zone Zero"
+              "aria": "木 3、19m、ほとんどがZenless Zone Zero",
+              "date": "2026-09-03"
             },
             {
               "label": "金 4",
@@ -330,7 +333,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "金 4、1.8h、ほとんどがHollow Knight: Silksong"
+              "aria": "金 4、1.8h、ほとんどがHollow Knight: Silksong",
+              "date": "2026-09-04"
             },
             {
               "label": "土 5",
@@ -343,7 +347,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "土 5、4.2h、ほとんどがHollow Knight: Silksong"
+              "aria": "土 5、4.2h、ほとんどがHollow Knight: Silksong",
+              "date": "2026-09-05"
             },
             {
               "label": "日 6",
@@ -356,7 +361,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "日 6、5.3h、ほとんどがOuter Wilds"
+              "aria": "日 6、5.3h、ほとんどがOuter Wilds",
+              "date": "2026-09-06"
             }
           ]
         },
@@ -384,7 +390,8 @@
               },
               "now": false,
               "best": true,
-              "aria": "月 7、6.3h、ほとんどがHollow Knight: Silksong"
+              "aria": "月 7、6.3h、ほとんどがHollow Knight: Silksong",
+              "date": "2026-09-07"
             },
             {
               "label": "火 8",
@@ -397,7 +404,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "火 8、3h、ほとんどがHollow Knight: Silksong"
+              "aria": "火 8、3h、ほとんどがHollow Knight: Silksong",
+              "date": "2026-09-08"
             },
             {
               "label": "水 9",
@@ -410,7 +418,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "水 9、1.4h、ほとんどがInscryption"
+              "aria": "水 9、1.4h、ほとんどがInscryption",
+              "date": "2026-09-09"
             },
             {
               "label": "木 10",
@@ -423,7 +432,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "木 10、3.5h、ほとんどがHollow Knight: Silksong"
+              "aria": "木 10、3.5h、ほとんどがHollow Knight: Silksong",
+              "date": "2026-09-10"
             },
             {
               "label": "金 11",
@@ -436,7 +446,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "金 11、17m、ほとんどがZenless Zone Zero"
+              "aria": "金 11、17m、ほとんどがZenless Zone Zero",
+              "date": "2026-09-11"
             },
             {
               "label": "土 12",
@@ -449,7 +460,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "土 12、5.1h、ほとんどがHollow Knight: Silksong"
+              "aria": "土 12、5.1h、ほとんどがHollow Knight: Silksong",
+              "date": "2026-09-12"
             },
             {
               "label": "日 13",
@@ -462,7 +474,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "日 13、23m、ほとんどがZenless Zone Zero"
+              "aria": "日 13、23m、ほとんどがZenless Zone Zero",
+              "date": "2026-09-13"
             }
           ]
         },
@@ -490,7 +503,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "月 14、1h、ほとんどがHollow Knight: Silksong"
+              "aria": "月 14、1h、ほとんどがHollow Knight: Silksong",
+              "date": "2026-09-14"
             },
             {
               "label": "火 15",
@@ -503,7 +517,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "火 15、2.5h、ほとんどがHollow Knight: Silksong"
+              "aria": "火 15、2.5h、ほとんどがHollow Knight: Silksong",
+              "date": "2026-09-15"
             },
             {
               "label": "水 16",
@@ -513,7 +528,8 @@
               "top": null,
               "now": false,
               "best": false,
-              "aria": "水 16、0h"
+              "aria": "水 16、0h",
+              "date": "2026-09-16"
             },
             {
               "label": "木 17",
@@ -523,7 +539,8 @@
               "top": null,
               "now": false,
               "best": false,
-              "aria": "木 17、0h"
+              "aria": "木 17、0h",
+              "date": "2026-09-17"
             },
             {
               "label": "金 18",
@@ -536,7 +553,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "金 18、24m、ほとんどがZenless Zone Zero"
+              "aria": "金 18、24m、ほとんどがZenless Zone Zero",
+              "date": "2026-09-18"
             },
             {
               "label": "土 19",
@@ -546,7 +564,8 @@
               "top": null,
               "now": false,
               "best": false,
-              "aria": "土 19、0h"
+              "aria": "土 19、0h",
+              "date": "2026-09-19"
             },
             {
               "label": "日 20",
@@ -559,7 +578,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "日 20、4.6h、ほとんどがTunic"
+              "aria": "日 20、4.6h、ほとんどがTunic",
+              "date": "2026-09-20"
             }
           ]
         },
@@ -587,7 +607,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "月 21、2.2h、ほとんどがDeep Rock Galactic"
+              "aria": "月 21、2.2h、ほとんどがDeep Rock Galactic",
+              "date": "2026-09-21"
             },
             {
               "label": "火 22",
@@ -600,7 +621,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "火 22、1h、ほとんどがDave the Diver"
+              "aria": "火 22、1h、ほとんどがDave the Diver",
+              "date": "2026-09-22"
             },
             {
               "label": "水 23",
@@ -613,7 +635,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "水 23、3h、ほとんどがHollow Knight: Silksong"
+              "aria": "水 23、3h、ほとんどがHollow Knight: Silksong",
+              "date": "2026-09-23"
             },
             {
               "label": "木 24",
@@ -626,7 +649,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "木 24、3.3h、ほとんどがBalatro"
+              "aria": "木 24、3.3h、ほとんどがBalatro",
+              "date": "2026-09-24"
             },
             {
               "label": "金 25",
@@ -639,7 +663,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "金 25、1.6h、ほとんどがHollow Knight"
+              "aria": "金 25、1.6h、ほとんどがHollow Knight",
+              "date": "2026-09-25"
             },
             {
               "label": "土 26",
@@ -649,7 +674,8 @@
               "top": null,
               "now": true,
               "best": false,
-              "aria": "土 26、0h"
+              "aria": "土 26、0h",
+              "date": "2026-09-26"
             }
           ]
         }

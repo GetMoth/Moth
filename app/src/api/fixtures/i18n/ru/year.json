@@ -557,7 +557,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Неделя 1, 11.5h, в основном Hades"
+              "aria": "Неделя 1, 11.5h, в основном Hades",
+              "date": null
             },
             {
               "label": "Нед. 2",
@@ -570,7 +571,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Неделя 2, 16.6h, в основном Hades"
+              "aria": "Неделя 2, 16.6h, в основном Hades",
+              "date": null
             },
             {
               "label": "Нед. 3",
@@ -583,7 +585,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Неделя 3, 18.9h, в основном Hades"
+              "aria": "Неделя 3, 18.9h, в основном Hades",
+              "date": null
             },
             {
               "label": "Нед. 4",
@@ -596,7 +599,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Неделя 4, 13.8h, в основном Hades"
+              "aria": "Неделя 4, 13.8h, в основном Hades",
+              "date": null
             },
             {
               "label": "Нед. 5",
@@ -609,7 +613,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Неделя 5, 12.5h, в основном Hades"
+              "aria": "Неделя 5, 12.5h, в основном Hades",
+              "date": null
             }
           ]
         },
@@ -637,7 +642,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Неделя 6, 12.9h, в основном Hades"
+              "aria": "Неделя 6, 12.9h, в основном Hades",
+              "date": null
             },
             {
               "label": "Нед. 7",
@@ -650,7 +656,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Неделя 7, 20.8h, в основном Hades"
+              "aria": "Неделя 7, 20.8h, в основном Hades",
+              "date": null
             },
             {
               "label": "Нед. 8",
@@ -663,7 +670,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Неделя 8, 18.1h, в основном Hades"
+              "aria": "Неделя 8, 18.1h, в основном Hades",
+              "date": null
             },
             {
               "label": "Нед. 9",
@@ -676,7 +684,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Неделя 9, 11.7h, в основном Hades"
+              "aria": "Неделя 9, 11.7h, в основном Hades",
+              "date": null
             }
           ]
         },
@@ -704,7 +713,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Неделя 10, 8.6h, в основном Dead Cells"
+              "aria": "Неделя 10, 8.6h, в основном Dead Cells",
+              "date": null
             },
             {
               "label": "Нед. 11",
@@ -717,7 +727,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Неделя 11, 12.8h, в основном Dead Cells"
+              "aria": "Неделя 11, 12.8h, в основном Dead Cells",
+              "date": null
             },
             {
               "label": "Нед. 12",
@@ -730,7 +741,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Неделя 12, 11.8h, в основном Outer Wilds"
+              "aria": "Неделя 12, 11.8h, в основном Outer Wilds",
+              "date": null
             },
             {
               "label": "Нед. 13",
@@ -743,7 +755,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Неделя 13, 19.3h, в основном Dead Cells"
+              "aria": "Неделя 13, 19.3h, в основном Dead Cells",
+              "date": null
             },
             {
               "label": "Нед. 14",
@@ -756,7 +769,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Неделя 14, 23.4h, в основном Inscryption"
+              "aria": "Неделя 14, 23.4h, в основном Inscryption",
+              "date": null
             }
           ]
         },
@@ -784,7 +798,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Неделя 15, 14.1h, в основном Inscryption"
+              "aria": "Неделя 15, 14.1h, в основном Inscryption",
+              "date": null
             },
             {
               "label": "Нед. 16",
@@ -797,7 +812,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Неделя 16, 17.5h, в основном Inscryption"
+              "aria": "Неделя 16, 17.5h, в основном Inscryption",
+              "date": null
             },
             {
               "label": "Нед. 17",
@@ -810,7 +826,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Неделя 17, 5.4h, в основном Inscryption"
+              "aria": "Неделя 17, 5.4h, в основном Inscryption",
+              "date": null
             },
             {
               "label": "Нед. 18",
@@ -823,7 +840,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Неделя 18, 10.5h, в основном Inscryption"
+              "aria": "Неделя 18, 10.5h, в основном Inscryption",
+              "date": null
             }
           ]
         },
@@ -851,7 +869,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Неделя 19, 11.9h, в основном Outer Wilds"
+              "aria": "Неделя 19, 11.9h, в основном Outer Wilds",
+              "date": null
             },
             {
               "label": "Нед. 20",
@@ -864,7 +883,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Неделя 20, 12.7h, в основном Outer Wilds"
+              "aria": "Неделя 20, 12.7h, в основном Outer Wilds",
+              "date": null
             },
             {
               "label": "Нед. 21",
@@ -877,7 +897,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Неделя 21, 10.5h, в основном Outer Wilds"
+              "aria": "Неделя 21, 10.5h, в основном Outer Wilds",
+              "date": null
             },
             {
               "label": "Нед. 22",
@@ -890,7 +911,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Неделя 22, 11.5h, в основном Outer Wilds"
+              "aria": "Неделя 22, 11.5h, в основном Outer Wilds",
+              "date": null
             }
           ]
         },
@@ -918,7 +940,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Неделя 23, 14h, в основном Dave the Diver"
+              "aria": "Неделя 23, 14h, в основном Dave the Diver",
+              "date": null
             },
             {
               "label": "Нед. 24",
@@ -931,7 +954,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Неделя 24, 10.3h, в основном Dave the Diver"
+              "aria": "Неделя 24, 10.3h, в основном Dave the Diver",
+              "date": null
             },
             {
               "label": "Нед. 25",
@@ -944,7 +968,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Неделя 25, 16.8h, в основном Dave the Diver"
+              "aria": "Неделя 25, 16.8h, в основном Dave the Diver",
+              "date": null
             },
             {
               "label": "Нед. 26",
@@ -957,7 +982,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Неделя 26, 13.5h, в основном Dave the Diver"
+              "aria": "Неделя 26, 13.5h, в основном Dave the Diver",
+              "date": null
             },
             {
               "label": "Нед. 27",
@@ -970,7 +996,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Неделя 27, 18.3h, в основном Stardew Valley"
+              "aria": "Неделя 27, 18.3h, в основном Stardew Valley",
+              "date": null
             }
           ]
         },
@@ -998,7 +1025,8 @@
               },
               "now": false,
               "best": true,
-              "aria": "Неделя 28, 28.8h, в основном Stardew Valley"
+              "aria": "Неделя 28, 28.8h, в основном Stardew Valley",
+              "date": null
             },
             {
               "label": "Нед. 29",
@@ -1011,7 +1039,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Неделя 29, 16.3h, в основном Stardew Valley"
+              "aria": "Неделя 29, 16.3h, в основном Stardew Valley",
+              "date": null
             },
             {
               "label": "Нед. 30",
@@ -1024,7 +1053,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Неделя 30, 8.7h, в основном Stardew Valley"
+              "aria": "Неделя 30, 8.7h, в основном Stardew Valley",
+              "date": null
             },
             {
               "label": "Нед. 31",
@@ -1037,7 +1067,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Неделя 31, 14.4h, в основном Zenless Zone Zero"
+              "aria": "Неделя 31, 14.4h, в основном Zenless Zone Zero",
+              "date": null
             }
           ]
         },
@@ -1065,7 +1096,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Неделя 32, 11.8h, в основном Zenless Zone Zero"
+              "aria": "Неделя 32, 11.8h, в основном Zenless Zone Zero",
+              "date": null
             },
             {
               "label": "Нед. 33",
@@ -1078,7 +1110,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Неделя 33, 14.2h, в основном Zenless Zone Zero"
+              "aria": "Неделя 33, 14.2h, в основном Zenless Zone Zero",
+              "date": null
             },
             {
               "label": "Нед. 34",
@@ -1091,7 +1124,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Неделя 34, 13.6h, в основном Zenless Zone Zero"
+              "aria": "Неделя 34, 13.6h, в основном Zenless Zone Zero",
+              "date": null
             },
             {
               "label": "Нед. 35",
@@ -1104,7 +1138,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Неделя 35, 7.6h, в основном Zenless Zone Zero"
+              "aria": "Неделя 35, 7.6h, в основном Zenless Zone Zero",
+              "date": null
             },
             {
               "label": "Нед. 36",
@@ -1117,7 +1152,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Неделя 36, 17.3h, в основном Hollow Knight: Silksong"
+              "aria": "Неделя 36, 17.3h, в основном Hollow Knight: Silksong",
+              "date": null
             }
           ]
         },
@@ -1145,7 +1181,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Неделя 37, 19.9h, в основном Hollow Knight: Silksong"
+              "aria": "Неделя 37, 19.9h, в основном Hollow Knight: Silksong",
+              "date": null
             },
             {
               "label": "Нед. 38",
@@ -1158,7 +1195,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Неделя 38, 8.5h, в основном Hollow Knight: Silksong"
+              "aria": "Неделя 38, 8.5h, в основном Hollow Knight: Silksong",
+              "date": null
             },
             {
               "label": "Нед. 39",
@@ -1171,7 +1209,8 @@
               },
               "now": true,
               "best": false,
-              "aria": "Неделя 39, 11.2h, в основном Hollow Knight: Silksong"
+              "aria": "Неделя 39, 11.2h, в основном Hollow Knight: Silksong",
+              "date": null
             }
           ]
         }

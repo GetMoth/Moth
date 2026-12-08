@@ -83,7 +83,7 @@
             "mono": false
           }
         ],
-        "left_hours": 10.264444444444443,
+        "left_hours": 10.3,
         "weekly_hours": 7.0,
         "credits_date": "2026-10-07",
         "credits_label": "7 окт",
@@ -555,13 +555,19 @@
         "live": true,
         "wishlist": false,
         "played_hours": 28.735555555555557,
-        "left_hours": 10.264444444444443,
+        "left_hours": 10.3,
         "days_quiet": 0,
         "meta": "осталось ~10 ч",
         "line": "осталось ~10.3h · 28.7h сыграно",
         "done_label": "готово ~2 окт",
         "install_note": null,
-        "goal_flag": null
+        "goal_flag": null,
+        "basis": {
+          "label": "39h main story · HowLongToBeat",
+          "length_label": "39h main story",
+          "source": "HowLongToBeat",
+          "kind": "hltb"
+        }
       },
       {
         "position": 2,
@@ -602,7 +608,13 @@
         "line": "осталось ~11.8h · 3.2h сыграно",
         "done_label": "готово ~2 окт",
         "install_note": null,
-        "goal_flag": null
+        "goal_flag": null,
+        "basis": {
+          "label": "15h main story · HowLongToBeat",
+          "length_label": "15h main story",
+          "source": "HowLongToBeat",
+          "kind": "hltb"
+        }
       },
       {
         "position": 3,
@@ -626,7 +638,13 @@
         "line": "осталось ~24h · не начато",
         "done_label": "готово ~8 окт",
         "install_note": "Не установлено",
-        "goal_flag": null
+        "goal_flag": null,
+        "basis": {
+          "label": "24h main story · HowLongToBeat",
+          "length_label": "24h main story",
+          "source": "HowLongToBeat",
+          "kind": "hltb"
+        }
       },
       {
         "position": 4,
@@ -675,7 +693,13 @@
         "line": "осталось ~8.5h · 9.5h сыграно",
         "done_label": "готово ~1 окт",
         "install_note": null,
-        "goal_flag": null
+        "goal_flag": null,
+        "basis": {
+          "label": "18h main story · HowLongToBeat",
+          "length_label": "18h main story",
+          "source": "HowLongToBeat",
+          "kind": "hltb"
+        }
       },
       {
         "position": 5,
@@ -699,7 +723,13 @@
         "line": "осталось ~49h · 61h сыграно",
         "done_label": "готово ~21 окт",
         "install_note": "Не установлено",
-        "goal_flag": null
+        "goal_flag": null,
+        "basis": {
+          "label": "110h main story · HowLongToBeat",
+          "length_label": "110h main story",
+          "source": "HowLongToBeat",
+          "kind": "hltb"
+        }
       }
     ]
   },

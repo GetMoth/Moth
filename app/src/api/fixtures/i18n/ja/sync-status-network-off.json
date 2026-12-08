@@ -139,5 +139,6 @@
     "code_line": "このデバイスの同期コードの末尾は 00112233 です",
     "copy_label": "同期コードをコピー"
   },
-  "offline": null
+  "offline": null,
+  "last_problems": null
 }

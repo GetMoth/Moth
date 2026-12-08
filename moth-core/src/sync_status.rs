@@ -139,6 +139,8 @@ pub struct StatusIn {
     pub last_sync_secs: Option<i64>,
     /// The last 8 hex characters of the sync key's fingerprint.
     pub key_tail: Option<String>,
+    /// The last sync's problems, already worded (`sync_failure::problems_view`).
+    pub last_problems: Option<crate::sync_failure::SyncProblems>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -259,6 +261,8 @@ pub struct SyncStatusView {
     pub ways: SyncWays,
     pub advanced: Option<SyncAdvanced>,
     pub offline: Option<String>,
+    /// The last sync's problems until a later sync of the same way is clean; `None` when the last sync went through.
+    pub last_problems: Option<crate::sync_failure::SyncProblems>,
 }
 
 /// One device's state. Far behind comes first, then waiting, then a plain count of what it still lacks.
@@ -483,6 +487,7 @@ pub fn status(lang: Lang, i: &StatusIn) -> SyncStatusView {
         ways: ways(lang, i),
         advanced: i.key_tail.as_ref().map(|t| SyncAdvanced { label: tr(lang, "Advanced"), code_line: tr_with(lang, "Sync code on this device ends with {}", &[t]), copy_label: tr(lang, "Copy sync code") }),
         offline: offline_line(lang, &i.peers.iter().filter(|p| p.last_seen_secs.is_none_or(|s| s >= WAITING_AFTER_SECS)).map(|p| p.name.clone()).collect::<Vec<_>>()),
+        last_problems: i.last_problems.clone(),
     }
 }
 

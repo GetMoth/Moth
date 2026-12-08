@@ -557,7 +557,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Woche 1, 11.5h, meist Hades"
+              "aria": "Woche 1, 11.5h, meist Hades",
+              "date": null
             },
             {
               "label": "Wo 2",
@@ -570,7 +571,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Woche 2, 16.6h, meist Hades"
+              "aria": "Woche 2, 16.6h, meist Hades",
+              "date": null
             },
             {
               "label": "Wo 3",
@@ -583,7 +585,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Woche 3, 18.9h, meist Hades"
+              "aria": "Woche 3, 18.9h, meist Hades",
+              "date": null
             },
             {
               "label": "Wo 4",
@@ -596,7 +599,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Woche 4, 13.8h, meist Hades"
+              "aria": "Woche 4, 13.8h, meist Hades",
+              "date": null
             },
             {
               "label": "Wo 5",
@@ -609,7 +613,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Woche 5, 12.5h, meist Hades"
+              "aria": "Woche 5, 12.5h, meist Hades",
+              "date": null
             }
           ]
         },
@@ -637,7 +642,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Woche 6, 12.9h, meist Hades"
+              "aria": "Woche 6, 12.9h, meist Hades",
+              "date": null
             },
             {
               "label": "Wo 7",
@@ -650,7 +656,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Woche 7, 20.8h, meist Hades"
+              "aria": "Woche 7, 20.8h, meist Hades",
+              "date": null
             },
             {
               "label": "Wo 8",
@@ -663,7 +670,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Woche 8, 18.1h, meist Hades"
+              "aria": "Woche 8, 18.1h, meist Hades",
+              "date": null
             },
             {
               "label": "Wo 9",
@@ -676,7 +684,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Woche 9, 11.7h, meist Hades"
+              "aria": "Woche 9, 11.7h, meist Hades",
+              "date": null
             }
           ]
         },
@@ -704,7 +713,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Woche 10, 8.6h, meist Dead Cells"
+              "aria": "Woche 10, 8.6h, meist Dead Cells",
+              "date": null
             },
             {
               "label": "Wo 11",
@@ -717,7 +727,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Woche 11, 12.8h, meist Dead Cells"
+              "aria": "Woche 11, 12.8h, meist Dead Cells",
+              "date": null
             },
             {
               "label": "Wo 12",
@@ -730,7 +741,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Woche 12, 11.8h, meist Outer Wilds"
+              "aria": "Woche 12, 11.8h, meist Outer Wilds",
+              "date": null
             },
             {
               "label": "Wo 13",
@@ -743,7 +755,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Woche 13, 19.3h, meist Dead Cells"
+              "aria": "Woche 13, 19.3h, meist Dead Cells",
+              "date": null
             },
             {
               "label": "Wo 14",
@@ -756,7 +769,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Woche 14, 23.4h, meist Inscryption"
+              "aria": "Woche 14, 23.4h, meist Inscryption",
+              "date": null
             }
           ]
         },
@@ -784,7 +798,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Woche 15, 14.1h, meist Inscryption"
+              "aria": "Woche 15, 14.1h, meist Inscryption",
+              "date": null
             },
             {
               "label": "Wo 16",
@@ -797,7 +812,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Woche 16, 17.5h, meist Inscryption"
+              "aria": "Woche 16, 17.5h, meist Inscryption",
+              "date": null
             },
             {
               "label": "Wo 17",
@@ -810,7 +826,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Woche 17, 5.4h, meist Inscryption"
+              "aria": "Woche 17, 5.4h, meist Inscryption",
+              "date": null
             },
             {
               "label": "Wo 18",
@@ -823,7 +840,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Woche 18, 10.5h, meist Inscryption"
+              "aria": "Woche 18, 10.5h, meist Inscryption",
+              "date": null
             }
           ]
         },
@@ -851,7 +869,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Woche 19, 11.9h, meist Outer Wilds"
+              "aria": "Woche 19, 11.9h, meist Outer Wilds",
+              "date": null
             },
             {
               "label": "Wo 20",
@@ -864,7 +883,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Woche 20, 12.7h, meist Outer Wilds"
+              "aria": "Woche 20, 12.7h, meist Outer Wilds",
+              "date": null
             },
             {
               "label": "Wo 21",
@@ -877,7 +897,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Woche 21, 10.5h, meist Outer Wilds"
+              "aria": "Woche 21, 10.5h, meist Outer Wilds",
+              "date": null
             },
             {
               "label": "Wo 22",
@@ -890,7 +911,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Woche 22, 11.5h, meist Outer Wilds"
+              "aria": "Woche 22, 11.5h, meist Outer Wilds",
+              "date": null
             }
           ]
         },
@@ -918,7 +940,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Woche 23, 14h, meist Dave the Diver"
+              "aria": "Woche 23, 14h, meist Dave the Diver",
+              "date": null
             },
             {
               "label": "Wo 24",
@@ -931,7 +954,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Woche 24, 10.3h, meist Dave the Diver"
+              "aria": "Woche 24, 10.3h, meist Dave the Diver",
+              "date": null
             },
             {
               "label": "Wo 25",
@@ -944,7 +968,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Woche 25, 16.8h, meist Dave the Diver"
+              "aria": "Woche 25, 16.8h, meist Dave the Diver",
+              "date": null
             },
             {
               "label": "Wo 26",
@@ -957,7 +982,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Woche 26, 13.5h, meist Dave the Diver"
+              "aria": "Woche 26, 13.5h, meist Dave the Diver",
+              "date": null
             },
             {
               "label": "Wo 27",
@@ -970,7 +996,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Woche 27, 18.3h, meist Stardew Valley"
+              "aria": "Woche 27, 18.3h, meist Stardew Valley",
+              "date": null
             }
           ]
         },
@@ -998,7 +1025,8 @@
               },
               "now": false,
               "best": true,
-              "aria": "Woche 28, 28.8h, meist Stardew Valley"
+              "aria": "Woche 28, 28.8h, meist Stardew Valley",
+              "date": null
             },
             {
               "label": "Wo 29",
@@ -1011,7 +1039,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Woche 29, 16.3h, meist Stardew Valley"
+              "aria": "Woche 29, 16.3h, meist Stardew Valley",
+              "date": null
             },
             {
               "label": "Wo 30",
@@ -1024,7 +1053,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Woche 30, 8.7h, meist Stardew Valley"
+              "aria": "Woche 30, 8.7h, meist Stardew Valley",
+              "date": null
             },
             {
               "label": "Wo 31",
@@ -1037,7 +1067,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Woche 31, 14.4h, meist Zenless Zone Zero"
+              "aria": "Woche 31, 14.4h, meist Zenless Zone Zero",
+              "date": null
             }
           ]
         },
@@ -1065,7 +1096,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Woche 32, 11.8h, meist Zenless Zone Zero"
+              "aria": "Woche 32, 11.8h, meist Zenless Zone Zero",
+              "date": null
             },
             {
               "label": "Wo 33",
@@ -1078,7 +1110,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Woche 33, 14.2h, meist Zenless Zone Zero"
+              "aria": "Woche 33, 14.2h, meist Zenless Zone Zero",
+              "date": null
             },
             {
               "label": "Wo 34",
@@ -1091,7 +1124,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Woche 34, 13.6h, meist Zenless Zone Zero"
+              "aria": "Woche 34, 13.6h, meist Zenless Zone Zero",
+              "date": null
             },
             {
               "label": "Wo 35",
@@ -1104,7 +1138,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Woche 35, 7.6h, meist Zenless Zone Zero"
+              "aria": "Woche 35, 7.6h, meist Zenless Zone Zero",
+              "date": null
             },
             {
               "label": "Wo 36",
@@ -1117,7 +1152,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Woche 36, 17.3h, meist Hollow Knight: Silksong"
+              "aria": "Woche 36, 17.3h, meist Hollow Knight: Silksong",
+              "date": null
             }
           ]
         },
@@ -1145,7 +1181,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Woche 37, 19.9h, meist Hollow Knight: Silksong"
+              "aria": "Woche 37, 19.9h, meist Hollow Knight: Silksong",
+              "date": null
             },
             {
               "label": "Wo 38",
@@ -1158,7 +1195,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Woche 38, 8.5h, meist Hollow Knight: Silksong"
+              "aria": "Woche 38, 8.5h, meist Hollow Knight: Silksong",
+              "date": null
             },
             {
               "label": "Wo 39",
@@ -1171,7 +1209,8 @@
               },
               "now": true,
               "best": false,
-              "aria": "Woche 39, 11.2h, meist Hollow Knight: Silksong"
+              "aria": "Woche 39, 11.2h, meist Hollow Knight: Silksong",
+              "date": null
             }
           ]
         }

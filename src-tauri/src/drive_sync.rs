@@ -440,7 +440,11 @@ pub fn start(app: &tauri::AppHandle) {
             log::debug!("drive pass skipped: the keychain was locked a short while ago");
             return;
         }
-        match run_if_connected(&state, &|| work.cancelled()) {
+        let result = run_if_connected(&state, &|| work.cancelled());
+        if let Ok(conn) = state.open() {
+            crate::sync_problems::record(&conn, &[moth_core::sync_failure::SyncVia::Drive], crate::device_sync::failures_of(moth_core::sync_failure::SyncVia::Drive, &result));
+        }
+        match result {
             Ok(Some(r)) => {
                 if r.rejected > 0 || r.failed > 0 {
                     log::warn!("drive pass had refusals rejected={} failed={}", r.rejected, r.failed);

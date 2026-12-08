@@ -291,7 +291,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "вт 1, 17m, в основном Zenless Zone Zero"
+              "aria": "вт 1, 17m, в основном Zenless Zone Zero",
+              "date": "2026-09-01"
             },
             {
               "label": "ср 2",
@@ -304,7 +305,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "ср 2, 5.3h, в основном Animal Well"
+              "aria": "ср 2, 5.3h, в основном Animal Well",
+              "date": "2026-09-02"
             },
             {
               "label": "чт 3",
@@ -317,7 +319,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "чт 3, 19m, в основном Zenless Zone Zero"
+              "aria": "чт 3, 19m, в основном Zenless Zone Zero",
+              "date": "2026-09-03"
             },
             {
               "label": "пт 4",
@@ -330,7 +333,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "пт 4, 1.8h, в основном Hollow Knight: Silksong"
+              "aria": "пт 4, 1.8h, в основном Hollow Knight: Silksong",
+              "date": "2026-09-04"
             },
             {
               "label": "сб 5",
@@ -343,7 +347,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "сб 5, 4.2h, в основном Hollow Knight: Silksong"
+              "aria": "сб 5, 4.2h, в основном Hollow Knight: Silksong",
+              "date": "2026-09-05"
             },
             {
               "label": "вс 6",
@@ -356,7 +361,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "вс 6, 5.3h, в основном Outer Wilds"
+              "aria": "вс 6, 5.3h, в основном Outer Wilds",
+              "date": "2026-09-06"
             }
           ]
         },
@@ -384,7 +390,8 @@
               },
               "now": false,
               "best": true,
-              "aria": "пн 7, 6.3h, в основном Hollow Knight: Silksong"
+              "aria": "пн 7, 6.3h, в основном Hollow Knight: Silksong",
+              "date": "2026-09-07"
             },
             {
               "label": "вт 8",
@@ -397,7 +404,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "вт 8, 3h, в основном Hollow Knight: Silksong"
+              "aria": "вт 8, 3h, в основном Hollow Knight: Silksong",
+              "date": "2026-09-08"
             },
             {
               "label": "ср 9",
@@ -410,7 +418,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "ср 9, 1.4h, в основном Inscryption"
+              "aria": "ср 9, 1.4h, в основном Inscryption",
+              "date": "2026-09-09"
             },
             {
               "label": "чт 10",
@@ -423,7 +432,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "чт 10, 3.5h, в основном Hollow Knight: Silksong"
+              "aria": "чт 10, 3.5h, в основном Hollow Knight: Silksong",
+              "date": "2026-09-10"
             },
             {
               "label": "пт 11",
@@ -436,7 +446,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "пт 11, 17m, в основном Zenless Zone Zero"
+              "aria": "пт 11, 17m, в основном Zenless Zone Zero",
+              "date": "2026-09-11"
             },
             {
               "label": "сб 12",
@@ -449,7 +460,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "сб 12, 5.1h, в основном Hollow Knight: Silksong"
+              "aria": "сб 12, 5.1h, в основном Hollow Knight: Silksong",
+              "date": "2026-09-12"
             },
             {
               "label": "вс 13",
@@ -462,7 +474,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "вс 13, 23m, в основном Zenless Zone Zero"
+              "aria": "вс 13, 23m, в основном Zenless Zone Zero",
+              "date": "2026-09-13"
             }
           ]
         },
@@ -490,7 +503,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "пн 14, 1h, в основном Hollow Knight: Silksong"
+              "aria": "пн 14, 1h, в основном Hollow Knight: Silksong",
+              "date": "2026-09-14"
             },
             {
               "label": "вт 15",
@@ -503,7 +517,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "вт 15, 2.5h, в основном Hollow Knight: Silksong"
+              "aria": "вт 15, 2.5h, в основном Hollow Knight: Silksong",
+              "date": "2026-09-15"
             },
             {
               "label": "ср 16",
@@ -513,7 +528,8 @@
               "top": null,
               "now": false,
               "best": false,
-              "aria": "ср 16, 0h"
+              "aria": "ср 16, 0h",
+              "date": "2026-09-16"
             },
             {
               "label": "чт 17",
@@ -523,7 +539,8 @@
               "top": null,
               "now": false,
               "best": false,
-              "aria": "чт 17, 0h"
+              "aria": "чт 17, 0h",
+              "date": "2026-09-17"
             },
             {
               "label": "пт 18",
@@ -536,7 +553,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "пт 18, 24m, в основном Zenless Zone Zero"
+              "aria": "пт 18, 24m, в основном Zenless Zone Zero",
+              "date": "2026-09-18"
             },
             {
               "label": "сб 19",
@@ -546,7 +564,8 @@
               "top": null,
               "now": false,
               "best": false,
-              "aria": "сб 19, 0h"
+              "aria": "сб 19, 0h",
+              "date": "2026-09-19"
             },
             {
               "label": "вс 20",
@@ -559,7 +578,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "вс 20, 4.6h, в основном Tunic"
+              "aria": "вс 20, 4.6h, в основном Tunic",
+              "date": "2026-09-20"
             }
           ]
         },
@@ -587,7 +607,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "пн 21, 2.2h, в основном Deep Rock Galactic"
+              "aria": "пн 21, 2.2h, в основном Deep Rock Galactic",
+              "date": "2026-09-21"
             },
             {
               "label": "вт 22",
@@ -600,7 +621,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "вт 22, 1h, в основном Dave the Diver"
+              "aria": "вт 22, 1h, в основном Dave the Diver",
+              "date": "2026-09-22"
             },
             {
               "label": "ср 23",
@@ -613,7 +635,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "ср 23, 3h, в основном Hollow Knight: Silksong"
+              "aria": "ср 23, 3h, в основном Hollow Knight: Silksong",
+              "date": "2026-09-23"
             },
             {
               "label": "чт 24",
@@ -626,7 +649,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "чт 24, 3.3h, в основном Balatro"
+              "aria": "чт 24, 3.3h, в основном Balatro",
+              "date": "2026-09-24"
             },
             {
               "label": "пт 25",
@@ -639,7 +663,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "пт 25, 1.6h, в основном Hollow Knight"
+              "aria": "пт 25, 1.6h, в основном Hollow Knight",
+              "date": "2026-09-25"
             },
             {
               "label": "сб 26",
@@ -649,7 +674,8 @@
               "top": null,
               "now": true,
               "best": false,
-              "aria": "сб 26, 0h"
+              "aria": "сб 26, 0h",
+              "date": "2026-09-26"
             }
           ]
         }

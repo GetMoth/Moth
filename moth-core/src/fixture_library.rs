@@ -33,7 +33,7 @@ fn today() -> NaiveDate {
 }
 
 fn est(total: f64, played: f64) -> Estimate {
-    Estimate { total, left: (total - played).max(0.0), low: total * 0.85, high: total * 1.2, basis: "HowLongToBeat main story".into(), step: None, length: Default::default() }
+    Estimate { total, left: (total - played).max(0.0), low: total * 0.85, high: total * 1.2, basis: "HowLongToBeat main story".into(), step: None, length: Default::default(), source: Default::default() }
 }
 
 struct Spec {

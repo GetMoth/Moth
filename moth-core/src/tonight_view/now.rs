@@ -17,7 +17,7 @@ pub(super) fn estimate_sentence(lang: Lang, g: &ViewGame, played: f64, p: &Plan,
     let Some(e) = &g.estimate else {
         return EstimateSentence { parts: vec![plain(tr(lang, "No length yet, so there's no finish date. Type one on the game's card, or add an IGDB key in Settings > Prices & covers."))], ..base };
     };
-    let left = e.total - played;
+    let left = crate::time_basis::left_at(e, played);
     let (step, basis) = (e.step.clone(), Some(e.basis.clone()));
     if left < PAST_ESTIMATE_HOURS {
         let parts = vec![plain(tr(lang, "You've played past every estimate Moth has, so there's no estimate."))];

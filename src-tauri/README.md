@@ -399,6 +399,14 @@ memory (the last 50), so undo is for "not that", not history.
 config and owned-game rows that a prefs restore can't put back, and a
 token that only half-undid them would mislead.
 
+- **Recent changes keep their tokens** (2026-12-09). Notifications › Recent changes lists the last five
+  changes that came with Undo (`app/src/shell/recentChanges.ts`) and sends their tokens through
+  `keep_undo_tokens` whenever the list changes. `UndoStore::push` and `put_back` drop the oldest token the
+  list does not show when the store is full, so a shown change stays undoable however many other changes
+  happen meanwhile (at most 20 tokens are kept this way). Undoing an older change after newer ones is safe
+  for the same reasons as above: prefs and session undos only restore what still equals what the change
+  wrote, and answer "Nothing to undo — it changed again." otherwise.
+
 ## Pacing/stats port (`moth-core/src/planner.rs`, `moth-core/src/stats.rs`)
 
 `planner.py`/`stats.py` are the actual product (DESIGN.md §7's pure-module
@@ -1766,6 +1774,25 @@ session whose start can't be read is refused with "That session's start time can
 only be deleted."; edit, move and delete work on it.
 
 `bin/year_smoke_test.rs` runs the view on a migrated scratch copy of the real database and prints every tab's key figures.
+
+### Day sheet (2026-12-09, `year_view::build_day`, `get_day_sessions`)
+
+Each dot of Stats › Overview › Day by day carries its `date` (`ProgressUnit.date`, only on a days strip).
+`get_day_sessions(date)` answers that day's `DayLog` with the session being recorded, built by the same
+`day_logs` as Stats › Sessions; a day without play answers an empty log, never an error.
+
+## Time-left basis (2026-12-09, `moth-core/src/time_basis.rs`)
+
+Audit findings S5 and S6 saw one game's time left differ between screens. `time_basis::left_at` is the one
+formula the Queue, the Library (tile meta and the Least time left sort) and the Plan hero use: nothing once
+every estimate is passed, otherwise total less play to a tenth of an hour. `time_basis::time_basis` names what
+that number counts, `{hours, length, kind}` plus the chip's words: the length is the chosen one or the longer one
+play has stepped up to (`pred_for`'s step), the source comes from `Estimate.source` (set by `with_source`).
+`UpNextItem.basis` and `LibraryTile.basis` carry it wherever the line shows a time. The goal's "to go" keeps the
+goal's own length on purpose. Which played hours feed the number still differs per screen (Tonight reads the copy,
+Library the group); Moth Main's `world::merged_progress` unifies that, and once it lands `left_at` and
+`time_basis` should be called with its estimate and played hours in `tonight_view::picks::up_next_view`,
+`tonight_view::now::estimate_sentence` and `library_view::{left_hours, bar_label, meta_basis}`.
 
 ## Year view (Phase 8b: Games, Collection, Platforms, Taste)
 
@@ -6069,6 +6096,29 @@ the overall dot (paused, empty, syncing, waiting, far behind, folder missing, sy
 - A LAN server that cannot start its pass (turn busy for 5 s, repair pause) still sends its hello before closing, and a hello it refuses (same device id, older or newer protocol) is answered with the server's own hello first, so the dialler reports Unreachable, SameDevice, PeerOlder or PeerNewer instead of NoAnswer ("different sync codes"). The dialler waits at most 5 s for its own turn before sending its hello, inside the server's 10 s `HELLO_WITHIN`.
 - **Which step failed** (`moth_core::sync_failure`). `sync_now` answers `failures` next to the old `problems` lines. A failure is a step (`reach`, `send`, `receive`, `merge`), a reason code, the transport (`via`), the device id when known and a detail; the chip ("Couldn't send") and the plain sentence are worded in `sync_failure::describe` only. The steps follow a pass: reach is the shared place or the peer (folder missing, Drive listing or sign-in, a peer's `Fault`); send is `export_all` failing to write; receive is what `import_chunks_at` could not take from a device (damaged file, unreadable file, newer format), kept per device in `Report::trouble`; merge is received changes that could not be stored or applied (`imported.failed`, `finish`, a device import erroring on the local database). `device_sync::at` tags an error with its step through `StepError`, which prints as the error it wraps, so the old problem text is unchanged; an error with no step has no failure and shows only as a problem line. Network failures carry the peer's address as `detail` because the pass knows no device id for it. The page keeps the failures of the last Sync now only. Dev: `?syncfail=1` (or `reach`, `send`, `receive`, `merge`) makes the fixture report them, from `app/src/api/fixtures/sync-failures.json`, which `sync_failure` tests write.
 - `device_sync::pass_running()` counts running passes (a `PassGuard` field); no new lock.
+- **The last sync's problems stay** (2026-12-09, `sync_problems.rs`, `moth_core::sync_failure::{after_pass, problems_view, fix_for}`).
+  Each pass's failures are kept in the `install` row `sync_last_problems` (a `LastSync`: when, and the raw
+  failures). `sync_now` passes over every way, so it replaces them all; the background folder and Drive
+  loops replace only their own way's (`after_pass`), so a clean folder pass never hides a network problem.
+  A clean pass leaves no row. `get_sync_status` answers them as `last_problems` ("Last sync had 3 problems",
+  "Today, 21:04", each failure worded in the current language with device names from the roster), and the
+  bell turns that into one lasting item until a sync goes through. This overlaps audit finding S3, which
+  Moth Main fixes separately in moth-public: if both land, keep this record (it survives a restart and a
+  page reload) and drop the frontend-only copy.
+- **Next steps** (`fix_for`): folder missing → Choose the folder again (`pick_folder`); Drive sign-in →
+  Sign in to Google Drive (`sign_in`); different code or unpaired → Pair again (`pair_again`); a damaged
+  file from a folder device → Ask {device} to send again (`ask_resend`); passing faults → Sync again. An
+  older or newer Moth and a newer format have no button: the sentence already says what to update.
+- **Unpaired.** A device whose chunks do not open and whose `moth-about` file is there but opens under
+  another key wrote under another sync code, so its damaged-file trouble becomes `unpaired`
+  (`sync_failure::refusal_reason`). Without an about file it stays `file_damaged`.
+- **Ask to send again** (`ask_sync_resend`). Only the shared folder can carry the ask: this device writes
+  `moth-resend-<peer>` (the Unix time) into its own stream folder. On its next folder pass the peer finds the
+  ask addressed to it (`answer_resend_asks`, before `guard_own_id`), and when it is newer than the last one
+  it answered (`resend_answered:<asker>`) it deletes its own-chunk sweep keys, which restarts the sweep over
+  its chunks in the folder; the sweep seals a damaged chunk again from its local log. The asker removes its
+  ask once a pass reads that device without trouble (`withdraw_answered_asks`). Drive and network failures
+  offer Sync again instead.
 
 
 ## Pairing (v22 Phase D2: `pairing.rs`, `pair_discovery.rs`, `pairing_app.rs`)

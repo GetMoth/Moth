@@ -19,6 +19,7 @@ import type { CoverControls } from "./CoverControls";
 import type { CoverSearchView } from "./CoverSearchView";
 import type { CrashOffer } from "./CrashOffer";
 import type { DataChanged } from "./DataChanged";
+import type { DayLog } from "./DayLog";
 import type { DealsView } from "./DealsView";
 import type { DecisionsView } from "./DecisionsView";
 import type { DeleteResult } from "./DeleteResult";
@@ -204,6 +205,7 @@ export interface Commands {
   delete_view: { args: { id: string }; result: SavedViewsChange };
   order_views: { args: { ids: Array<string> }; result: SavedViewsChange };
   undo_change: { args: { token: string }; result: void };
+  keep_undo_tokens: { args: { tokens: Array<string> }; result: void };
   get_library_view: { args: null; result: LibraryView };
   get_library_shelves: { args: null; result: LibraryShelves };
   get_game_card: { args: { appid: string }; result: GameCardView };
@@ -313,6 +315,7 @@ export interface Commands {
   live_swap: { args: { appid: string }; result: LiveStatus };
   get_year_view: { args: { query?: YearQuery | null }; result: YearView };
   get_nights_view: { args: { week?: number | null }; result: NightsView };
+  get_day_sessions: { args: { date: string }; result: DayLog };
   get_rewind_view: { args: { scope: RewindScope }; result: RewindView };
   get_rewind_months: { args: null; result: Array<RewindMonth> };
   list_saved_rewinds: { args: null; result: Array<SavedRewind> };
@@ -323,6 +326,7 @@ export interface Commands {
   resolve_session_twins: { args: { members: Array<string>; choice: TwinChoice; remove?: string | null }; result: void };
   merge_identical_twins: { args: null; result: string };
   get_sync_status: { args: null; result: SyncStatusView };
+  ask_sync_resend: { args: { device: string }; result: string };
   rename_sync_device: { args: { id: string; name: string }; result: SyncStatusView };
   forget_sync_device: { args: { id: string }; result: SyncStatusView };
   sync_use_detected_folder: { args: null; result: SyncStatusView };

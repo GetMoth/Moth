@@ -68,7 +68,7 @@ pub(super) fn up_next_view(inp: &TonightInput, by_id: &HashMap<&str, &ViewGame>)
         let Some(g) = by_id.get(id.as_str()).copied() else { continue };
         let live = live_id == Some(id.as_str());
         let played = g.played_hours + if live { live_h } else { 0.0 };
-        let left = g.estimate.as_ref().map(|e| f64::max(0.0, e.total - played));
+        let left = g.estimate.as_ref().map(|e| crate::time_basis::left_at(e, played));
         if let Some(l) = left {
             total_left += l;
         }
@@ -96,6 +96,7 @@ pub(super) fn up_next_view(inp: &TonightInput, by_id: &HashMap<&str, &ViewGame>)
             done_label: left.filter(|l| *l > 0.0).map(|l| tr_with(inp.lang, "done ~{}", &[&dl(inp.lang, inp.today, f64::max(1.0, (l / goal * 7.0).ceil()))])),
             install_note: (g.installed == Some(false) && !g.wishlist).then(|| tr(inp.lang, NOT_INSTALLED)),
             goal_flag: super::goals::goal_flag(inp, &g.appid),
+            basis: g.estimate.as_ref().and_then(|e| crate::time_basis::time_basis(inp.lang, e)),
         });
     }
     let n = items.len();

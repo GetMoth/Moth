@@ -266,6 +266,8 @@ pub struct UpNextItem {
     pub install_note: Option<String>,
     /// "Goal · 12 days": a flag on a game with a goal and a date. Up next stays in the person's order.
     pub goal_flag: Option<String>,
+    /// The hours, length and source behind `meta`'s time left; `None` without one.
+    pub basis: Option<crate::time_basis::TimeBasis>,
 }
 
 #[derive(Debug, Clone, Serialize)]

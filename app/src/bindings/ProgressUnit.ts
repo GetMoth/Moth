@@ -21,4 +21,8 @@ now: boolean,
 /**
  * The biggest unit that is over; only set when there are two or more.
  */
-best: boolean, aria: string, };
+best: boolean, aria: string, 
+/**
+ * The day a "Day by day" dot stands for (`YYYY-MM-DD`), so it opens that day's sessions; `None` for weeks and months.
+ */
+date: string | null, };

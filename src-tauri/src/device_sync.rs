@@ -808,19 +808,85 @@ fn write_about(root: &Path, key: &SyncKey, own: &DeviceId) {
 /// Reads another device's `moth-about` file, when there is one that opens under this key, into the peer ledger.
 /// A missing or unreadable file changes nothing: the device may be a build from before the advert, or a LAN
 /// hello may have said more.
-fn read_about(conn: &Connection, dir: &Path, key: &SyncKey, device: &DeviceId) {
+/// Answers whether the device has an about file that does not open under this key: it was written under
+/// another sync code.
+fn read_about(conn: &Connection, dir: &Path, key: &SyncKey, device: &DeviceId) -> bool {
     if crate::sync_peers::is_forgotten(conn, device.as_str()) {
-        return;
+        return false;
     }
     let path = dir.join(sync_compat::ABOUT_FILE);
-    if let Some(level) = read_file(&path).ok().and_then(|bytes| sync_compat::open_about(key, device, &bytes)) {
-        crate::sync_peers::note_level(conn, device.as_str(), Some(level));
+    let Ok(bytes) = read_file(&path) else { return false };
+    match sync_compat::open_about(key, device, &bytes) {
+        Some(level) => {
+            crate::sync_peers::note_level(conn, device.as_str(), Some(level));
+            false
+        }
+        None => true,
     }
 }
 
 fn import_device(conn: &Connection, dir: &Path, key: &SyncKey, device: &DeviceId, report: &mut Report) -> Result<()> {
-    read_about(conn, dir, key, device);
-    import_chunks(conn, key, device, chunk_files(dir), |path| read_capped(path).map_err(|e| e.to_string()), report)
+    let foreign = read_about(conn, dir, key, device);
+    let from = report.trouble.len();
+    let result = import_chunks(conn, key, device, chunk_files(dir), |path| read_capped(path).map_err(|e| e.to_string()), report);
+    for t in report.trouble[from..].iter_mut().filter(|t| t.reason == SyncReason::FileDamaged) {
+        t.reason = moth_core::sync_failure::refusal_reason(foreign);
+    }
+    result
+}
+
+/// The file one device leaves in its own folder to ask `peer` to write its chunks again.
+fn resend_file(peer: &str) -> String {
+    format!("moth-resend-{peer}")
+}
+
+/// Leaves an ask in this device's folder for `peer` to seal its chunks again; the peer answers on its next pass.
+pub(crate) fn ask_resend(conn: &Connection, root: &Path, peer: &DeviceId, now: i64) -> Result<()> {
+    let own = session_events::device_id(conn)?;
+    let dir = ensure_stream_dir(root, &own)?;
+    write_chunk_file(&dir, &resend_file(peer.as_str()), now.to_string().as_bytes())?;
+    log::info!("asked a device to send again peer={}", moth_core::diag_log::short_id(peer.as_str()));
+    Ok(())
+}
+
+/// Answers the other devices' asks to send again: each new ask restarts this device's sweep over its own
+/// chunks in the folder, which seals a damaged one again from the local log.
+fn answer_resend_asks(conn: &Connection, root: &Path, own: &DeviceId) {
+    let Some(entries) = shared_devices_dir(root).and_then(|d| std::fs::read_dir(d).ok()) else { return };
+    let name = resend_file(own.as_str());
+    for entry in entries.flatten() {
+        let asker = entry.file_name().to_string_lossy().to_string();
+        if asker == own.as_str() || !real_dir(&entry.path()) {
+            continue;
+        }
+        let Some(asked) = read_file(&entry.path().join(&name)).ok().and_then(|b| String::from_utf8(b).ok()).and_then(|t| t.trim().parse::<i64>().ok()) else { continue };
+        let answered_key = format!("resend_answered:{asker}");
+        if !moth_core::sync_failure::resend_due(asked, install_number(conn, &answered_key)) {
+            continue;
+        }
+        let restart = conn.execute(&format!("DELETE FROM install WHERE key GLOB '{RECHECK_KEY}@{OUT_KEY}:*' OR key GLOB '{RECHECK_AT_KEY}@{OUT_KEY}:*'"), []);
+        if let Err(e) = restart {
+            log::warn!("ask to send again not answered reason={}", moth_core::diag_log::value(&e.to_string()));
+            continue;
+        }
+        set_install_number(conn, &answered_key, asked);
+        log::info!("answering an ask to send again asker={}", moth_core::diag_log::short_id(&asker));
+    }
+}
+
+/// Takes back this device's asks to send again from devices whose files came through this pass.
+fn withdraw_answered_asks(root: &Path, own: &DeviceId, report: &Report, read: &[DeviceId]) {
+    let Some(dir) = shared_devices_dir(root).map(|d| d.join(own.as_str())) else { return };
+    for device in read {
+        let device = moth_core::events::sessions::owner_of(device.as_str());
+        if report.trouble.iter().any(|t| t.device == device) {
+            continue;
+        }
+        let path = dir.join(resend_file(device));
+        if path.exists() {
+            let _ = std::fs::remove_file(&path);
+        }
+    }
 }
 
 fn unreadable_key(device: &DeviceId, first: u64, last: u64) -> String {
@@ -1074,6 +1140,7 @@ fn sync_folder_pass(conn: &Connection, root: &Path, key: &SyncKey, stop: &dyn Fn
     let current = session_events::device_id(conn)?;
     let mine = stream_chunks(root, &current);
     let rewrite_own = |first, last, bytes: &[u8]| write_chunk_file(&ensure_stream_dir(root, &current)?, &chunk_name(first, last), bytes);
+    answer_resend_asks(conn, root, &current);
     let own = guard_own_id(conn, key, current.clone(), &mine, |p| read_file(p), Mend { sent_key: OUT_KEY, rewrite: &rewrite_own })?;
     repair_prelog(conn, root, key);
     let exported = export_all(conn, root, key, &own);
@@ -1084,6 +1151,7 @@ fn sync_folder_pass(conn: &Connection, root: &Path, key: &SyncKey, stop: &dyn Fn
         return Ok(report);
     };
     let mut failure = None;
+    let mut read = Vec::new();
     for entry in entries.flatten() {
         let Some(device) = entry.file_name().to_str().and_then(|n| DeviceId::new(n).ok()) else {
             continue;
@@ -1091,10 +1159,14 @@ fn sync_folder_pass(conn: &Connection, root: &Path, key: &SyncKey, stop: &dyn Fn
         if is_ours(conn, &own, &device) || !real_dir(&entry.path()) {
             continue;
         }
-        if let Err(e) = at(import_device(conn, &entry.path(), key, &device, &mut report), SyncStep::Merge, SyncReason::NotApplied, Some(&device)) {
-            failure.get_or_insert(e);
+        match at(import_device(conn, &entry.path(), key, &device, &mut report), SyncStep::Merge, SyncReason::NotApplied, Some(&device)) {
+            Ok(()) => read.push(device),
+            Err(e) => {
+                failure.get_or_insert(e);
+            }
         }
     }
+    withdraw_answered_asks(root, &own, &report, &read);
     crate::compaction::after_pass(conn, stop);
     if exported.is_ok() {
         if let Err(e) = repack_folder_at(conn, root, key, &own, stop, session_events::now_ms()) {
@@ -1178,6 +1250,10 @@ pub struct DeviceSyncOutcome {
     pub rejected: usize,
     pub problems: Vec<String>,
     pub failures: Vec<SyncFailureView>,
+    /// The failures as they are kept until a sync goes through (`sync_problems`).
+    #[serde(skip)]
+    #[cfg_attr(test, ts(skip))]
+    pub kept: Vec<SyncFailure>,
 }
 
 pub(crate) fn view(state: &AppState) -> Result<SyncView, String> {
@@ -1235,24 +1311,30 @@ pub fn sync_clear_folder_now(state: State<AppState>, wiping: State<crate::wiping
     view(&state)
 }
 
+/// The failures one pass over `via` ended with: each device's trouble, or the step an error stopped at.
+pub(crate) fn failures_of(via: SyncVia, result: &Result<Option<Report>>) -> Vec<SyncFailure> {
+    match result {
+        Ok(Some(r)) => r.trouble.iter().map(|t| SyncFailure { step: t.step, reason: t.reason, via, device: Some(t.device.clone()), detail: None }).collect(),
+        Ok(None) => Vec::new(),
+        Err(e) => e.downcast_ref::<StepError>().map(|step| SyncFailure { step: step.step, reason: step.reason, via, device: step.device.clone(), detail: None }).into_iter().collect(),
+    }
+}
+
 fn add(lang: Lang, total: &mut DeviceSyncOutcome, via: SyncVia, who: &str, result: Result<Option<Report>>) {
+    let failures = failures_of(via, &result);
+    total.failures.extend(failures.iter().map(|f| describe(lang, f, None)));
+    total.kept.extend(failures);
     match result {
         Ok(Some(r)) => {
             total.exported += r.exported;
             total.imported += r.imported;
             total.rejected += r.rejected;
-            total.failures.extend(r.trouble.iter().map(|t| describe(lang, &SyncFailure { step: t.step, reason: t.reason, via, device: Some(t.device.clone()), detail: None })));
             if r.paused > 0 {
                 total.problems.push(tr_with(lang, "{}: another device saves in a newer format; update Moth here to receive its changes", &[who]));
             }
         }
         Ok(None) => {}
-        Err(e) => {
-            total.problems.push(tr_with(lang, "{}: {}", &[who, &format!("{e:#}")]));
-            if let Some(step) = e.downcast_ref::<StepError>() {
-                total.failures.push(describe(lang, &SyncFailure { step: step.step, reason: step.reason, via, device: step.device.clone(), detail: None }));
-            }
-        }
+        Err(e) => total.problems.push(tr_with(lang, "{}: {}", &[who, &format!("{e:#}")])),
     }
 }
 
@@ -1267,6 +1349,9 @@ pub fn sync_now(state: State<AppState>, wiping: State<crate::wiping::Wiping>) ->
     add(lang, &mut total, SyncVia::Drive, &tr(lang, "Google Drive"), crate::drive_sync::run_if_connected(&state, &|| wiping.active()));
     let network = crate::lan_sync::run_if_any(&conn, &state.data_dir, &|| wiping.active());
     add_network(lang, &mut total, network);
+    crate::sync_problems::record(&conn, &crate::sync_problems::ALL_WAYS, total.kept.clone());
+    let names = crate::sync_peers::names_by_owner(&conn).map(|(names, _)| names).unwrap_or_default();
+    total.failures = total.kept.iter().map(|f| describe(lang, f, f.device.as_deref().and_then(|d| names.get(d)).map(String::as_str))).collect();
     Ok(total)
 }
 
@@ -1277,7 +1362,9 @@ fn add_network(lang: Lang, total: &mut DeviceSyncOutcome, result: Result<Option<
             add(lang, total, SyncVia::Network, &network, Ok(Some(pass.report)));
             for f in pass.failures {
                 total.problems.push(tr_with(lang, "{}: {}", &[&network, &f.sentence]));
-                total.failures.push(describe(lang, &SyncFailure { step: SyncStep::Reach, reason: moth_core::sync_failure::reason_of_fault(f.fault), via: SyncVia::Network, device: None, detail: Some(f.peer) }));
+                let failure = SyncFailure { step: SyncStep::Reach, reason: moth_core::sync_failure::reason_of_fault(f.fault), via: SyncVia::Network, device: None, detail: Some(f.peer) };
+                total.failures.push(describe(lang, &failure, None));
+                total.kept.push(failure);
             }
         }
         Ok(None) => {}
@@ -1330,7 +1417,12 @@ pub fn start(app: &tauri::AppHandle) {
             return;
         }
         let stop = || work.cancelled();
-        match state.open().map_err(|e| anyhow::anyhow!(e)).and_then(|conn| run_if_chosen(&conn, &state.data_dir, &stop)) {
+        let result = state.open().map_err(|e| anyhow::anyhow!(e)).and_then(|conn| {
+            let result = run_if_chosen(&conn, &state.data_dir, &stop);
+            crate::sync_problems::record(&conn, &[SyncVia::Folder], failures_of(SyncVia::Folder, &result));
+            result
+        });
+        match result {
             Ok(Some(r)) => {
                 if r.rejected > 0 || r.failed > 0 {
                     log::warn!("folder pass had refusals rejected={} failed={}", r.rejected, r.failed);

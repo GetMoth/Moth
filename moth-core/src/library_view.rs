@@ -146,6 +146,8 @@ pub struct LibraryTile {
     pub up_next: Option<u32>,
     pub up_next_label: Option<String>,
     pub meta: String,
+    /// The hours, length and source behind the time in `meta`; `None` when `meta` shows none.
+    pub basis: Option<crate::time_basis::TimeBasis>,
     /// List view's second line: "Roguelike · Action · Steam".
     pub sub: String,
     pub played_hours: f64,
@@ -276,7 +278,7 @@ fn total_hours(g: &LibraryGame) -> Option<f64> {
 
 fn left_hours(g: &LibraryGame) -> Option<f64> {
     match g.status() {
-        Status::Playing | Status::Never | Status::Aside => g.estimate.as_ref().map(|e| e.left),
+        Status::Playing | Status::Never | Status::Aside => g.estimate.as_ref().map(|e| crate::time_basis::left_at(e, g.played_hours)),
         _ => None,
     }
 }
@@ -320,7 +322,7 @@ fn bar_label(lang: Lang, g: &LibraryGame) -> String {
         Status::Finished => tr_with(lang, "Finished in {}", &[&fh(g.played_hours)]),
         Status::Endless => tr_with(lang, "{} played", &[&fh(g.played_hours)]),
         _ => match &g.estimate {
-            Some(e) => tr_with(lang, "{} left", &[&fh((e.total - g.played_hours).max(0.0))]),
+            Some(e) => tr_with(lang, "{} left", &[&fh(crate::time_basis::left_at(e, g.played_hours))]),
             None => tr_with(lang, "{} played", &[&fh(g.played_hours)]),
         },
     }
@@ -360,6 +362,14 @@ fn meta_line(lang: Lang, g: &LibraryGame, today: NaiveDate) -> String {
         _ => String::new(),
     };
     format!("{}{suffix}", bar_label(lang, g))
+}
+
+/// The basis of the time in `meta_line`, set only where that line shows a time left ("11.7h left · 70%") or a
+/// length ("Never played · ~20h").
+fn meta_basis(lang: Lang, g: &LibraryGame) -> Option<crate::time_basis::TimeBasis> {
+    let status = g.status();
+    let shows_time = !g.not_game && !g.devices.iter().any(|d| d == "Phone") && (status == Status::Never || (status == Status::Playing && g.played_hours > 0.0));
+    g.estimate.as_ref().filter(|_| shows_time).and_then(|e| crate::time_basis::time_basis(lang, e))
 }
 
 fn sub_line(g: &LibraryGame) -> String {
@@ -514,6 +524,7 @@ fn tile(lang: Lang, g: &LibraryGame, today: NaiveDate, glow: Glow, ranks: SortRa
         up_next: g.up_next.map(|i| i as u32 + 1),
         up_next_label: g.up_next.map(|i| format!("#{}", i + 1)),
         meta: meta_line(lang, g, today),
+        basis: meta_basis(lang, g),
         sub: sub_line(g),
         played_hours: g.played_hours,
         percent: percent(g),
@@ -742,7 +753,7 @@ mod tests {
     }
 
     fn est(total: f64, played: f64) -> Estimate {
-        Estimate { total, left: (total - played).max(0.0), low: total, high: total, basis: "HowLongToBeat main story".into(), step: None, length: Default::default() }
+        Estimate { total, left: (total - played).max(0.0), low: total, high: total, basis: "HowLongToBeat main story".into(), step: None, length: Default::default(), source: Default::default() }
     }
 
     fn input() -> LibraryInput {

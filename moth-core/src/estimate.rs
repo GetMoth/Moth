@@ -48,13 +48,16 @@ pub struct Estimate {
     pub step: Option<String>,
     /// The length `total` started at, after any fall back to a shorter one.
     pub length: Length,
+    /// Where the lengths came from; set by `with_source`.
+    #[serde(skip)]
+    pub source: TimeSource,
 }
 
 impl Estimate {
     /// The one place an estimate is built: whatever the inputs, low <= total <= high and nothing is left below zero.
     fn new(total: f64, played: f64, (low, high): (f64, f64), step: Option<&str>, length: Length) -> Estimate {
         let left = if step == Some("done") { 0.0 } else { f64::max(0.0, round(total - played, 1)) };
-        Estimate { total, left, low: f64::min(low, total), high: f64::max(high, total), basis: length_basis(length).to_string(), step: step.map(str::to_string), length }
+        Estimate { total, left, low: f64::min(low, total), high: f64::max(high, total), basis: length_basis(length).to_string(), step: step.map(str::to_string), length, source: TimeSource::Hltb }
     }
 }
 
@@ -73,6 +76,7 @@ fn length_basis(length: Length) -> &'static str {
 /// Where a game's lengths came from. HowLongToBeat first; IGDB (with the person's own Twitch key) for
 /// games HowLongToBeat has no main time for; a main-story time the person typed wins over both.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, serde::Serialize)]
+#[cfg_attr(any(test, feature = "ts"), derive(ts_rs::TS), ts(export))]
 #[serde(rename_all = "snake_case")]
 pub enum TimeSource {
     #[default]
@@ -111,7 +115,7 @@ impl TimeSource {
 
 /// The estimate with its basis line naming `source`; HowLongToBeat's estimate is unchanged.
 pub fn with_source(estimate: Option<Estimate>, source: TimeSource) -> Option<Estimate> {
-    estimate.map(|e| Estimate { basis: if source == TimeSource::Hltb { length_basis(e.length) } else { source.basis() }.to_string(), ..e })
+    estimate.map(|e| Estimate { basis: if source == TimeSource::Hltb { length_basis(e.length) } else { source.basis() }.to_string(), source, ..e })
 }
 
 fn positive(h: Option<f64>) -> Option<f64> {

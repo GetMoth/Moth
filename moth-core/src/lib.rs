@@ -32,6 +32,7 @@ pub mod error_catalog;
 pub mod ipc_error;
 pub mod events;
 pub mod estimate;
+pub mod time_basis;
 #[cfg(test)]
 mod fixture_first_run;
 #[cfg(test)]

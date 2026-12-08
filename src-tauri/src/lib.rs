@@ -146,6 +146,7 @@ pub mod rewind_saved;
 pub mod session_twins;
 pub mod sync_peers;
 pub mod sync_screen;
+pub mod sync_problems;
 pub mod schema;
 pub mod schema_v20;
 mod schema_step12;
@@ -528,6 +529,7 @@ fn invoke_handler() -> impl Fn(tauri::ipc::Invoke<tauri::Wry>) -> bool + Send + 
     commands::delete_view,
     commands::order_views,
     commands::undo_change,
+    commands::keep_undo_tokens,
     library_commands::get_library_view,
     library_commands::get_library_shelves,
     library_commands::get_game_card,
@@ -637,6 +639,7 @@ fn invoke_handler() -> impl Fn(tauri::ipc::Invoke<tauri::Wry>) -> bool + Send + 
     commands::live_swap,
     year::get_year_view,
     year::get_nights_view,
+    year::get_day_sessions,
     rewind::get_rewind_view,
     rewind::get_rewind_months,
     rewind::list_saved_rewinds,
@@ -647,6 +650,7 @@ fn invoke_handler() -> impl Fn(tauri::ipc::Invoke<tauri::Wry>) -> bool + Send + 
     session_twins::resolve_session_twins,
     session_twins::merge_identical_twins,
     sync_screen::get_sync_status,
+    sync_screen::ask_sync_resend,
     sync_screen::rename_sync_device,
     sync_screen::forget_sync_device,
     sync_screen::sync_use_detected_folder,

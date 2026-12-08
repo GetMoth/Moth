@@ -2,7 +2,12 @@
 import type { PassProgress } from "./PassProgress";
 import type { SyncAdvanced } from "./SyncAdvanced";
 import type { SyncDevice } from "./SyncDevice";
+import type { SyncProblems } from "./SyncProblems";
 import type { SyncState } from "./SyncState";
 import type { SyncWays } from "./SyncWays";
 
-export type SyncStatusView = { status: SyncState, back_label: string, title: string, sub: string, progress: PassProgress | null, sync_now_label: string, sync_now_enabled: boolean, pair_label: string, devices_heading: string, devices_sub: string, devices: Array<SyncDevice>, decisions: number, ways: SyncWays, advanced: SyncAdvanced | null, offline: string | null, };
+export type SyncStatusView = { status: SyncState, back_label: string, title: string, sub: string, progress: PassProgress | null, sync_now_label: string, sync_now_enabled: boolean, pair_label: string, devices_heading: string, devices_sub: string, devices: Array<SyncDevice>, decisions: number, ways: SyncWays, advanced: SyncAdvanced | null, offline: string | null, 
+/**
+ * The last sync's problems until a later sync of the same way is clean; `None` when the last sync went through.
+ */
+last_problems: SyncProblems | null, };

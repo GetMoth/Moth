@@ -291,7 +291,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Di 1, 17m, meist Zenless Zone Zero"
+              "aria": "Di 1, 17m, meist Zenless Zone Zero",
+              "date": "2026-09-01"
             },
             {
               "label": "Mi 2",
@@ -304,7 +305,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Mi 2, 5.3h, meist Animal Well"
+              "aria": "Mi 2, 5.3h, meist Animal Well",
+              "date": "2026-09-02"
             },
             {
               "label": "Do 3",
@@ -317,7 +319,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Do 3, 19m, meist Zenless Zone Zero"
+              "aria": "Do 3, 19m, meist Zenless Zone Zero",
+              "date": "2026-09-03"
             },
             {
               "label": "Fr 4",
@@ -330,7 +333,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Fr 4, 1.8h, meist Hollow Knight: Silksong"
+              "aria": "Fr 4, 1.8h, meist Hollow Knight: Silksong",
+              "date": "2026-09-04"
             },
             {
               "label": "Sa 5",
@@ -343,7 +347,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Sa 5, 4.2h, meist Hollow Knight: Silksong"
+              "aria": "Sa 5, 4.2h, meist Hollow Knight: Silksong",
+              "date": "2026-09-05"
             },
             {
               "label": "So 6",
@@ -356,7 +361,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "So 6, 5.3h, meist Outer Wilds"
+              "aria": "So 6, 5.3h, meist Outer Wilds",
+              "date": "2026-09-06"
             }
           ]
         },
@@ -384,7 +390,8 @@
               },
               "now": false,
               "best": true,
-              "aria": "Mo 7, 6.3h, meist Hollow Knight: Silksong"
+              "aria": "Mo 7, 6.3h, meist Hollow Knight: Silksong",
+              "date": "2026-09-07"
             },
             {
               "label": "Di 8",
@@ -397,7 +404,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Di 8, 3h, meist Hollow Knight: Silksong"
+              "aria": "Di 8, 3h, meist Hollow Knight: Silksong",
+              "date": "2026-09-08"
             },
             {
               "label": "Mi 9",
@@ -410,7 +418,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Mi 9, 1.4h, meist Inscryption"
+              "aria": "Mi 9, 1.4h, meist Inscryption",
+              "date": "2026-09-09"
             },
             {
               "label": "Do 10",
@@ -423,7 +432,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Do 10, 3.5h, meist Hollow Knight: Silksong"
+              "aria": "Do 10, 3.5h, meist Hollow Knight: Silksong",
+              "date": "2026-09-10"
             },
             {
               "label": "Fr 11",
@@ -436,7 +446,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Fr 11, 17m, meist Zenless Zone Zero"
+              "aria": "Fr 11, 17m, meist Zenless Zone Zero",
+              "date": "2026-09-11"
             },
             {
               "label": "Sa 12",
@@ -449,7 +460,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Sa 12, 5.1h, meist Hollow Knight: Silksong"
+              "aria": "Sa 12, 5.1h, meist Hollow Knight: Silksong",
+              "date": "2026-09-12"
             },
             {
               "label": "So 13",
@@ -462,7 +474,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "So 13, 23m, meist Zenless Zone Zero"
+              "aria": "So 13, 23m, meist Zenless Zone Zero",
+              "date": "2026-09-13"
             }
           ]
         },
@@ -490,7 +503,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Mo 14, 1h, meist Hollow Knight: Silksong"
+              "aria": "Mo 14, 1h, meist Hollow Knight: Silksong",
+              "date": "2026-09-14"
             },
             {
               "label": "Di 15",
@@ -503,7 +517,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Di 15, 2.5h, meist Hollow Knight: Silksong"
+              "aria": "Di 15, 2.5h, meist Hollow Knight: Silksong",
+              "date": "2026-09-15"
             },
             {
               "label": "Mi 16",
@@ -513,7 +528,8 @@
               "top": null,
               "now": false,
               "best": false,
-              "aria": "Mi 16, 0h"
+              "aria": "Mi 16, 0h",
+              "date": "2026-09-16"
             },
             {
               "label": "Do 17",
@@ -523,7 +539,8 @@
               "top": null,
               "now": false,
               "best": false,
-              "aria": "Do 17, 0h"
+              "aria": "Do 17, 0h",
+              "date": "2026-09-17"
             },
             {
               "label": "Fr 18",
@@ -536,7 +553,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Fr 18, 24m, meist Zenless Zone Zero"
+              "aria": "Fr 18, 24m, meist Zenless Zone Zero",
+              "date": "2026-09-18"
             },
             {
               "label": "Sa 19",
@@ -546,7 +564,8 @@
               "top": null,
               "now": false,
               "best": false,
-              "aria": "Sa 19, 0h"
+              "aria": "Sa 19, 0h",
+              "date": "2026-09-19"
             },
             {
               "label": "So 20",
@@ -559,7 +578,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "So 20, 4.6h, meist Tunic"
+              "aria": "So 20, 4.6h, meist Tunic",
+              "date": "2026-09-20"
             }
           ]
         },
@@ -587,7 +607,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Mo 21, 2.2h, meist Deep Rock Galactic"
+              "aria": "Mo 21, 2.2h, meist Deep Rock Galactic",
+              "date": "2026-09-21"
             },
             {
               "label": "Di 22",
@@ -600,7 +621,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Di 22, 1h, meist Dave the Diver"
+              "aria": "Di 22, 1h, meist Dave the Diver",
+              "date": "2026-09-22"
             },
             {
               "label": "Mi 23",
@@ -613,7 +635,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Mi 23, 3h, meist Hollow Knight: Silksong"
+              "aria": "Mi 23, 3h, meist Hollow Knight: Silksong",
+              "date": "2026-09-23"
             },
             {
               "label": "Do 24",
@@ -626,7 +649,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Do 24, 3.3h, meist Balatro"
+              "aria": "Do 24, 3.3h, meist Balatro",
+              "date": "2026-09-24"
             },
             {
               "label": "Fr 25",
@@ -639,7 +663,8 @@
               },
               "now": false,
               "best": false,
-              "aria": "Fr 25, 1.6h, meist Hollow Knight"
+              "aria": "Fr 25, 1.6h, meist Hollow Knight",
+              "date": "2026-09-25"
             },
             {
               "label": "Sa 26",
@@ -649,7 +674,8 @@
               "top": null,
               "now": true,
               "best": false,
-              "aria": "Sa 26, 0h"
+              "aria": "Sa 26, 0h",
+              "date": "2026-09-26"
             }
           ]
         }

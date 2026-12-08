@@ -34,6 +34,8 @@ pub struct ProgressUnit {
     /// The biggest unit that is over; only set when there are two or more.
     pub best: bool,
     pub aria: String,
+    /// The day a "Day by day" dot stands for (`YYYY-MM-DD`), so it opens that day's sessions; `None` for weeks and months.
+    pub date: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -254,7 +256,7 @@ fn cover(ctx: &Ctx, appid: &str) -> CoverRef {
     CoverRef { appid: appid.to_string(), name: ctx.name(appid) }
 }
 
-fn strip_unit(ctx: &Ctx, u: &Unit, w: &WindowFacts, fraction: f64, now: bool, best: bool) -> ProgressUnit {
+fn strip_unit(ctx: &Ctx, u: &Unit, w: &WindowFacts, fraction: f64, now: bool, best: bool, day: bool) -> ProgressUnit {
     let top = w.game_hours.first().map(|(a, _)| cover(ctx, a));
     ProgressUnit {
         label: u.label.clone(),
@@ -268,6 +270,7 @@ fn strip_unit(ctx: &Ctx, u: &Unit, w: &WindowFacts, fraction: f64, now: bool, be
         top,
         now,
         best,
+        date: day.then(|| u.span.from.to_string()),
     }
 }
 
@@ -341,7 +344,7 @@ pub(crate) fn build(ctx: &Ctx, chapter: Option<(u32, Option<i32>)>) -> Option<Pr
     let best = (units.len() > 1)
         .then(|| facts.iter().enumerate().filter(|(i, w)| !now_of(&units[*i]) && w.hours > 0.0).max_by(|a, b| a.1.hours.total_cmp(&b.1.hours)).map(|(i, _)| i))
         .flatten();
-    let strip_units = units.iter().zip(&facts).enumerate().map(|(i, (u, w))| strip_unit(ctx, u, w, if max > 0.0 { w.hours / max } else { 0.0 }, now_of(u), best == Some(i)));
+    let strip_units = units.iter().zip(&facts).enumerate().map(|(i, (u, w))| strip_unit(ctx, u, w, if max > 0.0 { w.hours / max } else { 0.0 }, now_of(u), best == Some(i), kind == ProgressKind::Days));
     let mut grouped = group_units(&units, strip_units, ctx.input.query.window != YearWindow::Month, chapter);
     settle_groups(ctx, kind, period, Span { from, to }, &mut grouped);
     let groups: Vec<ProgressGroup> = grouped.into_iter().map(|(g, _)| g).collect();

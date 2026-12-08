@@ -520,3 +520,27 @@ fn the_card_identity_carries_the_picture_address_only_when_one_is_given() {
     assert_eq!(v.card.identity.avatar_url.as_deref(), Some("art://localhost/avatar?v=1"));
     assert_eq!(v.card.identity.initial, "Y");
 }
+
+#[test]
+fn a_day_sheet_lists_that_days_sessions_newest_first() {
+    let i = thin();
+    let d = build_day(&i, day("2026-08-14"));
+    assert_eq!((d.date.as_str(), d.total_label.as_str(), d.items.len()), ("2026-08-14", "1.5h", 1));
+    let today = build_day(&i, day("2026-08-26"));
+    assert_eq!((today.label.as_str(), today.items[0].id), ("Today", 4));
+    let quiet = build_day(&i, day("2026-08-15"));
+    assert_eq!((quiet.date.as_str(), quiet.total_label.as_str(), quiet.items.len()), ("2026-08-15", "0h", 0));
+}
+
+#[test]
+fn only_the_dots_of_a_days_strip_carry_their_date() {
+    let mut month = thin();
+    month.query.window = YearWindow::Month;
+    let strip = build(&month).overview.progress.expect("a month has a days strip");
+    let units: Vec<_> = strip.groups.iter().flat_map(|g| g.units.iter()).collect();
+    assert_eq!(strip.kind, ProgressKind::Days);
+    assert_eq!(units.first().and_then(|u| u.date.as_deref()), Some("2026-08-13"), "the strip starts on the first recorded day");
+    assert!(units.iter().all(|u| u.date.is_some()));
+    let year = build(&thin()).overview.progress.expect("a year has a weeks strip");
+    assert!(year.groups.iter().flat_map(|g| g.units.iter()).all(|u| u.date.is_none()));
+}

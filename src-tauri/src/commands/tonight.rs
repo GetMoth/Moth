@@ -219,6 +219,13 @@ pub fn tonight_set_alert_now(state: State<AppState>, undo: State<UndoStore>, app
     })
 }
 
+/// The undo tokens Notifications › Recent changes shows, kept valid while it shows them.
+#[tauri::command]
+pub fn keep_undo_tokens(undo: State<UndoStore>, tokens: Vec<String>) -> IpcResult<()> {
+    undo.keep(tokens);
+    Ok(())
+}
+
 /// Undo without rebuilding any view: the caller refetches the one it shows.
 #[tauri::command]
 pub async fn undo_change(app: tauri::AppHandle, token: String) -> IpcResult<()> {

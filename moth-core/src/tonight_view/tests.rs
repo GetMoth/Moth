@@ -8,7 +8,7 @@ use crate::glow::PullStatus;
 use super::*;
 
 fn est(total: f64, played: f64) -> Estimate {
-    Estimate { total, left: (total - played).max(0.0), low: total, high: total, basis: "HowLongToBeat main story".into(), step: None, length: Default::default() }
+    Estimate { total, left: (total - played).max(0.0), low: total, high: total, basis: "HowLongToBeat main story".into(), step: None, length: Default::default(), source: Default::default() }
 }
 
 fn game(id: &str, played: f64, total: f64) -> ViewGame {

@@ -10,7 +10,11 @@
       "label": "Couldn't reach",
       "tone": "late"
     },
-    "text": "The sync folder isn't reachable."
+    "text": "The sync folder isn't reachable.",
+    "fix": {
+      "action": "pick_folder",
+      "label": "Choose the folder again"
+    }
   },
   {
     "step": "send",
@@ -23,7 +27,11 @@
       "label": "Couldn't send",
       "tone": "late"
     },
-    "text": "Your changes couldn't be written. Free some space, or allow Moth to write there."
+    "text": "Your changes couldn't be written. Free some space, or allow Moth to write there.",
+    "fix": {
+      "action": "sync_again",
+      "label": "Sync again"
+    }
   },
   {
     "step": "receive",
@@ -36,7 +44,11 @@
       "label": "Couldn't receive",
       "tone": "late"
     },
-    "text": "The other device's file is damaged."
+    "text": "The other device's file is damaged.",
+    "fix": {
+      "action": "ask_resend",
+      "label": "Ask Mira's phone to send again"
+    }
   },
   {
     "step": "merge",
@@ -49,6 +61,10 @@
       "label": "Couldn't merge",
       "tone": "late"
     },
-    "text": "Some received changes couldn't be applied."
+    "text": "Some received changes couldn't be applied.",
+    "fix": {
+      "action": "sync_again",
+      "label": "Sync again"
+    }
   }
 ]

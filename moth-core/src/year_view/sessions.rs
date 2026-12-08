@@ -285,6 +285,12 @@ fn day_logs(ctx: &Ctx, ss: &[&super::YearSession]) -> Vec<DayLog> {
         .collect()
 }
 
+/// One day's sessions, newest first, for the sheet a "Day by day" dot opens; empty items on a day without play.
+pub(crate) fn day_log(ctx: &Ctx, day: NaiveDate) -> DayLog {
+    let ss: Vec<_> = ctx.sessions.iter().copied().filter(|s| s.start.date() == day).collect();
+    day_logs(ctx, &ss).into_iter().next().unwrap_or_else(|| DayLog { date: day.to_string(), label: day_label_for(ctx, day), total_label: fh(0.0), items: Vec::new() })
+}
+
 pub(crate) fn build(ctx: &Ctx) -> SessionsView {
     build_from(ctx, week_start(ctx, ctx.today()), false)
 }

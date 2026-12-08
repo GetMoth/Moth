@@ -22,6 +22,7 @@ pub enum Mode {
 
 /// Which length of the game the goal races.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(any(test, feature = "ts"), derive(ts_rs::TS), ts(export))]
 #[serde(rename_all = "snake_case")]
 pub enum Length {
     #[default]

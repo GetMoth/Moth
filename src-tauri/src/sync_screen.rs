@@ -68,6 +68,9 @@ pub fn build(conn: &Connection, data_dir: &Path) -> Result<SyncStatusView> {
         path: chosen.as_deref().map(tilde),
     };
     let found = roster.peers.iter().filter(|p| p.via == moth_core::sync_status::Via::Network && p.last_seen_secs.is_some_and(|s| s < NETWORK_FOUND_WITHIN_SECS)).min_by_key(|p| p.last_seen_secs).map(|p| p.name.clone());
+    let lang = crate::repo::language(conn);
+    let names: std::collections::HashMap<String, String> = roster.peers.iter().map(|p| (p.id.clone(), p.name.clone())).collect();
+    let last_problems = crate::sync_problems::view(conn, lang, &|id| names.get(id).cloned());
     let key_tail = (!crate::secrets::background_paused()).then(|| crate::device_sync::existing_key(&crate::device_sync::key_path(data_dir))).flatten().map(|key| sync_status::key_tail(&key.fingerprint()));
     let input = StatusIn {
         this_name: roster.this_name,
@@ -82,14 +85,33 @@ pub fn build(conn: &Connection, data_dir: &Path) -> Result<SyncStatusView> {
         decisions: crate::session_twins::count(conn) as u32,
         last_sync_secs: crate::device_sync::last_ok_secs(),
         key_tail,
+        last_problems,
     };
-    Ok(sync_status::status(crate::repo::language(conn), &input))
+    Ok(sync_status::status(lang, &input))
 }
 
 #[tauri::command(async)]
 pub fn get_sync_status(state: State<AppState>) -> IpcResult<SyncStatusView> {
     let conn = state.open_read()?;
     Ok(build(&conn, &state.data_dir).map_err(|e| e.to_string())?)
+}
+
+/// Asks another device, through the shared folder, to write its sync files again after this one found one
+/// damaged. Answers the sentence to show.
+#[tauri::command]
+pub async fn ask_sync_resend(app: tauri::AppHandle, device: String) -> IpcResult<String> {
+    crate::writer::run(&app, "ask_sync_resend", move |app| {
+        let state: State<AppState> = tauri::Manager::state(app);
+        let conn = state.open()?;
+        let lang = crate::repo::language(&conn);
+        let peer = moth_core::events::DeviceId::new(&device).map_err(|e| e.to_string())?;
+        let folder = crate::device_sync::chosen_folder(&conn).map_err(|e| e.to_string())?.ok_or(moth_core::i18n::i18n_key("Choose a sync folder first."))?;
+        crate::device_sync::ask_resend(&conn, &folder, &peer, chrono::Utc::now().timestamp()).map_err(|e| e.to_string())?;
+        let names = crate::sync_peers::names_by_owner(&conn).map(|(names, _)| names).unwrap_or_default();
+        let name = names.get(peer.as_str()).cloned().unwrap_or(device);
+        Ok(moth_core::i18n::tr_with(lang, "Asked {} to send again. Moth syncs when it answers.", &[&name]))
+    })
+    .await
 }
 
 #[tauri::command]

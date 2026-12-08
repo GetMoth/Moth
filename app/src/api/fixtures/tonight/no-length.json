@@ -83,7 +83,7 @@
             "mono": false
           }
         ],
-        "left_hours": 10.264444444444443,
+        "left_hours": 10.3,
         "weekly_hours": 7.0,
         "credits_date": "2026-10-07",
         "credits_label": "7 Oct",
@@ -513,13 +513,19 @@
         "live": true,
         "wishlist": false,
         "played_hours": 28.735555555555557,
-        "left_hours": 10.264444444444443,
+        "left_hours": 10.3,
         "days_quiet": 0,
         "meta": "~10h left",
         "line": "~10.3h left · 28.7h played",
         "done_label": "done ~2 Oct",
         "install_note": null,
-        "goal_flag": null
+        "goal_flag": null,
+        "basis": {
+          "label": "39h main story · HowLongToBeat",
+          "length_label": "39h main story",
+          "source": "HowLongToBeat",
+          "kind": "hltb"
+        }
       },
       {
         "position": 2,
@@ -560,7 +566,13 @@
         "line": "~11.8h left · 3.2h played",
         "done_label": "done ~2 Oct",
         "install_note": null,
-        "goal_flag": null
+        "goal_flag": null,
+        "basis": {
+          "label": "15h main story · HowLongToBeat",
+          "length_label": "15h main story",
+          "source": "HowLongToBeat",
+          "kind": "hltb"
+        }
       },
       {
         "position": 3,
@@ -584,7 +596,13 @@
         "line": "~24h left · not started",
         "done_label": "done ~8 Oct",
         "install_note": "Not installed",
-        "goal_flag": null
+        "goal_flag": null,
+        "basis": {
+          "label": "24h main story · HowLongToBeat",
+          "length_label": "24h main story",
+          "source": "HowLongToBeat",
+          "kind": "hltb"
+        }
       },
       {
         "position": 4,
@@ -633,7 +651,8 @@
         "line": "No estimate yet · 9.5h played",
         "done_label": null,
         "install_note": null,
-        "goal_flag": null
+        "goal_flag": null,
+        "basis": null
       },
       {
         "position": 5,
@@ -657,7 +676,8 @@
         "line": "No estimate yet · 61h played",
         "done_label": null,
         "install_note": "Not installed",
-        "goal_flag": null
+        "goal_flag": null,
+        "basis": null
       }
     ]
   },
