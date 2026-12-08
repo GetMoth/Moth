@@ -46,7 +46,7 @@
             fileset = pkgs.lib.fileset.unions [ ./app ./moth-core/testdata ];
           };
           sourceRoot = "source/app";
-          npmDepsHash = "sha256-Vel+1iSsFHL4ZAO9zRJofJNRSn9CaUTwMJPK5IS8Lkc=";
+          npmDepsHash = "sha256-0JlfgfycqDo5yCjU+R8f9ymTGg0kXmxGMdobB1Xx1Cc=";
           installPhase = ''
             runHook preInstall
             cp -r dist $out
