@@ -476,7 +476,7 @@ mod tests {
         crate::secrets::remove(&crate::steam_setup::key_path(&dir)).unwrap();
         undo_accept(&dir, &dir, &conn, &record).unwrap();
         assert_eq!(crate::repo::linked_steam_id(&conn).unwrap(), None);
-        std::fs::remove_dir_all(&dir).unwrap();
+        std::fs::remove_dir_all(&dir).ok();
     }
 
     #[test]
@@ -492,7 +492,7 @@ mod tests {
         accept(&kept, &dir, &conn, FIRST).unwrap();
         assert!(kept.1.lock().unwrap().is_none(), "accepting an already linked account records nothing to take back");
         assert_eq!(shared(&conn), ["10"]);
-        std::fs::remove_dir_all(&dir).unwrap();
+        std::fs::remove_dir_all(&dir).ok();
     }
 
     #[test]
@@ -550,7 +550,7 @@ mod tests {
         imported(&conn, FIRST, &["10", "20"]);
         undo_accept(&dir, &dir, &conn, &accepted(&kept)).unwrap();
         assert!(shared(&conn).is_empty());
-        std::fs::remove_dir_all(&dir).unwrap();
+        std::fs::remove_dir_all(&dir).ok();
     }
 
     #[test]
@@ -575,7 +575,7 @@ mod tests {
         undo_accept(&dir, &dir, &conn, &accepted(&kept)).unwrap();
         assert_eq!(shared(&conn), ["10", "30"]);
         assert_eq!(crate::repo::owned_appids(&conn, FIRST).unwrap(), ["10"]);
-        std::fs::remove_dir_all(&dir).unwrap();
+        std::fs::remove_dir_all(&dir).ok();
     }
 
     #[test]
