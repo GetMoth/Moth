@@ -41,9 +41,10 @@ describe("the foot's sizes", () => {
     document.head.querySelector("style[data-test]")?.remove();
     document.body.replaceChildren();
     document.documentElement.removeAttribute("data-tv");
+    document.documentElement.style.removeProperty("--ui-zoom");
   });
 
-  const foot = async (fit: string | null, tv: boolean) => {
+  const foot = async (fit: string | null, tv: boolean, zoom = 1) => {
     // @ts-expect-error node types are not part of the app build; vitest runs this file in node
     const { readFileSync } = (await import("node:fs")) as { readFileSync: (path: string, encoding: string) => string };
     document.head.querySelector("style[data-test]")?.remove();
@@ -53,6 +54,7 @@ describe("the foot's sizes", () => {
     document.head.append(style);
     if (tv) document.documentElement.setAttribute("data-tv", "1");
     else document.documentElement.removeAttribute("data-tv");
+    document.documentElement.style.setProperty("--ui-zoom", String(zoom));
     document.body.innerHTML = `<div class="fr-root" data-step="lighting"><div class="fr-lfoot"${fit ? ` data-fit="${fit}"` : ""}><div class="fr-counters"><div class="fr-counter"><span class="fr-counter-n">4.363 Std.</span><span class="fr-counter-l">gespielt</span></div></div><div class="fr-lside"><div class="fr-lactions"><button class="btn fr-quiet fr-back">Zurück</button></div></div></div></div>`;
     const css = (s: string) => getComputedStyle(document.querySelector(s)!);
     return { n: css(".fr-counter-n"), l: css(".fr-counter-l"), btn: css(".fr-back") };
@@ -68,12 +70,15 @@ describe("the foot's sizes", () => {
   });
 
   it("on a TV or Deck the compact and stacked counters draw at least 48 real pixels and never below the compact 34px and compact labels get room for TV text", async () => {
-    expect((await foot("compact", true)).n.fontSize).toBe("max(34px, calc(48px / var(--ui-zoom, 1)))");
-    expect((await foot("narrow", true)).n.fontSize).toBe("max(34px, calc(48px / var(--ui-zoom, 1)))");
+    for (const fit of ["compact", "narrow"]) {
+      expect((await foot(fit, true)).n.fontSize, fit).toBe("48px");
+      expect((await foot(fit, true, 1.5)).n.fontSize, `${fit} zoom 1.5`).toBe("34px");
+    }
     expect((await foot(null, true)).n.fontSize).toBe("56px");
     const tvCompact = await foot("compact", true);
     expect(tvCompact.l.maxWidth).not.toBe("190px");
-    expect(tvCompact.l.fontSize).toBe("var(--fr-body)");
+    expect(tvCompact.l.fontSize).toBe("24px");
+    expect((await foot("compact", true, 1.5)).l.fontSize).toBe("16px");
     const desk = await foot("compact", false);
     expect([desk.n.fontSize, desk.l.maxWidth]).toEqual(["34px", "190px"]);
   });
