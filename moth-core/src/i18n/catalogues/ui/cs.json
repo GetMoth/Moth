@@ -1213,5 +1213,6 @@
  "{} results|one": "{} výsledek",
  "{} results|few": "{} výsledky",
  "{} results|many": "{} výsledku",
- "{} results|other": "{} výsledků"
+ "{} results|other": "{} výsledků",
+ "{} more to unlock|few": "ještě {} k odemčení"
 }

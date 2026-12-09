@@ -1213,5 +1213,7 @@
  "{} results|one": "{} wynik",
  "{} results|few": "{} wyniki",
  "{} results|many": "{} wyników",
- "{} results|other": "{} wyniku"
+ "{} results|other": "{} wyniku",
+ "{} more to unlock|many": "Jeszcze {} do odblokowania",
+ "{} more to unlock|few": "Jeszcze {} do odblokowania"
 }
