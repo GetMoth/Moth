@@ -147,6 +147,20 @@ pub fn checked_program(lang: moth_core::i18n::Lang, program: &Program, folder: O
     Ok(resolved)
 }
 
+/// An emulator Moth starts for an emulated game: a real file, resolved, and not a shell or an
+/// interpreter. Unlike a game's program it may live in the system's own folders (`/usr/bin/retroarch`,
+/// `/usr/bin/flatpak`), and it has no game folder to stay inside.
+pub fn checked_emulator(lang: moth_core::i18n::Lang, path: &str) -> Result<PathBuf, ProgramRefusal> {
+    let program = Program::bare(path);
+    let file = program.file_name().to_string();
+    let resolved = std::fs::canonicalize(path).ok().filter(|p| p.is_file()).ok_or_else(|| ProgramRefusal::new(lang, |l| reason_now(l, SpawnError::NotFound, &file)))?;
+    let shown = crate::installed_scan::strip_verbatim(&resolved.to_string_lossy());
+    match check_launch_text(&shown) {
+        Ok(()) | Err(moth_core::installed::programs::ProgramProblem::SystemProgram) => Ok(resolved),
+        Err(_) => Err(ProgramRefusal::new(lang, |l| tr_with(l, "Moth won't start {}: it isn't a game's own program.", &[file.as_str()]))),
+    }
+}
+
 pub(super) fn working_dir(program: &Program, resolved: &Path, folder: Option<&str>) -> PathBuf {
     let own = || resolved.parent().map(Path::to_path_buf).unwrap_or_else(|| PathBuf::from("."));
     let Some(wd) = program.working_dir.as_deref() else { return own() };
@@ -163,6 +177,18 @@ pub(super) fn working_dir(program: &Program, resolved: &Path, folder: Option<&st
 mod tests {
     use super::*;
     use crate::launcher::test_support::*;
+
+    #[cfg(unix)]
+    #[test]
+    fn an_emulator_may_be_a_system_program_but_never_a_shell_or_a_missing_file() {
+        let which = |name: &str| String::from_utf8(std::process::Command::new("sh").arg("-c").arg(format!("command -v {name}")).output().unwrap().stdout).unwrap().trim().to_string();
+        let lang = moth_core::i18n::Lang::English;
+        let sleep = which("sleep");
+        assert_eq!(checked_emulator(lang, &sleep).unwrap(), std::fs::canonicalize(&sleep).unwrap(), "resolved, wherever the system keeps it");
+        assert!(checked_emulator(lang, &which("sh")).is_err(), "a shell is no emulator");
+        assert!(checked_emulator(lang, "/no/such/retroarch").is_err());
+        assert!(checked_emulator(lang, "/tmp").is_err(), "a folder is not a program");
+    }
 
     #[test]
     fn a_refusal_takes_its_code_from_the_english_and_shows_the_translation() {

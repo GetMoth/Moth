@@ -14,8 +14,8 @@ use crate::{bridge, repo};
 
 use super::chores::{announce_day_change, check_daily_wishlist_alerts, launchers_or_note, mark_ran_once_a_day, Throttle, LAUNCHER_SCAN_EVERY};
 use super::debug::{OpenSessionView, RunningMatch, UnrecognizedProc, WatchDebug, WatchSnapshot};
-use super::matching::{focused_appid, matched_games, process_cpu_and_parents, refresh_processes, running_processes, trackable_processes, with_emulator_files};
-use super::session::{alive_for_recovery, detect_games_enabled, track_other_accounts_enabled, detection_allowed, idle_limit_secs, launched_session_runs, merged_running, previous_heartbeat, write_heartbeat};
+use super::matching::{focused_appid, matched_games, process_cpu_and_parents, process_lists, refresh_processes, with_emulator_files};
+use super::session::{alive_for_recovery, detection_allowed, launched_session_runs, merged_running, previous_heartbeat, write_heartbeat, PollSettings};
 use super::session::{drop_awaiting_matches, drop_awaiting_pids};
 use super::handle::sleep_checking_stop;
 use super::POLL_SECONDS;
@@ -137,7 +137,7 @@ impl<'a> Watcher<'a> {
         super::chores::stamp_wishlist_days_once_a_day(&self.conn, &today_str, &mut self.last_wishlist_stamp);
         announce_day_change(self.app_handle, &mut self.last_day, &today_str);
         self.last_alert_check_date = check_daily_wishlist_alerts(&self.conn, self.data_dir, self.app_handle, &today_str, self.last_alert_check_date.take());
-        if self.last_launcher_error.is_some() || self.launcher_sync.due(std::time::Instant::now()) {
+        if self.launcher_sync.due(std::time::Instant::now()) {
             launchers_or_note(&mut self.conn, self.repo_root, self.debug, &mut self.last_launcher_error);
         }
         let snapshot_at = std::time::Instant::now();
@@ -223,12 +223,13 @@ impl Poller<'_> {
     /// status the UI and debug console read.
     fn poll(&self, sys: &System, snapshot_at: std::time::Instant) -> anyhow::Result<()> {
         self.save_waiting_sessions()?;
+        let settings = PollSettings::read(self.conn);
         let library = self.read_library()?;
-        let seen = self.look(sys, snapshot_at, &library);
+        let seen = self.look(sys, snapshot_at, &library, &settings);
         let before = crate::live::read_state(self.conn)?;
         let pending_keys = self.note_unrecognized(&library, &seen, &before)?;
         let credit = self.credit(sys, &library, &seen, &before);
-        let ticked = self.tick(&seen, &credit)?;
+        let ticked = self.tick(&seen, &credit, &settings)?;
         self.after_tick(sys, &seen, &credit, &ticked, &before)?;
         self.publish(&library, seen, pending_keys, credit, &ticked.state);
         Ok(())
@@ -249,11 +250,10 @@ impl Poller<'_> {
         Ok(Library { registered, exe_paths, game_dirs, game_roots })
     }
 
-    fn look(&self, sys: &System, snapshot_at: std::time::Instant, library: &Library) -> Seen {
-        let conn = self.conn;
-        let everything = running_processes(sys);
-        let processes = trackable_processes(sys, track_other_accounts_enabled(conn), &library.game_dirs.iter().filter(|(appid, _)| appid.starts_with("local:")).map(|(_, dir)| dir.clone()).collect::<Vec<_>>());
-        let detect_games = detect_games_enabled(conn);
+    fn look(&self, sys: &System, snapshot_at: std::time::Instant, library: &Library, settings: &PollSettings) -> Seen {
+        let trusted: Vec<String> = library.game_dirs.iter().filter(|(appid, _)| appid.starts_with("local:")).map(|(_, dir)| dir.clone()).collect();
+        let (everything, processes) = process_lists(sys, settings.track_other_accounts, &trusted);
+        let detect_games = settings.detect_games;
         let mut running_matches = if detect_games { resolve_running_matches(&library.exe_paths, &library.game_dirs, &processes) } else { HashMap::new() };
         self.start_newly_running(sys);
         drop_awaiting_matches(&mut running_matches, &crate::launcher::awaiting());
@@ -290,7 +290,7 @@ impl Poller<'_> {
         if running.len() > 1 {
             pid_appid = with_launched_pids(pid_appid, crate::launcher::pid_owners(sys));
         }
-        let real_focus = if self.focus_ok { self.focus.active_pid().and_then(|p| focused_appid(sys, p, &pid_appid)).filter(|a| running.contains(a)) } else { None };
+        let real_focus = if self.focus_ok && running.len() > 1 { self.focus.active_pid().and_then(|p| focused_appid(sys, p, &pid_appid)).filter(|a| running.contains(a)) } else { None };
         let keeps_launched = real_focus.is_none() && launched_session_runs(before, running);
         let (tie_break, cpu_scores) = if real_focus.is_none() && running.len() > 1 && !keeps_launched {
             let (pid_cpu, pid_parent) = process_cpu_and_parents(sys);
@@ -304,8 +304,8 @@ impl Poller<'_> {
         Credit { real_focus, tie_break, cpu_scores, focused, preferred }
     }
 
-    fn tick(&self, seen: &Seen, credit: &Credit) -> anyhow::Result<Ticked> {
-        let obs = moth_core::live::Observation { running: &seen.detected, focused: credit.focused.as_deref(), focus_from_window: credit.real_focus.is_some(), idle_secs: self.idle.idle_secs(), idle_limit_secs: idle_limit_secs(self.conn), detect_games: seen.detect_games, launched: &[], gap_secs: self.gap_secs, preferred: credit.preferred.as_deref() };
+    fn tick(&self, seen: &Seen, credit: &Credit, settings: &PollSettings) -> anyhow::Result<Ticked> {
+        let obs = moth_core::live::Observation { running: &seen.detected, focused: credit.focused.as_deref(), focus_from_window: credit.real_focus.is_some(), idle_secs: self.idle.idle_secs(), idle_limit_secs: settings.idle_limit_secs, detect_games: seen.detect_games, launched: &[], gap_secs: self.gap_secs, preferred: credit.preferred.as_deref() };
         let (outcome, state) = tick_now(self.conn, chrono::Utc::now(), &obs, crate::launcher::running_now)?;
         Ok(Ticked { outcome, state, idle_secs: obs.idle_secs, idle_limit_secs: obs.idle_limit_secs })
     }
@@ -363,6 +363,62 @@ impl Poller<'_> {
 mod tests {
     use super::*;
     use crate::watch::test_support::{emu_db, running_for, scratch_dir};
+
+    struct CountingFocus(std::sync::atomic::AtomicUsize);
+
+    impl crate::focus::FocusBackend for CountingFocus {
+        fn status(&self) -> (bool, String) {
+            (true, "counting".into())
+        }
+        fn active_pid(&self) -> Option<i32> {
+            self.0.fetch_add(1, Ordering::SeqCst);
+            None
+        }
+    }
+
+    fn seen_running(running: &[&str]) -> Seen {
+        let running: Vec<String> = running.iter().map(|a| a.to_string()).collect();
+        Seen { everything: ProcessList::from_pairs([]), processes: ProcessList::from_pairs([]), detect_games: true, running_matches: HashMap::new(), detected: running.clone(), running }
+    }
+
+    #[test]
+    fn the_window_is_only_asked_about_when_several_games_run() {
+        let conn = emu_db();
+        let dir = scratch_dir();
+        let (idle, debug, roots) = (crate::idle::IdleMonitor::fixed(None), WatchDebug::default(), GameRootsCache::default());
+        let focus = CountingFocus(Default::default());
+        let poller = Poller { conn: &conn, data_dir: &dir, repo_root: &dir, idle: &idle, focus: &focus, focus_ok: true, debug: &debug, app_handle: None, gap_secs: None, roots: &roots };
+        let library = Library { registered: HashMap::new(), exe_paths: HashMap::new(), game_dirs: HashMap::new(), game_roots: Vec::new() };
+        let sys = System::new();
+        let before = moth_core::live::LiveState::default();
+        poller.credit(&sys, &library, &seen_running(&[]), &before);
+        poller.credit(&sys, &library, &seen_running(&["local:chrono"]), &before);
+        assert_eq!(focus.0.load(Ordering::SeqCst), 0, "idle or one game: nothing to break a tie between");
+        poller.credit(&sys, &library, &seen_running(&["local:chrono", "local:mario"]), &before);
+        assert_eq!(focus.0.load(Ordering::SeqCst), 1);
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn one_poll_reads_its_settings_from_the_stored_switches() {
+        let conn = emu_db();
+        let user = crate::repo::current_user(&conn).unwrap();
+        crate::repo::set_settings_toggle(&conn, &user, "detect_games", true).unwrap();
+        crate::repo::set_settings_toggle(&conn, &user, "track_other_accounts", true).unwrap();
+        crate::repo::set_settings_value(&conn, &user, "idle_minutes", "15").unwrap();
+        let read = PollSettings::read(&conn);
+        assert!(read.detect_games && read.track_other_accounts);
+        assert_eq!(read.idle_limit_secs, 15.0 * 60.0);
+        crate::repo::set_settings_toggle(&conn, &user, "detect_games", false).unwrap();
+        assert!(!PollSettings::read(&conn).detect_games);
+    }
+
+    #[test]
+    fn a_failing_launcher_scan_waits_for_its_interval_like_a_working_one() {
+        let body = crate::test_support::body_of(include_str!("poll.rs"), "fn iteration(&mut self)");
+        assert!(body.contains("if self.launcher_sync.due("), "the scan is throttled");
+        assert!(!body.contains("last_launcher_error.is_some()"), "an error does not make it run every poll");
+    }
 
     #[test]
     fn game_roots_are_read_again_only_when_the_file_changes() {
@@ -553,7 +609,7 @@ mod tests {
         assert_eq!(snap.running[0].appid, "local:self");
         let exe_name = std::path::Path::new(&this_program()).file_name().unwrap().to_string_lossy().to_lowercase();
         assert!(snap.running[0].cmdline.to_lowercase().contains(&exe_name), "{}", snap.running[0].cmdline);
-        assert_eq!(snap.focused_appid.as_deref(), Some("local:self"));
+        assert_eq!(snap.focused_appid, None, "one game: the window is not asked about");
         assert!(snap.tie_break.is_none() && snap.cpu_scores.is_empty());
         assert_eq!(snap.tracked_count, 3);
         assert_eq!(snap.open_sessions.len(), 1);

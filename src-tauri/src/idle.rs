@@ -4,11 +4,13 @@ pub struct IdleMonitor {
     backend: std::sync::Mutex<Backend>,
     #[cfg(target_os = "linux")]
     reconnect: std::sync::Mutex<Backoff>,
+    #[cfg(target_os = "linux")]
+    pads: std::sync::Mutex<pads::Pads>,
 }
 
-/// When a dead Wayland connection may be tried again: 5 s after the first loss, doubling up to 5 minutes.
+/// When a dead or missing display connection may be tried again: 5 s after the first loss, doubling up to 5 minutes.
 #[cfg(target_os = "linux")]
-struct Backoff {
+pub(crate) struct Backoff {
     next: Option<std::time::Instant>,
     delay: std::time::Duration,
 }
@@ -18,20 +20,20 @@ impl Backoff {
     const FIRST: std::time::Duration = std::time::Duration::from_secs(5);
     const LONGEST: std::time::Duration = std::time::Duration::from_secs(300);
 
-    fn new() -> Self {
+    pub(crate) fn new() -> Self {
         Backoff { next: None, delay: Self::FIRST }
     }
 
-    fn due(&self, now: std::time::Instant) -> bool {
+    pub(crate) fn due(&self, now: std::time::Instant) -> bool {
         self.next.is_none_or(|at| now >= at)
     }
 
-    fn failed(&mut self, now: std::time::Instant) {
+    pub(crate) fn failed(&mut self, now: std::time::Instant) {
         self.next = Some(now + self.delay);
         self.delay = (self.delay * 2).min(Self::LONGEST);
     }
 
-    fn reset(&mut self) {
+    pub(crate) fn reset(&mut self) {
         *self = Backoff::new();
     }
 }
@@ -49,34 +51,54 @@ enum Backend {
     Fixed(Option<f64>),
 }
 
+impl Backend {
+    /// A display connection that died, or none at start while a display is named: worth trying again.
+    #[cfg(target_os = "linux")]
+    fn reconnects(&self) -> bool {
+        match self {
+            Backend::Wayland(_) | Backend::X11(_) => true,
+            Backend::Unavailable(_) => std::env::var_os("WAYLAND_DISPLAY").is_some() || std::env::var_os("DISPLAY").is_some(),
+            #[cfg(test)]
+            Backend::Fixed(_) => false,
+        }
+    }
+}
+
 impl IdleMonitor {
     pub fn start() -> Self {
-        IdleMonitor { backend: std::sync::Mutex::new(pick_backend()), #[cfg(target_os = "linux")] reconnect: std::sync::Mutex::new(Backoff::new()) }
+        IdleMonitor { backend: std::sync::Mutex::new(pick_backend()), #[cfg(target_os = "linux")] reconnect: std::sync::Mutex::new(Backoff::new()), #[cfg(target_os = "linux")] pads: std::sync::Mutex::new(pads::Pads::new()) }
     }
 
     #[cfg(test)]
     pub fn fixed(secs: Option<f64>) -> Self {
-        IdleMonitor { backend: std::sync::Mutex::new(Backend::Fixed(secs)), #[cfg(target_os = "linux")] reconnect: std::sync::Mutex::new(Backoff::new()) }
+        IdleMonitor { backend: std::sync::Mutex::new(Backend::Fixed(secs)), #[cfg(target_os = "linux")] reconnect: std::sync::Mutex::new(Backoff::new()), #[cfg(target_os = "linux")] pads: std::sync::Mutex::new(pads::Pads::new()) }
     }
 
     pub fn idle_secs(&self) -> Option<f64> {
         #[cfg_attr(not(target_os = "linux"), allow(unused_mut))]
         let mut backend = self.backend.lock().unwrap_or_else(|e| e.into_inner());
-        let secs = Self::read(&backend);
+        #[cfg_attr(not(target_os = "linux"), allow(unused_mut))]
+        let mut secs = Self::read(&backend);
         #[cfg(target_os = "linux")]
-        if secs.is_none() && matches!(*backend, Backend::Wayland(_)) {
+        if secs.is_none() && backend.reconnects() {
             let mut again = self.reconnect.lock().unwrap_or_else(|e| e.into_inner());
             let now = std::time::Instant::now();
             if again.due(now) {
-                match wayland::Watch::shared() {
-                    Ok(w) => {
+                match pick_backend() {
+                    fresh @ (Backend::Wayland(_) | Backend::X11(_)) => {
                         again.reset();
-                        *backend = Backend::Wayland(w);
-                        return Self::read(&backend);
+                        log::info!("idle: display connection made again");
+                        *backend = fresh;
+                        secs = Self::read(&backend);
                     }
-                    Err(_) => again.failed(now),
+                    _ => again.failed(now),
                 }
             }
+        }
+        #[cfg(target_os = "linux")]
+        if matches!(*backend, Backend::Wayland(_) | Backend::X11(_)) {
+            let pad = self.pads.lock().unwrap_or_else(|e| e.into_inner()).secs_since_input(std::time::Instant::now());
+            return secs.map(|keys| pad.map_or(keys, |pad| pad.min(keys)));
         }
         secs
     }
@@ -274,6 +296,147 @@ mod x11 {
         pub fn idle_secs(&self) -> Option<f64> {
             let info = self.conn.screensaver_query_info(self.root).ok()?.reply().ok()?;
             Some(info.ms_since_user_input as f64 / 1000.0)
+        }
+    }
+}
+
+/// Linux game pads, read from the joystick devices (`/dev/input/js*`) without blocking: a button, or a
+/// stick or trigger moved well past where it last counted, is input at that poll.
+#[cfg(target_os = "linux")]
+mod pads {
+    use std::collections::HashMap;
+    use std::io::Read;
+    use std::path::PathBuf;
+    use std::time::{Duration, Instant};
+
+    const BUTTON: u8 = 0x01;
+    const AXIS: u8 = 0x02;
+    const INIT: u8 = 0x80;
+    /// An axis counts once it moves this far from where it last counted: a resting stick's jitter does not.
+    const AXIS_STEP: i32 = 6000;
+    const RESCAN_EVERY: Duration = Duration::from_secs(60);
+
+    /// One `struct js_event`: time (u32 ms), value (i16), type (u8), number (u8).
+    #[derive(Debug, Clone, Copy, PartialEq)]
+    pub(super) struct JsEvent {
+        pub(super) value: i16,
+        pub(super) kind: u8,
+        pub(super) number: u8,
+    }
+
+    pub(super) fn decode(bytes: &[u8]) -> impl Iterator<Item = JsEvent> + '_ {
+        bytes.chunks_exact(8).map(|e| JsEvent { value: i16::from_ne_bytes([e[4], e[5]]), kind: e[6], number: e[7] })
+    }
+
+    /// What the events of one pad say: whether any of them was someone using it.
+    #[derive(Default)]
+    pub(super) struct PadState {
+        axes: HashMap<u8, i16>,
+    }
+
+    impl PadState {
+        pub(super) fn used(&mut self, event: JsEvent) -> bool {
+            let init = event.kind & INIT != 0;
+            match event.kind & !INIT {
+                BUTTON => !init && event.value != 0,
+                AXIS => {
+                    let last = self.axes.entry(event.number).or_insert(event.value);
+                    if init {
+                        *last = event.value;
+                        return false;
+                    }
+                    let moved = (i32::from(event.value) - i32::from(*last)).abs() >= AXIS_STEP;
+                    if moved {
+                        *last = event.value;
+                    }
+                    moved
+                }
+                _ => false,
+            }
+        }
+    }
+
+    pub struct Pads {
+        open: HashMap<PathBuf, (std::fs::File, PadState)>,
+        scanned: Option<Instant>,
+        last_input: Option<Instant>,
+    }
+
+    impl Pads {
+        pub fn new() -> Self {
+            Pads { open: HashMap::new(), scanned: None, last_input: None }
+        }
+
+        fn rescan(&mut self) {
+            let Ok(dir) = std::fs::read_dir("/dev/input") else { return };
+            for entry in dir.flatten() {
+                let path = entry.path();
+                if !entry.file_name().to_string_lossy().starts_with("js") || self.open.contains_key(&path) {
+                    continue;
+                }
+                use std::os::unix::fs::OpenOptionsExt;
+                if let Ok(file) = std::fs::OpenOptions::new().read(true).custom_flags(libc::O_NONBLOCK).open(&path) {
+                    self.open.insert(path, (file, PadState::default()));
+                }
+            }
+        }
+
+        /// Seconds since a pad was last used, or None if none has been since Moth started.
+        pub fn secs_since_input(&mut self, now: Instant) -> Option<f64> {
+            if self.scanned.is_none_or(|at| now.duration_since(at) >= RESCAN_EVERY) {
+                self.scanned = Some(now);
+                self.rescan();
+            }
+            let mut used = false;
+            self.open.retain(|_, (file, state)| {
+                let mut buf = [0u8; 8 * 64];
+                loop {
+                    match file.read(&mut buf) {
+                        Ok(0) => return false,
+                        Ok(n) => used |= decode(&buf[..n - n % 8]).fold(false, |any, e| state.used(e) | any),
+                        Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => return true,
+                        Err(e) if e.kind() == std::io::ErrorKind::Interrupted => {}
+                        Err(_) => return false,
+                    }
+                }
+            });
+            if used {
+                self.last_input = Some(now);
+            }
+            self.last_input.map(|t| now.saturating_duration_since(t).as_secs_f64())
+        }
+    }
+
+    #[cfg(test)]
+    mod tests {
+        use super::*;
+
+        fn ev(value: i16, kind: u8, number: u8) -> JsEvent {
+            JsEvent { value, kind, number }
+        }
+
+        #[test]
+        fn js_events_are_read_from_their_eight_bytes() {
+            let mut bytes = 1234u32.to_ne_bytes().to_vec();
+            bytes.extend((-300i16).to_ne_bytes());
+            bytes.extend([AXIS, 3]);
+            bytes.extend([0, 0, 0]);
+            assert_eq!(decode(&bytes).collect::<Vec<_>>(), [ev(-300, AXIS, 3)], "a torn tail is left out");
+        }
+
+        #[test]
+        fn buttons_and_real_stick_moves_are_use_but_the_opening_state_and_jitter_are_not() {
+            let mut pad = PadState::default();
+            assert!(!pad.used(ev(1, BUTTON | INIT, 0)), "the state a pad reports when opened");
+            assert!(!pad.used(ev(-32767, AXIS | INIT, 2)), "a resting trigger");
+            assert!(pad.used(ev(1, BUTTON, 0)), "a press");
+            assert!(!pad.used(ev(0, BUTTON, 0)), "its release adds nothing");
+            assert!(!pad.used(ev(-32000, AXIS, 2)), "jitter near where it rests");
+            assert!(pad.used(ev(20000, AXIS, 2)), "pulled");
+            assert!(!pad.used(ev(21000, AXIS, 2)));
+            assert!(pad.used(ev(-500, AXIS, 2)), "let go");
+            assert!(!pad.used(ev(800, AXIS, 5)), "an axis first seen without an opening state starts there");
+            assert!(!pad.used(ev(5, 0x09, 0)), "unknown kinds are not input");
         }
     }
 }

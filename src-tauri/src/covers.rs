@@ -27,7 +27,7 @@ const LUTRIS_PACE: Duration = Duration::from_millis(400);
 pub(crate) const SGDB_PACE: Duration = Duration::from_millis(400);
 const GIVE_UP_AFTER_TRANSIENT: usize = 3;
 const STALE_TRY_SECS: u64 = 3600;
-const LOOKUP_RECHECK: Duration = Duration::from_secs(2);
+const LOOKUP_RECHECK: Duration = Duration::from_secs(30);
 /// How often a running fill tells the webview it stored more covers, so first run's bar and wall fill as they arrive.
 const PROGRESS_EVERY: Duration = Duration::from_millis(1500);
 
@@ -91,13 +91,16 @@ fn state_of(index: &ArtIndex, game: &ArtGame, now: SystemTime, connector_urls: &
     }
 }
 
-/// A synced store portrait makes the lower-priority copies pointless; they are deleted.
-fn prune_shadowed(art_dir: &Path, index: &ArtIndex, key: &str) {
-    if index.file(key, ArtKind::Portrait).is_some() {
-        for kind in [ArtKind::Cover, ArtKind::SteamGridDb, ArtKind::Lutris, ArtKind::Wide, ArtKind::Connector] {
-            files::remove_kind(art_dir, key, kind);
-        }
+/// A synced store portrait makes the lower-priority copies pointless; they are deleted. Says whether any was there.
+fn prune_shadowed(art_dir: &Path, index: &ArtIndex, key: &str) -> bool {
+    const SHADOWED: [ArtKind; 5] = [ArtKind::Cover, ArtKind::SteamGridDb, ArtKind::Lutris, ArtKind::Wide, ArtKind::Connector];
+    if index.file(key, ArtKind::Portrait).is_none() {
+        return false;
     }
+    for kind in SHADOWED {
+        files::remove_kind(art_dir, key, kind);
+    }
+    SHADOWED.iter().any(|k| index.file(key, *k).is_some())
 }
 
 #[derive(Debug, PartialEq)]
@@ -112,11 +115,11 @@ enum Outcome {
 }
 
 /// Wide art goes in the one wide slot and leaves a miss marker (a tall cover is still wanted);
-/// a Lutris banner never replaces a wide image that is already there.
-fn store_result(art_dir: &Path, key: &str, found: Found, miss: MissKind, kind: ArtKind) -> Outcome {
+/// a Lutris banner never replaces a wide image that is already there (`wide_taken`, from the index the
+/// Lutris phase was planned on: each game is one job, so nothing else fills its wide slot meanwhile).
+fn store_result(art_dir: &Path, key: &str, found: Found, miss: MissKind, kind: ArtKind, wide_taken: bool) -> Outcome {
     if found.wide {
-        let wide_taken = kind == ArtKind::Lutris && ArtIndex::scan(art_dir).file(key, ArtKind::Wide).is_some();
-        if wide_taken {
+        if kind == ArtKind::Lutris && wide_taken {
             return Outcome::Missing;
         }
         if !files::store_kind(art_dir, key, ArtKind::Wide, found.ext, &found.bytes) {
@@ -133,10 +136,14 @@ fn store_result(art_dir: &Path, key: &str, found: Found, miss: MissKind, kind: A
 }
 
 fn settle(art_dir: &Path, key: &str, miss: MissKind, net: Net<Found>, kind: ArtKind) -> Outcome {
+    settle_with(art_dir, key, miss, net, kind, false)
+}
+
+fn settle_with(art_dir: &Path, key: &str, miss: MissKind, net: Net<Found>, kind: ArtKind, wide_taken: bool) -> Outcome {
     match net {
         Net::Transient => Outcome::Transient,
         Net::Nothing => Outcome::Missing,
-        Net::Got(found) => store_result(art_dir, key, found, miss, kind),
+        Net::Got(found) => store_result(art_dir, key, found, miss, kind, wide_taken),
     }
 }
 
@@ -175,12 +182,12 @@ fn fetch_connector(ctx: &Ctx, appid: &str, key: &str) -> Outcome {
 
 /// The matched game's genres in the same answer are kept as the fallback for a game the GamesDB has no
 /// record of (`game_tags::remember_lutris`); no request is made for them.
-fn fetch_lutris(ctx: &Ctx, appid: &str, name: &str, key: &str) -> Outcome {
+fn fetch_lutris(ctx: &Ctx, appid: &str, name: &str, key: &str, index: &ArtIndex) -> Outcome {
     let (net, genres) = art_fetch::lutris_art_and_genres(ctx.fetcher, ctx.endpoints, name, ctx.options.lutris_pace, ctx.stop);
     if let Some(data_dir) = ctx.art_dir.parent() {
         crate::game_tags::remember_lutris(data_dir, appid, &genres);
     }
-    settle(ctx.art_dir, key, MissKind::Lutris, net, ArtKind::Lutris)
+    settle_with(ctx.art_dir, key, MissKind::Lutris, net, ArtKind::Lutris, index.file(key, ArtKind::Wide).is_some())
 }
 
 #[derive(Debug, Default, PartialEq)]
@@ -281,14 +288,23 @@ pub fn make_plan(art_dir: &Path, games: &[ArtGame], now: SystemTime, options: Fi
 
 /// `make_plan` with the phases already done this run (SteamGridDB, then every name lookup) and the
 /// pictures the store connectors named.
-fn make_plan_with(art_dir: &Path, games: &[ArtGame], now: SystemTime, options: FillOptions, (sgdb_done, names_done): (bool, bool), connector_urls: &HashMap<String, String>) -> Plan {
-    let index = ArtIndex::scan(art_dir);
+fn make_plan_with(art_dir: &Path, games: &[ArtGame], now: SystemTime, options: FillOptions, done: (bool, bool), connector_urls: &HashMap<String, String>) -> Plan {
+    plan_and_index(art_dir, games, now, options, done, connector_urls).0
+}
+
+/// `make_plan_with` and the folder's index after its pruning, for a phase that goes on to store into it.
+fn plan_and_index(art_dir: &Path, games: &[ArtGame], now: SystemTime, options: FillOptions, (sgdb_done, names_done): (bool, bool), connector_urls: &HashMap<String, String>) -> (Plan, ArtIndex) {
+    let mut index = ArtIndex::scan(art_dir);
     let known: Vec<&ArtGame> = games.iter().filter(|g| key_of(&g.appid).is_some()).collect();
+    let mut pruned = false;
     for g in &known {
-        prune_shadowed(art_dir, &index, &key_of(&g.appid).unwrap_or_default());
+        pruned |= prune_shadowed(art_dir, &index, &key_of(&g.appid).unwrap_or_default());
+    }
+    if pruned {
+        index = ArtIndex::scan(art_dir);
     }
     let states: Vec<CoverState> = known.iter().map(|g| state_of(&index, g, now, connector_urls)).collect();
-    plan(&states, Limits { max_store: options.max_store, max_lutris: options.max_lutris, max_sgdb: options.max_sgdb, lookup: options.lookup, sgdb_done, names_done })
+    (plan(&states, Limits { max_store: options.max_store, max_lutris: options.max_lutris, max_sgdb: options.max_sgdb, lookup: options.lookup, sgdb_done, names_done }), index)
 }
 
 /// Fetches what `moth_core::covers::plan` picks for `games`: store covers first (a few at a time),
@@ -324,8 +340,13 @@ fn fill_with(art_dir: &Path, games: &[ArtGame], fetcher: &dyn Fetcher, endpoints
     let names_stop = || stop() || lookup_off();
     let names = Ctx { stop: &names_stop, ..ctx };
     let sgdb = run_queue(&names, jobs(&planned.sgdb), 1, options.sgdb_pace, MissKind::Sgdb, &|c, _appid, name, key| fetch_sgdb(c, name, key));
-    let lutris_ids: Vec<String> = if names_stop() { Vec::new() } else { make_plan_with(art_dir, games, now, options, (true, false), &connector_urls).lutris.into_iter().filter(|a| !planned.store.contains(a)).collect() };
-    let lutris = run_queue(&names, jobs(&lutris_ids), 1, options.lutris_pace, MissKind::Lutris, &|c, appid, name, key| fetch_lutris(c, appid, name, key));
+    let (lutris_ids, lutris_index): (Vec<String>, ArtIndex) = if names_stop() {
+        (Vec::new(), ArtIndex::default())
+    } else {
+        let (plan, index) = plan_and_index(art_dir, games, now, options, (true, false), &connector_urls);
+        (plan.lutris.into_iter().filter(|a| !planned.store.contains(a)).collect(), index)
+    };
+    let lutris = run_queue(&names, jobs(&lutris_ids), 1, options.lutris_pace, MissKind::Lutris, &|c, appid, name, key| fetch_lutris(c, appid, name, key, &lutris_index));
     let connector_ids: Vec<String> = if stop() { Vec::new() } else { make_plan_with(art_dir, games, now, options, (true, true), &connector_urls).connector.into_iter().filter(|a| !planned.store.contains(a)).collect() };
     let connector = run_queue(&ctx, jobs(&connector_ids), WORKERS, options.store_pace, MissKind::Connector, &|c, appid, _name, key| fetch_connector(c, appid, key));
     merge(merge(merge(store, sgdb), lutris), connector)
@@ -484,15 +505,18 @@ fn launch(tasks: &crate::tasks::Tasks, run: FillRun) -> bool {
     })
 }
 
-/// The closure `fill_with` asks "has the lookup switch gone off": `read` runs at most once per `every`, and a failed read counts as off.
-fn lookup_watch(every: Duration, read: impl Fn() -> bool) -> impl Fn() -> bool {
-    let last_check = Mutex::new((std::time::Instant::now(), true));
+/// The closure `fill_with` asks "has the lookup switch gone off": `read` runs when `written` says a
+/// switch was written in this process since the last read, and at most once per `every` otherwise (a
+/// switch synced from another device). A failed read counts as off.
+fn lookup_watch(every: Duration, written: impl Fn() -> u64, read: impl Fn() -> bool) -> impl Fn() -> bool {
+    let last_check = Mutex::new((std::time::Instant::now(), written(), true));
     move || {
         let Ok(mut last) = last_check.lock() else { return false };
-        if last.0.elapsed() >= every {
-            *last = (std::time::Instant::now(), read());
+        let now_written = written();
+        if now_written != last.1 || last.0.elapsed() >= every {
+            *last = (std::time::Instant::now(), now_written, read());
         }
-        !last.1
+        !last.2
     }
 }
 
@@ -516,7 +540,7 @@ fn fill_once(app: &tauri::AppHandle, work: &crate::tasks::Work) {
     let sgdb_key = fill_key(lookup, crate::secrets::background_paused(), || crate::sgdb_key::load(&state.data_dir));
     let options = FillOptions::production(lookup, sgdb_key.is_some());
     drop(conn);
-    let lookup_off = lookup_watch(LOOKUP_RECHECK, || crate::db::open(db_path).is_ok_and(|c| lookup_allowed(&c)));
+    let lookup_off = lookup_watch(LOOKUP_RECHECK, || crate::repo::TOGGLES_WRITTEN.load(Ordering::SeqCst), || crate::db::open(db_path).is_ok_and(|c| lookup_allowed(&c)));
     let cut_short = || work.cancelled();
     let last_told = Mutex::new(std::time::Instant::now());
     let stored = || {
@@ -741,7 +765,7 @@ mod tests {
         assert!(once.contains("is_ok_and("), "an unreadable switch reads as off");
         assert!(once.contains("stop: &cut_short") && once.contains("let cut_short = || work.cancelled();"), "the fill stops when its Work is cancelled");
         assert!(once.contains("lookup_off: &lookup_off"), "and hand the watch to fill_with");
-        assert!(once.contains("lookup_watch(LOOKUP_RECHECK"), "the watch takes only the interval and the reader");
+        assert!(once.contains("lookup_watch(LOOKUP_RECHECK, || crate::repo::TOGGLES_WRITTEN.load("), "the watch reads again when a switch is written here, and slowly otherwise");
     }
 
     use super::*;
@@ -1217,11 +1241,16 @@ mod tests {
             reads.fetch_add(1, Ordering::SeqCst);
             answer.get()
         };
-        let slow = lookup_watch(Duration::from_secs(3600), read);
+        let written = std::sync::atomic::AtomicU64::new(0);
+        let slow = lookup_watch(Duration::from_secs(3600), || written.load(Ordering::SeqCst), read);
         assert!(!slow() && !slow() && !slow());
         assert_eq!(reads.load(Ordering::SeqCst), 0, "inside the interval nothing is read");
+        written.fetch_add(1, Ordering::SeqCst);
+        assert!(!slow() && !slow());
+        assert_eq!(reads.load(Ordering::SeqCst), 1, "a switch written here is read at once, once");
+        reads.store(0, Ordering::SeqCst);
 
-        let watch = lookup_watch(Duration::ZERO, read);
+        let watch = lookup_watch(Duration::ZERO, || 0, read);
         assert!(!watch() && !watch());
         assert_eq!(reads.load(Ordering::SeqCst), 2, "every call reads");
         answer.set(false);
@@ -1290,7 +1319,9 @@ mod tests {
         assert!(games.iter().any(|g| g.appid == "gog:1"));
         assert!(lookup_allowed(&conn), "on by default");
         let user = crate::repo::current_user(&conn).unwrap();
+        let written = crate::repo::TOGGLES_WRITTEN.load(Ordering::SeqCst);
         crate::repo::set_settings_toggle(&conn, &user, "art_lookup", false).unwrap();
+        assert!(crate::repo::TOGGLES_WRITTEN.load(Ordering::SeqCst) > written, "a running fill's watch hears of it");
         assert!(!lookup_allowed(&conn));
     }
 

@@ -13,7 +13,7 @@ pub const MARKER_ENV: &str = "MOTH_LAUNCH";
 const LOG_CAP_BYTES: usize = 1024 * 1024;
 const LOG_TAIL_BYTES: usize = 4096;
 const LOG_TAIL_KEEP: usize = 64 * 1024;
-const LOG_TRIM_EVERY: Duration = Duration::from_millis(500);
+const LOG_TRIM_EVERY: Duration = if cfg!(test) { Duration::from_millis(500) } else { Duration::from_secs(15) };
 /// After the started program exits, how long Moth waits before deciding whether anything it started
 /// is still running.
 const HANDOVER_GRACE: Duration = Duration::from_secs(2);

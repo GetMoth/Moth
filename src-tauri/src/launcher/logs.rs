@@ -47,25 +47,54 @@ pub(super) fn log_tail(path: &Path) -> String {
     String::from_utf8_lossy(&bytes).into_owned()
 }
 
-/// A log grown past the cap keeps only its last `LOG_TAIL_KEEP` bytes: the end is what tells why a
-/// start failed. The game appends through its own handle, so what it writes meanwhile lands after the
-/// kept part.
+/// A log grown past the cap keeps only (about) its last `LOG_TAIL_KEEP` bytes: the end is what tells
+/// why a start failed. The game appends through its own handle the whole time.
 pub(super) fn trim_log(path: &Path) {
-    use std::io::{Seek, SeekFrom};
     let Ok(meta) = std::fs::metadata(path) else { return };
     if meta.len() <= LOG_CAP_BYTES as u64 {
         return;
     }
-    let Ok(mut f) = std::fs::File::open(path) else { return };
-    let mut keep = Vec::new();
-    if f.seek(SeekFrom::Start(meta.len() - LOG_TAIL_KEEP as u64)).is_err() || f.take(LOG_TAIL_KEEP as u64).read_to_end(&mut keep).is_err() {
+    #[cfg(target_os = "linux")]
+    if drop_front_in_place(path, meta.len()) {
         return;
     }
-    let Ok(w) = std::fs::OpenOptions::new().write(true).open(path) else { return };
-    if w.set_len(0).is_ok() {
-        if let Ok(mut a) = std::fs::OpenOptions::new().append(true).open(path) {
-            let _ = std::io::Write::write_all(&mut a, &keep);
-        }
+    copy_tail_back(path, meta.len());
+}
+
+/// Linux: the front of the file is cut out by the filesystem itself, so nothing the game writes
+/// meanwhile is lost or reordered. Collapsing the range shortens the file (ext4, xfs); where that is
+/// not offered (btrfs, tmpfs) the front's blocks are freed and the file keeps its length.
+#[cfg(target_os = "linux")]
+fn drop_front_in_place(path: &Path, len: u64) -> bool {
+    use std::os::unix::fs::MetadataExt;
+    use std::os::unix::io::AsRawFd;
+    let Ok(file) = std::fs::OpenOptions::new().write(true).open(path) else { return false };
+    let block = file.metadata().map(|m| m.blksize()).unwrap_or(4096).max(1);
+    let front = (len - LOG_TAIL_KEEP as u64) / block * block;
+    if front == 0 {
+        return false;
+    }
+    let fd = file.as_raw_fd();
+    // SAFETY: `fd` is an open file of ours; the range lies inside it and is block aligned.
+    if unsafe { libc::fallocate(fd, libc::FALLOC_FL_COLLAPSE_RANGE, 0, front as libc::off_t) } == 0 {
+        return true;
+    }
+    // SAFETY: as above; punching a hole keeps the length, so no offset the game holds moves.
+    unsafe { libc::fallocate(fd, libc::FALLOC_FL_PUNCH_HOLE | libc::FALLOC_FL_KEEP_SIZE, 0, front as libc::off_t) == 0 }
+}
+
+/// Elsewhere: the tail is read, the file emptied and the tail written back. What the game writes
+/// between the read and the emptying is read again just before it, so only that last instant is open.
+fn copy_tail_back(path: &Path, len: u64) {
+    use std::io::{Seek, SeekFrom};
+    let Ok(mut f) = std::fs::File::open(path) else { return };
+    let mut keep = Vec::new();
+    if f.seek(SeekFrom::Start(len - LOG_TAIL_KEEP as u64)).is_err() || f.read_to_end(&mut keep).is_err() {
+        return;
+    }
+    let Ok(mut w) = std::fs::OpenOptions::new().append(true).open(path) else { return };
+    if f.read_to_end(&mut keep).is_ok() && w.set_len(0).is_ok() {
+        let _ = std::io::Write::write_all(&mut w, &keep);
     }
 }
 
@@ -96,6 +125,46 @@ mod tests {
     use sysinfo::System;
     use crate::launcher::test_support::*;
 
+    /// The bytes a log takes: its length, or its allocated blocks where the front was freed in place.
+    fn on_disk(path: &Path) -> u64 {
+        let meta = std::fs::metadata(path).unwrap();
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::MetadataExt;
+            meta.len().min(meta.blocks() * 512)
+        }
+        #[cfg(not(unix))]
+        meta.len()
+    }
+
+    #[test]
+    fn trimming_keeps_what_is_written_after_the_cut_in_order() {
+        let dir = temp("trim-order");
+        let path = dir.join("x.log");
+        let mut game = open_log(&path).unwrap();
+        let mut big = vec![b'a'; LOG_CAP_BYTES];
+        big.extend_from_slice(b"BEFORE-");
+        std::io::Write::write_all(&mut game, &big).unwrap();
+        trim_log(&path);
+        std::io::Write::write_all(&mut game, b"AFTER").unwrap();
+        assert!(log_tail(&path).ends_with("BEFORE-AFTER"), "the game's later writes land after the kept tail");
+        assert!(on_disk(&path) < LOG_CAP_BYTES as u64);
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn the_tail_copy_keeps_the_end() {
+        let dir = temp("trim-copy");
+        let path = dir.join("x.log");
+        let mut big = vec![b'a'; LOG_CAP_BYTES];
+        big.extend_from_slice(b"THE-END");
+        std::fs::write(&path, &big).unwrap();
+        copy_tail_back(&path, big.len() as u64);
+        assert_eq!(std::fs::metadata(&path).unwrap().len() as usize, LOG_TAIL_KEEP);
+        assert!(log_tail(&path).ends_with("THE-END"));
+        std::fs::remove_dir_all(dir).ok();
+    }
+
     #[test]
     fn log_names_are_safe_file_names() {
         assert_eq!(log_name("gog:1207658924"), "gog_1207658924-last.log");
@@ -120,7 +189,8 @@ mod tests {
         big.extend_from_slice(b"THE-END");
         std::fs::write(&path, big).unwrap();
         trim_log(&path);
-        assert_eq!(std::fs::metadata(&path).unwrap().len() as usize, LOG_TAIL_KEEP, "cut to its end, never emptied");
+        assert!(on_disk(&path) <= (LOG_TAIL_KEEP + 64 * 1024) as u64, "cut to about its end ({})", on_disk(&path));
+        assert!(on_disk(&path) >= LOG_TAIL_KEEP as u64, "never emptied");
         assert!(log_tail(&path).ends_with("THE-END"), "the tail that tells why a start failed survives");
         #[cfg(unix)]
         {
@@ -171,12 +241,12 @@ mod tests {
         let log = log_path(&dir, "local:capped");
         let mut peak = 0;
         wait_for("the game to write more than half the cap", || {
-            peak = peak.max(std::fs::metadata(&log).map(|m| m.len()).unwrap_or(0));
+            peak = peak.max(if log.exists() { on_disk(&log) } else { 0 });
             peak > LOG_CAP_BYTES as u64 / 2
         });
         let mut sys = System::new();
         wait_for("the game and everything it started to end", || {
-            peak = peak.max(std::fs::metadata(&log).map(|m| m.len()).unwrap_or(0));
+            peak = peak.max(if log.exists() { on_disk(&log) } else { 0 });
             sys.refresh_processes(sysinfo::ProcessesToUpdate::All, true);
             !running(&mut sys).contains(&"local:capped".to_string())
         });
