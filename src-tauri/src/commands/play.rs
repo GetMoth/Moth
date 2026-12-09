@@ -15,16 +15,17 @@ pub(super) fn live_action(app: &tauri::AppHandle, state: &State<AppState>, actio
     views::live_status(&conn, &state.data_dir).map_err(|e| e.to_string())
 }
 
-/// The copy of a game Play should start: the clicked one, unless it has no launcher of its own and
-/// another copy of the same game does (a Lutris install beside an Epic entry that would send Heroic
-/// off to install it).
 pub(super) fn launch_copy(conn: &Connection, data_dir: &std::path::Path, appid: &str) -> String {
     let has_launcher = |a: &str| repo::installed_via(conn, a).ok().flatten().is_some();
-    if has_launcher(appid) || moth_core::stores::Store::of(appid) == moth_core::stores::Store::Steam {
+    if has_launcher(appid) {
         return appid.to_string();
     }
     let Ok(world) = crate::library::World::load(conn, data_dir) else { return appid.to_string() };
-    world.group_of(appid).and_then(|g| g.members.iter().find(|m| has_launcher(m))).cloned().unwrap_or_else(|| appid.to_string())
+    let installed = |a: &str| world.card(a).is_some_and(|c| c.installed);
+    if installed(appid) {
+        return appid.to_string();
+    }
+    world.group_of(appid).and_then(|g| g.members.iter().find(|m| has_launcher(m)).or_else(|| g.members.iter().find(|m| installed(m)))).cloned().unwrap_or_else(|| appid.to_string())
 }
 
 /// A store-URL Play is recorded by the watcher, which cannot take it over while another game's session is live or detection is paused: then it gets a timer instead.
@@ -753,5 +754,25 @@ mod tests {
             assert!(crate::launcher::trusted(&rig.conn, "local:play-spawn", &path).unwrap());
             assert!(!crate::launcher::is_started("local:play-spawn"), "the stand-in ended");
         }
+    }
+}
+
+#[cfg(test)]
+mod launch_copy_tests {
+    use super::*;
+
+    #[test]
+    fn play_starts_an_installed_copy_of_a_merged_game() {
+        let dir = std::env::temp_dir().join(format!("moth-launch-copy-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let conn = crate::db::open(&dir.join("moth.sqlite3")).unwrap();
+        crate::game_kinds::tests::mixed_group(&conn, ["game", "game"]);
+        assert_eq!(launch_copy(&conn, &dir, "1145360"), "1145360");
+        crate::installed_store::mark_manual(&conn, "gog:9", None, "t").unwrap();
+        assert_eq!(launch_copy(&conn, &dir, "1145360"), "gog:9");
+        assert_eq!(launch_copy(&conn, &dir, "gog:9"), "gog:9");
+        crate::installed_store::mark_manual(&conn, "1145360", None, "t").unwrap();
+        assert_eq!(launch_copy(&conn, &dir, "1145360"), "1145360");
+        std::fs::remove_dir_all(&dir).ok();
     }
 }

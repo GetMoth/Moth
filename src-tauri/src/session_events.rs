@@ -306,6 +306,27 @@ pub(crate) fn latest_event_of(conn: &Connection, key: &str) -> Result<Option<Eve
     Ok(found.and_then(|(device, seq)| Some(EventId { device: DeviceId::new(device).ok()?, seq: seq as u64 })))
 }
 
+pub(crate) fn latest_value_of(conn: &Connection, key: &str) -> Result<Option<serde_json::Value>> {
+    let text: Option<String> = conn.query_row("SELECT value FROM set_latest WHERE key = ?1", [key], |r| r.get(0)).optional()?;
+    Ok(text.and_then(|t| serde_json::from_str(&t).ok()).filter(|v: &serde_json::Value| !v.is_null()))
+}
+
+pub(crate) fn set_values_by_others(conn: &Connection, key: &str, own: &str) -> Result<Vec<serde_json::Value>> {
+    let mut stmt = conn.prepare("SELECT device, json_extract(json, '$.payload.data.value') FROM event_log WHERE kind = 'set' AND target = ?1")?;
+    let rows = stmt.query_map([key], |r| Ok((r.get::<_, String>(0)?, r.get::<_, rusqlite::types::Value>(1)?)))?;
+    let mut out = Vec::new();
+    for row in rows {
+        let (device, value) = row?;
+        if moth_core::events::sessions::owner_of(&device) == moth_core::events::sessions::owner_of(own) {
+            continue;
+        }
+        if let rusqlite::types::Value::Integer(n) = value {
+            out.push(n.into());
+        }
+    }
+    Ok(out)
+}
+
 /// The `install` key that marks one of this device's sets as made on first run's Profile step.
 pub(crate) fn step_mark(id: &EventId) -> String {
     format!("{STEP_MARK_PREFIX}{}", id_text(id))

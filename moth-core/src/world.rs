@@ -277,6 +277,15 @@ pub fn merged_progress(members: &[&GameCard]) -> (f64, Option<Estimate>) {
     (played, group_estimate(members, group_status(members, played), played))
 }
 
+pub fn lengths_of(members: &[&GameCard]) -> [Option<f64>; 3] {
+    let p = timed(members);
+    [p.hltb_main, p.hltb_extra, p.hltb_completionist]
+}
+
+pub fn days_quiet(members: &[&GameCard], today: NaiveDate) -> Option<i64> {
+    members.iter().filter_map(|c| c.last_played.as_deref()).map(|d| (today - crate::dateutil::parse_date(d)).num_days()).min()
+}
+
 fn recent_hours(w: &WorldData, ids: &[String], today: NaiveDate) -> f64 {
     w.sessions_of(ids).filter(|s| (today - s.day).num_days() < RECENT_DAYS).map(|s| s.minutes / 60.0).sum()
 }
@@ -294,7 +303,7 @@ pub fn build_games<'a>(w: &'a WorldData) -> Vec<Game<'a>> {
             }
             let played: f64 = crate::game_rows::group_played_hours(&members);
             let status = group_status(&members, played);
-            let days_quiet = members.iter().filter_map(|c| c.last_played.as_deref()).map(|d| (today - crate::dateutil::parse_date(d)).num_days()).min();
+            let days_quiet = days_quiet(&members, today);
             Some(Game {
                 hidden: members.iter().any(|c| c.hidden),
                 not_game: !group_counts(members.iter().copied()),
@@ -316,14 +325,19 @@ pub fn build_games<'a>(w: &'a WorldData) -> Vec<Game<'a>> {
 
 /// Up next as groups, in order, without games that can't be shown there: wishlist games are not owned, so they are never in the queue.
 fn shown_queue(w: &WorldData) -> Vec<usize> {
+    queued_games(&w.prefs.selected, &w.groups, &w.cards).into_iter().map(|(g, _)| g).collect()
+}
+
+pub fn queued_games(selected: &[String], groups: &[CopyGroup], cards: &[GameCard]) -> Vec<(usize, String)> {
+    let by_id: HashMap<&str, &GameCard> = cards.iter().map(|c| (c.appid.as_str(), c)).collect();
+    let group_of: HashMap<&str, usize> = groups.iter().enumerate().flat_map(|(i, g)| g.members.iter().map(move |m| (m.as_str(), i))).collect();
     let mut seen = HashSet::new();
-    w.prefs
-        .selected
+    selected
         .iter()
-        .filter_map(|a| w.group_index.get(a).copied())
-        .filter(|g| seen.insert(*g))
-        .filter(|&g| {
-            let members: Vec<&GameCard> = w.groups[g].members.iter().filter_map(|m| w.card(m)).collect();
+        .filter_map(|a| group_of.get(a.as_str()).map(|&g| (g, a.clone())))
+        .filter(|(g, _)| seen.insert(*g))
+        .filter(|(g, _)| {
+            let members: Vec<&GameCard> = groups[*g].members.iter().filter_map(|m| by_id.get(m.as_str()).copied()).collect();
             !members.is_empty() && group_counts(members.iter().copied()) && !members.iter().any(|c| c.hidden || c.completed_at.is_some() || c.dropped || c.ownership == "wishlist") && !group_set_aside(&members)
         })
         .collect()
@@ -591,8 +605,8 @@ fn plan_for(w: &WorldData, games: &[Game]) -> crate::plan::Plan {
                 endless: g.status == Status::Endless,
                 live,
                 release_day: None,
-                pinned_lane: g.ids.iter().find_map(|m| w.prefs.plan_pins.get(m)).and_then(|l| usize::try_from(*l).ok()),
-                due_day: g.ids.iter().find_map(|m| w.prefs.plan_due.get(m)).and_then(|d| NaiveDate::parse_from_str(d, "%Y-%m-%d").ok()).map(|d| (d - today).num_days() as f64),
+                pinned_lane: crate::library_ops::pin_of(&w.prefs, &g.ids),
+                due_day: crate::library_ops::due_of(&w.prefs, &g.ids).map(|d| (d - today).num_days() as f64),
             }
         })
         .collect();
@@ -614,7 +628,7 @@ fn card_game(w: &WorldData, g: &Game, group: usize) -> CardGame {
         played_hours: g.played,
         tracked_hours: g.members.iter().map(|c| c.played_hours - c.hour_fix).sum(),
         estimate: g.estimate.clone(),
-        hltb: [timed(&g.members).hltb_main, timed(&g.members).hltb_extra, timed(&g.members).hltb_completionist],
+        hltb: lengths_of(&g.members),
         time_source: timed(&g.members).time_source,
         hltb_problem: w.hltb_problem,
         length_choice: p.length_choice,
@@ -623,8 +637,8 @@ fn card_game(w: &WorldData, g: &Game, group: usize) -> CardGame {
         hours_last_14_days: g.hours_14,
         release_alert: g.members.iter().any(|c| c.wishlist_alert),
         wishlist_origin: g.ids.iter().find_map(|m| w.prefs.wishlist_origin.get(m)).cloned(),
-        pinned_lane: g.ids.iter().find_map(|m| w.prefs.plan_pins.get(m)).and_then(|l| usize::try_from(*l).ok()),
-        due: g.ids.iter().find_map(|m| w.prefs.plan_due.get(m)).and_then(|d| NaiveDate::parse_from_str(d, "%Y-%m-%d").ok()),
+        pinned_lane: crate::library_ops::pin_of(&w.prefs, &g.ids),
+        due: crate::library_ops::due_of(&w.prefs, &g.ids),
         ownership,
         leaves_on,
         kind: Some(card_kind(g)),
@@ -739,10 +753,9 @@ fn recent_hours_per_week(w: &WorldData) -> f64 {
 }
 
 fn card_goal(w: &WorldData, ids: &[String]) -> Option<game_card::CardGoal> {
-    let primary = ids.first()?;
-    let goal = crate::goal::goal_of(&w.prefs, primary, w.today())?;
-    let target = w.prefs.plan_due.get(primary).and_then(|d| NaiveDate::parse_from_str(d, "%Y-%m-%d").ok());
-    let waits_for_release = target.is_none() && w.prefs.plan_due_release.contains_key(primary);
+    let goal = crate::goal::goal_of(&w.prefs, ids, w.today())?;
+    let target = crate::library_ops::due_of(&w.prefs, ids);
+    let waits_for_release = target.is_none() && crate::library_ops::held(&w.prefs.plan_due_release, ids).is_some();
     Some(game_card::CardGoal { goal, target, recent_per_week: recent_hours_per_week(w), waits_for_release })
 }
 

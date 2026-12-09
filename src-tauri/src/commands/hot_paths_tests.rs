@@ -56,7 +56,7 @@ fn queue_add(state: &AppState, undo: &UndoStore, appid: &str) -> Result<crate::t
     crate::tonight::change(state, undo, |conn, prefs| {
         ensure_game_known(conn, appid)?;
         crate::tonight::queue_add(prefs, appid);
-        Ok(crate::tonight::queue_add_toast(conn, appid))
+        Ok(crate::tonight::queue_add_toast(conn, appid, &[appid.to_string()]))
     })
 }
 

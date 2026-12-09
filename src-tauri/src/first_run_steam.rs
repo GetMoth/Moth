@@ -87,7 +87,7 @@ pub struct FirstRunSteam(Mutex<Option<String>>, Mutex<Option<Accepted>>);
 struct Accepted {
     run: Option<String>,
     linked: String,
-    shared_before: HashSet<String>,
+    shared_before: HashMap<String, (String, i64)>,
     owned_before: HashMap<String, HashSet<String>>,
 }
 
@@ -96,9 +96,9 @@ fn run_of(conn: &rusqlite::Connection) -> anyhow::Result<Option<String>> {
     Ok(crate::first_run_state::load(conn, &user)?.map(|r| r.started_at))
 }
 
-fn shared_appids(conn: &rusqlite::Connection) -> anyhow::Result<HashSet<String>> {
-    let mut stmt = conn.prepare("SELECT appid FROM shared_games")?;
-    let out = stmt.query_map([], |r| r.get::<_, String>(0))?.collect::<rusqlite::Result<_>>()?;
+fn shared_rows(conn: &rusqlite::Connection) -> anyhow::Result<HashMap<String, (String, i64)>> {
+    let mut stmt = conn.prepare("SELECT appid, name, minutes FROM shared_games")?;
+    let out = stmt.query_map([], |r| Ok((r.get::<_, String>(0)?, (r.get::<_, String>(1)?, r.get::<_, i64>(2)?))))?.collect::<rusqlite::Result<_>>()?;
     Ok(out)
 }
 
@@ -107,7 +107,7 @@ fn record_of_accept(prev: Option<Accepted>, conn: &rusqlite::Connection, id: &st
     let prev = prev.filter(|p| p.run == run);
     let owned = || crate::repo::owned_appids(conn, id).map(|v| v.into_iter().collect::<HashSet<String>>());
     let mut next = match crate::repo::linked_steam_id(conn)? {
-        None => Accepted { run, linked: id.to_string(), shared_before: shared_appids(conn)?, owned_before: HashMap::new() },
+        None => Accepted { run, linked: id.to_string(), shared_before: shared_rows(conn)?, owned_before: HashMap::new() },
         Some(current) => match prev {
             Some(p) if p.linked == current => Accepted { linked: id.to_string(), ..p },
             other => return Ok(other),
@@ -282,34 +282,49 @@ fn undo_accept(repo_root: &Path, data_dir: &Path, conn: &rusqlite::Connection, a
     forget_imports(conn, accepted)
 }
 
-fn written_elsewhere(conn: &rusqlite::Connection, own: &str, appid: &str) -> anyhow::Result<bool> {
+struct Elsewhere {
+    kept: bool,
+    name: Option<String>,
+    minutes: i64,
+}
+
+fn elsewhere(conn: &rusqlite::Connection, own: &str, appid: &str) -> anyhow::Result<Elsewhere> {
     use moth_core::events::sessions::owner_of;
-    for list in ["shared_games", "shared_minutes"] {
-        let key = moth_core::events::sets::pref_key(list, &[appid.to_string()]);
-        if crate::session_events::latest_event_of(conn, &key)?.is_some_and(|id| owner_of(id.device.as_str()) != owner_of(own)) {
-            return Ok(true);
-        }
-    }
-    Ok(false)
+    let key = |list: &str| moth_core::events::sets::pref_key(list, &[appid.to_string()]);
+    let by_other = |key: &str| -> anyhow::Result<bool> { Ok(crate::session_events::latest_event_of(conn, key)?.is_some_and(|id| owner_of(id.device.as_str()) != owner_of(own))) };
+    let (games, minutes) = (key("shared_games"), key("shared_minutes"));
+    let Some(value) = crate::session_events::latest_value_of(conn, &games)? else { return Ok(Elsewhere { kept: false, name: None, minutes: 0 }) };
+    let named_there = by_other(&games)?;
+    let timed_there = crate::session_events::latest_value_of(conn, &minutes)?.is_some() && by_other(&minutes)?;
+    let theirs = crate::session_events::set_values_by_others(conn, &minutes, own)?.iter().filter_map(serde_json::Value::as_i64).max();
+    Ok(Elsewhere { kept: named_there || timed_there, name: value.as_str().filter(|_| named_there).map(str::to_string), minutes: theirs.unwrap_or(0) })
 }
 
 fn forget_imports(conn: &rusqlite::Connection, accepted: &Accepted) -> anyhow::Result<()> {
     crate::db::write(conn, |tx| {
-        let mut removed = Vec::new();
+        let mut imported = HashSet::new();
         for (account, before) in &accepted.owned_before {
             for appid in crate::repo::owned_appids(tx, account)? {
-                if moth_core::stores::Store::of(&appid) == moth_core::stores::Store::Steam && !before.contains(&appid) {
-                    tx.execute("DELETE FROM owned_games WHERE store_account = ?1 AND appid = ?2", [account, &appid])?;
-                    removed.push(appid);
+                if moth_core::stores::Store::of(&appid) != moth_core::stores::Store::Steam {
+                    continue;
                 }
+                if !before.contains(&appid) {
+                    tx.execute("DELETE FROM owned_games WHERE store_account = ?1 AND appid = ?2", [account, &appid])?;
+                }
+                imported.insert(appid);
             }
         }
         let own = crate::session_events::device_id(tx)?;
-        for appid in removed.iter().filter(|a| !accepted.shared_before.contains(*a)) {
-            if written_elsewhere(tx, own.as_str(), appid)? {
+        for appid in &imported {
+            let there = elsewhere(tx, own.as_str(), appid)?;
+            let before = accepted.shared_before.get(appid);
+            if before.is_none() && !there.kept {
+                tx.execute("DELETE FROM shared_games WHERE appid = ?1 AND NOT EXISTS (SELECT 1 FROM owned_games WHERE appid = ?1)", [appid])?;
                 continue;
             }
-            tx.execute("DELETE FROM shared_games WHERE appid = ?1 AND NOT EXISTS (SELECT 1 FROM owned_games WHERE appid = ?1)", [appid])?;
+            let name = there.name.or_else(|| before.map(|b| b.0.clone()));
+            let minutes = before.map_or(0, |b| b.1).max(there.minutes);
+            tx.execute("UPDATE shared_games SET name = coalesce(?2, name), minutes = ?3 WHERE appid = ?1", rusqlite::params![appid, name, minutes])?;
         }
         Ok(())
     })
@@ -443,7 +458,7 @@ mod tests {
     }
 
     fn shared(conn: &rusqlite::Connection) -> Vec<String> {
-        let mut all: Vec<String> = shared_appids(conn).unwrap().into_iter().collect();
+        let mut all: Vec<String> = shared_rows(conn).unwrap().into_keys().collect();
         all.sort();
         all
     }
@@ -493,21 +508,60 @@ mod tests {
         std::fs::remove_dir_all(&dir).unwrap();
     }
 
-    #[test]
-    fn skipping_keeps_a_shared_game_another_device_wrote_last() {
+    fn peer_sets(conn: &rusqlite::Connection, sets: &[(&str, &str, serde_json::Value)]) {
         use moth_core::events::{Attribution, DeviceId, Event, EventId, Fact, Hlc, Payload};
+        let (source, precision) = moth_core::events::sessions::classify(Some("manual"));
+        let wall_ms = chrono::Utc::now().timestamp_millis() as u64;
+        let events: Vec<Event> = sets
+            .iter()
+            .enumerate()
+            .map(|(i, (list, appid, value))| {
+                let id = EventId { device: DeviceId::new("dotherpc").unwrap(), seq: i as u64 + 1 };
+                let key = moth_core::events::sets::pref_key(list, &[appid.to_string()]);
+                Event { id: id.clone(), hlc: Hlc { wall_ms, counter: i as u32, device: id.device.clone() }, source, precision, attribution: Attribution::Exact, schema: moth_core::events::CURRENT_SCHEMA, payload: Payload::Fact(Fact::Set { key, value: value.clone() }), extra: Default::default(), payload_extra: Default::default() }
+            })
+            .collect();
+        crate::session_events::import_at(conn, &events, wall_ms).unwrap();
+    }
+
+    fn row(conn: &rusqlite::Connection, appid: &str) -> (String, i64) {
+        shared_rows(conn).unwrap()[appid].clone()
+    }
+
+    #[test]
+    fn skipping_keeps_a_shared_game_another_device_wrote_last_as_that_device_has_it() {
         let (dir, conn, kept) = run_at("peer");
         accept(&kept, &dir, &conn, FIRST).unwrap();
-        let id = EventId { device: DeviceId::new("dotherpc").unwrap(), seq: 1 };
-        let (source, precision) = moth_core::events::sessions::classify(Some("manual"));
-        let key = moth_core::events::sets::pref_key("shared_games", &["10".to_string()]);
-        let wall_ms = chrono::Utc::now().timestamp_millis() as u64;
-        let event = Event { id: id.clone(), hlc: Hlc { wall_ms, counter: 0, device: id.device.clone() }, source, precision, attribution: Attribution::Exact, schema: moth_core::events::CURRENT_SCHEMA, payload: Payload::Fact(Fact::Set { key, value: "g10".into() }), extra: Default::default(), payload_extra: Default::default() };
-        crate::session_events::import_at(&conn, &[event], wall_ms).unwrap();
+        peer_sets(&conn, &[("shared_games", "10", "Their name".into()), ("shared_minutes", "10", 3.into())]);
         imported(&conn, FIRST, &["10", "20"]);
+        assert_eq!(row(&conn, "10"), ("g10".to_string(), 5));
         undo_accept(&dir, &dir, &conn, &accepted(&kept)).unwrap();
         assert_eq!(shared(&conn), ["10"]);
+        assert_eq!(row(&conn, "10"), ("Their name".to_string(), 3));
         assert!(crate::repo::owned_appids(&conn, FIRST).unwrap().is_empty());
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn a_removal_or_leftover_minutes_from_another_device_keep_nothing() {
+        let (dir, conn, kept) = run_at("gone");
+        accept(&kept, &dir, &conn, FIRST).unwrap();
+        peer_sets(&conn, &[("shared_games", "10", serde_json::Value::Null), ("shared_minutes", "10", 3.into()), ("shared_minutes", "20", 3.into())]);
+        imported(&conn, FIRST, &["10", "20"]);
+        undo_accept(&dir, &dir, &conn, &accepted(&kept)).unwrap();
+        assert!(shared(&conn).is_empty());
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn skipping_gives_a_row_that_was_there_before_its_own_name_and_minutes_back() {
+        let (dir, conn, kept) = run_at("restore");
+        conn.execute("INSERT INTO shared_games (appid, name, minutes) VALUES ('30', 'From a phone', 2)", []).unwrap();
+        accept(&kept, &dir, &conn, FIRST).unwrap();
+        imported(&conn, FIRST, &["30"]);
+        assert_eq!(row(&conn, "30"), ("g30".to_string(), 5));
+        undo_accept(&dir, &dir, &conn, &accepted(&kept)).unwrap();
+        assert_eq!(row(&conn, "30"), ("From a phone".to_string(), 2));
         std::fs::remove_dir_all(&dir).unwrap();
     }
 

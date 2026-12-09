@@ -246,12 +246,12 @@ fn tonight_up_next_and_pick_candidates_skip_not_games() {
     }
     assert!(json.contains("1145360"));
     let world = crate::library::World::load(&l.conn, &l.dir).unwrap();
-    assert!(!crate::tonight::shown_queue_ids(&world.cards).contains("epic:dss"));
+    assert!(!queued_ids(&p.selected, &world).contains(&"epic:dss".to_string()));
     let library = crate::library::library_view(&world);
     assert_eq!(library.tiles.iter().find(|t| t.appid == "1145360").unwrap().up_next, Some(1), "Up next counts only games");
     let mut world = crate::library::World::load(&l.conn, &l.dir).unwrap();
     world.cards.iter_mut().filter(|c| c.appid == "1145360").for_each(|c| c.ownership = "wishlist".into());
-    assert!(!crate::tonight::shown_queue_ids(&world.cards).contains("1145360"), "a wishlist game is not owned, so it is never on Up next");
+    assert!(!queued_ids(&p.selected, &world).contains(&"1145360".to_string()), "a wishlist game is not owned, so it is never on Up next");
     assert_eq!(crate::library::library_view(&world).tiles.iter().find(|t| t.appid == "1145360").unwrap().up_next, None);
 }
 
@@ -318,4 +318,9 @@ pub(crate) fn mixed_group(conn: &rusqlite::Connection, kinds: [&str; 2]) {
         )
         .unwrap();
     }
+}
+
+fn queued_ids(selected: &[String], world: &crate::library::World) -> Vec<String> {
+    let groups = crate::library::build_groups(&world.cards, &Default::default());
+    moth_core::world::queued_games(selected, &groups, &world.cards).into_iter().map(|(_, a)| a).collect()
 }

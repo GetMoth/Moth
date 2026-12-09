@@ -2653,8 +2653,11 @@ the memory ends with the app, and "Skip setup" and pairing leave Steam as it is)
 `started_at`, so a replayed setup never takes back a link from an earlier run, and accepting a second account in the
 same run moves the memory to it. Taking back also removes the Steam rows the import wrote after the accept from
 `owned_games` and `shared_games`, so a phone paired later does not receive skipped games; rows that were there before
-the accept stay, as do snapshots. A `shared_games` row whose last recorded writer (name or minutes) is another device
-is kept too, because deleting it would send the delete to that device. The installed count covers every
+the accept stay, as do snapshots. A `shared_games` row is also kept when it is still listed and another device wrote its name or minutes last, because
+deleting it would send the delete to that device; a removal, or minutes left behind by a game no longer listed, keeps
+nothing. A kept row loses what the import added: one that was there before gets its name and minutes from the accept
+back, and one another device wrote gets that device's logged name and minutes. Minutes a peer already received stay
+raised there, since `shared_minutes` only ever goes up. The installed count covers every
 folder in `libraryfolders.vdf`. The account's login name
 is never read and no file is written in Steam's folders.
 
@@ -4968,8 +4971,9 @@ originals back; otherwise Lutris/Heroic handlers crash on Moth's library paths. 
 `flake.nix` and `outer_env.rs::VARS` and must be kept in step. In test builds `outer_env::open_url` opens nothing:
 it adds the URL to the calling thread's `outer_env::OPENED`, so a test can check what Play would have opened.
 
-Play resolves the clicked game to the copy of it that has a launcher (`commands::launch_copy`), so an Epic entry
-beside a Lutris install starts Lutris rather than sending Heroic to install it.
+Play starts the clicked copy when it is installed or has a launcher (`commands::launch_copy`); otherwise another copy of
+the same game with a launcher, else another installed copy. So an Epic entry beside a Lutris install starts Lutris rather
+than sending Heroic to install it, and a merged Plan row listed under a copy that is not installed still starts the game.
 
 ## Newer Steam games' art
 
@@ -6310,7 +6314,7 @@ Exactly one item from the audit's "low-risk leftovers" list, chosen because curr
 Looked at and left alone, with the reason:
 
 - *Twin Merge keeps the lower id*: the screen already says which session a merge keeps and the person presses it, so nothing is silent.
-- *Play picks the copy with a launcher* (`play.rs launch_copy`): a deterministic, visible pick, and a question would block starting a game.
+- *Play picks a copy with a launcher or an installed one* (`play.rs launch_copy`): a deterministic, visible pick, and a question would block starting a game.
 - *Phone usage trimmed under a Moth timer* (`phone_usage.rs`): the trimmed part is the same play seen twice, not conflicting data.
 - *Same-name copies combine into one game, Epic duplicate rows, Library total prefers store hours*, and the other four carried idea rows (CPU winner moving a live session, umu ending a recording, the GOG fallback reading another game's info file, a failed Remote Play open leaving a pick): each needs its own design, so they stay idea rows in `review/IMPROVEMENTS.md`.
 
@@ -6765,10 +6769,18 @@ assumes, so the two are not read as one figure.
 
 "Time left" is the length minus hours played on every screen, with hours merged across store copies
 (`world::merged_progress`, which Plan applies too) and the open session counted.
-While one copy is running, a queued copy of the same game stands in the queue under the running copy's id, so Plan
-lists it once, keeps its pin and date, and Remove, Move, pin and finish-by edits on that row reach the stored entry.
-A pin or date is written to the copy that already holds it, so a goal keeps its deadline, and the other copies' are
-cleared. Move reorders the stored entry itself, so its pin and date stay on it after the session. The game card's Move to front
-likewise moves whichever copy is queued and adds the primary copy only when none is. A goal takes its length
-from the first copy that has one. A goal's "to go" is
+
+Plan treats all store copies of a game as one game: one row, built with the functions the Library and the card use
+(`world::queued_games`, `merged_progress`, `group_set_aside`, `days_quiet`, `lengths_of`, `library_ops::pin_of` and
+`due_of`). The row goes under the running copy's id, else the first queued copy's, else the primary's, and takes the
+primary's name; sessions, reminders, the last-played game and a game recording on another device are all mapped to that
+id. Any copy dropped, finished, endless, hidden or installed counts for the game, and a typed main-story time is a length
+like any other, for the goal list too. Several queued copies are one queue entry at the first one's place: Add adds
+nothing while a copy is queued, Remove takes every copy, Move carries them together. The card's Move to front moves
+whichever copy is queued and adds the primary copy only when none is.
+
+A pin, finish-by date, release link and goal belong to the game, not to a copy. Card and Plan read them through one lookup
+(`library_ops::held`, `pin_of`, `due_of`, `goal::goal_of`) that takes the first copy of the group holding the value, primary
+first, and every edit from either screen writes the primary copy and clears the others. A goal is listed once per game, under
+that row's id, and takes its length from the first copy that has a main time. A goal's "to go" is
 different on purpose: it is measured against the length the goal names.

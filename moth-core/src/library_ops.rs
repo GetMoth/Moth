@@ -120,6 +120,18 @@ pub fn set_kind_choice(prefs: &mut Prefs, members: Members, choice: Option<Choic
     }
 }
 
+pub fn held<'a, V>(map: &'a std::collections::HashMap<String, V>, members: &[String]) -> Option<&'a V> {
+    members.iter().find_map(|m| map.get(m))
+}
+
+pub fn pin_of(prefs: &Prefs, members: &[String]) -> Option<usize> {
+    held(&prefs.plan_pins, members).and_then(|l| usize::try_from(*l).ok())
+}
+
+pub fn due_of(prefs: &Prefs, members: &[String]) -> Option<chrono::NaiveDate> {
+    held(&prefs.plan_due, members).and_then(|d| chrono::NaiveDate::parse_from_str(d, "%Y-%m-%d").ok())
+}
+
 /// `lane` is 0-based; `None` goes back to Auto.
 pub fn set_pin(prefs: &mut Prefs, members: Members, lane: Option<i64>) -> Result<(), String> {
     if let Some(l) = lane.filter(|l| !(0..MAX_PLAN_LANES).contains(l)) {
@@ -189,7 +201,7 @@ pub fn set_due(prefs: &mut Prefs, members: Members, due: Option<&str>) -> Result
 /// its start otherwise. The date is set separately, through `set_due`.
 pub fn set_goal(prefs: &mut Prefs, members: Members, mode: crate::goal::Mode, length: crate::goal::Length, today: chrono::NaiveDate) -> Result<(), String> {
     let primary = members.first().ok_or("no such game")?;
-    let kept = prefs.game_goals.get(primary).and_then(|b| crate::goal::GameGoal::from_body(b)).filter(|g| g.mode == mode).map(|g| g.start_day);
+    let kept = held(&prefs.game_goals, members).and_then(|b| crate::goal::GameGoal::from_body(b)).filter(|g| g.mode == mode).map(|g| g.start_day);
     let goal = crate::goal::GameGoal { mode, length, start_day: kept.unwrap_or(today) };
     for m in members {
         prefs.game_goals.remove(m);
@@ -481,6 +493,21 @@ mod tests {
         p.selected = ids(&["b", "gog:1", "c"]);
         move_to_front(&mut p, &game);
         assert_eq!(p.selected, ids(&["gog:1", "b", "c"]));
+    }
+
+    #[test]
+    fn a_pin_date_or_goal_held_by_any_copy_belongs_to_the_game_and_keeps_its_run() {
+        let day = |d| chrono::NaiveDate::from_ymd_opt(2026, 12, d).unwrap();
+        let game = ids(&["1", "gog:1"]);
+        let mut p = Prefs::default();
+        p.plan_pins.insert("gog:1".into(), 1);
+        p.plan_due.insert("gog:1".into(), "2026-12-25".into());
+        assert_eq!((pin_of(&p, &game), due_of(&p, &game)), (Some(1), Some(day(25))));
+        assert!(crate::goal::goal_of(&p, &game, day(1)).is_some());
+        set_goal(&mut p, &ids(&["gog:1"]), crate::goal::Mode::NewRun, crate::goal::Length::Main, day(2)).unwrap();
+        set_goal(&mut p, &game, crate::goal::Mode::NewRun, crate::goal::Length::Extras, day(9)).unwrap();
+        assert_eq!(crate::goal::goal_of(&p, &game, day(9)).unwrap().start_day, day(2));
+        assert_eq!(p.game_goals.keys().collect::<Vec<_>>(), ["1"]);
     }
 
     #[test]
