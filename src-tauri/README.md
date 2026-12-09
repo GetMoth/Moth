@@ -1525,7 +1525,7 @@ so `generate_context!` embeds it, then builds the release binary with
 `rustPlatform.buildRustPackage` (`cargoRoot`/`buildAndTestSubdir` = `src-tauri`,
 `buildFeatures = ["tauri/custom-protocol"]` because plain `cargo build` does not
 enable it the way `cargo tauri build` does). The wrapper adds the runtime libs and
-exports `MOTH_LEGACY_REPO_ROOT=$HOME/Projects/BacklogApp` only when that folder has
+exports `MOTH_LEGACY_REPO_ROOT=$HOME/Projects/moth/code` only when that folder has
 `files/data` and the variable is not already set, so the first launch copies the
 checkout's data once (never over a populated app-data dir) and a machine without it
 starts onboarding. It installs a real `app.getmoth.moth.desktop` entry
@@ -6207,7 +6207,7 @@ The pure parts (code, offer expiry and tries, SPAKE2 exchange and sealed channel
 - `fetch::refresh_token` compares the disconnect generation on every failing exit (400/401, transport error, non-success status) and a vanished saved sign-in; if a Disconnect or re-sign-in moved it, the result is `Refresh::Moved` so the sync is not recorded as failed and no data-dir path reaches a toast.
 - `year_edit::merge` falls back to the end row's parsed start plus its minutes (instant-based, like `split`), not the naive local `plan.end`, which is an hour off across a DST change.
 - `data_io::write_picked` (Android fallback without truncate) checks for a longer old file before `write_all`, so a refused save leaves the previous file intact.
-- `scripts/update.sh` matches the installed profile element to the checkout by exact path (scheme and `?query` stripped), so a sibling like `BacklogApp-wt` is not taken for `BacklogApp`.
+- `scripts/update.sh` matches the installed profile element to the checkout by exact path (scheme and `?query` stripped), so a sibling like `code-wt` is not taken for `code`.
 
 - **Backup settings values.** The `SETTINGS_VALUES` branch of `backup::restore_settings` cannot run today (the table is empty); it is kept so a backup that carries value settings from a later version restores as the format already allows.
 

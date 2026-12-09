@@ -1,5 +1,5 @@
 {
-  description = "Moth (BacklogApp) — Rust/Tauri dev shell and package";
+  description = "Moth — Rust/Tauri dev shell and package";
 
   inputs = {
     nixpkgs.url = "nixpkgs/nixos-unstable";
@@ -56,7 +56,7 @@
 
         # First launch copies an existing checkout's data once (src-tauri/README.md "Install paths").
         # Override with MOTH_LEGACY_REPO_ROOT; the guard keeps other machines from seeing a bogus path.
-        legacyRootFallback = "$HOME/Projects/BacklogApp";
+        legacyRootFallback = "$HOME/Projects/moth/code";
 
         # Rebuilds from the local checkout and swaps the profile; scripts/update.sh, docs/UPDATING.md.
         mothUpdate = pkgs.writeShellApplication {
