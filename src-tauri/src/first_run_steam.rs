@@ -433,7 +433,7 @@ mod tests {
         let listed = |p: &std::path::Path| p.display().to_string().replace('\\', "\\\\");
         std::fs::write(root.join("steamapps/libraryfolders.vdf"), format!("\"libraryfolders\"\n{{\n\"0\" {{ \"path\" \"{}\" }}\n\"1\" {{ \"path\" \"{}\" }}\n}}\n", listed(&root), listed(&extra))).unwrap();
         assert_eq!(crate::installed_scan::steam_manifest_count(&[root.clone(), root]), 2);
-        std::fs::remove_dir_all(&dir).unwrap();
+        std::fs::remove_dir_all(&dir).ok();
     }
 
     const FIRST: &str = "76561198000000001";
@@ -505,7 +505,7 @@ mod tests {
         undo_accept(&dir, &dir, &conn, &accepted(&kept)).unwrap();
         assert_eq!(crate::repo::linked_steam_id(&conn).unwrap(), None);
         assert!(shared(&conn).is_empty());
-        std::fs::remove_dir_all(&dir).unwrap();
+        std::fs::remove_dir_all(&dir).ok();
     }
 
     fn peer_sets(conn: &rusqlite::Connection, sets: &[(&str, &str, serde_json::Value)]) {
@@ -539,7 +539,7 @@ mod tests {
         assert_eq!(shared(&conn), ["10"]);
         assert_eq!(row(&conn, "10"), ("Their name".to_string(), 3));
         assert!(crate::repo::owned_appids(&conn, FIRST).unwrap().is_empty());
-        std::fs::remove_dir_all(&dir).unwrap();
+        std::fs::remove_dir_all(&dir).ok();
     }
 
     #[test]
@@ -562,7 +562,7 @@ mod tests {
         assert_eq!(row(&conn, "30"), ("g30".to_string(), 5));
         undo_accept(&dir, &dir, &conn, &accepted(&kept)).unwrap();
         assert_eq!(row(&conn, "30"), ("From a phone".to_string(), 2));
-        std::fs::remove_dir_all(&dir).unwrap();
+        std::fs::remove_dir_all(&dir).ok();
     }
 
     #[test]
