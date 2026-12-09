@@ -1,4 +1,5 @@
 use std::collections::{HashMap, HashSet};
+use std::sync::OnceLock;
 use std::time::Duration;
 
 use anyhow::Result;
@@ -78,8 +79,13 @@ fn parse_entry(elem: &Value, query: &str, numbers: &[String]) -> Option<HltbEntr
     Some(HltbEntry { game_name, main_story: hours("comp_main"), main_extra: hours("comp_plus"), completionist: hours("comp_100"), similarity })
 }
 
+fn cached(cell: &'static OnceLock<Option<Regex>>, pattern: &str) -> Option<&'static Regex> {
+    cell.get_or_init(|| Regex::new(pattern).ok()).as_ref()
+}
+
 fn extract_search_url(script_content: &str) -> Option<String> {
-    let re = Regex::new(r#"(?is)fetch\s*\(\s*["']/api/([a-zA-Z0-9_/]+)[^"']*["']\s*,\s*\{[^}]*method:\s*["']POST["'][^}]*\}"#).ok()?;
+    static RE: OnceLock<Option<Regex>> = OnceLock::new();
+    let re = cached(&RE, r#"(?is)fetch\s*\(\s*["']/api/([a-zA-Z0-9_/]+)[^"']*["']\s*,\s*\{[^}]*method:\s*["']POST["'][^}]*\}"#)?;
     let caps = re.captures(script_content)?;
     let path_suffix = caps.get(1)?.as_str();
     let base_path = path_suffix.split('/').next().unwrap_or(path_suffix);
@@ -90,7 +96,8 @@ fn extract_search_url(script_content: &str) -> Option<String> {
 }
 
 fn find_app_scripts(html: &str, only_app_bundle: bool) -> Vec<String> {
-    let Ok(re) = Regex::new(r#"<script[^>]+src="([^"]*)""#) else { return vec![] };
+    static RE: OnceLock<Option<Regex>> = OnceLock::new();
+    let Some(re) = cached(&RE, r#"<script[^>]+src="([^"]*)""#) else { return vec![] };
     re.captures_iter(html)
         .filter_map(|c| c.get(1).map(|m| m.as_str().to_string()))
         .filter(|s| !only_app_bundle || s.contains("_app-"))
@@ -146,7 +153,14 @@ impl<'a> Discovery<'a> {
     }
 }
 
-fn discover_search_endpoint(client: &reqwest::blocking::Client, base: &str, user_agent: &str, only_app_bundle: bool, discovery: &mut Discovery) -> Option<String> {
+/// A script's `src` as a whole URL: relative to the page, or absolute (a CDN) as it is.
+fn script_url(base: &str, src: &str) -> Option<String> {
+    reqwest::Url::parse(base).ok()?.join(src).ok().map(String::from)
+}
+
+/// The page is read once; its `_app-` bundles are tried first, then every other script, and no script
+/// is fetched twice.
+fn discover_search_endpoint(client: &reqwest::blocking::Client, base: &str, user_agent: &str, discovery: &mut Discovery) -> Option<String> {
     if discovery.ended() {
         return None;
     }
@@ -155,11 +169,17 @@ fn discover_search_endpoint(client: &reqwest::blocking::Client, base: &str, user
         return None;
     }
     let html = crate::bounded::text(resp, crate::bounded::PAGE).ok()?;
-    for script_src in find_app_scripts(&html, only_app_bundle) {
-        let script_url = format!("{base}{}", script_src.trim_start_matches('/'));
-        let Some(script_text) = discovery.script(client, &script_url, base, user_agent).ok()? else { continue };
-        if let Some(search_url) = extract_search_url(&script_text) {
-            return Some(search_url);
+    let mut checked: HashSet<String> = HashSet::new();
+    for only_app_bundle in [true, false] {
+        for script_src in find_app_scripts(&html, only_app_bundle) {
+            let Some(url) = script_url(base, &script_src) else { continue };
+            if !checked.insert(url.clone()) {
+                continue;
+            }
+            let Some(script_text) = discovery.script(client, &url, base, user_agent).ok()? else { continue };
+            if let Some(search_url) = extract_search_url(&script_text) {
+                return Some(search_url);
+            }
         }
     }
     None
@@ -258,7 +278,7 @@ pub fn establish_session_at(client: &reqwest::blocking::Client, base: &str, gate
 fn establish(client: &reqwest::blocking::Client, base: &str, mut discovery: Discovery) -> HltbSession {
     let gate = discovery.gate;
     let user_agent = random_user_agent();
-    let search_path = discover_search_endpoint(client, base, user_agent, true, &mut discovery).or_else(|| discover_search_endpoint(client, base, user_agent, false, &mut discovery));
+    let search_path = discover_search_endpoint(client, base, user_agent, &mut discovery);
     let auth = if gate.check().is_ok() { fetch_auth_token(client, base, user_agent, search_path.as_deref()) } else { None };
     let search_url = format!("{base}{}", search_path.as_deref().unwrap_or(STATIC_SEARCH_PATH));
     HltbSession { base: base.to_string(), user_agent, search_url, auth }
@@ -285,8 +305,11 @@ pub fn search(client: &reqwest::blocking::Client, session: &HltbSession, game_na
             .header("x-hp-val", auth.value.clone().unwrap_or_default());
     }
     let resp = req.body(payload.to_string()).send()?;
+    if resp.status() == reqwest::StatusCode::TOO_MANY_REQUESTS {
+        return Err(Refused(Problem::RateLimited, Some(crate::fetch::retry_after_secs(resp.headers()))).into());
+    }
     if !resp.status().is_success() {
-        return Err(Refused(Problem::from_http(resp.status().as_u16())).into());
+        return Err(Refused(Problem::from_http(resp.status().as_u16()), None).into());
     }
     let body: Value = crate::bounded::json(resp, crate::bounded::LOOKUP)?;
     let numbers = extract_numbers(game_name);
@@ -301,9 +324,9 @@ pub fn search(client: &reqwest::blocking::Client, session: &HltbSession, game_na
     Ok(entries)
 }
 
-/// A search answered with a failure status; carries what that means.
+/// A search answered with a failure status; carries what that means, and for a 429 how long to wait.
 #[derive(Debug)]
-struct Refused(Problem);
+struct Refused(Problem, Option<u64>);
 
 impl std::fmt::Display for Refused {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -315,7 +338,7 @@ impl std::error::Error for Refused {}
 
 /// Why a search failed: the answer's status, a timeout, or anything else (no connection, a body that isn't JSON).
 fn problem_of(error: &anyhow::Error) -> Problem {
-    if let Some(Refused(p)) = error.downcast_ref::<Refused>() {
+    if let Some(Refused(p, _)) = error.downcast_ref::<Refused>() {
         return *p;
     }
     match error.downcast_ref::<reqwest::Error>() {
@@ -331,6 +354,8 @@ pub struct FillTimesSummary {
     pub unmatched: usize,
     pub failed: usize,
     pub stopped_after_errors: bool,
+    /// HowLongToBeat answered 429: the run stopped at once and lookups wait this many seconds.
+    pub pause_secs: Option<u64>,
     /// Set when this run could not read HowLongToBeat: it stopped after repeated errors, every lookup failed, or the
     /// site answered nothing for many games in a row. A game that isn't listed never sets it.
     pub problem: Option<Problem>,
@@ -346,7 +371,9 @@ impl FillTimesSummary {
         if self.failed > 0 && !self.stopped_after_errors {
             line.push_str(&format!(", {} failed", self.failed));
         }
-        if self.stopped_after_errors {
+        if let Some(secs) = self.pause_secs {
+            line.push_str(&format!(", rate limited, paused {secs}s"));
+        } else if self.stopped_after_errors {
             line.push_str(&format!(", stopped after {MAX_CONSECUTIVE_ERRORS} errors"));
         }
         if let Some(problem) = self.problem {
@@ -377,13 +404,19 @@ enum Outcome {
     Found { flagged: bool },
     NoMatch,
     Failed(Problem),
+    Limited(u64),
 }
 
 /// `from_igdb`: the row holds IGDB's times, which only a confident HowLongToBeat main time replaces.
 fn record_lookup(conn: &Connection, appid: &str, results: Result<Vec<HltbEntry>>, from_igdb: bool) -> Result<Outcome> {
     let results = match results {
         Ok(r) => r,
-        Err(e) => return Ok(Outcome::Failed(problem_of(&e))),
+        Err(e) => {
+            if let Some(Refused(_, Some(secs))) = e.downcast_ref::<Refused>() {
+                return Ok(Outcome::Limited(*secs));
+            }
+            return Ok(Outcome::Failed(problem_of(&e)));
+        }
     };
     let Some(best) = results.iter().max_by(|a, b| a.similarity.partial_cmp(&b.similarity).unwrap_or(std::cmp::Ordering::Equal)) else {
         return Ok(Outcome::NoMatch);
@@ -407,6 +440,12 @@ pub(crate) fn lookup_order<'a>(missing: Vec<(&'a String, &'a crate::repo::OwnedG
     let mut missing = missing;
     missing.sort_by_cached_key(|(appid, g)| (!(g.playtime_minutes > 0 || finished.contains(appid.as_str())), g.name.to_lowercase(), (*appid).clone()));
     missing
+}
+
+/// One pooled client for every run (the lookups send their own browser user agent).
+fn client() -> reqwest::blocking::Client {
+    static CLIENT: OnceLock<reqwest::blocking::Client> = OnceLock::new();
+    CLIENT.get_or_init(|| reqwest::blocking::Client::builder().connect_timeout(crate::fetch::CONNECT_TIMEOUT).build().unwrap_or_else(|_| reqwest::blocking::Client::new())).clone()
 }
 
 pub struct FillRun<'a> {
@@ -440,12 +479,12 @@ pub fn fill_times(conn: &Connection, games: &HashMap<String, crate::repo::OwnedG
 
     let mut queue = lookup_order(missing, run.finished);
     queue.truncate(run.limit.unwrap_or(usize::MAX));
-    let mut summary = FillTimesSummary { looked_up: 0, found: 0, flagged: 0, unmatched: 0, failed: 0, stopped_after_errors: false, problem: None };
+    let mut summary = FillTimesSummary { looked_up: 0, found: 0, flagged: 0, unmatched: 0, failed: 0, stopped_after_errors: false, pause_secs: None, problem: None };
     if queue.is_empty() {
         return Ok(summary);
     }
 
-    let client = reqwest::blocking::Client::new();
+    let client = client();
     let session = establish_session_at(&client, &run.endpoints.base, run.gate);
     let mut in_a_row = 0;
     for (n, (appid, g)) in queue.into_iter().enumerate() {
@@ -465,6 +504,14 @@ pub fn fill_times(conn: &Connection, games: &HashMap<String, crate::repo::OwnedG
             Outcome::NoMatch => {
                 in_a_row = 0;
                 summary.unmatched += 1;
+            }
+            Outcome::Limited(secs) => {
+                in_a_row += 1;
+                summary.failed += 1;
+                summary.problem = Some(Problem::RateLimited);
+                summary.pause_secs = Some(secs);
+                summary.stopped_after_errors = true;
+                break;
             }
             Outcome::Failed(problem) => {
                 in_a_row += 1;
@@ -750,7 +797,7 @@ mod tests {
 
     #[test]
     fn five_refused_requests_in_a_row_stop_the_run() {
-        let stub = answering(429);
+        let stub = answering(403);
         let ep = endpoints(&stub);
         let list: Vec<(String, String)> = (0..12).map(|n| (n.to_string(), format!("Game {n:02}"))).collect();
         let games: HashMap<_, _> = list.iter().map(|(a, n)| (a.clone(), game(n, 0))).collect();
@@ -758,8 +805,8 @@ mod tests {
         let summary = fill_times(&c, &games, &run(&stub, &Gate::default(), &HashSet::new(), None, &ep)).unwrap();
         assert_eq!(searched(&stub).len(), 5);
         assert!(summary.stopped_after_errors);
-        assert_eq!(summary.problem, Some(Problem::RateLimited));
-        assert_eq!(summary.log_line(), "hltb: 5 looked up, 0 found, 0 flagged, stopped after 5 errors, problem RateLimited");
+        assert_eq!(summary.problem, Some(Problem::Blocked));
+        assert_eq!(summary.log_line(), "hltb: 5 looked up, 0 found, 0 flagged, stopped after 5 errors, problem Blocked");
         assert_eq!(crate::repo::load_hltb_times(&c).unwrap().len(), 12, "every game still has a placeholder");
     }
 
@@ -909,7 +956,44 @@ mod tests {
 
     #[test]
     fn the_log_line_has_counts_only() {
-        let s = FillTimesSummary { looked_up: 143, found: 143, flagged: 23, unmatched: 0, failed: 0, stopped_after_errors: false, problem: None };
+        let s = FillTimesSummary { looked_up: 143, found: 143, flagged: 23, unmatched: 0, failed: 0, stopped_after_errors: false, pause_secs: None, problem: None };
         assert_eq!(s.log_line(), "hltb: 143 looked up, 120 found, 23 flagged");
+    }
+
+    #[test]
+    fn a_script_src_is_resolved_against_the_page_and_a_cdn_url_is_kept() {
+        let base = "https://howlongtobeat.com/";
+        assert_eq!(script_url(base, "/_next/static/chunks/_app-1.js").as_deref(), Some("https://howlongtobeat.com/_next/static/chunks/_app-1.js"));
+        assert_eq!(script_url(base, "_next/a.js").as_deref(), Some("https://howlongtobeat.com/_next/a.js"));
+        assert_eq!(script_url(base, "https://cdn.example.com/_app-2.js").as_deref(), Some("https://cdn.example.com/_app-2.js"));
+        assert_eq!(script_url(base, "//cdn.example.com/x.js").as_deref(), Some("https://cdn.example.com/x.js"));
+    }
+
+    #[test]
+    fn discovery_reads_the_page_once_and_never_fetches_a_script_twice() {
+        use crate::stub_http::Answer;
+        let stub = crate::stub_http::serve_raw(|t| match t {
+            "/" => Answer::bytes(br#"<script src="/_app-1.js"></script><script src="/other.js"></script><script src="/_app-1.js"></script>"#.to_vec(), "text/html"),
+            "/other.js" => Answer::bytes(br#"fetch("/api/find/abc", {method: "POST", body: x})"#.to_vec(), "text/javascript"),
+            t if t.ends_with(".js") => Answer::bytes(b"nothing here".to_vec(), "text/javascript"),
+            _ => Answer::status(404),
+        });
+        let session = establish_session_at(&reqwest::blocking::Client::new(), &format!("{}/", stub.base), &Gate::default());
+        assert!(session.search_url.ends_with("api/find"), "{}", session.search_url);
+        let asked = stub.requests();
+        assert_eq!(asked.iter().filter(|r| *r == "/").count(), 1, "{asked:?}");
+        assert_eq!(asked.iter().filter(|r| *r == "/_app-1.js").count(), 1, "{asked:?}");
+        assert_eq!(asked.iter().filter(|r| *r == "/other.js").count(), 1, "{asked:?}");
+    }
+
+    #[test]
+    fn a_429_stops_the_run_at_once_and_keeps_its_retry_after() {
+        use crate::stub_http::Answer;
+        let stub = crate::stub_http::serve_posted_raw(|t, _| if t.starts_with("/api/s") { (Answer::status(429), vec![("Retry-After", "900".to_string())]) } else { (Answer::status(404), vec![]) });
+        let ep = endpoints(&stub);
+        let summary = fill_times(&conn(), &many(8), &run(&stub, &Gate::default(), &HashSet::new(), None, &ep)).unwrap();
+        assert_eq!(searched(&stub).len(), 1, "one refused search, not five");
+        assert_eq!((summary.problem, summary.pause_secs, summary.stopped_after_errors, summary.failed), (Some(Problem::RateLimited), Some(900), true, 1));
+        assert!(summary.log_line().contains("rate limited, paused 900s"), "{}", summary.log_line());
     }
 }

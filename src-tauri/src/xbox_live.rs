@@ -8,7 +8,7 @@
 //! The Microsoft client id is built in from `xbox_client_id.txt` (empty by default): without one the
 //! route doesn't show and nothing here is called.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::net::TcpListener;
 use std::path::Path;
 use std::time::Duration;
@@ -22,12 +22,12 @@ use moth_core::unofficial::{Connector, ParseError};
 use moth_core::xbox::{self as core_xbox, XboxTitle};
 use moth_core::xbox_live::{self as live, MsTokens, Xsts};
 use reqwest::header::{HeaderMap, HeaderValue, ACCEPT, ACCEPT_LANGUAGE, AUTHORIZATION};
-use rusqlite::{params, Connection};
+use rusqlite::Connection;
 use serde_json::Value;
 
 use crate::commands::AppState;
 use crate::repo;
-use crate::unofficial_connectors::{bucket, client, json_text, load_row, parse_time, read, read_secret, save_row, save_secret, text, text_capped, Ctx, Failure, Row, Secret};
+use crate::unofficial_connectors::{apply_lifetime_store_in, client, json_text, json_value, unreachable, load_row, parse_time, read, read_secret, save_row, save_secret, text, text_capped, Ctx, Failure, LifetimeRead, Row, Secret};
 use crate::wiping::Wiping;
 
 const CLIENT_ID_FILE: &str = include_str!("../xbox_client_id.txt");
@@ -103,7 +103,7 @@ pub fn browser_sign_in(net: &XboxNet, state: &AppState, wiping: &Wiping) -> Resu
 /// A call to Microsoft's token endpoint. A refused grant is a sign-in problem; anything else that
 /// isn't a 200 is the network's (tried again later).
 fn ms_token(net: &XboxNet, form: &[(&'static str, String)]) -> Result<MsTokens, Failure> {
-    let resp = client(false)?.post(&net.token).form(form).send().map_err(|_| Failure::Unreachable)?;
+    let resp = client(false)?.post(&net.token).form(form).send().map_err(unreachable)?;
     let status = resp.status().as_u16();
     let body = crate::bounded::text(resp, crate::bounded::SIGN_IN).map_err(|_| Failure::Unreachable)?;
     if (200..300).contains(&status) {
@@ -138,7 +138,7 @@ fn xsts(net: &XboxNet, lang: Lang, ms_access: &str) -> Result<Xsts, Failure> {
     let http = client(false)?;
     let user = http.post(&net.user_auth).headers(xbl_headers("1", None)?).json(&live::user_token_body(ms_access)).send();
     let user_token = live::parse_user_token(&json_text(text(user, "the Xbox user token")?)?).ok_or_else(|| Failure::Changed("the Xbox user token answer had no token".into()))?;
-    let resp = http.post(&net.xsts).headers(xbl_headers("1", None)?).json(&live::xsts_body(&user_token)).send().map_err(|_| Failure::Unreachable)?;
+    let resp = http.post(&net.xsts).headers(xbl_headers("1", None)?).json(&live::xsts_body(&user_token)).send().map_err(unreachable)?;
     if resp.status().as_u16() == 401 {
         let body = crate::bounded::text(resp, crate::bounded::SIGN_IN).unwrap_or_default();
         return Err(Failure::SignIn(live::xsts_refusal(lang, &body)));
@@ -167,7 +167,7 @@ pub struct XboxRead {
 
 fn titles(net: &XboxNet, xsts: &Xsts) -> Result<core_xbox::XboxList, Failure> {
     let resp = client(true)?.get(live::titlehub_url(&net.titlehub, &xsts.xuid)).headers(xbl_headers("2", Some(&xsts.header()))?).send();
-    let body: Value = serde_json::from_str(&json_text(text_capped(resp, "the Xbox title history", crate::bounded::LIBRARY)?)?).map_err(|_| Failure::Unreachable)?;
+    let body = json_value(&text_capped(resp, "the Xbox title history", crate::bounded::LIBRARY)?)?;
     core_xbox::parse_titles(&body).ok_or_else(|| Failure::Changed("the Xbox title history had no titles list".into()))
 }
 
@@ -176,7 +176,7 @@ fn minutes(net: &XboxNet, xsts: &Xsts, ids: &[String]) -> Result<HashMap<String,
     let mut out = HashMap::new();
     for batch in ids.chunks(core_xbox::MINUTES_BATCH) {
         let resp = http.post(live::minutes_url(&net.userstats)).headers(xbl_headers("2", Some(&xsts.header()))?).json(&core_xbox::minutes_batch_body(&xsts.xuid, batch)).send();
-        let body: Value = serde_json::from_str(&json_text(text(resp, "the Xbox play time")?)?).map_err(|_| Failure::Unreachable)?;
+        let body = json_value(&text(resp, "the Xbox play time")?)?;
         out.extend(read(core_xbox::parse_minutes_batch(&body).ok_or_else(|| ParseError::Shape("the Xbox play time had no stats list".into())))?);
     }
     Ok(out)
@@ -201,57 +201,40 @@ pub fn read_library(net: &XboxNet, xsts: &Xsts) -> Result<XboxRead, Failure> {
 /// recorded on the console log (`console:xbox:<xuid>`), so another device folds the same baselines and
 /// never counts a gain twice. Games missing from a whole, non-empty history are removed from the
 /// bucket. Answers the number of new sessions.
-pub fn apply(conn: &Connection, xuid: &str, read: &XboxRead, since: Option<DateTime<Utc>>, now: DateTime<Utc>) -> anyhow::Result<u32> {
-    crate::db::write(conn, |tx| apply_in(tx, xuid, read, since, now))
+pub fn apply(conn: &Connection, xuid: &str, replaced: Option<&str>, read: &XboxRead, since: Option<DateTime<Utc>>, now: DateTime<Utc>) -> anyhow::Result<u32> {
+    crate::db::write(conn, |tx| apply_in(tx, xuid, replaced, read, since, now))
 }
 
-fn apply_in(tx: &Connection, xuid: &str, read: &XboxRead, since: Option<DateTime<Utc>>, now: DateTime<Utc>) -> anyhow::Result<u32> {
+fn apply_in(tx: &Connection, xuid: &str, replaced: Option<&str>, read: &XboxRead, since: Option<DateTime<Utc>>, now: DateTime<Utc>) -> anyhow::Result<u32> {
     let account = xbox_account(xuid);
     let state = psn_fold(&crate::session_events::load_target(tx, &format!("console:{account}"))?, &account);
-    let plan = psn::plan(&state.previous, &state.lower, &read.lifetime, &read.unreadable, since, now);
-    let mut added = 0u32;
-    for g in &plan.gains {
-        let (start, end) = (g.start.to_rfc3339(), g.end.to_rfc3339());
-        let basis = xbox_basis(&account, &g.appid, now.timestamp());
-        repo::append_session_based(tx, &repo::NewSession { appid: &g.appid, start: &start, end: &end, minutes: g.minutes, source: Some("xbox"), edited: false, kind: repo::KIND_AUTO, device: Some(g.device) }, Some(&basis))?;
-        added += 1;
-    }
-    let b = bucket(Connector::XboxLive, xuid);
-    let before = repo::owned_appids(tx, &b)?;
-    let stored: HashMap<&str, i64> = plan.stored.iter().filter(|s| s.minutes >= 0).map(|s| (s.appid.as_str(), s.minutes)).collect();
-    for t in &read.titles {
-        let appid = core_xbox::appid(t);
-        let known = stored.get(appid.as_str()).copied().or_else(|| state.previous.get(&appid).copied().filter(|m| *m >= 0));
-        tx.execute(
-            "INSERT INTO owned_games (store_account, appid, name, playtime_minutes, installed) VALUES (?1, ?2, ?3, ?4, NULL)
-             ON CONFLICT(store_account, appid) DO UPDATE SET name = excluded.name, playtime_minutes = CASE WHEN ?5 THEN excluded.playtime_minutes ELSE owned_games.playtime_minutes END",
-            params![b, appid, t.name, known.unwrap_or(0), known.is_some()],
-        )?;
-    }
-    let listed: std::collections::HashSet<String> = read.titles.iter().map(core_xbox::appid).chain(read.unreadable.iter().cloned()).collect();
+    let games: Vec<(String, &str)> = read.titles.iter().map(|t| (core_xbox::appid(t), t.name.as_str())).collect();
+    let listed: HashSet<String> = read.titles.iter().map(core_xbox::appid).chain(read.unreadable.iter().cloned()).collect();
     let remove_missing = read.complete && !listed.is_empty();
-    for fact in psn_facts(&state, &account, &read.lifetime, &read.unreadable, remove_missing, now.timestamp()) {
-        crate::session_events::emit(tx, fact, Some("xbox"))?;
-    }
-    let mut removed = 0;
-    if remove_missing {
-        for a in before.iter().filter(|a| !listed.contains(*a)) {
-            tx.execute("DELETE FROM owned_games WHERE store_account = ?1 AND appid = ?2", params![b, a])?;
-            removed += 1;
+    let basis = |appid: &str| xbox_basis(&account, appid, now.timestamp());
+    let record = |tx: &Connection| -> anyhow::Result<()> {
+        for fact in psn_facts(&state, &account, &read.lifetime, &read.unreadable, remove_missing, now.timestamp()) {
+            crate::session_events::emit(tx, fact, Some("xbox"))?;
         }
-    }
-    crate::console_events::reconcile(tx)?;
-    repo::mirror_shared_games(tx, &b, &before)?;
+        Ok(())
+    };
+    let done = apply_lifetime_store_in(
+        tx,
+        &LifetimeRead { connector: Connector::XboxLive, account: xuid, replaced, source: "xbox", previous: &state.previous, lower: &state.lower, lifetime: &read.lifetime, unreadable: &read.unreadable, games, keep_listed: true, listed: &listed, remove_missing, basis: &basis, record: &record },
+        since,
+        now,
+    )?;
     log::info!(
-        "xbox live: {} games{}, {} without a total, {} sessions, {} capped, {} lower waiting, {removed} removed",
+        "xbox live: {} games{}, {} without a total, {} sessions, {} capped, {} lower waiting, {} removed",
         read.titles.len(),
         if remove_missing { "" } else { " (partial list, nothing removed)" },
         read.unreadable.len(),
-        plan.gains.len(),
-        plan.capped,
-        plan.lower
+        done.gains,
+        done.capped,
+        done.lower,
+        done.removed
     );
-    Ok(added)
+    Ok(done.added)
 }
 
 /// The account's per-title achievement lists (G4) and counts, straight from Xbox Live; best effort.
@@ -311,7 +294,8 @@ fn sync_with(conn: &mut Connection, data_dir: &Path, ctx: &Ctx, client_id: &str)
     let row = load_row(conn, Connector::XboxLive).map_err(|e| Failure::Local(e.to_string()))?;
     let same = row.identity.as_deref().is_none_or(|i| i == xsts.xuid);
     let since = if same { row.last_sync.as_deref().and_then(parse_time) } else { None };
-    let added = apply(conn, &xsts.xuid, &read, since, ctx.now).map_err(|e| Failure::Local(e.to_string()))?;
+    let replaced = row.account.as_deref().filter(|a| *a != xsts.xuid);
+    let added = apply(conn, &xsts.xuid, replaced, &read, since, ctx.now).map_err(|e| Failure::Local(e.to_string()))?;
     if row.account.as_deref() != Some(xsts.xuid.as_str()) || !same {
         save_row(conn, Connector::XboxLive, &Row { account: Some(xsts.xuid.clone()), identity: Some(xsts.xuid.clone()), ..row }).map_err(|e| Failure::Local(e.to_string()))?;
     }
@@ -341,7 +325,7 @@ fn connect_with(conn: &mut Connection, data_dir: &Path, wiping: &Wiping, net: &X
     let same = old.identity.as_deref().is_none_or(|i| i == xsts.xuid);
     let since = if same { old.last_sync.as_deref().and_then(parse_time) } else { None };
     crate::db::write_msg(conn, |tx| {
-        apply_in(tx, &xsts.xuid, &read, since, now).map_err(|e| e.to_string())?;
+        apply_in(tx, &xsts.xuid, old.account.as_deref(), &read, since, now).map_err(|e| e.to_string())?;
         save_row(tx, Connector::XboxLive, &Row { account: Some(xsts.xuid.clone()), connected: true, last_sync: Some(now.to_rfc3339()), identity: Some(xsts.xuid.clone()), ..Default::default() }).map_err(|e| e.to_string())
     })?;
     achievements(net, &xsts, data_dir, &read.titles, wiping);

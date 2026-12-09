@@ -66,7 +66,7 @@ fn an_epic_catalog_batch_over_8_mb_keeps_the_stored_names() {
     });
     let ep = EpicEndpoints { library: stub.base.clone(), catalog: stub.base.clone() };
     let known = HashMap::from([("epic:item0".to_string(), "Real Zero".to_string())]);
-    let got = fetch_epic_library_keeping(&ep, &json!({"access_token": "tok"}), None, &known).unwrap();
+    let got = fetch_epic_library_keeping(&ep, &json!({"access_token": "tok"}), None, &known, &crate::sync_control::Gate::default()).unwrap();
     assert_eq!(got.games["epic:item0"].name, "Real Zero");
     assert!(got.unconfirmed.contains("epic:item0"), "asked again next time");
 }

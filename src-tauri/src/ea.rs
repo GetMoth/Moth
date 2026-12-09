@@ -17,15 +17,14 @@ use moth_core::ea::{self, EaGame, GraphQlError, Played, Player};
 use moth_core::events::console::{psn_facts, psn_fold};
 use moth_core::events::derive::{ea_account, ea_basis};
 use moth_core::i18n::tr;
-use moth_core::psn;
 use moth_core::unofficial::Connector;
 use reqwest::header::{HeaderValue, ACCEPT, AUTHORIZATION};
-use rusqlite::{params, Connection};
+use rusqlite::Connection;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use crate::repo;
-use crate::unofficial_connectors::{auth_path, bucket, client, load_row, parse_time, read, save_row, text, Ctx, Failure, Row};
+use crate::unofficial_connectors::{apply_lifetime_store_in, auth_path, client, load_row, parse_time, read, save_row, text, Ctx, Failure, LifetimeRead, Row};
 use crate::wiping::Wiping;
 
 /// The kept sign-in: EA's access token, whose account it is and when it runs out. Same keychain entry
@@ -144,59 +143,42 @@ pub fn read_account(url: &str, token: &str, go: &dyn Fn() -> Result<(), Failure>
 /// recorded on the console log (`console:ea:<user id>`), so another device folds the same baselines and
 /// never counts a gain twice. Games missing from a whole, non-empty library are removed from the
 /// bucket. Answers the number of new sessions.
-pub fn apply(conn: &Connection, user_id: &str, read: &EaRead, since: Option<DateTime<Utc>>, now: DateTime<Utc>) -> anyhow::Result<u32> {
-    crate::db::write(conn, |tx| apply_in(tx, user_id, read, since, now))
+pub fn apply(conn: &Connection, user_id: &str, replaced: Option<&str>, read: &EaRead, since: Option<DateTime<Utc>>, now: DateTime<Utc>) -> anyhow::Result<u32> {
+    crate::db::write(conn, |tx| apply_in(tx, user_id, replaced, read, since, now))
 }
 
-fn apply_in(tx: &Connection, user_id: &str, read: &EaRead, since: Option<DateTime<Utc>>, now: DateTime<Utc>) -> anyhow::Result<u32> {
+fn apply_in(tx: &Connection, user_id: &str, replaced: Option<&str>, read: &EaRead, since: Option<DateTime<Utc>>, now: DateTime<Utc>) -> anyhow::Result<u32> {
     let account = ea_account(user_id);
     let state = psn_fold(&crate::session_events::load_target(tx, &format!("console:{account}"))?, &account);
     let (lifetime, unreadable) = ea::lifetime_titles(&read.games, &read.played, &read.unasked, &state.previous);
-    let plan = psn::plan(&state.previous, &state.lower, &lifetime, &unreadable, since, now);
-    let mut added = 0u32;
-    for g in &plan.gains {
-        let (start, end) = (g.start.to_rfc3339(), g.end.to_rfc3339());
-        let basis = ea_basis(&account, &g.appid, now.timestamp());
-        repo::append_session_based(tx, &repo::NewSession { appid: &g.appid, start: &start, end: &end, minutes: g.minutes, source: Some("ea"), edited: false, kind: repo::KIND_AUTO, device: Some(g.device) }, Some(&basis))?;
-        added += 1;
-    }
-    let b = bucket(Connector::Ea, user_id);
-    let before = repo::owned_appids(tx, &b)?;
-    let stored: HashMap<&str, i64> = plan.stored.iter().filter(|s| s.minutes >= 0).map(|s| (s.appid.as_str(), s.minutes)).collect();
-    for g in &read.games {
-        let appid = g.appid();
-        let known = stored.get(appid.as_str()).copied().or_else(|| state.previous.get(&appid).copied().filter(|m| *m >= 0));
-        tx.execute(
-            "INSERT INTO owned_games (store_account, appid, name, playtime_minutes, installed) VALUES (?1, ?2, ?3, ?4, NULL)
-             ON CONFLICT(store_account, appid) DO UPDATE SET name = excluded.name, playtime_minutes = CASE WHEN ?5 THEN excluded.playtime_minutes ELSE owned_games.playtime_minutes END",
-            params![b, appid, g.name, known.unwrap_or(0), known.is_some()],
-        )?;
-    }
+    let games: Vec<(String, &str)> = read.games.iter().map(|g| (g.appid(), g.name.as_str())).collect();
     let listed: HashSet<String> = read.games.iter().map(EaGame::appid).collect();
     let remove_missing = read.complete && !listed.is_empty();
-    for fact in psn_facts(&state, &account, &lifetime, &unreadable, remove_missing, now.timestamp()) {
-        crate::session_events::emit(tx, fact, Some("ea"))?;
-    }
-    let mut removed = 0;
-    if remove_missing {
-        for a in before.iter().filter(|a| !listed.contains(*a)) {
-            tx.execute("DELETE FROM owned_games WHERE store_account = ?1 AND appid = ?2", params![b, a])?;
-            removed += 1;
+    let basis = |appid: &str| ea_basis(&account, appid, now.timestamp());
+    let record = |tx: &Connection| -> anyhow::Result<()> {
+        for fact in psn_facts(&state, &account, &lifetime, &unreadable, remove_missing, now.timestamp()) {
+            crate::session_events::emit(tx, fact, Some("ea"))?;
         }
-    }
-    crate::console_events::reconcile(tx)?;
-    repo::mirror_shared_games(tx, &b, &before)?;
+        Ok(())
+    };
+    let done = apply_lifetime_store_in(
+        tx,
+        &LifetimeRead { connector: Connector::Ea, account: user_id, replaced, source: "ea", previous: &state.previous, lower: &state.lower, lifetime: &lifetime, unreadable: &unreadable, games, keep_listed: true, listed: &listed, remove_missing, basis: &basis, record: &record },
+        since,
+        now,
+    )?;
     log::info!(
-        "ea: {} games{}, {} with play time, {} without a total, {} sessions, {} capped, {} lower waiting, {removed} removed",
+        "ea: {} games{}, {} with play time, {} without a total, {} sessions, {} capped, {} lower waiting, {} removed",
         read.games.len(),
         if remove_missing { "" } else { " (partial list, nothing removed)" },
         read.played.len(),
         unreadable.len(),
-        plan.gains.len(),
-        plan.capped,
-        plan.lower
+        done.gains,
+        done.capped,
+        done.lower,
+        done.removed
     );
-    Ok(added)
+    Ok(done.added)
 }
 
 /// One background or manual sync while the kept token lasts. A token past its end is not sent: the
@@ -214,7 +196,8 @@ pub(crate) fn sync(conn: &mut Connection, data_dir: &Path, ctx: &Ctx) -> Result<
     let id = read.player.id.clone();
     let same = row.identity.as_deref().is_none_or(|i| i == id);
     let since = if same { row.last_sync.as_deref().and_then(parse_time) } else { None };
-    let added = apply(conn, &id, &read, since, ctx.now).map_err(|e| Failure::Local(e.to_string()))?;
+    let replaced = row.account.as_deref().filter(|a| *a != id);
+    let added = apply(conn, &id, replaced, &read, since, ctx.now).map_err(|e| Failure::Local(e.to_string()))?;
     if row.account.as_deref() != Some(id.as_str()) || !same {
         save_row(conn, Connector::Ea, &Row { account: Some(id.clone()), identity: Some(id), ..row }).map_err(local)?;
     }
@@ -239,7 +222,7 @@ pub(crate) fn connect(conn: &mut Connection, data_dir: &Path, wiping: &Wiping, u
     let same = old.identity.as_deref().is_none_or(|i| i == id);
     let since = if same { old.last_sync.as_deref().and_then(parse_time) } else { None };
     crate::db::write_msg(conn, |tx| {
-        apply_in(tx, &id, &read, since, now).map_err(|e| e.to_string())?;
+        apply_in(tx, &id, old.account.as_deref(), &read, since, now).map_err(|e| e.to_string())?;
         save_row(tx, Connector::Ea, &Row { account: Some(id.clone()), connected: true, last_sync: Some(now.to_rfc3339()), identity: Some(id.clone()), ..Default::default() }).map_err(|e| e.to_string())
     })?;
     Ok(read.games.len() as u32)

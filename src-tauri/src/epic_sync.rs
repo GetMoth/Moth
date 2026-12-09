@@ -76,7 +76,7 @@ fn stored_epic_games(conn: &Connection, store_account: &str, wine_prefix: Option
 
 /// Skips the fetch only when a stored token is under a week old, the stored library is not empty and
 /// Epic clearly says the token is still valid; every other outcome is a full fetch.
-pub fn read(conn: &Connection, store_account: &str, auth: &Value, wine_prefix: Option<&str>, ep: &EpicEndpoints, now: DateTime<Utc>) -> Result<EpicRead> {
+pub fn read(conn: &Connection, store_account: &str, auth: &Value, wine_prefix: Option<&str>, ep: &EpicEndpoints, now: DateTime<Utc>, gate: &crate::sync_control::Gate) -> Result<EpicRead> {
     if let Some(token) = fresh_token(conn, store_account, now)? {
         if crate::fetch::epic_state_token_valid(ep, auth, &token) {
             let games = stored_epic_games(conn, store_account, wine_prefix)?;
@@ -87,7 +87,7 @@ pub fn read(conn: &Connection, store_account: &str, auth: &Value, wine_prefix: O
         }
     }
     let known: HashMap<String, String> = crate::repo::load_owned_games(conn, store_account)?.into_iter().filter(|(appid, g)| Store::of(appid) == Store::Epic && !g.name.is_empty()).map(|(appid, g)| (appid, g.name)).collect();
-    let fetched = crate::fetch::fetch_epic_library_keeping(ep, auth, wine_prefix, &known)?;
+    let fetched = crate::fetch::fetch_epic_library_keeping(ep, auth, wine_prefix, &known, gate)?;
     let token = if fetched.unconfirmed.is_empty() { fetched.state_token.map_or(TokenChange::Clear, TokenChange::Set) } else { TokenChange::Clear };
     let meta = fetched.games.iter().filter(|(appid, _)| !fetched.unconfirmed.contains(*appid)).map(|(appid, g)| (appid.clone(), g.meta.clone())).collect();
     let games = fetched.games.into_iter().map(|(appid, g)| (appid, OwnedGame { name: g.name, playtime_minutes: 0, installed: g.installed })).collect();
@@ -138,7 +138,7 @@ mod tests {
     }
 
     fn run(conn: &Connection, s: &crate::stub_http::Stub, now: DateTime<Utc>) -> EpicRead {
-        read(conn, ACCT, &json!({"access_token": "t"}), None, &ep(s), now).unwrap()
+        read(conn, ACCT, &json!({"access_token": "t"}), None, &ep(s), now, &crate::sync_control::Gate::default()).unwrap()
     }
 
     #[test]

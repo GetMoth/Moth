@@ -91,7 +91,7 @@ pub(crate) fn retry_lengths(repo_root: &Path, data_dir: &Path, conn: &Connection
     let summary = crate::hltb::fill_times(conn, &games, &run).map_err(|e| e.to_string())?;
     if summary.looked_up > 0 {
         crate::store_playtime::append_line(&repo_root.join("logs"), &summary.log_line());
-        crate::hltb_status::record(data_dir, summary.problem, now);
+        crate::hltb_status::record_paused(data_dir, summary.problem, now, summary.pause_secs);
     } else if summary.problem.is_none() && gate.check().is_ok() {
         crate::hltb_status::record(data_dir, None, now);
     }
@@ -417,11 +417,16 @@ impl Run<'_> {
         let prefs = repo::load_prefs(&self.conn, &uuid).map_err(|e| e.to_string())?;
         let finished = prefs.completed.into_keys().collect();
         let games = scoped(owned, self.scope);
-        let run = crate::hltb::FillRun { endpoints: &crate::hltb::HltbEndpoints::production(), gate: self.env.gate, finished: &finished, limit: self.config.lookup };
+        let limited = crate::hltb_status::rate_limited(self.env.data_dir, chrono::Utc::now());
+        if limited {
+            log::info!("hltb: rate limited, lookups wait");
+        }
+        let limit = if limited { Some(0) } else { self.config.lookup };
+        let run = crate::hltb::FillRun { endpoints: &crate::hltb::HltbEndpoints::production(), gate: self.env.gate, finished: &finished, limit };
         let summary = crate::hltb::fill_times(&self.conn, &games, &run).map_err(|e| e.to_string())?;
         if summary.looked_up > 0 {
             crate::store_playtime::append_line(&self.env.repo_root.join("logs"), &summary.log_line());
-            crate::hltb_status::record(self.env.data_dir, summary.problem, chrono::Utc::now());
+            crate::hltb_status::record_paused(self.env.data_dir, summary.problem, chrono::Utc::now(), summary.pause_secs);
         }
         self.igdb(&games, &finished, &prefs.manual_times.into_keys().collect());
         Ok(())
