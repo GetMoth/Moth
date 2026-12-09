@@ -280,7 +280,7 @@ fn goal_inputs(
     live: Option<&LiveIn>,
     tz: impl chrono::TimeZone,
 ) -> Vec<moth_core::tonight_view::GoalIn> {
-    use moth_core::goal::{GameGoal, Length, Play};
+    use moth_core::goal::{GameGoal, Play};
     if prefs.game_goals.is_empty() {
         return Vec::new();
     }
@@ -296,12 +296,9 @@ fn goal_inputs(
         }
         let members: Vec<String> = row.members.iter().map(|c| c.appid.clone()).collect();
         let Some(goal) = library_ops::held(&prefs.game_goals, &members).and_then(|b| GameGoal::from_body(b)) else { continue };
-        let [main, extra, complete] = moth_core::world::goal_lengths(&row.members);
-        let length_hours = match goal.length {
-            Length::Main => main,
-            Length::Extras => extra,
-            Length::Complete => complete,
-        };
+        let lengths = moth_core::world::goal_lengths(&row.members);
+        let length_hours = moth_core::goal::saved_length_hours(lengths, goal.length);
+        let goal = GameGoal { length: moth_core::goal::effective_length(lengths, goal.length), ..goal };
         let plays = sessions
             .iter()
             .filter(|s| members.contains(&s.appid))

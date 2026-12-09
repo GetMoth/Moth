@@ -232,6 +232,24 @@ pub fn progress(i: &GoalInput) -> GoalProgress {
     }
 }
 
+pub fn effective_length([main, extras, full]: [Option<f64>; 3], length: Length) -> Length {
+    match length {
+        Length::Complete if full.is_some() => Length::Complete,
+        Length::Complete | Length::Extras if extras.is_some() => Length::Extras,
+        Length::Complete | Length::Extras if main.is_some() => Length::Main,
+        other => other,
+    }
+}
+
+pub fn saved_length_hours(lengths: [Option<f64>; 3], length: Length) -> Option<f64> {
+    let [main, extras, full] = lengths;
+    match effective_length(lengths, length) {
+        Length::Main => main,
+        Length::Extras => extras,
+        Length::Complete => full,
+    }
+}
+
 #[cfg(test)]
 mod stored_tests {
     use super::*;
@@ -367,5 +385,22 @@ mod tests {
         let mut old = input(&s);
         old.start_day = d("2025-01-01");
         assert_eq!(progress(&old).weeks.len(), MAX_BARS);
+    }
+}
+
+#[cfg(test)]
+mod saved_length_tests {
+    use super::*;
+
+    #[test]
+    fn a_saved_goal_without_its_length_races_the_next_shorter_one() {
+        let only_main = [Some(40.0), None, None];
+        assert_eq!(saved_length_hours(only_main, Length::Complete), Some(40.0));
+        assert_eq!(saved_length_hours(only_main, Length::Extras), Some(40.0));
+        assert_eq!(saved_length_hours([Some(10.0), Some(15.0), None], Length::Complete), Some(15.0));
+        assert_eq!(saved_length_hours([None, None, None], Length::Complete), None);
+        assert_eq!(effective_length(only_main, Length::Extras), Length::Main);
+        assert_eq!(effective_length([Some(10.0), Some(15.0), None], Length::Complete), Length::Extras);
+        assert_eq!(effective_length([None, None, None], Length::Complete), Length::Complete);
     }
 }

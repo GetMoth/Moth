@@ -56,7 +56,7 @@ where
     let Some(card) = cards.iter().find(|c| c.appid == appid) else { return Ok(None) };
 
     let members = crate::tonight::members_of(&crate::library::build_groups(&cards, &repo::load_identities(conn)?), appid);
-    let copies: Vec<&moth_core::game_rows::GameCard> = cards.iter().filter(|c| members.contains(&c.appid)).collect();
+    let copies: Vec<&moth_core::game_rows::GameCard> = members.iter().filter_map(|m| cards.iter().find(|c| &c.appid == m)).collect();
     let (played_hours, estimate) = moth_core::world::merged_progress(&copies);
 
     let today = now.with_timezone(&tz).date_naive();

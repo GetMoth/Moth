@@ -341,8 +341,9 @@ mod tests {
     fn each_card_says_where_its_lengths_came_from_and_a_typed_time_wins_alone() {
         let mut prefs = Prefs::default();
         prefs.manual_times.insert("3".into(), 7.0);
+        prefs.manual_times.insert("5".into(), 40.0);
         let today = NaiveDate::from_ymd_opt(2026, 11, 14).unwrap();
-        let cards = build_cards(input(&[("1", Some(10.0), TimeSource::Hltb), ("2", Some(10.0), TimeSource::Igdb), ("3", Some(10.0), TimeSource::Igdb), ("4", None, TimeSource::Hltb)]), &prefs, today, chrono::Utc);
+        let cards = build_cards(input(&[("1", Some(10.0), TimeSource::Hltb), ("2", Some(10.0), TimeSource::Igdb), ("3", Some(10.0), TimeSource::Igdb), ("4", None, TimeSource::Hltb), ("5", Some(10.0), TimeSource::Hltb)]), &prefs, today, chrono::Utc);
         let hltb = card(&cards, "1");
         assert_eq!((hltb.time_source, hltb.hltb_extra, hltb.prediction.as_ref().unwrap().basis.as_str()), (TimeSource::Hltb, Some(15.0), "HowLongToBeat main story"));
         let igdb = card(&cards, "2");
@@ -351,6 +352,7 @@ mod tests {
         assert_eq!((typed.time_source, typed.hltb_main, typed.hltb_extra, typed.hltb_completionist), (TimeSource::Person, Some(7.0), None, None));
         assert_eq!(crate::world::goal_lengths(&[typed]), [Some(7.0), Some(15.0), Some(20.0)]);
         assert_eq!(crate::world::goal_lengths(&[card(&cards, "1")]), [Some(10.0), Some(15.0), Some(20.0)]);
+        assert_eq!(crate::world::goal_lengths(&[card(&cards, "5")]), [Some(40.0), None, None]);
         assert_eq!((typed.target_hours, typed.prediction.as_ref().unwrap().total), (Some(7.0), 7.0));
         assert!(card(&cards, "4").prediction.is_none());
     }

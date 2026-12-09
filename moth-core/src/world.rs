@@ -285,7 +285,9 @@ pub fn lengths_of(members: &[&GameCard]) -> [Option<f64>; 3] {
 pub fn goal_lengths(members: &[&GameCard]) -> [Option<f64>; 3] {
     let [main, extra, full] = lengths_of(members);
     let fetched = |band: usize| timed(members).goal_bands[band].or_else(|| members.iter().find_map(|c| c.goal_bands[band]));
-    [main, extra.or_else(|| fetched(0)), full.or_else(|| fetched(1))]
+    let longer = |band: usize, than: Option<f64>| fetched(band).filter(|h| than.is_none_or(|t| *h > t));
+    let extra = extra.or_else(|| longer(0, main));
+    [main, extra, full.or_else(|| longer(1, extra.or(main)))]
 }
 
 pub fn days_quiet(members: &[&GameCard], today: NaiveDate) -> Option<i64> {

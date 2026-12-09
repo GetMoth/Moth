@@ -6790,6 +6790,8 @@ different on purpose: it is measured against the length the goal names.
 A typed main-story time replaces every other length on screen, but a goal can still name main plus extras or completionist,
 so goal lengths alone (`world::goal_lengths`, used by the card's goal choices and progress and by Plan's goal list) keep the
 fetched figure for those two.
+A fetched length that is not longer than the one before it is left out. A goal saved on a length that is now
+missing runs against the next shorter one, and both screens name that one (`goal::effective_length`).
 
 The card shown for a game recording on another device is looked up under the Plan row's id but answers with the id that
 device sent (`TonightInput::elsewhere_raw_appid`), because the frontend matches the two to show progress. The after-play
