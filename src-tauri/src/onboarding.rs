@@ -88,7 +88,11 @@ pub fn first_run_due(conn: &Connection, uuid: &str, onboarding_done: bool) -> Re
         [],
         |r| Ok((r.get(0)?, r.get(1)?)),
     )?;
-    let open = first_run_state::is_open(first_run_state::load(conn, uuid)?.as_ref());
+    let row = first_run_state::load(conn, uuid)?;
+    let open = first_run_state::is_open(row.as_ref());
+    if open && row.is_some_and(|r| first_run_state::shown_here(conn, uuid, &r.started_at).unwrap_or(false)) {
+        return Ok(true);
+    }
     Ok(!onboarding_done && (first_run::is_due(onboarding_done, games as usize, sessions as usize) || open))
 }
 

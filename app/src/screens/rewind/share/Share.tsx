@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import type { ShareCopy } from "../../../bindings/ShareCopy";
 import type { ShareBody } from "../../../bindings/ShareBody";
 import { Button } from "../../../components/Button";
 import { Icon } from "../../../components/Icon";
+import { useFocusTrap } from "../../../components/useFocusTrap";
 import { useRewindActions } from "../actions";
 import { Heading } from "../parts";
 import { delay } from "../partsUtil";
@@ -84,7 +85,7 @@ function Actions({ spec, texts, phone, onCustomise }: { spec: ShareSpec; texts: 
 
 function Sheet({ onClose, children }: { onClose: () => void; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => ref.current?.focus(), []);
+  useFocusTrap(ref, onClose, 2);
   return (
     <div className="rw-sheet-wrap" data-rw-keep>
       <div className="rw-sheet-backdrop" data-rw-keep onClick={onClose} />
@@ -96,11 +97,6 @@ function Sheet({ onClose, children }: { onClose: () => void; children: ReactNode
         aria-label={shareLabels().customiseTitle}
         tabIndex={-1}
         data-rw-keep
-        onKeyDown={(e) => {
-          if (e.key !== "Escape") return;
-          e.stopPropagation();
-          onClose();
-        }}
       >
         <span className="rw-sheet-grip" aria-hidden="true" />
         {children}

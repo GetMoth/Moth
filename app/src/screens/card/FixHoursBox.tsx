@@ -55,7 +55,7 @@ function MissedSession({ appid, view, onSaved }: { appid: string; view: LogSessi
             <span>{t("minutes")}</span>
           </div>
           <div className="field m-field">
-            <label>{t("Played on")}</label>
+            <label aria-hidden="true">{t("Played on")}</label>
             <SegmentedControl className="dg-seg-wrap" label={t("Played on")} value={form.device} onChange={(v) => set({ device: v })} options={devices.map((d) => ({ value: d.value, label: d.value, icon: d.icon }))} />
           </div>
         </>
@@ -132,6 +132,7 @@ function TotalBox({ fix, onFix }: { fix: FixHours; onFix: (f: HoursFix) => void 
           onChange={(e) => setDraft(e.target.value)}
           onBlur={() => draft !== null && commit()}
           onKeyDown={(e) => {
+            if (e.nativeEvent.isComposing || e.keyCode === 229) return;
             if (e.key === "Enter") e.currentTarget.blur();
             else if (e.key === "Escape" && draft !== null) {
               e.stopPropagation();

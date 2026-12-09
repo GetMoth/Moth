@@ -40,7 +40,8 @@ import { usePlacementInbox } from "./usePlacementInbox";
 import { useRemotePlayInbox } from "./useRemotePlayInbox";
 import { useChoiceInbox } from "./useChoiceInbox";
 import { useUnmatchedInbox } from "./useUnmatchedInbox";
-import { nav, type Screen } from "./screens";
+import { nav, screenTitle, type Screen } from "./screens";
+import { useFirstRunGate } from "./firstRunGate";
 import { Dialogs } from "../dialogs/Dialogs";
 import { Deferred } from "./Deferred";
 import { lazyNamed, preloadWhenIdle } from "./lazyLoad";
@@ -100,7 +101,20 @@ export function Shell({ children, showSplash = true, layoutWidth }: ShellProps) 
   const measured = useRootWidth(root);
   const load = useLiveLoad();
   const pill = shell.screen !== "tonight" && load.kind === "ready" && !!load.status.live;
-  const layout: Layout = layoutFor(layoutWidth ?? measured, pill);
+  const width = layoutWidth ?? measured;
+  const layout: Layout = useMemo(() => layoutFor(width, pill), [width, pill]);
+  const setupOpen = useFirstRunGate().active;
+  const [announced, setAnnounced] = useState("");
+  const titled = useRef(shell.screen);
+  useEffect(() => {
+    const name = screenTitle(shell.screen);
+    document.title = `${name} · Moth`;
+    if (titled.current !== shell.screen) setAnnounced(name);
+    titled.current = shell.screen;
+  }, [shell.screen]);
+  useEffect(() => {
+    root.current?.querySelectorAll(":scope > .m-hdr, :scope > .tvbar, :scope > .m-bottom-tabs, :scope > .m-log-strip").forEach((el) => el.toggleAttribute("inert", setupOpen));
+  });
   const [splash, setSplash] = useState(() => showSplash && shouldShowSplash());
   const endSplash = useCallback(() => setSplash(false), []);
 
@@ -158,9 +172,10 @@ export function Shell({ children, showSplash = true, layoutWidth }: ShellProps) 
   return (
     <div ref={root} className="m-shell" data-tv={display.tv ? "1" : undefined} data-mobile={layout.mobile} data-phone={phone ? "1" : undefined} data-strip={stripShown ? "1" : undefined} data-sheet={sheetOpen ? "1" : undefined} data-under-rewind={underRewind ? "true" : undefined} style={{ "--main-max": layout.mainMax, "--main-pad": layout.mainPad, "--ts": textScale } as CSSProperties}>
       {splash && <Splash onDone={endSplash} />}
+      <div className="m-sr-only" aria-live="polite">{announced}</div>
       {display.tv ? <PartBoundary api={api} part="top bar" resetKey={shell.screen}><TvTopBar /></PartBoundary> : <PartBoundary api={api} part="header" resetKey={shell.screen}><Header layout={layout} onTogglePause={onTogglePause} onSupport={onSupport} onPublicPage={onPublicPage} /></PartBoundary>}
       <LayoutContext.Provider value={layout}>
-        <main className="m-main" inert={underRewind}>
+        <main className="m-main" inert={underRewind || setupOpen}>
           <PartBoundary api={api} part="banners" resetKey={shell.screen}>
             {display.tv && !online && shell.screen !== "tonight" && <OfflineBanner />}
             {!phone && <RepairBanner />}

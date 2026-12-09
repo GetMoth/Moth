@@ -1190,6 +1190,32 @@ of this section.
     `?cardScene=pentiment-no-length` (the card).
 - First run: once lengths stop arriving, picks without one say "No length yet" instead of "Estimating…".
 
+## Game lengths between devices (`src/lan_lengths.rs`, 2026-12-08)
+
+A device looks up lengths only for its own store games, so a phone with no store connected had none for the games it
+got from a PC. The `dates` exchange (`lan_dates.rs`) now carries them too: the asker says `lengths: true`, and the
+answering device sends the lengths of its own store games (an older asker never says it, so it gets no frame it cannot
+read; an older answerer sends none). The asker takes them only for games it knows: a missing length or a placeholder
+is always filled, and a length already held changes only for a game it owns no store copy of, and only to a better one
+(HowLongToBeat over IGDB, a sure match over one to review), so two devices with different numbers never flip it back
+and forth. Only HowLongToBeat and IGDB rows are taken. Lengths of games a device does not own are not sent on.
+A typed time is a synced preference and is not part of this.
+
+A game with several copies shows the lengths of the first copy that has a main time (`moth-core/src/world.rs`
+`timed`), with the length choice made on the game.
+
+## Review round 169 (2026-12-08)
+
+- Setup on a paired phone: `onboarding_done` syncs, so the PC's finished setup reaches a phone still on its own run.
+  A run this device has shown a screen of (`first_run_shown:<user>` in `install`) stays due until it is finished here,
+  which also lets Undo of Finish reopen it. Runs left open by 0.1.0 carry no mark and stay closed.
+- Steam from local files with several accounts on the PC lists only games the picked account has played: the
+  library cache is shared, so the rest cannot be attributed.
+- GOG Galaxy and Heroic reads reach the library with no Steam link or store sign-in, and are skipped once the store
+  is signed in. A read that lists under half the saved games of a store is laid over them.
+- Adding a Steam key clears Steam's last successful read, so no counts show until the keyed read answers.
+- The avatar is re-recorded at a sharper size only when this device chose it.
+
 ## HLTB (`src/hltb.rs`)
 
 Ported, after initially being flagged as a deliberate gap (see the git
@@ -2083,6 +2109,7 @@ also links the SteamID to the profile (`linked_accounts`), which nothing else wr
 - **Disconnecting a store** (`disconnect.rs`, replaces `commands::disconnect_store`): Steam, GOG and Epic. Steam deletes the `steam_api_key` secret, strips any legacy `steam_api_key`/`steam_id` from `config.json` (atomic temp file + rename, mode 600, every other key kept, a corrupt file is left alone) and deletes the profile's Steam `linked_accounts` row; GOG/Epic delete their token file. Owned games, snapshots and sessions are never touched. The command refuses while `Wiping` is set (`set_steam_credentials` too) and answers `StoreChange { view, toast }`, no Undo (a key cannot be put back). Consequence to know: the views read the Steam library through the linked SteamID, so the Steam-owned games drop out of Library and Tonight until the same SteamID is connected again (the rows stay in `owned_games`); the toast says so. Tests use temp trees and an in-memory database.
 - **Refresh-after-disconnect tests use an in-memory connection.** The stub token server runs `disconnect` inside its request handler, while the refresh client waits under a 30 s timeout. Opening the real `moth.sqlite3` there ran the schema init behind `db::INIT_LOCK`, which every parallel test shares, so a loaded full run could push the handler past the timeout; the client then saw "couldn't reach" (login not yet moved) instead of "disconnected". GOG/Epic disconnect never reads the connection, so `fetch::tests` pass `Connection::open_in_memory()`.
 - **Change key** is `StoreActionKind::ChangeKey` on the connected Steam row; the screen opens the same Steam dialog, which reuses `set_steam_credentials` and shows only the masked key.
+  Steam connected without a saved key (the PC's Steam files) is a supported mode: the same action reads "Add a key" and the row keeps its connected state.
 - **Saving a file on a PC (`replace_file`).** The export is written to a new randomly named `.<name>.<hex>.moth-tmp` beside the target (`create_new`, so a planted name is never followed), flushed, given the old file's permissions, then renamed over it; a symlinked target is resolved first so the link survives; temp files left by an earlier crash are removed first. Export, import file reads and the write run on `spawn_blocking`.
 - **`replace_file` limits.** It needs write access to the resolved target folder (the temp file and the rename live there). The temp is created 0600 on unix and takes the old file's mode only after the bytes are written, so an owner-only export is never briefly world-readable; a file with no old version to copy from gets 0644 on unix (exports are meant to be shared; 0600 is only for the write), and on Windows only the read-only flag is copied from the old file, not the whole attribute word; a temp file younger than 60 s is left alone, since it may belong to another save in progress; hard links, ownership, ACLs and extended attributes of the old file are not kept (the new file is a new inode).
 - **Safety backup flushing.** Each file is opened for writing (no truncate) before `sync_all`, because Windows refuses to flush a read-only handle; the folder flush after it is unix-only.
@@ -2590,6 +2617,8 @@ accounts planted, and after disconnecting.
 
 ## Steam library from the PC (`moth-core/src/installed/steam_local.rs`, `src/steam_local_read.rs`, `library_update.rs`, 2026-12-05)
 
+**Key route with nothing usable (2026-12-08).** When a saved key answers with an error (private game details, an unreadable or refused answer, no network), the failure is still recorded and shown, and Steam's files on this PC are applied in the same run (`library_update::local_over_saved`): hours only go up, new local games are added, no saved Steam row or family tag is removed. An answer Moth cannot read still marks Steam as changed, and later runs skip it as before.
+
 A person with Steam on this PC gets their library with hours and no key: Moth reads Steam's own files.
 Only four are opened: `config/loginusers.vdf` (accounts, most recent first by `Timestamp`; the login name
 is never taken), `userdata/<account>/config/localconfig.vdf` (`apps` block: `Playtime` minutes = the
@@ -2610,12 +2639,15 @@ Not measured, so not claimed: Flatpak and Deck paths, Windows paths on a real ma
 `localconfig` is while Steam is closed.
 
 **First-run step (`first_run_steam.rs`).** `first_run_steam_library` / `_rescan` return one `SteamLibraryRead`
-(state found, several accounts, no account, installed only, nothing; at most three accounts with name and
+(state found, several accounts, no account, installed only, nothing; every account on the PC with name and
 days since sign-in, never totals per account because the PC may be shared; game count, total minutes, installed
 count, nine cover ids and the key status). `_pick` keeps the chosen account in memory until first run ends,
 `_choose_folder` takes a Steam folder only if it holds Steam's files and remembers it in `data_dir/steam_folder`
 (sync reads it too, `remembered_folder`), `_accept` links the account with `steam_setup::connect_local` (no
-key, no marker, same cloud-game move as a key connect) and `_skip` forgets the pick. The account's login name
+key, no marker, same cloud-game move as a key connect) and `_skip` forgets the pick and, when this run's
+`_accept` linked an account where none was linked, disconnects it again (not when a key or sign-in was added since;
+the memory ends with the app, and "Skip setup" and pairing leave Steam as it is). The installed count covers every
+folder in `libraryfolders.vdf`. The account's login name
 is never read and no file is written in Steam's folders.
 
 ## First run: the Steam library step (desktop, `SteamLibrary.tsx`, `first_run/steam_library.rs`, 2026-12-06)
@@ -4380,6 +4412,8 @@ what the steps show, not which there are. Desktop and the Deck keep Hello, Profi
   the sheet opens its own session; the two commands run on separate threads, so a cancel that lands late would close
   the new session. On the phone the first step is Sync, so it offers no Back (`FirstRun.tsx` takes the first of the
   run's own steps, not Hello; a PhoneFlow test guards it).
+
+The paired block says "Your library is here" only when it has games to count. A finished pass that brought none keeps the title "Paired with {device}" over the zero figures (2026-12-08).
 
 ## First run: Rust glue and API seam (`src-tauri/src/onboarding.rs`, `first_run_state.rs`, Phase 13c step 2)
 
@@ -6660,7 +6694,7 @@ A game with HowLongToBeat times can count a longer length than the main story. T
 
 ## Wishlist prices (ITAD) (2026-11-27, `src/itad.rs`, `src/itad_key.rs`, `src/repo/prices.rs`, `moth-core/src/prices.rs`)
 
-Prices for wishlist games come from IsThereAnyDeal (ITAD), with the person's own API key (`itad_api_key`, kept in the keychain like the IGDB key and wiped by Delete all data). Without a key no request is made.
+Prices for wishlist games come from IsThereAnyDeal (ITAD), with the person's own API key (`itad_api_key`, kept in the keychain like the IGDB key and wiped by Delete all data). Without a key no request is made to ITAD; the key-free CheapShark pass below still runs.
 
 - **Terms.** ITAD's terms ask that the data is credited to ITAD, that Moth does not imply it is affiliated with or endorsed by ITAD, that the data is not changed, and that Moth does not compete with ITAD. So store links are stored and handed on exactly as ITAD sent them (the `url` of each deal, never rebuilt or shortened), amounts are ITAD's own integers (`amountInt`, or `amount * 100` rounded when it is missing), and a price is never converted between currencies. Wherever a screen shows these prices it must name ITAD and link to isthereanydeal.com.
 - **Pure side (`moth-core/src/prices.rs`).** Plain data in, plain data out; dates and the currency are arguments. `parse_prices` reads `POST /games/prices/v3` (deals per shop, `historyLow.all`), `parse_history` reads `GET /games/history/v2` (times become UTC; a `null` deal is a withdrawn price), `parse_lookup`, `parse_title` and `parse_shop_id` read the lookup, `games/info/v2` and shop-map answers. All of them are tolerant: bad JSON or a wrongly typed field gives nothing, never a panic. `cheapest`, `sort_cheapest_first` and `is_lowest_ever` never mix currencies. `build_series` turns history rows into one step series per shop, the cheapest-per-day line (a shop's price holds until its next change; a withdrawn price drops out) and the point of the lowest ever, all in one currency.
@@ -6673,13 +6707,13 @@ Prices for wishlist games come from IsThereAnyDeal (ITAD), with the person's own
 - **Prices, daily.** Games whose `checked_at` is older than 24 hours go in batches of 100 to `POST /games/prices/v3?country=XX`. A game that ITAD answers with no deals still gets a checked row (`checked_at` advances, the old prices go), so it is not asked every run. An empty, unreadable or failed answer for the whole batch changes nothing at all.
 - **History, on demand.** `refresh_history` fetches `GET /games/history/v2?id=..&country=..&since=..` for the ONE picked game, through the Gate, at most once a day (`itad_matches.history_checked_at`). ITAD's default window is three months, so the caller passes `since` for the whole history. A valid empty array only advances the checked stamp and keeps the rows; an answer that is not an array is an error and changes nothing.
 - **Deals panel (2026-11-28, `src/itad_commands.rs`, `moth-core/src/deals_view.rs`).** Prices left the Wishlist panel: Wishlist shows every wishlisted game with its stores and three orders (release date, A to Z, date added), no prices. `get_deals` / `refresh_deals` build the Deals panel from released, unowned wishlist games plus released DLC of owned games, biggest cut first. Released DLC rides in the `Wish` list handed to `refresh_prices`, which prunes everything not in it. History is fetched in `refresh_histories` straight after each price refresh (still once a day per game), so the chart needs no per-game command; `get_wish_prices`, `refresh_wish_prices` and `get_wish_history` are gone.
-- **Deals status line (`moth-core/src/deals_note.rs`).** What the last price refresh did is kept as a record, not as text: `itad_last_check.json` holds `at` (RFC 3339 with the device's offset) and an `outcome` (`no_key`, `key_locked`, `could_not_start`, `could_not_open_library`, `wishlist_unreadable`, `failed`, `done { looked_at, matched, unmatched, priced, failed, stopped, refused, paused }`). The failures carry no text: each is one fixed sentence in the reader's language ("Price refresh failed. Moth tries again later.", the keychain one is the `secret_store_locked` catalogue sentence) and the raw reason goes to the log only; a record from before that still has a `detail` reads and ignores it. `build_deals_view` words it with `deals_note::line(lang, …)` ("5 Dec 21:04 · 12 wishlist games, 10 found, 2 not found, 9 prices refreshed, 1 failed", the day in the reader's language); a count of 0 is left out except the wishlist games, so the line follows a language change. The plain-text `itad_last_check.txt` older versions wrote is ignored and deleted when the first record replaces it; a damaged record shows nothing. The `done` wording replaced the raw `itad: … matched` log line the panel used to show (still logged); its copy pass (review C1) gave it "wishlist games", "found" / "not found", "prices refreshed" and "IsThereAnyDeal didn't accept the key".
+- **Deals status line (`moth-core/src/deals_note.rs`).** What the last price refresh did is kept as a record, not as text: `itad_last_check.json` (written only when a key is saved or the keychain cannot say; removed with the key; a `no_key` record from an older version is not shown) holds `at` (RFC 3339 with the device's offset) and an `outcome` (`no_key`, `key_locked`, `could_not_start`, `could_not_open_library`, `wishlist_unreadable`, `failed`, `done { looked_at, matched, unmatched, priced, failed, stopped, refused, paused }`). The failures carry no text: each is one fixed sentence in the reader's language ("Price refresh failed. Moth tries again later.", the keychain one is the `secret_store_locked` catalogue sentence) and the raw reason goes to the log only; a record from before that still has a `detail` reads and ignores it. `build_deals_view` words it with `deals_note::line(lang, …)` ("5 Dec 21:04 · 12 wishlist games, 10 found, 2 not found, 9 prices refreshed, 1 failed", the day in the reader's language); a count of 0 is left out except the wishlist games, so the line follows a language change. The plain-text `itad_last_check.txt` older versions wrote is ignored and deleted when the first record replaces it; a damaged record shows nothing. The `done` wording replaced the raw `itad: … matched` log line the panel used to show (still logged); its copy pass (review C1) gave it "wishlist games", "found" / "not found", "prices refreshed" and "IsThereAnyDeal didn't accept the key".
 - **Schema 24** (new tables, re-run at open by `schema_v20::NEW_TABLES`): `wishlist_prices (appid, shop, amount_cents, currency, regular_cents, cut, url, matched_title, checked_at)`, `wishlist_price_lows (appid, amount_cents, currency, checked_at)` (ITAD's all-time low, no date because prices/v3 gives none), `wishlist_price_history (appid, shop, ts, amount_cents, currency, cut)` (null amount and currency = withdrawn) and `itad_matches (appid, itad_id, matched_title, source, matched_at, checked_at, history_checked_at)`. All four are cache: `Rule::Drop` in the sync merge registry, so each device fetches its own, and they are not in any per-table wipe list because Delete all data removes the database file. A changed ITAD id forgets that game's `checked_at` and history.
 - **Tests.** The connector runs against `stub_http`, never the network: matching and the title cache, URLs kept exactly, the key only in the header, a 429 with `Retry-After`, a refused key, a cancelled Gate, an empty or failed answer changing nothing, and the history cache. The migration is covered by `schema_upgrade_tests` with 30 rows in each table.
 
 - **View side (`moth-core/src/prices_view.rs`).** Pure: the stored rows in, the Wishlist panel's strings and numbers out (`WishPricesView`, one `WishGameView` per wishlist game, and `WishHistoryView` for the picked game's year chart and sale story). It owns the verdict words ("Lowest ever" .. "Full price"), the deal strength that drives the theme gradient, the discount, the meter position, "N above its lowest ever", "Checked 3 h ago" and the sale story. All words go through `tr`/`tr_with` (keys in `rust_keys.json`). Money is the store's own currency, written in `money()` the currency's way: a sign for EUR USD GBP CAD AUD NZD MXN BRL INR JPY KRW CHF PLN CZK SEK NOK DKK HUF RON TRY (after the number in languages with a decimal comma and for PLN, CZK, kr, HUF and lei; JPY, KRW and HUF without a minor unit), any other currency its code after the amount, and a price is never converted. `at_lowest` uses ITAD's recorded all-time low (same currency), never the lowest of the fetched window.
-- **Commands (`itad_commands.rs`).** `get_wish_prices` (stored data only, never the network), `refresh_wish_prices`, `get_wish_history(appid)` (fetches the picked game's history first when a day old, then reads it), `get_prices_setup`, `set_itad_key` (tests the key with `check_key`, saves it, then starts the first check in the background), `clear_itad_key` (forgets the key and every stored price) and `set_prices_country`. Network work runs on its own connection in `spawn_blocking`, behind the Gate and a one-at-a-time guard. The daily check also runs in the sync after the wishlist import (`sync.rs`, `itad_prices`), only when a key is saved: without one nothing is sent. The log line is counts only.
-- **Panel states.** `off` (no key), `error` (ITAD refused the key) and `checking` (a check is running and nothing was ever checked) are kept in memory only (two atomics in `itad_commands.rs`): `error` stays until the next successful check or a new key and a restart finds it out again on the next refresh; `checking` is true only while a run is going and `ready`. `ready` is the only state that also gives the Wishlist dialog its "At its lowest price" filter (`coming_up_view` takes the at-lowest appids, `itad_commands::at_lowest`).
+- **Commands (`itad_commands.rs`).** `get_wish_prices` (stored data only, never the network), `refresh_wish_prices`, `get_wish_history(appid)` (fetches the picked game's history first when a day old, then reads it), `get_prices_setup`, `set_itad_key` (tests the key with `check_key`, saves it, then starts the first check in the background), `clear_itad_key` (forgets the key and every stored price) and `set_prices_country`. Network work runs on its own connection in `spawn_blocking`, behind the Gate and a one-at-a-time guard. The daily check also runs in the sync after the wishlist import (`sync.rs`, `itad_prices`); ITAD is asked only when a key is saved, CheapShark either way. The log line is counts only.
+- **Panel states.** `off` (no key), `error` (ITAD refused the key; Deals and the game card still list the prices there are, with the key error beside them) and `checking` (a check is running and nothing was ever checked) are kept in memory only (two atomics in `itad_commands.rs`): `error` stays until the next successful check or a new key and a restart finds it out again on the next refresh; `checking` is true only while a run is going and `ready`. `ready` is the only state that also gives the Wishlist dialog its "At its lowest price" filter (`coming_up_view` takes the at-lowest appids, `itad_commands::at_lowest`).
 - **Country.** A device-local setting `prices_country` (`auto` or one of 42 codes in `moth_core::prices_view::COUNTRIES`, a test keeps the settings list equal to it). `auto` follows the system locale (`LC_ALL`/`LC_MESSAGES`/`LANG`, or the webview's locale the page reports), else US. It lives in the database, so Delete all data wipes it. The picker shows codes named by the page in its own language; ITAD decides the currency, so no currency is promised in the picker.
 - **Frontend.** `wishPrices.ts` (`useWishPrices`, `useWishHistory`), `WishPanel.tsx`, `Radar.tsx`, `PriceChart.tsx` and Settings `PricesKey.tsx` read and write only through `MothApi`. The fixture adapter (`fixtureWishPrices.ts`) keeps `?prices=off|checking|error` and `?wishlist=empty`.
 - **Radar and the Wishlist dialog.** Every wishlist game is listed: unreleased ones by date, released ones as "Out now" with their prices (no lookback cut for wishlist games; announced DLC keeps its 30-day lookback). `radar_entries` puts recent and upcoming entries first by date and long-released games after them, newest first; the panel shows `RADAR_LIMIT` (5), the rest go to "More on your wishlist". The dialog (`coming_up_view`) is chronological.
@@ -6690,13 +6724,14 @@ The IsThereAnyDeal, SteamGridDB and IGDB keys are typed once. After each peer pa
 
 ## Key-free prices (CheapShark) (2026-12-07, `src/cheapshark.rs`, `moth-core/src/cheapshark.rs`)
 
-Deals and Wishlist prices work with no key; ITAD stays the optional upgrade. Both write the same `wishlist_prices` rows. A CheapShark row is recognised by its link (`https://www.cheapshark.com/redirect?dealID=`), which CheapShark's terms require for every deal link, so no schema change was needed: ITAD's save replaces a game's rows wholesale, CheapShark's save only touches rows it wrote and never overwrites an ITAD row for the same shop, and it stores its cheapest-ever price as the history low only when ITAD has no match for the game.
+Deals and Wishlist prices work with no key; ITAD stays the optional upgrade. Both write the same `wishlist_prices` rows. A CheapShark row is recognised by its link (`https://www.cheapshark.com/redirect?dealID=`), which CheapShark's terms require for every deal link, so no schema change was needed: ITAD's save replaces the game's non-CheapShark rows (and takes over a shop both list), CheapShark's save only touches rows it wrote and never overwrites an ITAD row for the same shop, and it stores its cheapest-ever price as the history low only when ITAD has no match for the game.
 
-- **Terms kept:** descriptive User-Agent with the project mail, only wishlist games and released DLC, only on a user action (Refresh, opening Deals), never a catalogue pass, no alerts endpoints. A `429` stores `blocked_until` from `Retry-After` (15 minutes when absent, at most 6 hours) and no call is sent before it.
-- **Calls:** `/stores` once per run, `/games?steamAppID=` or `?title=&exact=1` once per game (the id is kept for good in `cheapshark_state.json`; a miss is remembered 7 days), then `/games?ids=` in batches of 25. A game whose stored prices are under 6 hours old is skipped.
-- **Currency:** CheapShark answers in dollars only. Rows are converted to the picked country's currency at save time with the daily table from `open.er-api.com` (ExchangeRate-API open access, no key; credit line required in the panel and in Settings). A currency with no rate stays in USD. `DealItem.approx` is true for a converted CheapShark row, so the panel can say "about". Rows are not re-converted when the country changes; the next refresh does it, as with ITAD.
+- **Terms kept:** descriptive User-Agent with the project mail, only wishlist games and released DLC, never a catalogue pass, no alerts endpoints. A `429` stores `blocked_until` from `Retry-After` (15 minutes when absent, at most 6 hours) and no call is sent before it.
+- **When it runs:** in every price refresh, with or without an ITAD key: each store sync, Deals Refresh and after saving a key. Game ids (Steam appid) or titles go to cheapshark.com; the Prices page in Settings says so. There is no switch.
+- **Calls:** `/stores` once per run, `/games?steamAppID=` or `?title=&exact=1` once per game (the id is kept for good in `cheapshark_state.json`; a miss is remembered 7 days), then `/games?ids=` in batches of 25. A game whose stored prices are under 6 hours old is skipped. One run looks up at most 40 games it has no id for; the rest wait for the next run. A lookup or batch that answers an error status or cannot be read is skipped (not remembered as a miss); only a rate limit, a pause, a stop or no connection ends the run. A run ends with the same pruning as ITAD's, so people without a key do not keep rows for games they removed.
+- **Currency:** CheapShark answers in dollars only. Rows are converted to the picked country's currency at save time with the daily table from `open.er-api.com` (ExchangeRate-API open access, no key; credit line required in the panel and in Settings). A currency with no rate, or whose table is more than 7 days old, stays in USD. The USD mark shows only when the picked country's currency is not USD. `DealItem.approx` is true for a converted CheapShark row, so the panel can say "about". Rows are not re-converted when the country changes; the next refresh does it, as with ITAD.
 - **Not built:** Steam's own price per country (`appdetails`) for exact Steam rows. A converted Steam row is therefore "about" too.
-- **State file:** `cheapshark_state.json` (ids, misses, rates, block time) is wiped by Delete all with the other price files.
+- **State file:** `cheapshark_state.json` (ids, misses, rates, block time) is wiped by Delete all with the other price files, and is not written once a wipe has started.
 
 - **Games found counts this PC (2026-12-08).** A store with no sign-in and no import running counts the games its local read found (`SourceIn.found_here`) toward "games found" and "Continue with N games" on the stores screen. A sign-in or running import takes over, so nothing is counted twice. A disconnected store also counts, because disconnecting keeps its games.
 
@@ -6712,3 +6747,14 @@ GOG Galaxy's `galaxy-2.0.db` (Windows: `%PROGRAMDATA%\GOG.com\Galaxy\storage\`) 
 - **Source choice:** per store, the source that found more games wins (`galaxy_library::merged`), Galaxy on a tie because it carries hours.
 - **Epic ids:** the release key holds Epic's artifact id (the launcher's app name). The Epic sign-in keys games by catalog item id, so a later sign-in may replace these rows under new ids; this is the same limit as the Heroic fallback and is not merged by title.
 - **Not read:** Linux or Wine installs of Galaxy; the Epic launcher's own files beyond its installed-games manifests.
+
+## Late and time-left numbers (audit S5, S6)
+
+A game card can carry two verdicts that measure different things. The queue's "late" comes from the
+planned weekly hours per game; a goal's verdict comes from play actually recorded (recent play for a new
+goal, the run's own pace later). The queue's late callout therefore ends with the planned hours it
+assumes, so the two are not read as one figure.
+
+"Time left" is the length minus hours played on every screen, with hours merged across store copies
+(`world::merged_progress`, which Plan applies too) and the open session counted. A goal's "to go" is
+different on purpose: it is measured against the length the goal names.

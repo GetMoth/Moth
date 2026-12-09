@@ -1,7 +1,7 @@
 import type { ArtPalette } from "../brand/art";
 import type { MarkPalette } from "../fx/markSprites";
 
-export type EffectId = "moths";
+export type EffectId = "moths" | (string & {});
 
 /** What sits behind Rewind: drifting aurora orbs, or a field of twinkling stars ("r,g,b"; the first is the rare bright one). */
 export type Backdrop = { kind: "aurora" } | { kind: "stars"; colors: readonly string[] } | { kind: "none" };

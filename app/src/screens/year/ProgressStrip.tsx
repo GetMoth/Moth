@@ -1,5 +1,5 @@
 import { PanelCut } from "../../components/PanelParts";
-import type { CSSProperties } from "react";
+import { useState, type CSSProperties, type KeyboardEvent } from "react";
 import type { CoverRef } from "../../bindings/CoverRef";
 import type { ProgressGroup } from "../../bindings/ProgressGroup";
 import type { ProgressStrip as Strip } from "../../bindings/ProgressStrip";
@@ -75,10 +75,19 @@ function Solo({ unit, zoom }: { unit: ProgressUnit; zoom: ProgressZoom | null })
   );
 }
 
-function Column({ unit, mode, dots }: { unit: ProgressUnit; mode: Mode; dots: boolean }) {
+function walk(e: KeyboardEvent<HTMLElement>) {
+  if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+  e.preventDefault();
+  e.stopPropagation();
+  const columns = [...(e.currentTarget.closest(".yp-chart")?.querySelectorAll<HTMLElement>(".yp-col") ?? [])];
+  const forward = (e.key === "ArrowRight") !== (getComputedStyle(e.currentTarget).direction === "rtl");
+  columns[columns.indexOf(e.currentTarget) + (forward ? 1 : -1)]?.focus();
+}
+
+function Column({ unit, mode, dots, stop, onPeek }: { unit: ProgressUnit; mode: Mode; dots: boolean; stop: boolean; onPeek: (aria: string) => void }) {
   const value = unit.now || mode === "label";
   return (
-    <span className="yp-col" role="img" aria-label={unit.aria} data-now={unit.now} data-best={unit.best} title={unit.aria} style={{ "--h": pct(unit.fraction, 2) } as CSSProperties}>
+    <span className="yp-col" role="img" tabIndex={stop ? 0 : -1} onFocus={() => onPeek(unit.aria)} onClick={() => onPeek(unit.aria)} onKeyDown={walk} aria-label={unit.aria} data-now={unit.now} data-best={unit.best} title={unit.aria} style={{ "--h": pct(unit.fraction, 2) } as CSSProperties}>
       {dots ? (
         <span className="yp-dotw">
           {value && <em className="yp-val">{unit.hours_label}</em>}
@@ -100,12 +109,19 @@ function Column({ unit, mode, dots }: { unit: ProgressUnit; mode: Mode; dots: bo
   );
 }
 
-function Group({ group, mode, dots, onPick }: { group: ProgressGroup; mode: Mode; dots: boolean; onPick: ProgressStripProps["onPick"] }) {
+function Group({ group, mode, dots, onPick, stop, onPeek }: { group: ProgressGroup; mode: Mode; dots: boolean; onPick: ProgressStripProps["onPick"]; stop: ProgressUnit | undefined; onPeek: (aria: string) => void }) {
   const body = (
     <>
-      <span className="yp-cols">
+      <span className="yp-cols" onClick={group.pickable ? () => onPick(group.month, group.year) : undefined}>
         {group.units.map((u) => (
-          <Column key={u.label} unit={u} mode={mode} dots={dots} />
+          <Column
+            key={u.label}
+            unit={u}
+            mode={mode}
+            dots={dots}
+            stop={u === stop}
+            onPeek={onPeek}
+          />
         ))}
       </span>
       <span className="yp-group-label">{group.label}</span>
@@ -160,6 +176,9 @@ export function ProgressStrip({ strip, onPick }: ProgressStripProps) {
   const units = strip.groups.flatMap((g) => g.units);
   const mode = modeOf(units.length);
   const dots = strip.kind === "days";
+  const stop = units.find((u) => u.now) ?? units[0];
+  const [peek, setPeek] = useState<string | null>(null);
+  const peeked = units.some((u) => u.aria === peek) ? peek : null;
   return (
     <div className="yr-months-row yp-row">
       <div className="yp" data-mode={mode} data-count={units.length <= 5 ? "few" : "many"} data-chart={dots ? "dots" : "bars"}>
@@ -170,9 +189,14 @@ export function ProgressStrip({ strip, onPick }: ProgressStripProps) {
             <>
               <div className="yp-chart" role="list" aria-label={chartLabel(strip.kind)}>
                 {strip.groups.map((g) => (
-                  <Group key={g.label} group={g} mode={mode} dots={dots} onPick={onPick} />
+                  <Group key={g.label} group={g} mode={mode} dots={dots} onPick={onPick} stop={stop} onPeek={setPeek} />
                 ))}
               </div>
+              {peeked && (
+                <span className="yp-list-title" role="status">
+                  {peeked}
+                </span>
+              )}
               {(mode === "mid" || mode === "dense") && (strip.same_top ? <SameTop same={strip.same_top} /> : <TopList strip={strip} />)}
             </>
           )}

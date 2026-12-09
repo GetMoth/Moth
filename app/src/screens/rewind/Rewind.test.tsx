@@ -301,6 +301,15 @@ describe("reduced motion", () => {
   });
 });
 
+describe("reduced motion autoplay", () => {
+  it("starts paused", async () => {
+    document.documentElement.dataset.motion = "reduce";
+    setup(five);
+    await open();
+    expect(await screen.findByRole("button", { name: "Play recap" })).toBeInTheDocument();
+  });
+});
+
 describe("share builder", () => {
   async function toShare() {
     await open();
@@ -376,5 +385,26 @@ describe("scrolling body", () => {
     expect(body).toHaveAttribute("tabindex", "0");
     expect(body).toHaveAttribute("role", "region");
     expect(body?.getAttribute("aria-label")).toMatch(/, scrolls$/);
+  });
+});
+
+describe("a failed load", () => {
+  it("loads again from Try again", async () => {
+    const base = fixtureApi();
+    const getRewindView = vi.fn(base.getRewindView).mockImplementationOnce(() => Promise.reject(new Error("Disk busy.")));
+    render(
+      <ApiContext.Provider value={{ ...base, getRewindView }}>
+        <ToastProvider>
+          <ShellProvider initialScreen="year">
+            <Opener />
+            <Rewind onSupport={vi.fn()} />
+          </ShellProvider>
+        </ToastProvider>
+      </ApiContext.Provider>,
+    );
+    await userEvent.click(screen.getByText("open"));
+    await userEvent.click(await screen.findByRole("button", { name: "Try again" }));
+    await waitFor(() => expect(screen.queryByRole("alert")).toBeNull());
+    expect(getRewindView).toHaveBeenCalledTimes(2);
   });
 });

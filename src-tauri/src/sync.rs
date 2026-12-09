@@ -176,7 +176,8 @@ impl Run<'_> {
 
     /// What GOG Galaxy's database and Heroic's caches hold (the one with more games per store), read only when GOG or Epic is in scope and has no sign-in.
     fn heroic(&self) -> crate::heroic_library::HeroicLibrary {
-        let wanted = self.env.read_this_pc && [Store::Gog, Store::Epic].into_iter().any(|s| in_scope(self.scope, s));
+        let signed_in = |file: &str| crate::secrets::present(&self.env.data_dir.join(file)).unwrap_or(false);
+        let wanted = self.env.read_this_pc && [(Store::Gog, "gog_auth.json"), (Store::Epic, "epic_auth.json")].into_iter().any(|(s, file)| in_scope(self.scope, s) && !signed_in(file));
         let prefs = crate::launcher_places::load(&self.conn).unwrap_or_default();
         if !wanted {
             return Default::default();
@@ -249,7 +250,14 @@ impl Run<'_> {
                 key_store |= crate::secrets::present(&crate::key_connector::auth_path(self.env.data_dir, store)).map_err(|e| e.to_string())?;
             }
         }
-        library_account(None, self.scope, cloud, key_store)
+        let found_here = || {
+            let read = self.heroic();
+            !(read.gog.is_empty() && read.epic.is_empty())
+        };
+        match library_account(None, self.scope, cloud, key_store) {
+            Ok(None) | Err(_) if self.scope.is_none() && found_here() => Ok(Some(repo::CLOUD_BUCKET.to_string())),
+            account => account,
+        }
     }
 
     fn check_link(&self) -> Result<(), String> {

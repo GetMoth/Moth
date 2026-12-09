@@ -156,7 +156,7 @@
           "link_label": "Schlüssel von Steam holen",
           "link_url": "https://steamcommunity.com/dev/apikey",
           "profile_name": null,
-          "saved": false
+          "saved": true
         },
         "steam_connect": {
           "waiting": "Warte auf das Steam-Fenster",

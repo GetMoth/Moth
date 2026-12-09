@@ -34,8 +34,8 @@ export function Input({ label, hint, id, className, onClick, ...rest }: InputPro
             id={fid}
             ref={field}
             className={cx("input", className)}
-            aria-describedby={hid}
             {...rest}
+            aria-describedby={cx(hid, rest["aria-describedby"]) || undefined}
             {...kb.props}
             onClick={(e) => {
               onClick?.(e);
@@ -97,7 +97,7 @@ export function Select({ label, hint, id, options, className, ...rest }: SelectP
   const fid = id ?? auto;
   return (
     <Field label={label} hint={hint} id={fid}>
-      {(hid) => <ChoiceSelect id={fid} className={cx("input", className)} aria-describedby={hid} title={label} options={options} {...rest} />}
+      {(hid) => <ChoiceSelect id={fid} className={cx("input", className)} title={label} options={options} {...rest} aria-describedby={cx(hid, rest["aria-describedby"]) || undefined} />}
     </Field>
   );
 }

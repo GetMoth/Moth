@@ -47,6 +47,11 @@ const flow = (onClose = () => {}, start: "choose" | "show" = "choose") => <PairF
 const dialog = () => screen.findByRole("dialog");
 
 describe("the pairing flow, desktop", () => {
+  it("says so when the status keeps failing instead of looking stuck", async () => {
+    stage(null, flow(), { pairingStatus: () => Promise.reject(new Error("gone")) });
+    expect(await screen.findByRole("alert", {}, { timeout: 4500 })).toHaveTextContent("Can't reach the other device.");
+  }, 8000);
+
   it("Choose offers both ways; showing a code gives the code, the QR and the countdown", async () => {
     const user = userEvent.setup();
     stage(null, flow());

@@ -156,7 +156,7 @@
           "link_label": "Steam からキーを取得",
           "link_url": "https://steamcommunity.com/dev/apikey",
           "profile_name": null,
-          "saved": false
+          "saved": true
         },
         "steam_connect": {
           "waiting": "Steam のウィンドウを待っています",

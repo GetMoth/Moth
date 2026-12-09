@@ -120,6 +120,7 @@ fn plan_section_reports_slot_pin_and_lateness() {
     assert_eq!(p.slots.iter().map(|s| (s.label.as_str(), s.on)).collect::<Vec<_>>(), [("Auto", false), ("1", false), ("2", true)]);
     let late = p.late.unwrap();
     assert!(late.can_move_to_front && late.text.contains("days after 6 Oct. Move it earlier in the queue or play it more."), "{}", late.text);
+    assert!(late.text.contains("a week"), "the planned hours behind the date are named, apart from the goal's own pace: {}", late.text);
     assert_eq!(p.finish_by.as_deref(), Some("2026-10-06"));
 }
 

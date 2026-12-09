@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type InputHTMLAttributes, type Ref } from "react";
+import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type InputHTMLAttributes, type Ref } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "../components/Icon";
 import { usePadAction } from "../pad/usePadAction";
@@ -7,9 +7,9 @@ import { useFocusTrap } from "../components/useFocusTrap";
 import { useShell, type Command } from "./context";
 import { filterCommands, PALETTE_MAX } from "./filterCommands";
 import { useGameCommands } from "./useGameSearch";
-import { t } from "../i18n/t";
+import { t, tp } from "../i18n/t";
 
-export function PaletteList({ items, index, onPick, onHover }: { items: ReadonlyArray<Command>; index: number; onPick: (c: Command) => void; onHover: (i: number) => void }) {
+export function PaletteList({ items, index, onPick, onHover, id }: { items: ReadonlyArray<Command>; index: number; onPick: (c: Command) => void; onHover: (i: number) => void; id?: string }) {
   const list = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const box = list.current;
@@ -19,9 +19,9 @@ export function PaletteList({ items, index, onPick, onHover }: { items: Readonly
     else if (el.offsetTop + el.offsetHeight > box.scrollTop + box.clientHeight) box.scrollTop = el.offsetTop + el.offsetHeight - box.clientHeight;
   }, [index]);
   return (
-    <div ref={list} className="m-pal-list" role="listbox" aria-label={t("Results")}>
+    <div ref={list} id={id} className="m-pal-list" role="listbox" aria-label={t("Results")}>
       {items.map((c, i) => (
-        <button key={c.id} type="button" role="option" aria-selected={i === index} className="m-pal-item" data-active={i === index} tabIndex={-1} onClick={() => onPick(c)} onMouseEnter={() => onHover(i)}>
+        <button key={c.id} id={id && `${id}-${i}`} type="button" role="option" aria-selected={i === index} className="m-pal-item" data-active={i === index} tabIndex={-1} onClick={() => onPick(c)} onMouseEnter={() => onHover(i)}>
           <span className="m-pal-lead">{c.leading ?? (c.icon && <Icon name={c.icon} size={17} />)}</span>
           <span className="m-pal-text">
             <span className="m-pal-label">{c.label}</span>
@@ -50,14 +50,16 @@ export type PaletteViewProps = {
 };
 
 export function PaletteView({ query, onQuery, items, index, onHover, onPick, inline = false, ref, field, fieldProps }: PaletteViewProps) {
+  const listId = useId();
   return (
     <div ref={ref} role={inline ? "group" : "dialog"} aria-modal={inline ? undefined : true} aria-label={t("Search and commands")} data-spatial={inline ? undefined : "off"} tabIndex={-1} className="m-pal">
       <div className="m-pal-search">
         <Icon name="magnifying-glass" size={18} />
-        <input ref={field} aria-label={t("Search games and actions")} placeholder={t("Search games, or type a command")} value={query} onChange={(e) => onQuery(e.target.value)} {...fieldProps} />
+        <input ref={field} role="combobox" aria-expanded aria-controls={listId} aria-autocomplete="list" aria-activedescendant={items.length ? `${listId}-${index}` : undefined} aria-label={t("Search games and actions")} placeholder={t("Search games, or type a command")} value={query} onChange={(e) => onQuery(e.target.value)} {...fieldProps} />
         <kbd>Esc</kbd>
       </div>
-      <PaletteList items={items} index={index} onHover={onHover} onPick={onPick} />
+      <div className="m-sr-only" aria-live="polite">{tp(items.length, "{} result", "{} results")}</div>
+      <PaletteList id={listId} items={items} index={index} onHover={onHover} onPick={onPick} />
     </div>
   );
 }
@@ -71,7 +73,7 @@ export function CommandPalette() {
   const { hide, setController } = shell.palette;
   useFocusTrap(ref, hide);
   const field = useRef<HTMLInputElement>(null);
-  const kb = useTvKeyboard(field, "Search");
+  const kb = useTvKeyboard(field, t("Search"));
   usePadAction("pad-y", () => (kb.open(), true), { overLayers: true });
 
   const games = useGameCommands(query, shell.openGame);

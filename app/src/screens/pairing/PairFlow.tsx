@@ -20,6 +20,7 @@ import { t } from "../../i18n/t";
 type Local = "none" | "typed" | "camera" | "denied";
 
 const POLL_MS = 900;
+const LOST_AFTER = 3;
 const CODE_CHARS = /[^0-9A-Za-z]/g;
 
 /** What each button of a step does; the words are Rust's. */
@@ -83,6 +84,8 @@ export function PairFlow({ start = "choose", join: opensOn, onClose, onPaired }:
   const activeStep = useRef<PairingView["step"] | null>(null);
   const gen = useRef(0);
   const polling = useRef(false);
+  const misses = useRef(0);
+  const [lost, setLost] = useState(false);
 
   const ends = useRef({ onClose, onPaired });
   useEffect(() => {
@@ -147,9 +150,14 @@ export function PairFlow({ start = "choose", join: opensOn, onClose, onPaired }:
       const at = gen.current;
       api.pairingStatus().then(
         (v) => {
+          misses.current = 0;
+          setLost(false);
           if (gen.current === at) take(v);
         },
-        () => {},
+        () => {
+          misses.current += 1;
+          if (misses.current >= LOST_AFTER) setLost(true);
+        },
       ).finally(() => {
         polling.current = false;
       });
@@ -365,6 +373,12 @@ export function PairFlow({ start = "choose", join: opensOn, onClose, onPaired }:
       <div className="pair" data-layout={layout} data-step={view.step}>
         <PairPrompts screen={screen} onNewCode={view.step === "showing" ? () => void api.pairingOpen("show").then(take, fail) : undefined} />
         {body}
+        {lost && !error && (
+          <span role="alert" className="au-error">
+            <Icon name="warning-circle" />
+            {t("Can't reach the other device.")}
+          </span>
+        )}
         {error && (
           <span role="alert" className="au-error">
             <Icon name="warning-circle" />

@@ -5,7 +5,7 @@ import type { SteamLocalAccount } from "./SteamLocalAccount";
 
 export type SteamLibraryRead = { state: SteamLibraryState, 
 /**
- * Most recent first, at most three. Names and dates only: no totals per account, the PC may be shared.
+ * Most recent first. Names and dates only: no totals per account, the PC may be shared.
  */
 accounts: Array<SteamLocalAccount>, 
 /**

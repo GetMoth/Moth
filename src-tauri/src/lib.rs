@@ -165,6 +165,7 @@ pub mod lan_covers;
 pub mod lan_dates;
 pub mod lan_find;
 pub mod lan_keys;
+mod lan_lengths;
 pub mod cover_sync;
 pub mod pair_discovery;
 pub mod pairing;

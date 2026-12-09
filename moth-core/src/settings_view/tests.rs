@@ -293,6 +293,7 @@ fn week_and_goal_values_are_validated() {
 #[test]
 fn only_a_connected_steam_row_offers_change_key_and_code_stores_carry_their_dialog_words() {
     let mut i = input();
+    i.stores.iter_mut().for_each(|s| s.key_saved = s.id == "steam");
     i.stores.push(StoreIn { id: "gog".into(), connected: true, games: 5, synced: Some("today".into()), review: 0, ..Default::default() });
     let v = build(&i);
     let kinds = |id: &str| v.stores.rows.iter().find(|r| r.id == id).unwrap().actions.iter().map(|a| a.kind).collect::<Vec<_>>();

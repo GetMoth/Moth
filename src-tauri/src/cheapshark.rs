@@ -1,5 +1,5 @@
-//! Key-free prices from CheapShark for the Deals panel and the Wishlist, next to IsThereAnyDeal. Runs only for wishlist games,
-//! only when a user action asks (opening Deals, Refresh), and stops for as long as CheapShark's `Retry-After` says. Rationale in
+//! Key-free prices from CheapShark for the Deals panel and the Wishlist, next to IsThereAnyDeal. Runs only for wishlist games
+//! and released DLC, in every price refresh (sync, Deals Refresh), with or without an ITAD key, and stops for as long as CheapShark's `Retry-After` says. Rationale in
 //! README.md, "Key-free prices (CheapShark)".
 
 use std::collections::HashMap;
@@ -25,6 +25,8 @@ const PACE: Duration = Duration::from_millis(600);
 const FRESH_SECONDS: i64 = 6 * 3600;
 const MISS_RETRY_SECONDS: i64 = 7 * 86_400;
 const RATES_SECONDS: i64 = 24 * 3600;
+const RATES_MAX_SECONDS: i64 = 7 * 86_400;
+const NEW_LOOKUPS: usize = 40;
 const MAX_BLOCK_SECONDS: i64 = 6 * 3600;
 const DEFAULT_BLOCK_SECONDS: i64 = 900;
 pub(crate) const STATE_FILE: &str = "cheapshark_state.json";
@@ -141,6 +143,13 @@ fn fresh_rates(net: &mut Net, ep: &Endpoints, currency: &str, now: &str) {
             net.state.rates_at = Some(now.to_string());
         }
     }
+    if prices::is_stale(net.state.rates_at.as_deref(), now, RATES_MAX_SECONDS) {
+        net.state.rates.clear();
+    }
+}
+
+fn ends_the_pass(e: &NetError) -> bool {
+    matches!(e, NetError::RateLimited | NetError::Paused | NetError::Stopped | NetError::Unreachable)
 }
 
 fn game_id(net: &mut Net, ep: &Endpoints, w: &Wish) -> Result<Option<String>, NetError> {
@@ -155,7 +164,13 @@ pub fn refresh(conn: &mut Connection, data_dir: &Path, wishes: &[Wish], country:
     let mut state = State::load(data_dir);
     let mut summary = Summary::default();
     let outcome = run(conn, wishes, country, gate, ep, now, &mut state, &mut summary);
-    state.save(data_dir);
+    if !gate.wiping() {
+        state.save(data_dir);
+        if !wishes.is_empty() {
+            let keep: Vec<String> = wishes.iter().map(|w| w.appid.clone()).collect();
+            crate::repo::prune_unwanted(conn, &keep)?;
+        }
+    }
     if let Err(e) = outcome {
         summary.stopped = Some(e);
     }
@@ -178,26 +193,40 @@ fn run(conn: &mut Connection, wishes: &[Wish], country: &str, gate: &Gate, ep: &
     let stores = parse::parse_stores(&net.get(&url_with(&ep.base, "/stores", &[])?)?);
     fresh_rates(&mut net, ep, currency, now);
     let mut by_id: Vec<(&Wish, String)> = Vec::new();
+    let mut lookups = 0;
     for w in wanted {
         let known = net.state.ids.get(&w.appid).cloned();
         match known {
             Some(id) => by_id.push((w, id)),
-            None => match game_id(&mut net, ep, w)? {
-                Some(id) => {
-                    net.state.ids.insert(w.appid.clone(), id.clone());
-                    by_id.push((w, id));
+            None if lookups < NEW_LOOKUPS => {
+                lookups += 1;
+                match game_id(&mut net, ep, w) {
+                    Ok(Some(id)) => {
+                        net.state.ids.insert(w.appid.clone(), id.clone());
+                        by_id.push((w, id));
+                    }
+                    Ok(None) => {
+                        net.state.misses.insert(w.appid.clone(), now.to_string());
+                        summary.unmatched += 1;
+                    }
+                    Err(e) if ends_the_pass(&e) => return Err(e),
+                    Err(e) => log::warn!("cheapshark lookup skipped: {e:?}"),
                 }
-                None => {
-                    net.state.misses.insert(w.appid.clone(), now.to_string());
-                    summary.unmatched += 1;
-                }
-            },
+            }
+            None => {}
         }
     }
     for chunk in by_id.chunks(BATCH) {
         std::thread::sleep(ep.pace);
         let ids: Vec<&str> = chunk.iter().map(|(_, id)| id.as_str()).collect();
-        let body = net.get(&url_with(&ep.base, "/games", &[("ids", &ids.join(","))])?)?;
+        let body = match net.get(&url_with(&ep.base, "/games", &[("ids", &ids.join(","))])?) {
+            Ok(body) => body,
+            Err(e) if ends_the_pass(&e) => return Err(e),
+            Err(e) => {
+                log::warn!("cheapshark prices skipped: {e:?}");
+                continue;
+            }
+        };
         let mut answers: HashMap<String, PriceSummary> = parse::parse_games(&body, &stores).into_iter().collect();
         for (w, id) in chunk {
             let Some(mut got) = answers.remove(id) else {
@@ -317,5 +346,65 @@ mod tests {
         assert_eq!((s.priced, s.unmatched), (0, 1));
         assert_eq!(stub.count("/rates"), 0);
         std::fs::remove_dir_all(d).ok();
+    }
+
+    #[test]
+    fn one_failed_lookup_or_batch_does_not_end_the_pass() {
+        let stub = serve(|t| if t.contains("steamAppID=1") { (500, "{}".into()) } else { answer(t) });
+        let (mut c, d) = (conn(), dir("skip"));
+        let s = refresh(&mut c, &d, &[wish("1", "Broken"), wish("620", "Portal 2")], "US", &Gate::default(), &ep(&stub), NOW).unwrap();
+        assert_eq!((s.priced, s.unmatched, s.stopped), (1, 0, None));
+        assert!(!State::load(&d).misses.contains_key("1"), "a failed lookup is not a miss");
+        let down = serve(|t| if t.contains("ids=") { (500, "{}".into()) } else { answer(t) });
+        let s = refresh(&mut c, &d, &[wish("620", "Portal 2")], "US", &Gate::default(), &ep(&down), "2026-12-08T12:00:00Z").unwrap();
+        assert_eq!((s.priced, s.stopped), (0, None));
+        std::fs::remove_dir_all(d).ok();
+    }
+
+    #[test]
+    fn one_run_looks_up_no_more_than_forty_new_games() {
+        let stub = serve(answer);
+        let (mut c, d) = (conn(), dir("cap"));
+        let wishes: Vec<Wish> = (0..45).map(|i| wish(&format!("{}", 1000 + i), "Game")).collect();
+        let s = refresh(&mut c, &d, &wishes, "US", &Gate::default(), &ep(&stub), NOW).unwrap();
+        assert_eq!((s.unmatched, stub.count("steamAppID=")), (40, 40));
+        let s = refresh(&mut c, &d, &wishes, "US", &Gate::default(), &ep(&stub), NOW).unwrap();
+        assert_eq!((s.unmatched, stub.count("steamAppID=")), (5, 45));
+        std::fs::remove_dir_all(d).ok();
+    }
+
+    #[test]
+    fn a_wipe_leaves_no_state_file_behind() {
+        let stub = serve(answer);
+        let (mut c, d) = (conn(), dir("wipe"));
+        let wiping = crate::wiping::Wiping::default();
+        wiping.begin();
+        let gate = crate::sync_control::SyncControl::default().gate(&wiping);
+        let s = refresh(&mut c, &d, &[wish("620", "Portal 2")], "DE", &gate, &ep(&stub), NOW).unwrap();
+        assert_eq!(s.stopped, Some(NetError::Stopped));
+        assert!(!d.join(STATE_FILE).exists());
+        std::fs::remove_dir_all(d).ok();
+    }
+
+    #[test]
+    fn a_run_drops_the_prices_of_games_no_longer_wanted() {
+        let stub = serve(answer);
+        let (mut c, d) = (conn(), dir("prune"));
+        refresh(&mut c, &d, &[wish("620", "Portal 2")], "DE", &Gate::default(), &ep(&stub), NOW).unwrap();
+        refresh(&mut c, &d, &[wish("999", "Unknown")], "DE", &Gate::default(), &ep(&stub), NOW).unwrap();
+        assert!(crate::repo::load_prices(&c, "620").unwrap().0.prices.is_empty());
+        std::fs::remove_dir_all(d).ok();
+    }
+
+    #[test]
+    fn exchange_rates_older_than_a_week_are_not_used() {
+        let stub = serve(|t| if t.starts_with("/rates") { (500, "{}".into()) } else { answer(t) });
+        for (days_old, expected) in [("2026-12-05T12:00:00Z", "EUR"), ("2026-11-20T12:00:00Z", "USD")] {
+            let (mut c, d) = (conn(), dir(expected));
+            State { rates: HashMap::from([("EUR".to_string(), 0.9)]), rates_at: Some(days_old.to_string()), ..State::default() }.save(&d);
+            refresh(&mut c, &d, &[wish("620", "Portal 2")], "DE", &Gate::default(), &ep(&stub), NOW).unwrap();
+            assert_eq!(crate::repo::load_prices(&c, "620").unwrap().0.prices[0].currency, expected);
+            std::fs::remove_dir_all(d).ok();
+        }
     }
 }

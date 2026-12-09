@@ -197,6 +197,18 @@ describe("ThemeKey", () => {
     expect(alert).toHaveTextContent("Not a Moth key.");
   });
 
+  it("says why a pack download failed and downloads again on Try again", async () => {
+    const downloadThemePacks = vi.fn<() => Promise<PackDownload>>().mockRejectedValueOnce(new Error("No connection.")).mockResolvedValue({ added: [], failed: [], message: "" } as unknown as PackDownload);
+    const { user } = mount({ importLicence: () => Promise.resolve("Key added."), listLicences: () => Promise.resolve([]), downloadThemePacks });
+    await user.click(screen.getByRole("textbox", { name: "Theme key" }));
+    await user.paste("MOTH-LICENCE-1.a.b");
+    await user.click(screen.getByRole("button", { name: "Add key" }));
+    expect(await screen.findByText("No connection.")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Try again" }));
+    expect(downloadThemePacks).toHaveBeenCalledTimes(2);
+    expect(screen.queryByText("No connection.")).toBeNull();
+  });
+
   it("offers the supporter page only where there is one", async () => {
     const { user, openSupport } = mount({ listLicences: () => Promise.resolve([]) }, true);
     await user.click(screen.getByRole("button", { name: "Open the supporter page" }));

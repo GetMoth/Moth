@@ -60,7 +60,7 @@ export function TypeLengthsDialog({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <Dialog title={t("Type game lengths")} closeLabel={t("Close")} onClose={onClose} className="st-steam ln-dialog">
+    <Dialog title={t("Type game lengths")} closeLabel={t("Close")} onClose={onClose} dismissOnBackdrop={!Object.values(drafts).some(Boolean)} className="st-steam ln-dialog">
       <form
         className="st-steam-form"
         onSubmit={(e) => {

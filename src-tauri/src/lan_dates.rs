@@ -1,6 +1,6 @@
 //! Wishlist release dates shared between paired devices. A phone runs no store sync, so it never looks dates up
 //! itself; whichever device connects sends its `release_dates.json` over the sealed LAN connection and gets the
-//! other's back, and each keeps, per game, the entry checked most recently. Nothing but dates is read from the
+//! other's back, and each keeps, per game, the entry checked most recently. Only dates, kinds and lengths are read from the
 //! other side, every entry is shape-checked, and the file is never replaced, only added to.
 
 use std::net::TcpStream;
@@ -19,6 +19,7 @@ use crate::wiping::Wiping;
 
 pub const OP: &str = "dates";
 const KINDS: &str = "kinds";
+const LENGTHS: &str = "lengths";
 const PROTO: u64 = 1;
 const STEP: Duration = Duration::from_secs(15);
 const WITHIN: Duration = Duration::from_secs(30);
@@ -144,6 +145,9 @@ pub(crate) fn answer(conn: &Connection, wire: &mut Wire, first: &Value, blob: &[
     log::info!("dates answered taken={taken}");
     wire.send(&json!({"op": OP}), &own_bytes(dir))?;
     wire.send(&json!({"op": KINDS}), &kinds_bytes(conn))?;
+    if first.get(LENGTHS).and_then(Value::as_bool) == Some(true) {
+        wire.send(&json!({"op": LENGTHS}), &crate::lan_lengths::bytes(conn))?;
+    }
     wire.send(&json!({"op": "end"}), &[])
 }
 
@@ -155,7 +159,7 @@ pub fn fetch(conn: &Connection, key: &SyncKey, addr: std::net::SocketAddr, own: 
     wire.fill(&mut challenge)?;
     wire.challenge = challenge;
     let nonce = crate::device_sync::random_bytes::<CLIENT_NONCE_LEN>();
-    wire.send(&json!({"op": OP, "proto": PROTO, "device": own, "nonce": nonce_to_hex(&nonce)}), &own_bytes(data_dir))?;
+    wire.send(&json!({"op": OP, "proto": PROTO, "device": own, "nonce": nonce_to_hex(&nonce), LENGTHS: true}), &own_bytes(data_dir))?;
     wire.bind(nonce);
     let mut gained = 0;
     loop {
@@ -163,6 +167,7 @@ pub fn fetch(conn: &Connection, key: &SyncKey, addr: std::net::SocketAddr, own: 
         match header.get("op").and_then(Value::as_str) {
             Some(OP) => gained += take(data_dir, wiping, &blob)?,
             Some(KINDS) => gained += take_kinds(conn, &blob)?,
+            Some(LENGTHS) => gained += crate::lan_lengths::take(conn, &blob)?,
             Some("end") => return Ok(gained),
             _ => anyhow::bail!("the other device sent something unexpected"),
         }

@@ -8,6 +8,7 @@ import { useToast } from "../../components/toast-context";
 import { messageOf } from "../../shell/useUndoable";
 import { t, uiLang } from "../../i18n/t";
 import { usePricesView } from "../tonight/pricesView";
+import { ConfirmDialog } from "./ConfirmDialog";
 import { countryName, currencyAndCountry } from "./priceLabels";
 
 const ITAD_LINK = "https://isthereanydeal.com/apps/my/";
@@ -21,14 +22,17 @@ export function PricesKey() {
   const [setup, setSetup] = useState<PricesSetup | null>(null);
   const [key, setKey] = useState("");
   const [busy, setBusy] = useState(false);
+  const [keyError, setKeyError] = useState<string | null>(null);
+  const [removing, setRemoving] = useState(false);
   const load = useCallback(() => {
     api.getPricesSetup().then(setSetup, (e: unknown) => toast(messageOf(e)));
   }, [api, toast]);
   useEffect(load, [load, prices.state]);
   const countries = useMemo(() => (setup ? setup.countries.map((value) => ({ value, label: currencyAndCountry(language, setup, value) })) : []), [setup, language]);
 
-  const run = (job: Promise<PricesSetup>, done: string) => {
+  const run = (job: Promise<PricesSetup>, done: string, failed?: (message: string) => void) => {
     setBusy(true);
+    setKeyError(null);
     job
       .then(
         (next) => {
@@ -36,7 +40,10 @@ export function PricesKey() {
           setKey("");
           toast(done);
         },
-        (e: unknown) => toast(messageOf(e)),
+        (e: unknown) => {
+          failed?.(messageOf(e));
+          toast(messageOf(e));
+        },
       )
       .finally(() => setBusy(false));
   };
@@ -48,6 +55,7 @@ export function PricesKey() {
       <section className="pk-block">
         <h3 className="pk-head">{t("Where prices come from")}</h3>
         <p className="pk-line">{saved ? t("IsThereAnyDeal and CheapShark. CheapShark prices are in US dollars, converted to your currency.") : t("CheapShark, with no key needed. Its prices are in US dollars, converted to your currency.")}</p>
+        <p className="pk-meta">{t("Wishlist game ids and titles are sent to cheapshark.com for prices. Exchange rates come from open.er-api.com.")}</p>
         {prices.state !== "error" && <p className="pk-meta">{refreshLine}</p>}
       </section>
       <section className="pk-block">
@@ -71,19 +79,33 @@ export function PricesKey() {
         {saved ? (
           <div className="st-keyfield-row">
             <span data-row="prices-saved">{prices.state === "error" ? t("Price key saved, not working") : t("Price key saved")}</span>
-            <Button size="sm" variant="secondary" disabled={busy} onClick={() => run(api.clearItadKey(), t("Price key removed"))}>
+            <Button size="sm" variant="secondary" disabled={busy} onClick={() => setRemoving(true)}>
               {t("Remove key")}
             </Button>
           </div>
         ) : (
           <div className="st-keyfield-row pk-field">
             <div className="st-keyfield-input">
-              <Input label={t("IsThereAnyDeal key")} placeholder={t("Paste your key")} autoComplete="off" spellCheck={false} value={key} onChange={(e) => setKey(e.target.value)} />
+              <Input label={t("IsThereAnyDeal key")} placeholder={t("Paste your key")} autoComplete="off" spellCheck={false} value={key} aria-invalid={keyError ? true : undefined} aria-describedby={keyError ? "pk-key-error" : undefined} onChange={(e) => {
+                setKey(e.target.value);
+                setKeyError(null);
+              }} />
             </div>
-            <Button size="sm" variant="secondary" aria-label={t("Save key for prices")} disabled={busy || !key.trim()} onClick={() => run(api.setItadKey(key.trim()), t("Price key saved"))}>
+            <Button size="sm" variant="secondary" aria-label={t("Save key for prices")} disabled={busy || !key.trim()} onClick={() => run(api.setItadKey(key.trim()), t("Price key saved"), setKeyError)}>
               {t("Save key")}
             </Button>
           </div>
+        )}
+        {keyError && !saved && (
+          <p className="st-note st-keyfield-error" role="alert" id="pk-key-error">
+            {keyError}
+          </p>
+        )}
+        {removing && (
+          <ConfirmDialog title={t("Remove key")} confirm={t("Remove key")} onClose={() => setRemoving(false)} onConfirm={() => run(api.clearItadKey(), t("Price key removed"))}>
+            <p>{t("Moth forgets this key. You can paste it again later.")}</p>
+            <p>{t("Prices saved with it are deleted too.")}</p>
+          </ConfirmDialog>
         )}
         <p className="pk-meta">{t("With a key, your wishlist game names go to isthereanydeal.com once a day.")}</p>
         <button type="button" className="st-link pk-link" onClick={() => void api.openLink(ITAD_LINK).catch((e: unknown) => toast(messageOf(e)))}>

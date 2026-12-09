@@ -16,7 +16,9 @@
 .yp-pick { position: absolute; inset: -4px; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 8px; background: none; cursor: pointer; }
 .yp-pick:focus-visible { outline: 2px solid var(--color-text, var(--c-text)); outline-offset: 3px; }
 .yp-cols { min-width: 0; display: flex; gap: 6px; align-items: stretch; height: 168px; padding: 0 2px; border-bottom: 1px solid color-mix(in srgb, var(--c-text) 14%, transparent); }
-.yp-col { position: relative; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; animation: yp-rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; isolation: isolate; }
+.yp-col { position: relative; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; animation: yp-rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; isolation: isolate; z-index: 1; }
+.yp-col:focus-visible { outline: 2px solid var(--color-text, var(--c-text)); outline-offset: 2px; }
+.yp-group[data-pickable="true"] .yp-cols { cursor: pointer; }
 @keyframes yp-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .yp-val { margin-bottom: 6px; font: 500 12px var(--font-mono); font-style: normal; color: var(--c-text-3); white-space: nowrap; }
 .yp-col[data-now="true"] .yp-val { color: var(--c-amber-light); }

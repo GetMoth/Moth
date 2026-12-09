@@ -8,13 +8,15 @@ import { ToastProvider } from "../../components/Toast";
 import { useShell } from "../../shell/context";
 import { ShellProvider } from "../../shell/ShellProvider";
 import { Year } from "./Year";
+import { layoutFor } from "../../shell/layout";
+import { LayoutContext } from "../../shell/layoutContext";
 
 function DialogProbe() {
   const { dialog } = useShell();
   return <div data-testid="dialog">{dialog ? JSON.stringify(dialog) : "none"}</div>;
 }
 
-function setup(patch: (view: YearView) => YearView = (v) => v) {
+function setup(patch: (view: YearView) => YearView = (v) => v, width = 1280) {
   const base = fixtureApi();
   const api: MothApi = {
     ...base,
@@ -27,7 +29,9 @@ function setup(patch: (view: YearView) => YearView = (v) => v) {
     <ApiContext.Provider value={api}>
       <ToastProvider>
         <ShellProvider initialScreen="year" captureKeys={false}>
-          <Year />
+          <LayoutContext.Provider value={layoutFor(width)}>
+            <Year />
+          </LayoutContext.Provider>
           <DialogProbe />
         </ShellProvider>
       </ToastProvider>
@@ -39,6 +43,15 @@ function setup(patch: (view: YearView) => YearView = (v) => v) {
 afterEach(() => window.history.replaceState({}, "", "/"));
 
 describe("Year card", () => {
+  it("opens the whole sentence with a tap on a narrow window", async () => {
+    setup((v) => v, 412);
+    await screen.findByText("You");
+    const sentence = document.querySelector<HTMLElement>(".yr-sentence")!;
+    expect(sentence).toHaveAttribute("aria-expanded", "false");
+    await userEvent.setup().click(sentence);
+    expect(sentence).toHaveAttribute("data-open", "true");
+  });
+
   it("is neutral with no handle and shows the delta chip only when present", async () => {
     setup();
     await screen.findByText("You");

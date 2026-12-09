@@ -6,9 +6,10 @@ import { messageOf } from "../../shell/useUndoable";
 
 export type RewindLoad = { view: RewindView | null; error: string | null };
 
-export function useRewindView(scope: RewindScope): RewindLoad {
+export function useRewindView(scope: RewindScope): RewindLoad & { retry: () => void } {
   const api = useApi();
   const [load, setLoad] = useState<RewindLoad>({ view: null, error: null });
+  const [attempt, setAttempt] = useState(0);
   const key = JSON.stringify(scope);
   useEffect(() => {
     let live = true;
@@ -19,6 +20,10 @@ export function useRewindView(scope: RewindScope): RewindLoad {
     return () => {
       live = false;
     };
-  }, [api, key]);
-  return load;
+  }, [api, key, attempt]);
+  const retry = () => {
+    setLoad({ view: null, error: null });
+    setAttempt((n) => n + 1);
+  };
+  return { ...load, retry };
 }

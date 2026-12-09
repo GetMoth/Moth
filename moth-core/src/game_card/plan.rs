@@ -113,14 +113,18 @@ pub(super) fn sentence(inp: &CardInput, done: Option<NaiveDate>) -> Vec<TextPart
     if done.is_none() {
         return parts;
     }
+    parts.push(plain(" "));
+    parts.extend(pace_basis(inp, plan_item(inp)));
+    parts
+}
+
+fn pace_basis(inp: &CardInput, it: Option<&PlanItem>) -> Vec<TextPart> {
+    let lang = inp.lang;
     let weekly = mono(fh(inp.plan.hours_per_lane));
-    let tail = match plan_item(inp).filter(|i| i.start_day > 0.5) {
+    match it.filter(|i| i.start_day > 0.5) {
         Some(i) => rich(lang, "Planned to start {}, at {} a week.", vec![mono(phrase(lang, inp.today, date_at(inp.today, i.start_day), DatePrep::On)), weekly]),
         None => rich(lang, "The date assumes {} a week on this game, its share of your weekly hours.", vec![weekly]),
-    };
-    parts.push(plain(" "));
-    parts.extend(tail);
-    parts
+    }
 }
 
 pub(super) fn plan_status(inp: &CardInput, it: &PlanItem) -> (String, Tone) {
@@ -142,13 +146,14 @@ pub(super) fn slot_options(inp: &CardInput) -> Vec<SlotOption> {
 pub(super) fn late_callout(inp: &CardInput, it: &PlanItem) -> Option<LateCallout> {
     let lang = inp.lang;
     let (due, slack) = (it.due_day?, it.slack_days?);
-    it.late.then(|| LateCallout {
-        text: tr_with(
+    it.late.then(|| {
+        let ends = tr_with(
             lang,
             "At this pace it ends {}, {} after {}. Move it earlier in the queue or play it more.",
             &[&phrase(lang, inp.today, date_at(inp.today, it.end_day), DatePrep::On), &tr_plural(lang, -slack, "{} day", "{} days"), &phrase(lang, inp.today, date_at(inp.today, due), DatePrep::After)],
-        ),
-        can_move_to_front: inp.game.up_next.is_some_and(|i| i > 0),
+        );
+        let basis: String = pace_basis(inp, Some(it)).into_iter().map(|p| p.text).collect();
+        LateCallout { text: format!("{ends} {basis}"), can_move_to_front: inp.game.up_next.is_some_and(|i| i > 0) }
     })
 }
 

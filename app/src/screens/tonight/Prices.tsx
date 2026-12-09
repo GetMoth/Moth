@@ -6,6 +6,8 @@ import { Icon } from "../../components/Icon";
 import { usePanel } from "../../components/panelContext";
 import { PanelBar, PanelHead } from "../../components/PanelParts";
 import { t } from "../../i18n/t";
+import { messageOf } from "../../api/errors";
+import { useToast } from "../../components/toast-context";
 import { useShell } from "../../shell/context";
 import { wantSection } from "../settings/target";
 import { PriceChart, PriceMeter } from "./PriceChart";
@@ -16,10 +18,16 @@ const ITAD_SITE = "https://isthereanydeal.com/";
 const CHEAPSHARK_SITE = "https://www.cheapshark.com";
 const RATES_SITE = "https://www.exchangerate-api.com";
 
-function CreditLink({ href, children }: { href: string; children: ReactNode }) {
+function useOpenLink() {
   const api = useApi();
+  const toast = useToast();
+  return (url: string) => void api.openLink(url).catch((e: unknown) => toast(messageOf(e)));
+}
+
+function CreditLink({ href, children }: { href: string; children: ReactNode }) {
+  const openLink = useOpenLink();
   return (
-    <button type="button" className="tn-wish-credit" onClick={() => void api.openLink(href).catch(() => {})}>
+    <button type="button" className="tn-wish-credit" onClick={() => openLink(href)}>
       {children}
     </button>
   );
@@ -103,9 +111,9 @@ function PriceRow({ item, on, onPick }: { item: PriceItem; on: boolean; onPick: 
 
 /** One store's price. The matched title is always there so a wrong edition is visible; a title equal to the cheapest match is muted. */
 function OfferRow({ offer: o, first }: { offer: PriceOffer; first: string }) {
-  const api = useApi();
+  const openLink = useOpenLink();
   return (
-    <button type="button" className="tn-wish-offer" data-same={o.title === first ? "" : undefined} onClick={() => void api.openLink(o.url).catch(() => {})} aria-label={t("{} at {}, {}", o.title, o.shop, o.approx ? t("about {}", o.price) : o.price)}>
+    <button type="button" className="tn-wish-offer" data-same={o.title === first ? "" : undefined} onClick={() => openLink(o.url)} aria-label={t("{} at {}, {}", o.title, o.shop, o.approx ? t("about {}", o.price) : o.price)}>
       <span className="tn-wish-offer-shop">{o.shop}</span>
       <span className="tn-wish-offer-title">{o.title}</span>
       <span className="tn-wish-offer-cut">
@@ -147,7 +155,7 @@ function TopStores({ item }: { item: PriceItem }) {
  * lowest ever to regular, how often it goes on sale, a year of prices, and the stores.
  */
 export function PriceDetail({ item, view, onOpen }: { item: PriceItem; view: Pick<PricesView, "today" | "checked" | "itad" | "rates">; onOpen: () => void }) {
-  const api = useApi();
+  const openLink = useOpenLink();
   return (
     <div className="tn-wish-detail" aria-live="polite">
       <div className="tn-wish-verdict" style={strengthStyle(item.strength)}>
@@ -166,7 +174,7 @@ export function PriceDetail({ item, view, onOpen }: { item: PriceItem; view: Pic
           </span>
           <span className="tn-wish-shop">
             <Cut text={item.cut} strength={item.strength} big />
-            <button type="button" className="tn-wish-go" onClick={() => void api.openLink(item.url).catch(() => {})}>
+            <button type="button" className="tn-wish-go" onClick={() => openLink(item.url)}>
               {t("at {}", item.shop)}
               <Icon name="arrow-square-out" size={13} />
             </button>
@@ -210,6 +218,22 @@ export function Setup({ state }: { state: "off" | "error" }) {
   );
 }
 
+export function KeyRefused() {
+  const shell = useShell();
+  const go = () => {
+    wantSection("prices");
+    shell.go("settings", { tab: "prices" });
+  };
+  return (
+    <div className="tn-price-refused" role="alert">
+      <span>{t("IsThereAnyDeal didn't accept your price key.")}</span>
+      <Button variant="ghost" onClick={go}>
+        {t("Fix the key")}
+      </Button>
+    </div>
+  );
+}
+
 /** The first check is running: rows in the shape they will take, so the panel does not jump when prices land. */
 function Checking() {
   return (
@@ -234,12 +258,13 @@ export function Prices({ onOpen, onWishlist, wishlistEmpty = false }: { onOpen: 
   const view = usePricesView();
   const api = useApi();
   const { bumpRevision } = useShell();
+  const toast = useToast();
   const [busy, setBusy] = useState(false);
   const refresh = () => {
     setBusy(true);
     api
       .refreshDeals()
-      .catch(() => undefined)
+      .catch((e: unknown) => toast(messageOf(e)))
       .finally(() => {
         setBusy(false);
         bumpRevision();
@@ -258,12 +283,14 @@ export function Prices({ onOpen, onWishlist, wishlistEmpty = false }: { onOpen: 
   const shown = items.find((i) => i.appid === chosen) ?? null;
   const open = (i: PriceItem) => onOpen(i.dlc_of?.appid ?? i.appid);
   const detail = (i: PriceItem) => <PriceDetail item={i} view={view} onOpen={() => open(i)} />;
+  const refused = view.state === "error" && view.items.length > 0;
+  const listed = view.state === "ready" || refused;
   return (
     <section aria-label={t("Deals")} className="tn-section pn tn-prices" {...panel?.props}>
       <PanelHead panel={panel} title={t("Deals")} />
       <PanelBar
         actions={
-          view.state === "ready" ? (
+          listed ? (
             <div className="tn-price-filters" role="group" aria-label={t("Show")}>
               {view.items.length > 0 &&
                 view.filters.map((f) => (
@@ -290,9 +317,18 @@ export function Prices({ onOpen, onWishlist, wishlistEmpty = false }: { onOpen: 
           ) : null
         }
       >
-        <span>{view.state === "ready" ? (view.items.length ? view.subtitle : t("Nothing to buy yet.")) : view.state === "checking" ? t("Refreshing prices…") : t("Wishlist games and DLC you could buy now.")}</span>
+        <span>{listed ? (view.items.length ? view.subtitle : t("Nothing to buy yet.")) : view.state === "checking" ? t("Refreshing prices…") : t("Wishlist games and DLC you could buy now.")}</span>
       </PanelBar>
-      {view.state === "off" || view.state === "error" ? (
+      {refused && <KeyRefused />}
+      {view.failed ? (
+        <div className="tn-price-empty" role="alert">
+          <Icon name="warning-circle" size={22} />
+          <p className="tn-price-empty-head">{t("Prices couldn't load.")}</p>
+          <Button variant="secondary" onClick={bumpRevision}>
+            {t("Try again")}
+          </Button>
+        </div>
+      ) : view.state === "off" || (view.state === "error" && !refused) ? (
         <Setup state={view.state} />
       ) : view.state === "checking" ? (
         <Checking />

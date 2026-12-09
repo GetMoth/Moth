@@ -2,6 +2,7 @@
 .rw { position: fixed; inset: 0; z-index: var(--z-rewind); overflow: hidden; isolation: isolate; background: var(--c-bg); color: var(--c-text); outline: none; }
 
 .rw-status { position: absolute; inset: 0; display: grid; place-items: center; color: var(--p-mist-17); }
+.rw-status-body { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 0 24px; text-align: center; }
 .rw-close { background: color-mix(in srgb, var(--c-bg) 60%, transparent); }
 .rw-status .rw-close { position: absolute; top: 16px; inset-inline-end: 24px; }
 

@@ -675,7 +675,7 @@ export interface MothApi {
   clearIgdbKey(): Promise<boolean>;
   /** The Deals panel as stored: released wishlist games you do not own and released DLC for games you own, biggest cut first, every Rust-written word. Never asks the network. */
   getDeals(): Promise<DealsView>;
-  /** Checks prices now (a game checked within a day is skipped) and returns the new view. Without a saved key nothing is sent. */
+  /** Checks prices now (a game checked within a day is skipped) and returns the new view. Without a saved key nothing goes to IsThereAnyDeal; CheapShark is asked either way. */
   refreshDeals(): Promise<DealsView>;
   /** Whether an IsThereAnyDeal key is saved (never returned), the country prices are asked for, and the countries offered. */
   getPricesSetup(): Promise<PricesSetup>;

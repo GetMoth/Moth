@@ -44,10 +44,41 @@ describe("NeedsDecision", () => {
     await screen.findAllByTestId("decision-row");
     expect(screen.getAllByRole("button", { name: "Remove one" })).toHaveLength(1);
     await user.click(screen.getByRole("button", { name: "Remove one" }));
-    const menu = screen.getByRole("menu");
-    expect(within(menu).getByText("Balatro · 45m")).toBeInTheDocument();
-    await user.click(within(menu).getByRole("menuitem", { name: /Celeste/ }));
+    const list = screen.getByRole("button", { name: /Celeste/ }).parentElement!;
+    expect(within(list).getByText("Balatro · 45m")).toBeInTheDocument();
+    await user.click(within(list).getByRole("button", { name: /Celeste/ }));
+    expect(screen.getAllByTestId("decision-row")).toHaveLength(4);
+    await user.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Remove" }));
     await waitFor(() => expect(screen.getAllByTestId("decision-row")).toHaveLength(3));
+  });
+
+  it("Escape closes the remove list and puts focus back on its button", async () => {
+    const user = setup();
+    await screen.findAllByTestId("decision-row");
+    const open = screen.getByRole("button", { name: "Remove one" });
+    await user.click(open);
+    await user.keyboard("{Escape}");
+    expect(open).toHaveAttribute("aria-expanded", "false");
+    expect(open).toHaveFocus();
+  });
+
+  it("merging all asks first, and Cancel merges nothing", async () => {
+    const api = fixtureApi();
+    const merge = vi.fn(api.mergeIdenticalTwins);
+    const label = "Merge identical";
+    render(
+      <ApiContext.Provider value={{ ...api, getSessionTwins: () => api.getSessionTwins().then((v) => ({ ...v, merge_all: label })), mergeIdenticalTwins: merge }}>
+        <NeedsDecision />
+      </ApiContext.Provider>,
+    );
+    const user = userEvent.setup();
+    await screen.findAllByTestId("decision-row");
+    await user.click(screen.getByRole("button", { name: label }));
+    await user.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Cancel" }));
+    expect(merge).not.toHaveBeenCalled();
+    await user.click(screen.getByRole("button", { name: label }));
+    await user.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: label }));
+    expect(merge).toHaveBeenCalledTimes(1);
   });
 
   it("names every device in one row for three or more and words the buttons for all", async () => {

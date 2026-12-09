@@ -126,7 +126,9 @@ fn miss_path(art_dir: &Path, key: &str, kind: MissKind) -> PathBuf {
 }
 
 pub fn mark_miss(art_dir: &Path, key: &str, kind: MissKind) {
-    std::fs::write(miss_path(art_dir, key, kind), []).ok();
+    let path = miss_path(art_dir, key, kind);
+    std::fs::remove_file(&path).ok();
+    std::fs::write(&path, []).ok();
 }
 
 pub fn clear_miss(art_dir: &Path, key: &str, kind: MissKind) {
@@ -418,6 +420,18 @@ mod tests {
         assert!(index.miss("gog_5", MissKind::Store).is_some() && index.miss("10", MissKind::Lutris).is_some());
         assert!(index.miss("10", MissKind::Store).is_none());
         assert!(index.best("x").is_none());
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn marking_a_miss_again_restarts_the_wait() {
+        let dir = scratch("remark");
+        mark_miss(&dir, "10", MissKind::Store);
+        let old = SystemTime::now() - std::time::Duration::from_secs(40 * SECS_PER_DAY);
+        std::fs::File::options().write(true).open(miss_path(&dir, "10", MissKind::Store)).unwrap().set_modified(old).unwrap();
+        mark_miss(&dir, "10", MissKind::Store);
+        let then = ArtIndex::scan(&dir).miss("10", MissKind::Store).unwrap();
+        assert_eq!(days_since(then, SystemTime::now()), 0);
         std::fs::remove_dir_all(&dir).ok();
     }
 

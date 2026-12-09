@@ -54,7 +54,14 @@ export function DeleteDialog({ view, onClose }: { view: KeepsView; onClose: () =
   const kb = useTvKeyboard(confirmField, d.confirm_label);
   const fail = (e: unknown) => toast(messageOf(e));
 
-  const backup = () => api.exportFile("backup").then((out) => out.toast && toast(out.toast), fail);
+  const [saving, setSaving] = useState(false);
+  const backup = () => {
+    setSaving(true);
+    return api
+      .exportFile("backup")
+      .then((out) => out.toast && toast(out.toast), fail)
+      .finally(() => setSaving(false));
+  };
   const go = () => {
     setBusy(true);
     api.deleteAllData(typed).then((r) => { forgetViews(api); setResult(r); }, fail).finally(() => setBusy(false));
@@ -67,7 +74,7 @@ export function DeleteDialog({ view, onClose }: { view: KeepsView; onClose: () =
       ) : (
         <div className="st-del-body">
           <p>{d.body}</p>
-          <Button variant="ghost" icon="download-simple" onClick={() => void backup()} style={{ alignSelf: "flex-start" }}>
+          <Button variant="ghost" icon="download-simple" disabled={saving} aria-busy={saving} onClick={() => void backup()} style={{ alignSelf: "flex-start" }}>
             {d.backup_link}
           </Button>
           <div className="field m-field">

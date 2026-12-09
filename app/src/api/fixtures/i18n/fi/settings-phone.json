@@ -156,7 +156,7 @@
           "link_label": "Hae Steam-avain",
           "link_url": "https://steamcommunity.com/dev/apikey",
           "profile_name": null,
-          "saved": false
+          "saved": true
         },
         "steam_connect": {
           "waiting": "Odotetaan Steam-ikkunaa",

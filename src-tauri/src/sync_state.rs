@@ -34,6 +34,12 @@ pub fn record_error(conn: &Connection, store: &str, error: &str) -> Result<()> {
     Ok(())
 }
 
+/// A newly added key has read nothing yet, whatever was read without it.
+pub fn forget_success(conn: &Connection, store: &str) -> Result<()> {
+    conn.execute("UPDATE store_sync SET last_sync_at = NULL WHERE store = ?1", params![store])?;
+    Ok(())
+}
+
 pub fn load(conn: &Connection) -> Result<HashMap<String, StoreSync>> {
     let mut stmt = conn.prepare("SELECT store, last_sync_at, last_error FROM store_sync")?;
     let rows = stmt.query_map([], |r| Ok((r.get::<_, String>(0)?, StoreSync { last_sync_at: r.get(1)?, last_error: r.get(2)? })))?;

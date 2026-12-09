@@ -148,7 +148,7 @@ export function Profile({ copy, phone, paired, last, onBack, onNext }: ProfilePr
   useScreenActions({ primary: () => void next(), skip });
 
   const enter = (e: KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Enter") {
+    if (e.key === "Enter" && !e.nativeEvent.isComposing && e.keyCode !== 229) {
       e.preventDefault();
       void next();
     }

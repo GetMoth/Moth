@@ -40,6 +40,7 @@ function FinishByDate({ value, onCommit }: { value: string | null; onCommit: (da
       onChange={(e) => setDraft(e.target.value)}
       onBlur={() => draft !== null && commit()}
       onKeyDown={(e) => {
+        if (e.nativeEvent.isComposing || e.keyCode === 229) return;
         if (e.key === "Enter") commit();
       }}
     />

@@ -10,6 +10,7 @@
 .lb-band { gap: 18px; }
 .lb-games { gap: 24px; }
 .lb-split { display: flex; height: 12px; gap: 2px; border-radius: 6px; overflow: hidden; }
+.lb-split:empty { background: var(--c-strong-ring); opacity: 0.35; }
 .lb-split-seg { flex: 1 1 0; min-width: 3px; }
 .lb-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 100px), 1fr)); gap: 16px 20px; }
 .lb-stat { display: flex; flex-direction: column; gap: 4px; padding: 0; border: 0; background: none; cursor: pointer; text-align: start; color: var(--c-text); border-radius: 8px; }
@@ -178,6 +179,8 @@
 .m-shell[data-phone] .lb-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 10px; }
 .lb-letters { position: fixed; inset-inline-end: 2px; top: 50%; transform: translateY(-50%); z-index: 5; display: flex; flex-direction: column; align-items: center; padding: 4px 0; touch-action: none; }
 .lb-letters button { width: 20px; height: 15px; padding: 0; display: grid; place-items: center; border: 0; background: transparent; color: var(--c-text-3); font: 500 10px / 1 var(--font-mono); }
+.lb-letters button { position: relative; }
+.lb-letters button::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: -10px; inset-inline-end: -2px; }
 .lb-letters button:focus-visible { outline: 2px solid var(--c-amber-light); border-radius: 4px; }
 .lb-tile { position: relative; }
 .lb-phone { position: absolute; top: 4px; inset-inline-end: 4px; z-index: 2; width: 18px; height: 18px; display: grid; place-items: center; border-radius: 5px; background: rgba(11, 10, 20, 0.85); color: var(--c-text); pointer-events: none; }

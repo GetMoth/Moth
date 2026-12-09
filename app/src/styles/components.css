@@ -246,6 +246,7 @@ button.m-cover { cursor: pointer; }
   .dialog-backdrop > .dialog.dialog { width: 100%; max-height: min(92dvh / var(--ui-zoom, 1), 100dvh / var(--ui-zoom, 1) - 24px); padding: 18px 16px calc(16px + env(safe-area-inset-bottom, 0px)); border-radius: calc(var(--radius-dialog) * 1.4) calc(var(--radius-dialog) * 1.4) 0 0; animation: mothSheetUp 0.22s ease-out; }
   .dialog-backdrop > .dialog::before { content: ""; flex: none; align-self: center; width: 36px; height: 4px; margin-bottom: -4px; border-radius: 2px; background: var(--c-divider, var(--p-mist-6)); }
   .dialog-backdrop > .dialog .dialog-actions > .btn[data-variant="primary"], .dialog-backdrop > .dialog .dialog-actions > .btn.btn-primary { flex: 1 1 100%; justify-content: center; order: -1; }
+  .dialog-actions .btn, .st-keyfield-row .btn { white-space: normal; text-wrap: balance; max-width: 100%; height: auto; }
 }
 @keyframes mothSheetUp { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .dialog-backdrop > .dialog { animation: none; } }

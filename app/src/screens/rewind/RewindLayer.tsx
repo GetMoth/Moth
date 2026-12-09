@@ -80,10 +80,15 @@ function Player({ view, onClose, onSupport }: { view: RewindView; onClose: () =>
   );
 }
 
-function Status({ error, onClose }: { error: string | null; onClose: () => void }) {
+function Status({ error, onRetry, onClose }: { error: string | null; onRetry: () => void; onClose: () => void }) {
   return (
     <div className="rw-status" aria-busy={!error}>
-      {error && <p role="alert">{t("Monthly recap couldn't load. {}", error)}</p>}
+      {error && (
+        <div className="rw-status-body">
+          <p role="alert">{t("Monthly recap couldn't load. {}", error)}</p>
+          <Button variant="primary" onClick={onRetry}>{t("Try again")}</Button>
+        </div>
+      )}
       <Button variant="secondary" iconOnly icon="x" aria-label={t("Close recap")} className="rw-close" onClick={onClose} />
     </div>
   );
@@ -91,7 +96,7 @@ function Status({ error, onClose }: { error: string | null; onClose: () => void 
 
 export function RewindLayer({ scope, onSupport }: { scope: RewindScope; onSupport: () => void }) {
   const { closeRewind } = useShell();
-  const { view, error } = useRewindView(scope);
+  const { view, error, retry } = useRewindView(scope);
   const frame = useRef<HTMLDivElement>(null);
   const { backdrop } = useThemeSpec();
   useLayer("rewind", true, closeRewind);
@@ -99,7 +104,7 @@ export function RewindLayer({ scope, onSupport }: { scope: RewindScope; onSuppor
   return (
     <div ref={frame} role="dialog" aria-modal="true" aria-label={t("Monthly recap")} tabIndex={-1} className="rw">
       {backdrop.kind === "stars" ? <Starfield colors={backdrop.colors} /> : backdrop.kind === "aurora" ? <Aurora /> : null}
-      {view ? <Player view={view} onClose={closeRewind} onSupport={onSupport} /> : <Status error={error} onClose={closeRewind} />}
+      {view ? <Player view={view} onClose={closeRewind} onSupport={onSupport} /> : <Status error={error} onRetry={retry} onClose={closeRewind} />}
     </div>
   );
 }

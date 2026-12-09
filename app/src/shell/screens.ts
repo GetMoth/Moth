@@ -9,6 +9,8 @@ export const nav = (): ReadonlyArray<{ id: NavScreen; label: string; icon: strin
   { id: "year", label: t("Stats"), icon: "chart-line-up" },
 ];
 
+export const screenTitle = (screen: Screen): string => ({ tonight: t("Plan"), library: t("Library"), year: t("Stats"), settings: t("Settings"), you: t("You") })[screen];
+
 const ALL: ReadonlyArray<string> = ["tonight", "library", "year", "settings", "you"];
 
 export function isScreen(v: string | null | undefined): v is Screen {

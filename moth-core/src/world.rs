@@ -238,6 +238,11 @@ impl Game<'_> {
     }
 }
 
+/// The copy whose lengths a game shows: the first that has a main time, else the first.
+fn timed<'a>(members: &[&'a GameCard]) -> &'a GameCard {
+    members.iter().copied().find(|c| c.hltb_main.is_some()).unwrap_or(members[0])
+}
+
 /// Set aside holds for a game until any of its copies has a session after the newest set-aside date.
 pub fn group_set_aside(members: &[&GameCard]) -> bool {
     let since = members.iter().filter_map(|c| c.set_aside_since.as_deref().and_then(crate::dateutil::try_parse_date)).max();
@@ -257,13 +262,19 @@ fn group_status(members: &[&GameCard], played: f64) -> Status {
 }
 
 fn group_estimate(members: &[&GameCard], status: Status, played: f64) -> Option<Estimate> {
-    let p = members[0];
+    let p = timed(members);
+    let lengths = crate::estimate::EstimateGame { hltb_main: p.hltb_main, hltb_extra: p.hltb_extra, hltb_completionist: p.hltb_completionist, length: Default::default() }.counting(members[0].length_choice, p.time_source);
     let estimate = match status {
         Status::Endless => None,
-        Status::Wishlist => predict_wishlist(&crate::game_rows::estimate_game(p), 0.0),
-        _ => pred_for(&crate::game_rows::estimate_game(p), played),
+        Status::Wishlist => predict_wishlist(&lengths, 0.0),
+        _ => pred_for(&lengths, played),
     };
     crate::estimate::with_source(estimate, p.time_source)
+}
+
+pub fn merged_progress(members: &[&GameCard]) -> (f64, Option<Estimate>) {
+    let played = crate::game_rows::group_played_hours(members);
+    (played, group_estimate(members, group_status(members, played), played))
 }
 
 fn recent_hours(w: &WorldData, ids: &[String], today: NaiveDate) -> f64 {
@@ -410,6 +421,9 @@ fn library_game(w: &WorldData, queue: &[usize], g: &Game, group: usize) -> Libra
     let (genres, features, platforms) = tags_of(w, g);
     let p = g.primary();
     let (release_date, release_text) = release_of(w, &p.appid);
+    let open = w.live.as_ref().filter(|l| g.ids.contains(&l.appid)).map_or(0.0, |l| l.played_secs(w.now_utc) / 3600.0);
+    let played = g.played + open;
+    let estimate = if open > 0.0 { group_estimate(&g.members, g.status, played) } else { g.estimate.clone() };
     LibraryGame {
         family_shared: g.members.iter().all(|c| c.family_shared),
         appid: p.appid.clone(),
@@ -418,9 +432,9 @@ fn library_game(w: &WorldData, queue: &[usize], g: &Game, group: usize) -> Libra
         hidden: g.hidden,
         not_game: g.not_game,
         kind_label: g.kind_label.clone(),
-        played_hours: g.played,
-        estimate: g.estimate.clone(),
-        hltb_main: p.hltb_main,
+        played_hours: played,
+        estimate,
+        hltb_main: timed(&g.members).hltb_main,
         days_quiet: g.days_quiet,
         hours_last_14_days: g.hours_14,
         up_next: up_next_of(queue, group),
@@ -600,8 +614,8 @@ fn card_game(w: &WorldData, g: &Game, group: usize) -> CardGame {
         played_hours: g.played,
         tracked_hours: g.members.iter().map(|c| c.played_hours - c.hour_fix).sum(),
         estimate: g.estimate.clone(),
-        hltb: [p.hltb_main, p.hltb_extra, p.hltb_completionist],
-        time_source: p.time_source,
+        hltb: [timed(&g.members).hltb_main, timed(&g.members).hltb_extra, timed(&g.members).hltb_completionist],
+        time_source: timed(&g.members).time_source,
         hltb_problem: w.hltb_problem,
         length_choice: p.length_choice,
         up_next: up_next_of(&shown_queue(w), group),
@@ -683,7 +697,7 @@ fn card_details(w: &WorldData, g: &Game) -> CardDetails {
         genres: g.members.iter().flat_map(|c| c.genres.iter().cloned()).collect::<std::collections::BTreeSet<_>>().into_iter().collect(),
         critics: None,
         latest_update: None,
-        from_hltb: p.hltb_main.is_some(),
+        from_hltb: timed(&g.members).hltb_main.is_some(),
         source: details_source(w, g),
     }
 }

@@ -122,6 +122,21 @@ fn view_game(g: &GameCard, ctx: &ViewCtx, queued: bool) -> ViewGame {
     }
 }
 
+fn merge_copies(games: &mut [ViewGame], cards: &[GameCard], identities: &HashMap<String, String>) {
+    let by_id: HashMap<&str, &GameCard> = cards.iter().map(|c| (c.appid.as_str(), c)).collect();
+    let at: HashMap<String, usize> = games.iter().enumerate().map(|(i, g)| (g.appid.clone(), i)).collect();
+    for group in crate::library::build_groups(cards, identities).into_iter().filter(|g| g.members.len() > 1) {
+        let members: Vec<&GameCard> = group.members.iter().filter_map(|m| by_id.get(m.as_str()).copied()).collect();
+        let (played, estimate) = moth_core::world::merged_progress(&members);
+        for c in members {
+            if let Some(&i) = at.get(&c.appid) {
+                games[i].played_hours = played;
+                games[i].estimate = estimate.clone();
+            }
+        }
+    }
+}
+
 /// Not-games and their sessions stay in the database but are not Tonight's business.
 /// Decided per game (all its store copies), so one soundtrack copy cannot hide the game.
 fn games_only(cards: Vec<GameCard>, sessions: Vec<SessionRow>, identities: &HashMap<String, String>) -> (Vec<GameCard>, Vec<SessionRow>) {
@@ -190,7 +205,8 @@ pub(crate) fn tonight_input(conn: &Connection, data_dir: &Path) -> Result<Tonigh
         .map(|(_, a)| a.clone());
 
     let ctx = ViewCtx { prefs: &prefs, facts: &facts, today, installs_known: cards.iter().any(|c| c.installed) };
-    let games = cards.iter().map(|g| view_game(g, &ctx, queued.contains(g.appid.as_str()))).collect();
+    let mut games: Vec<ViewGame> = cards.iter().map(|g| view_game(g, &ctx, queued.contains(g.appid.as_str()))).collect();
+    merge_copies(&mut games, &cards, &repo::load_identities(conn)?);
 
     let elsewhere_appid = crate::peer_live::elsewhere(live.as_ref().map(|l| l.appid.as_str())).map(|e| e.live.appid);
     let name_of = |appid: &str| cards.iter().find(|c| c.appid == appid && c.ownership != "wishlist").map(|c| c.name.clone());
@@ -422,6 +438,20 @@ mod tests {
         let after = repo::load_prefs(&conn, &user).unwrap();
         assert_eq!((after.hours_per_week, after.plan_slots), (before.hours_per_week, before.plan_slots));
         assert_eq!(build_view(&conn, &dir).unwrap().plan.weekly_hours, before.hours_per_week);
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn plan_counts_a_games_hours_across_its_store_copies_like_the_library_does() {
+        let dir = std::env::temp_dir().join(format!("moth-tonight-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let conn = crate::db::open(&dir.join("moth.sqlite3")).unwrap();
+        crate::game_kinds::tests::mixed_group(&conn, ["game", "game"]);
+        for (appid, start) in [("1145360", "2026-10-01T10:00:00+00:00"), ("gog:9", "2026-10-02T10:00:00+00:00")] {
+            repo::append_session(&conn, &repo::NewSession { appid, start, end: start, minutes: 60.0, source: None, edited: false, kind: repo::KIND_MANUAL, device: Some("PC") }).unwrap();
+        }
+        let input = tonight_input(&conn, &dir).unwrap();
+        assert_eq!(input.games.iter().map(|g| g.played_hours).collect::<Vec<_>>(), [2.0, 2.0]);
         std::fs::remove_dir_all(&dir).ok();
     }
 

@@ -8,6 +8,9 @@ import { ShellProvider } from "../../shell/ShellProvider";
 import parity from "../../../../moth-core/testdata/text_parity.json";
 import { matchesQuery } from "./filtering";
 import { Library } from "./Library";
+import { takeSection } from "../settings/target";
+import { layoutFor } from "../../shell/layout";
+import { LayoutContext } from "../../shell/layoutContext";
 
 function setup(overrides: Partial<MothApi> = {}) {
   const base = fixtureApi();
@@ -183,6 +186,32 @@ describe("Library", () => {
     setup({ getLibraryView: async () => ({ ...view, tiles: [] }) });
     expect(await screen.findByText("Your library is empty")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Add a game" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Connect a store" }));
+    expect(takeSection()).toBe("stores");
+  });
+
+  it("keeps focus inside the phone filters sheet and gives it back when it closes", async () => {
+    const base = fixtureApi();
+    render(
+      <ApiContext.Provider value={base}>
+        <ToastProvider>
+          <ShellProvider initialScreen="library" captureKeys={false}>
+            <LayoutContext.Provider value={layoutFor(412)}>
+              <Library />
+            </LayoutContext.Provider>
+          </ShellProvider>
+        </ToastProvider>
+      </ApiContext.Provider>,
+    );
+    const button = await screen.findByRole("button", { name: /Filters/ });
+    await userEvent.click(button);
+    const sheet = screen.getByRole("dialog", { name: "Filters" });
+    expect(sheet.contains(document.activeElement)).toBe(true);
+    await userEvent.tab({ shift: true });
+    expect(sheet.contains(document.activeElement)).toBe(true);
+    await userEvent.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog", { name: "Filters" })).toBeNull();
+    expect(button).toHaveFocus();
   });
 
   it("shows the empty state for a search with no match and clears it", async () => {

@@ -277,7 +277,8 @@ pub fn paired_view(lang: Lang, p: &PairedIn, input: &FirstRunInput, sources: &So
         PairedPhase::Syncing => (tr_with(lang, "Syncing with {}", &[device]), Some(tr(lang, "Covers and play come in after the games. You can go on, it keeps syncing.")), None),
         PairedPhase::Done => {
             let recent = p.peer.last_seen_secs.is_some_and(|s| s < JUST_NOW_SECS);
-            (tr(lang, "Your library is here"), None, Some(if recent { tr_with(lang, "Synced with {} just now", &[device]) } else { tr_with(lang, "Synced with {}", &[device]) }))
+            let title = if games == 0 { tr_with(lang, "Paired with {}", &[device]) } else { tr(lang, "Your library is here") };
+            (title, None, Some(if recent { tr_with(lang, "Synced with {} just now", &[device]) } else { tr_with(lang, "Synced with {}", &[device]) }))
         }
     };
     let from = |d: &Option<String>| d.as_ref().map(|d| tr_with(lang, "Synced from {}", &[d]));
@@ -403,6 +404,8 @@ mod tests {
         assert_eq!(done.stores.iter().map(|s| s.label.as_str()).collect::<Vec<_>>(), ["Steam 812", "GOG 296", "Epic 179", "PlayStation 64"]);
         assert_eq!((done.name_from.as_deref(), done.avatar_from.as_deref()), (Some("Synced from Mira's PC"), None));
         assert_eq!(done.stores_body, "Mira's PC reads these, so there is nothing to sign in to here.");
+        let nothing = build(Lang::English, &input(vec![], vec![]), &with_library(Some(paired(false, Some(20))))).paired.unwrap();
+        assert_eq!((nothing.phase, nothing.title.as_str(), nothing.games_text.as_str()), (PairedPhase::Done, "Paired with Mira's PC", "0"), "no library to claim");
         let later = build(Lang::English, &input(lib(3), vec![]), &with_library(Some(paired(false, Some(4000))))).paired.unwrap();
         assert_eq!(later.status.as_deref(), Some("Synced with Mira's PC"));
         assert_eq!(later.console_also, "Sign in here too and the phone reads it while Mira's PC is off.");

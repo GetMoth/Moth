@@ -34,6 +34,24 @@ describe("the Steam key field", () => {
     expect(openLink).toHaveBeenCalledWith("https://steamcommunity.com/dev/apikey");
   });
 
+  it("keeps a refused key's reason next to the field until the input changes", async () => {
+    render(
+      <ApiContext.Provider value={testApi({ setSteamCredentials: () => Promise.reject(new Error("Steam refused this key.")) })}>
+        <ToastProvider>
+          <SteamKeyField field={field} onSaved={vi.fn()} />
+        </ToastProvider>
+      </ApiContext.Provider>,
+    );
+    const input = screen.getByLabelText("Steam Web API key");
+    await userEvent.type(input, "abc123");
+    await userEvent.click(screen.getByRole("button", { name: "Save key" }));
+    expect((await screen.findByRole("alert")).textContent).toBe("Steam refused this key.");
+    expect(input.getAttribute("aria-invalid")).toBe("true");
+    expect(input).toHaveAccessibleDescription(/Stays on this device.*Steam refused this key\./);
+    await userEvent.type(input, "4");
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
   it("tells the user when the link cannot be opened", async () => {
     const openLink = vi.fn(() => Promise.reject("no browser found"));
     render(

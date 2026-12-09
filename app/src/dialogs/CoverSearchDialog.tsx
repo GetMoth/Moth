@@ -77,7 +77,7 @@ export function CoverSearchDialog({ appid, onClose }: { appid: string; onClose: 
   const id = `${appid}:${source}`;
   const [pickError, setPickError] = useState<{ id: string; message: string } | null>(null);
   const error = searchError ?? (pickError?.id === id ? pickError.message : null);
-  const { once } = useSingleFlight();
+  const { once, busy } = useSingleFlight();
 
   const choose = (index: number) =>
     once(async () => {
@@ -117,9 +117,9 @@ export function CoverSearchDialog({ appid, onClose }: { appid: string; onClose: 
         {error && <Button variant="ghost" onClick={() => { setPickError(null); retry(); }}>{t("Search again")}</Button>}
         {view && <span>{view.body}</span>}
         {view && view.options.length === 0 && <span className="dg-warn">{view.empty_text}</span>}
-        <div className="dg-covers">
+        <div className="dg-covers" aria-busy={busy}>
           {view?.options.map((o) => (
-            <button key={o.index} type="button" className="dg-cover" aria-label={t("Option {}, {}, {}", o.index + 1, o.title, o.meta)} onClick={() => void choose(o.index)}>
+            <button key={o.index} type="button" className="dg-cover" disabled={busy} aria-label={t("Option {}, {}, {}", o.index + 1, o.title, o.meta)} onClick={() => void choose(o.index)}>
               <span className="dg-cover-img" data-wide={o.wide} style={{ backgroundImage: `url("${o.url}")` }} />
               <span className="dg-cover-title">{o.title}</span>
               <span className="dg-cover-meta">{o.meta}</span>

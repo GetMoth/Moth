@@ -122,7 +122,7 @@ export function FirstRun({ onDone }: FirstRunProps) {
       {copy && step === "hello" && <Hello copy={copy} onNext={() => f.go(1)} />}
       {copy && view && step === "sync" && <Sync copy={copy} view={view} onNext={() => f.go(1)} onPaired={() => void f.reload()} />}
       {copy && step === "phone_games" && <PhoneGames copy={copy} onBack={() => f.go(-1)} onNext={() => f.go(1)} />}
-      {copy && step === "profile" && <Profile copy={copy} phone={phone} paired={phone ? view?.paired : null} last={phone && last} onBack={phone ? () => f.go(-1) : undefined} onNext={phone && last ? () => void f.finishPhone() : () => f.go(1)} />}
+      {copy && step === "profile" && <Profile copy={copy} phone={phone} paired={phone ? view?.paired : null} last={phone && last} onBack={() => f.go(-1)} onNext={phone && last ? () => void f.finishPhone() : () => f.go(1)} />}
       {copy && step === "steam_library" && <SteamLibrary copy={copy} privateCopy={view?.stores.steam_private ?? null} onBack={() => f.go(-1)} onNext={() => f.go(1)} onConnected={f.connected} />}
       {copy && view && step === "stores" && <Stores copy={copy} view={view} phone={phone} hidden={f.hidden} onHide={f.hide} onBack={() => f.go(-1)} onNext={() => f.go(1)} onConnected={f.connected} onChanged={f.reload} />}
       {copy && view && step === "evenings" && f.evenings && (

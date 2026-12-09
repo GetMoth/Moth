@@ -49,7 +49,7 @@ export function useFocusTrap(ref: RefObject<HTMLElement | null>, onEscape: () =>
 
     const onKey = (e: KeyboardEvent) => {
       if (top() !== token) return;
-      if (e.key === "Escape") {
+      if (e.key === "Escape" && !e.isComposing && e.keyCode !== 229) {
         e.stopImmediatePropagation();
         escape.current();
         return;

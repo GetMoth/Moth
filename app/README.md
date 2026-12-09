@@ -729,3 +729,8 @@ should not (`CommandPalette`, `useWindowed`, `useProgressive`, `api/unavailable`
 - **Arrows and the D-pad.** While the dialog is the top dialog and its body overflows and is not at that end, ArrowUp/ArrowDown (a capture listener on `window`, `preventDefault`) and the pad's up/down (`usePadAction` with `overLayers` and `first`, returning true) scroll the body by 60% of its height, smoothly unless reduced motion is asked for. Focus stays on Close. At either end, or when the body fits, the key or button falls through to the normal focus movement, so A, B and focus behave as in any other dialog. The right stick still scrolls the body through `padActions.scrollBy`.
 - **Dialog height under zoom.** `html { zoom: var(--ui-zoom) }` scales `vh` lengths too, so `.dialog` caps at `100vh / var(--ui-zoom, 1) - 32px` (the phone sheet at `92dvh` and `100dvh - 24px`, each divided the same way). On TV every dialog also clears the controller bar: `tv-floor.css` caps `.dialog-backdrop > .dialog` at `100vh / var(--ui-zoom, 1) - 2 * (var(--tv-bar-h) + var(--tv-vsafe))`.
 - **Preview.** In `npm run dev` without Tauri, `?whatsnew=1` makes the settings fixture's `getWhatsNew` return a sectioned 0.1.1-like sample (dev sample text, not shipped notes) and `?whatsnew=flat` the same changes without sections. Release notes themselves live in `release-notes/<version>.json` (format in `src-tauri/README.md`, "Updates").
+
+## Theme packs with their own effect
+
+A pack's `effect` is any short lowercase name. This build carries only the moths; a theme whose effect it does not
+have shows its colours and styling with no moving effect. Refusing such a pack left a buyer on Night.

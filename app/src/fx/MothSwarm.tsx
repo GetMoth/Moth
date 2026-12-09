@@ -146,8 +146,8 @@ export function MothSwarm(props: MothSwarmProps) {
   const reduced = useReducedMotion();
   const saving = usePowerSaving();
   const themed = useThemeSpec().effect;
-  const id = DEV_FX && DEV_FX in EFFECTS ? DEV_FX : themed;
-  const Effect = EFFECTS[id] ?? SwarmCanvas;
-  if (reduced || saving) return null;
+  const id = DEV_FX && Object.hasOwn(EFFECTS, DEV_FX) ? DEV_FX : themed;
+  const Effect = Object.hasOwn(EFFECTS, id) ? EFFECTS[id] : null;
+  if (reduced || saving || !Effect) return null;
   return <Effect {...props} />;
 }

@@ -57,7 +57,7 @@
 **Library, wishlist, deals and stats**
 - **One library.** Your Steam, GOG, Epic, itch.io and Xbox games in one place, plus DRM-free and emulated games you add yourself. Mark each one Playing, Finished, Never played, Set aside (paused for now), Dropped (not coming back) or Endless (no ending, like multiplayer). Start any game from Moth, and make your own lists, like "co-op with friends".
 - **Wishlist.** Your Steam, GOG and Epic wishlists in one place: see when each game and DLC comes out, and get an alert on release day.
-- **Deals.** Deals lists your released wishlist games you don't own and DLC for games you own, biggest discount first, with the cheapest store and the lowest price ever. Needs your own free IsThereAnyDeal key.
+- **Deals.** Deals lists your released wishlist games you don't own and DLC for games you own, biggest discount first, with the cheapest store and the lowest price ever. It works with no key, using CheapShark; your own free IsThereAnyDeal key adds full price history and your local stores.
 - **Stats.** See how much you really play, when you play and which games take your time, month by month and against last year.
 - **Monthly recap.** When a month ends, Moth plays back your hours and top games, and each finished year gets its own recap. The last slide is a picture to save or share.
 
@@ -97,15 +97,17 @@ What Moth reads from each service. The same list is at [getmoth.app/data-sources
 | [IGDB](https://www.igdb.com) | Your own key | Lengths for games HowLongToBeat doesn't have, from IGDB.com. The key is free from a Twitch developer account. |
 | [SteamGridDB](https://www.steamgriddb.com) | Your own key | Covers for games that are missing one, and more covers to pick from when you change one. |
 | [IsThereAnyDeal](https://isthereanydeal.com) | Your own key | Prices for your wishlist games and DLC, shown in Deals, from IsThereAnyDeal.com. Moth is not affiliated with IsThereAnyDeal. |
+| [CheapShark](https://www.cheapshark.com) | On by default | Prices for your wishlist games and DLC, in US dollars, with no key. Moth sends it their ids and titles. |
+| [ExchangeRate-API](https://www.exchangerate-api.com) | On by default | Exchange rates from open.er-api.com, to show CheapShark's prices in your currency. |
 
 - **Your own key.** You create a key on that service's site and paste it into Moth. Moth reads nothing that needs the key until you add it.
 - **Unofficial.** Moth reads your own account using your sign-in. The company doesn't provide or approve this. It can stop working at any time, and the company could block the app or, at worst, ban your account. Don't connect it if you'd rather not take that chance.
 - **Experimental.** Unofficial, newer and less tested. GOG and Epic carry this tag. PlayStation, Switch, the EA app and Microsoft sign-in for Xbox stay hidden until you turn on Show experimental connectors in Settings, Stores.
-- **On by default.** HowLongToBeat and Steam see the names of the games Moth looks up.
+- **On by default.** HowLongToBeat, Steam and CheapShark see the games Moth looks up.
 
 Steam and the Steam logo are trademarks and/or registered trademarks of Valve Corporation.
 
-Moth is an independent app. It is not made by, connected to, or endorsed by Valve, Steam, GOG, Epic Games, Microsoft, Xbox, Sony Interactive Entertainment, PlayStation, Nintendo, Electronic Arts, EA, IsThereAnyDeal, HowLongToBeat, IGDB, Twitch or SteamGridDB. All product names, logos and brands belong to their respective owners and are used only to say which service a game came from.
+Moth is an independent app. It is not made by, connected to, or endorsed by Valve, Steam, GOG, Epic Games, Microsoft, Xbox, Sony Interactive Entertainment, PlayStation, Nintendo, Electronic Arts, EA, IsThereAnyDeal, CheapShark, ExchangeRate-API, HowLongToBeat, IGDB, Twitch or SteamGridDB. All product names, logos and brands belong to their respective owners and are used only to say which service a game came from.
 
 ## Getting Moth
 

@@ -3,7 +3,7 @@ import { t } from "../../i18n/t";
 import { useShell } from "../../shell/context";
 import { wantSection } from "../settings/target";
 import "../../styles/tonight.css";
-import { PriceDetail } from "../tonight/Prices";
+import { KeyRefused, PriceDetail } from "../tonight/Prices";
 import type { DealsView } from "../../bindings/DealsView";
 
 /**
@@ -12,7 +12,8 @@ import type { DealsView } from "../../bindings/DealsView";
  */
 export function CardPrice({ view }: { view: DealsView }) {
   const shell = useShell();
-  if (view.state === "off" || view.state === "error") {
+  const item = view.items[0];
+  if (view.state === "off" || (view.state === "error" && !item)) {
     const go = () => {
       wantSection("prices");
       shell.go("settings", { tab: "prices" });
@@ -28,11 +29,11 @@ export function CardPrice({ view }: { view: DealsView }) {
       </section>
     );
   }
-  const item = view.items[0];
   if (!item) return null;
   return (
     <section className="cd-sec cd-price" aria-label={t("Price")}>
       <span className="cd-label">{t("Price")}</span>
+      {view.state === "error" && <KeyRefused />}
       <div className="tn-wish" data-narrow="">
         <div className="tn-wish-inline">
           <PriceDetail item={item} view={view} onOpen={() => {}} />

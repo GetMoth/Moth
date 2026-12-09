@@ -132,7 +132,7 @@ fn unconnected_cloud_stores_offer_only_connect_with_their_flow() {
 
 #[test]
 fn connected_steam_itch_and_xbox_offer_sync_change_key_and_disconnect() {
-    let s = section(vec![connected("steam"), connected("itch"), connected("xbox")], 0);
+    let s = section(vec![StoreIn { key_saved: true, ..connected("steam") }, connected("itch"), connected("xbox")], 0);
     for (id, name) in [("steam", "Steam"), ("itch", "itch.io"), ("xbox", "Xbox")] {
         let row = row_of(&s, id);
         assert_eq!(kinds(&row), [StoreActionKind::Sync, StoreActionKind::ChangeKey, StoreActionKind::Disconnect], "{id}");
@@ -140,6 +140,14 @@ fn connected_steam_itch_and_xbox_offer_sync_change_key_and_disconnect() {
         assert!(row.connected && !row.by_hand, "{id}");
         assert!(row.code_dialog.is_none() && row.login_window.is_none(), "{id}: key stores have no code dialog");
     }
+}
+
+#[test]
+fn steam_without_a_saved_key_offers_adding_one_and_is_not_an_error() {
+    let steam = row_of(&section(vec![connected("steam")], 0), "steam");
+    assert_eq!(kinds(&steam), [StoreActionKind::Sync, StoreActionKind::ChangeKey, StoreActionKind::Disconnect]);
+    assert_eq!(steam.actions[1].label, "Add a key");
+    assert!(steam.connected && steam.health.is_some_and(|h| h.tone == Tone::Good));
 }
 
 #[test]

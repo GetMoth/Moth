@@ -484,6 +484,7 @@ describe("Game card", () => {
     expect(screen.getByText("13 sessions")).toBeInTheDocument();
     expect(document.querySelectorAll(".cd-month")).toHaveLength(12);
     expect(document.querySelectorAll('.cd-month[data-busiest="true"]')).toHaveLength(1);
+    expect(screen.getByRole("img", { name: /^Sessions by month\. .+ · / })).toBeInTheDocument();
     const day = screen.getByRole("region", { name: "Sat 12 Sep" });
     expect(within(day).getByText("Recorded")).toBeInTheDocument();
     expect(day.querySelector(".m-brand-tile")).not.toBeNull();

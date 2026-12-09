@@ -16,13 +16,13 @@ export function ArrivalsDialog({ prompt, busy, onAnswer, onLater }: ArrivalsDial
       className="dg-arrivals"
       actions={
         <>
-          <Button variant="ghost" onClick={onLater} disabled={busy}>
+          <Button variant="ghost" autoFocus onClick={onLater} disabled={busy}>
             {prompt.later_label}
           </Button>
           <Button variant="secondary" onClick={() => onAnswer("before")} disabled={busy}>
             {prompt.before_label}
           </Button>
-          <Button variant="primary" autoFocus onClick={() => onAnswer("bought")} disabled={busy}>
+          <Button variant="primary" onClick={() => onAnswer("bought")} disabled={busy}>
             {prompt.bought_label}
           </Button>
         </>

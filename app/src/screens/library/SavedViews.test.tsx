@@ -73,5 +73,6 @@ describe("Saved views", () => {
     await userEvent.click(more);
     await userEvent.keyboard("{Escape}");
     expect(screen.queryByRole("menu")).toBeNull();
+    expect(more).toHaveFocus();
   });
 });

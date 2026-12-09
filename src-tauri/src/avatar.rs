@@ -203,6 +203,9 @@ pub fn record_as(conn: &rusqlite::Connection, data_dir: &Path, first_run: bool, 
 pub fn sharpen_synced_copy(conn: &rusqlite::Connection) -> anyhow::Result<()> {
     let Some(dir) = conn.path().filter(|p| !p.is_empty()).and_then(|p| Path::new(p).parent()) else { return Ok(()) };
     let Some(png) = current(dir) else { return Ok(()) };
+    if crate::set_events::profile_writer(conn, "avatar")?.is_some() {
+        return Ok(());
+    }
     let uuid = crate::repo::current_user(conn)?;
     let stored: Option<String> = rusqlite::OptionalExtension::optional(conn.query_row("SELECT data FROM profile_avatar WHERE uuid = ?1", [&uuid], |r| r.get(0)))?;
     let Some(stored) = stored.filter(|s| !s.is_empty()) else { return Ok(()) };

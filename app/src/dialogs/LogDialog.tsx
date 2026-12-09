@@ -12,7 +12,7 @@ import { useSingleFlight } from "../shell/useSingleFlight";
 import { useDisplay } from "../shell/display";
 import { LogDialogTv } from "./LogDialogTv";
 import { LastLogRow, RecentStrip } from "./QuickLog";
-import { useLogForm } from "./useLogForm";
+import { initialForm, useLogForm } from "./useLogForm";
 import { t, tp } from "../i18n/t";
 
 const length = (m: number) => (m < 60 ? t("{}m", m) : m % 60 === 0 ? t("{}h", m / 60) : t("{}h {}m", Math.floor(m / 60), m % 60));
@@ -27,6 +27,10 @@ function Form({ view, appid, timer, onClose }: { view: LogSessionView; appid?: s
   const { form, set, pickGame, valid, entry } = useLogForm(view, appid);
   const [timing, setTiming] = useState(timer === true);
   const [endsNow, setEndsNow] = useState(false);
+  const [untouched] = useState(() => JSON.stringify(initialForm(view, appid)));
+  const dirty = JSON.stringify(form) !== untouched;
+  const lengthId = useId();
+  const deviceId = useId();
   const preset = view.presets.find((p) => String(p.minutes) === form.minutes);
 
   const { busy, once } = useSingleFlight();
@@ -77,6 +81,7 @@ function Form({ view, appid, timer, onClose }: { view: LogSessionView; appid?: s
       title={view.title}
       onClose={onClose}
       className="dg-log"
+      dismissOnBackdrop={!dirty}
       actions={
         <>
           <Button variant="ghost" onClick={onClose}>{t("Cancel")}</Button>
@@ -102,8 +107,8 @@ function Form({ view, appid, timer, onClose }: { view: LogSessionView; appid?: s
           <Select id={dayId} label={t("Day")} value={form.day} onChange={(e) => (setEndsNow(false), set({ day: e.target.value }))} options={view.days.map((d) => ({ value: d.date, label: d.label }))} />
           <Input label={t("Started at")} type="time" value={form.from} onChange={(e) => (setEndsNow(false), set({ from: e.target.value }))} />
         </div>
-        <div className="field m-field">
-          <label>{t("How long")}</label>
+        <div className="field m-field" role="group" aria-labelledby={lengthId}>
+          <label id={lengthId}>{t("How long")}</label>
           <div className="dg-length">
             <SegmentedControl label={t("Length")} value={preset ? String(preset.minutes) : ""} onChange={(v) => set({ minutes: v })} options={view.presets.map((p) => ({ value: String(p.minutes), label: p.label }))} />
             <Button variant="ghost" size="sm" iconOnly icon="minus" aria-label={tp(view.step_minutes, "{} minute less", "{} minutes less")} onClick={() => step(-1)} />
@@ -118,8 +123,8 @@ function Form({ view, appid, timer, onClose }: { view: LogSessionView; appid?: s
           <Select label={t("Where")} value={form.store} onChange={(e) => set({ store: e.target.value })} options={options(view.stores)} />
           <Select label={t("Counts as")} value={form.kind} onChange={(e) => set({ kind: e.target.value })} options={view.kinds.map((k) => ({ value: k.key, label: k.label }))} />
         </div>
-        <div className="field m-field">
-          <label>{t("Played on")}</label>
+        <div className="field m-field" role="group" aria-labelledby={deviceId}>
+          <label id={deviceId}>{t("Played on")}</label>
           <SegmentedControl className="dg-seg-wrap" label={t("Played on")} value={form.device} onChange={(v) => set({ device: v })} options={devices.map((d) => ({ value: d.value, label: d.value, icon: d.icon }))} />
         </div>
         <DialogError message={failed} />

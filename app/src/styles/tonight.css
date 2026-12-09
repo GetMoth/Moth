@@ -178,6 +178,7 @@
 .tn-price-empty-head { margin: 0; font: 600 15px var(--font-body); color: var(--c-text); }
 .tn-price-empty-line { margin: 0 0 8px; font: 400 14px var(--font-body); color: var(--c-text-3); }
 .tn-price-empty .tn-wish-checked { padding: 0; }
+.tn-price-refused { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; font: 400 13px var(--font-body); color: var(--c-highlight); }
 .tn-price-checking { display: flex; flex-direction: column; gap: 12px; }
 .tn-price-ghost { height: 52px; border-radius: 10px; background: color-mix(in srgb, var(--c-text) 5%, transparent); animation: tn-price-wait 1.4s ease-in-out infinite alternate; }
 @keyframes tn-price-wait { to { opacity: 0.45; } }

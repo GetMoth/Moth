@@ -62,6 +62,40 @@ describe("device rows", () => {
     expect(onOpenSync).toHaveBeenCalled();
   });
 
+  it("says what went wrong when Sync now could not reach a device", async () => {
+    const api = fixtureApi();
+    api.syncDevicesNow = () => Promise.resolve({ exported: 0, imported: 0, rejected: 0, problems: ["Mira's phone did not answer."], failures: [] });
+    const user = mount(undefined, api);
+    await user.click(await screen.findByRole("button", { name: "Sync now" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Mira's phone did not answer.");
+  });
+
+  it("keeps a failed sync on the summary until a later sync succeeds", async () => {
+    const api = fixtureApi();
+    const clean = { exported: 0, imported: 0, rejected: 0, problems: [], failures: [] };
+    api.syncDevicesNow = () => Promise.resolve({ ...clean, problems: ["Mira's phone did not answer."] });
+    const page = () => (
+      <ApiContext.Provider value={api}>
+        <ShellProvider initialScreen="settings" captureKeys={false}>
+          <Rows />
+        </ShellProvider>
+      </ApiContext.Provider>
+    );
+    const user = userEvent.setup();
+    const first = render(page());
+    await user.click(await screen.findByRole("button", { name: "Sync now" }));
+    await screen.findByText("The last sync had problems");
+    first.unmount();
+    render(page());
+    expect(await screen.findByText("The last sync had problems")).toBeInTheDocument();
+    expect(screen.getByRole("alert")).toHaveTextContent("Mira's phone did not answer.");
+    api.syncDevicesNow = () => Promise.resolve(clean);
+    await user.click(screen.getByRole("button", { name: "Sync now" }));
+    expect(await screen.findByText("Synced just now")).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.queryByText("The last sync had problems")).toBeNull();
+  });
+
   it("lists the devices", async () => {
     mount();
     expect(await screen.findByText("Mira's phone", { selector: ".st-row-label" })).toBeInTheDocument();

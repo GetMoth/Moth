@@ -44,6 +44,20 @@ describe("ProgressStrip", () => {
     expect(onPick).toHaveBeenCalledWith(2, undefined);
   });
 
+  it("shows a column's value on tap or arrow keys, and a tap still opens a pickable group", () => {
+    const onPick = vi.fn();
+    render(<ProgressStrip strip={strip(20)} onPick={onPick} />);
+    const columns = screen.getAllByRole("img", { name: /^Week/ });
+    expect(columns.filter((c) => c.tabIndex === 0)).toEqual([columns[19]]);
+    fireEvent.click(columns[2]!);
+    expect(screen.getByRole("status")).toHaveTextContent("Week 3, 3h, mostly Hades");
+    expect(onPick).toHaveBeenCalledWith(1, undefined);
+    columns[2]!.focus();
+    fireEvent.keyDown(columns[2]!, { key: "ArrowRight" });
+    expect(columns[3]).toHaveFocus();
+    expect(screen.getByRole("status")).toHaveTextContent("Week 4,");
+  });
+
   it("one game that topped every group replaces the list with a single line", () => {
     const same = { cover: { appid: "1", name: "Hades" }, line: "Hades topped all 5 months", hours_label: "40h" };
     render(<ProgressStrip strip={{ ...strip(20), same_top: same }} onPick={() => {}} />);

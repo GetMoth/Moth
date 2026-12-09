@@ -78,8 +78,9 @@ describe("Deals", () => {
   });
 
   it("says when the key was refused", async () => {
-    await show("?prices=error");
-    expect(screen.getByRole("button", { name: "Fix the key" })).toBeTruthy();
+    const { panel } = await show("?prices=error");
+    expect(await within(panel).findByRole("button", { name: "Fix the key" })).toBeTruthy();
+    expect(within(panel).getByRole("list", { name: "Deals" })).toBeTruthy();
   });
 
   it("says so when nothing is on sale, and offers everything else", async () => {

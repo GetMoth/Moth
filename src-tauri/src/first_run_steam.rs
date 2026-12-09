@@ -17,7 +17,6 @@ use crate::steam_local_read::{self, LocalRead};
 
 const FOLDER_FILE: &str = "steam_folder";
 const COVERS: usize = 9;
-const SHOWN_ACCOUNTS: usize = 3;
 const DAY: i64 = 86_400;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -65,7 +64,7 @@ pub struct SteamKeyStatus {
 #[cfg_attr(test, derive(ts_rs::TS), ts(export))]
 pub struct SteamLibraryRead {
     pub state: SteamLibraryState,
-    /// Most recent first, at most three. Names and dates only: no totals per account, the PC may be shared.
+    /// Most recent first. Names and dates only: no totals per account, the PC may be shared.
     pub accounts: Vec<SteamLocalAccount>,
     /// The account the figures belong to.
     pub chosen: Option<String>,
@@ -79,29 +78,17 @@ pub struct SteamLibraryRead {
     pub key: SteamKeyStatus,
 }
 
-/// The account the person picked on the several-accounts screen, kept until first run is done.
+/// The account the person picked on the several-accounts screen, and the one this step's accept linked where none was, both kept until first run is done.
 #[derive(Default)]
-pub struct FirstRunSteam(Mutex<Option<String>>);
+pub struct FirstRunSteam(Mutex<Option<String>>, Mutex<Option<String>>);
 
 fn no_key() -> SteamKeyStatus {
     SteamKeyStatus { state: SteamKeyState::None, owned: None, shared: None }
 }
 
-fn installed_games(roots: &[PathBuf]) -> u32 {
-    roots
-        .iter()
-        .filter_map(|r| std::fs::read_dir(r.join("steamapps")).ok())
-        .flat_map(|d| d.filter_map(Result::ok))
-        .filter(|e| e.file_name().to_str().is_some_and(|n| n.starts_with("appmanifest_") && n.ends_with(".acf")))
-        .count()
-        .try_into()
-        .unwrap_or(u32::MAX)
-}
-
 fn accounts_view(accounts: &[moth_core::installed::steam_local::LocalAccount], now: i64) -> Vec<SteamLocalAccount> {
     accounts
         .iter()
-        .take(SHOWN_ACCOUNTS)
         .map(|a| SteamLocalAccount { id: a.steam_id.clone(), display_name: a.display_name.clone(), last_signed_in: a.last_seen, days_ago: u32::try_from(((now - a.last_seen).max(0)) / DAY).unwrap_or(u32::MAX) })
         .collect()
 }
@@ -180,7 +167,7 @@ fn read_now(state: &AppState, picked: Option<&str>, folder: Option<&Path>) -> St
     let env = Env::from_process(None, vec![]);
     let local = steam_local_read::read_with_folder(&env, picked, folder);
     let roots: Vec<PathBuf> = folder.map(Path::to_path_buf).into_iter().chain(crate::installed_scan::steam_roots(&env, &moth_core::installed::locations::locations(&env.paths))).collect();
-    build(local, picked, chrono::Utc::now().timestamp(), folder.is_some(), installed_games(&roots), key_status(state))
+    build(local, picked, chrono::Utc::now().timestamp(), folder.is_some(), crate::installed_scan::steam_manifest_count(&roots), key_status(state))
 }
 
 fn current(app: &AppHandle) -> SteamLibraryRead {
@@ -236,15 +223,39 @@ pub fn first_run_steam_accept(app: AppHandle, wiping: State<crate::wiping::Wipin
     };
     let state = app.state::<AppState>();
     let conn = crate::db::open(&state.db_path()).map_err(|e| e.to_string())?;
+    let unlinked = crate::repo::linked_steam_id(&conn).map_err(|e| e.to_string())?.is_none();
     crate::steam_setup::connect_local(&state.data_dir, &conn, &id).map_err(|e| format!("{e:#}"))?;
+    if let (true, Ok(mut added)) = (unlinked, app.state::<FirstRunSteam>().1.lock()) {
+        *added = Some(id);
+    }
     Ok(read)
 }
 
-/// Adds nothing from Steam and forgets the account choice.
+/// Takes back a link this step's accept made. A saved key or sign-in, or a different account, means the person connected Steam some other way since, and it stays.
+fn undo_accept(repo_root: &Path, data_dir: &Path, conn: &rusqlite::Connection, added: &str) -> anyhow::Result<()> {
+    let other_way = crate::steam_setup::steam_key(repo_root, data_dir).is_some() || crate::steam_qr::signed_in(data_dir);
+    if other_way || crate::repo::linked_steam_id(conn)?.as_deref() != Some(added) {
+        return Ok(());
+    }
+    crate::steam_setup::disconnect(repo_root, data_dir, conn)
+}
+
+/// Adds nothing from Steam, takes back an earlier accept and forgets the account choice.
 #[tauri::command(async)]
-pub fn first_run_steam_skip(picked: State<FirstRunSteam>) -> IpcResult<()> {
-    if let Ok(mut slot) = picked.0.lock() {
+pub fn first_run_steam_skip(app: AppHandle, wiping: State<crate::wiping::Wiping>) -> IpcResult<()> {
+    wiping.check()?;
+    let kept = app.state::<FirstRunSteam>();
+    if let Ok(mut slot) = kept.0.lock() {
         *slot = None;
+    }
+    let added = kept.1.lock().ok().and_then(|g| g.clone());
+    if let Some(id) = added {
+        let state = app.state::<AppState>();
+        let conn = crate::db::open(&state.db_path()).map_err(|e| e.to_string())?;
+        undo_accept(&state.repo_root, &state.data_dir, &conn, &id).map_err(|e| format!("{e:#}"))?;
+        if let Ok(mut slot) = kept.1.lock() {
+            *slot = None;
+        }
     }
     Ok(())
 }
@@ -308,9 +319,9 @@ mod tests {
     }
 
     #[test]
-    fn at_most_three_accounts_are_shown() {
+    fn every_account_on_the_pc_can_be_picked() {
         let accounts = (1..=5).map(|n| account(&format!("7656119800000000{n}"), 100 - n)).collect();
-        assert_eq!(build(found(accounts), None, 100, false, 0, no_key()).accounts.len(), 3);
+        assert_eq!(build(found(accounts), None, 100, false, 0, no_key()).accounts.len(), 5);
     }
 
     #[test]
@@ -318,6 +329,39 @@ mod tests {
         assert_eq!(build(LocalRead::NotInstalled, None, 0, false, 0, no_key()).state, SteamLibraryState::Nothing);
         assert_eq!(build(LocalRead::NoAccount, None, 0, false, 0, no_key()).state, SteamLibraryState::NoAccount);
         assert_eq!(build(LocalRead::Unreadable, None, 0, false, 4, no_key()).state, SteamLibraryState::InstalledOnly);
+    }
+
+    #[test]
+    fn installed_games_in_extra_library_folders_are_counted_once() {
+        let dir = std::env::temp_dir().join(format!("moth-steamlibs-{}", uuid::Uuid::new_v4()));
+        let (root, extra) = (dir.join("Steam"), dir.join("More"));
+        std::fs::create_dir_all(root.join("steamapps")).unwrap();
+        std::fs::create_dir_all(extra.join("steamapps")).unwrap();
+        std::fs::write(root.join("steamapps/appmanifest_10.acf"), "").unwrap();
+        std::fs::write(extra.join("steamapps/appmanifest_10.acf"), "").unwrap();
+        std::fs::write(extra.join("steamapps/appmanifest_20.acf"), "").unwrap();
+        let listed = |p: &std::path::Path| p.display().to_string().replace('\\', "\\\\");
+        std::fs::write(root.join("steamapps/libraryfolders.vdf"), format!("\"libraryfolders\"\n{{\n\"0\" {{ \"path\" \"{}\" }}\n\"1\" {{ \"path\" \"{}\" }}\n}}\n", listed(&root), listed(&extra))).unwrap();
+        assert_eq!(crate::installed_scan::steam_manifest_count(&[root.clone(), root]), 2);
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn skipping_after_accepting_unlinks_only_what_the_accept_linked() {
+        let dir = std::env::temp_dir().join(format!("moth-steamskip-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let conn = crate::db::open(&dir.join("moth.sqlite3")).unwrap();
+        let id = "76561198000000001";
+        crate::steam_setup::connect_local(&dir, &conn, id).unwrap();
+        undo_accept(&dir, &dir, &conn, "76561198000000002").unwrap();
+        assert_eq!(crate::repo::linked_steam_id(&conn).unwrap().as_deref(), Some(id));
+        crate::secrets::save(&crate::steam_setup::key_path(&dir), b"0123456789ABCDEF0123456789ABCD12").unwrap();
+        undo_accept(&dir, &dir, &conn, id).unwrap();
+        assert!(crate::repo::linked_steam_id(&conn).unwrap().is_some(), "a key added since keeps Steam");
+        crate::secrets::remove(&crate::steam_setup::key_path(&dir)).unwrap();
+        undo_accept(&dir, &dir, &conn, id).unwrap();
+        assert_eq!(crate::repo::linked_steam_id(&conn).unwrap(), None);
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]

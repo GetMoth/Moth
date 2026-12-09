@@ -39,7 +39,7 @@ export function ThemeKey({ support, onChanged }: { support: boolean; onChanged: 
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ tone: "ok" | "bad"; text: string; pasted?: boolean } | null>(null);
-  const [packs, setPacks] = useState<{ tone: "ok" | "bad"; text: string } | null>(null);
+  const [packs, setPacks] = useState<{ tone: "ok" | "bad"; text: string; retry?: boolean } | null>(null);
   const [held, setHeld] = useState<LicenceInfo[]>([]);
 
   const load = useCallback(() => {
@@ -50,9 +50,15 @@ export function ThemeKey({ support, onChanged }: { support: boolean; onChanged: 
   /** Fetches the packs the new key opens; the line says what happened, or goes away when nothing needed fetching. */
   const download = async () => {
     setPacks({ tone: "ok", text: t("Downloading your themes…") });
-    const done = await api.downloadThemePacks().catch(() => null);
-    setPacks(done?.message ? { tone: done.failed.length > 0 ? "bad" : "ok", text: done.message } : null);
-    if (done?.added.length) {
+    let done;
+    try {
+      done = await api.downloadThemePacks();
+    } catch (e) {
+      setPacks({ tone: "bad", text: messageOf(e), retry: true });
+      return;
+    }
+    setPacks(done.message ? { tone: done.failed.length > 0 ? "bad" : "ok", text: done.message, retry: done.failed.length > 0 } : null);
+    if (done.added.length) {
       await loadPacks(api);
       onChanged();
     }
@@ -149,6 +155,11 @@ export function ThemeKey({ support, onChanged }: { support: boolean; onChanged: 
                 <Icon name={packs.tone === "ok" ? "download-simple" : "warning-circle"} size={16} />
                 {packs.text}
               </span>
+            )}
+            {packs?.retry && (
+              <button type="button" className="st-key-file" disabled={busy} onClick={() => void download()}>
+                {t("Try again")}
+              </button>
             )}
           </div>
           {held.length > 0 && (
