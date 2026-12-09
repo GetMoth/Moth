@@ -288,10 +288,12 @@ fn step_12_tables_added_after_versions(conn: &mut Connection) -> Result<()> {
 }
 
 fn step_13_snapshot_read_times(conn: &mut Connection) -> Result<()> {
-    ensure_column(conn, "library_snapshot_games", "read_at", "TEXT")?;
-    ensure_column(conn, "library_snapshot_games", "measured", "INTEGER NOT NULL DEFAULT 1")?;
-    conn.pragma_update(None, "user_version", 13)?;
-    Ok(())
+    crate::db::write(conn, |tx| {
+        ensure_column(tx, "library_snapshot_games", "read_at", "TEXT")?;
+        ensure_column(tx, "library_snapshot_games", "measured", "INTEGER NOT NULL DEFAULT 1")?;
+        tx.pragma_update(None, "user_version", 13)?;
+        Ok::<_, anyhow::Error>(())
+    })
 }
 
 fn step_14_snapshot_headers_and_first_listing_index(conn: &mut Connection) -> Result<()> {

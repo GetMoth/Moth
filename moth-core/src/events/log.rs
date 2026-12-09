@@ -79,7 +79,8 @@ impl Serialize for Event {
 }
 
 impl Event {
-    fn sorts_before(&self, other: &Event) -> bool {
+    /// Of two events with the same id and different content, whether this one is the one every device keeps.
+    pub fn sorts_before(&self, other: &Event) -> bool {
         match self.hlc.cmp(&other.hlc) {
             std::cmp::Ordering::Equal => serde_json::to_string(self).unwrap_or_default() < serde_json::to_string(other).unwrap_or_default(),
             order => order.is_lt(),
