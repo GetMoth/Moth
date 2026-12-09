@@ -26,7 +26,7 @@ sha2 = { version = "0.10", default-features = false }
 base64 = { version = "0.23", default-features = false, features = ["alloc"] }
 ed25519-dalek = { version = "2", default-features = false }
 # Draws the Steam sign-in QR code locally; no default features, so no image crate and no dependencies.
-qrcode = { version = "0.14.1", default-features = false }
+qrcode = { version = "0.15.0", default-features = false }
 
 [features]
 ts = ["dep:ts-rs"]
