@@ -34,10 +34,10 @@ function RemoveMenu({ row, onRemove }: { row: DecisionRow; onRemove: (eventId: s
       box.current?.querySelector<HTMLButtonElement>("button")?.focus();
     };
     document.addEventListener("pointerdown", away);
-    document.addEventListener("keydown", onKey, true);
+    window.addEventListener("keydown", onKey, true);
     return () => {
       document.removeEventListener("pointerdown", away);
-      document.removeEventListener("keydown", onKey, true);
+      window.removeEventListener("keydown", onKey, true);
     };
   }, [open]);
   if (!menu) return null;
@@ -74,7 +74,7 @@ function RemoveMenu({ row, onRemove }: { row: DecisionRow; onRemove: (eventId: s
           onClose={() => setAsking(null)}
           actions={
             <>
-              <Button variant="ghost" onClick={() => setAsking(null)}>
+              <Button variant="ghost" autoFocus onClick={() => setAsking(null)}>
                 {t("Cancel")}
               </Button>
               <Button
@@ -222,7 +222,7 @@ export function NeedsDecision({ appid }: { appid?: string } = {}) {
           onClose={() => setMerging(false)}
           actions={
             <>
-              <Button variant="ghost" onClick={() => setMerging(false)}>
+              <Button variant="ghost" autoFocus onClick={() => setMerging(false)}>
                 {t("Cancel")}
               </Button>
               <Button variant="primary" onClick={mergeAll}>

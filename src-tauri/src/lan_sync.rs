@@ -991,15 +991,13 @@ fn key_step(app: &tauri::AppHandle, data_dir: &std::path::Path, conn: &Connectio
     }
     use tauri::Emitter;
     app.emit(crate::events::DATA_CHANGED, ()).ok();
-    if crate::itad_key::load(data_dir).is_some() {
-        let (data_dir, gate) = (data_dir.to_path_buf(), app.try_state::<crate::sync_control::SyncControl>().map(|c| c.gate(&wiping)));
-        if let Some(gate) = gate {
-            std::thread::spawn(move || {
-                if let Ok(mut conn) = crate::db::open(&data_dir.join("moth.sqlite3")) {
-                    crate::itad_commands::refresh_in(&mut conn, &data_dir, &gate);
-                }
-            });
-        }
+    if let Some(gate) = app.try_state::<crate::sync_control::SyncControl>().map(|c| c.gate(&wiping)) {
+        let data_dir = data_dir.to_path_buf();
+        std::thread::spawn(move || {
+            if let Ok(mut conn) = crate::db::open(&data_dir.join("moth.sqlite3")) {
+                crate::itad_commands::refresh_in(&mut conn, &data_dir, &gate);
+            }
+        });
     }
 }
 

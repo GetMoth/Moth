@@ -1140,7 +1140,7 @@
  "With a key, your wishlist game names go to isthereanydeal.com once a day.": "Kulccsal a kívánságlistád játékainak nevei naponta egyszer az isthereanydeal.com-ra kerülnek.",
  "about {}": "kb. {}",
  "+{} more": "+{} további",
- "Can't reach the other device.": "A másik eszköz nem érhető el.",
+ "Pairing stopped answering.": "A párosítás nem válaszol.",
  "Disconnect {}?": "{} leválasztása?",
  "Handles use {} to {} letters, numbers, dots and underscores. No spaces.": "Az azonosító {}–{} betűből, számból, pontból és aláhúzásból állhat. Szóköz nélkül.",
  "Importing…": "Importálás…",

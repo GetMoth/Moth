@@ -1130,7 +1130,7 @@
  "With a key, your wishlist game names go to isthereanydeal.com once a day.": "Med en nøgle sendes navnene på spillene på din ønskeliste til isthereanydeal.com én gang om dagen.",
  "about {}": "ca. {}",
  "+{} more": "+{} mere",
- "Can't reach the other device.": "Kan ikke få forbindelse til den anden enhed.",
+ "Pairing stopped answering.": "Parringen svarer ikke længere.",
  "Disconnect {}?": "Afbryd {}?",
  "Handles use {} to {} letters, numbers, dots and underscores. No spaces.": "Brugernavne har {} til {} bogstaver, tal, punktummer og understregninger. Ingen mellemrum.",
  "Importing…": "Importerer…",

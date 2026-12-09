@@ -57,6 +57,7 @@ pub fn tonight_queue_move_now(state: State<AppState>, undo: State<UndoStore>, ap
 /// `None` when the game is not in the queue as shown: nothing moves, so nothing is saved or announced.
 fn move_in_queue(conn: &rusqlite::Connection, data_dir: &std::path::Path, prefs: &mut moth_core::prefs::Prefs, appid: &str, to_index: usize) -> Result<Option<String>, String> {
     ensure_game_known(conn, appid)?;
+    crate::tonight::queue_as_shown(conn, data_dir, prefs, appid).map_err(|e| e.to_string())?;
     let steam_id = repo::linked_steam_id(conn).map_err(|e| e.to_string())?;
     let sessions = repo::load_sessions(conn).map_err(|e| e.to_string())?;
     let cards = views::compute_games(conn, data_dir, steam_id.as_deref(), &sessions, prefs).map_err(|e| e.to_string())?;
@@ -86,7 +87,11 @@ pub async fn tonight_queue_remove(app: tauri::AppHandle, appid: String) -> IpcRe
 }
 
 pub fn tonight_queue_remove_now(state: State<AppState>, undo: State<UndoStore>, appid: String) -> Change {
-    crate::tonight::change_if(&state, &undo, |conn, prefs| Ok(remove_from_queue(prefs, &appid).then(|| toasts::queue_removed(crate::repo::language(conn), &crate::tonight::name_of(conn, &appid)))))
+    let data_dir = state.data_dir.clone();
+    crate::tonight::change_if(&state, &undo, |conn, prefs| {
+        crate::tonight::queue_as_shown(conn, &data_dir, prefs, &appid).map_err(|e| e.to_string())?;
+        Ok(remove_from_queue(prefs, &appid).then(|| toasts::queue_removed(crate::repo::language(conn), &crate::tonight::name_of(conn, &appid))))
+    })
 }
 
 /// `false` when the game was not in the queue: nothing changes, so nothing is saved or announced.
@@ -120,17 +125,28 @@ pub fn tonight_set_pin_now(state: State<AppState>, undo: State<UndoStore>, appid
             ensure_game_known(conn, &appid)?;
         }
         let name = crate::tonight::name_of(conn, &appid);
-        match lane {
-            Some(l) if (0..crate::prefs::MAX_PLAN_LANES).contains(&l) => {
-                prefs.plan_pins.insert(appid, l);
-            }
-            Some(l) => return Err(format!("lane {l} is outside 0..{}", crate::prefs::MAX_PLAN_LANES)),
-            None => {
-                prefs.plan_pins.remove(&appid);
-            }
-        }
+        apply_pin(conn, &state.data_dir, prefs, &appid, lane)?;
         Ok(toasts::pin_set(crate::repo::language(conn), &name, lane))
     })
+}
+
+fn apply_pin(conn: &rusqlite::Connection, data_dir: &std::path::Path, prefs: &mut moth_core::prefs::Prefs, appid: &str, lane: Option<i64>) -> Result<(), String> {
+    if let Some(l) = lane.filter(|l| !(0..crate::prefs::MAX_PLAN_LANES).contains(l)) {
+        return Err(format!("lane {l} is outside 0..{}", crate::prefs::MAX_PLAN_LANES));
+    }
+    let (target, others) = crate::tonight::edit_copies(conn, data_dir, prefs, appid, |p, a| p.plan_pins.contains_key(a)).map_err(|e| e.to_string())?;
+    for other in &others {
+        prefs.plan_pins.remove(other);
+    }
+    match lane {
+        Some(l) => {
+            prefs.plan_pins.insert(target, l);
+        }
+        None => {
+            prefs.plan_pins.remove(&target);
+        }
+    }
+    Ok(())
 }
 
 /// A date as `YYYY-MM-DD`, zero-padded: chrono also reads `2026-1-5`, and the stored text is compared
@@ -151,18 +167,35 @@ pub fn tonight_set_due_now(state: State<AppState>, undo: State<UndoStore>, appid
         ensure_game_known(conn, &appid)?;
         let name = crate::tonight::name_of(conn, &appid);
         let set = due.is_some();
-        prefs.plan_due_release.remove(&appid);
-        clear_moved_note(conn, &appid)?;
-        match due {
-            Some(d) => {
-                prefs.plan_due.insert(appid, iso_day(&d)?.1);
-            }
-            None => {
-                prefs.plan_due.remove(&appid);
-            }
-        }
+        apply_due(conn, &state.data_dir, prefs, &appid, due)?;
         Ok(toasts::due_set(crate::repo::language(conn), &name, set))
     })
+}
+
+fn due_copy(conn: &rusqlite::Connection, data_dir: &std::path::Path, prefs: &mut moth_core::prefs::Prefs, appid: &str) -> Result<String, String> {
+    let holds = |p: &moth_core::prefs::Prefs, a: &str| p.plan_due.contains_key(a) || p.plan_due_release.contains_key(a) || p.game_goals.contains_key(a);
+    let (target, others) = crate::tonight::edit_copies(conn, data_dir, prefs, appid, holds).map_err(|e| e.to_string())?;
+    for other in &others {
+        prefs.plan_due.remove(other);
+        prefs.plan_due_release.remove(other);
+        clear_moved_note(conn, other)?;
+    }
+    clear_moved_note(conn, &target)?;
+    Ok(target)
+}
+
+fn apply_due(conn: &rusqlite::Connection, data_dir: &std::path::Path, prefs: &mut moth_core::prefs::Prefs, appid: &str, due: Option<String>) -> Result<(), String> {
+    let target = due_copy(conn, data_dir, prefs, appid)?;
+    prefs.plan_due_release.remove(&target);
+    match due {
+        Some(d) => {
+            prefs.plan_due.insert(target, iso_day(&d)?.1);
+        }
+        None => {
+            prefs.plan_due.remove(&target);
+        }
+    }
+    Ok(())
 }
 
 #[tauri::command]
@@ -291,12 +324,12 @@ pub fn tonight_set_due_release_now(state: State<AppState>, undo: State<UndoStore
     crate::tonight::change(&state, &undo, |conn, prefs| {
         ensure_game_known(conn, &appid)?;
         let name = crate::tonight::name_of(conn, &appid);
-        clear_moved_note(conn, &appid)?;
+        let target = due_copy(conn, &state.data_dir, prefs, &appid)?;
         let Some(release) = release_appid else {
-            moth_core::finish_release::set_release(crate::repo::language(conn), prefs, std::slice::from_ref(&appid), None, &|_| false)?;
-            return Ok(toasts::due_set(crate::repo::language(conn), &name, prefs.plan_due.contains_key(&appid)));
+            moth_core::finish_release::set_release(crate::repo::language(conn), prefs, std::slice::from_ref(&target), None, &|_| false)?;
+            return Ok(toasts::due_set(crate::repo::language(conn), &name, prefs.plan_due.contains_key(&target)));
         };
-        let dated = link_release(crate::repo::language(conn), &state.data_dir, prefs, &appid, &release)?;
+        let dated = link_release(crate::repo::language(conn), &state.data_dir, prefs, &target, &release)?;
         Ok(if dated { toasts::due_set(crate::repo::language(conn), &name, true) } else { toasts::goal_waits_for_date(crate::repo::language(conn)) })
     })
 }
@@ -380,6 +413,29 @@ mod tests {
             let head: String = body.lines().take(10).collect::<Vec<_>>().join("\n");
             assert!(head.contains("ensure_game_known"), "{name}");
         }
+    }
+
+    #[test]
+    fn a_pin_or_date_edit_on_the_live_row_acts_on_the_queued_copy() {
+        let dir = std::env::temp_dir().join(format!("moth-live-edit-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let conn = crate::db::open(&dir.join("moth.sqlite3")).unwrap();
+        crate::game_kinds::tests::mixed_group(&conn, ["game", "game"]);
+        crate::live::with_state(&conn, |s| s.start_timer("1145360", chrono::Utc::now(), "t".into())).unwrap();
+        let mut prefs = moth_core::prefs::Prefs { selected: vec!["gog:9".into()], ..Default::default() };
+        apply_pin(&conn, &dir, &mut prefs, "1145360", Some(1)).unwrap();
+        apply_due(&conn, &dir, &mut prefs, "1145360", Some("2027-01-05".into())).unwrap();
+        assert_eq!((prefs.plan_pins.get("gog:9"), prefs.plan_pins.len()), (Some(&1), 1));
+        assert_eq!((prefs.plan_due.get("gog:9").map(String::as_str), prefs.plan_due.len()), (Some("2027-01-05"), 1));
+        apply_pin(&conn, &dir, &mut prefs, "1145360", Some(0)).unwrap();
+        apply_due(&conn, &dir, &mut prefs, "1145360", Some("2027-02-01".into())).unwrap();
+        assert_eq!((prefs.plan_pins.get("gog:9"), prefs.plan_due.get("gog:9").map(String::as_str)), (Some(&0), Some("2027-02-01")));
+        prefs.plan_pins.insert("1145360".into(), 1);
+        prefs.plan_due.insert("1145360".into(), "2027-03-01".into());
+        apply_pin(&conn, &dir, &mut prefs, "1145360", None).unwrap();
+        apply_due(&conn, &dir, &mut prefs, "1145360", None).unwrap();
+        assert!(prefs.plan_pins.is_empty() && prefs.plan_due.is_empty());
+        std::fs::remove_dir_all(&dir).ok();
     }
 
     #[test]

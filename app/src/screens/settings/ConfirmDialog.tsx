@@ -11,7 +11,7 @@ export function ConfirmDialog({ title, confirm, onConfirm, onClose, children }: 
       onClose={onClose}
       actions={
         <>
-          <Button variant="ghost" onClick={onClose}>
+          <Button variant="ghost" autoFocus onClick={onClose}>
             {t("Cancel")}
           </Button>
           <Button

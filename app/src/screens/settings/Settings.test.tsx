@@ -668,6 +668,19 @@ describe("Settings store sync", () => {
     expect((await header()).getByRole("button", { name: "Refresh all stores" })).toBeInTheDocument();
   });
 
+  it("announces progress to a screen reader and leaves the ending to the toast", async () => {
+    const user = userEvent.setup();
+    const finishAll: { current: (s: SyncSummary) => void } = { current: () => undefined };
+    const syncLibrary = vi.fn(() => new Promise<SyncSummary>((resolve) => (finishAll.current = resolve)));
+    const { push } = setup({ syncLibrary });
+    await user.click((await header()).getByRole("button", { name: "Refresh all stores" }));
+    push(progress("Rarity 31 of 72"));
+    await waitFor(() => expect(screen.getByTestId("sync-announce")).toHaveTextContent("Rarity 31 of 72"));
+    finishAll.current(summary("Sync stopped. What was fetched is kept.", "cancelled"));
+    expect((await screen.findByText(/^Sync stopped/)).closest("[aria-live]")).not.toBeNull();
+    await waitFor(() => expect(screen.getByTestId("sync-announce")).toBeEmptyDOMElement());
+  });
+
   it("the command palette offers Refresh all stores from any screen and turns into Cancel refresh while running", async () => {
     const user = userEvent.setup();
     const syncLibrary = vi.fn(() => new Promise<SyncSummary>(() => undefined));

@@ -1108,7 +1108,7 @@
  "With a key, your wishlist game names go to isthereanydeal.com once a day.": "使用密钥后，你愿望单中的游戏名称每天会发送到 isthereanydeal.com 一次。",
  "about {}": "约 {}",
  "+{} more": "另有 {} 项",
- "Can't reach the other device.": "无法连接到另一台设备。",
+ "Pairing stopped answering.": "配对没有响应了。",
  "Disconnect {}?": "要断开 {} 吗？",
  "Handles use {} to {} letters, numbers, dots and underscores. No spaces.": "用户名由 {} 到 {} 个字母、数字、点和下划线组成，不能有空格。",
  "Importing…": "正在导入…",

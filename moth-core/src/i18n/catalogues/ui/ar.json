@@ -1218,7 +1218,7 @@
  "With a key, your wishlist game names go to isthereanydeal.com once a day.": "مع المفتاح، تُرسل أسماء ألعاب قائمة أمنياتك إلى isthereanydeal.com مرة في اليوم.",
  "about {}": "نحو {}",
  "+{} more": "+{} أخرى",
- "Can't reach the other device.": "تعذّر الوصول إلى الجهاز الآخر.",
+ "Pairing stopped answering.": "توقّف الاقتران عن الاستجابة.",
  "Disconnect {}?": "فصل {}؟",
  "Handles use {} to {} letters, numbers, dots and underscores. No spaces.": "يتكوّن المعرّف من {} إلى {} من الحروف والأرقام والنقاط والشرطات السفلية. بلا مسافات.",
  "Importing…": "جارٍ الاستيراد…",

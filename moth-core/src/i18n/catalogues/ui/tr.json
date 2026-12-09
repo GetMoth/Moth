@@ -1130,7 +1130,7 @@
  "With a key, your wishlist game names go to isthereanydeal.com once a day.": "Anahtarla, istek listendeki oyunların adları günde bir kez isthereanydeal.com'a gönderilir.",
  "about {}": "yaklaşık {}",
  "+{} more": "+{} tane daha",
- "Can't reach the other device.": "Diğer cihaza ulaşılamıyor.",
+ "Pairing stopped answering.": "Eşleştirme yanıt vermiyor.",
  "Disconnect {}?": "{} bağlantısı kesilsin mi?",
  "Handles use {} to {} letters, numbers, dots and underscores. No spaces.": "Kullanıcı adında {} ile {} arasında harf, rakam, nokta ve alt çizgi olur. Boşluk olmaz.",
  "Importing…": "İçe aktarılıyor…",

@@ -77,11 +77,13 @@ function Solo({ unit, zoom }: { unit: ProgressUnit; zoom: ProgressZoom | null })
 
 function walk(e: KeyboardEvent<HTMLElement>) {
   if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
-  e.preventDefault();
-  e.stopPropagation();
   const columns = [...(e.currentTarget.closest(".yp-chart")?.querySelectorAll<HTMLElement>(".yp-col") ?? [])];
   const forward = (e.key === "ArrowRight") !== (getComputedStyle(e.currentTarget).direction === "rtl");
-  columns[columns.indexOf(e.currentTarget) + (forward ? 1 : -1)]?.focus();
+  const next = columns[columns.indexOf(e.currentTarget) + (forward ? 1 : -1)];
+  if (!next) return;
+  e.preventDefault();
+  e.stopPropagation();
+  next.focus();
 }
 
 function Column({ unit, mode, dots, stop, onPeek }: { unit: ProgressUnit; mode: Mode; dots: boolean; stop: boolean; onPeek: (aria: string) => void }) {
@@ -176,9 +178,10 @@ export function ProgressStrip({ strip, onPick }: ProgressStripProps) {
   const units = strip.groups.flatMap((g) => g.units);
   const mode = modeOf(units.length);
   const dots = strip.kind === "days";
-  const stop = units.find((u) => u.now) ?? units[0];
   const [peek, setPeek] = useState<string | null>(null);
-  const peeked = units.some((u) => u.aria === peek) ? peek : null;
+  const seen = units.find((u) => u.aria === peek);
+  const stop = seen ?? units.find((u) => u.now) ?? units[0];
+  const peeked = seen?.aria ?? null;
   return (
     <div className="yr-months-row yp-row">
       <div className="yp" data-mode={mode} data-count={units.length <= 5 ? "few" : "many"} data-chart={dots ? "dots" : "bars"}>

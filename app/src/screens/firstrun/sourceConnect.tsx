@@ -8,9 +8,11 @@ import { usePad } from "../../pad/padContext";
 import { messageOf } from "../../shell/useUndoable";
 import { ApiKeyDialog } from "../settings/ApiKeyDialog";
 import { CodeDialog } from "../settings/CodeDialog";
+import { ConfirmDialog } from "../settings/ConfirmDialog";
 import { ExperimentalConnectDialog } from "../settings/ExperimentalRows";
 import { LoginWindowFlow } from "../settings/LoginWindowFlow";
 import { SteamDialog } from "../settings/SteamDialog";
+import { t } from "../../i18n/t";
 
 export const EXPERIMENTAL_CONNECTORS: readonly string[] = ["playstation", "nintendo"];
 const LIVE = new Set(["connected", "syncing", "last_synced"]);
@@ -54,6 +56,7 @@ export function useSourceConnect({ onConnected, onChanged }: Options) {
   const [experimental, setExperimental] = useState<string | null>(null);
   const [blocked, setBlocked] = useState<ReadonlySet<string>>(new Set());
   const [busy, setBusy] = useState<string | null>(null);
+  const [leaving, setLeaving] = useState<FirstRunSourceTile | null>(null);
 
   const close = useCallback(() => {
     setConnecting(null);
@@ -92,7 +95,7 @@ export function useSourceConnect({ onConnected, onChanged }: Options) {
     );
   };
 
-  const disconnect = (tile: FirstRunSourceTile) => {
+  const leave = (tile: FirstRunSourceTile) => {
     setBusy(tile.id);
     const run = EXPERIMENTAL_CONNECTORS.includes(tile.id) ? api.disconnectExperimental(tile.id) : api.disconnectStore(tile.id as "steam" | "gog" | "epic" | "itch" | "xbox");
     run.then(
@@ -132,6 +135,11 @@ export function useSourceConnect({ onConnected, onChanged }: Options) {
       {connecting && (flow === "code_paste" || (flow === "login_window" && paste)) && connecting.code_dialog && (
         <CodeDialog store={connecting.id} copy={connecting.code_dialog} onClose={close} onConnected={() => done(connecting.id)} />
       )}
+      {leaving && (
+        <ConfirmDialog title={t("Disconnect {}?", leaving.name)} confirm={t("Disconnect")} onClose={() => setLeaving(null)} onConfirm={() => leave(leaving)}>
+          <p>{t("Your library and recorded sessions stay.")}</p>
+        </ConfirmDialog>
+      )}
       {experimental && (
         <ExperimentalConnectDialog
           id={experimental}
@@ -145,7 +153,7 @@ export function useSourceConnect({ onConnected, onChanged }: Options) {
     </>
   );
 
-  return { connect, disconnect, turnOff, busy, blocked, markBlocked, waiting, cancelWaiting: close, dialogs, closeFlow: close, done };
+  return { connect, disconnect: setLeaving, turnOff, busy, blocked, markBlocked, waiting, cancelWaiting: close, dialogs, closeFlow: close, done };
 }
 
 export type SourceConnect = ReturnType<typeof useSourceConnect>;

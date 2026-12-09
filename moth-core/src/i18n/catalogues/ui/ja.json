@@ -1108,7 +1108,7 @@
  "With a key, your wishlist game names go to isthereanydeal.com once a day.": "キーを使うと、ウィッシュリストのゲーム名が 1 日 1 回 isthereanydeal.com に送られます。",
  "about {}": "約{}",
  "+{} more": "他 {} 件",
- "Can't reach the other device.": "もう一方のデバイスに接続できません。",
+ "Pairing stopped answering.": "ペアリングが応答しなくなりました。",
  "Disconnect {}?": "{} の接続を解除しますか？",
  "Handles use {} to {} letters, numbers, dots and underscores. No spaces.": "ハンドルは {}～{} 文字の英字、数字、ドット、アンダースコアで入力します。スペースは使えません。",
  "Importing…": "インポート中…",

@@ -1172,7 +1172,7 @@
  "With a key, your wishlist game names go to isthereanydeal.com once a day.": "Sa ključem se imena igara sa tvoje liste želja jednom dnevno šalju na isthereanydeal.com.",
  "about {}": "oko {}",
  "+{} more": "+{} još",
- "Can't reach the other device.": "Drugi uređaj nije dostupan.",
+ "Pairing stopped answering.": "Uparivanje je prestalo da odgovara.",
  "Disconnect {}?": "Prekinuti vezu sa {}?",
  "Handles use {} to {} letters, numbers, dots and underscores. No spaces.": "Oznaka ima od {} do {} slova, brojeva, tačaka i donjih crta. Bez razmaka.",
  "Importing…": "Uvoz…",

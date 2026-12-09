@@ -1140,7 +1140,7 @@
  "With a key, your wishlist game names go to isthereanydeal.com once a day.": "Võtmega saadetakse sinu soovinimekirja mängude nimed kord päevas aadressile isthereanydeal.com.",
  "about {}": "umbes {}",
  "+{} more": "+{} veel",
- "Can't reach the other device.": "Teise seadmega ei saa ühendust.",
+ "Pairing stopped answering.": "Sidumine lakkas vastamast.",
  "Disconnect {}?": "Kas ühendada {} lahti?",
  "Handles use {} to {} letters, numbers, dots and underscores. No spaces.": "Kasutajanimes on {} kuni {} tähte, numbrit, punkti ja alakriipsu. Tühikuteta.",
  "Importing…": "Importimine…",

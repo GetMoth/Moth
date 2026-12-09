@@ -2630,6 +2630,9 @@ file layer and reuses `installed_scan`'s Steam roots (including the Windows regi
 
 The cache lists owned and family-shared games alike and nothing local tells them apart. So:
 - **No key:** every game found is playable and untagged (`local_steam_library`).
+- **Several accounts on the PC:** only games the picked account has played are listed, so the read is partial:
+  saved rows are kept, games are only added and hours only go up (`LibraryEnv::steam_local_partial`), and family
+  tags already stored stay.
 - **With a key:** the key's list is the owned set. A local game it does not list is added and marked
   `owned_games.family_shared = 1` (schema step 26), and the card shows it as Shared. A device without
   Steam keeps the rows already marked, so a sync there does not drop them (`family_shared`).
@@ -2646,7 +2649,11 @@ count, nine cover ids and the key status). `_pick` keeps the chosen account in m
 (sync reads it too, `remembered_folder`), `_accept` links the account with `steam_setup::connect_local` (no
 key, no marker, same cloud-game move as a key connect) and `_skip` forgets the pick and, when this run's
 `_accept` linked an account where none was linked, disconnects it again (not when a key or sign-in was added since;
-the memory ends with the app, and "Skip setup" and pairing leave Steam as it is). The installed count covers every
+the memory ends with the app, and "Skip setup" and pairing leave Steam as it is). The memory is tied to the run's
+`started_at`, so a replayed setup never takes back a link from an earlier run, and accepting a second account in the
+same run moves the memory to it. Taking back also removes the Steam rows the import wrote after the accept from
+`owned_games` and `shared_games`, so a phone paired later does not receive skipped games; rows that were there before
+the accept stay, as do snapshots. The installed count covers every
 folder in `libraryfolders.vdf`. The account's login name
 is never read and no file is written in Steam's folders.
 
@@ -6727,8 +6734,8 @@ The IsThereAnyDeal, SteamGridDB and IGDB keys are typed once. After each peer pa
 Deals and Wishlist prices work with no key; ITAD stays the optional upgrade. Both write the same `wishlist_prices` rows. A CheapShark row is recognised by its link (`https://www.cheapshark.com/redirect?dealID=`), which CheapShark's terms require for every deal link, so no schema change was needed: ITAD's save replaces the game's non-CheapShark rows (and takes over a shop both list), CheapShark's save only touches rows it wrote and never overwrites an ITAD row for the same shop, and it stores its cheapest-ever price as the history low only when ITAD has no match for the game.
 
 - **Terms kept:** descriptive User-Agent with the project mail, only wishlist games and released DLC, never a catalogue pass, no alerts endpoints. A `429` stores `blocked_until` from `Retry-After` (15 minutes when absent, at most 6 hours) and no call is sent before it.
-- **When it runs:** in every price refresh, with or without an ITAD key: each store sync, Deals Refresh and after saving a key. Game ids (Steam appid) or titles go to cheapshark.com; the Prices page in Settings says so. There is no switch.
-- **Calls:** `/stores` once per run, `/games?steamAppID=` or `?title=&exact=1` once per game (the id is kept for good in `cheapshark_state.json`; a miss is remembered 7 days), then `/games?ids=` in batches of 25. A game whose stored prices are under 6 hours old is skipped. One run looks up at most 40 games it has no id for; the rest wait for the next run. A lookup or batch that answers an error status or cannot be read is skipped (not remembered as a miss); only a rate limit, a pause, a stop or no connection ends the run. A run ends with the same pruning as ITAD's, so people without a key do not keep rows for games they removed.
+- **When it runs:** in every price refresh, with or without an ITAD key: each store sync, Deals Refresh, after saving a key, the half-hourly routine pass (so a phone or a desktop with no store still gets prices; a locked keychain is reported instead) and after paired devices pass each other keys or dates. Game ids (Steam appid) or titles go to cheapshark.com; the Prices page in Settings says so. There is no switch.
+- **Calls:** `/stores` once per run, `/games?steamAppID=` or `?title=&exact=1` once per game (the id is kept for good in `cheapshark_state.json`; a miss is remembered 7 days), then `/games?ids=` in batches of 25. A game whose stored prices are under 6 hours old is skipped, and so is one that was asked about in the last 6 hours and got nothing to store (`unpriced` in the state file), so the routine pass cannot ask the same question every half hour. One run looks up at most 40 games it has no id for; the rest wait for the next run. A lookup or batch that answers an error status or cannot be read is skipped (not remembered as a miss); only a rate limit, a pause, a stop or no connection ends the run. A run ends with the same pruning as ITAD's, so people without a key do not keep rows for games they removed.
 - **Currency:** CheapShark answers in dollars only. Rows are converted to the picked country's currency at save time with the daily table from `open.er-api.com` (ExchangeRate-API open access, no key; credit line required in the panel and in Settings). A currency with no rate, or whose table is more than 7 days old, stays in USD. The USD mark shows only when the picked country's currency is not USD. `DealItem.approx` is true for a converted CheapShark row, so the panel can say "about". Rows are not re-converted when the country changes; the next refresh does it, as with ITAD.
 - **Not built:** Steam's own price per country (`appdetails`) for exact Steam rows. A converted Steam row is therefore "about" too.
 - **State file:** `cheapshark_state.json` (ids, misses, rates, block time) is wiped by Delete all with the other price files, and is not written once a wipe has started.
@@ -6756,5 +6763,10 @@ goal, the run's own pace later). The queue's late callout therefore ends with th
 assumes, so the two are not read as one figure.
 
 "Time left" is the length minus hours played on every screen, with hours merged across store copies
-(`world::merged_progress`, which Plan applies too) and the open session counted. A goal's "to go" is
+(`world::merged_progress`, which Plan applies too) and the open session counted.
+While one copy is running, a queued copy of the same game stands in the queue under the running copy's id, so Plan
+lists it once, keeps its pin and date, and Remove, Move, pin and finish-by edits on that row reach the stored entry
+(a pin or date is written to the copy that already holds it, so a goal keeps its deadline, and the other copies' are
+cleared). A goal takes its length
+from the first copy that has one. A goal's "to go" is
 different on purpose: it is measured against the length the goal names.

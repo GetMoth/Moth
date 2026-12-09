@@ -3,6 +3,7 @@
 //! `steam_local_read`; nothing here writes Steam's files. See src-tauri/README.md "Steam library
 //! from the PC".
 
+use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
@@ -78,9 +79,45 @@ pub struct SteamLibraryRead {
     pub key: SteamKeyStatus,
 }
 
-/// The account the person picked on the several-accounts screen, and the one this step's accept linked where none was, both kept until first run is done.
+/// The account the person picked on the several-accounts screen, and what this run's accepts linked and found already there.
 #[derive(Default)]
-pub struct FirstRunSteam(Mutex<Option<String>>, Mutex<Option<String>>);
+pub struct FirstRunSteam(Mutex<Option<String>>, Mutex<Option<Accepted>>);
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct Accepted {
+    run: Option<String>,
+    linked: String,
+    shared_before: HashSet<String>,
+    owned_before: HashMap<String, HashSet<String>>,
+}
+
+fn run_of(conn: &rusqlite::Connection) -> anyhow::Result<Option<String>> {
+    let user = crate::repo::current_user(conn)?;
+    Ok(crate::first_run_state::load(conn, &user)?.map(|r| r.started_at))
+}
+
+fn shared_appids(conn: &rusqlite::Connection) -> anyhow::Result<HashSet<String>> {
+    let mut stmt = conn.prepare("SELECT appid FROM shared_games")?;
+    let out = stmt.query_map([], |r| r.get::<_, String>(0))?.collect::<rusqlite::Result<_>>()?;
+    Ok(out)
+}
+
+fn record_of_accept(prev: Option<Accepted>, conn: &rusqlite::Connection, id: &str) -> anyhow::Result<Option<Accepted>> {
+    let run = run_of(conn)?;
+    let prev = prev.filter(|p| p.run == run);
+    let owned = || crate::repo::owned_appids(conn, id).map(|v| v.into_iter().collect::<HashSet<String>>());
+    let mut next = match crate::repo::linked_steam_id(conn)? {
+        None => Accepted { run, linked: id.to_string(), shared_before: shared_appids(conn)?, owned_before: HashMap::new() },
+        Some(current) => match prev {
+            Some(p) if p.linked == current => Accepted { linked: id.to_string(), ..p },
+            other => return Ok(other),
+        },
+    };
+    if !next.owned_before.contains_key(id) {
+        next.owned_before.insert(id.to_string(), owned()?);
+    }
+    Ok(Some(next))
+}
 
 fn no_key() -> SteamKeyStatus {
     SteamKeyStatus { state: SteamKeyState::None, owned: None, shared: None }
@@ -223,21 +260,44 @@ pub fn first_run_steam_accept(app: AppHandle, wiping: State<crate::wiping::Wipin
     };
     let state = app.state::<AppState>();
     let conn = crate::db::open(&state.db_path()).map_err(|e| e.to_string())?;
-    let unlinked = crate::repo::linked_steam_id(&conn).map_err(|e| e.to_string())?.is_none();
-    crate::steam_setup::connect_local(&state.data_dir, &conn, &id).map_err(|e| format!("{e:#}"))?;
-    if let (true, Ok(mut added)) = (unlinked, app.state::<FirstRunSteam>().1.lock()) {
-        *added = Some(id);
-    }
+    accept(&app.state::<FirstRunSteam>(), &state.data_dir, &conn, &id).map_err(|e| format!("{e:#}"))?;
     Ok(read)
 }
 
-/// Takes back a link this step's accept made. A saved key or sign-in, or a different account, means the person connected Steam some other way since, and it stays.
-fn undo_accept(repo_root: &Path, data_dir: &Path, conn: &rusqlite::Connection, added: &str) -> anyhow::Result<()> {
+fn accept(kept: &FirstRunSteam, data_dir: &Path, conn: &rusqlite::Connection, id: &str) -> anyhow::Result<()> {
+    let mut slot = kept.1.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+    let next = record_of_accept(slot.clone(), conn, id)?;
+    crate::steam_setup::connect_local(data_dir, conn, id)?;
+    *slot = next;
+    Ok(())
+}
+
+/// Takes back a link this run's accept made and the games its import wrote. A saved key or sign-in, a different account or a later run means the person connected Steam some other way since, and it stays.
+fn undo_accept(repo_root: &Path, data_dir: &Path, conn: &rusqlite::Connection, accepted: &Accepted) -> anyhow::Result<()> {
     let other_way = crate::steam_setup::steam_key(repo_root, data_dir).is_some() || crate::steam_qr::signed_in(data_dir);
-    if other_way || crate::repo::linked_steam_id(conn)?.as_deref() != Some(added) {
+    if other_way || run_of(conn)? != accepted.run || crate::repo::linked_steam_id(conn)?.as_deref() != Some(accepted.linked.as_str()) {
         return Ok(());
     }
-    crate::steam_setup::disconnect(repo_root, data_dir, conn)
+    crate::steam_setup::disconnect(repo_root, data_dir, conn)?;
+    forget_imports(conn, accepted)
+}
+
+fn forget_imports(conn: &rusqlite::Connection, accepted: &Accepted) -> anyhow::Result<()> {
+    crate::db::write(conn, |tx| {
+        let mut removed = Vec::new();
+        for (account, before) in &accepted.owned_before {
+            for appid in crate::repo::owned_appids(tx, account)? {
+                if moth_core::stores::Store::of(&appid) == moth_core::stores::Store::Steam && !before.contains(&appid) {
+                    tx.execute("DELETE FROM owned_games WHERE store_account = ?1 AND appid = ?2", [account, &appid])?;
+                    removed.push(appid);
+                }
+            }
+        }
+        for appid in removed.iter().filter(|a| !accepted.shared_before.contains(*a)) {
+            tx.execute("DELETE FROM shared_games WHERE appid = ?1 AND NOT EXISTS (SELECT 1 FROM owned_games WHERE appid = ?1)", [appid])?;
+        }
+        Ok(())
+    })
 }
 
 /// Adds nothing from Steam, takes back an earlier accept and forgets the account choice.
@@ -249,10 +309,10 @@ pub fn first_run_steam_skip(app: AppHandle, wiping: State<crate::wiping::Wiping>
         *slot = None;
     }
     let added = kept.1.lock().ok().and_then(|g| g.clone());
-    if let Some(id) = added {
+    if let Some(accepted) = added {
         let state = app.state::<AppState>();
         let conn = crate::db::open(&state.db_path()).map_err(|e| e.to_string())?;
-        undo_accept(&state.repo_root, &state.data_dir, &conn, &id).map_err(|e| format!("{e:#}"))?;
+        undo_accept(&state.repo_root, &state.data_dir, &conn, &accepted).map_err(|e| format!("{e:#}"))?;
         if let Ok(mut slot) = kept.1.lock() {
             *slot = None;
         }
@@ -346,21 +406,88 @@ mod tests {
         std::fs::remove_dir_all(&dir).unwrap();
     }
 
-    #[test]
-    fn skipping_after_accepting_unlinks_only_what_the_accept_linked() {
-        let dir = std::env::temp_dir().join(format!("moth-steamskip-{}", uuid::Uuid::new_v4()));
+    const FIRST: &str = "76561198000000001";
+    const SECOND: &str = "76561198000000002";
+
+    fn run_at(tag: &str) -> (PathBuf, rusqlite::Connection, FirstRunSteam) {
+        let dir = std::env::temp_dir().join(format!("moth-steamskip-{tag}-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(&dir).unwrap();
         let conn = crate::db::open(&dir.join("moth.sqlite3")).unwrap();
-        let id = "76561198000000001";
-        crate::steam_setup::connect_local(&dir, &conn, id).unwrap();
-        undo_accept(&dir, &dir, &conn, "76561198000000002").unwrap();
-        assert_eq!(crate::repo::linked_steam_id(&conn).unwrap().as_deref(), Some(id));
+        let user = crate::repo::current_user(&conn).unwrap();
+        crate::first_run_state::set_step(&conn, &user, 0, "2026-12-09T10:00:00Z").unwrap();
+        (dir, conn, FirstRunSteam::default())
+    }
+
+    fn accepted(kept: &FirstRunSteam) -> Accepted {
+        kept.1.lock().unwrap().clone().unwrap()
+    }
+
+    fn imported(conn: &rusqlite::Connection, account: &str, appids: &[&str]) {
+        let games = appids.iter().map(|a| (a.to_string(), crate::repo::OwnedGame { name: format!("g{a}"), playtime_minutes: 5, installed: None })).collect();
+        crate::repo::replace_owned_games(conn, account, &games).unwrap();
+    }
+
+    fn shared(conn: &rusqlite::Connection) -> Vec<String> {
+        let mut all: Vec<String> = shared_appids(conn).unwrap().into_iter().collect();
+        all.sort();
+        all
+    }
+
+    #[test]
+    fn skipping_after_accepting_unlinks_only_what_the_accept_linked() {
+        let (dir, conn, kept) = run_at("link");
+        accept(&kept, &dir, &conn, FIRST).unwrap();
+        let record = accepted(&kept);
+        undo_accept(&dir, &dir, &conn, &Accepted { linked: SECOND.into(), ..record.clone() }).unwrap();
+        assert_eq!(crate::repo::linked_steam_id(&conn).unwrap().as_deref(), Some(FIRST));
         crate::secrets::save(&crate::steam_setup::key_path(&dir), b"0123456789ABCDEF0123456789ABCD12").unwrap();
-        undo_accept(&dir, &dir, &conn, id).unwrap();
+        undo_accept(&dir, &dir, &conn, &record).unwrap();
         assert!(crate::repo::linked_steam_id(&conn).unwrap().is_some(), "a key added since keeps Steam");
         crate::secrets::remove(&crate::steam_setup::key_path(&dir)).unwrap();
-        undo_accept(&dir, &dir, &conn, id).unwrap();
+        undo_accept(&dir, &dir, &conn, &record).unwrap();
         assert_eq!(crate::repo::linked_steam_id(&conn).unwrap(), None);
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn a_replayed_setup_never_takes_back_a_link_from_the_finished_run() {
+        let (dir, conn, kept) = run_at("replay");
+        accept(&kept, &dir, &conn, FIRST).unwrap();
+        imported(&conn, FIRST, &["10"]);
+        let user = crate::repo::current_user(&conn).unwrap();
+        crate::first_run_state::mark_finished(&conn, &user, "2026-12-09T10:05:00Z").unwrap();
+        crate::first_run_state::start_replay(&conn, &user, "2026-12-09T11:00:00Z").unwrap();
+        undo_accept(&dir, &dir, &conn, &accepted(&kept)).unwrap();
+        assert_eq!(crate::repo::linked_steam_id(&conn).unwrap().as_deref(), Some(FIRST));
+        accept(&kept, &dir, &conn, FIRST).unwrap();
+        assert!(kept.1.lock().unwrap().is_none(), "accepting an already linked account records nothing to take back");
+        assert_eq!(shared(&conn), ["10"]);
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn skipping_after_switching_accounts_unlinks_the_second_and_takes_back_both_imports() {
+        let (dir, conn, kept) = run_at("switch");
+        accept(&kept, &dir, &conn, FIRST).unwrap();
+        imported(&conn, FIRST, &["10"]);
+        accept(&kept, &dir, &conn, SECOND).unwrap();
+        imported(&conn, SECOND, &["10", "20"]);
+        undo_accept(&dir, &dir, &conn, &accepted(&kept)).unwrap();
+        assert_eq!(crate::repo::linked_steam_id(&conn).unwrap(), None);
+        assert!(shared(&conn).is_empty());
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn skipped_games_leave_the_shared_list_and_what_was_there_before_stays() {
+        let (dir, conn, kept) = run_at("shared");
+        imported(&conn, FIRST, &["10"]);
+        conn.execute("INSERT INTO shared_games (appid, name) VALUES ('30', 'From a phone')", []).unwrap();
+        accept(&kept, &dir, &conn, FIRST).unwrap();
+        imported(&conn, FIRST, &["10", "20", "30"]);
+        undo_accept(&dir, &dir, &conn, &accepted(&kept)).unwrap();
+        assert_eq!(shared(&conn), ["10", "30"]);
+        assert_eq!(crate::repo::owned_appids(&conn, FIRST).unwrap(), ["10"]);
         std::fs::remove_dir_all(&dir).unwrap();
     }
 

@@ -51,6 +51,22 @@ describe("SyncStatus", () => {
     expect(within(list).getByText("The other device's file is damaged.")).toBeInTheDocument();
   });
 
+  it("drops the failed sync when same-network sync is turned off", async () => {
+    window.history.replaceState(null, "", "/?syncfail=1");
+    const user = userEvent.setup();
+    render(
+      <ApiContext.Provider value={fixtureApi()}>
+        <ShellProvider initialScreen="settings" captureKeys={false}>
+          <SyncStatus onBack={() => undefined} onPair={() => undefined} />
+        </ShellProvider>
+      </ApiContext.Provider>,
+    );
+    await user.click(await screen.findByRole("button", { name: "Sync now" }));
+    await screen.findByRole("list", { name: "Sync problems" });
+    await user.click(screen.getByRole("switch", { name: "Same network" }));
+    await waitFor(() => expect(screen.queryByRole("list", { name: "Sync problems" })).toBeNull());
+  });
+
   it("leaves the decisions to the Needs you bell", async () => {
     setup();
     await screen.findByRole("heading", { name: "All your devices are up to date" });

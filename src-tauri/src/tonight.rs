@@ -173,7 +173,8 @@ pub(crate) fn tonight_input(conn: &Connection, data_dir: &Path) -> Result<Tonigh
     let prefs = repo::load_prefs(conn, &user)?;
     let cards = views::compute_games(conn, data_dir, steam_id.as_deref(), &sessions, &prefs)?;
     let all_ids: HashSet<String> = cards.iter().map(|c| c.appid.clone()).collect();
-    let (cards, sessions) = games_only(cards, sessions, &repo::load_identities(conn)?);
+    let identities = repo::load_identities(conn)?;
+    let (cards, sessions) = games_only(cards, sessions, &identities);
     let shown_ids: HashSet<&str> = cards.iter().map(|c| c.appid.as_str()).collect();
     let goals_on = repo::load_settings_toggles(conn, &user)?.get("goals_and_streaks").copied().unwrap_or(false);
     let live_state = crate::live::read_state(conn)?;
@@ -181,10 +182,6 @@ pub(crate) fn tonight_input(conn: &Connection, data_dir: &Path) -> Result<Tonigh
     let now = chrono::Local::now();
     let (today, tz) = (now.date_naive(), chrono::Local);
     let facts = session_facts(&sessions, today, tz);
-
-    let shown = shown_queue_ids(&cards);
-    let queue: Vec<String> = prefs.selected.iter().filter(|a| shown.contains(*a)).cloned().collect();
-    let queued: HashSet<&str> = queue.iter().map(String::as_str).collect();
 
     let live = live_state.live.as_ref().filter(|l| shown_ids.contains(l.appid.as_str()) || !all_ids.contains(&l.appid)).map(|l| LiveIn {
         appid: l.appid.clone(),
@@ -197,6 +194,12 @@ pub(crate) fn tonight_input(conn: &Connection, data_dir: &Path) -> Result<Tonigh
         played_secs: l.played_secs(chrono::Utc::now()),
     });
 
+    let shown = shown_queue_ids(&cards);
+    let selected = prefs.selected.iter().filter(|a| shown.contains(*a)).cloned().collect();
+    let live_appid = live.as_ref().map(|l| l.appid.as_str());
+    let queue = under_live_copy(selected, live_appid, &cards, &identities);
+    let queued: HashSet<&str> = queue.iter().map(String::as_str).collect();
+
     let last_played_appid = cards
         .iter()
         .filter(|g| g.ownership != "wishlist" && !g.hidden)
@@ -206,7 +209,8 @@ pub(crate) fn tonight_input(conn: &Connection, data_dir: &Path) -> Result<Tonigh
 
     let ctx = ViewCtx { prefs: &prefs, facts: &facts, today, installs_known: cards.iter().any(|c| c.installed) };
     let mut games: Vec<ViewGame> = cards.iter().map(|g| view_game(g, &ctx, queued.contains(g.appid.as_str()))).collect();
-    merge_copies(&mut games, &cards, &repo::load_identities(conn)?);
+    merge_copies(&mut games, &cards, &identities);
+    keep_plan_of_queued_copy(&mut games, live_appid, &cards, &identities);
 
     let elsewhere_appid = crate::peer_live::elsewhere(live.as_ref().map(|l| l.appid.as_str())).map(|e| e.live.appid);
     let name_of = |appid: &str| cards.iter().find(|c| c.appid == appid && c.ownership != "wishlist").map(|c| c.name.clone());
@@ -237,6 +241,54 @@ pub(crate) fn tonight_input(conn: &Connection, data_dir: &Path) -> Result<Tonigh
         goals,
         recent_hours_per_week,
     })
+}
+
+fn under_live_copy(mut queue: Vec<String>, live: Option<&str>, cards: &[GameCard], identities: &HashMap<String, String>) -> Vec<String> {
+    let Some(live) = live else { return queue };
+    let Some(group) = crate::library::build_groups(cards, identities).into_iter().find(|g| g.members.iter().any(|m| m == live)) else { return queue };
+    for appid in &mut queue {
+        if group.members.contains(appid) {
+            *appid = live.to_string();
+        }
+    }
+    let mut seen = HashSet::new();
+    queue.retain(|a| seen.insert(a.clone()));
+    queue
+}
+
+fn keep_plan_of_queued_copy(games: &mut [ViewGame], live: Option<&str>, cards: &[GameCard], identities: &HashMap<String, String>) {
+    let Some(live) = live else { return };
+    let Some(group) = crate::library::build_groups(cards, identities).into_iter().find(|g| g.members.iter().any(|m| m == live)) else { return };
+    let copies = || games.iter().filter(|g| group.members.contains(&g.appid));
+    let (lane, due) = (copies().find_map(|g| g.pinned_lane), copies().find_map(|g| g.due));
+    if let Some(game) = games.iter_mut().find(|g| g.appid == live) {
+        game.pinned_lane = game.pinned_lane.or(lane);
+        game.due = game.due.or(due);
+    }
+}
+
+pub fn queue_as_shown(conn: &Connection, data_dir: &Path, prefs: &mut Prefs, appid: &str) -> Result<()> {
+    if crate::live::read_state(conn)?.live.is_none_or(|l| l.appid != appid) {
+        return Ok(());
+    }
+    let cards = views::compute_games(conn, data_dir, repo::linked_steam_id(conn)?.as_deref(), &repo::load_sessions(conn)?, prefs)?;
+    prefs.selected = under_live_copy(std::mem::take(&mut prefs.selected), Some(appid), &cards, &repo::load_identities(conn)?);
+    Ok(())
+}
+
+pub fn edit_copies(conn: &Connection, data_dir: &Path, prefs: &Prefs, appid: &str, holds: impl Fn(&Prefs, &str) -> bool) -> Result<(String, Vec<String>)> {
+    let mut copies = vec![appid.to_string()];
+    if crate::live::read_state(conn)?.live.is_some_and(|l| l.appid == appid) {
+        let cards = views::compute_games(conn, data_dir, repo::linked_steam_id(conn)?.as_deref(), &repo::load_sessions(conn)?, prefs)?;
+        if let Some(group) = crate::library::build_groups(&cards, &repo::load_identities(conn)?).into_iter().find(|g| g.members.iter().any(|m| m == appid)) {
+            let mut others: Vec<String> = group.members.into_iter().filter(|m| m != appid).collect();
+            others.sort_by_key(|m| prefs.selected.iter().position(|s| s == m).unwrap_or(usize::MAX));
+            copies.extend(others);
+        }
+    }
+    let target = copies.iter().find(|c| holds(prefs, c)).or_else(|| copies.iter().find(|c| prefs.selected.contains(c))).unwrap_or(&copies[0]).clone();
+    copies.retain(|c| *c != target);
+    Ok((target, copies))
 }
 
 /// Hours a week over the four weeks before today, all games.
@@ -270,7 +322,7 @@ fn goal_inputs(
         let Some(goal) = GameGoal::from_body(body) else { continue };
         let Some(card) = cards.iter().find(|c| c.appid == *appid && c.ownership != "wishlist") else { continue };
         let members: Vec<&str> = groups.iter().find(|g| g.members.contains(appid)).map_or(vec![appid.as_str()], |g| g.members.iter().map(String::as_str).collect());
-        let est = hltb.get(appid);
+        let est = members.iter().filter_map(|m| hltb.get(*m)).find(|e| e.main.is_some()).or_else(|| hltb.get(members[0]));
         let length_hours = est.and_then(|e| match goal.length {
             Length::Main => e.main,
             Length::Extras => e.extra,
@@ -452,6 +504,46 @@ mod tests {
         }
         let input = tonight_input(&conn, &dir).unwrap();
         assert_eq!(input.games.iter().map(|g| g.played_hours).collect::<Vec<_>>(), [2.0, 2.0]);
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn a_queued_copy_of_the_live_game_is_planned_once_under_the_live_copy() {
+        let dir = std::env::temp_dir().join(format!("moth-tonight-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let conn = crate::db::open(&dir.join("moth.sqlite3")).unwrap();
+        crate::game_kinds::tests::mixed_group(&conn, ["game", "game"]);
+        let user = repo::current_user(&conn).unwrap();
+        let mut prefs = repo::load_prefs(&conn, &user).unwrap();
+        prefs.selected = vec!["gog:9".into()];
+        repo::save_prefs(&conn, &user, &prefs).unwrap();
+        assert_eq!(tonight_input(&conn, &dir).unwrap().queue, ["gog:9"]);
+        crate::live::with_state(&conn, |s| s.start_timer("1145360", chrono::Utc::now(), "t".into())).unwrap();
+        assert_eq!(tonight_input(&conn, &dir).unwrap().queue, ["1145360"]);
+        let mut edited = prefs.clone();
+        queue_as_shown(&conn, &dir, &mut edited, "1145360").unwrap();
+        assert_eq!(edited.selected, ["1145360"], "removing or moving the live row reaches the queued copy");
+        prefs.selected = vec!["gog:9".into(), "1145360".into()];
+        repo::save_prefs(&conn, &user, &prefs).unwrap();
+        assert_eq!(tonight_input(&conn, &dir).unwrap().queue, ["1145360"]);
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn a_goal_takes_its_length_from_the_first_copy_that_has_one() {
+        let dir = std::env::temp_dir().join(format!("moth-tonight-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let conn = crate::db::open(&dir.join("moth.sqlite3")).unwrap();
+        crate::game_kinds::tests::mixed_group(&conn, ["game", "game"]);
+        let user = repo::current_user(&conn).unwrap();
+        let cards = views::compute_games(&conn, &dir, repo::linked_steam_id(&conn).unwrap().as_deref(), &[], &repo::load_prefs(&conn, &user).unwrap()).unwrap();
+        let group = crate::library::build_groups(&cards, &repo::load_identities(&conn).unwrap()).remove(0);
+        let (primary, other) = (group.members[0].clone(), group.members[1].clone());
+        conn.execute("INSERT INTO hltb_times (appid, main_hours) VALUES (?1, 22.0)", [&other]).unwrap();
+        let mut prefs = repo::load_prefs(&conn, &user).unwrap();
+        prefs.game_goals.insert(primary, moth_core::goal::GameGoal { mode: moth_core::goal::Mode::FinishRun, length: moth_core::goal::Length::Main, start_day: chrono::Utc::now().date_naive() }.to_body());
+        repo::save_prefs(&conn, &user, &prefs).unwrap();
+        assert_eq!(tonight_input(&conn, &dir).unwrap().goals[0].length_hours, Some(22.0));
         std::fs::remove_dir_all(&dir).ok();
     }
 

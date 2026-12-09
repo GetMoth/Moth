@@ -1194,7 +1194,7 @@
  "With a key, your wishlist game names go to isthereanydeal.com once a day.": "З ключем назви ігор з твого списку бажаного раз на день надходять на isthereanydeal.com.",
  "about {}": "близько {}",
  "+{} more": "ще +{}",
- "Can't reach the other device.": "Не вдається зв'язатися з іншим пристроєм.",
+ "Pairing stopped answering.": "Спарювання перестало відповідати.",
  "Disconnect {}?": "Відключити {}?",
  "Handles use {} to {} letters, numbers, dots and underscores. No spaces.": "Нік складається з {}–{} літер, цифр, крапок і підкреслень. Без пробілів.",
  "Importing…": "Імпорт…",

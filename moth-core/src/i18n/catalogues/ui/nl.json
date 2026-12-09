@@ -1130,7 +1130,7 @@
  "With a key, your wishlist game names go to isthereanydeal.com once a day.": "Met een sleutel gaan de namen van de games op je verlanglijst één keer per dag naar isthereanydeal.com.",
  "about {}": "ca. {}",
  "+{} more": "+{} meer",
- "Can't reach the other device.": "Kan het andere apparaat niet bereiken.",
+ "Pairing stopped answering.": "Het koppelen reageert niet meer.",
  "Disconnect {}?": "{} loskoppelen?",
  "Handles use {} to {} letters, numbers, dots and underscores. No spaces.": "Gebruikersnamen hebben {} tot {} letters, cijfers, punten en onderstrepingstekens. Geen spaties.",
  "Importing…": "Importeren…",

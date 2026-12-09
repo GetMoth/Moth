@@ -32,6 +32,7 @@ pub struct LibraryEnv<'a> {
     pub steam_public: Option<&'a str>,
     /// What Steam's own files on this PC hold for the linked account (empty when Steam is not here or not readable).
     pub steam_local: &'a [moth_core::installed::steam_local::LocalGame],
+    pub steam_local_partial: bool,
     /// What Heroic's own caches hold; stands in for a GOG or Epic that has no sign-in.
     pub heroic: &'a crate::heroic_library::HeroicLibrary,
     pub gate: &'a Gate,
@@ -93,7 +94,7 @@ fn steam_library(env: &LibraryEnv, conn: &rusqlite::Connection, store_account: &
     believe_answer(Store::Steam, games.len(), &saved)?;
     let measured: HashSet<String> = games.keys().cloned().collect();
     let listed = measured.clone();
-    let remembered = if env.steam_local.is_empty() { crate::repo::load_family_shared(conn, store_account)? } else { HashSet::new() };
+    let remembered = if env.steam_local.is_empty() || env.steam_local_partial { crate::repo::load_family_shared(conn, store_account)? } else { HashSet::new() };
     let family = crate::steam_local_read::family_shared(env.steam_local, &remembered, &saved, &mut games);
     Ok(Some(StoreLibrary { store: Store::Steam, games, auth: None, meta: HashMap::new(), token: Default::default(), generation: 0, measured, listed, family }))
 }
@@ -102,9 +103,16 @@ fn steam_library(env: &LibraryEnv, conn: &rusqlite::Connection, store_account: &
 /// A read that lists fewer than half the saved games (Steam rebuilding its cache) is laid over the saved rows instead of replacing them, and saved minutes stay when larger.
 fn local_steam_library(env: &LibraryEnv, conn: &rusqlite::Connection, store_account: &str) -> Result<StoreLibrary> {
     let saved: HashMap<String, OwnedGame> = crate::repo::load_owned_games(conn, store_account)?.into_iter().filter(|(appid, _)| Store::of(appid) == Store::Steam).collect();
-    let games = local_rows(env.steam_local, saved);
-    let listed: HashSet<String> = games.keys().cloned().collect();
-    let mut measured: HashSet<String> = games.iter().filter(|(_, g)| g.playtime_minutes > 0).map(|(a, _)| a.clone()).collect();
+    let mut games = local_rows(env.steam_local, saved.clone());
+    let listed: HashSet<String> = if env.steam_local_partial {
+        for (appid, game) in saved {
+            games.entry(appid).or_insert(game);
+        }
+        env.steam_local.iter().map(|g| g.appid.to_string()).collect()
+    } else {
+        games.keys().cloned().collect()
+    };
+    let mut measured: HashSet<String> = games.iter().filter(|(a, g)| g.playtime_minutes > 0 && listed.contains(*a)).map(|(a, _)| a.clone()).collect();
     let played = crate::repo::appids_with_sessions(conn).unwrap_or_default();
     measured.extend(moth_core::store_playtime::unplayed_unreported(&listed, &measured, |a| played.contains(a)));
     Ok(StoreLibrary { store: Store::Steam, games, auth: None, meta: HashMap::new(), token: Default::default(), generation: 0, measured, listed, family: Default::default() })

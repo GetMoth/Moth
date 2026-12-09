@@ -299,6 +299,12 @@ describe("Stores: other states", () => {
     expect(within(store(dialog, "steam")).getByText("Signed in as Mira")).toBeInTheDocument();
     expect(within(dialog).getByRole("button", { name: /^Continue/ })).toHaveFocus();
     await user.click(within(store(dialog, "steam")).getByRole("button", { name: "Disconnect" }));
+    const ask = await screen.findByRole("alertdialog", { name: "Disconnect Steam?" });
+    expect(within(ask).getByRole("button", { name: "Cancel" })).toHaveFocus();
+    await user.click(within(ask).getByRole("button", { name: "Cancel" }));
+    expect(disconnect).not.toHaveBeenCalled();
+    await user.click(within(store(dialog, "steam")).getByRole("button", { name: "Disconnect" }));
+    await user.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Disconnect" }));
     await waitFor(() => expect(disconnect).toHaveBeenCalledWith("steam"));
     expect(await screen.findByText("Disconnected Steam. Your Steam games are hidden until you reconnect.")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Undo" })).not.toBeInTheDocument();

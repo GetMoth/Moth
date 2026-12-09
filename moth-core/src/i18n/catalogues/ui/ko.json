@@ -1108,7 +1108,7 @@
  "With a key, your wishlist game names go to isthereanydeal.com once a day.": "키를 쓰면 위시리스트 게임 이름이 하루에 한 번 isthereanydeal.com으로 전송돼요.",
  "about {}": "약 {}",
  "+{} more": "+{}개 더",
- "Can't reach the other device.": "다른 기기에 연결할 수 없어요.",
+ "Pairing stopped answering.": "페어링이 응답하지 않아요.",
  "Disconnect {}?": "{} 연결을 해제할까요?",
  "Handles use {} to {} letters, numbers, dots and underscores. No spaces.": "핸들은 {}~{}자의 글자, 숫자, 점, 밑줄로 만들어요. 공백은 안 돼요.",
  "Importing…": "가져오는 중…",

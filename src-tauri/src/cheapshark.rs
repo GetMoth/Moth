@@ -59,6 +59,8 @@ pub(crate) struct State {
     rates_at: Option<String>,
     #[serde(default)]
     blocked_until: Option<i64>,
+    #[serde(default)]
+    unpriced: HashMap<String, String>,
 }
 
 impl State {
@@ -183,6 +185,7 @@ fn run(conn: &mut Connection, wishes: &[Wish], country: &str, gate: &Gate, ep: &
         .iter()
         .filter(|w| !w.appid.starts_with("local:"))
         .filter(|w| !state.misses.get(&w.appid).is_some_and(|at| !prices::is_stale(Some(at), now, MISS_RETRY_SECONDS)))
+        .filter(|w| !state.unpriced.get(&w.appid).is_some_and(|at| !prices::is_stale(Some(at), now, FRESH_SECONDS)))
         .filter(|w| crate::repo::load_prices(conn, &w.appid).map(|(_, at)| prices::is_stale(at.as_deref(), now, FRESH_SECONDS)).unwrap_or(true))
         .collect();
     if wanted.is_empty() {
@@ -227,15 +230,24 @@ fn run(conn: &mut Connection, wishes: &[Wish], country: &str, gate: &Gate, ep: &
                 continue;
             }
         };
+        let readable = serde_json::from_str::<serde_json::Value>(&body).is_ok();
         let mut answers: HashMap<String, PriceSummary> = parse::parse_games(&body, &stores).into_iter().collect();
         for (w, id) in chunk {
             let Some(mut got) = answers.remove(id) else {
                 summary.unmatched += 1;
+                if readable {
+                    net.state.unpriced.insert(w.appid.clone(), now.to_string());
+                }
                 continue;
             };
             parse::convert_summary(&mut got, currency, &net.state.rates);
             crate::repo::save_cheapshark_prices(conn, &w.appid, &got, now).map_err(|_| NetError::Unreadable)?;
             summary.priced += 1;
+            if crate::repo::load_prices(conn, &w.appid).is_ok_and(|(_, at)| prices::is_stale(at.as_deref(), now, FRESH_SECONDS)) {
+                net.state.unpriced.insert(w.appid.clone(), now.to_string());
+            } else {
+                net.state.unpriced.remove(&w.appid);
+            }
         }
     }
     Ok(())
@@ -325,6 +337,20 @@ mod tests {
         let again = refresh(&mut c, &d, &[wish("620", "Portal 2")], "US", &Gate::default(), &ep(&stub), NOW).unwrap();
         assert_eq!(again.stopped, Some(NetError::RateLimited));
         assert_eq!(stub.requests().len(), calls, "nothing was sent while blocked");
+        std::fs::remove_dir_all(d).ok();
+    }
+
+    #[test]
+    fn a_game_with_no_deals_is_not_asked_again_for_six_hours() {
+        let stub = serve(|t| if t.contains("ids=612") { (200, r#"{"612":{"info":{"title":"Portal 2"},"deals":[]}}"#.into()) } else { answer(t) });
+        let (mut c, d) = (conn(), dir("quiet"));
+        let wishes = [wish("620", "Portal 2")];
+        refresh(&mut c, &d, &wishes, "US", &Gate::default(), &ep(&stub), NOW).unwrap();
+        let calls = stub.requests().len();
+        refresh(&mut c, &d, &wishes, "US", &Gate::default(), &ep(&stub), "2026-12-07T12:30:00Z").unwrap();
+        assert_eq!(stub.requests().len(), calls);
+        refresh(&mut c, &d, &wishes, "US", &Gate::default(), &ep(&stub), "2026-12-07T19:00:00Z").unwrap();
+        assert!(stub.requests().len() > calls);
         std::fs::remove_dir_all(d).ok();
     }
 

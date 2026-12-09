@@ -106,11 +106,11 @@ function Row({ row, busy, lit, sync: live, onAct, onLine, onCancel, onCheck }: {
 
 type StatusProps = { status: StoresSection["status"]; onSyncAll: () => void; onCancel: () => void; running: string | null; progress: SyncProgress | null };
 
-function Announce({ status, running, progress }: Pick<StatusProps, "status" | "running" | "progress">) {
+function Announce({ running, progress }: Pick<StatusProps, "running" | "progress">) {
   const key = running && progress ? `${progress.store}:${progress.phase}` : "";
   const [said, setSaid] = useState({ key: "", text: "" });
   if (key && said.key !== key) setSaid({ key, text: progress?.text ?? "" });
-  if (!key && said.key) setSaid({ key: "", text: status.sub });
+  if (!key && said.key) setSaid({ key: "", text: "" });
   return (
     <span className="m-sr-only" role="status" data-testid="sync-announce">
       {said.text}
@@ -122,7 +122,7 @@ function Status({ status, onSyncAll, onCancel, running, progress }: StatusProps)
   return (
     <div className="st-sync" data-ok={status.ok}>
       <Icon name={status.ok ? "check-circle" : "warning-circle"} size={22} />
-      <Announce status={status} running={running} progress={progress} />
+      <Announce running={running} progress={progress} />
       <span className="st-row-text">
         <span className="st-row-label">{status.title}</span>
         <span className="st-row-sub">{running === "all" && progress ? progress.text : status.sub}</span>

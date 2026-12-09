@@ -6,7 +6,8 @@ import { fixtureApi } from "../../api/fixture";
 import { DisplayProvider } from "../../shell/DisplayProvider";
 import { ShellProvider } from "../../shell/ShellProvider";
 import { ShellProbe } from "../tonight/ShellProbe";
-import { dispatchPad } from "../../pad/padActions";
+import { dispatchPad, escape } from "../../pad/padActions";
+import { SideSheet } from "../../components/SideSheet";
 import type { ShellApi } from "../../shell/context";
 import { NeedsDecision } from "./NeedsDecision";
 
@@ -60,6 +61,53 @@ describe("NeedsDecision", () => {
     await user.keyboard("{Escape}");
     expect(open).toHaveAttribute("aria-expanded", "false");
     expect(open).toHaveFocus();
+  });
+
+  it("inside a side sheet, Escape and pad B close only the remove list", async () => {
+    const onClose = vi.fn();
+    render(
+      <ApiContext.Provider value={fixtureApi()}>
+        <SideSheet label="Game" onClose={onClose}>
+          <NeedsDecision />
+        </SideSheet>
+      </ApiContext.Provider>,
+    );
+    const user = userEvent.setup();
+    await screen.findAllByTestId("decision-row");
+    const open = screen.getByRole("button", { name: "Remove one" });
+    await user.click(open);
+    await user.keyboard("{Escape}");
+    expect(open).toHaveAttribute("aria-expanded", "false");
+    expect(open).toHaveFocus();
+    expect(onClose).not.toHaveBeenCalled();
+    await user.click(open);
+    act(() => escape({ doc: document, ctx: () => ({}) as never }));
+    expect(open).toHaveAttribute("aria-expanded", "false");
+    expect(onClose).not.toHaveBeenCalled();
+    await user.keyboard("{Escape}");
+    expect(onClose).toHaveBeenCalled();
+  });
+
+  it("on a TV both confirms start on Cancel", async () => {
+    document.documentElement.dataset.tv = "1";
+    try {
+      const api = fixtureApi();
+      render(
+        <ApiContext.Provider value={{ ...api, getSessionTwins: () => api.getSessionTwins().then((v) => ({ ...v, merge_all: "Merge identical" })) }}>
+          <NeedsDecision />
+        </ApiContext.Provider>,
+      );
+      const user = userEvent.setup();
+      await screen.findAllByTestId("decision-row");
+      await user.click(screen.getByRole("button", { name: "Merge identical" }));
+      expect(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Cancel" })).toHaveFocus();
+      await user.keyboard("{Escape}");
+      await user.click(screen.getByRole("button", { name: "Remove one" }));
+      await user.click(screen.getByRole("button", { name: /Celeste/ }));
+      expect(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Cancel" })).toHaveFocus();
+    } finally {
+      delete document.documentElement.dataset.tv;
+    }
   });
 
   it("merging all asks first, and Cancel merges nothing", async () => {

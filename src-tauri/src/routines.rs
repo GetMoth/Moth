@@ -106,8 +106,6 @@ fn maybe_lengths(app: &tauri::AppHandle, state: &AppState, wiping: &crate::wipin
 /// What the price pass does before it opens the library.
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) enum PricesStep {
-    /// No key saved: nothing to do and nothing to say.
-    Skip,
     /// The keychain could not say whether a key is saved; the reason goes to the log, the note says the keychain is locked.
     Locked(String),
     Run,
@@ -115,14 +113,13 @@ pub(crate) enum PricesStep {
 
 pub(crate) fn prices_step(data_dir: &Path) -> PricesStep {
     match crate::itad_key::saved(data_dir) {
-        Ok(true) => PricesStep::Run,
-        Ok(false) => PricesStep::Skip,
+        Ok(_) => PricesStep::Run,
         Err(e) => PricesStep::Locked(e),
     }
 }
 
-/// A device with no store connected (a phone) never starts a store sync, so its wishlist prices are checked here. A game
-/// checked in the last day is left alone, so every half hour costs nothing until something is due.
+/// A device with no store connected (a phone) never starts a store sync, so its wishlist prices are checked here, with or
+/// without an ITAD key. Each source leaves a recently checked game alone, so a half-hourly pass costs nothing until something is due.
 fn maybe_prices(app: &tauri::AppHandle, state: &AppState, wiping: &crate::wiping::Wiping) {
     use moth_core::deals_note::Outcome;
     let note = |outcome: Outcome, reason: &str| {
@@ -132,7 +129,6 @@ fn maybe_prices(app: &tauri::AppHandle, state: &AppState, wiping: &crate::wiping
     let Some(control) = app.try_state::<crate::sync_control::SyncControl>() else { return note(Outcome::CouldNotStart, "no sync control on this device") };
     match prices_step(&state.data_dir) {
         PricesStep::Run => {}
-        PricesStep::Skip => return,
         PricesStep::Locked(e) => return note(Outcome::KeyLocked, &e),
     }
     let mut conn = match crate::db::open(&state.data_dir.join("moth.sqlite3")) {
@@ -248,15 +244,15 @@ mod tests {
     }
 
     #[test]
-    fn the_price_pass_runs_only_with_a_saved_key() {
+    fn the_price_pass_runs_with_and_without_a_saved_key() {
         let dir = std::env::temp_dir().join(format!("moth-routines-prices-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
-        assert_eq!(prices_step(&dir), PricesStep::Skip);
+        assert_eq!(prices_step(&dir), PricesStep::Run);
         crate::itad_key::save_checked(&dir, "goodkey", &crate::wiping::Wiping::default(), |_| Ok(())).unwrap();
         assert_eq!(prices_step(&dir), PricesStep::Run);
         crate::itad_key::clear(&dir).unwrap();
-        assert_eq!(prices_step(&dir), PricesStep::Skip);
+        assert_eq!(prices_step(&dir), PricesStep::Run);
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

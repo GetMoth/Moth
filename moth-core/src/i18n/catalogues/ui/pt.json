@@ -1152,7 +1152,7 @@
  "With a key, your wishlist game names go to isthereanydeal.com once a day.": "Com uma chave, os nomes dos jogos da sua lista de desejos vão para isthereanydeal.com uma vez por dia.",
  "about {}": "cerca de {}",
  "+{} more": "+{} mais",
- "Can't reach the other device.": "Não foi possível acessar o outro dispositivo.",
+ "Pairing stopped answering.": "O pareamento parou de responder.",
  "Disconnect {}?": "Desconectar {}?",
  "Handles use {} to {} letters, numbers, dots and underscores. No spaces.": "O identificador usa de {} a {} letras, números, pontos e sublinhados. Sem espaços.",
  "Importing…": "Importando…",

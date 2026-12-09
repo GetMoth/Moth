@@ -174,6 +174,7 @@ export function PairFlow({ start = "choose", join: opensOn, onClose, onPaired }:
   }, [tv, loaded]);
 
   const act = (action: string) => {
+    if (lost && action === "cancel") return close();
     setError(null);
     setLocal("none");
     if (action === "typed") {
@@ -369,14 +370,14 @@ export function PairFlow({ start = "choose", join: opensOn, onClose, onPaired }:
   const screen: PromptScreen = offWifi ? "pair-step" : joining === "typed" ? (deck ? "pair-keypad" : "pair-step") : joining !== "none" ? "pair-step" : view.step === "choose" ? "pair-choose" : view.step === "showing" ? "pair-showing" : "pair-step";
   const title = offWifi ? copy.no_wifi_title : joining === "camera" ? copy.scan_title : joining === "denied" ? copy.denied_title : joining === "typed" ? copy.typed_title : view.title;
   return (
-    <Dialog title={title} onClose={() => (view.step === "paired" || view.step === "already_paired" ? act("done") : view.step === "choose" ? close() : act("cancel"))} className="pair-dialog" closeLabel={t("Close")} actions={buttons} dismissOnBackdrop={false}>
+    <Dialog title={title} onClose={() => (lost ? close() : view.step === "paired" || view.step === "already_paired" ? act("done") : view.step === "choose" ? close() : act("cancel"))} className="pair-dialog" closeLabel={t("Close")} actions={buttons} dismissOnBackdrop={false}>
       <div className="pair" data-layout={layout} data-step={view.step}>
         <PairPrompts screen={screen} onNewCode={view.step === "showing" ? () => void api.pairingOpen("show").then(take, fail) : undefined} />
         {body}
         {lost && !error && (
           <span role="alert" className="au-error">
             <Icon name="warning-circle" />
-            {t("Can't reach the other device.")}
+            {t("Pairing stopped answering.")}
           </span>
         )}
         {error && (
