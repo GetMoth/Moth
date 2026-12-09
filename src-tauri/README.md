@@ -5941,7 +5941,10 @@ Rule: a lock in this table is taken for a short in-memory change unless the Held
 | `SAVED_DEVICES` | `live.rs` | memory | last saved device names |
 | `ROUND` | `phone_games.rs` | database | one usage round at a time |
 | `WRITING` | `phone_glance.rs` | database read, file | one widget snapshot at a time (G2); a nudge waits and writes again with the newer data |
-| `ALL` / `ONE` (`running(c)`) | `unofficial_connectors.rs` | network | one call per connector at a time, unrelated connectors in parallel; delete-all takes `ALL` for writing after the pause |
+| `ALL` | `unofficial_connectors.rs` | network | read by every connector call (`running(c)`); delete-all takes it for writing after the pause, so it waits for every call in flight |
+| `ONE` | `unofficial_connectors.rs` | network | one mutex per connector, taken after `ALL`: one call per connector at a time, unrelated connectors in parallel |
+| `RUNNING` | `licence_upkeep.rs` | network, file, database | one theme-pack download or membership renewal pass at a time |
+| `RUNNING` | `save_backups.rs` | memory | appids with a save backup under way; held for a set insert, remove or lookup |
 | `GOG_REFRESH` | `fetch.rs` | network, keychain write | one GOG token refresh at a time, from reading the saved sign-in to saving the new one; taken before `STORE_LOGINS` |
 | `EPIC_REFRESH` | `fetch.rs` | network, keychain write | one Epic token refresh at a time (the refresh token rotates); same span and order as `GOG_REFRESH` |
 | `STORE_LOGINS` | `disconnect.rs` | database, keychain | one store sign-in, refresh save or disconnect at a time; held across the check and the write |
