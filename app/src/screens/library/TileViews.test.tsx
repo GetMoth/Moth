@@ -26,6 +26,30 @@ describe("CoverGrid A to Z scrubber", () => {
     await vi.waitFor(() => expect(scroll).toHaveBeenCalled());
   });
 
+  it("reads the tile names once per tiles list while the scrubber is dragged", async () => {
+    const view = await fixtureApi().getLibraryView();
+    const base = view.tiles[0];
+    if (!base) throw new Error("fixture has no tiles");
+    let reads = 0;
+    const tiles = Array.from({ length: 60 }, (_, i) => {
+      const tile = { ...base, appid: String(8000 + i) };
+      Object.defineProperty(tile, "name", { get: () => (reads++, `${String.fromCharCode(65 + Math.floor(i / 3))}${i}`), enumerable: true });
+      return tile;
+    });
+    Element.prototype.scrollIntoView = vi.fn();
+    render(
+      <ApiContext.Provider value={fixtureApi()}><ToastProvider><ShellProvider initialScreen="library" captureKeys={false}>
+        <CoverGrid tiles={tiles} selected={new Set()} onOpen={() => undefined} onToggle={() => undefined} letters />
+      </ShellProvider></ToastProvider></ApiContext.Provider>,
+    );
+    const group = screen.getByRole("group", { name: "A to Z" });
+    const button = screen.getByRole("button", { name: "Jump to M" });
+    document.elementFromPoint = () => button;
+    const before = reads;
+    for (let i = 0; i < 20; i++) fireEvent.pointerMove(group, { buttons: 1, clientX: 1, clientY: i });
+    expect(reads - before).toBe(0);
+  });
+
   it("has no scrubber unless asked", () => {
     render(
       <ApiContext.Provider value={fixtureApi()}><ToastProvider><ShellProvider initialScreen="library" captureKeys={false}>

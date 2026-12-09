@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useDeferredValue, useEffect, useMemo, useState } from "react";
 import { promptsFor } from "../../pad/prompts";
 import { usePrompts } from "../../pad/usePrompts";
 import { useCommands, useShell } from "../../shell/context";
@@ -39,7 +39,9 @@ function DesktopLibrary() {
   useEffect(() => clearTab(), [clearTab]);
   const state = useLibraryState(view, wanted);
   const { filters, prefs } = state;
-  const tiles = useMemo(() => (view ? visibleTiles(view.tiles, filters, state.sort) : []), [view, filters, state.sort]);
+  const deferredQuery = useDeferredValue(filters.query);
+  const shownFilters = useMemo(() => (deferredQuery === filters.query ? filters : { ...filters, query: deferredQuery }), [filters, deferredQuery]);
+  const tiles = useMemo(() => (view ? visibleTiles(view.tiles, shownFilters, state.sort) : []), [view, shownFilters, state.sort]);
   const sel = useSelection(tiles);
   const actions = useLibraryActions(mutate, sel.clear);
   const { clear: clearSelection } = sel;

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useApi } from "../api";
 import type { UnmatchedView } from "../bindings/UnmatchedView";
 import { useInboxItems, useShell, type InboxItem } from "./context";
@@ -19,22 +19,29 @@ export function useUnmatchedInbox() {
   const toast = useToast();
   const { hide, open } = inbox;
   const [view, setView] = useState<UnmatchedView | null>(null);
-  const [day, setDay] = useState(0);
-
-  useEffect(() => api.onDayChanged(() => setDay((d) => d + 1)), [api]);
-
   const { setFailed, tries } = useInboxLoadFailure("unmatched", t("Moth couldn't load games to match."));
 
-  useEffect(() => {
-    let live = true;
+  const seq = useRef({ n: 0 });
+  const load = useCallback(() => {
+    const mine = ++seq.current.n;
     api.getUnmatched().then(
-      (v) => live && (setView(v), setFailed(false)),
-      () => live && (setView(null), setFailed(true)),
+      (v) => mine === seq.current.n && (setView(v), setFailed(false)),
+      () => mine === seq.current.n && (setView(null), setFailed(true)),
     );
-    return () => {
-      live = false;
-    };
-  }, [api, revision, day, open, tries, setFailed]);
+  }, [api, setFailed]);
+
+  useEffect(() => {
+    const current = seq.current;
+    load();
+    return () => void ++current.n;
+  }, [load, revision, tries]);
+
+  const wasOpen = useRef(open);
+  useEffect(() => {
+    const opened = open && !wasOpen.current;
+    wasOpen.current = open;
+    if (opened) load();
+  }, [open, load]);
 
   const items = useMemo<InboxItem[]>(
     () =>

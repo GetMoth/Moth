@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useApi } from "../../api";
 import type { GameCardView } from "../../bindings/GameCardView";
 import type { LibraryChange } from "../../bindings/LibraryChange";
@@ -19,15 +19,20 @@ export function useGameCard(appid: string): CardData {
   const { once } = useSingleFlight();
   const [state, setState] = useState<{ card: GameCardView | null; error: string | null }>(() => ({ card: cachedView<GameCardView>(api, VIEW_KEYS.card(appid))?.view ?? null, error: null }));
 
+  const issued = useRef(0);
+  const applied = useRef(0);
+
   useEffect(() => {
     let live = true;
+    const id = ++issued.current;
     api.getGameCard(appid).then(
       (card) => {
-        if (!live) return;
+        if (!live || id < applied.current) return;
+        applied.current = id;
         rememberView(api, VIEW_KEYS.card(appid), card);
         setState({ card, error: null });
       },
-      (e: unknown) => live && setState((s) => ({ ...s, error: messageOf(e) })),
+      (e: unknown) => live && id >= applied.current && setState((s) => ({ ...s, error: messageOf(e) })),
     );
     return () => {
       live = false;
@@ -39,6 +44,7 @@ export function useGameCard(appid: string): CardData {
       await once(async () => {
         const done = await undoable(run);
         if (done?.card) {
+          applied.current = ++issued.current;
           rememberView(api, VIEW_KEYS.card(appid), done.card);
           setState({ card: done.card, error: null });
         }

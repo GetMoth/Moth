@@ -116,6 +116,7 @@ export function useWindowed<T>(items: ReadonlyArray<T>, ref: RefObject<HTMLEleme
     setWin((cur) => (cur && cur.start === next.start && cur.end === next.end ? cur : next));
   }, [ref, itemSelector, idAttr]);
 
+  if (!on && win) setWin(null);
   useLayoutEffect(() => {
     if (!win) update();
   });

@@ -7,6 +7,7 @@ import type { TonightChange } from "../../bindings/TonightChange";
 import { ToastContext } from "../../components/toast-context";
 import { OverlayProvider } from "../../shell/overlays";
 import { ShellProvider } from "../../shell/ShellProvider";
+import { VIEW_KEYS, cachedView, rememberView } from "../../shell/viewCache";
 import { useTonightData } from "./useTonightData";
 
 describe("useTonightData.mutate", () => {
@@ -72,5 +73,31 @@ describe("useTonightData.mutate", () => {
       await running;
     });
     expect(result.current.view).toEqual(change.view);
+  });
+});
+
+describe("useTonightData.mutate cache", () => {
+  it("drops the cached Library and Year views after a change", async () => {
+    const api = fixtureApi();
+    rememberView(api, VIEW_KEYS.library, { stale: true });
+    rememberView(api, VIEW_KEYS.year({}), { stale: true });
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <ApiContext.Provider value={api}>
+        <ToastContext.Provider value={vi.fn()}>
+          <ShellProvider initialScreen="tonight" captureKeys={false}>
+            <OverlayProvider firstRunDue={false}>{children}</OverlayProvider>
+          </ShellProvider>
+        </ToastContext.Provider>
+      </ApiContext.Provider>
+    );
+    const { result } = renderHook(() => useTonightData(), { wrapper });
+    await waitFor(() => expect(result.current.view).not.toBeNull());
+    const change = await api.setGoalHours(10);
+    await act(async () => {
+      await result.current.mutate(() => Promise.resolve(change));
+    });
+    expect(cachedView(api, VIEW_KEYS.library)).toBeNull();
+    expect(cachedView(api, VIEW_KEYS.year({}))).toBeNull();
+    expect(cachedView(api, VIEW_KEYS.tonight)).not.toBeNull();
   });
 });

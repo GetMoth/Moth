@@ -6,7 +6,7 @@ import { useToast } from "../../components/toast-context";
 import { useOverlays } from "../../shell/overlayContext";
 import { useShell } from "../../shell/context";
 import { messageOf } from "../../shell/useUndoable";
-import { VIEW_KEYS, cachedView, rememberView, sameView } from "../../shell/viewCache";
+import { VIEW_KEYS, cachedView, forgetMatching, rememberView, sameView } from "../../shell/viewCache";
 
 export const REFRESH_MS = 30_000;
 
@@ -66,6 +66,7 @@ export function useTonightData(): TonightData {
       mutating.current = true;
       try {
         const change = await run();
+        forgetMatching(api, (key) => key === VIEW_KEYS.library || key.startsWith("year:"));
         apply(++issued.current, change.view);
         if (!change.undo) return true;
         toast(takeDeclinedNote() ?? change.toast, { undo: () => void api.undo(change.undo).then(reload, (e: unknown) => toast(messageOf(e))) });

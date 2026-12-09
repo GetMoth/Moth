@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { VIEW_KEYS, cachedView, forgetViews, prefetchView, rememberView } from "./viewCache";
+import { VIEW_KEYS, cachedView, forgetMatching, forgetViews, prefetchView, rememberView } from "./viewCache";
 
 describe("viewCache", () => {
   it("gives a screen back the last view it showed, per backend", () => {
@@ -91,5 +91,35 @@ describe("sameView", () => {
     expect(sameView({ a: [1, 2] }, { a: [1, 2] })).toBe(true);
     expect(sameView({ a: [1, 2] }, { a: [1, 3] })).toBe(false);
     expect(sameView(null, { a: 1 })).toBe(false);
+  });
+});
+
+describe("sameView fast paths", () => {
+  it("answers like the deep compare", async () => {
+    const { sameView } = await import("./viewCache");
+    const deep = (a: unknown, b: unknown) => a === b || (a != null && b != null && JSON.stringify(a) === JSON.stringify(b));
+    const big = { tiles: Array.from({ length: 50 }, (_, i) => ({ id: i, n: `g${i}` })), title: "x" };
+    const cases: unknown[] = [
+      big, structuredClone(big), { ...big, title: "y" }, { ...big, tiles: big.tiles.slice(1) }, { tiles: big.tiles }, { a: undefined }, {}, { a: 1, b: undefined }, { a: 1 },
+      [], [1], [undefined], [null], null, undefined, 0, "1", 1, { toJSON: () => 1 }, new Date(0), { b: 1, a: 2 }, { a: 2, b: 1 }, [[1]], { a: [1] }, { a: [2] },
+    ];
+    for (const a of cases) for (const b of cases) expect(sameView(a, b), `${JSON.stringify(a)} vs ${JSON.stringify(b)}`).toBe(deep(a, b));
+  });
+});
+
+describe("forgetMatching", () => {
+  it("drops only the matching views and keeps a prefetch already on its way from bringing one back", async () => {
+    const api = {};
+    rememberView(api, "library", 1);
+    rememberView(api, "tonight", 2);
+    let finish: (v: unknown) => void = () => undefined;
+    prefetchView(api, "year:a", () => new Promise((r) => (finish = r)), 0);
+    forgetMatching(api, (key) => key === "library" || key.startsWith("year:"));
+    finish(3);
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(cachedView(api, "library")).toBeNull();
+    expect(cachedView(api, "year:a")).toBeNull();
+    expect(cachedView(api, "tonight")?.view).toBe(2);
   });
 });

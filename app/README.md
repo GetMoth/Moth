@@ -590,7 +590,7 @@ Run the phone in the emulator, then work through the pending list on a real phon
 - Settings closes Sync status when `go` asks for a tab or section.
 - `DeviceSync` and `SyncStatus` share the newest-wins rule (issued/applied counters): a reload that started before a change cannot overwrite it, and a dropped load no longer clears a newer error. Sync now in `SyncStatus` and `useTonightData.mutate` are single-flight like Library's.
 - `brand/art.ts` caches hold at most 400 entries (least recently used goes first).
-- Open: `LiveProvider` re-renders the whole app every 4 s (memoize Tonight, or split the pill and the paused state).
+- ~~Open: `LiveProvider` re-renders the whole app every 4 s~~ Fixed 2026-12-09, see "Shell performance".
 
 ## Review loop frontend round 6
 
@@ -734,3 +734,13 @@ should not (`CommandPalette`, `useWindowed`, `useProgressive`, `api/unavailable`
 
 A pack's `effect` is any short lowercase name. This build carries only the moths; a theme whose effect it does not
 have shows its colours and styling with no moving effect. Refusing such a pack left a buyer on Night.
+
+## Shell performance (2026-12-09)
+
+- **Live status holds still while the clock runs.** The backend computes `played_secs` at read time, so every 4 s poll of a running session returned a different payload, and `LiveProvider` used to publish a new value each time. That re-rendered `Shell` and everything under it. The pill (`Header.LiveSlot`) and the clock already count up locally from `fetchedAt`, so `stillSame` (`shell/liveState.ts`) keeps the previous value when only `played_secs` moved, and moved by no more than `LIVE_DRIFT_SECS` (2 s) away from `previous + elapsed`. A pause, a different game or a clock that jumped (sleep, an edit) still publishes at once. `LiveProvider` also listens to `onLiveChanged`, so Pause and Resume, the tray and a newly detected game show up at once instead of on the next poll. `Shell` reads only `useLiveFlags()` (`hasLive`, `paused`), a separate memoized context.
+- **Inbox hooks live in leaves.** `Shell` used to run some 20 inbox and side-effect hooks itself, so any of their state updates re-rendered the whole frame. They now run in `ShellEffects`, which renders nothing and is the last child of `.m-shell` (so their pad bindings still register after the screens', as before). The two that draw something, `useDeviceInbox` (decision sheet) and `useUpdateInbox` (sync compatibility strip), run in `InboxBanners`, in the same place in the banner slot.
+- **One settings fetch per revision.** `SyncProvider`, `useDeviceInbox` and `useConnectorInbox` each need part of `getSettingsView()`. `sharedSettingsView(api, revision)` (`shell/sharedSettingsView.ts`) hands every caller of one revision the same in-flight request and forgets it when it settles. Timed polls still fetch fresh. State updates go through `sameJson`, so an unchanged answer keeps the old array or object and nothing re-renders.
+- **Unmatched and choice inbox reloads.** `ShellProvider` already bumps `revision` on a new day, so these two hooks no longer listen to `onDayChanged` themselves. They reload when the inbox opens (false to true), not when it closes. Both are newest-wins.
+- **Library search.** `DesktopLibrary` filters with `useDeferredValue(filters.query)`, so typing stays instant on a 1,000-game library and the grid follows a frame later. `slips` (`screens/library/filtering.ts`, restricted Damerau-Levenshtein) gives up as soon as the length gap is more than the allowed slips, and reuses one module-level `Uint32Array` with three rows (the transposition step reads two rows back). Results match the old version (randomized old-vs-new test plus `text_parity.json`).
+- **`sameView`** returns early on identity, and returns false without serializing when two plain objects have different key sets or two arrays have different lengths. Anything else (including `toJSON` and `Date` values) still goes through the full JSON comparison, so the answer never changes.
+- The A-Z scrubber (`CoverGrid`, `TvGrid`) builds its name list once per tile list, not on every pointer move.

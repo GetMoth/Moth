@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import type { LibraryTile } from "../../bindings/LibraryTile";
 import { useWindowed } from "../../components/useWindowed";
 import { useStops } from "../../pad/useStops";
@@ -42,7 +42,8 @@ export function TvGrid({ tiles, selected, selecting, start, letters, onActivate 
     return () => document.removeEventListener("focusin", onFocus);
   }, []);
 
-  const jump = (letter: string) => reveal(indexForLetter(tiles.map((tile) => tile.name), letter), (el) => el.focus());
+  const tileNames = useMemo(() => tiles.map((tile) => tile.name), [tiles]);
+  const jump = (letter: string) => reveal(indexForLetter(tileNames, letter), (el) => el.focus());
 
   const current = here ? letterOf(here) : null;
   return (

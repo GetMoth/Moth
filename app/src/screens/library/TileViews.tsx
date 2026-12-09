@@ -1,5 +1,5 @@
 import type { LibraryTile } from "../../bindings/LibraryTile";
-import { useRef } from "react";
+import { useMemo, useRef } from "react";
 import { useWindowed } from "../../components/useWindowed";
 import { ListRow } from "./ListRow";
 import { LETTERS, indexForLetter } from "./shelfNav";
@@ -21,7 +21,8 @@ const appidOf = (tile: LibraryTile) => tile.appid;
 export function CoverGrid({ tiles, selected, onOpen, onToggle, letters }: TileViewProps) {
   const ref = useRef<HTMLDivElement>(null);
   const { shown, style, reveal } = useWindowed(tiles, ref, ".lb-tile", appidOf, "data-appid");
-  const jump = (letter: string) => reveal(indexForLetter(tiles.map((tile) => tile.name), letter));
+  const tileNames = useMemo(() => tiles.map((tile) => tile.name), [tiles]);
+  const jump = (letter: string) => reveal(indexForLetter(tileNames, letter));
   const onDrag = (e: React.PointerEvent) => {
     if (e.buttons !== 1) return;
     const hit = document.elementFromPoint(e.clientX, e.clientY);
