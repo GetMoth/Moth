@@ -13,7 +13,7 @@ licence, and a changed font may not use the original's Reserved Font Name.
 
 | Licence (SPDX) | Components |
 |---|---|
-| MIT OR Apache-2.0 | 249 |
+| MIT OR Apache-2.0 | 248 |
 | MIT | 133 |
 | Apache-2.0 OR MIT | 57 |
 | Unicode-3.0 | 20 |
@@ -82,7 +82,7 @@ under the Android Software Development Kit License and Google APIs Terms. Moth's
 permission under GPL-3.0 section 7 to link and convey it (`LICENSE-EXCEPTION.md`). It keeps the APK off F-Droid until
 the scanner is replaced with an open one (CameraX and ZXing), planned after the first release.
 
-## Rust crates (534)
+## Rust crates (533)
 
 Normal dependencies of moth-core and src-tauri for the shipped targets (x86_64-unknown-linux-gnu, x86_64-pc-windows-msvc, aarch64-linux-android, wasm32-unknown-unknown).
 
@@ -422,8 +422,7 @@ Normal dependencies of moth-core and src-tauri for the shipped targets (x86_64-u
 | serde_core | 1.0.229 | MIT OR Apache-2.0 | moth-core, src-tauri | https://github.com/serde-rs/serde |
 | serde_derive | 1.0.229 | MIT OR Apache-2.0 | moth-core, src-tauri | https://github.com/serde-rs/serde |
 | serde_derive_internals | 0.29.1 | MIT OR Apache-2.0 | src-tauri | https://github.com/serde-rs/serde |
-| serde_json | 1.0.151 | MIT OR Apache-2.0 | src-tauri | https://github.com/serde-rs/json |
-| serde_json | 1.0.154 | MIT OR Apache-2.0 | moth-core | https://github.com/serde-rs/json |
+| serde_json | 1.0.157 | MIT OR Apache-2.0 | moth-core, src-tauri | https://github.com/serde-rs/json |
 | serde_repr | 0.1.21 | MIT OR Apache-2.0 | src-tauri | https://github.com/dtolnay/serde-repr |
 | serde_spanned | 0.6.9 | MIT OR Apache-2.0 | src-tauri | https://github.com/toml-rs/toml |
 | serde_spanned | 1.1.1 | MIT OR Apache-2.0 | src-tauri | https://github.com/toml-rs/toml |
@@ -877,8 +876,7 @@ Used by:
 - serde_core 1.0.229
 - serde_derive 1.0.229
 - serde_derive_internals 0.29.1
-- serde_json 1.0.151
-- serde_json 1.0.154
+- serde_json 1.0.157
 - serde_repr 0.1.21
 - serde_spanned 0.6.9: Copyright (c) Individual contributors
 - serde_spanned 1.1.1: Copyright (c) Individual contributors
@@ -1514,8 +1512,7 @@ Used by:
 - serde_core 1.0.229
 - serde_derive 1.0.229
 - serde_derive_internals 0.29.1
-- serde_json 1.0.151
-- serde_json 1.0.154
+- serde_json 1.0.157
 - serde_repr 0.1.21
 - serde_urlencoded 0.7.1
 - serde-untagged 0.1.9
