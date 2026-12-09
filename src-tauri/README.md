@@ -94,6 +94,9 @@ column/field here holds as-is.
   process scan re-reads the command line and executable every refresh (`UpdateKind::Always`), so a game that re-execs is
   followed. A Proton prefix is named by both its configured path and its resolved path. `WatchHandle::resume` relaunches a
   watcher that ended after a timed-out stop, and the service heals a refused restart in the background.
+  In tests, a started entry whose starter has exited and whose tree is dead is dropped by its watcher after the handover
+  grace, or sooner by any parallel test that calls `running`, so a test waiting for the starter to exit also accepts
+  that the entry has already ended.
 - `src/launchers.rs` — Lutris (`pga.db`) and Heroic (JSON config) readers,
   auto-discovering installed games so `exe_paths`/`game_dirs` don't need
   hand-maintaining for anything either launcher already tracks. See
