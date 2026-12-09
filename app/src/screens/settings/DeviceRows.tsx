@@ -8,7 +8,7 @@ import { Icon } from "../../components/Icon";
 import { messageOf } from "../../api/errors";
 import { ShellContext } from "../../shell/context";
 import { DeviceSheet } from "./DeviceSheet";
-import { clearSync, recordSync, useFailedSync } from "./syncOutcome";
+import { dropFailures, recordSync, useFailedSync } from "./syncOutcome";
 
 /** Settings > Devices: this device and the ones paired, plain state only. A row opens rename and forget; the Sync row opens setup. */
 export function useDeviceRows({ syncTitle, onOpenSync }: { syncTitle: string; onOpenSync: () => void }) {
@@ -101,7 +101,7 @@ export function useDeviceRows({ syncTitle, onOpenSync }: { syncTitle: string; on
                   setOpened(null);
                   api.forgetSyncDevice(forget.id).then(
                     (v) => {
-                      clearSync(api);
+                      dropFailures(api, (f) => f.device === forget.id || (f.via === "network" && f.device === null));
                       take(++issued.current, v);
                     },
                     (e: unknown) => setError(messageOf(e)),

@@ -11,7 +11,7 @@ import { useDisplay } from "../../shell/display";
 import { CLIPBOARD_CLEAR_MS, clearIfHolding } from "./clipboardClear";
 import { Section } from "./Section";
 import { DriveRow, KeyRows, PeerRows, SetupNote } from "./SyncRows";
-import { clearSync, recordSync, useFailedSync } from "./syncOutcome";
+import { dropFailures, recordSync, useFailedSync } from "./syncOutcome";
 import { useSyncSetup } from "./useSyncSetup";
 import { t } from "../../i18n/t";
 
@@ -209,7 +209,7 @@ export function SyncStatus({ onBack, onPair }: { onBack: () => void; onPair: () 
         <Switch label={view.ways.network.title} checked={view.ways.network.on} onChange={(on) =>
             void apply(() =>
               api.syncNetworkToggle(on).then((v) => {
-                if (!on) clearSync(api);
+                if (!on) dropFailures(api, (f) => f.via === "network");
                 return v;
               }),
             )

@@ -51,20 +51,28 @@ describe("SyncStatus", () => {
     expect(within(list).getByText("The other device's file is damaged.")).toBeInTheDocument();
   });
 
-  it("drops the failed sync when same-network sync is turned off", async () => {
+  it("drops only the network failures when same-network sync is turned off", async () => {
     window.history.replaceState(null, "", "/?syncfail=1");
+    const api = fixtureApi();
+    const real = api.syncDevicesNow.bind(api);
+    api.syncDevicesNow = async () => {
+      const outcome = await real();
+      const [first, ...rest] = outcome.failures;
+      return { ...outcome, failures: [{ ...first!, via: "network" as const, text: "Mira's phone did not answer." }, ...rest] };
+    };
     const user = userEvent.setup();
     render(
-      <ApiContext.Provider value={fixtureApi()}>
+      <ApiContext.Provider value={api}>
         <ShellProvider initialScreen="settings" captureKeys={false}>
           <SyncStatus onBack={() => undefined} onPair={() => undefined} />
         </ShellProvider>
       </ApiContext.Provider>,
     );
     await user.click(await screen.findByRole("button", { name: "Sync now" }));
-    await screen.findByRole("list", { name: "Sync problems" });
+    await screen.findByText("Mira's phone did not answer.");
     await user.click(screen.getByRole("switch", { name: "Same network" }));
-    await waitFor(() => expect(screen.queryByRole("list", { name: "Sync problems" })).toBeNull());
+    await waitFor(() => expect(screen.queryByText("Mira's phone did not answer.")).toBeNull());
+    expect(screen.getByRole("list", { name: "Sync problems" })).toBeInTheDocument();
   });
 
   it("leaves the decisions to the Needs you bell", async () => {

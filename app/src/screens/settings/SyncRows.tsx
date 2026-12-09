@@ -74,7 +74,7 @@ export function KeyRows({ setup }: { setup: SyncSetup }) {
           onClose={() => setConfirming(false)}
           actions={
             <>
-              <Button variant="ghost" onClick={() => setConfirming(false)}>
+              <Button variant="ghost" autoFocus onClick={() => setConfirming(false)}>
                 {t("Keep my key")}
               </Button>
               <Button variant="primary" onClick={replaceKey}>
