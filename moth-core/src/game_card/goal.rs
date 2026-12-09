@@ -7,7 +7,7 @@ use super::*;
 const LENGTHS: [(Length, &str, &str); 3] = [(Length::Main, "main", "Main"), (Length::Extras, "extras", "+ extras"), (Length::Complete, "complete", "All")];
 
 fn hours_of(inp: &CardInput, length: Length) -> Option<f64> {
-    let [main, extras, full] = inp.game.hltb;
+    let [main, extras, full] = inp.game.goal_hltb;
     match length {
         Length::Main => main,
         Length::Extras => extras,

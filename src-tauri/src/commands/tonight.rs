@@ -82,12 +82,16 @@ pub async fn tonight_queue_add(app: tauri::AppHandle, appid: String) -> IpcResul
 }
 
 pub fn tonight_queue_add_now(state: State<AppState>, undo: State<UndoStore>, appid: String) -> Change {
+    queue_add(&state, &undo, &appid)
+}
+
+pub(super) fn queue_add(state: &AppState, undo: &UndoStore, appid: &str) -> Change {
     let data_dir = state.data_dir.clone();
-    crate::tonight::change(&state, &undo, |conn, prefs| {
-        ensure_game_known(conn, &appid)?;
-        let members = copies(conn, &data_dir, prefs, &appid)?;
+    crate::tonight::change(state, undo, |conn, prefs| {
+        ensure_game_known(conn, appid)?;
+        let members = copies(conn, &data_dir, prefs, appid)?;
         moth_core::library_ops::up_next_add(prefs, &members);
-        Ok(crate::tonight::queue_add_toast(conn, &appid, &members))
+        Ok(crate::tonight::queue_add_toast(conn, appid, &members))
     })
 }
 
@@ -412,7 +416,7 @@ mod tests {
     #[test]
     fn every_tonight_command_that_adds_or_sets_something_for_an_appid_checks_the_game_exists() {
         let source = include_str!("tonight.rs");
-        for name in ["move_in_queue", "tonight_queue_add_now", "tonight_set_pin_now", "tonight_set_due_now", "tonight_set_due_release_now", "tonight_set_goal_before_now", "tonight_set_reminder_now", "tonight_set_alert_now"] {
+        for name in ["move_in_queue", "queue_add", "tonight_set_pin_now", "tonight_set_due_now", "tonight_set_due_release_now", "tonight_set_goal_before_now", "tonight_set_reminder_now", "tonight_set_alert_now"] {
             let body = &source[source.find(&format!("fn {name}(")).unwrap()..];
             let head: String = body.lines().take(10).collect::<Vec<_>>().join("\n");
             assert!(head.contains("ensure_game_known"), "{name}");

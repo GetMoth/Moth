@@ -8,6 +8,7 @@
 use std::path::PathBuf;
 
 use super::*;
+use super::tonight::queue_add;
 use crate::undo::UndoStore;
 
 /// A data dir with a fresh database, and the `AppState` a command would get for it.
@@ -49,15 +50,6 @@ impl Drop for Scratch {
     fn drop(&mut self) {
         std::fs::remove_dir_all(&self.dir).ok();
     }
-}
-
-/// `tonight_queue_add_now`'s body, run through the same `tonight::change` it uses.
-fn queue_add(state: &AppState, undo: &UndoStore, appid: &str) -> Result<crate::tonight::TonightChange, String> {
-    crate::tonight::change(state, undo, |conn, prefs| {
-        ensure_game_known(conn, appid)?;
-        crate::tonight::queue_add(prefs, appid);
-        Ok(crate::tonight::queue_add_toast(conn, appid, &[appid.to_string()]))
-    })
 }
 
 // ---- get_watch_status (the header pill and Tonight's live card, polled) ----
@@ -179,6 +171,18 @@ fn adding_a_missing_game_to_the_queue_is_refused_and_saves_nothing() {
     let before = s.saved();
     assert_eq!(queue_add(&s.state, &undo, "local:nope").unwrap_err(), "no game local:nope in the library");
     assert_eq!(s.saved(), before);
+}
+
+#[test]
+fn adding_another_stores_copy_of_a_queued_game_does_not_queue_it_twice() {
+    let s = Scratch::new();
+    crate::game_kinds::tests::mixed_group(&s.state.open().unwrap(), ["game", "game"]);
+    let undo = UndoStore::default();
+    queue_add(&s.state, &undo, "gog:9").unwrap();
+    let first = s.prefs().selected;
+    assert_eq!(first.len(), 1);
+    queue_add(&s.state, &undo, "1145360").unwrap();
+    assert_eq!(s.prefs().selected, first);
 }
 
 #[test]

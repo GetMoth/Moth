@@ -4974,6 +4974,8 @@ it adds the URL to the calling thread's `outer_env::OPENED`, so a test can check
 Play starts the clicked copy when it is installed or has a launcher (`commands::launch_copy`); otherwise another copy of
 the same game with a launcher, else another installed copy. So an Epic entry beside a Lutris install starts Lutris rather
 than sending Heroic to install it, and a merged Plan row listed under a copy that is not installed still starts the game.
+A copy with an installed row or a launcher is answered from that table alone; the library is only loaded to find
+another copy.
 
 ## Newer Steam games' art
 
@@ -6784,3 +6786,11 @@ A pin, finish-by date, release link and goal belong to the game, not to a copy. 
 first, and every edit from either screen writes the primary copy and clears the others. A goal is listed once per game, under
 that row's id, and takes its length from the first copy that has a main time. A goal's "to go" is
 different on purpose: it is measured against the length the goal names.
+
+A typed main-story time replaces every other length on screen, but a goal can still name main plus extras or completionist,
+so goal lengths alone (`world::goal_lengths`, used by the card's goal choices and progress and by Plan's goal list) keep the
+fetched figure for those two.
+
+The card shown for a game recording on another device is looked up under the Plan row's id but answers with the id that
+device sent (`TonightInput::elsewhere_raw_appid`), because the frontend matches the two to show progress. The after-play
+question reads the whole game too: queued if any copy is queued, with the merged hours and time left.

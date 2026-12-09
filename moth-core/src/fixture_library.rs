@@ -224,6 +224,7 @@ fn base_card(sp: &Spec) -> CardInput {
             tracked_hours: sp.played,
             estimate: sp.total.filter(|_| !matches!(sp.status, Status::Endless | Status::Wishlist)).map(|t| est(t, sp.played)),
             hltb: [sp.total, sp.total.map(|t| t * 1.4), sp.total.map(|t| t * 1.9)],
+            goal_hltb: [sp.total, sp.total.map(|t| t * 1.4), sp.total.map(|t| t * 1.9)],
             up_next: sp.queue,
             days_quiet: sp.quiet,
             hours_last_14_days: if sp.quiet.is_some_and(|q| q < 14) { sp.played.min(8.0) } else { 0.0 },
@@ -296,6 +297,7 @@ fn silksong_card(lang: Lang, goal: bool) -> GameCardView {
         ..Default::default()
     };
     inp.game.hltb = [Some(32.0), Some(45.0), Some(62.0)];
+    inp.game.goal_hltb = inp.game.hltb;
     build_card(&inp)
 }
 
@@ -304,6 +306,7 @@ fn hades() -> GameCardView {
     let mut inp = base_card(&sp);
     inp.game.up_next = None;
     inp.game.hltb = [Some(22.0), Some(48.0), Some(95.0)];
+    inp.game.goal_hltb = inp.game.hltb;
     inp.copies = vec![CardCopy { appid: HADES.into(), store: "Steam".into(), hours: 22.9, ..Default::default() }, CardCopy { appid: HADES_GOG.into(), store: "GOG".into(), hours: 9.0, ..Default::default() }];
     inp.sessions = sessions(12, &[(6, 3), (7, 4), (8, 5)], &["PC", "Steam Deck"]);
     inp.details = CardDetails { developer: Some("Supergiant Games".into()), release_date: NaiveDate::from_ymd_opt(2020, 9, 17), genres: vec!["Roguelike".into(), "Action".into()], critics: Some("93 on IGDB".into()), from_hltb: true, ..Default::default() };
@@ -349,6 +352,7 @@ fn release_pick_card() -> GameCardView {
 fn pentiment_no_length() -> GameCardView {
     let mut inp = base_card(&Spec { total: None, ..spec(PENTIMENT) });
     inp.game.hltb = [None, None, None];
+    inp.game.goal_hltb = inp.game.hltb;
     inp.game.hltb_problem = Some(crate::hltb_problem::Problem::Blocked);
     inp.details = CardDetails { developer: Some("Obsidian Entertainment".into()), release_date: NaiveDate::from_ymd_opt(2022, 11, 15), genres: vec!["Adventure".into(), "RPG".into()], ..Default::default() };
     build_card(&inp)

@@ -16,11 +16,15 @@ pub(super) fn live_action(app: &tauri::AppHandle, state: &State<AppState>, actio
 }
 
 pub(super) fn launch_copy(conn: &Connection, data_dir: &std::path::Path, appid: &str) -> String {
+    pick_copy(conn, appid, || crate::library::World::load(conn, data_dir).ok())
+}
+
+fn pick_copy(conn: &Connection, appid: &str, load: impl FnOnce() -> Option<crate::library::World>) -> String {
     let has_launcher = |a: &str| repo::installed_via(conn, a).ok().flatten().is_some();
-    if has_launcher(appid) {
+    if has_launcher(appid) || crate::installed_store::load_installed(conn).is_ok_and(|rows| rows.contains_key(appid)) {
         return appid.to_string();
     }
-    let Ok(world) = crate::library::World::load(conn, data_dir) else { return appid.to_string() };
+    let Some(world) = load() else { return appid.to_string() };
     let installed = |a: &str| world.card(a).is_some_and(|c| c.installed);
     if installed(appid) {
         return appid.to_string();
@@ -773,6 +777,7 @@ mod launch_copy_tests {
         assert_eq!(launch_copy(&conn, &dir, "gog:9"), "gog:9");
         crate::installed_store::mark_manual(&conn, "1145360", None, "t").unwrap();
         assert_eq!(launch_copy(&conn, &dir, "1145360"), "1145360");
+        assert_eq!(pick_copy(&conn, "1145360", || panic!("an installed copy needs no world")), "1145360");
         std::fs::remove_dir_all(&dir).ok();
     }
 }

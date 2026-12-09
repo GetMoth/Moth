@@ -219,7 +219,8 @@ pub(crate) fn tonight_input(conn: &Connection, data_dir: &Path) -> Result<Tonigh
     let ctx = ViewCtx { prefs: &prefs, facts: &facts, today, installs_known: cards.iter().any(|c| c.installed) };
     let games: Vec<ViewGame> = rows.iter().map(|r| view_game(r, &ctx, queued.contains(r.appid.as_str()))).collect();
 
-    let elsewhere_appid = crate::peer_live::elsewhere(live.as_ref().map(|l| l.appid.as_str())).map(|e| as_row(&e.live.appid));
+    let elsewhere_raw_appid = crate::peer_live::elsewhere(live.as_ref().map(|l| l.appid.as_str())).map(|e| e.live.appid);
+    let elsewhere_appid = elsewhere_raw_appid.as_deref().map(&as_row);
     let name_of = |appid: &str| cards.iter().find(|c| c.appid == appid && c.ownership != "wishlist").map(|c| c.name.clone());
     let dlc = crate::dlc_releases::upcoming(data_dir, &name_of, &|id| all_ids.contains(id), today)?;
     let goals = goal_inputs(data_dir, &cards, &rows, &sessions, &prefs, &queue, live.as_ref(), chrono::Local);
@@ -238,6 +239,7 @@ pub(crate) fn tonight_input(conn: &Connection, data_dir: &Path) -> Result<Tonigh
         queue,
         live,
         elsewhere_appid,
+        elsewhere_raw_appid,
         day_hours: facts.day_hours,
         day_games: facts.day_games,
         total_session_hours: facts.total_hours,
@@ -294,7 +296,7 @@ fn goal_inputs(
         }
         let members: Vec<String> = row.members.iter().map(|c| c.appid.clone()).collect();
         let Some(goal) = library_ops::held(&prefs.game_goals, &members).and_then(|b| GameGoal::from_body(b)) else { continue };
-        let [main, extra, complete] = moth_core::world::lengths_of(&row.members);
+        let [main, extra, complete] = moth_core::world::goal_lengths(&row.members);
         let length_hours = match goal.length {
             Length::Main => main,
             Length::Extras => extra,
@@ -544,6 +546,10 @@ mod tests {
         prefs.game_goals.insert("local:solo".into(), moth_core::goal::GameGoal { mode: moth_core::goal::Mode::FinishRun, length: moth_core::goal::Length::Main, start_day: chrono::Utc::now().date_naive() }.to_body());
         repo::save_prefs(&conn, &user, &prefs).unwrap();
         assert_eq!(tonight_input(&conn, &dir).unwrap().goals[0].length_hours, Some(7.0));
+        conn.execute("UPDATE hltb_times SET main_extra_hours = 31.0 WHERE appid = 'local:solo'", []).unwrap();
+        prefs.game_goals.insert("local:solo".into(), moth_core::goal::GameGoal { mode: moth_core::goal::Mode::FinishRun, length: moth_core::goal::Length::Extras, start_day: chrono::Utc::now().date_naive() }.to_body());
+        repo::save_prefs(&conn, &user, &prefs).unwrap();
+        assert_eq!(tonight_input(&conn, &dir).unwrap().goals[0].length_hours, Some(31.0));
         std::fs::remove_dir_all(&dir).ok();
     }
 

@@ -323,6 +323,7 @@ mod tests {
             queue: vec!["a".into(), "b".into()],
             live: None,
             elsewhere_appid: None,
+            elsewhere_raw_appid: None,
             day_hours: BTreeMap::from([(today, 2.0), (today - chrono::Duration::days(1), 1.5), (today - chrono::Duration::days(9), 4.0)]),
             day_games: BTreeMap::new(),
             total_session_hours: 14.0,

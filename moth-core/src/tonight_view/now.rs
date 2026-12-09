@@ -94,7 +94,13 @@ pub(super) fn now_view(inp: &TonightInput, by_id: &HashMap<&str, &ViewGame>, p: 
         .as_deref()
         .filter(|id| inp.live.as_ref().is_none_or(|l| l.appid != *id))
         .and_then(|id| by_id.get(id).copied())
-        .map(|g| now_game(inp, g, p, 0.0, false));
+        .map(|g| {
+            let shown = now_game(inp, g, p, 0.0, false);
+            match &inp.elsewhere_raw_appid {
+                Some(raw) => NowGame { appid: raw.clone(), ..shown },
+                None => shown,
+            }
+        });
     NowView {
         state,
         last_played_ago: focus.filter(|_| state == NowState::Idle).map(|g| crate::i18n::helpers::ago_text(inp.lang, g.days_quiet)),

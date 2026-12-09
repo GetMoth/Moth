@@ -49,6 +49,8 @@ pub struct GameCard {
     pub hltb_main: Option<f64>,
     pub hltb_extra: Option<f64>,
     pub hltb_completionist: Option<f64>,
+    #[serde(skip)]
+    pub goal_bands: [Option<f64>; 2],
     /// Where the three lengths above came from. A typed main-story time (`Prefs::manual_times`) is
     /// `Person`, and then it is the only length.
     pub time_source: crate::estimate::TimeSource,
@@ -294,6 +296,7 @@ impl<Tz: chrono::TimeZone + Copy> CardShaper<'_, Tz> {
             hltb_main: typed.or(estimate.and_then(|e| e.main).filter(|h| *h > 0.0)),
             hltb_extra: band(|e| e.extra),
             hltb_completionist: band(|e| e.full),
+            goal_bands: [estimate.and_then(|e| e.extra), estimate.and_then(|e| e.full)].map(|h| h.filter(|h| *h > 0.0)),
             time_source: if typed.is_some() { crate::estimate::TimeSource::Person } else { estimate.map_or_else(Default::default, |e| e.source) },
             length_choice: crate::library_ops::length_choice(prefs, &appid),
             prediction: None,
@@ -346,6 +349,8 @@ mod tests {
         assert_eq!((igdb.time_source, igdb.prediction.as_ref().unwrap().basis.as_str()), (TimeSource::Igdb, "IGDB main story"));
         let typed = card(&cards, "3");
         assert_eq!((typed.time_source, typed.hltb_main, typed.hltb_extra, typed.hltb_completionist), (TimeSource::Person, Some(7.0), None, None));
+        assert_eq!(crate::world::goal_lengths(&[typed]), [Some(7.0), Some(15.0), Some(20.0)]);
+        assert_eq!(crate::world::goal_lengths(&[card(&cards, "1")]), [Some(10.0), Some(15.0), Some(20.0)]);
         assert_eq!((typed.target_hours, typed.prediction.as_ref().unwrap().total), (Some(7.0), 7.0));
         assert!(card(&cards, "4").prediction.is_none());
     }

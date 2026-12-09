@@ -141,6 +141,7 @@ pub struct CardGame {
     pub tracked_hours: f64,
     pub estimate: Option<Estimate>,
     pub hltb: [Option<f64>; 3],
+    pub goal_hltb: [Option<f64>; 3],
     /// Where `hltb` came from; a typed main-story time is `Person` and is the only length.
     pub time_source: crate::estimate::TimeSource,
     /// Why HowLongToBeat lengths couldn't be fetched at the last run, while that holds.

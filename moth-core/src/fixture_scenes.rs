@@ -75,6 +75,7 @@ fn base() -> TonightInput {
         queue: [SILKSONG, PENTIMENT, "632470", "753640", "1086940"].map(String::from).to_vec(),
         live: Some(LiveIn { appid: SILKSONG.into(), paused: false, started_clock: "20:14".into(), source_label: "Steam".into(), played_secs: 5168.0 }),
         elsewhere_appid: None,
+        elsewhere_raw_appid: None,
         day_hours,
         day_games,
         total_session_hours: 120.0,

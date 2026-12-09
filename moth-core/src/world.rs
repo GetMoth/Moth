@@ -282,6 +282,12 @@ pub fn lengths_of(members: &[&GameCard]) -> [Option<f64>; 3] {
     [p.hltb_main, p.hltb_extra, p.hltb_completionist]
 }
 
+pub fn goal_lengths(members: &[&GameCard]) -> [Option<f64>; 3] {
+    let [main, extra, full] = lengths_of(members);
+    let fetched = |band: usize| timed(members).goal_bands[band].or_else(|| members.iter().find_map(|c| c.goal_bands[band]));
+    [main, extra.or_else(|| fetched(0)), full.or_else(|| fetched(1))]
+}
+
 pub fn days_quiet(members: &[&GameCard], today: NaiveDate) -> Option<i64> {
     members.iter().filter_map(|c| c.last_played.as_deref()).map(|d| (today - crate::dateutil::parse_date(d)).num_days()).min()
 }
@@ -629,6 +635,7 @@ fn card_game(w: &WorldData, g: &Game, group: usize) -> CardGame {
         tracked_hours: g.members.iter().map(|c| c.played_hours - c.hour_fix).sum(),
         estimate: g.estimate.clone(),
         hltb: lengths_of(&g.members),
+        goal_hltb: goal_lengths(&g.members),
         time_source: timed(&g.members).time_source,
         hltb_problem: w.hltb_problem,
         length_choice: p.length_choice,
