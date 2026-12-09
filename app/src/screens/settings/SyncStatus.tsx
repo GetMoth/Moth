@@ -11,7 +11,7 @@ import { useDisplay } from "../../shell/display";
 import { CLIPBOARD_CLEAR_MS, clearIfHolding } from "./clipboardClear";
 import { Section } from "./Section";
 import { DriveRow, KeyRows, PeerRows, SetupNote } from "./SyncRows";
-import { dropFailures, recordSync, useFailedSync } from "./syncOutcome";
+import { recordSync, useFailedSync } from "./syncOutcome";
 import { useSyncSetup } from "./useSyncSetup";
 import { t } from "../../i18n/t";
 
@@ -207,12 +207,7 @@ export function SyncStatus({ onBack, onPair }: { onBack: () => void; onPair: () 
           <span className="st-row-sub">{view.ways.network.sub}</span>
         </span>
         <Switch label={view.ways.network.title} checked={view.ways.network.on} onChange={(on) =>
-            void apply(() =>
-              api.syncNetworkToggle(on).then((v) => {
-                if (!on) dropFailures(api, (f) => f.via === "network");
-                return v;
-              }),
-            )
+            void apply(() => api.syncNetworkToggle(on))
           } />
       </div>
       <PeerRows setup={setup} />

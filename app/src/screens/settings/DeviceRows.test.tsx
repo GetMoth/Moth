@@ -112,18 +112,6 @@ describe("device rows", () => {
     }
   });
 
-  it("drops a failed sync when a device is forgotten", async () => {
-    const api = fixtureApi();
-    api.syncDevicesNow = () => Promise.resolve({ exported: 0, imported: 0, rejected: 0, problems: ["Mira's phone did not answer."], failures: [] });
-    const user = mount(undefined, api);
-    await user.click(await screen.findByRole("button", { name: "Sync now" }));
-    expect(await screen.findByRole("alert")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: /Mira's phone/ }));
-    await user.click(screen.getByRole("button", { name: "Forget this device" }));
-    await user.click(screen.getByRole("button", { name: "Forget" }));
-    await waitFor(() => expect(screen.queryByRole("alert")).toBeNull());
-  });
-
   it("lists the devices", async () => {
     mount();
     expect(await screen.findByText("Mira's phone", { selector: ".st-row-label" })).toBeInTheDocument();

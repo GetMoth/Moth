@@ -26,13 +26,4 @@ export function recordSync(api: MothApi, failed: FailedSync) {
 
 export const clearSync = (api: MothApi) => recordSync(api, { failures: [], problems: [], thrown: null });
 
-export function dropFailures(api: MothApi, gone: (failure: SyncFailureView) => boolean) {
-  const now = kept.get(api);
-  if (!now) return;
-  const failures = now.failures.filter((failure) => !gone(failure));
-  if (!failures.length) return clearSync(api);
-  kept.set(api, { failures, problems: [], thrown: null });
-  listeners.forEach((listener) => listener());
-}
-
 export const useFailedSync = (api: MothApi): FailedSync | null => useSyncExternalStore(subscribe, () => kept.get(api) ?? null);
