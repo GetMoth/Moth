@@ -282,6 +282,17 @@ fn undo_accept(repo_root: &Path, data_dir: &Path, conn: &rusqlite::Connection, a
     forget_imports(conn, accepted)
 }
 
+fn written_elsewhere(conn: &rusqlite::Connection, own: &str, appid: &str) -> anyhow::Result<bool> {
+    use moth_core::events::sessions::owner_of;
+    for list in ["shared_games", "shared_minutes"] {
+        let key = moth_core::events::sets::pref_key(list, &[appid.to_string()]);
+        if crate::session_events::latest_event_of(conn, &key)?.is_some_and(|id| owner_of(id.device.as_str()) != owner_of(own)) {
+            return Ok(true);
+        }
+    }
+    Ok(false)
+}
+
 fn forget_imports(conn: &rusqlite::Connection, accepted: &Accepted) -> anyhow::Result<()> {
     crate::db::write(conn, |tx| {
         let mut removed = Vec::new();
@@ -293,7 +304,11 @@ fn forget_imports(conn: &rusqlite::Connection, accepted: &Accepted) -> anyhow::R
                 }
             }
         }
+        let own = crate::session_events::device_id(tx)?;
         for appid in removed.iter().filter(|a| !accepted.shared_before.contains(*a)) {
+            if written_elsewhere(tx, own.as_str(), appid)? {
+                continue;
+            }
             tx.execute("DELETE FROM shared_games WHERE appid = ?1 AND NOT EXISTS (SELECT 1 FROM owned_games WHERE appid = ?1)", [appid])?;
         }
         Ok(())
@@ -475,6 +490,24 @@ mod tests {
         undo_accept(&dir, &dir, &conn, &accepted(&kept)).unwrap();
         assert_eq!(crate::repo::linked_steam_id(&conn).unwrap(), None);
         assert!(shared(&conn).is_empty());
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn skipping_keeps_a_shared_game_another_device_wrote_last() {
+        use moth_core::events::{Attribution, DeviceId, Event, EventId, Fact, Hlc, Payload};
+        let (dir, conn, kept) = run_at("peer");
+        accept(&kept, &dir, &conn, FIRST).unwrap();
+        let id = EventId { device: DeviceId::new("dotherpc").unwrap(), seq: 1 };
+        let (source, precision) = moth_core::events::sessions::classify(Some("manual"));
+        let key = moth_core::events::sets::pref_key("shared_games", &["10".to_string()]);
+        let wall_ms = chrono::Utc::now().timestamp_millis() as u64;
+        let event = Event { id: id.clone(), hlc: Hlc { wall_ms, counter: 0, device: id.device.clone() }, source, precision, attribution: Attribution::Exact, schema: moth_core::events::CURRENT_SCHEMA, payload: Payload::Fact(Fact::Set { key, value: "g10".into() }), extra: Default::default(), payload_extra: Default::default() };
+        crate::session_events::import_at(&conn, &[event], wall_ms).unwrap();
+        imported(&conn, FIRST, &["10", "20"]);
+        undo_accept(&dir, &dir, &conn, &accepted(&kept)).unwrap();
+        assert_eq!(shared(&conn), ["10"]);
+        assert!(crate::repo::owned_appids(&conn, FIRST).unwrap().is_empty());
         std::fs::remove_dir_all(&dir).unwrap();
     }
 

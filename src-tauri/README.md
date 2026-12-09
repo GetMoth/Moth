@@ -2653,7 +2653,8 @@ the memory ends with the app, and "Skip setup" and pairing leave Steam as it is)
 `started_at`, so a replayed setup never takes back a link from an earlier run, and accepting a second account in the
 same run moves the memory to it. Taking back also removes the Steam rows the import wrote after the accept from
 `owned_games` and `shared_games`, so a phone paired later does not receive skipped games; rows that were there before
-the accept stay, as do snapshots. The installed count covers every
+the accept stay, as do snapshots. A `shared_games` row whose last recorded writer (name or minutes) is another device
+is kept too, because deleting it would send the delete to that device. The installed count covers every
 folder in `libraryfolders.vdf`. The account's login name
 is never read and no file is written in Steam's folders.
 
@@ -6765,8 +6766,9 @@ assumes, so the two are not read as one figure.
 "Time left" is the length minus hours played on every screen, with hours merged across store copies
 (`world::merged_progress`, which Plan applies too) and the open session counted.
 While one copy is running, a queued copy of the same game stands in the queue under the running copy's id, so Plan
-lists it once, keeps its pin and date, and Remove, Move, pin and finish-by edits on that row reach the stored entry
-(a pin or date is written to the copy that already holds it, so a goal keeps its deadline, and the other copies' are
-cleared). A goal takes its length
+lists it once, keeps its pin and date, and Remove, Move, pin and finish-by edits on that row reach the stored entry.
+A pin or date is written to the copy that already holds it, so a goal keeps its deadline, and the other copies' are
+cleared. Move reorders the stored entry itself, so its pin and date stay on it after the session. The game card's Move to front
+likewise moves whichever copy is queued and adds the primary copy only when none is. A goal takes its length
 from the first copy that has one. A goal's "to go" is
 different on purpose: it is measured against the length the goal names.

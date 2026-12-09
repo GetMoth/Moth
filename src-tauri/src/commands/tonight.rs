@@ -57,14 +57,20 @@ pub fn tonight_queue_move_now(state: State<AppState>, undo: State<UndoStore>, ap
 /// `None` when the game is not in the queue as shown: nothing moves, so nothing is saved or announced.
 fn move_in_queue(conn: &rusqlite::Connection, data_dir: &std::path::Path, prefs: &mut moth_core::prefs::Prefs, appid: &str, to_index: usize) -> Result<Option<String>, String> {
     ensure_game_known(conn, appid)?;
-    crate::tonight::queue_as_shown(conn, data_dir, prefs, appid).map_err(|e| e.to_string())?;
     let steam_id = repo::linked_steam_id(conn).map_err(|e| e.to_string())?;
     let sessions = repo::load_sessions(conn).map_err(|e| e.to_string())?;
     let cards = views::compute_games(conn, data_dir, steam_id.as_deref(), &sessions, prefs).map_err(|e| e.to_string())?;
     let shown = crate::tonight::shown_queue_ids(&cards);
-    let queue_len = prefs.selected.iter().filter(|a| shown.contains(*a)).count();
-    let Some(from) = prefs.selected.iter().filter(|a| shown.contains(*a)).position(|a| a == appid) else { return Ok(None) };
-    prefs.selected = moth_core::tonight_view::reorder_queue(&prefs.selected, |a| shown.contains(a), appid, to_index);
+    let (target, mut copies) = crate::tonight::edit_copies(conn, data_dir, prefs, appid, |_, _| false).map_err(|e| e.to_string())?;
+    copies.push(target);
+    let Some(stored) = prefs.selected.iter().find(|a| copies.contains(a) && shown.contains(*a)).cloned() else { return Ok(None) };
+    let (twins, rest): (Vec<String>, Vec<String>) = prefs.selected.iter().cloned().partition(|a| *a != stored && copies.contains(a));
+    let order: Vec<&String> = rest.iter().filter(|a| shown.contains(*a)).collect();
+    let (queue_len, from) = (order.len(), order.iter().position(|a| **a == stored).unwrap_or(0));
+    let mut next = moth_core::tonight_view::reorder_queue(&rest, |a| shown.contains(a), &stored, to_index);
+    let after = next.iter().position(|a| *a == stored).map_or(next.len(), |i| i + 1);
+    next.splice(after..after, twins);
+    prefs.selected = next;
     Ok(Some(toasts::queue_moved(crate::repo::language(conn), &crate::tonight::name_of(conn, appid), from, to_index, queue_len)))
 }
 
@@ -435,6 +441,26 @@ mod tests {
         apply_pin(&conn, &dir, &mut prefs, "1145360", None).unwrap();
         apply_due(&conn, &dir, &mut prefs, "1145360", None).unwrap();
         assert!(prefs.plan_pins.is_empty() && prefs.plan_due.is_empty());
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn moving_the_live_row_moves_the_queued_copy_which_keeps_its_pin_and_date() {
+        let dir = std::env::temp_dir().join(format!("moth-live-move-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let conn = crate::db::open(&dir.join("moth.sqlite3")).unwrap();
+        crate::game_kinds::tests::mixed_group(&conn, ["game", "game"]);
+        conn.execute("INSERT INTO local_games (appid, name) VALUES ('local:other', 'Other')", []).unwrap();
+        crate::live::with_state(&conn, |s| s.start_timer("1145360", chrono::Utc::now(), "t".into())).unwrap();
+        let mut prefs = moth_core::prefs::Prefs { selected: vec!["local:other".into(), "gog:9".into()], ..Default::default() };
+        prefs.plan_pins.insert("gog:9".into(), 1);
+        prefs.plan_due.insert("gog:9".into(), "2027-01-05".into());
+        assert!(move_in_queue(&conn, &dir, &mut prefs, "1145360", 0).unwrap().is_some());
+        assert_eq!(prefs.selected, ["gog:9", "local:other"]);
+        crate::live::with_state(&conn, |s| *s = Default::default()).unwrap();
+        assert_eq!((prefs.plan_pins.get("gog:9"), prefs.plan_due.get("gog:9").map(String::as_str)), (Some(&1), Some("2027-01-05")));
+        assert!(move_in_queue(&conn, &dir, &mut prefs, "gog:9", 1).unwrap().is_some());
+        assert_eq!(prefs.selected, ["local:other", "gog:9"]);
         std::fs::remove_dir_all(&dir).ok();
     }
 

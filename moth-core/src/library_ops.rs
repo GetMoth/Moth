@@ -90,10 +90,10 @@ pub fn up_next_remove(prefs: &mut Prefs, members: Members) {
 
 /// A game that is not in Up next yet joins it (clearing what had taken it out) and goes first.
 pub fn move_to_front(prefs: &mut Prefs, members: Members) {
-    let Some(primary) = members.first() else { return };
     up_next_add(prefs, members);
-    without(&mut prefs.selected, members);
-    prefs.selected.insert(0, primary.clone());
+    let (mut queued, rest): (Vec<String>, Vec<String>) = std::mem::take(&mut prefs.selected).into_iter().partition(|a| members.contains(a));
+    queued.extend(rest);
+    prefs.selected = queued;
 }
 
 pub fn set_release_alert(prefs: &mut Prefs, members: Members, on: bool) {
@@ -480,7 +480,7 @@ mod tests {
         assert!(p.selected.is_empty());
         p.selected = ids(&["b", "gog:1", "c"]);
         move_to_front(&mut p, &game);
-        assert_eq!(p.selected, ids(&["1", "b", "c"]));
+        assert_eq!(p.selected, ids(&["gog:1", "b", "c"]));
     }
 
     #[test]
@@ -602,6 +602,18 @@ mod tests {
         move_to_front(&mut p, &ids(&["a"]));
         assert_eq!(p.selected, ids(&["a", "x"]));
         assert!(p.completed.is_empty() && p.dropped.is_empty() && p.set_aside.is_empty() && p.finished_before_moth.is_empty());
+    }
+
+    #[test]
+    fn moving_to_front_keeps_the_queued_copy_with_its_pin_and_date() {
+        let mut p = Prefs { selected: ids(&["x", "gog:1"]), ..Prefs::default() };
+        p.plan_pins.insert("gog:1".into(), 1);
+        p.plan_due.insert("gog:1".into(), "2027-01-05".into());
+        move_to_front(&mut p, &ids(&["1", "gog:1"]));
+        assert_eq!(p.selected, ids(&["gog:1", "x"]));
+        assert_eq!((p.plan_pins.get("gog:1"), p.plan_due.get("gog:1").map(String::as_str)), (Some(&1), Some("2027-01-05")));
+        move_to_front(&mut p, &ids(&["2", "gog:2"]));
+        assert_eq!(p.selected, ids(&["2", "gog:1", "x"]));
     }
 
     #[test]
