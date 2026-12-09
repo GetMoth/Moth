@@ -870,7 +870,6 @@
  "Tick": "Jelöl",
  "Tick the games to add to your library. Moth only reads apps that Android lists as games.": "Jelöld be a könyvtárhoz adandó játékokat. A Moth csak az Android által játékként listázott alkalmazásokat olvassa.",
  "Time": "Idő",
- "Time left · {}": "Hátralévő idő · {}",
  "Time you have today": "Mára rendelkezésre álló idő",
  "Timeline": "Idővonal",
  "Timer": "Időzítő",
@@ -950,7 +949,6 @@
  "You can undo this in Settings, under Data.": "Ezt visszavonhatod a Beállítások Adatok részében.",
  "You chose:": "Ezt választottad:",
  "You vs HowLongToBeat": "Te a HowLongToBeat ellen",
- "You · {}": "Te · {}",
  "You're offline.": "Offline vagy.",
  "You're offline. Moth keeps recording and syncs when you're back online.": "Offline vagy. A Moth tovább rögzít, és szinkronizál, ha újra online vagy.",
  "You, {}": "Te, {}",
@@ -1151,5 +1149,13 @@
  "{} · stays here until a sync goes through": "{} · itt marad, amíg egy szinkron sikerül",
  "{}h ago": "{} órája",
  "{}h ago|one": "{} órája",
- "{}h ago|other": "{} órája"
+ "{}h ago|other": "{} órája",
+ "About these hours": "Erről az óraszámról",
+ "How this is worked out": "Hogyan számoljuk ki",
+ "Achievements, {} of {}. Open": "Trófeák, {} / {}. Megnyitás",
+ "{} played of {}": "{} játszva ennyiből: {}",
+ "Sessions, {} needs your decision": "Menetek, döntésre vár: {}",
+ "Sessions, {} need your decision": "Menetek, döntésre vár: {}",
+ "Sessions, {} need your decision|one": "Menetek, döntésre vár: {}",
+ "Sessions, {} need your decision|other": "Menetek, döntésre vár: {}"
 }

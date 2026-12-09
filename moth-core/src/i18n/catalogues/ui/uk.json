@@ -886,7 +886,6 @@
  "Tick": "Позначити",
  "Tick the games to add to your library. Moth only reads apps that Android lists as games.": "Познач ігри, які треба додати до бібліотеки. Moth читає лише застосунки, які Android вважає іграми.",
  "Time": "Час",
- "Time left · {}": "Залишилось часу · {}",
  "Time you have today": "Час на сьогодні",
  "Timeline": "Хронологія",
  "Timer": "Таймер",
@@ -966,7 +965,6 @@
  "You can undo this in Settings, under Data.": "Це можна скасувати в Налаштуваннях, у розділі «Дані».",
  "You chose:": "Твій вибір:",
  "You vs HowLongToBeat": "Ти і HowLongToBeat",
- "You · {}": "Ти · {}",
  "You're offline.": "Немає мережі.",
  "You're offline. Moth keeps recording and syncs when you're back online.": "Ти офлайн. Moth продовжує запис і синхронізується, коли ти знову будеш онлайн.",
  "You, {}": "Ти, {}",
@@ -1209,5 +1207,15 @@
  "{}h ago|few": "{} год тому",
  "{}h ago|many": "{} год тому",
  "{}h ago|one": "{} год тому",
- "{}h ago|other": "{} год тому"
+ "{}h ago|other": "{} год тому",
+ "About these hours": "Про ці години",
+ "How this is worked out": "Як це пораховано",
+ "Achievements, {} of {}. Open": "Досягнення, {} з {}. Відкрити",
+ "{} played of {}": "зіграно {} з {}",
+ "Sessions, {} needs your decision": "Сесії, чекають на рішення: {}",
+ "Sessions, {} need your decision": "Сесії, чекають на рішення: {}",
+ "Sessions, {} need your decision|few": "Сесії, чекають на рішення: {}",
+ "Sessions, {} need your decision|many": "Сесії, чекають на рішення: {}",
+ "Sessions, {} need your decision|one": "Сесії, чекають на рішення: {}",
+ "Sessions, {} need your decision|other": "Сесії, чекають на рішення: {}"
 }

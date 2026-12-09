@@ -1,0 +1,461 @@
+{
+  "appid": "632470",
+  "header": {
+    "appid": "632470",
+    "name": "Disco Elysium",
+    "glow": {
+      "brightness": 0.62,
+      "saturate": 0.5,
+      "ring": "none",
+      "pool": 0.0,
+      "pull": 0.0,
+      "moths": []
+    },
+    "status": "never",
+    "status_label": "Never played",
+    "status_icon": "circle-dashed",
+    "live": false,
+    "meta": "ZA/UM \u00b7 2019",
+    "copies": null,
+    "shared_tag": null,
+    "shared_line": null
+  },
+  "actions": {
+    "play": {
+      "kind": "start",
+      "label": "Start session",
+      "icon": "play"
+    },
+    "status_options": [
+      {
+        "status": "playing",
+        "label": "Playing",
+        "icon": "play-circle",
+        "current": false,
+        "enabled": true
+      },
+      {
+        "status": "endless",
+        "label": "Endless",
+        "icon": "infinity",
+        "current": false,
+        "enabled": true
+      },
+      {
+        "status": "never",
+        "label": "Never played",
+        "icon": "circle-dashed",
+        "current": true,
+        "enabled": true
+      },
+      {
+        "status": "finished",
+        "label": "Finished",
+        "icon": "flag-checkered",
+        "current": false,
+        "enabled": true
+      },
+      {
+        "status": "aside",
+        "label": "Set aside",
+        "icon": "moon",
+        "current": false,
+        "enabled": true
+      },
+      {
+        "status": "dropped",
+        "label": "Dropped",
+        "icon": "x-circle",
+        "current": false,
+        "enabled": true
+      }
+    ],
+    "up_next": {
+      "on": false,
+      "position": null,
+      "label": "Queue",
+      "short_label": "Queue",
+      "long_label": "Add to queue"
+    },
+    "extra": {
+      "kind": "log_time",
+      "label": "Log missed play"
+    },
+    "finished_before_moth": null,
+    "hidden": false,
+    "hide_reason": null,
+    "is_wishlist": false,
+    "goal_before": null
+  },
+  "alerts": [],
+  "same_game": {
+    "label": "Same game as\u2026",
+    "copies": []
+  },
+  "tabs": [
+    {
+      "key": "overview",
+      "label": "Overview"
+    },
+    {
+      "key": "sessions",
+      "label": "Sessions"
+    },
+    {
+      "key": "details",
+      "label": "Details"
+    }
+  ],
+  "overview": {
+    "stats": [
+      {
+        "label": "Played",
+        "value": "0h",
+        "tone": "plain"
+      },
+      {
+        "label": "Time left",
+        "value": "~24h",
+        "tone": "plain",
+        "basis": {
+          "length_label": "24h main story",
+          "source": "HowLongToBeat",
+          "kind": "hltb"
+        }
+      },
+      {
+        "label": "Last played",
+        "value": "Never",
+        "tone": "plain"
+      }
+    ],
+    "bar": {
+      "segments": [],
+      "marks": [
+        {
+          "name": "Main story",
+          "hours_label": "24h",
+          "at": 0.41,
+          "colour_key": "main"
+        },
+        {
+          "name": "With extras",
+          "hours_label": "34h",
+          "at": 0.59,
+          "colour_key": "extras"
+        },
+        {
+          "name": "100%",
+          "hours_label": "58h",
+          "at": 1.0,
+          "colour_key": "full"
+        }
+      ]
+    },
+    "sentence": [
+      {
+        "text": "24h",
+        "mono": true
+      },
+      {
+        "text": " in total, from HowLongToBeat main story.",
+        "mono": false
+      }
+    ],
+    "plan": null,
+    "where_hours": null,
+    "achievements": null,
+    "main_time": null,
+    "lengths": {
+      "parts": [
+        {
+          "key": "main",
+          "label": "Main story",
+          "hours_label": "24h"
+        },
+        {
+          "key": "extras",
+          "label": "main + extras",
+          "hours_label": "34h"
+        },
+        {
+          "key": "full",
+          "label": "100%",
+          "hours_label": "58h"
+        }
+      ],
+      "source": "Times from HowLongToBeat.",
+      "choice": {
+        "label": "Length that counts",
+        "selected": "main",
+        "used": "main",
+        "options": [
+          {
+            "key": "main",
+            "label": "Main story",
+            "hours_label": "24h"
+          },
+          {
+            "key": "extras",
+            "label": "Main + extras",
+            "hours_label": "34h"
+          },
+          {
+            "key": "complete",
+            "label": "Completionist",
+            "hours_label": "58h"
+          }
+        ],
+        "enabled": true,
+        "note": null
+      }
+    }
+  },
+  "sessions": {
+    "count": 0,
+    "count_label": "No sessions yet",
+    "last_line": "Never played",
+    "months": [
+      {
+        "letter": "O",
+        "height": 0.0,
+        "tier": "empty",
+        "tip": "Oct \u00b7 0h"
+      },
+      {
+        "letter": "N",
+        "height": 0.0,
+        "tier": "empty",
+        "tip": "Nov \u00b7 0h"
+      },
+      {
+        "letter": "D",
+        "height": 0.0,
+        "tier": "empty",
+        "tip": "Dec \u00b7 0h"
+      },
+      {
+        "letter": "J",
+        "height": 0.0,
+        "tier": "empty",
+        "tip": "Jan \u00b7 0h"
+      },
+      {
+        "letter": "F",
+        "height": 0.0,
+        "tier": "empty",
+        "tip": "Feb \u00b7 0h"
+      },
+      {
+        "letter": "M",
+        "height": 0.0,
+        "tier": "empty",
+        "tip": "Mar \u00b7 0h"
+      },
+      {
+        "letter": "A",
+        "height": 0.0,
+        "tier": "empty",
+        "tip": "Apr \u00b7 0h"
+      },
+      {
+        "letter": "M",
+        "height": 0.0,
+        "tier": "empty",
+        "tip": "May \u00b7 0h"
+      },
+      {
+        "letter": "J",
+        "height": 0.0,
+        "tier": "empty",
+        "tip": "Jun \u00b7 2.6h"
+      },
+      {
+        "letter": "J",
+        "height": 0.0,
+        "tier": "empty",
+        "tip": "Jul \u00b7 5.9h"
+      },
+      {
+        "letter": "A",
+        "height": 0.0,
+        "tier": "empty",
+        "tip": "Aug \u00b7 7.5h"
+      },
+      {
+        "letter": "S",
+        "height": 0.0,
+        "tier": "empty",
+        "tip": "Sep \u00b7 7.5h"
+      }
+    ],
+    "recent": [],
+    "days": [],
+    "more_label": null,
+    "busiest_month": null,
+    "earlier_label": null,
+    "fix": {
+      "modes": [
+        {
+          "id": "before",
+          "label": "Before Moth",
+          "note": "Hours played before Moth. They add to the game's total, not to any month or year."
+        },
+        {
+          "id": "session",
+          "label": "A missed session",
+          "note": "Play Moth didn't see. Counts like a recorded session."
+        }
+      ],
+      "value": 0,
+      "step": 0.5,
+      "can_step_down": false,
+      "has_adjustment": false,
+      "tracked_hours": 0,
+      "note": "Nothing recorded yet."
+    }
+  },
+  "achievements": null,
+  "details": {
+    "sections": {
+      "computer": {
+        "installed": false,
+        "summary": "Not installed \u00b7 Steam",
+        "store": "Steam",
+        "launcher": "Steam",
+        "folder": "Hollow Knight Silksong",
+        "size_label": null
+      },
+      "copies": {
+        "count_label": "1 copy",
+        "rows": [
+          {
+            "appid": "632470",
+            "store": "Steam",
+            "hours": 0,
+            "hours_label": "0h",
+            "ownership": "digital",
+            "ownership_label": "Digital",
+            "ownership_icon": "download-simple",
+            "role_label": ""
+          }
+        ],
+        "options": [
+          {
+            "key": "digital",
+            "label": "Digital",
+            "icon": "download-simple"
+          },
+          {
+            "key": "physical",
+            "label": "Physical",
+            "icon": "disc"
+          },
+          {
+            "key": "game_pass",
+            "label": "Game Pass",
+            "icon": "xbox-logo"
+          },
+          {
+            "key": "ps_plus",
+            "label": "PS Plus",
+            "icon": "playstation-logo"
+          },
+          {
+            "key": "borrowed",
+            "label": "Borrowed",
+            "icon": "hand-arrow-down"
+          }
+        ],
+        "merged_line": null,
+        "can_split": false,
+        "can_add_copy": true
+      },
+      "about": {
+        "source_label": null,
+        "rows": [
+          {
+            "label": "Developer",
+            "value": "ZA/UM"
+          },
+          {
+            "label": "Released",
+            "value": "15 Oct 2019"
+          },
+          {
+            "label": "Genres",
+            "value": "RPG"
+          }
+        ],
+        "empty_line": null,
+        "can_look_up": true
+      },
+      "in_moth": {
+        "cover_appid": "632470",
+        "can_change_cover": true
+      }
+    },
+    "ownership": [
+      {
+        "key": "digital",
+        "label": "Digital",
+        "icon": "download-simple",
+        "on": true
+      },
+      {
+        "key": "physical",
+        "label": "Physical",
+        "icon": "disc",
+        "on": false
+      },
+      {
+        "key": "game_pass",
+        "label": "Game Pass",
+        "icon": "xbox-logo",
+        "on": false
+      },
+      {
+        "key": "ps_plus",
+        "label": "PS Plus",
+        "icon": "playstation-logo",
+        "on": false
+      },
+      {
+        "key": "borrowed",
+        "label": "Borrowed",
+        "icon": "hand-arrow-down",
+        "on": false
+      }
+    ],
+    "kind": {
+      "label": "Game",
+      "note": "Moth counts this as a game.",
+      "includes": null,
+      "actions": [
+        {
+          "label": "Not a game",
+          "choice": "not_game"
+        }
+      ]
+    },
+    "ownership_note": null,
+    "install_line": "Not installed \u00b7 Steam",
+    "wishlist_line": null,
+    "rows": [
+      {
+        "label": "Developer",
+        "value": "ZA/UM"
+      },
+      {
+        "label": "Released",
+        "value": "15 Oct 2019"
+      },
+      {
+        "label": "Genres",
+        "value": "RPG"
+      }
+    ],
+    "source_line": "Times from HowLongToBeat."
+  },
+  "price": null
+}

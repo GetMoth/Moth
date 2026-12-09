@@ -861,7 +861,6 @@
  "Tick": "Centang",
  "Tick the games to add to your library. Moth only reads apps that Android lists as games.": "Centang game untuk ditambahkan ke pustakamu. Moth hanya membaca aplikasi yang didaftarkan Android sebagai game.",
  "Time": "Waktu",
- "Time left · {}": "Sisa waktu · {}",
  "Time you have today": "Waktu yang kamu punya hari ini",
  "Timeline": "Linimasa",
  "Timer": "Timer",
@@ -941,7 +940,6 @@
  "You can undo this in Settings, under Data.": "Kamu bisa membatalkan ini di Pengaturan, di bawah Data.",
  "You chose:": "Kamu memilih:",
  "You vs HowLongToBeat": "Kamu vs HowLongToBeat",
- "You · {}": "Kamu · {}",
  "You're offline.": "Kamu sedang offline.",
  "You're offline. Moth keeps recording and syncs when you're back online.": "Kamu offline. Moth terus mencatat dan menyinkronkan saat kamu kembali online.",
  "You, {}": "Kamu, {}",
@@ -1117,5 +1115,12 @@
  "{} min ago|other": "{} mnt lalu",
  "{} · stays here until a sync goes through": "{} · tetap di sini sampai sinkronisasi berhasil",
  "{}h ago": "{} jam lalu",
- "{}h ago|other": "{} jam lalu"
+ "{}h ago|other": "{} jam lalu",
+ "About these hours": "Tentang jam ini",
+ "How this is worked out": "Cara menghitungnya",
+ "Achievements, {} of {}. Open": "Pencapaian, {} dari {}. Buka",
+ "{} played of {}": "{} dimainkan dari {}",
+ "Sessions, {} needs your decision": "Sesi, menunggu keputusan: {}",
+ "Sessions, {} need your decision": "Sesi, menunggu keputusan: {}",
+ "Sessions, {} need your decision|other": "Sesi, menunggu keputusan: {}"
 }

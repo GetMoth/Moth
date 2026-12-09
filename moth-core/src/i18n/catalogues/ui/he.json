@@ -875,7 +875,6 @@
  "Tick": "סימון",
  "Tick the games to add to your library. Moth only reads apps that Android lists as games.": "סמן את המשחקים להוספה לספרייה. Moth קורא רק אפליקציות ש-Android מסווג כמשחקים.",
  "Time": "זמן",
- "Time left · {}": "זמן שנותר · {}",
  "Time you have today": "הזמן שיש לך היום",
  "Timeline": "ציר זמן",
  "Timer": "טיימר",
@@ -955,7 +954,6 @@
  "You can undo this in Settings, under Data.": "אפשר לבטל זאת בהגדרות, תחת \"נתונים\".",
  "You chose:": "בחרת:",
  "You vs HowLongToBeat": "אתה מול HowLongToBeat",
- "You · {}": "אתה · {}",
  "You're offline.": "אתה לא מחובר.",
  "You're offline. Moth keeps recording and syncs when you're back online.": "אתה לא מחובר. Moth ממשיך לתעד ומסנכרן כשתחזור לאינטרנט.",
  "You, {}": "אתה, {}",
@@ -1165,5 +1163,14 @@
  "{}h ago": "לפני {} שעה",
  "{}h ago|one": "לפני {} שעה",
  "{}h ago|other": "לפני {} שעות",
- "{}h ago|two": "לפני {} שעות"
+ "{}h ago|two": "לפני {} שעות",
+ "About these hours": "על השעות האלה",
+ "How this is worked out": "איך זה מחושב",
+ "Achievements, {} of {}. Open": "הישגים, {} מתוך {}. פתח",
+ "{} played of {}": "שוחקו {} מתוך {}",
+ "Sessions, {} needs your decision": "סשנים, החלטות ממתינות: {}",
+ "Sessions, {} need your decision": "סשנים, החלטות ממתינות: {}",
+ "Sessions, {} need your decision|one": "סשנים, החלטות ממתינות: {}",
+ "Sessions, {} need your decision|two": "סשנים, החלטות ממתינות: {}",
+ "Sessions, {} need your decision|other": "סשנים, החלטות ממתינות: {}"
 }

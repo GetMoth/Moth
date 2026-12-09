@@ -875,7 +875,6 @@
  "Tick": "Spunta",
  "Tick the games to add to your library. Moth only reads apps that Android lists as games.": "Spunta i giochi da aggiungere alla tua libreria. Moth legge solo le app che Android elenca come giochi.",
  "Time": "Tempo",
- "Time left · {}": "Tempo rimasto · {}",
  "Time you have today": "Il tempo che hai oggi",
  "Timeline": "Cronologia",
  "Timer": "Timer",
@@ -955,7 +954,6 @@
  "You can undo this in Settings, under Data.": "Puoi annullarlo in Impostazioni, sotto Dati.",
  "You chose:": "Hai scelto:",
  "You vs HowLongToBeat": "Tu contro HowLongToBeat",
- "You · {}": "Tu · {}",
  "You're offline.": "Sei offline.",
  "You're offline. Moth keeps recording and syncs when you're back online.": "Sei offline. Moth continua a registrare e si sincronizza quando torni online.",
  "You, {}": "Tu, {}",
@@ -1165,5 +1163,14 @@
  "{}h ago": "{} h fa",
  "{}h ago|many": "{} h fa",
  "{}h ago|one": "{} h fa",
- "{}h ago|other": "{} h fa"
+ "{}h ago|other": "{} h fa",
+ "About these hours": "Su queste ore",
+ "How this is worked out": "Come viene calcolato",
+ "Achievements, {} of {}. Open": "Trofei, {} su {}. Apri",
+ "{} played of {}": "{} giocate su {}",
+ "Sessions, {} needs your decision": "Sessioni, decisioni in sospeso: {}",
+ "Sessions, {} need your decision": "Sessioni, decisioni in sospeso: {}",
+ "Sessions, {} need your decision|many": "Sessioni, decisioni in sospeso: {}",
+ "Sessions, {} need your decision|one": "Sessioni, decisioni in sospeso: {}",
+ "Sessions, {} need your decision|other": "Sessioni, decisioni in sospeso: {}"
 }

@@ -861,7 +861,6 @@
  "Tick": "印を付ける",
  "Tick the games to add to your library. Moth only reads apps that Android lists as games.": "ライブラリに追加するゲームに印を付けてください。Moth は Android がゲームとして一覧にするアプリだけを読み取ります。",
  "Time": "時間",
- "Time left · {}": "残り時間 · {}",
  "Time you have today": "今日使える時間",
  "Timeline": "タイムライン",
  "Timer": "タイマー",
@@ -941,7 +940,6 @@
  "You can undo this in Settings, under Data.": "設定の「データ」で元に戻せます。",
  "You chose:": "選んだもの：",
  "You vs HowLongToBeat": "あなたと HowLongToBeat",
- "You · {}": "あなた · {}",
  "You're offline.": "オフラインです。",
  "You're offline. Moth keeps recording and syncs when you're back online.": "オフラインです。Moth は記録を続け、オンラインに戻ったら同期します。",
  "You, {}": "あなた、{}",
@@ -1117,5 +1115,12 @@
  "{} min ago|other": "{}分前",
  "{} · stays here until a sync goes through": "{} · 同期が通るまでここに残ります",
  "{}h ago": "{}時間前",
- "{}h ago|other": "{}時間前"
+ "{}h ago|other": "{}時間前",
+ "About these hours": "この時間について",
+ "How this is worked out": "計算のしかた",
+ "Achievements, {} of {}. Open": "実績, {}/{}。開く",
+ "{} played of {}": "{}プレイ済み(全{})",
+ "Sessions, {} needs your decision": "セッション, 決定待ち: {}",
+ "Sessions, {} need your decision": "セッション, 決定待ち: {}",
+ "Sessions, {} need your decision|other": "セッション, 決定待ち: {}"
 }

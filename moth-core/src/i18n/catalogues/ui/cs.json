@@ -886,7 +886,6 @@
  "Tick": "Zaškrtnout",
  "Tick the games to add to your library. Moth only reads apps that Android lists as games.": "Zaškrtni hry, které chceš přidat do knihovny. Moth čte jen aplikace, které Android uvádí jako hry.",
  "Time": "Čas",
- "Time left · {}": "Zbývající čas · {}",
  "Time you have today": "Čas, který máš dnes",
  "Timeline": "Časová osa",
  "Timer": "Stopky",
@@ -966,7 +965,6 @@
  "You can undo this in Settings, under Data.": "To můžeš vrátit v Nastavení, v části Data.",
  "You chose:": "Vybral sis:",
  "You vs HowLongToBeat": "Ty vs HowLongToBeat",
- "You · {}": "Ty · {}",
  "You're offline.": "Jsi offline.",
  "You're offline. Moth keeps recording and syncs when you're back online.": "Jsi offline. Moth dál zaznamenává a synchronizuje, až budeš online.",
  "You, {}": "Ty, {}",
@@ -1209,5 +1207,15 @@
  "{}h ago|few": "před {} h",
  "{}h ago|many": "před {} h",
  "{}h ago|one": "před {} h",
- "{}h ago|other": "před {} h"
+ "{}h ago|other": "před {} h",
+ "About these hours": "O těchto hodinách",
+ "How this is worked out": "Jak se to vypočítalo",
+ "Achievements, {} of {}. Open": "Úspěchy, {} z {}. Otevřít",
+ "{} played of {}": "odehráno {} z {}",
+ "Sessions, {} needs your decision": "Relace, čeká na rozhodnutí: {}",
+ "Sessions, {} need your decision": "Relace, čeká na rozhodnutí: {}",
+ "Sessions, {} need your decision|few": "Relace, čeká na rozhodnutí: {}",
+ "Sessions, {} need your decision|many": "Relace, čeká na rozhodnutí: {}",
+ "Sessions, {} need your decision|one": "Relace, čeká na rozhodnutí: {}",
+ "Sessions, {} need your decision|other": "Relace, čeká na rozhodnutí: {}"
 }

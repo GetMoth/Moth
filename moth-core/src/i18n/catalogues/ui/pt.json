@@ -875,7 +875,6 @@
  "Tick": "Marcar",
  "Tick the games to add to your library. Moth only reads apps that Android lists as games.": "Marque os jogos a adicionar à sua biblioteca. O Moth só lê apps que o Android lista como jogos.",
  "Time": "Tempo",
- "Time left · {}": "Tempo restante · {}",
  "Time you have today": "Tempo que você tem hoje",
  "Timeline": "Linha do tempo",
  "Timer": "Cronômetro",
@@ -955,7 +954,6 @@
  "You can undo this in Settings, under Data.": "Você pode desfazer isto em Ajustes, em Dados.",
  "You chose:": "Você escolheu:",
  "You vs HowLongToBeat": "Você contra o HowLongToBeat",
- "You · {}": "Você · {}",
  "You're offline.": "Você está offline.",
  "You're offline. Moth keeps recording and syncs when you're back online.": "Você está offline. O Moth continua gravando e sincroniza quando você voltar a ficar online.",
  "You, {}": "Você, {}",
@@ -1165,5 +1163,14 @@
  "{}h ago": "há {} h",
  "{}h ago|many": "há {} h",
  "{}h ago|one": "há {} h",
- "{}h ago|other": "há {} h"
+ "{}h ago|other": "há {} h",
+ "About these hours": "Sobre estas horas",
+ "How this is worked out": "Como é calculado",
+ "Achievements, {} of {}. Open": "Conquistas, {} de {}. Abrir",
+ "{} played of {}": "{} jogadas de {}",
+ "Sessions, {} needs your decision": "Sessões, decisões pendentes: {}",
+ "Sessions, {} need your decision": "Sessões, decisões pendentes: {}",
+ "Sessions, {} need your decision|many": "Sessões, decisões pendentes: {}",
+ "Sessions, {} need your decision|one": "Sessões, decisões pendentes: {}",
+ "Sessions, {} need your decision|other": "Sessões, decisões pendentes: {}"
 }

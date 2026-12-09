@@ -861,7 +861,6 @@
  "Tick": "Đánh dấu",
  "Tick the games to add to your library. Moth only reads apps that Android lists as games.": "Chọn các game để thêm vào thư viện. Moth chỉ đọc các ứng dụng mà Android liệt kê là game.",
  "Time": "Thời gian",
- "Time left · {}": "Thời gian còn lại · {}",
  "Time you have today": "Thời gian bạn có hôm nay",
  "Timeline": "Dòng thời gian",
  "Timer": "Bộ đếm giờ",
@@ -941,7 +940,6 @@
  "You can undo this in Settings, under Data.": "Bạn có thể hoàn tác điều này trong Cài đặt, mục Dữ liệu.",
  "You chose:": "Bạn đã chọn:",
  "You vs HowLongToBeat": "Bạn so với HowLongToBeat",
- "You · {}": "Bạn · {}",
  "You're offline.": "Bạn đang ngoại tuyến.",
  "You're offline. Moth keeps recording and syncs when you're back online.": "Bạn đang ngoại tuyến. Moth tiếp tục ghi nhận và đồng bộ khi bạn trực tuyến trở lại.",
  "You, {}": "Bạn, {}",
@@ -1117,5 +1115,12 @@
  "{} min ago|other": "{} phút trước",
  "{} · stays here until a sync goes through": "{} · ở lại đây cho đến khi đồng bộ thành công",
  "{}h ago": "{} giờ trước",
- "{}h ago|other": "{} giờ trước"
+ "{}h ago|other": "{} giờ trước",
+ "About these hours": "Về những giờ này",
+ "How this is worked out": "Cách tính",
+ "Achievements, {} of {}. Open": "Thành tựu, {} trên {}. Mở",
+ "{} played of {}": "đã chơi {} trên {}",
+ "Sessions, {} needs your decision": "Phiên, đang chờ quyết định: {}",
+ "Sessions, {} need your decision": "Phiên, đang chờ quyết định: {}",
+ "Sessions, {} need your decision|other": "Phiên, đang chờ quyết định: {}"
 }

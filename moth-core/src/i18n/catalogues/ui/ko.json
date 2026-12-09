@@ -861,7 +861,6 @@
  "Tick": "표시",
  "Tick the games to add to your library. Moth only reads apps that Android lists as games.": "라이브러리에 추가할 게임에 표시하세요. Moth는 Android가 게임으로 분류한 앱만 읽어요.",
  "Time": "시간",
- "Time left · {}": "남은 시간 · {}",
  "Time you have today": "오늘 쓸 수 있는 시간",
  "Timeline": "타임라인",
  "Timer": "타이머",
@@ -941,7 +940,6 @@
  "You can undo this in Settings, under Data.": "설정의 데이터에서 되돌릴 수 있어요.",
  "You chose:": "선택한 것:",
  "You vs HowLongToBeat": "나와 HowLongToBeat",
- "You · {}": "나 · {}",
  "You're offline.": "오프라인이에요.",
  "You're offline. Moth keeps recording and syncs when you're back online.": "오프라인이에요. Moth는 계속 기록하고 온라인으로 돌아오면 동기화해요.",
  "You, {}": "나, {}",
@@ -1117,5 +1115,12 @@
  "{} min ago|other": "{}분 전",
  "{} · stays here until a sync goes through": "{} · 동기화가 될 때까지 여기에 남아요",
  "{}h ago": "{}시간 전",
- "{}h ago|other": "{}시간 전"
+ "{}h ago|other": "{}시간 전",
+ "About these hours": "이 시간에 대해",
+ "How this is worked out": "계산 방법",
+ "Achievements, {} of {}. Open": "업적, {}/{}. 열기",
+ "{} played of {}": "{} 플레이 / {}",
+ "Sessions, {} needs your decision": "세션, 결정 대기: {}",
+ "Sessions, {} need your decision": "세션, 결정 대기: {}",
+ "Sessions, {} need your decision|other": "세션, 결정 대기: {}"
 }

@@ -13,57 +13,71 @@ import type { TextPart } from "../../bindings/TextPart";
 import type { WherePart } from "../../bindings/WherePart";
 import type { WhereHours } from "../../bindings/WhereHours";
 import { BrandLogo } from "../../components/BrandLogo";
+import { AchievementsSection } from "./AchievementsSection";
+import { Fold } from "./Fold";
+import { PlanSection } from "./PlanSection";
+import { TimeSource } from "../../components/TimeSource";
+import { MARK_OF, chipBasis, chosenLength } from "./lengthChoice";
 import { useDisplay } from "../../shell/display";
 import { useOverlays } from "../../shell/overlayContext";
 import { TvBrand } from "../../tv/logos";
-import { AchievementsSection } from "./AchievementsSection";
 import { colourOf, pct } from "./colours";
 import type { DealsView } from "../../bindings/DealsView";
 import { CardPrice } from "./CardPrice";
-import { PlanSection } from "./PlanSection";
 import type { CardMutations } from "./useCardMutations";
 import { t } from "../../i18n/t";
 
 /** Played is pink, what is left amber, the third lavender (history); a late date is coral. */
 const STAT_TONES = ["pink", "amber", "lavender"] as const;
 
-export function Stats({ stats }: { stats: ReadonlyArray<BigStat> }) {
+export function Stats({ stats, lengths = null, achievements = null, onAchievements }: { stats: ReadonlyArray<BigStat>; lengths?: CardLengths | null; achievements?: Overview["achievements"]; onAchievements?: () => void }) {
+  const basis = lengths ? chipBasis(lengths) : null;
   return (
-    <div className="cd-stats">
+    <div className="cd-stats" data-cols={achievements ? 4 : 3}>
       {stats.map((s, i) => (
         <div key={s.label} className="cd-stat">
           <span className="cd-stat-v" data-tone={s.tone === "late" ? "late" : STAT_TONES[i]}>
             {s.value}
           </span>
           <span className="cd-stat-l">{s.label}</span>
+          {i === 1 && basis && <TimeSource basis={basis} />}
         </div>
       ))}
+      {achievements && (
+        <button type="button" className="cd-stat cd-stat-btn" onClick={onAchievements} aria-label={t("Achievements, {} of {}. Open", String(achievements.earned), String(achievements.total))}>
+          <span className="cd-stat-v" data-tone="lavender">
+            {achievements.earned}
+            <span className="cd-stat-of">/{achievements.total}</span>
+          </span>
+          <span className="cd-stat-l">{t("Achievements")}</span>
+        </button>
+      )}
     </div>
   );
 }
 
-/** The fill is what you have played; the cream mark is you, the teal mark is the credits for your pace. */
-function Bar({ bar, played }: { bar: ProgressBar; played: string | undefined }) {
-  const fill = bar.segments.reduce((sum, s) => sum + s.width, 0);
-  const credits = bar.marks.find((m) => m.colour_key === "main");
-  const others = bar.marks.filter((m) => m !== credits);
+/** One place to pick which length counts: each option names its length and hours. */
+function LengthSwitch({ lengths, onChoose }: { lengths: CardLengths; onChoose: (key: string) => void }) {
+  const { choice } = lengths;
+  if (!choice.enabled) return choice.note ? <span className="cd-note">{choice.note}</span> : null;
   return (
-    <div className="cd-bar">
+    <div className="cd-len-switch" data-testid="length-choice">
+      <SegmentedControl label={choice.label} value={choice.selected} options={choice.options.map((o) => ({ value: o.key, label: o.hours_label ? `${o.label} ${o.hours_label}` : o.label }))} onChange={onChoose} />
+    </div>
+  );
+}
+
+/** Played against the length that counts: full is that length, so the bar and the Time left number tell the same story. */
+function Bar({ bar, lengths, played }: { bar: ProgressBar; lengths: CardLengths | null; played: string | undefined }) {
+  const fill = bar.segments.reduce((sum, s) => sum + s.width, 0);
+  const chosen = lengths ? chosenLength(lengths) : null;
+  const end = bar.marks.find((m) => m.colour_key === (chosen ? MARK_OF[chosen.key] : "main"));
+  const share = end && end.at > 0 ? Math.min(1, fill / end.at) : fill;
+  const label = chosen ? t("{} played of {}", played ?? "", `${chosen.hours} ${chosen.name}`) : (played ?? "");
+  return (
+    <div className="cd-bar" role="img" aria-label={label} title={label}>
       <div className="cd-track">
-        <span className="cd-fill" style={{ width: pct(fill) }} title={bar.segments.map((s) => s.label).join(" · ")} />
-        {others.map((m) => (
-          <span key={m.name} className="cd-mark" data-kind="other" title={`${m.name} ${m.hours_label}`} style={{ insetInlineStart: pct(m.at) }} />
-        ))}
-        <span className="cd-mark" data-kind="you" style={{ insetInlineStart: pct(fill) }} />
-        {credits && <span className="cd-mark" data-kind="credits" style={{ insetInlineStart: pct(credits.at) }} />}
-      </div>
-      <div className="cd-legend cd-bar-legend">
-        <span>{played ? t("You · {}", played) : t("You")}</span>
-        {credits && (
-          <span data-kind="credits">
-            {t("Time left · {}", credits.hours_label)}
-          </span>
-        )}
+        <span className="cd-fill" style={{ width: pct(share) }} />
       </div>
     </div>
   );
@@ -117,7 +131,11 @@ function Where({ where }: { where: WhereHours }) {
           );
         })}
       </div>
-      {where.note && <span className="cd-note">{where.note}</span>}
+      {where.note && (
+        <Fold label={t("About these hours")} className="cd-fold-quiet">
+          <span className="cd-note">{where.note}</span>
+        </Fold>
+      )}
     </section>
   );
 }
@@ -217,20 +235,27 @@ export function MainTime({ entry, onSave }: { entry: MainTimeEntry; onSave: (hou
   );
 }
 
-export function OverviewTab({ name, overview, mutations, price = null }: { name: string; overview: Overview; mutations: CardMutations; price?: DealsView | null }) {
+export function OverviewTab({ name, overview, mutations, price = null, onTab }: { name: string; overview: Overview; mutations: CardMutations; price?: DealsView | null; onTab?: (tab: string) => void }) {
+  const { lengths } = overview;
+  const { tv } = useDisplay();
   return (
     <div className="cd-pane">
       {price && <CardPrice view={price} />}
       <div className="cd-block">
-        <Stats stats={overview.stats} />
-        {overview.bar && <Bar bar={overview.bar} played={overview.stats[0]?.value} />}
-        <Sentence parts={overview.sentence} />
-        {overview.lengths && <Lengths lengths={overview.lengths} onChoose={mutations.setLengthChoice} />}
+        <Stats stats={overview.stats} lengths={lengths} achievements={tv ? null : overview.achievements} onAchievements={() => onTab?.("achievements")} />
+        {overview.bar && <Bar bar={overview.bar} lengths={lengths} played={overview.stats[0]?.value} />}
+        {lengths && <LengthSwitch lengths={lengths} onChoose={mutations.setLengthChoice} />}
         {overview.main_time && <MainTime entry={overview.main_time} onSave={mutations.setMainTime} />}
+        {overview.sentence.length > 0 && (
+          <Fold label={t("How this is worked out")} className="cd-fold-quiet">
+            <Sentence parts={overview.sentence} />
+            {lengths && <span className="cd-note">{lengths.source}</span>}
+          </Fold>
+        )}
       </div>
-      {overview.plan && <PlanSection plan={overview.plan} mutations={mutations} />}
+      {tv && overview.plan && <PlanSection plan={overview.plan} mutations={mutations} />}
       {overview.where_hours && <Where where={overview.where_hours} />}
-      {overview.achievements && <AchievementsSection achievements={overview.achievements} name={name} />}
+      {tv && overview.achievements && <AchievementsSection achievements={overview.achievements} name={name} />}
     </div>
   );
 }

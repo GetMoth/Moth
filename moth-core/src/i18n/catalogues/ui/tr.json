@@ -868,7 +868,6 @@
  "Tick": "İşaretle",
  "Tick the games to add to your library. Moth only reads apps that Android lists as games.": "Kitaplığına eklenecek oyunları işaretle. Moth yalnızca Android'in oyun olarak listelediği uygulamaları okur.",
  "Time": "Süre",
- "Time left · {}": "Kalan süre · {}",
  "Time you have today": "Bugün sahip olduğun süre",
  "Timeline": "Zaman çizelgesi",
  "Timer": "Zamanlayıcı",
@@ -948,7 +947,6 @@
  "You can undo this in Settings, under Data.": "Bunu Ayarlar'da, Veri bölümünde geri alabilirsin.",
  "You chose:": "Seçtiğin:",
  "You vs HowLongToBeat": "Sen ve HowLongToBeat",
- "You · {}": "Sen · {}",
  "You're offline.": "Çevrimdışısın.",
  "You're offline. Moth keeps recording and syncs when you're back online.": "Çevrimdışısın. Moth kaydetmeye devam eder ve çevrimiçi olduğunda eşitler.",
  "You, {}": "Sen, {}",
@@ -1141,5 +1139,13 @@
  "{} · stays here until a sync goes through": "{} · bir eşitleme başarılı olana kadar burada kalır",
  "{}h ago": "{} sa önce",
  "{}h ago|one": "{} sa önce",
- "{}h ago|other": "{} sa önce"
+ "{}h ago|other": "{} sa önce",
+ "About these hours": "Bu saatler hakkında",
+ "How this is worked out": "Nasıl hesaplandı",
+ "Achievements, {} of {}. Open": "Başarımlar, {} / {}. Aç",
+ "{} played of {}": "{} oynandı / {}",
+ "Sessions, {} needs your decision": "Oturumlar, karar bekleyen: {}",
+ "Sessions, {} need your decision": "Oturumlar, karar bekleyen: {}",
+ "Sessions, {} need your decision|one": "Oturumlar, karar bekleyen: {}",
+ "Sessions, {} need your decision|other": "Oturumlar, karar bekleyen: {}"
 }

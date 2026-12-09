@@ -40,10 +40,17 @@ function Entry({ s }: { s: SessionEntry }) {
       <span className="cd-session-what">
         {s.device} <em>{s.time}</em>
       </span>
-      <span className="cd-badge" data-kind={s.kind}>
-        <Icon name={kind.name} fill={kind.fill} />
-        {s.kind_label}
-      </span>
+      {s.kind === "recorded" ? (
+        <span className="cd-kind" title={s.kind_label}>
+          <Icon name={kind.name} fill={kind.fill} />
+          <span className="m-sr-only">{s.kind_label}</span>
+        </span>
+      ) : (
+        <span className="cd-badge" data-kind={s.kind}>
+          <Icon name={kind.name} fill={kind.fill} />
+          {s.kind_label}
+        </span>
+      )}
       <span className="cd-session-len">{s.length_label}</span>
     </li>
   );
@@ -56,7 +63,7 @@ function Days({ days }: { days: Sessions["days"] }) {
         <section key={d.day} className="cd-day" aria-label={d.day_label}>
           <h3 className="cd-day-head">
             <span>{d.day_label}</span>
-            <span>{d.total_label}</span>
+            {d.sessions.length > 1 && <span>{d.total_label}</span>}
           </h3>
           <ul className="cd-day-list">
             {d.sessions.map((s, i) => (

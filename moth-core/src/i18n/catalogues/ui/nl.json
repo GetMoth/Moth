@@ -868,7 +868,6 @@
  "Tick": "Aanvinken",
  "Tick the games to add to your library. Moth only reads apps that Android lists as games.": "Vink de games aan die je aan je bibliotheek wilt toevoegen. Moth leest alleen apps die Android als games vermeldt.",
  "Time": "Tijd",
- "Time left · {}": "Resterende tijd · {}",
  "Time you have today": "De tijd die je vandaag hebt",
  "Timeline": "Tijdlijn",
  "Timer": "Timer",
@@ -948,7 +947,6 @@
  "You can undo this in Settings, under Data.": "Je kunt dit ongedaan maken in Instellingen, onder Gegevens.",
  "You chose:": "Je koos:",
  "You vs HowLongToBeat": "Jij tegen HowLongToBeat",
- "You · {}": "Jij · {}",
  "You're offline.": "Je bent offline.",
  "You're offline. Moth keeps recording and syncs when you're back online.": "Je bent offline. Moth blijft opnemen en synchroniseert zodra je weer online bent.",
  "You, {}": "Jij, {}",
@@ -1141,5 +1139,13 @@
  "{} · stays here until a sync goes through": "{} · blijft hier tot een synchronisatie lukt",
  "{}h ago": "{} u geleden",
  "{}h ago|one": "{} u geleden",
- "{}h ago|other": "{} u geleden"
+ "{}h ago|other": "{} u geleden",
+ "About these hours": "Over deze uren",
+ "How this is worked out": "Zo wordt het berekend",
+ "Achievements, {} of {}. Open": "Prestaties, {} van {}. Openen",
+ "{} played of {}": "{} gespeeld van {}",
+ "Sessions, {} needs your decision": "Sessies, wacht op je beslissing: {}",
+ "Sessions, {} need your decision": "Sessies, wacht op je beslissing: {}",
+ "Sessions, {} need your decision|one": "Sessies, wacht op je beslissing: {}",
+ "Sessions, {} need your decision|other": "Sessies, wacht op je beslissing: {}"
 }

@@ -870,7 +870,6 @@
  "Tick": "Märgi",
  "Tick the games to add to your library. Moth only reads apps that Android lists as games.": "Märgi mängud, mis lisada oma kogusse. Moth loeb ainult rakendusi, mille Android loetleb mängudena.",
  "Time": "Aeg",
- "Time left · {}": "Aega jäänud · {}",
  "Time you have today": "Aeg, mis sul täna on",
  "Timeline": "Ajajoon",
  "Timer": "Taimer",
@@ -950,7 +949,6 @@
  "You can undo this in Settings, under Data.": "Saad selle tagasi võtta Seadetes jaotises Andmed.",
  "You chose:": "Sinu valik:",
  "You vs HowLongToBeat": "Sina vs. HowLongToBeat",
- "You · {}": "Sina · {}",
  "You're offline.": "Sa oled võrguühenduseta.",
  "You're offline. Moth keeps recording and syncs when you're back online.": "Sa oled võrguühenduseta. Moth salvestab edasi ja sünkroonib, kui oled tagasi võrgus.",
  "You, {}": "Sina, {}",
@@ -1151,5 +1149,13 @@
  "{} · stays here until a sync goes through": "{} · jääb siia, kuni sünkroonimine õnnestub",
  "{}h ago": "{} h tagasi",
  "{}h ago|one": "{} h tagasi",
- "{}h ago|other": "{} h tagasi"
+ "{}h ago|other": "{} h tagasi",
+ "About these hours": "Nende tundide kohta",
+ "How this is worked out": "Kuidas see arvutatakse",
+ "Achievements, {} of {}. Open": "Saavutused, {} / {}. Ava",
+ "{} played of {}": "mängitud {} / {}",
+ "Sessions, {} needs your decision": "Seansid, ootab otsust: {}",
+ "Sessions, {} need your decision": "Seansid, ootab otsust: {}",
+ "Sessions, {} need your decision|one": "Seansid, ootab otsust: {}",
+ "Sessions, {} need your decision|other": "Seansid, ootab otsust: {}"
 }

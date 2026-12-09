@@ -2,7 +2,8 @@ import { useRef, type KeyboardEvent } from "react";
 import type { ChoiceProps } from "./choice";
 import { Icon } from "./Icon";
 
-export type TabItem<T extends string> = { id: T; label: string; icon?: string };
+/** `badge` is a small count after the label; `ariaLabel` is the tab's full spoken name when the count needs words. */
+export type TabItem<T extends string> = { id: T; label: string; icon?: string; badge?: number; ariaLabel?: string };
 
 export type TabsProps<T extends string> = ChoiceProps<T> & {
   items: ReadonlyArray<TabItem<T>>;
@@ -50,8 +51,13 @@ export function Tabs<T extends string>({ items, value, onChange, label, variant 
   return (
     <div ref={bar} role="tablist" aria-label={label} className="m-tabs-sheet" onKeyDown={move}>
       {items.map((t) => (
-        <button key={t.id} type="button" role="tab" aria-selected={t.id === value} tabIndex={t.id === value ? 0 : -1} onClick={() => onChange(t.id)}>
+        <button key={t.id} type="button" role="tab" aria-selected={t.id === value} tabIndex={t.id === value ? 0 : -1} aria-label={t.ariaLabel} onClick={() => onChange(t.id)}>
           {t.label}
+          {t.badge ? (
+            <span className="st-badge" aria-hidden="true">
+              {t.badge}
+            </span>
+          ) : null}
         </button>
       ))}
     </div>

@@ -43,13 +43,35 @@ function Total({ a }: { a: OverviewAchievements }) {
  * Achievements end the Overview and exist only when the store has them (1c). The sheet behind "See all" lists every one, earned first,
  * rarest first within each.
  */
-export function AchievementsSection({ achievements: a, name }: { achievements: OverviewAchievements; name: string }) {
+export function AchievementsSection({ achievements: a, name, seeAllOnly = false }: { achievements: OverviewAchievements; name: string; seeAllOnly?: boolean }) {
   const [all, setAll] = useState(false);
   const { tv } = useDisplay();
   useLayer("sheet", all, () => setAll(false));
   const shown = a.latest.length > 0 ? a.latest.slice(0, 3) : [];
   const rarest = a.rarest && !shown.some((s) => s.id === a.rarest?.id && s.id !== "") ? a.rarest : null;
   const locked = Math.max(0, a.total - a.earned);
+  const sheet = all && (
+    <SideSheet label={t("Achievements for {}", name)} full={tv} onClose={() => setAll(false)}>
+      <h3 className="cd-ach-title">{t("Achievements")}</h3>
+      <Total a={a} />
+      <ul className="cd-ach-list">
+        {a.all.map((s, i) => (
+          <Line key={`${s.id}-${i}`} a={s} />
+        ))}
+      </ul>
+      <span className="cd-note">{a.source}</span>
+    </SideSheet>
+  );
+  if (seeAllOnly) {
+    return (
+      <>
+        <button type="button" className="cd-link cd-ach-all" onClick={() => setAll(true)}>
+          {a.see_all_label}
+        </button>
+        {sheet}
+      </>
+    );
+  }
   return (
     <section className="cd-sec" aria-label={t("Achievements")}>
       <div className="cd-sec-head">
@@ -72,18 +94,7 @@ export function AchievementsSection({ achievements: a, name }: { achievements: O
           <Icon name="lock-simple" /> {tp(locked, "{} more to unlock", "{} more to unlock")}
         </span>
       )}
-      {all && (
-        <SideSheet label={t("Achievements for {}", name)} full={tv} onClose={() => setAll(false)}>
-          <h3 className="cd-ach-title">{t("Achievements")}</h3>
-          <Total a={a} />
-          <ul className="cd-ach-list">
-            {a.all.map((s, i) => (
-              <Line key={`${s.id}-${i}`} a={s} />
-            ))}
-          </ul>
-          <span className="cd-note">{a.source}</span>
-        </SideSheet>
-      )}
+      {sheet}
     </section>
   );
 }

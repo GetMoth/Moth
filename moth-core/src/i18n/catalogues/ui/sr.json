@@ -879,7 +879,6 @@
  "Tick": "Štikliraj",
  "Tick the games to add to your library. Moth only reads apps that Android lists as games.": "Označi igre koje želiš da dodaš u biblioteku. Moth čita samo aplikacije koje Android navodi kao igre.",
  "Time": "Vreme",
- "Time left · {}": "Preostalo vreme · {}",
  "Time you have today": "Vreme koje imaš danas",
  "Timeline": "Vremenska linija",
  "Timer": "Tajmer",
@@ -959,7 +958,6 @@
  "You can undo this in Settings, under Data.": "Ovo možeš da poništiš u Podešavanjima, u odeljku Podaci.",
  "You chose:": "Tvoj izbor:",
  "You vs HowLongToBeat": "Ti naspram HowLongToBeat",
- "You · {}": "Ti · {}",
  "You're offline.": "Van mreže si.",
  "You're offline. Moth keeps recording and syncs when you're back online.": "Nisi na mreži. Moth nastavlja da beleži i sinhronizuje se kad se vratiš na mrežu.",
  "You, {}": "Ti, {}",
@@ -1185,5 +1183,14 @@
  "{}h ago": "pre {} h",
  "{}h ago|few": "pre {} h",
  "{}h ago|one": "pre {} h",
- "{}h ago|other": "pre {} h"
+ "{}h ago|other": "pre {} h",
+ "About these hours": "O ovim satima",
+ "How this is worked out": "Kako se računa",
+ "Achievements, {} of {}. Open": "Dostignuća, {} od {}. Otvori",
+ "{} played of {}": "odigrano {} od {}",
+ "Sessions, {} needs your decision": "Sesije, odluke na čekanju: {}",
+ "Sessions, {} need your decision": "Sesije, odluke na čekanju: {}",
+ "Sessions, {} need your decision|few": "Sesije, odluke na čekanju: {}",
+ "Sessions, {} need your decision|one": "Sesije, odluke na čekanju: {}",
+ "Sessions, {} need your decision|other": "Sesije, odluke na čekanju: {}"
 }

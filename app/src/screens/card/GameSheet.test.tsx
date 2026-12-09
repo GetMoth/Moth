@@ -73,9 +73,9 @@ async function openStatus(user: ReturnType<typeof userEvent.setup>) {
 }
 
 const SCENES: Array<[string, string, string[]]> = [
-  ["1030300", "Hollow Knight: Silksong", ["Pause", "In queue", "Time left"]],
+  ["1030300", "Hollow Knight: Silksong", ["Pause", "Queue · 1", "Time left", "How this is worked out"]],
   ["1145360", "Hades", ["2 copies · Steam, GOG", "Hours by source", "PC"]],
-  ["1205520", "Pentiment", ["Move to the front", "Late by"]],
+  ["1205520", "Pentiment", ["Queue", "Time left"]],
   ["2379780", "Balatro", ["Endless"]],
   ["588650", "Dead Cells", ["Dropped"]],
   ["1145350", "Hades II", ["Alert me on release"]],
@@ -88,21 +88,84 @@ describe("Game card", () => {
     for (const t of texts) expect(screen.getAllByText(new RegExp(t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))).length).toBeGreaterThan(0);
   });
 
-  it("has four tabs, Achievements between Sessions and Details (v24 frame 32)", async () => {
+  it("has five tabs: Overview, Plan, Sessions, Achievements, Details", async () => {
     setup("1030300");
     await screen.findByRole("heading", { name: "Hollow Knight: Silksong" });
-    expect(within(screen.getByRole("tablist")).getAllByRole("tab").map((t) => t.textContent)).toEqual(["Overview", "Sessions", "Achievements", "Details"]);
+    expect(within(screen.getByRole("tablist")).getAllByRole("tab").map((t) => t.textContent)).toEqual(["Overview", "Plan", "Sessions", "Achievements", "Details"]);
   });
 
-  it("colours the three stats, draws the bar with its you and credits marks, and boxes only the plan", async () => {
+  it("has no Plan tab on a wishlist game", async () => {
+    setup("1145350");
+    await screen.findByRole("heading", { name: "Hades II" });
+    expect(screen.queryByRole("tab", { name: "Plan" })).toBeNull();
+  });
+
+  it.each([
+    [1, "Sessions, 1 needs your decision"],
+    [2, "Sessions, 2 need your decision"],
+  ])("a Sessions tab with %i pending decisions carries a count badge and says so in its name", async (n, name) => {
+    const user = userEvent.setup();
+    const base = fixtureApi();
+    const getSessionTwins = async () => {
+      const view = await base.getSessionTwins();
+      return { ...view, rows: view.rows.slice(0, n).map((r) => ({ ...r, covers: ["1030300"] })) };
+    };
+    setup("1030300", { getSessionTwins });
+    const tab = await screen.findByRole("tab", { name });
+    expect(tab).toHaveTextContent(`Sessions${n}`);
+    expect(screen.queryByRole("tab", { name: /^Sessions \(/ })).toBeNull();
+    await user.click(tab);
+    expect((await screen.findAllByTestId("decision-row")).length).toBe(n);
+  });
+
+  it("the Plan tab holds the queue slot, the goal and Finish by, fully open", async () => {
+    const user = userEvent.setup();
+    setup("1030300");
+    await user.click(await screen.findByRole("tab", { name: "Plan" }));
+    expect(screen.getByText("In queue")).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "Plan slot" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Set a goal" })).toBeInTheDocument();
+    expect(document.querySelector("details")).toBeNull();
+  });
+
+  it("the Plan tab shows the late warning with Move to the front", async () => {
+    const user = userEvent.setup();
+    setup("1205520");
+    await user.click(await screen.findByRole("tab", { name: "Plan" }));
+    expect(screen.getByText(/Late by/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Move to the front" })).toBeInTheDocument();
+  });
+
+  it("the Overview stat row ends with an Achievements button that opens the Achievements tab", async () => {
+    const user = userEvent.setup();
+    setup("1030300");
+    const button = await screen.findByRole("button", { name: "Achievements, 23 of 46. Open" });
+    expect(button).toHaveTextContent("23/46");
+    await user.click(button);
+    expect(screen.getByRole("tab", { name: "Achievements" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("button", { name: "See all 46" })).toBeInTheDocument();
+  });
+
+  it("the length switch names each length with its hours and the Time left chip follows the choice", async () => {
+    const user = userEvent.setup();
+    setup("1030300");
+    await screen.findByRole("heading", { name: "Hollow Knight: Silksong" });
+    const group = screen.getByRole("radiogroup", { name: "Length that counts" });
+    expect(within(group).getAllByRole("radio").map((r) => r.closest("label")?.textContent)).toEqual(["Main story 32h", "Main + extras 45h", "Completionist 62h"]);
+    expect(document.querySelector(".cd-stat .m-source")).toHaveTextContent("32h main story · HowLongToBeat");
+    await user.click(within(group).getByRole("radio", { name: "Main + extras 45h" }));
+    await waitFor(() => expect(document.querySelector(".cd-stat .m-source")).toHaveTextContent("45h main + extras · HowLongToBeat"));
+  });
+
+  it("colours the stats, draws one bar of played against the chosen length, and keeps the plan off the Overview", async () => {
     setup("1030300");
     await screen.findByRole("heading", { name: "Hollow Knight: Silksong" });
     const stats = document.querySelectorAll(".cd-stat-v");
-    expect([...stats].map((s) => s.getAttribute("data-tone"))).toEqual(["pink", "amber", "lavender"]);
-    expect(document.querySelector('.cd-mark[data-kind="you"]')).not.toBeNull();
-    expect(document.querySelector('.cd-mark[data-kind="credits"]')).not.toBeNull();
-    expect(screen.getByText(/Time left ·/)).toBeInTheDocument();
-    expect(document.querySelectorAll(".cd-plan")).toHaveLength(1);
+    expect([...stats].map((s) => s.getAttribute("data-tone"))).toEqual(["pink", "amber", "lavender", "lavender"]);
+    expect(screen.getByRole("img", { name: /played of 32h main story/ })).toBeInTheDocument();
+    expect(document.querySelector(".cd-mark")).toBeNull();
+    expect(screen.queryByText(/Time left ·/)).toBeNull();
+    expect(document.querySelectorAll(".cd-plan")).toHaveLength(0);
   });
 
   it("shows the store logos with the copies in the header", async () => {
@@ -309,14 +372,11 @@ describe("Game card", () => {
     await waitFor(() => expect(screen.queryByText(/left out of your statistics/)).toBeNull());
   });
 
-  it("shows the achievements at the end of Overview, with See all opening the full list as a sheet", async () => {
+  it("shows the achievements in their own tab, with See all opening the full list as a sheet", async () => {
     const user = userEvent.setup();
     setup("1030300");
-    const section = await screen.findByRole("region", { name: "Achievements" });
-    expect(within(section).getByText("23")).toBeInTheDocument();
-    expect(within(section).getByText("Rarest")).toBeInTheDocument();
-    expect(within(section).getByText(/23 more to unlock/)).toBeInTheDocument();
-    await user.click(within(section).getByRole("button", { name: "See all 46" }));
+    await user.click(await screen.findByRole("tab", { name: "Achievements" }));
+    await user.click(await screen.findByRole("button", { name: "See all 46" }));
     const sheet = await screen.findByRole("dialog", { name: "Achievements for Hollow Knight: Silksong" });
     expect(within(sheet).getAllByRole("listitem").length).toBe(46);
     await user.keyboard("{Escape}");
@@ -328,7 +388,7 @@ describe("Game card", () => {
     setup("2379780");
     await screen.findByRole("heading", { name: "Balatro" });
     expect(screen.queryByRole("region", { name: "Achievements" })).toBeNull();
-    expect(screen.queryByText(/Achievements/)).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Achievements, / })).toBeNull();
   });
 
   it("draws where the hours come from as one bar of devices, with Before Moth hatched", async () => {
@@ -552,6 +612,7 @@ describe("Game card", () => {
   it("pins a slot with the segment", async () => {
     const user = userEvent.setup();
     const api = setup("1030300");
+    await user.click(await screen.findByRole("tab", { name: "Plan" }));
     await user.click(await screen.findByRole("button", { name: "2" }));
     expect(api.setGamePin).toHaveBeenCalledWith("1030300", 1);
   });
@@ -661,6 +722,7 @@ describe("Goal editor", () => {
     const setGameDue = vi.fn(base.setGameDue.bind(base));
     setup("1030300", { setGameDue });
     await screen.findByRole("heading", { name: "Hollow Knight: Silksong" });
+    fireEvent.click(screen.getByRole("tab", { name: "Plan" }));
     fireEvent.click(screen.getByRole("button", { name: "Set a goal" }));
     const input = await screen.findByLabelText("Finish by");
     input.focus();
@@ -676,6 +738,7 @@ describe("Goal editor", () => {
   it("keeps the same Done button while the date saves", async () => {
     setup("1030300");
     await screen.findByRole("heading", { name: "Hollow Knight: Silksong" });
+    fireEvent.click(screen.getByRole("tab", { name: "Plan" }));
     fireEvent.click(screen.getByRole("button", { name: "Set a goal" }));
     const input = await screen.findByLabelText("Finish by");
     fireEvent.change(input, { target: { value: "2026-10-24" } });

@@ -40,7 +40,7 @@ interface Model {
   cards: Map<string, GameCardView>;
 }
 
-const SCENES = { library: "default", cards: ["silksong", "hades-finished", "pentiment-late", "balatro-endless", "dead-cells-dropped", "hades-ii-wishlist", "replaced-wishlist"] };
+const SCENES = { library: "default", cards: ["silksong", "disco-never", "hades-finished", "pentiment-late", "balatro-endless", "dead-cells-dropped", "hades-ii-wishlist", "replaced-wishlist"] };
 
 /** DEV only: `?games=200` pads the Library with copies of its tiles, to look at a library of the real size. */
 export function paddedGames(): number {

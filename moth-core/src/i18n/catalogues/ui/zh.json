@@ -861,7 +861,6 @@
  "Tick": "勾选",
  "Tick the games to add to your library. Moth only reads apps that Android lists as games.": "勾选要加入游戏库的游戏。Moth 只读取 Android 列为游戏的应用。",
  "Time": "时间",
- "Time left · {}": "剩余时间 · {}",
  "Time you have today": "今天可用的时间",
  "Timeline": "时间线",
  "Timer": "计时器",
@@ -941,7 +940,6 @@
  "You can undo this in Settings, under Data.": "你可以在设置的“数据”下撤销此操作。",
  "You chose:": "你选择了：",
  "You vs HowLongToBeat": "你与 HowLongToBeat",
- "You · {}": "你 · {}",
  "You're offline.": "你已离线。",
  "You're offline. Moth keeps recording and syncs when you're back online.": "你已离线。Moth 会继续记录，恢复联网后同步。",
  "You, {}": "你，{}",
@@ -1117,5 +1115,12 @@
  "{} min ago|other": "{} 分钟前",
  "{} · stays here until a sync goes through": "{} · 同步成功前会一直留在这里",
  "{}h ago": "{} 小时前",
- "{}h ago|other": "{} 小时前"
+ "{}h ago|other": "{} 小时前",
+ "About these hours": "关于这些时长",
+ "How this is worked out": "计算方式",
+ "Achievements, {} of {}. Open": "成就, {} / {}。打开",
+ "{} played of {}": "已玩 {}，共 {}",
+ "Sessions, {} needs your decision": "游玩记录, 待决定: {}",
+ "Sessions, {} need your decision": "游玩记录, 待决定: {}",
+ "Sessions, {} need your decision|other": "游玩记录, 待决定: {}"
 }

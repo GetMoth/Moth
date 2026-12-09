@@ -870,7 +870,6 @@
  "Tick": "Rastita",
  "Tick the games to add to your library. Moth only reads apps that Android lists as games.": "Rastita pelit lisättäväksi kirjastoosi. Moth lukee vain sovellukset, jotka Android listaa peleiksi.",
  "Time": "Aika",
- "Time left · {}": "Aikaa jäljellä · {}",
  "Time you have today": "Aika, joka sinulla on tänään",
  "Timeline": "Aikajana",
  "Timer": "Ajastin",
@@ -950,7 +949,6 @@
  "You can undo this in Settings, under Data.": "Voit kumota tämän Asetuksissa kohdassa Tiedot.",
  "You chose:": "Valitsit:",
  "You vs HowLongToBeat": "Sinä vs. HowLongToBeat",
- "You · {}": "Sinä · {}",
  "You're offline.": "Olet offline-tilassa.",
  "You're offline. Moth keeps recording and syncs when you're back online.": "Olet offline-tilassa. Moth jatkaa tallennusta ja synkronoi, kun olet taas verkossa.",
  "You, {}": "Sinä, {}",
@@ -1151,5 +1149,13 @@
  "{} · stays here until a sync goes through": "{} · pysyy tässä, kunnes synkronointi onnistuu",
  "{}h ago": "{} t sitten",
  "{}h ago|one": "{} t sitten",
- "{}h ago|other": "{} t sitten"
+ "{}h ago|other": "{} t sitten",
+ "About these hours": "Näistä tunneista",
+ "How this is worked out": "Miten tämä lasketaan",
+ "Achievements, {} of {}. Open": "Saavutukset, {} / {}. Avaa",
+ "{} played of {}": "pelattu {} / {}",
+ "Sessions, {} needs your decision": "Sessiot, odottaa päätöstäsi: {}",
+ "Sessions, {} need your decision": "Sessiot, odottaa päätöstäsi: {}",
+ "Sessions, {} need your decision|one": "Sessiot, odottaa päätöstäsi: {}",
+ "Sessions, {} need your decision|other": "Sessiot, odottaa päätöstäsi: {}"
 }

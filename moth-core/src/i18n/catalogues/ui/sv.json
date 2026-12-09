@@ -868,7 +868,6 @@
  "Tick": "Markera",
  "Tick the games to add to your library. Moth only reads apps that Android lists as games.": "Markera spelen som ska läggas till i ditt bibliotek. Moth läser bara appar som Android listar som spel.",
  "Time": "Tid",
- "Time left · {}": "Tid kvar · {}",
  "Time you have today": "Tid du har i dag",
  "Timeline": "Tidslinje",
  "Timer": "Timer",
@@ -948,7 +947,6 @@
  "You can undo this in Settings, under Data.": "Du kan ångra det i Inställningar, under Data.",
  "You chose:": "Du valde:",
  "You vs HowLongToBeat": "Du mot HowLongToBeat",
- "You · {}": "Du · {}",
  "You're offline.": "Du är offline.",
  "You're offline. Moth keeps recording and syncs when you're back online.": "Du är offline. Moth fortsätter registrera och synkar när du är online igen.",
  "You, {}": "Du, {}",
@@ -1141,5 +1139,13 @@
  "{} · stays here until a sync goes through": "{} · stannar här tills en synk går igenom",
  "{}h ago": "för {} tim sedan",
  "{}h ago|one": "för {} tim sedan",
- "{}h ago|other": "för {} tim sedan"
+ "{}h ago|other": "för {} tim sedan",
+ "About these hours": "Om de här timmarna",
+ "How this is worked out": "Så räknas det ut",
+ "Achievements, {} of {}. Open": "Prestationer, {} av {}. Öppna",
+ "{} played of {}": "{} spelat av {}",
+ "Sessions, {} needs your decision": "Spelpass, väntar på ditt beslut: {}",
+ "Sessions, {} need your decision": "Spelpass, väntar på ditt beslut: {}",
+ "Sessions, {} need your decision|one": "Spelpass, väntar på ditt beslut: {}",
+ "Sessions, {} need your decision|other": "Spelpass, väntar på ditt beslut: {}"
 }

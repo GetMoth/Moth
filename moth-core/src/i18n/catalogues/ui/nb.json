@@ -868,7 +868,6 @@
  "Tick": "Kryss av",
  "Tick the games to add to your library. Moth only reads apps that Android lists as games.": "Kryss av spillene som skal legges til i biblioteket ditt. Moth leser bare apper som Android lister som spill.",
  "Time": "Tid",
- "Time left · {}": "Tid igjen · {}",
  "Time you have today": "Tid du har i dag",
  "Timeline": "Tidslinje",
  "Timer": "Tidtaker",
@@ -948,7 +947,6 @@
  "You can undo this in Settings, under Data.": "Du kan angre dette i Innstillinger, under Data.",
  "You chose:": "Du valgte:",
  "You vs HowLongToBeat": "Du mot HowLongToBeat",
- "You · {}": "Du · {}",
  "You're offline.": "Du er frakoblet.",
  "You're offline. Moth keeps recording and syncs when you're back online.": "Du er frakoblet. Moth fortsetter å registrere og synkroniserer når du er på nett igjen.",
  "You, {}": "Du, {}",
@@ -1141,5 +1139,13 @@
  "{} · stays here until a sync goes through": "{} · blir her til en synkronisering går gjennom",
  "{}h ago": "for {} t siden",
  "{}h ago|one": "for {} t siden",
- "{}h ago|other": "for {} t siden"
+ "{}h ago|other": "for {} t siden",
+ "About these hours": "Om disse timene",
+ "How this is worked out": "Slik er det regnet ut",
+ "Achievements, {} of {}. Open": "Prestasjoner, {} av {}. Åpne",
+ "{} played of {}": "{} spilt av {}",
+ "Sessions, {} needs your decision": "Økter, venter på avgjørelse: {}",
+ "Sessions, {} need your decision": "Økter, venter på avgjørelse: {}",
+ "Sessions, {} need your decision|one": "Økter, venter på avgjørelse: {}",
+ "Sessions, {} need your decision|other": "Økter, venter på avgjørelse: {}"
 }

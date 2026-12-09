@@ -878,7 +878,6 @@
  "Tick": "Atzīmēt",
  "Tick the games to add to your library. Moth only reads apps that Android lists as games.": "Atzīmē spēles, ko pievienot bibliotēkai. Moth nolasa tikai lietotnes, ko Android uzskaita kā spēles.",
  "Time": "Laiks",
- "Time left · {}": "Atlikušais laiks · {}",
  "Time you have today": "Laiks, kas tev ir šodien",
  "Timeline": "Laika līnija",
  "Timer": "Taimeris",
@@ -958,7 +957,6 @@
  "You can undo this in Settings, under Data.": "To vari atsaukt iestatījumos, sadaļā „Dati”.",
  "You chose:": "Tu izvēlējies:",
  "You vs HowLongToBeat": "Tu pret HowLongToBeat",
- "You · {}": "Tu · {}",
  "You're offline.": "Tu esi bezsaistē.",
  "You're offline. Moth keeps recording and syncs when you're back online.": "Tu esi bezsaistē. Moth turpina ierakstīt un sinhronizējas, kad atgriezies tiešsaistē.",
  "You, {}": "Tu, {}",
@@ -1180,5 +1178,14 @@
  "{}h ago": "pirms {} h",
  "{}h ago|one": "pirms {} h",
  "{}h ago|other": "pirms {} h",
- "{}h ago|zero": "pirms {} h"
+ "{}h ago|zero": "pirms {} h",
+ "About these hours": "Par šīm stundām",
+ "How this is worked out": "Kā tas aprēķināts",
+ "Achievements, {} of {}. Open": "Sasniegumi, {} no {}. Atvērt",
+ "{} played of {}": "nospēlēts {} no {}",
+ "Sessions, {} needs your decision": "Sesijas, gaida lēmumu: {}",
+ "Sessions, {} need your decision": "Sesijas, gaida lēmumu: {}",
+ "Sessions, {} need your decision|one": "Sesijas, gaida lēmumu: {}",
+ "Sessions, {} need your decision|zero": "Sesijas, gaida lēmumu: {}",
+ "Sessions, {} need your decision|other": "Sesijas, gaida lēmumu: {}"
 }
