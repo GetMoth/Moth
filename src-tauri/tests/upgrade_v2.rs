@@ -20,7 +20,7 @@ const V2_EXTRAS: &str = "
     INSERT INTO profiles (uuid, display_name, tracking_since) VALUES ('u', 'Mira', '2026-01-01');
     INSERT INTO prefs (uuid, onboarding_done, yearly_cap) VALUES ('u', 1, 500);
     INSERT INTO linked_accounts VALUES ('u', 'steam', '76561198000000000');
-    INSERT INTO owned_games VALUES ('76561198000000000', '1', 'Hades', 600, 1), ('76561198000000000', '2', 'Celeste', 300, 0), ('76561198000000000', '3', 'Hollow Knight', 0, 0);
+    INSERT INTO owned_games (store_account, appid, name, playtime_minutes, installed) VALUES ('76561198000000000', '1', 'Hades', 600, 1), ('76561198000000000', '2', 'Celeste', 300, 0), ('76561198000000000', '3', 'Hollow Knight', 0, 0);
     INSERT INTO prefs_selected VALUES ('u', '2'), ('u', '1');
     INSERT INTO prefs_tags VALUES ('u', '1', 'Couch');
     INSERT INTO prefs_ratings VALUES ('u', '1', 5);
