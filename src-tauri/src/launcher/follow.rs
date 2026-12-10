@@ -58,15 +58,23 @@ pub(super) fn process_helper(p: &sysinfo::Process) -> bool {
 /// Which processes belong to one started game: the job's members on Windows, else those carrying the
 /// start's marker or Wine prefix. The environment entries to look for are built once per marker.
 pub(super) struct Marker {
+    #[cfg(any(target_os = "linux", test))]
     pub(super) needle: Vec<u8>,
+    #[cfg(any(target_os = "linux", test))]
     pub(super) wine: Vec<Vec<u8>>,
     pub(super) members: Option<std::collections::HashSet<u32>>,
 }
 
 impl Marker {
+    #[cfg_attr(not(any(target_os = "linux", test)), allow(unused_variables))]
     pub(super) fn new(token: &str, prefix: Option<&str>, job: Option<&crate::launcher_job::Job>) -> Self {
-        let wine = prefix_names(prefix).iter().map(|p| format!("WINEPREFIX={}", p.trim_end_matches('/')).into_bytes()).collect();
-        Marker { needle: format!("{MARKER_ENV}={token}").into_bytes(), wine, members: job.and_then(|j| j.member_pids()) }
+        Marker {
+            #[cfg(any(target_os = "linux", test))]
+            needle: format!("{MARKER_ENV}={token}").into_bytes(),
+            #[cfg(any(target_os = "linux", test))]
+            wine: prefix_names(prefix).iter().map(|p| format!("WINEPREFIX={}", p.trim_end_matches('/')).into_bytes()).collect(),
+            members: job.and_then(|j| j.member_pids()),
+        }
     }
 
     #[cfg(test)]
@@ -75,6 +83,7 @@ impl Marker {
     }
 
     /// One environment entry (`KEY=value`) that names this start.
+    #[cfg(any(target_os = "linux", test))]
     pub(super) fn names(&self, entry: &[u8]) -> bool {
         entry == self.needle.as_slice() || self.wine.iter().any(|w| entry == w.as_slice() || entry.strip_suffix(b"/") == Some(w.as_slice()))
     }
@@ -87,6 +96,7 @@ impl Marker {
 }
 
 /// The prefix as configured and, when it differs, as the filesystem resolves it (umu-run exports the resolved path).
+#[cfg(any(target_os = "linux", test))]
 pub(super) fn prefix_names(prefix: Option<&str>) -> Vec<String> {
     let Some(prefix) = prefix else { return Vec::new() };
     let mut names = vec![prefix.to_string()];
