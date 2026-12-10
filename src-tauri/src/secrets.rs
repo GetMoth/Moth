@@ -444,17 +444,19 @@ const READ_FRESH: std::time::Duration = std::time::Duration::from_secs(300);
 
 /// Recent keychain answers by (path, keychain id). Only answers the keychain gave (present or absent) are kept, never a
 /// locked or failed read, and only while the system keychain is the backend.
+type ReadKey = (std::path::PathBuf, String);
+
 #[derive(Default)]
 struct ReadCache {
-    held: std::collections::HashMap<(std::path::PathBuf, String), (std::time::Instant, Option<Vec<u8>>)>,
+    held: std::collections::HashMap<ReadKey, (std::time::Instant, Option<Vec<u8>>)>,
 }
 
 impl ReadCache {
-    fn get(&self, key: &(std::path::PathBuf, String), now: std::time::Instant) -> Option<Option<Vec<u8>>> {
+    fn get(&self, key: &ReadKey, now: std::time::Instant) -> Option<Option<Vec<u8>>> {
         self.held.get(key).filter(|(at, _)| now.saturating_duration_since(*at) < READ_FRESH).map(|(_, value)| value.clone())
     }
 
-    fn put(&mut self, key: (std::path::PathBuf, String), now: std::time::Instant, value: Option<Vec<u8>>) {
+    fn put(&mut self, key: ReadKey, now: std::time::Instant, value: Option<Vec<u8>>) {
         self.held.retain(|_, (at, _)| now.saturating_duration_since(*at) < READ_FRESH);
         self.held.insert(key, (now, value));
     }
@@ -476,7 +478,7 @@ fn reads() -> std::sync::MutexGuard<'static, ReadCache> {
 
 /// The key a read is kept under, or None when reads are not kept (no system keychain, or its id cannot be read).
 #[cfg(desktop)]
-fn read_key(path: &Path, dir: &Path) -> Option<(std::path::PathBuf, String)> {
+fn read_key(path: &Path, dir: &Path) -> Option<ReadKey> {
     if !OS_STORE.load(Ordering::Relaxed) {
         return None;
     }
@@ -484,7 +486,7 @@ fn read_key(path: &Path, dir: &Path) -> Option<(std::path::PathBuf, String)> {
 }
 
 #[cfg(mobile)]
-fn read_key(_: &Path, _: &Path) -> Option<(std::path::PathBuf, String)> {
+fn read_key(_: &Path, _: &Path) -> Option<ReadKey> {
     None
 }
 

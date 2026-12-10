@@ -119,7 +119,7 @@ fn span_opening(appid: &str, cur_minutes: i64, span: &GapSpan, carried: &mut Has
     let in_span = |s: &&&Session| s.appid == appid && after_start(s) && before_end(s);
     let tracked: f64 = sessions.iter().filter(in_span).map(|s| s.minutes.max(0.0)).sum();
     let straddles = |s: &Session| end_read.is_some_and(|r| s.start <= r && session_end(s) > r);
-    let on_end_day: f64 = sessions.iter().filter(|s| s.appid == appid && ((in_span(&s) && s.start.date_naive() == span_end) || straddles(s))).map(|s| s.minutes.max(0.0)).sum();
+    let on_end_day: f64 = sessions.iter().filter(|s| s.appid == appid && ((in_span(s) && s.start.date_naive() == span_end) || straddles(s))).map(|s| s.minutes.max(0.0)).sum();
     let credit = carried.remove(appid).unwrap_or(0.0);
     let surplus = (tracked + credit - steam_delta).clamp(0.0, on_end_day.max(0.0));
     if surplus > 0.0 {
