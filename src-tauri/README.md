@@ -1017,7 +1017,7 @@ keeps the old one. The PNGs are `src-tauri/icons/tray-{white,black}.png`
 (44x44, embedded with `include_bytes!`), drawn from `branding/tray-*.svg` and
 regenerated with
 `rsvg-convert -w 44 -h 44 branding/tray-white.svg -o src-tauri/icons/tray-white.png`.
-On macOS the black variant is also marked as a template image. Limits: a Linux
+Limits: a Linux
 panel that ignores the desktop theme can show the wrong shade, and there is no
 override setting yet.
 
@@ -6315,7 +6315,7 @@ Manual addresses in Settings, Sync (`lan_sync::resolve_all`) accept a bare IPv6 
   writer queue; the login windows are registered with the `art://` handler though they never show covers.
 
 
-**Blocking HTTP commands.** `check_for_update`, `install_update`, `drive_connect`, `send_report` and `set_sgdb_key` are `async` commands whose body runs in `tauri::async_runtime::spawn_blocking` (like `set_store_key`): `reqwest::blocking` on a Tauri async worker panics in debug ("Cannot drop a runtime in a context where blocking is not allowed") and in release holds a worker for the whole download. The SIGHUP/SIGINT/SIGTERM handler uses `glib::unix_signal_add` (glib 0.18) returning `ControlFlow::Continue`, so a second signal during a slow exit is still handled.
+**Blocking HTTP commands.** `check_for_update`, `install_update`, `drive_connect`, `send_report` and `set_sgdb_key` are `async` commands whose body runs in `tauri::async_runtime::spawn_blocking` (like `set_store_key`): `reqwest::blocking` on a Tauri async worker panics in debug ("Cannot drop a runtime in a context where blocking is not allowed") and in release holds a worker for the whole download. The SIGHUP/SIGINT/SIGTERM handler uses `glib_unix::unix_signal_add` (glib-unix 0.22; gtk-rs moved it out of glib) returning `ControlFlow::Continue`, so a second signal during a slow exit is still handled.
 
 ## Launch review notes
 

@@ -434,7 +434,7 @@ fn exit_cleanly_on_signals(app: &tauri::AppHandle) {
   const SIGTERM: i32 = 15;
   for signum in [SIGHUP, SIGINT, SIGTERM] {
     let app = app.clone();
-    glib::unix_signal_add(signum, move || {
+    glib_unix::unix_signal_add(signum, move || {
       app.exit(0);
       glib::ControlFlow::Continue
     });

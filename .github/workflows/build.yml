@@ -226,10 +226,10 @@ jobs:
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: ~/.cargo/bin/cargo-tauri
-          key: tauri-cli-2.11.4-${{ runner.os }}
+          key: tauri-cli-2.13.0-${{ runner.os }}
       - name: Install tauri-cli
         if: steps.tauri-cli.outputs.cache-hit != 'true'
-        run: cargo install tauri-cli --version "=2.11.4" --locked
+        run: cargo install tauri-cli --version "=2.13.0" --locked
       - name: Build the debug APK (aarch64)
         env:
           MOTH_BUILD_COMMIT: ${{ github.sha }}
@@ -307,10 +307,10 @@ jobs:
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: ~/.cargo/bin/cargo-tauri.exe
-          key: tauri-cli-2.11.4-${{ runner.os }}
+          key: tauri-cli-2.13.0-${{ runner.os }}
       - name: Install tauri-cli
         if: steps.tauri-cli.outputs.cache-hit != 'true'
-        run: cargo install tauri-cli --version "=2.11.4" --locked
+        run: cargo install tauri-cli --version "=2.13.0" --locked
       - name: Build the unsigned installer (beforeBuildCommand builds app/)
         shell: bash
         env:
