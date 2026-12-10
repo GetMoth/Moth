@@ -645,7 +645,7 @@ Production dependencies of the frontend (`app/`). `worker/` has no runtime depen
 | @fontsource/instrument-sans | 5.3.0 | OFL-1.1 | https://github.com/fontsource/font-files.git |
 | @fontsource/unbounded | 5.3.0 | OFL-1.1 | https://github.com/fontsource/font-files.git |
 | @phosphor-icons/web | 2.1.1 | MIT | https://github.com/phosphor-icons/web.git |
-| @tauri-apps/api | 2.13.0 | Apache-2.0 OR MIT | https://github.com/tauri-apps/tauri.git |
+| @tauri-apps/api | 2.12.3 | Apache-2.0 OR MIT | https://github.com/tauri-apps/tauri.git |
 | qrcode-generator | 1.4.4 | MIT | https://github.com/kazuhikoarase/qrcode-generator.git |
 | react | 19.3.0 | MIT | https://github.com/react/react.git |
 | react-dom | 19.3.0 | MIT | https://github.com/react/react.git |
@@ -1402,7 +1402,7 @@ limitations under the License.
 Used by:
 
 - @phosphor-icons/web 2.1.1 (npm): Copyright (c) 2020-2021 Phosphor Icons
-- @tauri-apps/api 2.13.0 (npm): Copyright (c) 2017 - Present Tauri Apps Contributors
+- @tauri-apps/api 2.12.3 (npm): Copyright (c) 2017 - Present Tauri Apps Contributors
 - arboard 3.6.1: Copyright (c) 2022 The Arboard contributors
 - bs58 0.5.1: Copyright (c) 2016 The roaring-rs developers.
 - cfb 0.14.0: Copyright (c) 2017 Matthew D. Steele
@@ -1499,7 +1499,7 @@ SOFTWARE.
 
 Used by:
 
-- @tauri-apps/api 2.13.0 (npm)
+- @tauri-apps/api 2.12.3 (npm)
 - anyhow 1.0.104
 - arboard 3.6.1
 - async-trait 0.1.92
