@@ -336,7 +336,7 @@ mod tests {
         crate::db::open(&db).unwrap();
         let program = Program::bare(script.to_string_lossy());
         start(None, db, &dir, StartRequest::new("local:linkgame", "Link game", &program, Some(&folder))).unwrap();
-        wait_for("the starter to exit", || root_exited("local:linkgame"));
+        wait_for("the starter to exit", || root_exited("local:linkgame") || ended("local:linkgame"));
         let mut sys = System::new();
         sys.refresh_processes(sysinfo::ProcessesToUpdate::All, true);
         assert!(!running(&mut sys).contains(&"local:linkgame".to_string()), "the game is gone; its browser, marker and all, is not the game");
