@@ -109,11 +109,17 @@ pub fn detect_games_on(conn: &Connection) -> bool {
     super::current_user(conn).and_then(|uuid| load_settings_toggles(conn, &uuid)).ok().and_then(|t| t.get("detect_games").copied()).unwrap_or(true)
 }
 
+/// Counts switch writes made in this process, so a long-running task can tell "read the switches again"
+/// without asking the database every few seconds. A hint only: the stored value is what counts.
+pub static TOGGLES_WRITTEN: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
 pub fn set_settings_toggle(conn: &Connection, uuid: &str, key: &str, enabled: bool) -> Result<()> {
     crate::db::write(conn, |conn| {
         crate::set_events::put(conn, uuid, "settings_toggles", &[key], Some(serde_json::Value::from(i64::from(enabled))))?;
-        Ok(())
-    })
+        Ok::<(), anyhow::Error>(())
+    })?;
+    TOGGLES_WRITTEN.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+    Ok(())
 }
 
 pub fn load_settings_values(conn: &Connection, uuid: &str) -> Result<HashMap<String, String>> {

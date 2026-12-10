@@ -7,12 +7,16 @@ use moth_core::process_match::{resolve_running_matches, ProcessList};
 
 use crate::repo;
 
+fn cmdline_of(proc: &sysinfo::Process) -> String {
+    let cmd = proc.cmd();
+    if cmd.is_empty() {
+        return proc.name().to_string_lossy().into_owned();
+    }
+    cmd.iter().map(|s| s.to_string_lossy()).collect::<Vec<_>>().join(" ")
+}
+
 pub fn running_processes(sys: &System) -> ProcessList {
-    ProcessList::from_pairs(sys.processes().iter().map(|(pid, proc)| {
-        let cmd: Vec<String> = proc.cmd().iter().map(|s| s.to_string_lossy().to_string()).collect();
-        let cmdline = if cmd.is_empty() { proc.name().to_string_lossy().to_string() } else { cmd.join(" ") };
-        (pid.as_u32() as i32, cmdline)
-    }))
+    ProcessList::from_pairs(sys.processes().iter().map(|(pid, proc)| (pid.as_u32() as i32, cmdline_of(proc))))
 }
 
 pub fn own_user(sys: &System) -> Option<sysinfo::Uid> {
@@ -26,13 +30,15 @@ pub fn is_other_account(own: &Option<sysinfo::Uid>, proc: &sysinfo::Process) -> 
 /// The processes the watcher may count as play: this account's own, and, when the person switched on
 /// "Also record games run by other accounts" or added the game's folder from a question, other accounts' too.
 pub fn trackable_processes(sys: &System, track_other_accounts: bool, trusted_dirs: &[String]) -> ProcessList {
+    process_lists(sys, track_other_accounts, trusted_dirs).1
+}
+
+/// Every process, and the `trackable_processes` among them, from one pass over the command lines.
+pub(super) fn process_lists(sys: &System, track_other_accounts: bool, trusted_dirs: &[String]) -> (ProcessList, ProcessList) {
     let own = own_user(sys);
-    ProcessList::from_pairs(sys.processes().iter().filter_map(|(pid, proc)| {
-        let cmd: Vec<String> = proc.cmd().iter().map(|s| s.to_string_lossy().to_string()).collect();
-        let cmdline = if cmd.is_empty() { proc.name().to_string_lossy().to_string() } else { cmd.join(" ") };
-        let theirs = is_other_account(&own, proc);
-        (!theirs || track_other_accounts || moth_core::process_match::inside_any_dir(&cmdline, trusted_dirs)).then_some((pid.as_u32() as i32, cmdline))
-    }))
+    let all: Vec<(i32, String, bool)> = sys.processes().iter().map(|(pid, proc)| (pid.as_u32() as i32, cmdline_of(proc), is_other_account(&own, proc))).collect();
+    let trackable = all.iter().filter(|(_, cmdline, theirs)| !theirs || track_other_accounts || moth_core::process_match::inside_any_dir(cmdline, trusted_dirs)).map(|(pid, cmdline, _)| (*pid, cmdline.clone())).collect::<Vec<_>>();
+    (ProcessList::from_pairs(all.into_iter().map(|(pid, cmdline, _)| (pid, cmdline))), ProcessList::from_pairs(trackable))
 }
 
 pub(super) fn focused_appid(sys: &System, win_pid: i32, pid_appid: &HashMap<i32, String>) -> Option<String> {
@@ -124,6 +130,18 @@ mod tests {
         let merged = with_emulator_files(&conn, registered.clone()).unwrap();
         assert_eq!(merged.len(), 2);
         assert!(registered.is_empty(), "known folders come from registered executables only");
+    }
+
+    #[test]
+    fn one_pass_gives_every_process_and_the_trackable_ones_alike() {
+        let mut sys = System::new();
+        super::refresh_processes(&mut sys);
+        let (all, trackable) = process_lists(&sys, false, &[]);
+        assert_eq!(all.iter().collect::<Vec<_>>(), running_processes(&sys).iter().collect::<Vec<_>>());
+        let me = std::process::id() as i32;
+        assert!(trackable.iter().any(|(pid, _)| pid == me), "this account's own processes are trackable");
+        assert!(trackable.len() <= all.len());
+        assert_eq!(process_lists(&sys, true, &[]).1.len(), all.len(), "with other accounts on, everything is");
     }
 
     #[test]

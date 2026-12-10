@@ -56,20 +56,33 @@ pub(super) fn process_helper(p: &sysinfo::Process) -> bool {
 }
 
 /// Which processes belong to one started game: the job's members on Windows, else those carrying the
-/// start's marker or Wine prefix.
-pub(super) struct Marker<'a> {
-    pub(super) token: &'a str,
-    pub(super) prefixes: Vec<String>,
+/// start's marker or Wine prefix. The environment entries to look for are built once per marker.
+pub(super) struct Marker {
+    pub(super) needle: Vec<u8>,
+    pub(super) wine: Vec<Vec<u8>>,
     pub(super) members: Option<std::collections::HashSet<u32>>,
 }
 
-impl<'a> Marker<'a> {
-    pub(super) fn new(token: &'a str, prefix: Option<&'a str>, job: Option<&crate::launcher_job::Job>) -> Self {
-        Marker { token, prefixes: prefix_names(prefix), members: job.and_then(|j| j.member_pids()) }
+impl Marker {
+    pub(super) fn new(token: &str, prefix: Option<&str>, job: Option<&crate::launcher_job::Job>) -> Self {
+        let wine = prefix_names(prefix).iter().map(|p| format!("WINEPREFIX={}", p.trim_end_matches('/')).into_bytes()).collect();
+        Marker { needle: format!("{MARKER_ENV}={token}").into_bytes(), wine, members: job.and_then(|j| j.member_pids()) }
     }
 
+    #[cfg(test)]
     pub(super) fn marks(&self, pid: u32) -> bool {
-        self.members.as_ref().is_some_and(|m| m.contains(&pid)) || pid_marked(pid, self.token, &self.prefixes)
+        self.members.as_ref().is_some_and(|m| m.contains(&pid)) || pid_marked(pid, self)
+    }
+
+    /// One environment entry (`KEY=value`) that names this start.
+    pub(super) fn names(&self, entry: &[u8]) -> bool {
+        entry == self.needle.as_slice() || self.wine.iter().any(|w| entry == w.as_slice() || entry.strip_suffix(b"/") == Some(w.as_slice()))
+    }
+
+    /// `marks` for a process in a snapshot: another account's process cannot carry this start's
+    /// environment (and its environment cannot be read), so it is never opened.
+    pub(super) fn marks_process(&self, pid: u32, p: &sysinfo::Process, own: &Option<sysinfo::Uid>) -> bool {
+        self.members.as_ref().is_some_and(|m| m.contains(&pid)) || (!crate::watch::is_other_account(own, p) && pid_marked(pid, self))
     }
 }
 
@@ -86,11 +99,16 @@ pub(super) fn prefix_names(prefix: Option<&str>) -> Vec<String> {
     names
 }
 
+/// A helper's marker never counts (`alive_among`), so its environment is not read.
 pub(super) fn tree_alive(sys: &System, root_pid: u32, marker: &Marker) -> bool {
+    let own = crate::watch::own_user(sys);
     let facts: Vec<Fact> = sys
         .processes()
         .iter()
-        .map(|(pid, p)| Fact { pid: pid.as_u32(), parent: p.parent().map(|q| q.as_u32()), marked: marker.marks(pid.as_u32()), helper: process_helper(p) })
+        .map(|(pid, p)| {
+            let helper = process_helper(p);
+            Fact { pid: pid.as_u32(), parent: p.parent().map(|q| q.as_u32()), marked: !helper && marker.marks_process(pid.as_u32(), p, &own), helper }
+        })
         .collect();
     alive_among(&facts, root_pid)
 }
@@ -99,15 +117,12 @@ pub(super) fn tree_alive(sys: &System, root_pid: u32, marker: &Marker) -> bool {
 /// processes run inside the Steam runtime container, so their parent chain may not lead back to the
 /// program Moth started; the prefix still names the game.
 #[cfg(target_os = "linux")]
-pub(super) fn pid_marked(pid: u32, token: &str, prefixes: &[String]) -> bool {
-    let needle = format!("{MARKER_ENV}={token}");
-    let wine: Vec<String> = prefixes.iter().map(|p| format!("WINEPREFIX={}", p.trim_end_matches('/'))).collect();
-    let matches = |v: &[u8]| v == needle.as_bytes() || wine.iter().any(|w| v == w.as_bytes() || v.strip_suffix(b"/") == Some(w.as_bytes()));
-    std::fs::read(format!("/proc/{pid}/environ")).is_ok_and(|env| env.split(|b| *b == 0).any(matches))
+pub(super) fn pid_marked(pid: u32, marker: &Marker) -> bool {
+    std::fs::read(format!("/proc/{pid}/environ")).is_ok_and(|env| env.split(|b| *b == 0).any(|v| marker.names(v)))
 }
 
 #[cfg(not(target_os = "linux"))]
-pub(super) fn pid_marked(_pid: u32, _token: &str, _prefixes: &[String]) -> bool {
+pub(super) fn pid_marked(_pid: u32, _marker: &Marker) -> bool {
     false
 }
 
@@ -117,11 +132,12 @@ pub(super) fn pid_marked(_pid: u32, _token: &str, _prefixes: &[String]) -> bool 
 /// the nearest-ancestor walk.
 pub fn pid_owners(sys: &System) -> HashMap<i32, String> {
     let list = started().clone();
-    let pids: Vec<i32> = sys.processes().keys().map(|p| p.as_u32() as i32).collect();
+    let own = crate::watch::own_user(sys);
+    let pids: Vec<i32> = sys.processes().iter().filter(|(_, p)| !process_helper(p)).map(|(pid, _)| pid.as_u32() as i32).collect();
     let markers: HashMap<&str, Marker> = list.iter().map(|s| (s.token.as_str(), Marker::new(&s.token, s.prefix.as_deref(), s.job.as_deref()))).collect();
     owners_of(&list, &pids, &|pid, s| {
-        let helper = sysinfo::Pid::from_u32(pid as u32);
-        !sys.process(helper).is_some_and(process_helper) && markers.get(s.token.as_str()).is_some_and(|m| m.marks(pid as u32))
+        let Some(p) = sys.process(sysinfo::Pid::from_u32(pid as u32)) else { return false };
+        markers.get(s.token.as_str()).is_some_and(|m| m.marks_process(pid as u32, p, &own))
     })
 }
 
@@ -241,13 +257,14 @@ pub fn newly_running(sys: &System) -> Vec<String> {
     for i in waiting {
         let (root, token, prefix, job) = (list[i].root_pid as i32, list[i].token.clone(), list[i].prefix.clone(), list[i].job.clone());
         let marker = Marker::new(&token, prefix.as_deref(), job.as_deref());
+        let own = crate::watch::own_user(sys);
         let views: Vec<ProcView> = sys
             .processes()
             .iter()
             .map(|(pid, p)| {
                 let cmd: Vec<String> = p.cmd().iter().map(|s| s.to_string_lossy().to_string()).collect();
                 let cmdline = if cmd.is_empty() { p.name().to_string_lossy().to_string() } else { cmd.join(" ") }.to_lowercase();
-                ProcView { pid: pid.as_u32() as i32, parent: p.parent().map(|q| q.as_u32() as i32), marked: cmdline.contains(".exe") && marker.marks(pid.as_u32()), cmdline }
+                ProcView { pid: pid.as_u32() as i32, parent: p.parent().map(|q| q.as_u32() as i32), marked: cmdline.contains(".exe") && marker.marks_process(pid.as_u32(), p, &own), cmdline }
             })
             .collect();
         if game_process_appeared(root, &views) {
@@ -344,6 +361,34 @@ mod tests {
     }
 
     #[test]
+    fn a_marker_names_its_own_start_and_prefix_and_nothing_else() {
+        let marker = Marker::new("abc", Some("/games/prefix/"), None);
+        assert!(marker.names(format!("{MARKER_ENV}=abc").as_bytes()));
+        assert!(!marker.names(format!("{MARKER_ENV}=abcd").as_bytes()));
+        assert!(!marker.names(format!("{MARKER_ENV}=ab").as_bytes()));
+        assert!(marker.names(b"WINEPREFIX=/games/prefix"));
+        assert!(marker.names(b"WINEPREFIX=/games/prefix/"));
+        assert!(!marker.names(b"WINEPREFIX=/games/prefix2"));
+        assert!(!marker.names(b"HOME=/games/prefix"));
+        assert!(Marker::new("abc", None, None).wine.is_empty());
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn this_accounts_own_process_is_found_by_its_environment() {
+        let mut child = Command::new("sleep").arg("30").env(MARKER_ENV, "own-env-token").spawn().unwrap();
+        let mut sys = System::new();
+        crate::watch::refresh_processes(&mut sys);
+        let pid = child.id();
+        let p = sys.process(sysinfo::Pid::from_u32(pid)).expect("the child is in the snapshot");
+        let own = crate::watch::own_user(&sys);
+        assert!(Marker::new("own-env-token", None, None).marks_process(pid, p, &own));
+        assert!(!Marker::new("another-token", None, None).marks_process(pid, p, &own));
+        child.kill().ok();
+        child.wait().ok();
+    }
+
+    #[test]
     fn games_named_like_a_browser_prefix_are_not_helpers() {
         for name in ["chrono", "chromatic", "chroma-quest", "chrono-trigger", "chrome-dino-game"] {
             assert!(!is_helper(name), "{name}");
@@ -414,7 +459,7 @@ mod tests {
 
     #[test]
     fn a_job_member_belongs_to_the_game_without_a_marker_and_a_stranger_does_not() {
-        let marker = Marker { token: "t", prefixes: Vec::new(), members: Some(std::collections::HashSet::from([41, 42])) };
+        let marker = Marker { needle: b"MOTH_LAUNCH=t".to_vec(), wine: Vec::new(), members: Some(std::collections::HashSet::from([41, 42])) };
         assert!(marker.marks(41) && marker.marks(42));
         assert!(!marker.marks(4_000_000_000));
         let facts = [Fact { pid: 40, parent: None, marked: marker.marks(40), helper: false }, Fact { pid: 42, parent: Some(999), marked: marker.marks(42), helper: false }];

@@ -637,7 +637,7 @@ A failed or missing catalog answer writes nothing and is retried next sync.
 jobs per run (Lutris was 15; the old caps of 40 left a fresh 216-game GOG library needing five syncs, so a sync now runs until done; a failing network still stops a phase after three errors in a row). `fill` runs store jobs on two workers (250 ms pacing), SteamGridDB jobs on one worker (400 ms, `SGDB_PACE`) and Lutris jobs one at a time (400 ms,
 plus a pause between a game's own requests); each phase gives up after three network errors in a row, and in the SteamGridDB phase a game whose name search answered with no clear match (`Unmatched`) neither counts nor resets the run, so unmatched games between refusals do not hide a refusing service (offline
 makes a few quick failures and writes nothing). Runs one at a time
-(`spawn_fill` is the one entry point, used at startup, after a finished, cancelled or failed sync, after `set_sgdb_key`, when the `art_lookup` switch is turned on (or an undo turns it back on), after a restore (finished or failed) once its quiet-period pause is dropped and after a CSV import that added games: what a fill reads (the key, the games) may have changed, so it stores `FILL_AGAIN` and calls `launch`. The store comes before `spawn_job`, so a fill finishing in between cannot lose the request, and a refused job (paused, shutting down or wiping) still leaves it for the next fill; the runner's own respawn only *reads* the flag, and a refused respawn with no fill running clears `ACTIVE` as `request_fill` does, so the import bar does not say covers are still being stored. `FillGuard::take` clears the flag when it wins the slot, because the winner reloads the key and the games itself. The runner takes the slot, fills once, drops it (before the respawn, so the respawn can take it) and, if the flag is set, `launch`es again: at most one extra run per request. A run cut short by a pause, the exit or a wipe cannot respawn: the pause, exit or wipe that cut it short is still in effect and `spawn_job` refuses on that same condition, so the next startup, sync, key save, switch turned on (or undone back on), restore or CSV import that adds games asks again. A source-scan test in `covers.rs` checks that `set_setting_now` and `undo_change_now` spawn the fill after the change, even when building the answer fails. A pause that times out as Stuck can leave a request in flight; tracked as an ask. The delete-all resume paths are unchanged). The fill stops when its `Work` is cancelled (pause, exit or wipe: the ledger includes `Wiping`). The `work()` loop checks before each job, so before the first GOG GamesDB, Lutris or SteamGridDB request, and `art_fetch` checks between a lookup's later requests (each Steam image and the browse call, each GOG image and the product call, the SteamGridDB grids call and each grid download, and so on), not just between games. The SteamGridDB and Lutris phases also stop when the `art_lookup` switch is turned off meanwhile (`lookup_watch` re-reads it from the database at most every 2 s, and a failed read counts as off; store covers go on). When the switch is off at the start, `fill_key` gives no key and `plan` no name jobs, so the watch is not needed. A picture that finishes as a stop arrives is stored and counted, from any source (`work()` records the outcome before its stop check), so `covers-changed` is emitted; only a `Missing` or `Unmatched` outcome's marker is skipped (a wide result's tall-cover marker is written in `store_result` before the stop check). `store_result` also sets `wide_taken`: a Lutris banner never replaces a wide image already in the slot (it counts as `Missing`).
+(`spawn_fill` is the one entry point, used at startup, after a finished, cancelled or failed sync, after `set_sgdb_key`, when the `art_lookup` switch is turned on (or an undo turns it back on), after a restore (finished or failed) once its quiet-period pause is dropped and after a CSV import that added games: what a fill reads (the key, the games) may have changed, so it stores `FILL_AGAIN` and calls `launch`. The store comes before `spawn_job`, so a fill finishing in between cannot lose the request, and a refused job (paused, shutting down or wiping) still leaves it for the next fill; the runner's own respawn only *reads* the flag, and a refused respawn with no fill running clears `ACTIVE` as `request_fill` does, so the import bar does not say covers are still being stored. `FillGuard::take` clears the flag when it wins the slot, because the winner reloads the key and the games itself. The runner takes the slot, fills once, drops it (before the respawn, so the respawn can take it) and, if the flag is set, `launch`es again: at most one extra run per request. A run cut short by a pause, the exit or a wipe cannot respawn: the pause, exit or wipe that cut it short is still in effect and `spawn_job` refuses on that same condition, so the next startup, sync, key save, switch turned on (or undone back on), restore or CSV import that adds games asks again. A source-scan test in `covers.rs` checks that `set_setting_now` and `undo_change_now` spawn the fill after the change, even when building the answer fails. A pause that times out as Stuck can leave a request in flight; tracked as an ask. The delete-all resume paths are unchanged). The fill stops when its `Work` is cancelled (pause, exit or wipe: the ledger includes `Wiping`). The `work()` loop checks before each job, so before the first GOG GamesDB, Lutris or SteamGridDB request, and `art_fetch` checks between a lookup's later requests (each Steam image and the browse call, each GOG image and the product call, the SteamGridDB grids call and each grid download, and so on), not just between games. The SteamGridDB and Lutris phases also stop when the `art_lookup` switch is turned off meanwhile (`lookup_watch` re-reads it from the database at once when a switch was written in this process, which `repo::set_settings_toggle` counts in `TOGGLES_WRITTEN`, and otherwise at most every 30 s for a switch synced from another device; a failed read counts as off; store covers go on). When the switch is off at the start, `fill_key` gives no key and `plan` no name jobs, so the watch is not needed. A picture that finishes as a stop arrives is stored and counted, from any source (`work()` records the outcome before its stop check), so `covers-changed` is emitted; only a `Missing` or `Unmatched` outcome's marker is skipped (a wide result's tall-cover marker is written in `store_result` before the stop check). `store_result` also takes `wide_taken`: a Lutris banner never replaces a wide image already in the slot (it counts as `Missing`). It is read from the index the Lutris phase was planned on (`plan_and_index`, scanned again only when pruning removed files), not from a fresh scan of the art folder per banner.
 `FillSummary`'s counts are the only thing logged. Order inside `fill`: store, then SteamGridDB, then Lutris. Lutris is
 planned again after SteamGridDB has run (`Limits::sgdb_done`), so it no longer waits on a SteamGridDB phase that
 stopped or failed transiently this run, and it is never asked for a game SteamGridDB already covers
@@ -922,9 +922,11 @@ the exact appid, start and end; another device's session that starts at the same
 `session_start` logging is best-effort the same way.
 
 **Poll cost.** Each 10 s poll reads only what changes cheaply: Lutris and Heroic are rescanned (and their
-games written to the database) at most once a minute (`LAUNCHER_SCAN_EVERY`; at once again after a failed
-read), `game_roots` come from `config.json` only when its modified time changes (`GameRootsCache`), and
-whether `xprop` exists is asked once when the focus backend is built (`focus::backend`), not for every debug snapshot.
+games written to the database) at most once a minute (`LAUNCHER_SCAN_EVERY`, failed reads included: a broken
+launcher file waits its minute like a working one), `game_roots` come from `config.json` only when its modified
+time changes (`GameRootsCache`), the switches and the idle limit are read once per poll (`PollSettings`), every
+process's command line is built once for both the full and the trackable list (`process_lists`), and the
+focused window is asked about only when several games run.
 `game_root_key` finds a root in a command line case-insensitively by folding character by character, so
 byte offsets of one string are never used in another (`İ` lower-cases to a longer sequence) and a root that
 is absent never hides a later one.
@@ -964,7 +966,15 @@ only after the thread died), so a watcher restart does not add another pair.
   When the dispatch thread dies the monitor reports nothing and tries to connect again after 5 s, doubling to
   5 minutes (`Backoff`), instead of staying silent for the rest of the run.
 - **X11:** the screensaver extension's `ms_since_user_input` (x11rb, pure
-  Rust, no libxcb).
+  Rust, no libxcb). A connection that stops answering is made again the same way (`Backoff`), and so is a
+  display that was not there yet when Moth started (`Backend::reconnects`: an unavailable backend while
+  `WAYLAND_DISPLAY` or `DISPLAY` is set).
+- **Linux game pads:** pad input reaches neither the compositor nor the X screensaver, so play on a pad (Steam
+  Deck, a couch PC) would read as idle. `idle::pads` opens `/dev/input/js*` non-blocking (looked for again every
+  minute), drains the events each poll and counts a button press, or a stick or trigger that moved 6000 units
+  from where it last counted, as input; the state a pad reports when opened and a resting stick's jitter do not
+  count. The idle time is the smaller of the display's and the pads'. A pad the person can't read (no seat
+  access) is simply not watched.
 - **Windows:** `GetLastInputInfo`.
 
 With none available, idle stop simply never fires and the debug console
@@ -3705,10 +3715,17 @@ preview that shows it on this device only. It does sync to paired devices, throu
 ## Focus backends (`focus.rs`, P16-lite A39)
 
 - The watcher asks a `FocusBackend` (`status()` for the debug console and the detection line, `active_pid()` once per
-  poll) instead of shelling out itself. `focus::backend()` picks one per build: Linux `xprop` (X11 only; a Wayland
-  session or a missing `xprop` is reported as unavailable with the reason), Windows `GetForegroundWindow` plus
-  `GetWindowThreadProcessId` (a null foreground window, such as a locked screen, answers no pid), and an
-  unavailable backend elsewhere. The xprop output parsers are plain functions with tests.
+  poll) instead of shelling out itself. `focus::backend()` picks one per build: Linux X11 in-process through x11rb
+  (`_NET_ACTIVE_WINDOW` on the root, then `_NET_WM_PID` on that window; a Wayland session or no `DISPLAY` is
+  reported as unavailable with the reason), Windows `GetForegroundWindow` plus `GetWindowThreadProcessId` (a null
+  foreground window, such as a locked screen, answers no pid), and an unavailable backend elsewhere.
+- Linux asks no `xprop` subprocess any more: two of those per poll, with no timeout, could hang the watcher thread
+  on a stuck X server. The X connection lives on one worker thread (`moth-focus-x11`) behind `focus::Asker`: the
+  watcher waits at most 500 ms for an answer, and a worker still stuck on an earlier question gets no new one
+  (the poll goes on without focus) until it answers. A failed connection is made again on the worker with the
+  same growing pause as idle detection (`idle::Backoff`, 5 s doubling to 5 minutes).
+- The watcher only asks when more than one game runs (`Poller::credit`): with one game or none there is nothing
+  for the window to decide.
 - The pid is walked up the parent chain to a game (`focused_appid`) exactly as before; only the source of the pid
   differs per system.
 - The watcher thread does not start on a phone (`platform::DESKTOP_LOOPS`): its handle exists so commands still
@@ -3747,11 +3764,22 @@ preview that shows it on this device only. It does sync to paired devices, throu
   before the assignment is not in the job (the parent chain still catches it), and a system that refuses the job
   (older than Windows 8 inside another job) falls back to the parent chain. macOS is dropped, so no process-group
   equivalent was built. Not run on Windows.
+- Reading environments is the costly part on Linux (one `/proc/<pid>/environ` per process, every poll). A `Marker`
+  builds the entries it looks for (`MOTH_LAUNCH=<token>`, `WINEPREFIX=<prefix>` as configured and resolved) once,
+  and `marks_process` never opens another account's process (it cannot carry the start's environment and is not
+  readable) or a helper (`process_helper`: a browser or URL opener's marker never counts). `RootWatch` refreshes
+  its snapshot with the watcher's own refresh kind (`watch::refresh_processes`: no threads, owners read).
 - `launcher::start` re-checks the program (exists, still inside its folder, not a shell or system
   program: `programs::check_launch_text`), runs it with no shell in its own process group, with the
   marker `MOTH_LAUNCH=<token>` in its environment, and writes its output to
   `logs/games/<appid>-last.log` (1 MB cap, last run only). A program picked by hand asks once
-  (`launch_trust`).
+  (`launch_trust`). An emulated game's emulator is checked too (`checked_emulator`: it exists, is resolved, and is
+  not a shell or an interpreter); unlike a game's program it may be in the system's folders (`/usr/bin/retroarch`,
+  `/usr/bin/flatpak`), so only that one rule is waived.
+- The log is checked every 15 s while Moth follows the game. Past the cap, Linux drops the front in place
+  (`fallocate` collapse range on ext4 and xfs; elsewhere, such as btrfs and tmpfs, a punched hole that frees the
+  blocks and keeps the length), so the game's own appends are never lost or put out of order. Other systems read
+  the tail, read again what arrived meanwhile, empty the file and write the tail back.
 - Tracking: the live session starts at once as `LiveSource::Launched`. `launcher::running` tells the
   watcher the game runs while the started process, a descendant of it, or (Linux) any process carrying
   its marker is alive, so a starter that hands over to the real game is still followed.
