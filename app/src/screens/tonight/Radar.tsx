@@ -100,7 +100,7 @@ export function Radar({ radar, onOpen, onAdd, onAlert, onWishlist, onAll, onGoal
         actions={
           <>
             <Button variant="ghost" onClick={onAll}>
-              {t("See all")}
+              {t("See all upcoming")}
             </Button>
             <Button variant="ghost" onClick={onWishlist}>
               {t("Open wishlist")}

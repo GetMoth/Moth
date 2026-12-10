@@ -12,8 +12,8 @@ describe("inbox text when a source could not load", () => {
   });
 
   it("still counts real decisions first and says All clear when nothing failed", () => {
-    expect(countText(2, true)).toBe("2 decisions");
-    expect(countText(0)).toBe("No decisions");
+    expect(countText(2, true)).toBe("2 notifications");
+    expect(countText(0)).toBe("No notifications");
     expect(bellLabel(0)).toBe("No notifications");
   });
 });

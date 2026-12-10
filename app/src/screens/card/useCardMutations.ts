@@ -11,12 +11,17 @@ import { useShell } from "../../shell/context";
 import { useDisplay } from "../../shell/display";
 import { useOverlays } from "../../shell/overlayContext";
 import { useSingleFlight } from "../../shell/useSingleFlight";
-import { messageOf } from "../../shell/useUndoable";
+import { messageOf, useUndoToast } from "../../shell/useUndoable";
+import { useLiveLoad } from "../../shell/liveState";
+import { minutesLabel } from "../../pad/dates";
+import { t } from "../../i18n/t";
 import type { Change } from "./useGameCard";
 import { usePlayGame } from "../../shell/usePlayGame";
 
 export type CardMutations = {
   play: () => void;
+  /** Stop and save the session recording this game, as Plan's button does. */
+  stop: () => void;
   /** Resolves true only when the change was applied; a failure has already been toasted. */
   setStatus: (status: Status, beforeMoth?: boolean) => Promise<boolean>;
   hide: (reason: HideReason) => void;
@@ -44,6 +49,28 @@ export type CardMutations = {
   addCopy: () => void;
   splitCopy: (copyAppid: string) => void;
 };
+
+function useStop(card: GameCardView) {
+  const api = useApi();
+  const toast = useToast();
+  const showUndo = useUndoToast();
+  const { bumpRevision } = useShell();
+  const load = useLiveLoad();
+  const secs = load.kind === "ready" ? (load.status.live?.played_secs ?? 0) : 0;
+  const { name } = card.header;
+  return useMemo(
+    () => async () => {
+      try {
+        const done = await api.liveStop();
+        bumpRevision();
+        if (secs >= 60) showUndo(t("Saved {} of {}.", minutesLabel(Math.floor(secs / 60)), name), [done.undo]);
+      } catch (e) {
+        toast(messageOf(e));
+      }
+    },
+    [api, bumpRevision, name, secs, showUndo, toast],
+  );
+}
 
 function usePlay(card: GameCardView) {
   const api = useApi();
@@ -111,6 +138,7 @@ export function useCardMutations(card: GameCardView, change: Change): CardMutati
   const { ensureNotifications } = useOverlays();
   const { appid } = card.header;
   const play = usePlay(card);
+  const stop = useStop(card);
   const alerts = useAlertMutations(card, change);
   const plan = usePlanMutations(card, change);
   const { once: onceBell } = useSingleFlight();
@@ -122,6 +150,7 @@ export function useCardMutations(card: GameCardView, change: Change): CardMutati
       ...alerts,
       ...plan,
       play: () => void play(),
+      stop: () => void stop(),
       setStatus: async (status, beforeMoth) => {
         let applied = false;
         await change(async () => {
@@ -149,6 +178,6 @@ export function useCardMutations(card: GameCardView, change: Change): CardMutati
       addCopy: () => openDialog({ kind: "same", appid }),
       splitCopy: (copyAppid) => void change(() => api.splitCopy(appid, copyAppid)),
     }),
-    [alerts, plan, play, change, api, appid, upNextOn, bellOn, onceBell, closeGame, tv, openDialog, ensureNotifications],
+    [alerts, plan, play, stop, change, api, appid, upNextOn, bellOn, onceBell, closeGame, tv, openDialog, ensureNotifications],
   );
 }

@@ -13,7 +13,7 @@ export function bellLabel(n: number, failed = false): string {
 
 export function countText(n: number, failed = false): string {
   if (!n && failed) return t("Couldn't load");
-  return n ? tp(n, "{} decision", "{} decisions") : t("No decisions");
+  return n ? tp(n, "{} notification", "{} notifications") : t("No notifications");
 }
 
 export function needCount(items: ReadonlyArray<InboxItem>): number {
