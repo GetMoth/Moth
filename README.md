@@ -145,6 +145,14 @@ Prices and details are at [getmoth.app/support](https://getmoth.app/support). Pa
 | `scripts/` | Build, update, perf and visual-check tooling. |
 | `release-notes/` | Notes for each release. |
 
+## Source canary
+
+`node scripts/source_canary.mjs` asks HowLongToBeat, Steam's store and cover addresses, CheapShark and ExchangeRate-API about one known game (Hades) and exits 1 when an answer no longer holds the fields Moth reads. It needs no keys and sends no user data; `--json` prints the result for a scheduler. The saved-answer tests cannot see a live change, which is what this is for.
+
+Each failure has a kind: `shape` means the answer changed; `http`, `network`, `timeout`, `rate-limited` and `blocked` (a bot check page) mean it could not be read, and `skipped` follows a failed CheapShark lookup. Each endpoint is asked once, with no retries. HowLongToBeat is the exception to one request per source: as in the app, it takes the home page, scripts until the search address is found, a token, then one search.
+
+The script repeats the app's addresses and fields, so change it together with the parser that reads them.
+
 ## Develop
 
 ```
