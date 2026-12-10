@@ -88,13 +88,13 @@ async (page) => {
     } },
     settings: { url: "/#settings" },
     you: { url: "/#you" },
-    ...Object.fromEntries(["stores", "devices", "tracking", "display", "help"].map((g) => [`settings-${g}`, { url: "/#settings", setup: async (p) => {
+    ...Object.fromEntries(["stores", "tracking", "look", "plan", "prices", "privacy", "help"].map((g) => [`settings-${g}`, { url: "/#settings", setup: async (p) => {
       await p.locator(`.st-nav-item[data-group="${g}"], .m-you-row[data-group="${g}"]`).first().click({ timeout: 3000 }).catch(() => {});
       await p.waitForSelector(`.st-group[data-group="${g}"]`, { timeout: 3000 }).catch(() => {});
     } }])),
     ...Object.fromEntries(["ok", "syncing", "waiting", "far", "paused", "folder-missing", "empty", "offline"].map((f) => [`sync-${f}`, { url: `/?scene=sync-${f}#settings`, setup: async (p) => {
-      await p.locator('.st-nav-item[data-group="devices"], .m-you-row[data-group="devices"]').first().click({ timeout: 3000 }).catch(() => {});
-      await p.locator("button.ss-device[aria-label]").first().click({ timeout: 5000 });
+      await p.locator('.st-nav-item[data-group="profile"], .m-you-row[data-group="profile"]').first().click({ timeout: 3000 }).catch(() => {});
+      await p.locator("button.st-drow").first().click({ timeout: 5000 });
       await p.waitForSelector(".ss-top", { timeout: 5000 });
     } }])),
     "controller-map": { url: "/#settings", setup: async (p) => {
@@ -253,7 +253,7 @@ async (page) => {
       const external = [];
       const onConsole = (m) => { if (m.type() === "error" && !/favicon/.test(m.text() + (m.location().url || ""))) errors.push(m.text().slice(0, 160)); };
       const onPage = (e) => errors.push("pageerror: " + String(e.message).slice(0, 160));
-      const onReq = (r) => { const u = new URL(r.url()); if (!/^(127\.0\.0\.1|localhost)$/.test(u.hostname) && !/(^|\.)steamstatic\.com$/.test(u.hostname) && u.protocol.startsWith("http")) external.push(u.origin); };
+      const onReq = (r) => { const u = new URL(r.url()); if (!/^(127\.0\.0\.1|localhost)$/.test(u.hostname) && !/(^|\.)steamstatic\.com$/.test(u.hostname) && u.hostname !== "lutris.net" && u.protocol.startsWith("http")) external.push(u.origin); };
       page.on("console", onConsole); page.on("pageerror", onPage); page.on("request", onReq);
       try {
         await page.goto("about:blank");

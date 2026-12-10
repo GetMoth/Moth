@@ -19,7 +19,7 @@ can run it too (`browser_run_code_unsafe`), like `scripts/perf/bench.js`.
 - page and element overflow to the right, clipped text, raw `undefined` / `NaN` / `null` / `[object Object]` in the visible text
 - tap targets under 32px (desktop) or 44px (phone, TV). A hit area widened with an absolutely placed `::before` / `::after` (negative insets) counts at its widened size. The panel grip is exempt: it sits in the 16px gutter between panels, where a wider area would cover the neighbour's resize edge, and the panel head drags the panel too
 - text contrast under 4.5:1 (3:1 for large text), and text colours darker than `#b4aecb` (the secondary-text floor)
-- font families outside Unbounded / Instrument Sans / Geist Mono / Phosphor, fonts that failed to load, any request to a host other than localhost or the Steam cover CDN
+- font families outside Unbounded / Instrument Sans / Geist Mono / Phosphor, fonts that failed to load, any request to a host other than localhost, the Steam cover CDN or lutris.net (the demo's custom cover for Zenless Zone Zero, as a user would pick it)
 - console errors and page errors
 - keyboard focus ring on the first 30 Tab stops
 - panel grid: 16px gap, no overlap, expand one panel and close it, and every row of panels fills to the grid's right edge
