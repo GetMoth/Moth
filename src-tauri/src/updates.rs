@@ -12,10 +12,10 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
 use moth_core::i18n::{tr, tr_with, Lang};
-use moth_core::update::{self, answered, Asset, InstallKind, Manifest, ReleaseNotes, Source, UpdateIn, UpdateView};
+use moth_core::update::{self, answered, Asset, InstallError, InstallKind, Manifest, PendingInstall, ReleaseNotes, Settled, Source, UpdateIn, UpdateNotice, UpdateView};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
-use tauri::{AppHandle, Manager, State};
+use tauri::{AppHandle, Emitter, Manager, State};
 
 use crate::commands::AppState;
 use crate::ipc::IpcResult;
@@ -44,6 +44,12 @@ struct State_ {
     /// What the last Update put on disk; it runs after the next restart.
     #[serde(default)]
     installed_version: Option<String>,
+    /// Written before the Windows installer starts; `update::settle` reads it at the next start.
+    #[serde(default)]
+    pending_install: Option<PendingInstall>,
+    /// The Windows installer stopped with an error while Moth was still open; cleared by the next Update.
+    #[serde(default)]
+    install_error: Option<InstallError>,
 }
 
 static REMOTE_OFF: std::sync::Mutex<Vec<String>> = std::sync::Mutex::new(Vec::new());
@@ -171,7 +177,11 @@ fn ago(last: Option<i64>, now: i64) -> Option<String> {
 fn build_view(dir: &Path, conn: &Connection, auto_check: bool, now: i64) -> UpdateView {
     let s = load(dir);
     let later = update::still_later(s.later_at, now);
-    update::view(crate::repo::language(conn), &UpdateIn { current: VERSION.into(), kind: install_kind(), checked: ago(s.last_checked, now), latest: s.latest, failed: s.failed, auto_check, later, from_fallback: s.latest_from_fallback, installed: s.installed_version, this_sync: None, peers: crate::sync_peers::peer_syncs(conn) })
+    let failed_install = match update::settle(VERSION, s.pending_install.as_ref()) {
+        Settled::Failed(v) => Some(v),
+        _ => None,
+    };
+    update::view(crate::repo::language(conn), &UpdateIn { current: VERSION.into(), kind: install_kind(), checked: ago(s.last_checked, now), latest: s.latest, failed: s.failed, auto_check, later, from_fallback: s.latest_from_fallback, installed: s.installed_version, this_sync: None, peers: crate::sync_peers::peer_syncs(conn), failed_install, install_error: s.install_error })
 }
 
 fn auto_check_on(conn: &rusqlite::Connection) -> bool {
@@ -356,17 +366,59 @@ pub struct InstallOutcome {
     pub restart_pending: bool,
 }
 
-fn hand_over(lang: Lang, app: &AppHandle, kind: InstallKind, file: &Path) -> Result<InstallOutcome, String> {
+/// The exit code of an installer that stopped with an error before `grace` ran out; none while it still runs or
+/// after it finished cleanly. `poll` is `Child::try_wait`.
+fn early_failure(mut poll: impl FnMut() -> std::io::Result<Option<std::process::ExitStatus>>, grace: Duration) -> Option<i32> {
+    let until = std::time::Instant::now() + grace;
+    loop {
+        match poll() {
+            Ok(Some(status)) => return (!status.success()).then(|| status.code().unwrap_or(-1)),
+            Ok(None) if std::time::Instant::now() < until => std::thread::sleep(Duration::from_millis(100)),
+            _ => return None,
+        }
+    }
+}
+
+/// Saves the pending-install marker, starts the passive installer and watches it for the grace period: Moth closes
+/// unless the installer stops with an error first, which is then kept for the row and sent as `UPDATE_FAILED`.
+fn start_windows_installer(lang: Lang, app: &AppHandle, file: &Path, version: &str) -> Result<(), String> {
+    let (dir, wiping) = (app.state::<AppState>().data_dir.clone(), app.state::<Wiping>());
+    let mut s = load(&dir);
+    s.pending_install = Some(PendingInstall { from: VERSION.into(), to: version.into(), shown: false });
+    wiping.check()?;
+    save(&dir, &s);
+    let mut child = match std::process::Command::new(file).args(update::WINDOWS_UPDATE_ARGS).spawn() {
+        Ok(child) => child,
+        Err(e) => {
+            let mut s = load(&dir);
+            s.pending_install = None;
+            save_unless_wiping(&dir, &s, &wiping);
+            return Err(tr_with(lang, "Couldn't open the installer: {}", &[&e.to_string()]));
+        }
+    };
+    log::info!("update installer started version={version}");
+    let (app, version) = (app.clone(), version.to_string());
+    std::thread::spawn(move || match early_failure(|| child.try_wait(), Duration::from_millis(update::INSTALLER_GRACE_MS)) {
+        None => app.exit(0),
+        Some(code) => {
+            log::warn!("update installer stopped code={code}");
+            let (dir, wiping) = (app.state::<AppState>().data_dir.clone(), app.state::<Wiping>());
+            let mut s = load(&dir);
+            s.pending_install = None;
+            s.install_error = Some(InstallError { version, code });
+            save_unless_wiping(&dir, &s, &wiping);
+            let _ = app.emit(crate::events::UPDATE_FAILED, update::installer_error(lang_of(&app), code));
+        }
+    });
+    Ok(())
+}
+
+fn hand_over(lang: Lang, app: &AppHandle, kind: InstallKind, file: &Path, version: &str) -> Result<InstallOutcome, String> {
     let toast = update::installed_toast(lang, kind);
     let installer_failed = |e: &dyn std::fmt::Display| tr_with(lang, "Couldn't open the installer: {}", &[&e.to_string()]);
     match kind {
         InstallKind::WindowsExe => {
-            std::process::Command::new(file).spawn().map_err(|e| installer_failed(&e))?;
-            let app = app.clone();
-            std::thread::spawn(move || {
-                std::thread::sleep(Duration::from_millis(1500));
-                app.exit(0);
-            });
+            start_windows_installer(lang, app, file, version)?;
             Ok(InstallOutcome { toast, quitting: true, restart_pending: false })
         }
         InstallKind::AppImage => {
@@ -416,6 +468,10 @@ fn install_update_blocking(app: AppHandle) -> IpcResult<InstallOutcome> {
     let kind = install_kind().ok_or_else(|| tr(lang, "Managed by a package manager. Update it there."))?;
     let (version, asset) = asset_for(lang, &state.data_dir, kind)?;
     let _busy = Busy::take().ok_or_else(|| tr(lang, "Moth is already looking for updates or downloading one."))?;
+    let mut s = load(&state.data_dir);
+    if s.install_error.take().is_some() {
+        save_unless_wiping(&state.data_dir, &s, &wiping);
+    }
     let dir = downloads_dir(lang, &state.data_dir)?;
     wiping.check().inspect_err(|_| {
         let _ = std::fs::remove_dir_all(&dir);
@@ -424,7 +480,7 @@ fn install_update_blocking(app: AppHandle) -> IpcResult<InstallOutcome> {
     log::info!("update download starts version={version}");
     download_verified(lang, &asset.url, &file, &asset.sha256, asset.size.min(update::MAX_INSTALLER_BYTES), &wiping)?;
     log::info!("update download verified");
-    let outcome = hand_over(lang, &app, kind, &file)?;
+    let outcome = hand_over(lang, &app, kind, &file, &version)?;
     if outcome.restart_pending {
         let mut s = load(&state.data_dir);
         s.installed_version = Some(version);
@@ -445,11 +501,43 @@ pub fn get_whats_new(state: State<AppState>, wiping: State<Wiping>) -> IpcResult
     Ok(notes)
 }
 
-/// Later on the update item: it returns with the next daily check, at most once a day.
+/// What the start after a Windows update says: "Moth updated to …" once, or the failed install once (with Update)
+/// while an installer is still there for it. The marker is cleared unless the install failed.
+fn take_notice(dir: &Path, lang: Lang, can_retry: bool, wiping: &Wiping) -> Option<UpdateNotice> {
+    let mut s = load(dir);
+    let pending = s.pending_install.as_mut()?;
+    let notice = match update::settle(VERSION, Some(pending)) {
+        Settled::Failed(v) if !pending.shown && can_retry => {
+            pending.shown = true;
+            Some(update::failed_notice(lang, &v))
+        }
+        Settled::Failed(_) => None,
+        Settled::Updated(v) => {
+            s.pending_install = None;
+            Some(update::updated_notice(lang, &v))
+        }
+        Settled::Nothing => {
+            s.pending_install = None;
+            None
+        }
+    };
+    save_unless_wiping(dir, &s, wiping).then_some(notice).flatten()
+}
+
+#[tauri::command(async)]
+pub fn take_update_notice(state: State<AppState>, wiping: State<Wiping>) -> IpcResult<Option<UpdateNotice>> {
+    let lang = crate::repo::language(&state.open_read().map_err(|e| e.to_string())?);
+    let can_retry = install_kind().is_some_and(|k| asset_for(lang, &state.data_dir, k).is_ok());
+    Ok(take_notice(&state.data_dir, lang, can_retry, &wiping))
+}
+
+/// Later on the update item: it returns with the next daily check, at most once a day. On a failed install it also
+/// drops the marker, so that item is gone for good.
 #[tauri::command(async)]
 pub fn defer_update(state: State<AppState>, wiping: State<Wiping>) -> IpcResult<()> {
     let mut s = load(&state.data_dir);
     s.later_at = Some(now_secs());
+    s.pending_install = None;
     save_unless_wiping(&state.data_dir, &s, &wiping);
     Ok(())
 }
@@ -770,6 +858,61 @@ mod tests {
         prime(&d);
         assert!(remote_off("zz_paused"));
         set_remote_off(&[]);
+        std::fs::remove_dir_all(d).ok();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn an_installer_that_stops_with_an_error_inside_the_grace_is_caught_and_a_running_or_clean_one_is_not() {
+        let run = |script: &str| {
+            let mut child = std::process::Command::new("sh").args(["-c", script]).spawn().unwrap();
+            let code = early_failure(|| child.try_wait(), Duration::from_millis(600));
+            let _ = child.kill();
+            let _ = child.wait();
+            code
+        };
+        assert_eq!(run("exit 3"), Some(3), "a cancelled or refused install");
+        assert_eq!(run("exit 0"), None, "finished cleanly");
+        let started = std::time::Instant::now();
+        assert_eq!(run("sleep 5"), None, "still installing: Moth closes");
+        assert!(started.elapsed() < Duration::from_secs(3), "waits only the grace period");
+    }
+
+    #[test]
+    fn the_start_after_a_windows_update_says_updated_once_or_failed_once_and_later_drops_the_marker() {
+        let wiping = Wiping::default();
+        let d = dir("notice");
+        let pending = |from: &str, to: &str| State_ { pending_install: Some(PendingInstall { from: from.into(), to: to.into(), shown: false }), ..State_::default() };
+        assert_eq!(take_notice(&d, Lang::English, true, &wiping), None, "no marker, nothing");
+
+        save(&d, &pending("0.0.1", VERSION));
+        assert_eq!(take_notice(&d, Lang::English, true, &wiping).map(|n| n.text), Some(format!("Moth updated to {VERSION}.")));
+        assert_eq!(load(&d).pending_install, None, "cleared after it showed");
+
+        save(&d, &pending(VERSION, "99.0.0"));
+        assert_eq!(take_notice(&d, Lang::English, false, &wiping), None, "no installer to retry with: no toast yet");
+        let failed = take_notice(&d, Lang::English, true, &wiping).unwrap();
+        assert_eq!((failed.text.as_str(), failed.retry), ("Moth 99.0.0 didn't install. Press Update to try again.", true));
+        assert_eq!(take_notice(&d, Lang::English, true, &wiping), None, "the toast shows once");
+        assert!(load(&d).pending_install.is_some_and(|p| p.shown), "the Notifications entry stays");
+
+        save(&d, &pending("0.0.1", "99.0.0"));
+        assert_eq!(take_notice(&d, Lang::English, true, &wiping), None);
+        assert_eq!(load(&d).pending_install, None, "a marker this version has nothing to say about is dropped");
+
+        wiping.begin();
+        save(&d, &pending("0.0.1", VERSION));
+        assert_eq!(take_notice(&d, Lang::English, true, &wiping), None, "nothing while the data is being deleted");
+        wiping.end();
+        std::fs::remove_dir_all(d).ok();
+    }
+
+    #[test]
+    fn an_old_state_file_reads_without_the_marker_or_the_error() {
+        let d = dir("old-state");
+        std::fs::write(d.join(STATE_FILE), r#"{"last_checked":1000,"latest":null,"failed":null,"last_seen_version":"0.1.0"}"#).unwrap();
+        let s = load(&d);
+        assert_eq!((s.last_checked, s.pending_install, s.install_error), (Some(1000), None, None));
         std::fs::remove_dir_all(d).ok();
     }
 

@@ -805,7 +805,6 @@
   "The games Moth can see are already in your Library.": "De games die Moth kan zien staan al in je Bibliotheek.",
   "The games you added were {} years old on average.": "De games die je toevoegde waren gemiddeld {} jaar oud.",
   "The games you played were {} years old on average, with {}% of your hours on {} and {} releases.": "De games die je speelde waren gemiddeld {} jaar oud, met {}% van je uren op {} en {} releases.",
-  "The installer is opening. Moth closes so it can finish.": "Het installatieprogramma wordt geopend. Moth sluit zodat het kan afronden.",
   "The oldest was {}, from {}.": "De oudste was {}, uit {}.",
   "The other device is already showing one": "Het andere apparaat toont er al een",
   "The other device saves in a newer format. Update Moth here.": "Het andere apparaat slaat op in een nieuwer formaat. Werk Moth hier bij.",
@@ -3649,5 +3648,9 @@
   "Your library is on its way. Go on with setup while it syncs.": "Je bibliotheek is onderweg. Ga verder met instellen terwijl hij synchroniseert.",
   "Your profile": "Je profiel",
   "Your stores": "Je winkels",
-  "{} reads these, so there is nothing to sign in to here.": "{} leest deze, dus hier hoef je je nergens aan te melden."
+  "{} reads these, so there is nothing to sign in to here.": "{} leest deze, dus hier hoef je je nergens aan te melden.",
+  "Installing the update. Moth closes and starts again when it's done.": "De update wordt geïnstalleerd. Moth sluit en start opnieuw als het klaar is.",
+  "The update didn't install (error {}). Press Update to try again.": "De update is niet geïnstalleerd (fout {}). Druk op Update om het opnieuw te proberen.",
+  "Moth {} didn't install. Press Update to try again.": "Moth {} is niet geïnstalleerd. Druk op Update om het opnieuw te proberen.",
+  "Moth updated to {}.": "Moth is bijgewerkt naar {}."
 }

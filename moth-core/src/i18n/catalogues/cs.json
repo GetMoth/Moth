@@ -803,7 +803,6 @@
   "The games Moth can see are already in your Library.": "Hry, které Moth vidí, už jsou ve tvé Knihovně.",
   "The games you added were {} years old on average.": "Průměrné stáří přidaných her v letech: {}.",
   "The games you played were {} years old on average, with {}% of your hours on {} and {} releases.": "Průměrné stáří hraných her v letech: {1}. Na vydání z let {3} a {4} připadlo {2} % tvých hodin.",
-  "The installer is opening. Moth closes so it can finish.": "Instalátor se otevírá. Moth se zavře, aby ho mohl dokončit.",
   "The oldest was {}, from {}.": "Nejstarší byla hra {} z roku {}.",
   "The other device is already showing one": "Druhé zařízení už nějaký zobrazuje",
   "The repo has newer commits ({} → {})": "Repozitář má novější commity ({} → {})",
@@ -3972,5 +3971,9 @@
   "Your library is on its way. Go on with setup while it syncs.": "Tvoje knihovna je na cestě. Pokračuj v nastavení, zatímco se synchronizuje.",
   "Your profile": "Tvůj profil",
   "Your stores": "Tvoje obchody",
-  "{} reads these, so there is nothing to sign in to here.": "Zařízení {} je čte, takže se tu nemusíš nikam přihlašovat."
+  "{} reads these, so there is nothing to sign in to here.": "Zařízení {} je čte, takže se tu nemusíš nikam přihlašovat.",
+  "Installing the update. Moth closes and starts again when it's done.": "Instaluje se aktualizace. Moth se zavře a po dokončení se znovu spustí.",
+  "The update didn't install (error {}). Press Update to try again.": "Aktualizace se nenainstalovala (chyba {}). Zkus to znovu tlačítkem Aktualizovat.",
+  "Moth {} didn't install. Press Update to try again.": "Moth {} se nenainstaloval. Zkus to znovu tlačítkem Aktualizovat.",
+  "Moth updated to {}.": "Moth je aktualizován na verzi {}."
 }

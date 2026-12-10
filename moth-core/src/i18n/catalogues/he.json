@@ -788,7 +788,6 @@
   "The games Moth can see are already in your Library.": "המשחקים ש-Moth רואה כבר בספרייה שלך.",
   "The games you added were {} years old on average.": "המשחקים שהוספת היו בני {} שנים בממוצע.",
   "The games you played were {} years old on average, with {}% of your hours on {} and {} releases.": "המשחקים ששיחקת היו בני {} שנים בממוצע, עם {}% מהשעות שלך על משחקים שיצאו ב-{} וב-{}.",
-  "The installer is opening. Moth closes so it can finish.": "המתקין נפתח. Moth נסגר כדי שההתקנה תסתיים.",
   "The oldest was {}, from {}.": "הישן ביותר היה {}, מ-{}.",
   "The other device is already showing one": "המכשיר האחר כבר מציג אחד",
   "The repo has newer commits ({} → {})": "במאגר יש קומיטים חדשים יותר ({} ← {})",
@@ -3789,5 +3788,9 @@
   "Your library is on its way. Go on with setup while it syncs.": "הספרייה שלך בדרך. המשך בהגדרה בזמן שהיא מסתנכרנת.",
   "Your profile": "הפרופיל שלך",
   "Your stores": "החנויות שלך",
-  "{} reads these, so there is nothing to sign in to here.": "{} קורא אותם, אז אין לאן להיכנס כאן."
+  "{} reads these, so there is nothing to sign in to here.": "{} קורא אותם, אז אין לאן להיכנס כאן.",
+  "Installing the update. Moth closes and starts again when it's done.": "העדכון מותקן. Moth נסגר ונפתח שוב בסיום.",
+  "The update didn't install (error {}). Press Update to try again.": "העדכון לא הותקן (שגיאה {}). לחץ על עדכון כדי לנסות שוב.",
+  "Moth {} didn't install. Press Update to try again.": "Moth {} לא הותקן. לחץ על עדכון כדי לנסות שוב.",
+  "Moth updated to {}.": "Moth עודכן לגרסה {}."
 }

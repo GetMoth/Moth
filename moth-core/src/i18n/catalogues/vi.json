@@ -1081,7 +1081,6 @@
   "The folder was moved or the drive isn't connected.": "Thư mục đã bị di chuyển hoặc ổ đĩa chưa được kết nối.",
   "The game you've started": "Game bạn đã bắt đầu chơi",
   "The games Moth can see are already in your Library.": "Các game Moth thấy được đều đã có trong Thư viện của bạn.",
-  "The installer is opening. Moth closes so it can finish.": "Trình cài đặt đang mở. Moth sẽ đóng để nó hoàn tất.",
   "The other device is already showing one": "Thiết bị kia đang hiện một mã rồi",
   "The repo has newer commits ({} → {})": "Kho mã có các commit mới hơn ({} → {})",
   "The shortest of the games installed and waiting.": "Game ngắn nhất trong số game đã cài và đang chờ.",
@@ -3525,5 +3524,9 @@
   "Your library is on its way. Go on with setup while it syncs.": "Thư viện của bạn đang trên đường đến. Hãy tiếp tục thiết lập trong lúc đồng bộ.",
   "Your profile": "Hồ sơ của bạn",
   "Your stores": "Cửa hàng của bạn",
-  "{} reads these, so there is nothing to sign in to here.": "{} đọc những thứ này, nên ở đây không cần đăng nhập gì."
+  "{} reads these, so there is nothing to sign in to here.": "{} đọc những thứ này, nên ở đây không cần đăng nhập gì.",
+  "Installing the update. Moth closes and starts again when it's done.": "Đang cài bản cập nhật. Moth sẽ đóng và tự mở lại khi xong.",
+  "The update didn't install (error {}). Press Update to try again.": "Bản cập nhật chưa được cài (lỗi {}). Nhấn Cập nhật để thử lại.",
+  "Moth {} didn't install. Press Update to try again.": "Moth {} chưa được cài. Nhấn Cập nhật để thử lại.",
+  "Moth updated to {}.": "Moth đã được cập nhật lên {}."
 }

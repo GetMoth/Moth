@@ -55,6 +55,7 @@ import type { CheckView } from "../bindings/CheckView";
 import type { TestingView } from "../bindings/TestingView";
 import type { ProblemsView } from "../bindings/ProblemsView";
 import type { InstallOutcome } from "../bindings/InstallOutcome";
+import type { UpdateNotice } from "../bindings/UpdateNotice";
 import type { ReleaseNotes } from "../bindings/ReleaseNotes";
 import type { RepairBanner } from "../bindings/RepairBanner";
 import type { UpdateView } from "../bindings/UpdateView";
@@ -548,6 +549,10 @@ export interface MothApi {
   /** The changelog to show once after an update; null on a first launch or when already seen. */
   getWhatsNew(): Promise<ReleaseNotes | null>;
   dismissWhatsNew(): Promise<void>;
+  /** Once after a Windows update: "Moth updated to …", or the failed install with an Update action. */
+  takeUpdateNotice(): Promise<UpdateNotice | null>;
+  /** Calls `cb` with the sentence when the Windows installer stopped with an error while Moth was open (`update-failed`). */
+  onUpdateFailed(cb: (message: string) => void): Unsubscribe;
   /** Settings → Help: what Moth noticed in the last 30 days, in the error catalog's words. */
   getProblemsView(): Promise<ProblemsView>;
   /** The Send a report dialog: the real report in four sections. `problem` is a problems-list row id, or "crash". */

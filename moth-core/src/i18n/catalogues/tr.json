@@ -841,7 +841,6 @@
   "The games Moth can see are already in your Library.": "Moth'un görebildiği oyunlar zaten Kitaplığında.",
   "The games you added were {} years old on average.": "Eklediğin oyunlar ortalama {} yaşındaydı.",
   "The games you played were {} years old on average, with {}% of your hours on {} and {} releases.": "Oynadığın oyunlar ortalama {} yaşındaydı; saatlerinin %{} kadarı {} ve {} çıkışlı oyunlara gitti.",
-  "The installer is opening. Moth closes so it can finish.": "Yükleyici açılıyor. Bitebilmesi için Moth kapanıyor.",
   "The oldest was {}, from {}.": "En eskisi {} idi, {} yılından.",
   "The other device is already showing one": "Diğer cihaz zaten bir kod gösteriyor",
   "The other device saves in a newer format. Update Moth here.": "Diğer cihaz daha yeni bir biçimde kaydediyor. Moth'u burada güncelle.",
@@ -3586,5 +3585,9 @@
   "Your library is on its way. Go on with setup while it syncs.": "Kitaplığın yolda. Eşitlenirken kuruluma devam et.",
   "Your profile": "Profilin",
   "Your stores": "Mağazaların",
-  "{} reads these, so there is nothing to sign in to here.": "Bunları {} okuyor, yani burada giriş yapılacak bir şey yok."
+  "{} reads these, so there is nothing to sign in to here.": "Bunları {} okuyor, yani burada giriş yapılacak bir şey yok.",
+  "Installing the update. Moth closes and starts again when it's done.": "Güncelleme kuruluyor. Moth kapanır ve bitince yeniden başlar.",
+  "The update didn't install (error {}). Press Update to try again.": "Güncelleme kurulamadı (hata {}). Yeniden denemek için Güncelle'ye bas.",
+  "Moth {} didn't install. Press Update to try again.": "Moth {} kurulamadı. Yeniden denemek için Güncelle'ye bas.",
+  "Moth updated to {}.": "Moth {} sürümüne güncellendi."
 }

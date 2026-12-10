@@ -1206,7 +1206,6 @@
   "The folder was moved or the drive isn't connected.": "Mape ir pārvietota, vai disks nav pievienots.",
   "The game you've started": "Spēle, ko sāki",
   "The games Moth can see are already in your Library.": "Spēles, ko Moth redz, jau ir tavā bibliotēkā.",
-  "The installer is opening. Moth closes so it can finish.": "Atveras instalētājs. Moth aizveras, lai tas varētu pabeigt.",
   "The other device is already showing one": "Otra ierīce jau rāda kodu",
   "The repo has newer commits ({} → {})": "Repozitorijā ir jaunāki komiti ({} → {})",
   "The shortest of the games installed and waiting.": "Īsākā no spēlēm, kas ir instalētas un gaida.",
@@ -3908,5 +3907,9 @@
   "Your library is on its way. Go on with setup while it syncs.": "Tava bibliotēka ir ceļā. Turpini iestatīšanu, kamēr tā sinhronizējas.",
   "Your profile": "Tavs profils",
   "Your stores": "Tavi veikali",
-  "{} reads these, so there is nothing to sign in to here.": "{} tos nolasa, tāpēc šeit nekur nav jāpiesakās."
+  "{} reads these, so there is nothing to sign in to here.": "{} tos nolasa, tāpēc šeit nekur nav jāpiesakās.",
+  "Installing the update. Moth closes and starts again when it's done.": "Notiek atjauninājuma instalēšana. Moth aizveras un, kad tas ir gatavs, palaižas no jauna.",
+  "The update didn't install (error {}). Press Update to try again.": "Atjauninājums netika instalēts (kļūda {}). Nospied Atjaunināt, lai mēģinātu vēlreiz.",
+  "Moth {} didn't install. Press Update to try again.": "Moth {} netika instalēta. Nospied Atjaunināt, lai mēģinātu vēlreiz.",
+  "Moth updated to {}.": "Moth atjaunināta uz {}."
 }

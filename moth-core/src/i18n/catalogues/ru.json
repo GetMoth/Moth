@@ -811,7 +811,6 @@
   "The games Moth can see are already in your Library.": "Игры, которые видит Moth, уже в твоей библиотеке.",
   "The games you added were {} years old on average.": "Добавленным тобой играм в среднем было {} года.",
   "The games you played were {} years old on average, with {}% of your hours on {} and {} releases.": "Играм, в которые ты играл, в среднем было {} года; {}% часов пришлось на релизы {} и {} годов.",
-  "The installer is opening. Moth closes so it can finish.": "Открывается установщик. Moth закрывается, чтобы он мог завершить.",
   "The oldest was {}, from {}.": "Самой старой была {}, {} года.",
   "The other device is already showing one": "Другое устройство уже показывает код",
   "The other device saves in a newer format. Update Moth here.": "Другое устройство сохраняет в более новом формате. Обнови Moth здесь.",
@@ -4089,5 +4088,9 @@
   "Your library is on its way. Go on with setup while it syncs.": "Твоя библиотека уже в пути. Продолжай настройку, пока она синхронизируется.",
   "Your profile": "Твой профиль",
   "Your stores": "Твои магазины",
-  "{} reads these, so there is nothing to sign in to here.": "Устройство {} читает их, так что входить здесь никуда не нужно."
+  "{} reads these, so there is nothing to sign in to here.": "Устройство {} читает их, так что входить здесь никуда не нужно.",
+  "Installing the update. Moth closes and starts again when it's done.": "Устанавливается обновление. Moth закроется и запустится снова, когда всё будет готово.",
+  "The update didn't install (error {}). Press Update to try again.": "Обновление не установилось (ошибка {}). Нажми «Обновить», чтобы попробовать ещё раз.",
+  "Moth {} didn't install. Press Update to try again.": "Moth {} не установился. Нажми «Обновить», чтобы попробовать ещё раз.",
+  "Moth updated to {}.": "Moth обновлён до {}."
 }

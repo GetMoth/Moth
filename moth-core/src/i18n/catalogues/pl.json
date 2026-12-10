@@ -832,7 +832,6 @@
   "The games Moth can see are already in your Library.": "Gry, które Moth widzi, są już w twojej Bibliotece.",
   "The games you added were {} years old on average.": "Średni wiek gier, które dodałeś (w latach): {}.",
   "The games you played were {} years old on average, with {}% of your hours on {} and {} releases.": "Średni wiek gier, w które grałeś (w latach): {}. {}% twoich godzin przypadło na gry wydane w {} i {}.",
-  "The installer is opening. Moth closes so it can finish.": "Instalator się otwiera. Moth się zamyka, aby mógł skończyć.",
   "The oldest was {}, from {}.": "Najstarsza była {}, z {}.",
   "The other device is already showing one": "Drugie urządzenie już jeden pokazuje",
   "The other device saves in a newer format. Update Moth here.": "Drugie urządzenie zapisuje w nowszym formacie. Zaktualizuj tutaj Moth.",
@@ -4087,5 +4086,9 @@
   "Your library is on its way. Go on with setup while it syncs.": "Twoja biblioteka jest w drodze. Kontynuuj konfigurację, gdy trwa synchronizacja.",
   "Your profile": "Twój profil",
   "Your stores": "Twoje sklepy",
-  "{} reads these, so there is nothing to sign in to here.": "Urządzenie {} je odczytuje, więc nie musisz się tu nigdzie logować."
+  "{} reads these, so there is nothing to sign in to here.": "Urządzenie {} je odczytuje, więc nie musisz się tu nigdzie logować.",
+  "Installing the update. Moth closes and starts again when it's done.": "Instalowanie aktualizacji. Moth się zamknie i uruchomi ponownie po zakończeniu.",
+  "The update didn't install (error {}). Press Update to try again.": "Aktualizacja się nie zainstalowała (błąd {}). Naciśnij Aktualizuj, aby spróbować ponownie.",
+  "Moth {} didn't install. Press Update to try again.": "Moth {} się nie zainstalował. Naciśnij Aktualizuj, aby spróbować ponownie.",
+  "Moth updated to {}.": "Zaktualizowano Moth do wersji {}."
 }

@@ -7,6 +7,7 @@ import { ToastProvider } from "../../components/Toast";
 import { testApi } from "../../testApp";
 import { AboutMore } from "./AboutSection";
 import { UpdateRows } from "./UpdateRows";
+import { requestInstall } from "../../shell/updateRetry";
 
 async function aboutOf(api: ReturnType<typeof fixtureApi>) {
   const view = await api.getSettingsView();
@@ -107,6 +108,40 @@ describe("UpdateRows failures and restart", () => {
     await userEvent.click(await screen.findByRole("button", { name: "Update" }));
     await userEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Update" }));
     expect(await screen.findByText("RESTART-NOTE")).toBeTruthy();
+  });
+
+  it("keeps the buttons busy while Moth closes for the installer, and an installer error frees them and shows on the row", async () => {
+    const base = fixtureApi();
+    const view = await base.getUpdateView();
+    const section = await aboutOf(base);
+    let failed = false;
+    let fail: (message: string) => void = () => undefined;
+    const api = testApi({
+      getUpdateView: () => Promise.resolve({ ...view, status: "available" as const, install_label: "Update", notes: null, sub: failed ? "ERROR-LINE" : "READY-LINE" }),
+      installUpdate: () => Promise.resolve({ toast: "Installing the update. Moth closes and starts again when it's done.", quitting: true, restart_pending: false }),
+      onUpdateFailed: (cb: (message: string) => void) => ((fail = cb), () => undefined),
+    });
+    mountRows(api, section);
+    await userEvent.click(await screen.findByRole("button", { name: "Update" }));
+    expect(await screen.findByText("Installing the update. Moth closes and starts again when it's done.")).toBeTruthy();
+    expect((screen.getByRole("button", { name: "Update" }) as HTMLButtonElement).disabled).toBe(true);
+    failed = true;
+    await act(async () => fail("x"));
+    expect(await screen.findByText("ERROR-LINE")).toBeTruthy();
+    expect((screen.getByRole("button", { name: "Update" }) as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  it("installs at once, without What's new, when a failed-install notice asked for it", async () => {
+    const base = fixtureApi();
+    const view = await base.getUpdateView();
+    const section = await aboutOf(base);
+    const installUpdate = vi.fn(() => Promise.resolve({ toast: "STARTED", quitting: true, restart_pending: false }));
+    const api = testApi({ getUpdateView: () => Promise.resolve({ ...view, status: "available" as const, install_label: "Update", notes: { version: "9.9.9", date: "2026-10-23", summary: "S", changes: ["C"] } }), installUpdate });
+    requestInstall();
+    mountRows(api, section);
+    expect(await screen.findByText("STARTED")).toBeTruthy();
+    expect(installUpdate).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 
   it("What's new in this version shows this build's notes even while a newer update with its own notes waits", async () => {

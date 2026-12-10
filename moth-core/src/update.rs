@@ -17,6 +17,11 @@ pub const MANUAL_GAP_SECS: i64 = 60;
 /// A manifest or installer larger than this is refused.
 pub const MAX_MANIFEST_BYTES: usize = 64 * 1024;
 pub const MAX_INSTALLER_BYTES: u64 = 400 * 1024 * 1024;
+/// The Windows installer runs passive (`/P`, its progress window only), in update mode (`/UPDATE`, no uninstall
+/// first) and starts Moth again when it succeeds (`/R`).
+pub const WINDOWS_UPDATE_ARGS: [&str; 3] = ["/P", "/UPDATE", "/R"];
+/// How long Moth stays open after starting the Windows installer, so an installer that stops at once is shown here.
+pub const INSTALLER_GRACE_MS: u64 = 2000;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(any(test, feature = "ts"), derive(ts_rs::TS), ts(export))]
@@ -529,6 +534,8 @@ pub fn still_later(later_at: Option<i64>, now_secs: i64) -> bool {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[cfg_attr(any(test, feature = "ts"), derive(ts_rs::TS), ts(export))]
 pub struct UpdateInbox {
+    /// The last Update didn't install: the primary action goes to Settings and starts the install again.
+    pub retry: bool,
     pub title: String,
     /// The one line the manifest's notes carry.
     pub sub: String,
@@ -588,6 +595,74 @@ pub struct UpdateIn {
     pub from_fallback: bool,
     /// The version the last Update put on disk, if it is newer than the running one.
     pub installed: Option<String>,
+    /// The version whose Windows install failed after Moth closed (`settle` said `Failed`).
+    pub failed_install: Option<String>,
+    /// The installer stopped with an error while Moth was still open.
+    pub install_error: Option<InstallError>,
+}
+
+/// Written before the Windows installer starts, so the next start can tell whether the update went in.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PendingInstall {
+    /// The version that pressed Update.
+    pub from: String,
+    /// The version being installed.
+    pub to: String,
+    /// The start-up toast for a failed install has shown.
+    #[serde(default)]
+    pub shown: bool,
+}
+
+/// An installer that stopped with an error inside the grace period, for the version it was meant to install.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct InstallError {
+    pub version: String,
+    pub code: i32,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Settled {
+    /// No marker, or one this version has nothing to say about: the marker is cleared.
+    Nothing,
+    /// This version is the one the marker waited for, or newer.
+    Updated(String),
+    /// Moth still runs the version that pressed Update: the install of this version didn't happen.
+    Failed(String),
+}
+
+/// What the start of this version makes of the pending-install marker.
+pub fn settle(running: &str, pending: Option<&PendingInstall>) -> Settled {
+    match pending {
+        None => Settled::Nothing,
+        Some(p) if !is_newer(running, &p.to) => Settled::Updated(running.to_string()),
+        Some(p) if running == p.from => Settled::Failed(p.to.clone()),
+        Some(_) => Settled::Nothing,
+    }
+}
+
+/// The one-off toast at start after a Windows update; `retry` carries the Update action.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[cfg_attr(any(test, feature = "ts"), derive(ts_rs::TS), ts(export))]
+pub struct UpdateNotice {
+    pub text: String,
+    pub retry: bool,
+}
+
+pub fn updated_notice(lang: Lang, version: &str) -> UpdateNotice {
+    UpdateNotice { text: tr_with(lang, "Moth updated to {}.", &[version]), retry: false }
+}
+
+pub fn failed_notice(lang: Lang, version: &str) -> UpdateNotice {
+    UpdateNotice { text: failed_install_line(lang, version), retry: true }
+}
+
+fn failed_install_line(lang: Lang, version: &str) -> String {
+    tr_with(lang, "Moth {} didn't install. Press Update to try again.", &[version])
+}
+
+/// The installer stopped with this exit code while Moth was still open.
+pub fn installer_error(lang: Lang, code: i32) -> String {
+    tr_with(lang, "The update didn't install (error {}). Press Update to try again.", &[&code.to_string()])
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -627,9 +702,11 @@ pub fn view(lang: Lang, i: &UpdateIn) -> UpdateView {
     let newer = i.latest.as_ref().filter(|m| is_newer(&i.current, &m.version));
     let has_file = newer.is_some_and(|m| i.kind.is_some_and(|k| pick(m, k).is_some()));
     let pending = i.installed.as_deref().filter(|v| is_newer(&i.current, v));
+    let install_error = i.install_error.as_ref().filter(|e| newer.is_some_and(|m| m.version == e.version));
     let (status, title, sub) = match (newer, &i.failed) {
         _ if pending.is_some() => (UpdatePhase::RestartPending, tr_with(lang, "Moth {} is installed", &[pending.unwrap_or_default()]), tr(lang, "Restart Moth to start using it.")),
         (Some(m), _) if has_file && i.from_fallback => (UpdatePhase::NoticeOnly, tr_with(lang, "Moth {} is available", &[&m.version]), fallback_notice(lang)),
+        (Some(m), _) if has_file && install_error.is_some() => (UpdatePhase::Available, tr_with(lang, "Moth {} is available", &[&m.version]), installer_error(lang, install_error.map_or(0, |e| e.code))),
         (Some(m), _) if has_file && has_notes(&m.notes) => (UpdatePhase::Available, tr_with(lang, "Moth {} is available", &[&m.version]), tr(lang, "Read what changed, then update. Your data stays.")),
         (Some(m), _) if has_file => (UpdatePhase::Available, tr_with(lang, "Moth {} is available", &[&m.version]), tr(lang, "This version has no release notes.")),
         (Some(m), _) if i.kind.is_none() => (UpdatePhase::NoticeOnly, tr_with(lang, "Moth {} is available", &[&m.version]), tr(lang, "Managed by a package manager. Update it there.")),
@@ -651,7 +728,10 @@ pub fn view(lang: Lang, i: &UpdateIn) -> UpdateView {
         auto_check: i.auto_check,
         auto_check_label: tr(lang, "Look for updates automatically"),
         checked_line: i.checked.as_deref().map_or_else(|| tr(lang, "Moth hasn't looked for updates yet."), |c| tr_with(lang, "Looked for updates {}.", &[c])),
-        inbox: newer.filter(|_| status == UpdatePhase::Available && !i.later).map(|m| UpdateInbox { title: tr_with(lang, "Moth {} is ready", &[&m.version]), sub: m.notes.summary.clone(), download: tr(lang, "Download"), later: tr(lang, "Later") }),
+        inbox: newer.filter(|_| status == UpdatePhase::Available).and_then(|m| match &i.failed_install {
+            Some(v) => Some(UpdateInbox { retry: true, title: failed_install_line(lang, v), sub: m.notes.summary.clone(), download: tr(lang, "Update"), later: tr(lang, "Later") }),
+            None => (!i.later).then(|| UpdateInbox { retry: false, title: tr_with(lang, "Moth {} is ready", &[&m.version]), sub: m.notes.summary.clone(), download: tr(lang, "Download"), later: tr(lang, "Later") }),
+        }),
         sync_strip: crate::sync_compat::strip(lang, i.this_sync.unwrap_or(SyncLevel::THIS_BUILD), sync_floor(i.latest.as_ref()), &i.peers, status == UpdatePhase::Available),
         auto_check_sub: auto_check_sub(lang, i.from_fallback),
     }
@@ -669,7 +749,7 @@ fn auto_check_sub(lang: Lang, from_fallback: bool) -> String {
 /// The toast after Update ran.
 pub fn installed_toast(lang: Lang, kind: InstallKind) -> String {
     tr(lang, match kind {
-        InstallKind::WindowsExe => "The installer is opening. Moth closes so it can finish.",
+        InstallKind::WindowsExe => "Installing the update. Moth closes and starts again when it's done.",
         InstallKind::AppImage => "Updated. Restart Moth to use the new version.",
         InstallKind::Deb | InstallKind::Rpm => "The installer is opening. Finish it, then start Moth.",
         InstallKind::Apk => "Allow Android to install the update.",
@@ -1074,6 +1154,51 @@ mod tests {
         }
         let notice = view(Lang::English, &UpdateIn { from_fallback: true, latest: Some(bare.clone()), ..base.clone() });
         assert_eq!((notice.status, notice.sub.as_str(), notice.notes.as_ref()), (UpdatePhase::NoticeOnly, fallback_notice(Lang::English).as_str(), None));
+    }
+
+    #[test]
+    fn the_marker_says_updated_failed_or_nothing_at_the_next_start() {
+        let p = |from: &str, to: &str| PendingInstall { from: from.into(), to: to.into(), shown: false };
+        assert_eq!(settle("0.1.1", None), Settled::Nothing);
+        assert_eq!(settle("0.1.2", Some(&p("0.1.1", "0.1.2"))), Settled::Updated("0.1.2".into()));
+        assert_eq!(settle("0.1.3", Some(&p("0.1.1", "0.1.2"))), Settled::Updated("0.1.3".into()), "a newer version clears it too");
+        assert_eq!(settle("0.1.1", Some(&p("0.1.1", "0.1.2"))), Settled::Failed("0.1.2".into()), "still the version that pressed Update");
+        assert_eq!(settle("0.1.0", Some(&p("0.1.1", "0.1.2"))), Settled::Nothing, "another, older copy says nothing");
+        let shown = PendingInstall { shown: true, ..p("0.1.1", "0.1.2") };
+        let back: PendingInstall = serde_json::from_str(&serde_json::to_string(&shown).unwrap()).unwrap();
+        assert_eq!(back, shown);
+        let old: PendingInstall = serde_json::from_str(r#"{"from":"0.1.1","to":"0.1.2"}"#).unwrap();
+        assert!(!old.shown, "a marker without the flag has not shown");
+    }
+
+    #[test]
+    fn the_windows_installer_runs_passive_in_update_mode_and_starts_moth_again() {
+        assert_eq!(WINDOWS_UPDATE_ARGS, ["/P", "/UPDATE", "/R"]);
+        assert_eq!(installed_toast(Lang::English, InstallKind::WindowsExe), "Installing the update. Moth closes and starts again when it's done.");
+        assert_eq!(installer_error(Lang::English, 2), "The update didn't install (error 2). Press Update to try again.");
+        assert_eq!(updated_notice(Lang::English, "0.1.2"), UpdateNotice { text: "Moth updated to 0.1.2.".into(), retry: false });
+        assert_eq!(failed_notice(Lang::English, "0.1.2"), UpdateNotice { text: "Moth 0.1.2 didn't install. Press Update to try again.".into(), retry: true });
+        assert_ne!(installer_error(Lang::German, 2), installer_error(Lang::English, 2), "translated");
+    }
+
+    #[test]
+    fn a_failed_install_turns_the_inbox_item_into_a_retry_that_later_does_not_hide() {
+        let base = UpdateIn { current: "0.1.1".into(), kind: Some(InstallKind::WindowsExe), checked: Some("today".into()), latest: Some(manifest("0.1.2", &[InstallKind::WindowsExe])), ..Default::default() };
+        let ready = view(Lang::English, &base).inbox.unwrap();
+        assert!(!ready.retry && ready.title == "Moth 0.1.2 is ready" && ready.download == "Download");
+        let failed = UpdateIn { failed_install: Some("0.1.2".into()), later: true, ..base.clone() };
+        let item = view(Lang::English, &failed).inbox.unwrap();
+        assert_eq!((item.retry, item.title.as_str(), item.download.as_str(), item.later.as_str()), (true, "Moth 0.1.2 didn't install. Press Update to try again.", "Update", "Later"));
+        assert!(view(Lang::English, &UpdateIn { kind: None, ..failed }).inbox.is_none(), "nothing to retry without an installer");
+    }
+
+    #[test]
+    fn an_installer_error_replaces_the_row_line_for_that_version_only() {
+        let base = UpdateIn { current: "0.1.1".into(), kind: Some(InstallKind::WindowsExe), checked: Some("today".into()), latest: Some(manifest("0.1.2", &[InstallKind::WindowsExe])), ..Default::default() };
+        let v = view(Lang::English, &UpdateIn { install_error: Some(InstallError { version: "0.1.2".into(), code: 2 }), ..base.clone() });
+        assert_eq!((v.status, v.sub.as_str(), v.install_label.as_deref()), (UpdatePhase::Available, "The update didn't install (error 2). Press Update to try again.", Some("Update")));
+        let older = view(Lang::English, &UpdateIn { install_error: Some(InstallError { version: "0.1.1".into(), code: 2 }), ..base });
+        assert!(older.sub.starts_with("Read what changed"), "an error for another version is not shown");
     }
 
     #[test]

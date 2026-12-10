@@ -1113,7 +1113,6 @@
   "The folder was moved or the drive isn't connected.": "文件夹被移动了，或者驱动器没有连接。",
   "The game you've started": "你已开始玩的游戏",
   "The games Moth can see are already in your Library.": "Moth 能看到的游戏都已在你的游戏库中。",
-  "The installer is opening. Moth closes so it can finish.": "安装程序正在打开。Moth 会关闭，以便安装完成。",
   "The other device is already showing one": "另一台设备已经在显示一个了",
   "The repo has newer commits ({} → {})": "仓库有更新的提交（{} → {}）",
   "The shortest of the games installed and waiting.": "已安装并等待中的游戏里最短的一款。",
@@ -3528,5 +3527,9 @@
   "Your library is on its way. Go on with setup while it syncs.": "你的游戏库正在路上。同步时可以继续设置。",
   "Your profile": "你的个人资料",
   "Your stores": "你的商店",
-  "{} reads these, so there is nothing to sign in to here.": "{} 会读取这些，所以这里不用登录任何东西。"
+  "{} reads these, so there is nothing to sign in to here.": "{} 会读取这些，所以这里不用登录任何东西。",
+  "Installing the update. Moth closes and starts again when it's done.": "正在安装更新。Moth 会先关闭，完成后自动重新启动。",
+  "The update didn't install (error {}). Press Update to try again.": "更新未能安装（错误 {}）。按“更新”重试。",
+  "Moth {} didn't install. Press Update to try again.": "Moth {} 未能安装。按“更新”重试。",
+  "Moth updated to {}.": "Moth 已更新到 {}。"
 }

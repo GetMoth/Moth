@@ -1084,7 +1084,6 @@
   "The folder was moved or the drive isn't connected.": "Folder dipindahkan atau drive tidak terhubung.",
   "The game you've started": "Game yang sudah kamu mulai",
   "The games Moth can see are already in your Library.": "Game yang bisa dilihat Moth sudah ada di Pustakamu.",
-  "The installer is opening. Moth closes so it can finish.": "Penginstal sedang terbuka. Moth ditutup agar penginstalan bisa selesai.",
   "The other device is already showing one": "Perangkat lain sudah menampilkan satu",
   "The repo has newer commits ({} → {})": "Repo punya commit lebih baru ({} → {})",
   "The shortest of the games installed and waiting.": "Yang tersingkat dari game yang terpasang dan menunggu.",
@@ -3525,5 +3524,9 @@
   "Your library is on its way. Go on with setup while it syncs.": "Pustakamu sedang dalam perjalanan. Lanjutkan penyiapan selagi disinkronkan.",
   "Your profile": "Profilmu",
   "Your stores": "Tokomu",
-  "{} reads these, so there is nothing to sign in to here.": "{} membacanya, jadi tidak ada yang perlu dimasuki di sini."
+  "{} reads these, so there is nothing to sign in to here.": "{} membacanya, jadi tidak ada yang perlu dimasuki di sini.",
+  "Installing the update. Moth closes and starts again when it's done.": "Memasang pembaruan. Moth ditutup lalu dibuka lagi setelah selesai.",
+  "The update didn't install (error {}). Press Update to try again.": "Pembaruan tidak terpasang (galat {}). Tekan Perbarui untuk mencoba lagi.",
+  "Moth {} didn't install. Press Update to try again.": "Moth {} tidak terpasang. Tekan Perbarui untuk mencoba lagi.",
+  "Moth updated to {}.": "Moth diperbarui ke {}."
 }

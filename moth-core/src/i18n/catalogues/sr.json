@@ -1082,7 +1082,6 @@
   "The folder was moved or the drive isn't connected.": "Folder je premešten ili disk nije povezan.",
   "The game you've started": "Igra koju si započeo",
   "The games Moth can see are already in your Library.": "Igre koje Moth vidi već su u tvojoj biblioteci.",
-  "The installer is opening. Moth closes so it can finish.": "Instaler se otvara. Moth se zatvara da bi se instalacija završila.",
   "The other device is already showing one": "Drugi uređaj već prikazuje jedan",
   "The repo has newer commits ({} → {})": "Repozitorijum ima novije komite ({} → {})",
   "The shortest of the games installed and waiting.": "Najkraća od instaliranih igara koje čekaju.",
@@ -4089,5 +4088,9 @@
   "Your library is on its way. Go on with setup while it syncs.": "Tvoja biblioteka stiže. Nastavi podešavanje dok se sinhronizuje.",
   "Your profile": "Tvoj profil",
   "Your stores": "Tvoje prodavnice",
-  "{} reads these, so there is nothing to sign in to here.": "Uređaj {} ovo čita, pa ovde nema prijavljivanja."
+  "{} reads these, so there is nothing to sign in to here.": "Uređaj {} ovo čita, pa ovde nema prijavljivanja.",
+  "Installing the update. Moth closes and starts again when it's done.": "Ažuriranje se instalira. Moth se zatvara i ponovo pokreće kada se završi.",
+  "The update didn't install (error {}). Press Update to try again.": "Ažuriranje nije instalirano (greška {}). Pritisni Ažuriraj da pokušaš ponovo.",
+  "Moth {} didn't install. Press Update to try again.": "Moth {} nije instaliran. Pritisni Ažuriraj da pokušaš ponovo.",
+  "Moth updated to {}.": "Moth je ažuriran na {}."
 }

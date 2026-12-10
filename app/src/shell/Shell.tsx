@@ -192,7 +192,7 @@ export function Shell({ children, showSplash = true, layoutWidth }: ShellProps) 
             {display.tv && !online && shell.screen !== "tonight" && <OfflineBanner />}
             {!phone && <RepairBanner />}
             <InboxBanners />
-            <UpdateBanner />
+            <UpdateBanner ready={!splash && !setupOpen} />
           </PartBoundary>
           {children ?? (
             <ScreenBoundary api={api} screen={shell.screen} onReport={onReport}>

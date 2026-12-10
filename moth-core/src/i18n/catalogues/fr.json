@@ -1087,7 +1087,6 @@
   "The folder was moved or the drive isn't connected.": "Le dossier a été déplacé ou le disque n'est pas connecté.",
   "The game you've started": "Le jeu que tu as commencé",
   "The games Moth can see are already in your Library.": "Les jeux que Moth voit sont déjà dans ta bibliothèque.",
-  "The installer is opening. Moth closes so it can finish.": "L'installateur s'ouvre. Moth se ferme pour qu'il puisse terminer.",
   "The other device is already showing one": "L'autre appareil en affiche déjà un",
   "The repo has newer commits ({} → {})": "Le dépôt a des commits plus récents ({} → {})",
   "The shortest of the games installed and waiting.": "Le plus court des jeux installés et en attente.",
@@ -3739,5 +3738,9 @@
   "Your library is on its way. Go on with setup while it syncs.": "Ta bibliothèque arrive. Continue la configuration pendant la synchronisation.",
   "Your profile": "Ton profil",
   "Your stores": "Tes boutiques",
-  "{} reads these, so there is nothing to sign in to here.": "{} les lit, il n'y a donc rien à quoi se connecter ici."
+  "{} reads these, so there is nothing to sign in to here.": "{} les lit, il n'y a donc rien à quoi se connecter ici.",
+  "Installing the update. Moth closes and starts again when it's done.": "Installation de la mise à jour. Moth se ferme et redémarre une fois terminé.",
+  "The update didn't install (error {}). Press Update to try again.": "La mise à jour ne s'est pas installée (erreur {}). Appuie sur Mettre à jour pour réessayer.",
+  "Moth {} didn't install. Press Update to try again.": "Moth {} ne s'est pas installé. Appuie sur Mettre à jour pour réessayer.",
+  "Moth updated to {}.": "Moth a été mis à jour vers {}."
 }

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useApi } from "../../api";
 import type { AboutSection } from "../../bindings/AboutSection";
 import type { ReleaseNotes } from "../../bindings/ReleaseNotes";
@@ -11,8 +11,13 @@ import { messageOf } from "../../shell/useUndoable";
 import { WhatsNewDialog } from "../../shell/WhatsNewDialog";
 import { DeviceChip } from "./DeviceChip";
 import { t } from "../../i18n/t";
+import { onInstallRequest, takeInstallRequest } from "../../shell/updateRetry";
 
-/** Settings > About: the version and its own notes, Look for updates, the automatic switch (this device only), and Update with the newer notes first. */
+/**
+ * Settings > About: the version and its own notes, Look for updates, the automatic switch (this device only), and Update
+ * with the newer notes first. While Moth closes for the Windows installer the buttons stay busy; an installer that stops
+ * with an error frees them and the row shows the error. An Update from a failed-install notice installs at once.
+ */
 export function UpdateRows({ about }: { about: AboutSection }) {
   const api = useApi();
   const toast = useToast();
@@ -39,15 +44,7 @@ export function UpdateRows({ about }: { about: AboutSection }) {
     };
   }, [api, attempt]);
 
-  if (!view) return loadError ? <LoadFailed message={loadError} onRetry={() => setAttempt((n) => n + 1)} /> : null;
-  const check = () => {
-    setBusy(true);
-    api
-      .checkForUpdate()
-      .then(setView, (e: unknown) => toast(messageOf(e)))
-      .finally(() => setBusy(false));
-  };
-  const install = () => {
+  const install = useCallback(() => {
     setConfirming(false);
     setBusy(true);
     api
@@ -55,10 +52,43 @@ export function UpdateRows({ about }: { about: AboutSection }) {
       .then(
         (o) => {
           toast(o.toast);
-          if (o.restart_pending) return api.getUpdateView().then(setView);
+          return o.quitting;
         },
-        (e: unknown) => toast(messageOf(e)),
+        (e: unknown) => {
+          toast(messageOf(e));
+          return false;
+        },
       )
+      .then((closing) => {
+        if (closing) return;
+        setBusy(false);
+        setAttempt((n) => n + 1);
+      });
+  }, [api, toast]);
+
+  useEffect(
+    () =>
+      api.onUpdateFailed(() => {
+        setBusy(false);
+        setAttempt((n) => n + 1);
+      }),
+    [api],
+  );
+
+  const canInstall = !!view?.install_label && !busy;
+  useEffect(() => {
+    if (!canInstall) return;
+    const run = () => takeInstallRequest() && install();
+    run();
+    return onInstallRequest(run);
+  }, [canInstall, install]);
+
+  if (!view) return loadError ? <LoadFailed message={loadError} onRetry={() => setAttempt((n) => n + 1)} /> : null;
+  const check = () => {
+    setBusy(true);
+    api
+      .checkForUpdate()
+      .then(setView, (e: unknown) => toast(messageOf(e)))
       .finally(() => setBusy(false));
   };
   const setAuto = (on: boolean) => {

@@ -70,7 +70,7 @@
   "key": "1 game could not be read.",
   "plural_of": "{} games could not be read.|other",
   "placeholders": 1,
-  "where": "src-tauri/src/covers.rs:608"
+  "where": "src-tauri/src/covers.rs:632"
  },
  {
   "key": "1 game id holding a control character could not be kept and was skipped.",
@@ -698,7 +698,7 @@
  {
   "key": "Allow Android to install the update.",
   "placeholders": 0,
-  "where": "moth-core/src/update.rs:671"
+  "where": "moth-core/src/update.rs:751"
  },
  {
   "key": "Allow Moth to write there, or choose another folder.",
@@ -758,7 +758,7 @@
  {
   "key": "Amazon Games",
   "placeholders": 0,
-  "where": "moth-core/src/settings_view/stores.rs:453"
+  "where": "moth-core/src/settings_view/stores.rs:454"
  },
  {
   "key": "An 80s tape player: silver panels, waveforms, and reels that turn while you play",
@@ -828,7 +828,7 @@
  {
   "key": "Another device saves its changes in a newer format than this Moth reads. Update Moth here; until then nothing more is taken from that device, and nothing is lost.",
   "placeholders": 0,
-  "where": "src-tauri/src/device_sync.rs:616"
+  "where": "src-tauri/src/device_sync.rs:635"
  },
  {
   "key": "Another device's changes are dated ahead of this clock. Moth holds them until this clock catches up.",
@@ -858,7 +858,7 @@
  {
   "key": "Apple Arcade",
   "placeholders": 0,
-  "where": "moth-core/src/settings_view/stores.rs:453"
+  "where": "moth-core/src/settings_view/stores.rs:454"
  },
  {
   "key": "Arctic",
@@ -894,7 +894,7 @@
  {
   "key": "At its lowest price",
   "placeholders": 0,
-  "where": "moth-core/src/deals_view.rs:153"
+  "where": "moth-core/src/deals_view.rs:159"
  },
  {
   "key": "At most one a day. Choose which in Settings.",
@@ -990,7 +990,7 @@
  {
   "key": "Battle.net",
   "placeholders": 0,
-  "where": "moth-core/src/settings_view/stores.rs:453"
+  "where": "moth-core/src/settings_view/stores.rs:454"
  },
  {
   "key": "Beaten comes over as Finished, Dropped as Dropped and To play as Wishlist. RAWG keeps no play time of yours, so no hours come over.",
@@ -1146,7 +1146,7 @@
  {
   "key": "Cancel refresh",
   "placeholders": 0,
-  "where": "moth-core/src/settings_view/stores.rs:428"
+  "where": "moth-core/src/settings_view/stores.rs:429"
  },
  {
   "key": "Caramel",
@@ -1411,12 +1411,12 @@
  {
   "key": "Connect a store here, or pair a device to copy its games.",
   "placeholders": 0,
-  "where": "moth-core/src/settings_view/stores.rs:431"
+  "where": "moth-core/src/settings_view/stores.rs:432"
  },
  {
   "key": "Connect a store to refresh.",
   "placeholders": 0,
-  "where": "moth-core/src/settings_view/stores.rs:426"
+  "where": "moth-core/src/settings_view/stores.rs:427"
  },
  {
   "key": "Connect any, or none. You can add more later in Settings.",
@@ -1426,7 +1426,7 @@
  {
   "key": "Connect it on {}",
   "placeholders": 1,
-  "where": "moth-core/src/first_run/phone.rs:302"
+  "where": "moth-core/src/first_run/phone.rs:303"
  },
  {
   "key": "Connect stores on your computer, or add the game you're playing.",
@@ -1456,12 +1456,12 @@
  {
   "key": "Connected on {}",
   "placeholders": 1,
-  "where": "moth-core/src/first_run/phone.rs:315"
+  "where": "moth-core/src/first_run/phone.rs:316"
  },
  {
   "key": "Connected stores supply your library and play history.",
   "placeholders": 0,
-  "where": "moth-core/src/settings_view/stores.rs:457"
+  "where": "moth-core/src/settings_view/stores.rs:458"
  },
  {
   "key": "Connected; your history is kept.",
@@ -1563,7 +1563,7 @@
  {
   "key": "Couldn't download the update. Make sure you're online.",
   "placeholders": 0,
-  "where": "src-tauri/src/updates.rs:265"
+  "where": "src-tauri/src/updates.rs:275"
  },
  {
   "key": "Couldn't download {}. Moth will try again later.",
@@ -1573,7 +1573,7 @@
  {
   "key": "Couldn't find where Moth is installed.",
   "placeholders": 0,
-  "where": "src-tauri/src/updates.rs:341"
+  "where": "src-tauri/src/updates.rs:351"
  },
  {
   "key": "Couldn't load achievements for {} game; Moth tries again at the next refresh",
@@ -1589,7 +1589,7 @@
  {
   "key": "Couldn't look for updates",
   "placeholders": 0,
-  "where": "moth-core/src/update.rs:637"
+  "where": "moth-core/src/update.rs:714"
  },
  {
   "key": "Couldn't merge",
@@ -1604,7 +1604,7 @@
  {
   "key": "Couldn't open the installer: {}",
   "placeholders": 1,
-  "where": "src-tauri/src/updates.rs:361"
+  "where": "src-tauri/src/updates.rs:396"
  },
  {
   "key": "Couldn't open the library to refresh prices.",
@@ -1629,7 +1629,7 @@
  {
   "key": "Couldn't reach {}; Moth tries again later.",
   "placeholders": 1,
-  "where": "src-tauri/src/unofficial_connectors.rs:160"
+  "where": "src-tauri/src/unofficial_connectors.rs:165"
  },
  {
   "key": "Couldn't read that file.",
@@ -1649,7 +1649,7 @@
  {
   "key": "Couldn't replace the current Moth: {}",
   "placeholders": 1,
-  "where": "src-tauri/src/updates.rs:325"
+  "where": "src-tauri/src/updates.rs:335"
  },
  {
   "key": "Couldn't save the cover.",
@@ -1669,7 +1669,7 @@
  {
   "key": "Couldn't save the update: {}",
   "placeholders": 1,
-  "where": "src-tauri/src/updates.rs:298"
+  "where": "src-tauri/src/updates.rs:308"
  },
  {
   "key": "Couldn't save {} play time on this computer; Moth tries again later.",
@@ -1689,7 +1689,7 @@
  {
   "key": "Couldn't start looking for updates.",
   "placeholders": 0,
-  "where": "moth-core/src/update.rs:267"
+  "where": "moth-core/src/update.rs:272"
  },
  {
   "key": "Couldn't start the price refresh on this device.",
@@ -1982,7 +1982,7 @@
  {
   "key": "Download",
   "placeholders": 0,
-  "where": "moth-core/src/update.rs:654"
+  "where": "moth-core/src/update.rs:733"
  },
  {
   "key": "Download a backup first",
@@ -1992,7 +1992,7 @@
  {
   "key": "Download this update from getmoth.app or GitHub.",
   "placeholders": 0,
-  "where": "moth-core/src/update.rs:623"
+  "where": "moth-core/src/update.rs:698"
  },
  {
   "key": "Dropped at {}",
@@ -2007,17 +2007,17 @@
  {
   "key": "EA app",
   "placeholders": 0,
-  "where": "moth-core/src/settings_view/stores.rs:453"
+  "where": "moth-core/src/settings_view/stores.rs:454"
  },
  {
   "key": "EA didn't accept that token. Open EA's token page again and copy a fresh one.",
   "placeholders": 0,
-  "where": "src-tauri/src/ea.rs:232"
+  "where": "src-tauri/src/ea.rs:215"
  },
  {
   "key": "EA refused the token.",
   "placeholders": 0,
-  "where": "src-tauri/src/unofficial_connectors.rs:195"
+  "where": "src-tauri/src/unofficial_connectors.rs:200"
  },
  {
   "key": "EA says this browser is signed out. Sign in on ea.com in the same browser, then open the token page again.",
@@ -2032,7 +2032,7 @@
  {
   "key": "EA's token has run out.",
   "placeholders": 0,
-  "where": "src-tauri/src/unofficial_connectors.rs:196"
+  "where": "src-tauri/src/unofficial_connectors.rs:201"
  },
  {
   "key": "EA's token lasts about four hours, and EA gives apps like Moth no lasting sign-in. Moth refreshes while it lasts; after that, open the token page again and paste the new one.",
@@ -2224,7 +2224,7 @@
  {
   "key": "Everything is up to date",
   "placeholders": 0,
-  "where": "moth-core/src/settings_view/stores.rs:431"
+  "where": "moth-core/src/settings_view/stores.rs:432"
  },
  {
   "key": "Expected {}",
@@ -2239,12 +2239,12 @@
  {
   "key": "Experimental connectors off. Nothing unofficial refreshes.",
   "placeholders": 0,
-  "where": "src-tauri/src/unofficial_connectors.rs:1013"
+  "where": "src-tauri/src/unofficial_connectors.rs:1145"
  },
  {
   "key": "Experimental connectors on. They're unofficial: read each one's note before connecting.",
   "placeholders": 0,
-  "where": "src-tauri/src/unofficial_connectors.rs:1013"
+  "where": "src-tauri/src/unofficial_connectors.rs:1145"
  },
  {
   "key": "Experimental: unofficial, it may stop working when the service changes.",
@@ -2736,7 +2736,7 @@
  {
   "key": "Google Play",
   "placeholders": 0,
-  "where": "moth-core/src/settings_view/stores.rs:453"
+  "where": "moth-core/src/settings_view/stores.rs:454"
  },
  {
   "key": "Graphite",
@@ -2752,11 +2752,6 @@
   "key": "Handle",
   "placeholders": 0,
   "where": "moth-core/src/settings_view/profile.rs:106"
- },
- {
-  "key": "Handles use {} to {} letters, numbers, dots and underscores. No spaces.",
-  "placeholders": 2,
-  "where": "moth-core/src/profile.rs:43"
  },
  {
   "key": "Have Moth on a PC, Steam Deck or another phone? Pair this phone with it and your library, play and lists come over. No server.",
@@ -2959,7 +2954,7 @@
  {
   "key": "Humble",
   "placeholders": 0,
-  "where": "moth-core/src/settings_view/stores.rs:453"
+  "where": "moth-core/src/settings_view/stores.rs:454"
  },
  {
   "key": "I don't have Moth on another device",
@@ -3050,11 +3045,6 @@
   "key": "Importing · {} so far",
   "placeholders": 1,
   "where": "moth-core/src/first_run/sources.rs:277"
- },
- {
-  "key": "Importing…",
-  "placeholders": 0,
-  "where": "moth-core/src/first_run/sources.rs:278"
  },
  {
   "key": "In 1 week",
@@ -3175,7 +3165,12 @@
  {
   "key": "Installing an APK only works on Android.",
   "placeholders": 0,
-  "where": "src-tauri/src/updates.rs:386"
+  "where": "src-tauri/src/updates.rs:438"
+ },
+ {
+  "key": "Installing the update. Moth closes and starts again when it's done.",
+  "placeholders": 0,
+  "where": "moth-core/src/update.rs:751"
  },
  {
   "key": "Is this the same PlayStation account as before?",
@@ -3255,7 +3250,7 @@
  {
   "key": "It started, but Moth couldn't record it.",
   "placeholders": 0,
-  "where": "src-tauri/src/commands/play.rs:363"
+  "where": "src-tauri/src/commands/play.rs:368"
  },
  {
   "key": "It syncs the next time it's on",
@@ -3280,12 +3275,12 @@
  {
   "key": "It's opening, but Moth couldn't start recording it.",
   "placeholders": 0,
-  "where": "src-tauri/src/commands/play.rs:352"
+  "where": "src-tauri/src/commands/play.rs:357"
  },
  {
   "key": "It's opening, but Moth couldn't start the timer.",
   "placeholders": 0,
-  "where": "src-tauri/src/commands/play.rs:351"
+  "where": "src-tauri/src/commands/play.rs:356"
  },
  {
   "key": "Its first sale since it came out",
@@ -3681,57 +3676,57 @@
  {
   "key": "Log by hand · Amazon Games has no public library API",
   "placeholders": 0,
-  "where": "moth-core/src/settings_view/stores.rs:453"
+  "where": "moth-core/src/settings_view/stores.rs:454"
  },
  {
   "key": "Log by hand · Apple shares no play history",
   "placeholders": 0,
-  "where": "moth-core/src/settings_view/stores.rs:453"
+  "where": "moth-core/src/settings_view/stores.rs:454"
  },
  {
   "key": "Log by hand · Blizzard has no public library API",
   "placeholders": 0,
-  "where": "moth-core/src/settings_view/stores.rs:453"
+  "where": "moth-core/src/settings_view/stores.rs:454"
  },
  {
   "key": "Log by hand · EA has no public library API",
   "placeholders": 0,
-  "where": "moth-core/src/settings_view/stores.rs:453"
+  "where": "moth-core/src/settings_view/stores.rs:454"
  },
  {
   "key": "Log by hand · Google Play has no public library API",
   "placeholders": 0,
-  "where": "moth-core/src/settings_view/stores.rs:453"
+  "where": "moth-core/src/settings_view/stores.rs:454"
  },
  {
   "key": "Log by hand · Humble has no public library API",
   "placeholders": 0,
-  "where": "moth-core/src/settings_view/stores.rs:453"
+  "where": "moth-core/src/settings_view/stores.rs:454"
  },
  {
   "key": "Log by hand · Meta has no library or play-time API",
   "placeholders": 0,
-  "where": "moth-core/src/settings_view/stores.rs:453"
+  "where": "moth-core/src/settings_view/stores.rs:454"
  },
  {
   "key": "Log by hand · Nintendo has no play-history API",
   "placeholders": 0,
-  "where": "moth-core/src/settings_view/stores.rs:453"
+  "where": "moth-core/src/settings_view/stores.rs:454"
  },
  {
   "key": "Log by hand · Riot has no public library API",
   "placeholders": 0,
-  "where": "moth-core/src/settings_view/stores.rs:453"
+  "where": "moth-core/src/settings_view/stores.rs:454"
  },
  {
   "key": "Log by hand · Sony has no public library API",
   "placeholders": 0,
-  "where": "moth-core/src/settings_view/stores.rs:453"
+  "where": "moth-core/src/settings_view/stores.rs:454"
  },
  {
   "key": "Log by hand · Ubisoft has no public library API",
   "placeholders": 0,
-  "where": "moth-core/src/settings_view/stores.rs:453"
+  "where": "moth-core/src/settings_view/stores.rs:454"
  },
  {
   "key": "Log it",
@@ -3767,12 +3762,12 @@
  {
   "key": "Look for updates",
   "placeholders": 0,
-  "where": "moth-core/src/update.rs:647"
+  "where": "moth-core/src/update.rs:724"
  },
  {
   "key": "Look for updates automatically",
   "placeholders": 0,
-  "where": "moth-core/src/update.rs:652"
+  "where": "moth-core/src/update.rs:729"
  },
  {
   "key": "Look up missing cover art online",
@@ -3782,22 +3777,22 @@
  {
   "key": "Looked for updates {}.",
   "placeholders": 1,
-  "where": "moth-core/src/update.rs:638"
+  "where": "moth-core/src/update.rs:715"
  },
  {
   "key": "Looking for updates did not finish: {}",
   "placeholders": 1,
-  "where": "src-tauri/src/updates.rs:258"
+  "where": "src-tauri/src/updates.rs:268"
  },
  {
   "key": "Looks on getmoth.app once a day for a new version, or the GitHub release page if it can't be reached. Sends nothing about you. Installs only when you press Update.",
   "placeholders": 0,
-  "where": "moth-core/src/update.rs:663"
+  "where": "moth-core/src/update.rs:743"
  },
  {
   "key": "Looks on getmoth.app once a day for a new version. Sends nothing about you. Installs only when you press Update.",
   "placeholders": 0,
-  "where": "moth-core/src/update.rs:665"
+  "where": "moth-core/src/update.rs:745"
  },
  {
   "key": "Looks through this PC and your game folders",
@@ -3823,11 +3818,6 @@
   "key": "Lowest ever {}, on {}",
   "placeholders": 2,
   "where": "moth-core/src/prices_view.rs:355"
- },
- {
-  "key": "Lowest {}",
-  "placeholders": 1,
-  "where": "moth-core/src/deals_view.rs:132"
  },
  {
   "key": "Ludusavi copies a game's saves to its backup folder. Restoring stays in Ludusavi.",
@@ -3947,7 +3937,7 @@
  {
   "key": "Managed by a package manager. Update it there.",
   "placeholders": 0,
-  "where": "moth-core/src/update.rs:635"
+  "where": "moth-core/src/update.rs:712"
  },
  {
   "key": "Manual length",
@@ -4064,7 +4054,7 @@
  {
   "key": "Meta Quest",
   "placeholders": 0,
-  "where": "moth-core/src/settings_view/stores.rs:453"
+  "where": "moth-core/src/settings_view/stores.rs:454"
  },
  {
   "key": "Microsoft gave no lasting sign-in. Try again.",
@@ -4074,12 +4064,12 @@
  {
   "key": "Microsoft refused the sign-in.",
   "placeholders": 0,
-  "where": "src-tauri/src/unofficial_connectors.rs:194"
+  "where": "src-tauri/src/unofficial_connectors.rs:199"
  },
  {
   "key": "Microsoft wants you to sign in again.",
   "placeholders": 0,
-  "where": "src-tauri/src/unofficial_connectors.rs:193"
+  "where": "src-tauri/src/unofficial_connectors.rs:198"
  },
  {
   "key": "Mid {}",
@@ -4239,7 +4229,7 @@
  {
   "key": "Moth could not open the app.",
   "placeholders": 0,
-  "where": "src-tauri/src/commands/play.rs:179"
+  "where": "src-tauri/src/commands/play.rs:184"
  },
  {
   "key": "Moth could not remove an old plain-text copy of a saved sign-in.",
@@ -4309,7 +4299,7 @@
  {
   "key": "Moth did not get a sign-in here.",
   "placeholders": 0,
-  "where": "src-tauri/src/drive_sync.rs:84"
+  "where": "src-tauri/src/drive_sync.rs:85"
  },
  {
   "key": "Moth didn't close properly",
@@ -4359,7 +4349,7 @@
  {
   "key": "Moth hasn't looked for updates yet.",
   "placeholders": 0,
-  "where": "moth-core/src/update.rs:639"
+  "where": "moth-core/src/update.rs:716"
  },
  {
   "key": "Moth holds back new changes until the clocks match.",
@@ -4389,7 +4379,7 @@
  {
   "key": "Moth is already looking for updates or downloading one.",
   "placeholders": 0,
-  "where": "src-tauri/src/updates.rs:418"
+  "where": "src-tauri/src/updates.rs:470"
  },
  {
   "key": "Moth is busy with something else. Try again in a moment.",
@@ -4404,7 +4394,7 @@
  {
   "key": "Moth is connected to Google Drive. You can close this tab.",
   "placeholders": 0,
-  "where": "src-tauri/src/drive_sync.rs:84"
+  "where": "src-tauri/src/drive_sync.rs:85"
  },
  {
   "key": "Moth is deleting its data, so the scan was stopped.",
@@ -4460,7 +4450,7 @@
  {
   "key": "Moth is restoring or closing, so this refresh was not started.",
   "placeholders": 0,
-  "where": "src-tauri/src/sync.rs:712"
+  "where": "src-tauri/src/sync.rs:725"
  },
  {
   "key": "Moth is signed in to Xbox. You can close this tab.",
@@ -4625,6 +4615,11 @@
   "where": "moth-core/src/first_run/cases.rs:475"
  },
  {
+  "key": "Moth updated to {}.",
+  "placeholders": 1,
+  "where": "moth-core/src/update.rs:652"
+ },
+ {
   "key": "Moth uses this Ludusavi now.",
   "placeholders": 0,
   "where": "src-tauri/src/save_backups.rs:411"
@@ -4667,27 +4662,32 @@
  {
   "key": "Moth {}",
   "placeholders": 1,
-  "where": "moth-core/src/update.rs:639"
+  "where": "moth-core/src/update.rs:716"
+ },
+ {
+  "key": "Moth {} didn't install. Press Update to try again.",
+  "placeholders": 1,
+  "where": "moth-core/src/update.rs:660"
  },
  {
   "key": "Moth {} is available",
   "placeholders": 1,
-  "where": "moth-core/src/update.rs:632"
+  "where": "moth-core/src/update.rs:708"
  },
  {
   "key": "Moth {} is installed",
   "placeholders": 1,
-  "where": "moth-core/src/update.rs:631"
+  "where": "moth-core/src/update.rs:707"
  },
  {
   "key": "Moth {} is ready",
   "placeholders": 1,
-  "where": "moth-core/src/update.rs:654"
+  "where": "moth-core/src/update.rs:733"
  },
  {
   "key": "Moth {} is up to date",
   "placeholders": 1,
-  "where": "moth-core/src/update.rs:638"
+  "where": "moth-core/src/update.rs:715"
  },
  {
   "key": "Moved views.",
@@ -4802,22 +4802,22 @@
  {
   "key": "Nintendo",
   "placeholders": 0,
-  "where": "moth-core/src/settings_view/stores.rs:453"
+  "where": "moth-core/src/settings_view/stores.rs:454"
  },
  {
   "key": "Nintendo didn't accept that link. Open the sign-in again.",
   "placeholders": 0,
-  "where": "src-tauri/src/unofficial_connectors.rs:751"
+  "where": "src-tauri/src/unofficial_connectors.rs:866"
  },
  {
   "key": "Nintendo didn't give a sign-in.",
   "placeholders": 0,
-  "where": "src-tauri/src/unofficial_connectors.rs:192"
+  "where": "src-tauri/src/unofficial_connectors.rs:197"
  },
  {
   "key": "Nintendo didn't say whose account it is.",
   "placeholders": 0,
-  "where": "src-tauri/src/unofficial_connectors.rs:754"
+  "where": "src-tauri/src/unofficial_connectors.rs:869"
  },
  {
   "key": "No Bottles library or bottles were found there.",
@@ -4957,12 +4957,12 @@
  {
   "key": "No stores connected",
   "placeholders": 0,
-  "where": "moth-core/src/settings_view/stores.rs:431"
+  "where": "moth-core/src/settings_view/stores.rs:432"
  },
  {
   "key": "No stores connected yet",
   "placeholders": 0,
-  "where": "moth-core/src/settings_view/stores.rs:429"
+  "where": "moth-core/src/settings_view/stores.rs:430"
  },
  {
   "key": "No stores connected, so no history to import.",
@@ -5027,17 +5027,17 @@
  {
   "key": "Not connected yet",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/phone.rs:301"
+  "where": "moth-core/src/first_run/phone.rs:302"
  },
  {
   "key": "Not connected · games and achievements through OpenXBL",
   "placeholders": 0,
-  "where": "moth-core/src/settings_view/stores.rs:453"
+  "where": "moth-core/src/settings_view/stores.rs:454"
  },
  {
   "key": "Not connected · owned games, no play time",
   "placeholders": 0,
-  "where": "moth-core/src/settings_view/stores.rs:453"
+  "where": "moth-core/src/settings_view/stores.rs:454"
  },
  {
   "key": "Not counted as a game",
@@ -5223,7 +5223,7 @@
  {
   "key": "Nothing to undo: that change is too old or was already undone.",
   "placeholders": 0,
-  "where": "src-tauri/src/commands/tonight.rs:230"
+  "where": "src-tauri/src/commands/tonight.rs:264"
  },
  {
   "key": "Nothing was added.",
@@ -5343,7 +5343,7 @@
  {
   "key": "On sale",
   "placeholders": 0,
-  "where": "moth-core/src/deals_view.rs:152"
+  "where": "moth-core/src/deals_view.rs:158"
  },
  {
   "key": "On the \"Linking an External Account\" page, right-click \"Select this person\" and copy the link.",
@@ -5523,7 +5523,7 @@
  {
   "key": "Open the Nintendo sign-in first.",
   "placeholders": 0,
-  "where": "src-tauri/src/unofficial_connectors.rs:746"
+  "where": "src-tauri/src/unofficial_connectors.rs:861"
  },
  {
   "key": "Open the Steam key page",
@@ -6151,7 +6151,7 @@
  {
   "key": "Read what changed, then update. Your data stays.",
   "placeholders": 0,
-  "where": "moth-core/src/update.rs:633"
+  "where": "moth-core/src/update.rs:710"
  },
  {
   "key": "Read-only",
@@ -6201,7 +6201,7 @@
  {
   "key": "Rebuilt your {} recap.",
   "placeholders": 1,
-  "where": "src-tauri/src/rewind.rs:258"
+  "where": "src-tauri/src/rewind.rs:254"
  },
  {
   "key": "Receiving changes",
@@ -6311,7 +6311,7 @@
  {
   "key": "Refresh all stores",
   "placeholders": 0,
-  "where": "moth-core/src/settings_view/stores.rs:424"
+  "where": "moth-core/src/settings_view/stores.rs:425"
  },
  {
   "key": "Refresh automatically",
@@ -6533,7 +6533,7 @@
  {
   "key": "Restart Moth to start using it.",
   "placeholders": 0,
-  "where": "moth-core/src/update.rs:631"
+  "where": "moth-core/src/update.rs:707"
  },
  {
   "key": "Restore in Ludusavi",
@@ -6558,7 +6558,7 @@
  {
   "key": "Riot",
   "placeholders": 0,
-  "where": "moth-core/src/settings_view/stores.rs:453"
+  "where": "moth-core/src/settings_view/stores.rs:454"
  },
  {
   "key": "Rollback",
@@ -7083,12 +7083,12 @@
  {
   "key": "Sign in here",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/phone.rs:304"
+  "where": "moth-core/src/first_run/phone.rs:305"
  },
  {
   "key": "Sign in here too and the phone reads it while {} is off.",
   "placeholders": 1,
-  "where": "moth-core/src/first_run/phone.rs:303"
+  "where": "moth-core/src/first_run/phone.rs:304"
  },
  {
   "key": "Sign in in the window that opened.",
@@ -7108,7 +7108,7 @@
  {
   "key": "Sign in with Microsoft",
   "placeholders": 0,
-  "where": "moth-core/src/settings_view/stores.rs:402"
+  "where": "moth-core/src/settings_view/stores.rs:403"
  },
  {
   "key": "Sign in with Microsoft isn't part of this build.",
@@ -7218,12 +7218,12 @@
  {
   "key": "Sony didn't accept that token. Sign in on playstation.com and copy a fresh one.",
   "placeholders": 0,
-  "where": "src-tauri/src/unofficial_connectors.rs:190"
+  "where": "src-tauri/src/unofficial_connectors.rs:195"
  },
  {
   "key": "Sony didn't give a sign-in.",
   "placeholders": 0,
-  "where": "src-tauri/src/unofficial_connectors.rs:191"
+  "where": "src-tauri/src/unofficial_connectors.rs:196"
  },
  {
   "key": "Soundtrack",
@@ -7493,17 +7493,17 @@
  {
   "key": "Steam signed you in but Moth could not link the account.",
   "placeholders": 0,
-  "where": "src-tauri/src/steam_setup.rs:267"
+  "where": "src-tauri/src/steam_setup.rs:270"
  },
  {
   "key": "Steam signed you in but Moth could not save it.",
   "placeholders": 0,
-  "where": "src-tauri/src/steam_setup.rs:268"
+  "where": "src-tauri/src/steam_setup.rs:271"
  },
  {
   "key": "Steam signed you in but sent no SteamID Moth could use.",
   "placeholders": 0,
-  "where": "src-tauri/src/steam_setup.rs:266"
+  "where": "src-tauri/src/steam_setup.rs:269"
  },
  {
   "key": "Steam stopped accepting the saved key. Add a key to connect again.",
@@ -7548,7 +7548,7 @@
  {
   "key": "Stop refreshing",
   "placeholders": 0,
-  "where": "moth-core/src/settings_view/stores.rs:417"
+  "where": "moth-core/src/settings_view/stores.rs:418"
  },
  {
   "key": "Stop when idle",
@@ -7698,7 +7698,7 @@
  {
   "key": "Synced from {}",
   "placeholders": 1,
-  "where": "moth-core/src/first_run/phone.rs:283"
+  "where": "moth-core/src/first_run/phone.rs:284"
  },
  {
   "key": "Synced tables match the event log",
@@ -7708,12 +7708,12 @@
  {
   "key": "Synced with {}",
   "placeholders": 1,
-  "where": "moth-core/src/first_run/phone.rs:280"
+  "where": "moth-core/src/first_run/phone.rs:281"
  },
  {
   "key": "Synced with {} just now",
   "placeholders": 1,
-  "where": "moth-core/src/first_run/phone.rs:280"
+  "where": "moth-core/src/first_run/phone.rs:281"
  },
  {
   "key": "Synced {} match the event log",
@@ -7938,7 +7938,7 @@
  {
   "key": "That game has no release date ahead yet.",
   "placeholders": 0,
-  "where": "src-tauri/src/commands/tonight.rs:317"
+  "where": "src-tauri/src/commands/tonight.rs:351"
  },
  {
   "key": "That game is listed twice.",
@@ -8048,7 +8048,7 @@
  {
   "key": "That month isn't over yet, so its recap isn't ready.",
   "placeholders": 0,
-  "where": "src-tauri/src/rewind.rs:127"
+  "where": "src-tauri/src/rewind.rs:123"
  },
  {
   "key": "That name needs some letters or numbers.",
@@ -8143,7 +8143,7 @@
  {
   "key": "That year isn't over yet, so its recap isn't ready.",
   "placeholders": 0,
-  "where": "src-tauri/src/rewind.rs:126"
+  "where": "src-tauri/src/rewind.rs:122"
  },
  {
   "key": "That's empty. Paste the key from the email.",
@@ -8198,7 +8198,7 @@
  {
   "key": "The Steam account changed during the refresh; refresh again.",
   "placeholders": 0,
-  "where": "src-tauri/src/sync.rs:262"
+  "where": "src-tauri/src/sync.rs:270"
  },
  {
   "key": "The app's own icon from this phone.",
@@ -8228,7 +8228,7 @@
  {
   "key": "The connection did not finish.",
   "placeholders": 0,
-  "where": "src-tauri/src/unofficial_connectors.rs:1061"
+  "where": "src-tauri/src/unofficial_connectors.rs:1193"
  },
  {
   "key": "The copied link",
@@ -8248,17 +8248,17 @@
  {
   "key": "The disconnect did not finish.",
   "placeholders": 0,
-  "where": "src-tauri/src/unofficial_connectors.rs:1119"
+  "where": "src-tauri/src/unofficial_connectors.rs:1251"
  },
  {
   "key": "The download was damaged, so Moth deleted it and installed nothing. Try again.",
   "placeholders": 0,
-  "where": "src-tauri/src/updates.rs:287"
+  "where": "src-tauri/src/updates.rs:297"
  },
  {
   "key": "The download was interrupted.",
   "placeholders": 0,
-  "where": "src-tauri/src/updates.rs:273"
+  "where": "src-tauri/src/updates.rs:283"
  },
  {
   "key": "The file is empty.",
@@ -8308,12 +8308,7 @@
  {
   "key": "The installer is opening. Finish it, then start Moth.",
   "placeholders": 0,
-  "where": "moth-core/src/update.rs:671"
- },
- {
-  "key": "The installer is opening. Moth closes so it can finish.",
-  "placeholders": 0,
-  "where": "moth-core/src/update.rs:671"
+  "where": "moth-core/src/update.rs:751"
  },
  {
   "key": "The itch app installs {}. It needs your itch.io account signed in there.",
@@ -8378,7 +8373,7 @@
  {
   "key": "The refresh did not finish.",
   "placeholders": 0,
-  "where": "src-tauri/src/unofficial_connectors.rs:1085"
+  "where": "src-tauri/src/unofficial_connectors.rs:1217"
  },
  {
   "key": "The repo has newer commits ({} → {})",
@@ -8403,12 +8398,12 @@
  {
   "key": "The sign-in did not finish.",
   "placeholders": 0,
-  "where": "src-tauri/src/drive_sync.rs:408"
+  "where": "src-tauri/src/drive_sync.rs:459"
  },
  {
   "key": "The sign-in expired or was refused.",
   "placeholders": 0,
-  "where": "src-tauri/src/unofficial_connectors.rs:197"
+  "where": "src-tauri/src/unofficial_connectors.rs:202"
  },
  {
   "key": "The sign-in token works like your password. Moth keeps it only on this device, in the system keychain (the Keystore on Android; on a computer, a protected file if the keychain is unavailable or refuses), and sends it to {} only.",
@@ -8438,27 +8433,32 @@
  {
   "key": "The update did not finish: {}",
   "placeholders": 1,
-  "where": "src-tauri/src/updates.rs:409"
+  "where": "src-tauri/src/updates.rs:461"
+ },
+ {
+  "key": "The update didn't install (error {}). Press Update to try again.",
+  "placeholders": 1,
+  "where": "moth-core/src/update.rs:665"
  },
  {
   "key": "The update is larger than expected, so Moth stopped.",
   "placeholders": 0,
-  "where": "src-tauri/src/updates.rs:279"
+  "where": "src-tauri/src/updates.rs:289"
  },
  {
   "key": "The update list couldn't be read, so Moth ignored it.",
   "placeholders": 0,
-  "where": "moth-core/src/update.rs:266"
+  "where": "moth-core/src/update.rs:271"
  },
  {
   "key": "The update list isn't signed by Moth, so Moth ignored it.",
   "placeholders": 0,
-  "where": "moth-core/src/update.rs:264"
+  "where": "moth-core/src/update.rs:269"
  },
  {
   "key": "The update server answered {}.",
   "placeholders": 1,
-  "where": "moth-core/src/update.rs:270"
+  "where": "moth-core/src/update.rs:275"
  },
  {
   "key": "The week starts on Monday or Sunday.",
@@ -8539,7 +8539,7 @@
  {
   "key": "There isn't enough play in this recap any more, so the saved copy was kept.",
   "placeholders": 0,
-  "where": "src-tauri/src/rewind.rs:212"
+  "where": "src-tauri/src/rewind.rs:208"
  },
  {
   "key": "There's already a session starting at that time.",
@@ -8554,12 +8554,12 @@
  {
   "key": "There's no installer for this device yet.",
   "placeholders": 0,
-  "where": "moth-core/src/update.rs:636"
+  "where": "moth-core/src/update.rs:713"
  },
  {
   "key": "There's no newer version to install.",
   "placeholders": 0,
-  "where": "src-tauri/src/updates.rs:398"
+  "where": "src-tauri/src/updates.rs:450"
  },
  {
   "key": "These look like games",
@@ -8615,7 +8615,7 @@
  {
   "key": "This copy of Moth has no update key, so it doesn't trust any update.",
   "placeholders": 0,
-  "where": "moth-core/src/update.rs:263"
+  "where": "moth-core/src/update.rs:268"
  },
  {
   "key": "This data was made by a newer Moth, so this older version only reads it. Update Moth to change anything.",
@@ -8947,7 +8947,7 @@
  {
   "key": "Turn on experimental connectors in Settings → Stores first.",
   "placeholders": 0,
-  "where": "src-tauri/src/unofficial_connectors.rs:978"
+  "where": "src-tauri/src/unofficial_connectors.rs:1110"
  },
  {
   "key": "Twitch did not accept that Client ID and Secret.",
@@ -9017,7 +9017,7 @@
  {
   "key": "Ubisoft Connect",
   "placeholders": 0,
-  "where": "moth-core/src/settings_view/stores.rs:453"
+  "where": "moth-core/src/settings_view/stores.rs:454"
  },
  {
   "key": "Ultra rare",
@@ -9168,7 +9168,7 @@
  {
   "key": "Updated. Restart Moth to use the new version.",
   "placeholders": 0,
-  "where": "moth-core/src/update.rs:671"
+  "where": "moth-core/src/update.rs:751"
  },
  {
   "key": "Usage access is off for Moth",
@@ -9465,7 +9465,7 @@
  {
   "key": "What's new",
   "placeholders": 0,
-  "where": "moth-core/src/update.rs:650"
+  "where": "moth-core/src/update.rs:727"
  },
  {
   "key": "What's new in this version",
@@ -9803,7 +9803,7 @@
  {
   "key": "Your display name and picture came over from {}. Change them here or later in Settings.",
   "placeholders": 1,
-  "where": "moth-core/src/first_run/phone.rs:306"
+  "where": "moth-core/src/first_run/phone.rs:307"
  },
  {
   "key": "Your first game goes here",
@@ -9981,7 +9981,7 @@
  {
   "key": "Your profile",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/phone.rs:305"
+  "where": "moth-core/src/first_run/phone.rs:306"
  },
  {
   "key": "Your profile name",
@@ -10001,7 +10001,7 @@
  {
   "key": "Your stores",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/phone.rs:298"
+  "where": "moth-core/src/first_run/phone.rs:299"
  },
  {
   "key": "Your stores don't share play time. Moth counts from your first session today. Start here.",
@@ -10306,7 +10306,7 @@
   "key": "game found",
   "plural_of": "games found|other",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/phone.rs:294"
+  "where": "moth-core/src/first_run/phone.rs:295"
  },
  {
   "key": "game-controller",
@@ -10316,7 +10316,7 @@
  {
   "key": "games found|other",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/phone.rs:294"
+  "where": "moth-core/src/first_run/phone.rs:295"
  },
  {
   "key": "games on {}",
@@ -10827,7 +10827,7 @@
  {
   "key": "that folder's name isn't text Moth can keep",
   "placeholders": 0,
-  "where": "src-tauri/src/device_sync.rs:1212"
+  "where": "src-tauri/src/device_sync.rs:1235"
  },
  {
   "key": "the EA app",
@@ -10892,7 +10892,7 @@
  {
   "key": "this device",
   "placeholders": 0,
-  "where": "moth-core/src/first_run/phone.rs:286"
+  "where": "moth-core/src/first_run/phone.rs:287"
  },
  {
   "key": "three",
@@ -11068,12 +11068,12 @@
   "key": "{2} on sale · {1} at its lowest price",
   "plural_of": "{2} on sale · {1} at their lowest price|other",
   "placeholders": 0,
-  "where": "moth-core/src/deals_view.rs:148"
+  "where": "moth-core/src/deals_view.rs:154"
  },
  {
   "key": "{2} on sale · {1} at their lowest price|other",
   "placeholders": 0,
-  "where": "moth-core/src/deals_view.rs:148"
+  "where": "moth-core/src/deals_view.rs:154"
  },
  {
   "key": "{2} refreshed: {1} game",
@@ -11199,7 +11199,7 @@
  {
   "key": "{} Install it with: {}",
   "placeholders": 2,
-  "where": "src-tauri/src/commands/play.rs:332"
+  "where": "src-tauri/src/commands/play.rs:337"
  },
  {
   "key": "{} KB",
@@ -11254,7 +11254,7 @@
  {
   "key": "{} The previous picture could not be put back.",
   "placeholders": 1,
-  "where": "src-tauri/src/avatar.rs:315"
+  "where": "src-tauri/src/avatar.rs:318"
  },
  {
   "key": "{} above its lowest ever",
@@ -11309,7 +11309,7 @@
  {
   "key": "{} and {} more",
   "placeholders": 2,
-  "where": "moth-core/src/settings_view/stores.rs:470"
+  "where": "moth-core/src/settings_view/stores.rs:471"
  },
  {
   "key": "{} answered with an unexpected status ({}).",
@@ -11350,7 +11350,7 @@
  {
   "key": "{} connected",
   "placeholders": 1,
-  "where": "moth-core/src/settings_view/stores.rs:429"
+  "where": "moth-core/src/settings_view/stores.rs:430"
  },
  {
   "key": "{} connected · {}. It's unofficial: if {} changes something, Moth will say so here.",
@@ -11699,7 +11699,7 @@
  {
   "key": "{} games could not be read.|other",
   "placeholders": 1,
-  "where": "src-tauri/src/covers.rs:608"
+  "where": "src-tauri/src/covers.rs:632"
  },
  {
   "key": "{} games finished this year, {} last year|other",
@@ -11821,7 +11821,7 @@
  {
   "key": "{} has no page to open.",
   "placeholders": 1,
-  "where": "src-tauri/src/unofficial_connectors.rs:1050"
+  "where": "src-tauri/src/unofficial_connectors.rs:1182"
  },
  {
   "key": "{} hidden and no longer counted as a game.",
@@ -11996,7 +11996,7 @@
  {
   "key": "{} isn't connected yet.",
   "placeholders": 1,
-  "where": "src-tauri/src/sync.rs:580"
+  "where": "src-tauri/src/sync.rs:593"
  },
  {
   "key": "{} isn't installed on this computer.",
@@ -12203,7 +12203,7 @@
  {
   "key": "{} reads these, so there is nothing to sign in to here.",
   "placeholders": 1,
-  "where": "moth-core/src/first_run/phone.rs:299"
+  "where": "moth-core/src/first_run/phone.rs:300"
  },
  {
   "key": "{} recap",
@@ -12336,12 +12336,12 @@
   "key": "{} store",
   "plural_of": "{} stores|other",
   "placeholders": 1,
-  "where": "moth-core/src/settings_view/stores.rs:429"
+  "where": "moth-core/src/settings_view/stores.rs:430"
  },
  {
   "key": "{} stores|other",
   "placeholders": 1,
-  "where": "moth-core/src/settings_view/stores.rs:429"
+  "where": "moth-core/src/settings_view/stores.rs:430"
  },
  {
   "key": "{} through {}, {}.",
@@ -12606,7 +12606,7 @@
  {
   "key": "{}: another device saves in a newer format; update Moth here to receive its changes",
   "placeholders": 1,
-  "where": "src-tauri/src/device_sync.rs:1246"
+  "where": "src-tauri/src/device_sync.rs:1269"
  },
  {
   "key": "{}: count the {} the computer was asleep?",

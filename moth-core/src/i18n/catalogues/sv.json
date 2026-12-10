@@ -841,7 +841,6 @@
   "The games Moth can see are already in your Library.": "Spelen Moth kan se finns redan i ditt Bibliotek.",
   "The games you added were {} years old on average.": "Spelen du lade till var i snitt {} år gamla.",
   "The games you played were {} years old on average, with {}% of your hours on {} and {} releases.": "Spelen du spelade var i snitt {} år gamla, med {} % av dina timmar på {} och {} utgåvor.",
-  "The installer is opening. Moth closes so it can finish.": "Installationsprogrammet öppnas. Moth stängs så att det kan slutföras.",
   "The oldest was {}, from {}.": "Den äldsta var {}, från {}.",
   "The other device is already showing one": "Den andra enheten visar redan en",
   "The other device saves in a newer format. Update Moth here.": "Den andra enheten sparar i ett nyare format. Uppdatera Moth här.",
@@ -3649,5 +3648,9 @@
   "Your library is on its way. Go on with setup while it syncs.": "Ditt bibliotek är på väg. Fortsätt med inställningen medan det synkas.",
   "Your profile": "Din profil",
   "Your stores": "Dina butiker",
-  "{} reads these, so there is nothing to sign in to here.": "{} läser dessa, så det finns inget att logga in på här."
+  "{} reads these, so there is nothing to sign in to here.": "{} läser dessa, så det finns inget att logga in på här.",
+  "Installing the update. Moth closes and starts again when it's done.": "Uppdateringen installeras. Moth stängs och startar igen när den är klar.",
+  "The update didn't install (error {}). Press Update to try again.": "Uppdateringen installerades inte (fel {}). Tryck på Uppdatera för att försöka igen.",
+  "Moth {} didn't install. Press Update to try again.": "Moth {} installerades inte. Tryck på Uppdatera för att försöka igen.",
+  "Moth updated to {}.": "Moth är uppdaterat till {}."
 }

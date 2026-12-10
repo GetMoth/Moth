@@ -145,6 +145,7 @@ import type { UnmatchedGame } from "./UnmatchedGame";
 import type { UnmatchedPicker } from "./UnmatchedPicker";
 import type { UnmatchedView } from "./UnmatchedView";
 import type { UpcomingRelease } from "./UpcomingRelease";
+import type { UpdateNotice } from "./UpdateNotice";
 import type { UpdateView } from "./UpdateView";
 import type { ViewMode } from "./ViewMode";
 import type { WatcherNotice } from "./WatcherNotice";
@@ -301,6 +302,7 @@ export interface Commands {
   get_whats_new: { args: null; result: ReleaseNotes | null };
   dismiss_whats_new: { args: null; result: void };
   defer_update: { args: null; result: void };
+  take_update_notice: { args: null; result: UpdateNotice | null };
   start_nintendo_login: { args: null; result: void };
   open_connector_page: { args: { id: string }; result: void };
   connect_experimental: { args: { id: string; pasted: string }; result: ExperimentalChange };
@@ -482,6 +484,7 @@ export interface Events {
   "remote-play-ended": number | null;
   "day-changed": string;
   "file-drag": FileDrag;
+  "update-failed": string;
 }
 
 export const EVENT = {
@@ -498,4 +501,5 @@ export const EVENT = {
   REMOTE_PLAY_ENDED: "remote-play-ended",
   DAY_CHANGED: "day-changed",
   FILE_DRAG: "file-drag",
+  UPDATE_FAILED: "update-failed",
 } as const satisfies Record<string, keyof Events>;

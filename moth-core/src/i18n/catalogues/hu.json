@@ -783,7 +783,6 @@
   "The games Moth can see are already in your Library.": "A Moth által látott játékok már a Könyvtáradban vannak.",
   "The games you added were {} years old on average.": "A hozzáadott játékok átlagosan {} évesek voltak.",
   "The games you played were {} years old on average, with {}% of your hours on {} and {} releases.": "A játszott játékok átlagosan {} évesek voltak, az óráid {}%-a a(z) {} és {} évi megjelenésekre esett.",
-  "The installer is opening. Moth closes so it can finish.": "A telepítő megnyílik. A Moth bezárul, hogy befejezhesse.",
   "The oldest was {}, from {}.": "A legrégebbi: {} ({}).",
   "The other device is already showing one": "A másik eszköz már mutat egyet",
   "The repo has newer commits ({} → {})": "A tárolóban újabb commitok vannak ({} → {})",
@@ -3649,5 +3648,9 @@
   "Your library is on its way. Go on with setup while it syncs.": "A könyvtárad úton van. Folytasd a beállítást, amíg szinkronizál.",
   "Your profile": "A profilod",
   "Your stores": "Az áruházaid",
-  "{} reads these, so there is nothing to sign in to here.": "Ezeket ez olvassa: {}, így itt semmibe nem kell bejelentkezni."
+  "{} reads these, so there is nothing to sign in to here.": "Ezeket ez olvassa: {}, így itt semmibe nem kell bejelentkezni.",
+  "Installing the update. Moth closes and starts again when it's done.": "A frissítés települ. A Moth bezárul, és ha kész, újraindul.",
+  "The update didn't install (error {}). Press Update to try again.": "A frissítés nem települt (hiba: {}). Nyomd meg a Frissítés gombot az újrapróbáláshoz.",
+  "Moth {} didn't install. Press Update to try again.": "A Moth {} nem települt. Nyomd meg a Frissítés gombot az újrapróbáláshoz.",
+  "Moth updated to {}.": "A Moth frissült erre a verzióra: {}."
 }
