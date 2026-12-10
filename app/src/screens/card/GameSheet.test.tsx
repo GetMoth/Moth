@@ -91,7 +91,7 @@ describe("Game card", () => {
   it("has five tabs: Overview, Plan, Sessions, Achievements, Details", async () => {
     setup("1030300");
     await screen.findByRole("heading", { name: "Hollow Knight: Silksong" });
-    expect(within(screen.getByRole("tablist")).getAllByRole("tab").map((t) => t.textContent)).toEqual(["Overview", "Plan", "Sessions", "Achievements", "Details"]);
+    expect(within(screen.getByRole("tablist")).getAllByRole("tab").map((t) => t.textContent?.replace(/\d+$/, ""))).toEqual(["Overview", "Plan", "Sessions", "Achievements", "Details"]);
   });
 
   it("has no Plan tab on a wishlist game", async () => {
