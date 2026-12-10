@@ -279,6 +279,16 @@ describe("the pairing flow, Deck and TV", () => {
     expect(await within(d).findByText("Or type")).toBeInTheDocument();
     expect(within(d).getByTestId("pair-code")).toHaveTextContent("K7QM-2XDF");
   });
+
+  it("the TV shows its address only once asked", async () => {
+    const user = userEvent.setup();
+    stage("pair-showing", flow(), {}, { tv: true });
+    const d = await dialog();
+    await within(d).findByTestId("pair-code");
+    expect(within(d).queryByText(/192\.168\.1\.20/)).toBeNull();
+    await user.click(within(d).getByRole("button", { name: "Show this device's address" }));
+    expect(within(d).getByText("This device's address: 192.168.1.20")).toHaveFocus();
+  });
 });
 
 describe("the pairing flow, lifetime", () => {

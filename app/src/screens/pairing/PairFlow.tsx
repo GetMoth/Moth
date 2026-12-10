@@ -451,6 +451,8 @@ export function PairFlow({ start = "choose", join: opensOn, onClose, onPaired }:
   );
 }
 
+const focusOnMount = (el: HTMLElement | null) => el?.focus();
+
 function StepBody({ view, layout }: { view: PairingView; layout: string }) {
   const { copy } = view;
   const [address, setAddress] = useState(false);
@@ -470,9 +472,10 @@ function StepBody({ view, layout }: { view: PairingView; layout: string }) {
             </span>
           )}
           {view.address_line &&
-            layout !== "tv" &&
             (address ? (
-              <span className="pair-address">{view.address_line}</span>
+              <span className="pair-address" tabIndex={-1} ref={focusOnMount}>
+                {view.address_line}
+              </span>
             ) : (
               <Button variant="ghost" onClick={() => setAddress(true)}>
                 {copy.address_show}

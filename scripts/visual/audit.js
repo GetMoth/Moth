@@ -105,7 +105,7 @@ async (page) => {
       await p.locator('.st-nav-item[data-group="profile"], .m-you-row[data-group="profile"]').first().click({ timeout: 3000 }).catch(() => {});
       await p.getByRole("button", { name: /Pair a device/ }).first().click({ timeout: 5000 });
       await p.waitForSelector('[role="dialog"]', { timeout: 5000 });
-      if (then) await p.getByRole("button", { name: then }).first().click({ timeout: 3000 }).catch(() => {}); // the TV layout shows no address button
+      if (then) await p.getByRole("button", { name: then }).first().click({ timeout: 3000 });
     } }])),
     "card-sessions": { url: "/?card=1030300#library", setup: async (p) => {
       await p.getByRole("tab", { name: /^Sessions/ }).first().click({ timeout: 5000 });

@@ -43,5 +43,8 @@
 [data-tv="1"] .pair-dialog { width: min(calc(1100 * var(--tv-u)), 100%); box-sizing: border-box; }
 [data-tv="1"] .pair-body { font-size: 22px; max-width: 60ch; }
 [data-tv="1"] .pair-code { font-size: 56px; }
+[data-tv="1"] :is(.pair-expires, .pair-address) { font-size: 20px; }
+[data-tv="1"] .pair[data-step="showing"] { padding-block-end: 6px; }
+.pair-address:focus { outline: none; }
 [data-tv="1"] .pair-key { min-width: 72px; min-height: 72px; font-size: 28px; }
 [data-tv="1"] .pair[data-layout="tv"][data-step="showing"] { gap: 24px; }
