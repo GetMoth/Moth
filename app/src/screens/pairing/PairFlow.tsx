@@ -461,26 +461,30 @@ function StepBody({ view, layout }: { view: PairingView; layout: string }) {
       return (
         <>
           <p className="pair-body">{view.body}</p>
-          {view.qr && <Qr text={view.qr} size={layout === "tv" ? 320 : 208} />}
-          {layout === "tv" && <span className="pair-or">{copy.or_type}</span>}
-          <code className="pair-code" data-testid="pair-code" aria-label={t("Pairing code")}>
-            {view.code}
-          </code>
-          {view.expires_line && (
-            <span className="pair-expires" role="timer">
-              {view.expires_line}
-            </span>
-          )}
-          {view.address_line &&
-            (address ? (
-              <span className="pair-address" tabIndex={-1} ref={focusOnMount}>
-                {view.address_line}
-              </span>
-            ) : (
-              <Button variant="ghost" onClick={() => setAddress(true)}>
-                {copy.address_show}
-              </Button>
-            ))}
+          <div className="pair-show">
+            {view.qr && <Qr text={view.qr} size={layout === "tv" ? 320 : 208} />}
+            <div className="pair-show-text">
+              {layout === "tv" && <span className="pair-or">{copy.or_type}</span>}
+              <code className="pair-code" data-testid="pair-code" aria-label={t("Pairing code")}>
+                {view.code}
+              </code>
+              {view.expires_line && (
+                <span className="pair-expires" role="timer">
+                  {view.expires_line}
+                </span>
+              )}
+              {view.address_line &&
+                (address ? (
+                  <span className="pair-address" tabIndex={-1} ref={focusOnMount}>
+                    {view.address_line}
+                  </span>
+                ) : (
+                  <Button variant="ghost" onClick={() => setAddress(true)}>
+                    {copy.address_show}
+                  </Button>
+                ))}
+            </div>
+          </div>
         </>
       );
     case "expired":

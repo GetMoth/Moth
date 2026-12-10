@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 import qrcode from "qrcode-generator";
 import type { PairingCopy } from "../../bindings/PairingCopy";
 import type { PairingDeviceCard } from "../../bindings/PairingDeviceCard";
@@ -18,7 +18,7 @@ export function Qr({ text, size }: { text: string; size: number }) {
   let d = "";
   for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c + 2} ${r + 2}h1v1h-1z`;
   return (
-    <div className="pair-qr" style={{ width: size, height: size }} role="img" aria-label={t("QR code to pair")}>
+    <div className="pair-qr" style={{ "--qr": `${size}px` } as CSSProperties} role="img" aria-label={t("QR code to pair")}>
       <svg viewBox={`0 0 ${n + 4} ${n + 4}`} shapeRendering="crispEdges" aria-hidden="true">
         <path d={d} fill="#15131f" />
       </svg>

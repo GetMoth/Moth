@@ -280,6 +280,22 @@ describe("the pairing flow, Deck and TV", () => {
     expect(within(d).getByTestId("pair-code")).toHaveTextContent("K7QM-2XDF");
   });
 
+  it.each([
+    ["TV", { tv: true }, "tv"],
+    ["Deck", { tv: true, deck: true }, "deck"],
+  ] as const)("on the %s the QR comes first and the code, expiry and address button share the column beside it", async (_, opts, layout) => {
+    stage("pair-showing", flow(), {}, opts);
+    const d = await dialog();
+    const code = await within(d).findByTestId("pair-code");
+    expect(d.querySelector(".pair")).toHaveAttribute("data-layout", layout);
+    const row = code.closest(".pair-show")!;
+    expect(row.firstElementChild).toBe(within(d).getByRole("img", { name: "QR code to pair" }));
+    const column = code.closest(".pair-show-text")!;
+    expect(column.parentElement).toBe(row);
+    expect(within(column as HTMLElement).getByRole("timer")).toHaveTextContent("Expires in 9:41");
+    expect(within(column as HTMLElement).getByRole("button", { name: "Show this device's address" })).toBeInTheDocument();
+  });
+
   it("the TV shows its address only once asked", async () => {
     const user = userEvent.setup();
     stage("pair-showing", flow(), {}, { tv: true });
