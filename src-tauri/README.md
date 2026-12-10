@@ -1182,6 +1182,12 @@ of this section.
   the next try. The wait is 15 min, 1 h, 4 h, then 12 h (`wait_minutes`). A run that finds a length or an
   unlisted game clears it; a different problem restarts the schedule.
 - `routines.rs` retries when the stored time has come (`sync::retry_lengths`), with no action from the person.
+- A 429 ends the run at once (no further searches); its `Retry-After` (an hour by default) moves `retry_at`
+  later when it is longer than the usual wait (`hltb_status::record_paused`), and a store sync looks nothing up
+  while that wait stands (`hltb_status::rate_limited`; placeholders are still written), like Steam's appdetails pause.
+- Endpoint discovery reads the home page once, tries its `_app-` bundles and then every other script, never
+  fetches one twice, and resolves each `src` with `Url::join`, so an absolute CDN address is used as it is.
+  The two regexes are compiled once (`OnceLock`) and the run uses one pooled client.
 - Without a length a game has no date. There is no bundled length list (decision D1) and no guessed 10 h; every
   place says "No length yet" and offers the same two fixes, typing the main story hours or adding an IGDB key
   (approved design, 2026-12-03):
@@ -3020,6 +3026,10 @@ response. The first live Sync is the check; nothing in the tests has talked to E
   Any failed page, a repeated cursor, or more than 50 pages fails the whole Epic fetch; the other stores
   and the stored Epic rows are untouched. Errors go through `scrub` and never contain a cursor. Ids are
   deduped across pages; titles are still looked up 40 at a time.
+- **Cancel.** The sync's `Gate` is checked before each library page and each catalog batch, so Cancel or
+  Delete all stops a long Epic read between calls (a stopped read fails the fetch like a failed page).
+- **Pooled clients.** `fetch::http_client`, `token_client` and the Steam client are built once (`OnceLock`)
+  with a 10 s connect timeout; the token client still never follows a redirect.
 - **Required fields.** An Epic page must carry both `records` and `responseMetadata`; an answer missing
   either is an error, never an empty library. `library_update::believe_answer` then refuses an empty GOG or
   Epic list while rows are saved for that store (the sync fails with "<Store> sent an empty games list..."
@@ -4057,12 +4067,17 @@ never reach `dist`.
   - **Wiping** (`Failure::Wiping`): `Ctx::go()` checks the Delete all flag before reading the secret,
     before each network step and before every secret or database write. A stopped sync records nothing
     and writes nothing, so a rotated token is never written back after the wipe removed
-    `<id>_auth.json`. Delete all raises the flag, then `wait_for_running_syncs()` takes the `RUNNING`
-    lock that every sync and connect holds, so no connector is mid-write when the folder is wiped.
+    `<id>_auth.json`. Delete all raises the flag, then `wait_for_running_syncs()` takes the `ALL` lock
+    for writing; every sync, connect and disconnect holds it for reading (`running(c)`), so no connector
+    is mid-write when the folder is wiped.
   - **One sync per connector** (`Claim`, per data folder and connector, taken before waiting on
-    `RUNNING`): a second Sync now answers at once with `Failure::Busy` ("PlayStation is already
+    `running(c)`): a second Sync now answers at once with `Failure::Busy` ("PlayStation is already
     syncing."), the routines thread's `sync_due` skips silently, and a refused attempt records nothing
-    on the row. `RUNNING` still serialises the connectors against each other and against Delete all. `sync_pass` records the outcome (`record_at`) while still holding `RUNNING`, so a Disconnect waiting on it runs after the outcome is noted and is the last write.
+    on the row. `running(c)` takes that connector's own mutex (`ONE`) plus `ALL` for reading: a long
+    trophy or achievement pass on one connector no longer holds up a Disconnect or sync of another (it
+    used to be one global `RUNNING` mutex), while Delete all still waits for all of them. `sync_pass`
+    records the outcome (`record_at`) while still holding `running(c)`, so a Disconnect of the same
+    connector waiting on it runs after the outcome is noted and is the last write.
     `apply_psn` and `apply_days` open `BEGIN IMMEDIATE` and read their baseline (`psn_minutes`,
     `switch_play`) inside it, so even a writer outside this process cannot make a gain count twice.
   - Syncs take their services, flag and clock through `Net` and `Ctx`, so tests use `stub_http`.
@@ -4126,16 +4141,32 @@ never reach `dist`.
   is play with Moth; one that doesn't fit is hours before Moth. Duplicates merge to the largest total and
   latest play.
 - **Response classes (`text`, `json_text`, `read`).** Only JSON of an unknown shape is `Changed` at once.
-  A 200 that isn't JSON (portal), a 5xx, a 429, a timeout: `Unreachable` ("Couldn't reach Sony"), retried
-  every routines tick, no backoff. 404/410/400 on a data call: `Gone`, counted in
-  `unofficial_state.changed_count`; the third in a row marks the connector broken, any good sync resets it.
-  401/403 (and 400 on token calls) are the sign-in problems that feed `fail_count` and the backoff.
+  A 200 that isn't JSON (portal), a 5xx, a timeout: `Unreachable` ("Couldn't reach Sony"). A 429 is
+  `Limited(secs)`, worded the same; its `Retry-After` (an hour by default, at most a day,
+  `fetch::retry_after_secs`) is kept in `unofficial_state.retry_at` and the routines leave the connector
+  alone until then. 404/410/400 on a data call: `Gone`, counted in `unofficial_state.changed_count`; the
+  third in a row marks the connector broken, any good sync resets it. 401/403 (and 400 on token calls) are
+  the sign-in problems. Every failure the person can't fix by waiting less (`SignIn`, `Unreachable`,
+  `Limited`, `Gone`, `Local`) feeds `fail_count`/`last_fail`, so automatic tries back off (1 h doubling,
+  at most a day) instead of calling a failing service every routines tick; only `SignIn` asks to sign in
+  again, and a manual Refresh always tries. A good sync resets all of it.
+- **Transport.** `client()` hands out two shared, pooled clients (`OnceLock`; the token one never follows a
+  redirect) with a 10 s connect timeout. A transport error is logged with `without_url()` before it becomes
+  `Unreachable`. `json_text` only checks that a body is JSON (`IgnoredAny`, no tree); `json_value` parses
+  once when the caller wants the tree.
+- **Lifetime-minutes stores (`apply_lifetime_store_in`).** PlayStation, Xbox Live and EA app share one
+  pipeline: `psn::plan` gains become sessions, the bucket's games and totals are written, the poll goes on
+  the console log, games missing from a whole list leave the bucket, the log is reconciled, and the shared
+  list is mirrored. The number of new sessions is the ones this pass wrote that are still there after the
+  reconcile, so a gain the Remote Play merge took back is not reported (and a PlayStation gain merged away
+  during an EA or Xbox pass never lowers that pass's count). On another Xbox or EA account the old
+  account's bucket is emptied and mirrored (PlayStation clears its one bucket in `finish_psn_connect_as`).
 - **Nintendo.** Each upstream number is clamped (a game-day at most 24 h, offsets within 18 h; a day with an
   impossible offset is skipped, not placed in UTC; dates 2000-2200) and date arithmetic is checked.
   `replace_old_session` finds the day's session by its stored start: unedited is replaced; edited, moved,
   moved to another game, split or deleted means the person owns the day, so nothing is added or removed
   and only the service's minutes are noted in `switch_play`.
-- **Disconnect** takes `RUNNING` (waits for a sync in flight) before deleting the token and marking the row;
+- **Disconnect** takes `running(c)` (waits for that connector's sync in flight, not the others') before deleting the token and marking the row;
   `record_at` ignores a disconnected row.
 
 ### Connector refusals in the reader's language (2026-12-05)
@@ -5867,7 +5898,7 @@ nothing read them. `watch::append_event`, `live::log_started` and `live::log_end
 - **LAN listener (A33, A34).** `moth-core/src/events/lan.rs` holds the pure rules: `is_local_address` (loopback, private, link-local, unique-local; CGNAT, multicast and public are refused), `frame_limit` (64 KiB until the peer proves the key), `time_left` (an overall deadline for the hello, 10 s, and the connection, 300 s). The listener still binds `0.0.0.0` and drops other sources at accept (no interface enumeration); it runs a thread per connection, at most two, and logs one counted `connections refused` line per minute. `sync_lan_set` validates the peer list, saves the flag and list in one write, then starts or stops the listener (`apply_listening`). Every resolved address of a peer name is tried.
 - **Randomness (A56).** Keys, nonces and OAuth secrets come from `getrandom`, not UUIDv4 bytes (which fix six bits). UUIDs remain for device ids and temp names.
 - **Folder sync (A58).** `Moth` and `devices` must be real folders before anything is read or written (`shared_devices_dir`, `ensure_real_dir`). `read_capped` opens the file, then requires the opened handle and the path's own (non-following) metadata to be the same plain file, so a link or a swap after listing is refused.
-- **Blocking work (A72, A15).** File dialogs run on `spawn_blocking`; `record_problem`, `note_screen` and `answer_crash_offer` are `command(async)`; `connect_store` is async with its network call on `spawn_blocking`. The experimental commands (`connect_experimental`, `sync_experimental`, `disconnect_experimental`) are async and run their body on `spawn_blocking`, since they take `RUNNING` and do HTTP. The writer-task part of A15 is in "Background work (P12)".
+- **Blocking work (A72, A15).** File dialogs run on `spawn_blocking`; `record_problem`, `note_screen` and `answer_crash_offer` are `command(async)`; `connect_store` is async with its network call on `spawn_blocking`. The experimental commands (`connect_experimental`, `sync_experimental`, `disconnect_experimental`) are async and run their body on `spawn_blocking`, since they take `running(c)` and do HTTP. The writer-task part of A15 is in "Background work (P12)".
 
 
 ## Clock policy (P8, `session_events.rs`, `device_sync.rs`)
@@ -5938,7 +5969,10 @@ Rule: a lock in this table is taken for a short in-memory change unless the Held
 | `SAVED_DEVICES` | `live.rs` | memory | last saved device names |
 | `ROUND` | `phone_games.rs` | database | one usage round at a time |
 | `WRITING` | `phone_glance.rs` | database read, file | one widget snapshot at a time (G2); a nudge waits and writes again with the newer data |
-| `RUNNING` | `unofficial_connectors.rs` | network | one connector call at a time; delete-all waits on it after the pause |
+| `ALL` | `unofficial_connectors.rs` | network | read by every connector call (`running(c)`); delete-all takes it for writing after the pause, so it waits for every call in flight |
+| `ONE` | `unofficial_connectors.rs` | network | one mutex per connector, taken after `ALL`: one call per connector at a time, unrelated connectors in parallel |
+| `RUNNING` | `licence_upkeep.rs` | network, file, database | one theme-pack download or membership renewal pass at a time |
+| `RUNNING` | `save_backups.rs` | memory | appids with a save backup under way; held for a set insert, remove or lookup |
 | `GOG_REFRESH` | `fetch.rs` | network, keychain write | one GOG token refresh at a time, from reading the saved sign-in to saving the new one; taken before `STORE_LOGINS` |
 | `EPIC_REFRESH` | `fetch.rs` | network, keychain write | one Epic token refresh at a time (the refresh token rotates); same span and order as `GOG_REFRESH` |
 | `STORE_LOGINS` | `disconnect.rs` | database, keychain | one store sign-in, refresh save or disconnect at a time; held across the check and the write |

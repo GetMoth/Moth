@@ -14,9 +14,9 @@
 //! See src-tauri/README.md "Experimental connectors".
 
 use crate::ipc::{IpcError, IpcResult};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
-use std::sync::Mutex;
+use std::sync::{LazyLock, Mutex, MutexGuard, RwLock, RwLockReadGuard};
 use std::time::Duration;
 
 use base64::Engine;
@@ -54,7 +54,8 @@ pub struct Row {
     pub last_sync: Option<String>,
     pub last_error: Option<String>,
     pub broken_in: Option<String>,
-    /// Refused sign-ins in a row, and when the last one was; they space out automatic retries.
+    /// Failed syncs in a row (a refused sign-in, an unreachable or limited service, a save that
+    /// failed), and when the last one was; they space out automatic retries.
     pub fail_count: u32,
     pub last_fail: Option<String>,
     /// Whose account the sign-in is, when the service says (PlayStation's account id): a different
@@ -63,12 +64,14 @@ pub struct Row {
     /// Syncs in a row that were answered "not found" or "bad request": three of them mean the
     /// service moved or changed; one is a bad day.
     pub changed_count: u32,
+    /// The service asked to be left alone until then (a 429's `Retry-After`).
+    pub retry_at: Option<String>,
 }
 
 pub fn load_row(conn: &Connection, c: Connector) -> rusqlite::Result<Row> {
     Ok(conn
-        .query_row("SELECT account, connected, last_sync, last_error, broken_in, fail_count, last_fail, identity, changed_count FROM unofficial_state WHERE connector = ?1", [c.id()], |r| {
-            Ok(Row { account: r.get(0)?, connected: r.get(1)?, last_sync: r.get(2)?, last_error: r.get(3)?, broken_in: r.get(4)?, fail_count: r.get(5)?, last_fail: r.get(6)?, identity: r.get(7)?, changed_count: r.get(8)? })
+        .query_row("SELECT account, connected, last_sync, last_error, broken_in, fail_count, last_fail, identity, changed_count, retry_at FROM unofficial_state WHERE connector = ?1", [c.id()], |r| {
+            Ok(Row { account: r.get(0)?, connected: r.get(1)?, last_sync: r.get(2)?, last_error: r.get(3)?, broken_in: r.get(4)?, fail_count: r.get(5)?, last_fail: r.get(6)?, identity: r.get(7)?, changed_count: r.get(8)?, retry_at: r.get(9)? })
         })
         .optional()?
         .unwrap_or_default())
@@ -76,9 +79,9 @@ pub fn load_row(conn: &Connection, c: Connector) -> rusqlite::Result<Row> {
 
 pub(crate) fn save_row(conn: &Connection, c: Connector, row: &Row) -> rusqlite::Result<()> {
     conn.execute(
-        "INSERT INTO unofficial_state (connector, account, connected, last_sync, last_error, broken_in, fail_count, last_fail, identity, changed_count) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)
-         ON CONFLICT(connector) DO UPDATE SET account = excluded.account, connected = excluded.connected, last_sync = excluded.last_sync, last_error = excluded.last_error, broken_in = excluded.broken_in, fail_count = excluded.fail_count, last_fail = excluded.last_fail, identity = excluded.identity, changed_count = excluded.changed_count",
-        params![c.id(), row.account, row.connected, row.last_sync, row.last_error, row.broken_in, row.fail_count, row.last_fail, row.identity, row.changed_count],
+        "INSERT INTO unofficial_state (connector, account, connected, last_sync, last_error, broken_in, fail_count, last_fail, identity, changed_count, retry_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)
+         ON CONFLICT(connector) DO UPDATE SET account = excluded.account, connected = excluded.connected, last_sync = excluded.last_sync, last_error = excluded.last_error, broken_in = excluded.broken_in, fail_count = excluded.fail_count, last_fail = excluded.last_fail, identity = excluded.identity, changed_count = excluded.changed_count, retry_at = excluded.retry_at",
+        params![c.id(), row.account, row.connected, row.last_sync, row.last_error, row.broken_in, row.fail_count, row.last_fail, row.identity, row.changed_count, row.retry_at],
     )?;
     Ok(())
 }
@@ -151,13 +154,15 @@ pub enum Failure {
     Local(String),
     Wiping,
     Busy(Connector),
+    /// The service answered 429: left alone for this many seconds (its `Retry-After`, else an hour).
+    Limited(u64),
 }
 
 impl Failure {
     fn sentence(&self, lang: moth_core::i18n::Lang, c: Connector) -> String {
         let co = c.company();
         match self {
-            Failure::Unreachable | Failure::Gone(_) => moth_core::i18n::tr_with(lang, "Couldn't reach {}; Moth tries again later.", &[co]),
+            Failure::Unreachable | Failure::Gone(_) | Failure::Limited(_) => moth_core::i18n::tr_with(lang, "Couldn't reach {}; Moth tries again later.", &[co]),
             Failure::SignIn(_) => unofficial::sign_in_again(lang),
             Failure::Changed(_) => unofficial::stopped_working(lang, c),
             Failure::Local(_) => unofficial::couldnt_save(lang, c),
@@ -179,7 +184,7 @@ impl Failure {
                 let first = chars.next().map(|f| f.to_uppercase().collect::<String>()).unwrap_or_default();
                 format!("{first}{}.", chars.as_str())
             }
-            Failure::Unreachable | Failure::Gone(_) => moth_core::i18n::tr_with(lang, moth_core::ipc_error::UNREACHABLE, &[c.company()]),
+            Failure::Unreachable | Failure::Gone(_) | Failure::Limited(_) => moth_core::i18n::tr_with(lang, moth_core::ipc_error::UNREACHABLE, &[c.company()]),
             other => other.sentence(lang, c),
         }
     }
@@ -241,17 +246,30 @@ impl Ctx<'_> {
     }
 }
 
-/// One sync at a time per Moth; Delete all waits on it after raising the flag, so no connector is
-/// still writing when the data folder is wiped.
-static RUNNING: Mutex<()> = Mutex::new(());
+/// One sync, connect or disconnect at a time per connector; unrelated connectors run side by side.
+/// Each one also holds `ALL` for reading, and Delete all takes it for writing after raising the flag,
+/// so no connector is still writing when the data folder is wiped.
+static ALL: RwLock<()> = RwLock::new(());
+static ONE: LazyLock<HashMap<&'static str, Mutex<()>>> = LazyLock::new(|| Connector::all().map(|c| (c.id(), Mutex::new(()))).collect());
+
+struct Running {
+    _one: MutexGuard<'static, ()>,
+    _all: RwLockReadGuard<'static, ()>,
+}
+
+fn running(c: Connector) -> Running {
+    let all = ALL.read().unwrap_or_else(|e| e.into_inner());
+    let one = ONE[c.id()].lock().unwrap_or_else(|e| e.into_inner());
+    Running { _one: one, _all: all }
+}
 
 pub fn wait_for_running_syncs() {
-    drop(RUNNING.lock().unwrap_or_else(|e| e.into_inner()));
+    drop(ALL.write().unwrap_or_else(|e| e.into_inner()));
 }
 
 static ACTIVE: Mutex<Vec<(PathBuf, Connector)>> = Mutex::new(Vec::new());
 
-/// One sync or connect per connector and data folder: taken before waiting on `RUNNING`, so a second
+/// One sync or connect per connector and data folder: taken before waiting on `running`, so a second
 /// attempt answers at once instead of queueing behind the network and fetching the same totals again.
 struct Claim(PathBuf, Connector);
 
@@ -273,10 +291,25 @@ impl Drop for Claim {
     }
 }
 
+static FOLLOWING: std::sync::OnceLock<reqwest::blocking::Client> = std::sync::OnceLock::new();
+static NOT_FOLLOWING: std::sync::OnceLock<reqwest::blocking::Client> = std::sync::OnceLock::new();
+
+/// The shared client (pooled connections); the one for sign-ins and tokens never follows a redirect.
 pub(crate) fn client(redirects: bool) -> Result<reqwest::blocking::Client, Failure> {
-    let b = reqwest::blocking::Client::builder().timeout(Duration::from_secs(20));
+    let cell = if redirects { &FOLLOWING } else { &NOT_FOLLOWING };
+    if let Some(c) = cell.get() {
+        return Ok(c.clone());
+    }
+    let b = reqwest::blocking::Client::builder().timeout(Duration::from_secs(20)).connect_timeout(crate::fetch::CONNECT_TIMEOUT);
     let b = if redirects { b } else { b.redirect(reqwest::redirect::Policy::none()) };
-    b.build().map_err(|_| Failure::Unreachable)
+    let built = b.build().map_err(unreachable)?;
+    Ok(cell.get_or_init(|| built).clone())
+}
+
+/// A transport error, logged without its URL (queries can carry codes), as a bad day.
+pub(crate) fn unreachable(e: reqwest::Error) -> Failure {
+    log::info!("connector request failed reason={}", moth_core::diag_log::value(&e.without_url().to_string()));
+    Failure::Unreachable
 }
 
 /// The answer's text for a 200, else the kind of failure. 401/403 mean the sign-in no longer works;
@@ -288,10 +321,14 @@ pub(crate) fn text(resp: Result<reqwest::blocking::Response, reqwest::Error>, wh
 
 /// `text` for an answer that holds a whole library (Xbox Live's title history), read under `cap`.
 pub(crate) fn text_capped(resp: Result<reqwest::blocking::Response, reqwest::Error>, what: &str, cap: u64) -> Result<String, Failure> {
-    let resp = resp.map_err(|_| Failure::Unreachable)?;
+    let resp = resp.map_err(unreachable)?;
     let status = resp.status();
     if status.is_success() {
         return crate::bounded::text(resp, cap).map_err(|_| Failure::Unreachable);
+    }
+    if status.as_u16() == 429 {
+        log::info!("answer rate limited call={what}");
+        return Err(Failure::Limited(crate::fetch::retry_after_secs(resp.headers())));
     }
     if status.as_u16() == 401 || status.as_u16() == 403 || (status.as_u16() == 400 && what.contains("token")) {
         return Err(Failure::SignIn(SIGN_IN_WHY[7].into()));
@@ -303,9 +340,14 @@ pub(crate) fn text_capped(resp: Result<reqwest::blocking::Response, reqwest::Err
     Err(Failure::Unreachable)
 }
 
-/// A 200 that isn't JSON (a captive portal, a maintenance page) is the network's fault.
+/// A 200 that isn't JSON (a captive portal, a maintenance page) is the network's fault. Checked
+/// without building a tree; `json_value` when the caller wants the tree.
 pub(crate) fn json_text(body: String) -> Result<String, Failure> {
-    serde_json::from_str::<serde_json::Value>(&body).map(|_| body).map_err(|_| Failure::Unreachable)
+    serde_json::from_str::<serde::de::IgnoredAny>(&body).map(|_| body).map_err(|_| Failure::Unreachable)
+}
+
+pub(crate) fn json_value(body: &str) -> Result<serde_json::Value, Failure> {
+    serde_json::from_str(body).map_err(|_| Failure::Unreachable)
 }
 
 pub(crate) fn read<T>(parsed: Result<T, ParseError>) -> Result<T, Failure> {
@@ -320,7 +362,7 @@ pub(crate) fn read<T>(parsed: Result<T, ParseError>) -> Result<T, Failure> {
 // ---------------------------------------------------------------------------------------------
 
 fn psn_code(npsso: &str) -> Result<String, Failure> {
-    let resp = client(false)?.get(psn::authorize_url()).header("Cookie", format!("npsso={npsso}")).send().map_err(|_| Failure::Unreachable)?;
+    let resp = client(false)?.get(psn::authorize_url()).header("Cookie", format!("npsso={npsso}")).send().map_err(unreachable)?;
     let location = resp.headers().get("location").and_then(|l| l.to_str().ok()).unwrap_or_default().to_string();
     psn::code_from_location(&location).ok_or_else(|| Failure::SignIn(SIGN_IN_WHY[0].into()))
 }
@@ -394,57 +436,130 @@ pub fn apply_psn(conn: &Connection, account: &str, list: &PsnList, since: Option
 
 fn apply_psn_in(tx: &Connection, account: &str, list: &PsnList, since: Option<DateTime<Utc>>, now: DateTime<Utc>) -> anyhow::Result<u32> {
     let (previous, lower) = console_events::shared_psn(tx)?;
-    let plan = psn::plan(&previous, &lower, &list.titles, &list.unreadable, since, now);
-
-    let mut added = 0u32;
-    for g in &plan.gains {
-        let (start, end) = (g.start.to_rfc3339(), g.end.to_rfc3339());
-        let basis = moth_core::events::derive::psn_basis(console_events::PSN_ACCOUNT, &g.appid, now.timestamp());
-        added += 1;
-        repo::append_session_based(tx, &repo::NewSession { appid: &g.appid, start: &start, end: &end, minutes: g.minutes, source: Some("playstation"), edited: false, kind: repo::KIND_AUTO, device: Some(g.device) }, Some(&basis))?;
-    }
-    let b = bucket(Connector::PlayStation, account);
-    let before = repo::owned_appids(tx, &b)?;
-    let names: HashMap<String, &str> = list.titles.iter().rev().map(|t| (t.appid(), t.name.as_str())).collect();
-    for s in &plan.stored {
-        if s.minutes < 0 {
-            continue;
+    let mut games: Vec<(String, &str)> = vec![];
+    for t in &list.titles {
+        let appid = t.appid();
+        if !games.iter().any(|(a, _)| *a == appid) {
+            games.push((appid, t.name.as_str()));
         }
-        tx.execute(
-            "INSERT INTO owned_games (store_account, appid, name, playtime_minutes, installed) VALUES (?1, ?2, ?3, ?4, NULL) ON CONFLICT(store_account, appid) DO UPDATE SET name = excluded.name, playtime_minutes = excluded.playtime_minutes",
-            params![b, s.appid, names.get(&s.appid).copied().unwrap_or(""), s.minutes],
-        )?;
     }
-    let listed: std::collections::HashSet<String> = list.titles.iter().map(psn::Title::appid).chain(list.unreadable.iter().cloned()).collect();
+    let listed: HashSet<String> = list.titles.iter().map(psn::Title::appid).chain(list.unreadable.iter().cloned()).collect();
     let remove_missing = list.complete && list.skipped == 0 && !listed.is_empty();
-    console_events::record_psn(tx, &list.titles, &list.unreadable, remove_missing, now.timestamp())?;
-    let merged = console_events::reconcile(tx)?.merged_away as u32;
-    let added = added.saturating_sub(merged);
-    let removed = if remove_missing {
-        let mut stmt = tx.prepare("SELECT appid FROM owned_games WHERE store_account = ?1")?;
-        let gone: Vec<String> = stmt.query_map([&b], |r| r.get::<_, String>(0))?.collect::<rusqlite::Result<Vec<_>>>()?.into_iter().filter(|a| !listed.contains(a)).collect();
-        drop(stmt);
-        for a in &gone {
-            tx.execute("DELETE FROM owned_games WHERE store_account = ?1 AND appid = ?2", params![b, a])?;
-        }
+    let basis = |appid: &str| moth_core::events::derive::psn_basis(console_events::PSN_ACCOUNT, appid, now.timestamp());
+    let record = |tx: &Connection| console_events::record_psn(tx, &list.titles, &list.unreadable, remove_missing, now.timestamp());
+    let done = apply_lifetime_store_in(
+        tx,
+        &LifetimeRead { connector: Connector::PlayStation, account, replaced: None, source: "playstation", previous: &previous, lower: &lower, lifetime: &list.titles, unreadable: &list.unreadable, games, keep_listed: false, listed: &listed, remove_missing, basis: &basis, record: &record },
+        since,
+        now,
+    )?;
+    if remove_missing {
         for a in psn_previous(tx)?.keys().filter(|a| !listed.contains(*a)) {
             tx.execute("DELETE FROM psn_minutes WHERE appid = ?1", [a])?;
         }
-        gone.len()
-    } else {
-        0
-    };
-    repo::mirror_shared_games(tx, &b, &before)?;
+    }
     log::info!(
-        "playstation: {} titles{}, {} unreadable or skipped, {} sessions, {} capped, {} lower waiting, {removed} removed",
+        "playstation: {} titles{}, {} unreadable or skipped, {} sessions ({} merged with Remote Play), {} capped, {} lower waiting, {} removed",
         list.titles.len(),
         if list.complete && list.skipped == 0 { "" } else { " (partial list, nothing removed)" },
         list.unreadable.len() + list.skipped,
-        plan.gains.len(),
-        plan.capped,
-        plan.lower
+        done.gains,
+        done.merged_away,
+        done.capped,
+        done.lower,
+        done.removed
     );
-    Ok(added)
+    Ok(done.added)
+}
+
+/// One read of a store that reports lifetime minutes per game (PlayStation, Xbox Live, EA app): what
+/// the lifetime-minutes rule (`psn::plan`) needs, the games to keep in the bucket and how to record the
+/// poll on the console log.
+pub(crate) struct LifetimeRead<'a> {
+    pub connector: Connector,
+    pub account: &'a str,
+    /// The account this connector held before, when the read is for another one: its bucket is emptied.
+    pub replaced: Option<&'a str>,
+    pub source: &'static str,
+    pub previous: &'a HashMap<String, i64>,
+    pub lower: &'a HashMap<String, i64>,
+    pub lifetime: &'a [psn::Title],
+    pub unreadable: &'a [String],
+    /// The games to write to the bucket, by appid, with their names.
+    pub games: Vec<(String, &'a str)>,
+    /// Every listed game gets a row (minutes from this read or the last baseline, else kept); otherwise
+    /// only games with a believable total from this read are written.
+    pub keep_listed: bool,
+    pub listed: &'a HashSet<String>,
+    pub remove_missing: bool,
+    pub basis: &'a dyn Fn(&str) -> String,
+    pub record: &'a dyn Fn(&Connection) -> anyhow::Result<()>,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub(crate) struct LifetimeApplied {
+    /// New sessions this read recorded that are still there after the console log was reconciled.
+    pub added: u32,
+    pub gains: usize,
+    pub merged_away: usize,
+    pub capped: usize,
+    pub lower: usize,
+    pub removed: usize,
+}
+
+/// The shared pipeline of the lifetime-minutes stores: gains since `since` become sessions, the
+/// bucket's games and totals are written, the poll goes on the console log, games missing from a
+/// whole list leave the bucket, and the log is reconciled. A session the reconcile took back (merged
+/// with Remote Play) is not counted as new.
+pub(crate) fn apply_lifetime_store_in(tx: &Connection, read: &LifetimeRead, since: Option<DateTime<Utc>>, now: DateTime<Utc>) -> anyhow::Result<LifetimeApplied> {
+    let plan = psn::plan(read.previous, read.lower, read.lifetime, read.unreadable, since, now);
+    let mut new_rows = Vec::with_capacity(plan.gains.len());
+    for g in &plan.gains {
+        let (start, end) = (g.start.to_rfc3339(), g.end.to_rfc3339());
+        let basis = (read.basis)(&g.appid);
+        new_rows.push(repo::append_session_row(tx, &repo::NewSession { appid: &g.appid, start: &start, end: &end, minutes: g.minutes, source: Some(read.source), edited: false, kind: repo::KIND_AUTO, device: Some(g.device) }, Some(&basis))?);
+    }
+    if let Some(old) = read.replaced.filter(|old| *old != read.account) {
+        let ob = bucket(read.connector, old);
+        let before = repo::owned_appids(tx, &ob)?;
+        tx.execute("DELETE FROM owned_games WHERE store_account = ?1", [&ob])?;
+        repo::mirror_shared_games(tx, &ob, &before)?;
+    }
+    let b = bucket(read.connector, read.account);
+    let before = repo::owned_appids(tx, &b)?;
+    let stored: HashMap<&str, i64> = plan.stored.iter().filter(|s| s.minutes >= 0).map(|s| (s.appid.as_str(), s.minutes)).collect();
+    for (appid, name) in &read.games {
+        let from_read = stored.get(appid.as_str()).copied();
+        let known = if read.keep_listed { from_read.or_else(|| read.previous.get(appid).copied().filter(|m| *m >= 0)) } else { from_read };
+        if known.is_none() && !read.keep_listed {
+            continue;
+        }
+        tx.execute(
+            "INSERT INTO owned_games (store_account, appid, name, playtime_minutes, installed) VALUES (?1, ?2, ?3, ?4, NULL)
+             ON CONFLICT(store_account, appid) DO UPDATE SET name = excluded.name, playtime_minutes = CASE WHEN ?5 THEN excluded.playtime_minutes ELSE owned_games.playtime_minutes END",
+            params![b, appid, name, known.unwrap_or(0), known.is_some()],
+        )?;
+    }
+    (read.record)(tx)?;
+    let mut removed = 0;
+    if read.remove_missing {
+        for a in repo::owned_appids(tx, &b)?.iter().filter(|a| !read.listed.contains(*a)) {
+            tx.execute("DELETE FROM owned_games WHERE store_account = ?1 AND appid = ?2", params![b, a])?;
+            removed += 1;
+        }
+    }
+    let merged_away = console_events::reconcile(tx)?.merged_away;
+    let mut kept = 0u32;
+    {
+        let mut still = tx.prepare_cached("SELECT EXISTS(SELECT 1 FROM sessions WHERE id = ?1)")?;
+        for id in &new_rows {
+            if still.query_row([id], |r| r.get::<_, bool>(0))? {
+                kept += 1;
+            }
+        }
+    }
+    repo::mirror_shared_games(tx, &b, &before)?;
+    Ok(LifetimeApplied { added: kept, gains: plan.gains.len(), merged_away, capped: plan.capped, lower: plan.lower, removed })
 }
 
 pub(crate) fn sync_psn(conn: &mut Connection, data_dir: &Path, ctx: &Ctx) -> Result<u32, Failure> {
@@ -785,6 +900,10 @@ fn record_at(conn: &Connection, c: Connector, outcome: Result<u32, Failure>, now
         return;
     }
     let lang = repo::language(conn);
+    let failed = |row: &mut Row| {
+        row.fail_count = row.fail_count.saturating_add(1);
+        row.last_fail = Some(now.to_rfc3339());
+    };
     match outcome {
         Ok(_) => {
             row.changed_count = 0;
@@ -793,6 +912,7 @@ fn record_at(conn: &Connection, c: Connector, outcome: Result<u32, Failure>, now
             row.broken_in = None;
             row.fail_count = 0;
             row.last_fail = None;
+            row.retry_at = None;
         }
         Err(Failure::Changed(why)) => {
             log::warn!("{} connector stopped working: {why}", c.id());
@@ -801,6 +921,7 @@ fn record_at(conn: &Connection, c: Connector, outcome: Result<u32, Failure>, now
         }
         Err(Failure::Wiping | Failure::Busy(_)) => return,
         Err(Failure::Gone(why)) => {
+            failed(&mut row);
             row.changed_count = row.changed_count.saturating_add(1);
             if row.changed_count >= CHANGED_AFTER {
                 log::warn!("{} connector stopped working: {why}, {} times in a row", c.id(), row.changed_count);
@@ -812,14 +933,23 @@ fn record_at(conn: &Connection, c: Connector, outcome: Result<u32, Failure>, now
         }
         Err(f @ Failure::SignIn(_)) => {
             log::warn!("sign-in refused connector={} fail_count={}", c.id(), row.fail_count.saturating_add(1));
-            row.fail_count = row.fail_count.saturating_add(1);
-            row.last_fail = Some(now.to_rfc3339());
+            failed(&mut row);
             row.last_error = Some(f.sentence(lang, c));
         }
-        Err(Failure::Unreachable) => row.last_error = Some(Failure::Unreachable.sentence(lang, c)),
+        Err(Failure::Unreachable) => {
+            failed(&mut row);
+            row.last_error = Some(Failure::Unreachable.sentence(lang, c));
+        }
+        Err(f @ Failure::Limited(secs)) => {
+            log::warn!("{} connector rate limited, left alone for {secs}s", c.id());
+            failed(&mut row);
+            row.retry_at = Some((now + chrono::Duration::seconds(secs as i64)).to_rfc3339());
+            row.last_error = Some(f.sentence(lang, c));
+        }
         Err(f @ Failure::Waiting(_)) => row.last_error = Some(f.sentence(lang, c)),
         Err(Failure::Local(why)) => {
             log::warn!("{} connector couldn't save: {why}", c.id());
+            failed(&mut row);
             row.last_error = Some(unofficial::couldnt_save(lang, c));
         }
     }
@@ -831,7 +961,7 @@ fn sync_one(conn: &mut Connection, data_dir: &Path, c: Connector, ctx: &Ctx) -> 
     sync_pass(conn, data_dir, c, ctx, false)
 }
 
-/// `sync_one`, with the outcome noted on the row before `RUNNING` is released, so a Disconnect that
+/// `sync_one`, with the outcome noted on the row before `running` is released, so a Disconnect that
 /// was waiting cannot be undone by this sync's row save.
 fn sync_one_recorded(conn: &mut Connection, data_dir: &Path, c: Connector, ctx: &Ctx) -> Result<u32, Failure> {
     sync_pass(conn, data_dir, c, ctx, true)
@@ -839,7 +969,7 @@ fn sync_one_recorded(conn: &mut Connection, data_dir: &Path, c: Connector, ctx: 
 
 fn sync_pass(conn: &mut Connection, data_dir: &Path, c: Connector, ctx: &Ctx, record: bool) -> Result<u32, Failure> {
     let _claim = Claim::take(data_dir, c).ok_or(Failure::Busy(c))?;
-    let _one_at_a_time = RUNNING.lock().unwrap_or_else(|e| e.into_inner());
+    let _one_at_a_time = running(c);
     let _op = crate::diag::op("fetch");
     let started = std::time::Instant::now();
     log::info!("connector pass start connector={}", c.id());
@@ -866,6 +996,7 @@ fn failure_kind(f: &Failure) -> &'static str {
         Failure::Waiting(_) => "waiting",
         Failure::Wiping => "wiping",
         Failure::Busy(_) => "busy",
+        Failure::Limited(_) => "rate_limited",
     }
 }
 
@@ -904,7 +1035,8 @@ fn sync_due(conn: &mut Connection, data_dir: &Path, ctx: &Ctx) -> Vec<(Connector
         }
         let due = if ON_PHONE { phone_due(conn, c, &row, ctx.now) } else { row.last_sync.as_deref().and_then(|at| crate::sync_state::seconds_since(at, ctx.now)).is_none_or(|s| s >= SYNC_EVERY_HOURS * 3600) };
         let since_fail = row.last_fail.as_deref().and_then(|at| crate::sync_state::seconds_since(at, ctx.now));
-        if row.connected && due && unofficial::may_sync(row.broken_in.as_deref(), APP_VERSION) && unofficial::may_retry(row.fail_count, since_fail) {
+        let limited = row.retry_at.as_deref().and_then(parse_time).is_some_and(|at| at > ctx.now);
+        if row.connected && due && !limited && unofficial::may_sync(row.broken_in.as_deref(), APP_VERSION) && unofficial::may_retry(row.fail_count, since_fail) {
             tried.push((c, sync_one_recorded(conn, data_dir, c, ctx)));
         }
     }
@@ -1070,7 +1202,7 @@ fn connect_experimental_blocking(app: AppHandle, id: String, pasted: String) -> 
     require_on(&conn_for_lang, c)?;
     let pasted = crate::connectors::of(c).sign_in(&state, &wiping, &pasted)?;
     let _claim = Claim::take(&state.data_dir, c).ok_or_else(|| unofficial::already_syncing(repo::language(&conn_for_lang), c))?;
-    let _one_at_a_time = RUNNING.lock().unwrap_or_else(|e| e.into_inner());
+    let _one_at_a_time = running(c);
     let mut conn = state.open()?;
     require_on(&conn, c)?;
     let games = crate::connectors::of(c).connect(&mut conn, &state, &wiping, &app, &pasted)?;
@@ -1120,7 +1252,7 @@ pub async fn disconnect_experimental(app: AppHandle, id: String) -> IpcResult<Ex
 }
 
 fn disconnect(conn: &Connection, data_dir: &Path, c: Connector) -> Result<(), String> {
-    let _one_at_a_time = RUNNING.lock().unwrap_or_else(|e| e.into_inner());
+    let _one_at_a_time = running(c);
     crate::secrets::remove(&auth_path(data_dir, c)).map_err(|e| {
         log::warn!("unofficial: could not remove the login reason={}", moth_core::diag_log::value(&e.to_string()));
         moth_core::i18n::tr(repo::language(conn), "Could not remove the sign-in.")
@@ -1133,6 +1265,28 @@ fn disconnect(conn: &Connection, data_dir: &Path, c: Connector) -> Result<(), St
         crate::choice_psn::withdraw(conn).map_err(|e| e.to_string())?;
     }
     Ok(())
+}
+
+/// A PlayStation gain kept while no answer about Remote Play existed, then "take streams off" saved:
+/// the next reconcile (any connector's) merges it away. Answers how many PlayStation sessions there are.
+#[cfg(test)]
+pub(crate) fn psn_gain_the_next_reconcile_merges(conn: &Connection) -> usize {
+    use chrono::TimeZone;
+    let played = Utc.with_ymd_and_hms(2026, 10, 15, 22, 0, 0).unwrap();
+    let now = Utc.with_ymd_and_hms(2026, 10, 16, 9, 0, 0).unwrap();
+    let title = |minutes| psn::Title { title_id: "PPSA1".into(), name: "Game PPSA1".into(), category: "ps5_native_game".into(), minutes, last_played: Some(played) };
+    let list = |minutes| PsnList { titles: vec![title(minutes)], unreadable: vec![], skipped: 0, complete: true, images: vec![] };
+    apply_psn(conn, "me", &list(600), None, now).unwrap();
+    let (s, e) = ((played - chrono::Duration::minutes(72)).to_rfc3339(), played.to_rfc3339());
+    repo::append_session(conn, &repo::NewSession { appid: "ps:ppsa1", start: &s, end: &e, minutes: 72.0, source: Some("remote_play"), edited: false, kind: repo::KIND_AUTO, device: Some("PS5") }).unwrap();
+    assert_eq!(apply_psn(conn, "me", &list(672), None, now + chrono::Duration::hours(1)).unwrap(), 1, "no answer yet: the gain stays");
+    crate::choice_rules::remember(conn, moth_core::choices::ChoiceKind::StreamVsPsn, moth_core::choices::ANY, crate::choice_stream::DEDUCT).unwrap();
+    psn_session_count(conn)
+}
+
+#[cfg(test)]
+pub(crate) fn psn_session_count(conn: &Connection) -> usize {
+    repo::load_sessions(conn).unwrap().into_iter().filter(|s| s.source.as_deref() == Some("playstation")).count()
 }
 
 #[cfg(test)]
@@ -1842,7 +1996,7 @@ mod tests {
     #[test]
     fn delete_all_waits_for_a_sync_in_flight() {
         let hold = std::thread::spawn(|| {
-            let _g = RUNNING.lock().unwrap_or_else(|e| e.into_inner());
+            let _g = running(Connector::PlayStation);
             std::thread::sleep(Duration::from_millis(150));
         });
         std::thread::sleep(Duration::from_millis(30));
@@ -2103,7 +2257,7 @@ mod tests {
             assert!(matches!(outcome, Err(Failure::Gone(_))), "{outcome:?}");
             record_at(&conn, Connector::PlayStation, outcome, now());
             let row = load_row(&conn, Connector::PlayStation).unwrap();
-            assert_eq!((row.changed_count, row.broken_in.is_some(), row.fail_count), (i, i == 3, 0), "after {i}");
+            assert_eq!((row.changed_count, row.broken_in.is_some(), row.fail_count), (i, i == 3, i), "after {i}");
         }
         record_at(&conn, Connector::PlayStation, Ok(0), now());
         assert_eq!(load_row(&conn, Connector::PlayStation).unwrap().changed_count, 0);
@@ -2115,16 +2269,17 @@ mod tests {
     }
 
     #[test]
-    fn being_offline_never_feeds_the_sign_in_backoff() {
+    fn being_offline_backs_off_but_never_asks_to_sign_in_again() {
         let conn = db();
         connected(&conn, Connector::PlayStation, "me");
         for _ in 0..8 {
             record_at(&conn, Connector::PlayStation, Err(Failure::Unreachable), now());
         }
         let row = load_row(&conn, Connector::PlayStation).unwrap();
-        assert_eq!((row.fail_count, row.last_fail), (0, None));
+        assert_eq!((row.fail_count, row.last_fail.is_some()), (8, true));
         assert_eq!(row.last_error.as_deref(), Some("Couldn't reach Sony; Moth tries again later."));
-        assert!(unofficial::may_retry(row.fail_count, None));
+        assert!(!unofficial::may_retry(row.fail_count, Some(3600)));
+        assert!(unofficial::may_retry(row.fail_count, Some(24 * 3600)), "never more than a day");
     }
 
     #[test]
@@ -2211,7 +2366,7 @@ mod tests {
 
     #[test]
     fn a_captive_portal_a_404_a_500_or_nothing_is_a_bad_day_not_a_changed_service() {
-        for (body, status) in [("<html>Welcome to the hotel wifi</html>", 200), ("", 500), ("", 200), ("oops", 502), ("slow down", 429)] {
+        for (body, status) in [("<html>Welcome to the hotel wifi</html>", 200), ("", 500), ("", 200), ("oops", 502)] {
             let dir = scratch();
             let mut conn = db();
             connected(&conn, Connector::PlayStation, "me");
@@ -2222,7 +2377,7 @@ mod tests {
             record_at(&conn, Connector::PlayStation, outcome, now());
             let row = load_row(&conn, Connector::PlayStation).unwrap();
             assert_eq!(row.broken_in, None, "{status}: sync stays allowed");
-            assert_eq!((row.fail_count, row.last_error.as_deref()), (0, Some("Couldn't reach Sony; Moth tries again later.")));
+            assert_eq!((row.fail_count, row.last_error.as_deref()), (1, Some("Couldn't reach Sony; Moth tries again later.")));
             std::fs::remove_dir_all(dir).ok();
         }
     }
@@ -2713,5 +2868,89 @@ mod tests {
         assert!(!waiting.contains("Moth can't tell"), "{waiting}");
         assert_ne!(Failure::Wiping.sentence(de, Connector::PlayStation), moth_core::background::Refusal::Wiping.message());
         assert!(!moth_core::nintendo::code_from_link(de, "https://example.com", "st").unwrap_err().contains("That isn't"));
+    }
+
+    #[test]
+    fn a_gain_merged_with_remote_play_is_not_counted_as_new() {
+        let mut conn = db_deducting_streams();
+        let played = Utc.with_ymd_and_hms(2026, 10, 15, 22, 0, 0).unwrap();
+        let now = Utc.with_ymd_and_hms(2026, 10, 16, 9, 0, 0).unwrap();
+        apply(&mut conn, &[title("PPSA1", 600, played)], now).unwrap();
+        stream_session(&conn, played - chrono::Duration::minutes(72), 72);
+        assert_eq!(apply(&mut conn, &[title("PPSA1", 672, played)], now + chrono::Duration::hours(1)).unwrap(), 0, "the stream already holds it");
+        stream_session(&conn, now + chrono::Duration::hours(3), 10);
+        let later = now + chrono::Duration::hours(5);
+        assert_eq!(apply(&mut conn, &[title("PPSA1", 702, later)], now + chrono::Duration::hours(6)).unwrap(), 1, "part of it is left, so it is new");
+        assert_eq!(psn_sessions(&conn), vec![20.0]);
+    }
+
+    #[test]
+    fn a_merge_of_an_older_gain_does_not_take_from_this_pass() {
+        let conn = db();
+        assert_eq!(psn_gain_the_next_reconcile_merges(&conn), 1);
+        let played = Utc.with_ymd_and_hms(2026, 10, 16, 20, 0, 0).unwrap();
+        let other = psn::Title { title_id: "PPSA2".into(), name: "Game PPSA2".into(), category: "ps5_native_game".into(), minutes: 100, last_played: Some(played) };
+        let first = PsnList { titles: vec![psn::Title { last_played: Some(played - chrono::Duration::hours(2)), ..other.clone() }], unreadable: vec!["ps:ppsa1".into()], skipped: 0, complete: false, images: vec![] };
+        let grown = PsnList { titles: vec![psn::Title { minutes: 140, ..other }], ..first.clone() };
+        apply_psn(&conn, "me", &first, None, played - chrono::Duration::hours(1)).unwrap();
+        assert_eq!(apply_psn(&conn, "me", &grown, None, played + chrono::Duration::hours(1)).unwrap(), 1, "the old gain merged away is not this pass's");
+        assert_eq!(psn_session_count(&conn), 1);
+    }
+
+    #[test]
+    fn a_disconnect_of_one_connector_does_not_wait_for_another_ones_sync() {
+        let hold = std::thread::spawn(|| {
+            let _g = running(Connector::PlayStation);
+            std::thread::sleep(Duration::from_millis(900));
+        });
+        std::thread::sleep(Duration::from_millis(50));
+        let t = std::time::Instant::now();
+        drop(running(Connector::Nintendo));
+        assert!(t.elapsed() < Duration::from_millis(450), "Nintendo is not behind PlayStation");
+        let t = std::time::Instant::now();
+        drop(running(Connector::PlayStation));
+        assert!(t.elapsed() >= Duration::from_millis(300), "the same connector still waits");
+        hold.join().unwrap();
+    }
+
+    #[test]
+    fn being_offline_or_limited_spaces_out_automatic_tries() {
+        let conn = db();
+        connected(&conn, Connector::PlayStation, "me");
+        record_at(&conn, Connector::PlayStation, Err(Failure::Unreachable), now());
+        let row = load_row(&conn, Connector::PlayStation).unwrap();
+        assert_eq!((row.fail_count, row.last_fail.is_some(), row.retry_at), (1, true, None));
+        assert!(!unofficial::may_retry(row.fail_count, Some(60)), "not again on the next routines pass");
+        record_at(&conn, Connector::PlayStation, Err(Failure::Local("disk".into())), now());
+        record_at(&conn, Connector::PlayStation, Err(Failure::Limited(7200)), now());
+        let row = load_row(&conn, Connector::PlayStation).unwrap();
+        assert_eq!(row.fail_count, 3);
+        assert_eq!(row.retry_at.as_deref().and_then(parse_time), Some(now() + chrono::Duration::hours(2)));
+        record_at(&conn, Connector::PlayStation, Ok(1), now());
+        let row = load_row(&conn, Connector::PlayStation).unwrap();
+        assert_eq!((row.fail_count, row.last_fail, row.retry_at), (0, None, None));
+    }
+
+    #[test]
+    fn a_429_is_limited_for_its_retry_after_and_the_routines_leave_it_alone() {
+        let stub = crate::stub_http::serve_posted_raw(|_, _| (crate::stub_http::Answer::status(429), vec![("Retry-After", "120".to_string())]));
+        let http = client(false).unwrap();
+        assert_eq!(text(http.get(format!("{}/x", stub.base)).send(), "the play history"), Err(Failure::Limited(120)));
+        let dir = scratch();
+        let mut conn = db();
+        on(&conn);
+        let user = repo::current_user(&conn).unwrap();
+        repo::set_settings_toggle(&conn, &user, crate::routines::AUTO_SYNC_KEY, true).unwrap();
+        save_row(&conn, Connector::PlayStation, &Row { account: Some("me".into()), connected: true, retry_at: Some((now() + chrono::Duration::minutes(5)).to_rfc3339()), ..Default::default() }).unwrap();
+        assert!(sync_due(&mut conn, &dir, &Ctx { net: &Net::live(), wiping: &Wiping::default(), now: now() }).is_empty());
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn json_text_checks_without_keeping_a_tree_and_json_value_parses_once() {
+        assert_eq!(json_text("{\"a\":1}".into()), Ok("{\"a\":1}".to_string()));
+        assert_eq!(json_text("<html>".into()), Err(Failure::Unreachable));
+        assert_eq!(json_value("[1]").unwrap(), serde_json::json!([1]));
+        assert!(client(true).is_ok() && client(false).is_ok() && FOLLOWING.get().is_some() && NOT_FOLLOWING.get().is_some(), "built once, then shared");
     }
 }

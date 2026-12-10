@@ -16,6 +16,11 @@ pub fn load(data_dir: &Path) -> Option<Status> {
 
 /// What a run found out: a problem is stored (with a longer wait each time in a row), no problem removes the file.
 pub fn record(data_dir: &Path, run: Option<Problem>, now: DateTime<Utc>) {
+    record_paused(data_dir, run, now, None);
+}
+
+/// `record`, where a 429's `Retry-After` (`pause_secs`) moves the next try later than the usual wait.
+pub fn record_paused(data_dir: &Path, run: Option<Problem>, now: DateTime<Utc>, pause_secs: Option<u64>) {
     let path = data_dir.join(FILE);
     let Some(found) = run else {
         if path.exists() {
@@ -25,7 +30,13 @@ pub fn record(data_dir: &Path, run: Option<Problem>, now: DateTime<Utc>) {
         }
         return;
     };
-    let status = problem::failed_again(load(data_dir).as_ref(), found, now);
+    let mut status = problem::failed_again(load(data_dir).as_ref(), found, now);
+    if let Some(secs) = pause_secs {
+        let until = now + chrono::Duration::seconds(secs as i64);
+        if DateTime::parse_from_rfc3339(&status.retry_at).map_or(true, |at| at < until) {
+            status.retry_at = until.to_rfc3339();
+        }
+    }
     match serde_json::to_value(&status) {
         Ok(doc) => {
             if let Err(e) = crate::json_io::write_json(&path, &doc) {
@@ -34,6 +45,11 @@ pub fn record(data_dir: &Path, run: Option<Problem>, now: DateTime<Utc>) {
         }
         Err(e) => log::warn!("hltb status could not be written reason={}", moth_core::diag_log::value(&e.to_string())),
     }
+}
+
+/// HowLongToBeat asked Moth to slow down and its wait is not over: no lookup is sent.
+pub fn rate_limited(data_dir: &Path, now: DateTime<Utc>) -> bool {
+    load(data_dir).is_some_and(|s| s.problem == Problem::RateLimited && !problem::retry_due(&s, now))
 }
 
 /// The Notifications entry and the game cards read this.
@@ -87,5 +103,18 @@ mod tests {
         assert!(load(&dir).is_none());
         record(&dir, Some(Problem::TimedOut), at(10));
         assert_eq!(load(&dir).map(|s| (s.problem, s.tries)), Some((Problem::TimedOut, 1)));
+    }
+
+    #[test]
+    fn a_429_waits_at_least_its_retry_after_and_only_a_rate_limit_holds_lookups() {
+        let dir = dir("paused");
+        record_paused(&dir, Some(Problem::RateLimited), at(10), Some(6 * 3600));
+        assert_eq!(load(&dir).unwrap().retry_at, at(16).to_rfc3339());
+        assert!(rate_limited(&dir, at(15)) && !rate_limited(&dir, at(16)));
+        record_paused(&dir, Some(Problem::RateLimited), at(17), Some(1));
+        assert!(load(&dir).unwrap().retry_at > (at(17) + chrono::Duration::seconds(1)).to_rfc3339(), "the usual wait when it is longer");
+        record(&dir, Some(Problem::Blocked), at(18));
+        assert!(!rate_limited(&dir, at(18)), "other problems keep the normal lookups");
+        std::fs::remove_dir_all(dir).ok();
     }
 }

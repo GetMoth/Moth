@@ -154,3 +154,47 @@ fn a_title_history_over_8_mb_is_read_whole_under_the_library_cap() {
     let list = titles(&XboxNet::at(&stub.base), &xsts).unwrap();
     assert_eq!(list.titles.iter().map(|t| t.name.as_str()).collect::<Vec<_>>(), ["Sea of Thieves"]);
 }
+
+fn xbox_read(games: &[(&str, i64, DateTime<Utc>)]) -> XboxRead {
+    let titles: Vec<XboxTitle> = games
+        .iter()
+        .map(|(id, _, at)| XboxTitle { title_id: id.to_string(), name: format!("Game {id}"), minutes: None, achievements: None, last_played: Some(*at), is_game: true, has_achievements: false, other_store: false, unlocked_count: 0 })
+        .collect();
+    let minutes: HashMap<String, i64> = games.iter().map(|(id, m, _)| (id.to_string(), *m)).collect();
+    let (lifetime, unreadable) = core_xbox::lifetime_titles(&titles, &minutes);
+    XboxRead { titles, lifetime, unreadable, complete: true, images: vec![] }
+}
+
+fn memory() -> Connection {
+    crate::db::open(Path::new(":memory:")).unwrap()
+}
+
+fn xbox_sessions(conn: &Connection) -> usize {
+    repo::load_sessions(conn).unwrap().into_iter().filter(|s| s.source.as_deref() == Some("xbox")).count()
+}
+
+#[test]
+fn an_xbox_gain_counts_even_when_the_same_pass_merges_an_older_playstation_gain() {
+    let conn = memory();
+    assert_eq!(crate::unofficial_connectors::psn_gain_the_next_reconcile_merges(&conn), 1);
+    let t = t0();
+    assert_eq!(apply(&conn, XUID, None, &xbox_read(&[("1717506444", 600, t - chrono::Duration::hours(30))]), None, t).unwrap(), 0);
+    let added = apply(&conn, XUID, None, &xbox_read(&[("1717506444", 660, t + chrono::Duration::hours(2))]), Some(t), t + chrono::Duration::hours(3)).unwrap();
+    assert_eq!(added, 1, "the merge took a PlayStation session, not this one");
+    assert_eq!(crate::unofficial_connectors::psn_session_count(&conn), 0);
+    assert_eq!(xbox_sessions(&conn), 1);
+}
+
+#[test]
+fn another_xbox_account_empties_the_old_accounts_bucket() {
+    let conn = memory();
+    let t = t0();
+    apply(&conn, "111", None, &xbox_read(&[("1717506444", 600, t)]), None, t).unwrap();
+    let old = crate::unofficial_connectors::bucket(Connector::XboxLive, "111");
+    assert_eq!(repo::owned_appids(&conn, &old).unwrap().len(), 1);
+    apply(&conn, "222", Some("111"), &xbox_read(&[("219630713", 60, t)]), None, t).unwrap();
+    assert!(repo::owned_appids(&conn, &old).unwrap().is_empty());
+    assert_eq!(repo::owned_appids(&conn, &crate::unofficial_connectors::bucket(Connector::XboxLive, "222")).unwrap().len(), 1);
+    let shared: i64 = conn.query_row("SELECT count(*) FROM shared_games WHERE appid = ?1", [moth_core::stores::Store::Xbox.appid("1717506444")], |r| r.get(0)).unwrap();
+    assert_eq!(shared, 0, "the old account's games leave the synced list");
+}

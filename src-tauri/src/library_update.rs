@@ -253,10 +253,10 @@ fn epic_library(env: &LibraryEnv, conn: &rusqlite::Connection, store_account: &s
         crate::fetch::Refresh::Moved => return Ok(None),
     };
     let ep = crate::fetch::EpicEndpoints::production();
-    let mut read = crate::epic_sync::read(conn, store_account, &auth, wine_prefix.as_deref(), &ep, chrono::Utc::now())?;
+    let mut read = crate::epic_sync::read(conn, store_account, &auth, wine_prefix.as_deref(), &ep, chrono::Utc::now(), env.gate)?;
     let app_names = match read.app_names.take() {
         Some(names) => Ok(names),
-        None => crate::fetch::fetch_epic_app_names(&ep, &auth).map_err(|e| e.to_string()),
+        None => crate::fetch::fetch_epic_app_names(&ep, &auth, env.gate).map_err(|e| e.to_string()),
     };
     let saved = crate::repo::load_owned_games(conn, store_account)?;
     believe_answer(Store::Epic, read.games.len(), &saved)?;

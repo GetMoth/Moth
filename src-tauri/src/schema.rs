@@ -165,6 +165,7 @@ fn step_1_before_versions(conn: &mut Connection, path: &Path) -> Result<()> {
     ensure_column(conn, "unofficial_state", "last_fail", "TEXT")?;
     ensure_column(conn, "unofficial_state", "identity", "TEXT")?;
     ensure_column(conn, "unofficial_state", "changed_count", "INTEGER NOT NULL DEFAULT 0")?;
+    ensure_column(conn, "unofficial_state", "retry_at", "TEXT")?;
     ensure_column(conn, "psn_minutes", "lower", "INTEGER")?;
     migrate_switch_days(conn)?;
     crate::schema_v20::migrate(conn, path.parent())?;

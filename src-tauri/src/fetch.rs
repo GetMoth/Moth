@@ -57,7 +57,7 @@ pub(crate) fn fetch_owned_games_from(url: &str, api_key: &str, steam_id: &str) -
 }
 
 fn owned_games_request(url: &str, api_key: &str, steam_id: &str) -> Result<Vec<SteamOwnedGame>> {
-    let client = reqwest::blocking::Client::new();
+    let client = plain_client();
     let resp = client
         .get(url)
         .query(&[
@@ -79,13 +79,29 @@ fn owned_games_request(url: &str, api_key: &str, steam_id: &str) -> Result<Vec<S
 
 pub(crate) const USER_AGENT: &str = concat!("Moth/", env!("CARGO_PKG_VERSION"), " (+https://github.com/", moth_core::public_repo!(), ")");
 
+pub(crate) const CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
+
+static TOKEN_CLIENT: std::sync::OnceLock<reqwest::blocking::Client> = std::sync::OnceLock::new();
+static HTTP_CLIENT: std::sync::OnceLock<reqwest::blocking::Client> = std::sync::OnceLock::new();
+static PLAIN_CLIENT: std::sync::OnceLock<reqwest::blocking::Client> = std::sync::OnceLock::new();
+
+/// The sign-in client: never follows a redirect. Built once and shared, so connections are pooled.
 pub(crate) fn token_client() -> Result<reqwest::blocking::Client> {
-    reqwest::blocking::Client::builder().user_agent(USER_AGENT).redirect(reqwest::redirect::Policy::none()).build().context("could not set up a safe connection for the sign-in")
+    if let Some(c) = TOKEN_CLIENT.get() {
+        return Ok(c.clone());
+    }
+    let built = reqwest::blocking::Client::builder().user_agent(USER_AGENT).connect_timeout(CONNECT_TIMEOUT).redirect(reqwest::redirect::Policy::none()).build().context("could not set up a safe connection for the sign-in")?;
+    Ok(TOKEN_CLIENT.get_or_init(|| built).clone())
 }
 
 /// The client for GOG and Epic calls: it names itself, as GOG's bot filter expects of a client.
 pub(crate) fn http_client() -> reqwest::blocking::Client {
-    reqwest::blocking::Client::builder().user_agent(USER_AGENT).build().unwrap_or_else(|_| reqwest::blocking::Client::new())
+    HTTP_CLIENT.get_or_init(|| reqwest::blocking::Client::builder().user_agent(USER_AGENT).connect_timeout(CONNECT_TIMEOUT).build().unwrap_or_else(|_| reqwest::blocking::Client::new())).clone()
+}
+
+/// The client for Steam's Web API and store calls (no user agent of ours, as before).
+fn plain_client() -> reqwest::blocking::Client {
+    PLAIN_CLIENT.get_or_init(|| reqwest::blocking::Client::builder().connect_timeout(CONNECT_TIMEOUT).build().unwrap_or_else(|_| reqwest::blocking::Client::new())).clone()
 }
 
 /// A network error without its URL: reqwest puts the whole request URL, query string included,
@@ -558,13 +574,14 @@ fn fetch_library_page(client: &reqwest::blocking::Client, url: &reqwest::Url, ac
     moth_core::store_answer::epic_library_page(&body).map_err(crate::store_unreadable::from_answer)
 }
 
-fn fetch_library_ids(client: &reqwest::blocking::Client, ep: &EpicEndpoints, access_token: &str) -> Result<LibraryScan> {
+fn fetch_library_ids(client: &reqwest::blocking::Client, ep: &EpicEndpoints, access_token: &str, gate: &Gate) -> Result<LibraryScan> {
     let url = epic_url(&ep.library, &["library", "api", "public", "items"])?;
     let mut ids: Vec<String> = vec![];
     let mut seen: HashSet<String> = HashSet::new();
     let mut app_names: HashMap<String, String> = HashMap::new();
     let (mut cursor, mut state_token): (Option<String>, Option<String>) = (None, None);
     for page in 0..EPIC_MAX_PAGES {
+        gate.check().map_err(|_| anyhow!("Epic library read stopped"))?;
         let library = fetch_library_page(client, &url, access_token, cursor.as_deref())?;
         for r in library.records {
             let Some(item) = r.catalog_item_id else { continue };
@@ -600,8 +617,8 @@ pub fn epic_state_answer_is_valid(answer: &Value) -> bool {
 }
 
 /// appName to catalogItemId from the library pages alone (no catalog lookups), for the play time answer when the full reload was skipped.
-pub fn fetch_epic_app_names(ep: &EpicEndpoints, auth: &Value) -> Result<HashMap<String, String>> {
-    Ok(fetch_library_ids(&http_client(), ep, access_token(auth, "epic")?)?.app_names)
+pub fn fetch_epic_app_names(ep: &EpicEndpoints, auth: &Value, gate: &Gate) -> Result<HashMap<String, String>> {
+    Ok(fetch_library_ids(&http_client(), ep, access_token(auth, "epic")?, gate)?.app_names)
 }
 
 /// Asks Epic whether the library changed since `token`. Any failure is "don't know", which callers treat as changed.
@@ -621,19 +638,19 @@ pub fn fetch_epic_library(auth: &Value, wine_prefix: Option<&str>) -> Result<Has
 }
 
 pub fn fetch_epic_library_from(ep: &EpicEndpoints, auth: &Value, wine_prefix: Option<&str>) -> Result<EpicFetch> {
-    fetch_epic_library_keeping(ep, auth, wine_prefix, &HashMap::new())
+    fetch_epic_library_keeping(ep, auth, wine_prefix, &HashMap::new(), &Gate::default())
 }
 
 /// `fetch_epic_library_from`, where an id the catalog did not name keeps the name in `known`
 /// (keyed `epic:<id>`) and only a never-seen id gets the `Epic <id>` placeholder.
-pub fn fetch_epic_library_keeping(ep: &EpicEndpoints, auth: &Value, wine_prefix: Option<&str>, known: &HashMap<String, String>) -> Result<EpicFetch> {
-    traced("epic", "epic library and catalog", |f: &EpicFetch| f.games.len(), || epic_library_request(ep, auth, wine_prefix, known))
+pub fn fetch_epic_library_keeping(ep: &EpicEndpoints, auth: &Value, wine_prefix: Option<&str>, known: &HashMap<String, String>, gate: &Gate) -> Result<EpicFetch> {
+    traced("epic", "epic library and catalog", |f: &EpicFetch| f.games.len(), || epic_library_request(ep, auth, wine_prefix, known, gate))
 }
 
-fn epic_library_request(ep: &EpicEndpoints, auth: &Value, wine_prefix: Option<&str>, known: &HashMap<String, String>) -> Result<EpicFetch> {
+fn epic_library_request(ep: &EpicEndpoints, auth: &Value, wine_prefix: Option<&str>, known: &HashMap<String, String>, gate: &Gate) -> Result<EpicFetch> {
     let access_token = access_token(auth, "epic")?;
     let client = http_client();
-    let LibraryScan { ids, app_names, state_token } = fetch_library_ids(&client, ep, access_token)?;
+    let LibraryScan { ids, app_names, state_token } = fetch_library_ids(&client, ep, access_token, gate)?;
     if ids.is_empty() {
         return Ok(EpicFetch { games: HashMap::new(), app_names, state_token, unconfirmed: HashSet::new() });
     }
@@ -642,6 +659,7 @@ fn epic_library_request(ep: &EpicEndpoints, auth: &Value, wine_prefix: Option<&s
     let mut unconfirmed: HashSet<String> = HashSet::new();
     let mut failed_batches = 0usize;
     for batch in ids.chunks(40) {
+        gate.check().map_err(|_| anyhow!("Epic catalog read stopped"))?;
         match fetch_catalog_titles(&client, ep, access_token, batch) {
             Ok(found) => titles.extend(found),
             Err(e) => {
@@ -914,7 +932,7 @@ fn fetch_appdetails_cache_at(
         cache.failures.remove(STEAM_PAUSED);
     }
 
-    let client = reqwest::blocking::Client::new();
+    let client = plain_client();
     let mut checked = 0;
     let mut failed = 0;
     for (i, (appid, g)) in pending.iter().enumerate() {
@@ -1384,7 +1402,7 @@ pub fn fetch_profile(conn: &rusqlite::Connection, base: &str, api_key: &str, ste
     if profile.display_name.is_some() {
         return Ok(None);
     }
-    let client = reqwest::blocking::Client::new();
+    let client = plain_client();
     let resp = client
         .get(format!("{base}/ISteamUser/GetPlayerSummaries/v2/"))
         .query(&[(moth_core::steam_qr::credential_param(api_key), api_key), ("steamids", steam_id)])
@@ -1471,7 +1489,7 @@ mod tests {
     #[test]
     fn epic_library_records_keep_their_app_names_for_the_play_time_answer() {
         let stub = epic_stub(|_| (200, json!({"records": [{"catalogItemId": "item1", "appName": "Sugar"}, {"catalogItemId": "item2", "appName": ""}, {"catalogItemId": "item3"}, {"appName": "Orphan"}], "responseMetadata": {}}).to_string()));
-        let names = fetch_epic_app_names(&epic_ep(&stub), &epic_auth()).unwrap();
+        let names = fetch_epic_app_names(&epic_ep(&stub), &epic_auth(), &Gate::default()).unwrap();
         assert_eq!(names, HashMap::from([("Sugar".to_string(), "item1".to_string())]));
         assert_eq!(stub.count("/catalog/"), 0, "no title lookups for the names alone");
         let got = fetch_epic_library_from(&epic_ep(&stub), &epic_auth(), None).unwrap();
@@ -1493,7 +1511,7 @@ mod tests {
     fn a_failed_catalog_batch_keeps_stored_names_and_the_rest_of_the_reload_still_applies() {
         let stub = crate::stub_http::serve(|target| if target.starts_with("/catalog/") { (500, String::new()) } else { (200, epic_page(0..3, None, Some("tok"))) });
         let known = HashMap::from([("epic:item0".to_string(), "Real Zero".to_string()), ("epic:item1".to_string(), "Real One".to_string())]);
-        let got = fetch_epic_library_keeping(&epic_ep(&stub), &epic_auth(), None, &known).unwrap();
+        let got = fetch_epic_library_keeping(&epic_ep(&stub), &epic_auth(), None, &known, &Gate::default()).unwrap();
         assert_eq!(got.games.len(), 3, "ownership is applied");
         assert_eq!((got.games["epic:item0"].name.as_str(), got.games["epic:item1"].name.as_str()), ("Real Zero", "Real One"), "a failed batch never replaces a stored name");
         assert_eq!(got.games["epic:item2"].name, "Epic item2", "only a never-seen id is a placeholder");
@@ -1518,7 +1536,7 @@ mod tests {
     fn an_id_the_catalog_does_not_name_keeps_its_stored_name() {
         let stub = crate::stub_http::serve(|target| if target.starts_with("/catalog/") { (200, "{}".to_string()) } else { (200, epic_page(0..2, None, None)) });
         let known = HashMap::from([("epic:item0".to_string(), "Real Name".to_string())]);
-        let got = fetch_epic_library_keeping(&epic_ep(&stub), &epic_auth(), None, &known).unwrap();
+        let got = fetch_epic_library_keeping(&epic_ep(&stub), &epic_auth(), None, &known, &Gate::default()).unwrap();
         assert_eq!(got.games["epic:item0"].name, "Real Name");
         assert_eq!(got.games["epic:item1"].name, "Epic item1");
     }
