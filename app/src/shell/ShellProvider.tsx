@@ -173,12 +173,13 @@ export function ShellProvider({ initialScreen, captureKeys = true, children }: {
     if (next !== from) rememberScroll(from, window.scrollY);
     wantedTab.current = options?.tab ? { screen: next, tab: options.tab } : null;
     setScreen(next);
+    if (initialScreen === undefined) history.replaceState(history.state, "", `#${next}`);
     setPaletteOpen(false);
     setInboxOpen(false);
     setProfileOpen(false);
     if (window.scrollY > 0) window.scrollTo({ top: 0 });
     stopRestore.current = next !== from && !options?.tab && !peekSection() ? scrollWhenReachable(savedScroll(next), window, document) : () => {};
-  }, []);
+  }, [initialScreen]);
   const go = useCallback(
     (next: Screen, options?: GoOptions) => {
       const ticket = ++goTicket.current;

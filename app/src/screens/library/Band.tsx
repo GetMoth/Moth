@@ -12,7 +12,7 @@ export function Band({ band, installed, onPick }: BandProps) {
         <h2 className="pn-title">{t("Summary")}</h2>
       </div>
       <div className="lb-split" aria-hidden="true">
-        {band.map((s) => (
+        {band.some((x) => x.share > 0) && band.map((s) => (
           <span key={s.key} className="lb-split-seg" data-c={s.colour_key} title={`${s.label} · ${s.count_label}`} style={{ flexGrow: Math.max(0.004, s.share) }} />
         ))}
       </div>

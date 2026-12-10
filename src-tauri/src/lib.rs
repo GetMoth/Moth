@@ -166,6 +166,7 @@ pub mod lan_covers;
 pub mod lan_dates;
 pub mod lan_find;
 pub mod lan_keys;
+mod lan_lengths;
 pub mod cover_sync;
 pub mod pair_discovery;
 pub mod pairing;
@@ -627,6 +628,7 @@ fn invoke_handler() -> impl Fn(tauri::ipc::Invoke<tauri::Wry>) -> bool + Send + 
     updates::get_whats_new,
     updates::dismiss_whats_new,
     updates::defer_update,
+    updates::take_update_notice,
     unofficial_connectors::start_nintendo_login,
     unofficial_connectors::open_connector_page,
     unofficial_connectors::connect_experimental,

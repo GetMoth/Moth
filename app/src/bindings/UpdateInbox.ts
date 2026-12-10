@@ -3,7 +3,11 @@
 /**
  * The inbox item for a newer version that can be installed from here.
  */
-export type UpdateInbox = { title: string, 
+export type UpdateInbox = { 
+/**
+ * The last Update didn't install: the primary action goes to Settings and starts the install again.
+ */
+retry: boolean, title: string, 
 /**
  * The one line the manifest's notes carry.
  */

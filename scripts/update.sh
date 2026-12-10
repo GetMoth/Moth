@@ -13,7 +13,7 @@ Usage: moth-update [--pull] [--check] [--fix-hash] [--dry-run] [--help]
   --dry-run   print the commands that would change anything, run none of them
 
 The checkout is MOTH_REPO, else the checkout this script lives in, else MOTH_LEGACY_REPO_ROOT,
-else $HOME/Projects/BacklogApp.
+else $HOME/Projects/moth/code.
 USAGE
 }
 
@@ -44,7 +44,7 @@ if [ -n "${BASH_SOURCE[0]:-}" ]; then
 fi
 
 REPO=""
-for candidate in "${MOTH_REPO:-}" "$here" "${MOTH_LEGACY_REPO_ROOT:-}" "${HOME}/Projects/BacklogApp"; do
+for candidate in "${MOTH_REPO:-}" "$here" "${MOTH_LEGACY_REPO_ROOT:-}" "${HOME}/Projects/moth/code"; do
   [ -n "$candidate" ] || continue
   if is_checkout "$candidate"; then REPO="$candidate"; break; fi
   # An explicit MOTH_REPO that is wrong is an error, not a cue to guess elsewhere.

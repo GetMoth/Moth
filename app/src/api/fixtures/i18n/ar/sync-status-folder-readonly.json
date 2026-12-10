@@ -2,7 +2,7 @@
   "status": "ok",
   "back_label": "الإعدادات · الأجهزة",
   "title": "كل أجهزتك متزامنة",
-  "sub": "آخر مزامنة قبل 2 د",
+  "sub": "آخر مزامنة قبل 2 دقيقة",
   "progress": null,
   "sync_now_label": "زامن الآن",
   "sync_now_enabled": true,

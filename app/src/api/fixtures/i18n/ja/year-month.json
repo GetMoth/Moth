@@ -15,14 +15,14 @@
       "can_share": false,
       "avatar_url": null
     },
-    "hours_label": "57時間",
+    "hours_label": "64時間",
     "range_label": "9月のここまで · 1 – 9月26日",
     "delta": {
-      "label": "+23.7h",
+      "label": "+30.9h",
       "note": "9月 2025のこの時点より先行",
       "ahead": true
     },
-    "sentence": "12本にまたがり、22 日で。 1本を保留、そしてほとんどが 21:00 以降。 プレイした日の大半は Hollow Knight: Silksong です。",
+    "sentence": "13本にまたがり、24 日で。 1本をクリア, 1本を保留、そしてほとんどが 21:00 以降。",
     "top": [
       {
         "rank": 1,
@@ -32,35 +32,35 @@
       },
       {
         "rank": 2,
-        "appid": "813230",
-        "name": "Animal Well",
-        "hours_label": "5.2h"
+        "appid": "553420",
+        "name": "Tunic",
+        "hours_label": "7.5h"
       },
       {
         "rank": 3,
-        "appid": "local:zzz",
-        "name": "Zenless Zone Zero",
-        "hours_label": "4.3h"
+        "appid": "813230",
+        "name": "Animal Well",
+        "hours_label": "5.2h"
       }
     ],
     "stats": [
       {
-        "value": "22",
+        "value": "24",
         "label": "プレイした日数",
         "sub": "ここまでの26のうち"
       },
       {
-        "value": "38",
+        "value": "43",
         "label": "セッション",
         "sub": "1本あたり約1.5h"
       },
       {
-        "value": "12",
+        "value": "13",
         "label": "プレイしたゲーム",
-        "sub": ""
+        "sub": "今月の新規1"
       },
       {
-        "value": "0",
+        "value": "1",
         "label": "クリア済み",
         "sub": "1本を保留"
       }
@@ -76,7 +76,7 @@
     }
   },
   "overview": {
-    "lead": "9月7〜13日 が最も長い週で、19.9h でした。",
+    "lead": "9月7〜13日 が最も長い週で、21.5h でした。",
     "heading": "日ごと · 9月",
     "months": [
       {
@@ -89,7 +89,7 @@
         },
         "lit": true,
         "empty": false,
-        "fraction": 0.8671691792294809,
+        "fraction": 0.8026356589147288,
         "best": false,
         "selected": false,
         "aria": "9月1〜6日、17.3h、ほとんどがHollow Knight: Silksong",
@@ -120,7 +120,7 @@
       {
         "month": 9,
         "label": "7–13",
-        "hours_label": "19.9h",
+        "hours_label": "21.5h",
         "top": {
           "appid": "1030300",
           "name": "Hollow Knight: Silksong"
@@ -130,26 +130,26 @@
         "fraction": 1.0,
         "best": true,
         "selected": false,
-        "aria": "9月7〜13日、19.9h、ほとんどがHollow Knight: Silksong",
+        "aria": "9月7〜13日、21.5h、ほとんどがHollow Knight: Silksong",
         "rewind": null,
         "kind": "week",
-        "games": 4,
-        "sessions": 11,
+        "games": 5,
+        "sessions": 12,
         "top3": [
           {
             "appid": "1030300",
             "name": "Hollow Knight: Silksong"
           },
           {
-            "appid": "813230",
-            "name": "Animal Well"
+            "appid": "1205520",
+            "name": "Pentiment"
           },
           {
-            "appid": "1092790",
-            "name": "Inscryption"
+            "appid": "813230",
+            "name": "Animal Well"
           }
         ],
-        "peak_label": "9月7日 月 · 6.3h",
+        "peak_label": "9月12日 土 · 6.7h",
         "range_label": "9月7〜13日",
         "from": "2026-09-07",
         "partial": false,
@@ -158,33 +158,33 @@
       {
         "month": 9,
         "label": "14–20",
-        "hours_label": "8.5h",
+        "hours_label": "14.2h",
         "top": {
-          "appid": "1030300",
-          "name": "Hollow Knight: Silksong"
+          "appid": "553420",
+          "name": "Tunic"
         },
         "lit": true,
         "empty": false,
-        "fraction": 0.42688442211055283,
+        "fraction": 0.6594573643410854,
         "best": false,
         "selected": false,
-        "aria": "9月14〜20日、8.5h、ほとんどがHollow Knight: Silksong",
+        "aria": "9月14〜20日、14.2h、ほとんどがTunic",
         "rewind": null,
         "kind": "week",
-        "games": 4,
-        "sessions": 6,
+        "games": 5,
+        "sessions": 10,
         "top3": [
-          {
-            "appid": "1030300",
-            "name": "Hollow Knight: Silksong"
-          },
           {
             "appid": "553420",
             "name": "Tunic"
           },
           {
-            "appid": "local:zzz",
-            "name": "Zenless Zone Zero"
+            "appid": "1030300",
+            "name": "Hollow Knight: Silksong"
+          },
+          {
+            "appid": "1205520",
+            "name": "Pentiment"
           }
         ],
         "peak_label": "9月20日 日 · 4.6h",
@@ -200,7 +200,7 @@
         "top": null,
         "lit": false,
         "empty": false,
-        "fraction": 0.5621440536013401,
+        "fraction": 0.5203100775193799,
         "best": false,
         "selected": false,
         "aria": "9月21〜27日、11.2h",
@@ -257,12 +257,12 @@
       "step_label": "26日目（全30日）",
       "stats": [
         {
-          "value": "65.6h",
+          "value": "74h",
           "label": "順調"
         },
         {
-          "value": "6.3h",
-          "label": "最大 · 月 7"
+          "value": "6.7h",
+          "label": "最大 · 土 12"
         }
       ],
       "list_title": "毎週のトップゲーム",
@@ -284,7 +284,7 @@
               "label": "火 1",
               "short": "1",
               "hours_label": "17m",
-              "fraction": 0.04558629776021081,
+              "fraction": 0.04332582018532432,
               "top": {
                 "appid": "local:zzz",
                 "name": "Zenless Zone Zero"
@@ -298,7 +298,7 @@
               "label": "水 2",
               "short": "2",
               "hours_label": "5.3h",
-              "fraction": 0.8440052700922267,
+              "fraction": 0.8021537690959178,
               "top": {
                 "appid": "813230",
                 "name": "Animal Well"
@@ -312,7 +312,7 @@
               "label": "木 3",
               "short": "3",
               "hours_label": "19m",
-              "fraction": 0.04953886693017129,
+              "fraction": 0.04708239418983221,
               "top": {
                 "appid": "local:zzz",
                 "name": "Zenless Zone Zero"
@@ -326,7 +326,7 @@
               "label": "金 4",
               "short": "4",
               "hours_label": "1.8h",
-              "fraction": 0.2766798418972332,
+              "fraction": 0.26296018031555224,
               "top": {
                 "appid": "1030300",
                 "name": "Hollow Knight: Silksong"
@@ -340,7 +340,7 @@
               "label": "土 5",
               "short": "5",
               "hours_label": "4.2h",
-              "fraction": 0.6698287220026352,
+              "fraction": 0.6366140746306037,
               "top": {
                 "appid": "1030300",
                 "name": "Hollow Knight: Silksong"
@@ -354,7 +354,7 @@
               "label": "日 6",
               "short": "6",
               "hours_label": "5.3h",
-              "fraction": 0.8426877470355733,
+              "fraction": 0.800901577761082,
               "top": {
                 "appid": "753640",
                 "name": "Outer Wilds"
@@ -368,7 +368,7 @@
         },
         {
           "label": "7–13 9月",
-          "hours_label": "19.9h",
+          "hours_label": "21.5h",
           "month": 0,
           "pickable": false,
           "selected": false,
@@ -383,13 +383,13 @@
               "label": "月 7",
               "short": "7",
               "hours_label": "6.3h",
-              "fraction": 1.0,
+              "fraction": 0.9504132231404958,
               "top": {
                 "appid": "1030300",
                 "name": "Hollow Knight: Silksong"
               },
               "now": false,
-              "best": true,
+              "best": false,
               "aria": "月 7、6.3h、ほとんどがHollow Knight: Silksong",
               "date": "2026-09-07"
             },
@@ -397,7 +397,7 @@
               "label": "火 8",
               "short": "8",
               "hours_label": "3h",
-              "fraction": 0.4785243741765481,
+              "fraction": 0.4547958928124217,
               "top": {
                 "appid": "1030300",
                 "name": "Hollow Knight: Silksong"
@@ -411,7 +411,7 @@
               "label": "水 9",
               "short": "9",
               "hours_label": "1.4h",
-              "fraction": 0.21660079051383405,
+              "fraction": 0.20586025544703235,
               "top": {
                 "appid": "1092790",
                 "name": "Inscryption"
@@ -425,7 +425,7 @@
               "label": "木 10",
               "short": "10",
               "hours_label": "3.5h",
-              "fraction": 0.5480895915678525,
+              "fraction": 0.5209115952917607,
               "top": {
                 "appid": "1030300",
                 "name": "Hollow Knight: Silksong"
@@ -439,7 +439,7 @@
               "label": "金 11",
               "short": "11",
               "hours_label": "17m",
-              "fraction": 0.044005270092226614,
+              "fraction": 0.041823190583521165,
               "top": {
                 "appid": "local:zzz",
                 "name": "Zenless Zone Zero"
@@ -452,22 +452,22 @@
             {
               "label": "土 12",
               "short": "12",
-              "hours_label": "5.1h",
-              "fraction": 0.799209486166008,
+              "hours_label": "6.7h",
+              "fraction": 1.0,
               "top": {
                 "appid": "1030300",
                 "name": "Hollow Knight: Silksong"
               },
               "now": false,
-              "best": false,
-              "aria": "土 12、5.1h、ほとんどがHollow Knight: Silksong",
+              "best": true,
+              "aria": "土 12、6.7h、ほとんどがHollow Knight: Silksong",
               "date": "2026-09-12"
             },
             {
               "label": "日 13",
               "short": "13",
               "hours_label": "23m",
-              "fraction": 0.05981554677206851,
+              "fraction": 0.056849486601552715,
               "top": {
                 "appid": "local:zzz",
                 "name": "Zenless Zone Zero"
@@ -481,36 +481,36 @@
         },
         {
           "label": "14–20 9月",
-          "hours_label": "8.5h",
+          "hours_label": "14.2h",
           "month": 0,
           "pickable": false,
           "selected": false,
           "now": false,
           "top": {
-            "appid": "1030300",
-            "name": "Hollow Knight: Silksong"
+            "appid": "553420",
+            "name": "Tunic"
           },
-          "top_hours_label": "3.5h",
+          "top_hours_label": "7.5h",
           "units": [
             {
               "label": "月 14",
               "short": "14",
-              "hours_label": "1h",
-              "fraction": 0.16416337285902505,
+              "hours_label": "2.6h",
+              "fraction": 0.393939393939394,
               "top": {
-                "appid": "1030300",
-                "name": "Hollow Knight: Silksong"
+                "appid": "553420",
+                "name": "Tunic"
               },
               "now": false,
               "best": false,
-              "aria": "月 14、1h、ほとんどがHollow Knight: Silksong",
+              "aria": "月 14、2.6h、ほとんどがTunic",
               "date": "2026-09-14"
             },
             {
               "label": "火 15",
               "short": "15",
               "hours_label": "2.5h",
-              "fraction": 0.39288537549407115,
+              "fraction": 0.37340345604808417,
               "top": {
                 "appid": "1030300",
                 "name": "Hollow Knight: Silksong"
@@ -534,19 +534,22 @@
             {
               "label": "木 17",
               "short": "17",
-              "hours_label": "0h",
-              "fraction": -0.0,
-              "top": null,
+              "hours_label": "2.9h",
+              "fraction": 0.440771349862259,
+              "top": {
+                "appid": "1205520",
+                "name": "Pentiment"
+              },
               "now": false,
               "best": false,
-              "aria": "木 17、0h",
+              "aria": "木 17、2.9h、ほとんどがPentiment",
               "date": "2026-09-17"
             },
             {
               "label": "金 18",
               "short": "18",
               "hours_label": "24m",
-              "fraction": 0.06297760210803689,
+              "fraction": 0.05985474580515903,
               "top": {
                 "appid": "local:zzz",
                 "name": "Zenless Zone Zero"
@@ -559,19 +562,22 @@
             {
               "label": "土 19",
               "short": "19",
-              "hours_label": "0h",
-              "fraction": -0.0,
-              "top": null,
+              "hours_label": "1.2h",
+              "fraction": 0.17530678687703483,
+              "top": {
+                "appid": "553420",
+                "name": "Tunic"
+              },
               "now": false,
               "best": false,
-              "aria": "土 19、0h",
+              "aria": "土 19、1.2h、ほとんどがTunic",
               "date": "2026-09-19"
             },
             {
               "label": "日 20",
               "short": "20",
               "hours_label": "4.6h",
-              "fraction": 0.723056653491436,
+              "fraction": 0.6872026045579763,
               "top": {
                 "appid": "553420",
                 "name": "Tunic"
@@ -600,7 +606,7 @@
               "label": "月 21",
               "short": "21",
               "hours_label": "2.2h",
-              "fraction": 0.355467720685112,
+              "fraction": 0.3378412221387428,
               "top": {
                 "appid": "548430",
                 "name": "Deep Rock Galactic"
@@ -614,7 +620,7 @@
               "label": "火 22",
               "short": "22",
               "hours_label": "1h",
-              "fraction": 0.1604743083003953,
+              "fraction": 0.1525169045830203,
               "top": {
                 "appid": "1868140",
                 "name": "Dave the Diver"
@@ -628,7 +634,7 @@
               "label": "水 23",
               "short": "23",
               "hours_label": "3h",
-              "fraction": 0.47272727272727283,
+              "fraction": 0.4492862509391436,
               "top": {
                 "appid": "1030300",
                 "name": "Hollow Knight: Silksong"
@@ -642,7 +648,7 @@
               "label": "木 24",
               "short": "24",
               "hours_label": "3.3h",
-              "fraction": 0.5235836627140975,
+              "fraction": 0.4976208364638117,
               "top": {
                 "appid": "2379780",
                 "name": "Balatro"
@@ -656,7 +662,7 @@
               "label": "金 25",
               "short": "25",
               "hours_label": "1.6h",
-              "fraction": 0.25638998682476943,
+              "fraction": 0.2436764337590784,
               "top": {
                 "appid": "367520",
                 "name": "Hollow Knight"
@@ -680,14 +686,7 @@
           ]
         }
       ],
-      "same_top": {
-        "cover": {
-          "appid": "1030300",
-          "name": "Hollow Knight: Silksong"
-        },
-        "line": "Hollow Knight: Silksongが全4週でトップでした",
-        "hours_label": "32h"
-      },
+      "same_top": null,
       "zoom": null
     },
     "chapter": {
@@ -696,7 +695,7 @@
       "title": "トップのゲーム：Hollow Knight: Silksong",
       "line": [
         {
-          "text": "56.8h",
+          "text": "64.1h",
           "mono": true
         },
         {
@@ -704,7 +703,7 @@
           "mono": false
         },
         {
-          "text": "22",
+          "text": "24",
           "mono": true
         },
         {
@@ -716,7 +715,7 @@
           "mono": false
         },
         {
-          "text": "9月7日 月",
+          "text": "9月12日 土",
           "mono": true
         },
         {
@@ -724,7 +723,7 @@
           "mono": false
         },
         {
-          "text": "6.3h",
+          "text": "6.7h",
           "mono": true
         },
         {
@@ -734,22 +733,22 @@
       ],
       "stats": [
         {
-          "value": "56.8h",
+          "value": "64.1h",
           "label": "プレイ済み",
           "sub": ""
         },
         {
-          "value": "22",
+          "value": "24",
           "label": "日",
           "sub": ""
         },
         {
-          "value": "12",
+          "value": "13",
           "label": "ゲーム",
           "sub": ""
         },
         {
-          "value": "0",
+          "value": "1",
           "label": "クリア済み",
           "sub": ""
         }
@@ -759,22 +758,40 @@
         "appid": "1030300",
         "name": "Hollow Knight: Silksong"
       },
-      "finished": [],
-      "started": [],
+      "finished": [
+        {
+          "appid": "553420",
+          "name": "Tunic"
+        }
+      ],
+      "started": [
+        {
+          "appid": "1205520",
+          "name": "Pentiment"
+        }
+      ],
       "games": [
         {
           "appid": "1030300",
           "name": "Hollow Knight: Silksong",
           "hours_label": "32h",
-          "share_label": "56%",
+          "share_label": "50%",
           "fraction": 1.0,
           "top": true
+        },
+        {
+          "appid": "553420",
+          "name": "Tunic",
+          "hours_label": "7.5h",
+          "share_label": "12%",
+          "fraction": 0.2336321934945788,
+          "top": false
         },
         {
           "appid": "813230",
           "name": "Animal Well",
           "hours_label": "5.2h",
-          "share_label": "9%",
+          "share_label": "8%",
           "fraction": 0.16399082568807338,
           "top": false
         },
@@ -782,24 +799,16 @@
           "appid": "local:zzz",
           "name": "Zenless Zone Zero",
           "hours_label": "4.3h",
-          "share_label": "8%",
+          "share_label": "7%",
           "fraction": 0.134070058381985,
           "top": false
         },
         {
-          "appid": "553420",
-          "name": "Tunic",
-          "hours_label": "3.4h",
-          "share_label": "6%",
-          "fraction": 0.10592160133444536,
-          "top": false
-        },
-        {
-          "appid": "753640",
-          "name": "Outer Wilds",
-          "hours_label": "2.7h",
+          "appid": "1205520",
+          "name": "Pentiment",
+          "hours_label": "3.2h",
           "share_label": "5%",
-          "fraction": 0.08491451209341119,
+          "fraction": 0.10008340283569642,
           "top": false
         }
       ],
@@ -811,15 +820,15 @@
     },
     "kind": {
       "name": "マラソンランナー",
-      "why": "セッションの中央値は 105 分です。セッションは長めです。"
+      "why": "セッションの中央値は 103 分です。セッションは長めです。"
     },
     "glance": [
       {
         "key": "device",
         "tab": "time",
         "kicker": "よく使うデバイス",
-        "big": "92%",
-        "line": "PCで、56.8hのうち52.6h",
+        "big": "93%",
+        "line": "PCで、64.1hのうち59.8h",
         "cta": "時間",
         "cover": null,
         "device": "PC"
@@ -841,8 +850,8 @@
         "key": "finishing",
         "tab": "games",
         "kicker": "クリア",
-        "big": "0%",
-        "line": "プレイしたゲーム0/12本",
+        "big": "8%",
+        "line": "プレイしたゲーム1/13本",
         "cta": "ゲーム",
         "cover": null,
         "device": null
@@ -851,14 +860,22 @@
         "key": "night",
         "tab": "time",
         "kicker": "最も遊ぶ曜日",
-        "big": "日",
-        "line": "平均 3.4h、週で最も長い日",
+        "big": "月",
+        "line": "平均 3.7h、週で最も長い日",
         "cta": "時間",
         "cover": null,
         "device": null
       }
     ],
-    "balance": null,
+    "balance": {
+      "net": 0,
+      "net_label": "0",
+      "line": "始めた数と同じだけクリアしました。バックログの大きさは変わりません。",
+      "started": 1,
+      "finished": 1,
+      "started_fraction": 1.0,
+      "finished_fraction": 1.0
+    },
     "empty_note": "この期間のプレイはまだありません。",
     "add_missed": "未記録のプレイを追加"
   },
@@ -1075,9 +1092,9 @@
           "sub": ""
         },
         {
-          "value": "+2.7h",
+          "value": "−3h",
           "label": "先週との比較",
-          "sub": "先週8.5h"
+          "sub": "先週14.2h"
         }
       ],
       "show_stats": false
@@ -1150,7 +1167,7 @@
         "total_label": "3.3h",
         "items": [
           {
-            "id": 553,
+            "id": 558,
             "appid": "2379780",
             "name": "Balatro",
             "start": "2026-09-24T22:30",
@@ -1267,7 +1284,7 @@
         "total_label": "2.2h",
         "items": [
           {
-            "id": 554,
+            "id": 559,
             "appid": "548430",
             "name": "Deep Rock Galactic",
             "start": "2026-09-21T20:10",
@@ -1306,10 +1323,10 @@
   "time": {
     "heat": {
       "key": {
-        "value": "22 / 26",
+        "value": "24 / 26",
         "label": "プレイした日数"
       },
-      "note": "プレイした日：22 / 26 日（今月）。最も長くプレイした日が強調されています。",
+      "note": "プレイした日：24 / 26 日（今月）。最も長くプレイした日が強調されています。",
       "weeks": [
         {
           "label": "9月",
@@ -1408,7 +1425,7 @@
               "tier": 5,
               "today": false,
               "blank": false,
-              "tip": "9月12日 土 · 5.1h"
+              "tip": "9月12日 土 · 6.7h"
             },
             {
               "date": "2026-09-13",
@@ -1424,10 +1441,10 @@
           "cells": [
             {
               "date": "2026-09-14",
-              "tier": 3,
+              "tier": 4,
               "today": false,
               "blank": false,
-              "tip": "9月14日 月 · 1h"
+              "tip": "9月14日 月 · 2.6h"
             },
             {
               "date": "2026-09-15",
@@ -1445,10 +1462,10 @@
             },
             {
               "date": "2026-09-17",
-              "tier": 0,
+              "tier": 4,
               "today": false,
               "blank": false,
-              "tip": "9月17日 木 · プレイなし"
+              "tip": "9月17日 木 · 2.9h"
             },
             {
               "date": "2026-09-18",
@@ -1459,10 +1476,10 @@
             },
             {
               "date": "2026-09-19",
-              "tier": 0,
+              "tier": 3,
               "today": false,
               "blank": false,
-              "tip": "9月19日 土 · プレイなし"
+              "tip": "9月19日 土 · 1.2h"
             },
             {
               "date": "2026-09-20",
@@ -1534,43 +1551,43 @@
     },
     "running": {
       "key": {
-        "value": "+71%",
+        "value": "+93%",
         "label": "昨年比"
       },
-      "note": "ここまで56.8h、昨年の同じ日付より23.7h先行しています。",
+      "note": "ここまで64.1h、昨年の同じ日付より30.9h先行しています。",
       "foot": "線は 今月 にプレイしたすべての時間の合計です。 破線は昨年の同じ日付です。",
       "points": [
         {
           "x": 0.0,
-          "y": 0.004831302371108253
+          "y": 0.004282533328877518
         },
         {
           "x": 0.12,
-          "y": 0.1288533476317542
+          "y": 0.11421739178867553
         },
         {
           "x": 0.24,
-          "y": 0.39513351010873216
+          "y": 0.35025181543519074
         },
         {
           "x": 0.36,
-          "y": 0.5268912244838115
+          "y": 0.46704367812677533
         },
         {
           "x": 0.48,
-          "y": 0.6225956939970368
+          "y": 0.5756417920792936
         },
         {
           "x": 0.6,
-          "y": 0.6816325333757817
+          "y": 0.6514896656034596
         },
         {
           "x": 0.72,
-          "y": 0.6883069915647694
+          "y": 0.7183021364395313
         },
         {
           "x": 0.84,
-          "y": 0.8196178802870295
+          "y": 0.8346979266845145
         },
         {
           "x": 0.96,
@@ -1588,39 +1605,39 @@
         },
         {
           "x": 0.12,
-          "y": 0.0621925455517808
+          "y": 0.055128333661330825
         },
         {
           "x": 0.24,
-          "y": 0.10355184504086358
+          "y": 0.09178978949987188
         },
         {
           "x": 0.36,
-          "y": 0.1694027756251021
+          "y": 0.15016096631775155
         },
         {
           "x": 0.48,
-          "y": 0.219140056104546
+          "y": 0.19424878053006867
         },
         {
           "x": 0.6,
-          "y": 0.3206811857077229
+          "y": 0.2842562440202343
         },
         {
           "x": 0.72,
-          "y": 0.3950776569021297
+          "y": 0.3502023063793655
         },
         {
           "x": 0.84,
-          "y": 0.49097761263846346
+          "y": 0.4352093552311886
         },
         {
           "x": 0.96,
-          "y": 0.5560186717269671
+          "y": 0.4928626507396033
         },
         {
           "x": 1.0,
-          "y": 0.5560186717269671
+          "y": 0.4928626507396033
         }
       ],
       "axis": [
@@ -1641,7 +1658,7 @@
           "x": 0.84
         }
       ],
-      "this_label": "56.8h",
+      "this_label": "64.1h",
       "last_label": "33.2h",
       "this_name": "今月"
     },
@@ -1719,20 +1736,20 @@
         },
         {
           "label": "9月",
-          "hours_label": "56.8h",
-          "fraction": 0.7629647858964607,
+          "hours_label": "64.1h",
+          "fraction": 0.8607320238041971,
           "last_year": 0.5174057004787685,
           "tone": "current",
-          "tip": "9月 · 56.8h（昨年38.5h）"
+          "tip": "9月 · 64.1h（昨年38.5h）"
         }
       ]
     },
     "hours": {
       "key": {
-        "value": "69%",
+        "value": "62%",
         "label": "21:00 以降"
       },
-      "note": "22:00 に最もプレイします。プレイの 69% は 21:00 以降です。",
+      "note": "22:00 に最もプレイします。プレイの 62% は 21:00 以降です。",
       "foot": "時間帯別のプレイ時間です。最も大きい扇形が、最もよく遊ぶ時間帯です。",
       "peak_label": "22:00",
       "hours": [
@@ -1798,21 +1815,21 @@
         },
         {
           "hour": 10,
-          "fraction": 0.0,
+          "fraction": 0.12973908029407524,
           "peak": false,
-          "tip": "10:00 · 0h"
+          "tip": "10:00 · 1.5h"
         },
         {
           "hour": 11,
-          "fraction": 0.0,
+          "fraction": 0.3892172408822257,
           "peak": false,
-          "tip": "11:00 · 0h"
+          "tip": "11:00 · 4.5h"
         },
         {
           "hour": 12,
-          "fraction": 0.0,
+          "fraction": 0.11099899091826436,
           "peak": false,
-          "tip": "12:00 · 0h"
+          "tip": "12:00 · 1.3h"
         },
         {
           "hour": 13,
@@ -1884,50 +1901,50 @@
       "parts": [
         {
           "label": "朝 06–12",
-          "share_label": "8%",
-          "fraction": 0.07541858487523094
+          "share_label": "16%",
+          "fraction": 0.1604241935903101
         },
         {
           "label": "午後 12–18",
-          "share_label": "7%",
-          "fraction": 0.071870509925813
+          "share_label": "8%",
+          "fraction": 0.08372105112676421
         },
         {
           "label": "夕方 18–22",
-          "share_label": "34%",
-          "fraction": 0.3400580594082633
+          "share_label": "30%",
+          "fraction": 0.3014321732123827
         },
         {
           "label": "深夜 22–06",
-          "share_label": "51%",
-          "fraction": 0.5126528457906929
+          "share_label": "45%",
+          "fraction": 0.45442258207054287
         }
       ]
     },
     "week": {
       "key": {
-        "value": "日",
-        "label": "平均3.4h"
+        "value": "月",
+        "label": "平均3.7h"
       },
-      "note": "日曜日 が最も長い曜日で、平均 3.4h です。 週末は平日より42%長くなります。",
+      "note": "月曜日 が最も長い曜日で、平均 3.7h です。 週末は平日より42%長くなります。",
       "foot": "曜日ごとの平均時間です。印が大きいほど時間が長くなります。",
       "circles": [
         {
           "label": "月",
-          "hours_label": "3.2h",
-          "size_px": 109,
-          "scale": 0.9668688989004067,
-          "fraction": 0.9348,
+          "hours_label": "3.7h",
+          "size_px": 112,
+          "scale": 1.0,
+          "fraction": 1.0,
           "weekend": false,
-          "best": false,
-          "tip": "月曜日 · 平均3.2h"
+          "best": true,
+          "tip": "月曜日 · 平均3.7h"
         },
         {
           "label": "火",
           "hours_label": "1.7h",
-          "size_px": 87,
-          "scale": 0.7050692946979202,
-          "fraction": 0.4971,
+          "size_px": 85,
+          "scale": 0.6756962564614225,
+          "fraction": 0.4566,
           "weekend": false,
           "best": false,
           "tip": "火曜日 · 平均1.7h"
@@ -1935,106 +1952,106 @@
         {
           "label": "水",
           "hours_label": "2.4h",
-          "size_px": 99,
-          "scale": 0.8410995975433102,
-          "fraction": 0.7074,
+          "size_px": 96,
+          "scale": 0.8060595655562026,
+          "fraction": 0.6497,
           "weekend": false,
           "best": false,
           "tip": "水曜日 · 平均2.4h"
         },
         {
           "label": "木",
-          "hours_label": "1.8h",
-          "size_px": 88,
-          "scale": 0.7192386691855094,
-          "fraction": 0.5173,
+          "hours_label": "2.5h",
+          "size_px": 97,
+          "scale": 0.8195222957377396,
+          "fraction": 0.6716,
           "weekend": false,
           "best": false,
-          "tip": "木曜日 · 平均1.8h"
+          "tip": "木曜日 · 平均2.5h"
         },
         {
           "label": "金",
           "hours_label": "1h",
-          "size_px": 74,
-          "scale": 0.5434217340764201,
-          "fraction": 0.2953,
+          "size_px": 72,
+          "scale": 0.5207828991511106,
+          "fraction": 0.2712,
           "weekend": false,
           "best": false,
           "tip": "金曜日 · 平均1h"
         },
         {
           "label": "土",
-          "hours_label": "2.3h",
-          "size_px": 97,
-          "scale": 0.8232764309141959,
-          "fraction": 0.6778,
+          "hours_label": "3h",
+          "size_px": 103,
+          "scale": 0.8987982647284509,
+          "fraction": 0.8078,
           "weekend": true,
           "best": false,
-          "tip": "土曜日 · 平均2.3h"
+          "tip": "土曜日 · 平均3h"
         },
         {
           "label": "日",
           "hours_label": "3.4h",
-          "size_px": 112,
-          "scale": 1.0,
-          "fraction": 1.0,
+          "size_px": 109,
+          "scale": 0.9583402107319362,
+          "fraction": 0.9184,
           "weekend": true,
-          "best": true,
+          "best": false,
           "tip": "日曜日 · 平均3.4h"
         }
       ]
     },
     "lengths": {
       "key": {
-        "value": "30分未満",
+        "value": "1–2h",
         "label": "セッションが最も多い"
       },
-      "note": "セッションの大半は30分未満です。最長は3.5h（Hollow Knight: Silksong）でした。",
+      "note": "セッションの大半は1〜2時間です。最長は3.5h（Hollow Knight: Silksong）でした。",
       "foot": "今月 のすべてのセッションを、短いものが左、長いものが右に並べています。",
       "buckets": [
         {
           "label": "30分未満",
           "short_label": "30分未満",
           "count": 12,
-          "share": 0.3157894736842105,
-          "share_label": "32%",
-          "legend": "12 · 32%",
-          "most_common": true
+          "share": 0.27906976744186046,
+          "share_label": "28%",
+          "legend": "12 · 28%",
+          "most_common": false
         },
         {
           "label": "30m〜1h",
           "short_label": "30m–1h",
           "count": 5,
-          "share": 0.13157894736842105,
-          "share_label": "13%",
-          "legend": "5 · 13%",
+          "share": 0.11627906976744186,
+          "share_label": "12%",
+          "legend": "5 · 12%",
           "most_common": false
         },
         {
           "label": "1〜2h",
           "short_label": "1–2h",
-          "count": 8,
-          "share": 0.21052631578947367,
-          "share_label": "21%",
-          "legend": "8 · 21%",
-          "most_common": false
+          "count": 13,
+          "share": 0.3023255813953488,
+          "share_label": "30%",
+          "legend": "13 · 30%",
+          "most_common": true
         },
         {
           "label": "2〜3h",
           "short_label": "2–3h",
           "count": 7,
-          "share": 0.18421052631578946,
-          "share_label": "18%",
-          "legend": "7 · 18%",
+          "share": 0.16279069767441862,
+          "share_label": "16%",
+          "legend": "7 · 16%",
           "most_common": false
         },
         {
           "label": "3h超",
           "short_label": "3h+",
           "count": 6,
-          "share": 0.15789473684210525,
-          "share_label": "16%",
-          "legend": "6 · 16%",
+          "share": 0.13953488372093023,
+          "share_label": "14%",
+          "legend": "6 · 14%",
           "most_common": false
         }
       ]
@@ -2042,23 +2059,23 @@
     "devices": {
       "title": "デバイス",
       "key": {
-        "value": "92%",
+        "value": "93%",
         "label": "PC"
       },
-      "note": "Phone は短いセッションが多く、1 回あたり 21m です（PC では 2h）。",
+      "note": "Phone は短いセッションが多く、1 回あたり 21m です（PC では 1.9h）。",
       "definition": "デバイスは Moth のインストール先です。ストアはゲームの入手元です。",
       "rows": [
         {
           "name": "PC",
           "icon": "desktop",
           "color": "#c3aeff",
-          "hours": 52.55166666666667,
-          "hours_label": "52.6h",
-          "line": "52.6h · 時間の92%",
-          "share": 0.9245814151247692,
+          "hours": 59.83500000000001,
+          "hours_label": "59.8h",
+          "line": "59.8h · 時間の93%",
+          "share": 0.9331479219192681,
           "fraction": 1.0,
-          "sessions_label": "26セッション",
-          "sitting_label": "2h",
+          "sessions_label": "31セッション",
+          "sitting_label": "1.9h",
           "top": true
         },
         {
@@ -2067,9 +2084,9 @@
           "color": "#ebe4ff",
           "hours": 4.286666666666667,
           "hours_label": "4.3h",
-          "line": "4.3h · 時間の8%",
-          "share": 0.07541858487523093,
-          "fraction": 0.08157051790301609,
+          "line": "4.3h · 時間の7%",
+          "share": 0.06685207808073194,
+          "fraction": 0.07164145845519623,
           "sessions_label": "12セッション",
           "sitting_label": "21m",
           "top": false
@@ -2094,8 +2111,8 @@
           "key": "biggest_day",
           "label": "最長の日",
           "icon": "sun-horizon",
-          "value": "6.3h",
-          "sub": "9月7日 月 · ほとんどがHollow Knight: Silksong",
+          "value": "6.7h",
+          "sub": "9月12日 土 · ほとんどがHollow Knight: Silksong",
           "appid": "1030300"
         },
         {
@@ -2121,6 +2138,14 @@
           "value": "14セッション",
           "sub": "Hollow Knight: Silksong · 32h",
           "appid": "1030300"
+        },
+        {
+          "key": "first_finish",
+          "label": "初めてのクリア",
+          "icon": "flag-checkered",
+          "value": "9月19日",
+          "sub": "Tunic · 12.9h",
+          "appid": "553420"
         }
       ],
       "note": "自己ベストを開くと、そのゲームが表示されます。"
@@ -2149,8 +2174,8 @@
             "appid": "553420",
             "name": "Tunic"
           },
-          "gap_label": "101 日ぶり",
-          "back_label": "9月20日に復帰"
+          "gap_label": "95 日ぶり",
+          "back_label": "9月14日に復帰"
         },
         {
           "game": {
@@ -2164,10 +2189,10 @@
     },
     "treemap": {
       "key": {
-        "value": "73%",
+        "value": "70%",
         "label": "トップ3入り"
       },
-      "note": "Hollow Knight: Silksongに最も時間を使いました（32h）。上位3本で今月の73%を占めます。",
+      "note": "Hollow Knight: Silksongに最も時間を使いました（32h）。上位3本で今月の70%を占めます。",
       "aspect": 3.6,
       "tiles": [
         {
@@ -2177,13 +2202,28 @@
           },
           "hours": 31.973333333333333,
           "hours_label": "32h",
-          "share_label": "56%",
+          "share_label": "50%",
           "x": 0.0,
           "y": 0.0,
-          "w": 0.5877811140388505,
+          "w": 0.530149781683524,
           "h": 1.0,
           "weight": 1.0,
           "peak": true
+        },
+        {
+          "game": {
+            "appid": "553420",
+            "name": "Tunic"
+          },
+          "hours": 7.47,
+          "hours_label": "7.5h",
+          "share_label": "12%",
+          "x": 0.530149781683524,
+          "y": 0.0,
+          "w": 0.21079975681202676,
+          "h": 0.5875721027792344,
+          "weight": 0.2336321934945788,
+          "peak": false
         },
         {
           "game": {
@@ -2192,11 +2232,11 @@
           },
           "hours": 5.243333333333333,
           "hours_label": "5.2h",
-          "share_label": "9%",
-          "x": 0.5877811140388505,
-          "y": 0.0,
-          "w": 0.13064498149124198,
-          "h": 0.7378064516129033,
+          "share_label": "8%",
+          "x": 0.530149781683524,
+          "y": 0.5875721027792344,
+          "w": 0.21079975681202676,
+          "h": 0.41242789722076556,
           "weight": 0.16399082568807338,
           "peak": false
         },
@@ -2207,27 +2247,27 @@
           },
           "hours": 4.286666666666667,
           "hours_label": "4.3h",
-          "share_label": "8%",
-          "x": 0.7184260955300925,
+          "share_label": "7%",
+          "x": 0.7409495384955508,
           "y": 0.0,
-          "w": 0.10680829383200079,
-          "h": 0.7378064516129033,
+          "w": 0.07107721218150667,
+          "h": 1.0,
           "weight": 0.134070058381985,
           "peak": false
         },
         {
           "game": {
-            "appid": "553420",
-            "name": "Tunic"
+            "appid": "1205520",
+            "name": "Pentiment"
           },
-          "hours": 3.3866666666666663,
-          "hours_label": "3.4h",
-          "share_label": "6%",
-          "x": 0.5877811140388505,
-          "y": 0.7378064516129033,
-          "w": 0.23745327532324279,
-          "h": 0.26219354838709674,
-          "weight": 0.10592160133444536,
+          "hours": 3.2,
+          "hours_label": "3.2h",
+          "share_label": "5%",
+          "x": 0.8120267506770574,
+          "y": 0.0,
+          "w": 0.10169305119753444,
+          "h": 0.5217583063804763,
+          "weight": 0.10008340283569642,
           "peak": false
         },
         {
@@ -2237,11 +2277,11 @@
           },
           "hours": 2.7150000000000003,
           "hours_label": "2.7h",
-          "share_label": "5%",
-          "x": 0.8252343893620933,
+          "share_label": "4%",
+          "x": 0.9137198018745919,
           "y": 0.0,
-          "w": 0.1028144383276093,
-          "h": 0.48544880785413747,
+          "w": 0.08628019812540816,
+          "h": 0.5217583063804763,
           "weight": 0.08491451209341119,
           "peak": false
         },
@@ -2253,10 +2293,10 @@
           "hours": 1.9,
           "hours_label": "1.9h",
           "share_label": "3%",
-          "x": 0.9280488276897025,
-          "y": 0.0,
-          "w": 0.07195117231029745,
-          "h": 0.48544880785413747,
+          "x": 0.8120267506770574,
+          "y": 0.5217583063804763,
+          "w": 0.12828177482229713,
+          "h": 0.24558357239921488,
           "weight": 0.05942452043369474,
           "peak": false
         },
@@ -2268,10 +2308,10 @@
           "hours": 1.8,
           "hours_label": "1.8h",
           "share_label": "3%",
-          "x": 0.8252343893620933,
-          "y": 0.48544880785413747,
-          "w": 0.17476561063790674,
-          "h": 0.18934081346423562,
+          "x": 0.8120267506770574,
+          "y": 0.7673418787796912,
+          "w": 0.12828177482229713,
+          "h": 0.23265812122030885,
           "weight": 0.05629691409507923,
           "peak": false
         },
@@ -2283,26 +2323,11 @@
           "hours": 1.7216666666666667,
           "hours_label": "1.7h",
           "share_label": "3%",
-          "x": 0.8252343893620933,
-          "y": 0.6747896213183731,
-          "w": 0.09732230500752435,
-          "h": 0.32521037868162694,
+          "x": 0.9403085254993546,
+          "y": 0.5217583063804763,
+          "w": 0.05969147450064548,
+          "h": 0.47824169361952373,
           "weight": 0.053846955796497085,
-          "peak": false
-        },
-        {
-          "game": {
-            "appid": "1092790",
-            "name": "Inscryption"
-          },
-          "hours": 1.37,
-          "hours_label": "1.4h",
-          "share_label": "2%",
-          "x": 0.9225566943696176,
-          "y": 0.6747896213183731,
-          "w": 0.07744330563038239,
-          "h": 0.32521037868162694,
-          "weight": 0.04284820683903253,
           "peak": false
         }
       ],
@@ -2310,22 +2335,22 @@
     },
     "spans": {
       "key": {
-        "value": "12",
+        "value": "13",
         "label": "ゲーム"
       },
-      "note": "12本 今月。色は各ゲームの現在のステータスを示します。",
+      "note": "13本 今月。色は各ゲームの現在のステータスを示します。",
       "legend": [
         {
           "key": "finished",
           "label": "クリアしたゲーム",
           "color": "#7fd4c4",
-          "count": 5
+          "count": 6
         },
         {
           "key": "playing",
           "label": "まだ遊んでいます",
           "color": "#e7a6d8",
-          "count": 3
+          "count": 2
         },
         {
           "key": "endless",
@@ -2439,16 +2464,29 @@
         },
         {
           "game": {
+            "appid": "1205520",
+            "name": "Pentiment"
+          },
+          "hours_label": "3.2h",
+          "start": 0.44,
+          "end": 0.64,
+          "status": "never",
+          "color": "#2a2740",
+          "lit": false,
+          "tip": "Pentiment · 3.2h · 9月12日 – 9月17日"
+        },
+        {
+          "game": {
             "appid": "553420",
             "name": "Tunic"
           },
-          "hours_label": "3.4h",
-          "start": 0.76,
-          "end": 0.766,
-          "status": "playing",
-          "color": "#e7a6d8",
-          "lit": true,
-          "tip": "Tunic · 3.4h · 9月20日 – 9月20日"
+          "hours_label": "7.5h",
+          "start": 0.52,
+          "end": 0.76,
+          "status": "finished",
+          "color": "#7fd4c4",
+          "lit": false,
+          "tip": "Tunic · 7.5h · 9月14日 – 9月20日"
         },
         {
           "game": {
@@ -2518,30 +2556,55 @@
       ],
       "caption": "各線は、今月 の最初のプレイから最後のプレイまでです。色は現在のステータスを示します。"
     },
-    "hltb": null
+    "hltb": {
+      "key": {
+        "value": "1/1",
+        "label": "15%以内"
+      },
+      "note": "クリアしたゲーム 1 / 1 本が、HowLongToBeat のメインストーリー時間の 15% 以内でした。",
+      "band": 0.5,
+      "rows": [
+        {
+          "game": {
+            "appid": "553420",
+            "name": "Tunic"
+          },
+          "hours": 12.888333333333334,
+          "main_hours": 12.5,
+          "label": "12.9h · +3%",
+          "diff_label": "+3%",
+          "diff_pct": 3,
+          "within": true,
+          "faster": false,
+          "bar": 0.103555555555556,
+          "tip": "Tunic：12.9h、メインストーリーは12.5h"
+        }
+      ],
+      "caption": "中央の線は HowLongToBeat のメインストーリーです。片側のバーは早く終わり、反対側は時間がかかりました。淡い帯は 15% 以内です。"
+    }
   },
   "collection": {
     "summary": {
       "kicker": "今月 のコレクション",
-      "lead": "今月 に追加したゲームはありません。今月は、まだクリアしたゲームがありません。",
+      "lead": "今月、2 本のゲームを追加し、そのうち1本を始めました。 今月、1 本のゲームをクリアしたため、バックログは 1 増えました。",
       "stats": [
         {
-          "value": "0",
+          "value": "2",
           "label": "追加したゲーム",
           "color": "#e7a6d8"
         },
         {
-          "value": "0",
+          "value": "1",
           "label": "始めたもの",
           "color": "#c3aeff"
         },
         {
-          "value": "0",
+          "value": "1",
           "label": "今月にクリア",
           "color": "#7fd4c4"
         },
         {
-          "value": "+0",
+          "value": "+1",
           "label": "バックログへ",
           "color": "#eeeaf7"
         }
@@ -2550,10 +2613,10 @@
     },
     "flow": {
       "key": {
-        "value": "10%",
+        "value": "8%",
         "label": "新作でした"
       },
-      "note": "今年：2月が最多で 3 本でした。 追加した 10 本のうち 1 本が 2025 年または 2026 年に発売され、残りの 9 本は古いゲームでした。",
+      "note": "今年：2月が最多で 3 本でした。 追加した 12 本のうち 1 本が 2025 年または 2026 年に発売され、残りの 11 本は古いゲームでした。",
       "new_label": "追加、2025〜26年発売",
       "older_label": "追加、古いゲーム",
       "months": [
@@ -2652,16 +2715,28 @@
           "older_fraction": 0.3333333333333333,
           "finished_fraction": 0.0,
           "tip": "8月：追加1（新作0）、クリア0"
+        },
+        {
+          "month": 9,
+          "label": "9月",
+          "added": 2,
+          "new_release": 0,
+          "older": 2,
+          "finished": 1,
+          "new_fraction": 0.0,
+          "older_fraction": 0.6666666666666666,
+          "finished_fraction": 0.3333333333333333,
+          "tip": "9月：追加2（新作0）、クリア1"
         }
       ],
       "caption": "線の上：Moth が初めてストアを読み取って以降に追加したゲームを、発売時期別に表示します。線の下：クリアしたゲームです。"
     },
     "era": {
       "key": {
-        "value": "2.4年",
+        "value": "2.6年",
         "label": "プレイしたゲームの古さ"
       },
-      "note": "プレイしたゲームは平均で2.4年前のもので、時間の61%が2025年と2026年の発売作でした。 最も古いのはHollow Knight、2017のものでした。 発売年のないゲームは、年齢の集計から除外されます。",
+      "note": "追加したゲームは平均で5.5年前のものでした。 プレイしたゲームは平均で2.6年前のもので、時間の53%が2025年と2026年の発売作でした。 最も古いのはHollow Knight、2017のものでした。 発売年のないゲームは、年齢の集計から除外されます。",
       "columns": [
         {
           "label": "'17",
@@ -2696,8 +2771,8 @@
         {
           "label": "'19",
           "year": 2019,
-          "added": 0,
-          "dots": 0,
+          "added": 1,
+          "dots": 1,
           "hours": 2.7150000000000003,
           "hours_label": "2.7h",
           "fraction": 0.08491451209341119,
@@ -2706,7 +2781,7 @@
             "appid": "753640",
             "name": "Outer Wilds"
           },
-          "tip": "2019：追加0、プレイ2.7h"
+          "tip": "2019：追加1、プレイ2.7h"
         },
         {
           "label": "'20",
@@ -2741,17 +2816,17 @@
         {
           "label": "'22",
           "year": 2022,
-          "added": 0,
-          "dots": 0,
-          "hours": 3.3866666666666663,
-          "hours_label": "3.4h",
-          "fraction": 0.10592160133444536,
+          "added": 1,
+          "dots": 1,
+          "hours": 10.67,
+          "hours_label": "10.7h",
+          "fraction": 0.33371559633027525,
           "new_release": false,
           "cover": {
             "appid": "553420",
             "name": "Tunic"
           },
-          "tip": "2022：追加0、プレイ3.4h"
+          "tip": "2022：追加1、プレイ10.7h"
         },
         {
           "label": "'23",
@@ -2830,23 +2905,63 @@
       "added_legend": "今月に追加されたゲームは1本",
       "hours_legend": "今月にプレイした時間"
     },
-    "shelf": null,
+    "shelf": {
+      "key": {
+        "value": "7 日",
+        "label": "遊ぶまでの一般的な待ち時間"
+      },
+      "note": "新しいゲームは、たいてい入手から 7 日 以内に始めています。 そのうち1はまだ未開封です。",
+      "axis": [],
+      "rows": [
+        {
+          "game": {
+            "appid": "1205520",
+            "name": "Pentiment"
+          },
+          "release_label": "2022年発売",
+          "new_release": false,
+          "added": 0.0,
+          "played": 0.3333333333333333,
+          "until": 0.3333333333333333,
+          "wait_days": 7,
+          "label": "初プレイまで7日"
+        },
+        {
+          "game": {
+            "appid": "632470",
+            "name": "Disco Elysium"
+          },
+          "release_label": "2019年発売",
+          "new_release": false,
+          "added": 0.23809523809523808,
+          "played": null,
+          "until": 1.0,
+          "wait_days": null,
+          "label": "未開封、16日"
+        }
+      ]
+    },
     "people": {
       "key": {
-        "value": "100%",
+        "value": "95%",
         "label": "再開したゲームに"
       },
-      "note": "再開したゲームが時間の 100%、バックログが 0% を占めました。",
+      "note": "再開したゲームが時間の 95%、バックログが 0% を占めました。",
       "groups": [
         {
           "key": "fresh",
           "label": "新規 今月",
           "sub": "追加され、今月に初プレイ",
           "color": "#e7a6d8",
-          "share": -0.0,
-          "share_label": "0%",
-          "hours_label": "0h · 0本",
-          "games": []
+          "share": 0.04990512827177501,
+          "share_label": "5%",
+          "hours_label": "3.2h · 1本",
+          "games": [
+            {
+              "appid": "1205520",
+              "name": "Pentiment"
+            }
+          ]
         },
         {
           "key": "dig",
@@ -2863,13 +2978,17 @@
           "label": "再開したゲーム",
           "sub": "今月より前にプレイしていたゲーム",
           "color": "#7fd4c4",
-          "share": 1.0,
-          "share_label": "100%",
-          "hours_label": "56.8h · 12本",
+          "share": 0.9500948717282249,
+          "share_label": "95%",
+          "hours_label": "60.9h · 12本",
           "games": [
             {
               "appid": "1030300",
               "name": "Hollow Knight: Silksong"
+            },
+            {
+              "appid": "553420",
+              "name": "Tunic"
             },
             {
               "appid": "813230",
@@ -2878,10 +2997,6 @@
             {
               "appid": "local:zzz",
               "name": "Zenless Zone Zero"
-            },
-            {
-              "appid": "553420",
-              "name": "Tunic"
             }
           ]
         }
@@ -2911,11 +3026,11 @@
           "label": "中くらい",
           "sub": "12〜30h",
           "color": "#c3aeff",
-          "count": 6,
-          "finished": 2,
-          "rate": 0.3333333333333333,
-          "rate_label": "33%",
-          "line": "2 / 6 クリア"
+          "count": 7,
+          "finished": 3,
+          "rate": 0.42857142857142855,
+          "rate_label": "43%",
+          "line": "3 / 7 クリア"
         },
         {
           "key": "long",
@@ -2936,24 +3051,24 @@
     "window_label": "今月",
     "stores": {
       "key": {
-        "value": "79%",
+        "value": "81%",
         "label": "Steam"
       },
-      "note": "Steam が今月の時間の 79% を占めました。 次はGOGの9%です。",
+      "note": "Steam が今月の時間の 81% を占めました。 次はGOGの8%です。",
       "definition": "デバイスは Moth のインストール先です。ストアはゲームの入手元です。",
       "cards": [
         {
           "name": "Steam",
           "color": "#c3aeff",
-          "hours": 44.74833333333334,
-          "hours_label": "44.7h",
-          "share": 0.7872914406357214,
-          "share_label": "79%",
-          "sessions": 21,
+          "hours": 52.03166666666668,
+          "hours_label": "52h",
+          "share": 0.8114521872482002,
+          "share_label": "81%",
+          "sessions": 26,
           "sessions_word": "セッション",
-          "games": 8,
+          "games": 9,
           "games_word": "ゲーム",
-          "sitting_label": "2.1h",
+          "sitting_label": "2h",
           "covers": [
             {
               "appid": "1030300",
@@ -2964,16 +3079,16 @@
               "name": "Tunic"
             },
             {
+              "appid": "1205520",
+              "name": "Pentiment"
+            },
+            {
               "appid": "753640",
               "name": "Outer Wilds"
             },
             {
               "appid": "548430",
               "name": "Deep Rock Galactic"
-            },
-            {
-              "appid": "1145360",
-              "name": "Hades"
             }
           ],
           "top": true
@@ -2983,8 +3098,8 @@
           "color": "#e7a6d8",
           "hours": 5.243333333333333,
           "hours_label": "5.2h",
-          "share": 0.09224994868486644,
-          "share_label": "9%",
+          "share": 0.08177163205364801,
+          "share_label": "8%",
           "sessions": 3,
           "sessions_word": "セッション",
           "games": 1,
@@ -3003,8 +3118,8 @@
           "color": "#857f9d",
           "hours": 4.286666666666667,
           "hours_label": "4.3h",
-          "share": 0.07541858487523093,
-          "share_label": "8%",
+          "share": 0.06685207808073194,
+          "share_label": "7%",
           "sessions": 12,
           "sessions_word": "セッション",
           "games": 1,
@@ -3024,7 +3139,7 @@
           "color": "#4a4560",
           "hours": 1.8,
           "hours_label": "1.8h",
-          "share": 0.03166876814356508,
+          "share": 0.028071634652873444,
           "share_label": "3%",
           "sessions": 1,
           "sessions_word": "セッション",
@@ -3044,7 +3159,7 @@
           "color": "#8fb3ff",
           "hours": 0.76,
           "hours_label": "46m",
-          "share": 0.013371257660616368,
+          "share": 0.011852467964546564,
           "share_label": "1%",
           "sessions": 1,
           "sessions_word": "セッション",
@@ -3065,23 +3180,23 @@
     "devices": {
       "title": "デバイス",
       "key": {
-        "value": "92%",
+        "value": "93%",
         "label": "PC"
       },
-      "note": "Phone は短いセッションが多く、1 回あたり 21m です（PC では 2h）。",
+      "note": "Phone は短いセッションが多く、1 回あたり 21m です（PC では 1.9h）。",
       "definition": "デバイスは Moth のインストール先です。ストアはゲームの入手元です。",
       "rows": [
         {
           "name": "PC",
           "icon": "desktop",
           "color": "#c3aeff",
-          "hours": 52.55166666666667,
-          "hours_label": "52.6h",
-          "line": "52.6h · 時間の92%",
-          "share": 0.9245814151247692,
+          "hours": 59.83500000000001,
+          "hours_label": "59.8h",
+          "line": "59.8h · 時間の93%",
+          "share": 0.9331479219192681,
           "fraction": 1.0,
-          "sessions_label": "26セッション",
-          "sitting_label": "2h",
+          "sessions_label": "31セッション",
+          "sitting_label": "1.9h",
           "top": true
         },
         {
@@ -3090,9 +3205,9 @@
           "color": "#ebe4ff",
           "hours": 4.286666666666667,
           "hours_label": "4.3h",
-          "line": "4.3h · 時間の8%",
-          "share": 0.07541858487523093,
-          "fraction": 0.08157051790301609,
+          "line": "4.3h · 時間の7%",
+          "share": 0.06685207808073194,
+          "fraction": 0.07164145845519623,
           "sessions_label": "12セッション",
           "sitting_label": "21m",
           "top": false
@@ -3102,22 +3217,22 @@
     },
     "library": {
       "key": {
-        "value": "35%",
+        "value": "41%",
         "label": "クリア率"
       },
-      "note": "始めたゲームのうち35%をクリアしています。 Steamは42%が最高、GOGは33%が最低です。 4本が一度も開かれておらず、すべてSteamにあります。",
+      "note": "始めたゲームのうち41%をクリアしています。 Steamは50%が最高、GOGは33%が最低です。 6本が一度も開かれておらず、すべてSteamにあります。",
       "legend": [
         {
           "key": "finished",
           "label": "クリアしたゲーム",
           "color": "#7fd4c4",
-          "count": 6
+          "count": 7
         },
         {
           "key": "playing",
           "label": "まだ遊んでいます",
           "color": "#e7a6d8",
-          "count": 4
+          "count": 3
         },
         {
           "key": "endless",
@@ -3141,35 +3256,35 @@
           "key": "never",
           "label": "未プレイ",
           "color": "#2a2740",
-          "count": 4
+          "count": 6
         }
       ],
       "rows": [
         {
           "name": "Steam",
-          "owned": 16,
-          "owned_label": "所有16",
-          "opened_label": "75%を開封",
-          "rate": 0.4166666666666667,
-          "rate_label": "42%",
+          "owned": 18,
+          "owned_label": "所有18",
+          "opened_label": "67%を開封",
+          "rate": 0.5,
+          "rate_label": "50%",
           "segments": [
             {
               "status": "finished",
               "color": "#7fd4c4",
-              "count": 5,
-              "fraction": 0.3125
+              "count": 6,
+              "fraction": 0.3333333333333333
             },
             {
               "status": "playing",
               "color": "#e7a6d8",
-              "count": 3,
-              "fraction": 0.1875
+              "count": 2,
+              "fraction": 0.1111111111111111
             },
             {
               "status": "endless",
               "color": "#8f6bff",
               "count": 3,
-              "fraction": 0.1875
+              "fraction": 0.16666666666666666
             },
             {
               "status": "aside",
@@ -3181,13 +3296,13 @@
               "status": "dropped",
               "color": "#e38fa0",
               "count": 1,
-              "fraction": 0.0625
+              "fraction": 0.05555555555555555
             },
             {
               "status": "never",
               "color": "#2a2740",
-              "count": 4,
-              "fraction": 0.25
+              "count": 6,
+              "fraction": 0.3333333333333333
             }
           ]
         },
@@ -3338,14 +3453,14 @@
         "value": "12",
         "label": "プレイしたゲーム"
       },
-      "note": "12本を今月プレイしました。 5本をクリア, 1本を保留, 3本が進行中と繰り返し遊ぶエンドレスのゲーム 3 本.",
+      "note": "12本を今月プレイしました。 6本をクリア, 1本を保留, 2本が進行中と繰り返し遊ぶエンドレスのゲーム 3 本.",
       "groups": [
         {
           "status": {
             "key": "playing",
             "label": "まだ遊んでいます",
             "color": "#e7a6d8",
-            "count": 3
+            "count": 2
           },
           "lit": true,
           "games": [
@@ -3355,13 +3470,6 @@
                 "name": "Hollow Knight: Silksong"
               },
               "tip": "Hollow Knight: Silksong · 32h"
-            },
-            {
-              "game": {
-                "appid": "553420",
-                "name": "Tunic"
-              },
-              "tip": "Tunic · 3.4h"
             },
             {
               "game": {
@@ -3377,10 +3485,17 @@
             "key": "finished",
             "label": "クリアしたゲーム",
             "color": "#7fd4c4",
-            "count": 5
+            "count": 6
           },
           "lit": false,
           "games": [
+            {
+              "game": {
+                "appid": "553420",
+                "name": "Tunic"
+              },
+              "tip": "Tunic · 7.5h"
+            },
             {
               "game": {
                 "appid": "813230",
@@ -3528,17 +3643,17 @@
     },
     "genres": {
       "key": {
-        "value": "36%",
+        "value": "32%",
         "label": "Action"
       },
-      "note": "Actionが時間の36%を占め、どのジャンルよりも多くなりました。",
+      "note": "Actionが時間の32%を占め、どのジャンルよりも多くなりました。",
       "tiles": [
         {
           "genre": "Action",
           "hours": 20.4,
           "hours_label": "20.4h",
-          "share": 0.3589127056270709,
-          "share_label": "36%",
+          "share": 0.31814519273256564,
+          "share_label": "32%",
           "color": "#c3aeff",
           "top": true,
           "lead": true,
@@ -3565,8 +3680,8 @@
           "genre": "Platformer",
           "hours": 16.445833333333333,
           "hours_label": "16.4h",
-          "share": 0.28934404597835967,
-          "share_label": "29%",
+          "share": 0.25647856938632285,
+          "share_label": "26%",
           "color": "#e7a6d8",
           "top": false,
           "lead": true,
@@ -3583,51 +3698,31 @@
         },
         {
           "genre": "Adventure",
-          "hours": 6.434166666666666,
-          "hours_label": "6.4h",
-          "share": 0.11320118464651203,
-          "share_label": "11%",
+          "hours": 10.075833333333334,
+          "hours_label": "10.1h",
+          "share": 0.15713617342032074,
+          "share_label": "16%",
           "color": "#7fd4c4",
           "top": false,
           "lead": false,
           "games": [
             {
-              "appid": "813230",
-              "name": "Animal Well"
-            },
-            {
               "appid": "553420",
               "name": "Tunic"
-            }
-          ]
-        },
-        {
-          "genre": "Puzzle",
-          "hours": 3.6883333333333335,
-          "hours_label": "3.7h",
-          "share": 0.06489165176084216,
-          "share_label": "6%",
-          "color": "#8fb3ff",
-          "top": false,
-          "lead": false,
-          "games": [
+            },
             {
               "appid": "813230",
               "name": "Animal Well"
-            },
-            {
-              "appid": "1092790",
-              "name": "Inscryption"
             }
           ]
         },
         {
           "genre": "Indie",
-          "hours": 3.0508333333333333,
-          "hours_label": "3.1h",
-          "share": 0.05367562970999619,
-          "share_label": "5%",
-          "color": "#e38fa0",
+          "hours": 5.0925,
+          "hours_label": "5.1h",
+          "share": 0.07941933303875445,
+          "share_label": "8%",
+          "color": "#8fb3ff",
           "top": false,
           "lead": false,
           "games": [
@@ -3643,17 +3738,41 @@
         },
         {
           "genre": "RPG",
-          "hours": 2.1433333333333335,
-          "hours_label": "2.1h",
-          "share": 0.03770929243761546,
-          "share_label": "4%",
-          "color": "#b98ad8",
+          "hours": 3.7433333333333336,
+          "hours_label": "3.7h",
+          "share": 0.05837860317625348,
+          "share_label": "6%",
+          "color": "#e38fa0",
           "top": false,
           "lead": false,
           "games": [
             {
               "appid": "local:zzz",
               "name": "Zenless Zone Zero"
+            },
+            {
+              "appid": "1205520",
+              "name": "Pentiment"
+            }
+          ]
+        },
+        {
+          "genre": "Puzzle",
+          "hours": 3.6883333333333335,
+          "hours_label": "3.7h",
+          "share": 0.05752085878408234,
+          "share_label": "6%",
+          "color": "#b98ad8",
+          "top": false,
+          "lead": false,
+          "games": [
+            {
+              "appid": "813230",
+              "name": "Animal Well"
+            },
+            {
+              "appid": "1092790",
+              "name": "Inscryption"
             }
           ]
         },
@@ -3661,7 +3780,7 @@
           "genre": "Roguelike",
           "hours": 1.7608333333333333,
           "hours_label": "1.8h",
-          "share": 0.03097967920710788,
+          "share": 0.027460816676630362,
           "share_label": "3%",
           "color": "#a09ab8",
           "top": false,
@@ -3688,8 +3807,8 @@
             "appid": "814380",
             "name": "Sekiro: Shadows Die Twice"
           },
-          "match_pct": 47,
-          "match_label": "一致度47%",
+          "match_pct": 48,
+          "match_label": "一致度48%",
           "why": "Actionをプレイしているから",
           "why_color": "#c3aeff"
         },
@@ -3698,8 +3817,8 @@
             "appid": "1091500",
             "name": "Cyberpunk 2077"
           },
-          "match_pct": 40,
-          "match_label": "一致度40%",
+          "match_pct": 38,
+          "match_label": "一致度38%",
           "why": "Actionをプレイしているから",
           "why_color": "#c3aeff"
         },
@@ -3708,8 +3827,8 @@
             "appid": "1245620",
             "name": "Elden Ring"
           },
-          "match_pct": 40,
-          "match_label": "一致度40%",
+          "match_pct": 38,
+          "match_label": "一致度38%",
           "why": "Actionをプレイしているから",
           "why_color": "#c3aeff"
         },
@@ -3718,8 +3837,8 @@
             "appid": "1627720",
             "name": "Lies of P"
           },
-          "match_pct": 40,
-          "match_label": "一致度40%",
+          "match_pct": 38,
+          "match_label": "一致度38%",
           "why": "Actionをプレイしているから",
           "why_color": "#c3aeff"
         }

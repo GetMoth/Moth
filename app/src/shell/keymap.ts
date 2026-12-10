@@ -80,6 +80,7 @@ export const SHORTCUTS: ReadonlyArray<{ keys: string; label: string }> = [
   { keys: "Ctrl 1 · 2 · 3", get label() { return t("Plan, Library, Stats"); } },
   { keys: "Ctrl ,", get label() { return t("Settings"); } },
   { keys: "Ctrl L", get label() { return t("Log missed play"); } },
+  { keys: "Ctrl Z", get label() { return t("Undo"); } },
   { get keys() { return t("← → in monthly recap"); }, get label() { return t("Previous and next slide"); } },
   { get keys() { return t("Space or X in monthly recap"); }, get label() { return t("Pause or resume"); } },
   { get keys() { return t("[ ] in monthly recap"); }, get label() { return t("Back or forward five slides"); } },
@@ -148,6 +149,7 @@ export function isTyping(target: EventTarget | null): boolean {
 }
 
 export function dispatchKey(e: KeyboardEvent, ctx: KeyCtx, table: ReadonlyArray<KeyBinding> = KEY_TABLE): string | null {
+  if (e.isComposing || e.keyCode === 229) return null;
   const typing = isTyping(e.target);
   for (const b of table) {
     if (b.when && !b.when(ctx, typing)) continue;

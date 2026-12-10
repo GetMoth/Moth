@@ -1,5 +1,5 @@
 import { handleOk } from "./handle";
-import { useState, type FormEvent } from "react";
+import { useId, useState, type FormEvent } from "react";
 import { useApi } from "../../api";
 import type { ProfileSection as ProfileView } from "../../bindings/ProfileSection";
 import type { SettingsChange } from "../../bindings/SettingsChange";
@@ -33,16 +33,23 @@ function HandleForm({ section, onSave }: { section: ProfileView; onSave: (handle
   const [value, setValue] = useState(field.value);
   const dirty = value.trim().toLowerCase() !== field.value;
   const valid = handleOk(value, field.min, field.max);
+  const wrong = dirty && value.trim() !== "" && !valid;
+  const errorId = useId();
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (dirty && valid) onSave(value);
   };
   return (
     <form className="st-name" onSubmit={submit} data-testid="handle-form">
-      <Input label={field.label} hint={field.hint} placeholder={field.placeholder} maxLength={field.max + 1} autoComplete="off" spellCheck={false} value={value} onChange={(e) => setValue(e.target.value)} />
+      <Input label={field.label} hint={field.hint} placeholder={field.placeholder} maxLength={field.max + 1} autoComplete="off" spellCheck={false} aria-invalid={wrong || undefined} aria-describedby={wrong ? errorId : undefined} value={value} onChange={(e) => setValue(e.target.value)} />
       <Button type="submit" size="sm" disabled={!dirty || !valid}>
         {field.save_label}
       </Button>
+      {wrong && (
+        <p id={errorId} className="st-note st-keyfield-error" role="alert">
+          {t("Handles use {} to {} letters, numbers, dots and underscores. No spaces.", field.min, field.max)}
+        </p>
+      )}
     </form>
   );
 }

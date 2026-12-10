@@ -7,13 +7,11 @@ import { InboxBell } from "./Inbox";
 import type { Layout } from "./layout";
 import { LivePill } from "./LivePill";
 import { LogoMark } from "./LogoMark";
-import { nav, type NavScreen, type Screen } from "./screens";
+import { nav, screenTitle, type NavScreen, type Screen } from "./screens";
 import { useLiveLoad } from "./liveState";
 import { usePhone } from "./usePhonePlatform";
 import { useNow } from "./useNow";
 import { t } from "../i18n/t";
-
-const phoneTitle = (): Partial<Record<Screen, string>> => ({ tonight: t("Plan"), library: t("Library"), year: t("Stats"), settings: t("Settings"), you: t("You") });
 
 export type HeaderProps = { layout: Layout; onSupport: () => void; onPublicPage: () => void; onTogglePause?: () => void };
 
@@ -43,7 +41,7 @@ export function Header({ layout, onSupport, onPublicPage, onTogglePause }: Heade
         <LogoMark />
         {layout.wordmark && !layout.mobile && <span className="t-wordmark">moth</span>}
       </button>
-      {phone && <span className="m-hdr-title" aria-hidden="true">{phoneTitle()[shell.screen] ?? ""}</span>}
+      {phone && <span className="m-hdr-title" aria-hidden="true">{screenTitle(shell.screen)}</span>}
       {!layout.mobile && (
         <div className="m-hdr-nav">
           <Tabs<NavScreen> label={t("Main navigation")} items={nav()} value={shell.screen as NavScreen} onChange={go} />
@@ -68,7 +66,7 @@ export function Header({ layout, onSupport, onPublicPage, onTogglePause }: Heade
               </>
             )}
           </Button>}
-          {layout.gear && <Button variant="ghost" iconOnly icon="gear-six" aria-label={t("Settings")} className="m-gear" data-current={shell.screen === "settings"} onClick={() => go("settings")} />}
+          {layout.gear && <Button variant="ghost" iconOnly icon="gear-six" aria-label={t("Settings")} className="m-gear" data-current={shell.screen === "settings"} aria-current={shell.screen === "settings" ? "page" : undefined} onClick={() => go("settings")} />}
         </>
       )}
       {layout.mobile && <InboxBell showCount />}

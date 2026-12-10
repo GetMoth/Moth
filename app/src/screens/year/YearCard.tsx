@@ -1,3 +1,4 @@
+import { useState, type KeyboardEvent } from "react";
 import type { CardView } from "../../bindings/CardView";
 import { Button } from "../../components/Button";
 import { ProfilePicture } from "../../components/ProfilePicture";
@@ -92,6 +93,8 @@ export function YearCard({ card, wall, onRewind, onRewinds, onShare, onOpen }: Y
   const stops = useStops();
   const { tv } = useDisplay();
   const { mobile } = useLayout();
+  const [open, setOpen] = useState(false);
+  const toggle = () => setOpen((o) => !o);
   return (
     <YearCardFrame wall={wall} label={card.kicker}>
       <div className="yr-card-top">
@@ -105,7 +108,25 @@ export function YearCard({ card, wall, onRewind, onRewinds, onShare, onOpen }: Y
         <div className="yr-card-left">
           <Who card={card} />
           <Hours card={card} />
-          <p className="yr-sentence">{card.sentence}</p>
+          <p
+            className="yr-sentence"
+            {...(mobile
+              ? {
+                  role: "button",
+                  tabIndex: 0,
+                  "aria-expanded": open,
+                  "data-open": open,
+                  onClick: toggle,
+                  onKeyDown: (e: KeyboardEvent) => {
+                    if (e.key !== "Enter" && e.key !== " ") return;
+                    e.preventDefault();
+                    toggle();
+                  },
+                }
+              : {})}
+          >
+            {card.sentence}
+          </p>
           <div className="yr-card-actions">
             <Button variant="primary" icon="play" disabled={!card.rewind.playable} onClick={onRewind} {...stops.key("yr:rewind", card.rewind.playable)}>
               {card.rewind.label}

@@ -216,6 +216,7 @@ const ROWS: [keyof MothApi, unknown[], string, unknown?][] = [
   ["installUpdate", [], "install_update"],
   ["getWhatsNew", [], "get_whats_new"],
   ["dismissWhatsNew", [], "dismiss_whats_new"],
+  ["takeUpdateNotice", [], "take_update_notice"],
   ["getProblemsView", [], "get_problems_view"],
   ["buildReportPreview", ["note", "id"], "build_report_preview", { note: "note", problem: "id" }],
   ["buildReportPreview", [], "build_report_preview", { note: null, problem: null }],
@@ -356,7 +357,7 @@ describe("tauriApi commands", () => {
 
   it("has a row for every method", () => {
     const covered = new Set(ROWS.map((r) => r[0]));
-    const skipped = new Set(["platform", "onTrayAction", "onLiveChanged", "onDayChanged", "onCoversChanged", "onCoversProgress", "onSyncProgress", "onDataChanged", "onStoreConnected", "onInstalledChanged", "onLaunchFailed", "onCloudSessionEnded", "onRemotePlayEnded", "onFileDrag", "shareShareImage"]);
+    const skipped = new Set(["platform", "onTrayAction", "onLiveChanged", "onDayChanged", "onCoversChanged", "onCoversProgress", "onSyncProgress", "onDataChanged", "onStoreConnected", "onInstalledChanged", "onLaunchFailed", "onCloudSessionEnded", "onRemotePlayEnded", "onFileDrag", "onUpdateFailed", "shareShareImage"]);
     const missing = Object.entries(tauriApi)
       .filter(([k, v]) => typeof (v as Fn) === "function" && !skipped.has(k) && !covered.has(k as keyof MothApi))
       .map(([k]) => k);
@@ -421,6 +422,18 @@ describe("tauriApi events", () => {
     const cb = vi.fn();
     tauriApi.onFileDrag(cb);
     expect(listen).toHaveBeenCalledWith("file-drag", expect.any(Function));
+    expect(cb).toHaveBeenCalledWith(payload);
+  });
+
+  it("passes the update-failed sentence through", () => {
+    const payload = "The update didn't install (error 2). Press Update to try again.";
+    listen.mockImplementation((_event: string, h: (e: { payload: unknown }) => void) => {
+      h({ payload });
+      return Promise.resolve(() => undefined);
+    });
+    const cb = vi.fn();
+    tauriApi.onUpdateFailed(cb);
+    expect(listen).toHaveBeenCalledWith("update-failed", expect.any(Function));
     expect(cb).toHaveBeenCalledWith(payload);
   });
 

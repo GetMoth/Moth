@@ -69,7 +69,7 @@ export const TileCard = memo(function TileCard({ tile, selected, anySelected, on
       <div className="lb-tile-text">
         <span className="lb-tile-name">
           <QuickStatus tile={tile} />
-          <span className="lb-name">{tile.name}</span>
+          <span className="lb-name" title={tile.name}>{tile.name}</span>
         </span>
         <span className="lb-meta">{tile.meta}</span>
         {tile.basis && <TimeSource basis={tile.basis} />}

@@ -27,9 +27,13 @@ describe("theme packs", () => {
     expect(s?.mark.colour(1)).toEqual([0, 0, 0]);
   });
 
+  it("takes a pack whose moving effect this build does not carry", () => {
+    expect(specFromPack(spec({ effect: "horizon" }), "testpack")?.effect).toBe("horizon");
+  });
+
   it("refuses a spec for another theme, a bad effect or text that is not JSON", () => {
     expect(specFromPack(spec(), "other")).toBeNull();
-    expect(specFromPack(spec({ effect: "fire" }), "testpack")).toBeNull();
+    expect(specFromPack(spec({ effect: "Not a name!" }), "testpack")).toBeNull();
     expect(specFromPack(spec({ mark: { ramp: [[0, [1, 2, 3]]], btn: [1, 2, 3] } }), "testpack")).toBeNull();
     expect(specFromPack("{", "testpack")).toBeNull();
   });

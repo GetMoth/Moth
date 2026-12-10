@@ -25,7 +25,7 @@ export const ListRow = memo(function ListRow({ tile, selected, onOpen, onToggle 
       <SelectBox className="m-reveal lb-row-select" name={tile.name} selected={selected} size={12} onToggle={() => onToggle(tile.appid)} />
       <ListCover tile={tile} onOpen={() => onOpen(tile.appid)} />
       <button type="button" className="lb-row-main" onClick={() => onOpen(tile.appid)}>
-        <span className="lb-row-name">{tile.name}</span>
+        <span className="lb-row-name" title={tile.name}>{tile.name}</span>
         <span className="lb-row-sub">{tile.sub}</span>
       </button>
       <span className="lb-row-status">

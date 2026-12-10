@@ -77,10 +77,10 @@ describe("PlanSection: before a release", () => {
     host(fixtureApi(), vi.fn(), <PlanSection plan={cardPlan("release-pick")} mutations={m} />);
     openGoal();
     await userEvent.click(screen.getByRole("radio", { name: "Before a release" }));
-    expect(screen.getByRole("radio", { name: /Silksong Sea of Sorrow/ })).toBeEnabled();
+    expect(screen.getByRole("radio", { name: /Songs of the Past/ })).toBeEnabled();
     expect(screen.getByText("28 days to spare")).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("radio", { name: /Slay the Spire 2/ }));
-    expect(m.setRelease).toHaveBeenCalledWith("2868840");
+    await userEvent.click(screen.getByRole("radio", { name: /Fable/ }));
+    expect(m.setRelease).toHaveBeenCalledWith("2769570");
   });
 
   it("picks a release with no date yet: the goal waits for its date", async () => {
@@ -88,19 +88,19 @@ describe("PlanSection: before a release", () => {
     host(fixtureApi(), vi.fn(), <PlanSection plan={cardPlan("release-pick")} mutations={m} />);
     openGoal();
     await userEvent.click(screen.getByRole("radio", { name: "Before a release" }));
-    await userEvent.click(screen.getByRole("radio", { name: /Silksong Sea of Sorrow/ }));
-    expect(m.setRelease).toHaveBeenCalledWith("1030300");
+    await userEvent.click(screen.getByRole("radio", { name: /Songs of the Past/ }));
+    expect(m.setRelease).toHaveBeenCalledWith("gog:1179418179");
   });
 
   it("reads as a sentence once chosen, with Change back to the list and Clear", async () => {
     const m = muts();
     host(fixtureApi(), vi.fn(), <PlanSection plan={cardPlan("release-chosen")} mutations={m} />);
     openGoal();
-    expect(screen.getByText("Before Slay the Spire 2")).toBeInTheDocument();
+    expect(screen.getByText("Before Fable")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Clear" }));
     expect(m.setDue).toHaveBeenCalledWith(null);
     await userEvent.click(screen.getByRole("button", { name: "Change" }));
-    expect(screen.getByRole("radio", { name: /Hades II DLC/ })).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: /Frostpunk 2: The Surge/ })).toBeInTheDocument();
   });
 
   it("an active goal links to Tonight's goals with the Rust label", () => {
@@ -123,6 +123,6 @@ describe("PlanSection: before a release", () => {
     host(fixtureApi(), vi.fn(), <PlanSection plan={cardPlan("release-nodate")} mutations={muts()} />);
     openGoal();
     expect(screen.getByText("5 Nov")).toBeInTheDocument();
-    expect(screen.getByText("Slay the Spire 2 has no date now")).toBeInTheDocument();
+    expect(screen.getByText("Fable has no date now")).toBeInTheDocument();
   });
 });

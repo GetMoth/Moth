@@ -94,6 +94,9 @@ column/field here holds as-is.
   process scan re-reads the command line and executable every refresh (`UpdateKind::Always`), so a game that re-execs is
   followed. A Proton prefix is named by both its configured path and its resolved path. `WatchHandle::resume` relaunches a
   watcher that ended after a timed-out stop, and the service heals a refused restart in the background.
+  In tests, a started entry whose starter has exited and whose tree is dead is dropped by its watcher after the handover
+  grace, or sooner by any parallel test that calls `running`, so a test waiting for the starter to exit also accepts
+  that the entry has already ended.
 - `src/launchers.rs` — Lutris (`pga.db`) and Heroic (JSON config) readers,
   auto-discovering installed games so `exe_paths`/`game_dirs` don't need
   hand-maintaining for anything either launcher already tracks. See
@@ -645,7 +648,7 @@ A failed or missing catalog answer writes nothing and is retried next sync.
 jobs per run (Lutris was 15; the old caps of 40 left a fresh 216-game GOG library needing five syncs, so a sync now runs until done; a failing network still stops a phase after three errors in a row). `fill` runs store jobs on two workers (250 ms pacing), SteamGridDB jobs on one worker (400 ms, `SGDB_PACE`) and Lutris jobs one at a time (400 ms,
 plus a pause between a game's own requests); each phase gives up after three network errors in a row, and in the SteamGridDB phase a game whose name search answered with no clear match (`Unmatched`) neither counts nor resets the run, so unmatched games between refusals do not hide a refusing service (offline
 makes a few quick failures and writes nothing). Runs one at a time
-(`spawn_fill` is the one entry point, used at startup, after a finished, cancelled or failed sync, after `set_sgdb_key`, when the `art_lookup` switch is turned on (or an undo turns it back on), after a restore (finished or failed) once its quiet-period pause is dropped and after a CSV import that added games: what a fill reads (the key, the games) may have changed, so it stores `FILL_AGAIN` and calls `launch`. The store comes before `spawn_job`, so a fill finishing in between cannot lose the request, and a refused job (paused, shutting down or wiping) still leaves it for the next fill; the runner's own respawn only *reads* the flag, and a refused respawn with no fill running clears `ACTIVE` as `request_fill` does, so the import bar does not say covers are still being stored. `FillGuard::take` clears the flag when it wins the slot, because the winner reloads the key and the games itself. The runner takes the slot, fills once, drops it (before the respawn, so the respawn can take it) and, if the flag is set, `launch`es again: at most one extra run per request. A run cut short by a pause, the exit or a wipe cannot respawn: the pause, exit or wipe that cut it short is still in effect and `spawn_job` refuses on that same condition, so the next startup, sync, key save, switch turned on (or undone back on), restore or CSV import that adds games asks again. A source-scan test in `covers.rs` checks that `set_setting_now` and `undo_change_now` spawn the fill after the change, even when building the answer fails. A pause that times out as Stuck can leave a request in flight; tracked as an ask. The delete-all resume paths are unchanged). The fill stops when its `Work` is cancelled (pause, exit or wipe: the ledger includes `Wiping`). The `work()` loop checks before each job, so before the first GOG GamesDB, Lutris or SteamGridDB request, and `art_fetch` checks between a lookup's later requests (each Steam image and the browse call, each GOG image and the product call, the SteamGridDB grids call and each grid download, and so on), not just between games. The SteamGridDB and Lutris phases also stop when the `art_lookup` switch is turned off meanwhile (`lookup_watch` re-reads it from the database at most every 2 s, and a failed read counts as off; store covers go on). When the switch is off at the start, `fill_key` gives no key and `plan` no name jobs, so the watch is not needed. A picture that finishes as a stop arrives is stored and counted, from any source (`work()` records the outcome before its stop check), so `covers-changed` is emitted; only a `Missing` or `Unmatched` outcome's marker is skipped (a wide result's tall-cover marker is written in `store_result` before the stop check). `store_result` also sets `wide_taken`: a Lutris banner never replaces a wide image already in the slot (it counts as `Missing`).
+(`spawn_fill` is the one entry point, used at startup, after a finished, cancelled or failed sync, after `set_sgdb_key`, when the `art_lookup` switch is turned on (or an undo turns it back on), after a restore (finished or failed) once its quiet-period pause is dropped and after a CSV import that added games: what a fill reads (the key, the games) may have changed, so it stores `FILL_AGAIN` and calls `launch`. The store comes before `spawn_job`, so a fill finishing in between cannot lose the request, and a refused job (paused, shutting down or wiping) still leaves it for the next fill; the runner's own respawn only *reads* the flag, and a refused respawn with no fill running clears `ACTIVE` as `request_fill` does, so the import bar does not say covers are still being stored. `FillGuard::take` clears the flag when it wins the slot, because the winner reloads the key and the games itself. The runner takes the slot, fills once, drops it (before the respawn, so the respawn can take it) and, if the flag is set, `launch`es again: at most one extra run per request. A run cut short by a pause, the exit or a wipe cannot respawn: the pause, exit or wipe that cut it short is still in effect and `spawn_job` refuses on that same condition, so the next startup, sync, key save, switch turned on (or undone back on), restore or CSV import that adds games asks again. A source-scan test in `covers.rs` checks that `set_setting_now` and `undo_change_now` spawn the fill after the change, even when building the answer fails. A pause that times out as Stuck can leave a request in flight; tracked as an ask. The delete-all resume paths are unchanged). The fill stops when its `Work` is cancelled (pause, exit or wipe: the ledger includes `Wiping`). The `work()` loop checks before each job, so before the first GOG GamesDB, Lutris or SteamGridDB request, and `art_fetch` checks between a lookup's later requests (each Steam image and the browse call, each GOG image and the product call, the SteamGridDB grids call and each grid download, and so on), not just between games. The SteamGridDB and Lutris phases also stop when the `art_lookup` switch is turned off meanwhile (`lookup_watch` re-reads it from the database at once when a switch was written in this process, which `repo::set_settings_toggle` counts in `TOGGLES_WRITTEN`, and otherwise at most every 30 s for a switch synced from another device; a failed read counts as off; store covers go on). When the switch is off at the start, `fill_key` gives no key and `plan` no name jobs, so the watch is not needed. A picture that finishes as a stop arrives is stored and counted, from any source (`work()` records the outcome before its stop check), so `covers-changed` is emitted; only a `Missing` or `Unmatched` outcome's marker is skipped (a wide result's tall-cover marker is written in `store_result` before the stop check). `store_result` also takes `wide_taken`: a Lutris banner never replaces a wide image already in the slot (it counts as `Missing`). It is read from the index the Lutris phase was planned on (`plan_and_index`, scanned again only when pruning removed files), not from a fresh scan of the art folder per banner.
 `FillSummary`'s counts are the only thing logged. Order inside `fill`: store, then SteamGridDB, then Lutris. Lutris is
 planned again after SteamGridDB has run (`Limits::sgdb_done`), so it no longer waits on a SteamGridDB phase that
 stopped or failed transiently this run, and it is never asked for a game SteamGridDB already covers
@@ -930,9 +933,11 @@ the exact appid, start and end; another device's session that starts at the same
 `session_start` logging is best-effort the same way.
 
 **Poll cost.** Each 10 s poll reads only what changes cheaply: Lutris and Heroic are rescanned (and their
-games written to the database) at most once a minute (`LAUNCHER_SCAN_EVERY`; at once again after a failed
-read), `game_roots` come from `config.json` only when its modified time changes (`GameRootsCache`), and
-whether `xprop` exists is asked once when the focus backend is built (`focus::backend`), not for every debug snapshot.
+games written to the database) at most once a minute (`LAUNCHER_SCAN_EVERY`, failed reads included: a broken
+launcher file waits its minute like a working one), `game_roots` come from `config.json` only when its modified
+time changes (`GameRootsCache`), the switches and the idle limit are read once per poll (`PollSettings`), every
+process's command line is built once for both the full and the trackable list (`process_lists`), and the
+focused window is asked about only when several games run.
 `game_root_key` finds a root in a command line case-insensitively by folding character by character, so
 byte offsets of one string are never used in another (`İ` lower-cases to a longer sequence) and a root that
 is absent never hides a later one.
@@ -972,7 +977,15 @@ only after the thread died), so a watcher restart does not add another pair.
   When the dispatch thread dies the monitor reports nothing and tries to connect again after 5 s, doubling to
   5 minutes (`Backoff`), instead of staying silent for the rest of the run.
 - **X11:** the screensaver extension's `ms_since_user_input` (x11rb, pure
-  Rust, no libxcb).
+  Rust, no libxcb). A connection that stops answering is made again the same way (`Backoff`), and so is a
+  display that was not there yet when Moth started (`Backend::reconnects`: an unavailable backend while
+  `WAYLAND_DISPLAY` or `DISPLAY` is set).
+- **Linux game pads:** pad input reaches neither the compositor nor the X screensaver, so play on a pad (Steam
+  Deck, a couch PC) would read as idle. `idle::pads` opens `/dev/input/js*` non-blocking (looked for again every
+  minute), drains the events each poll and counts a button press, or a stick or trigger that moved 6000 units
+  from where it last counted, as input; the state a pad reports when opened and a resting stick's jitter do not
+  count. The idle time is the smaller of the display's and the pads'. A pad the person can't read (no seat
+  access) is simply not watched.
 - **Windows:** `GetLastInputInfo`.
 
 With none available, idle stop simply never fires and the debug console
@@ -1180,6 +1193,12 @@ of this section.
   the next try. The wait is 15 min, 1 h, 4 h, then 12 h (`wait_minutes`). A run that finds a length or an
   unlisted game clears it; a different problem restarts the schedule.
 - `routines.rs` retries when the stored time has come (`sync::retry_lengths`), with no action from the person.
+- A 429 ends the run at once (no further searches); its `Retry-After` (an hour by default) moves `retry_at`
+  later when it is longer than the usual wait (`hltb_status::record_paused`), and a store sync looks nothing up
+  while that wait stands (`hltb_status::rate_limited`; placeholders are still written), like Steam's appdetails pause.
+- Endpoint discovery reads the home page once, tries its `_app-` bundles and then every other script, never
+  fetches one twice, and resolves each `src` with `Url::join`, so an absolute CDN address is used as it is.
+  The two regexes are compiled once (`OnceLock`) and the run uses one pooled client.
 - Without a length a game has no date. There is no bundled length list (decision D1) and no guessed 10 h; every
   place says "No length yet" and offers the same two fixes, typing the main story hours or adding an IGDB key
   (approved design, 2026-12-03):
@@ -1197,6 +1216,32 @@ of this section.
     Settings › Prices & covers › IGDB. The dev fixture shows these with `?scene=no-length` (Plan) and
     `?cardScene=pentiment-no-length` (the card).
 - First run: once lengths stop arriving, picks without one say "No length yet" instead of "Estimating…".
+
+## Game lengths between devices (`src/lan_lengths.rs`, 2026-12-08)
+
+A device looks up lengths only for its own store games, so a phone with no store connected had none for the games it
+got from a PC. The `dates` exchange (`lan_dates.rs`) now carries them too: the asker says `lengths: true`, and the
+answering device sends the lengths of its own store games (an older asker never says it, so it gets no frame it cannot
+read; an older answerer sends none). The asker takes them only for games it knows: a missing length or a placeholder
+is always filled, and a length already held changes only for a game it owns no store copy of, and only to a better one
+(HowLongToBeat over IGDB, a sure match over one to review), so two devices with different numbers never flip it back
+and forth. Only HowLongToBeat and IGDB rows are taken. Lengths of games a device does not own are not sent on.
+A typed time is a synced preference and is not part of this.
+
+A game with several copies shows the lengths of the first copy that has a main time (`moth-core/src/world.rs`
+`timed`), with the length choice made on the game.
+
+## Review round 169 (2026-12-08)
+
+- Setup on a paired phone: `onboarding_done` syncs, so the PC's finished setup reaches a phone still on its own run.
+  A run this device has shown a screen of (`first_run_shown:<user>` in `install`) stays due until it is finished here,
+  which also lets Undo of Finish reopen it. Runs left open by 0.1.0 carry no mark and stay closed.
+- Steam from local files with several accounts on the PC lists only games the picked account has played: the
+  library cache is shared, so the rest cannot be attributed.
+- GOG Galaxy and Heroic reads reach the library with no Steam link or store sign-in, and are skipped once the store
+  is signed in. A read that lists under half the saved games of a store is laid over them.
+- Adding a Steam key clears Steam's last successful read, so no counts show until the keyed read answers.
+- The avatar is re-recorded at a sharper size only when this device chose it.
 
 ## HLTB (`src/hltb.rs`)
 
@@ -1507,7 +1552,7 @@ so `generate_context!` embeds it, then builds the release binary with
 `rustPlatform.buildRustPackage` (`cargoRoot`/`buildAndTestSubdir` = `src-tauri`,
 `buildFeatures = ["tauri/custom-protocol"]` because plain `cargo build` does not
 enable it the way `cargo tauri build` does). The wrapper adds the runtime libs and
-exports `MOTH_LEGACY_REPO_ROOT=$HOME/Projects/BacklogApp` only when that folder has
+exports `MOTH_LEGACY_REPO_ROOT=$HOME/Projects/moth/code` only when that folder has
 `files/data` and the variable is not already set, so the first launch copies the
 checkout's data once (never over a populated app-data dir) and a machine without it
 starts onboarding. It installs a real `app.getmoth.moth.desktop` entry
@@ -2110,6 +2155,7 @@ also links the SteamID to the profile (`linked_accounts`), which nothing else wr
 - **Disconnecting a store** (`disconnect.rs`, replaces `commands::disconnect_store`): Steam, GOG and Epic. Steam deletes the `steam_api_key` secret, strips any legacy `steam_api_key`/`steam_id` from `config.json` (atomic temp file + rename, mode 600, every other key kept, a corrupt file is left alone) and deletes the profile's Steam `linked_accounts` row; GOG/Epic delete their token file. Owned games, snapshots and sessions are never touched. The command refuses while `Wiping` is set (`set_steam_credentials` too) and answers `StoreChange { view, toast }`, no Undo (a key cannot be put back). Consequence to know: the views read the Steam library through the linked SteamID, so the Steam-owned games drop out of Library and Tonight until the same SteamID is connected again (the rows stay in `owned_games`); the toast says so. Tests use temp trees and an in-memory database.
 - **Refresh-after-disconnect tests use an in-memory connection.** The stub token server runs `disconnect` inside its request handler, while the refresh client waits under a 30 s timeout. Opening the real `moth.sqlite3` there ran the schema init behind `db::INIT_LOCK`, which every parallel test shares, so a loaded full run could push the handler past the timeout; the client then saw "couldn't reach" (login not yet moved) instead of "disconnected". GOG/Epic disconnect never reads the connection, so `fetch::tests` pass `Connection::open_in_memory()`.
 - **Change key** is `StoreActionKind::ChangeKey` on the connected Steam row; the screen opens the same Steam dialog, which reuses `set_steam_credentials` and shows only the masked key.
+  Steam connected without a saved key (the PC's Steam files) is a supported mode: the same action reads "Add a key" and the row keeps its connected state.
 - **Saving a file on a PC (`replace_file`).** The export is written to a new randomly named `.<name>.<hex>.moth-tmp` beside the target (`create_new`, so a planted name is never followed), flushed, given the old file's permissions, then renamed over it; a symlinked target is resolved first so the link survives; temp files left by an earlier crash are removed first. Export, import file reads and the write run on `spawn_blocking`.
 - **`replace_file` limits.** It needs write access to the resolved target folder (the temp file and the rename live there). The temp is created 0600 on unix and takes the old file's mode only after the bytes are written, so an owner-only export is never briefly world-readable; a file with no old version to copy from gets 0644 on unix (exports are meant to be shared; 0600 is only for the write), and on Windows only the read-only flag is copied from the old file, not the whole attribute word; a temp file younger than 60 s is left alone, since it may belong to another save in progress; hard links, ownership, ACLs and extended attributes of the old file are not kept (the new file is a new inode).
 - **Safety backup flushing.** Each file is opened for writing (no truncate) before `sync_all`, because Windows refuses to flush a read-only handle; the folder flush after it is unix-only.
@@ -2617,6 +2663,8 @@ accounts planted, and after disconnecting.
 
 ## Steam library from the PC (`moth-core/src/installed/steam_local.rs`, `src/steam_local_read.rs`, `library_update.rs`, 2026-12-05)
 
+**Key route with nothing usable (2026-12-08).** When a saved key answers with an error (private game details, an unreadable or refused answer, no network), the failure is still recorded and shown, and Steam's files on this PC are applied in the same run (`library_update::local_over_saved`): hours only go up, new local games are added, no saved Steam row or family tag is removed. An answer Moth cannot read still marks Steam as changed, and later runs skip it as before.
+
 A person with Steam on this PC gets their library with hours and no key: Moth reads Steam's own files.
 Only four are opened: `config/loginusers.vdf` (accounts, most recent first by `Timestamp`; the login name
 is never taken), `userdata/<account>/config/localconfig.vdf` (`apps` block: `Playtime` minutes = the
@@ -2628,6 +2676,9 @@ file layer and reuses `installed_scan`'s Steam roots (including the Windows regi
 
 The cache lists owned and family-shared games alike and nothing local tells them apart. So:
 - **No key:** every game found is playable and untagged (`local_steam_library`).
+- **Several accounts on the PC:** only games the picked account has played are listed, so the read is partial:
+  saved rows are kept, games are only added and hours only go up (`LibraryEnv::steam_local_partial`), and family
+  tags already stored stay.
 - **With a key:** the key's list is the owned set. A local game it does not list is added and marked
   `owned_games.family_shared = 1` (schema step 26), and the card shows it as Shared. A device without
   Steam keeps the rows already marked, so a sync there does not drop them (`family_shared`).
@@ -2637,12 +2688,23 @@ Not measured, so not claimed: Flatpak and Deck paths, Windows paths on a real ma
 `localconfig` is while Steam is closed.
 
 **First-run step (`first_run_steam.rs`).** `first_run_steam_library` / `_rescan` return one `SteamLibraryRead`
-(state found, several accounts, no account, installed only, nothing; at most three accounts with name and
+(state found, several accounts, no account, installed only, nothing; every account on the PC with name and
 days since sign-in, never totals per account because the PC may be shared; game count, total minutes, installed
 count, nine cover ids and the key status). `_pick` keeps the chosen account in memory until first run ends,
 `_choose_folder` takes a Steam folder only if it holds Steam's files and remembers it in `data_dir/steam_folder`
 (sync reads it too, `remembered_folder`), `_accept` links the account with `steam_setup::connect_local` (no
-key, no marker, same cloud-game move as a key connect) and `_skip` forgets the pick. The account's login name
+key, no marker, same cloud-game move as a key connect) and `_skip` forgets the pick and, when this run's
+`_accept` linked an account where none was linked, disconnects it again (not when a key or sign-in was added since;
+the memory ends with the app, and "Skip setup" and pairing leave Steam as it is). The memory is tied to the run's
+`started_at`, so a replayed setup never takes back a link from an earlier run, and accepting a second account in the
+same run moves the memory to it. Taking back also removes the Steam rows the import wrote after the accept from
+`owned_games` and `shared_games`, so a phone paired later does not receive skipped games; rows that were there before
+the accept stay, as do snapshots. A `shared_games` row is also kept when it is still listed and another device wrote its name or minutes last, because
+deleting it would send the delete to that device; a removal, or minutes left behind by a game no longer listed, keeps
+nothing. A kept row loses what the import added: one that was there before gets its name and minutes from the accept
+back, and one another device wrote gets that device's logged name and minutes. Minutes a peer already received stay
+raised there, since `shared_minutes` only ever goes up. The installed count covers every
+folder in `libraryfolders.vdf`. The account's login name
 is never read and no file is written in Steam's folders.
 
 ## First run: the Steam library step (desktop, `SteamLibrary.tsx`, `first_run/steam_library.rs`, 2026-12-06)
@@ -2994,6 +3056,10 @@ response. The first live Sync is the check; nothing in the tests has talked to E
   Any failed page, a repeated cursor, or more than 50 pages fails the whole Epic fetch; the other stores
   and the stored Epic rows are untouched. Errors go through `scrub` and never contain a cursor. Ids are
   deduped across pages; titles are still looked up 40 at a time.
+- **Cancel.** The sync's `Gate` is checked before each library page and each catalog batch, so Cancel or
+  Delete all stops a long Epic read between calls (a stopped read fails the fetch like a failed page).
+- **Pooled clients.** `fetch::http_client`, `token_client` and the Steam client are built once (`OnceLock`)
+  with a 10 s connect timeout; the token client still never follows a redirect.
 - **Required fields.** An Epic page must carry both `records` and `responseMetadata`; an answer missing
   either is an error, never an empty library. `library_update::believe_answer` then refuses an empty GOG or
   Epic list while rows are saved for that store (the sync fails with "<Store> sent an empty games list..."
@@ -3689,10 +3755,17 @@ preview that shows it on this device only. It does sync to paired devices, throu
 ## Focus backends (`focus.rs`, P16-lite A39)
 
 - The watcher asks a `FocusBackend` (`status()` for the debug console and the detection line, `active_pid()` once per
-  poll) instead of shelling out itself. `focus::backend()` picks one per build: Linux `xprop` (X11 only; a Wayland
-  session or a missing `xprop` is reported as unavailable with the reason), Windows `GetForegroundWindow` plus
-  `GetWindowThreadProcessId` (a null foreground window, such as a locked screen, answers no pid), and an
-  unavailable backend elsewhere. The xprop output parsers are plain functions with tests.
+  poll) instead of shelling out itself. `focus::backend()` picks one per build: Linux X11 in-process through x11rb
+  (`_NET_ACTIVE_WINDOW` on the root, then `_NET_WM_PID` on that window; a Wayland session or no `DISPLAY` is
+  reported as unavailable with the reason), Windows `GetForegroundWindow` plus `GetWindowThreadProcessId` (a null
+  foreground window, such as a locked screen, answers no pid), and an unavailable backend elsewhere.
+- Linux asks no `xprop` subprocess any more: two of those per poll, with no timeout, could hang the watcher thread
+  on a stuck X server. The X connection lives on one worker thread (`moth-focus-x11`) behind `focus::Asker`: the
+  watcher waits at most 500 ms for an answer, and a worker still stuck on an earlier question gets no new one
+  (the poll goes on without focus) until it answers. A failed connection is made again on the worker with the
+  same growing pause as idle detection (`idle::Backoff`, 5 s doubling to 5 minutes).
+- The watcher only asks when more than one game runs (`Poller::credit`): with one game or none there is nothing
+  for the window to decide.
 - The pid is walked up the parent chain to a game (`focused_appid`) exactly as before; only the source of the pid
   differs per system.
 - The watcher thread does not start on a phone (`platform::DESKTOP_LOOPS`): its handle exists so commands still
@@ -3731,11 +3804,22 @@ preview that shows it on this device only. It does sync to paired devices, throu
   before the assignment is not in the job (the parent chain still catches it), and a system that refuses the job
   (older than Windows 8 inside another job) falls back to the parent chain. macOS is dropped, so no process-group
   equivalent was built. Not run on Windows.
+- Reading environments is the costly part on Linux (one `/proc/<pid>/environ` per process, every poll). A `Marker`
+  builds the entries it looks for (`MOTH_LAUNCH=<token>`, `WINEPREFIX=<prefix>` as configured and resolved) once,
+  and `marks_process` never opens another account's process (it cannot carry the start's environment and is not
+  readable) or a helper (`process_helper`: a browser or URL opener's marker never counts). `RootWatch` refreshes
+  its snapshot with the watcher's own refresh kind (`watch::refresh_processes`: no threads, owners read).
 - `launcher::start` re-checks the program (exists, still inside its folder, not a shell or system
   program: `programs::check_launch_text`), runs it with no shell in its own process group, with the
   marker `MOTH_LAUNCH=<token>` in its environment, and writes its output to
   `logs/games/<appid>-last.log` (1 MB cap, last run only). A program picked by hand asks once
-  (`launch_trust`).
+  (`launch_trust`). An emulated game's emulator is checked too (`checked_emulator`: it exists, is resolved, and is
+  not a shell or an interpreter); unlike a game's program it may be in the system's folders (`/usr/bin/retroarch`,
+  `/usr/bin/flatpak`), so only that one rule is waived.
+- The log is checked every 15 s while Moth follows the game. Past the cap, Linux drops the front in place
+  (`fallocate` collapse range on ext4 and xfs; elsewhere, such as btrfs and tmpfs, a punched hole that frees the
+  blocks and keeps the length), so the game's own appends are never lost or put out of order. Other systems read
+  the tail, read again what arrived meanwhile, empty the file and write the tail back.
 - Tracking: the live session starts at once as `LiveSource::Launched`. `launcher::running` tells the
   watcher the game runs while the started process, a descendant of it, or (Linux) any process carrying
   its marker is alive, so a starter that hands over to the real game is still followed.
@@ -4013,12 +4097,17 @@ never reach `dist`.
   - **Wiping** (`Failure::Wiping`): `Ctx::go()` checks the Delete all flag before reading the secret,
     before each network step and before every secret or database write. A stopped sync records nothing
     and writes nothing, so a rotated token is never written back after the wipe removed
-    `<id>_auth.json`. Delete all raises the flag, then `wait_for_running_syncs()` takes the `RUNNING`
-    lock that every sync and connect holds, so no connector is mid-write when the folder is wiped.
+    `<id>_auth.json`. Delete all raises the flag, then `wait_for_running_syncs()` takes the `ALL` lock
+    for writing; every sync, connect and disconnect holds it for reading (`running(c)`), so no connector
+    is mid-write when the folder is wiped.
   - **One sync per connector** (`Claim`, per data folder and connector, taken before waiting on
-    `RUNNING`): a second Sync now answers at once with `Failure::Busy` ("PlayStation is already
+    `running(c)`): a second Sync now answers at once with `Failure::Busy` ("PlayStation is already
     syncing."), the routines thread's `sync_due` skips silently, and a refused attempt records nothing
-    on the row. `RUNNING` still serialises the connectors against each other and against Delete all. `sync_pass` records the outcome (`record_at`) while still holding `RUNNING`, so a Disconnect waiting on it runs after the outcome is noted and is the last write.
+    on the row. `running(c)` takes that connector's own mutex (`ONE`) plus `ALL` for reading: a long
+    trophy or achievement pass on one connector no longer holds up a Disconnect or sync of another (it
+    used to be one global `RUNNING` mutex), while Delete all still waits for all of them. `sync_pass`
+    records the outcome (`record_at`) while still holding `running(c)`, so a Disconnect of the same
+    connector waiting on it runs after the outcome is noted and is the last write.
     `apply_psn` and `apply_days` open `BEGIN IMMEDIATE` and read their baseline (`psn_minutes`,
     `switch_play`) inside it, so even a writer outside this process cannot make a gain count twice.
   - Syncs take their services, flag and clock through `Net` and `Ctx`, so tests use `stub_http`.
@@ -4082,16 +4171,32 @@ never reach `dist`.
   is play with Moth; one that doesn't fit is hours before Moth. Duplicates merge to the largest total and
   latest play.
 - **Response classes (`text`, `json_text`, `read`).** Only JSON of an unknown shape is `Changed` at once.
-  A 200 that isn't JSON (portal), a 5xx, a 429, a timeout: `Unreachable` ("Couldn't reach Sony"), retried
-  every routines tick, no backoff. 404/410/400 on a data call: `Gone`, counted in
-  `unofficial_state.changed_count`; the third in a row marks the connector broken, any good sync resets it.
-  401/403 (and 400 on token calls) are the sign-in problems that feed `fail_count` and the backoff.
+  A 200 that isn't JSON (portal), a 5xx, a timeout: `Unreachable` ("Couldn't reach Sony"). A 429 is
+  `Limited(secs)`, worded the same; its `Retry-After` (an hour by default, at most a day,
+  `fetch::retry_after_secs`) is kept in `unofficial_state.retry_at` and the routines leave the connector
+  alone until then. 404/410/400 on a data call: `Gone`, counted in `unofficial_state.changed_count`; the
+  third in a row marks the connector broken, any good sync resets it. 401/403 (and 400 on token calls) are
+  the sign-in problems. Every failure the person can't fix by waiting less (`SignIn`, `Unreachable`,
+  `Limited`, `Gone`, `Local`) feeds `fail_count`/`last_fail`, so automatic tries back off (1 h doubling,
+  at most a day) instead of calling a failing service every routines tick; only `SignIn` asks to sign in
+  again, and a manual Refresh always tries. A good sync resets all of it.
+- **Transport.** `client()` hands out two shared, pooled clients (`OnceLock`; the token one never follows a
+  redirect) with a 10 s connect timeout. A transport error is logged with `without_url()` before it becomes
+  `Unreachable`. `json_text` only checks that a body is JSON (`IgnoredAny`, no tree); `json_value` parses
+  once when the caller wants the tree.
+- **Lifetime-minutes stores (`apply_lifetime_store_in`).** PlayStation, Xbox Live and EA app share one
+  pipeline: `psn::plan` gains become sessions, the bucket's games and totals are written, the poll goes on
+  the console log, games missing from a whole list leave the bucket, the log is reconciled, and the shared
+  list is mirrored. The number of new sessions is the ones this pass wrote that are still there after the
+  reconcile, so a gain the Remote Play merge took back is not reported (and a PlayStation gain merged away
+  during an EA or Xbox pass never lowers that pass's count). On another Xbox or EA account the old
+  account's bucket is emptied and mirrored (PlayStation clears its one bucket in `finish_psn_connect_as`).
 - **Nintendo.** Each upstream number is clamped (a game-day at most 24 h, offsets within 18 h; a day with an
   impossible offset is skipped, not placed in UTC; dates 2000-2200) and date arithmetic is checked.
   `replace_old_session` finds the day's session by its stored start: unedited is replaced; edited, moved,
   moved to another game, split or deleted means the person owns the day, so nothing is added or removed
   and only the service's minutes are noted in `switch_play`.
-- **Disconnect** takes `RUNNING` (waits for a sync in flight) before deleting the token and marking the row;
+- **Disconnect** takes `running(c)` (waits for that connector's sync in flight, not the others') before deleting the token and marking the row;
   `record_at` ignores a disconnected row.
 
 ### Connector refusals in the reader's language (2026-12-05)
@@ -4407,6 +4512,8 @@ what the steps show, not which there are. Desktop and the Deck keep Hello, Profi
   the sheet opens its own session; the two commands run on separate threads, so a cancel that lands late would close
   the new session. On the phone the first step is Sync, so it offers no Back (`FirstRun.tsx` takes the first of the
   run's own steps, not Hello; a PhoneFlow test guards it).
+
+The paired block says "Your library is here" only when it has games to count. A finished pass that brought none keeps the title "Paired with {device}" over the zero figures (2026-12-08).
 
 ## First run: Rust glue and API seam (`src-tauri/src/onboarding.rs`, `first_run_state.rs`, Phase 13c step 2)
 
@@ -4953,8 +5060,11 @@ originals back; otherwise Lutris/Heroic handlers crash on Moth's library paths. 
 `flake.nix` and `outer_env.rs::VARS` and must be kept in step. In test builds `outer_env::open_url` opens nothing:
 it adds the URL to the calling thread's `outer_env::OPENED`, so a test can check what Play would have opened.
 
-Play resolves the clicked game to the copy of it that has a launcher (`commands::launch_copy`), so an Epic entry
-beside a Lutris install starts Lutris rather than sending Heroic to install it.
+Play starts the clicked copy when it is installed or has a launcher (`commands::launch_copy`); otherwise another copy of
+the same game with a launcher, else another installed copy. So an Epic entry beside a Lutris install starts Lutris rather
+than sending Heroic to install it, and a merged Plan row listed under a copy that is not installed still starts the game.
+A copy with an installed row or a launcher is answered from that table alone; the library is only loaded to find
+another copy.
 
 ## Newer Steam games' art
 
@@ -5818,7 +5928,7 @@ nothing read them. `watch::append_event`, `live::log_started` and `live::log_end
 - **LAN listener (A33, A34).** `moth-core/src/events/lan.rs` holds the pure rules: `is_local_address` (loopback, private, link-local, unique-local; CGNAT, multicast and public are refused), `frame_limit` (64 KiB until the peer proves the key), `time_left` (an overall deadline for the hello, 10 s, and the connection, 300 s). The listener still binds `0.0.0.0` and drops other sources at accept (no interface enumeration); it runs a thread per connection, at most two, and logs one counted `connections refused` line per minute. `sync_lan_set` validates the peer list, saves the flag and list in one write, then starts or stops the listener (`apply_listening`). Every resolved address of a peer name is tried.
 - **Randomness (A56).** Keys, nonces and OAuth secrets come from `getrandom`, not UUIDv4 bytes (which fix six bits). UUIDs remain for device ids and temp names.
 - **Folder sync (A58).** `Moth` and `devices` must be real folders before anything is read or written (`shared_devices_dir`, `ensure_real_dir`). `read_capped` opens the file, then requires the opened handle and the path's own (non-following) metadata to be the same plain file, so a link or a swap after listing is refused.
-- **Blocking work (A72, A15).** File dialogs run on `spawn_blocking`; `record_problem`, `note_screen` and `answer_crash_offer` are `command(async)`; `connect_store` is async with its network call on `spawn_blocking`. The experimental commands (`connect_experimental`, `sync_experimental`, `disconnect_experimental`) are async and run their body on `spawn_blocking`, since they take `RUNNING` and do HTTP. The writer-task part of A15 is in "Background work (P12)".
+- **Blocking work (A72, A15).** File dialogs run on `spawn_blocking`; `record_problem`, `note_screen` and `answer_crash_offer` are `command(async)`; `connect_store` is async with its network call on `spawn_blocking`. The experimental commands (`connect_experimental`, `sync_experimental`, `disconnect_experimental`) are async and run their body on `spawn_blocking`, since they take `running(c)` and do HTTP. The writer-task part of A15 is in "Background work (P12)".
 
 
 ## Clock policy (P8, `session_events.rs`, `device_sync.rs`)
@@ -5889,7 +5999,10 @@ Rule: a lock in this table is taken for a short in-memory change unless the Held
 | `SAVED_DEVICES` | `live.rs` | memory | last saved device names |
 | `ROUND` | `phone_games.rs` | database | one usage round at a time |
 | `WRITING` | `phone_glance.rs` | database read, file | one widget snapshot at a time (G2); a nudge waits and writes again with the newer data |
-| `RUNNING` | `unofficial_connectors.rs` | network | one connector call at a time; delete-all waits on it after the pause |
+| `ALL` | `unofficial_connectors.rs` | network | read by every connector call (`running(c)`); delete-all takes it for writing after the pause, so it waits for every call in flight |
+| `ONE` | `unofficial_connectors.rs` | network | one mutex per connector, taken after `ALL`: one call per connector at a time, unrelated connectors in parallel |
+| `RUNNING` | `licence_upkeep.rs` | network, file, database | one theme-pack download or membership renewal pass at a time |
+| `RUNNING` | `save_backups.rs` | memory | appids with a save backup under way; held for a set insert, remove or lookup |
 | `GOG_REFRESH` | `fetch.rs` | network, keychain write | one GOG token refresh at a time, from reading the saved sign-in to saving the new one; taken before `STORE_LOGINS` |
 | `EPIC_REFRESH` | `fetch.rs` | network, keychain write | one Epic token refresh at a time (the refresh token rotates); same span and order as `GOG_REFRESH` |
 | `STORE_LOGINS` | `disconnect.rs` | database, keychain | one store sign-in, refresh save or disconnect at a time; held across the check and the write |
@@ -6045,7 +6158,7 @@ Connector review round (C1-C10): the check covers every store, including Steam, 
 - **Two sources.** A check reads `MANIFEST_URL` first. Only if that fails (network, non-200, too large, not a valid manifest) does it read `MANIFEST_FALLBACK_URL`, `https://github.com/GetMoth/Moth/releases/latest/download/update-manifest.json`: the release workflow (P18) must attach the same `update-manifest.json` and its `update-manifest.json.sig` to every GitHub release. Both go through the same `fetch_manifest_from` (signature, then `parse_manifest`), so the fallback is held to exactly the rules of the main address (signed by the update key, size caps, notes match the version, and an installer that is not https or has no sha256 or a bad size is dropped, so nothing installs from it); downloads still check the sha256. `moth_core::update::manifest_from_sources` (pure) decides: a working primary wins and the fallback is never called; a fallback whose version is older than the last good manifest in `update_state.json` is refused, so a stale release cannot replace a newer list or its connector pauses; a fallback of the same or a newer version is a release-time snapshot while the main address is edited live, so `manifest_from_sources` takes the last known manifest and joins its `disabled_connectors` with the fallback's and keeps the higher `min_sync_version`: a pause set on the live list does not lift just because the main address was down; a fallback manifest is notice-only: `update_state.json` records `latest_from_fallback`, the update notice shows with the sentence "Download this update from getmoth.app or GitHub." (`fallback_notice`) and no Update button, and `install_update` refuses with that sentence until a check reads the main address again; when both fail the one error is the primary's plain sentence (no address). One source failing is not a failed check when the other succeeds. The fallback is skipped while Delete all runs (`Wiping::check`), and `check_with` still saves through `save_unless_wiping`.
 - **Check.** The routines thread asks once a day (`AUTO_CHECK_EVERY_SECS`) when the device-only switch `check_for_updates` is on; the button asks at most once a minute. State is `update_state.json` in the data folder (last check, last good manifest, last failure, last version whose notes were seen); a failed check keeps the last good manifest. The request sends only a `Moth/<version>` user agent. Failure text never contains the address.
 - **Install kinds** (`moth_core::update::classify`): Windows exe, AppImage (`APPIMAGE` set and trusted by `running_appimage`; Nix and deb are checked first), deb (dpkg present), APK (Android). Anything else, including `/nix/store`, is package-managed: a notice only.
-- **Update.** `install_update` downloads into `updates/` in the data folder, stops at the size cap, checks the sha256 and deletes a mismatch, then: Windows starts the installer and quits Moth 1.5 s later; AppImage writes `<name>.new` beside the running file and renames it over (restart to use it); deb opens the file with the system handler; APK goes to Kotlin `installApk`, which copies it to `cacheDir/update/` and starts the package installer through the FileProvider (`REQUEST_INSTALL_PACKAGES`; not compiled, not tried on a device). Nothing installs without the Update button. Delete-all removes `updates/` and `update_state.json`.
+- **Update.** `install_update` downloads into `updates/` in the data folder, stops at the size cap, checks the sha256 and deletes a mismatch, then: Windows starts the installer passive (see "Windows passive update" below); AppImage writes `<name>.new` beside the running file and renames it over (restart to use it); deb opens the file with the system handler; APK goes to Kotlin `installApk`, which copies it to `cacheDir/update/` and starts the package installer through the FileProvider (`REQUEST_INSTALL_PACKAGES`; not compiled, not tried on a device). Nothing installs without the Update button. Delete-all removes `updates/` and `update_state.json`.
 - **Release notes.** `release-notes/<version>.json` is the one source of a release's text; `moth_core::update` embeds the list and a test checks every file and that the list matches the folder. The format:
   - `version` (`1.2.3` or `1.2.3-pre`; ASCII digits only, each number part at most u64, a pre-release tail of dot-separated non-empty identifiers of `0-9A-Za-z-`, at most 32 characters, `MAX_VERSION_LEN`, the same in `isVersion`). Versions order by semver precedence (`is_newer` / `isNewer`): the three numbers, then a release above its pre-releases, and pre-releases identifier by identifier (numbers by value and below words, words in ASCII order, a shorter tail below), so `1.0.0-rc.2` < `1.0.0-rc.10` < `1.0.0-rc1` < `1.0.0-rc2` < `1.0.0` and an app on `-rc1` is offered `-rc2`. `moth-core/testdata/version_order.json` is the shared table both tests read. `date` (`YYYY-MM-DD`), `summary` (one line, 1 to 140 characters) and `changes` (1 to 12 one-line changes of 1 to 200 characters, every change of the release, flat). One line means no line break (`\n` or `\r`) and no whitespace at either end (`is_one_line`; the JS side uses Rust's whitespace set), so the Markdown written from it shows exactly that text. `changes` stays required: an app from before sections shows only it.
   - Optional `sections`, at most 8, each `{ "title": ..., "changes": [...], "theme": ... }`: a one-line title of 1 to 40 characters over 1 to 12 changes held to the same rule. Together they hold exactly the flat list's changes as a multiset (the same texts, each as often, in any order). The What's new dialog shows the sections under their headings; the manifest carries them as written (an app reading it cuts their titles and changes the way it cuts the flat list, see below) and leaves the field out when there are none, so a flat file writes the old shape.
@@ -6054,6 +6167,10 @@ Connector review round (C1-C10): the check covers every store, including Steam, 
   - The text outside the app comes from the same file (`scripts/release_manifest.mjs`, `notesMarkdown`): the summary, then each section as a `### title` over its changes as bullets, or the flat changes as bullets when there are no sections. Every text goes through `markdownText`, which first collapses whitespace runs to one space and trims the ends the way the app's `one_line` does (so a stray `\r`, a tab or a four-space indent cannot open a heading, list or code block; checked against markdown-it), then backslash-escapes what Markdown or HTML would read as markup (`` \ ` * _ [ ] < > | ~ # ``, an `&` that starts an entity, and a line start such as `- `, `+ `, `> `, `1.` or `1)`), so the page shows the text as written and a summary that starts with `## ` cannot open a changelog entry. `body --manifest` writes the GitHub release text (that Markdown, then each installer's size and sha256); `changelog --version <v> [--file <path>]` writes `## <v> (<date>)` and the same Markdown into the root `CHANGELOG.md`, newest first: an entry already there for that version is replaced where it stands, a new one goes above the first entry of an older version (`isNewer`, the same order as `is_newer`; a heading that is no version, such as `## Unreleased`, is never older) or last, and a missing file starts with `# Changelog`. So running it twice, or re-running an older version, changes nothing. `readNotes` checks the notes against the cards of the tree it reads (`themeIds(root)`). The output depends only on the notes file. Tests: `scripts/release_manifest.test.mjs`.
   - The changelog shows before Update and once after a new version first runs; a first launch records the version silently. Settings > About's "What's new in this version" always shows the running build's own file: `AboutSection.notes` is `embedded_notes(version)`, never the newer manifest's notes (those belong to Update's dialog) and not `get_whats_new`, which answers only once after an update. With nothing compiled in for this version the button shows the toast "This version has no release notes.", the same sentence the dialog shows for notes left empty and the update row shows for an update without notes (round 8, 2026-12-04).
 - **Failure sentences in the user's language (round 8, 2026-12-04).** A failed check stores its English sentence in `update_state.json` `failed` (`update::NO_KEY`, `BAD_SIG`, `UNREADABLE`, `CANT_START`, `UNREACHABLE`, or `answered(status)` built from `ANSWERED`), all `i18n_key`s, and `update::view` translates it when the row is built (`failure_in`), so a language change shows at once and a sentence an older build stored translates too; `failure_in` reads the status back out of an `ANSWERED` sentence, and a sentence no catalogue knows is shown as stored. A signed list that is not a readable manifest is `UNREADABLE` on the row and its parse detail goes to the log only. The install path's errors (download, checksum, size, save, replace, installer, busy, package-managed) are built in the user's language when they happen (`download_verified`, `place_appimage`, `hand_over` take the `Lang`), with any OS error text kept after the colon.
+- **Windows passive update (0.1.2, 2026-12-10, `notes/specs/WINDOWS_UPDATE.md`).** The NSIS installer runs as `<installer> /P /UPDATE /R` (`update::WINDOWS_UPDATE_ARGS`): `/P` is Tauri's passive mode (only its small progress window, closes by itself), `/UPDATE` skips the uninstall-before-install that made the old hand-over look like a reinstall (and the WebView2 step), `/R` starts Moth again after a successful install. Per-user installs restore the previous `InstallLocation`, and in passive mode the installer ends a running `moth.exe` of this user by itself, but Moth still closes cleanly first. Toast at the press: "Installing the update. Moth closes and starts again when it's done."
+  - **Marker before the spawn.** `start_windows_installer` writes `pending_install` (`update::PendingInstall { from, to, shown }`) into `update_state.json` before it starts the installer, so a failure Moth never sees (a SmartScreen or UAC prompt cancelled after Moth closed, a killed installer, a failed install) is still caught at the next start. A spawn error clears it again and shows "Couldn't open the installer: …".
+  - **Grace period.** A thread watches the child for `INSTALLER_GRACE_MS` (2 s, `early_failure` over `try_wait`). Still running or exit 0: Moth exits. A non-zero exit inside the window: Moth stays open, clears the marker, keeps `install_error { version, code }` and emits `update-failed` with "The update didn't install (error N). Press Update to try again."; the app shows it as a toast with Update (6 s) and Settings > Help & about shows the same line as the update row's sub-line (`update::view`, only while the manifest's version is that one) until the next Update clears it. The buttons stay busy through the grace period.
+  - **Next start.** `update::settle(running, marker)`: running the target or newer is `Updated` (the toast "Moth updated to N." once, marker cleared), still the version that pressed Update is `Failed`, anything else is `Nothing` (cleared). `take_update_notice` answers once, after the splash and first run are gone (`UpdateBanner ready`). For `Failed` it shows "Moth N didn't install. Press Update to try again." once for 10 s with Update, only when there is still an installer to retry with, and sets `shown`. The Notifications entry (`UpdateInbox.retry`, Update + Later, not hidden by an earlier Later) stays until a newer version runs or Later is pressed; Later (`defer_update`) drops the marker. Update on either goes to Help & about and starts the install there without the What's new step (`shell/updateRetry.ts`). No banner.
 - **Busy guard.** An `AtomicBool` keeps checks and downloads from overlapping (no lock-table row needed).
 - **Sync compatibility (`moth_core::sync_compat`, `sync_peers.rs`).** Each build speaks a `SyncLevel { version, min_reader }`: `SYNC_VERSION` (= `CURRENT_SCHEMA`; a test keeps the chunk `FORMAT` at or below it) is the newest sync version it reads, `MIN_READER` (1 today) the oldest that reads what it writes. Raise `MIN_READER` only in the release whose writer starts writing what older builds cannot read (a new chunk format, keyed set values once `WRITE_KEYED` flips); readers ship a release earlier (A02). Devices say their level in the LAN hello (`sync`, same protocol 2; absent means a build from before the advert, taken as the baseline 1/1) and in a sealed `moth-about` file in their own folder of a shared folder (XChaCha20-Poly1305 under the sync key, AAD `moth-about-1|<device>`, written only when missing, unreadable or different; not a chunk name, so every build's chunk listing skips it). `sync_peers::note_level` keeps it as `peer_sync:<device>` in the install ledger (dropped on forget; a LAN hello without it clears it, a missing or unreadable folder file changes nothing). Drive does not carry the advert yet (it is hidden behind its feature); a LAN-only device reached only through a relay is judged by the baseline. The rule (`sync_compat::judge`): this device must update when the peer's `min_reader` is above this build's version or a chunk of it could not be opened (`peer_format:`); the peer must update when its version is below this build's `MIN_READER`, or below the manifest's `min_sync_version` once this build meets that floor. Nobody is refused: skew never damages data because what cannot be read waits (a newer chunk format pauses only that device, unknown set values stay unapplied, unknown fields pass through; A02, A17), and LAN still refuses another protocol version (A18). It is told, calmly and with no dismiss: `UpdateView.sync_strip` (the strip under the top bar) says "Update Moth to keep syncing with <device>" (or "with your other devices" for several, or below the manifest floor) with an "Update Moth" button to Settings > About only when this install can update from here (`UpdatePhase::Available`), and on the other side "<device> needs an update" with no button; this device's own update comes first. Settings > Devices says which side updates ("This device needs an update" / "A device needs a newer Moth") and marks the row. Today every build is 1/1, so nothing shows until the first bump. Compaction and packed pieces needed no bump: `src/sync/repack_tests.rs` has a device without the advert read a compacted, packed stream whole (before and after it saw the small chunks) and a compacting device read and compact an un-updated device's stream without taking anything twice, with no strip on either side, the strip naming the old devices once `MIN_READER` is raised and turning on at the old device when a peer's advert asks for a newer reader while data still arrives.
 - **Check state and the fallback.** `check_with` reloads `update_state.json` after the fetch and writes only `last_checked`, `latest`, `latest_from_fallback` and `failed`, so a "Later" pressed during the fetch survives. A fallback manifest of the same version as the known one returns the known manifest (`Source::Known`) and leaves `latest_from_fallback` as it was; only a strictly newer fallback replaces it (and is then a notice only). The unit tests that touch the `REMOTE_OFF` static hold a test-only mutex (`serial()`).
@@ -6209,7 +6326,7 @@ The pure parts (code, offer expiry and tries, SPAKE2 exchange and sealed channel
 - `fetch::refresh_token` compares the disconnect generation on every failing exit (400/401, transport error, non-success status) and a vanished saved sign-in; if a Disconnect or re-sign-in moved it, the result is `Refresh::Moved` so the sync is not recorded as failed and no data-dir path reaches a toast.
 - `year_edit::merge` falls back to the end row's parsed start plus its minutes (instant-based, like `split`), not the naive local `plan.end`, which is an hour off across a DST change.
 - `data_io::write_picked` (Android fallback without truncate) checks for a longer old file before `write_all`, so a refused save leaves the previous file intact.
-- `scripts/update.sh` matches the installed profile element to the checkout by exact path (scheme and `?query` stripped), so a sibling like `BacklogApp-wt` is not taken for `BacklogApp`.
+- `scripts/update.sh` matches the installed profile element to the checkout by exact path (scheme and `?query` stripped), so a sibling like `code-wt` is not taken for `code`.
 
 - **Backup settings values.** The `SETTINGS_VALUES` branch of `backup::restore_settings` cannot run today (the table is empty); it is kept so a backup that carries value settings from a later version restores as the format already allows.
 
@@ -6318,7 +6435,7 @@ Exactly one item from the audit's "low-risk leftovers" list, chosen because curr
 Looked at and left alone, with the reason:
 
 - *Twin Merge keeps the lower id*: the screen already says which session a merge keeps and the person presses it, so nothing is silent.
-- *Play picks the copy with a launcher* (`play.rs launch_copy`): a deterministic, visible pick, and a question would block starting a game.
+- *Play picks a copy with a launcher or an installed one* (`play.rs launch_copy`): a deterministic, visible pick, and a question would block starting a game.
 - *Phone usage trimmed under a Moth timer* (`phone_usage.rs`): the trimmed part is the same play seen twice, not conflicting data.
 - *Same-name copies combine into one game, Epic duplicate rows, Library total prefers store hours*, and the other four carried idea rows (CPU winner moving a live session, umu ending a recording, the GOG fallback reading another game's info file, a failed Remote Play open leaving a pick): each needs its own design, so they stay idea rows in `review/IMPROVEMENTS.md`.
 
@@ -6710,7 +6827,7 @@ A game with HowLongToBeat times can count a longer length than the main story. T
 
 ## Wishlist prices (ITAD) (2026-11-27, `src/itad.rs`, `src/itad_key.rs`, `src/repo/prices.rs`, `moth-core/src/prices.rs`)
 
-Prices for wishlist games come from IsThereAnyDeal (ITAD), with the person's own API key (`itad_api_key`, kept in the keychain like the IGDB key and wiped by Delete all data). Without a key no request is made.
+Prices for wishlist games come from IsThereAnyDeal (ITAD), with the person's own API key (`itad_api_key`, kept in the keychain like the IGDB key and wiped by Delete all data). Without a key no request is made to ITAD; the key-free CheapShark pass below still runs.
 
 - **Terms.** ITAD's terms ask that the data is credited to ITAD, that Moth does not imply it is affiliated with or endorsed by ITAD, that the data is not changed, and that Moth does not compete with ITAD. So store links are stored and handed on exactly as ITAD sent them (the `url` of each deal, never rebuilt or shortened), amounts are ITAD's own integers (`amountInt`, or `amount * 100` rounded when it is missing), and a price is never converted between currencies. Wherever a screen shows these prices it must name ITAD and link to isthereanydeal.com.
 - **Pure side (`moth-core/src/prices.rs`).** Plain data in, plain data out; dates and the currency are arguments. `parse_prices` reads `POST /games/prices/v3` (deals per shop, `historyLow.all`), `parse_history` reads `GET /games/history/v2` (times become UTC; a `null` deal is a withdrawn price), `parse_lookup`, `parse_title` and `parse_shop_id` read the lookup, `games/info/v2` and shop-map answers. All of them are tolerant: bad JSON or a wrongly typed field gives nothing, never a panic. `cheapest`, `sort_cheapest_first` and `is_lowest_ever` never mix currencies. `build_series` turns history rows into one step series per shop, the cheapest-per-day line (a shop's price holds until its next change; a withdrawn price drops out) and the point of the lowest ever, all in one currency.
@@ -6723,13 +6840,13 @@ Prices for wishlist games come from IsThereAnyDeal (ITAD), with the person's own
 - **Prices, daily.** Games whose `checked_at` is older than 24 hours go in batches of 100 to `POST /games/prices/v3?country=XX`. A game that ITAD answers with no deals still gets a checked row (`checked_at` advances, the old prices go), so it is not asked every run. An empty, unreadable or failed answer for the whole batch changes nothing at all.
 - **History, on demand.** `refresh_history` fetches `GET /games/history/v2?id=..&country=..&since=..` for the ONE picked game, through the Gate, at most once a day (`itad_matches.history_checked_at`). ITAD's default window is three months, so the caller passes `since` for the whole history. A valid empty array only advances the checked stamp and keeps the rows; an answer that is not an array is an error and changes nothing.
 - **Deals panel (2026-11-28, `src/itad_commands.rs`, `moth-core/src/deals_view.rs`).** Prices left the Wishlist panel: Wishlist shows every wishlisted game with its stores and three orders (release date, A to Z, date added), no prices. `get_deals` / `refresh_deals` build the Deals panel from released, unowned wishlist games plus released DLC of owned games, biggest cut first. Released DLC rides in the `Wish` list handed to `refresh_prices`, which prunes everything not in it. History is fetched in `refresh_histories` straight after each price refresh (still once a day per game), so the chart needs no per-game command; `get_wish_prices`, `refresh_wish_prices` and `get_wish_history` are gone.
-- **Deals status line (`moth-core/src/deals_note.rs`).** What the last price refresh did is kept as a record, not as text: `itad_last_check.json` holds `at` (RFC 3339 with the device's offset) and an `outcome` (`no_key`, `key_locked`, `could_not_start`, `could_not_open_library`, `wishlist_unreadable`, `failed`, `done { looked_at, matched, unmatched, priced, failed, stopped, refused, paused }`). The failures carry no text: each is one fixed sentence in the reader's language ("Price refresh failed. Moth tries again later.", the keychain one is the `secret_store_locked` catalogue sentence) and the raw reason goes to the log only; a record from before that still has a `detail` reads and ignores it. `build_deals_view` words it with `deals_note::line(lang, …)` ("5 Dec 21:04 · 12 wishlist games, 10 found, 2 not found, 9 prices refreshed, 1 failed", the day in the reader's language); a count of 0 is left out except the wishlist games, so the line follows a language change. The plain-text `itad_last_check.txt` older versions wrote is ignored and deleted when the first record replaces it; a damaged record shows nothing. The `done` wording replaced the raw `itad: … matched` log line the panel used to show (still logged); its copy pass (review C1) gave it "wishlist games", "found" / "not found", "prices refreshed" and "IsThereAnyDeal didn't accept the key".
+- **Deals status line (`moth-core/src/deals_note.rs`).** What the last price refresh did is kept as a record, not as text: `itad_last_check.json` (written only when a key is saved or the keychain cannot say; removed with the key; a `no_key` record from an older version is not shown) holds `at` (RFC 3339 with the device's offset) and an `outcome` (`no_key`, `key_locked`, `could_not_start`, `could_not_open_library`, `wishlist_unreadable`, `failed`, `done { looked_at, matched, unmatched, priced, failed, stopped, refused, paused }`). The failures carry no text: each is one fixed sentence in the reader's language ("Price refresh failed. Moth tries again later.", the keychain one is the `secret_store_locked` catalogue sentence) and the raw reason goes to the log only; a record from before that still has a `detail` reads and ignores it. `build_deals_view` words it with `deals_note::line(lang, …)` ("5 Dec 21:04 · 12 wishlist games, 10 found, 2 not found, 9 prices refreshed, 1 failed", the day in the reader's language); a count of 0 is left out except the wishlist games, so the line follows a language change. The plain-text `itad_last_check.txt` older versions wrote is ignored and deleted when the first record replaces it; a damaged record shows nothing. The `done` wording replaced the raw `itad: … matched` log line the panel used to show (still logged); its copy pass (review C1) gave it "wishlist games", "found" / "not found", "prices refreshed" and "IsThereAnyDeal didn't accept the key".
 - **Schema 24** (new tables, re-run at open by `schema_v20::NEW_TABLES`): `wishlist_prices (appid, shop, amount_cents, currency, regular_cents, cut, url, matched_title, checked_at)`, `wishlist_price_lows (appid, amount_cents, currency, checked_at)` (ITAD's all-time low, no date because prices/v3 gives none), `wishlist_price_history (appid, shop, ts, amount_cents, currency, cut)` (null amount and currency = withdrawn) and `itad_matches (appid, itad_id, matched_title, source, matched_at, checked_at, history_checked_at)`. All four are cache: `Rule::Drop` in the sync merge registry, so each device fetches its own, and they are not in any per-table wipe list because Delete all data removes the database file. A changed ITAD id forgets that game's `checked_at` and history.
 - **Tests.** The connector runs against `stub_http`, never the network: matching and the title cache, URLs kept exactly, the key only in the header, a 429 with `Retry-After`, a refused key, a cancelled Gate, an empty or failed answer changing nothing, and the history cache. The migration is covered by `schema_upgrade_tests` with 30 rows in each table.
 
 - **View side (`moth-core/src/prices_view.rs`).** Pure: the stored rows in, the Wishlist panel's strings and numbers out (`WishPricesView`, one `WishGameView` per wishlist game, and `WishHistoryView` for the picked game's year chart and sale story). It owns the verdict words ("Lowest ever" .. "Full price"), the deal strength that drives the theme gradient, the discount, the meter position, "N above its lowest ever", "Checked 3 h ago" and the sale story. All words go through `tr`/`tr_with` (keys in `rust_keys.json`). Money is the store's own currency, written in `money()` the currency's way: a sign for EUR USD GBP CAD AUD NZD MXN BRL INR JPY KRW CHF PLN CZK SEK NOK DKK HUF RON TRY (after the number in languages with a decimal comma and for PLN, CZK, kr, HUF and lei; JPY, KRW and HUF without a minor unit), any other currency its code after the amount, and a price is never converted. `at_lowest` uses ITAD's recorded all-time low (same currency), never the lowest of the fetched window.
-- **Commands (`itad_commands.rs`).** `get_wish_prices` (stored data only, never the network), `refresh_wish_prices`, `get_wish_history(appid)` (fetches the picked game's history first when a day old, then reads it), `get_prices_setup`, `set_itad_key` (tests the key with `check_key`, saves it, then starts the first check in the background), `clear_itad_key` (forgets the key and every stored price) and `set_prices_country`. Network work runs on its own connection in `spawn_blocking`, behind the Gate and a one-at-a-time guard. The daily check also runs in the sync after the wishlist import (`sync.rs`, `itad_prices`), only when a key is saved: without one nothing is sent. The log line is counts only.
-- **Panel states.** `off` (no key), `error` (ITAD refused the key) and `checking` (a check is running and nothing was ever checked) are kept in memory only (two atomics in `itad_commands.rs`): `error` stays until the next successful check or a new key and a restart finds it out again on the next refresh; `checking` is true only while a run is going and `ready`. `ready` is the only state that also gives the Wishlist dialog its "At its lowest price" filter (`coming_up_view` takes the at-lowest appids, `itad_commands::at_lowest`).
+- **Commands (`itad_commands.rs`).** `get_wish_prices` (stored data only, never the network), `refresh_wish_prices`, `get_wish_history(appid)` (fetches the picked game's history first when a day old, then reads it), `get_prices_setup`, `set_itad_key` (tests the key with `check_key`, saves it, then starts the first check in the background), `clear_itad_key` (forgets the key and every stored price) and `set_prices_country`. Network work runs on its own connection in `spawn_blocking`, behind the Gate and a one-at-a-time guard. The daily check also runs in the sync after the wishlist import (`sync.rs`, `itad_prices`); ITAD is asked only when a key is saved, CheapShark either way. The log line is counts only.
+- **Panel states.** `off` (no key), `error` (ITAD refused the key; Deals and the game card still list the prices there are, with the key error beside them) and `checking` (a check is running and nothing was ever checked) are kept in memory only (two atomics in `itad_commands.rs`): `error` stays until the next successful check or a new key and a restart finds it out again on the next refresh; `checking` is true only while a run is going and `ready`. `ready` is the only state that also gives the Wishlist dialog its "At its lowest price" filter (`coming_up_view` takes the at-lowest appids, `itad_commands::at_lowest`).
 - **Country.** A device-local setting `prices_country` (`auto` or one of 42 codes in `moth_core::prices_view::COUNTRIES`, a test keeps the settings list equal to it). `auto` follows the system locale (`LC_ALL`/`LC_MESSAGES`/`LANG`, or the webview's locale the page reports), else US. It lives in the database, so Delete all data wipes it. The picker shows codes named by the page in its own language; ITAD decides the currency, so no currency is promised in the picker.
 - **Frontend.** `wishPrices.ts` (`useWishPrices`, `useWishHistory`), `WishPanel.tsx`, `Radar.tsx`, `PriceChart.tsx` and Settings `PricesKey.tsx` read and write only through `MothApi`. The fixture adapter (`fixtureWishPrices.ts`) keeps `?prices=off|checking|error` and `?wishlist=empty`.
 - **Radar and the Wishlist dialog.** Every wishlist game is listed: unreleased ones by date, released ones as "Out now" with their prices (no lookback cut for wishlist games; announced DLC keeps its 30-day lookback). `radar_entries` puts recent and upcoming entries first by date and long-released games after them, newest first; the panel shows `RADAR_LIMIT` (5), the rest go to "More on your wishlist". The dialog (`coming_up_view`) is chronological.
@@ -6740,13 +6857,14 @@ The IsThereAnyDeal, SteamGridDB and IGDB keys are typed once. After each peer pa
 
 ## Key-free prices (CheapShark) (2026-12-07, `src/cheapshark.rs`, `moth-core/src/cheapshark.rs`)
 
-Deals and Wishlist prices work with no key; ITAD stays the optional upgrade. Both write the same `wishlist_prices` rows. A CheapShark row is recognised by its link (`https://www.cheapshark.com/redirect?dealID=`), which CheapShark's terms require for every deal link, so no schema change was needed: ITAD's save replaces a game's rows wholesale, CheapShark's save only touches rows it wrote and never overwrites an ITAD row for the same shop, and it stores its cheapest-ever price as the history low only when ITAD has no match for the game.
+Deals and Wishlist prices work with no key; ITAD stays the optional upgrade. Both write the same `wishlist_prices` rows. A CheapShark row is recognised by its link (`https://www.cheapshark.com/redirect?dealID=`), which CheapShark's terms require for every deal link, so no schema change was needed: ITAD's save replaces the game's non-CheapShark rows (and takes over a shop both list), CheapShark's save only touches rows it wrote and never overwrites an ITAD row for the same shop, and it stores its cheapest-ever price as the history low only when ITAD has no match for the game.
 
-- **Terms kept:** descriptive User-Agent with the project mail, only wishlist games and released DLC, only on a user action (Refresh, opening Deals), never a catalogue pass, no alerts endpoints. A `429` stores `blocked_until` from `Retry-After` (15 minutes when absent, at most 6 hours) and no call is sent before it.
-- **Calls:** `/stores` once per run, `/games?steamAppID=` or `?title=&exact=1` once per game (the id is kept for good in `cheapshark_state.json`; a miss is remembered 7 days), then `/games?ids=` in batches of 25. A game whose stored prices are under 6 hours old is skipped.
-- **Currency:** CheapShark answers in dollars only. Rows are converted to the picked country's currency at save time with the daily table from `open.er-api.com` (ExchangeRate-API open access, no key; credit line required in the panel and in Settings). A currency with no rate stays in USD. `DealItem.approx` is true for a converted CheapShark row, so the panel can say "about". Rows are not re-converted when the country changes; the next refresh does it, as with ITAD.
+- **Terms kept:** descriptive User-Agent with the project mail, only wishlist games and released DLC, never a catalogue pass, no alerts endpoints. A `429` stores `blocked_until` from `Retry-After` (15 minutes when absent, at most 6 hours) and no call is sent before it.
+- **When it runs:** in every price refresh, with or without an ITAD key: each store sync, Deals Refresh, after saving a key, the half-hourly routine pass (so a phone or a desktop with no store still gets prices; a locked keychain is reported instead) and after paired devices pass each other keys or dates. Game ids (Steam appid) or titles go to cheapshark.com; the Prices page in Settings says so. There is no switch.
+- **Calls:** `/stores` once per run, `/games?steamAppID=` or `?title=&exact=1` once per game (the id is kept for good in `cheapshark_state.json`; a miss is remembered 7 days), then `/games?ids=` in batches of 25. A game whose stored prices are under 6 hours old is skipped, and so is one that was asked about in the last 6 hours and got nothing to store (`unpriced` in the state file), so the routine pass cannot ask the same question every half hour. One run looks up at most 40 games it has no id for; the rest wait for the next run. A lookup or batch that answers an error status or cannot be read is skipped (not remembered as a miss); only a rate limit, a pause, a stop or no connection ends the run. A run ends with the same pruning as ITAD's, so people without a key do not keep rows for games they removed.
+- **Currency:** CheapShark answers in dollars only. Rows are converted to the picked country's currency at save time with the daily table from `open.er-api.com` (ExchangeRate-API open access, no key; credit line required in the panel and in Settings). A currency with no rate, or whose table is more than 7 days old, stays in USD. The USD mark shows only when the picked country's currency is not USD. `DealItem.approx` is true for a converted CheapShark row, so the panel can say "about". Rows are not re-converted when the country changes; the next refresh does it, as with ITAD.
 - **Not built:** Steam's own price per country (`appdetails`) for exact Steam rows. A converted Steam row is therefore "about" too.
-- **State file:** `cheapshark_state.json` (ids, misses, rates, block time) is wiped by Delete all with the other price files.
+- **State file:** `cheapshark_state.json` (ids, misses, rates, block time) is wiped by Delete all with the other price files, and is not written once a wipe has started.
 
 - **Games found counts this PC (2026-12-08).** A store with no sign-in and no import running counts the games its local read found (`SourceIn.found_here`) toward "games found" and "Continue with N games" on the stores screen. A sign-in or running import takes over, so nothing is counted twice. A disconnected store also counts, because disconnecting keeps its games.
 
@@ -6762,3 +6880,38 @@ GOG Galaxy's `galaxy-2.0.db` (Windows: `%PROGRAMDATA%\GOG.com\Galaxy\storage\`) 
 - **Source choice:** per store, the source that found more games wins (`galaxy_library::merged`), Galaxy on a tie because it carries hours.
 - **Epic ids:** the release key holds Epic's artifact id (the launcher's app name). The Epic sign-in keys games by catalog item id, so a later sign-in may replace these rows under new ids; this is the same limit as the Heroic fallback and is not merged by title.
 - **Not read:** Linux or Wine installs of Galaxy; the Epic launcher's own files beyond its installed-games manifests.
+
+## Late and time-left numbers (audit S5, S6)
+
+A game card can carry two verdicts that measure different things. The queue's "late" comes from the
+planned weekly hours per game; a goal's verdict comes from play actually recorded (recent play for a new
+goal, the run's own pace later). The queue's late callout therefore ends with the planned hours it
+assumes, so the two are not read as one figure.
+
+"Time left" is the length minus hours played on every screen, with hours merged across store copies
+(`world::merged_progress`, which Plan applies too) and the open session counted.
+
+Plan treats all store copies of a game as one game: one row, built with the functions the Library and the card use
+(`world::queued_games`, `merged_progress`, `group_set_aside`, `days_quiet`, `lengths_of`, `library_ops::pin_of` and
+`due_of`). The row goes under the running copy's id, else the first queued copy's, else the primary's, and takes the
+primary's name; sessions, reminders, the last-played game and a game recording on another device are all mapped to that
+id. Any copy dropped, finished, endless, hidden or installed counts for the game, and a typed main-story time is a length
+like any other, for the goal list too. Several queued copies are one queue entry at the first one's place: Add adds
+nothing while a copy is queued, Remove takes every copy, Move carries them together. The card's Move to front moves
+whichever copy is queued and adds the primary copy only when none is.
+
+A pin, finish-by date, release link and goal belong to the game, not to a copy. Card and Plan read them through one lookup
+(`library_ops::held`, `pin_of`, `due_of`, `goal::goal_of`) that takes the first copy of the group holding the value, primary
+first, and every edit from either screen writes the primary copy and clears the others. A goal is listed once per game, under
+that row's id, and takes its length from the first copy that has a main time. A goal's "to go" is
+different on purpose: it is measured against the length the goal names.
+
+A typed main-story time replaces every other length on screen, but a goal can still name main plus extras or completionist,
+so goal lengths alone (`world::goal_lengths`, used by the card's goal choices and progress and by Plan's goal list) keep the
+fetched figure for those two.
+A fetched length that is not longer than the one before it is left out. A goal saved on a length that is now
+missing runs against the next shorter one, and both screens name that one (`goal::effective_length`).
+
+The card shown for a game recording on another device is looked up under the Plan row's id but answers with the id that
+device sent (`TonightInput::elsewhere_raw_appid`), because the frontend matches the two to show progress. The after-play
+question reads the whole game too: queued if any copy is queued, with the merged hours and time left.

@@ -3,19 +3,29 @@ import { createPortal } from "react-dom";
 import { Button } from "./Button";
 import { ToastActionContext, ToastContext, ToastOfferContext, ToastUndoContext, type ToastAction, type ToastFn, type ToastOptions } from "./toast-context";
 import { t } from "../i18n/t";
+import { isTyping } from "../shell/keymap";
 
 export const TOAST_MS = 6000;
+export const TOAST_UNDO_MS = 10000;
 
 export type ToastViewProps = {
   message: string;
   onUndo?: () => void;
   action?: ToastAction;
   onDismiss: () => void;
+  onHold?: (kind: "hover" | "focus", on: boolean) => void;
 };
 
-export function ToastView({ message, onUndo, action, onDismiss }: ToastViewProps) {
+export function ToastView({ message, onUndo, action, onDismiss, onHold }: ToastViewProps) {
   return (
-    <div role="status" className="m-toast">
+    <div
+      role="status"
+      className="m-toast"
+      onMouseEnter={() => onHold?.("hover", true)}
+      onMouseLeave={() => onHold?.("hover", false)}
+      onFocus={() => onHold?.("focus", true)}
+      onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && onHold?.("focus", false)}
+    >
       <span>{message}</span>
       {action && (
         <Button variant="ghost" style={{ padding: "4px 8px" }} onClick={action.run}>
@@ -44,6 +54,29 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const counter = useRef(0);
   const current = useRef<Active | null>(null);
+  const duration = useRef(TOAST_MS);
+  const holds = useRef(new Set<"hover" | "focus">());
+
+  const arm = useCallback(() => {
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => {
+      current.current = null;
+      setActive(null);
+    }, duration.current);
+  }, []);
+
+  const hold = useCallback(
+    (kind: "hover" | "focus", on: boolean) => {
+      if (on) {
+        holds.current.add(kind);
+        clearTimeout(timer.current);
+        return;
+      }
+      holds.current.delete(kind);
+      if (!holds.current.size && current.current) arm();
+    },
+    [arm],
+  );
 
   const dismiss = useCallback(() => {
     clearTimeout(timer.current);
@@ -52,7 +85,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const toast = useCallback<ToastFn>((message, options) => {
-    clearTimeout(timer.current);
+    holds.current.clear();
     counter.current += 1;
     const next: Active = {
       id: counter.current,
@@ -62,11 +95,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     };
     current.current = next;
     setActive(next);
-    timer.current = setTimeout(() => {
-      current.current = null;
-      setActive(null);
-    }, options?.ms ?? TOAST_MS);
-  }, []);
+    duration.current = options?.ms ?? (options?.undo ? TOAST_UNDO_MS : TOAST_MS);
+    arm();
+  }, [arm]);
 
   const undoShowing = useCallback(() => {
     const undo = current.current?.undo;
@@ -86,6 +117,15 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key.toLowerCase() !== "z" || !(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || isTyping(e.target)) return;
+      if (undoShowing()) e.preventDefault();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [undoShowing]);
+
   const undo = active?.undo;
   const action = active?.action;
   const offer = useMemo(() => ({ undo: !!undo, action: action?.label ?? null }), [undo, action?.label]);
@@ -95,31 +135,35 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         <ToastActionContext.Provider value={actionShowing}>
         <ToastOfferContext.Provider value={offer}>
         {children}
-        {active &&
-          createPortal(
-            <ToastView
-              key={active.id}
-              message={active.message}
-              onUndo={
-                undo &&
-                (() => {
-                  dismiss();
-                  undo();
-                })
-              }
-              action={
-                action && {
-                  label: action.label,
-                  run: () => {
+        {createPortal(
+          <div aria-live="polite">
+            {active && (
+              <ToastView
+                key={active.id}
+                message={active.message}
+                onUndo={
+                  undo &&
+                  (() => {
                     dismiss();
-                    action.run();
-                  },
+                    undo();
+                  })
                 }
-              }
-              onDismiss={dismiss}
-            />,
-            document.body,
-          )}
+                action={
+                  action && {
+                    label: action.label,
+                    run: () => {
+                      dismiss();
+                      action.run();
+                    },
+                  }
+                }
+                onDismiss={dismiss}
+                onHold={hold}
+              />
+            )}
+          </div>,
+          document.body,
+        )}
         </ToastOfferContext.Provider>
         </ToastActionContext.Provider>
       </ToastUndoContext.Provider>

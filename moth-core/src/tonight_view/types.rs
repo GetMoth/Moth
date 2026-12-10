@@ -76,6 +76,7 @@ pub struct TonightInput {
     pub live: Option<LiveIn>,
     /// The appid a paired device is recording right now, if any.
     pub elsewhere_appid: Option<String>,
+    pub elsewhere_raw_appid: Option<String>,
     pub day_hours: BTreeMap<NaiveDate, f64>,
     pub day_games: BTreeMap<NaiveDate, Vec<(String, f64)>>,
     pub total_session_hours: f64,

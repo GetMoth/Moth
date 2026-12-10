@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useApi } from "../../api";
-import type { SyncFailureView } from "../../bindings/SyncFailureView";
 import type { SyncStatusView } from "../../bindings/SyncStatusView";
 import { Button } from "../../components/Button";
 import { Switch } from "../../components/Switch";
@@ -13,6 +12,7 @@ import { useSyncFix } from "../../shell/useSyncFix";
 import { CLIPBOARD_CLEAR_MS, clearIfHolding } from "./clipboardClear";
 import { Section } from "./Section";
 import { DriveRow, KeyRows, PeerRows, SetupNote } from "./SyncRows";
+import { recordSync, useFailedSync } from "./syncOutcome";
 import { useSyncSetup } from "./useSyncSetup";
 import { t } from "../../i18n/t";
 
@@ -22,7 +22,9 @@ export function SyncStatus({ onBack, onPair }: { onBack: () => void; onPair: () 
   const [view, setView] = useState<SyncStatusView | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
-  const [failures, setFailures] = useState<SyncFailureView[]>([]);
+  const failed = useFailedSync(api);
+  const failures = failed?.failures ?? [];
+  const problems = failed && failed.problems.length > failures.length ? failed.problems.join(" ") : null;
   const setup = useSyncSetup();
   const fix = useSyncFix(onPair);
 
@@ -63,11 +65,11 @@ export function SyncStatus({ onBack, onPair }: { onBack: () => void; onPair: () 
     setError(null);
     api.syncDevicesNow().then(
       (r) => {
-        setFailures(r.failures);
-        setNote(r.problems.length > r.failures.length ? r.problems.join(" ") : null);
+        recordSync(api, { failures: r.failures, problems: r.problems, thrown: null });
+        setNote(null);
         return load();
       },
-      (e) => setError(messageOf(e)),
+      (e) => recordSync(api, { failures: [], problems: [], thrown: messageOf(e) }),
     ).finally(() => {
       syncing.current = false;
     });
@@ -111,7 +113,7 @@ export function SyncStatus({ onBack, onPair }: { onBack: () => void; onPair: () 
   }
   const folder = view.ways.folder;
   const shownFailures = failures.length > 0 ? failures : (view.last_problems?.failures ?? []);
-  const troubled = shownFailures.length > 0 && view.status === "ok";
+  const troubled = (failed !== null || shownFailures.length > 0) && view.status === "ok";
   return (
     <section className="st-page ss" aria-labelledby="ss-title" ref={root}>
       <Button variant="ghost" icon="caret-left" className="st-phone-back ss-back" onClick={onBack}>
@@ -137,6 +139,8 @@ export function SyncStatus({ onBack, onPair }: { onBack: () => void; onPair: () 
         </span>
       </header>
       {error && <p role="alert" className="st-row-sub">{error}</p>}
+      {failed?.thrown && <p role="alert" className="st-row-sub">{failed.thrown}</p>}
+      {problems && <p role="status" className="st-row-sub">{problems}</p>}
       {note && <p role="status" className="st-row-sub">{note}</p>}
       {shownFailures.length > 0 && (
         <ul className="ss-failures" aria-label={t("Sync problems")}>
@@ -212,7 +216,9 @@ export function SyncStatus({ onBack, onPair }: { onBack: () => void; onPair: () 
           <span className="st-row-label">{view.ways.network.title}</span>
           <span className="st-row-sub">{view.ways.network.sub}</span>
         </span>
-        <Switch label={view.ways.network.title} checked={view.ways.network.on} onChange={(on) => void apply(() => api.syncNetworkToggle(on))} />
+        <Switch label={view.ways.network.title} checked={view.ways.network.on} onChange={(on) =>
+            void apply(() => api.syncNetworkToggle(on))
+          } />
       </div>
       <PeerRows setup={setup} />
       </Section>

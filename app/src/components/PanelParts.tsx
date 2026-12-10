@@ -94,7 +94,7 @@ export function PanelCut() {
     <span ref={at} className="pn-cut-at">
       {cut > 0 && (
         <button type="button" className="pn-cut" onClick={open}>
-          +{cut} more
+          {t("+{} more", cut)}
         </button>
       )}
     </span>

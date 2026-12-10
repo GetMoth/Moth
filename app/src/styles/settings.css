@@ -71,6 +71,7 @@ html[data-lit="off"] .m-cover { box-shadow: 0 0 0 1px var(--color-neutral-900) !
 .st-avatar { flex: none; overflow: hidden; width: 40px; height: 40px; border-radius: var(--radius-avatar); display: grid; place-items: center; background: linear-gradient(140deg, var(--c-amber-light), var(--c-pink) 50%, var(--c-violet)); font: 600 16px var(--font-heading); color: var(--p-night-10); }
 .st-name { display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap; padding: 8px 0 12px; }
 .st-name .field { flex: 1 1 240px; }
+.st-name > .st-note { grid-column: 1 / -1; flex-basis: 100%; }
 
 .st-exports { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 0 24px; }
 .st-export { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 12px 14px; margin: 4px 0; border: 0; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--p-mist-7); cursor: pointer; text-align: start; background: transparent; color: var(--color-text); }
@@ -223,7 +224,7 @@ html[data-lit="off"] .m-cover { box-shadow: 0 0 0 1px var(--color-neutral-900) !
 .ss-dot[data-state="farBehind"], .ss-dot[data-state="folderMissing"] { background: var(--c-pink); box-shadow: 0 0 8px color-mix(in srgb, var(--c-pink) 40%, transparent); }
 @keyframes ss-pulse { 50% { opacity: 0.55; } }
 .ss-device { width: auto; align-self: stretch; text-align: start; background: none; border: 0; color: inherit; cursor: pointer; }
-.ss-device:disabled { cursor: default; }
+.ss-device:disabled, .ss-sync-now { cursor: default; }
 .ss-chip { font: 500 12px var(--font-body); color: var(--c-text-3); white-space: nowrap; }
 .ss-chip[data-tone="good"] { color: var(--c-teal); }
 .ss-chip[data-tone="late"] { color: var(--c-pink); }

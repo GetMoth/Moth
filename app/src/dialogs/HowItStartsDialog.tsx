@@ -111,9 +111,13 @@ export function HowItStartsDialog({
       const steps = !changed ? [saveProgram] : view?.program ? [saveAdvanced, saveProgram] : [saveProgram, saveAdvanced];
       for (const step of steps) done.push(await step());
     } catch (e) {
-      for (const c of done.reverse()) await api.undo(c.undo).catch(() => undefined);
+      let stuck = false;
+      for (const c of done.reverse())
+        await api.undo(c.undo).catch(() => {
+          stuck = true;
+        });
       if (done.length) bumpRevision();
-      setError(messageOf(e));
+      setError(stuck ? `${messageOf(e)} ${t("Some changes couldn't be undone.")}` : messageOf(e));
       setBusy(false);
       return;
     }

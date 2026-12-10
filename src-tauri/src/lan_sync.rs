@@ -85,6 +85,11 @@ impl Wire {
         }
     }
 
+    /// Whether half the connection's time is gone.
+    fn half_spent(&self) -> bool {
+        self.started.elapsed() * 2 >= self.budget
+    }
+
     fn patience(&self) -> Result<Duration> {
         time_left(self.budget, self.started.elapsed(), self.step).context("the connection took too long")
     }
@@ -201,13 +206,24 @@ fn chunk_for(conn: &Connection, key: &SyncKey, device: &DeviceId, after: u64) ->
 }
 
 /// Sends the peer every device's events it lacks, this device's own and those relayed from others, then says it is done.
+/// Each device's first chunk always goes; more follow until the peer is caught up, while the frames stay within
+/// what any receiver's `gather` takes (`MAX_DEVICES`) and half the connection's time is left for the other way.
 fn offer(conn: &Connection, key: &SyncKey, wire: &mut Wire, mine: &BTreeMap<String, u64>, hello: &Hello, report: &mut Report) -> Result<()> {
-    for (device, after) in plan_offers(mine, &hello.held, &hello.device) {
+    let offers = plan_offers(mine, &hello.held, &hello.device);
+    let mut frames = 0;
+    for (n, (device, mut after)) in offers.iter().cloned().enumerate() {
         let Ok(device) = DeviceId::new(device) else { continue };
-        if let Some((header, blob, count)) = chunk_for(conn, key, &device, after)? {
+        while let Some((header, blob, count)) = chunk_for(conn, key, &device, after)? {
+            let last = header.get("last").and_then(Value::as_u64).unwrap_or(after);
             wire.send(&header, &blob)?;
-            log::debug!("chunk sent peer_of={} range={} events={count}", moth_core::diag_log::short_id(device.as_str()), moth_core::diag_log::range(after + 1, header.get("last").and_then(Value::as_u64).unwrap_or(after)));
+            frames += 1;
+            log::debug!("chunk sent peer_of={} range={} events={count}", moth_core::diag_log::short_id(device.as_str()), moth_core::diag_log::range(after + 1, last));
             report.exported += count;
+            let others_left = offers.len() - n - 1;
+            if last <= after || frames + others_left >= MAX_DEVICES || wire.half_spent() {
+                break;
+            }
+            after = last;
         }
     }
     wire.send(&json!({"done": true}), &[])
@@ -239,7 +255,6 @@ fn take(conn: &Connection, key: &SyncKey, own: &DeviceId, header: &Value, blob: 
         log::info!("pre-log history taken stream={} events={}", moth_core::diag_log::short_id(device.as_str()), imported.added);
     }
     report.imported += imported.added;
-    report.failed += imported.failed;
     Ok(())
 }
 
@@ -248,6 +263,7 @@ fn gather(conn: &Connection, key: &SyncKey, wire: &mut Wire, own: &DeviceId, rep
     for _ in 0..=MAX_DEVICES {
         let (header, blob) = wire.receive()?;
         if header.get("done").and_then(Value::as_bool).unwrap_or(false) {
+            report.applied += crate::device_sync::apply_pending_sets(conn)?;
             return Ok(());
         }
         take(conn, key, own, &header, blob, report)?;
@@ -629,6 +645,7 @@ fn pass_over_peers(conn: &Connection, key: &SyncKey, stop: &dyn Fn() -> bool, re
             total.failures.retain(|f| f.peer != peer);
         }
     }
+    crate::device_sync::compact_if_due(conn, stop);
     Ok(total)
 }
 
@@ -991,15 +1008,13 @@ fn key_step(app: &tauri::AppHandle, data_dir: &std::path::Path, conn: &Connectio
     }
     use tauri::Emitter;
     app.emit(crate::events::DATA_CHANGED, ()).ok();
-    if crate::itad_key::load(data_dir).is_some() {
-        let (data_dir, gate) = (data_dir.to_path_buf(), app.try_state::<crate::sync_control::SyncControl>().map(|c| c.gate(&wiping)));
-        if let Some(gate) = gate {
-            std::thread::spawn(move || {
-                if let Ok(mut conn) = crate::db::open(&data_dir.join("moth.sqlite3")) {
-                    crate::itad_commands::refresh_in(&mut conn, &data_dir, &gate);
-                }
-            });
-        }
+    if let Some(gate) = app.try_state::<crate::sync_control::SyncControl>().map(|c| c.gate(&wiping)) {
+        let data_dir = data_dir.to_path_buf();
+        std::thread::spawn(move || {
+            if let Ok(mut conn) = crate::db::open(&data_dir.join("moth.sqlite3")) {
+                crate::itad_commands::refresh_in(&mut conn, &data_dir, &gate);
+            }
+        });
     }
 }
 
@@ -1627,6 +1642,25 @@ mod tests {
         assert_eq!(refusals.summary(t0 + Duration::from_secs(10), Duration::from_secs(60)), None);
         assert_eq!(refusals.summary(t0 + Duration::from_secs(61), Duration::from_secs(60)), Some((500, 1)));
         assert_eq!(refusals.summary(t0 + Duration::from_secs(200), Duration::from_secs(60)), None);
+    }
+
+    #[test]
+    fn a_stream_bigger_than_one_chunk_arrives_whole_in_one_connection() {
+        let (a, b) = (mem(), mem());
+        let big = "x".repeat(512 * 1024);
+        crate::db::write(&a, |tx| {
+            for n in 0..30 {
+                session_events::emit(tx, moth_core::events::Fact::Set { key: format!("pref:t:big{n}"), value: serde_json::json!(big) }, Some("manual"))?;
+            }
+            Ok::<_, anyhow::Error>(())
+        })
+        .unwrap();
+        let from = session_events::device_id(&a).unwrap();
+        let count = |conn: &Connection| -> i64 { conn.query_row("SELECT count(*) FROM event_log WHERE device = ?1", [from.as_str()], |r| r.get(0)).unwrap() };
+        let (served, called, b) = exchange(b, key(1), &a, &key(1));
+        served.unwrap();
+        assert!(called.unwrap().exported > 0);
+        assert_eq!(count(&b), count(&a), "more than one chunk went in the same connection");
     }
 
     #[test]

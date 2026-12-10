@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { ApiContext, type MothApi } from "../../api";
@@ -48,6 +48,33 @@ describe("ProgressStrip", () => {
     expect(container.querySelectorAll(".yp-val")).toHaveLength(1);
     fireEvent.click(screen.getByRole("button", { name: "M2, 1h" }));
     expect(onPick).toHaveBeenCalledWith(2, undefined);
+  });
+
+  it("shows a column's value on tap or arrow keys, and a tap still opens a pickable group", () => {
+    const onPick = vi.fn();
+    render(<ProgressStrip strip={strip(20)} onPick={onPick} />);
+    const columns = screen.getAllByRole("img", { name: /^Week/ });
+    expect(columns.filter((c) => c.tabIndex === 0)).toEqual([columns[19]]);
+    fireEvent.click(columns[2]!);
+    expect(screen.getByRole("status")).toHaveTextContent("Week 3, 3h, mostly Hades");
+    expect(onPick).toHaveBeenCalledWith(1, undefined);
+    columns[2]!.focus();
+    fireEvent.keyDown(columns[2]!, { key: "ArrowRight" });
+    expect(columns[3]).toHaveFocus();
+    expect(screen.getByRole("status")).toHaveTextContent("Week 4,");
+  });
+
+  it("keeps the tab stop on the last focused column and leaves the arrows alone at either end", () => {
+    render(<ProgressStrip strip={strip(20)} onPick={() => {}} />);
+    const columns = screen.getAllByRole("img", { name: /^Week/ });
+    act(() => columns[4]!.focus());
+    expect(columns.filter((c) => c.tabIndex === 0)).toEqual([columns[4]]);
+    expect(fireEvent.keyDown(columns[4]!, { key: "ArrowRight" })).toBe(false);
+    expect(columns.filter((c) => c.tabIndex === 0)).toEqual([columns[5]]);
+    act(() => columns[0]!.focus());
+    expect(fireEvent.keyDown(columns[0]!, { key: "ArrowLeft" })).toBe(true);
+    act(() => columns[19]!.focus());
+    expect(fireEvent.keyDown(columns[19]!, { key: "ArrowRight" })).toBe(true);
   });
 
   it("one game that topped every group replaces the list with a single line", () => {

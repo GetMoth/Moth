@@ -2,7 +2,7 @@
   "status": "ok",
   "back_label": "設定 · デバイス",
   "title": "すべてのデバイスが最新です",
-  "sub": "最終同期：2 分前",
+  "sub": "最終同期：2分前",
   "progress": null,
   "sync_now_label": "今すぐ同期",
   "sync_now_enabled": true,
@@ -79,7 +79,7 @@
       "name": "Steam Deck",
       "icon": "game-controller",
       "this_device": false,
-      "sub": "SteamOS · 同じネットワーク · 最終接続 5 分前",
+      "sub": "SteamOS · 同じネットワーク · 最終接続 5分前",
       "state": "ok",
       "chip": {
         "label": "同期済み",
@@ -94,7 +94,7 @@
         },
         {
           "label": "最終接続",
-          "value": "5 分前"
+          "value": "5分前"
         },
         {
           "label": "経由",

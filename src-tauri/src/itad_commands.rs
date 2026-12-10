@@ -1,6 +1,6 @@
 //! The Wishlist price panel's commands: the view, the daily refresh (also run after a sync's wishlist import), the picked
 //! game's year of history, the IsThereAnyDeal key and the country. Network work runs off the writer thread on its own
-//! connection; without a saved key nothing is ever sent. Rationale in README.md, "Wishlist prices (ITAD)".
+//! connection; without a saved key nothing goes to IsThereAnyDeal (CheapShark still runs). Rationale in README.md, "Wishlist prices (ITAD)".
 
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -78,8 +78,8 @@ fn wishes(conn: &Connection, data_dir: &Path) -> Result<Vec<Wish>> {
     Ok(wished)
 }
 
-/// One check of every wishlist game, when a key is saved and no other check is running. A game checked in the last day is
-/// left alone (`itad.rs` keeps that rule). `None` means nothing was asked.
+/// One pass over every wishlist game, unless one is already running: IsThereAnyDeal when a key is saved (a game checked in
+/// the last day is left alone, `itad.rs` keeps that rule), then CheapShark. `None` means ITAD was not asked.
 pub fn refresh_in(conn: &mut Connection, data_dir: &Path, gate: &Gate) -> Option<ItadSummary> {
     let _running = Running::start()?;
     let itad = refresh_itad(conn, data_dir, gate);
@@ -103,10 +103,7 @@ fn refresh_cheapshark(conn: &mut Connection, data_dir: &Path, gate: &Gate) {
 }
 
 fn refresh_itad(conn: &mut Connection, data_dir: &Path, gate: &Gate) -> Option<ItadSummary> {
-    let Some(key) = itad_key::load(data_dir) else {
-        note_check(data_dir, Outcome::NoKey);
-        return None;
-    };
+    let key = itad_key::load(data_dir)?;
     let wished = match wishes(conn, data_dir) {
         Ok(w) => w,
         Err(e) => {
@@ -228,7 +225,7 @@ fn deals_for(conn: &Connection, data_dir: &Path, candidates: Vec<Candidate>) -> 
     let any_checked = loaded.iter().any(|l| l.4.is_some());
     let mut view = deals_view::deals_view(lang, panel_state(any_checked), &repo::prices_country(conn), chrono::Local::now().date_naive(), &now_text(), &inputs);
     view.itad = itad_key::saved(data_dir).unwrap_or(false);
-    if let Some(noted) = last_check(data_dir) {
+    if let Some(noted) = last_check(data_dir).filter(|n| n.outcome != Outcome::NoKey) {
         view.last_check = deals_note::line(lang, &noted);
     }
     Ok(view)
@@ -291,12 +288,13 @@ pub async fn set_itad_key(app: tauri::AppHandle, wiping: State<'_, Wiping>, cont
     .map_err(|e| IpcError::from(moth_core::ipc_error::classify_named(lang, &e, &["IsThereAnyDeal"])))
 }
 
-/// Removes the key and every stored price: nothing more is asked, nothing old is shown.
+/// Removes the key, its last-check note and every stored price; CheapShark's prices come back on its next pass.
 #[tauri::command(async)]
 pub fn clear_itad_key(state: State<AppState>, wiping: State<Wiping>) -> IpcResult<PricesSetup> {
     wiping.check()?;
     itad_key::clear(&state.data_dir)?;
     REFUSED.store(false, Ordering::Release);
+    let _ = std::fs::remove_file(state.data_dir.join(LAST_CHECK_FILE));
     let conn = state.open()?;
     repo::prune_unwanted(&conn, &[]).map_err(|e| e.to_string())?;
     Ok(setup_of(&conn, &state.data_dir))
@@ -358,9 +356,11 @@ mod tests {
         std::fs::write(dir.join(OLD_LAST_CHECK_FILE), "Dec 5, 21:04 · No key to check prices with.").unwrap();
         std::fs::write(dir.join(LAST_CHECK_FILE), "Dec 5, 21:04 · not a record").unwrap();
         assert_eq!(build_deals_view(&conn, &dir).unwrap().last_check, "");
-        note_check(&dir, Outcome::NoKey);
+        note_check(&dir, Outcome::Failed);
         assert!(!dir.join(OLD_LAST_CHECK_FILE).exists());
-        assert!(build_deals_view(&conn, &dir).unwrap().last_check.ends_with(" · No IsThereAnyDeal key saved."));
+        assert!(!build_deals_view(&conn, &dir).unwrap().last_check.is_empty());
+        note_check(&dir, Outcome::NoKey);
+        assert_eq!(build_deals_view(&conn, &dir).unwrap().last_check, "", "a no-key note an older version wrote is not shown");
         std::fs::remove_dir_all(dir).ok();
     }
 
@@ -370,6 +370,7 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("moth-itadcmd-nokey-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         assert!(refresh_in(&mut conn, &dir, &Gate::default()).is_none());
+        assert_eq!(last_check(&dir), None);
     }
 
     #[test]

@@ -33,19 +33,33 @@ function wordMatches(word: string, text: string): boolean {
   const letters = Array.from(word);
   if (letters.length < 4) return false;
   const allowed = letters.length < 8 ? 1 : 2;
-  return text.split(/[^\p{L}\p{N}]+/u).some((t) => t.startsWith(letters[0] ?? "") && slips(letters, Array.from(t)) <= allowed);
+  return text.split(/[^\p{L}\p{N}]+/u).some((t) => t.startsWith(letters[0] ?? "") && slips(letters, Array.from(t), allowed) <= allowed);
 }
 
-function slips(a: string[], b: string[]): number {
-  const rows = Array.from({ length: a.length + 1 }, (_, i) => Array.from({ length: b.length + 1 }, (_, j) => (i === 0 ? j : j === 0 ? i : 0)));
+let rowBuf = new Uint32Array(0);
+
+export function slips(a: string[], b: string[], max: number): number {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  const width = b.length + 1;
+  if (rowBuf.length < width * 3) rowBuf = new Uint32Array(width * 3);
+  let prev2 = 0;
+  let prev = width;
+  let cur = width * 2;
+  const rows = rowBuf;
+  for (let j = 0; j <= b.length; j++) rows[prev + j] = j;
   for (let i = 1; i <= a.length; i++) {
+    rows[cur] = i;
     for (let j = 1; j <= b.length; j++) {
-      let best = Math.min(rows[i - 1]![j]! + 1, rows[i]![j - 1]! + 1, rows[i - 1]![j - 1]! + (a[i - 1] === b[j - 1] ? 0 : 1));
-      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) best = Math.min(best, rows[i - 2]![j - 2]! + 1);
-      rows[i]![j] = best;
+      let best = Math.min(rows[prev + j]! + 1, rows[cur + j - 1]! + 1, rows[prev + j - 1]! + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) best = Math.min(best, rows[prev2 + j - 2]! + 1);
+      rows[cur + j] = best;
     }
+    const spare = prev2;
+    prev2 = prev;
+    prev = cur;
+    cur = spare;
   }
-  return rows[a.length]![b.length]!;
+  return rows[prev + b.length]!;
 }
 
 const anyOf = (ticked: ReadonlyArray<string>, has: ReadonlyArray<string>) => ticked.length === 0 || ticked.some((v) => has.includes(v));

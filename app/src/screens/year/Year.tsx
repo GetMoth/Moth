@@ -21,7 +21,7 @@ import { TabBoundary } from "./TabBoundary";
 import { TasteTab } from "./TasteTab";
 import { TimeTab } from "./TimeTab";
 import { useLayout } from "../../shell/layoutContext";
-import { defaultQueryFor, useYearData } from "./useYearData";
+import { defaultQueryFor, sameQuery, useYearData } from "./useYearData";
 import { Period, YearBar } from "./YearBar";
 import { stepChart } from "./chartFocus";
 import { tabs, yearTabOf, type YearTabId } from "./yearTabs";
@@ -81,7 +81,7 @@ export function Year() {
   const { view } = data;
   const wall = useMemo(() => (view ? wallOf(view) : []), [view]);
   const monthRewind = (r: RewindScopeRef) => ({ label: r.label, onPlay: () => shell.openRewind({ kind: "month", year: r.year, month: r.month }) });
-  if (!view) return <Fallback message={data.error} onRetry={data.retry} onDefault={data.reset} showDefault={data.query !== defaultQueryFor(layout.mobile)} />;
+  if (!view) return <Fallback message={data.error} onRetry={data.retry} onDefault={data.reset} showDefault={!sameQuery(data.query, defaultQueryFor(layout.mobile))} />;
   return (
     <div className="yr" data-screen-label="Year" ref={rootRef} onFocusCapture={(e) => setOnRewind((e.target as HTMLElement).getAttribute("data-focus-key") === "yr:rewind")}>
       <h1 className="yr-sr">{t("Stats")}</h1>

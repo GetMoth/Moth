@@ -82,7 +82,7 @@
       "name": "Steam Deck",
       "icon": "game-controller",
       "this_device": false,
-      "sub": "SteamOS · الشبكة نفسها · شوهد آخر مرة قبل 5 د",
+      "sub": "SteamOS · الشبكة نفسها · شوهد آخر مرة قبل 5 دقيقة",
       "state": "ok",
       "chip": {
         "label": "متزامن",
@@ -97,7 +97,7 @@
         },
         {
           "label": "شوهد آخر مرة",
-          "value": "قبل 5 د"
+          "value": "قبل 5 دقيقة"
         },
         {
           "label": "الوصول عبر",

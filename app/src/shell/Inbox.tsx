@@ -6,6 +6,7 @@ import { useShell, type InboxItem } from "./context";
 import { useDisplay } from "./display";
 import { RecentChanges } from "./RecentChanges";
 import { bellLabel, countText, inboxFailed, needCount, useInboxList } from "./inboxText";
+import { useReturnFocus } from "./useReturnFocus";
 import { t } from "../i18n/t";
 
 export function InboxBell({ showCount = false }: { showCount?: boolean }) {
@@ -14,9 +15,11 @@ export function InboxBell({ showCount = false }: { showCount?: boolean }) {
   const n = needCount(items);
   const { open, toggle, hide } = shell.inbox;
   const label = bellLabel(n, inboxFailed(items));
+  const anchor = useRef<HTMLDivElement>(null);
+  useReturnFocus(open, anchor, ".m-bell", ".m-inbox");
 
   return (
-    <div className="m-inbox-anchor">
+    <div ref={anchor} className="m-inbox-anchor">
       <button type="button" className="btn btn-ghost btn-icon m-bell" aria-label={label} title={label} aria-expanded={open} aria-haspopup="dialog" data-has-items={n > 0} onClick={toggle}>
         <Icon name={n ? "bell-ringing" : "bell"} size={19} />
         {n > 0 && !showCount && <NotifyBadge label={label} />}

@@ -82,7 +82,7 @@
       "name": "Steam Deck",
       "icon": "game-controller",
       "this_device": false,
-      "sub": "SteamOS · Gleiches Netzwerk · zuletzt gesehen Vor 5 Min.",
+      "sub": "SteamOS · Gleiches Netzwerk · zuletzt gesehen vor 5 Min.",
       "state": "ok",
       "chip": {
         "label": "Synchron",
@@ -97,7 +97,7 @@
         },
         {
           "label": "Zuletzt gesehen",
-          "value": "Vor 5 Min."
+          "value": "vor 5 Min."
         },
         {
           "label": "Erreicht über",

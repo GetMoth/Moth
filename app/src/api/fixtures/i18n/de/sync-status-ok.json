@@ -2,7 +2,7 @@
   "status": "ok",
   "back_label": "Einstellungen · Geräte",
   "title": "Alle deine Geräte sind auf dem neuesten Stand",
-  "sub": "Zuletzt synchronisiert: Vor 2 Min.",
+  "sub": "Zuletzt synchronisiert: vor 2 Min.",
   "progress": null,
   "sync_now_label": "Jetzt synchronisieren",
   "sync_now_enabled": true,
@@ -40,7 +40,7 @@
       "name": "Mira's phone",
       "icon": "device-mobile",
       "this_device": false,
-      "sub": "Android · Gleiches Netzwerk · zuletzt gesehen Vor 2 Min.",
+      "sub": "Android · Gleiches Netzwerk · zuletzt gesehen vor 2 Min.",
       "state": "ok",
       "chip": {
         "label": "Synchron",
@@ -55,7 +55,7 @@
         },
         {
           "label": "Zuletzt gesehen",
-          "value": "Vor 2 Min."
+          "value": "vor 2 Min."
         },
         {
           "label": "Erreicht über",
@@ -79,7 +79,7 @@
       "name": "Steam Deck",
       "icon": "game-controller",
       "this_device": false,
-      "sub": "SteamOS · Gleiches Netzwerk · zuletzt gesehen Vor 5 Min.",
+      "sub": "SteamOS · Gleiches Netzwerk · zuletzt gesehen vor 5 Min.",
       "state": "ok",
       "chip": {
         "label": "Synchron",
@@ -94,7 +94,7 @@
         },
         {
           "label": "Zuletzt gesehen",
-          "value": "Vor 5 Min."
+          "value": "vor 5 Min."
         },
         {
           "label": "Erreicht über",

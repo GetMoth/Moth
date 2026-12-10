@@ -40,6 +40,7 @@ fn input() -> CardInput {
             tracked_hours: 27.0,
             estimate: Some(est(39.0)),
             hltb: [Some(32.0), Some(45.0), Some(62.0)],
+            goal_hltb: [Some(32.0), Some(45.0), Some(62.0)],
             up_next: Some(0),
             days_quiet: Some(0),
             ownership: "digital".into(),
@@ -120,6 +121,7 @@ fn plan_section_reports_slot_pin_and_lateness() {
     assert_eq!(p.slots.iter().map(|s| (s.label.as_str(), s.on)).collect::<Vec<_>>(), [("Auto", false), ("1", false), ("2", true)]);
     let late = p.late.unwrap();
     assert!(late.can_move_to_front && late.text.contains("days after 6 Oct. Move it earlier in the queue or play it more."), "{}", late.text);
+    assert!(late.text.contains("a week"), "the planned hours behind the date are named, apart from the goal's own pace: {}", late.text);
     assert_eq!(p.finish_by.as_deref(), Some("2026-10-06"));
 }
 
@@ -341,6 +343,7 @@ fn text_of(parts: &[TextPart]) -> String {
 fn live_input(hltb: [Option<f64>; 3], played: f64, live: f64) -> CardInput {
     let mut inp = input();
     inp.game.hltb = hltb;
+    inp.game.goal_hltb = hltb;
     inp.game.played_hours = played;
     inp.game.tracked_hours = played;
     inp.game.estimate = crate::estimate::pred_for(&EstimateGame { hltb_main: hltb[0], hltb_extra: hltb[1], hltb_completionist: hltb[2], ..Default::default() }, played);

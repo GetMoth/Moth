@@ -32,6 +32,7 @@ pub struct LibraryEnv<'a> {
     pub steam_public: Option<&'a str>,
     /// What Steam's own files on this PC hold for the linked account (empty when Steam is not here or not readable).
     pub steam_local: &'a [moth_core::installed::steam_local::LocalGame],
+    pub steam_local_partial: bool,
     /// What Heroic's own caches hold; stands in for a GOG or Epic that has no sign-in.
     pub heroic: &'a crate::heroic_library::HeroicLibrary,
     pub gate: &'a Gate,
@@ -93,7 +94,7 @@ fn steam_library(env: &LibraryEnv, conn: &rusqlite::Connection, store_account: &
     believe_answer(Store::Steam, games.len(), &saved)?;
     let measured: HashSet<String> = games.keys().cloned().collect();
     let listed = measured.clone();
-    let remembered = if env.steam_local.is_empty() { crate::repo::load_family_shared(conn, store_account)? } else { HashSet::new() };
+    let remembered = if env.steam_local.is_empty() || env.steam_local_partial { crate::repo::load_family_shared(conn, store_account)? } else { HashSet::new() };
     let family = crate::steam_local_read::family_shared(env.steam_local, &remembered, &saved, &mut games);
     Ok(Some(StoreLibrary { store: Store::Steam, games, auth: None, meta: HashMap::new(), token: Default::default(), generation: 0, measured, listed, family }))
 }
@@ -102,12 +103,28 @@ fn steam_library(env: &LibraryEnv, conn: &rusqlite::Connection, store_account: &
 /// A read that lists fewer than half the saved games (Steam rebuilding its cache) is laid over the saved rows instead of replacing them, and saved minutes stay when larger.
 fn local_steam_library(env: &LibraryEnv, conn: &rusqlite::Connection, store_account: &str) -> Result<StoreLibrary> {
     let saved: HashMap<String, OwnedGame> = crate::repo::load_owned_games(conn, store_account)?.into_iter().filter(|(appid, _)| Store::of(appid) == Store::Steam).collect();
-    let games = local_rows(env.steam_local, saved);
-    let listed: HashSet<String> = games.keys().cloned().collect();
-    let mut measured: HashSet<String> = games.iter().filter(|(_, g)| g.playtime_minutes > 0).map(|(a, _)| a.clone()).collect();
+    let mut games = local_rows(env.steam_local, saved.clone());
+    let listed: HashSet<String> = if env.steam_local_partial {
+        for (appid, game) in saved {
+            games.entry(appid).or_insert(game);
+        }
+        env.steam_local.iter().map(|g| g.appid.to_string()).collect()
+    } else {
+        games.keys().cloned().collect()
+    };
+    let mut measured: HashSet<String> = games.iter().filter(|(a, g)| g.playtime_minutes > 0 && listed.contains(*a)).map(|(a, _)| a.clone()).collect();
     let played = crate::repo::appids_with_sessions(conn).unwrap_or_default();
     measured.extend(moth_core::store_playtime::unplayed_unreported(&listed, &measured, |a| played.contains(a)));
     Ok(StoreLibrary { store: Store::Steam, games, auth: None, meta: HashMap::new(), token: Default::default(), generation: 0, measured, listed, family: Default::default() })
+}
+
+fn local_over_saved(env: &LibraryEnv, conn: &rusqlite::Connection, store_account: &str) -> Result<StoreLibrary> {
+    let mut lib = local_steam_library(env, conn, store_account)?;
+    for (appid, game) in crate::repo::load_owned_games(conn, store_account)?.into_iter().filter(|(appid, _)| Store::of(appid) == Store::Steam) {
+        lib.games.entry(appid).or_insert(game);
+    }
+    lib.family = crate::repo::load_family_shared(conn, store_account)?;
+    Ok(lib)
 }
 
 fn local_rows(local: &[moth_core::installed::steam_local::LocalGame], saved: HashMap<String, OwnedGame>) -> HashMap<String, OwnedGame> {
@@ -119,12 +136,16 @@ fn local_rows(local: &[moth_core::installed::steam_local::LocalGame], saved: Has
             (appid, OwnedGame { name: g.name.clone(), playtime_minutes: minutes, installed: None })
         })
         .collect();
-    if saved.len() < 4 || games.len() * 2 >= saved.len() {
+    if !shrunk(games.len(), saved.len()) {
         return games;
     }
     let mut kept = saved;
     kept.extend(games);
     kept
+}
+
+fn shrunk(read: usize, saved: usize) -> bool {
+    saved >= 4 && read * 2 < saved
 }
 
 /// Steam read from the public profile: no key, so hours only where the document carries them.
@@ -186,11 +207,17 @@ fn heroic_fallback(store: Store, from: &HashMap<String, OwnedGame>, conn: &rusql
         return Ok(None);
     }
     let saved = crate::repo::load_owned_games(conn, store_account)?;
-    let games: HashMap<String, OwnedGame> = from
+    let mut games: HashMap<String, OwnedGame> = from
         .iter()
         .map(|(appid, g)| (appid.clone(), OwnedGame { name: g.name.clone(), playtime_minutes: g.playtime_minutes.max(saved.get(appid).map_or(0, |s| s.playtime_minutes)), installed: None }))
         .collect();
-    let listed = games.keys().cloned().collect();
+    let listed: HashSet<String> = games.keys().cloned().collect();
+    let held: Vec<_> = saved.into_iter().filter(|(appid, _)| Store::of(appid) == store).collect();
+    if shrunk(games.len(), held.len()) {
+        for (appid, g) in held {
+            games.entry(appid).or_insert(g);
+        }
+    }
     Ok(Some(StoreLibrary { store, games, auth: None, meta: HashMap::new(), token: Default::default(), generation: 0, measured: HashSet::new(), listed, family: Default::default() }))
 }
 
@@ -226,10 +253,10 @@ fn epic_library(env: &LibraryEnv, conn: &rusqlite::Connection, store_account: &s
         crate::fetch::Refresh::Moved => return Ok(None),
     };
     let ep = crate::fetch::EpicEndpoints::production();
-    let mut read = crate::epic_sync::read(conn, store_account, &auth, wine_prefix.as_deref(), &ep, chrono::Utc::now())?;
+    let mut read = crate::epic_sync::read(conn, store_account, &auth, wine_prefix.as_deref(), &ep, chrono::Utc::now(), env.gate)?;
     let app_names = match read.app_names.take() {
         Some(names) => Ok(names),
-        None => crate::fetch::fetch_epic_app_names(&ep, &auth).map_err(|e| e.to_string()),
+        None => crate::fetch::fetch_epic_app_names(&ep, &auth, env.gate).map_err(|e| e.to_string()),
     };
     let saved = crate::repo::load_owned_games(conn, store_account)?;
     believe_answer(Store::Epic, read.games.len(), &saved)?;
@@ -332,6 +359,12 @@ fn read_stores(env: &LibraryEnv, conn: &rusqlite::Connection, store_account: &st
                     update.unreadable.push(store);
                 }
                 update.failures.push((store, moth_core::sync::short_reason(&crate::bounded::reason_in(crate::repo::language(conn), &e))));
+                if store == Store::Steam && env.steam.is_some() && !env.steam_local.is_empty() {
+                    match local_over_saved(env, conn, store_account) {
+                        Ok(lib) => fetched.push(lib),
+                        Err(e) => log::warn!("Steam's files not applied reason={}", moth_core::diag_log::value(&e.to_string())),
+                    }
+                }
             }
         }
     }

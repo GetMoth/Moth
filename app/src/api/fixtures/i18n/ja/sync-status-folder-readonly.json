@@ -2,7 +2,7 @@
   "status": "ok",
   "back_label": "設定 · デバイス",
   "title": "すべてのデバイスが最新です",
-  "sub": "最終同期：2 分前",
+  "sub": "最終同期：2分前",
   "progress": null,
   "sync_now_label": "今すぐ同期",
   "sync_now_enabled": true,

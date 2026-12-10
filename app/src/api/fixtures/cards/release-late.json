@@ -298,7 +298,7 @@
         }
       ],
       "late": {
-        "text": "At this pace it ends 8 Oct, 7 days after 1 Oct. Move it earlier in the queue or play it more.",
+        "text": "At this pace it ends 8 Oct, 7 days after 1 Oct. Move it earlier in the queue or play it more. The date assumes 7h a week on this game, its share of your weekly hours.",
         "can_move_to_front": true
       },
       "goal": {
@@ -338,8 +338,8 @@
         "release_label": "Before a release",
         "options": [
           {
-            "appid": "2868840",
-            "name": "Slay the Spire 2",
+            "appid": "2769570",
+            "name": "Fable",
             "date_label": "1 Oct",
             "when_label": "In 5 days",
             "verdict": {
@@ -349,19 +349,19 @@
             "pickable": true
           },
           {
-            "appid": "2778800",
-            "name": "Hades II DLC",
-            "date_label": "10 Dec",
-            "when_label": "In 75 days",
+            "appid": "4124760",
+            "name": "Frostpunk 2: The Surge",
+            "date_label": "14 Dec",
+            "when_label": "In 79 days",
             "verdict": {
-              "label": "63 days to spare",
+              "label": "67 days to spare",
               "tone": "good"
             },
             "pickable": true
           },
           {
-            "appid": "1030300",
-            "name": "Silksong Sea of Sorrow",
+            "appid": "gog:1179418179",
+            "name": "The Witcher 3: Wild Hunt — Songs of the Past",
             "date_label": "No date yet",
             "when_label": "On your wishlist",
             "verdict": null,
@@ -369,9 +369,9 @@
           }
         ],
         "chosen": {
-          "appid": "2868840",
-          "name": "Slay the Spire 2",
-          "title": "Before Slay the Spire 2",
+          "appid": "2769570",
+          "name": "Fable",
+          "title": "Before Fable",
           "date_label": "1 Oct",
           "sub": "in 5 days",
           "has_date": true,

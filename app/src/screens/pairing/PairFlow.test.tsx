@@ -47,6 +47,16 @@ const flow = (onClose = () => {}, start: "choose" | "show" = "choose") => <PairF
 const dialog = () => screen.findByRole("dialog");
 
 describe("the pairing flow, desktop", () => {
+  it("says so when the status keeps failing, and Close still leaves when cancel fails too", async () => {
+    const onClose = vi.fn();
+    const user = userEvent.setup();
+    const gone = () => Promise.reject(new Error("gone"));
+    stage(null, flow(onClose), { pairingStatus: gone, pairingAct: gone });
+    expect(await screen.findByRole("alert", {}, { timeout: 4500 })).toHaveTextContent("Pairing stopped answering.");
+    await user.click(screen.getByRole("button", { name: "Close" }));
+    expect(onClose).toHaveBeenCalled();
+  }, 8000);
+
   it("Choose offers both ways; showing a code gives the code, the QR and the countdown", async () => {
     const user = userEvent.setup();
     stage(null, flow());

@@ -75,7 +75,11 @@ fn read_in(roots: Vec<PathBuf>, want: Option<&str>) -> LocalRead {
     };
     let folders = cached_folder_names(&root.join("appcache").join("librarycache"));
     let cached = steam_local::cached_ids(folders.iter().map(String::as_str));
-    let games = steam_local::library(&names, &cached, &steam_local::playtimes(&config));
+    let played = steam_local::playtimes(&config);
+    let mut games = steam_local::library(&names, &cached, &played);
+    if accounts.len() > 1 {
+        games.retain(|g| played.contains_key(&g.appid));
+    }
     if games.is_empty() {
         return LocalRead::Unreadable;
     }
@@ -175,6 +179,25 @@ mod tests {
                 assert_eq!(games.len(), 1);
                 assert_eq!((games[0].name.as_str(), games[0].minutes), ("Hades", 90));
             }
+            other => panic!("{other:?}"),
+        }
+        let _ = std::fs::remove_dir_all(&home);
+    }
+
+    #[test]
+    fn with_two_accounts_only_the_games_the_picked_one_played_are_listed() {
+        let home = tmp("two");
+        let root = steam(&home, false);
+        let users = "\"users\" { \"76561198000000001\" { \"PersonaName\" \"Mira\" \"Timestamp\" \"5\" } \"76561198000000002\" { \"PersonaName\" \"Sam\" \"Timestamp\" \"4\" } }";
+        std::fs::write(root.join("config/loginusers.vdf"), users).unwrap();
+        let cfg = root.join("userdata/39734273/config");
+        std::fs::create_dir_all(&cfg).unwrap();
+        std::fs::write(cfg.join("localconfig.vdf"), r#""UserLocalConfigStore" { "Software" { "Valve" { "Steam" { "apps" { "10" { "Playtime" "90" } } } } } }"#).unwrap();
+        std::fs::create_dir_all(root.join("appcache/librarycache/10")).unwrap();
+        std::fs::create_dir_all(root.join("appcache/librarycache/12")).unwrap();
+        std::fs::write(root.join("appcache/appinfo.vdf"), appinfo_v28(&[(10, "game", "Hades"), (12, "game", "Theirs")])).unwrap();
+        match read(&env(&home), None) {
+            LocalRead::Found { games, .. } => assert_eq!(games.iter().map(|g| g.appid).collect::<Vec<_>>(), [10]),
             other => panic!("{other:?}"),
         }
         let _ = std::fs::remove_dir_all(&home);

@@ -20,6 +20,7 @@ import { t } from "../../i18n/t";
 type Local = "none" | "typed" | "camera" | "denied";
 
 const POLL_MS = 900;
+const LOST_AFTER = 3;
 const CODE_CHARS = /[^0-9A-Za-z]/g;
 
 /** What each button of a step does; the words are Rust's. */
@@ -83,6 +84,8 @@ export function PairFlow({ start = "choose", join: opensOn, onClose, onPaired }:
   const activeStep = useRef<PairingView["step"] | null>(null);
   const gen = useRef(0);
   const polling = useRef(false);
+  const misses = useRef(0);
+  const [lost, setLost] = useState(false);
 
   const ends = useRef({ onClose, onPaired });
   useEffect(() => {
@@ -147,9 +150,14 @@ export function PairFlow({ start = "choose", join: opensOn, onClose, onPaired }:
       const at = gen.current;
       api.pairingStatus().then(
         (v) => {
+          misses.current = 0;
+          setLost(false);
           if (gen.current === at) take(v);
         },
-        () => {},
+        () => {
+          misses.current += 1;
+          if (misses.current >= LOST_AFTER) setLost(true);
+        },
       ).finally(() => {
         polling.current = false;
       });
@@ -166,6 +174,7 @@ export function PairFlow({ start = "choose", join: opensOn, onClose, onPaired }:
   }, [tv, loaded]);
 
   const act = (action: string) => {
+    if (lost && action === "cancel") return close();
     setError(null);
     setLocal("none");
     if (action === "typed") {
@@ -361,10 +370,16 @@ export function PairFlow({ start = "choose", join: opensOn, onClose, onPaired }:
   const screen: PromptScreen = offWifi ? "pair-step" : joining === "typed" ? (deck ? "pair-keypad" : "pair-step") : joining !== "none" ? "pair-step" : view.step === "choose" ? "pair-choose" : view.step === "showing" ? "pair-showing" : "pair-step";
   const title = offWifi ? copy.no_wifi_title : joining === "camera" ? copy.scan_title : joining === "denied" ? copy.denied_title : joining === "typed" ? copy.typed_title : view.title;
   return (
-    <Dialog title={title} onClose={() => (view.step === "paired" || view.step === "already_paired" ? act("done") : view.step === "choose" ? close() : act("cancel"))} className="pair-dialog" closeLabel={t("Close")} actions={buttons} dismissOnBackdrop={false}>
+    <Dialog title={title} onClose={() => (lost ? close() : view.step === "paired" || view.step === "already_paired" ? act("done") : view.step === "choose" ? close() : act("cancel"))} className="pair-dialog" closeLabel={t("Close")} actions={buttons} dismissOnBackdrop={false}>
       <div className="pair" data-layout={layout} data-step={view.step}>
         <PairPrompts screen={screen} onNewCode={view.step === "showing" ? () => void api.pairingOpen("show").then(take, fail) : undefined} />
         {body}
+        {lost && !error && (
+          <span role="alert" className="au-error">
+            <Icon name="warning-circle" />
+            {t("Pairing stopped answering.")}
+          </span>
+        )}
         {error && (
           <span role="alert" className="au-error">
             <Icon name="warning-circle" />

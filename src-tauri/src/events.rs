@@ -24,3 +24,5 @@ pub const REMOTE_PLAY_ENDED: &str = "remote-play-ended";
 pub const DAY_CHANGED: &str = "day-changed";
 /// payload: FileDrag
 pub const FILE_DRAG: &str = "file-drag";
+/// payload: String
+pub const UPDATE_FAILED: &str = "update-failed";

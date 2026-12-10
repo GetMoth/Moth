@@ -65,7 +65,7 @@ fn reason(conn: &Connection, data_dir: &std::path::Path, kind: AskKind, appid: O
         AskKind::Night => {
             let date = chrono::NaiveDate::parse_from_str(day.unwrap_or(""), "%Y-%m-%d").map_err(|_| tr(repo::language(conn), "That isn't a valid date."))?;
             let year = chrono::Datelike::year(&chrono::Local::now().date_naive());
-            Ok(AskReason::Night { game: name_of(appid)?, day: moth_core::i18n::day_phrase_dow(repo::language(conn), date, year) })
+            Ok(AskReason::Night { game: name_of(appid)?, day: moth_core::i18n::day_label_dow(repo::language(conn), date, year) })
         }
         AskKind::Settings => Ok(AskReason::Settings),
     }
@@ -131,5 +131,15 @@ mod tests {
         assert!(ask_view(&c, &dir, PermissionState::Unasked, AskKind::Release, None, None).is_err());
         assert!(ask_view(&c, &dir, PermissionState::Unasked, AskKind::Night, Some("x"), Some("not-a-day")).is_err());
         assert!(serde_json::from_value::<AskKind>(serde_json::json!("weird")).is_err());
+    }
+
+    #[test]
+    fn the_german_reminder_ask_says_am_once() {
+        let c = conn();
+        c.execute("INSERT INTO local_games (appid, name) VALUES ('local:a', 'Tunic')", []).unwrap();
+        repo::set_settings_value(&c, &repo::current_user(&c).unwrap(), "language", "de").unwrap();
+        let v = ask_view(&c, &std::env::temp_dir(), PermissionState::Unasked, AskKind::Night, Some("local:a"), Some("2026-12-14")).unwrap();
+        assert!(v.why.starts_with("Damit Moth dich an Tunic am ") && v.why.ends_with(" erinnern kann."), "{}", v.why);
+        assert_eq!(v.why.split_whitespace().filter(|w| *w == "am").count(), 1, "{}", v.why);
     }
 }

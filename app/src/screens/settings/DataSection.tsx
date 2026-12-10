@@ -18,9 +18,9 @@ import { t } from "../../i18n/t";
 
 const EXPORT: Record<string, ExportKind> = { export_full: "backup", export_sessions: "sessions", export_library: "library" };
 
-function ExportButton({ row, onGo }: { row: DataRow; onGo: () => void }) {
+function ExportButton({ row, busy, working, onGo }: { row: DataRow; busy: boolean; working: boolean; onGo: () => void }) {
   return (
-    <button type="button" className="st-export" onClick={onGo}>
+    <button type="button" className="st-export" disabled={busy} aria-busy={working} onClick={onGo}>
       <span>
         <Icon name={row.icon} size={18} />
         {row.label}
@@ -30,7 +30,7 @@ function ExportButton({ row, onGo }: { row: DataRow; onGo: () => void }) {
   );
 }
 
-function ImportRow({ row, choices, onPick }: { row: DataRow; choices: DataView["import_choices"]; onPick: (kind: ImportKind) => void }) {
+function ImportRow({ row, choices, busy, working, onPick }: { row: DataRow; choices: DataView["import_choices"]; busy: boolean; working: string | null; onPick: (kind: ImportKind) => void }) {
   return (
     <div className="st-import">
       <Icon name={row.icon} size={20} />
@@ -40,7 +40,7 @@ function ImportRow({ row, choices, onPick }: { row: DataRow; choices: DataView["
       </span>
       <span className="st-import-kinds">
         {choices.map((c) => (
-          <Button key={c.kind} size="sm" onClick={() => onPick(c.kind)}>
+          <Button key={c.kind} size="sm" disabled={busy} aria-busy={working === c.kind} onClick={() => onPick(c.kind)}>
             {c.label}
           </Button>
         ))}
@@ -58,15 +58,25 @@ export function Data({ section, onReplay, onChanged }: { section: DataView; onRe
   const [undoToken, setUndoToken] = useState<string | null>(null);
   const [importError, setImportError] = useState<{ kind: ImportKind; message: string } | null>(null);
   const fail = (e: unknown) => toast(messageOf(e));
+  const [working, setWorking] = useState<string | null>(null);
+  const [importing, setImporting] = useState(false);
+  const busy = working !== null;
 
   const undoImport = (token: string) => void api.undo(token).then(() => { setSummary(null); setUndoToken(null); bumpRevision(); onChanged(); }, fail);
 
   const doExport = (id: string) => {
     const kind = EXPORT[id];
-    if (!kind) return;
-    api.exportFile(kind).then((out) => out.toast && toast(out.toast), fail);
+    if (!kind || busy) return;
+    setWorking(id);
+    api
+      .exportFile(kind)
+      .then((out) => out.toast && toast(out.toast), fail)
+      .finally(() => setWorking(null));
   };
   const doImport = async (kind: ImportKind, pick = false) => {
+    if (busy) return;
+    setWorking(kind);
+    setImporting(true);
     try {
       setImportError(null);
       const out = pick ? await api.importFile(kind, true) : await api.importFile(kind);
@@ -81,6 +91,9 @@ export function Data({ section, onReplay, onChanged }: { section: DataView; onRe
     } catch (e) {
       if (kind !== "csv" && kind !== "moth_json") setImportError({ kind, message: messageOf(e) });
       else fail(e);
+    } finally {
+      setWorking(null);
+      setImporting(false);
     }
   };
   const link = (id: string) => (id === "support" ? overlays.openSupport() : onReplay());
@@ -89,10 +102,13 @@ export function Data({ section, onReplay, onChanged }: { section: DataView; onRe
     <Section head={section.head}>
       <div className="st-exports">
         {section.exports.map((r) => (
-          <ExportButton key={r.id} row={r} onGo={() => doExport(r.id)} />
+          <ExportButton key={r.id} row={r} busy={busy} working={working === r.id} onGo={() => doExport(r.id)} />
         ))}
       </div>
-      <ImportRow row={section.import} choices={section.import_choices} onPick={(k) => void doImport(k)} />
+      <ImportRow row={section.import} choices={section.import_choices} busy={busy} working={working} onPick={(k) => void doImport(k)} />
+      <p className={importing ? "st-note" : "m-sr-only"} role="status" data-row="importing">
+        {importing ? t("Importing…") : ""}
+      </p>
       {section.import_help.map((help) => (
         <details key={help.kind} className="st-help" data-row={`${help.kind}-help`}>
           <summary>{help.title}</summary>
@@ -108,7 +124,7 @@ export function Data({ section, onReplay, onChanged }: { section: DataView; onRe
           <h3>{t("That file couldn't be imported")}</h3>
           <p>{importError.message}</p>
           <span className="st-report-acts">
-            <Button variant="secondary" size="sm" onClick={() => void doImport(importError.kind, true)}>{t("Pick another file")}</Button>
+            <Button variant="secondary" size="sm" disabled={busy} onClick={() => void doImport(importError.kind, true)}>{t("Pick another file")}</Button>
             <Button variant="ghost" size="sm" onClick={() => setImportError(null)}>{t("Dismiss")}</Button>
           </span>
         </div>

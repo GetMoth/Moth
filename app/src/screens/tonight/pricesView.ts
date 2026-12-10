@@ -25,15 +25,15 @@ export type PricesView = DealsView;
 const waiting: PricesView = { state: "checking", today: "", checked: "", country: "", subtitle: "", last_check: "", filters: [], items: [], itad: false, rates: false };
 
 /** The Deals panel from `MothApi`, read again whenever the shell's data changes. Shows "checking" until the first answer. */
-export function usePricesView(): PricesView {
+export function usePricesView(): PricesView & { failed?: boolean } {
   const api = useApi();
   const { revision } = useShell();
-  const [view, setView] = useState<PricesView>(waiting);
+  const [view, setView] = useState<PricesView & { failed?: boolean }>(waiting);
   useEffect(() => {
     let live = true;
     api.getDeals().then(
       (v) => live && setView(v),
-      () => live && setView((old) => (old === waiting ? { ...waiting, state: "off" } : old)),
+      () => live && setView((old) => (old === waiting || old.failed ? { ...waiting, state: "off", failed: true } : old)),
     );
     return () => {
       live = false;

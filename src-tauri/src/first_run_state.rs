@@ -81,6 +81,7 @@ pub fn set_step(conn: &Connection, uuid: &str, step: u8, now: &str) -> Result<Ro
     let mut row = load(conn, uuid)?.unwrap_or(Row { step: 0, hours_set: false, started_at: now.to_string(), finished_at: None });
     row.step = step;
     save(conn, uuid, &row)?;
+    conn.execute("INSERT OR REPLACE INTO install (key, value) VALUES (?1, ?2)", params![shown_key(uuid), row.started_at])?;
     Ok(row)
 }
 
@@ -93,6 +94,16 @@ pub fn mark_finished(conn: &Connection, uuid: &str, now: &str) -> Result<()> {
     let mut row = load(conn, uuid)?.unwrap_or(Row { step: moth_core::first_run::Step::StartsTonight.ordinal(), hours_set: true, started_at: now.to_string(), finished_at: None });
     row.finished_at = Some(now.to_string());
     save(conn, uuid, &row)
+}
+
+fn shown_key(uuid: &str) -> String {
+    format!("first_run_shown:{uuid}")
+}
+
+/// Whether this version of the app has shown a screen of the run that started at `started_at` on this device.
+pub fn shown_here(conn: &Connection, uuid: &str, started_at: &str) -> Result<bool> {
+    let held: Option<String> = conn.query_row("SELECT value FROM install WHERE key = ?1", [shown_key(uuid)], |r| r.get(0)).optional()?;
+    Ok(held.as_deref() == Some(started_at))
 }
 
 /// A run is open when a row exists and is not finished.

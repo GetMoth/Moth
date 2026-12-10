@@ -81,7 +81,7 @@ const SAMPLE_UPDATE: UpdateView = {
 function sampleUpdate(): UpdateView {
   const scene = sceneParam();
   if (scene === "update-ready") {
-    return { ...SAMPLE_UPDATE, status: "available", latest: "0.4.0", inbox: { title: "Moth 0.4 is ready", sub: "Faster sync, a calmer Settings and fixes.", download: "Download", later: "Later" } };
+    return { ...SAMPLE_UPDATE, status: "available", latest: "0.4.0", inbox: { retry: false, title: "Moth 0.4 is ready", sub: "Faster sync, a calmer Settings and fixes.", download: "Download", later: "Later" } };
   }
   if (scene === "sync-strip") return { ...SAMPLE_UPDATE, sync_strip: { text: "Update Moth to keep syncing with Steam Deck", sub: "Nothing is lost. What this Moth can't read yet waits until it's updated.", action: "Update Moth", update_here: true } };
   if (scene === "sync-strip-peer") return { ...SAMPLE_UPDATE, sync_strip: { text: "Steam Deck needs an update", sub: "Update Moth on that device to keep syncing with it.", action: null, update_here: false } };
@@ -128,6 +128,8 @@ type Api = Pick<
   | "installUpdate"
   | "getWhatsNew"
   | "dismissWhatsNew"
+  | "takeUpdateNotice"
+  | "onUpdateFailed"
   | "openReportIssue"
   | "confirmAutoReports"
   | "getSelfCheckView"
@@ -297,6 +299,8 @@ export function settingsFixture(): { api: Api; owns(token: string): boolean; und
     installUpdate: () => Promise.resolve({ toast: "Updated. Restart Moth to use the new version.", quitting: false, restart_pending: true }),
     getWhatsNew: () => Promise.resolve(sampleWhatsNew()),
     dismissWhatsNew: () => Promise.resolve(),
+    takeUpdateNotice: () => Promise.resolve(null),
+    onUpdateFailed: () => () => {},
     getRepairBanner: () => Promise.resolve(sceneParam() === "repair" ? load<RepairBanner>("repair-banner") : null),
     getProblemsView: () => Promise.resolve(load<ProblemsView>(PROBLEM_SCENES[sceneParam() ?? ""] ?? "problems-view")),
     buildReportPreview: (note, problem) => {

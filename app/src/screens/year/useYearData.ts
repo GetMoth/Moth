@@ -14,6 +14,9 @@ export const DEFAULT_QUERY: YearQuery = { window: "month", month: 0, chapter: nu
 export const PHONE_QUERY: YearQuery = { ...DEFAULT_QUERY, window: "year" };
 export const defaultQueryFor = (mobile: boolean) => (mobile ? PHONE_QUERY : DEFAULT_QUERY);
 
+export const sameQuery = (a: YearQuery, b: YearQuery) =>
+  a.window === b.window && a.month === b.month && a.chapter === b.chapter && a.chapter_year === b.chapter_year && a.week === b.week;
+
 export type YearData = {
   view: YearView | null;
   error: string | null;
@@ -67,6 +70,7 @@ export function useYearData(): YearData {
     async (change: YearSessionEdit) => {
       const done = await undoable(() => api.editYearSession(change, query));
       if (done) {
+        applied.current = ++issued.current;
         rememberView(api, VIEW_KEYS.year(query), done.view);
         setState({ view: done.view, error: null, key: VIEW_KEYS.year(query) });
       }

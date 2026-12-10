@@ -1,4 +1,7 @@
-import { act, render } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
+import { ToastProvider } from "../components/Toast";
+import { peekSection } from "../screens/settings/target";
+import { takeInstallRequest } from "./updateRetry";
 import { describe, expect, it, vi } from "vitest";
 import { ApiContext } from "../api";
 import { unavailableApi } from "../api/unavailable";
@@ -21,7 +24,7 @@ const view: UpdateView = {
   auto_check_label: "",
   auto_check_sub: "",
   checked_line: "Looked for updates today, 09:12",
-  inbox: { title: "Moth 0.4 is ready", sub: "Faster sync.", download: "Download", later: "Later" },
+  inbox: { retry: false, title: "Moth 0.4 is ready", sub: "Faster sync.", download: "Download", later: "Later" },
   sync_strip: { text: "Update Moth to keep syncing with Steam Deck", sub: "Nothing is lost.", action: "Update Moth", update_here: true },
 };
 
@@ -38,7 +41,9 @@ async function mount(api: typeof unavailableApi, go = vi.fn()) {
     render(
       <ApiContext.Provider value={api}>
         <ShellContext.Provider value={shell}>
-          <Probe onStrip={(s) => strips.push(s)} />
+          <ToastProvider>
+            <Probe onStrip={(s) => strips.push(s)} />
+          </ToastProvider>
         </ShellContext.Provider>
       </ApiContext.Provider>,
     );
@@ -64,6 +69,35 @@ describe("useUpdateInbox", () => {
     await act(async () => item.actions[1]!.run());
     expect(defer).toHaveBeenCalledOnce();
     expect(reg.snapshot()).toHaveLength(0);
+  });
+
+  it("after a failed install offers Update, which opens Help & about and asks it to install again", async () => {
+    const failed = { ...view, inbox: { retry: true, title: "Moth 0.4.0 didn't install. Press Update to try again.", sub: "Faster sync.", download: "Update", later: "Later" } };
+    const { reg, go } = await mount({ ...unavailableApi, getUpdateView: () => Promise.resolve(failed) });
+    const item = reg.snapshot()[0]!;
+    expect(item.title).toBe("Moth 0.4.0 didn't install. Press Update to try again.");
+    expect(item.actions.map((a) => a.label)).toEqual(["Update", "Later"]);
+    takeInstallRequest();
+    await act(async () => item.actions[0]!.run());
+    expect(go).toHaveBeenCalledWith("settings", { tab: "about" });
+    expect(peekSection()).toBe("about");
+    expect(takeInstallRequest()).toBe(true);
+  });
+
+  it("toasts an installer that stopped while Moth was open, with Update, and looks at the row again", async () => {
+    let fail: (message: string) => void = () => undefined;
+    let looks = 0;
+    const api = {
+      ...unavailableApi,
+      getUpdateView: () => (looks++, Promise.resolve(view)),
+      onUpdateFailed: (cb: (message: string) => void) => ((fail = cb), () => undefined),
+    };
+    await mount(api);
+    const before = looks;
+    await act(async () => fail("The update didn't install (error 2). Press Update to try again."));
+    expect(screen.getByText("The update didn't install (error 2). Press Update to try again.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Update" })).toBeInTheDocument();
+    expect(looks).toBe(before + 1);
   });
 
   it("hands back the sync strip, which has no dismiss", async () => {

@@ -55,7 +55,7 @@ export function IgdbKeyDialog({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <Dialog title={t("Add an IGDB key")} closeLabel={t("Close")} onClose={onClose} className="st-steam ln-dialog">
+    <Dialog title={t("Add an IGDB key")} closeLabel={t("Close")} onClose={onClose} dismissOnBackdrop={!clientId && !secret} className="st-steam ln-dialog">
       <form className="st-steam-form" onSubmit={submit}>
         <p>{t("Moth uses IGDB when HowLongToBeat refuses. The key is free and comes from Twitch, which owns IGDB.")}</p>
         <p className="dg-callout">

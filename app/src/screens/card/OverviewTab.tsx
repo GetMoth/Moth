@@ -183,7 +183,7 @@ export function MainTime({ entry, onSave }: { entry: MainTimeEntry; onSave: (hou
   const empty = entry.hours === null;
   const stepper = (
     <div className="cd-stepper">
-      <Input id={empty ? inputId : undefined} aria-label={entry.label} inputMode="decimal" aria-invalid={invalid || undefined} value={shown} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => e.key === "Enter" && save()} />
+      <Input id={empty ? inputId : undefined} aria-label={entry.label} inputMode="decimal" aria-invalid={invalid || undefined} value={shown} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => e.key === "Enter" && !e.nativeEvent.isComposing && e.keyCode !== 229 && save()} />
       {empty && (
         <span className="cd-nolen-unit" aria-hidden="true">
           {t("h")}

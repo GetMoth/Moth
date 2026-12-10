@@ -1,4 +1,4 @@
-import { render } from "@testing-library/react";
+import { render, act } from "@testing-library/react";
 import { useRef } from "react";
 import { describe, expect, it } from "vitest";
 import { rowWindow, useWindowed, WINDOW_FROM } from "./useWindowed";
@@ -45,5 +45,29 @@ describe("useWindowed", () => {
     const { container } = render(<Grid n={WINDOW_FROM * 3} />);
     expect(container.querySelectorAll(".it").length).toBe(48);
     expect((container.firstElementChild as HTMLElement).style.paddingTop).toBe("");
+  });
+});
+
+describe("useWindowed reset", () => {
+  it("drops the window when the list shrinks to the plain size, and mounts plainly", () => {
+    const rect = (top: number) => ({ top, bottom: top + 100, left: 0, right: 0, width: 0, height: 100, x: 0, y: top, toJSON: () => ({}) }) as DOMRect;
+    const original = HTMLElement.prototype.getBoundingClientRect;
+    HTMLElement.prototype.getBoundingClientRect = function () {
+      const i = Number((this as HTMLElement).dataset.id ?? 0);
+      return rect(i * 100);
+    };
+    try {
+      const { container, rerender } = render(<Grid n={WINDOW_FROM * 3} />);
+      act(() => {
+        window.dispatchEvent(new Event("scroll"));
+      });
+      rerender(<Grid n={10} />);
+      expect(container.querySelectorAll(".it").length).toBe(10);
+      expect((container.firstElementChild as HTMLElement).style.paddingTop).toBe("");
+      rerender(<Grid n={WINDOW_FROM * 3} />);
+      expect(container.querySelectorAll(".it").length).toBeLessThanOrEqual(WINDOW_FROM * 3);
+    } finally {
+      HTMLElement.prototype.getBoundingClientRect = original;
+    }
   });
 });

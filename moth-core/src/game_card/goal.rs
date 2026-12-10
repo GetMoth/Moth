@@ -7,7 +7,7 @@ use super::*;
 const LENGTHS: [(Length, &str, &str); 3] = [(Length::Main, "main", "Main"), (Length::Extras, "extras", "+ extras"), (Length::Complete, "complete", "All")];
 
 fn hours_of(inp: &CardInput, length: Length) -> Option<f64> {
-    let [main, extras, full] = inp.game.hltb;
+    let [main, extras, full] = inp.game.goal_hltb;
     match length {
         Length::Main => main,
         Length::Extras => extras,
@@ -23,7 +23,7 @@ pub(super) fn mode_label(lang: Lang, mode: Mode) -> String {
 }
 
 pub(super) fn progress_of(inp: &CardInput, g: &CardGoal) -> Option<GoalProgress> {
-    let length_hours = hours_of(inp, g.goal.length)?;
+    let length_hours = crate::goal::saved_length_hours(inp.game.goal_hltb, g.goal.length)?;
     let plays: Vec<Play> = inp.sessions.iter().map(|s| Play { day: s.day, hours: s.minutes / 60.0 }).collect();
     Some(goal::progress(&GoalInput {
         mode: g.goal.mode,
@@ -72,7 +72,7 @@ pub(super) fn goal_section(inp: &CardInput) -> GoalSection {
     let modes = [Mode::FinishRun, Mode::NewRun].into_iter().map(|m| GoalChoice { key: if m == Mode::FinishRun { "finish_run" } else { "new_run" }.into(), label: mode_label(lang, m), on: m == shown.mode }).collect();
     let lengths = LENGTHS
         .iter()
-        .filter_map(|(l, key, name)| hours_of(inp, *l).map(|h| GoalChoice { key: (*key).into(), label: tr_with(lang, "{} · {}", &[&tr(lang, name), &fh(h)]), on: *l == shown.length }))
+        .filter_map(|(l, key, name)| hours_of(inp, *l).map(|h| GoalChoice { key: (*key).into(), label: tr_with(lang, "{} · {}", &[&tr(lang, name), &fh(h)]), on: *l == crate::goal::effective_length(inp.game.goal_hltb, shown.length) }))
         .collect();
     let active = inp.goal.as_ref().map(|g| {
         let p = progress_of(inp, g);

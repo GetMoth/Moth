@@ -126,6 +126,7 @@ export function AddDialog({ query: initial = "", onClose }: { query?: string; on
       title={view?.title ?? t("Add a game")}
       className="dg-add"
       onClose={onClose}
+      dismissOnBackdrop={query === initial && !location.picked}
       actions={
         <>
           <Button variant="ghost" onClick={onClose}>{t("Cancel")}</Button>
@@ -168,7 +169,7 @@ export function AddDialog({ query: initial = "", onClose }: { query?: string; on
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           {...kb.props}
-          onKeyDown={(e) => e.key === "Enter" && canAdd && void add(name ?? "", null, "library")}
+          onKeyDown={(e) => e.key === "Enter" && !e.nativeEvent.isComposing && e.keyCode !== 229 && canAdd && void add(name ?? "", null, "library")}
         />
         {kb.dialog}
         <DialogError message={failed} />

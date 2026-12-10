@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useReducer, useRef } from "react";
 import type { RewindChapter } from "../../bindings/RewindChapter";
+import { prefersReducedMotion } from "../../fx/useReducedMotion";
 import { CHAPTER_MS, TICK_MS, clampIndex, initialPlayer, isRunning, reducePlayer, stopsAt } from "./player";
 
 /** Current chapter and the autoplay clock (README 4): ticks fill the current segment and advance after CHAPTER_MS. */
 export function useRewindPlayer(chapters: readonly RewindChapter[]) {
-  const [state, dispatch] = useReducer(reducePlayer, initialPlayer);
+  const [state, dispatch] = useReducer(reducePlayer, initialPlayer, (s) => ({ ...s, paused: prefersReducedMotion() }));
   const count = chapters.length;
   const chapterId = chapters[state.current]?.id;
   const running = isRunning(state, chapterId);
@@ -41,6 +42,7 @@ export function useRewindPlayer(chapters: readonly RewindChapter[]) {
   const replay = useCallback(() => {
     elapsed.current = 0;
     dispatch({ type: "restart" });
+    if (prefersReducedMotion()) dispatch({ type: "toggle" });
   }, []);
 
   const toggle = useCallback(() => {

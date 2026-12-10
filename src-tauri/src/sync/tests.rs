@@ -447,3 +447,42 @@ fn an_unreadable_answer_marks_the_store_until_the_app_version_changes() {
     assert!(!marked_in(&w.data, "steam", "0.0.1") && !marked_now(&w.data, "steam"), "a good sync clears it");
     assert_eq!(sync_state(&w)["steam"].last_error, None);
 }
+
+#[test]
+fn a_key_that_sees_no_games_still_takes_hours_and_new_games_from_steams_files() {
+    let (w, stub) = (world(), serve(|_| (200, r#"{"response":{}}"#.into())));
+    let mut conn = crate::db::open(&w.data.join("moth.sqlite3")).unwrap();
+    let saved: HashMap<String, OwnedGame> = [
+        ("10".to_string(), OwnedGame { name: "Ten".into(), playtime_minutes: 500, installed: None }),
+        ("40".to_string(), OwnedGame { name: "Only the key saw it".into(), playtime_minutes: 5, installed: None }),
+    ]
+    .into();
+    repo::replace_owned_games(&conn, STEAM_ID, &saved).unwrap();
+    let local = [(10, "Ten", 700), (20, "Twenty", 30)].map(|(appid, name, minutes)| moth_core::installed::steam_local::LocalGame { appid, name: name.into(), minutes, last_played: None });
+    let net = net(&stub.base);
+    let connectors = crate::key_http::ConnectorNet { itch: stub.base.clone(), xbox: stub.base.clone(), timeout: Duration::from_secs(5) };
+    let env = LibraryEnv { repo_root: &w.repo, data_dir: &w.data, net: &net, connectors: &connectors, steam: Some((KEY, STEAM_ID)), steam_public: None, steam_local: &local, steam_local_partial: false, heroic: &Default::default(), gate: &Gate::default() };
+    let update = update_library(&mut conn, &env, STEAM_ID, Some(Store::Steam), None).unwrap();
+    assert_eq!(update.failures.len(), 1, "the key's trouble is still reported");
+    let rows = repo::load_owned_games(&conn, STEAM_ID).unwrap();
+    assert_eq!((rows["10"].playtime_minutes, rows["20"].playtime_minutes, rows["40"].playtime_minutes), (700, 30, 5));
+}
+
+#[test]
+fn a_shared_pcs_partial_read_keeps_the_games_already_saved() {
+    let w = world();
+    let mut conn = crate::db::open(&w.data.join("moth.sqlite3")).unwrap();
+    let saved: HashMap<String, OwnedGame> = [
+        ("10".to_string(), OwnedGame { name: "Ten".into(), playtime_minutes: 500, installed: None }),
+        ("40".to_string(), OwnedGame { name: "Queued, never played here".into(), playtime_minutes: 0, installed: None }),
+    ]
+    .into();
+    repo::replace_owned_games(&conn, STEAM_ID, &saved).unwrap();
+    let local = [(10, "Ten", 100), (20, "Twenty", 30)].map(|(appid, name, minutes)| moth_core::installed::steam_local::LocalGame { appid, name: name.into(), minutes, last_played: None });
+    let net = net("http://127.0.0.1:9");
+    let connectors = crate::key_http::ConnectorNet { itch: String::new(), xbox: String::new(), timeout: Duration::from_secs(5) };
+    let env = LibraryEnv { repo_root: &w.repo, data_dir: &w.data, net: &net, connectors: &connectors, steam: None, steam_public: None, steam_local: &local, steam_local_partial: true, heroic: &Default::default(), gate: &Gate::default() };
+    update_library(&mut conn, &env, STEAM_ID, Some(Store::Steam), None).unwrap();
+    let rows = repo::load_owned_games(&conn, STEAM_ID).unwrap();
+    assert_eq!((rows["10"].playtime_minutes, rows["20"].playtime_minutes, rows["40"].playtime_minutes), (500, 30, 0));
+}

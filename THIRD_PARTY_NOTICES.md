@@ -13,7 +13,7 @@ licence, and a changed font may not use the original's Reserved Font Name.
 
 | Licence (SPDX) | Components |
 |---|---|
-| MIT OR Apache-2.0 | 249 |
+| MIT OR Apache-2.0 | 254 |
 | MIT | 133 |
 | Apache-2.0 OR MIT | 57 |
 | Unicode-3.0 | 20 |
@@ -82,7 +82,7 @@ under the Android Software Development Kit License and Google APIs Terms. Moth's
 permission under GPL-3.0 section 7 to link and convey it (`LICENSE-EXCEPTION.md`). It keeps the APK off F-Droid until
 the scanner is replaced with an open one (CameraX and ZXing), planned after the first release.
 
-## Rust crates (534)
+## Rust crates (539)
 
 Normal dependencies of moth-core and src-tauri for the shipped targets (x86_64-unknown-linux-gnu, x86_64-pc-windows-msvc, aarch64-linux-android, wasm32-unknown-unknown).
 
@@ -119,6 +119,8 @@ Normal dependencies of moth-core and src-tauri for the shipped targets (x86_64-u
 | bitflags | 1.3.2 | MIT/Apache-2.0 | src-tauri | https://github.com/bitflags/bitflags |
 | bitflags | 2.13.1 | MIT OR Apache-2.0 | src-tauri | https://github.com/bitflags/bitflags |
 | block-buffer | 0.10.4 | MIT OR Apache-2.0 | moth-core, src-tauri | https://github.com/RustCrypto/utils |
+| block-buffer | 0.12.1 | MIT OR Apache-2.0 | moth-core | https://github.com/RustCrypto/utils |
+| block-buffer | 0.12.2 | MIT OR Apache-2.0 | src-tauri | https://github.com/RustCrypto/utils |
 | block-padding | 0.3.3 | MIT OR Apache-2.0 | src-tauri | https://github.com/RustCrypto/utils |
 | blocking | 1.7.0 | Apache-2.0 OR MIT | src-tauri | https://github.com/smol-rs/blocking |
 | brotli | 9.0.0 | BSD-3-Clause AND MIT | src-tauri | https://github.com/dropbox/rust-brotli |
@@ -150,10 +152,12 @@ Normal dependencies of moth-core and src-tauri for the shipped targets (x86_64-u
 | cookie | 0.18.3 | MIT OR Apache-2.0 | src-tauri | https://github.com/SergioBenitez/cookie-rs |
 | cpufeatures | 0.2.17 | MIT OR Apache-2.0 | moth-core, src-tauri | https://github.com/RustCrypto/utils |
 | cpufeatures | 0.3.0 | MIT OR Apache-2.0 | src-tauri | https://github.com/RustCrypto/utils |
+| cpufeatures | 0.3.1 | MIT OR Apache-2.0 | moth-core | https://github.com/RustCrypto/utils |
 | crc32fast | 1.5.1 | MIT OR Apache-2.0 | src-tauri | https://github.com/srijs/rust-crc32fast |
 | crossbeam-channel | 0.5.16 | MIT OR Apache-2.0 | src-tauri | https://github.com/crossbeam-rs/crossbeam |
 | crossbeam-utils | 0.8.22 | MIT OR Apache-2.0 | src-tauri | https://github.com/crossbeam-rs/crossbeam |
 | crypto-common | 0.1.7 | MIT OR Apache-2.0 | moth-core, src-tauri | https://github.com/RustCrypto/traits |
+| crypto-common | 0.2.2 | MIT OR Apache-2.0 | moth-core, src-tauri | https://github.com/RustCrypto/traits |
 | cssparser | 0.37.0 | MPL-2.0 | src-tauri | https://github.com/servo/rust-cssparser |
 | cssparser-macros | 0.7.1 | MPL-2.0 | src-tauri | https://github.com/servo/rust-cssparser |
 | csv | 1.4.0 | Unlicense/MIT | src-tauri | https://github.com/BurntSushi/rust-csv |
@@ -165,7 +169,7 @@ Normal dependencies of moth-core and src-tauri for the shipped targets (x86_64-u
 | darling_core | 0.23.0 | MIT | src-tauri | https://github.com/TedDriggs/darling |
 | darling_macro | 0.23.0 | MIT | src-tauri | https://github.com/TedDriggs/darling |
 | dbus | 0.9.12 | Apache-2.0/MIT | src-tauri | https://github.com/diwic/dbus-rs |
-| dbus-secret-service | 4.1.0 | MIT OR Apache-2.0 | src-tauri | https://github.com/brotskydotcom/dbus-secret-service.git |
+| dbus-secret-service | 4.2.0 | MIT OR Apache-2.0 | src-tauri | https://github.com/open-source-cooperative/dbus-secret-service.git |
 | defmt | 1.1.1 | MIT OR Apache-2.0 | src-tauri | https://github.com/knurling-rs/defmt |
 | defmt-macros | 1.1.1 | MIT OR Apache-2.0 | src-tauri | https://github.com/knurling-rs/defmt |
 | defmt-parser | 1.0.0 | MIT OR Apache-2.0 | src-tauri | https://github.com/knurling-rs/defmt |
@@ -174,6 +178,7 @@ Normal dependencies of moth-core and src-tauri for the shipped targets (x86_64-u
 | derive_more-impl | 2.1.1 | MIT | src-tauri | https://github.com/JelteF/derive_more |
 | difflib | 0.4.0 | MIT | src-tauri | https://github.com/DimaKudosh/difflib |
 | digest | 0.10.7 | MIT OR Apache-2.0 | moth-core, src-tauri | https://github.com/RustCrypto/traits |
+| digest | 0.11.3 | MIT OR Apache-2.0 | moth-core, src-tauri | https://github.com/RustCrypto/traits |
 | dirs | 7.0.0 | MIT OR Apache-2.0 | src-tauri | https://codeberg.org/dirs/dirs-rs |
 | dirs-sys | 0.5.0 | MIT OR Apache-2.0 | src-tauri | https://github.com/dirs-dev/dirs-sys-rs |
 | displaydoc | 0.2.7 | MIT OR Apache-2.0 | moth-core, src-tauri | https://github.com/yaahc/displaydoc |
@@ -259,6 +264,7 @@ Normal dependencies of moth-core and src-tauri for the shipped targets (x86_64-u
 | http-body | 1.1.0 | MIT | src-tauri | https://github.com/hyperium/http-body |
 | http-body-util | 0.1.5 | MIT | src-tauri | https://github.com/hyperium/http-body |
 | httparse | 1.10.1 | MIT OR Apache-2.0 | src-tauri | https://github.com/seanmonstar/httparse |
+| hybrid-array | 0.4.15 | MIT OR Apache-2.0 | moth-core, src-tauri | https://github.com/RustCrypto/hybrid-array |
 | hyper | 1.11.0 | MIT | src-tauri | https://github.com/hyperium/hyper |
 | hyper-rustls | 0.27.9 | Apache-2.0 OR ISC OR MIT | src-tauri | https://github.com/rustls/hyper-rustls |
 | hyper-util | 0.1.20 | MIT | src-tauri | https://github.com/hyperium/hyper-util |
@@ -301,15 +307,14 @@ Normal dependencies of moth-core and src-tauri for the shipped targets (x86_64-u
 | keyring | 3.6.3 | MIT OR Apache-2.0 | src-tauri | https://github.com/hwchen/keyring-rs.git |
 | libappindicator | 0.9.0 | Apache-2.0 OR MIT | src-tauri |  |
 | libappindicator-sys | 0.9.0 | Apache-2.0 OR MIT | src-tauri |  |
-| libc | 0.2.189 | MIT OR Apache-2.0 | src-tauri | https://github.com/rust-lang/libc |
-| libc | 0.2.191 | MIT OR Apache-2.0 | moth-core | https://github.com/rust-lang/libc |
+| libc | 0.2.191 | MIT OR Apache-2.0 | moth-core, src-tauri | https://github.com/rust-lang/libc |
 | libdbus-sys | 0.2.7 | Apache-2.0/MIT | src-tauri | https://github.com/diwic/dbus-rs |
 | libloading | 0.7.4 | ISC | src-tauri | https://github.com/nagisa/rust_libloading/ |
 | libsqlite3-sys | 0.39.1 | MIT | src-tauri | https://github.com/rusqlite/rusqlite |
 | linux-raw-sys | 0.12.1 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | src-tauri | https://github.com/sunfishcode/linux-raw-sys |
 | litemap | 0.8.3 | Unicode-3.0 | moth-core, src-tauri | https://github.com/unicode-org/icu4x |
 | lock_api | 0.4.14 | MIT OR Apache-2.0 | src-tauri | https://github.com/Amanieu/parking_lot |
-| log | 0.4.34 | MIT OR Apache-2.0 | src-tauri | https://github.com/rust-lang/log |
+| log | 0.4.35 | MIT OR Apache-2.0 | src-tauri | https://github.com/rust-lang/log |
 | lru-slab | 0.1.2 | MIT OR Apache-2.0 OR Zlib | src-tauri | https://github.com/Ralith/lru-slab |
 | markup5ever | 0.39.0 | MIT OR Apache-2.0 | src-tauri | https://github.com/servo/html5ever |
 | mdns-sd | 0.21.6 | Apache-2.0 OR MIT | src-tauri | https://github.com/keepsimple1/mdns-sd |
@@ -374,7 +379,7 @@ Normal dependencies of moth-core and src-tauri for the shipped targets (x86_64-u
 | proc-macro-error-attr | 1.0.4 | MIT OR Apache-2.0 | src-tauri | https://gitlab.com/CreepySkeleton/proc-macro-error |
 | proc-macro2 | 1.0.107 | MIT OR Apache-2.0 | moth-core, src-tauri | https://github.com/dtolnay/proc-macro2 |
 | pxfm | 0.1.30 | BSD-3-Clause OR Apache-2.0 | src-tauri | https://github.com/awxkee/pxfm |
-| qrcode | 0.14.1 | MIT OR Apache-2.0 | moth-core, src-tauri | https://github.com/kennytm/qrcode-rust |
+| qrcode | 0.15.0 | MIT OR Apache-2.0 | moth-core, src-tauri | https://github.com/kennytm/qrcode-rust |
 | quick-error | 2.0.1 | MIT/Apache-2.0 | src-tauri | http://github.com/tailhook/quick-error |
 | quick-xml | 0.41.0 | MIT | src-tauri | https://github.com/tafia/quick-xml |
 | quinn | 0.11.11 | MIT OR Apache-2.0 | src-tauri | https://github.com/quinn-rs/quinn |
@@ -393,9 +398,9 @@ Normal dependencies of moth-core and src-tauri for the shipped targets (x86_64-u
 | raw-window-handle | 0.6.2 | MIT OR Apache-2.0 OR Zlib | src-tauri | https://github.com/rust-windowing/raw-window-handle |
 | ref-cast | 1.0.27 | MIT OR Apache-2.0 | src-tauri | https://github.com/dtolnay/ref-cast |
 | ref-cast-impl | 1.0.27 | MIT OR Apache-2.0 | src-tauri | https://github.com/dtolnay/ref-cast |
-| regex | 1.13.1 | MIT OR Apache-2.0 | src-tauri | https://github.com/rust-lang/regex |
-| regex-automata | 0.4.18 | MIT OR Apache-2.0 | src-tauri | https://github.com/rust-lang/regex |
-| regex-syntax | 0.8.11 | MIT OR Apache-2.0 | src-tauri | https://github.com/rust-lang/regex |
+| regex | 1.13.2 | MIT OR Apache-2.0 | src-tauri | https://github.com/rust-lang/regex |
+| regex-automata | 0.4.19 | MIT OR Apache-2.0 | src-tauri | https://github.com/rust-lang/regex |
+| regex-syntax | 0.8.12 | MIT OR Apache-2.0 | src-tauri | https://github.com/rust-lang/regex |
 | reqwest | 0.12.28 | MIT OR Apache-2.0 | src-tauri | https://github.com/seanmonstar/reqwest |
 | reqwest | 0.13.4 | MIT OR Apache-2.0 | src-tauri | https://github.com/seanmonstar/reqwest |
 | rfd | 0.16.0 | MIT | src-tauri | https://github.com/PolyMeilex/rfd |
@@ -422,8 +427,7 @@ Normal dependencies of moth-core and src-tauri for the shipped targets (x86_64-u
 | serde_core | 1.0.229 | MIT OR Apache-2.0 | moth-core, src-tauri | https://github.com/serde-rs/serde |
 | serde_derive | 1.0.229 | MIT OR Apache-2.0 | moth-core, src-tauri | https://github.com/serde-rs/serde |
 | serde_derive_internals | 0.29.1 | MIT OR Apache-2.0 | src-tauri | https://github.com/serde-rs/serde |
-| serde_json | 1.0.151 | MIT OR Apache-2.0 | src-tauri | https://github.com/serde-rs/json |
-| serde_json | 1.0.154 | MIT OR Apache-2.0 | moth-core | https://github.com/serde-rs/json |
+| serde_json | 1.0.157 | MIT OR Apache-2.0 | moth-core, src-tauri | https://github.com/serde-rs/json |
 | serde_repr | 0.1.21 | MIT OR Apache-2.0 | src-tauri | https://github.com/dtolnay/serde-repr |
 | serde_spanned | 0.6.9 | MIT OR Apache-2.0 | src-tauri | https://github.com/toml-rs/toml |
 | serde_spanned | 1.1.1 | MIT OR Apache-2.0 | src-tauri | https://github.com/toml-rs/toml |
@@ -436,6 +440,7 @@ Normal dependencies of moth-core and src-tauri for the shipped targets (x86_64-u
 | servo_arc | 0.4.3 | MIT OR Apache-2.0 | src-tauri | https://github.com/servo/stylo |
 | sha1 | 0.10.7 | MIT OR Apache-2.0 | src-tauri | https://github.com/RustCrypto/hashes |
 | sha2 | 0.10.9 | MIT OR Apache-2.0 | moth-core, src-tauri | https://github.com/RustCrypto/hashes |
+| sha2 | 0.11.3 | MIT OR Apache-2.0 | moth-core, src-tauri | https://github.com/RustCrypto/hashes |
 | signal-hook-registry | 1.4.8 | MIT OR Apache-2.0 | src-tauri | https://github.com/vorner/signal-hook |
 | signature | 2.2.0 | Apache-2.0 OR MIT | moth-core, src-tauri | https://github.com/RustCrypto/traits/tree/master/signature |
 | simd-adler32 | 0.3.10 | MIT | src-tauri | https://github.com/mcountryman/simd-adler32 |
@@ -640,7 +645,7 @@ Production dependencies of the frontend (`app/`). `worker/` has no runtime depen
 | @fontsource/instrument-sans | 5.3.0 | OFL-1.1 | https://github.com/fontsource/font-files.git |
 | @fontsource/unbounded | 5.3.0 | OFL-1.1 | https://github.com/fontsource/font-files.git |
 | @phosphor-icons/web | 2.1.1 | MIT | https://github.com/phosphor-icons/web.git |
-| @tauri-apps/api | 2.12.3 | Apache-2.0 OR MIT | https://github.com/tauri-apps/tauri.git |
+| @tauri-apps/api | 2.13.0 | Apache-2.0 OR MIT | https://github.com/tauri-apps/tauri.git |
 | qrcode-generator | 1.4.4 | MIT | https://github.com/kazuhikoarase/qrcode-generator.git |
 | react | 19.3.0 | MIT | https://github.com/react/react.git |
 | react-dom | 19.3.0 | MIT | https://github.com/react/react.git |
@@ -679,6 +684,8 @@ Used by:
 - bitflags 1.3.2: Copyright (c) 2014 The Rust Project Developers
 - bitflags 2.13.1: Copyright (c) 2014 The Rust Project Developers
 - block-buffer 0.10.4: Copyright (c) 2018-2019 The RustCrypto Project Developers
+- block-buffer 0.12.1: Copyright (c) 2018-2025 The RustCrypto Project Developers
+- block-buffer 0.12.2: Copyright (c) 2018-2025 The RustCrypto Project Developers
 - block-padding 0.3.3: Copyright (c) 2018-2019 The RustCrypto Project Developers
 - blocking 1.7.0
 - brotli 9.0.0: Copyright (c) 2009, 2010, 2013-2016 by the Brotli Authors.
@@ -700,15 +707,18 @@ Used by:
 - cookie 0.18.3: Copyright (c) 2017 Sergio Benitez; Copyright (c) 2014 Alex Crichton
 - cpufeatures 0.2.17: Copyright (c) 2020-2025 The RustCrypto Project Developers
 - cpufeatures 0.3.0: Copyright (c) 2020-2025 The RustCrypto Project Developers
+- cpufeatures 0.3.1: Copyright (c) 2020-2026 The RustCrypto Project Developers
 - crypto-common 0.1.7: Copyright (c) 2021 RustCrypto Developers
+- crypto-common 0.2.2: Copyright (c) 2021-2026 RustCrypto Developers
 - ctor 1.0.13
 - curve25519-dalek-derive 0.1.1
 - dbus 0.9.12: Copyright (c) 2014-2018 David Henningsson <diwic@ubuntu.com> and other contributors
-- dbus-secret-service 4.1.0: Copyright (c) 2016 secret-service Developers
+- dbus-secret-service 4.2.0: Copyright (c) 2016 secret-service Developers
 - defmt 1.1.1: Copyright (c) Ferrous Systems
 - defmt-macros 1.1.1: Copyright (c) Ferrous Systems
 - deranged 0.5.8: Copyright (c) 2024 Jacob Pratt et al.
 - digest 0.10.7: Copyright (c) 2017 Artyom Pavlov
+- digest 0.11.3: Copyright (c) 2017-2025 RustCrypto Developers; Copyright (c) 2017 Artyom Pavlov
 - dirs 7.0.0: Copyright (c) 2018-2019 dirs-rs contributors
 - dirs-sys 0.5.0: Copyright (c) 2018-2019 dirs-rs contributors
 - displaydoc 0.2.7
@@ -777,6 +787,7 @@ Used by:
 - http-body 1.1.0: Copyright (c) 2019-2026 Sean McArthur & Hyper Contributors
 - http-body-util 0.1.5: Copyright (c) 2019-2026 Sean McArthur & Hyper Contributors
 - httparse 1.10.1: Copyright (c) 2015-2025 Sean McArthur
+- hybrid-array 0.4.15: Copyright (c) 2022-2026 The RustCrypto Project Developers
 - hyper 1.11.0: Copyright (c) 2014-2026 Sean McArthur
 - hyper-rustls 0.27.9: Copyright (c) 2016 Joseph Birr-Pixton <jpixton@gmail.com>
 - hyper-util 0.1.20: Copyright (c) 2023-2025 Sean McArthur
@@ -794,13 +805,12 @@ Used by:
 - js-sys 0.3.104: Copyright (c) 2014 Alex Crichton
 - keyboard-types 0.8.3: Copyright (c) 2017 Pyfisch
 - keyring 3.6.3: Copyright (c) 2016 keyring Developers
-- libc 0.2.189: Copyright (c) The Rust Project Developers
 - libc 0.2.191: Copyright (c) The Rust Project Developers
 - libdbus-sys 0.2.7: Copyright (c) 2014-2018 David Henningsson <diwic@ubuntu.com> and other contributors
 - libsqlite3-sys 0.39.1: Copyright (c) 2014 The rusqlite developers
 - linux-raw-sys 0.12.1
 - lock_api 0.4.14: Copyright (c) 2016 The Rust Project Developers
-- log 0.4.34: Copyright (c) 2014 The Rust Project Developers
+- log 0.4.35: Copyright (c) 2014 The Rust Project Developers
 - lru-slab 0.1.2: Copyright (c) 2024 The lru-slab Developers
 - markup5ever 0.39.0: Copyright (c) 2014 The html5ever Project Developers
 - memoffset 0.9.1: Copyright (c) 2017 Gilad Naaman
@@ -842,7 +852,7 @@ Used by:
 - proc-macro-crate 2.0.2
 - proc-macro-crate 3.5.0
 - proc-macro2 1.0.107
-- qrcode 0.14.1: Copyright (c) 2016 kennytm
+- qrcode 0.15.0: Copyright (c) 2016 kennytm
 - quick-error 2.0.1: Copyright (c) 2015 The quick-error Developers
 - quinn 0.11.11: Copyright (c) 2018 The quinn Developers
 - quinn-proto 0.11.17: Copyright (c) 2018 The quinn Developers
@@ -859,9 +869,9 @@ Used by:
 - rand_pcg 0.10.2: Copyright (c) 2014-2017 Melissa O'Neill and PCG Project contributors; Copyright 2018 Developers of the Rand project
 - ref-cast 1.0.27
 - ref-cast-impl 1.0.27
-- regex 1.13.1: Copyright (c) 2014 The Rust Project Developers
-- regex-automata 0.4.18: Copyright (c) 2014 The Rust Project Developers
-- regex-syntax 0.8.11: Copyright (c) 2014 The Rust Project Developers
+- regex 1.13.2: Copyright (c) 2014 The Rust Project Developers
+- regex-automata 0.4.19: Copyright (c) 2014 The Rust Project Developers
+- regex-syntax 0.8.12: Copyright (c) 2014 The Rust Project Developers
 - reqwest 0.12.28: Copyright (c) 2016-2025 Sean McArthur
 - reqwest 0.13.4: Copyright (c) 2016-2026 Sean McArthur
 - rusqlite 0.41.1: Copyright (c) 2014 The rusqlite developers
@@ -877,8 +887,7 @@ Used by:
 - serde_core 1.0.229
 - serde_derive 1.0.229
 - serde_derive_internals 0.29.1
-- serde_json 1.0.151
-- serde_json 1.0.154
+- serde_json 1.0.157
 - serde_repr 0.1.21
 - serde_spanned 0.6.9: Copyright (c) Individual contributors
 - serde_spanned 1.1.1: Copyright (c) Individual contributors
@@ -889,6 +898,7 @@ Used by:
 - servo_arc 0.4.3
 - sha1 0.10.7: Copyright (c) 2006-2009 Graydon Hoare; Copyright (c) 2009-2013 Mozilla Foundation; Copyright (c) 2016 Artyom Pavlov
 - sha2 0.10.9: Copyright (c) 2006-2009 Graydon Hoare; Copyright (c) 2009-2013 Mozilla Foundation; Copyright (c) 2016 Artyom Pavlov
+- sha2 0.11.3: Copyright (c) 2016-2026 The RustCrypto Project Developers; Copyright (c) 2016 Artyom Pavlov; Copyright (c) 2009-2013 Mozilla Foundation; Copyright (c) 2006-2009 Graydon Hoare
 - signal-hook-registry 1.4.8: Copyright (c) 2017 tokio-jsonrpc developers
 - signature 2.2.0: Copyright (c) 2018-2023 RustCrypto Developers
 - slab 0.4.12: Copyright (c) 2019 Carl Lerche
@@ -1030,6 +1040,8 @@ Used by:
 - bitflags 1.3.2
 - bitflags 2.13.1
 - block-buffer 0.10.4
+- block-buffer 0.12.1
+- block-buffer 0.12.2
 - block-padding 0.3.3
 - blocking 1.7.0
 - bs58 0.5.1
@@ -1045,14 +1057,17 @@ Used by:
 - concurrent-queue 2.5.0
 - cpufeatures 0.2.17
 - cpufeatures 0.3.0
+- cpufeatures 0.3.1
 - crossbeam-channel 0.5.16
 - crossbeam-utils 0.8.22
 - crypto-common 0.1.7
+- crypto-common 0.2.2
 - curve25519-dalek-derive 0.1.1
-- dbus-secret-service 4.1.0
+- dbus-secret-service 4.2.0
 - defmt 1.1.1
 - defmt-macros 1.1.1
 - digest 0.10.7
+- digest 0.11.3
 - displaydoc 0.2.7
 - downcast-rs 1.2.1
 - equivalent 1.0.2
@@ -1079,6 +1094,7 @@ Used by:
 - hmac 0.12.1
 - html5ever 0.39.0
 - httparse 1.10.1
+- hybrid-array 0.4.15
 - hyper-rustls 0.27.9
 - idna 1.1.0
 - idna_adapter 1.2.2
@@ -1091,7 +1107,7 @@ Used by:
 - libappindicator 0.9.0
 - linux-raw-sys 0.12.1
 - lock_api 0.4.14
-- log 0.4.34
+- log 0.4.35
 - lru-slab 0.1.2
 - markup5ever 0.39.0
 - mime 0.3.17
@@ -1117,13 +1133,13 @@ Used by:
 - png 0.18.1
 - polling 3.11.0
 - poly1305 0.8.0
-- qrcode 0.14.1
+- qrcode 0.15.0
 - quinn 0.11.11
 - quinn-proto 0.11.17
 - quinn-udp 0.5.15
-- regex 1.13.1
-- regex-automata 0.4.18
-- regex-syntax 0.8.11
+- regex 1.13.2
+- regex-automata 0.4.19
+- regex-syntax 0.8.12
 - rustix 1.1.4
 - rustls 0.23.46
 - scopeguard 1.2.0
@@ -1135,6 +1151,7 @@ Used by:
 - servo_arc 0.4.3
 - sha1 0.10.7
 - sha2 0.10.9
+- sha2 0.11.3
 - signal-hook-registry 1.4.8
 - signature 2.2.0
 - smallvec 1.15.2
@@ -1385,7 +1402,7 @@ limitations under the License.
 Used by:
 
 - @phosphor-icons/web 2.1.1 (npm): Copyright (c) 2020-2021 Phosphor Icons
-- @tauri-apps/api 2.12.3 (npm): Copyright (c) 2017 - Present Tauri Apps Contributors
+- @tauri-apps/api 2.13.0 (npm): Copyright (c) 2017 - Present Tauri Apps Contributors
 - arboard 3.6.1: Copyright (c) 2022 The Arboard contributors
 - bs58 0.5.1: Copyright (c) 2016 The roaring-rs developers.
 - cfb 0.14.0: Copyright (c) 2017 Matthew D. Steele
@@ -1482,7 +1499,7 @@ SOFTWARE.
 
 Used by:
 
-- @tauri-apps/api 2.12.3 (npm)
+- @tauri-apps/api 2.13.0 (npm)
 - anyhow 1.0.104
 - arboard 3.6.1
 - async-trait 0.1.92
@@ -1494,7 +1511,6 @@ Used by:
 - half 2.7.1
 - image 0.25.10
 - itoa 1.0.18
-- libc 0.2.189
 - libc 0.2.191
 - miniz_oxide 0.8.9
 - num_enum 0.7.6
@@ -1514,8 +1530,7 @@ Used by:
 - serde_core 1.0.229
 - serde_derive 1.0.229
 - serde_derive_internals 0.29.1
-- serde_json 1.0.151
-- serde_json 1.0.154
+- serde_json 1.0.157
 - serde_repr 0.1.21
 - serde_urlencoded 0.7.1
 - serde-untagged 0.1.9

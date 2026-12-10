@@ -35,34 +35,32 @@ pub(super) fn drop_awaiting_pids(pid_appid: &mut std::collections::HashMap<i32, 
     pid_appid.retain(|_, appid| !awaiting.contains(appid));
 }
 
-/// A settings toggle; a read that fails counts as off, so detection and other-account tracking never start by accident.
-fn toggle_on(conn: &Connection, key: &str) -> bool {
-    match repo::current_user(conn).and_then(|uuid| repo::load_settings_toggles(conn, &uuid)) {
-        Ok(toggles) => toggles.get(key).copied().unwrap_or(false),
-        Err(e) => {
-            log::warn!("watch: could not read the {key} setting, treating it as off: {e:#}");
-            false
-        }
+/// The settings one poll reads, each table once. A toggle read that fails counts as off, so detection and
+/// other-account tracking never start by accident; a values read that fails keeps the default idle limit.
+pub(super) struct PollSettings {
+    pub(super) detect_games: bool,
+    pub(super) track_other_accounts: bool,
+    pub(super) idle_limit_secs: f64,
+}
+
+impl PollSettings {
+    pub(super) fn read(conn: &Connection) -> Self {
+        let user = repo::current_user(conn);
+        let toggles = user.as_ref().map_err(|e| anyhow::anyhow!("{e:#}")).and_then(|uuid| repo::load_settings_toggles(conn, uuid)).map_err(|e| log::warn!("watch: could not read the settings, treating detection and other accounts as off: {e:#}")).unwrap_or_default();
+        let values = user.as_ref().map_err(|e| anyhow::anyhow!("{e:#}")).and_then(|uuid| repo::load_settings_values(conn, uuid)).map_err(|e| log::warn!("watch: could not read the idle limit, using the default: {e:#}")).unwrap_or_default();
+        let minutes: f64 = values.get("idle_minutes").and_then(|m| m.parse().ok()).unwrap_or(45.0);
+        PollSettings { detect_games: toggles.get("detect_games").copied().unwrap_or(false), track_other_accounts: toggles.get("track_other_accounts").copied().unwrap_or(false), idle_limit_secs: minutes * 60.0 }
     }
 }
 
-pub(super) fn detect_games_enabled(conn: &Connection) -> bool {
-    toggle_on(conn, "detect_games")
-}
-
 pub(crate) fn track_other_accounts_enabled(conn: &Connection) -> bool {
-    toggle_on(conn, "track_other_accounts")
+    let toggles = repo::current_user(conn).and_then(|uuid| repo::load_settings_toggles(conn, &uuid));
+    toggles.map_err(|e| log::warn!("watch: could not read the track_other_accounts setting, treating it as off: {e:#}")).ok().and_then(|t| t.get("track_other_accounts").copied()).unwrap_or(false)
 }
 
 /// Whether anything may be detected now: "Detect games" is on and the tray's pause window is closed.
 pub(super) fn detection_allowed(detect_games: bool, state: &moth_core::live::LiveState, now: chrono::DateTime<chrono::Utc>) -> bool {
     detect_games && !state.detection_paused(now)
-}
-
-pub(super) fn idle_limit_secs(conn: &Connection) -> f64 {
-    let values = repo::current_user(conn).and_then(|uuid| repo::load_settings_values(conn, &uuid)).map_err(|e| log::warn!("watch: could not read the idle limit, using the default: {e:#}"));
-    let minutes: f64 = values.ok().and_then(|v| v.get("idle_minutes").and_then(|m| m.parse().ok())).unwrap_or(45.0);
-    minutes * 60.0
 }
 
 pub(super) fn write_heartbeat(data_dir: &Path, debug: &WatchDebug, open: &[(String, String)]) {
@@ -207,9 +205,10 @@ mod tests {
     #[test]
     fn a_settings_read_that_fails_counts_as_off_and_the_default_idle_limit() {
         let conn = Connection::open_in_memory().unwrap();
-        assert!(!detect_games_enabled(&conn));
+        let read = PollSettings::read(&conn);
+        assert!(!read.detect_games && !read.track_other_accounts);
+        assert_eq!(read.idle_limit_secs, 45.0 * 60.0);
         assert!(!track_other_accounts_enabled(&conn));
-        assert_eq!(idle_limit_secs(&conn), 45.0 * 60.0);
     }
 
     #[test]

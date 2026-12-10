@@ -64,3 +64,16 @@ describe("LogDialog", () => {
     expect(toast).not.toHaveBeenCalled();
   });
 });
+
+describe("LogDialog backdrop", () => {
+  it("closes on the backdrop only while nothing was changed", async () => {
+    const onClose = vi.fn();
+    host(fixtureApi(), vi.fn(), <LogDialog onClose={onClose} />);
+    await screen.findByRole("group", { name: "How long" });
+    const backdrop = document.querySelector(".dialog-backdrop")!;
+    await userEvent.type(screen.getByRole("spinbutton", { name: "Minutes" }), "5");
+    await userEvent.click(backdrop);
+    expect(onClose).not.toHaveBeenCalled();
+    expect(screen.getByRole("group", { name: "Played on" })).toBeInTheDocument();
+  });
+});

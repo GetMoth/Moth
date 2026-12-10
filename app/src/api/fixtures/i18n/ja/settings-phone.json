@@ -156,7 +156,7 @@
           "link_label": "Steam からキーを取得",
           "link_url": "https://steamcommunity.com/dev/apikey",
           "profile_name": null,
-          "saved": false
+          "saved": true
         },
         "steam_connect": {
           "waiting": "Steam のウィンドウを待っています",
@@ -570,7 +570,7 @@
         "id": "peer0",
         "name": "Mira's phone",
         "icon": "device-mobile",
-        "sub": "最終同期：2 分前",
+        "sub": "最終同期：2分前",
         "label": "",
         "inert": false,
         "clock_hint": {

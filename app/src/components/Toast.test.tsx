@@ -1,7 +1,7 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { TOAST_MS, ToastProvider } from "./Toast";
+import { TOAST_MS, TOAST_UNDO_MS, ToastProvider } from "./Toast";
 import { useToast, useToastUndo } from "./toast-context";
 
 function Trigger({ undo }: { undo?: () => void }) {
@@ -108,5 +108,23 @@ describe("Undo while a toast shows", () => {
     act(() => toast("Saved."));
     expect(undo()).toBe(false);
     expect(screen.getByRole("status")).toBeInTheDocument();
+  });
+});
+
+describe("Toast with Undo", () => {
+  it("waits longer, holds while pointed at, and Ctrl+Z undoes it", () => {
+    vi.useFakeTimers();
+    const undo = vi.fn();
+    render(<ToastProvider><Trigger undo={undo} /></ToastProvider>);
+    act(() => screen.getByText("go").click());
+    act(() => { vi.advanceTimersByTime(TOAST_MS + 1); });
+    expect(screen.getByRole("status")).toBeInTheDocument();
+    fireEvent.mouseEnter(screen.getByRole("status"));
+    act(() => { vi.advanceTimersByTime(TOAST_UNDO_MS * 2); });
+    expect(screen.getByRole("status")).toBeInTheDocument();
+    fireEvent.mouseLeave(screen.getByRole("status"));
+    fireEvent.keyDown(window, { key: "z", ctrlKey: true });
+    expect(undo).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("status")).toBeNull();
   });
 });

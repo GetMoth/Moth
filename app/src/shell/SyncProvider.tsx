@@ -10,6 +10,7 @@ import { FillHoursPrompt } from "./FillHoursPrompt";
 import { SyncContext, summaryText, useSync } from "./sync";
 import type { SyncScope } from "../bindings/SyncScope";
 import { messageOf } from "./useUndoable";
+import { sameJson, sharedSettingsView } from "./sharedSettingsView";
 
 function SyncCommands() {
   const { scope, copy, start, cancel } = useSync();
@@ -38,8 +39,8 @@ export function SyncProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let live = true;
-    api.getSettingsView().then(
-      (v) => live && setCopy(v.stores.status),
+    sharedSettingsView(api, revision).then(
+      (v) => live && setCopy((prev) => sameJson(prev, v.stores.status)),
       () => undefined,
     );
     return () => {

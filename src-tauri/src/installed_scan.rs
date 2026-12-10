@@ -236,6 +236,14 @@ pub(crate) fn steam_roots(env: &Env, loc: &Locations) -> Vec<PathBuf> {
     unique_dirs(loc.steam_roots.iter().cloned().chain(from_registry))
 }
 
+/// Distinct installed app manifests across the roots and every library folder they list.
+pub(crate) fn steam_manifest_count(roots: &[PathBuf]) -> u32 {
+    let listed = roots.iter().filter_map(|r| read_capped(&r.join("steamapps").join("libraryfolders.vdf"))).flat_map(|t| vdf::library_paths(&t));
+    let libraries = unique_dirs(roots.iter().map(|r| text(r)).chain(listed));
+    let manifests: HashSet<std::ffi::OsString> = libraries.iter().filter_map(|l| files_named(&l.join("steamapps"), |n| n.starts_with("appmanifest_") && n.ends_with(".acf"))).flatten().filter_map(|m| m.file_name().map(ToOwned::to_owned)).collect();
+    manifests.len().try_into().unwrap_or(u32::MAX)
+}
+
 /// Steam is on this computer: one of the roots the scan reads holds `steamapps/`.
 pub fn steam_found(env: &Env) -> bool {
     steam_roots(env, &locations(&env.paths)).iter().any(|root| root.join("steamapps").is_dir())

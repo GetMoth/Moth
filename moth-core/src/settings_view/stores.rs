@@ -391,7 +391,8 @@ fn row(lang: Lang, id: &str, name: &str, kind: Kind, idle_sub: &str, found: Opti
         (Kind::Cloud(flow), Some(s)) if connected => {
             let mut actions = vec![StoreAction { kind: StoreActionKind::Sync, label: tr_with(lang, "Refresh {}", &[name]) }];
             if matches!(flow, ConnectFlow::SteamKeys | ConnectFlow::SteamProfile | ConnectFlow::SteamWindow | ConnectFlow::ApiKey) || (flow == ConnectFlow::SteamQr && !signed_in) {
-                actions.push(StoreAction { kind: StoreActionKind::ChangeKey, label: tr(lang, "Change key") });
+                let keyless = id == "steam" && !s.key_saved && !signed_in;
+                actions.push(StoreAction { kind: StoreActionKind::ChangeKey, label: tr(lang, if keyless { "Add a key" } else { "Change key" }) });
             }
             actions.push(StoreAction { kind: StoreActionKind::Disconnect, label: tr(lang, "Disconnect") });
             StoreRow { sub: connected_sub(lang, s), health: Some(health(lang, s)), actions, connect_flow: Some(flow), code_dialog: code_copy(lang, flow, name), login_window: login_copy(lang, flow, name), ..base }

@@ -11,6 +11,7 @@ import { Icon } from "../../components/Icon";
 import { Input } from "../../components/Input";
 import { Switch } from "../../components/Switch";
 import { useToast } from "../../components/toast-context";
+import { ConfirmDialog } from "./ConfirmDialog";
 import { ConnectorLineView } from "./ConnectorLine";
 import { messageOf } from "../../shell/useUndoable";
 import { t } from "../../i18n/t";
@@ -133,6 +134,7 @@ export function ExperimentalConnectDialog({ id, onClose, onConnected }: ConnectP
 /** One experimental store, listed with the others and colored by its brand once connected. */
 export function ExperimentalRow({ exp, row: r, lit }: { exp: Experimental; row: ConnectorRow; lit: boolean }) {
   const brand = r.id === "xboxlive" ? "xbox" : r.id;
+  const [leaving, setLeaving] = useState<ConnectorRow["actions"][number] | null>(null);
   return (
     <div className="st-row st-store" data-connected={r.connected} data-store-id={r.id} data-testid={`experimental-${r.id}`} style={{ "--brand": brandColor(brand) } as CSSProperties}>
       <BrandLogo id={brandIdOf(brand) ? brand : r.name} size={20} tile={36} color={r.connected ? undefined : NOT_CONNECTED} className="st-brand" />
@@ -144,10 +146,15 @@ export function ExperimentalRow({ exp, row: r, lit }: { exp: Experimental; row: 
         <ConnectorLineView line={r.line} lit={lit} disabled={exp.busy.has(r.id)} onAction={(k) => exp.onLine(r, k)} onSyncNow={() => exp.sync(r.id)} />
       </span>
       {r.actions.filter((b) => b.kind !== "sync").map((b) => (
-        <Button key={b.kind} size="sm" variant={b.kind === "connect" || b.kind === "turn_on" ? "secondary" : "ghost"} className={b.kind === "disconnect" ? "btn-danger" : undefined} disabled={exp.busy.has(r.id)} onClick={() => exp.act(r, b)}>
+        <Button key={b.kind} size="sm" variant={b.kind === "connect" || b.kind === "turn_on" ? "secondary" : "ghost"} className={b.kind === "disconnect" ? "btn-danger" : undefined} disabled={exp.busy.has(r.id)} onClick={() => (b.kind === "disconnect" ? setLeaving(b) : exp.act(r, b))}>
           {b.label}
         </Button>
       ))}
+      {leaving && (
+        <ConfirmDialog title={t("Disconnect {}?", r.name)} confirm={t("Disconnect")} onClose={() => setLeaving(null)} onConfirm={() => exp.act(r, leaving)}>
+          <p>{t("Your library and recorded sessions stay.")}</p>
+        </ConfirmDialog>
+      )}
     </div>
   );
 }

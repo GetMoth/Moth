@@ -3,6 +3,8 @@ import { useApi } from "../api";
 import type { ConnectorLine } from "../bindings/ConnectorLine";
 import { useInboxItems, useShell, type InboxItem } from "./context";
 import { t } from "../i18n/t";
+import { sameJson, sharedSettingsView } from "./sharedSettingsView";
+import type { SettingsView } from "../bindings/SettingsView";
 
 const POLL_MS = 5 * 60_000;
 
@@ -20,13 +22,13 @@ export function useConnectorInbox() {
 
   useEffect(() => {
     let live = true;
-    const load = () =>
-      api.getSettingsView().then(
-        (v) => live && setEntries(v.stores.rows.flatMap((r) => (r.line?.inbox ? [{ id: r.id, line: r.line }] : []))),
+    const load = (settings: Promise<SettingsView>) =>
+      settings.then(
+        (v) => live && setEntries((prev) => sameJson(prev, v.stores.rows.flatMap((r) => (r.line?.inbox ? [{ id: r.id, line: r.line }] : [])))),
         () => undefined,
       );
-    void load();
-    const t = setInterval(() => void (document.hidden ? undefined : load()), POLL_MS);
+    void load(sharedSettingsView(api, revision));
+    const t = setInterval(() => void (document.hidden ? undefined : load(api.getSettingsView())), POLL_MS);
     return () => {
       live = false;
       clearInterval(t);

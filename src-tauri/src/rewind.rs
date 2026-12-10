@@ -55,13 +55,9 @@ fn achievements(world: &World) -> Vec<AchievementIn> {
 
 /// The queue's games with no timing copy: enough for "does chapter 16 play".
 fn queue_stub(world: &World) -> Vec<UpNextIn> {
-    let shown = crate::tonight::shown_queue_ids(&world.cards);
-    world
-        .prefs
-        .selected
+    moth_core::world::queued_games(&world.prefs.selected, &world.groups, &world.cards)
         .iter()
-        .filter(|a| shown.contains(*a))
-        .filter_map(|a| world.card(a))
+        .filter_map(|(_, a)| world.card(a))
         .map(|c| UpNextIn { appid: c.appid.clone(), name: c.name.clone(), when: String::new(), done_label: None, left_hours: None })
         .collect()
 }

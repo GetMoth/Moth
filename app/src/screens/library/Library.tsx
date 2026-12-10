@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useDeferredValue, useEffect, useMemo, useState } from "react";
 import { promptsFor } from "../../pad/prompts";
 import { usePrompts } from "../../pad/usePrompts";
 import { useCommands, useShell } from "../../shell/context";
+import { wantSection } from "../settings/target";
 import { useDisplay } from "../../shell/display";
 import { useLayout } from "../../shell/layoutContext";
 import "../../styles/library.css";
@@ -28,13 +29,19 @@ import { t, tp } from "../../i18n/t";
 function DesktopLibrary() {
   const { view, error, mutate, retry } = useLibraryData();
   const shell = useShell();
+  const connect = () => {
+    wantSection("stores");
+    shell.go("settings");
+  };
   const layout = useLayout();
   const [wanted] = useState(() => shell.requestedTab("library"));
   const { clearTab } = shell;
   useEffect(() => clearTab(), [clearTab]);
   const state = useLibraryState(view, wanted);
   const { filters, prefs } = state;
-  const tiles = useMemo(() => (view ? visibleTiles(view.tiles, filters, state.sort) : []), [view, filters, state.sort]);
+  const deferredQuery = useDeferredValue(filters.query);
+  const shownFilters = useMemo(() => (deferredQuery === filters.query ? filters : { ...filters, query: deferredQuery }), [filters, deferredQuery]);
+  const tiles = useMemo(() => (view ? visibleTiles(view.tiles, shownFilters, state.sort) : []), [view, shownFilters, state.sort]);
   const sel = useSelection(tiles);
   const actions = useLibraryActions(mutate, sel.clear);
   const { clear: clearSelection } = sel;
@@ -110,7 +117,7 @@ function DesktopLibrary() {
             ) : null
           }
         />
-        <LibraryBody view={view} state={state} chips={chips} tiles={tiles} sel={sel} mobile={layout.mobile} filtersOpen={filtersOpen} onFiltersOpen={setFiltersOpen} actions={actions} onOpen={shell.openGame} onAdd={() => shell.openDialog({ kind: "add" })} />
+        <LibraryBody view={view} state={state} chips={chips} tiles={tiles} sel={sel} mobile={layout.mobile} filtersOpen={filtersOpen} onFiltersOpen={setFiltersOpen} actions={actions} onOpen={shell.openGame} onAdd={() => shell.openDialog({ kind: "add" })} onConnect={connect} />
       </section>
       {sel.selected.size > 0 && <LibraryBulkBar count={sel.selected.size} shelves={view.filters.shelves} notGames={onlyStatus(filters) === "notgame"} onClear={sel.clear} onAction={(a) => void actions.bulk([...sel.selected], a)} />}
     </div>

@@ -20,7 +20,7 @@ const KIND_ICON: Record<SessionKind, { name: string; fill?: boolean }> = {
 /** Twelve months, the busiest in lavender (history), quiet ones as a hairline. */
 function Months({ months, busiest }: { months: Sessions["months"]; busiest: number | null }) {
   return (
-    <div className="cd-months" role="img" aria-label={t("Sessions by month")}>
+    <div className="cd-months" role="img" aria-label={[t("Sessions by month"), months.filter((m) => m.height > 0).map((m) => m.tip).join(", ")].filter(Boolean).join(". ")}>
       {months.map((m, i) => (
         <div key={i} className="cd-month" title={m.tip} data-tier={m.tier} data-busiest={i === busiest}>
           <span style={{ height: `${m.height}%` }} />

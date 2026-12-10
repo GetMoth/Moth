@@ -4,19 +4,54 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    groups:
+      actions:
+        update-types: [minor, patch]
+
   - package-ecosystem: cargo
     directory: /src-tauri
     schedule:
       interval: weekly
+    groups:
+      tauri:
+        patterns: ["tauri", "tauri-*"]
+      crates:
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: jni
+        versions: [">=0.22"]
+      - dependency-name: glib
+        versions: [">=0.19"]
+
   - package-ecosystem: cargo
     directory: /moth-core
     schedule:
       interval: weekly
+    groups:
+      crates:
+        update-types: [minor, patch]
+
   - package-ecosystem: npm
     directory: /app
     schedule:
       interval: weekly
+    groups:
+      tauri:
+        patterns: ["@tauri-apps/*"]
+      npm:
+        update-types: [minor, patch]
+
   - package-ecosystem: gradle
     directory: /src-tauri/gen/android
     schedule:
       interval: weekly
+    groups:
+      android:
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: org.jetbrains.kotlin:kotlin-gradle-plugin
+        versions: [">=2"]
+      - dependency-name: gradle-wrapper
+        versions: [">=9"]
+      - dependency-name: com.android.tools.build:gradle
+        versions: [">=9"]

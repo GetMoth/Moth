@@ -689,6 +689,7 @@ fn pc_profile_arrives(conn: &Connection) {
     their_set(conn, "dpc", 2, &hours_key(), serde_json::json!(12.0));
     their_set(conn, "dpc", 3, &week_key(), serde_json::json!("sunday"));
     their_set(conn, "dpc", 4, &moth_core::events::sets::pref_key("profile", &["name".to_string()]), serde_json::json!("Mira"));
+    their_set(conn, "dpc", 5, &moth_core::events::sets::pref_key("prefs_scalar", &["onboarding_done".to_string()]), serde_json::json!(1));
     crate::set_events::apply_remote(conn, &user(conn)).unwrap();
 }
 
@@ -699,14 +700,17 @@ fn a_paired_phone_keeps_the_pc_profile_and_hours_through_finish_and_undo() {
     let (draft, undo) = (FirstRunDraft::default(), UndoStore::default());
     set_step(&mut conn, &draft, &t.data(), Step::Sync.ordinal(), None, None).unwrap();
     pc_profile_arrives(&conn);
+    assert!(prefs(&conn).onboarding_done && due(&conn), "the PC's finished setup does not end this phone's run");
     for step in [Step::PhoneGames, Step::Stores, Step::Profile] {
         set_step(&mut conn, &draft, &t.data(), step.ordinal(), None, None).unwrap();
     }
     for sent in [args(&[], false, 12, "sunday"), phone_finish()] {
         let done = finish(&mut conn, &draft, &undo, &t.data(), &sent).unwrap();
+        assert!(!due(&conn));
         undo_all(&mut conn, &undo, &done.undo);
         let back = prefs(&conn);
-        assert_eq!((back.hours_per_week, back.week_start.as_str(), back.onboarding_done), (12.0, "sunday", false), "Undo puts no pre-pairing default over the PC's choice");
+        assert!(due(&conn), "Undo reopens setup");
+        assert_eq!((back.hours_per_week, back.week_start.as_str()), (12.0, "sunday"), "Undo puts no pre-pairing default over the PC's choice");
         assert!(crate::set_events::prefs_chosen(&conn).unwrap());
         assert_eq!((writer_of(&conn, &hours_key()).as_deref(), writer_of(&conn, &week_key()).as_deref()), (Some("dpc"), Some("dpc")));
         assert_eq!(repo::load_profile(&conn).unwrap().display_name.as_deref(), Some("Mira"));

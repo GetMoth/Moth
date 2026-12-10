@@ -12,27 +12,27 @@
       "counter": "1 из 17",
       "label": "Этот год",
       "kicker": "@mira.plays · твой 2026",
-      "headline": "552",
+      "headline": "559",
       "background": 1,
       "body": {
         "kind": "opening",
-        "hours": 552.0,
-        "hours_label": "552 ч",
+        "hours": 559.0,
+        "hours_label": "559 ч",
         "unit": "ч игры, Mira.",
         "stats": [
           {
             "key": "games",
-            "value": 17,
+            "value": 18,
             "label": "игр сыграно"
           },
           {
             "key": "days",
-            "value": 203,
+            "value": 205,
             "label": "дней"
           },
           {
             "key": "finished",
-            "value": 6,
+            "value": 7,
             "label": "пройдено"
           },
           {
@@ -91,6 +91,10 @@
             "name": "Hollow Knight"
           },
           {
+            "appid": "553420",
+            "name": "Tunic"
+          },
+          {
             "appid": "504230",
             "name": "Celeste"
           },
@@ -99,16 +103,16 @@
             "name": "Balatro"
           },
           {
-            "appid": "553420",
-            "name": "Tunic"
-          },
-          {
             "appid": "653530",
             "name": "Return of the Obra Dinn"
           },
           {
             "appid": "1497440",
             "name": "Cocoon"
+          },
+          {
+            "appid": "1205520",
+            "name": "Pentiment"
           }
         ]
       }
@@ -283,13 +287,13 @@
           {
             "month": 9,
             "label": "сен",
-            "hours_label": "56.8h",
+            "hours_label": "64.1h",
             "title": "Главная игра: Hollow Knight: Silksong",
             "cover": {
               "appid": "1030300",
               "name": "Hollow Knight: Silksong"
             },
-            "fraction": 0.7629647858964607,
+            "fraction": 0.8607320238041971,
             "best": false
           }
         ],
@@ -489,21 +493,21 @@
           },
           {
             "hour": 10,
-            "fraction": 0.0,
+            "fraction": 0.013613880107095864,
             "peak": false,
-            "tip": "10:00 · 0h"
+            "tip": "10:00 · 1.5h"
           },
           {
             "hour": 11,
-            "fraction": 0.0,
+            "fraction": 0.04084164032128759,
             "peak": false,
-            "tip": "11:00 · 0h"
+            "tip": "11:00 · 4.5h"
           },
           {
             "hour": 12,
-            "fraction": 0.0,
+            "fraction": 0.011647430758293126,
             "peak": false,
-            "tip": "12:00 · 0h"
+            "tip": "12:00 · 1.3h"
           },
           {
             "hour": 13,
@@ -576,9 +580,9 @@
           {
             "label": "пн",
             "hours_label": "1.6h",
-            "size_px": 106,
-            "scale": 0.9325387320491006,
-            "fraction": 0.8696,
+            "size_px": 107,
+            "scale": 0.9414267585654653,
+            "fraction": 0.8863,
             "weekend": false,
             "best": false,
             "tip": "Понедельник · 1.6h в среднем"
@@ -605,13 +609,13 @@
           },
           {
             "label": "чт",
-            "hours_label": "1.3h",
-            "size_px": 100,
-            "scale": 0.859271552101091,
-            "fraction": 0.7383,
+            "hours_label": "1.4h",
+            "size_px": 102,
+            "scale": 0.8767112138691014,
+            "fraction": 0.7686,
             "weekend": false,
             "best": false,
-            "tip": "Четверг · 1.3h в среднем"
+            "tip": "Четверг · 1.4h в среднем"
           },
           {
             "label": "пт",
@@ -626,9 +630,9 @@
           {
             "label": "сб",
             "hours_label": "1.3h",
-            "size_px": 98,
-            "scale": 0.8338483368683322,
-            "fraction": 0.6953,
+            "size_px": 99,
+            "scale": 0.8511210042647438,
+            "fraction": 0.7244,
             "weekend": true,
             "best": false,
             "tip": "Суббота · 1.3h в среднем"
@@ -647,7 +651,7 @@
         "top_night": "вс",
         "line": [
           {
-            "text": "62%",
+            "text": "61%",
             "mono": true
           },
           {
@@ -701,7 +705,7 @@
       "counter": "8 из 17",
       "label": "Устройства",
       "kicker": "Устройства",
-      "headline": "534.6h на PC",
+      "headline": "541.8h на PC",
       "background": 8,
       "body": {
         "kind": "devices",
@@ -711,8 +715,8 @@
             "icon": "desktop",
             "logo": "pc",
             "color": "#c3aeff",
-            "hours": 534.5516666666666,
-            "hours_label": "534.6h",
+            "hours": 541.835,
+            "hours_label": "541.8h",
             "top_game": {
               "appid": "1145360",
               "name": "Hades"
@@ -721,7 +725,7 @@
             "source_label": "Записано",
             "share_label": "97%",
             "fraction": 1.0,
-            "detail": "534.6h · 2h за сессию",
+            "detail": "541.8h · 2h за сессию",
             "top": true
           },
           {
@@ -738,7 +742,7 @@
             "top_game_hours_label": "17.5h",
             "source_label": "Записано",
             "share_label": "3%",
-            "fraction": 0.032672239353227474,
+            "fraction": 0.03223305987985272,
             "detail": "17.5h · 20m за сессию",
             "top": false
           }
@@ -750,9 +754,9 @@
             "name": "Steam",
             "logo": "steam",
             "color": "#c3aeff",
-            "hours": 408.31500000000017,
-            "hours_label": "408.3h",
-            "owned_games": 16
+            "hours": 415.5983333333335,
+            "hours_label": "415.6h",
+            "owned_games": 18
           },
           {
             "key": "local",
@@ -821,8 +825,8 @@
                 },
                 {
                   "cover": {
-                    "appid": "553420",
-                    "name": "Tunic"
+                    "appid": "1205520",
+                    "name": "Pentiment"
                   },
                   "note": null
                 }
@@ -861,7 +865,7 @@
             "key": "finished",
             "label": "Пройдено",
             "added": {
-              "count": 4,
+              "count": 5,
               "covers": [
                 {
                   "cover": {
@@ -879,8 +883,8 @@
                 },
                 {
                   "cover": {
-                    "appid": "653530",
-                    "name": "Return of the Obra Dinn"
+                    "appid": "553420",
+                    "name": "Tunic"
                   },
                   "note": null
                 }
@@ -912,7 +916,7 @@
             "key": "not_started",
             "label": "Не начато",
             "added": {
-              "count": 4,
+              "count": 5,
               "covers": [
                 {
                   "cover": {
@@ -945,7 +949,7 @@
             }
           }
         ],
-        "line": "В этом году добавлено 10 игр. 2 пройденные игры уже были у тебя.",
+        "line": "В этом году добавлено 12 игр. 2 пройденные игры уже были у тебя.",
         "note": "«Добавлено» значит, что Moth впервые нашёл игру при повторной загрузке магазина. Годы выхода берутся из магазина."
       }
     },
@@ -955,7 +959,7 @@
       "counter": "10 из 17",
       "label": "Пройдено",
       "kicker": "Пройдено",
-      "headline": "6 игр пройдено",
+      "headline": "7 игр пройдено",
       "background": 10,
       "body": {
         "kind": "finished",
@@ -1007,6 +1011,14 @@
             },
             "date_label": "21 июн",
             "hours_label": "7.1h"
+          },
+          {
+            "cover": {
+              "appid": "553420",
+              "name": "Tunic"
+            },
+            "date_label": "19 сен",
+            "hours_label": "12.9h"
           }
         ],
         "note": "2 игры отложены. Они остаются в библиотеке."
@@ -1062,53 +1074,53 @@
       "counter": "12 из 17",
       "label": "Год за годом",
       "kicker": "Год за годом",
-      "headline": "+6 пройдено больше, чем в 2025 году",
+      "headline": "+7 пройдено больше, чем в 2025 году",
       "background": 12,
       "body": {
         "kind": "year_on_year",
-        "big": "+6",
+        "big": "+7",
         "line": "пройдено больше, чем в 2025 году",
         "negative": false,
         "this_label": "2026",
         "last_label": "2025",
-        "sub_line": "6 игр пройдено в этом году, 0 — в прошлом",
+        "sub_line": "7 игр пройдено в этом году, 0 — в прошлом",
         "rows": [
           {
             "key": "hours",
             "label": "Часы",
-            "this_label": "552h",
+            "this_label": "559.3h",
             "last_label": "483.3h",
-            "delta_label": "+68.7h",
+            "delta_label": "+76h",
             "this_fraction": 1.0,
-            "last_fraction": 0.875523082032548,
+            "last_fraction": 0.8641218189403427,
             "down": false
           },
           {
             "key": "games",
             "label": "Игры",
-            "this_label": "17 игр",
+            "this_label": "18 игр",
             "last_label": "5 игр",
-            "delta_label": "+12",
+            "delta_label": "+13",
             "this_fraction": 1.0,
-            "last_fraction": 0.29411764705882354,
+            "last_fraction": 0.2777777777777778,
             "down": false
           },
           {
             "key": "days",
             "label": "Дни",
-            "this_label": "203 дня",
+            "this_label": "205 дней",
             "last_label": "241 день",
-            "delta_label": "−38",
-            "this_fraction": 0.8423236514522822,
+            "delta_label": "−36",
+            "this_fraction": 0.8506224066390041,
             "last_fraction": 1.0,
             "down": true
           },
           {
             "key": "finished",
             "label": "Пройдено",
-            "this_label": "6",
+            "this_label": "7",
             "last_label": "0",
-            "delta_label": "+6",
+            "delta_label": "+7",
             "this_fraction": 1.0,
             "last_fraction": 0.0,
             "down": false
@@ -1132,18 +1144,18 @@
       "counter": "13 из 17",
       "label": "За всё время",
       "kicker": "За всё время",
-      "headline": "1 305 ч",
+      "headline": "1 313 ч",
       "background": 13,
       "body": {
         "kind": "all_time",
-        "total_hours": 1305.3200000000002,
-        "total_label": "1 305 ч",
+        "total_hours": 1312.6033333333335,
+        "total_label": "1 313 ч",
         "line": "Каждый сыгранный тобой час, Mira.",
         "before_hours": 270.0,
         "before_label": "270 ч",
-        "before_fraction": 0.2068458309073637,
-        "with_moth_hours": 1035.3200000000002,
-        "with_moth_label": "1 035 ч",
+        "before_fraction": 0.20569809107092518,
+        "with_moth_hours": 1042.6033333333335,
+        "with_moth_label": "1 043 ч",
         "joined_label": "с тех пор, как ты начал пользоваться Moth 1 янв 2025",
         "provenance_note": "Из Steam и GOG, учтено до Moth",
         "years": [
@@ -1151,25 +1163,25 @@
             "label": "2025",
             "hours": 483.3033333333336,
             "hours_label": "483 ч",
-            "fraction": 0.37025659097641467,
+            "fraction": 0.36820212249956213,
             "current": false
           },
           {
             "label": "2026",
-            "hours": 552.0166666666665,
-            "hours_label": "552 ч",
-            "fraction": 0.4228975781162217,
+            "hours": 559.3,
+            "hours_label": "559 ч",
+            "fraction": 0.4260997864295128,
             "current": true
           }
         ],
-        "library": 21,
+        "library": 23,
         "library_at_join": 8,
-        "added_since": 12,
-        "finished_total": 6,
+        "added_since": 14,
+        "finished_total": 7,
         "finished_by_year": [
           {
             "label": "2026",
-            "count": 6
+            "count": 7
           }
         ],
         "most_played": {
@@ -1195,7 +1207,7 @@
         "lead": {
           "key": "finisher",
           "name": "Завершитель",
-          "why": "6 игр пройдено",
+          "why": "7 игр пройдено",
           "category": "Завершение",
           "icon": "flag-checkered",
           "color": "#7fd4c4",
@@ -1203,7 +1215,7 @@
             "appid": "1145360",
             "name": "Hades"
           },
-          "figure": "6 игр"
+          "figure": "7 игр"
         },
         "list": [
           {
@@ -1219,7 +1231,7 @@
           {
             "key": "night_owl",
             "name": "Сова",
-            "why": "62% твоих часов — после 21:00",
+            "why": "61% твоих часов — после 21:00",
             "category": "Ритуал",
             "icon": "moon-stars",
             "color": "#c3aeff",
@@ -1227,7 +1239,7 @@
               "appid": "1092790",
               "name": "Inscryption"
             },
-            "figure": "62%"
+            "figure": "61%"
           },
           {
             "key": "comeback",
@@ -1335,23 +1347,23 @@
             "key": "hours",
             "label": "Часы",
             "kicker": "часов сыграно",
-            "big": "552",
-            "sub": "в 17 играх",
+            "big": "559",
+            "sub": "в 18 играх",
             "stats": [
               {
-                "value": "17",
+                "value": "18",
                 "label": "игр"
               },
               {
-                "value": "6",
+                "value": "7",
                 "label": "пройдено"
               },
               {
-                "value": "203",
+                "value": "205",
                 "label": "дней"
               },
               {
-                "value": "10",
+                "value": "12",
                 "label": "добавлено"
               },
               {
@@ -1373,23 +1385,23 @@
             "sub": "85.3h вместе",
             "stats": [
               {
-                "value": "552h",
+                "value": "559.3h",
                 "label": "сыграно"
               },
               {
-                "value": "17",
+                "value": "18",
                 "label": "игр"
               },
               {
-                "value": "6",
+                "value": "7",
                 "label": "пройдено"
               },
               {
-                "value": "203",
+                "value": "205",
                 "label": "дней"
               },
               {
-                "value": "10",
+                "value": "12",
                 "label": "добавлено"
               },
               {
@@ -1404,26 +1416,26 @@
             "label": "Титул",
             "kicker": "мой титул года",
             "big": "Завершитель",
-            "sub": "6 игр пройдено",
+            "sub": "7 игр пройдено",
             "stats": [
               {
-                "value": "552h",
+                "value": "559.3h",
                 "label": "сыграно"
               },
               {
-                "value": "17",
+                "value": "18",
                 "label": "игр"
               },
               {
-                "value": "6",
+                "value": "7",
                 "label": "пройдено"
               },
               {
-                "value": "203",
+                "value": "205",
                 "label": "дней"
               },
               {
-                "value": "10",
+                "value": "12",
                 "label": "добавлено"
               },
               {
@@ -1437,23 +1449,23 @@
             "key": "finished",
             "label": "Пройдено",
             "kicker": "игр пройдено",
-            "big": "6",
+            "big": "7",
             "sub": "Hades, Hollow Knight и другие",
             "stats": [
               {
-                "value": "552h",
+                "value": "559.3h",
                 "label": "сыграно"
               },
               {
-                "value": "17",
+                "value": "18",
                 "label": "игр"
               },
               {
-                "value": "203",
+                "value": "205",
                 "label": "дней"
               },
               {
-                "value": "10",
+                "value": "12",
                 "label": "добавлено"
               },
               {
@@ -1472,26 +1484,26 @@
             "label": "Тип игры",
             "kicker": "в этом году я был",
             "big": "Марафонец",
-            "sub": "552h сыграно",
+            "sub": "559.3h сыграно",
             "stats": [
               {
-                "value": "552h",
+                "value": "559.3h",
                 "label": "сыграно"
               },
               {
-                "value": "17",
+                "value": "18",
                 "label": "игр"
               },
               {
-                "value": "6",
+                "value": "7",
                 "label": "пройдено"
               },
               {
-                "value": "203",
+                "value": "205",
                 "label": "дней"
               },
               {
-                "value": "10",
+                "value": "12",
                 "label": "добавлено"
               },
               {
@@ -1548,7 +1560,7 @@
             "mono": false
           },
           {
-            "text": "552 ч",
+            "text": "559 ч",
             "mono": true
           },
           {
@@ -1619,6 +1631,10 @@
             "name": "Hollow Knight"
           },
           {
+            "appid": "553420",
+            "name": "Tunic"
+          },
+          {
             "appid": "504230",
             "name": "Celeste"
           },
@@ -1627,16 +1643,16 @@
             "name": "Balatro"
           },
           {
-            "appid": "553420",
-            "name": "Tunic"
-          },
-          {
             "appid": "653530",
             "name": "Return of the Obra Dinn"
           },
           {
             "appid": "1497440",
             "name": "Cocoon"
+          },
+          {
+            "appid": "1205520",
+            "name": "Pentiment"
           }
         ],
         "tagline": "Конец итогов.",

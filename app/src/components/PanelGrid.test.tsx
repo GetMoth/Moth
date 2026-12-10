@@ -110,6 +110,17 @@ describe("PanelGrid", () => {
     expect((document.querySelector("[data-panel=a]") as HTMLElement).style.order).toBe("200");
   });
 
+  it("says where a keyboard move put the panel", () => {
+    render(
+      <PanelGrid tab="said">
+        <Box id="a" />
+        <Box id="b" />
+      </PanelGrid>,
+    );
+    fireEvent.keyDown(screen.getByLabelText("move a"), { key: "ArrowDown" });
+    expect(screen.getByText("Moved a to position 2")).toHaveAttribute("aria-live", "polite");
+  });
+
   it("in a right-to-left layout plain Left moves a panel later and Right earlier, as they look", () => {
     render(
       <div dir="rtl">

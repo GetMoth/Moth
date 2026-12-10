@@ -415,6 +415,20 @@ export function PanelGrid({
     [shown, commit],
   );
 
+  const [said, setSaid] = useState("");
+  const moveAloud = useCallback(
+    (id: string, to: number, persist?: boolean) => {
+      const count = shown().length;
+      const from = shown().indexOf(id);
+      const at = Math.max(0, Math.min(count - 1, to));
+      move(id, to, persist);
+      if (from < 0 || from === at) return;
+      const name = panels().find((p) => idOf(p) === id)?.querySelector(".pn-title")?.textContent?.trim();
+      setSaid(t("Moved {} to position {}", name || id, at + 1));
+    },
+    [shown, move, panels],
+  );
+
   const asked = useRef<string[]>([]);
   const order = useCallback(
     (id: string): number => {
@@ -891,14 +905,14 @@ export function PanelGrid({
       const handle = e.currentTarget;
       const across = e.key === "ArrowLeft" || e.key === "ArrowRight";
       const mirrored = across && getComputedStyle(handle).direction === "rtl";
-      move(id, shown().indexOf(id) + (mirrored ? -step : step));
+      moveAloud(id, shown().indexOf(id) + (mirrored ? -step : step));
       requestAnimationFrame(() => handle.focus());
       window.setTimeout(
         () => handle.scrollIntoView?.({ block: "nearest" }),
         FLIP_MS + 20,
       );
     },
-    [shown, move, pin, pinHeight, panels],
+    [shown, moveAloud, pin, pinHeight, panels],
   );
 
   const snapshot = useCallback(() => {
@@ -920,7 +934,7 @@ export function PanelGrid({
     root,
     enabled: padArrange,
     shown,
-    move,
+    move: moveAloud,
     snapshot,
     reset,
   });
@@ -965,6 +979,7 @@ export function PanelGrid({
       >
         {arranging && <ArrangePrompts />}
         {children}
+        <div className="m-sr-only" aria-live="polite">{said}</div>
         {customised && (
           <div className="pg-reset">
             <button type="button" onClick={reset}>

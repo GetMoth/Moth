@@ -51,7 +51,7 @@ export function PriceChart({ item, today }: { item: PriceItem; today: string }) 
   }
   return (
     <div ref={box} className="tn-wish-chartbox" style={strengthStyle(item.strength)}>
-      <svg className="tn-wish-chart" width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t("Price over the last year")}>
+      <svg className="tn-wish-chart" width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={[t("Price over the last year"), t("Lowest {}", money(min)), t("Now {}", money(now)), item.regular_text].join(". ")}>
         <defs>
           <linearGradient id={`deal${gid}`} gradientUnits="userSpaceOnUse" x1="0" x2="0" y1={y(min)} y2={y(Math.max(regular, max))}>
             <stop offset="0" style={{ stopColor: "var(--c-highlight)" }} />

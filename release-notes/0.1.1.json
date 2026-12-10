@@ -1,6 +1,6 @@
 {
   "version": "0.1.1",
-  "date": "2026-12-08",
+  "date": "2026-12-09",
   "summary": "A new setup on computer and phone, prices without a key, and more of Moth in your language.",
   "changes": [
     "Setup has a new step for your name, picture and language.",
@@ -9,12 +9,12 @@
     "GOG and Epic games found by GOG Galaxy or Heroic on this computer show up before you sign in.",
     "Deals and wishlist prices work without a key, from CheapShark. Converted prices say \"about\".",
     "A game without a length says why, with two ways to fix it. HowLongToBeat and IGDB are explained in one place.",
+    "Game lengths now come over to your phone when it syncs with your computer.",
     "More of Moth speaks your language, including errors and notifications, with proper dates and plurals.",
     "Plainer wording: Test this device in Settings › Help & about, and errors that say what to do.",
-    "Desktop panels can be resized again. Phone, TV and Steam Deck stay fixed.",
-    "Fixed overlapping rows in Settings, and the theme list no longer shows a scroll bar.",
+    "Desktop panels can be resized again, and rows in Settings no longer overlap.",
     "A synced profile picture now arrives sharp, and undoing setup keeps choices made on your other devices.",
-    "Pages load with the Moth mark, and What's new groups the changes under headings."
+    "Failed syncs and price loads now say so, and disconnecting a store or removing a key asks first."
   ],
   "sections": [
     {
@@ -30,7 +30,8 @@
       "title": "Prices and game lengths",
       "changes": [
         "Deals and wishlist prices work without a key, from CheapShark. Converted prices say \"about\".",
-        "A game without a length says why, with two ways to fix it. HowLongToBeat and IGDB are explained in one place."
+        "A game without a length says why, with two ways to fix it. HowLongToBeat and IGDB are explained in one place.",
+        "Game lengths now come over to your phone when it syncs with your computer."
       ]
     },
     {
@@ -43,10 +44,9 @@
     {
       "title": "Layout and fixes",
       "changes": [
-        "Desktop panels can be resized again. Phone, TV and Steam Deck stay fixed.",
-        "Fixed overlapping rows in Settings, and the theme list no longer shows a scroll bar.",
+        "Desktop panels can be resized again, and rows in Settings no longer overlap.",
         "A synced profile picture now arrives sharp, and undoing setup keeps choices made on your other devices.",
-        "Pages load with the Moth mark, and What's new groups the changes under headings."
+        "Failed syncs and price loads now say so, and disconnecting a store or removing a key asks first."
       ]
     }
   ]

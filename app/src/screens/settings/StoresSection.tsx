@@ -2,6 +2,7 @@ import { useCallback, useState, type CSSProperties } from "react";
 import { useApi } from "../../api";
 import type { ConnectorLine } from "../../bindings/ConnectorLine";
 import type { ConnectorRow } from "../../bindings/ConnectorRow";
+import type { DisconnectStore } from "../../bindings/DisconnectStore";
 import type { LineActionKind } from "../../bindings/LineActionKind";
 import type { StoreAction } from "../../bindings/StoreAction";
 import type { StoreRow } from "../../bindings/StoreRow";
@@ -23,6 +24,7 @@ import { messageOf } from "../../shell/useUndoable";
 import { StoreSignInDialog } from "../../tv/StoreSignInDialog";
 import { ApiKeyDialog } from "./ApiKeyDialog";
 import { CodeDialog } from "./CodeDialog";
+import { ConfirmDialog } from "./ConfirmDialog";
 import { ConnectorLineView } from "./ConnectorLine";
 import { SteamKeyField } from "./SteamKeyField";
 import { ExperimentalConnectDialog, ExperimentalRow, ExperimentalSwitch } from "./ExperimentalRows";
@@ -104,10 +106,23 @@ function Row({ row, busy, lit, sync: live, onAct, onLine, onCancel, onCheck }: {
 
 type StatusProps = { status: StoresSection["status"]; onSyncAll: () => void; onCancel: () => void; running: string | null; progress: SyncProgress | null };
 
+function Announce({ running, progress }: Pick<StatusProps, "running" | "progress">) {
+  const key = running && progress ? `${progress.store}:${progress.phase}` : "";
+  const [said, setSaid] = useState({ key: "", text: "" });
+  if (key && said.key !== key) setSaid({ key, text: progress?.text ?? "" });
+  if (!key && said.key) setSaid({ key: "", text: "" });
+  return (
+    <span className="m-sr-only" role="status" data-testid="sync-announce">
+      {said.text}
+    </span>
+  );
+}
+
 function Status({ status, onSyncAll, onCancel, running, progress }: StatusProps) {
   return (
     <div className="st-sync" data-ok={status.ok}>
       <Icon name={status.ok ? "check-circle" : "warning-circle"} size={22} />
+      <Announce running={running} progress={progress} />
       <span className="st-row-text">
         <span className="st-row-label">{status.title}</span>
         <span className="st-row-sub">{running === "all" && progress ? progress.text : status.sub}</span>
@@ -170,6 +185,13 @@ export function Stores({ section, onChanged, only }: { section: StoresSection; o
   const fail = (e: unknown) => toast(messageOf(e));
 
   const [microsoft, setMicrosoft] = useState(false);
+  const [leaving, setLeaving] = useState<{ row: StoreRow; store: DisconnectStore } | null>(null);
+  const disconnect = (store: DisconnectStore) =>
+    void api.disconnectStore(store).then((done) => {
+      toast(done.toast);
+      shell.bumpRevision();
+      onChanged();
+    }, fail);
   const act = (row: StoreRow, action: StoreAction) => {
     if (action.kind === "connect" || action.kind === "change_key") return setConnecting({ store: row, keys: action.kind === "change_key" });
     if (action.kind === "microsoft_sign_in") return setMicrosoft(true);
@@ -183,11 +205,7 @@ export function Stores({ section, onChanged, only }: { section: StoresSection; o
     if (action.kind === "disconnect") {
       const store = asDisconnectStore(row.id);
       if (!store) return;
-      return void api.disconnectStore(store).then((done) => {
-        toast(done.toast);
-        shell.bumpRevision();
-        onChanged();
-      }, fail);
+      return setLeaving({ row, store });
     }
     const scope = asSyncScope(row.id);
     if (scope) sync.start(scope);
@@ -258,6 +276,11 @@ export function Stores({ section, onChanged, only }: { section: StoresSection; o
       )}
       {connecting && (flow === "code_paste" || (flow === "login_window" && paste)) && connecting.store.code_dialog && (
         <CodeDialog store={connecting.store.id} copy={connecting.store.code_dialog} onClose={close} onConnected={onChanged} />
+      )}
+      {leaving && (
+        <ConfirmDialog title={t("Disconnect {}?", leaving.row.name)} confirm={t("Disconnect")} onClose={() => setLeaving(null)} onConfirm={() => disconnect(leaving.store)}>
+          <p>{t("Your library and recorded sessions stay.")}</p>
+        </ConfirmDialog>
       )}
       {exp.connecting && <ExperimentalConnectDialog id={exp.connecting} onClose={exp.close} onConnected={exp.done} />}
     </>

@@ -223,18 +223,31 @@ export function Stores({ copy, view, hidden, onHide, onBack, onNext, onConnected
   const [pairing, setPairing] = useState(false);
   const flows = useSourceConnect({ onConnected, onChanged });
   const [localReads, setLocalReads] = useState<Partial<Record<string, StoreLocalRead>>>({});
+  const found = useRef(onConnected);
+  useEffect(() => {
+    found.current = onConnected;
+  }, [onConnected]);
   useEffect(() => {
     let live = true;
-    for (const store of LOCAL_STORES) {
-      api.getStoreLocalRead(store).then(
-        (read) => live && setLocalReads((all) => ({ ...all, [store]: read })),
-        () => undefined,
-      );
-    }
+    const look = () => {
+      for (const store of LOCAL_STORES) {
+        api.getStoreLocalRead(store).then(
+          (read) => {
+            if (!live) return;
+            setLocalReads((all) => ({ ...all, [store]: read }));
+            if (!read.signed_in && (read.source === "galaxy" || read.source === "heroic") && read.games > 0) found.current(`here:${store}`);
+          },
+          () => undefined,
+        );
+      }
+    };
+    look();
+    window.addEventListener("focus", look);
     return () => {
       live = false;
+      window.removeEventListener("focus", look);
     };
-  }, [api, view]);
+  }, [api]);
   const { markBlocked } = flows;
   const steam = s.tiles.find((tile) => tile.id === "steam");
   const continueRef = useRef<HTMLButtonElement | null>(null);

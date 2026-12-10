@@ -257,6 +257,9 @@ pub fn connect(repo_root: &Path, data_dir: &Path, conn: &rusqlite::Connection, w
         let _ = std::fs::remove_file(profile_marker(data_dir));
     }
     move_cloud_games(data_dir, conn, previous.as_deref(), &id);
+    if let Err(e) = crate::sync_state::forget_success(conn, "steam") {
+        log::warn!("could not reset Steam's last read: {e:#}");
+    }
     log::info!("steam connected key_stored=true");
     Ok(read_setup(repo_root, data_dir, conn).map_err(|e| e.to_string())?)
 }

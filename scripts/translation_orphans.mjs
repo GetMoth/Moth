@@ -8,15 +8,11 @@
 // Tests, `#[cfg(test)]` modules, whole-line comments and line-leading block comments are left out, so a text
 // quoted only there counts as dead.
 // A text built from pieces at run time can show up here although it is in use: treat the list as candidates.
-import { readFileSync, readdirSync, statSync } from "node:fs";
-import { join, dirname, extname } from "node:path";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { join, dirname, extname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const i18n = join(root, "moth-core/src/i18n");
 const read = (p) => JSON.parse(readFileSync(p, "utf8"));
-const listed = new Set([...read(join(i18n, "rust_keys.json")).map((k) => k.key), ...read(join(i18n, "ui_keys.json"))]);
-
 const SKIP = new Set(["node_modules", "target", "catalogues", "fixtures", "bindings", "gen", "dist", "build"]);
 const SOURCE = new Set([".rs", ".ts", ".tsx", ".kt"]);
 const TEST_FILE = /(\.test\.tsx?|(^|_)tests?\.rs)$/;
@@ -59,64 +55,79 @@ function withoutTests(src) {
     .replace(/^[ \t]*\{?\/\*[\s\S]*?\*\/\}?/gm, "")
     .replace(/^[ \t]*\/\/.*$/gm, "");
 }
-const parts = [];
-function walk(dir) {
+function walk(dir, parts) {
   for (const name of readdirSync(dir)) {
     if (SKIP.has(name) || TEST_DIR.has(name)) continue;
     const p = join(dir, name);
-    if (statSync(p).isDirectory()) walk(p);
+    if (statSync(p).isDirectory()) walk(p, parts);
     else if (SOURCE.has(extname(name)) && !TEST_FILE.test(name)) parts.push(withoutTests(readFileSync(p, "utf8")));
   }
 }
-for (const d of ["moth-core/src", "src-tauri/src", "app/src", "src-tauri/gen/android/app/src/main"]) walk(join(root, d));
-const corpus = parts
-  .join("\n")
-  .replace(/\\u\{([0-9a-fA-F]{1,6})\}/g, (_, h) => String.fromCodePoint(parseInt(h, 16)))
-  .replace(/\\u([0-9a-fA-F]{4})/g, (_, h) => String.fromCharCode(parseInt(h, 16)))
-  .replace(/\\(["'])/g, "$1")
-  .replace(/\\n/g, "\n")
-  .replace(/\\\n\s*/g, "");
 
 const baseOf = (key) => key.replace(/\|[a-z]+$/, "");
-const cache = new Map();
-function live(key) {
-  const k = baseOf(key);
-  if (!cache.has(k)) cache.set(k, check(k));
-  return cache.get(k);
-}
 const QUOTE = "\"'`";
 const escape = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-// A piece next to a slot must end (or start) where a string or a template slot does; the key's own
-// first and last piece must start (or end) at a quote.
-function pieceIn(piece, first, last) {
-  const before = first ? `[${QUOTE}]` : `[${QUOTE}}]`;
-  const after = last ? `[${QUOTE}]` : `(?:[${QUOTE}{]|\\$\\{)`;
-  return new RegExp(`${before}${escape(piece)}${after}`).test(corpus);
-}
-function check(k) {
-  if (listed.has(k) || corpus.includes(k)) return true;
-  const pieces = k.split(/\{\d*\}/);
-  if (pieces.length < 2) return false;
-  const fixed = pieces.map((p, i) => ({ p, first: i === 0, last: i === pieces.length - 1 })).filter(({ p }) => p.trim().length >= 3);
-  return fixed.length > 0 && fixed.every(({ p, first, last }) => pieceIn(p, first, last));
+
+/** Orphan candidates per catalogue file of `repo`: [{ file, total, orphans }]. */
+export function orphanReport(repo, dirs = ["catalogues", "catalogues/ui"]) {
+  const i18n = join(repo, "moth-core/src/i18n");
+  const listed = new Set([...read(join(i18n, "rust_keys.json")).map((k) => k.key), ...read(join(i18n, "ui_keys.json"))]);
+  const parts = [];
+  for (const d of ["moth-core/src", "src-tauri/src", "app/src", "src-tauri/gen/android/app/src/main"]) {
+    const p = join(repo, d);
+    if (existsSync(p)) walk(p, parts);
+  }
+  const corpus = parts
+    .join("\n")
+    .replace(/\\u\{([0-9a-fA-F]{1,6})\}/g, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+    .replace(/\\u([0-9a-fA-F]{4})/g, (_, h) => String.fromCharCode(parseInt(h, 16)))
+    .replace(/\\(["'])/g, "$1")
+    .replace(/\\n/g, "\n")
+    .replace(/\\\n\s*/g, "");
+  const cache = new Map();
+  function live(key) {
+    const k = baseOf(key);
+    if (!cache.has(k)) cache.set(k, check(k));
+    return cache.get(k);
+  }
+  // A piece next to a slot must end (or start) where a string or a template slot does; the key's own
+  // first and last piece must start (or end) at a quote.
+  function pieceIn(piece, first, last) {
+    const before = first ? `[${QUOTE}]` : `[${QUOTE}}]`;
+    const after = last ? `[${QUOTE}]` : `(?:[${QUOTE}{]|\\$\\{)`;
+    return new RegExp(`${before}${escape(piece)}${after}`).test(corpus);
+  }
+  function check(k) {
+    if (listed.has(k) || corpus.includes(k)) return true;
+    const pieces = k.split(/\{\d*\}/);
+    if (pieces.length < 2) return false;
+    const fixed = pieces.map((p, i) => ({ p, first: i === 0, last: i === pieces.length - 1 })).filter(({ p }) => p.trim().length >= 3);
+    return fixed.length > 0 && fixed.every(({ p, first, last }) => pieceIn(p, first, last));
+  }
+
+  const report = [];
+  for (const dir of dirs) {
+    const folder = join(i18n, dir);
+    for (const file of readdirSync(folder).filter((f) => f.endsWith(".json")).sort()) {
+      const keys = Object.keys(read(join(folder, file)));
+      report.push({ file: `${dir}/${file}`, total: keys.length, orphans: keys.filter((k) => !live(k)) });
+    }
+  }
+  return report;
 }
 
-const report = [];
-for (const dir of ["catalogues", "catalogues/ui"]) {
-  const folder = join(i18n, dir);
-  for (const file of readdirSync(folder).filter((f) => f.endsWith(".json")).sort()) {
-    const keys = Object.keys(read(join(folder, file)));
-    report.push({ file: `${dir}/${file}`, total: keys.length, orphans: keys.filter((k) => !live(k)) });
+function main() {
+  const report = orphanReport(join(dirname(fileURLToPath(import.meta.url)), ".."));
+  const withOrphans = report.filter((r) => r.orphans.length);
+  const distinct = new Set(withOrphans.flatMap((r) => r.orphans));
+  console.log("Translation entries whose English text is not in the source (report only, candidates)");
+  console.log(`${distinct.size} distinct text(s) in ${withOrphans.length} of ${report.length} catalogue file(s).`);
+  const limit = process.argv.includes("--all") ? Infinity : 10;
+  for (const r of withOrphans) {
+    console.log(`\n${r.file}: ${r.orphans.length} of ${r.total}`);
+    for (const k of r.orphans.slice(0, limit)) console.log(`  ${JSON.stringify(k)}`);
+    if (r.orphans.length > limit) console.log(`  ... ${r.orphans.length - limit} more (run with --all)`);
   }
 }
 
-const withOrphans = report.filter((r) => r.orphans.length);
-const distinct = new Set(withOrphans.flatMap((r) => r.orphans));
-console.log("Translation entries whose English text is not in the source (report only, candidates)");
-console.log(`${distinct.size} distinct text(s) in ${withOrphans.length} of ${report.length} catalogue file(s).`);
-const limit = process.argv.includes("--all") ? Infinity : 10;
-for (const r of withOrphans) {
-  console.log(`\n${r.file}: ${r.orphans.length} of ${r.total}`);
-  for (const k of r.orphans.slice(0, limit)) console.log(`  ${JSON.stringify(k)}`);
-  if (r.orphans.length > limit) console.log(`  ... ${r.orphans.length - limit} more (run with --all)`);
-}
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();

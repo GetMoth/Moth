@@ -47,6 +47,16 @@ export function forgetViews(api: object): void {
   forgetScroll();
 }
 
+export function forgetMatching(api: object, matches: (key: string) => boolean): void {
+  const cache = of(api);
+  const marks = stampOf(api);
+  for (const key of [...cache.keys(), ...(inflight.get(api)?.keys() ?? [])]) {
+    if (!matches(key)) continue;
+    cache.delete(key);
+    marks.set(key, ++stamp);
+  }
+}
+
 /** Fetches `key` ahead of a click unless it is cached within `maxAgeMs` or already on its way. */
 export function prefetchView(api: object, key: string, load: () => Promise<unknown>, maxAgeMs = 15_000, now: number = Date.now()): void {
   const hit = of(api).get(key);
@@ -81,5 +91,26 @@ export const VIEW_KEYS = {
 
 /** A refetch that returned the same view changes nothing, so the hooks keep their state and the screen does not re-render. */
 export function sameView(a: unknown, b: unknown): boolean {
-  return a === b || (a != null && b != null && JSON.stringify(a) === JSON.stringify(b));
+  if (a === b) return true;
+  if (a == null || b == null) return false;
+  if (!plainShapesMayMatch(a, b)) return false;
+  return JSON.stringify(a) === JSON.stringify(b);
+}
+
+const isPlain = (v: unknown): v is Record<string, unknown> => {
+  if (typeof v !== "object" || v === null || "toJSON" in v) return false;
+  const proto = Object.getPrototypeOf(v) as unknown;
+  return proto === Object.prototype || proto === Array.prototype;
+};
+
+const written = (v: unknown) => v !== undefined && typeof v !== "function" && typeof v !== "symbol";
+
+function plainShapesMayMatch(a: unknown, b: unknown): boolean {
+  if (!isPlain(a) || !isPlain(b)) return true;
+  const arrays = Array.isArray(a);
+  if (arrays !== Array.isArray(b)) return true;
+  if (arrays) return (a as unknown as unknown[]).length === (b as unknown as unknown[]).length;
+  const ka = Object.keys(a).filter((k) => written(a[k]));
+  const kb = Object.keys(b).filter((k) => written(b[k]));
+  return ka.length === kb.length && ka.every((k) => k in b && written(b[k]));
 }

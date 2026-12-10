@@ -7,7 +7,7 @@ type Rgb = [number, number, number];
 type PackMark = { ramp: Array<[number, Rgb]>; btn: Rgb };
 type PackSpec = Omit<ThemeSpec, "mark"> & { mark: PackMark };
 
-const EFFECTS = ["moths"];
+const EFFECT_NAME = /^[a-z]{1,24}$/;
 const DUSTS = ["drift", "pull", "snow", "none"];
 const isRgb = (v: unknown): v is Rgb => Array.isArray(v) && v.length === 3 && v.every((n) => typeof n === "number" && n >= 0 && n <= 255);
 const isStrings = (v: unknown): v is string[] => Array.isArray(v) && v.length > 0 && v.every((s) => typeof s === "string");
@@ -23,7 +23,7 @@ export function specFromPack(json: string, id: string): ThemeSpec | null {
   const { mark, art, backdrop } = raw;
   const ok =
     raw.id === id &&
-    EFFECTS.includes(raw.effect ?? "") &&
+    EFFECT_NAME.test(raw.effect ?? "") &&
     DUSTS.includes(raw.dust ?? "") &&
     typeof raw.glow === "string" &&
     typeof raw.speck === "string" &&

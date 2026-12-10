@@ -6,6 +6,8 @@ use chrono::{NaiveDate, Timelike};
 use rusqlite::Connection;
 use serde::Serialize;
 
+use moth_core::copies::CopyGroup;
+use moth_core::library_ops;
 use moth_core::glow::PullStatus;
 use moth_core::stores::store_of;
 use moth_core::tonight_view::{self, LiveIn, TonightInput, TonightView, ViewGame};
@@ -25,15 +27,6 @@ pub struct TonightChange {
     pub undo: String,
 }
 
-/// In Up next and worth showing there.
-pub fn queue_shown(g: &GameCard) -> bool {
-    !g.hidden && !g.not_game && g.completed_at.is_none() && !g.dropped && !g.set_aside && g.ownership != "wishlist"
-}
-
-pub fn shown_queue_ids(games: &[GameCard]) -> HashSet<String> {
-    games.iter().filter(|g| queue_shown(g)).map(|g| g.appid.clone()).collect()
-}
-
 struct SessionFacts {
     day_hours: BTreeMap<NaiveDate, f64>,
     day_games: BTreeMap<NaiveDate, Vec<(String, f64)>>,
@@ -43,7 +36,7 @@ struct SessionFacts {
     total_hours: f64,
 }
 
-fn session_facts(sessions: &[SessionRow], today: NaiveDate, tz: impl chrono::TimeZone) -> SessionFacts {
+fn session_facts(sessions: &[SessionRow], row_of: &HashMap<String, String>, today: NaiveDate, tz: impl chrono::TimeZone) -> SessionFacts {
     let mut f = SessionFacts {
         day_hours: BTreeMap::new(),
         day_games: BTreeMap::new(),
@@ -56,17 +49,18 @@ fn session_facts(sessions: &[SessionRow], today: NaiveDate, tz: impl chrono::Tim
     for s in sessions {
         let hours = s.minutes.unwrap_or(0.0) / 60.0;
         let day = crate::dateutil::parse_dt(&s.start).with_timezone(&tz).date_naive();
+        let appid = row_of.get(&s.appid).unwrap_or(&s.appid);
         *f.day_hours.entry(day).or_default() += hours;
-        *by_day_game.entry((day, s.appid.as_str())).or_default() += hours;
-        let e = f.per_game.entry(s.appid.clone()).or_default();
+        *by_day_game.entry((day, appid.as_str())).or_default() += hours;
+        let e = f.per_game.entry(appid.clone()).or_default();
         e.0 += hours;
         e.1 += 1;
         f.total_hours += hours;
         if day == today {
-            f.played_today.insert(s.appid.clone());
+            f.played_today.insert(appid.clone());
         }
         if (today - day).num_days() < 14 {
-            *f.last_14.entry(s.appid.clone()).or_default() += hours;
+            *f.last_14.entry(appid.clone()).or_default() += hours;
         }
     }
     for ((day, appid), h) in by_day_game {
@@ -83,42 +77,71 @@ struct ViewCtx<'a> {
     installs_known: bool,
 }
 
-fn view_game(g: &GameCard, ctx: &ViewCtx, queued: bool) -> ViewGame {
+struct Row<'a> {
+    appid: String,
+    members: Vec<&'a GameCard>,
+}
+
+fn plan_rows<'a>(cards: &'a [GameCard], groups: &[CopyGroup], queued: &[(usize, String)], live: Option<&str>) -> Vec<Row<'a>> {
+    let by_id: HashMap<&str, &GameCard> = cards.iter().map(|c| (c.appid.as_str(), c)).collect();
+    let group_of: HashMap<&str, usize> = groups.iter().enumerate().flat_map(|(i, g)| g.members.iter().map(move |m| (m.as_str(), i))).collect();
+    let mut seen = HashSet::new();
+    cards
+        .iter()
+        .filter_map(|c| group_of.get(c.appid.as_str()).copied())
+        .filter(|g| seen.insert(*g))
+        .map(|g| {
+            let ids = &groups[g].members;
+            let running = live.filter(|l| ids.iter().any(|m| m == l)).map(str::to_string);
+            let appid = running.or_else(|| queued.iter().find(|(q, _)| *q == g).map(|(_, a)| a.clone())).unwrap_or_else(|| ids[0].clone());
+            Row { appid, members: ids.iter().filter_map(|m| by_id.get(m.as_str()).copied()).collect() }
+        })
+        .collect()
+}
+
+fn view_game(row: &Row, ctx: &ViewCtx, queued: bool) -> ViewGame {
     let ViewCtx { prefs, facts, today, installs_known } = *ctx;
-    let wishlist = g.ownership == "wishlist";
-    let status = if g.completed_at.is_some() {
-        PullStatus::Finished
-    } else if g.dropped {
+    let members = &row.members;
+    let primary = members[0];
+    let own = members.iter().copied().find(|c| c.appid == row.appid).unwrap_or(primary);
+    let ids: Vec<String> = members.iter().map(|c| c.appid.clone()).collect();
+    let wishlist = primary.ownership == "wishlist";
+    let status = if members.iter().any(|c| c.dropped) {
         PullStatus::Dropped
-    } else if g.set_aside {
+    } else if members.iter().any(|c| c.completed_at.is_some()) {
+        PullStatus::Finished
+    } else if moth_core::world::group_set_aside(members) {
         PullStatus::SetAside
     } else {
         PullStatus::Other
     };
-    let per = facts.per_game.get(&g.appid).copied();
+    let endless = members.iter().any(|c| c.endless);
+    let playing = status == PullStatus::Other && members.iter().any(|c| c.state == "playing");
+    let (played_hours, estimate) = moth_core::world::merged_progress(members);
+    let per = facts.per_game.get(&row.appid).copied();
     ViewGame {
-        appid: g.appid.clone(),
-        name: g.name.clone(),
-        store: store_of(&g.appid).to_string(),
-        played_hours: g.played_hours,
-        session_count: g.session_count as u32,
-        endless: g.endless,
+        appid: row.appid.clone(),
+        name: primary.name.clone(),
+        store: store_of(&row.appid).to_string(),
+        played_hours,
+        session_count: members.iter().map(|c| c.session_count as u32).sum(),
+        endless,
         wishlist,
-        stores: if wishlist { vec![store_of(&g.appid).to_string()] } else { Vec::new() },
-        wishlist_added: prefs.wishlist_added.get(&g.appid).and_then(|d| NaiveDate::parse_from_str(d, "%Y-%m-%d").ok()),
-        estimate: g.prediction.clone(),
-        days_quiet: g.last_played.as_deref().map(|d| (today - crate::dateutil::parse_date(d)).num_days()),
-        hours_last_14_days: facts.last_14.get(&g.appid).copied().unwrap_or(0.0),
+        stores: if wishlist { vec![store_of(&row.appid).to_string()] } else { Vec::new() },
+        wishlist_added: prefs.wishlist_added.get(&row.appid).and_then(|d| NaiveDate::parse_from_str(d, "%Y-%m-%d").ok()),
+        estimate,
+        days_quiet: moth_core::world::days_quiet(members, today),
+        hours_last_14_days: facts.last_14.get(&row.appid).copied().unwrap_or(0.0),
         status,
         usual_session_hours: per.filter(|(_, n)| *n > 0).map(|(h, n)| h / n as f64),
-        played_today: facts.played_today.contains(&g.appid),
-        release_in_days: g.release_status.days_until,
-        hltb_main: g.hltb_main,
-        has_alert: g.wishlist_alert,
-        pinned_lane: prefs.plan_pins.get(&g.appid).and_then(|l| usize::try_from(*l).ok()),
-        due: prefs.plan_due.get(&g.appid).and_then(|d| NaiveDate::parse_from_str(d, "%Y-%m-%d").ok()),
-        installed: installs_known.then_some(g.installed),
-        pick_candidate: !wishlist && !g.hidden && !g.not_game && (queued || g.state == "playing" || g.endless),
+        played_today: facts.played_today.contains(&row.appid),
+        release_in_days: own.release_status.days_until,
+        hltb_main: moth_core::world::lengths_of(members)[0],
+        has_alert: members.iter().any(|c| c.wishlist_alert),
+        pinned_lane: library_ops::pin_of(prefs, &ids),
+        due: library_ops::due_of(prefs, &ids),
+        installed: installs_known.then(|| members.iter().any(|c| c.installed)),
+        pick_candidate: !wishlist && !members.iter().any(|c| c.hidden) && (queued || playing || endless),
     }
 }
 
@@ -158,19 +181,14 @@ pub(crate) fn tonight_input(conn: &Connection, data_dir: &Path) -> Result<Tonigh
     let prefs = repo::load_prefs(conn, &user)?;
     let cards = views::compute_games(conn, data_dir, steam_id.as_deref(), &sessions, &prefs)?;
     let all_ids: HashSet<String> = cards.iter().map(|c| c.appid.clone()).collect();
-    let (cards, sessions) = games_only(cards, sessions, &repo::load_identities(conn)?);
+    let identities = repo::load_identities(conn)?;
+    let (cards, sessions) = games_only(cards, sessions, &identities);
     let shown_ids: HashSet<&str> = cards.iter().map(|c| c.appid.as_str()).collect();
     let goals_on = repo::load_settings_toggles(conn, &user)?.get("goals_and_streaks").copied().unwrap_or(false);
     let live_state = crate::live::read_state(conn)?;
 
     let now = chrono::Local::now();
     let (today, tz) = (now.date_naive(), chrono::Local);
-    let facts = session_facts(&sessions, today, tz);
-
-    let shown = shown_queue_ids(&cards);
-    let queue: Vec<String> = prefs.selected.iter().filter(|a| shown.contains(*a)).cloned().collect();
-    let queued: HashSet<&str> = queue.iter().map(String::as_str).collect();
-
     let live = live_state.live.as_ref().filter(|l| shown_ids.contains(l.appid.as_str()) || !all_ids.contains(&l.appid)).map(|l| LiveIn {
         appid: l.appid.clone(),
         paused: l.paused_at.is_some(),
@@ -182,20 +200,30 @@ pub(crate) fn tonight_input(conn: &Connection, data_dir: &Path) -> Result<Tonigh
         played_secs: l.played_secs(chrono::Utc::now()),
     });
 
-    let last_played_appid = cards
+    let groups = crate::library::build_groups(&cards, &identities);
+    let queued_games = moth_core::world::queued_games(&prefs.selected, &groups, &cards);
+    let rows = plan_rows(&cards, &groups, &queued_games, live.as_ref().map(|l| l.appid.as_str()));
+    let row_of: HashMap<String, String> = rows.iter().flat_map(|r| r.members.iter().map(|c| (c.appid.clone(), r.appid.clone()))).collect();
+    let as_row = |appid: &str| row_of.get(appid).cloned().unwrap_or_else(|| appid.to_string());
+    let queue: Vec<String> = queued_games.iter().map(|(_, a)| as_row(a)).collect();
+    let queued: HashSet<&str> = queue.iter().map(String::as_str).collect();
+    let facts = session_facts(&sessions, &row_of, today, tz);
+
+    let last_played_appid = rows
         .iter()
-        .filter(|g| g.ownership != "wishlist" && !g.hidden)
-        .filter_map(|g| g.last_played.as_ref().map(|d| (d, &g.appid)))
+        .filter(|r| r.members[0].ownership != "wishlist" && !r.members.iter().any(|c| c.hidden))
+        .filter_map(|r| r.members.iter().filter_map(|c| c.last_played.as_ref()).max().map(|d| (d, &r.appid)))
         .max()
         .map(|(_, a)| a.clone());
 
     let ctx = ViewCtx { prefs: &prefs, facts: &facts, today, installs_known: cards.iter().any(|c| c.installed) };
-    let games = cards.iter().map(|g| view_game(g, &ctx, queued.contains(g.appid.as_str()))).collect();
+    let games: Vec<ViewGame> = rows.iter().map(|r| view_game(r, &ctx, queued.contains(r.appid.as_str()))).collect();
 
-    let elsewhere_appid = crate::peer_live::elsewhere(live.as_ref().map(|l| l.appid.as_str())).map(|e| e.live.appid);
+    let elsewhere_raw_appid = crate::peer_live::elsewhere(live.as_ref().map(|l| l.appid.as_str())).map(|e| e.live.appid);
+    let elsewhere_appid = elsewhere_raw_appid.as_deref().map(&as_row);
     let name_of = |appid: &str| cards.iter().find(|c| c.appid == appid && c.ownership != "wishlist").map(|c| c.name.clone());
     let dlc = crate::dlc_releases::upcoming(data_dir, &name_of, &|id| all_ids.contains(id), today)?;
-    let goals = goal_inputs(conn, data_dir, &cards, &sessions, &prefs, &queue, live.as_ref(), chrono::Local)?;
+    let goals = goal_inputs(data_dir, &cards, &rows, &sessions, &prefs, &queue, live.as_ref(), chrono::Local);
     let recent_hours_per_week = recent_hours_per_week(&facts.day_hours, today);
     Ok(TonightInput {
         lang: repo::language(conn),
@@ -211,16 +239,26 @@ pub(crate) fn tonight_input(conn: &Connection, data_dir: &Path) -> Result<Tonigh
         queue,
         live,
         elsewhere_appid,
+        elsewhere_raw_appid,
         day_hours: facts.day_hours,
         day_games: facts.day_games,
         total_session_hours: facts.total_hours,
         session_count: sessions.len(),
         last_played_appid,
-        reminders: prefs.plan_reminders.clone(),
+        reminders: prefs.plan_reminders.iter().map(|(day, a)| (day.clone(), as_row(a))).collect(),
         chosen_label: crate::times_up::chosen_label(data_dir, chrono::Local::now().naive_local()),
         goals,
         recent_hours_per_week,
     })
+}
+
+pub fn copy_groups(conn: &Connection, data_dir: &Path, prefs: &Prefs) -> Result<Vec<CopyGroup>> {
+    let cards = views::compute_games(conn, data_dir, repo::linked_steam_id(conn)?.as_deref(), &repo::load_sessions(conn)?, prefs)?;
+    Ok(crate::library::build_groups(&cards, &repo::load_identities(conn)?))
+}
+
+pub fn members_of(groups: &[CopyGroup], appid: &str) -> Vec<String> {
+    groups.iter().find(|g| g.members.iter().any(|m| m == appid)).map_or_else(|| vec![appid.to_string()], |g| g.members.clone())
 }
 
 /// Hours a week over the four weeks before today, all games.
@@ -233,52 +271,53 @@ fn recent_hours_per_week(day_hours: &BTreeMap<NaiveDate, f64>, today: NaiveDate)
 /// own sessions across every store copy of the game.
 #[allow(clippy::too_many_arguments)]
 fn goal_inputs(
-    conn: &Connection,
     data_dir: &Path,
     cards: &[GameCard],
+    rows: &[Row],
     sessions: &[SessionRow],
     prefs: &Prefs,
     queue: &[String],
     live: Option<&LiveIn>,
     tz: impl chrono::TimeZone,
-) -> Result<Vec<moth_core::tonight_view::GoalIn>> {
-    use moth_core::goal::{GameGoal, Length, Play};
+) -> Vec<moth_core::tonight_view::GoalIn> {
+    use moth_core::goal::{GameGoal, Play};
     if prefs.game_goals.is_empty() {
-        return Ok(Vec::new());
+        return Vec::new();
     }
-    let hltb = repo::load_hltb_times(conn)?;
     let dlc = crate::finish_release::dlc_releases(data_dir);
-    let groups = crate::library::build_groups(cards, &repo::load_identities(conn)?);
     let mut out = Vec::new();
-    for (appid, body) in &prefs.game_goals {
-        let Some(goal) = GameGoal::from_body(body) else { continue };
-        let Some(card) = cards.iter().find(|c| c.appid == *appid && c.ownership != "wishlist") else { continue };
-        let members: Vec<&str> = groups.iter().find(|g| g.members.contains(appid)).map_or(vec![appid.as_str()], |g| g.members.iter().map(String::as_str).collect());
-        let est = hltb.get(appid);
-        let length_hours = est.and_then(|e| match goal.length {
-            Length::Main => e.main,
-            Length::Extras => e.extra,
-            Length::Complete => e.full,
-        });
+    let mut holders: Vec<&String> = prefs.game_goals.keys().collect();
+    holders.sort();
+    let mut seen = HashSet::new();
+    for holder in holders {
+        let Some(row) = rows.iter().find(|r| r.members.iter().any(|c| c.appid == *holder)) else { continue };
+        if row.members[0].ownership == "wishlist" || !seen.insert(row.appid.as_str()) {
+            continue;
+        }
+        let members: Vec<String> = row.members.iter().map(|c| c.appid.clone()).collect();
+        let Some(goal) = library_ops::held(&prefs.game_goals, &members).and_then(|b| GameGoal::from_body(b)) else { continue };
+        let lengths = moth_core::world::goal_lengths(&row.members);
+        let length_hours = moth_core::goal::saved_length_hours(lengths, goal.length);
+        let goal = GameGoal { length: moth_core::goal::effective_length(lengths, goal.length), ..goal };
         let plays = sessions
             .iter()
-            .filter(|s| members.contains(&s.appid.as_str()))
+            .filter(|s| members.contains(&s.appid))
             .map(|s| Play { day: crate::dateutil::parse_dt(&s.start).with_timezone(&tz).date_naive(), hours: s.minutes.unwrap_or(0.0) / 60.0 })
             .collect();
-        let release_name = prefs.plan_due_release.get(appid).and_then(|r| cards.iter().find(|c| c.appid == *r).map(|c| c.name.clone()).or_else(|| dlc.iter().find(|d| d.appid == *r).map(|d| d.name.clone())));
+        let release_name = library_ops::held(&prefs.plan_due_release, &members).and_then(|r| cards.iter().find(|c| c.appid == *r).map(|c| c.name.clone()).or_else(|| dlc.iter().find(|d| d.appid == *r).map(|d| d.name.clone())));
         out.push(moth_core::tonight_view::GoalIn {
-            appid: appid.clone(),
-            name: card.name.clone(),
+            appid: row.appid.clone(),
+            name: row.members[0].name.clone(),
             goal,
-            target: prefs.plan_due.get(appid).and_then(|d| NaiveDate::parse_from_str(d, "%Y-%m-%d").ok()),
+            target: library_ops::due_of(prefs, &members),
             release_name,
             length_hours,
             plays,
-            live_hours: live.filter(|l| members.contains(&l.appid.as_str())).map_or(0.0, |l| l.played_secs / 3600.0),
-            first_in_queue: queue.first().is_some_and(|q| members.contains(&q.as_str())),
+            live_hours: live.filter(|l| members.contains(&l.appid)).map_or(0.0, |l| l.played_secs / 3600.0),
+            first_in_queue: queue.first().is_some_and(|q| members.contains(q)),
         });
     }
-    Ok(out)
+    out
 }
 
 /// A game's name for a toast.
@@ -323,10 +362,10 @@ pub fn change_if(
 
 /// The toast for adding `appid` to Up next: the usual one, plus a gentle note when the scan has
 /// found installs and this game isn't one of them.
-pub fn queue_add_toast(conn: &Connection, appid: &str) -> String {
+pub fn queue_add_toast(conn: &Connection, appid: &str, members: &[String]) -> String {
     let name = name_of(conn, appid);
     let installed = crate::installed_store::load_installed(conn).unwrap_or_default();
-    if installed.is_empty() || installed.contains_key(appid) {
+    if installed.is_empty() || members.iter().any(|m| installed.contains_key(m)) {
         return moth_core::toasts::up_next_set(crate::repo::language(conn), &name, true);
     }
     moth_core::toasts::up_next_not_installed(crate::repo::language(conn), &name, store_of(appid))
@@ -394,10 +433,10 @@ mod tests {
         let conn = crate::db::open(&dir.join("moth.sqlite3")).unwrap();
         repo::insert_local_game(&conn, "1", "Hades").unwrap();
         repo::insert_local_game(&conn, "gog:2", "Celeste").unwrap();
-        assert_eq!(queue_add_toast(&conn, "gog:2"), "Celeste added to the queue.");
+        assert_eq!(queue_add_toast(&conn, "gog:2", &["gog:2".into()]), "Celeste added to the queue.");
         crate::installed_store::mark_manual(&conn, "1", None, "t").unwrap();
-        assert_eq!(queue_add_toast(&conn, "1"), "Hades added to the queue.");
-        assert_eq!(queue_add_toast(&conn, "gog:2"), "Celeste added to the queue. Not installed yet. Install it from GOG first.");
+        assert_eq!(queue_add_toast(&conn, "1", &["1".into()]), "Hades added to the queue.");
+        assert_eq!(queue_add_toast(&conn, "gog:2", &["gog:2".into()]), "Celeste added to the queue. Not installed yet. Install it from GOG first.");
         std::fs::remove_dir_all(&dir).ok();
     }
 
@@ -422,6 +461,136 @@ mod tests {
         let after = repo::load_prefs(&conn, &user).unwrap();
         assert_eq!((after.hours_per_week, after.plan_slots), (before.hours_per_week, before.plan_slots));
         assert_eq!(build_view(&conn, &dir).unwrap().plan.weekly_hours, before.hours_per_week);
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn plan_counts_a_games_hours_across_its_store_copies_like_the_library_does() {
+        let dir = std::env::temp_dir().join(format!("moth-tonight-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let conn = crate::db::open(&dir.join("moth.sqlite3")).unwrap();
+        crate::game_kinds::tests::mixed_group(&conn, ["game", "game"]);
+        for (appid, start) in [("1145360", "2026-10-01T10:00:00+00:00"), ("gog:9", "2026-10-02T10:00:00+00:00")] {
+            repo::append_session(&conn, &repo::NewSession { appid, start, end: start, minutes: 60.0, source: None, edited: false, kind: repo::KIND_MANUAL, device: Some("PC") }).unwrap();
+        }
+        let input = tonight_input(&conn, &dir).unwrap();
+        assert_eq!(input.games.iter().map(|g| g.played_hours).collect::<Vec<_>>(), [2.0]);
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn a_queued_copy_of_the_live_game_is_planned_once_under_the_live_copy() {
+        let dir = std::env::temp_dir().join(format!("moth-tonight-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let conn = crate::db::open(&dir.join("moth.sqlite3")).unwrap();
+        crate::game_kinds::tests::mixed_group(&conn, ["game", "game"]);
+        let user = repo::current_user(&conn).unwrap();
+        let mut prefs = repo::load_prefs(&conn, &user).unwrap();
+        prefs.selected = vec!["gog:9".into()];
+        repo::save_prefs(&conn, &user, &prefs).unwrap();
+        assert_eq!(tonight_input(&conn, &dir).unwrap().queue, ["gog:9"]);
+        crate::live::with_state(&conn, |s| s.start_timer("1145360", chrono::Utc::now(), "t".into())).unwrap();
+        assert_eq!(tonight_input(&conn, &dir).unwrap().queue, ["1145360"]);
+        prefs.selected = vec!["gog:9".into(), "1145360".into()];
+        repo::save_prefs(&conn, &user, &prefs).unwrap();
+        assert_eq!(tonight_input(&conn, &dir).unwrap().queue, ["1145360"]);
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn two_queued_copies_are_one_row_merged_like_the_library() {
+        let dir = std::env::temp_dir().join(format!("moth-tonight-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let conn = crate::db::open(&dir.join("moth.sqlite3")).unwrap();
+        crate::game_kinds::tests::mixed_group(&conn, ["game", "game"]);
+        repo::insert_local_game(&conn, "local:other", "Other").unwrap();
+        let now = chrono::Utc::now().to_rfc3339();
+        repo::append_session(&conn, &repo::NewSession { appid: "1145360", start: &now, end: &now, minutes: 60.0, source: None, edited: false, kind: repo::KIND_MANUAL, device: Some("PC") }).unwrap();
+        crate::installed_store::mark_manual(&conn, "1145360", None, "t").unwrap();
+        let user = repo::current_user(&conn).unwrap();
+        let mut prefs = repo::load_prefs(&conn, &user).unwrap();
+        prefs.selected = vec!["gog:9".into(), "local:other".into(), "1145360".into()];
+        prefs.manual_times.insert("1145360".into(), 30.0);
+        prefs.plan_reminders.insert("2027-01-01".into(), "1145360".into());
+        repo::save_prefs(&conn, &user, &prefs).unwrap();
+        let input = tonight_input(&conn, &dir).unwrap();
+        assert_eq!(input.queue, ["gog:9", "local:other"]);
+        assert_eq!(input.games.len(), 2);
+        let row = input.games.iter().find(|g| g.appid == "gog:9").unwrap();
+        assert_eq!((row.session_count, row.hours_last_14_days, row.played_today, row.days_quiet), (1, 1.0, true, Some(0)));
+        assert_eq!((row.installed, row.hltb_main, row.pick_candidate), (Some(true), Some(30.0), true));
+        assert_eq!(input.last_played_appid.as_deref(), Some("gog:9"));
+        assert_eq!(input.reminders["2027-01-01"], "gog:9");
+        assert_eq!(input.day_games.values().flatten().map(|(a, _)| a.as_str()).collect::<Vec<_>>(), ["gog:9"]);
+        prefs.dropped.insert("1145360".into(), "2026-10-01".into());
+        repo::save_prefs(&conn, &user, &prefs).unwrap();
+        let input = tonight_input(&conn, &dir).unwrap();
+        assert_eq!(input.queue, ["local:other"]);
+        assert!(input.games.iter().any(|g| g.name == "Hades" && g.status == PullStatus::Dropped));
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn a_goal_in_plan_uses_a_typed_main_story_time() {
+        let dir = std::env::temp_dir().join(format!("moth-tonight-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let conn = crate::db::open(&dir.join("moth.sqlite3")).unwrap();
+        repo::insert_local_game(&conn, "local:solo", "Solo").unwrap();
+        conn.execute("INSERT INTO hltb_times (appid, main_hours) VALUES ('local:solo', 22.0)", []).unwrap();
+        let user = repo::current_user(&conn).unwrap();
+        let mut prefs = repo::load_prefs(&conn, &user).unwrap();
+        prefs.manual_times.insert("local:solo".into(), 7.0);
+        prefs.game_goals.insert("local:solo".into(), moth_core::goal::GameGoal { mode: moth_core::goal::Mode::FinishRun, length: moth_core::goal::Length::Main, start_day: chrono::Utc::now().date_naive() }.to_body());
+        repo::save_prefs(&conn, &user, &prefs).unwrap();
+        assert_eq!(tonight_input(&conn, &dir).unwrap().goals[0].length_hours, Some(7.0));
+        conn.execute("UPDATE hltb_times SET main_extra_hours = 31.0 WHERE appid = 'local:solo'", []).unwrap();
+        prefs.game_goals.insert("local:solo".into(), moth_core::goal::GameGoal { mode: moth_core::goal::Mode::FinishRun, length: moth_core::goal::Length::Extras, start_day: chrono::Utc::now().date_naive() }.to_body());
+        repo::save_prefs(&conn, &user, &prefs).unwrap();
+        assert_eq!(tonight_input(&conn, &dir).unwrap().goals[0].length_hours, Some(31.0));
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn a_goal_takes_its_length_from_the_first_copy_that_has_one() {
+        let dir = std::env::temp_dir().join(format!("moth-tonight-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let conn = crate::db::open(&dir.join("moth.sqlite3")).unwrap();
+        crate::game_kinds::tests::mixed_group(&conn, ["game", "game"]);
+        let user = repo::current_user(&conn).unwrap();
+        let cards = views::compute_games(&conn, &dir, repo::linked_steam_id(&conn).unwrap().as_deref(), &[], &repo::load_prefs(&conn, &user).unwrap()).unwrap();
+        let group = crate::library::build_groups(&cards, &repo::load_identities(&conn).unwrap()).remove(0);
+        let (primary, other) = (group.members[0].clone(), group.members[1].clone());
+        conn.execute("INSERT INTO hltb_times (appid, main_hours) VALUES (?1, 22.0)", [&other]).unwrap();
+        let mut prefs = repo::load_prefs(&conn, &user).unwrap();
+        prefs.game_goals.insert(primary, moth_core::goal::GameGoal { mode: moth_core::goal::Mode::FinishRun, length: moth_core::goal::Length::Main, start_day: chrono::Utc::now().date_naive() }.to_body());
+        repo::save_prefs(&conn, &user, &prefs).unwrap();
+        assert_eq!(tonight_input(&conn, &dir).unwrap().goals[0].length_hours, Some(22.0));
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn plan_reads_a_pin_date_and_goal_from_any_copy_of_a_queued_game() {
+        let dir = std::env::temp_dir().join(format!("moth-tonight-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let conn = crate::db::open(&dir.join("moth.sqlite3")).unwrap();
+        crate::game_kinds::tests::mixed_group(&conn, ["game", "game"]);
+        let user = repo::current_user(&conn).unwrap();
+        let mut prefs = repo::load_prefs(&conn, &user).unwrap();
+        let members = members_of(&copy_groups(&conn, &dir, &prefs).unwrap(), "gog:9");
+        let (primary, other) = (members[0].clone(), members[1].clone());
+        for (queued, holder) in [(&other, &primary), (&primary, &other)] {
+            prefs.selected = vec![queued.clone()];
+            prefs.plan_pins = [(holder.clone(), 1)].into();
+            prefs.plan_due = [(holder.clone(), "2027-01-05".to_string())].into();
+            prefs.plan_due_release = [(holder.clone(), primary.clone())].into();
+            prefs.game_goals = [(holder.clone(), moth_core::goal::GameGoal { mode: moth_core::goal::Mode::FinishRun, length: moth_core::goal::Length::Main, start_day: chrono::Utc::now().date_naive() }.to_body())].into();
+            repo::save_prefs(&conn, &user, &prefs).unwrap();
+            let input = tonight_input(&conn, &dir).unwrap();
+            let row = input.games.iter().find(|g| g.appid == *queued).unwrap();
+            assert_eq!((row.pinned_lane, row.due), (Some(1), NaiveDate::from_ymd_opt(2027, 1, 5)));
+            assert_eq!(input.goals.len(), 1);
+            assert_eq!((&input.goals[0].appid, input.goals[0].target, input.goals[0].release_name.is_some()), (queued, row.due, true));
+        }
         std::fs::remove_dir_all(&dir).ok();
     }
 

@@ -164,7 +164,7 @@ fn each_answer_maps_to_its_kind_of_failure() {
     assert!(matches!(answer(200, r#"{"data":{"me":{"somethingElse":1}}}"#), Failure::Changed(_)), "a new shape is a change");
     assert_eq!(answer(200, "<html>maintenance</html>"), Failure::Unreachable);
     assert_eq!(answer(503, ""), Failure::Unreachable);
-    assert_eq!(answer(429, ""), Failure::Unreachable);
+    assert_eq!(answer(429, ""), Failure::Limited(3600));
 }
 
 #[test]
@@ -258,4 +258,44 @@ fn another_device_folds_the_same_gain_from_the_log() {
     crate::console_events::reconcile(&conn).unwrap();
     assert_eq!(ea_sessions(&conn).len(), 1, "this device's own poll is not added twice");
     std::fs::remove_dir_all(dir).ok();
+}
+
+fn ea_read(id: &str, games: &[(&str, i64, DateTime<Utc>)]) -> EaRead {
+    EaRead {
+        player: Player { id: id.into(), name: None },
+        games: games.iter().map(|(slug, _, _)| EaGame { slug: slug.to_string(), name: format!("Game {slug}"), offer_id: None }).collect(),
+        played: games.iter().map(|(slug, m, at)| (slug.to_string(), Played { slug: slug.to_string(), minutes: Some(*m), last_played: Some(*at) })).collect(),
+        unasked: HashSet::new(),
+        complete: true,
+    }
+}
+
+fn memory() -> Connection {
+    crate::db::open(Path::new(":memory:")).unwrap()
+}
+
+#[test]
+fn an_ea_gain_counts_even_when_the_same_pass_merges_an_older_playstation_gain() {
+    let conn = memory();
+    assert_eq!(crate::unofficial_connectors::psn_gain_the_next_reconcile_merges(&conn), 1);
+    let t = t0();
+    assert_eq!(apply(&conn, PD, None, &ea_read(PD, &[("fifa", 600, t - Duration::hours(30))]), None, t).unwrap(), 0);
+    let added = apply(&conn, PD, None, &ea_read(PD, &[("fifa", 660, t + Duration::hours(2))]), Some(t), t + Duration::hours(3)).unwrap();
+    assert_eq!(added, 1, "the merge took a PlayStation session, not this one");
+    assert_eq!(crate::unofficial_connectors::psn_session_count(&conn), 0, "the PlayStation gain was merged away in that pass");
+    assert_eq!(ea_sessions(&conn).len(), 1);
+}
+
+#[test]
+fn another_ea_account_empties_the_old_accounts_bucket() {
+    let conn = memory();
+    let t = t0();
+    apply(&conn, "A1", None, &ea_read("A1", &[("fifa", 600, t)]), None, t).unwrap();
+    let old = crate::unofficial_connectors::bucket(Connector::Ea, "A1");
+    assert_eq!(repo::owned_appids(&conn, &old).unwrap().len(), 1);
+    apply(&conn, "B2", Some("A1"), &ea_read("B2", &[("sims", 60, t)]), None, t).unwrap();
+    assert!(repo::owned_appids(&conn, &old).unwrap().is_empty());
+    assert_eq!(repo::owned_appids(&conn, &crate::unofficial_connectors::bucket(Connector::Ea, "B2")).unwrap(), vec!["ea:sims".to_string()]);
+    let shared: i64 = conn.query_row("SELECT count(*) FROM shared_games WHERE appid = 'ea:fifa'", [], |r| r.get(0)).unwrap();
+    assert_eq!(shared, 0, "the old account's games leave the synced list");
 }

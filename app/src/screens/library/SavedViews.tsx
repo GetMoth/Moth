@@ -49,7 +49,7 @@ function NameForm({ views, naming, now, onDone, onCancel }: { views: SavedViewsV
 }
 
 /** A small panel under the chips row; Escape or a click outside closes it. */
-function Pop({ children, onClose, align, ignore }: { children: React.ReactNode; onClose: () => void; align: number; ignore?: React.RefObject<HTMLElement | null> }) {
+function Pop({ children, onClose, onEscape, align, ignore }: { children: React.ReactNode; onClose: () => void; onEscape: () => void; align: number; ignore?: React.RefObject<HTMLElement | null> }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const away = (e: PointerEvent) => {
@@ -60,6 +60,7 @@ function Pop({ children, onClose, align, ignore }: { children: React.ReactNode; 
       if (e.key !== "Escape") return;
       e.stopPropagation();
       onClose();
+      onEscape();
     };
     document.addEventListener("pointerdown", away, true);
     document.addEventListener("keydown", key, true);
@@ -67,7 +68,7 @@ function Pop({ children, onClose, align, ignore }: { children: React.ReactNode; 
       document.removeEventListener("pointerdown", away, true);
       document.removeEventListener("keydown", key, true);
     };
-  }, [onClose, ignore]);
+  }, [onClose, onEscape, ignore]);
   return (
     <div ref={ref} className="sv-pop" style={{ insetInlineStart: align }}>
       {children}
@@ -93,6 +94,7 @@ export function SavedViews({ library, saved, now, phone, onApply }: SavedViewsPr
   const [drag, setDrag] = useState<{ id: string; ids: string[] } | null>(null);
   const moved = useRef(false);
   const more = useRef<HTMLButtonElement>(null);
+  const returnTo = useRef<HTMLElement | null>(null);
   const counts = useMemo(() => new Map((views?.views ?? []).map((v) => [v.id, countTiles(library.tiles, v.filters)])), [views, library.tiles]);
   const total = useMemo(() => countTiles(library.tiles, NO_FILTERS), [library.tiles]);
   if (!views) return null;
@@ -107,7 +109,9 @@ export function SavedViews({ library, saved, now, phone, onApply }: SavedViewsPr
     const rtl = row.current ? getComputedStyle(row.current).direction === "rtl" : false;
     setAnchor(box && r ? Math.max(0, rtl ? box.right - r.right : r.left - box.left) : 0);
   };
+  const backToOpener = () => returnTo.current?.focus();
   const open = (n: Naming, el: HTMLElement | null) => {
+    returnTo.current = n.kind === "rename" ? more.current : el;
     setMenu(false);
     at(el);
     setNaming(n);
@@ -123,12 +127,6 @@ export function SavedViews({ library, saved, now, phone, onApply }: SavedViewsPr
 
   const focusMenu = (el: HTMLDivElement | null) => el?.querySelector<HTMLElement>("[role=menuitem]:not(:disabled)")?.focus();
   const menuKey = (e: React.KeyboardEvent<HTMLDivElement>) => {
-    if (e.key === "Escape") {
-      e.stopPropagation();
-      setMenu(false);
-      more.current?.focus();
-      return;
-    }
     if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
     e.preventDefault();
     const items = [...e.currentTarget.querySelectorAll<HTMLElement>("[role=menuitem]:not(:disabled)")];
@@ -252,7 +250,7 @@ export function SavedViews({ library, saved, now, phone, onApply }: SavedViewsPr
         )
       )}
       {menu && chosen && (
-        <Pop align={anchor} ignore={more} onClose={() => setMenu(false)}>
+        <Pop align={anchor} ignore={more} onClose={() => setMenu(false)} onEscape={() => more.current?.focus()}>
           <div role="menu" className="sv-menu" aria-label={chosen.name} ref={focusMenu} onKeyDown={menuKey}>
             <button type="button" role="menuitem" onClick={(e) => open({ kind: "rename", view: chosen }, e.currentTarget.closest(".sv-pop"))}>
               {views.rename_label}
@@ -283,7 +281,7 @@ export function SavedViews({ library, saved, now, phone, onApply }: SavedViewsPr
             {form}
           </Dialog>
         ) : (
-          <Pop align={anchor} onClose={() => setNaming(null)}>
+          <Pop align={anchor} onClose={() => setNaming(null)} onEscape={backToOpener}>
             {form}
           </Pop>
         ))}

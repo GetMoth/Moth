@@ -134,6 +134,7 @@ function Form({ group, question: q, onClose }: { group: PlacementGroup; question
 
   return (
     <Dialog
+      dismissOnBackdrop={JSON.stringify(rows) === JSON.stringify(rowsOf(q))}
       title={t("Place the missing hours")}
       onClose={close}
       className="dg-place"

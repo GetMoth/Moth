@@ -55,7 +55,7 @@ fn base() -> TonightInput {
     ];
     let installed = [SILKSONG, PENTIMENT, "753640", "2379780"];
     games.iter_mut().for_each(|g| g.installed = Some(installed.contains(&g.appid.as_str())));
-    games.extend([wish("1145350", "Hades II", -1, Some(26.0)), wish("2868840", "Slay the Spire 2", 18, None), wish("1663850", "Replaced", 34, Some(8.0)), wish("1569580", "Blue Prince", -534, Some(40.0)), wish("1903340", "Clair Obscur: Expedition 33", -520, Some(33.0)), wish("2592160", "Dispatch", -339, Some(9.0))]);
+    games.extend([wish("1145350", "Hades II", -1, Some(26.0)), wish("2769570", "Fable", 150, None), wish("1663850", "Replaced", 34, Some(8.0)), wish("1569580", "Blue Prince", -534, Some(40.0)), wish("1903340", "Clair Obscur: Expedition 33", -520, Some(33.0)), wish("2592160", "Dispatch", -339, Some(9.0))]);
     let day_hours: BTreeMap<_, _> = (15..=20).map(|d| (d, 1.0)).chain([(21, 2.1), (22, 0.6), (23, 3.4), (24, 1.2), (25, 2.6), (26, 0.3)]).map(|(d, h)| (date(9, d), h)).chain((29..=31).map(|d| (date(8, d), 1.25))).chain((1..=13).map(|d| (date(9, d), 1.25))).collect();
     let day_games: BTreeMap<_, _> = [(21, "753640", 2.1), (22, "753640", 0.6), (23, SILKSONG, 3.4), (24, "2379780", 1.2), (25, SILKSONG, 2.6), (26, SILKSONG, 0.3)]
         .into_iter()
@@ -75,6 +75,7 @@ fn base() -> TonightInput {
         queue: [SILKSONG, PENTIMENT, "632470", "753640", "1086940"].map(String::from).to_vec(),
         live: Some(LiveIn { appid: SILKSONG.into(), paused: false, started_clock: "20:14".into(), source_label: "Steam".into(), played_secs: 5168.0 }),
         elsewhere_appid: None,
+        elsewhere_raw_appid: None,
         day_hours,
         day_games,
         total_session_hours: 120.0,
@@ -113,7 +114,7 @@ fn sample_goals() -> Vec<GoalIn> {
     vec![
         goal(SILKSONG, "Hollow Knight: Silksong", Some(date(10, 24)), 39.0, 27.3),
         goal(PENTIMENT, "Pentiment", Some(date(11, 20)), 15.0, 3.2),
-        goal("632470", "Disco Elysium", None, 24.0, 6.0),
+        goal("632470", "Disco Elysium", Some(date(12, 15)), 24.0, 6.0),
     ]
 }
 

@@ -288,12 +288,9 @@ export function Settings() {
   useEffect(() => {
     if (detail) backRef.current?.focus({ preventScroll: true });
   }, [detail]);
-  const [section, setSection] = useState(takeSection);
-  const [syncOpen, setSyncOpen] = useState(false);
-  if (section === "sync") {
-    setSection(null);
-    setSyncOpen(true);
-  }
+  const [opening] = useState(takeSection);
+  const [section, setSection] = useState(opening === "sync" ? null : opening);
+  const [syncOpen, setSyncOpen] = useState(opening === "sync");
   const scrolled = useRef<string | null>(null);
   const { clearTab, requestedTab, navToken } = shell;
   const [seenToken, setSeenToken] = useState(navToken);
@@ -303,8 +300,8 @@ export function Settings() {
     const wanted = peekSection();
     if (tab || wanted) {
       setChosen(tab);
-      setSection(wanted);
-      setSyncOpen(false);
+      setSection(wanted === "sync" ? null : wanted);
+      setSyncOpen(wanted === "sync");
     }
   }
   useEffect(() => {
@@ -367,6 +364,8 @@ export function Settings() {
       </section>
     );
   }
+
+  if (listOnPhone) return null;
 
   const pairDialog = pairing && (
     <PairFlow

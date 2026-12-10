@@ -61,9 +61,10 @@ pub fn prune_unwanted(conn: &Connection, keep: &[String]) -> Result<usize> {
 }
 
 pub fn save_prices(conn: &Connection, appid: &str, summary: &PriceSummary, now: &str) -> Result<()> {
+    let theirs = format!("{}%", crate::cheapshark::LINK_PREFIX);
     crate::db::write(conn, |tx| {
         let title: Option<String> = tx.query_row("SELECT matched_title FROM itad_matches WHERE appid = ?1", [appid], |r| r.get(0)).optional()?.flatten();
-        tx.execute("DELETE FROM wishlist_prices WHERE appid = ?1", [appid])?;
+        tx.execute("DELETE FROM wishlist_prices WHERE appid = ?1 AND (url IS NULL OR url NOT LIKE ?2)", params![appid, theirs])?;
         for p in &summary.prices {
             tx.execute(
                 "INSERT INTO wishlist_prices (appid, shop, amount_cents, currency, regular_cents, cut, url, matched_title, checked_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)
@@ -175,6 +176,18 @@ mod tests {
 
     fn price(shop: &str, cents: i64) -> StorePrice {
         StorePrice { shop: shop.into(), amount_cents: cents, currency: "EUR".into(), regular_cents: Some(cents + 100), cut: Some(10), url: Some("https://itad.link/x/".into()), matched_title: None }
+    }
+
+    #[test]
+    fn an_itad_save_keeps_cheapshark_rows_and_takes_over_a_shared_shop() {
+        let conn = mem_conn();
+        let cheap = |shop: &str| StorePrice { url: Some(format!("{}?dealID={shop}", crate::cheapshark::LINK_PREFIX)), ..price(shop, 500) };
+        save_cheapshark_prices(&conn, "1", &PriceSummary { prices: vec![cheap("GOG"), cheap("Steam")], history_low: None }, "2026-12-01T00:00:00Z").unwrap();
+        save_prices(&conn, "1", &PriceSummary { prices: vec![price("Steam", 300), price("Humble", 400)], history_low: None }, "2026-12-02T00:00:00Z").unwrap();
+        save_prices(&conn, "1", &PriceSummary { prices: vec![price("Steam", 300)], history_low: None }, "2026-12-03T00:00:00Z").unwrap();
+        let got = load_prices(&conn, "1").unwrap().0.prices;
+        let rows: Vec<(&str, i64)> = got.iter().map(|p| (p.shop.as_str(), p.amount_cents)).collect();
+        assert_eq!(rows, [("GOG", 500), ("Steam", 300)]);
     }
 
     #[test]

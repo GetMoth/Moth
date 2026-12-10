@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { forgetFocus } from "../../shell/focusMemory";
 import { renderTv } from "../tonight/tvHarness";
 import { forgetSettingsGroup } from "./target";
+import { steamExpanded } from "./steamExpanded.testkit";
 
 beforeEach(() => {
   forgetFocus();
@@ -21,8 +22,8 @@ const active = () => within(nav()).getByRole("button", { current: "page" }).text
 const onGroup = (name: RegExp) => waitFor(() => expect(active()).toMatch(name));
 const bar = () => screen.queryByRole("navigation", { name: "Controller buttons" })?.textContent ?? "";
 
-async function start() {
-  const tv = renderTv({}, "settings");
+async function start(overrides: Parameters<typeof renderTv>[0] = {}) {
+  const tv = renderTv(overrides, "settings");
   await screen.findByRole("heading", { name: "Stores" });
   await waitFor(() => expect(focusedKey()).toBe("st:nav:stores"));
   return tv;
@@ -119,7 +120,7 @@ describe("Settings on the pad: groups and rows", () => {
   });
 
   it("a store that needs a browser sign-in says to connect on a computer and has no Connect button, QR or link", async () => {
-    await start();
+    await start(steamExpanded());
     const epic = screen.getByText("Epic", { selector: ".st-row-label" }).closest(".st-store") as HTMLElement;
     expect(within(epic).getByText("Connect stores on your computer")).toBeInTheDocument();
     expect(within(epic).queryByRole("button", { name: "Connect" })).toBeNull();

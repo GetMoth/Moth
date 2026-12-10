@@ -3,6 +3,7 @@ import { useApi } from "../api";
 import type { DecisionsView } from "../bindings/DecisionsView";
 import type { DeviceEntry } from "../bindings/DeviceEntry";
 import type { SyncStatusView } from "../bindings/SyncStatusView";
+import type { SettingsView } from "../bindings/SettingsView";
 import { DecisionSheet } from "./DecisionSheet";
 import { NeedsDecision } from "./decisionParts";
 import { openWhenLoaded } from "./lazyLoad";
@@ -10,6 +11,7 @@ import { wantSection } from "../screens/settings/target";
 import { useInboxItems, useShell, type InboxItem } from "./context";
 import { useSyncFix } from "./useSyncFix";
 import { t } from "../i18n/t";
+import { sameJson, sharedSettingsView } from "./sharedSettingsView";
 
 const POLL_MS = 60_000;
 
@@ -29,13 +31,13 @@ export function useDeviceInbox() {
 
   useEffect(() => {
     let live = true;
-    const ask = () => {
-      api.getSessionTwins().then((v) => live && setTwins(v), () => undefined);
-      api.getSyncStatus().then((v) => live && setStatus(v), () => undefined);
-      api.getSettingsView().then((v) => live && setClocks(v.devices.rows.filter((d) => d.clock_hint)), () => undefined);
+    const ask = (settings: () => Promise<SettingsView>) => {
+      api.getSessionTwins().then((v) => live && setTwins((prev) => sameJson(prev, v)), () => undefined);
+      api.getSyncStatus().then((v) => live && setStatus((prev) => sameJson(prev, v)), () => undefined);
+      settings().then((v) => live && setClocks((prev) => sameJson(prev, v.devices.rows.filter((d) => d.clock_hint))), () => undefined);
     };
-    ask();
-    const timer = setInterval(() => void (document.hidden ? undefined : ask()), POLL_MS);
+    ask(() => sharedSettingsView(api, revision));
+    const timer = setInterval(() => void (document.hidden ? undefined : ask(() => api.getSettingsView())), POLL_MS);
     return () => {
       live = false;
       clearInterval(timer);

@@ -5,6 +5,7 @@ import { Input } from "../../components/Input";
 import { useToast } from "../../components/toast-context";
 import { messageOf } from "../../shell/useUndoable";
 import { t } from "../../i18n/t";
+import { ConfirmDialog } from "./ConfirmDialog";
 
 type Saved = { kind: "loading" } | { kind: "yes" } | { kind: "no" } | { kind: "error"; message: string };
 
@@ -17,6 +18,8 @@ export function SgdbKey({ onChange }: { onChange?: () => void } = {}) {
   const [saved, setSaved] = useState<Saved>({ kind: "loading" });
   const [key, setKey] = useState("");
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [removing, setRemoving] = useState(false);
 
   const refresh = useCallback(() => {
     api.getSgdbKeySaved().then(
@@ -26,15 +29,19 @@ export function SgdbKey({ onChange }: { onChange?: () => void } = {}) {
   }, [api]);
   useEffect(refresh, [refresh]);
 
-  const run = (job: Promise<boolean>, done: string) => {
+  const run = (job: Promise<boolean>, done: string, failed?: (message: string) => void) => {
     setBusy(true);
+    setError(null);
     job
       .then(
         () => {
           setKey("");
           toast(done);
         },
-        (e: unknown) => toast(messageOf(e)),
+        (e: unknown) => {
+          failed?.(messageOf(e));
+          toast(messageOf(e));
+        },
       )
       .finally(() => {
         setBusy(false);
@@ -52,19 +59,32 @@ export function SgdbKey({ onChange }: { onChange?: () => void } = {}) {
       {saved.kind === "yes" ? (
         <div className="st-keyfield-row">
           <span data-row="sgdb-saved">{t("SteamGridDB key saved")}</span>
-          <Button size="sm" variant="secondary" disabled={busy} onClick={() => run(api.clearSgdbKey(), t("SteamGridDB key removed"))}>
+          <Button size="sm" variant="secondary" disabled={busy} onClick={() => setRemoving(true)}>
             {t("Remove key")}
           </Button>
         </div>
       ) : saved.kind === "error" ? null : (
         <div className="st-keyfield-row">
           <div className="st-keyfield-input">
-            <Input label={t("SteamGridDB API key")} placeholder={t("Paste your key")} type="password" autoComplete="off" spellCheck={false} value={key} onChange={(e) => setKey(e.target.value)} />
+            <Input label={t("SteamGridDB API key")} placeholder={t("Paste your key")} type="password" autoComplete="off" spellCheck={false} value={key} aria-invalid={error ? true : undefined} aria-describedby={error ? "sgdb-key-error" : undefined} onChange={(e) => {
+              setKey(e.target.value);
+              setError(null);
+            }} />
           </div>
-          <Button size="sm" variant="secondary" aria-label={t("Save key for SteamGridDB")} disabled={busy || !key.trim() || saved.kind === "loading"} onClick={() => run(api.setSgdbKey(key.trim()), t("SteamGridDB key saved"))}>
+          <Button size="sm" variant="secondary" aria-label={t("Save key for SteamGridDB")} disabled={busy || !key.trim() || saved.kind === "loading"} onClick={() => run(api.setSgdbKey(key.trim()), t("SteamGridDB key saved"), setError)}>
             {t("Save key")}
           </Button>
         </div>
+      )}
+      {error && saved.kind === "no" && (
+        <p className="st-note st-keyfield-error" role="alert" id="sgdb-key-error">
+          {error}
+        </p>
+      )}
+      {removing && (
+        <ConfirmDialog title={t("Remove key")} confirm={t("Remove key")} onClose={() => setRemoving(false)} onConfirm={() => run(api.clearSgdbKey(), t("SteamGridDB key removed"))}>
+          <p>{t("Moth forgets this key. You can paste it again later.")}</p>
+        </ConfirmDialog>
       )}
       <div className="st-keyfield-links">
         <button type="button" className="st-link" onClick={() => void api.openLink(SGDB_LINK).catch((e: unknown) => toast(messageOf(e)))}>

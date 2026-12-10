@@ -10,7 +10,7 @@ import { You } from "../screens/you/You";
 import { useTextScale } from "./useTextScale";
 import { useCommands, useShell, type Command } from "./context";
 import { useDisplay } from "./display";
-import { useLiveLoad } from "./liveState";
+import { useLiveFlags } from "./liveState";
 import { Header } from "./Header";
 import { TvTopBar } from "./TvTopBar";
 import { DisconnectOverlay } from "../pad/DisconnectOverlay";
@@ -41,7 +41,8 @@ import { usePlacementInbox } from "./usePlacementInbox";
 import { useRemotePlayInbox } from "./useRemotePlayInbox";
 import { useChoiceInbox } from "./useChoiceInbox";
 import { useUnmatchedInbox } from "./useUnmatchedInbox";
-import { nav, type Screen } from "./screens";
+import { nav, screenTitle, type Screen } from "./screens";
+import { useFirstRunGate } from "./firstRunGate";
 import { Dialogs } from "../dialogs/Dialogs";
 import { Deferred } from "./Deferred";
 import { lazyNamed, preloadWhenIdle } from "./lazyLoad";
@@ -79,6 +80,41 @@ function useNavCommands() {
 
 const CommandPalette = lazyNamed(() => import("./CommandPalette"), "CommandPalette");
 
+function ShellEffects() {
+  useNavCommands();
+  usePlacementInbox();
+  useUnmatchedInbox();
+  useChoiceInbox();
+  useRemotePlayInbox();
+  useDataCopyInbox();
+  useHltbInbox();
+  useWatcherInbox();
+  useReleaseMovedInbox();
+  useConnectorInbox();
+  useTrackingToast();
+  useKeepShownTokens();
+  useLongSessionInbox();
+  useRewindNudges();
+  useProblemCapture();
+  useCrashOffer();
+  useLaunchFailures();
+  useCloudSessionNotes();
+  usePhoneUsage();
+  useUndoOnView();
+  return null;
+}
+
+function InboxBanners() {
+  const decisionSheet = useDeviceInbox();
+  const syncStrip = useUpdateInbox();
+  return (
+    <>
+      {syncStrip && <SyncCompatStrip strip={syncStrip} />}
+      {decisionSheet}
+    </>
+  );
+}
+
 const ScreenView = memo(function ScreenView({ screen, onBack }: { screen: Screen; onBack: () => void }) {
   if (screen === "tonight") return <Tonight />;
   if (screen === "you") return <You onBack={onBack} />;
@@ -99,9 +135,22 @@ export function Shell({ children, showSplash = true, layoutWidth }: ShellProps) 
   const online = useOnline();
   const root = useRef<HTMLDivElement>(null);
   const measured = useRootWidth(root);
-  const load = useLiveLoad();
-  const pill = shell.screen !== "tonight" && load.kind === "ready" && !!load.status.live;
-  const layout: Layout = layoutFor(layoutWidth ?? measured, pill);
+  const { hasLive, paused } = useLiveFlags();
+  const pill = shell.screen !== "tonight" && hasLive;
+  const width = layoutWidth ?? measured;
+  const layout: Layout = useMemo(() => layoutFor(width, pill), [width, pill]);
+  const setupOpen = useFirstRunGate().active;
+  const [announced, setAnnounced] = useState("");
+  const titled = useRef(shell.screen);
+  useEffect(() => {
+    const name = screenTitle(shell.screen);
+    document.title = `${name} · Moth`;
+    if (titled.current !== shell.screen) setAnnounced(name);
+    titled.current = shell.screen;
+  }, [shell.screen]);
+  useEffect(() => {
+    root.current?.querySelectorAll(":scope > .m-hdr, :scope > .tvbar, :scope > .m-bottom-tabs, :scope > .m-log-strip").forEach((el) => el.toggleAttribute("inert", setupOpen));
+  }, [setupOpen]);
   const [splash, setSplash] = useState(() => showSplash && shouldShowSplash());
   const endSplash = useCallback(() => setSplash(false), []);
 
@@ -116,28 +165,6 @@ export function Shell({ children, showSplash = true, layoutWidth }: ShellProps) 
   const sheetOpen = shell.game !== null;
   const stripShown = phone && !underRewind && !sheetOpen && shell.dialog === null && !shell.palette.open;
   useUnderlay(underRewind);
-  useNavCommands();
-  usePlacementInbox();
-  useUnmatchedInbox();
-  useChoiceInbox();
-  useRemotePlayInbox();
-  useDataCopyInbox();
-  useHltbInbox();
-  useWatcherInbox();
-  const decisionSheet = useDeviceInbox();
-  useReleaseMovedInbox();
-  const syncStrip = useUpdateInbox();
-  useConnectorInbox();
-  useTrackingToast();
-  useKeepShownTokens();
-  useLongSessionInbox();
-  useRewindNudges();
-  useProblemCapture();
-  useCrashOffer();
-  useLaunchFailures();
-  useCloudSessionNotes();
-  usePhoneUsage();
-  useUndoOnView();
   useSpatialNav(root, display.tv);
   useEffect(() => preloadWhenIdle(), []);
   useEffect(() => {
@@ -150,8 +177,7 @@ export function Shell({ children, showSplash = true, layoutWidth }: ShellProps) 
     };
   }, [phone, stripShown]);
 
-  const paused = load.kind === "ready" && load.status.live?.paused;
-  const onTogglePause = () => void (paused ? api.liveResume() : api.livePause()).catch((e: unknown) => toast(messageOf(e)));
+  const onTogglePause = useCallback(() => void (paused ? api.liveResume() : api.livePause()).catch((e: unknown) => toast(messageOf(e))), [paused, api, toast]);
   const { openSupport: onSupport, openPublicPage: onPublicPage } = useOverlays();
   const { go, openDialog } = shell;
   const onBack = useCallback(() => go(cameFrom.current), [go]);
@@ -160,15 +186,15 @@ export function Shell({ children, showSplash = true, layoutWidth }: ShellProps) 
   return (
     <div ref={root} className="m-shell" data-tv={display.tv ? "1" : undefined} data-mobile={layout.mobile} data-phone={phone ? "1" : undefined} data-strip={stripShown ? "1" : undefined} data-sheet={sheetOpen ? "1" : undefined} data-under-rewind={underRewind ? "true" : undefined} style={{ "--main-max": layout.mainMax, "--main-pad": layout.mainPad, "--ts": textScale } as CSSProperties}>
       {splash && <Splash onDone={endSplash} />}
+      <div className="m-sr-only" aria-live="polite">{announced}</div>
       {display.tv ? <PartBoundary api={api} part="top bar" resetKey={shell.screen}><TvTopBar /></PartBoundary> : <PartBoundary api={api} part="header" resetKey={shell.screen}><Header layout={layout} onTogglePause={onTogglePause} onSupport={onSupport} onPublicPage={onPublicPage} /></PartBoundary>}
       <LayoutContext.Provider value={layout}>
-        <main className="m-main" inert={underRewind}>
+        <main className="m-main" inert={underRewind || setupOpen}>
           <PartBoundary api={api} part="banners" resetKey={shell.screen}>
             {display.tv && !online && shell.screen !== "tonight" && <OfflineBanner />}
             {!phone && <RepairBanner />}
-            {syncStrip && <SyncCompatStrip strip={syncStrip} />}
-            {decisionSheet}
-            <UpdateBanner />
+            <InboxBanners />
+            <UpdateBanner ready={!splash && !setupOpen} />
           </PartBoundary>
           {children ?? (
             <ScreenBoundary api={api} screen={shell.screen} onReport={onReport}>
@@ -209,6 +235,7 @@ export function Shell({ children, showSplash = true, layoutWidth }: ShellProps) 
           </Deferred>
         </PartBoundary>
       )}
+      <ShellEffects />
     </div>
   );
 }

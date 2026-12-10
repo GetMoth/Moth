@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useApi } from "../../api";
 import type { SettingsChange } from "../../bindings/SettingsChange";
 import type { SettingsView } from "../../bindings/SettingsView";
@@ -24,17 +24,22 @@ export function useSettings(): SettingsData {
   const [error, setError] = useState<string | null>(null);
   const [tick, setTick] = useState(0);
 
+  const issued = useRef(0);
+  const applied = useRef(0);
+
   useEffect(() => {
     let live = true;
+    const id = ++issued.current;
     api.getSettingsView().then(
       (v) => {
-        if (!live) return;
+        if (!live || id < applied.current) return;
+        applied.current = id;
         rememberView(api, VIEW_KEYS.settings, v);
         setView(v);
         setError(null);
         setPrefs(v.display);
       },
-      (e: unknown) => live && setError(messageOf(e)),
+      (e: unknown) => live && id >= applied.current && setError(messageOf(e)),
     );
     return () => {
       live = false;
@@ -45,6 +50,7 @@ export function useSettings(): SettingsData {
     async (run: () => Promise<SettingsChange>) => {
       const done = await undoable(run);
       if (!done) return false;
+      applied.current = ++issued.current;
       rememberView(api, VIEW_KEYS.settings, done.view);
       setView(done.view);
       setPrefs(done.view.display);
@@ -52,5 +58,6 @@ export function useSettings(): SettingsData {
     },
     [api, undoable, setPrefs],
   );
-  return { view, error, change, reload: () => setTick((t) => t + 1) };
+  const reload = useCallback(() => setTick((t) => t + 1), []);
+  return { view, error, change, reload };
 }

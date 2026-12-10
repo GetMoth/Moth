@@ -2,7 +2,7 @@
   "status": "ok",
   "back_label": "الإعدادات · الأجهزة",
   "title": "كل أجهزتك متزامنة",
-  "sub": "آخر مزامنة قبل 2 د",
+  "sub": "آخر مزامنة قبل 2 دقيقة",
   "progress": null,
   "sync_now_label": "زامن الآن",
   "sync_now_enabled": true,
@@ -40,7 +40,7 @@
       "name": "Mira's phone",
       "icon": "device-mobile",
       "this_device": false,
-      "sub": "Android · الشبكة نفسها · شوهد آخر مرة قبل 2 د",
+      "sub": "Android · الشبكة نفسها · شوهد آخر مرة قبل 2 دقيقة",
       "state": "ok",
       "chip": {
         "label": "متزامن",
@@ -55,7 +55,7 @@
         },
         {
           "label": "شوهد آخر مرة",
-          "value": "قبل 2 د"
+          "value": "قبل 2 دقيقة"
         },
         {
           "label": "الوصول عبر",
@@ -79,7 +79,7 @@
       "name": "Steam Deck",
       "icon": "game-controller",
       "this_device": false,
-      "sub": "SteamOS · الشبكة نفسها · شوهد آخر مرة قبل 5 د",
+      "sub": "SteamOS · الشبكة نفسها · شوهد آخر مرة قبل 5 دقيقة",
       "state": "ok",
       "chip": {
         "label": "متزامن",
@@ -94,7 +94,7 @@
         },
         {
           "label": "شوهد آخر مرة",
-          "value": "قبل 5 د"
+          "value": "قبل 5 دقيقة"
         },
         {
           "label": "الوصول عبر",

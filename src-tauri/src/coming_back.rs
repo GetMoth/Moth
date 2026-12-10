@@ -55,6 +55,10 @@ where
     let cards = views::compute_games(conn, data_dir, steam_id.as_deref(), &sessions, &prefs)?;
     let Some(card) = cards.iter().find(|c| c.appid == appid) else { return Ok(None) };
 
+    let members = crate::tonight::members_of(&crate::library::build_groups(&cards, &repo::load_identities(conn)?), appid);
+    let copies: Vec<&moth_core::game_rows::GameCard> = members.iter().filter_map(|m| cards.iter().find(|c| &c.appid == m)).collect();
+    let (played_hours, estimate) = moth_core::world::merged_progress(&copies);
+
     let today = now.with_timezone(&tz).date_naive();
     let back = if prefs.week_start == "sunday" { today.weekday().num_days_from_sunday() } else { today.weekday().num_days_from_monday() };
     let week_from = today - Duration::days(i64::from(back));
@@ -67,12 +71,12 @@ where
         start_clock: clock(&start, &tz),
         end_clock: clock(&end, &tz),
         minutes: last.minutes.unwrap_or(0.0),
-        played_hours: card.played_hours,
-        left_hours: card.prediction.as_ref().map(|p| p.left),
+        played_hours,
+        left_hours: estimate.map(|e| e.left),
         tonight_hours: hours_since(&sessions, today, &tz),
         week_hours: hours_since(&sessions, week_from, &tz),
-        in_queue: prefs.selected.iter().any(|a| a == appid),
-        finished: card.completed_at.is_some(),
+        in_queue: prefs.selected.iter().any(|a| members.contains(a)),
+        finished: copies.iter().any(|c| c.completed_at.is_some()),
     }))
 }
 
@@ -143,6 +147,29 @@ mod tests {
         add(&conn, "2026-10-17T10:00:00+00:00", "2026-10-17T11:00:00+00:00", 60.0);
         assert!(build(&conn, &dir, "local:hades", at("2026-10-17T20:09:00Z"), tz).unwrap().is_none());
         assert!(build(&conn, &dir, "local:nobody", at("2026-10-17T11:01:00Z"), tz).unwrap().is_none());
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn a_game_queued_on_one_store_is_queued_on_every_copy_with_the_hours_of_both() {
+        let (dir, conn) = setup();
+        crate::game_kinds::tests::mixed_group(&conn, ["game", "game"]);
+        let user = repo::current_user(&conn).unwrap();
+        let mut prefs = repo::load_prefs(&conn, &user).unwrap();
+        prefs.selected = vec!["gog:9".into()];
+        repo::save_prefs(&conn, &user, &prefs).unwrap();
+        for (appid, start, end) in [("gog:9", "2026-10-16T10:00:00+00:00", "2026-10-16T13:00:00+00:00"), ("1145360", "2026-10-17T19:00:00+00:00", "2026-10-17T20:00:00+00:00")] {
+            let minutes = if appid == "gog:9" { 180.0 } else { 60.0 };
+            repo::append_tracked_session(&conn, &repo::TrackedSession { appid, start, end, minutes, flagged: false, note: None, device: None }).unwrap();
+        }
+        let tz = FixedOffset::east_opt(0).unwrap();
+        let now = at("2026-10-17T20:05:00Z");
+        let steam = build(&conn, &dir, "1145360", now, tz).unwrap().unwrap();
+        prefs.selected = vec!["1145360".into()];
+        repo::save_prefs(&conn, &user, &prefs).unwrap();
+        let own = build(&conn, &dir, "1145360", now, tz).unwrap().unwrap();
+        assert_eq!(serde_json::to_value(&steam).unwrap(), serde_json::to_value(&own).unwrap());
+        assert!(serde_json::to_string(&steam).unwrap().contains("4h"), "{}", serde_json::to_string(&steam).unwrap());
         std::fs::remove_dir_all(&dir).ok();
     }
 }

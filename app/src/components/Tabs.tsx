@@ -1,6 +1,7 @@
 import { useRef, type KeyboardEvent } from "react";
 import type { ChoiceProps } from "./choice";
 import { Icon } from "./Icon";
+import { isRtl } from "../screens/rewind/player";
 
 /** `badge` is a small count after the label; `ariaLabel` is the tab's full spoken name when the count needs words. */
 export type TabItem<T extends string> = { id: T; label: string; icon?: string; badge?: number; ariaLabel?: string };
@@ -38,7 +39,8 @@ export function Tabs<T extends string>({ items, value, onChange, label, variant 
   }
 
   const move = (e: KeyboardEvent<HTMLDivElement>) => {
-    const step = TAB_KEYS[e.key];
+    const flipped = isRtl() ? (e.key === "ArrowRight" ? "ArrowLeft" : e.key === "ArrowLeft" ? "ArrowRight" : e.key) : e.key;
+    const step = TAB_KEYS[flipped];
     if (!step) return;
     e.preventDefault();
     const at = wrap(step(items.findIndex((t) => t.id === value), items.length), items.length);

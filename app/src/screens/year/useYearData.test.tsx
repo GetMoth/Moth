@@ -8,8 +8,8 @@ import { OverlayProvider } from "../../shell/overlays";
 import { ShellProvider } from "../../shell/ShellProvider";
 import { useYearData } from "./useYearData";
 
-function setup(getYearView: ReturnType<typeof fixtureApi>["getYearView"]) {
-  const api = { ...fixtureApi(), getYearView };
+function setup(getYearView: ReturnType<typeof fixtureApi>["getYearView"], extra: Partial<ReturnType<typeof fixtureApi>> = {}) {
+  const api = { ...fixtureApi(), getYearView, ...extra };
   const wrapper = ({ children }: { children: ReactNode }) => (
     <ApiContext.Provider value={api}>
       <ToastContext.Provider value={vi.fn()}>
@@ -65,5 +65,36 @@ describe("useYearData errors", () => {
     });
     expect(result.current.error).toBe("Could not read Year.");
     expect(result.current.view).toBeNull();
+  });
+});
+
+describe("useYearData edit", () => {
+  it("an older read still in flight does not overwrite the view an edit returned", async () => {
+    const base = fixtureApi();
+    const first = await base.getYearView();
+    const edited = { ...first, empty: { ...first.empty } };
+    const slow: Array<() => void> = [];
+    let calls = 0;
+    const read = vi.fn((q: Parameters<typeof base.getYearView>[0]) => {
+      calls += 1;
+      if (calls === 1) return base.getYearView(q);
+      return new Promise<Awaited<ReturnType<typeof base.getYearView>>>((resolve) => {
+        slow.push(() => resolve({ ...first, empty: { ...first.empty } }));
+      });
+    });
+    const editYearSession = vi.fn(() => base.editYearSession({ action: "delete", id: 0 }).then((c) => ({ ...c, view: edited })));
+    const { result } = setup(read, { editYearSession });
+    await waitFor(() => expect(result.current.view).not.toBeNull());
+    act(() => result.current.patch({ week: 0, month: 0 }));
+    await waitFor(() => expect(slow.length).toBe(1));
+    await act(async () => {
+      await result.current.edit({ action: "delete", id: 0 });
+    });
+    expect(result.current.view).toBe(edited);
+    await act(async () => {
+      slow.forEach((release) => release());
+      await new Promise((r) => setTimeout(r, 20));
+    });
+    expect(result.current.view).toBe(edited);
   });
 });

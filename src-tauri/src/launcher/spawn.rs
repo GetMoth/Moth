@@ -45,9 +45,9 @@ pub(super) fn outer_command(program: impl AsRef<std::ffi::OsStr>) -> Command {
     cmd
 }
 
-pub(super) fn command_for(req: &StartRequest, resolved: &Path) -> Command {
+pub(super) fn command_for(req: &StartRequest, resolved: &Path, emulator: Option<&Path>) -> Command {
     let game = Program { path: resolved.to_string_lossy().into_owned(), args: req.program.args.clone(), working_dir: req.program.working_dir.clone() };
-    if let Some((emulator, args)) = &req.emulator {
+    if let (Some(emulator), Some((_, args))) = (emulator, &req.emulator) {
         let mut cmd = outer_command(emulator);
         cmd.args(args.iter().map(|a| a.replace("{file}", &game.path)));
         return cmd;
@@ -71,13 +71,14 @@ pub fn start(app: Option<tauri::AppHandle>, db_path: PathBuf, data_dir: &Path, r
     let lang = app.as_ref().map(crate::steam_login_window::app_lang).unwrap_or_default();
     let Some(_claim) = StartClaim::take(req.appid) else { return Err(already_running_text(lang, req.name)) };
     let resolved = checked_program(lang, req.program, req.folder)?;
+    let emulator = req.emulator.as_ref().map(|(program, _)| checked_emulator(lang, program)).transpose()?;
     let file = req.program.file_name().to_string();
     let log_file = log_path(data_dir, req.appid);
     let _ = std::fs::create_dir_all(log_file.parent().unwrap_or(data_dir));
     let log = open_log(&log_file);
     let token = uuid::Uuid::new_v4().to_string();
 
-    let mut cmd = command_for(&req, &resolved);
+    let mut cmd = command_for(&req, &resolved, emulator.as_deref());
     cmd.current_dir(working_dir(req.program, &resolved, req.folder)).stdin(Stdio::null()).env(MARKER_ENV, &token);
     match log.and_then(|f| f.try_clone().ok().map(|g| (f, g))) {
         Some((out, err)) => cmd.stdout(Stdio::from(out)).stderr(Stdio::from(err)),
@@ -167,7 +168,7 @@ impl RootWatch {
         }
         std::thread::sleep(HANDOVER_GRACE);
         let mut sys = System::new();
-        sys.refresh_processes(sysinfo::ProcessesToUpdate::All, true);
+        crate::watch::refresh_processes(&mut sys);
         if tree_alive(&sys, root_pid, &Marker::new(&token, prefix.as_deref(), job.as_deref())) {
             log::info!("launch handed over appid={appid}; following the game's own processes");
             return;
@@ -282,6 +283,9 @@ mod tests {
         let mut escape = StartRequest::new("emu:snes:x", "X", &outside, Some(&folder));
         escape.emulator = Some((emu.to_string_lossy().into_owned(), vec!["{file}".into()]));
         assert!(start(None, dir.join("moth.sqlite3"), &dir, escape).is_err(), "only files inside the folder the person added");
+        let mut no_emulator = StartRequest::new("emu:snes:y", "Y", &rom, Some(&folder));
+        no_emulator.emulator = Some((dir.join("gone-retroarch").to_string_lossy().into_owned(), vec!["{file}".into()]));
+        assert!(start(None, dir.join("moth.sqlite3"), &dir, no_emulator).is_err(), "an emulator that is not there is not started");
         std::fs::remove_dir_all(dir).ok();
     }
 

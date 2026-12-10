@@ -1,8 +1,10 @@
-import { useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import type { LibraryTile } from "../../bindings/LibraryTile";
 import type { LibraryView } from "../../bindings/LibraryView";
 import { Button } from "../../components/Button";
 import { Icon } from "../../components/Icon";
+import { useFocusTrap } from "../../components/useFocusTrap";
+import { useLayer } from "../../shell/context";
 import { FiltersPanel } from "./FiltersPanel";
 import { onlyStatus, toggled, type Chip } from "./filtering";
 import { CoverGrid, ListView } from "./TileViews";
@@ -24,14 +26,31 @@ export type LibraryBodyProps = {
   actions: ReturnType<typeof useLibraryActions>;
   onOpen: (appid: string) => void;
   onAdd?: () => void;
+  onConnect?: () => void;
 };
 
-function Zero({ texts, onAdd }: { texts: LibraryView["texts"]; onAdd?: () => void }) {
+function Sheet({ onClose, children }: { onClose: () => void; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useFocusTrap(ref, onClose, 0);
+  useLayer("filters", true, onClose);
+  return (
+    <div ref={ref} className="lb-sheet" role="dialog" aria-modal="true" aria-label={t("Filters")} tabIndex={-1}>
+      {children}
+    </div>
+  );
+}
+
+function Zero({ texts, onAdd, onConnect }: { texts: LibraryView["texts"]; onAdd?: () => void; onConnect?: () => void }) {
   return (
     <div className="lb-zero">
       <Icon name="books" size={40} />
       <h2>{texts.empty_title}</h2>
       <p>{texts.empty_body}</p>
+      {onConnect && (
+        <Button variant="primary" icon="plugs" onClick={onConnect}>
+          {t("Connect a store")}
+        </Button>
+      )}
       {onAdd && (
         <Button variant="secondary" icon="plus" onClick={onAdd}>
           {texts.add_game}
@@ -64,10 +83,38 @@ export function LibraryBody({
   actions,
   onOpen,
   onAdd,
+  onConnect,
 }: LibraryBodyProps) {
   const [sheetFolds, setSheetFolds] = useState<string[]>([]);
   const View = state.prefs.view === "grid" ? CoverGrid : ListView;
   const only = onlyStatus(state.filters);
+  const panel = (
+    <>
+      <FiltersPanel
+        view={view}
+        filters={state.filters}
+        anyActive={chips.length > 0}
+        onChange={state.change}
+        onClear={state.clear}
+        sort={state.sort}
+        onSort={(sort) => state.patchPrefs({ sort })}
+        collapsed={mobile ? sheetFolds : state.prefs.collapsed}
+        onFold={mobile ? (id) => setSheetFolds((c) => toggled(c, id)) : state.fold}
+        onCreateShelf={actions.createShelf}
+        onDeleteShelf={(n) => void actions.deleteShelf(n)}
+      />
+      {mobile && (
+        <div className="lb-sheet-foot">
+          <Button
+            variant="primary"
+            onClick={() => onFiltersOpen(false)}
+          >
+            {tp(tiles.length, "Show {} game", "Show {} games")}
+          </Button>
+        </div>
+      )}
+    </>
+  );
   return (
     <div className="lb-body" data-mobile={mobile}>
       {filtersOpen && mobile && (
@@ -76,45 +123,12 @@ export function LibraryBody({
           onClick={() => onFiltersOpen(false)}
         />
       )}
-      {filtersOpen && (
-        <div
-          className={mobile ? "lb-sheet" : "lb-side-slot"}
-          {...(mobile
-            ? {
-                role: "dialog",
-                "aria-modal": true,
-                "aria-label": t("Filters"),
-                onKeyDown: (e: React.KeyboardEvent) =>
-                  e.key === "Escape" &&
-                  onFiltersOpen(false),
-              }
-            : {})}
-        >
-          <FiltersPanel
-            view={view}
-            filters={state.filters}
-            anyActive={chips.length > 0}
-            onChange={state.change}
-            onClear={state.clear}
-            sort={state.sort}
-            onSort={(sort) => state.patchPrefs({ sort })}
-            collapsed={mobile ? sheetFolds : state.prefs.collapsed}
-            onFold={mobile ? (id) => setSheetFolds((c) => toggled(c, id)) : state.fold}
-            onCreateShelf={actions.createShelf}
-            onDeleteShelf={(n) => void actions.deleteShelf(n)}
-          />
-          {mobile && (
-            <div className="lb-sheet-foot">
-              <Button
-                variant="primary"
-                onClick={() => onFiltersOpen(false)}
-              >
-                {tp(tiles.length, "Show {} game", "Show {} games")}
-              </Button>
-            </div>
-          )}
-        </div>
-      )}
+      {filtersOpen &&
+        (mobile ? (
+          <Sheet onClose={() => onFiltersOpen(false)}>{panel}</Sheet>
+        ) : (
+          <div className="lb-side-slot">{panel}</div>
+        ))}
       <div className="lb-main">
         {state.filters.statuses.includes("notgame") && (
           <div className="lb-note">{view.texts.not_games_note}</div>
@@ -126,7 +140,7 @@ export function LibraryBody({
           onOpen={onOpen}
           onToggle={sel.toggle}
         />
-        {view.tiles.length === 0 && chips.length === 0 && <Zero texts={view.texts} onAdd={onAdd} />}
+        {view.tiles.length === 0 && chips.length === 0 && <Zero texts={view.texts} onAdd={onAdd} onConnect={onConnect} />}
         {tiles.length === 0 && chips.length > 0 && (
           <Empty view={view} onClear={state.clear} />
         )}

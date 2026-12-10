@@ -14,6 +14,8 @@ export const unavailableApi: MothApi = {
   installUpdate: fail,
   getWhatsNew: () => Promise.resolve(null),
   dismissWhatsNew: () => Promise.resolve(),
+  takeUpdateNotice: () => Promise.resolve(null),
+  onUpdateFailed: () => () => {},
   getProblemsView: fail,
   buildReportPreview: fail,
   saveReportToFile: fail,

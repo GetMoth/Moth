@@ -134,6 +134,7 @@ pub fn forget(conn: &Connection, device: &str) -> Result<()> {
         drop_key(conn, &format!("{prefix}{device}"))?;
     }
     drop_addresses(conn, device)?;
+    conn.execute("DELETE FROM event_held WHERE device = ?1 OR device = 'origin-' || ?1", [device])?;
     crate::peer_live::forget(device);
     Ok(())
 }

@@ -1,5 +1,7 @@
 use crate::ipc::IpcResult;
 
+use std::collections::HashMap;
+
 use tauri::State;
 
 use moth_core::toasts;
@@ -60,10 +62,17 @@ fn move_in_queue(conn: &rusqlite::Connection, data_dir: &std::path::Path, prefs:
     let steam_id = repo::linked_steam_id(conn).map_err(|e| e.to_string())?;
     let sessions = repo::load_sessions(conn).map_err(|e| e.to_string())?;
     let cards = views::compute_games(conn, data_dir, steam_id.as_deref(), &sessions, prefs).map_err(|e| e.to_string())?;
-    let shown = crate::tonight::shown_queue_ids(&cards);
-    let queue_len = prefs.selected.iter().filter(|a| shown.contains(*a)).count();
-    let Some(from) = prefs.selected.iter().filter(|a| shown.contains(*a)).position(|a| a == appid) else { return Ok(None) };
-    prefs.selected = moth_core::tonight_view::reorder_queue(&prefs.selected, |a| shown.contains(a), appid, to_index);
+    let identities = repo::load_identities(conn).map_err(|e| e.to_string())?;
+    let groups = crate::library::build_groups(&cards, &identities);
+    let queued = moth_core::world::queued_games(&prefs.selected, &groups, &cards);
+    let copies = crate::tonight::members_of(&groups, appid);
+    let Some(stored) = queued.iter().map(|(_, a)| a).find(|a| copies.contains(a)).cloned() else { return Ok(None) };
+    let twins: HashMap<&String, Vec<&String>> = queued.iter().map(|(g, first)| (first, prefs.selected.iter().filter(|a| *a != first && groups[*g].members.contains(a)).collect())).collect();
+    let rest: Vec<String> = prefs.selected.iter().filter(|a| !twins.values().any(|t| t.contains(a))).cloned().collect();
+    let (queue_len, from) = (queued.len(), queued.iter().position(|(_, a)| *a == stored).unwrap_or(0));
+    let next = moth_core::tonight_view::reorder_queue(&rest, |a| queued.iter().any(|(_, q)| q == a), &stored, to_index);
+    let spread: Vec<String> = next.iter().flat_map(|a| std::iter::once(a).chain(twins.get(a).into_iter().flatten().copied())).cloned().collect();
+    prefs.selected = spread;
     Ok(Some(toasts::queue_moved(crate::repo::language(conn), &crate::tonight::name_of(conn, appid), from, to_index, queue_len)))
 }
 
@@ -73,10 +82,16 @@ pub async fn tonight_queue_add(app: tauri::AppHandle, appid: String) -> IpcResul
 }
 
 pub fn tonight_queue_add_now(state: State<AppState>, undo: State<UndoStore>, appid: String) -> Change {
-    crate::tonight::change(&state, &undo, |conn, prefs| {
-        ensure_game_known(conn, &appid)?;
-        crate::tonight::queue_add(prefs, &appid);
-        Ok(crate::tonight::queue_add_toast(conn, &appid))
+    queue_add(&state, &undo, &appid)
+}
+
+pub(super) fn queue_add(state: &AppState, undo: &UndoStore, appid: &str) -> Change {
+    let data_dir = state.data_dir.clone();
+    crate::tonight::change(state, undo, |conn, prefs| {
+        ensure_game_known(conn, appid)?;
+        let members = copies(conn, &data_dir, prefs, appid)?;
+        moth_core::library_ops::up_next_add(prefs, &members);
+        Ok(crate::tonight::queue_add_toast(conn, appid, &members))
     })
 }
 
@@ -86,13 +101,17 @@ pub async fn tonight_queue_remove(app: tauri::AppHandle, appid: String) -> IpcRe
 }
 
 pub fn tonight_queue_remove_now(state: State<AppState>, undo: State<UndoStore>, appid: String) -> Change {
-    crate::tonight::change_if(&state, &undo, |conn, prefs| Ok(remove_from_queue(prefs, &appid).then(|| toasts::queue_removed(crate::repo::language(conn), &crate::tonight::name_of(conn, &appid)))))
+    let data_dir = state.data_dir.clone();
+    crate::tonight::change_if(&state, &undo, |conn, prefs| {
+        let members = copies(conn, &data_dir, prefs, &appid)?;
+        Ok(remove_from_queue(prefs, &members).then(|| toasts::queue_removed(crate::repo::language(conn), &crate::tonight::name_of(conn, &appid))))
+    })
 }
 
 /// `false` when the game was not in the queue: nothing changes, so nothing is saved or announced.
-fn remove_from_queue(prefs: &mut moth_core::prefs::Prefs, appid: &str) -> bool {
+fn remove_from_queue(prefs: &mut moth_core::prefs::Prefs, members: &[String]) -> bool {
     let before = prefs.selected.len();
-    prefs.selected.retain(|a| a != appid);
+    moth_core::library_ops::up_next_remove(prefs, members);
     prefs.selected.len() != before
 }
 
@@ -120,17 +139,19 @@ pub fn tonight_set_pin_now(state: State<AppState>, undo: State<UndoStore>, appid
             ensure_game_known(conn, &appid)?;
         }
         let name = crate::tonight::name_of(conn, &appid);
-        match lane {
-            Some(l) if (0..crate::prefs::MAX_PLAN_LANES).contains(&l) => {
-                prefs.plan_pins.insert(appid, l);
-            }
-            Some(l) => return Err(format!("lane {l} is outside 0..{}", crate::prefs::MAX_PLAN_LANES)),
-            None => {
-                prefs.plan_pins.remove(&appid);
-            }
-        }
+        apply_pin(conn, &state.data_dir, prefs, &appid, lane)?;
         Ok(toasts::pin_set(crate::repo::language(conn), &name, lane))
     })
+}
+
+fn copies(conn: &rusqlite::Connection, data_dir: &std::path::Path, prefs: &moth_core::prefs::Prefs, appid: &str) -> Result<Vec<String>, String> {
+    let groups = crate::tonight::copy_groups(conn, data_dir, prefs).map_err(|e| e.to_string())?;
+    Ok(crate::tonight::members_of(&groups, appid))
+}
+
+fn apply_pin(conn: &rusqlite::Connection, data_dir: &std::path::Path, prefs: &mut moth_core::prefs::Prefs, appid: &str, lane: Option<i64>) -> Result<(), String> {
+    let members = copies(conn, data_dir, prefs, appid)?;
+    moth_core::library_ops::set_pin(prefs, &members, lane)
 }
 
 /// A date as `YYYY-MM-DD`, zero-padded: chrono also reads `2026-1-5`, and the stored text is compared
@@ -151,18 +172,31 @@ pub fn tonight_set_due_now(state: State<AppState>, undo: State<UndoStore>, appid
         ensure_game_known(conn, &appid)?;
         let name = crate::tonight::name_of(conn, &appid);
         let set = due.is_some();
-        prefs.plan_due_release.remove(&appid);
-        clear_moved_note(conn, &appid)?;
-        match due {
-            Some(d) => {
-                prefs.plan_due.insert(appid, iso_day(&d)?.1);
-            }
-            None => {
-                prefs.plan_due.remove(&appid);
-            }
-        }
+        apply_due(conn, &state.data_dir, prefs, &appid, due)?;
         Ok(toasts::due_set(crate::repo::language(conn), &name, set))
     })
+}
+
+fn due_copies(conn: &rusqlite::Connection, data_dir: &std::path::Path, prefs: &moth_core::prefs::Prefs, appid: &str) -> Result<Vec<String>, String> {
+    let members = copies(conn, data_dir, prefs, appid)?;
+    for m in &members {
+        clear_moved_note(conn, m)?;
+    }
+    Ok(members)
+}
+
+fn apply_due(conn: &rusqlite::Connection, data_dir: &std::path::Path, prefs: &mut moth_core::prefs::Prefs, appid: &str, due: Option<String>) -> Result<(), String> {
+    let members = due_copies(conn, data_dir, prefs, appid)?;
+    match due {
+        Some(d) => moth_core::library_ops::set_due(prefs, &members, Some(&iso_day(&d)?.1))?,
+        None => {
+            for m in &members {
+                prefs.plan_due.remove(m);
+                prefs.plan_due_release.remove(m);
+            }
+        }
+    }
+    Ok(())
 }
 
 #[tauri::command]
@@ -298,12 +332,12 @@ pub fn tonight_set_due_release_now(state: State<AppState>, undo: State<UndoStore
     crate::tonight::change(&state, &undo, |conn, prefs| {
         ensure_game_known(conn, &appid)?;
         let name = crate::tonight::name_of(conn, &appid);
-        clear_moved_note(conn, &appid)?;
+        let members = due_copies(conn, &state.data_dir, prefs, &appid)?;
         let Some(release) = release_appid else {
-            moth_core::finish_release::set_release(crate::repo::language(conn), prefs, std::slice::from_ref(&appid), None, &|_| false)?;
-            return Ok(toasts::due_set(crate::repo::language(conn), &name, prefs.plan_due.contains_key(&appid)));
+            moth_core::finish_release::set_release(crate::repo::language(conn), prefs, &members, None, &|_| false)?;
+            return Ok(toasts::due_set(crate::repo::language(conn), &name, moth_core::library_ops::due_of(prefs, &members).is_some()));
         };
-        let dated = link_release(crate::repo::language(conn), &state.data_dir, prefs, &appid, &release)?;
+        let dated = link_release(crate::repo::language(conn), &state.data_dir, prefs, &members, &release)?;
         Ok(if dated { toasts::due_set(crate::repo::language(conn), &name, true) } else { toasts::goal_waits_for_date(crate::repo::language(conn)) })
     })
 }
@@ -311,7 +345,7 @@ pub fn tonight_set_due_release_now(state: State<AppState>, undo: State<UndoStore
 /// Points `appid`'s goal date at the release of a wishlist game or a DLC Steam lists. A release with no
 /// date yet (any store) is linked with no day, and the daily check gives it one later; one that is out is
 /// refused. True when the goal has a day.
-fn link_release(lang: moth_core::i18n::Lang, data_dir: &std::path::Path, prefs: &mut moth_core::prefs::Prefs, appid: &str, release: &str) -> Result<bool, String> {
+fn link_release(lang: moth_core::i18n::Lang, data_dir: &std::path::Path, prefs: &mut moth_core::prefs::Prefs, members: &[String], release: &str) -> Result<bool, String> {
     use moth_core::finish_release::Pick;
     let today = chrono::Local::now().date_naive();
     let entry = |file: &str| crate::json_io::read_json(&data_dir.join(file)).ok().and_then(|d| d.get(release).cloned());
@@ -323,7 +357,7 @@ fn link_release(lang: moth_core::i18n::Lang, data_dir: &std::path::Path, prefs: 
         Pick::NoDateYet => None,
         Pick::Out => return Err(moth_core::i18n::tr(lang, "That game has no release date ahead yet.")),
     };
-    moth_core::finish_release::set_release(lang, prefs, std::slice::from_ref(&appid.to_string()), Some((release, day)), &|id| crate::finish_release::is_dlc(data_dir, id))?;
+    moth_core::finish_release::set_release(lang, prefs, members, Some((release, day)), &|id| crate::finish_release::is_dlc(data_dir, id))?;
     Ok(day.is_some())
 }
 
@@ -339,9 +373,16 @@ pub fn tonight_set_goal_before_now(state: State<AppState>, undo: State<UndoStore
         for appid in &appids {
             ensure_game_known(conn, appid)?;
         }
-        let games = goal_games(&appids, &release_appid)?;
-        for appid in &games {
-            clear_moved_note(conn, appid)?;
+        let groups = crate::tonight::copy_groups(conn, &state.data_dir, prefs).map_err(|e| e.to_string())?;
+        let mut games: Vec<Vec<String>> = Vec::new();
+        for appid in goal_games(&appids, &release_appid)? {
+            let members = crate::tonight::members_of(&groups, &appid);
+            if !games.contains(&members) {
+                for m in &members {
+                    clear_moved_note(conn, m)?;
+                }
+                games.push(members);
+            }
         }
         goals_before(crate::repo::language(conn), &state.data_dir, prefs, &games, &release_appid, chrono::Local::now().date_naive())
     })
@@ -365,11 +406,11 @@ fn goal_games(appids: &[String], release_appid: &str) -> Result<Vec<String>, Str
 }
 
 /// Links every game to the release and gives each its own goal (finish my run, main length); answers the toast.
-fn goals_before(lang: moth_core::i18n::Lang, data_dir: &std::path::Path, prefs: &mut moth_core::prefs::Prefs, games: &[String], release_appid: &str, today: chrono::NaiveDate) -> Result<String, String> {
+fn goals_before(lang: moth_core::i18n::Lang, data_dir: &std::path::Path, prefs: &mut moth_core::prefs::Prefs, games: &[Vec<String>], release_appid: &str, today: chrono::NaiveDate) -> Result<String, String> {
     let mut dated = true;
-    for appid in games {
-        dated = link_release(lang, data_dir, prefs, appid, release_appid)?;
-        moth_core::library_ops::set_goal(prefs, std::slice::from_ref(appid), moth_core::goal::Mode::FinishRun, moth_core::goal::Length::Main, today)?;
+    for members in games {
+        dated = link_release(lang, data_dir, prefs, members, release_appid)?;
+        moth_core::library_ops::set_goal(prefs, members, moth_core::goal::Mode::FinishRun, moth_core::goal::Length::Main, today)?;
     }
     Ok(toasts::goals_set_before(lang, games.len(), dated))
 }
@@ -382,11 +423,75 @@ mod tests {
     #[test]
     fn every_tonight_command_that_adds_or_sets_something_for_an_appid_checks_the_game_exists() {
         let source = include_str!("tonight.rs");
-        for name in ["move_in_queue", "tonight_queue_add_now", "tonight_set_pin_now", "tonight_set_due_now", "tonight_set_due_release_now", "tonight_set_goal_before_now", "tonight_set_reminder_now", "tonight_set_alert_now"] {
+        for name in ["move_in_queue", "queue_add", "tonight_set_pin_now", "tonight_set_due_now", "tonight_set_due_release_now", "tonight_set_goal_before_now", "tonight_set_reminder_now", "tonight_set_alert_now"] {
             let body = &source[source.find(&format!("fn {name}(")).unwrap()..];
             let head: String = body.lines().take(10).collect::<Vec<_>>().join("\n");
             assert!(head.contains("ensure_game_known"), "{name}");
         }
+    }
+
+    #[test]
+    fn a_pin_or_date_edit_in_plan_reaches_every_copy_of_the_game() {
+        let dir = std::env::temp_dir().join(format!("moth-live-edit-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let conn = crate::db::open(&dir.join("moth.sqlite3")).unwrap();
+        crate::game_kinds::tests::mixed_group(&conn, ["game", "game"]);
+        let mut prefs = moth_core::prefs::Prefs { selected: vec!["gog:9".into()], ..Default::default() };
+        let members = copies(&conn, &dir, &prefs, "gog:9").unwrap();
+        assert_eq!(members.len(), 2);
+        for row in ["gog:9", "1145360"] {
+            for m in &members {
+                prefs.plan_pins.insert(m.clone(), 1);
+                prefs.plan_due.insert(m.clone(), "2027-03-01".into());
+            }
+            apply_pin(&conn, &dir, &mut prefs, row, Some(0)).unwrap();
+            apply_due(&conn, &dir, &mut prefs, row, Some("2027-02-01".into())).unwrap();
+            assert_eq!((prefs.plan_pins.len(), moth_core::library_ops::pin_of(&prefs, &members)), (1, Some(0)));
+            assert_eq!((prefs.plan_due.len(), prefs.plan_due.get(&members[0]).map(String::as_str)), (1, Some("2027-02-01")));
+            apply_pin(&conn, &dir, &mut prefs, row, None).unwrap();
+            apply_due(&conn, &dir, &mut prefs, row, None).unwrap();
+            assert!(prefs.plan_pins.is_empty() && prefs.plan_due.is_empty());
+        }
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn moving_the_live_row_moves_the_queued_copy_which_keeps_its_pin_and_date() {
+        let dir = std::env::temp_dir().join(format!("moth-live-move-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let conn = crate::db::open(&dir.join("moth.sqlite3")).unwrap();
+        crate::game_kinds::tests::mixed_group(&conn, ["game", "game"]);
+        conn.execute("INSERT INTO local_games (appid, name) VALUES ('local:other', 'Other')", []).unwrap();
+        crate::live::with_state(&conn, |s| s.start_timer("1145360", chrono::Utc::now(), "t".into())).unwrap();
+        let mut prefs = moth_core::prefs::Prefs { selected: vec!["local:other".into(), "gog:9".into()], ..Default::default() };
+        prefs.plan_pins.insert("gog:9".into(), 1);
+        prefs.plan_due.insert("gog:9".into(), "2027-01-05".into());
+        assert!(move_in_queue(&conn, &dir, &mut prefs, "1145360", 0).unwrap().is_some());
+        assert_eq!(prefs.selected, ["gog:9", "local:other"]);
+        crate::live::with_state(&conn, |s| *s = Default::default()).unwrap();
+        assert_eq!((prefs.plan_pins.get("gog:9"), prefs.plan_due.get("gog:9").map(String::as_str)), (Some(&1), Some("2027-01-05")));
+        assert!(move_in_queue(&conn, &dir, &mut prefs, "gog:9", 1).unwrap().is_some());
+        assert_eq!(prefs.selected, ["local:other", "gog:9"]);
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn moving_or_removing_a_row_takes_every_queued_copy_and_loses_no_other_game() {
+        let dir = std::env::temp_dir().join(format!("moth-copy-move-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let conn = crate::db::open(&dir.join("moth.sqlite3")).unwrap();
+        crate::game_kinds::tests::mixed_group(&conn, ["game", "game"]);
+        repo::insert_local_game(&conn, "local:a", "Alpha").unwrap();
+        repo::insert_local_game(&conn, "local:b", "Beta").unwrap();
+        let mut prefs = moth_core::prefs::Prefs { selected: ["gog:9", "local:a", "1145360", "local:b"].map(String::from).to_vec(), ..Default::default() };
+        move_in_queue(&conn, &dir, &mut prefs, "local:b", 0).unwrap().unwrap();
+        assert_eq!(prefs.selected, ["local:b", "gog:9", "1145360", "local:a"]);
+        move_in_queue(&conn, &dir, &mut prefs, "gog:9", 2).unwrap().unwrap();
+        assert_eq!(prefs.selected, ["local:b", "local:a", "gog:9", "1145360"]);
+        let members = copies(&conn, &dir, &prefs, "gog:9").unwrap();
+        assert!(remove_from_queue(&mut prefs, &members));
+        assert_eq!(prefs.selected, ["local:b", "local:a"]);
+        std::fs::remove_dir_all(&dir).ok();
     }
 
     #[test]
@@ -397,10 +502,10 @@ mod tests {
         let text = next_year.format("%b %-d, %Y").to_string();
         std::fs::write(dir.join("dlc_releases.json"), format!(r#"{{"d1": {{"parent": "1", "name": "Expansion", "date": "{text}"}}}}"#)).unwrap();
         let mut prefs = moth_core::prefs::Prefs::default();
-        link_release(moth_core::i18n::Lang::English, &dir, &mut prefs, "1", "d1").unwrap();
+        link_release(moth_core::i18n::Lang::English, &dir, &mut prefs, &["1".to_string()], "d1").unwrap();
         assert_eq!(prefs.plan_due["1"], next_year.to_string());
         assert_eq!(prefs.plan_due_release["1"], "d1");
-        assert!(link_release(moth_core::i18n::Lang::English, &dir, &mut prefs, "1", "d2").is_err());
+        assert!(link_release(moth_core::i18n::Lang::English, &dir, &mut prefs, &["1".to_string()], "d2").is_err());
         assert_eq!(crate::finish_release::dlc_releases(&dir).len(), 1);
         std::fs::remove_dir_all(&dir).ok();
     }
@@ -416,11 +521,11 @@ mod tests {
         .unwrap();
         let mut prefs = moth_core::prefs::Prefs { wishlist: vec!["gog:1179418179".into(), "900".into(), "epic:new".into()], ..Default::default() };
         prefs.plan_due.insert("1".into(), "2026-12-24".into());
-        assert_eq!(link_release(moth_core::i18n::Lang::English, &dir, &mut prefs, "1", "gog:1179418179"), Ok(false));
+        assert_eq!(link_release(moth_core::i18n::Lang::English, &dir, &mut prefs, &["1".to_string()], "gog:1179418179"), Ok(false));
         assert_eq!(prefs.plan_due_release["1"], "gog:1179418179");
         assert!(!prefs.plan_due.contains_key("1"), "no day, so nothing is late or due");
-        assert_eq!(link_release(moth_core::i18n::Lang::English, &dir, &mut prefs, "2", "epic:new"), Ok(false), "never checked yet: the daily check will look");
-        assert_eq!(link_release(moth_core::i18n::Lang::English, &dir, &mut prefs, "3", "900"), Err("That game has no release date ahead yet.".to_string()));
+        assert_eq!(link_release(moth_core::i18n::Lang::English, &dir, &mut prefs, &["2".to_string()], "epic:new"), Ok(false), "never checked yet: the daily check will look");
+        assert_eq!(link_release(moth_core::i18n::Lang::English, &dir, &mut prefs, &["3".to_string()], "900"), Err("That game has no release date ahead yet.".to_string()));
         std::fs::remove_dir_all(&dir).ok();
     }
 
@@ -441,18 +546,18 @@ mod tests {
         let mut prefs = moth_core::prefs::Prefs { wishlist: vec!["900".into(), "gog:1179418179".into()], ..Default::default() };
         let today = chrono::Local::now().date_naive();
         let en = moth_core::i18n::Lang::English;
-        let toast = goals_before(en, &dir, &mut prefs, &["1".to_string(), "2".to_string()], "900", today).unwrap();
+        let toast = goals_before(en, &dir, &mut prefs, &[vec!["1".to_string()], vec!["2".to_string()]], "900", today).unwrap();
         assert_eq!(toast, "Goals set for 2 games.");
         for g in ["1", "2"] {
             assert_eq!((prefs.plan_due[g].as_str(), prefs.plan_due_release[g].as_str()), (ahead.to_string().as_str(), "900"), "{g}");
             assert!(prefs.game_goals.contains_key(g), "{g} has its own goal");
         }
-        assert_eq!(goals_before(en, &dir, &mut prefs, &["3".to_string()], "900", today).unwrap(), "Goal set for 1 game.");
-        let toast = goals_before(en, &dir, &mut prefs, &["4".to_string(), "5".to_string()], "gog:1179418179", today).unwrap();
+        assert_eq!(goals_before(en, &dir, &mut prefs, &[vec!["3".to_string()]], "900", today).unwrap(), "Goal set for 1 game.");
+        let toast = goals_before(en, &dir, &mut prefs, &[vec!["4".to_string()], vec!["5".to_string()]], "gog:1179418179", today).unwrap();
         assert_eq!(toast, "Goal set. Moth looks for a release date every day.");
         assert!(["4", "5"].iter().all(|g| prefs.plan_due_release[*g] == "gog:1179418179" && !prefs.plan_due.contains_key(*g) && prefs.game_goals.contains_key(*g)));
         let before = prefs.clone();
-        assert!(goals_before(en, &dir, &mut prefs, &["6".to_string()], "nope", today).is_err());
+        assert!(goals_before(en, &dir, &mut prefs, &[vec!["6".to_string()]], "nope", today).is_err());
         assert_eq!(prefs.plan_due_release.get("6"), None);
         assert_eq!(prefs.plan_due, before.plan_due);
         std::fs::remove_dir_all(&dir).ok();
@@ -477,6 +582,7 @@ mod tests {
             prefs.selected = vec!["292030".into(), "588650".into()];
             prefs.manual_times.extend([("292030".to_string(), 50.0), ("588650".to_string(), 20.0)]);
             let games = goal_games(&["292030".to_string(), "588650".to_string()], "gog:1179418179").unwrap();
+            let games: Vec<Vec<String>> = games.into_iter().map(|g| vec![g]).collect();
             goals_before(moth_core::i18n::Lang::English, &dir, &mut prefs, &games, "gog:1179418179", chrono::Local::now().date_naive()).unwrap();
             repo::save_prefs(&conn, &user, &prefs).unwrap();
 
@@ -533,9 +639,9 @@ mod tests {
     #[test]
     fn removing_a_game_that_is_not_in_the_queue_changes_nothing() {
         let mut prefs = moth_core::prefs::Prefs { selected: vec!["1".into(), "2".into()], ..Default::default() };
-        assert!(!remove_from_queue(&mut prefs, "9"));
+        assert!(!remove_from_queue(&mut prefs, &["9".into()]));
         assert_eq!(prefs.selected, vec!["1", "2"]);
-        assert!(remove_from_queue(&mut prefs, "1"));
+        assert!(remove_from_queue(&mut prefs, &["1".into()]));
         assert_eq!(prefs.selected, vec!["2"]);
     }
 }

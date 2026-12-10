@@ -72,7 +72,7 @@ fn settings(profile: ProfileIn, permission: PermissionState) -> SettingsInput {
         hours_per_week: 14.0,
         week_start: "monday".into(),
         stores: vec![
-            StoreIn { id: "steam".into(), connected: true, games: 902, synced: Some("today".into()), review: 0, ..Default::default() },
+            StoreIn { id: "steam".into(), connected: true, key_saved: true, games: 902, synced: Some("today".into()), review: 0, ..Default::default() },
             StoreIn { id: "gog".into(), connected: true, games: 94, synced: Some("today".into()), review: 0, ..Default::default() },
             StoreIn { id: "hoyoverse".into(), connected: true, games: 3, synced: None, review: 0, ..Default::default() },
         ],

@@ -1,5 +1,5 @@
 import { PanelCut } from "../../components/PanelParts";
-import { useState, type CSSProperties, type KeyboardEvent } from "react";
+import { useState, type CSSProperties, type KeyboardEvent, type MouseEvent } from "react";
 import type { CoverRef } from "../../bindings/CoverRef";
 import type { ProgressGroup } from "../../bindings/ProgressGroup";
 import type { ProgressStrip as Strip } from "../../bindings/ProgressStrip";
@@ -77,15 +77,34 @@ function Solo({ unit, zoom }: { unit: ProgressUnit; zoom: ProgressZoom | null })
   );
 }
 
-/** Opens a day's sheet; `tab` is the one day dot in the Tab order (today's, else the strip's last). */
-type DayPick = { open: (unit: ProgressUnit) => void; tab: string | null };
+/** Left/Right walk the columns (Home/End jump to the ends); the strip is one Tab stop and focus shows the column's line. */
+function walk(e: KeyboardEvent<HTMLElement>) {
+  const step = { ArrowRight: 1, ArrowLeft: -1, Home: -Infinity, End: Infinity }[e.key];
+  if (step === undefined) return;
+  const columns = [...(e.currentTarget.closest(".yp-chart")?.querySelectorAll<HTMLElement>(".yp-col") ?? [])];
+  const at = columns.indexOf(e.currentTarget);
+  const flip = Number.isFinite(step) && getComputedStyle(e.currentTarget).direction === "rtl" ? -1 : 1;
+  const next = columns[Math.min(columns.length - 1, Math.max(0, at + step * flip))];
+  if (!next || next === e.currentTarget) return;
+  e.preventDefault();
+  e.stopPropagation();
+  next.focus();
+}
 
-function Column({ unit, mode, dots, day: pick }: { unit: ProgressUnit; mode: Mode; dots: boolean; day: DayPick }) {
+function Column({ unit, mode, dots, stop, onPeek, onDay }: { unit: ProgressUnit; mode: Mode; dots: boolean; stop: boolean; onPeek: (aria: string) => void; onDay: (unit: ProgressUnit) => void }) {
   const value = unit.now || mode === "label";
   const Tag = dots && unit.date ? "button" : "span";
-  const day = Tag === "button" ? { type: "button" as const, "aria-haspopup": "dialog" as const, tabIndex: unit.date === pick.tab ? 0 : -1, "data-day": unit.date ?? undefined, onClick: () => pick.open(unit) } : { role: "img" };
+  const day =
+    Tag === "button"
+      ? { type: "button" as const, "aria-haspopup": "dialog" as const, "data-day": unit.date ?? undefined, onClick: (e: MouseEvent) => {
+            e.stopPropagation();
+            onPeek(unit.aria);
+            onDay(unit);
+          },
+        }
+      : { role: "img", onClick: () => onPeek(unit.aria) };
   return (
-    <Tag className="yp-col" {...day} aria-label={unit.aria} data-now={unit.now} data-best={unit.best} title={unit.aria} style={{ "--h": pct(unit.fraction, 2) } as CSSProperties}>
+    <Tag className="yp-col" {...day} tabIndex={stop ? 0 : -1} onFocus={() => onPeek(unit.aria)} onKeyDown={walk} aria-label={unit.aria} data-now={unit.now} data-best={unit.best} title={unit.aria} style={{ "--h": pct(unit.fraction, 2) } as CSSProperties}>
       {dots ? (
         <span className="yp-dotw">
           {value && <em className="yp-val">{unit.hours_label}</em>}
@@ -107,26 +126,12 @@ function Column({ unit, mode, dots, day: pick }: { unit: ProgressUnit; mode: Mod
   );
 }
 
-/** Left and right move between the day dots, Home and End jump to the ends; the strip is one Tab stop. */
-function moveDay(e: KeyboardEvent<HTMLDivElement>) {
-  const step = { ArrowRight: 1, ArrowLeft: -1, Home: -Infinity, End: Infinity }[e.key];
-  if (step === undefined) return;
-  const days = Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>("button[data-day]"));
-  const at = days.indexOf(document.activeElement as HTMLButtonElement);
-  if (at < 0) return;
-  e.preventDefault();
-  const rtl = getComputedStyle(e.currentTarget).direction === "rtl" && Number.isFinite(step) ? -1 : 1;
-  const next = days[Math.min(days.length - 1, Math.max(0, at + step * rtl))];
-  days.forEach((d) => (d.tabIndex = d === next ? 0 : -1));
-  next?.focus();
-}
-
-function Group({ group, mode, dots, onPick, day }: { group: ProgressGroup; mode: Mode; dots: boolean; onPick: ProgressStripProps["onPick"]; day: DayPick }) {
+function Group({ group, mode, dots, onPick, stop, onPeek, onDay }: { group: ProgressGroup; mode: Mode; dots: boolean; onPick: ProgressStripProps["onPick"]; stop: ProgressUnit | undefined; onPeek: (aria: string) => void; onDay: (unit: ProgressUnit) => void }) {
   const body = (
     <>
-      <span className="yp-cols">
+      <span className="yp-cols" onClick={group.pickable ? () => onPick(group.month, group.year) : undefined}>
         {group.units.map((u) => (
-          <Column key={u.label} unit={u} mode={mode} dots={dots} day={day} />
+          <Column key={u.label} unit={u} mode={mode} dots={dots} stop={u === stop} onPeek={onPeek} onDay={onDay} />
         ))}
       </span>
       <span className="yp-group-label">{group.label}</span>
@@ -181,9 +186,11 @@ export function ProgressStrip({ strip, onPick }: ProgressStripProps) {
   const units = strip.groups.flatMap((g) => g.units);
   const mode = modeOf(units.length);
   const dots = strip.kind === "days";
+  const [peek, setPeek] = useState<string | null>(null);
   const [day, setDay] = useState<ProgressUnit | null>(null);
-  const dated = units.filter((u) => u.date);
-  const pick: DayPick = { open: setDay, tab: (dated.find((u) => u.now) ?? dated.at(-1))?.date ?? null };
+  const seen = units.find((u) => u.aria === peek);
+  const stop = seen ?? units.find((u) => u.now) ?? (dots ? units.filter((u) => u.date).at(-1) : undefined) ?? units[0];
+  const peeked = seen?.aria ?? null;
   return (
     <div className="yr-months-row yp-row">
       <div className="yp" data-mode={mode} data-count={units.length <= 5 ? "few" : "many"} data-chart={dots ? "dots" : "bars"}>
@@ -192,11 +199,16 @@ export function ProgressStrip({ strip, onPick }: ProgressStripProps) {
             <Solo unit={units[0]} zoom={strip.zoom} />
           ) : (
             <>
-              <div className="yp-chart" role="list" aria-label={chartLabel(strip.kind)} onKeyDown={dots ? moveDay : undefined}>
+              <div className="yp-chart" role="list" aria-label={chartLabel(strip.kind)}>
                 {strip.groups.map((g) => (
-                  <Group key={g.label} group={g} mode={mode} dots={dots} onPick={onPick} day={pick} />
+                  <Group key={g.label} group={g} mode={mode} dots={dots} onPick={onPick} stop={stop} onPeek={setPeek} onDay={setDay} />
                 ))}
               </div>
+              {peeked && (
+                <span className="yp-list-title" role="status">
+                  {peeked}
+                </span>
+              )}
               {(mode === "mid" || mode === "dense") && (strip.same_top ? <SameTop same={strip.same_top} /> : <TopList strip={strip} />)}
             </>
           )}

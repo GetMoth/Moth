@@ -53,3 +53,27 @@ describe("avatar menu entries", () => {
     expect(screen.queryByRole("menuitem", { name: "Search" })).toBeNull();
   });
 });
+
+describe("avatar menu keyboard", () => {
+  it("focuses the first entry, moves with the arrows and gives focus back on Escape", async () => {
+    renderApp("tonight");
+    const user = userEvent.setup();
+    const button = await screen.findByRole("button", { name: "Profile" });
+    await user.click(button);
+    const items = screen.getAllByRole("menuitem");
+    await waitFor(() => expect(items[0]).toHaveFocus());
+    await user.keyboard("{ArrowDown}");
+    expect(items[1]).toHaveFocus();
+    await user.keyboard("{End}");
+    expect(items.at(-1)).toHaveFocus();
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(button).toHaveFocus());
+  });
+});
+
+describe("page name", () => {
+  it("is the window title", async () => {
+    renderApp("library");
+    await waitFor(() => expect(document.title).toBe("Library · Moth"));
+  });
+});

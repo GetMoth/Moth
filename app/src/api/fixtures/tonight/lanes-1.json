@@ -563,10 +563,12 @@
         "install_note": null,
         "goal_flag": null,
         "basis": {
+          "hours": 39.0,
+          "length": "main",
+          "kind": "hltb",
           "label": "39h main story · HowLongToBeat",
           "length_label": "39h main story",
-          "source": "HowLongToBeat",
-          "kind": "hltb"
+          "source": "HowLongToBeat"
         }
       },
       {
@@ -610,10 +612,12 @@
         "install_note": null,
         "goal_flag": null,
         "basis": {
+          "hours": 15.0,
+          "length": "main",
+          "kind": "hltb",
           "label": "15h main story · HowLongToBeat",
           "length_label": "15h main story",
-          "source": "HowLongToBeat",
-          "kind": "hltb"
+          "source": "HowLongToBeat"
         }
       },
       {
@@ -640,10 +644,12 @@
         "install_note": "Not installed",
         "goal_flag": null,
         "basis": {
+          "hours": 24.0,
+          "length": "main",
+          "kind": "hltb",
           "label": "24h main story · HowLongToBeat",
           "length_label": "24h main story",
-          "source": "HowLongToBeat",
-          "kind": "hltb"
+          "source": "HowLongToBeat"
         }
       },
       {
@@ -695,10 +701,12 @@
         "install_note": null,
         "goal_flag": null,
         "basis": {
+          "hours": 18.0,
+          "length": "main",
+          "kind": "hltb",
           "label": "18h main story · HowLongToBeat",
           "length_label": "18h main story",
-          "source": "HowLongToBeat",
-          "kind": "hltb"
+          "source": "HowLongToBeat"
         }
       },
       {
@@ -725,10 +733,12 @@
         "install_note": "Not installed",
         "goal_flag": null,
         "basis": {
+          "hours": 110.0,
+          "length": "main",
+          "kind": "hltb",
           "label": "110h main story · HowLongToBeat",
           "length_label": "110h main story",
-          "source": "HowLongToBeat",
-          "kind": "hltb"
+          "source": "HowLongToBeat"
         }
       }
     ]
@@ -978,7 +988,7 @@
     ]
   },
   "radar": {
-    "subtitle": "6 wishlisted games and DLC; next out is Slay the Spire 2 in 18 days.",
+    "subtitle": "6 wishlisted games and DLC; next out is Replaced in 34 days.",
     "items": [
       {
         "appid": "1145350",
@@ -1167,51 +1177,6 @@
         "added_text": "Added 7 Aug"
       },
       {
-        "appid": "2868840",
-        "name": "Slay the Spire 2",
-        "glow": {
-          "brightness": 0.9217600000000001,
-          "saturate": 0.8936000000000001,
-          "ring": "strong",
-          "pool": 0.6560000000000001,
-          "pull": 0.6560000000000001,
-          "moths": [
-            {
-              "duration_s": 2.6,
-              "delay_s": -0.0,
-              "reverse": false,
-              "size_px": 3.6,
-              "colour": "#ffd08c",
-              "flutter_s": 0.6
-            },
-            {
-              "duration_s": 3.4,
-              "delay_s": -1.1,
-              "reverse": true,
-              "size_px": 3.1,
-              "colour": "#c3aeff",
-              "flutter_s": 0.8
-            }
-          ]
-        },
-        "date": "2026-10-14",
-        "day_of_month": 14,
-        "month": "Oct",
-        "out": false,
-        "days_until": 18,
-        "when": "In 18 days",
-        "line": "",
-        "in_up_next": false,
-        "alert": false,
-        "dlc_of": null,
-        "stores": [
-          "Steam",
-          "GOG"
-        ],
-        "year": "",
-        "added_text": "Added 19 Aug"
-      },
-      {
         "appid": "1663850",
         "name": "Replaced",
         "glow": {
@@ -1247,6 +1212,34 @@
         ],
         "year": "",
         "added_text": "Added 8 Aug"
+      },
+      {
+        "appid": "2769570",
+        "name": "Fable",
+        "glow": {
+          "brightness": 0.64944,
+          "saturate": 0.5384,
+          "ring": "none",
+          "pool": 0.0,
+          "pull": 0.064,
+          "moths": []
+        },
+        "date": "2027-02-23",
+        "day_of_month": 23,
+        "month": "Feb",
+        "out": false,
+        "days_until": 150,
+        "when": "In 150 days",
+        "line": "",
+        "in_up_next": false,
+        "alert": false,
+        "dlc_of": null,
+        "stores": [
+          "Steam",
+          "GOG"
+        ],
+        "year": "2027",
+        "added_text": "Added 16 Aug"
       }
     ],
     "total": 6,
@@ -1257,21 +1250,21 @@
         "2592160",
         "1903340",
         "1569580",
-        "2868840",
-        "1663850"
+        "1663850",
+        "2769570"
       ],
       "name": [
         "1569580",
         "1903340",
         "2592160",
+        "2769570",
         "1145350",
-        "1663850",
-        "2868840"
+        "1663850"
       ],
       "added": [
         "1145350",
         "1903340",
-        "2868840",
+        "2769570",
         "2592160",
         "1663850",
         "1569580"

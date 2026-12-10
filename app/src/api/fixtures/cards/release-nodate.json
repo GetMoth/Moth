@@ -335,27 +335,27 @@
         "release_label": "Before a release",
         "options": [
           {
-            "appid": "2778800",
-            "name": "Hades II DLC",
-            "date_label": "10 Dec",
-            "when_label": "In 75 days",
+            "appid": "4124760",
+            "name": "Frostpunk 2: The Surge",
+            "date_label": "14 Dec",
+            "when_label": "In 79 days",
             "verdict": {
-              "label": "63 days to spare",
+              "label": "67 days to spare",
               "tone": "good"
             },
             "pickable": true
           },
           {
-            "appid": "1030300",
-            "name": "Silksong Sea of Sorrow",
+            "appid": "2769570",
+            "name": "Fable",
             "date_label": "No date yet",
             "when_label": "On your wishlist",
             "verdict": null,
             "pickable": true
           },
           {
-            "appid": "2868840",
-            "name": "Slay the Spire 2",
+            "appid": "gog:1179418179",
+            "name": "The Witcher 3: Wild Hunt — Songs of the Past",
             "date_label": "No date yet",
             "when_label": "On your wishlist",
             "verdict": null,
@@ -363,11 +363,11 @@
           }
         ],
         "chosen": {
-          "appid": "2868840",
-          "name": "Slay the Spire 2",
+          "appid": "2769570",
+          "name": "Fable",
           "title": "5 Nov",
           "date_label": "5 Nov",
-          "sub": "Slay the Spire 2 has no date now",
+          "sub": "Fable has no date now",
           "has_date": false,
           "track": null,
           "moved": null

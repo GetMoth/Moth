@@ -82,7 +82,7 @@
       "name": "Steam Deck",
       "icon": "game-controller",
       "this_device": false,
-      "sub": "SteamOS · 同じネットワーク · 最終接続 5 分前",
+      "sub": "SteamOS · 同じネットワーク · 最終接続 5分前",
       "state": "ok",
       "chip": {
         "label": "同期済み",
@@ -97,7 +97,7 @@
         },
         {
           "label": "最終接続",
-          "value": "5 分前"
+          "value": "5分前"
         },
         {
           "label": "経由",

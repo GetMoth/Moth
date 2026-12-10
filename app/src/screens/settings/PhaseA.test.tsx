@@ -1,6 +1,7 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { steamExpanded } from "./steamExpanded.testkit";
 import { renderApp } from "../../testApp";
 import { openDetail, openGroup } from "./settingsNav";
 import { forgetSettingsGroup } from "./target";
@@ -69,7 +70,7 @@ describe("Settings v22", () => {
   });
 
   it("the Steam row keeps its key field, with no Optional tag, a hint that the key reads the library, and a Get a key link", async () => {
-    renderApp("settings");
+    renderApp("settings", steamExpanded());
     await openGroup("Stores");
     expect(await screen.findByText("Steam Web API key")).toBeInTheDocument();
     expect(screen.queryByText("Optional")).toBeNull();

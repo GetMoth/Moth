@@ -66,11 +66,11 @@ impl GameGoal {
 
 /// The goal a game has: its stored one, or, for a game that only has an old Finish by date, a run of the main
 /// length started on `today`.
-pub fn goal_of(prefs: &crate::prefs::Prefs, appid: &str, today: NaiveDate) -> Option<GameGoal> {
-    if let Some(g) = prefs.game_goals.get(appid).and_then(|b| GameGoal::from_body(b)) {
+pub fn goal_of(prefs: &crate::prefs::Prefs, members: &[String], today: NaiveDate) -> Option<GameGoal> {
+    if let Some(g) = crate::library_ops::held(&prefs.game_goals, members).and_then(|b| GameGoal::from_body(b)) {
         return Some(g);
     }
-    prefs.plan_due.contains_key(appid).then_some(GameGoal { mode: Mode::FinishRun, length: Length::Main, start_day: today })
+    crate::library_ops::held(&prefs.plan_due, members).is_some().then_some(GameGoal { mode: Mode::FinishRun, length: Length::Main, start_day: today })
 }
 
 /// One session of the goal's game.
@@ -233,6 +233,24 @@ pub fn progress(i: &GoalInput) -> GoalProgress {
     }
 }
 
+pub fn effective_length([main, extras, full]: [Option<f64>; 3], length: Length) -> Length {
+    match length {
+        Length::Complete if full.is_some() => Length::Complete,
+        Length::Complete | Length::Extras if extras.is_some() => Length::Extras,
+        Length::Complete | Length::Extras if main.is_some() => Length::Main,
+        other => other,
+    }
+}
+
+pub fn saved_length_hours(lengths: [Option<f64>; 3], length: Length) -> Option<f64> {
+    let [main, extras, full] = lengths;
+    match effective_length(lengths, length) {
+        Length::Main => main,
+        Length::Extras => extras,
+        Length::Complete => full,
+    }
+}
+
 #[cfg(test)]
 mod stored_tests {
     use super::*;
@@ -253,11 +271,11 @@ mod stored_tests {
     fn an_old_finish_by_date_reads_as_a_main_length_run_started_today() {
         let mut p = Prefs::default();
         p.plan_due.insert("1".into(), "2026-12-01".into());
-        let g = goal_of(&p, "1", day("2026-11-09")).unwrap();
+        let g = goal_of(&p, &["1".to_string()], day("2026-11-09")).unwrap();
         assert_eq!((g.mode, g.length, g.start_day), (Mode::FinishRun, Length::Main, day("2026-11-09")));
-        assert!(goal_of(&p, "2", day("2026-11-09")).is_none());
+        assert!(goal_of(&p, &["2".to_string()], day("2026-11-09")).is_none());
         p.game_goals.insert("2".into(), g.to_body());
-        assert!(goal_of(&p, "2", day("2026-11-09")).is_some());
+        assert!(goal_of(&p, &["2".to_string()], day("2026-11-09")).is_some());
     }
 }
 
@@ -368,5 +386,22 @@ mod tests {
         let mut old = input(&s);
         old.start_day = d("2025-01-01");
         assert_eq!(progress(&old).weeks.len(), MAX_BARS);
+    }
+}
+
+#[cfg(test)]
+mod saved_length_tests {
+    use super::*;
+
+    #[test]
+    fn a_saved_goal_without_its_length_races_the_next_shorter_one() {
+        let only_main = [Some(40.0), None, None];
+        assert_eq!(saved_length_hours(only_main, Length::Complete), Some(40.0));
+        assert_eq!(saved_length_hours(only_main, Length::Extras), Some(40.0));
+        assert_eq!(saved_length_hours([Some(10.0), Some(15.0), None], Length::Complete), Some(15.0));
+        assert_eq!(saved_length_hours([None, None, None], Length::Complete), None);
+        assert_eq!(effective_length(only_main, Length::Extras), Length::Main);
+        assert_eq!(effective_length([Some(10.0), Some(15.0), None], Length::Complete), Length::Extras);
+        assert_eq!(effective_length([None, None, None], Length::Complete), Length::Complete);
     }
 }

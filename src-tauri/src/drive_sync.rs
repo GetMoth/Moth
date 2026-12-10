@@ -13,6 +13,7 @@ use tauri::{Manager, State};
 
 use crate::commands::AppState;
 use crate::device_sync::{begin, guard_own_id, repair_stream, Mend, exported_up_to, import_chunks, out_key, finish, load_or_create_key, pending_events, random_bytes, record_export, Report, at};
+use moth_core::sync_compat::{self, SyncLevel};
 use moth_core::sync_failure::{SyncReason, SyncStep};
 use crate::loopback::{b64url, pkce};
 use crate::{secrets, session_events};
@@ -320,7 +321,56 @@ fn export(conn: &Connection, store: &dyn Store, key: &SyncKey, own: &DeviceId, l
     Ok(if uploaded { events.len() } else { 0 })
 }
 
+fn about_name(device: &DeviceId) -> String {
+    format!("{}.{}", device.as_str(), sync_compat::ABOUT_FILE)
+}
+
+/// Keeps one sealed `moth-about` file (this device's sync level) on Drive, as the folder transport does: written
+/// when missing, unreadable under this key or of another level, and older copies removed after the new one is up.
+/// Never fails the pass: it only feeds the version notice.
+fn write_about(store: &dyn Store, key: &SyncKey, own: &DeviceId, listed: &[Entry]) {
+    let level = SyncLevel::THIS_BUILD;
+    let name = about_name(own);
+    let mine: Vec<&Entry> = listed.iter().filter(|e| e.name == name).collect();
+    let written = (|| -> Result<()> {
+        if let [only] = mine[..] {
+            if store.download(&only.id).ok().and_then(|bytes| sync_compat::open_about(key, own, &bytes)) == Some(level) {
+                return Ok(());
+            }
+        }
+        store.upload(&name, &sync_compat::seal_about(key, random_bytes::<NONCE_LEN>(), own, level))?;
+        for old in mine {
+            store.delete(&old.id)?;
+        }
+        Ok(())
+    })();
+    if let Err(e) = written {
+        log::debug!("sync level not written transport=drive reason={}", moth_core::diag_log::value(&format!("{e:#}")));
+    }
+}
+
+/// Reads the other devices' `moth-about` files that open under this key into the peer ledger; the highest level
+/// wins when a device left more than one. A missing or unreadable file changes nothing.
+fn read_abouts(conn: &Connection, store: &dyn Store, key: &SyncKey, own: &DeviceId, listed: &[Entry]) {
+    let mut levels: std::collections::BTreeMap<DeviceId, SyncLevel> = Default::default();
+    for entry in listed {
+        let Some(device) = entry.name.strip_suffix(sync_compat::ABOUT_FILE).and_then(|d| d.strip_suffix('.')).and_then(|d| DeviceId::new(d).ok()) else { continue };
+        if crate::device_sync::is_ours(conn, own, &device) || crate::sync_peers::is_forgotten(conn, device.as_str()) {
+            continue;
+        }
+        let Some(level) = store.download(&entry.id).ok().and_then(|bytes| sync_compat::open_about(key, &device, &bytes)) else { continue };
+        let higher = levels.get(&device).is_none_or(|have| (level.version, level.min_reader) > (have.version, have.min_reader));
+        if higher {
+            levels.insert(device, level);
+        }
+    }
+    for (device, level) in levels {
+        crate::sync_peers::note_level(conn, device.as_str(), Some(level));
+    }
+}
+
 fn import(conn: &Connection, store: &dyn Store, key: &SyncKey, own: &DeviceId, listed: &[Entry], report: &mut Report) -> Result<()> {
+    read_abouts(conn, store, key, own, listed);
     let mut by_device: std::collections::BTreeMap<DeviceId, Vec<(u64, u64, &Entry)>> = Default::default();
     for entry in listed {
         if let Some((device, first, last)) = parse_file_name(&entry.name) {
@@ -363,6 +413,7 @@ fn drive_pass(conn: &Connection, store: &dyn Store, key: &SyncKey, stop: &dyn Fn
         let upload = |first, last, bytes: &[u8]| store.upload(&file_name(&stream, first, last), bytes);
         repair_stream(conn, key, &stream, &history, |entry| store.download(&entry.id).map_err(|e| e.to_string()), Mend { sent_key: PRELOG_OUT_KEY, rewrite: &upload });
     }
+    write_about(store, key, &own, &listed);
     let exported = export_all(conn, store, key, &own, &listed);
     let mut report = Report { exported: *exported.as_ref().unwrap_or(&0), ..Report::default() };
     let imported = import(conn, store, key, &own, &listed, &mut report);
@@ -468,22 +519,30 @@ mod tests {
     use std::cell::RefCell;
 
     #[derive(Default)]
-    struct Fake(RefCell<Vec<(String, String, Vec<u8>)>>, std::cell::Cell<usize>);
+    /// Chunks in `.0`, `moth-about` files in `.2`, so chunk tests count and index only chunks.
+    struct Fake(RefCell<Vec<(String, String, Vec<u8>)>>, std::cell::Cell<usize>, RefCell<Vec<(String, String, Vec<u8>)>>);
+
+    impl Fake {
+        fn shelf(&self, name: &str) -> &RefCell<Vec<(String, String, Vec<u8>)>> {
+            if name.ends_with(sync_compat::ABOUT_FILE) { &self.2 } else { &self.0 }
+        }
+    }
 
     impl Store for Fake {
         fn list(&self) -> Result<Vec<Entry>> {
-            Ok(self.0.borrow().iter().map(|(id, name, bytes)| Entry { id: id.clone(), name: name.clone(), size: Some(bytes.len() as u64) }).collect())
+            Ok(self.0.borrow().iter().chain(self.2.borrow().iter()).map(|(id, name, bytes)| Entry { id: id.clone(), name: name.clone(), size: Some(bytes.len() as u64) }).collect())
         }
         fn download(&self, id: &str) -> Result<Vec<u8>> {
-            self.0.borrow().iter().find(|f| f.0 == id).map(|f| f.2.clone()).ok_or_else(|| anyhow!("gone"))
+            self.0.borrow().iter().chain(self.2.borrow().iter()).find(|f| f.0 == id).map(|f| f.2.clone()).ok_or_else(|| anyhow!("gone"))
         }
         fn upload(&self, name: &str, bytes: &[u8]) -> Result<()> {
             let id = format!("id{}", self.1.replace(self.1.get() + 1));
-            self.0.borrow_mut().push((id, name.into(), bytes.to_vec()));
+            self.shelf(name).borrow_mut().push((id, name.into(), bytes.to_vec()));
             Ok(())
         }
         fn delete(&self, id: &str) -> Result<()> {
             self.0.borrow_mut().retain(|f| f.0 != id);
+            self.2.borrow_mut().retain(|f| f.0 != id);
             Ok(())
         }
     }
@@ -502,6 +561,28 @@ mod tests {
 
     fn sessions(conn: &Connection) -> i64 {
         conn.query_row("SELECT count(*) FROM sessions", [], |r| r.get(0)).unwrap()
+    }
+
+    #[test]
+    fn each_device_leaves_one_sync_level_file_on_drive_and_learns_the_others() {
+        let (a, b, drive) = (mem(), mem(), Fake::default());
+        let (id_a, id_b) = (session_events::device_id(&a).unwrap(), session_events::device_id(&b).unwrap());
+        sync_drive(&a, &drive, &key(1)).unwrap();
+        sync_drive(&b, &drive, &key(1)).unwrap();
+        sync_drive(&a, &drive, &key(1)).unwrap();
+        let abouts = |id: &DeviceId| drive.2.borrow().iter().filter(|f| f.1 == about_name(id)).count();
+        assert_eq!((abouts(&id_a), abouts(&id_b)), (1, 1), "one each, never listed as a chunk");
+        assert!(parse_file_name(&about_name(&id_a)).is_none());
+        assert_eq!(crate::sync_peers::peer_sync(&a, id_b.as_str(), "B").level, Some(SyncLevel::THIS_BUILD));
+        assert_eq!(crate::sync_peers::peer_sync(&b, id_a.as_str(), "A").level, Some(SyncLevel::THIS_BUILD));
+        let uploads = drive.1.get();
+        sync_drive(&a, &drive, &key(1)).unwrap();
+        assert_eq!(drive.1.get(), uploads, "an unchanged level is not uploaded again");
+        drive.2.borrow_mut().iter_mut().filter(|f| f.1 == about_name(&id_a)).for_each(|f| f.2 = b"garbage".to_vec());
+        sync_drive(&a, &drive, &key(1)).unwrap();
+        assert_eq!(abouts(&id_a), 1, "a damaged file is replaced, not added to");
+        let bytes = drive.2.borrow().iter().find(|f| f.1 == about_name(&id_a)).unwrap().2.clone();
+        assert_eq!(sync_compat::open_about(&key(1), &id_a, &bytes), Some(SyncLevel::THIS_BUILD));
     }
 
     #[test]

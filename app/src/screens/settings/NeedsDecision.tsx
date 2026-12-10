@@ -2,6 +2,7 @@ import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { useApi } from "../../api";
 import type { DecisionRow } from "../../bindings/DecisionRow";
 import type { DecisionsView } from "../../bindings/DecisionsView";
+import type { RemoveOption } from "../../bindings/RemoveOption";
 import type { TwinChoice } from "../../bindings/TwinChoice";
 import { Button } from "../../components/Button";
 import { Cover } from "../../components/Cover";
@@ -12,27 +13,88 @@ import { promptsFor } from "../../pad/prompts";
 import { usePadAction } from "../../pad/usePadAction";
 import { usePrompts } from "../../pad/usePrompts";
 import { useDisplay } from "../../shell/display";
+import { Dialog } from "../../components/Dialog";
+import { t } from "../../i18n/t";
 
 function RemoveMenu({ row, onRemove }: { row: DecisionRow; onRemove: (eventId: string) => void }) {
   const [open, setOpen] = useState(false);
+  const [asking, setAsking] = useState<RemoveOption | null>(null);
+  const box = useRef<HTMLSpanElement>(null);
   const menu = row.remove;
+  useEffect(() => {
+    if (!open) return;
+    box.current?.querySelector<HTMLButtonElement>(".nd-menu-item")?.focus();
+    const away = (e: Event) => {
+      if (!box.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      e.stopPropagation();
+      setOpen(false);
+      box.current?.querySelector<HTMLButtonElement>("button")?.focus();
+    };
+    document.addEventListener("pointerdown", away);
+    window.addEventListener("keydown", onKey, true);
+    return () => {
+      document.removeEventListener("pointerdown", away);
+      window.removeEventListener("keydown", onKey, true);
+    };
+  }, [open]);
   if (!menu) return null;
   return (
-    <span className="nd-remove">
-      <Button size="sm" variant="ghost" aria-expanded={open} aria-haspopup="menu" onClick={() => setOpen(!open)}>
+    <span className="nd-remove" ref={box} onBlur={(e) => e.relatedTarget && !e.currentTarget.contains(e.relatedTarget) && setOpen(false)}>
+      <Button size="sm" variant="ghost" aria-expanded={open} onClick={() => setOpen(!open)}>
         {menu.label}
       </Button>
       {open && (
-        <span className="nd-menu" role="menu" aria-label={menu.title}>
+        <span className="nd-menu" role="group" aria-label={menu.title}>
           <span className="st-row-sub">{menu.title}</span>
           {menu.options.map((o) => (
-            <button key={o.event_id} type="button" role="menuitem" className="nd-menu-item" onClick={() => onRemove(o.event_id)}>
+            <button
+              key={o.event_id}
+              type="button"
+              className="nd-menu-item"
+              onClick={() => {
+                box.current?.querySelector<HTMLButtonElement>("button")?.focus();
+                setOpen(false);
+                setAsking(o);
+              }}
+            >
               <span className="st-row-label">{o.device}</span>
               <span className="st-row-sub">{o.text}</span>
             </button>
           ))}
           <span className="st-row-sub">{menu.note}</span>
         </span>
+      )}
+      {asking && (
+        <Dialog
+          alert
+          title={menu.label}
+          onClose={() => setAsking(null)}
+          actions={
+            <>
+              <Button variant="ghost" autoFocus onClick={() => setAsking(null)}>
+                {t("Cancel")}
+              </Button>
+              <Button
+                variant="primary"
+                onClick={() => {
+                  setAsking(null);
+                  onRemove(asking.event_id);
+                }}
+              >
+                {t("Remove")}
+              </Button>
+            </>
+          }
+        >
+          <p>{row.title}</p>
+          <p>
+            {asking.device} · {asking.text}
+          </p>
+          <p>{menu.note}</p>
+        </Dialog>
       )}
     </span>
   );
@@ -79,7 +141,9 @@ export function NeedsDecision({ appid }: { appid?: string } = {}) {
       ));
   };
 
+  const [merging, setMerging] = useState(false);
   const mergeAll = () => {
+    setMerging(false);
     setError(null);
     once("merge-all", () =>
       api.mergeIdenticalTwins().then(
@@ -147,9 +211,35 @@ export function NeedsDecision({ appid }: { appid?: string } = {}) {
         </div>
       ))}
       {view.merge_all && (
-        <button type="button" className="st-link" onClick={mergeAll}>
+        <button type="button" className="st-link" onClick={() => setMerging(true)}>
           {view.merge_all}
         </button>
+      )}
+      {merging && view.merge_all && (
+        <Dialog
+          alert
+          title={view.merge_all}
+          onClose={() => setMerging(false)}
+          actions={
+            <>
+              <Button variant="ghost" autoFocus onClick={() => setMerging(false)}>
+                {t("Cancel")}
+              </Button>
+              <Button variant="primary" onClick={mergeAll}>
+                {view.merge_all}
+              </Button>
+            </>
+          }
+        >
+          {view.rows
+            .filter((r) => r.suggest_merge && r.can_merge)
+            .map((r) => (
+              <p key={r.key}>
+                {r.title}
+                {r.keeps && <> · {r.keeps}</>}
+              </p>
+            ))}
+        </Dialog>
       )}
       {done && (
         <p role="status" className="st-row-sub">

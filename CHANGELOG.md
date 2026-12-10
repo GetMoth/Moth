@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.1 (2026-12-08)
+## 0.1.1 (2026-12-09)
 
 A new setup on computer and phone, prices without a key, and more of Moth in your language.
 
@@ -15,6 +15,7 @@ A new setup on computer and phone, prices without a key, and more of Moth in you
 
 - Deals and wishlist prices work without a key, from CheapShark. Converted prices say "about".
 - A game without a length says why, with two ways to fix it. HowLongToBeat and IGDB are explained in one place.
+- Game lengths now come over to your phone when it syncs with your computer.
 
 ### Languages and wording
 
@@ -23,10 +24,9 @@ A new setup on computer and phone, prices without a key, and more of Moth in you
 
 ### Layout and fixes
 
-- Desktop panels can be resized again. Phone, TV and Steam Deck stay fixed.
-- Fixed overlapping rows in Settings, and the theme list no longer shows a scroll bar.
+- Desktop panels can be resized again, and rows in Settings no longer overlap.
 - A synced profile picture now arrives sharp, and undoing setup keeps choices made on your other devices.
-- Pages load with the Moth mark, and What's new groups the changes under headings.
+- Failed syncs and price loads now say so, and disconnecting a store or removing a key asks first.
 
 ## 0.1.0 (2026-10-22)
 

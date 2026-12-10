@@ -1,16 +1,10 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useApi } from "../api";
-import type { LiveStatus } from "../bindings/LiveStatus";
-import { LiveContext, type LiveLoad } from "./liveState";
+import { LiveContext, LiveFlagsContext, stillSame, type LiveLoad } from "./liveState";
 import { messageOf } from "../api/errors";
 
 export const LIVE_POLL_MS = 4000;
 export const LIVE_RETRY_MS = 15000;
-
-function stillSame(a: LiveStatus, b: LiveStatus): boolean {
-  const ticking = !!a.live && !a.live.paused;
-  return !ticking && JSON.stringify(a) === JSON.stringify(b);
-}
 
 export function LiveProvider({ children, pollMs = LIVE_POLL_MS, retryMs = LIVE_RETRY_MS }: { children: ReactNode; pollMs?: number; retryMs?: number }) {
   const api = useApi();
@@ -43,7 +37,8 @@ export function LiveProvider({ children, pollMs = LIVE_POLL_MS, retryMs = LIVE_R
         .then((status) => {
           inFlight = false;
           if (cancelled) return;
-          setLoad((prev) => (prev.kind === "ready" && stillSame(prev.status, status) ? prev : { kind: "ready", status, fetchedAt: Date.now() }));
+          const at = Date.now();
+          setLoad((prev) => (prev.kind === "ready" && stillSame(prev.status, status, (at - prev.fetchedAt) / 1000) ? prev : { kind: "ready", status, fetchedAt: at }));
           arm(pollMs);
         })
         .catch((e: unknown) => {
@@ -54,18 +49,27 @@ export function LiveProvider({ children, pollMs = LIVE_POLL_MS, retryMs = LIVE_R
         });
     };
     poll();
-    const onVisible = () => {
+    const refresh = () => {
       if (document.hidden) return;
       if (inFlight) again = true;
       else poll();
     };
-    document.addEventListener("visibilitychange", onVisible);
+    document.addEventListener("visibilitychange", refresh);
+    const offLive = api.onLiveChanged(refresh);
     return () => {
       cancelled = true;
+      offLive();
       clearTimeout(timer);
-      document.removeEventListener("visibilitychange", onVisible);
+      document.removeEventListener("visibilitychange", refresh);
     };
   }, [api, pollMs, retryMs]);
 
-  return <LiveContext.Provider value={load}>{children}</LiveContext.Provider>;
+  const hasLive = load.kind === "ready" && !!load.status.live;
+  const paused = load.kind === "ready" && !!load.status.live?.paused;
+  const flags = useMemo(() => ({ hasLive, paused }), [hasLive, paused]);
+  return (
+    <LiveContext.Provider value={load}>
+      <LiveFlagsContext.Provider value={flags}>{children}</LiveFlagsContext.Provider>
+    </LiveContext.Provider>
+  );
 }

@@ -119,7 +119,7 @@ const Row = memo(function Row({ prompt, refusal, busy, values, report, register,
             if (live) setEdited(live);
           }}
           onKeyDown={(e) => {
-            if (e.key !== "Enter") return;
+            if (e.key !== "Enter" || e.nativeEvent.isComposing || e.keyCode === 229) return;
             e.preventDefault();
             onEnter(e.currentTarget);
           }}

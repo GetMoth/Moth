@@ -391,7 +391,7 @@ fn the_share_card_offers_the_leads_with_their_own_stats() {
     assert!(s.leads[3].stats.iter().all(|x| x.label != "finished"));
     assert_eq!(s.mosaic.len(), 9);
     assert!(s.show_nudge);
-    assert_eq!(s.nudge[1].text, "552h");
+    assert_eq!(s.nudge[1].text, "559h");
     assert!(s.nudge[1].mono);
 }
 

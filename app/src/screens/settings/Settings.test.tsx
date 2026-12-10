@@ -16,6 +16,7 @@ import { renderApp, testApi } from "../../testApp";
 import { Settings } from "./Settings";
 import { openDetail, openGroup } from "./settingsNav";
 import { forgetSettingsGroup, takeSection, wantSection } from "./target";
+import { steamExpanded } from "./steamExpanded.testkit";
 
 beforeEach(() => forgetSettingsGroup());
 
@@ -193,6 +194,33 @@ describe("Settings", () => {
     expect(screen.queryByTestId("effects-now")).toBeNull();
   });
 
+  it("says when the system itself asks for reduced motion", async () => {
+    const real = window.matchMedia;
+    window.matchMedia = ((query: string) => ({ matches: query.includes("reduced-motion"), media: query, addEventListener: () => undefined, removeEventListener: () => undefined })) as unknown as typeof window.matchMedia;
+    try {
+      renderApp("settings");
+      await openGroup("Look");
+      expect(await screen.findByTestId("effects-now")).toHaveTextContent("Right now: Reduced (system setting).");
+      expect(screen.getByText("Your system already asks for reduced motion.")).toBeInTheDocument();
+    } finally {
+      window.matchMedia = real;
+    }
+  });
+
+  it("says why a handle can't be saved", async () => {
+    const user = userEvent.setup();
+    renderApp("settings");
+    await openGroup("Profile");
+    await user.click(await screen.findByRole("button", { name: "Edit" }));
+    const field = within(await screen.findByTestId("handle-form")).getByRole("textbox");
+    await user.clear(field);
+    await user.type(field, "no spaces");
+    expect(await screen.findByRole("alert")).toHaveTextContent(/^Handles use \d+ to \d+ letters/);
+    expect(field).toHaveAttribute("aria-invalid", "true");
+    await user.clear(field);
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
   it("Button prompts offers Auto and the four sets and saves the choice", async () => {
     const user = userEvent.setup();
     const { api } = renderApp("settings");
@@ -253,7 +281,7 @@ describe("Settings", () => {
 
   it("Change key on the connected Steam row reuses the dialog, prefills the SteamID and shows only the mask", async () => {
     const user = userEvent.setup();
-    const { api } = renderApp("settings");
+    const { api } = renderApp("settings", steamExpanded());
     const set = vi.spyOn(api, "setSteamCredentials");
     const row = (await screen.findByText("Steam", { selector: ".st-row-label" })).closest<HTMLElement>(".st-row")!;
     await user.click(within(row).getByRole("button", { name: "Change key" }));
@@ -269,10 +297,12 @@ describe("Settings", () => {
 
   it("Disconnect on Steam shows Rust's toast and the row goes back to Connect", async () => {
     const user = userEvent.setup();
-    const { api } = renderApp("settings");
+    const { api } = renderApp("settings", steamExpanded());
     const disconnect = vi.spyOn(api, "disconnectStore");
     const row = (await screen.findByText("Steam", { selector: ".st-row-label" })).closest<HTMLElement>(".st-row")!;
     await user.click(within(row).getByRole("button", { name: "Disconnect" }));
+    expect(disconnect).not.toHaveBeenCalled();
+    await user.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Disconnect" }));
     expect(disconnect).toHaveBeenCalledWith("steam");
     expect(await screen.findByText(/^Steam disconnected\. Your sessions stay/)).toBeInTheDocument();
     await waitFor(() => {
@@ -340,6 +370,7 @@ describe("Settings", () => {
     expect(set).toHaveBeenCalledWith("xbox", "NEWKEY");
     await user.click(within(dialog).getByRole("button", { name: "Done" }));
     await user.click(within(await storeRow("Xbox")).getByRole("button", { name: "Disconnect" }));
+    await user.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Disconnect" }));
     expect(await screen.findByText(/^Xbox disconnected\. Your sessions stay\. Reconnect the same account/)).toBeInTheDocument();
     await waitFor(async () => expect(within(await storeRow("Xbox")).getByRole("button", { name: "Connect" })).toBeInTheDocument());
   });
@@ -566,7 +597,7 @@ describe("Settings store sync", () => {
       push = cb;
       return () => undefined;
     };
-    renderApp("settings", { syncStore, cancelSync, onSyncProgress, ...extra });
+    renderApp("settings", { ...steamExpanded(), syncStore, cancelSync, onSyncProgress, ...extra });
     return { syncStore, cancelSync, push: (p: SyncProgress) => push(p), finish: (s: SyncSummary) => finish(s) };
   }
 
@@ -629,12 +660,25 @@ describe("Settings store sync", () => {
     expect(syncLibrary).toHaveBeenCalledTimes(1);
     push(progress("Rarity 31 of 72"));
     const h = await header();
-    expect(await h.findByText("Rarity 31 of 72")).toBeInTheDocument();
+    expect(await h.findByText("Rarity 31 of 72", { selector: ".st-row-sub" })).toBeInTheDocument();
     await user.click(h.getByRole("button", { name: "Cancel" }));
     expect(cancelSync).toHaveBeenCalledTimes(1);
     finishAll.current(summary("Sync stopped. What was fetched is kept.", "cancelled"));
     expect(await screen.findByText(/^Sync stopped\. What was fetched is kept\./)).toBeInTheDocument();
     expect((await header()).getByRole("button", { name: "Refresh all stores" })).toBeInTheDocument();
+  });
+
+  it("announces progress to a screen reader and leaves the ending to the toast", async () => {
+    const user = userEvent.setup();
+    const finishAll: { current: (s: SyncSummary) => void } = { current: () => undefined };
+    const syncLibrary = vi.fn(() => new Promise<SyncSummary>((resolve) => (finishAll.current = resolve)));
+    const { push } = setup({ syncLibrary });
+    await user.click((await header()).getByRole("button", { name: "Refresh all stores" }));
+    push(progress("Rarity 31 of 72"));
+    await waitFor(() => expect(screen.getByTestId("sync-announce")).toHaveTextContent("Rarity 31 of 72"));
+    finishAll.current(summary("Sync stopped. What was fetched is kept.", "cancelled"));
+    expect((await screen.findByText(/^Sync stopped/)).closest("[aria-live]")).not.toBeNull();
+    await waitFor(() => expect(screen.getByTestId("sync-announce")).toBeEmptyDOMElement());
   });
 
   it("the command palette offers Refresh all stores from any screen and turns into Cancel refresh while running", async () => {
@@ -783,6 +827,7 @@ describe("Experimental connectors: one call per row", () => {
     await user.click(await screen.findByTestId("store-compact-playstation"));
     const a = await screen.findByRole("button", { name: "Disconnect PlayStation" });
     await user.click(a);
+    await user.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Disconnect" }));
     await user.click(a);
     expect(disconnect).toHaveBeenCalledTimes(1);
     expect(a).toBeDisabled();
@@ -791,6 +836,7 @@ describe("Experimental connectors: one call per row", () => {
     const b = await screen.findByRole("button", { name: "Disconnect Nintendo" });
     expect(b).toBeEnabled();
     await user.click(b);
+    await user.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Disconnect" }));
     expect(disconnect).toHaveBeenCalledTimes(2);
     expect(disconnect).toHaveBeenLastCalledWith("nintendo");
   });

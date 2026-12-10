@@ -606,7 +606,26 @@ pub(crate) fn record_refusal(first: u64, last: u64, why: &str) {
     crate::problems::record_catalog(moth_core::problem_report::ProblemKind::Sync, moth_core::error_catalog::CatalogKind::UnreadableChunk, Some(&format!("events {first} to {last}: {why}")));
 }
 
-/// Opens one received chunk and stores what is new in it.
+const APPLY_PENDING: &str = "sets_apply_pending";
+
+/// Applies the received sets to the tables once, after a device's chunks are taken in. A chunk that added
+/// events leaves `APPLY_PENDING` in its own transaction, so a pass that stops before this runs is applied by
+/// the next `begin` before any local change is recorded.
+pub(crate) fn apply_pending_sets(conn: &Connection) -> Result<usize> {
+    crate::live::locked(|| {
+        crate::db::write(conn, |tx| {
+            let pending: bool = tx.query_row("SELECT EXISTS (SELECT 1 FROM install WHERE key = ?1)", [APPLY_PENDING], |r| r.get(0))?;
+            if !pending {
+                return Ok::<_, anyhow::Error>(0);
+            }
+            let applied = set_events::apply_remote(tx, &repo::current_user(tx)?)?;
+            tx.execute("DELETE FROM install WHERE key = ?1", [APPLY_PENDING])?;
+            Ok(applied)
+        })
+    })
+}
+
+/// Opens one received chunk and stores what is new in it; `apply_pending_sets` puts its sets in the tables.
 pub(crate) fn take_chunk(conn: &Connection, key: &SyncKey, device: &DeviceId, first: u64, last: u64, bytes: &[u8], report: &mut Report) -> Result<Taken> {
     let have = have_up_to(conn, device)?;
     let chunk = match open(key, device, first, last, bytes) {
@@ -628,20 +647,21 @@ pub(crate) fn take_chunk(conn: &Connection, key: &SyncKey, device: &DeviceId, fi
     crate::sync_peers::clear_format(conn, device.as_str(), last);
     let fresh: Vec<Event> = chunk.events.into_iter().filter(|e| e.id.seq > have).collect();
     let fresh_count = fresh.len();
-    let (imported, applied) = crate::live::locked(|| {
+    let imported = crate::live::locked(|| {
         crate::db::write(conn, |tx| {
             let imported = session_events::import(tx, &fresh)?;
-            let applied = set_events::apply_remote(tx, &repo::current_user(tx)?)?;
-            Ok::<_, anyhow::Error>((imported, applied))
+            if imported.added > 0 {
+                tx.execute("INSERT OR REPLACE INTO install (key, value) VALUES (?1, '1')", [APPLY_PENDING])?;
+            }
+            Ok::<_, anyhow::Error>(imported)
         })
     })?;
-    report.applied += applied;
     if !imported.held.is_empty() {
         note_held(device, &imported.held);
         report.held += imported.held.iter().map(|p| p.held).sum::<usize>();
     }
     if crate::diag::debug_on() {
-        log::debug!("chunk taken peer={} range={} fresh={} added={} failed={} applied={applied}", moth_core::diag_log::short_id(device.as_str()), moth_core::diag_log::range(first, last), fresh_count, imported.added, imported.failed);
+        log::debug!("chunk taken peer={} range={} fresh={} added={}", moth_core::diag_log::short_id(device.as_str()), moth_core::diag_log::range(first, last), fresh_count, imported.added);
     }
     Ok(Taken::Imported(imported))
 }
@@ -664,7 +684,7 @@ fn release_held_at(conn: &Connection, now_ms: u64) -> Result<()> {
     let (released, applied) = crate::live::locked(|| {
         crate::db::write(conn, |tx| {
             let released = session_events::release_due(tx, now_ms)?;
-            if released.added == 0 && released.failed == 0 {
+            if released.added == 0 {
                 return Ok::<_, anyhow::Error>((released, 0));
             }
             let applied = set_events::apply_remote(tx, &repo::current_user(tx)?)?;
@@ -684,6 +704,7 @@ fn release_held_at(conn: &Connection, now_ms: u64) -> Result<()> {
 pub(crate) fn begin(conn: &Connection) -> Result<PassGuard> {
     let guard = PassGuard { _alone: take_pass_turn(conn)?, _running: PASSES.read().unwrap_or_else(|p| p.into_inner()), _counted: Counted::new() };
     crate::needs_repair::refuse_sync(conn)?;
+    apply_pending_sets(conn)?;
     crate::live::locked(|| {
         crate::db::write(conn, |conn| {
             set_events::sync_identities(conn)?;
@@ -692,7 +713,12 @@ pub(crate) fn begin(conn: &Connection) -> Result<PassGuard> {
             set_events::retry_unapplied(conn)
         })
     })?;
-    release_held(conn)?;
+    if let Err(e) = release_held(conn) {
+        if e.downcast_ref::<session_events::ProjectionFailed>().is_none() {
+            return Err(e);
+        }
+        log::warn!("held changes not applied; kept for the next pass reason={}", moth_core::diag_log::value(&format!("{e:#}")));
+    }
     Ok(guard)
 }
 
@@ -1059,16 +1085,13 @@ fn import_chunks_collect<T>(conn: &Connection, key: &SyncKey, device: &DeviceId,
                     log::info!("pre-log history taken stream={} events={}", moth_core::diag_log::short_id(device.as_str()), imported.added);
                 }
                 report.imported += imported.added;
-                report.failed += imported.failed;
-                if imported.failed > 0 {
-                    report.note(SyncStep::Merge, SyncReason::NotApplied, device);
-                }
                 have = last;
             }
             Taken::Refused(why) => refused.push((first, last, why)),
             Taken::Paused => break,
         }
     }
+    report.applied += apply_pending_sets(conn)?;
     Ok((refused, unread, have))
 }
 
@@ -1398,11 +1421,16 @@ pub fn sync_enter_code_now(state: State<AppState>, wiping: State<crate::wiping::
 /// With no folder chosen no pass runs, so the tick takes a pass turn of its own for the daily compaction.
 fn compact_alone(state: &AppState, stop: &dyn Fn() -> bool) {
     let Ok(conn) = state.open() else { return };
-    if !crate::compaction::due(&conn, session_events::now_ms()) {
+    compact_if_due(&conn, stop);
+}
+
+/// Compacts the log under a pass of its own when it is due, for a transport whose pass holds none at its end.
+pub(crate) fn compact_if_due(conn: &Connection, stop: &dyn Fn() -> bool) {
+    if stop() || !crate::compaction::due(conn, session_events::now_ms()) {
         return;
     }
-    match begin(&conn) {
-        Ok(_pass) => crate::compaction::after_pass(&conn, stop),
+    match begin(conn) {
+        Ok(_pass) => crate::compaction::after_pass(conn, stop),
         Err(e) => log::debug!("compaction waits: {e:#}"),
     }
 }
@@ -1543,6 +1571,85 @@ mod tests {
         }
         assert_eq!(sync_folder(&b, &dir, &key(1)).unwrap(), Report::default());
         assert_eq!(sync_folder(&a, &dir, &key(1)).unwrap(), Report::default());
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn a_session_that_cannot_be_applied_rolls_its_chunk_back_and_is_taken_again_next_pass() {
+        let (a, b, dir) = (mem(), mem(), folder("refresh-fails"));
+        manual(&a, "730", "2026-10-01T20:00:00+02:00");
+        sync_folder(&a, &dir, &key(1)).unwrap();
+        let from = session_events::device_id(&a).unwrap();
+        b.execute_batch("CREATE TEMP TRIGGER no_sessions BEFORE INSERT ON sessions BEGIN SELECT RAISE(ABORT, 'refused'); END;").unwrap();
+        assert!(sync_folder(&b, &dir, &key(1)).is_err(), "the failed session is a failed pass, not a quiet count");
+        assert_eq!(have_up_to(&b, &from).unwrap(), 0, "nothing of the chunk was kept");
+        let stored: i64 = b.query_row("SELECT count(*) FROM event_log WHERE device = ?1", [from.as_str()], |r| r.get(0)).unwrap();
+        assert_eq!((stored, sessions(&b)), (0, 0));
+        b.execute_batch("DROP TRIGGER no_sessions;").unwrap();
+        sync_folder(&b, &dir, &key(1)).unwrap();
+        assert!(have_up_to(&b, &from).unwrap() > 0);
+        assert_eq!(sessions(&b), 1, "the next pass takes the chunk again and applies it");
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    fn shelves(conn: &Connection) -> Vec<String> {
+        repo::load_prefs(conn, &repo::current_user(conn).unwrap()).unwrap().shelves
+    }
+
+    fn set_shelves(conn: &Connection, names: &[&str]) {
+        let uuid = repo::current_user(conn).unwrap();
+        let mut prefs = repo::load_prefs(conn, &uuid).unwrap();
+        prefs.shelves = names.iter().map(|s| s.to_string()).collect();
+        repo::save_prefs(conn, &uuid, &prefs).unwrap();
+        set_events::sync_lists(conn).unwrap();
+    }
+
+    fn pending(conn: &Connection) -> bool {
+        conn.query_row("SELECT EXISTS (SELECT 1 FROM install WHERE key = ?1)", [APPLY_PENDING], |r| r.get(0)).unwrap()
+    }
+
+    fn sets_from(conn: &Connection, device: &DeviceId) -> i64 {
+        conn.query_row("SELECT count(*) FROM event_log WHERE kind = 'set' AND device = ?1", [device.as_str()], |r| r.get(0)).unwrap()
+    }
+
+    /// Two chunks from `a`, each carrying a change of its shelves.
+    fn shelf_chunks() -> (Connection, Connection, PathBuf) {
+        let (a, b, dir) = (mem(), mem(), folder("set-chunks"));
+        set_shelves(&a, &["Co-op"]);
+        sync_folder(&a, &dir, &key(1)).unwrap();
+        set_shelves(&a, &["Co-op", "Solo"]);
+        sync_folder(&a, &dir, &key(1)).unwrap();
+        let own = session_events::device_id(&a).unwrap();
+        assert_eq!(chunk_files(&devices_dir(&dir).join(own.as_str())).len(), 2);
+        (a, b, dir)
+    }
+
+    #[test]
+    fn the_sets_of_many_chunks_are_applied_once_after_they_are_all_taken() {
+        let (a, b, dir) = shelf_chunks();
+        let got = sync_folder(&b, &dir, &key(1)).unwrap();
+        assert!(got.applied > 0);
+        assert_eq!(shelves(&b), shelves(&a));
+        assert!(!pending(&b), "the pass applied what it took");
+        assert_eq!(sync_folder(&b, &dir, &key(1)).unwrap().applied, 0);
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn chunks_taken_by_a_pass_that_stopped_before_applying_are_applied_before_anything_local_is_recorded() {
+        let (a, b, dir) = shelf_chunks();
+        let from = session_events::device_id(&a).unwrap();
+        let mine = session_events::device_id(&b).unwrap();
+        let mut report = Report::default();
+        for (first, last, file) in chunk_files(&devices_dir(&dir).join(from.as_str())) {
+            assert!(matches!(take_chunk(&b, &key(1), &from, first, last, &std::fs::read(file).unwrap(), &mut report).unwrap(), Taken::Imported(_)));
+        }
+        assert!(pending(&b) && shelves(&b).is_empty(), "taken in, not applied yet");
+        let sets_before = sets_from(&b, &mine);
+        drop(begin(&b).unwrap());
+        assert!(!pending(&b));
+        assert_eq!(shelves(&b), shelves(&a));
+        assert_eq!(sets_from(&b, &mine), sets_before, "the old local table was not recorded over the received change");
         let _ = std::fs::remove_dir_all(dir);
     }
 

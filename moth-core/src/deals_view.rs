@@ -141,11 +141,17 @@ pub fn deals_view(lang: Lang, state: PanelState, country: &str, today: NaiveDate
     let checked = newest.map(|secs| tr_with(lang, "Refreshed {}", &[&crate::connector_state::relative_age(lang, secs)])).unwrap_or_default();
     let mut items: Vec<DealItem> = inputs.iter().filter_map(|i| item_of(lang, today, i)).collect();
     items.sort_by(|a, b| b.cut_pct.cmp(&a.cut_pct).then_with(|| a.name.cmp(&b.name)));
+    if crate::prices_view::currency_of(country) == crate::cheapshark::CURRENCY {
+        for item in &mut items {
+            item.usd = false;
+            item.offers.iter_mut().for_each(|o| o.usd = false);
+        }
+    }
     let on_sale = items.iter().filter(|i| i.on_sale).count() as u32;
     let lowest = items.iter().filter(|i| i.at_lowest).count() as u32;
     let subtitle = match (state, items.len()) {
-        (PanelState::Ready, 0) => String::new(),
-        (PanelState::Ready, _) => tr_plural_with(lang, lowest.into(), "{2} on sale \u{b7} {1} at its lowest price", "{2} on sale \u{b7} {1} at their lowest price", &[&on_sale.to_string()]),
+        (_, 0) => String::new(),
+        (PanelState::Ready | PanelState::Error, _) => tr_plural_with(lang, lowest.into(), "{2} on sale \u{b7} {1} at its lowest price", "{2} on sale \u{b7} {1} at their lowest price", &[&on_sale.to_string()]),
         _ => String::new(),
     };
     let filters = vec![
@@ -232,5 +238,8 @@ mod tests {
         assert!(v.rates);
         let plain = deals_view(Lang::English, PanelState::Ready, "DE", d("2026-11-28"), "2026-11-28T10:00:00Z", &inputs[2..]);
         assert!(!plain.rates);
+        let dollars = deals_view(Lang::English, PanelState::Error, "US", d("2026-11-28"), "2026-11-28T10:00:00Z", &inputs[1..2]);
+        assert!(!dollars.items[0].usd && !dollars.items[0].offers[0].usd);
+        assert!(!dollars.subtitle.is_empty(), "a refused key still lists the prices there are");
     }
 }

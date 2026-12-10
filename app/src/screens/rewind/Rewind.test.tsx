@@ -291,13 +291,22 @@ describe("reduced motion", () => {
     document.documentElement.dataset.motion = "reduce";
     setup(five);
     await open();
-    await screen.findByText("552");
+    await screen.findByText("559");
     expect(document.querySelector(".fx-marquee")).toBeNull();
     expect(document.querySelectorAll(".rv[data-still]").length).toBeGreaterThan(0);
     expect(document.querySelector(".rv-rise")).toBeNull();
     key("ArrowRight");
     await screen.findByText("Top game · 02 / 05");
     expect(document.querySelector("canvas")).toBeNull();
+  });
+});
+
+describe("reduced motion autoplay", () => {
+  it("starts paused", async () => {
+    document.documentElement.dataset.motion = "reduce";
+    setup(five);
+    await open();
+    expect(await screen.findByRole("button", { name: "Play recap" })).toBeInTheDocument();
   });
 });
 
@@ -376,5 +385,26 @@ describe("scrolling body", () => {
     expect(body).toHaveAttribute("tabindex", "0");
     expect(body).toHaveAttribute("role", "region");
     expect(body?.getAttribute("aria-label")).toMatch(/, scrolls$/);
+  });
+});
+
+describe("a failed load", () => {
+  it("loads again from Try again", async () => {
+    const base = fixtureApi();
+    const getRewindView = vi.fn(base.getRewindView).mockImplementationOnce(() => Promise.reject(new Error("Disk busy.")));
+    render(
+      <ApiContext.Provider value={{ ...base, getRewindView }}>
+        <ToastProvider>
+          <ShellProvider initialScreen="year">
+            <Opener />
+            <Rewind onSupport={vi.fn()} />
+          </ShellProvider>
+        </ToastProvider>
+      </ApiContext.Provider>,
+    );
+    await userEvent.click(screen.getByText("open"));
+    await userEvent.click(await screen.findByRole("button", { name: "Try again" }));
+    await waitFor(() => expect(screen.queryByRole("alert")).toBeNull());
+    expect(getRewindView).toHaveBeenCalledTimes(2);
   });
 });

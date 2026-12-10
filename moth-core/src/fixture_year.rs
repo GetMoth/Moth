@@ -51,7 +51,7 @@ const GAMES: [Spec; 17] = [
     ("1497440", "Cocoon", &["Adventure", "Puzzle"], false, Some((4, 10)), false, false, 0.0),
     ("813230", "Animal Well", &["Adventure", "Puzzle"], false, Some((5, 18)), false, false, 0.0),
     ("504230", "Celeste", &["Platformer", "Indie"], false, None, true, false, 30.0),
-    ("553420", "Tunic", &["Adventure", "Indie"], false, None, false, false, 0.0),
+    ("553420", "Tunic", &["Adventure", "Indie"], false, Some((9, 19)), false, false, 0.0),
 ];
 
 const MONTH_MAIN: [&str; 9] = ["1145360", "1145360", "588650", "1092790", "753640", "1868140", "413150", ZZZ, SILKSONG];
@@ -132,11 +132,13 @@ fn year_2025(b: &mut Builder) {
 /// Games nobody has opened yet: they feed Taste's backlog and Collection's shelf.
 type Unopened = (&'static str, &'static str, &'static [&'static str], f64, i32, (u32, u32));
 
-const BACKLOG: [Unopened; 4] = [
+const BACKLOG: [Unopened; 6] = [
     ("1245620", "Elden Ring", &["Action", "RPG"], 60.0, 2022, (2, 14)),
     ("1627720", "Lies of P", &["Action", "RPG"], 28.0, 2023, (3, 30)),
     ("1091500", "Cyberpunk 2077", &["RPG", "Action"], 26.0, 2020, (6, 11)),
     ("814380", "Sekiro: Shadows Die Twice", &["Action", "Adventure"], 30.0, 2019, (8, 2)),
+    ("1205520", "Pentiment", &["Adventure", "RPG"], 15.0, 2022, (9, 5)),
+    ("632470", "Disco Elysium", &["RPG"], 24.0, 2019, (9, 10)),
 ];
 
 fn store_for(appid: &str) -> &'static str {
@@ -182,6 +184,7 @@ fn finish_pace(appid: &str) -> Option<f64> {
         "367520" => Some(-0.02),
         "1497440" => Some(0.12),
         "813230" => Some(-0.22),
+        "553420" => Some(0.05),
         _ => None,
     }
 }
@@ -220,8 +223,8 @@ fn games(b: &Builder, finished_year: i32) -> Vec<YearGame> {
                 set_aside: *aside,
                 dropped: *dropped,
                 lifetime_hours: recorded + before,
-                hours_left: (*appid == "553420").then_some(2.0),
-                playing: matches!(*appid, "553420" | SILKSONG | "753640"),
+                hours_left: None,
+                playing: matches!(*appid, SILKSONG | "753640"),
                 stores: vec![store_for(appid).to_string()],
                 hltb_main,
                 release_year,
@@ -282,8 +285,15 @@ fn store_hours() -> Vec<UntrackedIn> {
     vec![mk(SILKSONG, 360.0, UntrackedState::Pending), mk("548430", 114.0, UntrackedState::Placed(1))]
 }
 
-/// One hand-added, one placed from store hours and one edited session in the last week.
+/// One hand-added, one placed from store hours and one edited session in the last week; Tunic's last three mornings
+/// before its finish, and Pentiment's two sessions (the Plan scene's 3.2h, last played on the 17th).
 fn sprinkle(b: &mut Builder) {
+    for (d, minutes) in [(14, 95.0), (17, 80.0), (19, 70.0)] {
+        b.add("553420", date(2026, 9, d).and_hms_opt(10, 30, 0).unwrap(), minutes, "auto", "PC");
+    }
+    for d in [12, 17] {
+        b.add("1205520", date(2026, 9, d).and_hms_opt(11, 0, 0).unwrap(), 96.0, "auto", "PC");
+    }
     b.add("2379780", date(2026, 9, 24).and_hms_opt(22, 30, 0).unwrap(), 108.0, "manual", "PC");
     b.add("548430", date(2026, 9, 21).and_hms_opt(20, 10, 0).unwrap(), 114.0, "untracked", "PC");
     if let Some(s) = b.sessions.iter_mut().rev().find(|s| s.start.date() == date(2026, 9, 23) && s.kind == "auto") {
