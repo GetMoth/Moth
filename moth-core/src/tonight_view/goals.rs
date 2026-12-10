@@ -280,6 +280,14 @@ mod tests {
     }
 
     #[test]
+    fn a_dateless_goal_beside_a_dated_one_is_a_row_that_says_no_date_set() {
+        let v = goals_view(&input(vec![goal("a", Some("2026-12-01"), Some(20.0)), goal("de", None, Some(24.0))]));
+        let row = v.others.iter().find(|r| r.appid == "de").unwrap();
+        assert!(row.line.starts_with("No date set."), "{}", row.line);
+        assert_eq!(row.tone, Tone::Plain);
+    }
+
+    #[test]
     fn a_goal_without_an_estimate_is_a_row_not_the_full_panel() {
         let v = goals_view(&input(vec![goal("a", Some("2026-12-01"), None)]));
         assert!(v.full.is_none());

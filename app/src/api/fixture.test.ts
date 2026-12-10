@@ -107,9 +107,9 @@ describe("fixture api", () => {
       const api = fixtureApi();
       const pentiment = "1205520";
       expect((await api.getGameCard(pentiment)).overview.plan?.release?.chosen).toBeNull();
-      await api.setPlanDueRelease(pentiment, "2868840");
+      await api.setPlanDueRelease(pentiment, "2769570");
       const chosen = (await api.getGameCard(pentiment)).overview.plan?.release?.chosen;
-      expect(chosen?.title).toBe("Before Slay the Spire 2");
+      expect(chosen?.title).toBe("Before Fable");
       expect(chosen?.track?.late).toBe(false);
       await api.setPlanDueRelease(pentiment, null);
       expect((await api.getGameCard(pentiment)).overview.plan?.release?.chosen).toBeNull();

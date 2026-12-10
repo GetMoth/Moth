@@ -12,7 +12,7 @@ type Host = Pick<MothApi, "getLibraryView" | "getGameCard">;
  * (changing a cover just sets the flag). The words are the ones Rust writes in `moth_core::cover_view`; this file holds no logic beyond the flag.
  */
 export function coversFixture(host: Host): { api: Pick<MothApi, "getArtReport" | "getCoverControls" | "changeCover" | "removeCustomCover" | "searchCoverOptions" | "searchSgdbCoverOptions" | "chooseCover">; owns: (token: string) => boolean; undo: (token: string) => Promise<void> } {
-  const custom = new Set<string>();
+  const custom = new Set<string>(["local:zzz", "local:zenless-zone-zero"]);
   const undos = new Map<string, () => void>();
   let next = 0;
 

@@ -58,7 +58,7 @@ describe("Year card", () => {
     expect(screen.queryByText(/^@/)).toBeNull();
     expect(screen.queryByRole("button", { name: "Share your card" })).toBeNull();
     await userEvent.setup().click(within(screen.getByRole("radiogroup", { name: "Period" })).getByLabelText("This year"));
-    expect(await screen.findByText("+195.6h")).toBeInTheDocument();
+    expect(await screen.findByText("+202.9h")).toBeInTheDocument();
   });
 
   it("shows the profile picture in the avatar disc when there is one, the initial otherwise", async () => {

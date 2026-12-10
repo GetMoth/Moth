@@ -35,7 +35,7 @@ describe("chapters 1-5", () => {
     const c = chapter("opening");
     const { container } = show(c);
     expect(screen.getByText(c.kicker)).toBeInTheDocument();
-    expect(screen.getByText("552h")).toBeInTheDocument();
+    expect(screen.getByText("559h")).toBeInTheDocument();
     expect(screen.getByText("hours of play, Mira.")).toBeInTheDocument();
     expect(container.querySelectorAll(".rwa-stat")).toHaveLength(4);
     expect(screen.queryByRole("button")).toBeNull();
@@ -117,6 +117,6 @@ describe("reduced motion", () => {
       unmount();
     }
     show(chapter("opening"));
-    expect(screen.getByText("552")).toBeInTheDocument();
+    expect(screen.getByText("559")).toBeInTheDocument();
   });
 });

@@ -85,11 +85,11 @@ describe("Goals", () => {
     await userEvent.click(screen.getByRole("button", { name: "Set a goal" }));
     const targets = await screen.findByRole("dialog", { name: "Set a goal" });
     const coming = await within(targets).findByRole("group", { name: "Coming out" });
-    await userEvent.click(within(coming).getByRole("option", { name: /Slay the Spire 2/ }));
-    const games = await screen.findByRole("dialog", { name: "Finish games before Slay the Spire 2" });
+    await userEvent.click(within(coming).getByRole("option", { name: /^Fable/ }));
+    const games = await screen.findByRole("dialog", { name: "Finish games before Fable" });
     await userEvent.click(await within(games).findByRole("option", { name: /Pentiment/ }));
     await userEvent.click(within(games).getByRole("button", { name: "Set goal for 1 game" }));
-    expect(api.setGoalBefore).toHaveBeenCalledWith([PENTIMENT], "2868840");
+    expect(api.setGoalBefore).toHaveBeenCalledWith([PENTIMENT], "2769570");
     expect(on.onOpen).not.toHaveBeenCalled();
   });
 
@@ -98,11 +98,11 @@ describe("Goals", () => {
     await userEvent.click(screen.getByRole("button", { name: "Set a goal" }));
     const coming = await within(await screen.findByRole("dialog", { name: "Set a goal" })).findByRole("group", { name: "Coming out" });
     expect(within(coming).getByRole("option", { name: /Songs of the Past/ })).toHaveTextContent("No date yet");
-    await userEvent.click(within(coming).getByRole("option", { name: /Silksong Sea of Sorrow/ }));
-    const games = await screen.findByRole("dialog", { name: "Finish games before Silksong Sea of Sorrow" });
+    await userEvent.click(within(coming).getByRole("option", { name: /Songs of the Past/ }));
+    const games = await screen.findByRole("dialog", { name: "Finish games before The Witcher 3: Wild Hunt — Songs of the Past" });
     const base = await within(games).findByRole("group", { name: "Base game" });
-    expect(within(base).getAllByRole("option").map((o) => o.querySelector(".tn-gp-name")?.textContent)).toEqual(["Hollow Knight: Silksong"]);
-    expect(within(within(games).getByRole("group", { name: "Queue" })).queryByRole("option", { name: /Hollow Knight: Silksong/ })).toBeNull();
+    expect(within(base).getAllByRole("option").map((o) => o.querySelector(".tn-gp-name")?.textContent)).toEqual(["The Witcher 3: Wild Hunt"]);
+    expect(within(within(games).getByRole("group", { name: "Queue" })).queryByRole("option", { name: /The Witcher 3/ })).toBeNull();
   });
 
   it("A date picks one game and sets its goal in place", async () => {

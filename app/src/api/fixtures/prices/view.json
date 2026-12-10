@@ -18,7 +18,7 @@
   {
    "key": "all",
    "label": "All",
-   "count": 14
+   "count": 13
   }
  ],
  "items": [
@@ -899,47 +899,6 @@
      "cut": "",
      "url": "https://isthereanydeal.com/game/1497440/",
      "strength": 0
-    }
-   ]
-  },
-  {
-   "appid": "3352740",
-   "name": "Hollow Knight: Silksong – Sea of Sorrow",
-   "dlc_of": {
-    "appid": "1030300",
-    "name": "Hollow Knight: Silksong"
-   },
-   "on_sale": false,
-   "at_lowest": false,
-   "cut_pct": 0,
-   "cut": "",
-   "now": 9.99,
-   "regular": 9.99,
-   "lowest": 9.99,
-   "strength": 100,
-   "meter": 0,
-   "cheapest": "€9.99",
-   "shop": "Steam",
-   "url": "https://store.steampowered.com/app/3352740/",
-   "verdict": "Full price",
-   "verdict_line": "Never on sale yet.",
-   "sale_story": "Never on sale since it came out",
-   "lowest_text": "Lowest €9.99",
-   "regular_text": "Regular €9.99",
-   "history": [
-    [
-     "2026-10-30",
-     9.99
-    ]
-   ],
-   "offers": [
-    {
-     "shop": "Steam",
-     "title": "Hollow Knight: Silksong – Sea of Sorrow",
-     "price": "€9.99",
-     "cut": "",
-     "url": "https://store.steampowered.com/app/3352740/",
-     "strength": 100
     }
    ]
   },
