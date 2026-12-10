@@ -290,6 +290,7 @@ mod tests {
         "restart_app",
         "clear_game_location",
         "cancel_sync",
+        "keep_undo_tokens",
     ];
 
     fn sources(dir: &std::path::Path, found: &mut Vec<String>) {
