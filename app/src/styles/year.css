@@ -380,3 +380,9 @@ span.yr-art { cursor: default; }
 .yr-chart.pn[data-density="compact"]:not([data-open="true"]) .pn-about { display: none; }
 
 html[data-a11y="hc"] .yr-card-actions .btn:disabled { opacity: 0.75; }
+
+/* A narrow timeline (the day sheet, a phone) puts a row's tools on their own line under its text: drawn over the row's corner they covered the time and device line. */
+.yr-timeline { container: yr-timeline / inline-size; }
+@container yr-timeline (max-width: 520px) {
+  .yr-row-tools { position: static; grid-column: 2; margin-top: -8px; }
+}

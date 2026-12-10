@@ -455,3 +455,6 @@ small[data-tone="late"] { color: var(--c-coral-light); }
     .cd-card .m-tabs-sheet { animation: cd-tabs-edge linear both; animation-timeline: scroll(self inline); }
   }
 }
+
+/* Lite drops the header's blur over the cover art; the art's own gradient still fades it into the sheet. */
+:root[data-perf="lite"] .cd-card > .cd-head::after { backdrop-filter: none; -webkit-backdrop-filter: none; }

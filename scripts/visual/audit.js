@@ -101,6 +101,28 @@ async (page) => {
       await p.locator('.st-nav-item[data-group="controller"]').click({ timeout: 3000 }).catch(() => {});
       await p.waitForSelector(".st-pad-map, .st-section", { timeout: 3000 }).catch(() => {});
     } },
+    ...Object.fromEntries([["unreachable", "Type its address"], ["showing", "Show this device's address"], ["cancelled", null], ["dropped", null]].map(([f, then]) => [`pair-${f}`, { url: `/?scene=pair-${f}#settings`, setup: async (p) => {
+      await p.locator('.st-nav-item[data-group="profile"], .m-you-row[data-group="profile"]').first().click({ timeout: 3000 }).catch(() => {});
+      await p.getByRole("button", { name: /Pair a device/ }).first().click({ timeout: 5000 });
+      await p.waitForSelector('[role="dialog"]', { timeout: 5000 });
+      if (then) await p.getByRole("button", { name: then }).first().click({ timeout: 3000 }).catch(() => {}); // the TV layout shows no address button
+    } }])),
+    "card-sessions": { url: "/?card=1030300#library", setup: async (p) => {
+      await p.getByRole("tab", { name: /^Sessions/ }).first().click({ timeout: 5000 });
+      await p.waitForSelector(".cd-note", { timeout: 3000 }).catch(() => {});
+    } },
+    "year-peek": { url: "/#year", setup: async (p) => {
+      await p.locator('.yp-col[tabindex="0"]').first().focus();
+      await p.keyboard.press("ArrowLeft");
+      await p.keyboard.press("ArrowLeft");
+    } },
+    "year-day-sheet": { url: "/#year", setup: async (p) => {
+      await p.locator("text=This month").first().click({ timeout: 2000 }).catch(() => {});
+      await p.waitForTimeout(600);
+      await p.locator(".yp-col[data-day]:visible").nth(10).click({ timeout: 5000 });
+      await p.waitForSelector('[role="dialog"]', { timeout: 5000 });
+      await p.waitForTimeout(800);
+    } },
     "remove-confirm": { url: "/?card=1030300#library", setup: async (p) => {
       await p.locator("button:has(.ph-dots-three)").first().click().catch(() => {});
       await p.locator(".cd-pop-row:has(.ph-eye-slash), [role=option]:has(.ph-eye-slash)").first().click().catch(() => {});

@@ -40,7 +40,7 @@
   .pair-devices { flex-direction: column; }
 }
 
-[data-tv="1"] .pair-dialog { width: min(1100px, 92vw); }
+[data-tv="1"] .pair-dialog { width: min(calc(1100 * var(--tv-u)), 100%); box-sizing: border-box; }
 [data-tv="1"] .pair-body { font-size: 22px; max-width: 60ch; }
 [data-tv="1"] .pair-code { font-size: 56px; }
 [data-tv="1"] .pair-key { min-width: 72px; min-height: 72px; font-size: 28px; }

@@ -46,7 +46,6 @@
 .fx-year-layer { position: absolute; pointer-events: none; }
 .fx-year-fx { inset: 0; border-radius: inherit; z-index: 0; }
 .fx-year-wall {
-  will-change: transform;
   inset: -40% -16%;
   display: grid;
   grid-template-columns: repeat(9, minmax(0, 1fr));

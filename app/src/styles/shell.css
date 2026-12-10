@@ -154,7 +154,7 @@
   :is(button, input.input, select, [role="tab"]):not(.yr-tile, .tn-wk-col, .yr-art, .tn-q-cover) { min-height: 40px; }
   .btn { min-height: 40px !important; min-width: 40px; height: auto !important; }
   input.input { min-height: 40px !important; height: auto; }
-  :is(button, [role="tab"]):not(.btn, .yr-tile, .tn-wk-col, .yr-art, .tn-q-cover) { min-width: 40px; }
+  :is(button, [role="tab"]):not(.btn, .yr-tile, .tn-wk-col, .yr-art, .tn-q-cover, .yp-col) { min-width: 40px; }
 }
 button.cd-link { min-height: 32px; display: inline-flex; align-items: center; }
 .m-shell[data-phone] :is(button.m-hdr-logo, button.m-avatar, .btn-icon, button.pn-grip) { min-width: 40px; }
@@ -182,3 +182,6 @@ html { scroll-padding-top: 76px; }
 .m-shell:has(> .m-sky) { isolation: isolate; }
 .m-sky { position: absolute; z-index: -1; top: 0; left: 0; right: 0; height: min(620px, 72vh); pointer-events: none; -webkit-mask: linear-gradient(#000 38%, transparent 92%); mask: linear-gradient(#000 38%, transparent 92%); }
 .m-sky canvas { display: block; width: 100%; height: 100%; }
+
+/* Balanced and Lite: this bar is fixed over scrolling content, so its backdrop blur repaints on every scroll frame; it is 90% opaque, so a near-solid fill reads the same. */
+:root:is([data-perf="balanced"], [data-perf="lite"]) .m-bottom-tabs { backdrop-filter: none; -webkit-backdrop-filter: none; background: color-mix(in srgb, var(--color-bg) 97%, transparent); }
