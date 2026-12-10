@@ -1,0 +1,53 @@
+{
+  "version": "0.1.2",
+  "date": "2026-12-11",
+  "summary": "Easier updates on Windows, a cleaner game card, pairing that always has a way through, and a faster Moth.",
+  "changes": [
+    "On Windows, Update installs in the background and Moth starts again by itself. If an update doesn't install, Moth says so and offers to try again.",
+    "The game card is simpler: a row of stats, a Plan tab, and a length switch that shows the hours.",
+    "While a game records, its card leads with Stop and save. You can now edit, split, move and delete sessions from the card.",
+    "Every time left says where it comes from, such as HowLongToBeat or your own estimate.",
+    "Tap a day in Stats to see that day's sessions.",
+    "Recent changes keeps your last five changes with Undo, and Ctrl+Z undoes the newest.",
+    "When devices can't find each other, you can type the other device's address. Pairing fits on TV and Steam Deck screens.",
+    "Sync problems stay in Notifications with a button to fix each one, until a sync goes through clean.",
+    "Log missed play has a search box to pick the game.",
+    "Game cards, Stats and Settings open faster, and Moth does less work in the background while you play.",
+    "Syncing keeps sessions and play time consistent across all ways of syncing, and store connections retry more gently.",
+    "Pressing Play no longer flashes the screen, buttons are easier to tap on a phone, and new text is in all 26 languages."
+  ],
+  "sections": [
+    {
+      "title": "Updates",
+      "changes": [
+        "On Windows, Update installs in the background and Moth starts again by itself. If an update doesn't install, Moth says so and offers to try again."
+      ]
+    },
+    {
+      "title": "Game card and Stats",
+      "changes": [
+        "The game card is simpler: a row of stats, a Plan tab, and a length switch that shows the hours.",
+        "While a game records, its card leads with Stop and save. You can now edit, split, move and delete sessions from the card.",
+        "Every time left says where it comes from, such as HowLongToBeat or your own estimate.",
+        "Tap a day in Stats to see that day's sessions.",
+        "Recent changes keeps your last five changes with Undo, and Ctrl+Z undoes the newest.",
+        "Log missed play has a search box to pick the game."
+      ]
+    },
+    {
+      "title": "Pairing and sync",
+      "changes": [
+        "When devices can't find each other, you can type the other device's address. Pairing fits on TV and Steam Deck screens.",
+        "Sync problems stay in Notifications with a button to fix each one, until a sync goes through clean.",
+        "Syncing keeps sessions and play time consistent across all ways of syncing, and store connections retry more gently."
+      ]
+    },
+    {
+      "title": "Speed and polish",
+      "changes": [
+        "Game cards, Stats and Settings open faster, and Moth does less work in the background while you play.",
+        "Pressing Play no longer flashes the screen, buttons are easier to tap on a phone, and new text is in all 26 languages."
+      ]
+    }
+  ]
+}

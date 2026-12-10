@@ -40,13 +40,13 @@
         #   nix run --inputs-from . nixpkgs#prefetch-npm-deps -- app/package-lock.json
         frontend = pkgs.buildNpmPackage {
           pname = "moth-frontend";
-          version = "0.1.0";
+          version = "0.1.2";
           src = pkgs.lib.fileset.toSource {
             root = ./.;
             fileset = pkgs.lib.fileset.unions [ ./app ./moth-core/testdata ];
           };
           sourceRoot = "source/app";
-          npmDepsHash = "sha256-0JlfgfycqDo5yCjU+R8f9ymTGg0kXmxGMdobB1Xx1Cc=";
+          npmDepsHash = "sha256-wZHfAGHTDD8r4TOIhEhUzugXN2emCh+nF4WlgDf1A1s=";
           installPhase = ''
             runHook preInstall
             cp -r dist $out
@@ -100,7 +100,7 @@
 
         moth = pkgs.rustPlatform.buildRustPackage {
           pname = "moth";
-          version = "0.1.0";
+          version = "0.1.2";
 
           # `self` is the flake's own git-tracked tree, which already excludes
           # files/data/ and files/config.json via .gitignore — see

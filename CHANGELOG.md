@@ -1,5 +1,33 @@
 # Changelog
 
+## 0.1.2 (2026-12-11)
+
+Easier updates on Windows, a cleaner game card, pairing that always has a way through, and a faster Moth.
+
+### Updates
+
+- On Windows, Update installs in the background and Moth starts again by itself. If an update doesn't install, Moth says so and offers to try again.
+
+### Game card and Stats
+
+- The game card is simpler: a row of stats, a Plan tab, and a length switch that shows the hours.
+- While a game records, its card leads with Stop and save. You can now edit, split, move and delete sessions from the card.
+- Every time left says where it comes from, such as HowLongToBeat or your own estimate.
+- Tap a day in Stats to see that day's sessions.
+- Recent changes keeps your last five changes with Undo, and Ctrl+Z undoes the newest.
+- Log missed play has a search box to pick the game.
+
+### Pairing and sync
+
+- When devices can't find each other, you can type the other device's address. Pairing fits on TV and Steam Deck screens.
+- Sync problems stay in Notifications with a button to fix each one, until a sync goes through clean.
+- Syncing keeps sessions and play time consistent across all ways of syncing, and store connections retry more gently.
+
+### Speed and polish
+
+- Game cards, Stats and Settings open faster, and Moth does less work in the background while you play.
+- Pressing Play no longer flashes the screen, buttons are easier to tap on a phone, and new text is in all 26 languages.
+
 ## 0.1.1 (2026-12-09)
 
 A new setup on computer and phone, prices without a key, and more of Moth in your language.

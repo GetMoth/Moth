@@ -2617,7 +2617,7 @@ dependencies = [
 
 [[package]]
 name = "moth"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "anyhow",
  "base64 0.23.1",
@@ -2662,7 +2662,7 @@ dependencies = [
 
 [[package]]
 name = "moth-core"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "base64 0.23.1",
  "chacha20poly1305",

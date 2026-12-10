@@ -24,4 +24,4 @@ can run it too (`browser_run_code_unsafe`), like `scripts/perf/bench.js`.
 - keyboard focus ring on the first 30 Tab stops
 - panel grid: 16px gap, no overlap, expand one panel and close it, and every row of panels fills to the grid's right edge
 
-Exit code 1 when anything is found, 2 when the server on the base URL is not this checkout's (the Playwright MCP route has no such probe: check the port yourself). A bug found by a review round gets a check here or a test in `app/src`, noted in `review/` or `docs/design-polish/README.md`.
+Exit code 1 when anything is found, 2 when the server on the base URL is not this checkout's (the Playwright MCP route has no such probe: check the port yourself). A bug found by a review round gets a check here or a test in `app/src`, noted in the review notes.

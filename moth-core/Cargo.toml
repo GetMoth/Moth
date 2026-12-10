@@ -1,6 +1,6 @@
 [package]
 name = "moth-core"
-version = "0.1.1"
+version = "0.1.2"
 description = "Moth's platform-agnostic logic: plain data in, plain data out"
 authors = ["GetMoth"]
 license = "GPL-3.0-only"
