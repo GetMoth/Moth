@@ -1261,7 +1261,7 @@
       "tracked_hours": 27.1,
       "note": "Записано Moth. Исправь, если итог неверный. Включая 1h 26m текущей записи."
     },
-    "idle_line": "A session ends after 45 мин with no input."
+    "idle_line": "Сессия завершается после 45 мин без ввода."
   },
   "achievements": {
     "line": "23 из 46",

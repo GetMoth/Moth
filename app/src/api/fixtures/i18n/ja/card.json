@@ -1261,7 +1261,7 @@
       "tracked_hours": 27.1,
       "note": "Moth が記録しました。合計が違う場合は修正してください。。記録中の 1h 26m を含みます。"
     },
-    "idle_line": "A session ends after 45 分 with no input."
+    "idle_line": "入力がないまま 45 分 たつとセッションは終了します。"
   },
   "achievements": {
     "line": "23 / 46",

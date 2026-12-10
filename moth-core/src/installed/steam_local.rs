@@ -81,7 +81,7 @@ fn app_key(id: &str) -> Option<u32> {
     let n: u64 = id.trim().parse().ok()?;
     match u32::try_from(n) {
         Ok(small) => Some(small),
-        Err(_) => (n & 0xFFFF_FFFF == SHORTCUT_GAME_ID_LOW).then(|| (n >> 32) as u32),
+        Err(_) => (n & 0xFFFF_FFFF == SHORTCUT_GAME_ID_LOW).then_some((n >> 32) as u32),
     }
 }
 

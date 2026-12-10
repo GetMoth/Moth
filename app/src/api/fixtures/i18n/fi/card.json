@@ -1257,7 +1257,7 @@
       "tracked_hours": 27.1,
       "note": "Mothin tallentama. Korjaa, jos kokonaismäärä on väärin. Sisältää nyt tallentuvan: 1h 26m."
     },
-    "idle_line": "A session ends after 45 min with no input."
+    "idle_line": "Istunto päättyy, kun syötettä ei tule 45 min."
   },
   "achievements": {
     "line": "23 / 46",
