@@ -144,7 +144,6 @@ fn run(conn: &Connection, now_ms: u64, safe_ms: u64, stop: &dyn Fn() -> bool) ->
          WHERE c.kind = 'reverted' AND c.wall_ms < ?1 AND s.kind = 'session_recorded' AND s.basis IS NULL",
         cutoff_ms,
     )?;
-    let protected = protected(conn)?;
     let mut streams = vec![session_events::device_id(conn)?];
     streams.extend(session_events::existing_prelog_stream(conn)?);
     let mut done = Compacted::default();
@@ -162,6 +161,7 @@ fn run(conn: &Connection, now_ms: u64, safe_ms: u64, stop: &dyn Fn() -> bool) ->
             return Ok(done);
         }
         let removed = crate::db::write(conn, |conn| -> Result<usize> {
+            let protected = protected(conn)?;
             let drop = batch_drops(conn, &keys, &sessions, cutoff_ms, &protected)?;
             remove_batch(conn, &drop, &streams)?;
             Ok(drop.len())
@@ -542,6 +542,34 @@ mod tests {
         assert_eq!(rest.removed, 500);
         assert_eq!(sets_left(&a), 2 * 450, "the newest and the base before it stay for every key");
         assert!(!due(&a, at));
+    }
+
+    #[test]
+    fn a_control_held_between_batches_keeps_its_target() {
+        let a = mem();
+        many_keys(&a, 450);
+        let keys = text_list(&a, "SELECT target FROM event_log WHERE kind = 'set' AND target IS NOT NULL AND wall_ms < ?1 GROUP BY target HAVING count(*) > 2", later()).unwrap();
+        let in_second_batch = &keys[BATCH + 10];
+        let (device, seq): (String, i64) = a.query_row("SELECT device, seq FROM event_log WHERE target = ?1 ORDER BY seq LIMIT 1", [in_second_batch], |r| Ok((r.get(0)?, r.get(1)?))).unwrap();
+        let target = EventId { device: DeviceId::new(device.clone()).unwrap(), seq: seq as u64 };
+        let text: String = a.query_row("SELECT json FROM event_log WHERE device = ?1 AND seq = ?2", params![device, seq], |r| r.get(0)).unwrap();
+        let mut control: moth_core::events::Event = serde_json::from_str(&text).unwrap();
+        control.id = EventId { device: DeviceId::new("held-peer").unwrap(), seq: 1 };
+        control.payload = Payload::Fact(Fact::Reverted { target });
+        let asked = std::cell::Cell::new(0);
+        let stop = || {
+            asked.set(asked.get() + 1);
+            if asked.get() == 2 {
+                a.execute("INSERT INTO event_held (device, seq, wall_ms, json, held_at) VALUES ('held-peer', 1, 0, ?1, 0)", [serde_json::to_string(&control).unwrap()]).unwrap();
+            }
+            false
+        };
+        let at = later();
+        let done = run(&a, at, at, &stop).unwrap();
+        assert!(asked.get() >= 3, "three batches");
+        assert!(done.removed > 0);
+        let kept: bool = a.query_row("SELECT EXISTS (SELECT 1 FROM event_log WHERE device = ?1 AND seq = ?2)", params![device, seq], |r| r.get(0)).unwrap();
+        assert!(kept, "a control held after the run started still protects its target in a later batch");
     }
 
     #[test]

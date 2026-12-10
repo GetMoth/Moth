@@ -193,7 +193,15 @@ fn writer(conn: &Connection, now_ms: u64) -> Result<Writer> {
     Ok(Writer::from_state(device, SKEW_MS, next_seq as u64, last.map(|(w, c)| (w as u64, c as u32))))
 }
 
-fn store(conn: &Connection, event: &Event) -> Result<()> {
+/// What `store` did with an event: new, already there (or losing to the stored one), or replacing the stored
+/// one with the same id because it sorts first (`Event::sorts_before`, as `EventLog::insert`).
+pub(crate) enum Stored {
+    New,
+    Known,
+    Replaced(Box<Event>),
+}
+
+fn store(conn: &Connection, event: &Event) -> Result<Stored> {
     let target = session_of(&event.payload, &event.id)
         .map(|t| id_text(&t))
         .or_else(|| console::account_of(&event.payload).map(|a| format!("console:{a}")))
@@ -205,14 +213,25 @@ fn store(conn: &Connection, event: &Event) -> Result<()> {
         Payload::Fact(Fact::SessionRecorded(r)) => r.basis.clone(),
         _ => None,
     };
-    let stored = conn.execute(
-        "INSERT OR IGNORE INTO event_log (device, seq, wall_ms, counter, kind, target, json, basis) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
-        params![event.id.device.as_str(), event.id.seq as i64, event.hlc.wall_ms as i64, event.hlc.counter, event.payload.kind(), target, serde_json::to_string(event)?, basis],
-    )?;
-    if stored > 0 {
+    let json = serde_json::to_string(event)?;
+    let row = params![event.id.device.as_str(), event.id.seq as i64, event.hlc.wall_ms as i64, event.hlc.counter, event.payload.kind(), target, json, basis];
+    if conn.execute("INSERT OR IGNORE INTO event_log (device, seq, wall_ms, counter, kind, target, json, basis) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)", row)? > 0 {
         track_latest(conn, event)?;
+        return Ok(Stored::New);
     }
-    Ok(())
+    let text: Option<String> = conn.query_row("SELECT json FROM event_log WHERE device = ?1 AND seq = ?2", params![event.id.device.as_str(), event.id.seq as i64], |r| r.get(0)).optional()?;
+    let Some(have) = text.and_then(|t| serde_json::from_str::<Event>(&t).ok()) else { return Ok(Stored::Known) };
+    if have == *event || !event.sorts_before(&have) {
+        return Ok(Stored::Known);
+    }
+    conn.execute("UPDATE event_log SET wall_ms = ?3, counter = ?4, kind = ?5, target = ?6, json = ?7, basis = ?8 WHERE device = ?1 AND seq = ?2", row)?;
+    for changed in [&have, event] {
+        match &changed.payload {
+            Payload::Fact(Fact::Set { key, .. }) => rebuild_latest_of(conn, key)?,
+            _ => track_latest(conn, changed)?,
+        }
+    }
+    Ok(Stored::Replaced(Box::new(have)))
 }
 
 fn track_latest(conn: &Connection, event: &Event) -> Result<()> {
@@ -367,8 +386,17 @@ fn prefix_end(prefix: &str) -> String {
 
 pub(crate) struct Imported {
     pub added: usize,
-    pub failed: usize,
     pub held: Vec<horizon::PeerSkew>,
+}
+
+/// A stored event whose session row could not be rebuilt; the import that met it is rolled back whole.
+#[derive(Debug)]
+pub(crate) struct ProjectionFailed;
+
+impl std::fmt::Display for ProjectionFailed {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("a received session could not be applied")
+    }
 }
 
 pub(crate) fn import(conn: &Connection, events: &[Event]) -> Result<Imported> {
@@ -412,9 +440,8 @@ pub(crate) fn release_due(conn: &Connection, now_ms: u64) -> Result<Imported> {
     let mut stmt = conn.prepare("SELECT device, seq, json FROM event_held WHERE wall_ms <= ?1 ORDER BY wall_ms, device, seq")?;
     let rows: Vec<(String, i64, String)> = stmt.query_map([bound], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))?.collect::<rusqlite::Result<_>>()?;
     drop(stmt);
-    let rows: Vec<(String, i64, String)> = rows.into_iter().filter(|(device, _, _)| !crate::sync_peers::is_forgotten(conn, device)).collect();
     let mut events = Vec::new();
-    for (device, seq, text) in &rows {
+    for (device, seq, text) in rows.iter().filter(|(device, _, _)| !crate::sync_peers::is_forgotten(conn, device)) {
         match serde_json::from_str::<Event>(text) {
             Ok(event) => events.push(event),
             Err(e) => log::warn!("a held change could not be read and was dropped peer={} seq={seq} reason={}", moth_core::diag_log::short_id(device), moth_core::diag_log::value(&e.to_string())),
@@ -431,25 +458,23 @@ fn import_events(conn: &Connection, events: Vec<&Event>) -> Result<Imported> {
     let mut sessions = Vec::new();
     let mut added = 0;
     for event in events {
-        let before: i64 = conn.query_row("SELECT count(*) FROM event_log WHERE device = ?1 AND seq = ?2", params![event.id.device.as_str(), event.id.seq as i64], |r| r.get(0))?;
         let event = &scoped_to_sender(event);
-        store(conn, event)?;
-        if before == 0 {
-            added += 1;
-            if let Some(id) = session_of(&event.payload, &event.id) {
-                if !sessions.contains(&id) {
-                    sessions.push(id);
-                }
+        let touched = match store(conn, event)? {
+            Stored::Known => continue,
+            Stored::New => vec![session_of(&event.payload, &event.id)],
+            Stored::Replaced(old) => vec![session_of(&old.payload, &old.id), session_of(&event.payload, &event.id)],
+        };
+        added += 1;
+        for id in touched.into_iter().flatten() {
+            if !sessions.contains(&id) {
+                sessions.push(id);
             }
         }
     }
-    let mut failed = 0;
     for id in sessions {
-        if refresh(conn, &id, None).is_err() {
-            failed += 1;
-        }
+        refresh(conn, &id, None).map_err(|e| e.context(ProjectionFailed))?;
     }
-    Ok(Imported { added, failed, held: Vec::new() })
+    Ok(Imported { added, held: Vec::new() })
 }
 
 fn next_event(conn: &Connection, source: moth_core::events::Source, precision: moth_core::events::Precision, fact: Fact) -> Result<Event> {
@@ -523,7 +548,9 @@ pub fn load_all(conn: &Connection) -> Result<EventLog> {
 /// The console readings and polls of every account, with the undo events: what reconciling the sessions needs.
 pub(crate) fn load_console(conn: &Connection) -> Result<EventLog> {
     let mut log = load_prefix(conn, "console:")?;
-    let mut stmt = conn.prepare("SELECT json FROM event_log WHERE kind IN ('reverted', 'restored')")?;
+    let mut stmt = conn.prepare(
+        "SELECT json FROM event_log WHERE kind IN ('reverted', 'restored') AND target IN (SELECT device || ':' || seq FROM event_log WHERE target >= 'console:' AND target < 'console;')",
+    )?;
     for text in stmt.query_map([], |r| r.get::<_, String>(0))? {
         log.insert(serde_json::from_str(&text?)?);
     }
@@ -998,7 +1025,7 @@ mod tests {
             payload_extra: Default::default(),
         };
         let imported = import(&conn, &[revert]).unwrap();
-        assert_eq!((imported.added, imported.failed), (1, 0));
+        assert_eq!(imported.added, 1);
         let rows: i64 = conn.query_row("SELECT count(*) FROM sessions", [], |r| r.get(0)).unwrap();
         assert_eq!(rows, 1);
         assert!(verify(&conn).unwrap().is_empty());
@@ -1197,6 +1224,46 @@ mod scale_tests {
         matches_whole_log(&conn, PREF_PREFIX);
     }
 
+    type LogRow = (String, i64, i64, i64, String, Option<String>, String);
+
+    fn log_rows(conn: &Connection) -> Vec<LogRow> {
+        conn.prepare("SELECT device, seq, wall_ms, counter, kind, target, json FROM event_log ORDER BY device, seq")
+            .unwrap()
+            .query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?, r.get(5)?, r.get(6)?)))
+            .unwrap()
+            .collect::<rusqlite::Result<_>>()
+            .unwrap()
+    }
+
+    fn latest_table(conn: &Connection) -> Vec<(String, String)> {
+        conn.prepare("SELECT key, device || ':' || seq || '=' || value FROM set_latest WHERE key >= 'pref:t:' AND key < 'pref:t;' ORDER BY key").unwrap().query_map([], |r| Ok((r.get(0)?, r.get(1)?))).unwrap().collect::<rusqlite::Result<_>>().unwrap()
+    }
+
+    #[test]
+    fn two_events_with_one_id_end_as_the_same_row_whichever_arrives_first() {
+        let tie_a = remote("dclash", 1, 1_000, Fact::Set { key: "pref:t:a".into(), value: json!(1) });
+        let tie_b = remote("dclash", 1, 1_000, Fact::Set { key: "pref:t:b".into(), value: json!(2) });
+        let older = remote("dclash", 2, 1_000, Fact::Set { key: "pref:t:a".into(), value: json!(3) });
+        let newer = remote("dclash", 2, 5_000, Fact::Set { key: "pref:t:a".into(), value: json!(4) });
+        let mut fold = EventLog::new();
+        for e in [&tie_a, &tie_b, &older, &newer] {
+            fold.insert(e.clone());
+        }
+        let (first, second) = (mem(), mem());
+        import(&first, &[tie_a.clone(), newer.clone()]).unwrap();
+        let replaced = import(&first, &[tie_b.clone(), older.clone()]).unwrap();
+        import(&second, &[tie_b, older]).unwrap();
+        let late = import(&second, &[tie_a, newer]).unwrap();
+        assert_eq!(replaced.added + late.added, 2, "the older clock replaces once, the tie's winner once, losers never");
+        assert_eq!(log_rows(&first), log_rows(&second));
+        assert_eq!(latest_table(&first), latest_table(&second));
+        assert_eq!(load_all(&first).unwrap().iter().cloned().collect::<Vec<_>>(), fold.iter().cloned().collect::<Vec<_>>(), "the same winners as the log in moth-core");
+        matches_whole_log(&first, PREF_PREFIX);
+        matches_whole_log(&second, PREF_PREFIX);
+        let kept: i64 = first.query_row("SELECT json_extract(json, '$.payload.data.value') FROM event_log WHERE device = 'dclash' AND seq = 2", [], |r| r.get(0)).unwrap();
+        assert_eq!(kept, 3, "the older clock wins seq 2 whichever arrived first");
+    }
+
     #[test]
     fn an_old_log_gets_its_latest_values_and_bases_filled_in_place() {
         let conn = mem();
@@ -1220,6 +1287,21 @@ mod scale_tests {
     }
 
     #[test]
+    fn held_changes_of_a_forgotten_device_are_dropped_not_kept_forever() {
+        let conn = mem();
+        crate::sync_peers::forget(&conn, "dgone").unwrap();
+        import_at(&conn, &[at("dgone", 1, NOW + 5 * HOUR, "pref:t:a", json!(1))], NOW).unwrap();
+        assert_eq!(held_rows(&conn), 1);
+        assert_eq!(release_due(&conn, NOW + 5 * HOUR).unwrap().added, 0, "never taken in");
+        assert_eq!(held_rows(&conn), 0, "and not left waiting");
+        crate::sync_peers::forget_none(&conn).unwrap();
+        import_at(&conn, &[at("dgone", 2, NOW + 9 * HOUR, "pref:t:a", json!(2)), at("origin-dgone", 1, NOW + 9 * HOUR, "pref:t:b", json!(2))], NOW).unwrap();
+        assert_eq!(held_rows(&conn), 2);
+        crate::sync_peers::forget(&conn, "dgone").unwrap();
+        assert_eq!(held_rows(&conn), 0, "forgetting a device drops what was held from it");
+    }
+
+    #[test]
     fn an_event_dated_far_ahead_is_held_apart_and_wins_nothing_until_its_time_comes() {
         let conn = mem();
         let honest = at("dpc", 1, NOW, "pref:t:a", json!("honest"));
@@ -1238,17 +1320,6 @@ mod scale_tests {
         assert_eq!(held_rows(&conn), 0);
         assert_eq!(present_prefix(&conn, PREF_PREFIX, str::to_string).unwrap()["pref:t:a"], json!("skewed"));
         matches_whole_log(&conn, PREF_PREFIX);
-    }
-
-    #[test]
-    fn a_forgotten_device_s_held_events_are_not_released() {
-        let conn = mem();
-        import_at(&conn, &[at("dphone", 1, NOW + 5 * HOUR, "pref:t:a", json!(1))], NOW).unwrap();
-        crate::sync_peers::forget(&conn, "dphone").unwrap();
-        assert_eq!(release_due(&conn, NOW + 5 * HOUR).unwrap().added, 0);
-        assert_eq!(held_rows(&conn), 1);
-        crate::sync_peers::note_paired(&conn, "dphone", "Phone").unwrap();
-        assert_eq!(release_due(&conn, NOW + 5 * HOUR).unwrap().added, 1);
     }
 
     #[test]
