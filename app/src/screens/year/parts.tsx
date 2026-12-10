@@ -2,15 +2,6 @@ import type { ReactNode } from "react";
 import { pct } from "./partsUtil";
 import { themed } from "../../components/themed";
 
-export function SectionHead({ title, lead }: { title: string; lead: string }) {
-  return (
-    <div className="yr-head">
-      <h2>{title}</h2>
-      <p className="yr-lead">{lead}</p>
-    </div>
-  );
-}
-
 export function Swatch({ color }: { color: string }) {
   return <span className="yr-swatch" aria-hidden="true" style={{ background: themed(color) }} />;
 }

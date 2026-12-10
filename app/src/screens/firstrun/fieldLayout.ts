@@ -175,9 +175,9 @@ export function wallView(n: number, w: number, h: number, rtl = false, avoid: re
  * one row pulled in to the edges with smaller counters, and no value is the full desktop layout, which needs `FULL_FOOT_MIN_W`. `useFootFit`
  * steps it down further while the drawn foot's content does not fit. */
 export type LightingFit = "narrow" | "compact" | undefined;
-export const FULL_FOOT_MIN_W = 1240;
+const FULL_FOOT_MIN_W = 1240;
 export const COMPACT_MAX_H = 520;
-export const NARROW_MAX_W = 900;
+const NARROW_MAX_W = 900;
 export function lightingFit(w: number, h: number): LightingFit {
   if (h <= COMPACT_MAX_H) return "compact";
   if (w <= NARROW_MAX_W) return "narrow";

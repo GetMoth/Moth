@@ -1,7 +1,6 @@
 import { useMemo, type CSSProperties, type ReactNode } from "react";
 import type { CoverRef } from "../../bindings/CoverRef";
 import type { RewindChapter } from "../../bindings/RewindChapter";
-import type { TextPart } from "../../bindings/TextPart";
 import { coverImage } from "../../components/coverImage";
 import { cx } from "../../components/cx";
 import { COUNT_UP_MS, CountUp, MothSwarm } from "../../fx";
@@ -26,15 +25,6 @@ export function Heading({ chapter }: { chapter: RewindChapter }) {
         {chapter.headline}
       </Reveal>
     </>
-  );
-}
-
-export function Line({ parts, d = 0.6, className }: { parts: TextPart[] | string; d?: number; className?: string }) {
-  const runs = typeof parts === "string" ? [{ text: parts, mono: false }] : parts;
-  return (
-    <Reveal as="p" delay={d} className={cx("rw-line", className)}>
-      {runs.map((p, i) => (p.mono ? <span key={i} className="rw-mono-run">{p.text}</span> : p.text))}
-    </Reveal>
   );
 }
 

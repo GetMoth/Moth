@@ -52,7 +52,7 @@ export class PromptRegistry {
   }
 }
 
-export const MAX_PROMPTS = 6;
+const MAX_PROMPTS = 6;
 const DROP_FIRST: ReadonlyArray<Prompt["button"]> = ["rb", "lb", "y", "rt", "lt"];
 
 export function promptList(entry: PromptEntry | null, topLayer: string | null): ReadonlyArray<Prompt> {

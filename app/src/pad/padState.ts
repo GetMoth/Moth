@@ -15,7 +15,7 @@ export type PadSnapshot = {
 /** Standard-mapping indices. Positions, not labels: `a` is the bottom button until `swapAB` says otherwise. */
 export const BUTTON_INDEX: Readonly<Record<number, PadButton>> = { 0: "a", 1: "b", 2: "x", 3: "y", 4: "lb", 5: "rb", 6: "lt", 7: "rt", 8: "view", 9: "menu", 11: "rs", 12: "up", 13: "down", 14: "left", 15: "right" };
 
-export const DIRECTIONS = ["up", "down", "left", "right"] as const;
+const DIRECTIONS = ["up", "down", "left", "right"] as const;
 export type PadDirection = (typeof DIRECTIONS)[number];
 export const isDirection = (b: PadButton): b is PadDirection => (DIRECTIONS as ReadonlyArray<string>).includes(b);
 

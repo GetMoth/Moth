@@ -7,7 +7,7 @@ export const TIER_BURST: Record<PerfTier, number> = { full: 1, balanced: 0.6, li
 export const TIER_POINTS: Record<PerfTier, number> = { full: 1, balanced: 0.5, lite: 0.5 };
 
 /** Lite: the moth swarms and the logo keep moving, but draw 15 frames a second at one canvas pixel per CSS pixel. */
-export const LITE_FRAME_MS = 66;
+const LITE_FRAME_MS = 66;
 
 export function canvasDpr(tier: PerfTier): number {
   return tier === "lite" ? 1 : Math.min(2, window.devicePixelRatio || 1);

@@ -1,7 +1,7 @@
 import type { UpcomingRelease } from "../bindings/UpcomingRelease";
 
 /** What `get_upcoming_releases` answers for the fixture library: soonest first, undated last. */
-export const upcomingReleasesFixture: UpcomingRelease[] = [
+const upcomingReleasesFixture: UpcomingRelease[] = [
   {
     appid: "4124760",
     name: "Frostpunk 2: The Surge",

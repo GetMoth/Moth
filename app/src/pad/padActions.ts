@@ -121,7 +121,7 @@ const layerOpen = (c: KeyCtx) => c.layerOpen;
 const free = (c: KeyCtx) => !c.layerOpen;
 const onCard = (c: KeyCtx) => c.topLayer === "game";
 
-export const PAD_TABLE: ReadonlyArray<PadBinding> = [
+const PAD_TABLE: ReadonlyArray<PadBinding> = [
   ...PAD_LOST,
   ...REWIND,
   ...FIRST_RUN,

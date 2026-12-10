@@ -204,25 +204,6 @@ function textLayout(ctx: CanvasRenderingContext2D, area: Box, spec: ShareSpec): 
   return { lay, idY, leadY, statsY, footY: lifted ? bottom : footY, stats, id };
 }
 
-/** The rectangles the card's text fills (head, name, lead, each stat, footer), so a decoration can keep clear of them. */
-export function textBoxes(ctx: CanvasRenderingContext2D, area: Box, spec: ShareSpec): Box[] {
-  const t = textLayout(ctx, area, spec);
-  const x = area.x + PAD.left;
-  const w = area.w - PAD.left - PAD.right;
-  const col = (w - 16) / 3;
-  const stats = spec.lead.stats.slice(0, SHAPE_SPECS[spec.shape].stats).map((s, i): Box => {
-    ctx.font = `500 18px ${FONT_MONO}`;
-    const value = ctx.measureText(fitText(ctx, s.value, col)).width;
-    ctx.font = `400 12px ${fontBody()}`;
-    const label = ctx.measureText(fitText(ctx, s.label, col)).width;
-    return { x: x + (i % 3) * (col + 8), y: t.statsY + 12 + Math.floor(i / 3) * 49, w: Math.max(value, label), h: 39 };
-  });
-  ctx.font = `500 13px ${fontBody()}`;
-  const foot = 23 + ctx.measureText(fitText(ctx, spec.lead.footer, w - 23)).width;
-  const boxes = [{ x, y: area.y + PAD.top, w, h: 20 }, { x, y: t.leadY, w, h: t.lay.height }, { x, y: t.statsY, w, h: 1 }, ...stats, { x, y: t.footY, w: foot, h: 16 }];
-  return t.id ? [...boxes, { x, y: t.idY, w, h: t.id }] : boxes;
-}
-
 function drawText(ctx: CanvasRenderingContext2D, area: Box, spec: ShareSpec, theme: Theme, style: CardStyle, inner: Box = area) {
   const ink = style.ink;
   drawHead(ctx, area, spec, style);

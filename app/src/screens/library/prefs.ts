@@ -3,7 +3,7 @@ export type ViewMode = "grid" | "list";
 export type LibraryPrefs = { view: ViewMode; sort: string | null; filtersOpen: boolean; collapsed: string[] };
 
 const KEY = "moth.library.prefs";
-export const DEFAULT_PREFS: LibraryPrefs = { view: "grid", sort: null, filtersOpen: false, collapsed: ["sort", "shelves", "time", "stores", "platforms", "genres", "features"] };
+const DEFAULT_PREFS: LibraryPrefs = { view: "grid", sort: null, filtersOpen: false, collapsed: ["sort", "shelves", "time", "stores", "platforms", "genres", "features"] };
 
 export function loadPrefs(): LibraryPrefs {
   try {

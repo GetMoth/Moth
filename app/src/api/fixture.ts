@@ -147,7 +147,7 @@ const fixtureText = import.meta.glob<string>("./fixtures/**/*.json", { eager: tr
  * background (no GamesDB cover yet), and Zenless Zone Zero's custom cover, picked from lutris.net like a phone-game user would.
  */
 const ZZZ_COVER = "https://lutris.net/media/igdb/18866458-zenless-zone-zero-windows-front-cover_pEwb7T6.jpg";
-export const KNOWN_ART: Record<string, string> = {
+const KNOWN_ART: Record<string, string> = {
   "4124760": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4124760/d1675cb3d6d8baed9e6909612effaf3a3dae42e6/header.jpg?t=1796139000",
   "gog:1179418179": "https://images-1.gog-statics.com/d8657fc9df2405457052d4a0fe051b50bff36b0892a2509d9e72b58c0d0ee42e.jpg",
   "local:zzz": ZZZ_COVER,

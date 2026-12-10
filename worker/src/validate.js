@@ -1,4 +1,4 @@
-export const SCHEMA_VERSIONS = [1];
+const SCHEMA_VERSIONS = [1];
 
 const TOKEN = /^[A-Za-z0-9][A-Za-z0-9_.:+-]{0,63}$/;
 const MAX_STRING = 20000;
@@ -7,7 +7,7 @@ const MAX_NODES = 20000;
 const DEFAULT_MAX_BODY_BYTES = 262144;
 const SEMVER = /^\d{1,4}\.\d{1,4}\.\d{1,4}(-[0-9A-Za-z.-]{1,20})?$/;
 
-export const ISSUE_KINDS = [
+const ISSUE_KINDS = [
   "crash",
   "user_report",
   "sync",

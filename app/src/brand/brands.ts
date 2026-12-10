@@ -7,7 +7,7 @@ export type BrandId = "pc" | "steam_deck" | "switch" | "playstation" | "xbox" | 
 
 export type Brand = { id: BrandId; label: string; color: string; logo: LogoName | null };
 
-export const NEUTRAL = "#857f9d";
+const NEUTRAL = "#857f9d";
 export const BEFORE_MOTH_BACKGROUND = "repeating-linear-gradient(135deg,rgba(195,174,255,.55) 0 3px,rgba(195,174,255,.15) 3px 7px)";
 
 export const BRANDS: Record<BrandId, Brand> = {

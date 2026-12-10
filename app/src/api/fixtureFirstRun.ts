@@ -32,7 +32,7 @@ import stepOrder from "./fixtures/first_run/step_order.json";
 const files = import.meta.glob<unknown>("./fixtures/first_run/*.json", { eager: true, import: "default" });
 const steamFiles = import.meta.glob<SteamLibraryRead>("./fixtures/steam_library/*.json", { eager: true, import: "default" });
 
-export const STEAM_LIBRARY_SCENES = ["found", "several", "no_account", "nothing", "installed_only", "keyed", "private", "key_refused"] as const;
+const STEAM_LIBRARY_SCENES = ["found", "several", "no_account", "nothing", "installed_only", "keyed", "private", "key_refused"] as const;
 type SteamScene = (typeof STEAM_LIBRARY_SCENES)[number];
 
 function steamScene(): SteamScene {

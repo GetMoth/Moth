@@ -1,4 +1,4 @@
-export const SPLASH_KEY = "moth.splash";
+const SPLASH_KEY = "moth.splash";
 
 export function splashTimings(reduced: boolean): { fadeAt: number; endAt: number } {
   return reduced ? { fadeAt: 900, endAt: 1500 } : { fadeAt: 2700, endAt: 3400 };

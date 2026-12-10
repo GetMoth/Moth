@@ -28,7 +28,7 @@ if (typeof window !== "undefined") {
 }
 
 /** How long after a scroll, key or tap the effects draw at 30 fps, so the input gets the frame. */
-export const INPUT_QUIET_MS = 500;
+const INPUT_QUIET_MS = 500;
 /** While the page is being scrolled the effects hold their last frame, so every frame goes to the scroll; they pick up again this long after the last wheel step. */
 export const SCROLL_HOLD_MS = 150;
 

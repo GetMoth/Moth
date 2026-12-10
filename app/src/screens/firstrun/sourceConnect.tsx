@@ -14,7 +14,7 @@ import { LoginWindowFlow } from "../settings/LoginWindowFlow";
 import { SteamDialog } from "../settings/SteamDialog";
 import { t } from "../../i18n/t";
 
-export const EXPERIMENTAL_CONNECTORS: readonly string[] = ["playstation", "nintendo"];
+const EXPERIMENTAL_CONNECTORS: readonly string[] = ["playstation", "nintendo"];
 const LIVE = new Set(["connected", "syncing", "last_synced"]);
 
 export const isLive = (tile: FirstRunSourceTile): boolean => LIVE.has(tile.state);

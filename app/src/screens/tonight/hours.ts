@@ -1,4 +1,4 @@
-export function hoursOf(label: string): number | null {
+function hoursOf(label: string): number | null {
   const h = /^(\d+(?:\.\d+)?)h$/.exec(label);
   if (h) return Number(h[1]);
   const m = /^(\d+)m$/.exec(label);

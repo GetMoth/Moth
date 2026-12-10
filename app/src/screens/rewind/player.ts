@@ -6,7 +6,7 @@ export const TICKS_PER_CHAPTER = CHAPTER_MS / TICK_MS;
 /** Holding a press this long pauses until it is released; a shorter press is a tap. */
 export const HOLD_MS = 250;
 /** Share (16) and End (17) wait for the person: autoplay never advances from them. */
-export const STOP_CHAPTER_IDS: ReadonlySet<number> = new Set([16, 17]);
+const STOP_CHAPTER_IDS: ReadonlySet<number> = new Set([16, 17]);
 
 export type PlayerState = { current: number; paused: boolean; held: boolean; epoch: number };
 
