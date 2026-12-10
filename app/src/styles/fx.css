@@ -14,20 +14,6 @@
 }
 .fx-flare-badge { position: relative; isolation: isolate; display: block; flex: none; width: 7px; height: 7px; pointer-events: none; }
 
-.fx-ignite {
-  position: fixed;
-  width: 150vmax;
-  height: 150vmax;
-  margin-inline-start: -75vmax;
-  margin-top: -75vmax;
-  border-radius: 50%;
-  z-index: 116;
-  pointer-events: none;
-  background: radial-gradient(closest-side, rgba(255, 200, 120, 0.6), rgba(255, 160, 70, 0.2) 28%, rgba(169, 139, 255, 0.1) 52%, transparent 70%);
-  mix-blend-mode: screen;
-  animation: mothIgnite 1.5s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
-}
-
 .fx-year { position: relative; isolation: isolate; border-radius: 22px; padding: 1.5px; box-shadow: 0 50px 120px -50px color-mix(in srgb, var(--c-violet-deep) 75%, transparent), 0 30px 90px -60px color-mix(in srgb, var(--c-amber) 55%, transparent); }
 .fx-year-foil {
   position: absolute;

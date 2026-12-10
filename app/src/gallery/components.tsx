@@ -43,7 +43,7 @@ const TYPE_SCALE: Array<[string, string, string]> = [
 
 const SHADOWS: Array<[string, string]> = [["shadow-md", "var(--shadow-md)"], ["shadow-lg", "var(--shadow-lg)"], ["shadow-dialog", "var(--shadow-dialog)"], ["shadow-sheet", "var(--shadow-sheet)"]];
 const RADII: Array<[string, string]> = [["chip 5", "var(--radius-chip)"], ["cover 8", "var(--radius-cover)"], ["control 10", "var(--radius-control)"], ["segment 12", "var(--radius-segment)"], ["nav/dialog 14", "var(--radius-nav)"], ["panel 20", "var(--radius-panel)"], ["year card 22", "var(--radius-year-card)"]];
-const Z: Array<[string, number]> = [["header", 40], ["bulk bar", 60], ["sheet", 71], ["rewind", 85], ["onboarding", 88], ["dialogs", 90], ["toast", 95], ["ignite flash", 116], ["splash", 140]];
+const Z: Array<[string, number]> = [["header", 40], ["bulk bar", 60], ["sheet", 71], ["rewind", 85], ["onboarding", 88], ["dialogs", 90], ["toast", 95], ["splash", 140]];
 
 function Tokens() {
   return (

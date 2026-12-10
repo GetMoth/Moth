@@ -7,7 +7,6 @@ import { useToast } from "../../components/toast-context";
 import { useShell } from "../../shell/context";
 import { messageOf } from "../../shell/useUndoable";
 import { useOverlays } from "../../shell/overlayContext";
-import { useIgnite } from "../../fx/useIgnite";
 import { usePlayGame } from "../../shell/usePlayGame";
 import type { TonightData } from "./useTonightData";
 import { t } from "../../i18n/t";
@@ -30,12 +29,10 @@ function usePlayback(view: TonightView | null, reload: () => Promise<unknown>, r
   const toast = useToast();
   const playGame = usePlayGame();
   const { bumpRevision } = useShell();
-  const { ignite, flash } = useIgnite();
   const stopping = useRef(false);
   return useMemo(() => {
     const play = async (appid: string) => {
       const name = gameName(view, appid);
-      ignite();
       try {
         await playGame(appid, name);
       } catch (e) {
@@ -80,8 +77,8 @@ function usePlayback(view: TonightView | null, reload: () => Promise<unknown>, r
       } else if (secs >= 60 && saved) toast(t("Saved {} of {}.", saved, game), undo ? { undo } : undefined);
     };
     const togglePause = () => run(() => (view?.now.state === "paused" ? api.liveResume() : api.livePause()));
-    return { flash, play, stop, discard, togglePause };
-  }, [api, bumpRevision, flash, ignite, playGame, reload, run, toast, view]);
+    return { play, stop, discard, togglePause };
+  }, [api, bumpRevision, playGame, reload, run, toast, view]);
 }
 
 function useQueueActions(mutate: Mutate) {

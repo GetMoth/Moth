@@ -111,7 +111,6 @@ button.m-cover { cursor: pointer; }
 .m-cover-img[data-loaded="true"] { opacity: 1; }
 .m-cover-wrap { transition: transform 0.3s; }
 .m-cover-wrap[data-hover="true"]:hover { transform: translateY(-4px); }
-.m-cover-wrap[data-lamp-on="true"] .m-cover-art { animation: lampOn 1.4s; }
 
 .m-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .dialog-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }

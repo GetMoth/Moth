@@ -13,7 +13,6 @@ export type CoverProps = {
   glow?: Glow;
   live?: boolean;
   hoverLift?: boolean;
-  ignite?: boolean;
   liveSwarm?: "hero" | "tile";
   /** The lit card of a TV screen: the TV swarm (frame counts), lit or not. */
   tvSwarm?: boolean;
@@ -25,7 +24,7 @@ export type CoverProps = {
   className?: string;
 };
 
-export function Cover({ name, appid, glow, live = false, hoverLift = false, ignite = false, liveSwarm = "tile", tvSwarm = false, width, thumb, radius, onClick, className }: CoverProps) {
+export function Cover({ name, appid, glow, live = false, hoverLift = false, liveSwarm = "tile", tvSwarm = false, width, thumb, radius, onClick, className }: CoverProps) {
   const lit = glow ? glowStyle(glow) : null;
   const ring = live ? LIVE_RING : (lit?.ring ?? "0 0 0 1px var(--color-neutral-900)");
   const pool = live ? 1 : (lit?.pool ?? 0);
@@ -36,7 +35,7 @@ export function Cover({ name, appid, glow, live = false, hoverLift = false, igni
   const wrapStyle: CSSProperties | undefined = width !== undefined ? { width } : undefined;
 
   return (
-    <span className={cx("m-cover-wrap", className)} style={wrapStyle} data-hover={hoverLift} data-lamp-on={ignite}>
+    <span className={cx("m-cover-wrap", className)} style={wrapStyle} data-hover={hoverLift}>
       {tvSwarm ? <TvSwarm recording={live} /> : live && (liveSwarm === "hero" ? <MothSwarm pad={44} n={9} size={1.6} behind over /> : <MothSwarm pad={26} n={9} size={1.4} behind over />)}
       {pool > 0 && <span className="m-cover-pool" aria-hidden="true" data-live={live} style={{ opacity: pool }} />}
       {onClick ? (

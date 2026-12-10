@@ -53,9 +53,7 @@ input[type="time"]::-webkit-calendar-picker-indicator { filter: invert(0.7); }
 @keyframes mothPulse { 0% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(3.25); } }
 @keyframes mothRise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @keyframes mothFade { from { opacity: 0; } to { opacity: 1; } }
-@keyframes lampOn { 0% { opacity: 0.15; filter: brightness(0.3); } 55% { opacity: 1; filter: brightness(1.35); } 72% { filter: brightness(0.85); } 100% { opacity: 1; filter: none; } }
 @keyframes mothSheet { from { transform: translateX(40px); opacity: 0; } to { transform: none; opacity: 1; } }
-@keyframes mothIgnite { 0% { opacity: 0; transform: scale(0.12); } 14% { opacity: 1; } 100% { opacity: 0; transform: scale(1); } }
 @keyframes mothPop { from { opacity: 0; transform: translateY(24px) scale(0.94); filter: brightness(0.4); } to { opacity: 1; transform: none; filter: none; } }
 @keyframes mothDrop { from { opacity: 0; transform: translateY(-24px); } to { opacity: 1; transform: none; } }
 @keyframes mothBadge { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: none; } }
