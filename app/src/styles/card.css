@@ -28,6 +28,9 @@
 .cd-actions .btn-icon { width: 44px; padding: 0; }
 .cd-actions .cd-play { flex: 1 1 140px; }
 :root:not([data-tv]) .cd-actions .cd-play { flex-basis: 100%; }
+/* While this game records: Stop and save leads and Pause sits beside it on the same row, as on Plan. */
+:root:not([data-tv]) .cd-actions .cd-play.cd-stop { flex: 2 1 60%; }
+.cd-actions .cd-pause { flex: 1 1 calc(40% - 8px); }
 .cd-actions .btn[aria-pressed="true"] { background: var(--sel-bg); box-shadow: var(--sel-ring); color: var(--sel-text); }
 .cd-before-moth { flex: 1 1 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; font: 500 14px var(--font-body); color: var(--c-text-2); }
 
@@ -425,6 +428,7 @@ small[data-tone="late"] { color: var(--c-coral-light); }
 .cd-fold[open] > .cd-fold-sum .cd-fold-caret { transform: rotate(180deg); }
 .cd-fold-body { display: flex; flex-direction: column; gap: 12px; padding-bottom: 14px; }
 .cd-fold-quiet > .cd-fold-sum { min-height: 32px; }
+@media (max-width: 559px) { .cd-fold-quiet > .cd-fold-sum { min-height: 40px; } }
 .cd-kind { display: inline-grid; place-items: center; width: 24px; height: 24px; color: var(--c-text-3); }
 .cd-kind i { font-size: 9px; }
 .cd-card .cd-stats[data-cols="4"] { grid-template-columns: repeat(4, minmax(0, auto)); }
@@ -436,3 +440,18 @@ small[data-tone="late"] { color: var(--c-coral-light); }
 .cd-card .cd-stat .m-source { white-space: normal; }
 .cd-card .m-tabs-sheet > button { flex: 1 1 auto; min-width: max-content; padding-inline: 10px; }
 .cd-card .m-tabs-sheet { overflow-x: auto; scrollbar-width: none; }
+/* Phone: the three lengths share the row and wrap inside their own button instead of running off the edge; the four stats sit 2×2 with the length source as plain small text. */
+@media (max-width: 559px) {
+  .cd-len-switch .seg { display: flex; width: 100%; }
+  .cd-len-switch .seg-opt { flex: 1 1 0; min-width: 0; justify-content: center; }
+  .cd-len-switch .seg-opt span { white-space: normal; text-align: center; line-height: 1.25; }
+  .cd-card .cd-stats[data-cols="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 14px; }
+  .cd-card .cd-stat .m-source { padding: 0; box-shadow: none; color: var(--c-text-3); }
+}
+/* Phone: the card's tab row scrolls sideways; its right edge fades while more tabs are hidden there, and the fade goes at the end of the row. */
+@keyframes cd-tabs-edge { from, 96% { mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent); } to { mask-image: none; } }
+@media (max-width: 559px) {
+  @supports (animation-timeline: scroll()) {
+    .cd-card .m-tabs-sheet { animation: cd-tabs-edge linear both; animation-timeline: scroll(self inline); }
+  }
+}

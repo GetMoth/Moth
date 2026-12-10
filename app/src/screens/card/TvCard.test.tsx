@@ -49,11 +49,11 @@ async function openCard(name = "Hollow Knight: Silksong", over: Partial<MothApi>
 const promptLabels = (shell: { current: { prompts: { snapshot: () => { prompts: ReadonlyArray<{ button: string; label: string }> } | null } } | null }) => shell.current!.prompts.snapshot()?.prompts.map((p) => `${p.button}:${p.label}`) ?? [];
 
 describe("the game card on the pad", () => {
-  it("fills the screen with Play focused first, and B goes back to the cover it was opened from", async () => {
+  it("fills the screen with Play (Stop and save while recording) focused first, and B goes back to the cover it was opened from", async () => {
     const { card, press, cover } = await openCard();
     expect(card).toHaveClass("m-sheet-full");
     expect(document.querySelector(".m-sheet-backdrop")).toBeNull();
-    await waitFor(() => expect(within(card).getByRole("button", { name: /^(Start|Play|Pause|Resume)\b/ })).toHaveFocus());
+    await waitFor(() => expect(within(card).getByRole("button", { name: /^(Start|Play|Stop and save)\b/ })).toHaveFocus());
     expect(document.activeElement).toHaveAttribute("data-pad-start");
     press("b");
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());

@@ -138,7 +138,7 @@ describe("Needs-you inbox", () => {
     await user.click(await screen.findByRole("button", { name: "No notifications" }));
     const panel = screen.getByRole("dialog", { name: "Notifications" });
     expect(within(panel).getByText("Nothing to decide.")).toBeInTheDocument();
-    expect(within(panel).getByText("No decisions")).toBeInTheDocument();
+    expect(within(panel).getByText("No notifications")).toBeInTheDocument();
     await user.keyboard("{Escape}");
     expect(screen.queryByRole("dialog", { name: "Notifications" })).not.toBeInTheDocument();
   });
@@ -150,7 +150,7 @@ describe("Needs-you inbox", () => {
     const panel = screen.getByRole("dialog", { name: "Notifications" });
     expect(await within(panel).findAllByRole("button", { name: "Try again" })).not.toHaveLength(0);
     expect(within(panel).getAllByText("Couldn't load").length).toBeGreaterThan(0);
-    expect(within(panel).queryByText("No decisions")).not.toBeInTheDocument();
+    expect(within(panel).queryByText("No notifications")).not.toBeInTheDocument();
     expect(within(panel).queryByText("Nothing to decide.")).not.toBeInTheDocument();
   });
 
@@ -159,7 +159,7 @@ describe("Needs-you inbox", () => {
     renderWithProbe(2);
     await user.click(await screen.findByRole("button", { name: "2 notifications" }));
     const panel = screen.getByRole("dialog", { name: "Notifications" });
-    expect(within(panel).getByText("2 decisions")).toBeInTheDocument();
+    expect(within(panel).getByText("2 notifications")).toBeInTheDocument();
     expect(within(panel).getByText("Game 1 is out")).toBeInTheDocument();
     expect(within(panel).getByRole("button", { name: "Open game 0" })).toBeInTheDocument();
     expect(within(panel).queryByText("Nothing to decide.")).not.toBeInTheDocument();

@@ -41,6 +41,7 @@ export function CardActionBar({ header, actions, mutations, onAddCloud }: Props)
   const bar = useRef<HTMLDivElement>(null);
   const { tv } = useDisplay();
   const hasPlay = !!actions.play;
+  const live = actions.play?.kind === "pause" || actions.play?.kind === "resume";
   useEffect(() => {
     if (tv) (hasPlay ? play.current : bar.current?.querySelector("button"))?.focus();
   }, [tv, hasPlay]);
@@ -50,8 +51,13 @@ export function CardActionBar({ header, actions, mutations, onAddCloud }: Props)
   const [picking, setPicking] = useState(false);
   return (
     <div ref={bar} className="cd-actions">
+      {live && (
+        <Button ref={play} variant="primary" className="cd-play cd-stop" icon="stop" onClick={mutations.stop} {...(tv ? { "data-pad-start": "", "data-slot": "play" } : {})}>
+          {t("Stop and save")}
+        </Button>
+      )}
       {actions.play && (
-        <Button ref={play} variant="primary" className="cd-play" icon={actions.play.icon} iconFill onClick={mutations.play} {...(tv ? { "data-pad-start": "", "data-slot": "play" } : {})}>
+        <Button ref={live ? undefined : play} variant={live ? "secondary" : "primary"} className={live ? "cd-pause" : "cd-play"} icon={actions.play.icon} iconFill={!live} onClick={mutations.play} {...(tv ? (live ? { "data-slot": "pause" } : { "data-pad-start": "", "data-slot": "play" }) : {})}>
           {actions.play.label}
         </Button>
       )}

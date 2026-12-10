@@ -73,7 +73,7 @@ async function openStatus(user: ReturnType<typeof userEvent.setup>) {
 }
 
 const SCENES: Array<[string, string, string[]]> = [
-  ["1030300", "Hollow Knight: Silksong", ["Pause", "Queue · 1", "Time left", "How this is worked out"]],
+  ["1030300", "Hollow Knight: Silksong", ["Stop and save", "Pause", "Queue · 1", "Time left", "How this is worked out"]],
   ["1145360", "Hades", ["2 copies · Steam, GOG", "Hours by source", "PC"]],
   ["1205520", "Pentiment", ["Queue", "Time left"]],
   ["2379780", "Balatro", ["Endless"]],
@@ -205,6 +205,17 @@ describe("Game card", () => {
   it("shows the position in Up next on the button", async () => {
     setup("1030300");
     expect(await screen.findByRole("button", { name: /^Queue · 1$/ })).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("leads with Stop and save while the game records, Pause beside it, as Plan does", async () => {
+    const user = userEvent.setup();
+    const liveStop = vi.fn(async () => ({ undo: null }) as unknown as Awaited<ReturnType<MothApi["liveStop"]>>);
+    setup("1030300", { liveStop });
+    const stop = await screen.findByRole("button", { name: "Stop and save" });
+    expect(stop).toHaveClass("btn-primary");
+    expect(screen.getByRole("button", { name: "Pause" })).not.toHaveClass("btn-primary");
+    await user.click(stop);
+    await waitFor(() => expect(liveStop).toHaveBeenCalledTimes(1));
   });
 
   it("changes status from the chip's menu, toasts and undoes through api.undo", async () => {

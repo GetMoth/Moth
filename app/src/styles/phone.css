@@ -413,6 +413,8 @@
 :root[data-phone] .cd-actions .cd-play { flex: 1 1 100%; }
 :root[data-phone] .cd-actions > :not(.cd-play) { flex: 1 1 0; min-width: 0; }
 :root[data-phone] .cd-actions > .btn-icon, :root[data-phone] .cd-actions > span:last-child { flex: none; }
+:root[data-phone] .cd-actions .cd-play.cd-stop { flex: 2 1 60%; }
+:root[data-phone] .cd-actions > .cd-pause.btn { flex: 1 1 calc(40% - 6px); }
 :root[data-phone] .m-sheet-body { padding: 16px; }
 .m-shell[data-phone] .lb .lb-tile:not([data-selecting="true"]) .lb-select { display: none; }
 .m-shell[data-phone] .m-you-head > button { display: none; }

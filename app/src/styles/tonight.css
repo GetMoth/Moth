@@ -609,6 +609,7 @@ p.tn-wish-verdict-sub { margin: -4px 0 0; }
 .tn-radar-row[data-fold] > .tn-radar-text { z-index: 0; }
 .tn-radar-row[data-fold] .tn-radar-text > :not(.tn-radar-fold) { position: relative; z-index: 0; pointer-events: none; }
 .tn-radar-row[data-fold] .tn-radar-fold { position: absolute; }
+.tn-radar-row[data-fold] > .tn-radar-text { position: static; }
 /* Deals: one list, one-line rows, detail unfolds under its row. */
 .tn-prices .tn-wish, .tn-prices .tn-wish[data-narrow] { grid-template-columns: minmax(0, 1fr); flex: none; }
 .tn-prices .tn-wish .tn-wish-games { max-height: 280px; overflow: auto; }
