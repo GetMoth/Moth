@@ -1,0 +1,52 @@
+id: app.getmoth.moth
+runtime: org.gnome.Platform
+runtime-version: '49'
+sdk: org.gnome.Sdk
+command: moth
+
+finish-args:
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --share=ipc
+  - --share=network
+  - --device=dri
+  - --device=input
+  - --talk-name=org.kde.StatusNotifierWatcher
+  - --filesystem=~/.steam:ro
+  - --filesystem=~/.local/share/Steam:ro
+  - --filesystem=~/.var/app/com.valvesoftware.Steam:ro
+  - --filesystem=xdg-config/heroic:ro
+  - --filesystem=~/.var/app/com.heroicgameslauncher.hgl:ro
+  - --filesystem=xdg-data/lutris:ro
+  - --filesystem=~/.var/app/net.lutris.Lutris:ro
+
+modules:
+  - shared-modules/libayatana-appindicator/libayatana-appindicator-gtk3.json
+
+  - name: moth
+    buildsystem: simple
+    sources:
+      - type: file
+        dest-filename: moth.deb
+        url: https://github.com/GetMoth/Moth/releases/download/v0.1.1/Moth_0.1.1_amd64.deb
+        sha256: f8389180c20e3b1ff6f64541c154f09b65ed46a2a1ea8ace25063533fb86f4c2
+        only-arches:
+          - x86_64
+        x-checker-data:
+          type: json
+          url: https://api.github.com/repos/GetMoth/Moth/releases/latest
+          version-query: .tag_name | sub("^v"; "")
+          url-query: .assets[] | select(.name | endswith("_amd64.deb")) | .browser_download_url
+      - type: file
+        path: app.getmoth.moth.metainfo.xml
+      - type: file
+        path: ../linux/app.getmoth.moth.desktop
+    build-commands:
+      - ar -x moth.deb
+      - tar -xf data.tar.gz
+      - install -Dm755 usr/bin/moth /app/bin/moth
+      - install -Dm644 usr/share/icons/hicolor/32x32/apps/moth.png /app/share/icons/hicolor/32x32/apps/app.getmoth.moth.png
+      - install -Dm644 usr/share/icons/hicolor/128x128/apps/moth.png /app/share/icons/hicolor/128x128/apps/app.getmoth.moth.png
+      - install -Dm644 usr/share/icons/hicolor/256x256@2/apps/moth.png /app/share/icons/hicolor/256x256/apps/app.getmoth.moth.png
+      - install -Dm644 app.getmoth.moth.desktop /app/share/applications/app.getmoth.moth.desktop
+      - install -Dm644 app.getmoth.moth.metainfo.xml /app/share/metainfo/app.getmoth.moth.metainfo.xml

@@ -1,0 +1,13 @@
+{
+  "apps": [
+    {
+      "id": "app.getmoth.moth",
+      "url": "https://github.com/GetMoth/Moth",
+      "author": "GetMoth",
+      "name": "Moth",
+      "preferredApkIndex": 0,
+      "overrideSource": "GitHub",
+      "additionalSettings": "{\"includePrereleases\":false,\"fallbackToOlderReleases\":true,\"filterReleaseTitlesByRegEx\":\"\",\"filterReleaseNotesByRegEx\":\"\",\"verifyLatestTag\":true,\"dontSortReleasesList\":false,\"useLatestAssetDateAsReleaseDate\":false,\"trackOnly\":false,\"versionExtractionRegEx\":\"\",\"matchGroupToUse\":\"\",\"versionDetection\":true,\"apkFilterRegEx\":\"_android\\\\.apk$\",\"invertAPKFilter\":false,\"autoApkFilterByArch\":true,\"appName\":\"Moth\",\"about\":\"Record your play and plan your game backlog\"}"
+    }
+  ]
+}

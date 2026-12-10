@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>app.getmoth.moth</id>
+  <name>Moth</name>
+  <summary>Record your play and plan your game backlog</summary>
+  <developer id="app.getmoth">
+    <name>GetMoth</name>
+  </developer>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-only</project_license>
+  <launchable type="desktop-id">app.getmoth.moth.desktop</launchable>
+  <url type="homepage">https://getmoth.app</url>
+  <url type="bugtracker">https://github.com/GetMoth/Moth/issues</url>
+  <url type="vcs-browser">https://github.com/GetMoth/Moth</url>
+  <url type="help">https://getmoth.app/#faq</url>
+  <url type="contact">https://getmoth.app/discord</url>
+  <description>
+    <p>
+      Moth is a free game backlog and play time app. It runs in the system tray, notices when a game starts and records it until you quit.
+    </p>
+    <ul>
+      <li>Records play by itself, with no stopwatch and no typing in hours</li>
+      <li>Brings in your past hours from Steam, GOG and Epic</li>
+      <li>Finds the games installed through Steam, Heroic and Lutris</li>
+      <li>Plans a queue and says when you will finish the games you want to play next</li>
+      <li>Syncs between your devices on the same network, with no account and no server</li>
+      <li>Shows a monthly recap of what you played</li>
+    </ul>
+    <p>
+      Your data stays on your devices. Moth is an independent app, not made by or connected to Valve, GOG or Epic Games.
+    </p>
+  </description>
+  <screenshots>
+    <screenshot type="default">
+      <caption>Plan: the game being played, the queue and the hours this week</caption>
+      <image type="source" width="2880" height="1800">https://getmoth.app/media/press/plan-queue.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>The monthly recap</caption>
+      <image type="source" width="2880" height="1800">https://getmoth.app/media/press/monthly-recap.png</image>
+    </screenshot>
+  </screenshots>
+  <content_rating type="oars-1.1"/>
+  <categories>
+    <category>Game</category>
+  </categories>
+  <keywords>
+    <keyword>backlog</keyword>
+    <keyword>playtime</keyword>
+    <keyword>Steam Deck</keyword>
+  </keywords>
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+    <control>gamepad</control>
+  </supports>
+  <requires>
+    <display_length compare="ge">720</display_length>
+  </requires>
+  <provides>
+    <binary>moth</binary>
+  </provides>
+  <releases>
+    <release version="0.1.1" date="2026-12-09">
+      <url type="details">https://github.com/GetMoth/Moth/releases/tag/v0.1.1</url>
+    </release>
+    <release version="0.1.0" date="2026-12-03">
+      <url type="details">https://github.com/GetMoth/Moth/releases/tag/v0.1.0</url>
+    </release>
+  </releases>
+</component>

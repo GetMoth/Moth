@@ -121,6 +121,8 @@ The beta is out. Download it from [getmoth.app/download](https://getmoth.app/dow
 | Steam Deck or another Linux | `.AppImage` |
 | Android 7 or newer | `.apk` |
 
+Android phones can get updates through [Obtainium](https://github.com/ImranR98/Obtainium): add `https://github.com/GetMoth/Moth`, or import `packaging/android/obtainium.json`. Packages for the AUR and Flathub are being prepared in [`packaging/`](packaging/README.md).
+
 The Windows installer isn't signed yet, so Windows may warn you about it; choose More info, then Run anyway. All the code is here if you'd like to check it or build it yourself.
 
 ## Themes

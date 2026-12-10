@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Moth
+GenericName=Game backlog
+Comment=Records your play and plans your game backlog
+Exec=moth
+Icon=app.getmoth.moth
+Terminal=false
+Categories=Game;
+Keywords=backlog;playtime;games;steam;gog;epic;
+StartupWMClass=moth
