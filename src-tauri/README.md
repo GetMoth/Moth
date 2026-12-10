@@ -6047,6 +6047,7 @@ Rule: a lock in this table is taken for a short in-memory change unless the Held
 | `PATH_LOCKS` | `json_io.rs` | file | one writer per JSON file |
 | `ONE_AT_A_TIME` | `secrets.rs` | file | keychain access |
 | `KEYCHAIN_NOTES` | `secrets.rs` | memory | locked-keychain wait and refused-write names |
+| `READS` | `secrets.rs` | memory | recent keychain answers, taken inside `ONE_AT_A_TIME` |
 | `FLOWS` | `steam_qr.rs` | memory | the QR sign-in in flight (client id, request id, challenge) |
 | `CACHE` | `steam_qr.rs` | memory | the last Steam access token, per data folder |
 | `REVOKE_ASKED` | `steam_qr.rs` | memory | tests only: refresh tokens a revoke was asked for |
