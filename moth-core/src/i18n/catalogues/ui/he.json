@@ -1170,5 +1170,11 @@
  "{} result": "תוצאה {}",
  "{} results|one": "תוצאה {}",
  "{} results|two": "{} תוצאות",
- "{} results|other": "{} תוצאות"
+ "{} results|other": "{} תוצאות",
+ "{2} to save. {1} rows need fixing first.|two": "{2} לשמירה. קודם צריך לתקן {1} שורות.",
+ "{} minutes less|two": "{} דקות פחות",
+ "{} minutes more|two": "{} דקות יותר",
+ "{} minutes a press, hold to go faster|two": "{} דקות בכל לחיצה, החזק כדי להאיץ",
+ "{} more to unlock|two": "עוד {} לפתיחה",
+ "Merge {} sessions|two": "מיזוג {} סשנים"
 }

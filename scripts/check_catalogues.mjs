@@ -86,7 +86,7 @@ const pluralStems = (cat) => new Set(Object.keys(cat).filter((k) => CATEGORY.tes
 const dualWithoutCount = (key, value, base) => key.endsWith("|two") && slots(value) === 0 && slots(base) === 1;
 
 /** Translations whose slot count differs from the English key's. Only keys the lists know are compared. */
-function slotProblems(cat, english) {
+export function slotProblems(cat, english) {
   const out = [];
   for (const [k, v] of Object.entries(cat)) {
     const base = baseOf(k);

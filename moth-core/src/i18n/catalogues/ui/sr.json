@@ -1190,5 +1190,7 @@
  "{} result": "{} rezultat",
  "{} results|one": "{} rezultat",
  "{} results|few": "{} rezultata",
- "{} results|other": "{} rezultata"
+ "{} results|other": "{} rezultata",
+ "{} more to unlock|one": "Još {} do otključavanja",
+ "{} more to unlock|few": "Još {} do otključavanja"
 }

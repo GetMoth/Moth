@@ -1185,5 +1185,7 @@
  "{} result": "{} rezultāts",
  "{} results|zero": "{} rezultātu",
  "{} results|one": "{} rezultāts",
- "{} results|other": "{} rezultāti"
+ "{} results|other": "{} rezultāti",
+ "{} more to unlock|zero": "Vēl {} līdz atbloķēšanai",
+ "{} more to unlock|one": "Vēl {} līdz atbloķēšanai"
 }

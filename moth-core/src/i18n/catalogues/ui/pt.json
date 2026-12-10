@@ -1170,5 +1170,11 @@
  "{} result": "{} resultado",
  "{} results|one": "{} resultado",
  "{} results|many": "{} resultados",
- "{} results|other": "{} resultados"
+ "{} results|other": "{} resultados",
+ "{2} to save. {1} rows need fixing first.|one": "{2} para salvar. {1} linha precisa ser corrigida antes.",
+ "{} minutes less|one": "{} minuto a menos",
+ "{} minutes more|one": "{} minuto a mais",
+ "{} minutes a press, hold to go faster|one": "{} minuto por toque, segure para ir mais rápido",
+ "{} more to unlock|one": "Mais {} para desbloquear",
+ "Merge {} sessions|one": "Mesclar {} sessão"
 }

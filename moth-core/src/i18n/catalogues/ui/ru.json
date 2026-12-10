@@ -1213,5 +1213,8 @@
  "{} results|one": "{} результат",
  "{} results|few": "{} результата",
  "{} results|many": "{} результатов",
- "{} results|other": "{} результата"
+ "{} results|other": "{} результата",
+ "{} more to unlock|many": "ещё {} до открытия",
+ "{} more to unlock|one": "ещё {} до открытия",
+ "{} more to unlock|few": "ещё {} до открытия"
 }
