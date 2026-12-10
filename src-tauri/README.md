@@ -1659,6 +1659,14 @@ that game, so the same hour is not offered again as untracked (seen with a 101 m
 
 Why it is shaped this way (Gate 1/2 of `MOTH_V20_SPEC.md`):
 
+- **Cost (perf-opt, 2026-12-10).** Pending deltas are computed on every `World::load` (card, Library, Stats, Day sheet), so
+  their cost matters. `planner::span_openings` groups sessions by game once per call, so each listing only walks its own
+  game's sessions; it used to scan every session twice per listing (24k listings x 400 sessions on the real data). The
+  filters and their order are unchanged, so the sums are the same. `Loaded::load_rows_pending` hands back the pending
+  deltas `lost_play::bind` already needed, so `pending_and_left_out_in` and Settings' review counts do not work them out
+  twice. `year::build_day` builds its input without the store-hours questions (`untracked`), because the Day sheet never
+  shows them (pinned by `a_day_sheet_does_not_read_the_store_hours_questions`) and they cost a second placement load.
+
 - **Moth asks before counting.** Store hours Moth's sessions don't explain come from
   `planner::find_gaps` (each game's consecutive listings, so a game's first listing is a baseline). They are
   *computed live*, never stored as "pending": a delta is pending exactly when it has no row in
@@ -2660,6 +2668,8 @@ accounts planted, and after disconnecting.
 
 - `delete_all::check_roots` is a table (`REFUSALS`) of predicate + message pairs checked in order; the first that applies refuses. The order is part of the contract: shape of the data folder, config name, backup overlap, symlink, then the database.
 - `secret_file::save_atomically` is the one writer of files that hold a secret (mode 600, temp file then rename); `secrets` and `steam_setup` use it.
+- `perf_views.rs` is an ignored test that times the read views on a copy of real data: `MOTH_PERF_DATA=<folder holding moth.sqlite3> cargo test --lib perf_views -- --ignored --nocapture` (add `MOTH_PERF_KEYCHAIN=1` to go through the system keychain; build it with `CARGO_PROFILE_TEST_OPT_LEVEL=2` in a scratch `CARGO_TARGET_DIR`, debug numbers are about 5x slower). Never point it at the live data folder: it opens the database for writing.
+- `secrets` keeps each answer the system keychain gave (present or absent, never locked or failed) for 5 minutes (`READ_FRESH`), keyed by path and keychain id. On Linux every keychain read opens its own encrypted Secret Service session (5 to 15 ms), and the 60 s Settings poll alone asked about 10 of them (`settings::connections` plus the key checks), so a Settings view spent about 110 ms on the keychain. A write or delete through `secrets` drops that entry under the same lock, Delete all and the start-up sweep drop all of them, and plain-file and Android sealed-file reads are never kept. The trade-off: a change made outside Moth (an entry removed in Seahorse, a keyring locked by hand) shows within 5 minutes instead of at once, and the secret's bytes stay in Moth's memory that long.
 - `moth-core/src/json_read.rs` holds the defensive JSON readers `itch.rs` and `xbox.rs` share (`scalar_text`, `clean_text`); each store keeps its own id rule on top.
 - `data_io::apply_plan` keeps a `Run` (summary + `Ledger` of what the undo must reverse) that `resolve_target` and `write_hours` update; `finish` takes the prefs pair and the ledger.
 - `steam_stats` runs both passes through `Pass::drive`; a pass only says which games are due and how to fetch and record one.

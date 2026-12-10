@@ -19,6 +19,7 @@ static OS_STORE: AtomicBool = AtomicBool::new(false);
 
 pub fn enable_os_store() {
     OS_STORE.store(true, Ordering::Relaxed);
+    reads().clear();
     log::info!("secrets backend=os_keychain");
 }
 
@@ -438,6 +439,55 @@ fn outcome<T>(result: &SecretResult<T>) -> &'static str {
     }
 }
 
+/// How long a keychain answer is reused before the keychain is asked again.
+const READ_FRESH: std::time::Duration = std::time::Duration::from_secs(300);
+
+/// Recent keychain answers by (path, keychain id). Only answers the keychain gave (present or absent) are kept, never a
+/// locked or failed read, and only while the system keychain is the backend.
+#[derive(Default)]
+struct ReadCache {
+    held: std::collections::HashMap<(std::path::PathBuf, String), (std::time::Instant, Option<Vec<u8>>)>,
+}
+
+impl ReadCache {
+    fn get(&self, key: &(std::path::PathBuf, String), now: std::time::Instant) -> Option<Option<Vec<u8>>> {
+        self.held.get(key).filter(|(at, _)| now.saturating_duration_since(*at) < READ_FRESH).map(|(_, value)| value.clone())
+    }
+
+    fn put(&mut self, key: (std::path::PathBuf, String), now: std::time::Instant, value: Option<Vec<u8>>) {
+        self.held.retain(|_, (at, _)| now.saturating_duration_since(*at) < READ_FRESH);
+        self.held.insert(key, (now, value));
+    }
+
+    fn forget(&mut self, path: &Path) {
+        self.held.retain(|(held, _), _| held != path);
+    }
+
+    fn clear(&mut self) {
+        self.held.clear();
+    }
+}
+
+static READS: LazyLock<Mutex<ReadCache>> = LazyLock::new(|| Mutex::new(ReadCache::default()));
+
+fn reads() -> std::sync::MutexGuard<'static, ReadCache> {
+    READS.lock().unwrap_or_else(|e| e.into_inner())
+}
+
+/// The key a read is kept under, or None when reads are not kept (no system keychain, or its id cannot be read).
+#[cfg(desktop)]
+fn read_key(path: &Path, dir: &Path) -> Option<(std::path::PathBuf, String)> {
+    if !OS_STORE.load(Ordering::Relaxed) {
+        return None;
+    }
+    keychain_id(dir).ok().map(|id| (path.to_path_buf(), id))
+}
+
+#[cfg(mobile)]
+fn read_key(_: &Path, _: &Path) -> Option<(std::path::PathBuf, String)> {
+    None
+}
+
 static ONE_AT_A_TIME: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
 fn one_at_a_time() -> std::sync::MutexGuard<'static, ()> {
@@ -446,6 +496,25 @@ fn one_at_a_time() -> std::sync::MutexGuard<'static, ()> {
 
 fn run<T>(path: &Path, action: &str, f: impl FnOnce(&dyn SecretStore, &str) -> SecretResult<T>) -> SecretResult<T> {
     let _guard = one_at_a_time();
+    reads().forget(path);
+    run_held(path, action, f)
+}
+
+/// A read that reuses a recent keychain answer for the same secret (see `READ_FRESH`).
+fn read(path: &Path) -> SecretResult<Option<Vec<u8>>> {
+    let _guard = one_at_a_time();
+    let key = split(path).ok().and_then(|(dir, _)| read_key(path, dir));
+    if let Some(value) = key.as_ref().and_then(|k| reads().get(k, std::time::Instant::now())) {
+        return Ok(value);
+    }
+    let result = run_held(path, "read", |s, n| s.get(n));
+    if let (Some(key), Ok(value)) = (key, &result) {
+        reads().put(key, std::time::Instant::now(), value.clone());
+    }
+    result
+}
+
+fn run_held<T>(path: &Path, action: &str, f: impl FnOnce(&dyn SecretStore, &str) -> SecretResult<T>) -> SecretResult<T> {
     let (dir, name) = split(path).map_err(|_| SecretError::BadName(path.display().to_string()))?;
     let store = Layered { primary: primary(dir), fallback: FileStore { dir } };
     let result = f(&store, name);
@@ -467,7 +536,7 @@ fn with_store<T>(path: &Path, action: &str, f: impl FnOnce(&dyn SecretStore, &st
 }
 
 pub fn load(path: &Path) -> Result<Option<Vec<u8>>> {
-    with_store(path, "read", |s, n| s.get(n))
+    read(path).map_err(|e| anyhow::anyhow!("{}: {e}", path.display()))
 }
 
 pub fn load_text(path: &Path) -> Option<String> {
@@ -488,7 +557,7 @@ pub fn exists(path: &Path) -> bool {
 
 /// Present, absent or locked: "not connected" and "your keychain is locked" are different things to tell someone.
 pub fn state(path: &Path) -> SecretState {
-    SecretState::of(&run(path, "read", |s, n| s.get(n)))
+    SecretState::of(&read(path))
 }
 
 /// Whether a sign-in is saved; a locked store is an error, never "not connected".
@@ -539,6 +608,7 @@ pub fn held_id(dir: &Path) -> Option<String> {
 /// `id` is what `held_id` returned before the wipe.
 pub fn remove_all(dir: &Path, id: Option<String>) -> Vec<String> {
     let _guard = one_at_a_time();
+    reads().clear();
     #[cfg(desktop)]
     let unlocated = OS_STORE.load(Ordering::Relaxed) && id.is_none();
     #[cfg(mobile)]
@@ -581,6 +651,7 @@ pub fn start(app: &tauri::AppHandle) {
 pub fn sweep_stale_copies(dir: &Path) -> Vec<String> {
     shrink_epic(dir);
     let _guard = one_at_a_time();
+    reads().clear();
     let store = Layered { primary: primary(dir), fallback: FileStore { dir } };
     let mut stuck = Vec::new();
     for name in KEPT_IN_KEYCHAIN {
@@ -620,6 +691,36 @@ fn shrink_epic(dir: &Path) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_kept_read_is_reused_until_it_goes_stale_and_a_write_or_delete_drops_it() {
+        let path = std::path::PathBuf::from("/data/steam_api_key");
+        let key = (path.clone(), "id-1".to_string());
+        let t0 = std::time::Instant::now();
+        let mut cache = ReadCache::default();
+        assert_eq!(cache.get(&key, t0), None);
+        cache.put(key.clone(), t0, Some(b"abc".to_vec()));
+        assert_eq!(cache.get(&key, t0 + READ_FRESH / 2), Some(Some(b"abc".to_vec())));
+        assert_eq!(cache.get(&key, t0 + READ_FRESH), None, "a stale answer is asked again");
+        assert_eq!(cache.get(&(path.clone(), "id-2".to_string()), t0), None, "another keychain id is another entry");
+        cache.forget(&path);
+        assert_eq!(cache.get(&key, t0), None);
+        cache.put(key.clone(), t0, None);
+        assert_eq!(cache.get(&key, t0), Some(None), "an absent answer is kept too");
+        cache.clear();
+        assert_eq!(cache.get(&key, t0), None);
+    }
+
+    #[test]
+    fn plain_file_reads_are_never_kept_so_a_changed_file_reads_fresh() {
+        let d = dir("plain-not-kept");
+        let path = d.join("igdb_api_key");
+        assert!(read_key(&path, &d).is_none());
+        std::fs::write(&path, b"one").unwrap();
+        assert_eq!(load(&path).unwrap(), Some(b"one".to_vec()));
+        std::fs::write(&path, b"two").unwrap();
+        assert_eq!(load(&path).unwrap(), Some(b"two".to_vec()));
+    }
 
     fn dir(name: &str) -> std::path::PathBuf {
         let d = std::env::temp_dir().join(format!("moth-secrets-{name}-{}", std::process::id()));

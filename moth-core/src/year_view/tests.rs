@@ -533,6 +533,16 @@ fn a_day_sheet_lists_that_days_sessions_newest_first() {
 }
 
 #[test]
+fn a_day_sheet_does_not_read_the_store_hours_questions() {
+    let plain = thin();
+    let mut asked = thin();
+    asked.untracked = vec![waiting("q1", "1", "2026-08-14", UntrackedState::Pending), waiting("q2", "1", "2026-08-26", UntrackedState::NotPlay)];
+    for d in ["2026-08-14", "2026-08-15", "2026-08-26"] {
+        assert_eq!(serde_json::to_string(&build_day(&plain, day(d))).unwrap(), serde_json::to_string(&build_day(&asked, day(d))).unwrap());
+    }
+}
+
+#[test]
 fn only_the_dots_of_a_days_strip_carry_their_date() {
     let mut month = thin();
     month.query.window = YearWindow::Month;

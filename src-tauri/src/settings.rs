@@ -117,7 +117,7 @@ fn sync_facts(conn: &Connection, today: chrono::NaiveDate, states: &HashMap<Stri
 
 /// Distinct games whose store hours still differ, and the count per store id.
 fn review_counts(conn: &Connection, world: &World) -> Result<(u32, HashMap<String, u32>)> {
-    let pending: Vec<_> = crate::placement::Loaded::load_rows(conn, &world.sessions, &chrono::Local, chrono::Utc::now())?.pending().into_iter().filter(|d| world.counts_as_game(&d.appid)).collect();
+    let pending: Vec<_> = crate::placement::Loaded::load_rows_pending(conn, &world.sessions, &chrono::Local, chrono::Utc::now())?.1.into_iter().filter(|d| world.counts_as_game(&d.appid)).collect();
     let games: std::collections::HashSet<&str> = pending.iter().map(|d| d.appid.as_str()).collect();
     let mut by_store: HashMap<String, std::collections::HashSet<&str>> = HashMap::new();
     for d in &pending {

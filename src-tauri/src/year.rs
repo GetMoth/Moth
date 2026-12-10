@@ -153,6 +153,10 @@ fn acquired_by_copy(conn: &Connection) -> Result<HashMap<String, Acquired>> {
 }
 
 pub fn input(conn: &Connection, world: &World, query: YearQuery) -> Result<YearInput> {
+    input_with(conn, world, query, true)
+}
+
+fn input_with(conn: &Connection, world: &World, query: YearQuery, with_untracked: bool) -> Result<YearInput> {
     let profile = repo::load_profile(conn)?;
     let mut counts: HashMap<&str, bool> = HashMap::new();
     Ok(YearInput {
@@ -167,7 +171,7 @@ pub fn input(conn: &Connection, world: &World, query: YearQuery) -> Result<YearI
         tracking_since: NaiveDate::parse_from_str(&profile.tracking_since, "%Y-%m-%d").ok(),
         sessions: world.sessions.iter().filter(|r| *counts.entry(&r.appid).or_insert_with(|| world.counts_as_game(&r.appid))).map(|r| year_session(world, r)).collect(),
         games: year_games(world, &acquired_by_copy(conn)?),
-        untracked: untracked(conn, world)?,
+        untracked: if with_untracked { untracked(conn, world)? } else { Vec::new() },
         live: live_session(world),
     })
 }
@@ -209,7 +213,7 @@ pub fn get_nights_view(state: State<AppState>, week: Option<i64>) -> IpcResult<y
 
 pub fn build_day(conn: &Connection, data_dir: &Path, date: NaiveDate) -> Result<year_view::DayLog> {
     let world = World::load(conn, data_dir)?;
-    Ok(year_view::build_day(&input(conn, &world, YearQuery::default())?, date))
+    Ok(year_view::build_day(&input_with(conn, &world, YearQuery::default(), false)?, date))
 }
 
 /// One day's sessions (`YYYY-MM-DD`), for the sheet a Stats › Day by day dot opens.
