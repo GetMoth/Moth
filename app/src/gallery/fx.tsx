@@ -4,7 +4,7 @@ import { Button } from "../components/Button";
 import { Cover } from "../components/Cover";
 import { Select } from "../components/Input";
 import { Switch } from "../components/Switch";
-import { Aurora, CountUp, Flare, MarkSwarm, MothSwarm, RewindAtmosphere, REWIND_CHAPTERS, SparkBurst, YearCardFrame, useIgnite, useReducedMotion, yearWall } from "../fx";
+import { Aurora, CountUp, Flare, MarkSwarm, MothSwarm, RewindAtmosphere, REWIND_CHAPTERS, SparkBurst, YearCardFrame, useReducedMotion, yearWall } from "../fx";
 import { BlurredBackdrop, FilmGrain, LightLayer } from "../fx/extras";
 import { glowAt } from "./components";
 import { Row, Stage } from "./parts";
@@ -96,8 +96,6 @@ function Marks() {
 
 function Bursts() {
   const [burst, setBurst] = useState<{ id: number; n: number } | null>(null);
-  const { flash, ignite } = useIgnite();
-  const [lamp, setLamp] = useState(0);
   const fire = (n: number) => setBurst({ id: Date.now(), n });
   return (
     <>
@@ -105,15 +103,10 @@ function Bursts() {
       <Row gap={12}>
         <Button variant="primary" onClick={() => fire(460)}>SparkBurst (chapter 1, 460)</Button>
         <Button onClick={() => fire(520)}>Celebrate (520)</Button>
-        <Button onClick={() => { ignite(); setLamp((k) => k + 1); }}>Ignite flash + lampOn</Button>
       </Row>
       <Stage height={320}>
         {burst && <SparkBurst key={burst.id} n={burst.n} ox={0.5} oy={0.55} onDone={() => setBurst(null)} />}
-        <div style={{ position: "absolute", left: "50%", top: "50%", width: 120, translate: "-50% -50%" }}>
-          <Cover key={lamp} name="Hades" appid="1145360" ignite={lamp > 0} />
-        </div>
       </Stage>
-      {flash}
     </>
   );
 }
@@ -206,7 +199,7 @@ export const fxSections: GallerySection[] = [
   { id: "fx-swarm", title: "FX: MothSwarm", render: wrap(<Swarms />) },
   { id: "fx-covers", title: "FX: lit covers", render: wrap(<Covers />) },
   { id: "fx-mark", title: "FX: MarkSwarm", render: wrap(<Marks />) },
-  { id: "fx-burst", title: "FX: SparkBurst and ignite", render: wrap(<Bursts />) },
+  { id: "fx-burst", title: "FX: SparkBurst", render: wrap(<Bursts />) },
   { id: "fx-count", title: "FX: CountUp", render: wrap(<Counts />) },
   { id: "fx-flare", title: "FX: Flare", render: wrap(<Flares />) },
   { id: "fx-year", title: "FX: year card frame", render: wrap(<YearCard />) },

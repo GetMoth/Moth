@@ -120,7 +120,6 @@ export function Tonight() {
       data-screen-label="Tonight"
       data-phone-plan={phone || undefined}
     >
-      {actions.flash}
       {!online && <OfflineBanner />}
       {layout.mobile && !tv && <PullSearch />}
       <PageHeader header={view.header} />
