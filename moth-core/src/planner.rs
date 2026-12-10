@@ -81,7 +81,7 @@ pub struct GapOffer {
 
 struct GapSpan<'a> {
     prev_minutes: i64,
-    sessions: &'a [Session],
+    sessions: &'a [&'a Session],
     start: NaiveDate,
     end: NaiveDate,
     first_day_counts: bool,
@@ -116,7 +116,7 @@ fn span_opening(appid: &str, cur_minutes: i64, span: &GapSpan, carried: &mut Has
         Some(read) => s.start <= read,
         None => s.start.date_naive() <= span_end,
     };
-    let in_span = |s: &&Session| s.appid == appid && after_start(s) && before_end(s);
+    let in_span = |s: &&&Session| s.appid == appid && after_start(s) && before_end(s);
     let tracked: f64 = sessions.iter().filter(in_span).map(|s| s.minutes.max(0.0)).sum();
     let straddles = |s: &Session| end_read.is_some_and(|r| s.start <= r && session_end(s) > r);
     let on_end_day: f64 = sessions.iter().filter(|s| s.appid == appid && ((in_span(s) && s.start.date_naive() == span_end) || straddles(s))).map(|s| s.minutes.max(0.0)).sum();
@@ -138,6 +138,10 @@ pub fn span_openings(snapshots: &[Snapshot], sessions: &[Session]) -> Vec<GapOff
     let mut ordered: Vec<&Snapshot> = snapshots.iter().collect();
     ordered.sort_by_key(|s| s.at);
     let Some(first_day) = ordered.first().map(|s| s.at) else { return Vec::new() };
+    let mut by_game: HashMap<&str, Vec<&Session>> = HashMap::new();
+    for s in sessions {
+        by_game.entry(s.appid.as_str()).or_default().push(s);
+    }
 
     let mut offers = Vec::new();
     let mut carried: HashMap<String, f64> = HashMap::new();
@@ -152,6 +156,7 @@ pub fn span_openings(snapshots: &[Snapshot], sessions: &[Session]) -> Vec<GapOff
             }
             let was_first = !last_listed.contains_key(appid.as_str());
             if let Some(&(start, prev_minutes, prev_read, prev_first)) = last_listed.get(appid.as_str()) {
+                let sessions = by_game.get(appid.as_str()).map_or(&[][..], Vec::as_slice);
                 let span = GapSpan { prev_minutes, sessions, start, end: cur.at, first_day_counts: start == first_day, prev_read, end_read: read.at, first_reading: prev_first };
                 offers.extend(span_opening(appid, cur_minutes, &span, &mut carried));
             }

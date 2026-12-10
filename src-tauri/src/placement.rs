@@ -204,6 +204,11 @@ impl Loaded {
 
     /// With the session rows the caller already holds, each parsed once.
     pub(crate) fn load_rows<Tz: TimeZone>(conn: &Connection, rows: &[SessionRow], tz: &Tz, now: DateTime<chrono::Utc>) -> Result<Loaded> {
+        Ok(Loaded::load_rows_pending(conn, rows, tz, now)?.0)
+    }
+
+    /// `load_rows` with the pending deltas it worked out on the way, so a caller that needs both pays for them once.
+    pub(crate) fn load_rows_pending<Tz: TimeZone>(conn: &Connection, rows: &[SessionRow], tz: &Tz, now: DateTime<chrono::Utc>) -> Result<(Loaded, Vec<Delta>)> {
         let parsed: Vec<Option<Session>> = rows.iter().map(|r| r.try_domain_in(tz)).collect();
         let domain = |keep: &dyn Fn(&SessionRow) -> bool| -> Vec<Session> { rows.iter().zip(&parsed).filter(|(r, _)| keep(r)).filter_map(|(_, p)| p.clone()).collect() };
         note_unreadable("sessions", parsed.iter().filter(|p| p.is_none()).count());
@@ -225,8 +230,9 @@ impl Loaded {
             notes: crate::lost_play::notes(conn, tz)?,
             lang: repo::language(conn),
         };
-        loaded.lost = crate::lost_play::bind(conn, &loaded.pending(), tz, now)?;
-        Ok(loaded)
+        let pending = loaded.pending();
+        loaded.lost = crate::lost_play::bind(conn, &pending, tz, now)?;
+        Ok((loaded, pending))
     }
 
     fn histories(&self) -> Vec<StoreHistory<'_>> {
@@ -362,8 +368,8 @@ pub fn pending_and_left_out(conn: &Connection) -> Result<(std::collections::Hash
 
 /// As `pending_and_left_out`, from the session rows the caller already loaded.
 pub fn pending_and_left_out_in(conn: &Connection, rows: &[SessionRow]) -> Result<(std::collections::HashSet<String>, HashMap<String, f64>)> {
-    let loaded = Loaded::load_rows(conn, rows, &Local, chrono::Utc::now())?;
-    let pending = loaded.pending().into_iter().map(|d| d.appid).collect();
+    let (loaded, pending) = Loaded::load_rows_pending(conn, rows, &Local, chrono::Utc::now())?;
+    let pending = pending.into_iter().map(|d| d.appid).collect();
     let left_out = placement::left_out_remaining(&loaded.histories(), &loaded.recorded, &loaded.placed, &loaded.decisions);
     Ok((pending, left_out))
 }

@@ -1,6 +1,8 @@
 pub mod profile;
 #[cfg(test)]
 mod test_support;
+#[cfg(test)]
+mod perf_views;
 pub mod events;
 pub mod ipc;
 pub mod app_log;
