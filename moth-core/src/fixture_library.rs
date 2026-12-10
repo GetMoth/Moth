@@ -87,7 +87,7 @@ fn specs() -> Vec<Spec> {
     v.push(s("1677770", "The Case of the Golden Idol", Finished, 9.8, Some(10.0), Some(85), &["Puzzle", "Adventure"]));
     v.extend([
         s(HADES_II, "Hades II", Wishlist, 0.0, Some(26.0), None, &["Roguelike", "Action"]),
-        s("2868840", "Slay the Spire 2", Wishlist, 0.0, None, None, &["Roguelike", "Card Game"]),
+        s("2769570", "Fable", Wishlist, 0.0, None, None, &["RPG", "Action"]),
         s("1663850", "Replaced", Wishlist, 0.0, Some(8.0), None, &["Platformer", "Action"]),
     ]);
     v
@@ -162,7 +162,7 @@ fn library_game(sp: &Spec) -> LibraryGame {
         phone_play: sp.appid == "local:zenless-zone-zero",
         release_date: wishlist.then(|| match sp.appid {
             HADES_II => today() - Duration::days(1),
-            "2868840" => today() + Duration::days(18),
+            "2769570" => today() + Duration::days(150),
             _ => today() + Duration::days(34),
         }),
         match_pct: wishlist.then_some(82.0),
@@ -332,11 +332,11 @@ fn release_card(due_in: f64, wishlist_day: Option<i64>, moved: bool) -> GameCard
     let day = |d: i64| today() + Duration::days(d);
     inp.release = ReleaseInput {
         wishlist: vec![
-            ReleaseCandidate { appid: "2868840".into(), name: "Slay the Spire 2".into(), day: wishlist_day.map(day) },
-            ReleaseCandidate { appid: "2778800".into(), name: "Hades II DLC".into(), day: Some(day(75)) },
-            ReleaseCandidate { appid: "1030300".into(), name: "Silksong Sea of Sorrow".into(), day: None },
+            ReleaseCandidate { appid: "2769570".into(), name: "Fable".into(), day: wishlist_day.map(day) },
+            ReleaseCandidate { appid: "4124760".into(), name: "Frostpunk 2: The Surge".into(), day: Some(day(79)) },
+            ReleaseCandidate { appid: "gog:1179418179".into(), name: "The Witcher 3: Wild Hunt — Songs of the Past".into(), day: None },
         ],
-        linked: Some("2868840".into()),
+        linked: Some("2769570".into()),
         moved: moved.then(|| (day(18), day(due_in as i64), crate::stores::Store::Steam)),
     };
     build_card(&inp)

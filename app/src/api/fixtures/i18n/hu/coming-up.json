@@ -221,51 +221,6 @@
       "label": "október 2026",
       "items": [
         {
-          "appid": "2868840",
-          "name": "Slay the Spire 2",
-          "glow": {
-            "brightness": 0.9217600000000001,
-            "saturate": 0.8936000000000001,
-            "ring": "strong",
-            "pool": 0.6560000000000001,
-            "pull": 0.6560000000000001,
-            "moths": [
-              {
-                "duration_s": 2.6,
-                "delay_s": -0.0,
-                "reverse": false,
-                "size_px": 3.6,
-                "colour": "#ffd08c",
-                "flutter_s": 0.6
-              },
-              {
-                "duration_s": 3.4,
-                "delay_s": -1.1,
-                "reverse": true,
-                "size_px": 3.1,
-                "colour": "#c3aeff",
-                "flutter_s": 0.8
-              }
-            ]
-          },
-          "date": "2026-10-14",
-          "day_of_month": 14,
-          "month": "okt.",
-          "out": false,
-          "days_until": 18,
-          "when": "18 nap múlva",
-          "line": "",
-          "in_up_next": false,
-          "alert": false,
-          "dlc_of": null,
-          "stores": [
-            "Steam",
-            "GOG"
-          ],
-          "year": "",
-          "added_text": "Hozzáadva aug. 19."
-        },
-        {
           "appid": "1663850",
           "name": "Replaced",
           "glow": {
@@ -301,6 +256,39 @@
           ],
           "year": "",
           "added_text": "Hozzáadva aug. 8."
+        }
+      ]
+    },
+    {
+      "label": "Később: 2027",
+      "items": [
+        {
+          "appid": "2769570",
+          "name": "Fable",
+          "glow": {
+            "brightness": 0.64944,
+            "saturate": 0.5384,
+            "ring": "none",
+            "pool": 0.0,
+            "pull": 0.064,
+            "moths": []
+          },
+          "date": "2027-02-23",
+          "day_of_month": 23,
+          "month": "febr.",
+          "out": false,
+          "days_until": 150,
+          "when": "150 nap múlva",
+          "line": "",
+          "in_up_next": false,
+          "alert": false,
+          "dlc_of": null,
+          "stores": [
+            "Steam",
+            "GOG"
+          ],
+          "year": "2027",
+          "added_text": "Hozzáadva aug. 16."
         }
       ]
     }

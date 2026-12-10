@@ -62,9 +62,9 @@ describe("Devices", () => {
     expect(container.querySelectorAll('path[data-lit="true"]')).toHaveLength(1);
     expect(paths[0]).toHaveAttribute("data-lit", "true");
     expect(container.querySelectorAll(".rwb-pie-svg path[stroke]")).toHaveLength(0);
-    expect(screen.getAllByText("552h")).toHaveLength(1);
+    expect(screen.getAllByText("559.3h")).toHaveLength(1);
     expect(screen.getByText("Steam")).toBeInTheDocument();
-    expect(screen.getByText("16 games")).toBeInTheDocument();
+    expect(screen.getByText("18 games")).toBeInTheDocument();
     expect(screen.getAllByText("1 game").length).toBeGreaterThan(0);
     expect(container.querySelectorAll(".rwb-store")).toHaveLength(c.body.store_strip.length);
     expect(container.textContent).not.toContain("!");

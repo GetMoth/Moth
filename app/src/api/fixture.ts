@@ -142,12 +142,25 @@ function liveStatus(m: Model): LiveStatus {
 
 const fixtureText = import.meta.glob<string>("./fixtures/**/*.json", { eager: true, query: "?raw", import: "default" });
 
+/**
+ * Art the real app finds by another path than the plain Steam CDN: Steam's hashed store art (newer listings), the GOG product
+ * background (no GamesDB cover yet), and Zenless Zone Zero's custom cover, picked from lutris.net like a phone-game user would.
+ */
+const ZZZ_COVER = "https://lutris.net/media/igdb/18866458-zenless-zone-zero-windows-front-cover_pEwb7T6.jpg";
+export const KNOWN_ART: Record<string, string> = {
+  "4124760": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4124760/d1675cb3d6d8baed9e6909612effaf3a3dae42e6/header.jpg?t=1796139000",
+  "gog:1179418179": "https://images-1.gog-statics.com/d8657fc9df2405457052d4a0fe051b50bff36b0892a2509d9e72b58c0d0ee42e.jpg",
+  "local:zzz": ZZZ_COVER,
+  "local:zenless-zone-zero": ZZZ_COVER,
+};
+
 /** The dev fixture has no disk cache: every Steam appid it mentions points at the store's CDN. `?cover=<appid>~<url>` (repeatable) gives one game another cover, as a custom cover does in the app. */
 function fixtureCoverUrls(): Record<string, string> {
   const urls: Record<string, string> = {};
   for (const text of Object.values(fixtureText)) {
     for (const [, id] of text.matchAll(/"appid":\s*"(\d+)"/g)) if (id) urls[id] = `https://cdn.cloudflare.steamstatic.com/steam/apps/${id}/library_600x900.jpg`;
   }
+  Object.assign(urls, KNOWN_ART);
   if (typeof location !== "undefined") {
     for (const pair of new URLSearchParams(location.search).getAll("cover")) {
       const at = pair.indexOf("~");
@@ -325,7 +338,7 @@ export function fixtureApi(): MothApi {
     getReleaseMoved: () =>
       Promise.resolve(
         typeof location !== "undefined" && new URLSearchParams(location.search).get("cardScene") === "release-moved"
-          ? [{ appid: "1205520", title: "Pentiment", kind: "Release date moved", text: "Slay the Spire 2 moved from 14 Oct to 5 Nov. Finish by moved with it.", source: "From Steam" }]
+          ? [{ appid: "1205520", title: "Pentiment", kind: "Release date moved", text: "Fable moved from 14 Oct to 5 Nov. Finish by moved with it.", source: "From Steam" }]
           : [],
       ),
     releaseMovedSeen: () => Promise.resolve(),

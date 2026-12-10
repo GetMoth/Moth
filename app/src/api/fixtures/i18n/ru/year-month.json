@@ -15,14 +15,14 @@
       "can_share": false,
       "avatar_url": null
     },
-    "hours_label": "57 ч",
+    "hours_label": "64 ч",
     "range_label": "сентябрь на данный момент · 1 – 26 сен",
     "delta": {
-      "label": "+23.7h",
+      "label": "+30.9h",
       "note": "больше, чем к этому дню (сентябрь 2025)",
       "ahead": true
     },
-    "sentence": "12 игр за 22 дня. 1 отложено и большая часть после 21:00. На Hollow Knight: Silksong пришлась большая часть твоих дней игры.",
+    "sentence": "13 игр за 24 дня. 1 пройдено, 1 отложено и большая часть после 21:00.",
     "top": [
       {
         "rank": 1,
@@ -32,35 +32,35 @@
       },
       {
         "rank": 2,
-        "appid": "813230",
-        "name": "Animal Well",
-        "hours_label": "5.2h"
+        "appid": "553420",
+        "name": "Tunic",
+        "hours_label": "7.5h"
       },
       {
         "rank": 3,
-        "appid": "local:zzz",
-        "name": "Zenless Zone Zero",
-        "hours_label": "4.3h"
+        "appid": "813230",
+        "name": "Animal Well",
+        "hours_label": "5.2h"
       }
     ],
     "stats": [
       {
-        "value": "22",
+        "value": "24",
         "label": "Дни игры",
         "sub": "из 26 на данный момент"
       },
       {
-        "value": "38",
+        "value": "43",
         "label": "Сессии",
         "sub": "около 1.5h на каждую"
       },
       {
-        "value": "12",
+        "value": "13",
         "label": "Сыгранные игры",
-        "sub": ""
+        "sub": "Новых в этом месяце: 1"
       },
       {
-        "value": "0",
+        "value": "1",
         "label": "Пройдено",
         "sub": "1 отложено"
       }
@@ -76,7 +76,7 @@
     }
   },
   "overview": {
-    "lead": "7–13 сен — твоя рекордная неделя, 19.9h.",
+    "lead": "7–13 сен — твоя рекордная неделя, 21.5h.",
     "heading": "По дням · сентябрь",
     "months": [
       {
@@ -89,7 +89,7 @@
         },
         "lit": true,
         "empty": false,
-        "fraction": 0.8671691792294809,
+        "fraction": 0.8026356589147288,
         "best": false,
         "selected": false,
         "aria": "1–6 сен, 17.3h, в основном Hollow Knight: Silksong",
@@ -120,7 +120,7 @@
       {
         "month": 9,
         "label": "7–13",
-        "hours_label": "19.9h",
+        "hours_label": "21.5h",
         "top": {
           "appid": "1030300",
           "name": "Hollow Knight: Silksong"
@@ -130,26 +130,26 @@
         "fraction": 1.0,
         "best": true,
         "selected": false,
-        "aria": "7–13 сен, 19.9h, в основном Hollow Knight: Silksong",
+        "aria": "7–13 сен, 21.5h, в основном Hollow Knight: Silksong",
         "rewind": null,
         "kind": "week",
-        "games": 4,
-        "sessions": 11,
+        "games": 5,
+        "sessions": 12,
         "top3": [
           {
             "appid": "1030300",
             "name": "Hollow Knight: Silksong"
           },
           {
-            "appid": "813230",
-            "name": "Animal Well"
+            "appid": "1205520",
+            "name": "Pentiment"
           },
           {
-            "appid": "1092790",
-            "name": "Inscryption"
+            "appid": "813230",
+            "name": "Animal Well"
           }
         ],
-        "peak_label": "пн 7 сен · 6.3h",
+        "peak_label": "сб 12 сен · 6.7h",
         "range_label": "7–13 сен",
         "from": "2026-09-07",
         "partial": false,
@@ -158,33 +158,33 @@
       {
         "month": 9,
         "label": "14–20",
-        "hours_label": "8.5h",
+        "hours_label": "14.2h",
         "top": {
-          "appid": "1030300",
-          "name": "Hollow Knight: Silksong"
+          "appid": "553420",
+          "name": "Tunic"
         },
         "lit": true,
         "empty": false,
-        "fraction": 0.42688442211055283,
+        "fraction": 0.6594573643410854,
         "best": false,
         "selected": false,
-        "aria": "14–20 сен, 8.5h, в основном Hollow Knight: Silksong",
+        "aria": "14–20 сен, 14.2h, в основном Tunic",
         "rewind": null,
         "kind": "week",
-        "games": 4,
-        "sessions": 6,
+        "games": 5,
+        "sessions": 10,
         "top3": [
-          {
-            "appid": "1030300",
-            "name": "Hollow Knight: Silksong"
-          },
           {
             "appid": "553420",
             "name": "Tunic"
           },
           {
-            "appid": "local:zzz",
-            "name": "Zenless Zone Zero"
+            "appid": "1030300",
+            "name": "Hollow Knight: Silksong"
+          },
+          {
+            "appid": "1205520",
+            "name": "Pentiment"
           }
         ],
         "peak_label": "вс 20 сен · 4.6h",
@@ -200,7 +200,7 @@
         "top": null,
         "lit": false,
         "empty": false,
-        "fraction": 0.5621440536013401,
+        "fraction": 0.5203100775193799,
         "best": false,
         "selected": false,
         "aria": "21–27 сен, 11.2h",
@@ -257,12 +257,12 @@
       "step_label": "День 26 из 30",
       "stats": [
         {
-          "value": "65.6h",
+          "value": "74h",
           "label": "по плану"
         },
         {
-          "value": "6.3h",
-          "label": "больше всего · пн 7"
+          "value": "6.7h",
+          "label": "больше всего · сб 12"
         }
       ],
       "list_title": "Лучшая игра каждой недели",
@@ -284,7 +284,7 @@
               "label": "вт 1",
               "short": "1",
               "hours_label": "17m",
-              "fraction": 0.04558629776021081,
+              "fraction": 0.04332582018532432,
               "top": {
                 "appid": "local:zzz",
                 "name": "Zenless Zone Zero"
@@ -297,7 +297,7 @@
               "label": "ср 2",
               "short": "2",
               "hours_label": "5.3h",
-              "fraction": 0.8440052700922267,
+              "fraction": 0.8021537690959178,
               "top": {
                 "appid": "813230",
                 "name": "Animal Well"
@@ -310,7 +310,7 @@
               "label": "чт 3",
               "short": "3",
               "hours_label": "19m",
-              "fraction": 0.04953886693017129,
+              "fraction": 0.04708239418983221,
               "top": {
                 "appid": "local:zzz",
                 "name": "Zenless Zone Zero"
@@ -323,7 +323,7 @@
               "label": "пт 4",
               "short": "4",
               "hours_label": "1.8h",
-              "fraction": 0.2766798418972332,
+              "fraction": 0.26296018031555224,
               "top": {
                 "appid": "1030300",
                 "name": "Hollow Knight: Silksong"
@@ -336,7 +336,7 @@
               "label": "сб 5",
               "short": "5",
               "hours_label": "4.2h",
-              "fraction": 0.6698287220026352,
+              "fraction": 0.6366140746306037,
               "top": {
                 "appid": "1030300",
                 "name": "Hollow Knight: Silksong"
@@ -349,7 +349,7 @@
               "label": "вс 6",
               "short": "6",
               "hours_label": "5.3h",
-              "fraction": 0.8426877470355733,
+              "fraction": 0.800901577761082,
               "top": {
                 "appid": "753640",
                 "name": "Outer Wilds"
@@ -362,7 +362,7 @@
         },
         {
           "label": "7–13 сен",
-          "hours_label": "19.9h",
+          "hours_label": "21.5h",
           "month": 0,
           "pickable": false,
           "selected": false,
@@ -377,20 +377,20 @@
               "label": "пн 7",
               "short": "7",
               "hours_label": "6.3h",
-              "fraction": 1.0,
+              "fraction": 0.9504132231404958,
               "top": {
                 "appid": "1030300",
                 "name": "Hollow Knight: Silksong"
               },
               "now": false,
-              "best": true,
+              "best": false,
               "aria": "пн 7, 6.3h, в основном Hollow Knight: Silksong"
             },
             {
               "label": "вт 8",
               "short": "8",
               "hours_label": "3h",
-              "fraction": 0.4785243741765481,
+              "fraction": 0.4547958928124217,
               "top": {
                 "appid": "1030300",
                 "name": "Hollow Knight: Silksong"
@@ -403,7 +403,7 @@
               "label": "ср 9",
               "short": "9",
               "hours_label": "1.4h",
-              "fraction": 0.21660079051383405,
+              "fraction": 0.20586025544703235,
               "top": {
                 "appid": "1092790",
                 "name": "Inscryption"
@@ -416,7 +416,7 @@
               "label": "чт 10",
               "short": "10",
               "hours_label": "3.5h",
-              "fraction": 0.5480895915678525,
+              "fraction": 0.5209115952917607,
               "top": {
                 "appid": "1030300",
                 "name": "Hollow Knight: Silksong"
@@ -429,7 +429,7 @@
               "label": "пт 11",
               "short": "11",
               "hours_label": "17m",
-              "fraction": 0.044005270092226614,
+              "fraction": 0.041823190583521165,
               "top": {
                 "appid": "local:zzz",
                 "name": "Zenless Zone Zero"
@@ -441,21 +441,21 @@
             {
               "label": "сб 12",
               "short": "12",
-              "hours_label": "5.1h",
-              "fraction": 0.799209486166008,
+              "hours_label": "6.7h",
+              "fraction": 1.0,
               "top": {
                 "appid": "1030300",
                 "name": "Hollow Knight: Silksong"
               },
               "now": false,
-              "best": false,
-              "aria": "сб 12, 5.1h, в основном Hollow Knight: Silksong"
+              "best": true,
+              "aria": "сб 12, 6.7h, в основном Hollow Knight: Silksong"
             },
             {
               "label": "вс 13",
               "short": "13",
               "hours_label": "23m",
-              "fraction": 0.05981554677206851,
+              "fraction": 0.056849486601552715,
               "top": {
                 "appid": "local:zzz",
                 "name": "Zenless Zone Zero"
@@ -468,35 +468,35 @@
         },
         {
           "label": "14–20 сен",
-          "hours_label": "8.5h",
+          "hours_label": "14.2h",
           "month": 0,
           "pickable": false,
           "selected": false,
           "now": false,
           "top": {
-            "appid": "1030300",
-            "name": "Hollow Knight: Silksong"
+            "appid": "553420",
+            "name": "Tunic"
           },
-          "top_hours_label": "3.5h",
+          "top_hours_label": "7.5h",
           "units": [
             {
               "label": "пн 14",
               "short": "14",
-              "hours_label": "1h",
-              "fraction": 0.16416337285902505,
+              "hours_label": "2.6h",
+              "fraction": 0.393939393939394,
               "top": {
-                "appid": "1030300",
-                "name": "Hollow Knight: Silksong"
+                "appid": "553420",
+                "name": "Tunic"
               },
               "now": false,
               "best": false,
-              "aria": "пн 14, 1h, в основном Hollow Knight: Silksong"
+              "aria": "пн 14, 2.6h, в основном Tunic"
             },
             {
               "label": "вт 15",
               "short": "15",
               "hours_label": "2.5h",
-              "fraction": 0.39288537549407115,
+              "fraction": 0.37340345604808417,
               "top": {
                 "appid": "1030300",
                 "name": "Hollow Knight: Silksong"
@@ -518,18 +518,21 @@
             {
               "label": "чт 17",
               "short": "17",
-              "hours_label": "0h",
-              "fraction": -0.0,
-              "top": null,
+              "hours_label": "2.9h",
+              "fraction": 0.440771349862259,
+              "top": {
+                "appid": "1205520",
+                "name": "Pentiment"
+              },
               "now": false,
               "best": false,
-              "aria": "чт 17, 0h"
+              "aria": "чт 17, 2.9h, в основном Pentiment"
             },
             {
               "label": "пт 18",
               "short": "18",
               "hours_label": "24m",
-              "fraction": 0.06297760210803689,
+              "fraction": 0.05985474580515903,
               "top": {
                 "appid": "local:zzz",
                 "name": "Zenless Zone Zero"
@@ -541,18 +544,21 @@
             {
               "label": "сб 19",
               "short": "19",
-              "hours_label": "0h",
-              "fraction": -0.0,
-              "top": null,
+              "hours_label": "1.2h",
+              "fraction": 0.17530678687703483,
+              "top": {
+                "appid": "553420",
+                "name": "Tunic"
+              },
               "now": false,
               "best": false,
-              "aria": "сб 19, 0h"
+              "aria": "сб 19, 1.2h, в основном Tunic"
             },
             {
               "label": "вс 20",
               "short": "20",
               "hours_label": "4.6h",
-              "fraction": 0.723056653491436,
+              "fraction": 0.6872026045579763,
               "top": {
                 "appid": "553420",
                 "name": "Tunic"
@@ -580,7 +586,7 @@
               "label": "пн 21",
               "short": "21",
               "hours_label": "2.2h",
-              "fraction": 0.355467720685112,
+              "fraction": 0.3378412221387428,
               "top": {
                 "appid": "548430",
                 "name": "Deep Rock Galactic"
@@ -593,7 +599,7 @@
               "label": "вт 22",
               "short": "22",
               "hours_label": "1h",
-              "fraction": 0.1604743083003953,
+              "fraction": 0.1525169045830203,
               "top": {
                 "appid": "1868140",
                 "name": "Dave the Diver"
@@ -606,7 +612,7 @@
               "label": "ср 23",
               "short": "23",
               "hours_label": "3h",
-              "fraction": 0.47272727272727283,
+              "fraction": 0.4492862509391436,
               "top": {
                 "appid": "1030300",
                 "name": "Hollow Knight: Silksong"
@@ -619,7 +625,7 @@
               "label": "чт 24",
               "short": "24",
               "hours_label": "3.3h",
-              "fraction": 0.5235836627140975,
+              "fraction": 0.4976208364638117,
               "top": {
                 "appid": "2379780",
                 "name": "Balatro"
@@ -632,7 +638,7 @@
               "label": "пт 25",
               "short": "25",
               "hours_label": "1.6h",
-              "fraction": 0.25638998682476943,
+              "fraction": 0.2436764337590784,
               "top": {
                 "appid": "367520",
                 "name": "Hollow Knight"
@@ -654,14 +660,7 @@
           ]
         }
       ],
-      "same_top": {
-        "cover": {
-          "appid": "1030300",
-          "name": "Hollow Knight: Silksong"
-        },
-        "line": "Hollow Knight: Silksong — на первом месте во всех 4 неделях",
-        "hours_label": "32h"
-      },
+      "same_top": null,
       "zoom": null
     },
     "chapter": {
@@ -670,7 +669,7 @@
       "title": "Главная игра: Hollow Knight: Silksong",
       "line": [
         {
-          "text": "56.8h",
+          "text": "64.1h",
           "mono": true
         },
         {
@@ -678,7 +677,7 @@
           "mono": false
         },
         {
-          "text": "22",
+          "text": "24",
           "mono": true
         },
         {
@@ -690,7 +689,7 @@
           "mono": false
         },
         {
-          "text": "пн 7 сен",
+          "text": "сб 12 сен",
           "mono": true
         },
         {
@@ -698,7 +697,7 @@
           "mono": false
         },
         {
-          "text": "6.3h",
+          "text": "6.7h",
           "mono": true
         },
         {
@@ -708,22 +707,22 @@
       ],
       "stats": [
         {
-          "value": "56.8h",
+          "value": "64.1h",
           "label": "сыграно",
           "sub": ""
         },
         {
-          "value": "22",
+          "value": "24",
           "label": "дней",
           "sub": ""
         },
         {
-          "value": "12",
+          "value": "13",
           "label": "игр",
           "sub": ""
         },
         {
-          "value": "0",
+          "value": "1",
           "label": "пройдено",
           "sub": ""
         }
@@ -733,22 +732,40 @@
         "appid": "1030300",
         "name": "Hollow Knight: Silksong"
       },
-      "finished": [],
-      "started": [],
+      "finished": [
+        {
+          "appid": "553420",
+          "name": "Tunic"
+        }
+      ],
+      "started": [
+        {
+          "appid": "1205520",
+          "name": "Pentiment"
+        }
+      ],
       "games": [
         {
           "appid": "1030300",
           "name": "Hollow Knight: Silksong",
           "hours_label": "32h",
-          "share_label": "56%",
+          "share_label": "50%",
           "fraction": 1.0,
           "top": true
+        },
+        {
+          "appid": "553420",
+          "name": "Tunic",
+          "hours_label": "7.5h",
+          "share_label": "12%",
+          "fraction": 0.2336321934945788,
+          "top": false
         },
         {
           "appid": "813230",
           "name": "Animal Well",
           "hours_label": "5.2h",
-          "share_label": "9%",
+          "share_label": "8%",
           "fraction": 0.16399082568807338,
           "top": false
         },
@@ -756,24 +773,16 @@
           "appid": "local:zzz",
           "name": "Zenless Zone Zero",
           "hours_label": "4.3h",
-          "share_label": "8%",
+          "share_label": "7%",
           "fraction": 0.134070058381985,
           "top": false
         },
         {
-          "appid": "553420",
-          "name": "Tunic",
-          "hours_label": "3.4h",
-          "share_label": "6%",
-          "fraction": 0.10592160133444536,
-          "top": false
-        },
-        {
-          "appid": "753640",
-          "name": "Outer Wilds",
-          "hours_label": "2.7h",
+          "appid": "1205520",
+          "name": "Pentiment",
+          "hours_label": "3.2h",
           "share_label": "5%",
-          "fraction": 0.08491451209341119,
+          "fraction": 0.10008340283569642,
           "top": false
         }
       ],
@@ -785,15 +794,15 @@
     },
     "kind": {
       "name": "Марафонец",
-      "why": "Твоя медианная сессия — 105 минут. Сессии долгие."
+      "why": "Твоя медианная сессия — 103 минуты. Сессии долгие."
     },
     "glance": [
       {
         "key": "device",
         "tab": "time",
         "kicker": "Главное устройство",
-        "big": "92%",
-        "line": "на PC: 52.6h из 56.8h",
+        "big": "93%",
+        "line": "на PC: 59.8h из 64.1h",
         "cta": "Время",
         "cover": null,
         "device": "PC"
@@ -815,8 +824,8 @@
         "key": "finishing",
         "tab": "games",
         "kicker": "Завершение",
-        "big": "0%",
-        "line": "0 из 12 сыгранных игр",
+        "big": "8%",
+        "line": "1 из 13 сыгранных игр",
         "cta": "Игры",
         "cover": null,
         "device": null
@@ -825,14 +834,22 @@
         "key": "night",
         "tab": "time",
         "kicker": "Лучший день недели",
-        "big": "вс",
-        "line": "3.4h в среднем, твой рекордный день недели",
+        "big": "пн",
+        "line": "3.7h в среднем, твой рекордный день недели",
         "cta": "Время",
         "cover": null,
         "device": null
       }
     ],
-    "balance": null,
+    "balance": {
+      "net": 0,
+      "net_label": "0",
+      "line": "Ты прошёл столько же, сколько начал. Размер бэклога не изменился.",
+      "started": 1,
+      "finished": 1,
+      "started_fraction": 1.0,
+      "finished_fraction": 1.0
+    },
     "empty_note": "В этом периоде пока нет игры.",
     "add_missed": "Внести неучтённое время"
   },
@@ -1049,9 +1066,9 @@
           "sub": ""
         },
         {
-          "value": "+2.7h",
+          "value": "−3h",
           "label": "К прошлой неделе",
-          "sub": "на прошлой неделе 8.5h"
+          "sub": "на прошлой неделе 14.2h"
         }
       ],
       "show_stats": false
@@ -1124,7 +1141,7 @@
         "total_label": "3.3h",
         "items": [
           {
-            "id": 553,
+            "id": 558,
             "appid": "2379780",
             "name": "Balatro",
             "start": "2026-09-24T22:30",
@@ -1241,7 +1258,7 @@
         "total_label": "2.2h",
         "items": [
           {
-            "id": 554,
+            "id": 559,
             "appid": "548430",
             "name": "Deep Rock Galactic",
             "start": "2026-09-21T20:10",
@@ -1280,10 +1297,10 @@
   "time": {
     "heat": {
       "key": {
-        "value": "22 из 26",
+        "value": "24 из 26",
         "label": "дней с игрой"
       },
-      "note": "Дней с игрой в этом месяце: 22 из 26. Дни с самой долгой игрой выделены.",
+      "note": "Дней с игрой в этом месяце: 24 из 26. Дни с самой долгой игрой выделены.",
       "weeks": [
         {
           "label": "сен",
@@ -1382,7 +1399,7 @@
               "tier": 5,
               "today": false,
               "blank": false,
-              "tip": "сб 12 сен · 5.1h"
+              "tip": "сб 12 сен · 6.7h"
             },
             {
               "date": "2026-09-13",
@@ -1398,10 +1415,10 @@
           "cells": [
             {
               "date": "2026-09-14",
-              "tier": 3,
+              "tier": 4,
               "today": false,
               "blank": false,
-              "tip": "пн 14 сен · 1h"
+              "tip": "пн 14 сен · 2.6h"
             },
             {
               "date": "2026-09-15",
@@ -1419,10 +1436,10 @@
             },
             {
               "date": "2026-09-17",
-              "tier": 0,
+              "tier": 4,
               "today": false,
               "blank": false,
-              "tip": "чт 17 сен · без игры"
+              "tip": "чт 17 сен · 2.9h"
             },
             {
               "date": "2026-09-18",
@@ -1433,10 +1450,10 @@
             },
             {
               "date": "2026-09-19",
-              "tier": 0,
+              "tier": 3,
               "today": false,
               "blank": false,
-              "tip": "сб 19 сен · без игры"
+              "tip": "сб 19 сен · 1.2h"
             },
             {
               "date": "2026-09-20",
@@ -1508,43 +1525,43 @@
     },
     "running": {
       "key": {
-        "value": "+71%",
+        "value": "+93%",
         "label": "к прошлому году"
       },
-      "note": "56.8h на данный момент, на 23.7h впереди прошлого года на эту дату.",
+      "note": "64.1h на данный момент, на 30.9h впереди прошлого года на эту дату.",
       "foot": "Линия складывает каждый час, сыгранный в этом месяце. Пунктирная линия — прошлый год на ту же дату.",
       "points": [
         {
           "x": 0.0,
-          "y": 0.004831302371108253
+          "y": 0.004282533328877518
         },
         {
           "x": 0.12,
-          "y": 0.1288533476317542
+          "y": 0.11421739178867553
         },
         {
           "x": 0.24,
-          "y": 0.39513351010873216
+          "y": 0.35025181543519074
         },
         {
           "x": 0.36,
-          "y": 0.5268912244838115
+          "y": 0.46704367812677533
         },
         {
           "x": 0.48,
-          "y": 0.6225956939970368
+          "y": 0.5756417920792936
         },
         {
           "x": 0.6,
-          "y": 0.6816325333757817
+          "y": 0.6514896656034596
         },
         {
           "x": 0.72,
-          "y": 0.6883069915647694
+          "y": 0.7183021364395313
         },
         {
           "x": 0.84,
-          "y": 0.8196178802870295
+          "y": 0.8346979266845145
         },
         {
           "x": 0.96,
@@ -1562,39 +1579,39 @@
         },
         {
           "x": 0.12,
-          "y": 0.0621925455517808
+          "y": 0.055128333661330825
         },
         {
           "x": 0.24,
-          "y": 0.10355184504086358
+          "y": 0.09178978949987188
         },
         {
           "x": 0.36,
-          "y": 0.1694027756251021
+          "y": 0.15016096631775155
         },
         {
           "x": 0.48,
-          "y": 0.219140056104546
+          "y": 0.19424878053006867
         },
         {
           "x": 0.6,
-          "y": 0.3206811857077229
+          "y": 0.2842562440202343
         },
         {
           "x": 0.72,
-          "y": 0.3950776569021297
+          "y": 0.3502023063793655
         },
         {
           "x": 0.84,
-          "y": 0.49097761263846346
+          "y": 0.4352093552311886
         },
         {
           "x": 0.96,
-          "y": 0.5560186717269671
+          "y": 0.4928626507396033
         },
         {
           "x": 1.0,
-          "y": 0.5560186717269671
+          "y": 0.4928626507396033
         }
       ],
       "axis": [
@@ -1615,7 +1632,7 @@
           "x": 0.84
         }
       ],
-      "this_label": "56.8h",
+      "this_label": "64.1h",
       "last_label": "33.2h",
       "this_name": "Этот месяц"
     },
@@ -1693,20 +1710,20 @@
         },
         {
           "label": "сен",
-          "hours_label": "56.8h",
-          "fraction": 0.7629647858964607,
+          "hours_label": "64.1h",
+          "fraction": 0.8607320238041971,
           "last_year": 0.5174057004787685,
           "tone": "current",
-          "tip": "сен · 56.8h (в прошлом году 38.5h)"
+          "tip": "сен · 64.1h (в прошлом году 38.5h)"
         }
       ]
     },
     "hours": {
       "key": {
-        "value": "69%",
+        "value": "62%",
         "label": "после 21:00"
       },
-      "note": "Больше всего ты играешь в 22:00. 69% твоей игры приходится на время после 21:00.",
+      "note": "Больше всего ты играешь в 22:00. 62% твоей игры приходится на время после 21:00.",
       "foot": "Часы игры по времени суток. Самый большой сектор — время, когда ты играешь больше всего.",
       "peak_label": "22:00",
       "hours": [
@@ -1772,21 +1789,21 @@
         },
         {
           "hour": 10,
-          "fraction": 0.0,
+          "fraction": 0.12973908029407524,
           "peak": false,
-          "tip": "10:00 · 0h"
+          "tip": "10:00 · 1.5h"
         },
         {
           "hour": 11,
-          "fraction": 0.0,
+          "fraction": 0.3892172408822257,
           "peak": false,
-          "tip": "11:00 · 0h"
+          "tip": "11:00 · 4.5h"
         },
         {
           "hour": 12,
-          "fraction": 0.0,
+          "fraction": 0.11099899091826436,
           "peak": false,
-          "tip": "12:00 · 0h"
+          "tip": "12:00 · 1.3h"
         },
         {
           "hour": 13,
@@ -1858,50 +1875,50 @@
       "parts": [
         {
           "label": "Утро 06–12",
-          "share_label": "8%",
-          "fraction": 0.07541858487523094
+          "share_label": "16%",
+          "fraction": 0.1604241935903101
         },
         {
           "label": "День 12–18",
-          "share_label": "7%",
-          "fraction": 0.071870509925813
+          "share_label": "8%",
+          "fraction": 0.08372105112676421
         },
         {
           "label": "Вечер 18–22",
-          "share_label": "34%",
-          "fraction": 0.3400580594082633
+          "share_label": "30%",
+          "fraction": 0.3014321732123827
         },
         {
           "label": "Поздняя ночь 22–06",
-          "share_label": "51%",
-          "fraction": 0.5126528457906929
+          "share_label": "45%",
+          "fraction": 0.45442258207054287
         }
       ]
     },
     "week": {
       "key": {
-        "value": "вс",
-        "label": "3.4h в среднем"
+        "value": "пн",
+        "label": "3.7h в среднем"
       },
-      "note": "Воскресенье — твой рекордный день недели, в среднем 3.4h. По выходным ты играешь на 42% дольше, чем по будням.",
+      "note": "Понедельник — твой рекордный день недели, в среднем 3.7h. По выходным ты играешь на 42% дольше, чем по будням.",
       "foot": "Среднее число часов по дням недели. Чем больше значок, тем больше часов.",
       "circles": [
         {
           "label": "пн",
-          "hours_label": "3.2h",
-          "size_px": 109,
-          "scale": 0.9668688989004067,
-          "fraction": 0.9348,
+          "hours_label": "3.7h",
+          "size_px": 112,
+          "scale": 1.0,
+          "fraction": 1.0,
           "weekend": false,
-          "best": false,
-          "tip": "Понедельник · 3.2h в среднем"
+          "best": true,
+          "tip": "Понедельник · 3.7h в среднем"
         },
         {
           "label": "вт",
           "hours_label": "1.7h",
-          "size_px": 87,
-          "scale": 0.7050692946979202,
-          "fraction": 0.4971,
+          "size_px": 85,
+          "scale": 0.6756962564614225,
+          "fraction": 0.4566,
           "weekend": false,
           "best": false,
           "tip": "Вторник · 1.7h в среднем"
@@ -1909,106 +1926,106 @@
         {
           "label": "ср",
           "hours_label": "2.4h",
-          "size_px": 99,
-          "scale": 0.8410995975433102,
-          "fraction": 0.7074,
+          "size_px": 96,
+          "scale": 0.8060595655562026,
+          "fraction": 0.6497,
           "weekend": false,
           "best": false,
           "tip": "Среда · 2.4h в среднем"
         },
         {
           "label": "чт",
-          "hours_label": "1.8h",
-          "size_px": 88,
-          "scale": 0.7192386691855094,
-          "fraction": 0.5173,
+          "hours_label": "2.5h",
+          "size_px": 97,
+          "scale": 0.8195222957377396,
+          "fraction": 0.6716,
           "weekend": false,
           "best": false,
-          "tip": "Четверг · 1.8h в среднем"
+          "tip": "Четверг · 2.5h в среднем"
         },
         {
           "label": "пт",
           "hours_label": "1h",
-          "size_px": 74,
-          "scale": 0.5434217340764201,
-          "fraction": 0.2953,
+          "size_px": 72,
+          "scale": 0.5207828991511106,
+          "fraction": 0.2712,
           "weekend": false,
           "best": false,
           "tip": "Пятница · 1h в среднем"
         },
         {
           "label": "сб",
-          "hours_label": "2.3h",
-          "size_px": 97,
-          "scale": 0.8232764309141959,
-          "fraction": 0.6778,
+          "hours_label": "3h",
+          "size_px": 103,
+          "scale": 0.8987982647284509,
+          "fraction": 0.8078,
           "weekend": true,
           "best": false,
-          "tip": "Суббота · 2.3h в среднем"
+          "tip": "Суббота · 3h в среднем"
         },
         {
           "label": "вс",
           "hours_label": "3.4h",
-          "size_px": 112,
-          "scale": 1.0,
-          "fraction": 1.0,
+          "size_px": 109,
+          "scale": 0.9583402107319362,
+          "fraction": 0.9184,
           "weekend": true,
-          "best": true,
+          "best": false,
           "tip": "Воскресенье · 3.4h в среднем"
         }
       ]
     },
     "lengths": {
       "key": {
-        "value": "Меньше 30 мин",
+        "value": "1–2 ч",
         "label": "больше всего сессий"
       },
-      "note": "Большинство твоих сессий длится меньше 30 минут. Самая долгая — 3.5h в игре Hollow Knight: Silksong.",
+      "note": "Большинство твоих сессий длится От 1 до 2 часов. Самая долгая — 3.5h в игре Hollow Knight: Silksong.",
       "foot": "Каждая сессия в этом месяце, от коротких слева до длинных справа.",
       "buckets": [
         {
           "label": "Меньше 30 мин",
           "short_label": "Меньше 30 мин",
           "count": 12,
-          "share": 0.3157894736842105,
-          "share_label": "32%",
-          "legend": "12 · 32%",
-          "most_common": true
+          "share": 0.27906976744186046,
+          "share_label": "28%",
+          "legend": "12 · 28%",
+          "most_common": false
         },
         {
           "label": "от 30 мин до 1 ч",
           "short_label": "30 мин–1 ч",
           "count": 5,
-          "share": 0.13157894736842105,
-          "share_label": "13%",
-          "legend": "5 · 13%",
+          "share": 0.11627906976744186,
+          "share_label": "12%",
+          "legend": "5 · 12%",
           "most_common": false
         },
         {
           "label": "от 1 до 2 ч",
           "short_label": "1–2 ч",
-          "count": 8,
-          "share": 0.21052631578947367,
-          "share_label": "21%",
-          "legend": "8 · 21%",
-          "most_common": false
+          "count": 13,
+          "share": 0.3023255813953488,
+          "share_label": "30%",
+          "legend": "13 · 30%",
+          "most_common": true
         },
         {
           "label": "от 2 до 3 ч",
           "short_label": "2–3 ч",
           "count": 7,
-          "share": 0.18421052631578946,
-          "share_label": "18%",
-          "legend": "7 · 18%",
+          "share": 0.16279069767441862,
+          "share_label": "16%",
+          "legend": "7 · 16%",
           "most_common": false
         },
         {
           "label": "Больше 3 ч",
           "short_label": "3 ч+",
           "count": 6,
-          "share": 0.15789473684210525,
-          "share_label": "16%",
-          "legend": "6 · 16%",
+          "share": 0.13953488372093023,
+          "share_label": "14%",
+          "legend": "6 · 14%",
           "most_common": false
         }
       ]
@@ -2016,23 +2033,23 @@
     "devices": {
       "title": "Устройства",
       "key": {
-        "value": "92%",
+        "value": "93%",
         "label": "PC"
       },
-      "note": "На Phone сессии самые короткие: 21m за сессию, против 2h на PC.",
+      "note": "На Phone сессии самые короткие: 21m за сессию, против 1.9h на PC.",
       "definition": "Устройства — это установки Moth. Магазины — это откуда приходит игра.",
       "rows": [
         {
           "name": "PC",
           "icon": "desktop",
           "color": "#c3aeff",
-          "hours": 52.55166666666667,
-          "hours_label": "52.6h",
-          "line": "52.6h · 92% часов",
-          "share": 0.9245814151247692,
+          "hours": 59.83500000000001,
+          "hours_label": "59.8h",
+          "line": "59.8h · 93% часов",
+          "share": 0.9331479219192681,
           "fraction": 1.0,
-          "sessions_label": "26 сессий",
-          "sitting_label": "2h",
+          "sessions_label": "31 сессия",
+          "sitting_label": "1.9h",
           "top": true
         },
         {
@@ -2041,9 +2058,9 @@
           "color": "#ebe4ff",
           "hours": 4.286666666666667,
           "hours_label": "4.3h",
-          "line": "4.3h · 8% часов",
-          "share": 0.07541858487523093,
-          "fraction": 0.08157051790301609,
+          "line": "4.3h · 7% часов",
+          "share": 0.06685207808073194,
+          "fraction": 0.07164145845519623,
           "sessions_label": "12 сессий",
           "sitting_label": "21m",
           "top": false
@@ -2068,8 +2085,8 @@
           "key": "biggest_day",
           "label": "Рекордный день",
           "icon": "sun-horizon",
-          "value": "6.3h",
-          "sub": "пн 7 сен · в основном Hollow Knight: Silksong",
+          "value": "6.7h",
+          "sub": "сб 12 сен · в основном Hollow Knight: Silksong",
           "appid": "1030300"
         },
         {
@@ -2095,6 +2112,14 @@
           "value": "14 сессий",
           "sub": "Hollow Knight: Silksong · 32h",
           "appid": "1030300"
+        },
+        {
+          "key": "first_finish",
+          "label": "Первая пройденная игра",
+          "icon": "flag-checkered",
+          "value": "19 сен",
+          "sub": "Tunic · 12.9h",
+          "appid": "553420"
         }
       ],
       "note": "Открой рекорд, чтобы увидеть его игру."
@@ -2123,8 +2148,8 @@
             "appid": "553420",
             "name": "Tunic"
           },
-          "gap_label": "101 день перерыва",
-          "back_label": "Снова в игре 20 сен"
+          "gap_label": "95 дней перерыва",
+          "back_label": "Снова в игре 14 сен"
         },
         {
           "game": {
@@ -2138,10 +2163,10 @@
     },
     "treemap": {
       "key": {
-        "value": "73%",
+        "value": "70%",
         "label": "в твоей тройке лидеров"
       },
-      "note": "Больше всего времени заняла Hollow Knight: Silksong, 32h. Твоя тройка лидеров — 73% твоего месяца.",
+      "note": "Больше всего времени заняла Hollow Knight: Silksong, 32h. Твоя тройка лидеров — 70% твоего месяца.",
       "aspect": 3.6,
       "tiles": [
         {
@@ -2151,13 +2176,28 @@
           },
           "hours": 31.973333333333333,
           "hours_label": "32h",
-          "share_label": "56%",
+          "share_label": "50%",
           "x": 0.0,
           "y": 0.0,
-          "w": 0.5877811140388505,
+          "w": 0.530149781683524,
           "h": 1.0,
           "weight": 1.0,
           "peak": true
+        },
+        {
+          "game": {
+            "appid": "553420",
+            "name": "Tunic"
+          },
+          "hours": 7.47,
+          "hours_label": "7.5h",
+          "share_label": "12%",
+          "x": 0.530149781683524,
+          "y": 0.0,
+          "w": 0.21079975681202676,
+          "h": 0.5875721027792344,
+          "weight": 0.2336321934945788,
+          "peak": false
         },
         {
           "game": {
@@ -2166,11 +2206,11 @@
           },
           "hours": 5.243333333333333,
           "hours_label": "5.2h",
-          "share_label": "9%",
-          "x": 0.5877811140388505,
-          "y": 0.0,
-          "w": 0.13064498149124198,
-          "h": 0.7378064516129033,
+          "share_label": "8%",
+          "x": 0.530149781683524,
+          "y": 0.5875721027792344,
+          "w": 0.21079975681202676,
+          "h": 0.41242789722076556,
           "weight": 0.16399082568807338,
           "peak": false
         },
@@ -2181,27 +2221,27 @@
           },
           "hours": 4.286666666666667,
           "hours_label": "4.3h",
-          "share_label": "8%",
-          "x": 0.7184260955300925,
+          "share_label": "7%",
+          "x": 0.7409495384955508,
           "y": 0.0,
-          "w": 0.10680829383200079,
-          "h": 0.7378064516129033,
+          "w": 0.07107721218150667,
+          "h": 1.0,
           "weight": 0.134070058381985,
           "peak": false
         },
         {
           "game": {
-            "appid": "553420",
-            "name": "Tunic"
+            "appid": "1205520",
+            "name": "Pentiment"
           },
-          "hours": 3.3866666666666663,
-          "hours_label": "3.4h",
-          "share_label": "6%",
-          "x": 0.5877811140388505,
-          "y": 0.7378064516129033,
-          "w": 0.23745327532324279,
-          "h": 0.26219354838709674,
-          "weight": 0.10592160133444536,
+          "hours": 3.2,
+          "hours_label": "3.2h",
+          "share_label": "5%",
+          "x": 0.8120267506770574,
+          "y": 0.0,
+          "w": 0.10169305119753444,
+          "h": 0.5217583063804763,
+          "weight": 0.10008340283569642,
           "peak": false
         },
         {
@@ -2211,11 +2251,11 @@
           },
           "hours": 2.7150000000000003,
           "hours_label": "2.7h",
-          "share_label": "5%",
-          "x": 0.8252343893620933,
+          "share_label": "4%",
+          "x": 0.9137198018745919,
           "y": 0.0,
-          "w": 0.1028144383276093,
-          "h": 0.48544880785413747,
+          "w": 0.08628019812540816,
+          "h": 0.5217583063804763,
           "weight": 0.08491451209341119,
           "peak": false
         },
@@ -2227,10 +2267,10 @@
           "hours": 1.9,
           "hours_label": "1.9h",
           "share_label": "3%",
-          "x": 0.9280488276897025,
-          "y": 0.0,
-          "w": 0.07195117231029745,
-          "h": 0.48544880785413747,
+          "x": 0.8120267506770574,
+          "y": 0.5217583063804763,
+          "w": 0.12828177482229713,
+          "h": 0.24558357239921488,
           "weight": 0.05942452043369474,
           "peak": false
         },
@@ -2242,10 +2282,10 @@
           "hours": 1.8,
           "hours_label": "1.8h",
           "share_label": "3%",
-          "x": 0.8252343893620933,
-          "y": 0.48544880785413747,
-          "w": 0.17476561063790674,
-          "h": 0.18934081346423562,
+          "x": 0.8120267506770574,
+          "y": 0.7673418787796912,
+          "w": 0.12828177482229713,
+          "h": 0.23265812122030885,
           "weight": 0.05629691409507923,
           "peak": false
         },
@@ -2257,26 +2297,11 @@
           "hours": 1.7216666666666667,
           "hours_label": "1.7h",
           "share_label": "3%",
-          "x": 0.8252343893620933,
-          "y": 0.6747896213183731,
-          "w": 0.09732230500752435,
-          "h": 0.32521037868162694,
+          "x": 0.9403085254993546,
+          "y": 0.5217583063804763,
+          "w": 0.05969147450064548,
+          "h": 0.47824169361952373,
           "weight": 0.053846955796497085,
-          "peak": false
-        },
-        {
-          "game": {
-            "appid": "1092790",
-            "name": "Inscryption"
-          },
-          "hours": 1.37,
-          "hours_label": "1.4h",
-          "share_label": "2%",
-          "x": 0.9225566943696176,
-          "y": 0.6747896213183731,
-          "w": 0.07744330563038239,
-          "h": 0.32521037868162694,
-          "weight": 0.04284820683903253,
           "peak": false
         }
       ],
@@ -2284,22 +2309,22 @@
     },
     "spans": {
       "key": {
-        "value": "12",
+        "value": "13",
         "label": "игр"
       },
-      "note": "12 игр в этом месяце. Цвет показывает сегодняшний статус каждой игры.",
+      "note": "13 игр в этом месяце. Цвет показывает сегодняшний статус каждой игры.",
       "legend": [
         {
           "key": "finished",
           "label": "Пройденные игры",
           "color": "#7fd4c4",
-          "count": 5
+          "count": 6
         },
         {
           "key": "playing",
           "label": "Всё ещё играешь",
           "color": "#e7a6d8",
-          "count": 3
+          "count": 2
         },
         {
           "key": "endless",
@@ -2413,16 +2438,29 @@
         },
         {
           "game": {
+            "appid": "1205520",
+            "name": "Pentiment"
+          },
+          "hours_label": "3.2h",
+          "start": 0.44,
+          "end": 0.64,
+          "status": "never",
+          "color": "#2a2740",
+          "lit": false,
+          "tip": "Pentiment · 3.2h · 12 сен – 17 сен"
+        },
+        {
+          "game": {
             "appid": "553420",
             "name": "Tunic"
           },
-          "hours_label": "3.4h",
-          "start": 0.76,
-          "end": 0.766,
-          "status": "playing",
-          "color": "#e7a6d8",
-          "lit": true,
-          "tip": "Tunic · 3.4h · 20 сен – 20 сен"
+          "hours_label": "7.5h",
+          "start": 0.52,
+          "end": 0.76,
+          "status": "finished",
+          "color": "#7fd4c4",
+          "lit": false,
+          "tip": "Tunic · 7.5h · 14 сен – 20 сен"
         },
         {
           "game": {
@@ -2492,30 +2530,55 @@
       ],
       "caption": "Каждая линия идёт от первого до последнего дня игры в этом месяце. Цвет показывает её статус сегодня."
     },
-    "hltb": null
+    "hltb": {
+      "key": {
+        "value": "1/1",
+        "label": "в пределах 15%"
+      },
+      "note": "Пройденные игры в пределах 15% от времени основного сюжета по HowLongToBeat: 1 из 1.",
+      "band": 0.5,
+      "rows": [
+        {
+          "game": {
+            "appid": "553420",
+            "name": "Tunic"
+          },
+          "hours": 12.888333333333334,
+          "main_hours": 12.5,
+          "label": "12.9h · +3%",
+          "diff_label": "+3%",
+          "diff_pct": 3,
+          "within": true,
+          "faster": false,
+          "bar": 0.103555555555556,
+          "tip": "Tunic: 12.9h против 12.5h основного сюжета"
+        }
+      ],
+      "caption": "Средняя линия — основной сюжет по HowLongToBeat. Столбцы с одной стороны пройдены быстрее, с другой заняли больше времени. Светлая полоса — в пределах 15%."
+    }
   },
   "collection": {
     "summary": {
       "kicker": "Коллекция в этом месяце",
-      "lead": "Игр не добавлялось в этом месяце. Ты пока ничего не прошёл в этом месяце.",
+      "lead": "Ты добавил 2 игры в этом месяце и начал 1 из них. Ты прошёл 1 игру в этом месяце, поэтому бэклог вырос на 1.",
       "stats": [
         {
-          "value": "0",
+          "value": "2",
           "label": "игр добавлено",
           "color": "#e7a6d8"
         },
         {
-          "value": "0",
+          "value": "1",
           "label": "из них начато",
           "color": "#c3aeff"
         },
         {
-          "value": "0",
+          "value": "1",
           "label": "пройдено в этом месяце",
           "color": "#7fd4c4"
         },
         {
-          "value": "+0",
+          "value": "+1",
           "label": "в бэклог",
           "color": "#eeeaf7"
         }
@@ -2524,10 +2587,10 @@
     },
     "flow": {
       "key": {
-        "value": "10%",
+        "value": "8%",
         "label": "были новыми релизами"
       },
-      "note": "В этом году: февраль принёс больше всего: 3 игры. 1 из 10 добавленных игр вышли в 2025 или 2026; ещё 9 — более старые игры.",
+      "note": "В этом году: февраль принёс больше всего: 3 игры. 1 из 12 добавленных игр вышли в 2025 или 2026; ещё 11 — более старые игры.",
       "new_label": "Добавлено, выпущено 2025–26",
       "older_label": "Добавлены, старые игры",
       "months": [
@@ -2626,16 +2689,28 @@
           "older_fraction": 0.3333333333333333,
           "finished_fraction": 0.0,
           "tip": "авг: добавлено 1 (новых релизов: 0), пройдено 0"
+        },
+        {
+          "month": 9,
+          "label": "сен",
+          "added": 2,
+          "new_release": 0,
+          "older": 2,
+          "finished": 1,
+          "new_fraction": 0.0,
+          "older_fraction": 0.6666666666666666,
+          "finished_fraction": 0.3333333333333333,
+          "tip": "сен: добавлено 2 (новых релизов: 0), пройдено 1"
         }
       ],
       "caption": "Над линией: игры, добавленные с тех пор, как Moth впервые прочитал твои магазины, по дате выхода. Под линией: игры, которые ты прошёл."
     },
     "era": {
       "key": {
-        "value": "2,4 л.",
+        "value": "2,6 л.",
         "label": "возраст сыгранных игр"
       },
-      "note": "Играм, в которые ты играл, в среднем было 2,4 года; 61% часов пришлось на релизы 2025 и 2026 годов. Самой старой была Hollow Knight, 2017 года. Игры без года выхода не учитываются в возрасте.",
+      "note": "Добавленным тобой играм в среднем было 5,5 года. Играм, в которые ты играл, в среднем было 2,6 года; 53% часов пришлось на релизы 2025 и 2026 годов. Самой старой была Hollow Knight, 2017 года. Игры без года выхода не учитываются в возрасте.",
       "columns": [
         {
           "label": "'17",
@@ -2670,8 +2745,8 @@
         {
           "label": "'19",
           "year": 2019,
-          "added": 0,
-          "dots": 0,
+          "added": 1,
+          "dots": 1,
           "hours": 2.7150000000000003,
           "hours_label": "2.7h",
           "fraction": 0.08491451209341119,
@@ -2680,7 +2755,7 @@
             "appid": "753640",
             "name": "Outer Wilds"
           },
-          "tip": "2019: добавлено 0, сыграно 2.7h"
+          "tip": "2019: добавлено 1, сыграно 2.7h"
         },
         {
           "label": "'20",
@@ -2715,17 +2790,17 @@
         {
           "label": "'22",
           "year": 2022,
-          "added": 0,
-          "dots": 0,
-          "hours": 3.3866666666666663,
-          "hours_label": "3.4h",
-          "fraction": 0.10592160133444536,
+          "added": 1,
+          "dots": 1,
+          "hours": 10.67,
+          "hours_label": "10.7h",
+          "fraction": 0.33371559633027525,
           "new_release": false,
           "cover": {
             "appid": "553420",
             "name": "Tunic"
           },
-          "tip": "2022: добавлено 0, сыграно 3.4h"
+          "tip": "2022: добавлено 1, сыграно 10.7h"
         },
         {
           "label": "'23",
@@ -2804,23 +2879,63 @@
       "added_legend": "Одна игра добавлена в этом месяце",
       "hours_legend": "Часов сыграно в этом месяце"
     },
-    "shelf": null,
+    "shelf": {
+      "key": {
+        "value": "7 дней",
+        "label": "типичное ожидание до игры"
+      },
+      "note": "Ты обычно начинаешь новые игры в течение 7 дней после получения. 1 из них всё ещё не открыты.",
+      "axis": [],
+      "rows": [
+        {
+          "game": {
+            "appid": "1205520",
+            "name": "Pentiment"
+          },
+          "release_label": "релиз 2022",
+          "new_release": false,
+          "added": 0.0,
+          "played": 0.3333333333333333,
+          "until": 0.3333333333333333,
+          "wait_days": 7,
+          "label": "7 дней до первой игры"
+        },
+        {
+          "game": {
+            "appid": "632470",
+            "name": "Disco Elysium"
+          },
+          "release_label": "релиз 2019",
+          "new_release": false,
+          "added": 0.23809523809523808,
+          "played": null,
+          "until": 1.0,
+          "wait_days": null,
+          "label": "Не открыто, 16 дней"
+        }
+      ]
+    },
     "people": {
       "key": {
-        "value": "100%",
+        "value": "95%",
         "label": "на возвращающиеся игры"
       },
-      "note": "Возвращающиеся игры заняли 100% твоих часов, бэклог — 0%.",
+      "note": "Возвращающиеся игры заняли 95% твоих часов, бэклог — 0%.",
       "groups": [
         {
           "key": "fresh",
           "label": "Новое в этом месяце",
           "sub": "Добавлена и впервые сыграна в этом месяце",
           "color": "#e7a6d8",
-          "share": -0.0,
-          "share_label": "0%",
-          "hours_label": "0h · 0 игр",
-          "games": []
+          "share": 0.04990512827177501,
+          "share_label": "5%",
+          "hours_label": "3.2h · 1 игра",
+          "games": [
+            {
+              "appid": "1205520",
+              "name": "Pentiment"
+            }
+          ]
         },
         {
           "key": "dig",
@@ -2837,13 +2952,17 @@
           "label": "Возвращающиеся игры",
           "sub": "Игры, в которые ты уже играл до этого периода (в этом месяце)",
           "color": "#7fd4c4",
-          "share": 1.0,
-          "share_label": "100%",
-          "hours_label": "56.8h · 12 игр",
+          "share": 0.9500948717282249,
+          "share_label": "95%",
+          "hours_label": "60.9h · 12 игр",
           "games": [
             {
               "appid": "1030300",
               "name": "Hollow Knight: Silksong"
+            },
+            {
+              "appid": "553420",
+              "name": "Tunic"
             },
             {
               "appid": "813230",
@@ -2852,10 +2971,6 @@
             {
               "appid": "local:zzz",
               "name": "Zenless Zone Zero"
-            },
-            {
-              "appid": "553420",
-              "name": "Tunic"
             }
           ]
         }
@@ -2885,11 +3000,11 @@
           "label": "Средняя",
           "sub": "от 12 до 30 ч",
           "color": "#c3aeff",
-          "count": 6,
-          "finished": 2,
-          "rate": 0.3333333333333333,
-          "rate_label": "33%",
-          "line": "2 из 6 пройдено"
+          "count": 7,
+          "finished": 3,
+          "rate": 0.42857142857142855,
+          "rate_label": "43%",
+          "line": "3 из 7 пройдено"
         },
         {
           "key": "long",
@@ -2910,24 +3025,24 @@
     "window_label": "в этом месяце",
     "stores": {
       "key": {
-        "value": "79%",
+        "value": "81%",
         "label": "Steam"
       },
-      "note": "На Steam пришлось 79% твоих часов в этом месяце. Следующий — GOG, 9%.",
+      "note": "На Steam пришлось 81% твоих часов в этом месяце. Следующий — GOG, 8%.",
       "definition": "Устройства — это установки Moth. Магазины — это откуда приходит игра.",
       "cards": [
         {
           "name": "Steam",
           "color": "#c3aeff",
-          "hours": 44.74833333333334,
-          "hours_label": "44.7h",
-          "share": 0.7872914406357214,
-          "share_label": "79%",
-          "sessions": 21,
-          "sessions_word": "сессия",
-          "games": 8,
+          "hours": 52.03166666666668,
+          "hours_label": "52h",
+          "share": 0.8114521872482002,
+          "share_label": "81%",
+          "sessions": 26,
+          "sessions_word": "сессий",
+          "games": 9,
           "games_word": "игр",
-          "sitting_label": "2.1h",
+          "sitting_label": "2h",
           "covers": [
             {
               "appid": "1030300",
@@ -2938,16 +3053,16 @@
               "name": "Tunic"
             },
             {
+              "appid": "1205520",
+              "name": "Pentiment"
+            },
+            {
               "appid": "753640",
               "name": "Outer Wilds"
             },
             {
               "appid": "548430",
               "name": "Deep Rock Galactic"
-            },
-            {
-              "appid": "1145360",
-              "name": "Hades"
             }
           ],
           "top": true
@@ -2957,8 +3072,8 @@
           "color": "#e7a6d8",
           "hours": 5.243333333333333,
           "hours_label": "5.2h",
-          "share": 0.09224994868486644,
-          "share_label": "9%",
+          "share": 0.08177163205364801,
+          "share_label": "8%",
           "sessions": 3,
           "sessions_word": "сессии",
           "games": 1,
@@ -2977,8 +3092,8 @@
           "color": "#857f9d",
           "hours": 4.286666666666667,
           "hours_label": "4.3h",
-          "share": 0.07541858487523093,
-          "share_label": "8%",
+          "share": 0.06685207808073194,
+          "share_label": "7%",
           "sessions": 12,
           "sessions_word": "сессий",
           "games": 1,
@@ -2998,7 +3113,7 @@
           "color": "#4a4560",
           "hours": 1.8,
           "hours_label": "1.8h",
-          "share": 0.03166876814356508,
+          "share": 0.028071634652873444,
           "share_label": "3%",
           "sessions": 1,
           "sessions_word": "сессия",
@@ -3018,7 +3133,7 @@
           "color": "#8fb3ff",
           "hours": 0.76,
           "hours_label": "46m",
-          "share": 0.013371257660616368,
+          "share": 0.011852467964546564,
           "share_label": "1%",
           "sessions": 1,
           "sessions_word": "сессия",
@@ -3039,23 +3154,23 @@
     "devices": {
       "title": "Устройства",
       "key": {
-        "value": "92%",
+        "value": "93%",
         "label": "PC"
       },
-      "note": "На Phone сессии самые короткие: 21m за сессию, против 2h на PC.",
+      "note": "На Phone сессии самые короткие: 21m за сессию, против 1.9h на PC.",
       "definition": "Устройства — это установки Moth. Магазины — это откуда приходит игра.",
       "rows": [
         {
           "name": "PC",
           "icon": "desktop",
           "color": "#c3aeff",
-          "hours": 52.55166666666667,
-          "hours_label": "52.6h",
-          "line": "52.6h · 92% часов",
-          "share": 0.9245814151247692,
+          "hours": 59.83500000000001,
+          "hours_label": "59.8h",
+          "line": "59.8h · 93% часов",
+          "share": 0.9331479219192681,
           "fraction": 1.0,
-          "sessions_label": "26 сессий",
-          "sitting_label": "2h",
+          "sessions_label": "31 сессия",
+          "sitting_label": "1.9h",
           "top": true
         },
         {
@@ -3064,9 +3179,9 @@
           "color": "#ebe4ff",
           "hours": 4.286666666666667,
           "hours_label": "4.3h",
-          "line": "4.3h · 8% часов",
-          "share": 0.07541858487523093,
-          "fraction": 0.08157051790301609,
+          "line": "4.3h · 7% часов",
+          "share": 0.06685207808073194,
+          "fraction": 0.07164145845519623,
           "sessions_label": "12 сессий",
           "sitting_label": "21m",
           "top": false
@@ -3076,22 +3191,22 @@
     },
     "library": {
       "key": {
-        "value": "35%",
+        "value": "41%",
         "label": "доля прохождений"
       },
-      "note": "Ты проходишь 35% из начатых игр. Steam — максимум, 42%; GOG — минимум, 33%. 4 игры ни разу не открывались, все в Steam.",
+      "note": "Ты проходишь 41% из начатых игр. Steam — максимум, 50%; GOG — минимум, 33%. 6 игр ни разу не открывались, все в Steam.",
       "legend": [
         {
           "key": "finished",
           "label": "Пройденные игры",
           "color": "#7fd4c4",
-          "count": 6
+          "count": 7
         },
         {
           "key": "playing",
           "label": "Всё ещё играешь",
           "color": "#e7a6d8",
-          "count": 4
+          "count": 3
         },
         {
           "key": "endless",
@@ -3115,35 +3230,35 @@
           "key": "never",
           "label": "Ни разу не запускалась",
           "color": "#2a2740",
-          "count": 4
+          "count": 6
         }
       ],
       "rows": [
         {
           "name": "Steam",
-          "owned": 16,
-          "owned_label": "16 в коллекции",
-          "opened_label": "75% открыто",
-          "rate": 0.4166666666666667,
-          "rate_label": "42%",
+          "owned": 18,
+          "owned_label": "18 в коллекции",
+          "opened_label": "67% открыто",
+          "rate": 0.5,
+          "rate_label": "50%",
           "segments": [
             {
               "status": "finished",
               "color": "#7fd4c4",
-              "count": 5,
-              "fraction": 0.3125
+              "count": 6,
+              "fraction": 0.3333333333333333
             },
             {
               "status": "playing",
               "color": "#e7a6d8",
-              "count": 3,
-              "fraction": 0.1875
+              "count": 2,
+              "fraction": 0.1111111111111111
             },
             {
               "status": "endless",
               "color": "#8f6bff",
               "count": 3,
-              "fraction": 0.1875
+              "fraction": 0.16666666666666666
             },
             {
               "status": "aside",
@@ -3155,13 +3270,13 @@
               "status": "dropped",
               "color": "#e38fa0",
               "count": 1,
-              "fraction": 0.0625
+              "fraction": 0.05555555555555555
             },
             {
               "status": "never",
               "color": "#2a2740",
-              "count": 4,
-              "fraction": 0.25
+              "count": 6,
+              "fraction": 0.3333333333333333
             }
           ]
         },
@@ -3312,14 +3427,14 @@
         "value": "12",
         "label": "игр сыграно"
       },
-      "note": "Сыграно: 12 игр в этом месяце. 5 пройдено, 1 отложено, 3 ещё идёт и 3 бесконечных, к которым ты возвращаешься.",
+      "note": "Сыграно: 12 игр в этом месяце. 6 пройдено, 1 отложено, 2 ещё идёт и 3 бесконечных, к которым ты возвращаешься.",
       "groups": [
         {
           "status": {
             "key": "playing",
             "label": "Всё ещё играешь",
             "color": "#e7a6d8",
-            "count": 3
+            "count": 2
           },
           "lit": true,
           "games": [
@@ -3329,13 +3444,6 @@
                 "name": "Hollow Knight: Silksong"
               },
               "tip": "Hollow Knight: Silksong · 32h"
-            },
-            {
-              "game": {
-                "appid": "553420",
-                "name": "Tunic"
-              },
-              "tip": "Tunic · 3.4h"
             },
             {
               "game": {
@@ -3351,10 +3459,17 @@
             "key": "finished",
             "label": "Пройденные игры",
             "color": "#7fd4c4",
-            "count": 5
+            "count": 6
           },
           "lit": false,
           "games": [
+            {
+              "game": {
+                "appid": "553420",
+                "name": "Tunic"
+              },
+              "tip": "Tunic · 7.5h"
+            },
             {
               "game": {
                 "appid": "813230",
@@ -3502,17 +3617,17 @@
     },
     "genres": {
       "key": {
-        "value": "36%",
+        "value": "32%",
         "label": "Action"
       },
-      "note": "На Action пришлось 36% твоих часов, больше, чем на любой другой жанр.",
+      "note": "На Action пришлось 32% твоих часов, больше, чем на любой другой жанр.",
       "tiles": [
         {
           "genre": "Action",
           "hours": 20.4,
           "hours_label": "20.4h",
-          "share": 0.3589127056270709,
-          "share_label": "36%",
+          "share": 0.31814519273256564,
+          "share_label": "32%",
           "color": "#c3aeff",
           "top": true,
           "lead": true,
@@ -3539,8 +3654,8 @@
           "genre": "Platformer",
           "hours": 16.445833333333333,
           "hours_label": "16.4h",
-          "share": 0.28934404597835967,
-          "share_label": "29%",
+          "share": 0.25647856938632285,
+          "share_label": "26%",
           "color": "#e7a6d8",
           "top": false,
           "lead": true,
@@ -3557,51 +3672,31 @@
         },
         {
           "genre": "Adventure",
-          "hours": 6.434166666666666,
-          "hours_label": "6.4h",
-          "share": 0.11320118464651203,
-          "share_label": "11%",
+          "hours": 10.075833333333334,
+          "hours_label": "10.1h",
+          "share": 0.15713617342032074,
+          "share_label": "16%",
           "color": "#7fd4c4",
           "top": false,
           "lead": false,
           "games": [
             {
-              "appid": "813230",
-              "name": "Animal Well"
-            },
-            {
               "appid": "553420",
               "name": "Tunic"
-            }
-          ]
-        },
-        {
-          "genre": "Puzzle",
-          "hours": 3.6883333333333335,
-          "hours_label": "3.7h",
-          "share": 0.06489165176084216,
-          "share_label": "6%",
-          "color": "#8fb3ff",
-          "top": false,
-          "lead": false,
-          "games": [
+            },
             {
               "appid": "813230",
               "name": "Animal Well"
-            },
-            {
-              "appid": "1092790",
-              "name": "Inscryption"
             }
           ]
         },
         {
           "genre": "Indie",
-          "hours": 3.0508333333333333,
-          "hours_label": "3.1h",
-          "share": 0.05367562970999619,
-          "share_label": "5%",
-          "color": "#e38fa0",
+          "hours": 5.0925,
+          "hours_label": "5.1h",
+          "share": 0.07941933303875445,
+          "share_label": "8%",
+          "color": "#8fb3ff",
           "top": false,
           "lead": false,
           "games": [
@@ -3617,17 +3712,41 @@
         },
         {
           "genre": "RPG",
-          "hours": 2.1433333333333335,
-          "hours_label": "2.1h",
-          "share": 0.03770929243761546,
-          "share_label": "4%",
-          "color": "#b98ad8",
+          "hours": 3.7433333333333336,
+          "hours_label": "3.7h",
+          "share": 0.05837860317625348,
+          "share_label": "6%",
+          "color": "#e38fa0",
           "top": false,
           "lead": false,
           "games": [
             {
               "appid": "local:zzz",
               "name": "Zenless Zone Zero"
+            },
+            {
+              "appid": "1205520",
+              "name": "Pentiment"
+            }
+          ]
+        },
+        {
+          "genre": "Puzzle",
+          "hours": 3.6883333333333335,
+          "hours_label": "3.7h",
+          "share": 0.05752085878408234,
+          "share_label": "6%",
+          "color": "#b98ad8",
+          "top": false,
+          "lead": false,
+          "games": [
+            {
+              "appid": "813230",
+              "name": "Animal Well"
+            },
+            {
+              "appid": "1092790",
+              "name": "Inscryption"
             }
           ]
         },
@@ -3635,7 +3754,7 @@
           "genre": "Roguelike",
           "hours": 1.7608333333333333,
           "hours_label": "1.8h",
-          "share": 0.03097967920710788,
+          "share": 0.027460816676630362,
           "share_label": "3%",
           "color": "#a09ab8",
           "top": false,
@@ -3662,8 +3781,8 @@
             "appid": "814380",
             "name": "Sekiro: Shadows Die Twice"
           },
-          "match_pct": 47,
-          "match_label": "Совпадение 47%",
+          "match_pct": 48,
+          "match_label": "Совпадение 48%",
           "why": "Потому что ты играешь в Action",
           "why_color": "#c3aeff"
         },
@@ -3672,8 +3791,8 @@
             "appid": "1091500",
             "name": "Cyberpunk 2077"
           },
-          "match_pct": 40,
-          "match_label": "Совпадение 40%",
+          "match_pct": 38,
+          "match_label": "Совпадение 38%",
           "why": "Потому что ты играешь в Action",
           "why_color": "#c3aeff"
         },
@@ -3682,8 +3801,8 @@
             "appid": "1245620",
             "name": "Elden Ring"
           },
-          "match_pct": 40,
-          "match_label": "Совпадение 40%",
+          "match_pct": 38,
+          "match_label": "Совпадение 38%",
           "why": "Потому что ты играешь в Action",
           "why_color": "#c3aeff"
         },
@@ -3692,8 +3811,8 @@
             "appid": "1627720",
             "name": "Lies of P"
           },
-          "match_pct": 40,
-          "match_label": "Совпадение 40%",
+          "match_pct": 38,
+          "match_label": "Совпадение 38%",
           "why": "Потому что ты играешь в Action",
           "why_color": "#c3aeff"
         }

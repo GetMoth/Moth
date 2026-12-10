@@ -177,8 +177,8 @@
         "recent": 0,
         "least_left": 4,
         "most_played": 8,
-        "a_to_z": 15,
-        "z_to_a": 17,
+        "a_to_z": 16,
+        "z_to_a": 16,
         "installed": 2,
         "release": null
       }
@@ -261,8 +261,8 @@
         "recent": 4,
         "least_left": 5,
         "most_played": 21,
-        "a_to_z": 21,
-        "z_to_a": 11,
+        "a_to_z": 22,
+        "z_to_a": 10,
         "installed": 4,
         "release": null
       }
@@ -323,7 +323,7 @@
       ],
       "search_text": "disco elysium rpg mystery drama achievements single player steam 未プレイ",
       "ranks": {
-        "suggested": 13,
+        "suggested": 12,
         "recent": 23,
         "least_left": 7,
         "most_played": 23,
@@ -419,8 +419,8 @@
         "recent": 3,
         "least_left": 3,
         "most_played": 16,
-        "a_to_z": 20,
-        "z_to_a": 12,
+        "a_to_z": 21,
+        "z_to_a": 11,
         "installed": 3,
         "release": null
       }
@@ -478,7 +478,7 @@
       ],
       "search_text": "baldur's gate 3 rpg strategy single player steam プレイ中",
       "ranks": {
-        "suggested": 14,
+        "suggested": 13,
         "recent": 10,
         "least_left": 11,
         "most_played": 4,
@@ -631,10 +631,10 @@
       "ranks": {
         "suggested": 7,
         "recent": 12,
-        "least_left": 20,
+        "least_left": 21,
         "most_played": 7,
-        "a_to_z": 11,
-        "z_to_a": 21,
+        "a_to_z": 12,
+        "z_to_a": 20,
         "installed": 1,
         "release": null
       }
@@ -853,13 +853,13 @@
       ],
       "search_text": "slay the spire roguelike card game fantasy turn-based strategy controller support single player steam エンドレス couch co-op",
       "ranks": {
-        "suggested": 10,
+        "suggested": 9,
         "recent": 5,
-        "least_left": 28,
+        "least_left": 29,
         "most_played": 0,
-        "a_to_z": 26,
-        "z_to_a": 6,
-        "installed": 29,
+        "a_to_z": 27,
+        "z_to_a": 5,
+        "installed": 30,
         "release": null
       }
     },
@@ -979,11 +979,11 @@
       "ranks": {
         "suggested": 24,
         "recent": 19,
-        "least_left": 23,
+        "least_left": 24,
         "most_played": 6,
-        "a_to_z": 14,
-        "z_to_a": 18,
-        "installed": 20,
+        "a_to_z": 15,
+        "z_to_a": 17,
+        "installed": 21,
         "release": null
       }
     },
@@ -1163,12 +1163,12 @@
       "search_text": "sekiro: shadows die twice action single player steam 未プレイ",
       "ranks": {
         "suggested": 31,
-        "recent": 31,
+        "recent": 32,
         "least_left": 9,
-        "most_played": 31,
-        "a_to_z": 25,
-        "z_to_a": 7,
-        "installed": 28,
+        "most_played": 32,
+        "a_to_z": 26,
+        "z_to_a": 6,
+        "installed": 29,
         "release": null
       }
     },
@@ -1225,12 +1225,12 @@
       "search_text": "sea of stars rpg indie single player steam 未プレイ",
       "ranks": {
         "suggested": 30,
-        "recent": 30,
+        "recent": 31,
         "least_left": 8,
-        "most_played": 30,
-        "a_to_z": 24,
-        "z_to_a": 8,
-        "installed": 27,
+        "most_played": 31,
+        "a_to_z": 25,
+        "z_to_a": 7,
+        "installed": 28,
         "release": null
       }
     },
@@ -1287,12 +1287,12 @@
       "search_text": "lies of p action rpg single player steam 未プレイ",
       "ranks": {
         "suggested": 26,
-        "recent": 27,
+        "recent": 28,
         "least_left": 10,
-        "most_played": 27,
-        "a_to_z": 17,
-        "z_to_a": 15,
-        "installed": 22,
+        "most_played": 28,
+        "a_to_z": 18,
+        "z_to_a": 14,
+        "installed": 23,
         "release": null
       }
     },
@@ -1602,9 +1602,9 @@
         "recent": 11,
         "least_left": 6,
         "most_played": 9,
-        "a_to_z": 19,
-        "z_to_a": 13,
-        "installed": 24,
+        "a_to_z": 20,
+        "z_to_a": 12,
+        "installed": 25,
         "release": null
       }
     },
@@ -1659,7 +1659,7 @@
       ],
       "search_text": "the witcher 3: wild hunt rpg single player steam プレイ中",
       "ranks": {
-        "suggested": 12,
+        "suggested": 11,
         "recent": 7,
         "least_left": 14,
         "most_played": 5,
@@ -1727,7 +1727,7 @@
       ],
       "search_text": "deep rock galactic action sci-fi shooter co-op controller support mod support multiplayer online multiplayer single player steam エンドレス",
       "ranks": {
-        "suggested": 15,
+        "suggested": 14,
         "recent": 9,
         "least_left": 19,
         "most_played": 2,
@@ -1791,11 +1791,11 @@
       "ranks": {
         "suggested": 29,
         "recent": 20,
-        "least_left": 27,
+        "least_left": 28,
         "most_played": 17,
-        "a_to_z": 23,
-        "z_to_a": 9,
-        "installed": 26,
+        "a_to_z": 24,
+        "z_to_a": 8,
+        "installed": 27,
         "release": null
       }
     },
@@ -1932,11 +1932,11 @@
       "ranks": {
         "suggested": 25,
         "recent": 16,
-        "least_left": 24,
+        "least_left": 25,
         "most_played": 12,
-        "a_to_z": 16,
-        "z_to_a": 16,
-        "installed": 21,
+        "a_to_z": 17,
+        "z_to_a": 15,
+        "installed": 22,
         "release": null
       }
     },
@@ -2079,21 +2079,21 @@
       "search_text": "hades ii roguelike action single player steam ウィッシュリスト",
       "ranks": {
         "suggested": 8,
-        "recent": 25,
-        "least_left": 21,
-        "most_played": 25,
-        "a_to_z": 12,
-        "z_to_a": 20,
-        "installed": 18,
+        "recent": 26,
+        "least_left": 22,
+        "most_played": 26,
+        "a_to_z": 13,
+        "z_to_a": 19,
+        "installed": 19,
         "release": 0
       }
     },
     {
-      "appid": "2868840",
-      "name": "Slay the Spire 2",
+      "appid": "2769570",
+      "name": "Fable",
       "status": "wishlist",
       "status_label": "ウィッシュリスト",
-      "badge_label": "発売 10月14日",
+      "badge_label": "発売 2027年2月23日",
       "live": false,
       "wishlist": true,
       "hidden": false,
@@ -2105,34 +2105,17 @@
       "hide_reason": null,
       "kind_label": null,
       "glow": {
-        "brightness": 0.9217600000000001,
-        "saturate": 0.8936000000000001,
-        "ring": "strong",
-        "pool": 0.6560000000000001,
-        "pull": 0.6560000000000001,
-        "moths": [
-          {
-            "duration_s": 2.6,
-            "delay_s": -0.0,
-            "reverse": false,
-            "size_px": 3.6,
-            "colour": "#ffd08c",
-            "flutter_s": 0.6
-          },
-          {
-            "duration_s": 3.4,
-            "delay_s": -1.1,
-            "reverse": true,
-            "size_px": 3.1,
-            "colour": "#c3aeff",
-            "flutter_s": 0.8
-          }
-        ]
+        "brightness": 0.64944,
+        "saturate": 0.5384,
+        "ring": "none",
+        "pool": 0.0,
+        "pull": 0.064,
+        "moths": []
       },
       "up_next": null,
       "up_next_label": null,
-      "meta": "発売 10月14日 · 18 日後",
-      "sub": "Roguelike · Card Game · Steam",
+      "meta": "2027年発売予定",
+      "sub": "RPG · Action · Steam",
       "played_hours": 0.0,
       "percent": null,
       "time_bucket": null,
@@ -2140,8 +2123,8 @@
         "Steam"
       ],
       "genres": [
-        "Roguelike",
-        "Card Game"
+        "RPG",
+        "Action"
       ],
       "features": [
         "Single Player"
@@ -2154,16 +2137,16 @@
       "filter_keys": [
         "wish"
       ],
-      "search_text": "slay the spire 2 roguelike card game single player steam ウィッシュリスト",
+      "search_text": "fable rpg action single player steam ウィッシュリスト",
       "ranks": {
-        "suggested": 9,
-        "recent": 32,
-        "least_left": 29,
-        "most_played": 32,
-        "a_to_z": 27,
-        "z_to_a": 5,
-        "installed": 30,
-        "release": 1
+        "suggested": 15,
+        "recent": 25,
+        "least_left": 20,
+        "most_played": 25,
+        "a_to_z": 11,
+        "z_to_a": 21,
+        "installed": 18,
+        "release": 2
       }
     },
     {
@@ -2226,14 +2209,14 @@
       ],
       "search_text": "replaced platformer action single player steam ウィッシュリスト",
       "ranks": {
-        "suggested": 11,
-        "recent": 29,
-        "least_left": 26,
-        "most_played": 29,
-        "a_to_z": 22,
-        "z_to_a": 10,
-        "installed": 25,
-        "release": 2
+        "suggested": 10,
+        "recent": 30,
+        "least_left": 27,
+        "most_played": 30,
+        "a_to_z": 23,
+        "z_to_a": 9,
+        "installed": 26,
+        "release": 1
       }
     },
     {
@@ -2287,12 +2270,12 @@
       "search_text": "microsoft flight simulator simulation single player steam 未プレイ",
       "ranks": {
         "suggested": 27,
-        "recent": 28,
-        "least_left": 25,
-        "most_played": 28,
-        "a_to_z": 18,
-        "z_to_a": 14,
-        "installed": 23,
+        "recent": 29,
+        "least_left": 26,
+        "most_played": 29,
+        "a_to_z": 19,
+        "z_to_a": 13,
+        "installed": 24,
         "release": null
       }
     },
@@ -2345,12 +2328,12 @@
       "search_text": "hades soundtrack single player steam 未プレイ soundtrack",
       "ranks": {
         "suggested": 23,
-        "recent": 26,
-        "least_left": 22,
-        "most_played": 26,
-        "a_to_z": 13,
-        "z_to_a": 19,
-        "installed": 19,
+        "recent": 27,
+        "least_left": 23,
+        "most_played": 27,
+        "a_to_z": 14,
+        "z_to_a": 18,
+        "installed": 20,
         "release": null
       }
     }

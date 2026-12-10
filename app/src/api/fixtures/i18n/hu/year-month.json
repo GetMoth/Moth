@@ -15,14 +15,14 @@
       "can_share": false,
       "avatar_url": null
     },
-    "hours_label": "57 ó",
+    "hours_label": "64 ó",
     "range_label": "szeptember eddig · 1 – szept. 26.",
     "delta": {
-      "label": "+23.7h",
+      "label": "+30.9h",
       "note": "előrébb jár, mint szeptember 2025 ugyanekkor",
       "ahead": true
     },
-    "sentence": "12 játék, 22 nap alatt. 1 félretéve és nagyrészt 21:00 után. A(z) Hollow Knight: Silksong kapta a legtöbb játéknapodat.",
+    "sentence": "13 játék, 24 nap alatt. 1 befejezve, 1 félretéve és nagyrészt 21:00 után.",
     "top": [
       {
         "rank": 1,
@@ -32,35 +32,35 @@
       },
       {
         "rank": 2,
-        "appid": "813230",
-        "name": "Animal Well",
-        "hours_label": "5.2h"
+        "appid": "553420",
+        "name": "Tunic",
+        "hours_label": "7.5h"
       },
       {
         "rank": 3,
-        "appid": "local:zzz",
-        "name": "Zenless Zone Zero",
-        "hours_label": "4.3h"
+        "appid": "813230",
+        "name": "Animal Well",
+        "hours_label": "5.2h"
       }
     ],
     "stats": [
       {
-        "value": "22",
+        "value": "24",
         "label": "Játéknapok",
         "sub": "eddig 26 közül"
       },
       {
-        "value": "38",
+        "value": "43",
         "label": "Menetek",
         "sub": "egyenként kb. 1.5h"
       },
       {
-        "value": "12",
+        "value": "13",
         "label": "Játszott játékok",
-        "sub": ""
+        "sub": "1 új ebben a hónapban"
       },
       {
-        "value": "0",
+        "value": "1",
         "label": "Befejezve",
         "sub": "1 félretéve"
       }
@@ -76,7 +76,7 @@
     }
   },
   "overview": {
-    "lead": "A(z) szept. 7–13. volt a legnagyobb heted: 19.9h.",
+    "lead": "A(z) szept. 7–13. volt a legnagyobb heted: 21.5h.",
     "heading": "Napról napra · szeptember",
     "months": [
       {
@@ -89,7 +89,7 @@
         },
         "lit": true,
         "empty": false,
-        "fraction": 0.8671691792294809,
+        "fraction": 0.8026356589147288,
         "best": false,
         "selected": false,
         "aria": "szept. 1–6., 17.3h, főleg Hollow Knight: Silksong",
@@ -120,7 +120,7 @@
       {
         "month": 9,
         "label": "7–13",
-        "hours_label": "19.9h",
+        "hours_label": "21.5h",
         "top": {
           "appid": "1030300",
           "name": "Hollow Knight: Silksong"
@@ -130,26 +130,26 @@
         "fraction": 1.0,
         "best": true,
         "selected": false,
-        "aria": "szept. 7–13., 19.9h, főleg Hollow Knight: Silksong",
+        "aria": "szept. 7–13., 21.5h, főleg Hollow Knight: Silksong",
         "rewind": null,
         "kind": "week",
-        "games": 4,
-        "sessions": 11,
+        "games": 5,
+        "sessions": 12,
         "top3": [
           {
             "appid": "1030300",
             "name": "Hollow Knight: Silksong"
           },
           {
-            "appid": "813230",
-            "name": "Animal Well"
+            "appid": "1205520",
+            "name": "Pentiment"
           },
           {
-            "appid": "1092790",
-            "name": "Inscryption"
+            "appid": "813230",
+            "name": "Animal Well"
           }
         ],
-        "peak_label": "H szept. 7. · 6.3h",
+        "peak_label": "Szo szept. 12. · 6.7h",
         "range_label": "szept. 7–13.",
         "from": "2026-09-07",
         "partial": false,
@@ -158,33 +158,33 @@
       {
         "month": 9,
         "label": "14–20",
-        "hours_label": "8.5h",
+        "hours_label": "14.2h",
         "top": {
-          "appid": "1030300",
-          "name": "Hollow Knight: Silksong"
+          "appid": "553420",
+          "name": "Tunic"
         },
         "lit": true,
         "empty": false,
-        "fraction": 0.42688442211055283,
+        "fraction": 0.6594573643410854,
         "best": false,
         "selected": false,
-        "aria": "szept. 14–20., 8.5h, főleg Hollow Knight: Silksong",
+        "aria": "szept. 14–20., 14.2h, főleg Tunic",
         "rewind": null,
         "kind": "week",
-        "games": 4,
-        "sessions": 6,
+        "games": 5,
+        "sessions": 10,
         "top3": [
-          {
-            "appid": "1030300",
-            "name": "Hollow Knight: Silksong"
-          },
           {
             "appid": "553420",
             "name": "Tunic"
           },
           {
-            "appid": "local:zzz",
-            "name": "Zenless Zone Zero"
+            "appid": "1030300",
+            "name": "Hollow Knight: Silksong"
+          },
+          {
+            "appid": "1205520",
+            "name": "Pentiment"
           }
         ],
         "peak_label": "V szept. 20. · 4.6h",
@@ -200,7 +200,7 @@
         "top": null,
         "lit": false,
         "empty": false,
-        "fraction": 0.5621440536013401,
+        "fraction": 0.5203100775193799,
         "best": false,
         "selected": false,
         "aria": "szept. 21–27., 11.2h",
@@ -257,12 +257,12 @@
       "step_label": "26. nap / 30",
       "stats": [
         {
-          "value": "65.6h",
+          "value": "74h",
           "label": "jó úton"
         },
         {
-          "value": "6.3h",
-          "label": "legnagyobb · H 7"
+          "value": "6.7h",
+          "label": "legnagyobb · Szo 12"
         }
       ],
       "list_title": "Heti top játék",
@@ -284,7 +284,7 @@
               "label": "K 1",
               "short": "1",
               "hours_label": "17m",
-              "fraction": 0.04558629776021081,
+              "fraction": 0.04332582018532432,
               "top": {
                 "appid": "local:zzz",
                 "name": "Zenless Zone Zero"
@@ -297,7 +297,7 @@
               "label": "Sze 2",
               "short": "2",
               "hours_label": "5.3h",
-              "fraction": 0.8440052700922267,
+              "fraction": 0.8021537690959178,
               "top": {
                 "appid": "813230",
                 "name": "Animal Well"
@@ -310,7 +310,7 @@
               "label": "Cs 3",
               "short": "3",
               "hours_label": "19m",
-              "fraction": 0.04953886693017129,
+              "fraction": 0.04708239418983221,
               "top": {
                 "appid": "local:zzz",
                 "name": "Zenless Zone Zero"
@@ -323,7 +323,7 @@
               "label": "P 4",
               "short": "4",
               "hours_label": "1.8h",
-              "fraction": 0.2766798418972332,
+              "fraction": 0.26296018031555224,
               "top": {
                 "appid": "1030300",
                 "name": "Hollow Knight: Silksong"
@@ -336,7 +336,7 @@
               "label": "Szo 5",
               "short": "5",
               "hours_label": "4.2h",
-              "fraction": 0.6698287220026352,
+              "fraction": 0.6366140746306037,
               "top": {
                 "appid": "1030300",
                 "name": "Hollow Knight: Silksong"
@@ -349,7 +349,7 @@
               "label": "V 6",
               "short": "6",
               "hours_label": "5.3h",
-              "fraction": 0.8426877470355733,
+              "fraction": 0.800901577761082,
               "top": {
                 "appid": "753640",
                 "name": "Outer Wilds"
@@ -362,7 +362,7 @@
         },
         {
           "label": "7–13 szept.",
-          "hours_label": "19.9h",
+          "hours_label": "21.5h",
           "month": 0,
           "pickable": false,
           "selected": false,
@@ -377,20 +377,20 @@
               "label": "H 7",
               "short": "7",
               "hours_label": "6.3h",
-              "fraction": 1.0,
+              "fraction": 0.9504132231404958,
               "top": {
                 "appid": "1030300",
                 "name": "Hollow Knight: Silksong"
               },
               "now": false,
-              "best": true,
+              "best": false,
               "aria": "H 7, 6.3h, főleg Hollow Knight: Silksong"
             },
             {
               "label": "K 8",
               "short": "8",
               "hours_label": "3h",
-              "fraction": 0.4785243741765481,
+              "fraction": 0.4547958928124217,
               "top": {
                 "appid": "1030300",
                 "name": "Hollow Knight: Silksong"
@@ -403,7 +403,7 @@
               "label": "Sze 9",
               "short": "9",
               "hours_label": "1.4h",
-              "fraction": 0.21660079051383405,
+              "fraction": 0.20586025544703235,
               "top": {
                 "appid": "1092790",
                 "name": "Inscryption"
@@ -416,7 +416,7 @@
               "label": "Cs 10",
               "short": "10",
               "hours_label": "3.5h",
-              "fraction": 0.5480895915678525,
+              "fraction": 0.5209115952917607,
               "top": {
                 "appid": "1030300",
                 "name": "Hollow Knight: Silksong"
@@ -429,7 +429,7 @@
               "label": "P 11",
               "short": "11",
               "hours_label": "17m",
-              "fraction": 0.044005270092226614,
+              "fraction": 0.041823190583521165,
               "top": {
                 "appid": "local:zzz",
                 "name": "Zenless Zone Zero"
@@ -441,21 +441,21 @@
             {
               "label": "Szo 12",
               "short": "12",
-              "hours_label": "5.1h",
-              "fraction": 0.799209486166008,
+              "hours_label": "6.7h",
+              "fraction": 1.0,
               "top": {
                 "appid": "1030300",
                 "name": "Hollow Knight: Silksong"
               },
               "now": false,
-              "best": false,
-              "aria": "Szo 12, 5.1h, főleg Hollow Knight: Silksong"
+              "best": true,
+              "aria": "Szo 12, 6.7h, főleg Hollow Knight: Silksong"
             },
             {
               "label": "V 13",
               "short": "13",
               "hours_label": "23m",
-              "fraction": 0.05981554677206851,
+              "fraction": 0.056849486601552715,
               "top": {
                 "appid": "local:zzz",
                 "name": "Zenless Zone Zero"
@@ -468,35 +468,35 @@
         },
         {
           "label": "14–20 szept.",
-          "hours_label": "8.5h",
+          "hours_label": "14.2h",
           "month": 0,
           "pickable": false,
           "selected": false,
           "now": false,
           "top": {
-            "appid": "1030300",
-            "name": "Hollow Knight: Silksong"
+            "appid": "553420",
+            "name": "Tunic"
           },
-          "top_hours_label": "3.5h",
+          "top_hours_label": "7.5h",
           "units": [
             {
               "label": "H 14",
               "short": "14",
-              "hours_label": "1h",
-              "fraction": 0.16416337285902505,
+              "hours_label": "2.6h",
+              "fraction": 0.393939393939394,
               "top": {
-                "appid": "1030300",
-                "name": "Hollow Knight: Silksong"
+                "appid": "553420",
+                "name": "Tunic"
               },
               "now": false,
               "best": false,
-              "aria": "H 14, 1h, főleg Hollow Knight: Silksong"
+              "aria": "H 14, 2.6h, főleg Tunic"
             },
             {
               "label": "K 15",
               "short": "15",
               "hours_label": "2.5h",
-              "fraction": 0.39288537549407115,
+              "fraction": 0.37340345604808417,
               "top": {
                 "appid": "1030300",
                 "name": "Hollow Knight: Silksong"
@@ -518,18 +518,21 @@
             {
               "label": "Cs 17",
               "short": "17",
-              "hours_label": "0h",
-              "fraction": -0.0,
-              "top": null,
+              "hours_label": "2.9h",
+              "fraction": 0.440771349862259,
+              "top": {
+                "appid": "1205520",
+                "name": "Pentiment"
+              },
               "now": false,
               "best": false,
-              "aria": "Cs 17, 0h"
+              "aria": "Cs 17, 2.9h, főleg Pentiment"
             },
             {
               "label": "P 18",
               "short": "18",
               "hours_label": "24m",
-              "fraction": 0.06297760210803689,
+              "fraction": 0.05985474580515903,
               "top": {
                 "appid": "local:zzz",
                 "name": "Zenless Zone Zero"
@@ -541,18 +544,21 @@
             {
               "label": "Szo 19",
               "short": "19",
-              "hours_label": "0h",
-              "fraction": -0.0,
-              "top": null,
+              "hours_label": "1.2h",
+              "fraction": 0.17530678687703483,
+              "top": {
+                "appid": "553420",
+                "name": "Tunic"
+              },
               "now": false,
               "best": false,
-              "aria": "Szo 19, 0h"
+              "aria": "Szo 19, 1.2h, főleg Tunic"
             },
             {
               "label": "V 20",
               "short": "20",
               "hours_label": "4.6h",
-              "fraction": 0.723056653491436,
+              "fraction": 0.6872026045579763,
               "top": {
                 "appid": "553420",
                 "name": "Tunic"
@@ -580,7 +586,7 @@
               "label": "H 21",
               "short": "21",
               "hours_label": "2.2h",
-              "fraction": 0.355467720685112,
+              "fraction": 0.3378412221387428,
               "top": {
                 "appid": "548430",
                 "name": "Deep Rock Galactic"
@@ -593,7 +599,7 @@
               "label": "K 22",
               "short": "22",
               "hours_label": "1h",
-              "fraction": 0.1604743083003953,
+              "fraction": 0.1525169045830203,
               "top": {
                 "appid": "1868140",
                 "name": "Dave the Diver"
@@ -606,7 +612,7 @@
               "label": "Sze 23",
               "short": "23",
               "hours_label": "3h",
-              "fraction": 0.47272727272727283,
+              "fraction": 0.4492862509391436,
               "top": {
                 "appid": "1030300",
                 "name": "Hollow Knight: Silksong"
@@ -619,7 +625,7 @@
               "label": "Cs 24",
               "short": "24",
               "hours_label": "3.3h",
-              "fraction": 0.5235836627140975,
+              "fraction": 0.4976208364638117,
               "top": {
                 "appid": "2379780",
                 "name": "Balatro"
@@ -632,7 +638,7 @@
               "label": "P 25",
               "short": "25",
               "hours_label": "1.6h",
-              "fraction": 0.25638998682476943,
+              "fraction": 0.2436764337590784,
               "top": {
                 "appid": "367520",
                 "name": "Hollow Knight"
@@ -654,14 +660,7 @@
           ]
         }
       ],
-      "same_top": {
-        "cover": {
-          "appid": "1030300",
-          "name": "Hollow Knight: Silksong"
-        },
-        "line": "Hollow Knight: Silksong volt az első mind a(z) 4 héten",
-        "hours_label": "32h"
-      },
+      "same_top": null,
       "zoom": null
     },
     "chapter": {
@@ -670,7 +669,7 @@
       "title": "Legtöbbet játszott: Hollow Knight: Silksong",
       "line": [
         {
-          "text": "56.8h",
+          "text": "64.1h",
           "mono": true
         },
         {
@@ -678,7 +677,7 @@
           "mono": false
         },
         {
-          "text": "22",
+          "text": "24",
           "mono": true
         },
         {
@@ -690,7 +689,7 @@
           "mono": false
         },
         {
-          "text": "H szept. 7.",
+          "text": "Szo szept. 12.",
           "mono": true
         },
         {
@@ -698,7 +697,7 @@
           "mono": false
         },
         {
-          "text": "6.3h",
+          "text": "6.7h",
           "mono": true
         },
         {
@@ -708,22 +707,22 @@
       ],
       "stats": [
         {
-          "value": "56.8h",
+          "value": "64.1h",
           "label": "játszva",
           "sub": ""
         },
         {
-          "value": "22",
+          "value": "24",
           "label": "nap",
           "sub": ""
         },
         {
-          "value": "12",
+          "value": "13",
           "label": "játék",
           "sub": ""
         },
         {
-          "value": "0",
+          "value": "1",
           "label": "befejezve",
           "sub": ""
         }
@@ -733,22 +732,40 @@
         "appid": "1030300",
         "name": "Hollow Knight: Silksong"
       },
-      "finished": [],
-      "started": [],
+      "finished": [
+        {
+          "appid": "553420",
+          "name": "Tunic"
+        }
+      ],
+      "started": [
+        {
+          "appid": "1205520",
+          "name": "Pentiment"
+        }
+      ],
       "games": [
         {
           "appid": "1030300",
           "name": "Hollow Knight: Silksong",
           "hours_label": "32h",
-          "share_label": "56%",
+          "share_label": "50%",
           "fraction": 1.0,
           "top": true
+        },
+        {
+          "appid": "553420",
+          "name": "Tunic",
+          "hours_label": "7.5h",
+          "share_label": "12%",
+          "fraction": 0.2336321934945788,
+          "top": false
         },
         {
           "appid": "813230",
           "name": "Animal Well",
           "hours_label": "5.2h",
-          "share_label": "9%",
+          "share_label": "8%",
           "fraction": 0.16399082568807338,
           "top": false
         },
@@ -756,24 +773,16 @@
           "appid": "local:zzz",
           "name": "Zenless Zone Zero",
           "hours_label": "4.3h",
-          "share_label": "8%",
+          "share_label": "7%",
           "fraction": 0.134070058381985,
           "top": false
         },
         {
-          "appid": "553420",
-          "name": "Tunic",
-          "hours_label": "3.4h",
-          "share_label": "6%",
-          "fraction": 0.10592160133444536,
-          "top": false
-        },
-        {
-          "appid": "753640",
-          "name": "Outer Wilds",
-          "hours_label": "2.7h",
+          "appid": "1205520",
+          "name": "Pentiment",
+          "hours_label": "3.2h",
           "share_label": "5%",
-          "fraction": 0.08491451209341119,
+          "fraction": 0.10008340283569642,
           "top": false
         }
       ],
@@ -785,15 +794,15 @@
     },
     "kind": {
       "name": "A maratonista",
-      "why": "A medián meneted 105 perc. A meneteid hosszúak."
+      "why": "A medián meneted 103 perc. A meneteid hosszúak."
     },
     "glance": [
       {
         "key": "device",
         "tab": "time",
         "kicker": "Legtöbbet használt eszköz",
-        "big": "92%",
-        "line": "PC: 52.6h / 56.8h",
+        "big": "93%",
+        "line": "PC: 59.8h / 64.1h",
         "cta": "Idő",
         "cover": null,
         "device": "PC"
@@ -815,8 +824,8 @@
         "key": "finishing",
         "tab": "games",
         "kicker": "Befejezés alatt",
-        "big": "0%",
-        "line": "0 a(z) 12 játszott játékból",
+        "big": "8%",
+        "line": "1 a(z) 13 játszott játékból",
         "cta": "Játékok",
         "cover": null,
         "device": null
@@ -825,14 +834,22 @@
         "key": "night",
         "tab": "time",
         "kicker": "A hét legjobb napja",
-        "big": "V",
-        "line": "átlagosan 3.4h, a hét legnagyobb napja",
+        "big": "H",
+        "line": "átlagosan 3.7h, a hét legnagyobb napja",
         "cta": "Idő",
         "cover": null,
         "device": null
       }
     ],
-    "balance": null,
+    "balance": {
+      "net": 0,
+      "net_label": "0",
+      "line": "Annyit fejeztél be, amennyit elkezdtél. A hátralék ugyanakkora maradt.",
+      "started": 1,
+      "finished": 1,
+      "started_fraction": 1.0,
+      "finished_fraction": 1.0
+    },
     "empty_note": "Ebben az időszakban még nem játszottál.",
     "add_missed": "Rögzítetlen játékidő hozzáadása"
   },
@@ -1049,9 +1066,9 @@
           "sub": ""
         },
         {
-          "value": "+2.7h",
+          "value": "−3h",
           "label": "A múlt héthez képest",
-          "sub": "múlt hét 8.5h"
+          "sub": "múlt hét 14.2h"
         }
       ],
       "show_stats": false
@@ -1124,7 +1141,7 @@
         "total_label": "3.3h",
         "items": [
           {
-            "id": 553,
+            "id": 558,
             "appid": "2379780",
             "name": "Balatro",
             "start": "2026-09-24T22:30",
@@ -1241,7 +1258,7 @@
         "total_label": "2.2h",
         "items": [
           {
-            "id": 554,
+            "id": 559,
             "appid": "548430",
             "name": "Deep Rock Galactic",
             "start": "2026-09-21T20:10",
@@ -1280,10 +1297,10 @@
   "time": {
     "heat": {
       "key": {
-        "value": "22 / 26",
+        "value": "24 / 26",
         "label": "játéknapok"
       },
-      "note": "22 napon játszottál a(z) 26 napból ebben a hónapban. A legtöbbet játszott napok ki vannak emelve.",
+      "note": "24 napon játszottál a(z) 26 napból ebben a hónapban. A legtöbbet játszott napok ki vannak emelve.",
       "weeks": [
         {
           "label": "szept.",
@@ -1382,7 +1399,7 @@
               "tier": 5,
               "today": false,
               "blank": false,
-              "tip": "Szo szept. 12. · 5.1h"
+              "tip": "Szo szept. 12. · 6.7h"
             },
             {
               "date": "2026-09-13",
@@ -1398,10 +1415,10 @@
           "cells": [
             {
               "date": "2026-09-14",
-              "tier": 3,
+              "tier": 4,
               "today": false,
               "blank": false,
-              "tip": "H szept. 14. · 1h"
+              "tip": "H szept. 14. · 2.6h"
             },
             {
               "date": "2026-09-15",
@@ -1419,10 +1436,10 @@
             },
             {
               "date": "2026-09-17",
-              "tier": 0,
+              "tier": 4,
               "today": false,
               "blank": false,
-              "tip": "Cs szept. 17. · nincs játék"
+              "tip": "Cs szept. 17. · 2.9h"
             },
             {
               "date": "2026-09-18",
@@ -1433,10 +1450,10 @@
             },
             {
               "date": "2026-09-19",
-              "tier": 0,
+              "tier": 3,
               "today": false,
               "blank": false,
-              "tip": "Szo szept. 19. · nincs játék"
+              "tip": "Szo szept. 19. · 1.2h"
             },
             {
               "date": "2026-09-20",
@@ -1508,43 +1525,43 @@
     },
     "running": {
       "key": {
-        "value": "+71%",
+        "value": "+93%",
         "label": "a tavalyihoz képest"
       },
-      "note": "Eddig 56.8h, 23.7h előny a tavalyihoz képest ugyanezen a napon.",
+      "note": "Eddig 64.1h, 30.9h előny a tavalyihoz képest ugyanezen a napon.",
       "foot": "A vonal összeadja minden órádat, amit játszottál ebben a hónapban. A szaggatott vonal a tavalyi év ugyanezen a napon.",
       "points": [
         {
           "x": 0.0,
-          "y": 0.004831302371108253
+          "y": 0.004282533328877518
         },
         {
           "x": 0.12,
-          "y": 0.1288533476317542
+          "y": 0.11421739178867553
         },
         {
           "x": 0.24,
-          "y": 0.39513351010873216
+          "y": 0.35025181543519074
         },
         {
           "x": 0.36,
-          "y": 0.5268912244838115
+          "y": 0.46704367812677533
         },
         {
           "x": 0.48,
-          "y": 0.6225956939970368
+          "y": 0.5756417920792936
         },
         {
           "x": 0.6,
-          "y": 0.6816325333757817
+          "y": 0.6514896656034596
         },
         {
           "x": 0.72,
-          "y": 0.6883069915647694
+          "y": 0.7183021364395313
         },
         {
           "x": 0.84,
-          "y": 0.8196178802870295
+          "y": 0.8346979266845145
         },
         {
           "x": 0.96,
@@ -1562,39 +1579,39 @@
         },
         {
           "x": 0.12,
-          "y": 0.0621925455517808
+          "y": 0.055128333661330825
         },
         {
           "x": 0.24,
-          "y": 0.10355184504086358
+          "y": 0.09178978949987188
         },
         {
           "x": 0.36,
-          "y": 0.1694027756251021
+          "y": 0.15016096631775155
         },
         {
           "x": 0.48,
-          "y": 0.219140056104546
+          "y": 0.19424878053006867
         },
         {
           "x": 0.6,
-          "y": 0.3206811857077229
+          "y": 0.2842562440202343
         },
         {
           "x": 0.72,
-          "y": 0.3950776569021297
+          "y": 0.3502023063793655
         },
         {
           "x": 0.84,
-          "y": 0.49097761263846346
+          "y": 0.4352093552311886
         },
         {
           "x": 0.96,
-          "y": 0.5560186717269671
+          "y": 0.4928626507396033
         },
         {
           "x": 1.0,
-          "y": 0.5560186717269671
+          "y": 0.4928626507396033
         }
       ],
       "axis": [
@@ -1615,7 +1632,7 @@
           "x": 0.84
         }
       ],
-      "this_label": "56.8h",
+      "this_label": "64.1h",
       "last_label": "33.2h",
       "this_name": "Ez a hónap"
     },
@@ -1693,20 +1710,20 @@
         },
         {
           "label": "szept.",
-          "hours_label": "56.8h",
-          "fraction": 0.7629647858964607,
+          "hours_label": "64.1h",
+          "fraction": 0.8607320238041971,
           "last_year": 0.5174057004787685,
           "tone": "current",
-          "tip": "szept. · 56.8h (tavaly 38.5h)"
+          "tip": "szept. · 64.1h (tavaly 38.5h)"
         }
       ]
     },
     "hours": {
       "key": {
-        "value": "69%",
+        "value": "62%",
         "label": "21:00 után"
       },
-      "note": "Leginkább ekkor játszol: 22:00. A játékod 69%-a 21:00 után történik.",
+      "note": "Leginkább ekkor játszol: 22:00. A játékod 62%-a 21:00 után történik.",
       "foot": "Játszott órák napszak szerint. A legnagyobb szelet az, amikor a legtöbbet játszol.",
       "peak_label": "22:00",
       "hours": [
@@ -1772,21 +1789,21 @@
         },
         {
           "hour": 10,
-          "fraction": 0.0,
+          "fraction": 0.12973908029407524,
           "peak": false,
-          "tip": "10:00 · 0h"
+          "tip": "10:00 · 1.5h"
         },
         {
           "hour": 11,
-          "fraction": 0.0,
+          "fraction": 0.3892172408822257,
           "peak": false,
-          "tip": "11:00 · 0h"
+          "tip": "11:00 · 4.5h"
         },
         {
           "hour": 12,
-          "fraction": 0.0,
+          "fraction": 0.11099899091826436,
           "peak": false,
-          "tip": "12:00 · 0h"
+          "tip": "12:00 · 1.3h"
         },
         {
           "hour": 13,
@@ -1858,50 +1875,50 @@
       "parts": [
         {
           "label": "Reggel 06–12",
-          "share_label": "8%",
-          "fraction": 0.07541858487523094
+          "share_label": "16%",
+          "fraction": 0.1604241935903101
         },
         {
           "label": "Délután 12–18",
-          "share_label": "7%",
-          "fraction": 0.071870509925813
+          "share_label": "8%",
+          "fraction": 0.08372105112676421
         },
         {
           "label": "Este 18–22",
-          "share_label": "34%",
-          "fraction": 0.3400580594082633
+          "share_label": "30%",
+          "fraction": 0.3014321732123827
         },
         {
           "label": "Késő éjszaka 22–06",
-          "share_label": "51%",
-          "fraction": 0.5126528457906929
+          "share_label": "45%",
+          "fraction": 0.45442258207054287
         }
       ]
     },
     "week": {
       "key": {
-        "value": "V",
-        "label": "átlagosan 3.4h"
+        "value": "H",
+        "label": "átlagosan 3.7h"
       },
-      "note": "A(z) Vasárnap a legnagyobb napod, átlagosan 3.4h. A hétvégék 42%-kal hosszabbak a hétköznapoknál.",
+      "note": "A(z) Hétfő a legnagyobb napod, átlagosan 3.7h. A hétvégék 42%-kal hosszabbak a hétköznapoknál.",
       "foot": "Átlagos órák a hét napjain. Nagyobb jel több órát jelent.",
       "circles": [
         {
           "label": "H",
-          "hours_label": "3.2h",
-          "size_px": 109,
-          "scale": 0.9668688989004067,
-          "fraction": 0.9348,
+          "hours_label": "3.7h",
+          "size_px": 112,
+          "scale": 1.0,
+          "fraction": 1.0,
           "weekend": false,
-          "best": false,
-          "tip": "Hétfő · átlagosan 3.2h"
+          "best": true,
+          "tip": "Hétfő · átlagosan 3.7h"
         },
         {
           "label": "K",
           "hours_label": "1.7h",
-          "size_px": 87,
-          "scale": 0.7050692946979202,
-          "fraction": 0.4971,
+          "size_px": 85,
+          "scale": 0.6756962564614225,
+          "fraction": 0.4566,
           "weekend": false,
           "best": false,
           "tip": "Kedd · átlagosan 1.7h"
@@ -1909,106 +1926,106 @@
         {
           "label": "Sze",
           "hours_label": "2.4h",
-          "size_px": 99,
-          "scale": 0.8410995975433102,
-          "fraction": 0.7074,
+          "size_px": 96,
+          "scale": 0.8060595655562026,
+          "fraction": 0.6497,
           "weekend": false,
           "best": false,
           "tip": "Szerda · átlagosan 2.4h"
         },
         {
           "label": "Cs",
-          "hours_label": "1.8h",
-          "size_px": 88,
-          "scale": 0.7192386691855094,
-          "fraction": 0.5173,
+          "hours_label": "2.5h",
+          "size_px": 97,
+          "scale": 0.8195222957377396,
+          "fraction": 0.6716,
           "weekend": false,
           "best": false,
-          "tip": "Csütörtök · átlagosan 1.8h"
+          "tip": "Csütörtök · átlagosan 2.5h"
         },
         {
           "label": "P",
           "hours_label": "1h",
-          "size_px": 74,
-          "scale": 0.5434217340764201,
-          "fraction": 0.2953,
+          "size_px": 72,
+          "scale": 0.5207828991511106,
+          "fraction": 0.2712,
           "weekend": false,
           "best": false,
           "tip": "Péntek · átlagosan 1h"
         },
         {
           "label": "Szo",
-          "hours_label": "2.3h",
-          "size_px": 97,
-          "scale": 0.8232764309141959,
-          "fraction": 0.6778,
+          "hours_label": "3h",
+          "size_px": 103,
+          "scale": 0.8987982647284509,
+          "fraction": 0.8078,
           "weekend": true,
           "best": false,
-          "tip": "Szombat · átlagosan 2.3h"
+          "tip": "Szombat · átlagosan 3h"
         },
         {
           "label": "V",
           "hours_label": "3.4h",
-          "size_px": 112,
-          "scale": 1.0,
-          "fraction": 1.0,
+          "size_px": 109,
+          "scale": 0.9583402107319362,
+          "fraction": 0.9184,
           "weekend": true,
-          "best": true,
+          "best": false,
           "tip": "Vasárnap · átlagosan 3.4h"
         }
       ]
     },
     "lengths": {
       "key": {
-        "value": "30 perc alatt",
+        "value": "1–2 ó",
         "label": "a legtöbb menet"
       },
-      "note": "A meneteid többsége 30 perc alatt hosszú. A leghosszabb 3.5h volt (Hollow Knight: Silksong).",
+      "note": "A meneteid többsége 1–2 óra hosszú. A leghosszabb 3.5h volt (Hollow Knight: Silksong).",
       "foot": "Minden menet ebben a hónapban, balra a rövidek, jobbra a hosszúak.",
       "buckets": [
         {
           "label": "30 perc alatt",
           "short_label": "30 perc alatt",
           "count": 12,
-          "share": 0.3157894736842105,
-          "share_label": "32%",
-          "legend": "12 · 32%",
-          "most_common": true
+          "share": 0.27906976744186046,
+          "share_label": "28%",
+          "legend": "12 · 28%",
+          "most_common": false
         },
         {
           "label": "30 p – 1 ó",
           "short_label": "30 p–1 ó",
           "count": 5,
-          "share": 0.13157894736842105,
-          "share_label": "13%",
-          "legend": "5 · 13%",
+          "share": 0.11627906976744186,
+          "share_label": "12%",
+          "legend": "5 · 12%",
           "most_common": false
         },
         {
           "label": "1–2 ó",
           "short_label": "1–2 ó",
-          "count": 8,
-          "share": 0.21052631578947367,
-          "share_label": "21%",
-          "legend": "8 · 21%",
-          "most_common": false
+          "count": 13,
+          "share": 0.3023255813953488,
+          "share_label": "30%",
+          "legend": "13 · 30%",
+          "most_common": true
         },
         {
           "label": "2–3 ó",
           "short_label": "2–3 ó",
           "count": 7,
-          "share": 0.18421052631578946,
-          "share_label": "18%",
-          "legend": "7 · 18%",
+          "share": 0.16279069767441862,
+          "share_label": "16%",
+          "legend": "7 · 16%",
           "most_common": false
         },
         {
           "label": "3 ó felett",
           "short_label": "3+ ó",
           "count": 6,
-          "share": 0.15789473684210525,
-          "share_label": "16%",
-          "legend": "6 · 16%",
+          "share": 0.13953488372093023,
+          "share_label": "14%",
+          "legend": "6 · 14%",
           "most_common": false
         }
       ]
@@ -2016,23 +2033,23 @@
     "devices": {
       "title": "Eszközök",
       "key": {
-        "value": "92%",
+        "value": "93%",
         "label": "PC"
       },
-      "note": "A(z) Phone a rövid menetek helye: 21m menetenként, szemben a(z) PC 2h értékével.",
+      "note": "A(z) Phone a rövid menetek helye: 21m menetenként, szemben a(z) PC 1.9h értékével.",
       "definition": "Az eszközök Moth-telepítések. Az áruházak azok, ahonnan a játék származik.",
       "rows": [
         {
           "name": "PC",
           "icon": "desktop",
           "color": "#c3aeff",
-          "hours": 52.55166666666667,
-          "hours_label": "52.6h",
-          "line": "52.6h · az órák 92%-a",
-          "share": 0.9245814151247692,
+          "hours": 59.83500000000001,
+          "hours_label": "59.8h",
+          "line": "59.8h · az órák 93%-a",
+          "share": 0.9331479219192681,
           "fraction": 1.0,
-          "sessions_label": "26 menet",
-          "sitting_label": "2h",
+          "sessions_label": "31 menet",
+          "sitting_label": "1.9h",
           "top": true
         },
         {
@@ -2041,9 +2058,9 @@
           "color": "#ebe4ff",
           "hours": 4.286666666666667,
           "hours_label": "4.3h",
-          "line": "4.3h · az órák 8%-a",
-          "share": 0.07541858487523093,
-          "fraction": 0.08157051790301609,
+          "line": "4.3h · az órák 7%-a",
+          "share": 0.06685207808073194,
+          "fraction": 0.07164145845519623,
           "sessions_label": "12 menet",
           "sitting_label": "21m",
           "top": false
@@ -2068,8 +2085,8 @@
           "key": "biggest_day",
           "label": "Legnagyobb nap",
           "icon": "sun-horizon",
-          "value": "6.3h",
-          "sub": "H szept. 7. · főleg Hollow Knight: Silksong",
+          "value": "6.7h",
+          "sub": "Szo szept. 12. · főleg Hollow Knight: Silksong",
           "appid": "1030300"
         },
         {
@@ -2095,6 +2112,14 @@
           "value": "14 menet",
           "sub": "Hollow Knight: Silksong · 32h",
           "appid": "1030300"
+        },
+        {
+          "key": "first_finish",
+          "label": "Első befejezés",
+          "icon": "flag-checkered",
+          "value": "szept. 19.",
+          "sub": "Tunic · 12.9h",
+          "appid": "553420"
         }
       ],
       "note": "Nyiss meg egy rekordot, hogy lásd a játékát."
@@ -2123,8 +2148,8 @@
             "appid": "553420",
             "name": "Tunic"
           },
-          "gap_label": "101 nap szünet",
-          "back_label": "Visszatérés: szept. 20."
+          "gap_label": "95 nap szünet",
+          "back_label": "Visszatérés: szept. 14."
         },
         {
           "game": {
@@ -2138,10 +2163,10 @@
     },
     "treemap": {
       "key": {
-        "value": "73%",
+        "value": "70%",
         "label": "a top 3-ban"
       },
-      "note": "A(z) Hollow Knight: Silksong vitte el a legtöbb időt: 32h. A top háromod a hónapod 73%-a.",
+      "note": "A(z) Hollow Knight: Silksong vitte el a legtöbb időt: 32h. A top háromod a hónapod 70%-a.",
       "aspect": 3.6,
       "tiles": [
         {
@@ -2151,13 +2176,28 @@
           },
           "hours": 31.973333333333333,
           "hours_label": "32h",
-          "share_label": "56%",
+          "share_label": "50%",
           "x": 0.0,
           "y": 0.0,
-          "w": 0.5877811140388505,
+          "w": 0.530149781683524,
           "h": 1.0,
           "weight": 1.0,
           "peak": true
+        },
+        {
+          "game": {
+            "appid": "553420",
+            "name": "Tunic"
+          },
+          "hours": 7.47,
+          "hours_label": "7.5h",
+          "share_label": "12%",
+          "x": 0.530149781683524,
+          "y": 0.0,
+          "w": 0.21079975681202676,
+          "h": 0.5875721027792344,
+          "weight": 0.2336321934945788,
+          "peak": false
         },
         {
           "game": {
@@ -2166,11 +2206,11 @@
           },
           "hours": 5.243333333333333,
           "hours_label": "5.2h",
-          "share_label": "9%",
-          "x": 0.5877811140388505,
-          "y": 0.0,
-          "w": 0.13064498149124198,
-          "h": 0.7378064516129033,
+          "share_label": "8%",
+          "x": 0.530149781683524,
+          "y": 0.5875721027792344,
+          "w": 0.21079975681202676,
+          "h": 0.41242789722076556,
           "weight": 0.16399082568807338,
           "peak": false
         },
@@ -2181,27 +2221,27 @@
           },
           "hours": 4.286666666666667,
           "hours_label": "4.3h",
-          "share_label": "8%",
-          "x": 0.7184260955300925,
+          "share_label": "7%",
+          "x": 0.7409495384955508,
           "y": 0.0,
-          "w": 0.10680829383200079,
-          "h": 0.7378064516129033,
+          "w": 0.07107721218150667,
+          "h": 1.0,
           "weight": 0.134070058381985,
           "peak": false
         },
         {
           "game": {
-            "appid": "553420",
-            "name": "Tunic"
+            "appid": "1205520",
+            "name": "Pentiment"
           },
-          "hours": 3.3866666666666663,
-          "hours_label": "3.4h",
-          "share_label": "6%",
-          "x": 0.5877811140388505,
-          "y": 0.7378064516129033,
-          "w": 0.23745327532324279,
-          "h": 0.26219354838709674,
-          "weight": 0.10592160133444536,
+          "hours": 3.2,
+          "hours_label": "3.2h",
+          "share_label": "5%",
+          "x": 0.8120267506770574,
+          "y": 0.0,
+          "w": 0.10169305119753444,
+          "h": 0.5217583063804763,
+          "weight": 0.10008340283569642,
           "peak": false
         },
         {
@@ -2211,11 +2251,11 @@
           },
           "hours": 2.7150000000000003,
           "hours_label": "2.7h",
-          "share_label": "5%",
-          "x": 0.8252343893620933,
+          "share_label": "4%",
+          "x": 0.9137198018745919,
           "y": 0.0,
-          "w": 0.1028144383276093,
-          "h": 0.48544880785413747,
+          "w": 0.08628019812540816,
+          "h": 0.5217583063804763,
           "weight": 0.08491451209341119,
           "peak": false
         },
@@ -2227,10 +2267,10 @@
           "hours": 1.9,
           "hours_label": "1.9h",
           "share_label": "3%",
-          "x": 0.9280488276897025,
-          "y": 0.0,
-          "w": 0.07195117231029745,
-          "h": 0.48544880785413747,
+          "x": 0.8120267506770574,
+          "y": 0.5217583063804763,
+          "w": 0.12828177482229713,
+          "h": 0.24558357239921488,
           "weight": 0.05942452043369474,
           "peak": false
         },
@@ -2242,10 +2282,10 @@
           "hours": 1.8,
           "hours_label": "1.8h",
           "share_label": "3%",
-          "x": 0.8252343893620933,
-          "y": 0.48544880785413747,
-          "w": 0.17476561063790674,
-          "h": 0.18934081346423562,
+          "x": 0.8120267506770574,
+          "y": 0.7673418787796912,
+          "w": 0.12828177482229713,
+          "h": 0.23265812122030885,
           "weight": 0.05629691409507923,
           "peak": false
         },
@@ -2257,26 +2297,11 @@
           "hours": 1.7216666666666667,
           "hours_label": "1.7h",
           "share_label": "3%",
-          "x": 0.8252343893620933,
-          "y": 0.6747896213183731,
-          "w": 0.09732230500752435,
-          "h": 0.32521037868162694,
+          "x": 0.9403085254993546,
+          "y": 0.5217583063804763,
+          "w": 0.05969147450064548,
+          "h": 0.47824169361952373,
           "weight": 0.053846955796497085,
-          "peak": false
-        },
-        {
-          "game": {
-            "appid": "1092790",
-            "name": "Inscryption"
-          },
-          "hours": 1.37,
-          "hours_label": "1.4h",
-          "share_label": "2%",
-          "x": 0.9225566943696176,
-          "y": 0.6747896213183731,
-          "w": 0.07744330563038239,
-          "h": 0.32521037868162694,
-          "weight": 0.04284820683903253,
           "peak": false
         }
       ],
@@ -2284,22 +2309,22 @@
     },
     "spans": {
       "key": {
-        "value": "12",
+        "value": "13",
         "label": "játék"
       },
-      "note": "12 játék ebben a hónapban. A szín mutatja, hol tart ma mindegyik játék.",
+      "note": "13 játék ebben a hónapban. A szín mutatja, hol tart ma mindegyik játék.",
       "legend": [
         {
           "key": "finished",
           "label": "Befejezett játékok",
           "color": "#7fd4c4",
-          "count": 5
+          "count": 6
         },
         {
           "key": "playing",
           "label": "Még játszol",
           "color": "#e7a6d8",
-          "count": 3
+          "count": 2
         },
         {
           "key": "endless",
@@ -2413,16 +2438,29 @@
         },
         {
           "game": {
+            "appid": "1205520",
+            "name": "Pentiment"
+          },
+          "hours_label": "3.2h",
+          "start": 0.44,
+          "end": 0.64,
+          "status": "never",
+          "color": "#2a2740",
+          "lit": false,
+          "tip": "Pentiment · 3.2h · szept. 12. – szept. 17."
+        },
+        {
+          "game": {
             "appid": "553420",
             "name": "Tunic"
           },
-          "hours_label": "3.4h",
-          "start": 0.76,
-          "end": 0.766,
-          "status": "playing",
-          "color": "#e7a6d8",
-          "lit": true,
-          "tip": "Tunic · 3.4h · szept. 20. – szept. 20."
+          "hours_label": "7.5h",
+          "start": 0.52,
+          "end": 0.76,
+          "status": "finished",
+          "color": "#7fd4c4",
+          "lit": false,
+          "tip": "Tunic · 7.5h · szept. 14. – szept. 20."
         },
         {
           "game": {
@@ -2492,30 +2530,55 @@
       ],
       "caption": "Minden vonal az első naptól az utolsó játékig tart ebben a hónapban. A szín a mai állapotát mutatja."
     },
-    "hltb": null
+    "hltb": {
+      "key": {
+        "value": "1/1",
+        "label": "15%-on belül"
+      },
+      "note": "A 1 befejezett játékból 1 a HowLongToBeat fő történetidejének 15%-án belül volt.",
+      "band": 0.5,
+      "rows": [
+        {
+          "game": {
+            "appid": "553420",
+            "name": "Tunic"
+          },
+          "hours": 12.888333333333334,
+          "main_hours": 12.5,
+          "label": "12.9h · +3%",
+          "diff_label": "+3%",
+          "diff_pct": 3,
+          "within": true,
+          "faster": false,
+          "bar": 0.103555555555556,
+          "tip": "Tunic: 12.9h a(z) 12.5h fő történettel szemben"
+        }
+      ],
+      "caption": "A középső vonal a HowLongToBeat fő történetének ideje. Az egyik oldali oszlopok gyorsabban, a másik oldaliak tovább tartottak. A halvány sáv 15%-on belül van."
+    }
   },
   "collection": {
     "summary": {
       "kicker": "A gyűjteményed ebben a hónapban",
-      "lead": "Nem került be játék ebben a hónapban. Még egyet sem fejeztél be ebben a hónapban.",
+      "lead": "2 játékot adtál hozzá ebben a hónapban, és 1 közülük elkezdted. 1 játékot fejeztél be ebben a hónapban, így a hátralékod 1 játékkal nőtt.",
       "stats": [
         {
-          "value": "0",
+          "value": "2",
           "label": "hozzáadott játékok",
           "color": "#e7a6d8"
         },
         {
-          "value": "0",
+          "value": "1",
           "label": "elkezdve",
           "color": "#c3aeff"
         },
         {
-          "value": "0",
+          "value": "1",
           "label": "befejezve ebben a hónapban",
           "color": "#7fd4c4"
         },
         {
-          "value": "+0",
+          "value": "+1",
           "label": "a hátralékhoz",
           "color": "#eeeaf7"
         }
@@ -2524,10 +2587,10 @@
     },
     "flow": {
       "key": {
-        "value": "10%",
+        "value": "8%",
         "label": "új megjelenések voltak"
       },
-      "note": "Idén: február hozta a legtöbbet: 3 játékot. 10 hozzáadott játékból 1 megjelenési éve 2025 vagy 2026; a maradék 9 régebbi játék.",
+      "note": "Idén: február hozta a legtöbbet: 3 játékot. 12 hozzáadott játékból 1 megjelenési éve 2025 vagy 2026; a maradék 11 régebbi játék.",
       "new_label": "Hozzáadva, megjelent 2025–26",
       "older_label": "Hozzáadva, régebbi játékok",
       "months": [
@@ -2626,16 +2689,28 @@
           "older_fraction": 0.3333333333333333,
           "finished_fraction": 0.0,
           "tip": "aug.: 1 hozzáadva (0 új megjelenés), 0 befejezve"
+        },
+        {
+          "month": 9,
+          "label": "szept.",
+          "added": 2,
+          "new_release": 0,
+          "older": 2,
+          "finished": 1,
+          "new_fraction": 0.0,
+          "older_fraction": 0.6666666666666666,
+          "finished_fraction": 0.3333333333333333,
+          "tip": "szept.: 2 hozzáadva (0 új megjelenés), 1 befejezve"
         }
       ],
       "caption": "A vonal fölött: azok a játékok, amelyeket a Moth az áruházaid első beolvasása óta hozzáadott, megjelenés szerint. A vonal alatt: a befejezett játékok."
     },
     "era": {
       "key": {
-        "value": "2,4 év",
+        "value": "2,6 év",
         "label": "a játszott játékok kora"
       },
-      "note": "A játszott játékok átlagosan 2,4 évesek voltak, az óráid 61%-a a(z) 2025 és 2026 évi megjelenésekre esett. A legrégebbi: Hollow Knight (2017). A megjelenési év nélküli játékok kimaradnak a korokból.",
+      "note": "A hozzáadott játékok átlagosan 5,5 évesek voltak. A játszott játékok átlagosan 2,6 évesek voltak, az óráid 53%-a a(z) 2025 és 2026 évi megjelenésekre esett. A legrégebbi: Hollow Knight (2017). A megjelenési év nélküli játékok kimaradnak a korokból.",
       "columns": [
         {
           "label": "'17",
@@ -2670,8 +2745,8 @@
         {
           "label": "'19",
           "year": 2019,
-          "added": 0,
-          "dots": 0,
+          "added": 1,
+          "dots": 1,
           "hours": 2.7150000000000003,
           "hours_label": "2.7h",
           "fraction": 0.08491451209341119,
@@ -2680,7 +2755,7 @@
             "appid": "753640",
             "name": "Outer Wilds"
           },
-          "tip": "2019: 0 hozzáadva, 2.7h játszva"
+          "tip": "2019: 1 hozzáadva, 2.7h játszva"
         },
         {
           "label": "'20",
@@ -2715,17 +2790,17 @@
         {
           "label": "'22",
           "year": 2022,
-          "added": 0,
-          "dots": 0,
-          "hours": 3.3866666666666663,
-          "hours_label": "3.4h",
-          "fraction": 0.10592160133444536,
+          "added": 1,
+          "dots": 1,
+          "hours": 10.67,
+          "hours_label": "10.7h",
+          "fraction": 0.33371559633027525,
           "new_release": false,
           "cover": {
             "appid": "553420",
             "name": "Tunic"
           },
-          "tip": "2022: 0 hozzáadva, 3.4h játszva"
+          "tip": "2022: 1 hozzáadva, 10.7h játszva"
         },
         {
           "label": "'23",
@@ -2804,23 +2879,63 @@
       "added_legend": "Egy játék került hozzá ebben a hónapban",
       "hours_legend": "Játszott órák ebben a hónapban"
     },
-    "shelf": null,
+    "shelf": {
+      "key": {
+        "value": "7 nap",
+        "label": "a szokásos várakozás a játszásig"
+      },
+      "note": "Az új játékokat általában a megszerzésük után 7 nap alatt kezded el. Ebből 1 még kibontatlan.",
+      "axis": [],
+      "rows": [
+        {
+          "game": {
+            "appid": "1205520",
+            "name": "Pentiment"
+          },
+          "release_label": "2022 megjelenés",
+          "new_release": false,
+          "added": 0.0,
+          "played": 0.3333333333333333,
+          "until": 0.3333333333333333,
+          "wait_days": 7,
+          "label": "7 nap az első játékig"
+        },
+        {
+          "game": {
+            "appid": "632470",
+            "name": "Disco Elysium"
+          },
+          "release_label": "2019 megjelenés",
+          "new_release": false,
+          "added": 0.23809523809523808,
+          "played": null,
+          "until": 1.0,
+          "wait_days": null,
+          "label": "Kibontatlan, 16 napja"
+        }
+      ]
+    },
     "people": {
       "key": {
-        "value": "100%",
+        "value": "95%",
         "label": "visszatérő játékokra"
       },
-      "note": "A visszatérő játékok vitték el az óráid 100%-át, a hátralék pedig 0%-át.",
+      "note": "A visszatérő játékok vitték el az óráid 95%-át, a hátralék pedig 0%-át.",
       "groups": [
         {
           "key": "fresh",
           "label": "Új ebben a hónapban",
           "sub": "Hozzáadva és először játszva: ebben a hónapban",
           "color": "#e7a6d8",
-          "share": -0.0,
-          "share_label": "0%",
-          "hours_label": "0h · 0 játék",
-          "games": []
+          "share": 0.04990512827177501,
+          "share_label": "5%",
+          "hours_label": "3.2h · 1 játék",
+          "games": [
+            {
+              "appid": "1205520",
+              "name": "Pentiment"
+            }
+          ]
         },
         {
           "key": "dig",
@@ -2837,13 +2952,17 @@
           "label": "Visszatérő játékok",
           "sub": "Játékok, amikkel ebben a hónapban előtt már játszottál",
           "color": "#7fd4c4",
-          "share": 1.0,
-          "share_label": "100%",
-          "hours_label": "56.8h · 12 játék",
+          "share": 0.9500948717282249,
+          "share_label": "95%",
+          "hours_label": "60.9h · 12 játék",
           "games": [
             {
               "appid": "1030300",
               "name": "Hollow Knight: Silksong"
+            },
+            {
+              "appid": "553420",
+              "name": "Tunic"
             },
             {
               "appid": "813230",
@@ -2852,10 +2971,6 @@
             {
               "appid": "local:zzz",
               "name": "Zenless Zone Zero"
-            },
-            {
-              "appid": "553420",
-              "name": "Tunic"
             }
           ]
         }
@@ -2885,11 +3000,11 @@
           "label": "Közepes",
           "sub": "12–30 ó",
           "color": "#c3aeff",
-          "count": 6,
-          "finished": 2,
-          "rate": 0.3333333333333333,
-          "rate_label": "33%",
-          "line": "2 / 6 befejezve"
+          "count": 7,
+          "finished": 3,
+          "rate": 0.42857142857142855,
+          "rate_label": "43%",
+          "line": "3 / 7 befejezve"
         },
         {
           "key": "long",
@@ -2910,24 +3025,24 @@
     "window_label": "ebben a hónapban",
     "stores": {
       "key": {
-        "value": "79%",
+        "value": "81%",
         "label": "Steam"
       },
-      "note": "Steam az óráid 79%-át vitte el ebben a hónapban. Következő: GOG, 9% részesedéssel.",
+      "note": "Steam az óráid 81%-át vitte el ebben a hónapban. Következő: GOG, 8% részesedéssel.",
       "definition": "Az eszközök Moth-telepítések. Az áruházak azok, ahonnan a játék származik.",
       "cards": [
         {
           "name": "Steam",
           "color": "#c3aeff",
-          "hours": 44.74833333333334,
-          "hours_label": "44.7h",
-          "share": 0.7872914406357214,
-          "share_label": "79%",
-          "sessions": 21,
+          "hours": 52.03166666666668,
+          "hours_label": "52h",
+          "share": 0.8114521872482002,
+          "share_label": "81%",
+          "sessions": 26,
           "sessions_word": "menet",
-          "games": 8,
+          "games": 9,
           "games_word": "játék",
-          "sitting_label": "2.1h",
+          "sitting_label": "2h",
           "covers": [
             {
               "appid": "1030300",
@@ -2938,16 +3053,16 @@
               "name": "Tunic"
             },
             {
+              "appid": "1205520",
+              "name": "Pentiment"
+            },
+            {
               "appid": "753640",
               "name": "Outer Wilds"
             },
             {
               "appid": "548430",
               "name": "Deep Rock Galactic"
-            },
-            {
-              "appid": "1145360",
-              "name": "Hades"
             }
           ],
           "top": true
@@ -2957,8 +3072,8 @@
           "color": "#e7a6d8",
           "hours": 5.243333333333333,
           "hours_label": "5.2h",
-          "share": 0.09224994868486644,
-          "share_label": "9%",
+          "share": 0.08177163205364801,
+          "share_label": "8%",
           "sessions": 3,
           "sessions_word": "menet",
           "games": 1,
@@ -2977,8 +3092,8 @@
           "color": "#857f9d",
           "hours": 4.286666666666667,
           "hours_label": "4.3h",
-          "share": 0.07541858487523093,
-          "share_label": "8%",
+          "share": 0.06685207808073194,
+          "share_label": "7%",
           "sessions": 12,
           "sessions_word": "menet",
           "games": 1,
@@ -2998,7 +3113,7 @@
           "color": "#4a4560",
           "hours": 1.8,
           "hours_label": "1.8h",
-          "share": 0.03166876814356508,
+          "share": 0.028071634652873444,
           "share_label": "3%",
           "sessions": 1,
           "sessions_word": "menet",
@@ -3018,7 +3133,7 @@
           "color": "#8fb3ff",
           "hours": 0.76,
           "hours_label": "46m",
-          "share": 0.013371257660616368,
+          "share": 0.011852467964546564,
           "share_label": "1%",
           "sessions": 1,
           "sessions_word": "menet",
@@ -3039,23 +3154,23 @@
     "devices": {
       "title": "Eszközök",
       "key": {
-        "value": "92%",
+        "value": "93%",
         "label": "PC"
       },
-      "note": "A(z) Phone a rövid menetek helye: 21m menetenként, szemben a(z) PC 2h értékével.",
+      "note": "A(z) Phone a rövid menetek helye: 21m menetenként, szemben a(z) PC 1.9h értékével.",
       "definition": "Az eszközök Moth-telepítések. Az áruházak azok, ahonnan a játék származik.",
       "rows": [
         {
           "name": "PC",
           "icon": "desktop",
           "color": "#c3aeff",
-          "hours": 52.55166666666667,
-          "hours_label": "52.6h",
-          "line": "52.6h · az órák 92%-a",
-          "share": 0.9245814151247692,
+          "hours": 59.83500000000001,
+          "hours_label": "59.8h",
+          "line": "59.8h · az órák 93%-a",
+          "share": 0.9331479219192681,
           "fraction": 1.0,
-          "sessions_label": "26 menet",
-          "sitting_label": "2h",
+          "sessions_label": "31 menet",
+          "sitting_label": "1.9h",
           "top": true
         },
         {
@@ -3064,9 +3179,9 @@
           "color": "#ebe4ff",
           "hours": 4.286666666666667,
           "hours_label": "4.3h",
-          "line": "4.3h · az órák 8%-a",
-          "share": 0.07541858487523093,
-          "fraction": 0.08157051790301609,
+          "line": "4.3h · az órák 7%-a",
+          "share": 0.06685207808073194,
+          "fraction": 0.07164145845519623,
           "sessions_label": "12 menet",
           "sitting_label": "21m",
           "top": false
@@ -3076,22 +3191,22 @@
     },
     "library": {
       "key": {
-        "value": "35%",
+        "value": "41%",
         "label": "befejezési arány"
       },
-      "note": "Az elkezdett játékaid 35%-át befejezed. A(z) Steam a legmagasabb: 42%, a(z) GOG a legalacsonyabb: 33%. 4 játékot soha nem nyitottál meg, mind a(z) Steam platformon.",
+      "note": "Az elkezdett játékaid 41%-át befejezed. A(z) Steam a legmagasabb: 50%, a(z) GOG a legalacsonyabb: 33%. 6 játékot soha nem nyitottál meg, mind a(z) Steam platformon.",
       "legend": [
         {
           "key": "finished",
           "label": "Befejezett játékok",
           "color": "#7fd4c4",
-          "count": 6
+          "count": 7
         },
         {
           "key": "playing",
           "label": "Még játszol",
           "color": "#e7a6d8",
-          "count": 4
+          "count": 3
         },
         {
           "key": "endless",
@@ -3115,35 +3230,35 @@
           "key": "never",
           "label": "Sosem játszottad",
           "color": "#2a2740",
-          "count": 4
+          "count": 6
         }
       ],
       "rows": [
         {
           "name": "Steam",
-          "owned": 16,
-          "owned_label": "16 birtokolt",
-          "opened_label": "75% megnyitva",
-          "rate": 0.4166666666666667,
-          "rate_label": "42%",
+          "owned": 18,
+          "owned_label": "18 birtokolt",
+          "opened_label": "67% megnyitva",
+          "rate": 0.5,
+          "rate_label": "50%",
           "segments": [
             {
               "status": "finished",
               "color": "#7fd4c4",
-              "count": 5,
-              "fraction": 0.3125
+              "count": 6,
+              "fraction": 0.3333333333333333
             },
             {
               "status": "playing",
               "color": "#e7a6d8",
-              "count": 3,
-              "fraction": 0.1875
+              "count": 2,
+              "fraction": 0.1111111111111111
             },
             {
               "status": "endless",
               "color": "#8f6bff",
               "count": 3,
-              "fraction": 0.1875
+              "fraction": 0.16666666666666666
             },
             {
               "status": "aside",
@@ -3155,13 +3270,13 @@
               "status": "dropped",
               "color": "#e38fa0",
               "count": 1,
-              "fraction": 0.0625
+              "fraction": 0.05555555555555555
             },
             {
               "status": "never",
               "color": "#2a2740",
-              "count": 4,
-              "fraction": 0.25
+              "count": 6,
+              "fraction": 0.3333333333333333
             }
           ]
         },
@@ -3312,14 +3427,14 @@
         "value": "12",
         "label": "játszott játékok"
       },
-      "note": "Játszott játékok ebben a hónapban: 12 játék. 5 befejezve, 1 félretéve, 3 még tart és 3 végtelen játék, amihez visszatérsz.",
+      "note": "Játszott játékok ebben a hónapban: 12 játék. 6 befejezve, 1 félretéve, 2 még tart és 3 végtelen játék, amihez visszatérsz.",
       "groups": [
         {
           "status": {
             "key": "playing",
             "label": "Még játszol",
             "color": "#e7a6d8",
-            "count": 3
+            "count": 2
           },
           "lit": true,
           "games": [
@@ -3329,13 +3444,6 @@
                 "name": "Hollow Knight: Silksong"
               },
               "tip": "Hollow Knight: Silksong · 32h"
-            },
-            {
-              "game": {
-                "appid": "553420",
-                "name": "Tunic"
-              },
-              "tip": "Tunic · 3.4h"
             },
             {
               "game": {
@@ -3351,10 +3459,17 @@
             "key": "finished",
             "label": "Befejezett játékok",
             "color": "#7fd4c4",
-            "count": 5
+            "count": 6
           },
           "lit": false,
           "games": [
+            {
+              "game": {
+                "appid": "553420",
+                "name": "Tunic"
+              },
+              "tip": "Tunic · 7.5h"
+            },
             {
               "game": {
                 "appid": "813230",
@@ -3502,17 +3617,17 @@
     },
     "genres": {
       "key": {
-        "value": "36%",
+        "value": "32%",
         "label": "Action"
       },
-      "note": "A(z) Action az óráid 36%-át vitte el, többet bármelyik másik műfajnál.",
+      "note": "A(z) Action az óráid 32%-át vitte el, többet bármelyik másik műfajnál.",
       "tiles": [
         {
           "genre": "Action",
           "hours": 20.4,
           "hours_label": "20.4h",
-          "share": 0.3589127056270709,
-          "share_label": "36%",
+          "share": 0.31814519273256564,
+          "share_label": "32%",
           "color": "#c3aeff",
           "top": true,
           "lead": true,
@@ -3539,8 +3654,8 @@
           "genre": "Platformer",
           "hours": 16.445833333333333,
           "hours_label": "16.4h",
-          "share": 0.28934404597835967,
-          "share_label": "29%",
+          "share": 0.25647856938632285,
+          "share_label": "26%",
           "color": "#e7a6d8",
           "top": false,
           "lead": true,
@@ -3557,51 +3672,31 @@
         },
         {
           "genre": "Adventure",
-          "hours": 6.434166666666666,
-          "hours_label": "6.4h",
-          "share": 0.11320118464651203,
-          "share_label": "11%",
+          "hours": 10.075833333333334,
+          "hours_label": "10.1h",
+          "share": 0.15713617342032074,
+          "share_label": "16%",
           "color": "#7fd4c4",
           "top": false,
           "lead": false,
           "games": [
             {
-              "appid": "813230",
-              "name": "Animal Well"
-            },
-            {
               "appid": "553420",
               "name": "Tunic"
-            }
-          ]
-        },
-        {
-          "genre": "Puzzle",
-          "hours": 3.6883333333333335,
-          "hours_label": "3.7h",
-          "share": 0.06489165176084216,
-          "share_label": "6%",
-          "color": "#8fb3ff",
-          "top": false,
-          "lead": false,
-          "games": [
+            },
             {
               "appid": "813230",
               "name": "Animal Well"
-            },
-            {
-              "appid": "1092790",
-              "name": "Inscryption"
             }
           ]
         },
         {
           "genre": "Indie",
-          "hours": 3.0508333333333333,
-          "hours_label": "3.1h",
-          "share": 0.05367562970999619,
-          "share_label": "5%",
-          "color": "#e38fa0",
+          "hours": 5.0925,
+          "hours_label": "5.1h",
+          "share": 0.07941933303875445,
+          "share_label": "8%",
+          "color": "#8fb3ff",
           "top": false,
           "lead": false,
           "games": [
@@ -3617,17 +3712,41 @@
         },
         {
           "genre": "RPG",
-          "hours": 2.1433333333333335,
-          "hours_label": "2.1h",
-          "share": 0.03770929243761546,
-          "share_label": "4%",
-          "color": "#b98ad8",
+          "hours": 3.7433333333333336,
+          "hours_label": "3.7h",
+          "share": 0.05837860317625348,
+          "share_label": "6%",
+          "color": "#e38fa0",
           "top": false,
           "lead": false,
           "games": [
             {
               "appid": "local:zzz",
               "name": "Zenless Zone Zero"
+            },
+            {
+              "appid": "1205520",
+              "name": "Pentiment"
+            }
+          ]
+        },
+        {
+          "genre": "Puzzle",
+          "hours": 3.6883333333333335,
+          "hours_label": "3.7h",
+          "share": 0.05752085878408234,
+          "share_label": "6%",
+          "color": "#b98ad8",
+          "top": false,
+          "lead": false,
+          "games": [
+            {
+              "appid": "813230",
+              "name": "Animal Well"
+            },
+            {
+              "appid": "1092790",
+              "name": "Inscryption"
             }
           ]
         },
@@ -3635,7 +3754,7 @@
           "genre": "Roguelike",
           "hours": 1.7608333333333333,
           "hours_label": "1.8h",
-          "share": 0.03097967920710788,
+          "share": 0.027460816676630362,
           "share_label": "3%",
           "color": "#a09ab8",
           "top": false,
@@ -3662,8 +3781,8 @@
             "appid": "814380",
             "name": "Sekiro: Shadows Die Twice"
           },
-          "match_pct": 47,
-          "match_label": "47% egyezés",
+          "match_pct": 48,
+          "match_label": "48% egyezés",
           "why": "Mert játszol ezzel: Action",
           "why_color": "#c3aeff"
         },
@@ -3672,8 +3791,8 @@
             "appid": "1091500",
             "name": "Cyberpunk 2077"
           },
-          "match_pct": 40,
-          "match_label": "40% egyezés",
+          "match_pct": 38,
+          "match_label": "38% egyezés",
           "why": "Mert játszol ezzel: Action",
           "why_color": "#c3aeff"
         },
@@ -3682,8 +3801,8 @@
             "appid": "1245620",
             "name": "Elden Ring"
           },
-          "match_pct": 40,
-          "match_label": "40% egyezés",
+          "match_pct": 38,
+          "match_label": "38% egyezés",
           "why": "Mert játszol ezzel: Action",
           "why_color": "#c3aeff"
         },
@@ -3692,8 +3811,8 @@
             "appid": "1627720",
             "name": "Lies of P"
           },
-          "match_pct": 40,
-          "match_label": "40% egyezés",
+          "match_pct": 38,
+          "match_label": "38% egyezés",
           "why": "Mert játszol ezzel: Action",
           "why_color": "#c3aeff"
         }

@@ -291,7 +291,7 @@ describe("reduced motion", () => {
     document.documentElement.dataset.motion = "reduce";
     setup(five);
     await open();
-    await screen.findByText("552");
+    await screen.findByText("559");
     expect(document.querySelector(".fx-marquee")).toBeNull();
     expect(document.querySelectorAll(".rv[data-still]").length).toBeGreaterThan(0);
     expect(document.querySelector(".rv-rise")).toBeNull();
