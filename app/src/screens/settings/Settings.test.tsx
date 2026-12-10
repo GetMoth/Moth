@@ -68,6 +68,13 @@ describe("Settings", () => {
     expect(screen.getByRole("button", { name: /^Shared in your monthly recap/ })).toBeInTheDocument();
   });
 
+  it("a pair request opens Sync status with pairing on top", async () => {
+    wantSection("pair");
+    renderApp("settings");
+    expect(await screen.findByRole("dialog")).toBeInTheDocument();
+    expect(takeSection()).toBeNull();
+  });
+
   it("marks a group that needs a look with Rust's words", async () => {
     window.history.pushState({}, "", "/?scene=settings-denied");
     try {

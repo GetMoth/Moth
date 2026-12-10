@@ -276,6 +276,14 @@ mod tests {
     }
 
     #[test]
+    fn keep_holds_the_newest_tokens_the_list_sends_first() {
+        let store = UndoStore::default();
+        let newest_first: Vec<String> = (0..KEPT_MAX + 5).map(|i| format!("t{i}")).collect();
+        store.keep(newest_first.clone());
+        assert_eq!(*store.kept.lock().unwrap(), newest_first[..KEPT_MAX]);
+    }
+
+    #[test]
     fn a_failed_undo_hands_the_entry_back_and_a_retry_finds_it_under_the_same_token() {
         let mut conn = crate::db::open(std::path::Path::new(":memory:")).unwrap();
         let store = UndoStore::default();

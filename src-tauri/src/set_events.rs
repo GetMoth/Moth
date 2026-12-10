@@ -1249,12 +1249,12 @@ fn write_check(conn: &Connection, uuid: &str, parts: &[String], value: &Value) -
         conn.execute("INSERT INTO session_checks (uuid, start, answer) VALUES (?1, ?2, ?3) ON CONFLICT(uuid, start) DO UPDATE SET answer = excluded.answer", rusqlite::params![uuid, key, answer])?;
         return Ok(true);
     }
-    let start: Option<String> = conn.query_row("SELECT start FROM sessions WHERE event_id = ?1", [key], |r| r.get(0)).ok();
+    let start: Option<String> = conn.query_row("SELECT start FROM sessions WHERE event_id = ?1", [key], |r| r.get(0)).optional()?;
     let Some(start) = start else { return Ok(false) };
     if conn.execute("UPDATE session_checks SET answer = ?3 WHERE uuid = ?1 AND event_id = ?2", rusqlite::params![uuid, key, answer])? > 0 {
         return Ok(true);
     }
-    let holder: Option<Option<String>> = conn.query_row("SELECT event_id FROM session_checks WHERE uuid = ?1 AND start = ?2", rusqlite::params![uuid, start], |r| r.get(0)).ok();
+    let holder: Option<Option<String>> = conn.query_row("SELECT event_id FROM session_checks WHERE uuid = ?1 AND start = ?2", rusqlite::params![uuid, start], |r| r.get(0)).optional()?;
     let slot = match holder {
         Some(Some(other)) if other != *key => format!("{start}#{key}"),
         _ => start,
@@ -1499,7 +1499,9 @@ fn apply_row(conn: &Connection, table: &str, uuid: &str, key: &str, prefix: &str
     }
     if table == "imported_hours" && !imported_hours_readable(&known) {
         log::warn!("sync: dropping {key}: not a number of hours, a source and a date");
-        conn.execute("DELETE FROM set_unapplied WHERE key = ?1", [key]).ok();
+        if let Err(e) = conn.execute("DELETE FROM set_unapplied WHERE key = ?1", [key]) {
+            log::warn!("sync: could not clear the held copy of {key}: {e}");
+        }
         return Outcome::Applied(false);
     }
     match write_row(conn, table, uuid, &parts_of(key, prefix), &known) {
@@ -1544,6 +1546,14 @@ mod tests {
 
     fn link(conn: &Connection, appid: &str, canonical: &str) {
         conn.execute("INSERT INTO game_identity (appid, canonical_id) VALUES (?1, ?2) ON CONFLICT(appid) DO UPDATE SET canonical_id = excluded.canonical_id", [appid, canonical]).unwrap();
+    }
+
+    #[test]
+    fn an_answer_whose_session_lookup_fails_reports_the_error() {
+        let conn = mem();
+        conn.execute_batch("ALTER TABLE sessions RENAME TO sessions_gone").unwrap();
+        let err = write_check(&conn, "u", &["dmine:1".to_string()], &Value::from("keep")).unwrap_err();
+        assert!(format!("{err:#}").contains("sessions"), "{err:#}");
     }
 
     #[test]

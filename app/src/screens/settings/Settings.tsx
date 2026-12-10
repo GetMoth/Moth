@@ -65,6 +65,8 @@ function NotificationBanner({ banner, onAllow }: { banner: Banner; onAllow: () =
 
 const padGroup = (): NavGroup => ({ id: "controller", title: t("Controller map"), icon: "game-controller", sections: ["controller-map"], alert: null });
 
+const opensSync = (wanted: string | null) => wanted === "sync" || wanted === "pair";
+
 function groupOf(nav: ReadonlyArray<NavGroup>, section: string): string | null {
   return nav.find((g) => g.sections.includes(section))?.id ?? null;
 }
@@ -289,8 +291,9 @@ export function Settings() {
     if (detail) backRef.current?.focus({ preventScroll: true });
   }, [detail]);
   const [opening] = useState(takeSection);
-  const [section, setSection] = useState(opening === "sync" ? null : opening);
-  const [syncOpen, setSyncOpen] = useState(opening === "sync");
+  const [section, setSection] = useState(opensSync(opening) ? null : opening);
+  const [syncOpen, setSyncOpen] = useState(opensSync(opening));
+  const [pairing, setPairing] = useState(opening === "pair");
   const scrolled = useRef<string | null>(null);
   const { clearTab, requestedTab, navToken } = shell;
   const [seenToken, setSeenToken] = useState(navToken);
@@ -300,8 +303,9 @@ export function Settings() {
     const wanted = peekSection();
     if (tab || wanted) {
       setChosen(tab);
-      setSection(wanted === "sync" ? null : wanted);
-      setSyncOpen(wanted === "sync");
+      setSection(opensSync(wanted) ? null : wanted);
+      setSyncOpen(opensSync(wanted));
+      if (wanted === "pair") setPairing(true);
     }
   }
   useEffect(() => {
@@ -315,12 +319,6 @@ export function Settings() {
   const { attach, rows } = useSettingsPad(shown?.id ?? "");
   usePrompts("page", promptsFor("settings", { rows, connectors: shown?.id === "stores" }));
   const [confirming, setConfirming] = useState(false);
-  const [pairing, setPairing] = useState(false);
-  if (section === "pair") {
-    setSection(null);
-    setSyncOpen(true);
-    setPairing(true);
-  }
   const auto = useAutoReports(view);
   const set = (key: string, value: string) => void change(() => api.setSetting(key, value)).then((ok) => (ok && key === "language" ? window.location.reload() : auto.reload()));
   const pick = (key: string, value: string) => {
