@@ -183,6 +183,8 @@ pub struct CardInput {
     pub details: CardDetails,
     pub release: ReleaseInput,
     pub goal: Option<CardGoal>,
+    /// This device's idle stop in minutes, for the Sessions tab's line; `None` on a phone.
+    pub idle_minutes: Option<u32>,
 }
 
 /// The goal a game has, with what the maths needs beyond the card's own sessions.
@@ -775,6 +777,8 @@ pub struct SessionsTab {
     /// "8 earlier sessions"
     pub earlier_label: Option<String>,
     pub fix: FixHours,
+    /// "A session ends after 45 min with no input.", where an idle stop applies.
+    pub idle_line: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize)]

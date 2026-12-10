@@ -1256,7 +1256,8 @@
       "has_adjustment": false,
       "tracked_hours": 27.1,
       "note": "سجّلها Moth. صحّحها إن كان المجموع خاطئًا. يشمل 1h 26m يُسجَّل الآن."
-    }
+    },
+    "idle_line": "A session ends after 45 د with no input."
   },
   "achievements": {
     "line": "23 من 46",

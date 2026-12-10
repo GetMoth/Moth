@@ -3668,5 +3668,19 @@
   "your estimate": "dit skøn",
   "{} 100%": "{} 100 %",
   "{} main + extras": "{} hovedhistorie + ekstra",
-  "{} main story": "{} hovedhistorie"
+  "{} main story": "{} hovedhistorie",
+  "Address": "Adresse",
+  "It was typed wrong too many times. Show a new code to try again.": "Koden blev skrevet forkert for mange gange. Vis en ny kode for at prøve igen.",
+  "It's shown under the code on the other device.": "Den står under koden på den anden enhed.",
+  "Lost the connection to {}. Show a new code to try again.": "Forbindelsen til {} blev afbrudt. Vis en ny kode for at prøve igen.",
+  "Pairing stopped": "Parring stoppet",
+  "That isn't a local address. Type the one shown under the code on the other device.": "Det er ikke en lokal adresse. Skriv den, der står under koden på den anden enhed.",
+  "The connection dropped": "Forbindelsen blev afbrudt",
+  "This device's address: {}": "Denne enheds adresse: {}",
+  "Try this address": "Prøv denne adresse",
+  "Type its address": "Skriv dens adresse",
+  "Type the other device's address": "Skriv den anden enheds adresse",
+  "{} cancelled pairing.": "{} annullerede parringen.",
+  "A session ends after {} with no input.": "En session slutter efter {} uden input.",
+  "Show this device's address": "Vis denne enheds adresse"
 }

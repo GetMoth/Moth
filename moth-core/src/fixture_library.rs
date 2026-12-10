@@ -213,6 +213,7 @@ fn base_card(sp: &Spec) -> CardInput {
     CardInput {
         lang: crate::i18n::Lang::English,
         goal: None,
+        idle_minutes: Some(45),
         today: today(),
         week_start: WeekStart::Monday,
         game: CardGame {

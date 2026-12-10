@@ -699,7 +699,8 @@
       "has_adjustment": false,
       "tracked_hours": 31.9,
       "note": "Recorded by Moth. Fix it if the total is wrong."
-    }
+    },
+    "idle_line": "A session ends after 45 min with no input."
   },
   "achievements": {
     "line": "49 of 49",

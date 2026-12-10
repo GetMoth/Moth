@@ -29,6 +29,8 @@ fn base(step: PairingStep) -> ViewInput {
         theirs: Some(Counts { games: 311, sessions: 840, devices: 1 }),
         folder: None,
         waiting_on_other: false,
+        address: Some("192.168.1.20".into()),
+        too_many_tries: false,
     }
 }
 
@@ -49,6 +51,9 @@ fn scenes() -> Vec<(&'static str, ViewInput)> {
         ("unreachable", bare(PairingStep::Unreachable)),
         ("already_paired", bare(PairingStep::AlreadyPaired)),
         ("self_scan", ViewInput { other_name: None, other_kind: None, ..bare(PairingStep::SelfScan) }),
+        ("too_many_tries", ViewInput { seconds_left: Some(312), too_many_tries: true, other_name: None, other_kind: None, ..bare(PairingStep::Expired) }),
+        ("cancelled", bare(PairingStep::Cancelled)),
+        ("dropped", bare(PairingStep::Dropped)),
     ]
 }
 

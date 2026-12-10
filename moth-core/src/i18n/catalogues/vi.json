@@ -3543,5 +3543,19 @@
   "your estimate": "ước tính của bạn",
   "{} 100%": "{} 100%",
   "{} main + extras": "{} cốt truyện chính + phần thêm",
-  "{} main story": "{} cốt truyện chính"
+  "{} main story": "{} cốt truyện chính",
+  "Address": "Địa chỉ",
+  "It was typed wrong too many times. Show a new code to try again.": "Mã đã bị nhập sai quá nhiều lần. Hiện mã mới để thử lại.",
+  "It's shown under the code on the other device.": "Địa chỉ hiện bên dưới mã trên thiết bị kia.",
+  "Lost the connection to {}. Show a new code to try again.": "Mất kết nối với {}. Hiện mã mới để thử lại.",
+  "Pairing stopped": "Đã dừng ghép nối",
+  "That isn't a local address. Type the one shown under the code on the other device.": "Đó không phải địa chỉ cục bộ. Nhập địa chỉ hiện bên dưới mã trên thiết bị kia.",
+  "The connection dropped": "Kết nối bị ngắt",
+  "This device's address: {}": "Địa chỉ của thiết bị này: {}",
+  "Try this address": "Thử địa chỉ này",
+  "Type its address": "Nhập địa chỉ của nó",
+  "Type the other device's address": "Nhập địa chỉ của thiết bị kia",
+  "{} cancelled pairing.": "{} đã hủy ghép nối.",
+  "A session ends after {} with no input.": "Phiên chơi kết thúc sau {} không có thao tác.",
+  "Show this device's address": "Hiện địa chỉ của thiết bị này"
 }

@@ -3546,5 +3546,19 @@
   "your estimate": "你的估计",
   "{} 100%": "{} 100%",
   "{} main + extras": "{} 主线+支线",
-  "{} main story": "{} 主线"
+  "{} main story": "{} 主线",
+  "Address": "地址",
+  "It was typed wrong too many times. Show a new code to try again.": "代码输错次数过多。显示新代码后重试。",
+  "It's shown under the code on the other device.": "显示在另一台设备的代码下方。",
+  "Lost the connection to {}. Show a new code to try again.": "与 {} 的连接已断开。显示新代码后重试。",
+  "Pairing stopped": "配对已停止",
+  "That isn't a local address. Type the one shown under the code on the other device.": "这不是本地地址。请输入另一台设备代码下方显示的地址。",
+  "The connection dropped": "连接已断开",
+  "This device's address: {}": "此设备的地址：{}",
+  "Try this address": "试试这个地址",
+  "Type its address": "输入它的地址",
+  "Type the other device's address": "输入另一台设备的地址",
+  "{} cancelled pairing.": "{} 取消了配对。",
+  "A session ends after {} with no input.": "无输入 {} 后，本次游玩结束。",
+  "Show this device's address": "显示此设备的地址"
 }

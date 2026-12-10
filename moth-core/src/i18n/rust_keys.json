@@ -264,7 +264,7 @@
  {
   "key": "A game on both becomes one entry, with its hours added up.",
   "placeholders": 0,
-  "where": "moth-core/src/pairing/view.rs:168"
+  "where": "moth-core/src/pairing/view.rs:191"
  },
  {
   "key": "A game still running after you stopped recording it",
@@ -345,6 +345,11 @@
   "key": "A session can't start before 1970.",
   "placeholders": 0,
   "where": "moth-core/src/year_edit.rs:41"
+ },
+ {
+  "key": "A session ends after {} with no input.",
+  "placeholders": 1,
+  "where": "moth-core/src/game_card/sessions.rs:124"
  },
  {
   "key": "A session has to end after it starts.",
@@ -610,6 +615,11 @@
   "where": "moth-core/src/choice_words.rs:68"
  },
  {
+  "key": "Address",
+  "placeholders": 0,
+  "where": "moth-core/src/pairing/view.rs:155"
+ },
+ {
   "key": "Adds detail to this device's log and shows a test label and a Mark button.",
   "placeholders": 0,
   "where": "moth-core/src/diag_log.rs:199"
@@ -728,7 +738,7 @@
  {
   "key": "Already paired",
   "placeholders": 0,
-  "where": "moth-core/src/pairing/view.rs:196"
+  "where": "moth-core/src/pairing/view.rs:220"
  },
  {
   "key": "Already use Moth on another device?",
@@ -949,7 +959,7 @@
  {
   "key": "Back to my code",
   "placeholders": 0,
-  "where": "moth-core/src/pairing/view.rs:212"
+  "where": "moth-core/src/pairing/view.rs:239"
  },
  {
   "key": "Back to {2} after {1} day",
@@ -1136,7 +1146,7 @@
  {
   "key": "Can't reach {}. Use the same Wi-Fi, or pick a shared folder.",
   "placeholders": 1,
-  "where": "moth-core/src/pairing/view.rs:195"
+  "where": "moth-core/src/pairing/view.rs:219"
  },
  {
   "key": "Can't read a store's game list",
@@ -1371,12 +1381,12 @@
  {
   "key": "Combine",
   "placeholders": 0,
-  "where": "moth-core/src/pairing/view.rs:170"
+  "where": "moth-core/src/pairing/view.rs:193"
  },
  {
   "key": "Combine your libraries",
   "placeholders": 0,
-  "where": "moth-core/src/pairing/view.rs:192"
+  "where": "moth-core/src/pairing/view.rs:216"
  },
  {
   "key": "Come back here",
@@ -2143,7 +2153,7 @@
  {
   "key": "Enter a code from another device",
   "placeholders": 0,
-  "where": "moth-core/src/pairing/view.rs:111"
+  "where": "moth-core/src/pairing/view.rs:125"
  },
  {
   "key": "Enter the code",
@@ -2153,7 +2163,7 @@
  {
   "key": "Enter the code instead",
   "placeholders": 0,
-  "where": "moth-core/src/pairing/view.rs:119"
+  "where": "moth-core/src/pairing/view.rs:133"
  },
  {
   "key": "Enter your Steam profile name, the web address of your profile, or the 17-digit ID.",
@@ -2279,7 +2289,7 @@
  {
   "key": "Expires in {}",
   "placeholders": 1,
-  "where": "moth-core/src/pairing/view.rs:209"
+  "where": "moth-core/src/pairing/view.rs:235"
  },
  {
   "key": "Fair price",
@@ -2319,12 +2329,12 @@
  {
   "key": "Finding {} on this network",
   "placeholders": 1,
-  "where": "moth-core/src/pairing/view.rs:188"
+  "where": "moth-core/src/pairing/view.rs:212"
  },
  {
   "key": "Finding {} through {}",
   "placeholders": 2,
-  "where": "moth-core/src/pairing/view.rs:187"
+  "where": "moth-core/src/pairing/view.rs:211"
  },
  {
   "key": "Finds Moth on other devices on this Wi-Fi.",
@@ -3288,6 +3298,11 @@
   "where": "moth-core/src/error_catalog.rs:168"
  },
  {
+  "key": "It was typed wrong too many times. Show a new code to try again.",
+  "placeholders": 0,
+  "where": "moth-core/src/pairing/view.rs:207"
+ },
+ {
   "key": "It will be added.",
   "placeholders": 0,
   "where": "src-tauri/src/choice_cap.rs:110"
@@ -3306,6 +3321,11 @@
   "key": "It's opening, but Moth couldn't start the timer.",
   "placeholders": 0,
   "where": "src-tauri/src/commands/play.rs:356"
+ },
+ {
+  "key": "It's shown under the code on the other device.",
+  "placeholders": 0,
+  "where": "moth-core/src/pairing/view.rs:154"
  },
  {
   "key": "Its first sale since it came out",
@@ -3836,6 +3856,11 @@
   "where": "moth-core/src/library_dialogs.rs:366"
  },
  {
+  "key": "Lost the connection to {}. Show a new code to try again.",
+  "placeholders": 1,
+  "where": "moth-core/src/pairing/view.rs:223"
+ },
+ {
   "key": "Low",
   "placeholders": 0,
   "where": "moth-core/src/settings_view/groups.rs:218"
@@ -4008,7 +4033,7 @@
  {
   "key": "Matching your library. This can take a few minutes.",
   "placeholders": 0,
-  "where": "moth-core/src/pairing/view.rs:193"
+  "where": "moth-core/src/pairing/view.rs:217"
  },
  {
   "key": "Maybe the same game",
@@ -5098,7 +5123,7 @@
  {
   "key": "Not on Wi-Fi",
   "placeholders": 0,
-  "where": "moth-core/src/pairing/view.rs:123"
+  "where": "moth-core/src/pairing/view.rs:137"
  },
  {
   "key": "Not reached yet",
@@ -5399,7 +5424,7 @@
  {
   "key": "On your other device, choose Pair a device and scan this.",
   "placeholders": 0,
-  "where": "moth-core/src/pairing/view.rs:135"
+  "where": "moth-core/src/pairing/view.rs:149"
  },
  {
   "key": "On your other device, open Settings → Devices → Pair a device, then scan or type this.",
@@ -5414,7 +5439,7 @@
  {
   "key": "One device shows a code, the other scans or types it. Library, play and lists then match on both. No server.",
   "placeholders": 0,
-  "where": "moth-core/src/pairing/view.rs:109"
+  "where": "moth-core/src/pairing/view.rs:123"
  },
  {
   "key": "One game, from {}.",
@@ -5514,7 +5539,7 @@
  {
   "key": "Open Wi-Fi settings",
   "placeholders": 0,
-  "where": "moth-core/src/pairing/view.rs:125"
+  "where": "moth-core/src/pairing/view.rs:139"
  },
  {
   "key": "Open a GitHub issue",
@@ -5639,7 +5664,7 @@
  {
   "key": "Or type",
   "placeholders": 0,
-  "where": "moth-core/src/pairing/view.rs:136"
+  "where": "moth-core/src/pairing/view.rs:150"
  },
  {
   "key": "Order",
@@ -5730,12 +5755,17 @@
  {
   "key": "Pairing",
   "placeholders": 0,
-  "where": "moth-core/src/pairing/view.rs:190"
+  "where": "moth-core/src/pairing/view.rs:214"
  },
  {
   "key": "Pairing needs the same Wi-Fi as the other device. Join it, then pair again.",
   "placeholders": 0,
-  "where": "moth-core/src/pairing/view.rs:124"
+  "where": "moth-core/src/pairing/view.rs:138"
+ },
+ {
+  "key": "Pairing stopped",
+  "placeholders": 0,
+  "where": "moth-core/src/pairing/view.rs:222"
  },
  {
   "key": "Paper",
@@ -5801,7 +5831,7 @@
  {
   "key": "Pick a folder",
   "placeholders": 0,
-  "where": "moth-core/src/pairing/view.rs:212"
+  "where": "moth-core/src/pairing/view.rs:239"
  },
  {
   "key": "Pick a game.",
@@ -6052,7 +6082,7 @@
  {
   "key": "Point the camera at the code on your other device.",
   "placeholders": 0,
-  "where": "moth-core/src/pairing/view.rs:118"
+  "where": "moth-core/src/pairing/view.rs:132"
  },
  {
   "key": "Polar",
@@ -6804,7 +6834,7 @@
  {
   "key": "Scan the code",
   "placeholders": 0,
-  "where": "moth-core/src/pairing/view.rs:117"
+  "where": "moth-core/src/pairing/view.rs:131"
  },
  {
   "key": "Scan this on your other device",
@@ -7049,12 +7079,12 @@
  {
   "key": "Show a code on this device",
   "placeholders": 0,
-  "where": "moth-core/src/pairing/view.rs:110"
+  "where": "moth-core/src/pairing/view.rs:124"
  },
  {
   "key": "Show a new code",
   "placeholders": 0,
-  "where": "moth-core/src/pairing/view.rs:211"
+  "where": "moth-core/src/pairing/view.rs:238"
  },
  {
   "key": "Show achievements",
@@ -7080,6 +7110,11 @@
   "key": "Show me where to start",
   "placeholders": 0,
   "where": "moth-core/src/first_run/reveal.rs:327"
+ },
+ {
+  "key": "Show this device's address",
+  "placeholders": 0,
+  "where": "moth-core/src/pairing/view.rs:152"
  },
  {
   "key": "Showing {} of {} covers",
@@ -8057,6 +8092,11 @@
   "where": "moth-core/src/installed/launchers.rs:62"
  },
  {
+  "key": "That isn't a local address. Type the one shown under the code on the other device.",
+  "placeholders": 0,
+  "where": "src-tauri/src/pairing_app.rs:266"
+ },
+ {
   "key": "That isn't a sign-in token: it's 64 letters and digits, from the token page after you sign in.",
   "placeholders": 0,
   "where": "moth-core/src/psn.rs:50"
@@ -8209,7 +8249,7 @@
  {
   "key": "That's this device's own code. Enter it on your other device instead.",
   "placeholders": 0,
-  "where": "moth-core/src/pairing/view.rs:197"
+  "where": "moth-core/src/pairing/view.rs:221"
  },
  {
   "key": "That's too long to be a key.",
@@ -8269,22 +8309,27 @@
  {
   "key": "The camera couldn't be used. Try again, or type the code from your other device.",
   "placeholders": 0,
-  "where": "moth-core/src/pairing/view.rs:121"
+  "where": "moth-core/src/pairing/view.rs:135"
  },
  {
   "key": "The camera didn't start",
   "placeholders": 0,
-  "where": "moth-core/src/pairing/view.rs:120"
+  "where": "moth-core/src/pairing/view.rs:134"
  },
  {
   "key": "The code didn't work or has expired. Ask the other device for a new one.",
   "placeholders": 0,
-  "where": "moth-core/src/pairing/view.rs:194"
+  "where": "moth-core/src/pairing/view.rs:218"
  },
  {
   "key": "The connection did not finish.",
   "placeholders": 0,
   "where": "src-tauri/src/unofficial_connectors.rs:1193"
+ },
+ {
+  "key": "The connection dropped",
+  "placeholders": 0,
+  "where": "moth-core/src/pairing/view.rs:223"
  },
  {
   "key": "The copied link",
@@ -8409,7 +8454,7 @@
  {
   "key": "The other device is already showing one",
   "placeholders": 0,
-  "where": "moth-core/src/pairing/view.rs:111"
+  "where": "moth-core/src/pairing/view.rs:125"
  },
  {
   "key": "The other device saves in a newer format. Update Moth here.",
@@ -8580,7 +8625,7 @@
  {
   "key": "Then scan or type it on the other one",
   "placeholders": 0,
-  "where": "moth-core/src/pairing/view.rs:110"
+  "where": "moth-core/src/pairing/view.rs:124"
  },
  {
   "key": "There are no hours to save.",
@@ -8666,7 +8711,7 @@
  {
   "key": "This code has expired",
   "placeholders": 0,
-  "where": "moth-core/src/pairing/view.rs:184"
+  "where": "moth-core/src/pairing/view.rs:207"
  },
  {
   "key": "This copy of Moth has no update key, so it doesn't trust any update.",
@@ -8692,17 +8737,22 @@
   "key": "This device has {} game and the other has {}. They will be combined.",
   "plural_of": "This device has {} games and the other has {}. They will be combined.|other",
   "placeholders": 2,
-  "where": "moth-core/src/pairing/view.rs:163"
+  "where": "moth-core/src/pairing/view.rs:186"
  },
  {
   "key": "This device has {} games and the other has {}. They will be combined.|other",
   "placeholders": 2,
-  "where": "moth-core/src/pairing/view.rs:163"
+  "where": "moth-core/src/pairing/view.rs:186"
  },
  {
   "key": "This device needs an update",
   "placeholders": 0,
   "where": "moth-core/src/settings_view/devices.rs:126"
+ },
+ {
+  "key": "This device's address: {}",
+  "placeholders": 1,
+  "where": "moth-core/src/pairing/view.rs:236"
  },
  {
   "key": "This does not look like Faugus Launcher's games.json: no list of games found.",
@@ -8968,7 +9018,12 @@
  {
   "key": "Try anyway",
   "placeholders": 0,
-  "where": "moth-core/src/pairing/view.rs:126"
+  "where": "moth-core/src/pairing/view.rs:140"
+ },
+ {
+  "key": "Try this address",
+  "placeholders": 0,
+  "where": "moth-core/src/pairing/view.rs:156"
  },
  {
   "key": "Try {}",
@@ -9048,17 +9103,27 @@
  {
   "key": "Type it again",
   "placeholders": 0,
-  "where": "moth-core/src/pairing/view.rs:211"
+  "where": "moth-core/src/pairing/view.rs:238"
+ },
+ {
+  "key": "Type its address",
+  "placeholders": 0,
+  "where": "moth-core/src/pairing/view.rs:151"
  },
  {
   "key": "Type the 8 characters shown on your other device.",
   "placeholders": 0,
-  "where": "moth-core/src/pairing/view.rs:113"
+  "where": "moth-core/src/pairing/view.rs:127"
  },
  {
   "key": "Type the game's name first.",
   "placeholders": 0,
   "where": "moth-core/src/installed/copy.rs:143"
+ },
+ {
+  "key": "Type the other device's address",
+  "placeholders": 0,
+  "where": "moth-core/src/pairing/view.rs:153"
  },
  {
   "key": "Type the step you are on. Every line Moth writes to its log is stamped with it until you clear it.",
@@ -9401,7 +9466,7 @@
  {
   "key": "Waiting for {}",
   "placeholders": 1,
-  "where": "moth-core/src/pairing/view.rs:171"
+  "where": "moth-core/src/pairing/view.rs:194"
  },
  {
   "key": "Waiting for {} sign-in…",
@@ -9789,7 +9854,7 @@
  {
   "key": "You're already paired with {}. Nothing to do.",
   "placeholders": 1,
-  "where": "moth-core/src/pairing/view.rs:196"
+  "where": "moth-core/src/pairing/view.rs:220"
  },
  {
   "key": "You're offline. Stores need internet. Add them later in Settings.",
@@ -10377,7 +10442,7 @@
  {
   "key": "games on {}",
   "placeholders": 1,
-  "where": "moth-core/src/pairing/view.rs:165"
+  "where": "moth-core/src/pairing/view.rs:188"
  },
  {
   "key": "gog",
@@ -10933,7 +10998,7 @@
  {
   "key": "the other device",
   "placeholders": 0,
-  "where": "moth-core/src/pairing/view.rs:177"
+  "where": "moth-core/src/pairing/view.rs:200"
  },
  {
   "key": "the phone didn't answer",
@@ -11401,6 +11466,11 @@
   "key": "{} can make the game start other programs or load other code. Save only if you wrote this line yourself.",
   "placeholders": 1,
   "where": "moth-core/src/proton.rs:118"
+ },
+ {
+  "key": "{} cancelled pairing.",
+  "placeholders": 1,
+  "where": "moth-core/src/pairing/view.rs:222"
  },
  {
   "key": "{} change",
@@ -12143,12 +12213,7 @@
  {
   "key": "{} min",
   "placeholders": 1,
-  "where": "moth-core/src/self_check.rs:158"
- },
- {
-  "key": "{} min ago",
-  "placeholders": 1,
-  "where": "moth-core/src/connector_state.rs:120"
+  "where": "moth-core/src/game_card/sessions.rs:124"
  },
  {
   "key": "{} minute",

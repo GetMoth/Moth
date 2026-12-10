@@ -3809,5 +3809,19 @@
   "your estimate": "ההערכה שלך",
   "{} 100%": "{} ‏100%",
   "{} main + extras": "{} עלילה ראשית + תוספות",
-  "{} main story": "{} עלילה ראשית"
+  "{} main story": "{} עלילה ראשית",
+  "Address": "כתובת",
+  "It was typed wrong too many times. Show a new code to try again.": "הקוד הוקלד שגוי יותר מדי פעמים. הצג קוד חדש כדי לנסות שוב.",
+  "It's shown under the code on the other device.": "היא מוצגת מתחת לקוד במכשיר השני.",
+  "Lost the connection to {}. Show a new code to try again.": "החיבור אל {} אבד. הצג קוד חדש כדי לנסות שוב.",
+  "Pairing stopped": "הצימוד הופסק",
+  "That isn't a local address. Type the one shown under the code on the other device.": "זו לא כתובת מקומית. הקלד את הכתובת שמוצגת מתחת לקוד במכשיר השני.",
+  "The connection dropped": "החיבור נותק",
+  "This device's address: {}": "הכתובת של מכשיר זה: {}",
+  "Try this address": "נסה את הכתובת הזו",
+  "Type its address": "הקלד את הכתובת שלו",
+  "Type the other device's address": "הקלד את הכתובת של המכשיר השני",
+  "{} cancelled pairing.": "{} ביטל את הצימוד.",
+  "A session ends after {} with no input.": "סשן מסתיים אחרי {} ללא קלט.",
+  "Show this device's address": "הצג את הכתובת של מכשיר זה"
 }

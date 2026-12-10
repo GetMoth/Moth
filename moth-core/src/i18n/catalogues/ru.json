@@ -4110,5 +4110,19 @@
   "your estimate": "твоя оценка",
   "{} 100%": "{} 100%",
   "{} main + extras": "{} основной сюжет + дополнения",
-  "{} main story": "{} основной сюжет"
+  "{} main story": "{} основной сюжет",
+  "Address": "Адрес",
+  "It was typed wrong too many times. Show a new code to try again.": "Код слишком много раз ввели неверно. Покажи новый код, чтобы попробовать снова.",
+  "It's shown under the code on the other device.": "Он показан под кодом на другом устройстве.",
+  "Lost the connection to {}. Show a new code to try again.": "Соединение с {} потеряно. Покажи новый код, чтобы попробовать снова.",
+  "Pairing stopped": "Сопряжение остановлено",
+  "That isn't a local address. Type the one shown under the code on the other device.": "Это не локальный адрес. Введи адрес, показанный под кодом на другом устройстве.",
+  "The connection dropped": "Соединение прервалось",
+  "This device's address: {}": "Адрес этого устройства: {}",
+  "Try this address": "Попробовать этот адрес",
+  "Type its address": "Ввести его адрес",
+  "Type the other device's address": "Введи адрес другого устройства",
+  "{} cancelled pairing.": "{} отменил сопряжение.",
+  "A session ends after {} with no input.": "Сессия завершается после {} без ввода.",
+  "Show this device's address": "Показать адрес этого устройства"
 }

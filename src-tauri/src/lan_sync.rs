@@ -461,6 +461,10 @@ fn ask_live_at(conn: &Connection, key: &SyncKey, addr: SocketAddr, limits: Limit
 }
 
 pub(crate) fn resolve_all(text: &str) -> Result<Vec<SocketAddr>> {
+    let bare = text.strip_prefix('[').and_then(|r| r.strip_suffix(']')).unwrap_or(text);
+    if let Ok(ip) = bare.parse::<std::net::IpAddr>() {
+        return Ok(vec![SocketAddr::new(ip, PORT)]);
+    }
     let with_port = if text.rsplit_once(':').is_some_and(|(_, p)| p.parse::<u16>().is_ok()) { text.to_string() } else { format!("{text}:{PORT}") };
     let addrs: Vec<SocketAddr> = with_port.to_socket_addrs()?.collect();
     ensure!(!addrs.is_empty(), "no address for {text}");
@@ -1672,6 +1676,17 @@ mod tests {
         assert_eq!(peers(&conn).unwrap(), vec!["192.168.1.20"]);
         assert!(check_peers(&["a\nb".into()]).is_err());
         assert!(check_peers(&["10.0.0.9".into(), "bad host name".into()]).is_err());
+    }
+
+    #[test]
+    fn a_bare_ip_takes_the_sync_port_and_ipv6_needs_no_brackets() {
+        let port = |t: &str| resolve_all(t).unwrap();
+        assert_eq!(port("192.168.1.20"), vec![SocketAddr::new("192.168.1.20".parse().unwrap(), PORT)]);
+        assert_eq!(port("fe80::1"), vec![SocketAddr::new("fe80::1".parse().unwrap(), PORT)]);
+        assert_eq!(port("[fe80::1]"), vec![SocketAddr::new("fe80::1".parse().unwrap(), PORT)]);
+        assert_eq!(port("[fe80::1]:47300"), vec!["[fe80::1]:47300".parse::<SocketAddr>().unwrap()]);
+        assert_eq!(port("10.0.0.2:47300"), vec!["10.0.0.2:47300".parse::<SocketAddr>().unwrap()]);
+        assert!(check_peers(&["fe80::1".to_string()]).is_ok());
     }
 
     #[test]

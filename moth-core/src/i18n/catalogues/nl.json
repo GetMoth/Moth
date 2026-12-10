@@ -3668,5 +3668,19 @@
   "your estimate": "jouw schatting",
   "{} 100%": "{} 100%",
   "{} main + extras": "{} hoofdverhaal + extra's",
-  "{} main story": "{} hoofdverhaal"
+  "{} main story": "{} hoofdverhaal",
+  "Address": "Adres",
+  "It was typed wrong too many times. Show a new code to try again.": "De code is te vaak verkeerd getypt. Toon een nieuwe code om het opnieuw te proberen.",
+  "It's shown under the code on the other device.": "Het staat onder de code op het andere apparaat.",
+  "Lost the connection to {}. Show a new code to try again.": "De verbinding met {} is verbroken. Toon een nieuwe code om het opnieuw te proberen.",
+  "Pairing stopped": "Koppelen gestopt",
+  "That isn't a local address. Type the one shown under the code on the other device.": "Dat is geen lokaal adres. Typ het adres dat onder de code op het andere apparaat staat.",
+  "The connection dropped": "De verbinding is verbroken",
+  "This device's address: {}": "Adres van dit apparaat: {}",
+  "Try this address": "Dit adres proberen",
+  "Type its address": "Adres typen",
+  "Type the other device's address": "Typ het adres van het andere apparaat",
+  "{} cancelled pairing.": "{} heeft het koppelen geannuleerd.",
+  "A session ends after {} with no input.": "Een sessie eindigt na {} zonder invoer.",
+  "Show this device's address": "Adres van dit apparaat tonen"
 }

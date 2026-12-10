@@ -29,6 +29,7 @@ fn input() -> CardInput {
     CardInput {
         lang: crate::i18n::Lang::English,
         goal: None,
+        idle_minutes: Some(45),
         week_start: WeekStart::Monday,
         today: today(),
         game: CardGame {
@@ -176,6 +177,14 @@ fn sessions_tab_has_twelve_months_five_rows_and_the_earlier_count() {
     assert_eq!(s.earlier_label.as_deref(), Some("2 earlier sessions"));
     assert_eq!(s.last_line, "Playing now");
     assert!(s.fix.note.contains("Includes 1h 30m recording now."));
+    assert_eq!(s.idle_line.as_deref(), Some("A session ends after 45 min with no input."));
+}
+
+#[test]
+fn a_phone_card_has_no_idle_line() {
+    let mut inp = input();
+    inp.idle_minutes = None;
+    assert_eq!(build(&inp).sessions.unwrap().idle_line, None);
 }
 
 #[test]

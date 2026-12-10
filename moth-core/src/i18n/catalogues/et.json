@@ -3668,5 +3668,19 @@
   "your estimate": "sinu hinnang",
   "{} 100%": "{} 100%",
   "{} main + extras": "{} põhilugu + lisad",
-  "{} main story": "{} põhilugu"
+  "{} main story": "{} põhilugu",
+  "Address": "Aadress",
+  "It was typed wrong too many times. Show a new code to try again.": "Koodi sisestati liiga palju kordi valesti. Proovimiseks näita uut koodi.",
+  "It's shown under the code on the other device.": "See on teise seadme koodi all.",
+  "Lost the connection to {}. Show a new code to try again.": "Ühendus seadmega {} katkes. Proovimiseks näita uut koodi.",
+  "Pairing stopped": "Sidumine peatati",
+  "That isn't a local address. Type the one shown under the code on the other device.": "See ei ole kohalik aadress. Sisesta see, mis on teise seadme koodi all.",
+  "The connection dropped": "Ühendus katkes",
+  "This device's address: {}": "Selle seadme aadress: {}",
+  "Try this address": "Proovi seda aadressi",
+  "Type its address": "Sisesta selle aadress",
+  "Type the other device's address": "Sisesta teise seadme aadress",
+  "{} cancelled pairing.": "{} tühistas sidumise.",
+  "A session ends after {} with no input.": "Seanss lõpeb pärast {} ilma sisendita.",
+  "Show this device's address": "Näita selle seadme aadressi"
 }

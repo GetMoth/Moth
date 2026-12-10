@@ -54,8 +54,10 @@ impl World {
         let toggles = repo::load_settings_toggles(conn, &user)?;
         let placements = if toggles.get("check_store_hours").copied().unwrap_or(false) { crate::placement::pending_and_left_out_in(conn, &sessions)? } else { Default::default() };
         let lang = repo::language(conn);
+        let idle_minutes = if cfg!(target_os = "android") { None } else { repo::load_settings_values(conn, &user)?.get("idle_minutes").and_then(|m| m.parse().ok()) };
         let data = WorldData::new(WorldParts {
             lang,
+            idle_minutes,
             live: crate::live::read_state(conn)?.live,
             now: now.naive_local(),
             now_utc: Utc::now(),

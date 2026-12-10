@@ -3605,5 +3605,19 @@
   "your estimate": "senin tahminin",
   "{} 100%": "{} %100",
   "{} main + extras": "{} ana hikâye + ekstralar",
-  "{} main story": "{} ana hikâye"
+  "{} main story": "{} ana hikâye",
+  "Address": "Adres",
+  "It was typed wrong too many times. Show a new code to try again.": "Kod çok fazla kez yanlış yazıldı. Yeniden denemek için yeni bir kod göster.",
+  "It's shown under the code on the other device.": "Diğer cihazda kodun altında gösterilir.",
+  "Lost the connection to {}. Show a new code to try again.": "{} ile bağlantı koptu. Yeniden denemek için yeni bir kod göster.",
+  "Pairing stopped": "Eşleştirme durdu",
+  "That isn't a local address. Type the one shown under the code on the other device.": "Bu yerel bir adres değil. Diğer cihazda kodun altında gösterilen adresi yaz.",
+  "The connection dropped": "Bağlantı koptu",
+  "This device's address: {}": "Bu cihazın adresi: {}",
+  "Try this address": "Bu adresi dene",
+  "Type its address": "Adresini yaz",
+  "Type the other device's address": "Diğer cihazın adresini yaz",
+  "{} cancelled pairing.": "{} eşleştirmeyi iptal etti.",
+  "A session ends after {} with no input.": "{} boyunca giriş olmazsa oturum biter.",
+  "Show this device's address": "Bu cihazın adresini göster"
 }

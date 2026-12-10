@@ -87,6 +87,7 @@ export function SessionsTab({ appid, sessions, mutations }: { appid: string; ses
       <Months months={sessions.months} busiest={sessions.busiest_month} />
       <Days days={sessions.days} />
       {sessions.more_label && <span className="cd-note">{sessions.more_label}</span>}
+      {sessions.idle_line && sessions.count > 0 && <span className="cd-note">{sessions.idle_line}</span>}
       <div className="cd-pair">
         <Button variant="secondary" icon="plus" onClick={mutations.logTime}>
           {t("Log missed play")}

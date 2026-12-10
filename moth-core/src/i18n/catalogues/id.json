@@ -3543,5 +3543,19 @@
   "your estimate": "perkiraanmu",
   "{} 100%": "{} 100%",
   "{} main + extras": "{} cerita utama + tambahan",
-  "{} main story": "{} cerita utama"
+  "{} main story": "{} cerita utama",
+  "Address": "Alamat",
+  "It was typed wrong too many times. Show a new code to try again.": "Kode salah diketik terlalu sering. Tampilkan kode baru untuk mencoba lagi.",
+  "It's shown under the code on the other device.": "Alamatnya tampil di bawah kode di perangkat lain.",
+  "Lost the connection to {}. Show a new code to try again.": "Koneksi ke {} terputus. Tampilkan kode baru untuk mencoba lagi.",
+  "Pairing stopped": "Penyandingan berhenti",
+  "That isn't a local address. Type the one shown under the code on the other device.": "Itu bukan alamat lokal. Ketik alamat yang tampil di bawah kode di perangkat lain.",
+  "The connection dropped": "Koneksi terputus",
+  "This device's address: {}": "Alamat perangkat ini: {}",
+  "Try this address": "Coba alamat ini",
+  "Type its address": "Ketik alamatnya",
+  "Type the other device's address": "Ketik alamat perangkat lain",
+  "{} cancelled pairing.": "{} membatalkan penyandingan.",
+  "A session ends after {} with no input.": "Sesi berakhir setelah {} tanpa input.",
+  "Show this device's address": "Tampilkan alamat perangkat ini"
 }

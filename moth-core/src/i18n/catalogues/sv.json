@@ -3668,5 +3668,19 @@
   "your estimate": "din uppskattning",
   "{} 100%": "{} 100 %",
   "{} main + extras": "{} huvudhistoria + extra",
-  "{} main story": "{} huvudhistoria"
+  "{} main story": "{} huvudhistoria",
+  "Address": "Adress",
+  "It was typed wrong too many times. Show a new code to try again.": "Koden skrevs fel för många gånger. Visa en ny kod för att försöka igen.",
+  "It's shown under the code on the other device.": "Den står under koden på den andra enheten.",
+  "Lost the connection to {}. Show a new code to try again.": "Anslutningen till {} bröts. Visa en ny kod för att försöka igen.",
+  "Pairing stopped": "Parkopplingen stoppades",
+  "That isn't a local address. Type the one shown under the code on the other device.": "Det är ingen lokal adress. Skriv den som står under koden på den andra enheten.",
+  "The connection dropped": "Anslutningen bröts",
+  "This device's address: {}": "Den här enhetens adress: {}",
+  "Try this address": "Prova den här adressen",
+  "Type its address": "Skriv dess adress",
+  "Type the other device's address": "Skriv den andra enhetens adress",
+  "{} cancelled pairing.": "{} avbröt parkopplingen.",
+  "A session ends after {} with no input.": "En session avslutas efter {} utan inmatning.",
+  "Show this device's address": "Visa den här enhetens adress"
 }

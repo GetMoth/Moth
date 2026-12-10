@@ -1260,7 +1260,8 @@
       "has_adjustment": false,
       "tracked_hours": 27.1,
       "note": "A Moth rögzítette. Javítsd, ha az összeg hibás. Ebből 1h 26m most rögzítés alatt."
-    }
+    },
+    "idle_line": "A session ends after 45 perc with no input."
   },
   "achievements": {
     "line": "23 / 46",

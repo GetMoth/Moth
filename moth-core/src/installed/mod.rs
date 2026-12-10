@@ -15,6 +15,7 @@ pub mod matcher;
 pub mod programs;
 pub mod registry;
 pub mod steam_local;
+pub mod steam_shortcuts;
 pub mod vdf;
 pub mod xbox;
 

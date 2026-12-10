@@ -67,7 +67,7 @@ pub fn playtimes(localconfig: &str) -> HashMap<u32, Played> {
     apps.children()
         .iter()
         .filter_map(|(id, node)| {
-            let id: u32 = id.parse().ok()?;
+            let id = app_key(id)?;
             let minutes = node.text("Playtime").and_then(|t| t.trim().parse::<u64>().ok()).unwrap_or(0).min(MAX_MINUTES);
             let last_played = node.text("LastPlayed").and_then(|t| t.trim().parse().ok()).filter(|t| *t > 0);
             Some((id, Played { minutes, last_played }))
@@ -75,12 +75,25 @@ pub fn playtimes(localconfig: &str) -> HashMap<u32, Played> {
         .collect()
 }
 
+/// An `apps` key: a plain app id, or the 64-bit game id Steam gives a non-Steam shortcut
+/// (`appid << 32 | 0x0200_0000`), which reads back as the shortcut's 32-bit app id.
+fn app_key(id: &str) -> Option<u32> {
+    let n: u64 = id.trim().parse().ok()?;
+    match u32::try_from(n) {
+        Ok(small) => Some(small),
+        Err(_) => (n & 0xFFFF_FFFF == SHORTCUT_GAME_ID_LOW).then(|| (n >> 32) as u32),
+    }
+}
+
+/// The low half of a non-Steam shortcut's 64-bit game id.
+pub const SHORTCUT_GAME_ID_LOW: u64 = 0x0200_0000;
+
 /// A play total beyond a thousand years of minutes is a damaged file, not play.
 const MAX_MINUTES: u64 = 1_000_000_000;
 
-struct Cursor<'a> {
-    bytes: &'a [u8],
-    pos: usize,
+pub(super) struct Cursor<'a> {
+    pub(super) bytes: &'a [u8],
+    pub(super) pos: usize,
 }
 
 impl<'a> Cursor<'a> {
@@ -108,7 +121,7 @@ impl<'a> Cursor<'a> {
     }
 }
 
-fn key_values(cur: &mut Cursor, strings: Option<&[String]>, depth: usize) -> Option<Vec<(String, Node)>> {
+pub(super) fn key_values(cur: &mut Cursor, strings: Option<&[String]>, depth: usize) -> Option<Vec<(String, Node)>> {
     if depth > MAX_DEPTH {
         return None;
     }

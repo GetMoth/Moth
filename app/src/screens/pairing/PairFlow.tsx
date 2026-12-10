@@ -13,11 +13,11 @@ import { useDisplay } from "../../shell/display";
 import { messageOf } from "../../shell/useUndoable";
 import { DeviceCard, Keypad, Qr } from "./PairParts";
 import { useLayout } from "../../shell/layoutContext";
-import { usePhone, useWindowNarrow } from "../../shell/usePhonePlatform";
+import { usePhone, usePhonePlatform, useWindowNarrow } from "../../shell/usePhonePlatform";
 import "../../styles/pairing.css";
 import { t } from "../../i18n/t";
 
-type Local = "none" | "typed" | "camera" | "denied";
+type Local = "none" | "typed" | "camera" | "denied" | "address";
 
 const POLL_MS = 900;
 const LOST_AFTER = 3;
@@ -27,6 +27,7 @@ const CODE_CHARS = /[^0-9A-Za-z]/g;
 function actions(step: PairingView["step"]): { primary: string | null; secondary: string | null } {
   switch (step) {
     case "expired":
+    case "dropped":
       return { primary: "new_code", secondary: "cancel" };
     case "showing":
     case "connecting":
@@ -35,6 +36,7 @@ function actions(step: PairingView["step"]): { primary: string | null; secondary
       return { primary: "combine", secondary: "cancel" };
     case "paired":
     case "already_paired":
+    case "cancelled":
       return { primary: "done", secondary: null };
     case "wrong":
       return { primary: "typed", secondary: "back" };
@@ -75,9 +77,12 @@ export function PairFlow({ start = "choose", join: opensOn, onClose, onPaired }:
   const shellLayout = useLayout();
   const narrow = useWindowNarrow();
   const phone = usePhone({ mobile: shellLayout.mobile || narrow });
+  const phoneBuild = usePhonePlatform(false);
   const [view, setView] = useState<PairingView | null>(null);
   const [local, setLocal] = useState<Local>(() => (opensOn === "typed" ? "typed" : startScreen(api.platform)));
   const [typed, setTyped] = useState("");
+  const [address, setAddress] = useState("");
+  const [opening, setOpening] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [offWifi, setOffWifi] = useState(false);
   const closed = useRef(false);
@@ -121,7 +126,7 @@ export function PairFlow({ start = "choose", join: opensOn, onClose, onPaired }:
     return () => {
       live = false;
     };
-  }, [api, start, take]);
+  }, [api, start, take, opening]);
 
   useEffect(() => {
     let live = true;
@@ -176,9 +181,21 @@ export function PairFlow({ start = "choose", join: opensOn, onClose, onPaired }:
   const act = (action: string) => {
     if (lost && action === "cancel") return close();
     setError(null);
+    if (action.startsWith("address:")) {
+      api.pairingAct(action).then((v) => {
+        setLocal("none");
+        setAddress("");
+        take(v);
+      }, fail);
+      return;
+    }
     setLocal("none");
     if (action === "typed") {
       setLocal("typed");
+      return;
+    }
+    if (action === "address") {
+      setLocal("address");
       return;
     }
     if (action === "folder") {
@@ -230,8 +247,19 @@ export function PairFlow({ start = "choose", join: opensOn, onClose, onPaired }:
   }, [opensOn, ready, scan]);
 
   if (!view) {
+    const again = error ? (
+      <Button
+        variant="primary"
+        onClick={() => {
+          setError(null);
+          setOpening((n) => n + 1);
+        }}
+      >
+        {t("Try again")}
+      </Button>
+    ) : undefined;
     return (
-      <Dialog title={t("Pair another device")} onClose={close} className="pair-dialog" closeLabel={t("Close")}>
+      <Dialog title={t("Pair another device")} onClose={close} className="pair-dialog" closeLabel={t("Close")} actions={again}>
         {error ? (
           <span role="alert" className="au-error">
             <Icon name="warning-circle" />
@@ -245,7 +273,9 @@ export function PairFlow({ start = "choose", join: opensOn, onClose, onPaired }:
   }
 
   const copy = view.copy;
-  const { primary, secondary } = actions(view.step);
+  const { primary, secondary: shownSecondary } = actions(view.step);
+  const secondary = view.step === "unreachable" && phoneBuild ? null : shownSecondary;
+  const typing = view.step === "unreachable" && local === "address";
   const joining = view.step === "choose" ? local : view.step === "wrong" ? (local === "typed" ? "typed" : "none") : "none";
   const layout = tv && !deck ? "tv" : deck ? "deck" : phone ? "phone" : "desktop";
   const full = typed.replace(CODE_CHARS, "").toUpperCase();
@@ -261,6 +291,31 @@ export function PairFlow({ start = "choose", join: opensOn, onClose, onPaired }:
         </Button>
         <Button variant="primary" onClick={() => void api.openWifiSettings().catch(fail)}>
           {copy.open_wifi}
+        </Button>
+      </>
+    );
+  } else if (typing) {
+    body = (
+      <>
+        <p className="pair-body">{copy.address_body}</p>
+        <form
+          className="pair-form"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (address.trim()) act(`address:${address.trim()}`);
+          }}
+        >
+          <Input label={copy.address_label} value={address} autoComplete="off" spellCheck={false} inputMode="decimal" maxLength={21} className="pair-input" placeholder="192.168.1.20" onChange={(e) => setAddress(e.target.value)} />
+        </form>
+      </>
+    );
+    buttons = (
+      <>
+        <Button variant="ghost" onClick={() => setLocal("none")}>
+          {copy.back}
+        </Button>
+        <Button variant="primary" disabled={!address.trim()} onClick={() => act(`address:${address.trim()}`)}>
+          {copy.address_try}
         </Button>
       </>
     );
@@ -362,13 +417,18 @@ export function PairFlow({ start = "choose", join: opensOn, onClose, onPaired }:
     buttons = (
       <>
         {label(secondary, view.secondary)}
+        {view.step === "unreachable" && (
+          <Button key="address" variant="ghost" onClick={() => act("address")}>
+            {copy.address_open}
+          </Button>
+        )}
         {label(primary, view.primary)}
       </>
     );
   }
 
   const screen: PromptScreen = offWifi ? "pair-step" : joining === "typed" ? (deck ? "pair-keypad" : "pair-step") : joining !== "none" ? "pair-step" : view.step === "choose" ? "pair-choose" : view.step === "showing" ? "pair-showing" : "pair-step";
-  const title = offWifi ? copy.no_wifi_title : joining === "camera" ? copy.scan_title : joining === "denied" ? copy.denied_title : joining === "typed" ? copy.typed_title : view.title;
+  const title = offWifi ? copy.no_wifi_title : typing ? copy.address_title : joining === "camera" ? copy.scan_title : joining === "denied" ? copy.denied_title : joining === "typed" ? copy.typed_title : view.title;
   return (
     <Dialog title={title} onClose={() => (lost ? close() : view.step === "paired" || view.step === "already_paired" ? act("done") : view.step === "choose" ? close() : act("cancel"))} className="pair-dialog" closeLabel={t("Close")} actions={buttons} dismissOnBackdrop={false}>
       <div className="pair" data-layout={layout} data-step={view.step}>
@@ -393,6 +453,7 @@ export function PairFlow({ start = "choose", join: opensOn, onClose, onPaired }:
 
 function StepBody({ view, layout }: { view: PairingView; layout: string }) {
   const { copy } = view;
+  const [address, setAddress] = useState(false);
   switch (view.step) {
     case "showing":
       return (
@@ -408,10 +469,24 @@ function StepBody({ view, layout }: { view: PairingView; layout: string }) {
               {view.expires_line}
             </span>
           )}
+          {view.address_line &&
+            layout !== "tv" &&
+            (address ? (
+              <span className="pair-address">{view.address_line}</span>
+            ) : (
+              <Button variant="ghost" onClick={() => setAddress(true)}>
+                {copy.address_show}
+              </Button>
+            ))}
         </>
       );
     case "expired":
-      return <Icon name="timer" size={36} />;
+      return (
+        <>
+          <Icon name="timer" size={36} />
+          {view.body && <p className="pair-body">{view.body}</p>}
+        </>
+      );
     case "connecting":
       return (
         <>

@@ -121,6 +121,7 @@ pub(super) fn sessions_tab(inp: &CardInput) -> SessionsTab {
     let beyond = all.len().saturating_sub(SESSION_DAY_LIMIT);
     let months = month_bars(inp);
     SessionsTab {
+        idle_line: inp.idle_minutes.map(|m| tr_with(lang, "A session ends after {} with no input.", &[&tr_with(lang, "{} min", &[&m.to_string()])])),
         days: session_days(inp, &all),
         more_label: (beyond > 0).then(|| tr_plural(lang, beyond as i64, "{} earlier session", "{} earlier sessions")),
         busiest_month: months.iter().position(|m| m.tier == MonthTier::Top).map(|i| i as u32),

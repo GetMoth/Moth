@@ -19,6 +19,10 @@ pub enum PairingStep {
     Unreachable,
     AlreadyPaired,
     SelfScan,
+    /// The other device cancelled while the two were connected.
+    Cancelled,
+    /// The showing device lost the connection after the code was accepted.
+    Dropped,
 }
 
 /// Everything the view is built from. Nothing here is a key; the code is the one secret the screen shows.
@@ -37,6 +41,10 @@ pub struct ViewInput {
     pub theirs: Option<Counts>,
     pub folder: Option<String>,
     pub waiting_on_other: bool,
+    /// This device's local address, shown under the code so a device that can't find it can type it.
+    pub address: Option<String>,
+    /// The code was closed after too many wrong tries, not by time.
+    pub too_many_tries: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -101,6 +109,12 @@ pub struct PairingCopy {
     pub tv_title: String,
     pub tv_body: String,
     pub or_type: String,
+    pub address_open: String,
+    pub address_show: String,
+    pub address_title: String,
+    pub address_body: String,
+    pub address_label: String,
+    pub address_try: String,
 }
 
 pub fn pairing_copy(lang: Lang) -> PairingCopy {
@@ -134,6 +148,12 @@ pub fn pairing_copy(lang: Lang) -> PairingCopy {
         tv_title: tr(lang, "Pair another device"),
         tv_body: tr(lang, "On your other device, choose Pair a device and scan this."),
         or_type: tr(lang, "Or type"),
+        address_open: tr(lang, "Type its address"),
+        address_show: tr(lang, "Show this device's address"),
+        address_title: tr(lang, "Type the other device's address"),
+        address_body: tr(lang, "It's shown under the code on the other device."),
+        address_label: tr(lang, "Address"),
+        address_try: tr(lang, "Try this address"),
     }
 }
 
@@ -150,6 +170,9 @@ pub struct PairingView {
     pub seconds_left: Option<i64>,
     pub countdown: Option<String>,
     pub expires_line: Option<String>,
+    /// "This device's address: 192.168.1.20", while a code is shown; the page shows it only when asked, so a
+    /// shared picture of the code does not carry it.
+    pub address_line: Option<String>,
     pub merge: Option<MergeView>,
     pub primary: Option<String>,
     pub secondary: Option<String>,
@@ -181,6 +204,7 @@ pub fn view(lang: Lang, input: &ViewInput) -> PairingView {
     let (title, body, primary, secondary): (String, String, Option<&str>, Option<&str>) = match input.step {
         PairingStep::Choose => (copy.choose_title.clone(), copy.choose_body.clone(), None, None),
         PairingStep::Showing => (tr(lang, "Pair another device"), tr(lang, "On your other device, choose Pair a device and scan this."), None, Some("Cancel")),
+        PairingStep::Expired if input.too_many_tries => (tr(lang, "This code has expired"), tr(lang, "It was typed wrong too many times. Show a new code to try again."), Some("Show a new code"), Some("Cancel")),
         PairingStep::Expired => (tr(lang, "This code has expired"), String::new(), Some("Show a new code"), Some("Cancel")),
         PairingStep::Connecting => {
             let line = match &input.folder {
@@ -195,6 +219,8 @@ pub fn view(lang: Lang, input: &ViewInput) -> PairingView {
         PairingStep::Unreachable => (tr(lang, "Pairing"), tr_with(lang, "Can't reach {}. Use the same Wi-Fi, or pick a shared folder.", &[&other_name]), Some("Try again"), Some("Pick a folder")),
         PairingStep::AlreadyPaired => (tr(lang, "Already paired"), tr_with(lang, "You're already paired with {}. Nothing to do.", &[&other_name]), Some("Done"), None),
         PairingStep::SelfScan => (tr(lang, "Enter the code"), tr(lang, "That's this device's own code. Enter it on your other device instead."), None, Some("Back to my code")),
+        PairingStep::Cancelled => (tr(lang, "Pairing stopped"), tr_with(lang, "{} cancelled pairing.", &[&other_name]), Some("Done"), None),
+        PairingStep::Dropped => (tr(lang, "The connection dropped"), tr_with(lang, "Lost the connection to {}. Show a new code to try again.", &[&other_name]), Some("Show a new code"), Some("Cancel")),
     };
     PairingView {
         step: input.step,
@@ -207,6 +233,7 @@ pub fn view(lang: Lang, input: &ViewInput) -> PairingView {
         seconds_left: input.seconds_left,
         countdown: input.seconds_left.map(countdown),
         expires_line: input.seconds_left.map(|s| tr_with(lang, "Expires in {}", &[&countdown(s)])),
+        address_line: input.address.as_ref().filter(|_| input.step == PairingStep::Showing).map(|a| tr_with(lang, "This device's address: {}", &[a])),
         merge: if input.step == PairingStep::Merge { merge_view(lang, input, &other_name) } else { None },
         primary: primary.map(|p| tr(lang, p)),
         secondary: secondary.map(|p| tr(lang, p)),
@@ -220,7 +247,7 @@ mod tests {
     use crate::i18n::Lang;
 
     fn input(step: PairingStep) -> ViewInput {
-        ViewInput { step, this_name: "Mira's PC".into(), this_kind: DeviceKind::Pc, this_os: "Linux".into(), other_name: Some("Mira's phone".into()), other_kind: Some(DeviceKind::Phone), code: Some("K7QM2XDF".into()), qr: Some("moth-pair:1?c=K7QM2XDF&a=".into()), seconds_left: Some(581), mine: Some(Counts { games: 1250, sessions: 9000, devices: 1 }), theirs: Some(Counts { games: 311, sessions: 800, devices: 1 }), folder: None, waiting_on_other: false }
+        ViewInput { step, this_name: "Mira's PC".into(), this_kind: DeviceKind::Pc, this_os: "Linux".into(), other_name: Some("Mira's phone".into()), other_kind: Some(DeviceKind::Phone), code: Some("K7QM2XDF".into()), qr: Some("moth-pair:1?c=K7QM2XDF&a=".into()), seconds_left: Some(581), mine: Some(Counts { games: 1250, sessions: 9000, devices: 1 }), theirs: Some(Counts { games: 311, sessions: 800, devices: 1 }), folder: None, waiting_on_other: false, address: None, too_many_tries: false }
     }
 
     #[test]
@@ -250,6 +277,30 @@ mod tests {
         assert_eq!((u.primary.as_deref(), u.secondary.as_deref()), (Some("Try again"), Some("Pick a folder")));
         assert_eq!(view(Lang::English, &input(PairingStep::AlreadyPaired)).body, "You're already paired with Mira's phone. Nothing to do.");
         assert_eq!(view(Lang::English, &input(PairingStep::Expired)).title, "This code has expired");
+    }
+
+    #[test]
+    fn every_ending_says_what_happened_and_offers_a_way_on() {
+        let cancelled = view(Lang::English, &input(PairingStep::Cancelled));
+        assert_eq!((cancelled.title.as_str(), cancelled.body.as_str()), ("Pairing stopped", "Mira's phone cancelled pairing."));
+        assert_eq!(cancelled.primary.as_deref(), Some("Done"));
+        let dropped = view(Lang::English, &input(PairingStep::Dropped));
+        assert_eq!(dropped.body, "Lost the connection to Mira's phone. Show a new code to try again.");
+        assert_eq!((dropped.primary.as_deref(), dropped.secondary.as_deref()), (Some("Show a new code"), Some("Cancel")));
+        let mut tries = input(PairingStep::Expired);
+        assert_eq!(view(Lang::English, &tries).body, "", "plain expiry keeps the frame's empty body");
+        tries.too_many_tries = true;
+        assert_eq!(view(Lang::English, &tries).body, "It was typed wrong too many times. Show a new code to try again.");
+    }
+
+    #[test]
+    fn the_address_shows_only_beside_a_live_code() {
+        let mut i = input(PairingStep::Showing);
+        assert_eq!(view(Lang::English, &i).address_line, None);
+        i.address = Some("192.168.1.20".into());
+        assert_eq!(view(Lang::English, &i).address_line.as_deref(), Some("This device's address: 192.168.1.20"));
+        i.step = PairingStep::Expired;
+        assert_eq!(view(Lang::English, &i).address_line, None);
     }
 
     #[test]

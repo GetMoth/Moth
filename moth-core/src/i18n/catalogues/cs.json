@@ -3993,5 +3993,19 @@
   "your estimate": "tvůj odhad",
   "{} 100%": "{} 100 %",
   "{} main + extras": "{} hlavní příběh + extra",
-  "{} main story": "{} hlavní příběh"
+  "{} main story": "{} hlavní příběh",
+  "Address": "Adresa",
+  "It was typed wrong too many times. Show a new code to try again.": "Kód byl příliš mnohokrát zadán špatně. Zobraz nový kód a zkus to znovu.",
+  "It's shown under the code on the other device.": "Je zobrazená pod kódem na druhém zařízení.",
+  "Lost the connection to {}. Show a new code to try again.": "Spojení se zařízením {} se přerušilo. Zobraz nový kód a zkus to znovu.",
+  "Pairing stopped": "Párování zastaveno",
+  "That isn't a local address. Type the one shown under the code on the other device.": "Tohle není místní adresa. Napiš tu, která je pod kódem na druhém zařízení.",
+  "The connection dropped": "Spojení se přerušilo",
+  "This device's address: {}": "Adresa tohoto zařízení: {}",
+  "Try this address": "Zkusit tuto adresu",
+  "Type its address": "Napsat jeho adresu",
+  "Type the other device's address": "Napiš adresu druhého zařízení",
+  "{} cancelled pairing.": "{} zrušil párování.",
+  "A session ends after {} with no input.": "Relace skončí po {} bez vstupu.",
+  "Show this device's address": "Zobrazit adresu tohoto zařízení"
 }

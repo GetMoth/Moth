@@ -618,6 +618,13 @@ describe("Game card", () => {
     expect(api.setGamePin).toHaveBeenCalledWith("1030300", 1);
   });
 
+  it("the Sessions tab says when idleness ends a session", async () => {
+    const user = userEvent.setup();
+    setup("1030300");
+    await user.click(await screen.findByRole("tab", { name: "Sessions" }));
+    expect(await screen.findByText("A session ends after 45 min with no input.")).toBeInTheDocument();
+  });
+
   it("'Total looks wrong?' opens the fix box: add time before Moth or as a dated missed session", async () => {
     const user = userEvent.setup();
     const api = setup("1030300");

@@ -988,6 +988,11 @@ only after the thread died), so a watcher restart does not add another pair.
   access) is simply not watched.
 - **Windows:** `GetLastInputInfo`.
 
+The card's Sessions tab says what the idle stop does, with this device's setting: "A session ends after 45 min
+with no input." (`SessionsTab::idle_line`, from `idle_minutes` loaded in `library.rs`). It is left out on Android,
+where nothing stops a session on idleness, and on a card with no sessions. The idle tail itself is never counted:
+the session ends at the last input and `choice_gap` asks once whether the gap counts (2026-12-10).
+
 With none available, idle stop simply never fires and the debug console
 says why. `cargo run --example idle_smoke_test` prints which backend the
 current session gets.
@@ -2686,6 +2691,17 @@ The cache lists owned and family-shared games alike and nothing local tells them
 
 Not measured, so not claimed: Flatpak and Deck paths, Windows paths on a real machine, how fresh
 `localconfig` is while Steam is closed.
+
+**Non-Steam games added to Steam (`moth-core/src/installed/steam_shortcuts.rs`, `read_shortcuts`, 2026-12-10).**
+`userdata/<account>/config/shortcuts.vdf` (binary key-values, the same types as `appinfo.vdf` without a string
+table) lists what the person added with "Add a Non-Steam Game": name, program, start folder, launch options and
+`LastPlayTime`. Hidden and nameless entries are left out; an entry from before Steam stored `appid` gets Steam's old
+id (CRC-32 of the quoted program and the name, high bit set). Play time comes from the same account's
+`localconfig.vdf`, keyed by the 32-bit shortcut id or by the 64-bit game id (`appid << 32 | 0x02000000`); both
+read as the same key in `steam_local::playtimes`. No entry is 0 minutes, and the later of the two last-played times
+is kept. The reader opens nothing beyond those two files of the picked account and gives an empty list for a
+missing or damaged file. Not wired into the library yet: where a shortcut's hours go (a game owned on another store,
+an emulator) is Nenad's call; nothing on a real Deck has been measured.
 
 **First-run step (`first_run_steam.rs`).** `first_run_steam_library` / `_rescan` return one `SteamLibraryRead`
 (state found, several accounts, no account, installed only, nothing; every account on the PC with name and
@@ -6275,6 +6291,17 @@ The pure parts (code, offer expiry and tries, SPAKE2 exchange and sealed channel
 ### Sync review round 21 notes
 
 - **AlreadyPaired proves the key with a MAC.** `Hello` no longer carries a key fingerprint: it carries `keyed` (this device holds a sync key) and a fresh 16-byte `nonce` (hex), and `PAIR_PROTOCOL` is 2, so a version 1 device is refused as another pairing version (the user sees the same screens as before). When both sides are keyed, `converse` sends `Message::Proof { mac }` and reads the peer's within the usual 10 s. `moth_core::pairing::proof::Transcript` builds the proof: HMAC-SHA256 (written over `sha2`, checked against the RFC 4231 vectors; no new crate) under a subkey derived from the sync key, over a domain label, the sender's role, `Channel::binding()` (a hash of the session's own channel key), both device ids and both nonces. The check is constant time. A proof that verifies settles as already paired on that side; one that does not (different keys, a proof reflected back, from another session or with a changed id) falls through to the normal merge flow, not an error. Nothing stable about the key crosses the wire any more. `Local` holds the `SyncKey` instead of a fingerprint. The offerer and joiner each settle on their own verification, so no `AlreadyPaired` message is sent; the variant stays only so an old or hostile peer's one is rejected as `Lost`.
+
+**No dead ends (2026-12-10, `install-pairing-wins`).** A router that blocks multicast used to leave two desktops with only "Try again", which searched the same way again. Now:
+- The code screen has "Show this device's address" (the first IPv4 address the code listens on). It stays hidden until asked, so a shared picture of the code carries no address (the page test "no screen puts the key or a full address in the text" still holds).
+- "Can't reach" offers "Type its address". `Cmd::TryAddress` (`address:<text>` from the page) joins again with the typed code at that address: `moth_core::pairing::typed_address` takes a local IPv4 address with or without a port and, without one, tries every port in `PAIRING_PORTS`. IPv6, names and public addresses are refused with "That isn't a local address…", because the listener is IPv4 only and a typed address must not reach the internet (the QR rule).
+- A scanned QR whose addresses are stale (a VPN or container interface, a changed lease) now falls back to the network search after one round instead of failing.
+- The other device cancelling shows "Pairing stopped" with its name (`PairingStep::Cancelled`) instead of the dialog vanishing; the showing device losing the connection after the code was accepted shows "The connection dropped" (`Dropped`) with "Show a new code", not "This code has expired". Five wrong tries still read as expired, with the reason in the body (`too_many_tries`).
+- "Show a new code" and "Back to my code" return the error when the code can't be shown, instead of doing nothing (`Session::act` returns a `Result`).
+- On a phone, "Pick a folder" is hidden on "Can't reach": the Android folder picker returns nothing, so it was a button that did nothing.
+- Not changed: "Pick a folder" on a desktop still closes pairing without exchanging the sync key, so the two devices only sync through the folder once the same key is set (Settings, Sync, "Use another device's code"). A merge that loses the network silently still waits up to `SESSION_WITHIN` (Cancel works).
+
+Manual addresses in Settings, Sync (`lan_sync::resolve_all`) accept a bare IPv6 address (`fe80::1`) and a bracketed one without a port, both on the sync port; before, `fe80::1` was read as host `fe80:` port `1`.
 
 ## IPC review round 1 notes
 

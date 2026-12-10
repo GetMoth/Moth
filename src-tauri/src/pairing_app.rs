@@ -261,7 +261,12 @@ pub fn pairing_join(app: tauri::AppHandle, text: String) -> IpcResult<Option<Pai
 pub fn pairing_act(state: tauri::State<AppState>, action: String) -> IpcResult<Option<PairingView>> {
     let Some(cmd) = Cmd::parse(&action) else { return Err(crate::ipc::IpcError::invalid("Unknown pairing action")) };
     let Some(session) = current() else { return Ok(None) };
-    session.act(cmd);
+    if let Err(e) = session.act(cmd) {
+        if e.is::<crate::pairing::BadAddress>() {
+            return Err(crate::ipc::IpcError::invalid(moth_core::i18n::tr(lang_of(&state), "That isn't a local address. Type the one shown under the code on the other device.")));
+        }
+        return Err(format!("{e:#}").into());
+    }
     let view = session.view(lang_of(&state));
     if view.is_none() {
         replace(None);
@@ -370,5 +375,6 @@ mod tests {
             assert!(Cmd::parse(a).is_some(), "{a}");
         }
         assert!(Cmd::parse("key").is_none());
+        assert_eq!(Cmd::parse("address: 192.168.1.20 "), Some(Cmd::TryAddress(" 192.168.1.20 ".into())));
     }
 }

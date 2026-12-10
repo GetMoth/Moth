@@ -1260,7 +1260,8 @@
       "has_adjustment": false,
       "tracked_hours": 27.1,
       "note": "Von Moth aufgezeichnet. Korrigiere es, wenn die Summe nicht stimmt. Davon 1h 26m aus der laufenden Aufzeichnung."
-    }
+    },
+    "idle_line": "A session ends after 45 Min. with no input."
   },
   "achievements": {
     "line": "23 von 46",

@@ -4,14 +4,15 @@ import type { MothApi } from "./MothApi";
 /**
  * Pairing for the dev fixture. Every view is `moth_core::pairing::view` generated (fixtures/pairing/*.json, written by
  * moth-core's `fixture_pairing` test). `?scene=pair-<name>` makes the dialog open on that frame: choose, showing, expired,
- * connecting, merge, merge-waiting, paired, wrong, unreachable, already-paired, self-scan, and the phone's `camera`, `denied`
+ * connecting, merge, merge-waiting, paired, wrong, unreachable, already-paired, self-scan, too-many-tries, cancelled, dropped, and the phone's `camera`, `denied`
  * and `typed` screens (phone width) and the Deck keypad (`?tv=1`). Typed codes: K7QM-2XDF joins; ZZZZ-ZZZZ is this device's own,
- * AAAA-AAAA is already paired, BBBB-BBBB cannot be reached, anything else is wrong. Only imported behind `import.meta.env.DEV`.
+ * AAAA-AAAA is already paired, BBBB-BBBB cannot be reached, anything else is wrong. A typed address joins when it is a
+ * local IPv4 address and is refused otherwise. Only imported behind `import.meta.env.DEV`.
  */
 
 const files = import.meta.glob<unknown>("./fixtures/pairing/*.json", { eager: true, import: "default" });
 
-type Name = "choose" | "showing" | "expired" | "connecting" | "merge" | "merge_waiting" | "paired" | "wrong" | "unreachable" | "already_paired" | "self_scan";
+type Name = "choose" | "showing" | "expired" | "connecting" | "merge" | "merge_waiting" | "paired" | "wrong" | "unreachable" | "already_paired" | "self_scan" | "too_many_tries" | "cancelled" | "dropped";
 
 function load(name: Name): PairingView {
   const found = files[`./fixtures/pairing/${name}.json`];
@@ -35,6 +36,9 @@ const START: Record<string, Name> = {
   "pair-unreachable": "unreachable",
   "pair-already-paired": "already_paired",
   "pair-self-scan": "self_scan",
+  "pair-too-many-tries": "too_many_tries",
+  "pair-cancelled": "cancelled",
+  "pair-dropped": "dropped",
 };
 
 const TYPED: Record<string, Name> = { ZZZZZZZZ: "self_scan", AAAAAAAA: "already_paired", BBBBBBBB: "unreachable" };
@@ -68,6 +72,13 @@ export function pairingFixture(): Pick<MothApi, "pairingOpen" | "pairingStatus" 
       return Promise.resolve(set(target));
     },
     pairingAct: (action) => {
+      if (action.startsWith("address:")) {
+        if (!/^(10|127|192\.168|172\.(1[6-9]|2\d|3[01]))\.[\d.]+(:\d+)?$/.test(action.slice(8))) {
+          return Promise.reject(new Error("That isn't a local address. Type the one shown under the code on the other device."));
+        }
+        next = "merge";
+        return Promise.resolve(set("connecting"));
+      }
       switch (action) {
         case "combine":
           return Promise.resolve(set("paired"));

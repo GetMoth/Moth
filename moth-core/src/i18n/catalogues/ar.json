@@ -4418,5 +4418,19 @@
   "your estimate": "تقديرك",
   "{} 100%": "{} ‏100%",
   "{} main + extras": "{} القصة الرئيسية + الإضافات",
-  "{} main story": "{} القصة الرئيسية"
+  "{} main story": "{} القصة الرئيسية",
+  "Address": "العنوان",
+  "It was typed wrong too many times. Show a new code to try again.": "أُدخل الرمز بشكل خاطئ مرات كثيرة. اعرض رمزًا جديدًا لتحاول مجددًا.",
+  "It's shown under the code on the other device.": "يظهر أسفل الرمز على الجهاز الآخر.",
+  "Lost the connection to {}. Show a new code to try again.": "انقطع الاتصال بـ {}. اعرض رمزًا جديدًا لتحاول مجددًا.",
+  "Pairing stopped": "توقف الإقران",
+  "That isn't a local address. Type the one shown under the code on the other device.": "هذا ليس عنوانًا محليًا. اكتب العنوان الظاهر أسفل الرمز على الجهاز الآخر.",
+  "The connection dropped": "انقطع الاتصال",
+  "This device's address: {}": "عنوان هذا الجهاز: {}",
+  "Try this address": "جرّب هذا العنوان",
+  "Type its address": "اكتب عنوانه",
+  "Type the other device's address": "اكتب عنوان الجهاز الآخر",
+  "{} cancelled pairing.": "ألغى {} الإقران.",
+  "A session ends after {} with no input.": "تنتهي الجلسة بعد {} دون أي إدخال.",
+  "Show this device's address": "اعرض عنوان هذا الجهاز"
 }

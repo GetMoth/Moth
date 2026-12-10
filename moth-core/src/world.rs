@@ -85,6 +85,8 @@ pub struct WorldParts {
     /// Why the last run couldn't read HowLongToBeat, while that holds.
     pub hltb_problem: Option<crate::hltb_problem::Problem>,
     pub lang: crate::i18n::Lang,
+    /// This device's idle stop in minutes; `None` where nothing stops a session on idleness (a phone).
+    pub idle_minutes: Option<u32>,
 }
 
 /// Everything loaded once per view build. Groups are games across stores.
@@ -113,6 +115,7 @@ pub struct WorldData {
     pub game_pass_leaving: Option<crate::game_pass::LeavingList>,
     pub hltb_problem: Option<crate::hltb_problem::Problem>,
     lang: crate::i18n::Lang,
+    idle_minutes: Option<u32>,
     card_index: HashMap<String, usize>,
     group_index: HashMap<String, usize>,
     session_index: HashMap<String, Vec<usize>>,
@@ -153,6 +156,7 @@ impl WorldData {
             game_pass_leaving: p.game_pass_leaving,
             hltb_problem: p.hltb_problem,
             lang: p.lang,
+            idle_minutes: p.idle_minutes,
             card_index,
             group_index,
             session_index,
@@ -751,6 +755,7 @@ pub fn card_view(w: &WorldData, appid: &str) -> Option<GameCardView> {
         release: release_input(w, &games, g),
         details: card_details(w, g),
         goal: card_goal(w, &g.ids),
+        idle_minutes: w.idle_minutes,
     };
     Some(game_card::build(&input))
 }

@@ -3668,5 +3668,19 @@
   "your estimate": "a te becslésed",
   "{} 100%": "{} 100%",
   "{} main + extras": "{} fő történet + extrák",
-  "{} main story": "{} fő történet"
+  "{} main story": "{} fő történet",
+  "Address": "Cím",
+  "It was typed wrong too many times. Show a new code to try again.": "A kódot túl sokszor írták be rosszul. Az újrapróbáláshoz mutass új kódot.",
+  "It's shown under the code on the other device.": "A másik eszközön a kód alatt látható.",
+  "Lost the connection to {}. Show a new code to try again.": "Megszakadt a kapcsolat ezzel: {}. Az újrapróbáláshoz mutass új kódot.",
+  "Pairing stopped": "A párosítás leállt",
+  "That isn't a local address. Type the one shown under the code on the other device.": "Ez nem helyi cím. Írd be azt, amelyik a másik eszközön a kód alatt látható.",
+  "The connection dropped": "Megszakadt a kapcsolat",
+  "This device's address: {}": "Ennek az eszköznek a címe: {}",
+  "Try this address": "Próbáld ezt a címet",
+  "Type its address": "Cím beírása",
+  "Type the other device's address": "Írd be a másik eszköz címét",
+  "{} cancelled pairing.": "{} megszakította a párosítást.",
+  "A session ends after {} with no input.": "A menet {} bevitel nélkül véget ér.",
+  "Show this device's address": "Az eszköz címének megjelenítése"
 }

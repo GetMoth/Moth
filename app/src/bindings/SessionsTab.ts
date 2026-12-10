@@ -24,4 +24,8 @@ busiest_month: number | null,
 /**
  * "8 earlier sessions"
  */
-earlier_label: string | null, fix: FixHours, };
+earlier_label: string | null, fix: FixHours, 
+/**
+ * "A session ends after 45 min with no input.", where an idle stop applies.
+ */
+idle_line: string | null, };

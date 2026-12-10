@@ -112,6 +112,9 @@ describe("the pairing flow, desktop", () => {
     ["pair-unreachable", "Can't reach Mira's phone. Use the same Wi-Fi, or pick a shared folder.", "Try again"],
     ["pair-already-paired", "You're already paired with Mira's phone. Nothing to do.", "Done"],
     ["pair-self-scan", "That's this device's own code. Enter it on your other device instead.", "Back to my code"],
+    ["pair-too-many-tries", "It was typed wrong too many times. Show a new code to try again.", "Show a new code"],
+    ["pair-cancelled", "Mira's phone cancelled pairing.", "Done"],
+    ["pair-dropped", "Lost the connection to Mira's phone. Show a new code to try again.", "Show a new code"],
   ])("%s reads like its frame", async (scene, sentence, button) => {
     stage(scene, flow());
     const d = await dialog();
@@ -128,6 +131,44 @@ describe("the pairing flow, desktop", () => {
     await user.click(await within(d).findByRole("button", { name: "Pick a folder" }));
     await waitFor(() => expect(pick).toHaveBeenCalled());
     await waitFor(() => expect(onClose).toHaveBeenCalled());
+  });
+
+  it("a shown code gives this device's address only when asked", async () => {
+    const user = userEvent.setup();
+    stage("pair-showing", flow());
+    const d = await dialog();
+    await user.click(await within(d).findByRole("button", { name: "Show this device's address" }));
+    expect(within(d).getByText("This device's address: 192.168.1.20")).toBeInTheDocument();
+  });
+
+  it("an unreachable device can be reached by typing its address, and a bad one says so and keeps the form", async () => {
+    const user = userEvent.setup();
+    const { api } = stage("pair-unreachable", flow());
+    const act = vi.spyOn(api, "pairingAct");
+    const d = await dialog();
+    await user.click(await within(d).findByRole("button", { name: "Type its address" }));
+    expect(within(d).getByText("It's shown under the code on the other device.")).toBeInTheDocument();
+    const field = within(d).getByLabelText("Address");
+    await user.type(field, "8.8.8.8");
+    await user.click(within(d).getByRole("button", { name: "Try this address" }));
+    expect(await within(d).findByRole("alert")).toHaveTextContent("That isn't a local address. Type the one shown under the code on the other device.");
+    expect(within(d).getByLabelText("Address")).toBeInTheDocument();
+    await user.clear(field);
+    await user.type(field, " 192.168.1.20 ");
+    await user.click(within(d).getByRole("button", { name: "Try this address" }));
+    expect(act).toHaveBeenLastCalledWith("address:192.168.1.20");
+    expect(await within(d).findByTestId("pair-mine", {}, { timeout: 3000 })).toHaveTextContent("1,250");
+  });
+
+  it("a first load that fails offers Try again", async () => {
+    const user = userEvent.setup();
+    let calls = 0;
+    const base = fixtureApi();
+    stage(null, flow(), { pairingOpen: (mode) => (++calls === 1 ? Promise.reject(new Error("Port busy")) : base.pairingOpen(mode)) });
+    const d = await dialog();
+    expect(await within(d).findByRole("alert")).toHaveTextContent("Port busy");
+    await user.click(within(d).getByRole("button", { name: "Try again" }));
+    expect(await within(d).findByRole("button", { name: /^Show a code on this device/ })).toBeInTheDocument();
   });
 
   it("a wrong code can be typed again from the same dialog", async () => {
@@ -147,6 +188,13 @@ describe("the pairing flow, desktop", () => {
 });
 
 describe("the pairing flow, phone", () => {
+  it("an unreachable device on a phone offers no folder picker, which a phone cannot open", async () => {
+    stage("pair-unreachable", flow(), {}, { width: 390 });
+    const d = await dialog();
+    expect(await within(d).findByRole("button", { name: "Type its address" })).toBeInTheDocument();
+    await waitFor(() => expect(within(d).queryByRole("button", { name: "Pick a folder" })).toBeNull());
+  });
+
   it("the join side opens the camera and a scan joins", async () => {
     const user = userEvent.setup();
     const { api } = stage(null, flow(), {}, { width: 390 });

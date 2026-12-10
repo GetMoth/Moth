@@ -4,4 +4,9 @@ import type { PairingDeviceCard } from "./PairingDeviceCard";
 import type { PairingMergeView } from "./PairingMergeView";
 import type { PairingStep } from "./PairingStep";
 
-export type PairingView = { step: PairingStep, title: string, body: string, this_device: PairingDeviceCard, other_device: PairingDeviceCard | null, code: string | null, qr: string | null, seconds_left: bigint | null, countdown: string | null, expires_line: string | null, merge: PairingMergeView | null, primary: string | null, secondary: string | null, copy: PairingCopy, };
+export type PairingView = { step: PairingStep, title: string, body: string, this_device: PairingDeviceCard, other_device: PairingDeviceCard | null, code: string | null, qr: string | null, seconds_left: bigint | null, countdown: string | null, expires_line: string | null, 
+/**
+ * "This device's address: 192.168.1.20", while a code is shown; the page shows it only when asked, so a
+ * shared picture of the code does not carry it.
+ */
+address_line: string | null, merge: PairingMergeView | null, primary: string | null, secondary: string | null, copy: PairingCopy, };

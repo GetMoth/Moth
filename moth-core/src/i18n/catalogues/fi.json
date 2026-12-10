@@ -3665,5 +3665,19 @@
   "your estimate": "oma arviosi",
   "{} 100%": "{} 100 %",
   "{} main + extras": "{} päätarina + lisät",
-  "{} main story": "{} päätarina"
+  "{} main story": "{} päätarina",
+  "Address": "Osoite",
+  "It was typed wrong too many times. Show a new code to try again.": "Koodi kirjoitettiin väärin liian monta kertaa. Näytä uusi koodi ja yritä uudelleen.",
+  "It's shown under the code on the other device.": "Se näkyy koodin alla toisella laitteella.",
+  "Lost the connection to {}. Show a new code to try again.": "Yhteys laitteeseen {} katkesi. Näytä uusi koodi ja yritä uudelleen.",
+  "Pairing stopped": "Pariliitos keskeytyi",
+  "That isn't a local address. Type the one shown under the code on the other device.": "Tämä ei ole paikallinen osoite. Kirjoita osoite, joka näkyy koodin alla toisella laitteella.",
+  "The connection dropped": "Yhteys katkesi",
+  "This device's address: {}": "Tämän laitteen osoite: {}",
+  "Try this address": "Kokeile tätä osoitetta",
+  "Type its address": "Kirjoita sen osoite",
+  "Type the other device's address": "Kirjoita toisen laitteen osoite",
+  "{} cancelled pairing.": "{} perui pariliitoksen.",
+  "A session ends after {} with no input.": "Istunto päättyy, kun syötettä ei tule {}.",
+  "Show this device's address": "Näytä tämän laitteen osoite"
 }

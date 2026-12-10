@@ -4110,5 +4110,19 @@
   "your estimate": "твоя оцінка",
   "{} 100%": "{} 100%",
   "{} main + extras": "{} основний сюжет + додатки",
-  "{} main story": "{} основний сюжет"
+  "{} main story": "{} основний сюжет",
+  "Address": "Адреса",
+  "It was typed wrong too many times. Show a new code to try again.": "Код забагато разів введено неправильно. Покажи новий код, щоб спробувати знову.",
+  "It's shown under the code on the other device.": "Вона показана під кодом на іншому пристрої.",
+  "Lost the connection to {}. Show a new code to try again.": "З'єднання з {} втрачено. Покажи новий код, щоб спробувати знову.",
+  "Pairing stopped": "Сполучення зупинено",
+  "That isn't a local address. Type the one shown under the code on the other device.": "Це не локальна адреса. Введи ту, що показана під кодом на іншому пристрої.",
+  "The connection dropped": "З'єднання перервалося",
+  "This device's address: {}": "Адреса цього пристрою: {}",
+  "Try this address": "Спробувати цю адресу",
+  "Type its address": "Ввести його адресу",
+  "Type the other device's address": "Введи адресу іншого пристрою",
+  "{} cancelled pairing.": "{} скасував сполучення.",
+  "A session ends after {} with no input.": "Сесія завершується після {} без введення.",
+  "Show this device's address": "Показати адресу цього пристрою"
 }

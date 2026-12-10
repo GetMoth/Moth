@@ -4110,5 +4110,19 @@
   "your estimate": "tvoja procena",
   "{} 100%": "{} 100%",
   "{} main + extras": "{} glavna priča + dodaci",
-  "{} main story": "{} glavna priča"
+  "{} main story": "{} glavna priča",
+  "Address": "Adresa",
+  "It was typed wrong too many times. Show a new code to try again.": "Kod je previše puta pogrešno unet. Prikaži novi kod da probaš ponovo.",
+  "It's shown under the code on the other device.": "Prikazana je ispod koda na drugom uređaju.",
+  "Lost the connection to {}. Show a new code to try again.": "Veza sa {} je prekinuta. Prikaži novi kod da probaš ponovo.",
+  "Pairing stopped": "Uparivanje je zaustavljeno",
+  "That isn't a local address. Type the one shown under the code on the other device.": "To nije lokalna adresa. Unesi onu koja je prikazana ispod koda na drugom uređaju.",
+  "The connection dropped": "Veza je prekinuta",
+  "This device's address: {}": "Adresa ovog uređaja: {}",
+  "Try this address": "Probaj ovu adresu",
+  "Type its address": "Unesi njegovu adresu",
+  "Type the other device's address": "Unesi adresu drugog uređaja",
+  "{} cancelled pairing.": "{} je otkazao uparivanje.",
+  "A session ends after {} with no input.": "Sesija se završava posle {} bez unosa.",
+  "Show this device's address": "Prikaži adresu ovog uređaja"
 }

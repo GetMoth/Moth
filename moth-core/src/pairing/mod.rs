@@ -8,7 +8,7 @@ pub mod preview;
 pub mod proof;
 pub mod view;
 
-pub use code::{display, generate, normalise, parse_scan, qr_payload, Scan, CODE_LEN};
+pub use code::{display, generate, normalise, parse_scan, qr_payload, typed_address, Scan, CODE_LEN};
 pub use exchange::{start, Channel, Message, Pake, PairError, Role, SeededRng, PAIR_PROTOCOL};
 pub use offer::{countdown, Offer, OfferRefusal, MAX_WRONG_TRIES, OFFER_TTL_SECS};
 pub use proof::{nonce_hex, Transcript, PROOF_NONCE_LEN};

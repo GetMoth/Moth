@@ -12,6 +12,18 @@ use moth_core::pairing::{self, choose_giver, Channel, Counts, DeviceKind, Messag
 use crate::device_sync::random_bytes;
 
 
+/// A typed address that is not a local IPv4 address, or one typed before any code was.
+#[derive(Debug)]
+pub struct BadAddress;
+
+impl std::fmt::Display for BadAddress {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("not a local address")
+    }
+}
+
+impl std::error::Error for BadAddress {}
+
 pub const PAIRING_PORTS: std::ops::RangeInclusive<u16> = 47800..=47809;
 
 fn bind_pairing_listener() -> std::io::Result<TcpListener> {
@@ -79,7 +91,7 @@ pub trait Effects: Send + Sync + 'static {
     fn paired(&self, peer: &Peer, ip: IpAddr, role: Role) -> String;
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Cmd {
     Combine,
     Cancel,
@@ -88,10 +100,15 @@ pub enum Cmd {
     BackToCode,
     BackToChoose,
     Done,
+    /// Join again at an address the person typed (`address:<text>`).
+    TryAddress(String),
 }
 
 impl Cmd {
     pub fn parse(text: &str) -> Option<Self> {
+        if let Some(addr) = text.strip_prefix("address:") {
+            return Some(Self::TryAddress(addr.to_string()));
+        }
         Some(match text {
             "combine" => Self::Combine,
             "cancel" => Self::Cancel,
@@ -237,7 +254,8 @@ impl Session {
             (PairingStep::Showing | PairingStep::Expired, Some(o)) => Some(o.seconds_left(now)),
             _ => None,
         };
-        let dead = s.offer.as_ref().is_some_and(|o| !o.is_used() && o.may_try(now).is_err());
+        let refusal = s.offer.as_ref().filter(|o| !o.is_used()).and_then(|o| o.may_try(now).err());
+        let dead = refusal.is_some();
         let step = if s.step == PairingStep::Showing && (seconds_left == Some(0) || dead) { PairingStep::Expired } else { s.step };
         let qr = s.code.as_deref().filter(|_| matches!(step, PairingStep::Showing)).map(|c| pairing::qr_payload(c, &s.addrs));
         let theirs = s.peer.as_ref().map(|p| p.counts);
@@ -255,16 +273,22 @@ impl Session {
             theirs,
             folder: self.local.folder.clone(),
             waiting_on_other: s.waiting,
+            address: s.addrs.iter().find(|a| a.is_ipv4()).map(|a| a.ip().to_string()),
+            too_many_tries: step == PairingStep::Expired && refusal == Some(OfferRefusal::Dead),
         };
         Some(pairing::view(lang, &input))
     }
 
-    pub fn act(self: &Arc<Self>, cmd: Cmd) {
+    /// Errors are the person's to see: a new code that could not be shown, an address Moth can't use.
+    pub fn act(self: &Arc<Self>, cmd: Cmd) -> Result<()> {
         match cmd {
             Cmd::Combine => self.st().cmds.push_back(Cmd::Combine),
             Cmd::Cancel | Cmd::Done => self.close(),
-            Cmd::NewCode => {
-                let _ = self.show();
+            Cmd::NewCode => self.show()?,
+            Cmd::TryAddress(text) => {
+                let addrs = pairing::typed_address(&text, PAIRING_PORTS.clone()).ok_or(BadAddress)?;
+                let code = self.st().join.as_ref().map(|(code, _)| code.clone()).ok_or(BadAddress)?;
+                self.start_join(code, addrs);
             }
             Cmd::Retry => {
                 let join = self.st().join.clone();
@@ -281,7 +305,7 @@ impl Session {
                     let mut s = self.st();
                     s.step = PairingStep::Showing;
                 } else {
-                    let _ = self.show();
+                    self.show()?;
                 }
             }
             Cmd::BackToChoose => {
@@ -291,6 +315,7 @@ impl Session {
                 s.step = PairingStep::Choose;
             }
         }
+        Ok(())
     }
 
     /// Shows a fresh code and starts waiting for the other device.
@@ -472,11 +497,12 @@ impl Session {
             return;
         }
         match fail {
-            Fail::Ended => self.close(),
+            Fail::Ended => self.set_step(attempt, PairingStep::Cancelled),
             Fail::Wrong => self.set_step(attempt, PairingStep::Wrong),
+            Fail::Lost if role == Role::Offerer => self.set_step(attempt, PairingStep::Dropped),
             Fail::Lost => {
                 self.set_peer(attempt, None);
-                self.set_step(attempt, if role == Role::Offerer { PairingStep::Expired } else { PairingStep::Unreachable });
+                self.set_step(attempt, PairingStep::Unreachable);
             }
         }
     }
@@ -498,7 +524,7 @@ impl Session {
 
     fn run_join(self: Arc<Self>, code: String, addrs: Vec<SocketAddr>, attempt: u64) {
         let until = Instant::now() + self.fx.connect_within();
-        let mut tried_nearby = !addrs.is_empty();
+        let mut tried_nearby = false;
         let mut list: Vec<Target> = addrs.into_iter().map(Target::alone).collect();
         let mut connected = None;
         let nonce = fresh_nonce();
@@ -531,7 +557,12 @@ impl Session {
                 self.after_failure(attempt, Fail::Wrong, Role::Joiner);
                 return;
             }
-            if list.is_empty() && tried_nearby {
+            if !tried_nearby {
+                let mut nearby = self.fx.nearby();
+                nearby.retain(|t| !list.contains(t));
+                list.extend(nearby);
+                tried_nearby = true;
+            } else if list.is_empty() {
                 std::thread::sleep(Duration::from_millis(500));
                 list = self.fx.nearby();
             } else {
@@ -797,10 +828,10 @@ mod tests {
         assert_eq!(va.theirs_label, "games on Mira's phone");
         std::thread::sleep(Duration::from_millis(400));
         assert!(fb.adopted.lock().unwrap().is_empty() && fa.adopted.lock().unwrap().is_empty(), "nothing is shared before Combine");
-        sb.act(Cmd::Combine);
+        sb.act(Cmd::Combine).unwrap();
         std::thread::sleep(Duration::from_millis(400));
         assert!(fb.adopted.lock().unwrap().is_empty(), "the key waits for both people");
-        sa.act(Cmd::Combine);
+        sa.act(Cmd::Combine).unwrap();
         wait_for("both paired", || step_of(&sa) == Some(PairingStep::Paired) && step_of(&sb) == Some(PairingStep::Paired));
         assert_eq!(*fb.adopted.lock().unwrap(), vec!["KEY-A".to_string()], "the offerer wins a tie and gives its key");
         assert!(fa.adopted.lock().unwrap().is_empty());
@@ -817,10 +848,10 @@ mod tests {
         let (sa, fa, sb, fb) = two(local("A", DeviceKind::Pc, 10, 1, None), local("B", DeviceKind::Phone, 20, 3, None), "KEY-A", "KEY-B");
         sb.join(&sa.view(moth_core::i18n::Lang::English).unwrap().qr.unwrap());
         wait_for("merge", || step_of(&sa) == Some(PairingStep::Merge) && step_of(&sb) == Some(PairingStep::Merge));
-        sa.act(Cmd::Combine);
+        sa.act(Cmd::Combine).unwrap();
         std::thread::sleep(Duration::from_millis(400));
         assert!(fa.adopted.lock().unwrap().is_empty() && step_of(&sa) == Some(PairingStep::Merge), "one press moves nothing");
-        sb.act(Cmd::Combine);
+        sb.act(Cmd::Combine).unwrap();
         wait_for("paired", || step_of(&sa) == Some(PairingStep::Paired) && step_of(&sb) == Some(PairingStep::Paired));
         assert_eq!(*fa.adopted.lock().unwrap(), vec!["KEY-B".to_string()]);
         assert!(fb.adopted.lock().unwrap().is_empty());
@@ -831,8 +862,9 @@ mod tests {
         let (sa, fa, sb, fb) = two(local("A", DeviceKind::Pc, 10, 1, None), local("B", DeviceKind::Phone, 20, 1, None), "KEY-A", "KEY-B");
         sb.join(&sa.view(moth_core::i18n::Lang::English).unwrap().qr.unwrap());
         wait_for("merge", || step_of(&sa) == Some(PairingStep::Merge) && step_of(&sb) == Some(PairingStep::Merge));
-        sb.act(Cmd::Cancel);
-        wait_for("the other side to close", || sa.view(moth_core::i18n::Lang::English).is_none());
+        sb.act(Cmd::Cancel).unwrap();
+        wait_for("the other side to say so", || step_of(&sa) == Some(PairingStep::Cancelled));
+        assert_eq!(sa.view(moth_core::i18n::Lang::English).unwrap().body, "B cancelled pairing.");
         assert!(sb.view(moth_core::i18n::Lang::English).is_none());
         assert!(fa.adopted.lock().unwrap().is_empty() && fb.adopted.lock().unwrap().is_empty());
         assert!(fa.paired.lock().unwrap().is_empty() && fb.paired.lock().unwrap().is_empty());
@@ -853,6 +885,7 @@ mod tests {
         sb.join(&qr);
         wait_for("the dead code to be refused", || step_of(&sb) == Some(PairingStep::Wrong));
         assert_eq!(step_of(&sa), Some(PairingStep::Expired));
+        assert_eq!(sa.view(moth_core::i18n::Lang::English).unwrap().body, "It was typed wrong too many times. Show a new code to try again.");
     }
 
     #[test]
@@ -866,7 +899,7 @@ mod tests {
         sb.join(&qr);
         wait_for("expired code refused", || step_of(&sb) == Some(PairingStep::Wrong));
         let old = qr.clone();
-        sa.act(Cmd::NewCode);
+        sa.act(Cmd::NewCode).unwrap();
         let v = sa.view(moth_core::i18n::Lang::English).unwrap();
         assert_eq!(v.step, PairingStep::Showing);
         assert_ne!(v.qr.unwrap(), old);
@@ -881,7 +914,7 @@ mod tests {
         assert_eq!(v.step, PairingStep::SelfScan);
         assert_eq!(v.body, "That's this device's own code. Enter it on your other device instead.");
         assert_eq!(v.code.as_deref(), Some(code.as_str()));
-        sa.act(Cmd::BackToCode);
+        sa.act(Cmd::BackToCode).unwrap();
         let v = sa.view(moth_core::i18n::Lang::English).unwrap();
         assert_eq!((v.step, v.code), (PairingStep::Showing, Some(code)));
     }
@@ -890,9 +923,9 @@ mod tests {
     fn going_back_to_a_code_whose_announcement_is_gone_shows_a_fresh_one() {
         let (sa, _fa, _sb, _fb) = two(local("A", DeviceKind::Pc, 1, 1, None), local("B", DeviceKind::Phone, 1, 1, None), "KEY-A", "KEY-B");
         let old = sa.view(moth_core::i18n::Lang::English).unwrap().code.unwrap();
-        sa.act(Cmd::BackToChoose);
+        sa.act(Cmd::BackToChoose).unwrap();
         assert_eq!(step_of(&sa), Some(PairingStep::Choose));
-        sa.act(Cmd::BackToCode);
+        sa.act(Cmd::BackToCode).unwrap();
         let v = sa.view(moth_core::i18n::Lang::English).unwrap();
         assert_eq!(v.step, PairingStep::Showing);
         assert_ne!(v.code.unwrap(), old);
@@ -994,7 +1027,7 @@ mod tests {
         let mut raw = raw_join(&sa, "dev-raw");
         wait_for("merge", || step_of(&sa) == Some(PairingStep::Merge));
         write_frame(&mut raw.stream, &raw.chan.seal(random_bytes(), &Message::AlreadyPaired).unwrap()).unwrap();
-        wait_for("the pairing to fail", || step_of(&sa) == Some(PairingStep::Expired));
+        wait_for("the pairing to fail", || step_of(&sa) == Some(PairingStep::Dropped));
         assert!(fa.paired.lock().unwrap().is_empty() && fa.adopted.lock().unwrap().is_empty());
     }
 
@@ -1003,8 +1036,8 @@ mod tests {
         let (sa, fa, sb, fb) = two(local("A", DeviceKind::Pc, 20, 3, Some(1)), local("B", DeviceKind::Phone, 10, 1, Some(2)), "KEY-A", "KEY-B");
         sb.join(&sa.view(moth_core::i18n::Lang::English).unwrap().qr.unwrap());
         wait_for("both on the merge preview", || step_of(&sa) == Some(PairingStep::Merge) && step_of(&sb) == Some(PairingStep::Merge));
-        sa.act(Cmd::Combine);
-        sb.act(Cmd::Combine);
+        sa.act(Cmd::Combine).unwrap();
+        sb.act(Cmd::Combine).unwrap();
         wait_for("paired", || step_of(&sa) == Some(PairingStep::Paired) && step_of(&sb) == Some(PairingStep::Paired));
         assert_eq!(fb.adopted.lock().unwrap().as_slice(), ["KEY-A"]);
         assert!(fa.adopted.lock().unwrap().is_empty());
@@ -1078,9 +1111,33 @@ mod tests {
         wait_for("unreachable", || step_of(&s) == Some(PairingStep::Unreachable));
         let v = s.view(moth_core::i18n::Lang::English).unwrap();
         assert_eq!(v.body, "Can't reach the other device. Use the same Wi-Fi, or pick a shared folder.");
-        s.act(Cmd::Retry);
+        s.act(Cmd::Retry).unwrap();
         assert_eq!(step_of(&s), Some(PairingStep::Connecting));
         wait_for("unreachable again", || step_of(&s) == Some(PairingStep::Unreachable));
+    }
+
+    #[test]
+    fn a_typed_address_joins_where_the_search_found_nothing_and_a_bad_one_says_so() {
+        let (sa, _fa, sb, _fb) = two(local("A", DeviceKind::Pc, 1, 1, None), local("B", DeviceKind::Phone, 1, 1, None), "KEY-A", "KEY-B");
+        assert!(sb.act(Cmd::TryAddress("127.0.0.1:47800".into())).is_err(), "no code typed yet");
+        let dead = TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap();
+        let addr = showing_address(&sa);
+        assert_eq!(sa.view(moth_core::i18n::Lang::English).unwrap().address_line.as_deref(), Some("This device's address: 127.0.0.1"));
+        sb.join(&format!("moth-pair:1?c={}&a={dead}", code_of(&sa)));
+        for bad in ["moth-pc", "8.8.8.8", "fe80::1"] {
+            assert!(sb.act(Cmd::TryAddress(bad.into())).unwrap_err().is::<BadAddress>(), "{bad}");
+        }
+        sb.act(Cmd::parse(&format!("address:{addr}")).unwrap()).unwrap();
+        wait_for("the typed address to reach the code", || step_of(&sa) == Some(PairingStep::Merge) && step_of(&sb) == Some(PairingStep::Merge));
+    }
+
+    #[test]
+    fn stale_qr_addresses_fall_back_to_the_network_search() {
+        let (sa, _fa, sb, fb) = two(local("A", DeviceKind::Pc, 1, 1, None), local("B", DeviceKind::Phone, 1, 1, None), "KEY-A", "KEY-B");
+        let dead = TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap();
+        *fb.near.lock().unwrap() = vec![Target { instance: "a".into(), addr: showing_address(&sa) }];
+        sb.join(&format!("moth-pair:1?c={}&a={dead}", code_of(&sa)));
+        wait_for("the search to find it", || step_of(&sa) == Some(PairingStep::Merge) && step_of(&sb) == Some(PairingStep::Merge));
     }
 
     #[test]
@@ -1100,8 +1157,8 @@ mod tests {
         sb.join(&sa.view(moth_core::i18n::Lang::English).unwrap().qr.unwrap());
         wait_for("merge", || step_of(&sa) == Some(PairingStep::Merge));
         seen.push(serde_json::to_string(&sa.view(moth_core::i18n::Lang::English).unwrap()).unwrap());
-        sb.act(Cmd::Combine);
-        sa.act(Cmd::Combine);
+        sb.act(Cmd::Combine).unwrap();
+        sa.act(Cmd::Combine).unwrap();
         wait_for("paired", || step_of(&sb) == Some(PairingStep::Paired));
         seen.push(serde_json::to_string(&sb.view(moth_core::i18n::Lang::English).unwrap()).unwrap());
         seen.push(serde_json::to_string(&sa.view(moth_core::i18n::Lang::English).unwrap()).unwrap());
@@ -1115,10 +1172,10 @@ mod tests {
         let (sa, fa, sb, fb) = two(local("A", DeviceKind::Pc, 10, 3, None), local("B", DeviceKind::Phone, 20, 1, None), "KEY-A", "KEY-B");
         sb.join(&sa.view(moth_core::i18n::Lang::English).unwrap().qr.unwrap());
         wait_for("merge", || step_of(&sa) == Some(PairingStep::Merge) && step_of(&sb) == Some(PairingStep::Merge));
-        sb.act(Cmd::Combine);
+        sb.act(Cmd::Combine).unwrap();
         std::thread::sleep(Duration::from_millis(400));
-        sb.act(Cmd::Cancel);
-        wait_for("the other side to close", || sa.view(moth_core::i18n::Lang::English).is_none());
+        sb.act(Cmd::Cancel).unwrap();
+        wait_for("the other side to say so", || step_of(&sa) == Some(PairingStep::Cancelled));
         assert!(fa.adopted.lock().unwrap().is_empty() && fb.adopted.lock().unwrap().is_empty() && fa.paired.lock().unwrap().is_empty() && fb.paired.lock().unwrap().is_empty());
     }
 
@@ -1170,7 +1227,7 @@ mod tests {
         let (sa, fa, _sb, _fb) = two(local("A", DeviceKind::Pc, 10, 3, None), local("B", DeviceKind::Phone, 20, 1, None), "KEY-A", "KEY-B");
         let mut raw = raw_join(&sa, "dev-raw");
         wait_for("merge", || step_of(&sa) == Some(PairingStep::Merge));
-        sa.act(Cmd::Combine);
+        sa.act(Cmd::Combine).unwrap();
         let combine = random_bytes();
         write_frame(&mut raw.stream, &raw.chan.seal(combine, &Message::Combine).unwrap()).unwrap();
         loop {
@@ -1184,7 +1241,8 @@ mod tests {
             }
         }
         drop(raw);
-        wait_for("a failure step", || step_of(&sa) == Some(PairingStep::Expired));
+        wait_for("a failure step", || step_of(&sa) == Some(PairingStep::Dropped));
+        assert_eq!(sa.view(moth_core::i18n::Lang::English).unwrap().primary.as_deref(), Some("Show a new code"));
         assert!(fa.paired.lock().unwrap().is_empty());
     }
 
@@ -1219,7 +1277,7 @@ mod tests {
             std::thread::sleep(Duration::from_millis(100));
         }
         assert!(sa.refuse_reason().is_none(), "six bad frames used no tries");
-        sa.act(Cmd::NewCode);
+        sa.act(Cmd::NewCode).unwrap();
         assert_eq!(*fa.events.lock().unwrap(), ["up", "down", "up"]);
     }
 

@@ -3737,5 +3737,19 @@
   "your estimate": "la tua stima",
   "{} 100%": "{} 100%",
   "{} main + extras": "{} storia principale + extra",
-  "{} main story": "{} storia principale"
+  "{} main story": "{} storia principale",
+  "Address": "Indirizzo",
+  "It was typed wrong too many times. Show a new code to try again.": "Il codice è stato digitato male troppe volte. Mostra un nuovo codice per riprovare.",
+  "It's shown under the code on the other device.": "È mostrato sotto il codice sull'altro dispositivo.",
+  "Lost the connection to {}. Show a new code to try again.": "Connessione con {} persa. Mostra un nuovo codice per riprovare.",
+  "Pairing stopped": "Abbinamento interrotto",
+  "That isn't a local address. Type the one shown under the code on the other device.": "Non è un indirizzo locale. Digita quello mostrato sotto il codice sull'altro dispositivo.",
+  "The connection dropped": "La connessione si è interrotta",
+  "This device's address: {}": "Indirizzo di questo dispositivo: {}",
+  "Try this address": "Prova questo indirizzo",
+  "Type its address": "Digita il suo indirizzo",
+  "Type the other device's address": "Digita l'indirizzo dell'altro dispositivo",
+  "{} cancelled pairing.": "{} ha annullato l'abbinamento.",
+  "A session ends after {} with no input.": "Una sessione termina dopo {} senza input.",
+  "Show this device's address": "Mostra l'indirizzo di questo dispositivo"
 }

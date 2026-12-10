@@ -1,7 +1,7 @@
 //! Reads the signed-in Steam account's library from Steam's own files on this PC: no key, no
 //! sign-in, no network, nothing written. Only `config/loginusers.vdf`, the account's
-//! `localconfig.vdf`, `appcache/appinfo.vdf` and the folder names in `appcache/librarycache` are
-//! opened; `config.vdf`, `ssfn*` and `licensecache` never are. See src-tauri/README.md,
+//! `localconfig.vdf` and `shortcuts.vdf`, `appcache/appinfo.vdf` and the folder names in
+//! `appcache/librarycache` are opened; `config.vdf`, `ssfn*` and `licensecache` never are. See src-tauri/README.md,
 //! "Steam library from the PC".
 
 use std::io::Read;
@@ -9,11 +9,14 @@ use std::path::{Path, PathBuf};
 
 use moth_core::installed::locations::locations;
 use moth_core::installed::steam_local::{self, LocalAccount, LocalGame};
+use moth_core::installed::steam_shortcuts::{self, LocalShortcut};
 
 use crate::installed_scan::{read_capped, steam_roots, Env};
 
 /// Steam's `appinfo.vdf` grows with every app the client has seen; real ones are a few MB.
 const MAX_APPINFO_BYTES: u64 = 256 * 1024 * 1024;
+/// A `shortcuts.vdf` with icons and tags for hundreds of entries stays well under a megabyte.
+const MAX_SHORTCUTS_BYTES: u64 = 16 * 1024 * 1024;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum LocalRead {
@@ -26,13 +29,13 @@ pub enum LocalRead {
     Found { accounts: Vec<LocalAccount>, chosen: LocalAccount, games: Vec<LocalGame> },
 }
 
-fn read_binary_capped(path: &Path) -> Option<Vec<u8>> {
+fn read_binary_capped(path: &Path, max: u64) -> Option<Vec<u8>> {
     if !std::fs::metadata(path).is_ok_and(|m| m.is_file()) {
         return None;
     }
     let mut bytes = Vec::new();
-    std::fs::File::open(path).ok()?.take(MAX_APPINFO_BYTES + 1).read_to_end(&mut bytes).ok()?;
-    (bytes.len() as u64 <= MAX_APPINFO_BYTES).then_some(bytes)
+    std::fs::File::open(path).ok()?.take(max + 1).read_to_end(&mut bytes).ok()?;
+    (bytes.len() as u64 <= max).then_some(bytes)
 }
 
 fn cached_folder_names(dir: &Path) -> Vec<String> {
@@ -58,19 +61,49 @@ pub fn is_steam_folder(folder: &Path) -> bool {
     folder.join("steamapps").is_dir() || folder.join("config").is_dir()
 }
 
-fn read_in(roots: Vec<PathBuf>, want: Option<&str>) -> LocalRead {
+/// The Steam root, its accounts and the picked one, the way `read` chooses them.
+fn root_and_account(roots: &[PathBuf], want: Option<&str>) -> Result<(PathBuf, Vec<LocalAccount>, LocalAccount), LocalRead> {
     let Some(root) = roots.iter().find(|r| is_steam_folder(r)) else {
-        return LocalRead::NotInstalled;
+        return Err(LocalRead::NotInstalled);
     };
     let accounts = read_capped(&root.join("config").join("loginusers.vdf")).map(|t| steam_local::accounts(&t)).unwrap_or_default();
     let Some(chosen) = want.and_then(|w| accounts.iter().find(|a| a.steam_id == w)).or_else(|| accounts.first()).cloned() else {
-        return LocalRead::NoAccount;
+        return Err(LocalRead::NoAccount);
     };
-    let Some(folder) = steam_local::account_folder(&chosen.steam_id) else { return LocalRead::Unreadable };
-    let Some(config) = read_capped(&root.join("userdata").join(&folder).join("config").join("localconfig.vdf")) else {
+    Ok((root.clone(), accounts, chosen))
+}
+
+fn account_config(root: &Path, chosen: &LocalAccount) -> Option<PathBuf> {
+    steam_local::account_folder(&chosen.steam_id).map(|folder| root.join("userdata").join(folder).join("config"))
+}
+
+/// The non-Steam games the picked account added to Steam, with the play time Steam kept for each.
+/// Empty when there is no Steam, no account, or no readable `shortcuts.vdf`; read-only like `read`.
+pub fn read_shortcuts(env: &Env, want: Option<&str>, folder: Option<&Path>) -> Vec<LocalShortcut> {
+    let mut roots: Vec<PathBuf> = folder.map(Path::to_path_buf).into_iter().collect();
+    roots.extend(steam_roots(env, &locations(&env.paths)));
+    shortcuts_in(&roots, want)
+}
+
+fn shortcuts_in(roots: &[PathBuf], want: Option<&str>) -> Vec<LocalShortcut> {
+    let Ok((root, _, chosen)) = root_and_account(roots, want) else { return vec![] };
+    let Some(config) = account_config(&root, &chosen) else { return vec![] };
+    let Some(list) = read_binary_capped(&config.join("shortcuts.vdf"), MAX_SHORTCUTS_BYTES).and_then(|b| steam_shortcuts::shortcuts(&b)) else {
+        return vec![];
+    };
+    let played = read_capped(&config.join("localconfig.vdf")).map(|t| steam_local::playtimes(&t)).unwrap_or_default();
+    steam_shortcuts::with_playtime(list, &played)
+}
+
+fn read_in(roots: Vec<PathBuf>, want: Option<&str>) -> LocalRead {
+    let (root, accounts, chosen) = match root_and_account(&roots, want) {
+        Ok(found) => found,
+        Err(why) => return why,
+    };
+    let Some(config) = account_config(&root, &chosen).and_then(|c| read_capped(&c.join("localconfig.vdf"))) else {
         return LocalRead::Unreadable;
     };
-    let Some(names) = read_binary_capped(&root.join("appcache").join("appinfo.vdf")).and_then(|b| steam_local::game_names(&b)) else {
+    let Some(names) = read_binary_capped(&root.join("appcache").join("appinfo.vdf"), MAX_APPINFO_BYTES).and_then(|b| steam_local::game_names(&b)) else {
         return LocalRead::Unreadable;
     };
     let folders = cached_folder_names(&root.join("appcache").join("librarycache"));
@@ -200,6 +233,37 @@ mod tests {
             LocalRead::Found { games, .. } => assert_eq!(games.iter().map(|g| g.appid).collect::<Vec<_>>(), [10]),
             other => panic!("{other:?}"),
         }
+        let _ = std::fs::remove_dir_all(&home);
+    }
+
+    fn shortcuts_vdf(rows: &[(i32, &str, &str)]) -> Vec<u8> {
+        let mut out = b"\0shortcuts\0".to_vec();
+        for (i, (appid, name, exe)) in rows.iter().enumerate() {
+            out.extend(format!("\0{i}\0").as_bytes());
+            out.extend(b"\x02appid\0");
+            out.extend(appid.to_le_bytes());
+            out.extend(format!("\x01AppName\0{name}\0\x01Exe\0\"{exe}\"\0\x01StartDir\0\"/games\"\0").as_bytes());
+            out.push(8);
+        }
+        out.extend([8, 8]);
+        out
+    }
+
+    #[test]
+    fn the_picked_accounts_non_steam_games_come_with_steams_play_time() {
+        let home = tmp("shortcuts");
+        let root = steam(&home, true);
+        let cfg = root.join("userdata/39734273/config");
+        std::fs::create_dir_all(&cfg).unwrap();
+        assert!(read_shortcuts(&env(&home), None, None).is_empty(), "no shortcuts.vdf: nothing");
+        std::fs::write(cfg.join("shortcuts.vdf"), shortcuts_vdf(&[(-100, "Celeste", "/games/celeste"), (-200, "RetroArch", "/usr/bin/retroarch")])).unwrap();
+        let id = (-100i32) as u32;
+        std::fs::write(cfg.join("localconfig.vdf"), format!(r#""UserLocalConfigStore" {{ "Software" {{ "Valve" {{ "Steam" {{ "apps" {{ "{id}" {{ "Playtime" "42" }} }} }} }} }} }}"#)).unwrap();
+        let found = read_shortcuts(&env(&home), None, None);
+        let shown: Vec<_> = found.iter().map(|s| (s.shortcut.name.as_str(), s.shortcut.exe.as_str(), s.minutes)).collect();
+        assert_eq!(shown, [("Celeste", "/games/celeste", 42), ("RetroArch", "/usr/bin/retroarch", 0)]);
+        std::fs::write(cfg.join("shortcuts.vdf"), b"not a shortcuts file").unwrap();
+        assert!(read_shortcuts(&env(&home), None, None).is_empty(), "a damaged file reads as none");
         let _ = std::fs::remove_dir_all(&home);
     }
 

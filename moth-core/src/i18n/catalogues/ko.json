@@ -3546,5 +3546,19 @@
   "your estimate": "내 예상",
   "{} 100%": "{} 100%",
   "{} main + extras": "{} 메인 스토리 + 추가 요소",
-  "{} main story": "{} 메인 스토리"
+  "{} main story": "{} 메인 스토리",
+  "Address": "주소",
+  "It was typed wrong too many times. Show a new code to try again.": "코드를 너무 여러 번 잘못 입력했습니다. 새 코드를 표시해 다시 시도하세요.",
+  "It's shown under the code on the other device.": "다른 기기의 코드 아래에 표시됩니다.",
+  "Lost the connection to {}. Show a new code to try again.": "{}와의 연결이 끊겼습니다. 새 코드를 표시해 다시 시도하세요.",
+  "Pairing stopped": "페어링 중지됨",
+  "That isn't a local address. Type the one shown under the code on the other device.": "로컬 주소가 아닙니다. 다른 기기의 코드 아래에 표시된 주소를 입력하세요.",
+  "The connection dropped": "연결이 끊겼습니다",
+  "This device's address: {}": "이 기기의 주소: {}",
+  "Try this address": "이 주소로 시도",
+  "Type its address": "주소 입력",
+  "Type the other device's address": "다른 기기의 주소 입력",
+  "{} cancelled pairing.": "{}에서 페어링을 취소했습니다.",
+  "A session ends after {} with no input.": "입력 없이 {}이 지나면 세션이 끝납니다.",
+  "Show this device's address": "이 기기의 주소 표시"
 }

@@ -49,6 +49,19 @@ pub fn qr_payload(code: &str, addrs: &[SocketAddr]) -> String {
     format!("{SCHEME}c={code}&a={}", list.join(","))
 }
 
+/// Where to look for a device whose address the person typed: an IPv4 address on the local network,
+/// with or without a port (`192.168.1.20`, `192.168.1.20:47801`). Pairing listens on IPv4 only, so an
+/// IPv6 address, a name or a public address is `None`. Without a port every one of `ports` is tried.
+pub fn typed_address(text: &str, ports: impl IntoIterator<Item = u16>) -> Option<Vec<SocketAddr>> {
+    let t = text.trim();
+    let with_port = t.parse::<SocketAddr>().ok().map(|a| vec![a]);
+    let bare = || {
+        t.parse::<IpAddr>().ok().map(|ip| ports.into_iter().map(|p| SocketAddr::new(ip, p)).collect::<Vec<_>>())
+    };
+    let addrs = with_port.or_else(bare)?;
+    (!addrs.is_empty() && addrs.iter().all(|a| a.is_ipv4() && is_local_address(a.ip()) && a.port() != 0)).then_some(addrs)
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Scan {
     pub code: String,
@@ -83,6 +96,17 @@ pub fn parse_scan(text: &str) -> Option<Scan> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_typed_address_is_a_local_ipv4_with_or_without_a_port() {
+        let ports = || 47800..=47802;
+        let all: Vec<SocketAddr> = ["192.168.1.20:47800", "192.168.1.20:47801", "192.168.1.20:47802"].iter().map(|a| a.parse().unwrap()).collect();
+        assert_eq!(typed_address(" 192.168.1.20 ", ports()), Some(all));
+        assert_eq!(typed_address("10.0.0.5:47805", ports()), Some(vec!["10.0.0.5:47805".parse().unwrap()]));
+        for bad in ["", "moth-pc", "8.8.8.8", "192.168.1.20:0", "192.168.1.20:", "fe80::1", "[fe80::1]:47800", "192.168.1", "192.168.1.20:99999"] {
+            assert_eq!(typed_address(bad, ports()), None, "{bad:?}");
+        }
+    }
 
     #[test]
     fn typed_codes_read_like_crockford() {

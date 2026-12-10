@@ -2744,5 +2744,19 @@
   "your estimate": "あなたの見積もり",
   "{} 100%": "{} 100%",
   "{} main + extras": "{} メインストーリー+やり込み",
-  "{} main story": "{} メインストーリー"
+  "{} main story": "{} メインストーリー",
+  "Address": "アドレス",
+  "It was typed wrong too many times. Show a new code to try again.": "コードの入力ミスが多すぎました。新しいコードを表示してやり直してください。",
+  "It's shown under the code on the other device.": "もう一方のデバイスのコードの下に表示されています。",
+  "Lost the connection to {}. Show a new code to try again.": "{} との接続が切れました。新しいコードを表示してやり直してください。",
+  "Pairing stopped": "ペアリングを中止しました",
+  "That isn't a local address. Type the one shown under the code on the other device.": "ローカルアドレスではありません。もう一方のデバイスのコードの下に表示されているアドレスを入力してください。",
+  "The connection dropped": "接続が切れました",
+  "This device's address: {}": "このデバイスのアドレス: {}",
+  "Try this address": "このアドレスで試す",
+  "Type its address": "アドレスを入力",
+  "Type the other device's address": "もう一方のデバイスのアドレスを入力",
+  "{} cancelled pairing.": "{} がペアリングをキャンセルしました。",
+  "A session ends after {} with no input.": "入力がないまま {} たつとセッションは終了します。",
+  "Show this device's address": "このデバイスのアドレスを表示"
 }

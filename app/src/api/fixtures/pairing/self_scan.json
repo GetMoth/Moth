@@ -14,6 +14,7 @@
   "seconds_left": null,
   "countdown": null,
   "expires_line": null,
+  "address_line": null,
   "merge": null,
   "primary": null,
   "secondary": "Back to my code",
@@ -52,6 +53,12 @@
     "hint_cancel": "Cancel",
     "tv_title": "Pair another device",
     "tv_body": "On your other device, choose Pair a device and scan this.",
-    "or_type": "Or type"
+    "or_type": "Or type",
+    "address_open": "Type its address",
+    "address_show": "Show this device's address",
+    "address_title": "Type the other device's address",
+    "address_body": "It's shown under the code on the other device.",
+    "address_label": "Address",
+    "address_try": "Try this address"
   }
 }

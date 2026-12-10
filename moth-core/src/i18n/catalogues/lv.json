@@ -3928,5 +3928,19 @@
   "your estimate": "tavs novērtējums",
   "{} 100%": "{} 100 %",
   "{} main + extras": "{} galvenais stāsts + papildinājumi",
-  "{} main story": "{} galvenais sižets"
+  "{} main story": "{} galvenais sižets",
+  "Address": "Adrese",
+  "It was typed wrong too many times. Show a new code to try again.": "Kods tika ievadīts nepareizi pārāk daudz reižu. Parādi jaunu kodu, lai mēģinātu vēlreiz.",
+  "It's shown under the code on the other device.": "Tā ir redzama zem koda otrā ierīcē.",
+  "Lost the connection to {}. Show a new code to try again.": "Savienojums ar {} tika zaudēts. Parādi jaunu kodu, lai mēģinātu vēlreiz.",
+  "Pairing stopped": "Savienošana pārtraukta",
+  "That isn't a local address. Type the one shown under the code on the other device.": "Tā nav lokāla adrese. Ievadi to, kas redzama zem koda otrā ierīcē.",
+  "The connection dropped": "Savienojums pārtrūka",
+  "This device's address: {}": "Šīs ierīces adrese: {}",
+  "Try this address": "Mēģināt šo adresi",
+  "Type its address": "Ievadīt tās adresi",
+  "Type the other device's address": "Ievadi otras ierīces adresi",
+  "{} cancelled pairing.": "{} atcēla savienošanu.",
+  "A session ends after {} with no input.": "Sesija beidzas pēc {} bez ievades.",
+  "Show this device's address": "Rādīt šīs ierīces adresi"
 }
