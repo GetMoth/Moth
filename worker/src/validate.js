@@ -176,6 +176,30 @@ function checkShape(root) {
   return null;
 }
 
+const MAX_NAME = 200;
+
+export function searchName(text) {
+  const clean = [...text].filter((c) => !/[\p{Cc}"\\]/u.test(c)).slice(0, MAX_NAME).join("");
+  return clean.split(/\s+/).filter(Boolean).join(" ");
+}
+
+export function parseLookup(bytes) {
+  let json;
+  try {
+    json = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+  } catch {
+    return { error: fail(400, "invalid_json") };
+  }
+  if (json === null || typeof json !== "object" || Array.isArray(json)) return { error: fail(422, "body_must_be_object") };
+  if (typeof json.name !== "string" || len(json.name) > MAX_NAME) return { error: fail(422, "invalid_name") };
+  const name = searchName(json.name);
+  if (!name) return { error: fail(422, "invalid_name") };
+  if ("steam" in json && (typeof json.steam !== "string" || !/^[0-9]{1,12}$/.test(json.steam))) {
+    return { error: fail(422, "invalid_steam") };
+  }
+  return { game: { name, steam: json.steam } };
+}
+
 export async function fingerprint({ kind, app_version, schema_version, step }) {
   const data = new TextEncoder().encode([kind, app_version, schema_version, step].join("\n"));
   const digest = await crypto.subtle.digest("SHA-256", data);

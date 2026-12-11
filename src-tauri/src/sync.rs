@@ -446,15 +446,16 @@ impl Run<'_> {
         Ok(())
     }
 
-    /// IGDB for the games HowLongToBeat left without a main time, only with the person's own Twitch key;
-    /// a failure here only means fewer lengths, so it is logged and the sync goes on.
+    /// IGDB for the games HowLongToBeat left without a main time, with the person's own Twitch key, else
+    /// through Moth's relay when it has an address; a failure here only means fewer lengths, so it is
+    /// logged and the sync goes on.
     fn igdb(&mut self, games: &HashMap<String, OwnedGame>, finished: &HashSet<String>, typed: &HashSet<String>) {
-        let Some(creds) = crate::igdb_key::load(self.env.data_dir) else { return };
         if self.halted() {
             return;
         }
+        let key = crate::igdb_key::load(self.env.data_dir);
         let run = crate::igdb::FillRun { endpoints: &crate::igdb::IgdbEndpoints::production(), gate: self.env.gate, finished, limit: self.config.lookup, typed };
-        match crate::igdb::fill_times(&self.conn, games, &creds, &run) {
+        match crate::igdb::fill_times(&self.conn, games, key.as_ref(), &run) {
             Ok(summary) if summary.looked_up > 0 => crate::store_playtime::append_line(&self.env.repo_root.join("logs"), &summary.log_line()),
             Ok(_) => {}
             Err(e) => log::warn!("igdb times: {e:#}"),

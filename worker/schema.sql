@@ -29,3 +29,15 @@ CREATE TABLE IF NOT EXISTS rate (
   window INTEGER NOT NULL,
   count INTEGER NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS igdb_cache (
+  key TEXT PRIMARY KEY,
+  answer TEXT NOT NULL,
+  expires_at INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS igdb_token (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  token TEXT NOT NULL,
+  expires_at INTEGER NOT NULL
+);

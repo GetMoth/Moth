@@ -1,6 +1,7 @@
-//! IGDB as the second source of game lengths, after HowLongToBeat (`hltb.rs`), used only when the
-//! person has saved their own Twitch developer Client ID and Secret (`igdb_key.rs`). Without them no
-//! request is made at all. The request bodies and the reading of the answers are `moth_core::igdb`.
+//! IGDB as the second source of game lengths, after HowLongToBeat (`hltb.rs`): with the person's own
+//! Twitch developer Client ID and Secret (`igdb_key.rs`), else through Moth's relay
+//! (`moth_core::igdb::RELAY_URL`). Without a key and with an empty relay address no request is made at
+//! all. The request bodies and the reading of the answers are `moth_core::igdb`.
 //! https only, a timeout and a size cap on every call, redirects never followed, and nothing at all
 //! while Moth's manifest pauses `igdb` (`updates::remote_off`). See src-tauri/README.md "HLTB".
 
@@ -12,8 +13,9 @@ use std::time::{Duration, Instant};
 use anyhow::Result;
 use moth_core::estimate::TimeSource;
 use moth_core::igdb::{self, Lengths, Token};
-use reqwest::header::{HeaderValue, AUTHORIZATION};
+use reqwest::header::{HeaderValue, AUTHORIZATION, CONTENT_TYPE};
 use rusqlite::Connection;
+use serde_json::Value;
 
 use crate::sync_control::Gate;
 
@@ -41,18 +43,21 @@ impl std::fmt::Debug for Credentials {
     }
 }
 
-/// Where the calls go, how fast, and where their tokens are kept. Tests point both addresses at a local
-/// stub server and give each run its own token cache.
+/// Where the calls go, how fast, and where their tokens and the relay's wait are kept. Tests point the
+/// addresses at a local stub server and give each run its own token cache and wait.
 pub struct IgdbEndpoints {
     pub token: String,
     pub api: String,
+    /// Moth's relay, asked when the person has no key; empty means never.
+    pub relay: String,
     pub pace: Duration,
     pub tokens: &'static TokenCache,
+    pub relay_wait: &'static RelayWait,
 }
 
 impl IgdbEndpoints {
     pub fn production() -> Self {
-        Self { token: igdb::TOKEN_URL.to_string(), api: igdb::API_BASE.to_string(), pace: LOOKUP_PACE, tokens: &TOKENS }
+        Self { token: igdb::TOKEN_URL.to_string(), api: igdb::API_BASE.to_string(), relay: igdb::RELAY_URL.to_string(), pace: LOOKUP_PACE, tokens: &TOKENS, relay_wait: &RELAY_WAIT }
     }
 }
 
@@ -67,6 +72,8 @@ pub enum NetError {
     Unreachable,
     TooLarge,
     Unreadable,
+    /// The relay answered 429: no lookup until this many seconds have passed.
+    Busy(u64),
 }
 
 pub fn paused() -> bool {
@@ -105,6 +112,31 @@ impl TokenCache {
 
 /// The tokens of this run of Moth.
 static TOKENS: TokenCache = TokenCache::new();
+
+/// Until when the relay asked Moth to wait (its 429's `Retry-After`), in memory only.
+#[derive(Default)]
+pub struct RelayWait(Mutex<Option<Instant>>);
+
+impl RelayWait {
+    pub const fn new() -> Self {
+        Self(Mutex::new(None))
+    }
+
+    fn held(&self) -> std::sync::MutexGuard<'_, Option<Instant>> {
+        self.0.lock().unwrap_or_else(|e| e.into_inner())
+    }
+
+    fn waiting(&self) -> bool {
+        self.held().is_some_and(|until| Instant::now() < until)
+    }
+
+    fn wait(&self, secs: u64) {
+        *self.held() = Instant::now().checked_add(Duration::from_secs(secs));
+    }
+}
+
+/// The relay's wait in this run of Moth.
+static RELAY_WAIT: RelayWait = RelayWait::new();
 
 /// Every token of this run of Moth goes, for when the key is removed or replaced.
 pub fn forget_tokens() {
@@ -198,19 +230,42 @@ fn api(http: &reqwest::blocking::Client, ep: &IgdbEndpoints, creds: &Credentials
 /// IGDB's lengths for one game: by its Steam appid when it is a Steam game IGDB knows, else by name.
 /// `Ok(None)` when IGDB has no clear match or no times for it.
 pub fn lookup(http: &reqwest::blocking::Client, ep: &IgdbEndpoints, creds: &Credentials, appid: &str, name: &str) -> Result<Option<Lengths>, NetError> {
+    lookup_by(|endpoint, body| api(http, ep, creds, endpoint, body), appid, name)
+}
+
+/// The same steps as `lookup`, each IGDB answer from `ask(endpoint, body)`.
+fn lookup_by(mut ask: impl FnMut(&str, String) -> Result<String, NetError>, appid: &str, name: &str) -> Result<Option<Lengths>, NetError> {
     let by_steam = match igdb::steam_body(appid) {
-        Some(body) => igdb::parse_steam(&api(http, ep, creds, "external_games", body)?),
+        Some(body) => igdb::parse_steam(&ask("external_games", body)?),
         None => None,
     };
     let game = match by_steam {
         Some(id) => Some(id),
         None => match igdb::search_body(name) {
-            Some(body) => igdb::parse_search(&api(http, ep, creds, "games", body)?, name),
+            Some(body) => igdb::parse_search(&ask("games", body)?, name),
             None => None,
         },
     };
     let Some(game) = game else { return Ok(None) };
-    Ok(igdb::parse_times(&api(http, ep, creds, "game_time_to_beats", igdb::times_body(game))?, game))
+    Ok(igdb::parse_times(&ask("game_time_to_beats", igdb::times_body(game))?, game))
+}
+
+/// The relay's lengths for one game. One request sends the name and, for a Steam game only, its appid;
+/// the answer holds IGDB's own answers by endpoint, read here exactly as `lookup` reads IGDB's.
+fn relay_lookup(http: &reqwest::blocking::Client, ep: &IgdbEndpoints, appid: &str, name: &str) -> Result<Option<Lengths>, NetError> {
+    if !allowed(&ep.relay) {
+        return Err(NetError::NotHttps);
+    }
+    let mut request = serde_json::json!({ "name": name.chars().take(igdb::MAX_QUERY_CHARS).collect::<String>() });
+    if igdb::steam_body(appid).is_some() {
+        request["steam"] = appid.into();
+    }
+    let response = http.post(&ep.relay).header(CONTENT_TYPE, "application/json").body(request.to_string()).send().map_err(|_| NetError::Unreachable)?;
+    if response.status() == reqwest::StatusCode::TOO_MANY_REQUESTS {
+        return Err(NetError::Busy(crate::fetch::retry_after_secs(response.headers())));
+    }
+    let answer: Value = serde_json::from_str(&read(response)?).map_err(|_| NetError::Unreadable)?;
+    lookup_by(|endpoint, _| Ok(answer.get(endpoint).map_or_else(|| "[]".to_string(), Value::to_string)), appid, name)
 }
 
 #[derive(Debug, Default, PartialEq, Eq)]
@@ -247,12 +302,16 @@ pub struct FillRun<'a> {
 
 /// After HowLongToBeat's run: every game still without a main time (HowLongToBeat had no match, was
 /// unreachable, or only knew the longer lengths) is looked up on IGDB, in `hltb::lookup_order`, with the
-/// same limit and pace. A found game's row becomes IGDB's; a game IGDB does not know, or a failed call,
-/// leaves the row as it was. Stops at once when the key is refused, after `MAX_CONSECUTIVE_ERRORS`
-/// failures in a row, or on Cancel.
-pub fn fill_times(conn: &Connection, games: &HashMap<String, crate::repo::OwnedGame>, creds: &Credentials, run: &FillRun) -> Result<IgdbSummary> {
+/// same limit and pace: with `key` when the person has one, else through the relay. A found game's row
+/// becomes IGDB's; a game IGDB does not know, or a failed call, leaves the row as it was. Stops at once
+/// when the key is refused or the relay answers 429 (no relay lookup then until its `Retry-After` has
+/// passed), after `MAX_CONSECUTIVE_ERRORS` failures in a row, or on Cancel.
+pub fn fill_times(conn: &Connection, games: &HashMap<String, crate::repo::OwnedGame>, key: Option<&Credentials>, run: &FillRun) -> Result<IgdbSummary> {
     let mut summary = IgdbSummary::default();
     if paused() {
+        return Ok(summary);
+    }
+    if key.is_none() && (run.endpoints.relay.is_empty() || run.endpoints.relay_wait.waiting()) {
         return Ok(summary);
     }
     let existing = crate::repo::load_hltb_times(conn)?;
@@ -272,14 +331,21 @@ pub fn fill_times(conn: &Connection, games: &HashMap<String, crate::repo::OwnedG
             std::thread::sleep(run.endpoints.pace);
         }
         summary.looked_up += 1;
-        match lookup(&http, run.endpoints, creds, appid, &g.name) {
+        let looked = match key {
+            Some(creds) => lookup(&http, run.endpoints, creds, appid, &g.name),
+            None => relay_lookup(&http, run.endpoints, appid, &g.name),
+        };
+        match looked {
             Ok(Some(found)) if found.main.is_some() || existing.get(appid.as_str()).is_none_or(|e| e.extra.is_none() && e.full.is_none()) => {
                 in_a_row = 0;
                 summary.found += 1;
                 crate::repo::upsert_time(conn, appid, [found.main, found.extra, found.full], false, TimeSource::Igdb)?;
             }
             Ok(_) => in_a_row = 0,
-            Err(NetError::Refused | NetError::Paused) => {
+            Err(e @ (NetError::Refused | NetError::Paused | NetError::Busy(_))) => {
+                if let NetError::Busy(secs) = e {
+                    run.endpoints.relay_wait.wait(secs);
+                }
                 summary.failed += 1;
                 summary.stopped = true;
                 break;
@@ -300,7 +366,7 @@ pub fn fill_times(conn: &Connection, games: &HashMap<String, crate::repo::OwnedG
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::stub_http::Stub;
+    use crate::stub_http::{Answer, Stub};
 
     fn creds() -> Credentials {
         Credentials { client_id: "cid123".into(), client_secret: "secret456".into() }
@@ -311,7 +377,7 @@ mod tests {
     }
 
     fn endpoints(stub: &Stub) -> IgdbEndpoints {
-        IgdbEndpoints { token: format!("{}/oauth2/token", stub.base), api: format!("{}/v4", stub.base), pace: Duration::ZERO, tokens: own_tokens() }
+        IgdbEndpoints { token: format!("{}/oauth2/token", stub.base), api: format!("{}/v4", stub.base), relay: format!("{}/v1/lengths", stub.base), pace: Duration::ZERO, tokens: own_tokens(), relay_wait: Box::leak(Box::new(RelayWait::new())) }
     }
 
     /// Twitch and IGDB in one: a token, Hades by Steam appid, Celeste and Alpha by name, no times for Alpha.
@@ -334,8 +400,25 @@ mod tests {
     }
 
     fn fill(c: &Connection, stub: &Stub, games: &HashMap<String, crate::repo::OwnedGame>, typed: &HashSet<String>) -> IgdbSummary {
-        let ep = endpoints(stub);
-        fill_times(c, games, &creds(), &FillRun { endpoints: &ep, gate: &Gate::default(), finished: &HashSet::new(), limit: None, typed }).unwrap()
+        fill_with(c, &endpoints(stub), Some(&creds()), games, typed)
+    }
+
+    fn fill_with(c: &Connection, ep: &IgdbEndpoints, key: Option<&Credentials>, games: &HashMap<String, crate::repo::OwnedGame>, typed: &HashSet<String>) -> IgdbSummary {
+        fill_times(c, games, key, &FillRun { endpoints: ep, gate: &Gate::default(), finished: &HashSet::new(), limit: None, typed }).unwrap()
+    }
+
+    /// Moth's relay: IGDB's answers by endpoint, Hades by Steam appid and Celeste by name.
+    fn relay_like(target: &str, head: &str) -> (Answer, crate::stub_http::Headers) {
+        let body = if target != "/v1/lengths" {
+            return (Answer::status(404), vec![]);
+        } else if head.contains(r#""steam":"620""#) {
+            r#"{"external_games":[{"id":1,"game":113112}],"game_time_to_beats":[{"game_id":113112,"hastily":79200,"normally":108000,"completely":216000}]}"#
+        } else if head.contains(r#""name":"Celeste""#) {
+            r#"{"games":[{"id":26226,"name":"Celeste"},{"id":5,"name":"Celeste Classic"}],"game_time_to_beats":[{"game_id":26226,"hastily":36000}]}"#
+        } else {
+            r#"{"games":[],"game_time_to_beats":[]}"#
+        };
+        (Answer::json(body), vec![])
     }
 
     #[test]
@@ -357,6 +440,7 @@ mod tests {
         assert!(!times.contains_key("local:typed"), "a typed time is never looked up");
         assert_eq!(stub.count("/oauth2/token"), 1, "one token for the whole run");
         assert_eq!(stub.count("/v4/games"), 1, "the Steam game was found by its appid, not its name");
+        assert_eq!(stub.count("/v1/lengths"), 0, "a key of their own bypasses the relay");
         for head in stub.heads() {
             let first = head.lines().next().unwrap_or_default().to_string();
             assert!(!first.contains("secret456") && !first.contains("cid123") && !first.contains("tok789"), "{first}");
@@ -366,6 +450,47 @@ mod tests {
             }
         }
         assert!(stub.heads().iter().any(|h| h.starts_with("POST /oauth2/token") && h.contains("client_secret=secret456") && h.contains("grant_type=client_credentials")));
+    }
+
+    #[test]
+    fn without_a_key_the_relay_fills_lengths_and_sends_only_the_name_and_a_steam_appid() {
+        let stub = crate::stub_http::serve_posted_raw(relay_like);
+        let c = conn();
+        crate::repo::upsert_hltb_time(&c, "620", None, None, None, true).unwrap();
+        let games = library(&[("620", "Hades"), ("gog:2", "Celeste"), ("local:x", "Unknown"), ("local:typed", "Typed")]);
+        let typed: HashSet<String> = ["local:typed".to_string()].into();
+        let summary = fill_with(&c, &endpoints(&stub), None, &games, &typed);
+        assert_eq!(summary, IgdbSummary { looked_up: 3, found: 2, failed: 0, stopped: false });
+        let times = crate::repo::load_hltb_times(&c).unwrap();
+        assert_eq!((times["620"].main, times["620"].full, times["620"].source), (Some(22.0), Some(60.0), TimeSource::Igdb));
+        assert_eq!((times["gog:2"].main, times["gog:2"].source), (Some(10.0), TimeSource::Igdb));
+        assert!(!times.contains_key("local:x") && !times.contains_key("local:typed"));
+        assert_eq!((stub.count("/v1/lengths"), stub.count("/oauth2/token"), stub.count("/v4/")), (3, 0, 0));
+        let heads = stub.heads();
+        assert!(heads.iter().any(|h| h.ends_with(r#"{"name":"Hades","steam":"620"}"#)), "{heads:?}");
+        assert!(heads.iter().all(|h| !h.contains("gog:2") && !h.contains("local:")), "a store id that is not Steam's stays home");
+    }
+
+    #[test]
+    fn with_an_empty_relay_address_a_keyless_run_asks_nothing() {
+        let stub = crate::stub_http::serve_posted_raw(relay_like);
+        let ep = IgdbEndpoints { relay: String::new(), ..endpoints(&stub) };
+        let summary = fill_with(&conn(), &ep, None, &library(&[("620", "Hades"), ("local:a", "Celeste")]), &HashSet::new());
+        assert_eq!(summary, IgdbSummary::default());
+        assert!(stub.requests().is_empty());
+        assert_eq!(IgdbEndpoints::production().relay, "", "the relay ships switched off until IGDB agrees to Moth's use");
+    }
+
+    #[test]
+    fn a_relay_429_stops_the_run_and_nothing_is_asked_until_its_retry_after_passes() {
+        let stub = crate::stub_http::serve_posted_raw(|_, _| (Answer::status(429), vec![("Retry-After", "120".to_string())]));
+        let ep = endpoints(&stub);
+        let games = library(&[("local:1", "One"), ("local:2", "Two"), ("local:3", "Three")]);
+        let first = fill_with(&conn(), &ep, None, &games, &HashSet::new());
+        assert_eq!((first.looked_up, first.failed, first.stopped), (1, 1, true));
+        let again = fill_with(&conn(), &ep, None, &games, &HashSet::new());
+        assert_eq!((again.looked_up, stub.count("/v1/lengths")), (0, 1), "the next sync waits out Retry-After");
+        assert!(ep.relay_wait.held().is_some_and(|until| until > Instant::now() + Duration::from_secs(100)));
     }
 
     #[test]
@@ -407,9 +532,10 @@ mod tests {
             assert!(head.contains("if paused()"), "{f} must check the pause first");
         }
         assert_eq!(PAUSE, "igdb");
-        let ep = IgdbEndpoints { token: "http://id.twitch.tv/oauth2/token".into(), api: "http://api.igdb.com/v4".into(), pace: Duration::ZERO, tokens: own_tokens() };
+        let ep = IgdbEndpoints { token: "http://id.twitch.tv/oauth2/token".into(), api: "http://api.igdb.com/v4".into(), relay: "http://reports.getmoth.app/v1/lengths".into(), pace: Duration::ZERO, tokens: own_tokens(), relay_wait: Box::leak(Box::new(RelayWait::new())) };
         assert_eq!(fetch_token(&client().unwrap(), &ep, &creds()), Err(NetError::NotHttps));
         assert_eq!(api(&client().unwrap(), &ep, &creds(), "games", String::new()), Err(NetError::NotHttps));
+        assert_eq!(relay_lookup(&client().unwrap(), &ep, "620", "Hades"), Err(NetError::NotHttps));
         let prod = IgdbEndpoints::production();
         assert!(prod.token.starts_with("https://id.twitch.tv/") && prod.api.starts_with("https://api.igdb.com/"));
     }

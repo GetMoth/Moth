@@ -108,7 +108,7 @@ mod tests {
     }
 
     fn endpoints(stub: &Stub) -> IgdbEndpoints {
-        IgdbEndpoints { token: format!("{}/oauth2/token", stub.base), api: format!("{}/v4", stub.base), pace: std::time::Duration::ZERO, tokens: Box::leak(Box::new(crate::igdb::TokenCache::new())) }
+        IgdbEndpoints { token: format!("{}/oauth2/token", stub.base), api: format!("{}/v4", stub.base), relay: String::new(), pace: std::time::Duration::ZERO, tokens: Box::leak(Box::new(crate::igdb::TokenCache::new())), relay_wait: Box::leak(Box::new(crate::igdb::RelayWait::new())) }
     }
 
     #[test]

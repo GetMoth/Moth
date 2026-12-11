@@ -1,4 +1,4 @@
-# Moth report ingestion (A77b)
+# Moth report ingestion (A77b) and lengths relay
 
 A free-tier Cloudflare Worker at `https://reports.getmoth.app/v1/report`. The app posts a scrubbed
 report bundle; the Worker validates it, stores it privately, and opens or updates one GitHub issue
@@ -11,9 +11,48 @@ through its one backend-seam module.
 Success is `201 {"report_id": "...", "issue_number": 123}` (`issue_number` is `null` if GitHub was
 unreachable, the report is not eligible for an issue, or the issue caps were hit; the report is still
 stored). Errors are `{"error": "<code>"}`: 400 (`invalid_json`, `not_utf8`), 404 (`not_found`, any
-path other than `/v1/report` and `/health`), 405, 411, 413, 415, 422, 429 (per-IP only, with
+path other than `/v1/report`, `/v1/lengths` and `/health`), 405, 411, 413, 415, 422, 429 (per-IP only, with
 `Retry-After`), 503 (`not_configured` when `IP_SALT` is missing, `storage_unavailable` when the R2
 write fails).
+
+## Lengths relay: `POST /v1/lengths` (0.1.3, off in the app)
+
+HowLongToBeat answers with a bot check that Moth never tries to pass, so IGDB is the length source
+for most people. This route holds one Moth IGDB key so nobody has to make a Twitch key. The app's
+address for it (`moth_core::igdb::RELAY_URL`) ships **empty**: IGDB's API is free for
+non-commercial use only, Moth sells themes, and IGDB's OK (partner@igdb.com) comes first.
+
+- **Request:** `Content-Type: application/json`, at most 4 KB, `{"name": "Hades", "steam": "1145360"}`.
+  `name` is 1-200 code points (quotes, backslashes and control characters are dropped and spaces
+  collapsed, as the app does for IGDB); `steam` is optional, a Steam appid of 1-12 digits. One game
+  per request: the app already looks games up one at a time, 1.2 s apart.
+- **Answer:** `200` with IGDB's own answers by endpoint, so the app reads them with the same parsers
+  as a lookup with a personal key: `external_games` (only when `steam` was sent), `games` (the name
+  search, only when the Steam appid did not name a game), `game_time_to_beats` (for the Steam game, or
+  for every game the search returned; the app picks the match itself). Errors are
+  `{"error": "<code>"}`: 400 `invalid_json`, 405, 411, 413, 415, 422 (`body_must_be_object`,
+  `invalid_name`, `invalid_steam`), 429 (`rate_limited` per address with `Retry-After: 3600`, or
+  `busy` with `Retry-After: 60` when IGDB or Moth's IGDB budget is full), 502 (`upstream_failed`,
+  `upstream_unreachable`, `upstream_unreadable`), 503 (`not_configured` without `IP_SALT`,
+  `IGDB_CLIENT_ID` or `IGDB_CLIENT_SECRET`; `upstream_refused` when Twitch or IGDB refuses Moth's key).
+- **Cache (D1 `igdb_cache`):** each IGDB answer by its key, `steam:<appid>`, `search:<name in lower
+  case>` or `times:<IGDB ids>`, for 30 days; an empty answer (IGDB does not know the game or has no
+  times) for 7 days, so misses do not ask IGDB again on every sync. A hit costs no IGDB request. The
+  daily cron deletes expired rows.
+- **Token (D1 `igdb_token`, one row):** Twitch client credentials, kept until 5 minutes before Twitch
+  says it ends. A 401 from IGDB deletes it, fetches a new one and repeats the call once.
+- **IGDB's limits (4 requests a second, 8 open):** isolates share no memory, so every IGDB call first
+  takes one from a D1 counter (`rate` row `igdb:second`) of 2 per clock second. Two fixed one-second
+  windows can meet inside one second, so 2 per window is never more than 4 in any second. A call
+  that finds the second spent waits for the next one, up to 3 tries, then the request gets 429
+  `busy`. Every IGDB and Twitch call is aborted after 2 s, so at most 4 a second times 2 s = 8 are
+  ever open. IGDB's own 429 also becomes 429 `busy`.
+- **Per address:** `LENGTHS_IP_LIMIT_PER_HOUR` (300) requests an hour, counted in the same `rate`
+  table under a salted hash of the address (IPv6 by /64), key prefix `lengths:ip:`; cache hits count.
+- **Privacy:** no address and no request body is logged or stored. The only things stored are the
+  salted address hash in the hourly counter and the cache keys above (a Steam appid, a lower-cased
+  game name, IGDB ids) with IGDB's answers. Nothing ties a cache row to who asked. The only log line
+  is the error code (`igdb busy`). Tested in `test/lengths.test.js`.
 
 ## Bundle schema v1 (matches A77a)
 
@@ -78,7 +117,14 @@ All commands run in `worker/`. Nothing secret goes in the repo.
 10. Add an R2 lifecycle rule as a backstop for the cron: expire objects with prefix `reports/` after
     90 days (`npx wrangler r2 bucket lifecycle add moth-report-bundles --expire-days 90 --prefix reports/`,
     or in the dashboard).
-11. The fine-grained GitHub token expires. Note its expiry date and rotate it
+11. Lengths relay (only after IGDB agrees to Moth's use): create an application at
+    dev.twitch.tv (Client type Confidential), then `npx wrangler secret put IGDB_CLIENT_ID` and
+    `npx wrangler secret put IGDB_CLIENT_SECRET`. Apply `schema.sql` again (step 4; it only adds the
+    `igdb_cache` and `igdb_token` tables). Smoke test:
+    `curl -X POST https://reports.getmoth.app/v1/lengths -H 'content-type: application/json' -d '{"name":"Celeste"}'`.
+    Then set `RELAY_URL` in `moth-core/src/igdb.rs` to `https://reports.getmoth.app/v1/lengths` and
+    change the test that pins it empty (`with_an_empty_relay_address_a_keyless_run_asks_nothing`).
+12. The fine-grained GitHub token expires. Note its expiry date and rotate it
     (`npx wrangler secret put GITHUB_TOKEN`) before then, or issues silently stop being opened
     (reports are still stored).
 
@@ -86,7 +132,8 @@ Counts (`/v1/counts`) are on hold and not implemented. The `counts` and `count_s
 removed from `schema.sql`; an existing D1 that still has them can drop them with
 `npx wrangler d1 execute moth-reports --remote --command "DROP TABLE IF EXISTS counts; DROP TABLE IF EXISTS count_seen;"`.
 
-Local checks: `npm test` (validation, fingerprint, sanitising). `npx wrangler dev` needs the
+Local checks: `npm test` (validation, fingerprint, sanitising; the lengths route against an in-memory
+`node:sqlite` stand-in for D1 and a stubbed `fetch`, Node 22.5 or later). `npx wrangler dev` needs the
 bindings above.
 
 ## Open questions
