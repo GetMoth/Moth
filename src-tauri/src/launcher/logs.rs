@@ -92,9 +92,10 @@ fn copy_tail_back(path: &Path, len: u64) {
     if f.seek(SeekFrom::Start(len - LOG_TAIL_KEEP as u64)).is_err() || f.read_to_end(&mut keep).is_err() {
         return;
     }
-    let Ok(mut w) = std::fs::OpenOptions::new().append(true).open(path) else { return };
+    let Ok(w) = std::fs::OpenOptions::new().write(true).open(path) else { return };
+    let Ok(mut a) = std::fs::OpenOptions::new().append(true).open(path) else { return };
     if f.read_to_end(&mut keep).is_ok() && w.set_len(0).is_ok() {
-        let _ = std::io::Write::write_all(&mut w, &keep);
+        let _ = std::io::Write::write_all(&mut a, &keep);
     }
 }
 
