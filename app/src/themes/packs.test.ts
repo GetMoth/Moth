@@ -2,6 +2,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { THEMES, themeSpec } from ".";
 import { registerPack, specFromPack, unregisterPack } from "./packs";
+import { CARD_STYLES, cardStyle } from "../screens/rewind/share/theme";
 
 const spec = (over: Record<string, unknown> = {}) =>
   JSON.stringify({
@@ -46,6 +47,16 @@ describe("theme packs", () => {
     expect(document.querySelector('style[data-theme-pack="testpack"]')).toBeNull();
     expect(THEMES.testpack).toBeUndefined();
     expect(themeSpec("testpack").id).toBe("night");
+  });
+
+  it("gives the share card the pack's colours while it is unlocked, and refuses a malformed card", () => {
+    const look = { base: "#000000", border: [["#111111", 0], ["#222222", 1]], glowA: "rgba(0,0,0,0)", glowB: "rgba(0,0,0,0)", text: [["#ffffff", 0], ["#eeeeee", 1]], shadow: "none", swatch: "#333333" };
+    const card = { looks: { dusk: look, ember: look, aurora: look }, ink: { text: "#fff", dim: "#ccc", faint: "#999", line: "#444", accent: "#f00" }, radius: 4, mark: [["#ffffff", 0], ["#000000", 1]] };
+    expect(registerPack("testpack", { css: "", spec: spec({ card }) })).toBe(true);
+    expect(cardStyle("testpack")).toMatchObject({ radius: 4, deco: "none", ink: { accent: "#f00" } });
+    unregisterPack("testpack");
+    expect(cardStyle("testpack")).toBe(CARD_STYLES.night);
+    expect(specFromPack(spec({ card: { ...card, radius: "4" } }), "testpack")).toBeNull();
   });
 
   it("registers nothing when the spec is bad", () => {

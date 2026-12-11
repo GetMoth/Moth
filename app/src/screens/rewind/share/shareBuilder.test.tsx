@@ -59,7 +59,7 @@ describe("share builder controls", () => {
     phone(false);
     const { unmount } = show(year);
     const names = (g: HTMLElement) => within(g).getAllByRole("button").map((b) => b.textContent);
-    expect(names(screen.getByRole("group", { name: "Lead with" }))).toEqual(["Hours", "Top game", "A title", "Finishes", "Play type"]);
+    expect(names(screen.getByRole("group", { name: "Lead with" }))).toEqual(["Finishes", "Hours", "Top game", "A title", "Play type"]);
     unmount();
     show(sparse);
     expect(names(screen.getByRole("group", { name: "Lead with" }))).toEqual(["Hours", "Top game", "A title"]);

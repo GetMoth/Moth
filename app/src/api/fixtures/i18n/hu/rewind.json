@@ -1341,8 +1341,42 @@
         "handle": "mira.plays",
         "period_label": "2026",
         "note": "Csak az látszik, amit a Beállításokban választottál.",
-        "default_lead": "hours",
+        "default_lead": "finished",
         "leads": [
+          {
+            "key": "finished",
+            "label": "Befejezések",
+            "kicker": "befejezett játékok",
+            "big": "7",
+            "sub": "Hades, Hollow Knight és még több",
+            "stats": [
+              {
+                "value": "559.3h",
+                "label": "játszva"
+              },
+              {
+                "value": "18",
+                "label": "játék"
+              },
+              {
+                "value": "205",
+                "label": "nap"
+              },
+              {
+                "value": "22:00",
+                "label": "csúcsóra"
+              },
+              {
+                "value": "22",
+                "label": "napos sorozat"
+              },
+              {
+                "value": "318",
+                "label": "menet"
+              }
+            ],
+            "footer": "A maratonista · Action"
+          },
           {
             "key": "hours",
             "label": "Órák",
@@ -1363,16 +1397,16 @@
                 "label": "nap"
               },
               {
-                "value": "12",
-                "label": "hozzáadva"
-              },
-              {
                 "value": "22:00",
                 "label": "csúcsóra"
               },
               {
                 "value": "22",
                 "label": "napos sorozat"
+              },
+              {
+                "value": "318",
+                "label": "menet"
               }
             ],
             "footer": "A maratonista · Action"
@@ -1401,12 +1435,12 @@
                 "label": "nap"
               },
               {
-                "value": "12",
-                "label": "hozzáadva"
-              },
-              {
                 "value": "22:00",
                 "label": "csúcsóra"
+              },
+              {
+                "value": "22",
+                "label": "napos sorozat"
               }
             ],
             "footer": "A maratonista · Action"
@@ -1433,40 +1467,6 @@
               {
                 "value": "205",
                 "label": "nap"
-              },
-              {
-                "value": "12",
-                "label": "hozzáadva"
-              },
-              {
-                "value": "22:00",
-                "label": "csúcsóra"
-              }
-            ],
-            "footer": "A maratonista · Action"
-          },
-          {
-            "key": "finished",
-            "label": "Befejezések",
-            "kicker": "befejezett játékok",
-            "big": "7",
-            "sub": "Hades, Hollow Knight és még több",
-            "stats": [
-              {
-                "value": "559.3h",
-                "label": "játszva"
-              },
-              {
-                "value": "18",
-                "label": "játék"
-              },
-              {
-                "value": "205",
-                "label": "nap"
-              },
-              {
-                "value": "12",
-                "label": "hozzáadva"
               },
               {
                 "value": "22:00",
@@ -1503,12 +1503,12 @@
                 "label": "nap"
               },
               {
-                "value": "12",
-                "label": "hozzáadva"
-              },
-              {
                 "value": "22:00",
                 "label": "csúcsóra"
+              },
+              {
+                "value": "22",
+                "label": "napos sorozat"
               }
             ],
             "footer": "Főleg action"
@@ -1528,29 +1528,38 @@
             "name": "Zenless Zone Zero"
           },
           {
-            "appid": "753640",
-            "name": "Outer Wilds"
+            "appid": "553420",
+            "name": "Tunic"
           },
           {
             "appid": "1092790",
             "name": "Inscryption"
           },
           {
-            "appid": "588650",
-            "name": "Dead Cells"
+            "appid": "653530",
+            "name": "Return of the Obra Dinn"
           },
           {
-            "appid": "1868140",
-            "name": "Dave the Diver"
+            "appid": "813230",
+            "name": "Animal Well"
           },
           {
-            "appid": "1030300",
-            "name": "Hollow Knight: Silksong"
+            "appid": "1497440",
+            "name": "Cocoon"
           },
           {
-            "appid": "548430",
-            "name": "Deep Rock Galactic"
+            "appid": "367520",
+            "name": "Hollow Knight"
           }
+        ],
+        "finished": [
+          "1145360",
+          "367520",
+          "1497440",
+          "1092790",
+          "813230",
+          "653530",
+          "553420"
         ],
         "covers_allowed": true,
         "show_nudge": true,

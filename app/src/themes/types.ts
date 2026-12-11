@@ -1,5 +1,6 @@
 import type { ArtPalette } from "../brand/art";
 import type { MarkPalette } from "../fx/markSprites";
+import type { Ink, Look, Stop, Theme } from "../screens/rewind/share/theme";
 
 export type EffectId = "moths" | (string & {});
 
@@ -25,4 +26,8 @@ export type ThemeSpec = {
   yearCardFx?: "frame";
   /** "aurora": a live aurora is drawn across the top of every page (fx/AuroraSky). */
   sky?: "aurora";
+  /** The recap share card's colours; only packs carry one, Night's is built in. */
+  card?: PackCard;
 };
+
+export type PackCard = { looks: Record<Look, Theme>; ink: Ink; radius: number; mark: readonly Stop[] };

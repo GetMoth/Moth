@@ -381,18 +381,29 @@ fn up_next_comes_from_tonight_and_skips_when_the_queue_is_empty() {
 fn the_share_card_offers_the_leads_with_their_own_stats() {
     let v = build(&crate::fixture_rewind::input(&full_year(YearQuery::default()), RewindScope::Year { year: 2026 }));
     let s = share(&v);
-    assert_eq!(s.leads.iter().map(|l| l.key.as_str()).collect::<Vec<_>>(), ["hours", "game", "title", "finished", "type"]);
-    assert_eq!(s.leads.iter().map(|l| l.label.as_str()).collect::<Vec<_>>(), ["Hours", "Top game", "A title", "Finishes", "Play type"]);
-    assert_eq!((s.name.as_str(), s.handle.as_deref(), s.period_label.as_str(), s.default_lead.as_str()), ("Mira", Some("mira.plays"), "2026", "hours"));
-    let hours = &s.leads[0];
+    assert_eq!(s.leads.iter().map(|l| l.key.as_str()).collect::<Vec<_>>(), ["finished", "hours", "game", "title", "type"], "finishes lead when there are any");
+    assert_eq!(s.leads.iter().map(|l| l.label.as_str()).collect::<Vec<_>>(), ["Finishes", "Hours", "Top game", "A title", "Play type"]);
+    assert_eq!((s.name.as_str(), s.handle.as_deref(), s.period_label.as_str(), s.default_lead.as_str()), ("Mira", Some("mira.plays"), "2026", "finished"));
+    let hours = &s.leads[1];
     assert_eq!(hours.kicker, "hours played");
     assert_eq!(hours.stats.len(), 6);
     assert!(!hours.stats.iter().any(|x| x.label == "played"), "the lead's own figure isn't repeated");
-    assert!(s.leads[3].stats.iter().all(|x| x.label != "finished"));
+    assert!(s.leads[0].stats.iter().all(|x| x.label != "finished"));
+    assert!(s.leads.iter().flat_map(|l| &l.stats).all(|x| x.label != "added"), "added is never on the card");
     assert_eq!(s.mosaic.len(), 9);
+    assert!(!s.finished.is_empty() && s.finished.iter().all(|a| s.mosaic.iter().any(|c| &c.appid == a)), "every finish is on the cover strip");
     assert!(s.show_nudge);
     assert_eq!(s.nudge[1].text, "559h");
     assert!(s.nudge[1].mono);
+}
+
+#[test]
+fn a_month_without_finishes_leads_with_hours() {
+    let mut input = rewind(small_world());
+    input.scope = RewindScope::Month { year: 2026, month: 9 };
+    let s = share(&build(&input)).clone();
+    assert!(s.finished.is_empty());
+    assert_eq!((s.leads[0].key.as_str(), s.default_lead.as_str()), ("hours", "hours"));
 }
 
 #[test]
@@ -403,7 +414,7 @@ fn the_share_card_leaves_out_what_settings_does_not_share() {
     let s = share(&v);
     assert!(s.leads.iter().all(|l| l.key != "hours" && l.key != "game" && l.key != "type"));
     let finished = s.leads.iter().find(|l| l.key == "finished").unwrap();
-    assert!(s.mosaic.is_empty() && !s.covers_allowed);
+    assert!(s.mosaic.is_empty() && s.finished.is_empty() && !s.covers_allowed);
     let labels: Vec<&str> = finished.stats.iter().map(|x| x.label.as_str()).collect();
     assert!(!labels.contains(&"played") && !labels.contains(&"peak hour") && !labels.contains(&"achievements") && !labels.contains(&"set aside"), "{labels:?}");
     assert_eq!(finished.footer, "");

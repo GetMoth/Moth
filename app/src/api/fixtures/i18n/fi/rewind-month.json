@@ -860,10 +860,6 @@
                 "label": "päivää"
               },
               {
-                "value": "1",
-                "label": "lisätty"
-              },
-              {
                 "value": "22:00",
                 "label": "huipputunti"
               },
@@ -898,16 +894,16 @@
                 "label": "päivää"
               },
               {
-                "value": "1",
-                "label": "lisätty"
-              },
-              {
                 "value": "22:00",
                 "label": "huipputunti"
               },
               {
                 "value": "4",
                 "label": "päivän putki"
+              },
+              {
+                "value": "40",
+                "label": "sessions"
               }
             ],
             "footer": "Keräilijä · Action"
@@ -932,16 +928,16 @@
                 "label": "päivää"
               },
               {
-                "value": "1",
-                "label": "lisätty"
-              },
-              {
                 "value": "22:00",
                 "label": "huipputunti"
               },
               {
                 "value": "4",
                 "label": "päivän putki"
+              },
+              {
+                "value": "40",
+                "label": "sessions"
               }
             ],
             "footer": "Keräilijä · Action"
@@ -966,16 +962,16 @@
                 "label": "päivää"
               },
               {
-                "value": "1",
-                "label": "lisätty"
-              },
-              {
                 "value": "22:00",
                 "label": "huipputunti"
               },
               {
                 "value": "4",
                 "label": "päivän putki"
+              },
+              {
+                "value": "40",
+                "label": "sessions"
               }
             ],
             "footer": "Enimmäkseen action"
@@ -1019,6 +1015,7 @@
             "name": "Inscryption"
           }
         ],
+        "finished": [],
         "covers_allowed": true,
         "show_nudge": true,
         "nudge": [
