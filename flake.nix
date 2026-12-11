@@ -46,7 +46,7 @@
             fileset = pkgs.lib.fileset.unions [ ./app ./moth-core/testdata ./moth-core/src/i18n/catalogues/ui ];
           };
           sourceRoot = "source/app";
-          npmDepsHash = "sha256-4QcfYTxZe1FlGpgo/MmAreGSsItPGWkM3WYvqWgkrfo=";
+          npmDepsHash = "sha256-hewc0HLht1YSRXQtblP3Xp5b4dlqyE7gToHItPHuaro=";
           installPhase = ''
             runHook preInstall
             cp -r dist $out

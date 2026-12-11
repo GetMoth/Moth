@@ -13,10 +13,10 @@ licence, and a changed font may not use the original's Reserved Font Name.
 
 | Licence (SPDX) | Components |
 |---|---|
-| MIT OR Apache-2.0 | 240 |
+| MIT OR Apache-2.0 | 241 |
 | MIT | 134 |
 | Apache-2.0 OR MIT | 58 |
-| Unicode-3.0 | 20 |
+| Unicode-3.0 | 19 |
 | MIT/Apache-2.0 | 13 |
 | Unlicense OR MIT | 10 |
 | OFL-1.1 | 9 |
@@ -34,6 +34,7 @@ licence, and a changed font may not use the original's Reserved Font Name.
 | BSD-3-Clause OR Apache-2.0 | 2 |
 | BSD-3-Clause OR MIT OR Apache-2.0 | 2 |
 | BSL-1.0 | 2 |
+| MIT OR BSD-3-Clause | 2 |
 | Zlib | 2 |
 | Zlib OR Apache-2.0 OR MIT | 2 |
 | 0BSD OR MIT OR Apache-2.0 | 1 |
@@ -45,7 +46,6 @@ licence, and a changed font may not use the original's Reserved Font Name.
 | BSD-3-Clause/MIT | 1 |
 | CC0-1.0 OR MIT-0 OR Apache-2.0 | 1 |
 | CDLA-Permissive-2.0 | 1 |
-| MIT OR BSD-3-Clause | 1 |
 | MIT OR Zlib OR Apache-2.0 | 1 |
 
 ## Fonts, icons and logos
@@ -70,11 +70,11 @@ From `src-tauri/gen/android/app/build.gradle.kts`, shipped in the APK only.
 | Library | Licence |
 |---|---|
 | `androidx.webkit:webkit:1.14.0` | Apache-2.0 |
-| `androidx.appcompat:appcompat:1.7.1` | Apache-2.0 |
+| `androidx.appcompat:appcompat:1.8.0` | Apache-2.0 |
 | `androidx.activity:activity-ktx:1.10.1` | Apache-2.0 |
-| `com.google.android.material:material:1.12.0` | Apache-2.0 |
+| `com.google.android.material:material:1.14.0` | Apache-2.0 |
 | `androidx.lifecycle:lifecycle-process:2.10.0` | Apache-2.0 |
-| `androidx.work:work-runtime:2.10.2` | Apache-2.0 |
+| `androidx.work:work-runtime:2.12.0` | Apache-2.0 |
 | `com.google.android.gms:play-services-code-scanner:16.1.0` | LicenseRef-Android-SDK-and-Google-APIs-Terms, under the additional permission in `LICENSE-EXCEPTION.md` |
 
 `com.google.android.gms:*` (Google Play services, used only for the pairing QR code scanner) is closed source,
@@ -82,7 +82,7 @@ under the Android Software Development Kit License and Google APIs Terms. Moth's
 permission under GPL-3.0 section 7 to link and convey it (`LICENSE-EXCEPTION.md`). It keeps the APK off F-Droid until
 the scanner is replaced with an open one (CameraX and ZXing), planned after the first release.
 
-## Rust crates (527)
+## Rust crates (528)
 
 Normal dependencies of moth-core and src-tauri for the shipped targets (x86_64-unknown-linux-gnu, x86_64-pc-windows-msvc, aarch64-linux-android, wasm32-unknown-unknown).
 
@@ -97,7 +97,7 @@ Normal dependencies of moth-core and src-tauri for the shipped targets (x86_64-u
 | android_log-sys | 0.3.2 | MIT OR Apache-2.0 | src-tauri | https://github.com/rust-mobile/android_log-sys-rs |
 | android_logger | 0.15.1 | MIT OR Apache-2.0 | src-tauri | https://github.com/rust-mobile/android_logger-rs |
 | android_system_properties | 0.1.6 | MIT OR Apache-2.0 | src-tauri | https://github.com/nical/android_system_properties |
-| anyhow | 1.0.104 | MIT OR Apache-2.0 | src-tauri | https://github.com/dtolnay/anyhow |
+| anyhow | 1.0.105 | MIT OR Apache-2.0 | src-tauri | https://github.com/dtolnay/anyhow |
 | arboard | 3.6.1 | MIT OR Apache-2.0 | src-tauri | https://github.com/1Password/arboard |
 | async-broadcast | 0.7.2 | MIT OR Apache-2.0 | src-tauri | https://github.com/smol-rs/async-broadcast |
 | async-channel | 2.5.0 | Apache-2.0 OR MIT | src-tauri | https://github.com/smol-rs/async-channel |
@@ -254,7 +254,6 @@ Normal dependencies of moth-core and src-tauri for the shipped targets (x86_64-u
 | half | 2.7.1 | MIT OR Apache-2.0 | src-tauri | https://github.com/VoidStarKat/half-rs |
 | hashbrown | 0.12.3 | MIT OR Apache-2.0 | src-tauri | https://github.com/rust-lang/hashbrown |
 | hashbrown | 0.15.5 | MIT OR Apache-2.0 | src-tauri | https://github.com/rust-lang/hashbrown |
-| hashbrown | 0.16.1 | MIT OR Apache-2.0 | src-tauri | https://github.com/rust-lang/hashbrown |
 | hashbrown | 0.17.1 | MIT OR Apache-2.0 | src-tauri | https://github.com/rust-lang/hashbrown |
 | hashlink | 0.12.1 | MIT OR Apache-2.0 | src-tauri | https://github.com/djc/hashlink |
 | heck | 0.5.0 | MIT OR Apache-2.0 | src-tauri | https://github.com/withoutboats/heck |
@@ -272,17 +271,18 @@ Normal dependencies of moth-core and src-tauri for the shipped targets (x86_64-u
 | hyper-util | 0.1.20 | MIT | src-tauri | https://github.com/hyperium/hyper-util |
 | iana-time-zone | 0.1.65 | MIT OR Apache-2.0 | src-tauri | https://github.com/strawlab/iana-time-zone |
 | ico | 0.6.0 | MIT | src-tauri | https://github.com/mdsteele/rust-ico |
-| icu_collections | 2.3.0 | Unicode-3.0 | moth-core, src-tauri | https://github.com/unicode-org/icu4x |
-| icu_locale_core | 2.3.0 | Unicode-3.0 | moth-core, src-tauri | https://github.com/unicode-org/icu4x |
-| icu_normalizer | 2.3.0 | Unicode-3.0 | moth-core, src-tauri | https://github.com/unicode-org/icu4x |
-| icu_normalizer_data | 2.3.0 | Unicode-3.0 | moth-core, src-tauri | https://github.com/unicode-org/icu4x |
-| icu_properties | 2.3.0 | Unicode-3.0 | moth-core, src-tauri | https://github.com/unicode-org/icu4x |
-| icu_properties_data | 2.3.0 | Unicode-3.0 | moth-core, src-tauri | https://github.com/unicode-org/icu4x |
-| icu_provider | 2.3.1 | Unicode-3.0 | moth-core, src-tauri | https://github.com/unicode-org/icu4x |
+| icu_collections | 2.4.0 | Unicode-3.0 | moth-core, src-tauri | https://github.com/unicode-org/icu4x |
+| icu_locale_core | 2.4.0 | Unicode-3.0 | moth-core, src-tauri | https://github.com/unicode-org/icu4x |
+| icu_normalizer | 2.4.0 | Unicode-3.0 | moth-core, src-tauri | https://github.com/unicode-org/icu4x |
+| icu_normalizer_data | 2.4.0 | Unicode-3.0 | moth-core, src-tauri | https://github.com/unicode-org/icu4x |
+| icu_properties | 2.4.0 | Unicode-3.0 | moth-core, src-tauri | https://github.com/unicode-org/icu4x |
+| icu_properties_data | 2.4.0 | Unicode-3.0 | moth-core, src-tauri | https://github.com/unicode-org/icu4x |
+| icu_provider | 2.4.0 | Unicode-3.0 | moth-core, src-tauri | https://github.com/unicode-org/icu4x |
 | ident_case | 1.0.1 | MIT/Apache-2.0 | src-tauri | https://github.com/TedDriggs/ident_case |
 | idna | 1.1.0 | MIT OR Apache-2.0 | moth-core, src-tauri | https://github.com/servo/rust-url/ |
 | idna_adapter | 1.2.2 | Apache-2.0 OR MIT | moth-core, src-tauri | https://github.com/hsivonen/idna_adapter |
 | if-addrs | 0.15.0 | MIT OR BSD-3-Clause | src-tauri | https://github.com/messense/if-addrs |
+| if-addrs | 0.16.0 | MIT OR BSD-3-Clause | src-tauri | https://github.com/messense/if-addrs |
 | image | 0.25.10 | MIT OR Apache-2.0 | src-tauri | https://github.com/image-rs/image |
 | indexmap | 1.9.3 | Apache-2.0 OR MIT | src-tauri | https://github.com/bluss/indexmap |
 | indexmap | 2.14.0 | Apache-2.0 OR MIT | src-tauri | https://github.com/indexmap-rs/indexmap |
@@ -312,7 +312,7 @@ Normal dependencies of moth-core and src-tauri for the shipped targets (x86_64-u
 | libc | 0.2.191 | MIT OR Apache-2.0 | moth-core, src-tauri | https://github.com/rust-lang/libc |
 | libdbus-sys | 0.2.7 | Apache-2.0/MIT | src-tauri | https://github.com/diwic/dbus-rs |
 | libloading | 0.9.1 | ISC | src-tauri | https://github.com/nagisa/rust_libloading/ |
-| libsqlite3-sys | 0.39.1 | MIT | src-tauri | https://github.com/rusqlite/rusqlite |
+| libsqlite3-sys | 0.40.0 | MIT | src-tauri | https://github.com/rusqlite/rusqlite |
 | linux-raw-sys | 0.12.1 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | src-tauri | https://github.com/sunfishcode/linux-raw-sys |
 | litemap | 0.8.3 | Unicode-3.0 | moth-core, src-tauri | https://github.com/unicode-org/icu4x |
 | lock_api | 0.4.14 | MIT OR Apache-2.0 | src-tauri | https://github.com/Amanieu/parking_lot |
@@ -399,8 +399,8 @@ Normal dependencies of moth-core and src-tauri for the shipped targets (x86_64-u
 | reqwest | 0.13.4 | MIT OR Apache-2.0 | src-tauri | https://github.com/seanmonstar/reqwest |
 | rfd | 0.18.0 | MIT | src-tauri | https://github.com/PolyMeilex/rfd |
 | ring | 0.17.14 | Apache-2.0 AND ISC | src-tauri | https://github.com/briansmith/ring |
-| rsqlite-vfs | 0.1.1 | MIT | src-tauri |  |
-| rusqlite | 0.41.1 | MIT | src-tauri | https://github.com/rusqlite/rusqlite |
+| rsqlite-vfs | 0.2.0 | MIT | src-tauri | https://github.com/Spxg/sqlite-wasm-rs |
+| rusqlite | 0.43.0 | MIT | src-tauri | https://github.com/rusqlite/rusqlite |
 | rustc-hash | 2.1.3 | Apache-2.0 OR MIT | src-tauri | https://github.com/rust-lang/rustc-hash |
 | rustix | 1.1.4 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | src-tauri | https://github.com/bytecodealliance/rustix |
 | rustls | 0.23.46 | Apache-2.0 OR ISC OR MIT | src-tauri | https://github.com/rustls/rustls |
@@ -448,7 +448,7 @@ Normal dependencies of moth-core and src-tauri for the shipped targets (x86_64-u
 | soup3-sys | 0.9.0 | MIT | src-tauri | https://gitlab.gnome.org/World/Rust/soup3-rs |
 | spake2 | 0.4.0 | MIT OR Apache-2.0 | moth-core, src-tauri | https://github.com/RustCrypto/PAKEs/tree/master/spake2 |
 | spin | 0.9.9 | MIT | src-tauri | https://github.com/mvdnes/spin-rs.git |
-| sqlite-wasm-rs | 0.5.5 | MIT | src-tauri | https://github.com/Spxg/sqlite-wasm-rs |
+| sqlite-wasm-rs | 0.6.3 | MIT | src-tauri | https://github.com/Spxg/sqlite-wasm-rs |
 | stable_deref_trait | 1.2.1 | MIT OR Apache-2.0 | moth-core, src-tauri | https://github.com/storyyeller/stable_deref_trait |
 | static_assertions | 1.1.0 | MIT OR Apache-2.0 | src-tauri | https://github.com/nvzqz/static-assertions-rs |
 | string_cache | 0.11.0 | MIT OR Apache-2.0 | src-tauri | https://github.com/servo/string-cache |
@@ -459,7 +459,7 @@ Normal dependencies of moth-core and src-tauri for the shipped targets (x86_64-u
 | syn | 3.0.9 | MIT OR Apache-2.0 | moth-core | https://github.com/dtolnay/syn |
 | sync_wrapper | 1.0.2 | Apache-2.0 | src-tauri | https://github.com/Actyx/sync_wrapper |
 | synstructure | 0.13.2 | MIT | src-tauri | https://github.com/mystor/synstructure |
-| synstructure | 0.14.0 | MIT | moth-core | https://github.com/mystor/synstructure |
+| synstructure | 0.14.0 | MIT | moth-core, src-tauri | https://github.com/mystor/synstructure |
 | sysinfo | 0.36.1 | MIT | src-tauri | https://github.com/GuillaumeGomez/sysinfo |
 | tao | 0.38.0 | Apache-2.0 | src-tauri | https://github.com/tauri-apps/tao |
 | tao-macros | 0.1.4 | MIT OR Apache-2.0 | src-tauri | https://github.com/tauri-apps/tao |
@@ -486,7 +486,7 @@ Normal dependencies of moth-core and src-tauri for the shipped targets (x86_64-u
 | time | 0.3.55 | MIT OR Apache-2.0 | src-tauri | https://github.com/time-rs/time |
 | time-core | 0.1.9 | MIT OR Apache-2.0 | src-tauri | https://github.com/time-rs/time |
 | time-macros | 0.2.32 | MIT OR Apache-2.0 | src-tauri | https://github.com/time-rs/time |
-| tinystr | 0.8.4 | Unicode-3.0 | moth-core, src-tauri | https://github.com/unicode-org/icu4x |
+| tinystr | 0.8.5 | Unicode-3.0 | moth-core, src-tauri | https://github.com/unicode-org/icu4x |
 | tinyvec | 1.12.0 | Zlib OR Apache-2.0 OR MIT | src-tauri | https://github.com/Lokathor/tinyvec |
 | tinyvec_macros | 0.1.1 | MIT OR Apache-2.0 OR Zlib | src-tauri | https://github.com/Soveu/tinyvec_macros |
 | tokio | 1.53.1 | MIT | src-tauri | https://github.com/tokio-rs/tokio |
@@ -520,7 +520,7 @@ Normal dependencies of moth-core and src-tauri for the shipped targets (x86_64-u
 | urlpattern | 0.6.0 | MIT | src-tauri | https://github.com/denoland/rust-urlpattern |
 | utf16_iter | 1.0.5 | Apache-2.0 OR MIT | moth-core, src-tauri | https://github.com/hsivonen/utf16_iter |
 | utf8_iter | 1.0.4 | Apache-2.0 OR MIT | moth-core, src-tauri | https://github.com/hsivonen/utf8_iter |
-| uuid | 1.25.0 | Apache-2.0 OR MIT | src-tauri | https://github.com/uuid-rs/uuid |
+| uuid | 1.29.3 | Apache-2.0 OR MIT | src-tauri | https://github.com/uuid-rs/uuid |
 | walkdir | 2.5.0 | Unlicense/MIT | src-tauri | https://github.com/BurntSushi/walkdir |
 | want | 0.3.1 | MIT | src-tauri | https://github.com/seanmonstar/want |
 | wasm-bindgen | 0.2.127 | MIT OR Apache-2.0 | src-tauri | https://github.com/wasm-bindgen/wasm-bindgen |
@@ -583,11 +583,12 @@ Normal dependencies of moth-core and src-tauri for the shipped targets (x86_64-u
 | x11 | 2.21.0 | MIT | src-tauri | https://github.com/AltF02/x11-rs.git |
 | x11-dl | 2.21.0 | MIT | src-tauri | https://github.com/AltF02/x11-rs.git |
 | x11rb | 0.13.2 | MIT OR Apache-2.0 | src-tauri | https://github.com/psychon/x11rb |
+| x11rb | 0.14.0 | MIT OR Apache-2.0 | src-tauri | https://github.com/psychon/x11rb |
 | x11rb-protocol | 0.13.2 | MIT OR Apache-2.0 | src-tauri | https://github.com/psychon/x11rb |
+| x11rb-protocol | 0.14.0 | MIT OR Apache-2.0 | src-tauri | https://github.com/psychon/x11rb |
 | xdg-home | 1.3.0 | MIT | src-tauri | https://github.com/zeenix/xdg-home |
-| yoke | 0.8.3 | Unicode-3.0 | moth-core, src-tauri | https://github.com/unicode-org/icu4x |
-| yoke-derive | 0.8.2 | Unicode-3.0 | src-tauri | https://github.com/unicode-org/icu4x |
-| yoke-derive | 0.8.4 | Unicode-3.0 | moth-core | https://github.com/unicode-org/icu4x |
+| yoke | 0.8.4 | Unicode-3.0 | moth-core, src-tauri | https://github.com/unicode-org/icu4x |
+| yoke-derive | 0.8.4 | Unicode-3.0 | moth-core, src-tauri | https://github.com/unicode-org/icu4x |
 | zbus | 4.4.0 | MIT | src-tauri | https://github.com/dbus2/zbus/ |
 | zbus | 5.19.0 | MIT | src-tauri | https://github.com/z-galaxy/zbus/ |
 | zbus_macros | 4.4.0 | MIT | src-tauri | https://github.com/dbus2/zbus/ |
@@ -604,8 +605,8 @@ Normal dependencies of moth-core and src-tauri for the shipped targets (x86_64-u
 | zeroize | 1.9.1 | Apache-2.0 OR MIT | moth-core | https://github.com/RustCrypto/utils |
 | zeroize_derive | 1.5.0 | Apache-2.0 OR MIT | src-tauri | https://github.com/RustCrypto/utils |
 | zerotrie | 0.2.5 | Unicode-3.0 | moth-core, src-tauri | https://github.com/unicode-org/icu4x |
-| zerovec | 0.11.8 | Unicode-3.0 | moth-core, src-tauri | https://github.com/unicode-org/icu4x |
-| zerovec-derive | 0.11.6 | Unicode-3.0 | moth-core, src-tauri | https://github.com/unicode-org/icu4x |
+| zerovec | 0.11.9 | Unicode-3.0 | moth-core, src-tauri | https://github.com/unicode-org/icu4x |
+| zerovec-derive | 0.11.7 | Unicode-3.0 | moth-core, src-tauri | https://github.com/unicode-org/icu4x |
 | zmij | 1.0.23 | MIT | moth-core, src-tauri | https://github.com/dtolnay/zmij |
 | zune-core | 0.5.3 | MIT OR Apache-2.0 OR Zlib | src-tauri | https://github.com/etemesi254/zune-image |
 | zune-jpeg | 0.5.15 | MIT OR Apache-2.0 OR Zlib | src-tauri | https://github.com/etemesi254/zune-image/tree/dev/crates/zune-jpeg |
@@ -623,27 +624,27 @@ Production dependencies of the frontend (`app/`). `worker/` has no runtime depen
 
 | Package | Version | Licence | Source |
 |---|---|---|---|
-| @fontsource-variable/noto-sans-arabic | 5.3.0 | OFL-1.1 | https://github.com/fontsource/font-files.git |
-| @fontsource-variable/noto-sans-hebrew | 5.3.0 | OFL-1.1 | https://github.com/fontsource/font-files.git |
-| @fontsource-variable/noto-sans-jp | 5.3.1 | OFL-1.1 | https://github.com/fontsource/font-files.git |
-| @fontsource-variable/noto-sans-kr | 5.3.1 | OFL-1.1 | https://github.com/fontsource/font-files.git |
-| @fontsource-variable/noto-sans-sc | 5.3.1 | OFL-1.1 | https://github.com/fontsource/font-files.git |
-| @fontsource-variable/onest | 5.3.1 | OFL-1.1 | https://github.com/fontsource/font-files.git |
-| @fontsource/geist-mono | 5.3.0 | OFL-1.1 | https://github.com/fontsource/font-files.git |
-| @fontsource/instrument-sans | 5.3.0 | OFL-1.1 | https://github.com/fontsource/font-files.git |
-| @fontsource/unbounded | 5.3.0 | OFL-1.1 | https://github.com/fontsource/font-files.git |
-| @phosphor-icons/web | 2.1.1 | MIT | https://github.com/phosphor-icons/web.git |
+| @fontsource-variable/noto-sans-arabic | 5.3.1 | OFL-1.1 | https://github.com/fontsource/font-files.git |
+| @fontsource-variable/noto-sans-hebrew | 5.3.1 | OFL-1.1 | https://github.com/fontsource/font-files.git |
+| @fontsource-variable/noto-sans-jp | 5.3.2 | OFL-1.1 | https://github.com/fontsource/font-files.git |
+| @fontsource-variable/noto-sans-kr | 5.3.2 | OFL-1.1 | https://github.com/fontsource/font-files.git |
+| @fontsource-variable/noto-sans-sc | 5.3.2 | OFL-1.1 | https://github.com/fontsource/font-files.git |
+| @fontsource-variable/onest | 5.3.2 | OFL-1.1 | https://github.com/fontsource/font-files.git |
+| @fontsource/geist-mono | 5.3.1 | OFL-1.1 | https://github.com/fontsource/font-files.git |
+| @fontsource/instrument-sans | 5.3.1 | OFL-1.1 | https://github.com/fontsource/font-files.git |
+| @fontsource/unbounded | 5.3.1 | OFL-1.1 | https://github.com/fontsource/font-files.git |
+| @phosphor-icons/web | 2.1.2 | MIT | https://github.com/phosphor-icons/web.git |
 | @tauri-apps/api | 2.13.0 | Apache-2.0 OR MIT | https://github.com/tauri-apps/tauri.git |
-| qrcode-generator | 1.4.4 | MIT | https://github.com/kazuhikoarase/qrcode-generator.git |
-| react | 19.3.0 | MIT | https://github.com/react/react.git |
-| react-dom | 19.3.0 | MIT | https://github.com/react/react.git |
+| qrcode-generator | 2.0.4 | MIT | https://github.com/kazuhikoarase/qrcode-generator.git |
+| react | 19.3.1 | MIT | https://github.com/react/react.git |
+| react-dom | 19.3.1 | MIT | https://github.com/react/react.git |
 | scheduler | 0.28.0 | MIT | https://github.com/react/react.git |
 
 ## Licence texts
 
 Each distinct licence text appears once, followed by the components that use it and their copyright lines.
 These components ship no licence file of their own; the standard text of their declared licence applies:
-`alloc-stdlib 0.3.0`, `clipboard-win 5.4.3`, `defmt-parser 1.0.0`, `difflib 0.4.0`, `dlopen2 0.8.2`, `dlopen2_derive 0.4.3`, `jni-sys-macros 0.4.1`, `libappindicator-sys 0.10.0`, `ndk 0.9.0`, `ndk-context 0.1.1`, `ndk-sys 0.6.0+11769913`, `rsqlite-vfs 0.1.1`, `selectors 0.41.0`, `ts-rs 12.0.1`, `ts-rs-macros 12.0.1`, `webview2-com 0.39.1`, `webview2-com-macros 0.8.1`, `webview2-com-sys 0.39.1`, `qrcode-generator 1.4.4 (npm)`.
+`alloc-stdlib 0.3.0`, `clipboard-win 5.4.3`, `defmt-parser 1.0.0`, `difflib 0.4.0`, `dlopen2 0.8.2`, `dlopen2_derive 0.4.3`, `jni-sys-macros 0.4.1`, `libappindicator-sys 0.10.0`, `ndk 0.9.0`, `ndk-context 0.1.1`, `ndk-sys 0.6.0+11769913`, `rsqlite-vfs 0.2.0`, `selectors 0.41.0`, `ts-rs 12.0.1`, `ts-rs-macros 12.0.1`, `webview2-com 0.39.1`, `webview2-com-macros 0.8.1`, `webview2-com-sys 0.39.1`, `qrcode-generator 2.0.4 (npm)`.
 
 ### 1. Permission is hereby granted, free of charge, to any
 
@@ -654,7 +655,7 @@ Used by:
 - aes 0.8.4: Copyright (c) 2018 Artyom Pavlov
 - android_log-sys 0.3.2: Copyright (c) 2016 The android_log_sys Developers
 - android_logger 0.15.1: Copyright (c) 2016 The android_logger Developers
-- anyhow 1.0.104
+- anyhow 1.0.105
 - async-channel 2.5.0
 - async-executor 1.14.1
 - async-io 2.6.0
@@ -766,7 +767,6 @@ Used by:
 - gtk3-macros 0.19.0
 - hashbrown 0.12.3: Copyright (c) 2016 Amanieu d'Antras
 - hashbrown 0.15.5: Copyright (c) 2016 Amanieu d'Antras
-- hashbrown 0.16.1: Copyright (c) 2016 Amanieu d'Antras
 - hashbrown 0.17.1: Copyright (c) 2016 Amanieu d'Antras
 - heck 0.5.0: Copyright (c) 2015 The Rust Project Developers
 - hex 0.4.3: Copyright (c) 2013-2014 The Rust Project Developers.; Copyright (c) 2015-2020 The rust-hex Developers
@@ -785,6 +785,7 @@ Used by:
 - idna 1.1.0: Copyright (c) 2013-2025 The rust-url developers
 - idna_adapter 1.2.2: Copyright (c) The rust-url developers
 - if-addrs 0.15.0: Copyright 2018 MaidSafe.net limited.; Copyright 2020 messense
+- if-addrs 0.16.0: Copyright 2018 MaidSafe.net limited.; Copyright 2020 messense
 - indexmap 1.9.3: Copyright (c) 2016--2017
 - indexmap 2.14.0: Copyright (c) 2016--2017
 - inout 0.1.4: Copyright (c) 2022 The RustCrypto Project Developers; Copyright (c) 2022 Artyom Pavlov
@@ -797,7 +798,7 @@ Used by:
 - keyring 3.6.3: Copyright (c) 2016 keyring Developers
 - libc 0.2.191: Copyright (c) The Rust Project Developers
 - libdbus-sys 0.2.7: Copyright (c) 2014-2018 David Henningsson <diwic@ubuntu.com> and other contributors
-- libsqlite3-sys 0.39.1: Copyright (c) 2014 The rusqlite developers
+- libsqlite3-sys 0.40.0: Copyright (c) 2014 The rusqlite developers
 - linux-raw-sys 0.12.1
 - lock_api 0.4.14: Copyright (c) 2016 The Rust Project Developers
 - log 0.4.35: Copyright (c) 2014 The Rust Project Developers
@@ -858,7 +859,7 @@ Used by:
 - regex-syntax 0.8.12: Copyright (c) 2014 The Rust Project Developers
 - reqwest 0.12.28: Copyright (c) 2016-2025 Sean McArthur
 - reqwest 0.13.4: Copyright (c) 2016-2026 Sean McArthur
-- rusqlite 0.41.1: Copyright (c) 2014 The rusqlite developers
+- rusqlite 0.43.0: Copyright (c) 2014 The rusqlite developers
 - rustc-hash 2.1.3
 - rustix 1.1.4
 - rustls 0.23.46: Copyright (c) 2016 Joseph Birr-Pixton <jpixton@gmail.com>
@@ -925,7 +926,7 @@ Used by:
 - unicode-segmentation 1.13.3: Copyright (c) 2015 The Rust Project Developers
 - universal-hash 0.5.1: Copyright (c) 2019-2020 RustCrypto Developers
 - url 2.5.9: Copyright (c) 2013-2025 The rust-url developers
-- uuid 1.25.0: Copyright (c) 2014 The Rust Project Developers; Copyright (c) 2018 Ashley Mannix, Christopher Armstrong, Dylan DPC, Hunar Roop Kahlon
+- uuid 1.29.3: Copyright (c) 2014 The Rust Project Developers; Copyright (c) 2018 Ashley Mannix, Christopher Armstrong, Dylan DPC, Hunar Roop Kahlon
 - want 0.3.1: Copyright (c) 2018-2019 Sean McArthur
 - wasm-bindgen 0.2.127: Copyright (c) 2014 Alex Crichton
 - wasm-bindgen-futures 0.4.77: Copyright (c) 2014 Alex Crichton
@@ -948,7 +949,9 @@ Used by:
 - x11 2.21.0
 - x11-dl 2.21.0
 - x11rb 0.13.2: Copyright 2019 x11rb Contributers
+- x11rb 0.14.0: Copyright 2019 x11rb Contributers
 - x11rb-protocol 0.13.2: Copyright 2019 x11rb Contributers
+- x11rb-protocol 0.14.0: Copyright 2019 x11rb Contributers
 - xdg-home 1.3.0
 - zbus 4.4.0: Copyright (c) 2024 Zeeshan Ali Khan & zbus contributors
 - zbus 5.19.0: Copyright (c) 2024 Zeeshan Ali Khan & zbus contributors
@@ -1064,7 +1067,6 @@ Used by:
 - glob 0.3.4
 - hashbrown 0.12.3
 - hashbrown 0.15.5
-- hashbrown 0.16.1
 - hashbrown 0.17.1
 - hashlink 0.12.1
 - heck 0.5.0
@@ -1147,7 +1149,7 @@ Used by:
 - url 2.5.9
 - utf16_iter 1.0.5
 - utf8_iter 1.0.4
-- uuid 1.25.0
+- uuid 1.29.3
 - wasm-bindgen 0.2.127
 - wasm-bindgen-futures 0.4.77
 - wasm-bindgen-macro 0.2.127
@@ -1161,7 +1163,9 @@ Used by:
 - write16 1.0.0
 - wry 0.58.2
 - x11rb 0.13.2
+- x11rb 0.14.0
 - x11rb-protocol 0.13.2
+- x11rb-protocol 0.14.0
 - zeroize 1.9.0
 - zeroize 1.9.1
 - zeroize_derive 1.5.0
@@ -1376,7 +1380,7 @@ limitations under the License.
 
 Used by:
 
-- @phosphor-icons/web 2.1.1 (npm): Copyright (c) 2020-2021 Phosphor Icons
+- @phosphor-icons/web 2.1.2 (npm): Copyright (c) 2020-2021 Phosphor Icons
 - @tauri-apps/api 2.13.0 (npm): Copyright (c) 2017 - Present Tauri Apps Contributors
 - arboard 3.6.1: Copyright (c) 2022 The Arboard contributors
 - bs58 0.5.1: Copyright (c) 2016 The roaring-rs developers.
@@ -1403,8 +1407,8 @@ Used by:
 - notify-rust 4.18.0: Copyright (c) 2017 Hendrik Sollich
 - precomputed-hash 0.1.1: Copyright (c) 2017 Emilio Cobos Álvarez
 - raw-window-handle 0.6.2: Copyright (c) 2019 Osspial
-- react 19.3.0 (npm): Copyright (c) Meta Platforms, Inc. and affiliates.
-- react-dom 19.3.0 (npm): Copyright (c) Meta Platforms, Inc. and affiliates.
+- react 19.3.1 (npm): Copyright (c) Meta Platforms, Inc. and affiliates.
+- react-dom 19.3.1 (npm): Copyright (c) Meta Platforms, Inc. and affiliates.
 - rfd 0.18.0: Copyright (c) 2022 Bartłomiej Maryńczak
 - scheduler 0.28.0 (npm): Copyright (c) Meta Platforms, Inc. and affiliates.
 - schemars 0.8.22: Copyright (c) 2019 Graham Esau
@@ -1416,7 +1420,7 @@ Used by:
 - simd-adler32 0.3.10: Copyright (c) [2021] [Marvin Countryman]
 - socket-pktinfo 0.4.1: Copyright (c) 2025 Pixsper
 - spake2 0.4.0: Copyright (c) 2017-2023 Brian Warner
-- sqlite-wasm-rs 0.5.5: Copyright (c) 2024 Spxg
+- sqlite-wasm-rs 0.6.3: Copyright (c) 2024 Spxg
 - static_assertions 1.1.0: Copyright (c) 2017 Nikolai Vazquez
 - tao-macros 0.1.4: Copyright (c) 2022 - Present Tauri Apps Contributors
 - tauri 2.13.0: Copyright (c) 2017 - Present Tauri Apps Contributors
@@ -1473,7 +1477,7 @@ SOFTWARE.
 Used by:
 
 - @tauri-apps/api 2.13.0 (npm)
-- anyhow 1.0.104
+- anyhow 1.0.105
 - arboard 3.6.1
 - async-trait 0.1.92
 - dtoa 1.0.11
@@ -2338,26 +2342,25 @@ Used by:
 
 Used by:
 
-- icu_collections 2.3.0: Copyright © 2020-2024 Unicode, Inc.; ICU 1.8.1 to ICU 57.1 © 1995-2016 International Business Machines Corporation and others.
-- icu_locale_core 2.3.0: Copyright © 2020-2024 Unicode, Inc.; ICU 1.8.1 to ICU 57.1 © 1995-2016 International Business Machines Corporation and others.
-- icu_normalizer 2.3.0: Copyright © 2020-2024 Unicode, Inc.; ICU 1.8.1 to ICU 57.1 © 1995-2016 International Business Machines Corporation and others.
-- icu_normalizer_data 2.3.0: Copyright © 2020-2024 Unicode, Inc.; ICU 1.8.1 to ICU 57.1 © 1995-2016 International Business Machines Corporation and others.
-- icu_properties 2.3.0: Copyright © 2020-2024 Unicode, Inc.; ICU 1.8.1 to ICU 57.1 © 1995-2016 International Business Machines Corporation and others.
-- icu_properties_data 2.3.0: Copyright © 2020-2024 Unicode, Inc.; ICU 1.8.1 to ICU 57.1 © 1995-2016 International Business Machines Corporation and others.
-- icu_provider 2.3.1: Copyright © 2020-2024 Unicode, Inc.; ICU 1.8.1 to ICU 57.1 © 1995-2016 International Business Machines Corporation and others.
+- icu_collections 2.4.0: Copyright © 2020-2024 Unicode, Inc.; ICU 1.8.1 to ICU 57.1 © 1995-2016 International Business Machines Corporation and others.
+- icu_locale_core 2.4.0: Copyright © 2020-2024 Unicode, Inc.; ICU 1.8.1 to ICU 57.1 © 1995-2016 International Business Machines Corporation and others.
+- icu_normalizer 2.4.0: Copyright © 2020-2024 Unicode, Inc.; ICU 1.8.1 to ICU 57.1 © 1995-2016 International Business Machines Corporation and others.
+- icu_normalizer_data 2.4.0: Copyright © 2020-2024 Unicode, Inc.; ICU 1.8.1 to ICU 57.1 © 1995-2016 International Business Machines Corporation and others.
+- icu_properties 2.4.0: Copyright © 2020-2024 Unicode, Inc.; ICU 1.8.1 to ICU 57.1 © 1995-2016 International Business Machines Corporation and others.
+- icu_properties_data 2.4.0: Copyright © 2020-2024 Unicode, Inc.; ICU 1.8.1 to ICU 57.1 © 1995-2016 International Business Machines Corporation and others.
+- icu_provider 2.4.0: Copyright © 2020-2024 Unicode, Inc.; ICU 1.8.1 to ICU 57.1 © 1995-2016 International Business Machines Corporation and others.
 - litemap 0.8.3: Copyright © 2020-2024 Unicode, Inc.; ICU 1.8.1 to ICU 57.1 © 1995-2016 International Business Machines Corporation and others.
 - potential_utf 0.1.6: Copyright © 2020-2024 Unicode, Inc.; ICU 1.8.1 to ICU 57.1 © 1995-2016 International Business Machines Corporation and others.
-- tinystr 0.8.4: Copyright © 2020-2024 Unicode, Inc.; ICU 1.8.1 to ICU 57.1 © 1995-2016 International Business Machines Corporation and others.
+- tinystr 0.8.5: Copyright © 2020-2024 Unicode, Inc.; ICU 1.8.1 to ICU 57.1 © 1995-2016 International Business Machines Corporation and others.
 - writeable 0.6.4: Copyright © 2020-2024 Unicode, Inc.; ICU 1.8.1 to ICU 57.1 © 1995-2016 International Business Machines Corporation and others.
-- yoke 0.8.3: Copyright © 2020-2024 Unicode, Inc.; ICU 1.8.1 to ICU 57.1 © 1995-2016 International Business Machines Corporation and others.
-- yoke-derive 0.8.2: Copyright © 2020-2024 Unicode, Inc.; ICU 1.8.1 to ICU 57.1 © 1995-2016 International Business Machines Corporation and others.
+- yoke 0.8.4: Copyright © 2020-2024 Unicode, Inc.; ICU 1.8.1 to ICU 57.1 © 1995-2016 International Business Machines Corporation and others.
 - yoke-derive 0.8.4: Copyright © 2020-2024 Unicode, Inc.; ICU 1.8.1 to ICU 57.1 © 1995-2016 International Business Machines Corporation and others.
 - zerofrom 0.1.8: Copyright © 2020-2024 Unicode, Inc.; ICU 1.8.1 to ICU 57.1 © 1995-2016 International Business Machines Corporation and others.
 - zerofrom-derive 0.1.7: Copyright © 2020-2024 Unicode, Inc.; ICU 1.8.1 to ICU 57.1 © 1995-2016 International Business Machines Corporation and others.
 - zerofrom-derive 0.1.8: Copyright © 2020-2024 Unicode, Inc.; ICU 1.8.1 to ICU 57.1 © 1995-2016 International Business Machines Corporation and others.
 - zerotrie 0.2.5: Copyright © 2020-2024 Unicode, Inc.; ICU 1.8.1 to ICU 57.1 © 1995-2016 International Business Machines Corporation and others.
-- zerovec 0.11.8: Copyright © 2020-2024 Unicode, Inc.; ICU 1.8.1 to ICU 57.1 © 1995-2016 International Business Machines Corporation and others.
-- zerovec-derive 0.11.6: Copyright © 2020-2024 Unicode, Inc.; ICU 1.8.1 to ICU 57.1 © 1995-2016 International Business Machines Corporation and others.
+- zerovec 0.11.9: Copyright © 2020-2024 Unicode, Inc.; ICU 1.8.1 to ICU 57.1 © 1995-2016 International Business Machines Corporation and others.
+- zerovec-derive 0.11.7: Copyright © 2020-2024 Unicode, Inc.; ICU 1.8.1 to ICU 57.1 © 1995-2016 International Business Machines Corporation and others.
 
 ```text
 UNICODE LICENSE V3
@@ -2749,16 +2752,56 @@ See the License for the specific language governing permissions and
 limitations under the License.
 ```
 
-### 15. This Font Software is licensed under the SIL Open Font License, Version 1.1.
+### 15. Redistribution and use in source and binary forms, with or without
 
 Used by:
 
-- @fontsource-variable/noto-sans-arabic 5.3.0 (npm): Copyright 2022 The Noto Project Authors (https://github.com/notofonts/arabic)
-- @fontsource-variable/noto-sans-hebrew 5.3.0 (npm): Copyright 2024 The Noto Project Authors (https://github.com/notofonts/hebrew)
-- @fontsource-variable/onest 5.3.1 (npm): Copyright 2021 The Onest Project Authors (https://github.com/simpals/onest)
-- @fontsource/geist-mono 5.3.0 (npm): Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font.git) GeistMono-Italic[wght].ttf: Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font.git)
-- @fontsource/instrument-sans 5.3.0 (npm): Copyright 2022 The Instrument Sans Project Authors (https://github.com/Instrument/instrument-sans) InstrumentSans-Italic[wdth,wght].ttf: Copyright 2022 The Instrument Sans Project Authors (https://github.com/Instrument/instrument-sans)
-- @fontsource/unbounded 5.3.0 (npm): Copyright 2022 The Unbounded Project Authors (https://github.com/googlefonts/unbounded)
+- ed25519-dalek 2.2.0: Copyright (c) 2017-2019 isis agora lovecruft. All rights reserved.
+- if-addrs 0.15.0: Copyright 2018 MaidSafe.net limited.; Copyright 2020 messense
+- if-addrs 0.16.0: Copyright 2018 MaidSafe.net limited.; Copyright 2020 messense
+- moxcms 0.8.1: Copyright (c) Radzivon Bartoshyk. All rights reserved.
+- pxfm 0.1.30: Copyright (c) Radzivon Bartoshyk. All rights reserved.
+- subtle 2.6.1: Copyright (c) 2016-2017 Isis Agora Lovecruft, Henry de Valence. All rights reserved.; Copyright (c) 2016-2024 Isis Agora Lovecruft. All rights reserved.
+
+```text
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+1. Redistributions of source code must retain the above copyright
+notice, this list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright
+notice, this list of conditions and the following disclaimer in the
+documentation and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its
+contributors may be used to endorse or promote products derived from
+this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS
+IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED
+TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A
+PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED
+TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
+PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
+LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
+NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+```
+
+### 16. This Font Software is licensed under the SIL Open Font License, Version 1.1.
+
+Used by:
+
+- @fontsource-variable/noto-sans-arabic 5.3.1 (npm): Copyright 2022 The Noto Project Authors (https://github.com/notofonts/arabic)
+- @fontsource-variable/noto-sans-hebrew 5.3.1 (npm): Copyright 2024 The Noto Project Authors (https://github.com/notofonts/hebrew)
+- @fontsource-variable/onest 5.3.2 (npm): Copyright 2021 The Onest Project Authors (https://github.com/simpals/onest)
+- @fontsource/geist-mono 5.3.1 (npm): Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font.git) GeistMono-Italic[wght].ttf: Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font.git)
+- @fontsource/instrument-sans 5.3.1 (npm): Copyright 2022 The Instrument Sans Project Authors (https://github.com/Instrument/instrument-sans) InstrumentSans-Italic[wdth,wght].ttf: Copyright 2022 The Instrument Sans Project Authors (https://github.com/Instrument/instrument-sans)
+- @fontsource/unbounded 5.3.1 (npm): Copyright 2022 The Unbounded Project Authors (https://github.com/googlefonts/unbounded)
 
 ```text
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
@@ -2854,7 +2897,7 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 ```
 
-### 16. Copyrights in the Rand project are retained by their contributors. No
+### 17. Copyrights in the Rand project are retained by their contributors. No
 
 Used by:
 
@@ -2877,45 +2920,6 @@ licensed under the Apache License, Version 2.0 <LICENSE-APACHE> or
 
 The Rand project includes code from the Rust project
 published under these same licenses.
-```
-
-### 17. Redistribution and use in source and binary forms, with or without
-
-Used by:
-
-- ed25519-dalek 2.2.0: Copyright (c) 2017-2019 isis agora lovecruft. All rights reserved.
-- if-addrs 0.15.0: Copyright 2018 MaidSafe.net limited.; Copyright 2020 messense
-- moxcms 0.8.1: Copyright (c) Radzivon Bartoshyk. All rights reserved.
-- pxfm 0.1.30: Copyright (c) Radzivon Bartoshyk. All rights reserved.
-- subtle 2.6.1: Copyright (c) 2016-2017 Isis Agora Lovecruft, Henry de Valence. All rights reserved.; Copyright (c) 2016-2024 Isis Agora Lovecruft. All rights reserved.
-
-```text
-Redistribution and use in source and binary forms, with or without
-modification, are permitted provided that the following conditions are
-met:
-
-1. Redistributions of source code must retain the above copyright
-notice, this list of conditions and the following disclaimer.
-
-2. Redistributions in binary form must reproduce the above copyright
-notice, this list of conditions and the following disclaimer in the
-documentation and/or other materials provided with the distribution.
-
-3. Neither the name of the copyright holder nor the names of its
-contributors may be used to endorse or promote products derived from
-this software without specific prior written permission.
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS
-IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED
-TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A
-PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
-HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
-SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED
-TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
-PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
-LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
-NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
-SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ```
 
 ### 18. Apache License
@@ -3603,9 +3607,9 @@ DEALINGS IN THE SOFTWARE.
 
 Used by:
 
-- @fontsource-variable/noto-sans-jp 5.3.1 (npm)
-- @fontsource-variable/noto-sans-kr 5.3.1 (npm)
-- @fontsource-variable/noto-sans-sc 5.3.1 (npm)
+- @fontsource-variable/noto-sans-jp 5.3.2 (npm)
+- @fontsource-variable/noto-sans-kr 5.3.2 (npm)
+- @fontsource-variable/noto-sans-sc 5.3.2 (npm)
 
 ```text
 Google Inc.
