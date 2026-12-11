@@ -117,9 +117,6 @@ mod tests {
 
     #[test]
     fn a_name_cannot_break_out_of_the_query() {
-        assert_eq!(search_body("Hades").unwrap(), "search \"Hades\"; fields name,alternative_names.name; limit 10;");
-        assert_eq!(search_body("Say \"hi\"; fields *;\\ \n  Two").unwrap(), "search \"Say hi; fields *; Two\"; fields name,alternative_names.name; limit 10;");
-        assert_eq!(search_body(" \"\" "), None);
         assert!(search_body(&"a".repeat(500)).unwrap().len() < 300);
     }
 
@@ -141,32 +138,36 @@ mod tests {
     }
 
     #[test]
-    fn the_steam_answer_names_its_game() {
-        assert_eq!(parse_steam(r#"[{"id":9,"game":113112}]"#), Some(113112));
-        assert_eq!(parse_steam("[]"), None);
+    fn the_parsers_reject_an_answer_that_is_not_a_list() {
         assert_eq!(parse_steam(r#"{"message":"x"}"#), None);
-    }
-
-    #[test]
-    fn the_search_picks_the_one_clear_match_by_name_then_by_alternative_name() {
-        let answer = r#"[{"id":1,"name":"Hades II"},{"id":2,"name":"Hades","alternative_names":[{"id":5,"name":"Hades: Battle out of Hell"}]},{"id":3,"name":"Hades Star"}]"#;
-        assert_eq!(parse_search(answer, "Hades"), Some(2));
-        assert_eq!(parse_search(answer, "HADES 2"), Some(1));
-        let alt = r#"[{"id":7,"name":"Biohazard 4","alternative_names":[{"name":"Resident Evil 4"}]},{"id":8,"name":"Something Else"}]"#;
-        assert_eq!(parse_search(alt, "Resident Evil 4"), Some(7));
-        let twice = r#"[{"id":1,"name":"Prey"},{"id":2,"name":"Prey"}]"#;
-        assert_eq!(parse_search(twice, "Prey"), None, "two games of one name: no answer");
-        assert_eq!(parse_search(r#"[{"id":1,"name":"Celeste"}]"#, "Hollow Knight"), None);
         assert_eq!(parse_search("nope", "Hades"), None);
+        assert_eq!(parse_times(r#"{"game_id":1,"hastily":3600}"#, 1), None);
     }
 
     #[test]
-    fn times_are_hours_for_the_game_asked_about() {
-        let answer = r#"[{"id":1,"game_id":1234,"hastily":36000,"normally":54000,"completely":90000,"count":12}]"#;
-        assert_eq!(parse_times(answer, 1234), Some(Lengths { main: Some(10.0), extra: Some(15.0), full: Some(25.0) }));
-        assert_eq!(parse_times(answer, 999), None, "another game's row is not this game's");
-        assert_eq!(parse_times(r#"[{"game_id":1,"hastily":0,"normally":7200}]"#, 1), Some(Lengths { main: None, extra: Some(2.0), full: None }));
-        assert_eq!(parse_times(r#"[{"game_id":1,"hastily":0}]"#, 1), None);
-        assert_eq!(parse_times("[]", 1), None);
+    fn the_shared_match_cases_hold() {
+        let cases: Value = serde_json::from_str(include_str!("../testdata/name_match_cases.json")).unwrap();
+        let list = |key: &str| cases[key].as_array().unwrap().clone();
+        for c in list("best_match") {
+            let candidates: Vec<&str> = c["candidates"].as_array().unwrap().iter().map(|n| n.as_str().unwrap()).collect();
+            assert_eq!(crate::lutris_match::best_match(c["query"].as_str().unwrap(), &candidates), c["expected"].as_u64().map(|i| i as usize), "{c}");
+        }
+        for c in list("normalise") {
+            assert_eq!(crate::lutris_match::normalise(c[0].as_str().unwrap()), c[1].as_str().unwrap(), "{c}");
+        }
+        for c in list("search_body") {
+            assert_eq!(search_body(c["name"].as_str().unwrap()).as_deref(), c["body"].as_str(), "{c}");
+        }
+        for c in list("parse_steam") {
+            assert_eq!(parse_steam(&c["answer"].to_string()), c["expected"].as_u64(), "{c}");
+        }
+        for c in list("parse_search") {
+            assert_eq!(parse_search(&c["answer"].to_string(), c["query"].as_str().unwrap()), c["expected"].as_u64(), "{c}");
+        }
+        for c in list("parse_times") {
+            let e = &c["expected"];
+            let expected = (!e.is_null()).then(|| Lengths { main: e["main"].as_f64(), extra: e["extra"].as_f64(), full: e["full"].as_f64() });
+            assert_eq!(parse_times(&c["answer"].to_string(), c["game"].as_u64().unwrap()), expected, "{c}");
+        }
     }
 }

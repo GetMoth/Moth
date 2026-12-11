@@ -230,11 +230,7 @@ fn api(http: &reqwest::blocking::Client, ep: &IgdbEndpoints, creds: &Credentials
 /// IGDB's lengths for one game: by its Steam appid when it is a Steam game IGDB knows, else by name.
 /// `Ok(None)` when IGDB has no clear match or no times for it.
 pub fn lookup(http: &reqwest::blocking::Client, ep: &IgdbEndpoints, creds: &Credentials, appid: &str, name: &str) -> Result<Option<Lengths>, NetError> {
-    lookup_by(|endpoint, body| api(http, ep, creds, endpoint, body), appid, name)
-}
-
-/// The same steps as `lookup`, each IGDB answer from `ask(endpoint, body)`.
-fn lookup_by(mut ask: impl FnMut(&str, String) -> Result<String, NetError>, appid: &str, name: &str) -> Result<Option<Lengths>, NetError> {
+    let ask = |endpoint: &str, body: String| api(http, ep, creds, endpoint, body);
     let by_steam = match igdb::steam_body(appid) {
         Some(body) => igdb::parse_steam(&ask("external_games", body)?),
         None => None,
@@ -251,7 +247,8 @@ fn lookup_by(mut ask: impl FnMut(&str, String) -> Result<String, NetError>, appi
 }
 
 /// The relay's lengths for one game. One request sends the name and, for a Steam game only, its appid;
-/// the answer holds IGDB's own answers by endpoint, read here exactly as `lookup` reads IGDB's.
+/// the relay matches the game itself and answers only its three lengths in hours,
+/// `{"lengths": {"main": .., "extra": .., "full": ..}}`, or `{"lengths": null}`.
 fn relay_lookup(http: &reqwest::blocking::Client, ep: &IgdbEndpoints, appid: &str, name: &str) -> Result<Option<Lengths>, NetError> {
     if !allowed(&ep.relay) {
         return Err(NetError::NotHttps);
@@ -265,7 +262,10 @@ fn relay_lookup(http: &reqwest::blocking::Client, ep: &IgdbEndpoints, appid: &st
         return Err(NetError::Busy(crate::fetch::retry_after_secs(response.headers())));
     }
     let answer: Value = serde_json::from_str(&read(response)?).map_err(|_| NetError::Unreadable)?;
-    lookup_by(|endpoint, _| Ok(answer.get(endpoint).map_or_else(|| "[]".to_string(), Value::to_string)), appid, name)
+    let lengths = answer.get("lengths").filter(|l| l.is_null() || l.is_object()).ok_or(NetError::Unreadable)?;
+    let hours = |field: &str| lengths.get(field).and_then(Value::as_f64).filter(|h| h.is_finite() && *h > 0.0);
+    let found = Lengths { main: hours("main"), extra: hours("extra"), full: hours("full") };
+    Ok((found.main.is_some() || found.extra.is_some() || found.full.is_some()).then_some(found))
 }
 
 #[derive(Debug, Default, PartialEq, Eq)]
@@ -407,16 +407,16 @@ mod tests {
         fill_times(c, games, key, &FillRun { endpoints: ep, gate: &Gate::default(), finished: &HashSet::new(), limit: None, typed }).unwrap()
     }
 
-    /// Moth's relay: IGDB's answers by endpoint, Hades by Steam appid and Celeste by name.
+    /// Moth's relay: the matched game's lengths, Hades by Steam appid and Celeste by name.
     fn relay_like(target: &str, head: &str) -> (Answer, crate::stub_http::Headers) {
         let body = if target != "/v1/lengths" {
             return (Answer::status(404), vec![]);
         } else if head.contains(r#""steam":"620""#) {
-            r#"{"external_games":[{"id":1,"game":113112}],"game_time_to_beats":[{"game_id":113112,"hastily":79200,"normally":108000,"completely":216000}]}"#
+            r#"{"lengths":{"main":22.0,"extra":30.0,"full":60.0}}"#
         } else if head.contains(r#""name":"Celeste""#) {
-            r#"{"games":[{"id":26226,"name":"Celeste"},{"id":5,"name":"Celeste Classic"}],"game_time_to_beats":[{"game_id":26226,"hastily":36000}]}"#
+            r#"{"lengths":{"main":10.0,"extra":null,"full":null}}"#
         } else {
-            r#"{"games":[],"game_time_to_beats":[]}"#
+            r#"{"lengths":null}"#
         };
         (Answer::json(body), vec![])
     }
@@ -490,6 +490,12 @@ mod tests {
         let again = fill_with(&conn(), &ep, None, &games, &HashSet::new());
         assert_eq!((again.looked_up, stub.count("/v1/lengths")), (0, 1), "the next sync waits out Retry-After");
         assert!(ep.relay_wait.held().is_some_and(|until| until > Instant::now() + Duration::from_secs(100)));
+    }
+
+    #[test]
+    fn a_relay_answer_without_lengths_is_unreadable() {
+        let stub = crate::stub_http::serve_posted_raw(|_, _| (Answer::json(r#"{"games":[{"id":1,"name":"Hades"}],"game_time_to_beats":[]}"#), vec![]));
+        assert_eq!(relay_lookup(&client().unwrap(), &endpoints(&stub), "620", "Hades"), Err(NetError::Unreadable));
     }
 
     #[test]

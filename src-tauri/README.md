@@ -1372,9 +1372,13 @@ HowLongToBeat, then IGDB.
   typed-time and five-failures rules, and the found times are stored as `igdb` rows like a keyed
   lookup's. A saved key always wins and the relay is not asked. One request per game: `{"name": ...}`
   (cut to `MAX_QUERY_CHARS`), plus `"steam": "<appid>"` only for a Steam appid (GOG, Epic and local ids
-  never leave the device). The answer is IGDB's own answers by endpoint (`external_games`, `games`,
-  `game_time_to_beats`), read by the same `lookup_by` steps and `moth_core::igdb` parsers as a keyed
-  lookup, so the match rule stays in one place. The relay's 429 stops the run at once and no relay
+  never leave the device). IGDB's terms do not allow passing IGDB data on as-is through Moth's own
+  API, so the relay matches the game itself (the same steps as the keyed `lookup`, the rule ported from
+  `moth_core::igdb` and `lutris_match`) and answers only `{"lengths": {"main", "extra", "full"}}` in
+  hours, or `{"lengths": null}`; `relay_lookup` reads that straight into `Lengths`, and an answer
+  without `lengths` is unreadable (a failure, not a miss). The two copies of the rule run the same
+  cases from `moth-core/testdata/name_match_cases.json` (`moth_core::igdb` tests and
+  `worker/test/lengths.test.js`). IGDB also asks to be credited where its lengths show. The relay's 429 stops the run at once and no relay
   lookup is sent until its `Retry-After` (`fetch::retry_after_secs`: 1 s to 24 h, 1 h when missing)
   has passed; the wait is kept in memory (`RELAY_WAIT`, a field of `IgdbEndpoints` like `tokens`).
   Same https-only client, no redirects, 30 s timeout and 1 MiB cap as the IGDB calls.
