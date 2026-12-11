@@ -97,30 +97,37 @@ pub fn record_lutris(conn: &Connection, played: &HashMap<String, f64>, today: &s
         return Ok(0);
     }
     waiting.sort_by(|a, b| a.0.cmp(b.0));
-    let mut to_write = Vec::new();
+    let mut due = Vec::new();
     for (appid, minutes) in waiting {
-        let (in_library, store_minutes, recorded): (bool, i64, f64) = conn.query_row(
-            "SELECT EXISTS(SELECT 1 FROM local_games WHERE appid = ?1) OR EXISTS(SELECT 1 FROM owned_games WHERE appid = ?1), \
-             (SELECT coalesce(max(playtime_minutes), 0) FROM owned_games WHERE appid = ?1), \
-             (SELECT coalesce(sum(minutes), 0.0) FROM sessions WHERE appid = ?1)",
-            [appid],
-            |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
-        )?;
-        let hours = (minutes - recorded.max(0.0)) / 60.0;
-        if !in_library || store_minutes > 0 || hours <= 0.0 || !moth_core::data_io::hours_ok(hours) {
-            continue;
+        if lutris_hours(conn, appid, *minutes)?.is_some() {
+            due.push((appid, *minutes));
         }
-        to_write.push(ImportedRow { appid: appid.clone(), hours: (hours * 100.0).round() / 100.0, source: LUTRIS_SOURCE.into(), imported_at: today.into() });
     }
-    if to_write.is_empty() {
+    if due.is_empty() {
         return Ok(0);
     }
     crate::db::write(conn, |c| {
-        for row in &to_write {
-            upsert(c, &uuid, row)?;
+        let mut written = 0;
+        for (appid, minutes) in &due {
+            let Some(hours) = lutris_hours(c, appid, *minutes)? else { continue };
+            upsert(c, &uuid, &ImportedRow { appid: (*appid).clone(), hours, source: LUTRIS_SOURCE.into(), imported_at: today.into() })?;
+            written += 1;
         }
-        Ok(to_write.len())
+        Ok(written)
     })
+}
+
+/// Lutris's minutes less Moth's own sessions of `appid`, in hours, for a library game with no store total; `None` otherwise.
+fn lutris_hours(conn: &Connection, appid: &str, minutes: f64) -> Result<Option<f64>> {
+    let (in_library, store_minutes, recorded): (bool, i64, f64) = conn.query_row(
+        "SELECT EXISTS(SELECT 1 FROM local_games WHERE appid = ?1) OR EXISTS(SELECT 1 FROM owned_games WHERE appid = ?1), \
+         (SELECT coalesce(max(playtime_minutes), 0) FROM owned_games WHERE appid = ?1), \
+         (SELECT coalesce(sum(minutes), 0.0) FROM sessions WHERE appid = ?1)",
+        [appid],
+        |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+    )?;
+    let hours = (minutes - recorded.max(0.0)) / 60.0;
+    Ok((in_library && store_minutes <= 0 && hours > 0.0 && moth_core::data_io::hours_ok(hours)).then(|| (hours * 100.0).round() / 100.0))
 }
 
 /// One game's number; importing again replaces it rather than adding to it. Written through the log, so every
