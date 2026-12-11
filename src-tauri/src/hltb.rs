@@ -111,6 +111,7 @@ struct Discovery<'a> {
     gate: &'a Gate,
     scripts_left: usize,
     bytes_left: u64,
+    bot_check: bool,
 }
 
 /// Scripts tried per session: howlongtobeat.com's page lists about a dozen.
@@ -120,7 +121,7 @@ const MAX_SCRIPT_BYTES: u64 = crate::bounded::LIBRARY;
 
 impl<'a> Discovery<'a> {
     fn new(gate: &'a Gate) -> Self {
-        Discovery { gate, scripts_left: MAX_SCRIPTS, bytes_left: MAX_SCRIPT_BYTES }
+        Discovery { gate, scripts_left: MAX_SCRIPTS, bytes_left: MAX_SCRIPT_BYTES, bot_check: false }
     }
 
     /// Cancel, a wipe or a spent cap: nothing more is fetched.
@@ -169,6 +170,10 @@ fn discover_search_endpoint(client: &reqwest::blocking::Client, base: &str, user
         return None;
     }
     let html = crate::bounded::text(resp, crate::bounded::PAGE).ok()?;
+    if is_bot_check(&html) {
+        discovery.bot_check = true;
+        return None;
+    }
     let mut checked: HashSet<String> = HashSet::new();
     for only_app_bundle in [true, false] {
         for script_src in find_app_scripts(&html, only_app_bundle) {
@@ -183,6 +188,11 @@ fn discover_search_endpoint(client: &reqwest::blocking::Client, base: &str, user
         }
     }
     None
+}
+
+/// The site's bot check (its "Client Challenge" page) in place of the home page. Moth never tries to get past it.
+fn is_bot_check(html: &str) -> bool {
+    html.contains("<title>Client Challenge</title>")
 }
 
 struct AuthToken {
@@ -263,6 +273,7 @@ pub struct HltbSession {
     user_agent: &'static str,
     search_url: String,
     auth: Option<AuthToken>,
+    bot_check: bool,
 }
 
 pub fn establish_session(client: &reqwest::blocking::Client) -> HltbSession {
@@ -279,9 +290,9 @@ fn establish(client: &reqwest::blocking::Client, base: &str, mut discovery: Disc
     let gate = discovery.gate;
     let user_agent = random_user_agent();
     let search_path = discover_search_endpoint(client, base, user_agent, &mut discovery);
-    let auth = if gate.check().is_ok() { fetch_auth_token(client, base, user_agent, search_path.as_deref()) } else { None };
+    let auth = if gate.check().is_ok() && !discovery.bot_check { fetch_auth_token(client, base, user_agent, search_path.as_deref()) } else { None };
     let search_url = format!("{base}{}", search_path.as_deref().unwrap_or(STATIC_SEARCH_PATH));
-    HltbSession { base: base.to_string(), user_agent, search_url, auth }
+    HltbSession { base: base.to_string(), user_agent, search_url, auth, bot_check: discovery.bot_check }
 }
 
 /// Searches HowLongToBeat for a game by name using an already-established
@@ -311,7 +322,12 @@ pub fn search(client: &reqwest::blocking::Client, session: &HltbSession, game_na
     if !resp.status().is_success() {
         return Err(Refused(Problem::from_http(resp.status().as_u16()), None).into());
     }
-    let body: Value = crate::bounded::json(resp, crate::bounded::LOOKUP)?;
+    let bytes = crate::bounded::body(resp, crate::bounded::LOOKUP)?;
+    let body: Value = match serde_json::from_slice(&bytes) {
+        Ok(body) => body,
+        Err(_) if bytes.trim_ascii_start().starts_with(b"<") => return Err(BotCheck.into()),
+        Err(_) => return Err(crate::bounded::Refused::NotJson.into()),
+    };
     let numbers = extract_numbers(game_name);
     let entries = body
         .get("data")
@@ -336,10 +352,25 @@ impl std::fmt::Display for Refused {
 
 impl std::error::Error for Refused {}
 
+/// A search answered with a web page (a bot check or firewall page) instead of results.
+#[derive(Debug)]
+struct BotCheck;
+
+impl std::fmt::Display for BotCheck {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "HowLongToBeat answered a search with a web page")
+    }
+}
+
+impl std::error::Error for BotCheck {}
+
 /// Why a search failed: the answer's status, a timeout, or anything else (no connection, a body that isn't JSON).
 fn problem_of(error: &anyhow::Error) -> Problem {
     if let Some(Refused(p, _)) = error.downcast_ref::<Refused>() {
         return *p;
+    }
+    if error.is::<BotCheck>() {
+        return Problem::Blocked;
     }
     match error.downcast_ref::<reqwest::Error>() {
         Some(e) if e.is_timeout() => Problem::TimedOut,
@@ -356,6 +387,8 @@ pub struct FillTimesSummary {
     pub stopped_after_errors: bool,
     /// HowLongToBeat answered 429: the run stopped at once and lookups wait this many seconds.
     pub pause_secs: Option<u64>,
+    /// The site showed its bot check instead of the home page or a search answer: the run stopped at once.
+    pub bot_check: bool,
     /// Set when this run could not read HowLongToBeat: it stopped after repeated errors, every lookup failed, or the
     /// site answered nothing for many games in a row. A game that isn't listed never sets it.
     pub problem: Option<Problem>,
@@ -373,6 +406,8 @@ impl FillTimesSummary {
         }
         if let Some(secs) = self.pause_secs {
             line.push_str(&format!(", rate limited, paused {secs}s"));
+        } else if self.bot_check {
+            line.push_str(", bot check");
         } else if self.stopped_after_errors {
             line.push_str(&format!(", stopped after {MAX_CONSECUTIVE_ERRORS} errors"));
         }
@@ -405,6 +440,7 @@ enum Outcome {
     NoMatch,
     Failed(Problem),
     Limited(u64),
+    BotCheck,
 }
 
 /// `from_igdb`: the row holds IGDB's times, which only a confident HowLongToBeat main time replaces.
@@ -414,6 +450,9 @@ fn record_lookup(conn: &Connection, appid: &str, results: Result<Vec<HltbEntry>>
         Err(e) => {
             if let Some(Refused(_, Some(secs))) = e.downcast_ref::<Refused>() {
                 return Ok(Outcome::Limited(*secs));
+            }
+            if e.is::<BotCheck>() {
+                return Ok(Outcome::BotCheck);
             }
             return Ok(Outcome::Failed(problem_of(&e)));
         }
@@ -479,13 +518,18 @@ pub fn fill_times(conn: &Connection, games: &HashMap<String, crate::repo::OwnedG
 
     let mut queue = lookup_order(missing, run.finished);
     queue.truncate(run.limit.unwrap_or(usize::MAX));
-    let mut summary = FillTimesSummary { looked_up: 0, found: 0, flagged: 0, unmatched: 0, failed: 0, stopped_after_errors: false, pause_secs: None, problem: None };
+    let mut summary = FillTimesSummary { looked_up: 0, found: 0, flagged: 0, unmatched: 0, failed: 0, stopped_after_errors: false, pause_secs: None, bot_check: false, problem: None };
     if queue.is_empty() {
         return Ok(summary);
     }
 
     let client = client();
     let session = establish_session_at(&client, &run.endpoints.base, run.gate);
+    if session.bot_check {
+        summary.bot_check = true;
+        summary.problem = Some(Problem::Blocked);
+        return Ok(summary);
+    }
     let mut in_a_row = 0;
     for (n, (appid, g)) in queue.into_iter().enumerate() {
         if run.gate.check().is_err() {
@@ -511,6 +555,14 @@ pub fn fill_times(conn: &Connection, games: &HashMap<String, crate::repo::OwnedG
                 summary.problem = Some(Problem::RateLimited);
                 summary.pause_secs = Some(secs);
                 summary.stopped_after_errors = true;
+                break;
+            }
+            Outcome::BotCheck => {
+                in_a_row += 1;
+                summary.failed += 1;
+                summary.problem = Some(Problem::Blocked);
+                summary.stopped_after_errors = true;
+                summary.bot_check = true;
                 break;
             }
             Outcome::Failed(problem) => {
@@ -682,7 +734,7 @@ mod tests {
             _ => (404, "{}".to_string()),
         });
         let client = reqwest::blocking::Client::new();
-        let at = |path: &str| HltbSession { base: format!("{}/", stub.base), user_agent: "test", search_url: format!("{}/api/s/{path}", stub.base), auth: None };
+        let at = |path: &str| HltbSession { base: format!("{}/", stub.base), user_agent: "test", search_url: format!("{}/api/s/{path}", stub.base), auth: None, bot_check: false };
         assert_eq!(search(&client, &at("ok"), "Alpha").unwrap().len(), 1);
         assert!(search(&client, &at("cut"), "Alpha").is_err(), "a cut-off answer is an error, not no match");
         assert!(search(&client, &at("typed"), "Alpha").unwrap().is_empty(), "a data field of another type has no entries");
@@ -724,7 +776,7 @@ mod tests {
         let client = reqwest::blocking::Client::new();
         let base = format!("{}/", stub.base);
         let gate = Gate::default();
-        let session = establish(&client, &base, Discovery { gate: &gate, scripts_left: 3, bytes_left: 1 << 20 });
+        let session = establish(&client, &base, Discovery { gate: &gate, scripts_left: 3, bytes_left: 1 << 20, bot_check: false });
         assert_eq!(scripts_asked(&stub), 3, "three scripts over both passes, not two hundred");
         assert_eq!(stub.requests().iter().filter(|r| *r == "/").count(), 1, "the second pass does not fetch the page once the cap is spent");
         assert!(session.search_url.ends_with(STATIC_SEARCH_PATH));
@@ -733,7 +785,7 @@ mod tests {
             t if t.ends_with(".js") => Answer::bytes(vec![b'x'; 100], "text/javascript"),
             _ => Answer::status(404),
         });
-        establish(&client, &format!("{}/", stub_bytes.base), Discovery { gate: &gate, scripts_left: MAX_SCRIPTS, bytes_left: 250 });
+        establish(&client, &format!("{}/", stub_bytes.base), Discovery { gate: &gate, scripts_left: MAX_SCRIPTS, bytes_left: 250, bot_check: false });
         assert_eq!(scripts_asked(&stub_bytes), 3, "two whole scripts, then a third refused past the 250 bytes left");
         assert_eq!(MAX_SCRIPT_BYTES, crate::bounded::LIBRARY);
     }
@@ -956,7 +1008,7 @@ mod tests {
 
     #[test]
     fn the_log_line_has_counts_only() {
-        let s = FillTimesSummary { looked_up: 143, found: 143, flagged: 23, unmatched: 0, failed: 0, stopped_after_errors: false, pause_secs: None, problem: None };
+        let s = FillTimesSummary { looked_up: 143, found: 143, flagged: 23, unmatched: 0, failed: 0, stopped_after_errors: false, pause_secs: None, bot_check: false, problem: None };
         assert_eq!(s.log_line(), "hltb: 143 looked up, 120 found, 23 flagged");
     }
 
@@ -995,5 +1047,43 @@ mod tests {
         assert_eq!(searched(&stub).len(), 1, "one refused search, not five");
         assert_eq!((summary.problem, summary.pause_secs, summary.stopped_after_errors, summary.failed), (Some(Problem::RateLimited), Some(900), true, 1));
         assert!(summary.log_line().contains("rate limited, paused 900s"), "{}", summary.log_line());
+    }
+
+    const BOT_CHECK: &[u8] = b"\n<!DOCTYPE html><html><head><title>Client Challenge</title></head><body><script src=\"/_app-challenge.js\"></script></body></html>";
+
+    #[test]
+    fn a_bot_check_in_place_of_search_results_stops_at_once_keeps_placeholders_and_clears_when_the_site_answers() {
+        use crate::stub_http::Answer;
+        let dir = std::env::temp_dir().join(format!("moth-hltb-botcheck-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let challenged = crate::stub_http::serve_raw(|t| if t.starts_with("/api/s") && !t.contains("init") { Answer::bytes(BOT_CHECK.to_vec(), "text/html") } else { Answer::status(404) });
+        let c = conn();
+        let summary = fill_times(&c, &many(8), &run(&challenged, &Gate::default(), &HashSet::new(), None, &endpoints(&challenged))).unwrap();
+        assert_eq!(searched(&challenged).len(), 1, "one search answered with a bot check, not five");
+        assert_eq!((summary.problem, summary.bot_check, summary.unmatched, summary.found), (Some(Problem::Blocked), true, 0, 0));
+        assert_eq!(summary.log_line(), "hltb: 1 looked up, 0 found, 0 flagged, bot check, problem Blocked");
+        let rows = crate::repo::load_hltb_times(&c).unwrap();
+        assert!(rows.len() == 8 && rows.values().all(|r| r.main.is_none() && r.needs_review), "never stored as not listed");
+        crate::hltb_status::record(&dir, summary.problem, chrono::Utc::now());
+        assert_eq!(crate::hltb_status::current_problem(&dir), Some(Problem::Blocked));
+
+        let working = answering(200);
+        let again = fill_times(&c, &library(&[("0", "Alpha", 0)]), &run(&working, &Gate::default(), &HashSet::new(), None, &endpoints(&working))).unwrap();
+        crate::hltb_status::record(&dir, again.problem, chrono::Utc::now());
+        assert_eq!((again.problem, crate::hltb_status::current_problem(&dir)), (None, None));
+        assert_eq!(crate::repo::load_hltb_times(&c).unwrap()["0"].main, Some(10.0));
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn a_bot_check_home_page_sends_no_script_token_or_search_request() {
+        use crate::stub_http::Answer;
+        let stub = crate::stub_http::serve_raw(|t| if t == "/" { Answer::bytes(BOT_CHECK.to_vec(), "text/html") } else { Answer::json(r#"{"data":[{"game_name":"Game 00","comp_main":36000}]}"#) });
+        let c = conn();
+        let summary = fill_times(&c, &many(3), &run(&stub, &Gate::default(), &HashSet::new(), None, &endpoints(&stub))).unwrap();
+        assert_eq!(stub.requests(), ["/"]);
+        assert_eq!((summary.problem, summary.bot_check, summary.looked_up), (Some(Problem::Blocked), true, 0));
+        assert_eq!(summary.log_line(), "hltb: 0 looked up, 0 found, 0 flagged, bot check, problem Blocked");
+        assert_eq!(crate::repo::load_hltb_times(&c).unwrap().len(), 3, "every game keeps its placeholder");
     }
 }
