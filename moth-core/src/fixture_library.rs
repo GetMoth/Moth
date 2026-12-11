@@ -283,9 +283,6 @@ fn silksong_card(lang: Lang, goal: bool) -> GameCardView {
         });
     }
     inp.live = Some(CardLive { paused: false, elapsed_hours: 1.43, copy: None });
-    inp.game.played_hours = 27.1;
-    inp.game.tracked_hours = 27.1;
-    inp.copies[0].hours = 27.1;
     inp.sessions = sessions(13, &[(6, 2), (7, 3), (8, 4), (9, 4)], &["PC", "Steam Deck", "PC"]);
     inp.achievements = Some(CardAchievements { total: 46, unlocked: 23, last_unlocked: Some(today() - Duration::days(2)), list: achievement_list(), source: "Steam".into() });
     inp.details = CardDetails {

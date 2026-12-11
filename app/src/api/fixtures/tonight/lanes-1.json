@@ -75,7 +75,7 @@
             "mono": false
           },
           {
-            "text": "2 Oct",
+            "text": "1 Oct",
             "mono": true
           },
           {
@@ -85,8 +85,8 @@
         ],
         "left_hours": 10.3,
         "weekly_hours": 14.0,
-        "credits_date": "2026-10-02",
-        "credits_label": "2 Oct",
+        "credits_date": "2026-10-01",
+        "credits_label": "1 Oct",
         "in_plan": true,
         "step": null,
         "basis": "HowLongToBeat main story"

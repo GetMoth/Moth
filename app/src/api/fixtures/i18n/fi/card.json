@@ -139,12 +139,12 @@
     "stats": [
       {
         "label": "Pelattu",
-        "value": "28.5h",
+        "value": "28.7h",
         "tone": "plain"
       },
       {
         "label": "Aikaa jäljellä",
-        "value": "~3.5h",
+        "value": "~3.3h",
         "tone": "plain"
       },
       {
@@ -157,7 +157,7 @@
       "segments": [
         {
           "label": "Steam",
-          "width": 0.4341144248326233,
+          "width": 0.43715763846622036,
           "colour_key": "copy_0"
         }
       ],
@@ -350,9 +350,9 @@
           "kind": "before_moth",
           "logo": null,
           "label": "Ennen Mothia",
-          "hours_label": "3.6h",
+          "hours_label": "3.8h",
           "share_label": "13%",
-          "flex": 3.6000000000000014,
+          "flex": 3.8000000000000007,
           "colour_key": "before_moth",
           "role": null,
           "icon": null,
@@ -391,9 +391,9 @@
               "kind": "device",
               "logo": "pc",
               "label": "PC",
-              "hours_label": "21h",
+              "hours_label": "21.2h",
               "share_label": "74%",
-              "flex": 21.03,
+              "flex": 21.23,
               "colour_key": "pc",
               "role": null,
               "icon": "desktop",
@@ -414,7 +414,7 @@
           ]
         }
       ],
-      "note": "Sisältää 3.6h ajalta ennen Mothia, Steam-peliajastasi, kirjattuna laitteelle PC. Tallennetut sessiot jaetaan sen laitteen mukaan, jonka kukin kauppa ilmoitti."
+      "note": "Sisältää 3.8h ajalta ennen Mothia, Steam-peliajastasi, kirjattuna laitteelle PC. Tallennetut sessiot jaetaan sen laitteen mukaan, jonka kukin kauppa ilmoitti."
     },
     "achievements": {
       "earned": 23,
@@ -1250,11 +1250,11 @@
           "note": "Pelaamista, jota Moth ei nähnyt. Lasketaan kuten tallennettu sessio."
         }
       ],
-      "value": 28.5,
+      "value": 28.7,
       "step": 0.5,
       "can_step_down": true,
       "has_adjustment": false,
-      "tracked_hours": 27.1,
+      "tracked_hours": 27.3,
       "note": "Mothin tallentama. Korjaa, jos kokonaismäärä on väärin. Sisältää nyt tallentuvan: 1h 26m."
     },
     "idle_line": "Istunto päättyy, kun syötettä ei tule 45 min."
@@ -1314,8 +1314,8 @@
           {
             "appid": "1030300",
             "store": "Steam",
-            "hours": 28.53,
-            "hours_label": "28.5h",
+            "hours": 28.73,
+            "hours_label": "28.7h",
             "ownership": "digital",
             "ownership_label": "Digitaalinen",
             "ownership_icon": "download-simple",

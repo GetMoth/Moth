@@ -25,7 +25,7 @@ pub(super) fn estimate_sentence(lang: Lang, g: &ViewGame, played: f64, p: &Plan,
     }
     let planned = p.items.iter().find(|i| i.appid == g.appid);
     let day = match planned {
-        Some(i) => i.end_day.ceil().max(1.0),
+        Some(i) => i.end_day.round(),
         None => (left / weekly * 7.0).ceil().max(1.0),
     };
     let date = date_at(today, day);

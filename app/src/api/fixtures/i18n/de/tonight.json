@@ -75,7 +75,7 @@
             "mono": false
           },
           {
-            "text": "etwa am 7. Okt",
+            "text": "etwa am 6. Okt",
             "mono": true
           },
           {
@@ -85,8 +85,8 @@
         ],
         "left_hours": 10.3,
         "weekly_hours": 7.0,
-        "credits_date": "2026-10-07",
-        "credits_label": "7. Okt",
+        "credits_date": "2026-10-06",
+        "credits_label": "6. Okt",
         "in_plan": true,
         "step": null,
         "basis": "HowLongToBeat main story"

@@ -139,12 +139,12 @@
     "stats": [
       {
         "label": "Játszva",
-        "value": "28.5h",
+        "value": "28.7h",
         "tone": "plain"
       },
       {
         "label": "Hátralévő idő",
-        "value": "~3.5h",
+        "value": "~3.3h",
         "tone": "plain"
       },
       {
@@ -157,7 +157,7 @@
       "segments": [
         {
           "label": "Steam",
-          "width": 0.4341144248326233,
+          "width": 0.43715763846622036,
           "colour_key": "copy_0"
         }
       ],
@@ -354,9 +354,9 @@
           "kind": "before_moth",
           "logo": null,
           "label": "A Moth előtt",
-          "hours_label": "3.6h",
+          "hours_label": "3.8h",
           "share_label": "13%",
-          "flex": 3.6000000000000014,
+          "flex": 3.8000000000000007,
           "colour_key": "before_moth",
           "role": null,
           "icon": null,
@@ -395,9 +395,9 @@
               "kind": "device",
               "logo": "pc",
               "label": "PC",
-              "hours_label": "21h",
+              "hours_label": "21.2h",
               "share_label": "74%",
-              "flex": 21.03,
+              "flex": 21.23,
               "colour_key": "pc",
               "role": null,
               "icon": "desktop",
@@ -418,7 +418,7 @@
           ]
         }
       ],
-      "note": "Tartalmaz 3.6h Moth előtti időt a(z) Steam játékidődből, így számolva: PC. A rögzített menetek az egyes áruházak által jelentett eszköz szerint vannak bontva."
+      "note": "Tartalmaz 3.8h Moth előtti időt a(z) Steam játékidődből, így számolva: PC. A rögzített menetek az egyes áruházak által jelentett eszköz szerint vannak bontva."
     },
     "achievements": {
       "earned": 23,
@@ -1254,11 +1254,11 @@
           "note": "Játékidő, amit a Moth nem látott. Úgy számít, mint egy rögzített menet."
         }
       ],
-      "value": 28.5,
+      "value": 28.7,
       "step": 0.5,
       "can_step_down": true,
       "has_adjustment": false,
-      "tracked_hours": 27.1,
+      "tracked_hours": 27.3,
       "note": "A Moth rögzítette. Javítsd, ha az összeg hibás. Ebből 1h 26m most rögzítés alatt."
     },
     "idle_line": "A menet 45 perc bevitel nélkül véget ér."
@@ -1318,8 +1318,8 @@
           {
             "appid": "1030300",
             "store": "Steam",
-            "hours": 28.53,
-            "hours_label": "28.5h",
+            "hours": 28.73,
+            "hours_label": "28.7h",
             "ownership": "digital",
             "ownership_label": "Digitális",
             "ownership_icon": "download-simple",
