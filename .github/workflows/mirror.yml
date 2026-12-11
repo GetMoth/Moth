@@ -87,12 +87,20 @@ jobs:
             printf '%s' "${found[0]}"
           }
           version="${TAG#v}"
+          apk=()
+          mapfile -t apks < <(find release -maxdepth 1 -type f -name '*.apk')
+          if [ "${#apks[@]}" -gt 1 ]; then
+            echo "::error::more than one .apk in the release" >&2
+            exit 1
+          elif [ "${#apks[@]}" -eq 1 ]; then
+            apk=(--asset "apk=${apks[0]}")
+          fi
           mkdir mirror
           node scripts/release_manifest.mjs write --version "$version" \
             --base-url "$HOST/releases/$TAG" \
             --out mirror/manifest.json \
             --asset "windows_exe=$(one '*-setup.exe')" --asset "app_image=$(one '*.AppImage')" \
-            --asset "deb=$(one '*.deb')" --asset "rpm=$(one '*.rpm')"
+            --asset "deb=$(one '*.deb')" --asset "rpm=$(one '*.rpm')" "${apk[@]}"
       - name: Sign it
         env:
           MOTH_UPDATE_SEED: ${{ secrets.MOTH_UPDATE_SEED }}
