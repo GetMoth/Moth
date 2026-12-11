@@ -4007,5 +4007,7 @@
   "Type the other device's address": "Napiš adresu druhého zařízení",
   "{} cancelled pairing.": "{} zrušil párování.",
   "A session ends after {} with no input.": "Relace skončí po {} bez vstupu.",
-  "Show this device's address": "Zobrazit adresu tohoto zařízení"
+  "Show this device's address": "Zobrazit adresu tohoto zařízení",
+  "Moth on Discord": "Moth na Discordu",
+  "Ask questions and tell us what felt rough.": "Ptej se a napiš nám, co drhlo."
 }

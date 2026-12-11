@@ -1163,5 +1163,6 @@
  "Sessions, {} need your decision|one": "Økter, venter på avgjørelse: {}",
  "Sessions, {} need your decision|other": "Økter, venter på avgjørelse: {}",
  "Lengths HowLongToBeat lacks come from igdb.com, through Moth's server. It keeps no list of your games. Your own Twitch key is optional.": "Lengder HowLongToBeat mangler, kommer fra igdb.com via Moths server. Den lagrer ingen liste over spillene dine. Din egen Twitch-nøkkel er valgfri.",
- "Game lengths and info from IGDB.com.": "Spillengder og spillinfo fra IGDB.com."
+ "Game lengths and info from IGDB.com.": "Spillengder og spillinfo fra IGDB.com.",
+ "Trying {}? Tell us what felt rough, or what you'd tell a friend Moth does.": "Prøver du {}? Fortell oss hva som føltes knotete, eller hva du ville sagt til en venn om Moth."
 }

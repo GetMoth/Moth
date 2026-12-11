@@ -1210,5 +1210,6 @@
  "Sessions, {} need your decision|one": "Sesije, odluke na čekanju: {}",
  "Sessions, {} need your decision|other": "Sesije, odluke na čekanju: {}",
  "Lengths HowLongToBeat lacks come from igdb.com, through Moth's server. It keeps no list of your games. Your own Twitch key is optional.": "Dužine koje HowLongToBeat nema stižu sa igdb.com preko Moth servera. Server ne čuva spisak tvojih igara. Sopstveni Twitch ključ nije obavezan.",
- "Game lengths and info from IGDB.com.": "Dužine igara i podaci sa IGDB.com."
+ "Game lengths and info from IGDB.com.": "Dužine igara i podaci sa IGDB.com.",
+ "Trying {}? Tell us what felt rough, or what you'd tell a friend Moth does.": "Probaš {}? Reci nam šta je zapinjalo ili šta bi o Mothu rekao prijatelju."
 }

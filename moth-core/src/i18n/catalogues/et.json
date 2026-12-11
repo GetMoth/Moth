@@ -3682,5 +3682,7 @@
   "Type the other device's address": "Sisesta teise seadme aadress",
   "{} cancelled pairing.": "{} tühistas sidumise.",
   "A session ends after {} with no input.": "Seanss lõpeb pärast {} ilma sisendita.",
-  "Show this device's address": "Näita selle seadme aadressi"
+  "Show this device's address": "Näita selle seadme aadressi",
+  "Moth on Discord": "Moth Discordis",
+  "Ask questions and tell us what felt rough.": "Küsi julgelt ja kirjuta, mis tundus konarlik."
 }

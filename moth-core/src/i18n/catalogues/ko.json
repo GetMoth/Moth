@@ -3560,5 +3560,7 @@
   "Type the other device's address": "다른 기기의 주소 입력",
   "{} cancelled pairing.": "{}에서 페어링을 취소했습니다.",
   "A session ends after {} with no input.": "입력 없이 {}이 지나면 세션이 끝납니다.",
-  "Show this device's address": "이 기기의 주소 표시"
+  "Show this device's address": "이 기기의 주소 표시",
+  "Moth on Discord": "Discord의 Moth",
+  "Ask questions and tell us what felt rough.": "궁금한 점을 묻고 불편했던 점을 알려 주세요."
 }

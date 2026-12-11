@@ -1287,5 +1287,6 @@
  "Sessions, {} need your decision|zero": "الجلسات, قرارات بانتظارك: {}",
  "Sessions, {} need your decision|other": "الجلسات, قرارات بانتظارك: {}",
  "Lengths HowLongToBeat lacks come from igdb.com, through Moth's server. It keeps no list of your games. Your own Twitch key is optional.": "المدد التي يفتقدها HowLongToBeat تأتي من igdb.com عبر خادم Moth. لا يحتفظ الخادم بقائمة ألعابك. مفتاح Twitch الخاص بك اختياري.",
- "Game lengths and info from IGDB.com.": "مدد الألعاب ومعلوماتها من IGDB.com."
+ "Game lengths and info from IGDB.com.": "مدد الألعاب ومعلوماتها من IGDB.com.",
+ "Trying {}? Tell us what felt rough, or what you'd tell a friend Moth does.": "تجرّب {}؟ أخبرنا بما بدا مزعجًا، أو بما ستقوله لصديق عمّا يفعله Moth."
 }

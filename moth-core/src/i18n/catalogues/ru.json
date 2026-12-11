@@ -4124,5 +4124,7 @@
   "Type the other device's address": "Введи адрес другого устройства",
   "{} cancelled pairing.": "{} отменил сопряжение.",
   "A session ends after {} with no input.": "Сессия завершается после {} без ввода.",
-  "Show this device's address": "Показать адрес этого устройства"
+  "Show this device's address": "Показать адрес этого устройства",
+  "Moth on Discord": "Moth в Discord",
+  "Ask questions and tell us what felt rough.": "Задавай вопросы и расскажи, что показалось неудобным."
 }

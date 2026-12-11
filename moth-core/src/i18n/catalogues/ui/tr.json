@@ -1163,5 +1163,6 @@
  "Sessions, {} need your decision|one": "Oturumlar, karar bekleyen: {}",
  "Sessions, {} need your decision|other": "Oturumlar, karar bekleyen: {}",
  "Lengths HowLongToBeat lacks come from igdb.com, through Moth's server. It keeps no list of your games. Your own Twitch key is optional.": "HowLongToBeat'te olmayan süreler, Moth'un sunucusu üzerinden igdb.com'dan gelir. Sunucu oyunlarının listesini tutmaz. Kendi Twitch anahtarın isteğe bağlıdır.",
- "Game lengths and info from IGDB.com.": "Oyun süreleri ve bilgileri IGDB.com'dan."
+ "Game lengths and info from IGDB.com.": "Oyun süreleri ve bilgileri IGDB.com'dan.",
+ "Trying {}? Tell us what felt rough, or what you'd tell a friend Moth does.": "{} sürümünü mü deniyorsun? Neyin aksadığını ya da bir arkadaşına Moth hakkında ne söyleyeceğini anlat."
 }

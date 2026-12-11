@@ -1138,5 +1138,6 @@
  "Sessions, {} need your decision": "Sesi, menunggu keputusan: {}",
  "Sessions, {} need your decision|other": "Sesi, menunggu keputusan: {}",
  "Lengths HowLongToBeat lacks come from igdb.com, through Moth's server. It keeps no list of your games. Your own Twitch key is optional.": "Durasi yang tidak ada di HowLongToBeat datang dari igdb.com, lewat server Moth. Server tidak menyimpan daftar game-mu. Kunci Twitch milikmu sendiri opsional.",
- "Game lengths and info from IGDB.com.": "Durasi dan info game dari IGDB.com."
+ "Game lengths and info from IGDB.com.": "Durasi dan info game dari IGDB.com.",
+ "Trying {}? Tell us what felt rough, or what you'd tell a friend Moth does.": "Mencoba {}? Ceritakan apa yang terasa kurang mulus, atau apa yang akan kamu ceritakan ke teman soal Moth."
 }

@@ -1917,6 +1917,13 @@
         "label": "Funktion vorschlagen",
         "sub": "Öffnet ein kurzes Formular auf GitHub.",
         "cta": "Funktion vorschlagen"
+      },
+      {
+        "id": "discord",
+        "icon": "discord-logo",
+        "label": "Moth auf Discord",
+        "sub": "Stell Fragen und sag uns, was gehakt hat.",
+        "cta": "Öffnen"
       }
     ],
     "problems_line": "Moth hat in den letzten 30 Tagen 2 Probleme aufgezeichnet. Ein Bericht enthält sie.",

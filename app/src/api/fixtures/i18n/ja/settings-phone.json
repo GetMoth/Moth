@@ -1917,6 +1917,13 @@
         "label": "機能をリクエスト",
         "sub": "GitHub の短いフォームが開きます。",
         "cta": "機能をリクエスト"
+      },
+      {
+        "id": "discord",
+        "icon": "discord-logo",
+        "label": "Discord の Moth",
+        "sub": "質問や、使いにくかった点を気軽に送ってください。",
+        "cta": "開く"
       }
     ],
     "problems_line": "Moth は過去 30 日間に 2 件の問題を記録しました。レポートに含まれます。",

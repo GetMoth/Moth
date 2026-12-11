@@ -1188,5 +1188,6 @@
  "Sessions, {} need your decision|one": "Sesiones, decisiones pendientes: {}",
  "Sessions, {} need your decision|other": "Sesiones, decisiones pendientes: {}",
  "Lengths HowLongToBeat lacks come from igdb.com, through Moth's server. It keeps no list of your games. Your own Twitch key is optional.": "Las duraciones que le faltan a HowLongToBeat vienen de igdb.com, a través del servidor de Moth. No guarda ninguna lista de tus juegos. Tu propia clave de Twitch es opcional.",
- "Game lengths and info from IGDB.com.": "Duración e información de los juegos desde IGDB.com."
+ "Game lengths and info from IGDB.com.": "Duración e información de los juegos desde IGDB.com.",
+ "Trying {}? Tell us what felt rough, or what you'd tell a friend Moth does.": "¿Probando {}? Cuéntanos qué se sintió tosco o qué le contarías a un amigo sobre Moth."
 }

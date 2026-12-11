@@ -1917,6 +1917,13 @@
         "label": "Funkció kérése",
         "sub": "Egy rövid űrlapot nyit meg a GitHubon.",
         "cta": "Funkció kérése"
+      },
+      {
+        "id": "discord",
+        "icon": "discord-logo",
+        "label": "A Moth a Discordon",
+        "sub": "Kérdezz, és írd meg, mi döccent.",
+        "cta": "Megnyit"
       }
     ],
     "problems_line": "A Moth 2 problémát rögzített az elmúlt 30 napban. A jelentés tartalmazza őket.",

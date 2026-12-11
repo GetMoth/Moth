@@ -3682,5 +3682,7 @@
   "Type the other device's address": "Skriv den anden enheds adresse",
   "{} cancelled pairing.": "{} annullerede parringen.",
   "A session ends after {} with no input.": "En session slutter efter {} uden input.",
-  "Show this device's address": "Vis denne enheds adresse"
+  "Show this device's address": "Vis denne enheds adresse",
+  "Moth on Discord": "Moth på Discord",
+  "Ask questions and tell us what felt rough.": "Stil spørgsmål, og fortæl os, hvad der føltes ujævnt."
 }

@@ -3682,5 +3682,7 @@
   "Type the other device's address": "Skriv den andra enhetens adress",
   "{} cancelled pairing.": "{} avbröt parkopplingen.",
   "A session ends after {} with no input.": "En session avslutas efter {} utan inmatning.",
-  "Show this device's address": "Visa den här enhetens adress"
+  "Show this device's address": "Visa den här enhetens adress",
+  "Moth on Discord": "Moth på Discord",
+  "Ask questions and tell us what felt rough.": "Ställ frågor och berätta vad som kändes klumpigt."
 }

@@ -4,14 +4,21 @@ import { Icon } from "../../components/Icon";
 import { CheckDevice } from "./CheckDevice";
 import { ProblemsList } from "./ProblemsList";
 import { Section } from "./Section";
+import { useApi } from "../../api";
+import { useToast } from "../../components/toast-context";
 import { useShell } from "../../shell/context";
+import { DISCORD_URL } from "../../shell/feedbackLinks";
+import { messageOf } from "../../shell/useUndoable";
 import { useFeedback } from "./useFeedback";
 
 export function Help({ section }: { section: HelpView }) {
   const feedback = useFeedback();
   const shell = useShell();
+  const api = useApi();
+  const toast = useToast();
   const press = (id: string) => {
     if (id === "shortcuts") shell.openDialog({ kind: "shortcuts" });
+    else if (id === "discord") void api.openLink(DISCORD_URL).catch((e: unknown) => toast(messageOf(e)));
     else feedback(id);
   };
   const noticed = section.rows.find((r) => r.id === "noticed");

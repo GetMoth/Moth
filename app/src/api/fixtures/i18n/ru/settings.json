@@ -2196,6 +2196,13 @@
         "cta": "Предложить функцию"
       },
       {
+        "id": "discord",
+        "icon": "discord-logo",
+        "label": "Moth в Discord",
+        "sub": "Задавай вопросы и расскажи, что показалось неудобным.",
+        "cta": "Открыть"
+      },
+      {
         "id": "shortcuts",
         "icon": "keyboard",
         "label": "Горячие клавиши",

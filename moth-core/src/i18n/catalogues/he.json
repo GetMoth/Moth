@@ -3823,5 +3823,7 @@
   "Type the other device's address": "הקלד את הכתובת של המכשיר השני",
   "{} cancelled pairing.": "{} ביטל את הצימוד.",
   "A session ends after {} with no input.": "סשן מסתיים אחרי {} ללא קלט.",
-  "Show this device's address": "הצג את הכתובת של מכשיר זה"
+  "Show this device's address": "הצג את הכתובת של מכשיר זה",
+  "Moth on Discord": "Moth ב-Discord",
+  "Ask questions and tell us what felt rough.": "שאל שאלות וספר לנו מה הרגיש מסורבל."
 }

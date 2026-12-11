@@ -2196,6 +2196,13 @@
         "cta": "اطلب ميزة"
       },
       {
+        "id": "discord",
+        "icon": "discord-logo",
+        "label": "Moth على Discord",
+        "sub": "اطرح أسئلتك وأخبرنا بما بدا مزعجًا.",
+        "cta": "فتح"
+      },
+      {
         "id": "shortcuts",
         "icon": "keyboard",
         "label": "الاختصارات",

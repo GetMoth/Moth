@@ -1138,5 +1138,6 @@
  "Sessions, {} need your decision": "Phiên, đang chờ quyết định: {}",
  "Sessions, {} need your decision|other": "Phiên, đang chờ quyết định: {}",
  "Lengths HowLongToBeat lacks come from igdb.com, through Moth's server. It keeps no list of your games. Your own Twitch key is optional.": "Độ dài mà HowLongToBeat không có được lấy từ igdb.com qua máy chủ của Moth. Máy chủ không lưu danh sách game của bạn. Khóa Twitch riêng là tùy chọn.",
- "Game lengths and info from IGDB.com.": "Thời lượng và thông tin game từ IGDB.com."
+ "Game lengths and info from IGDB.com.": "Thời lượng và thông tin game từ IGDB.com.",
+ "Trying {}? Tell us what felt rough, or what you'd tell a friend Moth does.": "Đang dùng thử {}? Kể cho chúng mình điều gì còn vướng, hoặc bạn sẽ giới thiệu Moth với bạn bè thế nào."
 }

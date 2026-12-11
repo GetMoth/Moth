@@ -1236,5 +1236,6 @@
  "Sessions, {} need your decision|one": "Сессии, ждут решения: {}",
  "Sessions, {} need your decision|other": "Сессии, ждут решения: {}",
  "Lengths HowLongToBeat lacks come from igdb.com, through Moth's server. It keeps no list of your games. Your own Twitch key is optional.": "Длительность, которой нет в HowLongToBeat, приходит с igdb.com через сервер Moth. Он не хранит список твоих игр. Свой ключ Twitch необязателен.",
- "Game lengths and info from IGDB.com.": "Длительность игр и сведения о них с IGDB.com."
+ "Game lengths and info from IGDB.com.": "Длительность игр и сведения о них с IGDB.com.",
+ "Trying {}? Tell us what felt rough, or what you'd tell a friend Moth does.": "Пробуешь {}? Расскажи, что показалось неудобным или что бы ты рассказал другу о Moth."
 }

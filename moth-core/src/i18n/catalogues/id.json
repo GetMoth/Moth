@@ -3557,5 +3557,7 @@
   "Type the other device's address": "Ketik alamat perangkat lain",
   "{} cancelled pairing.": "{} membatalkan penyandingan.",
   "A session ends after {} with no input.": "Sesi berakhir setelah {} tanpa input.",
-  "Show this device's address": "Tampilkan alamat perangkat ini"
+  "Show this device's address": "Tampilkan alamat perangkat ini",
+  "Moth on Discord": "Moth di Discord",
+  "Ask questions and tell us what felt rough.": "Ajukan pertanyaan dan ceritakan apa yang terasa kurang mulus."
 }

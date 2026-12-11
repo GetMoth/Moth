@@ -1138,5 +1138,6 @@
  "Sessions, {} need your decision": "세션, 결정 대기: {}",
  "Sessions, {} need your decision|other": "세션, 결정 대기: {}",
  "Lengths HowLongToBeat lacks come from igdb.com, through Moth's server. It keeps no list of your games. Your own Twitch key is optional.": "HowLongToBeat에 없는 길이는 Moth 서버를 거쳐 igdb.com에서 가져와요. 서버는 내 게임 목록을 저장하지 않아요. 내 Twitch 키는 선택이에요.",
- "Game lengths and info from IGDB.com.": "IGDB.com의 게임 길이와 정보."
+ "Game lengths and info from IGDB.com.": "IGDB.com의 게임 길이와 정보.",
+ "Trying {}? Tell us what felt rough, or what you'd tell a friend Moth does.": "{} 써 보고 있나요? 불편했던 점이나 친구에게 Moth를 어떻게 소개할지 알려 주세요."
 }

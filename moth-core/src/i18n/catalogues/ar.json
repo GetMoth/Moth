@@ -4432,5 +4432,7 @@
   "Type the other device's address": "اكتب عنوان الجهاز الآخر",
   "{} cancelled pairing.": "ألغى {} الإقران.",
   "A session ends after {} with no input.": "تنتهي الجلسة بعد {} دون أي إدخال.",
-  "Show this device's address": "اعرض عنوان هذا الجهاز"
+  "Show this device's address": "اعرض عنوان هذا الجهاز",
+  "Moth on Discord": "Moth على Discord",
+  "Ask questions and tell us what felt rough.": "اطرح أسئلتك وأخبرنا بما بدا مزعجًا."
 }

@@ -3619,5 +3619,7 @@
   "Type the other device's address": "Diğer cihazın adresini yaz",
   "{} cancelled pairing.": "{} eşleştirmeyi iptal etti.",
   "A session ends after {} with no input.": "{} boyunca giriş olmazsa oturum biter.",
-  "Show this device's address": "Bu cihazın adresini göster"
+  "Show this device's address": "Bu cihazın adresini göster",
+  "Moth on Discord": "Discord'da Moth",
+  "Ask questions and tell us what felt rough.": "Soru sor ve neyin aksadığını anlat."
 }

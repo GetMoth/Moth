@@ -1234,5 +1234,6 @@
  "Sessions, {} need your decision|one": "Relace, čeká na rozhodnutí: {}",
  "Sessions, {} need your decision|other": "Relace, čeká na rozhodnutí: {}",
  "Lengths HowLongToBeat lacks come from igdb.com, through Moth's server. It keeps no list of your games. Your own Twitch key is optional.": "Délky, které HowLongToBeat nemá, přicházejí z igdb.com přes server Mothu. Server si neukládá seznam tvých her. Vlastní klíč Twitch je volitelný.",
- "Game lengths and info from IGDB.com.": "Délky her a informace o nich z IGDB.com."
+ "Game lengths and info from IGDB.com.": "Délky her a informace o nich z IGDB.com.",
+ "Trying {}? Tell us what felt rough, or what you'd tell a friend Moth does.": "Zkoušíš {}? Napiš nám, co drhlo, nebo co bys o Mothu řekl kamarádovi."
 }

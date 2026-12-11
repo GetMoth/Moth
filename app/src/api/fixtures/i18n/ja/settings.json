@@ -2196,6 +2196,13 @@
         "cta": "機能をリクエスト"
       },
       {
+        "id": "discord",
+        "icon": "discord-logo",
+        "label": "Discord の Moth",
+        "sub": "質問や、使いにくかった点を気軽に送ってください。",
+        "cta": "開く"
+      },
+      {
         "id": "shortcuts",
         "icon": "keyboard",
         "label": "ショートカット",

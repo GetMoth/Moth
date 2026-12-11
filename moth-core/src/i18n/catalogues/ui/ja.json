@@ -1138,5 +1138,6 @@
  "Sessions, {} need your decision": "セッション, 決定待ち: {}",
  "Sessions, {} need your decision|other": "セッション, 決定待ち: {}",
  "Lengths HowLongToBeat lacks come from igdb.com, through Moth's server. It keeps no list of your games. Your own Twitch key is optional.": "HowLongToBeat にない長さは、Moth のサーバーを通して igdb.com から取得します。サーバーはあなたのゲームの一覧を保存しません。自分の Twitch キーは任意です。",
- "Game lengths and info from IGDB.com.": "IGDB.comからゲームの長さと情報。"
+ "Game lengths and info from IGDB.com.": "IGDB.comからゲームの長さと情報。",
+ "Trying {}? Tell us what felt rough, or what you'd tell a friend Moth does.": "{} を試していますか？使いにくかった点や、友だちに伝えたい Moth の良さを教えてください。"
 }

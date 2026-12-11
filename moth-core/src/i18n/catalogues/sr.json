@@ -4124,5 +4124,7 @@
   "Type the other device's address": "Unesi adresu drugog uređaja",
   "{} cancelled pairing.": "{} je otkazao uparivanje.",
   "A session ends after {} with no input.": "Sesija se završava posle {} bez unosa.",
-  "Show this device's address": "Prikaži adresu ovog uređaja"
+  "Show this device's address": "Prikaži adresu ovog uređaja",
+  "Moth on Discord": "Moth na Discordu",
+  "Ask questions and tell us what felt rough.": "Postavljaj pitanja i reci nam šta je zapinjalo."
 }

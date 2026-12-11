@@ -2196,6 +2196,13 @@
         "cta": "Funktion vorschlagen"
       },
       {
+        "id": "discord",
+        "icon": "discord-logo",
+        "label": "Moth auf Discord",
+        "sub": "Stell Fragen und sag uns, was gehakt hat.",
+        "cta": "Öffnen"
+      },
+      {
         "id": "shortcuts",
         "icon": "keyboard",
         "label": "Tastenkürzel",

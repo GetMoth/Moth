@@ -88,7 +88,7 @@
   "key": "1 game's hours",
   "plural_of": "{} games' hours|other",
   "placeholders": 1,
-  "where": "src-tauri/src/placement.rs:498"
+  "where": "src-tauri/src/placement.rs:504"
  },
  {
   "key": "1 install found, but it isn't in your Library yet.",
@@ -907,6 +907,11 @@
   "where": "moth-core/src/remote_play.rs:270"
  },
  {
+  "key": "Ask questions and tell us what felt rough.",
+  "placeholders": 0,
+  "where": "moth-core/src/settings_view/help.rs:49"
+ },
+ {
   "key": "Ask {} to send again",
   "placeholders": 1,
   "where": "moth-core/src/sync_failure.rs:177"
@@ -1401,7 +1406,7 @@
  {
   "key": "Coming soon",
   "placeholders": 0,
-  "where": "moth-core/src/planner.rs:271"
+  "where": "moth-core/src/planner.rs:276"
  },
  {
   "key": "Common",
@@ -1922,7 +1927,7 @@
  {
   "key": "Detection paused until {}",
   "placeholders": 1,
-  "where": "src-tauri/src/tray.rs:109"
+  "where": "src-tauri/src/tray.rs:106"
  },
  {
   "key": "Developer export",
@@ -2087,7 +2092,7 @@
  {
   "key": "Early {}",
   "placeholders": 1,
-  "where": "moth-core/src/planner.rs:298"
+  "where": "moth-core/src/planner.rs:303"
  },
  {
   "key": "Earned Streak keeper: {} day in a row.",
@@ -3080,7 +3085,7 @@
   "key": "In 1 week",
   "plural_of": "In {} weeks|other",
   "placeholders": 1,
-  "where": "moth-core/src/planner.rs:294"
+  "where": "moth-core/src/planner.rs:299"
  },
  {
   "key": "In 2 weeks",
@@ -3120,7 +3125,7 @@
  {
   "key": "In {} weeks|other",
   "placeholders": 1,
-  "where": "moth-core/src/planner.rs:294"
+  "where": "moth-core/src/planner.rs:299"
  },
  {
   "key": "Include game titles",
@@ -3567,7 +3572,7 @@
  {
   "key": "Late {}",
   "placeholders": 1,
-  "where": "moth-core/src/planner.rs:300"
+  "where": "moth-core/src/planner.rs:305"
  },
  {
   "key": "Launcher follow mode",
@@ -3617,7 +3622,7 @@
  {
   "key": "Left {} of {} out.",
   "placeholders": 2,
-  "where": "src-tauri/src/placement.rs:451"
+  "where": "src-tauri/src/placement.rs:457"
  },
  {
   "key": "Length that counts",
@@ -3712,7 +3717,7 @@
  {
   "key": "Lists every key and button.",
   "placeholders": 0,
-  "where": "moth-core/src/settings_view/help.rs:49"
+  "where": "moth-core/src/settings_view/help.rs:50"
  },
  {
   "key": "Live",
@@ -4135,7 +4140,7 @@
  {
   "key": "Mid {}",
   "placeholders": 1,
-  "where": "moth-core/src/planner.rs:299"
+  "where": "moth-core/src/planner.rs:304"
  },
  {
   "key": "Midnight",
@@ -4280,7 +4285,7 @@
  {
   "key": "Moth could not find a safe place for the game saves.",
   "placeholders": 0,
-  "where": "src-tauri/src/delete_all.rs:443"
+  "where": "src-tauri/src/delete_all.rs:444"
  },
  {
   "key": "Moth could not listen for the sign-in.",
@@ -4295,7 +4300,7 @@
  {
   "key": "Moth could not remove an old plain-text copy of a saved sign-in.",
   "placeholders": 0,
-  "where": "src-tauri/src/secrets.rs:574"
+  "where": "src-tauri/src/secrets.rs:646"
  },
  {
   "key": "Moth couldn't finish this. Try again.",
@@ -4305,7 +4310,7 @@
  {
   "key": "Moth couldn't fit its suggested days around your recorded play. Place them one at a time.",
   "placeholders": 0,
-  "where": "src-tauri/src/placement.rs:496"
+  "where": "src-tauri/src/placement.rs:502"
  },
  {
   "key": "Moth couldn't look for installed games just now.",
@@ -4511,7 +4516,7 @@
  {
   "key": "Moth is restoring or closing, so this refresh was not started.",
   "placeholders": 0,
-  "where": "src-tauri/src/sync.rs:725"
+  "where": "src-tauri/src/sync.rs:740"
  },
  {
   "key": "Moth is signed in to Xbox. You can close this tab.",
@@ -4588,6 +4593,11 @@
   "key": "Moth needs an update.",
   "placeholders": 0,
   "where": "moth-core/src/connector_state.rs:139"
+ },
+ {
+  "key": "Moth on Discord",
+  "placeholders": 0,
+  "where": "moth-core/src/settings_view/help.rs:49"
  },
  {
   "key": "Moth only reads the file. It never opens Playnite's own library, and Undo import removes everything the file added.",
@@ -4968,7 +4978,7 @@
  {
   "key": "No keyring found. Sign-ins are stored in a file only you can read.",
   "placeholders": 0,
-  "where": "moth-core/src/settings_view/help.rs:52"
+  "where": "moth-core/src/settings_view/help.rs:53"
  },
  {
   "key": "No launcher on this computer can install this game.",
@@ -5519,7 +5529,7 @@
  {
   "key": "Open Moth",
   "placeholders": 0,
-  "where": "src-tauri/src/tray.rs:130"
+  "where": "src-tauri/src/tray.rs:127"
  },
  {
   "key": "Open Steam",
@@ -5694,7 +5704,7 @@
  {
   "key": "Out tomorrow",
   "placeholders": 0,
-  "where": "moth-core/src/planner.rs:285"
+  "where": "moth-core/src/planner.rs:290"
  },
  {
   "key": "Out {2} · in {1} day",
@@ -5816,7 +5826,7 @@
  {
   "key": "Pause detection for 1 hour",
   "placeholders": 0,
-  "where": "src-tauri/src/tray.rs:134"
+  "where": "src-tauri/src/tray.rs:131"
  },
  {
   "key": "Phosphor",
@@ -5907,22 +5917,22 @@
   "key": "Placed {2}; 1 still needs you.",
   "plural_of": "Placed {2}; {1} still need you.|other",
   "placeholders": 0,
-  "where": "src-tauri/src/placement.rs:499"
+  "where": "src-tauri/src/placement.rs:505"
  },
  {
   "key": "Placed {2}; {1} still need you.|other",
   "placeholders": 0,
-  "where": "src-tauri/src/placement.rs:499"
+  "where": "src-tauri/src/placement.rs:505"
  },
  {
   "key": "Placed {} of {}.",
   "placeholders": 2,
-  "where": "src-tauri/src/placement.rs:435"
+  "where": "src-tauri/src/placement.rs:441"
  },
  {
   "key": "Placed {} on the suggested days.",
   "placeholders": 1,
-  "where": "src-tauri/src/placement.rs:499"
+  "where": "src-tauri/src/placement.rs:505"
  },
  {
   "key": "Plan & alerts",
@@ -6187,7 +6197,7 @@
  {
   "key": "Quit Moth",
   "placeholders": 0,
-  "where": "src-tauri/src/tray.rs:136"
+  "where": "src-tauri/src/tray.rs:133"
  },
  {
   "key": "RAWG (.json, .csv)",
@@ -6614,7 +6624,7 @@
  {
   "key": "Resume detection",
   "placeholders": 0,
-  "where": "src-tauri/src/tray.rs:132"
+  "where": "src-tauri/src/tray.rs:129"
  },
  {
   "key": "Resume refreshing",
@@ -6887,11 +6897,6 @@
   "where": "moth-core/src/error_catalog.rs:96"
  },
  {
-  "key": "See all upcoming",
-  "placeholders": 0,
-  "where": "moth-core/src/library_view.rs:708"
- },
- {
   "key": "See what others did",
   "placeholders": 0,
   "where": "moth-core/src/start_failure.rs:125"
@@ -7064,7 +7069,7 @@
  {
   "key": "Shortcuts",
   "placeholders": 0,
-  "where": "moth-core/src/settings_view/help.rs:49"
+  "where": "moth-core/src/settings_view/help.rs:50"
  },
  {
   "key": "Show a code",
@@ -7274,7 +7279,7 @@
  {
   "key": "Some of what another device sent could not be applied here, because it comes from a newer Moth. It is kept and applies after Moth is updated.",
   "placeholders": 0,
-  "where": "src-tauri/src/set_events.rs:1467"
+  "where": "src-tauri/src/set_events/apply.rs:75"
  },
  {
   "key": "Some received changes couldn't be applied.",
@@ -7949,7 +7954,7 @@
  {
   "key": "That day isn't a date Moth can read.",
   "placeholders": 0,
-  "where": "src-tauri/src/year.rs:218"
+  "where": "src-tauri/src/year.rs:222"
  },
  {
   "key": "That decision cannot be undone.",
@@ -8189,7 +8194,7 @@
  {
   "key": "That question was already answered, or the hours changed.",
   "placeholders": 0,
-  "where": "src-tauri/src/placement.rs:257"
+  "where": "src-tauri/src/placement.rs:263"
  },
  {
   "key": "That question was already answered.",
@@ -8294,7 +8299,7 @@
  {
   "key": "The Steam account changed during the refresh; refresh again.",
   "placeholders": 0,
-  "where": "src-tauri/src/sync.rs:270"
+  "where": "src-tauri/src/sync.rs:284"
  },
  {
   "key": "The app's own icon from this phone.",
@@ -8344,7 +8349,7 @@
  {
   "key": "The delete did not finish.",
   "placeholders": 0,
-  "where": "src-tauri/src/delete_all.rs:559"
+  "where": "src-tauri/src/delete_all.rs:560"
  },
  {
   "key": "The disconnect did not finish.",
@@ -8873,7 +8878,7 @@
  {
   "key": "This isn't the right game",
   "placeholders": 0,
-  "where": "src-tauri/src/tray.rs:128"
+  "where": "src-tauri/src/tray.rs:125"
  },
  {
   "key": "This key ended on {}.",
@@ -9496,7 +9501,7 @@
  {
   "key": "Watching for games",
   "placeholders": 0,
-  "where": "src-tauri/src/tray.rs:110"
+  "where": "src-tauri/src/tray.rs:107"
  },
  {
   "key": "Web API key",
@@ -10061,23 +10066,23 @@
   "key": "Your median session is {} minute. Sessions are long.",
   "plural_of": "Your median session is {} minutes. Sessions are long.|other",
   "placeholders": 1,
-  "where": "moth-core/src/planner.rs:224"
+  "where": "moth-core/src/planner.rs:229"
  },
  {
   "key": "Your median session is {} minute. Sessions are short.",
   "plural_of": "Your median session is {} minutes. Sessions are short.|other",
   "placeholders": 1,
-  "where": "moth-core/src/planner.rs:225"
+  "where": "moth-core/src/planner.rs:230"
  },
  {
   "key": "Your median session is {} minutes. Sessions are long.|other",
   "placeholders": 1,
-  "where": "moth-core/src/planner.rs:224"
+  "where": "moth-core/src/planner.rs:229"
  },
  {
   "key": "Your median session is {} minutes. Sessions are short.|other",
   "placeholders": 1,
-  "where": "moth-core/src/planner.rs:225"
+  "where": "moth-core/src/planner.rs:230"
  },
  {
   "key": "Your monthly recap card now says {}.",
@@ -10842,7 +10847,7 @@
  {
   "key": "sessions",
   "placeholders": 0,
-  "where": "moth-core/src/rewind_view/share.rs:141"
+  "where": "moth-core/src/rewind_view/share.rs:140"
  },
  {
   "key": "set",
@@ -11905,7 +11910,7 @@
  {
   "key": "{} games' hours|other",
   "placeholders": 1,
-  "where": "src-tauri/src/placement.rs:498"
+  "where": "src-tauri/src/placement.rs:504"
  },
  {
   "key": "{} games, each counted once|other",
@@ -12132,7 +12137,7 @@
  {
   "key": "{} isn't connected yet.",
   "placeholders": 1,
-  "where": "src-tauri/src/sync.rs:593"
+  "where": "src-tauri/src/sync.rs:608"
  },
  {
   "key": "{} isn't installed on this computer.",
@@ -12662,7 +12667,7 @@
  {
   "key": "{} · {} · since {}",
   "placeholders": 3,
-  "where": "src-tauri/src/tray.rs:106"
+  "where": "src-tauri/src/tray.rs:103"
  },
  {
   "key": "{}% of all your hours.",

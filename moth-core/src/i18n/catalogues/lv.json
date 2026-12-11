@@ -3942,5 +3942,7 @@
   "Type the other device's address": "Ievadi otras ierīces adresi",
   "{} cancelled pairing.": "{} atcēla savienošanu.",
   "A session ends after {} with no input.": "Sesija beidzas pēc {} bez ievades.",
-  "Show this device's address": "Rādīt šīs ierīces adresi"
+  "Show this device's address": "Rādīt šīs ierīces adresi",
+  "Moth on Discord": "Moth Discord serverī",
+  "Ask questions and tell us what felt rough.": "Uzdod jautājumus un pastāsti, kas likās neveikls."
 }

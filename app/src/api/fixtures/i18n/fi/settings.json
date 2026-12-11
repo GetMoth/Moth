@@ -2196,6 +2196,13 @@
         "cta": "Ehdota ominaisuutta"
       },
       {
+        "id": "discord",
+        "icon": "discord-logo",
+        "label": "Moth Discordissa",
+        "sub": "Kysy ja kerro, mikä tuntui kömpelöltä.",
+        "cta": "Avaa"
+      },
+      {
         "id": "shortcuts",
         "icon": "keyboard",
         "label": "Pikanäppäimet",

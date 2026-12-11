@@ -2,7 +2,12 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { ReleaseNotes } from "../bindings/ReleaseNotes";
 import { mountPad } from "../pad/padHarness";
+import { DISCORD_URL } from "./feedbackLinks";
 import { WhatsNewDialog } from "./WhatsNewDialog";
+
+const openLink = vi.fn<(url: string) => Promise<void>>(async () => {});
+vi.mock("../api", () => ({ useApi: () => ({ openLink }) }));
+vi.mock("../components/toast-context", () => ({ useToast: () => () => {} }));
 
 const flat: ReleaseNotes = { version: "0.2.0", date: "2026-11-01", summary: "Fixes and a new look.", changes: ["Faster start.", "Fewer crashes.", "Steam without a key."] };
 const sectioned: ReleaseNotes = {
@@ -192,5 +197,15 @@ describe("What's new", () => {
     expect(some.querySelector('[data-row="notes-empty"]')).toBeNull();
     expect(within(some).getAllByRole("listitem")).toHaveLength(3);
   });
-});
 
+  it("asks for feedback with Discord and GitHub after an update, and not before an install", () => {
+    const { unmount } = render(<WhatsNewDialog notes={flat} onClose={() => {}} />);
+    const line = screen.getByRole("dialog").querySelector('[data-row="feedback"]')!;
+    expect(line).toHaveTextContent("Trying 0.2.0? Tell us what felt rough");
+    fireEvent.click(within(line as HTMLElement).getByRole("button", { name: /Discord/ }));
+    expect(openLink).toHaveBeenCalledWith(DISCORD_URL);
+    unmount();
+    render(<WhatsNewDialog notes={flat} confirm="Update" onConfirm={() => {}} onClose={() => {}} />);
+    expect(screen.getByRole("dialog").querySelector('[data-row="feedback"]')).toBeNull();
+  });
+});

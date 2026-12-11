@@ -3751,5 +3751,7 @@
   "Type the other device's address": "Escribe la dirección del otro dispositivo",
   "{} cancelled pairing.": "{} canceló la vinculación.",
   "A session ends after {} with no input.": "Una sesión termina tras {} sin entrada.",
-  "Show this device's address": "Mostrar la dirección de este dispositivo"
+  "Show this device's address": "Mostrar la dirección de este dispositivo",
+  "Moth on Discord": "Moth en Discord",
+  "Ask questions and tell us what felt rough.": "Haz preguntas y cuéntanos qué se sintió tosco."
 }

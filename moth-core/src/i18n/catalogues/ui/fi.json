@@ -1173,5 +1173,6 @@
  "Sessions, {} need your decision|one": "Sessiot, odottaa päätöstäsi: {}",
  "Sessions, {} need your decision|other": "Sessiot, odottaa päätöstäsi: {}",
  "Lengths HowLongToBeat lacks come from igdb.com, through Moth's server. It keeps no list of your games. Your own Twitch key is optional.": "Kestot, joita HowLongToBeatilla ei ole, tulevat osoitteesta igdb.com Mothin palvelimen kautta. Se ei tallenna luetteloa peleistäsi. Oma Twitch-avain on valinnainen.",
- "Game lengths and info from IGDB.com.": "Pelien kestot ja tiedot IGDB.com-sivustolta."
+ "Game lengths and info from IGDB.com.": "Pelien kestot ja tiedot IGDB.com-sivustolta.",
+ "Trying {}? Tell us what felt rough, or what you'd tell a friend Moth does.": "Kokeiletko {}? Kerro, mikä tuntui kömpelöltä tai mitä kertoisit Mothista kaverille."
 }

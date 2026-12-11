@@ -1,13 +1,18 @@
 import { useCallback, useEffect, useRef } from "react";
+import { useApi } from "../api";
 import type { ReleaseNotes } from "../bindings/ReleaseNotes";
 import { Button } from "../components/Button";
 import { Dialog } from "../components/Dialog";
+import { Icon } from "../components/Icon";
+import { useToast } from "../components/toast-context";
 import { usePerfTier } from "../fx/perf";
 import { useReducedMotion } from "../fx/useReducedMotion";
 import { t } from "../i18n/t";
 import { usePadAction } from "../pad/usePadAction";
 import { hasPreview, LOOPS, STILLS } from "../screens/settings/previewFiles";
+import { DISCORD_URL, ISSUES_URL } from "./feedbackLinks";
 import { DIALOG_SELECTOR } from "./spatialNav";
+import { messageOf } from "./useUndoable";
 
 type Props = {
   notes: ReleaseNotes;
@@ -41,6 +46,26 @@ function SectionPicture({ theme }: { theme: string }) {
   if (!still) return null;
   const src = reduced || tier === "lite" ? still : (LOOPS[theme] ?? still);
   return <img className="wn-pic" src={src} alt="" width={280} height={380} decoding="async" draggable={false} />;
+}
+
+/** After an update: one quiet line asking for feedback, with Discord and GitHub. */
+function Feedback({ version }: { version: string }) {
+  const api = useApi();
+  const toast = useToast();
+  const open = (url: string) => void api.openLink(url).catch((e: unknown) => toast(messageOf(e)));
+  return (
+    <p className="wn-feedback" data-row="feedback">
+      {t("Trying {}? Tell us what felt rough, or what you'd tell a friend Moth does.", version)}
+      <span className="wn-feedback-links">
+        <button type="button" className="wn-link" onClick={() => open(DISCORD_URL)}>
+          Discord <Icon name="arrow-up-right" />
+        </button>
+        <button type="button" className="wn-link" onClick={() => open(ISSUES_URL)}>
+          GitHub <Icon name="arrow-up-right" />
+        </button>
+      </span>
+    </p>
+  );
 }
 
 /** The release notes for one version: shown before Update, and once after an update. */
@@ -136,6 +161,7 @@ export function WhatsNewDialog({ notes, onClose, confirm, onConfirm }: Props) {
           </ul>
         )
       )}
+      {!confirm && <Feedback version={notes.version} />}
     </Dialog>
   );
 }

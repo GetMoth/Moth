@@ -3682,5 +3682,7 @@
   "Type the other device's address": "Írd be a másik eszköz címét",
   "{} cancelled pairing.": "{} megszakította a párosítást.",
   "A session ends after {} with no input.": "A menet {} bevitel nélkül véget ér.",
-  "Show this device's address": "Az eszköz címének megjelenítése"
+  "Show this device's address": "Az eszköz címének megjelenítése",
+  "Moth on Discord": "A Moth a Discordon",
+  "Ask questions and tell us what felt rough.": "Kérdezz, és írd meg, mi döccent."
 }

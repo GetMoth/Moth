@@ -1173,5 +1173,6 @@
  "Sessions, {} need your decision|one": "Menetek, döntésre vár: {}",
  "Sessions, {} need your decision|other": "Menetek, döntésre vár: {}",
  "Lengths HowLongToBeat lacks come from igdb.com, through Moth's server. It keeps no list of your games. Your own Twitch key is optional.": "A HowLongToBeatből hiányzó hosszak az igdb.com-ról jönnek, a Moth szerverén keresztül. Nem tárolja a játékaid listáját. Saját Twitch-kulcs nem kötelező.",
- "Game lengths and info from IGDB.com.": "Játékhosszak és adatok az IGDB.com oldalról."
+ "Game lengths and info from IGDB.com.": "Játékhosszak és adatok az IGDB.com oldalról.",
+ "Trying {}? Tell us what felt rough, or what you'd tell a friend Moth does.": "Kipróbálod a(z) {} verziót? Írd meg, mi döccent, vagy mit mondanál a Mothról egy barátodnak."
 }

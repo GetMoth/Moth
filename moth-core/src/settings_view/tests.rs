@@ -460,7 +460,7 @@ fn the_stores_moth_can_only_log_by_hand_collapse_into_one_line() {
 #[test]
 fn help_offers_one_report_entry_and_a_feature_request_and_counts_problems() {
     let v = build(&input());
-    assert_eq!(v.help.rows.iter().map(|r| r.id.as_str()).collect::<Vec<_>>(), ["noticed", "send", "feature", "shortcuts"]);
+    assert_eq!(v.help.rows.iter().map(|r| r.id.as_str()).collect::<Vec<_>>(), ["noticed", "send", "feature", "discord", "shortcuts"]);
     assert_eq!(v.help.problems_line, "No problems recorded in the last 30 days.");
     let mut i = input();
     i.problems_recent = 3;

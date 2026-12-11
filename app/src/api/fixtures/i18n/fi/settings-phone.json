@@ -1917,6 +1917,13 @@
         "label": "Ehdota ominaisuutta",
         "sub": "Avaa lyhyen lomakkeen GitHubissa.",
         "cta": "Ehdota ominaisuutta"
+      },
+      {
+        "id": "discord",
+        "icon": "discord-logo",
+        "label": "Moth Discordissa",
+        "sub": "Kysy ja kerro, mikä tuntui kömpelöltä.",
+        "cta": "Avaa"
       }
     ],
     "problems_line": "Moth tallensi 2 ongelmaa viimeisen 30 päivän aikana. Raportti sisältää ne.",

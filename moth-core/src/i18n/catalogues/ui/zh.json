@@ -1138,5 +1138,6 @@
  "Sessions, {} need your decision": "游玩记录, 待决定: {}",
  "Sessions, {} need your decision|other": "游玩记录, 待决定: {}",
  "Lengths HowLongToBeat lacks come from igdb.com, through Moth's server. It keeps no list of your games. Your own Twitch key is optional.": "HowLongToBeat 缺少的时长通过 Moth 的服务器从 igdb.com 获取。服务器不会保存你的游戏列表。自己的 Twitch 密钥是可选的。",
- "Game lengths and info from IGDB.com.": "来自 IGDB.com 的游戏时长和信息。"
+ "Game lengths and info from IGDB.com.": "来自 IGDB.com 的游戏时长和信息。",
+ "Trying {}? Tell us what felt rough, or what you'd tell a friend Moth does.": "在试用 {} 吗？告诉我们哪里用着不顺手，或者你会怎么向朋友介绍 Moth。"
 }

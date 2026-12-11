@@ -2196,6 +2196,13 @@
         "cta": "Funkció kérése"
       },
       {
+        "id": "discord",
+        "icon": "discord-logo",
+        "label": "A Moth a Discordon",
+        "sub": "Kérdezz, és írd meg, mi döccent.",
+        "cta": "Megnyit"
+      },
+      {
         "id": "shortcuts",
         "icon": "keyboard",
         "label": "Billentyűparancsok",

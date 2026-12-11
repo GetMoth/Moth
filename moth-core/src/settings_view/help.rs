@@ -46,6 +46,7 @@ pub(super) fn help(lang: Lang, problems_recent: u32, keychain_missing: bool) -> 
             HelpRow { id: "noticed".into(), icon: "eye".into(), label: tr(lang, "Problems Moth found"), sub: noticed_sub(lang, problems_recent), cta: tr(lang, "Open") },
             HelpRow { id: "send".into(), icon: "paper-plane-tilt".into(), label: tr(lang, "Send a report"), sub: tr(lang, "A short description with private data removed. You see it before sending."), cta: tr(lang, "Send a report") },
             HelpRow { id: "feature".into(), icon: "lightbulb".into(), label: tr(lang, "Request a feature"), sub: tr(lang, "Opens a short form on GitHub."), cta: tr(lang, "Request a feature") },
+            HelpRow { id: "discord".into(), icon: "discord-logo".into(), label: tr(lang, "Moth on Discord"), sub: tr(lang, "Ask questions and tell us what felt rough."), cta: tr(lang, "Open") },
             HelpRow { id: "shortcuts".into(), icon: "keyboard".into(), label: tr(lang, "Shortcuts"), sub: tr(lang, "Lists every key and button."), cta: tr(lang, "Open") },
         ],
         problems_line,

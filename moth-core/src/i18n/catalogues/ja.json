@@ -2758,5 +2758,7 @@
   "Type the other device's address": "もう一方のデバイスのアドレスを入力",
   "{} cancelled pairing.": "{} がペアリングをキャンセルしました。",
   "A session ends after {} with no input.": "入力がないまま {} たつとセッションは終了します。",
-  "Show this device's address": "このデバイスのアドレスを表示"
+  "Show this device's address": "このデバイスのアドレスを表示",
+  "Moth on Discord": "Discord の Moth",
+  "Ask questions and tell us what felt rough.": "質問や、使いにくかった点を気軽に送ってください。"
 }

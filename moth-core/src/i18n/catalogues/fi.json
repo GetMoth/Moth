@@ -3679,5 +3679,7 @@
   "Type the other device's address": "Kirjoita toisen laitteen osoite",
   "{} cancelled pairing.": "{} perui pariliitoksen.",
   "A session ends after {} with no input.": "Istunto päättyy, kun syötettä ei tule {}.",
-  "Show this device's address": "Näytä tämän laitteen osoite"
+  "Show this device's address": "Näytä tämän laitteen osoite",
+  "Moth on Discord": "Moth Discordissa",
+  "Ask questions and tell us what felt rough.": "Kysy ja kerro, mikä tuntui kömpelöltä."
 }
