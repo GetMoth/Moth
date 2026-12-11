@@ -28,8 +28,8 @@ modules:
     sources:
       - type: file
         dest-filename: moth.deb
-        url: https://github.com/GetMoth/Moth/releases/download/v0.1.1/Moth_0.1.1_amd64.deb
-        sha256: f8389180c20e3b1ff6f64541c154f09b65ed46a2a1ea8ace25063533fb86f4c2
+        url: https://github.com/GetMoth/Moth/releases/download/v0.1.2/Moth_0.1.2_amd64.deb
+        sha256: bdc1b94e80c87b19d06212153a8fda5754c80e20114ff9c92624c9cafcb7edc9
         only-arches:
           - x86_64
         x-checker-data:

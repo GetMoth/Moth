@@ -1,6 +1,6 @@
 pkgbase = moth-bin
 	pkgdesc = Record your play and plan your game backlog
-	pkgver = 0.1.1
+	pkgver = 0.1.2
 	pkgrel = 1
 	url = https://getmoth.app
 	arch = x86_64
@@ -12,14 +12,14 @@ pkgbase = moth-bin
 	optdepends = umu-launcher: start Windows games outside Steam with Proton
 	provides = moth
 	conflicts = moth
-	noextract = Moth_0.1.1_amd64.deb
+	noextract = Moth_0.1.2_amd64.deb
 	options = !strip
 	options = !debug
-	source = Moth_0.1.1_amd64.deb::https://github.com/GetMoth/Moth/releases/download/v0.1.1/Moth_0.1.1_amd64.deb
+	source = Moth_0.1.2_amd64.deb::https://github.com/GetMoth/Moth/releases/download/v0.1.2/Moth_0.1.2_amd64.deb
 	source = app.getmoth.moth.desktop
 	source = app.getmoth.moth.metainfo.xml
-	sha256sums = f8389180c20e3b1ff6f64541c154f09b65ed46a2a1ea8ace25063533fb86f4c2
+	sha256sums = bdc1b94e80c87b19d06212153a8fda5754c80e20114ff9c92624c9cafcb7edc9
 	sha256sums = 60171ca1205a168094976e9e5a35f6583bd9a6a5e5da76a6e3cca197ed17d2bc
-	sha256sums = 374be5f7c517b3b8ea22a5ab62a9850ad0891ff64b81e96dd82989c6b37ef6b5
+	sha256sums = 01f11dbe24fcf7967647068bb5349a1e57a488a1b4ef58ef486b5da1d029af72
 
 pkgname = moth-bin
