@@ -62,7 +62,7 @@ describe("Plan's line for queued games with no length", () => {
     expect(dialog).toHaveTextContent("Moth uses IGDB when HowLongToBeat refuses.");
     expect(dialog).toHaveTextContent("Twitch asks for two-factor sign-in.");
     expect(within(dialog).getByTestId("igdb-steps").querySelectorAll(":scope > li")).toHaveLength(5);
-    expect(dialog).toHaveTextContent("Only the names of games with no length go to igdb.com. Without a key, nothing is sent.");
+    expect(dialog).toHaveTextContent("Only the names of games with no length go to igdb.com.");
     await user.click(within(dialog).getByRole("button", { name: "Open dev.twitch.tv" }));
     expect(openLink).toHaveBeenCalledWith("https://dev.twitch.tv/console/apps");
     const save = within(dialog).getByRole("button", { name: "Save key" });

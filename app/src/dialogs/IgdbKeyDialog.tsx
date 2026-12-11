@@ -84,7 +84,7 @@ export function IgdbKeyDialog({ onClose }: { onClose: () => void }) {
         )}
         <Input label={t("Client ID")} placeholder={t("Paste the Client ID")} autoComplete="off" spellCheck={false} value={clientId} onChange={(e) => setClientId(e.target.value)} />
         <Input label={t("Client Secret")} placeholder={t("Paste the secret")} type="password" autoComplete="off" spellCheck={false} value={secret} onChange={(e) => setSecret(e.target.value)} />
-        <p className="st-note">{t("Only the names of games with no length go to igdb.com. Without a key, nothing is sent.")}</p>
+        <p className="st-note">{t("Only the names of games with no length go to igdb.com.")}</p>
         {error && (
           <span role="alert" className="au-error">
             <Icon name="warning-circle" />
