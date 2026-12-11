@@ -1335,7 +1335,7 @@ HowLongToBeat, then IGDB.
   `basis` line ("IGDB main story", "Main story time you typed"), and HowLongToBeat's estimate is the
   same as before. The card's sentence and its Details line name the source ("going by IGDB's main
   story", "Times from IGDB.", "Main story time typed by you.").
-- **IGDB only with the person's own key.** Settings > Stores > Game lengths takes a Twitch developer
+- **The person's own key.** Settings > Stores > Game lengths takes a Twitch developer
   Client ID and Secret (`IgdbKey.tsx`, laid out like the SteamGridDB key). `igdb_key.rs` mirrors
   `sgdb_key.rs`: format check (`moth_core::igdb::looks_valid`), one token call to Twitch (400, 401 or
   403 means the pair is wrong and it is not saved; a network failure saves it anyway), then one
@@ -1360,6 +1360,23 @@ HowLongToBeat, then IGDB.
   only the longer lengths does not replace HowLongToBeat's longer lengths either). A refused key
   stops the run at once; five failures in a row stop it too. One counts-only line goes to
   `logs/sync.log` (`igdb: 12 looked up, 9 found`).
+- **Moth's relay for everyone without a key (0.1.3, ships off).** HowLongToBeat now answers with a
+  bot check Moth never tries to pass, and almost nobody types a Twitch key, so the Cloudflare Worker
+  (`worker/`, `POST /v1/lengths`, see `worker/README.md`) holds one Moth IGDB key and answers for
+  everyone. `moth_core::igdb::RELAY_URL` is its address and is **empty**: IGDB's terms allow free use
+  only for non-commercial work and Moth sells themes, so it stays off until IGDB agrees. With it empty
+  a keyless run returns before reading anything, exactly as before (`IgdbEndpoints::relay`, test
+  `with_an_empty_relay_address_a_keyless_run_asks_nothing`). With an address and no saved key,
+  `fill_times` asks the relay instead of Twitch and IGDB, under the same pause, gate, limit, pace,
+  typed-time and five-failures rules, and the found times are stored as `igdb` rows like a keyed
+  lookup's. A saved key always wins and the relay is not asked. One request per game: `{"name": ...}`
+  (cut to `MAX_QUERY_CHARS`), plus `"steam": "<appid>"` only for a Steam appid (GOG, Epic and local ids
+  never leave the device). The answer is IGDB's own answers by endpoint (`external_games`, `games`,
+  `game_time_to_beats`), read by the same `lookup_by` steps and `moth_core::igdb` parsers as a keyed
+  lookup, so the match rule stays in one place. The relay's 429 stops the run at once and no relay
+  lookup is sent until its `Retry-After` (`fetch::retry_after_secs`: 1 s to 24 h, 1 h when missing)
+  has passed; the wait is kept in memory (`RELAY_WAIT`, a field of `IgdbEndpoints` like `tokens`).
+  Same https-only client, no redirects, 30 s timeout and 1 MiB cap as the IGDB calls.
 - **HowLongToBeat stays first.** HowLongToBeat's run also asks again about every IGDB row, and a
   confident HowLongToBeat match with a main time replaces it; a flagged match or one without a main
   time leaves IGDB's times in place.
@@ -6063,6 +6080,7 @@ Rule: a lock in this table is taken for a short in-memory change unless the Held
 | `DEVICE_LOCALE` | `repo/settings.rs` | memory | the webview's locale as the page reported it; read once to pick the prices country, never held across a call |
 | `UNSENT` | `report_gather.rs` | memory | the bundle the last failed `send_report` held, for 30 minutes, so "Save to file" writes that same bundle |
 | `TOKENS` | `igdb.rs` | memory | Twitch tokens for IGDB, by Client ID and token address, until they expire; cleared when the key is saved or removed. Reached through `IgdbEndpoints::production()`; tests use their own `TokenCache` |
+| `RELAY_WAIT` | `igdb.rs` | memory | Until when Moth's lengths relay asked Moth to wait (its 429's `Retry-After`). Reached through `IgdbEndpoints::production()`; tests use their own `RelayWait` |
 | `DEVICE_LANGUAGE` | `repo/settings.rs` | memory | the device's language, set at startup by `set_device_locale`; read only to resolve the `auto` language setting |
 | `READER` | `ipc.rs` | memory | the language the page was loaded in, set by `ui_copy`; read when an `IpcError` is serialized to put an English catalogue key in that language |
 | `SERIAL` | `updates.rs` (tests) | none | test-only; keeps the tests that touch `REMOTE_OFF` from running at once |

@@ -1,5 +1,6 @@
-import { checkRequest, readBody, parseBundle, fingerprint, summaryCode, maxBodyBytes, shouldOpenIssue, KNOWN_OS, ipGroup } from "./validate.js";
+import { checkRequest, readBody, parseBundle, parseLookup, fingerprint, summaryCode, maxBodyBytes, shouldOpenIssue, KNOWN_OS, ipGroup } from "./validate.js";
 import { openIssue, addComment, label } from "./github.js";
+import { lengths, Upstream } from "./igdb.js";
 
 const HOUR = 3600;
 const DAY = 86400;
@@ -7,6 +8,8 @@ const COMMENT_EVERY = HOUR;
 const STALE_CLAIM = 600;
 const NEW_ISSUES_PER_HOUR = 5;
 const NEW_ISSUES_PER_DAY = 20;
+const LOOKUP_MAX_BYTES = 4096;
+const BUSY_RETRY_AFTER = "60";
 let saltWarned = false;
 
 const worker = {
@@ -22,7 +25,7 @@ const worker = {
   async handle(request, env, ctx) {
     const url = new URL(request.url);
     if (url.pathname === "/health") return json({ ok: true });
-    if (url.pathname !== "/v1/report") return json({ error: "not_found" }, 404);
+    if (url.pathname !== "/v1/report" && url.pathname !== "/v1/lengths") return json({ error: "not_found" }, 404);
 
     if (!env.IP_SALT) {
       if (!saltWarned) {
@@ -31,6 +34,7 @@ const worker = {
       }
       return json({ error: "not_configured" }, 503);
     }
+    if (url.pathname === "/v1/lengths") return worker.lengths(request, env);
 
     const maxBytes = maxBodyBytes(env.MAX_BODY_BYTES);
     const bad = checkRequest(request, maxBytes);
@@ -74,6 +78,32 @@ const worker = {
     return json({ report_id: id, issue_number: issue }, 201);
   },
 
+  async lengths(request, env) {
+    if (!env.IGDB_CLIENT_ID || !env.IGDB_CLIENT_SECRET) return json({ error: "not_configured" }, 503);
+    const bad = checkRequest(request, LOOKUP_MAX_BYTES);
+    if (bad) return reply(bad);
+
+    const ip = request.headers.get("cf-connecting-ip") || "unknown";
+    const now = Math.floor(Date.now() / 1000);
+    const ipKey = `lengths:ip:${await shortHash(ipGroup(ip) + env.IP_SALT)}`;
+    if (!(await allow(env.DB, ipKey, limitOf(env.LENGTHS_IP_LIMIT_PER_HOUR, 300), now))) {
+      return json({ error: "rate_limited" }, 429, { "retry-after": "3600" });
+    }
+
+    const body = await readBody(request, LOOKUP_MAX_BYTES);
+    if (body.error) return reply(body.error);
+    const parsed = parseLookup(body.bytes);
+    if (parsed.error) return reply(parsed.error);
+
+    try {
+      return json(await lengths(env, parsed.game, now));
+    } catch (e) {
+      if (!(e instanceof Upstream)) throw e;
+      console.error("igdb", e.code);
+      return json({ error: e.code }, e.status, e.status === 429 ? { "retry-after": BUSY_RETRY_AFTER } : {});
+    }
+  },
+
   async scheduled(_event, env) {
     const cutoff = Math.floor(Date.now() / 1000) - Number(env.RETENTION_DAYS) * 86400;
     for (;;) {
@@ -88,6 +118,7 @@ const worker = {
     }
     const old = Math.floor(Date.now() / 1000) - 2 * DAY;
     await env.DB.prepare("DELETE FROM rate WHERE window < ?").bind(Math.floor(old / HOUR)).run();
+    await env.DB.prepare("DELETE FROM igdb_cache WHERE expires_at < ?").bind(Math.floor(Date.now() / 1000)).run();
   },
 };
 
