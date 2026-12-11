@@ -27,8 +27,7 @@ pub fn install(app: &AppHandle) -> tauri::Result<()> {
             }
         }
     }
-    let tray = builder.build(app)?;
-    let _ = tray.set_icon_as_template(variant == TrayVariant::Black);
+    builder.build(app)?;
     Ok(())
 }
 
@@ -68,9 +67,7 @@ pub fn set_theme(app: &AppHandle, theme: tauri::Theme) {
         Ok(icon) => {
             if let Err(e) = tray.set_icon(Some(icon)) {
                 log::warn!("could not update the tray icon for the {theme} theme: {e}");
-                return;
             }
-            let _ = tray.set_icon_as_template(variant == TrayVariant::Black);
         }
         Err(e) => log::warn!("tray icon asset unreadable: {e}"),
     }

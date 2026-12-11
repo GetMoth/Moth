@@ -21,7 +21,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  TAURI_CLI_VERSION: 2.11.4
+  TAURI_CLI_VERSION: 2.13.0
 
 jobs:
   preflight:
