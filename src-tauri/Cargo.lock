@@ -2625,7 +2625,7 @@ dependencies = [
  "csv",
  "dbus-secret-service",
  "difflib",
- "getrandom 0.3.4",
+ "getrandom 0.4.3",
  "glib",
  "if-addrs",
  "image",
