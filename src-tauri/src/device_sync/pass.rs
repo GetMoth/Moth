@@ -1,0 +1,204 @@
+use anyhow::Result;
+use moth_core::events::DeviceId;
+use rusqlite::Connection;
+
+use crate::{console_events, repo, session_events, set_events};
+use super::*;
+
+/// Takes in the held changes whose time has come, and applies what they carry.
+fn release_held(conn: &Connection) -> Result<()> {
+    release_held_at(conn, session_events::now_ms())
+}
+
+pub(super) fn release_held_at(conn: &Connection, now_ms: u64) -> Result<()> {
+    let (released, applied) = crate::live::locked(|| {
+        crate::db::write(conn, |tx| {
+            let released = session_events::release_due(tx, now_ms)?;
+            if released.added == 0 {
+                return Ok::<_, anyhow::Error>((released, 0));
+            }
+            let applied = set_events::apply_remote(tx, &repo::current_user(tx)?)?;
+            console_events::reconcile(tx)?;
+            crate::placement::reduce_placed_or_warn(tx);
+            Ok((released, applied))
+        })
+    })?;
+    if released.added > 0 {
+        log::info!("clock skew released events={} applied={applied}", released.added);
+        crate::data_changed::announce(moth_core::data_changed::after_pass(released.added, applied));
+    }
+    Ok(())
+}
+
+/// Records local table changes as sets; run before taking anything in.
+pub(crate) fn begin(conn: &Connection) -> Result<PassGuard> {
+    let guard = PassGuard { _alone: take_pass_turn(conn)?, _running: PASSES.read().unwrap_or_else(|p| p.into_inner()), _counted: Counted::new() };
+    crate::needs_repair::refuse_sync(conn)?;
+    apply_pending_sets(conn)?;
+    crate::live::locked(|| {
+        crate::db::write(conn, |conn| {
+            set_events::sync_identities(conn)?;
+            set_events::sync_lists(conn)?;
+            set_events::sync_settings(conn)?;
+            set_events::retry_unapplied(conn)
+        })
+    })?;
+    if let Err(e) = release_held(conn) {
+        if e.downcast_ref::<session_events::ProjectionFailed>().is_none() {
+            return Err(e);
+        }
+        log::warn!("held changes not applied; kept for the next pass reason={}", moth_core::diag_log::value(&format!("{e:#}")));
+    }
+    Ok(guard)
+}
+
+#[derive(Debug)]
+pub(crate) struct PassGuard {
+    _alone: Turn,
+    _running: std::sync::RwLockReadGuard<'static, ()>,
+    _counted: Counted,
+}
+
+static RUNNING: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+
+#[derive(Debug)]
+struct Counted;
+
+impl Counted {
+    fn new() -> Self {
+        RUNNING.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+        Counted
+    }
+}
+
+impl Drop for Counted {
+    fn drop(&mut self) {
+        RUNNING.fetch_sub(1, std::sync::atomic::Ordering::SeqCst);
+    }
+}
+
+/// Whether a sync pass is running on this device right now.
+pub fn pass_running() -> bool {
+    RUNNING.load(std::sync::atomic::Ordering::SeqCst) > 0
+}
+
+static PASSES: std::sync::RwLock<()> = std::sync::RwLock::new(());
+static BUSY_FILES: std::sync::Mutex<Vec<std::path::PathBuf>> = std::sync::Mutex::new(Vec::new());
+const PASS_TURN: std::time::Duration = std::time::Duration::from_secs(5);
+
+fn take_pass_turn(conn: &Connection) -> Result<Turn> {
+    take_pass_turn_within(conn.path().filter(|p| !p.is_empty()).map(std::path::PathBuf::from), PASS_TURN)
+}
+
+pub(crate) fn take_pass_turn_within(file: Option<std::path::PathBuf>, wait: std::time::Duration) -> Result<Turn> {
+    let Some(file) = file else {
+        return Ok(Turn(None));
+    };
+    let give_up = std::time::Instant::now() + wait;
+    loop {
+        {
+            let mut busy = BUSY_FILES.lock().unwrap_or_else(|p| p.into_inner());
+            if !busy.contains(&file) {
+                busy.push(file.clone());
+                return Ok(Turn(Some(file)));
+            }
+        }
+        if std::time::Instant::now() >= give_up {
+            anyhow::bail!("Another sync is still running, so this one was skipped.");
+        }
+        std::thread::sleep(std::time::Duration::from_millis(25));
+    }
+}
+
+#[derive(Debug)]
+pub(crate) struct Turn(Option<std::path::PathBuf>);
+
+impl Drop for Turn {
+    fn drop(&mut self) {
+        if let Some(file) = self.0.take() {
+            BUSY_FILES.lock().unwrap_or_else(|p| p.into_inner()).retain(|f| *f != file);
+        }
+    }
+}
+
+/// Delete-all holds this for writing: it waits for running passes and keeps new ones out.
+pub(crate) fn block_passes() -> std::sync::RwLockWriteGuard<'static, ()> {
+    PASSES.write().unwrap_or_else(|p| p.into_inner())
+}
+
+/// After events were taken in: sessions from consoles are reconciled (other devices' sets were applied with each chunk).
+pub(crate) fn finish(conn: &Connection, report: &Report) -> Result<()> {
+    if report.imported > 0 {
+        crate::db::write(conn, console_events::reconcile)?;
+        crate::placement::reduce_placed_or_warn(conn);
+    }
+    crate::data_changed::announce(moth_core::data_changed::after_pass(report.imported, report.applied));
+    if report.applied > 0 {
+        crate::data_changed::refill_covers();
+    }
+    Ok(())
+}
+
+/// Whether a device folder is this install's own: its id, or the pre-log stream it publishes.
+pub(crate) fn is_ours(conn: &Connection, own: &DeviceId, device: &DeviceId) -> bool {
+    device == own || session_events::existing_prelog_stream(conn).ok().flatten().as_ref() == Some(device)
+}
+
+/// How a transport's latest pass ended since Moth started, for "Test this device".
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LastPass {
+    pub at: String,
+    pub ok: bool,
+    pub detail: String,
+}
+
+static LAST_PASSES: std::sync::Mutex<std::collections::BTreeMap<String, LastPass>> = std::sync::Mutex::new(std::collections::BTreeMap::new());
+
+fn remember_pass(transport: &str, result: &Result<Report>) {
+    let name = if transport.starts_with("lan") { "lan" } else { transport };
+    let detail = match result {
+        Ok(r) => format!("exported {} imported {} applied {} failed {}", r.exported, r.imported, r.applied, r.failed),
+        Err(e) => moth_core::diag_log::value(&format!("{e:#}")).trim_matches('"').chars().take(160).collect(),
+    };
+    let at = chrono::Local::now().format("%Y-%m-%d %H:%M:%S").to_string();
+    LAST_PASSES.lock().unwrap_or_else(|e| e.into_inner()).insert(name.to_string(), LastPass { at, ok: result.is_ok(), detail });
+}
+
+pub fn last_pass(transport: &str) -> Option<LastPass> {
+    LAST_PASSES.lock().unwrap_or_else(|e| e.into_inner()).get(transport).cloned()
+}
+
+/// Seconds since any transport last finished a pass cleanly; none while none has since Moth started.
+pub fn last_ok_secs() -> Option<i64> {
+    use chrono::TimeZone;
+    let now = chrono::Local::now();
+    ["folder", "drive", "lan"]
+        .iter()
+        .filter_map(|t| last_pass(t).filter(|p| p.ok))
+        .filter_map(|p| chrono::NaiveDateTime::parse_from_str(&p.at, "%Y-%m-%d %H:%M:%S").ok())
+        .filter_map(|n| chrono::Local.from_local_datetime(&n).earliest())
+        .map(|at| (now - at).num_seconds().max(0))
+        .min()
+}
+
+/// The one summary line a finished pass leaves, for every transport.
+pub(crate) fn log_pass(transport: &str, result: &Result<Report>, started: std::time::Instant) {
+    let ms = started.elapsed().as_millis();
+    remember_pass(transport, result);
+    match result {
+        Ok(r) if *r == Report::default() => log::debug!("pass end transport={transport} ms={ms} nothing_new"),
+        Ok(r) => log::info!("pass end transport={transport} ms={ms} exported={} imported={} applied={} rejected={} failed={} paused={} held={}", r.exported, r.imported, r.applied, r.rejected, r.failed, r.paused, r.held),
+        Err(e) => log::warn!("pass failed transport={transport} ms={ms} reason={}", moth_core::diag_log::value(&format!("{e:#}"))),
+    }
+}
+
+/// Compacts the log under a pass of its own when it is due, for a transport whose pass holds none at its end.
+pub(crate) fn compact_if_due(conn: &Connection, stop: &dyn Fn() -> bool) {
+    if stop() || !crate::compaction::due(conn, session_events::now_ms()) {
+        return;
+    }
+    match begin(conn) {
+        Ok(_pass) => crate::compaction::after_pass(conn, stop),
+        Err(e) => log::debug!("compaction waits: {e:#}"),
+    }
+}

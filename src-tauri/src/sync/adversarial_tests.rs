@@ -1,3 +1,8 @@
+use std::path::{Path, PathBuf};
+
+use uuid::Uuid;
+
+use crate::{session_events, set_events};
 use super::*;
 use crate::repo::{self, NewSession, KIND_MANUAL};
 

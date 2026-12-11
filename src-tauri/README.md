@@ -3480,7 +3480,7 @@ the GitHub links) are `moth_core::problem_report`. Everything lives in `logs/` n
   "Sync is paused" banner (`needs_repair::is_set` through `get_repair_banner`) show catalog wording.
   `problems::record_catalog` is for sites that know the kind; `record_known` and `record_classified`
   map error text to a kind by phrase and record only what matches. Converted: the unreadable chunk and
-  repair sites in `device_sync.rs` and `needs_repair.rs`, the device-sync loop, store sync (`sync.rs`)
+  repair sites in `device_sync/` and `needs_repair.rs`, the device-sync loop, store sync (`sync.rs`)
   and `routines.rs`. Not converted: `LanDeviceUnreachable` is defined but not wired (a peer being off is
   routine and would be noise); "clock ahead" has no detection in the code, so it has no kind.
 - `moth_core::report_bundle` builds the report (Worker schema v1: `schema_version`, `kind`,
@@ -5356,10 +5356,16 @@ Those writers call `sync_lists` after their write; the tables stay authoritative
 
 `local_games` and `imported_hours` are the exception: they write through the log first (`set_events::put`), see "Hand-added games and imported hours sync".
 
-## Folder sync (`device_sync.rs`)
+## Folder sync (`device_sync/`)
 
 `sync_folder(conn, root, key)` is one pass over a shared folder (SYNC_SPEC; the chunk format is in
 `moth-core/src/events/README.md`). Layout: `<root>/Moth/devices/<device_id>/chunk-<first>-<last>`.
+
+Files: `mod.rs` (`Report`, `StepError`/`at`, shared helpers and the re-exports callers use), `key.rs` (the sync key),
+`files.rs` (chunk files in the folder), `export.rs` (sending own events), `own_id.rs` (own-id check and repair),
+`import.rs` (taking chunks in), `unreadable.rs` (chunks that keep failing to read), `pass.rs` (pass turn, locks,
+`begin`/`finish`, last pass), `folder.rs` (the folder pass and its loop), `resend.rs` (asks to send again),
+`settings.rs` (Settings commands), `tests.rs`.
 
 - **Export position per key.** The position is stored as `install.sync_out:<key fingerprint>`
   (`sync_out_drive:<fingerprint>` for Drive), so entering another device's code starts a full export
@@ -5522,7 +5528,7 @@ The same chunks as folder sync, kept in the signed-in account's hidden Drive app
 - **Not covered by tests:** the real calls to Google (they need an account); everything around them is.
 
 
-## Sync in Settings (`device_sync.rs`)
+## Sync in Settings (`device_sync/settings.rs`)
 
 Settings -> Devices shows one `SyncView` (folder, listening and peers, Drive available and
 signed in) and every change answers with a fresh one. The page never supplies a path: `sync_pick_folder`
@@ -6029,7 +6035,7 @@ nothing read them. `watch::append_event`, `live::log_started` and `live::log_end
 - **Blocking work (A72, A15).** File dialogs run on `spawn_blocking`; `record_problem`, `note_screen` and `answer_crash_offer` are `command(async)`; `connect_store` is async with its network call on `spawn_blocking`. The experimental commands (`connect_experimental`, `sync_experimental`, `disconnect_experimental`) are async and run their body on `spawn_blocking`, since they take `running(c)` and do HTTP. The writer-task part of A15 is in "Background work (P12)".
 
 
-## Clock policy (P8, `session_events.rs`, `device_sync.rs`)
+## Clock policy (P8, `session_events.rs`, `device_sync/pass.rs`)
 
 - **Hold, not clamp.** `import` compares each event's stamp with `now + HORIZON_MS` (5 minutes, `moth_core::events::horizon`). Events beyond it go to `event_held (device, seq, wall_ms, json, held_at)` instead of `event_log`, so they cannot win a conflict, move the writer's clock or show in any projection. Held events are remembered once; an event already stored or held is skipped.
 - **Release.** `device_sync::begin` calls `release_held` at the start of every pass. `release_due` takes rows whose stamp is within the horizon, imports them normally, deletes the rows, then `set_events::apply_remote` and `console_events::reconcile` run and the UI is told.
@@ -6080,9 +6086,9 @@ Rule: a lock in this table is taken for a short in-memory change unless the Held
 | `READY` | `db.rs` | memory | files already set up |
 | `WIPED` | `db.rs` | memory | files refused after a delete |
 | `NEWER` | `db.rs` | memory | files from a newer build, opened read-only |
-| `PASSES` | `device_sync.rs` | database | read guard for the length of a pass; delete-all writes |
-| `BUSY_FILES` | `device_sync.rs` | memory | one pass per file; waiters poll, 5 s limit |
-| `KEY_LOCK` | `device_sync.rs` | file | the sync key file |
+| `PASSES` | `device_sync/pass.rs` | database | read guard for the length of a pass; delete-all writes |
+| `BUSY_FILES` | `device_sync/pass.rs` | memory | one pass per file; waiters poll, 5 s limit |
+| `KEY_LOCK` | `device_sync/key.rs` | file | the sync key file |
 | `REMOTE_OFF` | `updates.rs` | memory | connector ids the update manifest turned off |
 | `DEVICE_LOCALE` | `repo/settings.rs` | memory | the webview's locale as the page reported it; read once to pick the prices country, never held across a call |
 | `UNSENT` | `report_gather.rs` | memory | the bundle the last failed `send_report` held, for 30 minutes, so "Save to file" writes that same bundle |
@@ -6091,7 +6097,7 @@ Rule: a lock in this table is taken for a short in-memory change unless the Held
 | `DEVICE_LANGUAGE` | `repo/settings.rs` | memory | the device's language, set at startup by `set_device_locale`; read only to resolve the `auto` language setting |
 | `READER` | `ipc.rs` | memory | the language the page was loaded in, set by `ui_copy`; read when an `IpcError` is serialized to put an English catalogue key in that language |
 | `SERIAL` | `updates.rs` (tests) | none | test-only; keeps the tests that touch `REMOTE_OFF` from running at once |
-| `LAST_PASSES` | `device_sync.rs` | memory | last pass per transport for the self-check; held for a map insert or read |
+| `LAST_PASSES` | `device_sync/pass.rs` | memory | last pass per transport for the self-check; held for a map insert or read |
 | `LAST` | `check_device.rs` | memory | last self-check result; held for a clone or replace |
 | `LOCK` | `live.rs` | database | read-modify-write of the live state |
 | `SAVE_LOCK` | `live.rs` | database | one session save at a time |
