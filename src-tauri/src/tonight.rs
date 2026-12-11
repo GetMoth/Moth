@@ -220,7 +220,7 @@ pub(crate) fn tonight_input(conn: &Connection, data_dir: &Path) -> Result<Tonigh
     let games: Vec<ViewGame> = rows.iter().map(|r| view_game(r, &ctx, queued.contains(r.appid.as_str()))).collect();
 
     let elsewhere_raw_appid = crate::peer_live::elsewhere(live.as_ref().map(|l| l.appid.as_str())).map(|e| e.live.appid);
-    let elsewhere_appid = elsewhere_raw_appid.as_deref().map(&as_row);
+    let elsewhere_appid = elsewhere_raw_appid.as_deref().map(as_row);
     let name_of = |appid: &str| cards.iter().find(|c| c.appid == appid && c.ownership != "wishlist").map(|c| c.name.clone());
     let dlc = crate::dlc_releases::upcoming(data_dir, &name_of, &|id| all_ids.contains(id), today)?;
     let goals = goal_inputs(data_dir, &cards, &rows, &sessions, &prefs, &queue, live.as_ref(), chrono::Local);

@@ -52,12 +52,14 @@ pub fn wm_pid(value: Option<u32>) -> Option<i32> {
 
 /// Asks a worker thread and waits at most `within` for its answer. A worker still busy with an
 /// earlier question (a hung display server) gets no new one: the poll goes on without an answer.
+#[cfg(any(target_os = "linux", test))]
 pub(crate) struct Asker<T> {
     ask: std::sync::mpsc::SyncSender<()>,
     answer: std::sync::mpsc::Receiver<Option<T>>,
     pending: bool,
 }
 
+#[cfg(any(target_os = "linux", test))]
 impl<T: Send + 'static> Asker<T> {
     pub(crate) fn spawn(name: &str, mut work: impl FnMut() -> Option<T> + Send + 'static) -> std::io::Result<Self> {
         let (ask, questions) = std::sync::mpsc::sync_channel::<()>(1);
