@@ -37,6 +37,7 @@
   .rw-seg::before, .rw-seg-fill { height: 3px; margin-top: -1.5px; }
   .rw-seg[data-state="current"]::before { box-shadow: 0 0 8px color-mix(in srgb, var(--c-amber) 80%, transparent); }
   .rw-brand { grid-area: brand; align-self: end; height: auto; gap: 8px; font-size: 13px; }
+  .rw-brand span { white-space: normal; text-wrap: balance; line-height: 1.2; }
   .rw-brand svg { width: 20px; height: 20px; }
   .rw-seg-label { grid-area: label; align-self: start; font-size: 12px; overflow: hidden; text-overflow: ellipsis; }
   .rw-controls { grid-area: ctl; align-self: center; gap: 6px; }

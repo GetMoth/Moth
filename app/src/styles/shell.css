@@ -151,10 +151,10 @@
 .dialog-actions { flex-wrap: wrap; }
 
 @media (max-width: 559px) {
-  :is(button, input.input, select, [role="tab"]):not(.yr-tile, .tn-wk-col, .yr-art, .tn-q-cover) { min-height: 40px; }
+  :is(button, input.input, select, [role="tab"]):not(.yr-tile, .tn-wk-col, .yr-art, .tn-q-cover, .rw-seg) { min-height: 40px; }
   .btn { min-height: 40px !important; min-width: 40px; height: auto !important; }
   input.input { min-height: 40px !important; height: auto; }
-  :is(button, [role="tab"]):not(.btn, .yr-tile, .tn-wk-col, .yr-art, .tn-q-cover, .yp-col) { min-width: 40px; }
+  :is(button, [role="tab"]):not(.btn, .yr-tile, .tn-wk-col, .yr-art, .tn-q-cover, .yp-col, .rw-seg) { min-width: 40px; }
 }
 button.cd-link { min-height: 32px; display: inline-flex; align-items: center; }
 .m-shell[data-phone] :is(button.m-hdr-logo, button.m-avatar, .btn-icon, button.pn-grip) { min-width: 40px; }
