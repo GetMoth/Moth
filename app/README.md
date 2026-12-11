@@ -756,7 +756,7 @@ have shows its colours and styling with no moving effect. Refusing such a pack l
   ask the device to send again, sync again, sign in to Drive, or open pairing through `wantSection("pair")`).
   Sync status shows the failures of this session's Sync now, else the kept ones. The kept record is Rust's
   (`src-tauri/README.md`, "The last sync's problems stay"); it overlaps audit S3, fixed separately.
-- **Recent changes.** Every toast with Undo also lands in `shell/recentChanges.ts` (the newest five, in memory),
+- **Recent changes.** Every toast with Undo also lands in `shell/recentChangesState.ts` (the newest five, in memory),
   shown under Notifications with how long ago and Undo. Undo there takes back that change only; the toast's own
   Undo removes the row. `useKeepShownTokens` (mounted in `ShellEffects`) tells Rust which tokens the list shows, so a
   full undo store never drops them. The rows don't count toward the bell. A "Ctrl+Z undoes the newest" hint

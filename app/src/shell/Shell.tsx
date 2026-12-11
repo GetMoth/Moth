@@ -30,7 +30,7 @@ import { useDataCopyInbox } from "./useDataCopyInbox";
 import { useHltbInbox } from "./useHltbInbox";
 import { useWatcherInbox } from "./useWatcherInbox";
 import { useDeviceInbox } from "./useDeviceInbox";
-import { useKeepShownTokens } from "./recentChanges";
+import { useKeepShownTokens } from "./recentChangesState";
 import { useReleaseMovedInbox } from "./useReleaseMovedInbox";
 import { useUpdateInbox } from "./useUpdateInbox";
 import { useConnectorInbox } from "./useConnectorInbox";

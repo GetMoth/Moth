@@ -6,7 +6,7 @@ import { ApiContext, type MothApi } from "../api";
 import { fixtureApi } from "../api/fixture";
 import { ToastContext } from "../components/toast-context";
 import { RecentChanges } from "./RecentChanges";
-import { forgetChange, KEEP, rememberChange, resetRecentChanges, useKeepShownTokens, useRecentChanges } from "./recentChanges";
+import { forgetChange, KEEP, rememberChange, resetRecentChanges, useKeepShownTokens, useRecentChanges } from "./recentChangesState";
 import { ShellProvider } from "./ShellProvider";
 
 afterEach(() => resetRecentChanges());

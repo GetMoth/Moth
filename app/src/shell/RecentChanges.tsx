@@ -5,7 +5,7 @@ import { Button } from "../components/Button";
 import { useToast } from "../components/toast-context";
 import { useShell } from "./context";
 import { useNow } from "./useNow";
-import { forgetChange, useRecentChanges, type RecentChange } from "./recentChanges";
+import { forgetChange, useRecentChanges, type RecentChange } from "./recentChangesState";
 import { t, tp } from "../i18n/t";
 
 function ago(at: number, now: number): string {

@@ -79,7 +79,7 @@ jobs:
           key: tauri-cli-${{ env.TAURI_CLI_VERSION }}-${{ runner.os }}
       - name: Install tauri-cli
         if: steps.tauri-cli.outputs.cache-hit != 'true'
-        run: cargo install tauri-cli --version "=${{ env.TAURI_CLI_VERSION }}" --locked
+        run: cargo install tauri-cli --version "=${{ env.TAURI_CLI_VERSION }}" --locked --force
       - name: Build the NSIS installer (unsigned; beforeBuildCommand builds app/)
         shell: bash
         env:
@@ -128,7 +128,7 @@ jobs:
           key: tauri-cli-${{ env.TAURI_CLI_VERSION }}-${{ runner.os }}-22.04
       - name: Install tauri-cli
         if: steps.tauri-cli.outputs.cache-hit != 'true'
-        run: cargo install tauri-cli --version "=${{ env.TAURI_CLI_VERSION }}" --locked
+        run: cargo install tauri-cli --version "=${{ env.TAURI_CLI_VERSION }}" --locked --force
       - name: Build the AppImage, deb and rpm (beforeBuildCommand builds app/)
         env:
           MOTH_BUILD_DIRTY: 'false'

@@ -403,7 +403,7 @@ config and owned-game rows that a prefs restore can't put back, and a
 token that only half-undid them would mislead.
 
 - **Recent changes keep their tokens** (2026-12-09). Notifications › Recent changes lists the last five
-  changes that came with Undo (`app/src/shell/recentChanges.ts`) and sends their tokens through
+  changes that came with Undo (`app/src/shell/recentChangesState.ts`) and sends their tokens through
   `keep_undo_tokens` whenever the list changes. `UndoStore::push` and `put_back` drop the oldest token the
   list does not show when the store is full, so a shown change stays undoable however many other changes
   happen meanwhile (at most 20 tokens are kept this way). Undoing an older change after newer ones is safe

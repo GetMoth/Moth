@@ -4,7 +4,7 @@ import { messageOf } from "../api/errors";
 import { useToast } from "../components/toast-context";
 import { useShell } from "./context";
 import { useOverlays } from "./overlayContext";
-import { forgetChange, rememberChange } from "./recentChanges";
+import { forgetChange, rememberChange } from "./recentChangesState";
 import { t } from "../i18n/t";
 
 export { messageOf };
