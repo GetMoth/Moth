@@ -1201,10 +1201,12 @@ of this section.
   scripts, no token, no search); a search answered with a web page instead of JSON stops the run at once. The log
   line says "bot check". Moth never tries to get past it; the games keep their placeholders (never "not listed")
   and the stored problem waits for the usual schedule. A run that only met the bot check still stores the problem.
+  Like a 429, a stored `Blocked` (bot check, 401 or 403) holds lookups in a store sync or manual Refresh until its
+  retry time (`hltb_status::lookups_held`, Nenad 2026-12-11), so a Refresh doesn't ask a site that refuses Moth.
 - `routines.rs` retries when the stored time has come (`sync::retry_lengths`), with no action from the person.
 - A 429 ends the run at once (no further searches); its `Retry-After` (an hour by default) moves `retry_at`
   later when it is longer than the usual wait (`hltb_status::record_paused`), and a store sync looks nothing up
-  while that wait stands (`hltb_status::rate_limited`; placeholders are still written), like Steam's appdetails pause.
+  while that wait stands (`hltb_status::lookups_held`; placeholders are still written), like Steam's appdetails pause.
 - Endpoint discovery reads the home page once, tries its `_app-` bundles and then every other script, never
   fetches one twice, and resolves each `src` with `Url::join`, so an absolute CDN address is used as it is.
   The two regexes are compiled once (`OnceLock`) and the run uses one pooled client.

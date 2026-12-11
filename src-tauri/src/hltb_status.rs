@@ -47,9 +47,9 @@ pub fn record_paused(data_dir: &Path, run: Option<Problem>, now: DateTime<Utc>, 
     }
 }
 
-/// HowLongToBeat asked Moth to slow down and its wait is not over: no lookup is sent.
-pub fn rate_limited(data_dir: &Path, now: DateTime<Utc>) -> bool {
-    load(data_dir).is_some_and(|s| s.problem == Problem::RateLimited && !problem::retry_due(&s, now))
+/// HowLongToBeat asked Moth to slow down, or refused it (a 401/403 or its bot check), and the wait is not over: no lookup is sent.
+pub fn lookups_held(data_dir: &Path, now: DateTime<Utc>) -> bool {
+    load(data_dir).is_some_and(|s| matches!(s.problem, Problem::RateLimited | Problem::Blocked) && !problem::retry_due(&s, now))
 }
 
 /// The Notifications entry and the game cards read this.
@@ -106,15 +106,17 @@ mod tests {
     }
 
     #[test]
-    fn a_429_waits_at_least_its_retry_after_and_only_a_rate_limit_holds_lookups() {
+    fn a_429_waits_at_least_its_retry_after_and_a_rate_limit_or_refusal_holds_lookups() {
         let dir = dir("paused");
         record_paused(&dir, Some(Problem::RateLimited), at(10), Some(6 * 3600));
         assert_eq!(load(&dir).unwrap().retry_at, at(16).to_rfc3339());
-        assert!(rate_limited(&dir, at(15)) && !rate_limited(&dir, at(16)));
+        assert!(lookups_held(&dir, at(15)) && !lookups_held(&dir, at(16)));
         record_paused(&dir, Some(Problem::RateLimited), at(17), Some(1));
         assert!(load(&dir).unwrap().retry_at > (at(17) + chrono::Duration::seconds(1)).to_rfc3339(), "the usual wait when it is longer");
         record(&dir, Some(Problem::Blocked), at(18));
-        assert!(!rate_limited(&dir, at(18)), "other problems keep the normal lookups");
+        assert!(lookups_held(&dir, at(18)), "a bot check is stored as Blocked and holds a manual Refresh too");
+        record(&dir, Some(Problem::TimedOut), at(19));
+        assert!(!lookups_held(&dir, at(19)), "other problems keep the normal lookups");
         std::fs::remove_dir_all(dir).ok();
     }
 }

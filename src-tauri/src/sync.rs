@@ -431,9 +431,9 @@ impl Run<'_> {
         let prefs = repo::load_prefs(&self.conn, &uuid).map_err(|e| e.to_string())?;
         let finished = prefs.completed.into_keys().collect();
         let games = scoped(owned, self.scope);
-        let limited = crate::hltb_status::rate_limited(self.env.data_dir, chrono::Utc::now());
+        let limited = crate::hltb_status::lookups_held(self.env.data_dir, chrono::Utc::now());
         if limited {
-            log::info!("hltb: rate limited, lookups wait");
+            log::info!("hltb: rate limited or refused, lookups wait");
         }
         let limit = if limited { Some(0) } else { self.config.lookup };
         let run = crate::hltb::FillRun { endpoints: &crate::hltb::HltbEndpoints::production(), gate: self.env.gate, finished: &finished, limit };
