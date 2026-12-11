@@ -1197,6 +1197,10 @@ of this section.
 - `hltb_status.json` in the data dir stores the problem, the first time, the number of failed runs in a row and
   the next try. The wait is 15 min, 1 h, 4 h, then 12 h (`wait_minutes`). A run that finds a length or an
   unlisted game clears it; a different problem restarts the schedule.
+- A bot check (the site's "Client Challenge" page) is `Blocked`. On the home page Moth asks nothing more (no
+  scripts, no token, no search); a search answered with a web page instead of JSON stops the run at once. The log
+  line says "bot check". Moth never tries to get past it; the games keep their placeholders (never "not listed")
+  and the stored problem waits for the usual schedule. A run that only met the bot check still stores the problem.
 - `routines.rs` retries when the stored time has come (`sync::retry_lengths`), with no action from the person.
 - A 429 ends the run at once (no further searches); its `Retry-After` (an hour by default) moves `retry_at`
   later when it is longer than the usual wait (`hltb_status::record_paused`), and a store sync looks nothing up

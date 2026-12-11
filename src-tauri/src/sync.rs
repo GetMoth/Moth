@@ -89,7 +89,7 @@ pub(crate) fn retry_lengths(repo_root: &Path, data_dir: &Path, conn: &Connection
     let finished = repo::load_prefs(conn, &uuid).map_err(|e| e.to_string())?.completed.into_keys().collect();
     let run = crate::hltb::FillRun { endpoints: &crate::hltb::HltbEndpoints::production(), gate, finished: &finished, limit: config.lookup };
     let summary = crate::hltb::fill_times(conn, &games, &run).map_err(|e| e.to_string())?;
-    if summary.looked_up > 0 {
+    if summary.looked_up > 0 || summary.problem.is_some() {
         crate::store_playtime::append_line(&repo_root.join("logs"), &summary.log_line());
         crate::hltb_status::record_paused(data_dir, summary.problem, now, summary.pause_secs);
     } else if summary.problem.is_none() && gate.check().is_ok() {
@@ -438,7 +438,7 @@ impl Run<'_> {
         let limit = if limited { Some(0) } else { self.config.lookup };
         let run = crate::hltb::FillRun { endpoints: &crate::hltb::HltbEndpoints::production(), gate: self.env.gate, finished: &finished, limit };
         let summary = crate::hltb::fill_times(&self.conn, &games, &run).map_err(|e| e.to_string())?;
-        if summary.looked_up > 0 {
+        if summary.looked_up > 0 || summary.problem.is_some() {
             crate::store_playtime::append_line(&self.env.repo_root.join("logs"), &summary.log_line());
             crate::hltb_status::record_paused(self.env.data_dir, summary.problem, chrono::Utc::now(), summary.pause_secs);
         }
