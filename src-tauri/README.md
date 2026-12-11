@@ -1395,7 +1395,7 @@ HowLongToBeat, then IGDB.
   `MainTime` in `OverviewTab.tsx`); it stays offered, filled in, to change a typed time.
   `library_set_main_time` keeps the hours in `prefs_manual_times` on the primary copy
   (`library_ops::set_main_time`, more than 0 and at most 10,000 hours), which already syncs like the
-  other per-game edits (`set_events.rs`) and is in backups. In `build_cards` a typed time wins: it is
+  other per-game edits (`set_events/`) and is in backups. In `build_cards` a typed time wins: it is
   the main length, the longer lengths are dropped, the source is `Person`, and IGDB is not asked
   about the game.
 - **Last good answer (2026-11-14).** A failed lookup writes nothing (HowLongToBeat and IGDB alike), a row
@@ -3676,7 +3676,7 @@ launchers and web clients). The first live Sync is the check.
   `offer` field may be refused) or `the answer carried errors`. A Steam `no import (empty answer)` with a
   non-empty wishlist means the profile's game details are private.
 
-## Synced profile (`set_events.rs`, `avatar.rs`, schema step 19)
+## Synced profile (`set_events/`, `avatar.rs`, schema step 19)
 
 The display name, handle and picture are the synced list `profile` (SYNC_SPEC A19): rows `name`,
 `handle`, `avatar`, one `Set` each, newest wins per row, so the phone shows the PC's name and
@@ -5332,7 +5332,7 @@ day wrote: a session the person edited counts as taken over whatever its start, 
 from an id. `sessions.precision` and `sessions.attribution` hold the recording event's values
 (`measured` / `derived` / `lump`, `exact` / `confirmed` / ...) and are filled for older rows on open.
 
-## Set events (`set_events.rs`)
+## Set events (`set_events/`)
 
 `game_identity` stays the write path. After each write (`library_identity::write` / `restore`,
 `merge_all`) `sync_identities` diffs the table against the log's latest sets and emits a
@@ -6236,7 +6236,7 @@ An `AppManifest` in `build.rs` was not added. With a manifest every command need
 
 ## Settings stay on the device (A19, P17b)
 
-`moth_core::device_settings` lists the ten switches that sync (`SYNCED_TOGGLES`), the other switches (`DEVICE_TOGGLES`) and the values (`DEVICE_VALUES`) that never leave the device. `set_events.rs` records and applies only the synced switches and no settings values; `recorded_prefs` and `put_in` skip device-only keys, so old events for them are ignored, not deleted. A test compares the SQL lists with the Rust lists. A new setting is device-only unless it describes the person's library, plan, devices they play on, or what they share.
+`moth_core::device_settings` lists the ten switches that sync (`SYNCED_TOGGLES`), the other switches (`DEVICE_TOGGLES`) and the values (`DEVICE_VALUES`) that never leave the device. `set_events/` records and applies only the synced switches and no settings values; `recorded_prefs` and `put_in` skip device-only keys, so old events for them are ignored, not deleted. A test compares the SQL lists with the Rust lists. A new setting is device-only unless it describes the person's library, plan, devices they play on, or what they share.
 
 ## Experimental connectors off switch (A68, P17b)
 
@@ -6929,7 +6929,7 @@ Nenad: the Platform section had no phone, and should pick up PS4, Xbox or a hand
 
 A game with HowLongToBeat times can count a longer length than the main story. The card's Overview shows a "Length that counts" choice: Main story (the default), Main + extras or Completionist.
 
-- **Per game, no global setting.** `Prefs::length_choice` (`prefs_length_choice`, schema 23) holds `main`/`extras`/`complete` on the primary copy, like `prefs_manual_times`. Main story stores no row, so every existing game keeps its estimate. An unknown stored value reads as Main story. The table syncs through the event log (`set_events.rs`, `merge.rs`, `prefs_rows.rs`, `prefs_merge.rs`). `library_set_length_choice` writes it.
+- **Per game, no global setting.** `Prefs::length_choice` (`prefs_length_choice`, schema 23) holds `main`/`extras`/`complete` on the primary copy, like `prefs_manual_times`. Main story stores no row, so every existing game keeps its estimate. An unknown stored value reads as Main story. The table syncs through the event log (`set_events/`, `merge.rs`, `prefs_rows.rs`, `prefs_merge.rs`). `library_set_length_choice` writes it.
 - **What it drives.** `game_rows::estimate_game` applies it with `EstimateGame::counting(length, source)`, so the queue finish dates, hours left, goal pace, game rows and the card all read the same estimate. The goal's own explicit length (`game_goals`, "How far") stays separate and still decides the goal's target.
 - **Fallback.** If the chosen length has no time, the next shorter one counts: Completionist, then Main + extras, then Main story (`EstimateGame::start`). The card says which one counts ("No time for that length, so Main story counts.") and the estimate's basis line names it ("HowLongToBeat main + extras", "HowLongToBeat completionist").
 - **Only HowLongToBeat.** `TimeSource::Person` and `TimeSource::Igdb` stay main story only. For them `counting` ignores the choice, the control is hidden and the card says "Only HowLongToBeat lengths can be chosen."
