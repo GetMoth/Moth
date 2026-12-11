@@ -194,7 +194,7 @@ fn devices_in(conn: &Connection, data_dir: &Path) -> settings_view::DevicesIn {
 
 pub fn load_input(conn: &Connection, data_dir: &Path, repo_root: &Path, permission: PermissionState) -> Result<SettingsInput> {
     let user = repo::current_user(conn)?;
-    let world = World::load(conn, data_dir)?;
+    let world = World::shared(conn, data_dir)?;
     let (stores, differing_games) = store_inputs(conn, &world, repo_root, data_dir)?;
     Ok(SettingsInput {
         lang: repo::language(conn),

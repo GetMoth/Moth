@@ -112,7 +112,7 @@ pub fn annotate_year(conn: &Connection, world: &World, year: YearInput, view: &m
 
 /// The whole-history Rewind input with the queue stub, as the month and year lists and nudges need it.
 fn stub_input(conn: &Connection, data_dir: &Path) -> Result<RewindInput> {
-    let world = World::load(conn, data_dir)?;
+    let world = World::shared(conn, data_dir)?;
     let year = crate::year::input(conn, &world, YearQuery::default())?;
     input_with(conn, &world, year, queue_stub(&world), placeholder_scope(&world), true)
 }
@@ -126,7 +126,7 @@ fn refusal(lang: moth_core::i18n::Lang, scope: RewindScope) -> String {
 
 /// The Rewind built from today's data, not looked up.
 fn build_fresh(conn: &Connection, data_dir: &Path, scope: RewindScope) -> Result<RewindView> {
-    let world = World::load(conn, data_dir)?;
+    let world = World::shared(conn, data_dir)?;
     anyhow::ensure!(rewind_view::scope_allowed(scope, world.today()), "{}", refusal(world.lang(), scope));
     let up_next = rewind_view::up_next_in(world.lang(), &crate::tonight::build_view(conn, data_dir)?.up_next);
     let year = crate::year::input(conn, &world, YearQuery::default())?;
@@ -147,7 +147,7 @@ pub fn plays(conn: &Connection, data_dir: &Path, scope: RewindScope) -> bool {
 pub fn build_view(conn: &Connection, data_dir: &Path, scope: RewindScope) -> Result<RewindView> {
     let uuid = repo::current_user(conn)?;
     if let Some((_, mut saved)) = rewind_saved::load(conn, &uuid, scope)? {
-        rewind_view::refresh_chrome(World::load(conn, data_dir)?.lang(), &mut saved);
+        rewind_view::refresh_chrome(World::shared(conn, data_dir)?.lang(), &mut saved);
         return Ok(saved);
     }
     let view = build_fresh(conn, data_dir, scope)?;

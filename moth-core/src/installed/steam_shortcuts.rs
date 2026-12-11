@@ -115,6 +115,37 @@ pub fn with_playtime(shortcuts: Vec<Shortcut>, played: &HashMap<u32, Played>) ->
         .collect()
 }
 
+/// A library game a shortcut's hours may go to.
+pub struct ShortcutTarget<'a> {
+    pub appid: &'a str,
+    pub name: &'a str,
+    /// The game's own store total; a game with one keeps it and takes no shortcut hours.
+    pub store_minutes: i64,
+    /// Moth's own sessions of the game, which Steam's total already holds when they were played through the shortcut.
+    pub recorded_minutes: f64,
+    /// The game already has an imported number (a spreadsheet, a backup, the phone, an earlier shortcut read).
+    pub has_number: bool,
+}
+
+/// The before-Moth hours each shortcut's play gives the library game it names: Steam's total less Moth's own
+/// sessions of that game, so no hour counts twice. Only a shortcut whose name is the name of exactly one library
+/// game (and of no other shortcut) counts, and only for a game with no store total and no number yet.
+pub fn baselines(shortcuts: &[LocalShortcut], games: &[ShortcutTarget]) -> Vec<(String, f64)> {
+    let key = |name: &str| crate::emulation::name_key(name);
+    let mut out: Vec<(String, f64)> = shortcuts
+        .iter()
+        .filter(|s| s.minutes > 0 && shortcuts.iter().filter(|o| key(&o.shortcut.name) == key(&s.shortcut.name)).count() == 1)
+        .filter_map(|s| {
+            let mut named = games.iter().filter(|g| key(g.name) == key(&s.shortcut.name));
+            let game = named.next().filter(|_| named.next().is_none())?;
+            let hours = (s.minutes as f64 - game.recorded_minutes.max(0.0)) / 60.0;
+            (game.store_minutes <= 0 && !game.has_number && hours > 0.0 && crate::data_io::hours_ok(hours)).then(|| (game.appid.to_string(), (hours * 100.0).round() / 100.0))
+        })
+        .collect();
+    out.sort_by(|a, b| a.0.cmp(&b.0));
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::super::steam_local::playtimes;
@@ -244,5 +275,32 @@ mod tests {
         wrong_root.extend(b"text\0");
         wrong_root.push(8);
         assert!(shortcuts(&wrong_root).is_none(), "a value where the list should be");
+    }
+
+    fn played(name: &str, minutes: u64) -> LocalShortcut {
+        LocalShortcut { shortcut: Shortcut { appid: 0x8000_0001, name: name.into(), exe: String::new(), start_dir: String::new(), launch_options: String::new(), last_played: None }, minutes, last_played: None }
+    }
+
+    fn game<'a>(appid: &'a str, name: &'a str, recorded_minutes: f64) -> ShortcutTarget<'a> {
+        ShortcutTarget { appid, name, store_minutes: 0, recorded_minutes, has_number: false }
+    }
+
+    #[test]
+    fn a_shortcut_gives_the_game_it_names_its_hours_less_what_moth_recorded() {
+        let games = [game("gog:1", "Hades", 60.0), game("local:celeste", "Celeste", 0.0)];
+        let got = baselines(&[played("  HADES ", 300), played("RetroArch", 900)], &games);
+        assert_eq!(got, [("gog:1".to_string(), 4.0)], "five hours in Steam, one of them recorded by Moth; an unmatched shortcut gives nothing");
+        assert!(baselines(&[played("Hades", 50)], &games).is_empty(), "Moth recorded more than Steam counted");
+    }
+
+    #[test]
+    fn a_shortcut_that_could_be_two_games_or_a_game_with_its_own_total_gives_nothing() {
+        let two = [game("gog:1", "Hades", 0.0), game("epic:1", "Hades", 0.0)];
+        assert!(baselines(&[played("Hades", 300)], &two).is_empty());
+        assert!(baselines(&[played("Hades", 300), played("hades", 60)], &two[..1]).is_empty(), "two shortcuts of one name");
+        let store = [ShortcutTarget { store_minutes: 600, ..game("gog:1", "Hades", 0.0) }];
+        assert!(baselines(&[played("Hades", 300)], &store).is_empty());
+        let numbered = [ShortcutTarget { has_number: true, ..game("gog:1", "Hades", 0.0) }];
+        assert!(baselines(&[played("Hades", 300)], &numbered).is_empty(), "a number already there is kept");
     }
 }

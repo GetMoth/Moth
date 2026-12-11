@@ -5,11 +5,13 @@
 
 use std::collections::{HashMap, HashSet};
 use std::ops::Deref;
-use std::path::Path;
+use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, SystemTime};
 
 use anyhow::Result;
 use chrono::{DateTime, Local, Timelike, Utc};
-use rusqlite::Connection;
+use rusqlite::{Connection, OpenFlags};
 
 use moth_core::game_card::SessionKind;
 use moth_core::world::{FirstListing, LastRead, WorldData, WorldParts, WorldSession};
@@ -83,10 +85,112 @@ impl World {
         Ok(World { data, sessions, timer_starts })
     }
 
+    /// `load`, kept while nothing it reads has changed; see src-tauri/README.md, "Cached World".
+    pub fn shared(conn: &Connection, data_dir: &Path) -> Result<Arc<World>> {
+        let db = conn.path().filter(|p| !p.is_empty()).map(PathBuf::from);
+        let (Some(db), Some(files), true) = (db, settled_files(data_dir), conn.is_autocommit()) else {
+            return Ok(Arc::new(World::load(conn, data_dir)?));
+        };
+        let key = {
+            let mut slot = WORLD_CACHE.lock().unwrap_or_else(|p| p.into_inner());
+            match held_or_key(&mut slot, &db, data_dir, files) {
+                Ok(Held::Hit(world)) => return Ok(world),
+                Ok(Held::Miss(key)) => Some(key),
+                Err(e) => {
+                    log::warn!("world cache: could not read the database's change count, so the World is read fresh: {e}");
+                    None
+                }
+            }
+        };
+        let world = Arc::new(World::load(conn, data_dir)?);
+        if let (Some(key), Some(cached)) = (key, WORLD_CACHE.lock().unwrap_or_else(|p| p.into_inner()).as_mut().filter(|c| c.db == db)) {
+            cached.held = Some((key, world.clone()));
+        }
+        Ok(world)
+    }
+
     /// The sessions of these copies, in the order `sessions` holds them.
     pub fn sessions_of<'a>(&'a self, ids: &'a [String]) -> impl Iterator<Item = &'a SessionRow> {
         self.data.session_positions(ids).into_iter().map(|i| &self.sessions[i])
     }
+}
+
+struct CachedWorld {
+    db: PathBuf,
+    db_id: Option<(u64, u64)>,
+    watch: Connection,
+    held: Option<(WorldKey, Arc<World>)>,
+}
+
+#[derive(PartialEq)]
+struct WorldKey {
+    dir: PathBuf,
+    data_version: i64,
+    files: Vec<(std::ffi::OsString, SystemTime, u64)>,
+    minute: i64,
+}
+
+static WORLD_CACHE: Mutex<Option<CachedWorld>> = Mutex::new(None);
+
+enum Held {
+    Hit(Arc<World>),
+    Miss(WorldKey),
+}
+
+fn held_or_key(slot: &mut Option<CachedWorld>, db: &Path, dir: &Path, files: Vec<(std::ffi::OsString, SystemTime, u64)>) -> rusqlite::Result<Held> {
+    let db_id = file_id(db);
+    if slot.as_ref().is_none_or(|c| c.db != db || c.db_id != db_id) {
+        *slot = None;
+        let watch = Connection::open_with_flags(db, OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX)?;
+        *slot = Some(CachedWorld { db: db.to_path_buf(), db_id, watch, held: None });
+    }
+    let cached = slot.as_mut().expect("set above");
+    let key = WorldKey { dir: dir.to_path_buf(), data_version: cached.watch.query_row("PRAGMA data_version", [], |r| r.get(0))?, files, minute: Local::now().naive_local().and_utc().timestamp() / 60 };
+    Ok(match &cached.held {
+        Some((held, world)) if *held == key => Held::Hit(world.clone()),
+        _ => Held::Miss(key),
+    })
+}
+
+const SETTLED: Duration = Duration::from_secs(2);
+
+/// Drops the cached World and closes its read of the database file, before the file is deleted.
+pub fn forget_shared() {
+    *WORLD_CACHE.lock().unwrap_or_else(|p| p.into_inner()) = None;
+}
+
+/// Every file in the data folder but the database's own, by name, change time and size; `None` while one changed too lately to tell apart from a next change.
+fn settled_files(dir: &Path) -> Option<Vec<(std::ffi::OsString, SystemTime, u64)>> {
+    let mut out = Vec::new();
+    for entry in std::fs::read_dir(dir).ok()? {
+        let entry = entry.ok()?;
+        let name = entry.file_name();
+        if name.to_string_lossy().starts_with("moth.sqlite3") {
+            continue;
+        }
+        let meta = entry.metadata().ok()?;
+        if !meta.is_file() {
+            continue;
+        }
+        let at = meta.modified().ok()?;
+        if at.elapsed().ok()? <= SETTLED {
+            return None;
+        }
+        out.push((name, at, meta.len()));
+    }
+    out.sort();
+    Some(out)
+}
+
+#[cfg(unix)]
+fn file_id(path: &Path) -> Option<(u64, u64)> {
+    use std::os::unix::fs::MetadataExt;
+    std::fs::metadata(path).ok().map(|m| (m.dev(), m.ino()))
+}
+
+#[cfg(not(unix))]
+fn file_id(_path: &Path) -> Option<(u64, u64)> {
+    None
 }
 
 fn world_session(s: &SessionRow, tz: impl chrono::TimeZone, timer_starts: &HashSet<String>) -> WorldSession {
@@ -161,6 +265,32 @@ mod tests {
         let end = crate::dateutil::parse_dt(start) + chrono::Duration::seconds((minutes * 60.0) as i64);
         let new = repo::NewSession { appid, start, end: &end.to_rfc3339(), minutes, source: Some("manual"), edited: false, kind: repo::KIND_MANUAL, device: Some("Steam Deck") };
         repo::append_session(conn, &new).unwrap();
+    }
+
+    #[test]
+    fn the_shared_world_is_kept_until_the_database_or_a_data_file_changes() {
+        let (dir, conn) = scratch();
+        let held = || (0..20).any(|_| Arc::ptr_eq(&World::shared(&conn, &dir).unwrap(), &World::shared(&conn, &dir).unwrap()));
+        assert!(held(), "an unchanged database answers the same World");
+        let other = crate::db::open(&dir.join("moth.sqlite3")).unwrap();
+        other.execute("INSERT INTO local_games (appid, name) VALUES ('local:a', 'Alpha')", []).unwrap();
+        assert!(World::shared(&conn, &dir).unwrap().card("local:a").is_some(), "a write on another connection is seen at once");
+        let tags = dir.join(crate::game_tags::FILE);
+        std::fs::write(&tags, r#"{"local:a": {"genres": ["Puzzle"]}}"#).unwrap();
+        assert!(!held(), "a data file that just changed is read again every time");
+        std::fs::File::options().write(true).open(&tags).unwrap().set_modified(SystemTime::now() - Duration::from_secs(60)).unwrap();
+        assert!(held());
+        let (fresh_dir, fresh) = scratch();
+        assert!(World::shared(&fresh, &fresh_dir).unwrap().card("local:a").is_none(), "another database never gets this one's World");
+        let mut in_write = crate::db::open(&dir.join("moth.sqlite3")).unwrap();
+        let tx = in_write.transaction().unwrap();
+        tx.execute("INSERT INTO local_games (appid, name) VALUES ('local:b', 'Beta')", []).unwrap();
+        assert!(World::shared(&tx, &dir).unwrap().card("local:b").is_some(), "inside a write the World is read fresh");
+        drop(tx);
+        assert!(World::shared(&conn, &dir).unwrap().card("local:b").is_none(), "a write that rolled back leaves nothing behind");
+        for d in [dir, fresh_dir] {
+            std::fs::remove_dir_all(&d).ok();
+        }
     }
 
     #[test]

@@ -114,7 +114,7 @@ fn store_state(connected: bool, running: bool, sync: Option<&StoreSync>, count: 
 
 /// What both first-run builders read, loaded once per request.
 struct Loaded {
-    world: World,
+    world: std::sync::Arc<World>,
     connections: crate::settings::Connections,
     states: HashMap<String, StoreSync>,
     counts: HashMap<&'static str, u32>,
@@ -123,7 +123,7 @@ struct Loaded {
 
 impl Loaded {
     fn load(conn: &Connection, data_dir: &Path, repo_root: &Path) -> Result<Loaded> {
-        let world = World::load(conn, data_dir)?;
+        let world = World::shared(conn, data_dir)?;
         let connections = crate::settings::connections(repo_root, data_dir);
         let states = crate::sync_state::load(conn)?;
         let mut counts: HashMap<&'static str, u32> = HashMap::new();

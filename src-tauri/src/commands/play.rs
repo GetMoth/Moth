@@ -16,10 +16,10 @@ pub(super) fn live_action(app: &tauri::AppHandle, state: &State<AppState>, actio
 }
 
 pub(super) fn launch_copy(conn: &Connection, data_dir: &std::path::Path, appid: &str) -> String {
-    pick_copy(conn, appid, || crate::library::World::load(conn, data_dir).ok())
+    pick_copy(conn, appid, || crate::library::World::shared(conn, data_dir).ok())
 }
 
-fn pick_copy(conn: &Connection, appid: &str, load: impl FnOnce() -> Option<crate::library::World>) -> String {
+fn pick_copy(conn: &Connection, appid: &str, load: impl FnOnce() -> Option<std::sync::Arc<crate::library::World>>) -> String {
     let has_launcher = |a: &str| repo::installed_via(conn, a).ok().flatten().is_some();
     if has_launcher(appid) || crate::installed_store::load_installed(conn).is_ok_and(|rows| rows.contains_key(appid)) {
         return appid.to_string();
@@ -161,7 +161,7 @@ pub(super) fn play_emulated(app: Option<&tauri::AppHandle>, state: &AppState, co
 #[cfg(target_os = "android")]
 pub(super) fn play_on_phone(app: &tauri::AppHandle, state: &State<AppState>, conn: &Connection, appid: String) -> Result<crate::tonight::PlayResult, String> {
     let mapped = crate::phone_usage::mapped_packages(conn).map_err(|e| e.to_string())?;
-    let copies: Vec<String> = crate::library::World::load(conn, &state.data_dir).ok().and_then(|w| w.group_of(&appid).map(|g| g.members.clone())).unwrap_or_default();
+    let copies: Vec<String> = crate::library::World::shared(conn, &state.data_dir).ok().and_then(|w| w.group_of(&appid).map(|g| g.members.clone())).unwrap_or_default();
     let Some((package, appid)) = crate::phone_usage::package_for(&mapped, &copies, &appid) else {
         start_timer(Some(app), state, conn, appid.clone())?;
         return result_of(conn, &state.data_dir, &appid, PlayParts { timer: true, ..Default::default() });

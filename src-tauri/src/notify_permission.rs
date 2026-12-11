@@ -57,7 +57,7 @@ pub enum AskKind {
 fn reason(conn: &Connection, data_dir: &std::path::Path, kind: AskKind, appid: Option<&str>, day: Option<&str>) -> Result<AskReason, String> {
     let name_of = |appid: Option<&str>| -> Result<String, String> {
         let appid = appid.ok_or_else(|| tr(repo::language(conn), "This reminder needs a game."))?;
-        let world = crate::library::World::load(conn, data_dir).map_err(|e| e.to_string())?;
+        let world = crate::library::World::shared(conn, data_dir).map_err(|e| e.to_string())?;
         world.card(appid).map(|c| c.name.clone()).ok_or_else(|| tr(repo::language(conn), "That game isn't in your Library."))
     };
     match kind {

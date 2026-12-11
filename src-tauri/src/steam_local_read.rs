@@ -78,7 +78,8 @@ fn account_config(root: &Path, chosen: &LocalAccount) -> Option<PathBuf> {
 }
 
 /// The non-Steam games the picked account added to Steam, with the play time Steam kept for each.
-/// Empty when there is no Steam, no account, or no readable `shortcuts.vdf`; read-only like `read`.
+/// Empty when there is no Steam, no account, no readable `shortcuts.vdf`, or `want` is not an account on this PC
+/// (another account's shortcuts are never read in its place); read-only like `read`.
 pub fn read_shortcuts(env: &Env, want: Option<&str>, folder: Option<&Path>) -> Vec<LocalShortcut> {
     let mut roots: Vec<PathBuf> = folder.map(Path::to_path_buf).into_iter().collect();
     roots.extend(steam_roots(env, &locations(&env.paths)));
@@ -87,6 +88,9 @@ pub fn read_shortcuts(env: &Env, want: Option<&str>, folder: Option<&Path>) -> V
 
 fn shortcuts_in(roots: &[PathBuf], want: Option<&str>) -> Vec<LocalShortcut> {
     let Ok((root, _, chosen)) = root_and_account(roots, want) else { return vec![] };
+    if want.is_some_and(|w| w != chosen.steam_id) {
+        return vec![];
+    }
     let Some(config) = account_config(&root, &chosen) else { return vec![] };
     let Some(list) = read_binary_capped(&config.join("shortcuts.vdf"), MAX_SHORTCUTS_BYTES).and_then(|b| steam_shortcuts::shortcuts(&b)) else {
         return vec![];
@@ -262,6 +266,8 @@ mod tests {
         let found = read_shortcuts(&env(&home), None, None);
         let shown: Vec<_> = found.iter().map(|s| (s.shortcut.name.as_str(), s.shortcut.exe.as_str(), s.minutes)).collect();
         assert_eq!(shown, [("Celeste", "/games/celeste", 42), ("RetroArch", "/usr/bin/retroarch", 0)]);
+        assert_eq!(read_shortcuts(&env(&home), Some("76561198000000001"), None).len(), 2);
+        assert!(read_shortcuts(&env(&home), Some("76561198000000009"), None).is_empty(), "an account not on this PC reads no other account's shortcuts");
         std::fs::write(cfg.join("shortcuts.vdf"), b"not a shortcuts file").unwrap();
         assert!(read_shortcuts(&env(&home), None, None).is_empty(), "a damaged file reads as none");
         let _ = std::fs::remove_dir_all(&home);

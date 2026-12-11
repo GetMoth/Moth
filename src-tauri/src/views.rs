@@ -26,7 +26,7 @@ pub fn local_stamp(local: chrono::NaiveDateTime) -> Result<chrono::DateTime<chro
 
 pub use moth_core::game_rows::{build_cards, estimate_game, group_played_hours, CardsInput, GameCard, OwnedEntry};
 
-fn merged_owned(conn: &Connection, steam_id: Option<&str>) -> Result<HashMap<String, OwnedEntry>> {
+pub(crate) fn merged_owned(conn: &Connection, steam_id: Option<&str>) -> Result<HashMap<String, OwnedEntry>> {
     let mut out: HashMap<String, OwnedEntry> = repo::load_shared_only_games(conn)?
         .into_iter()
         .chain(repo::load_local_games(conn)?.into_iter().map(|(appid, name)| (appid, (name, 0))))

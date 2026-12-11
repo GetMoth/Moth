@@ -1980,6 +1980,27 @@ by default (throwaway copy via `VACUUM INTO`); `--apply` first writes
   through `year::input`, and Settings' review counts (performance pass nine; at 20 000 sessions each second read cost
   about 25 ms). `World::load` and these reads see the same rows, so the answers do not change.
 
+## Cached World (0.1.3, `library.rs`)
+
+`World::load` costs about 50 ms on real data and every screen, card and Day sheet used to run it. Commands now call
+`World::shared`, which keeps the last `Arc<World>` in `WORLD_CACHE` and answers it again while its key holds:
+
+- the database file (path, and on Unix its device and inode, so a file put in its place is not mistaken for it) and the data folder;
+- `PRAGMA data_version` read on a read-only connection the cache keeps open on that file. SQLite changes the number
+  whenever any other connection, in this process or another, has committed since the last read, and only once the
+  commit is visible. A generation counter bumped from `db::write` or a commit hook was not used: many writes run
+  outside `db::write` (plain `execute` in autocommit), and SQLite runs the commit hook before the commit lands, so a
+  read in between would key old rows under the new number;
+- every file in the data folder except `moth.sqlite3*`, by name, change time and size (release dates, genres, tags,
+  achievements, DLC, Game Pass, HowLongToBeat status and any file a later `World::load` reads). While a file changed in
+  the last 2 s (`SETTLED`, as in `json_io`) nothing is kept, since a second change in the same time tick would look the same;
+- the local minute, so `now`, today and a live session's elapsed time are never more than a minute old.
+
+The key is read before the load, so a change during a load makes the next call load again. Inside a write
+(`!is_autocommit()`), on `:memory:` and when the watch connection cannot be read, `shared` loads fresh and keeps
+nothing. Only one World is kept (one database per app); delete-all calls `forget_shared` to close the watch connection
+before the files go. `World::load` stays for tests that change a World in place.
+
 ## Rewind (Phase 9 backend, rebuilt for v21 Rewind v4 in Phase 13b; `moth-core/src/rewind_view.rs`, `src/rewind.rs`)
 
 `get_rewind_view(scope)` maps Year's own numbers to up to 17 chapters (`RewindView`), skipping chapters with nothing true
@@ -2710,8 +2731,19 @@ id (CRC-32 of the quoted program and the name, high bit set). Play time comes fr
 `localconfig.vdf`, keyed by the 32-bit shortcut id or by the 64-bit game id (`appid << 32 | 0x02000000`); both
 read as the same key in `steam_local::playtimes`. No entry is 0 minutes, and the later of the two last-played times
 is kept. The reader opens nothing beyond those two files of the picked account and gives an empty list for a
-missing or damaged file. Not wired into the library yet: where a shortcut's hours go (a game owned on another store,
-an emulator) is Nenad's call; nothing on a real Deck has been measured.
+missing or damaged file, or when the linked account is not on this PC (never another account's file in its place).
+
+**Shortcut hours on the library (0.1.3, `steam_shortcuts::baselines`, `imported_hours::record_steam_shortcuts`).**
+Nenad, 2026-12-10: a matched shortcut's Steam hours count on the game it names. Each Steam refresh that may read this
+PC (`read_this_pc`, Steam linked, in scope and on, the same switches as the local library read) reads the linked
+account's shortcuts after the library update. A shortcut counts only when its name (`emulation::name_key`: trimmed,
+lower case, NFC) is the name of exactly one game in the shown library and of no other shortcut, that game has no store
+total of its own and no imported number yet (spreadsheet, backup, phone, an earlier shortcut read), and Steam counted
+more than Moth recorded. The game then gets an `imported_hours` row with source `steam_shortcut`: Steam's minutes less
+Moth's own sessions of that game, so a session played through the shortcut is not counted twice. Like the phone's
+baseline it is written once and never raised; play after that counts through Moth's sessions, and `played_hours` adds
+the two on the no-store path (a store total still wins). Emulators and launchers match no game name and are left
+alone. Nothing on a real Deck has been measured.
 
 **First-run step (`first_run_steam.rs`).** `first_run_steam_library` / `_rescan` return one `SteamLibraryRead`
 (state found, several accounts, no account, installed only, nothing; every account on the PC with name and
@@ -6044,6 +6076,7 @@ Rule: a lock in this table is taken for a short in-memory change unless the Held
 | `STARTING` | `launcher.rs` | memory | launches under way |
 | `PARSED` | `json_io.rs` | memory | parsed JSON cache |
 | `DERIVED` | `json_io.rs` | memory | derived values cache |
+| `WORLD_CACHE` | `library.rs` | memory | the last `World` and the read-only connection that watches its database; `World::load` runs outside it |
 | `PATH_LOCKS` | `json_io.rs` | file | one writer per JSON file |
 | `ONE_AT_A_TIME` | `secrets.rs` | file | keychain access |
 | `KEYCHAIN_NOTES` | `secrets.rs` | memory | locked-keychain wait and refused-write names |

@@ -440,6 +440,7 @@ pub fn delete_everything(confirm: &str, data_dir: &Path, repo_root: &Path, stop_
         })?;
     let _destructive = crate::wiping::enter_destructive();
     crate::db::refuse_opens(&data_dir.join("moth.sqlite3"));
+    crate::library::forget_shared();
     let dest = paths::kept_prefixes_dir(data_dir, &stamp).ok_or_else(|| IpcError::localized(lang, "Moth could not find a safe place for the game saves."))?;
     let keychain_id = crate::secrets::held_id(data_dir);
     let kept = keep_prefixes(data_dir, &dest);

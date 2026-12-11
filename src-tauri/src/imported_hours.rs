@@ -4,6 +4,7 @@
 use std::collections::HashMap;
 
 use anyhow::Result;
+use moth_core::installed::steam_shortcuts::{baselines, LocalShortcut, ShortcutTarget};
 use rusqlite::{params, Connection};
 
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
@@ -45,6 +46,32 @@ pub fn load_spreadsheet(conn: &Connection, uuid: &str) -> Result<HashMap<String,
 /// The phone's before-Moth play per game, which counts as phone play whether or not the game has a store total.
 pub fn load_phone_baseline(conn: &Connection, uuid: &str) -> Result<HashMap<String, f64>> {
     Ok(load_all(conn, uuid)?.into_iter().filter(|r| r.source == PHONE_SOURCE).map(|r| (r.appid, r.hours)).collect())
+}
+
+/// The source of the hours Steam kept for a non-Steam shortcut before Moth recorded the game (`record_steam_shortcuts`).
+pub const STEAM_SHORTCUT_SOURCE: &str = "steam_shortcut";
+
+/// Gives each library game a Steam shortcut names its before-Moth hours (`steam_shortcuts::baselines`): written once,
+/// like the phone's baseline, so later play counts through Moth's own sessions.
+pub fn record_steam_shortcuts(conn: &Connection, shortcuts: &[LocalShortcut], steam_id: Option<&str>, today: &str) -> Result<usize> {
+    let uuid = crate::repo::current_user(conn)?;
+    let have = load_by_appid(conn, &uuid)?;
+    let owned = crate::views::merged_owned(conn, steam_id)?;
+    let mut recorded: HashMap<String, f64> = HashMap::new();
+    for s in crate::repo::load_sessions(conn)? {
+        *recorded.entry(s.appid).or_default() += s.minutes.unwrap_or(0.0);
+    }
+    let targets: Vec<ShortcutTarget> = owned
+        .iter()
+        .map(|(appid, o)| ShortcutTarget { appid, name: &o.name, store_minutes: o.playtime_minutes, recorded_minutes: recorded.get(appid).copied().unwrap_or(0.0), has_number: have.contains_key(appid) })
+        .collect();
+    let found = baselines(shortcuts, &targets);
+    crate::db::write(conn, |c| {
+        for (appid, hours) in &found {
+            upsert(c, &uuid, &ImportedRow { appid: appid.clone(), hours: *hours, source: STEAM_SHORTCUT_SOURCE.into(), imported_at: today.into() })?;
+        }
+        Ok(found.len())
+    })
 }
 
 /// One game's number; importing again replaces it rather than adding to it. Written through the log, so every
@@ -111,5 +138,26 @@ mod tests {
         restore(&conn, &uuid, &["local:a".into(), "local:b".into()], &[row("local:a", 5.0)]).unwrap();
         let now = load_by_appid(&conn, &uuid).unwrap();
         assert_eq!((now.len(), now["local:a"]), (1, 5.0));
+    }
+
+    #[test]
+    fn a_steam_shortcuts_hours_count_once_on_the_game_it_names() {
+        let (conn, uuid) = conn();
+        conn.execute("INSERT INTO local_games (appid, name) VALUES ('local:celeste', 'Celeste'), ('local:hades', 'Hades')", []).unwrap();
+        let session = crate::repo::NewSession { appid: "local:celeste", start: "2026-12-01T20:00:00+00:00", end: "2026-12-01T21:00:00+00:00", minutes: 60.0, source: Some("manual"), edited: false, kind: crate::repo::KIND_MANUAL, device: None };
+        crate::repo::append_session(&conn, &session).unwrap();
+        upsert(&conn, &uuid, &row("local:hades", 2.0)).unwrap();
+        let shortcut = |name: &str, minutes: u64| LocalShortcut {
+            shortcut: moth_core::installed::steam_shortcuts::Shortcut { appid: 0x8000_0001, name: name.into(), exe: String::new(), start_dir: String::new(), launch_options: String::new(), last_played: None },
+            minutes,
+            last_played: None,
+        };
+        let shortcuts = [shortcut("Celeste", 300), shortcut("Hades", 600), shortcut("RetroArch", 900)];
+        assert_eq!(record_steam_shortcuts(&conn, &shortcuts, None, "2026-12-11").unwrap(), 1);
+        let rows = load_all(&conn, &uuid).unwrap();
+        assert_eq!(rows.iter().map(|r| (r.appid.as_str(), r.hours, r.source.as_str())).collect::<Vec<_>>(), [("local:celeste", 4.0, STEAM_SHORTCUT_SOURCE), ("local:hades", 2.0, "csv")]);
+        let world = crate::library::World::load(&conn, std::path::Path::new("/nonexistent-moth-test")).unwrap();
+        assert_eq!(world.card("local:celeste").unwrap().played_hours, 5.0, "Steam's five hours hold Moth's one recorded hour");
+        assert_eq!(record_steam_shortcuts(&conn, &[shortcut("Celeste", 900)], None, "2026-12-12").unwrap(), 0, "written once; later play counts through Moth's sessions");
     }
 }
