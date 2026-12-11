@@ -15,30 +15,44 @@ path other than `/v1/report`, `/v1/lengths` and `/health`), 405, 411, 413, 415, 
 `Retry-After`), 503 (`not_configured` when `IP_SALT` is missing, `storage_unavailable` when the R2
 write fails).
 
-## Lengths relay: `POST /v1/lengths` (0.1.3, off in the app)
+## Lengths relay: `POST /v1/lengths` (0.1.3)
 
 HowLongToBeat answers with a bot check that Moth never tries to pass, so IGDB is the length source
 for most people. This route holds one Moth IGDB key so nobody has to make a Twitch key. The app's
-address for it (`moth_core::igdb::RELAY_URL`) ships **empty**: IGDB's API is free for
-non-commercial use only, Moth sells themes, and IGDB's OK (partner@igdb.com) comes first.
+address for it is `moth_core::igdb::RELAY_URL`; an empty address switches it off in the app.
+
+IGDB's terms (their business lead, 2026-12-11): IGDB data may not be passed on as-is through Moth's
+own API, and the app must credit IGDB where it shows IGDB's lengths. So the Worker never returns
+IGDB's rows (no ids, names, alternative names or raw times): it does the matching itself and answers
+only the matched game's three lengths in hours.
 
 - **Request:** `Content-Type: application/json`, at most 4 KB, `{"name": "Hades", "steam": "1145360"}`.
-  `name` is 1-200 code points (quotes, backslashes and control characters are dropped and spaces
-  collapsed, as the app does for IGDB); `steam` is optional, a Steam appid of 1-12 digits. One game
-  per request: the app already looks games up one at a time, 1.2 s apart.
-- **Answer:** `200` with IGDB's own answers by endpoint, so the app reads them with the same parsers
-  as a lookup with a personal key: `external_games` (only when `steam` was sent), `games` (the name
-  search, only when the Steam appid did not name a game), `game_time_to_beats` (for the Steam game, or
-  for every game the search returned; the app picks the match itself). Errors are
+  `name` is 1-200 code points; `steam` is optional, a Steam appid of 1-12 digits. One game per
+  request: the app already looks games up one at a time, 1.2 s apart.
+- **Matching (`src/igdb.js`), the same steps as the app's keyed lookup (`src-tauri/src/igdb.rs`
+  `lookup`):** with `steam`, `external_games` for that appid; when IGDB names a game, its times and
+  nothing else. Otherwise the name search IGDB gets from the app too (quotes, backslashes and control
+  characters dropped, whitespace collapsed, `limit 10`), and the one clear match by the app's rule
+  (`moth_core::igdb::parse_search` over `moth_core::lutris_match::best_match`: main names first, then
+  alternative names, two equally good answers mean none), matched against the name as sent. Then
+  `game_time_to_beats` for that one game. Hours as `moth_core::igdb::parse_times`: `hastily` is
+  `main`, `normally` `extra`, `completely` `full`, seconds / 3600 rounded to 2 decimals (exact ties to
+  even, like Rust's formatting), anything not above 0 is `null`.
+- **Drift guard:** the rule lives in Rust and here, so both run the same cases from
+  `moth-core/testdata/name_match_cases.json` (`test/lengths.test.js` and moth-core's
+  `igdb::tests::the_shared_match_cases_hold`). A change to either copy changes that file and both.
+- **Answer:** `200` with `{"lengths": {"main": 10, "extra": 15.5, "full": null}}` when a game matched
+  and IGDB has at least one of its times, else `{"lengths": null}`. Errors are
   `{"error": "<code>"}`: 400 `invalid_json`, 405, 411, 413, 415, 422 (`body_must_be_object`,
   `invalid_name`, `invalid_steam`), 429 (`rate_limited` per address with `Retry-After: 3600`, or
   `busy` with `Retry-After: 60` when IGDB or Moth's IGDB budget is full), 502 (`upstream_failed`,
   `upstream_unreachable`, `upstream_unreadable`), 503 (`not_configured` without `IP_SALT`,
   `IGDB_CLIENT_ID` or `IGDB_CLIENT_SECRET`; `upstream_refused` when Twitch or IGDB refuses Moth's key).
-- **Cache (D1 `igdb_cache`):** each IGDB answer by its key, `steam:<appid>`, `search:<name in lower
-  case>` or `times:<IGDB ids>`, for 30 days; an empty answer (IGDB does not know the game or has no
-  times) for 7 days, so misses do not ask IGDB again on every sync. A hit costs no IGDB request. The
-  daily cron deletes expired rows.
+- **Cache (D1 `igdb_cache`):** the final answer, never IGDB's rows: `v2:steam:<appid>` holds
+  `{"lengths": ...}` for a Steam game IGDB knows, or `null` when IGDB does not know the appid (the
+  name is then looked up); `v2:name:<normalised name>|<search text in lower case>` holds
+  `{"lengths": ...}`. 30 days when lengths were found, 7 days otherwise, so misses do not ask IGDB
+  again on every sync. A hit costs no IGDB request. The daily cron deletes expired rows.
 - **Token (D1 `igdb_token`, one row):** Twitch client credentials, kept until 5 minutes before Twitch
   says it ends. A 401 from IGDB deletes it, fetches a new one and repeats the call once.
 - **IGDB's limits (4 requests a second, 8 open):** isolates share no memory, so every IGDB call first
@@ -50,8 +64,8 @@ non-commercial use only, Moth sells themes, and IGDB's OK (partner@igdb.com) com
 - **Per address:** `LENGTHS_IP_LIMIT_PER_HOUR` (300) requests an hour, counted in the same `rate`
   table under a salted hash of the address (IPv6 by /64), key prefix `lengths:ip:`; cache hits count.
 - **Privacy:** no address and no request body is logged or stored. The only things stored are the
-  salted address hash in the hourly counter and the cache keys above (a Steam appid, a lower-cased
-  game name, IGDB ids) with IGDB's answers. Nothing ties a cache row to who asked. The only log line
+  salted address hash in the hourly counter and the cache keys above (a Steam appid, a game name)
+  with the lengths answered. Nothing ties a cache row to who asked. The only log line
   is the error code (`igdb busy`). Tested in `test/lengths.test.js`.
 
 ## Bundle schema v1 (matches A77a)
@@ -117,13 +131,13 @@ All commands run in `worker/`. Nothing secret goes in the repo.
 10. Add an R2 lifecycle rule as a backstop for the cron: expire objects with prefix `reports/` after
     90 days (`npx wrangler r2 bucket lifecycle add moth-report-bundles --expire-days 90 --prefix reports/`,
     or in the dashboard).
-11. Lengths relay (only after IGDB agrees to Moth's use): create an application at
-    dev.twitch.tv (Client type Confidential), then `npx wrangler secret put IGDB_CLIENT_ID` and
-    `npx wrangler secret put IGDB_CLIENT_SECRET`. Apply `schema.sql` again (step 4; it only adds the
-    `igdb_cache` and `igdb_token` tables). Smoke test:
-    `curl -X POST https://reports.getmoth.app/v1/lengths -H 'content-type: application/json' -d '{"name":"Celeste"}'`.
-    Then set `RELAY_URL` in `moth-core/src/igdb.rs` to `https://reports.getmoth.app/v1/lengths` and
-    change the test that pins it empty (`with_an_empty_relay_address_a_keyless_run_asks_nothing`).
+11. Lengths relay: create an application at dev.twitch.tv (Client type Confidential), then
+    `npx wrangler secret put IGDB_CLIENT_ID` and `npx wrangler secret put IGDB_CLIENT_SECRET`. Apply
+    `schema.sql` again (step 4; it only adds the `igdb_cache` and `igdb_token` tables). Smoke test:
+    `curl -X POST https://reports.getmoth.app/v1/lengths -H 'content-type: application/json' -d '{"name":"Celeste"}'`
+    (expect `{"lengths": {...}}`). A Worker from before the `v2:` cache keys kept IGDB's raw answers
+    under `steam:`, `search:` and `times:`; delete them once after deploying:
+    `npx wrangler d1 execute moth-reports --remote --command "DELETE FROM igdb_cache WHERE key NOT LIKE 'v2:%'"`.
 12. The fine-grained GitHub token expires. Note its expiry date and rotate it
     (`npx wrangler secret put GITHUB_TOKEN`) before then, or issues silently stop being opened
     (reports are still stored).

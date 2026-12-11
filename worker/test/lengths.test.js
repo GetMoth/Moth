@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import worker from "../src/index.js";
+import { bestMatch, normalise, parseSearch, parseSteam, parseTimes } from "../src/igdb.js";
+import { searchName } from "../src/validate.js";
 
 const SCHEMA = readFileSync(new URL("../schema.sql", import.meta.url), "utf8");
 const IP = "203.0.113.77";
@@ -54,31 +56,55 @@ const ask = (e, body, headers = {}) => {
   );
 };
 
-test("a miss asks IGDB once and a hit asks nothing", async () => {
+test("a miss asks IGDB once, answers only the matched game's lengths, and a hit asks nothing", async () => {
   const e = env();
   const calls = igdb(normal);
   const first = await ask(e, { name: "Celeste" });
   assert.equal(first.status, 200);
-  assert.deepEqual(await first.json(), { games: [{ id: 26226, name: "Celeste" }, { id: 5, name: "Celeste Classic" }], game_time_to_beats: [{ game_id: 26226, hastily: 36000 }] });
+  assert.deepEqual(await first.json(), { lengths: { main: 10, extra: null, full: null } });
   assert.deepEqual(calls.map((c) => c.path), ["/oauth2/token", "/v4/games", "/v4/game_time_to_beats"]);
   assert.equal(calls[1].body, 'search "Celeste"; fields name,alternative_names.name; limit 10;');
-  assert.equal(calls[2].body, "fields game_id,hastily,normally,completely; where game_id = (5,26226); limit 2;");
-  const again = await ask(e, { name: '  CELESTE "' });
-  assert.equal(again.status, 200);
+  assert.equal(calls[2].body, "fields game_id,hastily,normally,completely; where game_id = 26226; limit 1;");
+  const again = await ask(e, { name: "  CELESTE " });
+  assert.deepEqual(await again.json(), { lengths: { main: 10, extra: null, full: null } });
   assert.equal(calls.length, 3, "the second ask is answered from the cache");
+  const stored = JSON.stringify(e.DB.raw.prepare("SELECT answer FROM igdb_cache").all());
+  assert.ok(!stored.includes("26226") && !stored.includes("Celeste") && !stored.includes("36000"), stored);
 
   const steam = await (await ask(e, { steam: "620", name: "Portal 2" })).json();
-  assert.deepEqual(Object.keys(steam), ["external_games", "game_time_to_beats"], "a Steam hit skips the search");
+  assert.deepEqual(steam, { lengths: null }, "the Steam game has no times");
+  assert.deepEqual(calls.slice(3).map((c) => c.path), ["/v4/external_games", "/v4/game_time_to_beats"], "a Steam hit skips the search");
   assert.equal(calls[3].body, 'fields game; where external_game_source = 1 & uid = "620"; limit 1;');
+  assert.equal(calls[4].body, "fields game_id,hastily,normally,completely; where game_id = 113112; limit 1;");
+});
+
+test("a Steam appid IGDB does not know falls back to the name", async () => {
+  const e = env();
+  const calls = igdb((p, c) => (p === "/v4/external_games" ? [200, []] : normal(p, c)));
+  assert.deepEqual(await (await ask(e, { steam: "504230", name: "Celeste" })).json(), { lengths: { main: 10, extra: null, full: null } });
+  assert.deepEqual(calls.map((c) => c.path), ["/oauth2/token", "/v4/external_games", "/v4/games", "/v4/game_time_to_beats"]);
 });
 
 test("a game IGDB does not know is remembered for a shorter time", async () => {
   const e = env();
   igdb((p, c) => (p === "/v4/games" ? [200, []] : normal(p, c)));
-  assert.deepEqual(await (await ask(e, { name: "Nothing Here" })).json(), { games: [], game_time_to_beats: [] });
-  const row = e.DB.raw.prepare("SELECT expires_at FROM igdb_cache WHERE key = 'search:nothing here'").get();
+  assert.deepEqual(await (await ask(e, { name: "Nothing Here" })).json(), { lengths: null });
+  const row = e.DB.raw.prepare("SELECT expires_at FROM igdb_cache WHERE key = 'v2:name:nothing here|nothing here'").get();
   const days = (row.expires_at - Date.now() / 1000) / 86400;
   assert.ok(days > 6.9 && days <= 7, String(days));
+});
+
+test("the shared match cases hold, as in moth-core", () => {
+  const cases = JSON.parse(readFileSync(new URL("../../moth-core/testdata/name_match_cases.json", import.meta.url), "utf8"));
+  for (const c of cases.best_match) assert.equal(bestMatch(c.query, c.candidates), c.expected, JSON.stringify(c));
+  for (const [name, expected] of cases.normalise) assert.equal(normalise(name), expected, name);
+  for (const c of cases.search_body) {
+    const search = searchName(c.name);
+    assert.equal(search ? `search "${search}"; fields name,alternative_names.name; limit 10;` : null, c.body, JSON.stringify(c));
+  }
+  for (const c of cases.parse_steam) assert.equal(parseSteam(c.answer), c.expected, JSON.stringify(c));
+  for (const c of cases.parse_search) assert.equal(parseSearch(c.answer, c.query), c.expected, JSON.stringify(c));
+  for (const c of cases.parse_times) assert.deepEqual(parseTimes(c.answer, c.game), c.expected, JSON.stringify(c));
 });
 
 test("a refused token is renewed once and the call repeated", async () => {

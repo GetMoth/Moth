@@ -1,0 +1,64 @@
+{
+  "best_match": [
+    { "query": "Zenless Zone Zero", "candidates": ["Something Else Entirely", "zenless zone zero"], "expected": 1 },
+    { "query": "Hades", "candidates": ["Something Else Entirely", "HADES"], "expected": 1 },
+    { "query": "Dishonored: Death of the Outsider", "candidates": ["Something Else Entirely", "Dishonored - Death of the Outsider"], "expected": 1 },
+    { "query": "Marvel's Spider-Man", "candidates": ["Something Else Entirely", "Marvels Spider Man"], "expected": 1 },
+    { "query": "Tom Clancy's The Division", "candidates": ["Something Else Entirely", "Tom Clancys The Division"], "expected": 1 },
+    { "query": "Disco Elysium", "candidates": ["Something Else Entirely", "Disco Elysium™"], "expected": 1 },
+    { "query": "Katamari Damacy Reroll", "candidates": ["Something Else Entirely", "katamari damacy reroll"], "expected": 1 },
+    { "query": "Ratchet & Clank", "candidates": ["Something Else Entirely", "Ratchet and Clank"], "expected": 1 },
+    { "query": "Pokémon Ὀδυσσεύς", "candidates": ["POKÉMON ὈΔΥΣΣΕΎΣ", "Pokemon"], "expected": 0 },
+    { "query": "The Witcher 3: Wild Hunt — Remastered", "candidates": ["The Witcher 2", "The Witcher 3: Wild Hunt"], "expected": 1 },
+    { "query": "Witcher 3 Wild Hunt Complete Edition", "candidates": ["The Witcher 3: Wild Hunt"], "expected": 0 },
+    { "query": "Hades II", "candidates": ["Hades", "Hades 2"], "expected": 1 },
+    { "query": "Core Keeper", "candidates": ["Core Keeper: Definitive Edition"], "expected": 0 },
+    { "query": "Hades", "candidates": ["Hades II", "Hades' Star", "Hadestown"], "expected": null },
+    { "query": "Resident Evil 2", "candidates": ["Resident Evil 3", "Resident Evil", "Resident Evil 4"], "expected": null },
+    { "query": "Total War: Warhammer III", "candidates": ["Total War", "Total War: Warhammer", "Total War: Warhammer II"], "expected": null },
+    { "query": "Soulframe", "candidates": ["Warframe", "Soul Calibur"], "expected": null },
+    { "query": "Chaos Zero Nightmare", "candidates": ["Zenless Zone Zero", "Nightmare Reaper"], "expected": null },
+    { "query": "Fallout", "candidates": ["Fallout 2", "Fallout 3"], "expected": null },
+    { "query": "The", "candidates": ["The Witness"], "expected": null },
+    { "query": "", "candidates": ["Anything"], "expected": null },
+    { "query": "Prey", "candidates": ["Prey", "Prey"], "expected": null },
+    { "query": "Doom", "candidates": ["DOOM", "Doom"], "expected": null },
+    { "query": "Mass Effect Legendary Edition", "candidates": ["Mass Effect", "Mass Effect: Legendary Edition"], "expected": 1 },
+    { "query": "Prey", "candidates": ["Prey (2017)", "Prey"], "expected": 1 },
+    { "query": "Star Wars Jedi Fallen Order Deluxe", "candidates": ["Star Wars Jedi: Fallen Order"], "expected": 0 },
+    { "query": "Star Wars Jedi Survivor", "candidates": ["Star Wars Jedi: Fallen Order"], "expected": null },
+    { "query": "Dark Souls", "candidates": ["Dark Souls III"], "expected": null }
+  ],
+  "normalise": [
+    ["The Witcher 3: Wild Hunt — Remastered", "witcher 3 wild hunt remastered"],
+    ["  Hades   II ", "hades 2"],
+    ["V Rising", "v rising"],
+    ["™ ® ©", ""]
+  ],
+  "search_body": [
+    { "name": "Hades", "body": "search \"Hades\"; fields name,alternative_names.name; limit 10;" },
+    { "name": "Say \"hi\"; fields *;\\ \n  Two", "body": "search \"Say hi; fields *; Two\"; fields name,alternative_names.name; limit 10;" },
+    { "name": "Hades﻿II　Two", "body": "search \"Hades﻿II Two\"; fields name,alternative_names.name; limit 10;" },
+    { "name": " \"\" ", "body": null }
+  ],
+  "parse_steam": [
+    { "answer": [{ "id": 9, "game": 113112 }], "expected": 113112 },
+    { "answer": [], "expected": null }
+  ],
+  "parse_search": [
+    { "query": "Hades", "answer": [{ "id": 1, "name": "Hades II" }, { "id": 2, "name": "Hades", "alternative_names": [{ "id": 5, "name": "Hades: Battle out of Hell" }] }, { "id": 3, "name": "Hades Star" }], "expected": 2 },
+    { "query": "HADES 2", "answer": [{ "id": 1, "name": "Hades II" }, { "id": 2, "name": "Hades", "alternative_names": [{ "id": 5, "name": "Hades: Battle out of Hell" }] }, { "id": 3, "name": "Hades Star" }], "expected": 1 },
+    { "query": "Resident Evil 4", "answer": [{ "id": 7, "name": "Biohazard 4", "alternative_names": [{ "name": "Resident Evil 4" }] }, { "id": 8, "name": "Something Else" }], "expected": 7 },
+    { "query": "Prey", "answer": [{ "id": 1, "name": "Prey" }, { "id": 2, "name": "Prey" }], "expected": null },
+    { "query": "Hollow Knight", "answer": [{ "id": 1, "name": "Celeste" }], "expected": null }
+  ],
+  "parse_times": [
+    { "game": 1234, "answer": [{ "id": 1, "game_id": 1234, "hastily": 36000, "normally": 54000, "completely": 90000, "count": 12 }], "expected": { "main": 10.0, "extra": 15.0, "full": 25.0 } },
+    { "game": 999, "answer": [{ "id": 1, "game_id": 1234, "hastily": 36000, "normally": 54000, "completely": 90000, "count": 12 }], "expected": null },
+    { "game": 1, "answer": [{ "game_id": 1, "hastily": 0, "normally": 7200 }], "expected": { "main": null, "extra": 2.0, "full": null } },
+    { "game": 1, "answer": [{ "game_id": 1, "hastily": 450, "normally": 2250, "completely": -5 }], "expected": { "main": 0.12, "extra": 0.62, "full": null } },
+    { "game": 1, "answer": [{ "game_id": 1, "hastily": 1350, "normally": 18, "completely": 4321 }], "expected": { "main": 0.38, "extra": 0.01, "full": 1.2 } },
+    { "game": 1, "answer": [{ "game_id": 1, "hastily": 0 }], "expected": null },
+    { "game": 1, "answer": [], "expected": null }
+  ]
+}

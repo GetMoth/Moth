@@ -17,36 +17,129 @@ export class Upstream extends Error {
   }
 }
 
-export async function lengths(env, { steam, name }, now) {
-  const out = {};
+export async function lengths(env, { steam, name, search }, now) {
   if (steam) {
-    out.external_games = await cached(env, `steam:${steam}`, "external_games", `fields game; where external_game_source = ${STEAM_SOURCE} & uid = "${steam}"; limit 1;`, now);
-    const game = out.external_games.map((r) => r && r.game).find(Number.isInteger);
-    if (game !== undefined) {
-      out.game_time_to_beats = await times(env, [game], now);
-      return out;
-    }
+    const known = await cached(env, `v2:steam:${steam}`, now, async () => {
+      const game = parseSteam(await ask(env, "external_games", `fields game; where external_game_source = ${STEAM_SOURCE} & uid = "${steam}"; limit 1;`, now));
+      return game === null ? null : { lengths: await times(env, game, now) };
+    });
+    if (known) return known;
   }
-  out.games = await cached(env, `search:${name.toLowerCase()}`, "games", `search "${name}"; fields name,alternative_names.name; limit ${SEARCH_LIMIT};`, now);
-  const ids = [...new Set(out.games.map((r) => r && r.id).filter(Number.isInteger))].sort((a, b) => a - b);
-  out.game_time_to_beats = ids.length ? await times(env, ids, now) : [];
-  return out;
+  return cached(env, `v2:name:${normalise(name)}|${search.toLowerCase()}`, now, async () => {
+    const game = parseSearch(await ask(env, "games", `search "${search}"; fields name,alternative_names.name; limit ${SEARCH_LIMIT};`, now), name);
+    return { lengths: game === null ? null : await times(env, game, now) };
+  });
 }
 
-function times(env, ids, now) {
-  return cached(env, `times:${ids.join(",")}`, "game_time_to_beats", `fields game_id,hastily,normally,completely; where game_id = (${ids.join(",")}); limit ${ids.length};`, now);
+async function times(env, game, now) {
+  return parseTimes(await ask(env, "game_time_to_beats", `fields game_id,hastily,normally,completely; where game_id = ${game}; limit 1;`, now), game);
 }
 
-async function cached(env, key, endpoint, body, now) {
+async function cached(env, key, now, find) {
   const row = await env.DB.prepare("SELECT answer FROM igdb_cache WHERE key = ? AND expires_at > ?").bind(key, now).first();
   if (row) return JSON.parse(row.answer);
-  const answer = await ask(env, endpoint, body, now);
+  const answer = await find();
   await env.DB.prepare(
     "INSERT INTO igdb_cache (key, answer, expires_at) VALUES (?, ?, ?) ON CONFLICT(key) DO UPDATE SET answer = excluded.answer, expires_at = excluded.expires_at",
   )
-    .bind(key, JSON.stringify(answer), now + (answer.length ? FOUND_FOR : MISSING_FOR))
+    .bind(key, JSON.stringify(answer), now + (answer && answer.lengths ? FOUND_FOR : MISSING_FOR))
     .run();
   return answer;
+}
+
+const isId = (v) => Number.isSafeInteger(v) && v >= 0;
+
+export function parseSteam(answer) {
+  const row = answer.find((r) => r && isId(r.game));
+  return row ? row.game : null;
+}
+
+export function parseSearch(answer, query) {
+  const rows = answer.filter((r) => r && isId(r.id));
+  const pick = (list) => {
+    const i = bestMatch(query, list.map(([, n]) => n));
+    return i === null ? null : list[i][0];
+  };
+  const names = rows.filter((r) => typeof r.name === "string").map((r) => [r.id, r.name]);
+  const byName = pick(names);
+  if (byName !== null) return byName;
+  const alternatives = rows.flatMap((r) => (Array.isArray(r.alternative_names) ? r.alternative_names : []).filter((a) => a && typeof a.name === "string").map((a) => [r.id, a.name]));
+  return pick(alternatives);
+}
+
+export function parseTimes(answer, game) {
+  const row = answer.find((r) => r && isId(r.game_id) && r.game_id === game);
+  if (!row) return null;
+  const hours = (field) => (typeof row[field] === "number" && Number.isFinite(row[field]) && row[field] > 0 ? round2(row[field] / 3600) : null);
+  const lengths = { main: hours("hastily"), extra: hours("normally"), full: hours("completely") };
+  return lengths.main !== null || lengths.extra !== null || lengths.full !== null ? lengths : null;
+}
+
+function round2(value) {
+  const eighths = value * 8;
+  if (!Number.isInteger(eighths) || eighths % 2 === 0) return Number(value.toFixed(2));
+  const below = Math.floor(value * 100);
+  return (below % 2 === 0 ? below : below + 1) / 100;
+}
+
+const EDITION_WORDS = new Set([
+  "remastered", "remaster", "definitive", "edition", "goty", "deluxe", "complete", "enhanced", "ultimate", "anniversary", "gold", "standard", "legendary", "hd",
+  "directors", "cut", "collection",
+]);
+const FILLER = new Set(["the", "a", "an", "of"]);
+const ROMAN = new Map([["ii", "2"], ["iii", "3"], ["iv", "4"], ["v", "5"], ["vi", "6"], ["vii", "7"], ["viii", "8"], ["ix", "9"]]);
+const MIN_SIMILARITY = 0.85;
+const AMBIGUOUS_WITHIN = 0.05;
+
+function words(name) {
+  return name
+    .toLowerCase()
+    .replaceAll("&", " and ")
+    .replaceAll("'s ", "s ")
+    .replace(/[^\p{Alphabetic}\p{N}]/gu, " ")
+    .split(" ")
+    .filter(Boolean);
+}
+
+function withDigits(list) {
+  return list.map((w, i) => (i > 0 && ROMAN.has(w) ? ROMAN.get(w) : w));
+}
+
+export function normalise(name) {
+  return withDigits(words(name)).filter((w) => !FILLER.has(w)).join(" ");
+}
+
+function coreWords(name) {
+  return new Set(withDigits(words(name)).filter((w) => !FILLER.has(w) && !EDITION_WORDS.has(w) && w !== "and"));
+}
+
+function similarity(a, b) {
+  if (!a.size || !b.size) return 0;
+  const shared = [...a].filter((w) => b.has(w)).length;
+  return shared / (a.size + b.size - shared);
+}
+
+function score(query, candidate) {
+  const q = normalise(query);
+  const c = normalise(candidate);
+  if (!q || !c) return null;
+  if (q === c) return 3;
+  const qw = coreWords(query);
+  const cw = coreWords(candidate);
+  if (!qw.size) return null;
+  if (qw.size === cw.size && [...qw].every((w) => cw.has(w))) return 2;
+  const s = similarity(qw, cw);
+  return s >= MIN_SIMILARITY && qw.size >= 2 && cw.size >= 2 ? s : null;
+}
+
+export function bestMatch(query, candidates) {
+  const scored = candidates.map((c, i) => [i, score(query, c)]).filter(([, s]) => s !== null);
+  scored.sort((a, b) => b[1] - a[1] || a[0] - b[0]);
+  if (!scored.length) return null;
+  const [bestIndex, best] = scored[0];
+  const runnerUp = scored.length > 1 ? scored[1][1] : null;
+  const tied = runnerUp !== null && (runnerUp >= best || (best < 2 && best - runnerUp < AMBIGUOUS_WITHIN));
+  return tied ? null : bestIndex;
 }
 
 async function ask(env, endpoint, body, now) {

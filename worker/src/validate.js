@@ -180,7 +180,7 @@ const MAX_NAME = 200;
 
 export function searchName(text) {
   const clean = [...text].filter((c) => !/[\p{Cc}"\\]/u.test(c)).slice(0, MAX_NAME).join("");
-  return clean.split(/\s+/).filter(Boolean).join(" ");
+  return clean.split(/\p{White_Space}+/u).filter(Boolean).join(" ");
 }
 
 export function parseLookup(bytes) {
@@ -192,12 +192,12 @@ export function parseLookup(bytes) {
   }
   if (json === null || typeof json !== "object" || Array.isArray(json)) return { error: fail(422, "body_must_be_object") };
   if (typeof json.name !== "string" || len(json.name) > MAX_NAME) return { error: fail(422, "invalid_name") };
-  const name = searchName(json.name);
-  if (!name) return { error: fail(422, "invalid_name") };
+  const search = searchName(json.name);
+  if (!search) return { error: fail(422, "invalid_name") };
   if ("steam" in json && (typeof json.steam !== "string" || !/^[0-9]{1,12}$/.test(json.steam))) {
     return { error: fail(422, "invalid_steam") };
   }
-  return { game: { name, steam: json.steam } };
+  return { game: { name: json.name, search, steam: json.steam } };
 }
 
 export async function fingerprint({ kind, app_version, schema_version, step }) {
