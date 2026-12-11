@@ -125,6 +125,8 @@ struct Knobs {
     pentiment_due: Option<NaiveDate>,
     /// Outer Wilds and Baldur's Gate 3 have no length (HowLongToBeat refused), so the plan leaves them out.
     no_length: bool,
+    /// The recording scene after Stop and save: the live session is a saved one, so no number goes down.
+    saved: bool,
 }
 
 fn scene_input(k: &Knobs) -> TonightInput {
@@ -132,6 +134,9 @@ fn scene_input(k: &Knobs) -> TonightInput {
     inp.lanes = k.lanes;
     if k.goals {
         inp.goals = sample_goals();
+    }
+    if k.saved {
+        save_live(&mut inp);
     }
     match (k.live, inp.live.as_mut()) {
         (Some(paused), Some(l)) => l.paused = paused,
@@ -154,6 +159,25 @@ fn scene_input(k: &Knobs) -> TonightInput {
     inp
 }
 
+fn save_live(inp: &mut TonightInput) {
+    let live = inp.live.take().expect("the base scene records Silksong");
+    let hours = live.played_secs / 3600.0;
+    let game = inp.games.iter_mut().find(|g| g.appid == live.appid).unwrap();
+    game.played_hours += hours;
+    game.session_count += 1;
+    game.hours_last_14_days += hours;
+    if let Some(e) = game.estimate.as_mut() {
+        *e = est(e.total, game.played_hours);
+    }
+    *inp.day_hours.entry(inp.today).or_default() += hours;
+    inp.day_games.entry(inp.today).or_default().iter_mut().find(|(id, _)| *id == live.appid).unwrap().1 += hours;
+    inp.total_session_hours += hours;
+    inp.session_count += 1;
+    for goal in inp.goals.iter_mut().filter(|g| g.appid == live.appid) {
+        goal.plays.push(Play { day: inp.today, hours });
+    }
+}
+
 fn scene(k: &Knobs) -> String {
     serde_json::to_string_pretty(&build(&scene_input(k))).unwrap() + "\n"
 }
@@ -168,7 +192,7 @@ fn write_plan_paces() {
         let mut paces = serde_json::Map::new();
         let mut hours = GOAL_MIN_HOURS;
         while hours <= GOAL_MAX_HOURS {
-            let mut inp = scene_input(&Knobs { live: Some(false), lanes, goals: true, pentiment_due: None, no_length: false });
+            let mut inp = scene_input(&Knobs { live: Some(false), lanes, goals: true, pentiment_due: None, no_length: false, saved: false });
             inp.goal_hours = hours;
             let view = serde_json::to_value(build(&inp)).unwrap();
             paces.insert((hours as u32).to_string(), serde_json::json!({ "plan": view["plan"], "estimate": view["now"]["game"]["estimate"], "week_note": view["week"]["note"], "week_of": view["week"]["of_label"] }));
@@ -185,14 +209,15 @@ fn write_plan_paces() {
 #[test]
 fn write_tonight_scenes() {
     let scenes = [
-        ("recording", Knobs { live: Some(false), lanes: 2, goals: true, pentiment_due: None, no_length: false }),
-        ("paused", Knobs { live: Some(true), lanes: 2, goals: false, pentiment_due: None, no_length: false }),
-        ("idle", Knobs { live: None, lanes: 2, goals: false, pentiment_due: None, no_length: false }),
-        ("lanes-1", Knobs { live: Some(false), lanes: 1, goals: false, pentiment_due: None, no_length: false }),
-        ("lanes-3", Knobs { live: Some(false), lanes: 3, goals: false, pentiment_due: None, no_length: false }),
-        ("lanes-4", Knobs { live: Some(false), lanes: 4, goals: false, pentiment_due: None, no_length: false }),
-        ("deadline-late", Knobs { live: Some(false), lanes: 2, goals: false, pentiment_due: Some(date(10, 3)), no_length: false }),
-        ("no-length", Knobs { live: Some(false), lanes: 2, goals: false, pentiment_due: None, no_length: true }),
+        ("recording", Knobs { live: Some(false), lanes: 2, goals: true, pentiment_due: None, no_length: false, saved: false }),
+        ("paused", Knobs { live: Some(true), lanes: 2, goals: false, pentiment_due: None, no_length: false, saved: false }),
+        ("idle", Knobs { live: None, lanes: 2, goals: false, pentiment_due: None, no_length: false, saved: false }),
+        ("saved", Knobs { live: None, lanes: 2, goals: true, pentiment_due: None, no_length: false, saved: true }),
+        ("lanes-1", Knobs { live: Some(false), lanes: 1, goals: false, pentiment_due: None, no_length: false, saved: false }),
+        ("lanes-3", Knobs { live: Some(false), lanes: 3, goals: false, pentiment_due: None, no_length: false, saved: false }),
+        ("lanes-4", Knobs { live: Some(false), lanes: 4, goals: false, pentiment_due: None, no_length: false, saved: false }),
+        ("deadline-late", Knobs { live: Some(false), lanes: 2, goals: false, pentiment_due: Some(date(10, 3)), no_length: false, saved: false }),
+        ("no-length", Knobs { live: Some(false), lanes: 2, goals: false, pentiment_due: None, no_length: true, saved: false }),
     ];
     let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../app/src/api/fixtures/tonight");
     fs::create_dir_all(&dir).unwrap();
@@ -203,8 +228,9 @@ fn write_tonight_scenes() {
     let coming_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../app/src/api/fixtures/coming_up");
     fs::create_dir_all(&coming_dir).unwrap();
     fs::write(coming_dir.join("view.json"), coming).unwrap();
-    let late: serde_json::Value = serde_json::from_str(&scene(&scenes[6].1)).unwrap();
+    let named = |n: &str| -> serde_json::Value { serde_json::from_str(&scene(&scenes.iter().find(|(name, _)| *name == n).unwrap().1)).unwrap() };
+    let late = named("deadline-late");
     assert_eq!(late["plan"]["late_count"], 1);
-    let missing: serde_json::Value = serde_json::from_str(&scene(&scenes[7].1)).unwrap();
+    let missing = named("no-length");
     assert_eq!(missing["plan"]["no_length_games"].as_array().map(Vec::len), Some(2));
 }

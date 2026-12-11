@@ -64,6 +64,14 @@ describe("fixture api", () => {
     expect((await api.liveStop()).undo).toBeNull();
   });
 
+  it("stop and save keeps the recorded time, so the hero's hours never go down", async () => {
+    const api = fixtureApi();
+    const label = async () => (await api.getTonightView()).now.game?.played_label;
+    const recording = await label();
+    await api.liveStop();
+    expect(await label()).toBe(recording?.replace("13 sessions", "14 sessions"));
+  });
+
   it("remove session ends the recording the same way and hands back an undo", async () => {
     const api = fixtureApi();
     const removed = await api.liveDiscard();

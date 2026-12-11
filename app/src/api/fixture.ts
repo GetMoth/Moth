@@ -54,6 +54,7 @@ interface Model {
   late: boolean;
   elsewhere?: boolean;
   noLength?: boolean;
+  saved?: boolean;
   queue: string[];
   goal: number | null;
   reminders: Record<string, boolean>;
@@ -74,6 +75,7 @@ function startScene(): Pick<Model, "live" | "lanes" | "late" | "elsewhere" | "no
 const initial = (): Model => ({ ...startScene(), queue: scene("recording").up_next.items.map((i) => i.appid), goal: null, reminders: {}, alerts: {} });
 
 const sceneName = (m: Model): string => {
+  if (m.live === "idle" && m.saved) return "saved";
   if (m.live !== "recording") return m.live;
   if (m.late) return "deadline-late";
   if (m.noLength) return "no-length";
@@ -207,11 +209,12 @@ export function fixtureApi(): MothApi {
     return Promise.resolve({ launched: false, started: false, timer: true, confirm: null, problem: null, umu: null, message: "Recording the game.", status: liveStatus(m) });
   };
   const firstRun = firstRunFixture(playGame);
-  const endLive = async () => {
+  const endLive = async (saved: boolean) => {
     if (m.live === "idle") return { ...(await status()), undo: null };
     const token = `fixture-${++n}`;
     undos.set(token, clone(m));
     m.live = "idle";
+    m.saved = saved;
     return { ...(await status()), undo: token };
   };
   const setLive = (live: Live) => {
@@ -253,8 +256,8 @@ export function fixtureApi(): MothApi {
     },
     livePause: () => setLive("paused"),
     liveResume: () => setLive("recording"),
-    liveStop: () => endLive(),
-    liveDiscard: () => endLive(),
+    liveStop: () => endLive(true),
+    liveDiscard: () => endLive(false),
     liveSwap: status,
     ...library.api,
     ...placement.api,
