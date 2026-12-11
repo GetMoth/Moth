@@ -70,7 +70,19 @@ pub(super) fn sync_launchers(conn: &mut Connection, repo_root: &Path) -> anyhow:
     let prefs = crate::launcher_places::load(conn)?;
     let paths = crate::installed_scan::Env::from_process(None, vec![]).paths;
     let discovered = crate::launcher_places::enabled_games(&paths, &prefs, &exclude);
-    repo::sync_discovered_games(conn, &discovered)
+    repo::sync_discovered_games(conn, &discovered)?;
+    if !prefs.lutris.enabled {
+        return Ok(());
+    }
+    let mut played: std::collections::HashMap<String, f64> = std::collections::HashMap::new();
+    for place in crate::launcher_places::places(&paths, &prefs.lutris, moth_core::installed::launchers::Launcher::Lutris) {
+        for (appid, minutes) in crate::launchers::read_lutris_playtime(&place) {
+            let have = played.entry(appid).or_default();
+            *have = have.max(minutes);
+        }
+    }
+    crate::imported_hours::record_lutris(conn, &played, &chrono::Local::now().date_naive().to_string())?;
+    Ok(())
 }
 
 /// The day's "Moth ran" mark: one insert the first poll of each local day.

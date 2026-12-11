@@ -67,6 +67,33 @@ pub fn read_lutris_games(pga_db_path: &Path, exclude_dirs: &[String]) -> Result<
     Ok(games)
 }
 
+/// Lutris's own play time per installed game, in minutes, keyed like `read_lutris_games`. Empty when the
+/// database is missing or has no `games.playtime` column; a value that is not a positive number of hours is skipped.
+pub fn read_lutris_playtime(pga_db_path: &Path) -> HashMap<String, f64> {
+    let read = || -> rusqlite::Result<HashMap<String, f64>> {
+        let flags = OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_URI | OpenFlags::SQLITE_OPEN_NO_MUTEX;
+        let conn = Connection::open_with_flags(crate::installed_scan::sqlite_uri(pga_db_path), flags)?;
+        let mut stmt = conn.prepare("SELECT slug, service, service_id, playtime FROM games WHERE installed = 1 AND typeof(playtime) IN ('real', 'integer') AND playtime > 0")?;
+        let rows = stmt.query_map([], |r| Ok((r.get::<_, Option<String>>(0)?, r.get::<_, Option<String>>(1)?, r.get::<_, Option<String>>(2)?, r.get::<_, f64>(3)?)))?;
+        let mut out = HashMap::new();
+        for row in rows {
+            let (Some(slug), service, service_id, hours) = row? else { continue };
+            if moth_core::data_io::hours_ok(hours) {
+                let minutes = out.entry(resolve_appid(service.as_deref(), service_id.as_deref(), &slug)).or_insert(0.0_f64);
+                *minutes = minutes.max(hours * 60.0);
+            }
+        }
+        Ok(out)
+    };
+    if !pga_db_path.is_file() {
+        return HashMap::new();
+    }
+    read().unwrap_or_else(|e| {
+        log::debug!("lutris play time not read at {}: {e}", pga_db_path.display());
+        HashMap::new()
+    })
+}
+
 /// Heroic's `installed.json` records carry no `title`; the display name lives in the separate
 /// `store_cache/*_library.json` catalogue, keyed by the same id. See src-tauri/README.md.
 pub fn heroic_titles(heroic_config_dir: &Path, library_file: &str) -> HashMap<String, String> {
@@ -387,6 +414,29 @@ mod tests {
         std::fs::remove_dir_all(&dir).ok();
         assert_eq!(before, after, "no -wal, -shm or -journal appeared");
         assert_eq!(after.len(), 1);
+    }
+
+    #[test]
+    fn lutris_play_time_reads_positive_hours_of_installed_games_and_skips_the_rest() {
+        let dir = std::env::temp_dir().join(format!("moth-launchers-playtime-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let db_path = make_pga_db(&dir);
+        let conn = Connection::open(&db_path).unwrap();
+        conn.execute_batch(
+            "UPDATE games SET playtime = 2.5 WHERE slug = 'chaos-zero-nightmare--1';
+             UPDATE games SET playtime = 0 WHERE slug = 'split-fiction';
+             UPDATE games SET playtime = 'about an hour' WHERE slug = 'quasimorph';
+             UPDATE games SET playtime = 9 WHERE slug = 'not-installed';",
+        )
+        .unwrap();
+        drop(conn);
+        let played = read_lutris_playtime(&db_path);
+        assert_eq!(played, HashMap::from([("local:chaos-zero-nightmare--1".to_string(), 150.0)]), "zero, NULL, text and uninstalled rows give nothing");
+        let old = dir.join("old.db");
+        Connection::open(&old).unwrap().execute_batch("CREATE TABLE games (id INTEGER PRIMARY KEY, name TEXT, slug TEXT, installed INTEGER)").unwrap();
+        assert!(read_lutris_playtime(&old).is_empty(), "a schema with no playtime column is skipped");
+        assert!(read_lutris_playtime(&dir.join("missing.db")).is_empty());
+        std::fs::remove_dir_all(&dir).ok();
     }
 
     #[test]

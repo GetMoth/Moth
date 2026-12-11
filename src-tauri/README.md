@@ -2144,6 +2144,18 @@ sessions plus the imported hours. Store and imported hours are never added. `vie
 carries the number, so `compute_games` (Library, card, Tonight) and the stats ranking use it; Year
 and Rewind read dated sessions only and are unchanged. Re-importing replaces the number.
 
+**Lutris hours (0.1.3, `launchers::read_lutris_playtime`, `imported_hours::record_lutris`).** Each launcher rescan
+(`watch::chores::sync_launchers`, Lutris switched on) reads `games.playtime` (hours, REAL) of installed games from every
+Lutris `pga.db`, read-only and with no journal, keyed like the game list (`resolve_appid`); the larger value wins
+across places. A missing file or a `games` table without `playtime` gives nothing (one debug log line); a NULL, zero,
+text or out-of-range value is skipped. A game gets an `imported_hours` row with source `lutris` only when it is in the
+library (`local_games` or `owned_games`), has no store total, has no imported number yet, and Lutris counted more than
+Moth's own sessions of it. The row holds Lutris's minutes less those sessions, so play Moth recorded (also through
+`lutris:rungame`) is not counted twice. Like the phone's baseline it is written once and never raised; later play
+counts through Moth's sessions. From Lutris only `pga.db` is opened; no Lutris auth or service token file
+is opened. GOG Galaxy's `GameTimes` is already read as the GOG/Epic local library's store total ("GOG Galaxy as a local
+library") and needs no baseline.
+
 **Import** (`data_io.rs`, `backup.rs`): Rust opens the dialog and reads the file (64 MB cap, the same limit an export is held to, so every export can be read back; UTF-8,
 UTF-16 with BOM, else Windows-1252). CSV dialects: comma, semicolon or tab (guessed from the header),
 quotes, `""`, embedded newlines, BOM, CRLF. Columns are matched case-insensitively by alias
