@@ -1,4 +1,4 @@
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 import type { CoverRef } from "../../../bindings/CoverRef";
 import type { ShareLead } from "../../../bindings/ShareLead";
 import { coverImage } from "../../../components/coverImage";
@@ -39,7 +39,7 @@ function Mosaic({ covers, marks, shape, row }: { covers: CoverRef[]; marks: numb
 function Face({ name, handle, showName, period, lead, shape, narrow, theme }: Omit<ShareCardProps, "mosaic" | "marks" | "look"> & { theme: Theme }) {
   const big = { fontSize: leadSize(lead.key, shape, narrow), backgroundImage: `linear-gradient(180deg,${stopsCss(theme.text)})` };
   return (
-    <div className="rw-card-face" style={shape === "wide" ? undefined : { flex: "1 0 auto" }}>
+    <div className="rw-card-face" style={shape === "wide" ? { gap: 8 } : { flex: "1 0 auto" }}>
       <div className="rw-card-head">
         <LogoMark size={20} />
         <span>{ADDRESS}</span>
@@ -108,20 +108,40 @@ function DecoCanvas({ style, styleId, look, shape, period, big }: { style: CardS
   return <canvas ref={ref} aria-hidden="true" className="rw-card-deco" />;
 }
 
+/** How much a fixed-width card must shrink to fit its holder; 1 when it fits or when off. */
+function useFit(ref: RefObject<HTMLElement | null>, width: number, on: boolean): number {
+  const [k, setK] = useState(1);
+  useEffect(() => {
+    const holder = ref.current?.parentElement;
+    if (!on || !holder) {
+      setK(1);
+      return;
+    }
+    const fit = () => setK(Math.min(1, holder.clientWidth / width));
+    fit();
+    const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(fit);
+    ro?.observe(holder);
+    return () => ro?.disconnect();
+  }, [ref, width, on]);
+  return k;
+}
+
 export function ShareCard(props: ShareCardProps) {
   const { look, shape, mosaic, marks, narrow, period } = props;
   const still = useReducedMotion();
   const { id: styleId, rewindFx } = useThemeSpec();
   const framed = rewindFx === "frame";
   const style = cardStyle(styleId);
-  const row = shape === "wide" && !narrow;
+  const row = shape === "wide";
   const theme = style.looks[look];
   const spec = SHAPE_SPECS[shape];
+  const card = useRef<HTMLDivElement>(null);
+  const zoom = useFit(card, spec.width, row);
   const ink = { "--c-text": style.ink.text, "--p-mist-17": style.ink.dim, "--p-mist-16": style.ink.faint, "--c-amber-light": style.ink.accent };
-  const frame = { width: spec.width, aspectRatio: String(spec.ratio), backgroundImage: `linear-gradient(140deg,${stopsCss(theme.border)})`, boxShadow: theme.shadow, borderRadius: style.radius, ...ink } as CSSProperties;
+  const frame = { width: spec.width, ...(row && { maxWidth: "none", zoom }), aspectRatio: String(spec.ratio), backgroundImage: `linear-gradient(140deg,${stopsCss(theme.border)})`, boxShadow: theme.shadow, borderRadius: style.radius, ...ink } as CSSProperties;
   const inner = { backgroundColor: theme.base, backgroundImage: cardBackground(theme), flexDirection: row ? "row-reverse" : "column", borderRadius: Math.max(0, style.radius - 2) } as CSSProperties;
   return (
-    <div className="rw-card" data-shape={shape} data-look={look} data-style={styleId} style={frame}>
+    <div ref={card} className="rw-card" data-shape={shape} data-look={look} data-style={styleId} style={frame}>
       {!still && !framed && <MothSwarm pad={40} n={14} size={1.5} behind />}
       <div className="rw-card-inner" style={inner}>
         <span aria-hidden="true" className="rw-card-sweep" />

@@ -105,11 +105,11 @@ export const shapeLabels = (): Record<Shape, { name: string; size: string }> => 
 
 const LEAD_SIZES: Record<string, number> = { hours: 64, finished: 64, days: 64, game: 30, title: 30, type: 34 };
 
-/** Font size of the big lead: hours and finishes shrink on Wide, everything scales .62x on narrow screens (not Story). */
+/** Font size of the big lead: hours and finishes shrink on Wide, and Post scales .62x on narrow screens; Story and Wide never do (Wide shrinks as a whole). */
 export function leadSize(lead: string, shape: Shape, narrow: boolean): number {
   const base = LEAD_SIZES[lead] ?? 64;
   const wide = shape === "wide" && (lead === "hours" || lead === "finished") ? 56 : base;
-  return Math.round(wide * (narrow && shape !== "story" ? 0.62 : 1));
+  return Math.round(wide * (narrow && shape === "square" ? 0.62 : 1));
 }
 
 export const stopsCss = (stops: readonly Stop[]) => stops.map(([c, at]) => `${c} ${(at * 100).toFixed(0)}%`).join(",");
