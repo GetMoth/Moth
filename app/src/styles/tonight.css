@@ -104,9 +104,9 @@
 .tn-flag[data-late="true"] { --flag: #e38fa0; }
 .tn-flag i { position: absolute; top: -12px; inset-inline-start: -1px; font-size: 12px; color: var(--flag); }
 .tn-bar-item { position: absolute; top: 4px; bottom: 4px; min-width: 28px; display: flex; align-items: center; gap: 8px; padding: 0 8px 0 4px; box-sizing: border-box; overflow: hidden; border: 0; border-radius: 8px; cursor: pointer; text-align: start; color: var(--c-text); }
-.tn-bar-cover { flex: none; width: 26px; height: 34px; border-radius: 4px; background: center / cover no-repeat var(--c-surface); }
-.tn-bar-text { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-.tn-bar-name { font: 600 13px / 1.2 var(--font-body); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tn-bar-cover { flex: 0 1 auto; min-width: 0; width: 26px; height: 34px; border-radius: 4px; background: center / cover no-repeat var(--c-surface); }
+.tn-bar-text { flex: 1 0 auto; display: flex; flex-direction: column; gap: 1px; }
+.tn-bar-name { width: 0; min-width: 100%; font: 600 13px / 1.2 var(--font-body); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tn-bar-sub { font: 500 12px / 1.2 var(--font-mono); color: var(--p-mist-17); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tn-bar-sub[data-live="true"] { color: var(--c-amber-light); }
 .tn-plan-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; padding-top: 6px; font: 400 12px var(--font-body); color: var(--c-text-4); }

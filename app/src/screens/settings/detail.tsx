@@ -2,16 +2,23 @@ import type { CSSProperties, ReactNode } from "react";
 import { Icon } from "../../components/Icon";
 import { useOpenDetail } from "./detailContext";
 
-type RowProps = { id: string; label: string; value?: ReactNode; lead?: ReactNode; sub?: string; tone?: "danger" | "action"; testId?: string; brand?: string };
+type RowProps = { id: string; label: string; tag?: ReactNode; value?: ReactNode; lead?: ReactNode; sub?: string; tone?: "danger" | "action"; testId?: string; brand?: string };
 
-/** One short row: label, an optional value on the right, and an arrow. Pressing it opens the detail page `id`. */
-export function DetailRow({ id, label, value, lead, sub, tone, testId, brand }: RowProps) {
+/** One short row: label (with an optional tag beside it), an optional value on the right, and an arrow. Pressing it opens the detail page `id`. */
+export function DetailRow({ id, label, tag, value, lead, sub, tone, testId, brand }: RowProps) {
   const open = useOpenDetail();
   return (
     <button type="button" className="st-row st-drow" data-detail={id} data-tone={tone} data-testid={testId} data-connected={brand ? "true" : undefined} style={brand ? ({ "--brand": brand } as CSSProperties) : undefined} onClick={() => open({ id, title: label })}>
       {lead}
       <span className="st-row-text">
-        <span className="st-row-label">{label}</span>
+        {tag ? (
+          <span className="st-row-head">
+            <span className="st-row-label">{label}</span>
+            {tag}
+          </span>
+        ) : (
+          <span className="st-row-label">{label}</span>
+        )}
         {sub && <span className="st-row-sub">{sub}</span>}
       </span>
       {value !== undefined && value !== null && value !== "" && <span className="st-drow-value">{value}</span>}
