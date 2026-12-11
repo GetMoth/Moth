@@ -237,7 +237,6 @@
  "Game": "게임",
  "Game card": "게임 카드",
  "Game card as a side sheet": "사이드 시트 게임 카드",
- "Game data from IGDB.com: lengths and game info. Uses your own Twitch app key.": "IGDB.com의 게임 데이터: 플레이 길이와 게임 정보. 내 Twitch 앱 키를 사용해요.",
  "Game detection isn't running.": "게임 감지가 실행되고 있지 않아요.",
  "Game for {}": "{}용 게임",
  "Game length": "게임 길이",
@@ -301,7 +300,6 @@
  "How to add {}": "{} 추가 방법",
  "How you own the {} copy": "{} 사본의 보유 방식",
  "HowLongToBeat": "HowLongToBeat",
- "IGDB (optional) fills in game lengths HowLongToBeat lacks. With a Twitch Client ID and Secret, those games' names go to igdb.com. Without them, nothing is sent.": "IGDB(선택)는 HowLongToBeat에 없는 게임 길이를 채워요. Twitch Client ID와 Secret을 넣으면 그 게임 이름이 igdb.com으로 전송돼요. 없으면 아무것도 보내지 않아요.",
  "IGDB key removed": "IGDB 키를 삭제했어요",
  "IGDB key saved": "IGDB 키를 저장했어요",
  "Import problem": "가져오기 문제",
@@ -1138,5 +1136,7 @@
  "{} played of {}": "{} 플레이 / {}",
  "Sessions, {} needs your decision": "세션, 결정 대기: {}",
  "Sessions, {} need your decision": "세션, 결정 대기: {}",
- "Sessions, {} need your decision|other": "세션, 결정 대기: {}"
+ "Sessions, {} need your decision|other": "세션, 결정 대기: {}",
+ "Lengths HowLongToBeat lacks come from igdb.com, through Moth's server. It keeps no list of your games. Your own Twitch key is optional.": "HowLongToBeat에 없는 길이는 Moth 서버를 거쳐 igdb.com에서 가져와요. 서버는 내 게임 목록을 저장하지 않아요. 내 Twitch 키는 선택이에요.",
+ "Game lengths and info from IGDB.com.": "IGDB.com의 게임 길이와 정보."
 }

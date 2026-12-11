@@ -239,7 +239,6 @@
  "Game": "Játék",
  "Game card": "Játékkártya",
  "Game card as a side sheet": "Játékkártya oldalsó panelként",
- "Game data from IGDB.com: lengths and game info. Uses your own Twitch app key.": "Játékadatok az IGDB.com oldalról: hosszak és játékinfók. A saját Twitch-alkalmazáskulcsodat használja.",
  "Game detection isn't running.": "A játékészlelés nem fut.",
  "Game for {}": "Játék ehhez: {}",
  "Game length": "Játékhossz",
@@ -303,7 +302,6 @@
  "How to add {}": "{} hozzáadása",
  "How you own the {} copy": "Hogyan birtoklod a(z) {} példányt",
  "HowLongToBeat": "HowLongToBeat",
- "IGDB (optional) fills in game lengths HowLongToBeat lacks. With a Twitch Client ID and Secret, those games' names go to igdb.com. Without them, nothing is sent.": "Az IGDB (nem kötelező) kitölti azokat a játékhosszakat, amelyek a HowLongToBeatből hiányoznak. Twitch Client ID-val és Secrettel ezeknek a játékoknak a nevei az igdb.com-ra kerülnek. Nélkülük semmi sem megy el.",
  "IGDB key removed": "IGDB-kulcs eltávolítva",
  "IGDB key saved": "IGDB-kulcs mentve",
  "Import problem": "Importálási hiba",
@@ -1173,5 +1171,7 @@
  "Sessions, {} needs your decision": "Menetek, döntésre vár: {}",
  "Sessions, {} need your decision": "Menetek, döntésre vár: {}",
  "Sessions, {} need your decision|one": "Menetek, döntésre vár: {}",
- "Sessions, {} need your decision|other": "Menetek, döntésre vár: {}"
+ "Sessions, {} need your decision|other": "Menetek, döntésre vár: {}",
+ "Lengths HowLongToBeat lacks come from igdb.com, through Moth's server. It keeps no list of your games. Your own Twitch key is optional.": "A HowLongToBeatből hiányzó hosszak az igdb.com-ról jönnek, a Moth szerverén keresztül. Nem tárolja a játékaid listáját. Saját Twitch-kulcs nem kötelező.",
+ "Game lengths and info from IGDB.com.": "Játékhosszak és adatok az IGDB.com oldalról."
 }

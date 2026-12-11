@@ -239,7 +239,6 @@
  "Game": "Oyun",
  "Game card": "Oyun kartı",
  "Game card as a side sheet": "Yan panel olarak oyun kartı",
- "Game data from IGDB.com: lengths and game info. Uses your own Twitch app key.": "IGDB.com'dan oyun verileri: süreler ve oyun bilgileri. Kendi Twitch uygulama anahtarını kullanır.",
  "Game detection isn't running.": "Oyun algılama çalışmıyor.",
  "Game for {}": "{} için oyun",
  "Game length": "Oyun uzunluğu",
@@ -303,7 +302,6 @@
  "How to add {}": "{} nasıl eklenir",
  "How you own the {} copy": "{} kopyasına nasıl sahipsin",
  "HowLongToBeat": "HowLongToBeat",
- "IGDB (optional) fills in game lengths HowLongToBeat lacks. With a Twitch Client ID and Secret, those games' names go to igdb.com. Without them, nothing is sent.": "IGDB (isteğe bağlı), HowLongToBeat'te olmayan oyun sürelerini doldurur. Twitch Client ID ve Secret ile bu oyunların adları igdb.com'a gönderilir. Bunlar olmadan hiçbir şey gönderilmez.",
  "IGDB key removed": "IGDB anahtarı kaldırıldı",
  "IGDB key saved": "IGDB anahtarı kaydedildi",
  "Import problem": "İçe aktarma sorunu",
@@ -1163,5 +1161,7 @@
  "Sessions, {} needs your decision": "Oturumlar, karar bekleyen: {}",
  "Sessions, {} need your decision": "Oturumlar, karar bekleyen: {}",
  "Sessions, {} need your decision|one": "Oturumlar, karar bekleyen: {}",
- "Sessions, {} need your decision|other": "Oturumlar, karar bekleyen: {}"
+ "Sessions, {} need your decision|other": "Oturumlar, karar bekleyen: {}",
+ "Lengths HowLongToBeat lacks come from igdb.com, through Moth's server. It keeps no list of your games. Your own Twitch key is optional.": "HowLongToBeat'te olmayan süreler, Moth'un sunucusu üzerinden igdb.com'dan gelir. Sunucu oyunlarının listesini tutmaz. Kendi Twitch anahtarın isteğe bağlıdır.",
+ "Game lengths and info from IGDB.com.": "Oyun süreleri ve bilgileri IGDB.com'dan."
 }

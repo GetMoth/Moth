@@ -241,7 +241,6 @@
  "Game": "Igra",
  "Game card": "Kartica igre",
  "Game card as a side sheet": "Kartica igre kao bočna ploča",
- "Game data from IGDB.com: lengths and game info. Uses your own Twitch app key.": "Podaci o igrama sa IGDB.com: dužine i informacije o igrama. Koristi tvoj sopstveni Twitch ključ aplikacije.",
  "Game detection isn't running.": "Prepoznavanje igara ne radi.",
  "Game for {}": "Igra za {}",
  "Game length": "Dužina igre",
@@ -305,7 +304,6 @@
  "How to add {}": "Kako dodati {}",
  "How you own the {} copy": "Kako poseduješ kopiju ({})",
  "HowLongToBeat": "HowLongToBeat",
- "IGDB (optional) fills in game lengths HowLongToBeat lacks. With a Twitch Client ID and Secret, those games' names go to igdb.com. Without them, nothing is sent.": "IGDB (opciono) dopunjuje trajanja igara koja HowLongToBeat nema. Sa Twitch Client ID-jem i Secretom, nazivi tih igara idu na igdb.com. Bez njih se ništa ne šalje.",
  "IGDB key removed": "IGDB ključ uklonjen",
  "IGDB key saved": "IGDB ključ sačuvan",
  "Import problem": "Problem pri uvozu",
@@ -1210,5 +1208,7 @@
  "Sessions, {} need your decision": "Sesije, odluke na čekanju: {}",
  "Sessions, {} need your decision|few": "Sesije, odluke na čekanju: {}",
  "Sessions, {} need your decision|one": "Sesije, odluke na čekanju: {}",
- "Sessions, {} need your decision|other": "Sesije, odluke na čekanju: {}"
+ "Sessions, {} need your decision|other": "Sesije, odluke na čekanju: {}",
+ "Lengths HowLongToBeat lacks come from igdb.com, through Moth's server. It keeps no list of your games. Your own Twitch key is optional.": "Dužine koje HowLongToBeat nema stižu sa igdb.com preko Moth servera. Server ne čuva spisak tvojih igara. Sopstveni Twitch ključ nije obavezan.",
+ "Game lengths and info from IGDB.com.": "Dužine igara i podaci sa IGDB.com."
 }

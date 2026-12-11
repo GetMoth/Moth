@@ -243,7 +243,6 @@
  "Game": "Hra",
  "Game card": "Karta hry",
  "Game card as a side sheet": "Karta hry jako boční panel",
- "Game data from IGDB.com: lengths and game info. Uses your own Twitch app key.": "Data her z IGDB.com: délky a informace o hrách. Používá tvůj vlastní klíč aplikace Twitch.",
  "Game detection isn't running.": "Rozpoznávání her neběží.",
  "Game for {}": "Hra k {}",
  "Game length": "Délka hry",
@@ -307,7 +306,6 @@
  "How to add {}": "Jak přidat {}",
  "How you own the {} copy": "Jak vlastníš kopii {}",
  "HowLongToBeat": "HowLongToBeat",
- "IGDB (optional) fills in game lengths HowLongToBeat lacks. With a Twitch Client ID and Secret, those games' names go to igdb.com. Without them, nothing is sent.": "IGDB (volitelné) doplní délky her, které HowLongToBeat nemá. S Client ID a Secret z Twitche se názvy těchto her odešlou na igdb.com. Bez nich se neodesílá nic.",
  "IGDB key removed": "Klíč IGDB odebrán",
  "IGDB key saved": "Klíč IGDB uložen",
  "Import problem": "Problém s importem",
@@ -1234,5 +1232,7 @@
  "Sessions, {} need your decision|few": "Relace, čeká na rozhodnutí: {}",
  "Sessions, {} need your decision|many": "Relace, čeká na rozhodnutí: {}",
  "Sessions, {} need your decision|one": "Relace, čeká na rozhodnutí: {}",
- "Sessions, {} need your decision|other": "Relace, čeká na rozhodnutí: {}"
+ "Sessions, {} need your decision|other": "Relace, čeká na rozhodnutí: {}",
+ "Lengths HowLongToBeat lacks come from igdb.com, through Moth's server. It keeps no list of your games. Your own Twitch key is optional.": "Délky, které HowLongToBeat nemá, přicházejí z igdb.com přes server Mothu. Server si neukládá seznam tvých her. Vlastní klíč Twitch je volitelný.",
+ "Game lengths and info from IGDB.com.": "Délky her a informace o nich z IGDB.com."
 }

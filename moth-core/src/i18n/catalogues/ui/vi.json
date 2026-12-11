@@ -237,7 +237,6 @@
  "Game": "Game",
  "Game card": "Thẻ game",
  "Game card as a side sheet": "Thẻ game dạng bảng bên",
- "Game data from IGDB.com: lengths and game info. Uses your own Twitch app key.": "Dữ liệu game từ IGDB.com: thời lượng và thông tin game. Dùng khóa ứng dụng Twitch của riêng bạn.",
  "Game detection isn't running.": "Phát hiện game không chạy.",
  "Game for {}": "Game cho {}",
  "Game length": "Độ dài game",
@@ -301,7 +300,6 @@
  "How to add {}": "Cách thêm {}",
  "How you own the {} copy": "Bạn sở hữu bản {} như thế nào",
  "HowLongToBeat": "HowLongToBeat",
- "IGDB (optional) fills in game lengths HowLongToBeat lacks. With a Twitch Client ID and Secret, those games' names go to igdb.com. Without them, nothing is sent.": "IGDB (tùy chọn) bổ sung độ dài game mà HowLongToBeat không có. Khi có Client ID và Secret của Twitch, tên các game đó được gửi đến igdb.com. Không có thì không gửi gì.",
  "IGDB key removed": "Đã xóa khóa IGDB",
  "IGDB key saved": "Đã lưu khóa IGDB",
  "Import problem": "Sự cố nhập",
@@ -1138,5 +1136,7 @@
  "{} played of {}": "đã chơi {} trên {}",
  "Sessions, {} needs your decision": "Phiên, đang chờ quyết định: {}",
  "Sessions, {} need your decision": "Phiên, đang chờ quyết định: {}",
- "Sessions, {} need your decision|other": "Phiên, đang chờ quyết định: {}"
+ "Sessions, {} need your decision|other": "Phiên, đang chờ quyết định: {}",
+ "Lengths HowLongToBeat lacks come from igdb.com, through Moth's server. It keeps no list of your games. Your own Twitch key is optional.": "Độ dài mà HowLongToBeat không có được lấy từ igdb.com qua máy chủ của Moth. Máy chủ không lưu danh sách game của bạn. Khóa Twitch riêng là tùy chọn.",
+ "Game lengths and info from IGDB.com.": "Thời lượng và thông tin game từ IGDB.com."
 }

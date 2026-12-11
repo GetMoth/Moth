@@ -243,7 +243,6 @@
  "Game": "Гра",
  "Game card": "Картка гри",
  "Game card as a side sheet": "Картка гри збоку",
- "Game data from IGDB.com: lengths and game info. Uses your own Twitch app key.": "Дані про ігри з IGDB.com: тривалість та відомості про ігри. Використовує твій власний ключ застосунку Twitch.",
  "Game detection isn't running.": "Виявлення ігор не працює.",
  "Game for {}": "Гра для {}",
  "Game length": "Тривалість гри",
@@ -307,7 +306,6 @@
  "How to add {}": "Як додати {}",
  "How you own the {} copy": "Звідки в тебе копія {}",
  "HowLongToBeat": "HowLongToBeat",
- "IGDB (optional) fills in game lengths HowLongToBeat lacks. With a Twitch Client ID and Secret, those games' names go to igdb.com. Without them, nothing is sent.": "IGDB (необов'язково) доповнює тривалість ігор, якої немає в HowLongToBeat. З Client ID і Secret від Twitch назви цих ігор йдуть на igdb.com. Без них нічого не надсилається.",
  "IGDB key removed": "Ключ IGDB видалено",
  "IGDB key saved": "Ключ IGDB збережено",
  "Import problem": "Проблема з імпортом",
@@ -1236,5 +1234,7 @@
  "Sessions, {} need your decision|few": "Сесії, чекають на рішення: {}",
  "Sessions, {} need your decision|many": "Сесії, чекають на рішення: {}",
  "Sessions, {} need your decision|one": "Сесії, чекають на рішення: {}",
- "Sessions, {} need your decision|other": "Сесії, чекають на рішення: {}"
+ "Sessions, {} need your decision|other": "Сесії, чекають на рішення: {}",
+ "Lengths HowLongToBeat lacks come from igdb.com, through Moth's server. It keeps no list of your games. Your own Twitch key is optional.": "Тривалість, якої немає в HowLongToBeat, надходить з igdb.com через сервер Moth. Він не зберігає список твоїх ігор. Власний ключ Twitch необов'язковий.",
+ "Game lengths and info from IGDB.com.": "Тривалість ігор і відомості про них з IGDB.com."
 }

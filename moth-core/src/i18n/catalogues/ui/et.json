@@ -239,7 +239,6 @@
  "Game": "Mäng",
  "Game card": "Mängukaart",
  "Game card as a side sheet": "Mängukaart külgpaneelina",
- "Game data from IGDB.com: lengths and game info. Uses your own Twitch app key.": "Mänguandmed saidilt IGDB.com: pikkused ja mänguinfo. Kasutab sinu enda Twitchi rakenduse võtit.",
  "Game detection isn't running.": "Mängude tuvastamine ei tööta.",
  "Game for {}": "Mäng: {}",
  "Game length": "Mängu pikkus",
@@ -303,7 +302,6 @@
  "How to add {}": "Kuidas lisada: {}",
  "How you own the {} copy": "Kuidas {} koopia sulle kuulub",
  "HowLongToBeat": "HowLongToBeat",
- "IGDB (optional) fills in game lengths HowLongToBeat lacks. With a Twitch Client ID and Secret, those games' names go to igdb.com. Without them, nothing is sent.": "IGDB (valikuline) täidab mängude pikkused, mida HowLongToBeatil pole. Twitchi Client ID ja Secretiga lähevad nende mängude nimed saidile igdb.com. Ilma nendeta ei saadeta midagi.",
  "IGDB key removed": "IGDB võti eemaldatud",
  "IGDB key saved": "IGDB võti salvestatud",
  "Import problem": "Impordi probleem",
@@ -1173,5 +1171,7 @@
  "Sessions, {} needs your decision": "Seansid, ootab otsust: {}",
  "Sessions, {} need your decision": "Seansid, ootab otsust: {}",
  "Sessions, {} need your decision|one": "Seansid, ootab otsust: {}",
- "Sessions, {} need your decision|other": "Seansid, ootab otsust: {}"
+ "Sessions, {} need your decision|other": "Seansid, ootab otsust: {}",
+ "Lengths HowLongToBeat lacks come from igdb.com, through Moth's server. It keeps no list of your games. Your own Twitch key is optional.": "Pikkused, mida HowLongToBeatil pole, tulevad saidilt igdb.com Mothi serveri kaudu. See ei hoia sinu mängude nimekirja. Oma Twitchi võti on valikuline.",
+ "Game lengths and info from IGDB.com.": "Mängude pikkused ja info saidilt IGDB.com."
 }

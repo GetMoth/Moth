@@ -237,7 +237,6 @@
  "Game": "ゲーム",
  "Game card": "ゲームカード",
  "Game card as a side sheet": "サイドシートのゲームカード",
- "Game data from IGDB.com: lengths and game info. Uses your own Twitch app key.": "IGDB.com からのゲームデータ：所要時間とゲーム情報。自分の Twitch アプリキーを使います。",
  "Game detection isn't running.": "ゲーム検出が動いていません。",
  "Game for {}": "{} 向けのゲーム",
  "Game length": "ゲームの長さ",
@@ -301,7 +300,6 @@
  "How to add {}": "{} の追加方法",
  "How you own the {} copy": "{} のコピーの所有形態",
  "HowLongToBeat": "HowLongToBeat",
- "IGDB (optional) fills in game lengths HowLongToBeat lacks. With a Twitch Client ID and Secret, those games' names go to igdb.com. Without them, nothing is sent.": "IGDB（任意）は、HowLongToBeat にないゲームの長さを補います。Twitch の Client ID と Secret を設定すると、そのゲーム名が igdb.com に送られます。設定しなければ何も送られません。",
  "IGDB key removed": "IGDB のキーを削除しました",
  "IGDB key saved": "IGDB のキーを保存しました",
  "Import problem": "読み込みの問題",
@@ -1138,5 +1136,7 @@
  "{} played of {}": "{}プレイ済み(全{})",
  "Sessions, {} needs your decision": "セッション, 決定待ち: {}",
  "Sessions, {} need your decision": "セッション, 決定待ち: {}",
- "Sessions, {} need your decision|other": "セッション, 決定待ち: {}"
+ "Sessions, {} need your decision|other": "セッション, 決定待ち: {}",
+ "Lengths HowLongToBeat lacks come from igdb.com, through Moth's server. It keeps no list of your games. Your own Twitch key is optional.": "HowLongToBeat にない長さは、Moth のサーバーを通して igdb.com から取得します。サーバーはあなたのゲームの一覧を保存しません。自分の Twitch キーは任意です。",
+ "Game lengths and info from IGDB.com.": "IGDB.comからゲームの長さと情報。"
 }

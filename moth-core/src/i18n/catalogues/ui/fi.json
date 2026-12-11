@@ -239,7 +239,6 @@
  "Game": "Peli",
  "Game card": "Pelikortti",
  "Game card as a side sheet": "Pelikortti sivupaneelina",
- "Game data from IGDB.com: lengths and game info. Uses your own Twitch app key.": "Pelitiedot IGDB.com-sivustolta: kestot ja pelitiedot. Käyttää omaa Twitch-sovellusavaintasi.",
  "Game detection isn't running.": "Pelintunnistus ei ole käynnissä.",
  "Game for {}": "Peli: {}",
  "Game length": "Pelin pituus",
@@ -303,7 +302,6 @@
  "How to add {}": "Näin lisäät: {}",
  "How you own the {} copy": "Miten omistat {}-kopion",
  "HowLongToBeat": "HowLongToBeat",
- "IGDB (optional) fills in game lengths HowLongToBeat lacks. With a Twitch Client ID and Secret, those games' names go to igdb.com. Without them, nothing is sent.": "IGDB (valinnainen) täydentää pelien kestot, joita HowLongToBeatilla ei ole. Twitchin Client ID:llä ja Secretillä näiden pelien nimet lähetetään osoitteeseen igdb.com. Ilman niitä mitään ei lähetetä.",
  "IGDB key removed": "IGDB-avain poistettu",
  "IGDB key saved": "IGDB-avain tallennettu",
  "Import problem": "Tuontiongelma",
@@ -1173,5 +1171,7 @@
  "Sessions, {} needs your decision": "Sessiot, odottaa päätöstäsi: {}",
  "Sessions, {} need your decision": "Sessiot, odottaa päätöstäsi: {}",
  "Sessions, {} need your decision|one": "Sessiot, odottaa päätöstäsi: {}",
- "Sessions, {} need your decision|other": "Sessiot, odottaa päätöstäsi: {}"
+ "Sessions, {} need your decision|other": "Sessiot, odottaa päätöstäsi: {}",
+ "Lengths HowLongToBeat lacks come from igdb.com, through Moth's server. It keeps no list of your games. Your own Twitch key is optional.": "Kestot, joita HowLongToBeatilla ei ole, tulevat osoitteesta igdb.com Mothin palvelimen kautta. Se ei tallenna luetteloa peleistäsi. Oma Twitch-avain on valinnainen.",
+ "Game lengths and info from IGDB.com.": "Pelien kestot ja tiedot IGDB.com-sivustolta."
 }

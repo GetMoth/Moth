@@ -239,7 +239,6 @@
  "Game": "Spill",
  "Game card": "Spillkort",
  "Game card as a side sheet": "Spillkort som sidepanel",
- "Game data from IGDB.com: lengths and game info. Uses your own Twitch app key.": "Spilldata fra IGDB.com: lengder og spillinfo. Bruker din egen Twitch-appnøkkel.",
  "Game detection isn't running.": "Spilldeteksjon kjører ikke.",
  "Game for {}": "Spill for {}",
  "Game length": "Spillengde",
@@ -303,7 +302,6 @@
  "How to add {}": "Slik legger du til {}",
  "How you own the {} copy": "Hvordan du eier {}-kopien",
  "HowLongToBeat": "HowLongToBeat",
- "IGDB (optional) fills in game lengths HowLongToBeat lacks. With a Twitch Client ID and Secret, those games' names go to igdb.com. Without them, nothing is sent.": "IGDB (valgfritt) fyller inn spillengder som HowLongToBeat mangler. Med en Twitch Client ID og Secret sendes navnene på disse spillene til igdb.com. Uten dem sendes ingenting.",
  "IGDB key removed": "IGDB-nøkkel fjernet",
  "IGDB key saved": "IGDB-nøkkel lagret",
  "Import problem": "Importproblem",
@@ -1163,5 +1161,7 @@
  "Sessions, {} needs your decision": "Økter, venter på avgjørelse: {}",
  "Sessions, {} need your decision": "Økter, venter på avgjørelse: {}",
  "Sessions, {} need your decision|one": "Økter, venter på avgjørelse: {}",
- "Sessions, {} need your decision|other": "Økter, venter på avgjørelse: {}"
+ "Sessions, {} need your decision|other": "Økter, venter på avgjørelse: {}",
+ "Lengths HowLongToBeat lacks come from igdb.com, through Moth's server. It keeps no list of your games. Your own Twitch key is optional.": "Lengder HowLongToBeat mangler, kommer fra igdb.com via Moths server. Den lagrer ingen liste over spillene dine. Din egen Twitch-nøkkel er valgfri.",
+ "Game lengths and info from IGDB.com.": "Spillengder og spillinfo fra IGDB.com."
 }

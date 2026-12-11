@@ -237,7 +237,6 @@
  "Game": "Game",
  "Game card": "Kartu game",
  "Game card as a side sheet": "Kartu game sebagai panel samping",
- "Game data from IGDB.com: lengths and game info. Uses your own Twitch app key.": "Data game dari IGDB.com: durasi dan info game. Memakai kunci aplikasi Twitch milikmu sendiri.",
  "Game detection isn't running.": "Deteksi game tidak berjalan.",
  "Game for {}": "Game untuk {}",
  "Game length": "Durasi game",
@@ -301,7 +300,6 @@
  "How to add {}": "Cara menambah {}",
  "How you own the {} copy": "Cara kamu memiliki salinan {}",
  "HowLongToBeat": "HowLongToBeat",
- "IGDB (optional) fills in game lengths HowLongToBeat lacks. With a Twitch Client ID and Secret, those games' names go to igdb.com. Without them, nothing is sent.": "IGDB (opsional) melengkapi durasi game yang tidak ada di HowLongToBeat. Dengan Client ID dan Secret Twitch, nama game itu dikirim ke igdb.com. Tanpa keduanya, tidak ada yang dikirim.",
  "IGDB key removed": "Kunci IGDB dihapus",
  "IGDB key saved": "Kunci IGDB tersimpan",
  "Import problem": "Masalah impor",
@@ -1138,5 +1136,7 @@
  "{} played of {}": "{} dimainkan dari {}",
  "Sessions, {} needs your decision": "Sesi, menunggu keputusan: {}",
  "Sessions, {} need your decision": "Sesi, menunggu keputusan: {}",
- "Sessions, {} need your decision|other": "Sesi, menunggu keputusan: {}"
+ "Sessions, {} need your decision|other": "Sesi, menunggu keputusan: {}",
+ "Lengths HowLongToBeat lacks come from igdb.com, through Moth's server. It keeps no list of your games. Your own Twitch key is optional.": "Durasi yang tidak ada di HowLongToBeat datang dari igdb.com, lewat server Moth. Server tidak menyimpan daftar game-mu. Kunci Twitch milikmu sendiri opsional.",
+ "Game lengths and info from IGDB.com.": "Durasi dan info game dari IGDB.com."
 }

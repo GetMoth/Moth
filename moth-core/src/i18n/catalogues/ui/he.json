@@ -241,7 +241,6 @@
  "Game": "משחק",
  "Game card": "כרטיס משחק",
  "Game card as a side sheet": "כרטיס משחק כלוח צד",
- "Game data from IGDB.com: lengths and game info. Uses your own Twitch app key.": "נתוני משחקים מ-IGDB.com: אורכים ומידע על משחקים. משתמש במפתח האפליקציה האישי שלך ב-Twitch.",
  "Game detection isn't running.": "זיהוי משחקים לא פועל.",
  "Game for {}": "משחק עבור {}",
  "Game length": "אורך משחק",
@@ -305,7 +304,6 @@
  "How to add {}": "איך מוסיפים {}",
  "How you own the {} copy": "איך יש לך את העותק {}",
  "HowLongToBeat": "HowLongToBeat",
- "IGDB (optional) fills in game lengths HowLongToBeat lacks. With a Twitch Client ID and Secret, those games' names go to igdb.com. Without them, nothing is sent.": "IGDB (אופציונלי) משלים אורכי משחקים שחסרים ב-HowLongToBeat. עם Client ID ו-Secret של Twitch, שמות המשחקים האלה נשלחים ל-igdb.com. בלעדיהם, שום דבר לא נשלח.",
  "IGDB key removed": "מפתח IGDB הוסר",
  "IGDB key saved": "מפתח IGDB נשמר",
  "Import problem": "בעיית ייבוא",
@@ -1194,5 +1192,7 @@
  "Sessions, {} need your decision": "סשנים, החלטות ממתינות: {}",
  "Sessions, {} need your decision|one": "סשנים, החלטות ממתינות: {}",
  "Sessions, {} need your decision|two": "סשנים, החלטות ממתינות: {}",
- "Sessions, {} need your decision|other": "סשנים, החלטות ממתינות: {}"
+ "Sessions, {} need your decision|other": "סשנים, החלטות ממתינות: {}",
+ "Lengths HowLongToBeat lacks come from igdb.com, through Moth's server. It keeps no list of your games. Your own Twitch key is optional.": "אורכים שחסרים ב-HowLongToBeat מגיעים מ-igdb.com דרך השרת של Moth. הוא לא שומר רשימה של המשחקים שלך. מפתח Twitch משלך הוא אופציונלי.",
+ "Game lengths and info from IGDB.com.": "אורכי משחקים ומידע מ-IGDB.com."
 }

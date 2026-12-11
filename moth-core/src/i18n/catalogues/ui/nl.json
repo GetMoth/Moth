@@ -239,7 +239,6 @@
  "Game": "Game",
  "Game card": "Gamekaart",
  "Game card as a side sheet": "Gamekaart als zijpaneel",
- "Game data from IGDB.com: lengths and game info. Uses your own Twitch app key.": "Spelgegevens van IGDB.com: speelduur en spelinfo. Gebruikt je eigen Twitch-appsleutel.",
  "Game detection isn't running.": "Gamedetectie draait niet.",
  "Game for {}": "Game voor {}",
  "Game length": "Gamelengte",
@@ -303,7 +302,6 @@
  "How to add {}": "Zo voeg je {} toe",
  "How you own the {} copy": "Hoe je het exemplaar van {} bezit",
  "HowLongToBeat": "HowLongToBeat",
- "IGDB (optional) fills in game lengths HowLongToBeat lacks. With a Twitch Client ID and Secret, those games' names go to igdb.com. Without them, nothing is sent.": "IGDB (optioneel) vult speelduren aan die HowLongToBeat mist. Met een Twitch Client ID en Secret gaan de namen van die games naar igdb.com. Zonder wordt niets verstuurd.",
  "IGDB key removed": "IGDB-sleutel verwijderd",
  "IGDB key saved": "IGDB-sleutel opgeslagen",
  "Import problem": "Importprobleem",
@@ -1163,5 +1161,7 @@
  "Sessions, {} needs your decision": "Sessies, wacht op je beslissing: {}",
  "Sessions, {} need your decision": "Sessies, wacht op je beslissing: {}",
  "Sessions, {} need your decision|one": "Sessies, wacht op je beslissing: {}",
- "Sessions, {} need your decision|other": "Sessies, wacht op je beslissing: {}"
+ "Sessions, {} need your decision|other": "Sessies, wacht op je beslissing: {}",
+ "Lengths HowLongToBeat lacks come from igdb.com, through Moth's server. It keeps no list of your games. Your own Twitch key is optional.": "Speelduren die HowLongToBeat mist, komen van igdb.com via de server van Moth. Die bewaart geen lijst van je games. Een eigen Twitch-sleutel is optioneel.",
+ "Game lengths and info from IGDB.com.": "Speelduur en info van games van IGDB.com."
 }

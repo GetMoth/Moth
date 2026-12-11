@@ -237,7 +237,6 @@
  "Game": "游戏",
  "Game card": "游戏卡片",
  "Game card as a side sheet": "侧边栏形式的游戏卡片",
- "Game data from IGDB.com: lengths and game info. Uses your own Twitch app key.": "来自 IGDB.com 的游戏数据：时长和游戏信息。使用你自己的 Twitch 应用密钥。",
  "Game detection isn't running.": "游戏检测没有运行。",
  "Game for {}": "{} 的游戏",
  "Game length": "游戏时长",
@@ -301,7 +300,6 @@
  "How to add {}": "如何添加 {}",
  "How you own the {} copy": "你如何拥有 {} 副本",
  "HowLongToBeat": "HowLongToBeat",
- "IGDB (optional) fills in game lengths HowLongToBeat lacks. With a Twitch Client ID and Secret, those games' names go to igdb.com. Without them, nothing is sent.": "IGDB（可选）能补上 HowLongToBeat 缺少的游戏时长。设置 Twitch 的 Client ID 和 Secret 后，这些游戏的名称会发送到 igdb.com。不设置则不会发送任何内容。",
  "IGDB key removed": "IGDB 密钥已移除",
  "IGDB key saved": "IGDB 密钥已保存",
  "Import problem": "导入问题",
@@ -1138,5 +1136,7 @@
  "{} played of {}": "已玩 {}，共 {}",
  "Sessions, {} needs your decision": "游玩记录, 待决定: {}",
  "Sessions, {} need your decision": "游玩记录, 待决定: {}",
- "Sessions, {} need your decision|other": "游玩记录, 待决定: {}"
+ "Sessions, {} need your decision|other": "游玩记录, 待决定: {}",
+ "Lengths HowLongToBeat lacks come from igdb.com, through Moth's server. It keeps no list of your games. Your own Twitch key is optional.": "HowLongToBeat 缺少的时长通过 Moth 的服务器从 igdb.com 获取。服务器不会保存你的游戏列表。自己的 Twitch 密钥是可选的。",
+ "Game lengths and info from IGDB.com.": "来自 IGDB.com 的游戏时长和信息。"
 }

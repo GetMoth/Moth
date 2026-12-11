@@ -45,7 +45,7 @@ export function IgdbKey({ onChange }: { onChange?: () => void } = {}) {
 
   return (
     <div className="st-keyfield" data-testid="igdb-key-field">
-      <p className="st-note">{t("IGDB (optional) fills in game lengths HowLongToBeat lacks. With a Twitch Client ID and Secret, those games' names go to igdb.com. Without them, nothing is sent.")}</p>
+      <p className="st-note">{t("Lengths HowLongToBeat lacks come from igdb.com, through Moth's server. It keeps no list of your games. Your own Twitch key is optional.")}</p>
       {saved.kind === "error" && (
         <p className="st-note" role="alert">
           {saved.message}

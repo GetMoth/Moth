@@ -241,7 +241,6 @@
  "Game": "Spēle",
  "Game card": "Spēles kartīte",
  "Game card as a side sheet": "Spēles kartīte kā sānu panelis",
- "Game data from IGDB.com: lengths and game info. Uses your own Twitch app key.": "Spēļu dati no IGDB.com: ilgums un spēļu informācija. Izmanto tavu Twitch lietotnes atslēgu.",
  "Game detection isn't running.": "Spēļu atpazīšana nedarbojas.",
  "Game for {}": "Spēle — {}",
  "Game length": "Spēles garums",
@@ -305,7 +304,6 @@
  "How to add {}": "Kā pievienot {}",
  "How you own the {} copy": "Kā tev pieder {} kopija",
  "HowLongToBeat": "HowLongToBeat",
- "IGDB (optional) fills in game lengths HowLongToBeat lacks. With a Twitch Client ID and Secret, those games' names go to igdb.com. Without them, nothing is sent.": "IGDB (neobligāti) aizpilda spēļu garumus, kuru trūkst HowLongToBeat. Ar Twitch Client ID un Secret šo spēļu nosaukumi tiek nosūtīti uz igdb.com. Bez tiem netiek sūtīts nekas.",
  "IGDB key removed": "IGDB atslēga noņemta",
  "IGDB key saved": "IGDB atslēga saglabāta",
  "Import problem": "Importa problēma",
@@ -1205,5 +1203,7 @@
  "Sessions, {} need your decision": "Sesijas, gaida lēmumu: {}",
  "Sessions, {} need your decision|one": "Sesijas, gaida lēmumu: {}",
  "Sessions, {} need your decision|zero": "Sesijas, gaida lēmumu: {}",
- "Sessions, {} need your decision|other": "Sesijas, gaida lēmumu: {}"
+ "Sessions, {} need your decision|other": "Sesijas, gaida lēmumu: {}",
+ "Lengths HowLongToBeat lacks come from igdb.com, through Moth's server. It keeps no list of your games. Your own Twitch key is optional.": "Garumi, kuru trūkst HowLongToBeat, nāk no igdb.com caur Moth serveri. Tas neglabā tavu spēļu sarakstu. Sava Twitch atslēga nav obligāta.",
+ "Game lengths and info from IGDB.com.": "Spēļu ilgums un informācija no IGDB.com."
 }
