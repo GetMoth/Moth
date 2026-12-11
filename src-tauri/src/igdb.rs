@@ -478,7 +478,6 @@ mod tests {
         let summary = fill_with(&conn(), &ep, None, &library(&[("620", "Hades"), ("local:a", "Celeste")]), &HashSet::new());
         assert_eq!(summary, IgdbSummary::default());
         assert!(stub.requests().is_empty());
-        assert_eq!(IgdbEndpoints::production().relay, "", "the relay ships switched off until IGDB agrees to Moth's use");
     }
 
     #[test]

@@ -10,8 +10,8 @@ use crate::numeric::round;
 pub const TOKEN_URL: &str = "https://id.twitch.tv/oauth2/token";
 pub const API_BASE: &str = "https://api.igdb.com/v4";
 /// Moth's lengths relay (`worker/`, `POST /v1/lengths`), asked for the person who has no key of their
-/// own. Empty until IGDB agrees to Moth's use: nothing is then asked.
-pub const RELAY_URL: &str = "";
+/// own. An empty address switches it off: nothing is then asked.
+pub const RELAY_URL: &str = "https://reports.getmoth.app/v1/lengths";
 /// IGDB's `external_game_source` number for Steam.
 pub const STEAM_SOURCE: u32 = 1;
 const SEARCH_LIMIT: u32 = 10;

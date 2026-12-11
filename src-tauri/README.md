@@ -1360,12 +1360,13 @@ HowLongToBeat, then IGDB.
   only the longer lengths does not replace HowLongToBeat's longer lengths either). A refused key
   stops the run at once; five failures in a row stop it too. One counts-only line goes to
   `logs/sync.log` (`igdb: 12 looked up, 9 found`).
-- **Moth's relay for everyone without a key (0.1.3, ships off).** HowLongToBeat now answers with a
+- **Moth's relay for everyone without a key (0.1.3).** HowLongToBeat now answers with a
   bot check Moth never tries to pass, and almost nobody types a Twitch key, so the Cloudflare Worker
   (`worker/`, `POST /v1/lengths`, see `worker/README.md`) holds one Moth IGDB key and answers for
-  everyone. `moth_core::igdb::RELAY_URL` is its address and is **empty**: IGDB's terms allow free use
-  only for non-commercial work and Moth sells themes, so it stays off until IGDB agrees. With it empty
-  a keyless run returns before reading anything, exactly as before (`IgdbEndpoints::relay`, test
+  everyone. `moth_core::igdb::RELAY_URL` is its address (`https://reports.getmoth.app/v1/lengths`). IGDB's
+  terms allow free use for non-commercial work; Moth is free and open source and its themes are an
+  optional thank-you, Nenad asked IGDB (partner@igdb.com) and switched it on. An empty address switches
+  it off: a keyless run then returns before reading anything (`IgdbEndpoints::relay`, test
   `with_an_empty_relay_address_a_keyless_run_asks_nothing`). With an address and no saved key,
   `fill_times` asks the relay instead of Twitch and IGDB, under the same pause, gate, limit, pace,
   typed-time and five-failures rules, and the found times are stored as `igdb` rows like a keyed
