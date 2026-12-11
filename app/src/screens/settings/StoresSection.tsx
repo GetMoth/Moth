@@ -169,7 +169,7 @@ function CompactRow({ id, name, sub, experimental }: { id: string; name: string;
       sub={sub}
       testId={`store-compact-${id}`}
       brand={brandColor(brand)}
-      value={experimental ? <span className="m-unofficial">{experimental}</span> : undefined}
+      tag={experimental ? <span className="m-unofficial">{experimental}</span> : undefined}
       lead={<BrandLogo id={brandIdOf(brand) ? brand : name} size={20} tile={36} className="st-brand" />}
     />
   );
