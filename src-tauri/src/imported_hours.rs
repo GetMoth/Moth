@@ -47,6 +47,41 @@ pub fn load_phone_baseline(conn: &Connection, uuid: &str) -> Result<HashMap<Stri
     Ok(load_all(conn, uuid)?.into_iter().filter(|r| r.source == PHONE_SOURCE).map(|r| (r.appid, r.hours)).collect())
 }
 
+/// The source of the hours Lutris counted for a game before Moth recorded it (`record_lutris`).
+pub const LUTRIS_SOURCE: &str = "lutris";
+
+/// Gives each library game Lutris counted play for its before-Moth hours: Lutris's minutes less Moth's own sessions
+/// of the game, so no hour counts twice. Only a game with no store total and no number yet; written once, like the
+/// phone's baseline, so later play counts through Moth's sessions.
+pub fn record_lutris(conn: &Connection, played: &HashMap<String, f64>, today: &str) -> Result<usize> {
+    if played.is_empty() {
+        return Ok(0);
+    }
+    let uuid = crate::repo::current_user(conn)?;
+    let have = load_by_appid(conn, &uuid)?;
+    let mut waiting: Vec<(&String, &f64)> = played.iter().filter(|(appid, _)| !have.contains_key(*appid)).collect();
+    waiting.sort_by(|a, b| a.0.cmp(b.0));
+    crate::db::write(conn, |c| {
+        let mut written = 0;
+        for (appid, minutes) in waiting {
+            let (in_library, store_minutes, recorded): (bool, i64, f64) = c.query_row(
+                "SELECT EXISTS(SELECT 1 FROM local_games WHERE appid = ?1) OR EXISTS(SELECT 1 FROM owned_games WHERE appid = ?1), \
+                 (SELECT coalesce(max(playtime_minutes), 0) FROM owned_games WHERE appid = ?1), \
+                 (SELECT coalesce(sum(minutes), 0.0) FROM sessions WHERE appid = ?1)",
+                [appid],
+                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+            )?;
+            let hours = (minutes - recorded.max(0.0)) / 60.0;
+            if !in_library || store_minutes > 0 || hours <= 0.0 || !moth_core::data_io::hours_ok(hours) {
+                continue;
+            }
+            upsert(c, &uuid, &ImportedRow { appid: appid.clone(), hours: (hours * 100.0).round() / 100.0, source: LUTRIS_SOURCE.into(), imported_at: today.into() })?;
+            written += 1;
+        }
+        Ok(written)
+    })
+}
+
 /// One game's number; importing again replaces it rather than adding to it. Written through the log, so every
 /// device ends up with the same number.
 pub fn upsert(conn: &Connection, uuid: &str, row: &ImportedRow) -> Result<()> {
@@ -111,5 +146,25 @@ mod tests {
         restore(&conn, &uuid, &["local:a".into(), "local:b".into()], &[row("local:a", 5.0)]).unwrap();
         let now = load_by_appid(&conn, &uuid).unwrap();
         assert_eq!((now.len(), now["local:a"]), (1, 5.0));
+    }
+
+    #[test]
+    fn lutris_hours_count_once_on_library_games_with_no_store_total_or_number() {
+        let (conn, uuid) = conn();
+        conn.execute("INSERT INTO local_games (appid, name) VALUES ('local:celeste', 'Celeste'), ('local:hades', 'Hades'), ('local:short', 'Short')", []).unwrap();
+        conn.execute("INSERT INTO owned_games (store_account, appid, name, playtime_minutes) VALUES ('s', 'gog:1', 'Owned', 120)", []).unwrap();
+        for (appid, minutes) in [("local:celeste", 60.0), ("local:short", 90.0)] {
+            let session = crate::repo::NewSession { appid, start: "2026-12-01T20:00:00+00:00", end: "2026-12-01T21:00:00+00:00", minutes, source: Some("manual"), edited: false, kind: crate::repo::KIND_MANUAL, device: None };
+            crate::repo::append_session(&conn, &session).unwrap();
+        }
+        upsert(&conn, &uuid, &row("local:hades", 2.0)).unwrap();
+        let played: HashMap<String, f64> = [("local:celeste", 300.0), ("local:hades", 600.0), ("local:short", 60.0), ("gog:1", 900.0), ("local:unknown", 900.0)].into_iter().map(|(a, m)| (a.to_string(), m)).collect();
+        assert_eq!(record_lutris(&conn, &played, "2026-12-11").unwrap(), 1);
+        let rows = load_all(&conn, &uuid).unwrap();
+        assert_eq!(rows.iter().map(|r| (r.appid.as_str(), r.hours, r.source.as_str())).collect::<Vec<_>>(), [("local:celeste", 4.0, LUTRIS_SOURCE), ("local:hades", 2.0, "csv")]);
+        let world = crate::library::World::load(&conn, std::path::Path::new("/nonexistent-moth-test")).unwrap();
+        assert_eq!(world.card("local:celeste").unwrap().played_hours, 5.0, "Lutris's five hours hold Moth's one recorded hour");
+        let later: HashMap<String, f64> = [("local:celeste".to_string(), 900.0)].into();
+        assert_eq!(record_lutris(&conn, &later, "2026-12-12").unwrap(), 0, "written once; later play counts through Moth's sessions");
     }
 }
