@@ -860,10 +860,6 @@
                 "label": "日"
               },
               {
-                "value": "1",
-                "label": "追加"
-              },
-              {
                 "value": "22:00",
                 "label": "ピーク時間"
               },
@@ -898,16 +894,16 @@
                 "label": "日"
               },
               {
-                "value": "1",
-                "label": "追加"
-              },
-              {
                 "value": "22:00",
                 "label": "ピーク時間"
               },
               {
                 "value": "4",
                 "label": "日連続"
+              },
+              {
+                "value": "40",
+                "label": "sessions"
               }
             ],
             "footer": "コレクター · Action"
@@ -932,16 +928,16 @@
                 "label": "日"
               },
               {
-                "value": "1",
-                "label": "追加"
-              },
-              {
                 "value": "22:00",
                 "label": "ピーク時間"
               },
               {
                 "value": "4",
                 "label": "日連続"
+              },
+              {
+                "value": "40",
+                "label": "sessions"
               }
             ],
             "footer": "コレクター · Action"
@@ -966,16 +962,16 @@
                 "label": "日"
               },
               {
-                "value": "1",
-                "label": "追加"
-              },
-              {
                 "value": "22:00",
                 "label": "ピーク時間"
               },
               {
                 "value": "4",
                 "label": "日連続"
+              },
+              {
+                "value": "40",
+                "label": "sessions"
               }
             ],
             "footer": "ほぼ action"
@@ -1019,6 +1015,7 @@
             "name": "Inscryption"
           }
         ],
+        "finished": [],
         "covers_allowed": true,
         "show_nudge": true,
         "nudge": [

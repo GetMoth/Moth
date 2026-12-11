@@ -2,42 +2,62 @@ import type { CoverRef } from "../../../bindings/CoverRef";
 import type { ShareLead } from "../../../bindings/ShareLead";
 import { MKP } from "../../../brand/mark";
 import { loadCover, type Picture, type PictureLoader } from "./covers";
-import { fontBody, FONT_HEAD, FONT_MONO, cardSize, drawCover, fitText, glow, linear, roundedRect, withAlpha, wrapText, type Box } from "./draw";
+import { fontBody, FONT_HEAD, FONT_MONO, cardSize, drawCover, fitText, glow, linear, roundedRect, wrapText, type Box } from "./draw";
 import { drawDeco, seedOf } from "./deco";
 import { SHAPE_SPECS, cardStyle, leadSize, type CardStyle, type Ink, type Look, type Shape, type Stop, type Theme } from "./theme";
 
-export type ShareSpec = { name: string; handle: string | null; showName: boolean; period: string; lead: ShareLead; look: Look; shape: Shape; mosaic: CoverRef[]; style?: string };
-
+export type ShareSpec = { name: string; handle: string | null; showName: boolean; period: string; lead: ShareLead; look: Look; shape: Shape; mosaic: CoverRef[]; marks?: number[]; style?: string };
 
 const PAD = { left: 20, right: 20, top: 18, bottom: 20 };
+export const ADDRESS = "getmoth.app";
 const MOON = "";
 
-export function drawFrame(ctx: CanvasRenderingContext2D, size: Box, theme: Theme, radius = 24): Box {
+/** Draws the card's ground and border. `over` paints first, clipped to the rounded inside; the ground and then the border go in behind it, so whatever it erased shows the ground. */
+export function drawFrame(ctx: CanvasRenderingContext2D, size: Box, theme: Theme, radius = 24, over?: (inner: Box) => void): Box {
+  const inner = { x: 2, y: 2, w: size.w - 4, h: size.h - 4 };
+  ctx.save();
+  roundedRect(ctx, inner, Math.max(0, radius - 2));
+  ctx.clip();
+  over?.(inner);
+  ctx.globalCompositeOperation = "destination-over";
+  glow(ctx, inner, [1, 1], [0.8, 0.6], theme.glowB);
+  glow(ctx, inner, [0, 0], [0.9, 0.6], theme.glowA);
+  ctx.fillStyle = theme.base;
+  ctx.fillRect(inner.x, inner.y, inner.w, inner.h);
+  ctx.restore();
+  ctx.save();
+  ctx.globalCompositeOperation = "destination-over";
   roundedRect(ctx, size, radius);
   ctx.fillStyle = linear(ctx, size, 140, theme.border);
   ctx.fill();
-  const inner = { x: 2, y: 2, w: size.w - 4, h: size.h - 4 };
-  roundedRect(ctx, inner, Math.max(0, radius - 2));
-  ctx.fillStyle = theme.base;
-  ctx.fill();
-  ctx.save();
-  ctx.clip();
-  glow(ctx, inner, [0, 0], [0.9, 0.6], theme.glowA);
-  glow(ctx, inner, [1, 1], [0.8, 0.6], theme.glowB);
   ctx.restore();
   return inner;
 }
 
-/** The mosaic's region, and the area left for the text, for a shape. */
-export function splitInner(inner: Box, shape: Shape, withMosaic: boolean): { mosaic: Box | null; text: Box } {
+/** The mosaic's region, and the area left for the text, for a shape. On Story and Post the mosaic gives up height until the text needs no more than `textNeeds`. */
+export function splitInner(inner: Box, shape: Shape, withMosaic: boolean, textNeeds = 0): { mosaic: Box | null; text: Box } {
   if (!withMosaic) return { mosaic: null, text: inner };
   const share = SHAPE_SPECS[shape].mosaic;
   if (shape === "wide") {
     const mw = inner.w * share;
     return { mosaic: { ...inner, x: inner.x + inner.w - mw, w: mw }, text: { ...inner, w: inner.w - mw } };
   }
-  const mh = inner.h * share;
+  const mh = Math.max(0, Math.min(inner.h * share, inner.h - textNeeds));
   return { mosaic: { ...inner, h: mh }, text: { ...inner, y: inner.y + mh, h: inner.h - mh } };
+}
+
+/** Where finished covers go on each shape: the visible middle row, slot 3 last on Wide where its left edge fades out. */
+const FINISH_SLOTS: Record<Shape, number[]> = { story: [4, 3, 5], square: [4, 3, 5], wide: [4, 5, 3] };
+
+/** The covers in drawing order, the first finished ones moved into the slots the card shows best, and every slot holding a finished cover. */
+export function arrangeMosaic(covers: CoverRef[], finished: string[], shape: Shape): { covers: CoverRef[]; marks: number[] } {
+  const done = covers.filter((c) => finished.includes(c.appid)).slice(0, 3);
+  if (!done.length) return { covers, marks: [] };
+  const rest = covers.filter((c) => !done.includes(c));
+  const slots = FINISH_SLOTS[shape].slice(0, done.length).filter((slot) => slot < covers.length);
+  const queue = [...rest, ...done.slice(slots.length)];
+  const arranged = covers.map((_, slot) => (slots.includes(slot) ? done[slots.indexOf(slot)]! : queue.shift()!));
+  return { covers: arranged, marks: arranged.flatMap((c, i) => (finished.includes(c.appid) ? [i] : [])) };
 }
 
 const MOSAIC_GAP = 8;
@@ -56,9 +76,33 @@ export function mosaicCells(region: Box, count: number): Box[] {
   }));
 }
 
-export type MosaicOptions = { region: Box; pics: Array<Picture | null>; theme: Theme; shape: Shape };
+export type MosaicOptions = { region: Box; pics: Array<Picture | null>; shape: Shape; marks?: number[]; accent?: string };
 
-export function drawMosaic(ctx: CanvasRenderingContext2D, { region, pics, theme, shape }: MosaicOptions) {
+const CHECK = "\ue182";
+
+function drawFinishMark(ctx: CanvasRenderingContext2D, box: Box, region: Box, accent: string) {
+  ctx.save();
+  roundedRect(ctx, box, 8);
+  ctx.lineWidth = 2.5;
+  ctx.strokeStyle = accent;
+  ctx.stroke();
+  const r = Math.max(9, box.w * 0.085);
+  const cx = Math.min(region.w / 2 - r - 22, box.x + box.w - r - 7);
+  const cy = Math.min(region.h / 2 - r - 10, Math.max(-region.h / 2 + r + 10, box.y + box.h * 0.3));
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.fillStyle = accent;
+  ctx.fill();
+  ctx.font = `${Math.round(r * 1.25)}px Phosphor`;
+  ctx.fillStyle = "#1a1208";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(CHECK, cx, cy + 1);
+  ctx.restore();
+}
+
+/** Draws the tilted covers and fades them out by erasing, so it must run inside `drawFrame`'s `over`, before the ground. */
+export function drawMosaic(ctx: CanvasRenderingContext2D, { region, pics, shape, marks = [], accent = "#ffd08c" }: MosaicOptions) {
   ctx.save();
   ctx.beginPath();
   ctx.rect(region.x, region.y, region.w, region.h);
@@ -72,12 +116,15 @@ export function drawMosaic(ctx: CanvasRenderingContext2D, { region, pics, theme,
     ctx.clip();
     if (pic) drawCover(ctx, pic, box);
     ctx.restore();
+    if (marks.includes(i)) drawFinishMark(ctx, box, region, accent);
   });
   ctx.restore();
-  const clear = withAlpha(theme.base, 0);
-  const stops = shape === "wide" ? ([[theme.base, 0], [clear, 0.6]] as const) : ([[clear, 0.3], [theme.base, 1]] as const);
-  ctx.fillStyle = linear(ctx, region, shape === "wide" ? 90 : 180, stops);
+  ctx.save();
+  ctx.globalCompositeOperation = "destination-out";
+  const erase = shape === "wide" ? ([["rgba(0,0,0,1)", 0], ["rgba(0,0,0,0.45)", 0.3], ["rgba(0,0,0,0)", 0.6]] as const) : ([["rgba(0,0,0,0)", 0.3], ["rgba(0,0,0,0.55)", 0.7], ["rgba(0,0,0,1)", 1]] as const);
+  ctx.fillStyle = linear(ctx, region, shape === "wide" ? 90 : 180, erase);
   ctx.fillRect(region.x, region.y, region.w, region.h);
+  ctx.restore();
 }
 
 const AMBER_MARK: readonly Stop[] = [["#fff1d6", 0], ["#ffd08c", 0.2], ["#ffb347", 0.58], ["#d9581f", 1]];
@@ -103,7 +150,7 @@ function drawHead(ctx: CanvasRenderingContext2D, area: Box, spec: ShareSpec, sty
   ctx.fillStyle = ink.text;
   ctx.font = `600 14px ${FONT_HEAD}`;
   ctx.textAlign = "left";
-  ctx.fillText("moth", area.x + PAD.left + 28, y + 10);
+  ctx.fillText(ADDRESS, area.x + PAD.left + 28, y + 10);
   ctx.font = `500 12px ${FONT_MONO}`;
   ctx.fillStyle = ink.dim;
   ctx.textAlign = "right";
@@ -135,9 +182,9 @@ export function layoutLead(ctx: CanvasRenderingContext2D, area: Box, spec: Share
   return { lines, size, height: 16 + 6 + lines.length * size * 0.95 + 6 + 16 };
 }
 
-type LeadOptions = { area: Box; y: number; spec: ShareSpec; theme: Theme; lay: LeadLayout; style: CardStyle; inner: Box };
+type LeadOptions = { area: Box; y: number; spec: ShareSpec; theme: Theme; lay: LeadLayout; style: CardStyle };
 
-function drawLead(ctx: CanvasRenderingContext2D, { area, y, spec, theme, lay, style, }: LeadOptions) {
+function drawLead(ctx: CanvasRenderingContext2D, { area, y, spec, theme, lay, style }: LeadOptions) {
   const ink = style.ink;
   const x = area.x + PAD.left;
   ctx.textBaseline = "top";
@@ -147,7 +194,6 @@ function drawLead(ctx: CanvasRenderingContext2D, { area, y, spec, theme, lay, st
   ctx.fillText(fitText(ctx, spec.lead.kicker, inner), x, y);
   const bigTop = y + 22;
   const bigBox = { x, y: bigTop, w: area.w, h: lay.lines.length * lay.size * 0.95 };
-  ctx.font = `600 ${lay.size}px ${FONT_HEAD}`;
   ctx.font = `600 ${lay.size}px ${FONT_HEAD}`;
   ctx.fillStyle = linear(ctx, bigBox, 180, theme.text);
   lay.lines.forEach((line, i) => ctx.fillText(line, x, bigTop + i * lay.size * 0.95));
@@ -188,28 +234,33 @@ function drawFoot(ctx: CanvasRenderingContext2D, area: Box, y: number, spec: Sha
 
 type TextLayout = { lay: LeadLayout; idY: number; leadY: number; statsY: number; footY: number; stats: number; id: number };
 
+const MIN_GAP = 14;
+const fixedHeight = (lay: LeadLayout, stats: number, id: number) => PAD.top + PAD.bottom + 20 + id + lay.height + stats + 18;
+
+/** The height the text needs with the smallest gaps, so the footer always fits. */
+export function textNeeds(ctx: CanvasRenderingContext2D, area: Box, spec: ShareSpec): number {
+  const lay = layoutLead(ctx, area, spec);
+  return fixedHeight(lay, statsHeight(Math.min(spec.lead.stats.length, SHAPE_SPECS[spec.shape].stats)), identityHeight(spec)) + 3 * MIN_GAP;
+}
+
 function textLayout(ctx: CanvasRenderingContext2D, area: Box, spec: ShareSpec): TextLayout {
   const lay = layoutLead(ctx, area, spec);
   const stats = statsHeight(Math.min(spec.lead.stats.length, SHAPE_SPECS[spec.shape].stats));
   const id = identityHeight(spec);
-  const free = area.h - PAD.top - PAD.bottom - 20 - id - lay.height - stats - 18;
-  const lifted = false;
-  const bottom = area.y + area.h - 31;
-  const fixed = area.y + PAD.top + 20 + id + lay.height + stats;
-  const gap = lifted ? Math.max(4, Math.min(Math.max(14, free / 3), (bottom - 14 - fixed) / 2)) : Math.max(14, free / 3);
+  const gap = Math.max(MIN_GAP, (area.h - fixedHeight(lay, stats, id)) / 3);
   const idY = area.y + PAD.top + 20 + gap;
   const leadY = idY + id;
   const statsY = leadY + lay.height + gap;
   const footY = statsY + stats + gap;
-  return { lay, idY, leadY, statsY, footY: lifted ? bottom : footY, stats, id };
+  return { lay, idY, leadY, statsY, footY, stats, id };
 }
 
-function drawText(ctx: CanvasRenderingContext2D, area: Box, spec: ShareSpec, theme: Theme, style: CardStyle, inner: Box = area) {
+function drawText(ctx: CanvasRenderingContext2D, area: Box, spec: ShareSpec, theme: Theme, style: CardStyle) {
   const ink = style.ink;
   drawHead(ctx, area, spec, style);
   const t = textLayout(ctx, area, spec);
   drawIdentity(ctx, area, t.idY, spec, ink);
-  drawLead(ctx, { area, y: t.leadY, spec, theme, lay: t.lay, style, inner });
+  drawLead(ctx, { area, y: t.leadY, spec, theme, lay: t.lay, style });
   drawStats(ctx, area, t.statsY, spec, ink);
   drawFoot(ctx, area, t.footY, spec, ink);
 }
@@ -222,11 +273,14 @@ export function drawShareCard(ctx: CanvasRenderingContext2D, spec: ShareSpec, pi
   const style = cardStyle(spec.style ?? "night");
   const theme = style.looks[spec.look];
   const size = { x: 0, y: 0, ...cardSize(spec.shape) };
-  const inner = drawFrame(ctx, size, theme, style.radius);
-  const { mosaic, text } = splitInner(inner, spec.shape, spec.mosaic.length > 0);
-  if (mosaic) drawMosaic(ctx, { region: mosaic, pics, theme, shape: spec.shape });
+  let text: Box = size;
+  const inner = drawFrame(ctx, size, theme, style.radius, (inside) => {
+    const split = splitInner(inside, spec.shape, spec.mosaic.length > 0, textNeeds(ctx, inside, spec));
+    text = split.text;
+    if (split.mosaic) drawMosaic(ctx, { region: split.mosaic, pics, shape: spec.shape, marks: spec.marks, accent: style.ink.accent });
+  });
   drawDeco(ctx, style.deco, inner, Math.max(0, style.radius - 2), decoSeed(spec));
-  drawText(ctx, text, spec, theme, style, inner);
+  drawText(ctx, text, spec, theme, style);
 }
 
 export type CanvasFactory = (width: number, height: number) => HTMLCanvasElement;

@@ -29,7 +29,6 @@ use crate::i18n::Lang;
 
 pub use crate::tonight_view::TextPart;
 
-pub(crate) use collection::added_in;
 pub(crate) use facts::{mono, plain, same_day_in_year, Ctx, Span, WindowFacts};
 
 pub const MAX_WEEK_OFFSET: i64 = 52;

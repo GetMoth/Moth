@@ -116,7 +116,7 @@ export function Share({ view, chapter, body }: BodyProps<"share">) {
   const [sheet, setSheet] = useState(false);
   const { lead } = opts;
   if (!lead) return null;
-  const spec: ShareSpec = { name: body.name, handle: body.handle, showName: opts.showName, period: body.period_label, lead, look: opts.look, shape: opts.shape, mosaic: opts.mosaic, style: themeId };
+  const spec: ShareSpec = { name: body.name, handle: body.handle, showName: opts.showName, period: body.period_label, lead, look: opts.look, shape: opts.shape, mosaic: opts.mosaic, marks: opts.marks, style: themeId };
   const copy = view.copy.share;
   const controls = <Customise copy={copy} look={opts.look} shape={opts.shape} lead={lead.key} leads={body.leads} showName={opts.showName} handle={body.handle} onLook={opts.setLook} onShape={opts.setShape} onLead={opts.setLeadKey} onShowName={opts.setShowName} />;
   return (
@@ -137,7 +137,7 @@ export function Share({ view, chapter, body }: BodyProps<"share">) {
         </span>
       </div>
       <div className="rw-share-card rw-pop" style={{ flexBasis: SHAPE_SPECS[opts.shape].width, ...delay(0.1) }}>
-        <ShareCard name={body.name} handle={body.handle} showName={opts.showName} period={body.period_label} lead={lead} look={opts.look} shape={opts.shape} mosaic={opts.mosaic} narrow={narrow} />
+        <ShareCard name={body.name} handle={body.handle} showName={opts.showName} period={body.period_label} lead={lead} look={opts.look} shape={opts.shape} mosaic={opts.mosaic} marks={opts.marks} narrow={narrow} />
       </div>
       <Nudge body={body} />
       {phone && sheet && <Sheet onClose={() => setSheet(false)}>{controls}</Sheet>}

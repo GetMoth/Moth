@@ -6,7 +6,7 @@ import { Icon } from "../../../components/Icon";
 import { MothSwarm, useReducedMotion } from "../../../fx";
 import { LogoMark } from "../../../shell/LogoMark";
 import { useThemeSpec } from "../../../themes";
-import { decoSeed } from "./canvas";
+import { ADDRESS, decoSeed } from "./canvas";
 import { drawDeco } from "./deco";
 import { cardSize } from "./draw";
 import { SHAPE_SPECS, cardBackground, cardStyle, leadSize, stopsCss, type CardStyle, type Look, type Shape, type Theme } from "./theme";
@@ -20,30 +20,29 @@ export type ShareCardProps = {
   look: Look;
   shape: Shape;
   mosaic: CoverRef[];
+  marks: number[];
   narrow: boolean;
 };
 
-function Mosaic({ covers, shape, row, base }: { covers: CoverRef[]; shape: Shape; row: boolean; base: string }) {
-  const fade = row ? `linear-gradient(90deg,${base} 0%,rgba(0,0,0,0) 60%)` : `linear-gradient(180deg,rgba(0,0,0,0) 30%,${base} 100%)`;
+function Mosaic({ covers, marks, shape, row }: { covers: CoverRef[]; marks: number[]; shape: Shape; row: boolean }) {
   return (
-    <div className="rw-card-mosaic" style={{ flex: `0 0 ${SHAPE_SPECS[shape].mosaic * 100}%` }}>
+    <div className="rw-card-mosaic" data-row={row} style={{ flex: `0 ${shape === "wide" ? 0 : 1} ${SHAPE_SPECS[shape].mosaic * 100}%` }}>
       <div className="rw-card-grid">
-        {covers.slice(0, 9).map((c) => (
-          <span key={c.appid} style={{ backgroundImage: coverImage(c.name, c.appid) }} />
+        {covers.slice(0, 9).map((c, i) => (
+          <span key={c.appid} data-finished={marks.includes(i) || undefined} style={{ backgroundImage: coverImage(c.name, c.appid) }} />
         ))}
       </div>
-      <div className="rw-card-fade" style={{ backgroundImage: fade }} />
     </div>
   );
 }
 
-function Face({ name, handle, showName, period, lead, shape, narrow, theme, snug }: Omit<ShareCardProps, "mosaic" | "look"> & { theme: Theme; snug: boolean }) {
+function Face({ name, handle, showName, period, lead, shape, narrow, theme }: Omit<ShareCardProps, "mosaic" | "marks" | "look"> & { theme: Theme }) {
   const big = { fontSize: leadSize(lead.key, shape, narrow), backgroundImage: `linear-gradient(180deg,${stopsCss(theme.text)})` };
   return (
-    <div className="rw-card-face" style={snug ? { gap: 11 } : undefined}>
+    <div className="rw-card-face" style={shape === "wide" ? undefined : { flex: "1 0 auto" }}>
       <div className="rw-card-head">
         <LogoMark size={20} />
-        <span>moth</span>
+        <span>{ADDRESS}</span>
         <span>{period}</span>
       </div>
       {showName && (
@@ -110,7 +109,7 @@ function DecoCanvas({ style, styleId, look, shape, period, big }: { style: CardS
 }
 
 export function ShareCard(props: ShareCardProps) {
-  const { look, shape, mosaic, narrow, period } = props;
+  const { look, shape, mosaic, marks, narrow, period } = props;
   const still = useReducedMotion();
   const { id: styleId, rewindFx } = useThemeSpec();
   const framed = rewindFx === "frame";
@@ -126,9 +125,9 @@ export function ShareCard(props: ShareCardProps) {
       {!still && !framed && <MothSwarm pad={40} n={14} size={1.5} behind />}
       <div className="rw-card-inner" style={inner}>
         <span aria-hidden="true" className="rw-card-sweep" />
-        {mosaic.length > 0 && <Mosaic covers={mosaic} shape={shape} row={row} base={theme.base} />}
+        {mosaic.length > 0 && <Mosaic covers={mosaic} marks={marks} shape={shape} row={row} />}
         <DecoCanvas style={style} styleId={styleId} look={look} shape={shape} period={period} big={`${props.lead.big}|${props.showName}|${narrow}`} />
-        <Face {...props} theme={theme} snug={false} />
+        <Face {...props} theme={theme} />
       </div>
     </div>
   );

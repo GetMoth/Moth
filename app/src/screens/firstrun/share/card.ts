@@ -117,10 +117,11 @@ function drawText(ctx: CanvasRenderingContext2D, area: Box, spec: FirstRunShareS
 export function drawFirstRunCard(ctx: CanvasRenderingContext2D, spec: FirstRunShareSpec, pics: Array<Picture | null>) {
   const theme = THEMES.dusk;
   const { w, h } = FIRST_RUN_SIZES[spec.shape];
-  const inner = drawFrame(ctx, { x: 0, y: 0, w, h }, theme);
-  const { mosaic, text } = layoutRegions(spec, inner);
-  if (mosaic) drawMosaic(ctx, { region: mosaic, pics, theme, shape: spec.shape === "landscape" ? "wide" : "story" });
-  drawText(ctx, text, spec, theme);
+  const inner = drawFrame(ctx, { x: 0, y: 0, w, h }, theme, 24, (inside) => {
+    const { mosaic } = layoutRegions(spec, inside);
+    if (mosaic) drawMosaic(ctx, { region: mosaic, pics, shape: spec.shape === "landscape" ? "wide" : "story" });
+  });
+  drawText(ctx, layoutRegions(spec, inner).text, spec, theme);
 }
 
 export async function renderFirstRunImage(spec: FirstRunShareSpec, deps: RenderDeps): Promise<Blob> {

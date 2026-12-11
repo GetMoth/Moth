@@ -1,4 +1,5 @@
 import { t } from "../../../i18n/t";
+import { themeSpec } from "../../../themes";
 export type Look = "dusk" | "ember" | "aurora";
 export type Shape = "story" | "square" | "wide";
 
@@ -48,7 +49,7 @@ export const THEMES: Record<Look, Theme> = {
 /** Ink for the card's text on its own ground: main, secondary, quiet, the rule line and the footer's accent. */
 export type Ink = { text: string; dim: string; faint: string; line: string; accent: string };
 
-export type Deco = "lamp";
+export type Deco = "lamp" | "none";
 
 /** The card as each app theme draws it: three looks in that theme's colours, its ink, corner radius and effect. */
 export type CardStyle = { looks: Record<Look, Theme>; ink: Ink; radius: number; deco: Deco; mark: readonly Stop[] };
@@ -63,7 +64,13 @@ export const CARD_STYLES: Record<string, CardStyle> = {
   },
 };
 
-export const cardStyle = (theme: string): CardStyle => CARD_STYLES[theme] ?? CARD_STYLES.night!;
+/** A theme's own card: built in, or from its unlocked pack, else Night's. A pack's card has no drawn effect. */
+export function cardStyle(theme: string): CardStyle {
+  const own = CARD_STYLES[theme];
+  if (own) return own;
+  const card = themeSpec(theme).card;
+  return card ? { ...card, deco: "none" } : CARD_STYLES.night!;
+}
 
 export const isLook = (k: string): k is Look => k in THEMES;
 export const isShape = (k: string): k is Shape => k in SHAPE_SPECS;
@@ -83,7 +90,7 @@ export type ShapeSpec = {
 export const SHAPE_SPECS: Record<Shape, ShapeSpec> = {
   story: { width: 300, ratio: 9 / 16, mosaic: 0.36, stats: 6, png: 1080 },
   square: { width: 420, ratio: 1, mosaic: 0.3, stats: 3, png: 1080 },
-  wide: { width: 580, ratio: 1200 / 630, mosaic: 0.4, stats: 3, png: 1200 },
+  wide: { width: 580, ratio: 1200 / 630, mosaic: 0.46, stats: 3, png: 1200 },
 };
 
 export const NARROW_PX = 520;

@@ -860,10 +860,6 @@
                 "label": "nap"
               },
               {
-                "value": "1",
-                "label": "hozzáadva"
-              },
-              {
                 "value": "22:00",
                 "label": "csúcsóra"
               },
@@ -898,16 +894,16 @@
                 "label": "nap"
               },
               {
-                "value": "1",
-                "label": "hozzáadva"
-              },
-              {
                 "value": "22:00",
                 "label": "csúcsóra"
               },
               {
                 "value": "4",
                 "label": "napos sorozat"
+              },
+              {
+                "value": "40",
+                "label": "menet"
               }
             ],
             "footer": "A gyűjtő · Action"
@@ -932,16 +928,16 @@
                 "label": "nap"
               },
               {
-                "value": "1",
-                "label": "hozzáadva"
-              },
-              {
                 "value": "22:00",
                 "label": "csúcsóra"
               },
               {
                 "value": "4",
                 "label": "napos sorozat"
+              },
+              {
+                "value": "40",
+                "label": "menet"
               }
             ],
             "footer": "A gyűjtő · Action"
@@ -966,16 +962,16 @@
                 "label": "nap"
               },
               {
-                "value": "1",
-                "label": "hozzáadva"
-              },
-              {
                 "value": "22:00",
                 "label": "csúcsóra"
               },
               {
                 "value": "4",
                 "label": "napos sorozat"
+              },
+              {
+                "value": "40",
+                "label": "menet"
               }
             ],
             "footer": "Főleg action"
@@ -1019,6 +1015,7 @@
             "name": "Inscryption"
           }
         ],
+        "finished": [],
         "covers_allowed": true,
         "show_nudge": true,
         "nudge": [

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ShareRenderError, drawShareCard, layoutLead, mosaicCells, renderShareImage, splitInner, type RenderDeps, type ShareSpec } from "./canvas";
+import { ADDRESS, ShareRenderError, arrangeMosaic, drawShareCard, layoutLead, mosaicCells, renderShareImage, splitInner, textNeeds, type RenderDeps, type ShareSpec } from "./canvas";
 import { cardSize } from "./draw";
 import { SHAPE_SPECS, leadSize } from "./theme";
 
@@ -62,7 +62,7 @@ describe("name and handle", () => {
     const { ctx, calls } = recording();
     drawShareCard(ctx, spec(), []);
     const all = texts(calls);
-    expect(all.indexOf("Mira")).toBeGreaterThan(all.indexOf("moth"));
+    expect(all.indexOf("Mira")).toBeGreaterThan(all.indexOf(ADDRESS));
     expect(all.indexOf("Mira")).toBeLessThan(all.indexOf("hours played"));
     expect(all[all.indexOf("Mira") + 1]).toBe("@mira.plays");
     expect(all).toContain("2026");
@@ -122,9 +122,45 @@ describe("splitInner", () => {
   });
   it("puts the mosaic on the right for Wide", () => {
     const { mosaic, text } = splitInner(inner, "wide", true);
-    expect(mosaic?.w).toBeCloseTo(40);
-    expect(mosaic?.x).toBeCloseTo(62);
-    expect(text).toEqual({ ...inner, w: 60 });
+    expect(mosaic?.w).toBeCloseTo(46);
+    expect(mosaic?.x).toBeCloseTo(56);
+    expect(text.w).toBeCloseTo(54);
+  });
+  it("gives up mosaic height on Story so the text, footer included, fits", () => {
+    const { mosaic, text } = splitInner(inner, "story", true, 180);
+    expect(text.h).toBe(180);
+    expect(mosaic?.h).toBe(20);
+  });
+});
+
+describe("the footer", () => {
+  it("stays on a Story card with a name, a handle and six stats", () => {
+    const calls: Array<[string, number, number]> = [];
+    const { ctx } = fakeContext();
+    const rec = new Proxy(ctx as unknown as Record<string, unknown>, {
+      get: (t, k: string) => (k === "fillText" ? (s: string, x: number, y: number) => calls.push([s, x, y]) : t[k]),
+    }) as unknown as CanvasRenderingContext2D;
+    const six = { ...lead, stats: Array.from({ length: 6 }, (_, i) => ({ value: String(i), label: `s${i}` })) };
+    drawShareCard(rec, spec({ lead: six, mosaic: Array.from({ length: 9 }, (_, i) => ({ appid: String(i), name: `G${i}` })) }), []);
+    const foot = calls.find(([s]) => s === "The Marathoner")!;
+    expect(foot[2] + 16).toBeLessThanOrEqual(cardSize("story").h - 2);
+    expect(textNeeds(rec, { x: 2, y: 2, w: 296, h: 500 }, spec({ lead: six }))).toBeGreaterThan(300);
+  });
+});
+
+describe("finished covers", () => {
+  const covers = Array.from({ length: 9 }, (_, i) => ({ appid: `a${i}`, name: `G${i}` }));
+  it("move into the middle row the shape shows best, and are the slots marked", () => {
+    const story = arrangeMosaic(covers, ["a7", "a8"], "story");
+    expect(story.marks).toEqual([3, 4]);
+    expect([story.covers[4]!.appid, story.covers[3]!.appid]).toEqual(["a7", "a8"]);
+    const wide = arrangeMosaic(covers, ["a7", "a8"], "wide");
+    expect(wide.marks).toEqual([4, 5]);
+    expect(arrangeMosaic(covers, ["a1", "a2", "a5", "a6"], "story").marks).toHaveLength(4);
+    expect(new Set(wide.covers.map((c) => c.appid)).size).toBe(9);
+  });
+  it("leave the order alone when nothing was finished", () => {
+    expect(arrangeMosaic(covers, [], "story")).toEqual({ covers, marks: [] });
   });
 });
 

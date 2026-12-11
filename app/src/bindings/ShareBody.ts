@@ -23,4 +23,8 @@ note: string, default_lead: string, leads: Array<ShareLead>,
 /**
  * The top covers; empty when the top-games switch is off.
  */
-mosaic: Array<CoverRef>, covers_allowed: boolean, show_nudge: boolean, nudge: Array<TextPart>, nudge_cta: string, };
+mosaic: Array<CoverRef>, 
+/**
+ * Appids of the mosaic covers finished in the period; the card marks them.
+ */
+finished: Array<string>, covers_allowed: boolean, show_nudge: boolean, nudge: Array<TextPart>, nudge_cta: string, };
