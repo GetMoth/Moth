@@ -93,9 +93,9 @@ describe("lead size", () => {
     expect(leadSize("unknown", "story", false)).toBe(64);
   });
 
-  it("scales .62x on narrow screens except Story", () => {
+  it("scales .62x on narrow screens only on Post; Wide shrinks as a whole instead", () => {
     expect(leadSize("hours", "square", true)).toBe(Math.round(64 * 0.62));
-    expect(leadSize("hours", "wide", true)).toBe(Math.round(56 * 0.62));
+    expect(leadSize("hours", "wide", true)).toBe(56);
     expect(leadSize("hours", "story", true)).toBe(64);
   });
 
