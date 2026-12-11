@@ -54,6 +54,9 @@ pub const STEAM_SHORTCUT_SOURCE: &str = "steam_shortcut";
 /// Gives each library game a Steam shortcut names its before-Moth hours (`steam_shortcuts::baselines`): written once,
 /// like the phone's baseline, so later play counts through Moth's own sessions.
 pub fn record_steam_shortcuts(conn: &Connection, shortcuts: &[LocalShortcut], steam_id: Option<&str>, today: &str) -> Result<usize> {
+    if shortcuts.is_empty() {
+        return Ok(0);
+    }
     let uuid = crate::repo::current_user(conn)?;
     let have = load_by_appid(conn, &uuid)?;
     let owned = crate::views::merged_owned(conn, steam_id)?;
@@ -66,6 +69,9 @@ pub fn record_steam_shortcuts(conn: &Connection, shortcuts: &[LocalShortcut], st
         .map(|(appid, o)| ShortcutTarget { appid, name: &o.name, store_minutes: o.playtime_minutes, recorded_minutes: recorded.get(appid).copied().unwrap_or(0.0), has_number: have.contains_key(appid) })
         .collect();
     let found = baselines(shortcuts, &targets);
+    if found.is_empty() {
+        return Ok(0);
+    }
     crate::db::write(conn, |c| {
         for (appid, hours) in &found {
             upsert(c, &uuid, &ImportedRow { appid: appid.clone(), hours: *hours, source: STEAM_SHORTCUT_SOURCE.into(), imported_at: today.into() })?;
@@ -87,25 +93,33 @@ pub fn record_lutris(conn: &Connection, played: &HashMap<String, f64>, today: &s
     let uuid = crate::repo::current_user(conn)?;
     let have = load_by_appid(conn, &uuid)?;
     let mut waiting: Vec<(&String, &f64)> = played.iter().filter(|(appid, _)| !have.contains_key(*appid)).collect();
+    if waiting.is_empty() {
+        return Ok(0);
+    }
     waiting.sort_by(|a, b| a.0.cmp(b.0));
-    crate::db::write(conn, |c| {
-        let mut written = 0;
-        for (appid, minutes) in waiting {
-            let (in_library, store_minutes, recorded): (bool, i64, f64) = c.query_row(
-                "SELECT EXISTS(SELECT 1 FROM local_games WHERE appid = ?1) OR EXISTS(SELECT 1 FROM owned_games WHERE appid = ?1), \
-                 (SELECT coalesce(max(playtime_minutes), 0) FROM owned_games WHERE appid = ?1), \
-                 (SELECT coalesce(sum(minutes), 0.0) FROM sessions WHERE appid = ?1)",
-                [appid],
-                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
-            )?;
-            let hours = (minutes - recorded.max(0.0)) / 60.0;
-            if !in_library || store_minutes > 0 || hours <= 0.0 || !moth_core::data_io::hours_ok(hours) {
-                continue;
-            }
-            upsert(c, &uuid, &ImportedRow { appid: appid.clone(), hours: (hours * 100.0).round() / 100.0, source: LUTRIS_SOURCE.into(), imported_at: today.into() })?;
-            written += 1;
+    let mut to_write = Vec::new();
+    for (appid, minutes) in waiting {
+        let (in_library, store_minutes, recorded): (bool, i64, f64) = conn.query_row(
+            "SELECT EXISTS(SELECT 1 FROM local_games WHERE appid = ?1) OR EXISTS(SELECT 1 FROM owned_games WHERE appid = ?1), \
+             (SELECT coalesce(max(playtime_minutes), 0) FROM owned_games WHERE appid = ?1), \
+             (SELECT coalesce(sum(minutes), 0.0) FROM sessions WHERE appid = ?1)",
+            [appid],
+            |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+        )?;
+        let hours = (minutes - recorded.max(0.0)) / 60.0;
+        if !in_library || store_minutes > 0 || hours <= 0.0 || !moth_core::data_io::hours_ok(hours) {
+            continue;
         }
-        Ok(written)
+        to_write.push(ImportedRow { appid: appid.clone(), hours: (hours * 100.0).round() / 100.0, source: LUTRIS_SOURCE.into(), imported_at: today.into() });
+    }
+    if to_write.is_empty() {
+        return Ok(0);
+    }
+    crate::db::write(conn, |c| {
+        for row in &to_write {
+            upsert(c, &uuid, row)?;
+        }
+        Ok(to_write.len())
     })
 }
 
