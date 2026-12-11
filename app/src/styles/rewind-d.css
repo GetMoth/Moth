@@ -9,7 +9,7 @@
 
 .rw-sheet-wrap { position: fixed; inset: 0; z-index: 20; display: flex; align-items: flex-end; }
 .rw-sheet-backdrop { position: absolute; inset: 0; background: color-mix(in srgb, var(--c-bg) 60%, transparent); }
-.rw-sheet { position: relative; width: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px; padding: 12px 20px calc(20px + env(safe-area-inset-bottom, 0px)); max-height: 85%; overflow-y: auto; border-radius: 22px 22px 0 0; background: var(--c-surface); box-shadow: 0 -1px 0 var(--c-strong-ring), 0 -30px 80px -20px color-mix(in srgb, var(--p-night-1) 80%, transparent); outline: none; animation: rwSheet 0.35s var(--rw-ease, cubic-bezier(0.2, 0.8, 0.2, 1)) both; }
+.rw-sheet { position: relative; width: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px; padding: 12px 20px calc(20px + env(safe-area-inset-bottom, 0px)); max-height: 85%; overflow-y: auto; overscroll-behavior: contain; border-radius: 22px 22px 0 0; background: var(--c-surface); box-shadow: 0 -1px 0 var(--c-strong-ring), 0 -30px 80px -20px color-mix(in srgb, var(--p-night-1) 80%, transparent); outline: none; animation: rwSheet 0.35s var(--rw-ease, cubic-bezier(0.2, 0.8, 0.2, 1)) both; }
 .rw-sheet-grip { align-self: center; width: 40px; height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--c-text) 25%, transparent); }
 .rw-sheet .rw-switch-row { max-width: none; min-height: 44px; }
 .rw-sheet-done { align-self: stretch; }

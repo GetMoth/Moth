@@ -598,7 +598,7 @@
 .pf-found > :last-child { color: var(--c-text-4); }
 .pf-icon { flex: none; display: block; width: 20px; height: 20px; border-radius: 5px; background: var(--p-mist-6) center / cover no-repeat; }
 .pf-backdrop { position: fixed; inset: 0; z-index: 60; background: rgba(5, 4, 10, 0.62); }
-.pf-sheet { position: fixed; inset-inline-start: 0; inset-inline-end: 0; bottom: 0; z-index: 61; max-height: 84vh; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 10px 16px calc(env(safe-area-inset-bottom, 0px) + 20px); border-radius: 20px 20px 0 0; background: var(--c-surface); box-shadow: 0 -20px 50px -10px color-mix(in srgb, var(--p-night-1) 80%, transparent), inset 0 1px 0 color-mix(in srgb, var(--c-text) 8%, transparent); color: var(--c-text); }
+.pf-sheet { position: fixed; inset-inline-start: 0; inset-inline-end: 0; bottom: 0; z-index: 61; max-height: 84vh; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 10px; padding: 10px 16px calc(env(safe-area-inset-bottom, 0px) + 20px); border-radius: 20px 20px 0 0; background: var(--c-surface); box-shadow: 0 -20px 50px -10px color-mix(in srgb, var(--p-night-1) 80%, transparent), inset 0 1px 0 color-mix(in srgb, var(--c-text) 8%, transparent); color: var(--c-text); }
 .pf-grab { align-self: center; width: 36px; height: 4px; border-radius: 2px; background: var(--p-mist-9); }
 .pf-title { margin: 4px 0 0; font: 600 18px var(--font-heading); }
 .pf-sub { margin: 0; font: 400 13px / 1.4 var(--font-body); color: var(--c-text-3); }

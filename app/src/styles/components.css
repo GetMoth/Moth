@@ -53,19 +53,21 @@
 .dialog-backdrop { z-index: var(--z-dialog); animation: mothFade 0.2s; }
 .dialog { max-height: calc(100vh / var(--ui-zoom, 1) - 32px); overflow: hidden; }
 .dialog .dialog-head { flex: none; }
-.dialog .dialog-body { overflow-y: auto; min-height: 0; }
+.dialog .dialog-body { overflow-y: auto; min-height: 0; overscroll-behavior: contain; }
 .dialog .dialog-actions { flex: none; }
 .dialog:focus { outline: none; }
 
 .m-sheet-backdrop {
   position: fixed; inset: 0; z-index: var(--z-sheet-backdrop);
   background: color-mix(in srgb, var(--color-neutral-900) 55%, transparent); animation: mothFade 0.25s;
+  touch-action: none; overscroll-behavior: contain;
 }
 .m-sheet {
   position: fixed; top: 0; inset-inline-end: 0; bottom: 0; z-index: var(--z-sheet); width: min(500px, 100vw);
-  overflow-y: auto; background: var(--c-sheet); box-shadow: var(--shadow-sheet);
+  overflow-y: auto; overscroll-behavior: contain; background: var(--c-sheet); box-shadow: var(--shadow-sheet);
   animation: mothSheet 0.35s var(--ease-out);
 }
+html:has(.m-sheet, .dialog-backdrop) { overflow: hidden; scrollbar-gutter: stable; }
 .m-sheet:focus { outline: none; }
 .m-sheet-wash {
   position: absolute; inset-inline-start: 0; inset-inline-end: 0; top: 0; height: 320px; pointer-events: none;
