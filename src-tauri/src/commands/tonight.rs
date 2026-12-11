@@ -306,7 +306,7 @@ pub fn get_release_moved(state: State<AppState>) -> IpcResult<Vec<moth_core::fin
     if moved.is_empty() {
         return Ok(Vec::new());
     }
-    let world = crate::library::World::load(&conn, &state.data_dir).map_err(|e| e.to_string())?;
+    let world = crate::library::World::shared(&conn, &state.data_dir).map_err(|e| e.to_string())?;
     let name_of = |id: &str| world.cards.iter().find(|c| c.appid == id).map(|c| c.name.clone());
     Ok(moth_core::finish_release::moved_rows(repo::language(&conn), &moved, &name_of, chrono::Local::now().date_naive()))
 }

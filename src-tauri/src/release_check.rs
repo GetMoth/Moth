@@ -222,7 +222,7 @@ fn check_at(ep: &Endpoints, now: chrono::DateTime<chrono::Local>, data_dir: &Pat
 /// Every wishlist game and DLC not out yet, plus the upcoming DLC Steam lists for owned games the person is into
 /// (the card's rule, `moth_core::world::offered_dlc`), for the goal picker: soonest first, undated last (`moth_core::release_check::upcoming`). Reads only.
 pub fn upcoming_releases(conn: &rusqlite::Connection, data_dir: &Path) -> Result<Vec<rules::UpcomingRelease>> {
-    let w = crate::library::World::load(conn, data_dir)?;
+    let w = crate::library::World::shared(conn, data_dir)?;
     let dates = crate::json_io::read_json(&data_dir.join("release_dates.json"))?;
     let steam_types = crate::bridge::read_steam_types(data_dir).unwrap_or_default();
     let name_of = |appid: &str| w.card(appid).map_or_else(|| appid.to_string(), |c| c.name.clone());

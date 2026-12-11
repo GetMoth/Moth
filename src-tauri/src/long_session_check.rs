@@ -22,7 +22,7 @@ fn answered(conn: &Connection, uuid: &str) -> rusqlite::Result<HashSet<i64>> {
 
 pub fn find(conn: &Connection, data_dir: &std::path::Path) -> anyhow::Result<Vec<LongSession>> {
     let uuid = crate::repo::current_user(conn)?;
-    let world = crate::library::World::load(conn, data_dir)?;
+    let world = crate::library::World::shared(conn, data_dir)?;
     let names: std::collections::HashMap<&str, &str> = world.cards.iter().map(|c| (c.appid.as_str(), c.name.as_str())).collect();
     let facts: Vec<SessionFact> = world
         .sessions

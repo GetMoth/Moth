@@ -27,6 +27,17 @@ fn perf_views() {
     let day = chrono::Local::now().date_naive();
     time("db::open", 20, || crate::db::open(&dir.join("moth.sqlite3")).unwrap());
     time("World::load", 10, || crate::library::World::load(&conn, &dir).unwrap());
+    time("World::shared (warm)", 10, || crate::library::World::shared(&conn, &dir).unwrap());
+    let cold = || crate::library::forget_shared();
+    time("library cmd (cold)", 10, || {
+        cold();
+        crate::library::library_view(&crate::library::World::shared(&conn, &dir).unwrap())
+    });
+    time("library cmd (warm)", 10, || crate::library::library_view(&crate::library::World::shared(&conn, &dir).unwrap()));
+    time("year::build_day (cold)", 10, || {
+        cold();
+        crate::year::build_day(&conn, &dir, day).unwrap()
+    });
     let rows = crate::repo::load_sessions(&conn).unwrap();
     time("placement::load_rows", 10, || crate::placement::Loaded::load_rows(&conn, &rows, &chrono::Local, chrono::Utc::now()).unwrap());
     let loaded = crate::placement::Loaded::load_rows(&conn, &rows, &chrono::Local, chrono::Utc::now()).unwrap();

@@ -288,7 +288,7 @@ pub fn snapshot(state: &AppState) -> anyhow::Result<HealthSnapshot> {
     let uuid = crate::repo::current_user(&conn)?;
     let toggles = crate::repo::load_settings_toggles(&conn, &uuid)?;
     let values = crate::repo::load_settings_values(&conn, &uuid)?;
-    let world = crate::library::World::load(&conn, &state.data_dir)?;
+    let world = crate::library::World::shared(&conn, &state.data_dir)?;
     let c = crate::settings::connections(&state.repo_root, &state.data_dir);
     let stores: Vec<String> = [("steam", c.steam), ("gog", c.gog), ("epic", c.epic), ("itch", c.itch), ("xbox", c.xbox)].into_iter().filter(|(_, on)| *on).map(|(id, _)| id.to_string()).collect();
     let (focus, idle) = DETECTION.lock().unwrap_or_else(|p| p.into_inner()).clone().unwrap_or_else(|| ("recording hasn't started yet".into(), "recording hasn't started yet".into()));
@@ -320,7 +320,7 @@ pub fn snapshot(state: &AppState) -> anyhow::Result<HealthSnapshot> {
 pub(crate) fn scrub_context(state: &AppState) -> ScrubContext {
     let mut ctx = ScrubContext { home: home_dir(), user: user_name(), ..Default::default() };
     if let Ok(conn) = state.open() {
-        if let Ok(world) = crate::library::World::load(&conn, &state.data_dir) {
+        if let Ok(world) = crate::library::World::shared(&conn, &state.data_dir) {
             for card in &world.cards {
                 ctx.names.push(card.name.clone());
                 ctx.ids.push(card.appid.clone());

@@ -17,7 +17,7 @@ use crate::library::World;
 use crate::repo;
 
 pub fn build_view(conn: &Connection, data_dir: &Path) -> Result<PublicPageView> {
-    let world = World::load(conn, data_dir)?;
+    let world = World::shared(conn, data_dir)?;
     let year = crate::year::input(conn, &world, YearQuery::default())?;
     let last_year = moth_core::rewind_view::RewindScope::Year { year: chrono::Datelike::year(&world.today()) - 1 };
     let rewind = moth_core::rewind_view::RewindEntry { playable: crate::rewind::plays(conn, data_dir, last_year), ..crate::year::build_view(conn, data_dir, YearQuery::default())?.card.rewind };

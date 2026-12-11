@@ -323,7 +323,7 @@ pub fn add_phone_games(state: State<AppState>, wiping: State<crate::wiping::Wipi
     let now = chrono::Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Secs, true);
     let (joined, created, failed) = add_items(&mut conn, items, &now);
     schedule_background(&conn);
-    let w = crate::library::World::load(&conn, &state.data_dir).map_err(|e| e.to_string())?;
+    let w = crate::library::World::shared(&conn, &state.data_dir).map_err(|e| e.to_string())?;
     let n = joined + created;
     let lang = w.lang();
     let toast = match (n, failed.len()) {

@@ -177,7 +177,7 @@ fn input_with(conn: &Connection, world: &World, query: YearQuery, with_untracked
 }
 
 pub fn build_view(conn: &Connection, data_dir: &Path, query: YearQuery) -> Result<YearView> {
-    let world = World::load(conn, data_dir)?;
+    let world = World::shared(conn, data_dir)?;
     let mut input = input(conn, &world, query)?;
     input.avatar_url = crate::avatar::url(data_dir);
     let mut view = year_view::build(&input);
@@ -186,7 +186,7 @@ pub fn build_view(conn: &Connection, data_dir: &Path, query: YearQuery) -> Resul
 }
 
 pub fn build_nights(conn: &Connection, data_dir: &Path, week: i64) -> Result<year_view::NightsView> {
-    let world = World::load(conn, data_dir)?;
+    let world = World::shared(conn, data_dir)?;
     Ok(year_view::build_nights(&input(conn, &world, YearQuery { week, ..YearQuery::default() })?))
 }
 
@@ -212,7 +212,7 @@ pub fn get_nights_view(state: State<AppState>, week: Option<i64>) -> IpcResult<y
 }
 
 pub fn build_day(conn: &Connection, data_dir: &Path, date: NaiveDate) -> Result<year_view::DayLog> {
-    let world = World::load(conn, data_dir)?;
+    let world = World::shared(conn, data_dir)?;
     Ok(year_view::build_day(&input_with(conn, &world, YearQuery::default(), false)?, date))
 }
 

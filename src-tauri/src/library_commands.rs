@@ -3,6 +3,8 @@
 //! token, the way `TonightChange` does for Tonight.
 
 use crate::ipc::IpcResult;
+use std::sync::Arc;
+
 use chrono::{Duration, NaiveDateTime};
 use rusqlite::Connection;
 use serde::{Deserialize, Serialize};
@@ -53,21 +55,21 @@ pub(crate) fn err(e: impl ToString) -> String {
     e.to_string()
 }
 
-pub(crate) fn load(state: &AppState) -> Result<(Connection, World), String> {
+pub(crate) fn load(state: &AppState) -> Result<(Connection, Arc<World>), String> {
     let conn = state.open()?;
-    let world = World::load(&conn, &state.data_dir).map_err(err)?;
+    let world = World::shared(&conn, &state.data_dir).map_err(err)?;
     Ok((conn, world))
 }
 
-pub(crate) fn load_read(state: &AppState) -> Result<(Connection, World), String> {
+pub(crate) fn load_read(state: &AppState) -> Result<(Connection, Arc<World>), String> {
     let conn = state.open_read()?;
-    let world = World::load(&conn, &state.data_dir).map_err(err)?;
+    let world = World::shared(&conn, &state.data_dir).map_err(err)?;
     Ok((conn, world))
 }
 
 pub(crate) fn respond(state: &AppState, conn: &mut Connection, undo: &UndoStore, entry: UndoEntry, card: Option<&str>, toast: String) -> Change {
     let (built, token) = crate::undo::push_then_build(conn, undo, entry, |c| {
-        let w = World::load(c, &state.data_dir).map_err(err)?;
+        let w = World::shared(c, &state.data_dir).map_err(err)?;
         Ok((library::library_view(&w), card.and_then(|a| library::card_view(&w, a))))
     })?;
     Ok(LibraryChange { library: built.0, card: built.1, toast, undo: token })
@@ -87,7 +89,7 @@ fn save_prefs_change(conn: &Connection, before: Prefs, after: Prefs) -> Result<U
 pub(crate) fn change(state: &AppState, undo: &UndoStore, card: Option<&str>, mutate: impl FnOnce(&World, &mut Prefs) -> Result<String, String>) -> Change {
     let mut conn = state.open()?;
     let (entry, toast) = crate::db::write_msg(&conn, |c| {
-        let world = World::load(c, &state.data_dir).map_err(err)?;
+        let world = World::shared(c, &state.data_dir).map_err(err)?;
         let before = world.prefs.clone();
         let mut after = before.clone();
         let toast = mutate(&world, &mut after)?;

@@ -213,7 +213,21 @@ impl Run<'_> {
         let update = update_library(&mut self.conn, &env, account, self.scope, self.config.steam_id.clone().filter(|_| self.config.linked)).map_err(|e| e.to_string())?;
         self.tell_counts(&update);
         self.update.absorb(update);
+        self.steam_shortcut_hours();
         Ok(())
+    }
+
+    /// The hours Steam kept for the non-Steam shortcuts of the linked account, on the library games they name; read under the same switches as `local_steam`.
+    fn steam_shortcut_hours(&self) {
+        let Some(id) = self.config.steam_id.as_deref().filter(|_| self.env.read_this_pc && self.config.linked && in_scope(self.scope, Store::Steam) && !self.steam_off) else { return };
+        let shortcuts = crate::steam_local_read::read_shortcuts(&crate::installed_scan::Env::from_process(None, vec![]), Some(id), crate::first_run_steam::remembered_folder(self.env.data_dir).as_deref());
+        if shortcuts.is_empty() {
+            return;
+        }
+        match crate::imported_hours::record_steam_shortcuts(&self.conn, &shortcuts, Some(id), &chrono::Local::now().date_naive().to_string()) {
+            Ok(n) => log::info!("steam shortcuts read={} hours_written={n}", shortcuts.len()),
+            Err(e) => log::warn!("steam shortcuts: the hours were not written: {e:#}"),
+        }
     }
 
     fn tell_counts(&self, update: &LibraryUpdate) {
