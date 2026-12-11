@@ -5,12 +5,15 @@ import type { CardHeader } from "../../bindings/CardHeader";
 import { Button } from "../../components/Button";
 import { Icon } from "../../components/Icon";
 import { Switch } from "../../components/Switch";
+import { Deferred } from "../../shell/Deferred";
 import { useDisplay } from "../../shell/display";
+import { lazyNamed, openWhenLoaded } from "../../shell/lazyLoad";
 import { useUndoable } from "../../shell/useUndoable";
-import { GoalPicker } from "../tonight/GoalPicker";
 import { MoreMenu } from "./MoreMenu";
 import type { CardMutations } from "./useCardMutations";
 import { t } from "../../i18n/t";
+
+const GoalPicker = lazyNamed(() => import("../tonight/GoalPicker"), "GoalPicker");
 
 type Props = { header: CardHeader; actions: CardActions; mutations: CardMutations; onAddCloud: () => void };
 
@@ -75,11 +78,15 @@ export function CardActionBar({ header, actions, mutations, onAddCloud }: Props)
       )}
       <Extra extra={actions.extra} mutations={mutations} tv={tv} />
       {actions.goal_before && (
-        <Button variant="secondary" icon="flag-banner" aria-haspopup="dialog" onClick={() => setPicking(true)} {...slot(tv, "goal")}>
+        <Button variant="secondary" icon="flag-banner" aria-haspopup="dialog" onClick={() => openWhenLoaded([GoalPicker], () => setPicking(true))} {...slot(tv, "goal")}>
           {actions.goal_before}
         </Button>
       )}
-      {picking && <GoalPicker item={{ appid: header.appid, name: header.name }} onClose={() => setPicking(false)} onPick={(appids) => void undoable(() => api.setGoalBefore(appids, header.appid))} />}
+      {picking && (
+        <Deferred>
+          <GoalPicker item={{ appid: header.appid, name: header.name }} onClose={() => setPicking(false)} onPick={(appids) => void undoable(() => api.setGoalBefore(appids, header.appid))} />
+        </Deferred>
+      )}
       <MoreMenu appid={header.appid} name={header.name} hidden={actions.hidden || actions.hide_reason !== null} wishlist={wishlist} scope="card" mutations={mutations} onAddCloud={onAddCloud} />
     </div>
   );

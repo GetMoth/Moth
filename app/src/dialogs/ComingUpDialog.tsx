@@ -7,11 +7,14 @@ import { Dialog } from "../components/Dialog";
 import { DialogError } from "../components/DialogError";
 import { useToast } from "../components/toast-context";
 import { RadarRow } from "../screens/tonight/Radar";
+import { Deferred } from "../shell/Deferred";
 import { useShell } from "../shell/context";
+import { lazyNamed, openWhenLoaded } from "../shell/lazyLoad";
 import { useOverlays } from "../shell/overlayContext";
 import { messageOf, useUndoable } from "../shell/useUndoable";
-import { GoalPicker } from "../screens/tonight/GoalPicker";
 import { t } from "../i18n/t";
+
+const GoalPicker = lazyNamed(() => import("../screens/tonight/GoalPicker"), "GoalPicker");
 
 type FilterKey = "all" | "wishlist" | "dlc";
 
@@ -91,7 +94,7 @@ export function ComingUpDialog({ onClose }: { onClose: () => void }) {
                   {m.label} <span>{items.length}</span>
                 </h3>
                 {items.map((item) => (
-                  <RadarRow key={item.appid} item={item} onOpen={() => open(item.dlc_of?.appid ?? item.appid)} onAct={() => void act(item)} onGoal={item.out ? null : item.dlc_of ? () => goal(item.dlc_of!.appid, item) : () => setPicking(item)} />
+                  <RadarRow key={item.appid} item={item} onOpen={() => open(item.dlc_of?.appid ?? item.appid)} onAct={() => void act(item)} onGoal={item.out ? null : item.dlc_of ? () => goal(item.dlc_of!.appid, item) : () => openWhenLoaded([GoalPicker], () => setPicking(item))} />
                 ))}
               </section>
             );
@@ -99,7 +102,11 @@ export function ComingUpDialog({ onClose }: { onClose: () => void }) {
           {!view.months.some((m) => m.items.some((i) => keep(filter, i))) && <p className="dg-coming-note">{view.empty}</p>}
         </>
       )}
-      {picking && <GoalPicker item={picking} onClose={() => setPicking(null)} onPick={(appids) => void undoable(() => api.setGoalBefore(appids, picking.appid))} />}
+      {picking && (
+        <Deferred>
+          <GoalPicker item={picking} onClose={() => setPicking(null)} onPick={(appids) => void undoable(() => api.setGoalBefore(appids, picking.appid))} />
+        </Deferred>
+      )}
     </Dialog>
   );
 }

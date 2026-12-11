@@ -8,12 +8,15 @@ import { Icon } from "../../components/Icon";
 import { usePanel } from "../../components/panelContext";
 import { PanelBar, PanelHead, PanelList } from "../../components/PanelParts";
 import { t } from "../../i18n/t";
+import { Deferred } from "../../shell/Deferred";
 import { useShell } from "../../shell/context";
+import { lazyNamed, openWhenLoaded } from "../../shell/lazyLoad";
 import { usePhone } from "../../shell/usePhonePlatform";
-import { GoalPicker } from "./GoalPicker";
 import { radarEmpty } from "./radarEmpty";
 import { useStoreConnected } from "./useStoreConnected";
 import { whenColour } from "./wishMath";
+
+const GoalPicker = lazyNamed(() => import("./GoalPicker"), "GoalPicker");
 
 /** Design mock: the Developer adds these to RadarItem / RadarView in Rust. `stores`: where it is wishlisted; `orders`: every item's appid in each sort, so collation stays in Rust. */
 type WishItem = RadarItem & { stores?: string[]; year?: string; added_text?: string };
@@ -132,12 +135,16 @@ export function Radar({ radar, onOpen, onAdd, onAlert, onWishlist, onAll, onGoal
       ) : (
         <div className="tn-radar-list">
           {items.map((item) => {
-            const goal = item.out ? null : item.dlc_of ? () => onGoal([item.dlc_of!.appid], item) : () => setPicking(item.appid);
+            const goal = item.out ? null : item.dlc_of ? () => onGoal([item.dlc_of!.appid], item) : () => openWhenLoaded([GoalPicker], () => setPicking(item.appid));
             return <RadarRow key={item.appid} item={item} onOpen={() => onOpen(item.dlc_of?.appid ?? item.appid)} onAct={() => (item.dlc_of ? onOpen(item.dlc_of.appid) : item.out ? onAdd(item) : onAlert(item))} onGoal={goal} added={sort === "added"} fold={{ open: unfolded === item.appid, toggle: () => setUnfolded((u) => (u === item.appid ? null : item.appid)) }} />;
           })}
         </div>
       )}
-      {pickingItem && <GoalPicker item={pickingItem} onClose={() => setPicking(null)} onPick={(appids) => onGoal(appids, pickingItem)} />}
+      {pickingItem && (
+        <Deferred>
+          <GoalPicker item={pickingItem} onClose={() => setPicking(null)} onPick={(appids) => onGoal(appids, pickingItem)} />
+        </Deferred>
+      )}
       {!empty && <PanelList title={t("More on your wishlist")} max={panel?.more ? 6 : 2} rows={radar.more.map((m) => ({ key: m.appid, name: m.name, value: m.value, appid: m.appid, onOpen: () => onOpen(m.appid) }))} />}
     </section>
   );
