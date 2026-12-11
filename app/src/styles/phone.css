@@ -287,7 +287,7 @@
 .m-shell[data-phone] .yr .yp-cols { height: 64px; }
 .m-shell[data-phone] .yr .yp[data-mode="label"] .yp-bar { height: 64px; }
 .m-shell[data-phone] .yr .yp[data-chart="dots"] .yp-cols { height: auto; }
-.m-shell[data-phone] .yr .yp-group-label { font-size: 10px; padding: 0 4px; }
+.m-shell[data-phone] .yr .yp-group-label { font-size: 10px; padding: 0 2px; }
 .m-shell[data-phone] .yr .yp-list { gap: 4px; }
 .m-shell[data-phone] .yr .yp-list-title { font-size: 12px; }
 .m-shell[data-phone] .yr :not([data-all]) > .yp-row:nth-child(n+4) { display: none; }
