@@ -59,7 +59,7 @@ syn = { version = "2", features = ["full"] }
 glib = "0.18"
 wayland-client = "0.31"
 wayland-protocols = { version = "0.32", features = ["client", "staging"] }
-x11rb = { version = "0.13", features = ["screensaver"] }
+x11rb = { version = "0.14", features = ["screensaver"] }
 # Already in the tree through keyring: its error type tells a locked keyring from a missing one.
 dbus-secret-service = { version = "4.1", default-features = false }
 
