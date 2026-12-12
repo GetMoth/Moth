@@ -687,7 +687,20 @@
         }
       ],
       "same_top": null,
-      "zoom": null
+      "zoom": null,
+      "calendar": {
+        "title": "9月",
+        "weekdays": [
+          "月",
+          "火",
+          "水",
+          "木",
+          "金",
+          "土",
+          "日"
+        ],
+        "lead": 1
+      }
     },
     "chapter": {
       "month": 9,

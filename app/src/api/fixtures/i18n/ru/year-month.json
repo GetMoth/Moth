@@ -687,7 +687,20 @@
         }
       ],
       "same_top": null,
-      "zoom": null
+      "zoom": null,
+      "calendar": {
+        "title": "сентябрь",
+        "weekdays": [
+          "пн",
+          "вт",
+          "ср",
+          "чт",
+          "пт",
+          "сб",
+          "вс"
+        ],
+        "lead": 1
+      }
     },
     "chapter": {
       "month": 9,

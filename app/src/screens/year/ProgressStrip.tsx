@@ -1,6 +1,7 @@
 import { PanelCut } from "../../components/PanelParts";
 import { useState, type CSSProperties, type KeyboardEvent, type MouseEvent } from "react";
 import type { CoverRef } from "../../bindings/CoverRef";
+import type { DayCalendar } from "../../bindings/DayCalendar";
 import type { ProgressGroup } from "../../bindings/ProgressGroup";
 import type { ProgressStrip as Strip } from "../../bindings/ProgressStrip";
 import type { SameTop as Same } from "../../bindings/SameTop";
@@ -185,26 +186,27 @@ function SameTop({ same }: { same: Same }) {
   );
 }
 
-/** Phone: every day of the strip as a full-size button; days with play are marked and carry their hours. A day opens its Day sheet. */
-function DayPicker({ strip, onDay, onClose }: { strip: Strip; onDay: (unit: ProgressUnit) => void; onClose: () => void }) {
+/** Phone: the strip's days as a month calendar in the user's week; days with play are marked and carry their hours. A day opens its Day sheet. */
+function DayPicker({ strip, calendar, onDay, onClose }: { strip: Strip; calendar: DayCalendar; onDay: (unit: ProgressUnit) => void; onClose: () => void }) {
   useLayer("sheet", true, onClose);
+  const days = strip.groups.flatMap((g) => g.units).filter((u) => u.date);
   return (
-    <SideSheet label={chartLabel(strip.kind)} onClose={onClose}>
-      {strip.groups.map((g) => (
-        <section key={g.label} className="yp-pickday" aria-label={g.label}>
-          <h2 className="ss-sheet-title">{g.label}</h2>
-          <div className="yp-days">
-            {g.units
-              .filter((u) => u.date)
-              .map((u) => (
-                <button key={u.label} type="button" className="yp-day" aria-haspopup="dialog" aria-label={u.aria} data-played={u.fraction > 0} data-now={u.now} onClick={() => onDay(u)}>
-                  <span>{u.label}</span>
-                  {u.fraction > 0 && <em>{u.hours_label}</em>}
-                </button>
-              ))}
-          </div>
-        </section>
-      ))}
+    <SideSheet label={calendar.title} onClose={onClose}>
+      <h2 className="ss-sheet-title">{calendar.title}</h2>
+      <div className="yp-cal">
+        {calendar.weekdays.map((w, i) => (
+          <span key={i} className="yp-cal-wd" aria-hidden="true">
+            {w}
+          </span>
+        ))}
+        {calendar.lead > 0 && <span className="yp-cal-lead" style={{ gridColumn: `span ${calendar.lead}` }} aria-hidden="true" />}
+        {days.map((u) => (
+          <button key={u.date} type="button" className="yp-day" aria-haspopup="dialog" aria-label={u.aria} data-played={u.fraction > 0} data-now={u.now} onClick={() => onDay(u)}>
+            <b>{u.short}</b>
+            {u.fraction > 0 && <em>{u.hours_label}</em>}
+          </button>
+        ))}
+      </div>
       <div className="cd-pair">
         <Button variant="ghost" onClick={onClose}>
           {t("Close")}
@@ -226,7 +228,8 @@ export function ProgressStrip({ strip, onPick }: ProgressStripProps) {
   const [peek, setPeek] = useState<string | null>(null);
   const [day, setDay] = useState<ProgressUnit | null>(null);
   const [picking, setPicking] = useState(false);
-  const spark = useMedia(PHONE) && dots && units.some((u) => u.date);
+  const calendar = strip.calendar;
+  const spark = useMedia(PHONE) && dots && !!calendar && units.some((u) => u.date);
   const seen = units.find((u) => u.aria === peek);
   const stop = seen ?? units.find((u) => u.now) ?? (dots ? units.filter((u) => u.date).at(-1) : undefined) ?? units[0];
   const peeked = seen?.aria ?? null;
@@ -279,9 +282,10 @@ export function ProgressStrip({ strip, onPick }: ProgressStripProps) {
           </div>
         )}
       </div>
-      {picking && (
+      {picking && calendar && (
         <DayPicker
           strip={strip}
+          calendar={calendar}
           onClose={() => setPicking(false)}
           onDay={(u) => {
             setPicking(false);

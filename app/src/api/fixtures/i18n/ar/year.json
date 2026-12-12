@@ -1216,7 +1216,8 @@
         }
       ],
       "same_top": null,
-      "zoom": null
+      "zoom": null,
+      "calendar": null
     },
     "chapter": {
       "month": 9,

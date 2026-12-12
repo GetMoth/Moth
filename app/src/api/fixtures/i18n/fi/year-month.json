@@ -687,7 +687,20 @@
         }
       ],
       "same_top": null,
-      "zoom": null
+      "zoom": null,
+      "calendar": {
+        "title": "syyskuu",
+        "weekdays": [
+          "ma",
+          "ti",
+          "ke",
+          "to",
+          "pe",
+          "la",
+          "su"
+        ],
+        "lead": 1
+      }
     },
     "chapter": {
       "month": 9,
