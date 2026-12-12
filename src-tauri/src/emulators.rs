@@ -407,6 +407,35 @@ fn dolphin_config_dirs() -> Vec<PathBuf> {
     dirs
 }
 
+/// PCSX2's data folders, whose `inis/playtime.dat` holds its play time: XDG, the Flatpak's, and on Windows
+/// `Documents` and beside the program (a portable install).
+fn pcsx2_data_dirs() -> Vec<PathBuf> {
+    let mut dirs: Vec<PathBuf> = std::env::var_os("XDG_CONFIG_HOME").filter(|d| !d.is_empty()).map(|d| PathBuf::from(d).join("PCSX2")).into_iter().collect();
+    if let Some(h) = home() {
+        dirs.extend([h.join(".config/PCSX2"), h.join(".var/app/net.pcsx2.PCSX2/config/PCSX2")]);
+        if cfg!(windows) {
+            dirs.push(h.join("Documents/PCSX2"));
+        }
+    }
+    if cfg!(windows) {
+        dirs.extend(Emulator::Pcsx2.windows_paths().iter().filter_map(|p| Path::new(p).parent().map(Path::to_path_buf)));
+    }
+    dirs
+}
+
+/// The serial PCSX2 keys a plain PS2 `.iso` by: `SYSTEM.CNF` from the image's ISO 9660 root folder.
+fn ps2_serial_of(file: &Path) -> Option<String> {
+    use crate::bounded::read_at;
+    if !file.extension()?.eq_ignore_ascii_case("iso") {
+        return None;
+    }
+    let root = emulation::iso_root(&read_at(file, emulation::ISO_PVD_AT, emulation::ISO_SECTOR).ok()?)?;
+    let dir = read_at(file, root.at, u64::from(root.len.min(emulation::PS2_DIR_CAP))).ok()?;
+    let cnf = emulation::iso_find(&dir, "SYSTEM.CNF")?;
+    let text = read_at(file, cnf.at, u64::from(cnf.len.min(emulation::PS2_CNF_CAP))).ok()?;
+    emulation::ps2_serial(&String::from_utf8_lossy(&text))
+}
+
 /// The minutes in one `.lrtl` log, when its name is one of `stems`.
 fn lrtl_minutes(path: &Path, stems: &HashSet<&str>) -> Option<(String, f64)> {
     if path.extension()? != "lrtl" {
@@ -440,10 +469,17 @@ fn retroarch_played_in(dir: &Path, stems: &HashSet<&str>) -> HashMap<String, f64
     aggregate
 }
 
-/// What RetroArch and Dolphin counted for the emulated games that have no before-Moth number yet, in minutes. The
-/// two programs count different play, so their minutes add up; one program's several folders give the larger. A
-/// log or game ID two games share counts for neither.
-fn played_before(conn: &Connection, retroarch_dirs: &[PathBuf], dolphin_dirs: &[PathBuf]) -> anyhow::Result<HashMap<String, f64>> {
+/// Where each emulator keeps its play time.
+struct PlayDirs {
+    retroarch: Vec<PathBuf>,
+    dolphin: Vec<PathBuf>,
+    pcsx2: Vec<PathBuf>,
+}
+
+/// What RetroArch, Dolphin and PCSX2 counted for the emulated games that have no before-Moth number yet, in minutes.
+/// The programs count different play, so their minutes add up; one program's several folders give the larger. A
+/// log name, game ID or serial two games share counts for neither.
+fn played_before(conn: &Connection, dirs: &PlayDirs) -> anyhow::Result<HashMap<String, f64>> {
     let uuid = repo::current_user(conn)?;
     let have = crate::imported_hours::load_by_appid(conn, &uuid)?;
     let games: Vec<(String, String)> = files(conn)?.into_iter().filter(|(appid, _)| !have.contains_key(appid)).collect();
@@ -454,7 +490,7 @@ fn played_before(conn: &Connection, retroarch_dirs: &[PathBuf], dolphin_dirs: &[
     let by_stem = emulation::unique_keys(games.iter().map(|(appid, file)| (emulation::retroarch_log_stem(file).to_string(), appid.clone())));
     let stems: HashSet<&str> = by_stem.keys().map(String::as_str).collect();
     let mut retroarch: HashMap<String, f64> = HashMap::new();
-    for (stem, minutes) in retroarch_dirs.iter().flat_map(|d| retroarch_played_in(d, &stems)) {
+    for (stem, minutes) in dirs.retroarch.iter().flat_map(|d| retroarch_played_in(d, &stems)) {
         let have = retroarch.entry(stem).or_default();
         *have = have.max(minutes);
     }
@@ -462,23 +498,38 @@ fn played_before(conn: &Connection, retroarch_dirs: &[PathBuf], dolphin_dirs: &[
         *played.entry(by_stem[&stem].clone()).or_default() += minutes;
     }
     let mut dolphin: HashMap<String, f64> = HashMap::new();
-    for dir in dolphin_dirs {
+    for dir in &dirs.dolphin {
         let Ok(text) = crate::bounded::read_file_text(&dir.join("TimePlayed.ini"), crate::bounded::LAUNCHER_FILE) else { continue };
         for (id, minutes) in emulation::dolphin_minutes(&text) {
             let have = dolphin.entry(id).or_default();
             *have = have.max(minutes);
         }
     }
-    if dolphin.is_empty() {
-        return Ok(played);
+    if !dolphin.is_empty() {
+        let ids = games.iter().filter(|(appid, _)| emulation::system_of(appid) == Some(System::Gc)).filter_map(|(appid, file)| {
+            let head = crate::bounded::read_head(Path::new(file), emulation::DOLPHIN_HEAD).ok()?;
+            Some((emulation::dolphin_game_id(&head)?, appid.clone()))
+        });
+        for (id, appid) in emulation::unique_keys(ids) {
+            if let Some(minutes) = dolphin.get(&id) {
+                *played.entry(appid).or_default() += minutes;
+            }
+        }
     }
-    let ids = games.iter().filter(|(appid, _)| emulation::system_of(appid) == Some(System::Gc)).filter_map(|(appid, file)| {
-        let head = crate::bounded::read_head(Path::new(file), emulation::DOLPHIN_HEAD).ok()?;
-        Some((emulation::dolphin_game_id(&head)?, appid.clone()))
-    });
-    for (id, appid) in emulation::unique_keys(ids) {
-        if let Some(minutes) = dolphin.get(&id) {
-            *played.entry(appid).or_default() += minutes;
+    let mut pcsx2: HashMap<String, f64> = HashMap::new();
+    for dir in &dirs.pcsx2 {
+        let Ok(text) = crate::bounded::read_file_text(&dir.join("inis").join("playtime.dat"), crate::bounded::LAUNCHER_FILE) else { continue };
+        for (serial, minutes) in emulation::pcsx2_minutes(&text) {
+            let have = pcsx2.entry(serial).or_default();
+            *have = have.max(minutes);
+        }
+    }
+    if !pcsx2.is_empty() {
+        let serials = games.iter().filter(|(appid, _)| emulation::system_of(appid) == Some(System::Ps2)).filter_map(|(appid, file)| Some((ps2_serial_of(Path::new(file))?, appid.clone())));
+        for (serial, appid) in emulation::unique_keys(serials) {
+            if let Some(minutes) = pcsx2.get(&serial) {
+                *played.entry(appid).or_default() += minutes;
+            }
         }
     }
     Ok(played)
@@ -486,7 +537,7 @@ fn played_before(conn: &Connection, retroarch_dirs: &[PathBuf], dolphin_dirs: &[
 
 fn record_played_before(conn: &Connection) {
     let today = chrono::Local::now().date_naive().to_string();
-    let recorded = played_before(conn, &retroarch_log_dirs(), &dolphin_config_dirs()).and_then(|played| crate::imported_hours::record_local(conn, &played, crate::imported_hours::EMULATOR_SOURCE, &today));
+    let recorded = played_before(conn, &PlayDirs { retroarch: retroarch_log_dirs(), dolphin: dolphin_config_dirs(), pcsx2: pcsx2_data_dirs() }).and_then(|played| crate::imported_hours::record_local(conn, &played, crate::imported_hours::EMULATOR_SOURCE, &today));
     if let Err(e) = recorded {
         log::warn!("emulators' play from before Moth not recorded: {e:#}");
     }
@@ -628,11 +679,33 @@ mod tests {
         dir
     }
 
+    fn ps2_image(system_cnf: &str) -> Vec<u8> {
+        let record = |name: &[u8], lba: u32, size: u32, flags: u8| {
+            let mut r = vec![0u8; 33];
+            r[2..6].copy_from_slice(&lba.to_le_bytes());
+            r[10..14].copy_from_slice(&size.to_le_bytes());
+            r[25] = flags;
+            r[32] = name.len() as u8;
+            r.extend(name);
+            r.resize(r.len() + r.len() % 2, 0);
+            r[0] = r.len() as u8;
+            r
+        };
+        let mut image = vec![0u8; 20 * 2048];
+        image[16 * 2048] = 1;
+        image[16 * 2048 + 1..16 * 2048 + 6].copy_from_slice(b"CD001");
+        image[16 * 2048 + 156..16 * 2048 + 190].copy_from_slice(&record(b"\0", 18, 2048, 2)[..34]);
+        let dir = [record(b"\0", 18, 2048, 2), record(b"SYSTEM.CNF;1", 19, system_cnf.len() as u32, 0)].concat();
+        image[18 * 2048..18 * 2048 + dir.len()].copy_from_slice(&dir);
+        image[19 * 2048..19 * 2048 + system_cnf.len()].copy_from_slice(system_cnf.as_bytes());
+        image
+    }
+
     #[test]
-    fn retroarch_and_dolphin_play_counts_once_on_each_emulated_game() {
+    fn retroarch_dolphin_and_pcsx2_play_counts_once_on_each_emulated_game() {
         let dir = temp("played");
-        let (snes, gc, logs, dolphin) = (dir.join("snes"), dir.join("gc"), dir.join("logs"), dir.join("dolphin"));
-        for d in [&snes, &gc, &logs.join("Snes9x"), &logs.join("bsnes"), &logs.join("Dolphin"), &dolphin] {
+        let (snes, gc, ps2, logs, dolphin, pcsx2) = (dir.join("snes"), dir.join("gc"), dir.join("ps2"), dir.join("logs"), dir.join("dolphin"), dir.join("pcsx2"));
+        for d in [&snes, &gc, &ps2, &logs.join("Snes9x"), &logs.join("bsnes"), &logs.join("Dolphin"), &dolphin, &pcsx2.join("inis")] {
             std::fs::create_dir_all(d).unwrap();
         }
         std::fs::write(snes.join("Chrono Trigger (USA).sfc"), b"x").unwrap();
@@ -641,6 +714,9 @@ mod tests {
         melee[..6].copy_from_slice(b"GALE01");
         melee[0x1C..0x20].copy_from_slice(&[0xC2, 0x33, 0x9F, 0x3D]);
         std::fs::write(gc.join("Melee.iso"), melee).unwrap();
+        std::fs::write(ps2.join("Okami (USA).iso"), ps2_image("BOOT2 = cdrom0:\\SLUS_215.15;1\nVER = 1.00\n")).unwrap();
+        std::fs::write(ps2.join("Shadow of the Colossus (USA).chd"), b"compressed").unwrap();
+        std::fs::write(pcsx2.join("inis/playtime.dat"), format!("{:<32} {:<20} {:<20}\n", "SLUS-21515", "3600", "1765500000")).unwrap();
         let log = |runtime: &str| format!(r#"{{"version": "1.0", "runtime": "{runtime}", "last_played": "2026-01-01 00:00:00"}}"#);
         std::fs::write(logs.join("Snes9x/Chrono Trigger (USA).lrtl"), log("1:00:00")).unwrap();
         std::fs::write(logs.join("bsnes/Chrono Trigger (USA).lrtl"), log("0:30:00")).unwrap();
@@ -648,22 +724,23 @@ mod tests {
         std::fs::write(logs.join("Dolphin/Melee.lrtl"), log("0:30:00")).unwrap();
         std::fs::write(dolphin.join("TimePlayed.ini"), "[TimePlayed]\nGALE01 = 7200000\n").unwrap();
         let conn = crate::db::open(Path::new(":memory:")).unwrap();
-        for (folder, system) in [(&snes, "snes"), (&gc, "gc")] {
+        for (folder, system) in [(&snes, "snes"), (&gc, "gc"), (&ps2, "ps2")] {
             conn.execute("INSERT INTO emu_folders (path, system, added_at) VALUES (?1, ?2, 'x')", params![folder.to_string_lossy(), system]).unwrap();
         }
-        assert_eq!(scan(&conn).unwrap(), (3, 2));
+        assert_eq!(scan(&conn).unwrap(), (5, 3));
         let appid = |name: &str| -> String { conn.query_row("SELECT appid FROM emu_games WHERE original LIKE ?1", [format!("{name}%")], |r| r.get(0)).unwrap() };
-        let (chrono, melee) = (appid("Chrono"), appid("Melee"));
+        let (chrono, melee, okami) = (appid("Chrono"), appid("Melee"), appid("Okami"));
         let session = repo::NewSession { appid: &melee, start: "2026-12-01T20:00:00+00:00", end: "2026-12-01T21:00:00+00:00", minutes: 60.0, source: Some("manual"), edited: false, kind: repo::KIND_MANUAL, device: None };
         repo::append_session(&conn, &session).unwrap();
-        let played = played_before(&conn, std::slice::from_ref(&logs), std::slice::from_ref(&dolphin)).unwrap();
-        assert_eq!(played, HashMap::from([(chrono.clone(), 90.0), (melee.clone(), 150.0)]), "per-core logs add up over a smaller aggregate; RetroArch and Dolphin add up");
+        let dirs = PlayDirs { retroarch: vec![logs], dolphin: vec![dolphin], pcsx2: vec![pcsx2] };
+        let played = played_before(&conn, &dirs).unwrap();
+        assert_eq!(played, HashMap::from([(chrono.clone(), 90.0), (melee.clone(), 150.0), (okami.clone(), 60.0)]), "per-core logs add up over a smaller aggregate; RetroArch and Dolphin add up; PCSX2 by the disc's serial");
         let source = crate::imported_hours::EMULATOR_SOURCE;
-        assert_eq!(crate::imported_hours::record_local(&conn, &played, source, "2026-12-12").unwrap(), 2);
+        assert_eq!(crate::imported_hours::record_local(&conn, &played, source, "2026-12-12").unwrap(), 3);
         let uuid = repo::current_user(&conn).unwrap();
         let rows = crate::imported_hours::load_by_appid(&conn, &uuid).unwrap();
         assert_eq!((rows[&chrono], rows[&melee]), (1.5, 1.5), "Moth's own hour of Melee is not counted twice");
-        assert!(played_before(&conn, &[logs], &[dolphin]).unwrap().is_empty(), "written once; later play counts through Moth's sessions");
+        assert!(played_before(&conn, &dirs).unwrap().is_empty(), "written once; later play counts through Moth's sessions");
         std::fs::remove_dir_all(&dir).unwrap();
     }
 

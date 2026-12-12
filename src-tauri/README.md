@@ -2234,13 +2234,26 @@ is written twice and no empty write runs), with source `heroic` or `emulator`.
   ID comes from the first 0x78 bytes of the image (`bounded::read_head`): a plain `.iso`/`.gcm` header, or the copy WIA
   and RVZ keep at 0x58, with the GameCube or Wii magic. `.gcz`, `.ciso`, `.wbfs` and `.wad` give no ID and no hours.
   Images are opened only when Dolphin listed any time and only for GameCube/Wii games with no number yet.
-- RetroArch and Dolphin minutes add up (two programs, different play). A log name or game ID two games share counts
-  for neither. Emulator hours are read after each emulated-folder scan (`emulators::changed`), not by the watcher.
-- Not read: PCSX2 keys `inis/playtime.dat` by disc serial, and the serial-to-file map is only in its binary
-  `cache/gamelist.cache` whose layout changes with `GAME_LIST_CACHE_VERSION`; RPCS3 (`GuiConfigs/persistent_settings.dat`,
-  by serial) and Ryujinx (`games/<title id>/gui/metadata.json`, `timespan_played`) are for PS3 and Switch, which
-  Moth has no emulated system for, so nothing in the library could carry their hours. None of these formats was
-  measured on a real install; RetroArch and Dolphin are checked against their source only.
+- PCSX2 (`GameList.cpp`): `inis/playtime.dat` in its data folder (`$XDG_CONFIG_HOME/PCSX2`, `~/.config/PCSX2`, the
+  Flatpak's `~/.var/app/net.pcsx2.PCSX2/config/PCSX2`, on Windows `Documents\PCSX2` and beside the program). Fixed-width
+  lines: a 32-character serial, the total in seconds (20), the last play (20); a line of another length is skipped
+  and a serial's first line wins, as in PCSX2. The serial comes from the disc, not from PCSX2's binary
+  `cache/gamelist.cache` (its layout changes with `GAME_LIST_CACHE_VERSION`): Moth reads a plain `.iso`'s primary
+  volume descriptor (sector 16), its ISO 9660 root folder (at most 64 KB) and `SYSTEM.CNF` (at most 4 KB) through
+  `bounded::read_at`, and turns the last `BOOT2`/`BOOT` line into the serial the way `CDVD.cpp`
+  `ExecutablePathToSerial` does (`cdrom0:\SLUS_209.46;1` is `SLUS-20946`). `.chd`, `.cso` and `.m3u` give no serial and
+  no hours. Images are opened only when `playtime.dat` lists any time, and only for PS2 games with no number yet.
+- RetroArch, Dolphin and PCSX2 minutes add up (different programs, different play). A log name, game ID or serial
+  two games share counts for neither. Emulator hours are read after each emulated-folder scan
+  (`emulators::changed`), not by the watcher.
+- Not read: RPCS3 (`GuiConfigs/persistent_settings.dat`, QSettings group `Playtime`, serial = milliseconds) and
+  Ryujinx/Ryubing (`games/<title id>/gui/metadata.json`, `timespan_played`) are for PS3 and Switch, which Moth has no
+  emulated system for, so nothing in the library could carry their hours. Re-checked against both sources on
+  2026-12-12. None of these formats was measured on a real install; RetroArch, Dolphin and PCSX2 are checked against
+  their source only (PCSX2's data-folder locations are from memory, not its source).
+- Playnite's own library (`library/games.db`) is a LiteDB file opened `Mode=Exclusive` while Playnite runs; reading
+  it would need a LiteDB reader (a new dependency). Playnite's JSON export is imported instead (`playnite.rs`), and
+  Bottles and Faugus Launcher already have their own imports (`moth_core::library_import`, `launcher_imports.rs`).
 
 **Import** (`data_io.rs`, `backup.rs`): Rust opens the dialog and reads the file (64 MB cap, the same limit an export is held to, so every export can be read back; UTF-8,
 UTF-16 with BOM, else Windows-1252). CSV dialects: comma, semicolon or tab (guessed from the header),

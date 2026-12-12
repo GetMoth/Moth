@@ -171,6 +171,16 @@ pub fn read_head(path: &Path, len: u64) -> std::io::Result<Vec<u8>> {
     Ok(bytes)
 }
 
+/// `len` bytes from `offset` of a file from outside Moth's data folder (fewer past its end), opened as `read_file` opens it.
+pub fn read_at(path: &Path, offset: u64, len: u64) -> std::io::Result<Vec<u8>> {
+    use std::io::{Seek, SeekFrom};
+    let mut file = open_regular(path)?;
+    file.seek(SeekFrom::Start(offset))?;
+    let mut bytes = Vec::new();
+    file.take(len).read_to_end(&mut bytes)?;
+    Ok(bytes)
+}
+
 /// `read_file` as text, which must be UTF-8 (as `fs::read_to_string` requires).
 pub fn read_file_text(path: &Path, cap: u64) -> std::io::Result<String> {
     String::from_utf8(read_file(path, cap)?).map_err(|_| std::io::Error::new(std::io::ErrorKind::InvalidData, "stream did not contain valid UTF-8"))
