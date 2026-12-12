@@ -13,7 +13,8 @@ import { useLayout } from "../../shell/layoutContext";
 import { LiveStatusLine } from "../../shell/pages";
 import "../../styles/tonight.css";
 import { tonightCommands } from "./commands";
-import { ElsewhereCard, NowCard } from "./NowCard";
+import { ElsewhereCard, NowCard, type NowActions } from "./NowCard";
+import type { NowView } from "../../bindings/NowView";
 import { useLiveLoad } from "../../shell/liveState";
 import { OfflineBanner, PageHeader } from "./PageHeader";
 import { PullSearch } from "./PullSearch";
@@ -40,6 +41,25 @@ import { t } from "../../i18n/t";
 
 const NO_ITEMS: ReadonlyArray<UpNextItem> = [];
 
+function PeerReload({ reload }: { reload: () => Promise<void> }) {
+  const liveLoad = useLiveLoad();
+  const peerKey = liveLoad.kind === "ready" && liveLoad.status.elsewhere ? `${liveLoad.status.elsewhere.appid}@${liveLoad.status.elsewhere.start}` : "";
+  useEffect(() => {
+    if (peerKey) void reload();
+  }, [peerKey, reload]);
+  return null;
+}
+
+function NowSlot({ now, fetchedAt, compact, actions, onOpen }: { now: NowView; fetchedAt: number; compact: boolean; actions: NowActions; onOpen: (appid: string) => void }) {
+  const liveLoad = useLiveLoad();
+  const elsewhere = now.state === "idle" && liveLoad.kind === "ready" ? liveLoad.status.elsewhere : null;
+  return elsewhere ? (
+    <ElsewhereCard compact={compact} elsewhere={elsewhere} game={now.elsewhere} onOpen={() => onOpen(elsewhere.appid)} />
+  ) : (
+    <NowCard compact={compact} now={now} fetchedAt={fetchedAt} actions={actions} />
+  );
+}
+
 export function Tonight() {
   const data = useTonightData();
   const nights = useNightsData();
@@ -59,12 +79,7 @@ export function Tonight() {
   );
   useCommands("tonight", commands);
   const { tv } = useDisplay();
-  const liveLoad = useLiveLoad();
-  const peerKey = liveLoad.kind === "ready" && liveLoad.status.elsewhere ? `${liveLoad.status.elsewhere.appid}@${liveLoad.status.elsewhere.start}` : "";
   const { reload } = data;
-  useEffect(() => {
-    if (peerKey) void reload();
-  }, [peerKey, reload]);
   const phone = usePhone();
   const rootRef = useFocusMemory("tonight");
   const move = useMoveMode(view?.up_next.items ?? NO_ITEMS, actions.move);
@@ -91,12 +106,14 @@ export function Tonight() {
 
   if (!view)
     return (
-      <PageLoading page="plan" title={t("Plan")} error={data.error} onRetry={() => void data.reload()}>
-        {data.error && <LiveStatusLine />}
-      </PageLoading>
+      <>
+        <PeerReload reload={reload} />
+        <PageLoading page="plan" title={t("Plan")} error={data.error} onRetry={() => void data.reload()}>
+          {data.error && <LiveStatusLine />}
+        </PageLoading>
+      </>
     );
   const idle = view.now.state === "idle";
-  const elsewhere = idle && liveLoad.kind === "ready" ? liveLoad.status.elsewhere : null;
   const queue = { ...view.up_next, items: [...move.items] };
   const queueActions = {
     onOpen: (id: string) => (move.active ? move.drop() : tv && pressedByPad() ? void actions.play(id) : actions.openGame(id)),
@@ -113,83 +130,83 @@ export function Tonight() {
   const nightsPanel = <Nights data={nights} />;
   const timeline = <QueueTimeline view={queue} plan={view.plan} carrying={move.appid} hover={layout.desk} onLibrary={actions.openLibrary} onLanes={(n) => void actions.lanes(n)} onGoal={(h) => actions.goal(h)} onPreview={actions.previewPlan} {...queueActions} />;
   return (
-    <div
-      ref={rootRef}
-      className="tn"
-      data-two-col={layout.twoCol}
-      data-screen-label="Tonight"
-      data-phone-plan={phone || undefined}
-    >
-      {!online && <OfflineBanner />}
-      {layout.mobile && !tv && <PullSearch />}
-      <PageHeader header={view.header} />
-      {!tv && <NeedsLine />}
-      <div className={tv ? "tn-tv-top" : undefined}>
-        {elsewhere ? (
-          <ElsewhereCard compact={phone} elsewhere={elsewhere} game={view.now.elsewhere} onOpen={() => actions.openGame(elsewhere.appid)} />
-        ) : (
-        <NowCard
-          compact={phone}
-          now={view.now}
-          fetchedAt={data.fetchedAt}
-          actions={{
-            onOpen: () => view.now.game && actions.openGame(view.now.game.appid),
-            onPlay: (id) => void actions.play(id),
-            onStop: () => void actions.stop(),
-            onDiscard: () => void actions.discard(),
-            onTogglePause: () => void actions.togglePause(),
-            onSwap: actions.swap,
-            onLog: actions.log,
-          }}
-        />
+    <>
+      <PeerReload reload={reload} />
+      <div
+        ref={rootRef}
+        className="tn"
+        data-two-col={layout.twoCol}
+        data-screen-label="Tonight"
+        data-phone-plan={phone || undefined}
+      >
+        {!online && <OfflineBanner />}
+        {layout.mobile && !tv && <PullSearch />}
+        <PageHeader header={view.header} />
+        {!tv && <NeedsLine />}
+        <div className={tv ? "tn-tv-top" : undefined}>
+          <NowSlot
+            compact={phone}
+            now={view.now}
+            fetchedAt={data.fetchedAt}
+            onOpen={actions.openGame}
+            actions={{
+              onOpen: () => view.now.game && actions.openGame(view.now.game.appid),
+              onPlay: (id) => void actions.play(id),
+              onStop: () => void actions.stop(),
+              onDiscard: () => void actions.discard(),
+              onTogglePause: () => void actions.togglePause(),
+              onSwap: actions.swap,
+              onLog: actions.log,
+            }}
+          />
+          {tv && picks}
+        </div>
+        {pad.menu && menuItem && (
+          <TvQueueMenu
+            name={menuItem.name}
+            index={menuIndex}
+            count={view.up_next.items.length}
+            onEarlier={() => void actions.move(menuItem.appid, menuIndex - 1)}
+            onLater={() => void actions.move(menuItem.appid, menuIndex + 1)}
+            onRemove={() => void actions.remove(menuItem.appid)}
+            onCarry={() => move.start(menuItem.appid)}
+            onClose={pad.closeMenu}
+          />
         )}
-        {tv && picks}
+        <div className="tn-wide">
+          {tv ? (
+            <PanelGrid tab="tonight" padArrange={false}>
+              <UpNext view={queue} carrying={move.appid} wide={!layout.mobile} hover={layout.desk} onLibrary={actions.openLibrary} {...queueActions} />
+              {goalsPanel}
+              {plan}
+              {week}
+              {radar}
+              {pricesPanel}
+              {nightsPanel}
+            </PanelGrid>
+          ) : phone ? (
+            <PanelGrid tab="tonight">
+              {timeline}
+              {goalsPanel}
+              {week}
+              {radar}
+              {pricesPanel}
+              {nightsPanel}
+            </PanelGrid>
+          ) : (
+            <PanelGrid tab="tonight">
+              {idle && picks}
+              {goalsPanel}
+              {week}
+              {radar}
+              {pricesPanel}
+              {timeline}
+              {nightsPanel}
+              {!idle && picks}
+            </PanelGrid>
+          )}
+        </div>
       </div>
-      {pad.menu && menuItem && (
-        <TvQueueMenu
-          name={menuItem.name}
-          index={menuIndex}
-          count={view.up_next.items.length}
-          onEarlier={() => void actions.move(menuItem.appid, menuIndex - 1)}
-          onLater={() => void actions.move(menuItem.appid, menuIndex + 1)}
-          onRemove={() => void actions.remove(menuItem.appid)}
-          onCarry={() => move.start(menuItem.appid)}
-          onClose={pad.closeMenu}
-        />
-      )}
-      <div className="tn-wide">
-        {tv ? (
-          <PanelGrid tab="tonight" padArrange={false}>
-            <UpNext view={queue} carrying={move.appid} wide={!layout.mobile} hover={layout.desk} onLibrary={actions.openLibrary} {...queueActions} />
-            {goalsPanel}
-            {plan}
-            {week}
-            {radar}
-            {pricesPanel}
-            {nightsPanel}
-          </PanelGrid>
-        ) : phone ? (
-          <PanelGrid tab="tonight">
-            {timeline}
-            {goalsPanel}
-            {week}
-            {radar}
-            {pricesPanel}
-            {nightsPanel}
-          </PanelGrid>
-        ) : (
-          <PanelGrid tab="tonight">
-            {idle && picks}
-            {goalsPanel}
-            {week}
-            {radar}
-            {pricesPanel}
-            {timeline}
-            {nightsPanel}
-            {!idle && picks}
-          </PanelGrid>
-        )}
-      </div>
-    </div>
+    </>
   );
 }

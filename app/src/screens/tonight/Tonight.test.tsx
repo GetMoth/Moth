@@ -103,6 +103,16 @@ describe("Plan", () => {
     expect(within(now).getByRole("button", { name: "Game card" })).toBeInTheDocument();
   });
 
+  it("asks for the plan again once a paired device starts recording", async () => {
+    const view = vi.fn(() => Promise.resolve(structuredClone(idleView) as unknown as TonightView));
+    setup({
+      getTonightView: view,
+      getLiveStatus: () => Promise.resolve({ alive: true, open_sessions: [], live: null, elsewhere: { appid: "1030300", name: "Hollow Knight: Silksong", start: new Date().toISOString(), device: "Mira's PC" }, detection_paused_until: null }),
+    });
+    await screen.findByRole("region", { name: "Now" });
+    await waitFor(() => expect(view.mock.calls.length).toBeGreaterThanOrEqual(2));
+  });
+
   it("Remove session works while paused and leaves the idle scene", async () => {
     const user = userEvent.setup();
     setup();
