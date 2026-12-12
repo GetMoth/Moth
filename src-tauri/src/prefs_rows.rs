@@ -135,6 +135,7 @@ pub fn rows_of(prefs: &Prefs) -> Rows {
 }
 
 /// One row that differs between two states of the preferences; `None` is a row that is absent.
+#[derive(Clone)]
 pub struct Change {
     pub table: &'static str,
     pub parts: Vec<String>,

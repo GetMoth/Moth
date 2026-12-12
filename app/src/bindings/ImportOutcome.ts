@@ -11,6 +11,6 @@ imported: boolean,
  */
 report: ImportReport | null, toast: string | null, 
 /**
- * Undoes the whole import.
+ * Undoes the whole import; each report item's own token undoes that game.
  */
 undo: string | null, };

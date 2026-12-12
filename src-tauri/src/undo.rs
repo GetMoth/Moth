@@ -53,6 +53,8 @@ pub enum UndoEntry {
     RemovedInstall { appid: String, removed: Box<crate::installed_store::Removed> },
     /// "Rebuild" replaced a saved Rewind: the copy it replaced (or none) comes back.
     SavedRewind { uuid: String, scope_key: String, before: Option<Box<crate::rewind_saved::Saved>> },
+    /// A file import, game by game: its token takes back every game left, `{token}:{appid}` that one game.
+    ImportedGames { uuid: String, games: Vec<crate::data_io::GameUndo> },
     /// One user action that touched several kinds of storage; undone last-in first-out.
     Many(Vec<UndoEntry>),
 }
@@ -135,12 +137,30 @@ impl UndoStore {
 
     pub fn take(&self, token: &str) -> Option<UndoEntry> {
         let mut entries = self.entries.lock().unwrap_or_else(|e| e.into_inner());
-        let i = entries.iter().position(|(t, _)| t == token)?;
-        entries.remove(i).map(|(_, e)| e)
+        if let Some(i) = entries.iter().position(|(t, _)| t == token) {
+            return entries.remove(i).map(|(_, e)| e);
+        }
+        let (whole, appid) = token.split_once(':')?;
+        let i = entries.iter().position(|(t, _)| t == whole)?;
+        let UndoEntry::ImportedGames { uuid, games } = &mut entries[i].1 else { return None };
+        let game = games.remove(games.iter().position(|g| g.appid == appid)?);
+        let uuid = uuid.clone();
+        if games.is_empty() {
+            entries.remove(i);
+        }
+        Some(UndoEntry::ImportedGames { uuid, games: vec![game] })
     }
 }
 
 impl UndoEntry {
+    /// The games an import can take back one by one, under `{token}:{appid}`.
+    pub fn imported_games(&self) -> Vec<&str> {
+        match self {
+            UndoEntry::ImportedGames { games, .. } => games.iter().map(|g| g.appid.as_str()).collect(),
+            _ => Vec::new(),
+        }
+    }
+
     /// Undoing this changes the live session, so the webview and the tray must hear about it.
     pub fn changes_live(&self) -> bool {
         matches!(self, UndoEntry::LiveStop { .. })
@@ -214,6 +234,7 @@ fn apply_ref(conn: &mut Connection, entry: &UndoEntry) -> Result<()> {
             repo::remove_local_games(conn, local_games)
         }
         UndoEntry::ImportedHours { uuid, written, before } => crate::imported_hours::restore(conn, uuid, written, before),
+        UndoEntry::ImportedGames { uuid, games } => crate::data_io::undo_games(conn, uuid, games),
         UndoEntry::Setting { uuid, key, before, after } => crate::settings::restore_setting_with(conn, uuid, key, before, after, &crate::desktop::reconcile),
         UndoEntry::Identity { before, first_run } => crate::profile::restore_as(conn, before, *first_run),
         UndoEntry::SettingsAdded { uuid, toggles, values } => crate::backup::remove_settings(conn, uuid, toggles, values),

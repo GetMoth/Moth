@@ -133,11 +133,16 @@ pub struct Undone {
 /// follows the log; a row that was changed again since is left alone. A row whose old value the log does
 /// not yield afterwards is set back to it.
 pub fn revert_prefs(conn: &Connection, uuid: &str, before: &crate::prefs::Prefs, after: &crate::prefs::Prefs) -> Result<Undone> {
+    revert_pref_rows(conn, uuid, crate::prefs_rows::changes(before, after))
+}
+
+/// `revert_prefs` for rows already worked out, such as the ones one imported game changed.
+pub fn revert_pref_rows(conn: &Connection, uuid: &str, changes: Vec<crate::prefs_rows::Change>) -> Result<Undone> {
     crate::db::write(conn, |conn| {
         let recorded = local_recorded(conn)?;
         let mut undone = Undone::default();
         let mut restore: Vec<Edit> = Vec::new();
-        for c in crate::prefs_rows::changes(before, after) {
+        for c in changes {
             let key = pref_key(c.table, &c.parts);
             let current = recorded.get(&key).filter(|v| !v.is_null());
             if current != c.after.as_ref() {

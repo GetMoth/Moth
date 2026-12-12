@@ -2264,8 +2264,16 @@ counts once, keeping the larger hours. The legacy `import_csv` wrapper (removed 
 path; `import_file` is the one entry point. A Moth backup merges: a session is identified by (start, appid); the same game at the same
 start is a duplicate and left alone, the same start on another game is a different session and is added; prefs are added
 where missing, scalars only while yours is still the default; store-hour decisions are exported but
-not replayed. Every key in `moth_core::device_settings` (the device-only toggles and values, `notif_permission` among them) is neither exported nor restored; this replaces the earlier two-key list, and an old backup that still holds such keys restores with them ignored. The whole
-import is one undo (`UndoEntry::Many`).
+not replayed. Every key in `moth_core::device_settings` (the device-only toggles and values, `notif_permission` among them) is neither exported nor restored; this replaces the earlier two-key list, and an old backup that still holds such keys restores with them ignored. A backup
+restore is one undo (`UndoEntry::Many`). Every other import is one `UndoEntry::ImportedGames`: per game it keeps
+whether the import created it, the pre-Moth hours it wrote and the ones they replaced, and the preference rows the
+file's status changed (`prefs_rows::changes` split by appid). The report lists each game under Added or Matched
+(`ImportSummary.games`) and each game with something to take back gets the token `{import token}:{appid}`:
+`UndoStore::take` lifts that one game out of the import's entry, so the whole-import Undo afterwards takes back
+only the games left, and a game's token finds nothing once the whole import was undone. `data_io::undo_games` runs
+in one `db::write`: preference rows through `set_events::revert_pref_rows` (a row changed again since is left
+alone), hours through `imported_hours::restore`, the added games through `remove_local_games`, so every synced row
+goes through the event log as before.
 
 **Picked files.** The dialog's answer may be an Android `content://` URI, which `into_path()` refuses, so `tauri-plugin-fs` is
 registered in Rust only (no capability: the page gets no file access) and `data_io::read_picked_text` / `write_picked` open
