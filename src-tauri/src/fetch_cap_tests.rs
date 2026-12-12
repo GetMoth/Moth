@@ -1,6 +1,11 @@
 //! Answers over the read caps (`bounded`): each is refused with a sentence that names the cap, and
 //! nothing is saved from it.
 
+use std::collections::HashMap;
+use std::path::PathBuf;
+
+use serde_json::json;
+
 use super::*;
 use crate::stub_http::{serve_raw, Answer};
 
