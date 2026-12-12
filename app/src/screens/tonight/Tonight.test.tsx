@@ -103,6 +103,24 @@ describe("Plan", () => {
     expect(within(now).getByRole("button", { name: "Game card" })).toBeInTheDocument();
   });
 
+  it("the game card of a game a paired device is recording offers this device's own Start session, never that device's Stop or Pause", async () => {
+    const user = userEvent.setup();
+    window.history.replaceState({}, "", "/?scene=elsewhere");
+    try {
+      const base = fixtureApi();
+      setup({ getLiveStatus: base.getLiveStatus, getTonightView: base.getTonightView, getGameCard: base.getGameCard });
+      const now = await screen.findByRole("region", { name: "Now" });
+      await waitFor(() => expect(now).toHaveAttribute("data-elsewhere", "true"));
+      await user.click(within(now).getByRole("button", { name: "Game card" }));
+      const card = await screen.findByRole("dialog", { name: "Hollow Knight: Silksong" });
+      expect(await within(card).findByRole("button", { name: /Start session/ })).toBeInTheDocument();
+      expect(within(card).queryByRole("button", { name: /Stop and save/ })).toBeNull();
+      expect(within(card).queryByRole("button", { name: /^Pause/ })).toBeNull();
+    } finally {
+      window.history.replaceState({}, "", "/");
+    }
+  });
+
   it("asks for the plan again once a paired device starts recording", async () => {
     const view = vi.fn(() => Promise.resolve(structuredClone(idleView) as unknown as TonightView));
     setup({
