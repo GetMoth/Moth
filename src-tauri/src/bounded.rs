@@ -163,6 +163,14 @@ fn open_regular(path: &Path) -> std::io::Result<std::fs::File> {
     std::fs::File::open(path)
 }
 
+/// The first `len` bytes of a file from outside Moth's data folder (all of it when shorter), opened as `read_file`
+/// opens it, so a FIFO or device is refused unread.
+pub fn read_head(path: &Path, len: u64) -> std::io::Result<Vec<u8>> {
+    let mut bytes = Vec::new();
+    open_regular(path)?.take(len).read_to_end(&mut bytes)?;
+    Ok(bytes)
+}
+
 /// `read_file` as text, which must be UTF-8 (as `fs::read_to_string` requires).
 pub fn read_file_text(path: &Path, cap: u64) -> std::io::Result<String> {
     String::from_utf8(read_file(path, cap)?).map_err(|_| std::io::Error::new(std::io::ErrorKind::InvalidData, "stream did not contain valid UTF-8"))
