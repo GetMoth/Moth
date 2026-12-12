@@ -37,7 +37,6 @@
 [data-style="lamp"] .input { border-radius: 12px; background: transparent; box-shadow: inset 0 0 0 1px #2a2640; border: 0; }
 [data-style="lamp"] .input:focus { box-shadow: inset 0 0 0 1px rgba(255,179,71,.8), inset 0 1px 0 rgba(255,241,214,.4); outline: none; }
 [data-style="lamp"] .tag { border-radius: 6px; box-shadow: inset 0 0 0 1px #2a2640; background: transparent; }
-[data-style="lamp"] .tag-accent { color: #ffd08c; box-shadow: inset 0 0 0 1px rgba(255,179,71,.5); background: rgba(255,179,71,.08); }
 [data-style="lamp"] .seg { border-radius: 12px; box-shadow: inset 0 0 0 1px #2a2640; background: transparent; }
 [data-style="lamp"] .seg-opt span { border-radius: 8px; }
 [data-style="lamp"] .card, [data-style="lamp"] .panel { border-radius: 14px; box-shadow: none; background: transparent; border-top: 1px solid #221f31; }
@@ -60,8 +59,7 @@
 [data-style="lamp"] .seg { box-sizing: border-box; height: 40px; align-items: center; padding: 4px; border-radius: 12px; }
 [data-style="lamp"] .seg-opt { display: flex; align-items: center; height: 32px; box-sizing: border-box; padding: 0 14px; border-radius: 8px; }
 [data-style="lamp"] .seg-opt:has(input:checked) { color: var(--sel-text); font-weight: var(--sel-weight); background: var(--sel-bg); box-shadow: var(--sel-ring); }
-[data-style="lamp"] .tag, [data-style="lamp"] .tag-accent, [data-style="lamp"] .tag-violet, [data-style="lamp"] .tag-neutral, [data-style="lamp"] .tag-outline { background: none !important; box-shadow: none !important; padding: 0 !important; border-radius: 0 !important; font: 500 12px var(--font-mono) !important; color: #b4aecb !important; }
-[data-style="lamp"] .tag-violet { color: #c3aeff !important; }
+[data-style="lamp"] .tag { background: none !important; box-shadow: none !important; padding: 0 !important; border-radius: 0 !important; font: 500 12px var(--font-mono) !important; color: #b4aecb !important; }
 [data-style="lamp"] .m-row .m-reveal[aria-pressed="true"] { opacity: 1; }
 
 [data-style="lamp"] .btn-danger:hover { color: #ff9b9b; background: rgba(255,120,120,.08); }

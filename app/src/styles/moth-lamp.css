@@ -56,10 +56,6 @@
 [data-style="lamp"] .seg-opt:not(:has(input:checked)):hover { background: none; color: var(--color-text); }
 
 [data-style="lamp"] .tag { font-family: var(--font-body); font-weight: 500; font-size: 12.5px; letter-spacing: 0; text-transform: none; padding: 4px 8px; border-radius: 999px; background: rgba(11,10,18,.74); box-shadow: none; color: var(--color-neutral-400); }
-[data-style="lamp"] .tag-accent { color: #ffd08c; background: rgba(11,10,18,.74); }
-[data-style="lamp"] .tag-violet { color: #c3aeff; background: rgba(11,10,18,.74); box-shadow: none; }
-[data-style="lamp"] .tag-outline { color: #ffd08c; box-shadow: none; background: transparent; }
-[data-style="lamp"] .tag-neutral { color: var(--color-neutral-400); box-shadow: none; }
 
 [data-style="lamp"] .field > label { font-size: 13px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--color-neutral-400); }
 [data-style="lamp"] .input { min-height: 44px; padding: 8px 2px; font-family: var(--font-body); font-size: 15px; background: transparent; border: 0; border-bottom: 1px solid #3a3650; border-radius: 0; }
@@ -71,7 +67,6 @@
 [data-style="lamp"] .dialog { background: #0f0e17; border-radius: 14px; box-shadow: 0 0 0 1px #221f31, 0 30px 80px rgba(4,2,12,.8); }
 [data-style="lamp"] .dialog-title { font-size: 22px; letter-spacing: -.02em; }
 [data-style="lamp"] .dialog-body { color: var(--color-neutral-400); font-size: 14px; }
-[data-style="lamp"] .grad-text { background: none; color: #ffb347; -webkit-background-clip: initial; background-clip: initial; }
 
 /* Filters: a band above the grid, not a panel. Selection is a line of light. */
 [data-style="lamp"] aside[aria-label="Filters"] { position: static !important; max-height: none !important; overflow: visible !important; flex: 1 1 100% !important; padding: 0 !important; gap: 0 !important; background: none !important; box-shadow: none !important; clip-path: none !important; border-bottom: 1px solid #1a1826; }
