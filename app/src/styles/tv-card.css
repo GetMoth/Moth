@@ -33,7 +33,6 @@ html[data-tv="1"] .tvcard-main .cd-actions .btn.btn-icon { width: calc(80 * var(
 [data-tv="1"] .tvcard-main .cd-stat-l { font-size: var(--tv-body); }
 [data-tv="1"] .tvcard-main .cd-track { height: calc(18 * var(--tv-u)); border-radius: calc(9 * var(--tv-u)); }
 [data-tv="1"] .tvcard-main .cd-say { max-width: none; font-size: calc(30 * var(--tv-u)); line-height: 1.4; }
-[data-tv="1"] .tvcard-main .cd-bar-legend span { font-size: var(--tv-body); }
 
 /* The sections below the fold: tabs, alerts, plan and the lists, with 64 px targets and 24 px text. */
 [data-tv="1"] .m-sheet-full .m-tabs-sheet button { min-height: var(--tv-target); padding-inline: calc(28 * var(--tv-u)); font-size: var(--tv-body); }

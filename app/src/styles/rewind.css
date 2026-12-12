@@ -8,14 +8,13 @@
 
 .rw-wrap { width: min(1200px, 100%); display: flex; }
 .rw-col { display: flex; flex-direction: column; }
-.rw-gap12 { gap: 12px; } .rw-gap16 { gap: 16px; } .rw-gap20 { gap: 20px; } .rw-gap24 { gap: 24px; } .rw-gap32 { gap: 32px; } .rw-gap40 { gap: 40px; } .rw-gap48 { gap: 48px; }
+.rw-gap12 { gap: 12px; }
 
 .rw-rise { animation: mothRise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d, 0s) both; }
 .rw-pop { animation: mothPop 1s cubic-bezier(0.2, 0.9, 0.2, 1.15) var(--d, 0s) both; }
 
 .rw-kick { font: 500 15px var(--font-body); color: var(--c-amber-light); letter-spacing: 0.01em; }
 .rw-h2 { margin: 0; font: var(--type-rewind-h2); letter-spacing: var(--ls-rewind-h2); text-wrap: balance; }
-.rw-line { margin: 0; max-width: 620px; font: 400 clamp(17px, 1.5vw, 21px) / 1.5 var(--font-body); color: var(--p-mist-17); text-wrap: pretty; }
 .rw-mono-run { font-family: var(--font-mono); font-size: 0.92em; color: var(--c-text); }
 
 .rw-cover { display: block; aspect-ratio: 2 / 3; border-radius: 12px; background: center / cover no-repeat var(--c-surface); }
@@ -65,7 +64,7 @@
 .rw-nudge > button { display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 22px; border: 0; border-radius: 24px; cursor: pointer; background: linear-gradient(135deg, var(--c-pink-light), var(--c-pink) 55%, var(--c-violet)); color: var(--p-night-12); font: 600 15px var(--font-body); box-shadow: 0 12px 36px -10px color-mix(in srgb, var(--c-pink) 70%, transparent); }
 .rw-nudge > button i { font-size: 17px; }
 
-.rw-line .rw-mono-run, .rw-nudge .rw-mono-run { font: inherit; color: inherit; }
+.rw-nudge .rw-mono-run { font: inherit; color: inherit; }
 
 .rw-card-stats > span > :first-child, .rw-card-stats > span > :last-child { white-space: normal; overflow-wrap: anywhere; }
 @media (max-width: 559px) { .rw-card-stats > span > :first-child { font-size: calc(18px / max(1, var(--ui-zoom, 1))); } .rw-card-stats > span > :last-child { font-size: calc(12px / max(1, var(--ui-zoom, 1))); } }

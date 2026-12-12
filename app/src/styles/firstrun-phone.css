@@ -43,7 +43,6 @@
 .pf-figs { display: flex; gap: 22px; flex-wrap: wrap; }
 .pf-fig { display: inline-flex; align-items: baseline; gap: 8px; }
 .pf-fig b { font: 600 32px / 1 var(--font-display); letter-spacing: -0.03em; color: var(--c-highlight); font-variant-numeric: tabular-nums; text-shadow: 0 0 28px rgba(var(--c-highlight-rgb), 0.28); }
-.pf-of { font: 600 20px / 1 var(--font-display); color: var(--c-text-3); }
 .pf-fig small { font: 400 15px / 1 var(--font-body); color: var(--c-text-2); }
 .pf-progress { height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--c-text) 8%, transparent); overflow: hidden; }
 .pf-progress i { display: block; height: 100%; border-radius: 3px; background: var(--c-amber); }
@@ -88,21 +87,15 @@
 
 /* Profile */
 .pf-profile .fr-ps-card { padding: 28px 22px 18px; gap: 18px; }
-.pf-avatar-pic { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; }
-.pf-avatar-pic > * { width: 100% !important; height: 100% !important; }
-.pf-avatar-pic img { object-fit: cover; }
-.pf-profile .fr-ps-avatar:has(.pf-avatar-pic) .fr-ps-ring { border-style: solid; border-color: color-mix(in srgb, var(--c-amber) 70%, transparent); box-shadow: 0 0 40px color-mix(in srgb, var(--c-amber) 25%, transparent); }
 .pf-namefield { display: flex; flex-direction: column; gap: 6px; }
 .pf-from { display: inline-flex; align-items: center; gap: 6px; font: 400 13px / 1 var(--font-body); color: var(--c-text-3); }
 .pf-from i { color: var(--c-teal); font-size: 15px; }
 
 
 .pf-prices { grid-template-columns: auto 1fr; }
-.pf-prices-btn { grid-column: 2 / -1; justify-self: start; }
 .fr-root:has(.pf-phone), .fr-root:has(.pf-profile) { align-content: safe center; }
 .pf-profile .fr-lang { height: 40px; min-height: 40px; }
 .pf-store-state { grid-column: 2 / -1; }
 .pf-store-state .fr-src-state { align-items: flex-start; }
 .pf-store-action .fr-src-state { display: contents; }
 .pf-stores .fr-store-unofficial { grid-column: 2 / -1; margin: 0; font: 400 12px / 1.4 var(--font-body); color: var(--c-text-3); }
-.pf-ps-back { align-self: center; }

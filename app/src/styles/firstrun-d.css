@@ -1,7 +1,7 @@
 /* First run, "Where do you play?": stores, consoles, pairing and the optional price key on one screen. */
 
 .fr-root[data-step="stores"], .fr-root[data-step="sources"] { grid-template-columns: minmax(0, 1fr); justify-items: center; }
-.fr-col-stores, .fr-col-sources { width: min(1120px, 100%); max-width: none; gap: 24px; }
+.fr-col-stores { width: min(1120px, 100%); max-width: none; gap: 24px; }
 .fr-root[data-step="stores"] { align-content: start; }
 .fr-root[data-step="stores"] .fr-col-stores { justify-content: flex-start; }
 .fr-where-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 32px; }
@@ -46,9 +46,6 @@
 .fr-src-offline { display: inline-flex; align-items: center; gap: 6px; }
 .fr-src-note { flex-basis: 100%; }
 
-.fr-steam-name { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; width: 100%; }
-.fr-steam-name-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-
 .fr-private { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 16px; padding: 16px 18px; border-radius: 12px; background: var(--c-surface); box-shadow: inset 0 0 0 1px var(--c-amber); }
 .fr-private-text { flex: 1 1 260px; display: flex; flex-direction: column; gap: 4px; font: 400 13px / 1.4 var(--font-body); color: var(--c-text-2); }
 .fr-private-text strong { color: var(--c-text); font-weight: 600; }
@@ -57,18 +54,13 @@
 .fr-actions-right { display: flex; align-items: center; gap: 16px; margin-inline-start: auto; }
 .fr-cta { position: relative; display: inline-flex; isolation: isolate; }
 .fr-cta-moths { position: absolute; inset: -20px; z-index: -1; pointer-events: none; }
-
-.fr-sources-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 32px; align-items: start; }
-.fr-sources { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
 .fr-source { --brand: #6d6786; display: flex; align-items: center; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--c-hairline); }
 .fr-source-text { flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .fr-source .fr-src-state { flex: none; justify-content: flex-end; max-width: 46%; }
-.fr-aside { display: flex; flex-direction: column; gap: 12px; }
 .fr-suggest, .fr-pair { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 18px; border-radius: 12px; background: var(--c-surface); box-shadow: inset 0 0 0 1px var(--c-control-ring); }
 .fr-suggest-text { display: flex; flex-direction: column; gap: 4px; font: 400 13px / 1.4 var(--font-body); color: var(--c-text-2); }
 .fr-suggest-text strong { color: var(--c-text); font-weight: 600; }
 .fr-suggest-actions { display: flex; gap: 8px; }
-.fr-pair-title { margin: 0; font: 600 18px / 1.25 var(--font-display); }
 
 
 @media (max-width: 1100px) {
@@ -87,7 +79,6 @@
 }
 
 @media (max-width: 900px) {
-  .fr-sources-grid { grid-template-columns: minmax(0, 1fr); }
   .fr-source { flex-wrap: wrap; }
   .fr-source .fr-src-state { max-width: none; flex-basis: 100%; justify-content: flex-start; }
   .fr-store .btn, .fr-source .btn, .fr-pair .btn, .fr-suggest .btn { min-height: 44px; }
@@ -101,33 +92,6 @@
 
 .fr-store .fr-tile-logo, .fr-source .fr-tile-logo { width: 38px; height: 38px; }
 :is(.fr-store, .fr-source):is([data-state="connected"], [data-state="syncing"], [data-state="last_synced"], [data-state="connecting"]) .fr-tile-logo { color: var(--brand); background: color-mix(in srgb, var(--brand) 16%, transparent); box-shadow: inset 0 0 0 1.5px var(--brand); }
-
-.fr-apps {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin: 16px 0 0;
-  padding: 0;
-  list-style: none;
-  max-height: 40vh;
-  overflow-y: auto;
-}
-
-.fr-app {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 44px;
-  padding: 0 12px;
-  border-radius: 12px;
-  background: var(--surface-1, color-mix(in srgb, var(--p-ink-1) 4%, transparent));
-}
-
-.fr-app input {
-  width: 20px;
-  height: 20px;
-  accent-color: var(--accent, var(--c-violet-deep));
-}
 
 .fr-root button.m-switch { min-width: 0; min-height: 0; }
 .fr-store { position: relative; }
