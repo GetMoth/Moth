@@ -18,9 +18,22 @@ describe("Timeline single flight", () => {
     await user.click(merge);
     await user.click(merge);
     expect(change).toHaveBeenCalledTimes(1);
+    merge.blur();
     release(true);
     await waitFor(() => expect(screen.queryByRole("button", { name: "Merge 2 sessions" })).toBeNull());
     expect(change).toHaveBeenCalledTimes(1);
+    expect(document.activeElement).toBe(screen.getByLabelText("Pick G1 t1 to merge"));
+  });
+
+  it("Clear from the keyboard puts focus back on the first picked session, not the page", async () => {
+    const user = userEvent.setup();
+    render(<Timeline days={[{ date: "2026-10-01", label: "Today", total_label: "20m", items: [item(1), item(2), item(3)] } as never]} empty={null} change={vi.fn()} onOpen={vi.fn()} />);
+    await user.click(screen.getByLabelText("Pick G2 t2 to merge"));
+    await user.click(screen.getByLabelText("Pick G3 t3 to merge"));
+    screen.getByRole("button", { name: "Clear" }).focus();
+    await user.keyboard("{Enter}");
+    expect(screen.queryByRole("button", { name: "Clear" })).toBeNull();
+    expect(document.activeElement).toBe(screen.getByLabelText("Pick G2 t2 to merge"));
   });
 
   it("forgets picked sessions that are no longer in the list", async () => {

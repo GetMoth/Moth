@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSingleFlight } from "../../shell/useSingleFlight";
 import type { DayLog } from "../../bindings/DayLog";
 import type { SessionItem } from "../../bindings/SessionItem";
@@ -68,14 +68,32 @@ export function Timeline({ days, empty, change, onOpen, columns }: TimelineProps
   const picked = chosen.filter((id) => present.has(id));
   const toggle = (id: number) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
   const { busy, once } = useSingleFlight();
-  const merge = () =>
-    once(async () => {
-      if (await change({ action: "merge", ids: picked })) setPicked([]);
+  const root = useRef<HTMLElement>(null);
+  const back = useRef<number | null>(null);
+  const inBar = () => !!root.current?.querySelector(".yr-merge-bar")?.contains(document.activeElement);
+  const clear = (refocus: boolean) => {
+    if (refocus) back.current = picked[0] ?? null;
+    setPicked([]);
+  };
+  useEffect(() => {
+    const id = back.current;
+    if (id === null) return;
+    back.current = null;
+    const rows = root.current?.querySelectorAll<HTMLElement>(".yr-row");
+    const at = days.flatMap((d) => d.items).findIndex((i) => i.id === id);
+    const row = rows?.[Math.max(0, at)];
+    (row?.querySelector<HTMLElement>(".yr-pick input") ?? row?.querySelector<HTMLElement>("button"))?.focus();
+  });
+  const merge = () => {
+    const refocus = inBar();
+    return once(async () => {
+      if (await change({ action: "merge", ids: picked })) clear(refocus);
     });
+  };
   const remove = (item: SessionItem) => void once(() => change({ action: "delete", id: item.id }));
 
   return (
-    <section className="yr-timeline" aria-label={t("Sessions")}>
+    <section ref={root} className="yr-timeline" aria-label={t("Sessions")}>
       {days.map((d) => (
         <div key={d.date} className="yr-day" data-today={columns?.find((c) => c.date === d.date)?.today || undefined}>
           <div className="yr-day-head">
@@ -96,7 +114,7 @@ export function Timeline({ days, empty, change, onOpen, columns }: TimelineProps
           <Button variant="primary" icon="arrows-merge" disabled={busy} onClick={() => void merge()}>
             {tp(picked.length, "Merge {} session", "Merge {} sessions")}
           </Button>
-          <Button variant="ghost" onClick={() => setPicked([])}>
+          <Button variant="ghost" onClick={() => clear(inBar())}>
             {t("Clear")}
           </Button>
         </div>
