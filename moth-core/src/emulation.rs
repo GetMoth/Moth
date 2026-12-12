@@ -679,6 +679,87 @@ pub fn dolphin_game_id(head: &[u8]) -> Option<String> {
     (magic && id.iter().all(u8::is_ascii_alphanumeric)).then(|| String::from_utf8_lossy(id).into_owned())
 }
 
+/// Minutes per disc serial in PCSX2's `inis/playtime.dat` (`GameList.cpp`): fixed-width lines of a 32-character serial,
+/// a space, the total in seconds (20 characters), a space and the last-played time (20 characters). A line of any
+/// other length is skipped as PCSX2 skips it; the first line of a serial wins, as in PCSX2.
+pub fn pcsx2_minutes(text: &str) -> HashMap<String, f64> {
+    let mut out = HashMap::new();
+    for line in text.split('\n').filter(|l| l.len() == 74) {
+        let (Some(serial), Some(total)) = (line.get(..32).map(str::trim), line.get(33..53).map(str::trim)) else { continue };
+        if serial.is_empty() || out.contains_key(serial) {
+            continue;
+        }
+        if let Ok(secs @ 1..) = total.parse::<u64>() {
+            out.insert(serial.to_string(), secs as f64 / 60.0);
+        }
+    }
+    out
+}
+
+/// One file or folder on an ISO 9660 disc: where its bytes start in the image and how many there are.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct IsoExtent {
+    pub at: u64,
+    pub len: u32,
+}
+
+pub const ISO_SECTOR: u64 = 2048;
+/// Where the primary volume descriptor sits: sector 16.
+pub const ISO_PVD_AT: u64 = 16 * ISO_SECTOR;
+/// The most of a root folder or of `SYSTEM.CNF` read from a PS2 image.
+pub const PS2_DIR_CAP: u32 = 64 << 10;
+pub const PS2_CNF_CAP: u32 = 4 << 10;
+
+fn le32(b: &[u8], at: usize) -> Option<u32> {
+    Some(u32::from_le_bytes(b.get(at..at + 4)?.try_into().ok()?))
+}
+
+/// The root folder named by a primary volume descriptor (type 1, `CD001`, its root record at byte 156).
+pub fn iso_root(pvd: &[u8]) -> Option<IsoExtent> {
+    (pvd.first() == Some(&1) && pvd.get(1..6) == Some(b"CD001")).then_some(())?;
+    Some(IsoExtent { at: u64::from(le32(pvd, 158)?) * ISO_SECTOR, len: le32(pvd, 166)? })
+}
+
+/// The file called `name` in one ISO 9660 folder's records, compared without case and without the `;1` version.
+/// Records never cross a sector; a zero length byte pads to the next one.
+pub fn iso_find(dir: &[u8], name: &str) -> Option<IsoExtent> {
+    let mut i = 0;
+    while i < dir.len() {
+        let len = usize::from(dir[i]);
+        if len == 0 {
+            i = (i / ISO_SECTOR as usize + 1) * ISO_SECTOR as usize;
+            continue;
+        }
+        let record = dir.get(i..i + len)?;
+        let id_len = usize::from(*record.get(32)?);
+        let id = record.get(33..33 + id_len)?;
+        let id = id.split(|b| *b == b';').next().unwrap_or(id);
+        if record[25] & 2 == 0 && id.eq_ignore_ascii_case(name.as_bytes()) {
+            return Some(IsoExtent { at: u64::from(le32(record, 2)?) * ISO_SECTOR, len: le32(record, 10)? });
+        }
+        i += len;
+    }
+    None
+}
+
+/// The serial PCSX2 keys a PS2 disc's play time by, from its `SYSTEM.CNF` (`CDVD.cpp`, `GetPS2ElfName` and
+/// `ExecutablePathToSerial`): the last `BOOT2` (or PS1 `BOOT`) line's program name after its last `\` (else `:`),
+/// without its `;1`, shaped `????_???.??*`; dots dropped, `_` made `-`, upper case. `cdrom0:\SLUS_209.46;1` is
+/// `SLUS-20946`.
+pub fn ps2_serial(system_cnf: &str) -> Option<String> {
+    let boot = system_cnf
+        .split('\n')
+        .filter_map(|line| line.trim().split_once('='))
+        .filter(|(key, _)| matches!(key.trim(), "BOOT2" | "BOOT"))
+        .map(|(_, value)| value.trim())
+        .next_back()?;
+    let name = boot.rsplit_once('\\').or_else(|| boot.rsplit_once(':')).map_or(boot, |(_, n)| n);
+    let name = name.rsplit_once(';').map_or(name, |(n, _)| n);
+    let b = name.as_bytes();
+    (b.len() >= 11 && matches!(b[4], b'_' | b'-') && b[8] == b'.').then_some(())?;
+    Some(name.chars().filter(|c| *c != '.').map(|c| if c == '_' { '-' } else { c.to_ascii_uppercase() }).collect())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -850,6 +931,46 @@ mod tests {
         assert_eq!(dolphin_game_id(&rvz[..0x60]), None, "cut short");
         let ini = "[General]\nGALE01 = 9\n[TimePlayed]\nGALE01 = 5400000\nRSPE01 = 0\nGM4P01 = soon\n";
         assert_eq!(dolphin_minutes(ini), HashMap::from([("GALE01".to_string(), 90.0)]));
+    }
+
+    fn iso_record(name: &str, lba: u32, size: u32, dir: bool) -> Vec<u8> {
+        let mut r = vec![0u8; 33];
+        r[2..6].copy_from_slice(&lba.to_le_bytes());
+        r[10..14].copy_from_slice(&size.to_le_bytes());
+        r[25] = if dir { 2 } else { 0 };
+        r[32] = name.len() as u8;
+        r.extend(name.as_bytes());
+        if r.len() % 2 == 1 {
+            r.push(0);
+        }
+        r[0] = r.len() as u8;
+        r
+    }
+
+    #[test]
+    fn pcsx2_time_is_found_through_the_serial_in_the_discs_system_cnf() {
+        let mut pvd = vec![0u8; 2048];
+        pvd[0] = 1;
+        pvd[1..6].copy_from_slice(b"CD001");
+        pvd[156..156 + 34].copy_from_slice(&iso_record("\0", 20, 2048, true)[..34]);
+        assert_eq!(iso_root(&pvd), Some(IsoExtent { at: 20 * 2048, len: 2048 }));
+        assert_eq!(iso_root(&pvd[1..]), None, "no CD001: not an ISO 9660 image");
+
+        let mut dir = [iso_record("\0", 20, 2048, true), iso_record("SYSTEM.CNF", 99, 1, true)].concat();
+        dir.resize(2048, 0);
+        dir.extend(iso_record("system.cnf;1", 300, 60, false));
+        assert_eq!(iso_find(&dir, "SYSTEM.CNF"), Some(IsoExtent { at: 300 * 2048, len: 60 }), "a folder of the same name is passed over; the record after the sector padding is read");
+        assert_eq!(iso_find(&dir[..2048], "SYSTEM.CNF"), None);
+
+        let cnf = "BOOT2 = cdrom0:\\SLUS_209.46;1\r\nVER = 1.00\r\nVMODE = NTSC\r\n";
+        assert_eq!(ps2_serial(cnf).as_deref(), Some("SLUS-20946"));
+        assert_eq!(ps2_serial("BOOT2 = cdrom0:\\SCES_524.60;1\nBOOT2 = cdrom0:slps_250.50;1\n").as_deref(), Some("SLPS-25050"), "the last line wins; no backslash cuts at the colon");
+        assert_eq!(ps2_serial("BOOT2 = cdrom0:\\GAME.ELF;1\n"), None, "not shaped like a serial");
+        assert_eq!(ps2_serial("boot2 = cdrom0:\\SLUS_209.46;1\n"), None, "the key is case-sensitive in PCSX2");
+
+        let line = |serial: &str, total: &str| format!("{serial:<32} {total:<20} {:<20}\n", "1765500000");
+        let dat = [line("SLUS-20946", "5400"), line("SLUS-20946", "60"), line("SCES-52460", "0"), "short line\n".into(), line("", "60")].concat();
+        assert_eq!(pcsx2_minutes(&dat), HashMap::from([("SLUS-20946".to_string(), 90.0)]), "the first line of a serial wins; zero, empty and short lines are skipped");
     }
 
     #[test]
