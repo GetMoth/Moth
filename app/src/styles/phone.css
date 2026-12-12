@@ -214,6 +214,7 @@
 .m-shell[data-phone] .st-page .st-row-text { flex: 1 1 160px; gap: 2px; }
 .m-shell[data-phone] .st-page .st-row-label { font: 500 14px var(--font-body); }
 .m-shell[data-phone] .st-page .st-row[data-option] .st-row-sub { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 12px; color: var(--c-text-4); }
+.m-shell[data-phone] .st-page .st-group[data-group="privacy"] .st-row[data-option] .st-row-sub { display: block; overflow: visible; }
 .m-shell[data-phone] .st-page .st-badge, .m-shell[data-phone] .st-page .st-row-head > :not(.st-row-label) { font-size: 10px; padding: 1px 6px; }
 .m-shell[data-phone] .m-switch { width: 44px; height: 40px; min-height: 40px; flex: none; position: relative; background: none; box-shadow: none; padding: 0; }
 .m-shell[data-phone] .m-switch::before { content: ""; position: absolute; inset-inline-start: 4px; inset-inline-end: 4px; top: 11px; height: 22px; border-radius: 11px; background: color-mix(in srgb, var(--c-text) 14%, transparent); }

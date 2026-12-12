@@ -10,8 +10,8 @@
 .pf-actions .fr-primary, .pf-actions .btn { min-height: 40px; height: 40px; }
 .pf-back { align-self: center; }
 [data-style="lamp"] .pf-phone .btn.btn-sm { min-height: 40px; }
-.pf-two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.pf-two .btn { justify-content: center; }
+.pf-two { display: flex; flex-wrap: wrap; gap: 8px; }
+.pf-two .btn { flex: 1 1 auto; justify-content: center; }
 
 .pf-note { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 12px; background: color-mix(in srgb, var(--c-text) 4%, transparent); }
 .pf-note > i { flex: none; font-size: 18px; margin-top: 2px; color: var(--c-text-3); }
@@ -30,9 +30,9 @@
 @keyframes pfSpin { to { transform: rotate(360deg); } }
 
 .pf-pair { padding: 4px 0; }
-.pf-pair .pair-devices { flex-direction: row; justify-content: center; align-items: center; gap: 10px; }
+.pf-pair .pair-devices { flex-direction: row; justify-content: center; align-self: stretch; align-items: stretch; gap: 10px; }
 .pf-pair .pair-device { flex: 1; min-width: 0; }
-.pf-pair .pair-link { transform: none; }
+.pf-pair .pair-link { align-self: center; transform: none; }
 
 /* Syncing */
 .pf-shelf { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
