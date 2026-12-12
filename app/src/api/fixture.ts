@@ -52,7 +52,8 @@ interface Model {
   live: Live;
   lanes: number;
   late: boolean;
-  elsewhere?: boolean;
+  /** The paired device recording the hero game while this one is idle. */
+  elsewhere?: string;
   noLength?: boolean;
   saved?: boolean;
   queue: string[];
@@ -61,11 +62,12 @@ interface Model {
   alerts: Record<string, boolean>;
 }
 
-/** `?scene=paused|idle|elsewhere|lanes-1|lanes-3|lanes-4|deadline-late|no-length` starts on that scene; `elsewhere` is idle here with the same game recording on a paired PC; `no-length` has two queued games with no length. */
+/** `?scene=paused|idle|elsewhere|elsewhere-long|lanes-1|lanes-3|lanes-4|deadline-late|no-length` starts on that scene; `elsewhere` is idle here with the same game recording on a paired PC (`elsewhere-long`: a long device name); `no-length` has two queued games with no length. */
 function startScene(): Pick<Model, "live" | "lanes" | "late" | "elsewhere" | "noLength"> {
   const wanted = typeof location === "undefined" ? null : new URLSearchParams(location.search).get("scene");
   if (wanted === "no-length") return { live: "recording", lanes: 2, late: false, noLength: true };
-  if (wanted === "elsewhere") return { live: "idle", lanes: 2, late: false, elsewhere: true };
+  if (wanted === "elsewhere") return { live: "idle", lanes: 2, late: false, elsewhere: "Mira's PC" };
+  if (wanted === "elsewhere-long") return { live: "idle", lanes: 2, late: false, elsewhere: "Mira's gaming PC in the living room" };
   if (wanted === "paused" || wanted === "idle") return { live: wanted, lanes: 2, late: false };
   if (wanted === "deadline-late") return { live: "recording", lanes: 2, late: true };
   const lanes = /^lanes-([1-4])$/.exec(wanted ?? "");
@@ -138,7 +140,7 @@ function liveStatus(m: Model): LiveStatus {
   const view = scene(sceneName(m));
   const game = view.now.game;
   const live = m.live !== "idle" && game ? { appid: game.appid, name: game.name, start: "2026-09-26T20:14:00Z", source: "detected", paused: m.live === "paused", played_secs: view.now.played_secs ?? 0 } : null;
-  const elsewhere = m.elsewhere && !live && game ? { appid: game.appid, name: game.name, start: new Date(Date.now() - 42 * 60_000).toISOString(), device: "Mira's PC" } : null;
+  const elsewhere = m.elsewhere && !live && game ? { appid: game.appid, name: game.name, start: new Date(Date.now() - 42 * 60_000).toISOString(), device: m.elsewhere } : null;
   return { alive: true, open_sessions: live ? [{ appid: live.appid, name: live.name, start: live.start }] : [], live, elsewhere, detection_paused_until: null };
 }
 
@@ -260,6 +262,12 @@ export function fixtureApi(): MothApi {
     liveDiscard: () => endLive(false),
     liveSwap: status,
     ...library.api,
+    getGameCard: async (appid) => {
+      const card = await library.api.getGameCard(appid);
+      if (m.live !== "idle" || !card.header.live) return card;
+      const status = card.actions.status_options.find((o) => o.status === card.header.status)?.label ?? card.header.status_label;
+      return { ...card, header: { ...card.header, live: false, status_label: status }, actions: { ...card.actions, play: card.actions.play && { kind: "start", label: "Start session", icon: "play" } } };
+    },
     ...placement.api,
     ...arrivals,
     ...fillHours.api,

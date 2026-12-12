@@ -689,6 +689,7 @@
 .m-shell[data-phone] .lb-head > .lb-quick { margin-inline-start: 0; }
 .m-shell[data-phone] .tn .tn-now[data-compact][data-elsewhere] .tn-kicker-since { display: block; flex: 0 1 auto; color: var(--c-text-3); }
 .m-shell[data-phone] .tn .tn-now[data-compact][data-elsewhere] .tn-kicker-at { display: none; }
+.m-shell[data-phone] .tn .tn-now[data-compact][data-elsewhere] :is(.tn-kicker-text, .flare) { flex: none; }
 .m-shell[data-phone] .tn .tn-now[data-compact][data-elsewhere] .tn-actions > .btn { flex: 1 1 auto; justify-content: center; }
 
 .m-shell[data-phone] .lb-zero { padding: 16px 24px 8px; gap: 8px; }
