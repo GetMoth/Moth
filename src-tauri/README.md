@@ -101,7 +101,7 @@ column/field here holds as-is.
   auto-discovering installed games so `exe_paths`/`game_dirs` don't need
   hand-maintaining for anything either launcher already tracks. See
   "Launcher discovery" below.
-- `src/fetch.rs` — `fetch.py` port. Steam/GOG/Epic (owned games +
+- `src/fetch/` — `fetch.py` port. Steam/GOG/Epic (owned games +
   playtime + install scanning), genres and release dates, GOG achievements, art caching
   (Steam + Epic), profile identity. See "Fetch (Steam/GOG/Epic)" below.
 - `src/hltb.rs` — HowLongToBeat time-estimate lookup, ported despite
@@ -1094,7 +1094,12 @@ user action needed.
   confidence than the Lutris reader until someone actually running Heroic
   confirms it against real data.
 
-## Fetch (Steam/GOG/Epic) (`src/fetch.rs`)
+## Fetch (Steam/GOG/Epic) (`src/fetch/`)
+
+Files: `mod.rs` (`traced`, the shared HTTP clients, `scrub`, `library_body`, `read_map` and the re-exports callers use),
+`steam.rs` (owned games, profile), `auth.rs` (GOG/Epic sign-in and token refresh), `gog.rs` (GOG library and
+achievements), `epic.rs` (Epic install manifest, library and catalog), `appdetails.rs` (Steam appdetails: genres,
+release dates, failure back-off, 429 pause), `art.rs` (Steam and Epic store art), `tests.rs`.
 
 > Phase 12 moved the library orchestration to `library_update.rs`/`sync.rs` and Steam achievements to `steam_stats.rs`; the notes below on `update_library`, `fetch_achievements` and `sync_library` are the port history. Current behaviour: "Background sync, rarity and health chips" at the end of this file.
 
@@ -1473,7 +1478,7 @@ anything Phases 0–5 above already shipped, and `moth-core/src/planner.rs`/`mot
 - `prefs.week_start` — new column (`ensure_column`, `TEXT NOT NULL DEFAULT 'monday'`), `'monday'` or
   `'sunday'`. Phase 3.
 
-**New cache file**: `files/data/release_dates.json` (`src/bridge.rs`/`src/fetch.rs`), same
+**New cache file**: `files/data/release_dates.json` (`src/bridge.rs`/`src/fetch/appdetails.rs`), same
 read-through-`bridge`/populate-through-`fetch` shape as `genres.json`/`prices.json`. Populated by
 `fetch::fetch_genres_and_prices`'s existing Steam `appdetails` call (one more field off a call
 already being made, not a new network round trip) and gated by `needs_release_date_fetch` on
@@ -2274,7 +2279,7 @@ also links the SteamID to the profile (`linked_accounts`), which nothing else wr
 - **A bad backup or row cannot crash a launch.** `plan_sessions` requires `start` (and `end`, when present) to be RFC 3339 and minutes to be finite, `0..=MAX_HOURS * 60`; `backup::sanitise_prefs` drops date-valued prefs (`completed`, `set_aside`, `dropped`, `plan_due`, `plan_reminders` keys) that are not `%Y-%m-%d`, clamps `hours_per_week` to `GOAL_MIN..=GOAL_MAX`, and drops out-of-range manual lengths, hour fixes and imported hours. Everything dropped is listed under the summary's `skipped`/`conflicts`. As defence in depth, `repo::load_sessions`/`sessions_of_games` skip a row whose start is unreadable and blank an unreadable end, `SessionRow::try_domain` replaces the panicking `to_domain`, and the views read stored dates through `dateutil::try_parse_*`. `parse_dt`/`parse_date` still panic by design for internal values.
 - **Import/restore is all-or-nothing.** `import_text` and the file import run in one `db::write_msg`; `save_prefs` and `insert_sessions` call `db::write` too, so they join it as a nested savepoint (or start their own transaction when called alone).
 - **Delete.** `paths::normalise_app_dirs` resolves the install root once at startup (the dev root is `src-tauri/..`), because Delete refuses any path containing `..`. Only the root is canonicalised, not the data folder, so a symlinked `files/data` stays visible: Delete refuses a data folder that is itself a symlink, or that has no `moth.sqlite3`. A link further up the path is fine (`/home -> /var/home` on Fedora Atomic; Windows `canonicalize` returns a `\\?\` form that never equals the stored path, so comparing canonical forms refused every wipe). Entries inside the folder are removed as links, never followed. It removes only an allow-list of what Moth makes (database + WAL/shm, known JSON caches, store logins, `art/`, `events/`, `logs/`, `.bak`/`pre-*`/`removed-features-export-*`) and reports everything else as `left_alone`. The order is: confirmation phrase and root checks, in `stop_background` set the `Wiping` flag, **stop and join the watcher** (`WatchHandle::stop_and_join`, no sleep) and wait for running connector syncs and the LAN loop, then hold the sync-pass lock for writing (`device_sync::block_passes`), then the safety backup (folder 0700, files 0600), then `db::refuse_opens` for the data file, move the Wine prefixes aside, wipe, and remove the keychain entries. If the backup fails (or the delete gives up before removing anything) the flag is cleared, the watcher is restarted (`WatchHandle::resume`) and a cover fill is started again (`covers::spawn_fill`), because the delete had stopped it. The command is `async` + `spawn_blocking`. From `db::refuse_opens` to the end of `secrets::remove_all` the `wiping::Destructive` guard is held; `RunEvent::ExitRequested` (tray Quit, a newer Moth taking over, SIGTERM, update install) calls `prevent_exit` while it is held (`wiping::hold_exit`, restarts excepted: Tauri ignores prevent for those), and `delete_all_data` takes the held exit once, runs the post-wipe steps (Google revoke, undo store, webview storage) only when the wipe succeeded, then calls `app.exit(0)` if an exit was held and returns the result, so a failed `wipe_keeping` still exits (the person asked to quit). `wiping::enter_destructive` also sets `PARTLY_DELETED`, which is never cleared until restart: a later `delete_all_data` is refused up front with a Busy error before it pauses anything, so a refused retry never resumes the watcher on a wiped folder. The message depends on `WIPE_COMPLETE` (set by `mark_wipe_complete` when the wipe succeeded): "Your data was deleted. Restart Moth first." after a success, "Part of your data is already deleted. Restart Moth, then delete again." after a partial failure. `wiping::start_delete_run` takes the run guard first and only then checks for an earlier wipe, releasing the guard on refusal, so the check cannot race a run still going. A failed safety backup answers with `delete_all::backup_failed` (`IpcError::with_detail`, Internal): the page reads "Nothing was deleted. The safety backup failed...", the raw error is the logged detail. `IpcError::with_detail` strips URL query strings from the logged detail like the `From<String>` path. A wipe that fails after the backup answers with `delete_all::partly_failed`, built directly as an `IpcError` (`IpcError::with_detail`) because the sentence names the backup folder path and `classify` would call that technical; the raw error is the detail. The busy refusal of `start_delete_run` is `ErrorCode::Busy`. The write-before-read order in `wiping::hold_exit_now` (set `EXIT_HELD`, then read `DESTRUCTIVE`) is load-bearing: with the opposite order an exit request landing between the wipe's last read of the flag and `take_held_exit` would be held and never replayed. A second `delete_all_data` while one runs is refused up front (`wiping::start_delete_run`, a guard held for the whole command; `Wiping::active` cannot serve because it stays set after a partial failure). The takeover waits up to 15 s before it kills, so a wipe that runs longer can still be killed. After the wipe the main webview's own storage (WebKit/WebView2 caches, localStorage) is cleared with `clear_all_browsing_data`, which is asynchronous and fire-and-forget: the call errors only if the event loop is gone, and Tauri logs the platform's own failure (an old WebView2 runtime, for one), so Moth does not see it. `tonight_queue_remove` for a game that is not in the queue is a no-op like the move. `restart_app` drops `--hidden` from the arguments so the restarted Moth shows its window, and restarts directly (`cleanup_before_exit` + `tauri::process::restart`), skipping `RunEvent::Exit`: only Delete all may call it. Android restart is unverified. `Wiping` is checked by `sync_library` (between phases), cover fill (before each fetch and before each write), the GOG/Epic token refresh (before the request; the rotated token is still saved while the delete is cancellable, and is dropped only once `wiping::destructive()` says the point of no return has passed), and the GOG/Epic sign-in (`connect_store`, the login window's exchange: checked first and again after the token answer, just before the token file is saved). A cover worker already past its last check can still land one cached image after the wipe; it is only a cache. The window-geometry save (`desktop::save`, at close and exit) and the update-state saves (`get_whats_new`, `defer_update`, `dismiss_whats_new` and the save at the end of an update check, which can finish after a 15 s fetch) also skip while `Wiping` is set. Only the `main` window is remembered, saved or hidden to the tray on close (`window_acts`); the store sign-in windows and popups close for real, so their Destroyed watchers run and the window geometry file is never overwritten by them. `tonight_queue_move` for a game that is not in the shown queue is a no-op: nothing is saved, no Undo is pushed, and the answer has an empty toast and token (the Tonight screen shows no toast then).
-- **No secret in an error.** reqwest puts the full URL (with `?key=` or a token code) in its error text, so every request in `fetch.rs` goes through `fetch::scrub` (`without_url`) before `?`.
+- **No secret in an error.** reqwest puts the full URL (with `?key=` or a token code) in its error text, so every request in `fetch/` goes through `fetch::scrub` (`without_url`) before `?`.
 - **Settings.** `set_setting` accepts only `settings::WRITABLE_VALUES`, so `notif_permission` stays Rust's. Undo's `before` comes from the stored row or else the table default (`repo::toggle_default`/`value_default`).
 - **Hours across copies.** `data_io::group_played_hours` (Year, Library): when any copy of a game has a store total, other copies' imported hours are not added. Import matching (`known_games`) uses only the current store account, like the views.
 - **Export.** The CSV formula guard also catches whitespace before `=+-@`, and the Sessions date/time columns go through it. `AccountForm` has a hand-written `Debug` that hides the password.
@@ -3044,7 +3049,7 @@ line with `version`). Rules: the scan reads this one file and nothing else in th
 line makes the install current; a later `complete:false` line (an update) leaves it installed; an install with
 no complete line is not installed; unknown fields, the header and malformed lines are skipped; input over 4 MB
 or past 20,000 lines is not read. `itemId` is the catalog item id, the same id `fetch_epic_library` uses to
-build `epic:<itemId>` (`fetch.rs`, `format!("epic:{item_id}")` from the library `catalogItemId`), so the match
+build `epic:<itemId>` (`fetch/epic.rs`, `format!("epic:{item_id}")` from the library `catalogItemId`), so the match
 is by id; the name for name-matching is the install folder's name. The `dir` must exist, as for the `.item`
 manifests. The source is reused as `Source::Epic` (a separate label would change the generated `Source`
 binding and the frontend). `launchExecutable` is kept only if it is a plain file name.
@@ -3194,7 +3199,7 @@ counts, Settings/onboarding counts, Tonight/Up next, Year sessions, card block, 
 `src/sync/kind_tests.rs` (the sync hook against a stub), `examples/kinds_smoke_test.rs` (a scratch copy, never
 the real data).
 
-## Epic library paging and the state token (Phase 12d, `fetch.rs`, `epic_sync.rs`)
+## Epic library paging and the state token (Phase 12d, `fetch/epic.rs`, `epic_sync.rs`)
 
 **Unverified.** Both halves come from Nenad's notes on Epic's native Linux launcher, not from a captured
 response. The first live Sync is the check; nothing in the tests has talked to Epic.
@@ -3238,7 +3243,7 @@ response. The first live Sync is the check; nothing in the tests has talked to E
   then a second Sync within a week logging "Epic: unchanged, skipped reload." If it never does, the
   status address or answer shape differs from the guess above.
 
-## Fetch review fixes (`fetch.rs`, `backup.rs`, `covers.rs`, 2026-10-17)
+## Fetch review fixes (`fetch/`, `backup.rs`, `covers.rs`, 2026-10-17)
 
 - **GOG achievements are protected like Steam's.** Only a parsed `items` document replaces a game's entry. A 429,
   5xx, 401 or unparsable answer changes nothing (the entry keeps its history and its old `fetched_at`, so it is
@@ -3596,7 +3601,7 @@ the GitHub links) are `moth_core::problem_report`. Everything lives in `logs/` n
 
 ## Library filters: platforms and features (Phase 12h)
 
-- `fetch.rs` keeps two more things from Steam's appdetails in `genres.json`: `categories` (the numbers)
+- `fetch/appdetails.rs` keeps two more things from Steam's appdetails in `genres.json`: `categories` (the numbers)
   and `platforms` (the keys marked true). `needs_type_fetch` asks again, once a day at most, for an
   entry missing `type`, `categories` or `platforms`, so an existing cache fills in over a few syncs.
 - `bridge::read_store_details` reads them; `library.rs` unions them across a game's copies and hands
@@ -6163,8 +6168,8 @@ Rule: a lock in this table is taken for a short in-memory change unless the Held
 | `ONE` | `unofficial_connectors.rs` | network | one mutex per connector, taken after `ALL`: one call per connector at a time, unrelated connectors in parallel |
 | `RUNNING` | `licence_upkeep.rs` | network, file, database | one theme-pack download or membership renewal pass at a time |
 | `RUNNING` | `save_backups.rs` | memory | appids with a save backup under way; held for a set insert, remove or lookup |
-| `GOG_REFRESH` | `fetch.rs` | network, keychain write | one GOG token refresh at a time, from reading the saved sign-in to saving the new one; taken before `STORE_LOGINS` |
-| `EPIC_REFRESH` | `fetch.rs` | network, keychain write | one Epic token refresh at a time (the refresh token rotates); same span and order as `GOG_REFRESH` |
+| `GOG_REFRESH` | `fetch/auth.rs` | network, keychain write | one GOG token refresh at a time, from reading the saved sign-in to saving the new one; taken before `STORE_LOGINS` |
+| `EPIC_REFRESH` | `fetch/auth.rs` | network, keychain write | one Epic token refresh at a time (the refresh token rotates); same span and order as `GOG_REFRESH` |
 | `STORE_LOGINS` | `disconnect.rs` | database, keychain | one store sign-in, refresh save or disconnect at a time; held across the check and the write |
 | `GENERATIONS` | `disconnect.rs` | memory | per data folder and store, how often a GOG or Epic login was replaced or removed; held for a map read or increment, under `STORE_LOGINS` for the increment |
 | `ACTIVE` | `unofficial_connectors.rs` | memory | claims per connector and folder |
@@ -6812,7 +6817,7 @@ The phone has no SteamGridDB key and cannot fetch `local:`, GOG or Epic art, so 
 
 ## DLC release dates (2026-11-08)
 
-`fetch.rs` keeps the `dlc` appid list Steam gives in each game's `appdetails` (in `genres.json`; entries cached before that are asked again once a day). `dlc_releases.rs` then looks up every listed DLC the user neither owns nor wishlisted and writes `dlc_releases.json` (`{dlc appid: {parent, name, date, coming_soon, fetched_at, settled}}`), after the appdetails pass in `sync.rs`. Most-played parents go first, and the limit, per-appid failure back-off (`appdetails_failures.json`) and 429 pause are shared with the appdetails pass. A DLC already out, or one Steam gives no date for (`settled`), is never asked again; an upcoming date is asked daily. `tonight.rs` feeds the dated ones to the Release radar (`TonightInput.dlc`).
+`fetch/appdetails.rs` keeps the `dlc` appid list Steam gives in each game's `appdetails` (in `genres.json`; entries cached before that are asked again once a day). `dlc_releases.rs` then looks up every listed DLC the user neither owns nor wishlisted and writes `dlc_releases.json` (`{dlc appid: {parent, name, date, coming_soon, fetched_at, settled}}`), after the appdetails pass in `sync.rs`. Most-played parents go first, and the limit, per-appid failure back-off (`appdetails_failures.json`) and 429 pause are shared with the appdetails pass. A DLC already out, or one Steam gives no date for (`settled`), is never asked again; an upcoming date is asked daily. `tonight.rs` feeds the dated ones to the Release radar (`TonightInput.dlc`).
 
 ## Release dates from every store (2026-11-19, `src/release_check.rs`, `moth-core/src/release_check.rs`)
 

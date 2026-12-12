@@ -1,7 +1,9 @@
 //! Steam's `appdetails` answer (register item C12): a hand-built recorded answer in Steam's shape,
-//! read the way `fetch.rs` reads it for genres, features, platforms, DLC and the release date. The
+//! read the way `fetch/appdetails.rs` reads it for genres, features, platforms, DLC and the release date. The
 //! fixture lives with the other store answers in `moth-core/testdata/`; every id and name in it is
 //! made up.
+
+use serde_json::Value;
 
 use super::*;
 
