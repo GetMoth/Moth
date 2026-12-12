@@ -5506,7 +5506,14 @@ Files: `mod.rs` (`Report`, `StepError`/`at`, shared helpers and the re-exports c
   older version never published is not relayed.
 
 
-## LAN sync (`lan_sync.rs`)
+## LAN sync (`src/lan_sync/`)
+
+Files: `mod.rs` (the port and timing constants and the re-exports callers use), `wire.rs` (`Limits`, `Wire`: the sealed
+frames), `hello.rs` (the hello, `offer`, `take`, `gather`, `leave_shared_id`), `serve.rs` (the accepting side, `serve_one`),
+`dial.rs` (`connect`, the `ask_live` probe), `peers.rs` (the saved peer list and the listening switch in `install`),
+`pass.rs` (`sync_peers`, refusals, long silences, `follow_moved`, `run_if_any`), `commands.rs` (`sync_lan_set`),
+`listener.rs` (admission, the accept loop, `Listening`, the announcement, `apply_listening`) and `background.rs`
+(the cover and key steps, `nudge`, `start`); tests in `tests.rs`.
 
 **Live game on the other device (2026-11-07).** The hello carries an optional `live` line (`PeerLive`: appid, name, start; `moth_core::events::lan`) while this device is recording and not paused. The other side keeps it in memory only (`peer_live.rs`, never written to the log) and `LiveStatus.elsewhere` shows it on Tonight when it is a different game from the one this device records. A line counts for 150 s (`LIVE_FRESH_SECS`) after the last hello that repeated it, so a device that goes off or stops simply fades. Fields over `LIVE_APPID_MAX`, `LIVE_NAME_MAX` or `LIVE_START_MAX` are refused or cut, and the worst-case hello still fits the first-frame cap. Older builds ignore the field and send none. On Android the phone's ongoing line (`phone_timer.rs`, ticks every 60 s) also covers a game recorded on this phone, behind the device-only switch `notify_recording` (Settings > Notifications, on by default; until 2026-11-23 it also covered a paired device's game, which now has its own lines, see "Games on your other devices"); a phone timer keeps its own line whatever the switch says, and only a timer asks "Still playing?". Timeliness: `live::notify_changed` runs one quick pass over the saved peers (`lan_sync::nudge`) when the line changes, and a peer's change reaches the screens through `LIVE_CHANGED` (`peer_live::take_changed`), otherwise the 60 s pass applies.
 
@@ -6175,11 +6182,11 @@ Rule: a lock in this table is taken for a short in-memory change unless the Held
 | `GENERATIONS` | `disconnect.rs` | memory | per data folder and store, how often a GOG or Epic login was replaced or removed; held for a map read or increment, under `STORE_LOGINS` for the increment |
 | `ACTIVE` | `unofficial_connectors/locks.rs` | memory | claims per connector and folder |
 | `ACTIVE_LOCK` | `covers.rs` | memory | the cover fill's active state: a request, a fill starting and an ending's check-and-clear never interleave (held for a few atomic reads and writes, nothing else is taken under it) |
-| `LISTENER` | `lan_sync.rs` | thread join | the accept thread (blocking `accept`), woken and joined on stop, at most about 1.5 s |
-| `LAST_FIND` | `lan_sync.rs` | memory | when the moved-device search last ran (at most once a minute); held for the read and the write of one timestamp |
-| `ANNOUNCED` | `lan_sync.rs` | memory | the running announcement and its multicast hold; held to replace or drop them |
-| `LAST_FOCUS` | `lan_sync.rs` | memory | when the window-focus pass last ran (at most every twenty seconds); held for the read and the write of one timestamp |
-| `STOPPING` | `lan_sync.rs` | thread join, bind retries | an accept thread whose stop timed out; taken under `LISTENER` when listening is turned back on, woken again and the port bound again for at most about 3.5 s |
+| `LISTENER` | `lan_sync/listener.rs` | thread join | the accept thread (blocking `accept`), woken and joined on stop, at most about 1.5 s |
+| `LAST_FIND` | `lan_sync/pass.rs` | memory | when the moved-device search last ran (at most once a minute); held for the read and the write of one timestamp |
+| `ANNOUNCED` | `lan_sync/listener.rs` | memory | the running announcement and its multicast hold; held to replace or drop them |
+| `LAST_FOCUS` | `lan_sync/background.rs` | memory | when the window-focus pass last ran (at most every twenty seconds); held for the read and the write of one timestamp |
+| `STOPPING` | `lan_sync/listener.rs` | thread join, bind retries | an accept thread whose stop timed out; taken under `LISTENER` when listening is turned back on, woken again and the port bound again for at most about 3.5 s |
 | `STARTED` | `launcher.rs` | memory | started games |
 | `STARTING` | `launcher.rs` | memory | launches under way |
 | `PARSED` | `json_io.rs` | memory | parsed JSON cache |
@@ -6926,7 +6933,7 @@ A home-screen widget with tonight's pick and this week's hours, and an ongoing "
 - **Delete all.** `phone_glance.json` is in the data-folder list; Kotlin's `forgetUsage` also cancels `moth-playing`, removes the line, clears the stored data folder and redraws the widget back to "Open Moth".
 - **Unverified (no SDK, no phone here).** The Rust side, the JNI exports included, passes `cargo check` for `aarch64-linux-android` (with a stand-in C compiler for the build scripts). None of the Kotlin was compiled. To check on the phone: the widget appears in the picker with its translated name and fills in after Moth opens once; it redraws after play and after Moth goes to the background; it survives a reboot; the playing line appears within the 30 s after Play and within 15 minutes for a game started from the launcher, its clock counts from the start, and it goes within about 2 minutes after the game closes; nothing shows with notifications off; `android-pending.log` shows the `background` and `playing` lines; a release (minified) build still opens secrets in the background job.
 
-## Games on your other devices (ROADMAP 1.5a, 2026-11-23, `src/playing_elsewhere.rs`, `src/peer_live.rs`, `src/lan_sync.rs`, `moth-core/src/playing_elsewhere.rs`)
+## Games on your other devices (ROADMAP 1.5a, 2026-11-23, `src/playing_elsewhere.rs`, `src/peer_live.rs`, `src/lan_sync/`, `moth-core/src/playing_elsewhere.rs`)
 
 Nenad's request: the phone shows a notification while a game is played on another of his devices (the PC, the Deck) and drops it when the session ends. Before this the phone showed such a game only inside the app ("recording on <device>" on Tonight) and, while Moth ran, as the timer's single "Moth is recording … on another device" line. Local-first, no push: no server, no FCM, no accounts. **Built, not verified on a phone**; the Kotlin is uncompiled (no Android SDK here).
 
