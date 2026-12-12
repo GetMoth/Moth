@@ -1,7 +1,7 @@
 use std::collections::{HashMap, HashSet};
 
 use anyhow::Result;
-use moth_core::data_io::{plan_import, ImportKind, ImportPlan, ImportRow, ImportStatus, ImportSummary, KnownGame, PlannedRow, Target};
+use moth_core::data_io::{plan_import, GameChange, ImportKind, ImportPlan, ImportRow, ImportStatus, ImportSummary, ImportedGame, KnownGame, PlannedRow, Target};
 use moth_core::i18n::Lang;
 use moth_core::library_import::bottles::BottlesFiles;
 use rusqlite::Connection;
@@ -29,12 +29,30 @@ struct Applied {
     undo: UndoEntry,
 }
 
-/// What an import wrote, kept so the undo can take it back.
-#[derive(Default)]
-struct Ledger {
-    created: Vec<String>,
-    written: Vec<String>,
-    replaced: Vec<ImportedRow>,
+/// What an import did to one game, kept so Undo can take that game back alone or with the rest.
+pub struct GameUndo {
+    pub appid: String,
+    created: bool,
+    wrote_hours: bool,
+    hours_before: Option<ImportedRow>,
+    prefs: Vec<crate::prefs_rows::Change>,
+}
+
+/// Takes back what an import did to these games in one write: the statuses it set, the pre-Moth hours it wrote
+/// (the ones it replaced come back), then the games it added.
+pub fn undo_games(conn: &Connection, uuid: &str, games: &[GameUndo]) -> Result<()> {
+    crate::db::write(conn, |tx| {
+        let prefs = crate::set_events::revert_pref_rows(tx, uuid, games.iter().flat_map(|g| g.prefs.iter().cloned()).collect())?;
+        let written: Vec<String> = games.iter().filter(|g| g.wrote_hours).map(|g| g.appid.clone()).collect();
+        let before: Vec<ImportedRow> = games.iter().filter(|g| g.wrote_hours).filter_map(|g| g.hours_before.clone()).collect();
+        imported_hours::restore(tx, uuid, &written, &before)?;
+        let created: Vec<String> = games.iter().filter(|g| g.created).map(|g| g.appid.clone()).collect();
+        repo::remove_local_games(tx, &created)?;
+        if written.is_empty() && created.is_empty() && prefs.flipped == 0 && prefs.blocked > 0 {
+            return Err(crate::undo::NothingToUndo.into());
+        }
+        Ok(())
+    })
 }
 
 /// The state an import reads from and adds to while it runs.
@@ -46,8 +64,8 @@ struct Run<'a> {
     added: Vec<(String, String)>,
     before_hours: HashMap<String, f64>,
     hours_replaced: HashSet<String>,
+    written: HashSet<String>,
     summary: ImportSummary,
-    ledger: Ledger,
 }
 
 fn io_err(e: impl ToString) -> String {
@@ -64,7 +82,6 @@ fn resolve_target(conn: &Connection, run: &mut Run, item: &PlannedRow) -> Result
         Target::New => {
             let appid = crate::commands::resolve_or_create_appid(conn, &item.name, None)?;
             if !run.had.contains(&appid) && run.created.insert(appid.clone()) {
-                run.ledger.created.push(appid.clone());
                 run.added.push((appid.clone(), item.name.clone()));
             }
             run.summary.added_games += 1;
@@ -73,28 +90,41 @@ fn resolve_target(conn: &Connection, run: &mut Run, item: &PlannedRow) -> Result
     }
 }
 
-/// Stores a row's hours as pre-Moth hours, unless the store already reports the game's.
-fn write_hours(conn: &Connection, run: &mut Run, appid: &str, item: &PlannedRow, store_reports: bool) -> Result<(), String> {
-    let Some(hours) = item.hours.filter(|h| *h > 0.0) else { return Ok(()) };
+/// Stores a row's hours as pre-Moth hours, unless the store already reports the game's. Answers what the row did to the game's hours.
+fn write_hours(conn: &Connection, run: &mut Run, appid: &str, item: &PlannedRow, store_reports: bool) -> Result<GameChange, String> {
+    let Some(hours) = item.hours.filter(|h| *h > 0.0) else { return Ok(GameChange::Matched) };
     if store_reports {
         run.summary.hours_kept_from_store += 1;
-        return Ok(());
+        return Ok(GameChange::StoreKept);
     }
     let row = |hours: f64| ImportedRow { appid: appid.to_string(), hours, source: "csv".into(), imported_at: run.today.into() };
-    let old = run.before_hours.get(appid).map(|old| row(*old));
-    if old.as_ref().is_some_and(|o| o.hours != hours) && run.hours_replaced.insert(appid.to_string()) {
+    let before = run.before_hours.get(appid).copied().filter(|old| *old != hours);
+    if before.is_some() && run.hours_replaced.insert(appid.to_string()) {
         run.summary.hours_replaced += 1;
     }
     imported_hours::upsert(conn, run.uuid, &row(hours)).map_err(io_err)?;
-    run.ledger.replaced.extend(old);
-    run.ledger.written.push(appid.to_string());
+    run.written.insert(appid.to_string());
     run.summary.hours_imported += hours;
-    Ok(())
+    Ok(GameChange::Hours { hours, before })
+}
+
+/// Lists a game in the report once: a new game keeps its place under Added, and a later row's hours replace an earlier row's.
+fn note_game(games: &mut Vec<ImportedGame>, appid: &str, name: &str, created: bool, change: GameChange) {
+    let change = match (created, change) {
+        (true, GameChange::Hours { hours, .. }) => GameChange::Added { hours },
+        (true, _) => GameChange::Added { hours: 0.0 },
+        (false, change) => change,
+    };
+    match games.iter_mut().find(|g| g.appid == appid) {
+        None => games.push(ImportedGame { appid: appid.to_string(), name: name.to_string(), change }),
+        Some(_) if change == (GameChange::Added { hours: 0.0 }) || change == GameChange::Matched => {}
+        Some(g) => g.change = change,
+    }
 }
 
 /// Writes a plan: new games, pre-Moth hours (store-reported games keep the store's), and the
 /// Finished / Dropped / Wishlist statuses a file carried.
-fn apply_plan(conn: &Connection, plan: &ImportPlan, today: &str) -> Result<Applied, String> {
+fn apply_plan(conn: &Connection, plan: &ImportPlan, known: &[KnownGame], today: &str) -> Result<Applied, String> {
     let uuid = repo::current_user(conn).map_err(io_err)?;
     let mut run = Run {
         uuid: &uuid,
@@ -104,35 +134,51 @@ fn apply_plan(conn: &Connection, plan: &ImportPlan, today: &str) -> Result<Appli
         added: Vec::new(),
         before_hours: imported_hours::load_by_appid(conn, &uuid).map_err(io_err)?,
         hours_replaced: HashSet::new(),
+        written: HashSet::new(),
         summary: ImportSummary { kind: Some(ImportKind::Csv), duplicates: plan.duplicates, ..Default::default() },
-        ledger: Ledger::default(),
     };
+    let names: HashMap<&str, &str> = known.iter().map(|g| (g.appid.as_str(), g.name.as_str())).collect();
     let prefs_before = repo::load_prefs(conn, &uuid).map_err(io_err)?;
     let mut prefs = prefs_before.clone();
     let mut wished: HashSet<String> = prefs.wishlist.iter().cloned().collect();
     for item in &plan.items {
         let (appid, store_reports) = resolve_target(conn, &mut run, item)?;
-        write_hours(conn, &mut run, &appid, item, store_reports)?;
+        let change = write_hours(conn, &mut run, &appid, item, store_reports)?;
         apply_status(&mut prefs, &mut wished, &appid, item.status, matches!(item.target, Target::New), today);
+        let name = names.get(appid.as_str()).copied().unwrap_or(&item.name);
+        note_game(&mut run.summary.games, &appid, name, run.created.contains(&appid), change);
     }
     run.summary.hours_imported = moth_core::numeric::round(run.summary.hours_imported, 2);
     let before: Vec<(String, String)> = known_games(conn).map_err(io_err)?.into_iter().filter(|g| !run.created.contains(&g.appid)).map(|g| (g.appid, g.name)).collect();
     run.summary.maybe_same = moth_core::same_guess::guess_same(&run.added, &before);
-    let undo = finish(conn, &uuid, (prefs_before, prefs), run.ledger)?;
+    let undo = finish(conn, &run, (prefs_before, prefs))?;
     Ok(Applied { summary: run.summary, undo })
 }
 
-/// Saves the changed preferences and builds the one undo for the whole import.
-fn finish(conn: &Connection, uuid: &str, (before, after): (crate::prefs::Prefs, crate::prefs::Prefs), ledger: Ledger) -> Result<UndoEntry, String> {
-    let changed = serde_json::to_value(&before).ok() != serde_json::to_value(&after).ok();
-    if changed {
-        repo::save_prefs(conn, uuid, &after).map_err(io_err)?;
+/// Saves the changed preferences and builds the import's undo, game by game.
+fn finish(conn: &Connection, run: &Run, (before, after): (crate::prefs::Prefs, crate::prefs::Prefs)) -> Result<UndoEntry, String> {
+    let mut prefs: HashMap<String, Vec<crate::prefs_rows::Change>> = HashMap::new();
+    for c in crate::prefs_rows::changes(&before, &after) {
+        prefs.entry(c.parts.first().cloned().unwrap_or_default()).or_default().push(c);
     }
-    Ok(UndoEntry::Many(vec![
-        UndoEntry::Import { session_ids: vec![], local_games: ledger.created },
-        UndoEntry::ImportedHours { uuid: uuid.to_string(), written: ledger.written, before: ledger.replaced },
-        UndoEntry::Prefs { uuid: uuid.to_string(), before: Box::new(before), after: Box::new(after) },
-    ]))
+    if serde_json::to_value(&before).ok() != serde_json::to_value(&after).ok() {
+        repo::save_prefs(conn, run.uuid, &after).map_err(io_err)?;
+    }
+    let row = |appid: &str, hours: f64| ImportedRow { appid: appid.to_string(), hours, source: "csv".into(), imported_at: run.today.into() };
+    let games = run
+        .summary
+        .games
+        .iter()
+        .map(|g| GameUndo {
+            created: run.created.contains(&g.appid),
+            wrote_hours: run.written.contains(&g.appid),
+            hours_before: run.before_hours.get(&g.appid).map(|h| row(&g.appid, *h)),
+            prefs: prefs.remove(&g.appid).unwrap_or_default(),
+            appid: g.appid.clone(),
+        })
+        .filter(|g| g.created || g.wrote_hours || !g.prefs.is_empty())
+        .collect();
+    Ok(UndoEntry::ImportedGames { uuid: run.uuid.to_string(), games })
 }
 
 /// A file's status only fills in what you haven't set: it never overrides a choice you made.
@@ -181,7 +227,7 @@ fn import_rows_held(conn: &mut Connection, rows: &[ImportRow], today: &str) -> R
             .iter()
             .map(|h| moth_core::data_io::SkippedRow { line: h.line as u32, name: h.row.name.clone(), reason: moth_core::i18n::tr(crate::repo::language(conn), "This name fits more than one game you own, so its hours were not added. Answer the question, then import the file again.") })
             .collect();
-        let applied = apply_plan(conn, &plan, today)?;
+        let applied = apply_plan(conn, &plan, &known, today)?;
         Ok((ImportSummary { rows_read: rows.len() as u32, ..applied.summary }, applied.undo, held))
     })
 }
@@ -428,6 +474,29 @@ mod tests {
         assert_eq!(totals["local:celeste"], 5.0);
         let user = repo::current_user(&conn).unwrap();
         assert!(repo::load_prefs(&conn, &user).unwrap().completed.is_empty());
+    }
+
+    #[test]
+    fn one_game_of_an_import_undoes_alone_and_the_whole_undo_takes_the_rest() {
+        let mut conn = db();
+        import_csv_text(&mut conn, "Name,Hours\nCeleste,5\n", today()).unwrap();
+        let (s, undo) = import_csv_text(&mut conn, "Name,Hours,Status\nCeleste,9,Completed\nHades,3,\nTunic,,\n", today()).unwrap();
+        let changes: Vec<_> = s.games.iter().map(|g| (g.appid.as_str(), g.change.clone())).collect();
+        assert_eq!(changes, [("local:celeste", GameChange::Hours { hours: 9.0, before: Some(5.0) }), ("local:hades", GameChange::Added { hours: 3.0 }), ("local:tunic", GameChange::Added { hours: 0.0 })]);
+        let store = crate::undo::UndoStore::default();
+        let token = store.push(undo);
+        let user = repo::current_user(&conn).unwrap();
+
+        crate::undo::apply(&mut conn, store.take(&format!("{token}:local:celeste")).unwrap()).unwrap();
+        let totals = played(&conn);
+        assert_eq!((totals["local:celeste"], totals["local:hades"]), (5.0, 3.0), "Celeste's earlier hours are back, Hades stays");
+        assert!(repo::load_prefs(&conn, &user).unwrap().completed.is_empty(), "the file's status for Celeste went with it");
+        assert!(store.take(&format!("{token}:local:celeste")).is_none(), "one game undoes once");
+
+        crate::undo::apply(&mut conn, store.take(&token).unwrap()).unwrap();
+        let totals = played(&conn);
+        assert_eq!((totals.len(), totals["local:celeste"]), (1, 5.0), "the rest went, Celeste untouched");
+        assert!(store.take(&format!("{token}:local:hades")).is_none(), "after the whole undo no game is left to undo");
     }
 
     #[test]

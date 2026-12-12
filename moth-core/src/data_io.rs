@@ -134,6 +134,29 @@ pub struct CoverHint {
     pub path: String,
 }
 
+/// What an import did to one game, for the report's lists.
+#[derive(Debug, Clone, PartialEq, serde::Serialize)]
+#[cfg_attr(any(test, feature = "ts"), derive(ts_rs::TS), ts(export))]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum GameChange {
+    /// A new game, with the file's hours (0 when it had none).
+    Added { hours: f64 },
+    /// A game already in Moth got the file's hours; `before` is hours an earlier import gave it.
+    Hours { hours: f64, before: Option<f64> },
+    /// A game already in Moth whose store counts time: the file's hours were not used.
+    StoreKept,
+    /// A game already in Moth; the file had no hours for it.
+    Matched,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize)]
+#[cfg_attr(any(test, feature = "ts"), derive(ts_rs::TS), ts(export))]
+pub struct ImportedGame {
+    pub appid: String,
+    pub name: String,
+    pub change: GameChange,
+}
+
 /// Everything an import reports back.
 #[derive(Debug, Clone, Default, PartialEq, serde::Serialize)]
 #[cfg_attr(any(test, feature = "ts"), derive(ts_rs::TS), ts(export))]
@@ -156,6 +179,8 @@ pub struct ImportSummary {
     pub conflicts: Vec<String>,
     pub skipped: Vec<SkippedRow>,
     pub maybe_same: Vec<crate::same_guess::SameGuess>,
+    /// Each game the import added or matched, in file order.
+    pub games: Vec<ImportedGame>,
 }
 
 const NAME_COLUMNS: [&str; 7] = ["name", "title", "game", "game name", "game title", "game_title", "gametitle"];

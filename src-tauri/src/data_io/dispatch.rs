@@ -72,7 +72,7 @@ fn dialog_filter(lang: Lang, kind: ImportKind) -> (String, &'static [&'static st
 
 /// Imports a library. Bottles and Faugus are read from their own folders when Moth finds them
 /// there; everything else (and those two when not found, or when `pick` asks for another file)
-/// goes through the native Open dialog. The whole import is one undo.
+/// goes through the native Open dialog. The whole import is one undo, and each game it added or changed has its own.
 #[tauri::command]
 pub async fn import_file(app: AppHandle, kind: ImportKind, pick: Option<bool>) -> IpcResult<ImportOutcome> {
     let outcome = import_file_in(app.clone(), kind, pick).await.map_err(|e| crate::ipc::IpcError { message: super::picked::localized(crate::steam_login_window::app_lang(&app), &e.message), ..e })?;
@@ -117,9 +117,14 @@ async fn import_file_in(app: AppHandle, kind: ImportKind, pick: Option<bool>) ->
     })
     .await
     .map_err(|e| crate::ipc::IpcError::with_detail(moth_core::ipc_error::ErrorCode::Internal, moth_core::i18n::tr(lang, "The import did not finish."), e.to_string()))??;
+    let one_by_one: Vec<String> = undo.imported_games().into_iter().map(str::to_string).collect();
     let token = app.state::<UndoStore>().push(undo);
     let summary = ImportSummary { kind: Some(kind), file_name, ..summary };
-    Ok(ImportOutcome { imported: true, report: Some(import_report(lang, &summary)), toast: Some(import_toast(lang, &summary)), undo: Some(token) })
+    let mut report = import_report(lang, &summary);
+    for item in report.groups.iter_mut().flat_map(|g| g.items.iter_mut()) {
+        item.undo = item.appid.as_ref().filter(|a| one_by_one.contains(a)).map(|a| format!("{token}:{a}"));
+    }
+    Ok(ImportOutcome { imported: true, report: Some(report), toast: Some(import_toast(lang, &summary)), undo: Some(token) })
 }
 
 /// A Playnite export on a PC names covers next to itself; a phone `content://` file has no folder to read.

@@ -22,5 +22,5 @@ pub(crate) use profile::mark_open_run_seeds;
 pub use profile::{forget_step_marks, profile_writer, record_profile_seed};
 #[cfg(test)]
 pub use record::recorded_matches_lists;
-pub use record::{drift, put, put_many, put_many_unchosen, put_unless_changed_elsewhere, revert_prefs, rows, sync_lists, sync_settings, Edit, Undone};
+pub use record::{drift, put, put_many, put_many_unchosen, put_unless_changed_elsewhere, revert_pref_rows, revert_prefs, rows, sync_lists, sync_settings, Edit, Undone};
 pub use tables::synced_table_name;
