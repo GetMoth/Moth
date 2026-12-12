@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { ApiContext, type MothApi } from "../../api";
 import { fixtureApi } from "../../api/fixture";
 import type { DayLog } from "../../bindings/DayLog";
@@ -130,5 +130,39 @@ describe("ProgressStrip", () => {
     expect(await screen.findByText("No play on this day.")).toBeInTheDocument();
     expect(getDaySessions).toHaveBeenCalledWith("2026-09-02");
     expect(screen.getByRole("button", { name: "Log missed play" })).toBeInTheDocument();
+  });
+
+  describe("on a phone", () => {
+    afterEach(() => vi.unstubAllGlobals());
+
+    it("the day strip is one button that opens a day picker; a day with play is marked and opens its sessions", async () => {
+      vi.stubGlobal("matchMedia", (q: string) => ({ matches: q === "(max-width: 559px)", addEventListener: () => {}, removeEventListener: () => {} }));
+      const days = strip(3, "days");
+      days.groups[0]!.units.forEach((u, i) => {
+        u.date = `2026-09-0${i + 1}`;
+        u.label = `Day ${i + 1}`;
+        u.fraction = i === 1 ? 0 : 0.5;
+      });
+      const getDaySessions = vi.fn(() => Promise.resolve({ date: "2026-09-03", label: "Thu 3 Sep", total_label: "0h", items: [] } as DayLog));
+      render(
+        <ApiContext.Provider value={{ ...fixtureApi(), getDaySessions }}>
+          <ToastContext.Provider value={vi.fn()}>
+            <ShellProvider initialScreen="year" captureKeys={false}>
+              <ProgressStrip strip={days} onPick={() => {}} />
+            </ShellProvider>
+          </ToastContext.Provider>
+        </ApiContext.Provider>,
+      );
+      expect(document.querySelectorAll("button[data-day]")).toHaveLength(0);
+      await userEvent.click(screen.getByRole("button", { name: "Days" }));
+      const picker = screen.getByRole("dialog", { name: "Days" });
+      const buttons = [...picker.querySelectorAll<HTMLButtonElement>(".yp-day")];
+      expect(buttons.map((b) => b.dataset.played)).toEqual(["true", "false", "true"]);
+      expect(buttons[1]).not.toHaveTextContent("2h");
+      await userEvent.click(buttons[2]!);
+      expect(screen.queryByRole("dialog", { name: "Days" })).toBeNull();
+      expect(await screen.findByText("No play on this day.")).toBeInTheDocument();
+      expect(getDaySessions).toHaveBeenCalledWith("2026-09-03");
+    });
   });
 });
