@@ -9,7 +9,7 @@
 [data-tv="1"] .st-title p, [data-tv="1"] .st-section-head p, [data-tv="1"] .st-row-sub, [data-tv="1"] .st-row-inert, [data-tv="1"] .st-note { font-size: calc(22 * var(--tv-u)); }
 [data-tv="1"] .st-section-head h2 { font-size: calc(32 * var(--tv-u)); }
 [data-tv="1"] .st-row-label { font-size: var(--tv-body); }
-[data-tv="1"] .st-row { min-height: var(--tv-target); padding: calc(14 * var(--tv-u)) 0; gap: calc(12 * var(--tv-u)) calc(32 * var(--tv-u)); }
+[data-tv="1"] .st-row { min-height: var(--tv-target); padding: calc(14 * var(--tv-u)) 12px; gap: calc(12 * var(--tv-u)) calc(32 * var(--tv-u)); }
 [data-tv="1"] .st-store, [data-tv="1"] .st-device, [data-tv="1"] .st-launcher { padding: calc(12 * var(--tv-u)) 0; }
 [data-tv="1"] .st-tile { width: calc(48 * var(--tv-u)); height: calc(48 * var(--tv-u)); }
 [data-tv="1"] .st-tile-letter { font-size: calc(24 * var(--tv-u)); }
