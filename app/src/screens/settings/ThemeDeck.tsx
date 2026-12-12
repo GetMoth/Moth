@@ -47,7 +47,12 @@ export function ThemeDeck({ row, onPick }: { row: OptionRow; onPick: Pick }) {
     };
   }, []);
 
-  const move = (dir: number) => deck.current?.scrollBy({ left: dir * deck.current.clientWidth * 0.8, behavior: "smooth" });
+  const move = (dir: number) => {
+    const el = deck.current;
+    if (!el) return;
+    const sign = getComputedStyle(el).direction === "rtl" ? -1 : 1;
+    el.scrollBy({ left: sign * dir * el.clientWidth * 0.8, behavior: "smooth" });
+  };
 
   return (
     <div className="th-deck-wrap">
