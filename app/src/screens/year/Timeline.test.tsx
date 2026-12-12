@@ -22,7 +22,7 @@ describe("Timeline single flight", () => {
     release(true);
     await waitFor(() => expect(screen.queryByRole("button", { name: "Merge 2 sessions" })).toBeNull());
     expect(change).toHaveBeenCalledTimes(1);
-    expect(document.activeElement).toBe(screen.getByLabelText("Pick G1 t1 to merge"));
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByLabelText("Pick G1 t1 to merge")));
   });
 
   it("Clear from the keyboard puts focus back on the first picked session, not the page", async () => {
