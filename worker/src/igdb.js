@@ -142,6 +142,8 @@ export function bestMatch(query, candidates) {
   return tied ? null : bestIndex;
 }
 
+const clientId = (env) => String(env.IGDB_CLIENT_ID).trim();
+
 async function ask(env, endpoint, body, now) {
   let res = await call(env, endpoint, body, await token(env, now));
   if (res.status === 401) {
@@ -161,7 +163,7 @@ async function call(env, endpoint, body, bearer) {
   try {
     return await fetch(`${API}/${endpoint}`, {
       method: "POST",
-      headers: { "client-id": env.IGDB_CLIENT_ID, authorization: `Bearer ${bearer}`, accept: "application/json", "content-type": "text/plain" },
+      headers: { "client-id": clientId(env), authorization: `Bearer ${bearer}`, accept: "application/json", "content-type": "text/plain" },
       body,
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
@@ -192,13 +194,16 @@ async function token(env, now) {
   try {
     res = await fetch(TOKEN_URL, {
       method: "POST",
-      body: new URLSearchParams({ client_id: env.IGDB_CLIENT_ID, client_secret: env.IGDB_CLIENT_SECRET, grant_type: "client_credentials" }),
+      body: new URLSearchParams({ client_id: clientId(env), client_secret: String(env.IGDB_CLIENT_SECRET).trim(), grant_type: "client_credentials" }),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
   } catch {
     throw new Upstream(502, "upstream_unreachable");
   }
-  if ([400, 401, 403].includes(res.status)) throw new Upstream(503, "upstream_refused");
+  if ([400, 401, 403].includes(res.status)) {
+    console.error("twitch_token_refused", res.status, (await res.text().catch(() => "")).slice(0, 200));
+    throw new Upstream(503, "upstream_refused");
+  }
   if (!res.ok) throw new Upstream(502, "upstream_failed");
   const got = await res.json().catch(() => null);
   if (!got || typeof got.access_token !== "string" || !got.access_token) throw new Upstream(502, "upstream_unreadable");

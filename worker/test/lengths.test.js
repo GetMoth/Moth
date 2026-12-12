@@ -56,6 +56,13 @@ const ask = (e, body, headers = {}) => {
   );
 };
 
+test("a client ID and secret stored with spaces or a newline still sign in", async () => {
+  const calls = igdb(normal);
+  const res = await ask(env({ IGDB_CLIENT_ID: " cid\n", IGDB_CLIENT_SECRET: "secret\n" }), { name: "Celeste" });
+  assert.equal(res.status, 200);
+  assert.equal(calls[0].body, "client_id=cid&client_secret=secret&grant_type=client_credentials");
+});
+
 test("a miss asks IGDB once, answers only the matched game's lengths, and a hit asks nothing", async () => {
   const e = env();
   const calls = igdb(normal);
