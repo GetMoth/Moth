@@ -553,4 +553,19 @@ fn only_the_dots_of_a_days_strip_carry_their_date() {
     assert!(units.iter().all(|u| u.date.is_some()));
     let year = build(&thin()).overview.progress.expect("a year has a weeks strip");
     assert!(year.groups.iter().flat_map(|g| g.units.iter()).all(|u| u.date.is_none()));
+    assert!(year.calendar.is_none());
+}
+
+#[test]
+fn a_days_strip_lays_out_as_a_calendar_in_the_users_week() {
+    let mut month = thin();
+    month.query.window = YearWindow::Month;
+    let cal = build(&month).overview.progress.and_then(|s| s.calendar).expect("a days strip has a calendar");
+    assert_eq!(cal.title, "August");
+    assert_eq!(cal.weekdays, ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]);
+    assert_eq!(cal.lead, 3, "Thu 13 Aug, the first recorded day, sits under Thu");
+    month.week_starts_sunday = true;
+    let cal = build(&month).overview.progress.and_then(|s| s.calendar).expect("a days strip has a calendar");
+    assert_eq!(cal.weekdays.first().map(String::as_str), Some("Sun"));
+    assert_eq!(cal.lead, 4);
 }

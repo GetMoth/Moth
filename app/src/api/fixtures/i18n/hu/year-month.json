@@ -687,7 +687,20 @@
         }
       ],
       "same_top": null,
-      "zoom": null
+      "zoom": null,
+      "calendar": {
+        "title": "szeptember",
+        "weekdays": [
+          "H",
+          "K",
+          "Sze",
+          "Cs",
+          "P",
+          "Szo",
+          "V"
+        ],
+        "lead": 1
+      }
     },
     "chapter": {
       "month": 9,

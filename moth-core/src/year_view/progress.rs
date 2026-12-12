@@ -4,7 +4,7 @@ use serde::Serialize;
 use super::facts::{first_of_month, last_of_month, week_start, Ctx, Span, WindowFacts};
 use super::overview::CoverRef;
 use super::YearWindow;
-use super::dates::{month_short, weekday_short};
+use super::dates::{month_full_n, month_short, weekday_short};
 use crate::format::fh;
 use crate::i18n::{tr, tr_plural, tr_plural_with, tr_with, Lang};
 
@@ -102,6 +102,18 @@ pub struct SameTop {
     pub hours_label: String,
 }
 
+/// The days strip laid out as a month calendar (the phone day picker).
+#[derive(Debug, Clone, Serialize)]
+#[cfg_attr(any(test, feature = "ts"), derive(ts_rs::TS), ts(export))]
+pub struct DayCalendar {
+    /// "September".
+    pub title: String,
+    /// The seven short weekday names in the user's week order.
+    pub weekdays: Vec<String>,
+    /// Empty cells before the first day, so each day sits under its weekday.
+    pub lead: u32,
+}
+
 #[derive(Debug, Clone, Serialize)]
 #[cfg_attr(any(test, feature = "ts"), derive(ts_rs::TS), ts(export))]
 pub struct ProgressStrip {
@@ -117,6 +129,8 @@ pub struct ProgressStrip {
     /// Set when one game topped every one of two or more groups.
     pub same_top: Option<SameTop>,
     pub zoom: Option<ProgressZoom>,
+    /// Set for the days of a month only.
+    pub calendar: Option<DayCalendar>,
 }
 
 struct Unit {
@@ -371,5 +385,13 @@ pub(crate) fn build(ctx: &Ctx, chapter: Option<(u32, Option<i32>)>) -> Option<Pr
         ProgressKind::Months => tr(ctx.lang(), "Each year’s top game"),
     };
     let same_top = same_top(ctx, kind, Span { from, to }, &groups);
-    Some(ProgressStrip { kind, progress, step_label, stats, list_title, groups, same_top, zoom })
+    let calendar = (kind == ProgressKind::Days).then(|| {
+        let start = week_start(ctx, from);
+        DayCalendar {
+            title: month_full_n(ctx.lang(), from.month()),
+            weekdays: (0..7).map(|i| weekday_short(ctx.lang(), start + Duration::days(i))).collect(),
+            lead: (from - start).num_days() as u32,
+        }
+    });
+    Some(ProgressStrip { kind, progress, step_label, stats, list_title, groups, same_top, zoom, calendar })
 }
