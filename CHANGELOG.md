@@ -1,5 +1,35 @@
 # Changelog
 
+## 0.1.3 (2026-12-12)
+
+Game lengths without a key, play time from before Moth, a clearer import report and a recap card that leads with your finishes.
+
+### Game lengths
+
+- Game lengths come from IGDB.com through Moth's server when HowLongToBeat has none, so finish dates work without your own key.
+- When HowLongToBeat blocks or slows Moth down, length lookups pause and start again by themselves, also during a Refresh.
+
+### Play time and imports
+
+- Hours you played before Moth now come in from Lutris, Heroic, Steam shortcuts, RetroArch, Dolphin and PCSX2.
+- An import lists every game it added, matched or skipped, and each added or changed game has its own Undo.
+
+### Monthly recap and Stats
+
+- The recap share card leads with the games you finished, marks them on its covers and shows getmoth.app. Paid themes give it their own colours.
+- On a phone, This month in Stats opens a calendar of the month. Tap a day to see its sessions.
+
+### Steam Deck, TV and phone
+
+- On Steam Deck and TV, the D-pad reaches every button on Plan, and long game names no longer push the controls down.
+- Keyboard focus stays inside the game card and dialogs, and right-to-left languages mirror the theme picker and price meter.
+
+### Speed and polish
+
+- Plan redraws less while a game records, and What's new and your profile load only when you open them.
+- Plan, Queue and the game card now show the same finish date, and Stop and save keeps the time you just recorded.
+- Settings \> Help links to Moth's Discord, and What's new asks what felt rough. Built on Tauri 2.13 with updated libraries.
+
 ## 0.1.2 (2026-12-11)
 
 Easier updates on Windows, a cleaner game card, pairing that always has a way through, and a faster Moth.
