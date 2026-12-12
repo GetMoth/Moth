@@ -217,6 +217,7 @@
 .tn-deal { color: var(--deal); }
 .tn-wish-meter { display: flex; flex-direction: column; gap: 8px; padding: 6px 0 4px; }
 .tn-wish-meter-track { position: relative; height: 10px; border-radius: 5px; background: var(--deal-grad); }
+[dir="rtl"] .tn-wish-meter-track { transform: scaleX(-1); }
 .tn-wish-meter-mark { position: absolute; top: 50%; width: 18px; height: 18px; border-radius: 50%; background: var(--deal); box-shadow: 0 0 0 3px var(--c-panel, #000), 0 0 0 4px color-mix(in srgb, var(--c-text) 40%, transparent); transform: translate(-50%, -50%); }
 .tn-wish-side { min-width: 0; display: flex; }
 .tn-wish[data-narrow] { grid-template-columns: minmax(0, 1fr); }

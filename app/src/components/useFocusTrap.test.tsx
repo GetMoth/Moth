@@ -14,7 +14,35 @@ function Trap({ name, onEscape, rank }: { name: string; onEscape: () => void; ra
   );
 }
 
+function Folded() {
+  const ref = useRef<HTMLDivElement>(null);
+  useFocusTrap(ref, () => {});
+  return (
+    <div ref={ref} tabIndex={-1}>
+      <button type="button">first</button>
+      <details>
+        <summary>last</summary>
+      </details>
+    </div>
+  );
+}
+
 describe("useFocusTrap", () => {
+  it("wraps from a fold's summary at the end back to the first control, never to the page", async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <button type="button">outside</button>
+        <Folded />
+      </>,
+    );
+    screen.getByText("last").focus();
+    await user.tab();
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "first" }));
+    await user.tab({ shift: true });
+    expect(document.activeElement).toBe(screen.getByText("last"));
+  });
+
   it("the newest trap answers Escape", async () => {
     const user = userEvent.setup();
     const first = vi.fn();

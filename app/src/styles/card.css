@@ -436,6 +436,9 @@ small[data-tone="late"] { color: var(--c-coral-light); }
 .cd-stat-of { color: var(--c-text-3); }
 .cd-len-switch { display: flex; }
 .cd-len-switch .m-seg, .cd-len-switch > * { flex: 1; }
+.cd-len-switch .seg { max-width: 100%; }
+.cd-len-switch .seg-opt { flex: 0 1 auto; min-width: 0; }
+.cd-len-switch .seg-opt span { white-space: normal; text-align: center; }
 .cd-ach-all { align-self: flex-start; }
 .cd-card .cd-stat .m-source { white-space: normal; }
 .cd-card .m-tabs-sheet > button { flex: 1 1 auto; min-width: max-content; padding-inline: 10px; }
