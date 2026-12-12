@@ -1,6 +1,5 @@
 use anyhow::Result;
 use moth_lib::{db, launchers, repo, watch};
-use sysinfo::System;
 
 fn main() -> Result<()> {
     let scratch = std::env::temp_dir().join(format!("moth-heroic-watch-smoke-{}", std::process::id()));
@@ -41,8 +40,8 @@ fn main() -> Result<()> {
     }
 
     println!("\nsnapshotting real running processes (read-only) to check the matcher against whatever is actually running...");
-    let mut sys = System::new_all();
-    sys.refresh_all();
+    let mut sys = watch::Procs::default();
+    watch::refresh_processes(&mut sys);
     let processes = watch::running_processes(&sys);
 
     let core_keeper_pid = processes.iter().find(|(_, c)| c.to_lowercase().contains("corekeeper.exe") && !c.to_lowercase().contains("crashhandler") && !c.to_lowercase().contains("crashpad"));

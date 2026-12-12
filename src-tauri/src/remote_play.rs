@@ -10,11 +10,11 @@ use std::path::PathBuf;
 use chrono::{DateTime, Datelike, Local, Utc};
 use moth_core::remote_play::{self, Finished, StreamGame, Open, Pick, RemotePlayButton, RemotePlayQuestion, Streamer};
 use rusqlite::{params, Connection, OptionalExtension};
-use sysinfo::System;
 use tauri::{AppHandle, Emitter, State};
 
 use crate::commands::AppState;
 use crate::repo;
+use crate::watch::Procs;
 
 const SOURCE: &str = "remote_play";
 
@@ -118,10 +118,9 @@ pub fn close_stale(conn: &Connection, running: &[Streamer], now: DateTime<Utc>) 
 }
 
 /// The running programs' lower-case names.
-fn process_names(conn: &Connection, sys: &System) -> Vec<String> {
-    let own = crate::watch::own_user(sys);
+fn process_names(conn: &Connection, sys: &Procs) -> Vec<String> {
     let others = crate::watch::track_other_accounts_enabled(conn);
-    sys.processes().values().filter(|p| others || !crate::watch::is_other_account(&own, p)).map(|p| p.name().to_string_lossy().to_lowercase()).collect()
+    sys.processes().filter(|(_, p)| others || !crate::watch::is_other_account(sys.own_user(), p)).map(|(_, p)| p.name.to_lowercase()).collect()
 }
 
 fn question_id(ended: &Ended) -> Option<i64> {
@@ -156,12 +155,12 @@ pub fn poll_names(conn: &Connection, names: &[String], now: DateTime<Utc>, allow
 }
 
 /// Called from the watcher's poll; a failure is logged, never a reason to stop recording.
-pub fn poll(conn: &Connection, sys: &System, app: Option<&AppHandle>, allowed: bool) {
+pub fn poll(conn: &Connection, sys: &Procs, app: Option<&AppHandle>, allowed: bool) {
     report(poll_names(conn, &process_names(conn, sys), Utc::now(), allowed), app);
 }
 
 /// Called once when the watcher starts.
-pub fn recover(conn: &Connection, sys: &System, app: Option<&AppHandle>) {
+pub fn recover(conn: &Connection, sys: &Procs, app: Option<&AppHandle>) {
     report(close_stale(conn, &remote_play::running(&process_names(conn, sys)), Utc::now()), app);
 }
 

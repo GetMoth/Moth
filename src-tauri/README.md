@@ -798,6 +798,36 @@ quiet CPU can look idle; a game sitting at a menu may look idle too; and a launc
 (shader compile, updating) can still win briefly. `cpu_usage` is a delta between two refreshes, so
 the first poll after start has no data and decides nothing.
 
+## Flatpak: host processes and starts (`src/flatpak.rs`, 2026-12-12)
+
+Inside a Flatpak sandbox (`/.flatpak-info` exists or `FLATPAK_ID` is set, read once) `/proc` is the sandbox's own
+process namespace: no game is visible, and a program Moth starts runs inside the sandbox. Outside a sandbox none
+of this runs and nothing is spawned; `sysinfo` reads processes exactly as before.
+
+- **Snapshot type.** The watcher, the launcher's follow logic and remote play read processes through
+  `watch::Procs` (pid to `Proc`: parent, user, CPU, name, executable name, command line, environment entries).
+  Outside a sandbox `refresh_processes` refreshes the same `sysinfo::System` with the same `process_refresh`
+  kind and copies each process into a `Proc`; `env` is `None`, so the start marker is read from
+  `/proc/<pid>/environ` only when asked, as before.
+- **Host scan.** Inside, `refresh_processes` runs one `flatpak-spawn --host sh -c <fixed script>` per poll: two
+  `ps -e` lists (pid, ppid, uid, %CPU, name; pid, args) and one `grep -z` over `/proc/[0-9]*/environ` for
+  `MOTH_LAUNCH=` and `WINEPREFIX=` entries. The script is a constant (no value from Moth or a game is put in
+  it). It is read under a 5 s timeout (the child is killed after) and an 8 MiB cap (`bounded::PAGE`); a read
+  that fails, times out, overflows or lacks either section marker is no snapshot, logged once per poll, and
+  the poll sees no processes. Every host process carries `env: Some(..)`, so a host pid is never looked up in
+  the sandbox's `/proc`. Differences from `sysinfo`: %CPU is `ps`'s lifetime average, not the delta between
+  two polls, so the CPU tie-break is weaker; there is no executable path, so helpers are known by name only;
+  a kernel thread's command line is its name.
+- **Starts.** `launcher::start` builds the same command and, inside a sandbox, hands it to
+  `flatpak::host_command`: `flatpak-spawn --host --directory=<working dir> --env=K=V… <program> <args…>`, each
+  a separate argument, no shell. The marker travels as `--env=MOTH_LAUNCH=<token>`, so the host scan finds
+  the game's processes by it. The root pid is a sandbox pid with no meaning on the host, so it is recorded as
+  `u32::MAX` and the game is followed by its marker and Wine prefix only. `flatpak-spawn` waits for the host
+  program, so the failed-start window works unchanged. Store starts use links (`outer_env::open_url`) and go
+  through the desktop portal.
+- **Not covered yet.** `umu-run`, emulators, streaming apps and Ludusavi are found on the sandbox's `PATH`
+  and Flatpak folders; a folder outside the manifest's read-only folders fails `checked_program`.
+
 ## Watcher supervisor (`src/watch_supervisor.rs`, `src/watch_log.rs`, `src/watch_health.rs`, `moth-core/src/watcher_health.rs`)
 
 Found 2026-10-14: the watcher thread ended on its first error and nothing brought it back. Moth kept

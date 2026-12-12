@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 use std::path::Path;
 
-use sysinfo::System;
+use crate::watch::{Proc, Procs};
 
 use super::*;
 
@@ -50,9 +50,8 @@ pub(super) fn alive_among(facts: &[Fact], root_pid: u32) -> bool {
     facts.iter().any(|f| f.pid != root_pid && !f.helper && (f.marked || descends(f.pid)))
 }
 
-pub(super) fn process_helper(p: &sysinfo::Process) -> bool {
-    let exe = p.exe().and_then(|e| e.file_name()).map(|n| n.to_string_lossy().into_owned());
-    exe.as_deref().is_some_and(is_helper) || is_helper(&p.name().to_string_lossy())
+pub(super) fn process_helper(p: &Proc) -> bool {
+    p.exe_name.as_deref().is_some_and(is_helper) || is_helper(&p.name)
 }
 
 /// Which processes belong to one started game: the job's members on Windows, else those carrying the
@@ -89,9 +88,23 @@ impl Marker {
     }
 
     /// `marks` for a process in a snapshot: another account's process cannot carry this start's
-    /// environment (and its environment cannot be read), so it is never opened.
-    pub(super) fn marks_process(&self, pid: u32, p: &sysinfo::Process, own: &Option<sysinfo::Uid>) -> bool {
-        self.members.as_ref().is_some_and(|m| m.contains(&pid)) || (!crate::watch::is_other_account(own, p) && pid_marked(pid, self))
+    /// environment (and its environment cannot be read), so it is never opened. A host snapshot
+    /// (Flatpak) brought the entries with it.
+    pub(super) fn marks_process(&self, pid: u32, p: &Proc, own: &Option<sysinfo::Uid>) -> bool {
+        self.members.as_ref().is_some_and(|m| m.contains(&pid)) || (!crate::watch::is_other_account(own, p) && self.marks_env(pid, p))
+    }
+
+    #[cfg(any(target_os = "linux", test))]
+    fn marks_env(&self, pid: u32, p: &Proc) -> bool {
+        match &p.env {
+            Some(entries) => entries.iter().any(|e| self.names(e)),
+            None => pid_marked(pid, self),
+        }
+    }
+
+    #[cfg(not(any(target_os = "linux", test)))]
+    fn marks_env(&self, pid: u32, _p: &Proc) -> bool {
+        pid_marked(pid, self)
     }
 }
 
@@ -110,14 +123,13 @@ pub(super) fn prefix_names(prefix: Option<&str>) -> Vec<String> {
 }
 
 /// A helper's marker never counts (`alive_among`), so its environment is not read.
-pub(super) fn tree_alive(sys: &System, root_pid: u32, marker: &Marker) -> bool {
-    let own = crate::watch::own_user(sys);
+pub(super) fn tree_alive(sys: &Procs, root_pid: u32, marker: &Marker) -> bool {
+    let own = sys.own_user();
     let facts: Vec<Fact> = sys
         .processes()
-        .iter()
         .map(|(pid, p)| {
             let helper = process_helper(p);
-            Fact { pid: pid.as_u32(), parent: p.parent().map(|q| q.as_u32()), marked: !helper && marker.marks_process(pid.as_u32(), p, &own), helper }
+            Fact { pid, parent: p.parent, marked: !helper && marker.marks_process(pid, p, own), helper }
         })
         .collect();
     alive_among(&facts, root_pid)
@@ -140,14 +152,14 @@ pub(super) fn pid_marked(_pid: u32, _marker: &Marker) -> bool {
 /// anything carrying the start's marker or the game's Wine prefix. The watcher uses it so focus and
 /// the busiest-game tie-break credit these games like detected ones; their children count through
 /// the nearest-ancestor walk.
-pub fn pid_owners(sys: &System) -> HashMap<i32, String> {
+pub fn pid_owners(sys: &Procs) -> HashMap<i32, String> {
     let list = started().clone();
-    let own = crate::watch::own_user(sys);
-    let pids: Vec<i32> = sys.processes().iter().filter(|(_, p)| !process_helper(p)).map(|(pid, _)| pid.as_u32() as i32).collect();
+    let own = sys.own_user();
+    let pids: Vec<i32> = sys.processes().filter(|(_, p)| !process_helper(p)).map(|(pid, _)| pid as i32).collect();
     let markers: HashMap<&str, Marker> = list.iter().map(|s| (s.token.as_str(), Marker::new(&s.token, s.prefix.as_deref(), s.job.as_deref()))).collect();
     owners_of(&list, &pids, &|pid, s| {
-        let Some(p) = sys.process(sysinfo::Pid::from_u32(pid as u32)) else { return false };
-        markers.get(s.token.as_str()).is_some_and(|m| m.marks_process(pid as u32, p, &own))
+        let Some(p) = sys.process(pid as u32) else { return false };
+        markers.get(s.token.as_str()).is_some_and(|m| m.marks_process(pid as u32, p, own))
     })
 }
 
@@ -174,7 +186,7 @@ pub(super) fn keeps(s: &Started, snapshot_at: std::time::Instant, tree_alive: &d
 
 /// Forgets the started games whose program exited before `snapshot_at` (taken just before `sys` was
 /// refreshed) and whose tree is gone in that snapshot.
-pub fn forget_finished(sys: &System, snapshot_at: std::time::Instant) {
+pub fn forget_finished(sys: &Procs, snapshot_at: std::time::Instant) {
     started().retain(|s| keeps(s, snapshot_at, &|s| tree_alive(sys, s.root_pid, &Marker::new(&s.token, s.prefix.as_deref(), s.job.as_deref()))));
 }
 
@@ -190,7 +202,7 @@ pub fn running_now() -> Vec<String> {
 /// watcher does, then `running_now`; for tests.
 #[cfg(test)]
 #[cfg_attr(windows, allow(dead_code))]
-pub(super) fn running(sys: &mut System) -> Vec<String> {
+pub(super) fn running(sys: &mut Procs) -> Vec<String> {
     let at = std::time::Instant::now();
     super::test_support::refreshed(sys);
     forget_finished(sys, at);
@@ -257,7 +269,7 @@ pub fn game_process_appeared(root: i32, procs: &[ProcView]) -> bool {
 
 /// Games Moth started through umu whose own program has appeared since the last call: their session
 /// begins now. Answers their appids.
-pub fn newly_running(sys: &System) -> Vec<String> {
+pub fn newly_running(sys: &Procs) -> Vec<String> {
     let mut list = started();
     let waiting: Vec<usize> = (0..list.len()).filter(|i| list[*i].awaiting_game).collect();
     if waiting.is_empty() {
@@ -267,14 +279,12 @@ pub fn newly_running(sys: &System) -> Vec<String> {
     for i in waiting {
         let (root, token, prefix, job) = (list[i].root_pid as i32, list[i].token.clone(), list[i].prefix.clone(), list[i].job.clone());
         let marker = Marker::new(&token, prefix.as_deref(), job.as_deref());
-        let own = crate::watch::own_user(sys);
+        let own = sys.own_user();
         let views: Vec<ProcView> = sys
             .processes()
-            .iter()
             .map(|(pid, p)| {
-                let cmd: Vec<String> = p.cmd().iter().map(|s| s.to_string_lossy().to_string()).collect();
-                let cmdline = if cmd.is_empty() { p.name().to_string_lossy().to_string() } else { cmd.join(" ") }.to_lowercase();
-                ProcView { pid: pid.as_u32() as i32, parent: p.parent().map(|q| q.as_u32() as i32), marked: cmdline.contains(".exe") && marker.marks_process(pid.as_u32(), p, &own), cmdline }
+                let cmdline = p.cmdline.to_lowercase();
+                ProcView { pid: pid as i32, parent: p.parent.map(|q| q as i32), marked: cmdline.contains(".exe") && marker.marks_process(pid, p, own), cmdline }
             })
             .collect();
         if game_process_appeared(root, &views) {
@@ -347,8 +357,7 @@ mod tests {
         let program = Program::bare(script.to_string_lossy());
         start(None, db, &dir, StartRequest::new("local:linkgame", "Link game", &program, Some(&folder))).unwrap();
         wait_for("the starter to exit", || root_exited("local:linkgame") || ended("local:linkgame"));
-        let mut sys = System::new();
-        sys.refresh_processes(sysinfo::ProcessesToUpdate::All, true);
+        let mut sys = Procs::default();
         assert!(!running(&mut sys).contains(&"local:linkgame".to_string()), "the game is gone; its browser, marker and all, is not the game");
         std::fs::remove_dir_all(dir).ok();
     }
@@ -387,13 +396,16 @@ mod tests {
     #[test]
     fn this_accounts_own_process_is_found_by_its_environment() {
         let mut child = Command::new("sleep").arg("30").env(MARKER_ENV, "own-env-token").spawn().unwrap();
-        let mut sys = System::new();
+        let mut sys = Procs::default();
         crate::watch::refresh_processes(&mut sys);
         let pid = child.id();
-        let p = sys.process(sysinfo::Pid::from_u32(pid)).expect("the child is in the snapshot");
-        let own = crate::watch::own_user(&sys);
-        assert!(Marker::new("own-env-token", None, None).marks_process(pid, p, &own));
-        assert!(!Marker::new("another-token", None, None).marks_process(pid, p, &own));
+        let p = sys.process(pid).expect("the child is in the snapshot");
+        let own = sys.own_user();
+        assert!(Marker::new("own-env-token", None, None).marks_process(pid, p, own));
+        assert!(!Marker::new("another-token", None, None).marks_process(pid, p, own));
+        let host = Proc { parent: p.parent, user: p.user.clone(), cpu: 0.0, name: p.name.clone(), exe_name: None, cmdline: p.cmdline.clone(), env: Some(vec![format!("{MARKER_ENV}=host-token").into_bytes()]) };
+        assert!(Marker::new("host-token", None, None).marks_process(pid, &host, own), "a host snapshot's own entries decide");
+        assert!(!Marker::new("own-env-token", None, None).marks_process(pid, &host, own), "a host pid's number is never looked up in the sandbox's /proc");
         child.kill().ok();
         child.wait().ok();
     }
@@ -456,12 +468,10 @@ mod tests {
         let program = Program::bare(script.to_string_lossy());
         start(None, db, &dir, StartRequest::new("local:handover", "Hand over", &program, Some(&folder))).unwrap();
         wait_for("the starter to exit", || root_exited("local:handover"));
-        let mut sys = System::new();
-        sys.refresh_processes(sysinfo::ProcessesToUpdate::All, true);
+        let mut sys = Procs::default();
         assert!(running(&mut sys).contains(&"local:handover".to_string()), "the starter exited but the game it started runs on");
         std::fs::write(dir.join("release"), b"").unwrap();
         wait_for("the handed-over process to end", || {
-            sys.refresh_processes(sysinfo::ProcessesToUpdate::All, true);
             !running(&mut sys).contains(&"local:handover".to_string())
         });
         std::fs::remove_dir_all(dir).ok();

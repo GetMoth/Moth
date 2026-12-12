@@ -9,7 +9,7 @@ pub use debug::{OpenSessionView, RunningMatch, UnrecognizedProc, WatchDebug, Wat
 pub use handle::{spawn, WatchHandle};
 pub(crate) use handle::sleep_checking_stop;
 pub(crate) use session::track_other_accounts_enabled;
-pub use matching::{is_other_account, own_user, refresh_processes, running_processes, trackable_processes};
+pub use matching::{is_other_account, refresh_processes, running_processes, trackable_processes, Proc, Procs};
 
 pub const POLL_SECONDS: u64 = 10;
 pub const LONG_SESSION_HOURS: f64 = 6.0;

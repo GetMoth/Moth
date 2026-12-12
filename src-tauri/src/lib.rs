@@ -71,6 +71,7 @@ pub mod proton_run;
 pub mod remote_play;
 pub mod launcher;
 pub mod launcher_job;
+pub mod flatpak;
 pub mod focus;
 pub mod game_tags;
 pub mod hltb;

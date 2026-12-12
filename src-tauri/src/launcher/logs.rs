@@ -123,7 +123,7 @@ mod tests {
     #[allow(unused_imports)]
     use moth_core::launch_plan::Program;
     #[allow(unused_imports)]
-    use sysinfo::System;
+    use crate::watch::Procs;
     use crate::launcher::test_support::*;
 
     /// The bytes a log takes: its length, or its allocated blocks where the front was freed in place.
@@ -245,10 +245,9 @@ mod tests {
             peak = peak.max(if log.exists() { on_disk(&log) } else { 0 });
             peak > LOG_CAP_BYTES as u64 / 2
         });
-        let mut sys = System::new();
+        let mut sys = Procs::default();
         wait_for("the game and everything it started to end", || {
             peak = peak.max(if log.exists() { on_disk(&log) } else { 0 });
-            sys.refresh_processes(sysinfo::ProcessesToUpdate::All, true);
             !running(&mut sys).contains(&"local:capped".to_string())
         });
         assert!(peak > LOG_CAP_BYTES as u64 / 2, "the game wrote a lot ({peak})");

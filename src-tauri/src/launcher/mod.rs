@@ -36,7 +36,7 @@ pub(super) mod test_support {
     use super::*;
     use std::path::PathBuf;
     use std::time::Instant;
-    use sysinfo::System;
+    use crate::watch::Procs;
 
     pub(super) fn temp(tag: &str) -> PathBuf {
         let dir = std::env::temp_dir().join(format!("moth-launcher-{tag}-{}", uuid::Uuid::new_v4()));
@@ -83,7 +83,7 @@ pub(super) mod test_support {
     }
 
     #[cfg_attr(windows, allow(dead_code))]
-    pub(super) fn refreshed(sys: &mut System) {
+    pub(super) fn refreshed(sys: &mut Procs) {
         crate::watch::refresh_processes(sys);
     }
 
