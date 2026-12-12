@@ -15,6 +15,9 @@ const report: Report = {
   counts: [{ label: "Games added", value: "2" }],
   conflicts: [],
   skipped: [],
+  groups: [],
+  undo_item: "Undo",
+  undone: "Undone",
   same: {
     title: "Maybe the same game", count: "2 to decide", note: "n", merge_all: "Merge all", keep_all: "Keep all separate", merge: "Merge", keep: "Keep separate", merged: "Merged", undo: "Undo", kept: "Kept separate · won't ask again", new_sub: "Added", existing_sub: "Have",
     pairs: [
