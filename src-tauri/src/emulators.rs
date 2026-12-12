@@ -4,6 +4,7 @@
 //! src-tauri/README.md "Emulated games".
 
 use crate::ipc::IpcResult;
+use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
 use moth_core::emulation::{self, Emulator, EmulationView, FolderIn, System, SystemIn};
@@ -376,8 +377,124 @@ pub struct EmulationChange {
     pub toast: Option<String>,
 }
 
+/// Where RetroArch keeps its runtime logs (`playlists/logs`): its own config folder, the Flatpak's, and on Windows
+/// `%APPDATA%` and beside the program.
+fn retroarch_log_dirs() -> Vec<PathBuf> {
+    let mut dirs: Vec<PathBuf> = std::env::var_os("XDG_CONFIG_HOME").filter(|d| !d.is_empty()).map(|d| PathBuf::from(d).join("retroarch")).into_iter().collect();
+    if let Some(h) = home() {
+        dirs.extend([h.join(".config/retroarch"), h.join(".var/app/org.libretro.RetroArch/config/retroarch")]);
+    }
+    if cfg!(windows) {
+        dirs.extend(std::env::var_os("APPDATA").map(|d| PathBuf::from(d).join("RetroArch")));
+        dirs.extend(Emulator::RetroArch.windows_paths().iter().filter_map(|p| Path::new(p).parent().map(Path::to_path_buf)));
+    }
+    dirs.into_iter().map(|d| d.join("playlists").join("logs")).collect()
+}
+
+/// Where Dolphin keeps `TimePlayed.ini` (its `Config` user folder): XDG, the old `~/.dolphin-emu`, the Flatpak's,
+/// and on Windows `%APPDATA%` and `Documents`.
+fn dolphin_config_dirs() -> Vec<PathBuf> {
+    let mut dirs: Vec<PathBuf> = std::env::var_os("XDG_CONFIG_HOME").filter(|d| !d.is_empty()).map(|d| PathBuf::from(d).join("dolphin-emu")).into_iter().collect();
+    if let Some(h) = home() {
+        dirs.extend([h.join(".config/dolphin-emu"), h.join(".dolphin-emu/Config"), h.join(".var/app/org.DolphinEmu.dolphin-emu/config/dolphin-emu")]);
+        if cfg!(windows) {
+            dirs.push(h.join("Documents/Dolphin Emulator/Config"));
+        }
+    }
+    if cfg!(windows) {
+        dirs.extend(std::env::var_os("APPDATA").map(|d| PathBuf::from(d).join("Dolphin Emulator").join("Config")));
+    }
+    dirs
+}
+
+/// The minutes in one `.lrtl` log, when its name is one of `stems`.
+fn lrtl_minutes(path: &Path, stems: &HashSet<&str>) -> Option<(String, f64)> {
+    if path.extension()? != "lrtl" {
+        return None;
+    }
+    let stem = path.file_stem()?.to_str().filter(|s| stems.contains(s))?;
+    let text = crate::bounded::read_file_text(path, crate::bounded::LAUNCHER_FILE).ok()?;
+    Some((stem.to_string(), emulation::retroarch_minutes(&text)?))
+}
+
+/// What one RetroArch log folder counted per content name in `stems`: the aggregate log in the folder itself or the
+/// per-core logs in its subfolders added up, whichever is larger.
+fn retroarch_played_in(dir: &Path, stems: &HashSet<&str>) -> HashMap<String, f64> {
+    let mut aggregate: HashMap<String, f64> = HashMap::new();
+    let mut per_core: HashMap<String, f64> = HashMap::new();
+    let Ok(entries) = std::fs::read_dir(dir) else { return aggregate };
+    for entry in entries.flatten().take(SCAN_FILES) {
+        if entry.file_type().is_ok_and(|t| t.is_dir()) {
+            let Ok(core) = std::fs::read_dir(entry.path()) else { continue };
+            for (stem, minutes) in core.flatten().take(SCAN_FILES).filter_map(|e| lrtl_minutes(&e.path(), stems)) {
+                *per_core.entry(stem).or_default() += minutes;
+            }
+        } else if let Some((stem, minutes)) = lrtl_minutes(&entry.path(), stems) {
+            aggregate.insert(stem, minutes);
+        }
+    }
+    for (stem, minutes) in per_core {
+        let have = aggregate.entry(stem).or_default();
+        *have = have.max(minutes);
+    }
+    aggregate
+}
+
+/// What RetroArch and Dolphin counted for the emulated games that have no before-Moth number yet, in minutes. The
+/// two programs count different play, so their minutes add up; one program's several folders give the larger. A
+/// log or game ID two games share counts for neither.
+fn played_before(conn: &Connection, retroarch_dirs: &[PathBuf], dolphin_dirs: &[PathBuf]) -> anyhow::Result<HashMap<String, f64>> {
+    let uuid = repo::current_user(conn)?;
+    let have = crate::imported_hours::load_by_appid(conn, &uuid)?;
+    let games: Vec<(String, String)> = files(conn)?.into_iter().filter(|(appid, _)| !have.contains_key(appid)).collect();
+    let mut played: HashMap<String, f64> = HashMap::new();
+    if games.is_empty() {
+        return Ok(played);
+    }
+    let by_stem = emulation::unique_keys(games.iter().map(|(appid, file)| (emulation::retroarch_log_stem(file).to_string(), appid.clone())));
+    let stems: HashSet<&str> = by_stem.keys().map(String::as_str).collect();
+    let mut retroarch: HashMap<String, f64> = HashMap::new();
+    for (stem, minutes) in retroarch_dirs.iter().flat_map(|d| retroarch_played_in(d, &stems)) {
+        let have = retroarch.entry(stem).or_default();
+        *have = have.max(minutes);
+    }
+    for (stem, minutes) in retroarch {
+        *played.entry(by_stem[&stem].clone()).or_default() += minutes;
+    }
+    let mut dolphin: HashMap<String, f64> = HashMap::new();
+    for dir in dolphin_dirs {
+        let Ok(text) = crate::bounded::read_file_text(&dir.join("TimePlayed.ini"), crate::bounded::LAUNCHER_FILE) else { continue };
+        for (id, minutes) in emulation::dolphin_minutes(&text) {
+            let have = dolphin.entry(id).or_default();
+            *have = have.max(minutes);
+        }
+    }
+    if dolphin.is_empty() {
+        return Ok(played);
+    }
+    let ids = games.iter().filter(|(appid, _)| emulation::system_of(appid) == Some(System::Gc)).filter_map(|(appid, file)| {
+        let head = crate::bounded::read_head(Path::new(file), emulation::DOLPHIN_HEAD).ok()?;
+        Some((emulation::dolphin_game_id(&head)?, appid.clone()))
+    });
+    for (id, appid) in emulation::unique_keys(ids) {
+        if let Some(minutes) = dolphin.get(&id) {
+            *played.entry(appid).or_default() += minutes;
+        }
+    }
+    Ok(played)
+}
+
+fn record_played_before(conn: &Connection) {
+    let today = chrono::Local::now().date_naive().to_string();
+    let recorded = played_before(conn, &retroarch_log_dirs(), &dolphin_config_dirs()).and_then(|played| crate::imported_hours::record_local(conn, &played, crate::imported_hours::EMULATOR_SOURCE, &today));
+    if let Err(e) = recorded {
+        log::warn!("emulators' play from before Moth not recorded: {e:#}");
+    }
+}
+
 fn changed(app: &AppHandle, conn: &mut Connection, toast: Option<String>) -> Result<EmulationChange, String> {
     let report = scan_report(conn)?;
+    record_played_before(conn);
     fetch_covers_later(app.clone());
     let _ = app.emit(crate::events::INSTALLED_CHANGED, ());
     let lang = crate::repo::language(conn);
@@ -509,6 +626,45 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("moth-emu-{tag}-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(&dir).unwrap();
         dir
+    }
+
+    #[test]
+    fn retroarch_and_dolphin_play_counts_once_on_each_emulated_game() {
+        let dir = temp("played");
+        let (snes, gc, logs, dolphin) = (dir.join("snes"), dir.join("gc"), dir.join("logs"), dir.join("dolphin"));
+        for d in [&snes, &gc, &logs.join("Snes9x"), &logs.join("bsnes"), &logs.join("Dolphin"), &dolphin] {
+            std::fs::create_dir_all(d).unwrap();
+        }
+        std::fs::write(snes.join("Chrono Trigger (USA).sfc"), b"x").unwrap();
+        std::fs::write(snes.join("Unplayed (USA).sfc"), b"x").unwrap();
+        let mut melee = vec![0u8; 0x40];
+        melee[..6].copy_from_slice(b"GALE01");
+        melee[0x1C..0x20].copy_from_slice(&[0xC2, 0x33, 0x9F, 0x3D]);
+        std::fs::write(gc.join("Melee.iso"), melee).unwrap();
+        let log = |runtime: &str| format!(r#"{{"version": "1.0", "runtime": "{runtime}", "last_played": "2026-01-01 00:00:00"}}"#);
+        std::fs::write(logs.join("Snes9x/Chrono Trigger (USA).lrtl"), log("1:00:00")).unwrap();
+        std::fs::write(logs.join("bsnes/Chrono Trigger (USA).lrtl"), log("0:30:00")).unwrap();
+        std::fs::write(logs.join("Chrono Trigger (USA).lrtl"), log("1:20:00")).unwrap();
+        std::fs::write(logs.join("Dolphin/Melee.lrtl"), log("0:30:00")).unwrap();
+        std::fs::write(dolphin.join("TimePlayed.ini"), "[TimePlayed]\nGALE01 = 7200000\n").unwrap();
+        let conn = crate::db::open(Path::new(":memory:")).unwrap();
+        for (folder, system) in [(&snes, "snes"), (&gc, "gc")] {
+            conn.execute("INSERT INTO emu_folders (path, system, added_at) VALUES (?1, ?2, 'x')", params![folder.to_string_lossy(), system]).unwrap();
+        }
+        assert_eq!(scan(&conn).unwrap(), (3, 2));
+        let appid = |name: &str| -> String { conn.query_row("SELECT appid FROM emu_games WHERE original LIKE ?1", [format!("{name}%")], |r| r.get(0)).unwrap() };
+        let (chrono, melee) = (appid("Chrono"), appid("Melee"));
+        let session = repo::NewSession { appid: &melee, start: "2026-12-01T20:00:00+00:00", end: "2026-12-01T21:00:00+00:00", minutes: 60.0, source: Some("manual"), edited: false, kind: repo::KIND_MANUAL, device: None };
+        repo::append_session(&conn, &session).unwrap();
+        let played = played_before(&conn, std::slice::from_ref(&logs), std::slice::from_ref(&dolphin)).unwrap();
+        assert_eq!(played, HashMap::from([(chrono.clone(), 90.0), (melee.clone(), 150.0)]), "per-core logs add up over a smaller aggregate; RetroArch and Dolphin add up");
+        let source = crate::imported_hours::EMULATOR_SOURCE;
+        assert_eq!(crate::imported_hours::record_local(&conn, &played, source, "2026-12-12").unwrap(), 2);
+        let uuid = repo::current_user(&conn).unwrap();
+        let rows = crate::imported_hours::load_by_appid(&conn, &uuid).unwrap();
+        assert_eq!((rows[&chrono], rows[&melee]), (1.5, 1.5), "Moth's own hour of Melee is not counted twice");
+        assert!(played_before(&conn, &[logs], &[dolphin]).unwrap().is_empty(), "written once; later play counts through Moth's sessions");
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]

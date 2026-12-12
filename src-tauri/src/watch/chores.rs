@@ -71,17 +71,27 @@ pub(super) fn sync_launchers(conn: &mut Connection, repo_root: &Path) -> anyhow:
     let paths = crate::installed_scan::Env::from_process(None, vec![]).paths;
     let discovered = crate::launcher_places::enabled_games(&paths, &prefs, &exclude);
     repo::sync_discovered_games(conn, &discovered)?;
-    if !prefs.lutris.enabled {
-        return Ok(());
-    }
-    let mut played: std::collections::HashMap<String, f64> = std::collections::HashMap::new();
-    for place in crate::launcher_places::places(&paths, &prefs.lutris, moth_core::installed::launchers::Launcher::Lutris) {
-        for (appid, minutes) in crate::launchers::read_lutris_playtime(&place) {
-            let have = played.entry(appid).or_default();
-            *have = have.max(minutes);
+    let today = chrono::Local::now().date_naive().to_string();
+    if prefs.lutris.enabled {
+        let mut played: std::collections::HashMap<String, f64> = std::collections::HashMap::new();
+        for place in crate::launcher_places::places(&paths, &prefs.lutris, moth_core::installed::launchers::Launcher::Lutris) {
+            for (appid, minutes) in crate::launchers::read_lutris_playtime(&place) {
+                let have = played.entry(appid).or_default();
+                *have = have.max(minutes);
+            }
         }
+        crate::imported_hours::record_local(conn, &played, crate::imported_hours::LUTRIS_SOURCE, &today)?;
     }
-    crate::imported_hours::record_lutris(conn, &played, &chrono::Local::now().date_naive().to_string())?;
+    if prefs.heroic.enabled {
+        let mut played: std::collections::HashMap<String, f64> = std::collections::HashMap::new();
+        for place in crate::launcher_places::places(&paths, &prefs.heroic, moth_core::installed::launchers::Launcher::Heroic) {
+            for (appid, minutes) in crate::launchers::read_heroic_playtime(&place, &discovered) {
+                let have = played.entry(appid).or_default();
+                *have = have.max(minutes);
+            }
+        }
+        crate::imported_hours::record_local(conn, &played, crate::imported_hours::HEROIC_SOURCE, &today)?;
+    }
     Ok(())
 }
 

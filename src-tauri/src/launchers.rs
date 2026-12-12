@@ -94,6 +94,21 @@ pub fn read_lutris_playtime(pga_db_path: &Path) -> HashMap<String, f64> {
     })
 }
 
+/// Heroic's own play time per game it installed, in minutes, from `store/timestamp.json` of one Heroic folder, keyed
+/// like `games` (Heroic's app name to the game's appid). A missing, over-cap or damaged file gives nothing.
+pub fn read_heroic_playtime(heroic_config_dir: &Path, games: &[DiscoveredGame]) -> HashMap<String, f64> {
+    let Ok(text) = crate::bounded::read_file_text(&heroic_config_dir.join("store").join("timestamp.json"), crate::bounded::LAUNCHER_FILE) else { return HashMap::new() };
+    let minutes = moth_core::installed::heroic::play_minutes(&text);
+    games
+        .iter()
+        .filter_map(|g| match &g.installed_via {
+            Some(moth_core::launch::InstalledVia::Heroic { app_name, .. }) => Some((g.appid.clone(), *minutes.get(app_name)? as f64)),
+            _ => None,
+        })
+        .filter(|(_, m)| *m > 0.0 && moth_core::data_io::hours_ok(m / 60.0))
+        .collect()
+}
+
 /// Heroic's `installed.json` records carry no `title`; the display name lives in the separate
 /// `store_cache/*_library.json` catalogue, keyed by the same id. See src-tauri/README.md.
 pub fn heroic_titles(heroic_config_dir: &Path, library_file: &str) -> HashMap<String, String> {
@@ -217,6 +232,19 @@ pub fn read_heroic_games_checked(heroic_config_dir: &Path) -> Option<Vec<Discove
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn heroic_play_time_is_keyed_by_the_game_heroic_installed() {
+        let dir = std::env::temp_dir().join(format!("moth-heroic-played-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir_all(dir.join("store")).unwrap();
+        std::fs::write(dir.join("store/timestamp.json"), r#"{"amzn1":{"totalPlayed":90,"lastPlayed":""},"side":{"totalPlayed":0},"gone":{"totalPlayed":30}}"#).unwrap();
+        let game = |appid: &str, app_name: &str| DiscoveredGame { appid: appid.into(), name: appid.into(), directory: None, executable: None, installed_via: Some(moth_core::launch::InstalledVia::Heroic { runner: "nile".into(), app_name: app_name.into() }) };
+        let lutris = DiscoveredGame { installed_via: Some(moth_core::launch::InstalledVia::Lutris("gone".into())), ..game("local:gone", "gone") };
+        let played = read_heroic_playtime(&dir, &[game("local:amazon-game", "amzn1"), game("local:side", "side"), lutris]);
+        assert_eq!(played, HashMap::from([("local:amazon-game".to_string(), 90.0)]));
+        assert!(read_heroic_playtime(&dir.join("missing"), &[game("local:amazon-game", "amzn1")]).is_empty());
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
 
     #[test]
     fn resolve_appid_gog_uses_service_id() {

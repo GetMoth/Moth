@@ -80,13 +80,15 @@ pub fn record_steam_shortcuts(conn: &Connection, shortcuts: &[LocalShortcut], st
     })
 }
 
-/// The source of the hours Lutris counted for a game before Moth recorded it (`record_lutris`).
+/// The sources of hours a program on this PC counted for a game before Moth recorded it (`record_local`).
 pub const LUTRIS_SOURCE: &str = "lutris";
+pub const HEROIC_SOURCE: &str = "heroic";
+pub const EMULATOR_SOURCE: &str = "emulator";
 
-/// Gives each library game Lutris counted play for its before-Moth hours: Lutris's minutes less Moth's own sessions
-/// of the game, so no hour counts twice. Only a game with no store total and no number yet; written once, like the
-/// phone's baseline, so later play counts through Moth's sessions.
-pub fn record_lutris(conn: &Connection, played: &HashMap<String, f64>, today: &str) -> Result<usize> {
+/// Gives each library game a program on this PC (Lutris, Heroic, an emulator) counted play for its before-Moth hours:
+/// that program's minutes less Moth's own sessions of the game, so no hour counts twice. Only a game with no store
+/// total and no number yet; written once, like the phone's baseline, so later play counts through Moth's sessions.
+pub fn record_local(conn: &Connection, played: &HashMap<String, f64>, source: &str, today: &str) -> Result<usize> {
     if played.is_empty() {
         return Ok(0);
     }
@@ -99,7 +101,7 @@ pub fn record_lutris(conn: &Connection, played: &HashMap<String, f64>, today: &s
     waiting.sort_by(|a, b| a.0.cmp(b.0));
     let mut due = Vec::new();
     for (appid, minutes) in waiting {
-        if lutris_hours(conn, appid, *minutes)?.is_some() {
+        if local_hours(conn, appid, *minutes)?.is_some() {
             due.push((appid, *minutes));
         }
     }
@@ -109,16 +111,16 @@ pub fn record_lutris(conn: &Connection, played: &HashMap<String, f64>, today: &s
     crate::db::write(conn, |c| {
         let mut written = 0;
         for (appid, minutes) in &due {
-            let Some(hours) = lutris_hours(c, appid, *minutes)? else { continue };
-            upsert(c, &uuid, &ImportedRow { appid: (*appid).clone(), hours, source: LUTRIS_SOURCE.into(), imported_at: today.into() })?;
+            let Some(hours) = local_hours(c, appid, *minutes)? else { continue };
+            upsert(c, &uuid, &ImportedRow { appid: (*appid).clone(), hours, source: source.into(), imported_at: today.into() })?;
             written += 1;
         }
         Ok(written)
     })
 }
 
-/// Lutris's minutes less Moth's own sessions of `appid`, in hours, for a library game with no store total; `None` otherwise.
-fn lutris_hours(conn: &Connection, appid: &str, minutes: f64) -> Result<Option<f64>> {
+/// The program's minutes less Moth's own sessions of `appid`, in hours, for a library game with no store total; `None` otherwise.
+fn local_hours(conn: &Connection, appid: &str, minutes: f64) -> Result<Option<f64>> {
     let (in_library, store_minutes, recorded): (bool, i64, f64) = conn.query_row(
         "SELECT EXISTS(SELECT 1 FROM local_games WHERE appid = ?1) OR EXISTS(SELECT 1 FROM owned_games WHERE appid = ?1), \
          (SELECT coalesce(max(playtime_minutes), 0) FROM owned_games WHERE appid = ?1), \
@@ -228,12 +230,12 @@ mod tests {
         }
         upsert(&conn, &uuid, &row("local:hades", 2.0)).unwrap();
         let played: HashMap<String, f64> = [("local:celeste", 300.0), ("local:hades", 600.0), ("local:short", 60.0), ("gog:1", 900.0), ("local:unknown", 900.0)].into_iter().map(|(a, m)| (a.to_string(), m)).collect();
-        assert_eq!(record_lutris(&conn, &played, "2026-12-11").unwrap(), 1);
+        assert_eq!(record_local(&conn, &played, LUTRIS_SOURCE, "2026-12-11").unwrap(), 1);
         let rows = load_all(&conn, &uuid).unwrap();
         assert_eq!(rows.iter().map(|r| (r.appid.as_str(), r.hours, r.source.as_str())).collect::<Vec<_>>(), [("local:celeste", 4.0, LUTRIS_SOURCE), ("local:hades", 2.0, "csv")]);
         let world = crate::library::World::load(&conn, std::path::Path::new("/nonexistent-moth-test")).unwrap();
         assert_eq!(world.card("local:celeste").unwrap().played_hours, 5.0, "Lutris's five hours hold Moth's one recorded hour");
         let later: HashMap<String, f64> = [("local:celeste".to_string(), 900.0)].into();
-        assert_eq!(record_lutris(&conn, &later, "2026-12-12").unwrap(), 0, "written once; later play counts through Moth's sessions");
+        assert_eq!(record_local(&conn, &later, LUTRIS_SOURCE, "2026-12-12").unwrap(), 0, "written once; later play counts through Moth's sessions");
     }
 }

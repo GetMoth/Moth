@@ -12,6 +12,7 @@
 
 use crate::i18n::{tr, tr_plural, tr_with, Lang};
 use serde::Serialize;
+use std::collections::HashMap;
 
 /// The systems Moth knows, first wave (Nenad, 2026-10-16). GameCube and Wii share one folder kind:
 /// the same emulator and file types.
@@ -617,6 +618,67 @@ pub fn scan_toast(lang: Lang, games: u32, folders: u32) -> String {
     tr_with(lang, "{} found in {}.", &[&tr_plural(lang, games as i64, "{} emulated game", "{} emulated games"), &tr_plural(lang, folders as i64, "{} folder", "{} folders")])
 }
 
+/// Each key that names exactly one game, to that game: a key two games share says nothing about either.
+pub fn unique_keys(pairs: impl IntoIterator<Item = (String, String)>) -> HashMap<String, String> {
+    let mut seen: HashMap<String, Option<String>> = HashMap::new();
+    for (key, appid) in pairs {
+        seen.entry(key).and_modify(|have| if have.as_deref() != Some(appid.as_str()) { *have = None }).or_insert(Some(appid));
+    }
+    seen.into_iter().filter_map(|(key, appid)| Some((key, appid?))).collect()
+}
+
+/// The name RetroArch gives a content file's runtime log, without `.lrtl`: the file name with its last extension
+/// cut (`runtime_file.c`: `fill_pathname(path_basename(content_path), ".lrtl")`).
+pub fn retroarch_log_stem(file: &str) -> &str {
+    let base = file.rsplit(['/', '\\']).next().unwrap_or(file);
+    base.rsplit_once('.').map_or(base, |(stem, _)| stem)
+}
+
+/// Minutes in one RetroArch runtime log: JSON whose `runtime` is `H:MM:SS` (`runtime_file.c`, `"%u:%02u:%02u"`).
+/// `None` for anything else.
+pub fn retroarch_minutes(text: &str) -> Option<f64> {
+    let doc: serde_json::Value = serde_json::from_str(text).ok()?;
+    let mut parts = doc.get("runtime")?.as_str()?.split(':').map(|p| p.parse::<u32>().ok());
+    let (h, m, s) = (parts.next()??, parts.next()??, parts.next()??);
+    (parts.next().is_none() && m < 60 && s < 60).then(|| f64::from(h) * 60.0 + f64::from(m) + f64::from(s) / 60.0)
+}
+
+/// Minutes per game ID in Dolphin's `TimePlayed.ini`: section `[TimePlayed]`, `GALE01 = <milliseconds>`
+/// (`Core/TimePlayed.cpp`). Zero and unreadable values are left out.
+pub fn dolphin_minutes(ini: &str) -> HashMap<String, f64> {
+    let mut in_section = false;
+    let mut out = HashMap::new();
+    for line in ini.lines().map(str::trim) {
+        if line.starts_with('[') {
+            in_section = line == "[TimePlayed]";
+            continue;
+        }
+        let Some((id, ms)) = line.split_once('=').filter(|_| in_section) else { continue };
+        if let Ok(ms @ 1..) = ms.trim().parse::<u64>() {
+            out.insert(id.trim().to_string(), ms as f64 / 60_000.0);
+        }
+    }
+    out
+}
+
+/// How many bytes from the start of a disc image `dolphin_game_id` needs.
+pub const DOLPHIN_HEAD: u64 = 0x78;
+const WIA_DISC_HEADER: usize = 0x58;
+
+/// The six-character game ID Dolphin keys play time by, from the start of a disc image: a plain GameCube or Wii
+/// image (`.iso`, `.gcm`) begins with its disc header; WIA and RVZ copy it at 0x58. `None` for any other format or
+/// a header without the GameCube or Wii magic.
+pub fn dolphin_game_id(head: &[u8]) -> Option<String> {
+    let at = match head.get(..4)? {
+        b"WIA\x01" | b"RVZ\x01" => WIA_DISC_HEADER,
+        _ => 0,
+    };
+    let disc = head.get(at..at + 0x20)?;
+    let magic = disc[0x18..0x1C] == [0x5D, 0x1C, 0x9E, 0xA3] || disc[0x1C..0x20] == [0xC2, 0x33, 0x9F, 0x3D];
+    let id = &disc[..6];
+    (magic && id.iter().all(u8::is_ascii_alphanumeric)).then(|| String::from_utf8_lossy(id).into_owned())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -762,5 +824,44 @@ mod tests {
         assert_eq!(gc.len(), 2);
         assert!(gc[0].ends_with("/Named_Boxarts/Metroid%20Prime_%20Echoes%20%28USA%29.png"));
         assert!(gc.iter().all(|u| crate::art_hosts::is_allowed_art_url(u)), "on the art allow-list");
+    }
+
+    fn disc(id: &[u8; 6], wii: bool) -> Vec<u8> {
+        let mut d = vec![0u8; 0x20];
+        d[..6].copy_from_slice(id);
+        if wii {
+            d[0x18..0x1C].copy_from_slice(&[0x5D, 0x1C, 0x9E, 0xA3]);
+        } else {
+            d[0x1C..0x20].copy_from_slice(&[0xC2, 0x33, 0x9F, 0x3D]);
+        }
+        d
+    }
+
+    #[test]
+    fn dolphin_reads_the_game_id_from_plain_and_rvz_images_only() {
+        assert_eq!(dolphin_game_id(&disc(b"GALE01", false)).as_deref(), Some("GALE01"));
+        assert_eq!(dolphin_game_id(&disc(b"RSPE01", true)).as_deref(), Some("RSPE01"));
+        let mut rvz = b"RVZ\x01".to_vec();
+        rvz.resize(0x58, 0);
+        rvz.extend(disc(b"GM4P01", false));
+        assert_eq!(rvz.len() as u64, DOLPHIN_HEAD);
+        assert_eq!(dolphin_game_id(&rvz).as_deref(), Some("GM4P01"));
+        assert_eq!(dolphin_game_id(&[0x43; 0x78]), None, "no disc magic: a .gcz, .ciso or .wbfs");
+        assert_eq!(dolphin_game_id(&rvz[..0x60]), None, "cut short");
+        let ini = "[General]\nGALE01 = 9\n[TimePlayed]\nGALE01 = 5400000\nRSPE01 = 0\nGM4P01 = soon\n";
+        assert_eq!(dolphin_minutes(ini), HashMap::from([("GALE01".to_string(), 90.0)]));
+    }
+
+    #[test]
+    fn retroarch_logs_are_named_by_the_file_and_hold_hours_minutes_seconds() {
+        assert_eq!(retroarch_log_stem("/roms/snes/Super Mario Bros. 3 (USA).sfc"), "Super Mario Bros. 3 (USA)");
+        assert_eq!(retroarch_log_stem(r"D:\roms\Chrono Trigger.zip"), "Chrono Trigger");
+        let log = r#"{"version": "1.0", "runtime": "12:34:30", "last_played": "2026-01-02 03:04:05", "play_count": "3"}"#;
+        assert_eq!(retroarch_minutes(log), Some(12.0 * 60.0 + 34.5));
+        assert_eq!(retroarch_minutes(r#"{"runtime": "1:75:00"}"#), None);
+        assert_eq!(retroarch_minutes(r#"{"runtime": "1:00"}"#), None);
+        assert_eq!(retroarch_minutes("runtime 1:00:00"), None);
+        let keys = unique_keys([("Tetris".into(), "emu:gba:a".into()), ("Tetris".into(), "emu:nds:b".into()), ("Zelda".into(), "emu:snes:z".into()), ("Zelda".into(), "emu:snes:z".into())]);
+        assert_eq!(keys, HashMap::from([("Zelda".to_string(), "emu:snes:z".to_string())]), "a name two games share counts for neither");
     }
 }

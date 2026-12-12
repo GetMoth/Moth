@@ -2168,7 +2168,7 @@ sessions plus the imported hours. Store and imported hours are never added. `vie
 carries the number, so `compute_games` (Library, card, Tonight) and the stats ranking use it; Year
 and Rewind read dated sessions only and are unchanged. Re-importing replaces the number.
 
-**Lutris hours (0.1.3, `launchers::read_lutris_playtime`, `imported_hours::record_lutris`).** Each launcher rescan
+**Lutris hours (0.1.3, `launchers::read_lutris_playtime`, `imported_hours::record_local`).** Each launcher rescan
 (`watch::chores::sync_launchers`, Lutris switched on) reads `games.playtime` (hours, REAL) of installed games from every
 Lutris `pga.db`, read-only and with no journal, keyed like the game list (`resolve_appid`); the larger value wins
 across places. A missing file or a `games` table without `playtime` gives nothing (one debug log line); a NULL, zero,
@@ -2179,6 +2179,31 @@ Moth's own sessions of it. The row holds Lutris's minutes less those sessions, s
 counts through Moth's sessions. From Lutris only `pga.db` is opened; no Lutris auth or service token file
 is opened. GOG Galaxy's `GameTimes` is already read as the GOG/Epic local library's store total ("GOG Galaxy as a local
 library") and needs no baseline.
+
+**Heroic and emulator hours (0.1.3, `launchers::read_heroic_playtime`, `emulators::played_before`, `imported_hours::record_local`).**
+The same once-written rule as Lutris (`record_local` checks read-only first and again inside `db::write`, so nothing
+is written twice and no empty write runs), with source `heroic` or `emulator`.
+- Heroic: each launcher rescan with Heroic on reads `store/timestamp.json` (`totalPlayed`, minutes per app name) of
+  every Heroic place and keys it through the games Heroic installed (`InstalledVia::Heroic { app_name }`); the larger
+  value wins across places. GOG and Epic games already carry this number as their store total while no sign-in
+  exists ("Heroic as a fallback library"), so the baseline lands on Amazon and sideloaded games and on store games
+  whose store total is zero.
+- RetroArch (`runtime_file.c`): `playlists/logs/<content>.lrtl` (aggregate) and `playlists/logs/<core>/<content>.lrtl`
+  (per core), JSON with `"runtime": "H:MM:SS"`; `<content>` is the file name with its last extension cut. Per-core logs
+  add up; the aggregate and that sum give the larger. Read from `$XDG_CONFIG_HOME/retroarch`, `~/.config/retroarch`,
+  the Flatpak's config and on Windows `%APPDATA%\RetroArch` and beside the program. A custom `runtime_log_directory`
+  is not followed. Only logs named like an emulated game's file are opened.
+- Dolphin (`Core/TimePlayed.cpp`): `TimePlayed.ini` in its config folder, `[TimePlayed]` `<game ID> = <ms>`. The game
+  ID comes from the first 0x78 bytes of the image (`bounded::read_head`): a plain `.iso`/`.gcm` header, or the copy WIA
+  and RVZ keep at 0x58, with the GameCube or Wii magic. `.gcz`, `.ciso`, `.wbfs` and `.wad` give no ID and no hours.
+  Images are opened only when Dolphin listed any time and only for GameCube/Wii games with no number yet.
+- RetroArch and Dolphin minutes add up (two programs, different play). A log name or game ID two games share counts
+  for neither. Emulator hours are read after each emulated-folder scan (`emulators::changed`), not by the watcher.
+- Not read: PCSX2 keys `inis/playtime.dat` by disc serial, and the serial-to-file map is only in its binary
+  `cache/gamelist.cache` whose layout changes with `GAME_LIST_CACHE_VERSION`; RPCS3 (`GuiConfigs/persistent_settings.dat`,
+  by serial) and Ryujinx (`games/<title id>/gui/metadata.json`, `timespan_played`) are for PS3 and Switch, which
+  Moth has no emulated system for, so nothing in the library could carry their hours. None of these formats was
+  measured on a real install; RetroArch and Dolphin are checked against their source only.
 
 **Import** (`data_io.rs`, `backup.rs`): Rust opens the dialog and reads the file (64 MB cap, the same limit an export is held to, so every export can be read back; UTF-8,
 UTF-16 with BOM, else Windows-1252). CSV dialects: comma, semicolon or tab (guessed from the header),
@@ -6913,7 +6938,7 @@ Every reader of data from outside the process now reads at most a fixed number o
 | GOG and Epic sign-in and refresh (`fetch::token_answer`, `refresh_token`), Microsoft's token and the XSTS refusal (`xbox_live`), Google's sign-in (`drive_sync::token_call`), Steam's OpenID check (`steam_login_window::verify`) | 64 KiB (`bounded::SIGN_IN`) | Steam QR sign-in (`steam_qr::MAX_BYTES`) |
 | Google Drive's file list (`drive_sync`) | 16 MiB | the Drive download's cap on the same API, `MAX_CHUNK_BYTES` |
 | The problem report service's answer (`report_seam`) | 16 KiB (`bounded::OWN_SERVER`) | Moth's other server, the licence service (`licence_net::MAX_ANSWER_BYTES`) |
-| Heroic `installed.json` (Epic, GOG, Amazon) and `sideload_apps/library.json` (`launchers`), Epic's `LauncherInstalled.dat` in a Wine prefix (`fetch::epic_installed_dirs`) | 4 MiB (`bounded::LAUNCHER_FILE`) | the installed-games scan's cap for launcher files (`installed_scan::MAX_FILE_BYTES`) |
+| Heroic `installed.json` (Epic, GOG, Amazon), `sideload_apps/library.json` and `store/timestamp.json` (`launchers`), RetroArch `.lrtl` logs and Dolphin `TimePlayed.ini` (`emulators`), Epic's `LauncherInstalled.dat` in a Wine prefix (`fetch::epic_installed_dirs`) | 4 MiB (`bounded::LAUNCHER_FILE`) | the installed-games scan's cap for launcher files (`installed_scan::MAX_FILE_BYTES`) |
 | Legendary's per-game metadata records (`handoffs`) | 4 MiB | its own size check (`MAX_EPIC_RECORD_BYTES`), now also held while reading |
 
 Already capped before this pass and left alone: `release_check` and `fetch::fetch_appdetails` (2 MB), IGDB and art JSON (1 MiB), Game Pass (8 MiB), Steam QR (64 KiB), the Bottles YAML (1 MiB), imports (64 MiB), licence tokens (8 KiB) and answers (16 KiB), theme packs (12 MiB), update manifests and installers, cover downloads, sync chunks (16 MiB), LAN frames and pairing frames, Ludusavi's output, launcher logs.
