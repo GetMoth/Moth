@@ -7,6 +7,7 @@ import { renderTv } from "./tvHarness";
 
 const ROW_Y: Record<string, number> = { chips: 20, hero: 100, pick: 400, head: 700, up: 800 };
 let planRow = false;
+let stacked = false;
 const realRect = HTMLElement.prototype.getBoundingClientRect;
 
 function rowOf(el: HTMLElement): { row: string; i: number } | null {
@@ -34,8 +35,10 @@ function fakeLayout() {
     if (planRow && label === "Settings") return box(1800, 1000);
     const at = rowOf(this);
     if (!at) return { left: 0, top: 0, width: 0, height: 0, right: 0, bottom: 0, x: 0, y: 0, toJSON: () => ({}) } as DOMRect;
-    const left = 100 + at.i * gap[at.row]!;
-    const top = ROW_Y[at.row]!;
+    const wrap = stacked && at.row === "hero" && at.i >= 2;
+    const column = stacked && at.row === "pick";
+    const left = column ? 900 : 100 + (wrap ? at.i - 2 : at.i) * gap[at.row]!;
+    const top = column ? 300 + at.i * 150 : ROW_Y[at.row]! + (wrap ? 80 : 0);
     return { left, top, width: 200, height: 60, right: left + 200, bottom: top + 60, x: left, y: top, toJSON: () => ({}) } as DOMRect;
   };
 }
@@ -43,6 +46,7 @@ function fakeLayout() {
 beforeEach(() => {
   forgetFocus();
   planRow = false;
+  stacked = false;
   fakeLayout();
   window.history.replaceState({}, "", "/?tv=1");
 });
@@ -128,6 +132,27 @@ describe("Tonight D-pad: down and up walk the rows", () => {
       press("up");
       expect(focusKey()).toBe(heroPart(part));
     }
+  });
+
+  it("on TV and Deck, Down walks a wrapped hero and the stacked picks before the covers, and Up walks back", async () => {
+    stacked = true;
+    const { press } = await start(false);
+    const picks = keysOf("pick");
+    expect(picks.length).toBeGreaterThan(2);
+    focusStop(heroPart("pause"));
+    press("down");
+    expect(focusKey()).toBe(heroPart("discard"));
+    press("down");
+    expect(focusKey()).toBe(picks[0]);
+    for (const next of picks.slice(1)) {
+      press("down");
+      expect(focusKey()).toBe(next);
+    }
+    press("down");
+    expect(slotNow()).toBe("up");
+    focusStop(picks.at(-1)!);
+    press("up");
+    expect(focusKey()).toBe(picks.at(-2));
   });
 
   it("the pick below is the one nearest the hero button's column", async () => {

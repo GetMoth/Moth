@@ -69,6 +69,16 @@ function stageOf(all: Record<Stage, HTMLElement[]>, active: Element | null): Sta
   return (Object.keys(all) as Stage[]).find((s) => all[s].some((el) => el === active)) ?? null;
 }
 
+function lineBeyond(row: HTMLElement[], active: HTMLElement, d: 1 | -1, x: number): HTMLElement | undefined {
+  const y = middle(active);
+  const half = active.getBoundingClientRect().height / 2;
+  const beyond = row.filter((el) => el !== active && (middle(el) - y) * d > half);
+  if (!beyond.length) return undefined;
+  const gap = Math.min(...beyond.map((el) => Math.abs(middle(el) - y)));
+  const line = beyond.filter((el) => Math.abs(middle(el) - y) - gap <= half);
+  return line[nearestX(line.map(centre), x)];
+}
+
 function stayOnPage(active: Element | null, d: 1 | -1): boolean {
   const page = active instanceof HTMLElement ? active.closest<HTMLElement>(".tn") : null;
   if (!page || !(active instanceof HTMLElement)) return false;
@@ -97,6 +107,13 @@ export function useTonightNav(enabled: boolean) {
       top.focus();
       return true;
     }
+    const x = anchor.current?.el === active ? anchor.current.x : centre(active);
+    const within = from === "hero" || from === "pick" ? lineBeyond(all[from], active, d, x) : undefined;
+    if (within) {
+      anchor.current = { el: within, x };
+      within.focus();
+      return true;
+    }
     const to = nextStage(from, d, (s) => all[s].length > 0);
     if (!to) {
       const tab = d === -1 ? doc.querySelector<HTMLElement>(`${TAB_BAR} [aria-current="page"]`) : null;
@@ -104,7 +121,6 @@ export function useTonightNav(enabled: boolean) {
       tab.focus();
       return true;
     }
-    const x = anchor.current?.el === active ? anchor.current.x : centre(active);
     const row = all[to];
     const target = from === "head" && to === "up" ? row[0] : row[nearestX(row.map(centre), x)];
     if (!target) return false;
