@@ -6,7 +6,6 @@ import { useApi } from "../api";
 import { useToast } from "../components/toast-context";
 import { BottomTabs } from "./BottomTabs";
 import { LogStrip } from "./LogStrip";
-import { You } from "../screens/you/You";
 import { useTextScale } from "./useTextScale";
 import { useCommands, useShell, type Command } from "./context";
 import { useDisplay } from "./display";
@@ -46,7 +45,7 @@ import { useFirstRunGate } from "./firstRunGate";
 import { Dialogs } from "../dialogs/Dialogs";
 import { Deferred } from "./Deferred";
 import { lazyNamed, preloadWhenIdle } from "./lazyLoad";
-import { Library, Settings, Year } from "./screenParts";
+import { Library, Settings, Year, You } from "./screenParts";
 import { Splash } from "./Splash";
 import { shouldShowSplash } from "./splashTiming";
 import { useRootWidth } from "./useRootWidth";
@@ -117,10 +116,9 @@ function InboxBanners() {
 
 const ScreenView = memo(function ScreenView({ screen, onBack }: { screen: Screen; onBack: () => void }) {
   if (screen === "tonight") return <Tonight />;
-  if (screen === "you") return <You onBack={onBack} />;
   return (
     <Deferred fallback={<section className="m-page" aria-busy="true" />}>
-      {screen === "library" ? <Library /> : screen === "year" ? <Year /> : <Settings />}
+      {screen === "you" ? <You onBack={onBack} /> : screen === "library" ? <Library /> : screen === "year" ? <Year /> : <Settings />}
     </Deferred>
   );
 });

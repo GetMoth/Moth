@@ -41,7 +41,7 @@ export default defineConfig({
             // qrcode-generator is only used by the pairing screens (first run, Settings), which load lazily: left out of the
             // startup vendor chunk, it travels with them.
             { name: "vendor", test: /node_modules\/(?!qrcode-generator\/)/, priority: 20 },
-            { name: "core", test: /src\/(components|shell|fx|brand)\/(?!CommandPalette|useWindowed|useProgressive)|src\/api\/(?!fixture|unavailable)/, priority: 10 },
+            { name: "core", test: /src\/(components|shell|fx|brand)\/(?!CommandPalette|WhatsNewDialog|useWindowed|useProgressive)|src\/api\/(?!fixture|unavailable)/, priority: 10 },
           ],
         },
       },

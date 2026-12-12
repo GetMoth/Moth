@@ -3,7 +3,8 @@ import { useApi } from "../api";
 import type { ReleaseNotes } from "../bindings/ReleaseNotes";
 import { useToast } from "../components/toast-context";
 import { messageOf } from "../api/errors";
-import { WhatsNewDialog } from "./WhatsNewDialog";
+import { Deferred } from "./Deferred";
+import { lazyNamed } from "./lazyLoad";
 import { TOAST_UNDO_MS } from "../components/Toast";
 import { useRetryUpdate } from "./updateRetry";
 import { t } from "../i18n/t";
@@ -13,6 +14,8 @@ import { t } from "../i18n/t";
  * Update). `ready` holds that toast until the splash and first run are gone. The "newer version is ready" line is the
  * Needs-you item from `useUpdateInbox`. Nothing installs by itself.
  */
+const WhatsNewDialog = lazyNamed(() => import("./WhatsNewDialog"), "WhatsNewDialog");
+
 export function UpdateBanner({ ready = true }: { ready?: boolean }) {
   const api = useApi();
   const toast = useToast();
@@ -41,5 +44,9 @@ export function UpdateBanner({ ready = true }: { ready?: boolean }) {
     setSeen(null);
     api.dismissWhatsNew().catch((e: unknown) => toast(messageOf(e)));
   };
-  return seen ? <WhatsNewDialog notes={seen} onClose={closeSeen} /> : null;
+  return seen ? (
+    <Deferred>
+      <WhatsNewDialog notes={seen} onClose={closeSeen} />
+    </Deferred>
+  ) : null;
 }
