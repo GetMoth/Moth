@@ -1,11 +1,46 @@
 use std::collections::HashMap;
 
 use rusqlite::Connection;
-use sysinfo::{Pid, System};
+use sysinfo::{System, Uid};
 
 use moth_core::process_match::{resolve_running_matches, ProcessList};
 
 use crate::repo;
+
+/// One process as the watcher reads it, from `sysinfo` or, inside a Flatpak, from the host.
+pub struct Proc {
+    pub parent: Option<u32>,
+    pub user: Option<Uid>,
+    pub cpu: f32,
+    pub name: String,
+    pub exe_name: Option<String>,
+    /// The command line, or the name when there is none.
+    pub cmdline: String,
+    /// The start marker and Wine prefix entries read with the snapshot; `None` reads them from `/proc` when asked.
+    pub env: Option<Vec<Vec<u8>>>,
+}
+
+/// The processes of one refresh and the account Moth runs as.
+#[derive(Default)]
+pub struct Procs {
+    sys: System,
+    list: HashMap<u32, Proc>,
+    own: Option<Uid>,
+}
+
+impl Procs {
+    pub fn processes(&self) -> impl Iterator<Item = (u32, &Proc)> {
+        self.list.iter().map(|(pid, p)| (*pid, p))
+    }
+
+    pub fn process(&self, pid: u32) -> Option<&Proc> {
+        self.list.get(&pid)
+    }
+
+    pub fn own_user(&self) -> &Option<Uid> {
+        &self.own
+    }
+}
 
 fn cmdline_of(proc: &sysinfo::Process) -> String {
     let cmd = proc.cmd();
@@ -15,54 +50,55 @@ fn cmdline_of(proc: &sysinfo::Process) -> String {
     cmd.iter().map(|s| s.to_string_lossy()).collect::<Vec<_>>().join(" ")
 }
 
-pub fn running_processes(sys: &System) -> ProcessList {
-    ProcessList::from_pairs(sys.processes().iter().map(|(pid, proc)| (pid.as_u32() as i32, cmdline_of(proc))))
+fn read(pid: &sysinfo::Pid, p: &sysinfo::Process) -> (u32, Proc) {
+    let exe_name = p.exe().and_then(|e| e.file_name()).map(|n| n.to_string_lossy().into_owned());
+    (pid.as_u32(), Proc { parent: p.parent().map(|q| q.as_u32()), user: p.user_id().cloned(), cpu: p.cpu_usage(), name: p.name().to_string_lossy().into_owned(), exe_name, cmdline: cmdline_of(p), env: None })
 }
 
-pub fn own_user(sys: &System) -> Option<sysinfo::Uid> {
-    sysinfo::get_current_pid().ok().and_then(|pid| sys.process(pid)).and_then(|p| p.user_id()).cloned()
+pub fn running_processes(sys: &Procs) -> ProcessList {
+    ProcessList::from_pairs(sys.processes().map(|(pid, proc)| (pid as i32, proc.cmdline.clone())))
 }
 
-pub fn is_other_account(own: &Option<sysinfo::Uid>, proc: &sysinfo::Process) -> bool {
-    matches!((own, proc.user_id()), (Some(me), Some(owner)) if me != owner)
+pub fn is_other_account(own: &Option<Uid>, proc: &Proc) -> bool {
+    matches!((own, &proc.user), (Some(me), Some(owner)) if me != owner)
 }
 
 /// The processes the watcher may count as play: this account's own, and, when the person switched on
 /// "Also record games run by other accounts" or added the game's folder from a question, other accounts' too.
-pub fn trackable_processes(sys: &System, track_other_accounts: bool, trusted_dirs: &[String]) -> ProcessList {
+pub fn trackable_processes(sys: &Procs, track_other_accounts: bool, trusted_dirs: &[String]) -> ProcessList {
     process_lists(sys, track_other_accounts, trusted_dirs).1
 }
 
 /// Every process, and the `trackable_processes` among them, from one pass over the command lines.
-pub(super) fn process_lists(sys: &System, track_other_accounts: bool, trusted_dirs: &[String]) -> (ProcessList, ProcessList) {
-    let own = own_user(sys);
-    let all: Vec<(i32, String, bool)> = sys.processes().iter().map(|(pid, proc)| (pid.as_u32() as i32, cmdline_of(proc), is_other_account(&own, proc))).collect();
+pub(super) fn process_lists(sys: &Procs, track_other_accounts: bool, trusted_dirs: &[String]) -> (ProcessList, ProcessList) {
+    let own = sys.own_user();
+    let all: Vec<(i32, String, bool)> = sys.processes().map(|(pid, proc)| (pid as i32, proc.cmdline.clone(), is_other_account(own, proc))).collect();
     let trackable = all.iter().filter(|(_, cmdline, theirs)| !theirs || track_other_accounts || moth_core::process_match::inside_any_dir(cmdline, trusted_dirs)).map(|(pid, cmdline, _)| (*pid, cmdline.clone())).collect::<Vec<_>>();
     (ProcessList::from_pairs(all.into_iter().map(|(pid, cmdline, _)| (pid, cmdline))), ProcessList::from_pairs(trackable))
 }
 
-pub(super) fn focused_appid(sys: &System, win_pid: i32, pid_appid: &HashMap<i32, String>) -> Option<String> {
-    let mut pid = Pid::from_u32(win_pid as u32);
+pub(super) fn focused_appid(sys: &Procs, win_pid: i32, pid_appid: &HashMap<i32, String>) -> Option<String> {
+    let mut pid = win_pid as u32;
     for _ in 0..25 {
-        if let Some(appid) = pid_appid.get(&(pid.as_u32() as i32)) {
+        if let Some(appid) = pid_appid.get(&(pid as i32)) {
             return Some(appid.clone());
         }
-        pid = sys.process(pid)?.parent()?;
-        if pid.as_u32() == 1 {
+        pid = sys.process(pid)?.parent?;
+        if pid == 1 {
             break;
         }
     }
     None
 }
 
-pub(super) fn process_cpu_and_parents(sys: &System) -> (HashMap<i32, f32>, HashMap<i32, i32>) {
+pub(super) fn process_cpu_and_parents(sys: &Procs) -> (HashMap<i32, f32>, HashMap<i32, i32>) {
     let mut cpu = HashMap::new();
     let mut parents = HashMap::new();
     for (pid, proc) in sys.processes() {
-        let id = pid.as_u32() as i32;
-        cpu.insert(id, proc.cpu_usage());
-        if let Some(parent) = proc.parent() {
-            parents.insert(id, parent.as_u32() as i32);
+        let id = pid as i32;
+        cpu.insert(id, proc.cpu);
+        if let Some(parent) = proc.parent {
+            parents.insert(id, parent as i32);
         }
     }
     (cpu, parents)
@@ -75,8 +111,20 @@ fn process_refresh() -> sysinfo::ProcessRefreshKind {
     sysinfo::ProcessRefreshKind::nothing().with_cmd(sysinfo::UpdateKind::Always).with_exe(sysinfo::UpdateKind::Always).with_user(sysinfo::UpdateKind::OnlyIfNotSet).with_cpu().without_tasks()
 }
 
-pub fn refresh_processes(sys: &mut System) {
-    sys.refresh_processes_specifics(sysinfo::ProcessesToUpdate::All, true, process_refresh());
+/// Inside a Flatpak the host's processes, read in one `flatpak-spawn --host` call; a read that failed
+/// leaves no processes. Everywhere else `sysinfo`, as before.
+pub fn refresh_processes(sys: &mut Procs) {
+    if crate::flatpak::sandboxed() {
+        sys.list = crate::flatpak::host_processes().unwrap_or_else(|| {
+            log::warn!("watch: the host's processes could not be read");
+            HashMap::new()
+        });
+        sys.own = crate::flatpak::own_user();
+        return;
+    }
+    sys.sys.refresh_processes_specifics(sysinfo::ProcessesToUpdate::All, true, process_refresh());
+    sys.own = sysinfo::get_current_pid().ok().and_then(|pid| sys.sys.process(pid)).and_then(|p| p.user_id()).cloned();
+    sys.list = sys.sys.processes().iter().map(|(pid, p)| read(pid, p)).collect();
 }
 
 /// The programs the watcher matches by name: each game's registered executable and, for emulated
@@ -89,7 +137,7 @@ pub(super) fn with_emulator_files(conn: &Connection, mut exe_paths: HashMap<Stri
 }
 
 /// Tracked games running now by name or folder, whether or not "Detect games" is on.
-pub(super) fn matched_games(conn: &Connection, sys: &System) -> anyhow::Result<HashMap<String, String>> {
+pub(super) fn matched_games(conn: &Connection, sys: &Procs) -> anyhow::Result<HashMap<String, String>> {
     let processes = running_processes(sys);
     let exe_paths = with_emulator_files(conn, repo::load_exe_paths(conn)?)?;
     Ok(resolve_running_matches(&exe_paths, &repo::load_game_dirs(conn)?, &processes))
@@ -134,7 +182,7 @@ mod tests {
 
     #[test]
     fn one_pass_gives_every_process_and_the_trackable_ones_alike() {
-        let mut sys = System::new();
+        let mut sys = Procs::default();
         super::refresh_processes(&mut sys);
         let (all, trackable) = process_lists(&sys, false, &[]);
         assert_eq!(all.iter().collect::<Vec<_>>(), running_processes(&sys).iter().collect::<Vec<_>>());
@@ -147,7 +195,8 @@ mod tests {
     #[test]
     fn focus_on_a_launched_games_window_process_is_attributed_to_it() {
         let pid_appid = with_launched_pids(HashMap::new(), [(std::process::id() as i32, "gog:1".to_string())].into());
-        let sys = System::new_all();
+        let mut sys = Procs::default();
+        refresh_processes(&mut sys);
         assert_eq!(focused_appid(&sys, std::process::id() as i32, &pid_appid).as_deref(), Some("gog:1"));
     }
 }

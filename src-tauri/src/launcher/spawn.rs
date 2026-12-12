@@ -7,7 +7,7 @@ use std::time::{Duration, Instant};
 use moth_core::launch_plan::{self, failure_cause, failure_reason, start_failed, Program, StartOutcome};
 use moth_core::proton::ProtonRun;
 use moth_core::start_failure::FixesIn;
-use sysinfo::System;
+use crate::watch::Procs;
 use tauri::Emitter;
 
 use super::*;
@@ -79,7 +79,10 @@ pub fn start(app: Option<tauri::AppHandle>, db_path: PathBuf, data_dir: &Path, r
     let token = uuid::Uuid::new_v4().to_string();
 
     let mut cmd = command_for(&req, &resolved, emulator.as_deref());
-    cmd.current_dir(working_dir(req.program, &resolved, req.folder)).stdin(Stdio::null()).env(MARKER_ENV, &token);
+    cmd.current_dir(working_dir(req.program, &resolved, req.folder)).env(MARKER_ENV, &token);
+    let host = crate::flatpak::sandboxed();
+    let mut cmd = if host { crate::flatpak::host_command(&cmd) } else { cmd };
+    cmd.stdin(Stdio::null());
     match log.and_then(|f| f.try_clone().ok().map(|g| (f, g))) {
         Some((out, err)) => cmd.stdout(Stdio::from(out)).stderr(Stdio::from(err)),
         None => cmd.stdout(Stdio::null()).stderr(Stdio::null()),
@@ -89,7 +92,7 @@ pub fn start(app: Option<tauri::AppHandle>, db_path: PathBuf, data_dir: &Path, r
         log::warn!("launch failed appid={} kind={:?}", req.appid, spawn_error(&e));
         reason_now(lang, spawn_error(&e), &file)
     })?;
-    let root_pid = child.id();
+    let root_pid = if host { u32::MAX } else { child.id() };
     let job = crate::launcher_job::assign(&child);
     log::info!("launch requested appid={} runner={} follow={}", req.appid, if req.proton.is_some() { "proton" } else { "native" }, if job.is_some() { "job" } else { "process_tree" });
     let trim_path = log_file.clone();
@@ -167,7 +170,7 @@ impl RootWatch {
             s.root_exited_at = Some(Instant::now());
         }
         std::thread::sleep(HANDOVER_GRACE);
-        let mut sys = System::new();
+        let mut sys = Procs::default();
         crate::watch::refresh_processes(&mut sys);
         if tree_alive(&sys, root_pid, &Marker::new(&token, prefix.as_deref(), job.as_deref())) {
             log::info!("launch handed over appid={appid}; following the game's own processes");
@@ -235,7 +238,7 @@ mod tests {
         req.proton = Some(ProtonRun { umu: umu.to_string_lossy().into_owned(), gamemode: None, prefix: prefix.to_string_lossy().into_owned(), game_id: "umu-default".into(), store: "none".into(), proton: None, env: vec![] });
         start(None, db, &dir, req).unwrap();
         wait_for("the stand-in to exit", || root_exited("local:hades"));
-        let mut sys = System::new();
+        let mut sys = Procs::default();
         refreshed(&mut sys);
         assert!(!running(&mut sys).contains(&"local:hades".to_string()), "not followed before its own process appears");
         wait_for("its own process, found by its WINEPREFIX", || {
