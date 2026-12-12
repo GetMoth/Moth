@@ -27,7 +27,7 @@ column/field here holds as-is.
 - `src/json_io.rs` — JSON-file read/write helpers.
 - `src/connectors/` — one file per experimental store, each a `SourceConnector`
   (connect, sync) listed in `registry()`; the lock, claims and backoff stay in
-  `unofficial_connectors.rs`. A new store is a `Spec` row in `moth-core`
+  `unofficial_connectors/` (`locks.rs`, `pass.rs`). A new store is a `Spec` row in `moth-core`
   plus a file here plus its id in `connector_off_key`, `secrets::KEPT_IN_KEYCHAIN`
   (`<id>_auth.json`) and `delete_all::is_moth_entry`; a `delete_all` test walks
   `Connector::all()` over those lists. Token calls (PSN, Nintendo, GOG, Epic
@@ -4203,7 +4203,13 @@ never reach `dist`.
   its installer's default place, a macOS `.app` or a Flatpak). It opens the app; picking the game inside
   it is the person's.
 
-## Experimental connectors (Phase 15b–d, `src/unofficial_connectors.rs`, `moth-core/src/{unofficial,psn,nintendo}.rs`)
+## Experimental connectors (Phase 15b–d, `src/unofficial_connectors/`, `moth-core/src/{unofficial,psn,nintendo}.rs`)
+
+Files: `mod.rs` (the version and interval constants and the re-exports callers use), `state.rs` (the switch,
+the `unofficial_state` row, buckets, the secret), `net.rs` (`Failure`, `Net`, `Ctx`, the shared clients and
+answer readers), `locks.rs` (`ALL`, `ONE`, `running(c)`, `Claim`), `lifetime.rs` (the lifetime-minutes pipeline
+PlayStation, Xbox Live and EA share), `psn.rs`, `nintendo.rs`, `pass.rs` (recording an outcome, `sync_pass`,
+the routines and phone passes) and `commands.rs` (the view and the Tauri commands); tests in `tests.rs`.
 
 - PlayStation and Nintendo Switch play time (and, later, Xbox Live in G5 and the EA app in G9, below) through services their companies haven't published.
   Unofficial and experimental, and said so everywhere (Nenad, 2026-10-16):
@@ -4356,7 +4362,7 @@ local stub server only.
 | Xbox list, Microsoft route | `GET https://achievements.xboxlive.com/users/xuid({xuid})/achievements?titleId=N&maxItems=1000[&continuationToken=]`, `x-xbl-contract-version: 2` → `achievements[{id, name, progressState, progression.timeUnlocked, description, lockedDescription, rarity.currentPercentage}]`, `pagingInfo.continuationToken` | xbox-webapi-python `get_achievements_xboxone_gameprogress` and its fixtures (which lack `rarity`; the field is read when present) |
 | Xbox list, OpenXBL route | `GET https://xbl.io/api/v2/achievements/player/{xuid}/{titleId}` with the key (`xbox::TITLE_ACHIEVEMENTS`), later pages with `?continuationToken=` percent-encoded (`xbox::title_page_url`, so a token holding `+`, `/`, `=` or `&` is sent as given), the same answer passed through, possibly wrapped as `{"content": …}` | **Least sure.** OpenXBL's documentation could not be read from the build machine; the path is OpenXBL's "player achievements for a title" route as remembered. Nenad should check it with a real key (the other candidate is `/achievements/title/{titleId}`). |
 
-- **PlayStation** runs at the end of a PlayStation sync (`unofficial_connectors::psn_trophies`), with the
+- **PlayStation** runs at the end of a PlayStation sync (`unofficial_connectors::psn::psn_trophies`), with the
   access token that sync already holds, so it is behind the same switches (experimental on, PlayStation
   not turned off) and never makes a sign-in of its own. A game (`ps:<titleId>`) is linked to its trophy
   set once (`psn_set` on its entry); a game with no set is asked again after 30 days (`psn_set_checked`).
@@ -6134,15 +6140,15 @@ Rule: a lock in this table is taken for a short in-memory change unless the Held
 | `SAVED_DEVICES` | `live.rs` | memory | last saved device names |
 | `ROUND` | `phone_games.rs` | database | one usage round at a time |
 | `WRITING` | `phone_glance.rs` | database read, file | one widget snapshot at a time (G2); a nudge waits and writes again with the newer data |
-| `ALL` | `unofficial_connectors.rs` | network | read by every connector call (`running(c)`); delete-all takes it for writing after the pause, so it waits for every call in flight |
-| `ONE` | `unofficial_connectors.rs` | network | one mutex per connector, taken after `ALL`: one call per connector at a time, unrelated connectors in parallel |
+| `ALL` | `unofficial_connectors/locks.rs` | network | read by every connector call (`running(c)`); delete-all takes it for writing after the pause, so it waits for every call in flight |
+| `ONE` | `unofficial_connectors/locks.rs` | network | one mutex per connector, taken after `ALL`: one call per connector at a time, unrelated connectors in parallel |
 | `RUNNING` | `licence_upkeep.rs` | network, file, database | one theme-pack download or membership renewal pass at a time |
 | `RUNNING` | `save_backups.rs` | memory | appids with a save backup under way; held for a set insert, remove or lookup |
 | `GOG_REFRESH` | `fetch.rs` | network, keychain write | one GOG token refresh at a time, from reading the saved sign-in to saving the new one; taken before `STORE_LOGINS` |
 | `EPIC_REFRESH` | `fetch.rs` | network, keychain write | one Epic token refresh at a time (the refresh token rotates); same span and order as `GOG_REFRESH` |
 | `STORE_LOGINS` | `disconnect.rs` | database, keychain | one store sign-in, refresh save or disconnect at a time; held across the check and the write |
 | `GENERATIONS` | `disconnect.rs` | memory | per data folder and store, how often a GOG or Epic login was replaced or removed; held for a map read or increment, under `STORE_LOGINS` for the increment |
-| `ACTIVE` | `unofficial_connectors.rs` | memory | claims per connector and folder |
+| `ACTIVE` | `unofficial_connectors/locks.rs` | memory | claims per connector and folder |
 | `ACTIVE_LOCK` | `covers.rs` | memory | the cover fill's active state: a request, a fill starting and an ending's check-and-clear never interleave (held for a few atomic reads and writes, nothing else is taken under it) |
 | `LISTENER` | `lan_sync.rs` | thread join | the accept thread (blocking `accept`), woken and joined on stop, at most about 1.5 s |
 | `LAST_FIND` | `lan_sync.rs` | memory | when the moved-device search last ran (at most once a minute); held for the read and the write of one timestamp |
@@ -6908,7 +6914,7 @@ Nenad's request: the phone shows a notification while a game is played on anothe
 - **The switch.** `notify_other_devices`, Settings → Notifications, "Games on your other devices", on out of the box, this device only (not synced). With the app's tracked permission denied (`notif_permission`, merged with the system's) the row says "Notifications are blocked". Kotlin checks the real state before every post: Android 13's permission, Moth's notifications on, the channel not blocked; removals happen regardless. "Recording notification" (`notify_recording`) now covers only this phone's own recording; its description no longer mentions paired devices.
 - **Not done / to check on a phone.** Kotlin compiled and run; the probe against a real PC over Wi-Fi from a WorkManager job, including the sealed sync key opened in a fresh process; `setTimeoutAfter` restarting on each repost; the three latencies above; nothing posted with notifications off or the channel blocked; two devices playing at once giving two lines.
 
-## Consoles from the phone (G6, ROADMAP 1.8, 2026-11-14, `src/unofficial_connectors.rs`, `moth-core/src/phone_consoles.rs`)
+## Consoles from the phone (G6, ROADMAP 1.8, 2026-11-14, `src/unofficial_connectors/pass.rs`, `moth-core/src/phone_consoles.rs`)
 
 The phone checks PlayStation, Nintendo and Xbox (the Microsoft-account connector) itself when no computer covers them, so console play is not late while the computer stays off. It uses the connectors exactly as the computer does (`sync_due` → `sync_one_recorded`: the experimental switch, auto sync, each connector's off switch and Moth's remote pause, the "Stopped working" version mark, the sign-in back-off) and the same 12-hour interval (`SYNC_EVERY_HOURS`), so the phone never checks more often than a computer would.
 
