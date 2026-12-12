@@ -27,6 +27,7 @@
 .rwb-bars-week .rwb-bar { position: relative; padding-top: 0; }
 .rwb-bars-week .rwb-bar-v { position: absolute; bottom: 100%; margin-bottom: 6px; color: var(--c-text); }
 .rwb-ticks { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 4px; font: 500 12px / 1 var(--font-mono); text-align: center; color: var(--p-mist-17); }
+.rwb-ticks:not(.rwb-ticks-week) > span { display: flex; justify-content: center; white-space: nowrap; }
 .rwb-ticks-week { gap: 8px; font: 600 14px / 1 var(--font-body); color: var(--c-text); }
 @media (max-width: 719px) {
   .rwb-rh { gap: 20px; }
