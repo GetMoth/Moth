@@ -179,9 +179,5 @@ html { scroll-padding-top: 76px; }
 
 .m-inbox-sub { overflow-wrap: anywhere; }
 
-.m-shell:has(> .m-sky) { isolation: isolate; }
-.m-sky { position: absolute; z-index: -1; top: 0; left: 0; right: 0; height: min(620px, 72vh); pointer-events: none; -webkit-mask: linear-gradient(#000 38%, transparent 92%); mask: linear-gradient(#000 38%, transparent 92%); }
-.m-sky canvas { display: block; width: 100%; height: 100%; }
-
 /* Balanced and Lite: this bar is fixed over scrolling content, so its backdrop blur repaints on every scroll frame; it is 90% opaque, so a near-solid fill reads the same. */
 :root:is([data-perf="balanced"], [data-perf="lite"]) .m-bottom-tabs { backdrop-filter: none; -webkit-backdrop-filter: none; background: color-mix(in srgb, var(--color-bg) 97%, transparent); }

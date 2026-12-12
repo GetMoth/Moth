@@ -47,7 +47,6 @@ export function specFromPack(json: string, id: string): ThemeSpec | null {
     !!art &&
     !!backdrop &&
     (backdrop.kind === "aurora" || backdrop.kind === "none" || (backdrop.kind === "stars" && isStrings(backdrop.colors))) &&
-    (raw.sky === undefined || raw.sky === "aurora") &&
     (raw.card === undefined || isCard(raw.card));
   if (!ok) return null;
   return { ...(raw as PackSpec), mark: { colour: rampOf(mark!.ramp), btn: mark!.btn } };

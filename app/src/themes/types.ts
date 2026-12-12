@@ -24,8 +24,6 @@ export type ThemeSpec = {
   rewindFx?: "frame";
   /** "frame": the effect also grows round the month card's edges, the month in progress being a live thing. */
   yearCardFx?: "frame";
-  /** "aurora": a live aurora is drawn across the top of every page (fx/AuroraSky). */
-  sky?: "aurora";
   /** The recap share card's colours; only packs carry one, Night's is built in. */
   card?: PackCard;
 };
