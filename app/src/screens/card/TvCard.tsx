@@ -5,7 +5,7 @@ import { Button } from "../../components/Button";
 import { Cover } from "../../components/Cover";
 import { usePadAction, usePadTabs } from "../../pad/usePadAction";
 import { useShell } from "../../shell/context";
-import { CopiesWithLogos } from "./CardHeader";
+import { CopiesWithLogos, ElsewhereLine } from "./CardHeader";
 import type { CardMutations } from "./useCardMutations";
 import { t } from "../../i18n/t";
 
@@ -58,6 +58,7 @@ export function TvCard({ card, tabs, mutations, tab, onTab, onClose, status, chi
           <div ref={who} className="tvcard-status">
             {status}
           </div>
+          <ElsewhereLine header={header} />
           <h2 className="cd-name">{header.name}</h2>
           <span className="cd-meta">{header.meta}</span>
           {header.copies && <CopiesWithLogos copies={header.copies} />}
