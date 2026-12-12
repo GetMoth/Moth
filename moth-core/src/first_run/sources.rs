@@ -260,6 +260,7 @@ fn state_in(s: &SourceIn) -> StateIn {
         games: s.games,
         last_sync_secs: None,
         last_error: s.last_error.clone(),
+        login_expired: false,
         locked: s.locked,
         off_by_user: s.off_by_user,
         off_by_moth: s.off_by_moth,

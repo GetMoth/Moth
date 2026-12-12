@@ -9,6 +9,7 @@
 
 use std::collections::{HashMap, HashSet};
 
+use moth_core::unofficial::ParseError;
 use serde_json::Value;
 
 /// The first half of `text`, cut on a character boundary.
@@ -192,8 +193,8 @@ fn psn_tokens_and_titles_valid_cut_and_mistyped() {
     assert!(parse_tokens(&swap(tokens, r#""access_token": "fixture-psn-access-token-not-real""#, r#""access_token": 7"#)).is_none());
     let titles = include_str!("../testdata/psn_played_titles.json");
     assert!(!parse_titles(titles).unwrap().titles.is_empty());
-    assert!(parse_titles(half(titles)).is_err());
-    assert!(parse_titles(&swap(titles, r#""titles": ["#, r#""titles": 7, "was": ["#)).is_err());
+    assert_eq!(parse_titles(half(titles)).err(), Some(ParseError::NotJson), "a cut answer is a bad day");
+    assert!(matches!(parse_titles(&swap(titles, r#""titles": ["#, r#""titles": 7, "was": ["#)), Err(ParseError::Shape(_))), "a reshaped answer is a changed store");
 }
 
 const PSN_LINKS: &str = r#"{"titles":[
@@ -235,12 +236,12 @@ fn nintendo_answers_valid_cut_and_mistyped() {
     }
     let devices = include_str!("../testdata/nintendo_devices.json");
     assert_eq!(parse_devices(devices).unwrap().len(), 2);
-    assert!(parse_devices(half(devices)).is_err());
+    assert_eq!(parse_devices(half(devices)).err(), Some(ParseError::NotJson));
     assert!(parse_devices(&swap(devices, r#""deviceId": "FIXTURE0000000001""#, r#""deviceId": 1"#)).is_ok_and(|d| d.len() == 1), "the mistyped console is left out");
     let daily = include_str!("../testdata/nintendo_daily_summaries.json");
     assert!(!parse_daily("FIXTURE0000000001", daily).unwrap().is_empty());
-    assert!(parse_daily("FIXTURE0000000001", half(daily)).is_err());
-    assert!(parse_daily("FIXTURE0000000001", &swap(daily, r#""items": ["#, r#""items": 7, "was": ["#)).is_err());
+    assert_eq!(parse_daily("FIXTURE0000000001", half(daily)).err(), Some(ParseError::NotJson));
+    assert!(matches!(parse_daily("FIXTURE0000000001", &swap(daily, r#""items": ["#, r#""items": 7, "was": ["#)), Err(ParseError::Shape(_))));
 }
 
 // ---- EA app ----

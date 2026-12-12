@@ -8,7 +8,7 @@ use moth_core::nintendo::{self, DayChange};
 use moth_core::unofficial::Connector;
 use rusqlite::{params, Connection, OptionalExtension};
 
-use super::{bucket, client, json_text, load_row, read, read_secret, record, save_row, save_secret, text, Ctx, Failure, Net, Row, Secret, SIGN_IN_WHY};
+use super::{apply_library_in, bucket, client, json_text, load_row, read, read_secret, record, save_row, save_secret, text, Ctx, Failure, LibraryRead, Net, Row, Secret, SIGN_IN_WHY};
 use crate::console_events;
 use crate::repo;
 use crate::wiping::Wiping;
@@ -155,12 +155,8 @@ pub fn apply_days(conn: &Connection, account: &str, days: &[nintendo::DayPlay]) 
         )?;
     }
     console_events::record_switch(tx, account, days, Utc::now().timestamp())?;
-    let b = bucket(Connector::Nintendo, account);
-    let mut games = repo::load_owned_games(tx, &b)?;
-    for d in days {
-        games.entry(d.appid()).or_insert_with(|| repo::OwnedGame { name: d.title.clone(), playtime_minutes: 0, installed: None });
-    }
-    repo::replace_owned_games(tx, &b, &games)?;
+    let games: Vec<(String, String)> = days.iter().map(|d| (d.appid(), d.title.clone())).collect();
+    apply_library_in(tx, &LibraryRead { connector: Connector::Nintendo, account, games: &games, complete: false })?;
     Ok(written_days)
     })
 }

@@ -24,6 +24,7 @@ pub(super) fn record_at(conn: &Connection, c: Connector, outcome: Result<u32, Fa
         row.fail_count = row.fail_count.saturating_add(1);
         row.last_fail = Some(now.to_rfc3339());
     };
+    row.sign_in_expired = matches!(outcome, Err(Failure::SignIn(_)));
     match outcome {
         Ok(_) => {
             row.changed_count = 0;

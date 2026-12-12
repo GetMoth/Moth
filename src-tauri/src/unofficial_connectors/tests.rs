@@ -1672,3 +1672,36 @@ fn json_text_checks_without_keeping_a_tree_and_json_value_parses_once() {
     assert_eq!(json_value("[1]").unwrap(), serde_json::json!([1]));
     assert!(client(true).is_ok() && client(false).is_ok() && FOLLOWING.get().is_some() && NOT_FOLLOWING.get().is_some(), "built once, then shared");
 }
+
+#[test]
+fn a_refused_sign_in_reads_as_expired_in_any_language_until_a_good_sync() {
+    use moth_core::connector_state::ConnectorState;
+    let conn = db();
+    repo::set_settings_value(&conn, &repo::current_user(&conn).unwrap(), "language", "de").unwrap();
+    connected(&conn, Connector::PlayStation, "me");
+    let state = |conn: &Connection| view(conn).unwrap().rows.into_iter().find(|r| r.id == "playstation").unwrap().line.state;
+    record_at(&conn, Connector::PlayStation, Err(Failure::SignIn(SIGN_IN_WHY[7].into())), now());
+    assert_eq!(state(&conn), ConnectorState::LoginExpired);
+    record_at(&conn, Connector::PlayStation, Err(Failure::Unreachable), now());
+    assert_eq!(state(&conn), ConnectorState::Failed, "a bad day after it is not a sign-in problem");
+    record_at(&conn, Connector::PlayStation, Err(Failure::SignIn(SIGN_IN_WHY[7].into())), now());
+    record_at(&conn, Connector::PlayStation, Ok(1), Utc::now());
+    assert_eq!(state(&conn), ConnectorState::Connected);
+}
+
+#[test]
+fn a_library_only_read_adds_without_hours_and_removes_only_after_a_whole_list() {
+    let conn = db();
+    let games = |ids: &[&str]| ids.iter().map(|a| (a.to_string(), format!("Game {a}"))).collect::<Vec<_>>();
+    let apply = |ids: &[&str], complete: bool| apply_library_in(&conn, &LibraryRead { connector: Connector::Nintendo, account: "me", games: &games(ids), complete }).unwrap();
+    let owned = || repo::load_owned_games(&conn, "switch:me").unwrap();
+    assert_eq!(apply(&["a", "b"], false), 2);
+    conn.execute("UPDATE owned_games SET playtime_minutes = 90 WHERE appid = 'b'", []).unwrap();
+    assert_eq!(apply(&["b", "c"], false), 1);
+    assert_eq!(owned().len(), 3, "a partial list removes nothing");
+    assert_eq!(apply(&[], true), 0);
+    assert_eq!(owned().len(), 3, "an empty list is never the whole library");
+    apply(&["b"], true);
+    let left = owned();
+    assert_eq!((left.len(), left["b"].playtime_minutes), (1, 90), "a whole list removes the rest and keeps the hours it had");
+}

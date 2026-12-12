@@ -4240,7 +4240,8 @@ never reach `dist`.
 Files: `mod.rs` (the version and interval constants and the re-exports callers use), `state.rs` (the switch,
 the `unofficial_state` row, buckets, the secret), `net.rs` (`Failure`, `Net`, `Ctx`, the shared clients and
 answer readers), `locks.rs` (`ALL`, `ONE`, `running(c)`, `Claim`), `lifetime.rs` (the lifetime-minutes pipeline
-PlayStation, Xbox Live and EA share), `psn.rs`, `nintendo.rs`, `pass.rs` (recording an outcome, `sync_pass`,
+PlayStation, Xbox Live and EA share), `library.rs` (`apply_library_in`, the library-only shape: owned games
+without play time, used by Nintendo's bucket and by any store that lists games but not hours), `psn.rs`, `nintendo.rs`, `pass.rs` (recording an outcome, `sync_pass`,
 the routines and phone passes) and `commands.rs` (the view and the Tauri commands); tests in `tests.rs`.
 
 - PlayStation and Nintendo Switch play time (and, later, Xbox Live in G5 and the EA app in G9, below) through services their companies haven't published.
@@ -4345,7 +4346,10 @@ the routines and phone passes) and `commands.rs` (the view and the Tauri command
   the sign-in problems. Every failure the person can't fix by waiting less (`SignIn`, `Unreachable`,
   `Limited`, `Gone`, `Local`) feeds `fail_count`/`last_fail`, so automatic tries back off (1 h doubling,
   at most a day) instead of calling a failing service every routines tick; only `SignIn` asks to sign in
-  again, and a manual Refresh always tries. A good sync resets all of it.
+  again, and a manual Refresh always tries. A good sync resets all of it. `unofficial_state.sign_in_expired`
+  marks that the last recorded failure was `SignIn`, so the row reads "sign-in expired" with Reconnect in
+  every language (`last_error` holds the translated sentence, which `error_catalog::classify` only knows in
+  English); the next recorded outcome sets or clears it.
 - **Transport.** `client()` hands out two shared, pooled clients (`OnceLock`; the token one never follows a
   redirect) with a 10 s connect timeout. A transport error is logged with `without_url()` before it becomes
   `Unreachable`. `json_text` only checks that a body is JSON (`IgnoredAny`, no tree); `json_value` parses
