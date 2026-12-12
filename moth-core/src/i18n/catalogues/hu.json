@@ -384,8 +384,6 @@
   "Library items restored": "Könyvtárelemek visszaállítva",
   "Licence": "Licenc",
   "Lilac": "Orgona",
-  "Line {} ({}): {}": "{1}. sor ({2}): {3}",
-  "Line {}: {}": "{1}. sor: {2}",
   "Lite": "Lite",
   "Live": "Élő",
   "Locked": "Zárolva",
@@ -3684,5 +3682,9 @@
   "A session ends after {} with no input.": "A menet {} bevitel nélkül véget ér.",
   "Show this device's address": "Az eszköz címének megjelenítése",
   "Moth on Discord": "A Moth a Discordon",
-  "Ask questions and tell us what felt rough.": "Kérdezz, és írd meg, mi döccent."
+  "Ask questions and tell us what felt rough.": "Kérdezz, és írd meg, mi döccent.",
+  "Skipped": "Kihagyva",
+  "Undone": "Visszavonva",
+  "Line {}": "{}. sor",
+  "{}, was {}": "{}, korábban {}"
 }

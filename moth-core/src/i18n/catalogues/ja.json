@@ -263,8 +263,6 @@
   "Library CSV": "ライブラリ CSV",
   "Library items restored": "復元したライブラリ項目",
   "Licence": "ライセンス",
-  "Line {} ({}): {}": "{} 行目（{}）：{}",
-  "Line {}: {}": "{} 行目：{}",
   "Lite": "ライト",
   "Live": "ライブ",
   "Locked": "ロック中",
@@ -2760,5 +2758,9 @@
   "A session ends after {} with no input.": "入力がないまま {} たつとセッションは終了します。",
   "Show this device's address": "このデバイスのアドレスを表示",
   "Moth on Discord": "Discord の Moth",
-  "Ask questions and tell us what felt rough.": "質問や、使いにくかった点を気軽に送ってください。"
+  "Ask questions and tell us what felt rough.": "質問や、使いにくかった点を気軽に送ってください。",
+  "Skipped": "スキップ",
+  "Undone": "元に戻しました",
+  "Line {}": "{} 行目",
+  "{}, was {}": "{}（以前は {}）"
 }

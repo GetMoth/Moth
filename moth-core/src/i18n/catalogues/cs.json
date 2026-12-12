@@ -394,8 +394,6 @@
   "Library items restored": "Obnovené položky knihovny",
   "Licence": "Licence",
   "Lilac": "Šeřík",
-  "Line {} ({}): {}": "Řádek {} ({}): {}",
-  "Line {}: {}": "Řádek {}: {}",
   "Lite": "Lite",
   "Live": "Živě",
   "Locked": "Zamčeno",
@@ -4009,5 +4007,9 @@
   "A session ends after {} with no input.": "Relace skončí po {} bez vstupu.",
   "Show this device's address": "Zobrazit adresu tohoto zařízení",
   "Moth on Discord": "Moth na Discordu",
-  "Ask questions and tell us what felt rough.": "Ptej se a napiš nám, co drhlo."
+  "Ask questions and tell us what felt rough.": "Ptej se a napiš nám, co drhlo.",
+  "Skipped": "Přeskočeno",
+  "Undone": "Vráceno",
+  "Line {}": "Řádek {}",
+  "{}, was {}": "{}, dříve {}"
 }

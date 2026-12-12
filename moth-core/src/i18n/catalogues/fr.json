@@ -806,8 +806,6 @@
   "Library CSV": "CSV de bibliothèque",
   "Library items restored": "Éléments de la bibliothèque restaurés",
   "Licence": "Licence",
-  "Line {} ({}): {}": "Ligne {} ({}) : {}",
-  "Line {}: {}": "Ligne {} : {}",
   "Lite": "Léger",
   "Live": "En direct",
   "Locked": "Verrouillé",
@@ -3775,5 +3773,9 @@
   "A session ends after {} with no input.": "Une session se termine après {} sans saisie.",
   "Show this device's address": "Afficher l'adresse de cet appareil",
   "Moth on Discord": "Moth sur Discord",
-  "Ask questions and tell us what felt rough.": "Pose tes questions et dis-nous ce qui a coincé."
+  "Ask questions and tell us what felt rough.": "Pose tes questions et dis-nous ce qui a coincé.",
+  "Skipped": "Ignoré",
+  "Undone": "Annulé",
+  "Line {}": "Ligne {}",
+  "{}, was {}": "{}, avant {}"
 }

@@ -801,8 +801,6 @@
   "Library CSV": "CSV thư viện",
   "Library items restored": "Đã khôi phục các mục thư viện",
   "Licence": "Giấy phép",
-  "Line {} ({}): {}": "Dòng {} ({}): {}",
-  "Line {}: {}": "Dòng {}: {}",
   "Lite": "Nhẹ",
   "Live": "Trực tiếp",
   "Locked": "Đã khóa",
@@ -3559,5 +3557,9 @@
   "A session ends after {} with no input.": "Phiên chơi kết thúc sau {} không có thao tác.",
   "Show this device's address": "Hiện địa chỉ của thiết bị này",
   "Moth on Discord": "Moth trên Discord",
-  "Ask questions and tell us what felt rough.": "Đặt câu hỏi và kể cho chúng mình điều gì còn vướng."
+  "Ask questions and tell us what felt rough.": "Đặt câu hỏi và kể cho chúng mình điều gì còn vướng.",
+  "Skipped": "Đã bỏ qua",
+  "Undone": "Đã hoàn tác",
+  "Line {}": "Dòng {}",
+  "{}, was {}": "{}, trước đây {}"
 }

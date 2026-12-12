@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { ApiContext } from "../../api";
 import { testApi } from "../../testApp";
@@ -14,7 +14,9 @@ const report: Report = {
   nothing_new: null,
   counts: [{ label: "Games added", value: "2" }],
   conflicts: [],
-  skipped: [],
+  groups: [],
+  undo_item: "Undo",
+  undone: "Undone",
   same: {
     title: "Maybe the same game", count: "2 to decide", note: "n", merge_all: "Merge all", keep_all: "Keep all separate", merge: "Merge", keep: "Keep separate", merged: "Merged", undo: "Undo", kept: "Kept separate · won't ask again", new_sub: "Added", existing_sub: "Have",
     pairs: [
@@ -70,12 +72,56 @@ describe("ImportReport header, undo and empty state", () => {
 
   it("lists every skipped line, also ones that read the same, without a key clash", () => {
     const errors = vi.spyOn(console, "error").mockImplementation(() => undefined);
-    const same = { ...report, same: null, skipped: ["No game name", "No game name"], conflicts: ["Note", "Note"] };
-    const { rerender } = render(<ImportReport report={same} onChanged={() => undefined} />);
-    rerender(<ImportReport report={{ ...same, skipped: ["No game name", "No game name", "No game name"] }} onChanged={() => undefined} />);
+    const row = { appid: null, name: "Line 4", detail: "No game name", line: null, undo: null };
+    const skipped = (n: number): Report["groups"] => [{ id: "skipped", title: "Skipped", items: Array.from({ length: n }, () => row) }];
+    const same = { ...report, same: null, groups: skipped(2), conflicts: ["Note", "Note"] };
+    const shown = (r: Report) => (
+      <ApiContext.Provider value={testApi()}>
+        <ToastProvider>
+          <ImportReport report={r} onChanged={() => undefined} />
+        </ToastProvider>
+      </ApiContext.Provider>
+    );
+    const { rerender } = render(shown(same));
+    rerender(shown({ ...same, groups: skipped(3) }));
     expect(screen.getAllByText("No game name")).toHaveLength(3);
     expect(screen.getAllByText("Note")).toHaveLength(2);
     expect(errors).not.toHaveBeenCalled();
     errors.mockRestore();
   });
 });
+
+describe("ImportReport per-game lists", () => {
+  const game = (name: string, undo: string | null) => ({ appid: `local:${name}`, name, detail: "9h", line: null, undo });
+  const lists: Report = {
+    ...report,
+    same: null,
+    groups: [
+      { id: "added", title: "Added", items: ["Tunic", "Celeste", "Hades", "Inside", "Limbo", "Portal", "Braid"].map((n) => game(n, `tok:${n}`)) },
+      { id: "matched", title: "Matched to your library", items: [game("Portal 2", null)] },
+    ],
+  };
+
+  it("takes back one game, marks it Undone and keeps the rest", async () => {
+    const undo = vi.fn(() => Promise.resolve(null));
+    const onChanged = vi.fn();
+    render(
+      <ApiContext.Provider value={testApi({ undo: undo as never })}>
+        <ToastProvider>
+          <ImportReport report={lists} onChanged={onChanged} />
+        </ToastProvider>
+      </ApiContext.Provider>,
+    );
+    const added = screen.getByRole("region", { name: "Added" });
+    expect(within(added).getAllByRole("listitem")).toHaveLength(5);
+    fireEvent.click(within(added).getByRole("button", { name: "+2 more" }));
+    expect(within(added).getAllByRole("listitem")).toHaveLength(7);
+    fireEvent.click(within(added).getAllByRole("button", { name: "Undo" })[1]!);
+    await waitFor(() => expect(within(added).getByText("Undone")).toBeInTheDocument());
+    expect(undo).toHaveBeenCalledWith("tok:Celeste");
+    expect(onChanged).toHaveBeenCalledTimes(1);
+    expect(within(added).getAllByRole("button", { name: "Undo" })).toHaveLength(6);
+    expect(within(screen.getByRole("region", { name: "Matched to your library" })).queryByRole("button", { name: "Undo" })).toBeNull();
+  });
+});
+

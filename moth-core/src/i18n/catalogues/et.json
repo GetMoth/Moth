@@ -816,8 +816,6 @@
   "Library CSV": "Kogu CSV",
   "Library items restored": "Kogu kirjed taastatud",
   "Licence": "Litsents",
-  "Line {} ({}): {}": "Rida {} ({}): {}",
-  "Line {}: {}": "Rida {}: {}",
   "Lite": "Kerge",
   "Live": "Reaalajas",
   "Locked": "Lukus",
@@ -3684,5 +3682,9 @@
   "A session ends after {} with no input.": "Seanss lõpeb pärast {} ilma sisendita.",
   "Show this device's address": "Näita selle seadme aadressi",
   "Moth on Discord": "Moth Discordis",
-  "Ask questions and tell us what felt rough.": "Küsi julgelt ja kirjuta, mis tundus konarlik."
+  "Ask questions and tell us what felt rough.": "Küsi julgelt ja kirjuta, mis tundus konarlik.",
+  "Skipped": "Vahele jäetud",
+  "Undone": "Tagasi võetud",
+  "Line {}": "Rida {}",
+  "{}, was {}": "{}, enne {}"
 }

@@ -384,8 +384,6 @@
   "Library items restored": "פריטי ספרייה שוחזרו",
   "Licence": "רישיון",
   "Lilac": "לילך",
-  "Line {} ({}): {}": "שורה {} ({}): {}",
-  "Line {}: {}": "שורה {}: {}",
   "Lite": "קל",
   "Live": "חי",
   "Locked": "נעול",
@@ -3825,5 +3823,9 @@
   "A session ends after {} with no input.": "סשן מסתיים אחרי {} ללא קלט.",
   "Show this device's address": "הצג את הכתובת של מכשיר זה",
   "Moth on Discord": "Moth ב-Discord",
-  "Ask questions and tell us what felt rough.": "שאל שאלות וספר לנו מה הרגיש מסורבל."
+  "Ask questions and tell us what felt rough.": "שאל שאלות וספר לנו מה הרגיש מסורבל.",
+  "Skipped": "דולגו",
+  "Undone": "בוטל",
+  "Line {}": "שורה {}",
+  "{}, was {}": "{}, היה {}"
 }

@@ -398,8 +398,6 @@
   "Library items restored": "Kirjastokohteet palautettu",
   "Licence": "Lisenssi",
   "Lilac": "Syreeni",
-  "Line {} ({}): {}": "Rivi {} ({}): {}",
-  "Line {}: {}": "Rivi {}: {}",
   "Lite": "Kevyt",
   "Live": "Live",
   "Locked": "Lukittu",
@@ -3681,5 +3679,9 @@
   "A session ends after {} with no input.": "Istunto päättyy, kun syötettä ei tule {}.",
   "Show this device's address": "Näytä tämän laitteen osoite",
   "Moth on Discord": "Moth Discordissa",
-  "Ask questions and tell us what felt rough.": "Kysy ja kerro, mikä tuntui kömpelöltä."
+  "Ask questions and tell us what felt rough.": "Kysy ja kerro, mikä tuntui kömpelöltä.",
+  "Skipped": "Ohitettu",
+  "Undone": "Kumottu",
+  "Line {}": "Rivi {}",
+  "{}, was {}": "{}, ennen {}"
 }

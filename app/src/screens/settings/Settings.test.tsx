@@ -468,7 +468,9 @@ describe("Settings", () => {
     expect(within(report).getByText(/backloggd\.csv/)).toBeInTheDocument();
     expect(within(report).getByText("Games added")).toBeInTheDocument();
     expect(await screen.findByText("Imported backloggd.csv.")).toBeInTheDocument();
-    expect(within(report).getByText(/Line 9: No game name in this row\./)).toBeInTheDocument();
+    const skipped = within(report).getByRole("region", { name: "Skipped" });
+    expect(within(skipped).getByText("No game name in this row.")).toBeInTheDocument();
+    expect(within(skipped).getByText("Line 9")).toBeInTheDocument();
   });
 
   it("a Playnite file that cannot be read shows the Rust reason with Pick another file", async () => {

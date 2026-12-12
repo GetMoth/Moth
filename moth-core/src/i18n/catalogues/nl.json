@@ -398,8 +398,6 @@
   "Library items restored": "Bibliotheekitems hersteld",
   "Licence": "Licentie",
   "Lilac": "Lila",
-  "Line {} ({}): {}": "Regel {} ({}): {}",
-  "Line {}: {}": "Regel {}: {}",
   "Lite": "Lite",
   "Live": "Live",
   "Locked": "Vergrendeld",
@@ -3684,5 +3682,9 @@
   "A session ends after {} with no input.": "Een sessie eindigt na {} zonder invoer.",
   "Show this device's address": "Adres van dit apparaat tonen",
   "Moth on Discord": "Moth op Discord",
-  "Ask questions and tell us what felt rough.": "Stel vragen en vertel ons wat stroef voelde."
+  "Ask questions and tell us what felt rough.": "Stel vragen en vertel ons wat stroef voelde.",
+  "Skipped": "Overgeslagen",
+  "Undone": "Ongedaan gemaakt",
+  "Line {}": "Regel {}",
+  "{}, was {}": "{}, was {}"
 }

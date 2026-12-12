@@ -412,8 +412,6 @@
   "Library items restored": "Geri yüklenen kitaplık öğeleri",
   "Licence": "Lisans",
   "Lilac": "Leylak",
-  "Line {} ({}): {}": "Satır {1} ({2}): {3}",
-  "Line {}: {}": "Satır {1}: {2}",
   "Lite": "Hafif",
   "Live": "Canlı",
   "Locked": "Kilitli",
@@ -3621,5 +3619,9 @@
   "A session ends after {} with no input.": "{} boyunca giriş olmazsa oturum biter.",
   "Show this device's address": "Bu cihazın adresini göster",
   "Moth on Discord": "Discord'da Moth",
-  "Ask questions and tell us what felt rough.": "Soru sor ve neyin aksadığını anlat."
+  "Ask questions and tell us what felt rough.": "Soru sor ve neyin aksadığını anlat.",
+  "Skipped": "Atlandı",
+  "Undone": "Geri alındı",
+  "Line {}": "Satır {}",
+  "{}, was {}": "{}, önceden {}"
 }

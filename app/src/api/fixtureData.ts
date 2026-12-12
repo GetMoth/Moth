@@ -24,7 +24,7 @@ export function dataFixture(): { api: Pick<MothApi, "importFile" | "exportFile" 
       deleteAllData: () => Promise.resolve(load<DeleteResult>("delete-result")),
       restartApp: () => Promise.resolve(),
     },
-    owns: (t) => t === token,
+    owns: (t) => t === token || t.startsWith(`${token}:`),
     undo: () => Promise.resolve(),
   };
 }

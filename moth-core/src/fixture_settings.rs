@@ -9,7 +9,7 @@ use std::path::PathBuf;
 use crate::connect_copy::{api_key_dialog, steam_dialog_with, SteamState};
 use crate::data_copy::{delete_done, export_toast, import_report, import_toast, SavesKept};
 use crate::data_export::ExportKind;
-use crate::data_io::{ImportKind, ImportSummary, SkippedRow};
+use crate::data_io::{GameChange, ImportKind, ImportSummary, ImportedGame, SkippedRow};
 use crate::fixture_year::full_year;
 use crate::i18n::Lang;
 use crate::permission::{self, AskReason, PermissionState};
@@ -127,17 +127,42 @@ fn write_settings_scenes() {
     let summary = ImportSummary {
         kind: Some(ImportKind::Csv),
         file_name: "backloggd.csv".into(),
-        rows_read: 12,
+        rows_read: 14,
         added_games: 4,
         matched_existing: 7,
         duplicates: 1,
         hours_imported: 86.5,
         hours_kept_from_store: 3,
-        skipped: vec![SkippedRow { line: 9, name: String::new(), reason: "No game name in this row.".into() }],
+        hours_replaced: 1,
+        skipped: vec![
+            SkippedRow { line: 9, name: String::new(), reason: "No game name in this row.".into() },
+            SkippedRow { line: 11, name: "Hollow Knight".into(), reason: "Not a number of hours: \"about 40\".".into() },
+        ],
+        games: [
+            ("local:tunic", "Tunic", GameChange::Added { hours: 14.5 }),
+            ("local:outerwilds", "Outer Wilds", GameChange::Added { hours: 22.0 }),
+            ("local:witcher3gotyedition", "Witcher 3 GOTY Edition", GameChange::Added { hours: 0.0 }),
+            ("local:returnal", "Returnal", GameChange::Added { hours: 0.0 }),
+            ("1145360", "Hades", GameChange::Hours { hours: 31.0, before: Some(24.0) }),
+            ("504230", "Celeste", GameChange::Hours { hours: 19.0, before: None }),
+            ("292030", "The Witcher 3: Wild Hunt", GameChange::StoreKept),
+            ("620", "Portal 2", GameChange::StoreKept),
+            ("367520", "Hollow Knight: Silksong Demo With A Long Name", GameChange::StoreKept),
+            ("413150", "Stardew Valley", GameChange::Matched),
+            ("252950", "Rocket League", GameChange::Matched),
+        ]
+        .into_iter()
+        .map(|(appid, name, change)| ImportedGame { appid: appid.into(), name: name.into(), change })
+        .collect(),
         maybe_same: vec![crate::same_guess::SameGuess { new_appid: "local:witcher3gotyedition".into(), new_name: "Witcher 3 GOTY Edition".into(), existing_appid: "292030".into(), existing_name: "The Witcher 3: Wild Hunt".into() }],
         ..ImportSummary::default()
     };
-    write("import-outcome", &serde_json::json!({ "imported": true, "report": import_report(crate::i18n::Lang::English, &summary), "toast": import_toast(crate::i18n::Lang::English, &summary), "undo": null }));
+    let mut report = import_report(crate::i18n::Lang::English, &summary);
+    let one_by_one: Vec<&str> = summary.games.iter().filter(|g| matches!(g.change, GameChange::Added { .. } | GameChange::Hours { .. })).map(|g| g.appid.as_str()).collect();
+    for item in report.groups.iter_mut().flat_map(|g| g.items.iter_mut()) {
+        item.undo = item.appid.as_deref().filter(|a| one_by_one.contains(a)).map(|a| format!("fixture-import:{a}"));
+    }
+    write("import-outcome", &serde_json::json!({ "imported": true, "report": report, "toast": import_toast(crate::i18n::Lang::English, &summary), "undo": null }));
     for (name, kind, path, rows) in [("backup", ExportKind::Backup, "/home/mira/moth-backup.json", 307), ("sessions", ExportKind::Sessions, "/home/mira/moth-sessions.csv", 307), ("library", ExportKind::Library, "/home/mira/moth-library.csv", 30)] {
         write(&format!("export-{name}"), &serde_json::json!({ "saved": true, "path": path, "rows": rows, "bytes": 20480, "toast": export_toast(crate::i18n::Lang::English, kind, rows, path) }));
     }
