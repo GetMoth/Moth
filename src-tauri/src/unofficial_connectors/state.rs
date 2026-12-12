@@ -30,12 +30,14 @@ pub struct Row {
     pub changed_count: u32,
     /// The service asked to be left alone until then (a 429's `Retry-After`).
     pub retry_at: Option<String>,
+    /// The last recorded failure was a refused sign-in: the row reads "sign-in expired" in any language.
+    pub sign_in_expired: bool,
 }
 
 pub fn load_row(conn: &Connection, c: Connector) -> rusqlite::Result<Row> {
     Ok(conn
-        .query_row("SELECT account, connected, last_sync, last_error, broken_in, fail_count, last_fail, identity, changed_count, retry_at FROM unofficial_state WHERE connector = ?1", [c.id()], |r| {
-            Ok(Row { account: r.get(0)?, connected: r.get(1)?, last_sync: r.get(2)?, last_error: r.get(3)?, broken_in: r.get(4)?, fail_count: r.get(5)?, last_fail: r.get(6)?, identity: r.get(7)?, changed_count: r.get(8)?, retry_at: r.get(9)? })
+        .query_row("SELECT account, connected, last_sync, last_error, broken_in, fail_count, last_fail, identity, changed_count, retry_at, sign_in_expired FROM unofficial_state WHERE connector = ?1", [c.id()], |r| {
+            Ok(Row { account: r.get(0)?, connected: r.get(1)?, last_sync: r.get(2)?, last_error: r.get(3)?, broken_in: r.get(4)?, fail_count: r.get(5)?, last_fail: r.get(6)?, identity: r.get(7)?, changed_count: r.get(8)?, retry_at: r.get(9)?, sign_in_expired: r.get(10)? })
         })
         .optional()?
         .unwrap_or_default())
@@ -43,9 +45,9 @@ pub fn load_row(conn: &Connection, c: Connector) -> rusqlite::Result<Row> {
 
 pub(crate) fn save_row(conn: &Connection, c: Connector, row: &Row) -> rusqlite::Result<()> {
     conn.execute(
-        "INSERT INTO unofficial_state (connector, account, connected, last_sync, last_error, broken_in, fail_count, last_fail, identity, changed_count, retry_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)
-         ON CONFLICT(connector) DO UPDATE SET account = excluded.account, connected = excluded.connected, last_sync = excluded.last_sync, last_error = excluded.last_error, broken_in = excluded.broken_in, fail_count = excluded.fail_count, last_fail = excluded.last_fail, identity = excluded.identity, changed_count = excluded.changed_count, retry_at = excluded.retry_at",
-        params![c.id(), row.account, row.connected, row.last_sync, row.last_error, row.broken_in, row.fail_count, row.last_fail, row.identity, row.changed_count, row.retry_at],
+        "INSERT INTO unofficial_state (connector, account, connected, last_sync, last_error, broken_in, fail_count, last_fail, identity, changed_count, retry_at, sign_in_expired) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)
+         ON CONFLICT(connector) DO UPDATE SET account = excluded.account, connected = excluded.connected, last_sync = excluded.last_sync, last_error = excluded.last_error, broken_in = excluded.broken_in, fail_count = excluded.fail_count, last_fail = excluded.last_fail, identity = excluded.identity, changed_count = excluded.changed_count, retry_at = excluded.retry_at, sign_in_expired = excluded.sign_in_expired",
+        params![c.id(), row.account, row.connected, row.last_sync, row.last_error, row.broken_in, row.fail_count, row.last_fail, row.identity, row.changed_count, row.retry_at, row.sign_in_expired],
     )?;
     Ok(())
 }

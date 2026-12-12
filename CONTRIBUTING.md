@@ -61,6 +61,42 @@ The binding rules are in `DESIGN.md` §7–8. In short:
 - **Words people read** follow `COPY_GUIDE.md`. Strings shown by Rust go through `tr`/`tr_with`; after
   adding one, run `node scripts/rust_keys.mjs` to refresh `moth-core/src/i18n/rust_keys.json`.
 
+## Adding a store connector
+
+A store or console Moth reads through a service its company hasn't published is an experimental
+connector. There is no plugin system: a new one is a pull request, copied from the closest existing one
+(PlayStation for lifetime play time, Nintendo for daily play). Open an issue first so we can agree that
+the store fits.
+
+1. **Pure half, `moth-core`.** Add a `Spec` row to `SPECS` in `moth-core/src/unofficial.rs` (id, names,
+   company, bucket prefix, the connect dialog's words). Put request building and answer parsing in
+   `moth-core/src/<id>.rs` as functions over strings: no network, files or clock. A parser answers
+   `Err(ParseError::NotJson)` for an answer that isn't JSON (a bad day, tried again later) and
+   `Err(ParseError::Shape(why))` for JSON it doesn't know (the store changed its answer: the row says
+   "Can't read the game list" and Moth stops calling it until an update).
+2. **Fixtures.** Save one answer per call under `moth-core/testdata/<id>_<call>.json` and read it in
+   `moth-core/tests/store_answers.rs`. Replace every id, name and token with made-up ones (`fixture`,
+   `0000…`) before you commit; never commit a real account's answer. Add a case to
+   `moth-core/tests/store_answer_edges.rs`: the answer cut in half is `NotJson`, a reshaped one is `Shape`.
+3. **I/O half, `src-tauri`.** Add `src-tauri/src/connectors/<id>.rs` with a `SourceConnector` impl and
+   list it in `registry()`. `connect` signs in with what the person pasted and does the first fetch;
+   `sync` is one fetch. Use the shared pieces in `src-tauri/src/unofficial_connectors/`: `client()` and
+   `text()` for HTTP (they turn 401/403 into `Failure::SignIn`, which the row shows as "sign-in expired",
+   and a 429 into a back-off), `read()` for parser results, `read_secret`/`save_secret` for the token,
+   `ctx.go()` before every call and write, and `Net` for the service's address so tests can point it at
+   `stub_http`. The one-at-a-time lock, back-off, health states and Settings row are shared; don't
+   re-implement them.
+4. **Writing what you read.** A store that gives owned games without play time is library-only: build a
+   `LibraryRead` and call `apply_library_in` inside `crate::db::write`. Set `complete` only when you read
+   the whole list (every page): only then are games missing from it removed. Its sessions come from the
+   watcher or the phone, never from the store. A store that gives lifetime minutes per game uses
+   `apply_lifetime_store_in`, as PlayStation, Xbox and EA do.
+5. **Names a test guards.** Add `<id>_auth.json` to `secrets::KEPT_IN_KEYCHAIN` and
+   `delete_all::is_moth_entry`, and the id to `device_settings::connector_off_key`.
+6. **Tests and docs.** A sync test against `stub_http` in `src-tauri/src/unofficial_connectors/tests.rs`
+   (a good answer, a refused sign-in, a changed answer), and a few lines in `src-tauri/README.md`
+   ("Experimental connectors") on what the store gives and what it doesn't.
+
 ## Style
 
 - Keep comments short and about why, not what. The longer "why is it shaped like this" belongs in the

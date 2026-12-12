@@ -47,6 +47,8 @@ pub struct StateIn {
     /// Seconds since the last good sync; none when it never synced.
     pub last_sync_secs: Option<i64>,
     pub last_error: Option<String>,
+    /// The store refused the sign-in, known by kind rather than from `last_error`'s words.
+    pub login_expired: bool,
     /// The keyring holding the sign-in is locked.
     pub locked: bool,
     pub off_by_user: bool,
@@ -167,10 +169,10 @@ pub fn derive(i: &StateIn) -> ConnectorState {
     if i.changed_until_update {
         return S::Changed;
     }
-    if let Some(err) = &i.last_error {
-        if login_expired(err) {
-            return S::LoginExpired;
-        }
+    if i.login_expired || i.last_error.as_deref().is_some_and(login_expired) {
+        return S::LoginExpired;
+    }
+    if i.last_error.is_some() {
         return if i.last_sync_secs.is_some_and(|s| s >= KEEPS_FAILING_AFTER_SECS) { S::KeepsFailing } else { S::Failed };
     }
     if i.last_sync_secs.is_some_and(|s| s >= STALE_AFTER_SECS) { S::LastSynced } else { S::Connected }
@@ -364,6 +366,7 @@ mod tests {
         assert_eq!(l.action.map(|a| (a.kind, a.label)), Some((LineActionKind::Reconnect, "Reconnect".into())));
         let inbox = l.inbox.expect("inbox");
         assert_eq!((inbox.title.as_str(), inbox.sub.as_str()), ("Epic sign-in expired", "Reconnect to refresh."));
+        assert_eq!(derive(&StateIn { last_error: Some("Melde dich erneut an, damit weiter aktualisiert wird.".into()), login_expired: true, ..base() }), S::LoginExpired, "known by kind, in any language");
     }
 
     #[test]

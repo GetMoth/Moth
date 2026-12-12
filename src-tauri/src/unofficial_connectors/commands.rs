@@ -26,7 +26,7 @@ pub fn view(conn: &Connection) -> Result<ExperimentalView, String> {
         }
         let row = load_row(conn, c).map_err(|e| e.to_string())?;
         let games = row.account.as_deref().map(|a| repo::load_owned_games(conn, &bucket(c, a)).map(|g| g.len()).unwrap_or(0)).unwrap_or(0) as u32;
-        inputs.push((c, ConnectorIn { connected: row.connected, games, synced: ago(row.last_sync.as_deref()), last_error: row.last_error, broken_in: row.broken_in, off: repo::connector_off_by_user(conn, c.id()), last_sync_secs: row.last_sync.as_deref().and_then(|a| crate::sync_state::seconds_since(a, Utc::now())), off_remote: crate::updates::remote_off(c.id()) }));
+        inputs.push((c, ConnectorIn { connected: row.connected, games, synced: ago(row.last_sync.as_deref()), last_error: row.last_error, sign_in_expired: row.sign_in_expired, broken_in: row.broken_in, off: repo::connector_off_by_user(conn, c.id()), last_sync_secs: row.last_sync.as_deref().and_then(|a| crate::sync_state::seconds_since(a, Utc::now())), off_remote: crate::updates::remote_off(c.id()) }));
     }
     Ok(unofficial::view(repo::language(conn), on, &inputs))
 }

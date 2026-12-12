@@ -257,6 +257,8 @@ pub struct ConnectorIn {
     pub synced: Option<String>,
     /// The short reason the last sync failed, when it did and the service still answers.
     pub last_error: Option<String>,
+    /// The last sync's failure was a refused sign-in.
+    pub sign_in_expired: bool,
     /// Set when the service changed shape: the app version that saw it. Moth doesn't try again
     /// until a newer version is running.
     pub broken_in: Option<String>,
@@ -268,10 +270,10 @@ pub struct ConnectorIn {
     pub off_remote: bool,
 }
 
-/// GOG and Epic are community-documented, PlayStation, Nintendo, Xbox Live and EA are unofficial: all
-/// carry the Experimental label and an off switch.
+/// GOG and Epic are community-documented, every `SPECS` store is unofficial: all carry the
+/// Experimental label and an off switch.
 pub fn is_experimental_store(id: &str) -> bool {
-    matches!(id, "gog" | "epic" | "playstation" | "nintendo" | "xboxlive" | "ea")
+    matches!(id, "gog" | "epic") || Connector::from_id(id).is_some()
 }
 
 /// What a refused action says while the store's connector is switched off on this device.
@@ -284,11 +286,7 @@ pub fn off_toast(lang: Lang, store: &str, off: bool) -> String {
     let name = match store {
         "gog" => "GOG",
         "epic" => "Epic",
-        "playstation" => "PlayStation",
-        "nintendo" => "Nintendo Switch",
-        "xboxlive" => "Xbox",
-        "ea" => "EA app",
-        other => other,
+        other => Connector::from_id(other).map_or(other, |c| c.name()),
     };
     if off {
         turned_off_message(lang, name)
@@ -401,6 +399,7 @@ fn row(lang: crate::i18n::Lang, c: Connector, i: &ConnectorIn) -> ConnectorRow {
         games: i.games,
         last_sync_secs: i.last_sync_secs,
         last_error: i.last_error.clone(),
+        login_expired: i.sign_in_expired,
         off_by_user: i.off,
         off_by_moth: i.off_remote,
         changed_until_update: i.broken_in.is_some(),
