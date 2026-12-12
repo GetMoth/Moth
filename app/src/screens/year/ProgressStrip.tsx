@@ -6,14 +6,20 @@ import type { ProgressStrip as Strip } from "../../bindings/ProgressStrip";
 import type { SameTop as Same } from "../../bindings/SameTop";
 import type { ProgressUnit } from "../../bindings/ProgressUnit";
 import type { ProgressZoom } from "../../bindings/ProgressZoom";
+import { Button } from "../../components/Button";
 import { coverImage } from "../../components/coverImage";
+import { SideSheet } from "../../components/SideSheet";
+import { useLayer } from "../../shell/context";
 import { Deferred } from "../../shell/Deferred";
+import { useMedia } from "../rewind/share/useMedia";
 import { DaySheet } from "./DaySheet";
 import { t } from "../../i18n/t";
 
 export type ProgressStripProps = { strip: Strip; onPick: (month: number, year?: number) => void };
 
 const LIST_ROWS = 6;
+
+const PHONE = "(max-width: 559px)";
 
 const chartLabel = (kind: Strip["kind"]) => (kind === "days" ? t("Days") : kind === "weeks" ? t("Weeks") : t("Months"));
 
@@ -91,11 +97,12 @@ function walk(e: KeyboardEvent<HTMLElement>) {
   next.focus();
 }
 
-function Column({ unit, mode, dots, stop, onPeek, onDay }: { unit: ProgressUnit; mode: Mode; dots: boolean; stop: boolean; onPeek: (aria: string) => void; onDay: (unit: ProgressUnit) => void }) {
+function Column({ unit, mode, dots, stop, spark, onPeek, onDay }: { unit: ProgressUnit; mode: Mode; dots: boolean; stop: boolean; spark: boolean; onPeek: (aria: string) => void; onDay: (unit: ProgressUnit) => void }) {
   const value = unit.now || mode === "label";
-  const Tag = dots && unit.date ? "button" : "span";
-  const day =
-    Tag === "button"
+  const Tag = dots && unit.date && !spark ? "button" : "span";
+  const day = spark
+    ? {}
+    : Tag === "button"
       ? { type: "button" as const, "aria-haspopup": "dialog" as const, "data-day": unit.date ?? undefined, onClick: (e: MouseEvent) => {
             e.stopPropagation();
             onPeek(unit.aria);
@@ -104,7 +111,7 @@ function Column({ unit, mode, dots, stop, onPeek, onDay }: { unit: ProgressUnit;
         }
       : { role: "img", onClick: () => onPeek(unit.aria) };
   return (
-    <Tag className="yp-col" {...day} tabIndex={stop ? 0 : -1} onFocus={() => onPeek(unit.aria)} onKeyDown={walk} aria-label={unit.aria} data-now={unit.now} data-best={unit.best} title={unit.aria} style={{ "--h": pct(unit.fraction, 2) } as CSSProperties}>
+    <Tag className="yp-col" {...day} {...(spark ? {} : { tabIndex: stop ? 0 : -1, onFocus: () => onPeek(unit.aria), onKeyDown: walk, "aria-label": unit.aria, title: unit.aria })} data-now={unit.now} data-best={unit.best} style={{ "--h": pct(unit.fraction, 2) } as CSSProperties}>
       {dots ? (
         <span className="yp-dotw">
           {value && <em className="yp-val">{unit.hours_label}</em>}
@@ -126,21 +133,22 @@ function Column({ unit, mode, dots, stop, onPeek, onDay }: { unit: ProgressUnit;
   );
 }
 
-function Group({ group, mode, dots, onPick, stop, onPeek, onDay }: { group: ProgressGroup; mode: Mode; dots: boolean; onPick: ProgressStripProps["onPick"]; stop: ProgressUnit | undefined; onPeek: (aria: string) => void; onDay: (unit: ProgressUnit) => void }) {
+function Group({ group, mode, dots, spark, onPick, stop, onPeek, onDay }: { group: ProgressGroup; mode: Mode; dots: boolean; spark: boolean; onPick: ProgressStripProps["onPick"]; stop: ProgressUnit | undefined; onPeek: (aria: string) => void; onDay: (unit: ProgressUnit) => void }) {
+  const pickable = group.pickable && !spark;
   const body = (
     <>
-      <span className="yp-cols" onClick={group.pickable ? () => onPick(group.month, group.year) : undefined}>
+      <span className="yp-cols" onClick={pickable ? () => onPick(group.month, group.year) : undefined}>
         {group.units.map((u) => (
-          <Column key={u.label} unit={u} mode={mode} dots={dots} stop={u === stop} onPeek={onPeek} onDay={onDay} />
+          <Column key={u.label} unit={u} mode={mode} dots={dots} stop={u === stop} spark={spark} onPeek={onPeek} onDay={onDay} />
         ))}
       </span>
       <span className="yp-group-label">{group.label}</span>
     </>
   );
   return (
-    <span className="yp-group" role="listitem" data-now={group.now} data-selected={group.selected} data-pickable={group.pickable} style={{ flexGrow: group.units.length }}>
+    <span className="yp-group" role={spark ? undefined : "listitem"} data-now={group.now} data-selected={group.selected} data-pickable={pickable} style={{ flexGrow: group.units.length }}>
       {body}
-      {group.pickable && <button type="button" className="yp-pick" aria-pressed={group.selected} aria-label={`${group.label}, ${group.hours_label}`} onClick={() => onPick(group.month, group.year)} />}
+      {pickable && <button type="button" className="yp-pick" aria-pressed={group.selected} aria-label={`${group.label}, ${group.hours_label}`} onClick={() => onPick(group.month, group.year)} />}
     </span>
   );
 }
@@ -177,6 +185,35 @@ function SameTop({ same }: { same: Same }) {
   );
 }
 
+/** Phone: every day of the strip as a full-size button; days with play are marked and carry their hours. A day opens its Day sheet. */
+function DayPicker({ strip, onDay, onClose }: { strip: Strip; onDay: (unit: ProgressUnit) => void; onClose: () => void }) {
+  useLayer("sheet", true, onClose);
+  return (
+    <SideSheet label={chartLabel(strip.kind)} onClose={onClose}>
+      {strip.groups.map((g) => (
+        <section key={g.label} className="yp-pickday" aria-label={g.label}>
+          <h2 className="ss-sheet-title">{g.label}</h2>
+          <div className="yp-days">
+            {g.units
+              .filter((u) => u.date)
+              .map((u) => (
+                <button key={u.label} type="button" className="yp-day" aria-haspopup="dialog" aria-label={u.aria} data-played={u.fraction > 0} data-now={u.now} onClick={() => onDay(u)}>
+                  <span>{u.label}</span>
+                  {u.fraction > 0 && <em>{u.hours_label}</em>}
+                </button>
+              ))}
+          </div>
+        </section>
+      ))}
+      <div className="cd-pair">
+        <Button variant="ghost" onClick={onClose}>
+          {t("Close")}
+        </Button>
+      </div>
+    </SideSheet>
+  );
+}
+
 /**
  * The strip above the chapter: days of the month, weeks of the year or months of all time, only up to
  * today. One unit zooms in, up to twelve carry their value, name and top cover, more turn into a compact
@@ -188,6 +225,8 @@ export function ProgressStrip({ strip, onPick }: ProgressStripProps) {
   const dots = strip.kind === "days";
   const [peek, setPeek] = useState<string | null>(null);
   const [day, setDay] = useState<ProgressUnit | null>(null);
+  const [picking, setPicking] = useState(false);
+  const spark = useMedia(PHONE) && dots && units.some((u) => u.date);
   const seen = units.find((u) => u.aria === peek);
   const stop = seen ?? units.find((u) => u.now) ?? (dots ? units.filter((u) => u.date).at(-1) : undefined) ?? units[0];
   const peeked = seen?.aria ?? null;
@@ -199,11 +238,19 @@ export function ProgressStrip({ strip, onPick }: ProgressStripProps) {
             <Solo unit={units[0]} zoom={strip.zoom} />
           ) : (
             <>
-              <div className="yp-chart" role="list" aria-label={chartLabel(strip.kind)}>
-                {strip.groups.map((g) => (
-                  <Group key={g.label} group={g} mode={mode} dots={dots} onPick={onPick} stop={stop} onPeek={setPeek} onDay={setDay} />
-                ))}
-              </div>
+              {spark ? (
+                <button type="button" className="yp-chart yp-spark" aria-label={chartLabel(strip.kind)} aria-haspopup="dialog" onClick={() => setPicking(true)}>
+                  {strip.groups.map((g) => (
+                    <Group key={g.label} group={g} mode={mode} dots={dots} spark onPick={onPick} stop={stop} onPeek={setPeek} onDay={setDay} />
+                  ))}
+                </button>
+              ) : (
+                <div className="yp-chart" role="list" aria-label={chartLabel(strip.kind)}>
+                  {strip.groups.map((g) => (
+                    <Group key={g.label} group={g} mode={mode} dots={dots} spark={false} onPick={onPick} stop={stop} onPeek={setPeek} onDay={setDay} />
+                  ))}
+                </div>
+              )}
               {peeked && (
                 <span className="yp-list-title" role="status">
                   {peeked}
@@ -232,6 +279,16 @@ export function ProgressStrip({ strip, onPick }: ProgressStripProps) {
           </div>
         )}
       </div>
+      {picking && (
+        <DayPicker
+          strip={strip}
+          onClose={() => setPicking(false)}
+          onDay={(u) => {
+            setPicking(false);
+            setDay(u);
+          }}
+        />
+      )}
       {day?.date && (
         <Deferred>
           <DaySheet date={day.date} label={day.label} onClose={() => setDay(null)} />

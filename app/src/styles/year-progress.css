@@ -15,6 +15,15 @@
 .yp-group { position: relative; }
 .yp-pick { position: absolute; inset: -4px; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 8px; background: none; cursor: pointer; }
 .yp-pick:focus-visible { outline: 2px solid var(--color-text, var(--c-text)); outline-offset: 3px; }
+.yp-spark { width: 100%; min-height: 44px; margin: 0; padding-inline: 0; padding-bottom: 0; border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; text-align: inherit; cursor: pointer; }
+.yp-spark:focus-visible { outline: 2px solid var(--color-text, var(--c-text)); outline-offset: 3px; }
+.yp-days { display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 6px; }
+.yp-day { min-width: 48px; min-height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 4px 2px; border: 1px solid var(--c-hairline); border-radius: 10px; background: none; color: var(--c-text-4); font: 500 12px var(--font-mono); cursor: pointer; }
+.yp-day span, .yp-day em { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.yp-day em { font-style: normal; font-size: 11px; color: var(--c-text-2); }
+.yp-day[data-played="true"] { color: var(--c-text); border-color: color-mix(in srgb, var(--c-violet) 55%, transparent); background: color-mix(in srgb, var(--c-violet) 16%, transparent); }
+.yp-day[data-now="true"] { border-color: var(--c-amber-light); box-shadow: 0 0 0 1px var(--c-amber-light); }
+.yp-day:focus-visible { outline: 2px solid var(--color-text, var(--c-text)); outline-offset: 2px; }
 .yp-cols { min-width: 0; display: flex; gap: 6px; align-items: stretch; height: 168px; padding: 0 2px; border-bottom: 1px solid color-mix(in srgb, var(--c-text) 14%, transparent); }
 .yp-col { position: relative; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; animation: yp-rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; isolation: isolate; z-index: 1; }
 .yp-col:focus-visible { outline: 2px solid var(--color-text, var(--c-text)); outline-offset: 2px; }
