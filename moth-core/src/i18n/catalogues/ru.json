@@ -398,8 +398,6 @@
   "Library items restored": "Восстановлено элементов библиотеки",
   "Licence": "Лицензия",
   "Lilac": "Сирень",
-  "Line {} ({}): {}": "Строка {} ({}): {}",
-  "Line {}: {}": "Строка {}: {}",
   "Lite": "Лайт",
   "Live": "Сейчас",
   "Locked": "Закрыто",
@@ -4126,5 +4124,9 @@
   "A session ends after {} with no input.": "Сессия завершается после {} без ввода.",
   "Show this device's address": "Показать адрес этого устройства",
   "Moth on Discord": "Moth в Discord",
-  "Ask questions and tell us what felt rough.": "Задавай вопросы и расскажи, что показалось неудобным."
+  "Ask questions and tell us what felt rough.": "Задавай вопросы и расскажи, что показалось неудобным.",
+  "Skipped": "Пропущено",
+  "Undone": "Отменено",
+  "Line {}": "Строка {}",
+  "{}, was {}": "{}, было {}"
 }

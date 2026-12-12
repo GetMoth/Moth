@@ -775,8 +775,6 @@
   "Library CSV": "CSV della libreria",
   "Library items restored": "Elementi della libreria ripristinati",
   "Licence": "Licenza",
-  "Line {} ({}): {}": "Riga {} ({}): {}",
-  "Line {}: {}": "Riga {}: {}",
   "Lite": "Lite",
   "Live": "Live",
   "Locked": "Bloccato",
@@ -3753,5 +3751,9 @@
   "A session ends after {} with no input.": "Una sessione termina dopo {} senza input.",
   "Show this device's address": "Mostra l'indirizzo di questo dispositivo",
   "Moth on Discord": "Moth su Discord",
-  "Ask questions and tell us what felt rough.": "Fai domande e dicci cosa non ti è sembrato fluido."
+  "Ask questions and tell us what felt rough.": "Fai domande e dicci cosa non ti è sembrato fluido.",
+  "Skipped": "Saltato",
+  "Undone": "Annullato",
+  "Line {}": "Riga {}",
+  "{}, was {}": "{}, prima {}"
 }

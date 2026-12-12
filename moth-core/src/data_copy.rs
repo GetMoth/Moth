@@ -5,7 +5,7 @@
 use serde::Serialize;
 
 use crate::data_export::ExportKind;
-use crate::data_io::ImportSummary;
+use crate::data_io::{GameChange, ImportSummary, ImportedGame, SkippedRow};
 use crate::format::fh;
 use crate::i18n::{self, tr, tr_plural, tr_plural_grouped_with, tr_plural_with, tr_with, Lang};
 use crate::same_guess::SameGuess;
@@ -17,15 +17,19 @@ pub struct ReportCount {
     pub value: String,
 }
 
-/// What an import did, ready to print: only non-zero counts, then conflicts and skipped lines.
+/// What an import did, ready to print: only non-zero counts, then conflicts and each game added, matched or skipped.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[cfg_attr(any(test, feature = "ts"), derive(ts_rs::TS), ts(export))]
 pub struct ImportReport {
     pub file_name: String,
     pub counts: Vec<ReportCount>,
     pub conflicts: Vec<String>,
-    /// `Line 4 (Hades): not a number of hours`.
-    pub skipped: Vec<String>,
+    /// Added, then matched, then skipped; a group with no items is left out.
+    pub groups: Vec<ReportGroup>,
+    /// The button on one item that takes back what the import did to that game.
+    pub undo_item: String,
+    /// Shown in place of that button once it was used.
+    pub undone: String,
     pub same: Option<SameBlock>,
     /// "games_export.json · 1,284 rows read"
     pub headline: String,
@@ -35,6 +39,38 @@ pub struct ImportReport {
     pub undo_label: String,
     /// Set when the file held nothing new: the report shows this instead of the tiles.
     pub nothing_new: Option<NothingNew>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[cfg_attr(any(test, feature = "ts"), derive(ts_rs::TS), ts(export))]
+#[serde(rename_all = "snake_case")]
+pub enum ReportGroupId {
+    Added,
+    Matched,
+    Skipped,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[cfg_attr(any(test, feature = "ts"), derive(ts_rs::TS), ts(export))]
+pub struct ReportGroup {
+    pub id: ReportGroupId,
+    pub title: String,
+    pub items: Vec<ReportItem>,
+}
+
+/// One game or skipped row in the report.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[cfg_attr(any(test, feature = "ts"), derive(ts_rs::TS), ts(export))]
+pub struct ReportItem {
+    /// Set for games, so the row can show the cover.
+    pub appid: Option<String>,
+    pub name: String,
+    /// "12h", "12h, was 9h", "Kept the store's hours", or why a row was skipped.
+    pub detail: String,
+    /// "Line 9" when the file has lines and the row has a name.
+    pub line: Option<String>,
+    /// Set by the app after the import for the games it can take back one by one.
+    pub undo: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -105,6 +141,39 @@ fn import_note(lang: Lang, s: &ImportSummary) -> String {
     )
 }
 
+fn game_item(lang: Lang, g: &ImportedGame) -> ReportItem {
+    let detail = match &g.change {
+        GameChange::Added { hours } | GameChange::Hours { hours, before: None } => if *hours > 0.0 { fh(*hours) } else { String::new() },
+        GameChange::Hours { hours, before: Some(before) } => tr_with(lang, "{}, was {}", &[&fh(*hours), &fh(*before)]),
+        GameChange::StoreKept => tr(lang, "Kept the store's hours"),
+        GameChange::Matched => String::new(),
+    };
+    ReportItem { appid: Some(g.appid.clone()), name: g.name.clone(), detail, line: None, undo: None }
+}
+
+fn skipped_item(lang: Lang, r: &SkippedRow) -> ReportItem {
+    let line = (r.line > 0).then(|| tr_with(lang, "Line {}", &[&r.line.to_string()]));
+    let (name, detail, line) = match (line, r.name.is_empty()) {
+        (None, true) => (r.reason.clone(), String::new(), None),
+        (Some(line), true) => (line, r.reason.clone(), None),
+        (line, false) => (r.name.clone(), r.reason.clone(), line),
+    };
+    ReportItem { appid: None, name, detail, line, undo: None }
+}
+
+fn groups(lang: Lang, s: &ImportSummary) -> Vec<ReportGroup> {
+    let (added, matched): (Vec<_>, Vec<_>) = s.games.iter().partition(|g| matches!(g.change, GameChange::Added { .. }));
+    [
+        (ReportGroupId::Added, "Added", added.into_iter().map(|g| game_item(lang, g)).collect::<Vec<_>>()),
+        (ReportGroupId::Matched, "Matched to your library", matched.into_iter().map(|g| game_item(lang, g)).collect()),
+        (ReportGroupId::Skipped, "Skipped", s.skipped.iter().map(|r| skipped_item(lang, r)).collect()),
+    ]
+    .into_iter()
+    .filter(|(_, _, items)| !items.is_empty())
+    .map(|(id, title, items)| ReportGroup { id, title: tr(lang, title), items })
+    .collect()
+}
+
 pub fn import_report(lang: Lang, s: &ImportSummary) -> ImportReport {
     let count = |label: &str, n: u32| (n > 0).then(|| ReportCount { label: tr(lang, label), value: n.to_string() });
     let counts = [
@@ -123,16 +192,9 @@ pub fn import_report(lang: Lang, s: &ImportSummary) -> ImportReport {
         file_name: s.file_name.clone(),
         counts: counts.into_iter().flatten().collect(),
         conflicts: s.conflicts.clone(),
-        skipped: s
-            .skipped
-            .iter()
-            .map(|r| match (r.line, r.name.is_empty()) {
-                (0, true) => r.reason.clone(),
-                (0, false) => tr_with(lang, "{}: {}", &[&r.name, &r.reason]),
-                (_, true) => tr_with(lang, "Line {}: {}", &[&r.line.to_string(), &r.reason]),
-                (_, false) => tr_with(lang, "Line {} ({}): {}", &[&r.line.to_string(), &r.name, &r.reason]),
-            })
-            .collect(),
+        groups: groups(lang, s),
+        undo_item: tr(lang, "Undo"),
+        undone: tr(lang, "Undone"),
         same: same_block(lang, &s.maybe_same),
         headline: if s.rows_read > 0 { tr_plural_grouped_with(lang, i64::from(s.rows_read), "{2} · {1} row read", "{2} · {1} rows read", &[&s.file_name]) } else { s.file_name.clone() },
         note: import_note(lang, s),
@@ -234,12 +296,34 @@ mod tests {
         let r = import_report(Lang::English, &s);
         let shown: Vec<_> = r.counts.iter().map(|c| (c.label.as_str(), c.value.as_str())).collect();
         assert_eq!(shown, [("Rows read", "4"), ("Games added", "2"), ("Hours imported", "12.5h")]);
-        assert_eq!(r.skipped, ["Line 4 (Hades): not a number of hours", "Line 7: no name"]);
+        let skipped = |r: &ImportReport| r.groups.iter().find(|g| g.id == ReportGroupId::Skipped).unwrap().items.iter().map(|i| (i.name.clone(), i.detail.clone(), i.line.clone())).collect::<Vec<_>>();
+        let text = |n: &str, d: &str, l: Option<&str>| (n.to_string(), d.to_string(), l.map(str::to_string));
+        assert_eq!(skipped(&r), [text("Hades", "not a number of hours", Some("Line 4")), text("Line 7", "no name", None)]);
         let lineless = ImportSummary { skipped: vec![SkippedRow { line: 0, name: "Battle.net".into(), reason: "a launcher".into() }, SkippedRow { line: 0, name: String::new(), reason: "no name".into() }], ..s.clone() };
-        assert_eq!(import_report(Lang::English, &lineless).skipped, ["Battle.net: a launcher", "no name"], "a launcher's file has no lines to point at");
+        assert_eq!(skipped(&import_report(Lang::English, &lineless)), [text("Battle.net", "a launcher", None), text("no name", "", None)], "a launcher's file has no lines to point at");
         assert_eq!(import_toast(Lang::English, &s), "Imported backloggd.csv.");
         assert_eq!(r.headline, "backloggd.csv · 4 rows read");
         assert!(r.nothing_new.is_none());
+    }
+
+    #[test]
+    fn each_game_is_listed_under_added_or_matched_with_what_changed() {
+        let game = |appid: &str, change| ImportedGame { appid: appid.into(), name: appid.to_uppercase(), change };
+        let s = ImportSummary {
+            rows_read: 5,
+            games: vec![
+                game("celeste", GameChange::Added { hours: 9.0 }),
+                game("hades", GameChange::Hours { hours: 12.0, before: Some(9.5) }),
+                game("tunic", GameChange::Added { hours: 0.0 }),
+                game("portal", GameChange::StoreKept),
+                game("inside", GameChange::Matched),
+            ],
+            ..ImportSummary::default()
+        };
+        let r = import_report(Lang::English, &s);
+        let shown: Vec<_> = r.groups.iter().map(|g| (g.title.as_str(), g.items.iter().map(|i| format!("{} {}", i.name, i.detail)).collect::<Vec<_>>())).collect();
+        assert_eq!(shown, [("Added", vec!["CELESTE 9h".to_string(), "TUNIC ".into()]), ("Matched to your library", vec!["HADES 12h, was 9.5h".into(), "PORTAL Kept the store's hours".into(), "INSIDE ".into()])]);
+        assert!(r.groups.iter().flat_map(|g| &g.items).all(|i| i.undo.is_none() && i.appid.is_some()), "undo tokens come from the app, not the core");
     }
 
     #[test]

@@ -268,8 +268,12 @@ pub fn import_bottles(conn: &mut Connection, lang: Lang, files: &BottlesFiles, t
 mod tests {
     use super::*;
     use crate::views;
-    use moth_core::data_copy::import_report;
+    use moth_core::data_copy::{import_report, ReportGroupId};
     use crate::data_io::test_support::*;
+
+    fn skipped(summary: &ImportSummary) -> Vec<String> {
+        import_report(Lang::English, summary).groups.into_iter().filter(|g| g.id == ReportGroupId::Skipped).flat_map(|g| g.items).map(|i| format!("{}: {}", i.name, i.detail)).collect()
+    }
 
     #[test]
     fn a_finished_status_in_a_file_is_finished_before_moth_and_never_overrides_a_set_date() {
@@ -497,7 +501,7 @@ mod tests {
         let files = BottlesFiles { bottles: vec![BottleFile { folder: "Games".into(), text: bottle.into() }], play: vec![PlayTotal { bottle: "Games".into(), program: "Hades".into(), seconds: 5400.0 }], ..BottlesFiles::default() };
         let (summary, undo) = import_bottles(&mut conn, Lang::English, &files, today()).unwrap();
         assert_eq!((summary.kind, summary.added_games, summary.hours_imported), (Some(ImportKind::Bottles), 1, 1.5));
-        assert_eq!(import_report(Lang::English, &summary).skipped, ["Battle.net: A launcher or installer, not a game."]);
+        assert_eq!(skipped(&summary), ["Battle.net: A launcher or installer, not a game."]);
         crate::undo::apply(&mut conn, undo).unwrap();
         assert!(played(&conn).is_empty());
     }
@@ -513,7 +517,7 @@ mod tests {
         let mut conn = db();
         let (summary, _) = import_bottles(&mut conn, Lang::English, &files, today()).unwrap();
         assert_eq!(summary.added_games, 1);
-        assert_eq!(import_report(Lang::English, &summary).skipped, ["Huge: This bottle's bottle.yml is too large to read."]);
+        assert_eq!(skipped(&summary), ["Huge: This bottle's bottle.yml is too large to read."]);
         std::fs::remove_dir_all(&base).ok();
     }
 
@@ -525,7 +529,7 @@ mod tests {
         let file = ImportFile { kind: ImportKind::Faugus, lang: Lang::English, name: "games.json", text };
         let (summary, undo) = import_named(&mut conn, file, today()).unwrap();
         assert_eq!((summary.kind, summary.added_games, summary.matched_existing, summary.hours_imported), (Some(ImportKind::Faugus), 1, 1, 3.5));
-        assert_eq!(import_report(Lang::English, &summary).skipped, ["EA app: A launcher or installer, not a game."]);
+        assert_eq!(skipped(&summary), ["EA app: A launcher or installer, not a game."]);
         crate::undo::apply(&mut conn, undo).unwrap();
     }
 

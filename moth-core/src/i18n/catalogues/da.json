@@ -580,8 +580,6 @@
   "Library CSV": "Bibliotek-CSV",
   "Library items restored": "Biblioteksposter gendannet",
   "Licence": "Licens",
-  "Line {} ({}): {}": "Linje {} ({}): {}",
-  "Line {}: {}": "Linje {}: {}",
   "Lite": "Lite",
   "Live": "Live",
   "Locked": "Låst",
@@ -3684,5 +3682,9 @@
   "A session ends after {} with no input.": "En session slutter efter {} uden input.",
   "Show this device's address": "Vis denne enheds adresse",
   "Moth on Discord": "Moth på Discord",
-  "Ask questions and tell us what felt rough.": "Stil spørgsmål, og fortæl os, hvad der føltes ujævnt."
+  "Ask questions and tell us what felt rough.": "Stil spørgsmål, og fortæl os, hvad der føltes ujævnt.",
+  "Skipped": "Sprunget over",
+  "Undone": "Fortrudt",
+  "Line {}": "Linje {}",
+  "{}, was {}": "{}, var {}"
 }

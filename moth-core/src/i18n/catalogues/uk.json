@@ -427,8 +427,6 @@
   "Library items restored": "Відновлено елементів бібліотеки",
   "Licence": "Ліцензія",
   "Lilac": "Бузок",
-  "Line {} ({}): {}": "Рядок {} ({}): {}",
-  "Line {}: {}": "Рядок {}: {}",
   "Lite": "Lite",
   "Live": "Наживо",
   "Locked": "Заблоковано",
@@ -4126,5 +4124,9 @@
   "A session ends after {} with no input.": "Сесія завершується після {} без введення.",
   "Show this device's address": "Показати адресу цього пристрою",
   "Moth on Discord": "Moth у Discord",
-  "Ask questions and tell us what felt rough.": "Став запитання й розкажи, що здалося незручним."
+  "Ask questions and tell us what felt rough.": "Став запитання й розкажи, що здалося незручним.",
+  "Skipped": "Пропущено",
+  "Undone": "Скасовано",
+  "Line {}": "Рядок {}",
+  "{}, was {}": "{}, було {}"
 }

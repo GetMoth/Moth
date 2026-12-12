@@ -384,8 +384,6 @@
   "Library items restored": "عناصر المكتبة المستعادة",
   "Licence": "الترخيص",
   "Lilac": "ليلكي",
-  "Line {} ({}): {}": "السطر {} ({}): {}",
-  "Line {}: {}": "السطر {}: {}",
   "Lite": "خفيف",
   "Live": "مباشر",
   "Locked": "مقفل",
@@ -4434,5 +4432,9 @@
   "A session ends after {} with no input.": "تنتهي الجلسة بعد {} دون أي إدخال.",
   "Show this device's address": "اعرض عنوان هذا الجهاز",
   "Moth on Discord": "Moth على Discord",
-  "Ask questions and tell us what felt rough.": "اطرح أسئلتك وأخبرنا بما بدا مزعجًا."
+  "Ask questions and tell us what felt rough.": "اطرح أسئلتك وأخبرنا بما بدا مزعجًا.",
+  "Skipped": "تم تخطيها",
+  "Undone": "تم التراجع",
+  "Line {}": "السطر {}",
+  "{}, was {}": "{}، كان {}"
 }

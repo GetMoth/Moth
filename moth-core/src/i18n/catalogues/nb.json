@@ -412,8 +412,6 @@
   "Library items restored": "Bibliotekoppføringer gjenopprettet",
   "Licence": "Lisens",
   "Lilac": "Syrin",
-  "Line {} ({}): {}": "Linje {} ({}): {}",
-  "Line {}: {}": "Linje {}: {}",
   "Lite": "Lite",
   "Live": "Live",
   "Locked": "Låst",
@@ -3684,5 +3682,9 @@
   "A session ends after {} with no input.": "En økt slutter etter {} uten inndata.",
   "Show this device's address": "Vis adressen til denne enheten",
   "Moth on Discord": "Moth på Discord",
-  "Ask questions and tell us what felt rough.": "Still spørsmål og fortell oss hva som føltes knotete."
+  "Ask questions and tell us what felt rough.": "Still spørsmål og fortell oss hva som føltes knotete.",
+  "Skipped": "Hoppet over",
+  "Undone": "Angret",
+  "Line {}": "Linje {}",
+  "{}, was {}": "{}, var {}"
 }

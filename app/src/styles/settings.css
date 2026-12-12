@@ -359,7 +359,33 @@ html[data-lit="off"] .m-cover { box-shadow: 0 0 0 1px var(--color-neutral-900) !
 .st-same-acts, .st-same-done { display: flex; gap: 8px; justify-content: flex-end; align-items: center; }
 .st-same-done { font-size: 13px; color: var(--c-text-2); white-space: nowrap; }
 .st-same-done button { border: 0; background: none; color: var(--c-amber-light); font: inherit; text-decoration: underline; cursor: pointer; padding: 0; }
+.st-rgroup { display: flex; flex-direction: column; gap: 6px; padding-top: 14px; border-top: 1px solid var(--c-hairline); }
+.st-ritems { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; grid-template-areas: "cv text detail"; column-gap: 12px; margin: 0; padding: 0; list-style: none; }
+.st-ritem { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; grid-template-areas: inherit; align-items: center; min-height: 48px; padding: 6px 0; border-bottom: 1px solid var(--c-hairline); }
+.st-rgroup[data-undoable] .st-ritems { grid-template-columns: 24px minmax(0, 1fr) auto minmax(88px, auto); grid-template-areas: "cv text detail act"; }
+.st-rgroup[data-group="skipped"] .st-ritems { grid-template-columns: minmax(0, 1fr); }
+.st-rgroup[data-group="skipped"] .st-ritem { grid-template-areas: "text" "detail"; row-gap: 2px; }
+.st-ritem:last-child { border-bottom: 0; }
+.st-ritem .st-same-cv { grid-area: cv; width: 24px; }
+.st-ritem-text { grid-area: text; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.st-ritem-text b { font: 500 14px var(--font-body); color: var(--c-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.st-ritem-text span { font: 400 12px var(--font-body); color: var(--c-text-3); }
+.st-ritem-detail { grid-area: detail; font: 400 13px / 1.4 var(--font-body); font-variant-numeric: tabular-nums; color: var(--c-text-2); text-align: end; white-space: nowrap; }
+.st-rgroup[data-group="skipped"] .st-ritem-detail { text-align: start; white-space: normal; text-wrap: pretty; }
+.st-ritem > .btn, .st-ritem-done { grid-area: act; justify-self: end; }
+.st-ritem-done { font-size: 13px; color: var(--c-text-3); padding-inline-end: 10px; }
+.st-ritem[data-undone] :is(.st-same-cv, .st-ritem-text, .st-ritem-detail) { opacity: 0.45; }
+.st-rmore { align-self: flex-start; min-height: 32px; padding: 0; border: 0; background: none; color: var(--c-text-2); font: 500 13px var(--font-body); cursor: pointer; }
+.st-rmore:hover { color: var(--c-text); }
+.st-rmore:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 2px; border-radius: 4px; }
 @media (max-width: 640px) {
+  .st-ritem .btn { min-height: 40px; }
+  .st-ritems, .st-rgroup[data-undoable] .st-ritems { grid-template-columns: 24px minmax(0, 1fr) auto; }
+  .st-ritem { grid-template-areas: "cv text act" "cv detail act"; row-gap: 2px; }
+  .st-ritem .st-ritem-detail { text-align: start; white-space: normal; }
+  .st-ritem:not(:has(.st-ritem-detail)) .st-ritem-text { grid-row: 1 / 3; }
+  .st-rgroup:not([data-group="skipped"]) .st-ritem:not(:has(> .btn, > .st-ritem-done)) :is(.st-ritem-text, .st-ritem-detail) { grid-column: 2 / -1; }
+  .st-rmore { min-height: 40px; }
   .st-same-pair { grid-template-columns: minmax(0, 1fr); gap: 6px; }
   .st-same-acts .btn { flex: 1; min-height: 40px; }
   .st-same-head .st-same-acts { margin-inline-start: 0; width: 100%; }

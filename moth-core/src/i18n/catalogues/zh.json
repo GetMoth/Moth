@@ -835,8 +835,6 @@
   "Library CSV": "游戏库 CSV",
   "Library items restored": "已恢复游戏库条目",
   "Licence": "许可证",
-  "Line {} ({}): {}": "第 {} 行（{}）：{}",
-  "Line {}: {}": "第 {} 行：{}",
   "Lite": "精简",
   "Live": "实时",
   "Locked": "已锁定",
@@ -3562,5 +3560,9 @@
   "A session ends after {} with no input.": "无输入 {} 后，本次游玩结束。",
   "Show this device's address": "显示此设备的地址",
   "Moth on Discord": "Moth 的 Discord",
-  "Ask questions and tell us what felt rough.": "来提问，也告诉我们哪里用着不顺手。"
+  "Ask questions and tell us what felt rough.": "来提问，也告诉我们哪里用着不顺手。",
+  "Skipped": "已跳过",
+  "Undone": "已撤销",
+  "Line {}": "第 {} 行",
+  "{}, was {}": "{}，之前 {}"
 }

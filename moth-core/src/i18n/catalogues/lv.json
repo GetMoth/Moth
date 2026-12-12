@@ -934,8 +934,6 @@
   "Library CSV": "Bibliotēkas CSV",
   "Library items restored": "Bibliotēkas ieraksti atjaunoti",
   "Licence": "Licence",
-  "Line {} ({}): {}": "{}. rinda ({}): {}",
-  "Line {}: {}": "{}. rinda: {}",
   "Lite": "Viegls",
   "Live": "Spēlē pašlaik",
   "Locked": "Bloķēts",
@@ -3944,5 +3942,9 @@
   "A session ends after {} with no input.": "Sesija beidzas pēc {} bez ievades.",
   "Show this device's address": "Rādīt šīs ierīces adresi",
   "Moth on Discord": "Moth Discord serverī",
-  "Ask questions and tell us what felt rough.": "Uzdod jautājumus un pastāsti, kas likās neveikls."
+  "Ask questions and tell us what felt rough.": "Uzdod jautājumus un pastāsti, kas likās neveikls.",
+  "Skipped": "Izlaists",
+  "Undone": "Atsaukts",
+  "Line {}": "{}. rinda",
+  "{}, was {}": "{}, iepriekš {}"
 }

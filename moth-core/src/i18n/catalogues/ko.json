@@ -835,8 +835,6 @@
   "Library CSV": "라이브러리 CSV",
   "Library items restored": "라이브러리 항목을 복원했어요",
   "Licence": "라이선스",
-  "Line {} ({}): {}": "{}번째 줄({}): {}",
-  "Line {}: {}": "{}번째 줄: {}",
   "Lite": "라이트",
   "Live": "라이브",
   "Locked": "잠김",
@@ -3562,5 +3560,9 @@
   "A session ends after {} with no input.": "입력 없이 {}이 지나면 세션이 끝납니다.",
   "Show this device's address": "이 기기의 주소 표시",
   "Moth on Discord": "Discord의 Moth",
-  "Ask questions and tell us what felt rough.": "궁금한 점을 묻고 불편했던 점을 알려 주세요."
+  "Ask questions and tell us what felt rough.": "궁금한 점을 묻고 불편했던 점을 알려 주세요.",
+  "Skipped": "건너뜀",
+  "Undone": "취소됨",
+  "Line {}": "{}번째 줄",
+  "{}, was {}": "{}, 이전 {}"
 }

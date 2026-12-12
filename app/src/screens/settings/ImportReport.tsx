@@ -1,6 +1,8 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useApi } from "../../api";
 import type { ImportReport as Report } from "../../bindings/ImportReport";
+import type { ReportGroup } from "../../bindings/ReportGroup";
+import type { ReportItem } from "../../bindings/ReportItem";
 import type { SameBlock } from "../../bindings/SameBlock";
 import type { SameGuess } from "../../bindings/SameGuess";
 import { Button } from "../../components/Button";
@@ -97,6 +99,69 @@ function SameGames({ block, onChanged }: { block: SameBlock; onChanged: () => vo
   );
 }
 
+const SHOWN = 5;
+
+function Item({ item, undoLabel, undoneLabel, done, onUndo }: { item: ReportItem; undoLabel: string; undoneLabel: string; done: boolean; onUndo: (token: string) => void }) {
+  const nameId = useId();
+  const token = item.undo;
+  return (
+    <li className="st-ritem" data-undone={done || undefined}>
+      {item.appid !== null && <span className="st-same-cv" style={{ backgroundImage: coverImage(item.name, item.appid) }} />}
+      <span className="st-ritem-text">
+        <b id={nameId}>{item.name}</b>
+        {item.line !== null && <span>{item.line}</span>}
+      </span>
+      {item.detail && <span className="st-ritem-detail">{item.detail}</span>}
+      {done ? (
+        <span className="st-ritem-done" role="status">{undoneLabel}</span>
+      ) : (
+        token !== null && (
+          <Button variant="ghost" size="sm" icon="arrow-counter-clockwise" aria-describedby={nameId} onClick={() => onUndo(token)}>
+            {undoLabel}
+          </Button>
+        )
+      )}
+    </li>
+  );
+}
+
+function Group({ group, undoLabel, undoneLabel, onChanged }: { group: ReportGroup; undoLabel: string; undoneLabel: string; onChanged: () => void }) {
+  const api = useApi();
+  const toast = useToast();
+  const headId = useId();
+  const [all, setAll] = useState(false);
+  const [undone, setUndone] = useState<ReadonlySet<string>>(new Set());
+  const undo = async (token: string) => {
+    try {
+      await api.undo(token);
+      setUndone((prev) => new Set(prev).add(token));
+      onChanged();
+    } catch (e) {
+      toast(messageOf(e));
+    }
+  };
+  const rest = group.items.length - SHOWN;
+  const shown = all || rest <= 1 ? group.items : group.items.slice(0, SHOWN);
+  return (
+    <section className="st-rgroup" data-group={group.id} data-undoable={group.items.some((i) => i.undo !== null) || undefined} aria-labelledby={headId}>
+      <div className="st-same-head">
+        <h3 id={headId}>{group.title}</h3>
+        <span className="st-same-count">{group.items.length}</span>
+      </div>
+      <ul className="st-ritems">
+        {shown.map((item, i) => (
+          <Item key={i} item={item} undoLabel={undoLabel} undoneLabel={undoneLabel} done={item.undo !== null && undone.has(item.undo)} onUndo={(t) => void undo(t)} />
+        ))}
+      </ul>
+      {shown.length < group.items.length && (
+        <button type="button" className="st-rmore" onClick={() => setAll(true)}>
+          {t("+{} more", rest)}
+        </button>
+      )}
+    </section>
+  );
+}
+
 export function ImportReport({ report, onChanged, onUndo, onDone }: { report: Report; onChanged: () => void; onUndo?: () => void; onDone?: () => void }) {
   if (report.nothing_new) {
     return (
@@ -136,13 +201,9 @@ export function ImportReport({ report, onChanged, onUndo, onDone }: { report: Re
           ))}
         </ul>
       )}
-      {report.skipped.length > 0 && (
-        <ul className="st-report-list" aria-label={t("Skipped rows")}>
-          {report.skipped.map((line, i) => (
-            <li key={i}>{line}</li>
-          ))}
-        </ul>
-      )}
+      {report.groups.map((g) => (
+        <Group key={g.id} group={g} undoLabel={report.undo_item} undoneLabel={report.undone} onChanged={onChanged} />
+      ))}
     </div>
   );
 }

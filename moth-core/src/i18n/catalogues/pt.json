@@ -398,8 +398,6 @@
   "Library items restored": "Itens da biblioteca restaurados",
   "Licence": "Licença",
   "Lilac": "Lilás",
-  "Line {} ({}): {}": "Linha {} ({}): {}",
-  "Line {}: {}": "Linha {}: {}",
   "Lite": "Lite",
   "Live": "Ao vivo",
   "Locked": "Bloqueado",
@@ -3775,5 +3773,9 @@
   "A session ends after {} with no input.": "Uma sessão termina após {} sem entrada.",
   "Show this device's address": "Mostrar o endereço deste dispositivo",
   "Moth on Discord": "Moth no Discord",
-  "Ask questions and tell us what felt rough.": "Tire dúvidas e conte o que pareceu travado."
+  "Ask questions and tell us what felt rough.": "Tire dúvidas e conte o que pareceu travado.",
+  "Skipped": "Ignorado",
+  "Undone": "Desfeito",
+  "Line {}": "Linha {}",
+  "{}, was {}": "{}, antes {}"
 }

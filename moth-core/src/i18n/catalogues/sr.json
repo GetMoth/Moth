@@ -813,8 +813,6 @@
   "Library CSV": "CSV biblioteke",
   "Library items restored": "Vraćene stavke biblioteke",
   "Licence": "Licenca",
-  "Line {} ({}): {}": "Linija {} ({}): {}",
-  "Line {}: {}": "Linija {}: {}",
   "Lite": "Lite",
   "Live": "Uživo",
   "Locked": "Zaključano",
@@ -4126,5 +4124,9 @@
   "A session ends after {} with no input.": "Sesija se završava posle {} bez unosa.",
   "Show this device's address": "Prikaži adresu ovog uređaja",
   "Moth on Discord": "Moth na Discordu",
-  "Ask questions and tell us what felt rough.": "Postavljaj pitanja i reci nam šta je zapinjalo."
+  "Ask questions and tell us what felt rough.": "Postavljaj pitanja i reci nam šta je zapinjalo.",
+  "Skipped": "Preskočeno",
+  "Undone": "Poništeno",
+  "Line {}": "Linija {}",
+  "{}, was {}": "{}, ranije {}"
 }
