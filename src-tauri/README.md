@@ -1207,7 +1207,9 @@ of this section.
   by appid (every third-party Steam tool relies on it the same way);
   Epic has no such convention, so its art goes through the same
   catalog API `fetch_epic_library` already uses for titles, reading
-  each item's `keyImages`. A 404 is recorded as a miss in the art index and asked again after
+  each item's `keyImages` in the order `EPIC_IMAGE_TYPES` (`fetch/epic.rs`): `DieselGameBoxTall` (the tall cover),
+  `DieselGameBox` (a wider box shot), then `Thumbnail`. Checked against the real catalog answer, the first two are what
+  entries carry; an earlier list (`StoreFrontTall`, `OfferImageTall`, `Thumbnail`) matched nothing and found no art. A 404 is recorded as a miss in the art index and asked again after
   `RETRY_MISS_AFTER_DAYS`; a 0-byte file is only an older marker of "nothing there" and is
   treated as settled when found.
 - `fetch_profile` diverges from the Python original by necessity: the
