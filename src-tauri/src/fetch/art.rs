@@ -135,7 +135,11 @@ pub(super) fn fetch_art_from(fetcher: &dyn Fetcher, cdn: &str, data_dir: &Path, 
 
 fn download_game_art(fetcher: &dyn Fetcher, cdn: &str, art_dir: &Path, appid: &str) -> bool {
     let Some(key) = sanitize_art_key(appid) else { return false };
-    settle_store_art(fetcher, &format!("{cdn}/steam/apps/{appid}/library_600x900.jpg"), art_dir, &key)
+    match download_store_art(fetcher, &format!("{cdn}/steam/apps/{appid}/library_600x900_2x.jpg"), art_dir, &key) {
+        ArtOutcome::Saved => true,
+        ArtOutcome::Retry => false,
+        ArtOutcome::Nothing => settle_store_art(fetcher, &format!("{cdn}/steam/apps/{appid}/library_600x900.jpg"), art_dir, &key),
+    }
 }
 
 pub(super) const EPIC_IMAGE_TYPES: [&str; 3] = ["DieselGameBoxTall", "DieselGameBox", "Thumbnail"];
