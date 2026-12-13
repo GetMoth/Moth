@@ -174,7 +174,6 @@ pub fn save(conn: &Connection, appid: &str, program: &str, args: &str) -> Result
     let path = crate::installed_scan::strip_verbatim(&resolved.to_string_lossy());
     let before = load_stored(conn, appid).map_err(|e| e.to_string())?;
     let args = serde_json::to_string(&split_args(args)).map_err(|e| e.to_string())?;
-    // A new program keeps the game's Advanced choices.
     let install_dir = launcher::facts(conn, appid).ok().and_then(|f| f.program).filter(|p| launcher::checked_program(lang, p, Some(&folder)).is_ok_and(|r| crate::installed_scan::strip_verbatim(&r.to_string_lossy()) == path)).and_then(|p| p.working_dir);
     let after = match &before {
         Some(b) => StoredConfig { program: path.clone(), args, working_dir: install_dir, ..b.clone() },

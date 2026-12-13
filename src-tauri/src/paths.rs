@@ -26,8 +26,6 @@ pub fn normalise_app_dirs(repo_root: &Path) -> (PathBuf, PathBuf) {
     if std::fs::create_dir_all(&logs_dir).is_ok() {
         keep_private(&logs_dir);
     }
-    // Only the root is resolved: a data folder that is itself a symlink must stay visible as one,
-    // so Delete can refuse it.
     match std::fs::canonicalize(repo_root) {
         Ok(root) => {
             let data = root.join("files").join("data");

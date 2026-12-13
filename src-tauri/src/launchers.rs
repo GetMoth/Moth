@@ -137,8 +137,6 @@ fn heroic_entry(v: &serde_json::Value, id_field: &str, appid_prefix: &str, runne
         .map(String::from)
         .or_else(|| titles.get(&id).cloned())
         .unwrap_or_else(|| id.clone());
-    // Heroic's real "installed.json" leaves executable as "" when it doesn't track one; an empty
-    // name can never match a running process, so treat it as absent rather than a stored value.
     let executable = v.get("executable").and_then(|e| e.as_str()).map(str::trim).filter(|e| !e.is_empty()).map(String::from);
     let directory = v.get("install_path").and_then(|p| p.as_str()).map(String::from);
     let installed_via = Some(moth_core::launch::InstalledVia::Heroic { runner: runner.to_string(), app_name: id.clone() });
@@ -158,8 +156,6 @@ pub fn read_heroic_gog_games(heroic_config_dir: &Path) -> Result<Vec<DiscoveredG
     let path = heroic_config_dir.join("gog_store").join("installed.json");
     let Some(text) = record_text(&path, crate::bounded::LAUNCHER_FILE)? else { return Ok(vec![]) };
     let doc: serde_json::Value = serde_json::from_str(&text)?;
-    // Real Heroic writes `{"installed": [...]}`; a bare array is kept as a fallback in case an
-    // older/newer Heroic version shapes it differently.
     let arr = doc.get("installed").and_then(|v| v.as_array()).or_else(|| doc.as_array());
     let Some(arr) = arr else { return Ok(vec![]) };
     let titles = heroic_titles(heroic_config_dir, "gog_library.json");

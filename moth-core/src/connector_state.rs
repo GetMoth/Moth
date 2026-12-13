@@ -252,8 +252,6 @@ pub fn line(lang: Lang, i: &StateIn) -> ConnectorLine {
             out.icon = Some("warning-circle".into());
             out.tone = Tone::Late;
             out.text = cant_read(lang, name);
-            // The row's second line is the Why popover, as for a source Moth turned off. No action anywhere:
-            // there is nothing to do but wait for an update.
             out.why = Some(WhyCopy { button: tr(lang, "Why?"), title: cant_read(lang, name), body: needs_update(lang) });
             out.inbox = Some(LineInbox { title: cant_read(lang, name), sub: needs_update(lang), action: None });
         }

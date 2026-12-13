@@ -49,7 +49,6 @@ pub fn replace_owned_games(conn: &Connection, store_account: &str, games: &HashM
     crate::db::write(conn, |tx| {
         let before = owned_appids(tx, store_account)?;
         tx.execute("DELETE FROM owned_games WHERE store_account = ?1", [store_account])?;
-        // One statement for the whole library, not one compiled per game.
         let mut insert = tx.prepare_cached("INSERT INTO owned_games (store_account, appid, name, playtime_minutes, installed) VALUES (?1, ?2, ?3, ?4, ?5)")?;
         for (appid, g) in games {
             insert.execute(params![store_account, appid, g.name, g.playtime_minutes, g.installed])?;
@@ -95,7 +94,6 @@ pub fn record_snapshot_read(conn: &Connection, store_account: &str, at: &str, pe
     }
     let read_at = read_at.to_rfc3339();
     crate::db::write(conn, |tx| {
-        // The four per-game statements are compiled once for the whole read, not once per game.
         let mut held_stmt = tx.prepare_cached("SELECT EXISTS(SELECT 1 FROM library_snapshot_games WHERE store_account = ?1 AND at = ?2 AND appid = ?3 AND measured = 1)")?;
         let mut first_zero_stmt = tx.prepare_cached(
             "SELECT EXISTS(SELECT 1 FROM library_snapshot_games g WHERE g.store_account = ?1 AND g.at = ?2 AND g.appid = ?3 AND g.measured = 1 AND g.minutes = 0

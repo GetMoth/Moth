@@ -118,7 +118,6 @@ fn say_of(lang: Lang, p: &GoalProgress, g: &GoalIn, today: NaiveDate) -> GoalSay
     let when = target.map(|t| day_phrase(lang, t, today.year(), DatePrep::On)).unwrap_or_default();
     match &p.verdict {
         Verdict::Done => GoalSay { lead: tr(lang, "Goal reached."), rest: String::new(), tone: Tone::Good },
-        // Waits for a release with no date yet: Moth checks every day, there is nothing to pick.
         Verdict::NoDate if g.release_name.is_some() => GoalSay { lead: tr(lang, "No date yet"), rest: String::new(), tone: Tone::Plain },
         Verdict::NoDate => GoalSay { lead: tr(lang, "No date set."), rest: tr(lang, "Pick a date or a release on the game to see the pace."), tone: Tone::Plain },
         Verdict::NoPace => GoalSay { lead: tr(lang, "Not enough play yet."), rest: tr_with(lang, "You'd need {} a week.", &[&fh(p.needed_per_week.unwrap_or(0.0))]), tone: Tone::Plain },

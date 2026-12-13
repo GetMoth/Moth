@@ -152,8 +152,6 @@ fn check_roots(data_dir: &Path, config_path: &Path, backup_dir: &Path) -> Result
 /// Whether a top-level entry of the data folder is one Moth itself makes. Anything else is not
 /// Moth's to delete and is left in place.
 fn is_moth_entry(name: &str, is_dir: bool) -> bool {
-    // `prefixes`: Windows games' Proton files (Phase 14c), where those games keep their saves.
-    // `theme_packs`: imported paid theme packs (`theme_packs.rs`), still sealed.
     const DIRS: [&str; 7] = ["art", "backups", "events", "logs", "prefixes", "theme_packs", "updates"];
     const FILES: [&str; 52] = [
         "update_state.json",
@@ -220,7 +218,6 @@ fn is_moth_entry(name: &str, is_dir: bool) -> bool {
 fn remove_one(path: &Path) -> std::io::Result<()> {
     let meta = std::fs::symlink_metadata(path)?;
     if meta.file_type().is_symlink() {
-        // A Windows directory link needs remove_dir; either way the target is never touched.
         std::fs::remove_file(path).or_else(|_| std::fs::remove_dir(path))
     } else if meta.is_dir() {
         std::fs::remove_dir_all(path)

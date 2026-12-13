@@ -163,7 +163,6 @@ struct MonthFacts<'a> {
 }
 
 fn month_facts<'a>(ctx: &Ctx<'a>, since: NaiveDate, all: bool) -> Vec<MonthFacts<'a>> {
-    // Periods with no play are left out, not drawn as empty columns.
     let Some(first) = ctx.first_day else { return vec![] };
     let mut from = first.max(since);
     if !all {
@@ -244,7 +243,6 @@ fn strip(ctx: &Ctx, months: &[MonthFacts], selected: Option<usize>, all: bool, s
         }
     };
     if all {
-        // One cell per calendar year from the first play to this year; a year with no play is a dim cell.
         let Some(first) = ctx.first_day else { return vec![] };
         return (first.year()..=ctx.today().year())
             .map(|y| match months.iter().position(|m| m.year == y) {

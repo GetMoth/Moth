@@ -35,7 +35,6 @@ fn pick(priority: u8, date: NaiveDate, text: String) -> Pick {
 fn first_session(rw: &Rw) -> Option<Pick> {
     let s = rw.w.sessions.iter().min_by_key(|s| (s.start, s.id))?;
     let game = rw.ctx.name(&s.appid);
-    // Without older play on record, the first session Moth saw is not necessarily the period's first.
     let began_late = !rw.month && !rw.ctx.has_last_year() && s.start.date() > rw.span.from;
     let lang = rw.lang();
     let text = if began_late {

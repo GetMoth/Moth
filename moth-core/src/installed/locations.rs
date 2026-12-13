@@ -78,7 +78,6 @@ fn linux(env: &PathEnv) -> Locations {
             env.under_home(".local/share/Steam"),
             data("Steam"),
             env.under_home(".var/app/com.valvesoftware.Steam/.local/share/Steam"),
-            // Canonical's `steam` snap (Ubuntu's App Center installs it).
             env.under_home("snap/steam/common/.local/share/Steam"),
         ]),
         epic_native: some([env.under_home(".local/share/com.epicgames.eglv2/installations.jsonl"), data("com.epicgames.eglv2/installations.jsonl")]),

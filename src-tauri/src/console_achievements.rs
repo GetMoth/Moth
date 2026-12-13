@@ -102,9 +102,6 @@ fn each(appids: &[String], pace: Pace, stopped: &dyn Fn() -> bool, out: &mut Out
     }
 }
 
-// ---------------------------------------------------------------------------------------------
-// PlayStation trophies
-// ---------------------------------------------------------------------------------------------
 
 /// A GET to Sony's trophy service with the access token; tests answer from a stub.
 pub type PsnGet<'a> = &'a dyn Fn(&str, &[(&str, &str)]) -> Result<String, Miss>;
@@ -200,9 +197,6 @@ pub fn psn(get: PsnGet, base: &str, data_dir: &Path, title_ids: &[String], today
     Ok(out)
 }
 
-// ---------------------------------------------------------------------------------------------
-// Xbox achievements
-// ---------------------------------------------------------------------------------------------
 
 /// One title's achievements, page by page: `page(title_id, continuation)` answers one page.
 pub type XboxPage<'a> = &'a dyn Fn(&str, Option<&str>) -> Result<Value, Miss>;

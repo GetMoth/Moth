@@ -129,8 +129,6 @@ impl Store {
             Store::Itch => (false, false, CoverSource::None, "#6fc9bd"),
             Store::Xbox => (true, false, CoverSource::None, NEUTRAL_COLOR),
             Store::Emulated => (false, false, CoverSource::None, "#b98ad8"),
-            // Unofficial connectors: their totals are the pre-Moth hours and the sessions after, so
-            // the store-hours check (which asks about what Moth missed) doesn't apply.
             Store::PlayStation => (false, false, CoverSource::None, "#7652e6"),
             Store::Switch => (false, false, CoverSource::None, "#e38fa0"),
             Store::Ea => (false, false, CoverSource::None, "#ff4747"),

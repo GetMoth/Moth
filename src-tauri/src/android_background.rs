@@ -72,7 +72,6 @@ fn pass(dir: &Path, sealer: Option<JniSealer>, widgets: bool) -> PassAnswer {
     let now = chrono::Utc::now();
     let mut new_data = false;
     if crate::android_bridge::app_running() {
-        // The open app's routines thread checks the consoles with the same rule.
         out.log.push("INFO|consoles|background check left to the open app".into());
     } else {
         if let Some(sealer) = sealer {

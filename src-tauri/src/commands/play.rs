@@ -173,7 +173,6 @@ pub(super) fn play_on_phone(app: &tauri::AppHandle, state: &State<AppState>, con
             let stopped = if other_running { crate::live::apply(conn, &state.data_dir, Some(app), crate::live::Action::Stop).map(|_| ()).map_err(|e| e.to_string()) } else { Ok(()) };
             let timer = !recorded_by_usage;
             if recorded_by_usage {
-                // The playing line (G2) comes from usage, so the background job looks for the game soon.
                 let _ = crate::android_bridge::check_playing_soon();
             }
             let recorded = stopped.and_then(|()| if timer { start_timer(Some(app), state, conn, appid.clone()) } else { Ok(()) });
@@ -302,7 +301,6 @@ impl PlayOn<'_> {
 
     fn cloud_or_timer(&self) -> Result<PlayParts, String> {
         let PlayOn { app, state, conn, appid } = *self;
-        // Nothing here starts it, but one cloud service does (Phase 14f): Play opens that.
         let cloud = crate::cloud_play::links(conn, appid).map_err(|e| e.to_string())?;
         if let [(service, _)] = cloud.as_slice() {
             crate::cloud_play::start(app, state, conn, appid, *service)?;

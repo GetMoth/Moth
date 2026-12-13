@@ -161,7 +161,6 @@ fn span(lang: Lang, ms: i64) -> String {
     }
 }
 
-// ---- Core -------------------------------------------------------------------------------------
 
 pub fn database_line(lang: Lang, opened: Result<(), String>) -> CheckLine {
     match opened {
@@ -223,7 +222,6 @@ pub fn disk_line(lang: Lang, free_bytes: Option<u64>) -> CheckLine {
     }
 }
 
-// ---- Secrets ----------------------------------------------------------------------------------
 
 pub use crate::secrets::SecretState;
 
@@ -244,7 +242,6 @@ pub fn secret_line(lang: Lang, name: &str, state: &SecretState) -> CheckLine {
     }
 }
 
-// ---- Sync -------------------------------------------------------------------------------------
 
 pub fn fingerprint_line(lang: Lang, fingerprint: Option<&str>) -> CheckLine {
     let label = tr(lang, "Sync key");
@@ -311,7 +308,6 @@ pub fn lan_line(lang: Lang, wanted: bool, address: Option<&str>) -> CheckLine {
     }
 }
 
-// ---- Windows / Linux --------------------------------------------------------------------------
 
 pub fn focus_line(lang: Lang, available: bool, reason: &str) -> CheckLine {
     let label = tr(lang, "Focus backend");
@@ -354,7 +350,6 @@ pub fn follow_line(lang: Lang, available: bool, detail: &str) -> CheckLine {
     }
 }
 
-// ---- Android ----------------------------------------------------------------------------------
 
 pub fn usage_access_line(lang: Lang, granted: Option<bool>) -> CheckLine {
     let label = tr(lang, "Usage access");
@@ -456,7 +451,6 @@ pub fn android_lines(lang: Lang, readings: Option<&AndroidReadings>, mapped: usi
     ]
 }
 
-// ---- Stores (online) --------------------------------------------------------------------------
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct OnlineReading {
@@ -490,7 +484,6 @@ pub fn connectors_skipped_line(lang: Lang) -> CheckLine {
     pass("connectors_skipped", &tr(lang, "Stores"), tr_with(lang, "stores are tested only when you press {}", &[&tr(lang, "Test stores too")]))
 }
 
-// ---- Wording for the page ---------------------------------------------------------------------
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[cfg_attr(any(test, feature = "ts"), derive(ts_rs::TS), ts(export))]

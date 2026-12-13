@@ -82,7 +82,6 @@ fn json(store: Store, body: &str) -> Result<Value, Unread> {
     serde_json::from_str(body).map_err(|_| Unread::Changed(store, Why::NotJson))
 }
 
-// --- Steam -----------------------------------------------------------------------------------------
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 pub struct SteamOwnedGame {
@@ -122,7 +121,6 @@ pub fn steam_owned_games(body: &str) -> Result<SteamOwned, Unread> {
     }
 }
 
-// --- GOG -------------------------------------------------------------------------------------------
 
 /// One page of `embed.gog.com/account/getFilteredProducts`.
 #[derive(Debug, Clone, PartialEq)]
@@ -152,7 +150,6 @@ pub fn gog_repeated_page(listed: usize, new: usize) -> Option<Unread> {
     (listed > 0 && new == 0).then_some(Unread::Changed(Store::Gog, Why::RepeatedPage))
 }
 
-// --- Epic ------------------------------------------------------------------------------------------
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 pub struct EpicRecord {
@@ -205,7 +202,6 @@ pub fn epic_repeated_cursor() -> Unread {
     Unread::Changed(Store::Epic, Why::RepeatedPage)
 }
 
-// --- itch.io ---------------------------------------------------------------------------------------
 
 /// The first owned-keys page, already read as JSON (a body that isn't JSON fails earlier, in
 /// src-tauri's `key_http`, as the same changed answer). A page without an `owned_keys` list is a changed

@@ -32,7 +32,6 @@ fn options(inp: &CardInput, it: &PlanItem) -> Vec<ReleaseOption> {
                 let until = days_until(inp, d);
                 ReleaseOption { appid: c.appid.clone(), name: c.name.clone(), date_label: dl(lang, inp.today, d), when_label: in_days(lang, until), verdict: Some(verdict(lang, it, until)), pickable: true }
             }
-            // A goal can wait for a release with no date yet: Moth checks for the date every day.
             None => ReleaseOption { appid: c.appid.clone(), name: c.name.clone(), date_label: tr(lang, "No date yet"), when_label: tr(lang, "On your wishlist"), verdict: None, pickable: true },
         })
         .collect()
@@ -60,7 +59,6 @@ fn chosen(inp: &CardInput, it: &PlanItem) -> Option<ChosenRelease> {
             Some(ChosenRelease { appid: c.appid.clone(), name: c.name.clone(), title: dl(lang, inp.today, due), date_label: dl(lang, inp.today, due), sub: tr_with(lang, "{} has no date now", &[&c.name]), has_date: false, track: None, moved: None })
         }
         (None, None) => {
-            // Waiting for a release with no date yet: no day, no track, nothing late.
             let none = tr(lang, "No date yet");
             Some(ChosenRelease { appid: c.appid.clone(), name: c.name.clone(), title: tr_with(lang, "Before {}", &[&c.name]), date_label: none.clone(), sub: none, has_date: false, track: None, moved: None })
         }

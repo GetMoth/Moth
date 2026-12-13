@@ -58,7 +58,6 @@ pub const RENEW_WITHIN_SECS: i64 = 30 * 86_400;
 /// No challenge address is longer than this; anything longer is not drawn.
 const MAX_CHALLENGE_LEN: usize = 512;
 
-// EResult values these calls answer with.
 pub const ERESULT_OK: i32 = 1;
 const ERESULT_INVALID_PASSWORD: i32 = 5;
 const ERESULT_INVALID_PARAM: i32 = 8;
@@ -67,7 +66,6 @@ const ERESULT_ACCESS_DENIED: i32 = 15;
 const ERESULT_REVOKED: i32 = 26;
 const ERESULT_EXPIRED: i32 = 27;
 
-// ---- protobuf, by hand ----
 
 fn put_varint(out: &mut Vec<u8>, mut v: u64) {
     while v >= 0x80 {
@@ -192,7 +190,6 @@ pub fn form_value(message: &[u8]) -> String {
     STANDARD.encode(message)
 }
 
-// ---- requests ----
 
 /// `BeginAuthSessionViaQR`: the device Moth names itself as. Only the device details are sent, as the
 /// Steam app's own login library does; Steam takes the platform from them.
@@ -231,7 +228,6 @@ pub fn revoke_request(refresh_token: &str) -> Vec<u8> {
     out
 }
 
-// ---- answers ----
 
 /// What `BeginAuthSessionViaQR` gave.
 #[derive(Debug, Clone, PartialEq)]
@@ -329,7 +325,6 @@ pub fn minted(status: u16, eresult: Option<i32>, body: &[u8]) -> Minted {
     }
 }
 
-// ---- tokens ----
 
 /// The claims Moth reads from a Steam token. The signature is not checked: these only decide when
 /// to ask Steam again, and Steam checks every token it is sent.
@@ -377,7 +372,6 @@ pub fn credential_param(credential: &str) -> &'static str {
     if looks_like_jwt(credential) { "access_token" } else { "key" }
 }
 
-// ---- the QR session ----
 
 /// A QR sign-in in progress. It lives in memory only; nothing of it reaches the page but the picture.
 #[derive(Debug, Clone, PartialEq)]
@@ -449,7 +443,6 @@ impl QrSession {
     }
 }
 
-// ---- what the page shows ----
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[cfg_attr(any(test, feature = "ts"), derive(ts_rs::TS), ts(export))]

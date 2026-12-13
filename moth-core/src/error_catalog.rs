@@ -205,7 +205,6 @@ impl CatalogKind {
                 vec![tr(lang, "Wait for the download, or allow Moth to read the folder.")],
                 Some(ActionId::OpenSyncSettings),
             ),
-            // The words of the store's Changed line (`connector_state`); the report tells us which store changed.
             CatalogKind::StoreAnswerChanged => (
                 subject.map_or_else(|| tr(lang, "Can't read a store's game list"), |store| crate::connector_state::cant_read(lang, store)),
                 crate::connector_state::needs_update(lang),

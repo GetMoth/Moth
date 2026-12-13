@@ -84,7 +84,6 @@ pub fn could_be_program(f: &FolderFile, os: Os) -> bool {
         Os::Windows => is_windows_program(&name),
         Os::Linux => {
             let native_ext = [".sh", ".x86_64", ".x86", ".appimage", ".bin"].iter().any(|e| name.ends_with(e)) || !name.contains('.');
-            // A Windows program runs through Proton here (Phase 14c).
             (native_ext && f.executable && runs_natively(&name, os)) || is_windows_program(&name)
         }
         Os::Mac => false,
@@ -100,7 +99,6 @@ pub fn candidates(files: &[FolderFile], game_name: &str, record: Option<&str>, o
     let score = |f: &FolderFile| -> (u8, u8, u8, usize, std::cmp::Reverse<u64>) {
         let stem = key(file_name(&f.rel).rsplit_once('.').map_or(file_name(&f.rel), |(s, _)| s));
         let named = !game.is_empty() && !stem.is_empty() && (game.contains(&stem) || stem.contains(&game));
-        // On Linux a native build beats a Windows one in the same folder.
         let foreign = os != Os::Windows && is_windows_program(&f.rel);
         (u8::from(record != Some(f.path.as_str())), u8::from(foreign), u8::from(!named), f.rel.matches('/').count(), std::cmp::Reverse(f.size))
     };

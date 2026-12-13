@@ -138,9 +138,6 @@ pub fn since<'a>(list: &'a [ProblemRecord], since: &str) -> Vec<&'a ProblemRecor
     out
 }
 
-// ---------------------------------------------------------------------------------------------
-// Scrubbing
-// ---------------------------------------------------------------------------------------------
 
 /// What to take out of any text before it is shown, saved or sent.
 #[derive(Debug, Clone, Default)]
@@ -284,7 +281,6 @@ pub fn scrub(text: &str, ctx: &ScrubContext) -> String {
         s = s.replace(home, "~");
         s = s.replace(&home.replace('\\', "/"), "~");
     }
-    // Whole words first (addresses, tokens, account ids), so a name inside them cannot split them.
     s = s.split('\n').map(|line| line.split(' ').map(|w| scrub_word(w).unwrap_or_else(|| w.to_string())).collect::<Vec<_>>().join(" ")).collect::<Vec<_>>().join("\n");
     let mut names: Vec<&String> = ctx.names.iter().filter(|n| n.trim().chars().count() >= 3).collect();
     names.sort_by_key(|n| std::cmp::Reverse(n.len()));
@@ -308,9 +304,6 @@ pub fn scrub(text: &str, ctx: &ScrubContext) -> String {
     scrub_paths(&s)
 }
 
-// ---------------------------------------------------------------------------------------------
-// Crashes: the run marker
-// ---------------------------------------------------------------------------------------------
 
 /// Written at start, removed on a clean exit. Left behind, it means the run did not close.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -348,9 +341,6 @@ pub fn left_behind(marker: &RunMarker, boot_time_now: u64, problems: &[ProblemRe
     Some(CrashNote { started_at: marker.started_at.clone(), panic, last_alive: marker.last_alive.clone() })
 }
 
-// ---------------------------------------------------------------------------------------------
-// Health and screen usage
-// ---------------------------------------------------------------------------------------------
 
 /// The state of this install, written at start and once a day.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -419,9 +409,6 @@ pub fn feature_url(health: &HealthSnapshot) -> String {
     format!("{}&version={}", issue_base(FEATURE_TEMPLATE, ""), encode(&format!("{} ({})", health.version, health.build)))
 }
 
-// ---------------------------------------------------------------------------------------------
-// Toasts
-// ---------------------------------------------------------------------------------------------
 
 pub fn saved_toast(lang: crate::i18n::Lang, path: &str) -> String {
     crate::i18n::tr_with(lang, "Report saved to {}.", &[path])

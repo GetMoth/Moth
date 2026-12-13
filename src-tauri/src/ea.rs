@@ -55,9 +55,6 @@ fn save_secret(data_dir: &Path, secret: &EaSecret) -> anyhow::Result<()> {
     crate::secrets::save(&auth_path(data_dir, Connector::Ea), &serde_json::to_vec(secret)?)
 }
 
-// ---------------------------------------------------------------------------------------------
-// Reading the account
-// ---------------------------------------------------------------------------------------------
 
 /// One GraphQL call: the answer's text, or the kind of failure. A 401/403, or an answer whose errors
 /// say the token was refused, is a sign-in problem; other errors without data are counted (three in a
@@ -134,9 +131,6 @@ pub fn read_account(url: &str, token: &str, go: &dyn Fn() -> Result<(), Failure>
     Ok(EaRead { player, games, played, unasked, complete: whole && skipped == 0 })
 }
 
-// ---------------------------------------------------------------------------------------------
-// What a read records
-// ---------------------------------------------------------------------------------------------
 
 /// Applies one read of account `user_id`: the gains since the account's last poll become sessions
 /// (source `ea`, device PC), the games and totals go to its `ea:<user id>` bucket, and the poll is

@@ -34,7 +34,6 @@ mod imp {
     pub fn capture(logs_dir: &Path) -> bool {
         let Ok(file) = super::rotate(logs_dir) else { return false };
         // SAFETY: both descriptors are valid; stderr is replaced atomically and the file's own
-        // descriptor closes when `file` drops, leaving descriptor 2 as the only handle.
         unsafe { dup2(file.as_raw_fd(), 2) == 2 }
     }
 }

@@ -43,9 +43,6 @@ pub struct GameCard {
     pub dropped: bool,
     pub queue_position: Option<usize>,
     pub last_played: Option<String>,
-    // Raw HowLongToBeat bands, independent of `target_hours` (which can be
-    // a manual override or the "extra"/"full" goal instead of main) --
-    // MOTH_V2_SPEC.md Phase 1's "You vs other players" needs all three.
     pub hltb_main: Option<f64>,
     pub hltb_extra: Option<f64>,
     pub hltb_completionist: Option<f64>,
@@ -58,17 +55,10 @@ pub struct GameCard {
     /// they picked another. It only applies while `time_source` is HowLongToBeat.
     pub length_choice: crate::goal::Length,
     pub prediction: Option<crate::estimate::Estimate>,
-    // MOTH_V2_SPEC.md Phase 4 Q5: true when the user explicitly set this game
-    // aside (not yet cleared by a later session) -- `state` already reads
-    // "stalled" in that case (planner::apply_set_aside), this just tells the
-    // frontend it was a deliberate action rather than mere inactivity.
     pub set_aside: bool,
     pub set_aside_since: Option<String>,
-    // MOTH_V2_SPEC.md Phase 8: honest release-date status; Steam appdetails only (Q6), never a fabricated date.
     pub release_status: crate::planner::ReleaseStatus,
-    // MOTH_V2_SPEC.md Phase 8: wishlist "match %", reusing Phase 2's genre-mix taste model.
     pub wishlist_match_pct: Option<f64>,
-    // MOTH_V2_SPEC.md Phase 8: per-game release-day alert bell.
     pub wishlist_alert: bool,
     /// Hours the user added to (or took off) what Moth tracked; already in `played_hours`.
     pub hour_fix: f64,
@@ -160,7 +150,6 @@ pub fn estimate_game(g: &GameCard) -> crate::estimate::EstimateGame {
 pub fn build_cards<Tz: chrono::TimeZone + Copy>(input: CardsInput, prefs: &Prefs, today: NaiveDate, tz: Tz) -> Vec<GameCard> {
     let CardsInput { owned, mut kinds, hltb, achievements, genres, release_dates, session_hours, phone_hours, session_counts, sessions, lang } = input;
     let last_played = last_played_by_appid(&sessions);
-    // MOTH_V2_SPEC.md Phase 8: reuses the same genre-hours model Overview's Taste tab uses, not a second scorer.
     let genre_mix_hours = stats::genre_mix(&sessions, &genres, stats::GENRE_MIX_MIN_HOURS).unwrap_or_default();
     let mut sessions_by: HashMap<String, Vec<domain::Session>> = HashMap::new();
     for s in sessions {
