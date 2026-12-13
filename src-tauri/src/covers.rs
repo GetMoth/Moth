@@ -959,7 +959,7 @@ mod tests {
         let dir = scratch("fallback");
         let (s, routed) = run_with(&dir, &[game("10", "Counter", 5)], &quiet(), |u| if u.ends_with("header.jpg") { Reply::Body(png(460, 215)) } else { Reply::NotFound }, false, SystemTime::now());
         assert_eq!(s.stored, 1);
-        assert_eq!(routed.steam_calls.load(Ordering::SeqCst), 2);
+        assert_eq!(routed.steam_calls.load(Ordering::SeqCst), 3);
         assert!(dir.join("10_wide.png").exists() && dir.join("10_cover.miss").exists(), "a tall cover is still wanted later");
         assert!(url(&dir, "10").unwrap().contains("10_wide.png") && url(&dir, "10").unwrap().ends_with("&fit=wide"));
         std::fs::remove_dir_all(&dir).ok();
@@ -1264,7 +1264,7 @@ mod tests {
         let stub = lutris_stub(&["Counter"]);
         let (s, routed) = run_with(&dir, &[game("10", "Counter", 5)], &stub, nothing_at_steam, true, SystemTime::now());
         assert_eq!(s.planned, 1, "the store job; Lutris waits for the next run");
-        assert!(stub.requests().is_empty() && routed.steam_calls.load(Ordering::SeqCst) == 3, "two plain CDN paths, then the store API");
+        assert!(stub.requests().is_empty() && routed.steam_calls.load(Ordering::SeqCst) == 4, "three plain CDN paths, then the store API");
         let (second, _) = run_with(&dir, &[game("10", "Counter", 5)], &stub, nothing_at_steam, true, SystemTime::now());
         assert_eq!((second.planned, second.stored), (1, 1));
         assert!(url(&dir, "10").unwrap().contains("10_lutris.png"));
@@ -1288,7 +1288,7 @@ mod tests {
     #[test]
     fn uncached_steam_games_fall_back_to_the_cdn_and_others_to_the_placeholder() {
         let dir = scratch("cdn");
-        assert_eq!(url(&dir, "10").unwrap(), "https://cdn.cloudflare.steamstatic.com/steam/apps/10/library_600x900.jpg");
+        assert_eq!(url(&dir, "10").unwrap(), "https://cdn.cloudflare.steamstatic.com/steam/apps/10/library_600x900_2x.jpg");
         assert_eq!((url(&dir, "gog:5"), url(&dir, "local:x")), (None, None));
         let map = cover_urls(&dir, &["10".into(), "local:x".into()]);
         assert_eq!(map.len(), 1);

@@ -89,10 +89,10 @@ pub fn sanitize_art_key(appid: &str) -> Option<String> {
     (!key.is_empty() && key.len() <= 80 && key.chars().all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-')).then_some(key)
 }
 
-/// The tall store cover, then the wide header some old titles have instead.
-pub fn steam_cover_urls(appid: &str) -> [String; 2] {
+/// The 2x tall store cover, then the 1x cover and the wide header some old titles have instead.
+pub fn steam_cover_urls(appid: &str) -> [String; 3] {
     let base = format!("https://cdn.cloudflare.steamstatic.com/steam/apps/{appid}");
-    [format!("{base}/library_600x900.jpg"), format!("{base}/header.jpg")]
+    [format!("{base}/library_600x900_2x.jpg"), format!("{base}/library_600x900.jpg"), format!("{base}/header.jpg")]
 }
 
 /// What is on disk for one game, in whole days.
@@ -278,8 +278,9 @@ mod tests {
     #[test]
     fn urls_name_the_cover_then_the_header() {
         let u = steam_cover_urls("10");
-        assert!(u[0].ends_with("/apps/10/library_600x900.jpg"));
-        assert!(u[1].ends_with("/apps/10/header.jpg"));
+        assert!(u[0].ends_with("/apps/10/library_600x900_2x.jpg"));
+        assert!(u[1].ends_with("/apps/10/library_600x900.jpg"));
+        assert!(u[2].ends_with("/apps/10/header.jpg"));
     }
 
     #[test]

@@ -247,7 +247,7 @@ export function releaseBody(manifest) {
     "|---|---|---|",
     ...manifest.assets.map((a) => `| ${name(a.url)} | ${mib(a.size)} | \`${a.sha256}\` |`),
     "",
-    "The installers are not code-signed yet. Check a download against `SHA256SUMS.txt`.",
+    "The installers are not code-signed yet. Verify a download against `SHA256SUMS.txt`.",
     "",
   ].join("\n");
 }
