@@ -1,7 +1,7 @@
 # Maintainer: GetMoth <mothtracker@gmail.com>
 pkgname=moth-bin
 _pkgname=moth
-pkgver=0.1.2
+pkgver=0.1.3
 pkgrel=1
 pkgdesc="Record your play and plan your game backlog"
 arch=('x86_64')
@@ -16,9 +16,9 @@ source=("Moth_${pkgver}_amd64.deb::https://github.com/GetMoth/Moth/releases/down
         "app.getmoth.moth.desktop"
         "app.getmoth.moth.metainfo.xml")
 noextract=("Moth_${pkgver}_amd64.deb")
-sha256sums=('bdc1b94e80c87b19d06212153a8fda5754c80e20114ff9c92624c9cafcb7edc9'
+sha256sums=('aa763883ab9553d92cbea0d0124bd9a882e9a3d69da33d724124ebbf8b5cb269'
             '60171ca1205a168094976e9e5a35f6583bd9a6a5e5da76a6e3cca197ed17d2bc'
-            '01f11dbe24fcf7967647068bb5349a1e57a488a1b4ef58ef486b5da1d029af72')
+            '556701a3c55e378771cb25a6d698b901ca8cd43e42e34cc2526a7ec7b190f21e')
 
 prepare() {
   mkdir -p deb
