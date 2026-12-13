@@ -111,20 +111,28 @@ fn process_refresh() -> sysinfo::ProcessRefreshKind {
     sysinfo::ProcessRefreshKind::nothing().with_cmd(sysinfo::UpdateKind::Always).with_exe(sysinfo::UpdateKind::Always).with_user(sysinfo::UpdateKind::OnlyIfNotSet).with_cpu().without_tasks()
 }
 
-/// Inside a Flatpak the host's processes, read in one `flatpak-spawn --host` call; a read that failed
-/// leaves no processes. Everywhere else `sysinfo`, as before.
-pub fn refresh_processes(sys: &mut Procs) {
+pub fn refresh_processes(sys: &mut Procs) -> bool {
     if crate::flatpak::sandboxed() {
-        sys.list = crate::flatpak::host_processes().unwrap_or_else(|| {
-            log::warn!("watch: the host's processes could not be read");
-            HashMap::new()
-        });
-        sys.own = crate::flatpak::own_user();
-        return;
+        return apply_host_processes(sys, crate::flatpak::host_processes(), crate::flatpak::own_user());
     }
     sys.sys.refresh_processes_specifics(sysinfo::ProcessesToUpdate::All, true, process_refresh());
     sys.own = sysinfo::get_current_pid().ok().and_then(|pid| sys.sys.process(pid)).and_then(|p| p.user_id()).cloned();
     sys.list = sys.sys.processes().iter().map(|(pid, p)| read(pid, p)).collect();
+    true
+}
+
+fn apply_host_processes(sys: &mut Procs, host: Option<HashMap<u32, Proc>>, own: Option<sysinfo::Uid>) -> bool {
+    match host {
+        Some(list) => {
+            sys.list = list;
+            sys.own = own;
+            true
+        }
+        None => {
+            log::warn!("watch: the host's processes could not be read");
+            false
+        }
+    }
 }
 
 /// The programs the watcher matches by name: each game's registered executable and, for emulated
@@ -198,5 +206,16 @@ mod tests {
         let mut sys = Procs::default();
         refresh_processes(&mut sys);
         assert_eq!(focused_appid(&sys, std::process::id() as i32, &pid_appid).as_deref(), Some("gog:1"));
+    }
+
+    #[test]
+    fn a_failed_host_read_keeps_the_previous_process_list_and_returns_false() {
+        let mut sys = Procs::default();
+        let mut initial = HashMap::new();
+        initial.insert(42, Proc { parent: Some(1), user: None, cpu: 1.0, name: "game".into(), exe_name: None, cmdline: "game".into(), env: Some(vec![]) });
+        assert!(apply_host_processes(&mut sys, Some(initial), None));
+        assert!(sys.list.contains_key(&42));
+        assert!(!apply_host_processes(&mut sys, None, None));
+        assert!(sys.list.contains_key(&42));
     }
 }

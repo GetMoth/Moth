@@ -140,7 +140,9 @@ impl<'a> Watcher<'a> {
             launchers_or_note(&mut self.conn, self.repo_root, self.debug, &mut self.last_launcher_error);
         }
         let snapshot_at = std::time::Instant::now();
-        refresh_processes(&mut self.sys);
+        if !refresh_processes(&mut self.sys) {
+            return Ok(());
+        }
         let now = chrono::Utc::now();
         let gap_secs = self.last_poll.map(|p| (now - p).num_milliseconds() as f64 / 1000.0);
         Poller { conn: &self.conn, data_dir: self.data_dir, repo_root: self.repo_root, idle: &self.idle, focus: self.focus.as_ref(), focus_ok: self.focus_ok, debug: self.debug, app_handle: self.app_handle, gap_secs, roots: &self.roots }.poll(&self.sys, snapshot_at)?;
