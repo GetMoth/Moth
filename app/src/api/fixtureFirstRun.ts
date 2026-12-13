@@ -182,9 +182,6 @@ export function firstRunFixture(play: (appid: string) => Promise<PlayResult>): F
       resume = { ...resume, step, hours_set: resume.hours_set || h !== undefined || (step >= 3 && step <= 7) };
       return Promise.resolve({ ...resume });
     },
-    // The Steam window and the QR sign-in are off in Rust (STEAM_WINDOW_SHIPPED, STEAM_QR_SHIPPED): starting either is
-    // refused and poll has nothing in flight, as the app's are. So is the profile name (STEAM_PROFILE_SHIPPED): Steam
-    // connects with the key dialog only.
     steamLoginStart: () => Promise.reject(new Error(NO_SIGN_IN)),
     steamLoginCancel: () => Promise.resolve(),
     steamQrStart: () => Promise.reject(new Error(NO_SIGN_IN)),

@@ -72,8 +72,6 @@ export function Picks({ picks, live, startHere, without, onOpen, onPlay }: Picks
   }
   const current = picks.slots[slot] ?? picks.slots[0];
   const shown = current?.picks.filter((p) => p.appid !== without) ?? [];
-  // Picking a length (not the default) is what the opt-in "Time's up" note counts from; the last
-  // chip, All evening, asks for no note.
   const pick = (i: number) => {
     setSlot(i);
     const chosen = picks.slots[i];

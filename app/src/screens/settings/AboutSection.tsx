@@ -36,7 +36,7 @@ export function AboutMore({ section }: { section: AboutView }) {
       await navigator.clipboard.writeText(section.command);
       toast(section.copied);
     } catch {
-      // The webview may block the clipboard; the command is on screen as selectable text.
+      return;
     }
   };
   return (

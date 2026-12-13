@@ -14,9 +14,6 @@ import "./styles/index.css";
 
 const api = await detectApi();
 performance.mark("moth:api");
-// The calls before the first frame go out together: covers and theme packs do not depend on the rest, and the shell prefs and the
-// UI copy only need the device locale first (the backend resolves "language: auto" from it). One after another they were five or six
-// IPC round trips before anything drew; now two. Everything is still applied in the old order once all have answered.
 const locale = api.setDeviceLocale(navigator.language).catch(() => undefined);
 const [prefs, copy] = await Promise.all([
   locale.then(() => api.getShellPrefs().catch(() => null)),
@@ -63,7 +60,6 @@ if (import.meta.env.DEV) {
   }
 }
 
-// Startup marks for scripts/perf/startup.js and the WebKit inspector's timeline.
 performance.mark("moth:render");
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

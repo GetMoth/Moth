@@ -23,7 +23,6 @@ export function rowWindow(rows: number, rowH: number, top: number, viewport: num
   const last = Math.ceil((viewport - top) / rowH);
   let start = Math.max(0, Math.min(rows, first - screen));
   let end = Math.max(start, Math.min(rows, last + screen));
-  // Never fewer than a screen of rows: a grid still below the fold (shelves above it) keeps its first rows for the D-pad to reach.
   end = Math.min(rows, Math.max(end, start + screen));
   start = Math.max(0, Math.min(start, end - screen));
   if (keep !== null && keep >= 0 && keep < rows) {
@@ -81,14 +80,12 @@ export function useWindowed<T>(items: ReadonlyArray<T>, ref: RefObject<HTMLEleme
   const on = items.length > WINDOW_FROM;
   const [geo, setGeo] = useState<Geometry | null>(null);
   const windowed = on && geo !== null;
-  // Mounts progressively until the window can decide (a short list, or no layout read yet).
   const progressive = useProgressive(windowed ? NONE : items) as ReadonlyArray<T>;
   const [force, setForce] = useState(0);
   const [win, setWin] = useState<RowWindow | null>(null);
   const rows = geo ? Math.ceil(items.length / geo.cols) : 0;
   const end = on && geo && win ? Math.min(win.end, rows) : 0;
   const start = on && geo && win ? Math.min(win.start, end) : 0;
-  // What the last render used, for the measurements that run after it (scroll, focus, resize).
   const live = useRef({ items, geo, idOf, start, on });
   useLayoutEffect(() => {
     live.current = { items, geo, idOf, start, on };
@@ -110,7 +107,6 @@ export function useWindowed<T>(items: ReadonlyArray<T>, ref: RefObject<HTMLEleme
       const index = owner ? all.findIndex((t) => id(t) === owner) : -1;
       if (index >= 0) keep = Math.floor(index / g.cols);
     }
-    // Where row 0 would be: the first mounted item, less the rows the window leaves out above it.
     const origin = (mounted[0]?.getBoundingClientRect().top ?? el.getBoundingClientRect().top) - live.current.start * g.rowH;
     const next = rowWindow(rows, g.rowH, origin, window.innerHeight, keep);
     setWin((cur) => (cur && cur.start === next.start && cur.end === next.end ? cur : next));
@@ -129,7 +125,6 @@ export function useWindowed<T>(items: ReadonlyArray<T>, ref: RefObject<HTMLEleme
     };
     window.addEventListener("scroll", soon, { passive: true });
     window.addEventListener("resize", soon);
-    // Focus moves at key-repeat speed: the window follows it at once, so the next Tab or arrow already finds the next row.
     document.addEventListener("focusin", update);
     const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(soon);
     if (ref.current) ro?.observe(ref.current);

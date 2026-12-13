@@ -41,7 +41,7 @@ function store(tier: PerfTier) {
   try {
     localStorage.setItem(KEY, JSON.stringify({ tier, at: Date.now() } satisfies Stored));
   } catch {
-    // Private storage off: Auto still works for this run.
+    return;
   }
 }
 
@@ -50,7 +50,7 @@ export function resetStored() {
   try {
     localStorage.removeItem(KEY);
   } catch {
-    // Private storage off: nothing was remembered.
+    return;
   }
 }
 
