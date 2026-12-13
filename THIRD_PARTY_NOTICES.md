@@ -238,7 +238,7 @@ Normal dependencies of moth-core and src-tauri for the shipped targets (x86_64-u
 | gethostname | 1.1.0 | Apache-2.0 | src-tauri | https://codeberg.org/swsnr/gethostname.rs.git |
 | getrandom | 0.2.17 | MIT OR Apache-2.0 | src-tauri | https://github.com/rust-random/getrandom |
 | getrandom | 0.3.4 | MIT OR Apache-2.0 | src-tauri | https://github.com/rust-random/getrandom |
-| getrandom | 0.4.3 | MIT OR Apache-2.0 | src-tauri | https://github.com/rust-random/getrandom |
+| getrandom | 0.4.4 | MIT OR Apache-2.0 | src-tauri | https://github.com/rust-random/getrandom |
 | gio | 0.22.11 | MIT | src-tauri | https://github.com/gtk-rs/gtk-rs-core |
 | gio-sys | 0.22.11 | MIT | src-tauri | https://github.com/gtk-rs/gtk-rs-core |
 | glib | 0.22.11 | MIT | src-tauri | https://github.com/gtk-rs/gtk-rs-core |
@@ -417,9 +417,9 @@ Normal dependencies of moth-core and src-tauri for the shipped targets (x86_64-u
 | secret-service | 4.0.0 | MIT OR Apache-2.0 | src-tauri | https://github.com/hwchen/secret-service-rs.git |
 | selectors | 0.41.0 | MPL-2.0 | src-tauri | https://github.com/servo/stylo |
 | semver | 1.0.28 | MIT OR Apache-2.0 | src-tauri | https://github.com/dtolnay/semver |
-| serde | 1.0.229 | MIT OR Apache-2.0 | moth-core, src-tauri | https://github.com/serde-rs/serde |
-| serde_core | 1.0.229 | MIT OR Apache-2.0 | moth-core, src-tauri | https://github.com/serde-rs/serde |
-| serde_derive | 1.0.229 | MIT OR Apache-2.0 | moth-core, src-tauri | https://github.com/serde-rs/serde |
+| serde | 1.0.230 | MIT OR Apache-2.0 | moth-core, src-tauri | https://github.com/serde-rs/serde |
+| serde_core | 1.0.230 | MIT OR Apache-2.0 | moth-core, src-tauri | https://github.com/serde-rs/serde |
+| serde_derive | 1.0.230 | MIT OR Apache-2.0 | moth-core, src-tauri | https://github.com/serde-rs/serde |
 | serde_derive_internals | 0.29.1 | MIT OR Apache-2.0 | src-tauri | https://github.com/serde-rs/serde |
 | serde_json | 1.0.157 | MIT OR Apache-2.0 | moth-core, src-tauri | https://github.com/serde-rs/json |
 | serde_repr | 0.1.21 | MIT OR Apache-2.0 | src-tauri | https://github.com/dtolnay/serde-repr |
@@ -752,7 +752,7 @@ Used by:
 - gdkx11-sys 0.19.0
 - getrandom 0.2.17: Copyright (c) 2018-2024 The rust-random Project Developers; Copyright (c) 2014 The Rust Project Developers
 - getrandom 0.3.4: Copyright (c) 2018-2025 The rust-random Project Developers; Copyright (c) 2014 The Rust Project Developers
-- getrandom 0.4.3: Copyright (c) 2018-2026 The rust-random Project Developers; Copyright (c) 2014 The Rust Project Developers
+- getrandom 0.4.4: Copyright (c) 2018-2026 The rust-random Project Developers; Copyright (c) 2014 The Rust Project Developers
 - gio 0.22.11
 - gio-sys 0.22.11
 - glib 0.22.11
@@ -868,9 +868,9 @@ Used by:
 - scopeguard 1.2.0: Copyright (c) 2016-2019 Ulrik Sverdrup "bluss" and scopeguard developers
 - secret-service 4.0.0: Copyright (c) 2016 secret-service Developers
 - semver 1.0.28
-- serde 1.0.229
-- serde_core 1.0.229
-- serde_derive 1.0.229
+- serde 1.0.230
+- serde_core 1.0.230
+- serde_derive 1.0.230
 - serde_derive_internals 0.29.1
 - serde_json 1.0.157
 - serde_repr 0.1.21
@@ -1503,9 +1503,9 @@ Used by:
 - rustversion 1.0.23
 - ryu 1.0.23
 - semver 1.0.28
-- serde 1.0.229
-- serde_core 1.0.229
-- serde_derive 1.0.229
+- serde 1.0.230
+- serde_core 1.0.230
+- serde_derive 1.0.230
 - serde_derive_internals 0.29.1
 - serde_json 1.0.157
 - serde_repr 0.1.21
@@ -2928,7 +2928,7 @@ Used by:
 
 - getrandom 0.2.17
 - getrandom 0.3.4
-- getrandom 0.4.3
+- getrandom 0.4.4
 - rand_chacha 0.3.1
 
 ```text
