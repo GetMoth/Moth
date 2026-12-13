@@ -44,7 +44,6 @@ pub fn release_cloud_games(conn: &Connection, steam_id: &str) -> Result<()> {
 pub fn shown_buckets(conn: &Connection, steam_id: Option<&str>) -> Result<Vec<String>> {
     let mut out: Vec<String> = vec![steam_id.unwrap_or(CLOUD_BUCKET).to_string()];
     out.extend(key_store_buckets(conn)?);
-    // PlayStation and Switch (Phase 15c/d): only while experimental connectors are on.
     out.extend(crate::unofficial_connectors::buckets(conn)?);
     Ok(out)
 }

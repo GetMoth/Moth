@@ -7,12 +7,8 @@ use crate::numeric::round;
 
 pub const SHORT_GAME_HOURS: f64 = 10.0;
 pub const LONG_GAME_HOURS: f64 = 40.0;
-// MOTH_V2_SPEC.md Phase 8: named so the wishlist taste-match reuses the same threshold Overview's genre_mix call already had inline.
 pub const GENRE_MIX_MIN_HOURS: f64 = 20.0;
 
-// MOTH_V2_SPEC.md Phase 3: the one place "which day starts a week" is
-// decided, so every week bucket in the app (Sessions' own grid included)
-// agrees with prefs.week_start instead of a second hardcoded Monday.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum WeekStart {
     Monday,
@@ -87,7 +83,6 @@ pub fn totals_by_game(sessions: &[Session], since: Option<NaiveDate>, until: Opt
     }
 
     let mut ordered: Vec<(String, GameTotals)> = order.into_iter().map(|appid| (appid.clone(), by_game.remove(&appid).unwrap())).collect();
-    // Most hours first; a total that is not a number (a broken minutes value) goes last instead of panicking.
     ordered.sort_by(|a, b| b.1.hours.partial_cmp(&a.1.hours).unwrap_or_else(|| a.1.hours.is_nan().cmp(&b.1.hours.is_nan())));
     for (_, g) in ordered.iter_mut() {
         g.hours = round(g.hours, 1);

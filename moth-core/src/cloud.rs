@@ -75,7 +75,6 @@ fn xbox(url: &Url) -> Option<CloudLink> {
         return None;
     }
     let raw_slug = segments[segments.len() - 2];
-    // An escaped character (`%7C` for `|`) is dropped whole.
     let mut slug = String::new();
     let mut skip = 0;
     for c in raw_slug.chars() {
@@ -99,7 +98,6 @@ fn is_uuid(s: &str) -> bool {
 
 fn geforce_now(url: &Url) -> Option<CloudLink> {
     let in_query = url.query_pairs().find(|(k, _)| k == "game-id").map(|(_, v)| v.into_owned());
-    // The site keeps it after `#` too (`/mall/#/deeplink?game-id=…`).
     let in_fragment = || url.fragment().and_then(|f| f.split_once('?')).and_then(|(_, q)| url::form_urlencoded::parse(q.as_bytes()).find(|(k, _)| k == "game-id").map(|(_, v)| v.into_owned()));
     let id = in_query.or_else(in_fragment)?.to_ascii_lowercase();
     is_uuid(&id).then(|| CloudLink { service: Service::GeforceNow, url: format!("https://play.geforcenow.com/games?game-id={id}&utm_source=moth&utm_campaign=play"), service_id: id })

@@ -91,7 +91,6 @@ pub(super) fn load_queue(conn: &Connection, uuid: &str) -> Result<Vec<String>> {
     Ok(rows)
 }
 
-// Composite (appid, kind) key folded into "appid:kind", like `dismissed_gaps`.
 pub(super) fn load_worth_noting(conn: &Connection, uuid: &str) -> Result<HashMap<String, String>> {
     let mut stmt = conn.prepare("SELECT appid, kind, state FROM prefs_worth_noting WHERE uuid = ?1")?;
     let mut out = HashMap::new();

@@ -13,7 +13,6 @@ pub(super) struct WatchCtx<'a> {
     app_handle: Option<&'a tauri::AppHandle>,
 }
 
-// Dedup is notification_log, so this fires at most once per game, ever.
 /// Runs the once-per-calendar-day wishlist release-alert check (MOTH_V2_SPEC.md Phase 8), returning the date to remember; only advances past `last_alert_check_date` on success, so a transient failure retries the same day.
 pub(super) fn check_daily_wishlist_alerts(conn: &Connection, data_dir: &Path, app_handle: Option<&tauri::AppHandle>, today_str: &str, last_alert_check_date: Option<String>) -> Option<String> {
     if last_alert_check_date.as_deref() == Some(today_str) {

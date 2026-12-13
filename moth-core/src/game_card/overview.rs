@@ -55,7 +55,6 @@ pub(super) fn unofficial_devices(inp: &CardInput) -> Vec<&'static str> {
         } else if c.store == crate::stores::Store::Switch.name() {
             out.push("Switch");
         }
-        // An EA copy (G9) puts its hours on "PC", which Moth's own watcher shares: the device isn't tagged.
     }
     out
 }

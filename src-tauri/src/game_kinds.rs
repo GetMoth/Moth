@@ -56,7 +56,6 @@ fn meta_for(appid: &str, fresh: &HashMap<String, StoreMeta>, rows: &HashMap<Stri
 fn write_verdicts(conn: &Connection, entries: &[(&String, &StoreMeta, &Verdict, Option<&str>)]) -> Result<()> {
     let at = chrono::Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Secs, true);
     crate::db::write(conn, |tx| {
-    // Compiled once for the whole library, not once per entry.
     let mut upsert = tx.prepare_cached(
         "INSERT INTO game_kinds (appid, kind, reason, source, confidence, parent, meta, decided_at, announced) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, 0)
          ON CONFLICT(appid) DO UPDATE SET

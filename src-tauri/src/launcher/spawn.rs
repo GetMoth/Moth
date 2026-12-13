@@ -118,7 +118,6 @@ fn own_process_group(cmd: &mut Command) {
     #[cfg(unix)]
     {
         use std::os::unix::process::CommandExt;
-        // Its own process group: Ctrl+C in a terminal running Moth, or Moth quitting, doesn't take the game with it.
         cmd.process_group(0);
     }
     #[cfg(windows)]

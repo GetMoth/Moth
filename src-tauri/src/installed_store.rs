@@ -121,7 +121,6 @@ pub fn apply_scan_removing(conn: &Connection, installs: &[Install], now: &str, r
     crate::db::write(conn, |tx| {
     let mut applied = Applied::default();
     let before: HashMap<String, InstalledRow> = load_installed(tx)?;
-    // New is "not in the table before this scan, nor written earlier in it": `before` answers what a query per install did.
     let mut written: HashSet<&str> = HashSet::new();
     for install in installs {
         let new = !before.contains_key(&install.appid) && !written.contains(install.appid.as_str());
@@ -170,7 +169,6 @@ fn under(path: &str, dir: &str) -> bool {
 /// in which case it follows the install. With `remove_stale`, what Moth wrote for an Epic game that
 /// is no longer installed is removed again; `previous` is `installed_games` as it was before this scan.
 pub fn feed_watcher(conn: &Connection, installs: &[Install], previous: &HashMap<String, InstalledRow>, hidden: Option<&HashSet<String>>, remove_stale: bool) -> Result<()> {
-    // Every Steam install's folder is written again on each scan: one transaction for them all, not one each.
     crate::db::write(conn, |conn| feed_watcher_in(conn, installs, previous, hidden, remove_stale))
 }
 

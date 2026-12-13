@@ -32,7 +32,6 @@ pub struct ItchRead {
 /// in a row (the server ignored the page number) or `MAX_PAGES` end it early, as a partial read.
 /// A first page that is not an owned-keys list is a failure, not an empty library.
 pub fn read_library(lang: Lang, net: &ConnectorNet, auth: &KeyAuth, gate: &Gate) -> anyhow::Result<Option<ItchRead>> {
-    // A changed answer keeps the localized sentence it always had; only the error's type classifies it.
     let fail = |f: Failure| {
         let text = f.sentence(lang, Store::Itch);
         if f == Failure::Unreadable { crate::store_unreadable::error(text) } else { anyhow::anyhow!(text) }

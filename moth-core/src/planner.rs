@@ -50,8 +50,6 @@ pub fn game_state(
     "playing".into()
 }
 
-// MOTH_V2_SPEC.md Phase 4 Q5: explicit Set aside overrides the derived state
-// until a session after `set_aside_at` exists; beaten/endless outrank it.
 pub fn apply_set_aside(state: String, last_played: Option<NaiveDate>, set_aside_at: Option<NaiveDate>) -> String {
     if state == "beaten" || state == "endless" {
         return state;
@@ -201,7 +199,6 @@ pub struct Archetype {
     pub why: String,
 }
 
-// Below this many sessions in the period, any classification would be a guess dressed as a pattern.
 pub const ARCHETYPE_MIN_SESSIONS: usize = 5;
 
 /// Scores five candidate archetypes against a period's shape and returns the
@@ -219,7 +216,6 @@ pub fn classify_archetype(lang: Lang, input: &ArchetypeInput) -> Option<Archetyp
     let late_share = (input.late_hours / input.total_hours).clamp(0.0, 1.0);
     let avg_session = crate::format::fh(input.total_hours / input.total_sessions as f64);
 
-    // MOTH_V2_SPEC.md Phase 6 fix #2: missing median must exclude the median-based candidates, never substitute 0.
     let mut candidates = vec![
         (tr(lang, "The Night Finisher"), late_share * finish_rate, tr_with(lang, "{}% of your hours come after 21:00, usually {} at a time, and you finish your games.", &[&i18n::decimal(lang, late_share * 100.0, 0), &avg_session])),
         (tr(lang, "The Completionist"), finish_rate * (1.0 - endless_share), tr_with(lang, "You finish {}% of what you start.", &[&i18n::decimal(lang, finish_rate * 100.0, 0)])),
@@ -229,7 +225,6 @@ pub fn classify_archetype(lang: Lang, input: &ArchetypeInput) -> Option<Archetyp
         candidates.push((tr(lang, "The Marathoner"), (median / 180.0).min(1.0), tr_plural_grouped_with(lang, median.round() as i64, "Your median session is {} minute. Sessions are long.", "Your median session is {} minutes. Sessions are long.", &[])));
         candidates.push((tr(lang, "The Sprinter"), (1.0 - median / 90.0).max(0.0), tr_plural_grouped_with(lang, median.round() as i64, "Your median session is {} minute. Sessions are short.", "Your median session is {} minutes. Sessions are short.", &[])));
     }
-    // Fixed candidate order breaks ties deterministically in favor of the earlier (more specific) archetype.
     let (name, score, why) = candidates.into_iter().fold(None, |best: Option<(String, f64, String)>, cur| match &best {
         Some(b) if b.1 >= cur.1 => best,
         _ => Some(cur),
@@ -244,7 +239,6 @@ pub fn classify_archetype(lang: Lang, input: &ArchetypeInput) -> Option<Archetyp
     Some(Archetype { name, rank, why })
 }
 
-// MOTH_V2_SPEC.md Phase 8 Q6: a status chip within this many days counts as "soon" (shows the weekday), matching the reference's fixtures.
 pub const RELEASE_SOON_DAYS: i64 = 7;
 
 #[derive(Debug, Clone, PartialEq, serde::Serialize)]
@@ -278,7 +272,6 @@ pub fn release_status(lang: Lang, raw_date: Option<&str>, coming_soon: bool, tod
         return ReleaseStatus { label: tr(lang, "Release date unknown"), category: "unknown".to_string(), days_until: None };
     };
     let Some(date) = parse_steam_release_date(raw) else {
-        // Real Steam text that isn't a plain calendar date (e.g. "Q1 2027", "To be announced") -- shown as-is, not discarded, but the category comes from coming_soon rather than being assumed "upcoming" (that mislabels an already-released game's odd text).
         let category = if coming_soon { "upcoming" } else { "out_now" };
         return ReleaseStatus { label: raw.to_string(), category: category.to_string(), days_until: None };
     };
@@ -294,7 +287,6 @@ pub fn release_status(lang: Lang, raw_date: Option<&str>, coming_soon: bool, tod
         return ReleaseStatus { label: tr_with(lang, "Out {}", &[&weekday]), category: "soon".to_string(), days_until: Some(days) };
     }
     if days <= 60 {
-        // MOTH_V2_SPEC.md Phase 8 review: weeks==1 is unreachable here (days is already >7, so ceil(days/7) is at least 2) -- no singular branch to keep dead code out.
         let weeks = (days as f64 / 7.0).ceil() as i64;
         return ReleaseStatus { label: crate::i18n::tr_plural(lang, weeks, "In 1 week", "In {} weeks"), category: "upcoming".to_string(), days_until: Some(days) };
     }

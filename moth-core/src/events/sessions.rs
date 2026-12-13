@@ -110,8 +110,6 @@ pub fn classify(source: Option<&str>) -> (Source, Precision) {
         Some("nintendo") => (Source::SwitchPoll, Precision::Derived),
         Some("playstation") => (Source::PsnPoll, Precision::Derived),
         Some("xbox") => (Source::XboxPoll, Precision::Derived),
-        // EA app gains (G9) have no `Source` of their own yet: an unknown source would make an older
-        // Moth refuse the event (README "Versions"). The session's own `source` text still says `ea`.
         Some("ea") => (Source::User, Precision::Derived),
         Some("android_usage") => (Source::AndroidUsage, Precision::Measured),
         Some(_) => (Source::User, Precision::Measured),

@@ -153,7 +153,6 @@ impl<'a> Net<'a> {
 
 pub fn verify_key(ep: &ItadEndpoints, key: &str, gate: &Gate) -> Result<(), NetError> {
     let net = Net::new(ep, key, gate)?;
-    // The shop list answers without a key, so only a keyed route can tell a wrong key from a right one.
     net.send("/games/prices/v3?country=US", Some(ids_body(&["018d937f-21e1-728e-86d7-9acb3c59f2bb".to_string()]))).map(|_| ())
 }
 

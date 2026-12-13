@@ -436,7 +436,6 @@ fn split_ext(rel: &str) -> Option<(&str, String)> {
 /// the rest listed in `others`.
 pub fn games_in(system: System, files: &[String]) -> Vec<EmuGame> {
     use std::collections::BTreeMap;
-    // One entry per file of a title: (relative path, extension, disc number).
     type Member<'a> = (&'a String, String, Option<u32>);
     let mut groups: BTreeMap<String, Vec<Member>> = BTreeMap::new();
     for f in files {

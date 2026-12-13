@@ -108,7 +108,6 @@ fn ok_status(status: u16) -> bool {
     (200..300).contains(&status)
 }
 
-// ---- the QR sign-in in flight ----
 
 struct Flow {
     id: u64,
@@ -225,7 +224,6 @@ pub fn cancel(flows: &Flows) {
     *flows.held() = None;
 }
 
-// ---- the saved sign-in ----
 
 struct Cached {
     data_dir: PathBuf,

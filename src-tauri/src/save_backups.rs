@@ -183,7 +183,6 @@ pub fn run(p: &Program, args: &[String], limit: Duration) -> Result<String, RunE
             }
         }
     }
-    // A child Ludusavi started (Flatpak's sandbox) may keep the pipe open; its answer is in by now or never.
     let out = rx.recv_timeout(Duration::from_secs(5)).unwrap_or_default();
     Ok(String::from_utf8_lossy(&out).into_owned())
 }

@@ -212,7 +212,6 @@ pub fn start(logs_dir: PathBuf) {
             if note.panic.is_none() {
                 record_in(&logs_dir, ProblemKind::UncleanExit, moth_core::i18n::i18n_key("The last run did not close properly."), Some(&format!("started {} on version {}, last alive {}", marker.started_at, marker.version, marker.last_alive.as_deref().unwrap_or("unknown"))));
             }
-            // A developer stopping `cargo tauri dev` is not a crash worth a dialog.
             if !cfg!(debug_assertions) {
                 *AUTO_CRASH.lock().unwrap_or_else(|p| p.into_inner()) = Some(note.clone());
                 *PENDING.lock().unwrap_or_else(|p| p.into_inner()) = Some(note);

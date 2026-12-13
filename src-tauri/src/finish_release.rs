@@ -87,7 +87,6 @@ pub fn follow(conn: &Connection, data_dir: &Path, today: NaiveDate) -> Result<us
             repo::save_prefs(c, &uuid, &prefs)?;
             for m in &moved {
                 let (from, to) = (m.from.to_string(), m.to.to_string());
-                // A second move before the first was seen keeps the day the person last saw.
                 let seen_from: Option<String> = c.query_row("SELECT from_day FROM plan_due_moved WHERE uuid = ?1 AND appid = ?2", params![uuid, m.appid], |r| r.get(0)).ok();
                 c.execute(
                     "INSERT OR REPLACE INTO plan_due_moved (uuid, appid, release_appid, from_day, to_day) VALUES (?1, ?2, ?3, ?4, ?5)",

@@ -80,7 +80,6 @@ fn maybe_sync(app: &tauri::AppHandle, state: &AppState) {
         Ok(()) => {
             if let Ok(conn) = state.open() {
                 if let Ok(live) = crate::live::read_state(&conn) {
-                    // The shell refetches what it shows on this event.
                     crate::live::notify_changed(Some(app), &live);
                 }
             }

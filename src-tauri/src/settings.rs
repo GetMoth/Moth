@@ -392,7 +392,6 @@ pub fn set_setting_now(app: tauri::AppHandle, state: State<AppState>, undo: Stat
         refresh_tray(&app);
     }
     if key == moth_core::playing_elsewhere::SWITCH_KEY {
-        // A phone shows or removes the lines soon, and its background job learns whether to keep running for them.
         crate::playing_elsewhere::look_soon();
         crate::phone_glance::nudge(&app);
     }

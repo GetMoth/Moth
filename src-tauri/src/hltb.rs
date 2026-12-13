@@ -15,9 +15,6 @@ const STATIC_SEARCH_PATH: &str = "api/s/";
 const CONFIDENCE_FLOOR: f64 = 0.85;
 const MINIMUM_SIMILARITY: f64 = 0.4;
 
-// A small pool of realistic desktop browser user-agents, rotated per
-// search -- same anti-bot-detection spirit as howlongtobeatpy's
-// fake_useragent dependency, without pulling in a whole package for it.
 const USER_AGENTS: &[&str] = &[
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36",
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Safari/605.1.15",
@@ -89,9 +86,6 @@ fn extract_search_url(script_content: &str) -> Option<String> {
     let caps = re.captures(script_content)?;
     let path_suffix = caps.get(1)?.as_str();
     let base_path = path_suffix.split('/').next().unwrap_or(path_suffix);
-    // BASE_URL always ends in "/" here, so the returned path is
-    // deliberately relative (no leading slash) -- matches
-    // SearchInformations' lstrip("/") in the Python source.
     Some(format!("api/{base_path}"))
 }
 
@@ -463,8 +457,6 @@ fn record_lookup(conn: &Connection, appid: &str, results: Result<Vec<HltbEntry>>
     if from_igdb && (best.main_story.is_none() || best.similarity < CONFIDENCE_FLOOR) {
         return Ok(Outcome::NoMatch);
     }
-    // A match with no time at all would only blank the row (a placeholder can still hold longer
-    // lengths from an earlier answer): it counts as no match, and the row keeps what it had.
     if best.main_story.is_none() && best.main_extra.is_none() && best.completionist.is_none() {
         return Ok(Outcome::NoMatch);
     }
@@ -505,7 +497,6 @@ pub fn fill_times(conn: &Connection, games: &HashMap<String, crate::repo::OwnedG
     let from_igdb = |appid: &str| existing.get(appid).is_some_and(|e| e.source == crate::repo::TimeSource::Igdb);
     let missing: Vec<_> = games.iter().filter(|(appid, _)| from_igdb(appid) || existing.get(appid.as_str()).map(|e| e.main.is_none()).unwrap_or(true)).collect();
 
-    // A first sync of a big library adds a row for every game: one transaction for all of them, not one each.
     let fresh: Vec<&String> = missing.iter().map(|(appid, _)| *appid).filter(|appid| !existing.contains_key(appid.as_str())).collect();
     if !fresh.is_empty() {
         crate::db::write(conn, |tx| {
@@ -579,7 +570,6 @@ pub fn fill_times(conn: &Connection, games: &HashMap<String, crate::repo::OwnedG
     if summary.found == 0 && summary.unmatched >= MIN_EMPTY_ANSWERS {
         summary.problem = Some(Problem::NoSearch);
     }
-    // One failure between answers is a hiccup; only a run that never got an answer, or gave up, is a problem.
     if !summary.stopped_after_errors && summary.problem != Some(Problem::NoSearch) && (summary.found > 0 || summary.unmatched > 0 || in_a_row == 0) {
         summary.problem = None;
     }

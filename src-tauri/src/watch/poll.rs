@@ -257,8 +257,6 @@ impl Poller<'_> {
         self.start_newly_running(sys);
         drop_awaiting_matches(&mut running_matches, &crate::launcher::awaiting());
         let detected: Vec<String> = running_matches.keys().cloned().collect();
-        // Games Moth started itself (Phase 14) are running while anything they started runs, whatever
-        // their process is called.
         crate::launcher::forget_finished(sys, snapshot_at);
         let running = merged_running(&detected, &crate::launcher::running_now());
         Seen { everything, processes, detect_games, running_matches, detected, running }
@@ -328,7 +326,6 @@ impl Poller<'_> {
         }
         crate::choice_several::settle(conn, &outcome.undecided, chrono::Utc::now());
         crate::times_up::check(conn, data_dir, app_handle, state);
-        // Console streaming apps: time on the console, asked about at the end (Phase 15a).
         crate::remote_play::poll(conn, sys, app_handle, detection_allowed(seen.detect_games, state, chrono::Utc::now()));
         if state.idle_blocked != before.idle_blocked {
             log::info!("watch idle crossing blocked={:?} idle_secs={} limit_secs={}", state.idle_blocked, ticked.idle_secs.map_or(-1.0, f64::round), ticked.idle_limit_secs.round());

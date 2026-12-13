@@ -712,7 +712,6 @@ fn union_game(conn: &Connection, appid: &str) -> Result<UnionOutcome> {
 
 fn apply_plan(conn: &Connection, rows: &[SessionRow], plan: &MergePlan) -> Result<UnionOutcome> {
     for u in &plan.update {
-        // Reuse the original text of the row that already ends there, so the stored format never changes.
         let end = rows
             .iter()
             .filter_map(|r| r.end.as_deref())

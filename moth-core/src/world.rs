@@ -683,8 +683,6 @@ pub fn offered_dlc(w: &WorldData, parents: &HashSet<String>, own: &[String]) -> 
 }
 
 fn release_input(w: &WorldData, games: &[Game], g: &Game) -> ReleaseInput {
-    // Every wishlist item, then the upcoming DLC worth offering (`offered_dlc`), dated or not; a DLC that is itself in
-    // the library has its own row, and the wishlist comes first so nothing is listed twice.
     let dlc = offered_dlc(w, &dlc_parents_of(games), &g.ids).into_iter().map(|d| ReleaseCandidate { appid: d.appid, name: d.name, day: d.day });
     let mut seen = HashSet::new();
     let wishlist = w

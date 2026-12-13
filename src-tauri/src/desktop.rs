@@ -142,7 +142,6 @@ pub fn set_start_at_login(enabled: bool) -> Result<(), String> {
         cmd.args(["delete", RUN, "/v", "Moth", "/f"]);
     }
     let out = cmd.creation_flags(NO_WINDOW).output().map_err(|e| e.to_string())?;
-    // Deleting a value that is not there is not a problem.
     if out.status.success() || !enabled {
         Ok(())
     } else {
@@ -203,7 +202,6 @@ pub fn remember(window: &tauri::Window) {
     let (Ok(pos), Ok(size)) = (window.outer_position(), window.inner_size()) else { return };
     let maximized = window.is_maximized().unwrap_or(false);
     let mut last = LAST.lock().unwrap_or_else(|p| p.into_inner());
-    // A maximized window keeps the size it had before, so un-maximizing next time lands somewhere sensible.
     let base = if maximized { last.unwrap_or(WindowGeometry { x: pos.x, y: pos.y, width: size.width, height: size.height, maximized }) } else { WindowGeometry { x: pos.x, y: pos.y, width: size.width, height: size.height, maximized } };
     *last = Some(WindowGeometry { maximized, ..base });
 }
@@ -222,7 +220,6 @@ pub fn save(app: &tauri::AppHandle) {
         return;
     }
     let Some(file) = window_file(app) else { return };
-    // Nothing moved or resized this run (or no window manager says so): read the window as it is.
     if LAST.lock().unwrap_or_else(|p| p.into_inner()).is_none() {
         if let Some(w) = app.get_webview_window("main") {
             remember(&w.as_ref().window());

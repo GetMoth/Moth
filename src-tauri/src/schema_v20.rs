@@ -29,7 +29,6 @@ const OBSOLETE_TOGGLES: [&str; 10] = [
     "notify_personal_records",
     "compact_cards",
     "share_spend",
-    // Phase 12e: replaced by `offer_crash_reports`; it only ever recorded a choice.
     "share_anonymous_usage",
 ];
 const LEGACY_ACCOUNT_COLUMNS: [&str; 6] = ["name", "email", "signed_in", "plan", "sync_on", "last_sync"];
