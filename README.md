@@ -72,7 +72,7 @@
 - **Syncing your devices.** Pair your PC, Steam Deck and phone once, with a QR code or a short code. After that, whenever they're on the same Wi-Fi with Moth running, they swap whatever changed, so play recorded away from home syncs when you're back. On a phone, Moth has to be open on screen to sync. A PC and Deck that never share a network can sync through the cloud instead (below).
 - **Syncing through the cloud.** On PC and Steam Deck you can also sync through a folder you already sync, such as Dropbox, OneDrive, Google Drive or Syncthing. Moth encrypts what it puts there, so the cloud service can't read it. Phones can't sync this way.
 - **Error reports.** When something breaks, you can send a report from the app to Moth's report server (reports.getmoth.app). Before anything is sent, you see what it holds, with no game titles, file paths, names, email addresses, keys or tokens. Automatic reports are off unless you turn them on.
-- **Game length lookups.** When you haven't added your own IGDB key, Moth sends game titles through Moth's relay (`reports.getmoth.app`) to [IGDB.com](https://www.igdb.com) to fetch game lengths. Nothing is logged per user.
+- **Game length lookups.** When you haven't added your own IGDB key, Moth sends game titles through Moth's relay (`reports.getmoth.app`) to [IGDB.com](https://www.igdb.com) to fetch game lengths. It keeps no list of your games.
 - **Export and import.** Export everything to a Moth backup file, bring your play history with you from a CSV file or another app's export, or delete everything from a device in one go.
 - **No ads and no analytics.**
 
