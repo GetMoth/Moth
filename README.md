@@ -35,13 +35,13 @@
 - With emulators it records the game, not the emulator, because it sees which ROM file the emulator opened.
 - **Idle time.** After 45 minutes without keyboard or mouse input, Moth ends the session at your last input, so the time you were away isn't counted. When you're back, it starts timing again. You can set it to 15, 30, 45 or 60 minutes.
 - **Controllers.** Whether controller input counts as activity depends on your system. If you play only with a controller and sessions end while you're still playing, set the idle time to 60 minutes.
-- **Your past hours.** Moth brings in the play time Steam, GOG and Epic recorded for you, so your totals include the years before Moth. Xbox adds play time only when the service returns it.
+- **Your past hours.** Moth brings in the play time Steam, GOG and Epic recorded for you, plus local play time from Steam shortcuts, Lutris, Heroic, RetroArch, Dolphin and PCSX2, so your totals include the years before Moth. Xbox adds play time only when the service returns it.
 - **Missed hours.** Played somewhere Moth wasn't running? When a store shows more hours than Moth timed, Moth suggests days for them, when it wasn't running or saw no play. You confirm, change or skip them, and no hour is counted twice.
 - **Add play by hand.** Log console or cloud play that no store reports, with its date and length. Settings also has experimental, unofficial PlayStation and Switch connectors that read your play time; they're off by default.
 
 **Tells you when you'll finish**
 - **Queue.** Your queue is the line of games you want to play next. Put them in order and set how many hours a week you play, and Moth gives each game a date you'll finish it. Finish one and the next moves up, and the dates update as you play.
-- **Game lengths.** Moth takes each game's length from [HowLongToBeat](https://howlongtobeat.com) and subtracts what you've already played. It uses the main story by default; on a game's card you can switch that game to Main + extras or Completionist. If HowLongToBeat has no time for your pick, Moth uses the next shorter one. If a game isn't listed, type its length on its card.
+- **Game lengths.** Moth takes each game's length from [HowLongToBeat](https://howlongtobeat.com) and [IGDB.com](https://www.igdb.com) and subtracts what you've already played. It uses the main story by default; on a game's card you can switch that game to Main + extras or Completionist. If neither has a time for your pick, Moth uses the next shorter one. If a game isn't listed, type its length on its card.
 - **Games at once.** By default Moth plans two games side by side, sharing your hours evenly; you can set one to four on Plan. Finished, Dropped and Set aside games leave the queue, and Endless games get no finish date.
 - If after four weeks you're playing much more or less than your hours a week, Plan offers to update the number. It never changes it by itself.
 - **Finish by.** Have a sequel coming or a free week ahead? Pick a date on a game's card, and Moth tells you how many hours a week you need and whether you're keeping up.
@@ -72,6 +72,7 @@
 - **Syncing your devices.** Pair your PC, Steam Deck and phone once, with a QR code or a short code. After that, whenever they're on the same Wi-Fi with Moth running, they swap whatever changed, so play recorded away from home syncs when you're back. On a phone, Moth has to be open on screen to sync. A PC and Deck that never share a network can sync through the cloud instead (below).
 - **Syncing through the cloud.** On PC and Steam Deck you can also sync through a folder you already sync, such as Dropbox, OneDrive, Google Drive or Syncthing. Moth encrypts what it puts there, so the cloud service can't read it. Phones can't sync this way.
 - **Error reports.** When something breaks, you can send a report from the app to Moth's report server (reports.getmoth.app). Before anything is sent, you see what it holds, with no game titles, file paths, names, email addresses, keys or tokens. Automatic reports are off unless you turn them on.
+- **Game length lookups.** When you haven't added your own IGDB key, Moth sends game titles through Moth's relay (`reports.getmoth.app`) to [IGDB.com](https://www.igdb.com) to fetch game lengths. Nothing is logged per user.
 - **Export and import.** Export everything to a Moth backup file, bring your play history with you from a CSV file or another app's export, or delete everything from a device in one go.
 - **No ads and no analytics.**
 
@@ -94,7 +95,7 @@ What Moth reads from each service. The same list is at [getmoth.app/data-sources
 | [EA app](https://www.ea.com/ea-app) | Experimental | Play time. |
 | [itch.io](https://itch.io) | Your own key | Library. itch.io shares no play time, so these games start at zero hours and Moth times them from then on. |
 | [HowLongToBeat](https://howlongtobeat.com) | On by default | Game lengths from HowLongToBeat.com, which Moth uses for finish dates. |
-| [IGDB](https://www.igdb.com) | Your own key | Lengths for games HowLongToBeat doesn't have, from IGDB.com. The key is free from a Twitch developer account. |
+| [IGDB](https://www.igdb.com) | On by default | Game lengths and info from IGDB.com, through Moth's relay (or your own free Twitch developer key if you add one). |
 | [SteamGridDB](https://www.steamgriddb.com) | Your own key | Covers for games that are missing one, and more covers to pick from when you change one. |
 | [IsThereAnyDeal](https://isthereanydeal.com) | Your own key | Prices for your wishlist games and DLC, shown in Deals, from IsThereAnyDeal.com. Moth is not affiliated with IsThereAnyDeal. |
 | [CheapShark](https://www.cheapshark.com) | On by default | Prices for your wishlist games and DLC, in US dollars, with no key. Moth sends it their ids and titles. |
@@ -103,7 +104,7 @@ What Moth reads from each service. The same list is at [getmoth.app/data-sources
 - **Your own key.** You create a key on that service's site and paste it into Moth. Moth reads nothing that needs the key until you add it.
 - **Unofficial.** Moth reads your own account using your sign-in. The company doesn't provide or approve this. It can stop working at any time, and the company could block the app or, at worst, ban your account. Don't connect it if you'd rather not take that chance.
 - **Experimental.** Unofficial, newer and less tested. GOG and Epic carry this tag. PlayStation, Switch, the EA app and Microsoft sign-in for Xbox stay hidden until you turn on Show experimental connectors in Settings, Stores.
-- **On by default.** HowLongToBeat, Steam and CheapShark see the games Moth looks up.
+- **On by default.** HowLongToBeat, IGDB (via Moth's relay), Steam and CheapShark see the games Moth looks up.
 
 Steam and the Steam logo are trademarks and/or registered trademarks of Valve Corporation.
 
@@ -121,7 +122,7 @@ The beta is out. Download it from [getmoth.app/download](https://getmoth.app/dow
 | Steam Deck or another Linux | `.AppImage` |
 | Android 7 or newer | `.apk` |
 
-Android phones can get updates through [Obtainium](https://github.com/ImranR98/Obtainium): add `https://github.com/GetMoth/Moth`, or import `packaging/android/obtainium.json`. Packages for the AUR and Flathub are being prepared in [`packaging/`](packaging/README.md).
+Moth updates itself in-app on Windows, Linux and Android. Android phones can also get updates through [Obtainium](https://github.com/ImranR98/Obtainium): add `https://github.com/GetMoth/Moth`, or import `packaging/android/obtainium.json`. Packages for the AUR and Flathub are being prepared in [`packaging/`](packaging/README.md).
 
 The Windows installer isn't signed yet, so Windows may warn you about it; choose More info, then Run anyway. All the code is here if you'd like to check it or build it yourself.
 
@@ -145,6 +146,8 @@ Prices and details are at [getmoth.app/support](https://getmoth.app/support). Pa
 | `src-tauri/` | The app: SQLite storage, session recording, store connectors, Tauri commands. |
 | `app/` | React + TypeScript + Vite frontend. |
 | `scripts/` | Build, update, perf and visual-check tooling. |
+| `worker/` | Cloudflare Worker for error reports and the IGDB lengths relay. |
+| `packaging/` | AUR, Flatpak and Obtainium packaging files. |
 | `release-notes/` | Notes for each release. |
 
 ## Source canary
@@ -165,7 +168,7 @@ cargo test --manifest-path src-tauri/Cargo.toml --lib
 npm --prefix app run typecheck && npm --prefix app test
 ```
 
-If you use Nix and want to try the code before the beta, you can run it without installing: `nix run github:GetMoth/Moth`.
+If you use Nix, you can run Moth without installing: `nix run github:GetMoth/Moth`.
 
 Xbox sign-in needs a Microsoft app client ID in `src-tauri/xbox_client_id.txt`. The file is empty in this repository, so builds made from it don't show that sign-in; release builds include it.
 
