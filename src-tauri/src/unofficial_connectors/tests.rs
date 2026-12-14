@@ -394,7 +394,6 @@ fn a_changed_service_stops_syncing_until_an_update_and_disconnect_keeps_the_game
     assert_eq!(load_row(&conn, Connector::PlayStation).unwrap().last_error.as_deref(), Some("Couldn't reach Sony; Moth tries again later."));
 }
 
-// ---- stubbed services, a scratch data folder and an injected clock ----
 
 fn now() -> chrono::DateTime<Utc> {
     Utc.with_ymd_and_hms(2026, 10, 15, 20, 0, 0).unwrap()
@@ -785,7 +784,6 @@ fn the_secret_never_prints_and_lives_in_its_own_file() {
     std::fs::remove_dir_all(dir).ok();
 }
 
-// ---- review findings: partial lists, reconnects, bad reads, answers, disconnect, edits ----
 
 fn psn_rows(conn: &Connection) -> Vec<(String, i64, Option<i64>)> {
     let mut stmt = conn.prepare("SELECT appid, minutes, lower FROM psn_minutes ORDER BY appid").unwrap();

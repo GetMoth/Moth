@@ -149,7 +149,6 @@ pub const COMPUTER_ONLY: [&str; 7] = ["detect_games", "track_other_accounts", "s
 
 /// The phone's Settings: the same view without the computer-only rows and Help's keyboard shortcuts, plus a line that they live on the computer.
 pub fn for_phone(lang: Lang, mut view: SettingsView) -> SettingsView {
-    // Screen stays while it is not on Auto, so a phone once set to the TV layout can be set back.
     let kept = |r: &OptionRow| !COMPUTER_ONLY.contains(&r.key.as_str()) || (r.key == "screen" && r.options.iter().any(|o| o.on && o.value != "auto"));
     for g in &mut view.groups {
         g.rows.retain(kept);

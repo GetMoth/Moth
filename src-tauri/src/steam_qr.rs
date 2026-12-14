@@ -400,7 +400,6 @@ fn revoke_later(token: String) {
     REVOKE_ASKED.lock().unwrap_or_else(std::sync::PoisonError::into_inner).push(token);
 }
 
-// ---- commands ----
 
 fn now_ms() -> i64 {
     chrono::Utc::now().timestamp_millis()

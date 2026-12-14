@@ -644,10 +644,6 @@ mod tests {
         assert_eq!(load_game_dirs(&conn).unwrap().get("100"), Some(&"/games/100".to_string()));
     }
 
-    // Two appids may share a directory (launcher discovery re-registers its own
-    // slug); the watcher collapses them instead -- MOTH_V2_SPEC.md Phase 5 note.
-    // A launcher-discovered gog:/epic: game must get a name even with no store sync,
-    // otherwise the UI falls back to showing the raw appid.
     #[test]
     fn a_game_with_only_a_link_to_itself_is_still_registered_when_a_launcher_finds_it() {
         let conn = mem_conn();

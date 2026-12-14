@@ -457,8 +457,6 @@ mod tests {
         assert_eq!(match_by_directory(&game_dirs, &pl(&cmdlines)), HashSet::from(["local:chaos-zero-nightmare--1".to_string()]));
     }
 
-    // The real duplicate this guard exists for: one install dir registered under
-    // two appids logged every session twice (MOTH_V2_SPEC.md Phase 5 note).
     #[test]
     fn match_by_directory_returns_one_appid_when_two_share_a_directory() {
         let dir = "/games/lutris/chaos-zero-nightmare--1";
@@ -469,8 +467,6 @@ mod tests {
         let cmdlines = HashMap::from([(1, format!("wine64 {dir}/game.exe"))]);
         let matched = match_by_directory(&game_dirs, &pl(&cmdlines));
         assert_eq!(matched.len(), 1, "one running process must not open two sessions");
-        // Lexicographic tiebreak: arbitrary, but it keeps sessions landing on the
-        // appid that already owns this game's history rather than splitting it.
         assert_eq!(matched, HashSet::from(["local:chaos-zero-nightmare".to_string()]));
     }
 
@@ -484,8 +480,6 @@ mod tests {
         assert_eq!(match_by_directory(&game_dirs, &pl(&cmdlines)).len(), 2);
     }
 
-    // Only the SUFFIXED game is running. A plain `contains` also matched the
-    // shorter directory, so one process opened two sessions.
     #[test]
     fn match_by_directory_does_not_match_a_directory_that_is_only_a_path_prefix() {
         let game_dirs = HashMap::from([
@@ -500,8 +494,6 @@ mod tests {
         );
     }
 
-    // Two appids on the SAME directory: still one session, and the tiebreak must
-    // not depend on HashMap iteration order.
     #[test]
     fn match_by_directory_collapse_is_deterministic_across_iterations() {
         let dir = "/games/lutris/chaos-zero-nightmare--1";
@@ -522,8 +514,6 @@ mod tests {
         assert_eq!(match_by_directory(&game_dirs, &pl(&cmdlines)), HashSet::from(["100".to_string()]));
     }
 
-    // The Core Keeper / Heroic case: install_path is a Unix path, but the process shows up
-    // running under a translated Wine drive letter with backslashes.
     #[test]
     fn match_by_directory_matches_wine_translated_drive_path() {
         let game_dirs = HashMap::from([("gog:1084933262".to_string(), "/games/heroic/CoreKeeper".to_string())]);
@@ -531,8 +521,6 @@ mod tests {
         assert_eq!(match_by_directory(&game_dirs, &pl(&cmdlines)), HashSet::from(["gog:1084933262".to_string()]));
     }
 
-    // A single trailing component ("corekeeper") must not be enough to match --
-    // that would false-positive against any other game sharing a generic folder name.
     #[test]
     fn match_by_directory_wine_path_needs_two_tail_components() {
         let game_dirs = HashMap::from([("local:some-game".to_string(), "/games/data".to_string())]);
@@ -540,8 +528,6 @@ mod tests {
         assert!(match_by_directory(&game_dirs, &pl(&cmdlines)).is_empty());
     }
 
-    // The tail must land on a path boundary too, or "heroic/corekeeper" would match inside
-    // "newheroic/corekeeper" the same way the full-path boundary guard protects "zzz" vs "zzz-sleepy".
     #[test]
     fn match_by_directory_wine_tail_respects_left_boundary() {
         let game_dirs = HashMap::from([("gog:1".to_string(), "/games/heroic/CoreKeeper".to_string())]);

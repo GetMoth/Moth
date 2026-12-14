@@ -301,7 +301,6 @@ mod tests {
         done.store(true, Ordering::SeqCst);
         swapper.join().unwrap();
         if outcome.is_err() {
-            // A reader stuck in `open`: give it a writer so the test process can end, then fail.
             let _ = std::fs::OpenOptions::new().write(true).open(dir.join("pipe"));
         }
         let (read, refused) = outcome.expect("a read blocked on the FIFO");

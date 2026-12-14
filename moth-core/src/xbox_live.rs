@@ -201,7 +201,6 @@ mod tests {
         assert_eq!(user_token_body("abc")["Properties"]["RpsTicket"], "d=abc");
         assert_eq!(xsts_body("U")["Properties"]["UserTokens"], json!(["U"]));
         assert_eq!(xsts_body("U")["RelyingParty"], "http://xboxlive.com");
-        // xbox-webapi-python's auth_user_token.json and auth_xsts_token.json fixtures.
         assert_eq!(parse_user_token(r#"{"IssueInstant":"2010-10-10T03:04:29.6037497Z","NotAfter":"2999-10-24T03:04:29.6037497Z","Token":"abcdefg","DisplayClaims":{"xui":[{"uhs":"abcdefg"}]}}"#).as_deref(), Some("abcdefg"));
         let x = parse_xsts(r#"{"IssueInstant":"2010-10-10T03:06:35.5251155Z","NotAfter":"2999-10-10T19:06:35.5251155Z","Token":"123456789","DisplayClaims":{"xui":[{"gtg":"e","xid":"2669321029139235","uhs":"abcdefg","agg":"Adult","usr":"","utr":"","prv":""}]}}"#).unwrap();
         assert_eq!((x.xuid.as_str(), x.gamertag.as_deref(), x.header()), ("2669321029139235", Some("e"), "XBL3.0 x=abcdefg;123456789".to_string()));

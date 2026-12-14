@@ -263,7 +263,6 @@ fn serve_art(art_dir: &Path, request: Request<Vec<u8>>) -> Response<Cow<'static,
   }
 
   let origin = request.headers().get("origin").and_then(|v| v.to_str().ok());
-  // `?w=240|480`: a smaller copy for a tile or a row (art_thumbs.rs); anything else gets the original.
   if let Some(w) = art_thumbs::requested_width(request.uri().query()).and_then(art_thumbs::step) {
     if let Some((bytes, thumb_type)) = art_thumbs::serve(art_dir, name, w) {
       return art_response(bytes, thumb_type, origin);
@@ -319,8 +318,6 @@ fn with_plugins(builder: tauri::Builder<tauri::Wry>) -> tauri::Builder<tauri::Wr
   #[cfg(target_os = "android")]
   let builder = builder.plugin(android_bridge::init());
   builder
-    // Covers are read on a blocking worker, not the main thread, so a Library full of covers
-    // never stalls the window (Phase 12f).
     .register_asynchronous_uri_scheme_protocol("art", |ctx, request, responder| {
       let Some(state) = ctx.app_handle().try_state::<commands::AppState>() else {
         responder.respond(Response::builder().status(StatusCode::NOT_FOUND).body(Cow::Borrowed(&[][..])).unwrap());
@@ -451,8 +448,6 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
   exit_cleanly_on_signals(app.handle());
   if manage_state(app) {
     let has_tray = platform::install_tray(app);
-    // The window is created hidden (tauri.conf.json); this shows it at its last size and place,
-    // unless the login entry started Moth with --hidden into the tray (Phase 12g).
     desktop::show_main(app.handle(), has_tray);
     reconcile_login_entry(app.handle());
     sharpen_profile_picture(app.handle());
@@ -860,7 +855,6 @@ fn on_run_event(app_handle: &tauri::AppHandle, event: tauri::RunEvent) {
     lan_sync::nudge_on_focus(app_handle);
   }
   if is_window_suspended(&event) {
-    // The home screen is next: the widget shows what Moth showed a moment ago.
     phone_glance::nudge(app_handle);
   }
   if let tauri::RunEvent::ExitRequested { code, api, .. } = &event {
@@ -988,7 +982,6 @@ mod tests {
     let dir = scratch_dir("traversal");
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(dir.join("etc_passwd.jpg"), b"jpgbytes").unwrap();
-    // file_name() strips any leading path components, so this can only ever resolve inside art_dir.
     let resp = get(&dir, "/../../etc_passwd.jpg");
     assert_eq!(resp.status(), StatusCode::OK);
     std::fs::remove_dir_all(&dir).ok();

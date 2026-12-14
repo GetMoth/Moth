@@ -738,7 +738,6 @@ fn epic_installed_dirs_matches_real_manifest_shape() {
     let dir = std::env::temp_dir().join(format!("moth-fetch-epic-{}", std::process::id()));
     let install_location = r"C:\Program Files\Epic Games\ZenlessZoneZero";
     make_epic_prefix(&dir, install_location, "825cd0b5286c404289d456d47561cc1a");
-    // The install folder itself has to actually exist for the entry to count.
     std::fs::create_dir_all(dir.join("drive_c").join("Program Files").join("Epic Games").join("ZenlessZoneZero")).unwrap();
 
     let dirs = epic_installed_dirs(Some(dir.to_str().unwrap()));
@@ -752,7 +751,6 @@ fn epic_installed_dirs_matches_real_manifest_shape() {
 fn epic_installed_dirs_skips_entries_whose_folder_is_gone() {
     let dir = std::env::temp_dir().join(format!("moth-fetch-epic-missing-{}", std::process::id()));
     make_epic_prefix(&dir, r"C:\Program Files\Epic Games\Ghost", "ghost-id");
-    // Deliberately not creating the install folder.
 
     let dirs = epic_installed_dirs(Some(dir.to_str().unwrap()));
     std::fs::remove_dir_all(&dir).ok();
@@ -803,14 +801,12 @@ fn extract_release_date_none_when_field_missing() {
 
 #[test]
 fn extract_release_date_keeps_placeholder_text_and_coming_soon_true() {
-    // Caching the raw text (even unparseable) is needed for needs_release_date_fetch's gate and honest display -- only the gate decides retryability.
     assert_eq!(extract_release_date(&serde_json::json!({"release_date": {"coming_soon": true, "date": "Coming soon"}})), Some(("Coming soon".to_string(), true)));
     assert_eq!(extract_release_date(&serde_json::json!({"release_date": {"coming_soon": true, "date": ""}})), Some(("".to_string(), true)));
 }
 
 #[test]
 fn resolve_appdetails_entry_matches_by_data_steam_appid_not_envelope_key() {
-    // Reproduced live against the real Steam API: requesting 570 returns an envelope keyed 2120612, body's data.steam_appid is still 570.
     let payload = serde_json::json!({"2120612": {"success": true, "data": {"steam_appid": 570, "genres": [{"description": "Action"}]}}});
     let entry = resolve_appdetails_entry(&payload, "570").expect("should resolve despite the mismatched envelope key");
     assert_eq!(entry["steam_appid"], 570);
@@ -838,7 +834,6 @@ fn resolve_appdetails_entry_none_for_ambiguous_multi_entry_payload() {
 
 #[test]
 fn apply_appdetails_result_err_writes_nothing_and_does_not_count_as_checked() {
-    // The critical bug: an unresolved/unsuccessful lookup used to be silently treated as "success, no genres" and cached as such.
     let mut store = serde_json::Map::new();
     let mut release_dates = serde_json::Map::new();
     let ok = apply_appdetails_result(Err(anyhow!("no matching entry")), "2026-09-25", "570", "Dota 2", &mut store, &mut release_dates);
@@ -858,7 +853,6 @@ fn a_wishlisted_steam_dlc_keeps_its_base_game_with_its_release() {
 
 #[test]
 fn apply_appdetails_result_ok_with_no_genres_field_still_caches_the_real_success() {
-    // Distinguish "Steam says this app genuinely has no genres" (cache it) from "we failed to read the response" (never cache it).
     let mut store = serde_json::Map::new();
     let mut release_dates = serde_json::Map::new();
     let ok = apply_appdetails_result(Ok(serde_json::json!({})), "2026-09-25", "570", "Dota 2", &mut store, &mut release_dates);
@@ -1120,7 +1114,6 @@ fn needs_release_date_fetch_false_once_a_real_date_is_cached() {
 
 #[test]
 fn needs_release_date_fetch_true_when_still_coming_soon_with_placeholder_text() {
-    // The bug this fix targets: "Q1 2026"/"TBD" used to be cached as if resolved and never retried again.
     let mut dates = serde_json::Map::new();
     dates.insert("1145350".to_string(), serde_json::json!({"date": "Q1 2026", "coming_soon": true, "fetched_at": "2026-09-25"}));
     assert!(needs_release_date_fetch("1145350", &dates, TODAY));
@@ -1144,9 +1137,6 @@ fn needs_epic_image_lookup_true_when_not_cached() {
 
 #[test]
 fn needs_epic_image_lookup_true_when_cached_null() {
-    // The exact regression this exists for: EPIC_IMAGE_TYPES used to
-    // match nothing real, so every lookup cached null -- and a
-    // key-presence-only check would treat that as done forever.
     let mut cache = serde_json::Map::new();
     cache.insert("abc".to_string(), Value::Null);
     assert!(needs_epic_image_lookup("abc", &cache));
@@ -1161,9 +1151,6 @@ fn needs_epic_image_lookup_false_once_a_url_is_cached() {
 
 #[test]
 fn fetch_catalog_images_prefers_tall_box_over_wide_box() {
-    // Real catalog shape, from a live probe against the actual API: two
-    // entries, each carrying DieselGameBox (wide) and DieselGameBoxTall
-    // (portrait, the one we want as a cover).
     let images: HashMap<String, String> = HashMap::from([
         ("DieselGameBox".to_string(), "https://example.com/wide.jpg".to_string()),
         ("DieselGameBoxTall".to_string(), "https://example.com/tall.jpg".to_string()),

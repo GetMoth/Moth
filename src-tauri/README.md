@@ -7158,3 +7158,15 @@ missing runs against the next shorter one, and both screens name that one (`goal
 The card shown for a game recording on another device is looked up under the Plan row's id but answers with the id that
 device sent (`TonightInput::elsewhere_raw_appid`), because the frontend matches the two to show progress. The after-play
 question reads the whole game too: queued if any copy is queued, with the merged hours and time left.
+
+## Rationale moved out of code comments (2026-12-14)
+
+- `db.rs`: WAL lets the UI read while the watcher, a sync or the cover filler writes; `synchronous=NORMAL` syncs at checkpoints, not every commit. The mode is stored in the file.
+- `lib.rs`: `?w=240|480` on the art protocol serves a smaller copy for a tile or row (`art_thumbs.rs`), anything else the original. Covers are read on a blocking worker so a Library full of covers never stalls the window. `file_name()` strips leading path components, so a cover request can only resolve inside `art_dir`. The window is created hidden (`tauri.conf.json`) and shown at its last size and place unless the login entry started Moth with `--hidden` into the tray.
+- `launchers.rs`: Heroic's `installed.json` is an object with an `installed` array (not a bare array) and has an empty `executable` for a game Heroic never resolved; it carries no title, so the name comes from the `store_cache` catalogue.
+- `commands/wishlist.rs`: a wishlisted-but-unowned Steam appid has no `owned_games` or `local_games` row; an invalid id is a validation error, never a silent downgrade to a `local:` entry.
+- `moth-core/src/process_match.rs`: two appids on one install directory log one session; the tiebreak is lexicographic so sessions land on the appid that already owns the history, independent of `HashMap` order. A plain `contains` also matched a shorter directory; a single trailing path component is not enough to match, and the tail must land on a path boundary.
+- `moth-core/src/phone_glance.rs`: the `moth-playing` worker and the periodic job read the snapshot within milliseconds of each other, and a new pairing or rename rewrites it without `last_look` before either reaches Rust; the tests pin that no look reads an event twice.
+- `fetch`: Steam's appdetails envelope for a requested id can be keyed by another id, so the body's `steam_appid` is not trusted for keying. An unsuccessful genre lookup is never cached as "no genres"; unparseable release text ("Q1 2026", "TBD") is cached raw but stays retryable. Epic's catalog carries `DieselGameBox` (wide) and `DieselGameBoxTall` (portrait, the cover we want).
+- `licence/paste_tests.rs`: 86 base32 characters hold 516 bits, 512 for the signature and 4 that must be zero.
+- `moth-core/src/planner.rs`: release-soon boundary is `RELEASE_SOON_DAYS = 7`; weeks are `ceil(days/7)`; unparseable release text is never labelled "upcoming".

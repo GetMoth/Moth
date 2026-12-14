@@ -200,7 +200,6 @@ fn a_first_play_after_connecting_is_a_session_and_a_game_that_falls_off_the_list
     let stub = ea_stub(Arc::new(AtomicI64::new(600 * 60)), state.clone());
     let n = net(&stub);
     connect(&mut conn, &dir, &Wiping::default(), &n.ea, &page_line(), t0()).unwrap();
-    // All within the token's four hours: connect at 12:00, refresh at 13:00, 13:20, 13:40 and 14:00.
     state.lock().unwrap().played = vec![("dead-space", 40 * 60, "2026-11-14T12:50:00.000Z")];
     let later = t0() + Duration::hours(1);
     assert_eq!(sync(&mut conn, &dir, &Ctx { net: &n, wiping: &Wiping::default(), now: later }).unwrap(), 1);
