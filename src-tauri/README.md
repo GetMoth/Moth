@@ -2243,14 +2243,30 @@ is written twice and no empty write runs), with source `heroic` or `emulator`.
   `bounded::read_at`, and turns the last `BOOT2`/`BOOT` line into the serial the way `CDVD.cpp`
   `ExecutablePathToSerial` does (`cdrom0:\SLUS_209.46;1` is `SLUS-20946`). `.chd`, `.cso` and `.m3u` give no serial and
   no hours. Images are opened only when `playtime.dat` lists any time, and only for PS2 games with no number yet.
-- RetroArch, Dolphin and PCSX2 minutes add up (different programs, different play). A log name, game ID or serial
-  two games share counts for neither. Emulator hours are read after each emulated-folder scan
+- PPSSPP (`Core/Config.cpp`, `PlayTimeTracker::Load`): `PSP/SYSTEM/ppsspp.ini`, section `[PlayTime]`, `<DISC_ID> =
+  <seconds>,<last played>`; a value without both numbers is skipped. The folder is `$XDG_CONFIG_HOME/ppsspp`,
+  `~/.config/ppsspp`, the Flatpak's `~/.var/app/org.ppsspp.PPSSPP/config/ppsspp`, on Windows `memstick` beside the
+  program and `Documents\PPSSPP` (all places unverified; a wrong one gives no baseline). The ID is `DISC_ID` in
+  `PSP_GAME/PARAM.SFO` of a plain `.iso`: `bounded::read_at` reads the root folder (at most 64 KB), the `PSP_GAME`
+  folder and the SFO (at most 64 KB), and `emulation::sfo_text` reads the PSF layout (`\0PSF`, key and data table
+  offsets, entry count, 16-byte entries; text formats only; at most 256 entries, every offset bounds-checked).
+  `.cso`, `.pbp` and `.chd` give no ID and no hours.
+- RPCS3: `GuiConfigs/persistent_settings.dat` (`persistent_settings.cpp`, a Qt INI) in its config folder
+  (`fs::get_config_dir()` + `/GuiConfigs/` in `settings.cpp`), section `[Playtime]`, `<serial> = <milliseconds>`
+  (`gui_application.cpp` adds `QElapsedTimer::restart()` per 10 seconds and on stop). Read from
+  `$XDG_CONFIG_HOME/rpcs3`, `~/.config/rpcs3` and the Flatpak's `~/.var/app/net.rpcs3.RPCS3/config/rpcs3` (the Linux
+  places are unverified); Windows is not read, since RPCS3 is portable and has no default place. The serial is
+  `TITLE_ID` in `PS3_GAME/PARAM.SFO` of a plain `.iso`, read like PPSSPP's. Most PS3 dumps are folders, which
+  Moth's file-based scan does not list, so `System::Ps3` lists `.iso` only and covers little. Launch is
+  `--no-gui <file>` (`arg_no_gui` and `parser.positionalArguments()` in `rpcs3.cpp`); that RPCS3 boots an `.iso` from
+  that argument was not checked.
+- RetroArch, Dolphin, PCSX2, PPSSPP and RPCS3 minutes add up (different programs, different play; RetroArch's PPSSPP
+  core does not write PPSSPP's ini). A log name, game ID or serial two games share counts for neither. Emulator hours are read after each emulated-folder scan
   (`emulators::changed`), not by the watcher.
-- Not read: RPCS3 (`GuiConfigs/persistent_settings.dat`, QSettings group `Playtime`, serial = milliseconds) and
-  Ryujinx/Ryubing (`games/<title id>/gui/metadata.json`, `timespan_played`) are for PS3 and Switch, which Moth has no
-  emulated system for, so nothing in the library could carry their hours. Re-checked against both sources on
-  2026-12-12. None of these formats was measured on a real install; RetroArch, Dolphin and PCSX2 are checked against
-  their source only (PCSX2's data-folder locations are from memory, not its source).
+- Not read: Ryujinx/Ryubing (`games/<title id>/gui/metadata.json`, `timespan_played`) is for Switch, which Moth has no
+  emulated system for, so nothing in the library could carry its hours. None of these formats was measured on a real
+  install; RetroArch, Dolphin, PCSX2, PPSSPP and RPCS3 are checked against their source only (PCSX2's, PPSSPP's and
+  RPCS3's data-folder locations are from memory, not their source).
 - Playnite's own library (`library/games.db`) is a LiteDB file opened `Mode=Exclusive` while Playnite runs; reading
   it would need a LiteDB reader (a new dependency). Playnite's JSON export is imported instead (`playnite.rs`), and
   Bottles and Faugus Launcher already have their own imports (`moth_core::library_import`, `launcher_imports.rs`).
@@ -4116,7 +4132,7 @@ preview that shows it on this device only. It does sync to paired devices, throu
 - A new namespace, `emu:<system>:<slug>` (`Store::Emulated`): no cloud store, never synced or
   reconciled, never classified as a not-game; Year counts it like any other game.
 - Settings → Tracking, "Emulated games": folders (`emu_folders`, checked like game folders), each with
-  the system it holds (SNES, PlayStation, PlayStation 2, GameCube / Wii, PSP, Game Boy Advance,
+  the system it holds (SNES, PlayStation, PlayStation 2, PlayStation 3, GameCube / Wii, PSP, Game Boy Advance,
   Nintendo DS). A scan (on add, remove or "Look again") reads each folder three levels deep
   (`emulation::games_in`): the system's file types only, names cleaned the No-Intro way with the region
   kept, multi-disc sets as one game started from their `.m3u` (else disc 1). Each game is a
@@ -4128,8 +4144,8 @@ preview that shows it on this device only. It does sync to paired devices, throu
 - Emulators are found on PATH, at their Windows installers' default places, or as Flatpaks
   (`flatpak run <id>`). Presets are argument lists, checked against each emulator's source:
   RetroArch `-L <core> <file>` (core picked per system from the installed `*_libretro.*` files),
-  DuckStation and PCSX2 `-batch -- <file>`, Dolphin `-b -e <file>`, melonDS, mGBA and PPSSPP
-  `<file>`. Each system uses the person's choice (`emu_choice`) or the first found; each game can
+  DuckStation and PCSX2 `-batch -- <file>`, Dolphin `-b -e <file>`, RPCS3 `--no-gui <file>`, melonDS, mGBA and
+  PPSSPP `<file>`. Each system uses the person's choice (`emu_choice`) or the first found; each game can
   choose another ("How it starts").
 - Play: `launcher::start` with `StartRequest::emulator`: the game's file is checked inside its folder
   like any program (it must still be there, inside the folder the person added), then `{file}` is
