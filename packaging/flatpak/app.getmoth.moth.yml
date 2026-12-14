@@ -42,7 +42,7 @@ modules:
       - type: file
         path: app.getmoth.moth.metainfo.xml
       - type: file
-        path: ../linux/app.getmoth.moth.desktop
+        path: app.getmoth.moth.desktop
     build-commands:
       - ar -x moth.deb
       - tar -xf data.tar.gz

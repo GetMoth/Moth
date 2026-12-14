@@ -34,6 +34,9 @@ jobs:
       - name: Fetch Flathub shared-modules
         run: git clone --depth 1 https://github.com/flathub/shared-modules.git packaging/flatpak/shared-modules
 
+      - name: Copy the desktop file next to the manifest
+        run: cp packaging/linux/app.getmoth.moth.desktop packaging/flatpak/
+
       - name: Lint Flatpak manifest
         run: flatpak run --command=flatpak-builder-lint org.flatpak.Builder manifest packaging/flatpak/app.getmoth.moth.yml
 
