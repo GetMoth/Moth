@@ -72,16 +72,20 @@ pub fn is_newer_file(path: &Path) -> bool {
     NEWER.lock().unwrap_or_else(|p| p.into_inner()).as_ref().is_some_and(|s| s.contains(path))
 }
 
+const SYNCHRONOUS: &str = if cfg!(test) { "OFF" } else { "NORMAL" };
+
 pub fn open(path: &Path) -> Result<Connection> {
     if opens_refused(path) {
         anyhow::bail!("Moth is deleting its data, so this was stopped.");
     }
     let mut conn = Connection::open(path)?;
     conn.busy_timeout(BUSY_TIMEOUT)?;
+    #[cfg(test)]
+    conn.pragma_update(None, "synchronous", SYNCHRONOUS)?;
     conn.pragma_update(None, "foreign_keys", true)?;
     let in_memory = path.as_os_str() == ":memory:";
     if !in_memory && is_ready(path) && has_schema(&conn)? {
-        conn.pragma_update(None, "synchronous", "NORMAL")?;
+        conn.pragma_update(None, "synchronous", SYNCHRONOUS)?;
         return Ok(conn);
     }
     let _single_flight = INIT_LOCK.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
@@ -98,7 +102,7 @@ pub fn open(path: &Path) -> Result<Connection> {
             }
         }
         conn.pragma_update(None, "journal_mode", "WAL")?;
-        conn.pragma_update(None, "synchronous", "NORMAL")?;
+        conn.pragma_update(None, "synchronous", SYNCHRONOUS)?;
         mark_ready(path);
     }
     Ok(conn)
