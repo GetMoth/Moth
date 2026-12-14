@@ -23,6 +23,9 @@ fn home() -> Option<PathBuf> {
 
 /// A program on `PATH`, or in `~/.local/bin` (where umu-launcher's user install puts it).
 pub fn find_program(name: &str) -> Option<PathBuf> {
+    if crate::flatpak::sandboxed() {
+        return crate::flatpak::host_program(name);
+    }
     find_in(&std::env::var_os("PATH").unwrap_or_default(), home().map(|h| h.join(".local/bin")), name)
 }
 
@@ -206,7 +209,9 @@ fn os_release() -> String {
 fn umu_version(umu: &Path) -> Option<String> {
     let mut cmd = std::process::Command::new(umu);
     crate::outer_env::restore(&mut cmd);
-    let mut child = cmd.arg("--version").stdin(std::process::Stdio::null()).stdout(std::process::Stdio::piped()).stderr(std::process::Stdio::null()).spawn().ok()?;
+    cmd.arg("--version");
+    let mut cmd = if crate::flatpak::sandboxed() { crate::flatpak::host_command(&cmd) } else { cmd };
+    let mut child = cmd.stdin(std::process::Stdio::null()).stdout(std::process::Stdio::piped()).stderr(std::process::Stdio::null()).spawn().ok()?;
     let started = std::time::Instant::now();
     loop {
         match child.try_wait() {

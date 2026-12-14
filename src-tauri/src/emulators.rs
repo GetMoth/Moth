@@ -44,7 +44,7 @@ fn home() -> Option<PathBuf> {
 
 fn flatpak_installed(id: &str) -> bool {
     let user = home().map(|h| h.join(".local/share/flatpak/app").join(id));
-    [Some(PathBuf::from("/var/lib/flatpak/app").join(id)), user].into_iter().flatten().any(|p| p.is_dir())
+    [Some(PathBuf::from("/var/lib/flatpak/app").join(id)), user].into_iter().flatten().any(|p| crate::flatpak::is_dir(&p))
 }
 
 /// Where this emulator is: on PATH, at its Windows installer's default place, or as a Flatpak.

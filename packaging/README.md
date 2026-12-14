@@ -39,9 +39,8 @@ the desktop file, the icon and the AppStream ID agree. Flathub asks for proof of
   `flatpak-spawn --host` call per watcher poll and starts games Moth runs itself through `flatpak-spawn --host`
   (`src-tauri/src/flatpak.rs`, src-tauri/README.md "Flatpak: host processes and starts"). That needs
   `--talk-name=org.freedesktop.Flatpak`, which Flathub reviews by hand. Store starts (`steam://` and other links)
-  go through the desktop's link handler as before. Still sandbox-bound: `umu-run`, emulators and streaming apps
-  are looked up on the sandbox's `PATH` and Flatpak folders, and a game folder outside the read-only folders
-  above fails the folder check, so those starts are not offered or fail. Not yet run inside a real Flatpak.
+  go through the desktop's link handler as before. Lookups of `umu-run`, emulators and streaming apps, and the game folder check, ask the host the same way.
+  Proton builds are still listed from the sandbox's file system. Not yet run inside a real Flatpak.
 - The manifest repackages the release `.deb`, the way Tauri's Flathub guide does. Flathub reviewers may ask for
   a build from source instead (offline Cargo and npm sources from `flatpak-builder-tools`).
 - The tray needs `libayatana-appindicator` from Flathub's `shared-modules` (a git submodule of the Flathub repo).
