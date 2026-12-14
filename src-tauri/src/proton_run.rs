@@ -63,8 +63,10 @@ pub fn gamemode() -> Option<PathBuf> {
 
 /// Where Proton builds live: Steam's `compatibilitytools.d` (GE-Proton and the like, native, Flatpak
 /// and Snap Steam, and the system-wide folder) and Steam's own Proton in `steamapps/common`.
+const HOST_PROTON_ROOT: &str = "/usr/share/steam/compatibilitytools.d";
+
 fn proton_roots(home: Option<&Path>) -> Vec<PathBuf> {
-    let mut roots: Vec<PathBuf> = vec![PathBuf::from("/usr/share/steam/compatibilitytools.d")];
+    let mut roots: Vec<PathBuf> = vec![PathBuf::from(HOST_PROTON_ROOT)];
     if let Some(h) = home {
         for steam in [".steam/steam", ".steam/root", ".local/share/Steam", ".var/app/com.valvesoftware.Steam/.local/share/Steam", "snap/steam/common/.local/share/Steam"] {
             roots.push(h.join(steam).join("compatibilitytools.d"));
@@ -76,7 +78,18 @@ fn proton_roots(home: Option<&Path>) -> Vec<PathBuf> {
 
 /// Every Proton build found, each once, by name.
 pub fn protons() -> Vec<ProtonChoice> {
-    protons_in(proton_roots(home().as_deref()))
+    let mut out = protons_in(proton_roots(home().as_deref()));
+    if crate::flatpak::sandboxed() {
+        let root = Path::new(HOST_PROTON_ROOT);
+        for name in crate::flatpak::host_list(root) {
+            let path = root.join(&name);
+            if proton::looks_like_proton(&name) && !out.iter().any(|c| c.name == name) && crate::flatpak::host_resolve("-f", &path.join("proton")).is_some() {
+                out.push(ProtonChoice { name, path: path.to_string_lossy().into_owned() });
+            }
+        }
+        out.sort_by(|a, b| a.name.cmp(&b.name));
+    }
+    out
 }
 
 fn protons_in(roots: Vec<PathBuf>) -> Vec<ProtonChoice> {

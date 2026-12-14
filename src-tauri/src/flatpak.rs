@@ -13,6 +13,7 @@ use std::time::Duration;
 use crate::watch::Proc;
 
 const SPAWN: &str = "flatpak-spawn";
+const ANSWER_TIMEOUT: Duration = Duration::from_secs(3);
 const SCAN_TIMEOUT: Duration = Duration::from_secs(5);
 /// One host process list: 8 MiB, `bounded::PAGE`.
 const SCAN_CAP: u64 = crate::bounded::PAGE;
@@ -63,9 +64,32 @@ fn host_script_args(script: &str, args: &[&OsStr]) -> Vec<OsString> {
 }
 
 fn answer(argv: &[OsString]) -> Option<PathBuf> {
-    let out = Command::new(SPAWN).args(argv).stdin(Stdio::null()).stderr(Stdio::null()).output().ok()?;
-    let text = String::from_utf8(out.stdout).ok()?;
-    (out.status.success() && !text.is_empty()).then(|| PathBuf::from(text))
+    let text = host_text(SPAWN.as_ref(), argv, ANSWER_TIMEOUT)?;
+    (!text.is_empty()).then(|| PathBuf::from(text))
+}
+
+fn host_text(program: &OsStr, argv: &[OsString], timeout: Duration) -> Option<String> {
+    let mut child = Command::new(program).args(argv).stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::null()).spawn().ok()?;
+    let out = child.stdout.take()?;
+    let (tx, rx) = mpsc::channel();
+    let reader = std::thread::Builder::new().name("moth-host-answer".into()).spawn(move || {
+        let mut buf = Vec::new();
+        let read = out.take(SCAN_CAP + 1).read_to_end(&mut buf);
+        let _ = tx.send(read.map(|_| buf));
+    });
+    let got = reader.ok().and_then(|_| rx.recv_timeout(timeout).ok());
+    if got.is_none() {
+        let _ = child.kill();
+    }
+    let status = child.wait().ok()?;
+    let buf = got?.ok()?;
+    (status.success() && buf.len() as u64 <= SCAN_CAP).then(|| String::from_utf8(buf).ok()).flatten()
+}
+
+/// The names in a host folder, or none when it is missing or the host did not answer in time.
+pub fn host_list(dir: &Path) -> Vec<String> {
+    let argv = host_script_args(r#"ls -1 -- "$1""#, &[dir.as_os_str()]);
+    host_text(SPAWN.as_ref(), &argv, ANSWER_TIMEOUT).map(|t| t.lines().map(str::to_owned).collect()).unwrap_or_default()
 }
 
 /// A program on the host's `PATH` or in its `~/.local/bin`, as an absolute path.
@@ -224,6 +248,14 @@ mod tests {
         assert!(sh.is_absolute() && sh.is_file());
         assert_eq!(find("moth-no-such-program"), None);
         assert_eq!(find("cd"), None, "a shell builtin is no program");
+    }
+
+    #[test]
+    fn a_host_answer_that_never_comes_ends_at_the_timeout_and_the_child_is_killed() {
+        let started = std::time::Instant::now();
+        let argv: Vec<OsString> = ["-c", "sleep 30"].map(OsString::from).into();
+        assert_eq!(host_text("sh".as_ref(), &argv, Duration::from_millis(200)), None);
+        assert!(started.elapsed() < Duration::from_secs(5));
     }
 
     #[test]
