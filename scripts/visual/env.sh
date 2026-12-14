@@ -1,3 +1,9 @@
-# Source this before run.mjs on the NixOS dev box: the pinned playwright package plus the pinned browsers, as the MCP uses.
-export PLAYWRIGHT_BROWSERS_PATH=/nix/store/lwir8qh9b4j4a2bsmwrsx6c4z4d1fh8b-playwright-browsers
-export PLAYWRIGHT_MODULE=/nix/store/3iab0pil1izk2y8678crf2i40xn7gri9-playwright-test-1.61.1/lib/node_modules/playwright/index.js
+if [ -z "${PLAYWRIGHT_BROWSERS_PATH:-}" ] || [ ! -d "$PLAYWRIGHT_BROWSERS_PATH" ]; then
+  PLAYWRIGHT_BROWSERS_PATH=$(ls -dt /nix/store/*-playwright-browsers 2>/dev/null | head -n1)
+  [ -n "$PLAYWRIGHT_BROWSERS_PATH" ] && export PLAYWRIGHT_BROWSERS_PATH
+fi
+
+if [ -z "${PLAYWRIGHT_MODULE:-}" ] || [ ! -f "$PLAYWRIGHT_MODULE" ]; then
+  PLAYWRIGHT_MODULE=$(ls -t /nix/store/*-playwright-test-*/lib/node_modules/playwright/index.js "$HOME"/.npm/_npx/*/node_modules/playwright/index.js 2>/dev/null | head -n1)
+  [ -n "$PLAYWRIGHT_MODULE" ] && export PLAYWRIGHT_MODULE
+fi
