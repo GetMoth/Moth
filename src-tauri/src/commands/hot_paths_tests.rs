@@ -52,7 +52,6 @@ impl Drop for Scratch {
     }
 }
 
-// ---- get_watch_status (the header pill and Tonight's live card, polled) ----
 
 #[test]
 fn watch_status_on_an_empty_database_is_a_watcher_that_is_not_running_and_nothing_live() {
@@ -108,7 +107,6 @@ fn paused_detection_shows_until_it_is_resumed() {
     assert_eq!(views::live_status(&conn, &s.dir).unwrap().detection_paused_until, None);
 }
 
-// ---- play / play_timer (Tonight's Play button) ----
 
 #[test]
 fn play_timer_refuses_a_game_that_is_not_in_the_library_and_starts_nothing() {
@@ -133,7 +131,6 @@ fn a_play_answers_the_games_message_with_the_live_status() {
     assert!(unknown.message.contains("local:nope"), "a name missing from the library falls back to the id: {}", unknown.message);
 }
 
-// ---- get_tonight_view, get_coming_up and the queue commands ----
 
 #[test]
 fn tonight_and_coming_up_build_on_a_read_only_connection_to_an_empty_database() {
@@ -214,7 +211,6 @@ fn a_tonight_change_that_fails_part_way_saves_nothing() {
     assert_eq!(s.saved(), before);
 }
 
-// ---- get_coming_back (the "Welcome back" question after a session) ----
 
 #[test]
 fn coming_back_asks_nothing_for_a_missing_game_or_one_never_played() {
@@ -225,7 +221,6 @@ fn coming_back_asks_nothing_for_a_missing_game_or_one_never_played() {
     assert!(crate::coming_back::build(&ro, &s.dir, "local:hades", now, chrono::Utc).unwrap().is_none());
 }
 
-// ---- get_library_view, get_library_shelves, get_game_card, get_swap_view, get_log_session_view ----
 
 #[test]
 fn the_library_reads_answer_for_known_games_and_no_card_for_a_missing_id() {
@@ -271,7 +266,6 @@ fn a_library_status_change_saves_answers_the_card_and_refuses_a_missing_game() {
     assert_eq!(changed.library.total, 1);
 }
 
-// ---- get_arrivals (Needs-you, on every Tonight load) ----
 
 #[test]
 fn arrivals_on_an_empty_database_ask_nothing() {

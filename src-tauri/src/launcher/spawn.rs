@@ -219,8 +219,6 @@ mod tests {
     fn a_windows_game_runs_through_umu_run_in_its_prefix_and_is_followed_by_that_prefix() {
         let dir = temp("umu");
         let umu = dir.join("umu-run");
-        // A stand-in for umu-run: it leaves a process behind that has lost Moth's marker and isn't a
-        // descendant once the stand-in exits, like Proton's processes inside the Steam runtime.
         let release = dir.join("release");
         std::fs::write(&umu, format!("#!/bin/sh\nenv -u MOTH_LAUNCH sh -c 'while [ ! -f {r} ]; do sleep 0.1; done' Hades.exe &\necho \"$WINEPREFIX|$GAMEID|$STORE|$1|$2\"\nexit 0\n", r = release.display())).unwrap();
         use std::os::unix::fs::PermissionsExt;

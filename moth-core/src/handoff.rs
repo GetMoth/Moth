@@ -396,8 +396,6 @@ mod tests {
 
     #[test]
     fn the_xbox_app_id_is_built_from_the_manifest() {
-        // Microsoft's own publisher hashes to the well-known `8wekyb3d8bbwe`; the 8 bytes are the
-        // start of SHA-256 over its UTF-16LE text (computed by the caller).
         let hash: [u8; 8] = [0x47, 0x1d, 0x3f, 0x2c, 0x6d, 0x42, 0xd7, 0xc7];
         assert_eq!(publisher_id(hash), "8wekyb3d8bbwe");
         let manifest = r#"<?xml version="1.0"?><Package><Identity Name="Microsoft.624F8B84B80" Publisher="CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US" Version="1.0.0.0"/>

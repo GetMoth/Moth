@@ -521,7 +521,6 @@ mod tests {
         let timeline = [ev(G, 10 * MIN, UsageKind::Resumed), ev(OTHER, 11 * MIN, UsageKind::Resumed)];
         let looks = looks_match_a_full_read(&timeline, &every(12 * MIN, 3 * H, RECHECK_MS));
         assert!(looks.iter().all(|(show, _, _)| *show == Some((10 * MIN, "Playing Genshin Impact".to_string()))));
-        // From the look that comes more than `LOOK_OVERLAP_MS` after both events, a look reads none of them again.
         assert!(looks.iter().skip(4).all(|(_, read, _)| *read == 0), "later looks read only since the last one: {looks:?}");
         assert!(looks.iter().all(|(_, _, full)| *full == 2));
     }
@@ -646,7 +645,6 @@ mod tests {
             g = next;
         }
         assert!(g.playing.last_look.as_ref().is_some_and(|l| l.read_from_ms == 30 * MIN - LOOK_OVERLAP_MS));
-        // Kotlin reads with that `read_from_ms`; before Rust looks, a rename rewrites the snapshot without `last_look`.
         let mut rewritten = Glance { playing: Playing { last_look: None, ..g.playing.clone() }, ..g.clone() };
         rewritten.playing.titles.insert(G.into(), "Playing Genshin".into());
         let (plan, read, next) = look(&g, &rewritten, 32 * MIN);
@@ -667,7 +665,6 @@ mod tests {
     fn two_looks_that_read_before_one_rewrite_leave_the_next_look_a_full_read() {
         let timeline = [ev(G, 10 * MIN, UsageKind::Resumed), ev(OTHER, 11 * MIN, UsageKind::Resumed)];
         let mut g = two_games();
-        // One look: Kotlin reads with the snapshot `saw` and passes where it read from; Rust looks at the snapshot `sees`.
         let look = |saw: &Glance, sees: &Glance, now: i64| {
             let read = kotlin_read(&timeline, saw, now);
             let (plan, keep) = note_since_last_look(Some(sees), &read, kotlin_from(saw, now), now);
@@ -679,7 +676,6 @@ mod tests {
         }
         let mut rewritten = Glance { playing: Playing { last_look: None, ..g.playing.clone() }, ..g.clone() };
         rewritten.playing.titles.insert(G.into(), "Playing Genshin".into());
-        // The `moth-playing` worker and the periodic job both read `g` (from 25 minutes); a rename then drops `last_look`.
         let (first, _, after_first) = look(&g, &rewritten, 32 * MIN);
         let (second, _, after_both) = look(&g, &after_first, 32 * MIN + 5);
         assert_eq!((first.show, second.show), (None, None), "neither short read has the game's resume");
@@ -694,8 +690,6 @@ mod tests {
             assert_eq!(read, if i == 0 { 2 } else { 0 }, "one 6 h read, then short reads again");
             next_g = next;
         }
-        // The other order: a look that read after the rewrite (6 h, no `last_look`) reaches Rust first; the short read
-        // from before the rewrite starts before that look's `read_from_ms`, so it is whole and keeps the line.
         let (full_first, read, after_full) = look(&rewritten, &rewritten, 32 * MIN);
         assert_eq!((full_first.show.map(|s| s.since_ms), read), (Some(10 * MIN), 2));
         let (late_short, _, after) = look(&g, &after_full, 32 * MIN + 5);

@@ -646,7 +646,6 @@ mod tests {
 
     #[test]
     fn release_status_within_soon_window_shows_weekday() {
-        // 2026-09-30 is a Wednesday, 5 days out.
         let out = release_status(Lang::English, Some("Sep 30, 2026"), false, crate::dateutil::parse_date("2026-09-25"));
         assert_eq!(out.label, "Out Wednesday");
         assert_eq!(out.category, "soon");
@@ -656,7 +655,6 @@ mod tests {
 
     #[test]
     fn release_status_seven_days_is_still_the_soon_weekday_bucket() {
-        // Boundary: RELEASE_SOON_DAYS = 7, so exactly 7 days out is the last day of the "soon" bucket.
         let out = release_status(Lang::English, Some("Oct 2, 2026"), false, crate::dateutil::parse_date("2026-09-25"));
         assert_eq!(out.days_until, Some(7));
         assert_eq!(out.label, "Out Friday");
@@ -665,7 +663,6 @@ mod tests {
 
     #[test]
     fn release_status_eight_days_crosses_into_the_weeks_bucket() {
-        // Boundary: one day past RELEASE_SOON_DAYS, ceil(8/7) = 2 weeks -- also pins that "weeks" is plural at the lower edge.
         let out = release_status(Lang::English, Some("Oct 3, 2026"), false, crate::dateutil::parse_date("2026-09-25"));
         assert_eq!(out.days_until, Some(8));
         assert_eq!(out.label, "In 2 weeks");
@@ -674,7 +671,6 @@ mod tests {
 
     #[test]
     fn release_status_weeks_out() {
-        // 19 days out -> ceil(19/7) = 3 weeks.
         let out = release_status(Lang::English, Some("Oct 14, 2026"), false, crate::dateutil::parse_date("2026-09-25"));
         assert_eq!(out.label, "In 3 weeks");
         assert_eq!(out.category, "upcoming");
@@ -682,7 +678,6 @@ mod tests {
 
     #[test]
     fn release_status_sixty_days_is_the_last_weeks_bucket_day() {
-        // Boundary: the weeks bucket's own upper edge, ceil(60/7) = 9 weeks.
         let out = release_status(Lang::English, Some("Nov 24, 2026"), false, crate::dateutil::parse_date("2026-09-25"));
         assert_eq!(out.days_until, Some(60));
         assert_eq!(out.label, "In 9 weeks");
@@ -691,7 +686,6 @@ mod tests {
 
     #[test]
     fn release_status_sixty_one_days_crosses_into_the_season_bucket() {
-        // Boundary: one day past the weeks bucket's upper edge.
         let out = release_status(Lang::English, Some("Nov 25, 2026"), false, crate::dateutil::parse_date("2026-09-25"));
         assert_eq!(out.days_until, Some(61));
         assert_eq!(out.label, "Late 2026");
@@ -707,7 +701,6 @@ mod tests {
 
     #[test]
     fn parse_steam_release_date_handles_the_real_apis_single_digit_day_format() {
-        // Confirmed against a real appdetails response body (MOTH_V2_SPEC.md Phase 8 Done note): "Jul 9, 2013", not "09".
         assert_eq!(parse_steam_release_date("Jul 9, 2013"), Some(crate::dateutil::parse_date("2013-07-09")));
     }
 
@@ -721,7 +714,6 @@ mod tests {
 
     #[test]
     fn release_status_unparseable_text_with_coming_soon_false_is_out_now_not_upcoming() {
-        // MOTH_V2_SPEC.md Phase 8 review: unparseable text used to be hardcoded to "upcoming", asserting a future release the code cannot know -- an already-released game with odd text (or Steam simply omitting coming_soon) must not render inside "Coming soon".
         let out = release_status(Lang::English, Some("To be announced"), false, crate::dateutil::parse_date("2026-09-25"));
         assert_eq!(out.label, "To be announced");
         assert_eq!(out.category, "out_now");
@@ -761,7 +753,6 @@ mod tests {
     }
 
 
-    // ---------- MOTH_V2_SPEC.md Phase 4 ----------
 
     #[test]
     fn apply_set_aside_overrides_when_not_replayed() {
@@ -773,7 +764,6 @@ mod tests {
     #[test]
     fn apply_set_aside_clears_after_replay() {
         let d = |s: &str| crate::dateutil::parse_date(s);
-        // A session logged AFTER the set-aside date clears the override.
         assert_eq!(apply_set_aside("playing".into(), Some(d("2026-09-15")), Some(d("2026-09-10"))), "playing");
     }
 
@@ -807,7 +797,6 @@ mod tests {
 
     #[test]
     fn classify_archetype_night_finisher_when_evening_heavy_and_finishing() {
-        // All 20h after 21:00, 4 finished / 1 abandoned -- both the late share and the finish rate are high.
         let input = archetype_input(4, 1, 20.0, 20.0, 0.0, Some(70.0), 30);
         let out = classify_archetype(Lang::English, &input).unwrap();
         assert_eq!(out.name, "The Night Finisher");
@@ -843,7 +832,6 @@ mod tests {
         assert_eq!(out.name, "The Sprinter");
     }
 
-    // MOTH_V2_SPEC.md Phase 6 fix #2: a missing median must never let the Sprinter win on a fabricated 0.
     #[test]
     fn classify_archetype_sprinter_excluded_when_median_missing() {
         let input = archetype_input(0, 0, 10.0, 1.0, 0.0, None, 10);
@@ -853,10 +841,8 @@ mod tests {
         assert!(!out.why.contains("median"));
     }
 
-    // Pins the fixed candidate order + fold's `>=` rule: equal scores resolve to the earlier candidate, every run.
     #[test]
     fn classify_archetype_tie_break_favors_earlier_candidate() {
-        // Night Finisher and Completionist both score exactly finish_rate (evening_share=1.0, endless_share=0.0).
         let input = archetype_input(1, 0, 10.0, 10.0, 0.0, Some(60.0), 10);
         for _ in 0..5 {
             let out = classify_archetype(Lang::English, &input).unwrap();

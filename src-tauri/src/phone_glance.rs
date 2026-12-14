@@ -181,7 +181,6 @@ mod tests {
         crate::phone_usage::map_package(&conn, "com.example.genshin", "local:g").unwrap();
         write(&conn, &dir, 1_000).unwrap();
         let timeline = [UsageEvent { package: "com.example.genshin".into(), at_ms: 10 * MIN, kind: UsageKind::Resumed }];
-        // What `PlayingLine.kt` reads: from the later of 6 h ago and the snapshot's `read_from_ms`, up to now.
         let kotlin_read = |now: i64| {
             let from = read(&dir).and_then(|g| g.playing.last_look).map_or(0, |l| l.read_from_ms).max(now - LOOK_BACK_MS);
             (timeline.iter().filter(|e| e.at_ms >= from && e.at_ms < now).cloned().collect::<Vec<_>>(), from)
@@ -225,10 +224,8 @@ mod tests {
         for now in (12..=32).step_by(2).map(|m| m * MIN) {
             assert_eq!(look(kotlin_read(now), now).map(|s| s.since_ms), Some(10 * MIN));
         }
-        // The `moth-playing` worker and the periodic job read the snapshot within milliseconds of each other...
         let (worker, job) = (kotlin_read(34 * MIN), kotlin_read(34 * MIN + 5));
         assert!(worker.0.is_empty() && job.0.is_empty(), "both read only since the last look");
-        // ...and a new pairing rewrites it, dropping `last_look`, before either reaches Rust.
         crate::repo::insert_local_game(&conn, "local:h", "Honkai").unwrap();
         crate::phone_usage::map_package(&conn, "com.example.honkai", "local:h").unwrap();
         write(&conn, &dir, 2_000).unwrap();

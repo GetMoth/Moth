@@ -268,7 +268,6 @@ mod tests {
         assert_eq!(resolve_appid(Some("gog"), None, "quasimorph"), "local:quasimorph");
     }
 
-    // installed.json carries no title; the name must come from the store_cache catalogue.
     #[test]
     fn heroic_gog_name_comes_from_the_library_catalogue() {
         let dir = std::env::temp_dir().join(format!("moth-heroic-title-{}", std::process::id()));
@@ -490,8 +489,6 @@ mod tests {
 
     #[test]
     fn read_heroic_gog_games_parses_gog_store_installed_json() {
-        // Real Heroic shape (verified against a live install): an object with an "installed"
-        // array, not a bare array -- and an empty "executable" for a game Heroic never resolved one for.
         let dir = std::env::temp_dir().join(format!("moth-heroic-gog-test-{}", std::process::id()));
         std::fs::create_dir_all(dir.join("gog_store")).unwrap();
         std::fs::write(

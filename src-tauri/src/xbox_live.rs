@@ -66,9 +66,6 @@ impl XboxNet {
     }
 }
 
-// ---------------------------------------------------------------------------------------------
-// Signing in
-// ---------------------------------------------------------------------------------------------
 
 /// Opens Microsoft's sign-in in the browser, waits for it to come back to the loopback address and
 /// redeems the code; answers the refresh token `connect` starts from. Runs before any connector lock.
@@ -146,9 +143,6 @@ fn xsts(net: &XboxNet, lang: Lang, ms_access: &str) -> Result<Xsts, Failure> {
     live::parse_xsts(&json_text(text(Ok(resp), "the Xbox XSTS token")?)?).ok_or_else(|| Failure::Changed("the XSTS answer had no account".into()))
 }
 
-// ---------------------------------------------------------------------------------------------
-// Reading the library
-// ---------------------------------------------------------------------------------------------
 
 /// What one read of the account gave.
 #[derive(Debug, Clone, Default)]
@@ -192,9 +186,6 @@ pub fn read_library(net: &XboxNet, xsts: &Xsts) -> Result<XboxRead, Failure> {
     Ok(XboxRead { titles: games, lifetime, unreadable, complete: list.skipped == 0, images: list.images })
 }
 
-// ---------------------------------------------------------------------------------------------
-// What a read records
-// ---------------------------------------------------------------------------------------------
 
 /// Applies one read of account `xuid`: the gains since the account's last poll become sessions (source
 /// `xbox`, device Xbox), the games and totals go to its `xboxlive:<xuid>` bucket, and the poll is

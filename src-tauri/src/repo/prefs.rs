@@ -202,9 +202,6 @@ mod tests {
     use crate::repo::test_support::*;
     use crate::repo::*;
 
-    // A fresh in-memory DB per test, schema applied by db::open the same
-    // way the real app does it -- these exercise the actual SQL, not a
-    // mock, so a broken migration or a typo'd column name fails here too.
     #[test]
     fn wrongly_typed_stored_values_fall_back_instead_of_failing_the_load() {
         let conn = mem_conn();

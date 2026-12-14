@@ -105,7 +105,6 @@ fn a_signature_that_does_not_decode_is_cut_off() {
     let t = token();
     let sig_from = t.rfind('.').unwrap() + 1;
     assert_eq!(t.len() - sig_from, 86);
-    // 86 characters hold 516 bits: 512 for the signature and 4 that must be zero. B and C set them.
     let last = if t.ends_with('B') { "C" } else { "B" };
     let bad = format!("{}{last}", &t[..t.len() - 1]);
     assert_eq!(find_key(&bad), Err(KeyProblem::CutOff));

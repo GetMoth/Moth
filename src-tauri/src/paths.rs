@@ -400,10 +400,8 @@ mod tests {
         assert_eq!(std::fs::read(new_root.join("files").join("data").join("art").join("1.jpg")).unwrap(), b"jpg");
         assert_eq!(std::fs::read(new_root.join("files").join("config.json")).unwrap(), b"{\"k\":1}");
 
-        // Legacy source is untouched.
         assert_eq!(std::fs::read(legacy_data.join("moth.sqlite3")).unwrap(), b"fake-db");
 
-        // Idempotent: mutate the new copy, re-run, and confirm it is not overwritten.
         std::fs::write(new_root.join("files").join("data").join("moth.sqlite3"), b"newer-data").unwrap();
         let migrated_again = migrate_legacy_data(&legacy, &new_root).unwrap();
         assert!(!migrated_again);

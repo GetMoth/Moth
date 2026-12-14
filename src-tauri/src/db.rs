@@ -97,8 +97,6 @@ pub fn open(path: &Path) -> Result<Connection> {
                 log::warn!("open: could not classify the library: {e:#}");
             }
         }
-        // WAL lets the UI read while the watcher, a sync or the cover filler writes, and NORMAL
-        // syncs at checkpoints instead of on every commit. The mode is stored in the file.
         conn.pragma_update(None, "journal_mode", "WAL")?;
         conn.pragma_update(None, "synchronous", "NORMAL")?;
         mark_ready(path);

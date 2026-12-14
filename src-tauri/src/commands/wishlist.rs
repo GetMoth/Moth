@@ -43,7 +43,6 @@ mod tests {
 
     #[test]
     fn validate_wishlist_appid_rejects_non_numeric() {
-        // MOTH_V2_SPEC.md Phase 8 review: must be a validation error, not a silent downgrade to a local: entry.
         let err = validate_wishlist_appid(Some("abc123".to_string())).unwrap_err();
         assert!(err.contains("numeric"), "unexpected message: {err}");
     }
@@ -57,7 +56,6 @@ mod tests {
 
     #[test]
     fn add_to_wishlist_cmd_with_a_steam_appid_registers_a_name_so_it_can_render() {
-        // MOTH_V2_SPEC.md Phase 8 review: a wishlisted-but-unowned Steam appid has no owned_games row and (before this fix) no local_games row either, so views::merged_owned never turned it into a GameCard.
         let conn = mem_conn();
         let uuid = repo::current_user(&conn).unwrap();
         let mut prefs = repo::load_prefs(&conn, &uuid).unwrap();

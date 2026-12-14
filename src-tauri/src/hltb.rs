@@ -580,10 +580,6 @@ pub fn fill_times(conn: &Connection, games: &HashMap<String, crate::repo::OwnedG
 mod tests {
     use super::*;
 
-    // Reference values computed directly from Python's real difflib
-    // (files/.venv), not assumed -- see the session notes for the exact
-    // command. f32-vs-f64 precision differences are expected and fine:
-    // The match score is rounded to 2 decimal places before it is used.
     #[test]
     fn sequence_ratio_matches_python_difflib_reference_values() {
         assert!((sequence_ratio("Hades", "Hades") - 1.0).abs() < 1e-6);
