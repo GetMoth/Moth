@@ -29,7 +29,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y flatpak
           flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-          flatpak install --user -y flathub org.flatpak.Builder org.gnome.Platform//49 org.gnome.Sdk//49
+          flatpak install --user -y flathub org.flatpak.Builder org.gnome.Platform//51 org.gnome.Sdk//51
 
       - name: Fetch Flathub shared-modules
         run: git clone --depth 1 https://github.com/flathub/shared-modules.git packaging/flatpak/shared-modules

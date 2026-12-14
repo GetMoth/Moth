@@ -1,6 +1,6 @@
 id: app.getmoth.moth
 runtime: org.gnome.Platform
-runtime-version: '49'
+runtime-version: '51'
 sdk: org.gnome.Sdk
 command: moth
 
@@ -11,6 +11,7 @@ finish-args:
   - --share=network
   - --device=dri
   - --device=input
+  - --require-version=1.16.0
   - --talk-name=org.kde.StatusNotifierWatcher
   - --talk-name=org.freedesktop.Flatpak
   - --filesystem=~/.steam:ro
