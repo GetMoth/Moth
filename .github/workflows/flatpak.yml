@@ -43,7 +43,6 @@ jobs:
             --force-clean \
             --sandbox \
             --user \
-            --install-deps-from=flathub \
             --repo=flatpak-repo \
             build-dir \
             packaging/flatpak/app.getmoth.moth.yml
