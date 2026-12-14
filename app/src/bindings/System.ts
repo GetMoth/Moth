@@ -4,4 +4,4 @@
  * The systems Moth knows, first wave (Nenad, 2026-10-16). GameCube and Wii share one folder kind:
  * the same emulator and file types.
  */
-export type System = "snes" | "ps1" | "ps2" | "gc" | "psp" | "gba" | "nds";
+export type System = "snes" | "ps1" | "ps2" | "gc" | "psp" | "gba" | "nds" | "ps3";

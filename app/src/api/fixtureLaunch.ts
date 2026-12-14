@@ -312,6 +312,7 @@ export function emulationFixture(): Pick<
     { id: "snes", label: "SNES" },
     { id: "ps1", label: "PlayStation" },
     { id: "ps2", label: "PlayStation 2" },
+    { id: "ps3", label: "PlayStation 3" },
     { id: "gc", label: "GameCube / Wii" },
     { id: "psp", label: "PSP" },
     { id: "gba", label: "Game Boy Advance" },

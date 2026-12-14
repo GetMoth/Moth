@@ -5,7 +5,8 @@
 //!
 //! Presets checked against each emulator's own source: RetroArch `-L <core> <file>`; DuckStation and
 //! PCSX2 `-batch -- <file>` (`CHECK_ARG("-batch")`, `CHECK_ARG("--")`); Dolphin `-b -e <file>`
-//! (`--batch`, `--exec`); melonDS, mGBA and PPSSPP take the file as their argument.
+//! (`--batch`, `--exec`); melonDS, mGBA and PPSSPP take the file as their argument; RPCS3 `--no-gui <file>`
+//! (`arg_no_gui`, `parser.positionalArguments()` in `rpcs3.cpp`).
 //!
 //! Rules: Moth never downloads games, BIOS files or cores, and only starts files inside folders the
 //! person added.
@@ -27,10 +28,11 @@ pub enum System {
     Psp,
     Gba,
     Nds,
+    Ps3,
 }
 
 impl System {
-    pub const ALL: [System; 7] = [System::Snes, System::Ps1, System::Ps2, System::Gc, System::Psp, System::Gba, System::Nds];
+    pub const ALL: [System; 8] = [System::Snes, System::Ps1, System::Ps2, System::Ps3, System::Gc, System::Psp, System::Gba, System::Nds];
 
     pub fn id(self) -> &'static str {
         match self {
@@ -41,6 +43,7 @@ impl System {
             System::Psp => "psp",
             System::Gba => "gba",
             System::Nds => "nds",
+            System::Ps3 => "ps3",
         }
     }
 
@@ -58,6 +61,7 @@ impl System {
             System::Psp => "PSP",
             System::Gba => "Game Boy Advance",
             System::Nds => "Nintendo DS",
+            System::Ps3 => "PlayStation 3",
         }
     }
 
@@ -71,6 +75,7 @@ impl System {
             System::Psp => &["iso", "cso", "pbp", "chd"],
             System::Gba => &["gba", "zip", "7z"],
             System::Nds => &["nds", "zip", "7z"],
+            System::Ps3 => &["iso"],
         }
     }
 
@@ -84,6 +89,7 @@ impl System {
             System::Psp => &["Sony - PlayStation Portable"],
             System::Gba => &["Nintendo - Game Boy Advance"],
             System::Nds => &["Nintendo - Nintendo DS"],
+            System::Ps3 => &["Sony - PlayStation 3"],
         }
     }
 
@@ -97,6 +103,7 @@ impl System {
             System::Psp => &[Emulator::Ppsspp, Emulator::RetroArch],
             System::Gba => &[Emulator::Mgba, Emulator::RetroArch],
             System::Nds => &[Emulator::MelonDs, Emulator::RetroArch],
+            System::Ps3 => &[Emulator::Rpcs3],
         }
     }
 
@@ -110,6 +117,7 @@ impl System {
             System::Psp => &["ppsspp"],
             System::Gba => &["mgba", "vba_next", "gpsp"],
             System::Nds => &["melonds", "melondsds", "desmume"],
+            System::Ps3 => &[],
         }
     }
 }
@@ -125,10 +133,11 @@ pub enum Emulator {
     Ppsspp,
     Mgba,
     MelonDs,
+    Rpcs3,
 }
 
 impl Emulator {
-    pub const ALL: [Emulator; 7] = [Emulator::RetroArch, Emulator::DuckStation, Emulator::Pcsx2, Emulator::Dolphin, Emulator::Ppsspp, Emulator::Mgba, Emulator::MelonDs];
+    pub const ALL: [Emulator; 8] = [Emulator::RetroArch, Emulator::DuckStation, Emulator::Pcsx2, Emulator::Dolphin, Emulator::Ppsspp, Emulator::Mgba, Emulator::MelonDs, Emulator::Rpcs3];
 
     pub fn id(self) -> &'static str {
         match self {
@@ -139,6 +148,7 @@ impl Emulator {
             Emulator::Ppsspp => "ppsspp",
             Emulator::Mgba => "mgba",
             Emulator::MelonDs => "melonds",
+            Emulator::Rpcs3 => "rpcs3",
         }
     }
 
@@ -155,6 +165,7 @@ impl Emulator {
             Emulator::Ppsspp => "PPSSPP",
             Emulator::Mgba => "mGBA",
             Emulator::MelonDs => "melonDS",
+            Emulator::Rpcs3 => "RPCS3",
         }
     }
 
@@ -168,6 +179,7 @@ impl Emulator {
             Emulator::Ppsspp => &["PPSSPPSDL", "ppsspp", "PPSSPPQt"],
             Emulator::Mgba => &["mgba-qt", "mgba"],
             Emulator::MelonDs => &["melonDS", "melonds"],
+            Emulator::Rpcs3 => &["rpcs3"],
         }
     }
 
@@ -180,6 +192,7 @@ impl Emulator {
             Emulator::Ppsspp => "org.ppsspp.PPSSPP",
             Emulator::Mgba => "io.mgba.mGBA",
             Emulator::MelonDs => "net.kuribo64.melonDS",
+            Emulator::Rpcs3 => "net.rpcs3.RPCS3",
         }
     }
 
@@ -192,7 +205,7 @@ impl Emulator {
             Emulator::Dolphin => &[r"C:\Program Files\Dolphin\Dolphin.exe", r"C:\Program Files\Dolphin-x64\Dolphin.exe"],
             Emulator::Ppsspp => &[r"C:\Program Files\PPSSPP\PPSSPPWindows64.exe"],
             Emulator::Mgba => &[r"C:\Program Files\mGBA\mGBA.exe"],
-            Emulator::MelonDs => &[],
+            Emulator::MelonDs | Emulator::Rpcs3 => &[],
         }
     }
 
@@ -202,6 +215,7 @@ impl Emulator {
             Emulator::RetroArch => &["-L", "{core}", "{file}"],
             Emulator::DuckStation | Emulator::Pcsx2 => &["-batch", "--", "{file}"],
             Emulator::Dolphin => &["-b", "-e", "{file}"],
+            Emulator::Rpcs3 => &["--no-gui", "{file}"],
             Emulator::Ppsspp | Emulator::Mgba | Emulator::MelonDs => &["{file}"],
         }
     }
@@ -660,6 +674,77 @@ pub fn dolphin_minutes(ini: &str) -> HashMap<String, f64> {
     out
 }
 
+/// Minutes per game ID in PPSSPP's `ppsspp.ini`: section `[PlayTime]`, `ULUS10336 = <seconds>,<last played>`
+/// (`PlayTimeTracker::Load` in `Core/Config.cpp` takes only a value of both numbers). Zero and unreadable values are
+/// left out.
+pub fn ppsspp_minutes(ini: &str) -> HashMap<String, f64> {
+    let mut in_section = false;
+    let mut out = HashMap::new();
+    for line in ini.lines().map(str::trim) {
+        if line.starts_with('[') {
+            in_section = line == "[PlayTime]";
+            continue;
+        }
+        let Some((id, value)) = line.split_once('=').filter(|_| in_section) else { continue };
+        let Some((secs, last)) = value.split_once(',') else { continue };
+        if let (Ok(secs @ 1..), Ok(_)) = (secs.trim().parse::<u32>(), last.trim().parse::<u64>()) {
+            out.insert(id.trim().to_string(), f64::from(secs) / 60.0);
+        }
+    }
+    out
+}
+
+/// Minutes per serial in RPCS3's `GuiConfigs/persistent_settings.dat` (a Qt INI): section `[Playtime]`,
+/// `BLUS30443 = <milliseconds>` (`gui_application.cpp` adds `QElapsedTimer::restart()`). Zero and unreadable values
+/// are left out.
+pub fn rpcs3_minutes(ini: &str) -> HashMap<String, f64> {
+    let mut in_section = false;
+    let mut out = HashMap::new();
+    for line in ini.lines().map(str::trim) {
+        if line.starts_with('[') {
+            in_section = line == "[Playtime]";
+            continue;
+        }
+        let Some((serial, ms)) = line.split_once('=').filter(|_| in_section) else { continue };
+        if let Ok(ms @ 1..) = ms.trim().parse::<u64>() {
+            out.insert(serial.trim().to_string(), ms as f64 / 60_000.0);
+        }
+    }
+    out
+}
+
+/// The most of a `PARAM.SFO` read from a disc image.
+pub const SFO_CAP: u32 = 64 << 10;
+const SFO_ENTRIES: usize = 256;
+
+fn le16(b: &[u8], at: usize) -> Option<usize> {
+    Some(usize::from(u16::from_le_bytes(b.get(at..at + 2)?.try_into().ok()?)))
+}
+
+/// The text value of `key` in a `PARAM.SFO` (PSF: `\0PSF`, version, key table and data table offsets, entry count,
+/// then 16-byte entries of key offset, format, length, maximum length, data offset; little-endian). Only the text
+/// formats (0x0004, 0x0204) count; a trailing NUL is cut. `None` for anything cut short or not shaped like a PSF.
+pub fn sfo_text(sfo: &[u8], key: &str) -> Option<String> {
+    (sfo.get(..4)? == b"\0PSF").then_some(())?;
+    let (keys, data) = (usize::try_from(le32(sfo, 8)?).ok()?, usize::try_from(le32(sfo, 12)?).ok()?);
+    let count = usize::try_from(le32(sfo, 16)?).ok()?.min(SFO_ENTRIES);
+    for n in 0..count {
+        let entry = 20 + n * 16;
+        let name = sfo.get(keys.checked_add(le16(sfo, entry)?)?..)?;
+        if name.split(|b| *b == 0).next()? != key.as_bytes() {
+            continue;
+        }
+        if !matches!(le16(sfo, entry + 2)?, 0x0004 | 0x0204) {
+            return None;
+        }
+        let at = data.checked_add(usize::try_from(le32(sfo, entry + 12)?).ok()?)?;
+        let value = sfo.get(at..at.checked_add(usize::try_from(le32(sfo, entry + 4)?).ok()?)?)?;
+        let value = value.split(|b| *b == 0).next()?;
+        return Some(String::from_utf8_lossy(value).into_owned()).filter(|v| !v.is_empty());
+    }
+    None
+}
+
 /// How many bytes from the start of a disc image `dolphin_game_id` needs.
 pub const DOLPHIN_HEAD: u64 = 0x78;
 const WIA_DISC_HEADER: usize = 0x58;
@@ -722,6 +807,15 @@ pub fn iso_root(pvd: &[u8]) -> Option<IsoExtent> {
 /// The file called `name` in one ISO 9660 folder's records, compared without case and without the `;1` version.
 /// Records never cross a sector; a zero length byte pads to the next one.
 pub fn iso_find(dir: &[u8], name: &str) -> Option<IsoExtent> {
+    iso_entry(dir, name, false)
+}
+
+/// Like `iso_find`, for the folder called `name`.
+pub fn iso_find_folder(dir: &[u8], name: &str) -> Option<IsoExtent> {
+    iso_entry(dir, name, true)
+}
+
+fn iso_entry(dir: &[u8], name: &str, folder: bool) -> Option<IsoExtent> {
     let mut i = 0;
     while i < dir.len() {
         let len = usize::from(dir[i]);
@@ -733,7 +827,7 @@ pub fn iso_find(dir: &[u8], name: &str) -> Option<IsoExtent> {
         let id_len = usize::from(*record.get(32)?);
         let id = record.get(33..33 + id_len)?;
         let id = id.split(|b| *b == b';').next().unwrap_or(id);
-        if record[25] & 2 == 0 && id.eq_ignore_ascii_case(name.as_bytes()) {
+        if (record[25] & 2 != 0) == folder && id.eq_ignore_ascii_case(name.as_bytes()) {
             return Some(IsoExtent { at: u64::from(le32(record, 2)?) * ISO_SECTOR, len: le32(record, 10)? });
         }
         i += len;
@@ -970,6 +1064,56 @@ mod tests {
         let line = |serial: &str, total: &str| format!("{serial:<32} {total:<20} {:<20}\n", "1765500000");
         let dat = [line("SLUS-20946", "5400"), line("SLUS-20946", "60"), line("SCES-52460", "0"), "short line\n".into(), line("", "60")].concat();
         assert_eq!(pcsx2_minutes(&dat), HashMap::from([("SLUS-20946".to_string(), 90.0)]), "the first line of a serial wins; zero, empty and short lines are skipped");
+    }
+
+    fn param_sfo(entries: &[(&str, u16, &str)]) -> Vec<u8> {
+        let keys_at = 20 + entries.len() * 16;
+        let keys_len: usize = entries.iter().map(|(k, _, _)| k.len() + 1).sum();
+        let data_at = keys_at + keys_len;
+        let mut out = [b"\0PSF".as_slice(), &[1, 1, 0, 0]].concat();
+        for v in [keys_at, data_at, entries.len()] {
+            out.extend((v as u32).to_le_bytes());
+        }
+        let (mut key_off, mut data_off) = (0u16, 0u32);
+        for (k, fmt, v) in entries {
+            out.extend(key_off.to_le_bytes());
+            out.extend(fmt.to_le_bytes());
+            out.extend((v.len() as u32 + 1).to_le_bytes());
+            out.extend(16u32.to_le_bytes());
+            out.extend(data_off.to_le_bytes());
+            key_off += k.len() as u16 + 1;
+            data_off += 16;
+        }
+        for (k, _, _) in entries {
+            out.extend(k.as_bytes());
+            out.push(0);
+        }
+        for (_, _, v) in entries {
+            let mut field = v.as_bytes().to_vec();
+            field.resize(16, 0);
+            out.extend(field);
+        }
+        out
+    }
+
+    #[test]
+    fn ppsspp_and_rpcs3_time_is_found_through_the_id_in_the_discs_param_sfo() {
+        let sfo = param_sfo(&[("CATEGORY", 0x0204, "UG"), ("DISC_ID", 0x0204, "ULUS10336"), ("PARENTAL_LEVEL", 0x0404, "5")]);
+        assert_eq!(sfo_text(&sfo, "DISC_ID").as_deref(), Some("ULUS10336"));
+        assert_eq!(sfo_text(&sfo, "PARENTAL_LEVEL"), None, "an integer entry is not text");
+        assert_eq!(sfo_text(&sfo, "TITLE_ID"), None);
+        assert_eq!(sfo_text(&sfo[..sfo.len() - 40], "DISC_ID"), None, "a value cut short is not read");
+        assert_eq!(sfo_text(&sfo[1..], "DISC_ID"), None, "no magic");
+
+        let mut dir = [iso_record("\0", 20, 2048, true), iso_record("PSP_GAME", 30, 2048, true), iso_record("PSP_GAME", 31, 5, false)].concat();
+        dir.resize(2048, 0);
+        assert_eq!(iso_find_folder(&dir, "psp_game"), Some(IsoExtent { at: 30 * 2048, len: 2048 }), "the folder, not the file of the same name");
+        assert_eq!(iso_find(&dir, "PSP_GAME"), Some(IsoExtent { at: 31 * 2048, len: 5 }));
+
+        let ini = "[General]\nULUS10336 = 9,1\n[PlayTime]\nULUS10336 = 5400,1765500000\nULES00151 = 0,1765500000\nNPJH50000 = 60\nULJM05000 = soon,1\n";
+        assert_eq!(ppsspp_minutes(ini), HashMap::from([("ULUS10336".to_string(), 90.0)]), "other sections, zero, a missing last-played and garbage are skipped");
+        let dat = "[General]\nBLUS30443 = 9\n[Playtime]\nBLUS30443=5400000\nBLES00000 = 0\nBLJM60000 = soon\n[last_played]\nBLES00001 = 60000\n";
+        assert_eq!(rpcs3_minutes(dat), HashMap::from([("BLUS30443".to_string(), 90.0)]), "milliseconds; zero, garbage and other sections are skipped");
     }
 
     #[test]
