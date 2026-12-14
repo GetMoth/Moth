@@ -5,7 +5,7 @@
 use std::collections::HashMap;
 use std::ffi::{OsStr, OsString};
 use std::io::Read;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::sync::{mpsc, OnceLock};
 use std::time::Duration;
@@ -51,6 +51,39 @@ fn joined(parts: &[&OsStr]) -> OsString {
         s.push(p);
         s
     })
+}
+
+const FIND_SCRIPT: &str = r#"p=$(PATH="$PATH:$HOME/.local/bin" command -v "$1") && case $p in /*) [ -f "$p" ] && [ -x "$p" ] && printf %s "$p";; esac"#;
+const RESOLVE_SCRIPT: &str = r#"p=$(realpath -e -- "$2") && [ "$1" "$p" ] && printf %s "$p""#;
+
+fn host_script_args(script: &str, args: &[&OsStr]) -> Vec<OsString> {
+    let mut argv: Vec<OsString> = ["--host", "sh", "-c", script, "sh"].map(OsString::from).into();
+    argv.extend(args.iter().map(|a| a.to_os_string()));
+    argv
+}
+
+fn answer(argv: &[OsString]) -> Option<PathBuf> {
+    let out = Command::new(SPAWN).args(argv).stdin(Stdio::null()).stderr(Stdio::null()).output().ok()?;
+    let text = String::from_utf8(out.stdout).ok()?;
+    (out.status.success() && !text.is_empty()).then(|| PathBuf::from(text))
+}
+
+/// A program on the host's `PATH` or in its `~/.local/bin`, as an absolute path.
+pub fn host_program(name: &str) -> Option<PathBuf> {
+    answer(&host_script_args(FIND_SCRIPT, &[name.as_ref()]))
+}
+
+/// `path` resolved on the host when it is there as a regular file (`"-f"`) or a folder (`"-d"`).
+pub fn host_resolve(test: &'static str, path: &Path) -> Option<PathBuf> {
+    answer(&host_script_args(RESOLVE_SCRIPT, &[test.as_ref(), path.as_os_str()]))
+}
+
+pub fn is_dir(path: &Path) -> bool {
+    if sandboxed() {
+        host_resolve("-d", path).is_some()
+    } else {
+        path.is_dir()
+    }
 }
 
 /// Every host process, the Moth start marker and Wine prefix among their variables, in one fixed
@@ -160,6 +193,37 @@ mod tests {
         envs.sort();
         assert_eq!(envs, ["--env=MOTH_LAUNCH=tok=1", "--env=WINEPREFIX=/p fx"]);
         assert_eq!(args[4..], ["/games/My Game/run.sh", "--level", "$(rm -rf ~); `x`", "a b"], "the game's own words follow the program untouched");
+    }
+
+    fn on_this_machine(argv: Vec<OsString>) -> Option<PathBuf> {
+        let out = Command::new("sh").args(&argv[2..]).output().ok()?;
+        let text = String::from_utf8(out.stdout).ok()?;
+        (out.status.success() && !text.is_empty()).then(|| PathBuf::from(text))
+    }
+
+    #[test]
+    fn a_host_lookup_resolves_a_folder_and_a_file_with_quotes_and_spaces_as_plain_arguments() {
+        let dir = std::env::temp_dir().join(format!("moth-host-{}", std::process::id())).join("a b'\"$(touch pwned); `x`");
+        std::fs::create_dir_all(&dir).unwrap();
+        let file = dir.join("run it.sh");
+        std::fs::write(&file, "").unwrap();
+        let ask = |test: &'static str, p: &Path| on_this_machine(host_script_args(RESOLVE_SCRIPT, &[test.as_ref(), p.as_os_str()]));
+        let real = std::fs::canonicalize(&dir).unwrap();
+        assert_eq!(ask("-d", &dir), Some(real.clone()));
+        assert_eq!(ask("-f", &file), Some(real.join("run it.sh")));
+        assert_eq!(ask("-f", &dir), None, "a folder is not a file");
+        assert_eq!(ask("-d", &dir.join("gone")), None);
+        assert!(!real.join("pwned").exists() && !Path::new("pwned").exists(), "nothing in the path ran");
+        std::fs::remove_dir_all(dir.parent().unwrap()).unwrap();
+    }
+
+    #[test]
+    fn a_host_program_lookup_answers_an_absolute_runnable_path_or_nothing() {
+        let find = |name: &str| on_this_machine(host_script_args(FIND_SCRIPT, &[name.as_ref()]));
+        let sh = find("sh").unwrap();
+        assert!(sh.is_absolute() && sh.is_file());
+        assert_eq!(find("moth-no-such-program"), None);
+        assert_eq!(find("cd"), None, "a shell builtin is no program");
     }
 
     #[test]

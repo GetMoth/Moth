@@ -241,7 +241,7 @@ fn find(s: Streamer) -> Option<(PathBuf, Vec<String>)> {
         return if p.extension().is_some_and(|e| e == "app") { Some((PathBuf::from("/usr/bin/open"), vec!["-a".into(), p.to_string_lossy().into_owned()])) } else { Some((p, vec![])) };
     }
     let id = s.flatpak()?;
-    let installed = ["/var/lib/flatpak/app"].iter().map(PathBuf::from).chain(std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".local/share/flatpak/app"))).any(|d| d.join(id).is_dir());
+    let installed = ["/var/lib/flatpak/app"].iter().map(PathBuf::from).chain(std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".local/share/flatpak/app"))).any(|d| crate::flatpak::is_dir(&d.join(id)));
     if !installed {
         return None;
     }

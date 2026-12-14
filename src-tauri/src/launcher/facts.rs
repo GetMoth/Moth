@@ -131,15 +131,22 @@ impl From<ProgramRefusal> for String {
     }
 }
 
+fn resolve(test: &'static str, path: &Path) -> Option<PathBuf> {
+    if crate::flatpak::sandboxed() {
+        return crate::flatpak::host_resolve(test, path);
+    }
+    std::fs::canonicalize(path).ok().filter(|p| if test == "-f" { p.is_file() } else { p.is_dir() })
+}
+
 /// The safety checks, right before starting: the file still exists, is still inside the folder Moth
 /// recorded for the game, and is not a shell or a system program. Answers the resolved path.
 pub fn checked_program(lang: moth_core::i18n::Lang, program: &Program, folder: Option<&str>) -> Result<PathBuf, ProgramRefusal> {
     let file = program.file_name().to_string();
-    let resolved = std::fs::canonicalize(&program.path).ok().filter(|p| p.is_file()).ok_or_else(|| ProgramRefusal::new(lang, |l| reason_now(l, SpawnError::NotFound, &file)))?;
+    let resolved = resolve("-f", Path::new(&program.path)).ok_or_else(|| ProgramRefusal::new(lang, |l| reason_now(l, SpawnError::NotFound, &file)))?;
     let shown = crate::installed_scan::strip_verbatim(&resolved.to_string_lossy());
     check_launch_text(&shown).map_err(|_| ProgramRefusal::new(lang, |l| tr_with(l, "Moth won't start {}: it isn't a game's own program.", &[file.as_str()])))?;
     if let Some(folder) = folder {
-        let root = std::fs::canonicalize(folder).map_err(|_| ProgramRefusal::new(lang, |l| tr(l, "The game's folder is no longer there.")))?;
+        let root = resolve("-d", Path::new(folder)).ok_or_else(|| ProgramRefusal::new(lang, |l| tr(l, "The game's folder is no longer there.")))?;
         if !resolved.starts_with(&root) {
             return Err(ProgramRefusal::new(lang, |l| tr_with(l, "{} is no longer inside the game's folder.", &[file.as_str()])));
         }
@@ -153,7 +160,7 @@ pub fn checked_program(lang: moth_core::i18n::Lang, program: &Program, folder: O
 pub fn checked_emulator(lang: moth_core::i18n::Lang, path: &str) -> Result<PathBuf, ProgramRefusal> {
     let program = Program::bare(path);
     let file = program.file_name().to_string();
-    let resolved = std::fs::canonicalize(path).ok().filter(|p| p.is_file()).ok_or_else(|| ProgramRefusal::new(lang, |l| reason_now(l, SpawnError::NotFound, &file)))?;
+    let resolved = resolve("-f", Path::new(path)).ok_or_else(|| ProgramRefusal::new(lang, |l| reason_now(l, SpawnError::NotFound, &file)))?;
     let shown = crate::installed_scan::strip_verbatim(&resolved.to_string_lossy());
     match check_launch_text(&shown) {
         Ok(()) | Err(moth_core::installed::programs::ProgramProblem::SystemProgram) => Ok(resolved),
@@ -164,8 +171,8 @@ pub fn checked_emulator(lang: moth_core::i18n::Lang, path: &str) -> Result<PathB
 pub(super) fn working_dir(program: &Program, resolved: &Path, folder: Option<&str>) -> PathBuf {
     let own = || resolved.parent().map(Path::to_path_buf).unwrap_or_else(|| PathBuf::from("."));
     let Some(wd) = program.working_dir.as_deref() else { return own() };
-    let (Ok(wd), Some(Ok(root))) = (std::fs::canonicalize(wd), folder.map(std::fs::canonicalize)) else { return own() };
-    if wd.is_dir() && wd.starts_with(&root) {
+    let (Some(wd), Some(root)) = (resolve("-d", Path::new(wd)), folder.and_then(|f| resolve("-d", Path::new(f)))) else { return own() };
+    if wd.starts_with(&root) {
         wd
     } else {
         own()

@@ -825,8 +825,17 @@ of this runs and nothing is spawned; `sysinfo` reads processes exactly as before
   `u32::MAX` and the game is followed by its marker and Wine prefix only. `flatpak-spawn` waits for the host
   program, so the failed-start window works unchanged. Store starts use links (`outer_env::open_url`) and go
   through the desktop portal.
-- **Not covered yet.** `umu-run`, emulators, streaming apps and Ludusavi are found on the sandbox's `PATH`
-  and Flatpak folders; a folder outside the manifest's read-only folders fails `checked_program`.
+- **Lookups.** Inside, `proton_run::find_program` (`umu-run`, `gamemoderun`, emulators, streaming apps, `flatpak`,
+  Ludusavi) asks the host with one fixed `sh -c` script through `flatpak-spawn --host`: `command -v` over the
+  host's `PATH` plus `~/.local/bin`, accepted only as an absolute, executable regular file. `launcher::facts`
+  resolves a program, an emulator, a working directory and the game's folder with `realpath -e` plus
+  `test -f`/`-d` on the host (`flatpak::host_resolve`), so a game folder outside the sandbox's read-only folders
+  passes the folder check; the Flatpak-installed test for emulators and streaming apps is `test -d` on the host
+  (`flatpak::is_dir`). The script is a constant; the name or path is always a separate argument (`$1`, `$2`),
+  never part of the script text. `umu-run --version` runs through `host_command`. One `flatpak-spawn` per
+  lookup, no cache and no timeout. Outside a sandbox these functions read the local file system as before.
+- **Not covered yet.** Proton builds are still listed from the sandbox's file system (`proton_roots`), and the
+  Windows/macOS install paths of streaming apps are not asked of the host (they do not exist on Linux).
 
 ## Watcher supervisor (`src/watch_supervisor.rs`, `src/watch_log.rs`, `src/watch_health.rs`, `moth-core/src/watcher_health.rs`)
 
