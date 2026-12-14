@@ -46,6 +46,7 @@ jobs:
             --force-clean \
             --sandbox \
             --user \
+            --mirror-screenshots-url=https://dl.flathub.org/media/ \
             --repo=flatpak-repo \
             build-dir \
             packaging/flatpak/app.getmoth.moth.yml
