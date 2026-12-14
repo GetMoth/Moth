@@ -45,6 +45,8 @@ the desktop file, the icon and the AppStream ID agree. Flathub asks for proof of
 - The manifest repackages the release `.deb`, the way Tauri's Flathub guide does. Flathub reviewers may ask for
   a build from source instead (offline Cargo and npm sources from `flatpak-builder-tools`).
 - The tray needs `libayatana-appindicator` from Flathub's `shared-modules` (a git submodule of the Flathub repo).
-- The runtime (`org.gnome.Platform` 49) has to ship `webkit2gtk-4.1`; confirm with a local `flatpak-builder` run.
+- The manifest reads `app.getmoth.moth.desktop` from its own folder, as the Flathub repo holds only that folder: copy
+  `linux/app.getmoth.moth.desktop` next to it before a local `flatpak-builder` run (the `flatpak` workflow does).
+- The runtime (`org.gnome.Platform` 51) has to ship `webkit2gtk-4.1`; confirm with a local `flatpak-builder` run.
 - Read-only access is given to the Steam, Heroic and Lutris folders (native and Flatpak installs); GOG Galaxy,
   Epic and itch.io are Windows-only readers and need nothing.
