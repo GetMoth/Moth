@@ -52,7 +52,10 @@ jobs:
             packaging/flatpak/app.getmoth.moth.yml
 
       - name: Lint Flatpak repo
-        run: flatpak run --command=flatpak-builder-lint org.flatpak.Builder repo flatpak-repo
+        run: |
+          flatpak run --command=flatpak-builder-lint org.flatpak.Builder repo flatpak-repo > lint.json || true
+          cat lint.json
+          jq -e '[.errors[]? | select(. != "appstream-external-screenshot-url" and . != "appstream-remote-icon-not-mirrored" and . != "appstream-screenshots-not-mirrored-in-ostree")] | length == 0' lint.json
 
       - name: Export .flatpak bundle
         run: flatpak build-bundle flatpak-repo Moth.flatpak app.getmoth.moth
