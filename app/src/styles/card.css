@@ -426,7 +426,7 @@ small[data-tone="late"] { color: var(--c-coral-light); }
 .cd-kind { display: inline-grid; place-items: center; width: 24px; height: 24px; color: var(--c-text-3); }
 .cd-kind i { font-size: 9px; }
 .cd-card .cd-stats[data-cols="4"] { grid-template-columns: repeat(4, minmax(0, auto)); }
-.cd-card .cd-stat-v { white-space: normal; overflow-wrap: normal; }
+.cd-card .cd-stat-v { white-space: normal; }
 .cd-stat-btn { padding: 0; border: 0; background: none; color: inherit; text-align: start; cursor: pointer; }
 .cd-stat-of { color: var(--c-text-3); }
 .cd-len-switch { display: flex; }
