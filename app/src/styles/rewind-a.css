@@ -118,6 +118,8 @@
 .rwa-night-cover > .rwa-host { border-radius: 10px; }
 .rwa-night-cover > .rwa-host > canvas { transform: rotate(3deg); }
 .rwa-night-art.rw-cover { border-radius: 10px; box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--c-amber) 70%, transparent), 0 40px 100px -20px color-mix(in srgb, var(--c-amber) 80%, transparent); }
+[data-tv="1"] .rwa-night-cover { width: auto; height: 100%; max-height: 380px; }
+[data-tv="1"] .rwa-night-date { font-size: clamp(56px, min(190px, 11vh, calc(100cqw / (var(--ch) * 0.8 + 0.4))), 190px); }
 .rwa-tl { flex: none; margin-top: 24px; display: flex; flex-direction: column; gap: 12px; }
 .rwa-tl-ticks { position: relative; height: 16px; font: 500 13px / 1 var(--font-mono); color: var(--p-mist-17); }
 .rwa-tl-ticks span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
