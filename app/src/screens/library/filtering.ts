@@ -71,7 +71,6 @@ function matchesTile(t: LibraryTile, f: Filters): boolean {
   if (!anyOf(f.statuses.length ? f.statuses : ["all"], t.filter_keys)) return false;
   if (!anyOf(f.shelves, t.shelves) || !anyOf(f.stores, t.stores) || !anyOf(f.platforms, t.platforms)) return false;
   if (!anyOf(f.genres, t.genres) || !anyOf(f.features, t.features)) return false;
-  // A wishlist game has no length for you yet, so the time filter leaves it be.
   if (f.times.length && !t.wishlist && !(t.time_bucket && f.times.includes(t.time_bucket))) return false;
   return matchesQuery(t.search_text, f.query);
 }

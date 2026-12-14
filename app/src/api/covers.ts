@@ -32,7 +32,7 @@ export async function refreshCovers(api: MothApi, tell = true): Promise<void> {
     setCoverUrls(urls);
     if (tell) wake(id);
   } catch {
-    // Covers fall back to the generated placeholder; nothing else depends on them.
+    return;
   }
 }
 

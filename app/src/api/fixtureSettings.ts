@@ -249,7 +249,6 @@ export function settingsFixture(): { api: Api; owns(token: string): boolean; und
   licenceScene(settings);
   const themeParam = typeof location === "undefined" ? null : new URLSearchParams(location.search).get("theme");
   if (themeParam) settings.display.theme = themeParam;
-  // `?effects=full` pins a tier (scripts/perf/bench.js does, so the Auto governor cannot change it in the middle of a measurement).
   const effectsParam = typeof location === "undefined" ? null : new URLSearchParams(location.search).get("effects");
   if (effectsParam) flip(settings, "effects", effectsParam);
   if (typeof location !== "undefined" && new URLSearchParams(location.search).get("hc")) settings.display.high_contrast = true;
@@ -389,7 +388,6 @@ export function settingsFixture(): { api: Api; owns(token: string): boolean; und
       igdbKeySaved = false;
       return Promise.resolve(false);
     },
-    // `?scene=steam-private` and `?scene=steam-reconnect` open the Steam dialog with the dormant profile route's private box or the reconnect line.
     getSteamSetup: () => Promise.resolve(load<SteamSetup>(STEAM_SCENES[sceneParam() ?? ""] ?? (settings.stores.rows.find((r) => r.id === "steam")?.connected ? "steam-setup" : "steam-setup-idle"))),
     setSteamCredentials: () => {
       setConnected(settings, "steam", true);

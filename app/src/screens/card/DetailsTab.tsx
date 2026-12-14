@@ -23,7 +23,6 @@ type Common = { appid: string; name: string; mutations: CardMutations };
 function Computer({ appid, name, computer, hidden, mutations, onAddCloud }: Common & { computer: ComputerSection; hidden: boolean; onAddCloud: () => void }) {
   const h = useHandoffs(appid);
   const sub = [computer.store && brandLabel(computer.store), computer.launcher && computer.launcher !== computer.store ? t("opens in {}", computer.launcher) : null, computer.size_label].filter(Boolean).join(" · ");
-  // Where nothing here can install the game (a phone, a PC without Steam): how to get it, in place of a dead button.
   const hint = !computer.installed && !h.house?.install ? h.house?.install_hint : null;
   return (
     <section className="cd-sec" aria-label={t("On this computer")}>

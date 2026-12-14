@@ -12,7 +12,6 @@ export function PrefsProvider({ initial = DEFAULT_PREFS, children }: { initial?:
   const [prefs, set] = useState(initial);
   const setPrefs = useCallback((next: DisplayPrefs) => set((cur) => (same(cur, next) ? cur : next)), []);
   useLayoutEffect(() => applyDisplayPrefs(prefs), [prefs]);
-  // Effects on Auto: the governor measures frames and sets data-perf itself (Phase 12f).
   const auto = prefs.effects === "auto";
   const wasAuto = useRef(auto);
   useEffect(() => {

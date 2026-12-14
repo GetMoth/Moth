@@ -30,8 +30,6 @@ export function useAutoPad(enabled: boolean, source: PadSource = browserPadSourc
   useEffect(() => {
     if (!enabled) return;
     if (on) return;
-    // A press only counts while Moth has the focus, so the poll runs only then: in the tray or behind a game it would wake
-    // the web process four times a second for nothing (Pass seven).
     let id = 0;
     const sync = () => {
       const look = document.hasFocus() && !document.hidden;
