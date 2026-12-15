@@ -6,10 +6,10 @@ import { Icon } from "../../../components/Icon";
 import { MothSwarm, useReducedMotion } from "../../../fx";
 import { LogoMark } from "../../../shell/LogoMark";
 import { useThemeSpec } from "../../../themes";
-import { ADDRESS, decoSeed } from "./canvas";
+import { ADDRESS, decoSeed, speckZone } from "./canvas";
 import { drawDeco } from "./deco";
 import { cardSize } from "./draw";
-import { SHAPE_SPECS, cardBackground, cardStyle, leadSize, stopsCss, type CardStyle, type Look, type Shape, type Theme } from "./theme";
+import { SHAPE_SPECS, cardBackground, shownStats, statColumns, cardStyle, leadSize, stopsCss, type CardStyle, type Look, type Shape, type Theme } from "./theme";
 
 export type ShareCardProps = {
   name: string;
@@ -58,8 +58,8 @@ function Face({ name, handle, showName, period, lead, shape, narrow, theme }: Om
         </span>
         <span>{lead.sub}</span>
       </div>
-      <div className="rw-card-stats">
-        {lead.stats.slice(0, SHAPE_SPECS[shape].stats).map((s) => (
+      <div className="rw-card-stats" style={{ gridTemplateColumns: `repeat(${statColumns(shownStats(lead.stats.length, shape))}, minmax(0, 1fr))` }}>
+        {lead.stats.slice(0, shownStats(lead.stats.length, shape)).map((s) => (
           <span key={s.label}>
             <span>{s.value}</span>
             <span>{s.label}</span>
@@ -90,7 +90,9 @@ function DecoCanvas({ style, styleId, look, shape, period, big }: { style: CardS
       cv.height = Math.round(cv.offsetHeight * dpr);
       ctx.setTransform(scale * dpr, 0, 0, scale * dpr, -2 * scale * dpr, -2 * scale * dpr);
       ctx.clearRect(0, 0, w, h);
-      drawDeco(ctx, style.deco, { x: 2, y: 2, w: w - 4, h: h - 4 }, Math.max(0, style.radius - 2), decoSeed({ style: styleId, look, shape, period }));
+      const m = cv.parentElement?.querySelector<HTMLElement>(".rw-card-mosaic");
+      const box = m ? speckZone({ x: 2 + m.offsetLeft / scale, y: 2 + m.offsetTop / scale, w: m.offsetWidth / scale, h: m.offsetHeight / scale }, shape) : { x: 2, y: 2, w: w - 4, h: h - 4 };
+      drawDeco(ctx, style.deco, box, Math.max(0, style.radius - 2), decoSeed({ style: styleId, look, shape, period }));
     };
     paint();
     const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(paint);

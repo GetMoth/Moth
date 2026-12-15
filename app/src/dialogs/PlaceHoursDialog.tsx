@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { TimeField } from "../components/TimeField";
 import { useApi } from "../api";
 import type { PlacementCheck } from "../bindings/PlacementCheck";
 import type { PlacementDayInput } from "../bindings/PlacementDayInput";
@@ -68,7 +69,7 @@ function DayRowView({ row, onChange, onRemove }: { row: Row; onChange: (patch: P
         <input className="input" type="number" min={0} max={DAY_MINUTES} step={STEP} aria-label={t("Minutes on {}", row.label)} value={row.minutes} onChange={(e) => set(Number(e.target.value))} />
         <Button variant="ghost" size="sm" iconOnly icon="plus" aria-label={t("More time on {}", row.label)} onClick={() => set(row.minutes + STEP)} />
       </div>
-      <input className="input" type="time" aria-label={t("Start time on {}", row.label)} value={row.start} onChange={(e) => onChange({ start: e.target.value })} />
+      <TimeField aria-label={t("Start time on {}", row.label)} value={row.start} onChange={(start) => onChange({ start })} />
       <Button variant="ghost" size="sm" iconOnly icon="x" aria-label={t("Remove {}", row.label)} onClick={onRemove} />
     </div>
   );

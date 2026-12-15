@@ -28,11 +28,12 @@
 .rw-choice { display: flex; align-items: center; height: 40px; padding: 0 14px; border: 0; border-radius: 10px; cursor: pointer; font: 500 14px var(--font-body); background: color-mix(in srgb, var(--c-text) 4%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-text) 12%, transparent); color: var(--p-mist-17); transition: background 0.2s, box-shadow 0.2s; }
 .rw-choice[aria-pressed="true"] { background: color-mix(in srgb, var(--c-text) 14%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-text) 50%, transparent); color: var(--c-text); }
 .rw-choice i { flex: none; width: 12px; height: 12px; margin-inline-end: 8px; border-radius: 50%; }
-.rw-switch-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; max-width: 360px; font: 500 14px var(--font-body); color: var(--p-mist-17); }
+.rw-switch-row { display: flex; align-items: center; justify-content: flex-start; gap: 24px; font: 500 14px var(--font-body); color: var(--p-mist-17); }
 .rw-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .btn.rw-save { background: linear-gradient(100deg, var(--c-amber-light), var(--c-amber) 30%, var(--c-pink) 58%, var(--c-violet) 78%, var(--c-violet-deep)); color: var(--p-night-9); font-weight: 600; box-shadow: inset 0 1px 0 color-mix(in srgb, var(--c-flare-core) 70%, transparent), 0 12px 36px -12px color-mix(in srgb, var(--c-violet) 80%, transparent); }
 .rw-note { font: 400 13px / 1.5 var(--font-body); color: var(--p-mist-16); }
-.rw-share-card { flex: 0 0 auto; max-width: 100%; display: flex; justify-content: center; }
+.rw-share-card { flex: 0 0 var(--rw-widest); align-self: flex-start; max-width: 100%; display: flex; justify-content: center; }
+[data-tv="1"] .rw-share-card { flex-basis: var(--rw-card-w); align-self: auto; }
 .rw-card { position: relative; isolation: isolate; box-sizing: border-box; max-width: 100%; border-radius: 24px; padding: 2px; transition: width 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .rw-card-inner { position: relative; overflow: hidden; height: 100%; box-sizing: border-box; display: flex; border-radius: 22px; }
 .rw-card-sweep { position: absolute; z-index: 2; top: 0; bottom: 0; inset-inline-start: 0; width: 40%; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--p-ink-1) 10%, transparent), transparent); animation: mothSweep 3.8s ease-in-out 1s infinite; pointer-events: none; }

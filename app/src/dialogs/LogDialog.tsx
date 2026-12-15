@@ -1,10 +1,11 @@
 import { useEffect, useId, useRef, useState } from "react";
+import { TimeField } from "../components/TimeField";
 import { useApi } from "../api";
 import type { LogSessionView } from "../bindings/LogSessionView";
 import { Button } from "../components/Button";
 import { DialogError } from "../components/DialogError";
 import { Dialog } from "../components/Dialog";
-import { Input, Select } from "../components/Input";
+import { Select } from "../components/Input";
 import { SegmentedControl } from "../components/SegmentedControl";
 import { useToast } from "../components/toast-context";
 import { messageOf, useUndoable } from "../shell/useUndoable";
@@ -106,7 +107,7 @@ function Form({ view, appid, timer, onClose }: { view: LogSessionView; appid?: s
         <SegmentedControl label={t("When")} value={whenKey} onChange={pickWhen} options={view.whens.map((w) => ({ value: w.key, label: w.label }))} />
         <div className="dg-field-row">
           <Select id={dayId} label={t("Day")} value={form.day} onChange={(e) => (setEndsNow(false), set({ day: e.target.value }))} options={view.days.map((d) => ({ value: d.date, label: d.label }))} />
-          <Input label={t("Started at")} type="time" value={form.from} onChange={(e) => (setEndsNow(false), set({ from: e.target.value }))} />
+          <TimeField label={t("Started at")} value={form.from} onChange={(from) => (setEndsNow(false), set({ from }))} />
         </div>
         <div className="field m-field" role="group" aria-labelledby={lengthId}>
           <label id={lengthId}>{t("How long")}</label>

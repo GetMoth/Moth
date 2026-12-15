@@ -1385,10 +1385,6 @@
             "sub": "18本にわたって",
             "stats": [
               {
-                "value": "18",
-                "label": "ゲーム"
-              },
-              {
                 "value": "7",
                 "label": "クリア済み"
               },
@@ -1407,6 +1403,10 @@
               {
                 "value": "318",
                 "label": "sessions"
+              },
+              {
+                "value": "146",
+                "label": "実績"
               }
             ],
             "footer": "マラソンランナー · Action"

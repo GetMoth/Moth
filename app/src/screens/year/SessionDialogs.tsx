@@ -8,6 +8,8 @@ import { Dialog } from "../../components/Dialog";
 import { Input, Select } from "../../components/Input";
 import { useToast } from "../../components/toast-context";
 import { DateTimeStepper } from "../../pad/DateTimeStepper";
+import { dateOf, withDate } from "../../pad/dates";
+import { TimeField } from "../../components/TimeField";
 import { NumberStepper } from "../../pad/NumberStepper";
 import { minutesLabel } from "../../pad/dates";
 import { LAYER_RANK } from "../../pad/promptRegistry";
@@ -76,11 +78,20 @@ function EditSession({ item, change, onClose }: { item: SessionItem; change: Cha
         </>
       ) : (
         <>
-          <Input label={t("Started")} type="datetime-local" value={start} onChange={(e) => setStart(e.target.value)} />
-          <Input label={t("Ended")} type="datetime-local" value={end} onChange={(e) => setEnd(e.target.value)} />
+          <DateAndTime label={t("Started")} value={start} onChange={setStart} />
+          <DateAndTime label={t("Ended")} value={end} onChange={setEnd} />
         </>
       )}
     </Shell>
+  );
+}
+
+function DateAndTime({ label, value, onChange }: { label: string; value: string; onChange: (next: string) => void }) {
+  return (
+    <div className="dg-field-row dg-date-time">
+      <Input label={label} type="date" value={dateOf(value)} onChange={(e) => e.target.value && onChange(withDate(value, e.target.value))} />
+      <TimeField aria-label={t("{}: time", label)} value={value.slice(11, 16)} onChange={(time) => onChange(`${dateOf(value)}T${time}`)} />
+    </div>
   );
 }
 

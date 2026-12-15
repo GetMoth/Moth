@@ -27,10 +27,11 @@ describe("edit session", () => {
     open("edit", { ...ITEM, start: "2026-09-24T20:00:30" } as SessionItem);
     const save = screen.getByRole("button", { name: "Save" });
     expect(save).toBeDisabled();
-    const started = screen.getByLabelText("Started") as HTMLInputElement;
-    fireEvent.change(started, { target: { value: "2026-09-24T20:00" } });
+    fireEvent.change(screen.getByLabelText("Started"), { target: { value: "2026-09-24" } });
     expect(save).toBeDisabled();
-    fireEvent.change(started, { target: { value: "2026-09-24T19:45" } });
+    const [hours] = screen.getAllByRole("textbox", { name: "hours" });
+    fireEvent.keyDown(hours!, { key: "7", code: "Numpad7" });
+    for (const key of ["4", "5"]) fireEvent.keyDown(screen.getAllByRole("textbox", { name: "minutes" })[0]!, { key });
     expect(save).toBeEnabled();
   });
 });

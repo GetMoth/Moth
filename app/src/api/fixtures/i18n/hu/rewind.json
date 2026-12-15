@@ -1385,10 +1385,6 @@
             "sub": "18 játékon át",
             "stats": [
               {
-                "value": "18",
-                "label": "játék"
-              },
-              {
                 "value": "7",
                 "label": "befejezve"
               },
@@ -1407,6 +1403,10 @@
               {
                 "value": "318",
                 "label": "menet"
+              },
+              {
+                "value": "146",
+                "label": "trófeák"
               }
             ],
             "footer": "A maratonista · Action"
