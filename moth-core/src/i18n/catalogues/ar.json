@@ -4436,5 +4436,8 @@
   "Skipped": "تم تخطيها",
   "Undone": "تم التراجع",
   "Line {}": "السطر {}",
-  "{}, was {}": "{}، كان {}"
+  "{}, was {}": "{}، كان {}",
+  "Recap for {}": "ملخص {}",
+  "Play your recap for {}": "شغّل ملخص {}",
+  "Your recap for {} fills in as you play": "يمتلئ ملخص {} كلما لعبت"
 }

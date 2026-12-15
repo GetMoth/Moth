@@ -3623,5 +3623,8 @@
   "Skipped": "Atlandı",
   "Undone": "Geri alındı",
   "Line {}": "Satır {}",
-  "{}, was {}": "{}, önceden {}"
+  "{}, was {}": "{}, önceden {}",
+  "Recap for {}": "{} özeti",
+  "Play your recap for {}": "{} özetini oynat",
+  "Your recap for {} fills in as you play": "{} özetin oynadıkça dolar"
 }

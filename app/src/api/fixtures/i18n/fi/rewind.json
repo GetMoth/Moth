@@ -3,7 +3,7 @@
     "kind": "year",
     "year": 2026
   },
-  "title": "Kuukausikatsaus 2026",
+  "title": "Katsaus: 2026",
   "period_label": "2026",
   "chapters": [
     {
@@ -1673,7 +1673,7 @@
   ],
   "content_chapters": 14,
   "playable": true,
-  "action_label": "Toista kuukausikatsauksesi",
+  "action_label": "Toista katsauksesi (2026)",
   "copy": {
     "scroll_cue": "Vieritä aloittaaksesi",
     "hours_axis": [

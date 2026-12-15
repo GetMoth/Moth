@@ -377,16 +377,24 @@ fn period_label(lang: Lang, scope: RewindScope) -> String {
 
 fn action_label(lang: Lang, scope: RewindScope, playable: bool) -> String {
     match (playable, scope) {
-        (false, _) => tr(lang, "The monthly recap fills in as you play"),
-        (true, RewindScope::Year { .. }) => tr(lang, "Play your monthly recap"),
+        (false, RewindScope::Year { year }) => tr_with(lang, "Your recap for {} fills in as you play", &[&year.to_string()]),
+        (false, RewindScope::Month { .. }) => tr(lang, "The monthly recap fills in as you play"),
+        (true, RewindScope::Year { year }) => tr_with(lang, "Play your recap for {}", &[&year.to_string()]),
         (true, RewindScope::Month { .. }) => tr(lang, "Play this month's recap"),
+    }
+}
+
+fn title_of(lang: Lang, scope: RewindScope, period: &str) -> String {
+    match scope {
+        RewindScope::Year { .. } => tr_with(lang, "Recap for {}", &[period]),
+        RewindScope::Month { .. } => tr_with(lang, "Monthly recap {}", &[period]),
     }
 }
 
 /// A saved Rewind keeps its chapters as they were, but its title, labels and screen copy follow today's wording and language, so a copy saved before a rename or in another language reads like a fresh one.
 pub fn refresh_chrome(lang: Lang, view: &mut RewindView) {
     view.period_label = period_label(lang, view.scope);
-    view.title = tr_with(lang, "Monthly recap {}", &[&view.period_label]);
+    view.title = title_of(lang, view.scope, &view.period_label);
     view.action_label = action_label(lang, view.scope, view.playable);
     view.copy = copy::build(lang);
 }
@@ -398,7 +406,7 @@ fn view_of(lang: Lang, scope: RewindScope, built: Vec<(usize, Content)>) -> Rewi
     let period = period_label(lang, scope);
     RewindView {
         scope,
-        title: tr_with(lang, "Monthly recap {}", &[&period]),
+        title: title_of(lang, scope, &period),
         period_label: period,
         chapters: built.into_iter().enumerate().map(|(i, (id, c))| assemble(lang, id, i + 1, count, scope, c)).collect(),
         content_chapters: content as u32,

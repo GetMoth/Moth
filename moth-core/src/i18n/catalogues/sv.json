@@ -3686,5 +3686,8 @@
   "Skipped": "Hoppades över",
   "Undone": "Ångrat",
   "Line {}": "Rad {}",
-  "{}, was {}": "{}, var {}"
+  "{}, was {}": "{}, var {}",
+  "Recap for {}": "Sammanfattning för {}",
+  "Play your recap for {}": "Spela upp din sammanfattning för {}",
+  "Your recap for {} fills in as you play": "Din sammanfattning för {} fylls på medan du spelar"
 }

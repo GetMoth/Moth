@@ -3686,5 +3686,8 @@
   "Skipped": "Hoppet over",
   "Undone": "Angret",
   "Line {}": "Linje {}",
-  "{}, was {}": "{}, var {}"
+  "{}, was {}": "{}, var {}",
+  "Recap for {}": "Oppsummering for {}",
+  "Play your recap for {}": "Spill av oppsummeringen din for {}",
+  "Your recap for {} fills in as you play": "Oppsummeringen din for {} fylles ut mens du spiller"
 }

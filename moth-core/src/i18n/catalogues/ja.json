@@ -2762,5 +2762,8 @@
   "Skipped": "スキップ",
   "Undone": "元に戻しました",
   "Line {}": "{} 行目",
-  "{}, was {}": "{}（以前は {}）"
+  "{}, was {}": "{}（以前は {}）",
+  "Recap for {}": "{} のまとめ",
+  "Play your recap for {}": "{} のまとめを再生",
+  "Your recap for {} fills in as you play": "{} のまとめはプレイすると埋まっていきます"
 }

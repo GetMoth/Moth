@@ -3,7 +3,7 @@
     "kind": "year",
     "year": 2026
   },
-  "title": "Monatsrückblick 2026",
+  "title": "Rückblick für 2026",
   "period_label": "2026",
   "chapters": [
     {
@@ -1673,7 +1673,7 @@
   ],
   "content_chapters": 14,
   "playable": true,
-  "action_label": "Deinen Monatsrückblick abspielen",
+  "action_label": "Deinen Rückblick für 2026 abspielen",
   "copy": {
     "scroll_cue": "Scrollen zum Starten",
     "hours_axis": [

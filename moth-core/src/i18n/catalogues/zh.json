@@ -3564,5 +3564,8 @@
   "Skipped": "已跳过",
   "Undone": "已撤销",
   "Line {}": "第 {} 行",
-  "{}, was {}": "{}，之前 {}"
+  "{}, was {}": "{}，之前 {}",
+  "Recap for {}": "{}回顾",
+  "Play your recap for {}": "播放你的{}回顾",
+  "Your recap for {} fills in as you play": "你的{}回顾会随着游玩逐步填充"
 }

@@ -3686,5 +3686,8 @@
   "Skipped": "Sprunget over",
   "Undone": "Fortrudt",
   "Line {}": "Linje {}",
-  "{}, was {}": "{}, var {}"
+  "{}, was {}": "{}, var {}",
+  "Recap for {}": "Oversigt for {}",
+  "Play your recap for {}": "Afspil din oversigt for {}",
+  "Your recap for {} fills in as you play": "Oversigten for {} udfyldes, mens du spiller"
 }

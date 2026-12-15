@@ -4011,5 +4011,8 @@
   "Skipped": "Přeskočeno",
   "Undone": "Vráceno",
   "Line {}": "Řádek {}",
-  "{}, was {}": "{}, dříve {}"
+  "{}, was {}": "{}, dříve {}",
+  "Recap for {}": "Shrnutí za {}",
+  "Play your recap for {}": "Přehrát shrnutí za {}",
+  "Your recap for {} fills in as you play": "Shrnutí za {} se plní, jak hraješ"
 }

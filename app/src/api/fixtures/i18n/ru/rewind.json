@@ -3,7 +3,7 @@
     "kind": "year",
     "year": 2026
   },
-  "title": "Итоги месяца: 2026",
+  "title": "Итоги за 2026",
   "period_label": "2026",
   "chapters": [
     {
@@ -1673,7 +1673,7 @@
   ],
   "content_chapters": 14,
   "playable": true,
-  "action_label": "Показать итоги месяца",
+  "action_label": "Показать итоги за 2026",
   "copy": {
     "scroll_cue": "Прокрути, чтобы начать",
     "hours_axis": [

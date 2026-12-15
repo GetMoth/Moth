@@ -3,7 +3,7 @@
     "kind": "year",
     "year": 2026
   },
-  "title": "2026 の月間まとめ",
+  "title": "2026 のまとめ",
   "period_label": "2026",
   "chapters": [
     {
@@ -1673,7 +1673,7 @@
   ],
   "content_chapters": 14,
   "playable": true,
-  "action_label": "月間まとめを再生",
+  "action_label": "2026 のまとめを再生",
   "copy": {
     "scroll_cue": "スクロールして開始",
     "hours_axis": [

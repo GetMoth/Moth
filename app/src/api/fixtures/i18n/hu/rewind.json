@@ -3,7 +3,7 @@
     "kind": "year",
     "year": 2026
   },
-  "title": "Havi összefoglaló: 2026",
+  "title": "Összefoglaló: 2026",
   "period_label": "2026",
   "chapters": [
     {
@@ -1673,7 +1673,7 @@
   ],
   "content_chapters": 14,
   "playable": true,
-  "action_label": "Havi összefoglaló lejátszása",
+  "action_label": "Lejátszod a(z) 2026 összefoglalót",
   "copy": {
     "scroll_cue": "Görgess a kezdéshez",
     "hours_axis": [

@@ -3827,5 +3827,8 @@
   "Skipped": "דולגו",
   "Undone": "בוטל",
   "Line {}": "שורה {}",
-  "{}, was {}": "{}, היה {}"
+  "{}, was {}": "{}, היה {}",
+  "Recap for {}": "סיכום {}",
+  "Play your recap for {}": "הפעל את הסיכום שלך ל-{}",
+  "Your recap for {} fills in as you play": "הסיכום שלך ל-{} מתמלא תוך כדי משחק"
 }

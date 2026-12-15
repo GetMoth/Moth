@@ -3686,5 +3686,8 @@
   "Skipped": "Vahele jäetud",
   "Undone": "Tagasi võetud",
   "Line {}": "Rida {}",
-  "{}, was {}": "{}, enne {}"
+  "{}, was {}": "{}, enne {}",
+  "Recap for {}": "Kokkuvõte: {}",
+  "Play your recap for {}": "Esita oma kokkuvõte: {}",
+  "Your recap for {} fills in as you play": "Sinu kokkuvõte ({}) täitub, kui mängid"
 }

@@ -105,7 +105,7 @@ fn the_opening_the_share_card_and_the_end_always_play() {
     let v = build(&rewind(year_input(d(2026, 10, 14), vec![], vec![])));
     assert_eq!(ids(&v), [1, 16, 17]);
     assert!(!v.playable);
-    assert_eq!(v.action_label, "The monthly recap fills in as you play");
+    assert_eq!(v.action_label, "Your recap for 2026 fills in as you play");
     assert_eq!(v.content_chapters, 0);
 }
 
@@ -113,10 +113,10 @@ fn the_opening_the_share_card_and_the_end_always_play() {
 fn a_rewind_needs_three_content_chapters_besides_the_opening_and_the_share_card() {
     let two = synthetic(&[1, 2, 4, 17]);
     assert_eq!((two.content_chapters, two.playable), (2, false));
-    assert_eq!(two.action_label, LOCKED_LABEL);
+    assert_eq!(two.action_label, "Your recap for 2026 fills in as you play");
     let three = synthetic(&[1, 2, 4, 7, 17]);
     assert_eq!((three.content_chapters, three.playable), (3, true));
-    assert_eq!(three.action_label, PLAY_LABEL);
+    assert_eq!(three.action_label, "Play your recap for 2026");
     let month = view_of(crate::i18n::Lang::English, RewindScope::Month { year: 2026, month: 8 }, [1, 2, 4, 7, 17].iter().map(|i| (*i, content("x"))).collect());
     assert_eq!(month.action_label, PLAY_MONTH_LABEL);
     assert_eq!(month.title, "Monthly recap August 2026");
@@ -616,8 +616,8 @@ fn two_years() -> RewindInput {
 fn a_year_rewind_covers_that_calendar_year_as_of_its_last_day() {
     let input = two_years();
     let v = build_scope(&input, RewindScope::Year { year: 2026 });
-    assert_eq!((v.title.as_str(), v.period_label.as_str()), ("Monthly recap 2026", "2026"));
-    assert_eq!(v.action_label, PLAY_LABEL);
+    assert_eq!((v.title.as_str(), v.period_label.as_str()), ("Recap for 2026", "2026"));
+    assert_eq!(v.action_label, "Play your recap for 2026");
     let opening = chapter(&v, 1).unwrap();
     assert_eq!(opening.label, "This year");
     match &opening.body {
@@ -639,7 +639,7 @@ fn the_finished_years_are_listed_newest_first_and_never_the_running_one() {
     assert_eq!(listed.iter().map(|y| y.year).collect::<Vec<_>>(), [2026, 2025]);
     assert_eq!((listed[0].label.as_str(), listed[0].hours_label.as_str(), listed[0].games), ("2026", "7.5h", 2));
     assert!(listed[0].playable && !listed[1].playable);
-    assert_eq!(listed[0].action_label, PLAY_LABEL);
+    assert_eq!(listed[0].action_label, "Play your recap for 2026");
 }
 
 #[test]
@@ -688,7 +688,7 @@ fn a_saved_rewind_takes_todays_title_and_labels_but_keeps_its_chapters() {
     v.title = "Rewind 2026".into();
     v.action_label = "Play your Rewind".into();
     refresh_chrome(crate::i18n::Lang::English, &mut v);
-    assert_eq!(v.title, "Monthly recap 2026");
-    assert_eq!(v.action_label, "Play your monthly recap");
+    assert_eq!(v.title, "Recap for 2026");
+    assert_eq!(v.action_label, "Play your recap for 2026");
     assert_eq!(v.chapters.len(), chapters);
 }

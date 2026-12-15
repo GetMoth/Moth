@@ -3,7 +3,7 @@
     "kind": "year",
     "year": 2026
   },
-  "title": "الملخص الشهري 2026",
+  "title": "ملخص 2026",
   "period_label": "2026",
   "chapters": [
     {
@@ -1673,7 +1673,7 @@
   ],
   "content_chapters": 14,
   "playable": true,
-  "action_label": "شغّل ملخصك الشهري",
+  "action_label": "شغّل ملخص 2026",
   "copy": {
     "scroll_cue": "مرّر للبدء",
     "hours_axis": [

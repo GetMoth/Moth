@@ -3564,5 +3564,8 @@
   "Skipped": "건너뜀",
   "Undone": "취소됨",
   "Line {}": "{}번째 줄",
-  "{}, was {}": "{}, 이전 {}"
+  "{}, was {}": "{}, 이전 {}",
+  "Recap for {}": "{} 요약",
+  "Play your recap for {}": "{} 요약 재생",
+  "Your recap for {} fills in as you play": "플레이하면 {} 요약이 채워져요"
 }
