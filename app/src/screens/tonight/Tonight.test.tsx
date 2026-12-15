@@ -105,7 +105,7 @@ describe("Plan", () => {
     expect(screen.getAllByText("Playing now").length).toBeGreaterThan(0);
   });
 
-  it("the game card of a game a paired device is recording offers this device's own Start session, never that device's Stop or Pause", async () => {
+  it("the game card of a game a paired device is recording says where and for how long, with no controls for that device", async () => {
     const user = userEvent.setup();
     window.history.replaceState({}, "", "/?scene=elsewhere");
     try {
@@ -115,7 +115,13 @@ describe("Plan", () => {
       await waitFor(() => expect(now).toHaveAttribute("data-elsewhere", "true"));
       await user.click(within(now).getByRole("button", { name: "Game card" }));
       const card = await screen.findByRole("dialog", { name: "Hollow Knight: Silksong" });
-      expect(await within(card).findByRole("button", { name: /Start session/ })).toBeInTheDocument();
+      const line = await waitFor(() => {
+        const el = card.querySelector<HTMLElement>(".cd-elsewhere");
+        expect(el).not.toBeNull();
+        return el!;
+      });
+      expect(line).toHaveTextContent(/^Recording on Mira's PC00:4[23]:\d\d$/);
+      expect(within(card).getByRole("button", { name: /Start session/ })).toBeInTheDocument();
       expect(within(card).queryByRole("button", { name: /Stop and save/ })).toBeNull();
       expect(within(card).queryByRole("button", { name: /^Pause/ })).toBeNull();
     } finally {

@@ -5,6 +5,9 @@ import { Button } from "../../components/Button";
 import { coverImage } from "../../components/coverImage";
 import { Cover } from "../../components/Cover";
 import { orderStores } from "../../brand/brands";
+import { LiveDot } from "../../shell/fxSlots";
+import { clockText, useLiveLoad } from "../../shell/liveState";
+import { useNow } from "../../shell/useNow";
 import { t } from "../../i18n/t";
 
 export function StatusDot({ status, live = false }: { status: string; live?: boolean }) {
@@ -25,6 +28,25 @@ export function CopiesWithLogos({ copies }: { copies: NonNullable<Header["copies
   );
 }
 
+/** A paired device is recording this game and this device is not: who has it and for how long. Read-only; the controls stay on that device. */
+export function ElsewhereLine({ header }: { header: Header }) {
+  const load = useLiveLoad();
+  const elsewhere = load.kind === "ready" && !header.live && load.status.elsewhere?.appid === header.appid ? load.status.elsewhere : null;
+  const now = useNow(!!elsewhere);
+  if (!elsewhere) return null;
+  const began = Date.parse(elsewhere.start);
+  return (
+    <p className="cd-elsewhere">
+      <LiveDot active />
+      <span className="cd-elsewhere-lit">{t("Recording")}</span>{" "}
+      <span className="cd-elsewhere-text" dir="auto">{t("on {}", elsewhere.device)}</span>
+      <span className="cd-elsewhere-clock" aria-label={t("Session time")}>
+        {clockText(Number.isNaN(began) ? 0 : Math.max(0, now - began) / 1000)}
+      </span>
+    </p>
+  );
+}
+
 export function CardHeader({ header, status, onClose }: { header: Header; status: ReactNode; onClose: () => void }) {
   return (
     <div className="cd-head" style={{ "--cd-art": coverImage(header.name, header.appid) } as CSSProperties}>
@@ -36,6 +58,7 @@ export function CardHeader({ header, status, onClose }: { header: Header; status
         </div>
         <h2 className="cd-name">{header.name}</h2>
         <span className="cd-meta">{header.meta}</span>
+        <ElsewhereLine header={header} />
         {header.copies && <CopiesWithLogos copies={header.copies} />}
         {header.shared_line && (
           <span className="cd-shared">

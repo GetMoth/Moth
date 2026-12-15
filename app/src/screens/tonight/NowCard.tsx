@@ -67,9 +67,7 @@ function ElsewhereKicker({ elsewhere }: { elsewhere: LiveElsewhere }) {
   return (
     <span className="tn-kicker">
       <LiveDot active />
-      <span className="tn-kicker-text" data-lit="true">
-        {t("Recording")}
-      </span>
+      <span className="tn-kicker-text">{t("Recording")}</span>
       <span className="tn-kicker-since">
         <span className="tn-kicker-device">{t("on {}", elsewhere.device)}</span>
         <span className="tn-kicker-at"> · {t("since {}", hhmm(elsewhere.start))}</span>
@@ -88,7 +86,7 @@ function ElsewhereClock({ start }: { start: string }) {
   const now = useNow(true);
   const began = Date.parse(start);
   return (
-    <div className="tn-clock t-live-clock" data-lit="true" aria-label={t("Session time")}>
+    <div className="tn-clock t-live-clock" data-lit="false" aria-label={t("Session time")}>
       {clockText(Number.isNaN(began) ? 0 : (now - began) / 1000)}
     </div>
   );
@@ -232,7 +230,7 @@ export function ElsewhereCard({ elsewhere, game, onOpen, compact }: { elsewhere:
         <ElsewhereKicker elsewhere={elsewhere} />
         <h2 className="t-hero-game tn-hero-title">{elsewhere.name}</h2>
         <ElsewhereClock start={elsewhere.start} />
-        {known && <Progress game={known} lit />}
+        {known && <Progress game={known} lit={false} />}
         <div className="tn-actions">
           <Button key="card" variant="secondary" icon="caret-right" onClick={onOpen} {...stop("hero", elsewhere.appid, "card", "group")}>
             {t("Game card")}
