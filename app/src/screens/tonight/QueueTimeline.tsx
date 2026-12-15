@@ -37,7 +37,7 @@ function slotsOf(plan: PlanView): Map<string, Slot> {
 }
 
 function slotLine(item: UpNextItem, slot: Slot | undefined, todayAt: number): string {
-  if (item.live) return t("Playing now");
+  if (item.live || item.elsewhere) return t("Playing now");
   if (!slot) return item.line;
   if (slot.after) return t("{} · after {}", slot.bar.start_label, slot.after.name);
   return slot.bar.start_at <= todayAt + 0.002 ? t("Ready to play") : t("Starts {}", slot.bar.start_label);

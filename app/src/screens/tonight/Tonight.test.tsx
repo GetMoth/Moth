@@ -87,6 +87,7 @@ describe("Plan", () => {
       getTonightView: () => {
         const v = structuredClone(idleView) as unknown as TonightView;
         v.now.elsewhere = v.now.game;
+        v.up_next.items[0]!.elsewhere = true;
         return Promise.resolve(v);
       },
       getLiveStatus: () => Promise.resolve({ alive: true, open_sessions: [], live: null, elsewhere: { appid: "1030300", name: "Hollow Knight: Silksong", start: start.toISOString(), device: "Mira's PC" }, detection_paused_until: null }),
@@ -101,6 +102,7 @@ describe("Plan", () => {
     expect(within(now).queryByRole("button", { name: "Stop and save" })).toBeNull();
     expect(within(now).queryByRole("button", { name: "Pause" })).toBeNull();
     expect(within(now).getByRole("button", { name: "Game card" })).toBeInTheDocument();
+    expect(screen.getAllByText("Playing now").length).toBeGreaterThan(0);
   });
 
   it("the game card of a game a paired device is recording offers this device's own Start session, never that device's Stop or Pause", async () => {

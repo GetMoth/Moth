@@ -471,8 +471,11 @@ fn a_game_recorded_on_another_device_gets_its_own_progress_unless_this_device_re
     let e = v.now.elsewhere.expect("shown");
     assert_eq!(e.appid, "a");
     assert!(e.percent.is_some());
+    let flags: Vec<(bool, bool)> = v.up_next.items.iter().map(|i| (i.live, i.elsewhere)).collect();
+    assert_eq!(flags, [(false, true), (false, false), (false, false)]);
     inp.live = Some(LiveIn { appid: "a".into(), paused: false, started_clock: "20:00".into(), source_label: "Steam".into(), played_secs: 60.0 });
     assert!(build(&inp).now.elsewhere.is_none());
+    assert_eq!((build(&inp).up_next.items[0].live, build(&inp).up_next.items[0].elsewhere), (true, false));
     inp.live = None;
     inp.elsewhere_raw_appid = Some("gog:a".into());
     let merged = build(&inp).now.elsewhere.expect("shown");
