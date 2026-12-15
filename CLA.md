@@ -4,7 +4,7 @@ This agreement is between you ("Contributor") and the Moth maintainer ("Maintain
 
 ## 1. Your grant
 
-You grant the Maintainer and everyone who receives Moth from the Maintainer a perpetual, worldwide, non-exclusive, royalty-free, irrevocable licence to use, copy, modify, publish, distribute and sublicense your contribution, in source and binary form, under the GNU General Public License version 3 or under any other licence the Maintainer chooses for the project (for example to publish Moth on a platform whose rules a free licence cannot meet).
+You grant the Maintainer and everyone who receives Moth from the Maintainer a perpetual, worldwide, non-exclusive, royalty-free, irrevocable licence to use, copy, modify, publish, distribute and sublicense your contribution, in source and binary form, under the GNU General Public License version 3, or under another licence approved by the Open Source Initiative that the Maintainer chooses for the project. The Maintainer will not license your contribution under proprietary or other terms that are not open source.
 
 The project's GPL-3.0 licence carries one additional permission under its section 7, for linking the Android app with Google Play services' code scanner (`LICENSE-EXCEPTION.md`). Your contribution is licensed with that permission too.
 
