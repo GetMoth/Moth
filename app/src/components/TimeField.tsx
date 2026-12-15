@@ -136,19 +136,15 @@ export function TimeField({ label, value, onChange, className, ...rest }: TimeFi
     if (open) return setOpen(false);
     const field = boxRef.current!.getBoundingClientRect();
     const row = rootRef.current!.getBoundingClientRect();
-    const frame = rootRef.current!.closest("[role=dialog]")?.getBoundingClientRect() ?? { top: 0, bottom: innerHeight };
-    const want = 232;
-    const below = frame.bottom - field.bottom - 14;
-    const above = field.top - frame.top - 14;
-    const down = below >= want || below >= above;
-    const room = Math.max(140, Math.min(want, down ? below : above));
-    setPlace({ left: row.left, width: row.width, "--tf-h": `${room - 14}px`, ...(down ? { top: field.bottom + 6 } : { bottom: innerHeight - field.top + 6 }) } as unknown as CSSProperties);
+    const tall = innerWidth < 720 ? 222 : 192;
+    const down = innerHeight - field.bottom - 12 >= tall || field.top < innerHeight - field.bottom;
+    setPlace({ left: row.left, width: row.width, ...(down ? { top: field.bottom + 6 } : { bottom: innerHeight - field.top + 6 }) });
     setOpen(true);
   }
   const pickMinute = (m: number) => (emit(h24, m), setOpen(false));
 
   const shown = (part: Part) => (typing?.part === part ? typing.text : part === "h" ? (twelve ? String(shownHour) : two(shownHour)) : two(min));
-  const box = { inputMode: "numeric" as const, autoComplete: "off", className: "tf-part", onKeyDown, onChange: onInput, onFocus: (e: { target: HTMLInputElement }) => e.target.select(), onBlur: () => setTyping(null) };
+  const box = { inputMode: "numeric" as const, autoComplete: "off", className: "tf-part", onKeyDown, onChange: onInput, onBlur: () => setTyping(null) };
 
   return (
     <div className={cx("field m-field", className)}>
