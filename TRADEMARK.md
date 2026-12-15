@@ -4,7 +4,7 @@ The code is GPL-3.0 (see `LICENSE`); the name and logo are not covered by that l
 
 ## What is covered
 
-"Moth", the Moth logo, together called the marks. The game data is licensed separately (ODbL) and the code under GPL-3.0; neither licence grants any right to the marks.
+"Moth", the Moth logo, together called the marks. The code is under GPL-3.0, which grants no right to the marks.
 
 ## What you may do
 
