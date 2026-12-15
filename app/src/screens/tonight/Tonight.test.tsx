@@ -87,7 +87,7 @@ describe("Plan", () => {
       getTonightView: () => {
         const v = structuredClone(idleView) as unknown as TonightView;
         v.now.elsewhere = v.now.game;
-        v.up_next.items[0].elsewhere = true;
+        v.up_next.items[0]!.elsewhere = true;
         return Promise.resolve(v);
       },
       getLiveStatus: () => Promise.resolve({ alive: true, open_sessions: [], live: null, elsewhere: { appid: "1030300", name: "Hollow Knight: Silksong", start: start.toISOString(), device: "Mira's PC" }, detection_paused_until: null }),
