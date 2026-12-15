@@ -650,7 +650,10 @@ describe("Game card", () => {
     expect(screen.getByText(/Counts like a recorded session/)).toBeInTheDocument();
     const form = await screen.findByTestId("missed-session");
     fireEvent.change(within(form).getByLabelText("Day"), { target: { value: "2026-09-01" } });
-    fireEvent.change(within(form).getByLabelText("Started at"), { target: { value: "21:00" } });
+    const hour = within(form).getByRole("textbox", { name: "hours" });
+    fireEvent.keyDown(hour, { key: "9", code: "Numpad9" });
+    for (const key of ["0", "0"]) fireEvent.keyDown(within(form).getByRole("textbox", { name: "minutes" }), { key });
+    await user.click(within(form).getByRole("radio", { name: "PM" }));
     fireEvent.change(within(form).getByRole("spinbutton", { name: "Minutes" }), { target: { value: "95" } });
     await user.click(within(form).getByRole("button", { name: /^Log/ }));
     expect(log).toHaveBeenCalledWith(expect.objectContaining({ appid: "1030300", day: "2026-09-01", from: "21:00", minutes: 95 }));

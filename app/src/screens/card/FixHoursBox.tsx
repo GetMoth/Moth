@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { TimeField } from "../../components/TimeField";
 import { useApi } from "../../api";
 import type { FixHours } from "../../bindings/FixHours";
 import type { HoursFix } from "../../bindings/HoursFix";
@@ -47,7 +48,7 @@ function MissedSession({ appid, view, onSaved }: { appid: string; view: LogSessi
         <>
           <div className="dg-field-row">
             <Input label={t("Day")} type="date" max={today()} value={form.day} onChange={(e) => set({ day: e.target.value })} />
-            <Input label={t("Started at")} type="time" value={form.from} onChange={(e) => set({ from: e.target.value })} />
+            <TimeField label={t("Started at")} value={form.from} onChange={(from) => set({ from })} />
           </div>
           <div className="dg-length">
             <SegmentedControl label={t("Length")} value={preset ? String(preset.minutes) : ""} onChange={(v) => set({ minutes: v })} options={view.presets.map((p) => ({ value: String(p.minutes), label: p.label }))} />
