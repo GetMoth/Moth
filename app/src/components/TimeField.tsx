@@ -134,10 +134,15 @@ export function TimeField({ label, value, onChange, className, ...rest }: TimeFi
   const pickHour = (h: number) => emit(twelve ? (h % 12) + (pm ? 12 : 0) : h, min);
   function toggle() {
     if (open) return setOpen(false);
-    const box = boxRef.current!.getBoundingClientRect();
-    const tall = 240;
-    const below = innerHeight - box.bottom - 12 >= tall || box.top < tall + 12;
-    setPlace({ left: box.left, minWidth: box.width, ...(below ? { top: box.bottom + 6 } : { bottom: innerHeight - box.top + 6 }) });
+    const field = boxRef.current!.getBoundingClientRect();
+    const row = rootRef.current!.getBoundingClientRect();
+    const frame = rootRef.current!.closest("[role=dialog]")?.getBoundingClientRect() ?? { top: 0, bottom: innerHeight };
+    const want = 232;
+    const below = frame.bottom - field.bottom - 14;
+    const above = field.top - frame.top - 14;
+    const down = below >= want || below >= above;
+    const room = Math.max(140, Math.min(want, down ? below : above));
+    setPlace({ left: row.left, width: row.width, "--tf-h": `${room - 14}px`, ...(down ? { top: field.bottom + 6 } : { bottom: innerHeight - field.top + 6 }) } as unknown as CSSProperties);
     setOpen(true);
   }
   const pickMinute = (m: number) => (emit(h24, m), setOpen(false));
@@ -180,15 +185,6 @@ export function TimeField({ label, value, onChange, className, ...rest }: TimeFi
                 </button>
               ))}
             </div>
-            {twelve && (
-              <div className="tf-col tf-col-half" role="listbox" aria-label={name}>
-                {[false, true].map((isPm) => (
-                  <button key={String(isPm)} type="button" role="option" aria-selected={pm === isPm} className="tf-opt" onClick={() => setHalf(isPm)}>
-                    {dayPeriod(isPm, lang)}
-                  </button>
-                ))}
-              </div>
-            )}
           </div>
           , document.body)}
         {twelve && <SegmentedControl className="tf-half" label={name} value={pm ? "pm" : "am"} onChange={(v) => setHalf(v === "pm")} options={[{ value: "am", label: dayPeriod(false, lang) }, { value: "pm", label: dayPeriod(true, lang) }]} />}
