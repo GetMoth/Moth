@@ -1,7 +1,7 @@
 # Additional permission under GNU GPL version 3 section 7
 
 Moth is licensed under the GNU General Public License version 3 only (see `LICENSE`). The copyright holder of
-Moth, the Moth maintainer (GitHub `shone93`), adds the following permission under section 7 of that licence.
+Moth, the Moth maintainer, Nenad Cvijanovic (GitHub `GetMoth`), adds the following permission under section 7 of that licence.
 
 If you modify Moth, or any covered work, by linking or combining it with the Google Play services code
 scanner client library (`com.google.android.gms:play-services-code-scanner`) and the Google Play services

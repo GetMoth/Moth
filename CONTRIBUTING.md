@@ -124,9 +124,9 @@ what it did). You are still responsible for the change: read it, test it and be 
 
 Before your first pull request can be merged, you sign the [Contributor License Agreement](CLA.md) once.
 A bot asks you to on the pull request; signing is a comment. You keep the copyright in your work. The CLA
-gives the project a licence to your contribution that includes the right to relicense it, so Moth can
-also be offered under other terms where GPL-3.0 can't be used (for example console ports). The public
-code stays under GPL-3.0.
+gives the project a licence to your contribution under GPL-3.0, or under another open source licence
+approved by the Open Source Initiative if the project ever changes licence. It never allows proprietary
+relicensing. The public code stays under GPL-3.0.
 
 ## Licence
 
