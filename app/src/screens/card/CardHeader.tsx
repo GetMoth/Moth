@@ -39,7 +39,7 @@ export function ElsewhereLine({ header }: { header: Header }) {
     <p className="cd-elsewhere">
       <LiveDot active />
       <span className="cd-elsewhere-lit">{t("Recording")}</span>{" "}
-      <span className="cd-elsewhere-text">{t("on {}", elsewhere.device)}</span>
+      <span className="cd-elsewhere-text" dir="auto">{t("on {}", elsewhere.device)}</span>
       <span className="cd-elsewhere-clock" aria-label={t("Session time")}>
         {clockText(Number.isNaN(began) ? 0 : Math.max(0, now - began) / 1000)}
       </span>

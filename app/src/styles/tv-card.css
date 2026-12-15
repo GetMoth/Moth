@@ -12,7 +12,9 @@
 [data-tv="1"] .tvcard-status .btn { min-height: calc(56 * var(--tv-u)); height: auto; padding-inline: calc(20 * var(--tv-u)); gap: calc(12 * var(--tv-u)); border-radius: calc(16 * var(--tv-u)); font-size: calc(24 * var(--tv-u)); font-weight: 600; }
 [data-tv="1"] .tvcard-status .cd-dot { width: calc(14 * var(--tv-u)); height: calc(14 * var(--tv-u)); }
 [data-tv="1"] .tvcard-who .cd-name { margin: 0; font-size: calc(64 * var(--tv-u)); line-height: 1; letter-spacing: -0.04em; overflow-wrap: anywhere; }
-[data-tv="1"] .tvcard-who :is(.cd-meta, .cd-copies, .cd-elsewhere, .cd-elsewhere-clock) { font-size: var(--tv-body); }
+[data-tv="1"] .tvcard-who :is(.cd-meta, .cd-copies) { font-size: var(--tv-body); }
+[data-tv="1"] .tvcard-main > .cd-elsewhere { max-width: calc(560 * var(--tv-u)); margin: 0 0 calc(14 * var(--tv-u)); }
+[data-tv="1"] .tvcard-main > .cd-elsewhere, [data-tv="1"] .tvcard-main > .cd-elsewhere .cd-elsewhere-clock { font-size: var(--tv-body); }
 
 /* Actions: Play, Up next, Log missed time, then the more menu (frame 2b: 80 px, radius 18). */
 [data-tv="1"] .tvcard-main .cd-actions { display: flex; flex-wrap: wrap; gap: calc(16 * var(--tv-u)); align-items: center; }

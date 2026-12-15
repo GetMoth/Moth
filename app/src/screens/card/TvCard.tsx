@@ -58,12 +58,14 @@ export function TvCard({ card, tabs, mutations, tab, onTab, onClose, status, chi
           <div ref={who} className="tvcard-status">
             {status}
           </div>
-          <ElsewhereLine header={header} />
           <h2 className="cd-name">{header.name}</h2>
           <span className="cd-meta">{header.meta}</span>
           {header.copies && <CopiesWithLogos copies={header.copies} />}
         </div>
-        <div className="tvcard-main">{children}</div>
+        <div className="tvcard-main">
+          <ElsewhereLine header={header} />
+          {children}
+        </div>
       </section>
     </>
   );
