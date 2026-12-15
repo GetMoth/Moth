@@ -1009,6 +1009,10 @@ only after the thread died), so a watcher restart does not add another pair.
 `IdleMonitor::start` picks the first backend that works:
 
 - **Wayland:** the `ext-idle-notify-v1` protocol (KWin, Mutter, wlroots).
+  Version 2 is bound when the compositor offers it, using `get_input_idle_notification`, which counts
+  input only: a running game holds an idle inhibitor, and the version 1 request honours inhibitors, so
+  its idle event never fired and an overnight session never ended (wlroots 0.20). Compositors with
+  version 1 only keep `get_idle_notification`.
   A background thread asks the compositor to report one minute without
   input; idle time is that minute plus the time since. KDE's
   `org.freedesktop.ScreenSaver.GetSessionIdleTime` answers "not supported"
