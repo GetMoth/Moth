@@ -122,16 +122,6 @@ pub fn assemble(lang: Lang, at: &str, online: bool, findings: Vec<(Group, CheckL
     CheckResult { at: at.into(), online, pass: p, warn: w, fail: f, groups }
 }
 
-pub fn worst(result: &CheckResult) -> CheckStatus {
-    if result.fail > 0 {
-        CheckStatus::Fail
-    } else if result.warn > 0 {
-        CheckStatus::Warn
-    } else {
-        CheckStatus::Pass
-    }
-}
-
 fn first_diffs(diffs: &[String]) -> String {
     diffs.iter().take(SHOWN_DIFFS).cloned().collect::<Vec<_>>().join("; ")
 }
@@ -625,8 +615,6 @@ mod tests {
         let r = assemble(Lang::English, "t", false, vec![(Group::Sync, pass("a", "A", "x")), (Group::Core, fail("b", "B", "y")), (Group::Core, warn("c", "C", "z"))]);
         assert_eq!(r.groups.iter().map(|g| g.id.as_str()).collect::<Vec<_>>(), ["core", "sync"]);
         assert_eq!((r.pass, r.warn, r.fail), (1, 1, 1));
-        assert_eq!(worst(&r), CheckStatus::Fail);
-        assert_eq!(worst(&assemble(Lang::English, "t", false, vec![])), CheckStatus::Pass);
     }
 
     #[test]

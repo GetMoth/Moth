@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { useApi } from "../../api";
-import type { DealFilter } from "../../bindings/DealFilter";
 import type { DealItem } from "../../bindings/DealItem";
 import type { DealsView } from "../../bindings/DealsView";
 import type { WishOfferView } from "../../bindings/WishOfferView";
@@ -15,9 +14,7 @@ export type PriceOffer = WishOfferView;
  * gradient, `meter` (0 to 1) where today's price sits from the lowest ever to the regular price.
  */
 export type PriceItem = DealItem;
-export type PriceFilter = DealFilter;
 export type PriceFilterKey = "sale" | "lowest" | "all";
-export type PriceState = DealsView["state"];
 
 /** Items come sorted by biggest discount first; each filter's flag is set in Rust, so the panel never decides what is on sale. */
 export type PricesView = DealsView;
