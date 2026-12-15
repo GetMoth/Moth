@@ -593,8 +593,8 @@ pub fn nudges(input: &RewindInput, dismissed: &BTreeSet<String>) -> Vec<RewindNu
             month: 0,
             title: tr_with(lang, "The {} recap is ready", &[&last.to_string()]),
             line: nudge_line(lang, hours, games),
-            action_label: tr(lang, "Play your monthly recap"),
-            kind_label: tr(lang, "Monthly recap"),
+            action_label: tr_with(lang, "Play your recap for {}", &[&last.to_string()]),
+            kind_label: tr_with(lang, "Recap for {}", &[&last.to_string()]),
             dismiss_label: tr(lang, "Dismiss"),
         });
     }

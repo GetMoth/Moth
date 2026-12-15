@@ -559,6 +559,7 @@ fn no_nudge_for_an_older_month_a_quiet_month_or_one_that_is_not_a_rewind_yet() {
     let found = nudges(&january, &Default::default());
     assert_eq!(found.iter().map(|n| (n.year, n.month)).collect::<Vec<_>>(), [(2026, 12), (2026, 0)], "December looks back from January, and so does the year");
     assert_eq!((found[1].key.as_str(), found[1].title.as_str()), ("rewind:2026", "The 2026 recap is ready"));
+    assert_eq!((found[1].action_label.as_str(), found[1].kind_label.as_str()), ("Play your recap for 2026", "Recap for 2026"));
     assert_eq!(found[1].scope, RewindScope::Year { year: 2026 });
     let year_dismissed = std::collections::BTreeSet::from(["rewind:2026".to_string()]);
     assert_eq!(nudges(&january, &year_dismissed).len(), 1, "the year has its own dismissal key");
