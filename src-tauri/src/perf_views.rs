@@ -52,4 +52,6 @@ fn perf_views() {
     time("settings::build_view", 5, || crate::settings::build_view(&conn, &dir, &dir, moth_core::permission::PermissionState::Granted).unwrap());
     time("settings::connections", 5, || crate::settings::connections(&dir, &dir));
     time("arrivals::build_view", 10, || crate::arrivals::build_view(&conn).unwrap());
+    time("itad wishes", 10, || crate::itad_commands::wishes(&conn, &dir).unwrap());
+    time("released_dlc", 10, || crate::itad_commands::released_dlc(&conn, &dir).unwrap());
 }

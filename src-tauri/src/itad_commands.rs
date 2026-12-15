@@ -61,16 +61,24 @@ fn now_text() -> String {
 }
 
 /// Released DLC for games you own and do not have yet: the DLC half of the Deals panel.
-fn released_dlc(conn: &Connection, data_dir: &Path) -> Result<Vec<moth_core::tonight_view::DlcIn>> {
-    let owned = |appid: &str| -> bool { conn.query_row("SELECT EXISTS(SELECT 1 FROM owned_games WHERE appid = ?1) OR EXISTS(SELECT 1 FROM local_games WHERE appid = ?1)", [appid], |r| r.get(0)).unwrap_or(false) };
-    let name_of = |appid: &str| owned(appid).then(|| repo::game_name(conn, appid).ok()).flatten();
+pub(crate) fn released_dlc(conn: &Connection, data_dir: &Path) -> Result<Vec<moth_core::tonight_view::DlcIn>> {
+    let mut names: std::collections::HashMap<String, String> = std::collections::HashMap::new();
+    for table in ["local_games", "owned_games"] {
+        let mut q = conn.prepare(&format!("SELECT appid, name FROM {table}"))?;
+        for row in q.query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?)))? {
+            let (appid, name) = row?;
+            names.insert(appid, name);
+        }
+    }
+    let owned = |appid: &str| -> bool { names.contains_key(appid) };
+    let name_of = |appid: &str| names.get(appid).cloned();
     let today = chrono::Local::now().date_naive();
     let mut rows = crate::dlc_releases::upcoming(data_dir, &name_of, &owned, today)?;
     rows.retain(|d| d.release_in_days <= 0);
     Ok(rows)
 }
 
-fn wishes(conn: &Connection, data_dir: &Path) -> Result<Vec<Wish>> {
+pub(crate) fn wishes(conn: &Connection, data_dir: &Path) -> Result<Vec<Wish>> {
     let uuid = repo::current_user(conn)?;
     let prefs = repo::load_prefs(conn, &uuid)?;
     let mut wished = prefs.wishlist.iter().map(|appid| Ok(Wish { appid: appid.clone(), name: repo::game_name(conn, appid)? })).collect::<Result<Vec<_>>>()?;
