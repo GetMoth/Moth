@@ -3755,5 +3755,8 @@
   "Skipped": "Omitido",
   "Undone": "Deshecho",
   "Line {}": "Línea {}",
-  "{}, was {}": "{}, antes {}"
+  "{}, was {}": "{}, antes {}",
+  "Recap for {}": "Resumen de {}",
+  "Play your recap for {}": "Ver tu resumen de {}",
+  "Your recap for {} fills in as you play": "Tu resumen de {} se llena según juegas"
 }

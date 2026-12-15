@@ -3777,5 +3777,8 @@
   "Skipped": "Ignoré",
   "Undone": "Annulé",
   "Line {}": "Ligne {}",
-  "{}, was {}": "{}, avant {}"
+  "{}, was {}": "{}, avant {}",
+  "Recap for {}": "Récap {}",
+  "Play your recap for {}": "Voir ton récap {}",
+  "Your recap for {} fills in as you play": "Ton récap {} se remplit au fil de tes parties"
 }

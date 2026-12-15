@@ -3690,5 +3690,8 @@
   "Skipped": "Übersprungen",
   "Undone": "Rückgängig gemacht",
   "Line {}": "Zeile {}",
-  "{}, was {}": "{}, vorher {}"
+  "{}, was {}": "{}, vorher {}",
+  "Recap for {}": "Rückblick für {}",
+  "Play your recap for {}": "Deinen Rückblick für {} abspielen",
+  "Your recap for {} fills in as you play": "Dein Rückblick für {} füllt sich, während du spielst"
 }

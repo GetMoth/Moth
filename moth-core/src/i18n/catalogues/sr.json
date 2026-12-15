@@ -4128,5 +4128,8 @@
   "Skipped": "Preskočeno",
   "Undone": "Poništeno",
   "Line {}": "Linija {}",
-  "{}, was {}": "{}, ranije {}"
+  "{}, was {}": "{}, ranije {}",
+  "Recap for {}": "Osvrt za {}",
+  "Play your recap for {}": "Pusti svoj osvrt za {}",
+  "Your recap for {} fills in as you play": "Tvoj osvrt za {} se popunjava dok igraš"
 }

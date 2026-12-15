@@ -91,7 +91,7 @@
           "appid": "local:zzz",
           "name": "Zenless Zone Zero"
         },
-        "hours_label": "34.9h",
+        "hours_label": "35h",
         "share_label": "今月の67%"
       }
     },
@@ -112,7 +112,7 @@
               "appid": "local:zzz",
               "name": "Zenless Zone Zero"
             },
-            "hours_label": "34.9h",
+            "hours_label": "35h",
             "share_label": "67%"
           },
           {
@@ -134,7 +134,7 @@
             "share_label": "7%"
           }
         ],
-        "line": "合わせて 43.1時間、全体の 82%"
+        "line": "合わせて 43 時間、全体の 82%"
       }
     },
     {
@@ -535,7 +535,7 @@
               "appid": "local:zzz",
               "name": "Zenless Zone Zero"
             },
-            "top_game_hours_label": "29.9h",
+            "top_game_hours_label": "30h",
             "source_label": "記録済み",
             "share_label": "90%",
             "fraction": 1.0,
@@ -788,7 +788,7 @@
             },
             "when": "You'll likely finish around 2 Oct",
             "est_date_label": "~2 Oct",
-            "hours_left_label": "残り約 10.3h",
+            "hours_left_label": "残り約 10h",
             "nearest": false
           },
           {
@@ -799,7 +799,7 @@
             },
             "when": "You'll likely finish around 2 Oct",
             "est_date_label": "~2 Oct",
-            "hours_left_label": "残り約 11.8h",
+            "hours_left_label": "残り約 12h",
             "nearest": false
           },
           {
@@ -875,10 +875,10 @@
             "label": "トップのゲーム",
             "kicker": "今月の私のゲーム",
             "big": "Zenless Zone Zero",
-            "sub": "合わせて34.9h",
+            "sub": "合わせて35h",
             "stats": [
               {
-                "value": "52.4h",
+                "value": "52h",
                 "label": "プレイ済み"
               },
               {
@@ -912,7 +912,7 @@
             "sub": "21:00 以降が時間の 60%",
             "stats": [
               {
-                "value": "52.4h",
+                "value": "52h",
                 "label": "プレイ済み"
               },
               {
@@ -943,10 +943,10 @@
             "label": "プレイタイプ",
             "kicker": "今月の私は",
             "big": "コレクター",
-            "sub": "52.4h プレイ",
+            "sub": "52h プレイ",
             "stats": [
               {
-                "value": "52.4h",
+                "value": "52h",
                 "label": "プレイ済み"
               },
               {

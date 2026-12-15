@@ -91,7 +91,7 @@
           "appid": "local:zzz",
           "name": "Zenless Zone Zero"
         },
-        "hours_label": "34.9h",
+        "hours_label": "35h",
         "share_label": "67 % deines Monats"
       }
     },
@@ -112,7 +112,7 @@
               "appid": "local:zzz",
               "name": "Zenless Zone Zero"
             },
-            "hours_label": "34.9h",
+            "hours_label": "35h",
             "share_label": "67%"
           },
           {
@@ -134,7 +134,7 @@
             "share_label": "7%"
           }
         ],
-        "line": "43.1 Stunden zusammen, 82 % der Summe"
+        "line": "43 Stunden zusammen, 82 % der Summe"
       }
     },
     {
@@ -535,7 +535,7 @@
               "appid": "local:zzz",
               "name": "Zenless Zone Zero"
             },
-            "top_game_hours_label": "29.9h",
+            "top_game_hours_label": "30h",
             "source_label": "Aufgezeichnet",
             "share_label": "90%",
             "fraction": 1.0,
@@ -788,7 +788,7 @@
             },
             "when": "You'll likely finish around 2 Oct",
             "est_date_label": "~2 Oct",
-            "hours_left_label": "~10.3h übrig",
+            "hours_left_label": "~10h übrig",
             "nearest": false
           },
           {
@@ -799,7 +799,7 @@
             },
             "when": "You'll likely finish around 2 Oct",
             "est_date_label": "~2 Oct",
-            "hours_left_label": "~11.8h übrig",
+            "hours_left_label": "~12h übrig",
             "nearest": false
           },
           {
@@ -875,10 +875,10 @@
             "label": "Top-Spiel",
             "kicker": "mein Spiel des Monats",
             "big": "Zenless Zone Zero",
-            "sub": "34.9h zusammen",
+            "sub": "35h zusammen",
             "stats": [
               {
-                "value": "52.4h",
+                "value": "52h",
                 "label": "gespielt"
               },
               {
@@ -912,7 +912,7 @@
             "sub": "60 % deiner Stunden nach 21:00",
             "stats": [
               {
-                "value": "52.4h",
+                "value": "52h",
                 "label": "gespielt"
               },
               {
@@ -943,10 +943,10 @@
             "label": "Spieltyp",
             "kicker": "diesen Monat war ich",
             "big": "Der Sammler",
-            "sub": "52.4h gespielt",
+            "sub": "52h gespielt",
             "stats": [
               {
-                "value": "52.4h",
+                "value": "52h",
                 "label": "gespielt"
               },
               {

@@ -3561,5 +3561,8 @@
   "Skipped": "Dilewati",
   "Undone": "Diurungkan",
   "Line {}": "Baris {}",
-  "{}, was {}": "{}, sebelumnya {}"
+  "{}, was {}": "{}, sebelumnya {}",
+  "Recap for {}": "Rekap {}",
+  "Play your recap for {}": "Putar rekap {}mu",
+  "Your recap for {} fills in as you play": "Rekap {}mu terisi saat kamu bermain"
 }

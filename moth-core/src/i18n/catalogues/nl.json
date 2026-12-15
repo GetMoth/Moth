@@ -3686,5 +3686,8 @@
   "Skipped": "Overgeslagen",
   "Undone": "Ongedaan gemaakt",
   "Line {}": "Regel {}",
-  "{}, was {}": "{}, was {}"
+  "{}, was {}": "{}, was {}",
+  "Recap for {}": "Overzicht van {}",
+  "Play your recap for {}": "Speel je overzicht van {} af",
+  "Your recap for {} fills in as you play": "Je overzicht van {} vult zich terwijl je speelt"
 }

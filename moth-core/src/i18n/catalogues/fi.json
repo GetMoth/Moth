@@ -3683,5 +3683,8 @@
   "Skipped": "Ohitettu",
   "Undone": "Kumottu",
   "Line {}": "Rivi {}",
-  "{}, was {}": "{}, ennen {}"
+  "{}, was {}": "{}, ennen {}",
+  "Recap for {}": "Katsaus: {}",
+  "Play your recap for {}": "Toista katsauksesi ({})",
+  "Your recap for {} fills in as you play": "Katsauksesi ({}) täyttyy pelatessasi"
 }

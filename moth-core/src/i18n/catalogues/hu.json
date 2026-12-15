@@ -3686,5 +3686,8 @@
   "Skipped": "Kihagyva",
   "Undone": "Visszavonva",
   "Line {}": "{}. sor",
-  "{}, was {}": "{}, korábban {}"
+  "{}, was {}": "{}, korábban {}",
+  "Recap for {}": "Összefoglaló: {}",
+  "Play your recap for {}": "Lejátszod a(z) {} összefoglalót",
+  "Your recap for {} fills in as you play": "A(z) {} összefoglalód a játékkal töltődik fel"
 }

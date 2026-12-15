@@ -3946,5 +3946,8 @@
   "Skipped": "Izlaists",
   "Undone": "Atsaukts",
   "Line {}": "{}. rinda",
-  "{}, was {}": "{}, iepriekš {}"
+  "{}, was {}": "{}, iepriekš {}",
+  "Recap for {}": "Kopsavilkums {}",
+  "Play your recap for {}": "Atskaņot savu {} kopsavilkumu",
+  "Your recap for {} fills in as you play": "Tavs {} kopsavilkums aizpildās, kamēr spēlē"
 }

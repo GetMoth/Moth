@@ -3755,5 +3755,8 @@
   "Skipped": "Saltato",
   "Undone": "Annullato",
   "Line {}": "Riga {}",
-  "{}, was {}": "{}, prima {}"
+  "{}, was {}": "{}, prima {}",
+  "Recap for {}": "Riepilogo {}",
+  "Play your recap for {}": "Riproduci il tuo riepilogo {}",
+  "Your recap for {} fills in as you play": "Il tuo riepilogo {} si riempie mentre giochi"
 }

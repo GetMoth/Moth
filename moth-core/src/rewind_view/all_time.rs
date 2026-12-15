@@ -8,7 +8,7 @@ use chrono::{Datelike, NaiveDate};
 use serde::{Deserialize, Serialize};
 
 use super::{ChapterBody, Content, Rw};
-use crate::format::fh;
+use super::recap_hours;
 use crate::i18n::{self, tr, tr_with, Lang};
 use crate::stores::Store;
 use crate::year_view::dates::month_short_n;
@@ -133,7 +133,7 @@ fn most_played(rw: &Rw, pre: &[(&str, f64)]) -> Option<MostPlayed> {
         }
     })?;
     let before = pre.iter().find(|(a, _)| *a == top.appid).map(|(_, h)| *h).filter(|h| *h > 0.0);
-    Some(MostPlayed { cover: rw.cover(&top.appid), total_label: fh(top.lifetime_hours), before_label: before.map(fh) })
+    Some(MostPlayed { cover: rw.cover(&top.appid), total_label: recap_hours(top.lifetime_hours), before_label: before.map(recap_hours) })
 }
 
 pub(super) fn chapter(rw: &Rw) -> Option<Content> {

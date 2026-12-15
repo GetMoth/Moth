@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize};
 use super::achievements::tally;
 use super::closing::lead_index;
 use super::{mono, plain, ChapterBody, Content, Rw};
-use crate::format::fh;
+use super::recap_hours;
 use crate::i18n::{tr, tr_plural, tr_with, Lang};
 use crate::titles::longest_streak;
 use crate::tonight_view::TextPart;
@@ -131,7 +131,7 @@ fn pool(lang: Lang, f: &Facts, flags: ShareFlags) -> Vec<(&'static str, ShareSta
             out.push((lead, s));
         }
     };
-    add(flags.hours, "hours", stat(lang, fh(f.hours), "played"));
+    add(flags.hours, "hours", stat(lang, recap_hours(f.hours), "played"));
     add(f.games > 0, "hours", stat(lang, f.games.to_string(), "games"));
     add(!f.finished.is_empty(), "finished", stat(lang, f.finished.len().to_string(), "finished"));
     add(f.nights > 0, "", stat(lang, f.nights.to_string(), "days"));
@@ -179,7 +179,7 @@ fn lead_options(lang: Lang, f: &Facts, flags: ShareFlags, month: bool) -> Vec<Sh
     }
     if let Some((name, hours)) = f.top.as_ref().filter(|_| flags.top) {
         let kicker = if month { tr(lang, "my game of the month") } else { tr(lang, "my game of the year") };
-        out.push(lead("game", tr(lang, "Top game"), kicker, name.clone(), if flags.hours { tr_with(lang, "{} together", &[&fh(*hours)]) } else { String::new() }));
+        out.push(lead("game", tr(lang, "Top game"), kicker, name.clone(), if flags.hours { tr_with(lang, "{} together", &[&recap_hours(*hours)]) } else { String::new() }));
     }
     if let Some((name, why)) = f.title.as_ref() {
         let kicker = if month { tr(lang, "my title this month") } else { tr(lang, "my title this year") };
@@ -187,7 +187,7 @@ fn lead_options(lang: Lang, f: &Facts, flags: ShareFlags, month: bool) -> Vec<Sh
     }
     if let Some(kind) = f.kind.as_ref().filter(|_| flags.kind) {
         let kicker = if month { tr(lang, "this month I was") } else { tr(lang, "this year I was") };
-        out.push(lead("type", tr(lang, "Play type"), kicker, kind.clone(), if flags.hours { tr_with(lang, "{} played", &[&fh(f.hours)]) } else { String::new() }));
+        out.push(lead("type", tr(lang, "Play type"), kicker, kind.clone(), if flags.hours { tr_with(lang, "{} played", &[&recap_hours(f.hours)]) } else { String::new() }));
     }
     if out.is_empty() {
         out.push(lead("days", tr(lang, "Days"), tr(lang, "days played"), f.nights.to_string(), String::new()));

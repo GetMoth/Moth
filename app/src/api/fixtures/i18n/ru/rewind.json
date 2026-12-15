@@ -3,7 +3,7 @@
     "kind": "year",
     "year": 2026
   },
-  "title": "Итоги месяца: 2026",
+  "title": "Итоги за 2026",
   "period_label": "2026",
   "chapters": [
     {
@@ -131,7 +131,7 @@
           "appid": "1145360",
           "name": "Hades"
         },
-        "hours_label": "85.3h",
+        "hours_label": "85h",
         "share_label": "15% твоего года"
       }
     },
@@ -152,7 +152,7 @@
               "appid": "1145360",
               "name": "Hades"
             },
-            "hours_label": "85.3h",
+            "hours_label": "85h",
             "share_label": "15%"
           },
           {
@@ -161,7 +161,7 @@
               "appid": "413150",
               "name": "Stardew Valley"
             },
-            "hours_label": "60.4h",
+            "hours_label": "60h",
             "share_label": "11%"
           },
           {
@@ -170,11 +170,11 @@
               "appid": "local:zzz",
               "name": "Zenless Zone Zero"
             },
-            "hours_label": "59.5h",
+            "hours_label": "59h",
             "share_label": "11%"
           }
         ],
-        "line": "Вместе 205.2 ч, 37% от общего"
+        "line": "Вместе 205 часов, 37% от общего"
       }
     },
     {
@@ -721,7 +721,7 @@
               "appid": "1145360",
               "name": "Hades"
             },
-            "top_game_hours_label": "85.3h",
+            "top_game_hours_label": "85h",
             "source_label": "Записано",
             "share_label": "97%",
             "fraction": 1.0,
@@ -739,7 +739,7 @@
               "appid": "local:zzz",
               "name": "Zenless Zone Zero"
             },
-            "top_game_hours_label": "17.5h",
+            "top_game_hours_label": "17h",
             "source_label": "Записано",
             "share_label": "3%",
             "fraction": 0.03223305987985272,
@@ -970,7 +970,7 @@
               "name": "Hades"
             },
             "date_label": "22 фев",
-            "hours_label": "85.3h"
+            "hours_label": "85h"
           },
           {
             "cover": {
@@ -978,7 +978,7 @@
               "name": "Hollow Knight"
             },
             "date_label": "28 мар",
-            "hours_label": "13.1h"
+            "hours_label": "13h"
           },
           {
             "cover": {
@@ -1002,7 +1002,7 @@
               "name": "Animal Well"
             },
             "date_label": "18 мая",
-            "hours_label": "13.2h"
+            "hours_label": "13h"
           },
           {
             "cover": {
@@ -1018,7 +1018,7 @@
               "name": "Tunic"
             },
             "date_label": "19 сен",
-            "hours_label": "12.9h"
+            "hours_label": "13h"
           }
         ],
         "note": "2 игры отложены. Они остаются в библиотеке."
@@ -1088,8 +1088,8 @@
           {
             "key": "hours",
             "label": "Часы",
-            "this_label": "559.3h",
-            "last_label": "483.3h",
+            "this_label": "559h",
+            "last_label": "483h",
             "delta_label": "+76h",
             "this_fraction": 1.0,
             "last_fraction": 0.8641218189403427,
@@ -1189,7 +1189,7 @@
             "appid": "413150",
             "name": "Stardew Valley"
           },
-          "total_label": "301.7h",
+          "total_label": "302h",
           "before_label": "120h"
         }
       }
@@ -1287,7 +1287,7 @@
             },
             "when": "You'll likely finish around 2 Oct",
             "est_date_label": "~2 Oct",
-            "hours_left_label": "осталось ~10.3h",
+            "hours_left_label": "осталось ~10h",
             "nearest": false
           },
           {
@@ -1298,7 +1298,7 @@
             },
             "when": "You'll likely finish around 2 Oct",
             "est_date_label": "~2 Oct",
-            "hours_left_label": "осталось ~11.8h",
+            "hours_left_label": "осталось ~12h",
             "nearest": false
           },
           {
@@ -1351,7 +1351,7 @@
             "sub": "Hades, Hollow Knight и другие",
             "stats": [
               {
-                "value": "559.3h",
+                "value": "559h",
                 "label": "сыграно"
               },
               {
@@ -1416,10 +1416,10 @@
             "label": "Главная игра",
             "kicker": "моя игра года",
             "big": "Hades",
-            "sub": "85.3h вместе",
+            "sub": "85h вместе",
             "stats": [
               {
-                "value": "559.3h",
+                "value": "559h",
                 "label": "сыграно"
               },
               {
@@ -1453,7 +1453,7 @@
             "sub": "7 игр пройдено",
             "stats": [
               {
-                "value": "559.3h",
+                "value": "559h",
                 "label": "сыграно"
               },
               {
@@ -1484,10 +1484,10 @@
             "label": "Тип игры",
             "kicker": "в этом году я был",
             "big": "Марафонец",
-            "sub": "559.3h сыграно",
+            "sub": "559h сыграно",
             "stats": [
               {
-                "value": "559.3h",
+                "value": "559h",
                 "label": "сыграно"
               },
               {
@@ -1673,7 +1673,7 @@
   ],
   "content_chapters": 14,
   "playable": true,
-  "action_label": "Показать итоги месяца",
+  "action_label": "Показать итоги за 2026",
   "copy": {
     "scroll_cue": "Прокрути, чтобы начать",
     "hours_axis": [

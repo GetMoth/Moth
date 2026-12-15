@@ -40,7 +40,7 @@ describe("Rewind nudge", () => {
   it("shows a Needs-you item that plays the month", async () => {
     setup();
     await screen.findByText("The August recap is ready");
-    expect(screen.getByText("52.4h across 9 games.")).toBeInTheDocument();
+    expect(screen.getByText("52h across 9 games.")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Play this month's recap" }));
     expect(screen.getByTestId("scope")).toHaveTextContent('{"kind":"month","year":2026,"month":8}');
   });

@@ -3,7 +3,7 @@
     "kind": "year",
     "year": 2026
   },
-  "title": "2026 の月間まとめ",
+  "title": "2026 のまとめ",
   "period_label": "2026",
   "chapters": [
     {
@@ -131,7 +131,7 @@
           "appid": "1145360",
           "name": "Hades"
         },
-        "hours_label": "85.3h",
+        "hours_label": "85h",
         "share_label": "今年の15%"
       }
     },
@@ -152,7 +152,7 @@
               "appid": "1145360",
               "name": "Hades"
             },
-            "hours_label": "85.3h",
+            "hours_label": "85h",
             "share_label": "15%"
           },
           {
@@ -161,7 +161,7 @@
               "appid": "413150",
               "name": "Stardew Valley"
             },
-            "hours_label": "60.4h",
+            "hours_label": "60h",
             "share_label": "11%"
           },
           {
@@ -170,11 +170,11 @@
               "appid": "local:zzz",
               "name": "Zenless Zone Zero"
             },
-            "hours_label": "59.5h",
+            "hours_label": "59h",
             "share_label": "11%"
           }
         ],
-        "line": "合わせて 205.2時間、全体の 37%"
+        "line": "合わせて 205 時間、全体の 37%"
       }
     },
     {
@@ -721,7 +721,7 @@
               "appid": "1145360",
               "name": "Hades"
             },
-            "top_game_hours_label": "85.3h",
+            "top_game_hours_label": "85h",
             "source_label": "記録済み",
             "share_label": "97%",
             "fraction": 1.0,
@@ -739,7 +739,7 @@
               "appid": "local:zzz",
               "name": "Zenless Zone Zero"
             },
-            "top_game_hours_label": "17.5h",
+            "top_game_hours_label": "17h",
             "source_label": "記録済み",
             "share_label": "3%",
             "fraction": 0.03223305987985272,
@@ -970,7 +970,7 @@
               "name": "Hades"
             },
             "date_label": "2月22日",
-            "hours_label": "85.3h"
+            "hours_label": "85h"
           },
           {
             "cover": {
@@ -978,7 +978,7 @@
               "name": "Hollow Knight"
             },
             "date_label": "3月28日",
-            "hours_label": "13.1h"
+            "hours_label": "13h"
           },
           {
             "cover": {
@@ -1002,7 +1002,7 @@
               "name": "Animal Well"
             },
             "date_label": "5月18日",
-            "hours_label": "13.2h"
+            "hours_label": "13h"
           },
           {
             "cover": {
@@ -1018,7 +1018,7 @@
               "name": "Tunic"
             },
             "date_label": "9月19日",
-            "hours_label": "12.9h"
+            "hours_label": "13h"
           }
         ],
         "note": "保留にしたゲームが 2 本あります。ライブラリには残ります。"
@@ -1088,8 +1088,8 @@
           {
             "key": "hours",
             "label": "時間",
-            "this_label": "559.3h",
-            "last_label": "483.3h",
+            "this_label": "559h",
+            "last_label": "483h",
             "delta_label": "+76h",
             "this_fraction": 1.0,
             "last_fraction": 0.8641218189403427,
@@ -1189,7 +1189,7 @@
             "appid": "413150",
             "name": "Stardew Valley"
           },
-          "total_label": "301.7h",
+          "total_label": "302h",
           "before_label": "120h"
         }
       }
@@ -1287,7 +1287,7 @@
             },
             "when": "You'll likely finish around 2 Oct",
             "est_date_label": "~2 Oct",
-            "hours_left_label": "残り約 10.3h",
+            "hours_left_label": "残り約 10h",
             "nearest": false
           },
           {
@@ -1298,7 +1298,7 @@
             },
             "when": "You'll likely finish around 2 Oct",
             "est_date_label": "~2 Oct",
-            "hours_left_label": "残り約 11.8h",
+            "hours_left_label": "残り約 12h",
             "nearest": false
           },
           {
@@ -1351,7 +1351,7 @@
             "sub": "Hades, Hollow Knightほか",
             "stats": [
               {
-                "value": "559.3h",
+                "value": "559h",
                 "label": "プレイ済み"
               },
               {
@@ -1416,10 +1416,10 @@
             "label": "トップのゲーム",
             "kicker": "今年の私のゲーム",
             "big": "Hades",
-            "sub": "合わせて85.3h",
+            "sub": "合わせて85h",
             "stats": [
               {
-                "value": "559.3h",
+                "value": "559h",
                 "label": "プレイ済み"
               },
               {
@@ -1453,7 +1453,7 @@
             "sub": "7 本をクリア",
             "stats": [
               {
-                "value": "559.3h",
+                "value": "559h",
                 "label": "プレイ済み"
               },
               {
@@ -1484,10 +1484,10 @@
             "label": "プレイタイプ",
             "kicker": "今年の私は",
             "big": "マラソンランナー",
-            "sub": "559.3h プレイ",
+            "sub": "559h プレイ",
             "stats": [
               {
-                "value": "559.3h",
+                "value": "559h",
                 "label": "プレイ済み"
               },
               {
@@ -1673,7 +1673,7 @@
   ],
   "content_chapters": 14,
   "playable": true,
-  "action_label": "月間まとめを再生",
+  "action_label": "2026 のまとめを再生",
   "copy": {
     "scroll_cue": "スクロールして開始",
     "hours_axis": [

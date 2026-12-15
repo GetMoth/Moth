@@ -3,7 +3,7 @@
     "kind": "year",
     "year": 2026
   },
-  "title": "Monatsrückblick 2026",
+  "title": "Rückblick für 2026",
   "period_label": "2026",
   "chapters": [
     {
@@ -131,7 +131,7 @@
           "appid": "1145360",
           "name": "Hades"
         },
-        "hours_label": "85.3h",
+        "hours_label": "85h",
         "share_label": "15 % deines Jahres"
       }
     },
@@ -152,7 +152,7 @@
               "appid": "1145360",
               "name": "Hades"
             },
-            "hours_label": "85.3h",
+            "hours_label": "85h",
             "share_label": "15%"
           },
           {
@@ -161,7 +161,7 @@
               "appid": "413150",
               "name": "Stardew Valley"
             },
-            "hours_label": "60.4h",
+            "hours_label": "60h",
             "share_label": "11%"
           },
           {
@@ -170,11 +170,11 @@
               "appid": "local:zzz",
               "name": "Zenless Zone Zero"
             },
-            "hours_label": "59.5h",
+            "hours_label": "59h",
             "share_label": "11%"
           }
         ],
-        "line": "205.2 Stunden zusammen, 37 % der Summe"
+        "line": "205 Stunden zusammen, 37 % der Summe"
       }
     },
     {
@@ -721,7 +721,7 @@
               "appid": "1145360",
               "name": "Hades"
             },
-            "top_game_hours_label": "85.3h",
+            "top_game_hours_label": "85h",
             "source_label": "Aufgezeichnet",
             "share_label": "97%",
             "fraction": 1.0,
@@ -739,7 +739,7 @@
               "appid": "local:zzz",
               "name": "Zenless Zone Zero"
             },
-            "top_game_hours_label": "17.5h",
+            "top_game_hours_label": "17h",
             "source_label": "Aufgezeichnet",
             "share_label": "3%",
             "fraction": 0.03223305987985272,
@@ -970,7 +970,7 @@
               "name": "Hades"
             },
             "date_label": "22. Feb",
-            "hours_label": "85.3h"
+            "hours_label": "85h"
           },
           {
             "cover": {
@@ -978,7 +978,7 @@
               "name": "Hollow Knight"
             },
             "date_label": "28. Mär",
-            "hours_label": "13.1h"
+            "hours_label": "13h"
           },
           {
             "cover": {
@@ -1002,7 +1002,7 @@
               "name": "Animal Well"
             },
             "date_label": "18. Mai",
-            "hours_label": "13.2h"
+            "hours_label": "13h"
           },
           {
             "cover": {
@@ -1018,7 +1018,7 @@
               "name": "Tunic"
             },
             "date_label": "19. Sep",
-            "hours_label": "12.9h"
+            "hours_label": "13h"
           }
         ],
         "note": "2 Spiele zurückgestellt. Sie bleiben in deiner Bibliothek."
@@ -1088,8 +1088,8 @@
           {
             "key": "hours",
             "label": "Stunden",
-            "this_label": "559.3h",
-            "last_label": "483.3h",
+            "this_label": "559h",
+            "last_label": "483h",
             "delta_label": "+76h",
             "this_fraction": 1.0,
             "last_fraction": 0.8641218189403427,
@@ -1189,7 +1189,7 @@
             "appid": "413150",
             "name": "Stardew Valley"
           },
-          "total_label": "301.7h",
+          "total_label": "302h",
           "before_label": "120h"
         }
       }
@@ -1287,7 +1287,7 @@
             },
             "when": "You'll likely finish around 2 Oct",
             "est_date_label": "~2 Oct",
-            "hours_left_label": "~10.3h übrig",
+            "hours_left_label": "~10h übrig",
             "nearest": false
           },
           {
@@ -1298,7 +1298,7 @@
             },
             "when": "You'll likely finish around 2 Oct",
             "est_date_label": "~2 Oct",
-            "hours_left_label": "~11.8h übrig",
+            "hours_left_label": "~12h übrig",
             "nearest": false
           },
           {
@@ -1351,7 +1351,7 @@
             "sub": "Hades, Hollow Knight und mehr",
             "stats": [
               {
-                "value": "559.3h",
+                "value": "559h",
                 "label": "gespielt"
               },
               {
@@ -1416,10 +1416,10 @@
             "label": "Top-Spiel",
             "kicker": "mein Spiel des Jahres",
             "big": "Hades",
-            "sub": "85.3h zusammen",
+            "sub": "85h zusammen",
             "stats": [
               {
-                "value": "559.3h",
+                "value": "559h",
                 "label": "gespielt"
               },
               {
@@ -1453,7 +1453,7 @@
             "sub": "7 Spiele durchgespielt",
             "stats": [
               {
-                "value": "559.3h",
+                "value": "559h",
                 "label": "gespielt"
               },
               {
@@ -1484,10 +1484,10 @@
             "label": "Spieltyp",
             "kicker": "dieses Jahr war ich",
             "big": "Der Marathonläufer",
-            "sub": "559.3h gespielt",
+            "sub": "559h gespielt",
             "stats": [
               {
-                "value": "559.3h",
+                "value": "559h",
                 "label": "gespielt"
               },
               {
@@ -1673,7 +1673,7 @@
   ],
   "content_chapters": 14,
   "playable": true,
-  "action_label": "Deinen Monatsrückblick abspielen",
+  "action_label": "Deinen Rückblick für 2026 abspielen",
   "copy": {
     "scroll_cue": "Scrollen zum Starten",
     "hours_axis": [

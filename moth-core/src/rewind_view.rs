@@ -358,7 +358,7 @@ fn assemble(lang: Lang, id: usize, index: usize, count: usize, scope: RewindScop
 
 /// "148.5 hours", "1 hour" or "45m": the figure as a sentence says it.
 pub(crate) fn hours_phrase(lang: Lang, hours: f64) -> String {
-    let label = fh(hours);
+    let label = recap_hours(hours);
     match label.strip_suffix('h') {
         Some(n) => match n.parse::<i64>() {
             Ok(whole) => tr_plural(lang, whole, "{} hour", "{} hours"),
@@ -375,18 +375,34 @@ fn period_label(lang: Lang, scope: RewindScope) -> String {
     }
 }
 
+pub(crate) fn recap_hours(hours: f64) -> String {
+    if hours >= 10.0 {
+        format!("{:.0}h", hours.round())
+    } else {
+        fh(hours)
+    }
+}
+
 fn action_label(lang: Lang, scope: RewindScope, playable: bool) -> String {
     match (playable, scope) {
-        (false, _) => tr(lang, "The monthly recap fills in as you play"),
-        (true, RewindScope::Year { .. }) => tr(lang, "Play your monthly recap"),
+        (false, RewindScope::Year { year }) => tr_with(lang, "Your recap for {} fills in as you play", &[&year.to_string()]),
+        (false, RewindScope::Month { .. }) => tr(lang, "The monthly recap fills in as you play"),
+        (true, RewindScope::Year { year }) => tr_with(lang, "Play your recap for {}", &[&year.to_string()]),
         (true, RewindScope::Month { .. }) => tr(lang, "Play this month's recap"),
+    }
+}
+
+fn title_of(lang: Lang, scope: RewindScope, period: &str) -> String {
+    match scope {
+        RewindScope::Year { .. } => tr_with(lang, "Recap for {}", &[period]),
+        RewindScope::Month { .. } => tr_with(lang, "Monthly recap {}", &[period]),
     }
 }
 
 /// A saved Rewind keeps its chapters as they were, but its title, labels and screen copy follow today's wording and language, so a copy saved before a rename or in another language reads like a fresh one.
 pub fn refresh_chrome(lang: Lang, view: &mut RewindView) {
     view.period_label = period_label(lang, view.scope);
-    view.title = tr_with(lang, "Monthly recap {}", &[&view.period_label]);
+    view.title = title_of(lang, view.scope, &view.period_label);
     view.action_label = action_label(lang, view.scope, view.playable);
     view.copy = copy::build(lang);
 }
@@ -398,7 +414,7 @@ fn view_of(lang: Lang, scope: RewindScope, built: Vec<(usize, Content)>) -> Rewi
     let period = period_label(lang, scope);
     RewindView {
         scope,
-        title: tr_with(lang, "Monthly recap {}", &[&period]),
+        title: title_of(lang, scope, &period),
         period_label: period,
         chapters: built.into_iter().enumerate().map(|(i, (id, c))| assemble(lang, id, i + 1, count, scope, c)).collect(),
         content_chapters: content as u32,
@@ -477,7 +493,7 @@ pub fn months_known(input: &RewindInput, known: &[RewindScope]) -> Vec<RewindMon
                 (v.playable, v.action_label)
             };
             let (hours, games) = scope::month_totals(&ctx, year, month);
-            RewindMonth { year, month, label: period_label(lang, scope), hours_label: fh(hours), games, playable, action_label }
+            RewindMonth { year, month, label: period_label(lang, scope), hours_label: recap_hours(hours), games, playable, action_label }
         })
         .collect()
 }
@@ -492,7 +508,7 @@ pub fn years(input: &RewindInput) -> Vec<RewindYear> {
             let scope = RewindScope::Year { year };
             let v = build_scope(input, scope);
             let (hours, games) = scope::year_totals(&ctx, year);
-            RewindYear { year, label: period_label(input.year.lang, scope), hours_label: fh(hours), games, playable: v.playable, action_label: v.action_label }
+            RewindYear { year, label: period_label(input.year.lang, scope), hours_label: recap_hours(hours), games, playable: v.playable, action_label: v.action_label }
         })
         .collect()
 }
@@ -536,7 +552,7 @@ fn last_month(today: NaiveDate) -> (i32, u32) {
 }
 
 fn nudge_line(lang: Lang, hours: f64, games: u32) -> String {
-    tr_with(lang, "{} across {}.", &[&fh(hours), &tr_plural(lang, i64::from(games), "{} game", "{} games")])
+    tr_with(lang, "{} across {}.", &[&recap_hours(hours), &tr_plural(lang, i64::from(games), "{} game", "{} games")])
 }
 
 /// Needs-you nudges: the month that just ended, and in January the year that
@@ -577,8 +593,8 @@ pub fn nudges(input: &RewindInput, dismissed: &BTreeSet<String>) -> Vec<RewindNu
             month: 0,
             title: tr_with(lang, "The {} recap is ready", &[&last.to_string()]),
             line: nudge_line(lang, hours, games),
-            action_label: tr(lang, "Play your monthly recap"),
-            kind_label: tr(lang, "Monthly recap"),
+            action_label: tr_with(lang, "Play your recap for {}", &[&last.to_string()]),
+            kind_label: tr_with(lang, "Recap for {}", &[&last.to_string()]),
             dismiss_label: tr(lang, "Dismiss"),
         });
     }

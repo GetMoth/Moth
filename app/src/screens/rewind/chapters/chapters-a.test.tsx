@@ -45,7 +45,7 @@ describe("chapters 1-5", () => {
   it("Top game: name, counted hours, share and the sticker", () => {
     const { container } = show(chapter("number_one"));
     expect(screen.getByRole("heading", { name: "Hades" })).toBeInTheDocument();
-    expect(screen.getByText("85.3h")).toBeInTheDocument();
+    expect(screen.getByText("85h")).toBeInTheDocument();
     expect(screen.getByText("15% of your year")).toBeInTheDocument();
     expect(screen.getByText("#1")).toHaveClass("rv-sticker");
     expect(container.textContent).not.toContain("!");
@@ -54,7 +54,7 @@ describe("chapters 1-5", () => {
   it("Top three: three ranks, the line, one swarm at most", () => {
     const { container } = show(chapter("podium"));
     expect(screen.getAllByRole("listitem")).toHaveLength(3);
-    expect(screen.getByText("205.2 hours between them, 37% of the total")).toBeInTheDocument();
+    expect(screen.getByText("205 hours between them, 37% of the total")).toBeInTheDocument();
     expect(swarms(container)).toBeLessThanOrEqual(1);
     expect(container.textContent).not.toContain("!");
   });

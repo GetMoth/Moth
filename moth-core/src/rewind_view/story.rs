@@ -4,7 +4,7 @@ use chrono::Datelike;
 use serde::{Deserialize, Serialize};
 
 use super::{hours_phrase, mono, plain, ChapterBody, Content, Rw};
-use crate::format::fh;
+use super::recap_hours;
 use crate::i18n::{tr, tr_with, Lang};
 use crate::titles::{month_title, MonthInput};
 use crate::year_view::dates::month_full_n;
@@ -97,7 +97,7 @@ pub(super) fn number_one(rw: &Rw) -> Option<Content> {
     Some(Content {
         kicker: tr(lang, "Top game"),
         headline: game.name.clone(),
-        body: ChapterBody::NumberOne { game, hours_label: fh(*hours), share_label },
+        body: ChapterBody::NumberOne { game, hours_label: recap_hours(*hours), share_label },
     })
 }
 
@@ -119,7 +119,7 @@ pub(super) fn podium(rw: &Rw) -> Option<Content> {
     let games = top
         .iter()
         .enumerate()
-        .map(|(i, (appid, h))| PodiumGame { rank: i as u32 + 1, game: rw.cover(appid), hours_label: fh(*h), share_label: format!("{}%", (h / rw.w.hours * 100.0).round() as i64) })
+        .map(|(i, (appid, h))| PodiumGame { rank: i as u32 + 1, game: rw.cover(appid), hours_label: recap_hours(*h), share_label: format!("{}%", (h / rw.w.hours * 100.0).round() as i64) })
         .collect();
     let together: f64 = top.iter().map(|(_, h)| h).sum();
     let line = tr_with(lang, "{} between them, {}% of the total", &[&hours_phrase(lang, together), &((together / rw.w.hours * 100.0).round() as i64).to_string()]);

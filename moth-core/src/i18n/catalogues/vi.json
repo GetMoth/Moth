@@ -3561,5 +3561,8 @@
   "Skipped": "Đã bỏ qua",
   "Undone": "Đã hoàn tác",
   "Line {}": "Dòng {}",
-  "{}, was {}": "{}, trước đây {}"
+  "{}, was {}": "{}, trước đây {}",
+  "Recap for {}": "Tóm tắt {}",
+  "Play your recap for {}": "Phát bản tóm tắt {} của bạn",
+  "Your recap for {} fills in as you play": "Bản tóm tắt {} được điền dần khi bạn chơi"
 }
