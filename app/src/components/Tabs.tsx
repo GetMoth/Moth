@@ -1,4 +1,4 @@
-import { useRef, type KeyboardEvent } from "react";
+import { useEffect, useRef, type KeyboardEvent } from "react";
 import type { ChoiceProps } from "./choice";
 import { Icon } from "./Icon";
 import { isRtl } from "../screens/rewind/player";
@@ -24,6 +24,28 @@ const wrap = (i: number, n: number) => (i + n) % n;
 
 export function Tabs<T extends string>({ items, value, onChange, label, variant = "nav", padSkip }: TabsProps<T>) {
   const bar = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = bar.current;
+    if (!el) return;
+    const edges = () => {
+      const scrolled = Math.abs(el.scrollLeft);
+      el.toggleAttribute("data-more-start", scrolled > 1);
+      el.toggleAttribute("data-more-end", scrolled + el.clientWidth < el.scrollWidth - 1);
+    };
+    edges();
+    el.addEventListener("scroll", edges, { passive: true });
+    const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(edges);
+    ro?.observe(el);
+    return () => {
+      el.removeEventListener("scroll", edges);
+      ro?.disconnect();
+    };
+  }, [variant]);
+
+  useEffect(() => {
+    bar.current?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+  }, [value]);
 
   if (variant === "nav") {
     return (

@@ -47,6 +47,3 @@ html[data-tv="1"] .tvcard-main .cd-actions .btn.btn-icon { width: calc(80 * var(
 [data-tv="1"] .m-sheet-full .cd-rl-cover-large { width: calc(48 * var(--tv-u)); }
 [data-tv="1"] .m-sheet-full .cd-rl-track { height: calc(64 * var(--tv-u)); }
 [data-tv="1"] .m-sheet-full .cd-rl-labels { top: calc(28 * var(--tv-u)); }
-@supports (animation-timeline: scroll()) {
-  [data-tv="1"] .tvcard-main .m-tabs-sheet { animation: cd-tabs-edge linear both; animation-timeline: scroll(self inline); }
-}
