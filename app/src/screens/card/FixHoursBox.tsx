@@ -16,7 +16,7 @@ import { localToday, minutesLabel } from "../../pad/dates";
 import { useDisplay } from "../../shell/display";
 import { useSingleFlight } from "../../shell/useSingleFlight";
 import { messageOf, useUndoable } from "../../shell/useUndoable";
-import { t } from "../../i18n/t";
+import { t, tp } from "../../i18n/t";
 
 const today = localToday;
 
@@ -30,6 +30,7 @@ function MissedSession({ appid, view, onSaved }: { appid: string; view: LogSessi
   const { tv } = useDisplay();
   const { form, set, valid, entry } = useLogForm(view, appid);
   const preset = view.presets.find((p) => String(p.minutes) === form.minutes);
+  const step = (d: number) => set({ minutes: String(Math.max(view.min_minutes, (Number(form.minutes) || 0) + d * view.step_minutes)) });
   const gameDevices = view.games.find((g) => g.appid === appid)?.devices ?? [];
   const devices = [...view.devices].sort((a, b) => Number(gameDevices.includes(b.value)) - Number(gameDevices.includes(a.value)));
   const { busy, once } = useSingleFlight();
@@ -52,7 +53,9 @@ function MissedSession({ appid, view, onSaved }: { appid: string; view: LogSessi
           </div>
           <div className="dg-length">
             <SegmentedControl label={t("Length")} value={preset ? String(preset.minutes) : ""} onChange={(v) => set({ minutes: v })} options={view.presets.map((p) => ({ value: String(p.minutes), label: p.label }))} />
+            <Button variant="ghost" size="sm" iconOnly icon="minus" aria-label={tp(view.step_minutes, "{} minute less", "{} minutes less")} onClick={() => step(-1)} />
             <input className="input" type="number" min={view.min_minutes} step={5} aria-label={t("Minutes")} value={form.minutes} onChange={(e) => set({ minutes: e.target.value })} />
+            <Button variant="ghost" size="sm" iconOnly icon="plus" aria-label={tp(view.step_minutes, "{} minute more", "{} minutes more")} onClick={() => step(1)} />
             <span>{t("minutes")}</span>
           </div>
           <div className="field m-field">

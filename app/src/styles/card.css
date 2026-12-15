@@ -308,8 +308,8 @@ button.btn.cd-clear { min-height: 36px; height: 36px; font-size: 14px; }
 .dg-ql-game[aria-pressed="true"] { opacity: 1; box-shadow: 0 0 0 2px var(--c-sheet, var(--c-sheet)), 0 0 0 4px var(--color-text, var(--c-text)); }
 .dg-ql-game:focus-visible { outline: 2px solid var(--color-text, var(--c-text)); outline-offset: 2px; }
 .dg-ql-sub { white-space: normal; }
-.dg-log .seg { display: flex; width: 100%; }
-.dg-log .seg-opt { flex: 1 1 auto; justify-content: center; padding-inline: 4px; min-width: 0; }
+.dg-log .seg, .dg-length > .seg { display: flex; width: 100%; }
+.dg-log .seg-opt, .dg-length > .seg .seg-opt { flex: 1 1 auto; justify-content: center; padding-inline: 4px; min-width: 0; }
 .dg-log .seg-opt span { white-space: normal; text-align: center; line-height: 1.15; }
 .dg-log .seg:not(.dg-seg-wrap) .seg-opt { flex: 1 1 auto; min-width: min-content; padding-inline: 6px; }
 [data-style="lamp"] .dg-log .seg:not(.dg-seg-wrap) { height: auto; min-height: 40px; align-items: stretch; }
@@ -457,3 +457,4 @@ small[data-tone="late"] { color: var(--c-coral-light); }
 /* Lite drops the header's blur over the cover art; the art's own gradient still fades it into the sheet. */
 :root[data-perf="lite"] .cd-card > .cd-head::after { backdrop-filter: none; -webkit-backdrop-filter: none; }
 .dg-date-time { align-items: end; }
+@media (max-width: 559px) { .dg-field-row:has(.tf-half) { grid-template-columns: 1fr; } }

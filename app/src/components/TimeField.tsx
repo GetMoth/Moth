@@ -4,6 +4,7 @@ import { NumberStepper } from "../pad/NumberStepper";
 import { clockLabel } from "../pad/dates";
 import { useDisplay } from "../shell/display";
 import { cx } from "./cx";
+import { SegmentedControl } from "./SegmentedControl";
 
 function uses12Hour(lang: string): boolean {
   return new Intl.DateTimeFormat(lang, { hour: "numeric" }).resolvedOptions().hourCycle?.startsWith("h1") ?? false;
@@ -121,15 +122,7 @@ export function TimeField({ label, value, onChange, className, ...rest }: TimeFi
           </span>
           <input {...box} ref={minRef} data-part="m" aria-label={t("minutes")} value={shown("m")} />
         </div>
-        {twelve && (
-          <div className="tf-half" role="radiogroup" aria-label={name}>
-            {[false, true].map((isPm) => (
-              <button key={String(isPm)} type="button" role="radio" aria-checked={pm === isPm} className="tf-half-opt" onClick={() => setHalf(isPm)}>
-                {dayPeriod(isPm, lang)}
-              </button>
-            ))}
-          </div>
-        )}
+        {twelve && <SegmentedControl className="tf-half" label={name} value={pm ? "pm" : "am"} onChange={(v) => setHalf(v === "pm")} options={[{ value: "am", label: dayPeriod(false, lang) }, { value: "pm", label: dayPeriod(true, lang) }]} />}
       </div>
     </div>
   );
