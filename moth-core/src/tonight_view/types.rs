@@ -254,6 +254,7 @@ pub struct UpNextItem {
     pub glow: Glow,
     pub progress: f64,
     pub live: bool,
+    pub elsewhere: bool,
     pub wishlist: bool,
     pub played_hours: f64,
     pub left_hours: Option<f64>,

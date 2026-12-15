@@ -87,6 +87,7 @@ pub(super) fn up_next_view(inp: &TonightInput, by_id: &HashMap<&str, &ViewGame>)
             glow: pull_of(g, live, Some(position)),
             progress: g.estimate.as_ref().filter(|e| e.total > 0.0).map_or(0.0, |e| (played / e.total).clamp(0.0, 1.0)),
             live,
+            elsewhere: !live && inp.elsewhere_appid.as_deref() == Some(id.as_str()),
             wishlist: g.wishlist,
             played_hours: played,
             left_hours: left,

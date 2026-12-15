@@ -2,7 +2,7 @@
 import type { Glow } from "./Glow";
 import type { TimeBasis } from "./TimeBasis";
 
-export type UpNextItem = { position: number, appid: string, name: string, glow: Glow, progress: number, live: boolean, wishlist: boolean, played_hours: number, left_hours: number | null, days_quiet: number | null, 
+export type UpNextItem = { position: number, appid: string, name: string, glow: Glow, progress: number, live: boolean, elsewhere: boolean, wishlist: boolean, played_hours: number, left_hours: number | null, days_quiet: number | null, 
 /**
  * "~11h left", "nearly done" or "no estimate"
  */
