@@ -39,11 +39,6 @@ export function linear(ctx: CanvasRenderingContext2D, box: Box, deg: number, sto
   return g;
 }
 
-export function withAlpha(hex: string, alpha: number): string {
-  const n = parseInt(hex.slice(1), 16);
-  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${alpha})`;
-}
-
 /** CSS `radial-gradient(rx ry at px py, colour, transparent 60%)` over a box. */
 export function glow(ctx: CanvasRenderingContext2D, box: Box, at: [number, number], radius: [number, number], colour: string) {
   ctx.save();
