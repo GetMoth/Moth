@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type CSSProperties, type ChangeEvent, type KeyboardEvent } from "react";
+import { createPortal } from "react-dom";
 import { Icon } from "./Icon";
 import { uiLang, t } from "../i18n/t";
 import { NumberStepper } from "../pad/NumberStepper";
@@ -40,24 +41,29 @@ export function TimeField({ label, value, onChange, className, ...rest }: TimeFi
   const minRef = useRef<HTMLInputElement>(null);
   const hourRef = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
+  const [place, setPlace] = useState<CSSProperties | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
+  const popRef = useRef<HTMLDivElement>(null);
   const { tv } = useDisplay();
   useEffect(() => {
-    if (!open) return;
-    const root = rootRef.current;
-    root?.querySelectorAll<HTMLElement>(".tf-opt[aria-selected='true']").forEach((el) => {
+    if (!open || !place) return;
+    popRef.current?.querySelectorAll<HTMLElement>(".tf-opt[aria-selected='true']").forEach((el) => {
       const col = el.parentElement!;
       col.scrollTop = el.offsetTop - col.offsetTop - (col.clientHeight - el.offsetHeight) / 2;
     });
-    const away = (e: PointerEvent) => !root?.contains(e.target as Node) && setOpen(false);
+    const away = (e: PointerEvent) => !rootRef.current?.contains(e.target as Node) && !popRef.current?.contains(e.target as Node) && setOpen(false);
     const esc = (e: globalThis.KeyboardEvent) => e.key === "Escape" && (e.stopPropagation(), setOpen(false));
+    const shut = () => setOpen(false);
     document.addEventListener("pointerdown", away);
     document.addEventListener("keydown", esc, true);
+    addEventListener("resize", shut);
     return () => {
       document.removeEventListener("pointerdown", away);
       document.removeEventListener("keydown", esc, true);
+      removeEventListener("resize", shut);
     };
-  }, [open]);
+  }, [open, place]);
   const name = label ?? rest["aria-label"] ?? t("Time");
 
   if (tv) return <NumberStepper label={name} value={h24 * 60 + min} min={0} max={24 * 60 - 15} step={15} format={clockLabel} onChange={(n) => onChange(clockLabel(n))} />;
@@ -126,6 +132,14 @@ export function TimeField({ label, value, onChange, className, ...rest }: TimeFi
   const hours = twelve ? [12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] : Array.from({ length: 24 }, (_, i) => i);
   const minutes = [...new Set([...Array.from({ length: 12 }, (_, i) => i * 5), min])].sort((a, b) => a - b);
   const pickHour = (h: number) => emit(twelve ? (h % 12) + (pm ? 12 : 0) : h, min);
+  function toggle() {
+    if (open) return setOpen(false);
+    const box = boxRef.current!.getBoundingClientRect();
+    const tall = 240;
+    const below = innerHeight - box.bottom - 12 >= tall || box.top < tall + 12;
+    setPlace({ left: box.left, minWidth: box.width, ...(below ? { top: box.bottom + 6 } : { bottom: innerHeight - box.top + 6 }) });
+    setOpen(true);
+  }
   const pickMinute = (m: number) => (emit(h24, m), setOpen(false));
 
   const shown = (part: Part) => (typing?.part === part ? typing.text : part === "h" ? (twelve ? String(shownHour) : two(shownHour)) : two(min));
@@ -139,18 +153,19 @@ export function TimeField({ label, value, onChange, className, ...rest }: TimeFi
         </label>
       )}
       <div ref={rootRef} className="tf" role="group" aria-labelledby={label ? `${id}-l` : undefined} aria-label={label ? undefined : name}>
-        <div className="input tf-box">
+        <div ref={boxRef} className="input tf-box">
           <input {...box} id={`${id}-h`} ref={hourRef} data-part="h" aria-label={t("hours")} value={shown("h")} style={{ "--len": Math.max(1, shown("h").length) } as CSSProperties} />
           <span className="tf-colon" aria-hidden="true">
             :
           </span>
           <input {...box} ref={minRef} data-part="m" aria-label={t("minutes")} value={shown("m")} />
-          <button type="button" className="tf-open" aria-label={name} aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+          <button type="button" className="tf-open" aria-label={name} aria-haspopup="listbox" aria-expanded={open} onClick={toggle}>
             <Icon name="clock" />
           </button>
         </div>
-        {open && (
-          <div className="tf-pop">
+        {open &&
+          createPortal(
+          <div ref={popRef} className="tf-pop" style={place ?? undefined}>
             <div className="tf-col" role="listbox" aria-label={t("hours")}>
               {hours.map((h) => (
                 <button key={h} type="button" role="option" aria-selected={h === shownHour} className="tf-opt" onClick={() => pickHour(h)}>
@@ -175,7 +190,7 @@ export function TimeField({ label, value, onChange, className, ...rest }: TimeFi
               </div>
             )}
           </div>
-        )}
+          , document.body)}
         {twelve && <SegmentedControl className="tf-half" label={name} value={pm ? "pm" : "am"} onChange={(v) => setHalf(v === "pm")} options={[{ value: "am", label: dayPeriod(false, lang) }, { value: "pm", label: dayPeriod(true, lang) }]} />}
       </div>
     </div>
