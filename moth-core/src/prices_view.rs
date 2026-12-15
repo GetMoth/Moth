@@ -9,7 +9,7 @@ use serde::Serialize;
 
 use crate::i18n::{day_phrase, decimal, DatePrep};
 use crate::i18n::{tr, tr_plural, tr_plural_with, tr_with, Lang};
-use crate::prices::{age_seconds, cheapest, dated_low, is_lowest_ever, sort_cheapest_first, HistorySeries, PriceSummary, StorePrice};
+use crate::prices::{cheapest, dated_low, is_lowest_ever, sort_cheapest_first, HistorySeries, PriceSummary, StorePrice};
 
 /// What the panel can say about prices as a whole.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -382,14 +382,6 @@ pub fn game_view(lang: Lang, input: &GameInput, today: NaiveDate) -> WishGameVie
     }
 }
 
-/// The whole panel. `now` is an RFC 3339 reading of the clock, only for "Refreshed 3 h ago".
-pub fn panel_view(lang: Lang, state: PanelState, country: &str, today: NaiveDate, now: &str, games: &[GameInput]) -> WishPricesView {
-    let newest = games.iter().filter_map(|g| g.checked_at).filter_map(|c| age_seconds(c, now)).min();
-    let checked = newest.map(|secs| tr_with(lang, "Refreshed {}", &[&crate::connector_state::relative_age(lang, secs)])).unwrap_or_default();
-    let games = games.iter().map(|g| (g.appid.to_string(), game_view(lang, g, today))).collect();
-    WishPricesView { state, today: today.format("%Y-%m-%d").to_string(), checked, country: country.to_string(), games }
-}
-
 /// The year chart and the sale story for one picked game; none when no price is known.
 pub fn history_view(lang: Lang, appid: &str, summary: &PriceSummary, series: &HistorySeries, today: NaiveDate) -> Option<WishHistoryView> {
     let currency = &series.currency;
@@ -575,17 +567,6 @@ mod tests {
         let summary = PriceSummary { prices: vec![p], history_low: None };
         let view = game_view(Lang::English, &GameInput { appid: "1", summary: &summary, checked_at: None, series: None }, d("2026-11-27"));
         assert!(view.offers.is_empty());
-    }
-
-    #[test]
-    fn panel_says_when_it_was_checked() {
-        let summary = PriceSummary { prices: vec![offer("Steam", 1000, 2000)], history_low: None };
-        let games = [GameInput { appid: "7", summary: &summary, checked_at: Some("2026-11-27T09:00:00Z"), series: None }];
-        let view = panel_view(Lang::English, PanelState::Ready, "DE", d("2026-11-27"), "2026-11-27T12:00:00Z", &games);
-        assert_eq!(view.checked, "Refreshed 3 h ago");
-        assert!(view.games.contains_key("7"));
-        let empty = panel_view(Lang::English, PanelState::Off, "DE", d("2026-11-27"), "2026-11-27T12:00:00Z", &[]);
-        assert_eq!(empty.checked, "");
     }
 
     #[test]
