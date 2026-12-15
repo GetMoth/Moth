@@ -181,7 +181,7 @@ mod wayland {
 
     use wayland_client::globals::{registry_queue_init, GlobalListContents};
     use wayland_client::protocol::{wl_registry, wl_seat};
-    use wayland_client::{Connection, Dispatch, QueueHandle};
+    use wayland_client::{Connection, Dispatch, Proxy, QueueHandle};
     use wayland_protocols::ext::idle_notify::v1::client::{ext_idle_notification_v1, ext_idle_notifier_v1};
 
     /// The compositor tells us when a minute passes without input, and when
@@ -206,8 +206,12 @@ mod wayland {
             let (globals, mut queue) = registry_queue_init::<State>(&conn)?;
             let qh = queue.handle();
             let seat: wl_seat::WlSeat = globals.bind(&qh, 1..=1, ())?;
-            let notifier: ext_idle_notifier_v1::ExtIdleNotifierV1 = globals.bind(&qh, 1..=1, ())?;
-            notifier.get_idle_notification(NOTIFY_AFTER_MS, &seat, &qh, ());
+            let notifier: ext_idle_notifier_v1::ExtIdleNotifierV1 = globals.bind(&qh, 1..=2, ())?;
+            if notifier.version() >= 2 {
+                notifier.get_input_idle_notification(NOTIFY_AFTER_MS, &seat, &qh, ());
+            } else {
+                notifier.get_idle_notification(NOTIFY_AFTER_MS, &seat, &qh, ());
+            }
             let idle_since = Arc::new(Mutex::new(None));
             let mut state = State { idle_since: idle_since.clone() };
             queue.roundtrip(&mut state)?;
