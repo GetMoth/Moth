@@ -446,13 +446,6 @@ small[data-tone="late"] { color: var(--c-coral-light); }
   .cd-card .cd-stats[data-cols="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 14px; }
   .cd-card .cd-stat .m-source { padding: 0; box-shadow: none; color: var(--c-text-3); }
 }
-/* Phone: the card's tab row scrolls sideways; its right edge fades while more tabs are hidden there, and the fade goes at the end of the row. */
-@keyframes cd-tabs-edge { from, 96% { mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent); } to { mask-image: none; } }
-@media (max-width: 559px) {
-  @supports (animation-timeline: scroll()) {
-    .cd-card .m-tabs-sheet { animation: cd-tabs-edge linear both; animation-timeline: scroll(self inline); }
-  }
-}
 
 /* Lite drops the header's blur over the cover art; the art's own gradient still fades it into the sheet. */
 :root[data-perf="lite"] .cd-card > .cd-head::after { backdrop-filter: none; -webkit-backdrop-filter: none; }
