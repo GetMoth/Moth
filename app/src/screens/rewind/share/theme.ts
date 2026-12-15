@@ -93,6 +93,15 @@ export const SHAPE_SPECS: Record<Shape, ShapeSpec> = {
   wide: { width: 580, ratio: 1200 / 630, mosaic: 0.46, stats: 3, png: 1200 },
 };
 
+/** How many stats the card shows: as many as the shape holds, in full rows (six as 3x2, four or five as 2x2) so no row has a gap. */
+export function shownStats(count: number, shape: Shape): number {
+  const n = Math.min(count, SHAPE_SPECS[shape].stats);
+  return n >= 6 ? 6 : n >= 4 ? 4 : n;
+}
+
+/** Columns of the stats grid: two for a 2x2 block, else three. */
+export const statColumns = (shown: number) => (shown === 4 ? 2 : 3);
+
 export const NARROW_PX = 520;
 export const PHONE_QUERY = "(max-width: 719px)";
 

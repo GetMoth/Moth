@@ -152,15 +152,19 @@ describe("finished covers", () => {
   const covers = Array.from({ length: 9 }, (_, i) => ({ appid: `a${i}`, name: `G${i}` }));
   it("move into the middle row the shape shows best, and are the slots marked", () => {
     const story = arrangeMosaic(covers, ["a7", "a8"], "story");
-    expect(story.marks).toEqual([3, 4]);
-    expect([story.covers[4]!.appid, story.covers[3]!.appid]).toEqual(["a7", "a8"]);
+    expect(story.marks).toEqual([3, 5]);
+    expect([story.covers[4]!.appid, story.covers[3]!.appid, story.covers[5]!.appid]).toEqual(["a0", "a7", "a8"]);
     const wide = arrangeMosaic(covers, ["a7", "a8"], "wide");
-    expect(wide.marks).toEqual([4, 5]);
+    expect(wide.marks).toEqual([3, 5]);
+    expect([wide.covers[4]!.appid, wide.covers[5]!.appid]).toEqual(["a0", "a7"]);
     expect(arrangeMosaic(covers, ["a1", "a2", "a5", "a6"], "story").marks).toHaveLength(4);
     expect(new Set(wide.covers.map((c) => c.appid)).size).toBe(9);
   });
-  it("leave the order alone when nothing was finished", () => {
-    expect(arrangeMosaic(covers, [], "story")).toEqual({ covers, marks: [] });
+  it("put the most played game in the middle when nothing was finished", () => {
+    const { covers: arranged, marks } = arrangeMosaic(covers, [], "story");
+    expect(marks).toEqual([]);
+    expect(arranged[4]!.appid).toBe("a0");
+    expect(new Set(arranged.map((c) => c.appid)).size).toBe(9);
   });
 });
 

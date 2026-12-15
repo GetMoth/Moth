@@ -852,10 +852,6 @@
             "sub": "9 pelissä",
             "stats": [
               {
-                "value": "9",
-                "label": "pelit"
-              },
-              {
                 "value": "19",
                 "label": "päivää"
               },

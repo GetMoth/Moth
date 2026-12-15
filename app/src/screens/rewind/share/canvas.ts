@@ -4,7 +4,7 @@ import { MKP } from "../../../brand/mark";
 import { loadCover, type Picture, type PictureLoader } from "./covers";
 import { fontBody, FONT_HEAD, FONT_MONO, cardSize, drawCover, fitText, glow, linear, roundedRect, wrapText, type Box } from "./draw";
 import { drawDeco, seedOf } from "./deco";
-import { SHAPE_SPECS, cardStyle, leadSize, type CardStyle, type Ink, type Look, type Shape, type Stop, type Theme } from "./theme";
+import { SHAPE_SPECS, cardStyle, shownStats, statColumns, leadSize, type CardStyle, type Ink, type Look, type Shape, type Stop, type Theme } from "./theme";
 
 export type ShareSpec = { name: string; handle: string | null; showName: boolean; period: string; lead: ShareLead; look: Look; shape: Shape; mosaic: CoverRef[]; marks?: number[]; style?: string };
 
@@ -46,19 +46,22 @@ export function splitInner(inner: Box, shape: Shape, withMosaic: boolean, textNe
   return { mosaic: { ...inner, h: mh }, text: { ...inner, y: inner.y + mh, h: inner.h - mh } };
 }
 
-/** Where finished covers go on each shape: the visible middle row, slot 3 last on Wide where its left edge fades out. */
-const FINISH_SLOTS: Record<Shape, number[]> = { story: [4, 3, 5], square: [4, 3, 5], wide: [4, 5, 3] };
+/** The slots each shape shows best, best first: the middle of the visible row, then its sides (on Wide slot 3 fades out, so it comes last). */
+const SHOWN_SLOTS: Record<Shape, number[]> = { story: [4, 3, 5], square: [4, 3, 5], wide: [4, 5, 3] };
 
-/** The covers in drawing order, the first finished ones moved into the slots the card shows best, and every slot holding a finished cover. */
+/** The covers in drawing order: the most played game in the middle slot, the first finished ones beside it, the rest in play order; every finished cover marked. */
 export function arrangeMosaic(covers: CoverRef[], finished: string[], shape: Shape): { covers: CoverRef[]; marks: number[] } {
-  const done = covers.filter((c) => finished.includes(c.appid)).slice(0, 3);
-  if (!done.length) return { covers, marks: [] };
-  const rest = covers.filter((c) => !done.includes(c));
-  const slots = FINISH_SLOTS[shape].slice(0, done.length).filter((slot) => slot < covers.length);
-  const queue = [...rest, ...done.slice(slots.length)];
-  const arranged = covers.map((_, slot) => (slots.includes(slot) ? done[slots.indexOf(slot)]! : queue.shift()!));
+  if (covers.length < 5) return { covers, marks: covers.flatMap((c, i) => (finished.includes(c.appid) ? [i] : [])) };
+  const top = covers[0]!;
+  const picked = [top, ...covers.filter((c) => c !== top && finished.includes(c.appid))].slice(0, 3);
+  const slots = SHOWN_SLOTS[shape].slice(0, picked.length);
+  const queue = covers.filter((c) => !picked.includes(c));
+  const arranged = covers.map((_, slot) => (slots.includes(slot) ? picked[slots.indexOf(slot)]! : queue.shift()!));
   return { covers: arranged, marks: arranged.flatMap((c, i) => (finished.includes(c.appid) ? [i] : [])) };
 }
+
+/** Where the lamp specks may fall: the cover band without its fading edge, so none lands on the text. */
+export const speckZone = (m: Box, shape: Shape): Box => (shape === "wide" ? { ...m, x: m.x + m.w * 0.3, w: m.w * 0.7 } : { ...m, h: m.h * 0.7 });
 
 const MOSAIC_GAP = 8;
 
@@ -202,17 +205,21 @@ function drawLead(ctx: CanvasRenderingContext2D, { area, y, spec, theme, lay, st
   ctx.fillText(fitText(ctx, spec.lead.sub, inner), x, bigTop + bigBox.h + 6);
 }
 
-const statsHeight = (n: number) => 12 + Math.ceil(n / 3) * 39 + (Math.ceil(n / 3) - 1) * 10;
+const statsHeight = (n: number) => {
+  const rows = Math.ceil(n / statColumns(n));
+  return 12 + rows * 39 + (rows - 1) * 10;
+};
 
 function drawStats(ctx: CanvasRenderingContext2D, area: Box, y: number, spec: ShareSpec, ink: Ink) {
-  const stats = spec.lead.stats.slice(0, SHAPE_SPECS[spec.shape].stats);
+  const stats = spec.lead.stats.slice(0, shownStats(spec.lead.stats.length, spec.shape));
   const inner = area.w - PAD.left - PAD.right;
-  const col = (inner - 16) / 3;
+  const cols = statColumns(stats.length);
+  const col = (inner - 8 * (cols - 1)) / cols;
   ctx.fillStyle = ink.line;
   ctx.fillRect(area.x + PAD.left, y, inner, 1);
   stats.forEach((s, i) => {
-    const x = area.x + PAD.left + (i % 3) * (col + 8);
-    const top = y + 12 + Math.floor(i / 3) * 49;
+    const x = area.x + PAD.left + (i % cols) * (col + 8);
+    const top = y + 12 + Math.floor(i / cols) * 49;
     ctx.font = `500 18px ${FONT_MONO}`;
     ctx.fillStyle = ink.text;
     ctx.fillText(fitText(ctx, s.value, col), x, top);
@@ -240,12 +247,12 @@ const fixedHeight = (lay: LeadLayout, stats: number, id: number) => PAD.top + PA
 /** The height the text needs with the smallest gaps, so the footer always fits. */
 export function textNeeds(ctx: CanvasRenderingContext2D, area: Box, spec: ShareSpec): number {
   const lay = layoutLead(ctx, area, spec);
-  return fixedHeight(lay, statsHeight(Math.min(spec.lead.stats.length, SHAPE_SPECS[spec.shape].stats)), identityHeight(spec)) + 3 * MIN_GAP;
+  return fixedHeight(lay, statsHeight(shownStats(spec.lead.stats.length, spec.shape)), identityHeight(spec)) + 3 * MIN_GAP;
 }
 
 function textLayout(ctx: CanvasRenderingContext2D, area: Box, spec: ShareSpec): TextLayout {
   const lay = layoutLead(ctx, area, spec);
-  const stats = statsHeight(Math.min(spec.lead.stats.length, SHAPE_SPECS[spec.shape].stats));
+  const stats = statsHeight(shownStats(spec.lead.stats.length, spec.shape));
   const id = identityHeight(spec);
   const gap = Math.max(MIN_GAP, (area.h - fixedHeight(lay, stats, id)) / 3);
   const idY = area.y + PAD.top + 20 + gap;
@@ -274,12 +281,14 @@ export function drawShareCard(ctx: CanvasRenderingContext2D, spec: ShareSpec, pi
   const theme = style.looks[spec.look];
   const size = { x: 0, y: 0, ...cardSize(spec.shape) };
   let text: Box = size;
+  let specks: Box | null = null;
   const inner = drawFrame(ctx, size, theme, style.radius, (inside) => {
     const split = splitInner(inside, spec.shape, spec.mosaic.length > 0, textNeeds(ctx, inside, spec));
     text = split.text;
+    specks = split.mosaic && speckZone(split.mosaic, spec.shape);
     if (split.mosaic) drawMosaic(ctx, { region: split.mosaic, pics, shape: spec.shape, marks: spec.marks, accent: style.ink.accent });
   });
-  drawDeco(ctx, style.deco, inner, Math.max(0, style.radius - 2), decoSeed(spec));
+  drawDeco(ctx, style.deco, specks ?? inner, Math.max(0, style.radius - 2), decoSeed(spec));
   drawText(ctx, text, spec, theme, style);
 }
 

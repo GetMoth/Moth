@@ -1385,10 +1385,6 @@
             "sub": "in 18 Spielen",
             "stats": [
               {
-                "value": "18",
-                "label": "Spiele"
-              },
-              {
                 "value": "7",
                 "label": "durchgespielt"
               },
@@ -1407,6 +1403,10 @@
               {
                 "value": "318",
                 "label": "Sitzungen"
+              },
+              {
+                "value": "146",
+                "label": "Erfolge"
               }
             ],
             "footer": "Der Marathonläufer · Action"

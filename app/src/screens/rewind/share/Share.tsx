@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from "react";
+import { useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { ShareCopy } from "../../../bindings/ShareCopy";
 import type { ShareBody } from "../../../bindings/ShareBody";
 import { Button } from "../../../components/Button";
@@ -108,6 +108,8 @@ function Sheet({ onClose, children }: { onClose: () => void; children: ReactNode
   );
 }
 
+const WIDEST = Math.max(...Object.values(SHAPE_SPECS).map((s) => s.width));
+
 export function Share({ view, chapter, body }: BodyProps<"share">) {
   const opts = useShareOptions(body);
   const themeId = useThemeSpec().id;
@@ -136,7 +138,7 @@ export function Share({ view, chapter, body }: BodyProps<"share">) {
           {body.note}
         </span>
       </div>
-      <div className="rw-share-card rw-pop" style={{ flexBasis: SHAPE_SPECS[opts.shape].width, ...delay(0.1) }}>
+      <div className="rw-share-card rw-pop" data-shape={opts.shape} style={{ "--rw-widest": `${WIDEST}px`, "--rw-card-w": `${SHAPE_SPECS[opts.shape].width}px`, ...delay(0.1) } as CSSProperties}>
         <ShareCard name={body.name} handle={body.handle} showName={opts.showName} period={body.period_label} lead={lead} look={opts.look} shape={opts.shape} mosaic={opts.mosaic} marks={opts.marks} narrow={narrow} />
       </div>
       <Nudge body={body} />

@@ -132,7 +132,7 @@ fn pool(lang: Lang, f: &Facts, flags: ShareFlags) -> Vec<(&'static str, ShareSta
         }
     };
     add(flags.hours, "hours", stat(lang, fh(f.hours), "played"));
-    add(f.games > 0, "", stat(lang, f.games.to_string(), "games"));
+    add(f.games > 0, "hours", stat(lang, f.games.to_string(), "games"));
     add(!f.finished.is_empty(), "finished", stat(lang, f.finished.len().to_string(), "finished"));
     add(f.nights > 0, "", stat(lang, f.nights.to_string(), "days"));
     add(flags.hours && f.peak.is_some(), "", stat(lang, f.peak.clone().unwrap_or_default(), "peak hour"));

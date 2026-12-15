@@ -1385,10 +1385,6 @@
             "sub": "18 pelissä",
             "stats": [
               {
-                "value": "18",
-                "label": "pelit"
-              },
-              {
                 "value": "7",
                 "label": "läpäisty"
               },
@@ -1407,6 +1403,10 @@
               {
                 "value": "318",
                 "label": "sessions"
+              },
+              {
+                "value": "146",
+                "label": "saavutukset"
               }
             ],
             "footer": "Maratoonari · Action"
