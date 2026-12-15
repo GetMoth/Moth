@@ -39,6 +39,16 @@ describe("TimeField", () => {
     expect(seen.at(-1)).toBe("09:30");
   });
 
+  it("lets you pick the hour and minute from lists, and closes after the minute", () => {
+    render(<Harness start="20:00" />);
+    fireEvent.click(screen.getByRole("button", { name: "Started at" }));
+    fireEvent.click(screen.getByRole("option", { name: "9" }));
+    expect(seen.at(-1)).toBe("21:00");
+    fireEvent.click(screen.getByRole("option", { name: "45" }));
+    expect(seen.at(-1)).toBe("21:45");
+    expect(screen.queryByRole("listbox")).toBeNull();
+  });
+
   it("uses 24-hour boxes and no AM/PM in a 24-hour language", () => {
     setUiCopy({}, "de");
     render(<Harness start="09:30" />);
