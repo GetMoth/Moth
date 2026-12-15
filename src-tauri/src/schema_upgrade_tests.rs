@@ -85,6 +85,7 @@ fn template() -> &'static [u8] {
         let dir = scratch("template");
         let path = dir.join("moth.sqlite3");
         let mut conn = Connection::open(&path).unwrap();
+        conn.pragma_update(None, "synchronous", "OFF").unwrap();
         migrate(&mut conn, &path).unwrap();
         populate(&conn);
         assert_eq!(stored_version(&conn).unwrap(), VERSION);
@@ -251,10 +252,12 @@ fn a_realistic_file_upgrades_from_every_older_version_and_keeps_every_row() {
         let dir = scratch(&format!("from_{version}"));
         let path = copy_of_template(&dir);
         let conn = Connection::open(&path).unwrap();
+        conn.pragma_update(None, "synchronous", "OFF").unwrap();
         reshape_to(&conn, version);
         assert_eq!(count(&conn, "owned_games"), i64::from(GAMES) + 100);
         drop(conn);
         let mut conn = Connection::open(&path).unwrap();
+        conn.pragma_update(None, "synchronous", "OFF").unwrap();
         migrate(&mut conn, &path).unwrap_or_else(|e| panic!("from version {version}: {e:#}"));
         assert_eq!(stored_version(&conn).unwrap(), VERSION, "from version {version}");
         assert_same_as_template(&conn, &dir, version);
