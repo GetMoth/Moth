@@ -1,4 +1,4 @@
-import { useId, useRef, useState, type ChangeEvent, type KeyboardEvent } from "react";
+import { useId, useRef, useState, type CSSProperties, type ChangeEvent, type KeyboardEvent } from "react";
 import { uiLang, t } from "../i18n/t";
 import { NumberStepper } from "../pad/NumberStepper";
 import { clockLabel } from "../pad/dates";
@@ -116,7 +116,7 @@ export function TimeField({ label, value, onChange, className, ...rest }: TimeFi
       )}
       <div className="tf" role="group" aria-labelledby={label ? `${id}-l` : undefined} aria-label={label ? undefined : name}>
         <div className="input tf-box">
-          <input {...box} id={`${id}-h`} ref={hourRef} data-part="h" aria-label={t("hours")} value={shown("h")} />
+          <input {...box} id={`${id}-h`} ref={hourRef} data-part="h" aria-label={t("hours")} value={shown("h")} style={{ "--len": Math.max(1, shown("h").length) } as CSSProperties} />
           <span className="tf-colon" aria-hidden="true">
             :
           </span>
