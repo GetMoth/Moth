@@ -154,7 +154,7 @@ export function TimeField({ label, value, onChange, className, ...rest }: TimeFi
         </label>
       )}
       <div ref={rootRef} className="tf" role="group" aria-labelledby={label ? `${id}-l` : undefined} aria-label={label ? undefined : name}>
-        <div ref={boxRef} className="input tf-box">
+        <div ref={boxRef} className="input tf-box" onPointerDown={(e) => e.target === e.currentTarget && (e.preventDefault(), hourRef.current?.focus())}>
           <input {...box} id={`${id}-h`} ref={hourRef} data-part="h" aria-label={t("hours")} value={shown("h")} style={{ "--len": Math.max(1, shown("h").length) } as CSSProperties} />
           <span className="tf-colon" aria-hidden="true">
             :

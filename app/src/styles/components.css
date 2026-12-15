@@ -304,5 +304,5 @@ html[data-style] .m-shell[data-phone] .m-switch, html[data-style] .m-shell[data-
 .tf-opt:hover { background: color-mix(in srgb, var(--color-accent-2) 14%, transparent); color: var(--color-text); }
 .tf-opt[aria-selected="true"] { color: var(--sel-text, var(--color-text)); background: var(--sel-bg, color-mix(in srgb, var(--color-text) 14%, transparent)); box-shadow: var(--sel-ring, inset 0 0 0 1px var(--c-strong-ring)); }
 .tf-opt:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
-@media (max-width: 719px) { .tf-col { --row: 40px; } .tf-open { width: 40px; height: 40px; } .input.tf-box { padding-inline-end: 2px; } .tf-part { min-width: 40px; height: 40px; } }
+@media (max-width: 719px) { .tf-col { --row: 40px; } .tf-open { width: 40px; height: 40px; } .input.tf-box { padding-inline-end: 2px; } .tf-part { width: calc(var(--len, 2) * 1ch + 14px); height: 40px; padding-inline: 6px; } }
 .tf-part[data-part="m"] { margin-inline-end: 6px; }
