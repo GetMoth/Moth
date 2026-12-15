@@ -140,7 +140,7 @@ describe("Finished", () => {
     expect(screen.getByText("games finished")).toBeInTheDocument();
     const dates = Array.from(container.querySelectorAll(".rwb-fn-date")).map((n) => n.textContent);
     expect(dates).toEqual(c.body.games.map((g) => g.date_label));
-    expect(screen.getByText("85.3h")).toBeInTheDocument();
+    expect(screen.getByText("85h")).toBeInTheDocument();
     expect(container.querySelectorAll('.rwb-fn-item[data-lit="true"]')).toHaveLength(1);
     expect(container.querySelectorAll(".rv-bigRise")).toHaveLength(c.body.games.length);
     expect(screen.getByText(c.body.note!)).toBeInTheDocument();

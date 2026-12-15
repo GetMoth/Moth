@@ -9,7 +9,7 @@ use chrono::Datelike;
 use serde::{Deserialize, Serialize};
 
 use super::{ChapterBody, Content, Rw};
-use crate::format::fh;
+use super::recap_hours;
 use crate::i18n::{tr, tr_plural, tr_with, Lang};
 use crate::year_view::dates::{day_label, month_full_n};
 use crate::year_view::{Acquired, CoverRef, YearGame};
@@ -188,7 +188,7 @@ pub(super) fn finished(rw: &Rw) -> Option<Content> {
         .filter_map(|g| {
             let on = g.finished_on?;
             let in_period = rw.w.game_hours.iter().find(|(a, _)| *a == g.appid).map_or(0.0, |(_, h)| *h);
-            Some(FinishedGame { cover: rw.cover(&g.appid), date_label: day_label(rw.lang(), on, year), hours_label: fh(g.lifetime_hours.max(in_period)) })
+            Some(FinishedGame { cover: rw.cover(&g.appid), date_label: day_label(rw.lang(), on, year), hours_label: recap_hours(g.lifetime_hours.max(in_period)) })
         })
         .collect();
     let n = games.len();

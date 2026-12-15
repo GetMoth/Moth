@@ -358,7 +358,7 @@ fn assemble(lang: Lang, id: usize, index: usize, count: usize, scope: RewindScop
 
 /// "148.5 hours", "1 hour" or "45m": the figure as a sentence says it.
 pub(crate) fn hours_phrase(lang: Lang, hours: f64) -> String {
-    let label = fh(hours);
+    let label = recap_hours(hours);
     match label.strip_suffix('h') {
         Some(n) => match n.parse::<i64>() {
             Ok(whole) => tr_plural(lang, whole, "{} hour", "{} hours"),
@@ -372,6 +372,14 @@ fn period_label(lang: Lang, scope: RewindScope) -> String {
     match scope {
         RewindScope::Year { year } => year.to_string(),
         RewindScope::Month { year, month } => tr_with(lang, "{} {}", &[&month_full_n(lang, month.clamp(1, 12)), &year.to_string()]),
+    }
+}
+
+pub(crate) fn recap_hours(hours: f64) -> String {
+    if hours >= 10.0 {
+        format!("{:.0}h", hours.round())
+    } else {
+        fh(hours)
     }
 }
 
@@ -485,7 +493,7 @@ pub fn months_known(input: &RewindInput, known: &[RewindScope]) -> Vec<RewindMon
                 (v.playable, v.action_label)
             };
             let (hours, games) = scope::month_totals(&ctx, year, month);
-            RewindMonth { year, month, label: period_label(lang, scope), hours_label: fh(hours), games, playable, action_label }
+            RewindMonth { year, month, label: period_label(lang, scope), hours_label: recap_hours(hours), games, playable, action_label }
         })
         .collect()
 }
@@ -500,7 +508,7 @@ pub fn years(input: &RewindInput) -> Vec<RewindYear> {
             let scope = RewindScope::Year { year };
             let v = build_scope(input, scope);
             let (hours, games) = scope::year_totals(&ctx, year);
-            RewindYear { year, label: period_label(input.year.lang, scope), hours_label: fh(hours), games, playable: v.playable, action_label: v.action_label }
+            RewindYear { year, label: period_label(input.year.lang, scope), hours_label: recap_hours(hours), games, playable: v.playable, action_label: v.action_label }
         })
         .collect()
 }
@@ -544,7 +552,7 @@ fn last_month(today: NaiveDate) -> (i32, u32) {
 }
 
 fn nudge_line(lang: Lang, hours: f64, games: u32) -> String {
-    tr_with(lang, "{} across {}.", &[&fh(hours), &tr_plural(lang, i64::from(games), "{} game", "{} games")])
+    tr_with(lang, "{} across {}.", &[&recap_hours(hours), &tr_plural(lang, i64::from(games), "{} game", "{} games")])
 }
 
 /// Needs-you nudges: the month that just ended, and in January the year that

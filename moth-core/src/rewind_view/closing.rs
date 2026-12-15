@@ -4,7 +4,7 @@
 use serde::{Deserialize, Serialize};
 
 use super::{ChapterBody, Content, Rw};
-use crate::format::fh;
+use super::recap_hours;
 use crate::i18n::{tr, tr_plural, tr_plural_with, tr_with, Lang};
 use crate::titles::longest_streak;
 use crate::tonight_view::{UpNextItem, UpNextView};
@@ -73,7 +73,7 @@ fn sub_line(lang: Lang, this: &Side, last: &Side) -> Option<String> {
 fn rows(lang: Lang, this: &Side, last: &Side) -> Vec<YoyRow> {
     let nights = |n: f64| tr_plural(lang, n as i64, "{} day", "{} days");
     [
-        row("hours", &tr(lang, "Hours"), this.hours, last.hours, fh),
+        row("hours", &tr(lang, "Hours"), this.hours, last.hours, recap_hours),
         row("games", &tr(lang, "Games"), this.games as f64, last.games as f64, |n| tr_plural(lang, n as i64, "{} game", "{} games")).map(|r| plain_delta(r, this.games as f64 - last.games as f64)),
         row("days", &tr(lang, "Days"), this.nights as f64, last.nights as f64, nights).map(|r| plain_delta(r, this.nights as f64 - last.nights as f64)),
         row("finished", &tr(lang, "Finished"), this.finished as f64, last.finished as f64, |n| (n as i64).to_string()),
@@ -98,9 +98,9 @@ fn lead(lang: Lang, this: &Side, last: &Side, ago: i32) -> (String, String, Stri
     }
     if delta > 0.0 {
         let line = tr_with(lang, "more play than {}", &[&ago_s]);
-        return (format!("+{}", fh(delta)), line, tr_with(lang, "+{} more play than {}", &[&fh(delta), &ago_s]), false);
+        return (format!("+{}", recap_hours(delta)), line, tr_with(lang, "+{} more play than {}", &[&recap_hours(delta), &ago_s]), false);
     }
-    (format!("−{}", fh(-delta)), tr_with(lang, "less play than {}", &[&ago_s]), tr_with(lang, "Less play than {}", &[&ago_s]), true)
+    (format!("−{}", recap_hours(-delta)), tr_with(lang, "less play than {}", &[&ago_s]), tr_with(lang, "Less play than {}", &[&ago_s]), true)
 }
 
 pub(super) fn year_on_year(rw: &Rw) -> Option<Content> {
@@ -229,7 +229,7 @@ pub(super) fn up_next(rw: &Rw) -> Option<Content> {
             game: CoverRef { appid: q.appid.clone(), name: q.name.clone() },
             when: q.when.clone(),
             est_date_label: est_date(q),
-            hours_left_label: q.left_hours.map(|h| tr_with(rw.lang(), "~{} left", &[&fh(h)])),
+            hours_left_label: q.left_hours.map(|h| tr_with(rw.lang(), "~{} left", &[&recap_hours(h)])),
             nearest: lit == Some(i),
         })
         .collect();

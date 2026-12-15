@@ -91,7 +91,7 @@
           "appid": "local:zzz",
           "name": "Zenless Zone Zero"
         },
-        "hours_label": "34.9h",
+        "hours_label": "35h",
         "share_label": "67% من شهرك"
       }
     },
@@ -112,7 +112,7 @@
               "appid": "local:zzz",
               "name": "Zenless Zone Zero"
             },
-            "hours_label": "34.9h",
+            "hours_label": "35h",
             "share_label": "67%"
           },
           {
@@ -134,7 +134,7 @@
             "share_label": "7%"
           }
         ],
-        "line": "43.1 ساعة بينها، أي 82% من المجموع"
+        "line": "43 ساعة بينها، أي 82% من المجموع"
       }
     },
     {
@@ -535,7 +535,7 @@
               "appid": "local:zzz",
               "name": "Zenless Zone Zero"
             },
-            "top_game_hours_label": "29.9h",
+            "top_game_hours_label": "30h",
             "source_label": "مُسجَّلة",
             "share_label": "90%",
             "fraction": 1.0,
@@ -788,7 +788,7 @@
             },
             "when": "You'll likely finish around 2 Oct",
             "est_date_label": "~2 Oct",
-            "hours_left_label": "بقي ~10.3h",
+            "hours_left_label": "بقي ~10h",
             "nearest": false
           },
           {
@@ -799,7 +799,7 @@
             },
             "when": "You'll likely finish around 2 Oct",
             "est_date_label": "~2 Oct",
-            "hours_left_label": "بقي ~11.8h",
+            "hours_left_label": "بقي ~12h",
             "nearest": false
           },
           {
@@ -875,10 +875,10 @@
             "label": "اللعبة الأكثر لعبًا",
             "kicker": "لعبتي لهذا الشهر",
             "big": "Zenless Zone Zero",
-            "sub": "34.9h معًا",
+            "sub": "35h معًا",
             "stats": [
               {
-                "value": "52.4h",
+                "value": "52h",
                 "label": "لُعبت"
               },
               {
@@ -912,7 +912,7 @@
             "sub": "60% من ساعاتك بعد 21:00",
             "stats": [
               {
-                "value": "52.4h",
+                "value": "52h",
                 "label": "لُعبت"
               },
               {
@@ -943,10 +943,10 @@
             "label": "نوع اللعب",
             "kicker": "هذا الشهر كنت",
             "big": "الجامع",
-            "sub": "لُعبت 52.4h",
+            "sub": "لُعبت 52h",
             "stats": [
               {
-                "value": "52.4h",
+                "value": "52h",
                 "label": "لُعبت"
               },
               {

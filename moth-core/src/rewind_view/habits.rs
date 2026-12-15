@@ -7,7 +7,8 @@ use serde::{Deserialize, Serialize};
 
 use super::{mono, plain, ChapterBody, Content, DeviceBar, Rw};
 use crate::devices::device_logo;
-use crate::format::{fh, fhm};
+use crate::format::fhm;
+use super::recap_hours;
 use crate::i18n::{plural_template, tr, tr_with, Lang};
 use crate::titles::{late_share, longest_streak_run};
 use crate::tonight_view::{rich_text, TextPart};
@@ -53,7 +54,7 @@ fn night_of<'a>(rw: &Rw<'a>, day: NaiveDate) -> Vec<&'a YearSession> {
 fn night_sessions(rw: &Rw, sessions: &[&YearSession]) -> Vec<NightSession> {
     sessions
         .iter()
-        .map(|s| NightSession { cover: rw.cover(&s.appid), start: clock(s.start), end: clock(end_of(s)), minutes: s.minutes, hours_label: fh(s.minutes / 60.0) })
+        .map(|s| NightSession { cover: rw.cover(&s.appid), start: clock(s.start), end: clock(end_of(s)), minutes: s.minutes, hours_label: recap_hours(s.minutes / 60.0) })
         .collect()
 }
 
@@ -81,7 +82,7 @@ pub(super) fn night(rw: &Rw) -> Option<Content> {
     let span_label = tr_with(lang, "{} until {}", &[&clock(raw.first()?.start), &clock(raw.iter().map(|s| end_of(s)).max()?)]);
     Some(Content {
         kicker: tr(lang, "Biggest day"),
-        headline: tr_with(lang, "{} in one day", &[&fh(hours)]),
+        headline: tr_with(lang, "{} in one day", &[&recap_hours(hours)]),
         body: ChapterBody::Night { date_label: day_label_dow(lang, day, rw.today_year()), duration_label: fhm(hours), span_label, main, sessions },
     })
 }
@@ -95,7 +96,7 @@ fn device_line(rw: &Rw) -> String {
     }
     let shortest = per.iter().filter(|(_, (_, n))| *n >= SHORT_SITTING_MIN_SESSIONS).min_by(|a, b| (a.1 .0 / a.1 .1 as f64).total_cmp(&(b.1 .0 / b.1 .1 as f64)));
     match shortest {
-        Some((name, (h, n))) => tr_with(rw.lang(), "Short sessions on {}, about {} each.", &[name, &fh(h / *n as f64)]),
+        Some((name, (h, n))) => tr_with(rw.lang(), "Short sessions on {}, about {} each.", &[name, &recap_hours(h / *n as f64)]),
         None => tr(rw.lang(), "Hours from all your devices."),
     }
 }
@@ -128,7 +129,7 @@ fn device_bar(rw: &Rw, row: &DeviceRow) -> DeviceBar {
         color: row.color.clone(),
         hours: row.hours,
         hours_label: row.hours_label.clone(),
-        top_game_hours_label: top.as_ref().map(|(_, m)| fh(m / 60.0)),
+        top_game_hours_label: top.as_ref().map(|(_, m)| recap_hours(m / 60.0)),
         top_game: top.map(|(c, _)| c),
         source_label: device_source(rw, &row.name),
         share_label: format!("{}%", (row.share * 100.0).round() as i64),
@@ -201,9 +202,9 @@ fn rhythm_line(rw: &Rw) -> Vec<TextPart> {
     let late = late_share(&rw.w.hour_buckets);
     let usual = rw.w.hours / rw.w.sessions.len().max(1) as f64;
     if late >= 0.1 {
-        vec![mono(format!("{}%", (late * 100.0).round() as i64)), plain(tr(lang, " of your hours came after 21:00. Usually ")), mono(fh(usual)), plain(tr(lang, " at a time."))]
+        vec![mono(format!("{}%", (late * 100.0).round() as i64)), plain(tr(lang, " of your hours came after 21:00. Usually ")), mono(recap_hours(usual)), plain(tr(lang, " at a time."))]
     } else {
-        vec![plain(tr(lang, "Usually ")), mono(fh(usual)), plain(tr(lang, " at a time."))]
+        vec![plain(tr(lang, "Usually ")), mono(recap_hours(usual)), plain(tr(lang, " at a time."))]
     }
 }
 

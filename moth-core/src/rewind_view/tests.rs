@@ -120,6 +120,7 @@ fn a_rewind_needs_three_content_chapters_besides_the_opening_and_the_share_card(
     let month = view_of(crate::i18n::Lang::English, RewindScope::Month { year: 2026, month: 8 }, [1, 2, 4, 7, 17].iter().map(|i| (*i, content("x"))).collect());
     assert_eq!(month.action_label, PLAY_MONTH_LABEL);
     assert_eq!(month.title, "Monthly recap August 2026");
+    assert_eq!((recap_hours(52.4), recap_hours(7.46), recap_hours(0.5)), ("52h".to_string(), "7.5h".to_string(), "30m".to_string()));
 }
 
 #[test]

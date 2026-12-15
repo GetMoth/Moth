@@ -8,7 +8,7 @@ use std::collections::BTreeMap;
 use chrono::NaiveDate;
 
 use super::{ChapterBody, Content, Moment, Rw};
-use crate::format::fh;
+use super::recap_hours;
 use crate::i18n::{tr, tr_plural, tr_plural_with, tr_with};
 use crate::titles::{comebacks, longest_streak_run};
 use crate::year_view::dates::day_label;
@@ -80,7 +80,7 @@ fn comeback(rw: &Rw) -> Option<Pick> {
 
 fn longest_sitting(rw: &Rw) -> Option<Pick> {
     let s = rw.w.sessions.iter().filter(|s| s.minutes / 60.0 >= MIN_SITTING_HOURS).max_by(|a, b| a.minutes.total_cmp(&b.minutes).then(b.start.cmp(&a.start)))?;
-    Some(pick(4, s.start.date(), tr_with(rw.lang(), "Your longest session: {} of {}.", &[&fh(s.minutes / 60.0), &rw.ctx.name(&s.appid)])))
+    Some(pick(4, s.start.date(), tr_with(rw.lang(), "Your longest session: {} of {}.", &[&recap_hours(s.minutes / 60.0), &rw.ctx.name(&s.appid)])))
 }
 
 fn biggest_night(rw: &Rw) -> Option<Pick> {
@@ -88,7 +88,7 @@ fn biggest_night(rw: &Rw) -> Option<Pick> {
         return None;
     }
     let (day, hours) = rw.w.day_hours.iter().fold(None, |best: Option<(NaiveDate, f64)>, (d, h)| if best.is_none_or(|b| *h > b.1) { Some((*d, *h)) } else { best })?;
-    (hours >= MIN_BIG_NIGHT_HOURS).then(|| pick(5, day, tr_with(rw.lang(), "Your biggest day: {}.", &[&fh(hours)])))
+    (hours >= MIN_BIG_NIGHT_HOURS).then(|| pick(5, day, tr_with(rw.lang(), "Your biggest day: {}.", &[&recap_hours(hours)])))
 }
 
 fn hour_milestones(rw: &Rw) -> Vec<Pick> {
