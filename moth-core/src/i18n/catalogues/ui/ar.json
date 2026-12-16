@@ -1271,5 +1271,20 @@
  "Sessions, {} need your decision|other": "الجلسات, قرارات بانتظارك: {}",
  "Lengths HowLongToBeat lacks come from igdb.com, through Moth's server. It keeps no list of your games. Your own Twitch key is optional.": "المدد التي يفتقدها HowLongToBeat تأتي من igdb.com عبر خادم Moth. لا يحتفظ الخادم بقائمة ألعابك. مفتاح Twitch الخاص بك اختياري.",
  "Game lengths and info from IGDB.com.": "مدد الألعاب ومعلوماتها من IGDB.com.",
- "Trying {}? Tell us what felt rough, or what you'd tell a friend Moth does.": "تجرّب {}؟ أخبرنا بما بدا مزعجًا، أو بما ستقوله لصديق عمّا يفعله Moth."
+ "Trying {}? Tell us what felt rough, or what you'd tell a friend Moth does.": "تجرّب {}؟ أخبرنا بما بدا مزعجًا، أو بما ستقوله لصديق عمّا يفعله Moth.",
+ "Add me to Moth's user count": "أضفني إلى عدد مستخدمي Moth",
+ "Anonymous, once a day. No ID, no game data.": "مجهول الهوية، مرة في اليوم. بلا معرّف ولا بيانات ألعاب.",
+ "See what's sent": "اعرض ما يُرسل",
+ "Nothing is sent.": "لا يُرسل شيء.",
+ "Once a day, Moth sends:": "مرة في اليوم، يرسل Moth:",
+ "your device type": "نوع جهازك",
+ "your Moth version": "إصدار Moth لديك",
+ "how many devices you sync": "عدد الأجهزة التي تزامنها",
+ "Never your name, an ID or your games.": "أبدًا اسمك أو معرّفًا أو ألعابك.",
+ "Anonymous, once a day.": "مجهول الهوية، مرة في اليوم.",
+ "Moth now counts its users.": "يعدّ Moth الآن مستخدميه.",
+ "Left out of the count.": "لم تعد ضمن العدّ.",
+ "Moth's user count": "عدد مستخدمي Moth",
+ "Keep me in": "أبقني ضمن العدّ",
+ "Leave me out": "استبعدني"
 }

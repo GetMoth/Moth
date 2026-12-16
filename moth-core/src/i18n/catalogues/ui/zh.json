@@ -1122,5 +1122,20 @@
  "Sessions, {} need your decision|other": "游玩记录, 待决定: {}",
  "Lengths HowLongToBeat lacks come from igdb.com, through Moth's server. It keeps no list of your games. Your own Twitch key is optional.": "HowLongToBeat 缺少的时长通过 Moth 的服务器从 igdb.com 获取。服务器不会保存你的游戏列表。自己的 Twitch 密钥是可选的。",
  "Game lengths and info from IGDB.com.": "来自 IGDB.com 的游戏时长和信息。",
- "Trying {}? Tell us what felt rough, or what you'd tell a friend Moth does.": "在试用 {} 吗？告诉我们哪里用着不顺手，或者你会怎么向朋友介绍 Moth。"
+ "Trying {}? Tell us what felt rough, or what you'd tell a friend Moth does.": "在试用 {} 吗？告诉我们哪里用着不顺手，或者你会怎么向朋友介绍 Moth。",
+ "Add me to Moth's user count": "把我计入 Moth 的用户数",
+ "Anonymous, once a day. No ID, no game data.": "匿名，每天一次。不含 ID，不含游戏数据。",
+ "See what's sent": "查看发送内容",
+ "Nothing is sent.": "不发送任何内容。",
+ "Once a day, Moth sends:": "Moth 每天发送一次：",
+ "your device type": "你的设备类型",
+ "your Moth version": "你的 Moth 版本",
+ "how many devices you sync": "你同步的设备数量",
+ "Never your name, an ID or your games.": "绝不包含你的名字、ID 或游戏。",
+ "Anonymous, once a day.": "匿名，每天一次。",
+ "Moth now counts its users.": "Moth 现在会统计用户数。",
+ "Left out of the count.": "你已不再被计入。",
+ "Moth's user count": "Moth 用户数",
+ "Keep me in": "计入我",
+ "Leave me out": "不计入我"
 }

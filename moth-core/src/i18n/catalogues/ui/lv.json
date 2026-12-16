@@ -1189,5 +1189,20 @@
  "Sessions, {} need your decision|other": "Sesijas, gaida lēmumu: {}",
  "Lengths HowLongToBeat lacks come from igdb.com, through Moth's server. It keeps no list of your games. Your own Twitch key is optional.": "Garumi, kuru trūkst HowLongToBeat, nāk no igdb.com caur Moth serveri. Tas neglabā tavu spēļu sarakstu. Sava Twitch atslēga nav obligāta.",
  "Game lengths and info from IGDB.com.": "Spēļu ilgums un informācija no IGDB.com.",
- "Trying {}? Tell us what felt rough, or what you'd tell a friend Moth does.": "Izmēģini {}? Pastāsti, kas likās neveikls vai ko tu pastāstītu draugam par Moth."
+ "Trying {}? Tell us what felt rough, or what you'd tell a friend Moth does.": "Izmēģini {}? Pastāsti, kas likās neveikls vai ko tu pastāstītu draugam par Moth.",
+ "Add me to Moth's user count": "Ieskaitīt mani Moth lietotāju skaitā",
+ "Anonymous, once a day. No ID, no game data.": "Anonīmi, reizi dienā. Bez ID, bez spēļu datiem.",
+ "See what's sent": "Skatīt, kas tiek sūtīts",
+ "Nothing is sent.": "Nekas netiek sūtīts.",
+ "Once a day, Moth sends:": "Reizi dienā Moth sūta:",
+ "your device type": "tavas ierīces veidu",
+ "your Moth version": "tavu Moth versiju",
+ "how many devices you sync": "cik ierīces tu sinhronizē",
+ "Never your name, an ID or your games.": "Nekad tavu vārdu, ID vai tavas spēles.",
+ "Anonymous, once a day.": "Anonīmi, reizi dienā.",
+ "Moth now counts its users.": "Moth tagad skaita savus lietotājus.",
+ "Left out of the count.": "Tu vairs netiec skaitīts.",
+ "Moth's user count": "Moth lietotāju skaits",
+ "Keep me in": "Skaitīt mani",
+ "Leave me out": "Neskaitīt mani"
 }

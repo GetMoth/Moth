@@ -1157,5 +1157,20 @@
  "Sessions, {} need your decision|other": "Seansid, ootab otsust: {}",
  "Lengths HowLongToBeat lacks come from igdb.com, through Moth's server. It keeps no list of your games. Your own Twitch key is optional.": "Pikkused, mida HowLongToBeatil pole, tulevad saidilt igdb.com Mothi serveri kaudu. See ei hoia sinu mängude nimekirja. Oma Twitchi võti on valikuline.",
  "Game lengths and info from IGDB.com.": "Mängude pikkused ja info saidilt IGDB.com.",
- "Trying {}? Tell us what felt rough, or what you'd tell a friend Moth does.": "Proovid {}? Kirjuta meile, mis tundus konarlik või mida räägiksid Mothist sõbrale."
+ "Trying {}? Tell us what felt rough, or what you'd tell a friend Moth does.": "Proovid {}? Kirjuta meile, mis tundus konarlik või mida räägiksid Mothist sõbrale.",
+ "Add me to Moth's user count": "Arvesta mind Mothi kasutajate hulka",
+ "Anonymous, once a day. No ID, no game data.": "Anonüümselt, kord päevas. Ei ID-d ega mänguandmeid.",
+ "See what's sent": "Vaata, mida saadetakse",
+ "Nothing is sent.": "Midagi ei saadeta.",
+ "Once a day, Moth sends:": "Kord päevas saadab Moth:",
+ "your device type": "sinu seadme tüübi",
+ "your Moth version": "sinu Mothi versiooni",
+ "how many devices you sync": "mitu seadet sa sünkroonid",
+ "Never your name, an ID or your games.": "Mitte kunagi sinu nime, ID-d ega mänge.",
+ "Anonymous, once a day.": "Anonüümselt, kord päevas.",
+ "Moth now counts its users.": "Moth loeb nüüd oma kasutajaid.",
+ "Left out of the count.": "Sind ei loeta enam.",
+ "Moth's user count": "Mothi kasutajate loendus",
+ "Keep me in": "Arvesta mind",
+ "Leave me out": "Ära arvesta mind"
 }

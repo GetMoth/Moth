@@ -1,4 +1,5 @@
 import { NeedsLine } from "./NeedsLine";
+import { CountNote } from "./CountNote";
 import { PanelGrid } from "../../components/PanelGrid";
 import { useEffect, useMemo } from "react";
 import type { UpNextItem } from "../../bindings/UpNextItem";
@@ -143,6 +144,7 @@ export function Tonight() {
         {layout.mobile && !tv && <PullSearch />}
         <PageHeader header={view.header} />
         {!tv && <NeedsLine />}
+        <CountNote />
         <div className={tv ? "tn-tv-top" : undefined}>
           <NowSlot
             compact={phone}

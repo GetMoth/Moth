@@ -1157,5 +1157,20 @@
  "Sessions, {} need your decision|other": "Menetek, döntésre vár: {}",
  "Lengths HowLongToBeat lacks come from igdb.com, through Moth's server. It keeps no list of your games. Your own Twitch key is optional.": "A HowLongToBeatből hiányzó hosszak az igdb.com-ról jönnek, a Moth szerverén keresztül. Nem tárolja a játékaid listáját. Saját Twitch-kulcs nem kötelező.",
  "Game lengths and info from IGDB.com.": "Játékhosszak és adatok az IGDB.com oldalról.",
- "Trying {}? Tell us what felt rough, or what you'd tell a friend Moth does.": "Kipróbálod a(z) {} verziót? Írd meg, mi döccent, vagy mit mondanál a Mothról egy barátodnak."
+ "Trying {}? Tell us what felt rough, or what you'd tell a friend Moth does.": "Kipróbálod a(z) {} verziót? Írd meg, mi döccent, vagy mit mondanál a Mothról egy barátodnak.",
+ "Add me to Moth's user count": "Számolj engem a Moth felhasználói közé",
+ "Anonymous, once a day. No ID, no game data.": "Névtelenül, naponta egyszer. Nincs azonosító, nincs játékadat.",
+ "See what's sent": "Mi kerül elküldésre",
+ "Nothing is sent.": "Semmi nem kerül elküldésre.",
+ "Once a day, Moth sends:": "Naponta egyszer a Moth elküldi:",
+ "your device type": "az eszközöd típusát",
+ "your Moth version": "a Moth verzióját",
+ "how many devices you sync": "hány eszközt szinkronizálsz",
+ "Never your name, an ID or your games.": "Soha a neved, azonosító vagy a játékaid.",
+ "Anonymous, once a day.": "Névtelenül, naponta egyszer.",
+ "Moth now counts its users.": "A Moth mostantól számolja a felhasználóit.",
+ "Left out of the count.": "Már nem számolunk veled.",
+ "Moth's user count": "A Moth felhasználószáma",
+ "Keep me in": "Számolj velem",
+ "Leave me out": "Ne számolj velem"
 }

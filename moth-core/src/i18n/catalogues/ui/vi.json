@@ -1122,5 +1122,20 @@
  "Sessions, {} need your decision|other": "Phiên, đang chờ quyết định: {}",
  "Lengths HowLongToBeat lacks come from igdb.com, through Moth's server. It keeps no list of your games. Your own Twitch key is optional.": "Độ dài mà HowLongToBeat không có được lấy từ igdb.com qua máy chủ của Moth. Máy chủ không lưu danh sách game của bạn. Khóa Twitch riêng là tùy chọn.",
  "Game lengths and info from IGDB.com.": "Thời lượng và thông tin game từ IGDB.com.",
- "Trying {}? Tell us what felt rough, or what you'd tell a friend Moth does.": "Đang dùng thử {}? Kể cho chúng mình điều gì còn vướng, hoặc bạn sẽ giới thiệu Moth với bạn bè thế nào."
+ "Trying {}? Tell us what felt rough, or what you'd tell a friend Moth does.": "Đang dùng thử {}? Kể cho chúng mình điều gì còn vướng, hoặc bạn sẽ giới thiệu Moth với bạn bè thế nào.",
+ "Add me to Moth's user count": "Tính tôi vào số người dùng Moth",
+ "Anonymous, once a day. No ID, no game data.": "Ẩn danh, mỗi ngày một lần. Không ID, không dữ liệu game.",
+ "See what's sent": "Xem những gì được gửi",
+ "Nothing is sent.": "Không gửi gì cả.",
+ "Once a day, Moth sends:": "Mỗi ngày một lần, Moth gửi:",
+ "your device type": "loại thiết bị của bạn",
+ "your Moth version": "phiên bản Moth của bạn",
+ "how many devices you sync": "số thiết bị bạn đồng bộ",
+ "Never your name, an ID or your games.": "Không bao giờ gửi tên, ID hay game của bạn.",
+ "Anonymous, once a day.": "Ẩn danh, mỗi ngày một lần.",
+ "Moth now counts its users.": "Moth giờ đếm số người dùng.",
+ "Left out of the count.": "Bạn không còn được tính.",
+ "Moth's user count": "Số người dùng Moth",
+ "Keep me in": "Tính tôi vào",
+ "Leave me out": "Đừng tính tôi"
 }

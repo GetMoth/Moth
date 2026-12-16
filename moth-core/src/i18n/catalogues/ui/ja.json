@@ -1122,5 +1122,20 @@
  "Sessions, {} need your decision|other": "セッション, 決定待ち: {}",
  "Lengths HowLongToBeat lacks come from igdb.com, through Moth's server. It keeps no list of your games. Your own Twitch key is optional.": "HowLongToBeat にない長さは、Moth のサーバーを通して igdb.com から取得します。サーバーはあなたのゲームの一覧を保存しません。自分の Twitch キーは任意です。",
  "Game lengths and info from IGDB.com.": "IGDB.comからゲームの長さと情報。",
- "Trying {}? Tell us what felt rough, or what you'd tell a friend Moth does.": "{} を試していますか？使いにくかった点や、友だちに伝えたい Moth の良さを教えてください。"
+ "Trying {}? Tell us what felt rough, or what you'd tell a friend Moth does.": "{} を試していますか？使いにくかった点や、友だちに伝えたい Moth の良さを教えてください。",
+ "Add me to Moth's user count": "Moth の利用者数に加える",
+ "Anonymous, once a day. No ID, no game data.": "匿名で 1 日 1 回。ID もゲームの情報も送りません。",
+ "See what's sent": "送る内容を見る",
+ "Nothing is sent.": "何も送りません。",
+ "Once a day, Moth sends:": "Moth が 1 日 1 回送るもの:",
+ "your device type": "デバイスの種類",
+ "your Moth version": "Moth のバージョン",
+ "how many devices you sync": "同期しているデバイスの数",
+ "Never your name, an ID or your games.": "名前、ID、ゲームは送りません。",
+ "Anonymous, once a day.": "匿名で 1 日 1 回。",
+ "Moth now counts its users.": "Moth は利用者数を数えるようになりました。",
+ "Left out of the count.": "数に含めないようにしました。",
+ "Moth's user count": "Moth の利用者数",
+ "Keep me in": "数に含める",
+ "Leave me out": "含めない"
 }

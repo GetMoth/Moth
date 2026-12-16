@@ -1220,5 +1220,20 @@
  "Sessions, {} need your decision|other": "Сесії, чекають на рішення: {}",
  "Lengths HowLongToBeat lacks come from igdb.com, through Moth's server. It keeps no list of your games. Your own Twitch key is optional.": "Тривалість, якої немає в HowLongToBeat, надходить з igdb.com через сервер Moth. Він не зберігає список твоїх ігор. Власний ключ Twitch необов'язковий.",
  "Game lengths and info from IGDB.com.": "Тривалість ігор і відомості про них з IGDB.com.",
- "Trying {}? Tell us what felt rough, or what you'd tell a friend Moth does.": "Пробуєш {}? Розкажи, що здалося незручним або що ти розповів би другові про Moth."
+ "Trying {}? Tell us what felt rough, or what you'd tell a friend Moth does.": "Пробуєш {}? Розкажи, що здалося незручним або що ти розповів би другові про Moth.",
+ "Add me to Moth's user count": "Враховувати мене серед користувачів Moth",
+ "Anonymous, once a day. No ID, no game data.": "Анонімно, раз на день. Без ID і даних про ігри.",
+ "See what's sent": "Що надсилається",
+ "Nothing is sent.": "Нічого не надсилається.",
+ "Once a day, Moth sends:": "Раз на день Moth надсилає:",
+ "your device type": "тип пристрою",
+ "your Moth version": "версію Moth",
+ "how many devices you sync": "скільки пристроїв ви синхронізуєте",
+ "Never your name, an ID or your games.": "Ніколи ваше ім'я, ID чи ігри.",
+ "Anonymous, once a day.": "Анонімно, раз на день.",
+ "Moth now counts its users.": "Moth тепер рахує своїх користувачів.",
+ "Left out of the count.": "Вас більше не враховано.",
+ "Moth's user count": "Підрахунок користувачів Moth",
+ "Keep me in": "Враховувати мене",
+ "Leave me out": "Не враховувати мене"
 }

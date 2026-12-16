@@ -1147,5 +1147,20 @@
  "Sessions, {} need your decision|other": "Sitzungen, Entscheidungen offen: {}",
  "Lengths HowLongToBeat lacks come from igdb.com, through Moth's server. It keeps no list of your games. Your own Twitch key is optional.": "Längen, die HowLongToBeat fehlen, kommen über den Server von Moth von igdb.com. Er speichert keine Liste deiner Spiele. Ein eigener Twitch-Schlüssel ist optional.",
  "Game lengths and info from IGDB.com.": "Spiellängen und Spielinfos von IGDB.com.",
- "Trying {}? Tell us what felt rough, or what you'd tell a friend Moth does.": "Du probierst {} aus? Sag uns, was gehakt hat oder was du einem Freund über Moth erzählen würdest."
+ "Trying {}? Tell us what felt rough, or what you'd tell a friend Moth does.": "Du probierst {} aus? Sag uns, was gehakt hat oder was du einem Freund über Moth erzählen würdest.",
+ "Add me to Moth's user count": "Mich in Moths Nutzerzählung aufnehmen",
+ "Anonymous, once a day. No ID, no game data.": "Anonym, einmal am Tag. Keine ID, keine Spieldaten.",
+ "See what's sent": "Was gesendet wird",
+ "Nothing is sent.": "Es wird nichts gesendet.",
+ "Once a day, Moth sends:": "Einmal am Tag sendet Moth:",
+ "your device type": "deinen Gerätetyp",
+ "your Moth version": "deine Moth-Version",
+ "how many devices you sync": "wie viele Geräte du synchronisierst",
+ "Never your name, an ID or your games.": "Nie deinen Namen, eine ID oder deine Spiele.",
+ "Anonymous, once a day.": "Anonym, einmal am Tag.",
+ "Moth now counts its users.": "Moth zählt jetzt seine Nutzer.",
+ "Left out of the count.": "Du wirst nicht mitgezählt.",
+ "Moth's user count": "Moths Nutzerzählung",
+ "Keep me in": "Mitzählen",
+ "Leave me out": "Nicht mitzählen"
 }

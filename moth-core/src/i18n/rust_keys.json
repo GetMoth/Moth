@@ -3841,12 +3841,12 @@
   "where": "src-tauri/src/updates.rs:268"
  },
  {
-  "key": "Looks on getmoth.app once a day for a new version, or the GitHub release page if it can't be reached. Sends nothing about you. Installs only when you press Update.",
+  "key": "Looks on getmoth.app once a day for a new version, or the GitHub release page if it can't be reached. Installs only when you press Update.",
   "placeholders": 0,
   "where": "moth-core/src/update.rs:743"
  },
  {
-  "key": "Looks on getmoth.app once a day for a new version. Sends nothing about you. Installs only when you press Update.",
+  "key": "Looks on getmoth.app once a day for a new version. Installs only when you press Update.",
   "placeholders": 0,
   "where": "moth-core/src/update.rs:745"
  },

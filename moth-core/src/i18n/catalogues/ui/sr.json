@@ -1194,5 +1194,20 @@
  "Sessions, {} need your decision|other": "Sesije, odluke na čekanju: {}",
  "Lengths HowLongToBeat lacks come from igdb.com, through Moth's server. It keeps no list of your games. Your own Twitch key is optional.": "Dužine koje HowLongToBeat nema stižu sa igdb.com preko Moth servera. Server ne čuva spisak tvojih igara. Sopstveni Twitch ključ nije obavezan.",
  "Game lengths and info from IGDB.com.": "Dužine igara i podaci sa IGDB.com.",
- "Trying {}? Tell us what felt rough, or what you'd tell a friend Moth does.": "Probaš {}? Reci nam šta je zapinjalo ili šta bi o Mothu rekao prijatelju."
+ "Trying {}? Tell us what felt rough, or what you'd tell a friend Moth does.": "Probaš {}? Reci nam šta je zapinjalo ili šta bi o Mothu rekao prijatelju.",
+ "Add me to Moth's user count": "Uračunaj me među korisnike Moth-a",
+ "Anonymous, once a day. No ID, no game data.": "Anonimno, jednom dnevno. Bez ID-a i podataka o igrama.",
+ "See what's sent": "Pogledaj šta se šalje",
+ "Nothing is sent.": "Ništa se ne šalje.",
+ "Once a day, Moth sends:": "Jednom dnevno Moth šalje:",
+ "your device type": "tip tvog uređaja",
+ "your Moth version": "tvoju verziju Moth-a",
+ "how many devices you sync": "koliko uređaja sinhronizuješ",
+ "Never your name, an ID or your games.": "Nikad tvoje ime, ID ni tvoje igre.",
+ "Anonymous, once a day.": "Anonimno, jednom dnevno.",
+ "Moth now counts its users.": "Moth sada broji svoje korisnike.",
+ "Left out of the count.": "Više se ne računaš.",
+ "Moth's user count": "Broj korisnika Moth-a",
+ "Keep me in": "Uračunaj me",
+ "Leave me out": "Nemoj me računati"
 }

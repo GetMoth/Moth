@@ -4,6 +4,7 @@ import type { FirstRunCopy } from "../../bindings/FirstRunCopy";
 import type { FirstRunPick } from "../../bindings/FirstRunPick";
 import type { FirstRunSlot } from "../../bindings/FirstRunSlot";
 import type { FirstRunView } from "../../bindings/FirstRunView";
+import { CountLine } from "../settings/CountParts";
 import { Button } from "../../components/Button";
 import { CoverArt } from "../../components/CoverArt";
 import { Icon } from "../../components/Icon";
@@ -122,6 +123,7 @@ export function FirstThree({ copy, view, busy, onBack, onFinish }: FirstThreePro
         <Icon name="flag-checkered" fill />
         {swapped ? t.swapped_line : t.plan_line}
       </p>
+      <CountLine />
       <div className="fr-three-actions">
         <Button variant="ghost" className="fr-quiet fr-back" onClick={onBack}>
           {view.stores.back_label}

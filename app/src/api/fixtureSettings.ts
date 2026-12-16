@@ -71,12 +71,12 @@ const SAMPLE_UPDATE: UpdateView = {
   notes_heading: "What's new",
   auto_check: true,
   count_me: true,
-  count_note_seen: true,
+  count_note_seen: !(typeof location !== "undefined" && new URLSearchParams(location.search).get("scene") === "count-note"),
   auto_check_label: "Look for updates automatically",
   checked_line: "Looked for updates today, 09:12",
   inbox: null,
   sync_strip: null,
-  auto_check_sub: "Looks on getmoth.app once a day for a new version. Sends nothing about you. Installs only when you press Update.",
+  auto_check_sub: "Looks on getmoth.app once a day for a new version. Installs only when you press Update.",
 };
 
 /** `?scene=update-ready` shows the Moth 0.4 inbox item; `?scene=sync-strip` the compatibility strip on the device that has to update, `?scene=sync-strip-peer` on the newer one (fixtured: no release feed is live yet). */
@@ -291,8 +291,8 @@ export function settingsFixture(): { api: Api; owns(token: string): boolean; und
     downloadThemePacks: () => Promise.resolve({ added: [], failed: [], message: null }),
     importLicence: () => Promise.reject(new Error("Not a Moth key. Paste the whole text from the email.")),
     deferUpdate: () => Promise.resolve(),
-    getCountRequest: () => Promise.resolve(null),
-    setCountMe: () => Promise.resolve(),
+    getCountRequest: () => Promise.resolve(SAMPLE_UPDATE.count_me ? "https://updates.getmoth.app/v1/manifest.json?p=appimage&d=1&w=1&m=1&n=0&g=2" : null),
+    setCountMe: (on) => Promise.resolve(void (SAMPLE_UPDATE.count_me = on)),
     markCountNoteSeen: () => Promise.resolve(),
     chooseAvatar: () => change("Profile picture changed.", () => void (settings.profile.avatar_url = SAMPLE_PICTURE)),
     clearAvatar: () => change("Profile picture removed.", () => void (settings.profile.avatar_url = null)),

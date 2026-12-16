@@ -1147,5 +1147,20 @@
  "Sessions, {} need your decision|other": "Spelpass, väntar på ditt beslut: {}",
  "Lengths HowLongToBeat lacks come from igdb.com, through Moth's server. It keeps no list of your games. Your own Twitch key is optional.": "Längder som HowLongToBeat saknar hämtas från igdb.com via Moths server. Den sparar ingen lista över dina spel. En egen Twitch-nyckel är valfri.",
  "Game lengths and info from IGDB.com.": "Speltider och spelinfo från IGDB.com.",
- "Trying {}? Tell us what felt rough, or what you'd tell a friend Moth does.": "Testar du {}? Berätta vad som kändes klumpigt, eller vad du skulle säga om Moth till en vän."
+ "Trying {}? Tell us what felt rough, or what you'd tell a friend Moth does.": "Testar du {}? Berätta vad som kändes klumpigt, eller vad du skulle säga om Moth till en vän.",
+ "Add me to Moth's user count": "Räkna med mig som Moth-användare",
+ "Anonymous, once a day. No ID, no game data.": "Anonymt, en gång om dagen. Inget ID, inga speldata.",
+ "See what's sent": "Se vad som skickas",
+ "Nothing is sent.": "Inget skickas.",
+ "Once a day, Moth sends:": "En gång om dagen skickar Moth:",
+ "your device type": "din enhetstyp",
+ "your Moth version": "din Moth-version",
+ "how many devices you sync": "hur många enheter du synkar",
+ "Never your name, an ID or your games.": "Aldrig ditt namn, ett ID eller dina spel.",
+ "Anonymous, once a day.": "Anonymt, en gång om dagen.",
+ "Moth now counts its users.": "Moth räknar nu sina användare.",
+ "Left out of the count.": "Du räknas inte längre med.",
+ "Moth's user count": "Moths användarräkning",
+ "Keep me in": "Räkna med mig",
+ "Leave me out": "Räkna inte med mig"
 }

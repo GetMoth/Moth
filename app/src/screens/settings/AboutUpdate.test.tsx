@@ -83,7 +83,7 @@ describe("UpdateRows failures and restart", () => {
       checkForUpdate: () => Promise.resolve({ ...view, auto_check: false, checked_line: "CHECKED-NOW" }),
     });
     mountRows(api, section);
-    await userEvent.click(await screen.findByRole("switch"));
+    await userEvent.click(await screen.findByRole("switch", { name: "Look for updates automatically" }));
     await userEvent.click(screen.getByRole("button", { name: view.check_label }));
     await screen.findByText("CHECKED-NOW");
     await act(async () => finish());
