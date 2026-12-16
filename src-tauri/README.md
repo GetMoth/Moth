@@ -6230,6 +6230,7 @@ Rule: a lock in this table is taken for a short in-memory change unless the Held
 | `SEEN` | `peer_live.rs` | memory | the game each paired device last told, with when it was heard |
 | `TOLD` | `live.rs` | memory | the game line last told to paired devices, so only a change runs the quick pass |
 | `READY` | `db.rs` | memory | files already set up |
+| `FLOW` | `github_star.rs` | memory | the one GitHub star device flow: its run number and state, read by `star_status`, replaced by `star_start`/`star_cancel` |
 | `WIPED` | `db.rs` | memory | files refused after a delete |
 | `NEWER` | `db.rs` | memory | files from a newer build, opened read-only |
 | `PASSES` | `device_sync/pass.rs` | database | read guard for the length of a pass; delete-all writes |
