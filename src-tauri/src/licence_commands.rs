@@ -168,7 +168,7 @@ pub struct PackDownload {
     pub message: Option<String>,
 }
 
-/// After a key is added by hand: fetches every pack the held licences open that is not here yet, trying a theme that failed earlier straight away.
+/// After a key is added by hand: fetches every pack the held licences open that is not here yet or no longer opens (a format-1 pack included), trying a theme that failed earlier straight away.
 #[tauri::command]
 pub async fn download_theme_packs(app: tauri::AppHandle) -> IpcResult<PackDownload> {
     tauri::async_runtime::spawn_blocking(move || {
@@ -188,6 +188,7 @@ pub async fn download_theme_packs(app: tauri::AppHandle) -> IpcResult<PackDownlo
 pub struct ThemePackView {
     pub css: String,
     pub spec: String,
+    pub effect: Option<String>,
 }
 
 #[tauri::command]
@@ -215,7 +216,7 @@ pub async fn import_theme_pack(app: tauri::AppHandle, theme: String, pack: Strin
 pub fn theme_pack(state: State<AppState>, theme: String) -> IpcResult<Option<ThemePackView>> {
     let conn = state.open()?;
     let held = crate::licences::held_here(&conn);
-    Ok(crate::theme_packs::load(&state.data_dir, &held, &theme, chrono::Local::now().date_naive()).map(|c| ThemePackView { css: c.css, spec: c.spec.to_string() }))
+    Ok(crate::theme_packs::load(&state.data_dir, &held, &theme, chrono::Local::now().date_naive()).map(|c| ThemePackView { css: c.css, spec: c.spec.to_string(), effect: c.effect }))
 }
 
 #[cfg(test)]

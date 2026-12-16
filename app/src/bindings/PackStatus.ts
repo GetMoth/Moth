@@ -3,4 +3,4 @@
 /**
  * Whether a covered theme's pack is usable, so a held key whose pack is missing or will not open is shown, never silent.
  */
-export type PackStatus = "ready" | "missing" | "refused";
+export type PackStatus = "ready" | "missing" | "refused" | "outdated" | "newer" | "unverified";

@@ -25,7 +25,7 @@ afterEach(() => unregisterPack("testpack"));
 
 describe("loadPacks", () => {
   it("asks for the packs a licence carries keys for, not its themes list, so a membership's 'all' works", async () => {
-    const themePack = vi.fn((id: string) => Promise.resolve(id === "testpack" ? { css: ".x{}", spec } : null));
+    const themePack = vi.fn((id: string) => Promise.resolve(id === "testpack" ? { css: ".x{}", spec, effect: null } : null));
     await loadPacks({ ...fixtureApi(), listLicences: () => Promise.resolve([MEMBER]), themePack });
     expect(themePack).toHaveBeenCalledWith("testpack");
     expect(themePack).not.toHaveBeenCalledWith("all");
@@ -36,7 +36,7 @@ describe("loadPacks", () => {
     let send: (c: DataChanged) => void = () => {};
     const off = vi.fn();
     const listLicences = vi.fn(() => Promise.resolve([MEMBER]));
-    const api = { ...fixtureApi(), listLicences, themePack: () => Promise.resolve({ css: ".x{}", spec }), onDataChanged: (cb: (c: DataChanged) => void) => ((send = cb), off) };
+    const api = { ...fixtureApi(), listLicences, themePack: () => Promise.resolve({ css: ".x{}", spec, effect: null }), onDataChanged: (cb: (c: DataChanged) => void) => ((send = cb), off) };
     const stop = watchPacks(api);
     send({ areas: ["library"] });
     expect(listLicences).not.toHaveBeenCalled();

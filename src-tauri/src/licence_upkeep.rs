@@ -1,5 +1,5 @@
 //! What Moth does by itself for the licences it holds: fetching the sealed pack of every theme a licence
-//! opens and that is not on this device yet (or no longer opens with the current key). Runs after a key
+//! opens and that is not on this device yet (or no longer opens: another key, a bad signature, or a format-1 pack). Runs after a key
 //! is added by hand, after sync brings a new or renewed licence, and in the routines pass. A theme whose
 //! download failed waits a day (`moth_core::licence::pack_retry_due`) unless the person adds a key by hand.
 //! And renewing membership keys near their end (`moth_core::licence::renewal_due`): at most once a day per key,
@@ -56,7 +56,7 @@ pub struct Downloaded {
 }
 
 /// Fetches the pack of every theme the licences open that has no pack here, or whose stored pack no
-/// longer opens with the current key. `manual` (a key added by hand) ignores the day's wait after a failure.
+/// longer opens (another key, a bad signature, an older format). `manual` (a key added by hand) ignores the day's wait after a failure.
 pub fn download_missing(data_dir: &Path, held: &[Licence], today: NaiveDate, now: i64, manual: bool, wiping: &dyn Fn() -> bool, fetch: &dyn Fn(&str) -> Result<Vec<u8>, NetError>) -> Downloaded {
     let _alone = RUNNING.lock().unwrap_or_else(|p| p.into_inner());
     let before = load(data_dir);
@@ -238,8 +238,8 @@ mod tests {
     }
 
     fn pack(theme: &str, n: u8) -> Vec<u8> {
-        let c = PackContents { theme: theme.into(), css: format!(".{theme}{{}}"), spec: serde_json::json!({}), images: vec![] };
-        theme_pack::seal(&c, &key(n), &[3; 24]).unwrap()
+        let c = PackContents { theme: theme.into(), css: format!(".{theme}{{}}"), spec: serde_json::json!({}), images: vec![], effect: None };
+        theme_pack::seal(&c, &key(n), &[3; 24], &crate::theme_packs::TEST_PACK_SEED).unwrap()
     }
 
     fn dir(name: &str) -> PathBuf {
@@ -308,6 +308,18 @@ mod tests {
         let fixed = download_missing(&d, &only_void, day(TODAY), NOW, true, NOT_WIPING, &|_| Ok(pack("void", 1)));
         assert_eq!(fixed.added, ["void"], "a stored pack that no longer opens is fetched again");
         assert!(crate::theme_packs::load(&d, &only_void, "void", day(TODAY)).is_some());
+    }
+
+    #[test]
+    fn a_held_format_1_pack_is_replaced_by_a_signed_one_by_itself() {
+        let d = dir("v1");
+        std::fs::create_dir_all(d.join("theme_packs")).unwrap();
+        std::fs::write(d.join("theme_packs/void.moththeme"), b"MOTH-PACK-1\nsealed-by-0.1.4-without-a-signature").unwrap();
+        let only_void = vec![pack_licence("P", "a", vec!["void".into()], vec![PackKey { theme: "void".into(), key: key(1) }], day("2026-11-01"))];
+        assert_eq!(crate::theme_packs::status(&d, &only_void, "void", day(TODAY)), crate::theme_packs::PackStatus::Outdated);
+        let done = download_missing(&d, &only_void, day(TODAY), NOW, false, NOT_WIPING, &|_| Ok(pack("void", 1)));
+        assert_eq!(done.added, ["void"]);
+        assert_eq!(crate::theme_packs::status(&d, &only_void, "void", day(TODAY)), crate::theme_packs::PackStatus::Ready);
     }
 
     #[test]
