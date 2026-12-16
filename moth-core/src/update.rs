@@ -65,10 +65,12 @@ pub struct CountFlags {
     pub w: bool,
     pub m: bool,
     pub n: bool,
-    pub s: bool,
+    pub g: u8,
 }
 
-pub fn count_flags(now: chrono::DateTime<chrono::Utc>, stored: &CountStored, synced: bool) -> Option<(CountFlags, CountStored)> {
+pub const MAX_GROUP: u8 = 5;
+
+pub fn count_flags(now: chrono::DateTime<chrono::Utc>, stored: &CountStored, devices: usize) -> Option<(CountFlags, CountStored)> {
     use chrono::Datelike;
     let today = now.date_naive();
     let last = stored.last_day.as_deref().and_then(|d| d.parse::<chrono::NaiveDate>().ok());
@@ -77,13 +79,13 @@ pub fn count_flags(now: chrono::DateTime<chrono::Utc>, stored: &CountStored, syn
     }
     let (week, month) = (format!("{}-W{:02}", today.iso_week().year(), today.iso_week().week()), format!("{:04}-{:02}", today.year(), today.month()));
     let w = stored.last_week.as_deref() != Some(week.as_str());
-    let flags = CountFlags { d: true, w, m: stored.last_month.as_deref() != Some(month.as_str()), n: !stored.sent_ever, s: synced && w };
+    let flags = CountFlags { d: true, w, m: stored.last_month.as_deref() != Some(month.as_str()), n: !stored.sent_ever, g: if w { devices.clamp(1, usize::from(MAX_GROUP)) as u8 } else { 0 } };
     Some((flags, CountStored { last_day: Some(today.to_string()), last_week: Some(week), last_month: Some(month), sent_ever: true }))
 }
 
 pub fn count_query(platform: &str, f: &CountFlags) -> String {
     let b = |v: bool| u8::from(v);
-    format!("p={platform}&d={}&w={}&m={}&n={}&s={}", b(f.d), b(f.w), b(f.m), b(f.n), b(f.s))
+    format!("p={platform}&d={}&w={}&m={}&n={}&g={}", b(f.d), b(f.w), b(f.m), b(f.n), f.g)
 }
 
 /// The AppImage file this process really runs from. `$APPIMAGE` is inherited by children, so it counts only
@@ -1180,31 +1182,32 @@ mod tests {
         chrono::DateTime::parse_from_rfc3339(s).unwrap().with_timezone(&chrono::Utc)
     }
 
-    fn sent(at: &str, stored: &CountStored, synced: bool) -> (CountFlags, CountStored) {
-        count_flags(utc(at), stored, synced).unwrap()
+    fn sent(at: &str, stored: &CountStored, devices: usize) -> (CountFlags, CountStored) {
+        count_flags(utc(at), stored, devices).unwrap()
     }
 
-    fn query_of(at: &str, stored: &CountStored, synced: bool) -> String {
-        count_query("deb", &sent(at, stored, synced).0)
+    fn query_of(at: &str, stored: &CountStored, devices: usize) -> String {
+        count_query("deb", &sent(at, stored, devices).0)
     }
 
     #[test]
     fn the_count_sends_each_flag_once_per_day_week_and_month() {
-        let first = sent("2026-12-16T09:00:00Z", &CountStored::default(), true);
-        assert_eq!(count_query("deb", &first.0), "p=deb&d=1&w=1&m=1&n=1&s=1", "a new install sends everything once");
-        assert!(count_flags(utc("2026-12-16T23:59:59Z"), &first.1, true).is_none(), "the same UTC day is counted once");
-        assert_eq!(query_of("2026-12-17T00:00:00Z", &first.1, true), "p=deb&d=1&w=0&m=0&n=0&s=0", "next day: the day only, and s waits for a new week");
-        assert_eq!(query_of("2026-12-21T10:00:00Z", &first.1, true), "p=deb&d=1&w=1&m=0&n=0&s=1", "Monday starts an ISO week");
-        let new_years_eve_week = sent("2026-12-30T10:00:00Z", &first.1, false).1;
-        assert_eq!(query_of("2027-01-01T10:00:00Z", &new_years_eve_week, true), "p=deb&d=1&w=0&m=1&n=0&s=0", "the 1st starts a month; 2027-01-01 is still ISO week 53 of 2026");
-        assert_eq!(query_of("2026-12-21T10:00:00Z", &first.1, false), "p=deb&d=1&w=1&m=0&n=0&s=0", "s only with a paired device");
+        let first = sent("2026-12-16T09:00:00Z", &CountStored::default(), 3);
+        assert_eq!(count_query("deb", &first.0), "p=deb&d=1&w=1&m=1&n=1&g=3", "a new install sends everything once");
+        assert!(count_flags(utc("2026-12-16T23:59:59Z"), &first.1, 3).is_none(), "the same UTC day is counted once");
+        assert_eq!(query_of("2026-12-17T00:00:00Z", &first.1, 3), "p=deb&d=1&w=0&m=0&n=0&g=0", "next day: the day only, and g waits for a new week");
+        assert_eq!(query_of("2026-12-21T10:00:00Z", &first.1, 3), "p=deb&d=1&w=1&m=0&n=0&g=3", "Monday starts an ISO week");
+        let new_years_eve_week = sent("2026-12-30T10:00:00Z", &first.1, 1).1;
+        assert_eq!(query_of("2027-01-01T10:00:00Z", &new_years_eve_week, 3), "p=deb&d=1&w=0&m=1&n=0&g=0", "the 1st starts a month; 2027-01-01 is still ISO week 53 of 2026");
+        assert_eq!(query_of("2026-12-21T10:00:00Z", &first.1, 1), "p=deb&d=1&w=1&m=0&n=0&g=1", "a device that is not paired is a group of one");
+        assert_eq!(query_of("2026-12-21T10:00:00Z", &first.1, 9), "p=deb&d=1&w=1&m=0&n=0&g=5", "the group size stops at five");
     }
 
     #[test]
     fn a_clock_set_back_counts_nothing_until_it_passes_the_last_counted_day() {
-        let stored = sent("2026-12-16T09:00:00Z", &CountStored::default(), false).1;
-        assert!(count_flags(utc("2026-12-10T09:00:00Z"), &stored, false).is_none());
-        assert!(count_flags(utc("2026-12-17T00:00:01Z"), &stored, false).is_some());
+        let stored = sent("2026-12-16T09:00:00Z", &CountStored::default(), 1).1;
+        assert!(count_flags(utc("2026-12-10T09:00:00Z"), &stored, 1).is_none());
+        assert!(count_flags(utc("2026-12-17T00:00:01Z"), &stored, 1).is_some());
     }
 
     #[test]

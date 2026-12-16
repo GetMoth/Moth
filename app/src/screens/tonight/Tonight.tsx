@@ -1,5 +1,6 @@
 import { NeedsLine } from "./NeedsLine";
 import { CountNote } from "./CountNote";
+import { StarLine } from "./StarLine";
 import { PanelGrid } from "../../components/PanelGrid";
 import { useEffect, useMemo } from "react";
 import type { UpNextItem } from "../../bindings/UpNextItem";
@@ -163,6 +164,7 @@ export function Tonight() {
           />
           {tv && picks}
         </div>
+        <StarLine />
         {pad.menu && menuItem && (
           <TvQueueMenu
             name={menuItem.name}

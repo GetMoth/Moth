@@ -256,17 +256,17 @@ fn platform() -> &'static str {
     update::platform_name(install_kind(), crate::flatpak::sandboxed())
 }
 
-fn synced(conn: &Connection) -> bool {
-    crate::sync_peers::peer_ids(conn).is_ok_and(|peers| !peers.is_empty())
+fn devices(conn: &Connection) -> usize {
+    crate::sync_peers::peer_ids(conn).map_or(1, |peers| peers.len() + 1)
 }
 
-fn count_plan(state: &State_, platform: &str, paired: bool, now: chrono::DateTime<chrono::Utc>) -> Option<CountPlan> {
+fn count_plan(state: &State_, platform: &str, devices: usize, now: chrono::DateTime<chrono::Utc>) -> Option<CountPlan> {
     use chrono::Datelike;
     let day = now.date_naive().num_days_from_ce();
     if state.count_off || !state.count_note_seen || COUNT_TRIED_DAY.load(Ordering::SeqCst) == day {
         return None;
     }
-    let (flags, after) = update::count_flags(now, &state.count, paired)?;
+    let (flags, after) = update::count_flags(now, &state.count, devices)?;
     Some(CountPlan { query: update::count_query(platform, &flags), after, day })
 }
 
@@ -315,7 +315,7 @@ pub fn maybe_check(state: &AppState, wiping: &Wiping, counting: bool) {
     let Ok(conn) = state.open() else { return };
     let auto = auto_check_on(&conn);
     let now = chrono::Utc::now();
-    let plan = counting.then(|| count_plan(&load(&state.data_dir), platform(), synced(&conn), now)).flatten();
+    let plan = counting.then(|| count_plan(&load(&state.data_dir), platform(), devices(&conn), now)).flatten();
     drop(conn);
     if !auto && plan.is_none() {
         return;
@@ -339,8 +339,8 @@ pub fn on_resume(app: &AppHandle) {
     });
 }
 
-fn request_line(state: &State_, auto: bool, platform: &str, paired: bool, now: chrono::DateTime<chrono::Utc>) -> Option<String> {
-    let (at, (flags, _)) = [now, now + chrono::Duration::days(1)].into_iter().find_map(|at| update::count_flags(at, &state.count, paired).map(|f| (at, f)))?;
+fn request_line(state: &State_, auto: bool, platform: &str, devices: usize, now: chrono::DateTime<chrono::Utc>) -> Option<String> {
+    let (at, (flags, _)) = [now, now + chrono::Duration::days(1)].into_iter().find_map(|at| update::count_flags(at, &state.count, devices).map(|f| (at, f)))?;
     let base = if auto && update::check_due(state.last_checked, at.timestamp(), update::AUTO_CHECK_EVERY_SECS) { update::MANIFEST_URL } else { update::COUNT_URL };
     Some(with_query(base, &update::count_query(platform, &flags)))
 }
@@ -348,7 +348,7 @@ fn request_line(state: &State_, auto: bool, platform: &str, paired: bool, now: c
 #[tauri::command(async)]
 pub fn get_count_request(state: State<AppState>) -> IpcResult<Option<String>> {
     let conn = state.open_read()?;
-    Ok(request_line(&load(&state.data_dir), auto_check_on(&conn), platform(), synced(&conn), chrono::Utc::now()))
+    Ok(request_line(&load(&state.data_dir), auto_check_on(&conn), platform(), devices(&conn), chrono::Utc::now()))
 }
 
 #[tauri::command(async)]
@@ -1116,7 +1116,7 @@ mod tests {
     }
 
     fn counted_tick(d: &Path, state: &State_, auto: bool, e: &Endpoints, at: chrono::DateTime<chrono::Utc>) -> bool {
-        let plan = count_plan(state, "deb", false, at);
+        let plan = count_plan(state, "deb", 1, at);
         tick(d, &Wiping::default(), auto, plan, at.timestamp(), e, key())
     }
 
@@ -1129,7 +1129,7 @@ mod tests {
         let e = Endpoints { manifest: &at(&good), fallback: &at(&good), count: "http://127.0.0.1:1/v1/count" };
         save(&d, &counting());
         assert!(counted_tick(&d, &counting(), true, &e, day("2026-12-16T09:00:00Z")));
-        assert_eq!(good.requests(), ["/v1/manifest.json?p=deb&d=1&w=1&m=1&n=1&s=0", "/v1/manifest.json.sig"]);
+        assert_eq!(good.requests(), ["/v1/manifest.json?p=deb&d=1&w=1&m=1&n=1&g=1", "/v1/manifest.json.sig"]);
         assert_eq!(load(&d).count.last_day.as_deref(), Some("2026-12-16"));
         std::fs::remove_dir_all(d).ok();
     }
@@ -1144,7 +1144,7 @@ mod tests {
         let counter = serve_raw(|_| Answer::status(204));
         let e = Endpoints { manifest: "http://127.0.0.1:1/v1/manifest.json", fallback: "http://127.0.0.1:1/x", count: &format!("{}/v1/count", counter.base) };
         assert!(!counted_tick(&d, &load(&d), true, &e, at_nine), "no check was due");
-        assert_eq!(counter.requests(), ["/v1/count?p=deb&d=1&w=1&m=1&n=1&s=0"]);
+        assert_eq!(counter.requests(), ["/v1/count?p=deb&d=1&w=1&m=1&n=1&g=1"]);
         assert!(load(&d).count.sent_ever);
 
         COUNT_TRIED_DAY.store(0, Ordering::SeqCst);
@@ -1153,8 +1153,8 @@ mod tests {
         let e = Endpoints { manifest: "http://127.0.0.1:1/v1/manifest.json", fallback: "http://127.0.0.1:1/x", count: &format!("{}/v1/count", broken.base) };
         assert!(!counted_tick(&switched_off, &counting(), false, &e, at_nine), "updates are off");
         assert_eq!(load(&switched_off).count, CountStored::default(), "a failed count keeps nothing");
-        assert!(count_plan(&counting(), "deb", false, at_nine).is_none(), "and is not tried again the same UTC day");
-        assert!(count_plan(&counting(), "deb", false, day("2026-12-17T00:00:00Z")).is_some());
+        assert!(count_plan(&counting(), "deb", 1, at_nine).is_none(), "and is not tried again the same UTC day");
+        assert!(count_plan(&counting(), "deb", 1, day("2026-12-17T00:00:00Z")).is_some());
         assert_eq!(broken.requests().len(), 1);
         std::fs::remove_dir_all(d).ok();
         std::fs::remove_dir_all(switched_off).ok();
@@ -1180,8 +1180,8 @@ mod tests {
         let _g = serial();
         COUNT_TRIED_DAY.store(0, Ordering::SeqCst);
         let at_nine = day("2026-12-16T09:00:00Z");
-        assert!(count_plan(&State_ { count_off: true, ..counting() }, "deb", false, at_nine).is_none());
-        assert!(count_plan(&State_::default(), "deb", false, at_nine).is_none());
+        assert!(count_plan(&State_ { count_off: true, ..counting() }, "deb", 1, at_nine).is_none());
+        assert!(count_plan(&State_::default(), "deb", 1, at_nine).is_none());
         let d = dir("count-none");
         let good = signed(manifest_json("0.2.0", &sha(b"x")));
         let e = Endpoints { manifest: &at(&good), fallback: &at(&good), count: &format!("{}/v1/count", good.base) };
@@ -1193,10 +1193,10 @@ mod tests {
     #[test]
     fn the_request_line_is_the_one_the_next_count_sends() {
         let at_nine = day("2026-12-16T09:00:00Z");
-        let fresh = request_line(&State_::default(), true, "appimage", false, at_nine).unwrap();
-        assert_eq!(fresh, "https://updates.getmoth.app/v1/manifest.json?p=appimage&d=1&w=1&m=1&n=1&s=0");
-        let counted_today = State_ { count: update::count_flags(at_nine, &CountStored::default(), false).unwrap().1, last_checked: Some(at_nine.timestamp()), ..State_::default() };
-        assert_eq!(request_line(&counted_today, true, "appimage", false, at_nine).unwrap(), "https://updates.getmoth.app/v1/manifest.json?p=appimage&d=1&w=0&m=0&n=0&s=0", "tomorrow's");
-        assert_eq!(request_line(&counted_today, false, "appimage", true, at_nine).unwrap(), "https://updates.getmoth.app/v1/count?p=appimage&d=1&w=0&m=0&n=0&s=0");
+        let fresh = request_line(&State_::default(), true, "appimage", 1, at_nine).unwrap();
+        assert_eq!(fresh, "https://updates.getmoth.app/v1/manifest.json?p=appimage&d=1&w=1&m=1&n=1&g=1");
+        let counted_today = State_ { count: update::count_flags(at_nine, &CountStored::default(), 1).unwrap().1, last_checked: Some(at_nine.timestamp()), ..State_::default() };
+        assert_eq!(request_line(&counted_today, true, "appimage", 1, at_nine).unwrap(), "https://updates.getmoth.app/v1/manifest.json?p=appimage&d=1&w=0&m=0&n=0&g=0", "tomorrow's");
+        assert_eq!(request_line(&counted_today, false, "appimage", 3, at_nine).unwrap(), "https://updates.getmoth.app/v1/count?p=appimage&d=1&w=0&m=0&n=0&g=0");
     }
 }

@@ -3,8 +3,9 @@ import { Button } from "../../components/Button";
 import { Icon } from "../../components/Icon";
 import { useToast } from "../../components/toast-context";
 import { messageOf } from "../../shell/useUndoable";
-import type { ReactNode } from "react";
-import { DetailRow } from "./detail";
+import { useEffect, useState, type ReactNode } from "react";
+import { DetailRow, LinkRow } from "./detail";
+import { StarCard } from "../tonight/StarLine";
 import { Section } from "./Section";
 import { UpdateRows } from "./UpdateRows";
 import { DataSources } from "./DataSources";
@@ -21,10 +22,27 @@ export function About({ section, children }: { section: AboutView; children?: Re
   return (
     <Section head={section.head}>
       <UpdateRows about={section} />
+      <StarRow />
       <DetailRow id="about-more" label={t("Licences and data sources")} />
       {children}
     </Section>
   );
+}
+
+/** "Star Moth on GitHub" for anyone who passed the Plan line by; only once a GitHub App is set up. */
+function StarRow() {
+  const api = useApi();
+  const [available, setAvailable] = useState(false);
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    let live = true;
+    void api.getStarNudge().then((n) => live && setAvailable(n.available), () => undefined);
+    return () => {
+      live = false;
+    };
+  }, [api]);
+  if (!available) return null;
+  return open ? <StarCard start="now" onGone={() => setOpen(false)} /> : <LinkRow label={t("Star Moth on GitHub")} value="github.com/GetMoth/Moth" onOpen={() => setOpen(true)} />;
 }
 
 /** The detail page behind "Licences and data sources". */
