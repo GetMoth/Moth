@@ -186,22 +186,11 @@ pub fn nudge(conn: &Connection, today: chrono::NaiveDate, available: bool) -> an
     let user = repo::current_user(conn)?;
     let state = repo::load_settings_values(conn, &user)?.get(star_nudge::STATE_KEY).cloned().unwrap_or_default();
     let prefs = repo::load_prefs(conn, &user)?;
-    let (finished_a_game, saved_a_monthly_recap, play_days): (bool, bool, u32) = conn.query_row(
-        "SELECT EXISTS (SELECT 1 FROM prefs_completed c WHERE c.uuid = ?1 AND c.appid NOT IN (SELECT appid FROM prefs_finished_before_moth WHERE uuid = ?1)),
-                EXISTS (SELECT 1 FROM rewind_saved WHERE uuid = ?1 AND scope_key LIKE 'month:%'),
-                (SELECT count(DISTINCT date(start, 'localtime')) FROM sessions)",
-        [&user],
-        |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
-    )?;
     let input = NudgeIn {
         state: &state,
         first_run_open: crate::onboarding::first_run_due(conn, &user, prefs.onboarding_done)?,
         recording: crate::live::read_state(conn)?.live.is_some(),
-        finished_a_game,
-        saved_a_monthly_recap,
-        first_run_on: chrono::NaiveDate::parse_from_str(&repo::load_profile(conn)?.tracking_since, "%Y-%m-%d").ok(),
         today,
-        play_days,
     };
     Ok(StarNudge { show: available && star_nudge::show_nudge(&input), available })
 }
@@ -244,7 +233,7 @@ pub fn star_cancel() {
 /// "Not now", or Close after Done: the Plan line never shows again on this device. The About row stays.
 #[tauri::command]
 pub async fn dismiss_star_nudge(app: tauri::AppHandle) -> IpcResult<()> {
-    crate::writer::run(&app, "dismiss_star_nudge", move |app| record(&tauri::Manager::state::<AppState>(app).open()?, star_nudge::DISMISSED).map_err(|e| e.to_string())).await
+    crate::writer::run(&app, "dismiss_star_nudge", move |app| record(&tauri::Manager::state::<AppState>(app).open()?, &star_nudge::snooze_from(chrono::Local::now().date_naive())).map_err(|e| e.to_string())).await
 }
 
 #[cfg(test)]
@@ -325,24 +314,24 @@ mod tests {
     }
 
     #[test]
-    fn the_nudge_shows_from_the_stored_history_and_dismissing_never_undoes_a_star() {
+    fn the_nudge_shows_in_normal_use_not_now_snoozes_a_week_and_never_undoes_a_star() {
         let conn = crate::db::open(std::path::Path::new(":memory:")).unwrap();
         let user = repo::current_user(&conn).unwrap();
         let today = chrono::NaiveDate::from_ymd_opt(2026, 12, 16).unwrap();
+        let stored = |conn: &Connection| repo::load_settings_values(conn, &user).unwrap().get(star_nudge::STATE_KEY).cloned();
         assert_eq!(nudge(&conn, today, true).unwrap(), StarNudge { show: false, available: true });
-        conn.execute("UPDATE profiles SET tracking_since = '2026-12-01'", []).unwrap();
         let mut prefs = repo::load_prefs(&conn, &user).unwrap();
         prefs.onboarding_done = true;
         repo::save_prefs(&conn, &user, &prefs).unwrap();
-        for day in ["2026-12-02", "2026-12-05", "2026-12-09"] {
-            conn.execute("INSERT INTO sessions (appid, start, end, minutes, source) VALUES ('local:a', ?1, ?1, 60, 'manual')", [format!("{day}T12:00:00Z")]).unwrap();
-        }
-        conn.execute("INSERT INTO prefs_completed (uuid, appid, completed_at) VALUES (?1, 'local:a', '2026-12-09')", [&user]).unwrap();
         assert_eq!(nudge(&conn, today, true).unwrap(), StarNudge { show: true, available: true });
         assert_eq!(nudge(&conn, today, false).unwrap(), StarNudge { show: false, available: false });
+        record(&conn, &star_nudge::snooze_from(today)).unwrap();
+        assert_eq!(stored(&conn).as_deref(), Some("snoozed:2026-12-23"));
+        assert!(!nudge(&conn, today + chrono::Days::new(6), true).unwrap().show);
+        assert!(nudge(&conn, today + chrono::Days::new(7), true).unwrap().show);
         record(&conn, star_nudge::STARRED).unwrap();
-        record(&conn, star_nudge::DISMISSED).unwrap();
-        assert_eq!(repo::load_settings_values(&conn, &user).unwrap().get(star_nudge::STATE_KEY).map(String::as_str), Some(star_nudge::STARRED));
-        assert!(!nudge(&conn, today, true).unwrap().show);
+        record(&conn, &star_nudge::snooze_from(today)).unwrap();
+        assert_eq!(stored(&conn).as_deref(), Some(star_nudge::STARRED));
+        assert!(!nudge(&conn, today + chrono::Days::new(30), true).unwrap().show);
     }
 }

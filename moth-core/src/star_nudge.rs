@@ -9,14 +9,13 @@ use crate::i18n::i18n_key;
 /// The Moth GitHub App's Client ID (Starring read/write only). Empty: the nudge and the About row are never offered.
 pub const GITHUB_CLIENT_ID: &str = "";
 pub const REPO: &str = "GetMoth/Moth";
-/// The synced setting: `not_shown`, `dismissed` or `starred`.
+/// The device-only setting: `not_shown`, `starred` or `snoozed:YYYY-MM-DD` (the first day the nudge shows again).
 pub const STATE_KEY: &str = "star_nudge";
-pub const STATES: &[&str] = &["not_shown", "dismissed", "starred"];
+pub const STATES: &[&str] = &["not_shown", "starred"];
 pub const NOT_SHOWN: &str = "not_shown";
-pub const DISMISSED: &str = "dismissed";
 pub const STARRED: &str = "starred";
-pub const MIN_DAYS_SINCE_FIRST_RUN: i64 = 7;
-pub const MIN_PLAY_DAYS: u32 = 3;
+pub const SNOOZED_PREFIX: &str = "snoozed:";
+pub const SNOOZE_DAYS: u64 = 7;
 pub const NOT_SET_UP: &str = i18n_key("Starring Moth on GitHub isn't set up in this copy of Moth.");
 
 pub fn client_id() -> Option<&'static str> {
@@ -28,26 +27,30 @@ pub fn client_id_in(id: &str) -> Option<&str> {
     (!id.is_empty() && id.chars().all(|c| c.is_ascii_alphanumeric() || c == '.' || c == '_' || c == '-')).then_some(id)
 }
 
+pub fn snoozed_until(state: &str) -> Option<NaiveDate> {
+    NaiveDate::parse_from_str(state.strip_prefix(SNOOZED_PREFIX)?, "%Y-%m-%d").ok()
+}
+
+pub fn state_allowed(state: &str) -> bool {
+    STATES.contains(&state) || snoozed_until(state).is_some()
+}
+
+/// The stored state after "Not now" on `today`.
+pub fn snooze_from(today: NaiveDate) -> String {
+    format!("{SNOOZED_PREFIX}{}", today + chrono::Days::new(SNOOZE_DAYS))
+}
+
 /// What decides whether the Plan nudge shows.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct NudgeIn<'a> {
     pub state: &'a str,
     pub first_run_open: bool,
     pub recording: bool,
-    pub finished_a_game: bool,
-    pub saved_a_monthly_recap: bool,
-    pub first_run_on: Option<NaiveDate>,
     pub today: NaiveDate,
-    pub play_days: u32,
 }
 
 pub fn show_nudge(input: &NudgeIn) -> bool {
-    input.state == NOT_SHOWN
-        && !input.first_run_open
-        && !input.recording
-        && (input.finished_a_game || input.saved_a_monthly_recap)
-        && input.first_run_on.is_some_and(|d| (input.today - d).num_days() >= MIN_DAYS_SINCE_FIRST_RUN)
-        && input.play_days >= MIN_PLAY_DAYS
+    input.state != STARRED && !input.first_run_open && !input.recording && snoozed_until(input.state).is_none_or(|until| input.today >= until)
 }
 
 /// What the screens need: whether to show the Plan line, and whether the About row may run the flow.
@@ -138,28 +141,42 @@ pub fn parse_poll(body: &str) -> Poll {
 mod tests {
     use super::*;
 
-    fn ready() -> NudgeIn<'static> {
-        let today = NaiveDate::from_ymd_opt(2026, 12, 16).unwrap();
-        NudgeIn { state: NOT_SHOWN, first_run_open: false, recording: false, finished_a_game: true, saved_a_monthly_recap: false, first_run_on: today.checked_sub_days(chrono::Days::new(7)), today, play_days: 3 }
+    fn day(n: u64) -> NaiveDate {
+        NaiveDate::from_ymd_opt(2026, 12, 16).unwrap() + chrono::Days::new(n)
+    }
+
+    fn shows(state: &str, today: NaiveDate) -> bool {
+        show_nudge(&NudgeIn { state, first_run_open: false, recording: false, today })
     }
 
     #[test]
-    fn the_nudge_shows_once_a_week_old_player_has_finished_a_game_or_saved_a_recap() {
-        assert!(show_nudge(&ready()));
-        assert!(show_nudge(&NudgeIn { finished_a_game: false, saved_a_monthly_recap: true, ..ready() }));
-        assert!(!show_nudge(&NudgeIn { finished_a_game: false, ..ready() }));
-        assert!(!show_nudge(&NudgeIn { play_days: 2, ..ready() }));
-        assert!(!show_nudge(&NudgeIn { first_run_on: ready().today.checked_sub_days(chrono::Days::new(6)), ..ready() }));
-        assert!(!show_nudge(&NudgeIn { first_run_on: None, ..ready() }));
-        for state in [DISMISSED, STARRED] {
-            assert!(!show_nudge(&NudgeIn { state, ..ready() }), "{state}");
-        }
+    fn the_nudge_shows_during_normal_use_and_never_after_a_star() {
+        assert!(shows(NOT_SHOWN, day(0)));
+        assert!(!shows(STARRED, day(0)));
     }
 
     #[test]
     fn the_nudge_never_shows_during_first_run_or_while_recording() {
-        assert!(!show_nudge(&NudgeIn { first_run_open: true, ..ready() }));
-        assert!(!show_nudge(&NudgeIn { recording: true, ..ready() }));
+        assert!(!show_nudge(&NudgeIn { state: NOT_SHOWN, first_run_open: true, recording: false, today: day(0) }));
+        assert!(!show_nudge(&NudgeIn { state: NOT_SHOWN, first_run_open: false, recording: true, today: day(0) }));
+    }
+
+    #[test]
+    fn not_now_hides_the_nudge_for_a_week_and_each_not_now_snoozes_again() {
+        let first = snooze_from(day(0));
+        assert!(!shows(&first, day(0)));
+        assert!(!shows(&first, day(6)));
+        assert!(shows(&first, day(7)));
+        let second = snooze_from(day(7));
+        assert!(!shows(&second, day(13)));
+        assert!(shows(&second, day(14)));
+        assert!(state_allowed(&first));
+    }
+
+    #[test]
+    fn an_unreadable_snooze_reads_as_not_snoozed() {
+        assert!(shows("snoozed:soon", day(0)));
+        assert!(!state_allowed("snoozed:soon"));
     }
 
     #[test]

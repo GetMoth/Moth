@@ -2220,10 +2220,11 @@ impure loaders and commands in `src/{settings,profile,support,public_page,onboar
   and never writes its outcome.
 - **The nudge.** `get_star_nudge` answers `StarNudge { show, available }`. `available` is false while the Client ID is empty: the
   Plan line and the About row stay hidden and `star_start` refuses. `show` comes from `star_nudge::show_nudge`, the one place the
-  trigger lives: state `not_shown`, not during first run, not while recording, a game finished in Moth (not "before Moth") or a
-  saved monthly recap, `tracking_since` at least 7 days ago, sessions on 3 different local days.
-- **State.** `settings_values.star_nudge` = `not_shown`/`dismissed`/`starred`, device-only like every other value (so not in
-  backups, cleared by Delete all). `dismiss_star_nudge` writes `dismissed`, Done writes `starred` through the writer; neither
+  trigger lives: it shows while the person is using the app (not during first run, not while a session is recording) until they
+  star or press "Not now", which hides it for 7 days; after that it shows again, and every "Not now" snoozes another 7 days.
+- **State.** `settings_values.star_nudge` = `not_shown`, `starred` or `snoozed:YYYY-MM-DD` (the first local day it shows again; an
+  unreadable value reads as `not_shown`), device-only like every other value (so not in backups, cleared by Delete all).
+  `dismiss_star_nudge` writes `snoozed:<today + 7 days>`, Done writes `starred` through the writer; neither
   overwrites `starred`. Not writable through `set_setting`.
 
 ## Imported hours, import/export, delete, Steam setup (Phase 10 data)
