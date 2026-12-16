@@ -123,12 +123,16 @@ pub fn set_settings_toggle(conn: &Connection, uuid: &str, key: &str, enabled: bo
     Ok(())
 }
 
+fn value_allowed(key: &str, allowed: &[&str], value: &str) -> bool {
+    allowed.contains(&value) || (key == moth_core::star_nudge::STATE_KEY && moth_core::star_nudge::state_allowed(value))
+}
+
 pub fn load_settings_values(conn: &Connection, uuid: &str) -> Result<HashMap<String, String>> {
     let rows: HashMap<String, String> = read_pairs(conn, "SELECT key, value FROM settings_values WHERE uuid = ?1", uuid, "settings_values")?.into_iter().collect();
     Ok(SETTINGS_VALUES
         .iter()
         .map(|(k, allowed, default)| {
-            let v = rows.get(*k).filter(|v| allowed.contains(&v.as_str())).cloned().unwrap_or_else(|| default.to_string());
+            let v = rows.get(*k).filter(|v| value_allowed(k, allowed, v)).cloned().unwrap_or_else(|| default.to_string());
             (k.to_string(), v)
         })
         .collect())
@@ -170,7 +174,7 @@ pub fn resolve_language(setting: &str) -> moth_core::i18n::Lang {
 
 pub fn set_settings_value(conn: &Connection, uuid: &str, key: &str, value: &str) -> Result<()> {
     let (_, allowed, _) = SETTINGS_VALUES.iter().find(|(k, _, _)| *k == key).with_context(|| format!("unknown setting: {key}"))?;
-    anyhow::ensure!(allowed.contains(&value), "{key} must be one of {allowed:?}");
+    anyhow::ensure!(value_allowed(key, allowed, value), "{key} must be one of {allowed:?}");
     crate::db::write(conn, |conn| {
         crate::set_events::put(conn, uuid, "settings_values", &[key], Some(serde_json::Value::from(value)))?;
         Ok(())
