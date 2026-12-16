@@ -482,6 +482,10 @@ html[data-lit="off"] .m-cover { box-shadow: 0 0 0 1px var(--color-neutral-900) !
 .th-deck-now { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0; font: 400 13px var(--font-body); color: var(--c-text-3); }
 .th-deck-now .st-card-status { padding: 0; }
 .th-deck-now b { font-weight: 600; color: var(--c-text); }
+.th-deck-pack { flex-basis: 100%; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; color: var(--c-text-2); }
+.th-deck-pack[data-pack="unverified"], .th-deck-pack[data-pack="refused"] { color: var(--c-danger, #ff8a8a); }
+.th-cc-pack { color: var(--c-text-3); }
+.th-cc[data-pack="unverified"] .th-cc-pack, .th-cc[data-pack="refused"] .th-cc-pack { color: var(--c-danger, #ff8a8a); }
 @media (prefers-reduced-motion: reduce) { .th-cc-art { transition: none; } .th-cc:hover .th-cc-art { translate: none; } }
 
 /* 2026-12-02 redesign: one quiet box of short rows per section, small section labels, a title per page, details one level down. */

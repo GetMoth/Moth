@@ -1,5 +1,10 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render as rtlRender, screen } from "@testing-library/react";
+import type { ReactElement } from "react";
 import { describe, expect, it, vi } from "vitest";
+import { ApiContext } from "../../api/context";
+import type { MothApi } from "../../api/MothApi";
+import type { LicenceInfo } from "../../bindings/LicenceInfo";
+import { ToastProvider } from "../../components/Toast";
 import type { OptionGroup } from "../../bindings/OptionGroup";
 import { applyDisplayPrefs, DEFAULT_PREFS } from "../../shell/prefs";
 import { OptionGroupSection } from "./OptionGroups";
@@ -23,6 +28,19 @@ const group: OptionGroup = {
     },
   ],
 };
+
+function fakeApi(held: LicenceInfo[] = []) {
+  return {
+    listLicences: vi.fn(() => Promise.resolve(held)),
+    onDataChanged: vi.fn(() => () => undefined),
+    downloadThemePacks: vi.fn(() => Promise.resolve({ added: [], failed: [], message: null })),
+    themePack: vi.fn(() => Promise.resolve(null)),
+  } as unknown as MothApi;
+}
+
+function render(ui: ReactElement, api: MothApi = fakeApi()) {
+  return rtlRender(ui, { wrapper: ({ children }) => <ApiContext.Provider value={api}><ToastProvider>{children}</ToastProvider></ApiContext.Provider> });
+}
 
 describe("the theme cards", () => {
   it("show every theme as a card in one line, the line under it naming the theme in use or the one pointed at, and send the picked one", () => {
@@ -95,5 +113,14 @@ describe("the theme cards", () => {
     expect(el.getAttribute("data-theme")).toBe("void");
     applyDisplayPrefs(DEFAULT_PREFS, el);
     expect(el.hasAttribute("data-theme")).toBe(false);
+  });
+
+  it("say when a held theme's pack can't be used, and fetch it again on request", async () => {
+    const api = fakeApi([{ kind: "member", holder: "Mira", until: null, themes: ["all"], packs: ["void"], pack_status: ["unverified"] }]);
+    render(<OptionGroupSection group={group} onPick={() => {}} onAct={() => {}} />, api);
+    fireEvent.pointerEnter(document.querySelector('.th-cc[data-card="void"]')!);
+    expect(await screen.findByText("This theme file couldn't be verified.")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Download again" }));
+    await vi.waitFor(() => expect(api.downloadThemePacks).toHaveBeenCalled());
   });
 });

@@ -1,3 +1,4 @@
+import type { LicenceInfo } from "../bindings/LicenceInfo";
 import type { PermissionAnswer } from "../bindings/PermissionAnswer";
 import type { PermissionView } from "../bindings/PermissionView";
 import type { PublicPageView } from "../bindings/PublicPageView";
@@ -231,6 +232,9 @@ function setConnected(view: SettingsView, id: string, connected: boolean) {
   row.actions = connected ? [{ kind: "sync", label: `Refresh ${row.name}` }, ...keyAction, ...pause, { kind: "disconnect", label: "Disconnect" }] : [...pause, { kind: "connect", label: "Connect" }];
 }
 
+/** `?scene=packs`: a member whose Void pack is format 1, CRT's is newer than this app, Polar's fails its signature and Reef's won't open. */
+const PACK_SCENE: LicenceInfo = { kind: "member", holder: "Mira Kovač", until: "2027-03-12", themes: ["all"], packs: ["void", "crt", "polar", "reef", "arctic"], pack_status: ["outdated", "newer", "unverified", "refused", "ready"] };
+
 const LICENCE_STATUS: Record<string, string | null> = { owned: null, locked: "Supporter theme", ending: "Ends on 22 Nov", expired: "Expired on 8 Nov. Renew to use it again" };
 
 /** `?licence=owned|locked|ending|expired` gives Void that licence state, until moth-core reports real ones. */
@@ -285,7 +289,7 @@ export function settingsFixture(): { api: Api; owns(token: string): boolean; und
     setDisplayName: (name) => change("Saved.", () => void (settings.profile.name.value = name.trim())),
     setHandle: (handle) => change("Handle saved.", () => void (settings.profile.handle_field.value = handle.trim())),
     openLink: () => Promise.resolve(),
-    listLicences: () => Promise.resolve([]),
+    listLicences: () => Promise.resolve(sceneParam() === "packs" ? [PACK_SCENE] : []),
     importThemePack: () => Promise.reject(new Error("Not a Moth theme pack.")),
     themePack: () => Promise.resolve(null),
     downloadThemePacks: () => Promise.resolve({ added: [], failed: [], message: null }),

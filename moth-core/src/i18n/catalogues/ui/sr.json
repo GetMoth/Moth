@@ -1233,5 +1233,10 @@
  "Left out of the count.": "Više se ne računaš.",
  "Moth's user count": "Broj korisnika Moth-a",
  "Keep me in": "Uračunaj me",
- "Leave me out": "Nemoj me računati"
+ "Leave me out": "Nemoj me računati",
+ "Updating this theme…": "Ова тема се ажурира…",
+ "Update Moth to use this theme.": "Ажурирај Moth да би користио ову тему.",
+ "This theme file couldn't be verified.": "Датотека ове теме није могла да се провери.",
+ "This theme file couldn't be opened.": "Датотека ове теме није могла да се отвори.",
+ "Download again": "Преузми поново"
 }

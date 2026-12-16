@@ -1185,5 +1185,10 @@
  "Left out of the count.": "Du wirst nicht mitgezählt.",
  "Moth's user count": "Moths Nutzerzählung",
  "Keep me in": "Mitzählen",
- "Leave me out": "Nicht mitzählen"
+ "Leave me out": "Nicht mitzählen",
+ "Updating this theme…": "Dieses Design wird aktualisiert…",
+ "Update Moth to use this theme.": "Aktualisiere Moth, um dieses Design zu nutzen.",
+ "This theme file couldn't be verified.": "Diese Design-Datei konnte nicht geprüft werden.",
+ "This theme file couldn't be opened.": "Diese Design-Datei ließ sich nicht öffnen.",
+ "Download again": "Erneut herunterladen"
 }

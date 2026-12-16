@@ -1159,5 +1159,10 @@
  "Left out of the count.": "Bạn không còn được tính.",
  "Moth's user count": "Số người dùng Moth",
  "Keep me in": "Tính tôi vào",
- "Leave me out": "Đừng tính tôi"
+ "Leave me out": "Đừng tính tôi",
+ "Updating this theme…": "Đang cập nhật giao diện này…",
+ "Update Moth to use this theme.": "Hãy cập nhật Moth để dùng giao diện này.",
+ "This theme file couldn't be verified.": "Không thể xác minh tệp giao diện này.",
+ "This theme file couldn't be opened.": "Không thể mở tệp giao diện này.",
+ "Download again": "Tải lại"
 }

@@ -1195,5 +1195,10 @@
  "Left out of the count.": "Sinua ei enää lasketa.",
  "Moth's user count": "Mothin käyttäjälaskenta",
  "Keep me in": "Laske minut",
- "Leave me out": "Älä laske minua"
+ "Leave me out": "Älä laske minua",
+ "Updating this theme…": "Päivitetään tätä teemaa…",
+ "Update Moth to use this theme.": "Päivitä Moth käyttääksesi tätä teemaa.",
+ "This theme file couldn't be verified.": "Tätä teematiedostoa ei voitu varmentaa.",
+ "This theme file couldn't be opened.": "Tätä teematiedostoa ei voitu avata.",
+ "Download again": "Lataa uudelleen"
 }

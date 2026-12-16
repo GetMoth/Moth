@@ -1195,5 +1195,10 @@
  "Left out of the count.": "Már nem számolunk veled.",
  "Moth's user count": "A Moth felhasználószáma",
  "Keep me in": "Számolj velem",
- "Leave me out": "Ne számolj velem"
+ "Leave me out": "Ne számolj velem",
+ "Updating this theme…": "Ez a téma frissül…",
+ "Update Moth to use this theme.": "Frissítsd a Moth-ot a téma használatához.",
+ "This theme file couldn't be verified.": "Ezt a témafájlt nem sikerült ellenőrizni.",
+ "This theme file couldn't be opened.": "Ezt a témafájlt nem sikerült megnyitni.",
+ "Download again": "Letöltés újra"
 }

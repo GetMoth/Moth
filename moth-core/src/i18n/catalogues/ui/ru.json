@@ -1260,5 +1260,10 @@
  "Left out of the count.": "Вы больше не учитываетесь.",
  "Moth's user count": "Подсчёт пользователей Moth",
  "Keep me in": "Учитывать меня",
- "Leave me out": "Не учитывать меня"
+ "Leave me out": "Не учитывать меня",
+ "Updating this theme…": "Обновляем эту тему…",
+ "Update Moth to use this theme.": "Обнови Moth, чтобы использовать эту тему.",
+ "This theme file couldn't be verified.": "Не удалось проверить файл этой темы.",
+ "This theme file couldn't be opened.": "Не удалось открыть файл этой темы.",
+ "Download again": "Скачать снова"
 }

@@ -1228,5 +1228,10 @@
  "Left out of the count.": "Tu vairs netiec skaitīts.",
  "Moth's user count": "Moth lietotāju skaits",
  "Keep me in": "Skaitīt mani",
- "Leave me out": "Neskaitīt mani"
+ "Leave me out": "Neskaitīt mani",
+ "Updating this theme…": "Šī tēma tiek atjaunināta…",
+ "Update Moth to use this theme.": "Atjaunini Moth, lai izmantotu šo tēmu.",
+ "This theme file couldn't be verified.": "Šo tēmas failu neizdevās pārbaudīt.",
+ "This theme file couldn't be opened.": "Šo tēmas failu neizdevās atvērt.",
+ "Download again": "Lejupielādēt vēlreiz"
 }

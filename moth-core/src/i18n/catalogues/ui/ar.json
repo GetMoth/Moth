@@ -1313,5 +1313,10 @@
  "Left out of the count.": "لم تعد ضمن العدّ.",
  "Moth's user count": "عدد مستخدمي Moth",
  "Keep me in": "أبقني ضمن العدّ",
- "Leave me out": "استبعدني"
+ "Leave me out": "استبعدني",
+ "Updating this theme…": "جارٍ تحديث هذه السمة…",
+ "Update Moth to use this theme.": "حدّث Moth لاستخدام هذه السمة.",
+ "This theme file couldn't be verified.": "تعذّر التحقق من ملف هذه السمة.",
+ "This theme file couldn't be opened.": "تعذّر فتح ملف هذه السمة.",
+ "Download again": "نزّلها مجددًا"
 }

@@ -1195,5 +1195,10 @@
  "Left out of the count.": "Sind ei loeta enam.",
  "Moth's user count": "Mothi kasutajate loendus",
  "Keep me in": "Arvesta mind",
- "Leave me out": "Ära arvesta mind"
+ "Leave me out": "Ära arvesta mind",
+ "Updating this theme…": "Seda teemat uuendatakse…",
+ "Update Moth to use this theme.": "Selle teema kasutamiseks uuenda Mothi.",
+ "This theme file couldn't be verified.": "Seda teemafaili ei õnnestunud kontrollida.",
+ "This theme file couldn't be opened.": "Seda teemafaili ei õnnestunud avada.",
+ "Download again": "Laadi uuesti alla"
 }

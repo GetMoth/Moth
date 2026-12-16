@@ -1217,5 +1217,10 @@
  "Left out of the count.": "את/ה כבר לא נספר/ת.",
  "Moth's user count": "ספירת המשתמשים של Moth",
  "Keep me in": "לספור אותי",
- "Leave me out": "לא לספור אותי"
+ "Leave me out": "לא לספור אותי",
+ "Updating this theme…": "מעדכנים את ערכת הנושא…",
+ "Update Moth to use this theme.": "יש לעדכן את Moth כדי להשתמש בערכת הנושא הזו.",
+ "This theme file couldn't be verified.": "לא ניתן היה לאמת את קובץ ערכת הנושא.",
+ "This theme file couldn't be opened.": "לא ניתן היה לפתוח את קובץ ערכת הנושא.",
+ "Download again": "הורדה מחדש"
 }
