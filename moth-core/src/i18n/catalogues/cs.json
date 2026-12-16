@@ -4014,5 +4014,6 @@
   "{}, was {}": "{}, dříve {}",
   "Recap for {}": "Shrnutí za {}",
   "Play your recap for {}": "Přehrát shrnutí za {}",
-  "Your recap for {} fills in as you play": "Shrnutí za {} se plní, jak hraješ"
+  "Your recap for {} fills in as you play": "Shrnutí za {} se plní, jak hraješ",
+  "Starring Moth on GitHub isn't set up in this copy of Moth.": "Přidání hvězdičky Moth na GitHubu není v této kopii Moth nastavené."
 }

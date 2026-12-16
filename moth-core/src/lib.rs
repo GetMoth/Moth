@@ -158,6 +158,7 @@ pub mod sync;
 pub mod sync_compat;
 pub mod sync_failure;
 pub mod sync_status;
+pub mod star_nudge;
 pub mod stats;
 pub mod store_answer;
 pub mod store_playtime;

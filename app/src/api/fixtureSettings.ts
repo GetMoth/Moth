@@ -109,6 +109,11 @@ type Api = Pick<
   | "getDataCopyNotice"
   | "getHltbNotice"
   | "dismissDataCopyNotice"
+  | "getStarNudge"
+  | "starStart"
+  | "starStatus"
+  | "starCancel"
+  | "dismissStarNudge"
   | "getWatcherNotice"
   | "restartWatcher"
   | "openSupportLink"
@@ -289,6 +294,11 @@ export function settingsFixture(): { api: Api; owns(token: string): boolean; und
     getDataCopyNotice: () => Promise.resolve(null),
     getHltbNotice: () => Promise.resolve(null),
     dismissDataCopyNotice: () => Promise.resolve(),
+    getStarNudge: () => Promise.resolve({ show: false, available: false }),
+    starStart: () => Promise.resolve({ state: "waiting", user_code: "WDJB-MJHT", verification_uri: "https://github.com/login/device", expires_in: 900 }),
+    starStatus: () => Promise.resolve({ state: "idle" }),
+    starCancel: () => Promise.resolve(),
+    dismissStarNudge: () => Promise.resolve(),
     getWatcherNotice: () => Promise.resolve(null),
     restartWatcher: () => Promise.resolve(null),
     openSupportLink: () => Promise.resolve(),

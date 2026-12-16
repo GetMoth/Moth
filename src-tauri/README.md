@@ -2209,6 +2209,25 @@ impure loaders and commands in `src/{settings,profile,support,public_page,onboar
   plugin always reports granted on desktop, so a system "denied" (mobile) wins and otherwise Moth's own record decides. The
   Settings banner shows only while denied. "Not now" needs no call and records nothing.
 
+## Star Moth on GitHub (2026-12-16, `src/github_star.rs`, `moth-core/src/star_nudge.rs`)
+
+- **Device flow, no secret.** `star_start(openBrowser)` posts `client_id` (`moth_core::star_nudge::GITHUB_CLIENT_ID`, a GitHub App whose
+  only permission is Starring) to `github.com/login/device/code` and answers `StarFlow::Waiting { user_code, verification_uri, expires_in }`
+  with GitHub's own `expires_in`. A thread polls `login/oauth/access_token` at GitHub's `interval` (+5 s on `slow_down`) until
+  `expired_token`, `access_denied`, a token, or the code's lifetime passes; a token goes straight into one
+  `PUT api.github.com/user/starred/GetMoth/Moth` (204 = `Done`) and is dropped. It is never stored, never logged, and `StarFlow`
+  has no field for it (`diag.rs` leak test runs the flow). No answer, an unreadable answer or a refused PUT read as `Offline`.
+  https only, 30 s timeout, 16 KB answers, no redirects.
+- **One flow at a time.** `star_status` reads it, `star_cancel` and a new `star_start` replace it; a replaced run's thread stops at its next poll
+  and never writes its outcome.
+- **The nudge.** `get_star_nudge` answers `StarNudge { show, available }`. `available` is false while the Client ID is empty: the
+  Plan line and the About row stay hidden and `star_start` refuses. `show` comes from `star_nudge::show_nudge`, the one place the
+  trigger lives: state `not_shown`, not during first run, not while recording, a game finished in Moth (not "before Moth") or a
+  saved monthly recap, `tracking_since` at least 7 days ago, sessions on 3 different local days.
+- **State.** `settings_values.star_nudge` = `not_shown`/`dismissed`/`starred`, device-only like every other value (so not in
+  backups, cleared by Delete all). `dismiss_star_nudge` writes `dismissed`, Done writes `starred` through the writer; neither
+  overwrites `starred`. Not writable through `set_setting`.
+
 ## Imported hours, import/export, delete, Steam setup (Phase 10 data)
 
 **Imported hours** (`imported_hours.rs`, table `imported_hours`): one undated number per game from a

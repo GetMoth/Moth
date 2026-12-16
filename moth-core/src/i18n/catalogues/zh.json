@@ -3567,5 +3567,6 @@
   "{}, was {}": "{}，之前 {}",
   "Recap for {}": "{}回顾",
   "Play your recap for {}": "播放你的{}回顾",
-  "Your recap for {} fills in as you play": "你的{}回顾会随着游玩逐步填充"
+  "Your recap for {} fills in as you play": "你的{}回顾会随着游玩逐步填充",
+  "Starring Moth on GitHub isn't set up in this copy of Moth.": "此 Moth 副本未设置在 GitHub 上为 Moth 加星。"
 }

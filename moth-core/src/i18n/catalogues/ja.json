@@ -2765,5 +2765,6 @@
   "{}, was {}": "{}（以前は {}）",
   "Recap for {}": "{} のまとめ",
   "Play your recap for {}": "{} のまとめを再生",
-  "Your recap for {} fills in as you play": "{} のまとめはプレイすると埋まっていきます"
+  "Your recap for {} fills in as you play": "{} のまとめはプレイすると埋まっていきます",
+  "Starring Moth on GitHub isn't set up in this copy of Moth.": "このMothでは、GitHubでMothにスターを付ける機能が設定されていません。"
 }

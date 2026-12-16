@@ -7357,6 +7357,11 @@
   "where": "moth-core/src/data_export.rs:29"
  },
  {
+  "key": "Starring Moth on GitHub isn't set up in this copy of Moth.",
+  "placeholders": 0,
+  "where": "moth-core/src/star_nudge.rs:20"
+ },
+ {
   "key": "Start Moth when you log in",
   "placeholders": 0,
   "where": "moth-core/src/settings_view/groups.rs:182"

@@ -3780,5 +3780,6 @@
   "{}, was {}": "{}, antes {}",
   "Recap for {}": "Retrospectiva de {}",
   "Play your recap for {}": "Reproduzir a sua retrospectiva de {}",
-  "Your recap for {} fills in as you play": "A sua retrospectiva de {} se preenche conforme você joga"
+  "Your recap for {} fills in as you play": "A sua retrospectiva de {} se preenche conforme você joga",
+  "Starring Moth on GitHub isn't set up in this copy of Moth.": "Dar uma estrela ao Moth no GitHub não está configurado nesta cópia do Moth."
 }

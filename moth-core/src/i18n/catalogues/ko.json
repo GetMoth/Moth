@@ -3567,5 +3567,6 @@
   "{}, was {}": "{}, 이전 {}",
   "Recap for {}": "{} 요약",
   "Play your recap for {}": "{} 요약 재생",
-  "Your recap for {} fills in as you play": "플레이하면 {} 요약이 채워져요"
+  "Your recap for {} fills in as you play": "플레이하면 {} 요약이 채워져요",
+  "Starring Moth on GitHub isn't set up in this copy of Moth.": "이 Moth에는 GitHub에서 Moth에 별표를 주는 기능이 설정되어 있지 않아요."
 }

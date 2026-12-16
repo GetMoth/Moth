@@ -3564,5 +3564,6 @@
   "{}, was {}": "{}, trước đây {}",
   "Recap for {}": "Tóm tắt {}",
   "Play your recap for {}": "Phát bản tóm tắt {} của bạn",
-  "Your recap for {} fills in as you play": "Bản tóm tắt {} được điền dần khi bạn chơi"
+  "Your recap for {} fills in as you play": "Bản tóm tắt {} được điền dần khi bạn chơi",
+  "Starring Moth on GitHub isn't set up in this copy of Moth.": "Tính năng gắn sao cho Moth trên GitHub chưa được thiết lập trong bản Moth này."
 }

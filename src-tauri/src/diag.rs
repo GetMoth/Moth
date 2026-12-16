@@ -361,6 +361,16 @@ mod leak_tests {
         let make = |_: Vec<String>| -> Box<dyn crate::phone_usage::UsageProvider> { Box::new(Fake) };
         crate::phone_usage::run_import(&a, &make, 2_000_000, &0).unwrap();
 
+        let github_token = "leak-marker-github-token";
+        markers.push(github_token.to_string());
+        let github = crate::stub_http::serve(move |t| match t {
+            "/login/oauth/access_token" => (200, format!(r#"{{"access_token":"{github_token}"}}"#)),
+            _ => (204, String::new()),
+        });
+        let device = moth_core::star_nudge::DeviceCode { device_code: "d".into(), user_code: "U".into(), verification_uri: "https://github.com/login/device".into(), expires_in: 900, interval: 1 };
+        let hosts = crate::github_star::Hosts { login: github.base.clone(), api: github.base.clone() };
+        assert_eq!(crate::github_star::run(&crate::github_star::client().unwrap(), &hosts, "Iv1.test", &device, || true, |_| {}), Some(moth_core::star_nudge::StarFlow::Done));
+
         let state = crate::commands::AppState { data_dir: dir.clone(), repo_root: dir.clone() };
         let checked = crate::check_device::gather(moth_core::i18n::Lang::English, &state, &crate::wiping::Wiping::default(), false).unwrap();
         let archives = [true, false].map(|titles| crate::dev_export_gather::archive(&state, titles).unwrap());

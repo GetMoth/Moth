@@ -1,4 +1,6 @@
 import type { HltbNotice } from "../bindings/HltbNotice";
+import type { StarFlow } from "../bindings/StarFlow";
+import type { StarNudge } from "../bindings/StarNudge";
 import type { PricesSetup } from "../bindings/PricesSetup";
 import type { DealsView } from "../bindings/DealsView";
 import type { FileDrag } from "../bindings/FileDrag";
@@ -536,6 +538,15 @@ export interface MothApi {
   /** Why game lengths can't be fetched, while that holds; null once HowLongToBeat works again. */
   getHltbNotice(): Promise<HltbNotice | null>;
   dismissDataCopyNotice(): Promise<void>;
+  /** Whether the Plan line asks for a GitHub star, and whether starring is set up at all (the About row). */
+  getStarNudge(): Promise<StarNudge>;
+  /** Asks GitHub for a code; `openBrowser` opens github.com/login/device here (false on TV, which shows a QR code). Rejects when no GitHub App is set up. */
+  starStart(openBrowser: boolean): Promise<StarFlow>;
+  /** Where the star flow is now; poll it while waiting. */
+  starStatus(): Promise<StarFlow>;
+  starCancel(): Promise<void>;
+  /** "Not now", or Close after Done: the Plan line never shows again on this device. */
+  dismissStarNudge(): Promise<void>;
   /** The Needs-you item while Moth is not recording; null when it is. */
   getWatcherNotice(): Promise<WatcherNotice | null>;
   /** Restarts the recorder now; answers with the notice that still applies. */

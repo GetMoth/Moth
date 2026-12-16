@@ -3830,5 +3830,6 @@
   "{}, was {}": "{}, היה {}",
   "Recap for {}": "סיכום {}",
   "Play your recap for {}": "הפעל את הסיכום שלך ל-{}",
-  "Your recap for {} fills in as you play": "הסיכום שלך ל-{} מתמלא תוך כדי משחק"
+  "Your recap for {} fills in as you play": "הסיכום שלך ל-{} מתמלא תוך כדי משחק",
+  "Starring Moth on GitHub isn't set up in this copy of Moth.": "הוספת כוכב ל-Moth ב-GitHub לא מוגדרת בעותק הזה של Moth."
 }

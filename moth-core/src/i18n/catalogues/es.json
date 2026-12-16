@@ -3758,5 +3758,6 @@
   "{}, was {}": "{}, antes {}",
   "Recap for {}": "Resumen de {}",
   "Play your recap for {}": "Ver tu resumen de {}",
-  "Your recap for {} fills in as you play": "Tu resumen de {} se llena según juegas"
+  "Your recap for {} fills in as you play": "Tu resumen de {} se llena según juegas",
+  "Starring Moth on GitHub isn't set up in this copy of Moth.": "Dar una estrella a Moth en GitHub no está configurado en esta copia de Moth."
 }

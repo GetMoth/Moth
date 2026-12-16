@@ -3686,5 +3686,6 @@
   "{}, was {}": "{}, ennen {}",
   "Recap for {}": "Katsaus: {}",
   "Play your recap for {}": "Toista katsauksesi ({})",
-  "Your recap for {} fills in as you play": "Katsauksesi ({}) täyttyy pelatessasi"
+  "Your recap for {} fills in as you play": "Katsauksesi ({}) täyttyy pelatessasi",
+  "Starring Moth on GitHub isn't set up in this copy of Moth.": "Tähden antamista Mothille GitHubissa ei ole otettu käyttöön tässä Mothin kopiossa."
 }

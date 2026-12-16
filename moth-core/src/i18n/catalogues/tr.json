@@ -3626,5 +3626,6 @@
   "{}, was {}": "{}, önceden {}",
   "Recap for {}": "{} özeti",
   "Play your recap for {}": "{} özetini oynat",
-  "Your recap for {} fills in as you play": "{} özetin oynadıkça dolar"
+  "Your recap for {} fills in as you play": "{} özetin oynadıkça dolar",
+  "Starring Moth on GitHub isn't set up in this copy of Moth.": "Moth'a GitHub'da yıldız verme, bu Moth kopyasında ayarlanmamış."
 }

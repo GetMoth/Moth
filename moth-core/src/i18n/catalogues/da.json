@@ -3689,5 +3689,6 @@
   "{}, was {}": "{}, var {}",
   "Recap for {}": "Oversigt for {}",
   "Play your recap for {}": "Afspil din oversigt for {}",
-  "Your recap for {} fills in as you play": "Oversigten for {} udfyldes, mens du spiller"
+  "Your recap for {} fills in as you play": "Oversigten for {} udfyldes, mens du spiller",
+  "Starring Moth on GitHub isn't set up in this copy of Moth.": "Stjerne til Moth på GitHub er ikke sat op i denne kopi af Moth."
 }

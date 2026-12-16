@@ -4131,5 +4131,6 @@
   "{}, was {}": "{}, було {}",
   "Recap for {}": "Підсумок за {}",
   "Play your recap for {}": "Відтворити підсумок за {}",
-  "Your recap for {} fills in as you play": "Підсумок за {} наповнюється, поки ти граєш"
+  "Your recap for {} fills in as you play": "Підсумок за {} наповнюється, поки ти граєш",
+  "Starring Moth on GitHub isn't set up in this copy of Moth.": "Зірку для Moth на GitHub не налаштовано в цій копії Moth."
 }
