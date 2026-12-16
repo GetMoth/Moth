@@ -549,7 +549,7 @@ export interface MothApi {
   /** Where the star flow is now; poll it while waiting. */
   starStatus(): Promise<StarFlow>;
   starCancel(): Promise<void>;
-  /** "Not now", or Close after Done: the Plan line never shows again on this device. */
+  /** "Not now", or Close after Done: the Plan line is hidden for a week (a star hides it for good). */
   dismissStarNudge(): Promise<void>;
   /** The Needs-you item while Moth is not recording; null when it is. */
   getWatcherNotice(): Promise<WatcherNotice | null>;
