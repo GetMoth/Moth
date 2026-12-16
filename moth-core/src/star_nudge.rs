@@ -6,8 +6,8 @@ use serde::{Deserialize, Serialize};
 
 use crate::i18n::i18n_key;
 
-/// The Moth GitHub App's Client ID (Starring read/write only). Empty: the nudge and the About row are never offered.
-pub const GITHUB_CLIENT_ID: &str = "";
+/// The Client ID of GetMoth's "Moth Tracker" GitHub App (github.com/apps/moth-tracker; Starring read/write only, Device Flow on).
+pub const GITHUB_CLIENT_ID: &str = "Iv23liWB1jL100tJ3qVe";
 pub const REPO: &str = "GetMoth/Moth";
 /// The device-only setting: `not_shown`, `starred` or `snoozed:YYYY-MM-DD` (the first day the nudge shows again).
 pub const STATE_KEY: &str = "star_nudge";
@@ -180,8 +180,8 @@ mod tests {
     }
 
     #[test]
-    fn the_shipped_client_id_is_empty_until_the_github_app_exists() {
-        assert_eq!(client_id(), None);
+    fn the_shipped_client_id_is_the_moth_tracker_app_and_bad_ids_are_refused() {
+        assert_eq!(client_id(), Some("Iv23liWB1jL100tJ3qVe"));
         assert_eq!(client_id_in(" Iv23liAbC.d_e-F "), Some("Iv23liAbC.d_e-F"));
         assert_eq!(client_id_in("a b"), None);
     }
