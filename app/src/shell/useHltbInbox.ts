@@ -11,7 +11,7 @@ const POLL_MS = 10 * 60_000;
 export function useHltbInbox() {
   const api = useApi();
   const { revision } = useShell();
-  const { openTypeLengths, openIgdbKey } = useOverlays();
+  const { openTypeLengths } = useOverlays();
   const [notice, setNotice] = useState<HltbNotice | null>(null);
 
   useEffect(() => {
@@ -41,12 +41,11 @@ export function useHltbInbox() {
               sub: notice.sub,
               actions: [
                 { id: "lengths", label: t("Type lengths"), icon: "pencil-simple", run: openTypeLengths },
-                { id: "igdb", label: t("Add an IGDB key"), icon: "key", run: openIgdbKey },
               ],
             },
           ]
         : [],
-    [notice, openTypeLengths, openIgdbKey],
+    [notice, openTypeLengths],
   );
   useInboxItems("hltb", items);
 }

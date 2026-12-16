@@ -512,7 +512,7 @@ fn write_library_scenes() {
     assert!(cards[2].1.overview.plan.as_ref().unwrap().late.is_some(), "Pentiment should miss its deadline");
     assert_eq!(cards[1].1.header.copies.as_ref().unwrap().label, "2 copies · Steam, GOG");
     let no_length = cards.last().unwrap().1.overview.main_time.as_ref().expect("a box to type the length");
-    assert_eq!((no_length.hours, no_length.hint.as_deref()), (None, Some("HowLongToBeat refused the request. Moth tries again by itself.")));
+    assert_eq!((no_length.hours, no_length.hint.as_deref()), (None, Some("HowLongToBeat refused the request. Moth uses IGDB meanwhile.")));
 }
 
 pub(crate) fn scene_langs() -> Vec<&'static str> {

@@ -16,7 +16,7 @@ async function mount(notice: { title: string; sub: string } | null) {
   const reg = new Registry<InboxItem>(inboxSig);
   const shell = { inboxItems: reg, go: vi.fn(), revision: 0 } as unknown as ShellApi;
   const api = { ...unavailableApi, getHltbNotice: () => Promise.resolve(notice) };
-  const overlays = { openIgdbKey: vi.fn(), openTypeLengths: vi.fn() } as unknown as Overlays;
+  const overlays = { openTypeLengths: vi.fn() } as unknown as Overlays;
   await act(async () => {
     render(
       <ApiContext.Provider value={api}>
@@ -32,19 +32,14 @@ async function mount(notice: { title: string; sub: string } | null) {
 }
 
 describe("useHltbInbox", () => {
-  it("says why lengths can't be fetched and offers Type lengths and the IGDB key", async () => {
-    const { reg, overlays } = await mount({ title: "Game lengths can't be fetched", sub: "HowLongToBeat refused the request. Moth tries again by itself; 3 games have no length until then." });
+  it("says why lengths can't be fetched and offers only Type lengths", async () => {
+    const { reg, overlays } = await mount({ title: "Game lengths can't be fetched", sub: "HowLongToBeat refused the request. Moth uses IGDB meanwhile; 3 games have no length." });
     const item = reg.snapshot()[0]!;
     expect(item.title).toBe("Game lengths can't be fetched");
-    expect(item.sub).toContain("3 games have no length until then");
-    expect(item.actions.map((a) => [a.label, a.icon])).toEqual([
-      ["Type lengths", "pencil-simple"],
-      ["Add an IGDB key", "key"],
-    ]);
+    expect(item.sub).toContain("3 games have no length");
+    expect(item.actions.map((a) => [a.label, a.icon])).toEqual([["Type lengths", "pencil-simple"]]);
     await act(async () => item.actions[0]!.run());
     expect(overlays.openTypeLengths).toHaveBeenCalledTimes(1);
-    await act(async () => item.actions[1]!.run());
-    expect(overlays.openIgdbKey).toHaveBeenCalledTimes(1);
   });
 
   it("shows nothing when lengths work", async () => {

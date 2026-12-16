@@ -439,14 +439,9 @@
   "Saved a full backup to {}.": "フルバックアップを {} に保存しました。",
   "Game lengths can't be fetched": "ゲームの長さを取得できません",
   "No length yet · {}": "長さはまだありません · {}",
-  "No length yet, so there's no finish date. Type one on the game's card, or add an IGDB key in Settings > Prices & covers.": "長さがまだないため、終了日がありません。ゲームのカードで入力するか、設定 > 価格とカバーでIGDBキーを追加してください。",
-  "No lengths yet, so there are no dates. Type a length on a game's card, or add an IGDB key in Settings > Prices & covers.": "長さがまだないため、日付がありません。ゲームのカードで長さを入力するか、設定 > 価格とカバーでIGDBキーを追加してください。",
   "No source lists a length for this game.": "このゲームの長さを載せているソースはありません。",
-  "{2}. Moth tries again by itself; {1} game has no length until then.": "{2}。Mothが自動でもう一度試します。それまで{1}本のゲームに長さはありません。",
-  "{2}. Moth tries again by itself; {1} games have no length until then.|other": "{2}。Mothが自動でもう一度試します。それまで{1}本のゲームに長さはありません。",
   "{} game has no length yet, so it isn't on the timeline.": "{}本のゲームはまだ長さがないため、タイムラインに入りません。",
   "{} games have no length yet, so they aren't on the timeline.|other": "{}本のゲームはまだ長さがないため、タイムラインに入りません。",
-  "{}. Moth tries again by itself.": "{}。Mothが自動でもう一度試します。",
   "Saved view {}.": "ビュー {} を保存しました。",
   "Saved {} to {}.": "{} を {} に保存しました。",
   "Saves in a newer format. Update Moth here.": "新しい形式で保存されています。ここで Moth をアップデートしてください。",
@@ -2765,5 +2760,10 @@
   "{}, was {}": "{}（以前は {}）",
   "Recap for {}": "{} のまとめ",
   "Play your recap for {}": "{} のまとめを再生",
-  "Your recap for {} fills in as you play": "{} のまとめはプレイすると埋まっていきます"
+  "Your recap for {} fills in as you play": "{} のまとめはプレイすると埋まっていきます",
+  "{}. Moth uses IGDB meanwhile.": "{}。その間はMothがIGDBを使います。",
+  "{2}. Moth uses IGDB meanwhile; {1} game has no length.": "{2}。その間はMothがIGDBを使います。{1}本のゲームに長さはありません。",
+  "{2}. Moth uses IGDB meanwhile; {1} games have no length.|other": "{2}。その間はMothがIGDBを使います。{1}本のゲームに長さはありません。",
+  "No length yet, so there's no finish date. Type one on the game's card.": "長さがまだないため、終了日がありません。ゲームのカードで入力してください。",
+  "No lengths yet, so there are no dates. Type a length on a game's card.": "長さがまだないため、日付がありません。ゲームのカードで長さを入力してください。"
 }

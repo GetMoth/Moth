@@ -297,7 +297,7 @@ pub fn first_three_view(lang: Lang, input: &FirstRunInput, case: Case) -> Option
     let known = input.cards.iter().filter(|c| c.length().is_some()).count();
     let settled_without_length = !input.lengths_pending && picks.iter().any(|p| p.left_hours.is_none());
     let plan_line = if settled_without_length && picks.iter().all(|p| p.left_hours.is_none()) {
-        tr(lang, "No lengths yet, so there are no dates. Type a length on a game's card, or add an IGDB key in Settings > Prices & covers.")
+        tr(lang, "No lengths yet, so there are no dates. Type a length on a game's card.")
     } else {
         first_three_plan_line(lang, &picks, input.hours_per_week, input.today, (known, input.cards.len()))
     };
@@ -443,7 +443,7 @@ mod tests {
         input.lengths_pending = false;
         let view = first_three_view(Lang::English, &input, Case::Usual).unwrap();
         assert_eq!(view.picks[0].left_label, "No length yet");
-        assert!(view.plan_line.contains("IGDB") && !view.plan_line.contains("still arriving"));
+        assert!(view.plan_line.contains("Type a length") && !view.plan_line.contains("still arriving"));
         input.lengths_pending = true;
         let view = first_three_view(Lang::English, &input, Case::Usual).unwrap();
         assert_eq!(view.picks[0].left_label, "Estimating…");

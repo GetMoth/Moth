@@ -6,7 +6,7 @@ import { messageOf } from "../../shell/useUndoable";
 
 export type IgdbSaved = { kind: "loading" } | { kind: "yes" } | { kind: "no" } | { kind: "error"; message: string };
 
-/** Whether an IGDB key is saved, and saving one: Settings › Prices & covers › IGDB and the "Add an IGDB key" dialog share it. */
+/** Whether an IGDB key is saved, and saving one: Settings › Prices & covers › IGDB. */
 export function useIgdbKey() {
   const api = useApi();
   const toast = useToast();

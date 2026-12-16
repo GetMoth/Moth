@@ -260,7 +260,7 @@
     "main_time": {
       "label": "Main story",
       "hours": null,
-      "hint": "HowLongToBeat refused the request. Moth tries again by itself."
+      "hint": "HowLongToBeat refused the request. Moth uses IGDB meanwhile."
     },
     "lengths": null
   },

@@ -1261,20 +1261,18 @@ of this section.
   fetches one twice, and resolves each `src` with `Url::join`, so an absolute CDN address is used as it is.
   The two regexes are compiled once (`OnceLock`) and the run uses one pooled client.
 - Without a length a game has no date. There is no bundled length list (decision D1) and no guessed 10 h; every
-  place says "No length yet" and offers the same two fixes, typing the main story hours or adding an IGDB key
-  (approved design, 2026-12-03):
+  place says "No length yet" and offers typing the main story hours; since 0.1.3 Moth's relay fills lengths from
+  IGDB without a key, so no place asks for a key any more (0.1.4; Settings › Prices & covers › IGDB keeps the key
+  fields). Approved design, 2026-12-03:
   - Plan (desktop and phone Queue, TV Plan panel): `PlanView.no_length` ("N games have no length yet, so they
-    aren't on the timeline.") as an amber strip with Type lengths and Add an IGDB key. `PlanView.no_length_games`
+    aren't on the timeline.") as an amber strip with Type lengths. `PlanView.no_length_games`
     lists those queued games (name, "No length yet · Steam") for the "Type game lengths" dialog, which saves each
     typed time through `set_main_time`, as the card does.
   - The card: with no hours the main-story box is a column of its own: "No length yet", the reason
-    (`Problem::game_note`: "HowLongToBeat refused the request. Moth tries again by itself."), the hours with Save,
-    and a link to the IGDB key dialog.
+    (`Problem::game_note`: "HowLongToBeat refused the request. Moth uses IGDB meanwhile.") and the hours with Save.
   - Notifications (`get_hltb_notice`): "Game lengths can't be fetched", the reason and how many queued games wait
-    for a length (counted from Plan's own view), with Type lengths and Add an IGDB key. It used to open Settings at
-    Extra sources, which moved to Prices & covers in the Settings redesign.
-  - The IGDB key dialog walks through getting a free Twitch key and saves with `set_igdb_key`, the same as
-    Settings › Prices & covers › IGDB. The dev fixture shows these with `?scene=no-length` (Plan) and
+    for a length (counted from Plan's own view: "... Moth uses IGDB meanwhile; 3 games have no length."), with
+    Type lengths. The dev fixture shows these with `?scene=no-length` (Plan) and
     `?cardScene=pentiment-no-length` (the card).
 - First run: once lengths stop arriving, picks without one say "No length yet" instead of "Estimating…".
 
