@@ -21,6 +21,8 @@ const view: UpdateView = {
   notes: null,
   notes_heading: "What's new",
   auto_check: true,
+  count_me: true,
+  count_note_seen: true,
   auto_check_label: "",
   auto_check_sub: "",
   checked_line: "Looked for updates today, 09:12",

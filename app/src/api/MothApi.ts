@@ -520,6 +520,12 @@ export interface MothApi {
   openLink(url: string): Promise<void>;
   /** "Later" on the update inbox item: it comes back with the next daily check. */
   deferUpdate(): Promise<void>;
+  /** The exact request the next anonymous count would send, or null when nothing would be sent (count off or note unseen). */
+  getCountRequest(): Promise<string | null>;
+  /** The "Count me in" switch under Updates. */
+  setCountMe(on: boolean): Promise<void>;
+  /** The one-time note about the count was shown. */
+  markCountNoteSeen(): Promise<void>;
   /** Opens the native picture dialog and sets the profile picture; null when it was closed. Rejects with a sentence when the file is refused. */
   chooseAvatar(options?: { firstRun?: boolean }): Promise<SettingsChange | null>;
   /** Back to the initial. */

@@ -176,7 +176,7 @@ pub fn start(app: &tauri::AppHandle) {
         if work.cancelled() {
             return;
         }
-        guarded("updates", || crate::updates::maybe_check(&state, &wiping));
+        guarded("updates", || crate::updates::maybe_check(&state, &wiping, !cfg!(target_os = "android")));
         if work.cancelled() {
             return;
         }

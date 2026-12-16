@@ -70,6 +70,8 @@ const SAMPLE_UPDATE: UpdateView = {
   notes: null,
   notes_heading: "What's new",
   auto_check: true,
+  count_me: true,
+  count_note_seen: true,
   auto_check_label: "Look for updates automatically",
   checked_line: "Looked for updates today, 09:12",
   inbox: null,
@@ -101,6 +103,9 @@ type Api = Pick<
   | "themePack"
   | "downloadThemePacks"
   | "deferUpdate"
+  | "getCountRequest"
+  | "setCountMe"
+  | "markCountNoteSeen"
   | "chooseAvatar"
   | "clearAvatar"
   | "getShellPrefs"
@@ -286,6 +291,9 @@ export function settingsFixture(): { api: Api; owns(token: string): boolean; und
     downloadThemePacks: () => Promise.resolve({ added: [], failed: [], message: null }),
     importLicence: () => Promise.reject(new Error("Not a Moth key. Paste the whole text from the email.")),
     deferUpdate: () => Promise.resolve(),
+    getCountRequest: () => Promise.resolve(null),
+    setCountMe: () => Promise.resolve(),
+    markCountNoteSeen: () => Promise.resolve(),
     chooseAvatar: () => change("Profile picture changed.", () => void (settings.profile.avatar_url = SAMPLE_PICTURE)),
     clearAvatar: () => change("Profile picture removed.", () => void (settings.profile.avatar_url = null)),
     getShellPrefs: () => Promise.resolve({ display: structuredClone(settings.display), onboarding_done: onboardingDone, first_run_due: false, language: "en", rtl: false }),

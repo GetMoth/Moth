@@ -306,6 +306,9 @@ export interface Commands {
   get_whats_new: { args: null; result: ReleaseNotes | null };
   dismiss_whats_new: { args: null; result: void };
   defer_update: { args: null; result: void };
+  get_count_request: { args: null; result: string | null };
+  set_count_me: { args: { on: boolean }; result: void };
+  mark_count_note_seen: { args: null; result: void };
   take_update_notice: { args: null; result: UpdateNotice | null };
   start_nintendo_login: { args: null; result: void };
   open_connector_page: { args: { id: string }; result: void };
