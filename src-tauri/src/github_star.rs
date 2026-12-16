@@ -221,7 +221,7 @@ pub fn star_start(app: tauri::AppHandle, open_browser: bool) -> IpcResult<StarFl
     let started = start_with(Hosts::github(), client_id, move || {
         let state = tauri::Manager::state::<crate::writer::Writer>(&done_app);
         let app = done_app.clone();
-        let _ = state.submit("star_done", move || record(&tauri::Manager::state::<AppState>(&app).open()?, star_nudge::STARRED).map_err(|e| e.to_string()));
+        drop(state.submit("star_done", move || record(&tauri::Manager::state::<AppState>(&app).open()?, star_nudge::STARRED).map_err(|e| e.to_string())));
     });
     if let (true, StarFlow::Waiting { verification_uri, .. }) = (open_browser, &started) {
         if let Err(e) = crate::outer_env::open_url(verification_uri) {
