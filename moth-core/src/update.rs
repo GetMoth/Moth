@@ -9,6 +9,7 @@ use crate::i18n::{i18n_key, tr, tr_with, Lang};
 
 /// The one place the app asks whether a newer version exists.
 pub const MANIFEST_URL: &str = "https://updates.getmoth.app/v1/manifest.json";
+pub const COUNT_URL: &str = "https://updates.getmoth.app/v1/count";
 /// Asked only when `MANIFEST_URL` fails: the manifest attached to the newest GitHub release.
 pub const MANIFEST_FALLBACK_URL: &str = concat!("https://github.com/", crate::public_repo!(), "/releases/latest/download/update-manifest.json");
 /// Automatic checks run at most this often; the manual button waits `MANUAL_GAP_SECS`.
@@ -32,6 +33,57 @@ pub enum InstallKind {
     Deb,
     Rpm,
     Apk,
+}
+
+pub fn platform_name(kind: Option<InstallKind>, flatpak: bool) -> &'static str {
+    match kind {
+        Some(InstallKind::WindowsExe) => "windows",
+        Some(InstallKind::Apk) => "android",
+        _ if flatpak => "flatpak",
+        Some(InstallKind::AppImage) => "appimage",
+        Some(InstallKind::Deb) => "deb",
+        Some(InstallKind::Rpm) => "rpm",
+        None => "linux",
+    }
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CountStored {
+    #[serde(default)]
+    pub last_day: Option<String>,
+    #[serde(default)]
+    pub last_week: Option<String>,
+    #[serde(default)]
+    pub last_month: Option<String>,
+    #[serde(default)]
+    pub sent_ever: bool,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct CountFlags {
+    pub d: bool,
+    pub w: bool,
+    pub m: bool,
+    pub n: bool,
+    pub s: bool,
+}
+
+pub fn count_flags(now: chrono::DateTime<chrono::Utc>, stored: &CountStored, synced: bool) -> Option<(CountFlags, CountStored)> {
+    use chrono::Datelike;
+    let today = now.date_naive();
+    let last = stored.last_day.as_deref().and_then(|d| d.parse::<chrono::NaiveDate>().ok());
+    if last.is_some_and(|last| today <= last) {
+        return None;
+    }
+    let (week, month) = (format!("{}-W{:02}", today.iso_week().year(), today.iso_week().week()), format!("{:04}-{:02}", today.year(), today.month()));
+    let w = stored.last_week.as_deref() != Some(week.as_str());
+    let flags = CountFlags { d: true, w, m: stored.last_month.as_deref() != Some(month.as_str()), n: !stored.sent_ever, s: synced && w };
+    Some((flags, CountStored { last_day: Some(today.to_string()), last_week: Some(week), last_month: Some(month), sent_ever: true }))
+}
+
+pub fn count_query(platform: &str, f: &CountFlags) -> String {
+    let b = |v: bool| u8::from(v);
+    format!("p={platform}&d={}&w={}&m={}&n={}&s={}", b(f.d), b(f.w), b(f.m), b(f.n), b(f.s))
 }
 
 /// The AppImage file this process really runs from. `$APPIMAGE` is inherited by children, so it counts only
@@ -585,6 +637,8 @@ pub struct UpdateIn {
     /// The short reason the last check failed.
     pub failed: Option<String>,
     pub auto_check: bool,
+    pub count_me: bool,
+    pub count_note_seen: bool,
     /// "Later" was pressed on the inbox item within the last day.
     pub later: bool,
     /// The sync level this build speaks; none means `SyncLevel::THIS_BUILD` (tests pass others).
@@ -681,6 +735,8 @@ pub struct UpdateView {
     pub auto_check: bool,
     pub auto_check_label: String,
     pub auto_check_sub: String,
+    pub count_me: bool,
+    pub count_note_seen: bool,
     /// What Settings > About shows: "Looked for updates today, 09:12" style line.
     pub checked_line: String,
     pub inbox: Option<UpdateInbox>,
@@ -726,6 +782,8 @@ pub fn view(lang: Lang, i: &UpdateIn) -> UpdateView {
         notes: newer.filter(|m| has_notes(&m.notes)).map(|m| m.notes.clone()),
         notes_heading: tr(lang, "What's new"),
         auto_check: i.auto_check,
+        count_me: i.count_me,
+        count_note_seen: i.count_note_seen,
         auto_check_label: tr(lang, "Look for updates automatically"),
         checked_line: i.checked.as_deref().map_or_else(|| tr(lang, "Moth hasn't looked for updates yet."), |c| tr_with(lang, "Looked for updates {}.", &[c])),
         inbox: newer.filter(|_| status == UpdatePhase::Available).and_then(|m| match &i.failed_install {
@@ -1116,6 +1174,47 @@ mod tests {
         assert!(check_due(Some(100), 100 + AUTO_CHECK_EVERY_SECS, AUTO_CHECK_EVERY_SECS));
         assert!(check_due(Some(500), 100, MANUAL_GAP_SECS), "clock behind the last check");
         assert!(check_due(Some(100), 161, MANUAL_GAP_SECS) && !check_due(Some(100), 159, MANUAL_GAP_SECS));
+    }
+
+    fn utc(s: &str) -> chrono::DateTime<chrono::Utc> {
+        chrono::DateTime::parse_from_rfc3339(s).unwrap().with_timezone(&chrono::Utc)
+    }
+
+    fn sent(at: &str, stored: &CountStored, synced: bool) -> (CountFlags, CountStored) {
+        count_flags(utc(at), stored, synced).unwrap()
+    }
+
+    fn query_of(at: &str, stored: &CountStored, synced: bool) -> String {
+        count_query("deb", &sent(at, stored, synced).0)
+    }
+
+    #[test]
+    fn the_count_sends_each_flag_once_per_day_week_and_month() {
+        let first = sent("2026-12-16T09:00:00Z", &CountStored::default(), true);
+        assert_eq!(count_query("deb", &first.0), "p=deb&d=1&w=1&m=1&n=1&s=1", "a new install sends everything once");
+        assert!(count_flags(utc("2026-12-16T23:59:59Z"), &first.1, true).is_none(), "the same UTC day is counted once");
+        assert_eq!(query_of("2026-12-17T00:00:00Z", &first.1, true), "p=deb&d=1&w=0&m=0&n=0&s=0", "next day: the day only, and s waits for a new week");
+        assert_eq!(query_of("2026-12-21T10:00:00Z", &first.1, true), "p=deb&d=1&w=1&m=0&n=0&s=1", "Monday starts an ISO week");
+        let new_years_eve_week = sent("2026-12-30T10:00:00Z", &first.1, false).1;
+        assert_eq!(query_of("2027-01-01T10:00:00Z", &new_years_eve_week, true), "p=deb&d=1&w=0&m=1&n=0&s=0", "the 1st starts a month; 2027-01-01 is still ISO week 53 of 2026");
+        assert_eq!(query_of("2026-12-21T10:00:00Z", &first.1, false), "p=deb&d=1&w=1&m=0&n=0&s=0", "s only with a paired device");
+    }
+
+    #[test]
+    fn a_clock_set_back_counts_nothing_until_it_passes_the_last_counted_day() {
+        let stored = sent("2026-12-16T09:00:00Z", &CountStored::default(), false).1;
+        assert!(count_flags(utc("2026-12-10T09:00:00Z"), &stored, false).is_none());
+        assert!(count_flags(utc("2026-12-17T00:00:01Z"), &stored, false).is_some());
+    }
+
+    #[test]
+    fn the_platform_name_is_how_this_copy_was_installed() {
+        assert_eq!(platform_name(Some(InstallKind::WindowsExe), false), "windows");
+        assert_eq!(platform_name(Some(InstallKind::Apk), false), "android");
+        assert_eq!(platform_name(None, true), "flatpak");
+        assert_eq!(platform_name(Some(InstallKind::Deb), true), "flatpak", "the sandbox decides before any package guess");
+        assert_eq!([InstallKind::AppImage, InstallKind::Deb, InstallKind::Rpm].map(|k| platform_name(Some(k), false)), ["appimage", "deb", "rpm"]);
+        assert_eq!(platform_name(None, false), "linux");
     }
 
     #[test]

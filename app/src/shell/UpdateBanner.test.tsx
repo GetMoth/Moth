@@ -17,6 +17,8 @@ const base: UpdateView = {
   notes,
   notes_heading: "What's new",
   auto_check: true,
+  count_me: true,
+  count_note_seen: true,
   auto_check_label: "Look for updates automatically",
   auto_check_sub: "Once a day.",
   checked_line: "Looked for updates today, 09:12",

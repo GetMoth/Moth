@@ -627,6 +627,9 @@ fn invoke_handler() -> impl Fn(tauri::ipc::Invoke<tauri::Wry>) -> bool + Send + 
     updates::get_whats_new,
     updates::dismiss_whats_new,
     updates::defer_update,
+    updates::get_count_request,
+    updates::set_count_me,
+    updates::mark_count_note_seen,
     updates::take_update_notice,
     unofficial_connectors::start_nintendo_login,
     unofficial_connectors::open_connector_page,
@@ -855,6 +858,7 @@ fn on_run_event(app_handle: &tauri::AppHandle, event: tauri::RunEvent) {
   if matches!(event, tauri::RunEvent::Resumed) || is_window_resumed(&event) {
     secrets::clear_backoff();
     phone_games::on_resume(app_handle);
+    updates::on_resume(app_handle);
     lan_sync::nudge(app_handle);
   }
   if matches!(event, tauri::RunEvent::WindowEvent { event: tauri::WindowEvent::Focused(true), .. }) {

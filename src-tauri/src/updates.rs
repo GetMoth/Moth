@@ -8,11 +8,11 @@
 use rusqlite::Connection;
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicI32, Ordering};
 use std::time::Duration;
 
 use moth_core::i18n::{tr, tr_with, Lang};
-use moth_core::update::{self, answered, Asset, InstallError, InstallKind, Manifest, PendingInstall, ReleaseNotes, Settled, Source, UpdateIn, UpdateNotice, UpdateView};
+use moth_core::update::{self, answered, Asset, CountStored, InstallError, InstallKind, Manifest, PendingInstall, ReleaseNotes, Settled, Source, UpdateIn, UpdateNotice, UpdateView};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use tauri::{AppHandle, Emitter, Manager, State};
@@ -29,6 +29,7 @@ pub const CHECK_KEY: &str = "check_for_updates";
 const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 static BUSY: AtomicBool = AtomicBool::new(false);
+static COUNT_TRIED_DAY: AtomicI32 = AtomicI32::new(0);
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq)]
 struct State_ {
@@ -50,6 +51,12 @@ struct State_ {
     /// The Windows installer stopped with an error while Moth was still open; cleared by the next Update.
     #[serde(default)]
     install_error: Option<InstallError>,
+    #[serde(default)]
+    count_off: bool,
+    #[serde(default)]
+    count_note_seen: bool,
+    #[serde(default)]
+    count: CountStored,
 }
 
 static REMOTE_OFF: std::sync::Mutex<Vec<String>> = std::sync::Mutex::new(Vec::new());
@@ -132,13 +139,12 @@ fn get_body(url: &str, cap: usize) -> Result<Result<Vec<u8>, u16>, String> {
     Ok(Ok(body))
 }
 
-/// Reads the manifest at `url` and its detached signature at `url` + `.sig`, and trusts it only when the signature
 /// verifies against `key` over the exact bytes. With no key (the placeholder) nothing is fetched. A missing
 /// signature is a refusal, never a pass.
 pub fn fetch_manifest_from(url: &str, key: Option<&[u8; 32]>) -> Result<Manifest, String> {
     let Some(key) = key else { return Err(update::NO_KEY.into()) };
     let manifest = get_body(url, update::MAX_MANIFEST_BYTES)?.map_err(answered)?;
-    let sig = get_body(&format!("{url}{}", update::SIG_SUFFIX), update::MAX_SIG_BYTES)?.unwrap_or_default();
+    let sig = get_body(&format!("{}{}", url.split('?').next().unwrap_or(url), update::SIG_SUFFIX), update::MAX_SIG_BYTES)?.unwrap_or_default();
     update::read_signed_manifest(&manifest, &sig, Some(key)).map_err(|why| {
         if why == update::NO_KEY || why == update::BAD_SIG {
             return why;
@@ -181,7 +187,7 @@ fn build_view(dir: &Path, conn: &Connection, auto_check: bool, now: i64) -> Upda
         Settled::Failed(v) => Some(v),
         _ => None,
     };
-    update::view(crate::repo::language(conn), &UpdateIn { current: VERSION.into(), kind: install_kind(), checked: ago(s.last_checked, now), latest: s.latest, failed: s.failed, auto_check, later, from_fallback: s.latest_from_fallback, installed: s.installed_version, this_sync: None, peers: crate::sync_peers::peer_syncs(conn), failed_install, install_error: s.install_error })
+    update::view(crate::repo::language(conn), &UpdateIn { current: VERSION.into(), kind: install_kind(), checked: ago(s.last_checked, now), latest: s.latest, failed: s.failed, auto_check, count_me: !s.count_off, count_note_seen: s.count_note_seen, later, from_fallback: s.latest_from_fallback, installed: s.installed_version, this_sync: None, peers: crate::sync_peers::peer_syncs(conn), failed_install, install_error: s.install_error })
 }
 
 fn auto_check_on(conn: &rusqlite::Connection) -> bool {
@@ -232,15 +238,133 @@ impl Drop for Busy {
     }
 }
 
-/// The routines thread's daily look; does nothing while the switch is off, a delete is running or the gap has not passed.
-pub fn maybe_check(state: &AppState, wiping: &Wiping) {
-    if wiping.active() || state.open().map(|c| !auto_check_on(&c)).unwrap_or(true) {
+struct Endpoints<'a> {
+    manifest: &'a str,
+    fallback: &'a str,
+    count: &'a str,
+}
+
+const LIVE: Endpoints<'static> = Endpoints { manifest: update::MANIFEST_URL, fallback: update::MANIFEST_FALLBACK_URL, count: update::COUNT_URL };
+
+struct CountPlan {
+    query: String,
+    after: CountStored,
+    day: i32,
+}
+
+fn platform() -> &'static str {
+    update::platform_name(install_kind(), crate::flatpak::sandboxed())
+}
+
+fn synced(conn: &Connection) -> bool {
+    crate::sync_peers::peer_ids(conn).is_ok_and(|peers| !peers.is_empty())
+}
+
+fn count_plan(state: &State_, platform: &str, paired: bool, now: chrono::DateTime<chrono::Utc>) -> Option<CountPlan> {
+    use chrono::Datelike;
+    let day = now.date_naive().num_days_from_ce();
+    if state.count_off || !state.count_note_seen || COUNT_TRIED_DAY.load(Ordering::SeqCst) == day {
+        return None;
+    }
+    let (flags, after) = update::count_flags(now, &state.count, paired)?;
+    Some(CountPlan { query: update::count_query(platform, &flags), after, day })
+}
+
+fn with_query(url: &str, query: &str) -> String {
+    format!("{url}?{query}")
+}
+
+fn send_count(url: &str) -> bool {
+    let client = reqwest::blocking::Client::builder().redirect(reqwest::redirect::Policy::none()).user_agent(format!("Moth/{VERSION}")).timeout(CHECK_TIMEOUT).build();
+    client.and_then(|c| c.get(url).send()).is_ok_and(|r| r.status().is_success())
+}
+
+fn record_count(dir: &Path, wiping: &Wiping, after: CountStored) {
+    let mut s = load(dir);
+    s.count = after;
+    save_unless_wiping(dir, &s, wiping);
+}
+
+fn tick(dir: &Path, wiping: &Wiping, auto: bool, plan: Option<CountPlan>, now: i64, e: &Endpoints, key: Option<&[u8; 32]>) -> bool {
+    let mut counted = false;
+    let checked = auto
+        && check_with(dir, wiping, now, update::AUTO_CHECK_EVERY_SECS, || {
+            let primary = plan.as_ref().map_or_else(|| e.manifest.to_string(), |p| with_query(e.manifest, &p.query));
+            if let Some(p) = &plan {
+                COUNT_TRIED_DAY.store(p.day, Ordering::SeqCst);
+            }
+            let found = fetch_sources(dir, wiping, &primary, e.fallback, key);
+            counted = plan.is_some() && matches!(found, Ok((_, Source::Primary)));
+            found
+        });
+    let Some(plan) = plan else { return checked };
+    if !checked && !wiping.active() {
+        COUNT_TRIED_DAY.store(plan.day, Ordering::SeqCst);
+        counted = send_count(&with_query(e.count, &plan.query));
+    }
+    if counted {
+        record_count(dir, wiping, plan.after);
+    }
+    checked
+}
+
+pub fn maybe_check(state: &AppState, wiping: &Wiping, counting: bool) {
+    if wiping.active() {
+        return;
+    }
+    let Ok(conn) = state.open() else { return };
+    let auto = auto_check_on(&conn);
+    let now = chrono::Utc::now();
+    let plan = counting.then(|| count_plan(&load(&state.data_dir), platform(), synced(&conn), now)).flatten();
+    drop(conn);
+    if !auto && plan.is_none() {
         return;
     }
     let Some(_busy) = Busy::take() else { return };
-    if check_with(&state.data_dir, wiping, now_secs(), update::AUTO_CHECK_EVERY_SECS, || fetch_manifest(&state.data_dir, wiping)) {
+    if tick(&state.data_dir, wiping, auto, plan, now.timestamp(), &LIVE, update::update_key().as_ref()) {
         log::info!("update check done");
     }
+}
+
+pub fn on_resume(app: &AppHandle) {
+    if !cfg!(target_os = "android") {
+        return;
+    }
+    let Some(tasks) = crate::tasks::Tasks::of(app) else { return };
+    let app = app.clone();
+    tasks.spawn_job("count_resume", move |_| {
+        if let (Some(state), Some(wiping)) = (app.try_state::<AppState>(), app.try_state::<Wiping>()) {
+            maybe_check(&state, &wiping, true);
+        }
+    });
+}
+
+fn request_line(state: &State_, auto: bool, platform: &str, paired: bool, now: chrono::DateTime<chrono::Utc>) -> Option<String> {
+    let (at, (flags, _)) = [now, now + chrono::Duration::days(1)].into_iter().find_map(|at| update::count_flags(at, &state.count, paired).map(|f| (at, f)))?;
+    let base = if auto && update::check_due(state.last_checked, at.timestamp(), update::AUTO_CHECK_EVERY_SECS) { update::MANIFEST_URL } else { update::COUNT_URL };
+    Some(with_query(base, &update::count_query(platform, &flags)))
+}
+
+#[tauri::command(async)]
+pub fn get_count_request(state: State<AppState>) -> IpcResult<Option<String>> {
+    let conn = state.open_read()?;
+    Ok(request_line(&load(&state.data_dir), auto_check_on(&conn), platform(), synced(&conn), chrono::Utc::now()))
+}
+
+#[tauri::command(async)]
+pub fn set_count_me(state: State<AppState>, wiping: State<Wiping>, on: bool) -> IpcResult<()> {
+    let mut s = load(&state.data_dir);
+    s.count_off = !on;
+    save_unless_wiping(&state.data_dir, &s, &wiping);
+    Ok(())
+}
+
+#[tauri::command(async)]
+pub fn mark_count_note_seen(state: State<AppState>, wiping: State<Wiping>) -> IpcResult<()> {
+    let mut s = load(&state.data_dir);
+    s.count_note_seen = true;
+    save_unless_wiping(&state.data_dir, &s, &wiping);
+    Ok(())
 }
 
 #[tauri::command(async)]
@@ -981,5 +1105,98 @@ mod tests {
     fn the_names_of_downloaded_files_carry_the_version_and_the_right_extension() {
         assert_eq!(file_name(InstallKind::WindowsExe, "1.2.3"), "moth-1.2.3-setup.exe");
         assert!(file_name(InstallKind::Apk, "1.2.3").ends_with(".apk") && file_name(InstallKind::Deb, "1.2.3").ends_with(".deb"));
+    }
+
+    fn day(rfc: &str) -> chrono::DateTime<chrono::Utc> {
+        chrono::DateTime::parse_from_rfc3339(rfc).unwrap().with_timezone(&chrono::Utc)
+    }
+
+    fn counting() -> State_ {
+        State_ { count_note_seen: true, ..State_::default() }
+    }
+
+    fn counted_tick(d: &Path, state: &State_, auto: bool, e: &Endpoints, at: chrono::DateTime<chrono::Utc>) -> bool {
+        let plan = count_plan(state, "deb", false, at);
+        tick(d, &Wiping::default(), auto, plan, at.timestamp(), e, key())
+    }
+
+    #[test]
+    fn the_count_rides_on_the_manifest_request_and_never_on_the_signature_request() {
+        let _g = serial();
+        COUNT_TRIED_DAY.store(0, Ordering::SeqCst);
+        let d = dir("count-manifest");
+        let good = signed(manifest_json("0.2.0", &sha(b"x")));
+        let e = Endpoints { manifest: &at(&good), fallback: &at(&good), count: "http://127.0.0.1:1/v1/count" };
+        save(&d, &counting());
+        assert!(counted_tick(&d, &counting(), true, &e, day("2026-12-16T09:00:00Z")));
+        assert_eq!(good.requests(), ["/v1/manifest.json?p=deb&d=1&w=1&m=1&n=1&s=0", "/v1/manifest.json.sig"]);
+        assert_eq!(load(&d).count.last_day.as_deref(), Some("2026-12-16"));
+        std::fs::remove_dir_all(d).ok();
+    }
+
+    #[test]
+    fn with_no_check_due_or_updates_off_the_count_goes_alone_and_a_failure_is_dropped() {
+        let _g = serial();
+        COUNT_TRIED_DAY.store(0, Ordering::SeqCst);
+        let d = dir("count-alone");
+        let at_nine = day("2026-12-16T09:00:00Z");
+        save(&d, &State_ { last_checked: Some(at_nine.timestamp() - 60), ..counting() });
+        let counter = serve_raw(|_| Answer::status(204));
+        let e = Endpoints { manifest: "http://127.0.0.1:1/v1/manifest.json", fallback: "http://127.0.0.1:1/x", count: &format!("{}/v1/count", counter.base) };
+        assert!(!counted_tick(&d, &load(&d), true, &e, at_nine), "no check was due");
+        assert_eq!(counter.requests(), ["/v1/count?p=deb&d=1&w=1&m=1&n=1&s=0"]);
+        assert!(load(&d).count.sent_ever);
+
+        COUNT_TRIED_DAY.store(0, Ordering::SeqCst);
+        let switched_off = dir("count-alone-off");
+        let broken = serve_raw(|_| Answer::status(503));
+        let e = Endpoints { manifest: "http://127.0.0.1:1/v1/manifest.json", fallback: "http://127.0.0.1:1/x", count: &format!("{}/v1/count", broken.base) };
+        assert!(!counted_tick(&switched_off, &counting(), false, &e, at_nine), "updates are off");
+        assert_eq!(load(&switched_off).count, CountStored::default(), "a failed count keeps nothing");
+        assert!(count_plan(&counting(), "deb", false, at_nine).is_none(), "and is not tried again the same UTC day");
+        assert!(count_plan(&counting(), "deb", false, day("2026-12-17T00:00:00Z")).is_some());
+        assert_eq!(broken.requests().len(), 1);
+        std::fs::remove_dir_all(d).ok();
+        std::fs::remove_dir_all(switched_off).ok();
+    }
+
+    #[test]
+    fn a_day_the_github_fallback_served_is_not_counted_and_the_fallback_never_carries_flags() {
+        let _g = serial();
+        COUNT_TRIED_DAY.store(0, Ordering::SeqCst);
+        let d = dir("count-fallback");
+        let down = serve_raw(|_| Answer::status(503));
+        let github = signed(manifest_json("0.2.0", &sha(b"x")));
+        let e = Endpoints { manifest: &at(&down), fallback: &at(&github), count: "http://127.0.0.1:1/v1/count" };
+        assert!(counted_tick(&d, &counting(), true, &e, day("2026-12-16T09:00:00Z")));
+        assert!(down.requests()[0].contains("?p=deb&d=1"));
+        assert!(github.requests().iter().all(|r| !r.contains('?')), "{:?}", github.requests());
+        assert_eq!(load(&d).count, CountStored::default());
+        std::fs::remove_dir_all(d).ok();
+    }
+
+    #[test]
+    fn nothing_is_counted_with_the_switch_off_or_before_the_note_was_seen() {
+        let _g = serial();
+        COUNT_TRIED_DAY.store(0, Ordering::SeqCst);
+        let at_nine = day("2026-12-16T09:00:00Z");
+        assert!(count_plan(&State_ { count_off: true, ..counting() }, "deb", false, at_nine).is_none());
+        assert!(count_plan(&State_::default(), "deb", false, at_nine).is_none());
+        let d = dir("count-none");
+        let good = signed(manifest_json("0.2.0", &sha(b"x")));
+        let e = Endpoints { manifest: &at(&good), fallback: &at(&good), count: &format!("{}/v1/count", good.base) };
+        assert!(counted_tick(&d, &State_::default(), true, &e, at_nine));
+        assert_eq!(good.requests(), ["/v1/manifest.json", "/v1/manifest.json.sig"], "the plain check, no flags");
+        std::fs::remove_dir_all(d).ok();
+    }
+
+    #[test]
+    fn the_request_line_is_the_one_the_next_count_sends() {
+        let at_nine = day("2026-12-16T09:00:00Z");
+        let fresh = request_line(&State_::default(), true, "appimage", false, at_nine).unwrap();
+        assert_eq!(fresh, "https://updates.getmoth.app/v1/manifest.json?p=appimage&d=1&w=1&m=1&n=1&s=0");
+        let counted_today = State_ { count: update::count_flags(at_nine, &CountStored::default(), false).unwrap().1, last_checked: Some(at_nine.timestamp()), ..State_::default() };
+        assert_eq!(request_line(&counted_today, true, "appimage", false, at_nine).unwrap(), "https://updates.getmoth.app/v1/manifest.json?p=appimage&d=1&w=0&m=0&n=0&s=0", "tomorrow's");
+        assert_eq!(request_line(&counted_today, false, "appimage", true, at_nine).unwrap(), "https://updates.getmoth.app/v1/count?p=appimage&d=1&w=0&m=0&n=0&s=0");
     }
 }

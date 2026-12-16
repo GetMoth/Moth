@@ -8,7 +8,7 @@ export type UpdateView = { status: UpdatePhase, current: string, latest: string 
 /**
  * None unless the update can be installed from here.
  */
-install_label: string | null, notes: ReleaseNotes | null, notes_heading: string, auto_check: boolean, auto_check_label: string, auto_check_sub: string, 
+install_label: string | null, notes: ReleaseNotes | null, notes_heading: string, auto_check: boolean, auto_check_label: string, auto_check_sub: string, count_me: boolean, count_note_seen: boolean, 
 /**
  * What Settings > About shows: "Looked for updates today, 09:12" style line.
  */
