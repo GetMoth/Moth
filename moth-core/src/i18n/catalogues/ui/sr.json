@@ -1218,5 +1218,20 @@
  "Works for {} minute": "Važi {} minut",
  "Works for {} minutes|one": "Važi {} minut",
  "Works for {} minutes|few": "Važi {} minuta",
- "Works for {} minutes|other": "Važi {} minuta"
+ "Works for {} minutes|other": "Važi {} minuta",
+ "Add me to Moth's user count": "Uračunaj me među korisnike Moth-a",
+ "Anonymous, once a day. No ID, no game data.": "Anonimno, jednom dnevno. Bez ID-a i podataka o igrama.",
+ "See what's sent": "Pogledaj šta se šalje",
+ "Nothing is sent.": "Ništa se ne šalje.",
+ "Once a day, Moth sends:": "Jednom dnevno Moth šalje:",
+ "your device type": "tip tvog uređaja",
+ "your Moth version": "tvoju verziju Moth-a",
+ "how many devices you sync": "koliko uređaja sinhronizuješ",
+ "Never your name, an ID or your games.": "Nikad tvoje ime, ID ni tvoje igre.",
+ "Anonymous, once a day.": "Anonimno, jednom dnevno.",
+ "Moth now counts its users.": "Moth sada broji svoje korisnike.",
+ "Left out of the count.": "Više se ne računaš.",
+ "Moth's user count": "Broj korisnika Moth-a",
+ "Keep me in": "Uračunaj me",
+ "Leave me out": "Nemoj me računati"
 }

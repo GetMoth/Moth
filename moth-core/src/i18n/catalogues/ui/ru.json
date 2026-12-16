@@ -1245,5 +1245,20 @@
  "Works for {} minutes|one": "Действует {} минуту",
  "Works for {} minutes|few": "Действует {} минуты",
  "Works for {} minutes|many": "Действует {} минут",
- "Works for {} minutes|other": "Действует {} минуты"
+ "Works for {} minutes|other": "Действует {} минуты",
+ "Add me to Moth's user count": "Учитывать меня в числе пользователей Moth",
+ "Anonymous, once a day. No ID, no game data.": "Анонимно, раз в день. Без ID и данных об играх.",
+ "See what's sent": "Что отправляется",
+ "Nothing is sent.": "Ничего не отправляется.",
+ "Once a day, Moth sends:": "Раз в день Moth отправляет:",
+ "your device type": "тип устройства",
+ "your Moth version": "версию Moth",
+ "how many devices you sync": "сколько устройств вы синхронизируете",
+ "Never your name, an ID or your games.": "Никогда ваше имя, ID или игры.",
+ "Anonymous, once a day.": "Анонимно, раз в день.",
+ "Moth now counts its users.": "Moth теперь считает своих пользователей.",
+ "Left out of the count.": "Вы больше не учитываетесь.",
+ "Moth's user count": "Подсчёт пользователей Moth",
+ "Keep me in": "Учитывать меня",
+ "Leave me out": "Не учитывать меня"
 }

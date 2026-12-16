@@ -1144,5 +1144,20 @@
  "Moth can't reach GitHub right now.": "Moth tidak bisa terhubung ke GitHub sekarang.",
  "Get a new code": "Dapatkan kode baru",
  "Works for {} minute": "Berlaku {} menit",
- "Works for {} minutes|other": "Berlaku {} menit"
+ "Works for {} minutes|other": "Berlaku {} menit",
+ "Add me to Moth's user count": "Hitung saya sebagai pengguna Moth",
+ "Anonymous, once a day. No ID, no game data.": "Anonim, sekali sehari. Tanpa ID, tanpa data game.",
+ "See what's sent": "Lihat yang dikirim",
+ "Nothing is sent.": "Tidak ada yang dikirim.",
+ "Once a day, Moth sends:": "Sekali sehari, Moth mengirim:",
+ "your device type": "jenis perangkatmu",
+ "your Moth version": "versi Moth-mu",
+ "how many devices you sync": "jumlah perangkat yang kamu sinkronkan",
+ "Never your name, an ID or your games.": "Tidak pernah namamu, ID, atau game-mu.",
+ "Anonymous, once a day.": "Anonim, sekali sehari.",
+ "Moth now counts its users.": "Moth sekarang menghitung penggunanya.",
+ "Left out of the count.": "Kamu tidak lagi dihitung.",
+ "Moth's user count": "Jumlah pengguna Moth",
+ "Keep me in": "Hitung saya",
+ "Leave me out": "Jangan hitung saya"
 }

@@ -5,6 +5,7 @@ import type { FirstRunPaired } from "../../bindings/FirstRunPaired";
 import type { OptionRow } from "../../bindings/OptionRow";
 import type { SettingsChange } from "../../bindings/SettingsChange";
 import type { SettingsView } from "../../bindings/SettingsView";
+import { CountLine } from "../settings/CountParts";
 import { Button } from "../../components/Button";
 import { Icon } from "../../components/Icon";
 import { Input } from "../../components/Input";
@@ -279,6 +280,7 @@ export function Profile({ copy, phone, paired, last, onBack, onNext }: ProfilePr
             {head}
             {avatarBlock}
             {fields}
+            {last && <CountLine />}
             <div className="fr-ps-actions">{actions}</div>
           </div>
         </div>

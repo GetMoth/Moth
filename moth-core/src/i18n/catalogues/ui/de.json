@@ -1170,5 +1170,20 @@
  "Get a new code": "Neuen Code holen",
  "Works for {} minute": "Gilt {} Minute",
  "Works for {} minutes|one": "Gilt {} Minute",
- "Works for {} minutes|other": "Gilt {} Minuten"
+ "Works for {} minutes|other": "Gilt {} Minuten",
+ "Add me to Moth's user count": "Mich in Moths Nutzerzählung aufnehmen",
+ "Anonymous, once a day. No ID, no game data.": "Anonym, einmal am Tag. Keine ID, keine Spieldaten.",
+ "See what's sent": "Was gesendet wird",
+ "Nothing is sent.": "Es wird nichts gesendet.",
+ "Once a day, Moth sends:": "Einmal am Tag sendet Moth:",
+ "your device type": "deinen Gerätetyp",
+ "your Moth version": "deine Moth-Version",
+ "how many devices you sync": "wie viele Geräte du synchronisierst",
+ "Never your name, an ID or your games.": "Nie deinen Namen, eine ID oder deine Spiele.",
+ "Anonymous, once a day.": "Anonym, einmal am Tag.",
+ "Moth now counts its users.": "Moth zählt jetzt seine Nutzer.",
+ "Left out of the count.": "Du wirst nicht mitgezählt.",
+ "Moth's user count": "Moths Nutzerzählung",
+ "Keep me in": "Mitzählen",
+ "Leave me out": "Nicht mitzählen"
 }

@@ -1144,5 +1144,20 @@
  "Moth can't reach GitHub right now.": "Moth가 지금 GitHub에 연결할 수 없습니다.",
  "Get a new code": "새 코드 받기",
  "Works for {} minute": "{}분 동안 유효",
- "Works for {} minutes|other": "{}분 동안 유효"
+ "Works for {} minutes|other": "{}분 동안 유효",
+ "Add me to Moth's user count": "Moth 사용자 수에 포함하기",
+ "Anonymous, once a day. No ID, no game data.": "익명, 하루 한 번. ID도 게임 정보도 없습니다.",
+ "See what's sent": "보내는 내용 보기",
+ "Nothing is sent.": "아무것도 보내지 않습니다.",
+ "Once a day, Moth sends:": "Moth가 하루 한 번 보내는 것:",
+ "your device type": "기기 종류",
+ "your Moth version": "Moth 버전",
+ "how many devices you sync": "동기화하는 기기 수",
+ "Never your name, an ID or your games.": "이름, ID, 게임은 절대 보내지 않습니다.",
+ "Anonymous, once a day.": "익명, 하루 한 번.",
+ "Moth now counts its users.": "이제 Moth가 사용자 수를 셉니다.",
+ "Left out of the count.": "사용자 수에서 빠졌습니다.",
+ "Moth's user count": "Moth 사용자 수",
+ "Keep me in": "포함하기",
+ "Leave me out": "빼기"
 }

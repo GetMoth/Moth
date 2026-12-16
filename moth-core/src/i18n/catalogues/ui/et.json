@@ -1180,5 +1180,20 @@
  "Get a new code": "Küsi uus kood",
  "Works for {} minute": "Kehtib {} minuti",
  "Works for {} minutes|one": "Kehtib {} minuti",
- "Works for {} minutes|other": "Kehtib {} minutit"
+ "Works for {} minutes|other": "Kehtib {} minutit",
+ "Add me to Moth's user count": "Arvesta mind Mothi kasutajate hulka",
+ "Anonymous, once a day. No ID, no game data.": "Anonüümselt, kord päevas. Ei ID-d ega mänguandmeid.",
+ "See what's sent": "Vaata, mida saadetakse",
+ "Nothing is sent.": "Midagi ei saadeta.",
+ "Once a day, Moth sends:": "Kord päevas saadab Moth:",
+ "your device type": "sinu seadme tüübi",
+ "your Moth version": "sinu Mothi versiooni",
+ "how many devices you sync": "mitu seadet sa sünkroonid",
+ "Never your name, an ID or your games.": "Mitte kunagi sinu nime, ID-d ega mänge.",
+ "Anonymous, once a day.": "Anonüümselt, kord päevas.",
+ "Moth now counts its users.": "Moth loeb nüüd oma kasutajaid.",
+ "Left out of the count.": "Sind ei loeta enam.",
+ "Moth's user count": "Mothi kasutajate loendus",
+ "Keep me in": "Arvesta mind",
+ "Leave me out": "Ära arvesta mind"
 }

@@ -1202,5 +1202,20 @@
  "Works for {} minute": "Valable {} minute",
  "Works for {} minutes|one": "Valable {} minute",
  "Works for {} minutes|many": "Valable {} minutes",
- "Works for {} minutes|other": "Valable {} minutes"
+ "Works for {} minutes|other": "Valable {} minutes",
+ "Add me to Moth's user count": "Me compter parmi les utilisateurs de Moth",
+ "Anonymous, once a day. No ID, no game data.": "Anonyme, une fois par jour. Pas d'ID, pas de données de jeu.",
+ "See what's sent": "Voir ce qui est envoyé",
+ "Nothing is sent.": "Rien n'est envoyé.",
+ "Once a day, Moth sends:": "Une fois par jour, Moth envoie :",
+ "your device type": "ton type d'appareil",
+ "your Moth version": "ta version de Moth",
+ "how many devices you sync": "le nombre d'appareils que tu synchronises",
+ "Never your name, an ID or your games.": "Jamais ton nom, un ID ou tes jeux.",
+ "Anonymous, once a day.": "Anonyme, une fois par jour.",
+ "Moth now counts its users.": "Moth compte désormais ses utilisateurs.",
+ "Left out of the count.": "Tu n'es plus compté.",
+ "Moth's user count": "Comptage des utilisateurs de Moth",
+ "Keep me in": "Me compter",
+ "Leave me out": "Ne pas me compter"
 }

@@ -1243,5 +1243,20 @@
  "Works for {} minutes|one": "Platí {} minutu",
  "Works for {} minutes|few": "Platí {} minuty",
  "Works for {} minutes|many": "Platí {} minuty",
- "Works for {} minutes|other": "Platí {} minut"
+ "Works for {} minutes|other": "Platí {} minut",
+ "Add me to Moth's user count": "Započítat mě mezi uživatele Moth",
+ "Anonymous, once a day. No ID, no game data.": "Anonymně, jednou denně. Žádné ID, žádná data o hrách.",
+ "See what's sent": "Co se odesílá",
+ "Nothing is sent.": "Nic se neodesílá.",
+ "Once a day, Moth sends:": "Jednou denně Moth odešle:",
+ "your device type": "typ tvého zařízení",
+ "your Moth version": "tvoji verzi Moth",
+ "how many devices you sync": "kolik zařízení synchronizuješ",
+ "Never your name, an ID or your games.": "Nikdy tvoje jméno, ID ani hry.",
+ "Anonymous, once a day.": "Anonymně, jednou denně.",
+ "Moth now counts its users.": "Moth teď počítá své uživatele.",
+ "Left out of the count.": "Už se nezapočítáváš.",
+ "Moth's user count": "Počet uživatelů Moth",
+ "Keep me in": "Započítat mě",
+ "Leave me out": "Nezapočítávat mě"
 }

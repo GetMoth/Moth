@@ -1170,5 +1170,20 @@
  "Get a new code": "Nieuwe code ophalen",
  "Works for {} minute": "Geldig voor {} minuut",
  "Works for {} minutes|one": "Geldig voor {} minuut",
- "Works for {} minutes|other": "Geldig voor {} minuten"
+ "Works for {} minutes|other": "Geldig voor {} minuten",
+ "Add me to Moth's user count": "Tel mij mee als Moth-gebruiker",
+ "Anonymous, once a day. No ID, no game data.": "Anoniem, één keer per dag. Geen ID, geen gamegegevens.",
+ "See what's sent": "Bekijk wat er wordt verstuurd",
+ "Nothing is sent.": "Er wordt niets verstuurd.",
+ "Once a day, Moth sends:": "Eén keer per dag verstuurt Moth:",
+ "your device type": "je soort apparaat",
+ "your Moth version": "je Moth-versie",
+ "how many devices you sync": "hoeveel apparaten je synchroniseert",
+ "Never your name, an ID or your games.": "Nooit je naam, een ID of je games.",
+ "Anonymous, once a day.": "Anoniem, één keer per dag.",
+ "Moth now counts its users.": "Moth telt nu zijn gebruikers.",
+ "Left out of the count.": "Je wordt niet meer meegeteld.",
+ "Moth's user count": "Gebruikerstelling van Moth",
+ "Keep me in": "Tel mij mee",
+ "Leave me out": "Tel mij niet mee"
 }

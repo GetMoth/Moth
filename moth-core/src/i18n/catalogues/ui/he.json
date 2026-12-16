@@ -1202,5 +1202,20 @@
  "Works for {} minute": "תקף ל-{} דקה",
  "Works for {} minutes|one": "תקף ל-{} דקה",
  "Works for {} minutes|two": "תקף לשתי דקות",
- "Works for {} minutes|other": "תקף ל-{} דקות"
+ "Works for {} minutes|other": "תקף ל-{} דקות",
+ "Add me to Moth's user count": "לספור אותי במשתמשי Moth",
+ "Anonymous, once a day. No ID, no game data.": "אנונימי, פעם ביום. בלי מזהה ובלי נתוני משחקים.",
+ "See what's sent": "מה נשלח",
+ "Nothing is sent.": "לא נשלח כלום.",
+ "Once a day, Moth sends:": "פעם ביום ‏Moth שולח:",
+ "your device type": "את סוג המכשיר שלך",
+ "your Moth version": "את גרסת Moth שלך",
+ "how many devices you sync": "כמה מכשירים מסונכרנים אצלך",
+ "Never your name, an ID or your games.": "אף פעם לא את השם שלך, מזהה או המשחקים שלך.",
+ "Anonymous, once a day.": "אנונימי, פעם ביום.",
+ "Moth now counts its users.": "‏Moth סופר עכשיו את המשתמשים שלו.",
+ "Left out of the count.": "את/ה כבר לא נספר/ת.",
+ "Moth's user count": "ספירת המשתמשים של Moth",
+ "Keep me in": "לספור אותי",
+ "Leave me out": "לא לספור אותי"
 }

@@ -1298,5 +1298,20 @@
  "Works for {} minutes|two": "صالح لمدة دقيقتين",
  "Works for {} minutes|few": "صالح لمدة {} دقائق",
  "Works for {} minutes|many": "صالح لمدة {} دقيقة",
- "Works for {} minutes|other": "صالح لمدة {} دقيقة"
+ "Works for {} minutes|other": "صالح لمدة {} دقيقة",
+ "Add me to Moth's user count": "أضفني إلى عدد مستخدمي Moth",
+ "Anonymous, once a day. No ID, no game data.": "مجهول الهوية، مرة في اليوم. بلا معرّف ولا بيانات ألعاب.",
+ "See what's sent": "اعرض ما يُرسل",
+ "Nothing is sent.": "لا يُرسل شيء.",
+ "Once a day, Moth sends:": "مرة في اليوم، يرسل Moth:",
+ "your device type": "نوع جهازك",
+ "your Moth version": "إصدار Moth لديك",
+ "how many devices you sync": "عدد الأجهزة التي تزامنها",
+ "Never your name, an ID or your games.": "أبدًا اسمك أو معرّفًا أو ألعابك.",
+ "Anonymous, once a day.": "مجهول الهوية، مرة في اليوم.",
+ "Moth now counts its users.": "يعدّ Moth الآن مستخدميه.",
+ "Left out of the count.": "لم تعد ضمن العدّ.",
+ "Moth's user count": "عدد مستخدمي Moth",
+ "Keep me in": "أبقني ضمن العدّ",
+ "Leave me out": "استبعدني"
 }

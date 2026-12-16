@@ -1180,5 +1180,20 @@
  "Get a new code": "Új kód kérése",
  "Works for {} minute": "{} percig érvényes",
  "Works for {} minutes|one": "{} percig érvényes",
- "Works for {} minutes|other": "{} percig érvényes"
+ "Works for {} minutes|other": "{} percig érvényes",
+ "Add me to Moth's user count": "Számolj engem a Moth felhasználói közé",
+ "Anonymous, once a day. No ID, no game data.": "Névtelenül, naponta egyszer. Nincs azonosító, nincs játékadat.",
+ "See what's sent": "Mi kerül elküldésre",
+ "Nothing is sent.": "Semmi nem kerül elküldésre.",
+ "Once a day, Moth sends:": "Naponta egyszer a Moth elküldi:",
+ "your device type": "az eszközöd típusát",
+ "your Moth version": "a Moth verzióját",
+ "how many devices you sync": "hány eszközt szinkronizálsz",
+ "Never your name, an ID or your games.": "Soha a neved, azonosító vagy a játékaid.",
+ "Anonymous, once a day.": "Névtelenül, naponta egyszer.",
+ "Moth now counts its users.": "A Moth mostantól számolja a felhasználóit.",
+ "Left out of the count.": "Már nem számolunk veled.",
+ "Moth's user count": "A Moth felhasználószáma",
+ "Keep me in": "Számolj velem",
+ "Leave me out": "Ne számolj velem"
 }

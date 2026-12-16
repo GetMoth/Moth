@@ -2,6 +2,8 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { fixtureApi } from "../../api/fixture";
+import { ApiContext } from "../../api/context";
+import type { ReactNode } from "react";
 import type { FirstRunView } from "../../bindings/FirstRunView";
 import { FirstThree } from "./FirstThree";
 
@@ -9,7 +11,7 @@ async function usual() {
   window.history.replaceState(null, "", "/?scene=usual");
   const api = fixtureApi();
   const [copy, view] = await Promise.all([api.getFirstRunCopy(), api.getFirstRunView()]);
-  return { copy, view };
+  return { copy, view, wrapper: ({ children }: { children: ReactNode }) => <ApiContext.Provider value={api}>{children}</ApiContext.Provider> };
 }
 
 const reorder = (view: FirstRunView, slot: number, appids: string[]): FirstRunView => {
@@ -23,10 +25,10 @@ const reorder = (view: FirstRunView, slot: number, appids: string[]): FirstRunVi
 
 describe("FirstThree", () => {
   it("keeps the game a person swapped to when the picks reload, and never hands the same game to two slots", async () => {
-    const { copy, view } = await usual();
+    const { copy, view, wrapper } = await usual();
     const onFinish = vi.fn();
     const props = { copy, busy: false, onBack: () => undefined, onFinish };
-    const { rerender } = render(<FirstThree {...props} view={view} />);
+    const { rerender } = render(<FirstThree {...props} view={view} />, { wrapper });
     const user = userEvent.setup();
     const t = view.first_three!;
     const chosen = t.picks[1]!.alternates[0]!;

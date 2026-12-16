@@ -1170,5 +1170,20 @@
  "Get a new code": "Hämta en ny kod",
  "Works for {} minute": "Gäller i {} minut",
  "Works for {} minutes|one": "Gäller i {} minut",
- "Works for {} minutes|other": "Gäller i {} minuter"
+ "Works for {} minutes|other": "Gäller i {} minuter",
+ "Add me to Moth's user count": "Räkna med mig som Moth-användare",
+ "Anonymous, once a day. No ID, no game data.": "Anonymt, en gång om dagen. Inget ID, inga speldata.",
+ "See what's sent": "Se vad som skickas",
+ "Nothing is sent.": "Inget skickas.",
+ "Once a day, Moth sends:": "En gång om dagen skickar Moth:",
+ "your device type": "din enhetstyp",
+ "your Moth version": "din Moth-version",
+ "how many devices you sync": "hur många enheter du synkar",
+ "Never your name, an ID or your games.": "Aldrig ditt namn, ett ID eller dina spel.",
+ "Anonymous, once a day.": "Anonymt, en gång om dagen.",
+ "Moth now counts its users.": "Moth räknar nu sina användare.",
+ "Left out of the count.": "Du räknas inte längre med.",
+ "Moth's user count": "Moths användarräkning",
+ "Keep me in": "Räkna med mig",
+ "Leave me out": "Räkna inte med mig"
 }

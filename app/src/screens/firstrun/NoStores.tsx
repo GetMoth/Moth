@@ -1,5 +1,6 @@
 import type { FirstRunCopy } from "../../bindings/FirstRunCopy";
 import type { FirstRunView } from "../../bindings/FirstRunView";
+import { CountLine } from "../settings/CountParts";
 import { Button } from "../../components/Button";
 import { Icon } from "../../components/Icon";
 import { Dust, MothSwarm } from "../../fx";
@@ -40,6 +41,7 @@ export function NoStores({ copy, view, busy, onStores, onFinish }: NoStoresProps
             {n.action}
           </button>
         </div>
+        <CountLine />
         <div className="fr-actions">
           <Button variant="ghost" className="fr-quiet fr-back" onClick={onStores}>
             {n.connect_label}

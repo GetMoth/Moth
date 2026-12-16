@@ -1213,5 +1213,20 @@
  "Works for {} minute": "Derīgs {} minūti",
  "Works for {} minutes|zero": "Derīgs {} minūtes",
  "Works for {} minutes|one": "Derīgs {} minūti",
- "Works for {} minutes|other": "Derīgs {} minūtes"
+ "Works for {} minutes|other": "Derīgs {} minūtes",
+ "Add me to Moth's user count": "Ieskaitīt mani Moth lietotāju skaitā",
+ "Anonymous, once a day. No ID, no game data.": "Anonīmi, reizi dienā. Bez ID, bez spēļu datiem.",
+ "See what's sent": "Skatīt, kas tiek sūtīts",
+ "Nothing is sent.": "Nekas netiek sūtīts.",
+ "Once a day, Moth sends:": "Reizi dienā Moth sūta:",
+ "your device type": "tavas ierīces veidu",
+ "your Moth version": "tavu Moth versiju",
+ "how many devices you sync": "cik ierīces tu sinhronizē",
+ "Never your name, an ID or your games.": "Nekad tavu vārdu, ID vai tavas spēles.",
+ "Anonymous, once a day.": "Anonīmi, reizi dienā.",
+ "Moth now counts its users.": "Moth tagad skaita savus lietotājus.",
+ "Left out of the count.": "Tu vairs netiec skaitīts.",
+ "Moth's user count": "Moth lietotāju skaits",
+ "Keep me in": "Skaitīt mani",
+ "Leave me out": "Neskaitīt mani"
 }

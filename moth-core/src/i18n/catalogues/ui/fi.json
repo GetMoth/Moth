@@ -1180,5 +1180,20 @@
  "Get a new code": "Hae uusi koodi",
  "Works for {} minute": "Voimassa {} minuutin",
  "Works for {} minutes|one": "Voimassa {} minuutin",
- "Works for {} minutes|other": "Voimassa {} minuuttia"
+ "Works for {} minutes|other": "Voimassa {} minuuttia",
+ "Add me to Moth's user count": "Laske minut Mothin käyttäjiin",
+ "Anonymous, once a day. No ID, no game data.": "Nimettömästi, kerran päivässä. Ei tunnistetta, ei pelitietoja.",
+ "See what's sent": "Katso, mitä lähetetään",
+ "Nothing is sent.": "Mitään ei lähetetä.",
+ "Once a day, Moth sends:": "Kerran päivässä Moth lähettää:",
+ "your device type": "laitteesi tyypin",
+ "your Moth version": "Moth-versiosi",
+ "how many devices you sync": "kuinka monta laitetta synkronoit",
+ "Never your name, an ID or your games.": "Ei koskaan nimeäsi, tunnistetta tai pelejäsi.",
+ "Anonymous, once a day.": "Nimettömästi, kerran päivässä.",
+ "Moth now counts its users.": "Moth laskee nyt käyttäjänsä.",
+ "Left out of the count.": "Sinua ei enää lasketa.",
+ "Moth's user count": "Mothin käyttäjälaskenta",
+ "Keep me in": "Laske minut",
+ "Leave me out": "Älä laske minua"
 }

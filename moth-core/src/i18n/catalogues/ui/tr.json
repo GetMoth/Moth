@@ -1170,5 +1170,20 @@
  "Get a new code": "Yeni kod al",
  "Works for {} minute": "{} dakika geçerli",
  "Works for {} minutes|one": "{} dakika geçerli",
- "Works for {} minutes|other": "{} dakika geçerli"
+ "Works for {} minutes|other": "{} dakika geçerli",
+ "Add me to Moth's user count": "Beni Moth kullanıcı sayısına kat",
+ "Anonymous, once a day. No ID, no game data.": "Anonim, günde bir kez. Kimlik yok, oyun verisi yok.",
+ "See what's sent": "Ne gönderildiğini gör",
+ "Nothing is sent.": "Hiçbir şey gönderilmiyor.",
+ "Once a day, Moth sends:": "Moth günde bir kez şunları gönderir:",
+ "your device type": "cihaz türün",
+ "your Moth version": "Moth sürümün",
+ "how many devices you sync": "kaç cihazı eşitlediğin",
+ "Never your name, an ID or your games.": "Asla adın, bir kimlik ya da oyunların.",
+ "Anonymous, once a day.": "Anonim, günde bir kez.",
+ "Moth now counts its users.": "Moth artık kullanıcılarını sayıyor.",
+ "Left out of the count.": "Artık sayılmıyorsun.",
+ "Moth's user count": "Moth kullanıcı sayısı",
+ "Keep me in": "Beni say",
+ "Leave me out": "Beni sayma"
 }

@@ -10,6 +10,7 @@ import { useToast } from "../../components/toast-context";
 import { messageOf } from "../../shell/useUndoable";
 import { WhatsNewDialog } from "../../shell/WhatsNewDialog";
 import { DeviceChip } from "./DeviceChip";
+import { CountRequest, CountSwitchText } from "./CountParts";
 import { t } from "../../i18n/t";
 import { onInstallRequest, takeInstallRequest } from "../../shell/updateRetry";
 
@@ -25,6 +26,7 @@ export function UpdateRows({ about }: { about: AboutSection }) {
   const [busy, setBusy] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [notes, setNotes] = useState<ReleaseNotes | null>(null);
+  const [seeing, setSeeing] = useState(false);
 
   const [loadError, setLoadError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -94,6 +96,9 @@ export function UpdateRows({ about }: { about: AboutSection }) {
   const setAuto = (on: boolean) => {
     api.setSetting("check_for_updates", on ? "on" : "off").then(() => setView((v) => (v ? { ...v, auto_check: on } : v)), (e: unknown) => toast(messageOf(e)));
   };
+  const setCount = (on: boolean) => {
+    api.setCountMe(on).then(() => setView((v) => (v ? { ...v, count_me: on } : v)), (e: unknown) => toast(messageOf(e)));
+  };
   const whatsNew = () => {
     if (about.notes) setNotes(about.notes);
     else toast(t("This version has no release notes."));
@@ -131,6 +136,17 @@ export function UpdateRows({ about }: { about: AboutSection }) {
           <span className="st-row-sub">{view.auto_check_sub}</span>
         </span>
         <Switch label={view.auto_check_label} checked={view.auto_check} onChange={setAuto} />
+      </div>
+      <div className="st-row" data-row="count-me">
+        <span className="st-row-text">
+          <span className="st-row-head">
+            <span className="st-row-label">{t("Add me to Moth's user count")}</span>
+            <DeviceChip />
+          </span>
+          <CountSwitchText open={seeing} onToggle={() => setSeeing((o) => !o)} />
+          {seeing && <CountRequest key={String(view.count_me)} />}
+        </span>
+        <Switch label={t("Add me to Moth's user count")} checked={view.count_me} onChange={setCount} />
       </div>
       {confirming && view.notes && (
         <WhatsNewDialog notes={view.notes} confirm={view.install_label ?? t("Update")} onConfirm={install} onClose={() => setConfirming(false)} />
