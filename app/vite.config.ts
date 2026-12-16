@@ -20,9 +20,20 @@ const fontsourceWoff2Only = (): Plugin => ({
   },
 });
 
+/** A release build fails if any paid theme source (a sibling moth-themes checkout) made it into the bundle. */
+const noPaidThemes = (): Plugin => ({
+  name: "no-paid-themes",
+  apply: (_, env) => env.command === "build" && process.env.VITE_BENCH !== "1",
+  generateBundle(_, bundle) {
+    const leaked = [...this.getModuleIds()].filter((id) => /moth-themes|\/themes\/themes\//.test(id));
+    const marked = Object.values(bundle).filter((c) => c.type === "chunk" && c.code.includes("moth.effect(")).map((c) => c.fileName);
+    if (leaked.length || marked.length) this.error(`paid theme code in a release build: ${[...leaked, ...marked].join(", ")}`);
+  },
+});
+
 // Port and host must match src-tauri/tauri.dev.conf.json's devUrl.
 export default defineConfig({
-  plugins: [phosphorWoff2Only(), fontsourceWoff2Only(), react()],
+  plugins: [phosphorWoff2Only(), fontsourceWoff2Only(), react(), noPaidThemes()],
   clearScreen: false,
   server: {
     port: 1420,
