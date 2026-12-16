@@ -2211,13 +2211,14 @@ impure loaders and commands in `src/{settings,profile,support,public_page,onboar
 
 - **Device flow, no secret.** `star_start(openBrowser)` posts `client_id` (`moth_core::star_nudge::GITHUB_CLIENT_ID`, a GitHub App whose
   only permission is Starring) to `github.com/login/device/code` and answers `StarFlow::Waiting { user_code, verification_uri, expires_in }`
-  with GitHub's own `expires_in`. A thread polls `login/oauth/access_token` at GitHub's `interval` (+5 s on `slow_down`) until
+  with GitHub's own `expires_in`. A `Tasks` job (`github_star`) polls `login/oauth/access_token` at GitHub's `interval` (+5 s on `slow_down`) until
   `expired_token`, `access_denied`, a token, or the code's lifetime passes; a token goes straight into one
   `PUT api.github.com/user/starred/GetMoth/Moth` (204 = `Done`) and is dropped. It is never stored, never logged, and `StarFlow`
   has no field for it (`diag.rs` leak test runs the flow). No answer, an unreadable answer or a refused PUT read as `Offline`.
   https only, 30 s timeout, 16 KB answers, no redirects.
-- **One flow at a time.** `star_status` reads it, `star_cancel` and a new `star_start` replace it; a replaced run's thread stops at its next poll
-  and never writes its outcome.
+- **One flow at a time.** `star_status` reads it, `star_cancel` and a new `star_start` replace it; a replaced run's job stops at its next poll
+  and never writes its outcome. Delete all, a restore and the exit cancel the job (it naps in 200 ms steps and is waited for): the flow goes
+  back to `Idle` and nothing is written, so a late approval cannot put `star_nudge` into a wiped database.
 - **The nudge.** `get_star_nudge` answers `StarNudge { show, available }`. `available` is false while the Client ID is empty: the
   Plan line and the About row stay hidden and `star_start` refuses. `show` comes from `star_nudge::show_nudge`, the one place the
   trigger lives: it shows while the person is using the app (not during first run, not while a session is recording) until they
