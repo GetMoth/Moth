@@ -159,7 +159,7 @@ mod tests {
     }
 
     fn recorded(device: &str, seq: u64, wall: u64, basis: Option<&str>) -> Event {
-        let r = SessionRecorded { appid: "730".into(), start: format!("s{wall}"), end: None, minutes: Some(1.0), source: None, flagged: false, note: None, edited: false, kind: "auto".into(), place: None, basis: basis.map(String::from) };
+        let r = SessionRecorded { appid: "730".into(), start: format!("s{wall}"), end: None, minutes: Some(1.0), source: None, flagged: false, note: None, edited: false, kind: "auto".into(), place: None, basis: basis.map(String::from), recovered: false };
         ev(device, seq, wall, Payload::Fact(Fact::SessionRecorded(r)))
     }
 

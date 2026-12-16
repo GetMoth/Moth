@@ -79,6 +79,9 @@ pub struct YearSession {
     /// The store of the copy played (`stores::store_of`).
     pub store: String,
     pub edited: bool,
+    pub recovered: bool,
+    /// Only while still unanswered: not kept, not edited.
+    pub clock_off: Option<crate::events::ClockOff>,
 }
 
 /// When a game reached the library, as far as store syncs can tell.

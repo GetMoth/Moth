@@ -530,7 +530,7 @@ fn fix_hours_offers_before_moth_or_a_missed_session() {
 
 
 fn sess(days_ago: i64, clock: &str, minutes: f64, device: &str, kind: SessionKind) -> CardSession {
-    CardSession { day: today() - Duration::days(days_ago), clock: clock.into(), minutes, device: device.into(), kind }
+    CardSession { day: today() - Duration::days(days_ago), clock: clock.into(), minutes, device: device.into(), kind, ..Default::default() }
 }
 
 #[test]

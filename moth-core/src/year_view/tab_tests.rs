@@ -12,7 +12,7 @@ fn at(s: &str) -> NaiveDateTime {
 
 fn play(id: i64, appid: &str, start: &str, minutes: f64) -> YearSession {
     let start = at(start);
-    YearSession { id, appid: appid.into(), start, end: Some(start + Duration::seconds((minutes * 60.0) as i64)), minutes, kind: "auto".into(), source: None, device: "PC".into(), store: "Steam".into(), edited: false }
+    YearSession { id, appid: appid.into(), start, end: Some(start + Duration::seconds((minutes * 60.0) as i64)), minutes, kind: "auto".into(), source: None, device: "PC".into(), store: "Steam".into(), edited: false, recovered: false, clock_off: None }
 }
 
 fn game(appid: &str, name: &str, genres: &[&str]) -> YearGame {

@@ -3,4 +3,4 @@
 /**
  * Times are local `YYYY-MM-DDTHH:MM`, as the dialog sends them.
  */
-export type YearSessionEdit = { "action": "edit", id: number, start: string, end: string, } | { "action": "delete", id: number, } | { "action": "split", id: number, at_minutes: number, } | { "action": "merge", ids: Array<number>, } | { "action": "move", id: number, appid: string, } | { "action": "add", appid: string, start: string, end: string, device: string | null, };
+export type YearSessionEdit = { "action": "edit", id: number, start: string, end: string, } | { "action": "delete", id: number, } | { "action": "split", id: number, at_minutes: number, } | { "action": "merge", ids: Array<number>, } | { "action": "move", id: number, appid: string, } | { "action": "keep_times", id: number, } | { "action": "add", appid: string, start: string, end: string, device: string | null, };

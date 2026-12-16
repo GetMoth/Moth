@@ -25,6 +25,8 @@ pub(super) fn session(id: i64, appid: &str, start: NaiveDateTime, minutes: f64, 
         device: device.into(),
         store: "Steam".into(),
         edited: false,
+        recovered: false,
+        clock_off: None,
     }
 }
 

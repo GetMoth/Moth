@@ -1154,6 +1154,8 @@
             "kind": "auto",
             "detail": "Steam",
             "edited": false,
+            "recovered": false,
+            "clock_off": null,
             "live": false
           },
           {
@@ -1170,6 +1172,8 @@
             "kind": "auto",
             "detail": "Steam",
             "edited": false,
+            "recovered": false,
+            "clock_off": null,
             "live": false
           }
         ]
@@ -1193,6 +1197,8 @@
             "kind": "manual",
             "detail": "Steam · lisännyt sinä",
             "edited": false,
+            "recovered": false,
+            "clock_off": null,
             "live": false
           },
           {
@@ -1209,6 +1215,8 @@
             "kind": "auto",
             "detail": "Steam",
             "edited": false,
+            "recovered": false,
+            "clock_off": null,
             "live": false
           },
           {
@@ -1225,6 +1233,8 @@
             "kind": "auto",
             "detail": "Phone",
             "edited": false,
+            "recovered": false,
+            "clock_off": null,
             "live": false
           }
         ]
@@ -1248,6 +1258,8 @@
             "kind": "auto",
             "detail": "Steam · muokattu",
             "edited": true,
+            "recovered": false,
+            "clock_off": null,
             "live": false
           }
         ]
@@ -1271,6 +1283,8 @@
             "kind": "auto",
             "detail": "Steam",
             "edited": false,
+            "recovered": false,
+            "clock_off": null,
             "live": false
           },
           {
@@ -1287,6 +1301,8 @@
             "kind": "auto",
             "detail": "Phone",
             "edited": false,
+            "recovered": false,
+            "clock_off": null,
             "live": false
           }
         ]
@@ -1310,6 +1326,8 @@
             "kind": "untracked",
             "detail": "Steam · kaupan tunneista",
             "edited": false,
+            "recovered": false,
+            "clock_off": null,
             "live": false
           },
           {
@@ -1326,6 +1344,8 @@
             "kind": "auto",
             "detail": "Phone",
             "edited": false,
+            "recovered": false,
+            "clock_off": null,
             "live": false
           }
         ]

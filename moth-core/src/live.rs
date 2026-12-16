@@ -97,6 +97,8 @@ pub enum EndReason {
     Replaced,
     /// The computer slept (or the watcher stopped) with the game open.
     Slept,
+    /// Ended by recovery after a crash or restart, at the last heartbeat.
+    Recovered,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -255,7 +257,7 @@ impl LiveState {
             }
         };
         let blocked = self.live.as_ref().filter(|l| l.paused_at.is_some() && l.source.follows_process() && running.iter().any(|a| a == l.followed())).map(|l| l.followed().to_string());
-        let ended = gone.then(|| self.end(heartbeat, EndReason::Stopped)).flatten();
+        let ended = gone.then(|| self.end(heartbeat, EndReason::Recovered)).flatten();
         if ended.is_some() {
             self.block_until_exit(blocked);
         }
@@ -984,7 +986,7 @@ mod tests {
             let mut s = start(kind);
             assert!(s.end_if_gone_after_restart(soon, beat, &running).is_none(), "{kind}: still running");
             let e = s.end_if_gone_after_restart(soon, beat, &[]).unwrap_or_else(|| panic!("{kind}: gone"));
-            assert_eq!((e.end, e.played_secs), (beat, 600.0));
+            assert_eq!((e.end, e.played_secs, e.reason), (beat, 600.0, EndReason::Recovered));
         }
         let mut stale = start("detected");
         let e = stale.end_if_gone_after_restart(t(600 + 36000), beat, &running).unwrap();

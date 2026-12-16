@@ -29,7 +29,11 @@ const RECENT_DAYS: i64 = 14;
 /// A session as the views read it: its local day and clock are worked out by the loader.
 #[derive(Debug, Clone)]
 pub struct WorldSession {
+    pub id: i64,
     pub appid: String,
+    pub edited: bool,
+    pub recovered: bool,
+    pub clock_off: Option<crate::events::ClockOff>,
     pub minutes: f64,
     pub device: Option<String>,
     pub kind: SessionKind,
@@ -499,7 +503,7 @@ pub fn library_shelves(w: &WorldData) -> LibraryShelves {
 }
 
 fn card_sessions(w: &WorldData, ids: &[String]) -> Vec<CardSession> {
-    w.sessions_of(ids).map(|s| CardSession { day: s.day, clock: format!("{:02}:{:02}", s.hour, s.minute), minutes: s.minutes, device: session_device(s), kind: s.kind }).collect()
+    w.sessions_of(ids).map(|s| CardSession { id: s.id, day: s.day, clock: format!("{:02}:{:02}", s.hour, s.minute), minutes: s.minutes, device: session_device(s), kind: s.kind, edited: s.edited, recovered: s.recovered, clock_off: s.clock_off.clone() }).collect()
 }
 
 pub fn achievement_points(v: &Value) -> Vec<(NaiveDate, i64)> {

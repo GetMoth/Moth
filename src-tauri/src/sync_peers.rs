@@ -500,7 +500,7 @@ pub(crate) mod tests {
 
     pub(crate) fn theirs(conn: &Connection, device: &str, seq: u64, wall_ms: u64) {
         let id = EventId { device: DeviceId::new(device).unwrap(), seq };
-        let state = moth_core::events::sessions::SessionState { appid: "730".into(), start: "2026-10-01T20:00:00+02:00".into(), end: None, minutes: Some(5.0), source: None, flagged: false, note: None, edited: false, kind: "auto".into(), place: None };
+        let state = moth_core::events::sessions::SessionState { appid: "730".into(), start: "2026-10-01T20:00:00+02:00".into(), end: None, minutes: Some(5.0), source: None, flagged: false, note: None, edited: false, kind: "auto".into(), place: None, recovered: false, clock_off: None, clock_kept: false };
         let (source, precision) = moth_core::events::sessions::classify(None);
         let event = Event { id: id.clone(), hlc: Hlc { wall_ms, counter: 0, device: id.device.clone() }, source, precision, attribution: Attribution::Exact, schema: moth_core::events::CURRENT_SCHEMA, payload: Payload::Fact(Fact::SessionRecorded(state.into())), extra: Default::default(), payload_extra: Default::default() };
         session_events::import_at(conn, &[event], wall_ms).unwrap();

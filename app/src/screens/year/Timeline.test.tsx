@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { SessionItem } from "../../bindings/SessionItem";
 import { Timeline } from "./Timeline";
 
-const item = (id: number): SessionItem => ({ id, appid: "1", name: `G${id}`, start: "", end: "", minutes: 10, time_label: `t${id}`, length_label: "10m", device: "PC", device_icon: "desktop", kind: "manual", detail: "", edited: false, live: false });
+const item = (id: number): SessionItem => ({ id, appid: "1", name: `G${id}`, start: "", end: "", minutes: 10, time_label: `t${id}`, length_label: "10m", device: "PC", device_icon: "desktop", kind: "manual", detail: "", edited: false, recovered: false, clock_off: null, live: false });
 
 describe("Timeline single flight", () => {
   it("a second merge click while the first is pending is ignored", async () => {

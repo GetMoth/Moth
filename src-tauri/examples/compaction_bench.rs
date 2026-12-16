@@ -83,7 +83,7 @@ fn history(device: &DeviceId, days: u64, passes_per_day: u64, now_ms: u64) -> Re
             let appid = (100 + rng.next(40)).to_string();
             let begin = chrono::DateTime::from_timestamp_millis((at(18 + n, 0)) as i64).unwrap().to_rfc3339();
             let minutes = 20 + rng.next(120);
-            let r = SessionRecorded { appid: appid.clone(), start: begin, end: None, minutes: Some(minutes as f64), source: None, flagged: false, note: None, edited: false, kind: "auto".into(), place: None, basis: None };
+            let r = SessionRecorded { appid: appid.clone(), start: begin, end: None, minutes: Some(minutes as f64), source: None, flagged: false, note: None, edited: false, kind: "auto".into(), place: None, basis: None, recovered: false };
             today.push((at(19 + n, rng.next(60)), Payload::Fact(Fact::SessionRecorded(r)), Source::PcWatcher));
             let slot = (appid.parse::<usize>().unwrap() - 100) % store_minutes.len();
             store_minutes[slot] += minutes;

@@ -31,6 +31,8 @@ impl LiveSession {
             device: self.device.clone(),
             store: self.store.clone(),
             edited: false,
+            recovered: false,
+            clock_off: None,
         }
     }
 }

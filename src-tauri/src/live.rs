@@ -153,7 +153,7 @@ fn insert_pending(conn: &Connection, ended: &Ended) -> Result<Option<String>> {
     let flagged = minutes / 60.0 > LONG_SESSION_HOURS;
     let note = flagged.then(|| format!("over {LONG_SESSION_HOURS}h, logged at true length"));
     let (start, end) = (ended.start.to_rfc3339(), ended.end.to_rfc3339());
-    let row = repo::append_tracked_session(conn, &repo::TrackedSession { appid: &ended.appid, start: &start, end: &end, minutes, flagged, note: note.as_deref(), device: device.as_deref() })?;
+    let row = repo::append_tracked_session(conn, &repo::TrackedSession { appid: &ended.appid, start: &start, end: &end, minutes, flagged, note: note.as_deref(), device: device.as_deref(), recovered: ended.reason == moth_core::live::EndReason::Recovered })?;
     if ended.source == LiveSource::Timer {
         repo::mark_timer_session(conn, row)?;
     }
@@ -696,7 +696,7 @@ mod tests {
         running_for(&c, "a", 3600);
         let start = read_state(&c).unwrap().live.unwrap().start.to_rfc3339();
         let end = (Utc::now() + chrono::Duration::hours(1)).to_rfc3339();
-        repo::append_tracked_session(&c, &repo::TrackedSession { appid: "b", start: &start, end: &end, minutes: 60.0, flagged: false, note: None, device: None }).unwrap();
+        repo::append_tracked_session(&c, &repo::TrackedSession { appid: "b", start: &start, end: &end, minutes: 60.0, flagged: false, note: None, device: None, recovered: false }).unwrap();
         let (_, entry) = stop_undoable(&c, &dir, None).unwrap();
         let Some(crate::undo::UndoEntry::LiveStop { prior, stopped_at, saved_row, device, .. }) = entry else { panic!("undoable") };
         restore_stopped(&mut c, &prior, stopped_at, saved_row, device.as_deref(), None).unwrap();
@@ -709,7 +709,7 @@ mod tests {
     fn undoing_a_stop_that_was_too_short_to_save_restores_the_recording_and_deletes_nothing() {
         let mut c = conn();
         let dir = scratch_dir("undo-short");
-        repo::append_tracked_session(&c, &repo::TrackedSession { appid: "z", start: "2026-01-01T00:00:00+00:00", end: "2026-01-01T01:00:00+00:00", minutes: 60.0, flagged: false, note: None, device: None }).unwrap();
+        repo::append_tracked_session(&c, &repo::TrackedSession { appid: "z", start: "2026-01-01T00:00:00+00:00", end: "2026-01-01T01:00:00+00:00", minutes: 60.0, flagged: false, note: None, device: None, recovered: false }).unwrap();
         running_for(&c, "a", 5);
         let (_, entry) = stop_undoable(&c, &dir, None).unwrap();
         let Some(crate::undo::UndoEntry::LiveStop { prior, stopped_at, saved_row, device, .. }) = entry else { panic!("the stop should be undoable") };
@@ -781,6 +781,27 @@ mod tests {
         assert!(crate::cloud_play::take_live_device(&c, "t1").unwrap().is_none(), "ending took the device");
         restore_stopped(&mut c, &prior, stopped_at, saved_row, device.as_deref(), None).unwrap();
         assert_eq!(crate::cloud_play::take_live_device(&c, "t1").unwrap().as_deref(), Some("xbox"));
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn a_session_ended_by_crash_recovery_is_flagged_recovered_and_a_stopped_one_is_not() {
+        let c = conn();
+        let dir = scratch_dir("recovered-flag");
+        let running = vec!["a".to_string()];
+        let obs = Observation { running: &running, idle_limit_secs: 2700.0, detect_games: true, ..Default::default() };
+        with_state(&c, |s| {
+            s.tick(at(0), &obs, "s1".into());
+        })
+        .unwrap();
+        recover_after_crash(&c, &dir, &[], at(700), Some(at(600))).unwrap();
+        start_detected(&c, "b");
+        persist_ended(&c, &stop_now(&c, 1800)).unwrap();
+        let flags: Vec<(String, bool)> = repo::load_sessions(&c).unwrap().into_iter().map(|s| (s.appid, s.recovered)).collect();
+        assert_eq!(flags.len(), 2);
+        assert!(flags.contains(&("a".to_string(), true)));
+        assert!(flags.contains(&("b".to_string(), false)));
+        assert!(crate::session_events::verify(&c).unwrap().is_empty());
         std::fs::remove_dir_all(dir).ok();
     }
 

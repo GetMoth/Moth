@@ -202,7 +202,7 @@ fn world_session(s: &SessionRow, tz: impl chrono::TimeZone, timer_starts: &HashS
     } else {
         SessionKind::Recorded
     };
-    WorldSession { appid: s.appid.clone(), minutes: s.minutes.unwrap_or(0.0), device: s.device.clone(), kind, day: start.date_naive(), hour: start.hour(), minute: start.minute() }
+    WorldSession { id: s.id, appid: s.appid.clone(), edited: s.edited, recovered: s.recovered, clock_off: s.clock_off.clone(), minutes: s.minutes.unwrap_or(0.0), device: s.device.clone(), kind, day: start.date_naive(), hour: start.hour(), minute: start.minute() }
 }
 
 fn removed_world_sessions(conn: &Connection) -> Result<Vec<WorldSession>> {
@@ -210,7 +210,7 @@ fn removed_world_sessions(conn: &Connection) -> Result<Vec<WorldSession>> {
         .into_iter()
         .map(|s| {
             let start = s.start.with_timezone(&Local);
-            WorldSession { appid: s.appid, minutes: s.minutes, device: None, kind: SessionKind::Recorded, day: start.date_naive(), hour: start.hour(), minute: start.minute() }
+            WorldSession { id: 0, appid: s.appid, edited: false, recovered: false, clock_off: None, minutes: s.minutes, device: None, kind: SessionKind::Recorded, day: start.date_naive(), hour: start.hour(), minute: start.minute() }
         })
         .collect())
 }
@@ -237,7 +237,7 @@ fn first_listings(conn: &Connection) -> Result<HashMap<String, FirstListing>> {
 mod tests {
     #[test]
     fn a_session_lands_on_the_day_of_the_zone_it_is_converted_with() {
-        let row = |start: &str| SessionRow { id: 1, appid: "a".into(), start: start.into(), end: None, minutes: Some(60.0), source: None, flagged: false, note: None, edited: false, kind: "tracked".into(), device: None };
+        let row = |start: &str| SessionRow { id: 1, appid: "a".into(), start: start.into(), end: None, minutes: Some(60.0), source: None, flagged: false, note: None, edited: false, kind: "tracked".into(), device: None, recovered: false, clock_off: None };
         let winter = row("2026-03-28T22:30:00+00:00");
         let (cet, cest) = (chrono::FixedOffset::east_opt(3600).unwrap(), chrono::FixedOffset::east_opt(7200).unwrap());
         assert_eq!(world_session(&winter, cet, &HashSet::new()).day, d(3, 28));
@@ -511,7 +511,7 @@ mod tests {
     fn play_recorded_before_a_games_first_read_is_already_in_that_reading() {
         let (dir, conn) = scratch();
         repo::insert_local_game(&conn, "xbox:1", "B").unwrap();
-        let row = |start: &str, end: &str, minutes: f64| SessionRow { id: 0, appid: "xbox:1".into(), start: start.into(), end: Some(end.into()), minutes: Some(minutes), source: None, flagged: false, note: None, edited: false, kind: "tracked".into(), device: None };
+        let row = |start: &str, end: &str, minutes: f64| SessionRow { id: 0, appid: "xbox:1".into(), start: start.into(), end: Some(end.into()), minutes: Some(minutes), source: None, flagged: false, note: None, edited: false, kind: "tracked".into(), device: None, recovered: false, clock_off: None };
         repo::insert_sessions(&conn, &[row("2026-11-02T18:00:00+00:00", "2026-11-02T20:30:00+00:00", 150.0), row("2026-11-02T23:00:00+00:00", "2026-11-02T23:30:00+00:00", 30.0)]).unwrap();
         let mut w = World::load(&conn, &dir).unwrap();
         for c in &mut w.cards {
@@ -528,7 +528,7 @@ mod tests {
     fn play_recorded_before_a_first_reading_of_zero_is_not_in_that_reading() {
         let (dir, conn) = scratch();
         repo::insert_local_game(&conn, "xbox:1", "B").unwrap();
-        let row = SessionRow { id: 0, appid: "xbox:1".into(), start: "2026-11-02T18:00:00+00:00".into(), end: Some("2026-11-02T20:00:00+00:00".into()), minutes: Some(120.0), source: None, flagged: false, note: None, edited: false, kind: "tracked".into(), device: None };
+        let row = SessionRow { id: 0, appid: "xbox:1".into(), start: "2026-11-02T18:00:00+00:00".into(), end: Some("2026-11-02T20:00:00+00:00".into()), minutes: Some(120.0), source: None, flagged: false, note: None, edited: false, kind: "tracked".into(), device: None, recovered: false, clock_off: None };
         repo::insert_sessions(&conn, &[row]).unwrap();
         let mut w = World::load(&conn, &dir).unwrap();
         for c in &mut w.cards {
@@ -582,7 +582,7 @@ mod tests {
     fn play_after_the_stores_last_read_is_not_held_against_the_stores_figure() {
         let (dir, conn) = scratch();
         repo::insert_local_game(&conn, "xbox:1", "B").unwrap();
-        let row = |start: &str, end: &str, minutes: f64| SessionRow { id: 0, appid: "xbox:1".into(), start: start.into(), end: Some(end.into()), minutes: Some(minutes), source: None, flagged: false, note: None, edited: false, kind: "tracked".into(), device: None };
+        let row = |start: &str, end: &str, minutes: f64| SessionRow { id: 0, appid: "xbox:1".into(), start: start.into(), end: Some(end.into()), minutes: Some(minutes), source: None, flagged: false, note: None, edited: false, kind: "tracked".into(), device: None, recovered: false, clock_off: None };
         repo::insert_sessions(&conn, &[row("2026-11-02T18:00:00+00:00", "2026-11-02T20:00:00+00:00", 120.0), row("2026-11-02T22:00:00+00:00", "2026-11-02T23:00:00+00:00", 60.0)]).unwrap();
         let mut w = World::load(&conn, &dir).unwrap();
         for c in &mut w.cards {
@@ -602,7 +602,7 @@ mod tests {
     fn no_store_hours_card_while_a_session_spans_the_stores_read() {
         let (dir, conn) = scratch();
         repo::insert_local_game(&conn, "xbox:1", "B").unwrap();
-        let row = SessionRow { id: 0, appid: "xbox:1".into(), start: "2026-11-02T20:00:00+00:00".into(), end: Some("2026-11-02T22:00:00+00:00".into()), minutes: Some(120.0), source: None, flagged: false, note: None, edited: false, kind: "tracked".into(), device: None };
+        let row = SessionRow { id: 0, appid: "xbox:1".into(), start: "2026-11-02T20:00:00+00:00".into(), end: Some("2026-11-02T22:00:00+00:00".into()), minutes: Some(120.0), source: None, flagged: false, note: None, edited: false, kind: "tracked".into(), device: None, recovered: false, clock_off: None };
         repo::insert_sessions(&conn, &[row]).unwrap();
         let mut w = World::load(&conn, &dir).unwrap();
         for c in &mut w.cards {
@@ -624,7 +624,7 @@ mod tests {
     fn a_kept_excess_and_open_questions_reach_the_store_mismatch() {
         let (dir, conn) = scratch();
         repo::insert_local_game(&conn, "xbox:1", "B").unwrap();
-        let row = SessionRow { id: 0, appid: "xbox:1".into(), start: "2026-11-02T18:00:00+00:00".into(), end: Some("2026-11-02T20:00:00+00:00".into()), minutes: Some(120.0), source: None, flagged: false, note: None, edited: false, kind: "tracked".into(), device: None };
+        let row = SessionRow { id: 0, appid: "xbox:1".into(), start: "2026-11-02T18:00:00+00:00".into(), end: Some("2026-11-02T20:00:00+00:00".into()), minutes: Some(120.0), source: None, flagged: false, note: None, edited: false, kind: "tracked".into(), device: None, recovered: false, clock_off: None };
         repo::insert_sessions(&conn, &[row]).unwrap();
         let mut w = World::load(&conn, &dir).unwrap();
         for c in &mut w.cards {
@@ -647,7 +647,7 @@ mod tests {
     fn open_questions_hold_the_stores_extra_hours_only_for_their_own_game() {
         let (dir, conn) = scratch();
         repo::insert_local_game(&conn, "xbox:1", "B").unwrap();
-        let row = SessionRow { id: 0, appid: "xbox:1".into(), start: "2026-11-02T18:00:00+00:00".into(), end: Some("2026-11-02T20:00:00+00:00".into()), minutes: Some(120.0), source: None, flagged: false, note: None, edited: false, kind: "tracked".into(), device: None };
+        let row = SessionRow { id: 0, appid: "xbox:1".into(), start: "2026-11-02T18:00:00+00:00".into(), end: Some("2026-11-02T20:00:00+00:00".into()), minutes: Some(120.0), source: None, flagged: false, note: None, edited: false, kind: "tracked".into(), device: None, recovered: false, clock_off: None };
         repo::insert_sessions(&conn, &[row]).unwrap();
         let mut w = World::load(&conn, &dir).unwrap();
         for c in &mut w.cards {
@@ -668,7 +668,7 @@ mod tests {
     fn hours_answered_not_play_are_explained_and_the_card_closes_without_an_add_offer() {
         let (dir, conn) = scratch();
         repo::insert_local_game(&conn, "xbox:1", "B").unwrap();
-        let row = SessionRow { id: 0, appid: "xbox:1".into(), start: "2026-11-02T18:00:00+00:00".into(), end: Some("2026-11-02T20:00:00+00:00".into()), minutes: Some(120.0), source: None, flagged: false, note: None, edited: false, kind: "tracked".into(), device: None };
+        let row = SessionRow { id: 0, appid: "xbox:1".into(), start: "2026-11-02T18:00:00+00:00".into(), end: Some("2026-11-02T20:00:00+00:00".into()), minutes: Some(120.0), source: None, flagged: false, note: None, edited: false, kind: "tracked".into(), device: None, recovered: false, clock_off: None };
         repo::insert_sessions(&conn, &[row]).unwrap();
         let mut w = World::load(&conn, &dir).unwrap();
         for c in &mut w.cards {
@@ -687,7 +687,7 @@ mod tests {
     fn play_from_before_the_lag_window_of_a_first_zero_reading_is_not_in_that_reading() {
         let (dir, conn) = scratch();
         repo::insert_local_game(&conn, "xbox:1", "B").unwrap();
-        let row = SessionRow { id: 0, appid: "xbox:1".into(), start: "2021-03-01T18:00:00+00:00".into(), end: Some("2021-03-01T20:00:00+00:00".into()), minutes: Some(120.0), source: None, flagged: false, note: None, edited: false, kind: "tracked".into(), device: None };
+        let row = SessionRow { id: 0, appid: "xbox:1".into(), start: "2021-03-01T18:00:00+00:00".into(), end: Some("2021-03-01T20:00:00+00:00".into()), minutes: Some(120.0), source: None, flagged: false, note: None, edited: false, kind: "tracked".into(), device: None, recovered: false, clock_off: None };
         repo::insert_sessions(&conn, &[row]).unwrap();
         let mut w = World::load(&conn, &dir).unwrap();
         for c in &mut w.cards {

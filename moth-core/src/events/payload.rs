@@ -86,6 +86,18 @@ pub struct SessionRecorded {
     /// derivation is never recorded twice, even after the session is changed or removed.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub basis: Option<String>,
+    /// Its end was set by crash or restart recovery, not by the player stopping it.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub recovered: bool,
+}
+
+/// Which device's clock looked wrong when a session arrived, and by roughly how many minutes it ran ahead.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(any(test, feature = "ts"), derive(ts_rs::TS), ts(export))]
+pub struct ClockOff {
+    pub device: String,
+    #[cfg_attr(any(test, feature = "ts"), ts(type = "number"))]
+    pub minutes: i64,
 }
 
 /// A partial change to one recorded session; absent fields are left as they were.
@@ -98,11 +110,17 @@ pub struct SessionAmended {
     pub minutes: Option<f64>,
     pub edited: Option<bool>,
     pub flagged: Option<bool>,
+    /// Marks the session's clock as having looked wrong; a later `clock_kept` wins over it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub clock_off: Option<ClockOff>,
+    /// The player kept the times as they are; the clock mark stays off for good.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub clock_kept: Option<bool>,
 }
 
 impl SessionAmended {
     pub fn of(target: EventId) -> Self {
-        Self { target, appid: None, start: None, end: None, minutes: None, edited: None, flagged: None }
+        Self { target, appid: None, start: None, end: None, minutes: None, edited: None, flagged: None, clock_off: None, clock_kept: None }
     }
 }
 

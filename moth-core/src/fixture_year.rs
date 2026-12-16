@@ -78,6 +78,8 @@ impl Builder {
             device: device.into(),
             store: store_for(appid).into(),
             edited: false,
+            recovered: false,
+            clock_off: None,
         });
     }
 

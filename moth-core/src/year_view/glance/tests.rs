@@ -8,7 +8,7 @@ fn day(s: &str) -> NaiveDate {
 
 fn play(id: i64, appid: &str, start: &str, minutes: f64, device: &str) -> YearSession {
     let start = NaiveDateTime::parse_from_str(start, "%Y-%m-%dT%H:%M").unwrap();
-    YearSession { id, appid: appid.into(), start, end: Some(start + Duration::seconds((minutes * 60.0) as i64)), minutes, kind: "auto".into(), source: None, device: device.into(), store: "Steam".into(), edited: false }
+    YearSession { id, appid: appid.into(), start, end: Some(start + Duration::seconds((minutes * 60.0) as i64)), minutes, kind: "auto".into(), source: None, device: device.into(), store: "Steam".into(), edited: false, recovered: false, clock_off: None }
 }
 
 fn game(appid: &str, name: &str, life: f64) -> YearGame {

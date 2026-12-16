@@ -5,7 +5,7 @@ use anyhow::{Context, Result};
 use moth_core::events::{console, horizon};
 use moth_core::events::sets::{newest_set, present_from_latest};
 use moth_core::events::sessions::{classify, prelog_device, project, scoped_to_sender, session_of, session_state, SessionState};
-use moth_core::events::{Attribution, DeviceId, Event, EventId, EventLog, Fact, Hlc, Payload, SessionAmended, SessionRecorded, Writer, CURRENT_SCHEMA};
+use moth_core::events::{Attribution, ClockOff, DeviceId, Event, EventId, EventLog, Fact, Hlc, Payload, SessionAmended, SessionRecorded, Writer, CURRENT_SCHEMA};
 use rusqlite::{params, Connection, OptionalExtension};
 use uuid::Uuid;
 
@@ -49,7 +49,7 @@ const LATEST_SQL: &str = "SELECT key, wall_ms, counter, hlc_device, device, seq,
 const HAS_UNDER_SQL: &str = "SELECT EXISTS (SELECT 1 FROM event_log WHERE target >= ?1 AND target < ?2)";
 const BASIS_SQL: &str = "SELECT basis, device, seq FROM event_log WHERE basis IS NOT NULL";
 
-const ROW_COLUMNS: &str = "id, event_id, appid, start, end, minutes, source, flagged, note, edited, kind, device";
+const ROW_COLUMNS: &str = "id, event_id, appid, start, end, minutes, source, flagged, note, edited, kind, device, recovered, clock_off, clock_kept";
 
 pub fn id_text(id: &EventId) -> String {
     format!("{}:{}", id.device.as_str(), id.seq)
@@ -106,6 +106,11 @@ pub fn ensure_schema(conn: &Connection) -> Result<()> {
     for column in ["precision", "attribution"] {
         if !has_column(conn, "sessions", column)? {
             conn.execute_batch(&format!("ALTER TABLE sessions ADD COLUMN {column} TEXT"))?;
+        }
+    }
+    for (column, shape) in [("recovered", "INTEGER NOT NULL DEFAULT 0"), ("clock_off", "TEXT"), ("clock_kept", "INTEGER NOT NULL DEFAULT 0")] {
+        if !has_column(conn, "sessions", column)? {
+            conn.execute_batch(&format!("ALTER TABLE sessions ADD COLUMN {column} {shape}"))?;
         }
     }
     conn.execute_batch("CREATE UNIQUE INDEX IF NOT EXISTS sessions_event_id ON sessions (event_id)")?;
@@ -437,21 +442,46 @@ fn hold(conn: &Connection, ahead: &[&Event], now_ms: u64) -> Result<Vec<horizon:
 /// the sets and reconciles the console sessions afterwards, as after any import.
 pub(crate) fn release_due(conn: &Connection, now_ms: u64) -> Result<Imported> {
     let bound = now_ms.saturating_add(horizon::HORIZON_MS) as i64;
-    let mut stmt = conn.prepare("SELECT device, seq, json FROM event_held WHERE wall_ms <= ?1 ORDER BY wall_ms, device, seq")?;
-    let rows: Vec<(String, i64, String)> = stmt.query_map([bound], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))?.collect::<rusqlite::Result<_>>()?;
+    let mut stmt = conn.prepare("SELECT device, seq, json, held_at FROM event_held WHERE wall_ms <= ?1 ORDER BY wall_ms, device, seq")?;
+    let rows: Vec<(String, i64, String, i64)> = stmt.query_map([bound], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)))?.collect::<rusqlite::Result<_>>()?;
     drop(stmt);
     let mut events = Vec::new();
-    for (device, seq, text) in rows.iter().filter(|(device, _, _)| !crate::sync_peers::is_forgotten(conn, device)) {
+    let mut held_at = Vec::new();
+    for (device, seq, text, at) in rows.iter().filter(|(device, _, _, _)| !crate::sync_peers::is_forgotten(conn, device)) {
         match serde_json::from_str::<Event>(text) {
-            Ok(event) => events.push(event),
+            Ok(event) => {
+                events.push(event);
+                held_at.push(*at);
+            }
             Err(e) => log::warn!("a held change could not be read and was dropped peer={} seq={seq} reason={}", moth_core::diag_log::short_id(device), moth_core::diag_log::value(&e.to_string())),
         }
     }
     let imported = import_events(conn, events.iter().collect())?;
-    for (device, seq, _) in &rows {
+    for (event, at) in events.iter().zip(&held_at) {
+        mark_clock(conn, event, *at)?;
+    }
+    for (device, seq, _, _) in &rows {
         conn.execute("DELETE FROM event_held WHERE device = ?1 AND seq = ?2", params![device, seq])?;
     }
     Ok(imported)
+}
+
+/// A session that arrived held back and ends further ahead of the receiver's clock than the horizon allows was
+/// written by a device whose clock ran ahead. The mark is an event of its own, so every device shows it.
+fn mark_clock(conn: &Connection, event: &Event, held_at_ms: i64) -> Result<()> {
+    let Payload::Fact(Fact::SessionRecorded(r)) = &event.payload else { return Ok(()) };
+    let Some(end) = moth_core::dateutil::try_parse_dt(r.end.as_deref().unwrap_or(&r.start)) else { return Ok(()) };
+    let ahead_ms = end.timestamp_millis() - held_at_ms;
+    if ahead_ms <= horizon::HORIZON_MS as i64 || session_state(&load_for(conn, &event.id)?, &event.id).is_none_or(|s| s.clock_off.is_some()) {
+        return Ok(());
+    }
+    let owner = moth_core::events::sessions::owner_of(event.id.device.as_str());
+    let device = crate::sync_peers::peer_names(conn)?.remove(owner).unwrap_or_else(|| owner.to_string());
+    let mut patch = SessionAmended::of(event.id.clone());
+    patch.clock_off = Some(ClockOff { device, minutes: (ahead_ms as f64 / 60_000.0).round() as i64 });
+    emit(conn, Fact::SessionAmended(patch), Some("clock"))?;
+    refresh(conn, &event.id, None)?;
+    Ok(())
 }
 
 fn import_events(conn: &Connection, events: Vec<&Event>) -> Result<Imported> {
@@ -592,6 +622,9 @@ fn row_of(r: &rusqlite::Row) -> rusqlite::Result<Row> {
             edited: r.get(9)?,
             kind: r.get(10)?,
             place: r.get(11)?,
+            recovered: r.get(12)?,
+            clock_off: r.get::<_, Option<String>>(13)?.and_then(|text| serde_json::from_str(&text).ok()),
+            clock_kept: r.get(14)?,
         },
     })
 }
@@ -724,6 +757,10 @@ pub(crate) fn move_prelog_stream(conn: &Connection) -> Result<usize> {
     Ok(moved)
 }
 
+fn clock_text(clock: &Option<ClockOff>) -> Option<String> {
+    clock.as_ref().and_then(|c| serde_json::to_string(c).ok())
+}
+
 /// Makes the `sessions` row for one event match what the log says, inserting, updating or deleting it.
 pub(crate) fn refresh(conn: &Connection, id: &EventId, want_row_id: Option<i64>) -> Result<Option<i64>> {
     let state = session_state(&load_for(conn, id)?, id);
@@ -737,15 +774,15 @@ pub(crate) fn refresh(conn: &Connection, id: &EventId, want_row_id: Option<i64>)
         (None, None) => Ok(None),
         (Some(s), Some(row_id)) => {
             conn.execute(
-                "UPDATE sessions SET appid = ?1, start = ?2, end = ?3, minutes = ?4, source = ?5, flagged = ?6, note = ?7, edited = ?8, kind = ?9, device = ?10 WHERE id = ?11",
-                params![s.appid, s.start, s.end, s.minutes, s.source, s.flagged, s.note, s.edited, s.kind, s.place, row_id],
+                "UPDATE sessions SET appid = ?1, start = ?2, end = ?3, minutes = ?4, source = ?5, flagged = ?6, note = ?7, edited = ?8, kind = ?9, device = ?10, recovered = ?11, clock_off = ?12, clock_kept = ?13 WHERE id = ?14",
+                params![s.appid, s.start, s.end, s.minutes, s.source, s.flagged, s.note, s.edited, s.kind, s.place, s.recovered, clock_text(&s.clock_off), s.clock_kept, row_id],
             )?;
             Ok(Some(row_id))
         }
         (Some(s), None) => {
             conn.execute(
-                "INSERT INTO sessions (id, event_id, appid, start, end, minutes, source, flagged, note, edited, kind, device) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)",
-                params![want_row_id, text, s.appid, s.start, s.end, s.minutes, s.source, s.flagged, s.note, s.edited, s.kind, s.place],
+                "INSERT INTO sessions (id, event_id, appid, start, end, minutes, source, flagged, note, edited, kind, device, recovered, clock_off, clock_kept) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15)",
+                params![want_row_id, text, s.appid, s.start, s.end, s.minutes, s.source, s.flagged, s.note, s.edited, s.kind, s.place, s.recovered, clock_text(&s.clock_off), s.clock_kept],
             )?;
             let row_id = conn.last_insert_rowid();
             if let Some(event) = load_for(conn, id)?.get(id) {
@@ -785,6 +822,11 @@ pub fn amend(conn: &Connection, row_id: i64, change: impl FnOnce(&mut SessionAme
         refresh(conn, &target, None)?;
         Ok(true)
     })
+}
+
+/// "Keep these times": the player answers a clock mark for good. It is an event, so it syncs, and no later mark brings the question back.
+pub fn keep_clock(conn: &Connection, row_id: i64) -> Result<bool> {
+    amend(conn, row_id, |a| a.clock_kept = Some(true))
 }
 
 /// Takes one session out of the list; the event stays, so the removal can be undone.
@@ -1136,7 +1178,7 @@ mod tests {
     }
 
     fn bogus_origin_event() -> String {
-        let state = SessionState { appid: "other".into(), start: "a".into(), end: Some("b".into()), minutes: Some(5.0), source: None, flagged: false, note: None, edited: false, kind: "auto".into(), place: None };
+        let state = SessionState { appid: "other".into(), start: "a".into(), end: Some("b".into()), minutes: Some(5.0), source: None, flagged: false, note: None, edited: false, kind: "auto".into(), place: None, recovered: false, clock_off: None, clock_kept: false };
         let id = EventId { device: DeviceId::new("origin-dtheirs").unwrap(), seq: 1 };
         let (source, precision) = classify(None);
         let event = Event { id: id.clone(), hlc: Hlc { wall_ms: 0, counter: 1, device: id.device }, source, precision, attribution: Attribution::Exact, schema: CURRENT_SCHEMA, payload: Payload::Fact(Fact::SessionRecorded(state.into())), extra: Default::default(), payload_extra: Default::default() };
@@ -1320,6 +1362,72 @@ mod scale_tests {
         assert_eq!(held_rows(&conn), 0);
         assert_eq!(present_prefix(&conn, PREF_PREFIX, str::to_string).unwrap()["pref:t:a"], json!("skewed"));
         matches_whole_log(&conn, PREF_PREFIX);
+    }
+
+    fn skewed_session(device: &str, end_ms: u64) -> Event {
+        let stamp = |ms: u64| chrono::DateTime::from_timestamp_millis(ms as i64).unwrap().to_rfc3339();
+        let recorded = SessionRecorded { appid: "730".into(), start: stamp(end_ms - HOUR), end: Some(stamp(end_ms)), minutes: Some(60.0), source: None, flagged: false, note: None, edited: false, kind: "auto".into(), place: None, basis: None, recovered: false };
+        remote(device, 1, end_ms + 1_000, Fact::SessionRecorded(recorded))
+    }
+
+    fn row_of_device(conn: &Connection, event: &Event) -> crate::repo::SessionRow {
+        let id: i64 = conn.query_row("SELECT id FROM sessions WHERE event_id = ?1", [id_text(&event.id)], |r| r.get(0)).unwrap();
+        crate::repo::session_by_id(conn, id).unwrap().unwrap()
+    }
+
+    #[test]
+    fn a_session_from_a_clock_running_ahead_is_marked_with_the_device_and_keeping_the_times_clears_it_for_good() {
+        let conn = mem();
+        crate::sync_peers::note_paired(&conn, "dphone", "Pixel").unwrap();
+        let skewed = skewed_session("dphone", NOW + 5 * HOUR);
+        import_at(&conn, std::slice::from_ref(&skewed), NOW).unwrap();
+        assert_eq!(release_due(&conn, NOW + 5 * HOUR).unwrap().added, 1);
+        let row = row_of_device(&conn, &skewed);
+        assert_eq!(row.clock_off, Some(ClockOff { device: "Pixel".into(), minutes: 300 }));
+        assert!(!row.recovered && !row.edited);
+        assert!(verify(&conn).unwrap().is_empty());
+        let events_of = |c: &Connection| -> i64 { c.query_row("SELECT count(*) FROM event_log", [], |r| r.get(0)).unwrap() };
+        let mark_events = events_of(&conn);
+
+        assert!(keep_clock(&conn, row.id).unwrap());
+        assert_eq!(row_of_device(&conn, &skewed).clock_off, None);
+        assert_eq!(events_of(&conn), mark_events + 1, "the answer is an event, so it syncs");
+
+        import_at(&conn, std::slice::from_ref(&skewed), NOW + 5 * HOUR).unwrap();
+        release_due(&conn, NOW + 6 * HOUR).unwrap();
+        assert_eq!(row_of_device(&conn, &skewed).clock_off, None, "meeting the same session again does not bring the mark back");
+        assert!(verify(&conn).unwrap().is_empty());
+    }
+
+    #[test]
+    fn a_kept_answer_that_arrives_from_another_device_settles_the_mark_whichever_comes_first() {
+        let conn = mem();
+        let skewed = skewed_session("dphone", NOW + 5 * HOUR);
+        let mut keep = SessionAmended::of(skewed.id.clone());
+        keep.clock_kept = Some(true);
+        let keep = remote("dtablet", 1, NOW + 5 * HOUR + 2_000, Fact::SessionAmended(keep));
+        import_at(&conn, std::slice::from_ref(&skewed), NOW).unwrap();
+        import_at(&conn, &[keep], NOW + 5 * HOUR + 3_000).unwrap();
+        release_due(&conn, NOW + 5 * HOUR + 3_000).unwrap();
+        assert_eq!(row_of_device(&conn, &skewed).clock_off, None);
+        assert!(verify(&conn).unwrap().is_empty());
+    }
+
+    #[test]
+    fn a_session_from_an_honest_clock_gets_no_mark_and_an_edit_still_only_sets_edited() {
+        let conn = mem();
+        let honest = skewed_session("dpc", NOW - HOUR);
+        import_at(&conn, std::slice::from_ref(&honest), NOW).unwrap();
+        assert_eq!(row_of_device(&conn, &honest).clock_off, None);
+        let skewed = skewed_session("dphone", NOW + 5 * HOUR);
+        import_at(&conn, std::slice::from_ref(&skewed), NOW).unwrap();
+        release_due(&conn, NOW + 5 * HOUR).unwrap();
+        let row = row_of_device(&conn, &skewed);
+        assert!(row.clock_off.is_some());
+        crate::repo::update_session_by_id(&conn, row.id, &row.start, row.end.as_deref().unwrap(), 45.0).unwrap();
+        let edited = row_of_device(&conn, &skewed);
+        assert!(edited.edited && edited.clock_off.is_none(), "editing the times answers the question");
+        assert!(verify(&conn).unwrap().is_empty());
     }
 
     #[test]

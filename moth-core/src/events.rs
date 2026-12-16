@@ -23,4 +23,4 @@ mod tests;
 pub use clock::{Clock, ClockError, Writer};
 pub use ids::{DeviceId, EventId, Hlc, IdError};
 pub use log::{Event, EventLog, Inserted, CURRENT_SCHEMA};
-pub use payload::{Attribution, KNOWN_KINDS, Fact, Payload, Precision, SessionAmended, SessionRecorded, Source};
+pub use payload::{Attribution, ClockOff, KNOWN_KINDS, Fact, Payload, Precision, SessionAmended, SessionRecorded, Source};

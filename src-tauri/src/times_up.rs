@@ -150,7 +150,7 @@ mod tests {
         let (conn, dir, now) = setup("steam");
         conn.execute("INSERT INTO owned_games (store_account, appid, name, playtime_minutes) VALUES ('s', '1145360', 'Hades', 0)", []).unwrap();
         let start = (now - chrono::Duration::minutes(45)).to_rfc3339();
-        crate::repo::append_tracked_session(&conn, &crate::repo::TrackedSession { appid: "1145360", start: &start, end: &now.to_rfc3339(), minutes: 40.0, flagged: false, note: None, device: None }).unwrap();
+        crate::repo::append_tracked_session(&conn, &crate::repo::TrackedSession { appid: "1145360", start: &start, end: &now.to_rfc3339(), minutes: 40.0, flagged: false, note: None, device: None, recovered: false }).unwrap();
         let live = live_on("1145360", now);
         let (title, body) = due_note(&conn, &dir, &live, now, local(now)).expect("40m saved + 20m running is the hour");
         assert_eq!(title, "Time's up for today");
@@ -205,7 +205,7 @@ mod tests {
     fn an_unknown_game_reads_your_game_and_sessions_before_the_budget_do_not_count() {
         let (conn, dir, now) = setup("unknown");
         let old = (now - chrono::Duration::hours(5)).to_rfc3339();
-        crate::repo::append_tracked_session(&conn, &crate::repo::TrackedSession { appid: "x", start: &old, end: &old, minutes: 300.0, flagged: false, note: None, device: None }).unwrap();
+        crate::repo::append_tracked_session(&conn, &crate::repo::TrackedSession { appid: "x", start: &old, end: &old, minutes: 300.0, flagged: false, note: None, device: None, recovered: false }).unwrap();
         assert!(due_note(&conn, &dir, &live_on("x", now), now, local(now)).is_none(), "5 hours earlier is not tonight's time");
         assert_eq!(game_label(&conn, "x"), "your game");
         crate::repo::insert_local_game(&conn, "local:y", "Y Game").unwrap();
@@ -225,7 +225,7 @@ mod tests {
         let budget = Budget { hours: 1.0, label: "1 hour".into(), set_at: (now - chrono::Duration::minutes(90)).to_rfc3339(), day: times_up::evening_day(at("2026-10-15 23:10")), notified: false };
         let live = live_on("x", now);
         let start = (now - chrono::Duration::minutes(80)).to_rfc3339();
-        crate::repo::append_tracked_session(&conn, &crate::repo::TrackedSession { appid: "x", start: &start, end: &now.to_rfc3339(), minutes: 45.0, flagged: false, note: None, device: None }).unwrap();
+        crate::repo::append_tracked_session(&conn, &crate::repo::TrackedSession { appid: "x", start: &start, end: &now.to_rfc3339(), minutes: 45.0, flagged: false, note: None, device: None, recovered: false }).unwrap();
         write(&dir, &budget);
         assert!(due_note(&conn, &dir, &live, now, at("2026-10-16 00:40")).is_some(), "00:40 is still the evening of the 15th");
         write(&dir, &budget);

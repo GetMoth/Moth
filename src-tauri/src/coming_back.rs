@@ -94,7 +94,7 @@ mod tests {
     }
 
     fn add(conn: &Connection, start: &str, end: &str, minutes: f64) {
-        repo::append_tracked_session(conn, &repo::TrackedSession { appid: "local:hades", start, end, minutes, flagged: false, note: None, device: None }).unwrap();
+        repo::append_tracked_session(conn, &repo::TrackedSession { appid: "local:hades", start, end, minutes, flagged: false, note: None, device: None, recovered: false }).unwrap();
     }
 
     fn at(s: &str) -> DateTime<Utc> {
@@ -160,7 +160,7 @@ mod tests {
         repo::save_prefs(&conn, &user, &prefs).unwrap();
         for (appid, start, end) in [("gog:9", "2026-10-16T10:00:00+00:00", "2026-10-16T13:00:00+00:00"), ("1145360", "2026-10-17T19:00:00+00:00", "2026-10-17T20:00:00+00:00")] {
             let minutes = if appid == "gog:9" { 180.0 } else { 60.0 };
-            repo::append_tracked_session(&conn, &repo::TrackedSession { appid, start, end, minutes, flagged: false, note: None, device: None }).unwrap();
+            repo::append_tracked_session(&conn, &repo::TrackedSession { appid, start, end, minutes, flagged: false, note: None, device: None, recovered: false }).unwrap();
         }
         let tz = FixedOffset::east_opt(0).unwrap();
         let now = at("2026-10-17T20:05:00Z");

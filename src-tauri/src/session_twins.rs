@@ -186,7 +186,7 @@ mod tests {
     fn theirs_n(conn: &Connection, device: &str, seq: u64, appid: &str, start: &str, minutes: f64) -> String {
         let id = EventId { device: DeviceId::new(device).unwrap(), seq };
         let (source, precision) = classify(None);
-        let state = SessionState { appid: appid.into(), start: start.into(), end: Some(start.into()), minutes: Some(minutes), source: None, flagged: false, note: None, edited: false, kind: "auto".into(), place: None };
+        let state = SessionState { appid: appid.into(), start: start.into(), end: Some(start.into()), minutes: Some(minutes), source: None, flagged: false, note: None, edited: false, kind: "auto".into(), place: None, recovered: false, clock_off: None, clock_kept: false };
         let wall_ms = chrono::Utc::now().timestamp_millis() as u64;
         let event = Event { id: id.clone(), hlc: Hlc { wall_ms, counter: 0, device: id.device.clone() }, source, precision, attribution: Attribution::Exact, schema: moth_core::events::CURRENT_SCHEMA, payload: Payload::Fact(Fact::SessionRecorded(state.into())), extra: Default::default(), payload_extra: Default::default() };
         crate::session_events::import(conn, &[event]).unwrap();

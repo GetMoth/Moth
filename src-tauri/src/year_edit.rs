@@ -30,6 +30,7 @@ pub enum YearSessionEdit {
     Split { #[cfg_attr(test, ts(type = "number"))] id: i64, at_minutes: f64 },
     Merge { #[cfg_attr(test, ts(type = "Array<number>"))] ids: Vec<i64> },
     Move { #[cfg_attr(test, ts(type = "number"))] id: i64, appid: String },
+    KeepTimes { #[cfg_attr(test, ts(type = "number"))] id: i64 },
     Add { appid: String, start: String, end: String, device: Option<String> },
 }
 
@@ -183,7 +184,7 @@ fn add_one(lang: Lang, conn: &Connection, appid: &str, start: &str, end: &str, m
 
 fn touched(edit: &YearSessionEdit) -> Vec<i64> {
     match edit {
-        YearSessionEdit::Edit { id, .. } | YearSessionEdit::Delete { id } | YearSessionEdit::Split { id, .. } | YearSessionEdit::Move { id, .. } => vec![*id],
+        YearSessionEdit::Edit { id, .. } | YearSessionEdit::Delete { id } | YearSessionEdit::Split { id, .. } | YearSessionEdit::Move { id, .. } | YearSessionEdit::KeepTimes { id } => vec![*id],
         YearSessionEdit::Merge { ids } => ids.clone(),
         YearSessionEdit::Add { .. } => vec![],
     }
@@ -222,6 +223,13 @@ pub fn apply_with(conn: &Connection, edit: &YearSessionEdit, now: NaiveDateTime,
             }
             vec![*id]
         }
+        YearSessionEdit::KeepTimes { id } => {
+            row(lang, tx, *id)?;
+            if !crate::session_events::keep_clock(tx, *id).map_err(|e| friendly(lang, e))? {
+                return Err(gone(lang));
+            }
+            vec![*id]
+        }
         YearSessionEdit::Add { appid, start, end, device } => add(tx, appid, start, end, device.as_deref(), now, forced)?,
     };
     crate::placement::reduce_placed_or_warn(tx);
@@ -252,7 +260,7 @@ fn toast_for(conn: &Connection, edit: &YearSessionEdit, before: &[SessionRow], a
     let first = before.first();
     let name = first.map_or_else(String::new, |r| name_of(conn, &r.appid));
     match edit {
-        YearSessionEdit::Edit { .. } => toasts::session_edited(lang, &name),
+        YearSessionEdit::Edit { .. } | YearSessionEdit::KeepTimes { .. } => toasts::session_edited(lang, &name),
         YearSessionEdit::Delete { .. } => toasts::session_deleted(lang, &name, &first.map_or_else(String::new, length_of)),
         YearSessionEdit::Split { .. } => toasts::session_split(lang, &name),
         YearSessionEdit::Merge { ids } => toasts::sessions_merged(lang, ids.len()),

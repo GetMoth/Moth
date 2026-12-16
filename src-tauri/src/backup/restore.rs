@@ -49,7 +49,7 @@ fn waiting_for_store(lang: moth_core::i18n::Lang, sessions: &[&BackupSession]) -
 }
 
 fn session_row(s: &BackupSession) -> SessionRow {
-    SessionRow { id: 0, appid: s.appid.clone(), start: s.start.clone(), end: s.end.clone(), minutes: s.minutes, source: s.source.clone(), flagged: s.flagged, note: s.note.clone(), edited: s.edited, kind: s.kind.clone(), device: s.device.clone() }
+    SessionRow { id: 0, appid: s.appid.clone(), start: s.start.clone(), end: s.end.clone(), minutes: s.minutes, source: s.source.clone(), flagged: s.flagged, note: s.note.clone(), edited: s.edited, kind: s.kind.clone(), device: s.device.clone(), recovered: false, clock_off: None }
 }
 
 pub(crate) fn cap_skipped(mut skipped: Vec<SkippedRow>) -> Vec<SkippedRow> {
