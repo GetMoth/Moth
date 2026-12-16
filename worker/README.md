@@ -11,7 +11,7 @@ through its one backend-seam module.
 Success is `201 {"report_id": "...", "issue_number": 123}` (`issue_number` is `null` if GitHub was
 unreachable, the report is not eligible for an issue, or the issue caps were hit; the report is still
 stored). Errors are `{"error": "<code>"}`: 400 (`invalid_json`, `not_utf8`), 404 (`not_found`, any
-path other than `/v1/report`, `/v1/lengths` and `/health`), 405, 411, 413, 415, 422, 429 (per-IP only, with
+path other than `/v1/report`, `/v1/lengths` and `/health` on `reports.getmoth.app`), 405, 411, 413, 415, 422, 429 (per-IP only, with
 `Retry-After`), 503 (`not_configured` when `IP_SALT` is missing, `storage_unavailable` when the R2
 write fails).
 
@@ -67,6 +67,51 @@ only the matched game's three lengths in hours.
   salted address hash in the hourly counter and the cache keys above (a Steam appid, a game name)
   with the lengths answered. Nothing ties a cache row to who asked. The only log line
   is the error code (`igdb busy`). Tested in `test/lengths.test.js`.
+
+## Update routes and the user count: `updates.getmoth.app` (0.1.4)
+
+`updates.getmoth.app` is an R2 custom domain on the bucket `moth-updates` (filled by
+`.github/workflows/mirror.yml`) and stays one. This Worker only has two plain zone routes on it
+(`wrangler.jsonc`, `zone_name` getmoth.app), so downloads and everything else never reach it:
+
+- `updates.getmoth.app/v1/manifest.json*` serves the R2 object `v1/manifest.json` (`application/json`,
+  `cache-control: public, max-age=300`, 404 if missing). The app adds `?p=..&d=..&w=..&m=..&n=..&g=..`
+  to the daily update check.
+- `updates.getmoth.app/v1/count*` answers `204`. The app calls it with the same query when no update
+  check is due.
+
+Cloudflare matches a route pattern against the whole URL including the query string, and a pattern
+may not contain a query, so the trailing `*` is the only way to match the app's request; it also
+matches `/v1/manifest.json.sig`, which the Worker therefore serves from the same R2 object (stored
+content type, same cache header) and never counts. Any other path on the host answers 404. The
+Worker has no stats route of any kind.
+
+**Counting** (`ctx.waitUntil`, after the answer is sent; a failure is swallowed and logged as
+`count_failed` only, so counting can never fail a check). A request counts when its user agent is
+`Moth/<semver>` and `p` is one of `windows deb rpm appimage flatpak android linux`, `d w m n` are `0`
+or `1`, and `g` is `0` to `5` (`g` must be `0` when `w` is `0`). A manifest request with no count
+parameter at all counts as platform `unknown` with checks only (installs from before 0.1.4). Anything
+else is served and not counted. Each address is counted at most `COUNT_IP_LIMIT_PER_HOUR` (20) times
+an hour, in the `rate` table under `count:ip:<salted hash of the address>` (IPv6 by /64), the same
+window as the lengths relay.
+
+**Stored:** one row per day, platform and version in `active_daily`, only totals: `checks`,
+`day_first`, `week_first`, `month_first`, `new_installs`, and `people_share` (the sum of
+`1 / max(g, 1)` over the weekly sends, so a person with three synced devices adds 1 in total). No
+address, no ID, no timestamp finer than the UTC day. The only per-address thing is the salted hash in
+`rate`, which the daily cron deletes after 2 days, as for every other route.
+
+**Reading the numbers (Nenad only, no endpoint):**
+
+```
+npx wrangler d1 execute moth-reports --remote --command "SELECT day, SUM(checks) AS checks, SUM(day_first) AS daily_active FROM active_daily GROUP BY day ORDER BY day DESC LIMIT 14"
+npx wrangler d1 execute moth-reports --remote --command "SELECT SUM(week_first) AS devices_this_week, ROUND(SUM(people_share), 1) AS people_this_week FROM active_daily WHERE day >= date('now', '-6 days')"
+npx wrangler d1 execute moth-reports --remote --command "SELECT strftime('%Y-%m', day) AS month, SUM(month_first) AS monthly_active, SUM(new_installs) AS new_installs FROM active_daily GROUP BY month ORDER BY month DESC"
+npx wrangler d1 execute moth-reports --remote --command "SELECT platform, version, SUM(week_first) AS devices_this_week FROM active_daily WHERE day >= date('now', '-6 days') GROUP BY platform, version ORDER BY devices_this_week DESC"
+```
+
+`week_first` is sent once per ISO week, so for a calendar week sum it over that week's days (the
+`-6 days` window above can straddle two ISO weeks; use `strftime('%Y-%W', day)` to group exactly).
 
 ## Bundle schema v1 (matches A77a)
 
@@ -138,7 +183,11 @@ All commands run in `worker/`. Nothing secret goes in the repo.
     (expect `{"lengths": {...}}`). A Worker from before the `v2:` cache keys kept IGDB's raw answers
     under `steam:`, `search:` and `times:`; delete them once after deploying:
     `npx wrangler d1 execute moth-reports --remote --command "DELETE FROM igdb_cache WHERE key NOT LIKE 'v2:%'"`.
-12. The fine-grained GitHub token expires. Note its expiry date and rotate it
+12. User count: `npx wrangler d1 execute moth-reports --remote --file schema.sql` (adds `active_daily`;
+    safe to repeat), then `npx wrangler deploy`, which adds the two `updates.getmoth.app` routes and
+    the `UPDATES` binding. Smoke test: `curl -sA Moth/0.1.4 'https://updates.getmoth.app/v1/count?p=linux&d=0&w=0&m=0&n=0&g=0' -o /dev/null -w '%{http_code}'` (expect 204), and the manifest still verifies
+    against its `.sig`.
+13. The fine-grained GitHub token expires. Note its expiry date and rotate it
     (`npx wrangler secret put GITHUB_TOKEN`) before then, or issues silently stop being opened
     (reports are still stored).
 

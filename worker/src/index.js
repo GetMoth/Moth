@@ -10,6 +10,11 @@ const NEW_ISSUES_PER_HOUR = 5;
 const NEW_ISSUES_PER_DAY = 20;
 const LOOKUP_MAX_BYTES = 4096;
 const BUSY_RETRY_AFTER = "60";
+const UPDATES_HOST = "updates.getmoth.app";
+const MANIFEST_CACHE = "public, max-age=300";
+const PLATFORMS = ["windows", "deb", "rpm", "appimage", "flatpak", "android", "linux"];
+const COUNT_KEYS = ["p", "d", "w", "m", "n", "g"];
+const MOTH_UA = /^Moth\/(\d+\.\d+\.\d+(?:-[a-z0-9.]+)?)$/;
 let saltWarned = false;
 
 const worker = {
@@ -24,6 +29,7 @@ const worker = {
 
   async handle(request, env, ctx) {
     const url = new URL(request.url);
+    if (url.hostname === UPDATES_HOST) return worker.updates(request, env, ctx, url);
     if (url.pathname === "/health") return json({ ok: true });
     if (url.pathname !== "/v1/report" && url.pathname !== "/v1/lengths") return json({ error: "not_found" }, 404);
 
@@ -76,6 +82,19 @@ const worker = {
     if (issue != null) await env.DB.prepare("UPDATE reports SET issue_number = ? WHERE id = ?").bind(issue, id).run();
 
     return json({ report_id: id, issue_number: issue }, 201);
+  },
+
+  async updates(request, env, ctx, url) {
+    const counted = url.pathname === "/v1/count" || url.pathname === "/v1/manifest.json";
+    if (request.method !== "GET" && request.method !== "HEAD") return json({ error: "method_not_allowed" }, 405, { allow: "GET, HEAD" });
+    if (counted && request.method === "GET") ctx.waitUntil(countCheck(request, env, url));
+    if (url.pathname === "/v1/count") return new Response(null, { status: 204, headers: { "cache-control": "no-store" } });
+    if (!counted && url.pathname !== "/v1/manifest.json.sig") return json({ error: "not_found" }, 404);
+
+    const object = await env.UPDATES.get(url.pathname.slice(1));
+    if (!object) return json({ error: "not_found" }, 404);
+    const type = counted ? "application/json" : object.httpMetadata.contentType;
+    return new Response(object.body, { headers: { "content-type": type, "cache-control": MANIFEST_CACHE } });
   },
 
   async lengths(request, env) {
@@ -210,6 +229,42 @@ function issueBody({ id, fp, meta }) {
     "",
     "_Opened automatically from a scrubbed report. The full bundle is private to the maintainer._",
   ].join("\n");
+}
+
+function countFlags(request, url) {
+  const ua = MOTH_UA.exec(request.headers.get("user-agent") || "");
+  if (!ua) return null;
+  const q = url.searchParams;
+  if (url.pathname === "/v1/manifest.json" && !COUNT_KEYS.some((k) => q.has(k))) {
+    return { platform: "unknown", version: ua[1], d: 0, w: 0, m: 0, n: 0, g: 0 };
+  }
+  const platform = q.get("p");
+  const [d, w, m, n] = ["d", "w", "m", "n"].map((k) => q.get(k));
+  const g = q.get("g");
+  const bit = (v) => v === "0" || v === "1";
+  if (!PLATFORMS.includes(platform) || ![d, w, m, n].every(bit) || !/^[0-5]$/.test(g)) return null;
+  if (w === "0" && g !== "0") return null;
+  return { platform, version: ua[1], d: Number(d), w: Number(w), m: Number(m), n: Number(n), g: Number(g) };
+}
+
+async function countCheck(request, env, url) {
+  try {
+    const flags = countFlags(request, url);
+    if (!flags || !env.IP_SALT) return;
+    const now = Math.floor(Date.now() / 1000);
+    const ip = request.headers.get("cf-connecting-ip") || "unknown";
+    const ipKey = `count:ip:${await shortHash(ipGroup(ip) + env.IP_SALT)}`;
+    if (!(await allow(env.DB, ipKey, limitOf(env.COUNT_IP_LIMIT_PER_HOUR, 20), now))) return;
+    const day = new Date(now * 1000).toISOString().slice(0, 10);
+    const share = flags.w === 1 ? 1 / Math.max(flags.g, 1) : 0;
+    await env.DB.prepare(
+      "INSERT INTO active_daily (day, platform, version, checks, day_first, week_first, month_first, new_installs, people_share) VALUES (?,?,?,1,?,?,?,?,?) ON CONFLICT(day, platform, version) DO UPDATE SET checks = checks + 1, day_first = day_first + excluded.day_first, week_first = week_first + excluded.week_first, month_first = month_first + excluded.month_first, new_installs = new_installs + excluded.new_installs, people_share = people_share + excluded.people_share",
+    )
+      .bind(day, flags.platform, flags.version, flags.d, flags.w, flags.m, flags.n, share)
+      .run();
+  } catch {
+    console.error("count_failed");
+  }
 }
 
 async function allow(db, key, limit, now, period = HOUR) {
