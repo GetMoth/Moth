@@ -522,10 +522,8 @@ export interface MothApi {
   deferUpdate(): Promise<void>;
   /** The exact request the next anonymous count would send, or null when nothing would be sent (count off or note unseen). */
   getCountRequest(): Promise<string | null>;
-  /** The "Count me in" switch under Updates. */
-  setCountMe(on: boolean): Promise<void>;
-  /** The one-time note about the count was shown. */
-  markCountNoteSeen(): Promise<void>;
+  /** The person's answer to the count question (the switch, the note's buttons, finishing first run with the line shown): sets the switch and ends the one-time note together. */
+  answerCount(on: boolean): Promise<void>;
   /** Opens the native picture dialog and sets the profile picture; null when it was closed. Rejects with a sentence when the file is refused. */
   chooseAvatar(options?: { firstRun?: boolean }): Promise<SettingsChange | null>;
   /** Back to the initial. */

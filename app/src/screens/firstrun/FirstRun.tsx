@@ -130,8 +130,8 @@ export function FirstRun({ onDone }: FirstRunProps) {
       )}
       {copy && view && step === "lighting" && <Lighting copy={copy} view={view} onBack={() => f.go(-1)} onNext={() => f.go(1)} />}
       {copy && view && step === "reveal" && <Reveal copy={copy} view={view} onBack={() => f.go(-1)} onNext={() => f.go(1)} />}
-      {copy && view && step === "first_three" && <FirstThree copy={copy} view={view} busy={f.busy} onBack={() => f.go(-1)} onFinish={(picks, start) => void f.finish(picks, start)} />}
-      {copy && view && step === "starts_tonight" && <NoStores copy={copy} view={view} busy={f.busy} onStores={() => f.enter("stores")} onFinish={() => void f.finish([], false)} />}
+      {copy && view && step === "first_three" && <FirstThree copy={copy} view={view} busy={f.busy} onBack={() => f.go(-1)} onFinish={(picks, start) => void f.finish(picks, start, undefined, true)} />}
+      {copy && view && step === "starts_tonight" && <NoStores copy={copy} view={view} busy={f.busy} onStores={() => f.enter("stores")} onFinish={() => void f.finish([], false, undefined, true)} />}
       {copy && missing && <Pending busy={f.busy} onBack={() => f.go(-1)} onNext={() => (last ? void f.finish([], false) : f.go(1))} />}
     </div>
     </LampContext.Provider>

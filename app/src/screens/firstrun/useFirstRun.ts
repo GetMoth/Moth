@@ -185,9 +185,9 @@ export function useFirstRun(onDone: () => void, phone = false) {
     [scope, startImport],
   );
 
-  /** `given: null` sends no hours or week start. */
+  /** `given: null` sends no hours or week start. `countShown`: the count line was on screen, so finishing answers the count question as the line stands. */
   const finish = useCallback(
-    async (picks: string[] = [], startFirst = false, given?: Evenings | null) => {
+    async (picks: string[] = [], startFirst = false, given?: Evenings | null, countShown = false) => {
       if (busy) return;
       setBusy(true);
       const e = given === null ? null : (given ?? evenings ?? { hours: 8, weekStart: "monday" as const });
@@ -198,6 +198,7 @@ export function useFirstRun(onDone: () => void, phone = false) {
       );
       setBusy(false);
       if (!done) return;
+      if (countShown) await api.getUpdateView().then((v) => api.answerCount(v.count_me)).catch(() => undefined);
       clearDraft();
       onDone();
     },
@@ -205,7 +206,7 @@ export function useFirstRun(onDone: () => void, phone = false) {
   );
 
   /** The phone's Finish (and the Skip on its last step): no picks and no hours. */
-  const finishPhone = useCallback(() => finish([], false, null), [finish]);
+  const finishPhone = useCallback(() => finish([], false, null, true), [finish]);
 
   const skip = useCallback(async () => {
     try {

@@ -97,7 +97,7 @@ export function UpdateRows({ about }: { about: AboutSection }) {
     api.setSetting("check_for_updates", on ? "on" : "off").then(() => setView((v) => (v ? { ...v, auto_check: on } : v)), (e: unknown) => toast(messageOf(e)));
   };
   const setCount = (on: boolean) => {
-    api.setCountMe(on).then(() => setView((v) => (v ? { ...v, count_me: on } : v)), (e: unknown) => toast(messageOf(e)));
+    api.answerCount(on).then(() => setView((v) => (v ? { ...v, count_me: on, count_note_seen: true } : v)), (e: unknown) => toast(messageOf(e)));
   };
   const whatsNew = () => {
     if (about.notes) setNotes(about.notes);

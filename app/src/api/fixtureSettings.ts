@@ -104,8 +104,7 @@ type Api = Pick<
   | "downloadThemePacks"
   | "deferUpdate"
   | "getCountRequest"
-  | "setCountMe"
-  | "markCountNoteSeen"
+  | "answerCount"
   | "chooseAvatar"
   | "clearAvatar"
   | "getShellPrefs"
@@ -292,8 +291,11 @@ export function settingsFixture(): { api: Api; owns(token: string): boolean; und
     importLicence: () => Promise.reject(new Error("Not a Moth key. Paste the whole text from the email.")),
     deferUpdate: () => Promise.resolve(),
     getCountRequest: () => Promise.resolve(SAMPLE_UPDATE.count_me ? "https://updates.getmoth.app/v1/manifest.json?p=appimage&d=1&w=1&m=1&n=0&g=2" : null),
-    setCountMe: (on) => Promise.resolve(void (SAMPLE_UPDATE.count_me = on)),
-    markCountNoteSeen: () => Promise.resolve(),
+    answerCount: (on) => {
+      SAMPLE_UPDATE.count_me = on;
+      SAMPLE_UPDATE.count_note_seen = true;
+      return Promise.resolve();
+    },
     chooseAvatar: () => change("Profile picture changed.", () => void (settings.profile.avatar_url = SAMPLE_PICTURE)),
     clearAvatar: () => change("Profile picture removed.", () => void (settings.profile.avatar_url = null)),
     getShellPrefs: () => Promise.resolve({ display: structuredClone(settings.display), onboarding_done: onboardingDone, first_run_due: false, language: "en", rtl: false }),
