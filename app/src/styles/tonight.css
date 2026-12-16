@@ -636,3 +636,40 @@ p.tn-wish-verdict-sub { margin: -4px 0 0; }
 .tn-usd { display: inline-block; margin-inline-start: 6px; padding: 1px 5px; border-radius: 4px; font: 500 10px / 1.4 var(--font-mono); color: var(--c-text-3); box-shadow: inset 0 0 0 1px var(--c-hairline); vertical-align: middle; letter-spacing: 0.04em; -webkit-text-fill-color: currentColor; }
 .tn-approx-after { margin-inline-start: 0.15em; margin-inline-end: 0; }
 [data-tv="1"] .tn-picks .tn-time-chips { display: grid; grid-template-columns: 1fr 1fr; width: 100%; height: auto; }
+.tn-star { display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 14px; border-radius: 12px; background: var(--p-night-8); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08); color: var(--c-text-2); }
+.tn-star:is([data-state="ask"], [data-state="waiting"], [data-state="done"]) { background: radial-gradient(120% 220% at 0% 50%, color-mix(in srgb, var(--c-amber) 14%, transparent), transparent 55%), var(--p-night-8); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-amber) 28%, transparent); }
+.tn-star[data-state="ask"] { padding-block: 12px; }
+.tn-star-icon { display: grid; flex: none; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: rgb(255 255 255 / 0.06); color: var(--c-text-3); }
+.tn-star:is([data-state="ask"], [data-state="waiting"], [data-state="done"]) .tn-star-icon { background: color-mix(in srgb, var(--c-amber) 20%, transparent); color: var(--c-amber-light); box-shadow: 0 0 18px -4px color-mix(in srgb, var(--c-amber) 60%, transparent); }
+.tn-star p { flex: 1; min-width: 0; margin: 0; font: 400 13px / 1.45 var(--font-body); }
+.tn-star p b { font-weight: 600; color: var(--c-text); }
+.tn-star-acts { display: flex; flex: none; flex-wrap: wrap; align-items: center; gap: 6px; }
+.tn-star[data-state="ask"] .tn-star-acts .btn-secondary { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-amber) 55%, transparent); color: var(--c-amber-light); }
+.tn-star > .tn-star-acts > .btn-ghost:only-child { margin-inline-end: -4px; }
+.tn-star[data-state="waiting"] { align-items: flex-start; }
+.tn-star-flow { display: flex; flex: 1; flex-direction: column; gap: 10px; min-width: 0; }
+.tn-star-flow > .tn-star-acts { margin-inline-start: -10px; }
+.tn-star .tn-star-code { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px; }
+.tn-star-code .pair-qr { flex: none; }
+.tn-star-codecol { display: flex; flex-direction: column; gap: 6px; }
+.tn-star-coderow { display: flex; align-items: center; gap: 8px; }
+.tn-star-code code { padding: 8px 14px; border-radius: 10px; background: rgb(0 0 0 / 0.35); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1); color: var(--c-text); font: 500 24px var(--font-mono); letter-spacing: 0.08em; user-select: all; }
+.tn-star .tn-star-sub { color: var(--c-text-3); font-size: 12.5px; }
+.tn-star-wait { display: inline-flex; align-items: center; gap: 8px; margin-top: 2px; color: var(--c-text-2); font: 500 13px var(--font-body); }
+.tn-star-spin { width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgb(255 255 255 / 0.15); border-top-color: var(--c-amber-light); animation: tn-star-spin 0.9s linear infinite; }
+@keyframes tn-star-spin { to { transform: rotate(360deg); } }
+[data-motion="reduce"] .tn-star-spin, :root[data-perf="lite"] .tn-star-spin { animation: none; }
+@media (max-width: 559px) {
+  .tn-star { flex-wrap: wrap; align-items: flex-start; }
+  .tn-star > p { flex-basis: calc(100% - 46px); }
+  .tn-star > .tn-star-acts { width: 100%; padding-inline-start: 42px; }
+  .tn-star > .tn-star-acts:has(> .btn-ghost:only-child) { margin-inline-start: -10px; }
+  .tn-star-code code { font-size: 20px; }
+}
+[data-tv="1"] .tn-star { gap: calc(16 * var(--tv-u, 1px)); padding: calc(14 * var(--tv-u, 1px)) calc(18 * var(--tv-u, 1px)); border-radius: calc(16 * var(--tv-u, 1px)); }
+[data-tv="1"] .tn-star[data-state="ask"] { align-items: flex-start; }
+[data-tv="1"] .tn-star p, [data-tv="1"] .tn-star .tn-star-sub, [data-tv="1"] .tn-star-wait { font-size: var(--tv-body); }
+[data-tv="1"] .tn-star-code code { font-size: calc(32 * var(--tv-u, 1px)); }
+[data-tv="1"] .tn-star-icon { width: calc(40 * var(--tv-u, 1px)); height: calc(40 * var(--tv-u, 1px)); }
+[data-tv="1"] .tn-star-flow > .tn-star-acts { margin-inline-start: calc(-14 * var(--tv-u, 1px)); }
+.tn-star-url { color: var(--c-text-2); font-family: var(--font-mono); unicode-bidi: isolate; }
