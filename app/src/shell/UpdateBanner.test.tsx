@@ -83,7 +83,7 @@ describe("Updates", () => {
     const setSetting = vi.fn(() => Promise.resolve({ message: "Saved.", settings: undefined }));
     renderApp("settings", { getUpdateView: () => Promise.resolve({ ...base, status: "up_to_date", install_label: null, notes: null }), setSetting: setSetting as never });
     await user.click(await screen.findByRole("button", { name: /Help & about/ }));
-    expect(await screen.findByTestId("device-chip")).toHaveTextContent("This device only");
+    expect((await screen.findAllByTestId("device-chip"))[0]).toHaveTextContent("This device only");
     await user.click(await screen.findByRole("switch", { name: "Look for updates automatically" }));
     expect(setSetting).toHaveBeenCalledWith("check_for_updates", "off");
   });
