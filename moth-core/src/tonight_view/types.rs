@@ -37,6 +37,11 @@ pub struct ViewGame {
     pub pick_candidate: bool,
     /// Installed on this computer; `None` when nothing has been scanned, so nothing is labelled.
     pub installed: Option<bool>,
+    pub hidden: bool,
+    /// Marked as being played (and not finished, dropped or set aside).
+    pub playing: bool,
+    /// When a store sync first listed the game; `None` for a game no sync saw.
+    pub owned_since: Option<crate::year_view::OwnedSince>,
 }
 
 /// A DLC of a game the user owns, with a release date from the store.
@@ -233,12 +238,40 @@ pub struct SlotPicks {
     pub picks: Vec<PickView>,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[cfg_attr(any(test, feature = "ts"), derive(ts_rs::TS), ts(export))]
+#[serde(rename_all = "snake_case")]
+pub enum PickKind {
+    /// About 8h left or less, not being played now; least left first.
+    Short,
+    /// Played before, nothing for 6 weeks or more, not finished or set aside; most hours in first.
+    Stopped,
+    /// In the library a while and never played, not in the queue; owned longest first.
+    Gems,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[cfg_attr(any(test, feature = "ts"), derive(ts_rs::TS), ts(export))]
+pub struct KindPicks {
+    pub kind: PickKind,
+    /// The tab's name: "Short games".
+    pub label: String,
+    /// The panel line under the tabs.
+    pub line: String,
+    /// Said instead of the cards when no game fits.
+    pub empty_note: String,
+    /// At most three, in the order named on `PickKind`.
+    pub picks: Vec<PickView>,
+}
+
 #[derive(Debug, Clone, Serialize)]
 #[cfg_attr(any(test, feature = "ts"), derive(ts_rs::TS), ts(export))]
 pub struct PicksView {
     /// "1.4h"
     pub usual_label: String,
     pub slots: Vec<SlotPicks>,
+    /// The other kinds of suggestion besides "For you" (`slots`): short, stopped, gems, in that order.
+    pub kinds: Vec<KindPicks>,
     /// Index of the chip picked this evening, so the screen opens on it; none when nothing was picked.
     pub chosen: Option<u32>,
     /// Said instead of the pick cards when no game can be picked.
