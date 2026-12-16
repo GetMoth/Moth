@@ -59,6 +59,7 @@ pub const SETTINGS_VALUES: &[(&str, &[&str], &str)] = &[
     ("notif_permission", &["unasked", "granted", "denied"], "unasked"),
     ("prices_country", &["auto", "DE", "AT", "CH", "FR", "ES", "PT", "IT", "NL", "BE", "LU", "IE", "GB", "US", "CA", "AU", "NZ", "PL", "CZ", "SK", "HU", "RO", "BG", "HR", "SI", "RS", "GR", "TR", "SE", "NO", "DK", "FI", "EE", "LV", "LT", "UA", "JP", "KR", "BR", "MX", "AR", "CL", "IN"], "auto"),
     ("language", &["auto", "en", "de", "fr", "es", "pt", "it", "nl", "pl", "cs", "sv", "nb", "da", "fi", "tr", "ru", "uk", "sr", "ja", "ko", "zh", "ar", "he", "id", "vi", "hu", "lv", "et"], "en"),
+    (moth_core::star_nudge::STATE_KEY, moth_core::star_nudge::STATES, moth_core::star_nudge::NOT_SHOWN),
 ];
 
 pub fn is_settings_toggle(key: &str) -> bool {

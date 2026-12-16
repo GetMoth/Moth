@@ -3564,5 +3564,6 @@
   "{2}. Moth uses IGDB meanwhile; {1} game has no length.": "{2}. Trong lúc đó Moth dùng IGDB; {1} game chưa có thời lượng.",
   "{2}. Moth uses IGDB meanwhile; {1} games have no length.|other": "{2}. Trong lúc đó Moth dùng IGDB; {1} game chưa có thời lượng.",
   "No length yet, so there's no finish date. Type one on the game's card.": "Chưa có thời lượng nên chưa có ngày hoàn thành. Hãy nhập trên thẻ game.",
-  "No lengths yet, so there are no dates. Type a length on a game's card.": "Chưa có thời lượng nên chưa có ngày. Hãy nhập thời lượng trên thẻ game."
+  "No lengths yet, so there are no dates. Type a length on a game's card.": "Chưa có thời lượng nên chưa có ngày. Hãy nhập thời lượng trên thẻ game.",
+  "Starring Moth on GitHub isn't set up in this copy of Moth.": "Tính năng gắn sao cho Moth trên GitHub chưa được thiết lập trong bản Moth này."
 }

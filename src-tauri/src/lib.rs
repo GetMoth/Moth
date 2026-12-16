@@ -48,6 +48,7 @@ pub mod data_notice;
 pub mod backup;
 pub mod build_info;
 pub mod git_head;
+pub mod github_star;
 pub mod data_io;
 pub mod playnite_covers;
 pub mod db;
@@ -716,6 +717,11 @@ fn invoke_handler() -> impl Fn(tauri::ipc::Invoke<tauri::Wry>) -> bool + Send + 
     settings::set_display_name,
     settings::set_handle,
     settings::open_link,
+    github_star::get_star_nudge,
+    github_star::star_start,
+    github_star::star_status,
+    github_star::star_cancel,
+    github_star::dismiss_star_nudge,
     settings::get_shell_prefs,
     platform_hints::get_platform_hints,
     data_notice::get_data_copy_notice,

@@ -44,8 +44,8 @@ pub const DEVICE_TOGGLES: [&str; 30] = [
     "reduce_motion",
 ];
 
-/// Multi-choice settings, all of them this device's: screen, theme, text size, effects, button prompts, idle time, the system's notification answer, the country prices are asked for.
-pub const DEVICE_VALUES: [&str; 9] = ["idle_minutes", "screen", "theme", "text_scale", "effects", "button_prompts", "notif_permission", "language", "prices_country"];
+/// Multi-choice settings, all of them this device's: screen, theme, text size, effects, button prompts, idle time, the system's notification answer, the country prices are asked for, the GitHub star nudge.
+pub const DEVICE_VALUES: [&str; 10] = ["idle_minutes", "screen", "theme", "text_scale", "effects", "button_prompts", "notif_permission", "language", "prices_country", "star_nudge"];
 
 /// The settings whose rows wear the "This device only" chip in Settings (v22 request 10). A subset of the device-local
 /// ones: the chip marks what a person would expect to follow them to another device and does not. The screen never

@@ -3780,5 +3780,6 @@
   "{2}. Moth uses IGDB meanwhile; {1} games have no length.|one": "{2}. Moth utilise IGDB en attendant ; {1} jeu n'a pas de durée.",
   "{2}. Moth uses IGDB meanwhile; {1} games have no length.|other": "{2}. Moth utilise IGDB en attendant ; {1} jeux n'ont pas de durée.",
   "No length yet, so there's no finish date. Type one on the game's card.": "Pas encore de durée, donc pas de date de fin. Saisis-en une sur la fiche du jeu.",
-  "No lengths yet, so there are no dates. Type a length on a game's card.": "Pas encore de durées, donc pas de dates. Saisis une durée sur la fiche d'un jeu."
+  "No lengths yet, so there are no dates. Type a length on a game's card.": "Pas encore de durées, donc pas de dates. Saisis une durée sur la fiche d'un jeu.",
+  "Starring Moth on GitHub isn't set up in this copy of Moth.": "Mettre une étoile à Moth sur GitHub n'est pas configuré dans cette copie de Moth."
 }

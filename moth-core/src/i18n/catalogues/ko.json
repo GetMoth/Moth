@@ -3567,5 +3567,6 @@
   "{2}. Moth uses IGDB meanwhile; {1} game has no length.": "{2}. Moth는 그동안 IGDB를 써요. 게임 {1}개는 길이가 없어요.",
   "{2}. Moth uses IGDB meanwhile; {1} games have no length.|other": "{2}. Moth는 그동안 IGDB를 써요. 게임 {1}개는 길이가 없어요.",
   "No length yet, so there's no finish date. Type one on the game's card.": "아직 길이가 없어서 완료 날짜가 없어요. 게임 카드에서 입력하세요.",
-  "No lengths yet, so there are no dates. Type a length on a game's card.": "아직 길이가 없어서 날짜가 없어요. 게임 카드에서 길이를 입력하세요."
+  "No lengths yet, so there are no dates. Type a length on a game's card.": "아직 길이가 없어서 날짜가 없어요. 게임 카드에서 길이를 입력하세요.",
+  "Starring Moth on GitHub isn't set up in this copy of Moth.": "이 Moth에는 GitHub에서 Moth에 별표를 주는 기능이 설정되어 있지 않아요."
 }

@@ -4014,5 +4014,6 @@
   "{2}. Moth uses IGDB meanwhile; {1} games have no length.|few": "{2}. Moth zatím používá IGDB; {1} hry nemají délku.",
   "{2}. Moth uses IGDB meanwhile; {1} games have no length.|other": "{2}. Moth zatím používá IGDB; {1} her nemá délku.",
   "No length yet, so there's no finish date. Type one on the game's card.": "Zatím bez délky, takže není datum dokončení. Zadej ji na kartě hry.",
-  "No lengths yet, so there are no dates. Type a length on a game's card.": "Zatím bez délek, takže nejsou data. Zadej délku na kartě hry."
+  "No lengths yet, so there are no dates. Type a length on a game's card.": "Zatím bez délek, takže nejsou data. Zadej délku na kartě hry.",
+  "Starring Moth on GitHub isn't set up in this copy of Moth.": "Přidání hvězdičky Moth na GitHubu není v této kopii Moth nastavené."
 }

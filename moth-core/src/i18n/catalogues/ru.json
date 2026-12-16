@@ -4131,5 +4131,6 @@
   "{2}. Moth uses IGDB meanwhile; {1} games have no length.|many": "{2}. Пока Moth использует IGDB; у {1} игр нет длительности.",
   "{2}. Moth uses IGDB meanwhile; {1} games have no length.|other": "{2}. Пока Moth использует IGDB; у {1} игр нет длительности.",
   "No length yet, so there's no finish date. Type one on the game's card.": "Длительности пока нет, поэтому нет даты завершения. Введи её на карточке игры.",
-  "No lengths yet, so there are no dates. Type a length on a game's card.": "Длительностей пока нет, поэтому нет дат. Введи длительность на карточке игры."
+  "No lengths yet, so there are no dates. Type a length on a game's card.": "Длительностей пока нет, поэтому нет дат. Введи длительность на карточке игры.",
+  "Starring Moth on GitHub isn't set up in this copy of Moth.": "Звезда для Moth на GitHub не настроена в этой копии Moth."
 }

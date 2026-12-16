@@ -3949,5 +3949,6 @@
   "{2}. Moth uses IGDB meanwhile; {1} games have no length.|other": "{2}. Pa to laiku Moth izmanto IGDB; {1} spēlēm nav garuma.",
   "{2}. Moth uses IGDB meanwhile; {1} games have no length.|zero": "{2}. Pa to laiku Moth izmanto IGDB; {1} spēlēm nav garuma.",
   "No length yet, so there's no finish date. Type one on the game's card.": "Garuma vēl nav, tāpēc beigu datuma nav. Ievadi to spēles kartītē.",
-  "No lengths yet, so there are no dates. Type a length on a game's card.": "Garumu vēl nav, tāpēc datumu nav. Ievadi garumu spēles kartītē."
+  "No lengths yet, so there are no dates. Type a length on a game's card.": "Garumu vēl nav, tāpēc datumu nav. Ievadi garumu spēles kartītē.",
+  "Starring Moth on GitHub isn't set up in this copy of Moth.": "Zvaigznes piešķiršana Moth GitHub nav iestatīta šajā Moth kopijā."
 }

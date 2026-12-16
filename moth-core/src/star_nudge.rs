@@ -1,0 +1,183 @@
+//! Star Moth on GitHub: the one-time nudge on Plan, its trigger, and the words of GitHub's device flow.
+//! The flow itself runs in `src-tauri/src/github_star.rs`; the token it gets never leaves that file.
+
+use chrono::NaiveDate;
+use serde::{Deserialize, Serialize};
+
+use crate::i18n::i18n_key;
+
+/// The Moth GitHub App's Client ID (Starring read/write only). Empty: the nudge and the About row are never offered.
+pub const GITHUB_CLIENT_ID: &str = "";
+pub const REPO: &str = "GetMoth/Moth";
+/// The synced setting: `not_shown`, `dismissed` or `starred`.
+pub const STATE_KEY: &str = "star_nudge";
+pub const STATES: &[&str] = &["not_shown", "dismissed", "starred"];
+pub const NOT_SHOWN: &str = "not_shown";
+pub const DISMISSED: &str = "dismissed";
+pub const STARRED: &str = "starred";
+pub const MIN_DAYS_SINCE_FIRST_RUN: i64 = 7;
+pub const MIN_PLAY_DAYS: u32 = 3;
+pub const NOT_SET_UP: &str = i18n_key("Starring Moth on GitHub isn't set up in this copy of Moth.");
+
+pub fn client_id() -> Option<&'static str> {
+    client_id_in(GITHUB_CLIENT_ID)
+}
+
+pub fn client_id_in(id: &str) -> Option<&str> {
+    let id = id.trim();
+    (!id.is_empty() && id.chars().all(|c| c.is_ascii_alphanumeric() || c == '.' || c == '_' || c == '-')).then_some(id)
+}
+
+/// What decides whether the Plan nudge shows.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct NudgeIn<'a> {
+    pub state: &'a str,
+    pub first_run_open: bool,
+    pub recording: bool,
+    pub finished_a_game: bool,
+    pub saved_a_monthly_recap: bool,
+    pub first_run_on: Option<NaiveDate>,
+    pub today: NaiveDate,
+    pub play_days: u32,
+}
+
+pub fn show_nudge(input: &NudgeIn) -> bool {
+    input.state == NOT_SHOWN
+        && !input.first_run_open
+        && !input.recording
+        && (input.finished_a_game || input.saved_a_monthly_recap)
+        && input.first_run_on.is_some_and(|d| (input.today - d).num_days() >= MIN_DAYS_SINCE_FIRST_RUN)
+        && input.play_days >= MIN_PLAY_DAYS
+}
+
+/// What the screens need: whether to show the Plan line, and whether the About row may run the flow.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[cfg_attr(any(test, feature = "ts"), derive(ts_rs::TS), ts(export))]
+pub struct StarNudge {
+    pub show: bool,
+    pub available: bool,
+}
+
+/// Where the device flow is. `expires_in` is GitHub's own lifetime of the code, in seconds.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[cfg_attr(any(test, feature = "ts"), derive(ts_rs::TS), ts(export))]
+#[serde(tag = "state", rename_all = "snake_case")]
+pub enum StarFlow {
+    Idle,
+    Waiting { user_code: String, verification_uri: String, expires_in: u32 },
+    Done,
+    Expired,
+    Denied,
+    Offline,
+}
+
+/// GitHub's answer to `POST /login/device/code`.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub struct DeviceCode {
+    pub device_code: String,
+    pub user_code: String,
+    pub verification_uri: String,
+    pub expires_in: u32,
+    #[serde(default = "default_interval")]
+    pub interval: u32,
+}
+
+fn default_interval() -> u32 {
+    5
+}
+
+pub fn parse_device_code(body: &str) -> Option<DeviceCode> {
+    let code: DeviceCode = serde_json::from_str(body).ok()?;
+    let plain = |s: &str| !s.is_empty() && !s.chars().any(|c| c.is_whitespace() || c.is_control());
+    (plain(&code.device_code) && plain(&code.user_code) && code.verification_uri.starts_with("https://github.com/") && plain(&code.verification_uri) && code.expires_in > 0).then_some(code)
+}
+
+/// One answer of `POST /login/oauth/access_token`. `Token` is dropped as soon as the star is set.
+#[derive(PartialEq, Eq)]
+pub enum Poll {
+    Token(String),
+    Pending,
+    SlowDown,
+    Expired,
+    Denied,
+    Unreadable,
+}
+
+impl std::fmt::Debug for Poll {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Poll::Token(_) => f.write_str("Token(..)"),
+            Poll::Pending => f.write_str("Pending"),
+            Poll::SlowDown => f.write_str("SlowDown"),
+            Poll::Expired => f.write_str("Expired"),
+            Poll::Denied => f.write_str("Denied"),
+            Poll::Unreadable => f.write_str("Unreadable"),
+        }
+    }
+}
+
+#[derive(Deserialize)]
+struct PollAnswer {
+    access_token: Option<String>,
+    error: Option<String>,
+}
+
+pub fn parse_poll(body: &str) -> Poll {
+    let Ok(answer) = serde_json::from_str::<PollAnswer>(body) else { return Poll::Unreadable };
+    match (answer.access_token, answer.error.as_deref()) {
+        (Some(token), None) if !token.is_empty() => Poll::Token(token),
+        (_, Some("authorization_pending")) => Poll::Pending,
+        (_, Some("slow_down")) => Poll::SlowDown,
+        (_, Some("expired_token")) => Poll::Expired,
+        (_, Some("access_denied")) => Poll::Denied,
+        _ => Poll::Unreadable,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn ready() -> NudgeIn<'static> {
+        let today = NaiveDate::from_ymd_opt(2026, 12, 16).unwrap();
+        NudgeIn { state: NOT_SHOWN, first_run_open: false, recording: false, finished_a_game: true, saved_a_monthly_recap: false, first_run_on: today.checked_sub_days(chrono::Days::new(7)), today, play_days: 3 }
+    }
+
+    #[test]
+    fn the_nudge_shows_once_a_week_old_player_has_finished_a_game_or_saved_a_recap() {
+        assert!(show_nudge(&ready()));
+        assert!(show_nudge(&NudgeIn { finished_a_game: false, saved_a_monthly_recap: true, ..ready() }));
+        assert!(!show_nudge(&NudgeIn { finished_a_game: false, ..ready() }));
+        assert!(!show_nudge(&NudgeIn { play_days: 2, ..ready() }));
+        assert!(!show_nudge(&NudgeIn { first_run_on: ready().today.checked_sub_days(chrono::Days::new(6)), ..ready() }));
+        assert!(!show_nudge(&NudgeIn { first_run_on: None, ..ready() }));
+        for state in [DISMISSED, STARRED] {
+            assert!(!show_nudge(&NudgeIn { state, ..ready() }), "{state}");
+        }
+    }
+
+    #[test]
+    fn the_nudge_never_shows_during_first_run_or_while_recording() {
+        assert!(!show_nudge(&NudgeIn { first_run_open: true, ..ready() }));
+        assert!(!show_nudge(&NudgeIn { recording: true, ..ready() }));
+    }
+
+    #[test]
+    fn the_shipped_client_id_is_empty_until_the_github_app_exists() {
+        assert_eq!(client_id(), None);
+        assert_eq!(client_id_in(" Iv23liAbC.d_e-F "), Some("Iv23liAbC.d_e-F"));
+        assert_eq!(client_id_in("a b"), None);
+    }
+
+    #[test]
+    fn github_answers_read_as_their_poll_steps() {
+        assert_eq!(parse_poll(r#"{"access_token":"gho_x","token_type":"bearer","scope":""}"#), Poll::Token("gho_x".into()));
+        assert_eq!(parse_poll(r#"{"error":"authorization_pending"}"#), Poll::Pending);
+        assert_eq!(parse_poll(r#"{"error":"slow_down","interval":10}"#), Poll::SlowDown);
+        assert_eq!(parse_poll(r#"{"error":"expired_token"}"#), Poll::Expired);
+        assert_eq!(parse_poll(r#"{"error":"access_denied"}"#), Poll::Denied);
+        assert_eq!(parse_poll(r#"{"error":"incorrect_client_credentials"}"#), Poll::Unreadable);
+        assert_eq!(format!("{:?}", parse_poll(r#"{"access_token":"gho_secret"}"#)), "Token(..)");
+        assert!(parse_device_code(r#"{"device_code":"d","user_code":"WDJB-MJHT","verification_uri":"https://evil.example/login/device","expires_in":900,"interval":5}"#).is_none());
+    }
+}
