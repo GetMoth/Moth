@@ -74,7 +74,7 @@
 - **Error reports.** When something breaks, you can send a report from the app to Moth's report server (reports.getmoth.app). Before anything is sent, you see what it holds, with no game titles, file paths, names, email addresses, keys or tokens. Automatic reports are off unless you turn them on.
 - **Game length lookups.** When you haven't added your own IGDB key, Moth sends game titles through Moth's relay (`reports.getmoth.app`) to [IGDB.com](https://www.igdb.com) to fetch game lengths. It keeps no list of your games.
 - **Export and import.** Export everything to a Moth backup file, bring your play history with you from a CSV file or another app's export, or delete everything from a device in one go.
-- **No ads and no analytics.**
+- **No ads and no tracking.** Moth adds one to an anonymous daily user count, which you can turn off in Settings.
 
 ## Connecting your stores
 
