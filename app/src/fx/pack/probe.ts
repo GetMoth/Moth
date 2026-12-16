@@ -124,10 +124,10 @@ function inkOf(el: Element, text: string) {
   };
 }
 
-export type TextArgs = { root?: string | null; skip?: string; ink?: boolean; settle?: boolean; also?: string };
+export type TextArgs = { root?: string | null; skip?: string; ink?: boolean; settle?: boolean; also?: string; faded?: boolean };
 
-/** Every visible line of text under the root (and any `also` elements), as host-local edges. `settle` measures where running animations will end. */
-export function textBoxes(host: HTMLElement, { root, skip, ink, settle, also }: TextArgs): Edges[] {
+/** Every visible line of text under the root (and any `also` elements), as host-local edges. `settle` measures where running animations will end; `faded` keeps text that is only transparent (opacity 0 or visibility hidden, skipped by `checkVisibility` alone). */
+export function textBoxes(host: HTMLElement, { root, skip, ink, settle, also, faded }: TextArgs): Edges[] {
   const scope = scopeOf(host, root);
   if (!scope) return [];
   const collect = () => {
@@ -140,7 +140,7 @@ export function textBoxes(host: HTMLElement, { root, skip, ink, settle, also }: 
       const text = n.textContent ?? "";
       if (!el || !text.trim() || el.closest(skip ? `canvas, ${skip}` : "canvas")) continue;
       const cs = getComputedStyle(el);
-      if (cs.visibility === "hidden" || cs.opacity === "0" || el.checkVisibility?.({ visibilityProperty: true }) === false) continue;
+      if ((!faded && (cs.visibility === "hidden" || cs.opacity === "0")) || el.checkVisibility?.({ visibilityProperty: true }) === false) continue;
       rg.selectNodeContents(n);
       const shrink = ink ? inkOf(el, text) : (q: DOMRect) => q;
       for (const q of Array.from(rg.getClientRects?.() ?? [])) if (q.width > 1 && q.height > 1) out.push(conv(shrink(q)));
@@ -186,6 +186,62 @@ export function siblingTilt(host: HTMLElement, canvases: ReadonlySet<Element>): 
   return 0;
 }
 
+type Area = { x: number; y: number; w: number; h: number };
+
+/** How far the nearest content to the right of the box (host-local) stands from it, within the host's grandparent row; 1e9 when nothing is there. */
+export function roomBeside(host: HTMLElement, { x: X, y: Y, w: W, h: H }: Area): number {
+  const row = host.parentElement?.parentElement;
+  const hr = host.getBoundingClientRect();
+  const conv = frame(host);
+  let room = 1e9;
+  if (!row || !hr.width) return room;
+  for (const el of Array.from(row.querySelectorAll("*"))) {
+    if (host.contains(el) || el.contains(host) || el.children.length || el.closest(".m-cover-wrap") || el instanceof SVGElement) continue;
+    const r = conv(el.getBoundingClientRect());
+    if (r.r <= r.l || r.b <= r.t || r.b < Y || r.t > Y + H || r.l < X + W - 1) continue;
+    room = Math.min(room, r.l - X - W);
+  }
+  return room;
+}
+
+/** Chips, text and painted boxes in the host's grandparent row within `pad` + 12 of the box, relative to the box's top-left, each with the margin to keep from it. */
+export function chipsNear(host: HTMLElement, { x: X, y: Y, w: W, h: H, pad }: Area & { pad: number }): Array<Edges & { m: number }> {
+  const out: Array<Edges & { m: number }> = [];
+  const row = host.parentElement?.parentElement;
+  const hr = host.getBoundingClientRect();
+  const conv = frame(host);
+  if (!row || !hr.width) return out;
+  for (const el of Array.from(row.querySelectorAll("*"))) {
+    if (el.closest(".m-cover-wrap") || host.contains(el) || el.contains(host)) continue;
+    const text = !el.children.length && !!el.textContent?.trim();
+    if (el.children.length) {
+      const cs = getComputedStyle(el);
+      if (cs.backgroundColor === "rgba(0, 0, 0, 0)" && cs.borderTopWidth === "0px") continue;
+    }
+    const r = conv(el.getBoundingClientRect());
+    if (r.r - r.l < 4 || r.b - r.t < 2 || (!text && (r.r - r.l) * (r.b - r.t) > 0.4 * W * H)) continue;
+    if (r.r < X - pad - 12 || r.l > X + W + pad + 12 || r.b < Y - pad - 12 || r.t > Y + H + pad + 12) continue;
+    out.push({ l: r.l - X, t: r.t - Y, r: r.r - X, b: r.b - Y, m: text ? 8 : el.closest(".m-store-bar") ? 6 : 3 });
+  }
+  return out;
+}
+
+/** The lowest edge of anything visibly inked above the box (a bar, a heading, a button) within 260px, relative to the box's top; -1e9 when nothing is. */
+export function ceilingAbove(host: HTMLElement, { x: X, y: Y, w: W }: Area): number {
+  const conv = frame(host);
+  let top = -1e9;
+  for (const el of Array.from(document.body.querySelectorAll("*"))) {
+    if (host.contains(el) || el.contains(host)) continue;
+    const r = conv(el.getBoundingClientRect());
+    if (r.b > Y + 2 || r.b < Y - 260 || r.r < X - 0.15 * W || r.l > X + 1.15 * W || r.r - r.l < 2 || r.b - r.t < 2 || r.b <= top + Y) continue;
+    const cs = getComputedStyle(el);
+    if (cs.visibility === "hidden" || cs.opacity === "0") continue;
+    const ink = (!el.children.length && !!el.textContent?.trim()) || cs.backgroundColor !== "rgba(0, 0, 0, 0)" || cs.borderBottomWidth !== "0px" || /^(IMG|svg|CANVAS|BUTTON|INPUT)$/i.test(el.tagName);
+    if (ink) top = r.b - Y;
+  }
+  return top;
+}
+
 /** The cover art the host shows, by its image or a background-image url. */
 export function artOf(host: HTMLElement): string | null {
   const img = host.querySelector<HTMLImageElement>("img.m-cover-img, img");
@@ -208,6 +264,7 @@ export async function artBitmap(host: HTMLElement): Promise<ImageBitmap | null> 
     hit = new Promise<ImageBitmap | null>((resolve) => {
       const img = new Image();
       img.decoding = "async";
+      img.crossOrigin = "anonymous";
       img.onload = () => void createImageBitmap(img).then(resolve, () => resolve(null));
       img.onerror = () => resolve(null);
       img.src = src;
@@ -216,4 +273,41 @@ export async function artBitmap(host: HTMLElement): Promise<ImageBitmap | null> 
   }
   const base = await hit;
   return base ? createImageBitmap(base) : null;
+}
+
+/** An inline style property of the first element under the host matching `sel`, or null when there is none. */
+export function inlineStyle(host: HTMLElement, { sel, prop }: { sel: string; prop: string }): string | null {
+  return host.querySelector<HTMLElement>(sel)?.style.getPropertyValue(prop) ?? null;
+}
+
+/** When the named CSS animation on the closest `root` (or the host) started, on the page's timeline (frame times share it); null when it is not running. */
+export function animStart(host: HTMLElement, { root, name }: { root?: string | null; name: string }): number | null {
+  const el = (root && host.closest<HTMLElement>(root)) || host;
+  const st = el.getAnimations?.().find((a) => a instanceof CSSAnimation && a.animationName === name)?.startTime;
+  return typeof st === "number" ? st : null;
+}
+
+export type MarkArgs = { root?: string | null; sel: string; keep?: string; painted?: boolean; out?: boolean; near?: Edges; max?: number; flag?: string };
+
+/** Boxes of the elements matching `sel` under the closest root (or the whole page) that hold their own text, match `keep`, or (with `painted`) paint a background, border or shadow; host-local, `out` leaves out the host's own, `near` and `max` (an area) filter by box, `f` marks those matching `flag`. */
+export function marks(host: HTMLElement, { root, sel, keep, painted, out, near, max, flag }: MarkArgs): Array<Edges & { f: boolean }> {
+  const scope = (root ? host.closest(root) : null) ?? document.body;
+  const conv = frame(host);
+  const res: Array<Edges & { f: boolean }> = [];
+  for (const el of Array.from(scope.querySelectorAll(sel))) {
+    if (out && host.contains(el)) continue;
+    let kept = (!!keep && el.matches(keep)) || Array.from(el.childNodes).some((c) => c.nodeType === 3 && c.textContent?.trim());
+    if (!kept && painted) {
+      const cs = getComputedStyle(el);
+      kept = cs.backgroundImage !== "none" || (cs.backgroundColor !== "rgba(0, 0, 0, 0)" && cs.backgroundColor !== "transparent") || parseFloat(cs.borderTopWidth) > 0 || parseFloat(cs.borderLeftWidth) > 0 || cs.boxShadow !== "none";
+    }
+    if (!kept) continue;
+    const e = conv(el.getBoundingClientRect());
+    const w = e.r - e.l;
+    const h = e.b - e.t;
+    if (!w || (max !== undefined && (!h || w * h > max))) continue;
+    if (near && (e.r < near.l || e.l > near.r || e.b < near.t || e.t > near.b)) continue;
+    res.push({ ...e, f: !!flag && el.matches(flag) });
+  }
+  return res;
 }

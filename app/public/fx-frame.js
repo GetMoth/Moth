@@ -36,8 +36,8 @@ function runtime() {
   const add = (m) => {
     const entry = slots.get(m.slot);
     const me = { frame: null, resume: null, host: [], pulse: [], change: [], dispose: [] };
+    if (!entry || (m.props.still && !entry.still)) return void send({ k: "none", id: m.id });
     live.set(m.id, me);
-    if (!entry || (m.props.still && !entry.still)) return void send({ k: "done", id: m.id });
     let ctx = null;
     const env = {
       id: m.id,

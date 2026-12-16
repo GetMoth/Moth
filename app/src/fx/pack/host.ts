@@ -1,6 +1,6 @@
 import { createLoop, observeSize } from "../loop";
 import type { PerfTier } from "../perf";
-import { artBitmap, geometry, pageRects, paintedShape, rects, siblingTilt, textBoxes, type HostGeometry, type TextArgs } from "./probe";
+import { animStart, artBitmap, artOf, ceilingAbove, chipsNear, geometry, roomBeside, inlineStyle, marks, pageRects, paintedShape, rects, siblingTilt, textBoxes, type HostGeometry, type MarkArgs, type TextArgs } from "./probe";
 
 export type FxSlot = "card" | "sky" | "mark";
 
@@ -10,7 +10,7 @@ type Css = Partial<Record<"dataFx" | "left" | "top" | "width" | "height" | "zInd
 
 type FromWorker =
   | { k: "ready"; slots: string[] }
-  | { k: "restart" | "done"; id: number }
+  | { k: "restart" | "done" | "none"; id: number }
   | { k: "dropsubs"; id: number; subs: number[] | null }
   | { k: "style"; id: number; sub: number; css: Css }
   | { k: "watch"; id: number; root: string | null }
@@ -83,6 +83,12 @@ function handle(link: Link, m: Exclude<FromWorker, { k: "ready" }>) {
       break;
     case "done":
       inst.done = true;
+      break;
+    case "none":
+      inst.done = true;
+      for (const el of inst.canvases.values()) el.remove();
+      inst.canvases.clear();
+      link.live.delete(m.id);
       break;
     case "style": {
       const el = inst.canvases.get(m.sub);
@@ -167,10 +173,26 @@ async function answer(inst: Instance, kind: string, args: Record<string, unknown
       return [rects(host, args as { root?: string | null; sel: string }), []];
     case "page":
       return [pageRects(host, args as { sel: string; limit?: number }), []];
+    case "marks":
+      return [marks(host, args as MarkArgs), []];
     case "painted":
       return [paintedShape(host), []];
     case "tilt":
       return [siblingTilt(host, new Set(inst.canvases.values())), []];
+    case "viewport":
+      return [{ w: window.innerWidth, h: window.innerHeight }, []];
+    case "beside":
+      return [roomBeside(host, args as { x: number; y: number; w: number; h: number }), []];
+    case "chips":
+      return [chipsNear(host, args as { x: number; y: number; w: number; h: number; pad: number }), []];
+    case "ceiling":
+      return [ceilingAbove(host, args as { x: number; y: number; w: number; h: number }), []];
+    case "artsrc":
+      return [artOf(host), []];
+    case "inline":
+      return [inlineStyle(host, args as { sel: string; prop: string }), []];
+    case "anim":
+      return [animStart(host, args as { root?: string | null; name: string }), []];
     case "art": {
       const bmp = await artBitmap(host);
       return [bmp, bmp ? [bmp] : []];
