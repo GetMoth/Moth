@@ -22,31 +22,44 @@ fn key_for<'a>(licences: &'a [Licence], theme: &str, today: NaiveDate) -> Option
     }
 }
 
+#[cfg(not(test))]
+fn pack_public() -> [u8; 32] {
+    theme_pack::PUBLIC_KEY
+}
+
+#[cfg(test)]
+pub(crate) const TEST_PACK_SEED: [u8; 32] = [5; 32];
+
+#[cfg(test)]
+fn pack_public() -> [u8; 32] {
+    moth_core::licence::public_key(&TEST_PACK_SEED)
+}
+
 #[derive(Debug, PartialEq, Eq)]
 pub enum ImportError {
     BadTheme,
     NoKey,
-    NotAPack,
-    WrongKey,
+    Pack(PackError),
     Write,
 }
 
 pub fn import(data_dir: &Path, licences: &[Licence], theme: &str, bytes: &[u8], today: NaiveDate) -> Result<(), ImportError> {
     let path = file(data_dir, theme).ok_or(ImportError::BadTheme)?;
     let key = key_for(licences, theme, today).ok_or(ImportError::NoKey)?;
-    theme_pack::open(bytes, theme, key).map_err(|e| match e {
-        PackError::NotAPack => ImportError::NotAPack,
-        PackError::BadKey | PackError::Wrong => ImportError::WrongKey,
-    })?;
+    theme_pack::open(bytes, theme, key, &pack_public()).map_err(ImportError::Pack)?;
     std::fs::create_dir_all(path.parent().ok_or(ImportError::Write)?).map_err(|_| ImportError::Write)?;
     crate::cover_files::write_atomic(&path, bytes).map_err(|_| ImportError::Write)
 }
 
 /// The pack's contents for a theme the licences cover today; None when there is no pack, no cover or the file no longer opens.
 pub fn load(data_dir: &Path, licences: &[Licence], theme: &str, today: NaiveDate) -> Option<PackContents> {
-    let key = key_for(licences, theme, today)?;
-    let bytes = std::fs::read(file(data_dir, theme)?).ok()?;
-    theme_pack::open(&bytes, theme, key).ok()
+    opened(data_dir, licences, theme, today).ok()
+}
+
+fn opened(data_dir: &Path, licences: &[Licence], theme: &str, today: NaiveDate) -> Result<PackContents, PackError> {
+    let key = key_for(licences, theme, today).ok_or(PackError::BadKey)?;
+    let bytes = file(data_dir, theme).and_then(|p| std::fs::read(p).ok()).ok_or(PackError::NotAPack)?;
+    theme_pack::open(&bytes, theme, key, &pack_public())
 }
 
 pub fn present(data_dir: &Path, theme: &str) -> bool {
@@ -64,15 +77,24 @@ pub enum PackStatus {
     Missing,
     /// A file is there but does not open with the held key (damaged, or sealed with another key).
     Refused,
+    /// A format-1 pack from before signed packs; Moth downloads the new one by itself.
+    Outdated,
+    /// A pack in a newer format than this app reads: Moth needs an update.
+    Newer,
+    /// The pack is not signed by Moth, or the file was changed after signing.
+    Unverified,
 }
 
 pub fn status(data_dir: &Path, licences: &[Licence], theme: &str, today: NaiveDate) -> PackStatus {
     if !present(data_dir, theme) {
-        PackStatus::Missing
-    } else if load(data_dir, licences, theme, today).is_some() {
-        PackStatus::Ready
-    } else {
-        PackStatus::Refused
+        return PackStatus::Missing;
+    }
+    match opened(data_dir, licences, theme, today) {
+        Ok(_) => PackStatus::Ready,
+        Err(PackError::Outdated) => PackStatus::Outdated,
+        Err(PackError::Newer) => PackStatus::Newer,
+        Err(PackError::Unverified) => PackStatus::Unverified,
+        Err(_) => PackStatus::Refused,
     }
 }
 
@@ -95,8 +117,8 @@ mod tests {
     }
 
     fn pack(theme: &str) -> Vec<u8> {
-        let c = PackContents { theme: theme.into(), css: ".a{}".into(), spec: serde_json::json!({}), images: vec![] };
-        theme_pack::seal(&c, &key(), &[3; 24]).unwrap()
+        let c = PackContents { theme: theme.into(), css: ".a{}".into(), spec: serde_json::json!({}), images: vec![], effect: None };
+        theme_pack::seal(&c, &key(), &[3; 24], &TEST_PACK_SEED).unwrap()
     }
 
     fn dir() -> PathBuf {
@@ -120,8 +142,8 @@ mod tests {
         let today = day("2026-11-14");
         assert_eq!(import(&d, &[], "void", &pack("void"), today), Err(ImportError::NoKey));
         assert_eq!(import(&d, &held("../x"), "../x", &pack("../x"), today), Err(ImportError::BadTheme));
-        assert_eq!(import(&d, &held("void"), "void", b"junk", today), Err(ImportError::NotAPack));
-        assert_eq!(import(&d, &held("void"), "void", &pack("arctic"), today), Err(ImportError::WrongKey));
+        assert_eq!(import(&d, &held("void"), "void", b"junk", today), Err(ImportError::Pack(PackError::NotAPack)));
+        assert_eq!(import(&d, &held("void"), "void", &pack("arctic"), today), Err(ImportError::Pack(PackError::Wrong)));
         assert!(!present(&d, "void"));
     }
 
@@ -141,7 +163,16 @@ mod tests {
         assert_eq!(status(&d, &held("void"), "void", today), PackStatus::Missing);
         import(&d, &held("void"), "void", &pack("void"), today).unwrap();
         assert_eq!(status(&d, &held("void"), "void", today), PackStatus::Ready);
-        std::fs::write(file(&d, "void").unwrap(), b"MOTH-PACK-1\nbroken-broken-broken-broken-broken").unwrap();
+        let mut tampered = pack("void");
+        tampered[20] ^= 1;
+        std::fs::write(file(&d, "void").unwrap(), &tampered).unwrap();
+        assert_eq!(status(&d, &held("void"), "void", today), PackStatus::Unverified);
+        std::fs::write(file(&d, "void").unwrap(), b"MOTH-PACK-1\nan-unsigned-pack-from-0.1.4").unwrap();
+        assert_eq!(status(&d, &held("void"), "void", today), PackStatus::Outdated);
+        std::fs::write(file(&d, "void").unwrap(), b"MOTH-PACK-3\nfrom-a-later-moth").unwrap();
+        assert_eq!(status(&d, &held("void"), "void", today), PackStatus::Newer);
+        let other = PackContents { theme: "void".into(), css: ".a{}".into(), spec: serde_json::json!({}), images: vec![], effect: None };
+        std::fs::write(file(&d, "void").unwrap(), theme_pack::seal(&other, &URL_SAFE_NO_PAD.encode([8u8; 32]), &[3; 24], &TEST_PACK_SEED).unwrap()).unwrap();
         assert_eq!(status(&d, &held("void"), "void", today), PackStatus::Refused);
     }
 

@@ -5,7 +5,8 @@
 use std::io::Read;
 use std::time::Duration;
 
-pub const PACKS_URL: &str = "https://licences.getmoth.app/v1/packs/";
+/// Signed format-2 packs; 0.1.1-0.1.4 keep reading their format-1 packs from `/v1/packs/`.
+pub const PACKS_URL: &str = "https://licences.getmoth.app/v2/packs/";
 /// The name Moth's update manifest uses to pause every call to the licence service.
 pub const PAUSE: &str = "licences";
 pub const MAX_PACK_BYTES: u64 = moth_core::theme_pack::MAX_PACK as u64;
@@ -145,7 +146,7 @@ mod tests {
 
     #[test]
     fn a_plain_http_address_is_never_asked() {
-        assert_eq!(fetch_pack_from("http://licences.getmoth.app/v1/packs/void.moththeme"), Err(NetError::NotHttps));
+        assert_eq!(fetch_pack_from("http://licences.getmoth.app/v2/packs/void.moththeme"), Err(NetError::NotHttps));
         assert!(PACKS_URL.starts_with("https://"));
         assert_eq!(redeem_at("http://licences.getmoth.app/v1/redeem", "MOTH-0000-0000-0000-0000"), Err(NetError::NotHttps));
         assert!(REDEEM_URL.starts_with("https://"));

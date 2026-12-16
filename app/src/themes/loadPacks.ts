@@ -20,14 +20,7 @@ export function watchPacks(api: MothApi): Unsubscribe {
   });
 }
 
-/** Dev only: a sibling `moth-themes` checkout is registered as if every pack were unlocked, so `?theme=void` works. */
+/** Dev and bench builds only: a sibling `moth-themes` checkout is registered as if every pack were unlocked, so `?theme=void` works. The import sits behind the env check so release builds never contain it. */
 export async function loadDevPacks(): Promise<void> {
-  if (!import.meta.env.DEV && import.meta.env.VITE_BENCH !== "1") return;
-  const css = import.meta.glob<string>("../../../../moth-themes/themes/*/theme.css", { eager: true, query: "?raw", import: "default" });
-  const spec = import.meta.glob<string>("../../../../moth-themes/themes/*/spec.json", { eager: true, query: "?raw", import: "default" });
-  for (const [path, text] of Object.entries(css)) {
-    const id = /themes\/([^/]+)\/theme\.css$/.exec(path)?.[1];
-    const json = id ? spec[path.replace("theme.css", "spec.json")] : undefined;
-    if (id && json) registerPack(id, { css: text, spec: json });
-  }
+  if (import.meta.env.DEV || import.meta.env.VITE_BENCH === "1") (await import("./devPacks")).registerDevPacks();
 }

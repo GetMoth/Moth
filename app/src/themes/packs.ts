@@ -65,7 +65,7 @@ export function registerPack(id: string, view: ThemePackView): boolean {
   el.textContent = view.css;
   document.head.append(el);
   injected.set(id, el);
-  registry[id] = spec;
+  registry[id] = view.effect ? { ...spec, fxSource: view.effect } : spec;
   return true;
 }
 

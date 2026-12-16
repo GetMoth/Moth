@@ -3,6 +3,7 @@ import "../../styles/year-overview-time.css";
 import { ChartCard } from "./ChartCard";
 import { useChartStop } from "./chartFocus";
 import { t } from "../../i18n/t";
+import { ThemeFx } from "../../fx/PackEffect";
 import { useLayoutEffect, useRef, useState } from "react";
 
 function useLabelsCrowded(key: string) {
@@ -36,6 +37,7 @@ export function MonthsChart({ chart }: { chart: Months }) {
           <div key={b.label} className="yr-bar-col" title={b.tip} {...stop("months", i, { value: b.hours_label, label: b.label })}>
             <span className="yr-bar" data-tone={b.tone} style={{ height: `${(b.fraction * 100).toFixed(1)}%` }}>
               <span>{b.hours_label}</span>
+              {b.tone === "biggest" && <ThemeFx slot="mark" n={6} size={1.1} pad={20} />}
             </span>
             {b.last_year !== null && <span className="yr-bar-last" style={{ bottom: `${(b.last_year * 100).toFixed(1)}%` }} />}
           </div>

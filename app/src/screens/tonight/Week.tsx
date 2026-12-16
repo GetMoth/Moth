@@ -7,6 +7,7 @@ import { usePanel } from "../../components/panelContext";
 import { PanelBar, PanelHead, PanelList } from "../../components/PanelParts";
 import { fractionsOf } from "./hours";
 import { t } from "../../i18n/t";
+import { ThemeFx } from "../../fx/PackEffect";
 
 type Kind = "played" | "planned" | "free" | "empty";
 
@@ -32,6 +33,7 @@ function Day({ tile, fraction, actions }: { tile: WeekTile; fraction: number | n
   const height = kind === "played" ? Math.max(6, (fraction ?? 0) * HEAD_ROOM) : kind === "planned" ? PLANNED_HEIGHT : 0;
   const fill = (
     <span className="tn-wk-fill" style={{ height: `${height.toFixed(1)}%` }}>
+      {tile.today && kind === "played" && <ThemeFx slot="mark" n={6} size={1.1} pad={20} />}
     </span>
   );
   const game = tile.game;

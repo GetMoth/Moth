@@ -5,6 +5,8 @@ import { useReducedMotion } from "./useReducedMotion";
 import { useGlowRgb } from "./glow";
 import { spawn, steer, type Moth } from "./flight";
 import { useThemeSpec, type EffectId } from "../themes";
+import { ThemeFx } from "./PackEffect";
+import { CassetteCard } from "./CassetteCard";
 
 export type MothSwarmProps = {
   n?: number;
@@ -147,7 +149,9 @@ export function MothSwarm(props: MothSwarmProps) {
   const saving = usePowerSaving();
   const themed = useThemeSpec().effect;
   const id = DEV_FX && Object.hasOwn(EFFECTS, DEV_FX) ? DEV_FX : themed;
-  const Effect = Object.hasOwn(EFFECTS, id) ? EFFECTS[id] : null;
-  if (reduced || saving || !Effect) return null;
+  if (id === "cassette") return props.over ? <CassetteCard {...props} still={reduced || saving} /> : reduced || saving ? null : <SwarmCanvas {...props} />;
+  const Effect = Object.hasOwn(EFFECTS, id) ? EFFECTS[id] : undefined;
+  if (!Effect) return <ThemeFx {...props} slot="card" />;
+  if (reduced || saving) return null;
   return <Effect {...props} />;
 }

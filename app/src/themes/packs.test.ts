@@ -40,7 +40,7 @@ describe("theme packs", () => {
   });
 
   it("registers the pack's CSS and spec, then removes both and falls back to Night", () => {
-    expect(registerPack("testpack", { css: ".x{color:red}", spec: spec() })).toBe(true);
+    expect(registerPack("testpack", { css: ".x{color:red}", spec: spec(), effect: null })).toBe(true);
     expect(document.querySelector('style[data-theme-pack="testpack"]')?.textContent).toBe(".x{color:red}");
     expect(themeSpec("testpack").id).toBe("testpack");
     unregisterPack("testpack");
@@ -52,7 +52,7 @@ describe("theme packs", () => {
   it("gives the share card the pack's colours while it is unlocked, and refuses a malformed card", () => {
     const look = { base: "#000000", border: [["#111111", 0], ["#222222", 1]], glowA: "rgba(0,0,0,0)", glowB: "rgba(0,0,0,0)", text: [["#ffffff", 0], ["#eeeeee", 1]], shadow: "none", swatch: "#333333" };
     const card = { looks: { dusk: look, ember: look, aurora: look }, ink: { text: "#fff", dim: "#ccc", faint: "#999", line: "#444", accent: "#f00" }, radius: 4, mark: [["#ffffff", 0], ["#000000", 1]] };
-    expect(registerPack("testpack", { css: "", spec: spec({ card }) })).toBe(true);
+    expect(registerPack("testpack", { css: "", spec: spec({ card }), effect: null })).toBe(true);
     expect(cardStyle("testpack")).toMatchObject({ radius: 4, deco: "none", ink: { accent: "#f00" } });
     unregisterPack("testpack");
     expect(cardStyle("testpack")).toBe(CARD_STYLES.night);
@@ -60,7 +60,7 @@ describe("theme packs", () => {
   });
 
   it("registers nothing when the spec is bad", () => {
-    expect(registerPack("testpack", { css: ".x{}", spec: "{}" })).toBe(false);
+    expect(registerPack("testpack", { css: ".x{}", spec: "{}", effect: null })).toBe(false);
     expect(document.querySelector('style[data-theme-pack="testpack"]')).toBeNull();
   });
 });
