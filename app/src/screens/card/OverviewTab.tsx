@@ -19,7 +19,6 @@ import { PlanSection } from "./PlanSection";
 import { TimeSource } from "../../components/TimeSource";
 import { MARK_OF, chipBasis, chosenLength } from "./lengthChoice";
 import { useDisplay } from "../../shell/display";
-import { useOverlays } from "../../shell/overlayContext";
 import { TvBrand } from "../../tv/logos";
 import { colourOf, pct } from "./colours";
 import type { DealsView } from "../../bindings/DealsView";
@@ -162,13 +161,9 @@ export function Lengths({ lengths, onChoose }: { lengths: CardLengths; onChoose:
   );
 }
 
-/** The sentence around the IGDB link is one translation; this marks where the link goes. */
-const LINK_SLOT = "\u0000";
-
 /** No source has a main-story time for this game (or the person typed it): one box to type the hours. With none yet it is a
- * box of its own: why (Rust's hint), the hours with Save, and the IGDB key as the way to fill every game. */
+ * box of its own: why (Rust's hint) and the hours with Save. */
 export function MainTime({ entry, onSave }: { entry: MainTimeEntry; onSave: (hours: number) => void }) {
-  const { openIgdbKey } = useOverlays();
   const inputId = useId();
   const [draft, setDraft] = useState<string | null>(null);
   const shown = draft ?? (entry.hours === null ? "" : String(entry.hours));
@@ -194,7 +189,6 @@ export function MainTime({ entry, onSave }: { entry: MainTimeEntry; onSave: (hou
       </Button>
     </div>
   );
-  const [before, after = ""] = t("Or {} to fill in lengths for every game.", LINK_SLOT).split(LINK_SLOT);
   return (
     <div className="cd-fix" data-testid="main-time" data-empty={empty || undefined}>
       {empty ? (
@@ -209,13 +203,6 @@ export function MainTime({ entry, onSave }: { entry: MainTimeEntry; onSave: (hou
             </label>
             {stepper}
           </div>
-          <span className="cd-nolen-alt" data-testid="main-time-igdb">
-            {before}
-            <button type="button" className="st-link" onClick={openIgdbKey}>
-              {t("add an IGDB key")}
-            </button>
-            {after}
-          </span>
         </>
       ) : (
         <>

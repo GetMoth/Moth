@@ -45,7 +45,7 @@ impl Problem {
 
     /// The sentence for a game with no length while this problem stands. The card's box offers the fixes beside it.
     pub fn game_note(self, lang: Lang) -> String {
-        tr_with(lang, "{}. Moth tries again by itself.", &[&self.reason(lang)])
+        tr_with(lang, "{}. Moth uses IGDB meanwhile.", &[&self.reason(lang)])
     }
 }
 
@@ -84,8 +84,7 @@ pub fn retry_due(status: &Status, now: chrono::DateTime<chrono::Utc>) -> bool {
     chrono::DateTime::parse_from_rfc3339(&status.retry_at).map_or(true, |at| now >= at)
 }
 
-/// The Notifications entry: title and a line saying why and what happens next. Its buttons (Type lengths, Add an IGDB key)
-/// are the page's.
+/// The Notifications entry: title and a line saying why and what happens next. Its button (Type lengths) is the page's.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[cfg_attr(any(test, feature = "ts"), derive(ts_rs::TS), ts(export))]
 pub struct HltbNotice {
@@ -97,7 +96,7 @@ pub struct HltbNotice {
 pub fn notice(status: &Status, lang: Lang, missing: Option<usize>) -> HltbNotice {
     let reason = status.problem.reason(lang);
     let sub = match missing.filter(|n| *n > 0) {
-        Some(n) => tr_plural_with(lang, n as i64, "{2}. Moth tries again by itself; {1} game has no length until then.", "{2}. Moth tries again by itself; {1} games have no length until then.", &[&reason]),
+        Some(n) => tr_plural_with(lang, n as i64, "{2}. Moth uses IGDB meanwhile; {1} game has no length.", "{2}. Moth uses IGDB meanwhile; {1} games have no length.", &[&reason]),
         None => status.problem.game_note(lang),
     };
     HltbNotice { title: tr(lang, "Game lengths can't be fetched"), sub }
@@ -155,10 +154,10 @@ mod tests {
         let status = failed_again(None, Problem::RateLimited, at(10, 0));
         let n = notice(&status, Lang::English, Some(3));
         assert_eq!(n.title, "Game lengths can't be fetched");
-        assert_eq!(n.sub, "HowLongToBeat asked Moth to slow down. Moth tries again by itself; 3 games have no length until then.");
-        assert_eq!(notice(&status, Lang::English, Some(1)).sub, "HowLongToBeat asked Moth to slow down. Moth tries again by itself; 1 game has no length until then.");
+        assert_eq!(n.sub, "HowLongToBeat asked Moth to slow down. Moth uses IGDB meanwhile; 3 games have no length.");
+        assert_eq!(notice(&status, Lang::English, Some(1)).sub, "HowLongToBeat asked Moth to slow down. Moth uses IGDB meanwhile; 1 game has no length.");
         for unknown in [None, Some(0)] {
-            assert_eq!(notice(&status, Lang::English, unknown).sub, "HowLongToBeat asked Moth to slow down. Moth tries again by itself.");
+            assert_eq!(notice(&status, Lang::English, unknown).sub, "HowLongToBeat asked Moth to slow down. Moth uses IGDB meanwhile.");
         }
         assert!(!n.sub.contains("Extra sources") && !n.sub.contains("Settings"));
     }
@@ -168,6 +167,6 @@ mod tests {
         let all = [Problem::Blocked, Problem::RateLimited, Problem::TimedOut, Problem::NoSearch, Problem::Unreachable];
         let reasons: std::collections::HashSet<String> = all.iter().map(|p| p.reason(Lang::English)).collect();
         assert_eq!(reasons.len(), all.len());
-        assert_eq!(Problem::Blocked.game_note(Lang::English), "HowLongToBeat refused the request. Moth tries again by itself.");
+        assert_eq!(Problem::Blocked.game_note(Lang::English), "HowLongToBeat refused the request. Moth uses IGDB meanwhile.");
     }
 }

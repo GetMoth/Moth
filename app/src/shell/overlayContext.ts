@@ -14,13 +14,11 @@ export type Overlays = {
   takeDeclinedNote: () => string | null;
   /** Settings → Replay setup: opens first run again at Hello and shows it over the app. */
   replaySetup: () => Promise<void>;
-  /** "Add an IGDB key": a game card with no length, Plan's queue line and the lengths notification open it. */
-  openIgdbKey: () => void;
   /** "Type game lengths" for the queued games with no length. */
   openTypeLengths: () => void;
 };
 
-const NONE: Overlays = { openSupport: () => {}, openPublicPage: () => {}, openRewinds: () => {}, ensureNotifications: () => Promise.resolve(), takeDeclinedNote: () => null, replaySetup: () => Promise.resolve(), openIgdbKey: () => {}, openTypeLengths: () => {} };
+const NONE: Overlays = { openSupport: () => {}, openPublicPage: () => {}, openRewinds: () => {}, ensureNotifications: () => Promise.resolve(), takeDeclinedNote: () => null, replaySetup: () => Promise.resolve(), openTypeLengths: () => {} };
 
 export const OverlayContext = createContext<Overlays>(NONE);
 

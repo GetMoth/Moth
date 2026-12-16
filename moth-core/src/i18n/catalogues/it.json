@@ -953,14 +953,9 @@
   "Saved a full backup to {}.": "Backup completo salvato in {}.",
   "Game lengths can't be fetched": "Impossibile recuperare le durate dei giochi",
   "No length yet · {}": "Ancora nessuna durata · {}",
-  "No length yet, so there's no finish date. Type one on the game's card, or add an IGDB key in Settings > Prices & covers.": "Ancora nessuna durata, quindi non c'è una data di fine. Scrivila sulla scheda del gioco, oppure aggiungi una chiave IGDB in Impostazioni > Prezzi e copertine.",
-  "No lengths yet, so there are no dates. Type a length on a game's card, or add an IGDB key in Settings > Prices & covers.": "Ancora nessuna durata, quindi non ci sono date. Scrivi una durata sulla scheda di un gioco, oppure aggiungi una chiave IGDB in Impostazioni > Prezzi e copertine.",
   "No source lists a length for this game.": "Nessuna fonte indica una durata per questo gioco.",
-  "{2}. Moth tries again by itself; {1} game has no length until then.": "{2}. Moth riprova da solo; {1} gioco resta senza durata fino ad allora.",
-  "{2}. Moth tries again by itself; {1} games have no length until then.|other": "{2}. Moth riprova da solo; {1} giochi restano senza durata fino ad allora.",
   "{} game has no length yet, so it isn't on the timeline.": "{} gioco non ha ancora una durata, quindi non è nella cronologia.",
   "{} games have no length yet, so they aren't on the timeline.|other": "{} giochi non hanno ancora una durata, quindi non sono nella cronologia.",
-  "{}. Moth tries again by itself.": "{}. Moth riprova da solo.",
   "Saved view {}.": "Vista {} salvata.",
   "Saved {} to {}.": "Salvato in {2}: {1}.",
   "Saves in a newer format. Update Moth here.": "Salva in un formato più recente. Aggiorna qui Moth.",
@@ -3758,5 +3753,10 @@
   "{}, was {}": "{}, prima {}",
   "Recap for {}": "Riepilogo {}",
   "Play your recap for {}": "Riproduci il tuo riepilogo {}",
-  "Your recap for {} fills in as you play": "Il tuo riepilogo {} si riempie mentre giochi"
+  "Your recap for {} fills in as you play": "Il tuo riepilogo {} si riempie mentre giochi",
+  "{}. Moth uses IGDB meanwhile.": "{}. Nel frattempo Moth usa IGDB.",
+  "{2}. Moth uses IGDB meanwhile; {1} game has no length.": "{2}. Nel frattempo Moth usa IGDB; {1} gioco resta senza durata.",
+  "{2}. Moth uses IGDB meanwhile; {1} games have no length.|other": "{2}. Nel frattempo Moth usa IGDB; {1} giochi restano senza durata.",
+  "No length yet, so there's no finish date. Type one on the game's card.": "Ancora nessuna durata, quindi non c'è una data di fine. Scrivila sulla scheda del gioco.",
+  "No lengths yet, so there are no dates. Type a length on a game's card.": "Ancora nessuna durata, quindi non ci sono date. Scrivi una durata sulla scheda di un gioco."
 }

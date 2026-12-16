@@ -17,10 +17,9 @@ const FirstRun = lazyNamed(() => import("../screens/firstrun/FirstRun"), "FirstR
 const PermissionDialog = lazyNamed(() => import("../dialogs/PermissionDialog"), "PermissionDialog");
 const PublicPageDialog = lazyNamed(() => import("../dialogs/PublicPageDialog"), "PublicPageDialog");
 const RewindsDialog = lazyNamed(() => import("../dialogs/RewindsDialog"), "RewindsDialog");
-const IgdbKeyDialog = lazyNamed(() => import("../dialogs/IgdbKeyDialog"), "IgdbKeyDialog");
 const TypeLengthsDialog = lazyNamed(() => import("../dialogs/TypeLengthsDialog"), "TypeLengthsDialog");
 
-type Open = { kind: "public" } | { kind: "rewinds" } | { kind: "igdb" } | { kind: "lengths" } | null;
+type Open = { kind: "public" } | { kind: "rewinds" } | { kind: "lengths" } | null;
 type Ask = { view: PermissionView; done: () => void };
 
 export function OverlayProvider({ children, firstRunDue = false }: { children: ReactNode; firstRunDue?: boolean }) {
@@ -108,7 +107,7 @@ export function OverlayProvider({ children, firstRunDue = false }: { children: R
   );
 
   const value = useMemo<Overlays>(
-    () => ({ replaySetup, openSupport: () => void api.openSupportLink().catch((e: unknown) => toast(messageOf(e))), openPublicPage: () => setOpen({ kind: "public" }), openRewinds: () => setOpen({ kind: "rewinds" }), openIgdbKey: () => setOpen({ kind: "igdb" }), openTypeLengths: () => setOpen({ kind: "lengths" }), ensureNotifications, takeDeclinedNote }),
+    () => ({ replaySetup, openSupport: () => void api.openSupportLink().catch((e: unknown) => toast(messageOf(e))), openPublicPage: () => setOpen({ kind: "public" }), openRewinds: () => setOpen({ kind: "rewinds" }), openTypeLengths: () => setOpen({ kind: "lengths" }), ensureNotifications, takeDeclinedNote }),
     [ensureNotifications, takeDeclinedNote, replaySetup, api, toast],
   );
 
@@ -128,7 +127,6 @@ export function OverlayProvider({ children, firstRunDue = false }: { children: R
           {open?.kind === "rewinds" && <RewindsDialog onClose={close} />}
         </PartBoundary>
         <PartBoundary api={api} part="lengths" onFail={close} resetKey={open}>
-          {open?.kind === "igdb" && <IgdbKeyDialog onClose={close} />}
           {open?.kind === "lengths" && <TypeLengthsDialog onClose={close} />}
         </PartBoundary>
         <PartBoundary api={api} part="permission" onFail={() => answer(false)} resetKey={ask}>

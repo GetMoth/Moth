@@ -2635,7 +2635,7 @@
  {
   "key": "Game lengths can't be fetched",
   "placeholders": 0,
-  "where": "moth-core/src/hltb_problem.rs:103"
+  "where": "moth-core/src/hltb_problem.rs:102"
  },
  {
   "key": "Game names can be up to {} characters.",
@@ -4986,12 +4986,12 @@
   "where": "moth-core/src/tonight_view/plan.rs:131"
  },
  {
-  "key": "No length yet, so there's no finish date. Type one on the game's card, or add an IGDB key in Settings > Prices & covers.",
+  "key": "No length yet, so there's no finish date. Type one on the game's card.",
   "placeholders": 0,
   "where": "moth-core/src/tonight_view/now.rs:18"
  },
  {
-  "key": "No lengths yet, so there are no dates. Type a length on a game's card, or add an IGDB key in Settings > Prices & covers.",
+  "key": "No lengths yet, so there are no dates. Type a length on a game's card.",
   "placeholders": 0,
   "where": "moth-core/src/first_run/picks.rs:300"
  },
@@ -6017,7 +6017,7 @@
  {
   "key": "Play your recap for {}",
   "placeholders": 1,
-  "where": "moth-core/src/rewind_view.rs:382"
+  "where": "moth-core/src/rewind_view.rs:390"
  },
  {
   "key": "PlayStation",
@@ -6287,7 +6287,7 @@
  {
   "key": "Recap for {}",
   "placeholders": 1,
-  "where": "moth-core/src/rewind_view.rs:389"
+  "where": "moth-core/src/rewind_view.rs:397"
  },
  {
   "key": "Receiving changes",
@@ -10070,12 +10070,12 @@
   "key": "Your longest streak was {} day in a row, {} to {}.",
   "plural_of": "Your longest streak was {} days in a row, {} to {}.|other",
   "placeholders": 3,
-  "where": "moth-core/src/rewind_view/habits.rs:213"
+  "where": "moth-core/src/rewind_view/habits.rs:214"
  },
  {
   "key": "Your longest streak was {} days in a row, {} to {}.|other",
   "placeholders": 3,
-  "where": "moth-core/src/rewind_view/habits.rs:213"
+  "where": "moth-core/src/rewind_view/habits.rs:214"
  },
  {
   "key": "Your median session is {} minute. Sessions are long.",
@@ -10142,7 +10142,7 @@
  {
   "key": "Your recap for {} fills in as you play",
   "placeholders": 1,
-  "where": "moth-core/src/rewind_view.rs:380"
+  "where": "moth-core/src/rewind_view.rs:388"
  },
  {
   "key": "Your stores",
@@ -11292,15 +11292,15 @@
   "where": "moth-core/src/sync.rs:161"
  },
  {
-  "key": "{2}. Moth tries again by itself; {1} game has no length until then.",
-  "plural_of": "{2}. Moth tries again by itself; {1} games have no length until then.|other",
+  "key": "{2}. Moth uses IGDB meanwhile; {1} game has no length.",
+  "plural_of": "{2}. Moth uses IGDB meanwhile; {1} games have no length.|other",
   "placeholders": 0,
-  "where": "moth-core/src/hltb_problem.rs:100"
+  "where": "moth-core/src/hltb_problem.rs:99"
  },
  {
-  "key": "{2}. Moth tries again by itself; {1} games have no length until then.|other",
+  "key": "{2}. Moth uses IGDB meanwhile; {1} games have no length.|other",
   "placeholders": 0,
-  "where": "moth-core/src/hltb_problem.rs:100"
+  "where": "moth-core/src/hltb_problem.rs:99"
  },
  {
   "key": "{n} match",
@@ -11781,7 +11781,7 @@
   "key": "{} game has no length yet and isn't counted.",
   "plural_of": "{} games have no length yet and aren't counted.|other",
   "placeholders": 1,
-  "where": "moth-core/src/tonight_view/picks.rs:111"
+  "where": "moth-core/src/tonight_view/picks.rs:112"
  },
  {
   "key": "{} game has no length yet, so it isn't on the timeline.",
@@ -11885,7 +11885,7 @@
  {
   "key": "{} games have no length yet and aren't counted.|other",
   "placeholders": 1,
-  "where": "moth-core/src/tonight_view/picks.rs:111"
+  "where": "moth-core/src/tonight_view/picks.rs:112"
  },
  {
   "key": "{} games have no length yet, so they aren't on the timeline.|other",
@@ -12755,7 +12755,7 @@
   "where": "moth-core/src/first_run/reveal.rs:179"
  },
  {
-  "key": "{}. Moth tries again by itself.",
+  "key": "{}. Moth uses IGDB meanwhile.",
   "placeholders": 1,
   "where": "moth-core/src/hltb_problem.rs:48"
  },

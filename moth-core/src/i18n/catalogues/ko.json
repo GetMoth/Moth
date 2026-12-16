@@ -1011,14 +1011,9 @@
   "Saved a full backup to {}.": "전체 백업을 {}에 저장했어요.",
   "Game lengths can't be fetched": "게임 길이를 가져올 수 없어요",
   "No length yet · {}": "아직 길이 없음 · {}",
-  "No length yet, so there's no finish date. Type one on the game's card, or add an IGDB key in Settings > Prices & covers.": "아직 길이가 없어서 완료 날짜가 없어요. 게임 카드에서 입력하거나 설정 > 가격 및 커버에서 IGDB 키를 추가하세요.",
-  "No lengths yet, so there are no dates. Type a length on a game's card, or add an IGDB key in Settings > Prices & covers.": "아직 길이가 없어서 날짜가 없어요. 게임 카드에서 길이를 입력하거나 설정 > 가격 및 커버에서 IGDB 키를 추가하세요.",
   "No source lists a length for this game.": "이 게임의 길이를 제공하는 출처가 없어요.",
-  "{2}. Moth tries again by itself; {1} game has no length until then.": "{2}. Moth가 알아서 다시 시도해요. 그때까지 게임 {1}개는 길이가 없어요.",
-  "{2}. Moth tries again by itself; {1} games have no length until then.|other": "{2}. Moth가 알아서 다시 시도해요. 그때까지 게임 {1}개는 길이가 없어요.",
   "{} game has no length yet, so it isn't on the timeline.": "게임 {}개는 아직 길이가 없어서 타임라인에 없어요.",
   "{} games have no length yet, so they aren't on the timeline.|other": "게임 {}개는 아직 길이가 없어서 타임라인에 없어요.",
-  "{}. Moth tries again by itself.": "{}. Moth가 알아서 다시 시도해요.",
   "Saved view {}.": "보기 {}을(를) 저장했어요.",
   "Saved {} to {}.": "{}을(를) {}에 저장했어요.",
   "Saves in a newer format. Update Moth here.": "더 새로운 형식으로 저장돼 있어요. 여기서 Moth를 업데이트하세요.",
@@ -3567,5 +3562,10 @@
   "{}, was {}": "{}, 이전 {}",
   "Recap for {}": "{} 요약",
   "Play your recap for {}": "{} 요약 재생",
-  "Your recap for {} fills in as you play": "플레이하면 {} 요약이 채워져요"
+  "Your recap for {} fills in as you play": "플레이하면 {} 요약이 채워져요",
+  "{}. Moth uses IGDB meanwhile.": "{}. Moth는 그동안 IGDB를 써요.",
+  "{2}. Moth uses IGDB meanwhile; {1} game has no length.": "{2}. Moth는 그동안 IGDB를 써요. 게임 {1}개는 길이가 없어요.",
+  "{2}. Moth uses IGDB meanwhile; {1} games have no length.|other": "{2}. Moth는 그동안 IGDB를 써요. 게임 {1}개는 길이가 없어요.",
+  "No length yet, so there's no finish date. Type one on the game's card.": "아직 길이가 없어서 완료 날짜가 없어요. 게임 카드에서 입력하세요.",
+  "No lengths yet, so there are no dates. Type a length on a game's card.": "아직 길이가 없어서 날짜가 없어요. 게임 카드에서 길이를 입력하세요."
 }
