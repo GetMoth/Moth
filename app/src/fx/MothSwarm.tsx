@@ -5,7 +5,7 @@ import { useReducedMotion } from "./useReducedMotion";
 import { useGlowRgb } from "./glow";
 import { spawn, steer, type Moth } from "./flight";
 import { useThemeSpec, type EffectId } from "../themes";
-import { PackEffect } from "./PackEffect";
+import { ThemeFx } from "./PackEffect";
 
 export type MothSwarmProps = {
   n?: number;
@@ -146,10 +146,10 @@ const DEV_FX = import.meta.env.DEV && typeof location !== "undefined" ? (new URL
 export function MothSwarm(props: MothSwarmProps) {
   const reduced = useReducedMotion();
   const saving = usePowerSaving();
-  const { effect: themed, fxSource } = useThemeSpec();
+  const themed = useThemeSpec().effect;
   const id = DEV_FX && Object.hasOwn(EFFECTS, DEV_FX) ? DEV_FX : themed;
-  if (reduced || saving) return null;
   const Effect = Object.hasOwn(EFFECTS, id) ? EFFECTS[id] : undefined;
-  if (Effect) return <Effect {...props} />;
-  return fxSource ? <PackEffect {...props} source={fxSource} slot="card" fx={id} /> : null;
+  if (!Effect) return <ThemeFx {...props} slot="card" />;
+  if (reduced || saving) return null;
+  return <Effect {...props} />;
 }

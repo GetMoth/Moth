@@ -28,16 +28,16 @@ function runtime() {
   };
 
   self.moth = {
-    effect(slot, start) {
-      slots.set(slot, start);
+    effect(slot, start, opts) {
+      slots.set(slot, { start, still: !!(opts && opts.still) });
     },
   };
 
   const add = (m) => {
-    const start = slots.get(m.slot);
+    const entry = slots.get(m.slot);
     const me = { frame: null, resume: null, host: [], pulse: [], change: [], dispose: [] };
     live.set(m.id, me);
-    if (!start) return void send({ k: "done", id: m.id });
+    if (!entry || (m.props.still && !entry.still)) return void send({ k: "done", id: m.id });
     let ctx = null;
     const env = {
       id: m.id,
@@ -85,7 +85,7 @@ function runtime() {
     };
     me.env = env;
     try {
-      start(env);
+      entry.start(env);
     } catch (err) {
       fail(m.id, err);
     }

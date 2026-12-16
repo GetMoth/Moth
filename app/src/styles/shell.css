@@ -113,6 +113,8 @@
 .m-static .m-inbox, .m-static .m-profile-menu { position: static; animation: none; }
 .m-static .m-pal { box-shadow: var(--shadow-lg); }
 .m-frame .m-shell { min-height: 100%; }
+.m-shell:has(> .m-sky) { isolation: isolate; }
+.m-sky { position: absolute; z-index: -1; top: 0; left: 0; right: 0; height: min(620px, 72vh); pointer-events: none; -webkit-mask: linear-gradient(#000 38%, transparent 92%); mask: linear-gradient(#000 38%, transparent 92%); }
 .m-shell[data-under-rewind] > .m-log-strip, .m-shell[data-under-rewind] > .m-hdr, .m-shell[data-under-rewind] > .tvbar, .m-shell[data-under-rewind] > .m-main, .m-shell[data-under-rewind] > .m-bottom-tabs { display: none; }
 
 .profile-picture { display: block; width: 100%; height: 100%; border-radius: var(--radius-avatar); object-fit: cover; }

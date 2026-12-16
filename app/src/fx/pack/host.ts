@@ -4,9 +4,9 @@ import { artBitmap, geometry, pageRects, paintedShape, rects, siblingTilt, textB
 
 export type FxSlot = "card" | "sky" | "mark";
 
-export type FxProps = { n?: number; size?: number; pad?: number; rgb?: string; behind?: boolean; over?: boolean; rim?: boolean; steam?: boolean };
+export type FxProps = { n?: number; size?: number; pad?: number; rgb?: string; behind?: boolean; over?: boolean; rim?: boolean; steam?: boolean; still?: boolean };
 
-type Css = Partial<Record<"left" | "top" | "width" | "height" | "zIndex" | "transform" | "transformOrigin" | "filter" | "opacity" | "transition" | "visibility" | "position", string>>;
+type Css = Partial<Record<"dataFx" | "left" | "top" | "width" | "height" | "zIndex" | "transform" | "transformOrigin" | "filter" | "opacity" | "transition" | "visibility" | "position", string>>;
 
 type FromWorker =
   | { k: "ready"; slots: string[] }
@@ -86,7 +86,9 @@ function handle(link: Link, m: Exclude<FromWorker, { k: "ready" }>) {
       break;
     case "style": {
       const el = inst.canvases.get(m.sub);
-      if (el) Object.assign(el.style, m.css);
+      const { dataFx, ...css } = m.css;
+      if (el) Object.assign(el.style, css);
+      if (el && dataFx) el.dataset.fx = dataFx;
       break;
     }
     case "dropsubs":
@@ -196,7 +198,7 @@ export function mountEffect(source: string, slot: FxSlot, host: HTMLElement, anc
   Object.assign(
     el.style,
     slot === "sky"
-      ? { position: "fixed", inset: "0", width: "100vw", height: "100vh", zIndex: "-1" }
+      ? { left: "0", top: "0", width: "100%", height: "100%" }
       : { left: `${-pad}px`, top: `${-pad}px`, width: `calc(100% + ${2 * pad}px)`, height: `calc(100% + ${2 * pad}px)`, zIndex: props.behind ? "-1" : "0" },
   );
   host.insertBefore(el, anchor);

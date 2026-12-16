@@ -2,6 +2,7 @@ import "../styles/fx.css";
 import type { PointerEvent, ReactNode } from "react";
 import { useReducedMotion } from "./useReducedMotion";
 import { MothSwarm } from "./MothSwarm";
+import { StatWaves } from "./StatWaves";
 import { useThemeSpec } from "../themes";
 import { t } from "../i18n/t";
 
@@ -57,6 +58,7 @@ export function YearCardFrame({ wall = [], label, children }: YearCardFrameProps
           </span>
         )}
         <div className="fx-year-body">{children}</div>
+        {spec.effect === "cassette" && <StatWaves />}
       </div>
     </section>
   );

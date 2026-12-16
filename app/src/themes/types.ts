@@ -28,6 +28,8 @@ export type ThemeSpec = {
   card?: PackCard;
   /** A pack's effect code; it only ever runs in the sandboxed effect worker. */
   fxSource?: string;
+  /** "aurora": a pack effect draws a sky across the top of every page. */
+  sky?: string;
 };
 
 export type PackCard = { looks: Record<Look, Theme>; ink: Ink; radius: number; mark: readonly Stop[] };

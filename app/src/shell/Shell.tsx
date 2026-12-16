@@ -59,6 +59,8 @@ import "../styles/phone.css";
 import { usePhonePlatform } from "./usePhonePlatform";
 import { messageOf } from "../api/errors";
 import { t } from "../i18n/t";
+import { ThemeFx } from "../fx/PackEffect";
+import { useThemeSpec } from "../themes";
 
 function useNavCommands() {
   const shell = useShell();
@@ -78,6 +80,16 @@ function useNavCommands() {
 }
 
 const CommandPalette = lazyNamed(() => import("./CommandPalette"), "CommandPalette");
+
+/** A pack's sky across the top of every page (Polar's aurora). */
+function Sky() {
+  if (!useThemeSpec().sky) return null;
+  return (
+    <div className="m-sky" aria-hidden="true">
+      <ThemeFx slot="sky" />
+    </div>
+  );
+}
 
 function ShellEffects() {
   useNavCommands();
@@ -184,6 +196,7 @@ export function Shell({ children, showSplash = true, layoutWidth }: ShellProps) 
   return (
     <div ref={root} className="m-shell" data-tv={display.tv ? "1" : undefined} data-mobile={layout.mobile} data-phone={phone ? "1" : undefined} data-strip={stripShown ? "1" : undefined} data-sheet={sheetOpen ? "1" : undefined} data-under-rewind={underRewind ? "true" : undefined} style={{ "--main-max": layout.mainMax, "--main-pad": layout.mainPad, "--ts": textScale } as CSSProperties}>
       {splash && <Splash onDone={endSplash} />}
+      <Sky />
       <div className="m-sr-only" aria-live="polite">{announced}</div>
       {display.tv ? <PartBoundary api={api} part="top bar" resetKey={shell.screen}><TvTopBar /></PartBoundary> : <PartBoundary api={api} part="header" resetKey={shell.screen}><Header layout={layout} onTogglePause={onTogglePause} onSupport={onSupport} onPublicPage={onPublicPage} /></PartBoundary>}
       <LayoutContext.Provider value={layout}>
