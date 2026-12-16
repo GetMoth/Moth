@@ -56,7 +56,7 @@ const registry = THEMES as Record<string, ThemeSpec>;
 const injected = new Map<string, HTMLStyleElement>();
 
 /** Puts a decrypted pack on the page: its CSS as a style element, its spec in the registry. Returns whether it took. */
-export function registerPack(id: string, view: ThemePackView): boolean {
+export function registerPack(id: string, view: ThemePackView & { effect?: string | null }): boolean {
   const spec = specFromPack(view.spec, id);
   if (!spec) return false;
   unregisterPack(id);
@@ -65,7 +65,7 @@ export function registerPack(id: string, view: ThemePackView): boolean {
   el.textContent = view.css;
   document.head.append(el);
   injected.set(id, el);
-  registry[id] = spec;
+  registry[id] = view.effect ? { ...spec, fxSource: view.effect } : spec;
   return true;
 }
 

@@ -26,6 +26,8 @@ export type ThemeSpec = {
   yearCardFx?: "frame";
   /** The recap share card's colours; only packs carry one, Night's is built in. */
   card?: PackCard;
+  /** A pack's effect code; it only ever runs in the sandboxed effect worker. */
+  fxSource?: string;
 };
 
 export type PackCard = { looks: Record<Look, Theme>; ink: Ink; radius: number; mark: readonly Stop[] };
