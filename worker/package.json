@@ -4,7 +4,7 @@
   "license": "GPL-3.0-only",
   "type": "module",
   "scripts": {
-    "test": "node --test test/validate.test.js test/lengths.test.js",
+    "test": "node --test test/validate.test.js test/lengths.test.js test/count.test.js",
     "dev": "wrangler dev",
     "deploy": "wrangler deploy"
   }

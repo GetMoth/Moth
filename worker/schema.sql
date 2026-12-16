@@ -41,3 +41,16 @@ CREATE TABLE IF NOT EXISTS igdb_token (
   token TEXT NOT NULL,
   expires_at INTEGER NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS active_daily (
+  day TEXT NOT NULL,
+  platform TEXT NOT NULL,
+  version TEXT NOT NULL,
+  checks INTEGER NOT NULL DEFAULT 0,
+  day_first INTEGER NOT NULL DEFAULT 0,
+  week_first INTEGER NOT NULL DEFAULT 0,
+  month_first INTEGER NOT NULL DEFAULT 0,
+  new_installs INTEGER NOT NULL DEFAULT 0,
+  people_share REAL NOT NULL DEFAULT 0,
+  PRIMARY KEY (day, platform, version)
+);
