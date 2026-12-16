@@ -3,6 +3,7 @@
 
 pub mod code;
 pub mod exchange;
+pub mod folder;
 pub mod offer;
 pub mod preview;
 pub mod proof;
@@ -13,4 +14,4 @@ pub use exchange::{start, Channel, Message, Pake, PairError, Role, SeededRng, PA
 pub use offer::{countdown, Offer, OfferRefusal, MAX_WRONG_TRIES, OFFER_TTL_SECS};
 pub use proof::{nonce_hex, Transcript, PROOF_NONCE_LEN};
 pub use preview::{choose_giver, device_name, merge_preview, numbered, Counts, DeviceKind, MergePreview};
-pub use view::{pairing_copy, view, PairingCopy, PairingStep, PairingView, ViewInput};
+pub use view::{folder_view, pairing_copy, view, FolderTrouble, PairingCopy, PairingStep, PairingView, ViewInput};

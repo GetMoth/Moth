@@ -9,7 +9,7 @@ use serde_json::Value;
 
 use crate::i18n::Lang;
 
-use crate::pairing::{qr_payload, view, Counts, DeviceKind, PairingStep, ViewInput};
+use crate::pairing::{folder_view, qr_payload, view, Counts, DeviceKind, FolderTrouble, PairingStep, Role, ViewInput};
 
 const CODE: &str = "K7QM2XDF";
 
@@ -57,12 +57,32 @@ fn scenes() -> Vec<(&'static str, ViewInput)> {
     ]
 }
 
+fn folder(step: PairingStep) -> ViewInput {
+    ViewInput { folder: Some("~/Dropbox/Moth".into()), address: None, other_name: Some("Mira's Steam Deck".into()), other_kind: Some(DeviceKind::Deck), ..bare(step) }
+}
+
+fn folder_scenes() -> Vec<(&'static str, ViewInput, Role, Option<FolderTrouble>)> {
+    vec![
+        ("folder_choose", ViewInput { other_name: None, other_kind: None, ..folder(PairingStep::Choose) }, Role::Offerer, None),
+        ("folder_showing", ViewInput { code: Some(CODE.into()), seconds_left: Some(581), other_name: None, other_kind: None, ..folder(PairingStep::Showing) }, Role::Offerer, None),
+        ("folder_connecting", ViewInput { other_name: None, other_kind: None, ..folder(PairingStep::Connecting) }, Role::Joiner, None),
+        ("folder_paired", folder(PairingStep::Paired), Role::Offerer, None),
+        ("folder_joined", ViewInput { other_name: Some("Mira's PC".into()), other_kind: Some(DeviceKind::Pc), ..folder(PairingStep::Paired) }, Role::Joiner, None),
+        ("folder_no_code", ViewInput { other_name: None, other_kind: None, ..folder(PairingStep::Unreachable) }, Role::Joiner, Some(FolderTrouble::NoCode)),
+        ("folder_missing", ViewInput { other_name: None, other_kind: None, ..folder(PairingStep::Unreachable) }, Role::Joiner, Some(FolderTrouble::FolderMissing)),
+        ("folder_cancelled", ViewInput { other_name: None, other_kind: None, ..folder(PairingStep::Cancelled) }, Role::Joiner, None),
+    ]
+}
+
 fn dir() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../app/src/api/fixtures/pairing")
 }
 
 fn rendered() -> Vec<(&'static str, String)> {
-    scenes().into_iter().map(|(name, input)| (name, serde_json::to_string_pretty(&view(Lang::English, &input)).unwrap() + "\n")).collect()
+    let json = |v| serde_json::to_string_pretty(&v).unwrap() + "\n";
+    let network = scenes().into_iter().map(|(name, input)| (name, json(view(Lang::English, &input))));
+    let folder = folder_scenes().into_iter().map(|(name, input, role, trouble)| (name, json(folder_view(Lang::English, &input, role, trouble))));
+    network.chain(folder).collect()
 }
 
 #[test]
@@ -82,6 +102,9 @@ fn the_scenes_are_byte_stable_and_the_frames_read_as_designed() {
     assert_eq!(get("merge")["merge"]["mine_count"], "1,250");
     assert_eq!(get("merge_waiting")["merge"]["waiting"], "Waiting for Mira's phone");
     assert_eq!(get("paired")["title"], "Paired with Mira's phone");
+    assert_eq!(get("folder_showing")["body"], "Waiting for your other device…");
+    assert_eq!(get("folder_paired")["body"], "Mira's Steam Deck now uses this folder too. Your libraries will match in a few minutes.");
+    assert_eq!(get("folder_no_code")["primary"], "Try again");
 }
 
 #[test]
@@ -89,7 +112,7 @@ fn a_scene_without_a_code_shows_none_and_no_scene_carries_a_key() {
     for (name, text) in rendered() {
         assert!(!text.to_lowercase().contains("moth-key"), "{name}");
         let v: Value = serde_json::from_str(&text).unwrap();
-        if name != "showing" && name != "expired" {
+        if !["showing", "expired", "folder_showing"].contains(&name) {
             assert!(v["code"].is_null(), "{name} shows a code");
         }
     }
