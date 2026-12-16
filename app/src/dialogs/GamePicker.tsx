@@ -1,4 +1,4 @@
-import { useId, useMemo, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import type { GameChoice } from "../bindings/GameChoice";
 import { CoverArt } from "../components/CoverArt";
 import { Icon } from "../components/Icon";
@@ -16,6 +16,8 @@ export function GamePicker({ games, value, onPick }: { games: ReadonlyArray<Game
   const id = useId();
   const tiles = useGameTiles();
   const [query, setQuery] = useState<string | null>(null);
+  const blur = useRef(0);
+  useEffect(() => () => window.clearTimeout(blur.current), []);
   const [active, setActive] = useState(0);
   const chosen = games.find((g) => g.appid === value);
   const open = query !== null && query.trim() !== "";
@@ -73,7 +75,10 @@ export function GamePicker({ games, value, onPick }: { games: ReadonlyArray<Game
             setQuery(e.target.value);
             setActive(0);
           }}
-          onBlur={() => window.setTimeout(() => setQuery(null), 120)}
+          onBlur={() => {
+            window.clearTimeout(blur.current);
+            blur.current = window.setTimeout(() => setQuery(null), 120);
+          }}
           onKeyDown={keys}
         />
       </div>

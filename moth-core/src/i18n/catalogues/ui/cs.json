@@ -1258,5 +1258,10 @@
  "Left out of the count.": "Už se nezapočítáváš.",
  "Moth's user count": "Počet uživatelů Moth",
  "Keep me in": "Započítat mě",
- "Leave me out": "Nezapočítávat mě"
+ "Leave me out": "Nezapočítávat mě",
+ "Updating this theme…": "Tento motiv se aktualizuje…",
+ "Update Moth to use this theme.": "Aktualizuj Moth, abys mohl tento motiv používat.",
+ "This theme file couldn't be verified.": "Tento soubor motivu se nepodařilo ověřit.",
+ "This theme file couldn't be opened.": "Tento soubor motivu se nepodařilo otevřít.",
+ "Download again": "Stáhnout znovu"
 }

@@ -1185,5 +1185,10 @@
  "Left out of the count.": "Je wordt niet meer meegeteld.",
  "Moth's user count": "Gebruikerstelling van Moth",
  "Keep me in": "Tel mij mee",
- "Leave me out": "Tel mij niet mee"
+ "Leave me out": "Tel mij niet mee",
+ "Updating this theme…": "Dit thema wordt bijgewerkt…",
+ "Update Moth to use this theme.": "Werk Moth bij om dit thema te gebruiken.",
+ "This theme file couldn't be verified.": "Dit themabestand kon niet worden geverifieerd.",
+ "This theme file couldn't be opened.": "Dit themabestand kon niet worden geopend.",
+ "Download again": "Opnieuw downloaden"
 }

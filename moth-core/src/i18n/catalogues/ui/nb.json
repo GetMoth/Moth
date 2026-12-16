@@ -1185,5 +1185,10 @@
  "Left out of the count.": "Du telles ikke lenger med.",
  "Moth's user count": "Moths brukertelling",
  "Keep me in": "Tell meg med",
- "Leave me out": "Ikke tell meg med"
+ "Leave me out": "Ikke tell meg med",
+ "Updating this theme…": "Oppdaterer dette temaet…",
+ "Update Moth to use this theme.": "Oppdater Moth for å bruke dette temaet.",
+ "This theme file couldn't be verified.": "Denne temafilen kunne ikke bekreftes.",
+ "This theme file couldn't be opened.": "Denne temafilen kunne ikke åpnes.",
+ "Download again": "Last ned på nytt"
 }

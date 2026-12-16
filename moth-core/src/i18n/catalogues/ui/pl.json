@@ -1259,5 +1259,10 @@
  "Left out of the count.": "Nie jesteś już liczony.",
  "Moth's user count": "Liczba użytkowników Moth",
  "Keep me in": "Licz mnie",
- "Leave me out": "Nie licz mnie"
+ "Leave me out": "Nie licz mnie",
+ "Updating this theme…": "Aktualizujemy ten motyw…",
+ "Update Moth to use this theme.": "Zaktualizuj Moth, aby używać tego motywu.",
+ "This theme file couldn't be verified.": "Nie udało się zweryfikować tego pliku motywu.",
+ "This theme file couldn't be opened.": "Nie udało się otworzyć tego pliku motywu.",
+ "Download again": "Pobierz ponownie"
 }

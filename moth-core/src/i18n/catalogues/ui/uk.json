@@ -1260,5 +1260,10 @@
  "Left out of the count.": "Вас більше не враховано.",
  "Moth's user count": "Підрахунок користувачів Moth",
  "Keep me in": "Враховувати мене",
- "Leave me out": "Не враховувати мене"
+ "Leave me out": "Не враховувати мене",
+ "Updating this theme…": "Оновлюємо цю тему…",
+ "Update Moth to use this theme.": "Онови Moth, щоб використовувати цю тему.",
+ "This theme file couldn't be verified.": "Не вдалося перевірити файл цієї теми.",
+ "This theme file couldn't be opened.": "Не вдалося відкрити файл цієї теми.",
+ "Download again": "Завантажити знову"
 }

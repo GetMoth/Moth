@@ -1159,5 +1159,10 @@
  "Left out of the count.": "数に含めないようにしました。",
  "Moth's user count": "Moth の利用者数",
  "Keep me in": "数に含める",
- "Leave me out": "含めない"
+ "Leave me out": "含めない",
+ "Updating this theme…": "このテーマを更新しています…",
+ "Update Moth to use this theme.": "このテーマを使うには Moth を更新してください。",
+ "This theme file couldn't be verified.": "このテーマファイルを確認できませんでした。",
+ "This theme file couldn't be opened.": "このテーマファイルを開けませんでした。",
+ "Download again": "もう一度ダウンロード"
 }
