@@ -92,6 +92,15 @@ pub(crate) fn ensure_held_table(conn: &Connection) -> Result<()> {
     Ok(())
 }
 
+pub(crate) fn ensure_label_columns(conn: &Connection) -> Result<()> {
+    for (column, shape) in [("recovered", "INTEGER NOT NULL DEFAULT 0"), ("clock_off", "TEXT"), ("clock_kept", "INTEGER NOT NULL DEFAULT 0")] {
+        if !has_column(conn, "sessions", column)? {
+            conn.execute_batch(&format!("ALTER TABLE sessions ADD COLUMN {column} {shape}"))?;
+        }
+    }
+    Ok(())
+}
+
 pub fn ensure_schema(conn: &Connection) -> Result<()> {
     conn.execute_batch(SCHEMA)?;
     ensure_log_shape(conn)?;
@@ -108,11 +117,7 @@ pub fn ensure_schema(conn: &Connection) -> Result<()> {
             conn.execute_batch(&format!("ALTER TABLE sessions ADD COLUMN {column} TEXT"))?;
         }
     }
-    for (column, shape) in [("recovered", "INTEGER NOT NULL DEFAULT 0"), ("clock_off", "TEXT"), ("clock_kept", "INTEGER NOT NULL DEFAULT 0")] {
-        if !has_column(conn, "sessions", column)? {
-            conn.execute_batch(&format!("ALTER TABLE sessions ADD COLUMN {column} {shape}"))?;
-        }
-    }
+    ensure_label_columns(conn)?;
     conn.execute_batch("CREATE UNIQUE INDEX IF NOT EXISTS sessions_event_id ON sessions (event_id)")?;
     Ok(())
 }

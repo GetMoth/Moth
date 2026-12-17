@@ -6,6 +6,7 @@ use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
 use rusqlite::{params, Connection};
+use sha2::Digest;
 
 use super::*;
 use crate::repo::{self, NewSession, KIND_MANUAL};
@@ -143,6 +144,7 @@ const CHOICE_TABLES: [&str; 10] = ["choice_questions", "auto_choices", "placemen
 /// the older shape could hold.
 fn reshape_to(conn: &Connection, version: i64) {
     let undo: Vec<(i64, String)> = vec![
+        (27, "ALTER TABLE sessions DROP COLUMN recovered; ALTER TABLE sessions DROP COLUMN clock_off; ALTER TABLE sessions DROP COLUMN clock_kept;".into()),
         (26, "ALTER TABLE owned_games DROP COLUMN family_shared;".into()),
         (25, "DROP TABLE prefs_wishlist_added;".into()),
         (24, "DROP TABLE wishlist_price_history; DROP TABLE wishlist_prices; DROP TABLE wishlist_price_lows; DROP TABLE itad_matches;".into()),
@@ -224,7 +226,7 @@ fn version_24_gains_the_wishlist_day_table_keeps_its_wishlist_and_a_day_can_then
     drop(conn);
     let mut conn = Connection::open(&path).unwrap();
     migrate(&mut conn, &path).unwrap();
-    assert_eq!(stored_version(&conn).unwrap(), 26);
+    assert_eq!(stored_version(&conn).unwrap(), VERSION);
     assert!(user_tables(&conn).contains("prefs_wishlist_added"));
     let uuid = repo::current_user(&conn).unwrap();
     let mut prefs = repo::load_prefs(&conn, &uuid).unwrap();
@@ -235,6 +237,28 @@ fn version_24_gains_the_wishlist_day_table_keeps_its_wishlist_and_a_day_can_then
     let again = repo::load_prefs(&conn, &uuid).unwrap();
     assert_eq!(again.wishlist_added.len(), 30);
     assert!(again.wishlist_added.values().all(|d| d == "2026-11-28"));
+    std::fs::remove_dir_all(&dir).ok();
+}
+
+#[test]
+fn the_tables_change_only_together_with_the_version() {
+    let dir = scratch("shape");
+    let conn = template_in(&dir);
+    let shape: Vec<String> = user_tables(&conn).into_iter().map(|t| format!("{t}({})", columns(&conn, &t).join(","))).collect();
+    let digest = format!("{:x}", sha2::Sha256::digest(shape.join(";")));
+    assert_eq!((VERSION, digest.as_str()), (27, "fd5f2f58c6bba8ac82cc68cd0b3ecbc74818731e17f5de1f1b79d59957c93a36"), "a table or column changed: add a numbered step, raise VERSION, undo it in reshape_to, then update this pair");
+    std::fs::remove_dir_all(&dir).ok();
+}
+
+#[test]
+fn a_library_from_0_1_3_opens_and_its_sessions_can_be_read() {
+    let dir = scratch("from_0_1_3");
+    let path = copy_of_template(&dir);
+    let conn = Connection::open(&path).unwrap();
+    reshape_to(&conn, 26);
+    drop(conn);
+    let conn = crate::db::open(&path).unwrap();
+    assert_eq!(repo::load_sessions(&conn).unwrap().len(), SESSIONS as usize);
     std::fs::remove_dir_all(&dir).ok();
 }
 
