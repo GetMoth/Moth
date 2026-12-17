@@ -1186,5 +1186,7 @@
  "Pick this same folder.": "Pilih folder yang sama.",
  "Choose “{}” and type the code below.": "Pilih “{}” lalu ketik kode di bawah.",
  "Sync through a folder": "Sinkronkan lewat folder",
- "Then type it on the other one": "Lalu ketik di perangkat lain"
+ "Then type it on the other one": "Lalu ketik di perangkat lain",
+ "Change folder": "Ganti folder",
+ "One device shows a code, the other types it.": "Satu perangkat menampilkan kode, yang lain mengetiknya."
 }

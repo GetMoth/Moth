@@ -1214,5 +1214,7 @@
  "Pick this same folder.": "Kies dezelfde map.",
  "Choose “{}” and type the code below.": "Kies ‘{}’ en typ de code hieronder.",
  "Sync through a folder": "Synchroniseren via een map",
- "Then type it on the other one": "Typ hem daarna op de andere"
+ "Then type it on the other one": "Typ hem daarna op de andere",
+ "Change folder": "Map wijzigen",
+ "One device shows a code, the other types it.": "Het ene apparaat toont een code, het andere typt hem."
 }

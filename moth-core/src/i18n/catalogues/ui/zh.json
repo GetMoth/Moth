@@ -1186,5 +1186,7 @@
  "Pick this same folder.": "选择同一个文件夹。",
  "Choose “{}” and type the code below.": "选择“{}”，然后输入下面的代码。",
  "Sync through a folder": "通过文件夹同步",
- "Then type it on the other one": "然后在另一台设备上输入"
+ "Then type it on the other one": "然后在另一台设备上输入",
+ "Change folder": "更改文件夹",
+ "One device shows a code, the other types it.": "一台设备显示代码，另一台输入。"
 }

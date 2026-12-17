@@ -85,11 +85,14 @@ function FolderRow({ path, onChange }: { path: string; onChange?: () => void }) 
     <div className="pair-folder">
       <Icon name="folder-simple" size={20} />
       <span>
-        <strong title={path}>{name}</strong>
+        <strong title={path}>
+          {name}
+          <span className="m-sr-only"> ({path})</span>
+        </strong>
         {by && <small>{t("Kept in step by {}", by)}</small>}
       </span>
       {onChange && (
-        <Button variant="secondary" size="sm" onClick={onChange}>
+        <Button variant="secondary" size="sm" aria-label={t("Change folder")} onClick={onChange}>
           {t("Change")}
         </Button>
       )}
@@ -274,18 +277,19 @@ export function PairFlow({ start = "choose", join: opensOn, mode: startMode = "n
     if (action === "folder") {
       void (async () => {
         const picked = await pickFolder();
-        if (!picked.set || (!picked.changed && !folderMode)) return;
+        if (!picked.set || (folderMode && !picked.changed)) return;
         switching.current = true;
         gen.current += 1;
         try {
+          const next = await api.folderPairingOpen();
           if (!folderMode) {
             modeRef.current = "folder";
-            await api.pairingAct("cancel");
             setMode("folder");
             setOffWifi(false);
+            void api.pairingAct("cancel").catch(() => {});
           }
           lastCode.current = "";
-          take(await api.folderPairingOpen());
+          take(next);
         } finally {
           switching.current = false;
         }
@@ -477,7 +481,7 @@ export function PairFlow({ start = "choose", join: opensOn, mode: startMode = "n
   } else if (view.step === "choose") {
     body = (
       <>
-        <p className="pair-body">{view.body}</p>
+        <p className="pair-body">{folderMode ? t("One device shows a code, the other types it.") : view.body}</p>
         <div className="pair-choices">
           <button type="button" className="pair-choice" onClick={() => show().then(take, fail)}>
             <Icon name={folderMode ? "monitor" : "qr-code"} size={24} />
@@ -523,13 +527,13 @@ export function PairFlow({ start = "choose", join: opensOn, mode: startMode = "n
   }
 
   const screen: PromptScreen = offWifi ? "pair-step" : joining === "typed" ? (deck ? "pair-keypad" : "pair-step") : joining !== "none" ? "pair-step" : view.step === "choose" ? "pair-choose" : view.step === "showing" ? "pair-showing" : "pair-step";
-  const title = offWifi ? copy.no_wifi_title : typing ? copy.address_title : joining === "camera" ? copy.scan_title : joining === "denied" ? copy.denied_title : joining === "typed" ? (folderMode ? t("Sync through a folder") : copy.typed_title) : view.title;
-  const folderRow = folderMode && folder && (view.step === "choose" || view.step === "showing" || view.step === "paired" || joining === "typed");
+  const title = offWifi ? copy.no_wifi_title : typing ? copy.address_title : joining === "camera" ? copy.scan_title : joining === "denied" ? copy.denied_title : joining === "typed" ? (folderMode ? t("Sync through a folder") : copy.typed_title) : folderMode && (view.step === "wrong" || view.step === "unreachable" || view.step === "expired") ? t("Sync through a folder") : view.title;
+  const folderRow = folderMode && folder && (view.step === "choose" || view.step === "showing" || view.step === "paired" || view.step === "wrong" || view.step === "unreachable" || joining === "typed");
   return (
     <Dialog title={title} onClose={() => (lost ? close() : view.step === "paired" || view.step === "already_paired" ? act("done") : view.step === "choose" ? close() : act("cancel"))} className="pair-dialog" closeLabel={t("Close")} actions={buttons} dismissOnBackdrop={false}>
       <div className="pair" data-layout={layout} data-step={view.step}>
         <PairPrompts screen={screen} onNewCode={view.step === "showing" ? () => void show().then(take, fail) : undefined} />
-        {folderRow && <FolderRow path={folder} onChange={view.step === "choose" || joining === "typed" ? changeFolder : undefined} />}
+        {folderRow && <FolderRow path={folder} onChange={view.step === "choose" ? changeFolder : undefined} />}
         {body}
         {lost && !error && (
           <span role="alert" className="au-error">
@@ -573,13 +577,20 @@ function StepBody({ view, layout, folder }: { view: PairingView; layout: string;
               <code className="pair-code" data-testid="pair-code" aria-label={t("Pairing code")}>
                 {view.code}
               </code>
-              {view.expires_line && (
-                <span className="pair-expires" role="timer">
-                  {view.expires_line}
-                  {folder && layout === "tv" && <Waiting text={view.body} inline />}
-                </span>
-              )}
-              {folder && layout !== "tv" && <Waiting text={view.body} />}
+              {view.expires_line &&
+                (folder ? (
+                  <span className="pair-expires-row">
+                    <span className="pair-expires" role="timer">
+                      {view.expires_line}
+                    </span>
+                    {(layout === "tv" || layout === "deck") && <Waiting text={view.body} inline />}
+                  </span>
+                ) : (
+                  <span className="pair-expires" role="timer">
+                    {view.expires_line}
+                  </span>
+                ))}
+              {folder && layout !== "tv" && layout !== "deck" && <Waiting text={view.body} />}
               {view.address_line &&
                 (address ? (
                   <span className="pair-address" tabIndex={-1} ref={focusOnMount}>

@@ -1186,5 +1186,7 @@
  "Pick this same folder.": "同じフォルダーを選びます。",
  "Choose “{}” and type the code below.": "「{}」を選び、下のコードを入力します。",
  "Sync through a folder": "フォルダーで同期",
- "Then type it on the other one": "もう一方の端末で入力します"
+ "Then type it on the other one": "もう一方の端末で入力します",
+ "Change folder": "フォルダーを変更",
+ "One device shows a code, the other types it.": "一方の端末がコードを表示し、もう一方が入力します。"
 }

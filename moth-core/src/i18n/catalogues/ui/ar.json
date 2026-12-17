@@ -1350,5 +1350,7 @@
  "Pick this same folder.": "اختر المجلد نفسه.",
  "Choose “{}” and type the code below.": "اختر «{}» واكتب الرمز أدناه.",
  "Sync through a folder": "المزامنة عبر مجلد",
- "Then type it on the other one": "ثم اكتبه على الجهاز الآخر"
+ "Then type it on the other one": "ثم اكتبه على الجهاز الآخر",
+ "Change folder": "تغيير المجلد",
+ "One device shows a code, the other types it.": "يعرض جهاز رمزًا ويكتبه الجهاز الآخر."
 }

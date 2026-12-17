@@ -1214,5 +1214,7 @@
  "Pick this same folder.": "Velg den samme mappen.",
  "Choose “{}” and type the code below.": "Velg «{}», og skriv inn koden nedenfor.",
  "Sync through a folder": "Synkroniser via en mappe",
- "Then type it on the other one": "Skriv den deretter inn på den andre"
+ "Then type it on the other one": "Skriv den deretter inn på den andre",
+ "Change folder": "Bytt mappe",
+ "One device shows a code, the other types it.": "Den ene enheten viser en kode, den andre skriver den inn."
 }

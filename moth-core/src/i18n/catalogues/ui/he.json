@@ -1248,5 +1248,7 @@
  "Pick this same folder.": "בחרו את אותה תיקייה.",
  "Choose “{}” and type the code below.": "בחרו „{}” והקלידו את הקוד שלמטה.",
  "Sync through a folder": "סנכרון דרך תיקייה",
- "Then type it on the other one": "ואז הקלידו אותו במכשיר השני"
+ "Then type it on the other one": "ואז הקלידו אותו במכשיר השני",
+ "Change folder": "החלפת תיקייה",
+ "One device shows a code, the other types it.": "מכשיר אחד מציג קוד, והשני מקליד אותו."
 }

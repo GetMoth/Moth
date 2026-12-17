@@ -1293,5 +1293,7 @@
  "Pick this same folder.": "Выбери эту же папку.",
  "Choose “{}” and type the code below.": "Выбери «{}» и введи код ниже.",
  "Sync through a folder": "Синхронизация через папку",
- "Then type it on the other one": "Потом введи его на другом"
+ "Then type it on the other one": "Потом введи его на другом",
+ "Change folder": "Сменить папку",
+ "One device shows a code, the other types it.": "Одно устройство показывает код, другое его вводит."
 }

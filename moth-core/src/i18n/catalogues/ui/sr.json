@@ -1264,5 +1264,7 @@
  "Pick this same folder.": "Izaberi isti folder.",
  "Choose “{}” and type the code below.": "Izaberi „{}“ i upiši kod ispod.",
  "Sync through a folder": "Sinhronizuj preko foldera",
- "Then type it on the other one": "Zatim ga upiši na drugom"
+ "Then type it on the other one": "Zatim ga upiši na drugom",
+ "Change folder": "Promeni folder",
+ "One device shows a code, the other types it.": "Jedan uređaj prikazuje kod, drugi ga upisuje."
 }

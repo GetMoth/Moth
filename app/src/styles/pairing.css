@@ -76,3 +76,6 @@
 [data-tv="1"] .pair-steps { font-size: var(--tv-body); gap: calc(2 * var(--tv-u, 1px)); }
 .pair-waiting-inline { margin-inline-start: 14px; font-family: var(--font-body); }
 [data-tv="1"] .pair:has(.pair-folder) .pair-body { max-width: calc(700 * var(--tv-u, 1px)); text-wrap: balance; }
+.pair-expires-row { display: inline-flex; flex-wrap: wrap; align-items: baseline; justify-content: center; }
+@media (prefers-reduced-motion: reduce) { .pair-waiting-dot { animation: none; } }
+:root[data-motion="reduce"] .pair-waiting-dot { animation: none; }

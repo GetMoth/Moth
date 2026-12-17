@@ -1259,5 +1259,7 @@
  "Pick this same folder.": "Izvēlies šo pašu mapi.",
  "Choose “{}” and type the code below.": "Izvēlies “{}” un ievadi zemāk redzamo kodu.",
  "Sync through a folder": "Sinhronizēt caur mapi",
- "Then type it on the other one": "Pēc tam ievadi to otrā"
+ "Then type it on the other one": "Pēc tam ievadi to otrā",
+ "Change folder": "Mainīt mapi",
+ "One device shows a code, the other types it.": "Viena ierīce rāda kodu, otra to ievada."
 }

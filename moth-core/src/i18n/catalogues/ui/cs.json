@@ -1291,5 +1291,7 @@
  "Pick this same folder.": "Vyber tutéž složku.",
  "Choose “{}” and type the code below.": "Zvol „{}“ a napiš kód níže.",
  "Sync through a folder": "Synchronizovat přes složku",
- "Then type it on the other one": "Pak ho napiš na druhém"
+ "Then type it on the other one": "Pak ho napiš na druhém",
+ "Change folder": "Změnit složku",
+ "One device shows a code, the other types it.": "Jedno zařízení ukáže kód, druhé ho napíše."
 }

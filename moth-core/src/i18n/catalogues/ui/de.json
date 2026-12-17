@@ -1214,5 +1214,7 @@
  "Pick this same folder.": "Wähle denselben Ordner.",
  "Choose “{}” and type the code below.": "Wähle „{}“ und gib den Code unten ein.",
  "Sync through a folder": "Über einen Ordner synchronisieren",
- "Then type it on the other one": "Dann auf dem anderen eingeben"
+ "Then type it on the other one": "Dann auf dem anderen eingeben",
+ "Change folder": "Ordner ändern",
+ "One device shows a code, the other types it.": "Ein Gerät zeigt einen Code, das andere gibt ihn ein."
 }

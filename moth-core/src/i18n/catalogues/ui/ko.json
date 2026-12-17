@@ -1186,5 +1186,7 @@
  "Pick this same folder.": "같은 폴더를 고르세요.",
  "Choose “{}” and type the code below.": "'{}'을(를) 고르고 아래 코드를 입력하세요.",
  "Sync through a folder": "폴더로 동기화",
- "Then type it on the other one": "그다음 다른 기기에서 입력하세요"
+ "Then type it on the other one": "그다음 다른 기기에서 입력하세요",
+ "Change folder": "폴더 변경",
+ "One device shows a code, the other types it.": "한 기기가 코드를 보여 주고, 다른 기기가 입력합니다."
 }
