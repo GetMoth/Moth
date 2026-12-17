@@ -165,7 +165,8 @@ fn settled_files(dir: &Path) -> Option<Vec<(std::ffi::OsString, SystemTime, u64)
     for entry in std::fs::read_dir(dir).ok()? {
         let entry = entry.ok()?;
         let name = entry.file_name();
-        if name.to_string_lossy().starts_with("moth.sqlite3") {
+        let text = name.to_string_lossy();
+        if text.starts_with("moth.sqlite3") || text == "watch_status.json" || text.starts_with(".watch_status.json.") {
             continue;
         }
         let meta = entry.metadata().ok()?;
@@ -291,6 +292,19 @@ mod tests {
         for d in [dir, fresh_dir] {
             std::fs::remove_dir_all(&d).ok();
         }
+    }
+
+    #[test]
+    fn rewriting_watch_status_keeps_the_cached_world() {
+        let (dir, conn) = scratch();
+        let kept = (0..20).any(|i| {
+            let before = World::shared(&conn, &dir).unwrap();
+            std::fs::write(dir.join("watch_status.json"), format!(r#"{{"updated_at":"2026-12-17T22:00:{i:02}Z","pid":1,"open_sessions":[]}}"#)).unwrap();
+            Arc::ptr_eq(&before, &World::shared(&conn, &dir).unwrap())
+        });
+        assert_eq!(settled_files(&dir), Some(vec![]));
+        assert!(kept, "rewriting watch_status.json keeps the cached World");
+        std::fs::remove_dir_all(&dir).ok();
     }
 
     #[test]
