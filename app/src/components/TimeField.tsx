@@ -53,14 +53,14 @@ export function TimeField({ label, value, onChange, className, ...rest }: TimeFi
       col.scrollTop = el.offsetTop - col.offsetTop - (col.clientHeight - el.offsetHeight) / 2;
     });
     const away = (e: PointerEvent) => !rootRef.current?.contains(e.target as Node) && !popRef.current?.contains(e.target as Node) && setOpen(false);
-    const esc = (e: globalThis.KeyboardEvent) => e.key === "Escape" && (e.stopPropagation(), setOpen(false));
+    const esc = (e: globalThis.KeyboardEvent) => e.key === "Escape" && (e.stopImmediatePropagation(), setOpen(false));
     const shut = () => setOpen(false);
     document.addEventListener("pointerdown", away);
-    document.addEventListener("keydown", esc, true);
+    window.addEventListener("keydown", esc, true);
     addEventListener("resize", shut);
     return () => {
       document.removeEventListener("pointerdown", away);
-      document.removeEventListener("keydown", esc, true);
+      window.removeEventListener("keydown", esc, true);
       removeEventListener("resize", shut);
     };
   }, [open, place]);
@@ -125,6 +125,7 @@ export function TimeField({ label, value, onChange, className, ...rest }: TimeFi
   }
 
   function onInput(e: ChangeEvent<HTMLInputElement>) {
+    if ((e.nativeEvent as InputEvent).inputType?.startsWith("delete")) return setTyping({ part: partOf(e.target), text: "" });
     const digits = e.target.value.slice(0, e.target.selectionStart ?? undefined).replace(/\D/g, "");
     if (digits) typeDigit(partOf(e.target), Number(digits.at(-1)));
   }
@@ -136,9 +137,10 @@ export function TimeField({ label, value, onChange, className, ...rest }: TimeFi
     if (open) return setOpen(false);
     const field = boxRef.current!.getBoundingClientRect();
     const row = rootRef.current!.getBoundingClientRect();
-    const tall = innerWidth < 720 ? 222 : 192;
+    const zoom = field.width / (boxRef.current!.offsetWidth || field.width) || 1;
+    const tall = (innerWidth < 720 ? 222 : 192) * zoom;
     const down = innerHeight - field.bottom - 12 >= tall || field.top < innerHeight - field.bottom;
-    setPlace({ left: row.left, width: row.width, ...(down ? { top: field.bottom + 6 } : { bottom: innerHeight - field.top + 6 }) });
+    setPlace({ left: row.left / zoom, width: row.width / zoom, ...(down ? { top: field.bottom / zoom + 6 } : { bottom: (innerHeight - field.top) / zoom + 6 }) });
     setOpen(true);
   }
   const pickMinute = (m: number) => (emit(h24, m), setOpen(false));
@@ -154,7 +156,7 @@ export function TimeField({ label, value, onChange, className, ...rest }: TimeFi
         </label>
       )}
       <div ref={rootRef} className="tf" role="group" aria-labelledby={label ? `${id}-l` : undefined} aria-label={label ? undefined : name}>
-        <div ref={boxRef} className="input tf-box" onPointerDown={(e) => e.target === e.currentTarget && (e.preventDefault(), hourRef.current?.focus())}>
+        <div ref={boxRef} className="input tf-box" dir="ltr" onPointerDown={(e) => e.target === e.currentTarget && (e.preventDefault(), hourRef.current?.focus())}>
           <input {...box} id={`${id}-h`} ref={hourRef} data-part="h" aria-label={t("hours")} value={shown("h")} style={{ "--len": Math.max(1, shown("h").length) } as CSSProperties} />
           <span className="tf-colon" aria-hidden="true">
             :
@@ -166,7 +168,7 @@ export function TimeField({ label, value, onChange, className, ...rest }: TimeFi
         </div>
         {open &&
           createPortal(
-          <div ref={popRef} className="tf-pop" style={place ?? undefined}>
+          <div ref={popRef} className="tf-pop" dir="ltr" style={place ?? undefined}>
             <div className="tf-col" role="listbox" aria-label={t("hours")}>
               {hours.map((h) => (
                 <button key={h} type="button" role="option" aria-selected={h === shownHour} className="tf-opt" onClick={() => pickHour(h)}>

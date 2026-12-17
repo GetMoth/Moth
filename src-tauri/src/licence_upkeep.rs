@@ -1,7 +1,8 @@
 //! What Moth does by itself for the licences it holds: fetching the sealed pack of every theme a licence
 //! opens and that is not on this device yet (or no longer opens: another key, a bad signature, or a format-1 pack). Runs after a key
 //! is added by hand, after sync brings a new or renewed licence, and in the routines pass. A theme whose
-//! download failed waits a day (`moth_core::licence::pack_retry_due`) unless the person adds a key by hand.
+//! download failed waits a day (`moth_core::licence::pack_retry_due`) unless the person adds a key by hand; with no
+//! connection the next pass tries again. A pass also runs at every start, so a pack format an update no longer reads is replaced at once.
 //! And renewing membership keys near their end (`moth_core::licence::renewal_due`): at most once a day per key,
 //! and not for a week after the service said the membership lapsed.
 //! The when-to-try rules are pure in `moth_core::licence::upkeep`; this file reads and writes the device-local
@@ -70,7 +71,9 @@ pub fn download_missing(data_dir: &Path, held: &[Licence], today: NaiveDate, now
         if wiping() || !licence::pack_retry_due(state.pack_failed.get(&theme).copied(), now, manual) {
             continue;
         }
-        let outcome = fetch(&theme).map_err(|e| format!("{e:?}")).and_then(|bytes| crate::theme_packs::import(data_dir, held, &theme, &bytes, today).map_err(|e| format!("{e:?}")));
+        let fetched = fetch(&theme);
+        let offline = fetched == Err(NetError::Unreachable);
+        let outcome = fetched.map_err(|e| format!("{e:?}")).and_then(|bytes| crate::theme_packs::import(data_dir, held, &theme, &bytes, today).map_err(|e| format!("{e:?}")));
         match outcome {
             Ok(()) => {
                 log::info!("theme pack downloaded theme={theme}");
@@ -79,7 +82,9 @@ pub fn download_missing(data_dir: &Path, held: &[Licence], today: NaiveDate, now
             }
             Err(why) => {
                 log::warn!("theme pack download failed theme={theme} reason={}", moth_core::diag_log::value(&why));
-                state.pack_failed.insert(theme.clone(), now);
+                if !offline {
+                    state.pack_failed.insert(theme.clone(), now);
+                }
                 done.failed.push(theme);
             }
         }
@@ -277,12 +282,20 @@ mod tests {
     }
 
     #[test]
+    fn a_start_without_a_connection_does_not_hold_the_next_try_back() {
+        let d = dir("offline");
+        assert_eq!(download_missing(&d, &held(), day(TODAY), NOW, false, NOT_WIPING, &|_| Err(NetError::Unreachable)).added, Vec::<String>::new());
+        assert_eq!(download_missing(&d, &held(), day(TODAY), NOW + 90, false, NOT_WIPING, &|t| Ok(pack(t, if t == "void" { 1 } else { 2 }))).added, ["arctic", "void"]);
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
     fn a_failed_theme_waits_a_day_unless_a_key_is_added_by_hand_and_the_others_still_arrive() {
         let d = dir("backoff");
         let asked = RefCell::new(0);
         let fetch = |t: &str| {
             *asked.borrow_mut() += 1;
-            if t == "void" { Err(NetError::Unreachable) } else { Ok(pack(t, 2)) }
+            if t == "void" { Err(NetError::Status(500)) } else { Ok(pack(t, 2)) }
         };
         let done = download_missing(&d, &held(), day(TODAY), NOW, false, NOT_WIPING, &fetch);
         assert_eq!(done.added, ["arctic"]);

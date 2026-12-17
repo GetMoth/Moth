@@ -193,11 +193,17 @@ impl FolderPairing {
                 remove(&path);
                 continue;
             };
-            if let Err(e) = write_pair_file(&self.root, &reply) {
+            let written = write_pair_file(&self.root, &reply);
+            if let Err(e) = &written {
                 log::info!("folder pairing answer not written reason={}", moth_core::diag_log::value(&format!("{e:#}")));
             }
             remove(&path);
             match event {
+                ShowEvent::Paired(_) if written.is_err() => {
+                    remove(&offer_path);
+                    self.state = ended(PairingStep::Unreachable, Role::Offerer, Some(FolderTrouble::FolderMissing));
+                    return None;
+                }
                 ShowEvent::Paired(peer) => {
                     remove(&offer_path);
                     log::info!("paired through a folder role=offerer");
@@ -484,6 +490,21 @@ mod tests {
         assert_eq!(adopted.into_inner().as_deref(), Some(KEY));
         assert_eq!(b.view(Lang::English, 1007).body, "This device now uses the same folder as Mira's PC. Your libraries will match in a few minutes.");
         assert_eq!(left(&root), Vec::<String>::new());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn an_answer_that_cannot_be_written_never_reads_as_paired() {
+        use std::os::unix::fs::PermissionsExt;
+        let root = folder();
+        let (mut a, mut b) = (device(&root, "da", "Mira's PC"), device(&root, "db", "Mira's Deck"));
+        a.show(0);
+        b.join(&code_of(&a), 1);
+        let lock = |mode| std::fs::set_permissions(pair_dir(&root), std::fs::Permissions::from_mode(mode)).unwrap();
+        lock(0o500);
+        let peer = a.step(2, &give, &no_key);
+        lock(0o700);
+        assert_eq!((peer.map(|p| p.name), a.view(Lang::English, 2).step), (None, PairingStep::Unreachable));
     }
 
     #[test]

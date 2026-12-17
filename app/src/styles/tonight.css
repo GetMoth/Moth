@@ -270,6 +270,7 @@
 .tn-nights .yr-row-text > div:first-child { display: contents; }
 .tn-nights .yr-row-text > div:first-child > :first-child { font: 600 13px var(--font-body); grid-column: 1; }
 .tn-nights .yr-row-line { grid-column: 3; font-size: 12px; flex-wrap: nowrap; white-space: nowrap; overflow: hidden; }
+.tn-nights .yr-row-line:has(.sl-label) { flex-wrap: wrap; overflow: visible; }
 .tn-nights .yr-row-tools { position: absolute; inset-inline-end: 0; top: 50%; bottom: auto; transform: translateY(-50%); }
 .tn-nights .yr-day-head > :first-child { font: 600 14px var(--font-body); }
 .tn-nights .yr-day[data-today] .yr-day-head > :first-child { color: var(--c-amber-light); }

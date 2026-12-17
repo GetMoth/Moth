@@ -1,8 +1,9 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { useState } from "react";
-import { afterEach, describe, expect, it } from "vitest";
+import { useRef, useState } from "react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { setUiCopy } from "../i18n/t";
 import { TimeField } from "./TimeField";
+import { useFocusTrap } from "./useFocusTrap";
 
 const seen: string[] = [];
 function Harness({ start }: { start: string }) {
@@ -57,6 +58,39 @@ describe("TimeField", () => {
     hours.setSelectionRange(1, 1);
     fireEvent.input(hours);
     expect(seen.at(-1)).toBe("01:00");
+  });
+
+  it("starts the box over when a phone keyboard deletes, so the next digits are the new time", () => {
+    setUiCopy({}, "de");
+    render(<Harness start="20:14" />);
+    const minutes = screen.getByRole<HTMLInputElement>("textbox", { name: "minutes" });
+    const enter = (value: string, inputType: string) => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(minutes, value);
+      fireEvent(minutes, new InputEvent("input", { bubbles: true, inputType }));
+    };
+    enter("1", "deleteContentBackward");
+    expect(minutes).toHaveValue("");
+    enter("3", "insertText");
+    enter("30", "insertText");
+    expect(seen.at(-1)).toBe("20:30");
+  });
+
+  it("closes only its list on Escape, not the dialog around it", () => {
+    const close = vi.fn();
+    function InDialog() {
+      const ref = useRef<HTMLDivElement>(null);
+      useFocusTrap(ref, close);
+      return (
+        <div ref={ref}>
+          <Harness start="20:00" />
+        </div>
+      );
+    }
+    render(<InDialog />);
+    fireEvent.click(screen.getByRole("button", { name: "Started at" }));
+    fireEvent.keyDown(document.activeElement!, { key: "Escape" });
+    expect(screen.queryByRole("listbox")).toBeNull();
+    expect(close).not.toHaveBeenCalled();
   });
 
   it("uses 24-hour boxes and no AM/PM in a 24-hour language", () => {

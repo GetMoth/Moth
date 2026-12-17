@@ -56,15 +56,15 @@ function SessionLabel({ label, clock, onKeep, onEdit }: { label: Label; clock: C
     const away = (e: PointerEvent) => !btn.current?.contains(e.target as Node) && !pop.current?.contains(e.target as Node) && setOpen(false);
     const esc = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
-      e.stopPropagation();
+      e.stopImmediatePropagation();
       setOpen(false);
       btn.current?.focus();
     };
     document.addEventListener("pointerdown", away);
-    document.addEventListener("keydown", esc, true);
+    window.addEventListener("keydown", esc, true);
     return () => {
       document.removeEventListener("pointerdown", away);
-      document.removeEventListener("keydown", esc, true);
+      window.removeEventListener("keydown", esc, true);
     };
   }, [open]);
 

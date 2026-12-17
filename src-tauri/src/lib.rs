@@ -452,6 +452,7 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     desktop::show_main(app.handle(), has_tray);
     reconcile_login_entry(app.handle());
     sharpen_profile_picture(app.handle());
+    licence_upkeep::spawn(app.handle());
   }
   Ok(())
 }

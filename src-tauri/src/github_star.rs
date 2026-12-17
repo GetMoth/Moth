@@ -115,12 +115,12 @@ pub fn run(http: &reqwest::blocking::Client, hosts: &Hosts, client_id: &str, cod
             return Some(StarFlow::Expired);
         }
         match poll(http, hosts, client_id, &code.device_code) {
-            Some(Poll::Pending) => {}
+            Some(Poll::Pending) | None => {}
             Some(Poll::SlowDown) => interval += SLOW_DOWN_STEP,
             Some(Poll::Token(token)) => return Some(if star(http, hosts, token) { StarFlow::Done } else { StarFlow::Offline }),
             Some(Poll::Expired) => return Some(StarFlow::Expired),
             Some(Poll::Denied) => return Some(StarFlow::Denied),
-            Some(Poll::Unreadable) | None => return Some(StarFlow::Offline),
+            Some(Poll::Unreadable) => return Some(StarFlow::Offline),
         }
     }
 }
@@ -275,7 +275,10 @@ mod tests {
         serve_posted_raw(move |target, _| {
             let answer = match target {
                 "/login/device/code" => Answer::json(r#"{"device_code":"dev123","user_code":"WDJB-MJHT","verification_uri":"https://github.com/login/device","expires_in":899,"interval":5}"#),
-                "/login/oauth/access_token" => Answer::json(polls[next.fetch_add(1, Ordering::SeqCst).min(polls.len() - 1)]),
+                "/login/oauth/access_token" => match polls[next.fetch_add(1, Ordering::SeqCst).min(polls.len() - 1)] {
+                    "" => Answer::status(503),
+                    body => Answer::json(body),
+                },
                 "/user/starred/GetMoth/Moth" => Answer::status(star_status),
                 _ => Answer::status(404),
             };
@@ -292,10 +295,10 @@ mod tests {
     #[test]
     fn pending_then_slow_down_then_a_token_stars_moth_and_the_token_goes_only_to_github() {
         let answer: &'static str = Box::leak(format!(r#"{{"access_token":"{TOKEN}","token_type":"bearer","scope":""}}"#).into_boxed_str());
-        let stub = github(vec![r#"{"error":"authorization_pending"}"#, r#"{"error":"slow_down","interval":10}"#, answer], 204);
+        let stub = github(vec![r#"{"error":"authorization_pending"}"#, r#"{"error":"slow_down","interval":10}"#, "", answer], 204);
         let (outcome, waits) = flow_with(&stub, 900);
         assert_eq!(outcome, Some(StarFlow::Done));
-        assert_eq!(waits, vec![5, 5, 10]);
+        assert_eq!(waits, vec![5, 5, 10, 10], "a poll GitHub does not answer is asked again");
         let heads = stub.heads();
         let star = heads.iter().find(|h| h.starts_with("PUT /user/starred/GetMoth/Moth ")).expect("the star request").to_lowercase();
         assert!(star.contains(&format!("authorization: bearer {}", TOKEN.to_lowercase())));

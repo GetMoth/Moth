@@ -44,7 +44,12 @@ export function Tabs<T extends string>({ items, value, onChange, label, variant 
   }, [variant]);
 
   useEffect(() => {
-    bar.current?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+    const el = bar.current;
+    const tab = el?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
+    if (!el || !tab) return;
+    const [view, box] = [el.getBoundingClientRect(), tab.getBoundingClientRect()];
+    if (box.left < view.left) el.scrollLeft += box.left - view.left;
+    else if (box.right > view.right) el.scrollLeft += box.right - view.right;
   }, [value]);
 
   if (variant === "nav") {
