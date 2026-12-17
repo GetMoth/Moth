@@ -145,7 +145,7 @@ fn view_game(row: &Row, ctx: &ViewCtx, queued: bool) -> ViewGame {
         installed: installs_known.then(|| members.iter().any(|c| c.installed)),
         hidden: members.iter().any(|c| c.hidden),
         playing,
-        owned_since: members.iter().filter_map(|c| owned.get(&c.appid).copied()).min_by_key(|o| o.date),
+        owned_since: members.iter().filter_map(|c| owned.get(&c.appid).copied()).min_by_key(|o| (o.date, !o.before)),
         pick_candidate: !wishlist && !members.iter().any(|c| c.hidden) && (queued || playing || endless),
     }
 }

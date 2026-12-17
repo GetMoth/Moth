@@ -188,9 +188,21 @@ pub fn load_snapshots(conn: &Connection, store_account: &str) -> Result<Vec<Snap
     Ok(out)
 }
 
-/// The first day each game appears in the bucket's snapshots.
+/// The first day each game appears in the bucket's snapshots. Walks the games of the bucket through `library_snapshot_games_first_listing` (one seek per game and per `measured` value), so the cost follows the number of games, not the number of snapshot days.
 pub fn first_seen_days(conn: &Connection, store_account: &str) -> Result<HashMap<String, chrono::NaiveDate>> {
-    let mut stmt = conn.prepare_cached("SELECT appid, MIN(at) FROM library_snapshot_games WHERE store_account = ?1 GROUP BY appid")?;
+    let mut stmt = conn.prepare_cached(
+        "WITH RECURSIVE games(appid) AS (
+             SELECT MIN(appid) FROM library_snapshot_games WHERE store_account = ?1
+             UNION ALL
+             SELECT (SELECT MIN(appid) FROM library_snapshot_games WHERE store_account = ?1 AND appid > games.appid) FROM games WHERE appid IS NOT NULL
+         )
+         SELECT appid, MIN(COALESCE(unmeasured, measured), COALESCE(measured, unmeasured)) FROM (
+             SELECT appid,
+                 (SELECT MIN(at) FROM library_snapshot_games WHERE store_account = ?1 AND appid = games.appid AND measured = 0) AS unmeasured,
+                 (SELECT MIN(at) FROM library_snapshot_games WHERE store_account = ?1 AND appid = games.appid AND measured = 1) AS measured
+             FROM games WHERE appid IS NOT NULL
+         )",
+    )?;
     let rows: Vec<(String, String)> = stmt.query_map([store_account], |r| Ok((r.get(0)?, r.get(1)?)))?.collect::<rusqlite::Result<_>>()?;
     Ok(rows.into_iter().filter_map(|(appid, at)| crate::dateutil::try_parse_date(&at).map(|day| (appid, day))).collect())
 }
@@ -518,6 +530,34 @@ fn insert_local_names(conn: &Connection, games: &[(String, String)], how: Names)
 mod tests {
     use super::*;
     use crate::repo::test_support::*;
+
+    #[test]
+    fn first_seen_days_match_the_plain_grouping_over_both_measured_values_and_two_accounts() {
+        let conn = mem_conn();
+        for g in 0..40 {
+            for d in 0..30 {
+                let account = if g % 5 == 0 { "other" } else { "acct" };
+                let measured = i64::from(!(d < g % 7));
+                if d >= g % 11 {
+                    conn.execute(
+                        "INSERT INTO library_snapshot_games (store_account, at, appid, minutes, measured) VALUES (?1, ?2, ?3, 0, ?4)",
+                        params![account, format!("2026-08-{:02}", d + 1), format!("a{g}"), measured],
+                    )
+                    .unwrap();
+                }
+            }
+        }
+        for account in ["acct", "other", "none"] {
+            let mut want: HashMap<String, chrono::NaiveDate> = HashMap::new();
+            let mut stmt = conn.prepare("SELECT appid, MIN(at) FROM library_snapshot_games WHERE store_account = ?1 GROUP BY appid").unwrap();
+            for row in stmt.query_map([account], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?))).unwrap() {
+                let (appid, at) = row.unwrap();
+                want.insert(appid, crate::dateutil::try_parse_date(&at).unwrap());
+            }
+            assert_eq!(first_seen_days(&conn, account).unwrap(), want, "{account}");
+        }
+        assert_eq!(first_seen_days(&conn, "acct").unwrap().len(), 32);
+    }
 
     #[test]
     fn an_unmeasured_listing_never_replaces_a_measured_row_of_the_same_day() {
