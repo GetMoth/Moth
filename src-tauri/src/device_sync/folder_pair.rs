@@ -538,4 +538,23 @@ mod tests {
         gone.show(0);
         assert_eq!(gone.view(Lang::English, 0).body, "Can't reach Dropbox. Make sure the folder is there, then try again.");
     }
+
+    #[test]
+    fn a_join_file_naming_a_path_never_makes_the_shower_write_outside_the_pairing_folder() {
+        let root = folder();
+        let mut a = device(&root, "da", "Mira's PC");
+        a.show(0);
+        let State::Showing(show) = &a.state else { panic!("showing") };
+        let offer = show.id().to_string();
+        let dir = pair_dir(&root);
+        for step in ["answer-x", ".tmp-answer-x"] {
+            std::fs::create_dir(dir.join(step)).unwrap();
+        }
+        std::fs::write(root.join("settings.json"), "mine").unwrap();
+        let join = PairFile::Join { v: 1, offer, join: "x/../../../settings".into(), expires_at: 600, pake: String::new(), hello: String::new() };
+        std::fs::write(dir.join("join-x.json"), join.to_bytes()).unwrap();
+        a.step(1, &give, &no_key);
+        a.cancel();
+        assert_eq!(std::fs::read_to_string(root.join("settings.json")).unwrap(), "mine");
+    }
 }

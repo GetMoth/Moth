@@ -34,13 +34,21 @@ pub enum Answer {
 }
 
 impl PairFile {
-    /// A file's bytes, when they are a pairing file of this version and not too big.
+    /// A file's bytes, when they are a pairing file of this version, not too big, and named by ids `pair_id` could have made: the ids go into file names.
     pub fn parse(bytes: &[u8]) -> Option<PairFile> {
         if bytes.len() > MAX_PAIR_FILE_BYTES {
             return None;
         }
         let file: PairFile = serde_json::from_slice(bytes).ok()?;
-        (file.version() == FOLDER_PAIR_VERSION).then_some(file)
+        (file.version() == FOLDER_PAIR_VERSION && file.ids().iter().all(|id| is_pair_id(id))).then_some(file)
+    }
+
+    fn ids(&self) -> Vec<&str> {
+        match self {
+            Self::Offer { offer, .. } => vec![offer],
+            Self::Join { offer, join, .. } => vec![offer, join],
+            Self::Answer { join, .. } => vec![join],
+        }
     }
 
     pub fn to_bytes(&self) -> Vec<u8> {
@@ -81,6 +89,10 @@ pub fn is_pair_file_name(name: &str) -> bool {
 
 pub fn pair_id(random: &[u8; PAIR_ID_LEN]) -> String {
     URL_SAFE_NO_PAD.encode(random)
+}
+
+fn is_pair_id(text: &str) -> bool {
+    dec(text).is_some_and(|bytes| bytes.len() == PAIR_ID_LEN)
 }
 
 fn enc(bytes: &[u8]) -> String {
@@ -400,6 +412,8 @@ mod tests {
         assert!(is_pair_file_name("offer-abc.json") && is_pair_file_name("join-abc (conflicted copy).json") && !is_pair_file_name("devices"));
         assert_eq!(PairFile::parse(br#"{"file":"answer","v":2,"join":"x","expires_at":1,"answer":{"result":"wrong"}}"#), None);
         assert_eq!(PairFile::parse(&vec![b' '; MAX_PAIR_FILE_BYTES + 1]), None);
-        assert!(PairFile::parse(br#"{"file":"answer","v":1,"join":"x","expires_at":1,"answer":{"result":"wrong"}}"#).is_some());
+        let answer = |join: &str| PairFile::Answer { v: FOLDER_PAIR_VERSION, join: join.into(), expires_at: 1, answer: Answer::Wrong }.to_bytes();
+        assert!(PairFile::parse(&answer(&pair_id(&[255; PAIR_ID_LEN]))).is_some());
+        assert!(["x", "", "../../../settings", "AAAAAAAAAAAAAAAAAAAA/w"].iter().all(|id| PairFile::parse(&answer(id)).is_none()), "an id goes into a file name");
     }
 }

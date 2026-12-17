@@ -5,7 +5,7 @@
 use std::io::Read;
 use std::time::Duration;
 
-/// Signed format-2 packs; 0.1.1-0.1.4 keep reading their format-1 packs from `/v1/packs/`.
+/// Where sealed theme packs are downloaded from.
 pub const PACKS_URL: &str = "https://licences.getmoth.app/v1/packs/";
 /// Format-2 packs sit beside the format-1 ones under their own name, so 0.1.1-0.1.3 keep getting `<theme>.moththeme`.
 pub const PACK_SUFFIX: &str = "-v2.moththeme";
