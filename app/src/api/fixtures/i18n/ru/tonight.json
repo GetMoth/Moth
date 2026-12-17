@@ -511,16 +511,16 @@
     "kinds": [
       {
         "kind": "short",
-        "label": "Short games",
-        "line": "Games you could finish in a few evenings at your pace.",
-        "empty_note": "No short games to suggest right now.",
+        "label": "Короткие игры",
+        "line": "Игры, которые можно пройти за несколько вечеров в вашем темпе.",
+        "empty_note": "Сейчас нет коротких игр для рекомендации.",
         "picks": [
           {
             "appid": "1283400",
             "name": "Tunic",
             "tag_key": "Short game",
             "tag": "Короткая игра",
-            "why": "Осталось около 3.5h. About 2 evenings.",
+            "why": "Осталось около 3.5h. Примерно 2 вечера.",
             "score": 0.0,
             "glow": {
               "brightness": 0.8750125,
@@ -546,7 +546,7 @@
             "name": "Inscryption",
             "tag_key": "Short game",
             "tag": "Короткая игра",
-            "why": "Осталось около 6h. About 3 evenings.",
+            "why": "Осталось около 6h. Примерно 3 вечера.",
             "score": 0.0,
             "glow": {
               "brightness": 0.6890000000000001,
@@ -562,16 +562,16 @@
       },
       {
         "kind": "stopped",
-        "label": "Stopped playing",
-        "line": "Games you stopped before the end. Pick one back up.",
-        "empty_note": "No stopped games to pick back up.",
+        "label": "Брошенные игры",
+        "line": "Игры, которые вы бросили, не дойдя до конца. Вернитесь к одной из них.",
+        "empty_note": "Нет брошенных игр, к которым можно вернуться.",
         "picks": [
           {
             "appid": "1245620",
             "name": "Elden Ring",
             "tag_key": "Stopped playing",
-            "tag": "Stopped playing",
-            "why": "Played 13 недель назад. 48h in. Не установлено.",
+            "tag": "Брошенные игры",
+            "why": "Играли 13 недель назад. 48h в игре. Не установлено.",
             "score": 0.0,
             "glow": {
               "brightness": 0.62,
@@ -587,8 +587,8 @@
             "appid": "367520",
             "name": "Hollow Knight",
             "tag_key": "Stopped playing",
-            "tag": "Stopped playing",
-            "why": "Played 10 недель назад. 31h in.",
+            "tag": "Брошенные игры",
+            "why": "Играли 10 недель назад. 31h в игре.",
             "score": 0.0,
             "glow": {
               "brightness": 0.62,
@@ -604,16 +604,16 @@
       },
       {
         "kind": "gems",
-        "label": "Hidden gems",
-        "line": "Games you've owned a while and never played.",
-        "empty_note": "No unplayed games waiting.",
+        "label": "Скрытые жемчужины",
+        "line": "Игры, которые у вас давно есть, но в которые вы так и не играли.",
+        "empty_note": "Нет ждущих игр, в которые вы не играли.",
         "picks": [
           {
             "appid": "1593500",
             "name": "God of War",
             "tag_key": "Hidden gem",
             "tag": "Ни разу не запускалась",
-            "why": "Owned since before март 2026.",
+            "why": "Добавлена раньше: март 2026.",
             "score": 0.0,
             "glow": {
               "brightness": 0.62,
@@ -630,7 +630,7 @@
             "name": "Cyberpunk 2077",
             "tag_key": "Hidden gem",
             "tag": "Ни разу не запускалась",
-            "why": "Owned since май 2026. Не установлено.",
+            "why": "Дата добавления: май 2026. Не установлено.",
             "score": 0.0,
             "glow": {
               "brightness": 0.62,
@@ -647,7 +647,7 @@
             "name": "Dave the Diver",
             "tag_key": "Hidden gem",
             "tag": "Ни разу не запускалась",
-            "why": "Owned since июнь 2026. Не установлено.",
+            "why": "Дата добавления: июнь 2026. Не установлено.",
             "score": 0.0,
             "glow": {
               "brightness": 0.62,

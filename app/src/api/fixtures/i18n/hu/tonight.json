@@ -511,16 +511,16 @@
     "kinds": [
       {
         "kind": "short",
-        "label": "Short games",
-        "line": "Games you could finish in a few evenings at your pace.",
-        "empty_note": "No short games to suggest right now.",
+        "label": "Rövid játékok",
+        "line": "Játékok, amelyeket a saját tempódban pár este alatt befejezhetsz.",
+        "empty_note": "Most nincs javasolható rövid játék.",
         "picks": [
           {
             "appid": "1283400",
             "name": "Tunic",
             "tag_key": "Short game",
             "tag": "Rövid játék",
-            "why": "Kb. 3.5h van hátra. About 2 evenings.",
+            "why": "Kb. 3.5h van hátra. Kb. 2 este.",
             "score": 0.0,
             "glow": {
               "brightness": 0.8750125,
@@ -546,7 +546,7 @@
             "name": "Inscryption",
             "tag_key": "Short game",
             "tag": "Rövid játék",
-            "why": "Kb. 6h van hátra. About 3 evenings.",
+            "why": "Kb. 6h van hátra. Kb. 3 este.",
             "score": 0.0,
             "glow": {
               "brightness": 0.6890000000000001,
@@ -562,16 +562,16 @@
       },
       {
         "kind": "stopped",
-        "label": "Stopped playing",
-        "line": "Games you stopped before the end. Pick one back up.",
-        "empty_note": "No stopped games to pick back up.",
+        "label": "Abbahagyott játékok",
+        "line": "Játékok, amelyeket a vége előtt abbahagytál. Folytass egyet.",
+        "empty_note": "Nincs abbahagyott játék, amihez vissza lehetne térni.",
         "picks": [
           {
             "appid": "1245620",
             "name": "Elden Ring",
             "tag_key": "Stopped playing",
-            "tag": "Stopped playing",
-            "why": "Played 13 hete. 48h in. Nincs telepítve.",
+            "tag": "Abbahagyott játékok",
+            "why": "Játszva 13 hete. 48h játszva. Nincs telepítve.",
             "score": 0.0,
             "glow": {
               "brightness": 0.62,
@@ -587,8 +587,8 @@
             "appid": "367520",
             "name": "Hollow Knight",
             "tag_key": "Stopped playing",
-            "tag": "Stopped playing",
-            "why": "Played 10 hete. 31h in.",
+            "tag": "Abbahagyott játékok",
+            "why": "Játszva 10 hete. 31h játszva.",
             "score": 0.0,
             "glow": {
               "brightness": 0.62,
@@ -604,16 +604,16 @@
       },
       {
         "kind": "gems",
-        "label": "Hidden gems",
-        "line": "Games you've owned a while and never played.",
-        "empty_note": "No unplayed games waiting.",
+        "label": "Rejtett gyöngyszemek",
+        "line": "Játékok, amelyek már régóta megvannak, de sosem játszottál velük.",
+        "empty_note": "Nem vár játszatlan játék.",
         "picks": [
           {
             "appid": "1593500",
             "name": "God of War",
             "tag_key": "Hidden gem",
             "tag": "Sosem játszottad",
-            "why": "Owned since before március 2026.",
+            "why": "Megvan már március 2026 előtt óta.",
             "score": 0.0,
             "glow": {
               "brightness": 0.62,
@@ -630,7 +630,7 @@
             "name": "Cyberpunk 2077",
             "tag_key": "Hidden gem",
             "tag": "Sosem játszottad",
-            "why": "Owned since máj. 2026. Nincs telepítve.",
+            "why": "Megvan máj. 2026 óta. Nincs telepítve.",
             "score": 0.0,
             "glow": {
               "brightness": 0.62,
@@ -647,7 +647,7 @@
             "name": "Dave the Diver",
             "tag_key": "Hidden gem",
             "tag": "Sosem játszottad",
-            "why": "Owned since június 2026. Nincs telepítve.",
+            "why": "Megvan június 2026 óta. Nincs telepítve.",
             "score": 0.0,
             "glow": {
               "brightness": 0.62,

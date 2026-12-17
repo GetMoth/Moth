@@ -511,16 +511,16 @@
     "kinds": [
       {
         "kind": "short",
-        "label": "Short games",
-        "line": "Games you could finish in a few evenings at your pace.",
-        "empty_note": "No short games to suggest right now.",
+        "label": "短いゲーム",
+        "line": "自分のペースで数晩あれば終えられるゲームです。",
+        "empty_note": "今おすすめできる短いゲームはありません。",
         "picks": [
           {
             "appid": "1283400",
             "name": "Tunic",
             "tag_key": "Short game",
             "tag": "短いゲーム",
-            "why": "残り約 3.5h です。 About 2 evenings.",
+            "why": "残り約 3.5h です。 約2晩。",
             "score": 0.0,
             "glow": {
               "brightness": 0.8750125,
@@ -546,7 +546,7 @@
             "name": "Inscryption",
             "tag_key": "Short game",
             "tag": "短いゲーム",
-            "why": "残り約 6h です。 About 3 evenings.",
+            "why": "残り約 6h です。 約3晩。",
             "score": 0.0,
             "glow": {
               "brightness": 0.6890000000000001,
@@ -562,16 +562,16 @@
       },
       {
         "kind": "stopped",
-        "label": "Stopped playing",
-        "line": "Games you stopped before the end. Pick one back up.",
-        "empty_note": "No stopped games to pick back up.",
+        "label": "遊ぶのをやめたゲーム",
+        "line": "最後まで遊ばずに止めたゲームです。どれか再開しましょう。",
+        "empty_note": "再開できる中断したゲームはありません。",
         "picks": [
           {
             "appid": "1245620",
             "name": "Elden Ring",
             "tag_key": "Stopped playing",
-            "tag": "Stopped playing",
-            "why": "Played 13週間前. 48h in. 未インストール。",
+            "tag": "遊ぶのをやめたゲーム",
+            "why": "13週間前にプレイしました。 48hプレイ済み。 未インストール。",
             "score": 0.0,
             "glow": {
               "brightness": 0.62,
@@ -587,8 +587,8 @@
             "appid": "367520",
             "name": "Hollow Knight",
             "tag_key": "Stopped playing",
-            "tag": "Stopped playing",
-            "why": "Played 10週間前. 31h in.",
+            "tag": "遊ぶのをやめたゲーム",
+            "why": "10週間前にプレイしました。 31hプレイ済み。",
             "score": 0.0,
             "glow": {
               "brightness": 0.62,
@@ -604,16 +604,16 @@
       },
       {
         "kind": "gems",
-        "label": "Hidden gems",
-        "line": "Games you've owned a while and never played.",
-        "empty_note": "No unplayed games waiting.",
+        "label": "隠れた名作",
+        "line": "しばらく前から持っていて、一度も遊んでいないゲームです。",
+        "empty_note": "未プレイのゲームはありません。",
         "picks": [
           {
             "appid": "1593500",
             "name": "God of War",
             "tag_key": "Hidden gem",
             "tag": "未プレイ",
-            "why": "Owned since before 3月 2026.",
+            "why": "3月 2026より前から所有しています。",
             "score": 0.0,
             "glow": {
               "brightness": 0.62,
@@ -630,7 +630,7 @@
             "name": "Cyberpunk 2077",
             "tag_key": "Hidden gem",
             "tag": "未プレイ",
-            "why": "Owned since 5月 2026. 未インストール。",
+            "why": "5月 2026から所有しています。 未インストール。",
             "score": 0.0,
             "glow": {
               "brightness": 0.62,
@@ -647,7 +647,7 @@
             "name": "Dave the Diver",
             "tag_key": "Hidden gem",
             "tag": "未プレイ",
-            "why": "Owned since 6月 2026. 未インストール。",
+            "why": "6月 2026から所有しています。 未インストール。",
             "score": 0.0,
             "glow": {
               "brightness": 0.62,

@@ -511,16 +511,16 @@
     "kinds": [
       {
         "kind": "short",
-        "label": "Short games",
-        "line": "Games you could finish in a few evenings at your pace.",
-        "empty_note": "No short games to suggest right now.",
+        "label": "Lyhyet pelit",
+        "line": "Pelejä, jotka ehdit pelata läpi muutamassa illassa tahdillasi.",
+        "empty_note": "Ei ehdotettavia lyhyitä pelejä juuri nyt.",
         "picks": [
           {
             "appid": "1283400",
             "name": "Tunic",
             "tag_key": "Short game",
             "tag": "Lyhyt peli",
-            "why": "Noin 3.5h jäljellä. About 2 evenings.",
+            "why": "Noin 3.5h jäljellä. Noin 2 iltaa.",
             "score": 0.0,
             "glow": {
               "brightness": 0.8750125,
@@ -546,7 +546,7 @@
             "name": "Inscryption",
             "tag_key": "Short game",
             "tag": "Lyhyt peli",
-            "why": "Noin 6h jäljellä. About 3 evenings.",
+            "why": "Noin 6h jäljellä. Noin 3 iltaa.",
             "score": 0.0,
             "glow": {
               "brightness": 0.6890000000000001,
@@ -562,16 +562,16 @@
       },
       {
         "kind": "stopped",
-        "label": "Stopped playing",
-        "line": "Games you stopped before the end. Pick one back up.",
-        "empty_note": "No stopped games to pick back up.",
+        "label": "Kesken jääneet",
+        "line": "Pelejä, jotka jätit kesken. Jatka yhdestä.",
+        "empty_note": "Ei kesken jääneitä pelejä jatkettavaksi.",
         "picks": [
           {
             "appid": "1245620",
             "name": "Elden Ring",
             "tag_key": "Stopped playing",
-            "tag": "Stopped playing",
-            "why": "Played 13 viikkoa sitten. 48h in. Ei asennettu.",
+            "tag": "Kesken jääneet",
+            "why": "Pelattu 13 viikkoa sitten. 48h pelattu. Ei asennettu.",
             "score": 0.0,
             "glow": {
               "brightness": 0.62,
@@ -587,8 +587,8 @@
             "appid": "367520",
             "name": "Hollow Knight",
             "tag_key": "Stopped playing",
-            "tag": "Stopped playing",
-            "why": "Played 10 viikkoa sitten. 31h in.",
+            "tag": "Kesken jääneet",
+            "why": "Pelattu 10 viikkoa sitten. 31h pelattu.",
             "score": 0.0,
             "glow": {
               "brightness": 0.62,
@@ -604,16 +604,16 @@
       },
       {
         "kind": "gems",
-        "label": "Hidden gems",
-        "line": "Games you've owned a while and never played.",
-        "empty_note": "No unplayed games waiting.",
+        "label": "Piilotetut helmet",
+        "line": "Pelejä, jotka omistat jo pitkään ja joita et ole koskaan pelannut.",
+        "empty_note": "Pelaamattomia pelejä ei odota.",
         "picks": [
           {
             "appid": "1593500",
             "name": "God of War",
             "tag_key": "Hidden gem",
             "tag": "Ei koskaan pelattu",
-            "why": "Owned since before maaliskuu 2026.",
+            "why": "Lisätty aiemmin: maaliskuu 2026.",
             "score": 0.0,
             "glow": {
               "brightness": 0.62,
@@ -630,7 +630,7 @@
             "name": "Cyberpunk 2077",
             "tag_key": "Hidden gem",
             "tag": "Ei koskaan pelattu",
-            "why": "Owned since Touko 2026. Ei asennettu.",
+            "why": "Lisätty: Touko 2026. Ei asennettu.",
             "score": 0.0,
             "glow": {
               "brightness": 0.62,
@@ -647,7 +647,7 @@
             "name": "Dave the Diver",
             "tag_key": "Hidden gem",
             "tag": "Ei koskaan pelattu",
-            "why": "Owned since kesäkuu 2026. Ei asennettu.",
+            "why": "Lisätty: kesäkuu 2026. Ei asennettu.",
             "score": 0.0,
             "glow": {
               "brightness": 0.62,

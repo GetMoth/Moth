@@ -511,16 +511,16 @@
     "kinds": [
       {
         "kind": "short",
-        "label": "Short games",
-        "line": "Games you could finish in a few evenings at your pace.",
-        "empty_note": "No short games to suggest right now.",
+        "label": "ألعاب قصيرة",
+        "line": "ألعاب يمكنك إنهاؤها في بضع أمسيات بوتيرتك.",
+        "empty_note": "لا توجد ألعاب قصيرة لاقتراحها الآن.",
         "picks": [
           {
             "appid": "1283400",
             "name": "Tunic",
             "tag_key": "Short game",
             "tag": "لعبة قصيرة",
-            "why": "بقي حوالي 3.5h. About 2 evenings.",
+            "why": "بقي حوالي 3.5h. حوالي أمسيتان.",
             "score": 0.0,
             "glow": {
               "brightness": 0.8750125,
@@ -546,7 +546,7 @@
             "name": "Inscryption",
             "tag_key": "Short game",
             "tag": "لعبة قصيرة",
-            "why": "بقي حوالي 6h. About 3 evenings.",
+            "why": "بقي حوالي 6h. حوالي 3 أمسيات.",
             "score": 0.0,
             "glow": {
               "brightness": 0.6890000000000001,
@@ -562,16 +562,16 @@
       },
       {
         "kind": "stopped",
-        "label": "Stopped playing",
-        "line": "Games you stopped before the end. Pick one back up.",
-        "empty_note": "No stopped games to pick back up.",
+        "label": "توقفت عن لعبها",
+        "line": "ألعاب توقفت عنها قبل النهاية. عُد إلى إحداها.",
+        "empty_note": "لا توجد ألعاب متوقفة للعودة إليها.",
         "picks": [
           {
             "appid": "1245620",
             "name": "Elden Ring",
             "tag_key": "Stopped playing",
-            "tag": "Stopped playing",
-            "why": "Played قبل 13 أسبوعًا. 48h in. غير مثبّتة.",
+            "tag": "توقفت عن لعبها",
+            "why": "آخر لعب قبل 13 أسبوعًا. 48h من اللعب. غير مثبّتة.",
             "score": 0.0,
             "glow": {
               "brightness": 0.62,
@@ -587,8 +587,8 @@
             "appid": "367520",
             "name": "Hollow Knight",
             "tag_key": "Stopped playing",
-            "tag": "Stopped playing",
-            "why": "Played قبل 10 أسابيع. 31h in.",
+            "tag": "توقفت عن لعبها",
+            "why": "آخر لعب قبل 10 أسابيع. 31h من اللعب.",
             "score": 0.0,
             "glow": {
               "brightness": 0.62,
@@ -604,16 +604,16 @@
       },
       {
         "kind": "gems",
-        "label": "Hidden gems",
-        "line": "Games you've owned a while and never played.",
-        "empty_note": "No unplayed games waiting.",
+        "label": "جواهر مخفية",
+        "line": "ألعاب تملكها منذ فترة ولم تلعبها قط.",
+        "empty_note": "لا توجد ألعاب غير ملعوبة بانتظارك.",
         "picks": [
           {
             "appid": "1593500",
             "name": "God of War",
             "tag_key": "Hidden gem",
             "tag": "لم تُلعب أبدًا",
-            "why": "Owned since before مارس 2026.",
+            "why": "تملكها منذ ما قبل مارس 2026.",
             "score": 0.0,
             "glow": {
               "brightness": 0.62,
@@ -630,7 +630,7 @@
             "name": "Cyberpunk 2077",
             "tag_key": "Hidden gem",
             "tag": "لم تُلعب أبدًا",
-            "why": "Owned since مايو 2026. غير مثبّتة.",
+            "why": "تملكها منذ مايو 2026. غير مثبّتة.",
             "score": 0.0,
             "glow": {
               "brightness": 0.62,
@@ -647,7 +647,7 @@
             "name": "Dave the Diver",
             "tag_key": "Hidden gem",
             "tag": "لم تُلعب أبدًا",
-            "why": "Owned since يونيو 2026. غير مثبّتة.",
+            "why": "تملكها منذ يونيو 2026. غير مثبّتة.",
             "score": 0.0,
             "glow": {
               "brightness": 0.62,
