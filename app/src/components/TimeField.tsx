@@ -125,7 +125,7 @@ export function TimeField({ label, value, onChange, className, ...rest }: TimeFi
   }
 
   function onInput(e: ChangeEvent<HTMLInputElement>) {
-    const digits = e.target.value.replace(/\D/g, "");
+    const digits = e.target.value.slice(0, e.target.selectionStart ?? undefined).replace(/\D/g, "");
     if (digits) typeDigit(partOf(e.target), Number(digits.at(-1)));
   }
 

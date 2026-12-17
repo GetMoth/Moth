@@ -251,14 +251,20 @@ fn the_tables_change_only_together_with_the_version() {
 }
 
 #[test]
-fn a_library_from_0_1_3_opens_and_its_sessions_can_be_read() {
+fn a_library_from_0_1_3_opens_with_its_sessions_and_the_labels_a_newer_device_sent() {
     let dir = scratch("from_0_1_3");
     let path = copy_of_template(&dir);
     let conn = Connection::open(&path).unwrap();
+    let (start, end) = ("2027-01-01T20:00:00+00:00", "2027-01-01T21:00:00+00:00");
+    let id = repo::append_tracked_session(&conn, &repo::TrackedSession { appid: "1001", start, end, minutes: 60.0, flagged: false, note: None, device: None, recovered: true }).unwrap();
+    crate::session_events::amend(&conn, id, |a| a.clock_off = Some(moth_core::events::ClockOff { device: "Phone".into(), minutes: 30 })).unwrap();
     reshape_to(&conn, 26);
     drop(conn);
     let conn = crate::db::open(&path).unwrap();
-    assert_eq!(repo::load_sessions(&conn).unwrap().len(), SESSIONS as usize);
+    let sessions = repo::load_sessions(&conn).unwrap();
+    assert_eq!(sessions.len(), SESSIONS as usize + 1);
+    let labelled: Vec<_> = sessions.iter().filter(|s| s.recovered).map(|s| (s.id, s.clock_off.as_ref().map(|c| c.minutes))).collect();
+    assert_eq!(labelled, [(id, Some(30))]);
     std::fs::remove_dir_all(&dir).ok();
 }
 

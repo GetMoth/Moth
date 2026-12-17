@@ -101,6 +101,19 @@ pub(crate) fn ensure_label_columns(conn: &Connection) -> Result<()> {
     Ok(())
 }
 
+/// Writes the labels an older version kept in the log but had no columns for.
+pub(crate) fn backfill_labels(conn: &Connection) -> Result<()> {
+    let mut stmt = conn.prepare(
+        "SELECT DISTINCT target FROM event_log WHERE target IS NOT NULL AND ((kind = 'session_recorded' AND json_extract(json, '$.payload.data.recovered') = 1)
+         OR (kind = 'session_amended' AND (json_extract(json, '$.payload.data.clock_off') IS NOT NULL OR json_extract(json, '$.payload.data.clock_kept') = 1)))",
+    )?;
+    let targets: Vec<String> = stmt.query_map([], |r| r.get(0))?.collect::<rusqlite::Result<_>>()?;
+    for target in targets {
+        refresh(conn, &parse_id(&target)?, None)?;
+    }
+    Ok(())
+}
+
 pub fn ensure_schema(conn: &Connection) -> Result<()> {
     conn.execute_batch(SCHEMA)?;
     ensure_log_shape(conn)?;

@@ -49,6 +49,16 @@ describe("TimeField", () => {
     expect(screen.queryByRole("listbox")).toBeNull();
   });
 
+  it("takes the digit a phone keyboard put in at the caret, not the last one in the box", () => {
+    setUiCopy({}, "de");
+    render(<Harness start="20:00" />);
+    const hours = screen.getByRole<HTMLInputElement>("textbox", { name: "hours" });
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(hours, "120");
+    hours.setSelectionRange(1, 1);
+    fireEvent.input(hours);
+    expect(seen.at(-1)).toBe("01:00");
+  });
+
   it("uses 24-hour boxes and no AM/PM in a 24-hour language", () => {
     setUiCopy({}, "de");
     render(<Harness start="09:30" />);

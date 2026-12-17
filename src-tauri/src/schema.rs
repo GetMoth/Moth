@@ -395,6 +395,7 @@ fn step_26_family_shared(conn: &mut Connection) -> Result<()> {
 fn step_27_session_labels(conn: &mut Connection) -> Result<()> {
     crate::db::write(conn, |tx| {
         crate::session_events::ensure_label_columns(tx)?;
+        crate::session_events::backfill_labels(tx)?;
         tx.pragma_update(None, "user_version", 27)?;
         Ok::<_, anyhow::Error>(())
     })
