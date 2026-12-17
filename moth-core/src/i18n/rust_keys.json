@@ -264,7 +264,7 @@
  {
   "key": "A game on both becomes one entry, with its hours added up.",
   "placeholders": 0,
-  "where": "moth-core/src/pairing/view.rs:191"
+  "where": "moth-core/src/pairing/view.rs:192"
  },
  {
   "key": "A game still running after you stopped recording it",
@@ -500,7 +500,7 @@
  {
   "key": "Add a theme key first. This pack needs one.",
   "placeholders": 0,
-  "where": "src-tauri/src/licence_commands.rs:206"
+  "where": "src-tauri/src/licence_commands.rs:207"
  },
  {
   "key": "Add as new game: {}",
@@ -617,7 +617,7 @@
  {
   "key": "Address",
   "placeholders": 0,
-  "where": "moth-core/src/pairing/view.rs:155"
+  "where": "moth-core/src/pairing/view.rs:156"
  },
  {
   "key": "Adds detail to this device's log and shows a test label and a Mark button.",
@@ -708,7 +708,7 @@
  {
   "key": "Allow Android to install the update.",
   "placeholders": 0,
-  "where": "moth-core/src/update.rs:751"
+  "where": "moth-core/src/update.rs:811"
  },
  {
   "key": "Allow Moth to write there, or choose another folder.",
@@ -738,7 +738,7 @@
  {
   "key": "Already paired",
   "placeholders": 0,
-  "where": "moth-core/src/pairing/view.rs:220"
+  "where": "moth-core/src/pairing/view.rs:221"
  },
  {
   "key": "Already use Moth on another device?",
@@ -964,7 +964,7 @@
  {
   "key": "Back to my code",
   "placeholders": 0,
-  "where": "moth-core/src/pairing/view.rs:239"
+  "where": "moth-core/src/pairing/view.rs:240"
  },
  {
   "key": "Back to {2} after {1} day",
@@ -1046,6 +1046,11 @@
   "key": "Both dates are estimates.",
   "placeholders": 0,
   "where": "moth-core/src/first_run/picks.rs:240"
+ },
+ {
+  "key": "Both devices use {}. One shows a code, the other types it.",
+  "placeholders": 1,
+  "where": "moth-core/src/pairing/view.rs:259"
  },
  {
   "key": "Both from {}.",
@@ -1149,9 +1154,14 @@
   "where": "moth-core/src/error_catalog.rs:185"
  },
  {
+  "key": "Can't reach {}. Make sure the folder is there, then try again.",
+  "placeholders": 1,
+  "where": "moth-core/src/pairing/view.rs:266"
+ },
+ {
   "key": "Can't reach {}. Use the same Wi-Fi, or pick a shared folder.",
   "placeholders": 1,
-  "where": "moth-core/src/pairing/view.rs:219"
+  "where": "moth-core/src/pairing/view.rs:220"
  },
  {
   "key": "Can't read a store's game list",
@@ -1386,12 +1396,12 @@
  {
   "key": "Combine",
   "placeholders": 0,
-  "where": "moth-core/src/pairing/view.rs:193"
+  "where": "moth-core/src/pairing/view.rs:194"
  },
  {
   "key": "Combine your libraries",
   "placeholders": 0,
-  "where": "moth-core/src/pairing/view.rs:216"
+  "where": "moth-core/src/pairing/view.rs:217"
  },
  {
   "key": "Come back here",
@@ -1535,11 +1545,6 @@
   "where": "moth-core/src/settings_view/about.rs:121"
  },
  {
-  "key": "Copy",
-  "placeholders": 0,
-  "where": "moth-core/src/proton.rs:263"
- },
- {
   "key": "Copy command",
   "placeholders": 0,
   "where": "moth-core/src/settings_view/about.rs:120"
@@ -1598,7 +1603,7 @@
  {
   "key": "Couldn't download the update. Make sure you're online.",
   "placeholders": 0,
-  "where": "src-tauri/src/updates.rs:275"
+  "where": "src-tauri/src/updates.rs:399"
  },
  {
   "key": "Couldn't download {}. Moth will try again later.",
@@ -1608,7 +1613,7 @@
  {
   "key": "Couldn't find where Moth is installed.",
   "placeholders": 0,
-  "where": "src-tauri/src/updates.rs:351"
+  "where": "src-tauri/src/updates.rs:475"
  },
  {
   "key": "Couldn't load achievements for {} game; Moth tries again at the next refresh",
@@ -1624,7 +1629,7 @@
  {
   "key": "Couldn't look for updates",
   "placeholders": 0,
-  "where": "moth-core/src/update.rs:714"
+  "where": "moth-core/src/update.rs:772"
  },
  {
   "key": "Couldn't merge",
@@ -1639,7 +1644,7 @@
  {
   "key": "Couldn't open the installer: {}",
   "placeholders": 1,
-  "where": "src-tauri/src/updates.rs:396"
+  "where": "src-tauri/src/updates.rs:520"
  },
  {
   "key": "Couldn't open the library to refresh prices.",
@@ -1684,7 +1689,7 @@
  {
   "key": "Couldn't replace the current Moth: {}",
   "placeholders": 1,
-  "where": "src-tauri/src/updates.rs:335"
+  "where": "src-tauri/src/updates.rs:459"
  },
  {
   "key": "Couldn't save the cover.",
@@ -1704,7 +1709,7 @@
  {
   "key": "Couldn't save the update: {}",
   "placeholders": 1,
-  "where": "src-tauri/src/updates.rs:308"
+  "where": "src-tauri/src/updates.rs:432"
  },
  {
   "key": "Couldn't save {} play time on this computer; Moth tries again later.",
@@ -1724,7 +1729,7 @@
  {
   "key": "Couldn't start looking for updates.",
   "placeholders": 0,
-  "where": "moth-core/src/update.rs:272"
+  "where": "moth-core/src/update.rs:326"
  },
  {
   "key": "Couldn't start the price refresh on this device.",
@@ -2017,7 +2022,7 @@
  {
   "key": "Download",
   "placeholders": 0,
-  "where": "moth-core/src/update.rs:733"
+  "where": "moth-core/src/update.rs:793"
  },
  {
   "key": "Download a backup first",
@@ -2027,7 +2032,7 @@
  {
   "key": "Download this update from getmoth.app or GitHub.",
   "placeholders": 0,
-  "where": "moth-core/src/update.rs:698"
+  "where": "moth-core/src/update.rs:756"
  },
  {
   "key": "Dropped at {}",
@@ -2158,7 +2163,7 @@
  {
   "key": "Enter a code from another device",
   "placeholders": 0,
-  "where": "moth-core/src/pairing/view.rs:125"
+  "where": "moth-core/src/pairing/view.rs:126"
  },
  {
   "key": "Enter the code",
@@ -2168,7 +2173,7 @@
  {
   "key": "Enter the code instead",
   "placeholders": 0,
-  "where": "moth-core/src/pairing/view.rs:133"
+  "where": "moth-core/src/pairing/view.rs:134"
  },
  {
   "key": "Enter your Steam profile name, the web address of your profile, or the 17-digit ID.",
@@ -2294,7 +2299,7 @@
  {
   "key": "Expires in {}",
   "placeholders": 1,
-  "where": "moth-core/src/pairing/view.rs:235"
+  "where": "moth-core/src/pairing/view.rs:236"
  },
  {
   "key": "Fair price",
@@ -2334,12 +2339,12 @@
  {
   "key": "Finding {} on this network",
   "placeholders": 1,
-  "where": "moth-core/src/pairing/view.rs:212"
+  "where": "moth-core/src/pairing/view.rs:213"
  },
  {
   "key": "Finding {} through {}",
   "placeholders": 2,
-  "where": "moth-core/src/pairing/view.rs:211"
+  "where": "moth-core/src/pairing/view.rs:212"
  },
  {
   "key": "Finds Moth on other devices on this Wi-Fi.",
@@ -3200,12 +3205,12 @@
  {
   "key": "Installing an APK only works on Android.",
   "placeholders": 0,
-  "where": "src-tauri/src/updates.rs:438"
+  "where": "src-tauri/src/updates.rs:562"
  },
  {
   "key": "Installing the update. Moth closes and starts again when it's done.",
   "placeholders": 0,
-  "where": "moth-core/src/update.rs:751"
+  "where": "moth-core/src/update.rs:811"
  },
  {
   "key": "Is this the same PlayStation account as before?",
@@ -3305,7 +3310,7 @@
  {
   "key": "It was typed wrong too many times. Show a new code to try again.",
   "placeholders": 0,
-  "where": "moth-core/src/pairing/view.rs:207"
+  "where": "moth-core/src/pairing/view.rs:208"
  },
  {
   "key": "It will be added.",
@@ -3330,7 +3335,7 @@
  {
   "key": "It's shown under the code on the other device.",
   "placeholders": 0,
-  "where": "moth-core/src/pairing/view.rs:154"
+  "where": "moth-core/src/pairing/view.rs:155"
  },
  {
   "key": "Its first sale since it came out",
@@ -3818,12 +3823,12 @@
  {
   "key": "Look for updates",
   "placeholders": 0,
-  "where": "moth-core/src/update.rs:724"
+  "where": "moth-core/src/update.rs:782"
  },
  {
   "key": "Look for updates automatically",
   "placeholders": 0,
-  "where": "moth-core/src/update.rs:729"
+  "where": "moth-core/src/update.rs:789"
  },
  {
   "key": "Look up missing cover art online",
@@ -3833,22 +3838,27 @@
  {
   "key": "Looked for updates {}.",
   "placeholders": 1,
-  "where": "moth-core/src/update.rs:715"
+  "where": "moth-core/src/update.rs:773"
+ },
+ {
+  "key": "Looking for the code in {}",
+  "placeholders": 1,
+  "where": "moth-core/src/pairing/view.rs:261"
  },
  {
   "key": "Looking for updates did not finish: {}",
   "placeholders": 1,
-  "where": "src-tauri/src/updates.rs:268"
+  "where": "src-tauri/src/updates.rs:392"
  },
  {
   "key": "Looks on getmoth.app once a day for a new version, or the GitHub release page if it can't be reached. Installs only when you press Update.",
   "placeholders": 0,
-  "where": "moth-core/src/update.rs:743"
+  "where": "moth-core/src/update.rs:803"
  },
  {
   "key": "Looks on getmoth.app once a day for a new version. Installs only when you press Update.",
   "placeholders": 0,
-  "where": "moth-core/src/update.rs:745"
+  "where": "moth-core/src/update.rs:805"
  },
  {
   "key": "Looks through this PC and your game folders",
@@ -3858,7 +3868,7 @@
  {
   "key": "Lost the connection to {}. Show a new code to try again.",
   "placeholders": 1,
-  "where": "moth-core/src/pairing/view.rs:223"
+  "where": "moth-core/src/pairing/view.rs:224"
  },
  {
   "key": "Low",
@@ -3998,7 +4008,7 @@
  {
   "key": "Managed by a package manager. Update it there.",
   "placeholders": 0,
-  "where": "moth-core/src/update.rs:712"
+  "where": "moth-core/src/update.rs:770"
  },
  {
   "key": "Manual length",
@@ -4033,7 +4043,7 @@
  {
   "key": "Matching your library. This can take a few minutes.",
   "placeholders": 0,
-  "where": "moth-core/src/pairing/view.rs:217"
+  "where": "moth-core/src/pairing/view.rs:218"
  },
  {
   "key": "Maybe the same game",
@@ -4410,7 +4420,7 @@
  {
   "key": "Moth hasn't looked for updates yet.",
   "placeholders": 0,
-  "where": "moth-core/src/update.rs:716"
+  "where": "moth-core/src/update.rs:774"
  },
  {
   "key": "Moth holds back new changes until the clocks match.",
@@ -4440,7 +4450,7 @@
  {
   "key": "Moth is already looking for updates or downloading one.",
   "placeholders": 0,
-  "where": "src-tauri/src/updates.rs:470"
+  "where": "src-tauri/src/updates.rs:594"
  },
  {
   "key": "Moth is busy with something else. Try again in a moment.",
@@ -4683,7 +4693,7 @@
  {
   "key": "Moth updated to {}.",
   "placeholders": 1,
-  "where": "moth-core/src/update.rs:652"
+  "where": "moth-core/src/update.rs:708"
  },
  {
   "key": "Moth uses this Ludusavi now.",
@@ -4728,32 +4738,32 @@
  {
   "key": "Moth {}",
   "placeholders": 1,
-  "where": "moth-core/src/update.rs:716"
+  "where": "moth-core/src/update.rs:774"
  },
  {
   "key": "Moth {} didn't install. Press Update to try again.",
   "placeholders": 1,
-  "where": "moth-core/src/update.rs:660"
+  "where": "moth-core/src/update.rs:716"
  },
  {
   "key": "Moth {} is available",
   "placeholders": 1,
-  "where": "moth-core/src/update.rs:708"
+  "where": "moth-core/src/update.rs:766"
  },
  {
   "key": "Moth {} is installed",
   "placeholders": 1,
-  "where": "moth-core/src/update.rs:707"
+  "where": "moth-core/src/update.rs:765"
  },
  {
   "key": "Moth {} is ready",
   "placeholders": 1,
-  "where": "moth-core/src/update.rs:733"
+  "where": "moth-core/src/update.rs:793"
  },
  {
   "key": "Moth {} is up to date",
   "placeholders": 1,
-  "where": "moth-core/src/update.rs:715"
+  "where": "moth-core/src/update.rs:773"
  },
  {
   "key": "Moved views.",
@@ -4914,6 +4924,11 @@
   "key": "No clear match for “{}”. These are the closest results, labelled by game.",
   "placeholders": 1,
   "where": "moth-core/src/cover_view.rs:84"
+ },
+ {
+  "key": "No code from your other device in {} yet. Wait for the folder to finish syncing, then try again.",
+  "placeholders": 1,
+  "where": "moth-core/src/pairing/view.rs:265"
  },
  {
   "key": "No connection. Save it to a file instead?",
@@ -5078,7 +5093,7 @@
  {
   "key": "Not a Moth theme pack.",
   "placeholders": 0,
-  "where": "src-tauri/src/licence_commands.rs:201"
+  "where": "src-tauri/src/licence_commands.rs:202"
  },
  {
   "key": "Not an Epic code. Paste the code from the page after sign-in.",
@@ -5128,7 +5143,7 @@
  {
   "key": "Not on Wi-Fi",
   "placeholders": 0,
-  "where": "moth-core/src/pairing/view.rs:137"
+  "where": "moth-core/src/pairing/view.rs:138"
  },
  {
   "key": "Not reached yet",
@@ -5429,7 +5444,7 @@
  {
   "key": "On your other device, choose Pair a device and scan this.",
   "placeholders": 0,
-  "where": "moth-core/src/pairing/view.rs:149"
+  "where": "moth-core/src/pairing/view.rs:150"
  },
  {
   "key": "On your other device, open Settings → Devices → Pair a device, then scan or type this.",
@@ -5444,7 +5459,7 @@
  {
   "key": "One device shows a code, the other scans or types it. Library, play and lists then match on both. No server.",
   "placeholders": 0,
-  "where": "moth-core/src/pairing/view.rs:123"
+  "where": "moth-core/src/pairing/view.rs:124"
  },
  {
   "key": "One game, from {}.",
@@ -5544,7 +5559,7 @@
  {
   "key": "Open Wi-Fi settings",
   "placeholders": 0,
-  "where": "moth-core/src/pairing/view.rs:139"
+  "where": "moth-core/src/pairing/view.rs:140"
  },
  {
   "key": "Open a GitHub issue",
@@ -5669,7 +5684,7 @@
  {
   "key": "Or type",
   "placeholders": 0,
-  "where": "moth-core/src/pairing/view.rs:150"
+  "where": "moth-core/src/pairing/view.rs:151"
  },
  {
   "key": "Order",
@@ -5760,17 +5775,17 @@
  {
   "key": "Pairing",
   "placeholders": 0,
-  "where": "moth-core/src/pairing/view.rs:214"
+  "where": "moth-core/src/pairing/view.rs:215"
  },
  {
   "key": "Pairing needs the same Wi-Fi as the other device. Join it, then pair again.",
   "placeholders": 0,
-  "where": "moth-core/src/pairing/view.rs:138"
+  "where": "moth-core/src/pairing/view.rs:139"
  },
  {
   "key": "Pairing stopped",
   "placeholders": 0,
-  "where": "moth-core/src/pairing/view.rs:222"
+  "where": "moth-core/src/pairing/view.rs:223"
  },
  {
   "key": "Paper",
@@ -5836,12 +5851,17 @@
  {
   "key": "Pick a folder",
   "placeholders": 0,
-  "where": "moth-core/src/pairing/view.rs:239"
+  "where": "moth-core/src/pairing/view.rs:240"
  },
  {
   "key": "Pick a game.",
   "placeholders": 0,
   "where": "src-tauri/src/year_edit.rs:147"
+ },
+ {
+  "key": "Pick a shared folder first.",
+  "placeholders": 0,
+  "where": "src-tauri/src/device_sync/folder_pair.rs:338"
  },
  {
   "key": "Pick at least two sessions to merge.",
@@ -6092,7 +6112,7 @@
  {
   "key": "Point the camera at the code on your other device.",
   "placeholders": 0,
-  "where": "moth-core/src/pairing/view.rs:132"
+  "where": "moth-core/src/pairing/view.rs:133"
  },
  {
   "key": "Polar",
@@ -6232,7 +6252,7 @@
  {
   "key": "Read what changed, then update. Your data stays.",
   "placeholders": 0,
-  "where": "moth-core/src/update.rs:710"
+  "where": "moth-core/src/update.rs:768"
  },
  {
   "key": "Read-only",
@@ -6619,7 +6639,7 @@
  {
   "key": "Restart Moth to start using it.",
   "placeholders": 0,
-  "where": "moth-core/src/update.rs:707"
+  "where": "moth-core/src/update.rs:765"
  },
  {
   "key": "Restore in Ludusavi",
@@ -6849,7 +6869,7 @@
  {
   "key": "Scan the code",
   "placeholders": 0,
-  "where": "moth-core/src/pairing/view.rs:131"
+  "where": "moth-core/src/pairing/view.rs:132"
  },
  {
   "key": "Scan this on your other device",
@@ -7089,12 +7109,12 @@
  {
   "key": "Show a code on this device",
   "placeholders": 0,
-  "where": "moth-core/src/pairing/view.rs:124"
+  "where": "moth-core/src/pairing/view.rs:125"
  },
  {
   "key": "Show a new code",
   "placeholders": 0,
-  "where": "moth-core/src/pairing/view.rs:238"
+  "where": "moth-core/src/pairing/view.rs:239"
  },
  {
   "key": "Show achievements",
@@ -7124,7 +7144,7 @@
  {
   "key": "Show this device's address",
   "placeholders": 0,
-  "where": "moth-core/src/pairing/view.rs:152"
+  "where": "moth-core/src/pairing/view.rs:153"
  },
  {
   "key": "Showing {} of {} covers",
@@ -7359,7 +7379,7 @@
  {
   "key": "Starring Moth on GitHub isn't set up in this copy of Moth.",
   "placeholders": 0,
-  "where": "moth-core/src/star_nudge.rs:20"
+  "where": "moth-core/src/star_nudge.rs:19"
  },
  {
   "key": "Start Moth when you log in",
@@ -7782,6 +7802,11 @@
   "where": "moth-core/src/error_catalog.rs:180"
  },
  {
+  "key": "Sync through a folder",
+  "placeholders": 0,
+  "where": "moth-core/src/pairing/view.rs:259"
+ },
+ {
   "key": "Sync trace",
   "placeholders": 0,
   "where": "moth-core/src/report_preview.rs:110"
@@ -7830,6 +7855,11 @@
   "key": "Syncing",
   "placeholders": 0,
   "where": "moth-core/src/sync_status.rs:293"
+ },
+ {
+  "key": "Syncing through a folder",
+  "placeholders": 0,
+  "where": "moth-core/src/pairing/view.rs:262"
  },
  {
   "key": "Syncing through {}",
@@ -8269,7 +8299,7 @@
  {
   "key": "That's this device's own code. Enter it on your other device instead.",
   "placeholders": 0,
-  "where": "moth-core/src/pairing/view.rs:221"
+  "where": "moth-core/src/pairing/view.rs:222"
  },
  {
   "key": "That's too long to be a key.",
@@ -8329,17 +8359,17 @@
  {
   "key": "The camera couldn't be used. Try again, or type the code from your other device.",
   "placeholders": 0,
-  "where": "moth-core/src/pairing/view.rs:135"
+  "where": "moth-core/src/pairing/view.rs:136"
  },
  {
   "key": "The camera didn't start",
   "placeholders": 0,
-  "where": "moth-core/src/pairing/view.rs:134"
+  "where": "moth-core/src/pairing/view.rs:135"
  },
  {
   "key": "The code didn't work or has expired. Ask the other device for a new one.",
   "placeholders": 0,
-  "where": "moth-core/src/pairing/view.rs:218"
+  "where": "moth-core/src/pairing/view.rs:219"
  },
  {
   "key": "The connection did not finish.",
@@ -8349,7 +8379,7 @@
  {
   "key": "The connection dropped",
   "placeholders": 0,
-  "where": "moth-core/src/pairing/view.rs:223"
+  "where": "moth-core/src/pairing/view.rs:224"
  },
  {
   "key": "The copied link",
@@ -8374,12 +8404,12 @@
  {
   "key": "The download was damaged, so Moth deleted it and installed nothing. Try again.",
   "placeholders": 0,
-  "where": "src-tauri/src/updates.rs:297"
+  "where": "src-tauri/src/updates.rs:421"
  },
  {
   "key": "The download was interrupted.",
   "placeholders": 0,
-  "where": "src-tauri/src/updates.rs:283"
+  "where": "src-tauri/src/updates.rs:407"
  },
  {
   "key": "The file is empty.",
@@ -8429,7 +8459,7 @@
  {
   "key": "The installer is opening. Finish it, then start Moth.",
   "placeholders": 0,
-  "where": "moth-core/src/update.rs:751"
+  "where": "moth-core/src/update.rs:811"
  },
  {
   "key": "The itch app installs {}. It needs your itch.io account signed in there.",
@@ -8474,7 +8504,7 @@
  {
   "key": "The other device is already showing one",
   "placeholders": 0,
-  "where": "moth-core/src/pairing/view.rs:125"
+  "where": "moth-core/src/pairing/view.rs:126"
  },
  {
   "key": "The other device saves in a newer format. Update Moth here.",
@@ -8544,7 +8574,7 @@
  {
   "key": "The theme pack couldn't be saved.",
   "placeholders": 0,
-  "where": "src-tauri/src/licence_commands.rs:207"
+  "where": "src-tauri/src/licence_commands.rs:208"
  },
  {
   "key": "The timer keeps running. This session moves to the game you pick.",
@@ -8554,32 +8584,32 @@
  {
   "key": "The update did not finish: {}",
   "placeholders": 1,
-  "where": "src-tauri/src/updates.rs:461"
+  "where": "src-tauri/src/updates.rs:585"
  },
  {
   "key": "The update didn't install (error {}). Press Update to try again.",
   "placeholders": 1,
-  "where": "moth-core/src/update.rs:665"
+  "where": "moth-core/src/update.rs:721"
  },
  {
   "key": "The update is larger than expected, so Moth stopped.",
   "placeholders": 0,
-  "where": "src-tauri/src/updates.rs:289"
+  "where": "src-tauri/src/updates.rs:413"
  },
  {
   "key": "The update list couldn't be read, so Moth ignored it.",
   "placeholders": 0,
-  "where": "moth-core/src/update.rs:271"
+  "where": "moth-core/src/update.rs:325"
  },
  {
   "key": "The update list isn't signed by Moth, so Moth ignored it.",
   "placeholders": 0,
-  "where": "moth-core/src/update.rs:269"
+  "where": "moth-core/src/update.rs:323"
  },
  {
   "key": "The update server answered {}.",
   "placeholders": 1,
-  "where": "moth-core/src/update.rs:275"
+  "where": "moth-core/src/update.rs:329"
  },
  {
   "key": "The week starts on Monday or Sunday.",
@@ -8630,7 +8660,7 @@
  {
   "key": "Theme pack added.",
   "placeholders": 0,
-  "where": "src-tauri/src/licence_commands.rs:204"
+  "where": "src-tauri/src/licence_commands.rs:205"
  },
  {
   "key": "Theme set to {}.",
@@ -8645,7 +8675,7 @@
  {
   "key": "Then scan or type it on the other one",
   "placeholders": 0,
-  "where": "moth-core/src/pairing/view.rs:124"
+  "where": "moth-core/src/pairing/view.rs:125"
  },
  {
   "key": "There are no hours to save.",
@@ -8675,12 +8705,12 @@
  {
   "key": "There's no installer for this device yet.",
   "placeholders": 0,
-  "where": "moth-core/src/update.rs:713"
+  "where": "moth-core/src/update.rs:771"
  },
  {
   "key": "There's no newer version to install.",
   "placeholders": 0,
-  "where": "src-tauri/src/updates.rs:450"
+  "where": "src-tauri/src/updates.rs:574"
  },
  {
   "key": "These look like games",
@@ -8731,12 +8761,12 @@
  {
   "key": "This code has expired",
   "placeholders": 0,
-  "where": "moth-core/src/pairing/view.rs:207"
+  "where": "moth-core/src/pairing/view.rs:208"
  },
  {
   "key": "This copy of Moth has no update key, so it doesn't trust any update.",
   "placeholders": 0,
-  "where": "moth-core/src/update.rs:268"
+  "where": "moth-core/src/update.rs:322"
  },
  {
   "key": "This data was made by a newer Moth, so this older version only reads it. Update Moth to change anything.",
@@ -8757,12 +8787,12 @@
   "key": "This device has {} game and the other has {}. They will be combined.",
   "plural_of": "This device has {} games and the other has {}. They will be combined.|other",
   "placeholders": 2,
-  "where": "moth-core/src/pairing/view.rs:186"
+  "where": "moth-core/src/pairing/view.rs:187"
  },
  {
   "key": "This device has {} games and the other has {}. They will be combined.|other",
   "placeholders": 2,
-  "where": "moth-core/src/pairing/view.rs:186"
+  "where": "moth-core/src/pairing/view.rs:187"
  },
  {
   "key": "This device needs an update",
@@ -8770,9 +8800,14 @@
   "where": "moth-core/src/settings_view/devices.rs:126"
  },
  {
+  "key": "This device now uses the same folder as {}. Your libraries will match in a few minutes.",
+  "placeholders": 1,
+  "where": "moth-core/src/pairing/view.rs:263"
+ },
+ {
   "key": "This device's address: {}",
   "placeholders": 1,
-  "where": "moth-core/src/pairing/view.rs:236"
+  "where": "moth-core/src/pairing/view.rs:237"
  },
  {
   "key": "This does not look like Faugus Launcher's games.json: no list of games found.",
@@ -9038,12 +9073,12 @@
  {
   "key": "Try anyway",
   "placeholders": 0,
-  "where": "moth-core/src/pairing/view.rs:140"
+  "where": "moth-core/src/pairing/view.rs:141"
  },
  {
   "key": "Try this address",
   "placeholders": 0,
-  "where": "moth-core/src/pairing/view.rs:156"
+  "where": "moth-core/src/pairing/view.rs:157"
  },
  {
   "key": "Try {}",
@@ -9123,17 +9158,17 @@
  {
   "key": "Type it again",
   "placeholders": 0,
-  "where": "moth-core/src/pairing/view.rs:238"
+  "where": "moth-core/src/pairing/view.rs:239"
  },
  {
   "key": "Type its address",
   "placeholders": 0,
-  "where": "moth-core/src/pairing/view.rs:151"
+  "where": "moth-core/src/pairing/view.rs:152"
  },
  {
   "key": "Type the 8 characters shown on your other device.",
   "placeholders": 0,
-  "where": "moth-core/src/pairing/view.rs:127"
+  "where": "moth-core/src/pairing/view.rs:128"
  },
  {
   "key": "Type the game's name first.",
@@ -9143,7 +9178,7 @@
  {
   "key": "Type the other device's address",
   "placeholders": 0,
-  "where": "moth-core/src/pairing/view.rs:153"
+  "where": "moth-core/src/pairing/view.rs:154"
  },
  {
   "key": "Type the step you are on. Every line Moth writes to its log is stamped with it until you clear it.",
@@ -9314,7 +9349,7 @@
  {
   "key": "Updated. Restart Moth to use the new version.",
   "placeholders": 0,
-  "where": "moth-core/src/update.rs:751"
+  "where": "moth-core/src/update.rs:811"
  },
  {
   "key": "Usage access is off for Moth",
@@ -9489,9 +9524,14 @@
   "where": "moth-core/src/first_run/phone.rs:132"
  },
  {
+  "key": "Waiting for your other device…",
+  "placeholders": 0,
+  "where": "moth-core/src/pairing/view.rs:260"
+ },
+ {
   "key": "Waiting for {}",
   "placeholders": 1,
-  "where": "moth-core/src/pairing/view.rs:194"
+  "where": "moth-core/src/pairing/view.rs:195"
  },
  {
   "key": "Waiting for {} sign-in…",
@@ -9611,7 +9651,7 @@
  {
   "key": "What's new",
   "placeholders": 0,
-  "where": "moth-core/src/update.rs:727"
+  "where": "moth-core/src/update.rs:785"
  },
  {
   "key": "What's new in this version",
@@ -9879,7 +9919,7 @@
  {
   "key": "You're already paired with {}. Nothing to do.",
   "placeholders": 1,
-  "where": "moth-core/src/pairing/view.rs:220"
+  "where": "moth-core/src/pairing/view.rs:221"
  },
  {
   "key": "You're offline. Stores need internet. Add them later in Settings.",
@@ -10108,6 +10148,11 @@
   "key": "Your monthly recap card now says {}.",
   "placeholders": 1,
   "where": "moth-core/src/profile.rs:102"
+ },
+ {
+  "key": "Your other device stopped showing the code.",
+  "placeholders": 0,
+  "where": "moth-core/src/pairing/view.rs:264"
  },
  {
   "key": "Your own picture.",
@@ -10472,7 +10517,7 @@
  {
   "key": "games on {}",
   "placeholders": 1,
-  "where": "moth-core/src/pairing/view.rs:188"
+  "where": "moth-core/src/pairing/view.rs:189"
  },
  {
   "key": "gog",
@@ -11028,7 +11073,7 @@
  {
   "key": "the other device",
   "placeholders": 0,
-  "where": "moth-core/src/pairing/view.rs:200"
+  "where": "moth-core/src/pairing/view.rs:201"
  },
  {
   "key": "the phone didn't answer",
@@ -11500,7 +11545,7 @@
  {
   "key": "{} cancelled pairing.",
   "placeholders": 1,
-  "where": "moth-core/src/pairing/view.rs:222"
+  "where": "moth-core/src/pairing/view.rs:223"
  },
  {
   "key": "{} change",
@@ -12312,6 +12357,11 @@
   "key": "{} now reports different hours. Open the game again.",
   "placeholders": 1,
   "where": "src-tauri/src/library_commands/sessions.rs:47"
+ },
+ {
+  "key": "{} now uses this folder too. Your libraries will match in a few minutes.",
+  "placeholders": 1,
+  "where": "moth-core/src/pairing/view.rs:262"
  },
  {
   "key": "{} of {} changes",

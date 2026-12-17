@@ -4132,5 +4132,16 @@
   "{2}. Moth uses IGDB meanwhile; {1} games have no length.|other": "{2}. Пока Moth использует IGDB; у {1} игр нет длительности.",
   "No length yet, so there's no finish date. Type one on the game's card.": "Длительности пока нет, поэтому нет даты завершения. Введи её на карточке игры.",
   "No lengths yet, so there are no dates. Type a length on a game's card.": "Длительностей пока нет, поэтому нет дат. Введи длительность на карточке игры.",
-  "Starring Moth on GitHub isn't set up in this copy of Moth.": "Звезда для Moth на GitHub не настроена в этой копии Moth."
+  "Starring Moth on GitHub isn't set up in this copy of Moth.": "Звезда для Moth на GitHub не настроена в этой копии Moth.",
+  "Sync through a folder": "Синхронизация через папку",
+  "Waiting for your other device…": "Ждём твоё другое устройство…",
+  "Looking for the code in {}": "Ищем код в {}",
+  "Syncing through a folder": "Синхронизация идёт через папку",
+  "{} now uses this folder too. Your libraries will match in a few minutes.": "{} теперь тоже использует эту папку. Библиотеки совпадут через несколько минут.",
+  "This device now uses the same folder as {}. Your libraries will match in a few minutes.": "Это устройство теперь использует ту же папку, что и {}. Библиотеки совпадут через несколько минут.",
+  "Your other device stopped showing the code.": "Твоё другое устройство больше не показывает код.",
+  "Can't reach {}. Make sure the folder is there, then try again.": "Нет доступа к {}. Убедись, что папка на месте, и попробуй снова.",
+  "No code from your other device in {} yet. Wait for the folder to finish syncing, then try again.": "В {} пока нет кода с твоего другого устройства. Дождись окончания синхронизации папки и попробуй снова.",
+  "Both devices use {}. One shows a code, the other types it.": "Оба устройства используют {}. Одно показывает код, другое его вводит.",
+  "Pick a shared folder first.": "Сначала выбери общую папку."
 }

@@ -3627,5 +3627,16 @@
   "{2}. Moth uses IGDB meanwhile; {1} games have no length.|other": "{2}. Bu arada Moth IGDB kullanır; {1} oyunun süresi yok.",
   "No length yet, so there's no finish date. Type one on the game's card.": "Henüz süre yok, bu yüzden bitiş tarihi yok. Oyunun kartına bir süre yaz.",
   "No lengths yet, so there are no dates. Type a length on a game's card.": "Henüz süre yok, bu yüzden tarih yok. Bir oyunun kartına süre yaz.",
-  "Starring Moth on GitHub isn't set up in this copy of Moth.": "Moth'a GitHub'da yıldız verme, bu Moth kopyasında ayarlanmamış."
+  "Starring Moth on GitHub isn't set up in this copy of Moth.": "Moth'a GitHub'da yıldız verme, bu Moth kopyasında ayarlanmamış.",
+  "Sync through a folder": "Bir klasör üzerinden eşitle",
+  "Waiting for your other device…": "Diğer cihazın bekleniyor…",
+  "Looking for the code in {}": "Kod {} içinde aranıyor",
+  "Syncing through a folder": "Bir klasör üzerinden eşitleniyor",
+  "{} now uses this folder too. Your libraries will match in a few minutes.": "{} artık bu klasörü de kullanıyor. Kütüphanelerin birkaç dakika içinde eşleşecek.",
+  "This device now uses the same folder as {}. Your libraries will match in a few minutes.": "Bu cihaz artık {} ile aynı klasörü kullanıyor. Kütüphanelerin birkaç dakika içinde eşleşecek.",
+  "Your other device stopped showing the code.": "Diğer cihazın artık kodu göstermiyor.",
+  "Can't reach {}. Make sure the folder is there, then try again.": "{} konumuna ulaşılamıyor. Klasörün yerinde olduğundan emin ol, sonra tekrar dene.",
+  "No code from your other device in {} yet. Wait for the folder to finish syncing, then try again.": "{} içinde henüz diğer cihazından bir kod yok. Klasörün eşitlenmesinin bitmesini bekle, sonra tekrar dene.",
+  "Both devices use {}. One shows a code, the other types it.": "İki cihaz da {} kullanıyor. Biri bir kod gösterir, diğeri onu yazar.",
+  "Pick a shared folder first.": "Önce paylaşılan bir klasör seç."
 }

@@ -3759,5 +3759,16 @@
   "{2}. Moth uses IGDB meanwhile; {1} games have no length.|other": "{2}. Mientras tanto, Moth usa IGDB; {1} juegos no tienen duración.",
   "No length yet, so there's no finish date. Type one on the game's card.": "Aún sin duración, así que no hay fecha de fin. Escríbela en la ficha del juego.",
   "No lengths yet, so there are no dates. Type a length on a game's card.": "Aún sin duraciones, así que no hay fechas. Escribe una duración en la ficha de un juego.",
-  "Starring Moth on GitHub isn't set up in this copy of Moth.": "Dar una estrella a Moth en GitHub no está configurado en esta copia de Moth."
+  "Starring Moth on GitHub isn't set up in this copy of Moth.": "Dar una estrella a Moth en GitHub no está configurado en esta copia de Moth.",
+  "Sync through a folder": "Sincronizar mediante una carpeta",
+  "Waiting for your other device…": "Esperando a tu otro dispositivo…",
+  "Looking for the code in {}": "Buscando el código en {}",
+  "Syncing through a folder": "Sincronizando mediante una carpeta",
+  "{} now uses this folder too. Your libraries will match in a few minutes.": "{} ahora también usa esta carpeta. Tus bibliotecas coincidirán en unos minutos.",
+  "This device now uses the same folder as {}. Your libraries will match in a few minutes.": "Este dispositivo ahora usa la misma carpeta que {}. Tus bibliotecas coincidirán en unos minutos.",
+  "Your other device stopped showing the code.": "Tu otro dispositivo dejó de mostrar el código.",
+  "Can't reach {}. Make sure the folder is there, then try again.": "No se puede acceder a {}. Asegúrate de que la carpeta exista y vuelve a intentarlo.",
+  "No code from your other device in {} yet. Wait for the folder to finish syncing, then try again.": "Todavía no hay ningún código de tu otro dispositivo en {}. Espera a que la carpeta termine de sincronizarse y vuelve a intentarlo.",
+  "Both devices use {}. One shows a code, the other types it.": "Ambos dispositivos usan {}. Uno muestra un código y el otro lo escribe.",
+  "Pick a shared folder first.": "Elige primero una carpeta compartida."
 }

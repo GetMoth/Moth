@@ -3831,5 +3831,16 @@
   "{2}. Moth uses IGDB meanwhile; {1} games have no length.|two": "{2}. Moth משתמש ב-IGDB בינתיים; ל-{1} משחקים אין אורך.",
   "No length yet, so there's no finish date. Type one on the game's card.": "אין עדיין אורך, ולכן אין תאריך סיום. הקלד אחד בכרטיס המשחק.",
   "No lengths yet, so there are no dates. Type a length on a game's card.": "אין עדיין אורכים, ולכן אין תאריכים. הקלד אורך בכרטיס של משחק.",
-  "Starring Moth on GitHub isn't set up in this copy of Moth.": "הוספת כוכב ל-Moth ב-GitHub לא מוגדרת בעותק הזה של Moth."
+  "Starring Moth on GitHub isn't set up in this copy of Moth.": "הוספת כוכב ל-Moth ב-GitHub לא מוגדרת בעותק הזה של Moth.",
+  "Sync through a folder": "סנכרון דרך תיקייה",
+  "Waiting for your other device…": "ממתין למכשיר השני שלך…",
+  "Looking for the code in {}": "מחפש את הקוד ב-{}",
+  "Syncing through a folder": "מסנכרן דרך תיקייה",
+  "{} now uses this folder too. Your libraries will match in a few minutes.": "{} משתמש עכשיו גם בתיקייה הזו. הספריות שלך יתאימו בעוד כמה דקות.",
+  "This device now uses the same folder as {}. Your libraries will match in a few minutes.": "המכשיר הזה משתמש עכשיו באותה תיקייה כמו {}. הספריות שלך יתאימו בעוד כמה דקות.",
+  "Your other device stopped showing the code.": "המכשיר השני שלך הפסיק להציג את הקוד.",
+  "Can't reach {}. Make sure the folder is there, then try again.": "אין גישה אל {}. ודא שהתיקייה קיימת ונסה שוב.",
+  "No code from your other device in {} yet. Wait for the folder to finish syncing, then try again.": "עדיין אין קוד מהמכשיר השני שלך ב-{}. המתן עד שהתיקייה תסיים להסתנכרן ונסה שוב.",
+  "Both devices use {}. One shows a code, the other types it.": "שני המכשירים משתמשים ב-{}. אחד מציג קוד, השני מקליד אותו.",
+  "Pick a shared folder first.": "בחר קודם תיקייה משותפת."
 }

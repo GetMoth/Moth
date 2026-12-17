@@ -3565,5 +3565,16 @@
   "{2}. Moth uses IGDB meanwhile; {1} games have no length.|other": "{2}. Trong lúc đó Moth dùng IGDB; {1} game chưa có thời lượng.",
   "No length yet, so there's no finish date. Type one on the game's card.": "Chưa có thời lượng nên chưa có ngày hoàn thành. Hãy nhập trên thẻ game.",
   "No lengths yet, so there are no dates. Type a length on a game's card.": "Chưa có thời lượng nên chưa có ngày. Hãy nhập thời lượng trên thẻ game.",
-  "Starring Moth on GitHub isn't set up in this copy of Moth.": "Tính năng gắn sao cho Moth trên GitHub chưa được thiết lập trong bản Moth này."
+  "Starring Moth on GitHub isn't set up in this copy of Moth.": "Tính năng gắn sao cho Moth trên GitHub chưa được thiết lập trong bản Moth này.",
+  "Sync through a folder": "Đồng bộ qua một thư mục",
+  "Waiting for your other device…": "Đang chờ thiết bị còn lại của bạn…",
+  "Looking for the code in {}": "Đang tìm mã trong {}",
+  "Syncing through a folder": "Đang đồng bộ qua một thư mục",
+  "{} now uses this folder too. Your libraries will match in a few minutes.": "{} giờ cũng dùng thư mục này. Thư viện của bạn sẽ khớp sau vài phút.",
+  "This device now uses the same folder as {}. Your libraries will match in a few minutes.": "Thiết bị này giờ dùng cùng thư mục với {}. Thư viện của bạn sẽ khớp sau vài phút.",
+  "Your other device stopped showing the code.": "Thiết bị còn lại của bạn đã ngừng hiện mã.",
+  "Can't reach {}. Make sure the folder is there, then try again.": "Không truy cập được {}. Hãy đảm bảo thư mục vẫn còn, rồi thử lại.",
+  "No code from your other device in {} yet. Wait for the folder to finish syncing, then try again.": "Chưa có mã từ thiết bị còn lại của bạn trong {}. Hãy chờ thư mục đồng bộ xong, rồi thử lại.",
+  "Both devices use {}. One shows a code, the other types it.": "Cả hai thiết bị dùng {}. Một thiết bị hiện mã, thiết bị kia nhập mã.",
+  "Pick a shared folder first.": "Hãy chọn một thư mục dùng chung trước."
 }

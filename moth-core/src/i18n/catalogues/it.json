@@ -3759,5 +3759,16 @@
   "{2}. Moth uses IGDB meanwhile; {1} games have no length.|other": "{2}. Nel frattempo Moth usa IGDB; {1} giochi restano senza durata.",
   "No length yet, so there's no finish date. Type one on the game's card.": "Ancora nessuna durata, quindi non c'è una data di fine. Scrivila sulla scheda del gioco.",
   "No lengths yet, so there are no dates. Type a length on a game's card.": "Ancora nessuna durata, quindi non ci sono date. Scrivi una durata sulla scheda di un gioco.",
-  "Starring Moth on GitHub isn't set up in this copy of Moth.": "Mettere una stella a Moth su GitHub non è configurato in questa copia di Moth."
+  "Starring Moth on GitHub isn't set up in this copy of Moth.": "Mettere una stella a Moth su GitHub non è configurato in questa copia di Moth.",
+  "Sync through a folder": "Sincronizza tramite una cartella",
+  "Waiting for your other device…": "In attesa dell'altro dispositivo…",
+  "Looking for the code in {}": "Ricerca del codice in {}",
+  "Syncing through a folder": "Sincronizzazione tramite una cartella",
+  "{} now uses this folder too. Your libraries will match in a few minutes.": "Ora anche {} usa questa cartella. Le tue librerie coincideranno tra pochi minuti.",
+  "This device now uses the same folder as {}. Your libraries will match in a few minutes.": "Questo dispositivo ora usa la stessa cartella di {}. Le tue librerie coincideranno tra pochi minuti.",
+  "Your other device stopped showing the code.": "L'altro dispositivo ha smesso di mostrare il codice.",
+  "Can't reach {}. Make sure the folder is there, then try again.": "Impossibile raggiungere {}. Assicurati che la cartella ci sia, poi riprova.",
+  "No code from your other device in {} yet. Wait for the folder to finish syncing, then try again.": "Ancora nessun codice dall'altro dispositivo in {}. Attendi che la cartella finisca di sincronizzarsi, poi riprova.",
+  "Both devices use {}. One shows a code, the other types it.": "Entrambi i dispositivi usano {}. Uno mostra un codice, l'altro lo digita.",
+  "Pick a shared folder first.": "Scegli prima una cartella condivisa."
 }

@@ -3568,5 +3568,16 @@
   "{2}. Moth uses IGDB meanwhile; {1} games have no length.|other": "{2}. Moth는 그동안 IGDB를 써요. 게임 {1}개는 길이가 없어요.",
   "No length yet, so there's no finish date. Type one on the game's card.": "아직 길이가 없어서 완료 날짜가 없어요. 게임 카드에서 입력하세요.",
   "No lengths yet, so there are no dates. Type a length on a game's card.": "아직 길이가 없어서 날짜가 없어요. 게임 카드에서 길이를 입력하세요.",
-  "Starring Moth on GitHub isn't set up in this copy of Moth.": "이 Moth에는 GitHub에서 Moth에 별표를 주는 기능이 설정되어 있지 않아요."
+  "Starring Moth on GitHub isn't set up in this copy of Moth.": "이 Moth에는 GitHub에서 Moth에 별표를 주는 기능이 설정되어 있지 않아요.",
+  "Sync through a folder": "폴더로 동기화",
+  "Waiting for your other device…": "다른 기기를 기다리는 중…",
+  "Looking for the code in {}": "{}에서 코드를 찾는 중",
+  "Syncing through a folder": "폴더로 동기화하는 중",
+  "{} now uses this folder too. Your libraries will match in a few minutes.": "이제 {}도 이 폴더를 사용해요. 몇 분 안에 라이브러리가 맞춰져요.",
+  "This device now uses the same folder as {}. Your libraries will match in a few minutes.": "이제 이 기기는 {}와(과) 같은 폴더를 사용해요. 몇 분 안에 라이브러리가 맞춰져요.",
+  "Your other device stopped showing the code.": "다른 기기에서 더 이상 코드를 보여 주지 않아요.",
+  "Can't reach {}. Make sure the folder is there, then try again.": "{}에 연결하지 못했어요. 폴더가 있는지 살펴본 다음 다시 시도해 주세요.",
+  "No code from your other device in {} yet. Wait for the folder to finish syncing, then try again.": "아직 {}에 다른 기기의 코드가 없어요. 폴더 동기화가 끝날 때까지 기다린 다음 다시 시도해 주세요.",
+  "Both devices use {}. One shows a code, the other types it.": "두 기기 모두 {}를 사용해요. 한 기기가 코드를 보여 주고, 다른 기기가 입력해요.",
+  "Pick a shared folder first.": "먼저 공유 폴더를 골라 주세요."
 }

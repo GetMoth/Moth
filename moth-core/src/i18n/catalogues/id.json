@@ -3565,5 +3565,16 @@
   "{2}. Moth uses IGDB meanwhile; {1} games have no length.|other": "{2}. Sementara itu Moth memakai IGDB; {1} game belum punya durasi.",
   "No length yet, so there's no finish date. Type one on the game's card.": "Belum ada durasi, jadi belum ada tanggal selesai. Ketik satu di kartu game.",
   "No lengths yet, so there are no dates. Type a length on a game's card.": "Belum ada durasi, jadi belum ada tanggal. Ketik durasi di kartu game.",
-  "Starring Moth on GitHub isn't set up in this copy of Moth.": "Memberi bintang Moth di GitHub belum disiapkan di salinan Moth ini."
+  "Starring Moth on GitHub isn't set up in this copy of Moth.": "Memberi bintang Moth di GitHub belum disiapkan di salinan Moth ini.",
+  "Sync through a folder": "Sinkronkan lewat folder",
+  "Waiting for your other device…": "Menunggu perangkatmu yang lain…",
+  "Looking for the code in {}": "Mencari kode di {}",
+  "Syncing through a folder": "Menyinkronkan lewat folder",
+  "{} now uses this folder too. Your libraries will match in a few minutes.": "{} sekarang juga memakai folder ini. Pustakamu akan sama dalam beberapa menit.",
+  "This device now uses the same folder as {}. Your libraries will match in a few minutes.": "Perangkat ini sekarang memakai folder yang sama dengan {}. Pustakamu akan sama dalam beberapa menit.",
+  "Your other device stopped showing the code.": "Perangkatmu yang lain berhenti menampilkan kode.",
+  "Can't reach {}. Make sure the folder is there, then try again.": "Tidak bisa menjangkau {}. Pastikan foldernya ada, lalu coba lagi.",
+  "No code from your other device in {} yet. Wait for the folder to finish syncing, then try again.": "Belum ada kode dari perangkatmu yang lain di {}. Tunggu sampai folder selesai disinkronkan, lalu coba lagi.",
+  "Both devices use {}. One shows a code, the other types it.": "Kedua perangkat memakai {}. Satu menampilkan kode, yang lain mengetiknya.",
+  "Pick a shared folder first.": "Pilih folder bersama dulu."
 }

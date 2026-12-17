@@ -2766,5 +2766,16 @@
   "{2}. Moth uses IGDB meanwhile; {1} games have no length.|other": "{2}。その間はMothがIGDBを使います。{1}本のゲームに長さはありません。",
   "No length yet, so there's no finish date. Type one on the game's card.": "長さがまだないため、終了日がありません。ゲームのカードで入力してください。",
   "No lengths yet, so there are no dates. Type a length on a game's card.": "長さがまだないため、日付がありません。ゲームのカードで長さを入力してください。",
-  "Starring Moth on GitHub isn't set up in this copy of Moth.": "このMothでは、GitHubでMothにスターを付ける機能が設定されていません。"
+  "Starring Moth on GitHub isn't set up in this copy of Moth.": "このMothでは、GitHubでMothにスターを付ける機能が設定されていません。",
+  "Sync through a folder": "フォルダーで同期",
+  "Waiting for your other device…": "もう一方のデバイスを待っています…",
+  "Looking for the code in {}": "{} でコードを探しています",
+  "Syncing through a folder": "フォルダーで同期中",
+  "{} now uses this folder too. Your libraries will match in a few minutes.": "{} もこのフォルダーを使うようになりました。数分でライブラリがそろいます。",
+  "This device now uses the same folder as {}. Your libraries will match in a few minutes.": "このデバイスは {} と同じフォルダーを使うようになりました。数分でライブラリがそろいます。",
+  "Your other device stopped showing the code.": "もう一方のデバイスでコードの表示が終わりました。",
+  "Can't reach {}. Make sure the folder is there, then try again.": "{} にアクセスできません。フォルダーがあることを確かめて、もう一度お試しください。",
+  "No code from your other device in {} yet. Wait for the folder to finish syncing, then try again.": "{} にはまだもう一方のデバイスのコードがありません。フォルダーの同期が終わるのを待って、もう一度お試しください。",
+  "Both devices use {}. One shows a code, the other types it.": "両方のデバイスで {} を使います。一方がコードを表示し、もう一方が入力します。",
+  "Pick a shared folder first.": "先に共有フォルダーを選んでください。"
 }

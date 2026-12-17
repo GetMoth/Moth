@@ -3781,5 +3781,16 @@
   "{2}. Moth uses IGDB meanwhile; {1} games have no length.|other": "{2}. Enquanto isso, o Moth usa o IGDB; {1} jogos ficam sem duração.",
   "No length yet, so there's no finish date. Type one on the game's card.": "Ainda sem duração, então não há data de término. Digite uma no cartão do jogo.",
   "No lengths yet, so there are no dates. Type a length on a game's card.": "Ainda sem durações, então não há datas. Digite uma duração no cartão de um jogo.",
-  "Starring Moth on GitHub isn't set up in this copy of Moth.": "Dar uma estrela ao Moth no GitHub não está configurado nesta cópia do Moth."
+  "Starring Moth on GitHub isn't set up in this copy of Moth.": "Dar uma estrela ao Moth no GitHub não está configurado nesta cópia do Moth.",
+  "Sync through a folder": "Sincronizar por uma pasta",
+  "Waiting for your other device…": "Aguardando o seu outro dispositivo…",
+  "Looking for the code in {}": "Procurando o código em {}",
+  "Syncing through a folder": "Sincronizando por uma pasta",
+  "{} now uses this folder too. Your libraries will match in a few minutes.": "{} agora também usa esta pasta. Suas bibliotecas vão ficar iguais em alguns minutos.",
+  "This device now uses the same folder as {}. Your libraries will match in a few minutes.": "Este dispositivo agora usa a mesma pasta que {}. Suas bibliotecas vão ficar iguais em alguns minutos.",
+  "Your other device stopped showing the code.": "O seu outro dispositivo parou de mostrar o código.",
+  "Can't reach {}. Make sure the folder is there, then try again.": "Não foi possível acessar {}. Certifique-se de que a pasta existe e tente de novo.",
+  "No code from your other device in {} yet. Wait for the folder to finish syncing, then try again.": "Ainda não há código do seu outro dispositivo em {}. Espere a pasta terminar de sincronizar e tente de novo.",
+  "Both devices use {}. One shows a code, the other types it.": "Os dois dispositivos usam {}. Um mostra um código, o outro o digita.",
+  "Pick a shared folder first.": "Escolha primeiro uma pasta compartilhada."
 }

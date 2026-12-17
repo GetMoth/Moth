@@ -3781,5 +3781,16 @@
   "{2}. Moth uses IGDB meanwhile; {1} games have no length.|other": "{2}. Moth utilise IGDB en attendant ; {1} jeux n'ont pas de durée.",
   "No length yet, so there's no finish date. Type one on the game's card.": "Pas encore de durée, donc pas de date de fin. Saisis-en une sur la fiche du jeu.",
   "No lengths yet, so there are no dates. Type a length on a game's card.": "Pas encore de durées, donc pas de dates. Saisis une durée sur la fiche d'un jeu.",
-  "Starring Moth on GitHub isn't set up in this copy of Moth.": "Mettre une étoile à Moth sur GitHub n'est pas configuré dans cette copie de Moth."
+  "Starring Moth on GitHub isn't set up in this copy of Moth.": "Mettre une étoile à Moth sur GitHub n'est pas configuré dans cette copie de Moth.",
+  "Sync through a folder": "Synchroniser via un dossier",
+  "Waiting for your other device…": "En attente de ton autre appareil…",
+  "Looking for the code in {}": "Recherche du code dans {}",
+  "Syncing through a folder": "Synchronisation via un dossier",
+  "{} now uses this folder too. Your libraries will match in a few minutes.": "{} utilise maintenant ce dossier aussi. Tes bibliothèques seront identiques dans quelques minutes.",
+  "This device now uses the same folder as {}. Your libraries will match in a few minutes.": "Cet appareil utilise maintenant le même dossier que {}. Tes bibliothèques seront identiques dans quelques minutes.",
+  "Your other device stopped showing the code.": "Ton autre appareil n'affiche plus le code.",
+  "Can't reach {}. Make sure the folder is there, then try again.": "Impossible d'atteindre {}. Assure-toi que le dossier existe, puis réessaie.",
+  "No code from your other device in {} yet. Wait for the folder to finish syncing, then try again.": "Pas encore de code de ton autre appareil dans {}. Attends que le dossier ait fini de se synchroniser, puis réessaie.",
+  "Both devices use {}. One shows a code, the other types it.": "Les deux appareils utilisent {}. L'un affiche un code, l'autre le saisit.",
+  "Pick a shared folder first.": "Choisis d'abord un dossier partagé."
 }

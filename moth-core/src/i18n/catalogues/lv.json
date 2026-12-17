@@ -3950,5 +3950,16 @@
   "{2}. Moth uses IGDB meanwhile; {1} games have no length.|zero": "{2}. Pa to laiku Moth izmanto IGDB; {1} spēlēm nav garuma.",
   "No length yet, so there's no finish date. Type one on the game's card.": "Garuma vēl nav, tāpēc beigu datuma nav. Ievadi to spēles kartītē.",
   "No lengths yet, so there are no dates. Type a length on a game's card.": "Garumu vēl nav, tāpēc datumu nav. Ievadi garumu spēles kartītē.",
-  "Starring Moth on GitHub isn't set up in this copy of Moth.": "Zvaigznes piešķiršana Moth GitHub nav iestatīta šajā Moth kopijā."
+  "Starring Moth on GitHub isn't set up in this copy of Moth.": "Zvaigznes piešķiršana Moth GitHub nav iestatīta šajā Moth kopijā.",
+  "Sync through a folder": "Sinhronizēt caur mapi",
+  "Waiting for your other device…": "Gaida tavu otru ierīci…",
+  "Looking for the code in {}": "Meklē kodu mapē {}",
+  "Syncing through a folder": "Sinhronizē caur mapi",
+  "{} now uses this folder too. Your libraries will match in a few minutes.": "{} tagad arī izmanto šo mapi. Tavas bibliotēkas sakritīs pēc dažām minūtēm.",
+  "This device now uses the same folder as {}. Your libraries will match in a few minutes.": "Šī ierīce tagad izmanto to pašu mapi, ko {}. Tavas bibliotēkas sakritīs pēc dažām minūtēm.",
+  "Your other device stopped showing the code.": "Tava otra ierīce vairs nerāda kodu.",
+  "Can't reach {}. Make sure the folder is there, then try again.": "Nevar piekļūt {}. Pārliecinies, ka mape ir vietā, un mēģini vēlreiz.",
+  "No code from your other device in {} yet. Wait for the folder to finish syncing, then try again.": "Mapē {} vēl nav koda no tavas otras ierīces. Pagaidi, līdz mape beidz sinhronizēties, un mēģini vēlreiz.",
+  "Both devices use {}. One shows a code, the other types it.": "Abas ierīces izmanto {}. Viena rāda kodu, otra to ieraksta.",
+  "Pick a shared folder first.": "Vispirms izvēlies koplietotu mapi."
 }

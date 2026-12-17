@@ -3690,5 +3690,16 @@
   "{2}. Moth uses IGDB meanwhile; {1} games have no length.|other": "{2}. Moth bruger IGDB i mellemtiden; {1} spil har ingen længde.",
   "No length yet, so there's no finish date. Type one on the game's card.": "Ingen længde endnu, så der er ingen slutdato. Skriv en på spillets kort.",
   "No lengths yet, so there are no dates. Type a length on a game's card.": "Ingen længder endnu, så der er ingen datoer. Skriv en længde på et spils kort.",
-  "Starring Moth on GitHub isn't set up in this copy of Moth.": "Stjerne til Moth på GitHub er ikke sat op i denne kopi af Moth."
+  "Starring Moth on GitHub isn't set up in this copy of Moth.": "Stjerne til Moth på GitHub er ikke sat op i denne kopi af Moth.",
+  "Sync through a folder": "Synkroniser via en mappe",
+  "Waiting for your other device…": "Venter på din anden enhed…",
+  "Looking for the code in {}": "Leder efter koden i {}",
+  "Syncing through a folder": "Synkroniserer via en mappe",
+  "{} now uses this folder too. Your libraries will match in a few minutes.": "{} bruger nu også denne mappe. Dine biblioteker matcher om et par minutter.",
+  "This device now uses the same folder as {}. Your libraries will match in a few minutes.": "Denne enhed bruger nu samme mappe som {}. Dine biblioteker matcher om et par minutter.",
+  "Your other device stopped showing the code.": "Din anden enhed viser ikke længere koden.",
+  "Can't reach {}. Make sure the folder is there, then try again.": "Kan ikke nå {}. Sørg for, at mappen findes, og prøv igen.",
+  "No code from your other device in {} yet. Wait for the folder to finish syncing, then try again.": "Ingen kode fra din anden enhed i {} endnu. Vent, til mappen er færdig med at synkronisere, og prøv igen.",
+  "Both devices use {}. One shows a code, the other types it.": "Begge enheder bruger {}. Den ene viser en kode, den anden skriver den.",
+  "Pick a shared folder first.": "Vælg en delt mappe først."
 }

@@ -4130,5 +4130,16 @@
   "{2}. Moth uses IGDB meanwhile; {1} games have no length.|other": "{2}. Moth tymczasem korzysta z IGDB; {1} gier nie ma długości.",
   "No length yet, so there's no finish date. Type one on the game's card.": "Brak długości, więc nie ma daty ukończenia. Wpisz ją na karcie gry.",
   "No lengths yet, so there are no dates. Type a length on a game's card.": "Brak długości, więc nie ma dat. Wpisz długość na karcie gry.",
-  "Starring Moth on GitHub isn't set up in this copy of Moth.": "Dawanie gwiazdki Moth na GitHubie nie jest skonfigurowane w tej kopii Moth."
+  "Starring Moth on GitHub isn't set up in this copy of Moth.": "Dawanie gwiazdki Moth na GitHubie nie jest skonfigurowane w tej kopii Moth.",
+  "Sync through a folder": "Synchronizuj przez folder",
+  "Waiting for your other device…": "Czekam na twoje drugie urządzenie…",
+  "Looking for the code in {}": "Szukam kodu w {}",
+  "Syncing through a folder": "Synchronizacja przez folder",
+  "{} now uses this folder too. Your libraries will match in a few minutes.": "{} też używa teraz tego folderu. Twoje biblioteki zrównają się za kilka minut.",
+  "This device now uses the same folder as {}. Your libraries will match in a few minutes.": "To urządzenie używa teraz tego samego folderu co {}. Twoje biblioteki zrównają się za kilka minut.",
+  "Your other device stopped showing the code.": "Twoje drugie urządzenie przestało pokazywać kod.",
+  "Can't reach {}. Make sure the folder is there, then try again.": "Nie można dotrzeć do {}. Upewnij się, że folder istnieje, i spróbuj ponownie.",
+  "No code from your other device in {} yet. Wait for the folder to finish syncing, then try again.": "W {} nie ma jeszcze kodu z twojego drugiego urządzenia. Poczekaj, aż folder się zsynchronizuje, i spróbuj ponownie.",
+  "Both devices use {}. One shows a code, the other types it.": "Oba urządzenia używają {}. Jedno pokazuje kod, drugie go wpisuje.",
+  "Pick a shared folder first.": "Najpierw wybierz udostępniony folder."
 }
