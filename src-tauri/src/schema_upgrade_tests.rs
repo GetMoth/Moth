@@ -144,6 +144,7 @@ const CHOICE_TABLES: [&str; 10] = ["choice_questions", "auto_choices", "placemen
 /// the older shape could hold.
 fn reshape_to(conn: &Connection, version: i64) {
     let undo: Vec<(i64, String)> = vec![
+        (28, "DROP INDEX owned_games_appid;".into()),
         (27, "ALTER TABLE sessions DROP COLUMN recovered; ALTER TABLE sessions DROP COLUMN clock_off; ALTER TABLE sessions DROP COLUMN clock_kept; ALTER TABLE unofficial_state DROP COLUMN retry_at; ALTER TABLE unofficial_state DROP COLUMN sign_in_expired; DROP TABLE phone_dismissed;".into()),
         (26, "ALTER TABLE owned_games DROP COLUMN family_shared;".into()),
         (25, "DROP TABLE prefs_wishlist_added;".into()),
@@ -246,7 +247,7 @@ fn the_tables_change_only_together_with_the_version() {
     let conn = template_in(&dir);
     let shape: Vec<String> = user_tables(&conn).into_iter().map(|t| format!("{t}({})", columns(&conn, &t).join(","))).collect();
     let digest = format!("{:x}", sha2::Sha256::digest(shape.join(";")));
-    assert_eq!((VERSION, digest.as_str()), (27, "fd5f2f58c6bba8ac82cc68cd0b3ecbc74818731e17f5de1f1b79d59957c93a36"), "a table or column changed: add a numbered step, raise VERSION, undo it in reshape_to, then update this pair");
+    assert_eq!((VERSION, digest.as_str()), (28, "fd5f2f58c6bba8ac82cc68cd0b3ecbc74818731e17f5de1f1b79d59957c93a36"), "a table or column changed: add a numbered step, raise VERSION, undo it in reshape_to, then update this pair");
     std::fs::remove_dir_all(&dir).ok();
 }
 
@@ -265,6 +266,24 @@ fn a_library_from_0_1_3_opens_with_its_sessions_and_the_labels_a_newer_device_se
     assert_eq!(sessions.len(), SESSIONS as usize + 1);
     let labelled: Vec<_> = sessions.iter().filter(|s| s.recovered).map(|s| (s.id, s.clock_off.as_ref().map(|c| c.minutes))).collect();
     assert_eq!(labelled, [(id, Some(30))]);
+    std::fs::remove_dir_all(&dir).ok();
+}
+
+#[test]
+fn version_27_gains_the_owned_games_appid_index() {
+    let dir = scratch("v27_owned_games_appid");
+    let path = copy_of_template(&dir);
+    let conn = Connection::open(&path).unwrap();
+    reshape_to(&conn, 27);
+    assert!(!indexes(&conn).contains("owned_games_appid"));
+    drop(conn);
+    let mut conn = Connection::open(&path).unwrap();
+    migrate(&mut conn, &path).unwrap();
+    assert_eq!(stored_version(&conn).unwrap(), 28);
+    assert_eq!(stored_version(&conn).unwrap(), VERSION);
+    assert!(indexes(&conn).contains("owned_games_appid"));
+    let plan: String = conn.query_row("EXPLAIN QUERY PLAN SELECT name FROM owned_games WHERE appid = '1000'", [], |r| r.get(3)).unwrap();
+    assert!(plan.contains("owned_games_appid"), "{plan}");
     std::fs::remove_dir_all(&dir).ok();
 }
 

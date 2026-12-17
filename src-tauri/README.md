@@ -5934,7 +5934,7 @@ The apply path, like adoption, keeps a removed game this device has sessions for
 
 ## Schema version (`schema.rs`)
 
-The database file carries `PRAGMA user_version`. `schema::VERSION` is what this build writes (27).
+The database file carries `PRAGMA user_version`. `schema::VERSION` is what this build writes (28).
 `schema::migrate` is the only place the schema is assembled: step 1 is the old idempotent bundle
 (base `schema.sql`, `added_tables.sql`, the `ensure_column` additions, the v20 tables and the history
 moves), step 2 drops the retired `events`, `derivation_rule_versions`, `derivation_rules_meta` and
@@ -5946,7 +5946,7 @@ which a file already at version 26 never runs, so every library from 0.1.3 faile
 what is missing. It then refreshes the sessions whose events carry a label (`backfill_labels`): an older Moth keeps
 those fields in its log but had no columns for them. It also adds `unofficial_state.retry_at` (0.1.2),
 `sign_in_expired` (0.1.3) and `phone_dismissed`, which had been added to step 1 the same way: a library from before
-them failed on Library, Plan and Stats once an experimental store was on. `the_tables_change_only_together_with_the_version` fails when a table or column changes
+them failed on Library, Plan and Stats once an experimental store was on. Step 28 adds the index `owned_games_appid` on `owned_games (appid)`. `the_tables_change_only_together_with_the_version` fails when a table or column changes
 without a new version.
 
 - A file whose version is above `VERSION` is a file a newer Moth made. `db::open` opens it with
@@ -5959,7 +5959,7 @@ without a new version.
 - The old stats tables (`sessions`-era `prefs_*` and similar) are not dropped: they stay as the
   backup the stats migration promised for two releases.
 - The `install` key/value table exists (created in `session_events.rs`) and compaction keeps its marks there; no `min_reader_version` is stored in it yet.
-- Upgrade tests (`schema_upgrade_tests.rs`): one realistic current file (hundreds of games, snapshot rows, sessions, settings and list rows) is turned back into the shape of each version 1..26 by undoing the steps newest first, then migrated; every table, column, index and row must match the original (only `hltb_times.source`, which older shapes lack, comes back empty). A file from before versions existed keeps its games, sessions and lists. Re-running any step on an already-migrated file (a crash after its statements, before its number) changes nothing. A step that fails inside its `db::write` (forced by a trigger) leaves the old number and none of its statements, and the next open finishes it; `db::open` returns that error instead of a connection to a half-migrated file. Step 13 runs without a write: a crash between its two columns is finished by the next open.
+- Upgrade tests (`schema_upgrade_tests.rs`): one realistic current file (hundreds of games, snapshot rows, sessions, settings and list rows) is turned back into the shape of each version 1..27 by undoing the steps newest first, then migrated; every table, column, index and row must match the original (only `hltb_times.source`, which older shapes lack, comes back empty). A file from before versions existed keeps its games, sessions and lists. Re-running any step on an already-migrated file (a crash after its statements, before its number) changes nothing. A step that fails inside its `db::write` (forced by a trigger) leaves the old number and none of its statements, and the next open finishes it; `db::open` returns that error instead of a connection to a half-migrated file. Step 13 runs without a write: a crash between its two columns is finished by the next open.
 
 ## Event log compaction (P10 slice 1, `compaction.rs`)
 
