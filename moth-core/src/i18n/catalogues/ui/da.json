@@ -1208,5 +1208,11 @@
  "about {} hours|one": "cirka {} time",
  "about {} hours|other": "cirka {} timer",
  "For you": "Til dig",
- "Kind of suggestion": "Slags forslag"
+ "Kind of suggestion": "Slags forslag",
+ "Kept in step by {}": "Holdt ajour af {}",
+ "On your other PC or Deck, open Settings and choose “{}”.": "På din anden pc eller Deck: åbn Indstillinger, og vælg “{}”.",
+ "Pick this same folder.": "Vælg den samme mappe.",
+ "Choose “{}” and type the code below.": "Vælg “{}”, og skriv koden nedenfor.",
+ "Sync through a folder": "Synkroniser via en mappe",
+ "Then type it on the other one": "Skriv den derefter på den anden"
 }

@@ -1242,5 +1242,11 @@
  "about {} hours|two": "כשעתיים",
  "about {} hours|other": "כ־{} שעות",
  "For you": "בשבילך",
- "Kind of suggestion": "סוג ההצעה"
+ "Kind of suggestion": "סוג ההצעה",
+ "Kept in step by {}": "מסונכרנת על ידי {}",
+ "On your other PC or Deck, open Settings and choose “{}”.": "במחשב או ב־Deck השני, פתחו את ההגדרות ובחרו „{}”.",
+ "Pick this same folder.": "בחרו את אותה תיקייה.",
+ "Choose “{}” and type the code below.": "בחרו „{}” והקלידו את הקוד שלמטה.",
+ "Sync through a folder": "סנכרון דרך תיקייה",
+ "Then type it on the other one": "ואז הקלידו אותו במכשיר השני"
 }

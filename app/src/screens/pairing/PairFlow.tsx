@@ -18,6 +18,7 @@ import "../../styles/pairing.css";
 import { t } from "../../i18n/t";
 
 type Local = "none" | "typed" | "camera" | "denied" | "address";
+type Mode = "network" | "folder";
 
 const POLL_MS = 900;
 const LOST_AFTER = 3;
@@ -61,17 +62,54 @@ function PairPrompts({ screen, onNewCode }: { screen: PromptScreen; onNewCode?: 
   return null;
 }
 
+const PROVIDERS: Array<[RegExp, string]> = [
+  [/dropbox/i, "Dropbox"],
+  [/onedrive/i, "OneDrive"],
+  [/google ?drive|my ?drive/i, "Google Drive"],
+  [/nextcloud/i, "Nextcloud"],
+  [/syncthing/i, "Syncthing"],
+  [/pcloud/i, "pCloud"],
+  [/mega/i, "MEGA"],
+];
+
+/** "Dropbox › Moth" for ~/Dropbox/Moth, and the service keeping it in step when its name is in the path. */
+function folderLabel(path: string): { name: string; by: string | null } {
+  const parts = path.split(/[\\/]+/).filter(Boolean);
+  const by = PROVIDERS.find(([re]) => re.test(path))?.[1] ?? null;
+  return { name: parts.slice(-2).join(" › ") || path, by };
+}
+
+function FolderRow({ path, onChange }: { path: string; onChange?: () => void }) {
+  const { name, by } = folderLabel(path);
+  return (
+    <div className="pair-folder">
+      <Icon name="folder-simple" size={20} />
+      <span>
+        <strong title={path}>{name}</strong>
+        {by && <small>{t("Kept in step by {}", by)}</small>}
+      </span>
+      {onChange && (
+        <Button variant="secondary" size="sm" onClick={onChange}>
+          {t("Change")}
+        </Button>
+      )}
+    </div>
+  );
+}
+
 export type PairFlowProps = {
   /** `resume` picks up a pairing session already open (the phone's first run shows its code inline, then hands over here). */
   start?: "choose" | "show" | "resume";
   /** Opens the joining side straight on the camera or the typed code (the phone's first run, step 1). */
   join?: "camera" | "typed";
+  /** `folder`: pair two PCs or Decks through the shared sync folder, by a typed code (no QR, no network). */
+  mode?: Mode;
   onClose: () => void;
   onPaired?: () => void;
 };
 
 /** The pairing flow of v22 request 03: one dialog on the desktop, full screen on a phone, the keypad on the Deck and a big code on a TV. */
-export function PairFlow({ start = "choose", join: opensOn, onClose, onPaired }: PairFlowProps) {
+export function PairFlow({ start = "choose", join: opensOn, mode: startMode = "network", onClose, onPaired }: PairFlowProps) {
   const api = useApi();
   const { tv, deck } = useDisplay();
   const shellLayout = useLayout();
@@ -91,6 +129,15 @@ export function PairFlow({ start = "choose", join: opensOn, onClose, onPaired }:
   const polling = useRef(false);
   const misses = useRef(0);
   const [lost, setLost] = useState(false);
+  const [mode, setMode] = useState<Mode>(startMode);
+  const modeRef = useRef(mode);
+  useEffect(() => {
+    modeRef.current = mode;
+  }, [mode]);
+  const [folder, setFolder] = useState<string | null>(null);
+  const lastCode = useRef("");
+  const switching = useRef(false);
+  const folderMode = mode === "folder";
 
   const ends = useRef({ onClose, onPaired });
   useEffect(() => {
@@ -120,15 +167,40 @@ export function PairFlow({ start = "choose", join: opensOn, onClose, onPaired }:
   );
   const fail = (e: unknown) => setError(messageOf(e));
 
+  const show = () => (folderMode ? api.folderPairingShow() : api.pairingOpen("show"));
+  const status = useCallback(() => (modeRef.current === "folder" ? api.folderPairingStatus() : api.pairingStatus()), [api]);
+  const folderAct = (action: string): Promise<PairingView | null> => {
+    if (action === "cancel" || action === "done") return api.folderPairingCancel();
+    if (action === "new_code" || action === "back_to_code") return api.folderPairingShow();
+    if (action === "retry" && lastCode.current) return api.folderPairingJoin(lastCode.current);
+    return api.folderPairingOpen();
+  };
+  /** Picks the shared folder; resolves whether one is set afterwards and whether it changed. */
+  const pickFolder = async () => {
+    const before = (await api.getSyncView()).folder;
+    const after = (await api.pickSyncFolder()).folder;
+    setFolder(after);
+    return { set: !!after, changed: after !== before };
+  };
+
   useEffect(() => {
     let live = true;
-    (start === "resume" ? api.pairingStatus() : api.pairingOpen(start)).then((v) => live && take(v), (e: unknown) => live && (setError(messageOf(e)), undefined));
+    const begin = async (): Promise<PairingView | null> => {
+      if (startMode !== "folder") return start === "resume" ? api.pairingStatus() : api.pairingOpen(start);
+      let path = (await api.getSyncView()).folder;
+      if (!path) path = (await api.pickSyncFolder()).folder;
+      if (live) setFolder(path);
+      if (!path) return null;
+      return start === "resume" ? api.folderPairingStatus() : start === "show" ? api.folderPairingShow() : api.folderPairingOpen();
+    };
+    begin().then((v) => live && take(v), (e: unknown) => live && (setError(messageOf(e)), undefined));
     return () => {
       live = false;
     };
-  }, [api, start, take, opening]);
+  }, [api, start, startMode, take, opening]);
 
   useEffect(() => {
+    if (startMode === "folder") return;
     let live = true;
     api.pairingOnWifi().then(
       (on) => live && setOffWifi(!on),
@@ -137,12 +209,13 @@ export function PairFlow({ start = "choose", join: opensOn, onClose, onPaired }:
     return () => {
       live = false;
     };
-  }, [api]);
+  }, [api, startMode]);
 
   useEffect(
     () => () => {
       const step = activeStep.current;
-      if (step !== null && step !== "paired" && step !== "already_paired") void api.pairingAct("cancel").catch(() => {});
+      if (step === null || step === "paired" || step === "already_paired") return;
+      void (modeRef.current === "folder" ? api.folderPairingCancel() : api.pairingAct("cancel")).catch(() => {});
     },
     [api],
   );
@@ -150,14 +223,14 @@ export function PairFlow({ start = "choose", join: opensOn, onClose, onPaired }:
   useEffect(() => {
     if (!view) return;
     const timer = setInterval(() => {
-      if (polling.current) return;
+      if (polling.current || switching.current) return;
       polling.current = true;
       const at = gen.current;
-      api.pairingStatus().then(
+      status().then(
         (v) => {
           misses.current = 0;
           setLost(false);
-          if (gen.current === at) take(v);
+          if (gen.current === at && !switching.current) take(v);
         },
         () => {
           misses.current += 1;
@@ -168,7 +241,7 @@ export function PairFlow({ start = "choose", join: opensOn, onClose, onPaired }:
       });
     }, POLL_MS);
     return () => clearInterval(timer);
-  }, [api, view === null, take]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [api, view === null, take, status]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const loaded = view !== null;
   useEffect(() => {
@@ -200,21 +273,43 @@ export function PairFlow({ start = "choose", join: opensOn, onClose, onPaired }:
     }
     if (action === "folder") {
       void (async () => {
-        const before = (await api.getSyncView()).folder;
-        const after = (await api.pickSyncFolder()).folder;
-        if (after === before) return;
-        await api.pairingAct("cancel");
-        close();
+        const picked = await pickFolder();
+        if (!picked.set || (!picked.changed && !folderMode)) return;
+        switching.current = true;
+        gen.current += 1;
+        try {
+          if (!folderMode) {
+            modeRef.current = "folder";
+            await api.pairingAct("cancel");
+            setMode("folder");
+            setOffWifi(false);
+          }
+          lastCode.current = "";
+          take(await api.folderPairingOpen());
+        } finally {
+          switching.current = false;
+        }
       })().catch(fail);
+      return;
+    }
+    if (folderMode) {
+      if (action === "back") lastCode.current = "";
+      folderAct(action).then(take, fail);
       return;
     }
     api.pairingAct(action).then(take, fail);
   };
 
+  const changeFolder = () =>
+    void pickFolder().then(async (picked) => {
+      if (picked.changed && view?.step === "choose") take(await api.folderPairingOpen());
+    }, fail);
+
   const join = (text: string) => {
     setError(null);
     setLocal("none");
-    api.pairingJoin(text).then((v) => {
+    if (folderMode) lastCode.current = text;
+    (folderMode ? api.folderPairingJoin(text) : api.pairingJoin(text)).then((v) => {
       setTyped("");
       take(v);
     }, fail);
@@ -234,7 +329,7 @@ export function PairFlow({ start = "choose", join: opensOn, onClose, onPaired }:
 
   const enter = () => {
     setError(null);
-    if (phone) scan();
+    if (phone && !folderMode) scan();
     else setLocal("typed");
   };
 
@@ -364,7 +459,7 @@ export function PairFlow({ start = "choose", join: opensOn, onClose, onPaired }:
               if (full.length === 8) join(full);
             }}
           >
-            <Input label={copy.typed_title} value={typed} autoComplete="off" autoCapitalize="characters" spellCheck={false} maxLength={9} className="pair-input" onChange={(e) => setTyped(e.target.value)} />
+            <Input label={folderMode ? t("Code") : copy.typed_title} placeholder={folderMode ? "XXXX-XXXX" : undefined} value={typed} autoComplete="off" autoCapitalize="characters" spellCheck={false} maxLength={9} className="pair-input" onChange={(e) => setTyped(e.target.value)} />
           </form>
         )}
       </>
@@ -384,15 +479,15 @@ export function PairFlow({ start = "choose", join: opensOn, onClose, onPaired }:
       <>
         <p className="pair-body">{view.body}</p>
         <div className="pair-choices">
-          <button type="button" className="pair-choice" onClick={() => api.pairingOpen("show").then(take, fail)}>
-            <Icon name="qr-code" size={24} />
+          <button type="button" className="pair-choice" onClick={() => show().then(take, fail)}>
+            <Icon name={folderMode ? "monitor" : "qr-code"} size={24} />
             <span>
               <strong>{copy.show.title}</strong>
-              <small>{copy.show.sub}</small>
+              <small>{folderMode ? t("Then type it on the other one") : copy.show.sub}</small>
             </span>
           </button>
           <button type="button" className="pair-choice" onClick={enter}>
-            <Icon name={phone ? "camera" : "keyboard"} size={24} />
+            <Icon name={phone && !folderMode ? "camera" : "keyboard"} size={24} />
             <span>
               <strong>{copy.enter.title}</strong>
               <small>{copy.enter.sub}</small>
@@ -407,7 +502,7 @@ export function PairFlow({ start = "choose", join: opensOn, onClose, onPaired }:
       </Button>
     );
   } else {
-    body = <StepBody view={view} layout={layout} />;
+    body = <StepBody view={view} layout={layout} folder={folderMode} />;
     const label = (action: string | null, text: string | null) =>
       action && text ? (
         <Button key={action} variant={action === primary ? "primary" : "ghost"} disabled={action === "combine" && !!view.merge?.waiting} onClick={() => act(action)}>
@@ -417,7 +512,7 @@ export function PairFlow({ start = "choose", join: opensOn, onClose, onPaired }:
     buttons = (
       <>
         {label(secondary, view.secondary)}
-        {view.step === "unreachable" && (
+        {view.step === "unreachable" && !folderMode && (
           <Button key="address" variant="ghost" onClick={() => act("address")}>
             {copy.address_open}
           </Button>
@@ -428,11 +523,13 @@ export function PairFlow({ start = "choose", join: opensOn, onClose, onPaired }:
   }
 
   const screen: PromptScreen = offWifi ? "pair-step" : joining === "typed" ? (deck ? "pair-keypad" : "pair-step") : joining !== "none" ? "pair-step" : view.step === "choose" ? "pair-choose" : view.step === "showing" ? "pair-showing" : "pair-step";
-  const title = offWifi ? copy.no_wifi_title : typing ? copy.address_title : joining === "camera" ? copy.scan_title : joining === "denied" ? copy.denied_title : joining === "typed" ? copy.typed_title : view.title;
+  const title = offWifi ? copy.no_wifi_title : typing ? copy.address_title : joining === "camera" ? copy.scan_title : joining === "denied" ? copy.denied_title : joining === "typed" ? (folderMode ? t("Sync through a folder") : copy.typed_title) : view.title;
+  const folderRow = folderMode && folder && (view.step === "choose" || view.step === "showing" || view.step === "paired" || joining === "typed");
   return (
     <Dialog title={title} onClose={() => (lost ? close() : view.step === "paired" || view.step === "already_paired" ? act("done") : view.step === "choose" ? close() : act("cancel"))} className="pair-dialog" closeLabel={t("Close")} actions={buttons} dismissOnBackdrop={false}>
       <div className="pair" data-layout={layout} data-step={view.step}>
-        <PairPrompts screen={screen} onNewCode={view.step === "showing" ? () => void api.pairingOpen("show").then(take, fail) : undefined} />
+        <PairPrompts screen={screen} onNewCode={view.step === "showing" ? () => void show().then(take, fail) : undefined} />
+        {folderRow && <FolderRow path={folder} onChange={view.step === "choose" || joining === "typed" ? changeFolder : undefined} />}
         {body}
         {lost && !error && (
           <span role="alert" className="au-error">
@@ -453,26 +550,36 @@ export function PairFlow({ start = "choose", join: opensOn, onClose, onPaired }:
 
 const focusOnMount = (el: HTMLElement | null) => el?.focus();
 
-function StepBody({ view, layout }: { view: PairingView; layout: string }) {
+function StepBody({ view, layout, folder }: { view: PairingView; layout: string; folder: boolean }) {
   const { copy } = view;
   const [address, setAddress] = useState(false);
   switch (view.step) {
     case "showing":
       return (
         <>
-          <p className="pair-body">{view.body}</p>
+          {folder ? (
+            <ol className="pair-steps">
+              <li>{t("On your other PC or Deck, open Settings and choose “{}”.", t("Sync through a folder"))}</li>
+              <li>{t("Pick this same folder.")}</li>
+              <li>{t("Choose “{}” and type the code below.", copy.enter.title)}</li>
+            </ol>
+          ) : (
+            <p className="pair-body">{view.body}</p>
+          )}
           <div className="pair-show">
             {view.qr && <Qr text={view.qr} size={layout === "tv" ? 320 : 208} />}
             <div className="pair-show-text">
-              {layout === "tv" && <span className="pair-or">{copy.or_type}</span>}
+              {layout === "tv" && !folder && <span className="pair-or">{copy.or_type}</span>}
               <code className="pair-code" data-testid="pair-code" aria-label={t("Pairing code")}>
                 {view.code}
               </code>
               {view.expires_line && (
                 <span className="pair-expires" role="timer">
                   {view.expires_line}
+                  {folder && layout === "tv" && <Waiting text={view.body} inline />}
                 </span>
               )}
+              {folder && layout !== "tv" && <Waiting text={view.body} />}
               {view.address_line &&
                 (address ? (
                   <span className="pair-address" tabIndex={-1} ref={focusOnMount}>
@@ -548,4 +655,13 @@ function StepBody({ view, layout }: { view: PairingView; layout: string }) {
     default:
       return <p className="pair-body">{view.body}</p>;
   }
+}
+
+function Waiting({ text, inline = false }: { text: string; inline?: boolean }) {
+  return (
+    <span className={inline ? "pair-waiting pair-waiting-inline" : "pair-waiting"} role="status">
+      <span className="pair-waiting-dot" aria-hidden="true" />
+      {text}
+    </span>
+  );
 }

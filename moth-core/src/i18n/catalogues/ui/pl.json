@@ -1286,5 +1286,11 @@
  "about {} hours|many": "około {} godzin",
  "about {} hours|other": "około {} godziny",
  "For you": "Dla ciebie",
- "Kind of suggestion": "Rodzaj propozycji"
+ "Kind of suggestion": "Rodzaj propozycji",
+ "Kept in step by {}": "Synchronizowany przez {}",
+ "On your other PC or Deck, open Settings and choose “{}”.": "Na drugim komputerze lub Decku otwórz Ustawienia i wybierz „{}”.",
+ "Pick this same folder.": "Wybierz ten sam folder.",
+ "Choose “{}” and type the code below.": "Wybierz „{}” i wpisz kod poniżej.",
+ "Sync through a folder": "Synchronizuj przez folder",
+ "Then type it on the other one": "Potem wpisz go na drugim"
 }

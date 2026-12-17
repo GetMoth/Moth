@@ -1208,5 +1208,11 @@
  "about {} hours|one": "omtrent {} time",
  "about {} hours|other": "omtrent {} timer",
  "For you": "For deg",
- "Kind of suggestion": "Type forslag"
+ "Kind of suggestion": "Type forslag",
+ "Kept in step by {}": "Holdes i synk av {}",
+ "On your other PC or Deck, open Settings and choose “{}”.": "Åpne Innstillinger på den andre PC-en eller Decken, og velg «{}».",
+ "Pick this same folder.": "Velg den samme mappen.",
+ "Choose “{}” and type the code below.": "Velg «{}», og skriv inn koden nedenfor.",
+ "Sync through a folder": "Synkroniser via en mappe",
+ "Then type it on the other one": "Skriv den deretter inn på den andre"
 }

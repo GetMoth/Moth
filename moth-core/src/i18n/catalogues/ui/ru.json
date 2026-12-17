@@ -1287,5 +1287,11 @@
  "about {} hours|many": "примерно {} часов",
  "about {} hours|other": "примерно {} часа",
  "For you": "Для тебя",
- "Kind of suggestion": "Тип подсказки"
+ "Kind of suggestion": "Тип подсказки",
+ "Kept in step by {}": "Синхронизирует {}",
+ "On your other PC or Deck, open Settings and choose “{}”.": "На другом ПК или Deck открой Настройки и выбери «{}».",
+ "Pick this same folder.": "Выбери эту же папку.",
+ "Choose “{}” and type the code below.": "Выбери «{}» и введи код ниже.",
+ "Sync through a folder": "Синхронизация через папку",
+ "Then type it on the other one": "Потом введи его на другом"
 }

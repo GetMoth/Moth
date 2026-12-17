@@ -1180,5 +1180,11 @@
  "about {} hour": "約 {} 時間",
  "about {} hours|other": "約 {} 時間",
  "For you": "あなた向け",
- "Kind of suggestion": "提案の種類"
+ "Kind of suggestion": "提案の種類",
+ "Kept in step by {}": "{} で同期中",
+ "On your other PC or Deck, open Settings and choose “{}”.": "もう一方の PC または Deck で設定を開き、「{}」を選びます。",
+ "Pick this same folder.": "同じフォルダーを選びます。",
+ "Choose “{}” and type the code below.": "「{}」を選び、下のコードを入力します。",
+ "Sync through a folder": "フォルダーで同期",
+ "Then type it on the other one": "もう一方の端末で入力します"
 }

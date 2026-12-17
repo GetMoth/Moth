@@ -1180,5 +1180,11 @@
  "about {} hour": "sekitar {} jam",
  "about {} hours|other": "sekitar {} jam",
  "For you": "Untukmu",
- "Kind of suggestion": "Jenis saran"
+ "Kind of suggestion": "Jenis saran",
+ "Kept in step by {}": "Diselaraskan oleh {}",
+ "On your other PC or Deck, open Settings and choose “{}”.": "Di PC atau Deck lain, buka Pengaturan dan pilih “{}”.",
+ "Pick this same folder.": "Pilih folder yang sama.",
+ "Choose “{}” and type the code below.": "Pilih “{}” lalu ketik kode di bawah.",
+ "Sync through a folder": "Sinkronkan lewat folder",
+ "Then type it on the other one": "Lalu ketik di perangkat lain"
 }

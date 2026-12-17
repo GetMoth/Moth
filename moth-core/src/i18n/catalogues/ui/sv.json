@@ -1208,5 +1208,11 @@
  "about {} hours|one": "ungefär {} timme",
  "about {} hours|other": "ungefär {} timmar",
  "For you": "För dig",
- "Kind of suggestion": "Typ av förslag"
+ "Kind of suggestion": "Typ av förslag",
+ "Kept in step by {}": "Hålls i synk av {}",
+ "On your other PC or Deck, open Settings and choose “{}”.": "Öppna Inställningar på din andra dator eller Deck och välj ”{}”.",
+ "Pick this same folder.": "Välj samma mapp.",
+ "Choose “{}” and type the code below.": "Välj ”{}” och skriv koden nedan.",
+ "Sync through a folder": "Synka via en mapp",
+ "Then type it on the other one": "Skriv sedan in den på den andra"
 }
