@@ -516,7 +516,7 @@ mod tests {
         assert_eq!(left(&root), Vec::<String>::new());
         b.join(&code, 601);
         b.step(601 + ANSWER_GRACE_SECS + 1, &give, &no_key);
-        assert_eq!(b.view(Lang::English, 0).body, "No code from your other device in ~/Dropbox yet. Wait for the folder to finish syncing, then try again.");
+        assert_eq!(b.view(Lang::English, 0).body, "No code from your other device in Dropbox yet. Wait for the folder to finish syncing, then try again.");
     }
 
     #[test]
@@ -536,6 +536,6 @@ mod tests {
         assert!(left(&root).iter().any(|n| n.starts_with("join-")));
         let mut gone = device(&root.join("nope"), "dc", "Mira's laptop");
         gone.show(0);
-        assert_eq!(gone.view(Lang::English, 0).body, "Can't reach ~/Dropbox. Make sure the folder is there, then try again.");
+        assert_eq!(gone.view(Lang::English, 0).body, "Can't reach Dropbox. Make sure the folder is there, then try again.");
     }
 }
