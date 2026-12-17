@@ -23,7 +23,7 @@ device_icon: string,
  */
 kind: string, 
 /**
- * "Steam · added by you"
+ * "Steam", "Steam · from store hours"; edited and typed sessions say so in a label of their own.
  */
 detail: string, edited: boolean, 
 /**
