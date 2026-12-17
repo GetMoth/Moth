@@ -1190,5 +1190,21 @@
  "Update Moth to use this theme.": "Bu temayı kullanmak için Moth'u güncelle.",
  "This theme file couldn't be verified.": "Bu tema dosyası doğrulanamadı.",
  "This theme file couldn't be opened.": "Bu tema dosyası açılamadı.",
- "Download again": "Yeniden indir"
+ "Download again": "Yeniden indir",
+ "Clock looked wrong": "Saat yanlış görünüyordu",
+ "Recovered after a crash": "Bir çökmeden sonra kurtarıldı",
+ "Edited": "Düzenlendi",
+ "Typed by hand": "Elle girildi",
+ "Edit times": "Saatleri düzenle",
+ "Keep these times": "Bu saatleri koru",
+ "The clock on {} was {} ahead, so these times may be later than when you played.": "{} saati {} ileriydi, bu yüzden bu saatler oynadığın zamandan geç olabilir.",
+ "Moth closed while this was recording. It was saved up to the last minute Moth saw, so it may end a little early.": "Moth kayıt sırasında kapandı. Moth'un gördüğü son dakikaya kadar kaydedildi, bu yüzden biraz erken bitebilir.",
+ "You changed the start or the length of this session.": "Bu oturumun başlangıcını ya da süresini değiştirdin.",
+ "You added this with Log missed play. Moth didn't record it.": "Bunu “Kayıtsız oyun süresi ekle” ile ekledin. Moth kaydetmedi.",
+ "about {} minute": "yaklaşık {} dakika",
+ "about {} minutes|one": "yaklaşık {} dakika",
+ "about {} minutes|other": "yaklaşık {} dakika",
+ "about {} hour": "yaklaşık {} saat",
+ "about {} hours|one": "yaklaşık {} saat",
+ "about {} hours|other": "yaklaşık {} saat"
 }

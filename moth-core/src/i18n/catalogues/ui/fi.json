@@ -1200,5 +1200,21 @@
  "Update Moth to use this theme.": "Päivitä Moth käyttääksesi tätä teemaa.",
  "This theme file couldn't be verified.": "Tätä teematiedostoa ei voitu varmentaa.",
  "This theme file couldn't be opened.": "Tätä teematiedostoa ei voitu avata.",
- "Download again": "Lataa uudelleen"
+ "Download again": "Lataa uudelleen",
+ "Clock looked wrong": "Kello näytti väärää",
+ "Recovered after a crash": "Palautettu kaatumisen jälkeen",
+ "Edited": "Muokattu",
+ "Typed by hand": "Kirjattu käsin",
+ "Edit times": "Muokkaa aikoja",
+ "Keep these times": "Pidä nämä ajat",
+ "The clock on {} was {} ahead, so these times may be later than when you played.": "Laitteen {} kello oli {} edellä, joten ajat voivat olla myöhäisempiä kuin pelasit.",
+ "Moth closed while this was recording. It was saved up to the last minute Moth saw, so it may end a little early.": "Moth sulkeutui tallennuksen aikana. Se tallennettiin viimeiseen minuuttiin, jonka Moth näki, joten se voi päättyä vähän liian aikaisin.",
+ "You changed the start or the length of this session.": "Muutit tämän pelikerran alkua tai pituutta.",
+ "You added this with Log missed play. Moth didn't record it.": "Lisäsit tämän kohdasta ”Kirjaa tallentamaton pelaaminen”. Moth ei tallentanut sitä.",
+ "about {} minute": "noin {} minuutin",
+ "about {} minutes|one": "noin {} minuutin",
+ "about {} minutes|other": "noin {} minuuttia",
+ "about {} hour": "noin {} tunnin",
+ "about {} hours|one": "noin {} tunnin",
+ "about {} hours|other": "noin {} tuntia"
 }

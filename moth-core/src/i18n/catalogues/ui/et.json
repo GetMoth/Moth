@@ -1200,5 +1200,21 @@
  "Update Moth to use this theme.": "Selle teema kasutamiseks uuenda Mothi.",
  "This theme file couldn't be verified.": "Seda teemafaili ei õnnestunud kontrollida.",
  "This theme file couldn't be opened.": "Seda teemafaili ei õnnestunud avada.",
- "Download again": "Laadi uuesti alla"
+ "Download again": "Laadi uuesti alla",
+ "Clock looked wrong": "Kell tundus vale",
+ "Recovered after a crash": "Taastatud pärast kokkujooksmist",
+ "Edited": "Muudetud",
+ "Typed by hand": "Käsitsi lisatud",
+ "Edit times": "Muuda aegu",
+ "Keep these times": "Jäta need ajad",
+ "The clock on {} was {} ahead, so these times may be later than when you played.": "Seadme {} kell oli {} ees, nii et need ajad võivad olla hilisemad kui see, millal mängisid.",
+ "Moth closed while this was recording. It was saved up to the last minute Moth saw, so it may end a little early.": "Moth sulgus salvestamise ajal. See salvestati viimase minutini, mida Moth nägi, nii et see võib lõppeda veidi liiga vara.",
+ "You changed the start or the length of this session.": "Sa muutsid selle seansi algust või pikkust.",
+ "You added this with Log missed play. Moth didn't record it.": "Lisasid selle nupuga „Lisa salvestamata mänguaeg“. Moth ei salvestanud seda.",
+ "about {} minute": "umbes {} minuti",
+ "about {} minutes|one": "umbes {} minuti",
+ "about {} minutes|other": "umbes {} minutit",
+ "about {} hour": "umbes {} tunni",
+ "about {} hours|one": "umbes {} tunni",
+ "about {} hours|other": "umbes {} tundi"
 }

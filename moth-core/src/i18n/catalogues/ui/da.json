@@ -1190,5 +1190,21 @@
  "Update Moth to use this theme.": "Opdater Moth for at bruge dette tema.",
  "This theme file couldn't be verified.": "Denne temafil kunne ikke bekræftes.",
  "This theme file couldn't be opened.": "Denne temafil kunne ikke åbnes.",
- "Download again": "Download igen"
+ "Download again": "Download igen",
+ "Clock looked wrong": "Uret så forkert ud",
+ "Recovered after a crash": "Gendannet efter et nedbrud",
+ "Edited": "Redigeret",
+ "Typed by hand": "Indtastet i hånden",
+ "Edit times": "Rediger tider",
+ "Keep these times": "Behold disse tider",
+ "The clock on {} was {} ahead, so these times may be later than when you played.": "Uret på {} gik {} for hurtigt, så tiderne er måske senere, end da du spillede.",
+ "Moth closed while this was recording. It was saved up to the last minute Moth saw, so it may end a little early.": "Moth lukkede, mens den optog. Den blev gemt til det sidste minut, Moth så, så den slutter måske lidt for tidligt.",
+ "You changed the start or the length of this session.": "Du ændrede starten eller længden af denne session.",
+ "You added this with Log missed play. Moth didn't record it.": "Du tilføjede den med “Tilføj ikke-registreret spilletid”. Moth optog den ikke.",
+ "about {} minute": "cirka {} minut",
+ "about {} minutes|one": "cirka {} minut",
+ "about {} minutes|other": "cirka {} minutter",
+ "about {} hour": "cirka {} time",
+ "about {} hours|one": "cirka {} time",
+ "about {} hours|other": "cirka {} timer"
 }

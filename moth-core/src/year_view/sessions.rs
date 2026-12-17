@@ -115,7 +115,7 @@ pub struct SessionItem {
     pub device_icon: String,
     /// `auto`, `manual` or `untracked`.
     pub kind: String,
-    /// "Steam · added by you"
+    /// "Steam", "Steam · from store hours"; edited and typed sessions say so in a label of their own.
     pub detail: String,
     pub edited: bool,
     /// Its end was set when Moth recovered after a crash or restart.
@@ -234,10 +234,6 @@ fn detail(lang: Lang, s: &super::YearSession) -> String {
     let place = if s.device == crate::devices::PC { store_of(&s.appid).to_string() } else { s.device.clone() };
     if s.id == LIVE_ID {
         tr_with(lang, "{} · playing now", &[&place])
-    } else if s.edited {
-        tr_with(lang, "{} · edited", &[&place])
-    } else if s.kind == "manual" {
-        tr_with(lang, "{} · added by you", &[&place])
     } else if s.kind == "untracked" {
         tr_with(lang, "{} · from store hours", &[&place])
     } else {

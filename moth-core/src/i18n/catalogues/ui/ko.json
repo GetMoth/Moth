@@ -1164,5 +1164,19 @@
  "Update Moth to use this theme.": "이 테마를 쓰려면 Moth를 업데이트하세요.",
  "This theme file couldn't be verified.": "이 테마 파일을 확인할 수 없습니다.",
  "This theme file couldn't be opened.": "이 테마 파일을 열 수 없습니다.",
- "Download again": "다시 다운로드"
+ "Download again": "다시 다운로드",
+ "Clock looked wrong": "시계가 이상했습니다",
+ "Recovered after a crash": "충돌 후 복구됨",
+ "Edited": "수정됨",
+ "Typed by hand": "직접 입력함",
+ "Edit times": "시간 수정",
+ "Keep these times": "이 시간 유지",
+ "The clock on {} was {} ahead, so these times may be later than when you played.": "{}의 시계가 {} 빨랐기 때문에, 실제로 플레이한 시간보다 늦게 기록되었을 수 있습니다.",
+ "Moth closed while this was recording. It was saved up to the last minute Moth saw, so it may end a little early.": "기록 중에 Moth가 종료되었습니다. Moth가 마지막으로 본 분까지 저장되어, 조금 일찍 끝날 수 있습니다.",
+ "You changed the start or the length of this session.": "이 세션의 시작이나 길이를 바꿨습니다.",
+ "You added this with Log missed play. Moth didn't record it.": "'기록되지 않은 플레이 기록'로 추가했습니다. Moth가 기록하지 않았습니다.",
+ "about {} minute": "약 {}분",
+ "about {} minutes|other": "약 {}분",
+ "about {} hour": "약 {}시간",
+ "about {} hours|other": "약 {}시간"
 }

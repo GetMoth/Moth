@@ -1,3 +1,4 @@
+import type { ClockOff } from "../bindings/ClockOff";
 import type { DayLog } from "../bindings/DayLog";
 import type { YearChange } from "../bindings/YearChange";
 import type { YearQuery } from "../bindings/YearQuery";
@@ -48,6 +49,18 @@ function daySessions(v: YearView, date: string): DayLog {
   return { date, label, total_label: like?.total_label ?? "0m", items: like?.items ?? [] };
 }
 
+const LABELS = typeof location !== "undefined" && new URLSearchParams(location.search).get("scene") === "labels";
+const kept = new Set<number>();
+
+/** `?scene=labels`: the first three sessions wear the labels the backend sets: a clock that ran ahead (until its times are kept), a crash recovery, an edit. */
+export function labelled(list: Array<{ id: number; edited: boolean; recovered: boolean; clock_off: ClockOff | null }>): void {
+  if (!LABELS) return;
+  const [a, b, c] = list;
+  if (a && !kept.has(a.id)) a.clock_off = { device: "Steam Deck", minutes: 125 };
+  if (b) b.recovered = true;
+  if (c) c.edited = true;
+}
+
 type Api = Pick<MothApi, "getYearView" | "getNightsView" | "getDaySessions" | "editYearSession">;
 
 export function yearFixture(): { api: Api; owns(token: string): boolean; undo(token: string): Promise<void> } {
@@ -60,6 +73,7 @@ export function yearFixture(): { api: Api; owns(token: string): boolean; undo(to
     v.window.month = Math.min(query?.month ?? 0, 0);
     for (const day of v.sessions.days) day.items = day.items.filter((i) => !gone.has(i.id));
     v.sessions.days = v.sessions.days.filter((d) => d.items.length > 0);
+    labelled(v.sessions.days.flatMap((d) => d.items));
     return v;
   };
   return {
@@ -84,6 +98,7 @@ export function yearFixture(): { api: Api; owns(token: string): boolean; undo(to
         undos.set(token, new Set(gone));
         const item = view(query).sessions.days.flatMap((d) => d.items).find((i) => "id" in edit && i.id === edit.id);
         if (edit.action === "delete") gone.add(edit.id);
+        if (edit.action === "keep_times") kept.add(edit.id);
         const toast = edit.action === "delete" && item ? `Deleted ${item.name} (${item.length_label}).` : "Updated.";
         return Promise.resolve({ view: view(query), toast, undo: token });
       },

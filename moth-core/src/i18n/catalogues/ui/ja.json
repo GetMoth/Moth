@@ -1164,5 +1164,19 @@
  "Update Moth to use this theme.": "このテーマを使うには Moth を更新してください。",
  "This theme file couldn't be verified.": "このテーマファイルを確認できませんでした。",
  "This theme file couldn't be opened.": "このテーマファイルを開けませんでした。",
- "Download again": "もう一度ダウンロード"
+ "Download again": "もう一度ダウンロード",
+ "Clock looked wrong": "時計がずれていたようです",
+ "Recovered after a crash": "クラッシュから復元",
+ "Edited": "編集済み",
+ "Typed by hand": "手入力",
+ "Edit times": "時間を編集",
+ "Keep these times": "この時間のままにする",
+ "The clock on {} was {} ahead, so these times may be later than when you played.": "{} の時計が {} 進んでいたため、実際に遊んだ時間より遅く記録されている可能性があります。",
+ "Moth closed while this was recording. It was saved up to the last minute Moth saw, so it may end a little early.": "記録中に Moth が終了しました。Moth が最後に確認した分まで保存したので、終了が少し早いかもしれません。",
+ "You changed the start or the length of this session.": "このセッションの開始時刻か長さを変更しました。",
+ "You added this with Log missed play. Moth didn't record it.": "「未記録のプレイを追加」で追加しました。Moth は記録していません。",
+ "about {} minute": "約 {} 分",
+ "about {} minutes|other": "約 {} 分",
+ "about {} hour": "約 {} 時間",
+ "about {} hours|other": "約 {} 時間"
 }
