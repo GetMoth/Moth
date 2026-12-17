@@ -1216,5 +1216,7 @@
  "about {} minutes|other": "körülbelül {} percet",
  "about {} hour": "körülbelül {} órát",
  "about {} hours|one": "körülbelül {} órát",
- "about {} hours|other": "körülbelül {} órát"
+ "about {} hours|other": "körülbelül {} órát",
+ "For you": "Neked",
+ "Kind of suggestion": "Javaslat fajtája"
 }

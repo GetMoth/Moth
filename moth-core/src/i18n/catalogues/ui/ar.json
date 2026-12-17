@@ -1342,5 +1342,7 @@
  "about {} hours|two": "نحو ساعتين",
  "about {} hours|few": "نحو {} ساعات",
  "about {} hours|many": "نحو {} ساعة",
- "about {} hours|other": "نحو {} ساعة"
+ "about {} hours|other": "نحو {} ساعة",
+ "For you": "لك",
+ "Kind of suggestion": "نوع الاقتراح"
 }

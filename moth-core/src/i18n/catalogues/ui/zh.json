@@ -1178,5 +1178,7 @@
  "about {} minute": "约 {} 分钟",
  "about {} minutes|other": "约 {} 分钟",
  "about {} hour": "约 {} 小时",
- "about {} hours|other": "约 {} 小时"
+ "about {} hours|other": "约 {} 小时",
+ "For you": "为你推荐",
+ "Kind of suggestion": "建议类型"
 }

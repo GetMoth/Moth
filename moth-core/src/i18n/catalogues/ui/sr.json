@@ -1256,5 +1256,12 @@
  "about {} hour": "oko {} sat",
  "about {} hours|one": "oko {} sat",
  "about {} hours|few": "oko {} sata",
- "about {} hours|other": "oko {} sati"
+ "about {} hours|other": "oko {} sati",
+ "Updating this theme…": "Ова тема се ажурира…",
+ "Update Moth to use this theme.": "Ажурирај Moth да би користио ову тему.",
+ "This theme file couldn't be verified.": "Датотека ове теме није могла да се провери.",
+ "This theme file couldn't be opened.": "Датотека ове теме није могла да се отвори.",
+ "Download again": "Преузми поново",
+ "For you": "Za tebe",
+ "Kind of suggestion": "Vrsta predloga"
 }

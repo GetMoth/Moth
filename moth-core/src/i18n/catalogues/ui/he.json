@@ -1240,5 +1240,7 @@
  "about {} hour": "כ־{} שעה",
  "about {} hours|one": "כ־{} שעה",
  "about {} hours|two": "כשעתיים",
- "about {} hours|other": "כ־{} שעות"
+ "about {} hours|other": "כ־{} שעות",
+ "For you": "בשבילך",
+ "Kind of suggestion": "סוג ההצעה"
 }

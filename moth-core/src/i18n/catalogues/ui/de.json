@@ -1206,5 +1206,7 @@
  "about {} minutes|other": "etwa {} Minuten",
  "about {} hour": "etwa {} Stunde",
  "about {} hours|one": "etwa {} Stunde",
- "about {} hours|other": "etwa {} Stunden"
+ "about {} hours|other": "etwa {} Stunden",
+ "For you": "Für dich",
+ "Kind of suggestion": "Art des Vorschlags"
 }

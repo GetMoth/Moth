@@ -1284,5 +1284,7 @@
  "about {} hours|one": "około {} godzinę",
  "about {} hours|few": "około {} godziny",
  "about {} hours|many": "około {} godzin",
- "about {} hours|other": "około {} godziny"
+ "about {} hours|other": "około {} godziny",
+ "For you": "Dla ciebie",
+ "Kind of suggestion": "Rodzaj propozycji"
 }

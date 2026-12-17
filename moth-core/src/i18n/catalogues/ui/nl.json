@@ -1206,5 +1206,7 @@
  "about {} minutes|other": "ongeveer {} minuten",
  "about {} hour": "ongeveer {} uur",
  "about {} hours|one": "ongeveer {} uur",
- "about {} hours|other": "ongeveer {} uur"
+ "about {} hours|other": "ongeveer {} uur",
+ "For you": "Voor jou",
+ "Kind of suggestion": "Soort suggestie"
 }

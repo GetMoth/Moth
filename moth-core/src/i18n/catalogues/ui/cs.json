@@ -1283,5 +1283,7 @@
  "about {} hours|one": "asi {} hodinu",
  "about {} hours|few": "asi {} hodiny",
  "about {} hours|many": "asi {} hodiny",
- "about {} hours|other": "asi {} hodin"
+ "about {} hours|other": "asi {} hodin",
+ "For you": "Pro tebe",
+ "Kind of suggestion": "Druh návrhu"
 }

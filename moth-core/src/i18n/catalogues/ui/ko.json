@@ -1178,5 +1178,7 @@
  "about {} minute": "약 {}분",
  "about {} minutes|other": "약 {}분",
  "about {} hour": "약 {}시간",
- "about {} hours|other": "약 {}시간"
+ "about {} hours|other": "약 {}시간",
+ "For you": "나를 위한 추천",
+ "Kind of suggestion": "제안 종류"
 }

@@ -1178,5 +1178,7 @@
  "about {} minute": "sekitar {} menit",
  "about {} minutes|other": "sekitar {} menit",
  "about {} hour": "sekitar {} jam",
- "about {} hours|other": "sekitar {} jam"
+ "about {} hours|other": "sekitar {} jam",
+ "For you": "Untukmu",
+ "Kind of suggestion": "Jenis saran"
 }

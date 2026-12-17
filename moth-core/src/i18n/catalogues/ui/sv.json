@@ -1206,5 +1206,7 @@
  "about {} minutes|other": "ungefär {} minuter",
  "about {} hour": "ungefär {} timme",
  "about {} hours|one": "ungefär {} timme",
- "about {} hours|other": "ungefär {} timmar"
+ "about {} hours|other": "ungefär {} timmar",
+ "For you": "För dig",
+ "Kind of suggestion": "Typ av förslag"
 }

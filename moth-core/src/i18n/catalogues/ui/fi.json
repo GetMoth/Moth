@@ -1216,5 +1216,7 @@
  "about {} minutes|other": "noin {} minuuttia",
  "about {} hour": "noin {} tunnin",
  "about {} hours|one": "noin {} tunnin",
- "about {} hours|other": "noin {} tuntia"
+ "about {} hours|other": "noin {} tuntia",
+ "For you": "Sinulle",
+ "Kind of suggestion": "Ehdotuksen tyyppi"
 }

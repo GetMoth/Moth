@@ -1216,5 +1216,7 @@
  "about {} minutes|other": "umbes {} minutit",
  "about {} hour": "umbes {} tunni",
  "about {} hours|one": "umbes {} tunni",
- "about {} hours|other": "umbes {} tundi"
+ "about {} hours|other": "umbes {} tundi",
+ "For you": "Sulle",
+ "Kind of suggestion": "Soovituse liik"
 }

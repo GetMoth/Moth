@@ -1206,5 +1206,7 @@
  "about {} minutes|other": "cirka {} minutter",
  "about {} hour": "cirka {} time",
  "about {} hours|one": "cirka {} time",
- "about {} hours|other": "cirka {} timer"
+ "about {} hours|other": "cirka {} timer",
+ "For you": "Til dig",
+ "Kind of suggestion": "Slags forslag"
 }

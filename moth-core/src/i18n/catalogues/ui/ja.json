@@ -1178,5 +1178,7 @@
  "about {} minute": "約 {} 分",
  "about {} minutes|other": "約 {} 分",
  "about {} hour": "約 {} 時間",
- "about {} hours|other": "約 {} 時間"
+ "about {} hours|other": "約 {} 時間",
+ "For you": "あなた向け",
+ "Kind of suggestion": "提案の種類"
 }

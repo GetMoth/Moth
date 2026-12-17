@@ -1285,5 +1285,7 @@
  "about {} hours|one": "приблизно {} годину",
  "about {} hours|few": "приблизно {} години",
  "about {} hours|many": "приблизно {} годин",
- "about {} hours|other": "приблизно {} години"
+ "about {} hours|other": "приблизно {} години",
+ "For you": "Для тебе",
+ "Kind of suggestion": "Тип пропозиції"
 }

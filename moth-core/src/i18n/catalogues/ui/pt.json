@@ -1240,5 +1240,7 @@
  "about {} hour": "cerca de {} hora",
  "about {} hours|one": "cerca de {} hora",
  "about {} hours|many": "cerca de {} horas",
- "about {} hours|other": "cerca de {} horas"
+ "about {} hours|other": "cerca de {} horas",
+ "For you": "Para você",
+ "Kind of suggestion": "Tipo de sugestão"
 }

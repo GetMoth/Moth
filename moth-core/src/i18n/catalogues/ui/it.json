@@ -1234,5 +1234,7 @@
  "about {} hour": "circa {} ora",
  "about {} hours|one": "circa {} ora",
  "about {} hours|many": "circa {} ore",
- "about {} hours|other": "circa {} ore"
+ "about {} hours|other": "circa {} ore",
+ "For you": "Per te",
+ "Kind of suggestion": "Tipo di suggerimento"
 }

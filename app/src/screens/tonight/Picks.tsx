@@ -14,6 +14,8 @@ import { usePadTabs } from "../../pad/usePadAction";
 import { useStops } from "../../pad/useStops";
 import { CoverButton } from "./CoverButton";
 import { t } from "../../i18n/t";
+import { Tabs } from "../../components/Tabs";
+import type { PickKind } from "../../bindings/PickKind";
 
 const TAG_ICONS: Record<string, string> = {
   "Finish today": "flag-checkered",
@@ -22,7 +24,11 @@ const TAG_ICONS: Record<string, string> = {
   "New": "sparkle",
   "Short game": "lightning",
   Dailies: "device-mobile",
+  "Stopped playing": "arrow-u-up-left",
+  "Hidden gem": "diamond",
 };
+
+type Kind = "you" | PickKind;
 
 function PickCard({ pick, start, first, onOpen, onPlay }: { pick: PickView; start: boolean; first: boolean; onOpen: () => void; onPlay: () => void }) {
   const { stop, skip } = useStops();
@@ -70,25 +76,40 @@ export function Picks({ picks, live, startHere, without, onOpen, onPlay }: Picks
     setSeenChosen(picks.chosen);
     if (picks.chosen != null) setSlot(picks.chosen);
   }
+  const [kind, setKind] = useState<Kind>("you");
+  const other = kind === "you" ? null : picks.kinds.find((k) => k.kind === kind);
   const current = picks.slots[slot] ?? picks.slots[0];
-  const shown = current?.picks.filter((p) => p.appid !== without) ?? [];
+  const shown = (other ? other.picks : (current?.picks ?? [])).filter((p) => p.appid !== without);
+  const empty = other ? other.empty_note : picks.empty_note;
+  const kinds = [{ value: "you" as Kind, label: t("For you") }, ...picks.kinds.map((k) => ({ value: k.kind as Kind, label: k.label }))];
   const pick = (i: number) => {
     setSlot(i);
     const chosen = picks.slots[i];
     if (chosen) void api.setTonightBudget(i === picks.slots.length - 1 ? 0 : chosen.hours, chosen.label).catch((e: unknown) => toast(messageOf(e)));
   };
   usePadTabs((d) => {
+    if (other) return false;
     const next = Math.max(0, Math.min(picks.slots.length - 1, slot + d));
     if (next !== slot) pick(next);
     return true;
   });
   return (
     <section aria-label={t("Suggestions")} className="tn-section pn tn-picks" {...panel?.props}>
-      <PanelHead panel={panel} title={live ? t("Suggestions") : t("Suggestions")} />
-      <PanelBar actions={<SegmentedControl padSkip={tv} label={t("Time you have today")} className={TIME_CHIPS} value={String(slot)} onChange={(v) => pick(Number(v))} options={picks.slots.map((s, i) => ({ value: String(i), label: s.label }))} />}>
-        <span>{t("Picked from the queue and games you're playing. Your sessions usually run {}.", picks.usual_label)}</span>
+      <PanelHead panel={panel} title={live ? t("Suggestions") : t("Suggestions")}>
+        {picks.kinds.length > 0 && (
+          <div className="tn-kinds">
+            {tv ? (
+              <SegmentedControl list label={t("Kind of suggestion")} value={kind} onChange={setKind} options={kinds} />
+            ) : (
+              <Tabs variant="sheet" label={t("Kind of suggestion")} value={kind} onChange={setKind} items={kinds.map((k) => ({ id: k.value, label: k.label }))} />
+            )}
+          </div>
+        )}
+      </PanelHead>
+      <PanelBar actions={<SegmentedControl padSkip={tv} label={t("Time you have today")} className={other ? `${TIME_CHIPS} tn-chips-off` : TIME_CHIPS} value={String(slot)} onChange={(v) => pick(Number(v))} options={picks.slots.map((s, i) => ({ value: String(i), label: s.label }))} />}>
+        <span>{other ? other.line : t("Picked from the queue and games you're playing. Your sessions usually run {}.", picks.usual_label)}</span>
       </PanelBar>
-      {picks.empty_note && shown.length === 0 && <p className="tn-empty">{picks.empty_note}</p>}
+      {empty && shown.length === 0 && <p className="tn-empty">{empty}</p>}
       <div className="tn-picks-grid">
         {shown.map((p, i) => (
           <PickCard key={p.appid} pick={p} start={startHere && i === 0} first={i === 0} onOpen={() => onOpen(p.appid)} onPlay={() => onPlay(p.appid)} />

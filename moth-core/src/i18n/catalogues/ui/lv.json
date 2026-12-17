@@ -1251,5 +1251,7 @@
  "about {} hour": "aptuveni {} stundu",
  "about {} hours|zero": "aptuveni {} stundām",
  "about {} hours|one": "aptuveni {} stundu",
- "about {} hours|other": "aptuveni {} stundām"
+ "about {} hours|other": "aptuveni {} stundām",
+ "For you": "Tev",
+ "Kind of suggestion": "Ieteikuma veids"
 }

@@ -1206,5 +1206,7 @@
  "about {} minutes|other": "yaklaşık {} dakika",
  "about {} hour": "yaklaşık {} saat",
  "about {} hours|one": "yaklaşık {} saat",
- "about {} hours|other": "yaklaşık {} saat"
+ "about {} hours|other": "yaklaşık {} saat",
+ "For you": "Senin için",
+ "Kind of suggestion": "Öneri türü"
 }
