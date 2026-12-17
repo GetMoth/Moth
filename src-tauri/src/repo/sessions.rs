@@ -108,7 +108,7 @@ pub(super) fn row_state(row: &SessionRow, start: String, end: Option<String>) ->
         kind: row.kind.clone(),
         place: row.device.clone(),
         recovered: row.recovered,
-        clock_off: None,
+        clock_off: row.clock_off.clone(),
         clock_kept: false,
     }
 }
@@ -269,9 +269,10 @@ pub fn update_session_by_id(conn: &Connection, id: i64, start: &str, end: &str, 
 }
 
 pub fn move_session_by_id(conn: &Connection, id: i64, new_appid: &str) -> Result<bool> {
+    let marked = session_by_id(conn, id)?.is_some_and(|r| r.clock_off.is_some());
     session_events::amend(conn, id, |a| {
         a.appid = Some(new_appid.to_string());
-        a.edited = Some(true);
+        a.edited = (!marked).then_some(true);
     })
 }
 

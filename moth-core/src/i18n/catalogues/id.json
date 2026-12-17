@@ -3593,5 +3593,7 @@
   "Can't reach {}. Make sure the folder is there, then try again.": "Tidak bisa menjangkau {}. Pastikan foldernya ada, lalu coba lagi.",
   "No code from your other device in {} yet. Wait for the folder to finish syncing, then try again.": "Belum ada kode dari perangkatmu yang lain di {}. Tunggu sampai folder selesai disinkronkan, lalu coba lagi.",
   "Both devices use {}. One shows a code, the other types it.": "Kedua perangkat memakai {}. Satu menampilkan kode, yang lain mengetiknya.",
-  "Pick a shared folder first.": "Pilih folder bersama dulu."
+  "Pick a shared folder first.": "Pilih folder bersama dulu.",
+  "This theme pack is out of date. Download it again.": "Paket tema ini sudah usang. Unduh lagi.",
+  "This pack doesn't match this theme or its key.": "Paket ini tidak cocok dengan tema ini atau kuncinya."
 }

@@ -3791,5 +3791,7 @@
   "Can't reach {}. Make sure the folder is there, then try again.": "Impossibile raggiungere {}. Assicurati che la cartella ci sia, poi riprova.",
   "No code from your other device in {} yet. Wait for the folder to finish syncing, then try again.": "Ancora nessun codice dall'altro dispositivo in {}. Attendi che la cartella finisca di sincronizzarsi, poi riprova.",
   "Both devices use {}. One shows a code, the other types it.": "Entrambi i dispositivi usano {}. Uno mostra un codice, l'altro lo digita.",
-  "Pick a shared folder first.": "Scegli prima una cartella condivisa."
+  "Pick a shared folder first.": "Scegli prima una cartella condivisa.",
+  "This theme pack is out of date. Download it again.": "Questo pacchetto tema è obsoleto. Scaricalo di nuovo.",
+  "This pack doesn't match this theme or its key.": "Questo pacchetto non corrisponde a questo tema o alla sua chiave."
 }

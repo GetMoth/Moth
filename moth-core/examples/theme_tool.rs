@@ -48,13 +48,12 @@ fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     match args.iter().map(String::as_str).collect::<Vec<_>>().as_slice() {
         ["keygen", file] => {
-            assert!(!std::path::Path::new(file).exists(), "{file} exists; refusing to overwrite a signing seed");
-            std::fs::write(file, format!("{}\n", hex(&random::<32>()))).expect("write seed");
+            let mut options = std::fs::OpenOptions::new();
+            options.write(true).create_new(true);
             #[cfg(unix)]
-            {
-                use std::os::unix::fs::PermissionsExt;
-                std::fs::set_permissions(file, std::fs::Permissions::from_mode(0o600)).expect("chmod");
-            }
+            std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o600);
+            let mut out = options.open(file).unwrap_or_else(|e| panic!("{file}: {e}; refusing to overwrite a signing seed"));
+            std::io::Write::write_all(&mut out, format!("{}\n", hex(&random::<32>())).as_bytes()).expect("write seed");
             println!("seed written to {file}; its public key is {}", hex(&public_key(&seed_from(file))));
         }
         ["public", file] => println!("{}", hex(&public_key(&seed_from(file)))),
@@ -68,7 +67,11 @@ fn main() {
             let theme = dir.file_name().and_then(|n| n.to_str()).expect("theme folder name").to_string();
             let css = std::fs::read_to_string(dir.join("theme.css")).expect("theme.css");
             let spec = serde_json::from_str(&std::fs::read_to_string(dir.join("spec.json")).expect("spec.json")).expect("spec.json is JSON");
-            let effect = std::fs::read_to_string(dir.join("effect.js")).ok();
+            let effect = match std::fs::read_to_string(dir.join("effect.js")) {
+                Ok(text) => Some(text),
+                Err(e) if e.kind() == std::io::ErrorKind::NotFound => None,
+                Err(e) => panic!("effect.js: {e}"),
+            };
             let mut images = Vec::new();
             if let Ok(rd) = std::fs::read_dir(dir.join("images")) {
                 let mut files: Vec<_> = rd.filter_map(Result::ok).collect();

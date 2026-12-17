@@ -4166,5 +4166,7 @@
   "Can't reach {}. Make sure the folder is there, then try again.": "Немає доступу до {}. Переконайся, що папка на місці, і спробуй ще раз.",
   "No code from your other device in {} yet. Wait for the folder to finish syncing, then try again.": "У {} поки немає коду з твого іншого пристрою. Зачекай, доки папка синхронізується, і спробуй ще раз.",
   "Both devices use {}. One shows a code, the other types it.": "Обидва пристрої використовують {}. Один показує код, інший його вводить.",
-  "Pick a shared folder first.": "Спочатку обери спільну папку."
+  "Pick a shared folder first.": "Спочатку обери спільну папку.",
+  "This theme pack is out of date. Download it again.": "Цей набір тем застарів. Завантажте його ще раз.",
+  "This pack doesn't match this theme or its key.": "Цей набір не підходить до цієї теми або її ключа."
 }

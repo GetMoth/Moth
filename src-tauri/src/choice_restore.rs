@@ -16,7 +16,7 @@ pub const KEEP: &str = "keep";
 pub const BACKUP: &str = "backup";
 
 fn row_json(r: &SessionRow) -> Value {
-    json!({"id": r.id, "appid": r.appid, "start": r.start, "end": r.end, "minutes": r.minutes, "source": r.source, "flagged": r.flagged, "note": r.note, "edited": r.edited, "kind": r.kind, "device": r.device, "recovered": r.recovered})
+    json!({"id": r.id, "appid": r.appid, "start": r.start, "end": r.end, "minutes": r.minutes, "source": r.source, "flagged": r.flagged, "note": r.note, "edited": r.edited, "kind": r.kind, "device": r.device, "recovered": r.recovered, "clock_off": r.clock_off})
 }
 
 fn row_from(v: &Value) -> Option<SessionRow> {
@@ -34,7 +34,7 @@ fn row_from(v: &Value) -> Option<SessionRow> {
         kind: text("kind")?,
         device: text("device"),
         recovered: v["recovered"].as_bool().unwrap_or(false),
-        clock_off: None,
+        clock_off: serde_json::from_value(v["clock_off"].clone()).ok().flatten(),
     })
 }
 

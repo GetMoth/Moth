@@ -3717,5 +3717,7 @@
   "Can't reach {}. Make sure the folder is there, then try again.": "Kohteeseen {} ei saada yhteyttä. Varmista, että kansio on olemassa, ja yritä uudelleen.",
   "No code from your other device in {} yet. Wait for the folder to finish syncing, then try again.": "Kansiossa {} ei ole vielä koodia toiselta laitteeltasi. Odota, että kansio on synkronoitu, ja yritä uudelleen.",
   "Both devices use {}. One shows a code, the other types it.": "Molemmat laitteet käyttävät kansiota {}. Toinen näyttää koodin, toinen kirjoittaa sen.",
-  "Pick a shared folder first.": "Valitse ensin jaettu kansio."
+  "Pick a shared folder first.": "Valitse ensin jaettu kansio.",
+  "This theme pack is out of date. Download it again.": "Tämä teemapaketti on vanhentunut. Lataa se uudelleen.",
+  "This pack doesn't match this theme or its key.": "Tämä paketti ei vastaa tätä teemaa tai sen avainta."
 }

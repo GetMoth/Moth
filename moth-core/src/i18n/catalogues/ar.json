@@ -4478,5 +4478,7 @@
   "Can't reach {}. Make sure the folder is there, then try again.": "تعذّر الوصول إلى {}. تأكد من وجود المجلد، ثم حاول مرة أخرى.",
   "No code from your other device in {} yet. Wait for the folder to finish syncing, then try again.": "لا يوجد رمز من جهازك الآخر في {} حتى الآن. انتظر حتى تنتهي مزامنة المجلد، ثم حاول مرة أخرى.",
   "Both devices use {}. One shows a code, the other types it.": "يستخدم الجهازان {}. يعرض أحدهما رمزًا ويكتبه الآخر.",
-  "Pick a shared folder first.": "اختر مجلدًا مشتركًا أولًا."
+  "Pick a shared folder first.": "اختر مجلدًا مشتركًا أولًا.",
+  "This theme pack is out of date. Download it again.": "حزمة السمة هذه قديمة. نزّلها مرة أخرى.",
+  "This pack doesn't match this theme or its key.": "هذه الحزمة لا تطابق هذه السمة أو مفتاحها."
 }

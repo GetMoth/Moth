@@ -519,7 +519,19 @@ fn kind(inp: &TonightInput, kind: PickKind) -> Vec<(String, String)> {
 }
 
 fn only(games: Vec<ViewGame>) -> TonightInput {
-    TonightInput { games, queue: Vec::new(), ..input() }
+    let games = std::iter::once(game("hero", 0.0, 0.0)).chain(games).collect();
+    TonightInput { games, queue: Vec::new(), last_played_appid: Some("hero".into()), ..input() }
+}
+
+#[test]
+fn the_game_on_the_now_card_is_left_out_of_every_kind() {
+    let quiet = ViewGame { days_quiet: Some(70), ..game("same", 30.0, 38.0) };
+    let mut inp = only(vec![quiet.clone(), game("other", 2.0, 8.0)]);
+    inp.last_played_appid = Some("same".into());
+    assert_eq!(kind(&inp, PickKind::Short).into_iter().map(|p| p.0).collect::<Vec<_>>(), ["other"]);
+    assert!(kind(&inp, PickKind::Stopped).is_empty());
+    inp.last_played_appid = Some("hero".into());
+    assert_eq!(kind(&inp, PickKind::Stopped).into_iter().map(|p| p.0).collect::<Vec<_>>(), ["same"]);
 }
 
 #[test]

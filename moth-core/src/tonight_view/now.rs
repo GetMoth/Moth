@@ -72,6 +72,15 @@ fn now_game(inp: &TonightInput, g: &ViewGame, p: &Plan, extra_hours: f64, live: 
     }
 }
 
+/// The game the Now card shows: the one being recorded, else the last played, else the first owned.
+pub(super) fn focus_game<'a>(inp: &'a TonightInput, by_id: &HashMap<&str, &'a ViewGame>) -> Option<&'a ViewGame> {
+    inp.live
+        .as_ref()
+        .and_then(|l| by_id.get(l.appid.as_str()).copied())
+        .or_else(|| inp.last_played_appid.as_deref().and_then(|id| by_id.get(id).copied()))
+        .or_else(|| inp.games.iter().find(|g| !g.wishlist))
+}
+
 pub(super) fn now_view(inp: &TonightInput, by_id: &HashMap<&str, &ViewGame>, p: &Plan) -> NowView {
     let live_h = live_hours(inp);
     let state = match &inp.live {
@@ -79,12 +88,7 @@ pub(super) fn now_view(inp: &TonightInput, by_id: &HashMap<&str, &ViewGame>, p: 
         Some(_) => NowState::Recording,
         None => NowState::Idle,
     };
-    let focus = inp
-        .live
-        .as_ref()
-        .and_then(|l| by_id.get(l.appid.as_str()).copied())
-        .or_else(|| inp.last_played_appid.as_deref().and_then(|id| by_id.get(id).copied()))
-        .or_else(|| inp.games.iter().find(|g| !g.wishlist));
+    let focus = focus_game(inp, by_id);
     let game = focus.map(|g| {
         let live = state != NowState::Idle && inp.live.as_ref().is_some_and(|l| l.appid == g.appid);
         now_game(inp, g, p, if live { live_h } else { 0.0 }, live)

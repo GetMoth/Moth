@@ -3720,5 +3720,7 @@
   "Can't reach {}. Make sure the folder is there, then try again.": "Kan ikke nå {}. Sørg for, at mappen findes, og prøv igen.",
   "No code from your other device in {} yet. Wait for the folder to finish syncing, then try again.": "Ingen kode fra din anden enhed i {} endnu. Vent, til mappen er færdig med at synkronisere, og prøv igen.",
   "Both devices use {}. One shows a code, the other types it.": "Begge enheder bruger {}. Den ene viser en kode, den anden skriver den.",
-  "Pick a shared folder first.": "Vælg en delt mappe først."
+  "Pick a shared folder first.": "Vælg en delt mappe først.",
+  "This theme pack is out of date. Download it again.": "Denne temapakke er forældet. Download den igen.",
+  "This pack doesn't match this theme or its key.": "Denne pakke passer ikke til dette tema eller dets nøgle."
 }

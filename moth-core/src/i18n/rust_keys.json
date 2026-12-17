@@ -505,7 +505,7 @@
  {
   "key": "Add a theme key first. This pack needs one.",
   "placeholders": 0,
-  "where": "src-tauri/src/licence_commands.rs:207"
+  "where": "src-tauri/src/licence_commands.rs:208"
  },
  {
   "key": "Add as new game: {}",
@@ -5133,7 +5133,7 @@
  {
   "key": "Not a Moth theme pack.",
   "placeholders": 0,
-  "where": "src-tauri/src/licence_commands.rs:202"
+  "where": "src-tauri/src/licence_commands.rs:203"
  },
  {
   "key": "Not an Epic code. Paste the code from the page after sign-in.",
@@ -8639,7 +8639,7 @@
  {
   "key": "The theme pack couldn't be saved.",
   "placeholders": 0,
-  "where": "src-tauri/src/licence_commands.rs:208"
+  "where": "src-tauri/src/licence_commands.rs:209"
  },
  {
   "key": "The timer keeps running. This session moves to the game you pick.",
@@ -8725,7 +8725,7 @@
  {
   "key": "Theme pack added.",
   "placeholders": 0,
-  "where": "src-tauri/src/licence_commands.rs:205"
+  "where": "src-tauri/src/licence_commands.rs:206"
  },
  {
   "key": "Theme set to {}.",
@@ -9016,6 +9016,11 @@
   "where": "src-tauri/src/data_io/apply.rs:228"
  },
  {
+  "key": "This pack doesn't match this theme or its key.",
+  "placeholders": 0,
+  "where": "src-tauri/src/licence_commands.rs:213"
+ },
+ {
   "key": "This reminder needs a game.",
   "placeholders": 0,
   "where": "src-tauri/src/notify_permission.rs:59"
@@ -9029,6 +9034,11 @@
   "key": "This session's start time can't be read, so it can only be deleted.",
   "placeholders": 0,
   "where": "src-tauri/src/year_edit.rs:73"
+ },
+ {
+  "key": "This theme pack is out of date. Download it again.",
+  "placeholders": 0,
+  "where": "src-tauri/src/licence_commands.rs:210"
  },
  {
   "key": "This works only if your Switch is already set up in Nintendo's Parental Controls app. Moth won't ask you to set that up just for this.",

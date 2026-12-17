@@ -3982,5 +3982,7 @@
   "Can't reach {}. Make sure the folder is there, then try again.": "Nevar piekļūt {}. Pārliecinies, ka mape ir vietā, un mēģini vēlreiz.",
   "No code from your other device in {} yet. Wait for the folder to finish syncing, then try again.": "Mapē {} vēl nav koda no tavas otras ierīces. Pagaidi, līdz mape beidz sinhronizēties, un mēģini vēlreiz.",
   "Both devices use {}. One shows a code, the other types it.": "Abas ierīces izmanto {}. Viena rāda kodu, otra to ieraksta.",
-  "Pick a shared folder first.": "Vispirms izvēlies koplietotu mapi."
+  "Pick a shared folder first.": "Vispirms izvēlies koplietotu mapi.",
+  "This theme pack is out of date. Download it again.": "Šī motīvu pakotne ir novecojusi. Lejupielādē to vēlreiz.",
+  "This pack doesn't match this theme or its key.": "Šī pakotne neatbilst šim motīvam vai tā atslēgai."
 }
