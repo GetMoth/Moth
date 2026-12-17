@@ -508,6 +508,160 @@
         ]
       }
     ],
+    "kinds": [
+      {
+        "kind": "short",
+        "label": "ألعاب قصيرة",
+        "line": "ألعاب يمكنك إنهاؤها في بضع أمسيات بوتيرتك.",
+        "empty_note": "لا توجد ألعاب قصيرة لاقتراحها الآن.",
+        "picks": [
+          {
+            "appid": "1283400",
+            "name": "Tunic",
+            "tag_key": "Short game",
+            "tag": "لعبة قصيرة",
+            "why": "بقي حوالي 3.5h. حوالي أمسيتان.",
+            "score": 0.0,
+            "glow": {
+              "brightness": 0.8750125,
+              "saturate": 0.832625,
+              "ring": "soft",
+              "pool": 0.5543750000000001,
+              "pull": 0.5543750000000001,
+              "moths": [
+                {
+                  "duration_s": 2.6,
+                  "delay_s": -0.0,
+                  "reverse": false,
+                  "size_px": 3.6,
+                  "colour": "#ffd08c",
+                  "flutter_s": 0.6
+                }
+              ]
+            },
+            "not_installed": false
+          },
+          {
+            "appid": "1092790",
+            "name": "Inscryption",
+            "tag_key": "Short game",
+            "tag": "لعبة قصيرة",
+            "why": "بقي حوالي 6h. حوالي 3 أمسيات.",
+            "score": 0.0,
+            "glow": {
+              "brightness": 0.6890000000000001,
+              "saturate": 0.59,
+              "ring": "none",
+              "pool": 0.0,
+              "pull": 0.15000000000000002,
+              "moths": []
+            },
+            "not_installed": false
+          }
+        ]
+      },
+      {
+        "kind": "stopped",
+        "label": "توقفت عن لعبها",
+        "line": "ألعاب توقفت عنها قبل النهاية. عُد إلى إحداها.",
+        "empty_note": "لا توجد ألعاب متوقفة للعودة إليها.",
+        "picks": [
+          {
+            "appid": "1245620",
+            "name": "Elden Ring",
+            "tag_key": "Stopped playing",
+            "tag": "توقفت عن لعبها",
+            "why": "آخر لعب قبل 13 أسبوعًا. 48h من اللعب. غير مثبّتة.",
+            "score": 0.0,
+            "glow": {
+              "brightness": 0.62,
+              "saturate": 0.5,
+              "ring": "none",
+              "pool": 0.0,
+              "pull": 0.0,
+              "moths": []
+            },
+            "not_installed": true
+          },
+          {
+            "appid": "367520",
+            "name": "Hollow Knight",
+            "tag_key": "Stopped playing",
+            "tag": "توقفت عن لعبها",
+            "why": "آخر لعب قبل 10 أسابيع. 31h من اللعب.",
+            "score": 0.0,
+            "glow": {
+              "brightness": 0.62,
+              "saturate": 0.5,
+              "ring": "none",
+              "pool": 0.0,
+              "pull": 0.0,
+              "moths": []
+            },
+            "not_installed": false
+          }
+        ]
+      },
+      {
+        "kind": "gems",
+        "label": "جواهر مخفية",
+        "line": "ألعاب تملكها منذ فترة ولم تلعبها قط.",
+        "empty_note": "لا توجد ألعاب غير ملعوبة بانتظارك.",
+        "picks": [
+          {
+            "appid": "1593500",
+            "name": "God of War",
+            "tag_key": "Hidden gem",
+            "tag": "لم تُلعب أبدًا",
+            "why": "تملكها منذ ما قبل مارس 2026.",
+            "score": 0.0,
+            "glow": {
+              "brightness": 0.62,
+              "saturate": 0.5,
+              "ring": "none",
+              "pool": 0.0,
+              "pull": 0.0,
+              "moths": []
+            },
+            "not_installed": false
+          },
+          {
+            "appid": "1091500",
+            "name": "Cyberpunk 2077",
+            "tag_key": "Hidden gem",
+            "tag": "لم تُلعب أبدًا",
+            "why": "تملكها منذ مايو 2026. غير مثبّتة.",
+            "score": 0.0,
+            "glow": {
+              "brightness": 0.62,
+              "saturate": 0.5,
+              "ring": "none",
+              "pool": 0.0,
+              "pull": 0.0,
+              "moths": []
+            },
+            "not_installed": true
+          },
+          {
+            "appid": "1868140",
+            "name": "Dave the Diver",
+            "tag_key": "Hidden gem",
+            "tag": "لم تُلعب أبدًا",
+            "why": "تملكها منذ يونيو 2026. غير مثبّتة.",
+            "score": 0.0,
+            "glow": {
+              "brightness": 0.62,
+              "saturate": 0.5,
+              "ring": "none",
+              "pool": 0.0,
+              "pull": 0.0,
+              "moths": []
+            },
+            "not_installed": true
+          }
+        ]
+      }
+    ],
     "chosen": null,
     "empty_note": null
   },
@@ -1299,9 +1453,19 @@
       "hours_label": "8h بعد أسبوعين"
     },
     {
+      "appid": "1283400",
+      "name": "Tunic",
+      "hours_label": "6.5h بعد أسبوعين"
+    },
+    {
       "appid": "1205520",
       "name": "Pentiment",
       "hours_label": "3.2h بعد أسبوعين"
+    },
+    {
+      "appid": "1145360",
+      "name": "Hades",
+      "hours_label": "2h بعد أسبوعين"
     }
   ],
   "notes": [
@@ -1372,6 +1536,35 @@
         },
         {
           "text": "61h",
+          "mono": true
+        },
+        {
+          "text": ". العبها مجددًا أو أجّلها.",
+          "mono": false
+        }
+      ]
+    },
+    {
+      "appid": "1092790",
+      "name": "Inscryption",
+      "kind": "going_dark",
+      "kind_label": "توشك أن تتوقف",
+      "title": "لم تُلعب Inscryption مؤخرًا",
+      "line": [
+        {
+          "text": "أيام منذ آخر لعب: ",
+          "mono": false
+        },
+        {
+          "text": "20",
+          "mono": true
+        },
+        {
+          "text": "، والإجمالي ",
+          "mono": false
+        },
+        {
+          "text": "6h",
           "mono": true
         },
         {

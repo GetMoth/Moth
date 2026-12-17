@@ -512,3 +512,51 @@ fn coming_up_is_chronological_with_released_games() {
     assert_eq!(v.filters.len(), 3);
     assert_eq!(v.title, "Wishlist");
 }
+
+fn kind(inp: &TonightInput, kind: PickKind) -> Vec<(String, String)> {
+    let v = build(inp);
+    v.picks.kinds.into_iter().find(|k| k.kind == kind).unwrap().picks.into_iter().map(|p| (p.appid, p.why)).collect()
+}
+
+fn only(games: Vec<ViewGame>) -> TonightInput {
+    TonightInput { games, queue: Vec::new(), ..input() }
+}
+
+#[test]
+fn short_games_list_the_least_left_first_and_leave_out_the_ones_being_played() {
+    let inp = only(vec![game("two", 8.0, 10.0), game("six", 4.0, 10.0), game("long", 1.0, 40.0), ViewGame { playing: true, ..game("now", 9.0, 10.0) }]);
+    assert_eq!(kind(&inp, PickKind::Short), [("two".into(), "About 2h left. About 2 evenings.".into()), ("six".into(), "About 6h left. About 5 evenings.".into())]);
+}
+
+#[test]
+fn stopped_games_list_the_most_hours_in_first_and_skip_finished_and_set_aside() {
+    let quiet = |id: &str, played: f64, days: i64| ViewGame { days_quiet: Some(days), ..game(id, played, 80.0) };
+    let inp = only(vec![
+        quiet("small", 12.0, 70),
+        quiet("big", 61.0, 63),
+        quiet("recent", 90.0, 10),
+        ViewGame { status: PullStatus::SetAside, ..quiet("aside", 70.0, 200) },
+        ViewGame { status: PullStatus::Finished, ..quiet("done", 80.0, 200) },
+    ]);
+    assert_eq!(kind(&inp, PickKind::Stopped), [("big".into(), "Played 9 weeks ago. 61h in.".into()), ("small".into(), "Played 10 weeks ago. 12h in.".into())]);
+}
+
+#[test]
+fn hidden_gems_list_the_longest_owned_first_and_skip_played_and_recent_games() {
+    let owned = |id: &str, played: f64, quiet: Option<i64>, y, m, before| ViewGame {
+        days_quiet: quiet,
+        owned_since: Some(crate::year_view::OwnedSince { date: NaiveDate::from_ymd_opt(y, m, 3).unwrap(), before }),
+        ..game(id, played, 20.0)
+    };
+    let inp = only(vec![
+        owned("late", 0.0, None, 2026, 3, false),
+        owned("old", 0.0, None, 2025, 3, false),
+        owned("base", 0.0, None, 2025, 11, true),
+        owned("once", 0.5, Some(300), 2024, 1, false),
+        owned("new", 0.0, None, 2026, 9, false),
+    ]);
+    assert_eq!(
+        kind(&inp, PickKind::Gems),
+        [("old".into(), "Owned since March 2025.".into()), ("base".into(), "Owned since before November 2025.".into()), ("late".into(), "Owned since March 2026.".into())]
+    );
+}

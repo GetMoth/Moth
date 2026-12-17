@@ -47,21 +47,38 @@ fn seen(snapshots: &[Snapshot]) -> Seen<'_> {
     Seen { first_seen, baseline }
 }
 
+/// The day a store's sync first listed a game, and whether that was the store's first sync (or the person said
+/// they had it before), so the game was owned earlier than `date`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct OwnedSince {
+    pub date: NaiveDate,
+    pub before: bool,
+}
+
+/// One entry per copy (appid) from the day each was first listed. A stored decision overrides the guess.
+pub fn owned_since<'a>(first_seen: impl IntoIterator<Item = (&'a str, NaiveDate)>, decisions: &HashMap<String, Decision>) -> HashMap<String, OwnedSince> {
+    let first_seen: Vec<(&str, NaiveDate)> = first_seen.into_iter().collect();
+    let mut baseline: HashMap<&str, NaiveDate> = HashMap::new();
+    for (appid, at) in &first_seen {
+        let base = baseline.entry(store_of(appid)).or_insert(*at);
+        *base = (*base).min(*at);
+    }
+    first_seen
+        .into_iter()
+        .map(|(appid, date)| {
+            let before = baseline.get(store_of(appid)) == Some(&date) || decisions.get(appid) == Some(&Decision::Before);
+            (appid.to_string(), OwnedSince { date, before })
+        })
+        .collect()
+}
+
 /// One verdict per copy (appid) that appears in any snapshot. Games no sync
 /// saw (hand-registered) are absent. A stored decision overrides the guess.
 pub fn acquisitions(snapshots: &[Snapshot], decisions: &HashMap<String, Decision>) -> HashMap<String, Acquired> {
-    let Seen { first_seen, baseline } = seen(snapshots);
-    first_seen
+    let Seen { first_seen, .. } = seen(snapshots);
+    owned_since(first_seen.iter().map(|(appid, at)| (*appid, *at)), decisions)
         .into_iter()
-        .map(|(appid, at)| {
-            let is_baseline = baseline.get(store_of(appid)) == Some(&at);
-            let verdict = match decisions.get(appid) {
-                Some(Decision::Before) => Acquired::AlreadyHad,
-                _ if is_baseline => Acquired::AlreadyHad,
-                _ => Acquired::Added(at),
-            };
-            (appid.to_string(), verdict)
-        })
+        .map(|(appid, owned)| (appid, if owned.before { Acquired::AlreadyHad } else { Acquired::Added(owned.date) }))
         .collect()
 }
 

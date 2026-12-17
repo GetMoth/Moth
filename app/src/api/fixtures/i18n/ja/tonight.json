@@ -508,6 +508,160 @@
         ]
       }
     ],
+    "kinds": [
+      {
+        "kind": "short",
+        "label": "短いゲーム",
+        "line": "自分のペースで数晩あれば終えられるゲームです。",
+        "empty_note": "今おすすめできる短いゲームはありません。",
+        "picks": [
+          {
+            "appid": "1283400",
+            "name": "Tunic",
+            "tag_key": "Short game",
+            "tag": "短いゲーム",
+            "why": "残り約 3.5h です。 約2晩。",
+            "score": 0.0,
+            "glow": {
+              "brightness": 0.8750125,
+              "saturate": 0.832625,
+              "ring": "soft",
+              "pool": 0.5543750000000001,
+              "pull": 0.5543750000000001,
+              "moths": [
+                {
+                  "duration_s": 2.6,
+                  "delay_s": -0.0,
+                  "reverse": false,
+                  "size_px": 3.6,
+                  "colour": "#ffd08c",
+                  "flutter_s": 0.6
+                }
+              ]
+            },
+            "not_installed": false
+          },
+          {
+            "appid": "1092790",
+            "name": "Inscryption",
+            "tag_key": "Short game",
+            "tag": "短いゲーム",
+            "why": "残り約 6h です。 約3晩。",
+            "score": 0.0,
+            "glow": {
+              "brightness": 0.6890000000000001,
+              "saturate": 0.59,
+              "ring": "none",
+              "pool": 0.0,
+              "pull": 0.15000000000000002,
+              "moths": []
+            },
+            "not_installed": false
+          }
+        ]
+      },
+      {
+        "kind": "stopped",
+        "label": "遊ぶのをやめたゲーム",
+        "line": "最後まで遊ばずに止めたゲームです。どれか再開しましょう。",
+        "empty_note": "再開できる中断したゲームはありません。",
+        "picks": [
+          {
+            "appid": "1245620",
+            "name": "Elden Ring",
+            "tag_key": "Stopped playing",
+            "tag": "遊ぶのをやめたゲーム",
+            "why": "13週間前にプレイしました。 48hプレイ済み。 未インストール。",
+            "score": 0.0,
+            "glow": {
+              "brightness": 0.62,
+              "saturate": 0.5,
+              "ring": "none",
+              "pool": 0.0,
+              "pull": 0.0,
+              "moths": []
+            },
+            "not_installed": true
+          },
+          {
+            "appid": "367520",
+            "name": "Hollow Knight",
+            "tag_key": "Stopped playing",
+            "tag": "遊ぶのをやめたゲーム",
+            "why": "10週間前にプレイしました。 31hプレイ済み。",
+            "score": 0.0,
+            "glow": {
+              "brightness": 0.62,
+              "saturate": 0.5,
+              "ring": "none",
+              "pool": 0.0,
+              "pull": 0.0,
+              "moths": []
+            },
+            "not_installed": false
+          }
+        ]
+      },
+      {
+        "kind": "gems",
+        "label": "隠れた名作",
+        "line": "しばらく前から持っていて、一度も遊んでいないゲームです。",
+        "empty_note": "未プレイのゲームはありません。",
+        "picks": [
+          {
+            "appid": "1593500",
+            "name": "God of War",
+            "tag_key": "Hidden gem",
+            "tag": "未プレイ",
+            "why": "3月 2026より前から所有しています。",
+            "score": 0.0,
+            "glow": {
+              "brightness": 0.62,
+              "saturate": 0.5,
+              "ring": "none",
+              "pool": 0.0,
+              "pull": 0.0,
+              "moths": []
+            },
+            "not_installed": false
+          },
+          {
+            "appid": "1091500",
+            "name": "Cyberpunk 2077",
+            "tag_key": "Hidden gem",
+            "tag": "未プレイ",
+            "why": "5月 2026から所有しています。 未インストール。",
+            "score": 0.0,
+            "glow": {
+              "brightness": 0.62,
+              "saturate": 0.5,
+              "ring": "none",
+              "pool": 0.0,
+              "pull": 0.0,
+              "moths": []
+            },
+            "not_installed": true
+          },
+          {
+            "appid": "1868140",
+            "name": "Dave the Diver",
+            "tag_key": "Hidden gem",
+            "tag": "未プレイ",
+            "why": "6月 2026から所有しています。 未インストール。",
+            "score": 0.0,
+            "glow": {
+              "brightness": 0.62,
+              "saturate": 0.5,
+              "ring": "none",
+              "pool": 0.0,
+              "pull": 0.0,
+              "moths": []
+            },
+            "not_installed": true
+          }
+        ]
+      }
+    ],
     "chosen": null,
     "empty_note": null
   },
@@ -1299,9 +1453,19 @@
       "hours_label": "直近2週間で8h"
     },
     {
+      "appid": "1283400",
+      "name": "Tunic",
+      "hours_label": "直近2週間で6.5h"
+    },
+    {
       "appid": "1205520",
       "name": "Pentiment",
       "hours_label": "直近2週間で3.2h"
+    },
+    {
+      "appid": "1145360",
+      "name": "Hades",
+      "hours_label": "直近2週間で2h"
     }
   ],
   "notes": [
@@ -1372,6 +1536,35 @@
         },
         {
           "text": "61h",
+          "mono": true
+        },
+        {
+          "text": "。もう一度プレイするか、保留にしてください。",
+          "mono": false
+        }
+      ]
+    },
+    {
+      "appid": "1092790",
+      "name": "Inscryption",
+      "kind": "going_dark",
+      "kind_label": "遠ざかっている",
+      "title": "Inscryption は最近プレイしていません",
+      "line": [
+        {
+          "text": "最後にプレイして ",
+          "mono": false
+        },
+        {
+          "text": "20",
+          "mono": true
+        },
+        {
+          "text": " 日、これまでに ",
+          "mono": false
+        },
+        {
+          "text": "6h",
           "mono": true
         },
         {

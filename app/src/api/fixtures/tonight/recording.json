@@ -508,6 +508,160 @@
         ]
       }
     ],
+    "kinds": [
+      {
+        "kind": "short",
+        "label": "Short games",
+        "line": "Games you could finish in a few evenings at your pace.",
+        "empty_note": "No short games to suggest right now.",
+        "picks": [
+          {
+            "appid": "1283400",
+            "name": "Tunic",
+            "tag_key": "Short game",
+            "tag": "Short game",
+            "why": "About 3.5h left. About 2 evenings.",
+            "score": 0.0,
+            "glow": {
+              "brightness": 0.8750125,
+              "saturate": 0.832625,
+              "ring": "soft",
+              "pool": 0.5543750000000001,
+              "pull": 0.5543750000000001,
+              "moths": [
+                {
+                  "duration_s": 2.6,
+                  "delay_s": -0.0,
+                  "reverse": false,
+                  "size_px": 3.6,
+                  "colour": "#ffd08c",
+                  "flutter_s": 0.6
+                }
+              ]
+            },
+            "not_installed": false
+          },
+          {
+            "appid": "1092790",
+            "name": "Inscryption",
+            "tag_key": "Short game",
+            "tag": "Short game",
+            "why": "About 6h left. About 3 evenings.",
+            "score": 0.0,
+            "glow": {
+              "brightness": 0.6890000000000001,
+              "saturate": 0.59,
+              "ring": "none",
+              "pool": 0.0,
+              "pull": 0.15000000000000002,
+              "moths": []
+            },
+            "not_installed": false
+          }
+        ]
+      },
+      {
+        "kind": "stopped",
+        "label": "Stopped playing",
+        "line": "Games you stopped before the end. Pick one back up.",
+        "empty_note": "No stopped games to pick back up.",
+        "picks": [
+          {
+            "appid": "1245620",
+            "name": "Elden Ring",
+            "tag_key": "Stopped playing",
+            "tag": "Stopped playing",
+            "why": "Played 13 weeks ago. 48h in. Not installed.",
+            "score": 0.0,
+            "glow": {
+              "brightness": 0.62,
+              "saturate": 0.5,
+              "ring": "none",
+              "pool": 0.0,
+              "pull": 0.0,
+              "moths": []
+            },
+            "not_installed": true
+          },
+          {
+            "appid": "367520",
+            "name": "Hollow Knight",
+            "tag_key": "Stopped playing",
+            "tag": "Stopped playing",
+            "why": "Played 10 weeks ago. 31h in.",
+            "score": 0.0,
+            "glow": {
+              "brightness": 0.62,
+              "saturate": 0.5,
+              "ring": "none",
+              "pool": 0.0,
+              "pull": 0.0,
+              "moths": []
+            },
+            "not_installed": false
+          }
+        ]
+      },
+      {
+        "kind": "gems",
+        "label": "Hidden gems",
+        "line": "Games you've owned a while and never played.",
+        "empty_note": "No unplayed games waiting.",
+        "picks": [
+          {
+            "appid": "1593500",
+            "name": "God of War",
+            "tag_key": "Hidden gem",
+            "tag": "Never played",
+            "why": "Owned since before March 2026.",
+            "score": 0.0,
+            "glow": {
+              "brightness": 0.62,
+              "saturate": 0.5,
+              "ring": "none",
+              "pool": 0.0,
+              "pull": 0.0,
+              "moths": []
+            },
+            "not_installed": false
+          },
+          {
+            "appid": "1091500",
+            "name": "Cyberpunk 2077",
+            "tag_key": "Hidden gem",
+            "tag": "Never played",
+            "why": "Owned since May 2026. Not installed.",
+            "score": 0.0,
+            "glow": {
+              "brightness": 0.62,
+              "saturate": 0.5,
+              "ring": "none",
+              "pool": 0.0,
+              "pull": 0.0,
+              "moths": []
+            },
+            "not_installed": true
+          },
+          {
+            "appid": "1868140",
+            "name": "Dave the Diver",
+            "tag_key": "Hidden gem",
+            "tag": "Never played",
+            "why": "Owned since June 2026. Not installed.",
+            "score": 0.0,
+            "glow": {
+              "brightness": 0.62,
+              "saturate": 0.5,
+              "ring": "none",
+              "pool": 0.0,
+              "pull": 0.0,
+              "moths": []
+            },
+            "not_installed": true
+          }
+        ]
+      }
+    ],
     "chosen": null,
     "empty_note": null
   },
@@ -1313,9 +1467,19 @@
       "hours_label": "8h in 2 weeks"
     },
     {
+      "appid": "1283400",
+      "name": "Tunic",
+      "hours_label": "6.5h in 2 weeks"
+    },
+    {
       "appid": "1205520",
       "name": "Pentiment",
       "hours_label": "3.2h in 2 weeks"
+    },
+    {
+      "appid": "1145360",
+      "name": "Hades",
+      "hours_label": "2h in 2 weeks"
     }
   ],
   "notes": [
@@ -1382,6 +1546,31 @@
         },
         {
           "text": "61h",
+          "mono": true
+        },
+        {
+          "text": " in all. Play it again or set it aside.",
+          "mono": false
+        }
+      ]
+    },
+    {
+      "appid": "1092790",
+      "name": "Inscryption",
+      "kind": "going_dark",
+      "kind_label": "Going inactive",
+      "title": "Inscryption hasn't been played lately",
+      "line": [
+        {
+          "text": "20",
+          "mono": true
+        },
+        {
+          "text": " days since you played, ",
+          "mono": false
+        },
+        {
+          "text": "6h",
           "mono": true
         },
         {

@@ -188,6 +188,13 @@ pub fn load_snapshots(conn: &Connection, store_account: &str) -> Result<Vec<Snap
     Ok(out)
 }
 
+/// The first day each game appears in the bucket's snapshots.
+pub fn first_seen_days(conn: &Connection, store_account: &str) -> Result<HashMap<String, chrono::NaiveDate>> {
+    let mut stmt = conn.prepare_cached("SELECT appid, MIN(at) FROM library_snapshot_games WHERE store_account = ?1 GROUP BY appid")?;
+    let rows: Vec<(String, String)> = stmt.query_map([store_account], |r| Ok((r.get(0)?, r.get(1)?)))?.collect::<rusqlite::Result<_>>()?;
+    Ok(rows.into_iter().filter_map(|(appid, at)| crate::dateutil::try_parse_date(&at).map(|day| (appid, day))).collect())
+}
+
 fn edge_snapshot(conn: &Connection, store_account: &str, newest: bool) -> Result<Option<(String, chrono::NaiveDate, i64)>> {
     let sql = format!("SELECT at, total_minutes FROM library_snapshots WHERE store_account = ?1 ORDER BY at {}", if newest { "DESC" } else { "ASC" });
     let mut stmt = conn.prepare(&sql)?;

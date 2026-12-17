@@ -508,6 +508,160 @@
         ]
       }
     ],
+    "kinds": [
+      {
+        "kind": "short",
+        "label": "Rövid játékok",
+        "line": "Játékok, amelyeket a saját tempódban pár este alatt befejezhetsz.",
+        "empty_note": "Most nincs javasolható rövid játék.",
+        "picks": [
+          {
+            "appid": "1283400",
+            "name": "Tunic",
+            "tag_key": "Short game",
+            "tag": "Rövid játék",
+            "why": "Kb. 3.5h van hátra. Kb. 2 este.",
+            "score": 0.0,
+            "glow": {
+              "brightness": 0.8750125,
+              "saturate": 0.832625,
+              "ring": "soft",
+              "pool": 0.5543750000000001,
+              "pull": 0.5543750000000001,
+              "moths": [
+                {
+                  "duration_s": 2.6,
+                  "delay_s": -0.0,
+                  "reverse": false,
+                  "size_px": 3.6,
+                  "colour": "#ffd08c",
+                  "flutter_s": 0.6
+                }
+              ]
+            },
+            "not_installed": false
+          },
+          {
+            "appid": "1092790",
+            "name": "Inscryption",
+            "tag_key": "Short game",
+            "tag": "Rövid játék",
+            "why": "Kb. 6h van hátra. Kb. 3 este.",
+            "score": 0.0,
+            "glow": {
+              "brightness": 0.6890000000000001,
+              "saturate": 0.59,
+              "ring": "none",
+              "pool": 0.0,
+              "pull": 0.15000000000000002,
+              "moths": []
+            },
+            "not_installed": false
+          }
+        ]
+      },
+      {
+        "kind": "stopped",
+        "label": "Abbahagyott játékok",
+        "line": "Játékok, amelyeket a vége előtt abbahagytál. Folytass egyet.",
+        "empty_note": "Nincs abbahagyott játék, amihez vissza lehetne térni.",
+        "picks": [
+          {
+            "appid": "1245620",
+            "name": "Elden Ring",
+            "tag_key": "Stopped playing",
+            "tag": "Abbahagyott játékok",
+            "why": "Játszva 13 hete. 48h játszva. Nincs telepítve.",
+            "score": 0.0,
+            "glow": {
+              "brightness": 0.62,
+              "saturate": 0.5,
+              "ring": "none",
+              "pool": 0.0,
+              "pull": 0.0,
+              "moths": []
+            },
+            "not_installed": true
+          },
+          {
+            "appid": "367520",
+            "name": "Hollow Knight",
+            "tag_key": "Stopped playing",
+            "tag": "Abbahagyott játékok",
+            "why": "Játszva 10 hete. 31h játszva.",
+            "score": 0.0,
+            "glow": {
+              "brightness": 0.62,
+              "saturate": 0.5,
+              "ring": "none",
+              "pool": 0.0,
+              "pull": 0.0,
+              "moths": []
+            },
+            "not_installed": false
+          }
+        ]
+      },
+      {
+        "kind": "gems",
+        "label": "Rejtett gyöngyszemek",
+        "line": "Játékok, amelyek már régóta megvannak, de sosem játszottál velük.",
+        "empty_note": "Nem vár játszatlan játék.",
+        "picks": [
+          {
+            "appid": "1593500",
+            "name": "God of War",
+            "tag_key": "Hidden gem",
+            "tag": "Sosem játszottad",
+            "why": "Megvan már március 2026 előtt óta.",
+            "score": 0.0,
+            "glow": {
+              "brightness": 0.62,
+              "saturate": 0.5,
+              "ring": "none",
+              "pool": 0.0,
+              "pull": 0.0,
+              "moths": []
+            },
+            "not_installed": false
+          },
+          {
+            "appid": "1091500",
+            "name": "Cyberpunk 2077",
+            "tag_key": "Hidden gem",
+            "tag": "Sosem játszottad",
+            "why": "Megvan máj. 2026 óta. Nincs telepítve.",
+            "score": 0.0,
+            "glow": {
+              "brightness": 0.62,
+              "saturate": 0.5,
+              "ring": "none",
+              "pool": 0.0,
+              "pull": 0.0,
+              "moths": []
+            },
+            "not_installed": true
+          },
+          {
+            "appid": "1868140",
+            "name": "Dave the Diver",
+            "tag_key": "Hidden gem",
+            "tag": "Sosem játszottad",
+            "why": "Megvan június 2026 óta. Nincs telepítve.",
+            "score": 0.0,
+            "glow": {
+              "brightness": 0.62,
+              "saturate": 0.5,
+              "ring": "none",
+              "pool": 0.0,
+              "pull": 0.0,
+              "moths": []
+            },
+            "not_installed": true
+          }
+        ]
+      }
+    ],
     "chosen": null,
     "empty_note": null
   },
@@ -1299,9 +1453,19 @@
       "hours_label": "8h 2 hét múlva"
     },
     {
+      "appid": "1283400",
+      "name": "Tunic",
+      "hours_label": "6.5h 2 hét múlva"
+    },
+    {
       "appid": "1205520",
       "name": "Pentiment",
       "hours_label": "3.2h 2 hét múlva"
+    },
+    {
+      "appid": "1145360",
+      "name": "Hades",
+      "hours_label": "2h 2 hét múlva"
     }
   ],
   "notes": [
@@ -1368,6 +1532,31 @@
         },
         {
           "text": "61h",
+          "mono": true
+        },
+        {
+          "text": ". Játssz újra, vagy tedd félre.",
+          "mono": false
+        }
+      ]
+    },
+    {
+      "appid": "1092790",
+      "name": "Inscryption",
+      "kind": "going_dark",
+      "kind_label": "Inaktívvá válik",
+      "title": "A(z) Inscryption mostanában nem volt játszva",
+      "line": [
+        {
+          "text": "20",
+          "mono": true
+        },
+        {
+          "text": " napja játszottál, összesen ",
+          "mono": false
+        },
+        {
+          "text": "6h",
           "mono": true
         },
         {

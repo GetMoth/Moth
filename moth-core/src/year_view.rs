@@ -174,7 +174,7 @@ pub use card::{CardStat, CardView, DeltaChip, Identity, TopGame};
 pub use glance::{GlanceCard, ShelfBalance};
 pub use progress::{ProgressGroup, ProgressKind, ProgressStat, SameTop, ProgressStrip, ProgressUnit, ProgressZoom, ZoomBar, ZoomSpan};
 pub use overview::{CellKind, Chapter, ChapterGame, ChapterNav, CoverRef, MonthCell, OverviewView, RewindScopeRef};
-pub use acquired::{acquisitions, combine as combine_acquired, pending_batches, Batch, Decision, ASK_ABOVE};
+pub use acquired::{acquisitions, combine as combine_acquired, owned_since, pending_batches, Batch, Decision, OwnedSince, ASK_ABOVE};
 pub use standing::{PlayerType, TitleBadge};
 pub use collection::*;
 pub use games::*;

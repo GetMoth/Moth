@@ -8,6 +8,7 @@ use crate::estimate::Estimate;
 use crate::glow::PullStatus;
 use crate::goal::{GameGoal, Length, Mode, Play};
 use crate::tonight_view::{build, GoalIn, LiveIn, TonightInput, ViewGame};
+use crate::year_view::OwnedSince;
 
 const SILKSONG: &str = "1030300";
 const PENTIMENT: &str = "1205520";
@@ -46,14 +47,23 @@ fn date(m: u32, d: u32) -> NaiveDate {
 /// only the knobs passed to `scene` differ.
 fn base() -> TonightInput {
     let mut games = vec![
-        game(SILKSONG, "Hollow Knight: Silksong", 27.3, 13, Some(39.0), 0),
+        ViewGame { playing: true, ..game(SILKSONG, "Hollow Knight: Silksong", 27.3, 13, Some(39.0), 0) },
         game(PENTIMENT, "Pentiment", 3.2, 2, Some(15.0), 9),
         game("632470", "Disco Elysium", 0.0, 0, Some(24.0), 40),
         game("753640", "Outer Wilds", 9.5, 6, Some(18.0), 3),
         game("1086940", "Baldur's Gate 3", 61.0, 28, Some(110.0), 27),
         ViewGame { endless: true, ..game("2379780", "Balatro", 14.0, 12, None, 1) },
+        ViewGame { pick_candidate: false, ..game("1283400", "Tunic", 6.5, 5, Some(10.0), 12) },
+        ViewGame { pick_candidate: false, ..game("1092790", "Inscryption", 6.0, 4, Some(12.0), 20) },
+        ViewGame { pick_candidate: false, ..game("1145360", "Hades", 2.0, 2, Some(22.0), 8) },
+        ViewGame { pick_candidate: false, ..game("367520", "Hollow Knight", 31.0, 14, Some(65.0), 71) },
+        ViewGame { pick_candidate: false, ..game("1245620", "Elden Ring", 48.0, 20, Some(100.0), 95) },
+        ViewGame { pick_candidate: false, owned_since: Some(OwnedSince { date: date(3, 3), before: true }), ..game("1593500", "God of War", 0.0, 0, Some(20.0), 0) },
+        ViewGame { pick_candidate: false, owned_since: Some(OwnedSince { date: date(5, 20), before: false }), ..game("1091500", "Cyberpunk 2077", 0.0, 0, Some(26.0), 0) },
+        ViewGame { pick_candidate: false, owned_since: Some(OwnedSince { date: date(6, 9), before: false }), ..game("1868140", "Dave the Diver", 0.0, 0, Some(14.0), 0) },
     ];
-    let installed = [SILKSONG, PENTIMENT, "753640", "2379780"];
+    games.iter_mut().filter(|g| g.owned_since.is_some()).for_each(|g| g.days_quiet = None);
+    let installed = [SILKSONG, PENTIMENT, "753640", "2379780", "1283400", "1092790", "367520", "1593500"];
     games.iter_mut().for_each(|g| g.installed = Some(installed.contains(&g.appid.as_str())));
     games.extend([wish("1145350", "Hades II", -1, Some(26.0)), wish("2769570", "Fable", 150, None), wish("1663850", "Replaced", 34, Some(8.0)), wish("1569580", "Blue Prince", -534, Some(40.0)), wish("1903340", "Clair Obscur: Expedition 33", -520, Some(33.0)), wish("2592160", "Dispatch", -339, Some(9.0))]);
     let day_hours: BTreeMap<_, _> = (15..=20).map(|d| (d, 1.0)).chain([(21, 2.1), (22, 0.6), (23, 3.4), (24, 1.2), (25, 2.6), (26, 0.3)]).map(|(d, h)| (date(9, d), h)).chain((29..=31).map(|d| (date(8, d), 1.25))).chain((1..=13).map(|d| (date(9, d), 1.25))).collect();

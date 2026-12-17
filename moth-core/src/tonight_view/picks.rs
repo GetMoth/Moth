@@ -1,8 +1,16 @@
 use std::collections::HashMap;
 
+use chrono::Datelike;
 
 use crate::format::fh;
-use crate::tonight::{picks, usual_session_hours, TonightGame, NOT_INSTALLED, SLOTS};
+use crate::tonight::{picks, usual_session_hours, TonightGame, NOT_INSTALLED, PICK_COUNT, SLOTS};
+use crate::year_view::dates::month_full_n;
+
+const SHORT_LEFT_HOURS: f64 = 8.0;
+const STOPPED_AFTER_DAYS: i64 = 42;
+const GEM_OWNED_DAYS: i64 = 90;
+const WEEKS_UP_TO_DAYS: i64 = 120;
+const MONTHS_UP_TO_DAYS: i64 = 365;
 
 
 use super::*;
@@ -45,7 +53,70 @@ pub(super) fn picks_view(inp: &TonightInput, by_id: &HashMap<&str, &ViewGame>) -
         .collect();
     let chosen = inp.chosen_label.as_deref().and_then(|l| slots.iter().position(|s: &SlotPicks| s.label == l)).map(|i| i as u32);
     let empty_note = slots.iter().all(|s| s.picks.is_empty()).then(|| tr(inp.lang, "Nothing to pick from yet. Put a game in the queue or start one."));
-    PicksView { usual_label: fh(usual_session_hours(inp.total_session_hours, inp.session_count)), slots, chosen, empty_note }
+    PicksView { usual_label: fh(usual_session_hours(inp.total_session_hours, inp.session_count)), slots, kinds: kind_picks(inp), chosen, empty_note }
+}
+
+fn kind_picks(inp: &TonightInput) -> Vec<KindPicks> {
+    let lang = inp.lang;
+    let live_id = inp.live.as_ref().map(|l| l.appid.as_str());
+    let open: Vec<&ViewGame> = inp.games.iter().filter(|g| !g.wishlist && !g.hidden && g.status == PullStatus::Other && Some(g.appid.as_str()) != live_id).collect();
+    let usual = usual_session_hours(inp.total_session_hours, inp.session_count);
+    let card = |g: &ViewGame, tag_key: &str, tag: String, why: String| PickView {
+        appid: g.appid.clone(),
+        name: g.name.clone(),
+        tag_key: tag_key.to_string(),
+        tag,
+        why: if g.installed == Some(false) { format!("{why} {}", tr(lang, "Not installed.")) } else { why },
+        score: 0.0,
+        glow: pull_of(g, false, inp.queue.iter().position(|a| a == &g.appid)),
+        not_installed: g.installed == Some(false),
+    };
+
+    let mut short: Vec<(&ViewGame, f64)> = open
+        .iter()
+        .filter(|g| !g.playing && !g.endless)
+        .filter_map(|g| g.estimate.as_ref().map(|e| (*g, e.left)))
+        .filter(|(_, left)| *left > PAST_ESTIMATE_HOURS && *left <= SHORT_LEFT_HOURS)
+        .collect();
+    short.sort_by(|a, b| a.1.total_cmp(&b.1).then_with(|| a.0.name.cmp(&b.0.name)));
+    let short = short.into_iter().take(PICK_COUNT).map(|(g, left)| {
+        let evenings = f64::max(1.0, (left / usual).ceil()) as i64;
+        let evenings = tr_plural(lang, evenings, "{} evening", "{} evenings");
+        let why = format!("{} {}", tr_with(lang, "About {} left.", &[&fh(left)]), tr_with(lang, "About {}.", &[&evenings]));
+        card(g, "Short game", tr(lang, "Short game"), why)
+    });
+
+    let mut stopped: Vec<(&ViewGame, i64)> = open.iter().filter(|g| !g.endless && g.played_hours > 0.0).filter_map(|g| g.days_quiet.filter(|d| *d >= STOPPED_AFTER_DAYS).map(|d| (*g, d))).collect();
+    stopped.sort_by(|a, b| b.0.played_hours.total_cmp(&a.0.played_hours).then_with(|| a.0.name.cmp(&b.0.name)));
+    let stopped = stopped.into_iter().take(PICK_COUNT).map(|(g, days)| {
+        let when = match days {
+            d if d < WEEKS_UP_TO_DAYS => tr_plural(lang, d / 7, "{} week ago", "{} weeks ago"),
+            d if d < MONTHS_UP_TO_DAYS => tr_plural(lang, d / 30, "{} month ago", "{} months ago"),
+            _ => tr(lang, "over a year ago"),
+        };
+        let why = format!("{} {}", tr_with(lang, "Played {}.", &[&when]), tr_with(lang, "{} in.", &[&fh(g.played_hours)]));
+        card(g, "Stopped playing", tr(lang, "Stopped playing"), why)
+    });
+
+    let mut gems: Vec<(&ViewGame, crate::year_view::OwnedSince)> = open
+        .iter()
+        .filter(|g| !g.playing && g.played_hours <= 0.0 && g.days_quiet.is_none() && !inp.queue.contains(&g.appid))
+        .filter_map(|g| g.owned_since.map(|o| (*g, o)))
+        .filter(|(_, o)| o.before || (inp.today - o.date).num_days() >= GEM_OWNED_DAYS)
+        .collect();
+    gems.sort_by(|a, b| a.1.date.cmp(&b.1.date).then_with(|| a.0.name.cmp(&b.0.name)));
+    let gems = gems.into_iter().take(PICK_COUNT).map(|(g, o)| {
+        let month = tr_with(lang, "{} {}", &[&month_full_n(lang, o.date.month()), &o.date.year().to_string()]);
+        let why = tr_with(lang, if o.before { "Owned since before {}." } else { "Owned since {}." }, &[&month]);
+        card(g, "Hidden gem", tr(lang, "Never played"), why)
+    });
+
+    let kind = |kind, label: &str, line: &str, empty: &str, picks: Vec<PickView>| KindPicks { kind, label: tr(lang, label), line: tr(lang, line), empty_note: tr(lang, empty), picks };
+    vec![
+        kind(PickKind::Short, "Short games", "Games you could finish in a few evenings at your pace.", "No short games to suggest right now.", short.collect()),
+        kind(PickKind::Stopped, "Stopped playing", "Games you stopped before the end. Pick one back up.", "No stopped games to pick back up.", stopped.collect()),
+        kind(PickKind::Gems, "Hidden gems", "Games you've owned a while and never played.", "No unplayed games waiting.", gems.collect()),
+    ]
 }
 
 pub(super) fn left_meta(lang: Lang, left: f64) -> String {

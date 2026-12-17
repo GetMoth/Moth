@@ -11,6 +11,7 @@ use moth_core::library_ops;
 use moth_core::glow::PullStatus;
 use moth_core::stores::store_of;
 use moth_core::tonight_view::{self, LiveIn, TonightInput, TonightView, ViewGame};
+use moth_core::year_view::{self, OwnedSince};
 
 use crate::prefs::Prefs;
 use crate::repo::{self, SessionRow};
@@ -75,6 +76,7 @@ struct ViewCtx<'a> {
     today: NaiveDate,
     /// The scan has found at least one installed game, so "not installed" means something.
     installs_known: bool,
+    owned: &'a HashMap<String, OwnedSince>,
 }
 
 struct Row<'a> {
@@ -100,7 +102,7 @@ fn plan_rows<'a>(cards: &'a [GameCard], groups: &[CopyGroup], queued: &[(usize, 
 }
 
 fn view_game(row: &Row, ctx: &ViewCtx, queued: bool) -> ViewGame {
-    let ViewCtx { prefs, facts, today, installs_known } = *ctx;
+    let ViewCtx { prefs, facts, today, installs_known, owned } = *ctx;
     let members = &row.members;
     let primary = members[0];
     let own = members.iter().copied().find(|c| c.appid == row.appid).unwrap_or(primary);
@@ -141,6 +143,9 @@ fn view_game(row: &Row, ctx: &ViewCtx, queued: bool) -> ViewGame {
         pinned_lane: library_ops::pin_of(prefs, &ids),
         due: library_ops::due_of(prefs, &ids),
         installed: installs_known.then(|| members.iter().any(|c| c.installed)),
+        hidden: members.iter().any(|c| c.hidden),
+        playing,
+        owned_since: members.iter().filter_map(|c| owned.get(&c.appid).copied()).min_by_key(|o| o.date),
         pick_candidate: !wishlist && !members.iter().any(|c| c.hidden) && (queued || playing || endless),
     }
 }
@@ -156,6 +161,16 @@ fn games_only(cards: Vec<GameCard>, sessions: Vec<SessionRow>, identities: &Hash
         .collect();
     drop(by_id);
     (cards.into_iter().filter(|c| !skipped.contains(&c.appid)).collect(), sessions.into_iter().filter(|s| !skipped.contains(&s.appid)).collect())
+}
+
+fn owned_by_copy(conn: &Connection) -> Result<HashMap<String, OwnedSince>> {
+    let mut out = HashMap::new();
+    let decisions = crate::arrivals::load_decisions(conn)?;
+    for account in repo::current_shown_buckets(conn)? {
+        let first_seen = repo::first_seen_days(conn, &account)?;
+        out.extend(year_view::owned_since(first_seen.iter().map(|(appid, at)| (appid.as_str(), *at)), &decisions));
+    }
+    Ok(out)
 }
 
 pub fn build_view(conn: &Connection, data_dir: &Path) -> Result<TonightView> {
@@ -216,7 +231,8 @@ pub(crate) fn tonight_input(conn: &Connection, data_dir: &Path) -> Result<Tonigh
         .max()
         .map(|(_, a)| a.clone());
 
-    let ctx = ViewCtx { prefs: &prefs, facts: &facts, today, installs_known: cards.iter().any(|c| c.installed) };
+    let owned = owned_by_copy(conn)?;
+    let ctx = ViewCtx { prefs: &prefs, facts: &facts, today, installs_known: cards.iter().any(|c| c.installed), owned: &owned };
     let games: Vec<ViewGame> = rows.iter().map(|r| view_game(r, &ctx, queued.contains(r.appid.as_str()))).collect();
 
     let elsewhere_raw_appid = crate::peer_live::elsewhere(live.as_ref().map(|l| l.appid.as_str())).map(|e| e.live.appid);
@@ -603,6 +619,26 @@ mod tests {
         assert_eq!(v.picks.slots.len(), 4);
         assert!(v.now.game.is_none());
         assert_eq!(v.week.tiles.len(), 7);
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn owned_since_is_the_first_sync_that_listed_the_game_and_the_first_sync_is_a_baseline() {
+        let dir = std::env::temp_dir().join(format!("moth-tonight-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let conn = crate::db::open(&dir.join("moth.sqlite3")).unwrap();
+        let uuid = crate::repo::current_user(&conn).unwrap();
+        conn.execute("INSERT OR IGNORE INTO linked_accounts (uuid, platform, external_id) VALUES (?1, 'steam', 'acct')", [uuid]).unwrap();
+        for (at, ids) in [("2026-03-03", vec!["1"]), ("2026-05-20", vec!["1", "2"]), ("2026-06-09", vec!["1", "2"])] {
+            conn.execute("INSERT INTO library_snapshots (store_account, at, total_minutes) VALUES ('acct', ?1, 0)", [at]).unwrap();
+            for id in ids {
+                conn.execute("INSERT INTO library_snapshot_games (store_account, at, appid, minutes) VALUES ('acct', ?1, ?2, 0)", [at, id]).unwrap();
+            }
+        }
+        let owned = owned_by_copy(&conn).unwrap();
+        let day = |m, d| NaiveDate::from_ymd_opt(2026, m, d).unwrap();
+        assert_eq!(owned["1"], OwnedSince { date: day(3, 3), before: true });
+        assert_eq!(owned["2"], OwnedSince { date: day(5, 20), before: false });
         std::fs::remove_dir_all(&dir).ok();
     }
 

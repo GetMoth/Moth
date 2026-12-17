@@ -453,6 +453,11 @@
   "where": "moth-core/src/phone_glance.rs:109"
  },
  {
+  "key": "About {}.",
+  "placeholders": 1,
+  "where": "moth-core/src/tonight_view/picks.rs:85"
+ },
+ {
   "key": "About: {}",
   "placeholders": 1,
   "where": "moth-core/src/report_preview.rs:131"
@@ -708,7 +713,7 @@
  {
   "key": "Allow Android to install the update.",
   "placeholders": 0,
-  "where": "moth-core/src/update.rs:751"
+  "where": "moth-core/src/update.rs:811"
  },
  {
   "key": "Allow Moth to write there, or choose another folder.",
@@ -1535,11 +1540,6 @@
   "where": "moth-core/src/settings_view/about.rs:121"
  },
  {
-  "key": "Copy",
-  "placeholders": 0,
-  "where": "moth-core/src/proton.rs:263"
- },
- {
   "key": "Copy command",
   "placeholders": 0,
   "where": "moth-core/src/settings_view/about.rs:120"
@@ -1598,7 +1598,7 @@
  {
   "key": "Couldn't download the update. Make sure you're online.",
   "placeholders": 0,
-  "where": "src-tauri/src/updates.rs:275"
+  "where": "src-tauri/src/updates.rs:399"
  },
  {
   "key": "Couldn't download {}. Moth will try again later.",
@@ -1608,7 +1608,7 @@
  {
   "key": "Couldn't find where Moth is installed.",
   "placeholders": 0,
-  "where": "src-tauri/src/updates.rs:351"
+  "where": "src-tauri/src/updates.rs:475"
  },
  {
   "key": "Couldn't load achievements for {} game; Moth tries again at the next refresh",
@@ -1624,7 +1624,7 @@
  {
   "key": "Couldn't look for updates",
   "placeholders": 0,
-  "where": "moth-core/src/update.rs:714"
+  "where": "moth-core/src/update.rs:772"
  },
  {
   "key": "Couldn't merge",
@@ -1639,7 +1639,7 @@
  {
   "key": "Couldn't open the installer: {}",
   "placeholders": 1,
-  "where": "src-tauri/src/updates.rs:396"
+  "where": "src-tauri/src/updates.rs:520"
  },
  {
   "key": "Couldn't open the library to refresh prices.",
@@ -1684,7 +1684,7 @@
  {
   "key": "Couldn't replace the current Moth: {}",
   "placeholders": 1,
-  "where": "src-tauri/src/updates.rs:335"
+  "where": "src-tauri/src/updates.rs:459"
  },
  {
   "key": "Couldn't save the cover.",
@@ -1704,7 +1704,7 @@
  {
   "key": "Couldn't save the update: {}",
   "placeholders": 1,
-  "where": "src-tauri/src/updates.rs:308"
+  "where": "src-tauri/src/updates.rs:432"
  },
  {
   "key": "Couldn't save {} play time on this computer; Moth tries again later.",
@@ -1724,7 +1724,7 @@
  {
   "key": "Couldn't start looking for updates.",
   "placeholders": 0,
-  "where": "moth-core/src/update.rs:272"
+  "where": "moth-core/src/update.rs:326"
  },
  {
   "key": "Couldn't start the price refresh on this device.",
@@ -2017,7 +2017,7 @@
  {
   "key": "Download",
   "placeholders": 0,
-  "where": "moth-core/src/update.rs:733"
+  "where": "moth-core/src/update.rs:793"
  },
  {
   "key": "Download a backup first",
@@ -2027,7 +2027,7 @@
  {
   "key": "Download this update from getmoth.app or GitHub.",
   "placeholders": 0,
-  "where": "moth-core/src/update.rs:698"
+  "where": "moth-core/src/update.rs:756"
  },
  {
   "key": "Dropped at {}",
@@ -2688,9 +2688,24 @@
   "where": "moth-core/src/installed/launchers.rs:160"
  },
  {
+  "key": "Games you could finish in a few evenings at your pace.",
+  "placeholders": 0,
+  "where": "moth-core/src/tonight_view/picks.rs:116"
+ },
+ {
   "key": "Games you play later show up in Library, under Found on this phone. You can also add one by hand in Settings, under Recording.",
   "placeholders": 0,
   "where": "moth-core/src/first_run/phone.rs:146"
+ },
+ {
+  "key": "Games you stopped before the end. Pick one back up.",
+  "placeholders": 0,
+  "where": "moth-core/src/tonight_view/picks.rs:117"
+ },
+ {
+  "key": "Games you've owned a while and never played.",
+  "placeholders": 0,
+  "where": "moth-core/src/tonight_view/picks.rs:118"
  },
  {
   "key": "Get a key at",
@@ -2843,6 +2858,11 @@
   "key": "Hidden",
   "placeholders": 0,
   "where": "moth-core/src/library_view.rs:669"
+ },
+ {
+  "key": "Hidden gems",
+  "placeholders": 0,
+  "where": "moth-core/src/tonight_view/picks.rs:118"
  },
  {
   "key": "High contrast",
@@ -3200,12 +3220,12 @@
  {
   "key": "Installing an APK only works on Android.",
   "placeholders": 0,
-  "where": "src-tauri/src/updates.rs:438"
+  "where": "src-tauri/src/updates.rs:562"
  },
  {
   "key": "Installing the update. Moth closes and starts again when it's done.",
   "placeholders": 0,
-  "where": "moth-core/src/update.rs:751"
+  "where": "moth-core/src/update.rs:811"
  },
  {
   "key": "Is this the same PlayStation account as before?",
@@ -3818,12 +3838,12 @@
  {
   "key": "Look for updates",
   "placeholders": 0,
-  "where": "moth-core/src/update.rs:724"
+  "where": "moth-core/src/update.rs:782"
  },
  {
   "key": "Look for updates automatically",
   "placeholders": 0,
-  "where": "moth-core/src/update.rs:729"
+  "where": "moth-core/src/update.rs:789"
  },
  {
   "key": "Look up missing cover art online",
@@ -3833,22 +3853,22 @@
  {
   "key": "Looked for updates {}.",
   "placeholders": 1,
-  "where": "moth-core/src/update.rs:715"
+  "where": "moth-core/src/update.rs:773"
  },
  {
   "key": "Looking for updates did not finish: {}",
   "placeholders": 1,
-  "where": "src-tauri/src/updates.rs:268"
+  "where": "src-tauri/src/updates.rs:392"
  },
  {
   "key": "Looks on getmoth.app once a day for a new version, or the GitHub release page if it can't be reached. Installs only when you press Update.",
   "placeholders": 0,
-  "where": "moth-core/src/update.rs:743"
+  "where": "moth-core/src/update.rs:803"
  },
  {
   "key": "Looks on getmoth.app once a day for a new version. Installs only when you press Update.",
   "placeholders": 0,
-  "where": "moth-core/src/update.rs:745"
+  "where": "moth-core/src/update.rs:805"
  },
  {
   "key": "Looks through this PC and your game folders",
@@ -3998,7 +4018,7 @@
  {
   "key": "Managed by a package manager. Update it there.",
   "placeholders": 0,
-  "where": "moth-core/src/update.rs:712"
+  "where": "moth-core/src/update.rs:770"
  },
  {
   "key": "Manual length",
@@ -4410,7 +4430,7 @@
  {
   "key": "Moth hasn't looked for updates yet.",
   "placeholders": 0,
-  "where": "moth-core/src/update.rs:716"
+  "where": "moth-core/src/update.rs:774"
  },
  {
   "key": "Moth holds back new changes until the clocks match.",
@@ -4440,7 +4460,7 @@
  {
   "key": "Moth is already looking for updates or downloading one.",
   "placeholders": 0,
-  "where": "src-tauri/src/updates.rs:470"
+  "where": "src-tauri/src/updates.rs:594"
  },
  {
   "key": "Moth is busy with something else. Try again in a moment.",
@@ -4683,7 +4703,7 @@
  {
   "key": "Moth updated to {}.",
   "placeholders": 1,
-  "where": "moth-core/src/update.rs:652"
+  "where": "moth-core/src/update.rs:708"
  },
  {
   "key": "Moth uses this Ludusavi now.",
@@ -4728,32 +4748,32 @@
  {
   "key": "Moth {}",
   "placeholders": 1,
-  "where": "moth-core/src/update.rs:716"
+  "where": "moth-core/src/update.rs:774"
  },
  {
   "key": "Moth {} didn't install. Press Update to try again.",
   "placeholders": 1,
-  "where": "moth-core/src/update.rs:660"
+  "where": "moth-core/src/update.rs:716"
  },
  {
   "key": "Moth {} is available",
   "placeholders": 1,
-  "where": "moth-core/src/update.rs:708"
+  "where": "moth-core/src/update.rs:766"
  },
  {
   "key": "Moth {} is installed",
   "placeholders": 1,
-  "where": "moth-core/src/update.rs:707"
+  "where": "moth-core/src/update.rs:765"
  },
  {
   "key": "Moth {} is ready",
   "placeholders": 1,
-  "where": "moth-core/src/update.rs:733"
+  "where": "moth-core/src/update.rs:793"
  },
  {
   "key": "Moth {} is up to date",
   "placeholders": 1,
-  "where": "moth-core/src/update.rs:715"
+  "where": "moth-core/src/update.rs:773"
  },
  {
   "key": "Moved views.",
@@ -5016,9 +5036,19 @@
   "where": "src-tauri/src/sync_screen.rs:150"
  },
  {
+  "key": "No short games to suggest right now.",
+  "placeholders": 0,
+  "where": "moth-core/src/tonight_view/picks.rs:116"
+ },
+ {
   "key": "No source lists a length for this game.",
   "placeholders": 0,
   "where": "moth-core/src/game_card/overview.rs:208"
+ },
+ {
+  "key": "No stopped games to pick back up.",
+  "placeholders": 0,
+  "where": "moth-core/src/tonight_view/picks.rs:117"
  },
  {
   "key": "No stores connected",
@@ -5039,6 +5069,11 @@
   "key": "No time for that length, so {} counts.",
   "placeholders": 1,
   "where": "moth-core/src/game_card/overview.rs:241"
+ },
+ {
+  "key": "No unplayed games waiting.",
+  "placeholders": 0,
+  "where": "moth-core/src/tonight_view/picks.rs:118"
  },
  {
   "key": "No usable cover for “{}”. Try lutris.net, or use Change cover to pick a picture.",
@@ -5728,6 +5763,16 @@
   "where": "moth-core/src/first_run/reveal.rs:181"
  },
  {
+  "key": "Owned since before {}.",
+  "placeholders": 1,
+  "where": "moth-core/src/tonight_view/picks.rs:110"
+ },
+ {
+  "key": "Owned since {}.",
+  "placeholders": 1,
+  "where": "moth-core/src/tonight_view/picks.rs:110"
+ },
+ {
   "key": "Ownership",
   "placeholders": 0,
   "where": "moth-core/src/prefs_merge.rs:276"
@@ -6050,6 +6095,11 @@
   "where": "moth-core/src/cloud.rs:156"
  },
  {
+  "key": "Played {}.",
+  "placeholders": 1,
+  "where": "moth-core/src/tonight_view/picks.rs:97"
+ },
+ {
   "key": "Played, logged by hand",
   "placeholders": 0,
   "where": "moth-core/src/library_dialogs.rs:268"
@@ -6232,7 +6282,7 @@
  {
   "key": "Read what changed, then update. Your data stays.",
   "placeholders": 0,
-  "where": "moth-core/src/update.rs:710"
+  "where": "moth-core/src/update.rs:768"
  },
  {
   "key": "Read-only",
@@ -6619,7 +6669,7 @@
  {
   "key": "Restart Moth to start using it.",
   "placeholders": 0,
-  "where": "moth-core/src/update.rs:707"
+  "where": "moth-core/src/update.rs:765"
  },
  {
   "key": "Restore in Ludusavi",
@@ -7072,6 +7122,11 @@
   "where": "moth-core/src/settings_view/groups.rs:327"
  },
  {
+  "key": "Short games",
+  "placeholders": 0,
+  "where": "moth-core/src/tonight_view/picks.rs:116"
+ },
+ {
   "key": "Shortcuts",
   "placeholders": 0,
   "where": "moth-core/src/settings_view/help.rs:50"
@@ -7359,7 +7414,7 @@
  {
   "key": "Starring Moth on GitHub isn't set up in this copy of Moth.",
   "placeholders": 0,
-  "where": "moth-core/src/star_nudge.rs:20"
+  "where": "moth-core/src/star_nudge.rs:19"
  },
  {
   "key": "Start Moth when you log in",
@@ -7655,6 +7710,11 @@
   "key": "Stop when idle",
   "placeholders": 0,
   "where": "moth-core/src/settings_view/groups.rs:181"
+ },
+ {
+  "key": "Stopped playing",
+  "placeholders": 0,
+  "where": "moth-core/src/tonight_view/picks.rs:98"
  },
  {
   "key": "Stopped working.",
@@ -8374,12 +8434,12 @@
  {
   "key": "The download was damaged, so Moth deleted it and installed nothing. Try again.",
   "placeholders": 0,
-  "where": "src-tauri/src/updates.rs:297"
+  "where": "src-tauri/src/updates.rs:421"
  },
  {
   "key": "The download was interrupted.",
   "placeholders": 0,
-  "where": "src-tauri/src/updates.rs:283"
+  "where": "src-tauri/src/updates.rs:407"
  },
  {
   "key": "The file is empty.",
@@ -8429,7 +8489,7 @@
  {
   "key": "The installer is opening. Finish it, then start Moth.",
   "placeholders": 0,
-  "where": "moth-core/src/update.rs:751"
+  "where": "moth-core/src/update.rs:811"
  },
  {
   "key": "The itch app installs {}. It needs your itch.io account signed in there.",
@@ -8554,32 +8614,32 @@
  {
   "key": "The update did not finish: {}",
   "placeholders": 1,
-  "where": "src-tauri/src/updates.rs:461"
+  "where": "src-tauri/src/updates.rs:585"
  },
  {
   "key": "The update didn't install (error {}). Press Update to try again.",
   "placeholders": 1,
-  "where": "moth-core/src/update.rs:665"
+  "where": "moth-core/src/update.rs:721"
  },
  {
   "key": "The update is larger than expected, so Moth stopped.",
   "placeholders": 0,
-  "where": "src-tauri/src/updates.rs:289"
+  "where": "src-tauri/src/updates.rs:413"
  },
  {
   "key": "The update list couldn't be read, so Moth ignored it.",
   "placeholders": 0,
-  "where": "moth-core/src/update.rs:271"
+  "where": "moth-core/src/update.rs:325"
  },
  {
   "key": "The update list isn't signed by Moth, so Moth ignored it.",
   "placeholders": 0,
-  "where": "moth-core/src/update.rs:269"
+  "where": "moth-core/src/update.rs:323"
  },
  {
   "key": "The update server answered {}.",
   "placeholders": 1,
-  "where": "moth-core/src/update.rs:275"
+  "where": "moth-core/src/update.rs:329"
  },
  {
   "key": "The week starts on Monday or Sunday.",
@@ -8675,12 +8735,12 @@
  {
   "key": "There's no installer for this device yet.",
   "placeholders": 0,
-  "where": "moth-core/src/update.rs:713"
+  "where": "moth-core/src/update.rs:771"
  },
  {
   "key": "There's no newer version to install.",
   "placeholders": 0,
-  "where": "src-tauri/src/updates.rs:450"
+  "where": "src-tauri/src/updates.rs:574"
  },
  {
   "key": "These look like games",
@@ -8736,7 +8796,7 @@
  {
   "key": "This copy of Moth has no update key, so it doesn't trust any update.",
   "placeholders": 0,
-  "where": "moth-core/src/update.rs:268"
+  "where": "moth-core/src/update.rs:322"
  },
  {
   "key": "This data was made by a newer Moth, so this older version only reads it. Update Moth to change anything.",
@@ -9314,7 +9374,7 @@
  {
   "key": "Updated. Restart Moth to use the new version.",
   "placeholders": 0,
-  "where": "moth-core/src/update.rs:751"
+  "where": "moth-core/src/update.rs:811"
  },
  {
   "key": "Usage access is off for Moth",
@@ -9611,7 +9671,7 @@
  {
   "key": "What's new",
   "placeholders": 0,
-  "where": "moth-core/src/update.rs:727"
+  "where": "moth-core/src/update.rs:785"
  },
  {
   "key": "What's new in this version",
@@ -10725,6 +10785,11 @@
   "where": "moth-core/src/library_dialogs.rs:367"
  },
  {
+  "key": "over a year ago",
+  "placeholders": 0,
+  "where": "moth-core/src/tonight_view/picks.rs:95"
+ },
+ {
   "key": "panic",
   "placeholders": 0,
   "where": "moth-core/src/report_preview.rs:45"
@@ -11707,6 +11772,17 @@
   "where": "moth-core/src/emulation.rs:631"
  },
  {
+  "key": "{} evening",
+  "plural_of": "{} evenings|other",
+  "placeholders": 1,
+  "where": "moth-core/src/tonight_view/picks.rs:84"
+ },
+ {
+  "key": "{} evenings|other",
+  "placeholders": 1,
+  "where": "moth-core/src/tonight_view/picks.rs:84"
+ },
+ {
   "key": "{} failed|other",
   "placeholders": 1,
   "where": "moth-core/src/deals_note.rs:53"
@@ -11786,7 +11862,7 @@
   "key": "{} game has no length yet and isn't counted.",
   "plural_of": "{} games have no length yet and aren't counted.|other",
   "placeholders": 1,
-  "where": "moth-core/src/tonight_view/picks.rs:112"
+  "where": "moth-core/src/tonight_view/picks.rs:183"
  },
  {
   "key": "{} game has no length yet, so it isn't on the timeline.",
@@ -11890,7 +11966,7 @@
  {
   "key": "{} games have no length yet and aren't counted.|other",
   "placeholders": 1,
-  "where": "moth-core/src/tonight_view/picks.rs:112"
+  "where": "moth-core/src/tonight_view/picks.rs:183"
  },
  {
   "key": "{} games have no length yet, so they aren't on the timeline.|other",
@@ -12008,6 +12084,11 @@
   "key": "{} imports stopped",
   "placeholders": 1,
   "where": "moth-core/src/first_run/cases.rs:403"
+ },
+ {
+  "key": "{} in.",
+  "placeholders": 1,
+  "where": "moth-core/src/tonight_view/picks.rs:97"
  },
  {
   "key": "{} installed games found.|other",
@@ -12255,6 +12336,17 @@
   "key": "{} minutes|other",
   "placeholders": 1,
   "where": "moth-core/src/sync_status.rs:322"
+ },
+ {
+  "key": "{} month ago",
+  "plural_of": "{} months ago|other",
+  "placeholders": 1,
+  "where": "moth-core/src/tonight_view/picks.rs:94"
+ },
+ {
+  "key": "{} months ago|other",
+  "placeholders": 1,
+  "where": "moth-core/src/tonight_view/picks.rs:94"
  },
  {
   "key": "{} need your decision|other",
@@ -12580,12 +12672,12 @@
   "key": "{} week ago",
   "plural_of": "{} weeks ago|other",
   "placeholders": 1,
-  "where": "moth-core/src/year_view/sessions.rs:179"
+  "where": "moth-core/src/tonight_view/picks.rs:93"
  },
  {
   "key": "{} weeks ago|other",
   "placeholders": 1,
-  "where": "moth-core/src/year_view/sessions.rs:179"
+  "where": "moth-core/src/tonight_view/picks.rs:93"
  },
  {
   "key": "{} wishlist game",
