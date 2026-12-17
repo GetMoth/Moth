@@ -112,6 +112,9 @@ struct Run<'a> {
     stop: Option<Stop>,
     update: LibraryUpdate,
     steam_off: bool,
+    pc: Option<crate::installed_scan::Env>,
+    local_steam: Option<(Vec<moth_core::installed::steam_local::LocalGame>, bool)>,
+    heroic: Option<crate::heroic_library::HeroicLibrary>,
 }
 
 /// A saved GOG or Epic sign-in (they need no Steam account).
@@ -176,23 +179,12 @@ impl Run<'_> {
 
     /// What GOG Galaxy's database and Heroic's caches hold (the one with more games per store), read only when GOG or Epic is in scope and has no sign-in.
     fn heroic(&self) -> crate::heroic_library::HeroicLibrary {
-        let signed_in = |file: &str| crate::secrets::present(&self.env.data_dir.join(file)).unwrap_or(false);
-        let wanted = self.env.read_this_pc && [(Store::Gog, "gog_auth.json"), (Store::Epic, "epic_auth.json")].into_iter().any(|(s, file)| in_scope(self.scope, s) && !signed_in(file));
-        let prefs = crate::launcher_places::load(&self.conn).unwrap_or_default();
-        if !wanted {
-            return Default::default();
-        }
-        let paths = crate::installed_scan::Env::from_process(None, vec![]).paths;
-        crate::galaxy_library::merged(crate::galaxy_library::read(&paths), crate::heroic_library::read(&paths, &prefs)).0
+        read_heroic(self.pc.as_ref(), self.env.data_dir, &self.conn, self.scope)
     }
 
     /// The games Steam's own files on this PC hold for the linked account; nothing when Steam is not in scope, is switched off, is not linked or is not here.
     fn local_steam(&self) -> (Vec<moth_core::installed::steam_local::LocalGame>, bool) {
-        let Some(id) = self.config.steam_id.as_deref().filter(|_| self.env.read_this_pc && self.config.linked && in_scope(self.scope, Store::Steam) && !self.steam_off) else { return Default::default() };
-        match crate::steam_local_read::read_with_folder(&crate::installed_scan::Env::from_process(None, vec![]), Some(id), crate::first_run_steam::remembered_folder(self.env.data_dir).as_deref()) {
-            crate::steam_local_read::LocalRead::Found { chosen, games, accounts } if chosen.steam_id == id => (games, accounts.len() > 1),
-            _ => Default::default(),
-        }
+        read_local_steam(self.pc.as_ref(), self.env.data_dir, &self.config, self.scope, self.steam_off)
     }
 
     /// Steam, GOG and Epic: one bucket under the SteamID.
@@ -207,8 +199,8 @@ impl Run<'_> {
         }
         let steam = self.steam_pair().map(|(k, i)| (k.to_string(), i.to_string()));
         let public = if steam.is_none() { self.config.public_id.as_deref() } else { None };
-        let (local, partial) = self.local_steam();
-        let heroic = self.heroic();
+        let (local, partial) = self.local_steam.take().unwrap_or_else(|| self.local_steam());
+        let heroic = self.heroic.take().unwrap_or_else(|| self.heroic());
         let env = library_env(self.env, steam.as_ref(), public, &local, partial, &heroic);
         let update = update_library(&mut self.conn, &env, account, self.scope, self.config.steam_id.clone().filter(|_| self.config.linked)).map_err(|e| e.to_string())?;
         self.tell_counts(&update);
@@ -219,8 +211,9 @@ impl Run<'_> {
 
     /// The hours Steam kept for the non-Steam shortcuts of the linked account, on the library games they name; read under the same switches as `local_steam`.
     fn steam_shortcut_hours(&self) {
-        let Some(id) = self.config.steam_id.as_deref().filter(|_| self.env.read_this_pc && self.config.linked && in_scope(self.scope, Store::Steam) && !self.steam_off) else { return };
-        let shortcuts = crate::steam_local_read::read_shortcuts(&crate::installed_scan::Env::from_process(None, vec![]), Some(id), crate::first_run_steam::remembered_folder(self.env.data_dir).as_deref());
+        let Some(pc) = self.pc.as_ref() else { return };
+        let Some(id) = self.config.steam_id.as_deref().filter(|_| self.config.linked && in_scope(self.scope, Store::Steam) && !self.steam_off) else { return };
+        let shortcuts = crate::steam_local_read::read_shortcuts(pc, Some(id), crate::first_run_steam::remembered_folder(self.env.data_dir).as_deref());
         if shortcuts.is_empty() {
             return;
         }
@@ -582,7 +575,27 @@ fn fail_lines(failures: &[(Store, String)]) -> Vec<String> {
     failures.iter().map(|(s, why)| format!("{}: {why}", s.name())).collect()
 }
 
-fn open_run<'a>(env: &'a SyncEnv<'a>, scope: Option<Store>, emit: &'a dyn Fn(SyncProgress)) -> Result<Run<'a>, String> {
+fn read_heroic(pc: Option<&crate::installed_scan::Env>, data_dir: &Path, conn: &Connection, scope: Option<Store>) -> crate::heroic_library::HeroicLibrary {
+    let Some(pc) = pc else { return Default::default() };
+    let signed_in = |file: &str| crate::secrets::present(&data_dir.join(file)).unwrap_or(false);
+    let wanted = [(Store::Gog, "gog_auth.json"), (Store::Epic, "epic_auth.json")].into_iter().any(|(s, file)| in_scope(scope, s) && !signed_in(file));
+    if !wanted {
+        return Default::default();
+    }
+    let prefs = crate::launcher_places::load(conn).unwrap_or_default();
+    crate::galaxy_library::merged(crate::galaxy_library::read(&pc.paths), crate::heroic_library::read(&pc.paths, &prefs)).0
+}
+
+fn read_local_steam(pc: Option<&crate::installed_scan::Env>, data_dir: &Path, config: &Config, scope: Option<Store>, steam_off: bool) -> (Vec<moth_core::installed::steam_local::LocalGame>, bool) {
+    let Some(pc) = pc else { return Default::default() };
+    let Some(id) = config.steam_id.as_deref().filter(|_| config.linked && in_scope(scope, Store::Steam) && !steam_off) else { return Default::default() };
+    match crate::steam_local_read::read_with_folder(pc, Some(id), crate::first_run_steam::remembered_folder(data_dir).as_deref()) {
+        crate::steam_local_read::LocalRead::Found { chosen, games, accounts } if chosen.steam_id == id => (games, accounts.len() > 1),
+        _ => Default::default(),
+    }
+}
+
+fn open_run<'a>(env: &'a SyncEnv<'a>, pc: Option<crate::installed_scan::Env>, scope: Option<Store>, emit: &'a dyn Fn(SyncProgress)) -> Result<Run<'a>, String> {
     env.gate.check().map_err(|_| wipe_message(env.gate))?;
     let conn = crate::db::open(&env.data_dir.join("moth.sqlite3")).map_err(|e| e.to_string())?;
     let mut config = read_config(env.repo_root, env.data_dir, &conn)?;
@@ -595,9 +608,16 @@ fn open_run<'a>(env: &'a SyncEnv<'a>, scope: Option<Store>, emit: &'a dyn Fn(Syn
     if let Some(store) = scope.filter(|s| *s != Store::Local && crate::store_unreadable::marked_now(env.data_dir, s.id())) {
         return Err(moth_core::connector_state::cant_read_sentence(repo::language(&conn), store.name()));
     }
+    let steam_off = repo::connector_off(&conn, "steam");
+    let mut local_steam = None;
+    let mut heroic = None;
     if scope == Some(Store::Steam) && ((config.key.is_none() && config.public_id.is_none() && !config.signed_in) || config.steam_id.is_none()) {
         crate::secrets::present(&crate::steam_setup::key_path(env.data_dir)).map_err(|e| e.to_string())?;
-        return Err(moth_core::i18n::i18n_key("Steam isn't connected yet.").to_string());
+        let found = read_local_steam(pc.as_ref(), env.data_dir, &config, scope, steam_off);
+        if found.0.is_empty() {
+            return Err(moth_core::i18n::i18n_key("Steam isn't connected yet.").to_string());
+        }
+        local_steam = Some(found);
     }
     if let Some(store @ (Store::Gog | Store::Epic)) = scope {
         if repo::connector_off(&conn, store.id()) {
@@ -605,7 +625,12 @@ fn open_run<'a>(env: &'a SyncEnv<'a>, scope: Option<Store>, emit: &'a dyn Fn(Syn
         }
         let file = if store == Store::Gog { "gog_auth.json" } else { "epic_auth.json" };
         if config.steam_id.is_none() && !crate::secrets::present(&env.data_dir.join(file)).map_err(|e| e.to_string())? {
-            return Err(moth_core::i18n::tr_with(repo::language(&conn), "{} isn't connected yet.", &[store.name()]));
+            let found = read_heroic(pc.as_ref(), env.data_dir, &conn, scope);
+            let present = if store == Store::Gog { !found.gog.is_empty() } else { !found.epic.is_empty() };
+            if !present {
+                return Err(moth_core::i18n::tr_with(repo::language(&conn), "{} isn't connected yet.", &[store.name()]));
+            }
+            heroic = Some(found);
         }
     }
     if let Some(store @ (Store::Steam | Store::Itch | Store::Xbox)) = scope {
@@ -619,8 +644,7 @@ fn open_run<'a>(env: &'a SyncEnv<'a>, scope: Option<Store>, emit: &'a dyn Fn(Syn
             return Err(moth_core::i18n::tr_with(repo::language(&conn), "{} isn't connected yet.", &[store.name()]));
         }
     }
-    let steam_off = repo::connector_off(&conn, "steam");
-    Ok(Run { env, scope, emit, config, conn, counts: SyncCounts::default(), failures: vec![], unreadable: vec![], stop: None, update: LibraryUpdate::default(), steam_off })
+    Ok(Run { env, scope, emit, config, conn, counts: SyncCounts::default(), failures: vec![], unreadable: vec![], stop: None, update: LibraryUpdate::default(), steam_off, pc, local_steam, heroic })
 }
 
 /// The Steam app sign-in, when one is saved, gives the sync an access token in place of the key (so a private
@@ -673,7 +697,12 @@ fn finish(mut run: Run) -> Result<SyncSummary, String> {
 /// Syncs every cloud store (`scope` None) or one store: library, hours and genres, achievements and
 /// rarity, art. Errors are only for what stops the whole sync (no Steam ID, a wipe, a refused single store).
 pub fn run(env: &SyncEnv, scope: Option<Store>, emit: &dyn Fn(SyncProgress)) -> Result<SyncSummary, String> {
-    let mut sync = open_run(env, scope, emit)?;
+    let pc = env.read_this_pc.then(|| crate::installed_scan::Env::from_process(None, vec![]));
+    run_with_pc(env, pc, scope, emit)
+}
+
+fn run_with_pc(env: &SyncEnv, pc: Option<crate::installed_scan::Env>, scope: Option<Store>, emit: &dyn Fn(SyncProgress)) -> Result<SyncSummary, String> {
+    let mut sync = open_run(env, pc, scope, emit)?;
     if let Err(e) = sync.library() {
         if e == NOTHING_CONNECTED {
             sync.itad_prices();

@@ -486,3 +486,99 @@ fn a_shared_pcs_partial_read_keeps_the_games_already_saved() {
     let rows = repo::load_owned_games(&conn, STEAM_ID).unwrap();
     assert_eq!((rows["10"].playtime_minutes, rows["20"].playtime_minutes, rows["40"].playtime_minutes), (500, 30, 0));
 }
+
+fn appinfo_v28(rows: &[(u32, &str, &str)]) -> Vec<u8> {
+    let mut out = Vec::new();
+    out.extend(0x0756_4428u32.to_le_bytes());
+    out.extend(1u32.to_le_bytes());
+    for (id, kind, name) in rows {
+        let mut data = vec![0u8; 60];
+        data.extend(b"\0appinfo\0\0common\0");
+        data.extend(format!("\u{1}type\0{kind}\0\u{1}name\0{name}\0").as_bytes());
+        data.extend([8, 8, 8]);
+        out.extend(id.to_le_bytes());
+        out.extend((data.len() as u32).to_le_bytes());
+        out.extend(data);
+    }
+    out.extend(0u32.to_le_bytes());
+    out
+}
+
+fn pc_env(home: &Path) -> crate::installed_scan::Env {
+    crate::installed_scan::Env {
+        paths: moth_core::installed::locations::PathEnv {
+            os: moth_core::launch::Os::Linux,
+            home: Some(home.to_string_lossy().into_owned()),
+            vars: std::collections::BTreeMap::new(),
+        },
+        registry: Box::new(crate::installed_scan::NoRegistry),
+        epic_wine_prefix: None,
+        folders: vec![],
+        launchers: Default::default(),
+    }
+}
+
+fn sync_with_pc(w: &World, home: &Path, scope: Option<Store>) -> Result<SyncSummary, String> {
+    let net = net("http://127.0.0.1:1");
+    let connectors = crate::key_http::ConnectorNet { itch: "http://127.0.0.1:1".into(), xbox: "http://127.0.0.1:1".into(), timeout: Duration::from_secs(5) };
+    let gate = Gate::default();
+    let env = SyncEnv { repo_root: &w.repo, data_dir: &w.data, net: &net, connectors: &connectors, gate: &gate, keyless_steam: false, read_this_pc: false };
+    run_with_pc(&env, Some(pc_env(home)), scope, &|_| {})
+}
+
+#[test]
+fn a_single_store_refresh_uses_local_files_without_a_key_or_sign_in() {
+    let local_steam_id = "76561198000000001";
+    let home = std::env::temp_dir().join(format!("moth_sync_local_{}", uuid::Uuid::new_v4()));
+
+    let steam_root = home.join(".local/share/Steam");
+    std::fs::create_dir_all(steam_root.join("steamapps")).unwrap();
+    std::fs::create_dir_all(steam_root.join("config")).unwrap();
+    std::fs::write(steam_root.join("config/loginusers.vdf"), format!("\"users\" {{ \"{local_steam_id}\" {{ \"AccountName\" \"login\" \"PersonaName\" \"Mira\" \"Timestamp\" \"5\" }} }}")).unwrap();
+    let cfg = steam_root.join("userdata/39734273/config");
+    std::fs::create_dir_all(&cfg).unwrap();
+    std::fs::write(cfg.join("localconfig.vdf"), r#""UserLocalConfigStore" { "Software" { "Valve" { "Steam" { "apps" { "10" { "Playtime" "90" } } } } } }"#).unwrap();
+    std::fs::create_dir_all(steam_root.join("appcache/librarycache/10")).unwrap();
+    std::fs::write(steam_root.join("appcache/appinfo.vdf"), appinfo_v28(&[(10, "game", "Hades")])).unwrap();
+
+    let w_steam = world();
+    crate::secrets::remove(&crate::steam_setup::key_path(&w_steam.data)).unwrap();
+    crate::json_io::write_json(&crate::paths::config_path(&w_steam.repo), &serde_json::json!({"lookup_limit_per_run": 0, "art_limit_per_run": 0})).unwrap();
+    {
+        let conn = crate::db::open(&w_steam.data.join("moth.sqlite3")).unwrap();
+        let uuid = repo::current_user(&conn).unwrap();
+        conn.execute("INSERT INTO linked_accounts (uuid, platform, external_id) VALUES (?1, 'steam', ?2)", rusqlite::params![uuid, local_steam_id]).unwrap();
+    }
+    let s = sync_with_pc(&w_steam, &home, Some(Store::Steam)).unwrap();
+    assert_eq!((s.outcome, s.counts.games), (SyncOutcome::Done, 1));
+    let conn = crate::db::open(&w_steam.data.join("moth.sqlite3")).unwrap();
+    let rows = repo::load_owned_games(&conn, local_steam_id).unwrap();
+    assert_eq!((rows["10"].name.as_str(), rows["10"].playtime_minutes), ("Hades", 90));
+    assert!(sync_state(&w_steam)["steam"].last_sync_at.is_some());
+
+    let heroic = home.join(".config/heroic/store_cache");
+    std::fs::create_dir_all(&heroic).unwrap();
+    std::fs::write(heroic.join("gog_library.json"), r#"{"games":[{"app_name":"11","title":"Witcher"}]}"#).unwrap();
+
+    let w_cloud = world();
+    crate::secrets::remove(&crate::steam_setup::key_path(&w_cloud.data)).unwrap();
+    crate::json_io::write_json(&crate::paths::config_path(&w_cloud.repo), &serde_json::json!({"lookup_limit_per_run": 0, "art_limit_per_run": 0})).unwrap();
+
+    assert_eq!(sync_with_pc(&w_cloud, &home, Some(Store::Epic)).unwrap_err(), "Epic isn't connected yet.");
+
+    let g = sync_with_pc(&w_cloud, &home, Some(Store::Gog)).unwrap();
+    assert_eq!((g.outcome, g.counts.games), (SyncOutcome::Done, 1));
+    let conn = crate::db::open(&w_cloud.data.join("moth.sqlite3")).unwrap();
+    assert_eq!(repo::load_owned_games(&conn, repo::CLOUD_BUCKET).unwrap()["gog:11"].name, "Witcher");
+    assert!(sync_state(&w_cloud)["gog"].last_sync_at.is_some());
+
+    std::fs::write(heroic.join("legendary_library.json"), r#"{"library":[{"app_name":"zz","title":"Fortnite"}]}"#).unwrap();
+    let e = sync_with_pc(&w_cloud, &home, Some(Store::Epic)).unwrap();
+    assert_eq!((e.outcome, e.counts.games), (SyncOutcome::Done, 1));
+    let conn = crate::db::open(&w_cloud.data.join("moth.sqlite3")).unwrap();
+    assert_eq!(repo::load_owned_games(&conn, repo::CLOUD_BUCKET).unwrap()["epic:zz"].name, "Fortnite");
+    assert!(sync_state(&w_cloud)["epic"].last_sync_at.is_some());
+
+    let _ = std::fs::remove_dir_all(&home);
+}
+
