@@ -85,15 +85,19 @@ const worker = {
   },
 
   async updates(request, env, ctx, url) {
-    const counted = url.pathname === "/v1/count" || url.pathname === "/v1/manifest.json";
+    const manifest = url.pathname === "/v1/manifest.json";
+    const get = request.method === "GET";
     if (request.method !== "GET" && request.method !== "HEAD") return json({ error: "method_not_allowed" }, 405, { allow: "GET, HEAD" });
-    if (counted && request.method === "GET") ctx.waitUntil(countCheck(request, env, url));
-    if (url.pathname === "/v1/count") return new Response(null, { status: 204, headers: { "cache-control": "no-store" } });
-    if (!counted && url.pathname !== "/v1/manifest.json.sig") return json({ error: "not_found" }, 404);
+    if (url.pathname === "/v1/count") {
+      if (get) ctx.waitUntil(countCheck(request, env, url));
+      return new Response(null, { status: 204, headers: { "cache-control": "no-store" } });
+    }
+    if (!manifest && url.pathname !== "/v1/manifest.json.sig") return json({ error: "not_found" }, 404);
 
     const object = await env.UPDATES.get(url.pathname.slice(1));
     if (!object) return json({ error: "not_found" }, 404);
-    const type = counted ? "application/json" : object.httpMetadata.contentType;
+    if (manifest && get) ctx.waitUntil(countCheck(request, env, url));
+    const type = manifest ? "application/json" : object.httpMetadata?.contentType || "text/plain";
     return new Response(object.body, { headers: { "content-type": type, "cache-control": MANIFEST_CACHE } });
   },
 
@@ -231,12 +235,17 @@ function issueBody({ id, fp, meta }) {
   ].join("\n");
 }
 
+function sendsFlags(version) {
+  const [major, minor, patch] = version.split("-")[0].split(".").map(Number);
+  return major > 0 || minor > 1 || (minor === 1 && patch >= 4);
+}
+
 function countFlags(request, url) {
   const ua = MOTH_UA.exec(request.headers.get("user-agent") || "");
   if (!ua) return null;
   const q = url.searchParams;
   if (url.pathname === "/v1/manifest.json" && !COUNT_KEYS.some((k) => q.has(k))) {
-    return { platform: "unknown", version: ua[1], d: 0, w: 0, m: 0, n: 0, g: 0 };
+    return sendsFlags(ua[1]) ? null : { platform: "unknown", version: ua[1], d: 0, w: 0, m: 0, n: 0, g: 0 };
   }
   const platform = q.get("p");
   const [d, w, m, n] = ["d", "w", "m", "n"].map((k) => q.get(k));

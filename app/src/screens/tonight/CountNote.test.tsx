@@ -9,8 +9,7 @@ import { CountNote } from "./CountNote";
 function setup(seen: boolean) {
   const api = {
     getUpdateView: vi.fn(() => Promise.resolve({ count_me: true, count_note_seen: seen })),
-    markCountNoteSeen: vi.fn(() => Promise.resolve()),
-    setCountMe: vi.fn(() => Promise.resolve()),
+    answerCount: vi.fn(() => Promise.resolve()),
     getCountRequest: vi.fn(() => Promise.resolve("https://updates.getmoth.app/v1/count?p=deb")),
   } as unknown as MothApi;
   render(
@@ -24,19 +23,26 @@ function setup(seen: boolean) {
 }
 
 describe("CountNote", () => {
-  it("shows once before the first count, marks it seen, and Leave me out turns the count off", async () => {
+  it("shows until it is answered: nothing is saved on show, Leave me out answers off", async () => {
     const api = setup(false);
     expect(await screen.findByText("Moth now counts its users.")).toBeInTheDocument();
-    expect(api.markCountNoteSeen).toHaveBeenCalled();
+    expect(api.answerCount).not.toHaveBeenCalled();
     await userEvent.click(screen.getByRole("button", { name: "Leave me out" }));
-    expect(api.setCountMe).toHaveBeenCalledWith(false);
+    expect(api.answerCount).toHaveBeenCalledWith(false);
     expect(screen.queryByText("Moth now counts its users.")).toBeNull();
   });
 
-  it("stays hidden once the note was seen", async () => {
+  it("Keep me in answers on", async () => {
+    const api = setup(false);
+    await userEvent.click(await screen.findByRole("button", { name: "Keep me in" }));
+    expect(api.answerCount).toHaveBeenCalledWith(true);
+    expect(screen.queryByText("Moth now counts its users.")).toBeNull();
+  });
+
+  it("stays hidden once the note was answered", async () => {
     const api = setup(true);
     await vi.waitFor(() => expect(api.getUpdateView).toHaveBeenCalled());
     expect(screen.queryByText("Moth now counts its users.")).toBeNull();
-    expect(api.markCountNoteSeen).not.toHaveBeenCalled();
+    expect(api.answerCount).not.toHaveBeenCalled();
   });
 });

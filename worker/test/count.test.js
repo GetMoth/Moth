@@ -58,8 +58,11 @@ test("a valid check adds its flags to the day's row and a second one adds to the
   ]);
 });
 
-test("a Moth manifest request with no count parameters is an unknown-platform check", async () => {
+test("a manifest request with no count parameters is an unknown-platform check only below 0.1.4", async () => {
   const e = env();
+  await get(e, "/v1/manifest.json", { ua: "Moth/0.1.4" });
+  await get(e, "/v1/manifest.json", { ua: "Moth/0.2.0" });
+  assert.deepEqual(rows(e), []);
   assert.equal((await get(e, "/v1/manifest.json", { ua: "Moth/0.1.3" })).status, 200);
   assert.equal((await get(e, "/v1/count", { ua: "Moth/0.1.3" })).status, 204);
   const [row, ...rest] = rows(e);
@@ -96,10 +99,14 @@ test("the signature and other paths are never counted", async () => {
   const sig = await get(e, "/v1/manifest.json.sig");
   assert.equal(await sig.text(), "c2ln");
   assert.equal(sig.headers.get("content-type"), "text/plain");
+  const bare = env({ UPDATES: { get: async () => ({ body: "c2ln" }) } });
+  assert.equal((await get(bare, "/v1/manifest.json.sig")).headers.get("content-type"), "text/plain");
   assert.equal((await get(e, "/v1/other")).status, 404);
   assert.equal((await get(e, "/releases/x")).status, 404);
-  assert.equal((await get(env({ UPDATES: { get: async () => null } }), "/v1/manifest.json")).status, 404);
   assert.deepEqual(rows(e), []);
+  const missing = env({ UPDATES: { get: async () => null } });
+  assert.equal((await get(missing, `/v1/manifest.json?${FLAGS}`)).status, 404);
+  assert.deepEqual(rows(missing), []);
 });
 
 test("one address is counted 20 times an hour, the 21st is served and not counted", async () => {

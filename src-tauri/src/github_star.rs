@@ -13,6 +13,7 @@ use tauri::State;
 use crate::commands::AppState;
 use crate::ipc::{IpcError, IpcResult};
 use crate::repo;
+use crate::tasks::{Tasks, Work};
 
 const TIMEOUT: Duration = Duration::from_secs(30);
 const MAX_BYTES: u64 = 16 * 1024;
@@ -144,7 +145,21 @@ fn current(run: u64) -> bool {
     flow().run == run
 }
 
-pub fn start_with(hosts: Hosts, client_id: &'static str, on_done: impl FnOnce() + Send + 'static) -> StarFlow {
+const NAP: Duration = Duration::from_millis(200);
+
+fn nap(work: &Work, total: Duration) {
+    let until = Instant::now() + total;
+    while !work.cancelled() {
+        let left = until.saturating_duration_since(Instant::now());
+        if left.is_zero() {
+            return;
+        }
+        std::thread::sleep(left.min(NAP));
+    }
+}
+
+/// The wait runs as a `Tasks` job, so a delete, a restore or the exit cancel it and wait for it to end; a cancelled flow goes back to `Idle` and writes nothing.
+pub fn start_with(tasks: &Tasks, hosts: Hosts, client_id: &'static str, on_done: impl FnOnce() + Send + 'static) -> StarFlow {
     let run = begin(StarFlow::Idle);
     let Some(http) = client() else {
         finish(run, StarFlow::Offline);
@@ -156,22 +171,23 @@ pub fn start_with(hosts: Hosts, client_id: &'static str, on_done: impl FnOnce() 
     };
     let waiting = StarFlow::Waiting { user_code: code.user_code.clone(), verification_uri: code.verification_uri.clone(), expires_in: code.expires_in };
     finish(run, waiting.clone());
-    let spawned = std::thread::Builder::new().name("github-star".into()).spawn(move || {
-        let Some(outcome) = run_flow(&http, &hosts, client_id, &code, run) else { return };
+    let spawned = tasks.spawn_job("github_star", move |work| {
+        let outcome = self::run(&http, &hosts, client_id, &code, || current(run) && !work.cancelled(), |d| nap(work, d));
+        if work.cancelled() {
+            finish(run, StarFlow::Idle);
+            return;
+        }
+        let Some(outcome) = outcome else { return };
         let done = outcome == StarFlow::Done;
         if finish(run, outcome) && done {
             on_done();
         }
     });
-    if spawned.is_err() {
+    if !spawned {
         finish(run, StarFlow::Offline);
         return StarFlow::Offline;
     }
     waiting
-}
-
-fn run_flow(http: &reqwest::blocking::Client, hosts: &Hosts, client_id: &str, code: &DeviceCode, run: u64) -> Option<StarFlow> {
-    self::run(http, hosts, client_id, code, || current(run), std::thread::sleep)
 }
 
 fn record(conn: &Connection, value: &str) -> anyhow::Result<()> {
@@ -206,8 +222,9 @@ pub fn star_start(app: tauri::AppHandle, open_browser: bool) -> IpcResult<StarFl
     let Some(client_id) = star_nudge::client_id() else {
         return Err(IpcError::invalid(moth_core::i18n::tr(crate::steam_login_window::app_lang(&app), star_nudge::NOT_SET_UP)));
     };
+    let Some(tasks) = Tasks::of(&app) else { return Ok(StarFlow::Offline) };
     let done_app = app.clone();
-    let started = start_with(Hosts::github(), client_id, move || {
+    let started = start_with(&tasks, Hosts::github(), client_id, move || {
         let state = tauri::Manager::state::<crate::writer::Writer>(&done_app);
         let app = done_app.clone();
         drop(state.submit("star_done", move || record(&tauri::Manager::state::<AppState>(&app).open()?, star_nudge::STARRED).map_err(|e| e.to_string())));
@@ -230,7 +247,7 @@ pub fn star_cancel() {
     begin(StarFlow::Idle);
 }
 
-/// "Not now", or Close after Done: the Plan line never shows again on this device. The About row stays.
+/// "Not now", or Close after Done: the Plan line is hidden for a week (a star hides it for good). The About row stays.
 #[tauri::command]
 pub async fn dismiss_star_nudge(app: tauri::AppHandle) -> IpcResult<()> {
     crate::writer::run(&app, "dismiss_star_nudge", move |app| record(&tauri::Manager::state::<AppState>(app).open()?, &star_nudge::snooze_from(chrono::Local::now().date_naive())).map_err(|e| e.to_string())).await
@@ -310,6 +327,26 @@ mod tests {
         assert_eq!(flow_with(&refused, 900).0, Some(StarFlow::Offline));
         let stub = github(vec![r#"{"error":"authorization_pending"}"#], 204);
         assert_eq!(run(&client().unwrap(), &hosts(&stub), "Iv1.test", &code(900), || false, |_| {}), None);
+        assert_eq!(stub.count("/login/oauth/access_token"), 0);
+    }
+
+    #[test]
+    fn a_wipe_while_waiting_ends_the_flow_and_writes_nothing() {
+        let stub = github(vec![r#"{"access_token":"gho_x"}"#], 204);
+        let wiping = crate::wiping::Wiping::default();
+        let tasks = Tasks::new(wiping.clone());
+        let written = Arc::new(AtomicUsize::new(0));
+        let seen = written.clone();
+        let waiting = start_with(&tasks, hosts(&stub), "Iv1.test", move || {
+            seen.fetch_add(1, Ordering::SeqCst);
+        });
+        assert!(matches!(waiting, StarFlow::Waiting { .. }));
+        assert!(matches!(star_status(), StarFlow::Waiting { .. }));
+        wiping.begin();
+        let paused = tasks.pause(crate::tasks::Scope::Passes, Duration::from_secs(5));
+        assert!(paused.is_ok(), "the waiting flow ends when the wipe asks");
+        assert_eq!(star_status(), StarFlow::Idle);
+        assert_eq!(written.load(Ordering::SeqCst), 0);
         assert_eq!(stub.count("/login/oauth/access_token"), 0);
     }
 

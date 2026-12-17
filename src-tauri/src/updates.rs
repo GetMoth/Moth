@@ -29,6 +29,7 @@ pub const CHECK_KEY: &str = "check_for_updates";
 const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 static BUSY: AtomicBool = AtomicBool::new(false);
+static STATE_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
 static COUNT_TRIED_DAY: AtomicI32 = AtomicI32::new(0);
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq)]
@@ -101,6 +102,17 @@ fn save_unless_wiping(dir: &Path, state: &State_, wiping: &Wiping) -> bool {
     }
     save(dir, state);
     true
+}
+
+/// Loads the update state, applies `change` and saves it, all under `STATE_LOCK`, so two threads changing different
+/// fields cannot overwrite each other. Nothing is written when `change` left the state as it was; `None` means the
+/// change was dropped because Moth is deleting its data.
+fn edit<R>(dir: &Path, wiping: &Wiping, change: impl FnOnce(&mut State_) -> R) -> Option<R> {
+    let _held = STATE_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    let mut s = load(dir);
+    let before = s.clone();
+    let out = change(&mut s);
+    (s == before || save_unless_wiping(dir, &s, wiping)).then_some(out)
 }
 
 /// How this copy was installed: where the executable lives and whether it is an AppImage.
@@ -207,20 +219,20 @@ fn check_with(dir: &Path, wiping: &Wiping, now: i64, gap: i64, fetch: impl FnOnc
         return false;
     }
     let outcome = fetch();
-    let mut s = load(dir);
-    match outcome {
-        Ok((m, source)) => {
-            set_remote_off(&m.disabled_connectors);
-            s.latest = Some(m);
-            if source != Source::Known {
-                s.latest_from_fallback = source == Source::Fallback;
+    edit(dir, wiping, |s| {
+        match outcome {
+            Ok((m, source)) => {
+                set_remote_off(&m.disabled_connectors);
+                s.latest = Some(m);
+                if source != Source::Known {
+                    s.latest_from_fallback = source == Source::Fallback;
+                }
+                s.failed = None;
             }
-            s.failed = None;
+            Err(why) => s.failed = Some(why),
         }
-        Err(why) => s.failed = Some(why),
-    }
-    s.last_checked = Some(now);
-    save_unless_wiping(dir, &s, wiping);
+        s.last_checked = Some(now);
+    });
     true
 }
 
@@ -280,9 +292,7 @@ fn send_count(url: &str) -> bool {
 }
 
 fn record_count(dir: &Path, wiping: &Wiping, after: CountStored) {
-    let mut s = load(dir);
-    s.count = after;
-    save_unless_wiping(dir, &s, wiping);
+    edit(dir, wiping, |s| s.count = after);
 }
 
 fn tick(dir: &Path, wiping: &Wiping, auto: bool, plan: Option<CountPlan>, now: i64, e: &Endpoints, key: Option<&[u8; 32]>) -> bool {
@@ -340,6 +350,9 @@ pub fn on_resume(app: &AppHandle) {
 }
 
 fn request_line(state: &State_, auto: bool, platform: &str, devices: usize, now: chrono::DateTime<chrono::Utc>) -> Option<String> {
+    if state.count_off {
+        return None;
+    }
     let (at, (flags, _)) = [now, now + chrono::Duration::days(1)].into_iter().find_map(|at| update::count_flags(at, &state.count, devices).map(|f| (at, f)))?;
     let base = if auto && update::check_due(state.last_checked, at.timestamp(), update::AUTO_CHECK_EVERY_SECS) { update::MANIFEST_URL } else { update::COUNT_URL };
     Some(with_query(base, &update::count_query(platform, &flags)))
@@ -351,19 +364,13 @@ pub fn get_count_request(state: State<AppState>) -> IpcResult<Option<String>> {
     Ok(request_line(&load(&state.data_dir), auto_check_on(&conn), platform(), devices(&conn), chrono::Utc::now()))
 }
 
+/// The person's answer to the count question: the switch, and the one-time note counts as answered.
 #[tauri::command(async)]
-pub fn set_count_me(state: State<AppState>, wiping: State<Wiping>, on: bool) -> IpcResult<()> {
-    let mut s = load(&state.data_dir);
-    s.count_off = !on;
-    save_unless_wiping(&state.data_dir, &s, &wiping);
-    Ok(())
-}
-
-#[tauri::command(async)]
-pub fn mark_count_note_seen(state: State<AppState>, wiping: State<Wiping>) -> IpcResult<()> {
-    let mut s = load(&state.data_dir);
-    s.count_note_seen = true;
-    save_unless_wiping(&state.data_dir, &s, &wiping);
+pub fn answer_count(state: State<AppState>, wiping: State<Wiping>, on: bool) -> IpcResult<()> {
+    edit(&state.data_dir, &wiping, |s| {
+        s.count_off = !on;
+        s.count_note_seen = true;
+    });
     Ok(())
 }
 
@@ -507,16 +514,12 @@ fn early_failure(mut poll: impl FnMut() -> std::io::Result<Option<std::process::
 /// unless the installer stops with an error first, which is then kept for the row and sent as `UPDATE_FAILED`.
 fn start_windows_installer(lang: Lang, app: &AppHandle, file: &Path, version: &str) -> Result<(), String> {
     let (dir, wiping) = (app.state::<AppState>().data_dir.clone(), app.state::<Wiping>());
-    let mut s = load(&dir);
-    s.pending_install = Some(PendingInstall { from: VERSION.into(), to: version.into(), shown: false });
     wiping.check()?;
-    save(&dir, &s);
+    edit(&dir, &wiping, |s| s.pending_install = Some(PendingInstall { from: VERSION.into(), to: version.into(), shown: false }));
     let mut child = match std::process::Command::new(file).args(update::WINDOWS_UPDATE_ARGS).spawn() {
         Ok(child) => child,
         Err(e) => {
-            let mut s = load(&dir);
-            s.pending_install = None;
-            save_unless_wiping(&dir, &s, &wiping);
+            edit(&dir, &wiping, |s| s.pending_install = None);
             return Err(tr_with(lang, "Couldn't open the installer: {}", &[&e.to_string()]));
         }
     };
@@ -527,10 +530,10 @@ fn start_windows_installer(lang: Lang, app: &AppHandle, file: &Path, version: &s
         Some(code) => {
             log::warn!("update installer stopped code={code}");
             let (dir, wiping) = (app.state::<AppState>().data_dir.clone(), app.state::<Wiping>());
-            let mut s = load(&dir);
-            s.pending_install = None;
-            s.install_error = Some(InstallError { version, code });
-            save_unless_wiping(&dir, &s, &wiping);
+            edit(&dir, &wiping, |s| {
+                s.pending_install = None;
+                s.install_error = Some(InstallError { version, code });
+            });
             let _ = app.emit(crate::events::UPDATE_FAILED, update::installer_error(lang_of(&app), code));
         }
     });
@@ -592,10 +595,7 @@ fn install_update_blocking(app: AppHandle) -> IpcResult<InstallOutcome> {
     let kind = install_kind().ok_or_else(|| tr(lang, "Managed by a package manager. Update it there."))?;
     let (version, asset) = asset_for(lang, &state.data_dir, kind)?;
     let _busy = Busy::take().ok_or_else(|| tr(lang, "Moth is already looking for updates or downloading one."))?;
-    let mut s = load(&state.data_dir);
-    if s.install_error.take().is_some() {
-        save_unless_wiping(&state.data_dir, &s, &wiping);
-    }
+    edit(&state.data_dir, &wiping, |s| s.install_error = None);
     let dir = downloads_dir(lang, &state.data_dir)?;
     wiping.check().inspect_err(|_| {
         let _ = std::fs::remove_dir_all(&dir);
@@ -606,9 +606,7 @@ fn install_update_blocking(app: AppHandle) -> IpcResult<InstallOutcome> {
     log::info!("update download verified");
     let outcome = hand_over(lang, &app, kind, &file, &version)?;
     if outcome.restart_pending {
-        let mut s = load(&state.data_dir);
-        s.installed_version = Some(version);
-        save_unless_wiping(&state.data_dir, &s, &wiping);
+        edit(&state.data_dir, &wiping, |s| s.installed_version = Some(version));
     }
     Ok(outcome)
 }
@@ -616,36 +614,36 @@ fn install_update_blocking(app: AppHandle) -> IpcResult<InstallOutcome> {
 /// The changelog to show once after an update; a first launch only records the version.
 #[tauri::command(async)]
 pub fn get_whats_new(state: State<AppState>, wiping: State<Wiping>) -> IpcResult<Option<ReleaseNotes>> {
-    let mut s = load(&state.data_dir);
-    let notes = update::whats_new(VERSION, s.last_seen_version.as_deref());
-    if s.last_seen_version.is_none() {
-        s.last_seen_version = Some(VERSION.into());
-        save_unless_wiping(&state.data_dir, &s, &wiping);
-    }
-    Ok(notes)
+    let notes = edit(&state.data_dir, &wiping, |s| {
+        let notes = update::whats_new(VERSION, s.last_seen_version.as_deref());
+        s.last_seen_version.get_or_insert_with(|| VERSION.into());
+        notes
+    });
+    Ok(notes.flatten())
 }
 
 /// What the start after a Windows update says: "Moth updated to …" once, or the failed install once (with Update)
 /// while an installer is still there for it. The marker is cleared unless the install failed.
 fn take_notice(dir: &Path, lang: Lang, can_retry: bool, wiping: &Wiping) -> Option<UpdateNotice> {
-    let mut s = load(dir);
-    let pending = s.pending_install.as_mut()?;
-    let notice = match update::settle(VERSION, Some(pending)) {
-        Settled::Failed(v) if !pending.shown && can_retry => {
-            pending.shown = true;
-            Some(update::failed_notice(lang, &v))
+    edit(dir, wiping, |s| {
+        let pending = s.pending_install.as_mut()?;
+        match update::settle(VERSION, Some(pending)) {
+            Settled::Failed(v) if !pending.shown && can_retry => {
+                pending.shown = true;
+                Some(update::failed_notice(lang, &v))
+            }
+            Settled::Failed(_) => None,
+            Settled::Updated(v) => {
+                s.pending_install = None;
+                Some(update::updated_notice(lang, &v))
+            }
+            Settled::Nothing => {
+                s.pending_install = None;
+                None
+            }
         }
-        Settled::Failed(_) => None,
-        Settled::Updated(v) => {
-            s.pending_install = None;
-            Some(update::updated_notice(lang, &v))
-        }
-        Settled::Nothing => {
-            s.pending_install = None;
-            None
-        }
-    };
-    save_unless_wiping(dir, &s, wiping).then_some(notice).flatten()
+    })
+    .flatten()
 }
 
 #[tauri::command(async)]
@@ -659,18 +657,16 @@ pub fn take_update_notice(state: State<AppState>, wiping: State<Wiping>) -> IpcR
 /// drops the marker, so that item is gone for good.
 #[tauri::command(async)]
 pub fn defer_update(state: State<AppState>, wiping: State<Wiping>) -> IpcResult<()> {
-    let mut s = load(&state.data_dir);
-    s.later_at = Some(now_secs());
-    s.pending_install = None;
-    save_unless_wiping(&state.data_dir, &s, &wiping);
+    edit(&state.data_dir, &wiping, |s| {
+        s.later_at = Some(now_secs());
+        s.pending_install = None;
+    });
     Ok(())
 }
 
 #[tauri::command(async)]
 pub fn dismiss_whats_new(state: State<AppState>, wiping: State<Wiping>) -> IpcResult<()> {
-    let mut s = load(&state.data_dir);
-    s.last_seen_version = Some(VERSION.into());
-    save_unless_wiping(&state.data_dir, &s, &wiping);
+    edit(&state.data_dir, &wiping, |s| s.last_seen_version = Some(VERSION.into()));
     Ok(())
 }
 
@@ -1198,5 +1194,19 @@ mod tests {
         let counted_today = State_ { count: update::count_flags(at_nine, &CountStored::default(), 1).unwrap().1, last_checked: Some(at_nine.timestamp()), ..State_::default() };
         assert_eq!(request_line(&counted_today, true, "appimage", 1, at_nine).unwrap(), "https://updates.getmoth.app/v1/manifest.json?p=appimage&d=1&w=0&m=0&n=0&g=0", "tomorrow's");
         assert_eq!(request_line(&counted_today, false, "appimage", 3, at_nine).unwrap(), "https://updates.getmoth.app/v1/count?p=appimage&d=1&w=0&m=0&n=0&g=0");
+        assert_eq!(request_line(&State_ { count_off: true, ..State_::default() }, true, "appimage", 1, at_nine), None, "switched off: nothing is sent");
+    }
+
+    #[test]
+    fn changes_to_the_state_from_two_threads_do_not_overwrite_each_other() {
+        let d = dir("edit-race");
+        let wiping = Wiping::default();
+        std::thread::scope(|scope| {
+            scope.spawn(|| (0..100).for_each(|_| drop(edit(&d, &wiping, |s| s.later_at = Some(s.later_at.unwrap_or(0) + 1)))));
+            scope.spawn(|| (0..100).for_each(|_| drop(edit(&d, &wiping, |s| s.last_checked = Some(s.last_checked.unwrap_or(0) + 1)))));
+        });
+        let s = load(&d);
+        assert_eq!((s.later_at, s.last_checked), (Some(100), Some(100)));
+        std::fs::remove_dir_all(d).ok();
     }
 }

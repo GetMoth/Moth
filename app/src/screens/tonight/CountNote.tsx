@@ -8,7 +8,7 @@ import { useFirstRunGate } from "../../shell/firstRunGate";
 import { messageOf } from "../../shell/useUndoable";
 import { CountRequest } from "../settings/CountParts";
 
-/** The one-time note for installs updated to the count: shown before anything is counted, and marking it seen lets the count start. */
+/** The one-time note for installs updated to the count: shown before anything is counted, and only the person's answer lets the count start. */
 export function CountNote() {
   const api = useApi();
   const toast = useToast();
@@ -22,7 +22,6 @@ export function CountNote() {
       (v) => {
         if (!live || v.count_note_seen) return;
         setShown(true);
-        void api.markCountNoteSeen().catch(() => undefined);
       },
       () => undefined,
     );
@@ -31,9 +30,9 @@ export function CountNote() {
     };
   }, [api, firstRun]);
   if (!shown) return null;
-  const leaveOut = () => {
+  const answer = (on: boolean) => {
     setShown(false);
-    void api.setCountMe(false).then(() => toast(t("Left out of the count.")), (e: unknown) => toast(messageOf(e)));
+    void api.answerCount(on).then(() => (on ? undefined : toast(t("Left out of the count."))), (e: unknown) => toast(messageOf(e)));
   };
   return (
     <section className="tn-count" aria-label={t("Moth's user count")}>
@@ -50,10 +49,10 @@ export function CountNote() {
         {seeing && <CountRequest />}
       </div>
       <div className="tn-count-acts">
-        <Button size="sm" variant="secondary" onClick={() => setShown(false)}>
+        <Button size="sm" variant="secondary" onClick={() => answer(true)}>
           {t("Keep me in")}
         </Button>
-        <Button size="sm" variant="ghost" onClick={leaveOut}>
+        <Button size="sm" variant="ghost" onClick={() => answer(false)}>
           {t("Leave me out")}
         </Button>
       </div>

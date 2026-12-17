@@ -3,7 +3,7 @@ import { Switch } from "../../components/Switch";
 import { useApi } from "../../api";
 import { t } from "../../i18n/t";
 
-/** "See what's sent": the exact request the next count makes, with each flag spelled out. */
+/** "See what's sent": what the next count would send in plain words, or "Nothing is sent." when counting is off. */
 export function CountRequest() {
   const api = useApi();
   const [line, setLine] = useState<string | null | undefined>(undefined);
@@ -46,7 +46,7 @@ export function CountSwitchText({ open, onToggle }: { open: boolean; onToggle: (
   );
 }
 
-/** First run's last step: the count switch on one line. Showing it counts as seeing the note, so counting may start after setup. */
+/** First run's last step: the count switch on one line. Turning it answers the count question; finishing setup with it shown answers it as it stands. */
 export function CountLine() {
   const api = useApi();
   const [on, setOn] = useState<boolean | null>(null);
@@ -54,13 +54,12 @@ export function CountLine() {
   useEffect(() => {
     let live = true;
     void api.getUpdateView().then((v) => live && setOn(v.count_me), () => undefined);
-    void api.markCountNoteSeen().catch(() => undefined);
     return () => {
       live = false;
     };
   }, [api]);
   if (on === null) return null;
-  const flip = (next: boolean) => void api.setCountMe(next).then(() => setOn(next), () => undefined);
+  const flip = (next: boolean) => void api.answerCount(next).then(() => setOn(next), () => undefined);
   return (
     <div className="fr-count">
       <div className="fr-count-row">
