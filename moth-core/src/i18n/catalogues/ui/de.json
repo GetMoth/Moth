@@ -1208,5 +1208,13 @@
  "about {} hours|one": "etwa {} Stunde",
  "about {} hours|other": "etwa {} Stunden",
  "For you": "Für dich",
- "Kind of suggestion": "Art des Vorschlags"
+ "Kind of suggestion": "Art des Vorschlags",
+ "Kept in step by {}": "Abgeglichen von {}",
+ "On your other PC or Deck, open Settings and choose “{}”.": "Öffne auf deinem anderen PC oder Deck die Einstellungen und wähle „{}“.",
+ "Pick this same folder.": "Wähle denselben Ordner.",
+ "Choose “{}” and type the code below.": "Wähle „{}“ und gib den Code unten ein.",
+ "Sync through a folder": "Über einen Ordner synchronisieren",
+ "Then type it on the other one": "Dann auf dem anderen eingeben",
+ "Change folder": "Ordner ändern",
+ "One device shows a code, the other types it.": "Ein Gerät zeigt einen Code, das andere gibt ihn ein."
 }

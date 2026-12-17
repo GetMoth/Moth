@@ -1253,5 +1253,13 @@
  "about {} hours|one": "aptuveni {} stundu",
  "about {} hours|other": "aptuveni {} stundām",
  "For you": "Tev",
- "Kind of suggestion": "Ieteikuma veids"
+ "Kind of suggestion": "Ieteikuma veids",
+ "Kept in step by {}": "Sinhronizē {}",
+ "On your other PC or Deck, open Settings and choose “{}”.": "Otrā datorā vai Deck atver Iestatījumus un izvēlies “{}”.",
+ "Pick this same folder.": "Izvēlies šo pašu mapi.",
+ "Choose “{}” and type the code below.": "Izvēlies “{}” un ievadi zemāk redzamo kodu.",
+ "Sync through a folder": "Sinhronizēt caur mapi",
+ "Then type it on the other one": "Pēc tam ievadi to otrā",
+ "Change folder": "Mainīt mapi",
+ "One device shows a code, the other types it.": "Viena ierīce rāda kodu, otra to ievada."
 }

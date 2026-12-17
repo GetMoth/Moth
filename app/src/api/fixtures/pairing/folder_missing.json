@@ -1,7 +1,7 @@
 {
   "step": "unreachable",
-  "title": "Pairing",
-  "body": "Can't reach ~/Dropbox/Moth. Make sure the folder is there, then try again.",
+  "title": "Sync through a folder",
+  "body": "Can't reach Dropbox › Moth. Make sure the folder is there, then try again.",
   "this_device": {
     "name": "Mira's PC",
     "platform": "Linux",

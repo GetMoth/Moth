@@ -1218,5 +1218,13 @@
  "about {} hours|one": "körülbelül {} órát",
  "about {} hours|other": "körülbelül {} órát",
  "For you": "Neked",
- "Kind of suggestion": "Javaslat fajtája"
+ "Kind of suggestion": "Javaslat fajtája",
+ "Kept in step by {}": "Szinkronban tartja: {}",
+ "On your other PC or Deck, open Settings and choose “{}”.": "A másik gépen vagy Decken nyisd meg a Beállításokat, és válaszd ezt: „{}”.",
+ "Pick this same folder.": "Válaszd ugyanezt a mappát.",
+ "Choose “{}” and type the code below.": "Válaszd ezt: „{}”, és írd be a lenti kódot.",
+ "Sync through a folder": "Szinkronizálás mappán keresztül",
+ "Then type it on the other one": "Aztán írd be a másikon",
+ "Change folder": "Mappa módosítása",
+ "One device shows a code, the other types it.": "Az egyik eszköz kódot mutat, a másik beírja."
 }

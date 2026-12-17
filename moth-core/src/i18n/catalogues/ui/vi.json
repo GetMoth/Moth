@@ -1180,5 +1180,13 @@
  "about {} hour": "khoảng {} giờ",
  "about {} hours|other": "khoảng {} giờ",
  "For you": "Dành cho bạn",
- "Kind of suggestion": "Loại gợi ý"
+ "Kind of suggestion": "Loại gợi ý",
+ "Kept in step by {}": "Đồng bộ bởi {}",
+ "On your other PC or Deck, open Settings and choose “{}”.": "Trên PC hoặc Deck kia, mở Cài đặt và chọn “{}”.",
+ "Pick this same folder.": "Chọn cùng thư mục này.",
+ "Choose “{}” and type the code below.": "Chọn “{}” rồi nhập mã bên dưới.",
+ "Sync through a folder": "Đồng bộ qua một thư mục",
+ "Then type it on the other one": "Rồi nhập trên thiết bị kia",
+ "Change folder": "Đổi thư mục",
+ "One device shows a code, the other types it.": "Một thiết bị hiện mã, thiết bị kia nhập mã."
 }

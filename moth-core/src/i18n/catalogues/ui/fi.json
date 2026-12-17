@@ -1218,5 +1218,13 @@
  "about {} hours|one": "noin {} tunnin",
  "about {} hours|other": "noin {} tuntia",
  "For you": "Sinulle",
- "Kind of suggestion": "Ehdotuksen tyyppi"
+ "Kind of suggestion": "Ehdotuksen tyyppi",
+ "Kept in step by {}": "Synkronoi: {}",
+ "On your other PC or Deck, open Settings and choose “{}”.": "Avaa toisella PC:llä tai Deckillä Asetukset ja valitse ”{}”.",
+ "Pick this same folder.": "Valitse sama kansio.",
+ "Choose “{}” and type the code below.": "Valitse ”{}” ja kirjoita alla oleva koodi.",
+ "Sync through a folder": "Synkronoi kansion kautta",
+ "Then type it on the other one": "Kirjoita se sitten toiselle",
+ "Change folder": "Vaihda kansio",
+ "One device shows a code, the other types it.": "Toinen laite näyttää koodin, toinen kirjoittaa sen."
 }

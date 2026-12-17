@@ -95,7 +95,7 @@ function SettingsNav({ nav, active, onPick }: { nav: ReadonlyArray<NavGroup>; ac
   );
 }
 
-type Handlers = { auto: ReturnType<typeof useAutoReports>; pick: (key: string, value: string) => void; act: (command: string) => void; change: ReturnType<typeof useSettings>["change"]; reload: () => void; replay: () => void; goto: (group: string) => void; openSync: () => void; pair: () => void; openLink: (url: string) => void };
+type Handlers = { auto: ReturnType<typeof useAutoReports>; pick: (key: string, value: string) => void; act: (command: string) => void; change: ReturnType<typeof useSettings>["change"]; reload: () => void; replay: () => void; goto: (group: string) => void; openSync: () => void; pair: () => void; pairFolder: () => void; openLink: (url: string) => void };
 
 const GUIDE = "https://getmoth.app/guide";
 const GUIDES: ReadonlyArray<[string, () => string]> = [
@@ -129,7 +129,7 @@ function SectionFor({ id, view, h }: { id: string; view: SettingsView; h: Handle
     case "covers":
       return <CoversRows />;
     case "devices":
-      return <Devices section={view.devices} onOpenStatus={h.openSync} onPair={h.pair} />;
+      return <Devices section={view.devices} onOpenStatus={h.openSync} onPair={h.pair} onPairFolder={h.pairFolder} />;
     case "game_sources":
       return view.phone ? (
         <Rows id="game_sources">
@@ -293,7 +293,7 @@ export function Settings() {
   const [opening] = useState(takeSection);
   const [section, setSection] = useState(opensSync(opening) ? null : opening);
   const [syncOpen, setSyncOpen] = useState(opensSync(opening));
-  const [pairing, setPairing] = useState(opening === "pair");
+  const [pairing, setPairing] = useState<false | "network" | "folder">(opening === "pair" ? "network" : false);
   const scrolled = useRef<string | null>(null);
   const { clearTab, requestedTab, navToken } = shell;
   const [seenToken, setSeenToken] = useState(navToken);
@@ -305,7 +305,7 @@ export function Settings() {
       setChosen(tab);
       setSection(opensSync(wanted) ? null : wanted);
       setSyncOpen(opensSync(wanted));
-      if (wanted === "pair") setPairing(true);
+      if (wanted === "pair") setPairing("network");
     }
   }
   useEffect(() => {
@@ -367,6 +367,7 @@ export function Settings() {
 
   const pairDialog = pairing && (
     <PairFlow
+      mode={pairing}
       onClose={() => {
         setPairing(false);
         reload();
@@ -376,13 +377,13 @@ export function Settings() {
   );
   if (syncOpen) return (
     <>
-      <SyncStatus onBack={() => setSyncOpen(false)} onPair={() => setPairing(true)} />
+      <SyncStatus onBack={() => setSyncOpen(false)} onPair={() => setPairing("network")} />
       {pairDialog}
     </>
   );
   const active = shown ?? { id: "", title: view.title, icon: "", sections: [], alert: null };
   const phone = phoneLayout;
-  const handlers: Handlers = { auto, pick, act, change, reload, replay: () => void overlays.replaySetup(), goto: choose, openSync: () => setSyncOpen(true), pair: () => setPairing(true), openLink: (url) => void api.openLink(url).catch((e: unknown) => toast(messageOf(e))) };
+  const handlers: Handlers = { auto, pick, act, change, reload, replay: () => void overlays.replaySetup(), goto: choose, openSync: () => setSyncOpen(true), pair: () => setPairing("network"), pairFolder: () => setPairing("folder"), openLink: (url) => void api.openLink(url).catch((e: unknown) => toast(messageOf(e))) };
   if (phone && !chosenId && !section) {
     return (
       <section className="st-page st-phone" aria-labelledby="st-title" ref={attach}>

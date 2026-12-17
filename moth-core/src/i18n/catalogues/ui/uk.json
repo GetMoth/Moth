@@ -1287,5 +1287,13 @@
  "about {} hours|many": "приблизно {} годин",
  "about {} hours|other": "приблизно {} години",
  "For you": "Для тебе",
- "Kind of suggestion": "Тип пропозиції"
+ "Kind of suggestion": "Тип пропозиції",
+ "Kept in step by {}": "Синхронізує {}",
+ "On your other PC or Deck, open Settings and choose “{}”.": "На іншому ПК або Deck відкрий Налаштування й обери «{}».",
+ "Pick this same folder.": "Обери цю саму теку.",
+ "Choose “{}” and type the code below.": "Обери «{}» і введи код нижче.",
+ "Sync through a folder": "Синхронізація через папку",
+ "Then type it on the other one": "Потім введи його на іншому",
+ "Change folder": "Змінити теку",
+ "One device shows a code, the other types it.": "Один пристрій показує код, інший його вводить."
 }

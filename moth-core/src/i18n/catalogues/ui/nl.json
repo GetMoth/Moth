@@ -1208,5 +1208,13 @@
  "about {} hours|one": "ongeveer {} uur",
  "about {} hours|other": "ongeveer {} uur",
  "For you": "Voor jou",
- "Kind of suggestion": "Soort suggestie"
+ "Kind of suggestion": "Soort suggestie",
+ "Kept in step by {}": "Bijgehouden door {}",
+ "On your other PC or Deck, open Settings and choose “{}”.": "Open op je andere pc of Deck Instellingen en kies ‘{}’.",
+ "Pick this same folder.": "Kies dezelfde map.",
+ "Choose “{}” and type the code below.": "Kies ‘{}’ en typ de code hieronder.",
+ "Sync through a folder": "Synchroniseren via een map",
+ "Then type it on the other one": "Typ hem daarna op de andere",
+ "Change folder": "Map wijzigen",
+ "One device shows a code, the other types it.": "Het ene apparaat toont een code, het andere typt hem."
 }

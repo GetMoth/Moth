@@ -1180,5 +1180,13 @@
  "about {} hour": "약 {}시간",
  "about {} hours|other": "약 {}시간",
  "For you": "나를 위한 추천",
- "Kind of suggestion": "제안 종류"
+ "Kind of suggestion": "제안 종류",
+ "Kept in step by {}": "{}(으)로 동기화됨",
+ "On your other PC or Deck, open Settings and choose “{}”.": "다른 PC나 Deck에서 설정을 열고 '{}'을(를) 고르세요.",
+ "Pick this same folder.": "같은 폴더를 고르세요.",
+ "Choose “{}” and type the code below.": "'{}'을(를) 고르고 아래 코드를 입력하세요.",
+ "Sync through a folder": "폴더로 동기화",
+ "Then type it on the other one": "그다음 다른 기기에서 입력하세요",
+ "Change folder": "폴더 변경",
+ "One device shows a code, the other types it.": "한 기기가 코드를 보여 주고, 다른 기기가 입력합니다."
 }

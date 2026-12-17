@@ -1208,5 +1208,13 @@
  "about {} hours|one": "yaklaşık {} saat",
  "about {} hours|other": "yaklaşık {} saat",
  "For you": "Senin için",
- "Kind of suggestion": "Öneri türü"
+ "Kind of suggestion": "Öneri türü",
+ "Kept in step by {}": "{} ile eşitleniyor",
+ "On your other PC or Deck, open Settings and choose “{}”.": "Diğer PC'nde ya da Deck'inde Ayarlar'ı aç ve “{}” seçeneğini seç.",
+ "Pick this same folder.": "Aynı klasörü seç.",
+ "Choose “{}” and type the code below.": "“{}” seçeneğini seç ve aşağıdaki kodu yaz.",
+ "Sync through a folder": "Bir klasör üzerinden eşitle",
+ "Then type it on the other one": "Sonra diğerinde yaz",
+ "Change folder": "Klasörü değiştir",
+ "One device shows a code, the other types it.": "Bir cihaz kod gösterir, diğeri onu yazar."
 }

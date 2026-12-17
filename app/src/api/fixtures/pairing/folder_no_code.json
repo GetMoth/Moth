@@ -1,7 +1,7 @@
 {
   "step": "unreachable",
-  "title": "Pairing",
-  "body": "No code from your other device in ~/Dropbox/Moth yet. Wait for the folder to finish syncing, then try again.",
+  "title": "Sync through a folder",
+  "body": "No code from your other device in Dropbox › Moth yet. Wait for the folder to finish syncing, then try again.",
   "this_device": {
     "name": "Mira's PC",
     "platform": "Linux",

@@ -1218,5 +1218,13 @@
  "about {} hours|one": "umbes {} tunni",
  "about {} hours|other": "umbes {} tundi",
  "For you": "Sulle",
- "Kind of suggestion": "Soovituse liik"
+ "Kind of suggestion": "Soovituse liik",
+ "Kept in step by {}": "Hoiab ajakohasena: {}",
+ "On your other PC or Deck, open Settings and choose “{}”.": "Ava oma teisel arvutil või Deckil Seaded ja vali „{}“.",
+ "Pick this same folder.": "Vali sama kaust.",
+ "Choose “{}” and type the code below.": "Vali „{}“ ja sisesta allolev kood.",
+ "Sync through a folder": "Sünkrooni kausta kaudu",
+ "Then type it on the other one": "Seejärel sisesta see teisel",
+ "Change folder": "Muuda kausta",
+ "One device shows a code, the other types it.": "Üks seade näitab koodi, teine sisestab selle."
 }

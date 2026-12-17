@@ -1285,5 +1285,13 @@
  "about {} hours|many": "asi {} hodiny",
  "about {} hours|other": "asi {} hodin",
  "For you": "Pro tebe",
- "Kind of suggestion": "Druh návrhu"
+ "Kind of suggestion": "Druh návrhu",
+ "Kept in step by {}": "Synchronizuje {}",
+ "On your other PC or Deck, open Settings and choose “{}”.": "Na druhém PC nebo Decku otevři Nastavení a zvol „{}“.",
+ "Pick this same folder.": "Vyber tutéž složku.",
+ "Choose “{}” and type the code below.": "Zvol „{}“ a napiš kód níže.",
+ "Sync through a folder": "Synchronizovat přes složku",
+ "Then type it on the other one": "Pak ho napiš na druhém",
+ "Change folder": "Změnit složku",
+ "One device shows a code, the other types it.": "Jedno zařízení ukáže kód, druhé ho napíše."
 }

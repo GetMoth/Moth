@@ -122,15 +122,29 @@ describe("the pairing flow, desktop", () => {
     expect(await within(d).findByRole("button", { name: button })).toBeInTheDocument();
   });
 
-  it("an unreachable device offers Pick a folder, which uses the folder way", async () => {
+  it("an unreachable device offers Pick a folder, which goes on to pair through that folder", async () => {
     const user = userEvent.setup();
     const onClose = vi.fn();
-    const pick = vi.fn(() => Promise.resolve({} as never));
-    stage("pair-unreachable", flow(onClose), { pickSyncFolder: pick });
+    const pick = vi.fn(() => Promise.resolve({ folder: "/home/mira/Dropbox/Moth" } as never));
+    stage("pair-unreachable", flow(onClose), { pickSyncFolder: pick, getSyncView: () => Promise.resolve({ folder: null } as never) });
     const d = await dialog();
     await user.click(await within(d).findByRole("button", { name: "Pick a folder" }));
     await waitFor(() => expect(pick).toHaveBeenCalled());
-    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    expect(await within(d).findByText("Dropbox › Moth")).toBeInTheDocument();
+    expect(within(d).getByText("Kept in step by Dropbox")).toBeInTheDocument();
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it("pairs through a folder: shows the folder, the steps and the code, and joins with a typed code", async () => {
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+    stage(null, <PairFlow mode="folder" onClose={onClose} />, { getSyncView: () => Promise.resolve({ folder: "/home/mira/Dropbox/Moth" } as never) });
+    const d = await dialog();
+    expect(await within(d).findByText("Dropbox › Moth")).toBeInTheDocument();
+    await user.click(within(d).getByRole("button", { name: /Enter a code from another device/ }));
+    await user.type(within(d).getByLabelText("Code"), "K7QM2XDF");
+    await user.click(within(d).getByRole("button", { name: "Join" }));
+    expect(await within(d).findByText(/now uses the same folder as Mira's PC/, {}, { timeout: 3000 })).toBeInTheDocument();
   });
 
   it("a shown code gives this device's address only when asked", async () => {

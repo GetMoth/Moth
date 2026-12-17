@@ -159,7 +159,7 @@ export function syncFixture(): Pick<MothApi, "getSyncView" | "pickSyncFolder" | 
     },
     getSyncView: copy,
     pickSyncFolder: () => {
-      view.folder = "/home/mira/Sync";
+      view.folder = "/home/mira/Dropbox/Moth";
       return copy();
     },
     clearSyncFolder: () => {

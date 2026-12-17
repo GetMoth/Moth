@@ -1344,5 +1344,13 @@
  "about {} hours|many": "نحو {} ساعة",
  "about {} hours|other": "نحو {} ساعة",
  "For you": "لك",
- "Kind of suggestion": "نوع الاقتراح"
+ "Kind of suggestion": "نوع الاقتراح",
+ "Kept in step by {}": "تتم مزامنته عبر {}",
+ "On your other PC or Deck, open Settings and choose “{}”.": "على حاسوبك الآخر أو Deck، افتح الإعدادات واختر «{}».",
+ "Pick this same folder.": "اختر المجلد نفسه.",
+ "Choose “{}” and type the code below.": "اختر «{}» واكتب الرمز أدناه.",
+ "Sync through a folder": "المزامنة عبر مجلد",
+ "Then type it on the other one": "ثم اكتبه على الجهاز الآخر",
+ "Change folder": "تغيير المجلد",
+ "One device shows a code, the other types it.": "يعرض جهاز رمزًا ويكتبه الجهاز الآخر."
 }

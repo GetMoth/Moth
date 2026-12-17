@@ -15,7 +15,7 @@ import type { MothApi } from "./MothApi";
 const files = import.meta.glob<unknown>("./fixtures/pairing/*.json", { eager: true, import: "default" });
 
 type Name = "choose" | "showing" | "expired" | "connecting" | "merge" | "merge_waiting" | "paired" | "wrong" | "unreachable" | "already_paired" | "self_scan" | "too_many_tries" | "cancelled" | "dropped" | FolderName;
-type FolderName = "folder_choose" | "folder_showing" | "folder_connecting" | "folder_paired" | "folder_joined" | "folder_no_code" | "folder_missing" | "folder_cancelled";
+type FolderName = "folder_choose" | "folder_showing" | "folder_connecting" | "folder_paired" | "folder_joined" | "folder_no_code" | "folder_missing" | "folder_cancelled" | "folder_wrong";
 
 function load(name: Name): PairingView {
   const found = files[`./fixtures/pairing/${name}.json`];
@@ -109,7 +109,7 @@ export function pairingFixture(): Pick<MothApi, "pairingOpen" | "pairingStatus" 
     folderPairingJoin: (code) => {
       const typed = code.replace(/[^0-9A-Za-z]/g, "").toUpperCase();
       if (typed === "K7QM2XDF") next = "folder_joined";
-      else next = typed === "BBBBBBBB" ? "folder_no_code" : "wrong";
+      else next = typed === "BBBBBBBB" ? "folder_no_code" : "folder_wrong";
       return Promise.resolve(set("folder_connecting"));
     },
     folderPairingStatus: () => {
