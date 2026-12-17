@@ -26,4 +26,14 @@ describe("what the page takes from an effect worker", () => {
     expect(cleanBox({ x: 0, y: 0, w: 1e9, h: 10 })).toBeNull();
     expect(cleanBox({ x: -10, y: 4, w: 200, h: 300 })).toEqual({ x: -10, y: 4, w: 200, h: 300 });
   });
+
+  it("shipped fx-frame.html never includes the dev server address", async () => {
+    // @ts-expect-error the project has no node types; vitest runs in node
+    const fs = (await import("node:fs")) as { readFileSync: (path: string, encoding: string) => string };
+    const dir = (import.meta as unknown as { dirname: string }).dirname;
+    const html = fs.readFileSync(`${dir}/../../../public/fx-frame.html`, "utf8");
+    expect(html).not.toContain("127.0.0.1:1420");
+    expect(html).toContain("script-src 'self' tauri://localhost http://tauri.localhost https://tauri.localhost;");
+    expect(html).toContain("connect-src 'none'");
+  });
 });

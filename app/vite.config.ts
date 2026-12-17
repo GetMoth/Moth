@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { defineConfig } from "vitest/config";
 import type { Plugin } from "vite";
 import react from "@vitejs/plugin-react";
@@ -31,9 +32,22 @@ const noPaidThemes = (): Plugin => ({
   },
 });
 
+const fxFrameDevOrigin = (): Plugin => ({
+  name: "fx-frame-dev-origin",
+  apply: "serve",
+  configureServer(server) {
+    server.middlewares.use((req, res, next) => {
+      if (req.url?.split("?")[0] !== "/fx-frame.html") return next();
+      const html = readFileSync(new URL("./public/fx-frame.html", import.meta.url), "utf8").replace(/script-src ([^;]+);/, "script-src $1 http://127.0.0.1:1420;");
+      res.setHeader("Content-Type", "text/html; charset=utf-8");
+      res.end(html);
+    });
+  },
+});
+
 // Port and host must match src-tauri/tauri.dev.conf.json's devUrl.
 export default defineConfig({
-  plugins: [phosphorWoff2Only(), fontsourceWoff2Only(), react(), noPaidThemes()],
+  plugins: [phosphorWoff2Only(), fontsourceWoff2Only(), react(), noPaidThemes(), fxFrameDevOrigin()],
   clearScreen: false,
   server: {
     port: 1420,
