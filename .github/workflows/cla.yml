@@ -22,7 +22,7 @@ jobs:
         contains(github.event.comment.body, 'I have read the CLA and I agree')
       ))
     steps:
-      - uses: iainmcgin/cla-github-action@0d27e5a16278d4adb6b0c4b92f08ad27b0a21dc8 # v3.2.0
+      - uses: GetMoth/cla-action@0d27e5a16278d4adb6b0c4b92f08ad27b0a21dc8 # v3.2.0 (GetMoth fork of iainmcgin/cla-github-action)
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
