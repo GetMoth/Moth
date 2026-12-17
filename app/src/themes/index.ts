@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from "react";
 import { usePrefs } from "../shell/prefs";
 import { night } from "./night";
 import type { ThemeSpec } from "./types";
@@ -12,8 +13,23 @@ export function themeSpec(id: string | undefined | null): ThemeSpec {
   return (id && THEMES[id]) || DEFAULT_THEME;
 }
 
-/** The chosen theme, for components. */
+const listeners = new Set<() => void>();
+let version = 0;
+
+/** Called when a pack is registered or removed, so a theme whose pack arrived after the page drew shows at once. */
+export function themesChanged(): void {
+  version++;
+  listeners.forEach((l) => l());
+}
+
+function subscribe(l: () => void): () => void {
+  listeners.add(l);
+  return () => listeners.delete(l);
+}
+
+/** The chosen theme, for components; follows packs as they are registered. */
 export function useThemeSpec(): ThemeSpec {
+  useSyncExternalStore(subscribe, () => version, () => 0);
   return themeSpec(usePrefs().prefs.theme);
 }
 

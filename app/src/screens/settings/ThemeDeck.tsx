@@ -140,7 +140,7 @@ export function ThemeDeck({ row, onPick }: { row: OptionRow; onPick: Pick }) {
           {packLine(pack) && (
             <span className="th-deck-pack" data-pack={pack}>
               {packLine(pack)}
-              {(pack === "unverified" || pack === "refused") && (
+              {(pack === "outdated" || pack === "unverified" || pack === "refused") && (
                 <Button size="sm" variant="ghost" icon="download-simple" disabled={fetching} onClick={() => void fetchAgain()}>
                   {t("Download again")}
                 </Button>

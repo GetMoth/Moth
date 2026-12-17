@@ -1,6 +1,6 @@
 import type { ThemePackView } from "../bindings/ThemePackView";
 import { rampOf } from "../fx/markSprites";
-import { THEMES } from ".";
+import { THEMES, themesChanged } from ".";
 import type { ThemeSpec } from "./types";
 
 type Rgb = [number, number, number];
@@ -66,6 +66,7 @@ export function registerPack(id: string, view: ThemePackView): boolean {
   document.head.append(el);
   injected.set(id, el);
   registry[id] = view.effect ? { ...spec, fxSource: view.effect } : spec;
+  themesChanged();
   return true;
 }
 
@@ -74,4 +75,5 @@ export function unregisterPack(id: string): void {
   injected.get(id)?.remove();
   injected.delete(id);
   if (id !== "night") delete registry[id];
+  themesChanged();
 }

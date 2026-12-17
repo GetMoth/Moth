@@ -1,21 +1,12 @@
 import { createLoop, observeSize } from "../loop";
 import type { PerfTier } from "../perf";
+import { cleanBox, cleanCss, readMessage, type FromWorker } from "./guard";
 import { animStart, artBitmap, artOf, ceilingAbove, chipsNear, geometry, roomBeside, inlineStyle, marks, pageRects, paintedShape, rects, siblingTilt, textBoxes, type HostGeometry, type MarkArgs, type TextArgs } from "./probe";
 
 export type FxSlot = "card" | "sky" | "mark";
 
 export type FxProps = { n?: number; size?: number; pad?: number; rgb?: string; behind?: boolean; over?: boolean; rim?: boolean; steam?: boolean; still?: boolean };
 
-type Css = Partial<Record<"dataFx" | "left" | "top" | "width" | "height" | "zIndex" | "transform" | "transformOrigin" | "filter" | "opacity" | "transition" | "visibility" | "position", string>>;
-
-type FromWorker =
-  | { k: "ready"; slots: string[] }
-  | { k: "restart" | "done" | "none"; id: number }
-  | { k: "dropsubs"; id: number; subs: number[] | null }
-  | { k: "style"; id: number; sub: number; css: Css }
-  | { k: "watch"; id: number; root: string | null }
-  | { k: "ask"; id: number; q: number; kind: string; args: Record<string, unknown> }
-  | { k: "error"; id: number; message: string };
 
 type Instance = {
   host: HTMLElement;
@@ -37,7 +28,7 @@ function boot(source: string): Promise<Link | null> {
   if (known) return known;
   for (const [other, link] of links) {
     links.delete(other);
-    void link.then((l) => l?.frame.remove());
+    void link.then((l) => l && close(l));
   }
   const started = new Promise<Link | null>((resolve) => {
     const frame = document.createElement("iframe");
@@ -48,19 +39,28 @@ function boot(source: string): Promise<Link | null> {
     Object.assign(frame.style, { position: "fixed", width: "0", height: "0", border: "0", visibility: "hidden", pointerEvents: "none" });
     const { port1, port2 } = new MessageChannel();
     const link: Link = { port: port1, frame, slots: new Set(), live: new Map() };
+    let booted = false;
     const fromFrame = (e: MessageEvent) => {
       if (e.source !== frame.contentWindow) return;
       const kind = (e.data as { kind?: string } | null)?.kind;
-      if (kind === "fx-ready") frame.contentWindow?.postMessage({ kind: "boot", source, port: port2 }, "*", [port2]);
+      if (kind === "fx-ready" && !booted) {
+        booted = true;
+        frame.contentWindow?.postMessage({ kind: "boot", source, port: port2 }, "*", [port2]);
+      }
       if (kind === "fx-error") {
-        console.warn("theme effect failed", (e.data as { message?: string }).message);
+        console.warn("theme effect failed", String((e.data as { message?: unknown }).message).slice(0, 500));
+        window.removeEventListener("message", fromFrame);
+        if (links.get(source) === started) links.delete(source);
+        close(link);
         resolve(null);
       }
     };
     window.addEventListener("message", fromFrame);
-    port1.onmessage = (e: MessageEvent<FromWorker>) => {
-      const m = e.data;
+    port1.onmessage = (e: MessageEvent<unknown>) => {
+      const m = readMessage(e.data);
+      if (!m) return;
       if (m.k === "ready") {
+        window.removeEventListener("message", fromFrame);
         m.slots.forEach((s) => link.slots.add(s));
         resolve(link);
         return;
@@ -71,6 +71,14 @@ function boot(source: string): Promise<Link | null> {
   });
   links.set(source, started);
   return started;
+}
+
+/** Ends a booted source: its port, and the frame, whose document owns the worker, so removing it stops the worker too. */
+function close(link: Link) {
+  link.port.onmessage = null;
+  link.port.close();
+  link.frame.remove();
+  link.live.clear();
 }
 
 function handle(link: Link, m: Exclude<FromWorker, { k: "ready" }>) {
@@ -144,10 +152,13 @@ async function answer(inst: Instance, kind: string, args: Record<string, unknown
   const { host } = inst;
   switch (kind) {
     case "sub": {
-      const { box, under, css } = args as { box: { x: number; y: number; w: number; h: number }; under: boolean; css: Css | null };
-      const main = inst.canvases.get(0)!;
-      const el = canvasEl(main.dataset.fx ?? "");
+      const box = cleanBox(args.box);
+      const main = inst.canvases.get(0);
+      if (!box || !main || inst.canvases.size > 16) return [null, []];
+      const { dataFx, ...css } = cleanCss(args.css) ?? {};
+      const el = canvasEl(dataFx ?? main.dataset.fx ?? "");
       Object.assign(el.style, { left: `${box.x}px`, top: `${box.y}px`, width: `${box.w}px`, height: `${box.h}px`, zIndex: main.style.zIndex }, css);
+      const under = args.under === true;
       if (under) main.before(el);
       else [...inst.canvases.values()].reduce((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? b : a)).after(el);
       const sub = ++inst.nextSub;
