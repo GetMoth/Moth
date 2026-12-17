@@ -3711,5 +3711,7 @@
   "{} months ago|one": "{} kuu tagasi",
   "{} months ago|other": "{} kuud tagasi",
   "{} evenings|one": "{} õhtu",
-  "{} evenings|other": "{} õhtut"
+  "{} evenings|other": "{} õhtut",
+  "This theme pack is out of date. Download it again.": "See teemapakett on aegunud. Laadi see uuesti alla.",
+  "This pack doesn't match this theme or its key.": "See pakett ei sobi selle teema ega selle võtmega."
 }

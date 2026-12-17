@@ -4157,5 +4157,7 @@
   "{} evenings|one": "{} вечер",
   "{} evenings|few": "{} вечера",
   "{} evenings|many": "{} вечеров",
-  "{} evenings|other": "{} вечера"
+  "{} evenings|other": "{} вечера",
+  "This theme pack is out of date. Download it again.": "Этот набор темы устарел. Скачайте его заново.",
+  "This pack doesn't match this theme or its key.": "Этот набор не подходит к этой теме или её ключу."
 }

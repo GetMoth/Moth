@@ -112,13 +112,13 @@
   "key": "1 session in the backup had another length than here; kept as it was, as you asked.",
   "plural_of": "{} sessions in the backup had another length than here; kept as they were, as you asked.|other",
   "placeholders": 1,
-  "where": "src-tauri/src/choice_restore.rs:61"
+  "where": "src-tauri/src/choice_restore.rs:63"
  },
  {
   "key": "1 session in the backup had another length than here; kept as it was. Moth is asking which to use.",
   "plural_of": "{} sessions in the backup had another length than here; kept as they were. Moth is asking which to use.|other",
   "placeholders": 1,
-  "where": "src-tauri/src/choice_restore.rs:66"
+  "where": "src-tauri/src/choice_restore.rs:68"
  },
  {
   "key": "1 session in the backup has a different length than the same session here. Which is right?",
@@ -349,7 +349,7 @@
  {
   "key": "A session ends after {} with no input.",
   "placeholders": 1,
-  "where": "moth-core/src/game_card/sessions.rs:124"
+  "where": "moth-core/src/game_card/sessions.rs:128"
  },
  {
   "key": "A session has to end after it starts.",
@@ -505,7 +505,7 @@
  {
   "key": "Add a theme key first. This pack needs one.",
   "placeholders": 0,
-  "where": "src-tauri/src/licence_commands.rs:206"
+  "where": "src-tauri/src/licence_commands.rs:208"
  },
  {
   "key": "Add as new game: {}",
@@ -3466,7 +3466,7 @@
  {
   "key": "Kept what is here.",
   "placeholders": 0,
-  "where": "src-tauri/src/choice_restore.rs:98"
+  "where": "src-tauri/src/choice_restore.rs:100"
  },
  {
   "key": "Kept your PlayStation history for the new sign-in, as you chose.",
@@ -5113,7 +5113,7 @@
  {
   "key": "Not a Moth theme pack.",
   "placeholders": 0,
-  "where": "src-tauri/src/licence_commands.rs:201"
+  "where": "src-tauri/src/licence_commands.rs:203"
  },
  {
   "key": "Not an Epic code. Paste the code from the page after sign-in.",
@@ -5886,7 +5886,7 @@
  {
   "key": "Pick a game.",
   "placeholders": 0,
-  "where": "src-tauri/src/year_edit.rs:147"
+  "where": "src-tauri/src/year_edit.rs:148"
  },
  {
   "key": "Pick at least two sessions to merge.",
@@ -5896,7 +5896,7 @@
  {
   "key": "Pick each session once.",
   "placeholders": 0,
-  "where": "src-tauri/src/year_edit.rs:119"
+  "where": "src-tauri/src/year_edit.rs:120"
  },
  {
   "key": "Pick that file with Infinite Backlog (.csv) above.",
@@ -8029,7 +8029,7 @@
  {
   "key": "That day isn't a date Moth can read.",
   "placeholders": 0,
-  "where": "src-tauri/src/year.rs:222"
+  "where": "src-tauri/src/year.rs:224"
  },
  {
   "key": "That decision cannot be undone.",
@@ -8284,7 +8284,7 @@
  {
   "key": "That session is gone.",
   "placeholders": 0,
-  "where": "src-tauri/src/year_edit.rs:68"
+  "where": "src-tauri/src/year_edit.rs:69"
  },
  {
   "key": "That session is no longer there.",
@@ -8604,7 +8604,7 @@
  {
   "key": "The theme pack couldn't be saved.",
   "placeholders": 0,
-  "where": "src-tauri/src/licence_commands.rs:207"
+  "where": "src-tauri/src/licence_commands.rs:209"
  },
  {
   "key": "The timer keeps running. This session moves to the game you pick.",
@@ -8690,7 +8690,7 @@
  {
   "key": "Theme pack added.",
   "placeholders": 0,
-  "where": "src-tauri/src/licence_commands.rs:204"
+  "where": "src-tauri/src/licence_commands.rs:206"
  },
  {
   "key": "Theme set to {}.",
@@ -8725,7 +8725,7 @@
  {
   "key": "There's already a session starting at that time.",
   "placeholders": 0,
-  "where": "src-tauri/src/year_edit.rs:58"
+  "where": "src-tauri/src/year_edit.rs:59"
  },
  {
   "key": "There's more than one key here. Add them one at a time.",
@@ -8976,6 +8976,11 @@
   "where": "src-tauri/src/data_io/apply.rs:228"
  },
  {
+  "key": "This pack doesn't match this theme or its key.",
+  "placeholders": 0,
+  "where": "src-tauri/src/licence_commands.rs:213"
+ },
+ {
   "key": "This reminder needs a game.",
   "placeholders": 0,
   "where": "src-tauri/src/notify_permission.rs:59"
@@ -8988,7 +8993,12 @@
  {
   "key": "This session's start time can't be read, so it can only be deleted.",
   "placeholders": 0,
-  "where": "src-tauri/src/year_edit.rs:72"
+  "where": "src-tauri/src/year_edit.rs:73"
+ },
+ {
+  "key": "This theme pack is out of date. Download it again.",
+  "placeholders": 0,
+  "where": "src-tauri/src/licence_commands.rs:210"
  },
  {
   "key": "This works only if your Switch is already set up in Nintendo's Parental Controls app. Moth won't ask you to set that up just for this.",
@@ -9465,7 +9475,7 @@
   "key": "Used the backup's length for 1 session, as you asked.",
   "plural_of": "Used the backup's lengths for {} sessions, as you asked.|other",
   "placeholders": 1,
-  "where": "src-tauri/src/choice_restore.rs:57"
+  "where": "src-tauri/src/choice_restore.rs:59"
  },
  {
   "key": "Used the backup's length for 1 session.",
@@ -9476,7 +9486,7 @@
  {
   "key": "Used the backup's lengths for {} sessions, as you asked.|other",
   "placeholders": 1,
-  "where": "src-tauri/src/choice_restore.rs:57"
+  "where": "src-tauri/src/choice_restore.rs:59"
  },
  {
   "key": "Used the backup's lengths for {} sessions.|other",
@@ -12324,7 +12334,7 @@
  {
   "key": "{} min",
   "placeholders": 1,
-  "where": "moth-core/src/game_card/sessions.rs:124"
+  "where": "moth-core/src/game_card/sessions.rs:128"
  },
  {
   "key": "{} minute",
@@ -12533,12 +12543,12 @@
  {
   "key": "{} sessions in the backup had another length than here; kept as they were, as you asked.|other",
   "placeholders": 1,
-  "where": "src-tauri/src/choice_restore.rs:61"
+  "where": "src-tauri/src/choice_restore.rs:63"
  },
  {
   "key": "{} sessions in the backup had another length than here; kept as they were. Moth is asking which to use.|other",
   "placeholders": 1,
-  "where": "src-tauri/src/choice_restore.rs:66"
+  "where": "src-tauri/src/choice_restore.rs:68"
  },
  {
   "key": "{} sessions in the backup have a different length than the same sessions here. Which is right?|other",

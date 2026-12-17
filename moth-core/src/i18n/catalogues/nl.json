@@ -3711,5 +3711,7 @@
   "{} months ago|one": "{} maand geleden",
   "{} months ago|other": "{} maanden geleden",
   "{} evenings|one": "{} avond",
-  "{} evenings|other": "{} avonden"
+  "{} evenings|other": "{} avonden",
+  "This theme pack is out of date. Download it again.": "Dit themapakket is verouderd. Download het opnieuw.",
+  "This pack doesn't match this theme or its key.": "Dit pakket past niet bij dit thema of de sleutel ervan."
 }

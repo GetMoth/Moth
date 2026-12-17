@@ -3587,5 +3587,7 @@
   "{} month ago": "{}개월 전",
   "{} evening": "{}번의 저녁",
   "{} months ago|other": "{}개월 전",
-  "{} evenings|other": "{}번의 저녁"
+  "{} evenings|other": "{}번의 저녁",
+  "This theme pack is out of date. Download it again.": "이 테마 팩은 오래됐어요. 다시 다운로드해 주세요.",
+  "This pack doesn't match this theme or its key.": "이 팩은 이 테마나 키와 맞지 않아요."
 }

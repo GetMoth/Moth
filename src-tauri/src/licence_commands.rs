@@ -196,6 +196,7 @@ pub async fn import_theme_pack(app: tauri::AppHandle, theme: String, pack: Strin
     crate::writer::run(&app, "import_theme_pack", move |app| {
         use base64::{engine::general_purpose::STANDARD, Engine};
         use crate::theme_packs::ImportError;
+        use moth_core::theme_pack::PackError;
         let state: State<AppState> = tauri::Manager::state(app);
         let conn = state.open()?;
         let lang = crate::repo::language(&conn);
@@ -206,7 +207,11 @@ pub async fn import_theme_pack(app: tauri::AppHandle, theme: String, pack: Strin
             .map_err(|e| match e {
                 ImportError::NoKey => moth_core::i18n::tr(lang, "Add a theme key first. This pack needs one."),
                 ImportError::Write => moth_core::i18n::tr(lang, "The theme pack couldn't be saved."),
-                _ => moth_core::i18n::tr(lang, "Not a Moth theme pack."),
+                ImportError::Pack(PackError::Outdated) => moth_core::i18n::tr(lang, "This theme pack is out of date. Download it again."),
+                ImportError::Pack(PackError::Newer) => moth_core::i18n::tr(lang, "Update Moth to use this theme."),
+                ImportError::Pack(PackError::Unverified) => moth_core::i18n::tr(lang, "This theme file couldn't be verified."),
+                ImportError::Pack(PackError::Wrong) => moth_core::i18n::tr(lang, "This pack doesn't match this theme or its key."),
+                ImportError::BadTheme | ImportError::Pack(PackError::NotAPack | PackError::BadKey) => moth_core::i18n::tr(lang, "Not a Moth theme pack."),
             })
     })
     .await

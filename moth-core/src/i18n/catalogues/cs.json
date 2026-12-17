@@ -4040,5 +4040,7 @@
   "{} evenings|one": "{} večer",
   "{} evenings|few": "{} večery",
   "{} evenings|many": "{} večera",
-  "{} evenings|other": "{} večerů"
+  "{} evenings|other": "{} večerů",
+  "This theme pack is out of date. Download it again.": "Tento balíček motivu je zastaralý. Stáhněte si ho znovu.",
+  "This pack doesn't match this theme or its key.": "Tento balíček neodpovídá tomuto motivu ani jeho klíči."
 }

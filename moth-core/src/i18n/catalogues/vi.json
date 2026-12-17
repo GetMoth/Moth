@@ -3584,5 +3584,7 @@
   "{} month ago": "{} tháng trước",
   "{} evening": "{} buổi tối",
   "{} months ago|other": "{} tháng trước",
-  "{} evenings|other": "{} buổi tối"
+  "{} evenings|other": "{} buổi tối",
+  "This theme pack is out of date. Download it again.": "Gói giao diện này đã cũ. Hãy tải lại.",
+  "This pack doesn't match this theme or its key.": "Gói này không khớp với giao diện này hoặc khóa của nó."
 }

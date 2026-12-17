@@ -3782,5 +3782,7 @@
   "{} months ago|other": "{} mesi fa",
   "{} evenings|one": "{} serata",
   "{} evenings|many": "{} serate",
-  "{} evenings|other": "{} serate"
+  "{} evenings|other": "{} serate",
+  "This theme pack is out of date. Download it again.": "Questo pacchetto tema è obsoleto. Scaricalo di nuovo.",
+  "This pack doesn't match this theme or its key.": "Questo pacchetto non corrisponde a questo tema o alla sua chiave."
 }

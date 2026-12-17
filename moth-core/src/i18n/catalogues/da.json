@@ -3711,5 +3711,7 @@
   "{} months ago|one": "for {} måned siden",
   "{} months ago|other": "for {} måneder siden",
   "{} evenings|one": "{} aften",
-  "{} evenings|other": "{} aftener"
+  "{} evenings|other": "{} aftener",
+  "This theme pack is out of date. Download it again.": "Denne temapakke er forældet. Download den igen.",
+  "This pack doesn't match this theme or its key.": "Denne pakke passer ikke til dette tema eller dets nøgle."
 }

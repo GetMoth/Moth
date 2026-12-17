@@ -3711,5 +3711,7 @@
   "{} months ago|one": "{} hónapja",
   "{} months ago|other": "{} hónapja",
   "{} evenings|one": "{} este",
-  "{} evenings|other": "{} este"
+  "{} evenings|other": "{} este",
+  "This theme pack is out of date. Download it again.": "Ez a témacsomag elavult. Töltsd le újra.",
+  "This pack doesn't match this theme or its key.": "Ez a csomag nem illik ehhez a témához vagy a kulcsához."
 }

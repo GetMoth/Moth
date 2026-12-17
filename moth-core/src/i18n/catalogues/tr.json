@@ -3646,5 +3646,7 @@
   "{} month ago": "{} ay önce",
   "{} evening": "{} akşam",
   "{} months ago|other": "{} ay önce",
-  "{} evenings|other": "{} akşam"
+  "{} evenings|other": "{} akşam",
+  "This theme pack is out of date. Download it again.": "Bu tema paketi güncel değil. Tekrar indir.",
+  "This pack doesn't match this theme or its key.": "Bu paket bu temayla veya anahtarıyla eşleşmiyor."
 }
