@@ -7,7 +7,7 @@
 .pair-choice:hover, .pair-choice:focus-visible { box-shadow: inset 0 0 0 2px var(--color-accent); outline: none; }
 .pair-choice strong { display: block; font: 600 15px / 1.3 var(--font-body); }
 .pair-choice small { display: block; margin-top: 2px; font: 400 13px / 1.4 var(--font-body); color: var(--c-text-2); }
-.pair-qr { inline-size: var(--qr); block-size: var(--qr); padding: 10px; border-radius: 14px; background: var(--p-amber-7); box-sizing: border-box; }
+.pair-qr { inline-size: var(--qr); block-size: var(--qr); padding: 10px; border-radius: 14px; background: #f4ebd6; box-sizing: border-box; }
 .pair-qr svg { display: block; width: 100%; height: 100%; }
 .pair-code { font: 500 28px / 1.2 var(--font-mono); letter-spacing: 0.08em; }
 .pair-expires, .pair-address { font: 400 13px / 1.4 var(--font-mono); color: var(--c-text-2); }
