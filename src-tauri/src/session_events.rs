@@ -472,7 +472,7 @@ fn mark_clock(conn: &Connection, event: &Event, held_at_ms: i64) -> Result<()> {
     let Payload::Fact(Fact::SessionRecorded(r)) = &event.payload else { return Ok(()) };
     let Some(end) = moth_core::dateutil::try_parse_dt(r.end.as_deref().unwrap_or(&r.start)) else { return Ok(()) };
     let ahead_ms = end.timestamp_millis() - held_at_ms;
-    if ahead_ms <= horizon::HORIZON_MS as i64 || session_state(&load_for(conn, &event.id)?, &event.id).is_none_or(|s| s.clock_off.is_some()) {
+    if ahead_ms <= horizon::HORIZON_MS as i64 || session_state(&load_for(conn, &event.id)?, &event.id).is_none_or(|s| s.clock_off.is_some() || s.clock_kept || s.edited) {
         return Ok(());
     }
     let owner = moth_core::events::sessions::owner_of(event.id.device.as_str());
@@ -802,10 +802,16 @@ pub fn record(conn: &Connection, state: SessionState, row_id: Option<i64>) -> Re
 /// As `record`, for a session derived from console readings: `basis` names what it was worked out from.
 pub fn record_based(conn: &Connection, state: SessionState, row_id: Option<i64>, basis: Option<&str>) -> Result<i64> {
     let source = state.source.clone();
+    let clock_off = state.clock_off.clone();
     let mut recorded: SessionRecorded = state.into();
     recorded.basis = basis.map(str::to_string);
     crate::db::write(conn, |conn| {
         let event = emit(conn, Fact::SessionRecorded(recorded), source.as_deref())?;
+        if let Some(clock_off) = clock_off {
+            let mut patch = SessionAmended::of(event.id.clone());
+            patch.clock_off = Some(clock_off);
+            emit(conn, Fact::SessionAmended(patch), Some("clock"))?;
+        }
         refresh(conn, &event.id, row_id)?.context("a recorded session produced no row")
     })
 }
@@ -1410,6 +1416,44 @@ mod scale_tests {
         import_at(&conn, &[keep], NOW + 5 * HOUR + 3_000).unwrap();
         release_due(&conn, NOW + 5 * HOUR + 3_000).unwrap();
         assert_eq!(row_of_device(&conn, &skewed).clock_off, None);
+        assert!(verify(&conn).unwrap().is_empty());
+    }
+
+    #[test]
+    fn undoing_keep_edit_or_delete_of_a_marked_session_brings_the_mark_back_and_a_move_does_not_clear_it() {
+        let conn = mem();
+        crate::sync_peers::note_paired(&conn, "dphone", "Pixel").unwrap();
+        let skewed = skewed_session("dphone", NOW + 5 * HOUR);
+        import_at(&conn, std::slice::from_ref(&skewed), NOW).unwrap();
+        release_due(&conn, NOW + 5 * HOUR).unwrap();
+        let id = row_of_device(&conn, &skewed).id;
+        let now = |c: &Connection| crate::repo::session_by_id(c, id).unwrap().unwrap();
+        let before = now(&conn);
+        let mark = before.clock_off.clone();
+        assert!(mark.is_some());
+        let undo = |c: &Connection| crate::repo::restore_sessions_by_id(c, &[id], std::slice::from_ref(&before)).unwrap();
+
+        assert!(keep_clock(&conn, id).unwrap());
+        assert_eq!(now(&conn).clock_off, None);
+        undo(&conn);
+        assert_eq!(now(&conn).clock_off, mark);
+
+        crate::repo::update_session_by_id(&conn, id, &before.start, before.end.as_deref().unwrap(), 45.0).unwrap();
+        assert_eq!(now(&conn).clock_off, None);
+        undo(&conn);
+        assert_eq!(now(&conn).clock_off, mark);
+
+        assert!(crate::repo::delete_session_by_id(&conn, id).unwrap());
+        undo(&conn);
+        assert_eq!(now(&conn).clock_off, mark);
+
+        assert!(crate::repo::move_session_by_id(&conn, id, "440").unwrap());
+        let moved = now(&conn);
+        assert_eq!(moved.appid, "440");
+        assert_eq!(moved.clock_off, mark, "moving a session to another game is not an answer about its times");
+        undo(&conn);
+        let back = now(&conn);
+        assert!(back.appid == before.appid && back.clock_off == mark);
         assert!(verify(&conn).unwrap().is_empty());
     }
 
