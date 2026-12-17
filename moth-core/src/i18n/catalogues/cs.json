@@ -4040,5 +4040,16 @@
   "{} evenings|one": "{} večer",
   "{} evenings|few": "{} večery",
   "{} evenings|many": "{} večera",
-  "{} evenings|other": "{} večerů"
+  "{} evenings|other": "{} večerů",
+  "Sync through a folder": "Synchronizovat přes složku",
+  "Waiting for your other device…": "Čekám na tvoje druhé zařízení…",
+  "Looking for the code in {}": "Hledám kód v {}",
+  "Syncing through a folder": "Synchronizace přes složku",
+  "{} now uses this folder too. Your libraries will match in a few minutes.": "{} teď také používá tuto složku. Tvoje knihovny se za pár minut shodnou.",
+  "This device now uses the same folder as {}. Your libraries will match in a few minutes.": "Toto zařízení teď používá stejnou složku jako {}. Tvoje knihovny se za pár minut shodnou.",
+  "Your other device stopped showing the code.": "Tvoje druhé zařízení přestalo zobrazovat kód.",
+  "Can't reach {}. Make sure the folder is there, then try again.": "{} není dostupné. Ujisti se, že složka existuje, a zkus to znovu.",
+  "No code from your other device in {} yet. Wait for the folder to finish syncing, then try again.": "V {} zatím není kód z tvého druhého zařízení. Počkej, až se složka dosynchronizuje, a zkus to znovu.",
+  "Both devices use {}. One shows a code, the other types it.": "Obě zařízení používají {}. Jedno zobrazí kód, druhé ho zadá.",
+  "Pick a shared folder first.": "Nejdřív vyber sdílenou složku."
 }

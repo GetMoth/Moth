@@ -7,12 +7,15 @@ import type { MothApi } from "./MothApi";
  * connecting, merge, merge-waiting, paired, wrong, unreachable, already-paired, self-scan, too-many-tries, cancelled, dropped, and the phone's `camera`, `denied`
  * and `typed` screens (phone width) and the Deck keypad (`?tv=1`). Typed codes: K7QM-2XDF joins; ZZZZ-ZZZZ is this device's own,
  * AAAA-AAAA is already paired, BBBB-BBBB cannot be reached, anything else is wrong. A typed address joins when it is a
- * local IPv4 address and is refused otherwise. Only imported behind `import.meta.env.DEV`.
+ * local IPv4 address and is refused otherwise. Folder pairing (`folderPairing*`) uses the folder_* frames: showing finishes
+ * on the next poll; a typed K7QM-2XDF joins, BBBB-BBBB finds no code in the folder, anything else is wrong. Only imported
+ * behind `import.meta.env.DEV`.
  */
 
 const files = import.meta.glob<unknown>("./fixtures/pairing/*.json", { eager: true, import: "default" });
 
-type Name = "choose" | "showing" | "expired" | "connecting" | "merge" | "merge_waiting" | "paired" | "wrong" | "unreachable" | "already_paired" | "self_scan" | "too_many_tries" | "cancelled" | "dropped";
+type Name = "choose" | "showing" | "expired" | "connecting" | "merge" | "merge_waiting" | "paired" | "wrong" | "unreachable" | "already_paired" | "self_scan" | "too_many_tries" | "cancelled" | "dropped" | FolderName;
+type FolderName = "folder_choose" | "folder_showing" | "folder_connecting" | "folder_paired" | "folder_joined" | "folder_no_code" | "folder_missing" | "folder_cancelled";
 
 function load(name: Name): PairingView {
   const found = files[`./fixtures/pairing/${name}.json`];
@@ -43,7 +46,7 @@ const START: Record<string, Name> = {
 
 const TYPED: Record<string, Name> = { ZZZZZZZZ: "self_scan", AAAAAAAA: "already_paired", BBBBBBBB: "unreachable" };
 
-export function pairingFixture(): Pick<MothApi, "pairingOpen" | "pairingStatus" | "pairingJoin" | "pairingAct" | "scanPairingCode" | "openCameraSettings" | "pairingOnWifi" | "openWifiSettings"> {
+export function pairingFixture(): Pick<MothApi, "pairingOpen" | "pairingStatus" | "pairingJoin" | "pairingAct" | "scanPairingCode" | "openCameraSettings" | "pairingOnWifi" | "openWifiSettings" | "folderPairingOpen" | "folderPairingShow" | "folderPairingJoin" | "folderPairingStatus" | "folderPairingCancel"> {
   const wanted = scene();
   let current: PairingView | null = null;
   let next: Name | null = null;
@@ -98,5 +101,25 @@ export function pairingFixture(): Pick<MothApi, "pairingOpen" | "pairingStatus" 
     openCameraSettings: () => Promise.resolve(),
     pairingOnWifi: () => Promise.resolve(wanted !== "pair-nowifi"),
     openWifiSettings: () => Promise.resolve(),
+    folderPairingOpen: () => Promise.resolve(set("folder_choose")),
+    folderPairingShow: () => {
+      next = "folder_paired";
+      return Promise.resolve(set("folder_showing"));
+    },
+    folderPairingJoin: (code) => {
+      const typed = code.replace(/[^0-9A-Za-z]/g, "").toUpperCase();
+      if (typed === "K7QM2XDF") next = "folder_joined";
+      else next = typed === "BBBBBBBB" ? "folder_no_code" : "wrong";
+      return Promise.resolve(set("folder_connecting"));
+    },
+    folderPairingStatus: () => {
+      if (next) {
+        const target = next;
+        next = null;
+        set(target);
+      }
+      return Promise.resolve(current);
+    },
+    folderPairingCancel: () => Promise.resolve(set(null)),
   };
 }

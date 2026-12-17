@@ -4157,5 +4157,16 @@
   "{} evenings|one": "{} veče",
   "{} evenings|few": "{} večeri",
   "{} evenings|many": "{} večeri",
-  "{} evenings|other": "{} večeri"
+  "{} evenings|other": "{} večeri",
+  "Sync through a folder": "Sinhronizuj preko foldera",
+  "Waiting for your other device…": "Čeka se tvoj drugi uređaj…",
+  "Looking for the code in {}": "Traži se kod u {}",
+  "Syncing through a folder": "Sinhronizacija ide preko foldera",
+  "{} now uses this folder too. Your libraries will match in a few minutes.": "{} sada takođe koristi ovaj folder. Tvoje biblioteke će se poklopiti za nekoliko minuta.",
+  "This device now uses the same folder as {}. Your libraries will match in a few minutes.": "Ovaj uređaj sada koristi isti folder kao {}. Tvoje biblioteke će se poklopiti za nekoliko minuta.",
+  "Your other device stopped showing the code.": "Tvoj drugi uređaj više ne prikazuje kod.",
+  "Can't reach {}. Make sure the folder is there, then try again.": "Nije dostupno: {}. Uveri se da je folder tu, pa pokušaj ponovo.",
+  "No code from your other device in {} yet. Wait for the folder to finish syncing, then try again.": "Još nema koda sa tvog drugog uređaja u {}. Sačekaj da se folder sinhronizuje, pa pokušaj ponovo.",
+  "Both devices use {}. One shows a code, the other types it.": "Oba uređaja koriste {}. Jedan prikazuje kod, drugi ga upisuje.",
+  "Pick a shared folder first.": "Prvo izaberi deljeni folder."
 }

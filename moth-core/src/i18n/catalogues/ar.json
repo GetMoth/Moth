@@ -4469,5 +4469,16 @@
   "{} evenings|two": "أمسيتان",
   "{} evenings|few": "{} أمسيات",
   "{} evenings|many": "{} أمسية",
-  "{} evenings|other": "{} أمسية"
+  "{} evenings|other": "{} أمسية",
+  "Sync through a folder": "المزامنة عبر مجلد",
+  "Waiting for your other device…": "في انتظار جهازك الآخر…",
+  "Looking for the code in {}": "جارٍ البحث عن الرمز في {}",
+  "Syncing through a folder": "تتم المزامنة عبر مجلد",
+  "{} now uses this folder too. Your libraries will match in a few minutes.": "أصبح {} يستخدم هذا المجلد أيضًا. ستتطابق مكتباتك خلال دقائق.",
+  "This device now uses the same folder as {}. Your libraries will match in a few minutes.": "أصبح هذا الجهاز يستخدم المجلد نفسه الذي يستخدمه {}. ستتطابق مكتباتك خلال دقائق.",
+  "Your other device stopped showing the code.": "توقّف جهازك الآخر عن عرض الرمز.",
+  "Can't reach {}. Make sure the folder is there, then try again.": "تعذّر الوصول إلى {}. تأكد من وجود المجلد، ثم حاول مرة أخرى.",
+  "No code from your other device in {} yet. Wait for the folder to finish syncing, then try again.": "لا يوجد رمز من جهازك الآخر في {} حتى الآن. انتظر حتى تنتهي مزامنة المجلد، ثم حاول مرة أخرى.",
+  "Both devices use {}. One shows a code, the other types it.": "يستخدم الجهازان {}. يعرض أحدهما رمزًا ويكتبه الآخر.",
+  "Pick a shared folder first.": "اختر مجلدًا مشتركًا أولًا."
 }

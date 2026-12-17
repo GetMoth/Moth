@@ -3711,5 +3711,16 @@
   "{} months ago|one": "{} maand geleden",
   "{} months ago|other": "{} maanden geleden",
   "{} evenings|one": "{} avond",
-  "{} evenings|other": "{} avonden"
+  "{} evenings|other": "{} avonden",
+  "Sync through a folder": "Synchroniseren via een map",
+  "Waiting for your other device…": "Wachten op je andere apparaat…",
+  "Looking for the code in {}": "Code zoeken in {}",
+  "Syncing through a folder": "Synchroniseert via een map",
+  "{} now uses this folder too. Your libraries will match in a few minutes.": "{} gebruikt deze map nu ook. Je bibliotheken komen over een paar minuten overeen.",
+  "This device now uses the same folder as {}. Your libraries will match in a few minutes.": "Dit apparaat gebruikt nu dezelfde map als {}. Je bibliotheken komen over een paar minuten overeen.",
+  "Your other device stopped showing the code.": "Je andere apparaat toont de code niet meer.",
+  "Can't reach {}. Make sure the folder is there, then try again.": "Kan {} niet bereiken. Zorg dat de map er is en probeer het opnieuw.",
+  "No code from your other device in {} yet. Wait for the folder to finish syncing, then try again.": "Nog geen code van je andere apparaat in {}. Wacht tot de map klaar is met synchroniseren en probeer het opnieuw.",
+  "Both devices use {}. One shows a code, the other types it.": "Beide apparaten gebruiken {}. Het ene toont een code, het andere typt die in.",
+  "Pick a shared folder first.": "Kies eerst een gedeelde map."
 }

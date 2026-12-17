@@ -3708,5 +3708,16 @@
   "{} months ago|one": "{} kuukausi sitten",
   "{} months ago|other": "{} kuukautta sitten",
   "{} evenings|one": "{} ilta",
-  "{} evenings|other": "{} iltaa"
+  "{} evenings|other": "{} iltaa",
+  "Sync through a folder": "Synkronoi kansion kautta",
+  "Waiting for your other device…": "Odotetaan toista laitettasi…",
+  "Looking for the code in {}": "Etsitään koodia kansiosta {}",
+  "Syncing through a folder": "Synkronoidaan kansion kautta",
+  "{} now uses this folder too. Your libraries will match in a few minutes.": "{} käyttää nyt myös tätä kansiota. Kirjastosi täsmäävät muutaman minuutin kuluttua.",
+  "This device now uses the same folder as {}. Your libraries will match in a few minutes.": "Tämä laite käyttää nyt samaa kansiota kuin {}. Kirjastosi täsmäävät muutaman minuutin kuluttua.",
+  "Your other device stopped showing the code.": "Toinen laitteesi lakkasi näyttämästä koodia.",
+  "Can't reach {}. Make sure the folder is there, then try again.": "Kohteeseen {} ei saada yhteyttä. Varmista, että kansio on olemassa, ja yritä uudelleen.",
+  "No code from your other device in {} yet. Wait for the folder to finish syncing, then try again.": "Kansiossa {} ei ole vielä koodia toiselta laitteeltasi. Odota, että kansio on synkronoitu, ja yritä uudelleen.",
+  "Both devices use {}. One shows a code, the other types it.": "Molemmat laitteet käyttävät kansiota {}. Toinen näyttää koodin, toinen kirjoittaa sen.",
+  "Pick a shared folder first.": "Valitse ensin jaettu kansio."
 }

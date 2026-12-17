@@ -3715,5 +3715,16 @@
   "{} months ago|one": "vor {} Monat",
   "{} months ago|other": "vor {} Monaten",
   "{} evenings|one": "{} Abend",
-  "{} evenings|other": "{} Abende"
+  "{} evenings|other": "{} Abende",
+  "Sync through a folder": "Über einen Ordner synchronisieren",
+  "Waiting for your other device…": "Warte auf dein anderes Gerät…",
+  "Looking for the code in {}": "Code wird in {} gesucht",
+  "Syncing through a folder": "Synchronisiert über einen Ordner",
+  "{} now uses this folder too. Your libraries will match in a few minutes.": "{} nutzt diesen Ordner jetzt auch. Deine Bibliotheken gleichen sich in ein paar Minuten an.",
+  "This device now uses the same folder as {}. Your libraries will match in a few minutes.": "Dieses Gerät nutzt jetzt denselben Ordner wie {}. Deine Bibliotheken gleichen sich in ein paar Minuten an.",
+  "Your other device stopped showing the code.": "Dein anderes Gerät zeigt den Code nicht mehr an.",
+  "Can't reach {}. Make sure the folder is there, then try again.": "{} ist nicht erreichbar. Stell sicher, dass der Ordner da ist, und versuch es dann erneut.",
+  "No code from your other device in {} yet. Wait for the folder to finish syncing, then try again.": "Noch kein Code von deinem anderen Gerät in {}. Warte, bis der Ordner fertig synchronisiert ist, und versuch es dann erneut.",
+  "Both devices use {}. One shows a code, the other types it.": "Beide Geräte nutzen {}. Eines zeigt einen Code, das andere gibt ihn ein.",
+  "Pick a shared folder first.": "Wähle zuerst einen geteilten Ordner."
 }

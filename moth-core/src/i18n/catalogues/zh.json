@@ -3587,5 +3587,16 @@
   "{} month ago": "{}个月前",
   "{} evening": "{}个晚上",
   "{} months ago|other": "{}个月前",
-  "{} evenings|other": "{}个晚上"
+  "{} evenings|other": "{}个晚上",
+  "Sync through a folder": "通过文件夹同步",
+  "Waiting for your other device…": "正在等待你的另一台设备…",
+  "Looking for the code in {}": "正在 {} 中查找代码",
+  "Syncing through a folder": "正在通过文件夹同步",
+  "{} now uses this folder too. Your libraries will match in a few minutes.": "{} 现在也在使用这个文件夹。几分钟后你的游戏库就会一致。",
+  "This device now uses the same folder as {}. Your libraries will match in a few minutes.": "这台设备现在和 {} 使用同一个文件夹。几分钟后你的游戏库就会一致。",
+  "Your other device stopped showing the code.": "你的另一台设备已停止显示代码。",
+  "Can't reach {}. Make sure the folder is there, then try again.": "无法访问 {}。请确保文件夹还在，然后重试。",
+  "No code from your other device in {} yet. Wait for the folder to finish syncing, then try again.": "{} 中还没有来自你另一台设备的代码。请等文件夹同步完成，然后重试。",
+  "Both devices use {}. One shows a code, the other types it.": "两台设备都使用 {}。一台显示代码，另一台输入代码。",
+  "Pick a shared folder first.": "请先选择一个共享文件夹。"
 }

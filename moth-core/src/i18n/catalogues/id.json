@@ -3584,5 +3584,16 @@
   "{} month ago": "{} bulan lalu",
   "{} evening": "{} malam",
   "{} months ago|other": "{} bulan lalu",
-  "{} evenings|other": "{} malam"
+  "{} evenings|other": "{} malam",
+  "Sync through a folder": "Sinkronkan lewat folder",
+  "Waiting for your other device…": "Menunggu perangkatmu yang lain…",
+  "Looking for the code in {}": "Mencari kode di {}",
+  "Syncing through a folder": "Menyinkronkan lewat folder",
+  "{} now uses this folder too. Your libraries will match in a few minutes.": "{} sekarang juga memakai folder ini. Pustakamu akan sama dalam beberapa menit.",
+  "This device now uses the same folder as {}. Your libraries will match in a few minutes.": "Perangkat ini sekarang memakai folder yang sama dengan {}. Pustakamu akan sama dalam beberapa menit.",
+  "Your other device stopped showing the code.": "Perangkatmu yang lain berhenti menampilkan kode.",
+  "Can't reach {}. Make sure the folder is there, then try again.": "Tidak bisa menjangkau {}. Pastikan foldernya ada, lalu coba lagi.",
+  "No code from your other device in {} yet. Wait for the folder to finish syncing, then try again.": "Belum ada kode dari perangkatmu yang lain di {}. Tunggu sampai folder selesai disinkronkan, lalu coba lagi.",
+  "Both devices use {}. One shows a code, the other types it.": "Kedua perangkat memakai {}. Satu menampilkan kode, yang lain mengetiknya.",
+  "Pick a shared folder first.": "Pilih folder bersama dulu."
 }

@@ -3711,5 +3711,16 @@
   "{} months ago|one": "{} hónapja",
   "{} months ago|other": "{} hónapja",
   "{} evenings|one": "{} este",
-  "{} evenings|other": "{} este"
+  "{} evenings|other": "{} este",
+  "Sync through a folder": "Szinkronizálás mappán keresztül",
+  "Waiting for your other device…": "Várakozás a másik eszközödre…",
+  "Looking for the code in {}": "Kód keresése itt: {}",
+  "Syncing through a folder": "Szinkronizálás mappán keresztül folyamatban",
+  "{} now uses this folder too. Your libraries will match in a few minutes.": "{} mostantól szintén ezt a mappát használja. A könyvtáraid néhány percen belül egyezni fognak.",
+  "This device now uses the same folder as {}. Your libraries will match in a few minutes.": "Ez az eszköz mostantól ugyanazt a mappát használja, mint {}. A könyvtáraid néhány percen belül egyezni fognak.",
+  "Your other device stopped showing the code.": "A másik eszközöd már nem mutatja a kódot.",
+  "Can't reach {}. Make sure the folder is there, then try again.": "Nem érhető el: {}. Győződj meg róla, hogy a mappa megvan, majd próbáld újra.",
+  "No code from your other device in {} yet. Wait for the folder to finish syncing, then try again.": "Még nincs kód a másik eszközödtől itt: {}. Várd meg, amíg a mappa szinkronizálása befejeződik, majd próbáld újra.",
+  "Both devices use {}. One shows a code, the other types it.": "Mindkét eszköz ezt használja: {}. Az egyik kódot mutat, a másik beírja.",
+  "Pick a shared folder first.": "Előbb válassz egy megosztott mappát."
 }

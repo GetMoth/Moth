@@ -3646,5 +3646,16 @@
   "{} month ago": "{} ay önce",
   "{} evening": "{} akşam",
   "{} months ago|other": "{} ay önce",
-  "{} evenings|other": "{} akşam"
+  "{} evenings|other": "{} akşam",
+  "Sync through a folder": "Bir klasör üzerinden eşitle",
+  "Waiting for your other device…": "Diğer cihazın bekleniyor…",
+  "Looking for the code in {}": "Kod {} içinde aranıyor",
+  "Syncing through a folder": "Bir klasör üzerinden eşitleniyor",
+  "{} now uses this folder too. Your libraries will match in a few minutes.": "{} artık bu klasörü de kullanıyor. Kütüphanelerin birkaç dakika içinde eşleşecek.",
+  "This device now uses the same folder as {}. Your libraries will match in a few minutes.": "Bu cihaz artık {} ile aynı klasörü kullanıyor. Kütüphanelerin birkaç dakika içinde eşleşecek.",
+  "Your other device stopped showing the code.": "Diğer cihazın artık kodu göstermiyor.",
+  "Can't reach {}. Make sure the folder is there, then try again.": "{} konumuna ulaşılamıyor. Klasörün yerinde olduğundan emin ol, sonra tekrar dene.",
+  "No code from your other device in {} yet. Wait for the folder to finish syncing, then try again.": "{} içinde henüz diğer cihazından bir kod yok. Klasörün eşitlenmesinin bitmesini bekle, sonra tekrar dene.",
+  "Both devices use {}. One shows a code, the other types it.": "İki cihaz da {} kullanıyor. Biri bir kod gösterir, diğeri onu yazar.",
+  "Pick a shared folder first.": "Önce paylaşılan bir klasör seç."
 }

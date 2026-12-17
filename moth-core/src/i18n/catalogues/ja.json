@@ -2785,5 +2785,16 @@
   "{} month ago": "{}か月前",
   "{} evening": "{}晩",
   "{} months ago|other": "{}か月前",
-  "{} evenings|other": "{}晩"
+  "{} evenings|other": "{}晩",
+  "Sync through a folder": "フォルダーで同期",
+  "Waiting for your other device…": "もう一方のデバイスを待っています…",
+  "Looking for the code in {}": "{} でコードを探しています",
+  "Syncing through a folder": "フォルダーで同期中",
+  "{} now uses this folder too. Your libraries will match in a few minutes.": "{} もこのフォルダーを使うようになりました。数分でライブラリがそろいます。",
+  "This device now uses the same folder as {}. Your libraries will match in a few minutes.": "このデバイスは {} と同じフォルダーを使うようになりました。数分でライブラリがそろいます。",
+  "Your other device stopped showing the code.": "もう一方のデバイスでコードの表示が終わりました。",
+  "Can't reach {}. Make sure the folder is there, then try again.": "{} にアクセスできません。フォルダーがあることを確かめて、もう一度お試しください。",
+  "No code from your other device in {} yet. Wait for the folder to finish syncing, then try again.": "{} にはまだもう一方のデバイスのコードがありません。フォルダーの同期が終わるのを待って、もう一度お試しください。",
+  "Both devices use {}. One shows a code, the other types it.": "両方のデバイスで {} を使います。一方がコードを表示し、もう一方が入力します。",
+  "Pick a shared folder first.": "先に共有フォルダーを選んでください。"
 }

@@ -3711,5 +3711,16 @@
   "{} months ago|one": "for {} måned siden",
   "{} months ago|other": "for {} måneder siden",
   "{} evenings|one": "{} aften",
-  "{} evenings|other": "{} aftener"
+  "{} evenings|other": "{} aftener",
+  "Sync through a folder": "Synkroniser via en mappe",
+  "Waiting for your other device…": "Venter på din anden enhed…",
+  "Looking for the code in {}": "Leder efter koden i {}",
+  "Syncing through a folder": "Synkroniserer via en mappe",
+  "{} now uses this folder too. Your libraries will match in a few minutes.": "{} bruger nu også denne mappe. Dine biblioteker matcher om et par minutter.",
+  "This device now uses the same folder as {}. Your libraries will match in a few minutes.": "Denne enhed bruger nu samme mappe som {}. Dine biblioteker matcher om et par minutter.",
+  "Your other device stopped showing the code.": "Din anden enhed viser ikke længere koden.",
+  "Can't reach {}. Make sure the folder is there, then try again.": "Kan ikke nå {}. Sørg for, at mappen findes, og prøv igen.",
+  "No code from your other device in {} yet. Wait for the folder to finish syncing, then try again.": "Ingen kode fra din anden enhed i {} endnu. Vent, til mappen er færdig med at synkronisere, og prøv igen.",
+  "Both devices use {}. One shows a code, the other types it.": "Begge enheder bruger {}. Den ene viser en kode, den anden skriver den.",
+  "Pick a shared folder first.": "Vælg en delt mappe først."
 }

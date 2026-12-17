@@ -4157,5 +4157,16 @@
   "{} evenings|one": "{} вечір",
   "{} evenings|few": "{} вечори",
   "{} evenings|many": "{} вечорів",
-  "{} evenings|other": "{} вечора"
+  "{} evenings|other": "{} вечора",
+  "Sync through a folder": "Синхронізація через папку",
+  "Waiting for your other device…": "Чекаємо на твій інший пристрій…",
+  "Looking for the code in {}": "Шукаємо код у {}",
+  "Syncing through a folder": "Синхронізація йде через папку",
+  "{} now uses this folder too. Your libraries will match in a few minutes.": "{} тепер теж використовує цю папку. Бібліотеки збігатимуться за кілька хвилин.",
+  "This device now uses the same folder as {}. Your libraries will match in a few minutes.": "Цей пристрій тепер використовує ту саму папку, що й {}. Бібліотеки збігатимуться за кілька хвилин.",
+  "Your other device stopped showing the code.": "Твій інший пристрій більше не показує код.",
+  "Can't reach {}. Make sure the folder is there, then try again.": "Немає доступу до {}. Переконайся, що папка на місці, і спробуй ще раз.",
+  "No code from your other device in {} yet. Wait for the folder to finish syncing, then try again.": "У {} поки немає коду з твого іншого пристрою. Зачекай, доки папка синхронізується, і спробуй ще раз.",
+  "Both devices use {}. One shows a code, the other types it.": "Обидва пристрої використовують {}. Один показує код, інший його вводить.",
+  "Pick a shared folder first.": "Спочатку обери спільну папку."
 }

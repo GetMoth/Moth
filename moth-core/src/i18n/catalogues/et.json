@@ -3711,5 +3711,16 @@
   "{} months ago|one": "{} kuu tagasi",
   "{} months ago|other": "{} kuud tagasi",
   "{} evenings|one": "{} õhtu",
-  "{} evenings|other": "{} õhtut"
+  "{} evenings|other": "{} õhtut",
+  "Sync through a folder": "Sünkrooni kausta kaudu",
+  "Waiting for your other device…": "Ootan sinu teist seadet…",
+  "Looking for the code in {}": "Otsin koodi kaustast {}",
+  "Syncing through a folder": "Sünkroonimine kausta kaudu",
+  "{} now uses this folder too. Your libraries will match in a few minutes.": "{} kasutab nüüd ka seda kausta. Sinu kogud ühtivad mõne minuti pärast.",
+  "This device now uses the same folder as {}. Your libraries will match in a few minutes.": "See seade kasutab nüüd sama kausta mis {}. Sinu kogud ühtivad mõne minuti pärast.",
+  "Your other device stopped showing the code.": "Sinu teine seade ei näita enam koodi.",
+  "Can't reach {}. Make sure the folder is there, then try again.": "{} pole kättesaadav. Veendu, et kaust on olemas, ja proovi uuesti.",
+  "No code from your other device in {} yet. Wait for the folder to finish syncing, then try again.": "Kaustas {} pole veel sinu teise seadme koodi. Oota, kuni kaust on sünkroonitud, ja proovi uuesti.",
+  "Both devices use {}. One shows a code, the other types it.": "Mõlemad seadmed kasutavad kausta {}. Üks näitab koodi, teine sisestab selle.",
+  "Pick a shared folder first.": "Vali kõigepealt jagatud kaust."
 }

@@ -420,6 +420,11 @@ export interface Commands {
   get_sync_view: { args: null; result: SyncView };
   sync_pick_folder: { args: null; result: SyncView };
   sync_clear_folder: { args: null; result: SyncView };
+  folder_pairing_open: { args: null; result: PairingView | null };
+  folder_pairing_show: { args: null; result: PairingView | null };
+  folder_pairing_join: { args: { code: string }; result: PairingView | null };
+  folder_pairing_status: { args: null; result: PairingView | null };
+  folder_pairing_cancel: { args: null; result: PairingView | null };
   sync_now: { args: null; result: DeviceSyncOutcome };
   sync_show_code: { args: null; result: string };
   sync_enter_code: { args: { code: string }; result: void };

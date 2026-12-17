@@ -786,6 +786,16 @@ export interface MothApi {
   /** False only on a phone that is not on Wi-Fi; pairing then says so first. */
   pairingOnWifi(): Promise<boolean>;
   openWifiSettings(): Promise<void>;
+  /** Pairing through the chosen shared folder (PCs and Decks): the dialog on its choice; rejects when no folder is chosen. */
+  folderPairingOpen(): Promise<PairingView | null>;
+  /** Shows a code (ten minutes) and puts the offer in the folder. */
+  folderPairingShow(): Promise<PairingView | null>;
+  /** Joins with the code typed from the other device. */
+  folderPairingJoin(code: string): Promise<PairingView | null>;
+  /** One look at the folder; poll it while the dialog is open. null when no folder pairing is open. */
+  folderPairingStatus(): Promise<PairingView | null>;
+  /** Closes the dialog and takes this device's pairing files out of the folder; always null. */
+  folderPairingCancel(): Promise<PairingView | null>;
   /** The "Needs your decision" list: one row per moment two or more devices recorded, every word from Rust. */
   getSessionTwins(): Promise<DecisionsView>;
   /** `members` are the event ids of one row. merge keeps the first and removes the rest, keep_both removes nothing, remove deletes `remove` (a pair of different games only) on every device. The choice syncs and the row is not asked again. */

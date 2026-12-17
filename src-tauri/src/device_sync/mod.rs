@@ -85,6 +85,7 @@ mod import;
 mod unreadable;
 mod pass;
 mod folder;
+mod folder_pair;
 mod resend;
 mod settings;
 
@@ -96,6 +97,7 @@ pub(crate) use import::*;
 use unreadable::*;
 pub use pass::*;
 pub use folder::*;
+pub use folder_pair::*;
 pub(crate) use resend::*;
 pub use settings::*;
 

@@ -1,6 +1,7 @@
 use serde::Serialize;
 
 use super::code::display;
+use super::exchange::Role;
 use super::offer::countdown;
 use super::preview::{Counts, DeviceKind};
 use crate::i18n::{helpers::thousands, tr, tr_plural_grouped_with, tr_with, Lang};
@@ -239,6 +240,37 @@ pub fn view(lang: Lang, input: &ViewInput) -> PairingView {
         secondary: secondary.map(|p| tr(lang, p)),
         copy,
     }
+}
+
+/// What went wrong reaching the code through a shared folder.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum FolderTrouble {
+    FolderMissing,
+    NoCode,
+}
+
+/// The pairing view for two devices pairing through a shared folder (`input.folder` names it): the same steps as
+/// network pairing, with the folder's words where they differ.
+pub fn folder_view(lang: Lang, input: &ViewInput, role: Role, trouble: Option<FolderTrouble>) -> PairingView {
+    let mut v = view(lang, input);
+    let folder = input.folder.clone().unwrap_or_default();
+    let other = input.other_name.clone().unwrap_or_else(|| tr(lang, "the other device"));
+    let words = match (input.step, trouble) {
+        (PairingStep::Choose, _) => Some((tr(lang, "Sync through a folder"), tr_with(lang, "Both devices use {}. One shows a code, the other types it.", &[&folder]))),
+        (PairingStep::Showing, _) => Some((tr(lang, "Sync through a folder"), tr(lang, "Waiting for your other device…"))),
+        (PairingStep::Connecting, _) => Some((tr(lang, "Sync through a folder"), tr_with(lang, "Looking for the code in {}", &[&folder]))),
+        (PairingStep::Paired, _) if role == Role::Offerer => Some((tr(lang, "Syncing through a folder"), tr_with(lang, "{} now uses this folder too. Your libraries will match in a few minutes.", &[&other]))),
+        (PairingStep::Paired, _) => Some((tr(lang, "Syncing through a folder"), tr_with(lang, "This device now uses the same folder as {}. Your libraries will match in a few minutes.", &[&other]))),
+        (PairingStep::Cancelled, _) => Some((v.title.clone(), tr(lang, "Your other device stopped showing the code."))),
+        (PairingStep::Unreachable, Some(FolderTrouble::NoCode)) => Some((v.title.clone(), tr_with(lang, "No code from your other device in {} yet. Wait for the folder to finish syncing, then try again.", &[&folder]))),
+        (PairingStep::Unreachable, _) => Some((v.title.clone(), tr_with(lang, "Can't reach {}. Make sure the folder is there, then try again.", &[&folder]))),
+        _ => None,
+    };
+    if let Some((title, body)) = words {
+        v.title = title;
+        v.body = body;
+    }
+    v
 }
 
 #[cfg(test)]

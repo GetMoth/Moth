@@ -3973,5 +3973,16 @@
   "{} months ago|other": "pirms {} mēnešiem",
   "{} evenings|zero": "{} vakaru",
   "{} evenings|one": "{} vakars",
-  "{} evenings|other": "{} vakari"
+  "{} evenings|other": "{} vakari",
+  "Sync through a folder": "Sinhronizēt caur mapi",
+  "Waiting for your other device…": "Gaida tavu otru ierīci…",
+  "Looking for the code in {}": "Meklē kodu mapē {}",
+  "Syncing through a folder": "Sinhronizē caur mapi",
+  "{} now uses this folder too. Your libraries will match in a few minutes.": "{} tagad arī izmanto šo mapi. Tavas bibliotēkas sakritīs pēc dažām minūtēm.",
+  "This device now uses the same folder as {}. Your libraries will match in a few minutes.": "Šī ierīce tagad izmanto to pašu mapi, ko {}. Tavas bibliotēkas sakritīs pēc dažām minūtēm.",
+  "Your other device stopped showing the code.": "Tava otra ierīce vairs nerāda kodu.",
+  "Can't reach {}. Make sure the folder is there, then try again.": "Nevar piekļūt {}. Pārliecinies, ka mape ir vietā, un mēģini vēlreiz.",
+  "No code from your other device in {} yet. Wait for the folder to finish syncing, then try again.": "Mapē {} vēl nav koda no tavas otras ierīces. Pagaidi, līdz mape beidz sinhronizēties, un mēģini vēlreiz.",
+  "Both devices use {}. One shows a code, the other types it.": "Abas ierīces izmanto {}. Viena rāda kodu, otra to ieraksta.",
+  "Pick a shared folder first.": "Vispirms izvēlies koplietotu mapi."
 }
