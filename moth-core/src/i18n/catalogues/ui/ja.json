@@ -1164,5 +1164,7 @@
  "Update Moth to use this theme.": "このテーマを使うには Moth を更新してください。",
  "This theme file couldn't be verified.": "このテーマファイルを確認できませんでした。",
  "This theme file couldn't be opened.": "このテーマファイルを開けませんでした。",
- "Download again": "もう一度ダウンロード"
+ "Download again": "もう一度ダウンロード",
+ "For you": "あなた向け",
+ "Kind of suggestion": "提案の種類"
 }

@@ -1190,5 +1190,7 @@
  "Update Moth to use this theme.": "Bu temayı kullanmak için Moth'u güncelle.",
  "This theme file couldn't be verified.": "Bu tema dosyası doğrulanamadı.",
  "This theme file couldn't be opened.": "Bu tema dosyası açılamadı.",
- "Download again": "Yeniden indir"
+ "Download again": "Yeniden indir",
+ "For you": "Senin için",
+ "Kind of suggestion": "Öneri türü"
 }

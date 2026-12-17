@@ -1200,5 +1200,7 @@
  "Update Moth to use this theme.": "Päivitä Moth käyttääksesi tätä teemaa.",
  "This theme file couldn't be verified.": "Tätä teematiedostoa ei voitu varmentaa.",
  "This theme file couldn't be opened.": "Tätä teematiedostoa ei voitu avata.",
- "Download again": "Lataa uudelleen"
+ "Download again": "Lataa uudelleen",
+ "For you": "Sinulle",
+ "Kind of suggestion": "Ehdotuksen tyyppi"
 }

@@ -1164,5 +1164,7 @@
  "Update Moth to use this theme.": "请更新 Moth 以使用此主题。",
  "This theme file couldn't be verified.": "无法验证此主题文件。",
  "This theme file couldn't be opened.": "无法打开此主题文件。",
- "Download again": "重新下载"
+ "Download again": "重新下载",
+ "For you": "为你推荐",
+ "Kind of suggestion": "建议类型"
 }
