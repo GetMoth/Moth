@@ -133,7 +133,7 @@ pub fn migrate(conn: &mut Connection, path: &Path) -> Result<()> {
         timed("26", || step_26_family_shared(conn))?;
     }
     if stored_version(conn)? < 27 {
-        timed("27", || step_27_session_labels(conn))?;
+        timed("27", || step_27_additions_that_skipped_their_step(conn))?;
     }
     log::info!("migration end from={version} to={} ms={}", stored_version(conn).unwrap_or(0), started.elapsed().as_millis());
     Ok(())
@@ -392,10 +392,13 @@ fn step_26_family_shared(conn: &mut Connection) -> Result<()> {
     })
 }
 
-fn step_27_session_labels(conn: &mut Connection) -> Result<()> {
+fn step_27_additions_that_skipped_their_step(conn: &mut Connection) -> Result<()> {
     crate::db::write(conn, |tx| {
         crate::session_events::ensure_label_columns(tx)?;
         crate::session_events::backfill_labels(tx)?;
+        ensure_column(tx, "unofficial_state", "retry_at", "TEXT")?;
+        ensure_column(tx, "unofficial_state", "sign_in_expired", "INTEGER NOT NULL DEFAULT 0")?;
+        tx.execute_batch("CREATE TABLE IF NOT EXISTS phone_dismissed (package TEXT PRIMARY KEY);")?;
         tx.pragma_update(None, "user_version", 27)?;
         Ok::<_, anyhow::Error>(())
     })

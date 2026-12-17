@@ -144,7 +144,7 @@ const CHOICE_TABLES: [&str; 10] = ["choice_questions", "auto_choices", "placemen
 /// the older shape could hold.
 fn reshape_to(conn: &Connection, version: i64) {
     let undo: Vec<(i64, String)> = vec![
-        (27, "ALTER TABLE sessions DROP COLUMN recovered; ALTER TABLE sessions DROP COLUMN clock_off; ALTER TABLE sessions DROP COLUMN clock_kept;".into()),
+        (27, "ALTER TABLE sessions DROP COLUMN recovered; ALTER TABLE sessions DROP COLUMN clock_off; ALTER TABLE sessions DROP COLUMN clock_kept; ALTER TABLE unofficial_state DROP COLUMN retry_at; ALTER TABLE unofficial_state DROP COLUMN sign_in_expired; DROP TABLE phone_dismissed;".into()),
         (26, "ALTER TABLE owned_games DROP COLUMN family_shared;".into()),
         (25, "DROP TABLE prefs_wishlist_added;".into()),
         (24, "DROP TABLE wishlist_price_history; DROP TABLE wishlist_prices; DROP TABLE wishlist_price_lows; DROP TABLE itad_matches;".into()),

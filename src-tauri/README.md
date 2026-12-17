@@ -5944,7 +5944,9 @@ Step 27 adds `sessions.recovered`, `clock_off` and `clock_kept`. Moth 0.1.4 adde
 which a file already at version 26 never runs, so every library from 0.1.3 failed to read its sessions
 (2026-12-17, release withdrawn). A file made new by 0.1.4 is at 26 with the columns, so the step adds only
 what is missing. It then refreshes the sessions whose events carry a label (`backfill_labels`): an older Moth keeps
-those fields in its log but had no columns for them. `the_tables_change_only_together_with_the_version` fails when a table or column changes
+those fields in its log but had no columns for them. It also adds `unofficial_state.retry_at` (0.1.2),
+`sign_in_expired` (0.1.3) and `phone_dismissed`, which had been added to step 1 the same way: a library from before
+them failed on Library, Plan and Stats once an experimental store was on. `the_tables_change_only_together_with_the_version` fails when a table or column changes
 without a new version.
 
 - A file whose version is above `VERSION` is a file a newer Moth made. `db::open` opens it with

@@ -132,7 +132,7 @@ pub fn token_for(text: &str, lang: Lang, redeem: &dyn Fn(&str) -> Result<crate::
 
 /// Asks the licence service for a renewed copy of every membership key that is due (`licence::renewal_due`).
 /// A renewed token is imported like a pasted one (the same id replaces the old copy); a 402 marks the key
-/// lapsed for a week, any other failure waits a day. Answers how many keys now run longer.
+/// lapsed for a week, no connection leaves the next pass free to try, any other failure waits a day. Answers how many keys now run longer.
 #[allow(clippy::too_many_arguments)]
 pub fn renew_due(conn: &rusqlite::Connection, data_dir: &Path, public: &[u8; 32], today: NaiveDate, now: i64, lang: Lang, wiping: &dyn Fn() -> bool, refresh: &dyn Fn(&str) -> Result<crate::licence_net::Refreshed, NetError>) -> usize {
     use crate::licence_net::Refreshed;
@@ -147,7 +147,7 @@ pub fn renew_due(conn: &rusqlite::Connection, data_dir: &Path, public: &[u8; 32]
         if wiping() || !licence::renewal_due(l, today, now, tries) {
             continue;
         }
-        tries.tried_at = Some(now);
+        let last_try = tries.tried_at.replace(now);
         match refresh(token) {
             Ok(Refreshed::Token(fresh)) => {
                 let longer = licence::read(&fresh, public).is_some_and(|n| n.id == l.id && n.expires > l.expires);
@@ -164,7 +164,12 @@ pub fn renew_due(conn: &rusqlite::Connection, data_dir: &Path, public: &[u8; 32]
                 log::info!("membership lapsed; not asking again for a week");
                 tries.lapsed_at = Some(now);
             }
-            Err(e) => log::warn!("membership renewal failed reason={}", moth_core::diag_log::value(&format!("{e:?}"))),
+            Err(e) => {
+                if e == NetError::Unreachable {
+                    tries.tried_at = last_try;
+                }
+                log::warn!("membership renewal failed reason={}", moth_core::diag_log::value(&format!("{e:?}")));
+            }
         }
     }
     if state != before {
@@ -420,8 +425,10 @@ mod tests {
         let d = dir("offline");
         let failing = |_: &str| {
             *asked.borrow_mut() += 1;
-            Err(NetError::Unreachable)
+            Err(NetError::Status(500))
         };
+        let offline = |_: &str| -> Result<crate::licence_net::Refreshed, NetError> { Err(NetError::Unreachable) };
+        renew_due(&conn, &d, &public, today, NOW, Lang::English, NOT_WIPING, &offline);
         *asked.borrow_mut() = 0;
         renew_due(&conn, &d, &public, today, NOW, Lang::English, NOT_WIPING, &failing);
         renew_due(&conn, &d, &public, today, NOW + 3600, Lang::English, NOT_WIPING, &failing);
