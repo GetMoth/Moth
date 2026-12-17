@@ -23,7 +23,7 @@ import { unmatchedFixture } from "./fixtureUnmatched";
 import { comingBackFixture } from "./fixtureComingBack";
 import { rewindFixture } from "./fixtureRewind";
 import { fixturePhone, settingsFixture } from "./fixtureSettings";
-import { yearFixture } from "./fixtureYear";
+import { labelled, yearFixture } from "./fixtureYear";
 import type { MothApi } from "./MothApi";
 import { MothError } from "./errors";
 import { phoneFixture } from "./fixturePhone";
@@ -264,6 +264,7 @@ export function fixtureApi(): MothApi {
     ...library.api,
     getGameCard: async (appid) => {
       const card = await library.api.getGameCard(appid);
+      labelled(card.sessions?.days.flatMap((d) => d.sessions) ?? []);
       if (m.live !== "idle" || !card.header.live) return card;
       const status = card.actions.status_options.find((o) => o.status === card.header.status)?.label ?? card.header.status_label;
       return { ...card, header: { ...card.header, live: false, status_label: status }, actions: { ...card.actions, play: card.actions.play && { kind: "start", label: "Start session", icon: "play" } } };

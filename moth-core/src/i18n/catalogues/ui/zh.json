@@ -1164,5 +1164,19 @@
  "Update Moth to use this theme.": "请更新 Moth 以使用此主题。",
  "This theme file couldn't be verified.": "无法验证此主题文件。",
  "This theme file couldn't be opened.": "无法打开此主题文件。",
- "Download again": "重新下载"
+ "Download again": "重新下载",
+ "Clock looked wrong": "时钟似乎不对",
+ "Recovered after a crash": "崩溃后恢复",
+ "Edited": "已编辑",
+ "Typed by hand": "手动输入",
+ "Edit times": "编辑时间",
+ "Keep these times": "保留这些时间",
+ "The clock on {} was {} ahead, so these times may be later than when you played.": "{} 的时钟快了{}，所以这些时间可能比你实际游玩的时间晚。",
+ "Moth closed while this was recording. It was saved up to the last minute Moth saw, so it may end a little early.": "Moth 在记录时关闭了。已保存到 Moth 看到的最后一分钟，所以结束时间可能稍早。",
+ "You changed the start or the length of this session.": "你修改了这次游玩的开始时间或时长。",
+ "You added this with Log missed play. Moth didn't record it.": "你通过“补录未记录的游玩”添加了它。Moth 没有记录它。",
+ "about {} minute": "约 {} 分钟",
+ "about {} minutes|other": "约 {} 分钟",
+ "about {} hour": "约 {} 小时",
+ "about {} hours|other": "约 {} 小时"
 }

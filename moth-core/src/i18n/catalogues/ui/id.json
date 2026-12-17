@@ -1164,5 +1164,19 @@
  "Update Moth to use this theme.": "Perbarui Moth untuk memakai tema ini.",
  "This theme file couldn't be verified.": "File tema ini tidak bisa diverifikasi.",
  "This theme file couldn't be opened.": "File tema ini tidak bisa dibuka.",
- "Download again": "Unduh lagi"
+ "Download again": "Unduh lagi",
+ "Clock looked wrong": "Jam tampak salah",
+ "Recovered after a crash": "Dipulihkan setelah crash",
+ "Edited": "Diubah",
+ "Typed by hand": "Diketik manual",
+ "Edit times": "Ubah waktu",
+ "Keep these times": "Simpan waktu ini",
+ "The clock on {} was {} ahead, so these times may be later than when you played.": "Jam di {} lebih cepat {}, jadi waktu ini mungkin lebih lambat dari saat kamu bermain.",
+ "Moth closed while this was recording. It was saved up to the last minute Moth saw, so it may end a little early.": "Moth tertutup saat merekam. Sesi disimpan sampai menit terakhir yang dilihat Moth, jadi mungkin berakhir sedikit lebih awal.",
+ "You changed the start or the length of this session.": "Kamu mengubah awal atau durasi sesi ini.",
+ "You added this with Log missed play. Moth didn't record it.": "Kamu menambahkannya lewat “Catat waktu main tak tercatat”. Moth tidak merekamnya.",
+ "about {} minute": "sekitar {} menit",
+ "about {} minutes|other": "sekitar {} menit",
+ "about {} hour": "sekitar {} jam",
+ "about {} hours|other": "sekitar {} jam"
 }

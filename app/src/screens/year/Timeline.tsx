@@ -6,6 +6,7 @@ import type { WeekColumn } from "../../bindings/WeekColumn";
 import { BrandLogo } from "../../components/BrandLogo";
 import { Button } from "../../components/Button";
 import { Art } from "./Art";
+import { SessionLabels } from "../card/SessionLabels";
 import type { Change, Pending } from "./SessionDialogs";
 import { Deferred } from "../../shell/Deferred";
 import { lazyNamed, openWhenLoaded } from "../../shell/lazyLoad";
@@ -15,7 +16,7 @@ const SessionDialog = lazyNamed(() => import("./SessionDialogs"), "SessionDialog
 
 export type TimelineProps = { days: DayLog[]; empty: string | null; change: Change; onOpen: (appid: string) => void; columns?: ReadonlyArray<WeekColumn> };
 
-type RowProps = { item: SessionItem; picked: boolean; onPick: () => void; onAct: (kind: Pending["kind"]) => void; onDelete: () => void; onOpen: (appid: string) => void };
+type RowProps = { item: SessionItem; picked: boolean; onPick: () => void; onAct: (kind: Pending["kind"]) => void; onDelete: () => void; onKeep: () => void; onOpen: (appid: string) => void };
 
 function Actions({ item, onAct, onDelete }: Pick<RowProps, "item" | "onAct" | "onDelete">) {
   return (
@@ -28,7 +29,7 @@ function Actions({ item, onAct, onDelete }: Pick<RowProps, "item" | "onAct" | "o
   );
 }
 
-function Row({ item, picked, onPick, onAct, onDelete, onOpen }: RowProps) {
+function Row({ item, picked, onPick, onAct, onDelete, onKeep, onOpen }: RowProps) {
   return (
     <div className="m-row yr-row" data-kind={item.kind} data-picked={picked} data-live={item.live}>
       <span className="yr-row-dot" aria-hidden="true" />
@@ -41,7 +42,8 @@ function Row({ item, picked, onPick, onAct, onDelete, onOpen }: RowProps) {
         <div className="yr-row-line">
           <BrandLogo id={item.device} size={14} tile={22} color="var(--color-neutral-400)" label={item.device} className="yr-row-device" />
           <span title={item.device}>{item.time_label}</span>
-          <span>{item.detail}</span>
+          {item.detail && <span>{item.detail}</span>}
+          <SessionLabels s={{ ...item, typed: item.kind === "manual" }} onKeep={onKeep} onEdit={() => onAct("edit")} />
         </div>
       </div>
       {!item.live && (
@@ -104,7 +106,7 @@ export function Timeline({ days, empty, change, onOpen, columns }: TimelineProps
             </span>
           </div>
           {d.items.map((item) => (
-            <Row key={item.id} item={item} picked={picked.includes(item.id)} onPick={() => toggle(item.id)} onAct={(kind) => openWhenLoaded([SessionDialog], () => setPending({ kind, item }))} onDelete={() => remove(item)} onOpen={onOpen} />
+            <Row key={item.id} item={item} picked={picked.includes(item.id)} onPick={() => toggle(item.id)} onAct={(kind) => openWhenLoaded([SessionDialog], () => setPending({ kind, item }))} onDelete={() => remove(item)} onKeep={() => void once(() => change({ action: "keep_times", id: item.id }))} onOpen={onOpen} />
           ))}
         </div>
       ))}

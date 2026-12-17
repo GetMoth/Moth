@@ -282,7 +282,7 @@ fn details_say_where_a_session_came_from() {
     i.sessions[2].start = at("2026-08-25T08:00");
     let v = build(&i);
     let items: Vec<_> = v.sessions.days.iter().flat_map(|d| d.items.iter()).collect();
-    assert_eq!(items[0].detail, "Steam · added by you");
+    assert_eq!(items[0].detail, "Steam");
     assert_eq!((items[1].detail.as_str(), items[1].device_icon.as_str()), ("Phone", "device-mobile"));
 }
 

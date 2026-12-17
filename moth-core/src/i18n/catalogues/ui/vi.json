@@ -1164,5 +1164,19 @@
  "Update Moth to use this theme.": "Hãy cập nhật Moth để dùng giao diện này.",
  "This theme file couldn't be verified.": "Không thể xác minh tệp giao diện này.",
  "This theme file couldn't be opened.": "Không thể mở tệp giao diện này.",
- "Download again": "Tải lại"
+ "Download again": "Tải lại",
+ "Clock looked wrong": "Đồng hồ có vẻ sai",
+ "Recovered after a crash": "Khôi phục sau sự cố",
+ "Edited": "Đã sửa",
+ "Typed by hand": "Nhập tay",
+ "Edit times": "Sửa giờ",
+ "Keep these times": "Giữ giờ này",
+ "The clock on {} was {} ahead, so these times may be later than when you played.": "Đồng hồ trên {} chạy nhanh {}, nên các giờ này có thể muộn hơn lúc bạn chơi.",
+ "Moth closed while this was recording. It was saved up to the last minute Moth saw, so it may end a little early.": "Moth đã đóng khi đang ghi. Phiên được lưu đến phút cuối Moth thấy, nên có thể kết thúc sớm hơn một chút.",
+ "You changed the start or the length of this session.": "Bạn đã đổi giờ bắt đầu hoặc độ dài của phiên này.",
+ "You added this with Log missed play. Moth didn't record it.": "Bạn đã thêm bằng “Ghi lượt chơi chưa ghi nhận”. Moth không ghi lại.",
+ "about {} minute": "khoảng {} phút",
+ "about {} minutes|other": "khoảng {} phút",
+ "about {} hour": "khoảng {} giờ",
+ "about {} hours|other": "khoảng {} giờ"
 }

@@ -1190,5 +1190,21 @@
  "Update Moth to use this theme.": "Werk Moth bij om dit thema te gebruiken.",
  "This theme file couldn't be verified.": "Dit themabestand kon niet worden geverifieerd.",
  "This theme file couldn't be opened.": "Dit themabestand kon niet worden geopend.",
- "Download again": "Opnieuw downloaden"
+ "Download again": "Opnieuw downloaden",
+ "Clock looked wrong": "Klok leek verkeerd",
+ "Recovered after a crash": "Hersteld na een crash",
+ "Edited": "Bewerkt",
+ "Typed by hand": "Met de hand ingevoerd",
+ "Edit times": "Tijden bewerken",
+ "Keep these times": "Deze tijden houden",
+ "The clock on {} was {} ahead, so these times may be later than when you played.": "De klok van {} liep {} voor, dus deze tijden liggen misschien later dan wanneer je speelde.",
+ "Moth closed while this was recording. It was saved up to the last minute Moth saw, so it may end a little early.": "Moth sloot tijdens het opnemen. Opgeslagen tot de laatste minuut die Moth zag, dus hij eindigt misschien iets te vroeg.",
+ "You changed the start or the length of this session.": "Je hebt het begin of de duur van deze sessie aangepast.",
+ "You added this with Log missed play. Moth didn't record it.": "Je hebt dit toegevoegd met ‘Niet-opgenomen speeltijd noteren’. Moth heeft het niet opgenomen.",
+ "about {} minute": "ongeveer {} minuut",
+ "about {} minutes|one": "ongeveer {} minuut",
+ "about {} minutes|other": "ongeveer {} minuten",
+ "about {} hour": "ongeveer {} uur",
+ "about {} hours|one": "ongeveer {} uur",
+ "about {} hours|other": "ongeveer {} uur"
 }
