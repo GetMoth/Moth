@@ -70,6 +70,7 @@ fn folder_scenes() -> Vec<(&'static str, ViewInput, Role, Option<FolderTrouble>)
         ("folder_joined", ViewInput { other_name: Some("Mira's PC".into()), other_kind: Some(DeviceKind::Pc), ..folder(PairingStep::Paired) }, Role::Joiner, None),
         ("folder_no_code", ViewInput { other_name: None, other_kind: None, ..folder(PairingStep::Unreachable) }, Role::Joiner, Some(FolderTrouble::NoCode)),
         ("folder_missing", ViewInput { other_name: None, other_kind: None, ..folder(PairingStep::Unreachable) }, Role::Joiner, Some(FolderTrouble::FolderMissing)),
+        ("folder_wrong", ViewInput { other_name: None, other_kind: None, ..folder(PairingStep::Wrong) }, Role::Joiner, None),
         ("folder_cancelled", ViewInput { other_name: None, other_kind: None, ..folder(PairingStep::Cancelled) }, Role::Joiner, None),
     ]
 }

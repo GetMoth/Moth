@@ -209,7 +209,7 @@ pub fn view(lang: Lang, input: &ViewInput) -> PairingView {
         PairingStep::Expired => (tr(lang, "This code has expired"), String::new(), Some("Show a new code"), Some("Cancel")),
         PairingStep::Connecting => {
             let line = match &input.folder {
-                Some(f) => tr_with(lang, "Finding {} through {}", &[&other_name, f]),
+                Some(f) => tr_with(lang, "Finding {} through {}", &[&other_name, &folder_name(f)]),
                 None => tr_with(lang, "Finding {} on this network", &[&other_name]),
             };
             (tr(lang, "Pairing"), line, None, Some("Cancel"))
@@ -249,11 +249,21 @@ pub enum FolderTrouble {
     NoCode,
 }
 
+/// "Dropbox › Moth" for `~/Dropbox/Moth`: the last two parts of the folder's path, as the dialog's folder row shows it.
+pub fn folder_name(path: &str) -> String {
+    let parts: Vec<&str> = path.split(['/', '\\']).filter(|p| !p.is_empty() && *p != "~").collect();
+    match parts.len() {
+        0 => path.to_string(),
+        1 => parts[0].to_string(),
+        n => format!("{} › {}", parts[n - 2], parts[n - 1]),
+    }
+}
+
 /// The pairing view for two devices pairing through a shared folder (`input.folder` names it): the same steps as
 /// network pairing, with the folder's words where they differ.
 pub fn folder_view(lang: Lang, input: &ViewInput, role: Role, trouble: Option<FolderTrouble>) -> PairingView {
     let mut v = view(lang, input);
-    let folder = input.folder.clone().unwrap_or_default();
+    let folder = folder_name(input.folder.as_deref().unwrap_or_default());
     let other = input.other_name.clone().unwrap_or_else(|| tr(lang, "the other device"));
     let words = match (input.step, trouble) {
         (PairingStep::Choose, _) => Some((tr(lang, "Sync through a folder"), tr_with(lang, "Both devices use {}. One shows a code, the other types it.", &[&folder]))),
@@ -262,8 +272,9 @@ pub fn folder_view(lang: Lang, input: &ViewInput, role: Role, trouble: Option<Fo
         (PairingStep::Paired, _) if role == Role::Offerer => Some((tr(lang, "Syncing through a folder"), tr_with(lang, "{} now uses this folder too. Your libraries will match in a few minutes.", &[&other]))),
         (PairingStep::Paired, _) => Some((tr(lang, "Syncing through a folder"), tr_with(lang, "This device now uses the same folder as {}. Your libraries will match in a few minutes.", &[&other]))),
         (PairingStep::Cancelled, _) => Some((v.title.clone(), tr(lang, "Your other device stopped showing the code."))),
-        (PairingStep::Unreachable, Some(FolderTrouble::NoCode)) => Some((v.title.clone(), tr_with(lang, "No code from your other device in {} yet. Wait for the folder to finish syncing, then try again.", &[&folder]))),
-        (PairingStep::Unreachable, _) => Some((v.title.clone(), tr_with(lang, "Can't reach {}. Make sure the folder is there, then try again.", &[&folder]))),
+        (PairingStep::Wrong, _) => Some((tr(lang, "Sync through a folder"), v.body.clone())),
+        (PairingStep::Unreachable, Some(FolderTrouble::NoCode)) => Some((tr(lang, "Sync through a folder"), tr_with(lang, "No code from your other device in {} yet. Wait for the folder to finish syncing, then try again.", &[&folder]))),
+        (PairingStep::Unreachable, _) => Some((tr(lang, "Sync through a folder"), tr_with(lang, "Can't reach {}. Make sure the folder is there, then try again.", &[&folder]))),
         _ => None,
     };
     if let Some((title, body)) = words {
@@ -340,9 +351,23 @@ mod tests {
         let mut i = input(PairingStep::Connecting);
         assert_eq!(view(Lang::English, &i).body, "Finding Mira's phone on this network");
         i.folder = Some("~/Dropbox/Moth".into());
-        assert_eq!(view(Lang::English, &i).body, "Finding Mira's phone through ~/Dropbox/Moth");
+        assert_eq!(view(Lang::English, &i).body, "Finding Mira's phone through Dropbox › Moth");
         i.other_name = None;
-        assert_eq!(view(Lang::English, &i).body, "Finding the other device through ~/Dropbox/Moth");
+        assert_eq!(view(Lang::English, &i).body, "Finding the other device through Dropbox › Moth");
+    }
+
+    #[test]
+    fn folder_pairing_names_the_folder_as_the_dialog_does_and_keeps_its_title() {
+        assert_eq!(folder_name("~/Dropbox/Moth"), "Dropbox › Moth");
+        assert_eq!(folder_name("C:\\Users\\Mira\\OneDrive\\Moth\\"), "OneDrive › Moth");
+        assert_eq!(folder_name("/Moth"), "Moth");
+        let mut i = input(PairingStep::Unreachable);
+        i.folder = Some("~/Dropbox/Moth".into());
+        let none = folder_view(Lang::English, &i, Role::Joiner, Some(FolderTrouble::NoCode));
+        assert_eq!(none.title, "Sync through a folder");
+        assert_eq!(none.body, "No code from your other device in Dropbox › Moth yet. Wait for the folder to finish syncing, then try again.");
+        i.step = PairingStep::Wrong;
+        assert_eq!(folder_view(Lang::English, &i, Role::Joiner, None).title, "Sync through a folder");
     }
 
     #[test]

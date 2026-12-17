@@ -527,7 +527,7 @@ export function PairFlow({ start = "choose", join: opensOn, mode: startMode = "n
   }
 
   const screen: PromptScreen = offWifi ? "pair-step" : joining === "typed" ? (deck ? "pair-keypad" : "pair-step") : joining !== "none" ? "pair-step" : view.step === "choose" ? "pair-choose" : view.step === "showing" ? "pair-showing" : "pair-step";
-  const title = offWifi ? copy.no_wifi_title : typing ? copy.address_title : joining === "camera" ? copy.scan_title : joining === "denied" ? copy.denied_title : joining === "typed" ? (folderMode ? t("Sync through a folder") : copy.typed_title) : folderMode && (view.step === "wrong" || view.step === "unreachable" || view.step === "expired") ? t("Sync through a folder") : view.title;
+  const title = offWifi ? copy.no_wifi_title : typing ? copy.address_title : joining === "camera" ? copy.scan_title : joining === "denied" ? copy.denied_title : joining === "typed" ? (folderMode ? t("Sync through a folder") : copy.typed_title) : view.title;
   const folderRow = folderMode && folder && (view.step === "choose" || view.step === "showing" || view.step === "paired" || view.step === "wrong" || view.step === "unreachable" || joining === "typed");
   return (
     <Dialog title={title} onClose={() => (lost ? close() : view.step === "paired" || view.step === "already_paired" ? act("done") : view.step === "choose" ? close() : act("cancel"))} className="pair-dialog" closeLabel={t("Close")} actions={buttons} dismissOnBackdrop={false}>

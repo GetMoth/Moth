@@ -1,7 +1,7 @@
 {
   "step": "connecting",
   "title": "Sync through a folder",
-  "body": "Looking for the code in ~/Dropbox/Moth",
+  "body": "Looking for the code in Dropbox › Moth",
   "this_device": {
     "name": "Mira's PC",
     "platform": "Linux",

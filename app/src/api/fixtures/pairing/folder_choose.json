@@ -1,7 +1,7 @@
 {
   "step": "choose",
   "title": "Sync through a folder",
-  "body": "Both devices use ~/Dropbox/Moth. One shows a code, the other types it.",
+  "body": "Both devices use Dropbox › Moth. One shows a code, the other types it.",
   "this_device": {
     "name": "Mira's PC",
     "platform": "Linux",
