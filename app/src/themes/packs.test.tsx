@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
+import { act, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { THEMES, themeSpec } from ".";
+import { THEMES, themeSpec, useThemeSpec } from ".";
+import { DEFAULT_PREFS, PrefsContext } from "../shell/prefs";
 import { registerPack, specFromPack, unregisterPack } from "./packs";
 import { CARD_STYLES, cardStyle } from "../screens/rewind/share/theme";
 
@@ -62,5 +64,17 @@ describe("theme packs", () => {
   it("registers nothing when the spec is bad", () => {
     expect(registerPack("testpack", { css: ".x{}", spec: "{}", effect: null })).toBe(false);
     expect(document.querySelector('style[data-theme-pack="testpack"]')).toBeNull();
+  });
+
+  it("redraws a component on the chosen theme once its pack arrives, not on the next unrelated render", () => {
+    const Name = () => <span>{useThemeSpec().id}</span>;
+    render(
+      <PrefsContext.Provider value={{ prefs: { ...DEFAULT_PREFS, theme: "testpack" }, setPrefs: () => {} }}>
+        <Name />
+      </PrefsContext.Provider>,
+    );
+    expect(screen.getByText("night")).toBeInTheDocument();
+    act(() => void registerPack("testpack", { css: "", spec: spec(), effect: null }));
+    expect(screen.getByText("testpack")).toBeInTheDocument();
   });
 });

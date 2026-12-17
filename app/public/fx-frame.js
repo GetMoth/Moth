@@ -146,6 +146,7 @@ function runtime() {
     },
   };
 
+  postMessage("up");
   self.onmessage = (e) => {
     if (!e.data || e.data.k !== "port" || port) return;
     port = e.data.port;
@@ -157,12 +158,18 @@ function runtime() {
   };
 }
 
+let started = false;
 addEventListener("message", (e) => {
-  if (e.source !== parent || !e.data || e.data.kind !== "boot") return;
+  if (e.source !== parent || !e.data || e.data.kind !== "boot" || started) return;
+  started = true;
   const { source, port } = e.data;
   try {
     const url = URL.createObjectURL(new Blob([`(${runtime.toString()})();\n${source}\n`], { type: "text/javascript" }));
     const worker = new Worker(url);
+    worker.onmessage = () => {
+      URL.revokeObjectURL(url);
+      worker.onmessage = null;
+    };
     worker.onerror = (er) => parent.postMessage({ kind: "fx-error", message: er.message || "error" }, "*");
     worker.postMessage({ k: "port", port }, [port]);
   } catch (err) {
