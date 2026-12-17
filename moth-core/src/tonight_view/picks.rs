@@ -53,13 +53,13 @@ pub(super) fn picks_view(inp: &TonightInput, by_id: &HashMap<&str, &ViewGame>) -
         .collect();
     let chosen = inp.chosen_label.as_deref().and_then(|l| slots.iter().position(|s: &SlotPicks| s.label == l)).map(|i| i as u32);
     let empty_note = slots.iter().all(|s| s.picks.is_empty()).then(|| tr(inp.lang, "Nothing to pick from yet. Put a game in the queue or start one."));
-    PicksView { usual_label: fh(usual_session_hours(inp.total_session_hours, inp.session_count)), slots, kinds: kind_picks(inp), chosen, empty_note }
+    PicksView { usual_label: fh(usual_session_hours(inp.total_session_hours, inp.session_count)), slots, kinds: kind_picks(inp, by_id), chosen, empty_note }
 }
 
-fn kind_picks(inp: &TonightInput) -> Vec<KindPicks> {
+fn kind_picks(inp: &TonightInput, by_id: &HashMap<&str, &ViewGame>) -> Vec<KindPicks> {
     let lang = inp.lang;
-    let live_id = inp.live.as_ref().map(|l| l.appid.as_str());
-    let open: Vec<&ViewGame> = inp.games.iter().filter(|g| !g.wishlist && !g.hidden && g.status == PullStatus::Other && Some(g.appid.as_str()) != live_id).collect();
+    let hero_id = focus_game(inp, by_id).map(|g| g.appid.as_str());
+    let open: Vec<&ViewGame> = inp.games.iter().filter(|g| !g.wishlist && !g.hidden && g.status == PullStatus::Other && Some(g.appid.as_str()) != hero_id).collect();
     let usual = usual_session_hours(inp.total_session_hours, inp.session_count);
     let card = |g: &ViewGame, tag_key: &str, tag: String, why: String| PickView {
         appid: g.appid.clone(),
