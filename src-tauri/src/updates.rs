@@ -1202,8 +1202,8 @@ mod tests {
         let d = dir("edit-race");
         let wiping = Wiping::default();
         std::thread::scope(|scope| {
-            scope.spawn(|| (0..100).for_each(|_| drop(edit(&d, &wiping, |s| s.later_at = Some(s.later_at.unwrap_or(0) + 1)))));
-            scope.spawn(|| (0..100).for_each(|_| drop(edit(&d, &wiping, |s| s.last_checked = Some(s.last_checked.unwrap_or(0) + 1)))));
+            scope.spawn(|| (0..100).for_each(|_| { edit(&d, &wiping, |s| s.later_at = Some(s.later_at.unwrap_or(0) + 1)); }));
+            scope.spawn(|| (0..100).for_each(|_| { edit(&d, &wiping, |s| s.last_checked = Some(s.last_checked.unwrap_or(0) + 1)); }));
         });
         let s = load(&d);
         assert_eq!((s.later_at, s.last_checked), (Some(100), Some(100)));

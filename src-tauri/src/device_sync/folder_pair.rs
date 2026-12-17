@@ -492,7 +492,7 @@ mod tests {
         let (mut a, mut b) = (device(&root, "da", "Mira's PC"), device(&root, "db", "Mira's Deck"));
         a.show(0);
         let code = code_of(&a).replace('-', "");
-        let wrong = if code.starts_with('0') { format!("1{}", &code[1..]) } else { format!("0{}", &code[1..]) };
+        let wrong = format!("{}{}", if code.starts_with('0') { '1' } else { '0' }, &code[1..]);
         for n in 0..5 {
             b.join(&wrong, n);
             assert_eq!(a.step(n, &give, &no_key), None);
