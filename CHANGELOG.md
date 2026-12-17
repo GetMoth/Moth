@@ -1,5 +1,39 @@
 # Changelog
 
+## 0.1.5 (2026-12-17)
+
+Fixes the empty Library, Stats and Plan after updating to 0.1.4, and brings everything that was new in 0.1.4.
+
+### Fixed
+
+- Libraries from 0.1.3 and earlier open again. After updating to 0.1.4, Library, Stats and Plan stayed empty and new sessions could not be saved.
+
+### Sync and devices
+
+- Devices that can't find each other can pair through a folder you already sync. One shows a code, the other types it.
+- Your phone shows Recording on your PC while a paired PC plays, and Queue says Playing now.
+
+### Plan and recaps
+
+- Suggestions has new tabs: Short games, Stopped playing and Hidden gems.
+- The recap of a whole year has its own wording, and recap hours are easier to read.
+
+### Sessions and play time
+
+- On Linux with Wayland, a session now ends when you step away, even if the game keeps the screen awake.
+- Sessions say when you typed them by hand, when they were edited or recovered after a crash, and when a clock looked wrong.
+- Times are quicker to set: type them, use the number pad or pick the hour from a list.
+- Hours you played before Moth now also come in from PPSSPP and RPCS3.
+
+### Themes, Steam Deck and Flatpak
+
+- Theme effects now come in each theme's signed download. If Settings says a theme is out of date, press Download again.
+- In the Flatpak, Moth finds emulators, streaming apps and game folders outside its sandbox. Plan and the recap fit better on Steam Deck.
+
+### About Moth
+
+- Moth adds one to an anonymous daily user count, with no ID. Moth tells you before the first one is sent, and you can turn it off in Settings.
+
 ## 0.1.4 (2026-12-17)
 
 Pair devices through a shared folder, new ideas on Plan, clearer session times and sessions that end when you step away.

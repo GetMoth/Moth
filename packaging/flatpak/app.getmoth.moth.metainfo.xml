@@ -61,6 +61,9 @@
     <binary>moth</binary>
   </provides>
   <releases>
+    <release version="0.1.5" date="2026-12-17">
+      <url type="details">https://github.com/GetMoth/Moth/releases/tag/v0.1.5</url>
+    </release>
     <release version="0.1.4" date="2026-12-17">
       <url type="details">https://github.com/GetMoth/Moth/releases/tag/v0.1.4</url>
     </release>
