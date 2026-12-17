@@ -677,7 +677,7 @@ p.tn-wish-verdict-sub { margin: -4px 0 0; }
 .tn-kinds .m-tabs-sheet { overflow-x: auto; scrollbar-width: none; padding: 0; gap: 4px; background: none; box-shadow: none; }
 .tn-kinds .m-tabs-sheet > button { flex: none; height: 34px; padding-inline: 10px; border-radius: 0; color: var(--c-text-3); box-shadow: inset 0 -2px 0 transparent; }
 .tn-kinds .m-tabs-sheet > button:hover { color: var(--c-text); }
-.tn-kinds .m-tabs-sheet > button[aria-selected="true"] { background: none; color: var(--c-text); box-shadow: inset 0 -2px 0 var(--color-accent); }
+.tn-kinds .m-tabs-sheet > button[aria-selected="true"] { background: none; color: var(--sel-text); font-weight: var(--sel-weight); box-shadow: inset 0 -2px 0 var(--sel-text); }
 [data-tv="1"] .tn-kinds { flex-basis: 100%; margin-inline-start: 0; } [data-tv="1"] .tn-kinds .m-tabs-sheet > button { height: auto; min-height: var(--tv-target, 48px); font-size: var(--tv-body); padding-inline: calc(14 * var(--tv-u, 1px)); }
 [data-tv="1"] .tn-kinds select { width: 100%; font-size: var(--tv-body); }
 .tn-chips-off { visibility: hidden; }
