@@ -1188,5 +1188,8 @@
  "Sync through a folder": "フォルダーで同期",
  "Then type it on the other one": "もう一方の端末で入力します",
  "Change folder": "フォルダーを変更",
- "One device shows a code, the other types it.": "一方の端末がコードを表示し、もう一方が入力します。"
+ "One device shows a code, the other types it.": "一方の端末がコードを表示し、もう一方が入力します。",
+ "GitHub didn't let Moth add the star.": "GitHub により Moth からのスター追加が拒否されました。",
+ "You can star Moth at {} instead.": "代わりに {} で Moth にスターを付けられます。",
+ "Open GitHub": "GitHub を開く"
 }

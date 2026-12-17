@@ -1250,5 +1250,8 @@
  "Sync through a folder": "Synchroniser via un dossier",
  "Then type it on the other one": "Puis saisis-le sur l'autre",
  "Change folder": "Changer de dossier",
- "One device shows a code, the other types it.": "Un appareil affiche un code, l'autre le saisit."
+ "One device shows a code, the other types it.": "Un appareil affiche un code, l'autre le saisit.",
+ "GitHub didn't let Moth add the star.": "GitHub n'a pas laissé Moth ajouter l'étoile.",
+ "You can star Moth at {} instead.": "Tu peux mettre une étoile à Moth sur {}.",
+ "Open GitHub": "Ouvrir GitHub"
 }

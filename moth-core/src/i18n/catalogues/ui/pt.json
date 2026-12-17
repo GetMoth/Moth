@@ -1250,5 +1250,8 @@
  "Sync through a folder": "Sincronizar por uma pasta",
  "Then type it on the other one": "Depois digite no outro",
  "Change folder": "Trocar pasta",
- "One device shows a code, the other types it.": "Um dispositivo mostra um código, o outro digita."
+ "One device shows a code, the other types it.": "Um dispositivo mostra um código, o outro digita.",
+ "GitHub didn't let Moth add the star.": "O GitHub não deixou o Moth adicionar a estrela.",
+ "You can star Moth at {} instead.": "Você pode dar uma estrela ao Moth em {}.",
+ "Open GitHub": "Abrir o GitHub"
 }

@@ -1188,5 +1188,8 @@
  "Sync through a folder": "폴더로 동기화",
  "Then type it on the other one": "그다음 다른 기기에서 입력하세요",
  "Change folder": "폴더 변경",
- "One device shows a code, the other types it.": "한 기기가 코드를 보여 주고, 다른 기기가 입력합니다."
+ "One device shows a code, the other types it.": "한 기기가 코드를 보여 주고, 다른 기기가 입력합니다.",
+ "GitHub didn't let Moth add the star.": "GitHub에서 Moth가 별을 추가하지 못하게 했습니다.",
+ "You can star Moth at {} instead.": "대신 {}에서 Moth에 별을 줄 수 있습니다.",
+ "Open GitHub": "GitHub 열기"
 }

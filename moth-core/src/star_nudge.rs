@@ -71,6 +71,7 @@ pub enum StarFlow {
     Done,
     Expired,
     Denied,
+    Refused,
     Offline,
 }
 

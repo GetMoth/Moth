@@ -1216,5 +1216,8 @@
  "Sync through a folder": "Bir klasör üzerinden eşitle",
  "Then type it on the other one": "Sonra diğerinde yaz",
  "Change folder": "Klasörü değiştir",
- "One device shows a code, the other types it.": "Bir cihaz kod gösterir, diğeri onu yazar."
+ "One device shows a code, the other types it.": "Bir cihaz kod gösterir, diğeri onu yazar.",
+ "GitHub didn't let Moth add the star.": "GitHub, Moth'un yıldız eklemesine izin vermedi.",
+ "You can star Moth at {} instead.": "Bunun yerine {} adresinde Moth'a yıldız verebilirsin.",
+ "Open GitHub": "GitHub'ı aç"
 }

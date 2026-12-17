@@ -3,4 +3,4 @@
 /**
  * Where the device flow is. `expires_in` is GitHub's own lifetime of the code, in seconds.
  */
-export type StarFlow = { "state": "idle" } | { "state": "waiting", user_code: string, verification_uri: string, expires_in: number, } | { "state": "done" } | { "state": "expired" } | { "state": "denied" } | { "state": "offline" };
+export type StarFlow = { "state": "idle" } | { "state": "waiting", user_code: string, verification_uri: string, expires_in: number, } | { "state": "done" } | { "state": "expired" } | { "state": "denied" } | { "state": "refused" } | { "state": "offline" };

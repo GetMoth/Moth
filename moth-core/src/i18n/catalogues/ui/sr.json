@@ -1266,5 +1266,8 @@
  "Sync through a folder": "Sinhronizuj preko foldera",
  "Then type it on the other one": "Zatim ga upiši na drugom",
  "Change folder": "Promeni folder",
- "One device shows a code, the other types it.": "Jedan uređaj prikazuje kod, drugi ga upisuje."
+ "One device shows a code, the other types it.": "Jedan uređaj prikazuje kod, drugi ga upisuje.",
+ "GitHub didn't let Moth add the star.": "GitHub nije dozvolio da Moth doda zvezdicu.",
+ "You can star Moth at {} instead.": "Možeš da daš Moth-u zvezdicu na {}.",
+ "Open GitHub": "Otvori GitHub"
 }

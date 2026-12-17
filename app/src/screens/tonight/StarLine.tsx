@@ -13,8 +13,9 @@ import { Qr } from "../pairing/PairParts";
 type Shown = StarFlow["state"] | "ask";
 
 const POLL_MS = 2000;
+const REPO_URL = "https://github.com/GetMoth/Moth";
 
-const ICON: Record<Shown, string> = { ask: "star", idle: "star", waiting: "star", done: "check-circle", expired: "clock-countdown", denied: "x-circle", offline: "wifi-slash" };
+const ICON: Record<Shown, string> = { ask: "star", idle: "star", waiting: "star", done: "check-circle", expired: "clock-countdown", denied: "x-circle", refused: "warning-circle", offline: "wifi-slash" };
 
 /** The star flow as one quiet line: the ask, the code while GitHub waits, then thanks or a way back. `onGone` runs when it should disappear. */
 export function StarCard({ start = "ask", onGone, onNotNow }: { start?: "ask" | "now"; onGone: () => void; onNotNow?: () => void }) {
@@ -121,6 +122,23 @@ export function StarCard({ start = "ask", onGone, onNotNow }: { start?: "ask" | 
           <div className="tn-star-acts">
             <Button size="sm" variant="ghost" onClick={onGone}>
               {t("Close")}
+            </Button>
+          </div>
+        </>
+      )}
+      {shown === "refused" && (
+        <>
+          <p>
+            <b>{t("GitHub didn't let Moth add the star.")}</b> {withUrl(t("You can star Moth at {} instead.", URL_SLOT), hostPath(REPO_URL))}
+          </p>
+          <div className="tn-star-acts">
+            {!tv && (
+              <Button size="sm" variant="secondary" icon="arrow-square-out" onClick={() => void api.openLink(REPO_URL).catch((e: unknown) => toast(messageOf(e)))}>
+                {t("Open GitHub")}
+              </Button>
+            )}
+            <Button size="sm" variant="ghost" onClick={notNow}>
+              {t("Not now")}
             </Button>
           </div>
         </>

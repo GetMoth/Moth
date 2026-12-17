@@ -87,19 +87,24 @@ fn poll(http: &reqwest::blocking::Client, hosts: &Hosts, client_id: &str, device
     post_form(http, &format!("{}/login/oauth/access_token", hosts.login), &form).map(|b| star_nudge::parse_poll(&b))
 }
 
-fn star(http: &reqwest::blocking::Client, hosts: &Hosts, token: String) -> bool {
+fn star(http: &reqwest::blocking::Client, hosts: &Hosts, token: String) -> StarFlow {
     let url = format!("{}/user/starred/{}", hosts.api, star_nudge::REPO);
     if !allowed(&url) {
-        return false;
+        return StarFlow::Offline;
     }
-    let sent = http
+    match http
         .put(url)
         .bearer_auth(token)
         .header("Accept", "application/vnd.github+json")
         .header("X-GitHub-Api-Version", "2022-11-28")
         .body("")
-        .send();
-    sent.is_ok_and(|r| r.status().as_u16() == 204)
+        .send()
+    {
+        Ok(r) if r.status().as_u16() == 204 => StarFlow::Done,
+        Ok(r) if r.status().is_server_error() => StarFlow::Offline,
+        Ok(_) => StarFlow::Refused,
+        Err(_) => StarFlow::Offline,
+    }
 }
 
 /// Polls until GitHub answers for good, then stars. `None`: the flow was cancelled or replaced.
@@ -117,10 +122,10 @@ pub fn run(http: &reqwest::blocking::Client, hosts: &Hosts, client_id: &str, cod
         match poll(http, hosts, client_id, &code.device_code) {
             Some(Poll::Pending) | None => {}
             Some(Poll::SlowDown) => interval += SLOW_DOWN_STEP,
-            Some(Poll::Token(token)) => return Some(if star(http, hosts, token) { StarFlow::Done } else { StarFlow::Offline }),
+            Some(Poll::Token(token)) => return Some(star(http, hosts, token)),
             Some(Poll::Expired) => return Some(StarFlow::Expired),
             Some(Poll::Denied) => return Some(StarFlow::Denied),
-            Some(Poll::Unreadable) => return Some(StarFlow::Offline),
+            Some(Poll::Unreadable) => return Some(StarFlow::Refused),
         }
     }
 }
@@ -326,8 +331,20 @@ mod tests {
 
     #[test]
     fn a_refused_star_or_a_cancelled_flow_never_reads_as_done() {
-        let refused = github(vec![r#"{"access_token":"gho_x"}"#], 404);
-        assert_eq!(flow_with(&refused, 900).0, Some(StarFlow::Offline));
+        let forbidden = github(vec![r#"{"access_token":"gho_x"}"#], 403);
+        assert_eq!(flow_with(&forbidden, 900).0, Some(StarFlow::Refused));
+        let missing = github(vec![r#"{"access_token":"gho_x"}"#], 404);
+        assert_eq!(flow_with(&missing, 900).0, Some(StarFlow::Refused));
+        let unreadable = github(vec![r#"{"error":"incorrect_client_credentials"}"#], 204);
+        assert_eq!(flow_with(&unreadable, 900).0, Some(StarFlow::Refused));
+        let server_down = github(vec![r#"{"access_token":"gho_x"}"#], 503);
+        assert_eq!(flow_with(&server_down, 900).0, Some(StarFlow::Offline));
+        let closed = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let dead_port = closed.local_addr().unwrap().port();
+        drop(closed);
+        let unreachable = github(vec![r#"{"access_token":"gho_x"}"#], 204);
+        let split_hosts = Hosts { login: unreachable.base.clone(), api: format!("http://127.0.0.1:{dead_port}") };
+        assert_eq!(run(&client().unwrap(), &split_hosts, "Iv1.test", &code(900), || true, |_| {}), Some(StarFlow::Offline));
         let stub = github(vec![r#"{"error":"authorization_pending"}"#], 204);
         assert_eq!(run(&client().unwrap(), &hosts(&stub), "Iv1.test", &code(900), || false, |_| {}), None);
         assert_eq!(stub.count("/login/oauth/access_token"), 0);

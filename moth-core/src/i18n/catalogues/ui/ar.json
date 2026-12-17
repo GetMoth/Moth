@@ -1352,5 +1352,8 @@
  "Sync through a folder": "المزامنة عبر مجلد",
  "Then type it on the other one": "ثم اكتبه على الجهاز الآخر",
  "Change folder": "تغيير المجلد",
- "One device shows a code, the other types it.": "يعرض جهاز رمزًا ويكتبه الجهاز الآخر."
+ "One device shows a code, the other types it.": "يعرض جهاز رمزًا ويكتبه الجهاز الآخر.",
+ "GitHub didn't let Moth add the star.": "لم يسمح GitHub لـ Moth بإضافة النجمة.",
+ "You can star Moth at {} instead.": "يمكنك إعطاء Moth نجمة على {} بدلاً من ذلك.",
+ "Open GitHub": "افتح GitHub"
 }

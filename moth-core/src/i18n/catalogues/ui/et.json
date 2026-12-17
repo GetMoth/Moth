@@ -1226,5 +1226,8 @@
  "Sync through a folder": "Sünkrooni kausta kaudu",
  "Then type it on the other one": "Seejärel sisesta see teisel",
  "Change folder": "Muuda kausta",
- "One device shows a code, the other types it.": "Üks seade näitab koodi, teine sisestab selle."
+ "One device shows a code, the other types it.": "Üks seade näitab koodi, teine sisestab selle.",
+ "GitHub didn't let Moth add the star.": "GitHub ei lasknud Mothil tähte lisada.",
+ "You can star Moth at {} instead.": "Saad anda Mothile tähe hoopis lehel {}.",
+ "Open GitHub": "Ava GitHub"
 }

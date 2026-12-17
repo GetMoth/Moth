@@ -1188,5 +1188,8 @@
  "Sync through a folder": "Sinkronkan lewat folder",
  "Then type it on the other one": "Lalu ketik di perangkat lain",
  "Change folder": "Ganti folder",
- "One device shows a code, the other types it.": "Satu perangkat menampilkan kode, yang lain mengetiknya."
+ "One device shows a code, the other types it.": "Satu perangkat menampilkan kode, yang lain mengetiknya.",
+ "GitHub didn't let Moth add the star.": "GitHub tidak mengizinkan Moth menambahkan bintang.",
+ "You can star Moth at {} instead.": "Kamu bisa memberi bintang untuk Moth di {}.",
+ "Open GitHub": "Buka GitHub"
 }

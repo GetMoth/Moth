@@ -1226,5 +1226,8 @@
  "Sync through a folder": "Szinkronizálás mappán keresztül",
  "Then type it on the other one": "Aztán írd be a másikon",
  "Change folder": "Mappa módosítása",
- "One device shows a code, the other types it.": "Az egyik eszköz kódot mutat, a másik beírja."
+ "One device shows a code, the other types it.": "Az egyik eszköz kódot mutat, a másik beírja.",
+ "GitHub didn't let Moth add the star.": "A GitHub nem engedte, hogy a Moth hozzáadja a csillagot.",
+ "You can star Moth at {} instead.": "Csillagot adhatsz a Moth-nak közvetlenül itt: {}.",
+ "Open GitHub": "GitHub megnyitása"
 }

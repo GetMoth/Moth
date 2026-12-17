@@ -1226,5 +1226,8 @@
  "Sync through a folder": "Synkronoi kansion kautta",
  "Then type it on the other one": "Kirjoita se sitten toiselle",
  "Change folder": "Vaihda kansio",
- "One device shows a code, the other types it.": "Toinen laite näyttää koodin, toinen kirjoittaa sen."
+ "One device shows a code, the other types it.": "Toinen laite näyttää koodin, toinen kirjoittaa sen.",
+ "GitHub didn't let Moth add the star.": "GitHub ei antanut Mothin lisätä tähteä.",
+ "You can star Moth at {} instead.": "Voit antaa Mothille tähden sen sijaan osoitteessa {}.",
+ "Open GitHub": "Avaa GitHub"
 }

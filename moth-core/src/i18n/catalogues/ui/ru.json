@@ -1295,5 +1295,8 @@
  "Sync through a folder": "Синхронизация через папку",
  "Then type it on the other one": "Потом введи его на другом",
  "Change folder": "Сменить папку",
- "One device shows a code, the other types it.": "Одно устройство показывает код, другое его вводит."
+ "One device shows a code, the other types it.": "Одно устройство показывает код, другое его вводит.",
+ "GitHub didn't let Moth add the star.": "GitHub не разрешил Moth поставить звезду.",
+ "You can star Moth at {} instead.": "Поставить звезду Moth можно на {}.",
+ "Open GitHub": "Открыть GitHub"
 }

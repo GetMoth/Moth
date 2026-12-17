@@ -311,7 +311,7 @@ export function settingsFixture(): { api: Api; owns(token: string): boolean; und
     getStarNudge: () => Promise.resolve(sceneParam()?.startsWith("star") ? { show: true, available: true } : { show: false, available: false }),
     starStart: () => Promise.resolve({ state: "waiting", user_code: "WDJB-MJHT", verification_uri: "https://github.com/login/device", expires_in: 900 }),
     starStatus: () => {
-      const end = sceneParam()?.match(/^star-(done|expired|denied|offline)$/)?.[1] as "done" | "expired" | "denied" | "offline" | undefined;
+      const end = sceneParam()?.match(/^star-(done|expired|denied|refused|offline)$/)?.[1] as "done" | "expired" | "denied" | "refused" | "offline" | undefined;
       return Promise.resolve(end ? { state: end } : { state: "idle" });
     },
     starCancel: () => Promise.resolve(),

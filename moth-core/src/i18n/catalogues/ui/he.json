@@ -1250,5 +1250,8 @@
  "Sync through a folder": "סנכרון דרך תיקייה",
  "Then type it on the other one": "ואז הקלידו אותו במכשיר השני",
  "Change folder": "החלפת תיקייה",
- "One device shows a code, the other types it.": "מכשיר אחד מציג קוד, והשני מקליד אותו."
+ "One device shows a code, the other types it.": "מכשיר אחד מציג קוד, והשני מקליד אותו.",
+ "GitHub didn't let Moth add the star.": "‏GitHub לא איפשר ל-Moth להוסיף את הכוכב.",
+ "You can star Moth at {} instead.": "אפשר לתת ל-Moth כוכב ב-{} במקום זאת.",
+ "Open GitHub": "פתיחת GitHub"
 }

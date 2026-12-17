@@ -45,4 +45,17 @@ describe("StarLine", () => {
     expect(api.dismissStarNudge).toHaveBeenCalled();
     expect(screen.queryByRole("region", { name: "Star Moth on GitHub" })).toBeNull();
   });
+
+  it("shows a refused message with a link to GitHub instead of offline when GitHub refuses the star", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const api = setup([{ state: "refused" }]);
+    await userEvent.click(await screen.findByRole("button", { name: "Star Moth on GitHub" }));
+    await act(() => vi.advanceTimersByTimeAsync(2100));
+    expect(await screen.findByText("GitHub didn't let Moth add the star.")).toBeInTheDocument();
+    expect(screen.queryByText("Moth can't reach GitHub right now.")).toBeNull();
+    expect(screen.getByText("github.com/GetMoth/Moth")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Open GitHub" }));
+    expect(api.openLink).toHaveBeenCalledWith("https://github.com/GetMoth/Moth");
+    vi.useRealTimers();
+  });
 });

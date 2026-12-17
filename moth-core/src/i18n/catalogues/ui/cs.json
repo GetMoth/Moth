@@ -1293,5 +1293,8 @@
  "Sync through a folder": "Synchronizovat přes složku",
  "Then type it on the other one": "Pak ho napiš na druhém",
  "Change folder": "Změnit složku",
- "One device shows a code, the other types it.": "Jedno zařízení ukáže kód, druhé ho napíše."
+ "One device shows a code, the other types it.": "Jedno zařízení ukáže kód, druhé ho napíše.",
+ "GitHub didn't let Moth add the star.": "GitHub nepovolil Moth přidat hvězdu.",
+ "You can star Moth at {} instead.": "Hvězdu pro Moth můžeš přidat na {}.",
+ "Open GitHub": "Otevřít GitHub"
 }

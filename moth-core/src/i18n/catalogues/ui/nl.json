@@ -1216,5 +1216,8 @@
  "Sync through a folder": "Synchroniseren via een map",
  "Then type it on the other one": "Typ hem daarna op de andere",
  "Change folder": "Map wijzigen",
- "One device shows a code, the other types it.": "Het ene apparaat toont een code, het andere typt hem."
+ "One device shows a code, the other types it.": "Het ene apparaat toont een code, het andere typt hem.",
+ "GitHub didn't let Moth add the star.": "GitHub liet Moth de ster niet toevoegen.",
+ "You can star Moth at {} instead.": "Je kunt Moth in plaats daarvan een ster geven op {}.",
+ "Open GitHub": "GitHub openen"
 }

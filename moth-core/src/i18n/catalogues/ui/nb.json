@@ -1216,5 +1216,8 @@
  "Sync through a folder": "Synkroniser via en mappe",
  "Then type it on the other one": "Skriv den deretter inn på den andre",
  "Change folder": "Bytt mappe",
- "One device shows a code, the other types it.": "Den ene enheten viser en kode, den andre skriver den inn."
+ "One device shows a code, the other types it.": "Den ene enheten viser en kode, den andre skriver den inn.",
+ "GitHub didn't let Moth add the star.": "GitHub lot ikke Moth legge til stjernen.",
+ "You can star Moth at {} instead.": "Du kan gi Moth en stjerne på {} i stedet.",
+ "Open GitHub": "Åpne GitHub"
 }

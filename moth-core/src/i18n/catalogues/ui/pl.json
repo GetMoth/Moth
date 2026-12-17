@@ -1294,5 +1294,8 @@
  "Sync through a folder": "Synchronizuj przez folder",
  "Then type it on the other one": "Potem wpisz go na drugim",
  "Change folder": "Zmień folder",
- "One device shows a code, the other types it.": "Jedno urządzenie pokazuje kod, drugie go wpisuje."
+ "One device shows a code, the other types it.": "Jedno urządzenie pokazuje kod, drugie go wpisuje.",
+ "GitHub didn't let Moth add the star.": "GitHub nie pozwolił Moth dodać gwiazdki.",
+ "You can star Moth at {} instead.": "Możesz dać Moth gwiazdkę na {}.",
+ "Open GitHub": "Otwórz GitHub"
 }

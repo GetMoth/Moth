@@ -1188,5 +1188,8 @@
  "Sync through a folder": "通过文件夹同步",
  "Then type it on the other one": "然后在另一台设备上输入",
  "Change folder": "更改文件夹",
- "One device shows a code, the other types it.": "一台设备显示代码，另一台输入。"
+ "One device shows a code, the other types it.": "一台设备显示代码，另一台输入。",
+ "GitHub didn't let Moth add the star.": "GitHub 未允许 Moth 添加星标。",
+ "You can star Moth at {} instead.": "你可以改为在 {} 上给 Moth 点星。",
+ "Open GitHub": "打开 GitHub"
 }

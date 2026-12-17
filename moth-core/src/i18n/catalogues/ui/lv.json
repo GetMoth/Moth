@@ -1261,5 +1261,8 @@
  "Sync through a folder": "Sinhronizēt caur mapi",
  "Then type it on the other one": "Pēc tam ievadi to otrā",
  "Change folder": "Mainīt mapi",
- "One device shows a code, the other types it.": "Viena ierīce rāda kodu, otra to ievada."
+ "One device shows a code, the other types it.": "Viena ierīce rāda kodu, otra to ievada.",
+ "GitHub didn't let Moth add the star.": "GitHub neļāva Moth pievienot zvaigzni.",
+ "You can star Moth at {} instead.": "Vari dot Moth zvaigzni vietnē {}.",
+ "Open GitHub": "Atvērt GitHub"
 }
