@@ -12,6 +12,7 @@ use super::untracked::{self, UntrackedStatus};
 use super::MAX_WEEK_OFFSET;
 use crate::stores::store_of;
 use crate::devices::device_icon;
+use crate::events::ClockOff;
 use crate::format::{fh, fhm};
 use crate::i18n::{tr, tr_plural, tr_with, Lang};
 
@@ -117,6 +118,10 @@ pub struct SessionItem {
     /// "Steam · added by you"
     pub detail: String,
     pub edited: bool,
+    /// Its end was set when Moth recovered after a crash or restart.
+    pub recovered: bool,
+    /// The device that wrote it had a clock that looked wrong, and by about how many minutes; gone once the times are kept or edited.
+    pub clock_off: Option<ClockOff>,
     /// Still being recorded: counted, but not editable until it is saved.
     pub live: bool,
 }
@@ -256,6 +261,8 @@ fn item(ctx: &Ctx, s: &super::YearSession) -> SessionItem {
         kind: s.kind.clone(),
         detail: detail(ctx.lang(), s),
         edited: s.edited,
+        recovered: s.recovered,
+        clock_off: s.clock_off.clone(),
         live: s.id == LIVE_ID,
     }
 }

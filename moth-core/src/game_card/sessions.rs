@@ -64,6 +64,7 @@ pub(super) fn session_days(inp: &CardInput, all: &[&CardSession]) -> Vec<Session
         }
         let Some(d) = days.last_mut() else { continue };
         d.sessions.push(SessionEntry {
+            id: s.id,
             time: s.clock.clone(),
             device: s.device.clone(),
             logo: crate::devices::device_logo(&s.device).to_string(),
@@ -72,6 +73,9 @@ pub(super) fn session_days(inp: &CardInput, all: &[&CardSession]) -> Vec<Session
             kind_label: tr(inp.lang, s.kind.label()),
             length_label: fhm(s.minutes / 60.0),
             minutes: s.minutes,
+            edited: s.edited,
+            recovered: s.recovered,
+            clock_off: s.clock_off.clone(),
         });
     }
     for d in &mut days {

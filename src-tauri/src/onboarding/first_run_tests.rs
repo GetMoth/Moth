@@ -174,7 +174,7 @@ fn a_library_that_has_games_or_sessions_never_triggers_first_run_even_with_the_f
 
     let t = Tree::new();
     let conn = t.conn();
-    repo::append_tracked_session(&conn, &repo::TrackedSession { appid: "local:y", start: "2026-10-01T10:00:00+00:00", end: "2026-10-01T11:00:00+00:00", minutes: 60.0, flagged: false, note: None, device: None }).unwrap();
+    repo::append_tracked_session(&conn, &repo::TrackedSession { appid: "local:y", start: "2026-10-01T10:00:00+00:00", end: "2026-10-01T11:00:00+00:00", minutes: 60.0, flagged: false, note: None, device: None, recovered: false }).unwrap();
     assert!(!due(&conn), "recorded play counts as a library");
 }
 
@@ -849,7 +849,7 @@ fn after_a_device_id_switch_undo_keeps_the_runs_own_choice_and_never_a_default()
 fn phone_played(conn: &Connection, device: &str) {
     use moth_core::events::{Attribution, DeviceId, Event, EventId, Fact, Hlc, Payload};
     let id = EventId { device: DeviceId::new(device).unwrap(), seq: 1 };
-    let state = moth_core::events::sessions::SessionState { appid: "730".into(), start: "2026-10-01T20:00:00+02:00".into(), end: None, minutes: Some(5.0), source: Some("android_usage".into()), flagged: false, note: None, edited: false, kind: "auto".into(), place: None };
+    let state = moth_core::events::sessions::SessionState { appid: "730".into(), start: "2026-10-01T20:00:00+02:00".into(), end: None, minutes: Some(5.0), source: Some("android_usage".into()), flagged: false, note: None, edited: false, kind: "auto".into(), place: None, recovered: false, clock_off: None, clock_kept: false };
     let (source, precision) = moth_core::events::sessions::classify(Some("android_usage"));
     let event = Event { id: id.clone(), hlc: Hlc { wall_ms: 1_000_000, counter: 0, device: id.device.clone() }, source, precision, attribution: Attribution::Exact, schema: moth_core::events::CURRENT_SCHEMA, payload: Payload::Fact(Fact::SessionRecorded(state.into())), extra: Default::default(), payload_extra: Default::default() };
     crate::session_events::import_at(conn, &[event], 1_000_000).unwrap();

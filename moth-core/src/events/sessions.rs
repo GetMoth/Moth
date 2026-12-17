@@ -2,7 +2,7 @@ use std::collections::BTreeMap;
 
 use super::ids::{DeviceId, EventId};
 use super::log::{Event, EventLog};
-use super::payload::{Fact, Payload, Precision, SessionAmended, SessionRecorded, Source};
+use super::payload::{ClockOff, Fact, Payload, Precision, SessionAmended, SessionRecorded, Source};
 
 /// One session as the `sessions` table shows it, derived from the log.
 #[derive(Debug, Clone, PartialEq)]
@@ -17,6 +17,9 @@ pub struct SessionState {
     pub edited: bool,
     pub kind: String,
     pub place: Option<String>,
+    pub recovered: bool,
+    pub clock_off: Option<ClockOff>,
+    pub clock_kept: bool,
 }
 
 impl From<&SessionRecorded> for SessionState {
@@ -32,13 +35,16 @@ impl From<&SessionRecorded> for SessionState {
             edited: r.edited,
             kind: r.kind.clone(),
             place: r.place.clone(),
+            recovered: r.recovered,
+            clock_off: None,
+            clock_kept: false,
         }
     }
 }
 
 impl From<SessionState> for SessionRecorded {
     fn from(s: SessionState) -> Self {
-        Self { appid: s.appid, start: s.start, end: s.end, minutes: s.minutes, source: s.source, flagged: s.flagged, note: s.note, edited: s.edited, kind: s.kind, place: s.place, basis: None }
+        Self { appid: s.appid, start: s.start, end: s.end, minutes: s.minutes, source: s.source, flagged: s.flagged, note: s.note, edited: s.edited, kind: s.kind, place: s.place, basis: None, recovered: s.recovered }
     }
 }
 
@@ -62,6 +68,17 @@ impl SessionState {
         if let Some(v) = a.flagged {
             self.flagged = v;
         }
+        if let Some(v) = &a.clock_off {
+            self.clock_off = Some(v.clone());
+        }
+        if a.clock_kept == Some(true) {
+            self.clock_kept = true;
+        }
+    }
+
+    /// The clock mark the player still has to answer: kept or edited times settle it.
+    pub fn clock_flag(&self) -> Option<&ClockOff> {
+        self.clock_off.as_ref().filter(|_| !self.clock_kept && !self.edited)
     }
 }
 

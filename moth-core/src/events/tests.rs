@@ -19,6 +19,7 @@ fn session(w: &mut Writer, now: u64, appid: &str) -> Event {
         kind: "auto".into(),
         place: Some("PC".into()),
         basis: None,
+        recovered: false,
     });
     w.write(now, Source::PcWatcher, Precision::Measured, Attribution::Exact, Payload::Fact(fact)).unwrap()
 }
@@ -307,7 +308,7 @@ fn a_known_kind_in_a_newer_schema_with_a_new_shape_is_kept_not_fatal() {
 }
 
 fn recorded(appid: &str, start: &str) -> SessionRecorded {
-    SessionRecorded { appid: appid.into(), start: start.into(), end: Some(format!("{start}+")), minutes: Some(10.0), source: None, flagged: true, note: Some("n".into()), edited: false, kind: "auto".into(), place: None, basis: None }
+    SessionRecorded { appid: appid.into(), start: start.into(), end: Some(format!("{start}+")), minutes: Some(10.0), source: None, flagged: true, note: Some("n".into()), edited: false, kind: "auto".into(), place: None, basis: None, recovered: false }
 }
 
 fn write_fact(w: &mut Writer, now: u64, fact: Fact) -> Event {
@@ -334,6 +335,21 @@ fn amendments_apply_in_time_order_whatever_the_arrival_order() {
         let state = sessions::session_state(&log_of(&shuffled(&all, seed)), &e.id).unwrap();
         assert_eq!((state.minutes, state.appid.as_str(), state.edited, state.flagged), (Some(30.0), "440", true, false));
     }
+}
+
+#[test]
+fn keeping_the_times_settles_a_clock_mark_in_any_arrival_order_and_a_later_mark_cannot_bring_it_back() {
+    let mut w = Writer::new(dev("pc"), 60_000);
+    let e = write_fact(&mut w, 1, Fact::SessionRecorded(recorded("730", "a")));
+    let mark = |w: &mut Writer, now: u64| write_fact(w, now, Fact::SessionAmended(SessionAmended { clock_off: Some(ClockOff { device: "Phone".into(), minutes: 120 }), ..SessionAmended::of(e.id.clone()) }));
+    let (m1, kept, m2) = (mark(&mut w, 2), write_fact(&mut w, 3, Fact::SessionAmended(SessionAmended { clock_kept: Some(true), ..SessionAmended::of(e.id.clone()) })), mark(&mut w, 4));
+    let flag = |events: &[Event]| sessions::session_state(&log_of(events), &e.id).unwrap().clock_flag().cloned();
+    assert_eq!(flag(&[e.clone(), m1.clone()]), Some(ClockOff { device: "Phone".into(), minutes: 120 }));
+    for seed in 0..10 {
+        assert_eq!(flag(&shuffled(&[e.clone(), m1.clone(), kept.clone(), m2.clone()], seed)), None);
+    }
+    let edit = write_fact(&mut w, 5, Fact::SessionAmended(SessionAmended { minutes: Some(20.0), edited: Some(true), ..SessionAmended::of(e.id.clone()) }));
+    assert_eq!(flag(&[e.clone(), m1, edit]), None, "edited times settle the mark too");
 }
 
 #[test]

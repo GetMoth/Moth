@@ -78,6 +78,7 @@ fn session_recorded() -> Payload {
         kind: "auto".into(),
         place: None,
         basis: None,
+        recovered: false,
     }))
 }
 
@@ -94,6 +95,7 @@ fn session_recorded_derived() -> Payload {
         kind: "auto".into(),
         place: Some("PS5".into()),
         basis: Some("psn:PPSA00000_00:540-600".into()),
+        recovered: false,
     }))
 }
 

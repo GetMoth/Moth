@@ -35,8 +35,8 @@ Chunk files, the sessions migration and storage live in `src-tauri` (see its REA
 ## Sessions on the log (step 1 of the migration)
 
 `SessionRecorded` carries every field of a `sessions` row verbatim (times as the stored text,
-`minutes` as stored). `SessionAmended` is a partial patch (appid, start, end, minutes, edited,
-flagged) applied oldest first by (hlc, id); a removed session is a `Reverted` on its recorded event.
+`minutes` as stored, and `recovered` when crash recovery set its end). `SessionAmended` is a partial patch (appid, start, end, minutes, edited,
+flagged, `clock_off` and `clock_kept`) applied oldest first by (hlc, id); `clock_off` marks a session written by a device whose clock ran ahead, `clock_kept` answers it for good and wins in any arrival order (`SessionState::clock_flag` is the open mark: not kept, not edited); a removed session is a `Reverted` on its recorded event.
 `sessions::project` is the one derivation; the SQLite side (`src-tauri/src/session_events.rs`) calls
 it for one session after each write and for the whole log when verifying.
 `sessions::classify` maps the old `sessions.source` text to a `Source` and `Precision`

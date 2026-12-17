@@ -69,12 +69,16 @@ impl HideReason {
 
 #[derive(Debug, Clone, Default)]
 pub struct CardSession {
+    pub id: i64,
     pub day: NaiveDate,
     /// "21:14"
     pub clock: String,
     pub minutes: f64,
     pub device: String,
     pub kind: SessionKind,
+    pub edited: bool,
+    pub recovered: bool,
+    pub clock_off: Option<crate::events::ClockOff>,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -705,6 +709,8 @@ pub struct MonthBar {
 #[derive(Debug, Clone, Serialize)]
 #[cfg_attr(any(test, feature = "ts"), derive(ts_rs::TS), ts(export))]
 pub struct SessionEntry {
+    #[cfg_attr(any(test, feature = "ts"), ts(type = "number"))]
+    pub id: i64,
     pub time: String,
     pub device: String,
     /// The device's brand id, as `moth_core::devices::device_logo` names it.
@@ -714,6 +720,11 @@ pub struct SessionEntry {
     pub kind_label: String,
     pub length_label: String,
     pub minutes: f64,
+    pub edited: bool,
+    /// Its end was set when Moth recovered after a crash or restart.
+    pub recovered: bool,
+    /// The device that wrote it had a clock that looked wrong, and by about how many minutes; gone once the times are kept or edited.
+    pub clock_off: Option<crate::events::ClockOff>,
 }
 
 #[derive(Debug, Clone, Serialize)]

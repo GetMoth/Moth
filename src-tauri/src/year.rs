@@ -42,6 +42,8 @@ fn year_session(world: &World, row: &SessionRow) -> YearSession {
         device,
         store: store_of(&row.appid).to_string(),
         edited: row.edited,
+        recovered: row.recovered,
+        clock_off: row.clock_off.clone(),
     }
 }
 

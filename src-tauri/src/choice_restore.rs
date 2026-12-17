@@ -16,7 +16,7 @@ pub const KEEP: &str = "keep";
 pub const BACKUP: &str = "backup";
 
 fn row_json(r: &SessionRow) -> Value {
-    json!({"id": r.id, "appid": r.appid, "start": r.start, "end": r.end, "minutes": r.minutes, "source": r.source, "flagged": r.flagged, "note": r.note, "edited": r.edited, "kind": r.kind, "device": r.device})
+    json!({"id": r.id, "appid": r.appid, "start": r.start, "end": r.end, "minutes": r.minutes, "source": r.source, "flagged": r.flagged, "note": r.note, "edited": r.edited, "kind": r.kind, "device": r.device, "recovered": r.recovered})
 }
 
 fn row_from(v: &Value) -> Option<SessionRow> {
@@ -33,6 +33,8 @@ fn row_from(v: &Value) -> Option<SessionRow> {
         edited: v["edited"].as_bool()?,
         kind: text("kind")?,
         device: text("device"),
+        recovered: v["recovered"].as_bool().unwrap_or(false),
+        clock_off: None,
     })
 }
 
@@ -127,7 +129,7 @@ mod tests {
 
     fn setup(conn: &Connection) -> i64 {
         repo::insert_local_game(conn, "local:a", "A").unwrap();
-        let row = SessionRow { id: 0, appid: "local:a".into(), start: "2026-08-02T20:00:00+00:00".into(), end: Some("2026-08-02T21:00:00+00:00".into()), minutes: Some(60.0), source: None, flagged: false, note: None, edited: false, kind: "auto".into(), device: None };
+        let row = SessionRow { id: 0, appid: "local:a".into(), start: "2026-08-02T20:00:00+00:00".into(), end: Some("2026-08-02T21:00:00+00:00".into()), minutes: Some(60.0), source: None, flagged: false, note: None, edited: false, kind: "auto".into(), device: None, recovered: false, clock_off: None };
         repo::insert_sessions(conn, &[row]).unwrap()[0]
     }
 

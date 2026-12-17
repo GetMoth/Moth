@@ -166,7 +166,7 @@ mod tests {
         snapshot(&conn, "2026-08-01", &["1"]);
         snapshot(&conn, "2026-08-09", &["1", "2", "3", "4"]);
         conn.execute("UPDATE library_snapshot_games SET measured = 0 WHERE at > '2026-08-01'", []).unwrap();
-        let session = crate::repo::SessionRow { id: 0, appid: "2".into(), start: "2026-08-09T19:00:00+00:00".into(), end: Some("2026-08-09T20:00:00+00:00".into()), minutes: Some(60.0), source: None, flagged: false, note: None, edited: false, kind: "tracked".into(), device: None };
+        let session = crate::repo::SessionRow { id: 0, appid: "2".into(), start: "2026-08-09T19:00:00+00:00".into(), end: Some("2026-08-09T20:00:00+00:00".into()), minutes: Some(60.0), source: None, flagged: false, note: None, edited: false, kind: "tracked".into(), device: None, recovered: false, clock_off: None };
         crate::repo::insert_sessions(&conn, &[session]).unwrap();
         conn.execute("INSERT INTO removed_play (appid, start, end, minutes) VALUES ('3', '2026-08-09T19:00:00+00:00', '2026-08-09T20:00:00+00:00', 60)", []).unwrap();
         let id = build_view(&conn).unwrap().prompts[0].id.clone();

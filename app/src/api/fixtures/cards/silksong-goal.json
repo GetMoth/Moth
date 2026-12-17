@@ -1042,6 +1042,7 @@
         "total_label": "1h",
         "sessions": [
           {
+            "id": 0,
             "time": "20:24",
             "device": "PC",
             "logo": "pc",
@@ -1049,7 +1050,10 @@
             "kind": "recorded",
             "kind_label": "Recorded",
             "length_label": "1h",
-            "minutes": 60.0
+            "minutes": 60.0,
+            "edited": false,
+            "recovered": false,
+            "clock_off": null
           }
         ]
       },
@@ -1059,6 +1063,7 @@
         "total_label": "2h 45m",
         "sessions": [
           {
+            "id": 0,
             "time": "22:17",
             "device": "PC",
             "logo": "pc",
@@ -1066,7 +1071,10 @@
             "kind": "recorded",
             "kind_label": "Recorded",
             "length_label": "2h 45m",
-            "minutes": 165.0
+            "minutes": 165.0,
+            "edited": false,
+            "recovered": false,
+            "clock_off": null
           }
         ]
       },
@@ -1076,6 +1084,7 @@
         "total_label": "2h 10m",
         "sessions": [
           {
+            "id": 0,
             "time": "21:10",
             "device": "Steam Deck",
             "logo": "steam_deck",
@@ -1083,7 +1092,10 @@
             "kind": "recorded",
             "kind_label": "Recorded",
             "length_label": "2h 10m",
-            "minutes": 130.0
+            "minutes": 130.0,
+            "edited": false,
+            "recovered": false,
+            "clock_off": null
           }
         ]
       },
@@ -1093,6 +1105,7 @@
         "total_label": "1h 35m",
         "sessions": [
           {
+            "id": 0,
             "time": "20:03",
             "device": "PC",
             "logo": "pc",
@@ -1100,7 +1113,10 @@
             "kind": "recorded",
             "kind_label": "Recorded",
             "length_label": "1h 35m",
-            "minutes": 95.0
+            "minutes": 95.0,
+            "edited": false,
+            "recovered": false,
+            "clock_off": null
           }
         ]
       },
@@ -1110,6 +1126,7 @@
         "total_label": "1h",
         "sessions": [
           {
+            "id": 0,
             "time": "22:56",
             "device": "PC",
             "logo": "pc",
@@ -1117,7 +1134,10 @@
             "kind": "recorded",
             "kind_label": "Recorded",
             "length_label": "1h",
-            "minutes": 60.0
+            "minutes": 60.0,
+            "edited": false,
+            "recovered": false,
+            "clock_off": null
           }
         ]
       },
@@ -1127,6 +1147,7 @@
         "total_label": "2h 45m",
         "sessions": [
           {
+            "id": 0,
             "time": "21:49",
             "device": "Steam Deck",
             "logo": "steam_deck",
@@ -1134,7 +1155,10 @@
             "kind": "recorded",
             "kind_label": "Recorded",
             "length_label": "2h 45m",
-            "minutes": 165.0
+            "minutes": 165.0,
+            "edited": false,
+            "recovered": false,
+            "clock_off": null
           }
         ]
       },
@@ -1144,6 +1168,7 @@
         "total_label": "2h 10m",
         "sessions": [
           {
+            "id": 0,
             "time": "20:42",
             "device": "PC",
             "logo": "pc",
@@ -1151,7 +1176,10 @@
             "kind": "recorded",
             "kind_label": "Recorded",
             "length_label": "2h 10m",
-            "minutes": 130.0
+            "minutes": 130.0,
+            "edited": false,
+            "recovered": false,
+            "clock_off": null
           }
         ]
       },
@@ -1161,6 +1189,7 @@
         "total_label": "1h 35m",
         "sessions": [
           {
+            "id": 0,
             "time": "22:35",
             "device": "PC",
             "logo": "pc",
@@ -1168,7 +1197,10 @@
             "kind": "recorded",
             "kind_label": "Recorded",
             "length_label": "1h 35m",
-            "minutes": 95.0
+            "minutes": 95.0,
+            "edited": false,
+            "recovered": false,
+            "clock_off": null
           }
         ]
       },
@@ -1178,6 +1210,7 @@
         "total_label": "1h",
         "sessions": [
           {
+            "id": 0,
             "time": "21:28",
             "device": "Steam Deck",
             "logo": "steam_deck",
@@ -1185,7 +1218,10 @@
             "kind": "recorded",
             "kind_label": "Recorded",
             "length_label": "1h",
-            "minutes": 60.0
+            "minutes": 60.0,
+            "edited": false,
+            "recovered": false,
+            "clock_off": null
           }
         ]
       },
@@ -1195,6 +1231,7 @@
         "total_label": "2h 45m",
         "sessions": [
           {
+            "id": 0,
             "time": "20:21",
             "device": "PC",
             "logo": "pc",
@@ -1202,7 +1239,10 @@
             "kind": "recorded",
             "kind_label": "Recorded",
             "length_label": "2h 45m",
-            "minutes": 165.0
+            "minutes": 165.0,
+            "edited": false,
+            "recovered": false,
+            "clock_off": null
           }
         ]
       },
@@ -1212,6 +1252,7 @@
         "total_label": "2h 10m",
         "sessions": [
           {
+            "id": 0,
             "time": "22:14",
             "device": "PC",
             "logo": "pc",
@@ -1219,7 +1260,10 @@
             "kind": "recorded",
             "kind_label": "Recorded",
             "length_label": "2h 10m",
-            "minutes": 130.0
+            "minutes": 130.0,
+            "edited": false,
+            "recovered": false,
+            "clock_off": null
           }
         ]
       },
@@ -1229,6 +1273,7 @@
         "total_label": "1h 35m",
         "sessions": [
           {
+            "id": 0,
             "time": "21:07",
             "device": "Steam Deck",
             "logo": "steam_deck",
@@ -1236,7 +1281,10 @@
             "kind": "recorded",
             "kind_label": "Recorded",
             "length_label": "1h 35m",
-            "minutes": 95.0
+            "minutes": 95.0,
+            "edited": false,
+            "recovered": false,
+            "clock_off": null
           }
         ]
       },
@@ -1246,6 +1294,7 @@
         "total_label": "1h",
         "sessions": [
           {
+            "id": 0,
             "time": "20:00",
             "device": "PC",
             "logo": "pc",
@@ -1253,7 +1302,10 @@
             "kind": "recorded",
             "kind_label": "Recorded",
             "length_label": "1h",
-            "minutes": 60.0
+            "minutes": 60.0,
+            "edited": false,
+            "recovered": false,
+            "clock_off": null
           }
         ]
       }

@@ -239,7 +239,7 @@ fn an_xbox_title_with_a_recorded_session_and_an_explicit_zero_stays_unmeasured()
     connect(&w, "xbox", XBOX_KEY, "2533");
     {
         let conn = crate::db::open(&w.data.join("moth.sqlite3")).unwrap();
-        let row = repo::SessionRow { id: 0, appid: "xbox:1002".into(), start: "2026-08-01T19:00:00+00:00".into(), end: Some("2026-08-01T20:00:00+00:00".into()), minutes: Some(60.0), source: None, flagged: false, note: None, edited: false, kind: "tracked".into(), device: None };
+        let row = repo::SessionRow { id: 0, appid: "xbox:1002".into(), start: "2026-08-01T19:00:00+00:00".into(), end: Some("2026-08-01T20:00:00+00:00".into()), minutes: Some(60.0), source: None, flagged: false, note: None, edited: false, kind: "tracked".into(), device: None, recovered: false, clock_off: None };
         repo::insert_sessions(&conn, &[row]).unwrap();
     }
     let stub = xbox_answering(r#"{"titles":[{"titleId":"1001","name":"Halo","minutesPlayed":650},{"titleId":"1002","name":"Forza","minutesPlayed":0},{"titleId":"1003","name":"New","minutesPlayed":0}]}"#);

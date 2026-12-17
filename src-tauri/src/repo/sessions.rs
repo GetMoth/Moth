@@ -5,6 +5,7 @@ use rusqlite::{params, Connection, OptionalExtension};
 use crate::domain::Session;
 use crate::session_events;
 use moth_core::events::sessions::SessionState;
+use moth_core::events::ClockOff;
 
 #[derive(Debug)]
 pub struct SessionRow {
@@ -19,11 +20,17 @@ pub struct SessionRow {
     pub edited: bool,
     pub kind: String,
     pub device: Option<String>,
+    pub recovered: bool,
+    /// Only while unanswered: not kept and not edited.
+    pub clock_off: Option<ClockOff>,
 }
 
-pub(super) const SESSION_COLUMNS: &str = "id, appid, start, end, minutes, source, flagged, note, edited, kind, device";
+pub(super) const SESSION_COLUMNS: &str = "id, appid, start, end, minutes, source, flagged, note, edited, kind, device, recovered, clock_off, clock_kept";
 
 pub(super) fn session_row(r: &rusqlite::Row) -> rusqlite::Result<SessionRow> {
+    let edited: bool = r.get(8)?;
+    let kept: bool = r.get(13)?;
+    let clock_off: Option<ClockOff> = r.get::<_, Option<String>>(12)?.and_then(|text| serde_json::from_str(&text).ok()).filter(|_| !kept && !edited);
     Ok(SessionRow {
         id: r.get(0)?,
         appid: r.get(1)?,
@@ -33,9 +40,11 @@ pub(super) fn session_row(r: &rusqlite::Row) -> rusqlite::Result<SessionRow> {
         source: r.get(5)?,
         flagged: r.get(6)?,
         note: r.get(7)?,
-        edited: r.get(8)?,
+        edited,
         kind: r.get(9)?,
         device: r.get(10)?,
+        recovered: r.get(11)?,
+        clock_off,
     })
 }
 
@@ -98,6 +107,9 @@ pub(super) fn row_state(row: &SessionRow, start: String, end: Option<String>) ->
         edited: row.edited,
         kind: row.kind.clone(),
         place: row.device.clone(),
+        recovered: row.recovered,
+        clock_off: None,
+        clock_kept: false,
     }
 }
 
@@ -186,6 +198,9 @@ pub fn append_session_row(conn: &Connection, s: &NewSession, basis: Option<&str>
         edited: s.edited,
         kind: s.kind.to_string(),
         place: s.device.map(str::to_string),
+        recovered: false,
+        clock_off: None,
+        clock_kept: false,
     };
     session_events::record_based(conn, state, None, basis)
 }
@@ -200,6 +215,8 @@ pub struct TrackedSession<'a> {
     pub note: Option<&'a str>,
     /// Where it was played when not this PC (a cloud service's, Phase 14f).
     pub device: Option<&'a str>,
+    /// Its end was set by crash or restart recovery.
+    pub recovered: bool,
 }
 
 pub fn append_tracked_session(conn: &Connection, s: &TrackedSession) -> Result<i64> {
@@ -214,6 +231,9 @@ pub fn append_tracked_session(conn: &Connection, s: &TrackedSession) -> Result<i
         edited: false,
         kind: KIND_AUTO.to_string(),
         place: s.device.map(str::to_string),
+        recovered: s.recovered,
+        clock_off: None,
+        clock_kept: false,
     };
     session_events::record(conn, state, None)
 }
@@ -380,7 +400,7 @@ mod appid_tests {
     #[test]
     fn a_game_with_a_kept_or_a_removed_session_has_recorded_play() {
         let conn = crate::repo::test_support::mem_conn();
-        let row = SessionRow { id: 0, appid: "1".into(), start: "2026-08-01T10:00:00+00:00".into(), end: Some("2026-08-01T11:00:00+00:00".into()), minutes: Some(60.0), source: None, flagged: false, note: None, edited: false, kind: "tracked".into(), device: None };
+        let row = SessionRow { id: 0, appid: "1".into(), start: "2026-08-01T10:00:00+00:00".into(), end: Some("2026-08-01T11:00:00+00:00".into()), minutes: Some(60.0), source: None, flagged: false, note: None, edited: false, kind: "tracked".into(), device: None, recovered: false, clock_off: None };
         insert_sessions(&conn, &[row]).unwrap();
         conn.execute("INSERT INTO removed_play (appid, start, end, minutes) VALUES ('2', '2026-08-01T10:00:00+00:00', '2026-08-01T11:00:00+00:00', 60)", []).unwrap();
         let mut ids: Vec<String> = appids_with_sessions(&conn).unwrap().into_iter().collect();
