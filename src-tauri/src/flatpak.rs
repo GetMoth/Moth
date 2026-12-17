@@ -219,12 +219,14 @@ mod tests {
         assert_eq!(args[4..], ["/games/My Game/run.sh", "--level", "$(rm -rf ~); `x`", "a b"], "the game's own words follow the program untouched");
     }
 
+    #[cfg(unix)]
     fn on_this_machine(argv: Vec<OsString>) -> Option<PathBuf> {
         let out = Command::new("sh").args(&argv[2..]).output().ok()?;
         let text = String::from_utf8(out.stdout).ok()?;
         (out.status.success() && !text.is_empty()).then(|| PathBuf::from(text))
     }
 
+    #[cfg(unix)]
     #[test]
     fn a_host_lookup_resolves_a_folder_and_a_file_with_quotes_and_spaces_as_plain_arguments() {
         let dir = std::env::temp_dir().join(format!("moth-host-{}", std::process::id())).join("a b'\"$(touch pwned); `x`");
@@ -241,6 +243,7 @@ mod tests {
         std::fs::remove_dir_all(dir.parent().unwrap()).unwrap();
     }
 
+    #[cfg(unix)]
     #[test]
     fn a_host_program_lookup_answers_an_absolute_runnable_path_or_nothing() {
         let find = |name: &str| on_this_machine(host_script_args(FIND_SCRIPT, &[name.as_ref()]));
