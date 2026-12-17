@@ -6,7 +6,9 @@ use std::io::Read;
 use std::time::Duration;
 
 /// Signed format-2 packs; 0.1.1-0.1.4 keep reading their format-1 packs from `/v1/packs/`.
-pub const PACKS_URL: &str = "https://licences.getmoth.app/v2/packs/";
+pub const PACKS_URL: &str = "https://licences.getmoth.app/v1/packs/";
+/// Format-2 packs sit beside the format-1 ones under their own name, so 0.1.1-0.1.3 keep getting `<theme>.moththeme`.
+pub const PACK_SUFFIX: &str = "-v2.moththeme";
 /// The name Moth's update manifest uses to pause every call to the licence service.
 pub const PAUSE: &str = "licences";
 pub const MAX_PACK_BYTES: u64 = moth_core::theme_pack::MAX_PACK as u64;
@@ -67,7 +69,7 @@ pub fn fetch_pack_from(url: &str) -> Result<Vec<u8>, NetError> {
 
 /// One theme's sealed pack from the licence service. The id was checked by `theme_packs` before it got here.
 pub fn fetch_pack(theme: &str) -> Result<Vec<u8>, NetError> {
-    fetch_pack_from(&format!("{PACKS_URL}{theme}.moththeme"))
+    fetch_pack_from(&format!("{PACKS_URL}{theme}{PACK_SUFFIX}"))
 }
 
 pub const REDEEM_URL: &str = "https://licences.getmoth.app/v1/redeem";
@@ -146,7 +148,7 @@ mod tests {
 
     #[test]
     fn a_plain_http_address_is_never_asked() {
-        assert_eq!(fetch_pack_from("http://licences.getmoth.app/v2/packs/void.moththeme"), Err(NetError::NotHttps));
+        assert_eq!(fetch_pack_from("http://licences.getmoth.app/v1/packs/void-v2.moththeme"), Err(NetError::NotHttps));
         assert!(PACKS_URL.starts_with("https://"));
         assert_eq!(redeem_at("http://licences.getmoth.app/v1/redeem", "MOTH-0000-0000-0000-0000"), Err(NetError::NotHttps));
         assert!(REDEEM_URL.starts_with("https://"));
