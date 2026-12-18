@@ -69,6 +69,10 @@ pub struct Locations {
     pub emudeck_roms: Vec<String>,
     /// EmuDeck settings files (`settings.sh` on Linux/Steam Deck, `settings.ps1` on Windows).
     pub emudeck_settings: Vec<String>,
+    /// ES-DE default ROM roots.
+    pub es_de_roms: Vec<String>,
+    /// ES-DE `es_settings.xml` files.
+    pub es_de_settings: Vec<String>,
 }
 
 fn some(items: impl IntoIterator<Item = Option<String>>) -> Vec<String> {
@@ -115,6 +119,14 @@ fn linux(env: &PathEnv) -> Locations {
             config("EmuDeck/settings.sh"),
             env.under_home(".var/app/com.emudeck.EmuDeck/config/EmuDeck/settings.sh"),
         ]),
+        es_de_roms: some([env.under_home("ROMs")]),
+        es_de_settings: some([
+            env.under_home("ES-DE/settings/es_settings.xml"),
+            env.under_home(".emulationstation/es_settings.xml"),
+            env.under_home(".var/app/org.es_de.frontend/config/ES-DE/settings/es_settings.xml"),
+            env.under_home(".var/app/org.es_de.frontend/data/ES-DE/settings/es_settings.xml"),
+            config("ES-DE/settings/es_settings.xml"),
+        ]),
         ..Locations::default()
     }
 }
@@ -137,6 +149,12 @@ fn windows(env: &PathEnv) -> Locations {
         ]),
         emudeck_roms: some([env.under_home("Emulation/roms")]),
         emudeck_settings: some([env.under_home("emudeck/settings.ps1"), roaming("EmuDeck/settings.ps1")]),
+        es_de_roms: some([env.under_home("ROMs")]),
+        es_de_settings: some([
+            env.under_home("ES-DE/settings/es_settings.xml"),
+            roaming("ES-DE/settings/es_settings.xml"),
+            env.under_home(".emulationstation/es_settings.xml"),
+        ]),
         ..Locations::default()
     }
 }
@@ -153,6 +171,11 @@ fn mac(env: &PathEnv) -> Locations {
         itch: some([support("itch")]),
         gog_folders: vec!["/Users/Shared/GOG.com/Galaxy/Applications".into()],
         retroarch_playlists: some([support("RetroArch/playlists")]),
+        es_de_roms: some([env.under_home("ROMs")]),
+        es_de_settings: some([
+            env.under_home("ES-DE/settings/es_settings.xml"),
+            env.under_home(".emulationstation/es_settings.xml"),
+        ]),
         ..Locations::default()
     }
 }
@@ -206,6 +229,9 @@ mod tests {
         assert_eq!(l.emudeck_roms, ["/home/mira/Emulation/roms", "/run/media/mmcblk0p1/Emulation/roms"]);
         assert!(l.emudeck_settings.contains(&"/home/mira/emudeck/settings.sh".to_string()));
         assert!(l.emudeck_settings.contains(&"/home/mira/.config/EmuDeck/settings.sh".to_string()));
+        assert_eq!(l.es_de_roms, ["/home/mira/ROMs"]);
+        assert!(l.es_de_settings.contains(&"/home/mira/ES-DE/settings/es_settings.xml".to_string()));
+        assert!(l.es_de_settings.contains(&"/home/mira/.var/app/org.es_de.frontend/config/ES-DE/settings/es_settings.xml".to_string()));
     }
 
     #[test]

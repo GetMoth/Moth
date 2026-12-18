@@ -755,6 +755,20 @@ fn discover_emudeck_folders(paths: &moth_core::installed::locations::PathEnv, se
     discover_rom_root_folders(roots, seen_folders, out);
 }
 
+fn discover_es_de_folders(paths: &moth_core::installed::locations::PathEnv, seen_folders: &mut HashSet<PathBuf>, out: &mut Vec<(String, System)>) {
+    let loc = moth_core::installed::locations::locations(paths);
+    let mut roots: Vec<PathBuf> = loc.es_de_roms.into_iter().map(PathBuf::from).collect();
+    for settings in loc.es_de_settings {
+        let p = Path::new(&settings);
+        if let Ok(text) = crate::bounded::read_file_text(p, crate::bounded::LAUNCHER_FILE) {
+            if let Some(roms) = emulation::es_de_rom_directory(&text, paths.home.as_deref()) {
+                roots.push(PathBuf::from(roms));
+            }
+        }
+    }
+    discover_rom_root_folders(roots, seen_folders, out);
+}
+
 pub fn discover_folders(paths: &moth_core::installed::locations::PathEnv) -> Vec<(String, System)> {
     let mut out = discover_retroarch_folders(paths);
     let mut seen: HashSet<PathBuf> = out
@@ -762,6 +776,7 @@ pub fn discover_folders(paths: &moth_core::installed::locations::PathEnv) -> Vec
         .map(|(p, _)| std::fs::canonicalize(p).unwrap_or_else(|_| PathBuf::from(p)))
         .collect();
     discover_emudeck_folders(paths, &mut seen, &mut out);
+    discover_es_de_folders(paths, &mut seen, &mut out);
     out
 }
 
@@ -1401,6 +1416,57 @@ mod tests {
 
         std::fs::remove_dir_all(home).ok();
     }
+
+    #[test]
+    fn es_de_finds_non_empty_system_folders_from_xml_settings_and_default_roms() {
+        let home = temp("esde-auto");
+        let nds_dir = home.join("ROMs/nds");
+        let empty_ps3 = home.join("ROMs/ps3");
+        let psp_dir = home.join("DeckROMs/psp");
+        std::fs::create_dir_all(&nds_dir).unwrap();
+        std::fs::create_dir_all(&empty_ps3).unwrap();
+        std::fs::create_dir_all(&psp_dir).unwrap();
+        std::fs::write(nds_dir.join("Mario Kart DS (USA).nds"), b"x").unwrap();
+        std::fs::write(empty_ps3.join("readme.txt"), b"empty").unwrap();
+        std::fs::write(psp_dir.join("Lumines (USA).cso"), b"x").unwrap();
+
+        let flatpak_cfg = home.join(".var/app/org.es_de.frontend/config/ES-DE/settings");
+        std::fs::create_dir_all(&flatpak_cfg).unwrap();
+        std::fs::write(
+            flatpak_cfg.join("es_settings.xml"),
+            "<?xml version=\"1.0\"?>\n<string name=\"ROMDirectory\" value=\"~/DeckROMs\" />\n",
+        )
+        .unwrap();
+
+        let mut conn = crate::db::open(Path::new(":memory:")).unwrap();
+        let env = crate::installed_scan::Env {
+            paths: moth_core::installed::locations::PathEnv {
+                os: moth_core::launch::Os::Linux,
+                home: Some(home.to_string_lossy().into_owned()),
+                vars: Default::default(),
+            },
+            epic_wine_prefix: None,
+            folders: vec![],
+            launchers: Default::default(),
+            registry: Box::new(crate::installed_scan::NoRegistry),
+        };
+        let wiping = crate::wiping::Wiping::default();
+        crate::installed_run::run_scan(&mut conn, &env, &wiping).unwrap();
+
+        let mut folders = load_folders(&conn).unwrap();
+        folders.sort_by(|a, b| a.0.cmp(&b.0));
+        let mut expected = vec![
+            (nds_dir.to_string_lossy().into_owned(), System::Nds),
+            (psp_dir.to_string_lossy().into_owned(), System::Psp),
+        ];
+        expected.sort_by(|a, b| a.0.cmp(&b.0));
+        assert_eq!(folders, expected);
+        assert!(game(&conn, "emu:nds:mario-kart-ds-usa").unwrap().is_some());
+        assert!(game(&conn, "emu:psp:lumines-usa").unwrap().is_some());
+
+        std::fs::remove_dir_all(home).ok();
+    }
 }
+
 
 

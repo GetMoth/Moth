@@ -1000,6 +1000,60 @@ pub fn emudeck_roms_path(settings_text: &str, home: Option<&str>) -> Option<Stri
     found
 }
 
+fn xml_unescape(raw: &str) -> String {
+    raw.replace("&amp;", "&").replace("&quot;", "\"").replace("&apos;", "'").replace("&lt;", "<").replace("&gt;", ">")
+}
+
+fn xml_attr<'a>(tag: &'a str, key: &str) -> Option<&'a str> {
+    let mut rest = tag;
+    while let Some(pos) = rest.find('=') {
+        let before = rest[..pos].trim_end();
+        let name = before.rsplit(|c: char| c.is_ascii_whitespace() || c == '<').next().unwrap_or("");
+        let after = rest[pos + 1..].trim_start();
+        let Some(quote) = after.chars().next().filter(|&c| c == '"' || c == '\'') else {
+            rest = after;
+            continue;
+        };
+        let body = &after[quote.len_utf8()..];
+        let end = body.find(quote)?;
+        let val = &body[..end];
+        if name.eq_ignore_ascii_case(key) {
+            return Some(val);
+        }
+        rest = &body[end + quote.len_utf8()..];
+    }
+    None
+}
+
+pub fn es_de_rom_directory(xml: &str, home: Option<&str>) -> Option<String> {
+    let mut rest = xml;
+    let mut found = None;
+    while let Some(lt) = rest.find('<') {
+        rest = &rest[lt..];
+        if let Some(after_comment) = rest.strip_prefix("<!--") {
+            if let Some(end) = after_comment.find("-->") {
+                rest = &after_comment[end + 3..];
+                continue;
+            }
+            break;
+        }
+        let Some(gt) = rest.find('>') else { break };
+        let tag = &rest[..=gt];
+        rest = &rest[gt + 1..];
+        if !tag.starts_with("<string") || !tag[7..].starts_with(|c: char| c.is_ascii_whitespace()) {
+            continue;
+        }
+        if xml_attr(tag, "name").is_some_and(|n| n.eq_ignore_ascii_case("ROMDirectory")) {
+            if let Some(val) = xml_attr(tag, "value") {
+                if let Some(expanded) = expand_home_path(&xml_unescape(val), home) {
+                    found = Some(expanded);
+                }
+            }
+        }
+    }
+    found
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1312,6 +1366,20 @@ mod tests {
         assert_eq!(system_from_folder_name("wii"), Some(System::Gc));
         assert_eq!(system_from_folder_name("atari2600"), None);
     }
+
+    #[test]
+    fn es_de_settings_xml_extracts_rom_directory() {
+        let xml = r#"<?xml version="1.0"?>
+<!-- <string name="ROMDirectory" value="/commented/out" /> -->
+<bool name="CheckBios" value="true" />
+<string name="ROMDirectory" value="~/My &amp; Retro/ROMs" />
+"#;
+        assert_eq!(es_de_rom_directory(xml, Some("/home/deck")), Some("/home/deck/My & Retro/ROMs".into()));
+        let win = r#"<string value='%USERPROFILE%\ROMs' name='ROMDirectory' />"#;
+        assert_eq!(es_de_rom_directory(win, Some(r"C:\Users\mira")), Some(r"C:\Users\mira\ROMs".into()));
+        assert_eq!(es_de_rom_directory("<string name=\"Other\" value=\"/x\" />", Some("/home/deck")), None);
+    }
 }
+
 
 
