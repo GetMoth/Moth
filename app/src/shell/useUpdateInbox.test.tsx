@@ -7,6 +7,7 @@ import { ApiContext } from "../api";
 import { unavailableApi } from "../api/unavailable";
 import type { UpdateView } from "../bindings/UpdateView";
 import { inboxSig, ShellContext, type InboxItem, type ShellApi } from "./context";
+import { OverlayContext, type Overlays } from "./overlayContext";
 import { Registry } from "./store";
 import { useUpdateInbox } from "./useUpdateInbox";
 
@@ -35,22 +36,25 @@ function Probe({ onStrip }: { onStrip: (s: UpdateView["sync_strip"]) => void }) 
   return null;
 }
 
-async function mount(api: typeof unavailableApi, go = vi.fn()) {
+async function mount(api: typeof unavailableApi, go = vi.fn(), openCount = vi.fn()) {
   const reg = new Registry<InboxItem>(inboxSig);
-  const shell = { inboxItems: reg, go } as unknown as ShellApi;
+  const shell = { inboxItems: reg, go, revision: 0 } as unknown as ShellApi;
+  const overlays = { openCount } as unknown as Overlays;
   const strips: UpdateView["sync_strip"][] = [];
   await act(async () => {
     render(
       <ApiContext.Provider value={api}>
         <ShellContext.Provider value={shell}>
-          <ToastProvider>
-            <Probe onStrip={(s) => strips.push(s)} />
-          </ToastProvider>
+          <OverlayContext.Provider value={overlays}>
+            <ToastProvider>
+              <Probe onStrip={(s) => strips.push(s)} />
+            </ToastProvider>
+          </OverlayContext.Provider>
         </ShellContext.Provider>
       </ApiContext.Provider>,
     );
   });
-  return { reg, strips, go };
+  return { reg, strips, go, openCount };
 }
 
 describe("useUpdateInbox", () => {
@@ -136,5 +140,26 @@ describe("useUpdateInbox", () => {
       vi.useRealTimers();
       spy.mockRestore();
     }
+  });
+
+  it("raises a Moth's user count item while unanswered and opens the count dialog", async () => {
+    const openCount = vi.fn();
+    const { reg } = await mount(
+      { ...unavailableApi, getUpdateView: () => Promise.resolve({ ...view, inbox: null, count_note_seen: false, count_me: true }) },
+      vi.fn(),
+      openCount,
+    );
+    const item = reg.snapshot().find((i) => i.title === "Moth's user count");
+    expect(item).toBeDefined();
+    expect(item!.actions).toHaveLength(1);
+    await act(async () => item!.actions[0]!.run());
+    expect(openCount).toHaveBeenCalledOnce();
+  });
+
+  it("omits the user count item once answered or opted out", async () => {
+    const first = await mount({ ...unavailableApi, getUpdateView: () => Promise.resolve({ ...view, inbox: null, count_note_seen: true, count_me: true }) });
+    expect(first.reg.snapshot().find((i) => i.title === "Moth's user count")).toBeUndefined();
+    const second = await mount({ ...unavailableApi, getUpdateView: () => Promise.resolve({ ...view, inbox: null, count_note_seen: false, count_me: false }) });
+    expect(second.reg.snapshot().find((i) => i.title === "Moth's user count")).toBeUndefined();
   });
 });

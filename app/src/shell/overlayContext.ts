@@ -16,9 +16,10 @@ export type Overlays = {
   replaySetup: () => Promise<void>;
   /** "Type game lengths" for the queued games with no length. */
   openTypeLengths: () => void;
+  openCount: () => void;
 };
 
-const NONE: Overlays = { openSupport: () => {}, openPublicPage: () => {}, openRewinds: () => {}, ensureNotifications: () => Promise.resolve(), takeDeclinedNote: () => null, replaySetup: () => Promise.resolve(), openTypeLengths: () => {} };
+const NONE: Overlays = { openSupport: () => {}, openPublicPage: () => {}, openRewinds: () => {}, ensureNotifications: () => Promise.resolve(), takeDeclinedNote: () => null, replaySetup: () => Promise.resolve(), openTypeLengths: () => {}, openCount: () => {} };
 
 export const OverlayContext = createContext<Overlays>(NONE);
 

@@ -7,6 +7,7 @@ import { Button } from "../../components/Button";
 import { LoadFailed } from "../../components/LoadFailed";
 import { Switch } from "../../components/Switch";
 import { useToast } from "../../components/toast-context";
+import { useShell } from "../../shell/context";
 import { messageOf } from "../../shell/useUndoable";
 import { WhatsNewDialog } from "../../shell/WhatsNewDialog";
 import { DeviceChip } from "./DeviceChip";
@@ -22,6 +23,7 @@ import { onInstallRequest, takeInstallRequest } from "../../shell/updateRetry";
 export function UpdateRows({ about }: { about: AboutSection }) {
   const api = useApi();
   const toast = useToast();
+  const { bumpRevision } = useShell();
   const [view, setView] = useState<UpdateView | null>(null);
   const [busy, setBusy] = useState(false);
   const [confirming, setConfirming] = useState(false);
@@ -97,7 +99,15 @@ export function UpdateRows({ about }: { about: AboutSection }) {
     api.setSetting("check_for_updates", on ? "on" : "off").then(() => setView((v) => (v ? { ...v, auto_check: on } : v)), (e: unknown) => toast(messageOf(e)));
   };
   const setCount = (on: boolean) => {
-    api.answerCount(on).then(() => setView((v) => (v ? { ...v, count_me: on, count_note_seen: true } : v)), (e: unknown) => toast(messageOf(e)));
+    api
+      .answerCount(on)
+      .then(
+        () => {
+          setView((v) => (v ? { ...v, count_me: on, count_note_seen: true } : v));
+          bumpRevision();
+        },
+        (e: unknown) => toast(messageOf(e)),
+      );
   };
   const whatsNew = () => {
     if (about.notes) setNotes(about.notes);

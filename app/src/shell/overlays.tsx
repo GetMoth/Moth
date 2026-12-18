@@ -11,15 +11,17 @@ import { useShell } from "./context";
 import { PartBoundary } from "./ScreenBoundary";
 import { useFirstRunGate } from "./firstRunGate";
 import { OverlayContext, type Overlays } from "./overlayContext";
+import { t } from "../i18n/t";
 import { messageOf } from "./useUndoable";
 
 const FirstRun = lazyNamed(() => import("../screens/firstrun/FirstRun"), "FirstRun");
+const CountDialog = lazyNamed(() => import("../dialogs/CountDialog"), "CountDialog");
 const PermissionDialog = lazyNamed(() => import("../dialogs/PermissionDialog"), "PermissionDialog");
 const PublicPageDialog = lazyNamed(() => import("../dialogs/PublicPageDialog"), "PublicPageDialog");
 const RewindsDialog = lazyNamed(() => import("../dialogs/RewindsDialog"), "RewindsDialog");
 const TypeLengthsDialog = lazyNamed(() => import("../dialogs/TypeLengthsDialog"), "TypeLengthsDialog");
 
-type Open = { kind: "public" } | { kind: "rewinds" } | { kind: "lengths" } | null;
+type Open = { kind: "public" } | { kind: "rewinds" } | { kind: "lengths" } | { kind: "count" } | null;
 type Ask = { view: PermissionView; done: () => void };
 
 export function OverlayProvider({ children, firstRunDue = false }: { children: ReactNode; firstRunDue?: boolean }) {
@@ -31,6 +33,7 @@ export function OverlayProvider({ children, firstRunDue = false }: { children: R
   const [ask, setAsk] = useState<Ask | null>(null);
   const [firstRun, setFirstRun] = useState(firstRunDue);
   const finishedHere = useRef(false);
+  const countLooked = useRef(false);
   const asked = useRef(false);
   const declined = useRef<string | null>(null);
   /** Rust's line while notifications are not allowed this session; every reminder saved meanwhile says it. */
@@ -101,13 +104,43 @@ export function OverlayProvider({ children, firstRunDue = false }: { children: R
     };
   }, [api, firstRun, revision]);
 
+  useEffect(() => {
+    if (firstRun || countLooked.current) return undefined;
+    let live = true;
+    api.getUpdateView?.().then(
+      (v) => {
+        if (!live) return;
+        countLooked.current = true;
+        if (!v.count_note_seen && v.count_me) setOpen((o) => o ?? { kind: "count" });
+      },
+      () => undefined,
+    );
+    return () => {
+      live = false;
+    };
+  }, [api, firstRun]);
+
+  const answerCount = useCallback(
+    (on: boolean) => {
+      setOpen((o) => (o?.kind === "count" ? null : o));
+      void api.answerCount(on).then(
+        () => {
+          if (!on) toast(t("Left out of the count."));
+          bumpRevision();
+        },
+        (e: unknown) => toast(messageOf(e)),
+      );
+    },
+    [api, bumpRevision, toast],
+  );
+
   const replaySetup = useCallback(
     () => api.replaySetup().then(() => setFirstRun(true), (e: unknown) => toast(messageOf(e))),
     [api, toast],
   );
 
   const value = useMemo<Overlays>(
-    () => ({ replaySetup, openSupport: () => void api.openSupportLink().catch((e: unknown) => toast(messageOf(e))), openPublicPage: () => setOpen({ kind: "public" }), openRewinds: () => setOpen({ kind: "rewinds" }), openTypeLengths: () => setOpen({ kind: "lengths" }), ensureNotifications, takeDeclinedNote }),
+    () => ({ replaySetup, openSupport: () => void api.openSupportLink().catch((e: unknown) => toast(messageOf(e))), openPublicPage: () => setOpen({ kind: "public" }), openRewinds: () => setOpen({ kind: "rewinds" }), openTypeLengths: () => setOpen({ kind: "lengths" }), openCount: () => setOpen({ kind: "count" }), ensureNotifications, takeDeclinedNote }),
     [ensureNotifications, takeDeclinedNote, replaySetup, api, toast],
   );
 
@@ -128,6 +161,9 @@ export function OverlayProvider({ children, firstRunDue = false }: { children: R
         </PartBoundary>
         <PartBoundary api={api} part="lengths" onFail={close} resetKey={open}>
           {open?.kind === "lengths" && <TypeLengthsDialog onClose={close} />}
+        </PartBoundary>
+        <PartBoundary api={api} part="user count" onFail={close} resetKey={open}>
+          {open?.kind === "count" && <CountDialog onAnswer={answerCount} onClose={close} />}
         </PartBoundary>
         <PartBoundary api={api} part="permission" onFail={() => answer(false)} resetKey={ask}>
           {ask && <PermissionDialog view={ask.view} onAllow={() => answer(true)} onLater={() => answer(false)} />}

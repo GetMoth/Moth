@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useApi } from "../api";
 import type { UpdateView } from "../bindings/UpdateView";
 import { wantSection } from "../screens/settings/target";
 import { useInboxItems, useShell, type InboxItem } from "./context";
+import { useOverlays } from "./overlayContext";
 import { t } from "../i18n/t";
 import { useShownPoll } from "./useShownPoll";
 import { useToast } from "../components/toast-context";
@@ -18,13 +19,24 @@ const POLL_MS = 10 * 60_000;
  */
 export function useUpdateInbox(): UpdateView["sync_strip"] {
   const api = useApi();
-  const { go } = useShell();
+  const { go, revision } = useShell();
+  const { openCount } = useOverlays();
   const toast = useToast();
   const retry = useRetryUpdate();
   const [view, setView] = useState<UpdateView | null>(null);
 
   const look = useCallback((alive: () => boolean) => void api.getUpdateView().then((v) => alive() && setView(v), () => undefined), [api]);
   useShownPoll(look, POLL_MS);
+  const lastRevision = useRef(revision);
+  useEffect(() => {
+    if (lastRevision.current === revision) return;
+    lastRevision.current = revision;
+    let live = true;
+    look(() => live);
+    return () => {
+      live = false;
+    };
+  }, [look, revision]);
   useEffect(
     () =>
       api.onUpdateFailed((message) => {
@@ -40,25 +52,34 @@ export function useUpdateInbox(): UpdateView["sync_strip"] {
   }, [api]);
 
   const inbox = view?.inbox ?? null;
-  const items = useMemo<InboxItem[]>(
-    () =>
-      inbox
-        ? [
-            {
-              id: "update-ready",
-              kind: t("Update"),
-              icon: "arrows-clockwise",
-              title: inbox.title,
-              sub: inbox.sub,
-              actions: [
-                { id: "download", label: inbox.download, icon: inbox.retry ? "arrows-clockwise" : "download-simple", primary: true, run: inbox.retry ? retry : () => (wantSection("about"), go("settings", { tab: "about" })) },
-                { id: "later", label: inbox.later, icon: "clock", run: later },
-              ],
-            },
-          ]
-        : [],
-    [inbox, go, later, retry],
-  );
+  const countDue = Boolean(view && !view.count_note_seen && view.count_me);
+  const items = useMemo<InboxItem[]>(() => {
+    const out: InboxItem[] = [];
+    if (inbox) {
+      out.push({
+        id: "update-ready",
+        kind: t("Update"),
+        icon: "arrows-clockwise",
+        title: inbox.title,
+        sub: inbox.sub,
+        actions: [
+          { id: "download", label: inbox.download, icon: inbox.retry ? "arrows-clockwise" : "download-simple", primary: true, run: inbox.retry ? retry : () => (wantSection("about"), go("settings", { tab: "about" })) },
+          { id: "later", label: inbox.later, icon: "clock", run: later },
+        ],
+      });
+    }
+    if (countDue) {
+      out.push({
+        id: "user-count",
+        kind: t("Needs your answer"),
+        icon: "users-three",
+        title: t("Moth's user count"),
+        sub: t("Moth now counts its users."),
+        actions: [{ id: "choose", label: t("Choose"), icon: "users-three", primary: true, run: openCount }],
+      });
+    }
+    return out;
+  }, [inbox, countDue, go, later, retry, openCount]);
   useInboxItems("update", items);
   return view?.sync_strip ?? null;
 }
