@@ -14,7 +14,7 @@ use serde::Serialize;
 use serde_json::Value;
 use tauri::State;
 
-use moth_core::unmatched::{self, Candidate, Sighting, Unmatched, UnmatchedGame, UnmatchedPicker, UnmatchedView, NAME_CAP};
+use moth_core::unmatched::{self, Candidate, Run, Sighting, Unmatched, UnmatchedGame, UnmatchedPicker, UnmatchedView, NAME_CAP};
 
 use crate::commands::AppState;
 use crate::repo;
@@ -38,6 +38,7 @@ fn parse(s: &str) -> Option<DateTime<Utc>> {
 fn sighting_from_row(r: &rusqlite::Row) -> rusqlite::Result<Option<Sighting>> {
     let (first, last, start, end): (String, String, String, String) = (r.get(3)?, r.get(4)?, r.get(6)?, r.get(7)?);
     let (Some(first_seen), Some(last_seen), Some(run_start), Some(run_end)) = (parse(&first), parse(&last), parse(&start), parse(&end)) else { return Ok(None) };
+    let run_minutes: f64 = r.get(8)?;
     Ok(Some(Sighting {
         key: r.get(0)?,
         name: r.get(1)?,
@@ -47,19 +48,48 @@ fn sighting_from_row(r: &rusqlite::Row) -> rusqlite::Result<Option<Sighting>> {
         minutes_seen: r.get(5)?,
         run_start,
         run_end,
-        run_minutes: r.get(8)?,
+        run_minutes,
+        runs: Vec::new(),
     }))
 }
 
+fn has_runs_table(conn: &Connection) -> Result<bool> {
+    Ok(conn.query_row("SELECT EXISTS (SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'pending_match_runs')", [], |r| r.get(0))?)
+}
+
+fn load_runs(conn: &Connection, key: &str, fallback: &Sighting) -> Result<Vec<Run>> {
+    let mut runs = if has_runs_table(conn)? {
+        let mut stmt = conn.prepare("SELECT start, end, minutes FROM pending_match_runs WHERE key = ?1 ORDER BY start")?;
+        let rows = stmt
+            .query_map([key], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?, r.get::<_, f64>(2)?)))?
+            .collect::<rusqlite::Result<Vec<_>>>()?;
+        rows.into_iter().filter_map(|(s, e, minutes)| Some(Run { start: parse(&s)?, end: parse(&e)?, minutes })).collect()
+    } else {
+        Vec::new()
+    };
+    if runs.is_empty() && fallback.run_minutes > 0.0 {
+        runs.push(Run { start: fallback.run_start, end: fallback.run_end, minutes: fallback.run_minutes });
+    }
+    Ok(runs)
+}
+
 fn get(conn: &Connection, key: &str) -> Result<Option<Sighting>> {
-    let row = conn.query_row(&format!("SELECT {COLUMNS} FROM pending_matches WHERE key = ?1"), [key], sighting_from_row).optional()?;
-    Ok(row.flatten())
+    let Some(mut sighting) = conn.query_row(&format!("SELECT {COLUMNS} FROM pending_matches WHERE key = ?1"), [key], sighting_from_row).optional()?.flatten() else {
+        return Ok(None);
+    };
+    sighting.runs = load_runs(conn, key, &sighting)?;
+    Ok(Some(sighting))
 }
 
 pub fn load_all(conn: &Connection) -> Result<Vec<Sighting>> {
     let mut stmt = conn.prepare(&format!("SELECT {COLUMNS} FROM pending_matches ORDER BY key"))?;
     let rows = stmt.query_map([], sighting_from_row)?.collect::<rusqlite::Result<Vec<_>>>()?;
-    Ok(rows.into_iter().flatten().collect())
+    let mut out = Vec::new();
+    for mut sighting in rows.into_iter().flatten() {
+        sighting.runs = load_runs(conn, &sighting.key, &sighting)?;
+        out.push(sighting);
+    }
+    Ok(out)
 }
 
 fn save(conn: &Connection, s: &Sighting) -> Result<()> {
@@ -67,10 +97,18 @@ fn save(conn: &Connection, s: &Sighting) -> Result<()> {
         &format!("INSERT OR REPLACE INTO pending_matches ({COLUMNS}) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)"),
         params![s.key, s.name, s.example_cmdline, stamp(s.first_seen), stamp(s.last_seen), s.minutes_seen, stamp(s.run_start), stamp(s.run_end), s.run_minutes],
     )?;
+    if has_runs_table(conn)? {
+        conn.execute("DELETE FROM pending_match_runs WHERE key = ?1", [&s.key])?;
+        let mut stmt = conn.prepare("INSERT OR REPLACE INTO pending_match_runs (key, start, end, minutes) VALUES (?1, ?2, ?3, ?4)")?;
+        for r in &s.runs {
+            stmt.execute(params![s.key, stamp(r.start), stamp(r.end), r.minutes])?;
+        }
+    }
     Ok(())
 }
 
 fn forget(conn: &Connection, key: &str) -> Result<()> {
+    conn.execute("DELETE FROM pending_match_runs WHERE key = ?1", [key])?;
     conn.execute("DELETE FROM pending_matches WHERE key = ?1", [key])?;
     Ok(())
 }
@@ -105,8 +143,20 @@ pub fn record_sightings(conn: &Connection, keys: &HashMap<String, String>, poll_
 }
 
 pub fn build_view(conn: &Connection) -> Result<UnmatchedView> {
-    let found: Vec<Unmatched> =
-        load_all(conn)?.into_iter().map(|s| Unmatched { id: s.key, name: s.name, minutes_seen: s.minutes_seen, run_minutes: s.run_minutes }).collect();
+    let found: Vec<Unmatched> = load_all(conn)?
+        .into_iter()
+        .map(|s| {
+            let mut saved_minutes = 0.0;
+            let mut runs = 0usize;
+            for r in &s.runs {
+                if r.minutes * 60.0 >= MIN_SESSION_SECONDS && r.end > r.start {
+                    saved_minutes += r.minutes;
+                    runs += 1;
+                }
+            }
+            Unmatched { id: s.key, name: s.name, minutes_seen: s.minutes_seen, saved_minutes, runs }
+        })
+        .collect();
     Ok(unmatched::view(repo::language(conn), &found))
 }
 
@@ -128,7 +178,7 @@ pub fn candidates(conn: &Connection, query: &str) -> Result<Vec<Candidate>> {
 /// What undoing an answer puts back.
 #[derive(Clone)]
 pub enum Reverse {
-    Added { pending: Sighting, appid: String, previous_dir: Option<String>, session_id: Option<i64>, created_game: bool },
+    Added { pending: Sighting, appid: String, previous_dir: Option<String>, session_ids: Vec<i64>, created_game: bool },
     Ignored { pending: Sighting },
 }
 
@@ -179,18 +229,25 @@ fn target(conn: &Connection, game: &UnmatchedGame) -> Result<(String, bool)> {
     }
 }
 
-/// The observed run as a session with its real start and end: tracked (`auto`), since Moth watched it happen. A run
-/// under a minute is what the watcher itself would not have saved.
-fn save_run(conn: &Connection, p: &Sighting, appid: &str, now: DateTime<Utc>) -> Result<Option<i64>> {
-    let end = p.run_end.min(now);
-    if p.run_minutes * 60.0 < MIN_SESSION_SECONDS || end <= p.run_start {
-        return Ok(None);
+fn save_runs(conn: &Connection, p: &Sighting, appid: &str, now: DateTime<Utc>) -> Result<(Vec<i64>, f64)> {
+    let fallback = [Run { start: p.run_start, end: p.run_end, minutes: p.run_minutes }];
+    let runs: &[Run] = if p.runs.is_empty() { &fallback } else { &p.runs };
+    let mut ids = Vec::new();
+    let mut saved_minutes = 0.0;
+    for r in runs {
+        let end = r.end.min(now);
+        if r.minutes * 60.0 < MIN_SESSION_SECONDS || end <= r.start {
+            continue;
+        }
+        let (start, end) = (stamp(r.start), stamp(end));
+        let minutes = crate::numeric::round(r.minutes, 1);
+        let new = repo::NewSession { appid, start: &start, end: &end, minutes, source: Some(SESSION_SOURCE), edited: false, kind: repo::KIND_AUTO, device: None };
+        let stored = repo::append_session(conn, &new)?;
+        let id: i64 = conn.query_row("SELECT id FROM sessions WHERE appid = ?1 AND start = ?2 ORDER BY id DESC LIMIT 1", params![appid, stored], |r| r.get(0))?;
+        ids.push(id);
+        saved_minutes += r.minutes;
     }
-    let (start, end) = (stamp(p.run_start), stamp(end));
-    let minutes = crate::numeric::round(p.run_minutes, 1);
-    let new = repo::NewSession { appid, start: &start, end: &end, minutes, source: Some(SESSION_SOURCE), edited: false, kind: repo::KIND_AUTO, device: None };
-    let stored = repo::append_session(conn, &new)?;
-    Ok(Some(conn.query_row("SELECT id FROM sessions WHERE start = ?1", [stored], |r| r.get(0))?))
+    Ok((ids, saved_minutes))
 }
 
 fn game_dir_of(conn: &Connection, appid: &str) -> Result<Option<String>> {
@@ -202,14 +259,14 @@ fn add_in(tx: &Connection, id: &str, game: &UnmatchedGame, now: DateTime<Utc>) -
     let (appid, created_game) = target(tx, game)?;
     let previous_dir = game_dir_of(tx, &appid)?;
     repo::set_game_dir(tx, &appid, &pending.key)?;
-    let session_id = save_run(tx, &pending, &appid, now)?;
+    let (session_ids, saved_minutes) = save_runs(tx, &pending, &appid, now)?;
     forget(tx, id)?;
-    let saved = session_id.map(|_| pending.run_minutes);
+    let saved = (!session_ids.is_empty()).then_some(saved_minutes);
     let toast = unmatched::added_toast(repo::language(tx), &repo::game_name(tx, &appid)?, saved);
-    Ok(Done { reverse: Reverse::Added { pending, appid, previous_dir, session_id, created_game }, toast })
+    Ok(Done { reverse: Reverse::Added { pending, appid, previous_dir, session_ids, created_game }, toast })
 }
 
-/// Add: Moth learns that this folder is that game and keeps the run it saw, as one step.
+/// Add: Moth learns that this folder is that game and keeps the runs it saw, as one step.
 pub fn add(conn: &Connection, id: &str, game: &UnmatchedGame, now: DateTime<Utc>) -> Result<Done> {
     let done = crate::db::write(conn, |tx| add_in(tx, id, game, now))?;
     crate::placement::reduce_placed_or_warn(conn);
@@ -226,7 +283,7 @@ pub fn ignore(conn: &Connection, id: &str) -> Result<Done> {
     })
 }
 
-/// Undo: the mapping, the session and a game the answer created go, and the program is waiting again. A folder or
+/// Undo: the mapping, the sessions and a game the answer created go, and the program is waiting again. A folder or
 /// game someone changed since is left alone.
 pub fn revert(conn: &Connection, reverse: Reverse) -> Result<()> {
     crate::db::write(conn, |tx| {
@@ -235,8 +292,8 @@ pub fn revert(conn: &Connection, reverse: Reverse) -> Result<()> {
             crate::set_events::put(tx, "", "ignored_processes", &[&pending.key], None)?;
             save(tx, &pending)?;
         }
-        Reverse::Added { pending, appid, previous_dir, session_id, created_game } => {
-            if let Some(id) = session_id {
+        Reverse::Added { pending, appid, previous_dir, session_ids, created_game } => {
+            for id in session_ids {
                 repo::delete_session_by_id(tx, id)?;
             }
             restore_game_dir(tx, &pending.key, &appid, previous_dir.as_deref())?;
@@ -301,6 +358,7 @@ fn legacy_sighting(e: &Value, fallback: DateTime<Utc>) -> Option<Sighting> {
         run_start: first_seen,
         run_end: last_seen,
         run_minutes: minutes,
+        runs: if minutes > 0.0 { vec![Run { start: first_seen, end: last_seen, minutes }] } else { Vec::new() },
     })
 }
 
@@ -539,7 +597,6 @@ mod tests {
     #[test]
     fn a_run_under_a_minute_adds_the_game_but_no_session() {
         let conn = db();
-        watch(&conn, KEY, "2026-10-14T20:00:00Z", 60);
         watch(&conn, KEY, "2026-10-15T20:00:00Z", 3);
         let done = add(&conn, KEY, &new_game("Cool Game"), at("2026-10-15T21:00:00Z")).unwrap();
         assert_eq!(done.toast, "Added Cool Game. Moth will record it from now on.");
@@ -676,7 +733,25 @@ mod tests {
         let conn = db();
         watch(&conn, KEY, "2026-10-14T20:00:00Z", 60);
         ignore(&conn, KEY).unwrap();
-        watch(&conn, KEY, "2026-10-14T21:00:10Z", 1);
+        watch(&conn, KEY, "2026-10-15T21:00:10Z", 1);
         assert!(load_all(&conn).unwrap().is_empty());
+    }
+
+    #[test]
+    fn multiple_runs_are_all_saved_when_named_and_all_removed_on_undo() {
+        let conn = db();
+        watch(&conn, KEY, "2026-10-14T20:00:00Z", 180);
+        watch(&conn, KEY, "2026-10-15T19:00:00Z", 120);
+        watch(&conn, KEY, "2026-10-16T18:00:00Z", 3);
+        let before = load_all(&conn).unwrap();
+        let done = add(&conn, KEY, &new_game("Cool Game"), at("2026-10-16T20:00:00Z")).unwrap();
+        assert_eq!(done.toast, "Added Cool Game and saved 50m of play.");
+        let mut rows = repo::load_sessions(&conn).unwrap();
+        rows.sort_by(|a, b| a.start.cmp(&b.start));
+        assert_eq!(rows.len(), 2);
+        assert_eq!((rows[0].minutes, rows[1].minutes), (Some(30.0), Some(20.0)));
+        revert(&conn, done.reverse).unwrap();
+        assert!(repo::load_sessions(&conn).unwrap().is_empty());
+        assert_eq!(load_all(&conn).unwrap(), before);
     }
 }

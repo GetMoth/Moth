@@ -2508,14 +2508,25 @@
   "where": "moth-core/src/installed/launchers.rs:128"
  },
  {
+  "key": "Found in {2} · adding saves 1 session",
+  "plural_of": "Found in {2} · adding saves {1} sessions|other",
+  "placeholders": 1,
+  "where": "moth-core/src/unmatched.rs:115"
+ },
+ {
+  "key": "Found in {2} · adding saves {1} sessions|other",
+  "placeholders": 2,
+  "where": "moth-core/src/unmatched.rs:115"
+ },
+ {
   "key": "Found in {}",
   "placeholders": 1,
   "where": "moth-core/src/unmatched.rs:118"
  },
  {
-  "key": "Found in {} · adding saves the last session, {}",
+  "key": "Found in {} · adding saves {}",
   "placeholders": 2,
-  "where": "moth-core/src/unmatched.rs:116"
+  "where": "moth-core/src/unmatched.rs:113"
  },
  {
   "key": "Found on this phone · {}",

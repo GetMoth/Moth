@@ -5,7 +5,7 @@ use chrono::{DateTime, Duration, Utc};
 use serde::{Deserialize, Serialize};
 
 use crate::format::fhm_l;
-use crate::i18n::{tr, tr_with, Lang};
+use crate::i18n::{tr, tr_plural_with, tr_with, Lang};
 
 /// A program seen again within this long continues its run; after a longer gap (Moth was closed, the game quit) a new run starts.
 pub const RUN_GAP_SECONDS: i64 = 90;
@@ -16,7 +16,15 @@ pub const MAX_ASKED: usize = 8;
 pub const NAME_CAP: usize = 120;
 pub const HIT_LIMIT: usize = 8;
 
-/// Everything Moth remembers about one unmatched program. `run_*` is its latest unbroken run.
+/// One unbroken run of an unmatched program.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Run {
+    pub start: DateTime<Utc>,
+    pub end: DateTime<Utc>,
+    pub minutes: f64,
+}
+
+/// Everything Moth remembers about one unmatched program. `run_*` is its latest unbroken run; `runs` holds every run.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Sighting {
     pub key: String,
@@ -28,6 +36,7 @@ pub struct Sighting {
     pub run_start: DateTime<Utc>,
     pub run_end: DateTime<Utc>,
     pub run_minutes: f64,
+    pub runs: Vec<Run>,
 }
 
 /// What a watcher poll at `now` adds: another `poll_minutes` of the same run, or the first minutes of a new one.
@@ -44,15 +53,31 @@ pub fn advance(prev: Option<&Sighting>, key: &str, cmdline: &str, now: DateTime<
             run_start: now,
             run_end: poll_end,
             run_minutes: poll_minutes,
+            runs: vec![Run { start: now, end: poll_end, minutes: poll_minutes }],
         };
     };
     let continues = (now - p.last_seen).num_seconds() <= RUN_GAP_SECONDS;
+    let mut runs = p.runs.clone();
+    if runs.is_empty() && p.run_minutes > 0.0 {
+        runs.push(Run { start: p.run_start, end: p.run_end, minutes: p.run_minutes });
+    }
+    if continues {
+        if let Some(last) = runs.last_mut() {
+            last.end = poll_end;
+            last.minutes += poll_minutes;
+        } else {
+            runs.push(Run { start: p.run_start, end: poll_end, minutes: p.run_minutes + poll_minutes });
+        }
+    } else {
+        runs.push(Run { start: now, end: poll_end, minutes: poll_minutes });
+    }
     Sighting {
         last_seen: now,
         minutes_seen: p.minutes_seen + poll_minutes,
         run_start: if continues { p.run_start } else { now },
         run_end: poll_end,
         run_minutes: if continues { p.run_minutes + poll_minutes } else { poll_minutes },
+        runs,
         ..p.clone()
     }
 }
@@ -70,7 +95,8 @@ pub struct Unmatched {
     pub id: String,
     pub name: String,
     pub minutes_seen: f64,
-    pub run_minutes: f64,
+    pub saved_minutes: f64,
+    pub runs: usize,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -110,10 +136,11 @@ fn item(lang: Lang, u: &Unmatched) -> UnmatchedItem {
     }
 }
 
-/// Where it was found; adding saves only the latest run, so a longer total says so.
 fn sub_line(lang: Lang, u: &Unmatched) -> String {
-    if u.minutes_seen - u.run_minutes >= 1.0 {
-        tr_with(lang, "Found in {} · adding saves the last session, {}", &[&u.id, &fhm_l(lang, u.run_minutes / 60.0)])
+    if u.saved_minutes >= 1.0 && u.minutes_seen - u.saved_minutes >= 1.0 {
+        tr_with(lang, "Found in {} · adding saves {}", &[&u.id, &fhm_l(lang, u.saved_minutes / 60.0)])
+    } else if u.runs > 1 {
+        tr_plural_with(lang, u.runs as i64, "Found in {2} · adding saves 1 session", "Found in {2} · adding saves {1} sessions", &[&u.id])
     } else {
         tr_with(lang, "Found in {}", &[&u.id])
     }
@@ -208,17 +235,21 @@ mod tests {
         }
         assert_eq!((s.run_start, s.run_end), (t0, t0 + Duration::seconds(60)));
         assert!((s.run_minutes - 1.0).abs() < 1e-9 && (s.minutes_seen - 1.0).abs() < 1e-9);
+        assert_eq!(s.runs.len(), 1);
+        assert_eq!((s.runs[0].start, s.runs[0].end), (t0, t0 + Duration::seconds(60)));
         assert_eq!((s.first_seen, s.last_seen, s.name.as_str()), (t0, t0 + Duration::seconds(50), "Cool Game"));
     }
 
     #[test]
-    fn a_long_gap_starts_a_new_run_but_the_total_keeps_growing() {
+    fn a_long_gap_starts_a_new_run_and_keeps_every_run() {
         let t0 = at("2026-10-14T20:00:00Z");
         let first = advance(None, "/g/x", "x", t0, POLL);
         let later = t0 + Duration::hours(3);
         let s = advance(Some(&first), "/g/x", "other", later, POLL);
         assert_eq!((s.run_start, s.first_seen, s.example_cmdline.as_str()), (later, t0, "x"));
         assert!((s.run_minutes - POLL).abs() < 1e-9 && (s.minutes_seen - 2.0 * POLL).abs() < 1e-9);
+        assert_eq!(s.runs.len(), 2);
+        assert_eq!((s.runs[0].start, s.runs[1].start), (t0, later));
     }
 
     #[test]
@@ -231,15 +262,17 @@ mod tests {
 
     #[test]
     fn the_inbox_asks_about_real_programs_longest_first_and_skips_flickers() {
-        let u = |id: &str, m: f64| Unmatched { id: id.into(), name: display_name(id), minutes_seen: m, run_minutes: m };
+        let u = |id: &str, m: f64| Unmatched { id: id.into(), name: display_name(id), minutes_seen: m, saved_minutes: m, runs: 1 };
         let v = view(Lang::English, &[u("/g/Brief", 1.0), u("/g/Short", 20.0), u("/g/Long", 125.0)]);
         let titles: Vec<&str> = v.items.iter().map(|i| i.title.as_str()).collect();
         assert_eq!(titles, ["Moth saw Long running for 2h 5m. Which game is it?", "Moth saw Short running for 20m. Which game is it?"]);
         assert_eq!((v.items[0].add_label.as_str(), v.items[0].ignore_label.as_str(), v.items[0].sub.as_str()), ("Add", "Ignore", "Found in /g/Long"));
         let many: Vec<Unmatched> = (0..20).map(|i| u(&format!("/g/G{i}"), 10.0 + i as f64)).collect();
         assert_eq!(view(Lang::English, &many).items.len(), MAX_ASKED);
-        let split = view(Lang::English, &[Unmatched { id: "/g/Two".into(), name: "Two".into(), minutes_seen: 90.0, run_minutes: 30.0 }]);
-        assert_eq!(split.items[0].sub, "Found in /g/Two · adding saves the last session, 30m");
+        let multi = view(Lang::English, &[Unmatched { id: "/g/Two".into(), name: "Two".into(), minutes_seen: 90.0, saved_minutes: 90.0, runs: 3 }]);
+        assert_eq!(multi.items[0].sub, "Found in /g/Two · adding saves 3 sessions");
+        let legacy = view(Lang::English, &[Unmatched { id: "/g/Old".into(), name: "Old".into(), minutes_seen: 90.0, saved_minutes: 30.0, runs: 1 }]);
+        assert_eq!(legacy.items[0].sub, "Found in /g/Old · adding saves 30m");
     }
 
     #[test]
@@ -269,13 +302,13 @@ mod tests {
 
     #[test]
     fn write_unmatched_fixture() {
-        let u = |id: &str, seen: f64, run: f64| Unmatched { id: id.into(), name: display_name(id), minutes_seen: seen, run_minutes: run };
-        let v = view(Lang::English, &[u("/home/mira/Games/Heroic/Tunic", 125.0, 125.0), u("/home/mira/Games/Itch/Unpacking", 35.0, 35.0)]);
+        let u = |id: &str, seen: f64, saved: f64, runs: usize| Unmatched { id: id.into(), name: display_name(id), minutes_seen: seen, saved_minutes: saved, runs };
+        let v = view(Lang::English, &[u("/home/mira/Games/Heroic/Tunic", 125.0, 125.0, 1), u("/home/mira/Games/Itch/Unpacking", 35.0, 35.0, 1)]);
         let dir = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../app/src/api/fixtures/unmatched");
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(dir.join("view.json"), serde_json::to_string_pretty(&v).unwrap() + "\n").unwrap();
         for code in crate::fixture_library::scene_langs() {
-            let v = view(Lang::from_code(code).unwrap(), &[u("/home/mira/Games/Heroic/Tunic", 125.0, 125.0), u("/home/mira/Games/Itch/Unpacking", 35.0, 35.0)]);
+            let v = view(Lang::from_code(code).unwrap(), &[u("/home/mira/Games/Heroic/Tunic", 125.0, 125.0, 1), u("/home/mira/Games/Itch/Unpacking", 35.0, 35.0, 1)]);
             let dir = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../app/src/api/fixtures/i18n").join(code);
             std::fs::create_dir_all(&dir).unwrap();
             std::fs::write(dir.join("unmatched.json"), serde_json::to_string_pretty(&v).unwrap() + "\n").unwrap();

@@ -9,7 +9,7 @@ const LEGACY_EVENT_TABLES: [&str; 4] = ["events", "derivation_rules_meta", "deri
 
 /// The schema version this build writes (`PRAGMA user_version`). A file with a higher number was made
 /// by a newer Moth and is opened read-only; see src-tauri/README.md "Schema version".
-pub const VERSION: i64 = 28;
+pub const VERSION: i64 = 29;
 
 const REMOVED_PLAY_TABLE: &str = "CREATE TABLE IF NOT EXISTS removed_play (id INTEGER PRIMARY KEY, appid TEXT NOT NULL, start TEXT NOT NULL, end TEXT NOT NULL, minutes REAL NOT NULL);";
 
@@ -137,6 +137,9 @@ pub fn migrate(conn: &mut Connection, path: &Path) -> Result<()> {
     }
     if stored_version(conn)? < 28 {
         timed("28", || step_28_owned_games_appid_index(conn))?;
+    }
+    if stored_version(conn)? < 29 {
+        timed("29", || step_29_pending_match_runs(conn))?;
     }
     log::info!("migration end from={version} to={} ms={}", stored_version(conn).unwrap_or(0), started.elapsed().as_millis());
     Ok(())
@@ -411,6 +414,17 @@ fn step_28_owned_games_appid_index(conn: &mut Connection) -> Result<()> {
     crate::db::write(conn, |tx| {
         tx.execute_batch("CREATE INDEX IF NOT EXISTS owned_games_appid ON owned_games (appid);")?;
         tx.pragma_update(None, "user_version", 28)?;
+        Ok::<_, anyhow::Error>(())
+    })
+}
+
+fn step_29_pending_match_runs(conn: &mut Connection) -> Result<()> {
+    crate::db::write(conn, |tx| {
+        tx.execute_batch(
+            "CREATE TABLE IF NOT EXISTS pending_match_runs (key TEXT NOT NULL, start TEXT NOT NULL, end TEXT NOT NULL, minutes REAL NOT NULL, PRIMARY KEY (key, start)); \
+             INSERT OR IGNORE INTO pending_match_runs (key, start, end, minutes) SELECT key, run_start, run_end, run_minutes FROM pending_matches WHERE run_minutes > 0;",
+        )?;
+        tx.pragma_update(None, "user_version", 29)?;
         Ok::<_, anyhow::Error>(())
     })
 }

@@ -144,6 +144,7 @@ const CHOICE_TABLES: [&str; 10] = ["choice_questions", "auto_choices", "placemen
 /// the older shape could hold.
 fn reshape_to(conn: &Connection, version: i64) {
     let undo: Vec<(i64, String)> = vec![
+        (29, "DROP TABLE pending_match_runs;".into()),
         (28, "DROP INDEX owned_games_appid;".into()),
         (27, "ALTER TABLE sessions DROP COLUMN recovered; ALTER TABLE sessions DROP COLUMN clock_off; ALTER TABLE sessions DROP COLUMN clock_kept; ALTER TABLE unofficial_state DROP COLUMN retry_at; ALTER TABLE unofficial_state DROP COLUMN sign_in_expired; DROP TABLE phone_dismissed;".into()),
         (26, "ALTER TABLE owned_games DROP COLUMN family_shared;".into()),
@@ -247,7 +248,7 @@ fn the_tables_change_only_together_with_the_version() {
     let conn = template_in(&dir);
     let shape: Vec<String> = user_tables(&conn).into_iter().map(|t| format!("{t}({})", columns(&conn, &t).join(","))).collect();
     let digest = format!("{:x}", sha2::Sha256::digest(shape.join(";")));
-    assert_eq!((VERSION, digest.as_str()), (28, "fd5f2f58c6bba8ac82cc68cd0b3ecbc74818731e17f5de1f1b79d59957c93a36"), "a table or column changed: add a numbered step, raise VERSION, undo it in reshape_to, then update this pair");
+    assert_eq!((VERSION, digest.as_str()), (29, "7bc9904cbeb7593aae5af52d0defb8e86b0ab87c3e99147241cab06952b11758"), "a table or column changed: add a numbered step, raise VERSION, undo it in reshape_to, then update this pair");
     std::fs::remove_dir_all(&dir).ok();
 }
 
@@ -279,11 +280,34 @@ fn version_27_gains_the_owned_games_appid_index() {
     drop(conn);
     let mut conn = Connection::open(&path).unwrap();
     migrate(&mut conn, &path).unwrap();
-    assert_eq!(stored_version(&conn).unwrap(), 28);
     assert_eq!(stored_version(&conn).unwrap(), VERSION);
     assert!(indexes(&conn).contains("owned_games_appid"));
     let plan: String = conn.query_row("EXPLAIN QUERY PLAN SELECT name FROM owned_games WHERE appid = '1000'", [], |r| r.get(3)).unwrap();
     assert!(plan.contains("owned_games_appid"), "{plan}");
+    std::fs::remove_dir_all(&dir).ok();
+}
+
+#[test]
+fn version_28_gains_pending_match_runs_and_backfills_existing_runs() {
+    let dir = scratch("v28_pending_match_runs");
+    let path = copy_of_template(&dir);
+    let conn = Connection::open(&path).unwrap();
+    reshape_to(&conn, 28);
+    assert!(!user_tables(&conn).contains("pending_match_runs"));
+    conn.execute(
+        "INSERT INTO pending_matches (key, name, example_cmdline, first_seen, last_seen, minutes_seen, run_start, run_end, run_minutes) VALUES ('/g/Old', 'Old', 'old.exe', '2026-10-14T20:00:00Z', '2026-10-14T20:30:00Z', 90.0, '2026-10-14T20:00:00Z', '2026-10-14T20:30:00Z', 30.0)",
+        [],
+    )
+    .unwrap();
+    drop(conn);
+    let mut conn = Connection::open(&path).unwrap();
+    migrate(&mut conn, &path).unwrap();
+    assert_eq!(stored_version(&conn).unwrap(), VERSION);
+    assert!(user_tables(&conn).contains("pending_match_runs"));
+    let runs = crate::pending_matches::load_all(&conn).unwrap();
+    assert_eq!(runs.len(), 1);
+    assert_eq!(runs[0].runs.len(), 1);
+    assert_eq!(runs[0].runs[0].minutes, 30.0);
     std::fs::remove_dir_all(&dir).ok();
 }
 
