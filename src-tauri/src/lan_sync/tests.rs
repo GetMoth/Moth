@@ -18,9 +18,45 @@ use crate::session_events;
 
 #[test]
 fn only_a_device_silent_for_over_a_day_is_named() {
-    let facts = |name: &str, secs: Option<i64>| moth_core::sync_status::PeerFacts { name: name.into(), last_seen_secs: secs, ..Default::default() };
-    let peers = [facts("Phone", Some(SILENT_AFTER_SECS + 1)), facts("Deck", Some(3600)), facts("New", None)];
-    assert_eq!(long_silent(&peers), vec!["Phone".to_string()]);
+    use moth_core::sync_status::Kind;
+    let facts = |name: &str, kind: Kind, secs: Option<i64>| moth_core::sync_status::PeerFacts { name: name.into(), kind, last_seen_secs: secs, ..Default::default() };
+    let peers = [facts("Phone", Kind::Android, Some(SILENT_AFTER_SECS + 1)), facts("Desktop", Kind::Desktop, Some(SILENT_AFTER_SECS + 1)), facts("Deck", Kind::Deck, Some(3600)), facts("New", Kind::Android, None)];
+    assert_eq!(long_silent(&peers), vec!["Phone".to_string(), "Desktop".to_string()]);
+}
+
+#[test]
+fn note_long_silences_in_skips_when_background_sync_is_off_or_paused() {
+    use moth_core::error_catalog::CatalogKind::LanDeviceUnreachable;
+    let dir = std::env::temp_dir().join(format!("moth-lan-silence-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let logs = dir.join("logs");
+    std::fs::create_dir_all(&logs).unwrap();
+
+    let conn = crate::db::open(&dir.join("active.sqlite3")).unwrap();
+    let old_ms = (chrono::Utc::now().timestamp() - 48 * 3600).max(1) as u64 * 1000;
+    crate::sync_peers::tests::theirs(&conn, "dphone", 1, old_ms);
+    crate::sync_peers::note_paired(&conn, "dphone", "Mira's phone").unwrap();
+
+    note_long_silences_in(&conn, &logs);
+    assert!(crate::problems::recent(&logs).is_empty());
+
+    let paused = crate::db::open(&dir.join("paused.sqlite3")).unwrap();
+    crate::sync_peers::tests::theirs(&paused, "dphone", 1, old_ms);
+    crate::sync_peers::note_paired(&paused, "dphone", "Mira's phone").unwrap();
+    set_peers(&paused, &["127.0.0.1:47210".into()]).unwrap();
+    crate::needs_repair::degrade_on_mismatch(&paused, "test", Err(crate::needs_repair::mismatch("paused"))).unwrap();
+    note_long_silences_in(&paused, &logs);
+    assert!(crate::problems::recent(&logs).is_empty());
+
+    set_peers(&conn, &["127.0.0.1:47210".into()]).unwrap();
+    note_long_silences_in(&conn, &logs);
+    assert!(crate::problems::recent(&logs).iter().any(|p| p.catalog == Some(LanDeviceUnreachable) && p.detail.as_deref() == Some("Mira's phone") && p.fixed_at.is_none()));
+
+    crate::sync_peers::note_reached(&conn, "dphone", &BTreeMap::new());
+    note_long_silences_in(&conn, &logs);
+    assert!(crate::problems::recent(&logs).iter().filter(|p| p.catalog == Some(LanDeviceUnreachable)).all(|p| p.fixed_at.is_some()));
+
+    let _ = std::fs::remove_dir_all(&dir);
 }
 use crate::repo::{self, NewSession, KIND_MANUAL};
 

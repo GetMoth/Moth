@@ -95,11 +95,11 @@ pub fn record_catalog(kind: ProblemKind, catalog: CatalogKind, detail: Option<&s
 /// `detail_starts` limits it to one store's problem. Never fails the caller.
 pub fn mark_fixed(catalog: CatalogKind, detail_starts: Option<&str>) {
     let Some(dir) = logs() else { return };
-    let _one = WRITE.lock().unwrap_or_else(|p| p.into_inner());
     mark_fixed_in(dir, catalog, detail_starts);
 }
 
-fn mark_fixed_in(logs_dir: &Path, catalog: CatalogKind, detail_starts: Option<&str>) {
+pub(crate) fn mark_fixed_in(logs_dir: &Path, catalog: CatalogKind, detail_starts: Option<&str>) {
+    let _one = WRITE.lock().unwrap_or_else(|p| p.into_inner());
     let path = logs_dir.join(PROBLEMS_FILE);
     let mut list: Vec<ProblemRecord> = read(&path);
     if pr::mark_fixed(&mut list, catalog, detail_starts, &now()) {

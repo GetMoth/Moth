@@ -1654,3 +1654,51 @@ fn phone_background_pass_syncs_folder_and_lan_peers_and_keeps_going_after_a_fail
     let _ = std::fs::remove_dir_all(phone_dir);
 }
 
+#[test]
+fn phone_background_pass_notes_long_silences_only_when_network_sync_is_on() {
+    use moth_core::error_catalog::CatalogKind::LanDeviceUnreachable;
+
+    let root = folder("bg-silence-root");
+    let (root, data_dir) = crate::paths::normalise_app_dirs(&root);
+    let logs_dir = root.join("logs");
+    let phone = mem();
+    let k = key(42);
+    adopt_key(&key_path(&data_dir), &k.to_code()).unwrap();
+
+    let two_days_ago_ms = (chrono::Utc::now().timestamp() - 48 * 3600).max(1) as u64 * 1000;
+    crate::sync_peers::tests::theirs(&phone, "ddesk", 1, two_days_ago_ms);
+    crate::sync_peers::note_paired(&phone, "ddesk", "Desk PC").unwrap();
+
+    let _ = phone_pass(&phone, &data_dir);
+    assert!(
+        !crate::problems::recent(&logs_dir).iter().any(|p| p.catalog == Some(LanDeviceUnreachable)),
+        "no notice when no LAN peer is saved"
+    );
+
+    let closed = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let addr = closed.local_addr().unwrap();
+    drop(closed);
+    crate::lan_sync::set_peers(&phone, &[addr.to_string()]).unwrap();
+
+    let _ = phone_pass(&phone, &data_dir);
+    assert!(
+        crate::problems::recent(&logs_dir)
+            .iter()
+            .any(|p| p.catalog == Some(LanDeviceUnreachable) && p.detail.as_deref() == Some("Desk PC") && p.fixed_at.is_none()),
+        "phone background pass raises Can't reach after 24 h of silence"
+    );
+
+    crate::sync_peers::note_reached(&phone, "ddesk", &std::collections::BTreeMap::new());
+    let _ = phone_pass(&phone, &data_dir);
+    assert!(
+        crate::problems::recent(&logs_dir)
+            .iter()
+            .filter(|p| p.catalog == Some(LanDeviceUnreachable))
+            .all(|p| p.fixed_at.is_some()),
+        "phone background pass clears Can't reach once the peer answers"
+    );
+
+    let _ = std::fs::remove_dir_all(root);
+}
+
+

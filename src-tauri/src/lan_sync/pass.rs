@@ -69,18 +69,21 @@ fn report_refusal(conn: &Connection, peer: &str, fault: Fault, now: i64) {
     }
 }
 
-/// A saved peer that has not been reached for this long is worth a notice; a phone only syncs while Moth is open on it.
 pub(super) const SILENT_AFTER_SECS: i64 = 24 * 60 * 60;
 
-/// The saved peers last heard from more than `SILENT_AFTER_SECS` before `now`, by name.
 pub(super) fn long_silent(peers: &[moth_core::sync_status::PeerFacts]) -> Vec<String> {
     peers.iter().filter(|p| p.last_seen_secs.is_some_and(|s| s > SILENT_AFTER_SECS)).map(|p| p.name.clone()).collect()
 }
 
-/// Raises the "Can't reach <device>" notice for every paired device not heard from in over a day, and clears it
-/// once none is. A device that is merely off for an evening raises nothing.
+fn silences_enabled(conn: &Connection) -> bool {
+    !crate::secrets::background_paused() && !crate::needs_repair::is_set(conn) && peers(conn).is_ok_and(|p| !p.is_empty())
+}
+
 pub(super) fn note_long_silences(conn: &Connection) {
     use moth_core::error_catalog::CatalogKind::LanDeviceUnreachable;
+    if !silences_enabled(conn) {
+        return;
+    }
     let silent = crate::sync_peers::roster(conn, chrono::Utc::now().timestamp())
         .map(|r| long_silent(&r.peers))
         .unwrap_or_default();
@@ -89,6 +92,22 @@ pub(super) fn note_long_silences(conn: &Connection) {
     }
     if silent.is_empty() {
         crate::problems::mark_fixed(LanDeviceUnreachable, None);
+    }
+}
+
+pub fn note_long_silences_in(conn: &Connection, logs_dir: &std::path::Path) {
+    use moth_core::error_catalog::CatalogKind::LanDeviceUnreachable;
+    if !silences_enabled(conn) {
+        return;
+    }
+    let silent = crate::sync_peers::roster(conn, chrono::Utc::now().timestamp())
+        .map(|r| long_silent(&r.peers))
+        .unwrap_or_default();
+    for name in &silent {
+        crate::problems::record_catalog_in(logs_dir, moth_core::problem_report::ProblemKind::Sync, LanDeviceUnreachable, Some(name));
+    }
+    if silent.is_empty() {
+        crate::problems::mark_fixed_in(logs_dir, LanDeviceUnreachable, None);
     }
 }
 

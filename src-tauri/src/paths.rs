@@ -12,6 +12,17 @@ pub fn config_path(repo_root: &Path) -> PathBuf {
     repo_root.join("files").join("config.json")
 }
 
+pub fn logs_dir_for_data(data_dir: &Path) -> Option<PathBuf> {
+    if data_dir.file_name()?.to_str()? != "data" {
+        return None;
+    }
+    let files = data_dir.parent()?;
+    if files.file_name()?.to_str()? != "files" {
+        return None;
+    }
+    Some(files.parent()?.join("logs"))
+}
+
 /// The install root and data folder with every `..` resolved (the dev root is `src-tauri/..`),
 /// creating the data folder first so it can be resolved. Delete refuses any path that still
 /// contains `..`, so this runs once at startup and everything else gets the clean paths.

@@ -251,6 +251,9 @@ pub fn phone_pass(conn: &Connection, data_dir: &std::path::Path) -> PhonePassOut
             if pass.failures.is_empty() && pass.report.trouble.is_empty() {
                 crate::sync_problems::record(conn, &[SyncVia::Network], Vec::new());
             }
+            if let Some(logs_dir) = crate::paths::logs_dir_for_data(data_dir) {
+                crate::lan_sync::note_long_silences_in(conn, &logs_dir);
+            }
             log.push(format!("INFO|sync|background pass via=network exported={} imported={} applied={} unreachable={}", pass.report.exported, pass.report.imported, pass.report.applied, pass.failures.len()));
         }
         Ok(None) => {}
