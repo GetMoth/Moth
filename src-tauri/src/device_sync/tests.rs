@@ -1594,3 +1594,63 @@ fn the_key_is_made_once_kept_private_and_can_be_replaced_by_a_shown_code() {
     assert!(adopt_key(&path, "nope").is_err());
     let _ = std::fs::remove_dir_all(dir);
 }
+
+#[test]
+fn phone_background_wanted_tracks_folder_and_lan_peers() {
+    let (conn, dir, shared) = (mem(), folder("bg-wanted-data"), folder("bg-wanted-shared"));
+    assert!(!background_wanted(&conn, &dir));
+    choose_folder(&conn, Some(shared.to_str().unwrap())).unwrap();
+    assert!(background_wanted(&conn, &dir));
+    choose_folder(&conn, None).unwrap();
+    assert!(!background_wanted(&conn, &dir));
+    crate::lan_sync::set_peers(&conn, &["127.0.0.1:47210".into()]).unwrap();
+    assert!(background_wanted(&conn, &dir));
+    crate::lan_sync::set_peers(&conn, &[]).unwrap();
+    assert!(!background_wanted(&conn, &dir));
+    let _ = std::fs::remove_dir_all(dir);
+    let _ = std::fs::remove_dir_all(shared);
+}
+
+#[test]
+fn phone_background_pass_syncs_folder_and_lan_peers_and_keeps_going_after_a_failure() {
+    let (phone, folder_peer, lan_peer) = (mem(), mem(), mem());
+    let (phone_dir, shared) = (folder("bg-pass-phone"), folder("bg-pass-shared"));
+    let k = key(41);
+    adopt_key(&key_path(&phone_dir), &k.to_code()).unwrap();
+
+    manual(&folder_peer, "steam:413150", "2026-04-01T10:00:00Z");
+    sync_folder(&folder_peer, &shared, &k).unwrap();
+
+    manual(&lan_peer, "steam:367520", "2026-04-01T12:00:00Z");
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let addr = listener.local_addr().unwrap();
+    let k_serve = k.clone();
+    let server = std::thread::spawn(move || {
+        let (stream, _) = listener.accept().unwrap();
+        crate::lan_sync::serve(&lan_peer, &k_serve, stream).unwrap();
+        let (stream2, _) = listener.accept().unwrap();
+        manual(&lan_peer, "steam:620", "2026-04-01T14:00:00Z");
+        crate::lan_sync::serve(&lan_peer, &k_serve, stream2).unwrap();
+    });
+
+    choose_folder(&phone, Some(shared.to_str().unwrap())).unwrap();
+    crate::lan_sync::set_peers(&phone, &[addr.to_string()]).unwrap();
+
+    let first = phone_pass(&phone, &phone_dir);
+    assert!(first.changed);
+    assert_eq!(sessions(&phone), 2);
+    assert!(first.log.iter().any(|l| l.starts_with("INFO|sync|") && l.contains("via=folder")));
+    assert!(first.log.iter().any(|l| l.starts_with("INFO|sync|") && l.contains("via=network")));
+
+    std::fs::remove_dir_all(&shared).unwrap();
+    let second = phone_pass(&phone, &phone_dir);
+    server.join().unwrap();
+    assert!(second.changed);
+    assert_eq!(sessions(&phone), 3);
+    assert!(second.log.iter().any(|l| l.starts_with("WARN|sync|") && l.contains("via=folder")));
+    assert!(second.log.iter().any(|l| l.starts_with("INFO|sync|") && l.contains("via=network")));
+    assert!(crate::sync_problems::load(&phone).failures.iter().any(|f| f.via == SyncVia::Folder && f.reason == SyncReason::FolderMissing));
+
+    let _ = std::fs::remove_dir_all(phone_dir);
+}
+

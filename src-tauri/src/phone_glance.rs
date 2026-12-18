@@ -86,7 +86,9 @@ pub fn refresh(app: &tauri::AppHandle) {
     let now_ms = chrono::Utc::now().timestamp_millis();
     match write(&conn, &state.data_dir, now_ms) {
         Ok(changed) => {
-            let consoles = crate::unofficial_connectors::background_wanted(&conn) || crate::playing_elsewhere::job_wanted(&conn);
+            let consoles = crate::unofficial_connectors::background_wanted(&conn)
+                || crate::playing_elsewhere::job_wanted(&conn)
+                || crate::device_sync::background_wanted(&conn, &state.data_dir);
             if let Err(e) = crate::android_bridge::glance_written(&state.data_dir, changed, consoles) {
                 log::warn!("widget not told reason={}", moth_core::diag_log::value(&format!("{e:#}")));
             }

@@ -202,3 +202,60 @@ pub(crate) fn compact_if_due(conn: &Connection, stop: &dyn Fn() -> bool) {
         Err(e) => log::debug!("compaction waits: {e:#}"),
     }
 }
+
+#[cfg_attr(not(target_os = "android"), allow(dead_code))]
+pub struct PhonePassOutcome {
+    pub changed: bool,
+    pub log: Vec<String>,
+}
+
+#[cfg_attr(not(target_os = "android"), allow(dead_code))]
+pub fn background_wanted(conn: &Connection, data_dir: &std::path::Path) -> bool {
+    chosen_folder(conn).ok().flatten().is_some()
+        || crate::lan_sync::peers(conn).is_ok_and(|p| !p.is_empty())
+        || (crate::drive_sync::ENABLED && crate::drive_sync::connected(data_dir))
+}
+
+#[cfg_attr(not(target_os = "android"), allow(dead_code))]
+pub fn phone_pass(conn: &Connection, data_dir: &std::path::Path) -> PhonePassOutcome {
+    use moth_core::sync_failure::SyncVia;
+    let mut changed = false;
+    let mut log = Vec::new();
+    let never = || false;
+
+    let folder = run_if_chosen(conn, data_dir, &never);
+    crate::sync_problems::record(conn, &[SyncVia::Folder], failures_of(SyncVia::Folder, &folder));
+    match folder {
+        Ok(Some(r)) => {
+            changed |= r.imported > 0 || r.applied > 0;
+            log.push(format!("INFO|sync|background pass via=folder exported={} imported={} applied={} rejected={} failed={}", r.exported, r.imported, r.applied, r.rejected, r.failed));
+        }
+        Ok(None) => {}
+        Err(e) => log.push(format!("WARN|sync|background pass failed via=folder reason={}", moth_core::diag_log::value(&format!("{e:#}")))),
+    }
+
+    let drive = crate::drive_sync::run_if_connected_in(conn, data_dir, &never);
+    crate::sync_problems::record(conn, &[SyncVia::Drive], failures_of(SyncVia::Drive, &drive));
+    match drive {
+        Ok(Some(r)) => {
+            changed |= r.imported > 0 || r.applied > 0;
+            log.push(format!("INFO|sync|background pass via=drive exported={} imported={} applied={} rejected={} failed={}", r.exported, r.imported, r.applied, r.rejected, r.failed));
+        }
+        Ok(None) => {}
+        Err(e) => log.push(format!("WARN|sync|background pass failed via=drive reason={}", moth_core::diag_log::value(&format!("{e:#}")))),
+    }
+
+    match crate::lan_sync::run_if_any(conn, data_dir, &never) {
+        Ok(Some(pass)) => {
+            changed |= pass.report.imported > 0 || pass.report.applied > 0;
+            if pass.failures.is_empty() && pass.report.trouble.is_empty() {
+                crate::sync_problems::record(conn, &[SyncVia::Network], Vec::new());
+            }
+            log.push(format!("INFO|sync|background pass via=network exported={} imported={} applied={} unreachable={}", pass.report.exported, pass.report.imported, pass.report.applied, pass.failures.len()));
+        }
+        Ok(None) => {}
+        Err(e) => log.push(format!("WARN|sync|background pass failed via=network reason={}", moth_core::diag_log::value(&format!("{e:#}")))),
+    }
+
+    PhonePassOutcome { changed, log }
+}

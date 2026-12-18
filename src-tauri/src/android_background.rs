@@ -82,8 +82,15 @@ fn pass(dir: &Path, sealer: Option<JniSealer>, widgets: bool) -> PassAnswer {
             new_data |= outcome == "ok";
             out.log.push(format!("INFO|consoles|background check connector={connector} result={outcome}"));
         }
+        let sync = crate::device_sync::phone_pass(&conn, dir);
+        new_data |= sync.changed;
+        out.log.extend(sync.log);
     }
-    out.consoles = Some(crate::unofficial_connectors::background_wanted(&conn) || crate::playing_elsewhere::job_wanted(&conn));
+    out.consoles = Some(
+        crate::unofficial_connectors::background_wanted(&conn)
+            || crate::playing_elsewhere::job_wanted(&conn)
+            || crate::device_sync::background_wanted(&conn, dir),
+    );
     let now_ms = now.timestamp_millis();
     let today = chrono::Local::now().date_naive().to_string();
     if widgets && (new_data || moth_core::phone_glance::needs_refresh(crate::phone_glance::read(dir).as_ref(), now_ms, &today)) {

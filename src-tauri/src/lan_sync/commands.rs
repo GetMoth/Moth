@@ -24,5 +24,6 @@ pub fn sync_lan_set_now(app: &tauri::AppHandle, listen: bool, peers: Vec<String>
         store_peers(conn, &peers).map_err(|e| e.to_string())
     })?;
     apply_listening(app, listen)?;
+    crate::phone_glance::nudge(app);
     crate::device_sync::view(&state)
 }

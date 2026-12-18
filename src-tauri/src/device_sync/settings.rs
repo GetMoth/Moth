@@ -68,7 +68,12 @@ pub async fn sync_pick_folder(app: tauri::AppHandle) -> IpcResult<SyncView> {
         }
         None => None,
     };
-    crate::writer::run(&app, "sync_pick_folder", move |app| sync_pick_folder_now(tauri::Manager::state(app), tauri::Manager::state(app), text)).await
+    crate::writer::run(&app, "sync_pick_folder", move |app| {
+        let view = sync_pick_folder_now(tauri::Manager::state(app), tauri::Manager::state(app), text)?;
+        crate::phone_glance::nudge(app);
+        Ok(view)
+    })
+    .await
 }
 
 pub fn sync_pick_folder_now(state: State<AppState>, wiping: State<crate::wiping::Wiping>, text: Option<String>) -> Result<SyncView, String> {
@@ -81,7 +86,12 @@ pub fn sync_pick_folder_now(state: State<AppState>, wiping: State<crate::wiping:
 
 #[tauri::command]
 pub async fn sync_clear_folder(app: tauri::AppHandle) -> IpcResult<SyncView> {
-    crate::writer::run(&app, "sync_clear_folder", move |app| sync_clear_folder_now(tauri::Manager::state(app), tauri::Manager::state(app))).await
+    crate::writer::run(&app, "sync_clear_folder", move |app| {
+        let view = sync_clear_folder_now(tauri::Manager::state(app), tauri::Manager::state(app))?;
+        crate::phone_glance::nudge(app);
+        Ok(view)
+    })
+    .await
 }
 
 pub fn sync_clear_folder_now(state: State<AppState>, wiping: State<crate::wiping::Wiping>) -> Result<SyncView, String> {

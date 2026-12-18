@@ -136,6 +136,7 @@ pub async fn forget_sync_device(app: tauri::AppHandle, id: String) -> IpcResult<
         log::info!("device forgotten peer={}", moth_core::diag_log::short_id(&id));
         crate::sync_peers::forget(&conn, &id).map_err(|e| e.to_string())?;
         crate::lan_sync::tell_screens_of_peer_game(app, &conn);
+        crate::phone_glance::nudge(app);
         build(&conn, &state.data_dir).map_err(|e| e.to_string())
     })
     .await
@@ -149,6 +150,7 @@ pub async fn sync_use_detected_folder(app: tauri::AppHandle) -> IpcResult<SyncSt
         let conn = state.open()?;
         let folder = detected_folder().ok_or(moth_core::i18n::i18n_key("No shared folder was found. Choose one instead."))?;
         crate::device_sync::choose_folder(&conn, folder.to_str()).map_err(|e| e.to_string())?;
+        crate::phone_glance::nudge(app);
         build(&conn, &state.data_dir).map_err(|e| e.to_string())
     })
     .await
