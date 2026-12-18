@@ -109,10 +109,6 @@ pub mod library_update;
 pub mod manual_game;
 pub mod library_commands;
 pub mod licences;
-pub mod licence_commands;
-pub mod licence_net;
-pub mod licence_upkeep;
-pub mod theme_packs;
 pub mod library_identity;
 pub use moth_core::library_ops;
 pub mod notify_permission;
@@ -365,7 +361,7 @@ fn manage_state(app: &tauri::App) -> bool {
   app.manage(sync_control::SyncControl::default());
   app.manage(unofficial_connectors::NintendoLogin::default());
   app.manage(commands::AppState { data_dir, repo_root });
-  app.manage(licence_commands::DroppedFiles::default());
+  app.manage(licences::DroppedFiles::default());
   covers::spawn_fill(app.handle().clone());
   app.manage(undo::UndoStore::default());
   app.manage(cover_files::CoverSearches::default());
@@ -435,7 +431,7 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     desktop::show_main(app.handle(), has_tray);
     reconcile_login_entry(app.handle());
     sharpen_profile_picture(app.handle());
-    licence_upkeep::spawn(app.handle());
+    licences::upkeep::spawn(app.handle());
   }
   Ok(())
 }
@@ -519,13 +515,13 @@ fn invoke_handler() -> impl Fn(tauri::ipc::Invoke<tauri::Wry>) -> bool + Send + 
     library_commands::get_game_card,
     library_commands::get_swap_view,
     library_commands::get_log_session_view,
-    licence_commands::import_licence,
-    licence_commands::load_licence_file,
-    licence_commands::import_dropped_licence,
-    licence_commands::list_licences,
-    licence_commands::import_theme_pack,
-    licence_commands::theme_pack,
-    licence_commands::download_theme_packs,
+    licences::import_licence,
+    licences::load_licence_file,
+    licences::import_dropped_licence,
+    licences::list_licences,
+    licences::import_theme_pack,
+    licences::theme_pack,
+    licences::download_theme_packs,
     library_commands::get_add_game_view,
     library_commands::library_set_status,
     library_commands::library_set_up_next,
@@ -806,7 +802,7 @@ fn on_window_event(window: &tauri::Window, event: &tauri::WindowEvent) {
     platform::tray_set_theme(window.app_handle(), *theme);
   }
   if let tauri::WindowEvent::DragDrop(drop) = event {
-    licence_commands::on_drag_drop(window, drop);
+    licences::on_drag_drop(window, drop);
   }
   if matches!(event, tauri::WindowEvent::Moved(_) | tauri::WindowEvent::Resized(_)) {
     desktop::remember(window);

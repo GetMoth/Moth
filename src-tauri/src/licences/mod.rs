@@ -5,6 +5,13 @@
 //! (`keeps_current`, called by `set_events::apply_row`). Before 2026-11-14 every token sat in one device-only
 //! row, `licences`; it is still read, and moved to per-id rows on the first write (`migrate`).
 
+pub mod commands;
+pub mod net;
+pub mod theme_packs;
+pub mod upkeep;
+
+pub use commands::*;
+
 use chrono::NaiveDate;
 use moth_core::device_settings::LICENCE_KEY_PREFIX;
 use moth_core::i18n::{tr, tr_with, Lang};
@@ -18,7 +25,7 @@ use crate::repo;
 /// The old one-row store: every token in one value, separated by whitespace.
 const OLD_KEY: &str = "licences";
 const MAX_ID: usize = 128;
-const PUBLIC_KEY_HEX: &str = include_str!("../licence_public_key.hex");
+const PUBLIC_KEY_HEX: &str = include_str!("../../licence_public_key.hex");
 /// A key file is read under the cap a paste is looked at under (`licence::MAX_PASTE`, 64 KiB).
 pub const KEY_FILE_CAP: u64 = licence::MAX_PASTE as u64;
 
@@ -327,7 +334,7 @@ mod tests {
         let path = temp_file("moth.mothlicence", email.as_bytes());
         let text = read_key_file(&path, Lang::English).unwrap();
         assert_eq!(text, email);
-        let found = crate::licence_upkeep::token_for(&text, Lang::English, &|_| panic!("a token is not sent anywhere")).unwrap();
+        let found = crate::licences::upkeep::token_for(&text, Lang::English, &|_| panic!("a token is not sent anywhere")).unwrap();
         assert_eq!(found, t, "the clean token is what is stored");
         assert!(import(&conn, &found, &public, day("2026-11-02"), Lang::English).is_ok());
         assert_eq!(held(&conn, &public).len(), 1);

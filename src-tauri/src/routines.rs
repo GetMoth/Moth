@@ -180,7 +180,7 @@ pub fn start(app: &tauri::AppHandle) {
         if work.cancelled() {
             return;
         }
-        crate::licence_upkeep::routine(&state, &wiping);
+        crate::licences::upkeep::routine(&state, &wiping);
     });
 }
 

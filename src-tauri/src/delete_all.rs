@@ -625,7 +625,7 @@ mod tests {
             assert!(is_moth_entry(name, false), "{name} would survive Delete all");
         }
         assert!(is_moth_entry("theme_packs", true), "imported theme packs would survive Delete all");
-        assert!(is_moth_entry(crate::licence_upkeep::STATE_FILE, false), "the licence download and renewal state would survive Delete all");
+        assert!(is_moth_entry(crate::licences::upkeep::STATE_FILE, false), "the licence download and renewal state would survive Delete all");
     }
 
     #[test]

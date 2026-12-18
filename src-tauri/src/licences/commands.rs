@@ -16,7 +16,7 @@ pub async fn import_licence(app: tauri::AppHandle, token: String) -> IpcResult<S
 /// The key in a text the person pasted or loaded (`licence_upkeep::token_for`), stored as `licences::import` does.
 async fn add_key(app: &tauri::AppHandle, text: String) -> IpcResult<String> {
     let lang = lang_of(app)?;
-    let token = tauri::async_runtime::spawn_blocking(move || crate::licence_upkeep::token_for(&text, lang, &crate::licence_net::redeem))
+    let token = tauri::async_runtime::spawn_blocking(move || crate::licences::upkeep::token_for(&text, lang, &crate::licences::net::redeem))
         .await
         .map_err(|e| crate::ipc::IpcError::from(e.to_string()))??;
     crate::writer::run(app, "import_licence", move |app| {
@@ -134,7 +134,7 @@ pub struct LicenceInfo {
     /// The themes this licence carries a pack key for (a member's `themes` is just `all`): the packs the page registers.
     pub packs: Vec<String>,
     /// One per entry of `packs`, same order: whether that pack is here and opens, so a missing or refused pack can be shown.
-    pub pack_status: Vec<crate::theme_packs::PackStatus>,
+    pub pack_status: Vec<crate::licences::theme_packs::PackStatus>,
 }
 
 #[tauri::command(async)]
@@ -150,7 +150,7 @@ pub fn list_licences(state: State<AppState>) -> IpcResult<Vec<LicenceInfo>> {
             LicenceInfo {
                 kind: serde_json::to_value(l.kind).ok().and_then(|v| v.as_str().map(String::from)).unwrap_or_default(),
                 until: (!l.lifetime).then(|| l.expires.to_string()),
-                pack_status: packs.iter().map(|t| crate::theme_packs::status(&state.data_dir, &held, t, today)).collect(),
+                pack_status: packs.iter().map(|t| crate::licences::theme_packs::status(&state.data_dir, &held, t, today)).collect(),
                 packs,
                 holder: l.holder.clone(),
                 themes: l.themes.clone(),
@@ -176,8 +176,8 @@ pub async fn download_theme_packs(app: tauri::AppHandle) -> IpcResult<PackDownlo
         wiping.check()?;
         let conn = state.open()?;
         let lang = crate::repo::language(&conn);
-        let done = crate::licence_upkeep::run(&state.data_dir, &conn, true, &wiping);
-        Ok(PackDownload { message: crate::licence_upkeep::message(lang, &done), added: done.added, failed: done.failed })
+        let done = crate::licences::upkeep::run(&state.data_dir, &conn, true, &wiping);
+        Ok(PackDownload { message: crate::licences::upkeep::message(lang, &done), added: done.added, failed: done.failed })
     })
     .await
     .map_err(|e| crate::ipc::IpcError::from(e.to_string()))?
@@ -195,14 +195,14 @@ pub struct ThemePackView {
 pub async fn import_theme_pack(app: tauri::AppHandle, theme: String, pack: String) -> IpcResult<String> {
     crate::writer::run(&app, "import_theme_pack", move |app| {
         use base64::{engine::general_purpose::STANDARD, Engine};
-        use crate::theme_packs::ImportError;
+        use crate::licences::theme_packs::ImportError;
         use moth_core::theme_pack::PackError;
         let state: State<AppState> = tauri::Manager::state(app);
         let conn = state.open()?;
         let lang = crate::repo::language(&conn);
         let bytes = STANDARD.decode(pack.trim()).map_err(|_| moth_core::i18n::tr(lang, "Not a Moth theme pack."))?;
         let held = crate::licences::held_here(&conn);
-        crate::theme_packs::import(&state.data_dir, &held, &theme, &bytes, chrono::Local::now().date_naive())
+        crate::licences::theme_packs::import(&state.data_dir, &held, &theme, &bytes, chrono::Local::now().date_naive())
             .map(|()| moth_core::i18n::tr(lang, "Theme pack added."))
             .map_err(|e| match e {
                 ImportError::NoKey => moth_core::i18n::tr(lang, "Add a theme key first. This pack needs one."),
@@ -221,7 +221,7 @@ pub async fn import_theme_pack(app: tauri::AppHandle, theme: String, pack: Strin
 pub fn theme_pack(state: State<AppState>, theme: String) -> IpcResult<Option<ThemePackView>> {
     let conn = state.open()?;
     let held = crate::licences::held_here(&conn);
-    Ok(crate::theme_packs::load(&state.data_dir, &held, &theme, chrono::Local::now().date_naive()).map(|c| ThemePackView { css: c.css, spec: c.spec.to_string(), effect: c.effect }))
+    Ok(crate::licences::theme_packs::load(&state.data_dir, &held, &theme, chrono::Local::now().date_naive()).map(|c| ThemePackView { css: c.css, spec: c.spec.to_string(), effect: c.effect }))
 }
 
 #[cfg(test)]

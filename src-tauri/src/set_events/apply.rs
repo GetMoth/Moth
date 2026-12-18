@@ -69,7 +69,7 @@ pub(super) fn apply_remote_in(conn: &Connection, uuid: &str) -> Result<usize> {
         log::warn!("sync: could not put the synced profile picture in place: {e:#}");
     }
     if licence_arrived {
-        crate::db::after_commit(conn, crate::licence_upkeep::licences_arrived);
+        crate::db::after_commit(conn, crate::licences::upkeep::licences_arrived);
     }
     if newly > 0 {
         crate::problems::record(moth_core::problem_report::ProblemKind::Sync, moth_core::i18n::i18n_key("Some of what another device sent could not be applied here, because it comes from a newer Moth. It is kept and applies after Moth is updated."), None);

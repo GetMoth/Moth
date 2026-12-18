@@ -17,7 +17,7 @@ use moth_core::i18n::{tr, tr_with, Lang};
 use moth_core::licence::{self, Licence};
 use serde::{Deserialize, Serialize};
 
-use crate::licence_net::NetError;
+use crate::licences::net::NetError;
 
 pub const STATE_FILE: &str = "licence_state.json";
 
@@ -64,7 +64,7 @@ pub fn download_missing(data_dir: &Path, held: &[Licence], today: NaiveDate, now
     let mut state = before.clone();
     let mut done = Downloaded::default();
     for theme in licence::pack_themes(held, today) {
-        if crate::theme_packs::load(data_dir, held, &theme, today).is_some() {
+        if crate::licences::theme_packs::load(data_dir, held, &theme, today).is_some() {
             state.pack_failed.remove(&theme);
             continue;
         }
@@ -73,7 +73,7 @@ pub fn download_missing(data_dir: &Path, held: &[Licence], today: NaiveDate, now
         }
         let fetched = fetch(&theme);
         let offline = fetched == Err(NetError::Unreachable);
-        let outcome = fetched.map_err(|e| format!("{e:?}")).and_then(|bytes| crate::theme_packs::import(data_dir, held, &theme, &bytes, today).map_err(|e| format!("{e:?}")));
+        let outcome = fetched.map_err(|e| format!("{e:?}")).and_then(|bytes| crate::licences::theme_packs::import(data_dir, held, &theme, &bytes, today).map_err(|e| format!("{e:?}")));
         match outcome {
             Ok(()) => {
                 log::info!("theme pack downloaded theme={theme}");
@@ -113,8 +113,8 @@ pub fn message(lang: Lang, done: &Downloaded) -> Option<String> {
 /// the text (`moth_core::licence::find_key`), or for a redeem code the token the licence service gives for one
 /// use of it. Text with no key says why (`licences::problem_text`), and nothing is sent. The refusals of a code
 /// are told apart: an unknown code, a code used up, and no answer from the service.
-pub fn token_for(text: &str, lang: Lang, redeem: &dyn Fn(&str) -> Result<crate::licence_net::Redeemed, NetError>) -> Result<String, crate::ipc::IpcError> {
-    use crate::licence_net::Redeemed;
+pub fn token_for(text: &str, lang: Lang, redeem: &dyn Fn(&str) -> Result<crate::licences::net::Redeemed, NetError>) -> Result<String, crate::ipc::IpcError> {
+    use crate::licences::net::Redeemed;
     let code = match licence::find_key(text).map_err(|p| crate::ipc::IpcError::invalid(crate::licences::problem_text(lang, p)))? {
         licence::Found::Token(token) => return Ok(token),
         licence::Found::Code(code) => code,
@@ -134,8 +134,8 @@ pub fn token_for(text: &str, lang: Lang, redeem: &dyn Fn(&str) -> Result<crate::
 /// A renewed token is imported like a pasted one (the same id replaces the old copy); a 402 marks the key
 /// lapsed for a week, no connection leaves the next pass free to try, any other failure waits a day. Answers how many keys now run longer.
 #[allow(clippy::too_many_arguments)]
-pub fn renew_due(conn: &rusqlite::Connection, data_dir: &Path, public: &[u8; 32], today: NaiveDate, now: i64, lang: Lang, wiping: &dyn Fn() -> bool, refresh: &dyn Fn(&str) -> Result<crate::licence_net::Refreshed, NetError>) -> usize {
-    use crate::licence_net::Refreshed;
+pub fn renew_due(conn: &rusqlite::Connection, data_dir: &Path, public: &[u8; 32], today: NaiveDate, now: i64, lang: Lang, wiping: &dyn Fn() -> bool, refresh: &dyn Fn(&str) -> Result<crate::licences::net::Refreshed, NetError>) -> usize {
+    use crate::licences::net::Refreshed;
     let _alone = RUNNING.lock().unwrap_or_else(|p| p.into_inner());
     let before = load(data_dir);
     let mut state = before.clone();
@@ -185,13 +185,13 @@ fn now_secs() -> i64 {
 /// One pass for this device's data folder, against the live licence service.
 pub fn run(data_dir: &Path, conn: &rusqlite::Connection, manual: bool, wiping: &crate::wiping::Wiping) -> Downloaded {
     let held = crate::licences::held_here(conn);
-    download_missing(data_dir, &held, chrono::Local::now().date_naive(), now_secs(), manual, &|| wiping.active(), &crate::licence_net::fetch_pack)
+    download_missing(data_dir, &held, chrono::Local::now().date_naive(), now_secs(), manual, &|| wiping.active(), &crate::licences::net::fetch_pack)
 }
 
 /// The routines pass (first about 90 s after start, then every 30 minutes): membership keys near their end
 /// are renewed, then packs still missing are fetched; the page hears about either.
 pub fn routine(state: &crate::commands::AppState, wiping: &crate::wiping::Wiping) {
-    if wiping.active() || crate::licence_net::paused() {
+    if wiping.active() || crate::licences::net::paused() {
         return;
     }
     let Ok(conn) = state.open() else { return };
@@ -201,7 +201,7 @@ pub fn routine(state: &crate::commands::AppState, wiping: &crate::wiping::Wiping
         }
     }
     let renewed = match crate::licences::public_key() {
-        Some(public) => renew_due(&conn, &state.data_dir, &public, chrono::Local::now().date_naive(), now_secs(), crate::repo::language(&conn), &|| wiping.active(), &crate::licence_net::refresh),
+        Some(public) => renew_due(&conn, &state.data_dir, &public, chrono::Local::now().date_naive(), now_secs(), crate::repo::language(&conn), &|| wiping.active(), &crate::licences::net::refresh),
         None => 0,
     };
     let added = run(&state.data_dir, &conn, false, wiping).added;
@@ -249,7 +249,7 @@ mod tests {
 
     fn pack(theme: &str, n: u8) -> Vec<u8> {
         let c = PackContents { theme: theme.into(), css: format!(".{theme}{{}}"), spec: serde_json::json!({}), images: vec![], effect: None };
-        theme_pack::seal(&c, &key(n), &[3; 24], &crate::theme_packs::TEST_PACK_SEED).unwrap()
+        theme_pack::seal(&c, &key(n), &[3; 24], &crate::licences::theme_packs::TEST_PACK_SEED).unwrap()
     }
 
     fn dir(name: &str) -> PathBuf {
@@ -277,7 +277,7 @@ mod tests {
         };
         let done = download_missing(&d, &held(), day(TODAY), NOW, false, NOT_WIPING, &fetch);
         assert_eq!(done, Downloaded { added: vec!["arctic".into(), "void".into()], failed: vec![] });
-        assert!(crate::theme_packs::present(&d, "void") && crate::theme_packs::present(&d, "arctic"));
+        assert!(crate::licences::theme_packs::present(&d, "void") && crate::licences::theme_packs::present(&d, "arctic"));
         assert_eq!(message(Lang::English, &done).as_deref(), Some("Themes added."));
         asked.borrow_mut().clear();
         let again = download_missing(&d, &held(), day(TODAY), NOW, true, NOT_WIPING, &fetch);
@@ -320,12 +320,12 @@ mod tests {
         let only_void = vec![pack_licence("P", "a", vec!["void".into()], vec![PackKey { theme: "void".into(), key: key(1) }], day("2026-11-01"))];
         let wrong = download_missing(&d, &only_void, day(TODAY), NOW, false, NOT_WIPING, &|_| Ok(pack("void", 9)));
         assert_eq!(wrong.failed, ["void"]);
-        assert!(!crate::theme_packs::present(&d, "void"));
+        assert!(!crate::licences::theme_packs::present(&d, "void"));
         std::fs::create_dir_all(d.join("theme_packs")).unwrap();
         std::fs::write(d.join("theme_packs/void.moththeme"), pack("void", 9)).unwrap();
         let fixed = download_missing(&d, &only_void, day(TODAY), NOW, true, NOT_WIPING, &|_| Ok(pack("void", 1)));
         assert_eq!(fixed.added, ["void"], "a stored pack that no longer opens is fetched again");
-        assert!(crate::theme_packs::load(&d, &only_void, "void", day(TODAY)).is_some());
+        assert!(crate::licences::theme_packs::load(&d, &only_void, "void", day(TODAY)).is_some());
     }
 
     #[test]
@@ -334,15 +334,15 @@ mod tests {
         std::fs::create_dir_all(d.join("theme_packs")).unwrap();
         std::fs::write(d.join("theme_packs/void.moththeme"), b"MOTH-PACK-1\nsealed-by-0.1.4-without-a-signature").unwrap();
         let only_void = vec![pack_licence("P", "a", vec!["void".into()], vec![PackKey { theme: "void".into(), key: key(1) }], day("2026-11-01"))];
-        assert_eq!(crate::theme_packs::status(&d, &only_void, "void", day(TODAY)), crate::theme_packs::PackStatus::Outdated);
+        assert_eq!(crate::licences::theme_packs::status(&d, &only_void, "void", day(TODAY)), crate::licences::theme_packs::PackStatus::Outdated);
         let done = download_missing(&d, &only_void, day(TODAY), NOW, false, NOT_WIPING, &|_| Ok(pack("void", 1)));
         assert_eq!(done.added, ["void"]);
-        assert_eq!(crate::theme_packs::status(&d, &only_void, "void", day(TODAY)), crate::theme_packs::PackStatus::Ready);
+        assert_eq!(crate::licences::theme_packs::status(&d, &only_void, "void", day(TODAY)), crate::licences::theme_packs::PackStatus::Ready);
     }
 
     #[test]
     fn a_token_passes_through_and_a_code_is_redeemed_with_each_refusal_told_apart() {
-        use crate::licence_net::Redeemed;
+        use crate::licences::net::Redeemed;
         let never = |_: &str| -> Result<Redeemed, NetError> { panic!("a token is not sent anywhere") };
         let token = licence::sign(&member_paid("2026-11-01"), &SEED);
         assert_eq!(token_for(&token, Lang::English, &never), Ok(token.clone()));
@@ -385,7 +385,7 @@ mod tests {
 
     #[test]
     fn a_membership_near_its_end_is_renewed_and_the_newer_copy_replaces_the_old_one() {
-        use crate::licence_net::Refreshed;
+        use crate::licences::net::Refreshed;
         let d = dir("renew");
         let today = day("2026-12-01");
         let (conn, public) = conn_holding(&member_paid("2026-11-01"), today);
@@ -406,7 +406,7 @@ mod tests {
 
     #[test]
     fn a_lapsed_membership_waits_a_week_and_an_error_waits_a_day() {
-        use crate::licence_net::Refreshed;
+        use crate::licences::net::Refreshed;
         let d = dir("lapsed");
         let today = day("2026-12-01");
         let (conn, public) = conn_holding(&member_paid("2026-11-01"), today);
@@ -427,7 +427,7 @@ mod tests {
             *asked.borrow_mut() += 1;
             Err(NetError::Status(500))
         };
-        let offline = |_: &str| -> Result<crate::licence_net::Refreshed, NetError> { Err(NetError::Unreachable) };
+        let offline = |_: &str| -> Result<crate::licences::net::Refreshed, NetError> { Err(NetError::Unreachable) };
         renew_due(&conn, &d, &public, today, NOW, Lang::English, NOT_WIPING, &offline);
         *asked.borrow_mut() = 0;
         renew_due(&conn, &d, &public, today, NOW, Lang::English, NOT_WIPING, &failing);
@@ -440,7 +440,7 @@ mod tests {
     #[test]
     fn a_pack_or_a_membership_far_from_its_end_is_never_sent() {
         let d = dir("never");
-        let never = |_: &str| -> Result<crate::licence_net::Refreshed, NetError> { panic!("nothing should be asked") };
+        let never = |_: &str| -> Result<crate::licences::net::Refreshed, NetError> { panic!("nothing should be asked") };
         let (conn, public) = conn_holding(&member_paid("2026-11-20"), day("2026-11-21"));
         assert_eq!(renew_due(&conn, &d, &public, day("2026-11-21"), NOW, Lang::English, NOT_WIPING, &never), 0);
         let pack = pack_licence("P", "a", vec!["void".into()], vec![PackKey { theme: "void".into(), key: key(1) }], day("2026-11-01"));
