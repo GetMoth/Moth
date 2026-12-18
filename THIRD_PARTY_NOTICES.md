@@ -13,7 +13,7 @@ licence, and a changed font may not use the original's Reserved Font Name.
 
 | Licence (SPDX) | Components |
 |---|---|
-| MIT OR Apache-2.0 | 241 |
+| MIT OR Apache-2.0 | 239 |
 | MIT | 134 |
 | Apache-2.0 OR MIT | 58 |
 | Unicode-3.0 | 19 |
@@ -82,7 +82,7 @@ under the Android Software Development Kit License and Google APIs Terms. Moth's
 permission under GPL-3.0 section 7 to link and convey it (`LICENSE-EXCEPTION.md`). It keeps the APK off F-Droid until
 the scanner is replaced with an open one (CameraX and ZXing), planned after the first release.
 
-## Rust crates (528)
+## Rust crates (526)
 
 Normal dependencies of moth-core and src-tauri for the shipped targets (x86_64-unknown-linux-gnu, x86_64-pc-windows-msvc, aarch64-linux-android, wasm32-unknown-unknown).
 
@@ -119,7 +119,6 @@ Normal dependencies of moth-core and src-tauri for the shipped targets (x86_64-u
 | bitflags | 1.3.2 | MIT/Apache-2.0 | src-tauri | https://github.com/bitflags/bitflags |
 | bitflags | 2.13.1 | MIT OR Apache-2.0 | src-tauri | https://github.com/bitflags/bitflags |
 | block-buffer | 0.10.4 | MIT OR Apache-2.0 | moth-core, src-tauri | https://github.com/RustCrypto/utils |
-| block-buffer | 0.12.1 | MIT OR Apache-2.0 | moth-core | https://github.com/RustCrypto/utils |
 | block-buffer | 0.12.2 | MIT OR Apache-2.0 | src-tauri | https://github.com/RustCrypto/utils |
 | block-padding | 0.3.3 | MIT OR Apache-2.0 | src-tauri | https://github.com/RustCrypto/utils |
 | blocking | 1.7.0 | Apache-2.0 OR MIT | src-tauri | https://github.com/smol-rs/blocking |
@@ -153,12 +152,11 @@ Normal dependencies of moth-core and src-tauri for the shipped targets (x86_64-u
 | cookie | 0.18.3 | MIT OR Apache-2.0 | src-tauri | https://github.com/SergioBenitez/cookie-rs |
 | cpufeatures | 0.2.17 | MIT OR Apache-2.0 | moth-core, src-tauri | https://github.com/RustCrypto/utils |
 | cpufeatures | 0.3.0 | MIT OR Apache-2.0 | src-tauri | https://github.com/RustCrypto/utils |
-| cpufeatures | 0.3.1 | MIT OR Apache-2.0 | moth-core | https://github.com/RustCrypto/utils |
 | crc32fast | 1.5.1 | MIT OR Apache-2.0 | src-tauri | https://github.com/srijs/rust-crc32fast |
 | crossbeam-channel | 0.5.16 | MIT OR Apache-2.0 | src-tauri | https://github.com/crossbeam-rs/crossbeam |
 | crossbeam-utils | 0.8.22 | MIT OR Apache-2.0 | src-tauri | https://github.com/crossbeam-rs/crossbeam |
 | crypto-common | 0.1.7 | MIT OR Apache-2.0 | moth-core, src-tauri | https://github.com/RustCrypto/traits |
-| crypto-common | 0.2.2 | MIT OR Apache-2.0 | moth-core, src-tauri | https://github.com/RustCrypto/traits |
+| crypto-common | 0.2.2 | MIT OR Apache-2.0 | src-tauri | https://github.com/RustCrypto/traits |
 | cssparser | 0.38.0 | MPL-2.0 | src-tauri | https://github.com/servo/rust-cssparser |
 | cssparser-macros | 0.7.1 | MPL-2.0 | src-tauri | https://github.com/servo/rust-cssparser |
 | csv | 1.4.0 | Unlicense/MIT | src-tauri | https://github.com/BurntSushi/rust-csv |
@@ -179,7 +177,7 @@ Normal dependencies of moth-core and src-tauri for the shipped targets (x86_64-u
 | derive_more-impl | 2.1.1 | MIT | src-tauri | https://github.com/JelteF/derive_more |
 | difflib | 0.4.0 | MIT | src-tauri | https://github.com/DimaKudosh/difflib |
 | digest | 0.10.7 | MIT OR Apache-2.0 | moth-core, src-tauri | https://github.com/RustCrypto/traits |
-| digest | 0.11.3 | MIT OR Apache-2.0 | moth-core, src-tauri | https://github.com/RustCrypto/traits |
+| digest | 0.11.3 | MIT OR Apache-2.0 | src-tauri | https://github.com/RustCrypto/traits |
 | dirs | 7.0.0 | MIT OR Apache-2.0 | src-tauri | https://codeberg.org/dirs/dirs-rs |
 | dirs-sys | 0.5.0 | MIT OR Apache-2.0 | src-tauri | https://github.com/dirs-dev/dirs-sys-rs |
 | displaydoc | 0.2.7 | MIT OR Apache-2.0 | moth-core, src-tauri | https://github.com/yaahc/displaydoc |
@@ -265,7 +263,7 @@ Normal dependencies of moth-core and src-tauri for the shipped targets (x86_64-u
 | http-body | 1.1.0 | MIT | src-tauri | https://github.com/hyperium/http-body |
 | http-body-util | 0.1.5 | MIT | src-tauri | https://github.com/hyperium/http-body |
 | httparse | 1.10.1 | MIT OR Apache-2.0 | src-tauri | https://github.com/seanmonstar/httparse |
-| hybrid-array | 0.4.15 | MIT OR Apache-2.0 | moth-core, src-tauri | https://github.com/RustCrypto/hybrid-array |
+| hybrid-array | 0.4.15 | MIT OR Apache-2.0 | src-tauri | https://github.com/RustCrypto/hybrid-array |
 | hyper | 1.11.0 | MIT | src-tauri | https://github.com/hyperium/hyper |
 | hyper-rustls | 0.27.9 | Apache-2.0 OR ISC OR MIT | src-tauri | https://github.com/rustls/hyper-rustls |
 | hyper-util | 0.1.20 | MIT | src-tauri | https://github.com/hyperium/hyper-util |
@@ -433,7 +431,7 @@ Normal dependencies of moth-core and src-tauri for the shipped targets (x86_64-u
 | servo_arc | 0.5.0 | MIT OR Apache-2.0 | src-tauri | https://github.com/servo/stylo |
 | sha1 | 0.10.7 | MIT OR Apache-2.0 | src-tauri | https://github.com/RustCrypto/hashes |
 | sha2 | 0.10.9 | MIT OR Apache-2.0 | moth-core, src-tauri | https://github.com/RustCrypto/hashes |
-| sha2 | 0.11.3 | MIT OR Apache-2.0 | moth-core, src-tauri | https://github.com/RustCrypto/hashes |
+| sha2 | 0.11.3 | MIT OR Apache-2.0 | src-tauri | https://github.com/RustCrypto/hashes |
 | signal-hook-registry | 1.4.8 | MIT OR Apache-2.0 | src-tauri | https://github.com/vorner/signal-hook |
 | signature | 2.2.0 | Apache-2.0 OR MIT | moth-core, src-tauri | https://github.com/RustCrypto/traits/tree/master/signature |
 | simd-adler32 | 0.3.10 | MIT | src-tauri | https://github.com/mcountryman/simd-adler32 |
@@ -673,7 +671,6 @@ Used by:
 - bitflags 1.3.2: Copyright (c) 2014 The Rust Project Developers
 - bitflags 2.13.1: Copyright (c) 2014 The Rust Project Developers
 - block-buffer 0.10.4: Copyright (c) 2018-2019 The RustCrypto Project Developers
-- block-buffer 0.12.1: Copyright (c) 2018-2025 The RustCrypto Project Developers
 - block-buffer 0.12.2: Copyright (c) 2018-2025 The RustCrypto Project Developers
 - block-padding 0.3.3: Copyright (c) 2018-2019 The RustCrypto Project Developers
 - blocking 1.7.0
@@ -697,7 +694,6 @@ Used by:
 - cookie 0.18.3: Copyright (c) 2017 Sergio Benitez; Copyright (c) 2014 Alex Crichton
 - cpufeatures 0.2.17: Copyright (c) 2020-2025 The RustCrypto Project Developers
 - cpufeatures 0.3.0: Copyright (c) 2020-2025 The RustCrypto Project Developers
-- cpufeatures 0.3.1: Copyright (c) 2020-2026 The RustCrypto Project Developers
 - crypto-common 0.1.7: Copyright (c) 2021 RustCrypto Developers
 - crypto-common 0.2.2: Copyright (c) 2021-2026 RustCrypto Developers
 - ctor 1.0.13
@@ -1021,7 +1017,6 @@ Used by:
 - bitflags 1.3.2
 - bitflags 2.13.1
 - block-buffer 0.10.4
-- block-buffer 0.12.1
 - block-buffer 0.12.2
 - block-padding 0.3.3
 - blocking 1.7.0
@@ -1039,7 +1034,6 @@ Used by:
 - const-oid 0.10.3
 - cpufeatures 0.2.17
 - cpufeatures 0.3.0
-- cpufeatures 0.3.1
 - crossbeam-channel 0.5.16
 - crossbeam-utils 0.8.22
 - crypto-common 0.1.7
