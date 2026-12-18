@@ -582,3 +582,25 @@ fn a_single_store_refresh_uses_local_files_without_a_key_or_sign_in() {
     let _ = std::fs::remove_dir_all(&home);
 }
 
+#[test]
+fn a_disconnected_local_refresh_still_saves_and_a_turned_off_steam_says_so_without_a_key() {
+    let home = std::env::temp_dir().join(format!("moth_sync_local_review_{}", uuid::Uuid::new_v4()));
+    let heroic = home.join(".config/heroic/store_cache");
+    std::fs::create_dir_all(&heroic).unwrap();
+    std::fs::write(heroic.join("gog_library.json"), r#"{"games":[{"app_name":"11","title":"Witcher"}]}"#).unwrap();
+
+    let w = world();
+    crate::secrets::remove(&crate::steam_setup::key_path(&w.data)).unwrap();
+    crate::json_io::write_json(&crate::paths::config_path(&w.repo), &serde_json::json!({"lookup_limit_per_run": 0, "art_limit_per_run": 0})).unwrap();
+
+    crate::disconnect::bump_generation(&w.data, "gog");
+    let g = sync_with_pc(&w, &home, Some(Store::Gog)).unwrap();
+    assert_eq!((g.outcome, g.counts.games), (SyncOutcome::Done, 1));
+    let conn = crate::db::open(&w.data.join("moth.sqlite3")).unwrap();
+    assert_eq!(repo::load_owned_games(&conn, repo::CLOUD_BUCKET).unwrap()["gog:11"].name, "Witcher");
+
+    let err = crate::updates::with_remote_off(&["steam"], || sync_with_pc(&w, &home, Some(Store::Steam))).unwrap_err();
+    assert_eq!(err, moth_core::unofficial::turned_off_message(Lang::English, "Steam"));
+
+    let _ = std::fs::remove_dir_all(&home);
+}

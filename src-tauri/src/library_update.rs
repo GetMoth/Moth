@@ -333,7 +333,7 @@ pub(crate) fn login_moved(data_dir: &Path, store: Store, seen: u64) -> bool {
 /// its own refresh captured) is dropped, with its token change, so a running sync cannot undo a Disconnect or
 /// apply an old account's data.
 fn drop_disconnected(fetched: &mut Vec<StoreLibrary>, data_dir: &Path) {
-    fetched.retain(|lib| !login_moved(data_dir, lib.store, lib.generation));
+    fetched.retain(|lib| lib.auth.is_none() || !login_moved(data_dir, lib.store, lib.generation));
 }
 
 fn count_by_store(games: &HashMap<String, OwnedGame>) -> HashMap<Store, usize> {
@@ -680,18 +680,23 @@ mod tests {
     #[test]
     fn a_read_whose_store_was_disconnected_meanwhile_is_dropped() {
         let dir = std::env::temp_dir().join(format!("moth-gen-{}", uuid::Uuid::new_v4()));
+        crate::disconnect::bump_generation(&dir, "gog");
         let (gog, epic) = (crate::disconnect::generation(&dir, "gog"), crate::disconnect::generation(&dir, "epic"));
-        let lib = |store, generation| StoreLibrary { store, games: HashMap::new(), auth: None, meta: HashMap::new(), token: Default::default(), generation, measured: HashSet::new(), listed: HashSet::new(), family: Default::default() };
-        let mut fetched = vec![lib(Store::Steam, 0), lib(Store::Gog, gog), lib(Store::Epic, epic.wrapping_sub(1))];
+        let lib = |store, auth, generation| StoreLibrary { store, games: HashMap::new(), auth, meta: HashMap::new(), token: Default::default(), generation, measured: HashSet::new(), listed: HashSet::new(), family: Default::default() };
+        let signed = || Some(serde_json::json!({"token": "x"}));
+        let mut fetched = vec![lib(Store::Steam, None, 0), lib(Store::Gog, signed(), gog), lib(Store::Epic, signed(), epic.wrapping_sub(1))];
         drop_disconnected(&mut fetched, &dir);
         let kept: Vec<Store> = fetched.iter().map(|l| l.store).collect();
         assert_eq!(kept, [Store::Steam, Store::Gog], "Epic was disconnected after its read began");
-        fetched.push(lib(Store::Epic, epic));
+        fetched.push(lib(Store::Epic, signed(), epic));
         drop_disconnected(&mut fetched, &dir);
         assert_eq!(fetched.len(), 3, "a read whose own refresh saw the current generation stays");
-        let mut fetched = vec![lib(Store::Gog, gog.wrapping_sub(1))];
+        let mut fetched = vec![lib(Store::Gog, signed(), gog.wrapping_sub(1))];
         drop_disconnected(&mut fetched, &dir);
         assert!(fetched.is_empty());
+        let mut local_only = vec![lib(Store::Gog, None, 0)];
+        drop_disconnected(&mut local_only, &dir);
+        assert_eq!(local_only.len(), 1, "a local read without a sign-in survives an earlier Disconnect");
     }
 
     #[test]

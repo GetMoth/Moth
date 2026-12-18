@@ -609,6 +609,11 @@ fn open_run<'a>(env: &'a SyncEnv<'a>, pc: Option<crate::installed_scan::Env>, sc
         return Err(moth_core::connector_state::cant_read_sentence(repo::language(&conn), store.name()));
     }
     let steam_off = repo::connector_off(&conn, "steam");
+    if let Some(store @ (Store::Steam | Store::Gog | Store::Epic | Store::Itch | Store::Xbox)) = scope {
+        if repo::connector_off(&conn, store.id()) {
+            return Err(moth_core::unofficial::turned_off_message(repo::language(&conn), store.name()));
+        }
+    }
     let mut local_steam = None;
     let mut heroic = None;
     if scope == Some(Store::Steam) && ((config.key.is_none() && config.public_id.is_none() && !config.signed_in) || config.steam_id.is_none()) {
@@ -620,9 +625,6 @@ fn open_run<'a>(env: &'a SyncEnv<'a>, pc: Option<crate::installed_scan::Env>, sc
         local_steam = Some(found);
     }
     if let Some(store @ (Store::Gog | Store::Epic)) = scope {
-        if repo::connector_off(&conn, store.id()) {
-            return Err(moth_core::unofficial::turned_off_message(repo::language(&conn), store.name()));
-        }
         let file = if store == Store::Gog { "gog_auth.json" } else { "epic_auth.json" };
         if config.steam_id.is_none() && !crate::secrets::present(&env.data_dir.join(file)).map_err(|e| e.to_string())? {
             let found = read_heroic(pc.as_ref(), env.data_dir, &conn, scope);
@@ -631,11 +633,6 @@ fn open_run<'a>(env: &'a SyncEnv<'a>, pc: Option<crate::installed_scan::Env>, sc
                 return Err(moth_core::i18n::tr_with(repo::language(&conn), "{} isn't connected yet.", &[store.name()]));
             }
             heroic = Some(found);
-        }
-    }
-    if let Some(store @ (Store::Steam | Store::Itch | Store::Xbox)) = scope {
-        if repo::connector_off(&conn, store.id()) {
-            return Err(moth_core::unofficial::turned_off_message(repo::language(&conn), store.name()));
         }
     }
     if let Some(store @ (Store::Itch | Store::Xbox)) = scope {

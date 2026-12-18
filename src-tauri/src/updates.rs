@@ -62,8 +62,30 @@ struct State_ {
 
 static REMOTE_OFF: std::sync::Mutex<Vec<String>> = std::sync::Mutex::new(Vec::new());
 
+#[cfg(test)]
+std::thread_local! {
+    static TEST_REMOTE_OFF: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) };
+}
+
+#[cfg(test)]
+pub(crate) fn with_remote_off<T>(list: &[&str], f: impl FnOnce() -> T) -> T {
+    struct Reset(Vec<String>);
+    impl Drop for Reset {
+        fn drop(&mut self) {
+            TEST_REMOTE_OFF.with(|t| *t.borrow_mut() = std::mem::take(&mut self.0));
+        }
+    }
+    let prev = TEST_REMOTE_OFF.with(|t| std::mem::replace(&mut *t.borrow_mut(), list.iter().map(|s| (*s).to_string()).collect()));
+    let _reset = Reset(prev);
+    f()
+}
+
 /// Whether Moth's manifest has paused this store's source for everyone.
 pub fn remote_off(store: &str) -> bool {
+    #[cfg(test)]
+    if TEST_REMOTE_OFF.with(|t| t.borrow().iter().any(|s| s.eq_ignore_ascii_case(store))) {
+        return true;
+    }
     REMOTE_OFF.lock().unwrap_or_else(|e| e.into_inner()).iter().any(|s| s.eq_ignore_ascii_case(store))
 }
 
