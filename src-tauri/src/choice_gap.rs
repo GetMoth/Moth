@@ -1,4 +1,4 @@
-//! Time the computer slept or the person sat idle while a game stayed open. Moth ends the session where the play stopped; whether the gap counts is the person's to say, so Moth asks once per game or for every game and until then counts none of it.
+//! Time the computer slept or the person sat idle while a game stayed open. Moth ends the session where the play stopped and leaves the gap uncounted unless a saved rule says to count it.
 
 use anyhow::Result;
 use chrono::{DateTime, Utc};
@@ -7,7 +7,6 @@ use moth_core::choices::{game_scope, ChoiceKind, ChoiceQuestion};
 use moth_core::i18n::{tr, Lang};
 use moth_core::live::{EndReason, Ended};
 use rusqlite::{params, Connection, OptionalExtension};
-use serde_json::json;
 
 use crate::choice_questions::{self, Answered};
 
@@ -25,24 +24,13 @@ pub fn after_end(conn: &Connection, ended: &Ended, now: DateTime<Utc>) -> Result
         return Ok(());
     }
     let slept = ended.reason == EndReason::Slept;
-    match crate::choice_rules::resolve(conn, ChoiceKind::GapCounts, &[game_scope(&ended.appid)])?.map(|r| r.choice) {
-        Some(c) if c == SKIP => Ok(()),
-        Some(c) if c == COUNT => {
-            if extend(conn, &ended.appid, &ended.start.to_rfc3339(), &ended.end.to_rfc3339(), &now.to_rfc3339())? {
-                let record = Decided::GapCounted { name: name(conn, &ended.appid), minutes: (now - ended.end).num_seconds() as f64 / 60.0, slept };
-                choice_questions::journal(conn, ChoiceKind::GapCounts, &record.stored(), None, now)?;
-            }
-            Ok(())
-        }
-        _ => ask(conn, ended, slept, now),
+    if crate::choice_rules::resolve(conn, ChoiceKind::GapCounts, &[game_scope(&ended.appid)])?.is_some_and(|r| r.choice == COUNT)
+        && extend(conn, &ended.appid, &ended.start.to_rfc3339(), &ended.end.to_rfc3339(), &now.to_rfc3339())?
+    {
+        let record = Decided::GapCounted { name: name(conn, &ended.appid), minutes: (now - ended.end).num_seconds() as f64 / 60.0, slept };
+        choice_questions::journal(conn, ChoiceKind::GapCounts, &record.stored(), None, now)?;
     }
-}
-
-fn ask(conn: &Connection, ended: &Ended, slept: bool, now: DateTime<Utc>) -> Result<()> {
-    let id = format!("{}:{}#{}", ChoiceKind::GapCounts.key(), ended.appid, ended.end.to_rfc3339());
-    let context = json!({"appid": ended.appid, "start": ended.start.to_rfc3339(), "end": ended.end.to_rfc3339(), "to": now.to_rfc3339(), "slept": slept});
-    let question = choice_words::gap(crate::repo::language(conn), &id, &ended.appid, &name(conn, &ended.appid), (now - ended.end).num_seconds() as f64 / 60.0, slept);
-    choice_questions::raise(conn, &question, &context, now)
+    Ok(())
 }
 
 /// The stored question worded again in `lang`; `None` for a row raised before the context said why the gap was.
@@ -76,6 +64,7 @@ pub fn apply(conn: &Connection, answered: &Answered) -> Result<String> {
 mod tests {
     use super::*;
     use moth_core::choices::ANY;
+    use serde_json::json;
     use crate::repo;
 
     fn conn() -> Connection {
@@ -94,15 +83,25 @@ mod tests {
     }
 
     #[test]
-    fn with_no_answer_the_gap_is_asked_about_and_counted_only_when_the_person_says() {
+    fn with_no_saved_answer_idle_and_sleep_gaps_stay_uncounted_and_raise_no_question() {
+        let c = conn();
+        let e = ended(&c, EndReason::Idle);
+        after_end(&c, &e, e.end + chrono::Duration::minutes(45)).unwrap();
+        let slept = Ended { reason: EndReason::Slept, ..e };
+        after_end(&c, &slept, slept.end + chrono::Duration::hours(2)).unwrap();
+        assert_eq!((minutes(&c), choice_questions::pending(&c).unwrap().items.len()), (30.0, 0));
+    }
+
+    #[test]
+    fn answering_an_existing_gap_question_still_counts_it() {
         let c = conn();
         let e = ended(&c, EndReason::Idle);
         let now = e.end + chrono::Duration::minutes(45);
-        after_end(&c, &e, now).unwrap();
-        after_end(&c, &e, now).unwrap();
-        assert_eq!((minutes(&c), choice_questions::pending(&c).unwrap().items.len()), (30.0, 1));
-        let q = choice_questions::pending(&c).unwrap().items.remove(0);
-        let answered = choice_questions::answer(&c, &q.id, COUNT, None).unwrap();
+        let id = format!("{}:{}#{}", ChoiceKind::GapCounts.key(), e.appid, e.end.to_rfc3339());
+        let context = json!({"appid": e.appid, "start": e.start.to_rfc3339(), "end": e.end.to_rfc3339(), "to": now.to_rfc3339(), "slept": false});
+        let question = choice_words::gap(Lang::English, &id, &e.appid, "1", 45.0, false);
+        choice_questions::raise(&c, &question, &context, now).unwrap();
+        let answered = choice_questions::answer(&c, &id, COUNT, None).unwrap();
         apply(&c, &answered).unwrap();
         assert_eq!(minutes(&c), 75.0);
     }
