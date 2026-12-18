@@ -625,11 +625,13 @@ pub struct BackupSession {
     pub edited: bool,
     pub kind: String,
     pub device: Option<String>,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub recovered: bool,
 }
 
 impl Default for BackupSession {
     fn default() -> Self {
-        BackupSession { id: 0, appid: String::new(), start: String::new(), end: None, minutes: None, source: None, flagged: false, note: None, edited: false, kind: "auto".to_string(), device: None }
+        BackupSession { id: 0, appid: String::new(), start: String::new(), end: None, minutes: None, source: None, flagged: false, note: None, edited: false, kind: "auto".to_string(), device: None, recovered: false }
     }
 }
 

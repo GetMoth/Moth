@@ -62,7 +62,7 @@ fn saved_rewinds(conn: &Connection, uuid: &str) -> Result<Vec<BackupSavedRewind>
 }
 
 fn backup_session(s: SessionRow) -> BackupSession {
-    BackupSession { id: s.id, appid: s.appid, start: s.start, end: s.end, minutes: s.minutes, source: s.source, flagged: s.flagged, note: s.note, edited: s.edited, kind: s.kind, device: s.device }
+    BackupSession { id: s.id, appid: s.appid, start: s.start, end: s.end, minutes: s.minutes, source: s.source, flagged: s.flagged, note: s.note, edited: s.edited, kind: s.kind, device: s.device, recovered: s.recovered }
 }
 
 pub fn build(conn: &Connection, exported_at: &str) -> Result<BackupDoc> {

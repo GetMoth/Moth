@@ -423,3 +423,18 @@ fn a_value_setting_in_an_old_backup_is_ignored_without_a_complaint() {
     assert_eq!(summary.settings_restored, 0);
     assert!(summary.conflicts.is_empty(), "{:?}", summary.conflicts);
 }
+
+#[test]
+fn backups_keep_the_recovered_after_a_crash_label() {
+    let a = db();
+    repo::append_tracked_session(&a, &repo::TrackedSession { appid: "local:a", start: "2026-10-01T20:00:00+00:00", end: "2026-10-01T20:45:00+00:00", minutes: 45.0, flagged: false, note: None, device: Some("PC"), recovered: true }).unwrap();
+    repo::append_tracked_session(&a, &repo::TrackedSession { appid: "local:a", start: "2026-10-02T20:00:00+00:00", end: "2026-10-02T20:30:00+00:00", minutes: 30.0, flagged: false, note: None, device: Some("PC"), recovered: false }).unwrap();
+    let text = to_json(&build(&a, "2026-10-15T10:00:00+00:00").unwrap()).unwrap();
+    let b = db();
+    restore(&b, &parse(&text).unwrap(), "2026-10-15").unwrap();
+    let mut rows = repo::load_sessions(&b).unwrap();
+    rows.sort_by(|x, y| x.start.cmp(&y.start));
+    assert_eq!(rows.len(), 2);
+    assert!(rows[0].recovered);
+    assert!(!rows[1].recovered);
+}
