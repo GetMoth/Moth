@@ -11,6 +11,7 @@ use crate::events::chunk::NONCE_LEN;
 pub const FOLDER_PAIR_DIR: &str = "moth-pair";
 pub const FOLDER_PAIR_VERSION: u32 = 1;
 pub const ANSWER_GRACE_SECS: i64 = 120;
+pub const CLOCK_SKEW_SECS: i64 = 24 * 3600;
 pub const MAX_PAIR_FILE_BYTES: usize = 64 * 1024;
 pub const PAIR_ID_LEN: usize = 16;
 
@@ -78,7 +79,7 @@ impl PairFile {
 
     /// Left behind by an attempt that ended long enough ago that nobody can still be waiting on it.
     pub fn is_stale(&self, now: i64) -> bool {
-        self.expires_at() + ANSWER_GRACE_SECS < now
+        self.expires_at().saturating_add(ANSWER_GRACE_SECS).saturating_add(CLOCK_SKEW_SECS) < now
     }
 }
 
@@ -228,7 +229,7 @@ pub enum NoOffer {
 pub fn pick_offer<'a>(files: &'a [PairFile], own_device: &str, now: i64) -> Result<&'a PairFile, NoOffer> {
     let offers: Vec<&PairFile> = files.iter().filter(|f| matches!(f, PairFile::Offer { .. })).collect();
     let others: Vec<&PairFile> = offers.iter().copied().filter(|f| !matches!(f, PairFile::Offer { device, .. } if device == own_device)).collect();
-    if let Some(best) = others.iter().copied().filter(|f| f.expires_at() > now).max_by_key(|f| f.expires_at()) {
+    if let Some(best) = others.iter().copied().filter(|f| f.expires_at().saturating_add(CLOCK_SKEW_SECS) > now).max_by_key(|f| f.expires_at()) {
         return Ok(best);
     }
     if !others.is_empty() {
@@ -263,18 +264,18 @@ impl std::fmt::Debug for JoinEnd {
 pub struct FolderJoin {
     join: String,
     channel: Channel,
-    expires_at: i64,
+    joined_at: i64,
 }
 
 /// Joins an offer with the typed (normalised) code. Returns the waiting side and the join file to write.
-pub fn join(offer: &PairFile, code: &str, id: [u8; PAIR_ID_LEN], seed: [u8; 32], me: &FolderPeer, nonce: [u8; NONCE_LEN]) -> Result<(FolderJoin, PairFile), PairError> {
+pub fn join(offer: &PairFile, code: &str, id: [u8; PAIR_ID_LEN], seed: [u8; 32], me: &FolderPeer, nonce: [u8; NONCE_LEN], now: i64) -> Result<(FolderJoin, PairFile), PairError> {
     let PairFile::Offer { offer, expires_at, pake, .. } = offer else { return Err(PairError::BadMessage) };
     let (state, mine) = start(Role::Joiner, code, seed);
     let mut channel = state.finish(&dec(pake).ok_or(PairError::BadMessage)?)?;
     let hello = channel.seal(nonce, &me.hello())?;
     let join = pair_id(&id);
     let file = PairFile::Join { v: FOLDER_PAIR_VERSION, offer: offer.clone(), join: join.clone(), expires_at: *expires_at, pake: enc(&mine), hello: enc(&hello) };
-    Ok((FolderJoin { join, channel, expires_at: *expires_at }, file))
+    Ok((FolderJoin { join, channel, joined_at: now }, file))
 }
 
 impl FolderJoin {
@@ -282,9 +283,9 @@ impl FolderJoin {
         &self.join
     }
 
-    /// Past the code's expiry and the grace a slow sync tool gets: no answer is coming.
+    /// Past the grace a slow sync tool gets from when this device joined: no answer is coming.
     pub fn gave_up(&self, now: i64) -> bool {
-        self.expires_at + ANSWER_GRACE_SECS < now
+        self.joined_at.saturating_add(ANSWER_GRACE_SECS) < now
     }
 
     /// Reads an answer file; `None` when it answers another join. A key that does not open reads as wrong.
@@ -324,7 +325,11 @@ mod tests {
     }
 
     fn joined(offer: &PairFile, code: &str, n: u8) -> (FolderJoin, PairFile) {
-        join(offer, code, [n; PAIR_ID_LEN], [n; 32], &device("db", "Mira's Deck"), [n; NONCE_LEN]).unwrap()
+        joined_at(offer, code, n, 0)
+    }
+
+    fn joined_at(offer: &PairFile, code: &str, n: u8, now: i64) -> (FolderJoin, PairFile) {
+        join(offer, code, [n; PAIR_ID_LEN], [n; 32], &device("db", "Mira's Deck"), [n; NONCE_LEN], now).unwrap()
     }
 
     fn answer(a: &mut FolderShow, file: &PairFile, now: i64) -> Option<(PairFile, ShowEvent)> {
@@ -394,15 +399,15 @@ mod tests {
     fn an_expired_code_is_refused_on_both_sides_and_leftovers_are_told_apart() {
         let mut a = shower(0);
         let offer = a.offer_file();
-        assert_eq!(pick_offer(std::slice::from_ref(&offer), "db", OFFER_TTL_SECS).map(|_| ()), Err(NoOffer::Expired));
+        assert_eq!(pick_offer(std::slice::from_ref(&offer), "db", OFFER_TTL_SECS + CLOCK_SKEW_SECS).map(|_| ()), Err(NoOffer::Expired));
         assert_eq!(pick_offer(std::slice::from_ref(&offer), "da", 1).map(|_| ()), Err(NoOffer::OwnCode));
         assert_eq!(pick_offer(&[], "db", 1).map(|_| ()), Err(NoOffer::None));
         let (mut b, file) = joined(&offer, CODE, 2);
         let (reply, event) = answer(&mut a, &file, OFFER_TTL_SECS).unwrap();
         assert_eq!(event, ShowEvent::Refused(OfferRefusal::Expired));
         assert!(matches!(b.read(&reply), Some(JoinEnd::Closed)));
-        assert!(!b.gave_up(OFFER_TTL_SECS + ANSWER_GRACE_SECS) && b.gave_up(OFFER_TTL_SECS + ANSWER_GRACE_SECS + 1));
-        assert!(!offer.is_stale(OFFER_TTL_SECS + ANSWER_GRACE_SECS) && offer.is_stale(OFFER_TTL_SECS + ANSWER_GRACE_SECS + 1));
+        assert!(!b.gave_up(ANSWER_GRACE_SECS) && b.gave_up(ANSWER_GRACE_SECS + 1));
+        assert!(!offer.is_stale(OFFER_TTL_SECS + ANSWER_GRACE_SECS + CLOCK_SKEW_SECS) && offer.is_stale(OFFER_TTL_SECS + ANSWER_GRACE_SECS + CLOCK_SKEW_SECS + 1));
         let newer = FolderShow::new(CODE.into(), [8; PAIR_ID_LEN], "dc".into(), [2; 32], 100).offer_file();
         assert_eq!(pick_offer(&[offer.clone(), newer.clone()], "db", 200), Ok(&newer), "the newest live code wins over an old attempt's");
     }
@@ -415,5 +420,25 @@ mod tests {
         let answer = |join: &str| PairFile::Answer { v: FOLDER_PAIR_VERSION, join: join.into(), expires_at: 1, answer: Answer::Wrong }.to_bytes();
         assert!(PairFile::parse(&answer(&pair_id(&[255; PAIR_ID_LEN]))).is_some());
         assert!(["x", "", "../../../settings", "AAAAAAAAAAAAAAAAAAAA/w"].iter().all(|id| PairFile::parse(&answer(id)).is_none()), "an id goes into a file name");
+    }
+
+    #[test]
+    fn a_joiner_with_a_fast_clock_still_picks_the_offer_while_the_shower_still_expires_it() {
+        let mut a = shower(0);
+        let offer = a.offer_file();
+        assert_eq!(pick_offer(std::slice::from_ref(&offer), "db", 900), Ok(&offer));
+        assert_eq!(pick_offer(std::slice::from_ref(&offer), "db", 3600), Ok(&offer));
+        assert_eq!(pick_offer(std::slice::from_ref(&offer), "db", OFFER_TTL_SECS + CLOCK_SKEW_SECS).map(|_| ()), Err(NoOffer::Expired));
+        let (mut b, join_file) = joined_at(&offer, CODE, 2, 900);
+        assert!(!b.gave_up(900 + ANSWER_GRACE_SECS) && b.gave_up(900 + ANSWER_GRACE_SECS + 1));
+        let (reply, event) = answer(&mut a, &join_file, 10).unwrap();
+        assert_eq!(event, ShowEvent::Paired(device("db", "Mira's Deck")));
+        assert!(matches!(b.read(&reply), Some(JoinEnd::Paired { .. })));
+
+        let mut expired = shower(0);
+        let (mut b2, join2) = joined_at(&expired.offer_file(), CODE, 3, 900);
+        let (reply, event) = answer(&mut expired, &join2, OFFER_TTL_SECS).unwrap();
+        assert_eq!(event, ShowEvent::Refused(OfferRefusal::Expired));
+        assert!(matches!(b2.read(&reply), Some(JoinEnd::Closed)));
     }
 }

@@ -68,7 +68,7 @@ enum State {
     Choose,
     Showing(FolderShow),
     Looking { code: String, since: i64 },
-    Joining(FolderJoin),
+    Joining { joining: FolderJoin, code: String, offer: String, offer_expires_at: i64 },
     Paired { role: Role, peer: FolderPeer },
     Ended { step: PairingStep, role: Role, trouble: Option<FolderTrouble>, too_many: bool },
 }
@@ -139,9 +139,18 @@ impl FolderPairing {
                 return;
             }
         };
-        self.state = match join(offer, &code, random_bytes(), random_bytes(), &self.here.me, random_bytes()) {
+        let offer = offer.clone();
+        self.enter_join(&offer, code, now);
+    }
+
+    fn enter_join(&mut self, offer: &PairFile, code: String, now: i64) {
+        let PairFile::Offer { offer: offer_id, expires_at, .. } = offer else {
+            self.state = ended(PairingStep::Wrong, Role::Joiner, None);
+            return;
+        };
+        self.state = match join(offer, &code, random_bytes(), random_bytes(), &self.here.me, random_bytes(), now) {
             Ok((joining, file)) => match write_pair_file(&self.root, &file) {
-                Ok(()) => State::Joining(joining),
+                Ok(()) => State::Joining { joining, code, offer: offer_id.clone(), offer_expires_at: *expires_at },
                 Err(e) => {
                     log::info!("folder pairing join not written reason={}", moth_core::diag_log::value(&format!("{e:#}")));
                     ended(PairingStep::Unreachable, Role::Joiner, Some(FolderTrouble::FolderMissing))
@@ -159,7 +168,7 @@ impl FolderPairing {
                 None
             }
             State::Showing(_) => self.answer(now, give_key),
-            State::Joining(_) => self.await_answer(now, adopt),
+            State::Joining { .. } => self.await_answer(now, adopt),
             _ => None,
         }
     }
@@ -219,12 +228,13 @@ impl FolderPairing {
 
     fn await_answer(&mut self, now: i64, adopt: &dyn Fn(&str) -> Result<()>) -> Option<FolderPeer> {
         let dir = pair_dir(&self.root);
-        let State::Joining(joining) = &mut self.state else { return None };
+        let State::Joining { joining, code, offer, offer_expires_at } = &mut self.state else { return None };
         let own_join = dir.join(format!("join-{}.json", joining.id()));
+        let entries = read_pair_files(&dir);
         let mut end = None;
-        for (path, file) in read_pair_files(&dir) {
-            if let Some(found) = joining.read(&file) {
-                remove(&path);
+        for (path, file) in &entries {
+            if let Some(found) = joining.read(file) {
+                remove(path);
                 end.get_or_insert(found);
             }
         }
@@ -232,6 +242,17 @@ impl FolderPairing {
             if joining.gave_up(now) {
                 remove(&own_join);
                 self.state = ended(PairingStep::Wrong, Role::Joiner, None);
+                return None;
+            }
+            let (code, offer, offer_expires_at) = (code.clone(), offer.clone(), *offer_expires_at);
+            let files: Vec<PairFile> = entries.into_iter().map(|(_, f)| f).collect();
+            let newer = pick_offer(&files, &self.here.me.device, now)
+                .ok()
+                .filter(|f| matches!(f, PairFile::Offer { offer: id, expires_at, .. } if *id != offer && *expires_at > offer_expires_at))
+                .cloned();
+            if let Some(newer) = newer {
+                remove(&own_join);
+                self.enter_join(&newer, code, now);
             }
             return None;
         };
@@ -273,7 +294,7 @@ impl FolderPairing {
                 }
                 remove(&dir.join(show.offer_file().file_name()));
             }
-            State::Joining(joining) => remove(&dir.join(format!("join-{}.json", joining.id()))),
+            State::Joining { joining, .. } => remove(&dir.join(format!("join-{}.json", joining.id()))),
             _ => {}
         }
         self.state = State::Choose;
@@ -306,7 +327,7 @@ impl FolderPairing {
                 input.seconds_left = Some(show.seconds_left(now));
                 (Role::Offerer, None)
             }
-            State::Looking { .. } | State::Joining(_) => {
+            State::Looking { .. } | State::Joining { .. } => {
                 input.step = PairingStep::Connecting;
                 (Role::Joiner, None)
             }
@@ -617,5 +638,52 @@ mod tests {
         assert_eq!(c.view(Lang::English, now + ANSWER_GRACE_SECS).step, PairingStep::Connecting);
         c.step(now + ANSWER_GRACE_SECS + 1, &give, &no_key);
         assert_eq!(c.view(Lang::English, now + ANSWER_GRACE_SECS + 1).step, PairingStep::Wrong);
+    }
+
+    #[test]
+    fn a_joiner_with_a_fast_clock_pairs_and_a_recently_expired_leftover_still_gives_way_to_a_fresh_code() {
+        let root = folder();
+        let (mut a, mut b) = (device(&root, "da", "Mira's PC"), device(&root, "db", "Mira's Deck"));
+        a.show(1000);
+        let code = code_of(&a);
+        b.join(&code, 1000 + 900);
+        assert_eq!(b.view(Lang::English, 1000 + 900).step, PairingStep::Connecting);
+        b.step(1000 + 910, &give, &no_key);
+        assert_eq!(b.view(Lang::English, 1000 + 910).step, PairingStep::Connecting);
+        assert_eq!(a.step(1010, &give, &no_key).map(|p| p.name), Some("Mira's Deck".into()));
+        let kept = RefCell::new(None);
+        let peer = b.step(1000 + 915, &give, &|k| {
+            *kept.borrow_mut() = Some(k.to_string());
+            Ok(())
+        });
+        assert_eq!(peer.map(|p| p.name), Some("Mira's PC".into()));
+        assert_eq!(kept.into_inner().as_deref(), Some(KEY));
+        assert_eq!(left(&root), Vec::<String>::new());
+
+        let root2 = folder();
+        let (mut a2, mut b2) = (device(&root2, "da", "Mira's PC"), device(&root2, "db", "Mira's Deck"));
+        a2.show(1000);
+        let old_offer = std::fs::read_dir(pair_dir(&root2)).unwrap().flatten().next().unwrap().path();
+        let old_bytes = std::fs::read(&old_offer).unwrap();
+        a2.step(1600, &give, &no_key);
+        assert_eq!(a2.view(Lang::English, 1600).step, PairingStep::Expired);
+        a2.show(1705);
+        let fresh_code = code_of(&a2);
+        let fresh_offer = std::fs::read_dir(pair_dir(&root2)).unwrap().flatten().find(|e| e.path() != old_offer).unwrap().path();
+        let fresh_bytes = std::fs::read(&fresh_offer).unwrap();
+        std::fs::remove_file(&fresh_offer).unwrap();
+        std::fs::write(&old_offer, &old_bytes).unwrap();
+
+        b2.join(&fresh_code, 1700);
+        assert_eq!(b2.view(Lang::English, 1700).step, PairingStep::Connecting);
+        std::fs::write(&fresh_offer, &fresh_bytes).unwrap();
+        b2.step(1710, &give, &no_key);
+        assert!(a2.step(1711, &give, &no_key).is_some());
+        let kept2 = RefCell::new(None);
+        assert!(b2.step(1712, &give, &|k| {
+            *kept2.borrow_mut() = Some(k.to_string());
+            Ok(())
+        }).is_some());
+        assert_eq!(kept2.into_inner().as_deref(), Some(KEY));
     }
 }
