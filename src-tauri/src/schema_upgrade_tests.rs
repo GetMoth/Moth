@@ -258,7 +258,7 @@ fn a_library_from_0_1_3_opens_with_its_sessions_and_the_labels_a_newer_device_se
     let conn = Connection::open(&path).unwrap();
     let (start, end) = ("2027-01-01T20:00:00+00:00", "2027-01-01T21:00:00+00:00");
     let id = repo::append_tracked_session(&conn, &repo::TrackedSession { appid: "1001", start, end, minutes: 60.0, flagged: false, note: None, device: None, recovered: true }).unwrap();
-    crate::session_events::amend(&conn, id, |a| a.clock_off = Some(moth_core::events::ClockOff { device: "Phone".into(), minutes: 30 })).unwrap();
+    crate::session_events::amend(&conn, id, |a| a.clock_off = Some(moth_core::events::ClockOff { device: "Phone".into(), minutes: 30, seen_by: None })).unwrap();
     reshape_to(&conn, 26);
     drop(conn);
     let conn = crate::db::open(&path).unwrap();

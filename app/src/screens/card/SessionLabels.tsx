@@ -36,7 +36,12 @@ function lead(minutes: number): string {
 }
 
 function note(label: Label, clock: ClockOff | null): string {
-  if (label === "clock" && clock) return t("The clock on {} was {} ahead, so these times may be later than when you played.", clock.device, lead(clock.minutes));
+  if (label === "clock" && clock) {
+    if (clock.seen_by && clock.seen_by !== clock.device) {
+      return t("The clocks on {} and {} were {} apart when this synced, so these times may be off.", clock.device, clock.seen_by, lead(clock.minutes));
+    }
+    return t("The clock on {} and another device were {} apart when this synced, so these times may be off.", clock.device, lead(clock.minutes));
+  }
   if (label === "recovered") return t("Moth closed while this was recording. It was saved up to the last minute Moth saw, so it may end a little early.");
   if (label === "edited") return t("You changed the start or the length of this session.");
   return t("You added this with Log missed play. Moth didn't record it.");

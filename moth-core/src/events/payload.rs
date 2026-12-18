@@ -91,13 +91,16 @@ pub struct SessionRecorded {
     pub recovered: bool,
 }
 
-/// Which device's clock looked wrong when a session arrived, and by roughly how many minutes it ran ahead.
+/// A clock disagreement noticed when a session arrived, and roughly how many minutes the two clocks were apart.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(any(test, feature = "ts"), derive(ts_rs::TS), ts(export))]
 pub struct ClockOff {
     pub device: String,
     #[cfg_attr(any(test, feature = "ts"), ts(type = "number"))]
     pub minutes: i64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(any(test, feature = "ts"), ts(optional))]
+    pub seen_by: Option<String>,
 }
 
 /// A partial change to one recorded session; absent fields are left as they were.

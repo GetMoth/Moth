@@ -437,6 +437,15 @@ pub fn peer_names(conn: &Connection) -> Result<std::collections::HashMap<String,
     Ok(names)
 }
 
+pub fn clock_names(conn: &Connection, owner: &str) -> Result<(String, Option<String>)> {
+    let roster = roster(conn, chrono::Utc::now().timestamp())?;
+    let mut names: std::collections::HashMap<String, String> = former_ids(conn)?.into_iter().map(|id| (id, "a copy that kept this install's old id".to_string())).collect();
+    names.extend(roster.peers.into_iter().map(|p| (p.id, p.name)));
+    let device = names.remove(owner).unwrap_or_else(|| owner.to_string());
+    let seen_by = (!roster.this_name.is_empty() && roster.this_name != device).then_some(roster.this_name);
+    Ok((device, seen_by))
+}
+
 /// A device unseen this long is called offline in the decisions list.
 pub const OFFLINE_AFTER_SECS: i64 = 3600;
 

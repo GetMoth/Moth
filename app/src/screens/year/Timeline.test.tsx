@@ -47,16 +47,20 @@ describe("Timeline single flight", () => {
     expect(screen.queryByRole("button", { name: /^Merge/ })).toBeNull();
   });
 
-  it("labels a session whose device clock ran ahead, explains it, and keeps its times on request", async () => {
+  it("labels a session whose clocks disagreed, words it neutrally, and keeps its times on request", async () => {
     const user = userEvent.setup();
     const change = vi.fn(() => Promise.resolve(true));
-    const ahead = { ...item(1), kind: "auto", recovered: true, clock_off: { device: "Steam Deck", minutes: 125 } };
-    render(<Timeline days={[{ date: "2026-10-01", label: "Today", total_label: "10m", items: [ahead, item(2)] } as never]} empty={null} change={change} onOpen={vi.fn()} />);
+    const ahead = { ...item(1), kind: "auto", recovered: true, clock_off: { device: "Steam Deck", minutes: 125, seen_by: "Desktop" } };
+    const legacy = { ...item(2), kind: "auto", clock_off: { device: "Pixel", minutes: 40 } };
+    render(<Timeline days={[{ date: "2026-10-01", label: "Today", total_label: "20m", items: [ahead, legacy, item(3)] } as never]} empty={null} change={change} onOpen={vi.fn()} />);
     expect(screen.getByRole("button", { name: "Recovered after a crash" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Typed by hand" })).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Clock looked wrong" }));
-    expect(screen.getByText("The clock on Steam Deck was about 2 hours ahead, so these times may be later than when you played.")).toBeInTheDocument();
+    const buttons = screen.getAllByRole("button", { name: "Clock looked wrong" });
+    await user.click(buttons[0]!);
+    expect(screen.getByText("The clocks on Steam Deck and Desktop were about 2 hours apart when this synced, so these times may be off.")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Keep these times" }));
     expect(change).toHaveBeenCalledWith({ action: "keep_times", id: 1 });
+    await user.click(buttons[1]!);
+    expect(screen.getByText("The clock on Pixel and another device were about 40 minutes apart when this synced, so these times may be off.")).toBeInTheDocument();
   });
 });

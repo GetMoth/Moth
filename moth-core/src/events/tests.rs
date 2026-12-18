@@ -341,15 +341,17 @@ fn amendments_apply_in_time_order_whatever_the_arrival_order() {
 fn keeping_the_times_settles_a_clock_mark_in_any_arrival_order_and_a_later_mark_cannot_bring_it_back() {
     let mut w = Writer::new(dev("pc"), 60_000);
     let e = write_fact(&mut w, 1, Fact::SessionRecorded(recorded("730", "a")));
-    let mark = |w: &mut Writer, now: u64| write_fact(w, now, Fact::SessionAmended(SessionAmended { clock_off: Some(ClockOff { device: "Phone".into(), minutes: 120 }), ..SessionAmended::of(e.id.clone()) }));
+    let mark = |w: &mut Writer, now: u64| write_fact(w, now, Fact::SessionAmended(SessionAmended { clock_off: Some(ClockOff { device: "Phone".into(), minutes: 120, seen_by: Some("PC".into()) }), ..SessionAmended::of(e.id.clone()) }));
     let (m1, kept, m2) = (mark(&mut w, 2), write_fact(&mut w, 3, Fact::SessionAmended(SessionAmended { clock_kept: Some(true), ..SessionAmended::of(e.id.clone()) })), mark(&mut w, 4));
     let flag = |events: &[Event]| sessions::session_state(&log_of(events), &e.id).unwrap().clock_flag().cloned();
-    assert_eq!(flag(&[e.clone(), m1.clone()]), Some(ClockOff { device: "Phone".into(), minutes: 120 }));
+    assert_eq!(flag(&[e.clone(), m1.clone()]), Some(ClockOff { device: "Phone".into(), minutes: 120, seen_by: Some("PC".into()) }));
     for seed in 0..10 {
         assert_eq!(flag(&shuffled(&[e.clone(), m1.clone(), kept.clone(), m2.clone()], seed)), None);
     }
     let edit = write_fact(&mut w, 5, Fact::SessionAmended(SessionAmended { minutes: Some(20.0), edited: Some(true), ..SessionAmended::of(e.id.clone()) }));
     assert_eq!(flag(&[e.clone(), m1, edit]), None, "edited times settle the mark too");
+    let legacy: ClockOff = serde_json::from_str(r#"{"device":"Phone","minutes":120}"#).unwrap();
+    assert_eq!(legacy, ClockOff { device: "Phone".into(), minutes: 120, seen_by: None });
 }
 
 #[test]

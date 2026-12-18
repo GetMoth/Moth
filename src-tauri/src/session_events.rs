@@ -484,8 +484,6 @@ pub(crate) fn release_due(conn: &Connection, now_ms: u64) -> Result<Imported> {
     Ok(imported)
 }
 
-/// A session that arrived held back and ends further ahead of the receiver's clock than the horizon allows was
-/// written by a device whose clock ran ahead. The mark is an event of its own, so every device shows it.
 fn mark_clock(conn: &Connection, event: &Event, held_at_ms: i64) -> Result<()> {
     let Payload::Fact(Fact::SessionRecorded(r)) = &event.payload else { return Ok(()) };
     let Some(end) = moth_core::dateutil::try_parse_dt(r.end.as_deref().unwrap_or(&r.start)) else { return Ok(()) };
@@ -494,9 +492,9 @@ fn mark_clock(conn: &Connection, event: &Event, held_at_ms: i64) -> Result<()> {
         return Ok(());
     }
     let owner = moth_core::events::sessions::owner_of(event.id.device.as_str());
-    let device = crate::sync_peers::peer_names(conn)?.remove(owner).unwrap_or_else(|| owner.to_string());
+    let (device, seen_by) = crate::sync_peers::clock_names(conn, owner)?;
     let mut patch = SessionAmended::of(event.id.clone());
-    patch.clock_off = Some(ClockOff { device, minutes: (ahead_ms as f64 / 60_000.0).round() as i64 });
+    patch.clock_off = Some(ClockOff { device, minutes: (ahead_ms as f64 / 60_000.0).round() as i64, seen_by });
     emit(conn, Fact::SessionAmended(patch), Some("clock"))?;
     refresh(conn, &event.id, None)?;
     Ok(())
@@ -1402,12 +1400,13 @@ mod scale_tests {
     #[test]
     fn a_session_from_a_clock_running_ahead_is_marked_with_the_device_and_keeping_the_times_clears_it_for_good() {
         let conn = mem();
+        crate::sync_peers::rename(&conn, None, "Desktop").unwrap();
         crate::sync_peers::note_paired(&conn, "dphone", "Pixel").unwrap();
         let skewed = skewed_session("dphone", NOW + 5 * HOUR);
         import_at(&conn, std::slice::from_ref(&skewed), NOW).unwrap();
         assert_eq!(release_due(&conn, NOW + 5 * HOUR).unwrap().added, 1);
         let row = row_of_device(&conn, &skewed);
-        assert_eq!(row.clock_off, Some(ClockOff { device: "Pixel".into(), minutes: 300 }));
+        assert_eq!(row.clock_off, Some(ClockOff { device: "Pixel".into(), minutes: 300, seen_by: Some("Desktop".into()) }));
         assert!(!row.recovered && !row.edited);
         assert!(verify(&conn).unwrap().is_empty());
         let events_of = |c: &Connection| -> i64 { c.query_row("SELECT count(*) FROM event_log", [], |r| r.get(0)).unwrap() };
