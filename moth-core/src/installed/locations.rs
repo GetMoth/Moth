@@ -63,6 +63,8 @@ pub struct Locations {
     pub bottles: Vec<String>,
     /// Faugus Launcher's `games.json` files.
     pub faugus: Vec<String>,
+    /// RetroArch playlist directories (`.lpl` files).
+    pub retroarch_playlists: Vec<String>,
 }
 
 fn some(items: impl IntoIterator<Item = Option<String>>) -> Vec<String> {
@@ -93,6 +95,15 @@ fn linux(env: &PathEnv) -> Locations {
             config("faugus-launcher/games.json"),
             env.under_home(".var/app/io.github.Faugus.faugus-launcher/config/faugus-launcher/games.json"),
         ]),
+        retroarch_playlists: some([
+            env.under_home(".config/retroarch/playlists"),
+            config("retroarch/playlists"),
+            env.under_home(".var/app/org.libretro.RetroArch/config/retroarch/playlists"),
+            env.under_home(".local/share/Steam/steamapps/common/RetroArch/playlists"),
+            env.under_home(".steam/steam/steamapps/common/RetroArch/playlists"),
+            data("Steam/steamapps/common/RetroArch/playlists"),
+            env.under_home(".var/app/com.valvesoftware.Steam/.local/share/Steam/steamapps/common/RetroArch/playlists"),
+        ]),
         ..Locations::default()
     }
 }
@@ -106,6 +117,13 @@ fn windows(env: &PathEnv) -> Locations {
         heroic: some([roaming("heroic")]),
         itch: some([roaming("itch")]),
         xbox: vec![r"C:\XboxGames".into()],
+        retroarch_playlists: some([
+            roaming("RetroArch/playlists"),
+            Some(r"C:\RetroArch-Win64\playlists".into()),
+            Some(r"C:\RetroArch\playlists".into()),
+            Some(r"C:\Program Files (x86)\Steam\steamapps\common\RetroArch\playlists".into()),
+            Some(r"C:\Program Files\Steam\steamapps\common\RetroArch\playlists".into()),
+        ]),
         ..Locations::default()
     }
 }
@@ -121,6 +139,7 @@ fn mac(env: &PathEnv) -> Locations {
         heroic: some([support("heroic")]),
         itch: some([support("itch")]),
         gog_folders: vec!["/Users/Shared/GOG.com/Galaxy/Applications".into()],
+        retroarch_playlists: some([support("RetroArch/playlists")]),
         ..Locations::default()
     }
 }
@@ -168,6 +187,9 @@ mod tests {
                 "/home/mira/.var/app/io.github.Faugus.faugus-launcher/config/faugus-launcher/games.json",
             ]
         );
+        assert!(l.retroarch_playlists.contains(&"/home/mira/.config/retroarch/playlists".to_string()));
+        assert!(l.retroarch_playlists.contains(&"/home/mira/.var/app/org.libretro.RetroArch/config/retroarch/playlists".to_string()));
+        assert!(l.retroarch_playlists.contains(&"/home/mira/.local/share/Steam/steamapps/common/RetroArch/playlists".to_string()));
     }
 
     #[test]

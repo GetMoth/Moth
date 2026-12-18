@@ -626,6 +626,105 @@ pub fn get_emulation(state: State<AppState>) -> IpcResult<EmulationView> {
     Ok(view(&state.open_read()?)?)
 }
 
+const DISMISSED_KEY: &str = "emu_auto_dismissed";
+
+fn load_dismissed(conn: &Connection) -> HashSet<String> {
+    let text: Option<String> = conn.query_row("SELECT value FROM install WHERE key = ?1", [DISMISSED_KEY], |r| r.get(0)).optional().ok().flatten();
+    text.map(|t| t.lines().filter(|l| !l.is_empty()).map(String::from).collect()).unwrap_or_default()
+}
+
+fn save_dismissed(conn: &Connection, set: &HashSet<String>) -> rusqlite::Result<()> {
+    if set.is_empty() {
+        conn.execute("DELETE FROM install WHERE key = ?1", [DISMISSED_KEY])?;
+    } else {
+        let mut list: Vec<&str> = set.iter().map(String::as_str).collect();
+        list.sort_unstable();
+        conn.execute("INSERT OR REPLACE INTO install (key, value) VALUES (?1, ?2)", params![DISMISSED_KEY, list.join("\n")])?;
+    }
+    Ok(())
+}
+
+fn dismiss_folder(conn: &Connection, path: &str) {
+    let mut set = load_dismissed(conn);
+    if set.insert(path.to_string()) {
+        let _ = save_dismissed(conn, &set);
+    }
+}
+
+fn undismiss_folder(conn: &Connection, path: &str) {
+    let mut set = load_dismissed(conn);
+    if set.remove(path) {
+        let _ = save_dismissed(conn, &set);
+    }
+}
+
+fn discover_retroarch_folders(paths: &moth_core::installed::locations::PathEnv) -> Vec<(String, System)> {
+    let loc = moth_core::installed::locations::locations(paths);
+    let mut out = Vec::new();
+    let mut seen_dirs = HashSet::new();
+    let mut seen_folders = HashSet::new();
+    for dir_str in loc.retroarch_playlists {
+        let dir = PathBuf::from(&dir_str);
+        if !dir.is_dir() {
+            continue;
+        }
+        let canon_pl = std::fs::canonicalize(&dir).unwrap_or_else(|_| dir.clone());
+        if !seen_dirs.insert(canon_pl) {
+            continue;
+        }
+        let Ok(entries) = std::fs::read_dir(&dir) else { continue };
+        let mut files: Vec<PathBuf> = entries
+            .flatten()
+            .map(|e| e.path())
+            .filter(|p| p.is_file() && p.extension().and_then(|e| e.to_str()).is_some_and(|e| e.eq_ignore_ascii_case("lpl")))
+            .collect();
+        files.sort();
+        for file in files {
+            let stem = file.file_stem().and_then(|s| s.to_str()).unwrap_or("");
+            let Ok(text) = crate::bounded::read_file_text(&file, crate::bounded::LIBRARY) else { continue };
+            for (folder, system) in emulation::retroarch_playlist_folders(stem, &text) {
+                let p = Path::new(&folder);
+                if !p.is_dir() {
+                    continue;
+                }
+                let canon = std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf());
+                if seen_folders.insert(canon) {
+                    out.push((crate::installed_scan::strip_verbatim(&folder), system));
+                }
+            }
+        }
+    }
+    out
+}
+
+pub fn discover_folders(paths: &moth_core::installed::locations::PathEnv) -> Vec<(String, System)> {
+    discover_retroarch_folders(paths)
+}
+
+pub fn sync_discovered_folders(conn: &Connection, paths: &moth_core::installed::locations::PathEnv) -> Result<usize, String> {
+    let existing: HashSet<String> = load_folders(conn).map_err(|e| e.to_string())?.into_iter().map(|(p, _)| p).collect();
+    let dismissed = load_dismissed(conn);
+    let now = chrono::Utc::now().to_rfc3339();
+    let mut added = 0;
+    for (folder, system) in discover_folders(paths) {
+        if existing.contains(&folder) || dismissed.contains(&folder) {
+            continue;
+        }
+        let n = conn
+            .execute("INSERT OR IGNORE INTO emu_folders (path, system, added_at) VALUES (?1, ?2, ?3)", params![folder, system.id(), now])
+            .map_err(|e| e.to_string())?;
+        added += n;
+    }
+    Ok(added)
+}
+
+pub fn remove_folder_in(conn: &Connection, path: &str) -> Result<(), String> {
+    conn.execute("DELETE FROM emu_folders WHERE path = ?1", [path]).map_err(|e| e.to_string())?;
+    conn.execute("DELETE FROM emu_games WHERE folder = ?1", [path]).map_err(|e| e.to_string())?;
+    dismiss_folder(conn, path);
+    Ok(())
+}
+
 /// Opens the native folder dialog (the page never supplies a path) and adds it for `system`.
 #[tauri::command]
 pub async fn add_emu_folder(app: AppHandle, system: String) -> IpcResult<EmulationChange> {
@@ -637,6 +736,7 @@ pub async fn add_emu_folder(app: AppHandle, system: String) -> IpcResult<Emulati
     let Some(picked) = picked else { return Ok(EmulationChange { view: view(&conn)?, toast: None }) };
     let home = home().map(|h| h.to_string_lossy().into_owned());
     let path = crate::installed_scan::check_folder(&picked.into_path().map_err(|e| e.to_string())?, home.as_deref()).map_err(|p| p.message_in(crate::repo::language(&conn)))?;
+    undismiss_folder(&conn, &path);
     conn.execute(
         "INSERT INTO emu_folders (path, system, added_at) VALUES (?1, ?2, ?3) ON CONFLICT(path) DO UPDATE SET system = excluded.system",
         params![path, system.id(), chrono::Utc::now().to_rfc3339()],
@@ -648,8 +748,7 @@ pub async fn add_emu_folder(app: AppHandle, system: String) -> IpcResult<Emulati
 #[tauri::command(async)]
 pub fn remove_emu_folder(app: AppHandle, state: State<AppState>, path: String) -> IpcResult<EmulationChange> {
     let mut conn = state.open()?;
-    conn.execute("DELETE FROM emu_folders WHERE path = ?1", [&path]).map_err(|e| e.to_string())?;
-    conn.execute("DELETE FROM emu_games WHERE folder = ?1", [&path]).map_err(|e| e.to_string())?;
+    remove_folder_in(&conn, &path)?;
     let toast = moth_core::i18n::tr(crate::repo::language(&conn), "Folder removed. Its games and their play stay in your Library.");
     Ok(changed(&app, &mut conn, Some(toast))?)
 }
@@ -683,6 +782,10 @@ pub fn set_emu_game_emulator(state: State<AppState>, appid: String, emulator: Op
 #[tauri::command(async)]
 pub fn scan_emulated(app: AppHandle, state: State<AppState>) -> IpcResult<EmulationChange> {
     let mut conn = state.open()?;
+    let paths = crate::installed_scan::Env::from_process(None, vec![]).paths;
+    if let Err(e) = sync_discovered_folders(&conn, &paths) {
+        log::warn!("emulator folder discovery failed: {e}");
+    }
     Ok(changed(&app, &mut conn, None)?)
 }
 
@@ -1113,4 +1216,75 @@ mod tests {
         let run = Run::Flatpak { flatpak: PathBuf::from("/usr/bin/flatpak"), id: "org.DolphinEmu.dolphin-emu" };
         assert_eq!(run.command(), ("/usr/bin/flatpak".to_string(), vec!["run".to_string(), "org.DolphinEmu.dolphin-emu".to_string()]));
     }
+
+    #[test]
+    fn retroarch_playlists_discover_game_folders_without_manual_setup() {
+        let home = temp("ra-playlists");
+        let snes_dir = home.join("ROMs/SNES");
+        let gba_dir = home.join("ROMs/GBA");
+        std::fs::create_dir_all(&snes_dir).unwrap();
+        std::fs::create_dir_all(&gba_dir).unwrap();
+        std::fs::write(snes_dir.join("Chrono Trigger (USA).sfc"), b"x").unwrap();
+        std::fs::write(gba_dir.join("Metroid Fusion (USA).zip"), b"x").unwrap();
+
+        let native_pl = home.join(".config/retroarch/playlists");
+        let flatpak_pl = home.join(".var/app/org.libretro.RetroArch/config/retroarch/playlists");
+        std::fs::create_dir_all(&native_pl).unwrap();
+        std::fs::create_dir_all(&flatpak_pl).unwrap();
+
+        std::fs::write(
+            native_pl.join("Nintendo - Super Nintendo Entertainment System.lpl"),
+            serde_json::json!({
+                "version": "1.5",
+                "items": [{
+                    "path": snes_dir.join("Chrono Trigger (USA).sfc").to_string_lossy(),
+                    "label": "Chrono Trigger",
+                    "core_path": "DETECT",
+                    "db_name": "Nintendo - Super Nintendo Entertainment System.lpl"
+                }]
+            })
+            .to_string(),
+        )
+        .unwrap();
+
+        let legacy = format!(
+            "{}#Metroid Fusion (USA).gba\nMetroid Fusion\n/usr/lib/libretro/mgba_libretro.so\nmGBA\nDETECT\nCustom.lpl\n",
+            gba_dir.join("Metroid Fusion (USA).zip").display()
+        );
+        std::fs::write(flatpak_pl.join("Custom.lpl"), legacy).unwrap();
+
+        let mut conn = crate::db::open(Path::new(":memory:")).unwrap();
+        let env = crate::installed_scan::Env {
+            paths: moth_core::installed::locations::PathEnv {
+                os: moth_core::launch::Os::Linux,
+                home: Some(home.to_string_lossy().into_owned()),
+                vars: Default::default(),
+            },
+            epic_wine_prefix: None,
+            folders: vec![],
+            launchers: Default::default(),
+            registry: Box::new(crate::installed_scan::NoRegistry),
+        };
+        let wiping = crate::wiping::Wiping::default();
+        crate::installed_run::run_scan(&mut conn, &env, &wiping).unwrap();
+
+        let mut folders = load_folders(&conn).unwrap();
+        folders.sort_by(|a, b| a.0.cmp(&b.0));
+        let mut expected = vec![
+            (snes_dir.to_string_lossy().into_owned(), System::Snes),
+            (gba_dir.to_string_lossy().into_owned(), System::Gba),
+        ];
+        expected.sort_by(|a, b| a.0.cmp(&b.0));
+        assert_eq!(folders, expected);
+        assert!(game(&conn, "emu:snes:chrono-trigger-usa").unwrap().is_some());
+        assert!(game(&conn, "emu:gba:metroid-fusion-usa").unwrap().is_some());
+
+        remove_folder_in(&conn, &snes_dir.to_string_lossy()).unwrap();
+        crate::installed_run::run_scan(&mut conn, &env, &wiping).unwrap();
+        let after = load_folders(&conn).unwrap();
+        assert_eq!(after, vec![(gba_dir.to_string_lossy().into_owned(), System::Gba)]);
+
+        std::fs::remove_dir_all(home).ok();
+    }
 }
+

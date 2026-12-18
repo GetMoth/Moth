@@ -13,7 +13,7 @@
 
 use crate::i18n::{tr, tr_plural, tr_with, Lang};
 use serde::Serialize;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 /// The systems Moth knows, first wave (Nenad, 2026-10-16). GameCube and Wii share one folder kind:
 /// the same emulator and file types.
@@ -853,6 +853,88 @@ pub fn ps2_serial(system_cnf: &str) -> Option<String> {
     Some(name.chars().filter(|c| *c != '.').map(|c| if c == '_' { '-' } else { c.to_ascii_uppercase() }).collect())
 }
 
+pub fn system_from_libretro_name(name: &str) -> Option<System> {
+    let trimmed = name.trim();
+    let stem = trimmed.strip_suffix(".lpl").or_else(|| trimmed.strip_suffix(".LPL")).unwrap_or(trimmed).trim();
+    if stem.is_empty() {
+        return None;
+    }
+    System::ALL.into_iter().find(|s| s.libretro_names().iter().any(|n| n.eq_ignore_ascii_case(stem)))
+}
+
+pub fn system_from_core_path(core_path: &str) -> Option<System> {
+    let trimmed = core_path.trim();
+    if trimmed.is_empty() || trimmed.eq_ignore_ascii_case("DETECT") {
+        return None;
+    }
+    let file = trimmed.rsplit(['/', '\\']).next().unwrap_or(trimmed);
+    let stem = file
+        .strip_suffix(".so")
+        .or_else(|| file.strip_suffix(".dll"))
+        .or_else(|| file.strip_suffix(".dylib"))
+        .or_else(|| file.strip_suffix(".SO"))
+        .or_else(|| file.strip_suffix(".DLL"))
+        .unwrap_or(file);
+    let core = stem.strip_suffix("_libretro").or_else(|| stem.strip_suffix("_LIBRETRO")).unwrap_or(stem);
+    System::ALL.into_iter().find(|s| s.cores().iter().any(|c| c.eq_ignore_ascii_case(core)))
+}
+
+fn playlist_parent_dir(raw_path: &str) -> Option<String> {
+    let without_archive = raw_path.split('#').next().unwrap_or(raw_path).trim();
+    if without_archive.is_empty() {
+        return None;
+    }
+    let trimmed = without_archive.trim_end_matches(['/', '\\']);
+    let idx = trimmed.rfind(['/', '\\'])?;
+    let parent = &trimmed[..idx];
+    if parent.is_empty() || (parent.len() == 2 && parent.ends_with(':')) {
+        return None;
+    }
+    Some(parent.to_string())
+}
+
+pub fn retroarch_playlist_folders(playlist_stem: &str, text: &str) -> Vec<(String, System)> {
+    let mut out = Vec::new();
+    let mut seen = HashSet::new();
+    let mut push = |raw_path: &str, db_name: Option<&str>, core_path: Option<&str>, default_core: Option<&str>| {
+        let db = db_name.map(str::trim).filter(|s| !s.is_empty());
+        let from_db = db.and_then(system_from_libretro_name);
+        if from_db.is_none() && db.is_some_and(|s| s.contains(" - ")) {
+            return;
+        }
+        let Some(system) = from_db
+            .or_else(|| system_from_libretro_name(playlist_stem))
+            .or_else(|| core_path.and_then(system_from_core_path))
+            .or_else(|| default_core.and_then(system_from_core_path))
+        else {
+            return;
+        };
+        let Some(dir) = playlist_parent_dir(raw_path) else { return };
+        if seen.insert((dir.clone(), system)) {
+            out.push((dir, system));
+        }
+    };
+
+    if let Ok(doc) = serde_json::from_str::<serde_json::Value>(text) {
+        if let Some(items) = doc.get("items").and_then(|v| v.as_array()) {
+            let default_core = doc.get("default_core_path").and_then(|v| v.as_str());
+            for item in items {
+                let Some(path) = item.get("path").and_then(|v| v.as_str()) else { continue };
+                let db_name = item.get("db_name").and_then(|v| v.as_str());
+                let core_path = item.get("core_path").and_then(|v| v.as_str());
+                push(path, db_name, core_path, default_core);
+            }
+            return out;
+        }
+    }
+
+    let lines: Vec<&str> = text.lines().collect();
+    for chunk in lines.chunks_exact(6) {
+        push(chunk[0], Some(chunk[5]), Some(chunk[2]), None);
+    }
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1128,4 +1210,29 @@ mod tests {
         let keys = unique_keys([("Tetris".into(), "emu:gba:a".into()), ("Tetris".into(), "emu:nds:b".into()), ("Zelda".into(), "emu:snes:z".into()), ("Zelda".into(), "emu:snes:z".into())]);
         assert_eq!(keys, HashMap::from([("Zelda".to_string(), "emu:snes:z".to_string())]), "a name two games share counts for neither");
     }
+
+    #[test]
+    fn retroarch_playlists_extract_folders_from_json_and_legacy_formats() {
+        let json = r#"{
+            "version": "1.5",
+            "default_core_path": "C:\\RetroArch\\cores\\snes9x_libretro.dll",
+            "items": [
+                {"path": "/home/deck/ROMs/snes/Chrono Trigger.sfc", "db_name": "Nintendo - Super Nintendo Entertainment System.lpl", "core_path": "DETECT"},
+                {"path": "/home/deck/ROMs/snes/EarthBound.zip#EarthBound.sfc", "db_name": "Nintendo - Super Nintendo Entertainment System.lpl", "core_path": "DETECT"},
+                {"path": "D:\\ROMs\\PS1\\FF7.chd", "db_name": "Sony - PlayStation.lpl", "core_path": "DETECT"},
+                {"path": "/home/deck/ROMs/unknown/Other.bin", "db_name": "Atari - 2600.lpl", "core_path": "DETECT"}
+            ]
+        }"#;
+        assert_eq!(
+            retroarch_playlist_folders("Custom", json),
+            vec![
+                ("/home/deck/ROMs/snes".to_string(), System::Snes),
+                (r"D:\ROMs\PS1".to_string(), System::Ps1),
+            ]
+        );
+        let legacy = "/home/deck/ROMs/gba/Metroid.zip#Metroid.gba\nMetroid\n/usr/lib/libretro/mgba_libretro.so\nmGBA\nDETECT\nCustom.lpl\n";
+        assert_eq!(retroarch_playlist_folders("Custom", legacy), vec![("/home/deck/ROMs/gba".to_string(), System::Gba)]);
+        assert_eq!(retroarch_playlist_folders("Nintendo - GameCube", "{\"items\": [{\"path\": \"/roms/gc/Melee.rvz\"}]}"), vec![("/roms/gc".to_string(), System::Gc)]);
+    }
 }
+
