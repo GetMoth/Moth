@@ -79,7 +79,11 @@ pub(super) fn apply_remote_in(conn: &Connection, uuid: &str) -> Result<usize> {
 
 /// A theme key's row (`licence:<id>` in `settings_values`), as a log key.
 fn is_licence_row(table: &str, key: &str) -> bool {
-    table == "settings_values" && parts_of(key, &format!("{PREF_PREFIX}{table}:")).last().is_some_and(|name| moth_core::device_settings::is_synced_value(name))
+    table == "settings_values" && parts_of(key, &format!("{PREF_PREFIX}{table}:")).last().is_some_and(|name| name.starts_with(moth_core::device_settings::LICENCE_KEY_PREFIX))
+}
+
+fn is_star_nudge_row(table: &str, key: &str) -> bool {
+    table == "settings_values" && parts_of(key, &format!("{PREF_PREFIX}{table}:")).last().is_some_and(|name| *name == moth_core::star_nudge::STATE_KEY)
 }
 
 /// What became of one recorded row when the tables were brought in line with the log.
@@ -102,6 +106,14 @@ pub(super) fn apply_row(conn: &Connection, table: &str, uuid: &str, key: &str, p
     }
     if is_licence_row(table, key) && current.and_then(Value::as_str).zip(known.as_str()).is_some_and(|(here, sent)| crate::licences::keeps_current(here, sent)) {
         return Outcome::Applied(false);
+    }
+    if is_star_nudge_row(table, key) {
+        let Some(sent) = known.as_str().filter(|s| moth_core::star_nudge::state_allowed(s)) else {
+            return Outcome::Unapplied("unrecognized star_nudge state".to_string());
+        };
+        if current.and_then(Value::as_str).is_some_and(|here| moth_core::star_nudge::keeps_current(here, sent)) {
+            return Outcome::Applied(false);
+        }
     }
     if table == "imported_hours" && !imported_hours_readable(&known) {
         log::warn!("sync: dropping {key}: not a number of hours, a source and a date");

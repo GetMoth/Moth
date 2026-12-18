@@ -9,7 +9,7 @@ use crate::i18n::i18n_key;
 /// The Client ID of GetMoth's "Moth Tracker" GitHub App (github.com/apps/moth-tracker; Starring read/write only, Device Flow on).
 pub const GITHUB_CLIENT_ID: &str = "Iv23liWB1jL100tJ3qVe";
 pub const REPO: &str = "GetMoth/Moth";
-/// The device-only setting: `not_shown`, `starred` or `snoozed:YYYY-MM-DD` (the first day the nudge shows again).
+/// The synced setting: `not_shown`, `starred` or `snoozed:YYYY-MM-DD` (the first day the nudge shows again).
 pub const STATE_KEY: &str = "star_nudge";
 pub const STATES: &[&str] = &["not_shown", "starred"];
 pub const NOT_SHOWN: &str = "not_shown";
@@ -33,6 +33,22 @@ pub fn snoozed_until(state: &str) -> Option<NaiveDate> {
 
 pub fn state_allowed(state: &str) -> bool {
     STATES.contains(&state) || snoozed_until(state).is_some()
+}
+
+/// Whether the local `star_nudge` state outranks one sent by another device: `starred` stays over everything, and a later snooze stays over an earlier one or `not_shown`.
+pub fn keeps_current(here: &str, sent: &str) -> bool {
+    if !state_allowed(sent) || here == STARRED {
+        return true;
+    }
+    if sent == STARRED {
+        return false;
+    }
+    match (snoozed_until(here), snoozed_until(sent)) {
+        (Some(h), Some(s)) => h >= s,
+        (Some(_), None) => true,
+        (None, Some(_)) => false,
+        (None, None) => true,
+    }
 }
 
 /// The stored state after "Not now" on `today`.
@@ -178,6 +194,20 @@ mod tests {
     fn an_unreadable_snooze_reads_as_not_snoozed() {
         assert!(shows("snoozed:soon", day(0)));
         assert!(!state_allowed("snoozed:soon"));
+    }
+
+    #[test]
+    fn keeps_current_prefers_starred_then_later_snooze_then_not_shown() {
+        assert!(keeps_current(STARRED, "snoozed:2026-12-31"));
+        assert!(keeps_current(STARRED, NOT_SHOWN));
+        assert!(!keeps_current("snoozed:2026-12-31", STARRED));
+        assert!(!keeps_current(NOT_SHOWN, STARRED));
+        assert!(keeps_current("snoozed:2026-12-30", "snoozed:2026-12-20"));
+        assert!(keeps_current("snoozed:2026-12-30", "snoozed:2026-12-30"));
+        assert!(!keeps_current("snoozed:2026-12-20", "snoozed:2026-12-30"));
+        assert!(keeps_current("snoozed:2026-12-20", NOT_SHOWN));
+        assert!(!keeps_current(NOT_SHOWN, "snoozed:2026-12-20"));
+        assert!(keeps_current(NOT_SHOWN, "snoozed:soon"));
     }
 
     #[test]

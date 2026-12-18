@@ -6,9 +6,9 @@ pub(super) struct Synced {
     pub(super) keys: usize,
 }
 
-/// Settings describe the device they are on, so only the switches in `moth_core::device_settings::SYNCED_TOGGLES` are read for the log; no multi-choice value is. Rows of the others are never recorded or applied, and the values already on a device stay as they are. The one kind of `settings_values` row that travels is a theme key (`licence:<id>`, `licences.rs`): it is the person's, not the device's.
+/// Settings describe the device they are on, so only the switches in `moth_core::device_settings::SYNCED_TOGGLES` and values in `SYNCED_VALUES` plus theme keys (`licence:<id>`) are read for the log. Rows of the others are never recorded or applied, and the values already on a device stay as they are.
 pub(super) const SETTINGS: [Synced; 2] = [
-    Synced { table: "settings_values", query: "SELECT uuid, key, value FROM settings_values WHERE substr(key, 1, 8) = 'licence:'", keys: 2 },
+    Synced { table: "settings_values", query: "SELECT uuid, key, value FROM settings_values WHERE substr(key, 1, 8) = 'licence:' OR key = 'star_nudge'", keys: 2 },
     Synced {
         table: "settings_toggles",
         query: "SELECT uuid, key, enabled FROM settings_toggles WHERE key IN ('goals_and_streaks', 'public_rewind_link', 'share_hours', 'share_top', 'share_type', 'share_genres', 'share_achievements', 'share_dropped', 'device_android', 'device_ios')",

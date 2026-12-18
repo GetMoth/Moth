@@ -44,8 +44,11 @@ pub const DEVICE_TOGGLES: [&str; 30] = [
     "reduce_motion",
 ];
 
-/// Multi-choice settings, all of them this device's: screen, theme, text size, effects, button prompts, idle time, the system's notification answer, the country prices are asked for, the GitHub star nudge.
-pub const DEVICE_VALUES: [&str; 10] = ["idle_minutes", "screen", "theme", "text_scale", "effects", "button_prompts", "notif_permission", "language", "prices_country", "star_nudge"];
+/// Multi-choice settings that stay on this device: screen, theme, text size, effects, button prompts, idle time, the system's notification answer, the country prices are asked for.
+pub const DEVICE_VALUES: [&str; 9] = ["idle_minutes", "screen", "theme", "text_scale", "effects", "button_prompts", "notif_permission", "language", "prices_country"];
+
+/// `settings_values` rows that belong to the person rather than one device and travel through device sync.
+pub const SYNCED_VALUES: [&str; 1] = ["star_nudge"];
 
 /// The settings whose rows wear the "This device only" chip in Settings (v22 request 10). A subset of the device-local
 /// ones: the chip marks what a person would expect to follow them to another device and does not. The screen never
@@ -92,9 +95,9 @@ pub fn is_synced_toggle(key: &str) -> bool {
 /// They are the person's, not the device's, so they travel to paired devices (THEMES_SPEC decision 3).
 pub const LICENCE_KEY_PREFIX: &str = "licence:";
 
-/// Whether a `settings_values` row travels: only the theme keys do; every multi-choice setting is this device's.
+/// Whether a `settings_values` row travels: theme keys and `SYNCED_VALUES` do; every other multi-choice setting is this device's.
 pub fn is_synced_value(name: &str) -> bool {
-    name.starts_with(LICENCE_KEY_PREFIX)
+    name.starts_with(LICENCE_KEY_PREFIX) || SYNCED_VALUES.contains(&name)
 }
 
 /// Whether the log key (`pref:<table>:<profile>\u{1f}<name>` or without the profile) names a setting that never leaves its device.
@@ -128,9 +131,11 @@ mod tests {
     }
 
     #[test]
-    fn theme_keys_are_the_only_values_that_travel() {
+    fn theme_keys_and_star_nudge_are_the_only_values_that_travel() {
         assert!(!is_device_only_key("pref:settings_values:licence:M-1"));
         assert!(!is_device_only_key("pref:settings_values:u1\u{1f}licence:R-abcd1234-2"));
+        assert!(!is_device_only_key("pref:settings_values:star_nudge"));
+        assert!(!is_device_only_key("pref:settings_values:u1\u{1f}star_nudge"));
         assert!(is_device_only_key("pref:settings_values:licences"), "the old one-row store stays put");
         assert!(is_device_only_key("pref:settings_values:Licence:M-1"));
         assert!(DEVICE_VALUES.iter().all(|v| !is_synced_value(v)));

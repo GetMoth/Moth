@@ -185,7 +185,7 @@ fn display_behaviour_and_hardware_settings_never_enter_the_log_but_plan_and_shar
 
 #[test]
 fn the_sql_lists_and_the_device_settings_lists_name_the_same_switches() {
-    use moth_core::device_settings::{is_synced_toggle, DEVICE_TOGGLES, SYNCED_TOGGLES};
+    use moth_core::device_settings::{is_synced_toggle, is_synced_value, DEVICE_TOGGLES, DEVICE_VALUES, SYNCED_TOGGLES, SYNCED_VALUES};
     let query = SETTINGS.iter().find(|t| t.table == "settings_toggles").unwrap().query;
     for (key, _) in crate::repo::SETTINGS_TOGGLES {
         assert!(is_synced_toggle(key) != DEVICE_TOGGLES.contains(key), "{key} must be on exactly one list");
@@ -193,9 +193,12 @@ fn the_sql_lists_and_the_device_settings_lists_name_the_same_switches() {
     }
     assert_eq!(query.matches('\'').count(), SYNCED_TOGGLES.len() * 2);
     assert_eq!(crate::repo::SETTINGS_TOGGLES.len(), SYNCED_TOGGLES.len() + DEVICE_TOGGLES.len());
+    let values_query = SETTINGS.iter().find(|t| t.table == "settings_values").unwrap().query;
     for (key, _, _) in crate::repo::SETTINGS_VALUES {
-        assert!(moth_core::device_settings::DEVICE_VALUES.contains(key), "{key}");
+        assert!(is_synced_value(key) != DEVICE_VALUES.contains(key), "{key} must be on exactly one list");
+        assert_eq!(values_query.contains(&format!("'{key}'")), is_synced_value(key), "{key}");
     }
+    assert_eq!(crate::repo::SETTINGS_VALUES.len(), SYNCED_VALUES.len() + DEVICE_VALUES.len());
 }
 
 #[test]
@@ -292,6 +295,40 @@ fn an_older_copy_arriving_later_never_shortens_a_key_and_the_longer_one_is_recor
     sync_settings(&conn).unwrap();
     assert_eq!(recorded_prefs(&conn).unwrap().get("pref:settings_values:licence:M"), Some(&Value::from(newer)), "the next pass puts the longer copy back in the log");
     assert!(recorded_matches(&conn, &SETTINGS).unwrap());
+}
+
+#[test]
+fn starring_or_not_now_travels_through_device_sync_and_keeps_the_stronger_state() {
+    let conn = mem();
+    let uuid = crate::repo::current_user(&conn).unwrap();
+    crate::data_changed::heard();
+    remote(&conn, "pref:settings_values:star_nudge", Value::from("snoozed:2026-12-25"));
+    crate::db::write(&conn, |c| apply_remote_in(c, &uuid)).unwrap();
+    assert_eq!(crate::repo::load_settings_values(&conn, &uuid).unwrap()["star_nudge"], "snoozed:2026-12-25");
+    assert!(crate::data_changed::heard().iter().all(|areas| !areas.contains(&moth_core::data_changed::DataArea::Themes)));
+
+    remote(&conn, "pref:settings_values:star_nudge", Value::from("snoozed:2026-12-20"));
+    crate::db::write(&conn, |c| apply_remote_in(c, &uuid)).unwrap();
+    assert_eq!(crate::repo::load_settings_values(&conn, &uuid).unwrap()["star_nudge"], "snoozed:2026-12-25");
+    sync_settings(&conn).unwrap();
+    assert_eq!(recorded_prefs(&conn).unwrap().get("pref:settings_values:star_nudge"), Some(&Value::from("snoozed:2026-12-25")));
+
+    remote(&conn, "pref:settings_values:star_nudge", Value::from("starred"));
+    crate::db::write(&conn, |c| apply_remote_in(c, &uuid)).unwrap();
+    assert_eq!(crate::repo::load_settings_values(&conn, &uuid).unwrap()["star_nudge"], "starred");
+
+    remote(&conn, "pref:settings_values:star_nudge", Value::from("snoozed:2026-12-31"));
+    crate::db::write(&conn, |c| apply_remote_in(c, &uuid)).unwrap();
+    assert_eq!(crate::repo::load_settings_values(&conn, &uuid).unwrap()["star_nudge"], "starred");
+    sync_settings(&conn).unwrap();
+    assert_eq!(recorded_prefs(&conn).unwrap().get("pref:settings_values:star_nudge"), Some(&Value::from("starred")));
+
+    let local = mem();
+    let local_uuid = crate::repo::current_user(&local).unwrap();
+    crate::repo::set_settings_value(&local, &local_uuid, "star_nudge", "snoozed:2026-12-25").unwrap();
+    assert_eq!(recorded_prefs(&local).unwrap().get("pref:settings_values:star_nudge"), Some(&Value::from("snoozed:2026-12-25")));
+    crate::repo::set_settings_value(&local, &local_uuid, "star_nudge", "starred").unwrap();
+    assert_eq!(recorded_prefs(&local).unwrap().get("pref:settings_values:star_nudge"), Some(&Value::from("starred")));
 }
 
 fn unapplied_count(conn: &Connection) -> i64 {
