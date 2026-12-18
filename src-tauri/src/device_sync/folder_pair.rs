@@ -129,7 +129,7 @@ impl FolderPairing {
         let files: Vec<PairFile> = read_pair_files(&pair_dir(&self.root)).into_iter().map(|(_, f)| f).collect();
         let offer = match pick_offer(&files, &self.here.me.device, now) {
             Ok(offer) => offer,
-            Err(NoOffer::None) if now - since <= ANSWER_GRACE_SECS => return,
+            Err(NoOffer::None | NoOffer::Expired) if now - since <= ANSWER_GRACE_SECS => return,
             Err(refusal) => {
                 self.state = match refusal {
                     NoOffer::OwnCode => ended(PairingStep::SelfScan, Role::Joiner, None),
@@ -577,5 +577,45 @@ mod tests {
         a.step(1, &give, &no_key);
         a.cancel();
         assert_eq!(std::fs::read_to_string(root.join("settings.json")).unwrap(), "mine");
+    }
+
+    #[test]
+    fn an_old_expired_code_waits_for_a_fresh_one_instead_of_failing_at_once() {
+        let root = folder();
+        let (mut a, mut b, mut c) = (device(&root, "da", "Mira's PC"), device(&root, "db", "Mira's Deck"), device(&root, "dc", "Mira's Laptop"));
+        a.show(0);
+        let old_offer = std::fs::read_dir(pair_dir(&root)).unwrap().flatten().next().unwrap().path();
+        let old_bytes = std::fs::read(&old_offer).unwrap();
+
+        let now = 100_000;
+        a.show(now);
+        let fresh_code = code_of(&a);
+        let fresh_offer = std::fs::read_dir(pair_dir(&root)).unwrap().flatten().find(|e| e.path() != old_offer).unwrap().path();
+        let fresh_bytes = std::fs::read(&fresh_offer).unwrap();
+        std::fs::remove_file(&fresh_offer).unwrap();
+        std::fs::write(&old_offer, &old_bytes).unwrap();
+
+        b.join(&fresh_code, now);
+        assert_eq!(b.view(Lang::English, now).step, PairingStep::Connecting);
+        b.step(now + ANSWER_GRACE_SECS, &give, &no_key);
+        assert_eq!(b.view(Lang::English, now + ANSWER_GRACE_SECS).step, PairingStep::Connecting);
+
+        std::fs::write(&fresh_offer, &fresh_bytes).unwrap();
+        b.step(now + ANSWER_GRACE_SECS, &give, &no_key);
+        assert!(a.step(now + ANSWER_GRACE_SECS + 1, &give, &no_key).is_some());
+        let kept = std::cell::RefCell::new(String::new());
+        let adopt = |k: &str| {
+            *kept.borrow_mut() = k.to_string();
+            Ok(())
+        };
+        assert!(b.step(now + ANSWER_GRACE_SECS + 2, &give, &adopt).is_some());
+        assert_eq!(*kept.borrow(), KEY);
+
+        std::fs::write(&old_offer, &old_bytes).unwrap();
+        c.join(&fresh_code, now);
+        c.step(now + ANSWER_GRACE_SECS, &give, &no_key);
+        assert_eq!(c.view(Lang::English, now + ANSWER_GRACE_SECS).step, PairingStep::Connecting);
+        c.step(now + ANSWER_GRACE_SECS + 1, &give, &no_key);
+        assert_eq!(c.view(Lang::English, now + ANSWER_GRACE_SECS + 1).step, PairingStep::Wrong);
     }
 }
