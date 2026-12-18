@@ -1220,5 +1220,6 @@
  "One device shows a code, the other types it.": "Den ene enhed viser en kode, den anden skriver den.",
  "GitHub didn't let Moth add the star.": "GitHub lod ikke Moth tilføje stjernen.",
  "You can star Moth at {} instead.": "Du kan give Moth en stjerne på {} i stedet.",
- "Open GitHub": "Åbn GitHub"
+ "Open GitHub": "Åbn GitHub",
+ "Without a Steam key, only games you have played on this computer are listed, so the list may be incomplete.": "Uden en Steam-nøgle vises kun spil, du har spillet på denne computer, så listen kan være ufuldstændig."
 }

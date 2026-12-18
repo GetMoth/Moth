@@ -157,15 +157,32 @@ pub enum LocalSource {
     None,
 }
 
-fn richer(galaxy: HashMap<String, OwnedGame>, heroic: HashMap<String, OwnedGame>) -> (HashMap<String, OwnedGame>, LocalSource) {
-    match (galaxy.len(), heroic.len()) {
-        (0, 0) => (HashMap::new(), LocalSource::None),
-        (g, h) if g >= h => (galaxy, LocalSource::Galaxy),
-        _ => (heroic, LocalSource::Heroic),
+fn richer(mut galaxy: HashMap<String, OwnedGame>, heroic: HashMap<String, OwnedGame>) -> (HashMap<String, OwnedGame>, LocalSource) {
+    let source = match (galaxy.len(), heroic.len()) {
+        (0, 0) => return (HashMap::new(), LocalSource::None),
+        (g, h) if g >= h => LocalSource::Galaxy,
+        _ => LocalSource::Heroic,
+    };
+    for (id, game) in heroic {
+        match galaxy.get_mut(&id) {
+            Some(existing) => {
+                existing.playtime_minutes = existing.playtime_minutes.max(game.playtime_minutes);
+                if existing.name.trim().is_empty() && !game.name.trim().is_empty() {
+                    existing.name = game.name;
+                }
+                if existing.installed != Some(true) && game.installed.is_some() {
+                    existing.installed = game.installed;
+                }
+            }
+            None => {
+                galaxy.insert(id, game);
+            }
+        }
     }
+    (galaxy, source)
 }
 
-/// Per store, the source that found more games wins (Galaxy on a tie, it carries hours).
+/// Merges Galaxy and Heroic per store (highest hours win per game), naming the larger source (Galaxy on a tie).
 pub fn merged(galaxy: HeroicLibrary, heroic: HeroicLibrary) -> (HeroicLibrary, LocalSource, LocalSource) {
     let (gog, gog_source) = richer(galaxy.gog, heroic.gog);
     let (epic, epic_source) = richer(galaxy.epic, heroic.epic);
@@ -241,5 +258,39 @@ mod tests {
         assert_eq!((lib.gog.len(), lib.epic.len()), (1, 1));
         let (_, a, b) = merged(HeroicLibrary::default(), HeroicLibrary::default());
         assert_eq!((a, b), (LocalSource::None, LocalSource::None));
+    }
+
+    #[test]
+    fn merges_galaxy_and_heroic_per_game_with_highest_hours_winning() {
+        let game = |n: &str, m: i64| OwnedGame { name: n.into(), playtime_minutes: m, installed: None };
+        let g = HeroicLibrary {
+            gog: HashMap::from([
+                ("gog:1".into(), game("Witcher 3", 600)),
+                ("gog:2".into(), game("Cyberpunk", 120)),
+                ("gog:3".into(), game("Galaxy Only", 30)),
+            ]),
+            epic: HashMap::from([("epic:a".into(), game("Hades", 400))]),
+        };
+        let h = HeroicLibrary {
+            gog: HashMap::from([
+                ("gog:1".into(), game("Witcher 3", 200)),
+                ("gog:2".into(), game("Cyberpunk", 300)),
+                ("gog:4".into(), game("Heroic Only", 45)),
+            ]),
+            epic: HashMap::from([
+                ("epic:a".into(), game("Hades", 100)),
+                ("epic:b".into(), game("Control", 50)),
+            ]),
+        };
+        let (lib, gog, epic) = merged(g, h);
+        assert_eq!((gog, epic), (LocalSource::Galaxy, LocalSource::Heroic));
+        assert_eq!(lib.gog.len(), 4);
+        assert_eq!(lib.gog["gog:1"].playtime_minutes, 600);
+        assert_eq!(lib.gog["gog:2"].playtime_minutes, 300);
+        assert_eq!(lib.gog["gog:3"].playtime_minutes, 30);
+        assert_eq!(lib.gog["gog:4"].playtime_minutes, 45);
+        assert_eq!(lib.epic.len(), 2);
+        assert_eq!(lib.epic["epic:a"].playtime_minutes, 400);
+        assert_eq!(lib.epic["epic:b"].playtime_minutes, 50);
     }
 }

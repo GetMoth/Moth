@@ -1265,5 +1265,6 @@
  "One device shows a code, the other types it.": "Viena ierīce rāda kodu, otra to ievada.",
  "GitHub didn't let Moth add the star.": "GitHub neļāva Moth pievienot zvaigzni.",
  "You can star Moth at {} instead.": "Vari dot Moth zvaigzni vietnē {}.",
- "Open GitHub": "Atvērt GitHub"
+ "Open GitHub": "Atvērt GitHub",
+ "Without a Steam key, only games you have played on this computer are listed, so the list may be incomplete.": "Bez Steam atslēgas tiek rādītas tikai spēles, ko esi spēlējis šajā datorā, tāpēc saraksts var būt nepilnīgs."
 }

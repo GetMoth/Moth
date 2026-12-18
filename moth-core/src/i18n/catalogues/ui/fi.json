@@ -1230,5 +1230,6 @@
  "One device shows a code, the other types it.": "Toinen laite näyttää koodin, toinen kirjoittaa sen.",
  "GitHub didn't let Moth add the star.": "GitHub ei antanut Mothin lisätä tähteä.",
  "You can star Moth at {} instead.": "Voit antaa Mothille tähden sen sijaan osoitteessa {}.",
- "Open GitHub": "Avaa GitHub"
+ "Open GitHub": "Avaa GitHub",
+ "Without a Steam key, only games you have played on this computer are listed, so the list may be incomplete.": "Ilman Steam-avainta näytetään vain pelit, joita olet pelannut tällä tietokoneella, joten luettelo voi olla puutteellinen."
 }

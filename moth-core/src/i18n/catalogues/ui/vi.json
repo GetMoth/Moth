@@ -1192,5 +1192,6 @@
  "One device shows a code, the other types it.": "Một thiết bị hiện mã, thiết bị kia nhập mã.",
  "GitHub didn't let Moth add the star.": "GitHub không cho Moth gắn sao.",
  "You can star Moth at {} instead.": "Bạn có thể gắn sao cho Moth tại {}.",
- "Open GitHub": "Mở GitHub"
+ "Open GitHub": "Mở GitHub",
+ "Without a Steam key, only games you have played on this computer are listed, so the list may be incomplete.": "Nếu không có khóa Steam, chỉ các trò bạn từng chơi trên máy tính này được liệt kê, nên danh sách có thể chưa đầy đủ."
 }

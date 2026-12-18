@@ -1192,5 +1192,6 @@
  "One device shows a code, the other types it.": "一台设备显示代码，另一台输入。",
  "GitHub didn't let Moth add the star.": "GitHub 未允许 Moth 添加星标。",
  "You can star Moth at {} instead.": "你可以改为在 {} 上给 Moth 点星。",
- "Open GitHub": "打开 GitHub"
+ "Open GitHub": "打开 GitHub",
+ "Without a Steam key, only games you have played on this computer are listed, so the list may be incomplete.": "没有 Steam 密钥时，只会列出你在这台电脑上玩过的游戏，因此列表可能不完整。"
 }

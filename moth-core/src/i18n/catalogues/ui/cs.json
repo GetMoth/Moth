@@ -1297,5 +1297,6 @@
  "One device shows a code, the other types it.": "Jedno zařízení ukáže kód, druhé ho napíše.",
  "GitHub didn't let Moth add the star.": "GitHub nepovolil Moth přidat hvězdu.",
  "You can star Moth at {} instead.": "Hvězdu pro Moth můžeš přidat na {}.",
- "Open GitHub": "Otevřít GitHub"
+ "Open GitHub": "Otevřít GitHub",
+ "Without a Steam key, only games you have played on this computer are listed, so the list may be incomplete.": "Bez klíče Steamu jsou uvedeny jen hry, které jsi hrál na tomto počítači, takže seznam může být neúplný."
 }

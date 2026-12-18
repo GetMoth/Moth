@@ -1192,5 +1192,6 @@
  "One device shows a code, the other types it.": "一方の端末がコードを表示し、もう一方が入力します。",
  "GitHub didn't let Moth add the star.": "GitHub により Moth からのスター追加が拒否されました。",
  "You can star Moth at {} instead.": "代わりに {} で Moth にスターを付けられます。",
- "Open GitHub": "GitHub を開く"
+ "Open GitHub": "GitHub を開く",
+ "Without a Steam key, only games you have played on this computer are listed, so the list may be incomplete.": "Steam キーがない場合、このコンピューターで遊んだゲームだけが表示されるため、一覧が不完全なことがあります。"
 }

@@ -1220,5 +1220,6 @@
  "One device shows a code, the other types it.": "Bir cihaz kod gösterir, diğeri onu yazar.",
  "GitHub didn't let Moth add the star.": "GitHub, Moth'un yıldız eklemesine izin vermedi.",
  "You can star Moth at {} instead.": "Bunun yerine {} adresinde Moth'a yıldız verebilirsin.",
- "Open GitHub": "GitHub'ı aç"
+ "Open GitHub": "GitHub'ı aç",
+ "Without a Steam key, only games you have played on this computer are listed, so the list may be incomplete.": "Steam anahtarı olmadan yalnızca bu bilgisayarda oynadığın oyunlar listelenir, bu yüzden liste eksik olabilir."
 }

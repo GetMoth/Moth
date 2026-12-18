@@ -1356,5 +1356,6 @@
  "One device shows a code, the other types it.": "يعرض جهاز رمزًا ويكتبه الجهاز الآخر.",
  "GitHub didn't let Moth add the star.": "لم يسمح GitHub لـ Moth بإضافة النجمة.",
  "You can star Moth at {} instead.": "يمكنك إعطاء Moth نجمة على {} بدلاً من ذلك.",
- "Open GitHub": "افتح GitHub"
+ "Open GitHub": "افتح GitHub",
+ "Without a Steam key, only games you have played on this computer are listed, so the list may be incomplete.": "دون مفتاح Steam، لا تُعرض سوى الألعاب التي لعبتها على هذا الحاسوب، لذا قد تكون القائمة غير مكتملة."
 }

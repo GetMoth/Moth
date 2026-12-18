@@ -1230,5 +1230,6 @@
  "One device shows a code, the other types it.": "Az egyik eszköz kódot mutat, a másik beírja.",
  "GitHub didn't let Moth add the star.": "A GitHub nem engedte, hogy a Moth hozzáadja a csillagot.",
  "You can star Moth at {} instead.": "Csillagot adhatsz a Moth-nak közvetlenül itt: {}.",
- "Open GitHub": "GitHub megnyitása"
+ "Open GitHub": "GitHub megnyitása",
+ "Without a Steam key, only games you have played on this computer are listed, so the list may be incomplete.": "Steam-kulcs nélkül csak azok a játékok jelennek meg, amelyeket ezen a számítógépen játszottál, ezért a lista hiányos lehet."
 }

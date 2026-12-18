@@ -1254,5 +1254,6 @@
  "One device shows a code, the other types it.": "מכשיר אחד מציג קוד, והשני מקליד אותו.",
  "GitHub didn't let Moth add the star.": "‏GitHub לא איפשר ל-Moth להוסיף את הכוכב.",
  "You can star Moth at {} instead.": "אפשר לתת ל-Moth כוכב ב-{} במקום זאת.",
- "Open GitHub": "פתיחת GitHub"
+ "Open GitHub": "פתיחת GitHub",
+ "Without a Steam key, only games you have played on this computer are listed, so the list may be incomplete.": "בלי מפתח Steam מופיעים רק משחקים ששיחקת בהם במחשב הזה, ולכן הרשימה עלולה להיות חלקית."
 }

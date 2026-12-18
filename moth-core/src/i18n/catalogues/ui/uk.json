@@ -1299,5 +1299,6 @@
  "One device shows a code, the other types it.": "Один пристрій показує код, інший його вводить.",
  "GitHub didn't let Moth add the star.": "GitHub не дозволив Moth поставити зірку.",
  "You can star Moth at {} instead.": "Можна поставити Moth зірку на {}.",
- "Open GitHub": "Відкрити GitHub"
+ "Open GitHub": "Відкрити GitHub",
+ "Without a Steam key, only games you have played on this computer are listed, so the list may be incomplete.": "Без ключа Steam показуються лише ігри, у які ти грав на цьому комп’ютері, тож список може бути неповним."
 }

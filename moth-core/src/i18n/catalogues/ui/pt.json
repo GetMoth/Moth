@@ -1254,5 +1254,6 @@
  "One device shows a code, the other types it.": "Um dispositivo mostra um código, o outro digita.",
  "GitHub didn't let Moth add the star.": "O GitHub não deixou o Moth adicionar a estrela.",
  "You can star Moth at {} instead.": "Você pode dar uma estrela ao Moth em {}.",
- "Open GitHub": "Abrir o GitHub"
+ "Open GitHub": "Abrir o GitHub",
+ "Without a Steam key, only games you have played on this computer are listed, so the list may be incomplete.": "Sem uma chave da Steam, só aparecem os jogos que você jogou neste computador, então a lista pode estar incompleta."
 }

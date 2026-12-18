@@ -1230,5 +1230,6 @@
  "One device shows a code, the other types it.": "Üks seade näitab koodi, teine sisestab selle.",
  "GitHub didn't let Moth add the star.": "GitHub ei lasknud Mothil tähte lisada.",
  "You can star Moth at {} instead.": "Saad anda Mothile tähe hoopis lehel {}.",
- "Open GitHub": "Ava GitHub"
+ "Open GitHub": "Ava GitHub",
+ "Without a Steam key, only games you have played on this computer are listed, so the list may be incomplete.": "Ilma Steami võtmeta kuvatakse ainult mängud, mida oled selles arvutis mänginud, seega võib loend olla mittetäielik."
 }

@@ -13,7 +13,7 @@ import { Icon } from "../../components/Icon";
 import { Input } from "../../components/Input";
 import { useToast } from "../../components/toast-context";
 import { Dust } from "../../fx";
-import { num, tp } from "../../i18n/t";
+import { num, t, tp } from "../../i18n/t";
 import { useSync } from "../../shell/sync";
 import { startSteamAfter } from "./steamRefresh";
 import { messageOf } from "../../shell/useUndoable";
@@ -524,6 +524,8 @@ export function SteamLibrary({ copy, privateCopy, onBack, onNext, onConnected }:
     withKey = false;
   }
 
+  const incomplete = (scene === "several" || scene === "found") && (read?.accounts.length ?? 0) > 1 && !keyed;
+
   return (
     <>
       <Dust n={46} />
@@ -542,6 +544,7 @@ export function SteamLibrary({ copy, privateCopy, onBack, onNext, onConnected }:
             </span>
           )}
           {body && <p className="fr-body">{body}</p>}
+          {incomplete && <p className="fr-body">{t("Without a Steam key, only games you have played on this computer are listed, so the list may be incomplete.")}</p>}
         </div>
         {middle}
         <div className="fr-actions fr-actions-start">

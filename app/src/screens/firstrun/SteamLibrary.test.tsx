@@ -414,3 +414,45 @@ describe("a headline whose translation has no line break", () => {
     expect(heading.textContent).toBe("Found your Steam library");
   });
 });
+
+describe("more than one Steam account on this computer", () => {
+  const NOTE = "Without a Steam key, only games you have played on this computer are listed, so the list may be incomplete.";
+
+  it("says the list may be incomplete while choosing an account", async () => {
+    scene("several");
+    const { dialog } = await open("Which Steam account is yours?");
+    expect(within(dialog).getByText(NOTE)).toBeInTheDocument();
+  });
+
+  it("says the list may be incomplete on found when multiple accounts exist and no key is added, and hides it with a key or one account", async () => {
+    const accounts = [
+      { id: "76561198000000001", display_name: "Mira_88", last_signed_in: 0n, days_ago: 0 },
+      { id: "76561198000000002", display_name: "dusk.owl", last_signed_in: 0n, days_ago: 20 },
+    ];
+    const base: SteamLibraryRead = {
+      state: "found",
+      accounts,
+      chosen: "76561198000000001",
+      games: 12,
+      minutes: 600n,
+      installed: 4,
+      covers: [],
+      folder_custom: false,
+      key: { state: "none", owned: null, shared: null },
+    };
+    const first = await open(FOUND, { getSteamLibrary: () => Promise.resolve(base) });
+    expect(within(first.dialog).getByText(NOTE)).toBeInTheDocument();
+    first.unmount();
+
+    const withKey = await open(FOUND, {
+      getSteamLibrary: () => Promise.resolve({ ...base, key: { state: "added", owned: 50, shared: 0 } }),
+    });
+    expect(within(withKey.dialog).queryByText(NOTE)).toBeNull();
+    withKey.unmount();
+
+    const single = await open(FOUND, {
+      getSteamLibrary: () => Promise.resolve({ ...base, accounts: [accounts[0]!] }),
+    });
+    expect(within(single.dialog).queryByText(NOTE)).toBeNull();
+  });
+});

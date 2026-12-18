@@ -1192,5 +1192,6 @@
  "One device shows a code, the other types it.": "한 기기가 코드를 보여 주고, 다른 기기가 입력합니다.",
  "GitHub didn't let Moth add the star.": "GitHub에서 Moth가 별을 추가하지 못하게 했습니다.",
  "You can star Moth at {} instead.": "대신 {}에서 Moth에 별을 줄 수 있습니다.",
- "Open GitHub": "GitHub 열기"
+ "Open GitHub": "GitHub 열기",
+ "Without a Steam key, only games you have played on this computer are listed, so the list may be incomplete.": "Steam 키가 없으면 이 컴퓨터에서 플레이한 게임만 표시되므로 목록이 완전하지 않을 수 있어요."
 }
