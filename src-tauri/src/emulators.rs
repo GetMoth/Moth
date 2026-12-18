@@ -697,8 +697,72 @@ fn discover_retroarch_folders(paths: &moth_core::installed::locations::PathEnv) 
     out
 }
 
+fn discover_rom_root_folders(roots: Vec<PathBuf>, seen_folders: &mut HashSet<PathBuf>, out: &mut Vec<(String, System)>) {
+    let mut seen_roots = HashSet::new();
+    for root in roots {
+        if !root.is_dir() {
+            continue;
+        }
+        let canon_root = std::fs::canonicalize(&root).unwrap_or_else(|_| root.clone());
+        if !seen_roots.insert(canon_root) {
+            continue;
+        }
+        let Ok(entries) = std::fs::read_dir(&root) else { continue };
+        let mut subs: Vec<(String, PathBuf)> = entries
+            .flatten()
+            .filter(|e| e.file_type().is_ok_and(|t| t.is_dir()))
+            .map(|e| (e.file_name().to_string_lossy().into_owned(), e.path()))
+            .collect();
+        subs.sort();
+        for (name, sub) in subs {
+            let Some(system) = emulation::system_from_folder_name(&name) else { continue };
+            let canon = std::fs::canonicalize(&sub).unwrap_or_else(|_| sub.clone());
+            if seen_folders.contains(&canon) {
+                continue;
+            }
+            let walked = walk(&sub);
+            if emulation::games_in(system, &walked.files).is_empty() {
+                continue;
+            }
+            seen_folders.insert(canon);
+            out.push((crate::installed_scan::strip_verbatim(&sub.to_string_lossy()), system));
+        }
+    }
+}
+
+fn discover_emudeck_folders(paths: &moth_core::installed::locations::PathEnv, seen_folders: &mut HashSet<PathBuf>, out: &mut Vec<(String, System)>) {
+    let loc = moth_core::installed::locations::locations(paths);
+    let mut roots: Vec<PathBuf> = loc.emudeck_roms.into_iter().map(PathBuf::from).collect();
+    if paths.os == moth_core::launch::Os::Linux {
+        if let Ok(entries) = std::fs::read_dir("/run/media/deck") {
+            let mut extra: Vec<PathBuf> = entries
+                .flatten()
+                .filter(|e| e.file_type().is_ok_and(|t| t.is_dir()))
+                .map(|e| e.path().join("Emulation/roms"))
+                .collect();
+            extra.sort();
+            roots.extend(extra);
+        }
+    }
+    for settings in loc.emudeck_settings {
+        let p = Path::new(&settings);
+        if let Ok(text) = crate::bounded::read_file_text(p, crate::bounded::LAUNCHER_FILE) {
+            if let Some(roms) = emulation::emudeck_roms_path(&text, paths.home.as_deref()) {
+                roots.push(PathBuf::from(roms));
+            }
+        }
+    }
+    discover_rom_root_folders(roots, seen_folders, out);
+}
+
 pub fn discover_folders(paths: &moth_core::installed::locations::PathEnv) -> Vec<(String, System)> {
-    discover_retroarch_folders(paths)
+    let mut out = discover_retroarch_folders(paths);
+    let mut seen: HashSet<PathBuf> = out
+        .iter()
+        .map(|(p, _)| std::fs::canonicalize(p).unwrap_or_else(|_| PathBuf::from(p)))
+        .collect();
+    discover_emudeck_folders(paths, &mut seen, &mut out);
+    out
 }
 
 pub fn sync_discovered_folders(conn: &Connection, paths: &moth_core::installed::locations::PathEnv) -> Result<usize, String> {
@@ -1286,5 +1350,57 @@ mod tests {
 
         std::fs::remove_dir_all(home).ok();
     }
+
+    #[test]
+    fn emudeck_finds_non_empty_system_folders_from_default_and_settings_paths() {
+        let home = temp("emudeck-auto");
+        let snes_dir = home.join("Emulation/roms/snes");
+        let empty_ps2 = home.join("Emulation/roms/ps2");
+        let sd_gc = home.join("SDCard/Emulation/roms/gc");
+        let sd_psx = home.join("SDCard/Emulation/roms/psx");
+        std::fs::create_dir_all(&snes_dir).unwrap();
+        std::fs::create_dir_all(&empty_ps2).unwrap();
+        std::fs::create_dir_all(&sd_gc).unwrap();
+        std::fs::create_dir_all(&sd_psx).unwrap();
+        std::fs::write(snes_dir.join("Chrono Trigger (USA).sfc"), b"x").unwrap();
+        std::fs::write(empty_ps2.join("systeminfo.txt"), b"placeholder").unwrap();
+        std::fs::write(sd_gc.join("Melee (USA).rvz"), b"x").unwrap();
+        std::fs::write(sd_psx.join("FF7.chd"), b"x").unwrap();
+
+        let cfg_dir = home.join("emudeck");
+        std::fs::create_dir_all(&cfg_dir).unwrap();
+        std::fs::write(cfg_dir.join("settings.sh"), "export romsPath=\"$HOME/SDCard/Emulation/roms\"\n").unwrap();
+
+        let mut conn = crate::db::open(Path::new(":memory:")).unwrap();
+        let env = crate::installed_scan::Env {
+            paths: moth_core::installed::locations::PathEnv {
+                os: moth_core::launch::Os::Linux,
+                home: Some(home.to_string_lossy().into_owned()),
+                vars: Default::default(),
+            },
+            epic_wine_prefix: None,
+            folders: vec![],
+            launchers: Default::default(),
+            registry: Box::new(crate::installed_scan::NoRegistry),
+        };
+        let wiping = crate::wiping::Wiping::default();
+        crate::installed_run::run_scan(&mut conn, &env, &wiping).unwrap();
+
+        let mut folders = load_folders(&conn).unwrap();
+        folders.sort_by(|a, b| a.0.cmp(&b.0));
+        let mut expected = vec![
+            (snes_dir.to_string_lossy().into_owned(), System::Snes),
+            (sd_gc.to_string_lossy().into_owned(), System::Gc),
+            (sd_psx.to_string_lossy().into_owned(), System::Ps1),
+        ];
+        expected.sort_by(|a, b| a.0.cmp(&b.0));
+        assert_eq!(folders, expected);
+        assert!(game(&conn, "emu:snes:chrono-trigger-usa").unwrap().is_some());
+        assert!(game(&conn, "emu:gc:melee-usa").unwrap().is_some());
+        assert!(game(&conn, "emu:ps1:ff7").unwrap().is_some());
+
+        std::fs::remove_dir_all(home).ok();
+    }
 }
+
 

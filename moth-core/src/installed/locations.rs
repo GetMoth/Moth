@@ -65,6 +65,10 @@ pub struct Locations {
     pub faugus: Vec<String>,
     /// RetroArch playlist directories (`.lpl` files).
     pub retroarch_playlists: Vec<String>,
+    /// EmuDeck default ROM roots.
+    pub emudeck_roms: Vec<String>,
+    /// EmuDeck settings files (`settings.sh` on Linux/Steam Deck, `settings.ps1` on Windows).
+    pub emudeck_settings: Vec<String>,
 }
 
 fn some(items: impl IntoIterator<Item = Option<String>>) -> Vec<String> {
@@ -104,6 +108,13 @@ fn linux(env: &PathEnv) -> Locations {
             data("Steam/steamapps/common/RetroArch/playlists"),
             env.under_home(".var/app/com.valvesoftware.Steam/.local/share/Steam/steamapps/common/RetroArch/playlists"),
         ]),
+        emudeck_roms: some([env.under_home("Emulation/roms"), env.home.as_deref().filter(|h| !h.is_empty()).map(|_| "/run/media/mmcblk0p1/Emulation/roms".into())]),
+        emudeck_settings: some([
+            env.under_home("emudeck/settings.sh"),
+            env.under_home(".config/EmuDeck/settings.sh"),
+            config("EmuDeck/settings.sh"),
+            env.under_home(".var/app/com.emudeck.EmuDeck/config/EmuDeck/settings.sh"),
+        ]),
         ..Locations::default()
     }
 }
@@ -124,6 +135,8 @@ fn windows(env: &PathEnv) -> Locations {
             Some(r"C:\Program Files (x86)\Steam\steamapps\common\RetroArch\playlists".into()),
             Some(r"C:\Program Files\Steam\steamapps\common\RetroArch\playlists".into()),
         ]),
+        emudeck_roms: some([env.under_home("Emulation/roms")]),
+        emudeck_settings: some([env.under_home("emudeck/settings.ps1"), roaming("EmuDeck/settings.ps1")]),
         ..Locations::default()
     }
 }
@@ -190,6 +203,9 @@ mod tests {
         assert!(l.retroarch_playlists.contains(&"/home/mira/.config/retroarch/playlists".to_string()));
         assert!(l.retroarch_playlists.contains(&"/home/mira/.var/app/org.libretro.RetroArch/config/retroarch/playlists".to_string()));
         assert!(l.retroarch_playlists.contains(&"/home/mira/.local/share/Steam/steamapps/common/RetroArch/playlists".to_string()));
+        assert_eq!(l.emudeck_roms, ["/home/mira/Emulation/roms", "/run/media/mmcblk0p1/Emulation/roms"]);
+        assert!(l.emudeck_settings.contains(&"/home/mira/emudeck/settings.sh".to_string()));
+        assert!(l.emudeck_settings.contains(&"/home/mira/.config/EmuDeck/settings.sh".to_string()));
     }
 
     #[test]

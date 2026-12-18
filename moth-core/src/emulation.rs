@@ -935,6 +935,71 @@ pub fn retroarch_playlist_folders(playlist_stem: &str, text: &str) -> Vec<(Strin
     out
 }
 
+pub fn system_from_folder_name(name: &str) -> Option<System> {
+    match name.trim().to_ascii_lowercase().as_str() {
+        "snes" | "sfc" | "superfamicom" | "snesna" | "sneshd" => Some(System::Snes),
+        "psx" | "ps1" => Some(System::Ps1),
+        "ps2" => Some(System::Ps2),
+        "gc" | "gamecube" | "wii" => Some(System::Gc),
+        "psp" => Some(System::Psp),
+        "gba" => Some(System::Gba),
+        "nds" => Some(System::Nds),
+        "ps3" => Some(System::Ps3),
+        _ => None,
+    }
+}
+
+pub fn expand_home_path(raw: &str, home: Option<&str>) -> Option<String> {
+    let mut s = raw.trim().to_string();
+    if s.is_empty() {
+        return None;
+    }
+    if let Some(h) = home {
+        let h_trimmed = h.trim_end_matches(['/', '\\']);
+        if s == "~" {
+            s = h_trimmed.to_string();
+        } else if let Some(rest) = s.strip_prefix("~/").or_else(|| s.strip_prefix("~\\")) {
+            let sep = if h.contains('\\') { '\\' } else { '/' };
+            s = format!("{h_trimmed}{sep}{rest}");
+        }
+        for token in ["$HOME", "${HOME}", "%HOME%", "%USERPROFILE%", "$env:USERPROFILE", "${env:USERPROFILE}"] {
+            if s.contains(token) {
+                s = s.replace(token, h_trimmed);
+            }
+        }
+    }
+    if s.starts_with('$') || s.starts_with('%') {
+        return None;
+    }
+    Some(s)
+}
+
+pub fn emudeck_roms_path(settings_text: &str, home: Option<&str>) -> Option<String> {
+    let mut found = None;
+    for raw_line in settings_text.lines() {
+        let line = raw_line.trim();
+        if line.is_empty() || line.starts_with('#') {
+            continue;
+        }
+        let line = line.strip_prefix("export ").map(str::trim_start).unwrap_or(line);
+        let Some((lhs, rhs)) = line.split_once('=') else { continue };
+        let key = lhs.trim().trim_start_matches('$');
+        if !key.eq_ignore_ascii_case("romsPath") {
+            continue;
+        }
+        let val = rhs.trim();
+        let unquoted = if (val.starts_with('"') && val.ends_with('"') && val.len() >= 2) || (val.starts_with('\'') && val.ends_with('\'') && val.len() >= 2) {
+            &val[1..val.len() - 1]
+        } else {
+            val.split('#').next().unwrap_or(val).trim()
+        };
+        if let Some(expanded) = expand_home_path(unquoted, home) {
+            found = Some(expanded);
+        }
+    }
+    found
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1234,5 +1299,19 @@ mod tests {
         assert_eq!(retroarch_playlist_folders("Custom", legacy), vec![("/home/deck/ROMs/gba".to_string(), System::Gba)]);
         assert_eq!(retroarch_playlist_folders("Nintendo - GameCube", "{\"items\": [{\"path\": \"/roms/gc/Melee.rvz\"}]}"), vec![("/roms/gc".to_string(), System::Gc)]);
     }
+
+    #[test]
+    fn emudeck_settings_and_system_subfolders_are_parsed() {
+        assert_eq!(emudeck_roms_path("export romsPath=\"$HOME/Emulation/roms\"\n", Some("/home/deck")), Some("/home/deck/Emulation/roms".into()));
+        assert_eq!(emudeck_roms_path("romsPath='/run/media/mmcblk0p1/Emulation/roms'\n", Some("/home/deck")), Some("/run/media/mmcblk0p1/Emulation/roms".into()));
+        assert_eq!(emudeck_roms_path("$romsPath = \"%USERPROFILE%\\Emulation\\roms\"\n", Some(r"C:\Users\mira")), Some(r"C:\Users\mira\Emulation\roms".into()));
+        assert_eq!(emudeck_roms_path("# romsPath=\"/ignored\"\n", Some("/home/deck")), None);
+        assert_eq!(system_from_folder_name("snes"), Some(System::Snes));
+        assert_eq!(system_from_folder_name("psx"), Some(System::Ps1));
+        assert_eq!(system_from_folder_name("gamecube"), Some(System::Gc));
+        assert_eq!(system_from_folder_name("wii"), Some(System::Gc));
+        assert_eq!(system_from_folder_name("atari2600"), None);
+    }
 }
+
 
