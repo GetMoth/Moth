@@ -56,7 +56,7 @@ pub(crate) fn state_input(state: &AppState, conn: &Connection) -> StateInput {
         event_log_heads: heads,
         own_device: crate::session_events::device_id(conn).ok().map(|d| d.as_str().to_string()),
         needs_repair: crate::needs_repair::is_set(conn),
-        failing_migration_step: crate::report_state::failing_step(),
+        failing_migration_step: crate::reports::state::failing_step(),
     }
 }
 
@@ -101,7 +101,7 @@ pub(crate) fn trigger_for(state: &AppState, problem: Option<&str>, conn: &Connec
         }
     }
     if crate::needs_repair::is_set(conn) {
-        return Trigger::Catalog { kind: CatalogKind::SyncPausedForRepair, step: crate::report_state::failing_step() };
+        return Trigger::Catalog { kind: CatalogKind::SyncPausedForRepair, step: crate::reports::state::failing_step() };
     }
     Trigger::Manual
 }
@@ -212,10 +212,10 @@ pub async fn send_report(app: AppHandle, note: Option<String>, problem: Option<S
     tauri::async_runtime::spawn_blocking(move || {
         let state = app.state::<AppState>();
         let bundle = bundle_from_request(&state, note.clone(), problem.clone())?;
-        let outcome = crate::report_seam::post(state.open_read().map(|c| crate::repo::language(&c)).unwrap_or_default(), &rb::to_json(&bundle));
+        let outcome = crate::reports::seam::post(state.open_read().map(|c| crate::repo::language(&c)).unwrap_or_default(), &rb::to_json(&bundle));
         note_send(&note, &problem, &bundle, outcome.result == SendResult::Sent);
         if outcome.result == SendResult::Sent {
-            crate::auto_report::remember_sent(&state, &bundle, false, &outcome);
+            crate::reports::auto::remember_sent(&state, &bundle, false, &outcome);
         }
         Ok(outcome)
     })
@@ -225,14 +225,14 @@ pub async fn send_report(app: AppHandle, note: Option<String>, problem: Option<S
 
 #[tauri::command(async)]
 pub fn get_sent_report_preview(state: State<AppState>, id: String) -> IpcResult<SentPreview> {
-    let (entry, bundle) = crate::auto_report::sent_report(&state, &id).ok_or_else(|| crate::ipc::IpcError::localized(crate::change_cover::lang_of(&state), "That report is no longer on this device."))?;
-    Ok(rp::sent_preview(state.open_read().map(|c| crate::repo::language(&c)).unwrap_or_default(), &entry, &bundle, crate::auto_report::local_offset_minutes()))
+    let (entry, bundle) = crate::reports::auto::sent_report(&state, &id).ok_or_else(|| crate::ipc::IpcError::localized(crate::change_cover::lang_of(&state), "That report is no longer on this device."))?;
+    Ok(rp::sent_preview(state.open_read().map(|c| crate::repo::language(&c)).unwrap_or_default(), &entry, &bundle, crate::reports::auto::local_offset_minutes()))
 }
 
 #[tauri::command]
 pub async fn save_sent_report_to_file(app: AppHandle, id: String) -> IpcResult<Option<String>> {
     let state = app.state::<AppState>();
-    let (_, bundle) = crate::auto_report::sent_report(&state, &id).ok_or_else(|| crate::ipc::IpcError::localized(crate::change_cover::lang_of(&state), "That report is no longer on this device."))?;
+    let (_, bundle) = crate::reports::auto::sent_report(&state, &id).ok_or_else(|| crate::ipc::IpcError::localized(crate::change_cover::lang_of(&state), "That report is no longer on this device."))?;
     save_text(&app, rp::text(&bundle)).await
 }
 
@@ -277,7 +277,7 @@ mod tests {
 
     #[test]
     fn saving_after_a_failed_send_is_wired_into_both_commands() {
-        let src = include_str!("report_gather.rs");
+        let src = include_str!("gather.rs");
         let send = crate::test_support::body_of(src, "pub async fn send_report(");
         assert!(send.contains("note_send(&note, &problem, &bundle"), "send_report must keep a failed bundle");
         let save = crate::test_support::body_of(src, "pub async fn save_report_to_file(");

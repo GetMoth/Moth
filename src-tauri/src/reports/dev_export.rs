@@ -105,21 +105,21 @@ fn log_files(dir: &Path) -> Vec<(String, String)> {
 pub(crate) fn input(state: &AppState, include_titles: bool) -> Result<DevInput, String> {
     let conn = state.open_read()?;
     let dir = crate::problems::logs_dir_for(&state.repo_root);
-    let tail = crate::report_gather::log_lines(&dir);
+    let tail = crate::reports::gather::log_lines(&dir);
     let (library, names) = library(&conn);
-    let heads = crate::report_gather::event_log_heads(&conn);
+    let heads = crate::reports::gather::event_log_heads(&conn);
     let mut drift = vec![];
     for (area, diffs) in crate::set_events::drift(&conn).unwrap_or_default() {
         drift.extend(diffs.into_iter().map(|d| format!("{area}: {d}")));
     }
     Ok(DevInput {
-        report: BundleInput { trigger: Trigger::Manual, app_version: env!("CARGO_PKG_VERSION").to_string(), os: std::env::consts::OS.to_string(), sync_trace: moth_core::diag_log::sync_trace(&tail), log_lines: tail, state: crate::report_gather::state_input(state, &conn), note: None },
+        report: BundleInput { trigger: Trigger::Manual, app_version: env!("CARGO_PKG_VERSION").to_string(), os: std::env::consts::OS.to_string(), sync_trace: moth_core::diag_log::sync_trace(&tail), log_lines: tail, state: crate::reports::gather::state_input(state, &conn), note: None },
         include_titles,
         device: crate::diag::device_short().unwrap_or_else(|| "device".into()),
         platform: std::env::consts::OS.to_string(),
         stamp: chrono::Local::now().format("%Y%m%d-%H%M").to_string(),
         logs: log_files(&dir),
-        last_check: crate::check_device::last(&dir),
+        last_check: crate::reports::check_device::last(&dir),
         sessions: sessions(&conn, &names),
         library,
         platform_state: platform_state(state),

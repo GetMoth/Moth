@@ -79,13 +79,13 @@ fn send_if_allowed(state: &AppState, trigger: Trigger) {
     if !enabled(state) {
         return;
     }
-    let Ok(bundle) = crate::report_gather::bundle_for(state, trigger, None) else { return };
+    let Ok(bundle) = crate::reports::gather::bundle_for(state, trigger, None) else { return };
     let fp = rb::fingerprint(&bundle);
     if recently_tried(&fp) || !rb::may_send_automatically(&load(&doc_path(state)).history, &fp, &now()) {
         return;
     }
     mark_tried(&fp);
-    let outcome = crate::report_seam::post(state.open_read().map(|c| crate::repo::language(&c)).unwrap_or_default(), &rb::to_json(&bundle));
+    let outcome = crate::reports::seam::post(state.open_read().map(|c| crate::repo::language(&c)).unwrap_or_default(), &rb::to_json(&bundle));
     if outcome.result == SendResult::Sent {
         remember_sent(state, &bundle, true, &outcome);
     }
@@ -204,7 +204,7 @@ mod tests {
         let state = scratch("tried");
         turn_on(&state, true);
         let trigger = || Trigger::Catalog { kind: CatalogKind::UnreadableChunk, step: Some("tried-test".into()) };
-        let bundle = crate::report_gather::bundle_for(&state, trigger(), None).unwrap();
+        let bundle = crate::reports::gather::bundle_for(&state, trigger(), None).unwrap();
         mark_tried(&rb::fingerprint(&bundle));
         send_if_allowed(&state, trigger());
         assert!(load(&doc_path(&state)).history.is_empty());
@@ -214,7 +214,7 @@ mod tests {
     #[test]
     fn a_sent_report_is_remembered_and_the_history_can_be_cleared() {
         let state = scratch("history");
-        let bundle = crate::report_gather::bundle_for(&state, Trigger::Manual, None).unwrap();
+        let bundle = crate::reports::gather::bundle_for(&state, Trigger::Manual, None).unwrap();
         let outcome = moth_core::error_catalog::send_outcome(moth_core::i18n::Lang::English, Some(201), Some("r1".into()), Some(7));
         remember_sent(&state, &bundle, false, &outcome);
         let doc = load(&doc_path(&state));
@@ -228,7 +228,7 @@ mod tests {
     #[test]
     fn the_stored_copy_is_the_scrubbed_bundle_and_the_history_keeps_twenty() {
         let state = scratch("cap");
-        let bundle = crate::report_gather::bundle_for(&state, Trigger::Manual, Some("note".into())).unwrap();
+        let bundle = crate::reports::gather::bundle_for(&state, Trigger::Manual, Some("note".into())).unwrap();
         let outcome = moth_core::error_catalog::send_outcome(moth_core::i18n::Lang::English, Some(201), None, None);
         for _ in 0..(rb::MAX_HISTORY + 5) {
             remember_sent(&state, &bundle, true, &outcome);

@@ -41,7 +41,7 @@ pub fn degrade_on_mismatch(conn: &Connection, step: &str, result: anyhow::Result
             let first_lines: String = format!("{e:#}").lines().take(5).collect::<Vec<_>>().join("\n");
             log::error!("open: {step} skipped: {first_lines}");
             crate::problems::record_catalog(ProblemKind::Sync, CatalogKind::SyncPausedForRepair, Some(&format!("{step} skipped\n{first_lines}")));
-            crate::report_state::set_failing_step(step);
+            crate::reports::state::set_failing_step(step);
             FLAGGED.lock().unwrap_or_else(|p| p.into_inner()).get_or_insert_with(HashSet::new).insert(key(conn));
             Ok(())
         }

@@ -87,14 +87,14 @@ fn transport(configured: bool, name: &str) -> TransportState {
 }
 
 fn sync(lang: Lang, state: &AppState, conn: &Connection) -> Vec<CheckLine> {
-    let fingerprint = crate::report_gather::secrets_fingerprint(&state.data_dir);
+    let fingerprint = crate::reports::gather::secrets_fingerprint(&state.data_dir);
     let own = crate::session_events::device_id(conn).ok().map(|d| d.as_str().to_string());
     let folder = crate::device_sync::chosen_folder(conn).ok().flatten();
     let listening = crate::lan_sync::listening(conn).unwrap_or(false);
     let lan_peers = !crate::lan_sync::peers(conn).unwrap_or_default().is_empty();
     vec![
         sc::fingerprint_line(lang, fingerprint.as_deref()),
-        sc::heads_line(lang, &crate::report_gather::event_log_heads(conn), own.as_deref()),
+        sc::heads_line(lang, &crate::reports::gather::event_log_heads(conn), own.as_deref()),
         sc::transport_line(lang, "folder", &transport(folder.is_some(), "folder")),
         sc::transport_line(lang, "drive", &transport(crate::drive_sync::connected(&state.data_dir), "drive")),
         sc::transport_line(lang, "lan", &transport(listening || lan_peers, "lan")),

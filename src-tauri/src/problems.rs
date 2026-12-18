@@ -88,7 +88,7 @@ pub fn record_catalog(kind: ProblemKind, catalog: CatalogKind, detail: Option<&s
     if let Some(dir) = logs() {
         record_catalog_in(dir, kind, catalog, detail);
     }
-    crate::auto_report::notify(kind, Some(catalog), detail.unwrap_or_default());
+    crate::reports::auto::notify(kind, Some(catalog), detail.unwrap_or_default());
 }
 
 /// A problem's cause went away. The Help list shows the row as fixed for a moment, then drops it.
@@ -164,7 +164,7 @@ pub fn record(kind: ProblemKind, message: &str, detail: Option<&str>) {
     if let Some(dir) = logs() {
         record_in(dir, kind, message, detail);
     }
-    crate::auto_report::notify(kind, None, message);
+    crate::reports::auto::notify(kind, None, message);
 }
 
 fn home_dir() -> Option<String> {

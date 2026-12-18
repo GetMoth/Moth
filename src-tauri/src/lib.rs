@@ -90,13 +90,8 @@ pub mod routines;
 pub mod long_session_check;
 pub mod times_up;
 pub mod problems;
-pub mod auto_report;
-pub mod report_gather;
+pub mod reports;
 pub mod android_log;
-pub mod check_device;
-pub mod dev_export_gather;
-pub mod report_seam;
-pub mod report_state;
 pub mod merge;
 pub mod itch;
 pub mod json_io;
@@ -345,7 +340,7 @@ fn manage_state(app: &tauri::App) -> bool {
   native_log::capture(&repo_root.join("logs"));
   problems::start(repo_root.join("logs"));
   diag::startup(tauri::webview_version().ok(), &repo_root, &data_dir);
-  auto_report::init(data_dir.clone(), repo_root.clone());
+  reports::auto::init(data_dir.clone(), repo_root.clone());
   updates::prime(&data_dir);
   let db_path = data_dir.join("moth.sqlite3");
   move_steam_credentials(&repo_root, &data_dir, &db_path);
@@ -767,20 +762,20 @@ fn invoke_handler() -> impl Fn(tauri::ipc::Invoke<tauri::Wry>) -> bool + Send + 
     problems::get_crash_offer,
     problems::answer_crash_offer,
     problems::open_feature_request,
-    report_gather::get_repair_banner,
-    report_gather::get_problems_view,
-    report_gather::build_report_preview,
-    report_gather::save_report_to_file,
-    check_device::get_self_check_view,
-    check_device::run_self_check,
-    dev_export_gather::export_developer_bundle,
-    report_gather::send_report,
-    report_gather::get_sent_report_preview,
-    report_gather::save_sent_report_to_file,
-    report_gather::open_report_issue,
-    auto_report::get_auto_reports_view,
-    auto_report::confirm_auto_reports,
-    auto_report::clear_report_history,
+    reports::get_repair_banner,
+    reports::get_problems_view,
+    reports::build_report_preview,
+    reports::save_report_to_file,
+    reports::get_self_check_view,
+    reports::run_self_check,
+    reports::export_developer_bundle,
+    reports::send_report,
+    reports::get_sent_report_preview,
+    reports::save_sent_report_to_file,
+    reports::open_report_issue,
+    reports::get_auto_reports_view,
+    reports::confirm_auto_reports,
+    reports::clear_report_history,
     diag::get_testing_view,
     diag::set_developer_tools,
     diag::set_test_label,

@@ -26,6 +26,6 @@ fn main() {
     let json = to_json(&build(&input, &ScrubContext::default()));
     println!("{json}");
     if send {
-        println!("{:?}", moth_lib::report_seam::post(moth_core::i18n::Lang::English, &json));
+        println!("{:?}", moth_lib::reports::seam::post(moth_core::i18n::Lang::English, &json));
     }
 }

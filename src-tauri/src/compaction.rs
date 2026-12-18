@@ -404,10 +404,10 @@ mod tests {
         manual(&a, "730", "2026-10-01T20:00:00+02:00");
         sync_folder(&a, &dir, &key()).unwrap();
         let own = device_id(&a).unwrap();
-        let heads = crate::report_gather::event_log_heads(&a);
+        let heads = crate::reports::gather::event_log_heads(&a);
         let have = have_up_to(&a, &own).unwrap();
         assert!(force(&a, later()).unwrap().removed > 0);
-        assert_eq!(crate::report_gather::event_log_heads(&a), heads);
+        assert_eq!(crate::reports::gather::event_log_heads(&a), heads);
         assert_eq!(have_up_to(&a, &own).unwrap(), have);
         let next = crate::session_events::emit(&a, moth_core::events::Fact::Set { key: "pref:t:z".into(), value: serde_json::json!(1) }, Some("manual")).unwrap();
         assert_eq!(next.id.seq, have + 1);

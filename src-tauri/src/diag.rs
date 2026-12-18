@@ -372,8 +372,8 @@ mod leak_tests {
         assert_eq!(crate::github_star::run(&crate::github_star::client().unwrap(), &hosts, "Iv1.test", &device, || true, |_| {}), Some(moth_core::star_nudge::StarFlow::Done));
 
         let state = crate::commands::AppState { data_dir: dir.clone(), repo_root: dir.clone() };
-        let checked = crate::check_device::gather(moth_core::i18n::Lang::English, &state, &crate::wiping::Wiping::default(), false).unwrap();
-        let archives = [true, false].map(|titles| crate::dev_export_gather::archive(&state, titles).unwrap());
+        let checked = crate::reports::check_device::gather(moth_core::i18n::Lang::English, &state, &crate::wiping::Wiping::default(), false).unwrap();
+        let archives = [true, false].map(|titles| crate::reports::dev_export::archive(&state, titles).unwrap());
         std::fs::write(dir.join("logs").join("android-pending.log"), format!("{}\n", moth_core::diag_log::pending_line(1_000, "INFO", "usage", "scheduled")) ).unwrap();
         let mut surfaces: Vec<(String, String)> = vec![("check result".into(), serde_json::to_string(&checked).unwrap())];
         for (n, built) in archives.iter().enumerate() {
