@@ -4174,5 +4174,6 @@
   "Pick a shared folder first.": "Спочатку обери спільну папку.",
   "This theme pack is out of date. Download it again.": "Цей набір тем застарів. Завантажте його ще раз.",
   "This pack doesn't match this theme or its key.": "Цей набір не підходить до цієї теми або її ключа.",
-  "That isn't a Bottles folder: Bottles's folder holds library.yml or bottles.": "Це не папка Bottles: у папці Bottles є library.yml або bottles."
+  "That isn't a Bottles folder: Bottles's folder holds library.yml or bottles.": "Це не папка Bottles: у папці Bottles є library.yml або bottles.",
+  "That isn't a Faugus Launcher folder: Faugus Launcher's folder holds games.json.": "That isn't a Faugus Launcher folder: Faugus Launcher's folder holds games.json."
 }

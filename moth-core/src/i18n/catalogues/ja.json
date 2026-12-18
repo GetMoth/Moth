@@ -2801,5 +2801,6 @@
   "Pick a shared folder first.": "先に共有フォルダーを選んでください。",
   "This theme pack is out of date. Download it again.": "このテーマパックは古くなっています。もう一度ダウンロードしてください。",
   "This pack doesn't match this theme or its key.": "このパックは、このテーマまたはそのキーと一致しません。",
-  "That isn't a Bottles folder: Bottles's folder holds library.yml or bottles.": "それは Bottles のフォルダーではありません。Bottles のフォルダーには library.yml または bottles があります。"
+  "That isn't a Bottles folder: Bottles's folder holds library.yml or bottles.": "それは Bottles のフォルダーではありません。Bottles のフォルダーには library.yml または bottles があります。",
+  "That isn't a Faugus Launcher folder: Faugus Launcher's folder holds games.json.": "That isn't a Faugus Launcher folder: Faugus Launcher's folder holds games.json."
 }

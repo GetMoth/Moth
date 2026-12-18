@@ -13,16 +13,18 @@ pub enum Launcher {
     Heroic,
     Lutris,
     Bottles,
+    Faugus,
 }
 
 impl Launcher {
-    pub const ALL: [Launcher; 3] = [Launcher::Heroic, Launcher::Lutris, Launcher::Bottles];
+    pub const ALL: [Launcher; 4] = [Launcher::Heroic, Launcher::Lutris, Launcher::Bottles, Launcher::Faugus];
 
     pub fn id(self) -> &'static str {
         match self {
             Launcher::Heroic => "heroic",
             Launcher::Lutris => "lutris",
             Launcher::Bottles => "bottles",
+            Launcher::Faugus => "faugus",
         }
     }
 
@@ -35,6 +37,7 @@ impl Launcher {
             Launcher::Heroic => "Heroic",
             Launcher::Lutris => "Lutris",
             Launcher::Bottles => "Bottles",
+            Launcher::Faugus => "Faugus Launcher",
         }
     }
 
@@ -43,6 +46,7 @@ impl Launcher {
             Launcher::Heroic => &["legendaryConfig", "gog_store", "nile_config", "sideload_apps", "store_cache"],
             Launcher::Lutris => &["pga.db"],
             Launcher::Bottles => &["library.yml", "bottles"],
+            Launcher::Faugus => &["games.json"],
         }
     }
 }
@@ -63,6 +67,7 @@ pub fn not_its_folder(lang: Lang, launcher: Launcher) -> String {
         Launcher::Heroic => tr(lang, "That isn't a Heroic folder: Heroic's folder holds legendaryConfig, gog_store or sideload_apps."),
         Launcher::Lutris => tr(lang, "That isn't a Lutris folder: Lutris's folder holds its pga.db."),
         Launcher::Bottles => tr(lang, "That isn't a Bottles folder: Bottles's folder holds library.yml or bottles."),
+        Launcher::Faugus => tr(lang, "That isn't a Faugus Launcher folder: Faugus Launcher's folder holds games.json."),
     }
 }
 

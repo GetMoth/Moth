@@ -59,9 +59,9 @@ pub struct Locations {
     pub xbox: Vec<String>,
     /// Folders whose children are GOG game folders (macOS Galaxy keeps no registry).
     pub gog_folders: Vec<String>,
-    /// Bottles' data folders (`library.yml`, `bottles/`), read only by Import from Bottles.
+    /// Bottles' data folders (`library.yml`, `bottles/`).
     pub bottles: Vec<String>,
-    /// Faugus Launcher's `games.json` files, read only by Import from Faugus.
+    /// Faugus Launcher's `games.json` files.
     pub faugus: Vec<String>,
 }
 
@@ -91,6 +91,7 @@ fn linux(env: &PathEnv) -> Locations {
             env.under_home(".var/app/io.github.Faugus.faugus-launcher/data/faugus-launcher/games.json"),
             env.under_home(".config/faugus-launcher/games.json"),
             config("faugus-launcher/games.json"),
+            env.under_home(".var/app/io.github.Faugus.faugus-launcher/config/faugus-launcher/games.json"),
         ]),
         ..Locations::default()
     }
@@ -164,6 +165,7 @@ mod tests {
                 "/home/mira/.local/share/faugus-launcher/games.json",
                 "/home/mira/.var/app/io.github.Faugus.faugus-launcher/data/faugus-launcher/games.json",
                 "/home/mira/.config/faugus-launcher/games.json",
+                "/home/mira/.var/app/io.github.Faugus.faugus-launcher/config/faugus-launcher/games.json",
             ]
         );
     }

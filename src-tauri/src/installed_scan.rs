@@ -445,7 +445,7 @@ fn xbox(loc: &Locations, scan: &mut Scan) {
 }
 
 fn from_launcher(source: Source, g: DiscoveredGame) -> Found {
-    if source == Source::Bottles {
+    if matches!(source, Source::Bottles | Source::Faugus) {
         return Found { source, store: None, ids: vec![], name: g.name, path: g.directory, exe: g.executable };
     }
     let store = Store::of(&g.appid);
@@ -460,6 +460,7 @@ fn launchers(env: &Env, scan: &mut Scan) {
             Launcher::Heroic => Source::Heroic,
             Launcher::Lutris => Source::Lutris,
             Launcher::Bottles => Source::Bottles,
+            Launcher::Faugus => Source::Faugus,
         };
         if !found.read_ok {
             skipped_once("launcher records", &found.place);

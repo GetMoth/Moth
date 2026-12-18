@@ -39,6 +39,23 @@ pub fn read_bottles_games(base: &Path) -> Option<Vec<DiscoveredGame>> {
     Some(games)
 }
 
+pub fn read_faugus_games(games_json: &Path) -> Option<Vec<DiscoveredGame>> {
+    let text = crate::bounded::read_file_text(games_json, crate::bounded::LAUNCHER_FILE)
+        .map_err(|e| log::debug!("faugus games.json not readable at {}: {e}", games_json.display()))
+        .ok()?;
+    let games = moth_core::installed::faugus::games(&text)?
+        .into_iter()
+        .map(|g| DiscoveredGame {
+            appid: format!("local:faugus-{}", g.id),
+            name: g.name,
+            directory: g.directory,
+            executable: g.executable,
+            installed_via: None,
+        })
+        .collect();
+    Some(games)
+}
+
 fn home_dir() -> Option<PathBuf> {
     std::env::var("HOME").ok().map(PathBuf::from)
 }

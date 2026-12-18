@@ -3726,5 +3726,6 @@
   "Pick a shared folder first.": "Välj en delad mapp först.",
   "This theme pack is out of date. Download it again.": "Det här temapaketet är föråldrat. Ladda ner det igen.",
   "This pack doesn't match this theme or its key.": "Det här paketet passar inte det här temat eller dess nyckel.",
-  "That isn't a Bottles folder: Bottles's folder holds library.yml or bottles.": "Det är inte en Bottles-mapp: mappen för Bottles innehåller library.yml eller bottles."
+  "That isn't a Bottles folder: Bottles's folder holds library.yml or bottles.": "Det är inte en Bottles-mapp: mappen för Bottles innehåller library.yml eller bottles.",
+  "That isn't a Faugus Launcher folder: Faugus Launcher's folder holds games.json.": "That isn't a Faugus Launcher folder: Faugus Launcher's folder holds games.json."
 }

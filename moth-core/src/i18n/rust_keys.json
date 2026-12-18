@@ -8213,6 +8213,11 @@
   "where": "moth-core/src/installed/launchers.rs:62"
  },
  {
+  "key": "That isn't a Faugus Launcher folder: Faugus Launcher's folder holds games.json.",
+  "placeholders": 0,
+  "where": "moth-core/src/installed/launchers.rs:66"
+ },
+ {
   "key": "That isn't a Heroic folder: Heroic's folder holds legendaryConfig, gog_store or sideload_apps.",
   "placeholders": 0,
   "where": "moth-core/src/installed/launchers.rs:61"

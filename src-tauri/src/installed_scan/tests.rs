@@ -758,7 +758,7 @@ fn an_install_on_an_absent_drive_is_kept_for_every_source_and_a_vanished_folder_
     let absent = Tree::new("drive-absent");
     let absent_path = absent.text();
     drop(absent);
-    for source in [Source::Steam, Source::Epic, Source::Gog, Source::Itch, Source::Xbox, Source::Heroic, Source::Lutris, Source::Bottles, Source::Folder] {
+    for source in [Source::Steam, Source::Epic, Source::Gog, Source::Itch, Source::Xbox, Source::Heroic, Source::Lutris, Source::Bottles, Source::Faugus, Source::Folder] {
         let mut s = Scan::default();
         s.read_ok(source);
         let mut conn = seeded(&[row("on-absent", source, &format!("{absent_path}/Games/X")), row("on-present", source, &parent.join("Gone").to_string_lossy())]);
@@ -795,4 +795,64 @@ fn bottles_native_and_flatpak_folders_are_found_without_manual_setup() {
         ]
     );
 }
+
+#[test]
+fn faugus_native_and_flatpak_folders_are_found_without_manual_setup() {
+    let home = Tree::new("faugus-auto");
+    let hades_dir = home.dir("Games/Hades/x64");
+    let celeste_dir = home.dir("Faugus/celeste/drive_c/Games/Celeste");
+    let hollow_dir = home.dir("Games/HollowKnight");
+    home.file(
+        ".local/share/faugus-launcher/games.json",
+        &serde_json::json!([
+            {
+                "gameid": "hades",
+                "title": "Hades",
+                "path": hades_dir.join("Hades.exe").to_string_lossy(),
+                "prefix": home.0.join("Faugus/hades").to_string_lossy()
+            },
+            {
+                "gameid": "battle-net",
+                "title": "Battle.net",
+                "path": home.0.join("Faugus/bnet/drive_c/Battle.net.exe").to_string_lossy()
+            }
+        ])
+        .to_string(),
+    );
+    home.file(
+        ".var/app/io.github.Faugus.faugus-launcher/data/faugus-launcher/games.json",
+        &serde_json::json!([
+            {
+                "gameid": "celeste",
+                "title": "Celeste",
+                "path": "C:\\Games\\Celeste\\Celeste.exe",
+                "prefix": home.0.join("Faugus/celeste").to_string_lossy()
+            }
+        ])
+        .to_string(),
+    );
+    home.file(
+        ".var/app/io.github.Faugus.faugus-launcher/config/faugus-launcher/games.json",
+        &serde_json::json!([
+            {
+                "gameid": "hk",
+                "title": "Hollow Knight",
+                "path": hollow_dir.join("hollow_knight.exe").to_string_lossy()
+            }
+        ])
+        .to_string(),
+    );
+    let s = scan(&linux(&home));
+    let mut found: Vec<(String, Option<String>)> = s.found.iter().map(|f| (f.name.clone(), f.path.clone())).collect();
+    found.sort();
+    assert_eq!(
+        found,
+        vec![
+            ("Celeste".to_string(), Some(celeste_dir.to_string_lossy().into_owned())),
+            ("Hades".to_string(), Some(hades_dir.to_string_lossy().into_owned())),
+            ("Hollow Knight".to_string(), Some(hollow_dir.to_string_lossy().into_owned())),
+        ]
+    );
+}
+
 

@@ -36,6 +36,7 @@ pub struct LauncherPrefs {
     pub heroic: LauncherPref,
     pub lutris: LauncherPref,
     pub bottles: LauncherPref,
+    pub faugus: LauncherPref,
 }
 
 impl LauncherPrefs {
@@ -44,6 +45,7 @@ impl LauncherPrefs {
             Launcher::Heroic => &self.heroic,
             Launcher::Lutris => &self.lutris,
             Launcher::Bottles => &self.bottles,
+            Launcher::Faugus => &self.faugus,
         }
     }
 }
@@ -60,6 +62,7 @@ pub fn load(conn: &Connection) -> rusqlite::Result<LauncherPrefs> {
         heroic: load_one(conn, Launcher::Heroic)?,
         lutris: load_one(conn, Launcher::Lutris)?,
         bottles: load_one(conn, Launcher::Bottles)?,
+        faugus: load_one(conn, Launcher::Faugus)?,
     })
 }
 
@@ -81,6 +84,7 @@ fn record_in(launcher: Launcher, folder: &str) -> PathBuf {
     match launcher {
         Launcher::Heroic | Launcher::Bottles => PathBuf::from(folder),
         Launcher::Lutris => Path::new(folder).join("pga.db"),
+        Launcher::Faugus => Path::new(folder).join("games.json"),
     }
 }
 
@@ -90,6 +94,7 @@ pub fn places(paths: &PathEnv, pref: &LauncherPref, launcher: Launcher) -> Vec<P
         Launcher::Heroic => loc.heroic,
         Launcher::Lutris => loc.lutris_dbs,
         Launcher::Bottles => loc.bottles,
+        Launcher::Faugus => loc.faugus,
     };
     let chosen = pref.folder.as_deref().map(|f| record_in(launcher, f));
     let mut seen = HashSet::new();
@@ -99,7 +104,7 @@ pub fn places(paths: &PathEnv, pref: &LauncherPref, launcher: Launcher) -> Vec<P
         .chain(chosen)
         .filter(|p| match launcher {
             Launcher::Heroic => p.is_dir(),
-            Launcher::Lutris => p.is_file(),
+            Launcher::Lutris | Launcher::Faugus => p.is_file(),
             Launcher::Bottles => p.join("library.yml").is_file() || p.join("bottles").is_dir(),
         })
         .filter(|p| seen.insert(std::fs::canonicalize(p).unwrap_or_else(|_| p.clone())))
@@ -113,6 +118,7 @@ pub fn read_place_checked(launcher: Launcher, place: &Path, exclude: &[String]) 
             .map_err(|e| log::debug!("lutris database not readable at {}: {e}", place.display()))
             .ok(),
         Launcher::Bottles => crate::launchers::read_bottles_games(place),
+        Launcher::Faugus => crate::launchers::read_faugus_games(place),
     }
 }
 
