@@ -11,7 +11,7 @@ use moth_core::installed::matcher::{ambiguity_key, Ambiguous};
 use rusqlite::{Connection, OptionalExtension};
 use serde_json::json;
 
-use crate::choice_questions::{self, Answered};
+use crate::choice::questions::{self as choice_questions, Answered};
 
 pub const ALL: &str = "all";
 
@@ -23,7 +23,7 @@ fn chosen(conn: &Connection, a: &Ambiguous) -> Result<Option<Vec<String>>> {
     let key = ambiguity_key(&a.found);
     let choice = match one_off(conn, &key)? {
         Some(c) => Some(c),
-        None => crate::choice_rules::resolve(conn, ChoiceKind::FolderName, &[process_scope(&key)])?.map(|r| r.choice),
+        None => crate::choice::rules::resolve(conn, ChoiceKind::FolderName, &[process_scope(&key)])?.map(|r| r.choice),
     };
     Ok(choice.and_then(|c| if c == ALL { Some(a.candidates.clone()) } else { a.candidates.contains(&c).then(|| vec![c]) }))
 }
@@ -99,7 +99,7 @@ mod tests {
     #[test]
     fn a_saved_rule_settles_without_a_question_and_a_folder_answer_beats_a_general_rule() {
         let c = conn();
-        crate::choice_rules::remember(&c, ChoiceKind::FolderName, ANY, ALL).unwrap();
+        crate::choice::rules::remember(&c, ChoiceKind::FolderName, ANY, ALL).unwrap();
         assert_eq!(settled(&c, &[folder()]).unwrap()["/g/celeste"], vec!["1".to_string(), "gog:2".to_string()]);
         c.execute("INSERT INTO folder_settled (key, choice) VALUES ('/g/celeste', '1')", []).unwrap();
         assert_eq!(settled(&c, &[folder()]).unwrap()["/g/celeste"], vec!["1".to_string()]);

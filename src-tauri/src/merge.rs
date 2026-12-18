@@ -465,7 +465,7 @@ fn journal_clashes(conn: &Connection, alias: &str, canonical: &str, dropped: Vec
         let mut row = theirs;
         row.remove("appid");
         let undo = serde_json::json!({"local_table": table, "appid": canonical, "row": row});
-        crate::choice_questions::journal(conn, moth_core::choices::ChoiceKind::SyncConflict, &text, Some(&undo), chrono::Utc::now())?;
+        crate::choice::questions::journal(conn, moth_core::choices::ChoiceKind::SyncConflict, &text, Some(&undo), chrono::Utc::now())?;
     }
     Ok(())
 }
@@ -502,7 +502,7 @@ fn rekey_rules(conn: &Connection, uuid: &str, alias: &str, canonical: &str) -> R
                         let own = crate::session_events::device_id(conn)?;
                         let mine = moth_core::choices::scope_device(&there[1]).is_none_or(|d| d == own.as_str());
                         let undo = mine.then(|| serde_json::json!({"table": "choice_rules", "parts": there, "before": new_value}));
-                        crate::choice_questions::journal(conn, ChoiceKind::SyncConflict, &text, undo.as_ref(), chrono::Utc::now())?;
+                        crate::choice::questions::journal(conn, ChoiceKind::SyncConflict, &text, undo.as_ref(), chrono::Utc::now())?;
                     }
                     Some(_) => {}
                 }
@@ -855,14 +855,14 @@ mod tests {
         let c = conn();
         seed(&c);
         c.execute("INSERT INTO choice_questions (id, kind, question, context, raised_at) VALUES ('proton_keep:local:a--1', 'proton_keep', '{}', '{\"appid\":\"local:a--1\"}', 'x')", []).unwrap();
-        crate::choice_rules::remember(&c, moth_core::choices::ChoiceKind::SeveralRunning, "game:local:a--1", "x").unwrap();
+        crate::choice::rules::remember(&c, moth_core::choices::ChoiceKind::SeveralRunning, "game:local:a--1", "x").unwrap();
         crate::live::with_state(&c, |s| s.exit_blocked.push(("local:a--1".into(), 1))).unwrap();
         for _ in 0..2 {
             fold_local(&c, "local:a--1", "local:a").unwrap();
             assert_eq!(repo::load_exe_paths(&c).unwrap().get("local:a").map(String::as_str), Some("/x/run.sh"));
             assert!(!repo::load_exe_paths(&c).unwrap().contains_key("local:a--1"));
             assert!(choice_questions_left(&c).is_empty());
-            let rules = crate::choice_rules::list(&c).unwrap();
+            let rules = crate::choice::rules::list(&c).unwrap();
             assert_eq!(rules.len(), 1);
             assert!(rules[0].scope.ends_with("game:local:a"), "{}", rules[0].scope);
             assert_eq!(crate::live::read_state(&c).unwrap().exit_blocked, vec![("local:a".to_string(), 1)]);
@@ -875,10 +875,10 @@ mod tests {
         let c = conn();
         c.execute("INSERT INTO choice_questions (id, kind, question, context, raised_at) VALUES ('placed:1', 'placed_vs_recorded', '{\"offers\":[{\"scope\":\"game:local:a--1\"}]}', '{}', 'x')", []).unwrap();
         c.execute("INSERT INTO choice_questions (id, kind, question, context, raised_at) VALUES ('placed:2', 'placed_vs_recorded', '{\"offers\":[{\"scope\":\"game:local:a\"}]}', '{}', 'x')", []).unwrap();
-        crate::choice_rules::remember(&c, moth_core::choices::ChoiceKind::SeveralRunning, "*", "local:a--1").unwrap();
+        crate::choice::rules::remember(&c, moth_core::choices::ChoiceKind::SeveralRunning, "*", "local:a--1").unwrap();
         fold_local(&c, "local:a--1", "local:a").unwrap();
         assert_eq!(choice_questions_left(&c), vec!["placed:2".to_string()]);
-        let rules = crate::choice_rules::list(&c).unwrap();
+        let rules = crate::choice::rules::list(&c).unwrap();
         assert_eq!(rules[0].choice, "local:a");
     }
 
@@ -886,11 +886,11 @@ mod tests {
     fn a_journal_undo_that_names_the_merged_alias_is_re_keyed_to_the_main_game() {
         let c = conn();
         let payload = serde_json::json!({"local_table": "exe_paths", "appid": "gog:1", "row": {"path": "x"}});
-        crate::choice_questions::journal(&c, moth_core::choices::ChoiceKind::SyncConflict, "t", Some(&payload), chrono::Utc::now()).unwrap();
+        crate::choice::questions::journal(&c, moth_core::choices::ChoiceKind::SyncConflict, "t", Some(&payload), chrono::Utc::now()).unwrap();
         let rule = serde_json::json!({"table": "choice_rules", "parts": ["k", "game:gog:1"], "before": "v"});
-        crate::choice_questions::journal(&c, moth_core::choices::ChoiceKind::SyncConflict, "r", Some(&rule), chrono::Utc::now()).unwrap();
+        crate::choice::questions::journal(&c, moth_core::choices::ChoiceKind::SyncConflict, "r", Some(&rule), chrono::Utc::now()).unwrap();
         let ident = serde_json::json!({"identity": {"appid": "gog:1", "canonical": "1"}});
-        crate::choice_questions::journal(&c, moth_core::choices::ChoiceKind::SyncConflict, "i", Some(&ident), chrono::Utc::now()).unwrap();
+        crate::choice::questions::journal(&c, moth_core::choices::ChoiceKind::SyncConflict, "i", Some(&ident), chrono::Utc::now()).unwrap();
         rekey_journal_undo(&c, "gog:1", "1").unwrap();
         let undo: Vec<String> = c.prepare("SELECT undo FROM auto_choices ORDER BY id").unwrap().query_map([], |r| r.get(0)).unwrap().collect::<rusqlite::Result<_>>().unwrap();
         assert_eq!(serde_json::from_str::<Value>(&undo[0]).unwrap()["appid"], "1");
@@ -903,16 +903,16 @@ mod tests {
         let c = conn();
         c.execute("INSERT INTO exe_paths (appid, path) VALUES ('local:a--1', '/old/run.sh')", []).unwrap();
         c.execute("INSERT INTO exe_paths (appid, path) VALUES ('local:a', '/main/run.sh')", []).unwrap();
-        crate::choice_rules::remember(&c, moth_core::choices::ChoiceKind::SeveralRunning, "game:local:a--1", "x").unwrap();
-        crate::choice_rules::remember(&c, moth_core::choices::ChoiceKind::SeveralRunning, "game:local:a", "y").unwrap();
+        crate::choice::rules::remember(&c, moth_core::choices::ChoiceKind::SeveralRunning, "game:local:a--1", "x").unwrap();
+        crate::choice::rules::remember(&c, moth_core::choices::ChoiceKind::SeveralRunning, "game:local:a", "y").unwrap();
         fold_local(&c, "local:a--1", "local:a").unwrap();
         assert_eq!(repo::load_exe_paths(&c).unwrap().get("local:a").map(String::as_str), Some("/main/run.sh"));
         let journal: Vec<(i64, String)> = c.prepare("SELECT id, text FROM auto_choices").unwrap().query_map([], |r| Ok((r.get(0)?, r.get(1)?))).unwrap().collect::<rusqlite::Result<_>>().unwrap();
         assert_eq!(journal.len(), 2, "{journal:?}");
         assert!(journal.iter().any(|(_, t)| t.contains("/old/run.sh") && t.contains("/main/run.sh")));
         for (id, _) in &journal {
-            let (kind, payload) = crate::choice_questions::take_undo(&c, *id).unwrap();
-            crate::choice_apply::undo(&c, kind, &payload).unwrap();
+            let (kind, payload) = crate::choice::questions::take_undo(&c, *id).unwrap();
+            crate::choice::apply::undo(&c, kind, &payload).unwrap();
         }
         assert_eq!(repo::load_exe_paths(&c).unwrap().get("local:a").map(String::as_str), Some("/old/run.sh"));
     }
@@ -1233,11 +1233,11 @@ mod tests {
         use moth_core::choices::{game_scope, ChoiceKind};
         let c = conn();
         c.execute("INSERT INTO lost_play (appid, start, noticed, standing, chosen) VALUES ('A', 's', 'n', 'open', 'acct|A'), ('A', 's2', 'n', 'open', 'acct|Z')", []).unwrap();
-        crate::choice_rules::remember(&c, ChoiceKind::LostPlayCopy, &game_scope("A"), "acct|A").unwrap();
+        crate::choice::rules::remember(&c, ChoiceKind::LostPlayCopy, &game_scope("A"), "acct|A").unwrap();
         merge_games(&c, "A", "B").unwrap();
         let chosen: Vec<String> = c.prepare("SELECT chosen FROM lost_play ORDER BY id").unwrap().query_map([], |r| r.get(0)).unwrap().collect::<rusqlite::Result<_>>().unwrap();
         assert_eq!(chosen, vec!["acct|B".to_string(), "acct|Z".to_string()]);
-        let rule = crate::choice_rules::resolve(&c, ChoiceKind::LostPlayCopy, &[game_scope("B")]).unwrap().unwrap();
+        let rule = crate::choice::rules::resolve(&c, ChoiceKind::LostPlayCopy, &[game_scope("B")]).unwrap().unwrap();
         assert_eq!(rule.choice, "acct|B");
     }
 

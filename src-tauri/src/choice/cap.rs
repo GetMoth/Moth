@@ -9,7 +9,7 @@ use rusqlite::{params, Connection, OptionalExtension};
 use serde_json::json;
 use std::collections::HashSet;
 
-use crate::choice_questions::{self, Answered};
+use crate::choice::questions::{self as choice_questions, Answered};
 use crate::repo;
 use crate::session_events::basis_pairs;
 
@@ -31,7 +31,7 @@ pub fn verdict(conn: &Connection, appid: &str, basis: &str) -> Result<Verdict> {
     let answered: Option<String> = conn.query_row("SELECT choice FROM psn_cap_answers WHERE basis = ?1", [basis], |r| r.get(0)).optional()?;
     let choice = match answered {
         Some(c) => Some(c),
-        None => crate::choice_rules::resolve(conn, ChoiceKind::PsnCap, &[game_scope(appid)])?.map(|r| r.choice),
+        None => crate::choice::rules::resolve(conn, ChoiceKind::PsnCap, &[game_scope(appid)])?.map(|r| r.choice),
     };
     Ok(match choice.as_deref() {
         Some(COUNT) => Verdict::Count,
@@ -154,7 +154,7 @@ mod tests {
         settle(&c, &state(), "a").unwrap();
         assert_eq!(sessions(&c), 0);
         assert!(choice_questions::pending(&c).unwrap().items.is_empty());
-        crate::choice_rules::remember(&c, ChoiceKind::PsnCap, moth_core::choices::ANY, COUNT).unwrap();
+        crate::choice::rules::remember(&c, ChoiceKind::PsnCap, moth_core::choices::ANY, COUNT).unwrap();
         let other = PsnState { cuts: vec![(200, cut())], ..PsnState::default() };
         assert_eq!(settle(&c, &other, "a").unwrap(), 1);
         assert_eq!(sessions(&c), 1);

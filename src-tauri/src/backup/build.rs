@@ -83,7 +83,7 @@ pub fn build(conn: &Connection, exported_at: &str) -> Result<BackupDoc> {
         saved_rewinds: saved_rewinds(conn, &uuid)?,
         game_identity: identities(conn)?,
         ignored_processes: ignored_programs(conn)?,
-        choice_rules: crate::choice_rules::list(conn)?.into_iter().map(|r| BackupChoice { kind: r.kind.key().to_string(), scope: r.scope, choice: r.choice }).collect(),
+        choice_rules: crate::choice::rules::list(conn)?.into_iter().map(|r| BackupChoice { kind: r.kind.key().to_string(), scope: r.scope, choice: r.choice }).collect(),
         dismissed_fills: dismissed_fills(conn)?,
         kept_sessions: kept_sessions(conn, &uuid)?,
     })

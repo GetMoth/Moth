@@ -8,7 +8,7 @@ use moth_core::i18n::{tr, tr_plural_with, Lang};
 use rusqlite::Connection;
 use serde_json::json;
 
-use crate::choice_questions::{self, Answered};
+use crate::choice::questions::{self as choice_questions, Answered};
 use crate::year_edit::YearSessionEdit;
 
 pub const WHOLE: &str = "whole";
@@ -33,7 +33,7 @@ pub fn overlaps(conn: &Connection, appid: &str, start: DateTime<Utc>, end: DateT
 }
 
 pub fn rule(conn: &Connection, appid: &str) -> Result<Option<String>> {
-    Ok(crate::choice_rules::resolve(conn, ChoiceKind::LogOverlap, &[game_scope(appid)])?.map(|r| r.choice).filter(|c| [WHOLE, GAPS, NONE].contains(&c.as_str())))
+    Ok(crate::choice::rules::resolve(conn, ChoiceKind::LogOverlap, &[game_scope(appid)])?.map(|r| r.choice).filter(|c| [WHOLE, GAPS, NONE].contains(&c.as_str())))
 }
 
 fn name(conn: &Connection, appid: &str) -> String {
@@ -107,10 +107,10 @@ mod tests {
     fn a_rule_decides_without_asking_and_none_adds_nothing() {
         let c = conn();
         crate::year_edit::apply(&c, &add("2026-09-26T19:00", "2026-09-26T20:00"), now()).unwrap();
-        crate::choice_rules::remember(&c, ChoiceKind::LogOverlap, ANY, WHOLE).unwrap();
+        crate::choice::rules::remember(&c, ChoiceKind::LogOverlap, ANY, WHOLE).unwrap();
         crate::year_edit::apply(&c, &add("2026-09-26T19:30", "2026-09-26T20:30"), now()).unwrap();
         assert_eq!(minutes(&c), [60.0, 60.0]);
-        crate::choice_rules::remember(&c, ChoiceKind::LogOverlap, &game_scope("local:1"), NONE).unwrap();
+        crate::choice::rules::remember(&c, ChoiceKind::LogOverlap, &game_scope("local:1"), NONE).unwrap();
         crate::year_edit::apply(&c, &add("2026-09-26T19:10", "2026-09-26T19:50"), now()).unwrap();
         assert_eq!(minutes(&c), [60.0, 60.0]);
     }

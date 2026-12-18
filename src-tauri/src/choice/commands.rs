@@ -7,7 +7,7 @@ use tauri::State;
 use crate::commands::AppState;
 use crate::ipc::IpcResult;
 use crate::wiping::Wiping;
-use crate::{choice_apply, choice_questions, choice_rules};
+use super::{apply as choice_apply, questions as choice_questions, rules as choice_rules};
 
 fn err(e: impl ToString) -> String {
     e.to_string()

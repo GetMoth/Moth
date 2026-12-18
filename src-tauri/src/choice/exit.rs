@@ -8,7 +8,7 @@ use moth_core::i18n::{tr, Lang};
 use rusqlite::Connection;
 use serde_json::json;
 
-use crate::choice_questions::{self, Answered};
+use crate::choice::questions::{self as choice_questions, Answered};
 use crate::{live, repo};
 
 pub const RECORD: &str = "record";
@@ -45,7 +45,7 @@ fn detect_turned_on_locked(conn: &Connection, keep: &[String]) -> Result<()> {
     let mut asked = Vec::new();
     let mut record = Vec::new();
     for appid in blocked.iter().filter(|a| !keep.contains(a)) {
-        match crate::choice_rules::resolve(conn, ChoiceKind::ExitBlock, &[game_scope(appid)])?.map(|r| r.choice).as_deref() {
+        match crate::choice::rules::resolve(conn, ChoiceKind::ExitBlock, &[game_scope(appid)])?.map(|r| r.choice).as_deref() {
             Some(RECORD) => record.push(appid.clone()),
             Some(KEEP) => {}
             _ => asked.push(ask(conn, appid)?),
@@ -114,7 +114,7 @@ mod tests {
             s.exit_blocked.push(("b".into(), 0));
         })
         .unwrap();
-        crate::choice_rules::remember(&c, ChoiceKind::ExitBlock, &game_scope("b"), RECORD).unwrap();
+        crate::choice::rules::remember(&c, ChoiceKind::ExitBlock, &game_scope("b"), RECORD).unwrap();
         detect_turned_on(&c, &[]).unwrap();
         assert_eq!(blocked(&c), vec!["a"]);
         assert_eq!(choice_questions::view(&c, Utc::now()).unwrap().decided.len(), 1);

@@ -9,7 +9,7 @@ use moth_core::data_io::{differing_duplicates, BackupSession};
 use rusqlite::Connection;
 use serde_json::{json, Value};
 
-use crate::choice_questions::{self, Answered};
+use crate::choice::questions::{self as choice_questions, Answered};
 use crate::repo::{self, SessionRow};
 
 pub const KEEP: &str = "keep";
@@ -53,7 +53,7 @@ pub fn settle(conn: &Connection, here: &[SessionRow], incoming: &[BackupSession]
         })
         .collect();
     let (n, lang) = (changes.len(), crate::repo::language(conn));
-    match crate::choice_rules::resolve(conn, ChoiceKind::RestoreConflict, &[])?.map(|r| r.choice) {
+    match crate::choice::rules::resolve(conn, ChoiceKind::RestoreConflict, &[])?.map(|r| r.choice) {
         Some(c) if c == BACKUP => {
             let used = use_backup(conn, &changes, now)?;
             Ok(Some(tr_plural_with(lang, used as i64, "Used the backup's length for 1 session, as you asked.", "Used the backup's lengths for {} sessions, as you asked.", &[])))
@@ -171,11 +171,11 @@ mod tests {
         let conn = conn();
         let id = setup(&conn);
         let here = repo::load_sessions(&conn).unwrap();
-        crate::choice_rules::remember(&conn, ChoiceKind::RestoreConflict, ANY, KEEP).unwrap();
+        crate::choice::rules::remember(&conn, ChoiceKind::RestoreConflict, ANY, KEEP).unwrap();
         settle(&conn, &here, &[backup_session(90.0)], now()).unwrap();
         assert!(choice_questions::pending(&conn).unwrap().items.is_empty());
         assert_eq!(repo::session_by_id(&conn, id).unwrap().unwrap().minutes, Some(60.0));
-        crate::choice_rules::remember(&conn, ChoiceKind::RestoreConflict, ANY, BACKUP).unwrap();
+        crate::choice::rules::remember(&conn, ChoiceKind::RestoreConflict, ANY, BACKUP).unwrap();
         settle(&conn, &here, &[backup_session(90.0)], now()).unwrap();
         assert_eq!(repo::session_by_id(&conn, id).unwrap().unwrap().minutes, Some(90.0));
     }

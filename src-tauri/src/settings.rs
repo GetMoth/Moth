@@ -285,7 +285,7 @@ fn change_toggle(conn: &Connection, undo: &UndoStore, key: &str, value: &str) ->
     let before = stored.or_else(|| repo::toggle_default(key)).ok_or_else(|| format!("unknown setting: {key}"))?;
     repo::set_settings_toggle(conn, &user, key, enabled).map_err(|e| e.to_string())?;
     if key == "detect_games" && enabled && !before {
-        crate::choice_exit::detect_turned_on(conn, &crate::launcher::running_now()).map_err(|e| e.to_string())?;
+        crate::choice::exit::detect_turned_on(conn, &crate::launcher::running_now()).map_err(|e| e.to_string())?;
     }
     Ok(undo.push(UndoEntry::Setting { uuid: user, key: key.into(), before: before.to_string(), after: enabled.to_string() }))
 }
@@ -547,7 +547,7 @@ mod tests {
         assert_eq!(crate::live::read_state(&conn).unwrap().exit_blocked.len(), 1);
         apply(&mut conn, &undo, "detect_games", "on").unwrap();
         assert_eq!(crate::live::read_state(&conn).unwrap().exit_blocked.len(), 1);
-        assert_eq!(crate::choice_questions::pending(&conn).unwrap().items.len(), 1);
+        assert_eq!(crate::choice::questions::pending(&conn).unwrap().items.len(), 1);
         std::fs::remove_dir_all(&dir).ok();
     }
 

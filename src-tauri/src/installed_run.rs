@@ -107,9 +107,9 @@ pub fn run_scan(conn: &mut Connection, env: &Env, wiping: &Wiping) -> Result<(Sc
     let scan = installed_scan::scan(env);
     let known = store::known_games(conn).map_err(|e| e.to_string())?;
     let first = match_installs(&known, &scan.found, &std::collections::HashMap::new());
-    let settled = crate::choice_folder::settled(conn, &first.ambiguous).map_err(|e| e.to_string())?;
+    let settled = crate::choice::folder::settled(conn, &first.ambiguous).map_err(|e| e.to_string())?;
     let matching = match_installs(&known, &scan.found, &settled);
-    crate::choice_folder::ask(conn, &matching.ambiguous).map_err(|e| e.to_string())?;
+    crate::choice::folder::ask(conn, &matching.ambiguous).map_err(|e| e.to_string())?;
     if wiping.active() {
         return Ok(stopped());
     }

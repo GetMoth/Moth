@@ -9,7 +9,7 @@ use moth_core::psn::Title;
 use rusqlite::Connection;
 use serde_json::{json, Value};
 
-use crate::choice_questions::{self, Answered};
+use crate::choice::questions::{self as choice_questions, Answered};
 use crate::unofficial_connectors::{finish_psn_connect_as, PsnList};
 
 pub const SAME: &str = "same";
@@ -17,7 +17,7 @@ pub const OTHER: &str = "other";
 pub const ASKED: &str = moth_core::i18n::i18n_key("Moth can't tell whether this PlayStation account is the one it already knows, so it has not added its games yet. Answer the question in Notifications to finish connecting.");
 
 pub fn saved_answer(conn: &Connection) -> Result<Option<bool>> {
-    Ok(crate::choice_rules::resolve(conn, ChoiceKind::PsnAccount, &[])?.and_then(|r| match r.choice.as_str() {
+    Ok(crate::choice::rules::resolve(conn, ChoiceKind::PsnAccount, &[])?.and_then(|r| match r.choice.as_str() {
         SAME => Some(false),
         OTHER => Some(true),
         _ => None,
@@ -108,7 +108,7 @@ mod tests {
         ask(&conn, &list(), Some("a"), now).unwrap();
         assert_eq!(choice_questions::pending(&conn).unwrap().items.len(), 1);
         assert_eq!(saved_answer(&conn).unwrap(), None);
-        crate::choice_rules::remember(&conn, ChoiceKind::PsnAccount, ANY, OTHER).unwrap();
+        crate::choice::rules::remember(&conn, ChoiceKind::PsnAccount, ANY, OTHER).unwrap();
         assert_eq!(saved_answer(&conn).unwrap(), Some(true));
     }
 

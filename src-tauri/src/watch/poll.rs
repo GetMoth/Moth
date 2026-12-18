@@ -299,7 +299,7 @@ impl Poller<'_> {
             (None, Vec::new())
         };
         let focused = real_focus.clone().or_else(|| tie_break.clone());
-        let preferred = if focused.is_none() { crate::choice_several::preferred(self.conn, running) } else { None };
+        let preferred = if focused.is_none() { crate::choice::several::preferred(self.conn, running) } else { None };
         Credit { real_focus, tie_break, cpu_scores, focused, preferred }
     }
 
@@ -315,7 +315,7 @@ impl Poller<'_> {
         for e in &outcome.ended {
             debug.log_line(format!("ended: {} after {}s ({:?}{})", e.appid, e.played_secs.round(), e.reason, if e.kept { "" } else { ", too short to save" }));
             crate::live::persist_ended(conn, e)?;
-            if let Err(err) = crate::choice_gap::after_end(conn, e, chrono::Utc::now()) {
+            if let Err(err) = crate::choice::gap::after_end(conn, e, chrono::Utc::now()) {
                 log::warn!("watch: the idle or sleep gap was not dealt with: {err:#}");
             }
             crate::save_backups::after_session(conn, data_dir, e);
@@ -323,10 +323,10 @@ impl Poller<'_> {
         if let Some(appid) = &outcome.started {
             debug.log_line(format!("started: {appid}"));
             if credit.preferred.as_deref() == Some(appid.as_str()) {
-                crate::choice_several::journal_pick(conn, appid, chrono::Utc::now());
+                crate::choice::several::journal_pick(conn, appid, chrono::Utc::now());
             }
         }
-        crate::choice_several::settle(conn, &outcome.undecided, chrono::Utc::now());
+        crate::choice::several::settle(conn, &outcome.undecided, chrono::Utc::now());
         crate::times_up::check(conn, data_dir, app_handle, state);
         crate::remote_play::poll(conn, sys, app_handle, detection_allowed(seen.detect_games, state, chrono::Utc::now()));
         if state.idle_blocked != before.idle_blocked {

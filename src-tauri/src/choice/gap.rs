@@ -8,7 +8,7 @@ use moth_core::i18n::{tr, Lang};
 use moth_core::live::{EndReason, Ended};
 use rusqlite::{params, Connection, OptionalExtension};
 
-use crate::choice_questions::{self, Answered};
+use crate::choice::questions::{self as choice_questions, Answered};
 
 pub const COUNT: &str = "count";
 pub const SKIP: &str = "skip";
@@ -24,7 +24,7 @@ pub fn after_end(conn: &Connection, ended: &Ended, now: DateTime<Utc>) -> Result
         return Ok(());
     }
     let slept = ended.reason == EndReason::Slept;
-    if crate::choice_rules::resolve(conn, ChoiceKind::GapCounts, &[game_scope(&ended.appid)])?.is_some_and(|r| r.choice == COUNT)
+    if crate::choice::rules::resolve(conn, ChoiceKind::GapCounts, &[game_scope(&ended.appid)])?.is_some_and(|r| r.choice == COUNT)
         && extend(conn, &ended.appid, &ended.start.to_rfc3339(), &ended.end.to_rfc3339(), &now.to_rfc3339())?
     {
         let record = Decided::GapCounted { name: name(conn, &ended.appid), minutes: (now - ended.end).num_seconds() as f64 / 60.0, slept };
@@ -111,10 +111,10 @@ mod tests {
         let c = conn();
         let e = ended(&c, EndReason::Slept);
         let now = e.end + chrono::Duration::hours(8);
-        crate::choice_rules::remember(&c, ChoiceKind::GapCounts, ANY, SKIP).unwrap();
+        crate::choice::rules::remember(&c, ChoiceKind::GapCounts, ANY, SKIP).unwrap();
         after_end(&c, &e, now).unwrap();
         assert_eq!((minutes(&c), choice_questions::pending(&c).unwrap().items.len()), (30.0, 0));
-        crate::choice_rules::remember(&c, ChoiceKind::GapCounts, &game_scope("1"), COUNT).unwrap();
+        crate::choice::rules::remember(&c, ChoiceKind::GapCounts, &game_scope("1"), COUNT).unwrap();
         after_end(&c, &e, now).unwrap();
         assert_eq!(minutes(&c), 510.0);
         assert!(choice_questions::pending(&c).unwrap().items.is_empty());

@@ -104,17 +104,17 @@ fn no_playstation_sync_runs_while_the_account_question_is_open() {
     let mut conn = crate::db::open(&dir.join("moth.sqlite3")).unwrap();
     save_secret(&dir, Connector::PlayStation, &Secret { token: "R1".into(), user_id: "me".into() }).unwrap();
     let stub = crate::stub_http::serve(|_| (200, "{}".into()));
-    crate::choice_psn::ask(&conn, &full(&[title("PPSA1", 60, now())]), None, now()).unwrap();
+    crate::choice::psn::ask(&conn, &full(&[title("PPSA1", 60, now())]), None, now()).unwrap();
     let ctx = Ctx { net: &net(&stub), wiping: &Wiping::default(), now: now() };
     let waiting = sync_psn(&mut conn, &dir, &ctx);
-    assert_eq!(waiting, Err(Failure::Waiting(crate::choice_psn::ASKED.to_string())));
+    assert_eq!(waiting, Err(Failure::Waiting(crate::choice::psn::ASKED.to_string())));
     save_row(&conn, Connector::PlayStation, &Row { account: Some("me".into()), connected: true, ..Default::default() }).unwrap();
     record_at(&conn, Connector::PlayStation, waiting, now());
     let row = load_row(&conn, Connector::PlayStation).unwrap();
-    assert_eq!((row.last_error.as_deref(), row.fail_count), (Some(crate::choice_psn::ASKED), 0));
+    assert_eq!((row.last_error.as_deref(), row.fail_count), (Some(crate::choice::psn::ASKED), 0));
     assert_eq!(stub.count("/token"), 0, "the saved token is not used for a sign-in that is still a question");
-    crate::choice_psn::withdraw(&conn).unwrap();
-    assert!(!crate::choice_psn::is_pending(&conn).unwrap());
+    crate::choice::psn::withdraw(&conn).unwrap();
+    assert!(!crate::choice::psn::is_pending(&conn).unwrap());
 }
 
 #[test]
@@ -222,7 +222,7 @@ fn a_connector_turned_off_makes_no_call_and_its_row_says_so() {
 
 fn db_deducting_streams() -> Connection {
     let conn = db();
-    crate::choice_rules::remember(&conn, moth_core::choices::ChoiceKind::StreamVsPsn, moth_core::choices::ANY, crate::choice_stream::DEDUCT).unwrap();
+    crate::choice::rules::remember(&conn, moth_core::choices::ChoiceKind::StreamVsPsn, moth_core::choices::ANY, crate::choice::stream::DEDUCT).unwrap();
     conn
 }
 
@@ -235,11 +235,11 @@ fn without_a_saved_answer_a_stream_is_asked_about_and_the_gain_stays_as_reported
     stream_session(&conn, played - chrono::Duration::minutes(30), 30);
     apply(&mut conn, &[title("PPSA1", 672, played)], now + chrono::Duration::hours(1)).unwrap();
     assert_eq!(psn_sessions(&conn), vec![72.0]);
-    let question = crate::choice_questions::pending(&conn).unwrap().items.remove(0);
-    let answered = crate::choice_questions::answer(&conn, &question.id, crate::choice_stream::DEDUCT, None).unwrap();
-    crate::choice_stream::apply(&conn, &answered).unwrap();
+    let question = crate::choice::questions::pending(&conn).unwrap().items.remove(0);
+    let answered = crate::choice::questions::answer(&conn, &question.id, crate::choice::stream::DEDUCT, None).unwrap();
+    crate::choice::stream::apply(&conn, &answered).unwrap();
     assert_eq!(psn_sessions(&conn), vec![42.0]);
-    assert!(crate::choice_questions::pending(&conn).unwrap().items.is_empty());
+    assert!(crate::choice::questions::pending(&conn).unwrap().items.is_empty());
 }
 
 #[test]
@@ -250,12 +250,12 @@ fn answering_keep_leaves_the_gain_and_is_not_asked_again() {
     apply(&mut conn, &[title("PPSA1", 600, played)], now).unwrap();
     stream_session(&conn, played - chrono::Duration::minutes(30), 30);
     apply(&mut conn, &[title("PPSA1", 672, played)], now + chrono::Duration::hours(1)).unwrap();
-    let question = crate::choice_questions::pending(&conn).unwrap().items.remove(0);
-    let answered = crate::choice_questions::answer(&conn, &question.id, crate::choice_stream::KEEP, None).unwrap();
-    crate::choice_stream::apply(&conn, &answered).unwrap();
+    let question = crate::choice::questions::pending(&conn).unwrap().items.remove(0);
+    let answered = crate::choice::questions::answer(&conn, &question.id, crate::choice::stream::KEEP, None).unwrap();
+    crate::choice::stream::apply(&conn, &answered).unwrap();
     console_events::merge_remote_play(&conn).unwrap();
     assert_eq!(psn_sessions(&conn), vec![72.0]);
-    assert!(crate::choice_questions::pending(&conn).unwrap().items.is_empty());
+    assert!(crate::choice::questions::pending(&conn).unwrap().items.is_empty());
 }
 
 fn stream_session(conn: &Connection, start: chrono::DateTime<Utc>, minutes: i64) {
@@ -925,12 +925,12 @@ fn a_connection_from_before_ids_that_shows_few_known_titles_asks_and_changes_not
     let day = now() - chrono::Duration::days(1);
     let stranger = PsnList { titles: vec![title("PPSA1", 1200, day), title("OTHER1", 50, day), title("OTHER2", 50, day)], unreadable: vec![], skipped: 0, complete: true, images: vec![] };
     let before = psn_rows(&conn);
-    assert_eq!(finish_psn_connect(&conn, &stranger, Some("acct9".into()), now()), Err(crate::choice_psn::ASKED.to_string()));
+    assert_eq!(finish_psn_connect(&conn, &stranger, Some("acct9".into()), now()), Err(crate::choice::psn::ASKED.to_string()));
     assert_eq!(psn_rows(&conn), before, "nothing was removed or added");
     assert_eq!(load_row(&conn, Connector::PlayStation).unwrap().identity, None);
-    let q = crate::choice_questions::pending(&conn).unwrap().items.remove(0);
-    let done = crate::choice_questions::answer(&conn, &q.id, crate::choice_psn::OTHER, None).unwrap();
-    crate::choice_psn::apply(&conn, &done).unwrap();
+    let q = crate::choice::questions::pending(&conn).unwrap().items.remove(0);
+    let done = crate::choice::questions::answer(&conn, &q.id, crate::choice::psn::OTHER, None).unwrap();
+    crate::choice::psn::apply(&conn, &done).unwrap();
     assert!(psn_sessions(&conn).is_empty(), "a different account's totals are not diffed against the old baselines");
     assert_eq!(psn_rows(&conn).len(), 3);
     assert_eq!(load_row(&conn, Connector::PlayStation).unwrap().identity.as_deref(), Some("acct9"), "stored from now on");
@@ -941,11 +941,11 @@ fn a_saved_answer_settles_an_unclear_reconnect_without_a_question() {
     let mut conn = db();
     reconnect_state(&mut conn, "ignored");
     conn.execute("UPDATE unofficial_state SET identity = NULL", []).unwrap();
-    crate::choice_rules::remember(&conn, moth_core::choices::ChoiceKind::PsnAccount, moth_core::choices::ANY, crate::choice_psn::SAME).unwrap();
+    crate::choice::rules::remember(&conn, moth_core::choices::ChoiceKind::PsnAccount, moth_core::choices::ANY, crate::choice::psn::SAME).unwrap();
     let day = now() - chrono::Duration::days(1);
     let stranger = PsnList { titles: vec![title("PPSA1", 1200, day), title("OTHER1", 50, day)], unreadable: vec![], skipped: 0, complete: true, images: vec![] };
     assert_eq!(finish_psn_connect(&conn, &stranger, None, now()), Ok(2));
-    assert!(crate::choice_questions::pending(&conn).unwrap().items.is_empty());
+    assert!(crate::choice::questions::pending(&conn).unwrap().items.is_empty());
     assert!(!psn_sessions(&conn).is_empty(), "the gain over the old baseline is a session, so the history was kept");
 }
 
@@ -1581,7 +1581,7 @@ fn a_german_reader_gets_the_connect_refusals_and_waits_in_german() {
     let de = moth_core::i18n::Lang::German;
     let refused = Failure::SignIn(SIGN_IN_WHY[0].into()).connect_sentence(de, Connector::PlayStation);
     assert!(refused.contains("playstation.com") && !refused.contains("didn't accept"), "{refused}");
-    let waiting = Failure::Waiting(crate::choice_psn::ASKED.to_string()).sentence(de, Connector::PlayStation);
+    let waiting = Failure::Waiting(crate::choice::psn::ASKED.to_string()).sentence(de, Connector::PlayStation);
     assert!(!waiting.contains("Moth can't tell"), "{waiting}");
     assert_ne!(Failure::Wiping.sentence(de, Connector::PlayStation), moth_core::background::Refusal::Wiping.message());
     assert!(!moth_core::nintendo::code_from_link(de, "https://example.com", "st").unwrap_err().contains("That isn't"));

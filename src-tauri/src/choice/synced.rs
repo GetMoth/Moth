@@ -6,7 +6,7 @@ use moth_core::choices::ChoiceKind;
 use rusqlite::Connection;
 use serde_json::{json, Value};
 
-use crate::choice_questions;
+use crate::choice::questions as choice_questions;
 use crate::{repo, set_events};
 
 const HOURS: &str = "hours_per_week";
@@ -44,7 +44,7 @@ fn undo_local_row(conn: &Connection, table: &str, payload: &Value) -> Result<()>
     }
     let (Some(appid), Some(row)) = (payload["appid"].as_str(), payload["row"].as_object()) else { return Ok(()) };
     if table == "launch_configs" {
-        crate::choice_questions::withdraw(conn, &format!("{}:{appid}", moth_core::choices::ChoiceKind::ProtonKeep.key()))?;
+        crate::choice::questions::withdraw(conn, &format!("{}:{appid}", moth_core::choices::ChoiceKind::ProtonKeep.key()))?;
     }
     let mut info = conn.prepare(&format!("PRAGMA table_info({table})"))?;
     let columns: Vec<String> = info.query_map([], |r| r.get(1))?.collect::<rusqlite::Result<_>>()?;

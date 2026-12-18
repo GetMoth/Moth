@@ -82,7 +82,7 @@ pub fn with_state_ending<T>(conn: &Connection, change: impl FnOnce(&mut LiveStat
         let mut state = repo::load_live_state(conn, &uuid)?;
         let (out, ended) = change(&mut state);
         repo::save_live_state(conn, &uuid, &state)?;
-        crate::choice_exit::withdraw_lifted(conn, &state)?;
+        crate::choice::exit::withdraw_lifted(conn, &state)?;
         ended.iter().filter(|e| e.kept).try_for_each(|e| stash_ended(conn, e))?;
         Ok((out, state))
     })
@@ -374,7 +374,7 @@ pub fn restore_stopped(conn: &mut Connection, prior: &moth_core::live::Live, sto
         state.unblock(live.followed());
         state.live = Some(live);
         repo::save_live_state(conn, &uuid, &state)?;
-        crate::choice_exit::withdraw_lifted(conn, &state)?;
+        crate::choice::exit::withdraw_lifted(conn, &state)?;
         Ok(())
     })
 }

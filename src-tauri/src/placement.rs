@@ -313,14 +313,14 @@ fn reduce_placed_with<Tz: TimeZone>(conn: &Connection, tz: &Tz, forced: Option<&
             let key = reduction_key(&reduction);
             let by_rule = forced != Some(key.as_str());
             if by_rule {
-                match crate::choice_placed::verdict(tx, &before.delta.appid, &key)? {
-                    crate::choice_placed::Verdict::Keep => continue,
-                    crate::choice_placed::Verdict::Ask => {
-                        crate::choice_placed::ask(tx, &before.delta.appid, &key, reduction.cuts.iter().map(|c| c.minutes).sum())?;
+                match crate::choice::placed::verdict(tx, &before.delta.appid, &key)? {
+                    crate::choice::placed::Verdict::Keep => continue,
+                    crate::choice::placed::Verdict::Ask => {
+                        crate::choice::placed::ask(tx, &before.delta.appid, &key, reduction.cuts.iter().map(|c| c.minutes).sum())?;
                         asked.push(key);
                         continue;
                     }
-                    crate::choice_placed::Verdict::Reduce => {}
+                    crate::choice::placed::Verdict::Reduce => {}
                 }
             }
             let found: Vec<Option<&(SessionRow, Session)>> = reduction.cuts.iter().map(|cut| rows.iter().find(|(r, s)| r.appid == before.delta.appid && s.start.date_naive() == cut.date && s.start.format("%H:%M").to_string() == cut.start_time)).collect();
@@ -344,11 +344,11 @@ fn reduce_placed_with<Tz: TimeZone>(conn: &Connection, tz: &Tz, forced: Option<&
                 None => forget_decision(tx, &reduction.id, Answer::Placed)?,
             }
             if by_rule {
-                crate::choice_placed::journal_reduced(tx, &before.delta.appid, reduction.cuts.iter().map(|c| c.minutes).sum())?;
+                crate::choice::placed::journal_reduced(tx, &before.delta.appid, reduction.cuts.iter().map(|c| c.minutes).sum())?;
             }
             done += 1;
         }
-        crate::choice_placed::settle(tx, &asked)?;
+        crate::choice::placed::settle(tx, &asked)?;
         Ok(done)
     })
 }
@@ -716,7 +716,7 @@ mod tests {
     }
 
     fn remember_reduce(conn: &Connection) {
-        crate::choice_rules::remember(conn, moth_core::choices::ChoiceKind::PlacedVsRecorded, moth_core::choices::ANY, crate::choice_placed::REDUCE).unwrap();
+        crate::choice::rules::remember(conn, moth_core::choices::ChoiceKind::PlacedVsRecorded, moth_core::choices::ANY, crate::choice::placed::REDUCE).unwrap();
     }
 
     #[test]
@@ -725,10 +725,10 @@ mod tests {
         seed(&conn, &[("2026-08-12", 0), ("2026-08-14", 180)]);
         place(&conn, &pending_id(&conn), days("2026-08-13", 180)).unwrap();
         recorded_hour(&conn, 60);
-        crate::choice_rules::remember(&conn, moth_core::choices::ChoiceKind::PlacedVsRecorded, &moth_core::choices::game_scope("100"), crate::choice_placed::KEEP).unwrap();
+        crate::choice::rules::remember(&conn, moth_core::choices::ChoiceKind::PlacedVsRecorded, &moth_core::choices::game_scope("100"), crate::choice::placed::KEEP).unwrap();
         assert_eq!(reduce_placed(&conn).unwrap(), 0);
         assert_eq!(placed_minutes(&conn), vec![180.0]);
-        assert!(crate::choice_questions::pending(&conn).unwrap().items.is_empty());
+        assert!(crate::choice::questions::pending(&conn).unwrap().items.is_empty());
     }
 
     fn placed_minutes(conn: &Connection) -> Vec<f64> {
@@ -744,7 +744,7 @@ mod tests {
         assert_eq!(reduce_placed(&conn).unwrap(), 0, "nothing explains it yet");
         recorded_hour(&conn, 60);
         assert_eq!(reduce_placed(&conn).unwrap(), 1, "a store game's recorded play is inside its store hours, so no question");
-        assert!(crate::choice_questions::pending(&conn).unwrap().items.is_empty());
+        assert!(crate::choice::questions::pending(&conn).unwrap().items.is_empty());
         assert_eq!(placed_minutes(&conn), vec![120.0]);
         assert_eq!(load_decisions(&conn).unwrap()[0].delta.minutes, 120.0);
         let placed = repo::load_sessions(&conn).unwrap().into_iter().find(|r| r.source.as_deref() == Some(SESSION_SOURCE)).unwrap();

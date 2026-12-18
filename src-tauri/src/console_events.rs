@@ -214,7 +214,7 @@ pub fn reconcile(conn: &Connection) -> Result<Reconciled> {
     let mut out = Reconciled::default();
     let state = psn_fold(&log, PSN_ACCOUNT);
     project_psn(conn, &state)?;
-    if let Err(e) = crate::choice_cap::settle(conn, &state, PSN_ACCOUNT) {
+    if let Err(e) = crate::choice::cap::settle(conn, &state, PSN_ACCOUNT) {
         log::warn!("PlayStation time left out by the cap was not put to the person: {e:#}");
     }
     let psn: Vec<Derived> = psn_derived(&state, PSN_ACCOUNT).into_iter().filter(|d| d.poll_at.is_none_or(|at| !own.contains(&at))).collect();
@@ -277,17 +277,17 @@ fn merge_remote_play_with(conn: &Connection, forced: Option<&str>) -> Result<usi
         if streamed < 0.05 {
             continue;
         }
-        let key = crate::choice_stream::key(&d.basis, streamed);
+        let key = crate::choice::stream::key(&d.basis, streamed);
         let by_rule = forced != Some(key.as_str());
         if by_rule {
-            match crate::choice_stream::verdict(conn, &d.appid, &key)? {
-                crate::choice_stream::Verdict::Keep => continue,
-                crate::choice_stream::Verdict::Ask => {
-                    crate::choice_stream::ask(conn, &d.appid, &key, streamed)?;
+            match crate::choice::stream::verdict(conn, &d.appid, &key)? {
+                crate::choice::stream::Verdict::Keep => continue,
+                crate::choice::stream::Verdict::Ask => {
+                    crate::choice::stream::ask(conn, &d.appid, &key, streamed)?;
                     asked.push(key);
                     continue;
                 }
-                crate::choice_stream::Verdict::Deduct => {}
+                crate::choice::stream::Verdict::Deduct => {}
             }
         }
         let left = crate::numeric::round((d.minutes - streamed).max(0.0), 1);
@@ -300,10 +300,10 @@ fn merge_remote_play_with(conn: &Connection, forced: Option<&str>) -> Result<usi
             continue;
         }
         if by_rule {
-            crate::choice_stream::journal_deducted(conn, &d.appid, streamed)?;
+            crate::choice::stream::journal_deducted(conn, &d.appid, streamed)?;
         }
     }
-    crate::choice_stream::settle(conn, &asked)?;
+    crate::choice::stream::settle(conn, &asked)?;
     Ok(removed)
 }
 

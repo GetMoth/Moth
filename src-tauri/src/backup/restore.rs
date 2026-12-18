@@ -81,7 +81,7 @@ pub fn restore(conn: &Connection, doc: &BackupDoc, now: &str) -> Result<(ImportS
     let created = games_to_create(doc, &known);
     let (incoming_prefs, bad_prefs) = sanitise_prefs_in(lang, &doc.prefs);
     let mut conflicts: Vec<String> = Vec::new();
-    conflicts.extend(crate::choice_restore::settle(conn, &here, &doc.sessions, chrono::Utc::now())?);
+    conflicts.extend(crate::choice::restore::settle(conn, &here, &doc.sessions, chrono::Utc::now())?);
     let played: HashSet<&str> = plan.add.iter().map(|&i| doc.sessions[i].appid.as_str()).collect();
     let (with_sessions, without): (Vec<_>, Vec<_>) = created.iter().map(|g| (g.appid.clone(), g.name.clone())).partition(|(appid, _)| played.contains(appid.as_str()));
     repo::insert_guessed_local_games(conn, &without)?;

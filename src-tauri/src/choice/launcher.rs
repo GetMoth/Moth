@@ -8,7 +8,7 @@ use moth_core::i18n::{tr, Lang};
 use rusqlite::{params, Connection, OptionalExtension};
 use serde_json::json;
 
-use crate::choice_questions::{self, Answered};
+use crate::choice::questions::{self as choice_questions, Answered};
 use crate::repo;
 
 pub const FOLLOW: &str = "follow";
@@ -93,7 +93,7 @@ pub fn sync(conn: &Connection, appid: &str, place: Place, path: &str, asked: &mu
     if kept {
         return Ok(());
     }
-    match crate::choice_rules::resolve(conn, ChoiceKind::LauncherOverwrite, &[game_scope(appid)])?.map(|r| r.choice).as_deref() {
+    match crate::choice::rules::resolve(conn, ChoiceKind::LauncherOverwrite, &[game_scope(appid)])?.map(|r| r.choice).as_deref() {
         Some(FOLLOW) => {
             write(conn, appid, place, path)?;
             choice_questions::journal(conn, ChoiceKind::LauncherOverwrite, &Decided::LauncherFollowed { name: name(conn, appid), exe: place == Place::Exe }.stored(), None, Utc::now())
@@ -175,7 +175,7 @@ mod tests {
         apply(&c, &answered).unwrap();
         assert_eq!(current(&c, "local:a", Place::Exe).unwrap().as_deref(), Some("/launcher/a.exe"));
         repo::set_exe_path(&c, "local:b", "/mine/b.exe").unwrap();
-        crate::choice_rules::remember(&c, ChoiceKind::LauncherOverwrite, ANY, FOLLOW).unwrap();
+        crate::choice::rules::remember(&c, ChoiceKind::LauncherOverwrite, ANY, FOLLOW).unwrap();
         let mut none = vec![];
         sync(&c, "local:b", Place::Exe, "/launcher/b.exe", &mut none).unwrap();
         assert_eq!(current(&c, "local:b", Place::Exe).unwrap().as_deref(), Some("/launcher/b.exe"));

@@ -179,7 +179,7 @@ pub(super) fn apply_identities(conn: &Connection) -> Result<(usize, Vec<(String,
         if let Some(canonical) = recorded.get(appid).filter(|c| *c != appid && held.get(appid) == Some(*c)) {
             let text = moth_core::choice_words::Decided::LinkDropped { appid: appid.clone(), canonical: canonical.clone() }.stored();
             let undo = serde_json::json!({"identity": {"appid": appid, "canonical": canonical, "merged": is_merged(&flags, appid)}});
-            if let Err(e) = crate::choice_questions::journal(conn, moth_core::choices::ChoiceKind::SyncConflict, &text, Some(&undo), chrono::Utc::now()) {
+            if let Err(e) = crate::choice::questions::journal(conn, moth_core::choices::ChoiceKind::SyncConflict, &text, Some(&undo), chrono::Utc::now()) {
                 log::warn!("sync: could not journal the dropped link of {appid}: {e}");
             }
         }

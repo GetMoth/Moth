@@ -8,7 +8,7 @@ use moth_core::i18n::{tr, Lang};
 use rusqlite::Connection;
 use serde_json::json;
 
-use crate::choice_questions::{self, Answered};
+use crate::choice::questions::{self as choice_questions, Answered};
 
 pub const REDUCE: &str = "reduce";
 pub const KEEP: &str = "keep";
@@ -24,7 +24,7 @@ pub fn verdict(conn: &Connection, appid: &str, key: &str) -> Result<Verdict> {
     if conn.query_row("SELECT EXISTS (SELECT 1 FROM placement_kept WHERE key = ?1)", [key], |r| r.get::<_, bool>(0))? {
         return Ok(Verdict::Keep);
     }
-    Ok(match crate::choice_rules::resolve(conn, ChoiceKind::PlacedVsRecorded, &[game_scope(appid)])?.map(|r| r.choice) {
+    Ok(match crate::choice::rules::resolve(conn, ChoiceKind::PlacedVsRecorded, &[game_scope(appid)])?.map(|r| r.choice) {
         Some(c) if c == REDUCE => Verdict::Reduce,
         Some(c) if c == KEEP => Verdict::Keep,
         _ if moth_core::stores::reports_lifetime_playtime(appid) => Verdict::Reduce,
@@ -82,9 +82,9 @@ mod tests {
     fn with_no_answer_it_asks_then_a_game_rule_beats_the_general_one() {
         let c = conn();
         assert_eq!(verdict(&c, "ps:1", "a#30").unwrap(), Verdict::Ask);
-        crate::choice_rules::remember(&c, ChoiceKind::PlacedVsRecorded, ANY, KEEP).unwrap();
+        crate::choice::rules::remember(&c, ChoiceKind::PlacedVsRecorded, ANY, KEEP).unwrap();
         assert_eq!(verdict(&c, "ps:1", "a#30").unwrap(), Verdict::Keep);
-        crate::choice_rules::remember(&c, ChoiceKind::PlacedVsRecorded, &game_scope("ps:1"), REDUCE).unwrap();
+        crate::choice::rules::remember(&c, ChoiceKind::PlacedVsRecorded, &game_scope("ps:1"), REDUCE).unwrap();
         assert_eq!(verdict(&c, "ps:1", "a#30").unwrap(), Verdict::Reduce);
         assert_eq!(verdict(&c, "ps:2", "b#30").unwrap(), Verdict::Keep);
     }
@@ -96,7 +96,7 @@ mod tests {
             assert_eq!(verdict(&c, appid, "a#30").unwrap(), Verdict::Reduce);
         }
         assert_eq!(verdict(&c, "local:x", "a#30").unwrap(), Verdict::Ask);
-        crate::choice_rules::remember(&c, ChoiceKind::PlacedVsRecorded, &game_scope("1"), KEEP).unwrap();
+        crate::choice::rules::remember(&c, ChoiceKind::PlacedVsRecorded, &game_scope("1"), KEEP).unwrap();
         assert_eq!(verdict(&c, "1", "a#30").unwrap(), Verdict::Keep);
     }
 

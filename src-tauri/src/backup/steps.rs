@@ -98,7 +98,7 @@ pub(super) fn restore_ignored(conn: &Connection, doc: &BackupDoc) -> Result<Vec<
 
 /// Adds the backup's remembered choices this computer has no answer for yet; answers about another device are left out. Returns the (kind, scope) pairs written.
 pub(super) fn restore_choices(conn: &Connection, doc: &BackupDoc) -> Result<Vec<(String, String)>> {
-    let have: HashSet<(String, String)> = crate::choice_rules::list(conn)?.into_iter().map(|r| (r.kind.key().to_string(), r.scope)).collect();
+    let have: HashSet<(String, String)> = crate::choice::rules::list(conn)?.into_iter().map(|r| (r.kind.key().to_string(), r.scope)).collect();
     let mut added = vec![];
     for c in &doc.choice_rules {
         let Some(kind) = moth_core::choices::ChoiceKind::from_key(&c.kind) else { continue };
@@ -107,7 +107,7 @@ pub(super) fn restore_choices(conn: &Connection, doc: &BackupDoc) -> Result<Vec<
         if !fits || kind.this_device_only() || have.contains(&pair) || added.contains(&pair) {
             continue;
         }
-        crate::choice_rules::remember(conn, kind, &c.scope, &c.choice)?;
+        crate::choice::rules::remember(conn, kind, &c.scope, &c.choice)?;
         added.push(pair);
     }
     Ok(added)
@@ -157,7 +157,7 @@ pub fn remove_choices(conn: &Connection, pairs: &[(String, String)]) -> Result<(
     crate::db::write(conn, |tx| {
         for (kind, scope) in pairs {
             if let Some(kind) = moth_core::choices::ChoiceKind::from_key(kind) {
-                crate::choice_rules::forget(tx, kind, scope)?;
+                crate::choice::rules::forget(tx, kind, scope)?;
             }
         }
         Ok(())

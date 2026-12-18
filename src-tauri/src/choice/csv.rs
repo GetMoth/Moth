@@ -11,7 +11,7 @@ use moth_core::data_io::{HeldRow, SKIP_ROW};
 use rusqlite::{Connection, OptionalExtension};
 use serde_json::json;
 
-use crate::choice_questions::{self, Answered};
+use crate::choice::questions::{self as choice_questions, Answered};
 
 fn scope(key: &str) -> String {
     process_scope(&format!("csv:{key}"))
@@ -21,7 +21,7 @@ fn chosen(conn: &Connection, held: &HeldRow) -> Result<Option<String>> {
     let one_off: Option<String> = conn.query_row("SELECT choice FROM csv_settled WHERE key = ?1", [&held.key], |r| r.get(0)).optional()?;
     Ok(match one_off {
         Some(c) => Some(c),
-        None => crate::choice_rules::resolve(conn, ChoiceKind::CsvMatch, &[scope(&held.key)])?.map(|r| r.choice),
+        None => crate::choice::rules::resolve(conn, ChoiceKind::CsvMatch, &[scope(&held.key)])?.map(|r| r.choice),
     })
 }
 
@@ -92,7 +92,7 @@ mod tests {
         assert_eq!(settled(&c, &[held()]).unwrap()["hades"], "gog:1");
         ask(&c, &[]).unwrap();
         assert!(choice_questions::pending(&c).unwrap().items.is_empty());
-        crate::choice_rules::remember(&c, ChoiceKind::CsvMatch, ANY, SKIP_ROW).unwrap();
+        crate::choice::rules::remember(&c, ChoiceKind::CsvMatch, ANY, SKIP_ROW).unwrap();
         let other = HeldRow { key: "celeste".into(), ..held() };
         assert_eq!(settled(&c, &[other]).unwrap()["celeste"], SKIP_ROW);
     }

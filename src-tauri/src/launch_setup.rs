@@ -64,7 +64,7 @@ fn load_stored(conn: &Connection, appid: &str) -> anyhow::Result<Option<StoredCo
 pub fn restore(conn: &Connection, appid: &str, before: Option<&StoredConfig>) -> anyhow::Result<()> {
     let proton_before: Option<String> = conn.query_row("SELECT proton FROM launch_configs WHERE appid = ?1", [appid], |r| r.get(0)).optional()?.flatten();
     if before.is_none_or(|b| b.proton != proton_before) {
-        crate::choice_questions::withdraw(conn, &format!("{}:{appid}", moth_core::choices::ChoiceKind::ProtonKeep.key()))?;
+        crate::choice::questions::withdraw(conn, &format!("{}:{appid}", moth_core::choices::ChoiceKind::ProtonKeep.key()))?;
     }
     match before {
         Some(b) => {
@@ -299,7 +299,7 @@ pub fn remember_proton(db_path: &Path, appid: &str, proton: &str, seen_at_start:
         crate::db::write_msg(&conn, |tx| {
             let current = load_stored(tx, appid).map_err(|e| e.to_string())?;
             if current != seen_at_start {
-                return crate::choice_proton::settle(tx, appid, proton).map_err(|e| e.to_string());
+                return crate::choice::proton::settle(tx, appid, proton).map_err(|e| e.to_string());
             }
             let base = current.unwrap_or_else(|| StoredConfig::new(String::new(), "[]".into()));
             restore(tx, appid, Some(&StoredConfig { proton: Some(proton.to_string()), remembered: true, ..base })).map_err(|e| e.to_string())

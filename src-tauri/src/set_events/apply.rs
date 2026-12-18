@@ -31,7 +31,7 @@ pub(super) fn apply_remote_in(conn: &Connection, uuid: &str) -> Result<usize> {
                     n += usize::from(wrote);
                     if wrote {
                         licence_arrived |= is_licence_row(t.table, key);
-                        if let Err(e) = crate::choice_synced::note(conn, t.table, &parts_of(key, &prefix), current.get(key), value) {
+                        if let Err(e) = crate::choice::synced::note(conn, t.table, &parts_of(key, &prefix), current.get(key), value) {
                             log::warn!("sync: could not write down the change to {key}: {e:#}");
                         }
                     }

@@ -117,7 +117,7 @@ mod tests {
     fn settings_names_the_device_of_a_rule_and_ask_me_again_on_another_devices_rule_only_hides_it_here() {
         let conn = conn();
         let put = |scope: &str, choice: &str| crate::set_events::put(&conn, "", "choice_rules", &[ChoiceKind::LostPlayCopy.key(), scope], Some(Value::from(choice))).unwrap();
-        let texts = || crate::choice_questions::view(&conn, chrono::Utc::now()).unwrap().rules.into_iter().map(|r| r.text).collect::<Vec<_>>();
+        let texts = || crate::choice::questions::view(&conn, chrono::Utc::now()).unwrap().rules.into_iter().map(|r| r.text).collect::<Vec<_>>();
         remember(&conn, ChoiceKind::LostPlayCopy, &game_scope("7"), "acct|7").unwrap();
         crate::sync_peers::tests::theirs(&conn, "dpeer", 1, 1_000);
         let paired = choices::on_device(&game_scope("8"), "dpeer");
@@ -169,7 +169,7 @@ mod tests {
         let old = choices::on_device(&game_scope("9"), moth_core::events::sessions::owner_of(stream.as_str()));
         conn.execute("UPDATE install SET value = 'dswitched' WHERE key = 'device_id'", []).unwrap();
         crate::set_events::put(&conn, "", "choice_rules", &[ChoiceKind::LostPlayCopy.key(), old.as_str()], Some(Value::from("acct|9"))).unwrap();
-        let rows = crate::choice_questions::view(&conn, chrono::Utc::now()).unwrap().rules;
+        let rows = crate::choice::questions::view(&conn, chrono::Utc::now()).unwrap().rules;
         assert!(rows[0].text.ends_with("(for 9, on a copy that kept this install's old id)"), "{rows:?}");
     }
 }

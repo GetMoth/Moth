@@ -241,7 +241,7 @@ fn play_recorded_on_another_device_takes_its_hours_off_a_placed_answer_whichever
     for b_goes_first in [true, false] {
         let (a, b, dir) = (mem(), mem(), folder("placed_reduction"));
         placed_after_a_store_sync(&a);
-        crate::choice_rules::remember(&a, moth_core::choices::ChoiceKind::PlacedVsRecorded, moth_core::choices::ANY, crate::choice_placed::REDUCE).unwrap();
+        crate::choice::rules::remember(&a, moth_core::choices::ChoiceKind::PlacedVsRecorded, moth_core::choices::ANY, crate::choice::placed::REDUCE).unwrap();
         repo::append_session(&b, &NewSession { appid: "100", start: &begin, end: &end, minutes: 60.0, source: Some("manual"), edited: false, kind: KIND_MANUAL, device: Some("PC") }).unwrap();
         if !b_goes_first {
             sync_folder(&a, &dir, &key(1)).unwrap();

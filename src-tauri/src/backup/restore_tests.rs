@@ -163,18 +163,18 @@ fn a_game_id_holding_the_key_separator_is_skipped_with_a_line() {
 fn remembered_choices_travel_in_a_backup_except_those_about_another_computer_and_undo_removes_them() {
     use moth_core::choices::{game_scope, ChoiceKind};
     let a = db();
-    crate::choice_rules::remember(&a, ChoiceKind::PsnAccount, &game_scope("7"), "keep_both").unwrap();
-    crate::choice_rules::remember(&a, ChoiceKind::SeveralRunning, &game_scope("7"), "this").unwrap();
+    crate::choice::rules::remember(&a, ChoiceKind::PsnAccount, &game_scope("7"), "keep_both").unwrap();
+    crate::choice::rules::remember(&a, ChoiceKind::SeveralRunning, &game_scope("7"), "this").unwrap();
     let doc = parse(&to_json(&build(&a, "t").unwrap()).unwrap()).unwrap();
     assert_eq!(doc.choice_rules.len(), 2);
     let b = db();
     let (_, undo) = restore(&b, &doc, "now").unwrap();
-    let held = crate::choice_rules::list(&b).unwrap();
+    let held = crate::choice::rules::list(&b).unwrap();
     assert_eq!((held.len(), held[0].kind, held[0].choice.as_str()), (1, ChoiceKind::PsnAccount, "keep_both"));
     let UndoEntry::Many(entries) = undo else { panic!("a restore undoes as one group") };
     let added = entries.iter().find_map(|e| if let UndoEntry::ChoiceRules { added } = e { Some(added.clone()) } else { None }).unwrap();
     remove_choices(&b, &added).unwrap();
-    assert!(crate::choice_rules::list(&b).unwrap().is_empty());
+    assert!(crate::choice::rules::list(&b).unwrap().is_empty());
     assert!(crate::set_events::drift(&b).unwrap().iter().all(|(_, keys)| keys.is_empty()));
 }
 

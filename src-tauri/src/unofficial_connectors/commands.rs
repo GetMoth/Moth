@@ -202,7 +202,7 @@ pub(super) fn disconnect(conn: &Connection, data_dir: &Path, c: Connector) -> Re
     row.last_error = None;
     save_row(conn, c, &row).map_err(|e| e.to_string())?;
     if c == Connector::PlayStation {
-        crate::choice_psn::withdraw(conn).map_err(|e| e.to_string())?;
+        crate::choice::psn::withdraw(conn).map_err(|e| e.to_string())?;
     }
     Ok(())
 }

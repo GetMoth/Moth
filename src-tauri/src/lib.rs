@@ -11,24 +11,7 @@ pub mod needs_repair;
 pub mod outer_env;
 pub mod arrivals;
 pub mod fill_hours;
-pub mod choice_rules;
-pub mod choice_questions;
-pub mod choice_apply;
-pub mod choice_commands;
-pub mod choice_cap;
-pub mod choice_csv;
-pub mod choice_exit;
-pub mod choice_folder;
-pub mod choice_launcher;
-pub mod choice_overlap;
-pub mod choice_gap;
-pub mod choice_placed;
-pub mod choice_stream;
-pub mod choice_synced;
-pub mod choice_proton;
-pub mod choice_psn;
-pub mod choice_restore;
-pub mod choice_several;
+pub mod choice;
 pub mod art_fetch;
 pub mod art_net;
 pub mod bounded;
@@ -674,11 +657,11 @@ fn invoke_handler() -> impl Fn(tauri::ipc::Invoke<tauri::Wry>) -> bool + Send + 
     pending_matches::get_unmatched_candidates,
     pending_matches::resolve_unmatched,
     pending_matches::ignore_unmatched,
-    choice_commands::get_choice_questions,
-    choice_commands::answer_choice,
-    choice_commands::get_remembered_choices,
-    choice_commands::forget_choice,
-    choice_commands::undo_decided,
+    choice::get_choice_questions,
+    choice::answer_choice,
+    choice::get_remembered_choices,
+    choice::forget_choice,
+    choice::undo_decided,
     covers::get_cover_urls,
     covers::get_art_report,
     change_cover::change_cover,

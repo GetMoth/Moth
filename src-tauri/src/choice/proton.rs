@@ -8,7 +8,7 @@ use moth_core::i18n::{tr, Lang};
 use rusqlite::Connection;
 use serde_json::json;
 
-use crate::choice_questions::{self, Answered};
+use crate::choice::questions::{self as choice_questions, Answered};
 use crate::launch_setup::{restore, StoredConfig};
 use crate::{repo, launch_setup};
 
@@ -26,7 +26,7 @@ fn keep(conn: &Connection, appid: &str, proton: &str) -> Result<()> {
 
 pub fn settle(conn: &Connection, appid: &str, proton: &str) -> Result<()> {
     let name = name(conn, appid);
-    match crate::choice_rules::resolve(conn, ChoiceKind::ProtonKeep, &[game_scope(appid)])?.map(|r| r.choice).as_deref() {
+    match crate::choice::rules::resolve(conn, ChoiceKind::ProtonKeep, &[game_scope(appid)])?.map(|r| r.choice).as_deref() {
         Some(KEEP) => {
             keep(conn, appid, proton)?;
             choice_questions::journal(conn, ChoiceKind::ProtonKeep, &Decided::ProtonKept { name }.stored(), None, Utc::now())
@@ -95,7 +95,7 @@ mod tests {
         let answered = choice_questions::answer(&c, "proton_keep:local:a", LEAVE, None).unwrap();
         apply(&c, &answered).unwrap();
         assert_eq!(launch_setup::stored_now(&c, "local:a").unwrap().proton, None);
-        crate::choice_rules::remember(&c, ChoiceKind::ProtonKeep, ANY, KEEP).unwrap();
+        crate::choice::rules::remember(&c, ChoiceKind::ProtonKeep, ANY, KEEP).unwrap();
         settle(&c, "local:a", "/p/GE-9").unwrap();
         assert_eq!(launch_setup::stored_now(&c, "local:a").unwrap().proton.as_deref(), Some("/p/GE-9"));
     }

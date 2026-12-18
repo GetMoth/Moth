@@ -14,7 +14,7 @@ use moth_core::live::Ended;
 use moth_core::lost_play::{self, Bound, LostPlay, Standing};
 use moth_core::placement::Delta;
 
-use crate::choice_questions::{self, Answered};
+use crate::choice::questions::{self as choice_questions, Answered};
 
 use crate::placement::SESSION_SOURCE as STORE_HOURS_SOURCE;
 const SAME_START_SECS: i64 = 60;
@@ -97,7 +97,7 @@ fn candidates<'a, Tz: TimeZone>(mark: &Mark, pending: &'a [Delta], links: &HashM
 }
 
 fn remembered(conn: &Connection, appid: &str, links: &HashMap<String, String>) -> Result<Option<String>> {
-    Ok(crate::choice_rules::resolve(conn, ChoiceKind::LostPlayCopy, &[game_scope(&root(links, appid))])?.map(|r| r.choice))
+    Ok(crate::choice::rules::resolve(conn, ChoiceKind::LostPlayCopy, &[game_scope(&root(links, appid))])?.map(|r| r.choice))
 }
 
 fn live_marks(conn: &Connection, now: DateTime<Utc>) -> Result<Vec<Mark>> {
@@ -393,7 +393,7 @@ mod tests {
         assert_eq!(bound.len(), 1);
         assert!(bound[0].delta_id.starts_with("xbox:2533|xbox:1001|"));
         c.execute("UPDATE lost_play SET chosen = NULL", []).unwrap();
-        crate::choice_rules::remember(&c, ChoiceKind::LostPlayCopy, &game_scope("100"), "acct|100").unwrap();
+        crate::choice::rules::remember(&c, ChoiceKind::LostPlayCopy, &game_scope("100"), "acct|100").unwrap();
         let by_rule = Loaded::load_at(&c, &Utc, now).unwrap().lost;
         assert!(by_rule[0].delta_id.starts_with("acct|100|"));
         settle(&c, now).unwrap();
@@ -449,7 +449,7 @@ mod tests {
         xbox_hours(&c, 345);
         crate::set_events::put_identity(&c, "xbox:1001", Some("100")).unwrap();
         mark(&c, "100", "2026-08-20T19:10:00+00:00", "2026-08-20T21:00:00+00:00");
-        crate::choice_rules::remember(&c, ChoiceKind::LostPlayCopy, &game_scope("100"), "acct|100").unwrap();
+        crate::choice::rules::remember(&c, ChoiceKind::LostPlayCopy, &game_scope("100"), "acct|100").unwrap();
         let now = stamp_of("2026-08-25T12:00:00+00:00");
         assert!(Loaded::load_at(&c, &Utc, now).unwrap().lost[0].delta_id.starts_with("acct|100|"));
         c.execute("DELETE FROM library_snapshot_games WHERE appid = '100'", []).unwrap();

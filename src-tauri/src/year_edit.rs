@@ -153,17 +153,17 @@ fn add(conn: &Connection, appid: &str, start: &str, end: &str, device: Option<&s
     let device = device.map(str::to_string).unwrap_or_else(|| store_default_device(store_of(appid)).to_string());
     let span = crate::dateutil::try_parse_dt(&si).zip(crate::dateutil::try_parse_dt(&ei)).map(|(a, b)| (a.with_timezone(&chrono::Utc), b.with_timezone(&chrono::Utc)));
     let covered = match span {
-        Some((a, b)) => crate::choice_overlap::overlaps(conn, appid, a, b).map_err(|e| friendly(lang, e))?,
+        Some((a, b)) => crate::choice::overlap::overlaps(conn, appid, a, b).map_err(|e| friendly(lang, e))?,
         None => vec![],
     };
     let (Some((a, b)), false) = (span, covered.is_empty()) else { return add_one(lang, conn, appid, &si, &ei, minutes, &device) };
     let choice = match forced {
         Some(c) => Some(c.to_string()),
-        None => crate::choice_overlap::rule(conn, appid).map_err(|e| friendly(lang, e))?,
+        None => crate::choice::overlap::rule(conn, appid).map_err(|e| friendly(lang, e))?,
     };
     match choice.as_deref() {
-        Some(crate::choice_overlap::WHOLE) => add_one(lang, conn, appid, &si, &ei, minutes, &device),
-        Some(crate::choice_overlap::GAPS) => {
+        Some(crate::choice::overlap::WHOLE) => add_one(lang, conn, appid, &si, &ei, minutes, &device),
+        Some(crate::choice::overlap::GAPS) => {
             let mut ids = Vec::new();
             for (from, to) in moth_core::year_edit::uncovered(a, b, &covered).into_iter().filter(|(from, to)| (*to - *from).num_seconds() >= 60) {
                 let gap = moth_core::numeric::round((to - from).num_seconds() as f64 / 60.0, 2);
@@ -172,7 +172,7 @@ fn add(conn: &Connection, appid: &str, start: &str, end: &str, device: Option<&s
             Ok(ids)
         }
         Some(_) => Ok(vec![]),
-        None => Err(crate::choice_overlap::MESSAGE.to_string()),
+        None => Err(crate::choice::overlap::MESSAGE.to_string()),
     }
 }
 
@@ -281,7 +281,7 @@ fn covered_minutes(conn: &Connection, edit: &YearSessionEdit) -> f64 {
     let (Ok(s), Ok(e)) = (parse_local(repo::language(conn), start).and_then(stored), parse_local(repo::language(conn), end).and_then(stored)) else { return 0.0 };
     let (Some(s), Some(e)) = (crate::dateutil::try_parse_dt(&s), crate::dateutil::try_parse_dt(&e)) else { return 0.0 };
     let (s, e) = (s.with_timezone(&chrono::Utc), e.with_timezone(&chrono::Utc));
-    let covered = crate::choice_overlap::overlaps(conn, appid, s, e).unwrap_or_default();
+    let covered = crate::choice::overlap::overlaps(conn, appid, s, e).unwrap_or_default();
     let free: i64 = moth_core::year_edit::uncovered(s, e, &covered).iter().map(|(a, b)| (*b - *a).num_seconds()).sum();
     ((e - s).num_seconds() - free) as f64 / 60.0
 }
@@ -295,8 +295,8 @@ pub fn year_session_edit_now(state: State<AppState>, undo: State<UndoStore>, edi
     let mut conn = state.open()?;
     let now = Local::now().naive_local();
     let (before, after_ids) = match apply(&conn, &edit, now) {
-        Err(e) if e == crate::choice_overlap::MESSAGE => {
-            if let Err(raised) = crate::choice_overlap::ask(&conn, &edit, covered_minutes(&conn, &edit)) {
+        Err(e) if e == crate::choice::overlap::MESSAGE => {
+            if let Err(raised) = crate::choice::overlap::ask(&conn, &edit, covered_minutes(&conn, &edit)) {
                 log::warn!("the overlap question was not raised: {raised:#}");
             }
             return Err(tr(repo::language(&conn), &e));

@@ -383,7 +383,7 @@ pub fn sync_discovered_games(conn: &Connection, games: &[crate::launchers::Disco
                 None => register_discovered(tx, game, &mut asked)?,
             }
         }
-        crate::choice_launcher::settle(tx, &asked)?;
+        crate::choice::launcher::settle(tx, &asked)?;
         Ok(())
     })
 }
@@ -400,7 +400,7 @@ pub(super) fn keep_alias_launcher(conn: &Connection, canonical: &str, game: &cra
 /// account still has launcher-installed games), and this name is only a fallback --
 /// insert_local_game is DO NOTHING and merged_owned lets store-owned names win.
 pub(super) fn register_discovered(conn: &Connection, game: &crate::launchers::DiscoveredGame, asked: &mut Vec<String>) -> Result<()> {
-    use crate::choice_launcher::{sync, Place};
+    use crate::choice::launcher::{sync, Place};
     insert_local_game(conn, &game.appid, &game.name)?;
     if let Some(exe) = &game.executable {
         sync(conn, &game.appid, Place::Exe, exe, asked)?;

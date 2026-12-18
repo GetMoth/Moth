@@ -8,7 +8,7 @@ use moth_core::i18n::{tr, Lang};
 use rusqlite::Connection;
 use serde_json::json;
 
-use crate::choice_questions::{self, Answered};
+use crate::choice::questions::{self as choice_questions, Answered};
 
 pub const DEDUCT: &str = "deduct";
 pub const KEEP: &str = "keep";
@@ -28,7 +28,7 @@ pub fn verdict(conn: &Connection, appid: &str, key: &str) -> Result<Verdict> {
     if conn.query_row("SELECT EXISTS (SELECT 1 FROM stream_kept WHERE key = ?1)", [key], |r| r.get::<_, bool>(0))? {
         return Ok(Verdict::Keep);
     }
-    Ok(match crate::choice_rules::resolve(conn, ChoiceKind::StreamVsPsn, &[game_scope(appid)])?.map(|r| r.choice) {
+    Ok(match crate::choice::rules::resolve(conn, ChoiceKind::StreamVsPsn, &[game_scope(appid)])?.map(|r| r.choice) {
         Some(c) if c == DEDUCT => Verdict::Deduct,
         Some(c) if c == KEEP => Verdict::Keep,
         _ => Verdict::Ask,
@@ -84,8 +84,8 @@ mod tests {
     fn a_game_rule_beats_the_general_one_and_no_rule_asks() {
         let c = conn();
         assert_eq!(verdict(&c, "ps:a", "k#1.0").unwrap(), Verdict::Ask);
-        crate::choice_rules::remember(&c, ChoiceKind::StreamVsPsn, ANY, KEEP).unwrap();
-        crate::choice_rules::remember(&c, ChoiceKind::StreamVsPsn, &game_scope("ps:a"), DEDUCT).unwrap();
+        crate::choice::rules::remember(&c, ChoiceKind::StreamVsPsn, ANY, KEEP).unwrap();
+        crate::choice::rules::remember(&c, ChoiceKind::StreamVsPsn, &game_scope("ps:a"), DEDUCT).unwrap();
         assert_eq!(verdict(&c, "ps:a", "k#1.0").unwrap(), Verdict::Deduct);
         assert_eq!(verdict(&c, "ps:b", "k#1.0").unwrap(), Verdict::Keep);
     }

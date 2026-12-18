@@ -41,19 +41,19 @@ pub fn withdraw_kind_not_in(conn: &Connection, kind: ChoiceKind, keep: &[String]
 /// carried what the wording needs.
 fn reworded(conn: &Connection, lang: moth_core::i18n::Lang, kind: ChoiceKind, id: &str, context: &Value) -> Option<ChoiceQuestion> {
     match kind {
-        ChoiceKind::SeveralRunning => crate::choice_several::reworded(conn, lang, id),
-        ChoiceKind::RestoreConflict => crate::choice_restore::reworded(lang, id, context),
+        ChoiceKind::SeveralRunning => crate::choice::several::reworded(conn, lang, id),
+        ChoiceKind::RestoreConflict => crate::choice::restore::reworded(lang, id, context),
         ChoiceKind::PsnAccount => Some(moth_core::choice_words::psn_account(lang, id)),
-        ChoiceKind::PlacedVsRecorded => crate::choice_placed::reworded(conn, lang, id, context),
-        ChoiceKind::StreamVsPsn => crate::choice_stream::reworded(conn, lang, id, context),
-        ChoiceKind::GapCounts => crate::choice_gap::reworded(conn, lang, id, context),
-        ChoiceKind::FolderName => crate::choice_folder::reworded(conn, lang, id, context),
-        ChoiceKind::PsnCap => crate::choice_cap::reworded(conn, lang, id, context),
-        ChoiceKind::CsvMatch => crate::choice_csv::reworded(conn, lang, id, context),
-        ChoiceKind::LogOverlap => crate::choice_overlap::reworded(conn, lang, id, context),
-        ChoiceKind::LauncherOverwrite => crate::choice_launcher::reworded(conn, lang, id, context),
-        ChoiceKind::ExitBlock => crate::choice_exit::reworded(conn, lang, id, context),
-        ChoiceKind::ProtonKeep => crate::choice_proton::reworded(conn, lang, id, context),
+        ChoiceKind::PlacedVsRecorded => crate::choice::placed::reworded(conn, lang, id, context),
+        ChoiceKind::StreamVsPsn => crate::choice::stream::reworded(conn, lang, id, context),
+        ChoiceKind::GapCounts => crate::choice::gap::reworded(conn, lang, id, context),
+        ChoiceKind::FolderName => crate::choice::folder::reworded(conn, lang, id, context),
+        ChoiceKind::PsnCap => crate::choice::cap::reworded(conn, lang, id, context),
+        ChoiceKind::CsvMatch => crate::choice::csv::reworded(conn, lang, id, context),
+        ChoiceKind::LogOverlap => crate::choice::overlap::reworded(conn, lang, id, context),
+        ChoiceKind::LauncherOverwrite => crate::choice::launcher::reworded(conn, lang, id, context),
+        ChoiceKind::ExitBlock => crate::choice::exit::reworded(conn, lang, id, context),
+        ChoiceKind::ProtonKeep => crate::choice::proton::reworded(conn, lang, id, context),
         ChoiceKind::LostPlayCopy => crate::lost_play::reworded(conn, lang, id, context),
         ChoiceKind::SyncConflict => None,
     }
@@ -92,7 +92,7 @@ pub fn answer(conn: &Connection, id: &str, option: &str, remember: Option<&str>)
         if !question.offers.iter().any(|o| o.scope == scope) {
             return Err(anyhow!(moth_core::i18n::i18n_key("That is not a way to keep this answer.")));
         }
-        crate::choice_rules::remember(conn, kind, scope, option)?;
+        crate::choice::rules::remember(conn, kind, scope, option)?;
     }
     withdraw(conn, id)?;
     Ok(Answered { kind, option: option.to_string(), context: serde_json::from_str(&context).unwrap_or(Value::Null) })
@@ -115,7 +115,7 @@ pub fn take_undo(conn: &Connection, id: i64) -> Result<(ChoiceKind, Value)> {
 pub fn view(conn: &Connection, now: DateTime<Utc>) -> Result<RememberedChoices> {
     conn.execute("DELETE FROM auto_choices WHERE decided_at < ?1", [(now - Duration::days(JOURNAL_DAYS)).to_rfc3339()])?;
     let own = crate::session_events::device_id(conn)?;
-    let rules = crate::choice_rules::visible(conn)?;
+    let rules = crate::choice::rules::visible(conn)?;
     let names = if rules.iter().any(|r| choices::scope_device(&r.scope).is_some_and(|d| d != own.as_str())) { crate::sync_peers::peer_names(conn)? } else { Default::default() };
     let lang = crate::repo::language(conn);
     let game = |appid: &str| crate::repo::game_name(conn, appid).ok();
@@ -159,10 +159,10 @@ mod tests {
         assert_eq!(pending(&conn).unwrap().items.len(), 1);
         assert!(answer(&conn, "several:7", "c", None).is_err());
         assert!(answer(&conn, "several:7", "a", Some("game:9")).is_err());
-        assert!(crate::choice_rules::list(&conn).unwrap().is_empty());
+        assert!(crate::choice::rules::list(&conn).unwrap().is_empty());
         let done = answer(&conn, "several:7", "a", Some(ANY)).unwrap();
         assert_eq!((done.kind, done.option.as_str(), done.context["game"].as_str()), (ChoiceKind::SeveralRunning, "a", Some("7")));
-        assert_eq!(crate::choice_rules::list(&conn).unwrap().len(), 1);
+        assert_eq!(crate::choice::rules::list(&conn).unwrap().len(), 1);
         assert!(pending(&conn).unwrap().items.is_empty());
         assert!(answer(&conn, "several:7", "a", None).is_err());
     }

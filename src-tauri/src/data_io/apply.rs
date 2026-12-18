@@ -219,9 +219,9 @@ fn import_rows_held(conn: &mut Connection, rows: &[ImportRow], today: &str) -> R
     crate::db::write_msg(conn, |conn| {
         let known = known_games(conn).map_err(|e| e.to_string())?;
         let first = plan_import(rows, &known, &HashMap::new());
-        let settled = crate::choice_csv::settled(conn, &first.held).map_err(io_err)?;
+        let settled = crate::choice::csv::settled(conn, &first.held).map_err(io_err)?;
         let plan = if settled.is_empty() { first } else { plan_import(rows, &known, &settled) };
-        crate::choice_csv::ask(conn, &plan.held).map_err(io_err)?;
+        crate::choice::csv::ask(conn, &plan.held).map_err(io_err)?;
         let held: Vec<_> = plan
             .held
             .iter()
@@ -361,13 +361,13 @@ mod tests {
         conn.execute("INSERT INTO local_games (appid, name) VALUES ('local:a', 'Hades'), ('local:b', 'HADES')", []).unwrap();
         let (s, _) = import_csv_text(&mut conn, "Name,Hours\nHades,4\n", today()).unwrap();
         assert_eq!((s.matched_existing, s.added_games, s.hours_imported, s.skipped.len()), (0, 0, 0.0, 1));
-        assert_eq!(crate::choice_questions::pending(&conn).unwrap().items.len(), 1);
-        let answered = crate::choice_questions::answer(&conn, "csv_match:hades", "local:b", None).unwrap();
-        crate::choice_apply::apply(&conn, &answered).unwrap();
+        assert_eq!(crate::choice::questions::pending(&conn).unwrap().items.len(), 1);
+        let answered = crate::choice::questions::answer(&conn, "csv_match:hades", "local:b", None).unwrap();
+        crate::choice::apply::apply(&conn, &answered).unwrap();
         let (s, _) = import_csv_text(&mut conn, "Name,Hours\nHades,4\n", today()).unwrap();
         assert_eq!((s.matched_existing, s.hours_imported), (1, 4.0));
         assert_eq!(played(&conn)["local:b"], 4.0);
-        assert!(crate::choice_questions::pending(&conn).unwrap().items.is_empty());
+        assert!(crate::choice::questions::pending(&conn).unwrap().items.is_empty());
     }
 
     #[test]

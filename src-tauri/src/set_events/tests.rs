@@ -389,7 +389,7 @@ fn a_newer_remote_weekly_hours_replaces_a_chosen_one_and_is_written_down() {
     remote(&conn, &scalar_key("hours_per_week"), json!(14));
     apply_remote(&conn, &uuid).unwrap();
     assert_eq!(column_of(&conn, "hours_per_week"), json!(14));
-    let view = crate::choice_questions::view(&conn, chrono::Utc::now()).unwrap();
+    let view = crate::choice::questions::view(&conn, chrono::Utc::now()).unwrap();
     assert_eq!(view.decided.len(), 1);
     assert!(view.decided[0].text.contains("weekly hours from 9h to 14h"));
 }
@@ -820,20 +820,20 @@ fn links_made_from_both_sides_keep_the_newer_journal_the_dropped_one_and_undo_br
     apply_remote(&conn, &uuid).unwrap();
     let table = |c: &Connection| -> Vec<(String, String)> { c.prepare("SELECT appid, canonical_id FROM game_identity ORDER BY appid").unwrap().query_map([], |r| Ok((r.get(0)?, r.get(1)?))).unwrap().collect::<rusqlite::Result<_>>().unwrap() };
     assert_eq!(table(&conn), vec![("r".to_string(), "x".to_string())]);
-    let view = crate::choice_questions::view(&conn, chrono::Utc::now()).unwrap();
+    let view = crate::choice::questions::view(&conn, chrono::Utc::now()).unwrap();
     assert_eq!(view.decided.len(), 1);
     assert!(view.decided[0].text.contains("dropped the link of x to r"));
     sync_lists(&conn).unwrap();
     assert_eq!(apply_remote(&conn, &uuid).unwrap(), 0);
     put(&conn, &uuid, "prefs_completed", &["x"], Some(json!("2026-01-01"))).unwrap();
-    crate::choice_commands::undo_decided_in(&conn, view.decided[0].id.parse().unwrap()).unwrap();
+    crate::choice::commands::undo_decided_in(&conn, view.decided[0].id.parse().unwrap()).unwrap();
     let completed: Vec<Vec<String>> = rows(&conn, "prefs_completed").unwrap().into_iter().map(|(p, _)| p).collect();
     assert_eq!(completed, vec![vec!["r".to_string()]]);
     assert_eq!(table(&conn), vec![("x".to_string(), "r".to_string())]);
     apply_remote(&conn, &uuid).unwrap();
     assert_eq!(table(&conn), vec![("x".to_string(), "r".to_string())]);
     assert_eq!(identity_merge_flags(&conn).unwrap().get("x"), Some(&true));
-    assert_eq!(crate::choice_questions::view(&conn, chrono::Utc::now()).unwrap().decided.len(), 1);
+    assert_eq!(crate::choice::questions::view(&conn, chrono::Utc::now()).unwrap().decided.len(), 1);
 }
 
 #[test]
@@ -853,12 +853,12 @@ fn a_rule_re_keyed_by_an_arriving_link_stays_re_keyed_and_is_not_written_back_ov
     let conn = mem();
     let uuid = crate::repo::current_user(&conn).unwrap();
     crate::repo::load_prefs(&conn, &uuid).unwrap();
-    crate::choice_rules::remember(&conn, moth_core::choices::ChoiceKind::GapCounts, "game:local:a--1", "count").unwrap();
+    crate::choice::rules::remember(&conn, moth_core::choices::ChoiceKind::GapCounts, "game:local:a--1", "count").unwrap();
     sync_lists(&conn).unwrap();
     sync_settings(&conn).unwrap();
     remote(&conn, &format!("{IDENTITY_PREFIX}local:a--1"), json!("local:a"));
     apply_remote(&conn, &uuid).unwrap();
-    let scopes = |c: &Connection| crate::choice_rules::list(c).unwrap().into_iter().map(|r| r.scope.rsplit('|').next().unwrap().to_string()).collect::<Vec<_>>();
+    let scopes = |c: &Connection| crate::choice::rules::list(c).unwrap().into_iter().map(|r| r.scope.rsplit('|').next().unwrap().to_string()).collect::<Vec<_>>();
     assert_eq!(scopes(&conn), vec!["game:local:a".to_string()]);
     sync_lists(&conn).unwrap();
     sync_settings(&conn).unwrap();
@@ -871,19 +871,19 @@ fn a_rule_forgotten_on_another_device_in_the_same_chunk_as_its_link_is_not_broug
     let conn = mem();
     let uuid = crate::repo::current_user(&conn).unwrap();
     crate::repo::load_prefs(&conn, &uuid).unwrap();
-    crate::choice_rules::remember(&conn, moth_core::choices::ChoiceKind::GapCounts, "game:local:a--1", "count").unwrap();
+    crate::choice::rules::remember(&conn, moth_core::choices::ChoiceKind::GapCounts, "game:local:a--1", "count").unwrap();
     sync_lists(&conn).unwrap();
     sync_settings(&conn).unwrap();
-    let scope = crate::choice_rules::list(&conn).unwrap().remove(0).scope;
+    let scope = crate::choice::rules::list(&conn).unwrap().remove(0).scope;
     let key = format!("{PREF_PREFIX}choice_rules:{}{}{scope}", moth_core::choices::ChoiceKind::GapCounts.key(), moth_core::events::sets::KEY_SEPARATOR);
     remote(&conn, &format!("{IDENTITY_PREFIX}local:a--1"), json!("local:a"));
     remote(&conn, &key, Value::Null);
     apply_remote(&conn, &uuid).unwrap();
-    assert!(crate::choice_rules::list(&conn).unwrap().is_empty());
+    assert!(crate::choice::rules::list(&conn).unwrap().is_empty());
     sync_lists(&conn).unwrap();
     sync_settings(&conn).unwrap();
     apply_remote(&conn, &uuid).unwrap();
-    assert!(crate::choice_rules::list(&conn).unwrap().is_empty());
+    assert!(crate::choice::rules::list(&conn).unwrap().is_empty());
 }
 
 #[test]

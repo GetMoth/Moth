@@ -125,8 +125,8 @@ fn apply_psn_in(tx: &Connection, account: &str, list: &PsnList, since: Option<Da
 
 pub(crate) fn sync_psn(conn: &mut Connection, data_dir: &Path, ctx: &Ctx) -> Result<u32, Failure> {
     ctx.go()?;
-    if crate::choice_psn::is_pending(conn).map_err(|e| Failure::Local(e.to_string()))? {
-        return Err(Failure::Waiting(crate::choice_psn::ASKED.to_string()));
+    if crate::choice::psn::is_pending(conn).map_err(|e| Failure::Local(e.to_string()))? {
+        return Err(Failure::Waiting(crate::choice::psn::ASKED.to_string()));
     }
     let secret = read_secret(data_dir, Connector::PlayStation)?;
     let tokens = psn_token(ctx.net, &[("refresh_token", &secret.token), ("grant_type", "refresh_token"), ("token_format", "jwt"), ("scope", psn::SCOPE)])?;
@@ -205,14 +205,14 @@ pub(super) fn finish_psn_connect(conn: &Connection, list: &PsnList, identity: Op
     let other_account = match (&old.identity, &identity) {
         (Some(a), Some(b)) => a != b,
         _ if same_titles(conn, list).map_err(|e| e.to_string())? => false,
-        _ => match crate::choice_psn::saved_answer(conn).map_err(|e| e.to_string())? {
+        _ => match crate::choice::psn::saved_answer(conn).map_err(|e| e.to_string())? {
             Some(other) => {
-                crate::choice_psn::journal_rule(conn, other).map_err(|e| e.to_string())?;
+                crate::choice::psn::journal_rule(conn, other).map_err(|e| e.to_string())?;
                 other
             }
             None => {
-                crate::choice_psn::ask(conn, list, identity.as_deref(), now).map_err(|e| e.to_string())?;
-                return Err(crate::choice_psn::ASKED.to_string());
+                crate::choice::psn::ask(conn, list, identity.as_deref(), now).map_err(|e| e.to_string())?;
+                return Err(crate::choice::psn::ASKED.to_string());
             }
         },
     };
@@ -223,7 +223,7 @@ pub(crate) fn finish_psn_connect_as(conn: &Connection, list: &PsnList, identity:
     let old = load_row(conn, Connector::PlayStation).map_err(|e| e.to_string())?;
     let since = if other_account { None } else { old.last_sync.as_deref().and_then(parse_time) };
     crate::db::write_msg(conn, |tx| {
-        crate::choice_psn::withdraw(tx).map_err(|e| e.to_string())?;
+        crate::choice::psn::withdraw(tx).map_err(|e| e.to_string())?;
         if other_account {
             tx.execute_batch("DELETE FROM psn_minutes").map_err(|e| e.to_string())?;
             console_events::forget_psn(tx, now.timestamp()).map_err(|e| e.to_string())?;
@@ -251,7 +251,7 @@ pub(crate) fn psn_gain_the_next_reconcile_merges(conn: &Connection) -> usize {
     let (s, e) = ((played - chrono::Duration::minutes(72)).to_rfc3339(), played.to_rfc3339());
     repo::append_session(conn, &repo::NewSession { appid: "ps:ppsa1", start: &s, end: &e, minutes: 72.0, source: Some("remote_play"), edited: false, kind: repo::KIND_AUTO, device: Some("PS5") }).unwrap();
     assert_eq!(apply_psn(conn, "me", &list(672), None, now + chrono::Duration::hours(1)).unwrap(), 1, "no answer yet: the gain stays");
-    crate::choice_rules::remember(conn, moth_core::choices::ChoiceKind::StreamVsPsn, moth_core::choices::ANY, crate::choice_stream::DEDUCT).unwrap();
+    crate::choice::rules::remember(conn, moth_core::choices::ChoiceKind::StreamVsPsn, moth_core::choices::ANY, crate::choice::stream::DEDUCT).unwrap();
     psn_session_count(conn)
 }
 

@@ -8,7 +8,7 @@ use moth_core::i18n::{tr, tr_with, Lang};
 use rusqlite::Connection;
 use serde_json::json;
 
-use crate::choice_questions::{self, Answered};
+use crate::choice::questions::{self as choice_questions, Answered};
 use crate::repo::game_name;
 
 const PREFIX: &str = "several_running:";
@@ -29,7 +29,7 @@ pub fn preferred(conn: &Connection, running: &[String]) -> Option<String> {
     if running.len() < 2 {
         return None;
     }
-    let rule = crate::choice_rules::resolve(conn, ChoiceKind::SeveralRunning, &pairs(running)).ok()??;
+    let rule = crate::choice::rules::resolve(conn, ChoiceKind::SeveralRunning, &pairs(running)).ok()??;
     running.contains(&rule.choice).then_some(rule.choice)
 }
 
@@ -129,10 +129,10 @@ mod tests {
         let conn = conn();
         let both = running(&["local:a", "local:b"]);
         assert_eq!(preferred(&conn, &both), None);
-        crate::choice_rules::remember(&conn, ChoiceKind::SeveralRunning, ANY, "local:b").unwrap();
+        crate::choice::rules::remember(&conn, ChoiceKind::SeveralRunning, ANY, "local:b").unwrap();
         assert_eq!(preferred(&conn, &both).as_deref(), Some("local:b"));
         assert_eq!(preferred(&conn, &running(&["local:a", "local:c"])), None);
-        crate::choice_rules::remember(&conn, ChoiceKind::SeveralRunning, &pair_scope("local:a", "local:b"), "local:a").unwrap();
+        crate::choice::rules::remember(&conn, ChoiceKind::SeveralRunning, &pair_scope("local:a", "local:b"), "local:a").unwrap();
         assert_eq!(preferred(&conn, &both).as_deref(), Some("local:a"));
         assert_eq!(preferred(&conn, &both[..1]), None);
     }
