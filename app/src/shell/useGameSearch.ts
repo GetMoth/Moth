@@ -1,38 +1,45 @@
 import { useEffect, useMemo, useState } from "react";
 import { useApi } from "../api";
 import type { LibraryTile } from "../bindings/LibraryTile";
+import type { LibraryView } from "../bindings/LibraryView";
 import { matchesQuery } from "../screens/library/filtering";
 import { useShell, type Command } from "./context";
+import { VIEW_KEYS, cachedView, rememberView } from "./viewCache";
 import { t } from "../i18n/t";
 
-/** Games the palette can open from any screen. Read when the palette opens and again after any change (the shell revision); a failed read just means no game rows. */
+export type GameCommand = Command & { tile: LibraryTile };
+
 export function useGameTiles(): ReadonlyArray<LibraryTile> {
   const api = useApi();
   const { revision } = useShell();
-  const [tiles, setTiles] = useState<ReadonlyArray<LibraryTile>>([]);
+  const cached = cachedView<LibraryView>(api, VIEW_KEYS.library)?.view.tiles;
+  const [loaded, setLoaded] = useState<ReadonlyArray<LibraryTile>>([]);
   useEffect(() => {
+    if (cached) return;
     let live = true;
     api.getLibraryView().then(
-      (v) => live && setTiles(v.tiles),
+      (v) => {
+        rememberView(api, VIEW_KEYS.library, v);
+        if (live) setLoaded(v.tiles);
+      },
       () => undefined,
     );
     return () => {
       live = false;
     };
-  }, [api, revision]);
-  return tiles;
+  }, [api, revision, cached]);
+  return cached ?? loaded;
 }
 
-/** "Open <game>" rows for the words typed; every word must appear in the tile's search text, a small typo allowed. Nothing shows for an empty query. */
-export function gameCommands(tiles: ReadonlyArray<LibraryTile>, query: string, open: (appid: string) => void): Command[] {
+export function gameCommands(tiles: ReadonlyArray<LibraryTile>, query: string, open: (appid: string) => void): GameCommand[] {
   const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
   if (words.length === 0) return [];
   return tiles
     .filter((tile) => !tile.hidden && !tile.not_game && matchesQuery(tile.search_text, query))
-    .map((tile) => ({ id: `game-${tile.appid}`, label: t("Open {}", tile.name), sub: tile.status_label, icon: "arrow-square-out", run: () => open(tile.appid) }));
+    .map((tile) => ({ id: `game-${tile.appid}`, label: t("Open {}", tile.name), sub: tile.status_label, icon: "arrow-square-out", tile, run: () => open(tile.appid) }));
 }
 
-export function useGameCommands(query: string, open: (appid: string) => void): Command[] {
+export function useGameCommands(query: string, open: (appid: string) => void): GameCommand[] {
   const tiles = useGameTiles();
   return useMemo(() => gameCommands(tiles, query, open), [tiles, query, open]);
 }

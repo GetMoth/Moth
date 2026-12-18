@@ -1,12 +1,19 @@
-import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type InputHTMLAttributes, type Ref } from "react";
+import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type InputHTMLAttributes, type ReactNode, type Ref } from "react";
 import { createPortal } from "react-dom";
+import { useApi } from "../api";
+import type { LibraryTile } from "../bindings/LibraryTile";
+import { Button } from "../components/Button";
 import { Icon } from "../components/Icon";
+import { useToast } from "../components/toast-context";
 import { usePadAction } from "../pad/usePadAction";
 import { useTvKeyboard } from "../pad/useTvKeyboard";
 import { useFocusTrap } from "../components/useFocusTrap";
 import { useShell, type Command } from "./context";
 import { filterCommands, PALETTE_MAX } from "./filterCommands";
-import { useGameCommands } from "./useGameSearch";
+import { useGameCommands, type GameCommand } from "./useGameSearch";
+import { usePlayGame } from "./usePlayGame";
+import { messageOf } from "./useUndoable";
+import { VIEW_KEYS, forgetMatching, rememberView } from "./viewCache";
 import { t, tp } from "../i18n/t";
 
 export function PaletteList({ items, index, onPick, onHover, id }: { items: ReadonlyArray<Command>; index: number; onPick: (c: Command) => void; onHover: (i: number) => void; id?: string }) {
@@ -43,13 +50,14 @@ export type PaletteViewProps = {
   onHover: (i: number) => void;
   onPick: (c: Command) => void;
   inline?: boolean;
+  actions?: ReactNode;
   ref?: Ref<HTMLDivElement>;
   /** The search box, for the on-screen keyboard (TV mode). */
   field?: Ref<HTMLInputElement>;
   fieldProps?: InputHTMLAttributes<HTMLInputElement>;
 };
 
-export function PaletteView({ query, onQuery, items, index, onHover, onPick, inline = false, ref, field, fieldProps }: PaletteViewProps) {
+export function PaletteView({ query, onQuery, items, index, onHover, onPick, inline = false, actions, ref, field, fieldProps }: PaletteViewProps) {
   const listId = useId();
   return (
     <div ref={ref} role={inline ? "group" : "dialog"} aria-modal={inline ? undefined : true} aria-label={t("Search and commands")} data-spatial={inline ? undefined : "off"} tabIndex={-1} className="m-pal">
@@ -60,12 +68,40 @@ export function PaletteView({ query, onQuery, items, index, onHover, onPick, inl
       </div>
       <div className="m-sr-only" aria-live="polite">{tp(items.length, "{} result", "{} results")}</div>
       <PaletteList id={listId} items={items} index={index} onHover={onHover} onPick={onPick} />
+      {actions}
+    </div>
+  );
+}
+
+function isGameCommand(c: Command | undefined): c is GameCommand {
+  return !!c && "tile" in c;
+}
+
+function ChosenGameActions({ tile, onPlay, onQueue, onLog }: { tile: LibraryTile; onPlay: () => void; onQueue: () => void; onLog: () => void }) {
+  const queued = tile.up_next !== null;
+  return (
+    <div className="m-pal-actions">
+      <span className="m-pal-actions-name">{tile.name}</span>
+      <div className="m-pal-actions-btns">
+        <Button variant="primary" size="sm" icon="play" iconFill onClick={onPlay}>
+          {t("Play")}
+        </Button>
+        <Button variant="secondary" size="sm" icon={queued ? "check" : "list-plus"} aria-pressed={queued} onClick={onQueue}>
+          {tile.up_next_label ?? t("Queue")}
+        </Button>
+        <Button variant="secondary" size="sm" icon="clock-counter-clockwise" onClick={onLog}>
+          {t("Log play")}
+        </Button>
+      </div>
     </div>
   );
 }
 
 export function CommandPalette() {
+  const api = useApi();
+  const toast = useToast();
   const shell = useShell();
+  const playGame = usePlayGame();
   const all = useSyncExternalStore(shell.commands.subscribe, shell.commands.snapshot);
   const [query, setQuery] = useState("");
   const [index, setIndex] = useState(0);
@@ -83,6 +119,8 @@ export function CommandPalette() {
     return [...found, ...games.filter((g) => !labels.has(g.label))].slice(0, PALETTE_MAX);
   }, [all, query, games]);
   const safe = Math.min(index, Math.max(0, items.length - 1));
+  const active = items[safe];
+  const chosen = isGameCommand(active) && !active.tile.wishlist ? active.tile : null;
 
   const live = useRef({ items, safe });
   useEffect(() => {
@@ -100,6 +138,40 @@ export function CommandPalette() {
     });
     return () => setController(null);
   }, [setController, hide]);
+
+  const actions = chosen && (
+    <ChosenGameActions
+      tile={chosen}
+      onPlay={() => {
+        hide();
+        void playGame(chosen.appid, chosen.name).catch((e: unknown) => toast(messageOf(e)));
+      }}
+      onQueue={() => {
+        const next = chosen.up_next === null;
+        hide();
+        void api
+          .setUpNext(chosen.appid, next)
+          .then((change) => {
+            rememberView(api, VIEW_KEYS.library, change.library);
+            shell.bumpRevision();
+            toast(change.toast, {
+              undo: () =>
+                void api
+                  .undo(change.undo)
+                  .then(() => {
+                    forgetMatching(api, (k) => k === VIEW_KEYS.library);
+                    shell.bumpRevision();
+                  }, (e: unknown) => toast(messageOf(e))),
+            });
+          })
+          .catch((e: unknown) => toast(messageOf(e)));
+      }}
+      onLog={() => {
+        hide();
+        shell.openDialog({ kind: "log", appid: chosen.appid });
+      }}
+    />
+  );
 
   return createPortal(
     <div className="m-pal-backdrop" onMouseDown={(e) => e.target === e.currentTarget && hide()}>
@@ -119,6 +191,7 @@ export function CommandPalette() {
           hide();
           c.run();
         }}
+        actions={actions}
       />
       {kb.dialog}
     </div>,

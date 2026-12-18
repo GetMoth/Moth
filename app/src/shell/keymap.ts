@@ -130,7 +130,7 @@ export const KEY_TABLE: ReadonlyArray<KeyBinding> = [
   { id: "escape", match: keyIn("Escape"), run: (c) => c.closeTopLayer() },
   { id: "palette-down", when: (c) => c.paletteOpen, match: keyIn("ArrowDown"), run: (c) => c.movePalette(1), preventDefault: true },
   { id: "palette-up", when: (c) => c.paletteOpen, match: keyIn("ArrowUp"), run: (c) => c.movePalette(-1), preventDefault: true },
-  { id: "palette-run", when: (c) => c.paletteOpen, match: keyIn("Enter"), run: (c) => c.runPalette(), preventDefault: true },
+  { id: "palette-run", when: (c) => c.paletteOpen, match: (e) => keyIn("Enter")(e) && !(e.target instanceof HTMLButtonElement), run: (c) => c.runPalette(), preventDefault: true },
   { id: "palette-swallow", when: (c) => c.paletteOpen, match: () => true, run: () => {} },
   ...REWIND_KEYS,
   { id: "rewind-swallow", when: rewindOnTop, match: () => true, run: () => {} },
