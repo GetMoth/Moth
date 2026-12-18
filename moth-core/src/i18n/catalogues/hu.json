@@ -3725,5 +3725,6 @@
   "Both devices use {}. One shows a code, the other types it.": "Mindkét eszköz ezt használja: {}. Az egyik kódot mutat, a másik beírja.",
   "Pick a shared folder first.": "Előbb válassz egy megosztott mappát.",
   "This theme pack is out of date. Download it again.": "Ez a témacsomag elavult. Töltsd le újra.",
-  "This pack doesn't match this theme or its key.": "Ez a csomag nem illik ehhez a témához vagy a kulcsához."
+  "This pack doesn't match this theme or its key.": "Ez a csomag nem illik ehhez a témához vagy a kulcsához.",
+  "That isn't a Bottles folder: Bottles's folder holds library.yml or bottles.": "Ez nem Bottles-mappa: a Bottles mappájában ott van a library.yml vagy a bottles."
 }

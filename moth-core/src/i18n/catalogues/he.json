@@ -3869,5 +3869,6 @@
   "Both devices use {}. One shows a code, the other types it.": "שני המכשירים משתמשים ב-{}. אחד מציג קוד, השני מקליד אותו.",
   "Pick a shared folder first.": "בחר קודם תיקייה משותפת.",
   "This theme pack is out of date. Download it again.": "חבילת ערכת הנושא הזו אינה עדכנית. הורידו אותה שוב.",
-  "This pack doesn't match this theme or its key.": "החבילה הזו לא תואמת לערכת הנושא הזו או למפתח שלה."
+  "This pack doesn't match this theme or its key.": "החבילה הזו לא תואמת לערכת הנושא הזו או למפתח שלה.",
+  "That isn't a Bottles folder: Bottles's folder holds library.yml or bottles.": "זו לא תיקייה של Bottles: בתיקייה של Bottles יש library.yml או bottles."
 }

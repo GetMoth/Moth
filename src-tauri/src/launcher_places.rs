@@ -35,6 +35,7 @@ impl Default for LauncherPref {
 pub struct LauncherPrefs {
     pub heroic: LauncherPref,
     pub lutris: LauncherPref,
+    pub bottles: LauncherPref,
 }
 
 impl LauncherPrefs {
@@ -42,6 +43,7 @@ impl LauncherPrefs {
         match launcher {
             Launcher::Heroic => &self.heroic,
             Launcher::Lutris => &self.lutris,
+            Launcher::Bottles => &self.bottles,
         }
     }
 }
@@ -54,7 +56,11 @@ pub fn load_one(conn: &Connection, launcher: Launcher) -> rusqlite::Result<Launc
 }
 
 pub fn load(conn: &Connection) -> rusqlite::Result<LauncherPrefs> {
-    Ok(LauncherPrefs { heroic: load_one(conn, Launcher::Heroic)?, lutris: load_one(conn, Launcher::Lutris)? })
+    Ok(LauncherPrefs {
+        heroic: load_one(conn, Launcher::Heroic)?,
+        lutris: load_one(conn, Launcher::Lutris)?,
+        bottles: load_one(conn, Launcher::Bottles)?,
+    })
 }
 
 /// Writes one launcher's preference; the default (on, no folder) leaves no row behind.
@@ -71,21 +77,19 @@ pub fn save(conn: &Connection, launcher: Launcher, pref: &LauncherPref) -> rusql
     Ok(())
 }
 
-/// The file or folder that holds a launcher's records inside a folder the person chose.
 fn record_in(launcher: Launcher, folder: &str) -> PathBuf {
     match launcher {
-        Launcher::Heroic => PathBuf::from(folder),
+        Launcher::Heroic | Launcher::Bottles => PathBuf::from(folder),
         Launcher::Lutris => Path::new(folder).join("pga.db"),
     }
 }
 
-/// Every place this launcher's records exist on this computer: the usual places for this OS
-/// (native, XDG, Flatpak) and the person's chosen folder, each once.
 pub fn places(paths: &PathEnv, pref: &LauncherPref, launcher: Launcher) -> Vec<PathBuf> {
     let loc = locations(paths);
     let usual = match launcher {
         Launcher::Heroic => loc.heroic,
         Launcher::Lutris => loc.lutris_dbs,
+        Launcher::Bottles => loc.bottles,
     };
     let chosen = pref.folder.as_deref().map(|f| record_in(launcher, f));
     let mut seen = HashSet::new();
@@ -96,19 +100,19 @@ pub fn places(paths: &PathEnv, pref: &LauncherPref, launcher: Launcher) -> Vec<P
         .filter(|p| match launcher {
             Launcher::Heroic => p.is_dir(),
             Launcher::Lutris => p.is_file(),
+            Launcher::Bottles => p.join("library.yml").is_file() || p.join("bottles").is_dir(),
         })
         .filter(|p| seen.insert(std::fs::canonicalize(p).unwrap_or_else(|_| p.clone())))
         .collect()
 }
 
-/// The games one place holds, or `None` when the place couldn't be read as a whole: its absence of
-/// games then says nothing about what is installed.
 pub fn read_place_checked(launcher: Launcher, place: &Path, exclude: &[String]) -> Option<Vec<DiscoveredGame>> {
     match launcher {
         Launcher::Heroic => crate::launchers::read_heroic_games_checked(place),
         Launcher::Lutris => crate::launchers::read_lutris_games(place, exclude)
             .map_err(|e| log::debug!("lutris database not readable at {}: {e}", place.display()))
             .ok(),
+        Launcher::Bottles => crate::launchers::read_bottles_games(place),
     }
 }
 

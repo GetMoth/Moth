@@ -12,15 +12,17 @@ use crate::i18n::{tr, tr_plural, tr_plural_with, tr_with, Lang};
 pub enum Launcher {
     Heroic,
     Lutris,
+    Bottles,
 }
 
 impl Launcher {
-    pub const ALL: [Launcher; 2] = [Launcher::Heroic, Launcher::Lutris];
+    pub const ALL: [Launcher; 3] = [Launcher::Heroic, Launcher::Lutris, Launcher::Bottles];
 
     pub fn id(self) -> &'static str {
         match self {
             Launcher::Heroic => "heroic",
             Launcher::Lutris => "lutris",
+            Launcher::Bottles => "bottles",
         }
     }
 
@@ -32,15 +34,15 @@ impl Launcher {
         match self {
             Launcher::Heroic => "Heroic",
             Launcher::Lutris => "Lutris",
+            Launcher::Bottles => "Bottles",
         }
     }
 
-    /// What a folder chosen for this launcher must hold, by child name: Heroic's config folder
-    /// holds at least one of its store folders, Lutris's data folder its `pga.db`.
     fn markers(self) -> &'static [&'static str] {
         match self {
             Launcher::Heroic => &["legendaryConfig", "gog_store", "nile_config", "sideload_apps", "store_cache"],
             Launcher::Lutris => &["pga.db"],
+            Launcher::Bottles => &["library.yml", "bottles"],
         }
     }
 }
@@ -60,6 +62,7 @@ pub fn not_its_folder(lang: Lang, launcher: Launcher) -> String {
     match launcher {
         Launcher::Heroic => tr(lang, "That isn't a Heroic folder: Heroic's folder holds legendaryConfig, gog_store or sideload_apps."),
         Launcher::Lutris => tr(lang, "That isn't a Lutris folder: Lutris's folder holds its pga.db."),
+        Launcher::Bottles => tr(lang, "That isn't a Bottles folder: Bottles's folder holds library.yml or bottles."),
     }
 }
 

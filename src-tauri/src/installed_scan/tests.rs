@@ -758,7 +758,7 @@ fn an_install_on_an_absent_drive_is_kept_for_every_source_and_a_vanished_folder_
     let absent = Tree::new("drive-absent");
     let absent_path = absent.text();
     drop(absent);
-    for source in [Source::Steam, Source::Epic, Source::Gog, Source::Itch, Source::Xbox, Source::Heroic, Source::Lutris, Source::Folder] {
+    for source in [Source::Steam, Source::Epic, Source::Gog, Source::Itch, Source::Xbox, Source::Heroic, Source::Lutris, Source::Bottles, Source::Folder] {
         let mut s = Scan::default();
         s.read_ok(source);
         let mut conn = seeded(&[row("on-absent", source, &format!("{absent_path}/Games/X")), row("on-present", source, &parent.join("Gone").to_string_lossy())]);
@@ -766,3 +766,33 @@ fn an_install_on_an_absent_drive_is_kept_for_every_source_and_a_vanished_folder_
         assert_eq!(left(&conn), ["on-absent"], "{source:?}");
     }
 }
+
+#[test]
+fn bottles_native_and_flatpak_folders_are_found_without_manual_setup() {
+    let home = Tree::new("bottles-auto");
+    let hades_dir = home.dir("Games/Hades");
+    let drive_game = home.dir(".var/app/com.usebottles.bottles/data/bottles/bottles/Indie/drive_c/Games/Celeste");
+    home.file(
+        ".local/share/bottles/bottles/Games/bottle.yml",
+        &format!(
+            "Name: Games\nExternal_Programs:\n    p1:\n        id: p1\n        name: Hades\n        folder: {}\n        path: {}/Hades.exe\n        executable: Hades.exe\n    p2:\n        id: p2\n        name: Battle.net Launcher\n        executable: Battle.net.exe\n",
+            hades_dir.display(),
+            hades_dir.display(),
+        ),
+    );
+    home.file(
+        ".var/app/com.usebottles.bottles/data/bottles/bottles/Indie/bottle.yml",
+        "Name: Indie\nExternal_Programs:\n    p3:\n        id: p3\n        name: Celeste\n        path: C:\\Games\\Celeste\\Celeste.exe\n        executable: Celeste.exe\n",
+    );
+    let s = scan(&linux(&home));
+    let mut found: Vec<(String, Option<String>)> = s.found.iter().map(|f| (f.name.clone(), f.path.clone())).collect();
+    found.sort();
+    assert_eq!(
+        found,
+        vec![
+            ("Celeste".to_string(), Some(drive_game.to_string_lossy().into_owned())),
+            ("Hades".to_string(), Some(hades_dir.to_string_lossy().into_owned())),
+        ]
+    );
+}
+

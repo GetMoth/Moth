@@ -445,11 +445,13 @@ fn xbox(loc: &Locations, scan: &mut Scan) {
 }
 
 fn from_launcher(source: Source, g: DiscoveredGame) -> Found {
+    if source == Source::Bottles {
+        return Found { source, store: None, ids: vec![], name: g.name, path: g.directory, exe: g.executable };
+    }
     let store = Store::of(&g.appid);
     Found { source, store: Some(store), ids: vec![moth_core::stores::external_id(&g.appid).to_string()], name: g.name, path: g.directory, exe: None }
 }
 
-/// Heroic and Lutris, every place either keeps its records (`launcher_places`), switched-off ones left out.
 fn launchers(env: &Env, scan: &mut Scan) {
     use moth_core::installed::launchers::Launcher;
     let exclude: Vec<String> = env.epic_wine_prefix.iter().cloned().collect();
@@ -457,6 +459,7 @@ fn launchers(env: &Env, scan: &mut Scan) {
         let source = match found.launcher {
             Launcher::Heroic => Source::Heroic,
             Launcher::Lutris => Source::Lutris,
+            Launcher::Bottles => Source::Bottles,
         };
         if !found.read_ok {
             skipped_once("launcher records", &found.place);

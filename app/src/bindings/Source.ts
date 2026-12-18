@@ -4,4 +4,4 @@
  * Where an install was found. Declaration order is the order sources win a tie: the launcher that
  * knows the game best first, the guesses (folders, hand-added) last.
  */
-export type Source = "steam" | "epic" | "gog" | "itch" | "xbox" | "heroic" | "lutris" | "folder" | "manual";
+export type Source = "steam" | "epic" | "gog" | "itch" | "xbox" | "heroic" | "lutris" | "bottles" | "folder" | "manual";

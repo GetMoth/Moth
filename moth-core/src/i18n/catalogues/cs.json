@@ -4056,5 +4056,6 @@
   "Both devices use {}. One shows a code, the other types it.": "Obě zařízení používají {}. Jedno zobrazí kód, druhé ho zadá.",
   "Pick a shared folder first.": "Nejdřív vyber sdílenou složku.",
   "This theme pack is out of date. Download it again.": "Tento balíček motivu je zastaralý. Stáhněte si ho znovu.",
-  "This pack doesn't match this theme or its key.": "Tento balíček neodpovídá tomuto motivu ani jeho klíči."
+  "This pack doesn't match this theme or its key.": "Tento balíček neodpovídá tomuto motivu ani jeho klíči.",
+  "That isn't a Bottles folder: Bottles's folder holds library.yml or bottles.": "To není složka Bottles: složka Bottles obsahuje library.yml nebo bottles."
 }

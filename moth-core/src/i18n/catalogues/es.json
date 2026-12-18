@@ -3796,5 +3796,6 @@
   "Both devices use {}. One shows a code, the other types it.": "Ambos dispositivos usan {}. Uno muestra un código y el otro lo escribe.",
   "Pick a shared folder first.": "Elige primero una carpeta compartida.",
   "This theme pack is out of date. Download it again.": "Este paquete de tema está desactualizado. Descárgalo de nuevo.",
-  "This pack doesn't match this theme or its key.": "Este paquete no corresponde a este tema ni a su clave."
+  "This pack doesn't match this theme or its key.": "Este paquete no corresponde a este tema ni a su clave.",
+  "That isn't a Bottles folder: Bottles's folder holds library.yml or bottles.": "Esa no es una carpeta de Bottles: la carpeta de Bottles contiene library.yml o bottles."
 }

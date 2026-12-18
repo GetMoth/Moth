@@ -3,6 +3,7 @@
 //! the words Settings shows. Plain text in, plain data out; the impure scanner (src-tauri) reads
 //! the files and the registry and hands the text here. See src-tauri/README.md "Installed games".
 
+pub mod bottles;
 pub mod copy;
 pub mod epic;
 pub mod folders;
@@ -39,12 +40,13 @@ pub enum Source {
     Xbox,
     Heroic,
     Lutris,
+    Bottles,
     Folder,
     Manual,
 }
 
 impl Source {
-    pub const ALL: [Source; 9] = [Source::Steam, Source::Epic, Source::Gog, Source::Itch, Source::Xbox, Source::Heroic, Source::Lutris, Source::Folder, Source::Manual];
+    pub const ALL: [Source; 10] = [Source::Steam, Source::Epic, Source::Gog, Source::Itch, Source::Xbox, Source::Heroic, Source::Lutris, Source::Bottles, Source::Folder, Source::Manual];
 
     pub fn id(self) -> &'static str {
         match self {
@@ -55,6 +57,7 @@ impl Source {
             Source::Xbox => "xbox",
             Source::Heroic => "heroic",
             Source::Lutris => "lutris",
+            Source::Bottles => "bottles",
             Source::Folder => "folder",
             Source::Manual => "manual",
         }
@@ -73,6 +76,7 @@ impl Source {
             Source::Xbox => "Xbox",
             Source::Heroic => "Heroic",
             Source::Lutris => "Lutris",
+            Source::Bottles => "Bottles",
             Source::Folder => "Game folders",
             Source::Manual => "Added by hand",
         }

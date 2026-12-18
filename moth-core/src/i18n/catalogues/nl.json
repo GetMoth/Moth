@@ -3725,5 +3725,6 @@
   "Both devices use {}. One shows a code, the other types it.": "Beide apparaten gebruiken {}. Het ene toont een code, het andere typt die in.",
   "Pick a shared folder first.": "Kies eerst een gedeelde map.",
   "This theme pack is out of date. Download it again.": "Dit themapakket is verouderd. Download het opnieuw.",
-  "This pack doesn't match this theme or its key.": "Dit pakket past niet bij dit thema of de sleutel ervan."
+  "This pack doesn't match this theme or its key.": "Dit pakket past niet bij dit thema of de sleutel ervan.",
+  "That isn't a Bottles folder: Bottles's folder holds library.yml or bottles.": "Dat is geen Bottles-map: de map van Bottles bevat library.yml of bottles."
 }

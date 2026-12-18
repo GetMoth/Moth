@@ -3600,5 +3600,6 @@
   "Both devices use {}. One shows a code, the other types it.": "两台设备都使用 {}。一台显示代码，另一台输入代码。",
   "Pick a shared folder first.": "请先选择一个共享文件夹。",
   "This theme pack is out of date. Download it again.": "这个主题包已过期。请重新下载。",
-  "This pack doesn't match this theme or its key.": "这个包与此主题或其密钥不匹配。"
+  "This pack doesn't match this theme or its key.": "这个包与此主题或其密钥不匹配。",
+  "That isn't a Bottles folder: Bottles's folder holds library.yml or bottles.": "这不是 Bottles 文件夹：Bottles 文件夹包含 library.yml 或 bottles。"
 }

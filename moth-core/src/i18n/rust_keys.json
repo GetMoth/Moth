@@ -8208,6 +8208,11 @@
   "where": "moth-core/src/ea.rs:76"
  },
  {
+  "key": "That isn't a Bottles folder: Bottles's folder holds library.yml or bottles.",
+  "placeholders": 0,
+  "where": "moth-core/src/installed/launchers.rs:62"
+ },
+ {
   "key": "That isn't a Heroic folder: Heroic's folder holds legendaryConfig, gog_store or sideload_apps.",
   "placeholders": 0,
   "where": "moth-core/src/installed/launchers.rs:61"

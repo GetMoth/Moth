@@ -21,6 +21,24 @@ pub fn resolve_appid(service: Option<&str>, service_id: Option<&str>, slug: &str
     }
 }
 
+pub fn read_bottles_games(base: &Path) -> Option<Vec<DiscoveredGame>> {
+    let files = crate::launcher_imports::read_bottles_folder(base)
+        .map_err(|e| log::debug!("bottles folder not readable at {}: {e}", base.display()))
+        .ok()?;
+    let base_text = base.to_string_lossy();
+    let games = moth_core::installed::bottles::games(&files, &base_text)
+        .into_iter()
+        .map(|g| DiscoveredGame {
+            appid: format!("local:bottles-{}", g.id),
+            name: g.name,
+            directory: g.directory,
+            executable: g.executable,
+            installed_via: None,
+        })
+        .collect();
+    Some(games)
+}
+
 fn home_dir() -> Option<PathBuf> {
     std::env::var("HOME").ok().map(PathBuf::from)
 }
