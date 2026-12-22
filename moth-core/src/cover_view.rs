@@ -65,6 +65,7 @@ pub struct CoverOption {
 #[cfg_attr(any(test, feature = "ts"), derive(ts_rs::TS), ts(export))]
 pub struct CoverSearchView {
     pub title: String,
+    pub query: String,
     pub body: String,
     pub empty_text: String,
     pub options: Vec<CoverOption>,
@@ -73,6 +74,7 @@ pub struct CoverSearchView {
 pub fn search_view(lang: Lang, game: &str, options: Vec<CoverOption>) -> CoverSearchView {
     CoverSearchView {
         title: tr(lang, "Choose a cover"),
+        query: game.to_string(),
         body: tr_with(lang, "Pictures from lutris.net for “{}”. Only the game's name was sent.", &[game]),
         empty_text: tr_with(lang, "lutris.net has no cover for “{}”. Use Change cover to pick a picture.", &[game]),
         options,
@@ -84,6 +86,7 @@ pub fn sgdb_search_view(lang: Lang, game: &str, clear: bool, options: Vec<CoverO
     let pictures = if clear || options.is_empty() { tr_with(lang, "Pictures SteamGridDB has for “{}”.", &[game]) } else { tr_with(lang, "No clear match for “{}”. These are the closest results, labelled by game.", &[game]) };
     CoverSearchView {
         title: tr(lang, "Choose a cover"),
+        query: game.to_string(),
         body: tr_with(lang, "{} Searching sent the game's name and your key to steamgriddb.com, and nothing else.", &[&pictures]),
         empty_text: tr_with(lang, "No usable cover for “{}”. Try lutris.net, or use Change cover to pick a picture.", &[game]),
         options,

@@ -119,6 +119,7 @@ import type { ScanSummary } from "./ScanSummary";
 import type { SendOutcome } from "./SendOutcome";
 import type { SentPreview } from "./SentPreview";
 import type { Service } from "./Service";
+import type { SessionsPage } from "./SessionsPage";
 import type { SettingsChange } from "./SettingsChange";
 import type { SettingsView } from "./SettingsView";
 import type { ShellPrefs } from "./ShellPrefs";
@@ -213,6 +214,7 @@ export interface Commands {
   get_library_view: { args: null; result: LibraryView };
   get_library_shelves: { args: null; result: LibraryShelves };
   get_game_card: { args: { appid: string }; result: GameCardView };
+  get_card_sessions: { args: { appid: string; limit: number }; result: SessionsPage };
   get_swap_view: { args: null; result: SwapView };
   get_log_session_view: { args: null; result: LogSessionView };
   import_licence: { args: { token: string }; result: string };
@@ -363,8 +365,8 @@ export interface Commands {
   change_cover: { args: { appid: string }; result: LibraryChange | null };
   remove_custom_cover: { args: { appid: string }; result: LibraryChange };
   get_cover_controls: { args: { appid: string }; result: CoverControls };
-  search_cover_options: { args: { appid: string }; result: CoverSearchView };
-  search_sgdb_cover_options: { args: { appid: string }; result: CoverSearchView };
+  search_cover_options: { args: { appid: string; query?: string | null }; result: CoverSearchView };
+  search_sgdb_cover_options: { args: { appid: string; query?: string | null }; result: CoverSearchView };
   choose_cover: { args: { appid: string; source: PickerSource; index: number }; result: LibraryChange };
   choose_avatar: { args: { firstRun?: boolean | null }; result: SettingsChange | null };
   clear_avatar: { args: { firstRun?: boolean | null }; result: SettingsChange };

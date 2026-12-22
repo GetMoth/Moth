@@ -762,6 +762,14 @@ pub fn card_view(w: &WorldData, appid: &str) -> Option<GameCardView> {
     Some(game_card::build(&input))
 }
 
+/// Loads up to `limit` newest sessions grouped by day for any copy of a game.
+pub fn card_sessions_page(w: &WorldData, appid: &str, limit: usize) -> Option<game_card::SessionsPage> {
+    let group = *w.group_index.get(appid)?;
+    let ids = &w.groups[group].members;
+    let sessions = card_sessions(w, ids);
+    Some(game_card::sessions_page(w.lang(), w.today(), &sessions, limit))
+}
+
 /// Hours a week over the four weeks before today, all games.
 fn recent_hours_per_week(w: &WorldData) -> f64 {
     let from = w.today() - chrono::Duration::days(27);

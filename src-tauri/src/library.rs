@@ -18,7 +18,7 @@ use moth_core::world::{FirstListing, LastRead, WorldData, WorldParts, WorldSessi
 
 use crate::repo::{self, SessionRow};
 
-pub use moth_core::world::{achievement_list, achievement_points, add_game_view, build_groups, card_view, group_counts, last_unlocked, library_shelves, library_view, log_session_view, store_mismatches, swap_view, up_next_toast};
+pub use moth_core::world::{achievement_list, achievement_points, add_game_view, build_groups, card_sessions_page, card_view, group_counts, last_unlocked, library_shelves, library_view, log_session_view, store_mismatches, swap_view, up_next_toast};
 
 /// `WorldData` plus the stored session rows it was built from, in the same order.
 pub struct World {

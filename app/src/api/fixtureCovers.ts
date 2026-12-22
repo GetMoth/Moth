@@ -42,6 +42,7 @@ export function coversFixture(host: Host): { api: Pick<MothApi, "getArtReport" |
 
   const search = (game: string): CoverSearchView => ({
     title: "Choose a cover",
+    query: game,
     body: `Pictures from lutris.net for \u201c${game}\u201d. Only the game's name was sent.`,
     empty_text: `lutris.net has no cover for \u201c${game}\u201d. Use Change cover to pick a picture.`,
     options: [0, 1, 2].map((index) => ({ index, title: `Result ${index + 1}`, meta: "2024 · cover", url: "", wide: false })),
@@ -49,6 +50,7 @@ export function coversFixture(host: Host): { api: Pick<MothApi, "getArtReport" |
 
   const sgdb = (game: string): CoverSearchView => ({
     title: "Choose a cover",
+    query: game,
     body: `No clear match for \u201c${game}\u201d. These are the closest results, labelled by game. Searching sent the game's name and your key to steamgriddb.com, and nothing else.`,
     empty_text: `No usable cover for \u201c${game}\u201d. Try lutris.net, or use Change cover to pick a picture.`,
     options: ["Hades", "Hades II"].map((title, index) => ({ index, title, meta: "cover", url: "", wide: false })),
@@ -60,8 +62,8 @@ export function coversFixture(host: Host): { api: Pick<MothApi, "getArtReport" |
       getCoverControls: (appid) => Promise.resolve(controls(appid)),
       changeCover: (appid) => done(appid, (name) => `Changed the cover of ${name}.`, (own) => void own.add(appid)),
       removeCustomCover: (appid) => done(appid, (name) => `Removed the custom cover of ${name}.`, (own) => void own.delete(appid)),
-      searchCoverOptions: (appid) => nameOf(appid).then((name) => remember("lutris", appid, search(name))),
-      searchSgdbCoverOptions: (appid) => nameOf(appid).then((name) => remember("sgdb", appid, sgdb(name))),
+      searchCoverOptions: (appid, query) => (query?.trim() ? Promise.resolve(query.trim()) : nameOf(appid)).then((name) => remember("lutris", appid, search(name))),
+      searchSgdbCoverOptions: (appid, query) => (query?.trim() ? Promise.resolve(query.trim()) : nameOf(appid)).then((name) => remember("sgdb", appid, sgdb(name))),
       chooseCover: (appid, source, index) => {
         const title = slots[source].get(appid)?.[index];
         if (title === undefined) return Promise.reject(new Error("Picture unavailable. Search again."));

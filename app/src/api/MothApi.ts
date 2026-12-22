@@ -143,6 +143,7 @@ import type { RewindScope } from "../bindings/RewindScope";
 import type { SavedRewind } from "../bindings/SavedRewind";
 import type { RewindView } from "../bindings/RewindView";
 import type { SaveShareResult } from "../bindings/SaveShareResult";
+import type { SessionsPage } from "../bindings/SessionsPage";
 import type { Status } from "../bindings/Status";
 import type { StoreCheckAction } from "../bindings/StoreCheckAction";
 import type { SwapView } from "../bindings/SwapView";
@@ -337,6 +338,8 @@ export interface MothApi {
   getLibraryShelves(): Promise<LibraryShelves>;
   /** Any copy's id opens the game's one card. */
   getGameCard(appid: string): Promise<GameCardView>;
+  /** Loads up to `limit` newest sessions grouped by day for a game card's Sessions tab. */
+  getCardSessions(appid: string, limit: number): Promise<SessionsPage>;
   getSwapView(): Promise<SwapView>;
   getLogSessionView(): Promise<LogSessionView>;
   /** Adds a theme key (pack or membership); answers with what to tell the person, or fails with why the key is refused. */
@@ -492,10 +495,10 @@ export interface MothApi {
   /** Rust opens the native image dialog and stores the pick as the custom cover; `null` when it was closed. */
   changeCover(appid: string): Promise<LibraryChange | null>;
   removeCustomCover(appid: string): Promise<LibraryChange>;
-  /** Searches lutris.net by the game's name (that is sent) and downloads up to six thumbnails to choose from. */
-  searchCoverOptions(appid: string): Promise<CoverSearchView>;
-  /** The SteamGridDB tab; only with a saved key. Searching sends the game's name and the key to steamgriddb.com. */
-  searchSgdbCoverOptions(appid: string): Promise<CoverSearchView>;
+  /** Searches lutris.net by the game's name (or an edited query) and downloads up to six thumbnails to choose from. */
+  searchCoverOptions(appid: string, query?: string): Promise<CoverSearchView>;
+  /** The SteamGridDB tab; only with a saved key. Searching sends the game's name (or an edited query) and the key to steamgriddb.com. */
+  searchSgdbCoverOptions(appid: string, query?: string): Promise<CoverSearchView>;
   /** Makes search result `index` of that source's tab the custom cover. */
   chooseCover(appid: string, source: PickerSource, index: number): Promise<LibraryChange>;
   /** Opens the system Save dialog; the backend picks the file, never the page. */

@@ -119,7 +119,7 @@ export function FirstRun({ onDone }: FirstRunProps) {
     <LampContext.Provider value={lampState}>
     <div role="dialog" aria-modal="true" aria-label={t("Set up Moth")} className="fr-root" data-step={step ?? undefined} data-case={view?.case}>
       {f.loadError && !view && <LoadFailed message={f.loadError} onRetry={f.retry} onSkip={() => void f.skip()} />}
-      {copy && step === "hello" && <Hello copy={copy} onNext={() => f.go(1)} />}
+      {copy && step === "hello" && <Hello copy={copy} onNext={() => f.go(1)} onPaired={() => void f.reload()} onPairedDone={() => f.enter("stores")} />}
       {copy && view && step === "sync" && <Sync copy={copy} view={view} onNext={() => f.go(1)} onPaired={() => void f.reload()} />}
       {copy && step === "phone_games" && <PhoneGames copy={copy} onBack={() => f.go(-1)} onNext={() => f.go(1)} />}
       {copy && step === "profile" && <Profile copy={copy} phone={phone} paired={phone ? view?.paired : null} last={phone && last} onBack={() => f.go(-1)} onNext={phone && last ? () => void f.finishPhone() : () => f.go(1)} />}

@@ -333,12 +333,20 @@ pub struct FirstRunView {
 
 pub fn build(lang: Lang, input: &FirstRunInput, sources: &SourcesIn) -> FirstRunView {
     let case = classify(input);
+    let mut stores = stores_screen(lang, sources);
+    let imported = input.cards.len() as u32;
+    if imported > stores.total {
+        stores.total = imported;
+        stores.total_text = thousands(lang, i64::from(imported));
+        stores.total_label = crate::i18n::tr_plural(lang, i64::from(imported), "game found", "games found");
+        stores.continue_with = crate::i18n::tr_plural_grouped_with(lang, i64::from(imported), "Continue with {} game", "Continue with {} games", &[]);
+    }
     FirstRunView {
         case,
         steps: steps(case, input.desktop),
         phone_steps: steps_phone(),
         paired: sources.paired.as_ref().map(|p| paired_view(lang, p, input, sources)),
-        stores: stores_screen(lang, sources),
+        stores,
         sources: sources_screen(lang, sources),
         evenings: evenings(lang, input.hours_per_week, &input.week_start),
         lighting: lighting_view(lang, input, case),
@@ -485,5 +493,14 @@ mod tests {
         assert_eq!(join_and(Lang::English, &["Steam".into(), "GOG".into(), "Epic".into()]), "Steam, GOG and Epic");
         assert_eq!(number_word(Lang::English, 4), "four");
         assert_eq!(number_word(Lang::English, 32), "32");
+    }
+
+    #[test]
+    fn imported_games_count_on_stores_screen_without_connected_stores() {
+        let cards = (0..12).map(|i| card(&format!("local:{i}"), 1.0)).collect();
+        let v = build(Lang::English, &input(cards, vec![]), &SourcesIn::default());
+        assert_eq!(v.stores.total, 12);
+        assert_eq!(v.stores.total_text, "12");
+        assert_eq!(v.stores.continue_with, "Continue with 12 games");
     }
 }

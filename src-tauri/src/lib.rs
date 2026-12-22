@@ -509,6 +509,7 @@ fn invoke_handler() -> impl Fn(tauri::ipc::Invoke<tauri::Wry>) -> bool + Send + 
     library_commands::get_library_view,
     library_commands::get_library_shelves,
     library_commands::get_game_card,
+    library_commands::get_card_sessions,
     library_commands::get_swap_view,
     library_commands::get_log_session_view,
     licences::import_licence,

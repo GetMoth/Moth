@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { useApi } from "../../api";
+import type { SessionsPage } from "../../bindings/SessionsPage";
 import type { YearSessionEdit } from "../../bindings/YearSessionEdit";
 import { useToast } from "../../components/toast-context";
 import { Deferred } from "../../shell/Deferred";
 import { lazyNamed, openWhenLoaded } from "../../shell/lazyLoad";
 import { messageOf, useUndoable } from "../../shell/useUndoable";
 import type { Pending } from "../year/SessionDialogs";
+import { PopMenu } from "./PopMenu";
 import { SessionLabels } from "./SessionLabels";
 import type { SessionEntry } from "../../bindings/SessionEntry";
 import type { SessionKind } from "../../bindings/SessionKind";
@@ -21,7 +23,13 @@ import { t } from "../../i18n/t";
 
 const SessionDialog = lazyNamed(() => import("../year/SessionDialogs"), "SessionDialog");
 
-type Fixes = { keep: (id: number) => void; edit: (day: string, id: number) => void };
+const PAGE_STEP = 30;
+
+type Fixes = {
+  keep: (id: number) => void;
+  act: (kind: Pending["kind"], day: string, id: number) => void;
+  remove: (id: number) => void;
+};
 
 const KIND_ICON: Record<SessionKind, { name: string; fill?: boolean }> = {
   recorded: { name: "circle", fill: true },
@@ -46,13 +54,19 @@ function Months({ months, busiest }: { months: Sessions["months"]; busiest: numb
 function Entry({ s, day, fixes }: { s: SessionEntry; day: string; fixes: Fixes }) {
   const kind = KIND_ICON[s.kind];
   const { tv } = useDisplay();
+  const items = [
+    { id: "edit", label: t("Edit times"), icon: "pencil-simple", run: () => fixes.act("edit", day, s.id) },
+    { id: "split", label: t("Split"), icon: "scissors", run: () => fixes.act("split", day, s.id) },
+    { id: "move", label: t("Move to another game"), icon: "arrows-left-right", run: () => fixes.act("move", day, s.id) },
+    { id: "delete", label: t("Delete"), icon: "trash", danger: true, run: () => fixes.remove(s.id) },
+  ];
   return (
     <li className="cd-session">
       {tv ? <TvBrand id={s.logo} kind="row" /> : <BrandLogo id={s.logo} tile={28} size={15} tint={16} />}
       <span className="cd-session-what">
         {s.device} <em>{s.time}</em>
       </span>
-      <SessionLabels s={{ ...s, typed: s.kind === "logged" }} onKeep={() => fixes.keep(s.id)} onEdit={() => fixes.edit(day, s.id)} />
+      <SessionLabels s={{ ...s, typed: s.kind === "logged" }} onKeep={() => fixes.keep(s.id)} onEdit={() => fixes.act("edit", day, s.id)} />
       {s.kind === "logged" ? (
         <span className="cd-kind" aria-hidden="true" />
       ) : s.kind === "recorded" ? (
@@ -67,6 +81,12 @@ function Entry({ s, day, fixes }: { s: SessionEntry; day: string; fixes: Fixes }
         </span>
       )}
       <span className="cd-session-len">{s.length_label}</span>
+      <PopMenu
+        label={t("More")}
+        align="end"
+        items={items}
+        trigger={(props) => <Button variant="ghost" size="sm" iconOnly icon="dots-three" className="cd-session-more" aria-label={t("More")} {...props} />}
+      />
     </li>
   );
 }
@@ -81,8 +101,8 @@ function Days({ days, fixes }: { days: Sessions["days"]; fixes: Fixes }) {
             {d.sessions.length > 1 && <span>{d.total_label}</span>}
           </h3>
           <ul className="cd-day-list">
-            {d.sessions.map((s, i) => (
-              <Entry key={i} s={s} day={d.day} fixes={fixes} />
+            {d.sessions.map((s) => (
+              <Entry key={s.id} s={s} day={d.day} fixes={fixes} />
             ))}
           </ul>
         </section>
@@ -91,7 +111,7 @@ function Days({ days, fixes }: { days: Sessions["days"]; fixes: Fixes }) {
   );
 }
 
-/** Answers a session label from the card: keep a wrong-clock session's times, or open the session's edit dialog. */
+/** Answers a session action from the card: keep a wrong-clock session's times, edit/split/move via SessionDialog, or delete with Undo. */
 function useFixes() {
   const api = useApi();
   const toast = useToast();
@@ -100,14 +120,15 @@ function useFixes() {
   const change = async (edit: YearSessionEdit) => (await undoable(() => api.editYearSession(edit))) !== null;
   const fixes: Fixes = {
     keep: (id) => void change({ action: "keep_times", id }),
-    edit: (day, id) =>
+    act: (kind, day, id) =>
       void api.getDaySessions(day).then(
         (d) => {
           const item = d.items.find((i) => i.id === id);
-          if (item) openWhenLoaded([SessionDialog], () => setPending({ kind: "edit", item }));
+          if (item) openWhenLoaded([SessionDialog], () => setPending({ kind, item }));
         },
         (e: unknown) => toast(messageOf(e)),
       ),
+    remove: (id) => void change({ action: "delete", id }),
   };
   const dialog = pending && (
     <Deferred>
@@ -118,8 +139,31 @@ function useFixes() {
 }
 
 export function SessionsTab({ appid, sessions, mutations }: { appid: string; sessions: Sessions; mutations: CardMutations }) {
+  const api = useApi();
+  const toast = useToast();
   const [fixing, setFixing] = useState(false);
+  const [page, setPage] = useState<{ appid: string; sessions: Sessions; data: SessionsPage } | null>(null);
+  const [loadingMore, setLoadingMore] = useState(false);
   const { fixes, dialog } = useFixes();
+
+  const activePage = page && page.appid === appid && page.sessions === sessions ? page.data : null;
+  const days = activePage ? activePage.days : sessions.days;
+  const moreLabel = activePage ? activePage.more_label : sessions.more_label;
+  const shown = activePage ? activePage.shown : days.reduce((n, d) => n + d.sessions.length, 0);
+
+  const loadMore = async () => {
+    if (loadingMore) return;
+    setLoadingMore(true);
+    try {
+      const next = await api.getCardSessions(appid, shown + PAGE_STEP);
+      setPage({ appid, sessions, data: next });
+    } catch (e) {
+      toast(messageOf(e));
+    } finally {
+      setLoadingMore(false);
+    }
+  };
+
   return (
     <div className="cd-pane-tight">
       <div className="cd-count-row">
@@ -127,8 +171,12 @@ export function SessionsTab({ appid, sessions, mutations }: { appid: string; ses
         <span className="cd-last">{sessions.last_line}</span>
       </div>
       <Months months={sessions.months} busiest={sessions.busiest_month} />
-      <Days days={sessions.days} fixes={fixes} />
-      {sessions.more_label && <span className="cd-note">{sessions.more_label}</span>}
+      <Days days={days} fixes={fixes} />
+      {moreLabel && (
+        <Button variant="ghost" size="sm" icon="caret-down" className="cd-more-sessions" disabled={loadingMore} onClick={() => void loadMore()}>
+          {moreLabel}
+        </Button>
+      )}
       {sessions.idle_line && sessions.count > 0 && <span className="cd-note">{sessions.idle_line}</span>}
       <div className="cd-pair">
         <Button variant="secondary" icon="plus" onClick={mutations.logTime}>

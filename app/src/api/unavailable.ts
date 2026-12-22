@@ -132,6 +132,7 @@ export const unavailableApi: MothApi = {
   getLibraryView: fail,
   getLibraryShelves: fail,
   getGameCard: fail,
+  getCardSessions: fail,
   getSwapView: fail,
   getLogSessionView: fail,
   importLicence: fail,

@@ -39,12 +39,16 @@ pub(super) fn month_bars(inp: &CardInput) -> Vec<MonthBar> {
         .collect()
 }
 
-pub(super) fn day_text(inp: &CardInput, day: NaiveDate) -> String {
-    match (inp.today - day).num_days() {
-        0 => tr(inp.lang, "Today"),
-        1 => tr(inp.lang, "Yesterday"),
-        _ => day_label_dow(inp.lang, day, inp.today.year()),
+fn day_text_for(lang: Lang, today: NaiveDate, day: NaiveDate) -> String {
+    match (today - day).num_days() {
+        0 => tr(lang, "Today"),
+        1 => tr(lang, "Yesterday"),
+        _ => day_label_dow(lang, day, today.year()),
     }
+}
+
+pub(super) fn day_text(inp: &CardInput, day: NaiveDate) -> String {
+    day_text_for(inp.lang, inp.today, day)
 }
 
 pub(super) fn session_lines(inp: &CardInput, all: &[&CardSession]) -> Vec<SessionLine> {
@@ -54,12 +58,12 @@ pub(super) fn session_lines(inp: &CardInput, all: &[&CardSession]) -> Vec<Sessio
         .collect()
 }
 
-pub(super) fn session_days(inp: &CardInput, all: &[&CardSession]) -> Vec<SessionDay> {
+fn session_days_for(lang: Lang, today: NaiveDate, all: &[&CardSession], limit: usize) -> Vec<SessionDay> {
     let mut days: Vec<SessionDay> = vec![];
     let mut last: Option<NaiveDate> = None;
-    for s in all.iter().take(SESSION_DAY_LIMIT) {
+    for s in all.iter().take(limit) {
         if last != Some(s.day) {
-            days.push(SessionDay { day: s.day.to_string(), day_label: day_text(inp, s.day), total_label: String::new(), sessions: vec![] });
+            days.push(SessionDay { day: s.day.to_string(), day_label: day_text_for(lang, today, s.day), total_label: String::new(), sessions: vec![] });
             last = Some(s.day);
         }
         let Some(d) = days.last_mut() else { continue };
@@ -70,7 +74,7 @@ pub(super) fn session_days(inp: &CardInput, all: &[&CardSession]) -> Vec<Session
             logo: crate::devices::device_logo(&s.device).to_string(),
             icon: device_icon(&s.device).to_string(),
             kind: s.kind,
-            kind_label: tr(inp.lang, s.kind.label()),
+            kind_label: tr(lang, s.kind.label()),
             length_label: fhm(s.minutes / 60.0),
             minutes: s.minutes,
             edited: s.edited,
@@ -82,6 +86,25 @@ pub(super) fn session_days(inp: &CardInput, all: &[&CardSession]) -> Vec<Session
         d.total_label = fhm(d.sessions.iter().map(|s| s.minutes).sum::<f64>() / 60.0);
     }
     days
+}
+
+pub(super) fn session_days(inp: &CardInput, all: &[&CardSession]) -> Vec<SessionDay> {
+    session_days_for(inp.lang, inp.today, all, SESSION_DAY_LIMIT)
+}
+
+/// Builds a page of up to `limit` newest sessions grouped by day for a game card.
+pub fn sessions_page(lang: Lang, today: NaiveDate, sessions: &[CardSession], limit: usize) -> SessionsPage {
+    let mut all: Vec<&CardSession> = sessions.iter().filter(|s| s.minutes > 0.0).collect();
+    all.sort_by(|a, b| b.day.cmp(&a.day).then_with(|| b.clock.cmp(&a.clock)));
+    let take = limit.clamp(1, all.len().max(1));
+    let shown = all.len().min(take);
+    let beyond = all.len().saturating_sub(shown);
+    SessionsPage {
+        days: session_days_for(lang, today, &all, shown),
+        more_label: (beyond > 0).then(|| tr_plural(lang, beyond as i64, "{} earlier session", "{} earlier sessions")),
+        shown: shown as u32,
+        total: all.len() as u32,
+    }
 }
 
 pub(super) fn fix_hours(inp: &CardInput) -> FixHours {

@@ -332,19 +332,19 @@ fn sgdb_key_or_reason(data_dir: &Path, wiping: &Wiping) -> Result<String, String
 
 /// The SteamGridDB tab of the picker; only with a saved key. `choose_cover` then picks one of that source's slots.
 #[tauri::command]
-pub async fn search_sgdb_cover_options(state: State<'_, AppState>, wiping: State<'_, Wiping>, searches: State<'_, CoverSearches>, appid: String) -> IpcResult<CoverSearchView> {
+pub async fn search_sgdb_cover_options(state: State<'_, AppState>, wiping: State<'_, Wiping>, searches: State<'_, CoverSearches>, appid: String, query: Option<String>) -> IpcResult<CoverSearchView> {
     let key = checked_key(&state, &wiping, &appid).map_err(|e| cover_view::error_text(lang_of(&state), &e))?;
     let dir = art_dir(&state);
     let ticket = searches.begin(&dir, &key, PickerSource::Sgdb);
     let (_, world) = load(&state)?;
     let lang = world.lang();
-    let name = name_of(&world, &appid);
-    let view_name = name.clone();
+    let term = query.as_deref().map(str::trim).filter(|q| !q.is_empty()).map(str::to_string).unwrap_or_else(|| name_of(&world, &appid));
+    let view_name = term.clone();
     let data_dir = state.data_dir.clone();
     let wiping = wiping.inner().clone();
     let (clear, options) = tauri::async_runtime::spawn_blocking(move || {
         let sgdb_key = sgdb_key_or_reason(&data_dir, &wiping)?;
-        sgdb_options(lang, &dir, &name, &Endpoints::default(), &HttpFetcher::new().with_sgdb_key(Some(sgdb_key)), SGDB_PACE, &ticket, &wiping)
+        sgdb_options(lang, &dir, &term, &Endpoints::default(), &HttpFetcher::new().with_sgdb_key(Some(sgdb_key)), SGDB_PACE, &ticket, &wiping)
     })
         .await
         .map_err(|e| e.to_string())?
@@ -352,19 +352,19 @@ pub async fn search_sgdb_cover_options(state: State<'_, AppState>, wiping: State
     Ok(cover_view::sgdb_search_view(lang, &view_name, clear, options))
 }
 
-/// The "Choose from search" dialog's content. Searching sends the game's name to lutris.net.
+/// The "Choose from search" dialog's content. Searching sends the game's name (or edited query) to lutris.net.
 #[tauri::command]
-pub async fn search_cover_options(state: State<'_, AppState>, wiping: State<'_, Wiping>, searches: State<'_, CoverSearches>, appid: String) -> IpcResult<CoverSearchView> {
+pub async fn search_cover_options(state: State<'_, AppState>, wiping: State<'_, Wiping>, searches: State<'_, CoverSearches>, appid: String, query: Option<String>) -> IpcResult<CoverSearchView> {
     let key = checked_key(&state, &wiping, &appid).map_err(|e| cover_view::error_text(lang_of(&state), &e))?;
     let dir = art_dir(&state);
     let ticket = searches.begin(&dir, &key, PickerSource::Lutris);
     let (_, world) = load(&state)?;
     let lang = world.lang();
-    let name = name_of(&world, &appid);
-    let view_name = name.clone();
+    let term = query.as_deref().map(str::trim).filter(|q| !q.is_empty()).map(str::to_string).unwrap_or_else(|| name_of(&world, &appid));
+    let view_name = term.clone();
     let wiping = wiping.inner().clone();
     let options = tauri::async_runtime::spawn_blocking(move || {
-        search_options(lang, &dir, &name, &Endpoints::default(), &HttpFetcher::new(), SEARCH_PACE, &ticket, &wiping)
+        search_options(lang, &dir, &term, &Endpoints::default(), &HttpFetcher::new(), SEARCH_PACE, &ticket, &wiping)
     })
         .await
         .map_err(|e| e.to_string())?

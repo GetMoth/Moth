@@ -231,7 +231,7 @@ function setAlert(card: GameCardView | undefined, on: boolean) {
 export interface LibraryFixture {
   api: Pick<
     MothApi,
-    | "getLibraryView" | "getLibraryShelves" | "getGameCard" | "getSwapView" | "getLogSessionView" | "getAddGameView" | "setGameStatus" | "setFinishedBeforeMoth" | "setUpNext" | "moveToFront"
+    | "getLibraryView" | "getLibraryShelves" | "getGameCard" | "getCardSessions" | "getSwapView" | "getLogSessionView" | "getAddGameView" | "setGameStatus" | "setFinishedBeforeMoth" | "setUpNext" | "moveToFront"
     | "setGameAlert" | "setGamePin" | "setGameDue" | "setGameGoal" | "fixHours" | "setMainTime" | "setLengthChoice" | "resolveStoreHours" | "createShelf" | "deleteShelf"
     | "addToShelf" | "removeFromShelf" | "bulkUpdate" | "logSession" | "addGame"
     | "setCopyOwnership" | "hideGame" | "showGameAgain" | "getAddCopyCandidates" | "addCopy" | "splitCopy"
@@ -285,6 +285,13 @@ export function libraryFixture(): LibraryFixture {
           out.price = { ...deals, items: deals.items.filter((i) => i.appid === appid) };
         }
         return out;
+      },
+      getCardSessions: async (appid) => {
+        const card = m.cards.get(appid) ?? standIn(m, appid);
+        if (!card) throw new Error(`no fixture card for ${appid}`);
+        const days = structuredClone(card.sessions?.days ?? []);
+        const shown = days.reduce((n, d) => n + d.sessions.length, 0);
+        return { days, more_label: null, shown, total: shown };
       },
       getSwapView: () => Promise.resolve(structuredClone(pick(dialogFiles, "dialogs", "swap") as SwapView)),
       getLogSessionView: () => Promise.resolve(structuredClone(pick(dialogFiles, "dialogs", "log-session") as LogSessionView)),

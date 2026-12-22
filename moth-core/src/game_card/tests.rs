@@ -614,6 +614,17 @@ fn sessions_are_grouped_by_day_with_device_logo_and_type() {
 }
 
 #[test]
+fn sessions_page_loads_earlier_sessions_beyond_initial_limit() {
+    let inp = input();
+    let many: Vec<CardSession> = (0..45).map(|i| sess(i, "20:00", 30.0, "PC", SessionKind::Recorded)).collect();
+    let first = sessions_page(inp.lang, inp.today, &many, 30);
+    assert_eq!((first.shown, first.total, first.more_label.as_deref()), (30, 45, Some("15 earlier sessions")));
+    let all = sessions_page(inp.lang, inp.today, &many, 60);
+    assert_eq!((all.shown, all.total, all.more_label.as_deref()), (45, 45, None));
+    assert_eq!(all.days.len(), 45);
+}
+
+#[test]
 fn the_busiest_month_is_flagged_among_twelve() {
     let mut inp = input();
     inp.live = None;

@@ -23,6 +23,7 @@ import { SteamDialog } from "../settings/SteamDialog";
 import { SteamQr } from "../settings/SteamQr";
 import { useScreenActions } from "./screenActions";
 import { PairFlow } from "../pairing/PairFlow";
+import { FileImportRow } from "./FileImportRow";
 import { SourceStateBlock } from "./sourceFlows";
 import { isLive, onLineAction, useController, useOnline, useSourceConnect } from "./sourceConnect";
 
@@ -483,6 +484,7 @@ export function Stores({ copy, view, hidden, onHide, onBack, onNext, onConnected
     const prices = (
       <div className="pf-prices-row">
         <PricesRow copy={s.prices} />
+        <FileImportRow onChanged={onChanged} />
       </div>
     );
     const experimentalOffered = allTiles.some((tile) => tile.experimental && !isLive(tile) && !tile.synced_from && (!paired || consoles.has(tile.id)));
@@ -568,7 +570,7 @@ export function Stores({ copy, view, hidden, onHide, onBack, onNext, onConnected
           }
           back={{ label: c.back, onClick: onBack }}
         />
-        {pairing && <PairFlow onClose={() => setPairing(false)} />}
+        {pairing && <PairFlow onPaired={onChanged} onClose={() => setPairing(false)} />}
       </div>
     );
   }
@@ -601,6 +603,7 @@ export function Stores({ copy, view, hidden, onHide, onBack, onNext, onConnected
       <section className="fr-group" aria-label={s.optional_label}>
         <p className="fr-group-label">{s.optional_label}</p>
         <PricesRow copy={s.prices} />
+        <FileImportRow onChanged={onChanged} />
       </section>
       {flows.dialogs}
       {steamDialog}
@@ -627,7 +630,7 @@ export function Stores({ copy, view, hidden, onHide, onBack, onNext, onConnected
           </span>
         </span>
       </div>
-      {pairing && <PairFlow onClose={() => setPairing(false)} />}
+      {pairing && <PairFlow onPaired={onChanged} onClose={() => setPairing(false)} />}
     </div>
   );
 }

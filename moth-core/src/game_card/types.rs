@@ -792,6 +792,17 @@ pub struct SessionsTab {
     pub idle_line: Option<String>,
 }
 
+/// A page of grouped sessions for the game card's Sessions tab, newest first.
+#[derive(Debug, Clone, Serialize)]
+#[cfg_attr(any(test, feature = "ts"), derive(ts_rs::TS), ts(export))]
+pub struct SessionsPage {
+    pub days: Vec<SessionDay>,
+    /// Remaining sessions beyond `shown`, if any.
+    pub more_label: Option<String>,
+    pub shown: u32,
+    pub total: u32,
+}
+
 #[derive(Debug, Clone, Serialize)]
 #[cfg_attr(any(test, feature = "ts"), derive(ts_rs::TS), ts(export))]
 pub struct RarityBand {

@@ -26,6 +26,7 @@ use overview::*;
 use plan::*;
 use release::*;
 use sessions::*;
+pub use sessions::sessions_page;
 pub use types::*;
 
 pub const FIX_STEP_HOURS: f64 = 0.5;

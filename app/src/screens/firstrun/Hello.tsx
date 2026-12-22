@@ -1,18 +1,22 @@
+import { useRef, useState } from "react";
 import type { FirstRunCopy } from "../../bindings/FirstRunCopy";
 import { Button } from "../../components/Button";
 import { Icon } from "../../components/Icon";
 import { Dust, DotForm } from "../../fx";
 import { LogoMark } from "../../shell/LogoMark";
+import { PairFlow } from "../pairing/PairFlow";
 import { Dots } from "./parts";
 import { useFocusOnEnter } from "./useLocalProfile";
 import { t } from "../../i18n/t";
 
-export type HelloProps = { copy: FirstRunCopy; onNext: () => void };
+export type HelloProps = { copy: FirstRunCopy; onNext: () => void; onPaired?: () => void; onPairedDone?: () => void };
 
 /** Frame 1a: the headline, the one local-first line, and the Moth mark built by moths as the single moth effect. */
-export function Hello({ copy, onNext }: HelloProps) {
+export function Hello({ copy, onNext, onPaired, onPairedDone }: HelloProps) {
   const { hello } = copy;
   const primary = useFocusOnEnter<HTMLButtonElement>();
+  const [pairing, setPairing] = useState(false);
+  const paired = useRef(false);
   return (
     <>
       <Dust n={46} />
@@ -39,6 +43,9 @@ export function Hello({ copy, onNext }: HelloProps) {
             {hello.primary}
             <Icon name="arrow-right" />
           </Button>
+          <Button variant="ghost" className="fr-quiet" icon="devices" onClick={() => setPairing(true)}>
+            {copy.profile.sync_lead}
+          </Button>
         </div>
       </div>
       <div className="fr-side fr-side-mark">
@@ -47,6 +54,21 @@ export function Hello({ copy, onNext }: HelloProps) {
           <DotForm spec gap={6} across={72} label={t("The Moth logo, drawn with moths. Click to animate it.")} />
         </div>
       </div>
+      {pairing && (
+        <PairFlow
+          onPaired={() => {
+            paired.current = true;
+            onPaired?.();
+          }}
+          onClose={() => {
+            setPairing(false);
+            if (paired.current) {
+              paired.current = false;
+              onPairedDone?.();
+            }
+          }}
+        />
+      )}
     </>
   );
 }

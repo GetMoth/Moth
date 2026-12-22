@@ -107,6 +107,7 @@ const ROWS: [keyof MothApi, unknown[], string, unknown?][] = [
   ["getLibraryView", [], "get_library_view"],
   ["getLibraryShelves", [], "get_library_shelves"],
   ["getGameCard", ["10"], "get_game_card", { appid: "10" }],
+  ["getCardSessions", ["10", 60], "get_card_sessions", { appid: "10", limit: 60 }],
   ["getSwapView", [], "get_swap_view"],
   ["getLogSessionView", [], "get_log_session_view"],
   ["listLicences", [], "list_licences"],

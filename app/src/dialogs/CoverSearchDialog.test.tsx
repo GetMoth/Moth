@@ -87,7 +87,7 @@ describe("Change cover", () => {
     await user.click(await screen.findByRole("tab", { name: "SteamGridDB" }));
     expect((await screen.findByRole("alert")).textContent).toContain("Couldn't reach SteamGridDB.");
     cleanup();
-    const empty = { title: "Choose a cover", body: "b", empty_text: "SteamGridDB has no cover here.", options: [] };
+    const empty = { title: "Choose a cover", body: "b", empty_text: "SteamGridDB has no cover here.", query: "", options: [] };
     renderWith({ ...base, getSgdbKeySaved: () => Promise.resolve(true), searchSgdbCoverOptions: () => Promise.resolve(empty) });
     await user.click(await screen.findByRole("tab", { name: "SteamGridDB" }));
     expect(await screen.findByText("SteamGridDB has no cover here.")).toBeTruthy();
@@ -242,5 +242,32 @@ describe("Change cover", () => {
     expect(api.changeCover).toHaveBeenCalled();
     expect(screen.queryByRole("status")).toBeNull();
     expect(screen.queryByText("Your own picture.")).toBeNull();
+  });
+
+  it("lets the person edit the search query, shows 6 skeletons while loading, and offers Choose picture…", async () => {
+    const user = userEvent.setup();
+    const base = fixtureApi();
+    let release: () => void = () => undefined;
+    const search = vi
+      .fn(base.searchCoverOptions.bind(base))
+      .mockImplementationOnce(async (appid: string, query?: string) => {
+        await new Promise<void>((done) => {
+          release = done;
+        });
+        return base.searchCoverOptions(appid, query);
+      });
+    const changeCover = vi.fn(base.changeCover.bind(base));
+    renderWith({ ...base, searchCoverOptions: search, changeCover });
+    expect(document.querySelectorAll(".dg-cover-skel").length).toBe(6);
+    release();
+    const input = await screen.findByLabelText("Game name");
+    expect((input as HTMLInputElement).value).toBe("1");
+    await user.clear(input);
+    await user.type(input, "Hades Deluxe");
+    await user.click(screen.getByRole("button", { name: "Search" }));
+    await waitFor(() => expect(search).toHaveBeenLastCalledWith("1", "Hades Deluxe"));
+    await user.click(screen.getByRole("button", { name: "Choose picture…" }));
+    expect(changeCover).toHaveBeenCalledWith("1");
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   });
 });
