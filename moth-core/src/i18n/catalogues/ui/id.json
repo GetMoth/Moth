@@ -1211,5 +1211,7 @@
  "You can open Moth now. It keeps trying.": "Kamu bisa membuka Moth sekarang. Moth akan terus mencoba.",
  "Waiting for {}": "Menunggu {}",
  "Make sure Moth is open on {}.": "Pastikan Moth terbuka di {}.",
- "{} has no games yet. Import yours here and they show up on both.": "{} belum punya game. Impor game-mu di sini dan semuanya muncul di keduanya."
+ "{} has no games yet. Import yours here and they show up on both.": "{} belum punya game. Impor game-mu di sini dan semuanya muncul di keduanya.",
+ "Session options": "Opsi sesi",
+ "Options for {}": "Opsi untuk {}"
 }

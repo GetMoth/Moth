@@ -1267,5 +1267,7 @@
  "You can open Moth now. It keeps trying.": "Puoi aprire Moth ora. Continuerà a riprovare.",
  "Waiting for {}": "In attesa di {}",
  "Make sure Moth is open on {}.": "Assicurati che Moth sia aperto su {}.",
- "{} has no games yet. Import yours here and they show up on both.": "{} non ha ancora giochi. Importa i tuoi qui e compariranno su entrambi."
+ "{} has no games yet. Import yours here and they show up on both.": "{} non ha ancora giochi. Importa i tuoi qui e compariranno su entrambi.",
+ "Session options": "Opzioni della sessione",
+ "Options for {}": "Opzioni: {}"
 }

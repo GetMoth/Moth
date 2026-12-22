@@ -1239,5 +1239,7 @@
  "You can open Moth now. It keeps trying.": "Je kunt Moth nu openen. Het blijft proberen.",
  "Waiting for {}": "Wachten op {}",
  "Make sure Moth is open on {}.": "Zorg dat Moth open is op {}.",
- "{} has no games yet. Import yours here and they show up on both.": "{} heeft nog geen games. Importeer die van jou hier, dan verschijnen ze op beide."
+ "{} has no games yet. Import yours here and they show up on both.": "{} heeft nog geen games. Importeer die van jou hier, dan verschijnen ze op beide.",
+ "Session options": "Sessieopties",
+ "Options for {}": "Opties voor {}"
 }

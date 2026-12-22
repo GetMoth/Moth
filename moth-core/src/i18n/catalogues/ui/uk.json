@@ -1316,7 +1316,9 @@
  "Covers and play come in after the games. You can open Moth now, it keeps syncing.": "Обкладинки й ігровий час прийдуть після ігор. Moth можна відкрити вже зараз, синхронізація триває.",
  "Sync didn't finish": "Синхронізацію не завершено",
  "You can open Moth now. It keeps trying.": "Moth можна відкрити вже зараз. Спроби триватимуть.",
- "Waiting for {}": "Чекаємо на пристрій {}",
+ "Waiting for {}": "Очікування {}",
  "Make sure Moth is open on {}.": "Переконайся, що Moth відкрито на пристрої {}.",
- "{} has no games yet. Import yours here and they show up on both.": "На пристрої {} ще немає ігор. Імпортуй свої тут, і вони з'являться на обох."
+ "{} has no games yet. Import yours here and they show up on both.": "На пристрої {} ще немає ігор. Імпортуй свої тут, і вони з'являться на обох.",
+ "Session options": "Дії із сесією",
+ "Options for {}": "Дії: {}"
 }

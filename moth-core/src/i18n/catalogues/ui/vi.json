@@ -1211,5 +1211,7 @@
  "You can open Moth now. It keeps trying.": "Bạn có thể mở Moth ngay. Moth sẽ tiếp tục thử.",
  "Waiting for {}": "Đang chờ {}",
  "Make sure Moth is open on {}.": "Hãy chắc chắn Moth đang mở trên {}.",
- "{} has no games yet. Import yours here and they show up on both.": "{} chưa có game nào. Nhập game của bạn ở đây và chúng sẽ hiện trên cả hai."
+ "{} has no games yet. Import yours here and they show up on both.": "{} chưa có game nào. Nhập game của bạn ở đây và chúng sẽ hiện trên cả hai.",
+ "Session options": "Tùy chọn phiên chơi",
+ "Options for {}": "Tùy chọn cho {}"
 }

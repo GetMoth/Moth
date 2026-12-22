@@ -1249,5 +1249,7 @@
  "You can open Moth now. It keeps trying.": "Már megnyithatod a Mothot. Tovább próbálkozik.",
  "Waiting for {}": "Várakozás erre: {}",
  "Make sure Moth is open on {}.": "Győződj meg róla, hogy a Moth nyitva van itt: {}.",
- "{} has no games yet. Import yours here and they show up on both.": "Itt még nincsenek játékok: {}. Importáld a tieidet itt, és mindkettőn megjelennek."
+ "{} has no games yet. Import yours here and they show up on both.": "Itt még nincsenek játékok: {}. Importáld a tieidet itt, és mindkettőn megjelennek.",
+ "Session options": "Menet lehetőségei",
+ "Options for {}": "Lehetőségek: {}"
 }

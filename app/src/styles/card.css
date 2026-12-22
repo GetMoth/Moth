@@ -266,7 +266,16 @@ button.btn.cd-clear { min-height: 36px; height: 36px; font-size: 14px; }
 .dg-cover-skel-short { width: 48%; }
 @keyframes dg-skel { from { opacity: 0.45; } to { opacity: 0.9; } }
 @media (prefers-reduced-motion: reduce) { .dg-cover-skel .dg-cover-img, .dg-cover-skel-line { animation: none; opacity: 0.65; } }
-.cd-session-more { position: relative; flex: none; }
+.cd-session .btn.cd-session-more { position: relative; flex: none; color: var(--c-text-2); }
+.cd-session-more i { font-size: 20px; }
+.cd-session > .cd-pop-wrap { flex: none; margin-inline: -4px -8px; }
+@media (hover: hover) {
+  :root:not([data-tv="1"]) .cd-session .btn.cd-session-more { color: var(--c-text-3); }
+  :root:not([data-tv="1"]) .cd-session:hover .btn.cd-session-more, :root .cd-session .btn.cd-session-more:is(:focus-visible, [aria-expanded="true"]) { color: var(--c-text); }
+}
+:root[data-phone] .cd-session .btn.cd-session-more { width: 40px; height: 40px; min-height: 40px; }
+html[data-tv="1"] .cd-session .btn.btn-icon.cd-session-more { min-width: max(48px, var(--tv-target)); min-height: max(48px, var(--tv-target)) !important; }
+html[data-tv="1"] .cd-session .btn.cd-session-more:focus { color: var(--c-text); }
 .cd-more-sessions { align-self: flex-start; }
 
 .cd-install { display: flex; align-items: center; gap: 8px; font: 500 13px var(--font-body); color: var(--c-text-2); }

@@ -75,20 +75,20 @@ pub fn search_view(lang: Lang, game: &str, options: Vec<CoverOption>) -> CoverSe
     CoverSearchView {
         title: tr(lang, "Choose a cover"),
         query: game.to_string(),
-        body: tr_with(lang, "Pictures from lutris.net for “{}”. Only the game's name was sent.", &[game]),
-        empty_text: tr_with(lang, "lutris.net has no cover for “{}”. Use Change cover to pick a picture.", &[game]),
+        body: tr_with(lang, "Pictures from lutris.net for “{}”. Only these words were sent.", &[game]),
+        empty_text: tr_with(lang, "lutris.net has no cover for “{}”. Try fewer words, or use Choose picture.", &[game]),
         options,
     }
 }
 
-/// The SteamGridDB tab. Searching sent the game's name to steamgriddb.com with the person's key.
+/// The SteamGridDB tab. Searching sent the words in `game` to steamgriddb.com with the person's key.
 pub fn sgdb_search_view(lang: Lang, game: &str, clear: bool, options: Vec<CoverOption>) -> CoverSearchView {
     let pictures = if clear || options.is_empty() { tr_with(lang, "Pictures SteamGridDB has for “{}”.", &[game]) } else { tr_with(lang, "No clear match for “{}”. These are the closest results, labelled by game.", &[game]) };
     CoverSearchView {
         title: tr(lang, "Choose a cover"),
         query: game.to_string(),
-        body: tr_with(lang, "{} Searching sent the game's name and your key to steamgriddb.com, and nothing else.", &[&pictures]),
-        empty_text: tr_with(lang, "No usable cover for “{}”. Try lutris.net, or use Change cover to pick a picture.", &[game]),
+        body: tr_with(lang, "{} Only these words and your key were sent to steamgriddb.com.", &[&pictures]),
+        empty_text: tr_with(lang, "No usable cover for “{}”. Try fewer words or lutris.net, or use Choose picture.", &[game]),
         options,
     }
 }
@@ -200,7 +200,7 @@ mod tests {
     #[test]
     fn the_search_copy_says_what_was_sent_and_the_switch_says_the_same() {
         let v = search_view(Lang::English, "Hades", vec![]);
-        assert!(v.body.contains("Only the game's name was sent."));
+        assert!(v.body.contains("Only these words were sent."));
         assert!(LOOKUP_DESCRIPTION.contains("lutris.net") && LOOKUP_DESCRIPTION.contains("only the game's name"));
         assert!(LOOKUP_DESCRIPTION.contains("steamgriddb.com") && LOOKUP_DESCRIPTION.contains("your key"));
         assert_eq!(option_meta(Lang::English, Some(2024), false), "2024 · cover");

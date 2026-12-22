@@ -1211,5 +1211,7 @@
  "You can open Moth now. It keeps trying.": "现在就可以打开 Moth，它会继续尝试。",
  "Waiting for {}": "正在等待 {}",
  "Make sure Moth is open on {}.": "请确保 {} 上的 Moth 已打开。",
- "{} has no games yet. Import yours here and they show up on both.": "{} 上还没有游戏。在这里导入你的游戏，两台设备上都会显示。"
+ "{} has no games yet. Import yours here and they show up on both.": "{} 上还没有游戏。在这里导入你的游戏，两台设备上都会显示。",
+ "Session options": "游玩记录选项",
+ "Options for {}": "{}的选项"
 }

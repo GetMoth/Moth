@@ -1373,7 +1373,9 @@
  "Covers and play come in after the games. You can open Moth now, it keeps syncing.": "تصل الأغلفة ووقت اللعب بعد الألعاب. يمكنك فتح Moth الآن، فالمزامنة مستمرة.",
  "Sync didn't finish": "لم تكتمل المزامنة",
  "You can open Moth now. It keeps trying.": "يمكنك فتح Moth الآن، وسيواصل المحاولة.",
- "Waiting for {}": "في انتظار {}",
+ "Waiting for {}": "بانتظار {}",
  "Make sure Moth is open on {}.": "تأكد من أن Moth مفتوح على {}.",
- "{} has no games yet. Import yours here and they show up on both.": "لا توجد ألعاب على {} بعد. استورد ألعابك هنا لتظهر على الجهازين."
+ "{} has no games yet. Import yours here and they show up on both.": "لا توجد ألعاب على {} بعد. استورد ألعابك هنا لتظهر على الجهازين.",
+ "Session options": "خيارات الجلسة",
+ "Options for {}": "خيارات: {}"
 }

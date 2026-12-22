@@ -1314,7 +1314,9 @@
  "Covers and play come in after the games. You can open Moth now, it keeps syncing.": "Obaly a hraní dorazí po hrách. Moth můžeš otevřít hned, synchronizace běží dál.",
  "Sync didn't finish": "Synchronizace se nedokončila",
  "You can open Moth now. It keeps trying.": "Moth můžeš otevřít hned. Bude to zkoušet dál.",
- "Waiting for {}": "Čekání na zařízení {}",
+ "Waiting for {}": "Čekání na {}",
  "Make sure Moth is open on {}.": "Ujisti se, že je Moth na zařízení {} otevřený.",
- "{} has no games yet. Import yours here and they show up on both.": "Na zařízení {} zatím nejsou žádné hry. Importuj je tady a objeví se na obou."
+ "{} has no games yet. Import yours here and they show up on both.": "Na zařízení {} zatím nejsou žádné hry. Importuj je tady a objeví se na obou.",
+ "Session options": "Možnosti relace",
+ "Options for {}": "Možnosti: {}"
 }

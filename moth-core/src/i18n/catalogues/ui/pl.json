@@ -1315,7 +1315,9 @@
  "Covers and play come in after the games. You can open Moth now, it keeps syncing.": "Okładki i czas gry przyjdą po grach. Możesz już otworzyć Moth, synchronizacja trwa.",
  "Sync didn't finish": "Synchronizacja nie została ukończona",
  "You can open Moth now. It keeps trying.": "Możesz już otworzyć Moth. Będzie próbować dalej.",
- "Waiting for {}": "Czekanie na urządzenie {}",
+ "Waiting for {}": "Czekanie na {}",
  "Make sure Moth is open on {}.": "Upewnij się, że Moth jest otwarty na urządzeniu {}.",
- "{} has no games yet. Import yours here and they show up on both.": "Na urządzeniu {} nie ma jeszcze gier. Zaimportuj swoje tutaj, a pojawią się na obu."
+ "{} has no games yet. Import yours here and they show up on both.": "Na urządzeniu {} nie ma jeszcze gier. Zaimportuj swoje tutaj, a pojawią się na obu.",
+ "Session options": "Opcje sesji",
+ "Options for {}": "Opcje: {}"
 }

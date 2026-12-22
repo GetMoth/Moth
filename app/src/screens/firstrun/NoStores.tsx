@@ -8,7 +8,7 @@ import { useShell } from "../../shell/context";
 import { Dots } from "./parts";
 import { useFocusOnEnter } from "./useLocalProfile";
 
-export type NoStoresProps = { copy: FirstRunCopy; view: FirstRunView; busy: boolean; onStores: () => void; onFinish: () => void };
+export type NoStoresProps = { copy: FirstRunCopy; view: FirstRunView; busy: boolean; onCountShown: () => void; onStores: () => void; onFinish: () => void };
 
 const THINGS = ["record", "timer", "calendar-check"];
 
@@ -16,7 +16,7 @@ const THINGS = ["record", "timer", "calendar-check"];
  * Frame 1n: with no stores there is nothing to reveal, so the reveal and the first three give way to what Moth will do from now
  * on. "Add a game you're playing" opens the ordinary add-game dialog; Look around first finishes setup with nothing picked.
  */
-export function NoStores({ copy, view, busy, onStores, onFinish }: NoStoresProps) {
+export function NoStores({ copy, view, busy, onCountShown, onStores, onFinish }: NoStoresProps) {
   const n = view.no_stores;
   const shell = useShell();
   const add = useFocusOnEnter<HTMLButtonElement>();
@@ -41,7 +41,7 @@ export function NoStores({ copy, view, busy, onStores, onFinish }: NoStoresProps
             {n.action}
           </button>
         </div>
-        <CountLine />
+        <CountLine onShown={onCountShown} />
         <div className="fr-actions">
           <Button variant="ghost" className="fr-quiet fr-back" onClick={onStores}>
             {n.connect_label}

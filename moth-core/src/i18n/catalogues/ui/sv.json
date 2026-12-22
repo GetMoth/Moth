@@ -1239,5 +1239,7 @@
  "You can open Moth now. It keeps trying.": "Du kan öppna Moth nu. Den fortsätter att försöka.",
  "Waiting for {}": "Väntar på {}",
  "Make sure Moth is open on {}.": "Se till att Moth är öppet på {}.",
- "{} has no games yet. Import yours here and they show up on both.": "{} har inga spel än. Importera dina här så syns de på båda."
+ "{} has no games yet. Import yours here and they show up on both.": "{} har inga spel än. Importera dina här så syns de på båda.",
+ "Session options": "Alternativ för spelpasset",
+ "Options for {}": "Alternativ för {}"
 }

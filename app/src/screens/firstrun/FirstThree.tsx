@@ -13,7 +13,7 @@ import { nextOption } from "./picks";
 import { useScreenActions } from "./screenActions";
 import { useFocusOnEnter } from "./useLocalProfile";
 
-export type FirstThreeProps = { copy: FirstRunCopy; view: FirstRunView; busy: boolean; onBack: () => void; onFinish: (picks: string[], startFirst: boolean) => void };
+export type FirstThreeProps = { copy: FirstRunCopy; view: FirstRunView; busy: boolean; onCountShown: () => void; onBack: () => void; onFinish: (picks: string[], startFirst: boolean) => void };
 
 const SLOT_LOOK: Record<FirstRunSlot, { icon: string; colour: string }> = {
   nearly_done: { icon: "flag-checkered", colour: "var(--c-teal)" },
@@ -28,7 +28,7 @@ const optionsOf = (p: FirstRunPick): FirstRunCandidate[] => [p, ...p.alternates]
  * Frame 1f. Swap cycles a slot through the alternates Rust sent with it, so nothing is asked again. The plan line was written
  * for the original three, so after a Swap it gives way to Rust's honest line that the dates change.
  */
-export function FirstThree({ copy, view, busy, onBack, onFinish }: FirstThreeProps) {
+export function FirstThree({ copy, view, busy, onCountShown, onBack, onFinish }: FirstThreeProps) {
   const t = view.first_three;
   const [chosen, setChosen] = useState<(string | undefined)[]>([]);
   const primary = useFocusOnEnter<HTMLButtonElement>();
@@ -123,7 +123,7 @@ export function FirstThree({ copy, view, busy, onBack, onFinish }: FirstThreePro
         <Icon name="flag-checkered" fill />
         {swapped ? t.swapped_line : t.plan_line}
       </p>
-      <CountLine />
+      <CountLine onShown={onCountShown} />
       <div className="fr-three-actions">
         <Button variant="ghost" className="fr-quiet fr-back" onClick={onBack}>
           {view.stores.back_label}

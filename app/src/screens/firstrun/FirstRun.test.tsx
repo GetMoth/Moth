@@ -157,12 +157,30 @@ describe("first run: router", () => {
     const answer = vi.spyOn(api, "answerCount");
     sessionStorage.setItem("moth.firstrun.name", "Typed earlier");
     await within(dialog).findByRole("heading", { name: "Your first three" });
+    await within(dialog).findByRole("switch");
     await user.click(within(dialog).getByRole("button", { name: "Look around first" }));
     expect(finish).toHaveBeenCalledWith(["653530", "1135690", "1145360"], false, 8, "monday");
     await waitFor(() => expect(answer).toHaveBeenCalledWith(true));
     expect(await screen.findByText(/Queue and hours a week are ready/)).toBeInTheDocument();
     await waitFor(() => expect(screen.queryByRole("dialog", { name: "Set up Moth" })).not.toBeInTheDocument());
     expect(sessionStorage.getItem("moth.firstrun.name")).toBeNull();
+  });
+
+  it("a count line that failed to load leaves the count question unanswered when setup finishes", async () => {
+    const user = userEvent.setup();
+    let readable = false;
+    const fixture = fixtureApi();
+    const { dialog, api } = await open({
+      getFirstRunStep: () => Promise.resolve({ step: 6, hours_set: true, finished: false }),
+      getUpdateView: () => (readable ? fixture.getUpdateView() : Promise.reject(new Error("The settings file is locked."))),
+    });
+    const answer = vi.spyOn(api, "answerCount");
+    await within(dialog).findByRole("heading", { name: "Your first three" });
+    expect(within(dialog).queryByRole("switch")).not.toBeInTheDocument();
+    readable = true;
+    await user.click(within(dialog).getByRole("button", { name: "Look around first" }));
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Set up Moth" })).not.toBeInTheDocument());
+    expect(answer).not.toHaveBeenCalled();
   });
 });
 

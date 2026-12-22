@@ -1287,7 +1287,9 @@
  "Covers and play come in after the games. You can open Moth now, it keeps syncing.": "Omoti i igranje stižu posle igara. Moth možeš da otvoriš odmah, sinhronizacija se nastavlja.",
  "Sync didn't finish": "Sinhronizacija nije završena",
  "You can open Moth now. It keeps trying.": "Moth možeš da otvoriš odmah. Nastaviće da pokušava.",
- "Waiting for {}": "Čeka se uređaj {}",
+ "Waiting for {}": "Čeka se {}",
  "Make sure Moth is open on {}.": "Neka Moth bude otvoren na uređaju {}.",
- "{} has no games yet. Import yours here and they show up on both.": "Na uređaju {} još nema igara. Uvezi svoje ovde i pojaviće se na oba."
+ "{} has no games yet. Import yours here and they show up on both.": "Na uređaju {} još nema igara. Uvezi svoje ovde i pojaviće se na oba.",
+ "Session options": "Opcije sesije",
+ "Options for {}": "Opcije: {}"
 }

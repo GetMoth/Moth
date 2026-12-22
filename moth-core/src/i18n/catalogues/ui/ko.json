@@ -1209,7 +1209,9 @@
  "Covers and play come in after the games. You can open Moth now, it keeps syncing.": "커버와 플레이 기록은 게임 다음에 와요. 지금 Moth를 열어도 동기화는 이어져요.",
  "Sync didn't finish": "동기화를 끝내지 못했어요",
  "You can open Moth now. It keeps trying.": "지금 Moth를 열어도 돼요. 계속 다시 시도해요.",
- "Waiting for {}": "{} 기다리는 중",
+ "Waiting for {}": "{}을(를) 기다리는 중",
  "Make sure Moth is open on {}.": "{}에서 Moth가 열려 있는지 봐 주세요.",
- "{} has no games yet. Import yours here and they show up on both.": "{}에는 아직 게임이 없어요. 여기서 가져오면 두 기기에 모두 나타나요."
+ "{} has no games yet. Import yours here and they show up on both.": "{}에는 아직 게임이 없어요. 여기서 가져오면 두 기기에 모두 나타나요.",
+ "Session options": "세션 옵션",
+ "Options for {}": "{} 옵션"
 }

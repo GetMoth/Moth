@@ -1282,7 +1282,9 @@
  "Covers and play come in after the games. You can open Moth now, it keeps syncing.": "Vāki un spēles laiks nāk pēc spēlēm. Vari atvērt Moth jau tagad, sinhronizēšana turpinās.",
  "Sync didn't finish": "Sinhronizēšana netika pabeigta",
  "You can open Moth now. It keeps trying.": "Vari atvērt Moth jau tagad. Tas turpina mēģināt.",
- "Waiting for {}": "Gaida ierīci {}",
+ "Waiting for {}": "Gaida {}",
  "Make sure Moth is open on {}.": "Pārliecinies, ka Moth ir atvērts ierīcē {}.",
- "{} has no games yet. Import yours here and they show up on both.": "Ierīcē {} vēl nav spēļu. Importē savas šeit, un tās parādīsies abās."
+ "{} has no games yet. Import yours here and they show up on both.": "Ierīcē {} vēl nav spēļu. Importē savas šeit, un tās parādīsies abās.",
+ "Session options": "Sesijas iespējas",
+ "Options for {}": "Iespējas: {}"
 }

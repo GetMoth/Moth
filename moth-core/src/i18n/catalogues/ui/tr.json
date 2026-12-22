@@ -1237,7 +1237,9 @@
  "Covers and play come in after the games. You can open Moth now, it keeps syncing.": "Kapaklar ve oyun süresi oyunlardan sonra gelir. Moth'u şimdi açabilirsin, eşitleme sürüyor.",
  "Sync didn't finish": "Eşitleme tamamlanmadı",
  "You can open Moth now. It keeps trying.": "Moth'u şimdi açabilirsin. Denemeye devam eder.",
- "Waiting for {}": "Beklenen cihaz: {}",
+ "Waiting for {}": "{} bekleniyor",
  "Make sure Moth is open on {}.": "Moth'un şu cihazda açık olduğundan emin ol: {}.",
- "{} has no games yet. Import yours here and they show up on both.": "Bu cihazda henüz oyun yok: {}. Oyunlarını buradan içe aktar, ikisinde de görünsün."
+ "{} has no games yet. Import yours here and they show up on both.": "Bu cihazda henüz oyun yok: {}. Oyunlarını buradan içe aktar, ikisinde de görünsün.",
+ "Session options": "Oturum seçenekleri",
+ "Options for {}": "Seçenekler: {}"
 }

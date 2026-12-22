@@ -1239,5 +1239,7 @@
  "You can open Moth now. It keeps trying.": "Du kan åpne Moth nå. Den fortsetter å prøve.",
  "Waiting for {}": "Venter på {}",
  "Make sure Moth is open on {}.": "Sørg for at Moth er åpen på {}.",
- "{} has no games yet. Import yours here and they show up on both.": "{} har ingen spill ennå. Importer dine her, så vises de på begge."
+ "{} has no games yet. Import yours here and they show up on both.": "{} har ingen spill ennå. Importer dine her, så vises de på begge.",
+ "Session options": "Valg for økten",
+ "Options for {}": "Valg for {}"
 }

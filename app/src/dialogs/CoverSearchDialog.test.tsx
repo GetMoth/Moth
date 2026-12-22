@@ -41,7 +41,7 @@ describe("Change cover", () => {
   it("the search dialog says what was sent and picking a result sends only its number", async () => {
     const user = userEvent.setup();
     const api = setup(true);
-    expect(await screen.findByText(/Only the game's name was sent./)).toBeTruthy();
+    expect(await screen.findByText(/Only these words were sent./)).toBeTruthy();
     await user.click(await screen.findByRole("button", { name: /Result 2/ }));
     expect(api.chooseCover).toHaveBeenCalledWith("1", "lutris", 1);
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
@@ -53,7 +53,7 @@ describe("Change cover", () => {
     const api: MothApi = { ...base, getSgdbKeySaved: () => Promise.resolve(true), chooseCover: vi.fn(base.chooseCover.bind(base)), searchSgdbCoverOptions: vi.fn(base.searchSgdbCoverOptions.bind(base)) };
     renderWith(api);
     await user.click(await screen.findByRole("tab", { name: "SteamGridDB" }));
-    expect(await screen.findByText(/Searching sent the game's name and your key to steamgriddb.com/)).toBeTruthy();
+    expect(await screen.findByText(/Only these words and your key were sent to steamgriddb.com/)).toBeTruthy();
     expect(api.searchSgdbCoverOptions).toHaveBeenCalledWith("1");
     await user.click(await screen.findByRole("button", { name: /Hades II/ }));
     expect(api.chooseCover).toHaveBeenCalledWith("1", "sgdb", 1);
@@ -78,7 +78,7 @@ describe("Change cover", () => {
     const base = fixtureApi();
     const locked = vi.fn(() => Promise.reject(new Error("The keychain is locked.")));
     renderWith({ ...base, getSgdbKeySaved: locked });
-    await screen.findByText(/Only the game's name was sent/);
+    await screen.findByText(/Only these words were sent/);
     await waitFor(() => expect(locked).toHaveBeenCalled());
     await new Promise((r) => setTimeout(r, 0));
     expect(screen.queryByRole("tab")).toBeNull();
@@ -112,7 +112,7 @@ describe("Change cover", () => {
 
   it("without a saved key there is no tab", async () => {
     setup(true);
-    await screen.findByText(/Only the game's name was sent/);
+    await screen.findByText(/Only these words were sent/);
     await new Promise((r) => setTimeout(r, 0));
     expect(screen.queryByRole("tab")).toBeNull();
   });

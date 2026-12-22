@@ -1247,7 +1247,9 @@
  "Covers and play come in after the games. You can open Moth now, it keeps syncing.": "Kaanepildid ja mängimine tulevad pärast mänge. Võid Mothi kohe avada, sünkroonimine käib edasi.",
  "Sync didn't finish": "Sünkroonimine jäi pooleli",
  "You can open Moth now. It keeps trying.": "Võid Mothi kohe avada. See proovib edasi.",
- "Waiting for {}": "Ootan seadet {}",
+ "Waiting for {}": "Ootan: {}",
  "Make sure Moth is open on {}.": "Veendu, et Moth on seadmes {} avatud.",
- "{} has no games yet. Import yours here and they show up on both.": "Seadmes {} pole veel mänge. Impordi oma mängud siin ja need ilmuvad mõlemas."
+ "{} has no games yet. Import yours here and they show up on both.": "Seadmes {} pole veel mänge. Impordi oma mängud siin ja need ilmuvad mõlemas.",
+ "Session options": "Seansi valikud",
+ "Options for {}": "Valikud: {}"
 }

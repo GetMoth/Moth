@@ -1273,5 +1273,7 @@
  "You can open Moth now. It keeps trying.": "אפשר לפתוח את Moth עכשיו. הוא ממשיך לנסות.",
  "Waiting for {}": "ממתין ל-{}",
  "Make sure Moth is open on {}.": "צריך לוודא ש-Moth פתוח ב-{}.",
- "{} has no games yet. Import yours here and they show up on both.": "ב-{} אין עדיין משחקים. אפשר לייבא את שלך כאן והם יופיעו בשניהם."
+ "{} has no games yet. Import yours here and they show up on both.": "ב-{} אין עדיין משחקים. אפשר לייבא את שלך כאן והם יופיעו בשניהם.",
+ "Session options": "אפשרויות סשן",
+ "Options for {}": "אפשרויות: {}"
 }

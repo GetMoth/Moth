@@ -1247,7 +1247,9 @@
  "Covers and play come in after the games. You can open Moth now, it keeps syncing.": "Kannet ja pelaaminen tulevat pelien jälkeen. Voit avata Mothin nyt, synkronointi jatkuu.",
  "Sync didn't finish": "Synkronointi jäi kesken",
  "You can open Moth now. It keeps trying.": "Voit avata Mothin nyt. Se yrittää edelleen.",
- "Waiting for {}": "Odotetaan laitetta {}",
+ "Waiting for {}": "Odotetaan: {}",
  "Make sure Moth is open on {}.": "Varmista, että Moth on auki laitteella {}.",
- "{} has no games yet. Import yours here and they show up on both.": "Laitteella {} ei ole vielä pelejä. Tuo pelisi täällä, niin ne näkyvät molemmilla."
+ "{} has no games yet. Import yours here and they show up on both.": "Laitteella {} ei ole vielä pelejä. Tuo pelisi täällä, niin ne näkyvät molemmilla.",
+ "Session options": "Session valinnat",
+ "Options for {}": "Valinnat: {}"
 }

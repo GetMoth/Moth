@@ -80,7 +80,7 @@ describe("SessionsTab (F6)", () => {
     const base = fixtureApi();
     const editYearSession = vi.fn(base.editYearSession.bind(base));
     renderTab({ ...base, editYearSession });
-    await user.click(screen.getByRole("button", { name: "More" }));
+    await user.click(screen.getByRole("button", { name: `Options for 10 Apr, ${ENTRY.device} ${ENTRY.time}` }));
     expect(screen.getByRole("menuitem", { name: "Edit times" })).toBeTruthy();
     expect(screen.getByRole("menuitem", { name: "Split" })).toBeTruthy();
     expect(screen.getByRole("menuitem", { name: "Move to another game" })).toBeTruthy();

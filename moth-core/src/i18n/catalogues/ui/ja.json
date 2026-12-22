@@ -1211,5 +1211,7 @@
  "You can open Moth now. It keeps trying.": "今 Moth を開いても大丈夫です。同期は引き続き試みます。",
  "Waiting for {}": "{} を待っています",
  "Make sure Moth is open on {}.": "{} で Moth が開いていることを確かめてください。",
- "{} has no games yet. Import yours here and they show up on both.": "{} にはまだゲームがありません。ここで読み込むと両方に表示されます。"
+ "{} has no games yet. Import yours here and they show up on both.": "{} にはまだゲームがありません。ここで読み込むと両方に表示されます。",
+ "Session options": "セッションのオプション",
+ "Options for {}": "{}のオプション"
 }
