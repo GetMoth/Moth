@@ -439,11 +439,77 @@ fn ppsspp_data_dirs() -> Vec<PathBuf> {
     dirs
 }
 
-/// RPCS3's config folders, whose `GuiConfigs/persistent_settings.dat` holds its play time: XDG and the Flatpak's.
-fn rpcs3_config_dirs() -> Vec<PathBuf> {
-    let mut dirs: Vec<PathBuf> = std::env::var_os("XDG_CONFIG_HOME").filter(|d| !d.is_empty()).map(|d| PathBuf::from(d).join("rpcs3")).into_iter().collect();
+/// DuckStation's user folders, whose `playtime.dat` holds its play time: XDG data/config, the Flatpak's, and on
+/// Windows `Documents\DuckStation`, `%APPDATA%\DuckStation`, or portable beside the executable.
+fn duckstation_data_dirs() -> Vec<PathBuf> {
+    let mut dirs = Vec::new();
+    for var in ["XDG_DATA_HOME", "XDG_CONFIG_HOME"] {
+        if let Some(d) = std::env::var_os(var).filter(|d| !d.is_empty()) {
+            dirs.push(PathBuf::from(d).join("duckstation"));
+        }
+    }
     if let Some(h) = home() {
+        dirs.extend([
+            h.join(".local/share/duckstation"),
+            h.join(".config/duckstation"),
+            h.join(".var/app/org.duckstation.DuckStation/data/duckstation"),
+            h.join(".var/app/org.duckstation.DuckStation/config/duckstation"),
+        ]);
+        if cfg!(windows) {
+            dirs.push(h.join("Documents/DuckStation"));
+        }
+    }
+    if cfg!(windows) {
+        if let Some(d) = std::env::var_os("APPDATA").filter(|d| !d.is_empty()) {
+            dirs.push(PathBuf::from(d).join("DuckStation"));
+        }
+        if let Some(Run::Program(p)) = find(Emulator::DuckStation) {
+            if let Some(parent) = p.parent() {
+                dirs.push(parent.to_path_buf());
+            }
+        }
+    }
+    dirs
+}
+
+/// RPCS3's config folders, whose `GuiConfigs/persistent_settings.dat` holds its play time: XDG and the Flatpak's on
+/// Linux, and on Windows `%APPDATA%\rpcs3`, `%LOCALAPPDATA%\rpcs3`, `Documents\RPCS3`, common install folders, and
+/// portable beside `rpcs3.exe`.
+fn rpcs3_config_dirs() -> Vec<PathBuf> {
+    let xdg = std::env::var_os("XDG_CONFIG_HOME").filter(|d| !d.is_empty()).map(PathBuf::from);
+    let h = home();
+    let appdata = std::env::var_os("APPDATA").filter(|d| !d.is_empty()).map(PathBuf::from);
+    let local_appdata = std::env::var_os("LOCALAPPDATA").filter(|d| !d.is_empty()).map(PathBuf::from);
+    let program = if cfg!(windows) {
+        match find(Emulator::Rpcs3) {
+            Some(Run::Program(p)) => p.parent().map(Path::to_path_buf),
+            _ => None,
+        }
+    } else {
+        None
+    };
+    rpcs3_config_dirs_for(cfg!(windows), xdg.as_deref(), h.as_deref(), appdata.as_deref(), local_appdata.as_deref(), program.as_deref())
+}
+
+fn rpcs3_config_dirs_for(windows: bool, xdg_config: Option<&Path>, home: Option<&Path>, appdata: Option<&Path>, local_appdata: Option<&Path>, program_dir: Option<&Path>) -> Vec<PathBuf> {
+    let mut dirs: Vec<PathBuf> = xdg_config.map(|d| d.join("rpcs3")).into_iter().collect();
+    if let Some(h) = home {
         dirs.extend([h.join(".config/rpcs3"), h.join(".var/app/net.rpcs3.RPCS3/config/rpcs3")]);
+        if windows {
+            dirs.push(h.join("Documents/RPCS3"));
+        }
+    }
+    if windows {
+        if let Some(d) = appdata {
+            dirs.push(d.join("rpcs3"));
+        }
+        if let Some(d) = local_appdata {
+            dirs.push(d.join("rpcs3"));
+        }
+        if let Some(d) = program_dir {
+            dirs.push(d.to_path_buf());
+        }
+        dirs.extend([PathBuf::from(r"C:\Program Files\RPCS3"), PathBuf::from(r"C:\RPCS3")]);
     }
     dirs
 }
@@ -462,6 +528,51 @@ fn param_sfo_of(file: &Path, folder: &str, key: &str) -> Option<String> {
     emulation::sfo_text(&read_at(file, sfo.at, u64::from(sfo.len.min(emulation::SFO_CAP))).ok()?, key)
 }
 
+/// Reads an ISO 9660 extent (bounded by `cap`) from a cooked `.iso` or raw 2352-byte CD-ROM `.bin` image.
+fn read_iso_extent(file: &Path, layout: emulation::IsoLayout, extent: emulation::IsoExtent, cap: u32) -> Option<Vec<u8>> {
+    use crate::bounded::read_at;
+    let want = usize::try_from(extent.len.min(cap)).ok()?;
+    if want == 0 {
+        return Some(Vec::new());
+    }
+    if layout.sector == emulation::ISO_SECTOR && layout.offset == 0 {
+        return read_at(file, extent.at, want as u64).ok();
+    }
+    let start_lba = extent.at / emulation::ISO_SECTOR;
+    let sector_bytes = emulation::ISO_SECTOR as usize;
+    let sectors = want.div_ceil(sector_bytes);
+    let mut out = Vec::with_capacity(want);
+    for i in 0..sectors {
+        let at = emulation::iso_sector_at(layout, start_lba.checked_add(i as u64)?)?;
+        let chunk = read_at(file, at, emulation::ISO_SECTOR).ok()?;
+        let take = (want - out.len()).min(chunk.len());
+        out.extend_from_slice(&chunk[..take]);
+        if chunk.len() < sector_bytes {
+            break;
+        }
+    }
+    Some(out)
+}
+
+/// Resolves a relative file reference inside a `.cue` or `.m3u` without letting it escape the parent folder.
+fn resolve_sibling(base: &Path, relative: &str) -> Option<PathBuf> {
+    let parent = base.parent()?;
+    let normalized = relative.replace('\\', "/");
+    let rel = Path::new(&normalized);
+    if rel.is_absolute() || normalized.starts_with('/') || normalized.contains(':') {
+        return None;
+    }
+    let mut out = parent.to_path_buf();
+    for comp in rel.components() {
+        match comp {
+            std::path::Component::Normal(part) => out.push(part),
+            std::path::Component::CurDir => {}
+            _ => return None,
+        }
+    }
+    (out != parent).then_some(out)
+}
+
 /// The serial PCSX2 keys a plain PS2 `.iso` by: `SYSTEM.CNF` from the image's ISO 9660 root folder.
 fn ps2_serial_of(file: &Path) -> Option<String> {
     use crate::bounded::read_at;
@@ -472,6 +583,39 @@ fn ps2_serial_of(file: &Path) -> Option<String> {
     let dir = read_at(file, root.at, u64::from(root.len.min(emulation::PS2_DIR_CAP))).ok()?;
     let cnf = emulation::iso_find(&dir, "SYSTEM.CNF")?;
     let text = read_at(file, cnf.at, u64::from(cnf.len.min(emulation::PS2_CNF_CAP))).ok()?;
+    emulation::ps2_serial(&String::from_utf8_lossy(&text))
+}
+
+/// The serial DuckStation keys a PS1 disc by: follows `.m3u` -> `.cue` -> `.bin`/`.iso`, detects cooked 2048 or
+/// raw 2352 CD-ROM sectors from the primary volume descriptor at LBA 16, and reads `BOOT` from `SYSTEM.CNF`.
+fn ps1_serial_of(file: &Path) -> Option<String> {
+    use crate::bounded::{read_at, read_file_text, LAUNCHER_FILE};
+    let ext = file.extension()?.to_str()?;
+    let target = if ext.eq_ignore_ascii_case("m3u") {
+        let text = read_file_text(file, LAUNCHER_FILE).ok()?;
+        let disc = resolve_sibling(file, emulation::m3u_first_disc(&text)?)?;
+        if disc.extension().is_some_and(|e| e.eq_ignore_ascii_case("cue")) {
+            let cue = read_file_text(&disc, LAUNCHER_FILE).ok()?;
+            resolve_sibling(&disc, emulation::cue_first_file(&cue)?)?
+        } else {
+            disc
+        }
+    } else if ext.eq_ignore_ascii_case("cue") {
+        let cue = read_file_text(file, LAUNCHER_FILE).ok()?;
+        resolve_sibling(file, emulation::cue_first_file(&cue)?)?
+    } else if ext.eq_ignore_ascii_case("bin") || ext.eq_ignore_ascii_case("iso") {
+        file.to_path_buf()
+    } else {
+        return None;
+    };
+    let (layout, root) = emulation::ISO_LAYOUTS.iter().copied().find_map(|layout| {
+        let pvd_at = emulation::iso_sector_at(layout, emulation::ISO_PVD_LBA)?;
+        let pvd = read_at(&target, pvd_at, emulation::ISO_SECTOR).ok()?;
+        Some((layout, emulation::iso_root(&pvd)?))
+    })?;
+    let dir = read_iso_extent(&target, layout, root, emulation::PS2_DIR_CAP)?;
+    let cnf = emulation::iso_find(&dir, "SYSTEM.CNF")?;
+    let text = read_iso_extent(&target, layout, cnf, emulation::PS2_CNF_CAP)?;
     emulation::ps2_serial(&String::from_utf8_lossy(&text))
 }
 
@@ -512,14 +656,15 @@ fn retroarch_played_in(dir: &Path, stems: &HashSet<&str>) -> HashMap<String, f64
 struct PlayDirs {
     retroarch: Vec<PathBuf>,
     dolphin: Vec<PathBuf>,
+    duckstation: Vec<PathBuf>,
     pcsx2: Vec<PathBuf>,
     ppsspp: Vec<PathBuf>,
     rpcs3: Vec<PathBuf>,
 }
 
-/// What RetroArch, Dolphin, PCSX2, PPSSPP and RPCS3 counted for the emulated games that have no before-Moth number yet, in minutes.
-/// The programs count different play, so their minutes add up; one program's several folders give the larger. A
-/// log name, game ID or serial two games share counts for neither.
+/// What RetroArch, Dolphin, DuckStation, PCSX2, PPSSPP and RPCS3 counted for the emulated games that have no before-Moth
+/// number yet, in minutes. The programs count different play, so their minutes add up; one program's several folders
+/// give the larger. A log name, game ID or serial two games share counts for neither.
 fn played_before(conn: &Connection, dirs: &PlayDirs) -> anyhow::Result<HashMap<String, f64>> {
     let uuid = repo::current_user(conn)?;
     let have = crate::imported_hours::load_by_appid(conn, &uuid)?;
@@ -553,6 +698,22 @@ fn played_before(conn: &Connection, dirs: &PlayDirs) -> anyhow::Result<HashMap<S
         });
         for (id, appid) in emulation::unique_keys(ids) {
             if let Some(minutes) = dolphin.get(&id) {
+                *played.entry(appid).or_default() += minutes;
+            }
+        }
+    }
+    let mut duckstation: HashMap<String, f64> = HashMap::new();
+    for dir in &dirs.duckstation {
+        let Ok(text) = crate::bounded::read_file_text(&dir.join("playtime.dat"), crate::bounded::LAUNCHER_FILE) else { continue };
+        for (serial, minutes) in emulation::pcsx2_minutes(&text) {
+            let have = duckstation.entry(serial).or_default();
+            *have = have.max(minutes);
+        }
+    }
+    if !duckstation.is_empty() {
+        let serials = games.iter().filter(|(appid, _)| emulation::system_of(appid) == Some(System::Ps1)).filter_map(|(appid, file)| Some((ps1_serial_of(Path::new(file))?, appid.clone())));
+        for (serial, appid) in emulation::unique_keys(serials) {
+            if let Some(minutes) = duckstation.get(&serial) {
                 *played.entry(appid).or_default() += minutes;
             }
         }
@@ -602,7 +763,18 @@ fn disc_id_played(games: &[(String, String)], (system, folder, key, file): (Syst
 
 fn record_played_before(conn: &Connection) {
     let today = chrono::Local::now().date_naive().to_string();
-    let recorded = played_before(conn, &PlayDirs { retroarch: retroarch_log_dirs(), dolphin: dolphin_config_dirs(), pcsx2: pcsx2_data_dirs(), ppsspp: ppsspp_data_dirs(), rpcs3: rpcs3_config_dirs() }).and_then(|played| crate::imported_hours::record_local(conn, &played, crate::imported_hours::EMULATOR_SOURCE, &today));
+    let recorded = played_before(
+        conn,
+        &PlayDirs {
+            retroarch: retroarch_log_dirs(),
+            dolphin: dolphin_config_dirs(),
+            duckstation: duckstation_data_dirs(),
+            pcsx2: pcsx2_data_dirs(),
+            ppsspp: ppsspp_data_dirs(),
+            rpcs3: rpcs3_config_dirs(),
+        },
+    )
+    .and_then(|played| crate::imported_hours::record_local(conn, &played, crate::imported_hours::EMULATOR_SOURCE, &today));
     if let Err(e) = recorded {
         log::warn!("emulators' play from before Moth not recorded: {e:#}");
     }
@@ -1023,7 +1195,7 @@ mod tests {
         let (chrono, melee, okami, lumines, souls) = (appid("Chrono"), appid("Melee"), appid("Okami"), appid("Lumines"), appid("Demon"));
         let session = repo::NewSession { appid: &melee, start: "2026-12-01T20:00:00+00:00", end: "2026-12-01T21:00:00+00:00", minutes: 60.0, source: Some("manual"), edited: false, kind: repo::KIND_MANUAL, device: None };
         repo::append_session(&conn, &session).unwrap();
-        let dirs = PlayDirs { retroarch: vec![logs], dolphin: vec![dolphin], pcsx2: vec![pcsx2], ppsspp: vec![ppsspp], rpcs3: vec![rpcs3] };
+        let dirs = PlayDirs { retroarch: vec![logs], dolphin: vec![dolphin], duckstation: vec![], pcsx2: vec![pcsx2], ppsspp: vec![ppsspp], rpcs3: vec![rpcs3] };
         let played = played_before(&conn, &dirs).unwrap();
         assert_eq!(played, HashMap::from([(chrono.clone(), 90.0), (melee.clone(), 150.0), (okami.clone(), 60.0), (lumines.clone(), 30.0), (souls.clone(), 120.0)]), "per-core logs add up over a smaller aggregate; RetroArch and Dolphin add up; PCSX2, PPSSPP and RPCS3 by the disc's ID; two images of one ID and a title ID in the wrong folder count for nothing");
         let source = crate::imported_hours::EMULATOR_SOURCE;
@@ -1033,6 +1205,73 @@ mod tests {
         assert_eq!((rows[&chrono], rows[&melee]), (1.5, 1.5), "Moth's own hour of Melee is not counted twice");
         assert!(played_before(&conn, &dirs).unwrap().is_empty(), "written once; later play counts through Moth's sessions");
         std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    /// Converts a cooked 2048-byte/sector ISO image into a raw 2352-byte/sector Mode 2/XA Form 1 `.bin` image.
+    fn to_raw_mode2(cooked: &[u8]) -> Vec<u8> {
+        let mut raw = Vec::new();
+        for sector in cooked.chunks(2048) {
+            raw.extend_from_slice(&[0u8; 24]);
+            raw.extend_from_slice(sector);
+            raw.resize(raw.len() + (2352 - 24 - sector.len()), 0);
+        }
+        raw
+    }
+
+    #[test]
+    fn duckstation_playtime_is_read_from_cue_and_m3u_discs_and_rpcs3_windows_dirs_are_listed() {
+        let dir = temp("duckstation");
+        let (ps1, ds) = (dir.join("ps1"), dir.join("duckstation"));
+        std::fs::create_dir_all(&ps1).unwrap();
+        std::fs::create_dir_all(&ds).unwrap();
+
+        // Single-disc .cue -> raw Mode 2/2352 .bin
+        std::fs::write(ps1.join("Castlevania.bin"), to_raw_mode2(&ps2_image("BOOT = cdrom:\\SLUS_000.67;1\r\nTCB = 4\r\n"))).unwrap();
+        std::fs::write(ps1.join("Castlevania (USA).cue"), "REM test\r\nFILE \"Castlevania.bin\" BINARY\r\n  TRACK 01 MODE2/2352\r\n").unwrap();
+
+        // Multi-disc .m3u -> hidden subfolder .cue -> raw Mode 2/2352 .bin
+        let mgs_dir = ps1.join(".discs");
+        std::fs::create_dir_all(&mgs_dir).unwrap();
+        std::fs::write(mgs_dir.join("MGS1.bin"), to_raw_mode2(&ps2_image("BOOT = cdrom:\\SLUS_005.94;1\r\n"))).unwrap();
+        std::fs::write(mgs_dir.join("MGS1.cue"), "FILE \"MGS1.bin\" BINARY\n").unwrap();
+        std::fs::write(ps1.join("Metal Gear Solid (USA).m3u"), "# Discs\n.discs/MGS1.cue\n").unwrap();
+
+        // Path traversal in .cue must be refused
+        std::fs::write(ps1.join("Escape (USA).cue"), "FILE \"../Castlevania.bin\" BINARY\n").unwrap();
+
+        std::fs::write(
+            ds.join("playtime.dat"),
+            format!(
+                "{:<32} {:<20} {:<20}\r\n{:<32} {:<20} {:<20}\n",
+                "SLUS-00067", "2700", "1765500000", "SLUS-00594", "5400", "1765500000"
+            ),
+        )
+        .unwrap();
+
+        let conn = crate::db::open(Path::new(":memory:")).unwrap();
+        conn.execute("INSERT INTO emu_folders (path, system, added_at) VALUES (?1, 'ps1', 'x')", [ps1.to_string_lossy()]).unwrap();
+        scan(&conn).unwrap();
+        assert_eq!(ps1_serial_of(&ps1.join("Escape (USA).cue")), None, "parent traversal is refused");
+
+        let appid = |name: &str| -> String { conn.query_row("SELECT appid FROM emu_games WHERE original LIKE ?1", [format!("{name}%")], |r| r.get(0)).unwrap() };
+        let (sotn, mgs) = (appid("Castlevania"), appid("Metal Gear"));
+        let dirs = PlayDirs { retroarch: vec![], dolphin: vec![], duckstation: vec![ds], pcsx2: vec![], ppsspp: vec![], rpcs3: vec![] };
+        let played = played_before(&conn, &dirs).unwrap();
+        assert_eq!(played, HashMap::from([(sotn, 45.0), (mgs, 90.0)]));
+
+        let win = rpcs3_config_dirs_for(
+            true,
+            None,
+            Some(Path::new(r"C:\Users\mira")),
+            Some(Path::new(r"C:\Users\mira\AppData\Roaming")),
+            Some(Path::new(r"C:\Users\mira\AppData\Local")),
+            Some(Path::new(r"D:\Emulators\RPCS3")),
+        );
+        assert!(win.contains(&PathBuf::from(r"C:\Users\mira\AppData\Roaming").join("rpcs3")));
+        assert!(win.contains(&PathBuf::from(r"C:\Users\mira\AppData\Local").join("rpcs3")));
+        assert!(win.contains(&PathBuf::from(r"D:\Emulators\RPCS3")));
+        assert!(win.contains(&PathBuf::from(r"C:\Program Files\RPCS3")));
+        std::fs::remove_dir_all(&dir).ok();
     }
 
     #[test]

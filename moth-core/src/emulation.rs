@@ -763,12 +763,13 @@ pub fn dolphin_game_id(head: &[u8]) -> Option<String> {
     (magic && id.iter().all(u8::is_ascii_alphanumeric)).then(|| String::from_utf8_lossy(id).into_owned())
 }
 
-/// Minutes per disc serial in PCSX2's `inis/playtime.dat` (`GameList.cpp`): fixed-width lines of a 32-character serial,
-/// a space, the total in seconds (20 characters), a space and the last-played time (20 characters). A line of any
-/// other length is skipped as PCSX2 skips it; the first line of a serial wins, as in PCSX2.
+/// Minutes per disc serial in PCSX2's `inis/playtime.dat` and DuckStation's `playtime.dat` (`GameList.cpp`):
+/// fixed-width lines of a 32-character serial, a space, the total in seconds (20 characters), a space and the
+/// last-played time (20 characters). A line of any other length is skipped as both emulators skip it; the first
+/// line of a serial wins.
 pub fn pcsx2_minutes(text: &str) -> HashMap<String, f64> {
     let mut out = HashMap::new();
-    for line in text.split('\n').filter(|l| l.len() == 74) {
+    for line in text.split('\n').map(|l| l.trim_end_matches('\r')).filter(|l| l.len() == 74) {
         let (Some(serial), Some(total)) = (line.get(..32).map(str::trim), line.get(33..53).map(str::trim)) else { continue };
         if serial.is_empty() || out.contains_key(serial) {
             continue;
@@ -787,12 +788,62 @@ pub struct IsoExtent {
     pub len: u32,
 }
 
+/// How an ISO 9660 disc's 2048-byte user-data sectors sit inside the image file: cooked `.iso` (2048, offset 0),
+/// raw CD Mode 2/XA Form 1 `.bin` (2352, offset 24 — standard PS1), or raw CD Mode 1 `.bin` (2352, offset 16).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct IsoLayout {
+    pub sector: u64,
+    pub offset: u64,
+}
+
 pub const ISO_SECTOR: u64 = 2048;
 /// Where the primary volume descriptor sits: sector 16.
 pub const ISO_PVD_AT: u64 = 16 * ISO_SECTOR;
-/// The most of a root folder or of `SYSTEM.CNF` read from a PS2 image.
+pub const ISO_PVD_LBA: u64 = 16;
+pub const ISO_LAYOUTS: [IsoLayout; 3] = [
+    IsoLayout { sector: 2048, offset: 0 },
+    IsoLayout { sector: 2352, offset: 24 },
+    IsoLayout { sector: 2352, offset: 16 },
+];
+/// The most of a root folder or of `SYSTEM.CNF` read from a PS1/PS2 image.
 pub const PS2_DIR_CAP: u32 = 64 << 10;
 pub const PS2_CNF_CAP: u32 = 4 << 10;
+
+/// Byte offset of logical sector `lba`'s 2048-byte user data under `layout`.
+pub fn iso_sector_at(layout: IsoLayout, lba: u64) -> Option<u64> {
+    lba.checked_mul(layout.sector)?.checked_add(layout.offset)
+}
+
+/// The first track file named by a `.cue` sheet (`FILE "Disc 1.bin" BINARY` or unquoted `FILE disc.bin BINARY`).
+pub fn cue_first_file(text: &str) -> Option<&str> {
+    for raw in text.lines() {
+        let line = raw.trim().trim_start_matches('\u{feff}');
+        let Some(rest) = line.get(..4).filter(|h| h.eq_ignore_ascii_case("FILE")).and_then(|_| line.get(4..)) else {
+            continue;
+        };
+        if !rest.starts_with(char::is_whitespace) {
+            continue;
+        }
+        let rest = rest.trim_start();
+        let name = if let Some(quoted) = rest.strip_prefix('"') {
+            let Some((inside, _)) = quoted.split_once('"') else { continue };
+            inside.trim()
+        } else {
+            rest.split_whitespace().next().unwrap_or("")
+        };
+        if !name.is_empty() {
+            return Some(name);
+        }
+    }
+    None
+}
+
+/// The first disc entry in a `.m3u` playlist (first non-empty, non-comment line).
+pub fn m3u_first_disc(text: &str) -> Option<&str> {
+    text.lines()
+        .map(|l| l.trim().trim_start_matches('\u{feff}'))
+        .find(|l| !l.is_empty() && !l.starts_with('#'))
+}
 
 fn le32(b: &[u8], at: usize) -> Option<u32> {
     Some(u32::from_le_bytes(b.get(at..at + 4)?.try_into().ok()?))
@@ -1265,6 +1316,18 @@ mod tests {
         let line = |serial: &str, total: &str| format!("{serial:<32} {total:<20} {:<20}\n", "1765500000");
         let dat = [line("SLUS-20946", "5400"), line("SLUS-20946", "60"), line("SCES-52460", "0"), "short line\n".into(), line("", "60")].concat();
         assert_eq!(pcsx2_minutes(&dat), HashMap::from([("SLUS-20946".to_string(), 90.0)]), "the first line of a serial wins; zero, empty and short lines are skipped");
+
+        let crlf = format!("{:<32} {:<20} {:<20}\r\n", "SLUS-00594", "7200", "1765500000");
+        assert_eq!(pcsx2_minutes(&crlf), HashMap::from([("SLUS-00594".to_string(), 120.0)]), "Windows CRLF playtime.dat is read");
+        assert_eq!(ps2_serial("BOOT = cdrom:\\SLUS_005.94;1\r\nTCB = 4\r\n").as_deref(), Some("SLUS-00594"));
+        assert_eq!(ps2_serial("BOOT=cdrom:SCES_000.01;1\n").as_deref(), Some("SCES-00001"));
+
+        let cue = "\u{feff}REM COMMENT\r\nCATALOG 0000000000000\r\nFILE \"Metal Gear Solid (USA) (Disc 1).bin\" BINARY\r\n  TRACK 01 MODE2/2352\r\n";
+        assert_eq!(cue_first_file(cue), Some("Metal Gear Solid (USA) (Disc 1).bin"));
+        assert_eq!(cue_first_file("file track01.bin BINARY\n"), Some("track01.bin"));
+        assert_eq!(cue_first_file("REM empty\n"), None);
+        assert_eq!(m3u_first_disc("# multi-disc\n\nDisc 1.cue\nDisc 2.cue\n"), Some("Disc 1.cue"));
+        assert_eq!(iso_sector_at(ISO_LAYOUTS[1], ISO_PVD_LBA), Some(16 * 2352 + 24));
     }
 
     fn param_sfo(entries: &[(&str, u16, &str)]) -> Vec<u8> {
