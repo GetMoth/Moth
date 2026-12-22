@@ -978,8 +978,12 @@ fn discover_es_de_folders(paths: &moth_core::installed::locations::PathEnv, seen
     discover_rom_root_folders(roots, paths.home.as_deref(), seen_folders, out);
 }
 
+fn canonical_path(path: &Path) -> PathBuf {
+    std::fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf())
+}
+
 fn covered_by_parent(candidate: &Path, parents: &[(PathBuf, System)], system: System) -> bool {
-    let cand = std::fs::canonicalize(candidate).unwrap_or_else(|_| candidate.to_path_buf());
+    let cand = canonical_path(candidate);
     parents.iter().any(|(parent, sys)| {
         if *sys != system {
             return false;
@@ -1001,13 +1005,17 @@ pub fn discover_folders(paths: &moth_core::installed::locations::PathEnv) -> Vec
     let mut seen: HashSet<PathBuf> = HashSet::new();
     discover_emudeck_folders(paths, &mut seen, &mut out);
     discover_es_de_folders(paths, &mut seen, &mut out);
-    let roots: Vec<(PathBuf, System)> = out.iter().map(|(p, s)| (PathBuf::from(p), *s)).collect();
-    for (folder, system) in discover_retroarch_folders(paths) {
-        let canon = PathBuf::from(&folder);
-        if seen.contains(&canon) || covered_by_parent(&canon, &roots, system) {
+    let mut roots: Vec<(PathBuf, System)> = out.iter().map(|(p, s)| (canonical_path(Path::new(p)), *s)).collect();
+    let mut ra = discover_retroarch_folders(paths);
+    ra.sort_by_cached_key(|(p, _)| (canonical_path(Path::new(p)).components().count(), p.clone()));
+    for (folder, system) in ra {
+        let path = PathBuf::from(&folder);
+        let canon = canonical_path(&path);
+        if seen.contains(&path) || seen.contains(&canon) || covered_by_parent(&canon, &roots, system) {
             continue;
         }
-        seen.insert(canon);
+        seen.insert(path);
+        roots.push((canon, system));
         out.push((folder, system));
     }
     out
@@ -1015,9 +1023,9 @@ pub fn discover_folders(paths: &moth_core::installed::locations::PathEnv) -> Vec
 
 pub fn sync_discovered_folders(conn: &Connection, paths: &moth_core::installed::locations::PathEnv) -> Result<usize, String> {
     let existing = load_folders(conn).map_err(|e| e.to_string())?;
-    let existing_parents: Vec<(PathBuf, System)> = existing
+    let mut existing_parents: Vec<(PathBuf, System)> = existing
         .iter()
-        .map(|(p, s)| (std::fs::canonicalize(p).unwrap_or_else(|_| PathBuf::from(p)), *s))
+        .map(|(p, s)| (canonical_path(Path::new(p)), *s))
         .collect();
     let dismissed: Vec<String> = load_dismissed(conn).into_iter().collect();
     let now = chrono::Utc::now().to_rfc3339();
@@ -1032,6 +1040,9 @@ pub fn sync_discovered_folders(conn: &Connection, paths: &moth_core::installed::
         let n = conn
             .execute("INSERT OR IGNORE INTO emu_folders (path, system, added_at) VALUES (?1, ?2, ?3)", params![folder, system.id(), now])
             .map_err(|e| e.to_string())?;
+        if n > 0 {
+            existing_parents.push((canonical_path(Path::new(&folder)), system));
+        }
         added += n;
     }
     Ok(added)
@@ -1856,6 +1867,63 @@ mod tests {
 
         let folders = load_folders(&conn).unwrap();
         assert_eq!(folders, vec![(psx_dir.to_string_lossy().into_owned(), System::Ps1)]);
+        assert!(game(&conn, "emu:ps1:ff7-usa").unwrap().is_some());
+        std::fs::remove_dir_all(home).ok();
+    }
+
+    #[test]
+    fn retroarch_only_playlist_deduplicates_child_folder_under_parent() {
+        let home = temp("ra-parent-child");
+        let psx_dir = home.join("CustomROMs/psx");
+        let ff7_sub = psx_dir.join("FF7");
+        std::fs::create_dir_all(&ff7_sub).unwrap();
+        std::fs::write(psx_dir.join("Crash (USA).chd"), b"x").unwrap();
+        std::fs::write(ff7_sub.join("FF7 (USA).chd"), b"x").unwrap();
+
+        let pl_dir = home.join(".config/retroarch/playlists");
+        std::fs::create_dir_all(&pl_dir).unwrap();
+        // Put the deeper child entry BEFORE the parent entry to test shallowest-first ordering.
+        std::fs::write(
+            pl_dir.join("Sony - PlayStation.lpl"),
+            serde_json::json!({
+                "version": "1.5",
+                "items": [
+                    {
+                        "path": ff7_sub.join("FF7 (USA).chd").to_string_lossy(),
+                        "label": "FF7",
+                        "core_path": "DETECT",
+                        "db_name": "Sony - PlayStation.lpl"
+                    },
+                    {
+                        "path": psx_dir.join("Crash (USA).chd").to_string_lossy(),
+                        "label": "Crash",
+                        "core_path": "DETECT",
+                        "db_name": "Sony - PlayStation.lpl"
+                    }
+                ]
+            })
+            .to_string(),
+        )
+        .unwrap();
+
+        let mut conn = crate::db::open(Path::new(":memory:")).unwrap();
+        let env = crate::installed_scan::Env {
+            paths: moth_core::installed::locations::PathEnv {
+                os: moth_core::launch::Os::Linux,
+                home: Some(home.to_string_lossy().into_owned()),
+                vars: Default::default(),
+            },
+            epic_wine_prefix: None,
+            folders: vec![],
+            launchers: Default::default(),
+            registry: Box::new(crate::installed_scan::NoRegistry),
+        };
+        let wiping = crate::wiping::Wiping::default();
+        crate::installed_run::run_scan(&mut conn, &env, &wiping).unwrap();
+
+        let folders = load_folders(&conn).unwrap();
+        assert_eq!(folders, vec![(psx_dir.to_string_lossy().into_owned(), System::Ps1)]);
+        assert!(game(&conn, "emu:ps1:crash-usa").unwrap().is_some());
         assert!(game(&conn, "emu:ps1:ff7-usa").unwrap().is_some());
         std::fs::remove_dir_all(home).ok();
     }

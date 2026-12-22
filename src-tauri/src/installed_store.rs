@@ -100,14 +100,6 @@ impl Removable {
             }
         }
     }
-
-    pub fn epic(&self) -> bool {
-        match self {
-            Removable::Nothing => false,
-            Removable::Everything => true,
-            Removable::Sources { sources, .. } => sources.contains(&Source::Epic),
-        }
-    }
 }
 
 /// Records a finished scan. Rows the scan did not see are removed (the game was uninstalled) unless
@@ -163,16 +155,36 @@ fn under(path: &str, dir: &str) -> bool {
 /// Records where a game lives so the watcher can tell when it runs. A game found in a game folder
 /// gets its folder. A native-launcher Epic game (`hidden` is the appids Moth keeps out of the
 /// Library, or `None` when that could not be read, which feeds none) gets its folder and, when the
-/// program file is there, the exact program; a Steam game gets its folder (a game started from Steam
-/// itself is then noticed, not only one started from Moth). A game that already has a program or folder recorded
+/// program file is there, the exact program; Steam, Bottles and Faugus games get their folder (a game
+/// started outside Moth is then noticed too). A game that already has a program or folder recorded
 /// keeps it, unless Moth wrote it for this same install (it equals the install recorded last scan),
-/// in which case it follows the install. With `remove_stale`, what Moth wrote for an Epic game that
-/// is no longer installed is removed again; `previous` is `installed_games` as it was before this scan.
+/// in which case it follows the install. For rows that `removable` allows removing, what Moth wrote
+/// for a game that is no longer installed is removed again; `previous` is `installed_games` before
+/// this scan.
 pub fn feed_watcher(conn: &Connection, installs: &[Install], previous: &HashMap<String, InstalledRow>, hidden: Option<&HashSet<String>>, remove_stale: bool) -> Result<()> {
-    crate::db::write(conn, |conn| feed_watcher_in(conn, installs, previous, hidden, remove_stale))
+    let removable = if remove_stale { Removable::Everything } else { Removable::Nothing };
+    feed_watcher_removing(conn, installs, previous, hidden, &removable, "")
 }
 
-fn feed_watcher_in(conn: &Connection, installs: &[Install], previous: &HashMap<String, InstalledRow>, hidden: Option<&HashSet<String>>, remove_stale: bool) -> Result<()> {
+pub fn feed_watcher_removing(
+    conn: &Connection,
+    installs: &[Install],
+    previous: &HashMap<String, InstalledRow>,
+    hidden: Option<&HashSet<String>>,
+    removable: &Removable,
+    now: &str,
+) -> Result<()> {
+    crate::db::write(conn, |conn| feed_watcher_in(conn, installs, previous, hidden, removable, now))
+}
+
+fn feed_watcher_in(
+    conn: &Connection,
+    installs: &[Install],
+    previous: &HashMap<String, InstalledRow>,
+    hidden: Option<&HashSet<String>>,
+    removable: &Removable,
+    now: &str,
+) -> Result<()> {
     let exes = repo::load_exe_paths(conn)?;
     let dirs = repo::load_game_dirs(conn)?;
     for i in installs.iter().filter(|i| i.source == Source::Folder) {
@@ -207,17 +219,15 @@ fn feed_watcher_in(conn: &Connection, installs: &[Install], previous: &HashMap<S
             repo::set_exe_path(conn, &i.appid, &program.to_string_lossy())?;
         }
     }
-    if remove_stale {
-        let present: HashSet<&str> = installs.iter().map(|i| i.appid.as_str()).collect();
-        let tracked = |s: &str| s == Source::Epic.id() || s == Source::Steam.id() || s == Source::Bottles.id() || s == Source::Faugus.id();
-        for (appid, row) in previous.iter().filter(|(a, r)| tracked(&r.source) && !present.contains(a.as_str())) {
-            let Some(dir) = &row.path else { continue };
-            if dirs.get(appid) == Some(dir) {
-                conn.execute("DELETE FROM game_dirs WHERE appid = ?1", [appid])?;
-            }
-            if exes.get(appid).is_some_and(|e| under(e, dir)) {
-                conn.execute("DELETE FROM exe_paths WHERE appid = ?1", [appid])?;
-            }
+    let present: HashSet<&str> = installs.iter().map(|i| i.appid.as_str()).collect();
+    let tracked = |s: &str| s == Source::Epic.id() || s == Source::Steam.id() || s == Source::Bottles.id() || s == Source::Faugus.id();
+    for (appid, row) in previous.iter().filter(|(a, r)| tracked(&r.source) && !present.contains(a.as_str()) && removable.allows(r, now)) {
+        let Some(dir) = &row.path else { continue };
+        if dirs.get(appid) == Some(dir) {
+            conn.execute("DELETE FROM game_dirs WHERE appid = ?1", [appid])?;
+        }
+        if exes.get(appid).is_some_and(|e| under(e, dir)) {
+            conn.execute("DELETE FROM exe_paths WHERE appid = ?1", [appid])?;
         }
     }
     Ok(())
@@ -624,31 +634,61 @@ mod tests {
 
     #[test]
     fn bottles_and_faugus_installs_feed_watcher_folders_and_respect_hidden_and_manual_paths() {
+        let root = std::env::temp_dir().join(format!("moth-feed-bf-{}", std::process::id()));
+        std::fs::create_dir_all(&root).unwrap();
+        let alpha = root.join("Alpha").to_string_lossy().into_owned();
+        let hidden_dir = root.join("Hidden").to_string_lossy().into_owned();
+        let beta = root.join("Beta").to_string_lossy().into_owned();
+        let mine = root.join("Mine").to_string_lossy().into_owned();
+        let exe_dir = root.join("Exe").to_string_lossy().into_owned();
+
         let conn = db();
         let hidden = HashSet::from(["local:hidden-bottle".to_string()]);
         repo::set_game_dir(&conn, "local:manual-faugus", "/chosen").unwrap();
         repo::set_exe_path(&conn, "local:manual-exe", "/manual/game.exe").unwrap();
         let installs = [
-            install("local:bottles-game", Source::Bottles, "/bottles/prefix/drive_c/Games/Alpha"),
-            install("local:hidden-bottle", Source::Bottles, "/bottles/prefix/drive_c/Games/Hidden"),
-            install("local:faugus-game", Source::Faugus, "/faugus/prefix/drive_c/Games/Beta"),
-            install("local:manual-faugus", Source::Faugus, "/faugus/prefix/drive_c/Games/Mine"),
-            install("local:manual-exe", Source::Bottles, "/bottles/prefix/drive_c/Games/Exe"),
+            install("local:bottles-game", Source::Bottles, &alpha),
+            install("local:hidden-bottle", Source::Bottles, &hidden_dir),
+            install("local:faugus-game", Source::Faugus, &beta),
+            install("local:manual-faugus", Source::Faugus, &mine),
+            install("local:manual-exe", Source::Bottles, &exe_dir),
         ];
         feed_watcher(&conn, &installs, &HashMap::new(), Some(&hidden), true).unwrap();
         let dirs = repo::load_game_dirs(&conn).unwrap();
-        assert_eq!(dirs.get("local:bottles-game").map(String::as_str), Some("/bottles/prefix/drive_c/Games/Alpha"));
-        assert_eq!(dirs.get("local:faugus-game").map(String::as_str), Some("/faugus/prefix/drive_c/Games/Beta"));
+        assert_eq!(dirs.get("local:bottles-game"), Some(&alpha));
+        assert_eq!(dirs.get("local:faugus-game"), Some(&beta));
         assert!(!dirs.contains_key("local:hidden-bottle"), "hidden installs must not feed watcher");
         assert_eq!(dirs.get("local:manual-faugus").map(String::as_str), Some("/chosen"), "manual game_dir stays");
         assert!(!dirs.contains_key("local:manual-exe"), "manual exe_path stays untouched");
 
         let prev = HashMap::from([
-            ("local:bottles-game".to_string(), InstalledRow { source: "bottles".into(), path: Some("/bottles/prefix/drive_c/Games/Alpha".into()), last_seen: "t".into() }),
-            ("local:faugus-game".to_string(), InstalledRow { source: "faugus".into(), path: Some("/faugus/prefix/drive_c/Games/Beta".into()), last_seen: "t".into() }),
+            ("local:bottles-game".to_string(), InstalledRow { source: "bottles".into(), path: Some(alpha.clone()), last_seen: "2026-10-01T00:00:00Z".into() }),
+            ("local:faugus-game".to_string(), InstalledRow { source: "faugus".into(), path: Some(beta.clone()), last_seen: "2026-10-01T00:00:00Z".into() }),
         ]);
+        // Only Bottles was scanned (no Epic): Bottles stale dir is removed, unread Faugus dir is kept.
+        let bottles_only = Removable::Sources {
+            sources: HashSet::from([Source::Bottles]),
+            keep_under: vec![],
+            confined: vec![],
+        };
+        feed_watcher_removing(&conn, &[], &prev, Some(&hidden), &bottles_only, "2026-10-01T01:00:00Z").unwrap();
+        let mid = repo::load_game_dirs(&conn).unwrap();
+        assert!(!mid.contains_key("local:bottles-game"), "uninstalled Bottles dir should clear even without Epic");
+        assert_eq!(mid.get("local:faugus-game"), Some(&beta), "unread Faugus dir must stay");
+
+        // Epic readable alone must NOT delete unread Faugus dir.
+        let epic_only = Removable::Sources {
+            sources: HashSet::from([Source::Epic]),
+            keep_under: vec![],
+            confined: vec![],
+        };
+        feed_watcher_removing(&conn, &[], &prev, Some(&hidden), &epic_only, "2026-10-01T01:00:00Z").unwrap();
+        assert!(repo::load_game_dirs(&conn).unwrap().contains_key("local:faugus-game"), "Epic readability must not wipe Faugus dir");
+
+        // Once Faugus is readable, its stale dir clears too.
         feed_watcher(&conn, &[], &prev, Some(&hidden), true).unwrap();
         let after = repo::load_game_dirs(&conn).unwrap();
         assert!(!after.contains_key("local:bottles-game") && !after.contains_key("local:faugus-game"));
+        std::fs::remove_dir_all(&root).ok();
     }
 }
