@@ -136,6 +136,7 @@ impl<'a> Watcher<'a> {
         super::chores::stamp_wishlist_days_once_a_day(&self.conn, &today_str, &mut self.last_wishlist_stamp);
         announce_day_change(self.app_handle, &mut self.last_day, &today_str);
         self.last_alert_check_date = check_daily_wishlist_alerts(&self.conn, self.data_dir, self.app_handle, &today_str, self.last_alert_check_date.take());
+        crate::routines::check_plan_reminders(&self.conn, self.app_handle, &today_str);
         if self.launcher_sync.due(std::time::Instant::now()) {
             launchers_or_note(&mut self.conn, self.repo_root, self.debug, &mut self.last_launcher_error);
         }

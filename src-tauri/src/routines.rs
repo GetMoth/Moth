@@ -12,10 +12,68 @@ use crate::commands::AppState;
 pub const BACKUP_DIR: &str = "backups";
 pub const KEEP_BACKUPS: usize = 7;
 pub const AUTO_SYNC_KEY: &str = "auto_sync";
+pub const REMINDER_TOGGLE_KEY: &str = "notify_free_nights";
 /// A store sync runs by itself when the newest one is older than this.
 pub const SYNC_EVERY_HOURS: i64 = 6;
 const FIRST_CHECK: Duration = Duration::from_secs(90);
 const CHECK_EVERY: Duration = Duration::from_secs(30 * 60);
+
+static PLAN_REMINDER_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+/// The play-reminder notification due on local `today`, if any. Records it in `notification_log`
+/// before returning so it fires at most once per `(today, appid)`.
+pub(crate) fn due_plan_reminder<Tz: chrono::TimeZone>(conn: &rusqlite::Connection, today: &str, now_rfc3339: &str, tz: &Tz) -> anyhow::Result<Option<(String, String)>> {
+    use rusqlite::OptionalExtension;
+    let _guard = PLAN_REMINDER_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    let uuid = crate::repo::current_user(conn)?;
+    let Some(appid): Option<String> = conn
+        .query_row("SELECT appid FROM plan_reminders WHERE uuid = ?1 AND day = ?2", rusqlite::params![uuid, today], |r| r.get(0))
+        .optional()?
+    else {
+        return Ok(None);
+    };
+    let kind = format!("plan_reminder:{today}:{appid}");
+    if crate::repo::notification_exists(conn, &uuid, &kind)? {
+        return Ok(None);
+    }
+    if !crate::repo::load_settings_toggles(conn, &uuid)?.get(REMINDER_TOGGLE_KEY).copied().unwrap_or(false) {
+        return Ok(None);
+    }
+    if crate::live::read_state(conn)?.live.as_ref().is_some_and(|l| l.appid == appid) {
+        return Ok(None);
+    }
+    let already_played = crate::repo::sessions_of_games(conn, std::slice::from_ref(&appid))?
+        .into_iter()
+        .filter_map(|row| row.try_domain_in(tz))
+        .any(|s| s.start.date_naive().to_string() == today);
+    if already_played {
+        return Ok(None);
+    }
+    let lang = crate::repo::language(conn);
+    let name = crate::repo::game_name(conn, &appid)
+        .ok()
+        .filter(|n| !n.is_empty() && n != &appid)
+        .unwrap_or_else(|| moth_core::i18n::tr(lang, "your game"));
+    let title = moth_core::i18n::tr(lang, "Night reminder");
+    let body = moth_core::i18n::tr_with(lang, "{} today", &[&name]);
+    crate::repo::push_notification(conn, &uuid, &kind, &title, &body, now_rfc3339)?;
+    Ok(Some((title, body)))
+}
+
+/// Checks today's play reminder and shows a native notification once if one is due.
+pub(crate) fn check_plan_reminders(conn: &rusqlite::Connection, app: Option<&tauri::AppHandle>, today: &str) {
+    use tauri_plugin_notification::NotificationExt;
+    let Some(app) = app else { return };
+    match due_plan_reminder(conn, today, &chrono::Utc::now().to_rfc3339(), &chrono::Local) {
+        Ok(Some((title, body))) => {
+            if let Err(e) = app.notification().builder().title(&title).body(&body).show() {
+                log::warn!("plan reminder notification failed reason={}", moth_core::diag_log::value(&e.to_string()));
+            }
+        }
+        Ok(None) => {}
+        Err(e) => log::warn!("plan reminder check failed reason={}", moth_core::diag_log::value(&format!("{e:#}"))),
+    }
+}
 
 pub fn backup_name(day: &str) -> String {
     format!("moth-{day}.sqlite3")
@@ -154,6 +212,7 @@ pub fn start(app: &tauri::AppHandle) {
                 log::warn!("daily backup failed reason={}", moth_core::diag_log::value(&format!("{e:#}")));
                 crate::problems::record_classified(moth_core::problem_report::ProblemKind::Sync, &format!("daily backup failed: {e}"), moth_core::error_catalog::Source::Other);
             }
+            guarded("plan_reminders", || check_plan_reminders(&conn, Some(&app), &day));
         }
         if work.cancelled() {
             return;
@@ -253,5 +312,59 @@ mod tests {
         crate::itad_key::clear(&dir).unwrap();
         assert_eq!(prices_step(&dir), PricesStep::Run);
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_plan_reminder_fires_once_for_today_and_respects_the_switch_and_play() {
+        let conn = crate::db::open(Path::new(":memory:")).unwrap();
+        let uuid = crate::repo::current_user(&conn).unwrap();
+        conn.execute("INSERT INTO owned_games (store_account, appid, name, playtime_minutes) VALUES ('s', '1145360', 'Hades', 0)", []).unwrap();
+        conn.execute("INSERT INTO owned_games (store_account, appid, name, playtime_minutes) VALUES ('s', '367520', 'Hollow Knight', 0)", []).unwrap();
+
+        let mut prefs = crate::repo::load_prefs(&conn, &uuid).unwrap();
+        prefs.plan_reminders.insert("2026-10-16".into(), "1145360".into());
+        crate::repo::save_prefs(&conn, &uuid, &prefs).unwrap();
+        assert_eq!(due_plan_reminder(&conn, "2026-10-15", "2026-10-15T18:00:00Z", &chrono::Utc).unwrap(), None, "tomorrow's reminder does not fire today");
+
+        prefs.plan_reminders.insert("2026-10-15".into(), "1145360".into());
+        crate::repo::save_prefs(&conn, &uuid, &prefs).unwrap();
+
+        // Off switch suppresses without recording.
+        crate::repo::set_settings_toggle(&conn, &uuid, REMINDER_TOGGLE_KEY, false).unwrap();
+        assert_eq!(due_plan_reminder(&conn, "2026-10-15", "2026-10-15T18:00:00Z", &chrono::Utc).unwrap(), None);
+        crate::repo::set_settings_toggle(&conn, &uuid, REMINDER_TOGGLE_KEY, true).unwrap();
+
+        // Currently playing suppresses without recording.
+        crate::live::with_state(&conn, |s| s.start_timer("1145360", at("2026-10-15T17:30:00Z"), "s1".into())).unwrap();
+        assert_eq!(due_plan_reminder(&conn, "2026-10-15", "2026-10-15T18:00:00Z", &chrono::Utc).unwrap(), None);
+        crate::live::with_state(&conn, |s| {
+            s.live = None;
+        })
+        .unwrap();
+
+        // Fires once when due, and writes notification_log.
+        let note = due_plan_reminder(&conn, "2026-10-15", "2026-10-15T18:00:00Z", &chrono::Utc).unwrap();
+        assert_eq!(note, Some(("Night reminder".into(), "Hades today".into())));
+        assert_eq!(due_plan_reminder(&conn, "2026-10-15", "2026-10-15T18:30:00Z", &chrono::Utc).unwrap(), None, "does not fire twice");
+        assert!(crate::repo::notification_exists(&conn, &uuid, "plan_reminder:2026-10-15:1145360").unwrap());
+
+        // Switching today's reminder to another game already played today stays quiet.
+        crate::repo::append_tracked_session(
+            &conn,
+            &crate::repo::TrackedSession { appid: "367520", start: "2026-10-15T10:00:00Z", end: "2026-10-15T10:30:00Z", minutes: 30.0, flagged: false, note: None, device: None, recovered: false },
+        )
+        .unwrap();
+        prefs.plan_reminders.insert("2026-10-15".into(), "367520".into());
+        crate::repo::save_prefs(&conn, &uuid, &prefs).unwrap();
+        assert_eq!(due_plan_reminder(&conn, "2026-10-15", "2026-10-15T19:00:00Z", &chrono::Utc).unwrap(), None, "already played today");
+
+        // Changing today's reminder to an unplayed game fires once for the new game.
+        crate::repo::insert_local_game(&conn, "local:celeste", "Celeste").unwrap();
+        prefs.plan_reminders.insert("2026-10-15".into(), "local:celeste".into());
+        crate::repo::save_prefs(&conn, &uuid, &prefs).unwrap();
+        assert_eq!(
+            due_plan_reminder(&conn, "2026-10-15", "2026-10-15T19:30:00Z", &chrono::Utc).unwrap(),
+            Some(("Night reminder".into(), "Celeste today".into()))
+        );
     }
 }

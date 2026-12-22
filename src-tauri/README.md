@@ -1689,7 +1689,7 @@ until then, not a design fixed point.
 - Quick log data (2026-11-04): `LogSessionView` now also carries `recent` (appids of the games played most recently, 8 at most, for the cover strip), `last_log` ("Same as last time": the latest session's game, device, length and moment, with `length_label` "1h 30m" and `when_label` "Yesterday, 20:14"; none before any session), `step_minutes` (15, the length stepper), `whens` (Now, Earlier today, Yesterday, Pick a day) and `GameChoice.devices` (devices the game was played on, most used first). `moth_core::world::log_session_view` fills them from `WorldData.sessions`.
 - Every Tonight mutation (`tonight_*` commands) goes through `tonight::change`: load prefs, apply one edit, save, answer with `TonightChange { view, undo }` using the existing `UndoEntry::Prefs`. `undo_change(token)` undoes any such token and returns nothing; the caller refetches. `get_tonight` and `undo` stay for the old UI in `files/web/` until Phase 11.
 - Up next shows only games that are not hidden, finished, dropped or set aside. `reorder_queue` moves a game among the shown ones and leaves the unshown entries of `prefs.selected` where they were. Adding a game clears its set-aside, dropped and finished marks, as the markup's `queueAdd` does.
-- Night reminders live in `plan_reminders (uuid, day, appid)`, created with `CREATE TABLE IF NOT EXISTS` in `schema_v20::NEW_TABLES` (no change to `schema.sql`), round-tripped through `Prefs::plan_reminders`. Nothing fires them yet.
+- Night reminders live in `plan_reminders (uuid, day, appid)`, created with `CREATE TABLE IF NOT EXISTS` in `schema_v20::NEW_TABLES` (no change to `schema.sql`), round-tripped through `Prefs::plan_reminders`. `routines::check_plan_reminders` (called from both the desktop watcher and the cross-platform routines loop) fires a one-time notification (`plan_reminder:<day>:<appid>`) on the matching local day when `notify_free_nights` is on and the game is neither live nor already played that day.
 - The hero's credits date is the plan item's end day (rounded up) when the game is in the plan, else today + left / per-lane hours.
 
 ## Library and game card (Phase 7a)
@@ -6299,6 +6299,7 @@ Rule: a lock in this table is taken for a short in-memory change unless the Held
 | `TRIED` | `auto_report.rs` | memory | reports tried |
 | `FILE_LOCK` | `auto_report.rs` | file | the report state file |
 | `BUDGET_LOCK` | `times_up.rs` | file | tonight's budget file |
+| `PLAN_REMINDER_LOCK` | `routines.rs` | memory | serialises checking and recording today's play reminder between the watcher and routines threads |
 | `HEALTH` | `watch_health.rs` | memory | watcher health |
 | `FLAGGED` | `needs_repair.rs` | memory | databases flagged for repair |
 | `FAILING_STEP` | `report_state.rs` | memory | the failing sync step |
