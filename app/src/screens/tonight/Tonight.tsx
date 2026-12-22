@@ -121,6 +121,7 @@ export function Tonight() {
     onPlay: (id: string) => void actions.play(id),
     onMove: (id: string, to: number) => void actions.move(id, to),
     onRemove: (id: string) => void actions.remove(id),
+    onAdd: (id: string) => void actions.enqueue(id),
   };
   const picks = <Picks picks={view.picks} live={!idle} without={tv && idle ? view.now.game?.appid : undefined} startHere={!view.now.game} onOpen={actions.openGame} onPlay={(id) => void actions.play(id)} />;
   const plan = <Plan plan={view.plan} onLanes={(n) => void actions.lanes(n)} onOpen={actions.openGame} onGoal={(h) => void actions.goal(h)} />;

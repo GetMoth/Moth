@@ -18,6 +18,7 @@ import { usePacePreview } from "./usePacePreview";
 import { Stepper } from "./Plan";
 import { NoLengthStrip } from "./NoLength";
 import { moveProps } from "./moveProps";
+import { AddToQueueDialog } from "./AddToQueueDialog";
 import type { QueueActions } from "./UpNext";
 import { useQueueDrag, type QueueDrag } from "./useQueueDrag";
 
@@ -176,6 +177,7 @@ export function QueueTimeline({ view, plan: saved, hover, carrying = null, onLib
   const [edit, setEdit] = useState(false);
   const [planOpen, setPlanOpen] = useState(false);
   const [all, setAll] = useState(false);
+  const [adding, setAdding] = useState(false);
   const planId = useId();
   const drag = useQueueDrag(
     view.items.map((i) => i.appid),
@@ -199,6 +201,11 @@ export function QueueTimeline({ view, plan: saved, hover, carrying = null, onLib
             {!hover && (
               <Button variant="secondary" icon={edit ? "check" : "arrows-down-up"} aria-pressed={edit} onClick={() => setEdit((e) => !e)}>
                 {edit ? t("Done") : t("Reorder")}
+              </Button>
+            )}
+            {actions.onAdd && (
+              <Button variant="secondary" icon="plus" onClick={() => setAdding(true)}>
+                {t("Add game")}
               </Button>
             )}
             <Button variant="ghost" onClick={onLibrary}>
@@ -248,6 +255,16 @@ export function QueueTimeline({ view, plan: saved, hover, carrying = null, onLib
         <Button variant="ghost" icon={folded ? "caret-down" : "caret-up"} className="tn-q-more" aria-expanded={!folded} onClick={() => setAll((a) => !a)}>
           {folded ? tp(view.items.length - SHOWN, "Show {} more", "Show {} more") : t("Show fewer")}
         </Button>
+      )}
+      {adding && actions.onAdd && (
+        <AddToQueueDialog
+          queued={new Set(view.items.map((i) => i.appid))}
+          onPick={(appid) => {
+            setAdding(false);
+            actions.onAdd?.(appid);
+          }}
+          onClose={() => setAdding(false)}
+        />
       )}
     </section>
   );

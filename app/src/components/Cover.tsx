@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import type { Glow } from "../bindings/Glow";
 import { MothSwarm } from "../fx/MothSwarm";
 import { TvSwarm } from "../tv/swarm";
@@ -22,9 +22,10 @@ export type CoverProps = {
   radius?: number | string;
   onClick?: () => void;
   className?: string;
+  overlay?: ReactNode;
 };
 
-export function Cover({ name, appid, glow, live = false, hoverLift = false, liveSwarm = "tile", tvSwarm = false, width, thumb, radius, onClick, className }: CoverProps) {
+export function Cover({ name, appid, glow, live = false, hoverLift = false, liveSwarm = "tile", tvSwarm = false, width, thumb, radius, onClick, className, overlay }: CoverProps) {
   const lit = glow ? glowStyle(glow) : null;
   const ring = live ? LIVE_RING : (lit?.ring ?? "0 0 0 1px var(--color-neutral-900)");
   const pool = live ? 1 : (lit?.pool ?? 0);
@@ -47,6 +48,7 @@ export function Cover({ name, appid, glow, live = false, hoverLift = false, live
           {layer}
         </span>
       )}
+      {overlay}
     </span>
   );
 }

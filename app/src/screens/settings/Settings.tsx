@@ -6,6 +6,7 @@ import type { SettingsView } from "../../bindings/SettingsView";
 import { Button } from "../../components/Button";
 import { Dialog } from "../../components/Dialog";
 import { Icon } from "../../components/Icon";
+import { Input } from "../../components/Input";
 import { promptsFor } from "../../pad/prompts";
 import { usePrompts } from "../../pad/usePrompts";
 import { useShell } from "../../shell/context";
@@ -42,11 +43,12 @@ import { Stores } from "./StoresSection";
 import { SetupCard } from "./SetupCard";
 import { PairFlow } from "../pairing/PairFlow";
 import { railKeys } from "../library/railKeys";
-import { peekSection, rememberGroup, rememberedGroup, takeSection } from "./target";
+import { buildSettingsIndex, filterSettingsIndex, type SettingsEntry } from "./settingsIndex";
+import { peekDetail, peekSection, rememberGroup, rememberedGroup, takeDetail, takeSection } from "./target";
 import { useSettings } from "./useSettings";
 import { usePhone } from "../../shell/usePhonePlatform";
 import { useSettingsPad } from "./useSettingsPad";
-import { t } from "../../i18n/t";
+import { t, tp } from "../../i18n/t";
 
 function NotificationBanner({ banner, onAllow }: { banner: Banner; onAllow: () => void }) {
   return (
@@ -285,7 +287,8 @@ export function Settings() {
     return () => clearInterval(t);
   }, []);
   const [chosen, setChosen] = useState<string | null>(() => shell.requestedTab("settings"));
-  const [detail, setDetail] = useState<DetailTarget | null>(null);
+  const [detail, setDetail] = useState<DetailTarget | null>(takeDetail);
+  const [search, setSearch] = useState("");
   const backRef = useRef<HTMLButtonElement | null>(null);
   useEffect(() => {
     if (detail) backRef.current?.focus({ preventScroll: true });
@@ -301,18 +304,25 @@ export function Settings() {
     setSeenToken(navToken);
     const tab = requestedTab("settings");
     const wanted = peekSection();
-    if (tab || wanted) {
+    const wantedDetail = peekDetail();
+    if (tab || wanted || wantedDetail) {
       setChosen(tab);
       setSection(opensSync(wanted) ? null : wanted);
+      setDetail(wantedDetail);
       setSyncOpen(opensSync(wanted));
+      setSearch("");
       if (wanted === "pair") setPairing("network");
     }
   }
   useEffect(() => {
     takeSection();
+    takeDetail();
     clearTab();
   }, [navToken, clearTab]);
   const nav = useMemo(() => (view ? (tv ? [...view.nav, padGroup()] : view.nav) : []), [view, tv]);
+  const searchEntries = useMemo(() => (view ? buildSettingsIndex(view) : []), [view]);
+  const searchQuery = search.trim();
+  const searchHits = useMemo(() => (searchQuery ? filterSettingsIndex(searchEntries, searchQuery) : []), [searchEntries, searchQuery]);
   const chosenId = chosen && view ? (view.nav.some((g) => g.id === chosen) ? chosen : groupOf(view.nav, chosen)) : chosen;
   const wantedId = chosenId ?? (section && view ? groupOf(view.nav, section) : null) ?? rememberedGroup();
   const shown = nav.find((g) => g.id === wantedId) ?? nav[0] ?? null;
@@ -384,6 +394,53 @@ export function Settings() {
   const active = shown ?? { id: "", title: view.title, icon: "", sections: [], alert: null };
   const phone = phoneLayout;
   const handlers: Handlers = { auto, pick, act, change, reload, replay: () => void overlays.replaySetup(), goto: choose, openSync: () => setSyncOpen(true), pair: () => setPairing("network"), pairFolder: () => setPairing("folder"), openLink: (url) => void api.openLink(url).catch((e: unknown) => toast(messageOf(e))) };
+  const openHit = (entry: SettingsEntry) => {
+    setSearch("");
+    rememberGroup(entry.groupId);
+    setChosen(entry.groupId);
+    setDetail(entry.detail ?? null);
+    scrolled.current = null;
+    setSection(entry.detail ? null : entry.sectionId);
+  };
+  const searchBox = !tv && (
+    <div className="st-search">
+      <Input
+        type="search"
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+        aria-label={t("Search")}
+        placeholder={t("Search")}
+        onKeyDown={(e) => {
+          if (e.key === "Escape" && search) {
+            e.preventDefault();
+            setSearch("");
+          } else if (e.key === "Enter" && searchHits[0]) {
+            e.preventDefault();
+            openHit(searchHits[0]);
+          }
+        }}
+      />
+      {search && (
+        <Button variant="ghost" size="sm" iconOnly icon="x" aria-label={t("Clear search")} onClick={() => setSearch("")} />
+      )}
+    </div>
+  );
+  const searchResults = searchQuery ? (
+    <div className="st-group st-search-results" role="listbox" aria-label={t("Results")}>
+      <p className="st-search-count">{tp(searchHits.length, "{} result", "{} results")}</p>
+      {searchHits.map((entry) => (
+        <button key={entry.id} type="button" role="option" aria-selected={false} className="st-search-hit" onClick={() => openHit(entry)}>
+          <Icon name={entry.icon} size={18} />
+          <span className="st-row-text">
+            <span className="st-row-label">{entry.label}</span>
+            <span className="st-row-sub">{entry.sub ? `${entry.groupTitle} · ${entry.sub}` : entry.groupTitle}</span>
+          </span>
+          <Icon name="caret-right" size={16} />
+        </button>
+      ))}
+    </div>
+  ) : null;
+
   if (phone && !chosenId && !section) {
     return (
       <section className="st-page st-phone" aria-labelledby="st-title" ref={attach}>
@@ -392,25 +449,30 @@ export function Settings() {
             <h1 id="st-title" className="t-page-h1">
               {view.title}
             </h1>
+            {searchBox}
           </div>
         </header>
         {view.banner && <NotificationBanner banner={view.banner} onAllow={() => void overlays.ensureNotifications({ kind: "settings" }).then(reload)} />}
         <SetupCard view={view} onChanged={reload} />
-        <nav className="st-phone-list" aria-label={t("Settings groups")}>
-          {nav.map((g) => (
-            <button key={g.id} type="button" className="st-phone-row" data-group={g.id} onClick={() => choose(g.id)}>
-              <Icon name={g.icon} size={18} />
-              <span className="st-phone-label">{g.title}</span>
-              {g.alert && <span className="st-nav-dot"><span className="m-sr-only">{g.alert}</span></span>}
-              <Icon name="caret-right" size={16} />
-            </button>
-          ))}
-        </nav>
-        {view.computer_note && (
-          <p className="st-phone-note">
-            <Icon name="desktop" size={16} />
-            {view.computer_note}
-          </p>
+        {searchResults ?? (
+          <>
+            <nav className="st-phone-list" aria-label={t("Settings groups")}>
+              {nav.map((g) => (
+                <button key={g.id} type="button" className="st-phone-row" data-group={g.id} onClick={() => choose(g.id)}>
+                  <Icon name={g.icon} size={18} />
+                  <span className="st-phone-label">{g.title}</span>
+                  {g.alert && <span className="st-nav-dot"><span className="m-sr-only">{g.alert}</span></span>}
+                  <Icon name="caret-right" size={16} />
+                </button>
+              ))}
+            </nav>
+            {view.computer_note && (
+              <p className="st-phone-note">
+                <Icon name="desktop" size={16} />
+                {view.computer_note}
+              </p>
+            )}
+          </>
         )}
         {pairDialog}
       </section>
@@ -428,14 +490,15 @@ export function Settings() {
           <h1 id="st-title" className="t-page-h1">
             {view.title}
           </h1>
+          {searchBox}
         </div>
       </header>
       {view.banner && <NotificationBanner banner={view.banner} onAllow={() => void overlays.ensureNotifications({ kind: "settings" }).then(reload)} />}
       {!phone && <SetupCard view={view} onChanged={reload} />}
       <div className="st-layout">
-        {!phone && <SettingsNav nav={nav} active={active.id} onPick={choose} />}
+        {!phone && <SettingsNav nav={nav} active={active.id} onPick={(id) => { setSearch(""); choose(id); }} />}
         <DetailContext.Provider value={setDetail}>
-          {detail ? (
+          {searchResults ?? (detail ? (
             <div className="st-group st-detail" data-group={active.id} data-detail={detail.id}>
               <Button ref={backRef} variant="ghost" size="sm" icon="caret-left" className="st-detail-back" onClick={() => setDetail(null)}>
                 {active.title}
@@ -452,7 +515,7 @@ export function Settings() {
                 </Fragment>
               ))}
             </div>
-          )}
+          ))}
         </DetailContext.Provider>
       </div>
       {pairDialog}

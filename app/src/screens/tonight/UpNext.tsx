@@ -9,6 +9,7 @@ import { usePanel } from "../../components/panelContext";
 import { PanelGrip, PanelTitle } from "../../components/PanelParts";
 import { useStops } from "../../pad/useStops";
 import { CoverButton } from "./CoverButton";
+import { AddToQueueDialog } from "./AddToQueueDialog";
 import { moveProps } from "./moveProps";
 import { useQueueDrag, type QueueDrag } from "./useQueueDrag";
 import { t } from "../../i18n/t";
@@ -28,6 +29,7 @@ export type QueueActions = {
   onPlay: (appid: string) => void;
   onMove: (appid: string, toIndex: number, how: "drag" | "earlier" | "later") => void;
   onRemove: (appid: string) => void;
+  onAdd?: (appid: string) => void;
 };
 
 type CardProps = { item: UpNextItem; index: number; last: boolean; hover: boolean; edit: boolean; carried: boolean; drag: QueueDrag; actions: QueueActions };
@@ -94,6 +96,7 @@ export function UpNext({ view, wide, hover, onLibrary, carrying = null, ...actio
   const gridRef = useRef<HTMLDivElement>(null);
   useFlipList(gridRef);
   const [edit, setEdit] = useState(false);
+  const [adding, setAdding] = useState(false);
   const { skip } = useStops();
   const drag = useQueueDrag(
     view.items.map((i) => i.appid),
@@ -117,6 +120,11 @@ export function UpNext({ view, wide, hover, onLibrary, carrying = null, ...actio
           <Button variant="secondary" icon={edit ? "check" : "arrows-left-right"} aria-pressed={edit} {...skip} onClick={() => setEdit((e) => !e)}>
             {edit ? t("Done") : t("Reorder")}
           </Button>
+          {actions.onAdd && (
+            <Button variant="secondary" icon="plus" {...skip} onClick={() => setAdding(true)}>
+              {t("Add game")}
+            </Button>
+          )}
           <Button variant="ghost" onClick={onLibrary}>
             {t("Add from Library")}
             <Icon name="arrow-right" />
@@ -130,6 +138,16 @@ export function UpNext({ view, wide, hover, onLibrary, carrying = null, ...actio
           ))}
         </div>
       </div>
+      {adding && actions.onAdd && (
+        <AddToQueueDialog
+          queued={new Set(view.items.map((i) => i.appid))}
+          onPick={(appid) => {
+            setAdding(false);
+            actions.onAdd?.(appid);
+          }}
+          onClose={() => setAdding(false)}
+        />
+      )}
     </section>
   );
 }

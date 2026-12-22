@@ -1,4 +1,7 @@
+import type { DetailTarget } from "./detailContext";
+
 let wanted: string | null = null;
+let wantedDetail: DetailTarget | null = null;
 let lastGroup: string | null = null;
 
 /** "Change what's shown" opens Settings at a section; the screen opens its group and scrolls there once its view has loaded. */
@@ -14,6 +17,20 @@ export function takeSection(): string | null {
   const id = wanted;
   wanted = null;
   return id;
+}
+
+export function wantDetail(detail: DetailTarget | null) {
+  wantedDetail = detail;
+}
+
+export function peekDetail(): DetailTarget | null {
+  return wantedDetail;
+}
+
+export function takeDetail(): DetailTarget | null {
+  const d = wantedDetail;
+  wantedDetail = null;
+  return d;
 }
 
 /** The Settings group shown last, so coming back to Settings lands where you were (for this run of the app). */

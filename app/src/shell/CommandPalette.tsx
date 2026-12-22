@@ -11,9 +11,11 @@ import { useFocusTrap } from "../components/useFocusTrap";
 import { useShell, type Command } from "./context";
 import { filterCommands, PALETTE_MAX } from "./filterCommands";
 import { useGameCommands, type GameCommand } from "./useGameSearch";
+import { useSettingsCommands } from "./useSettingsSearch";
 import { usePlayGame } from "./usePlayGame";
 import { messageOf } from "./useUndoable";
 import { VIEW_KEYS, forgetMatching, rememberView } from "./viewCache";
+import { wantDetail, wantSection } from "../screens/settings/target";
 import { t, tp } from "../i18n/t";
 
 export function PaletteList({ items, index, onPick, onHover, id }: { items: ReadonlyArray<Command>; index: number; onPick: (c: Command) => void; onHover: (i: number) => void; id?: string }) {
@@ -113,11 +115,19 @@ export function CommandPalette() {
   usePadAction("pad-y", () => (kb.open(), true), { overLayers: true });
 
   const games = useGameCommands(query, shell.openGame);
+  const settings = useSettingsCommands(query, (entry) => {
+    wantSection(entry.sectionId);
+    wantDetail(entry.detail ?? null);
+    shell.go("settings", { tab: entry.groupId });
+  });
   const items = useMemo(() => {
     const found = filterCommands(all, query);
     const labels = new Set(found.map((c) => c.label));
-    return [...found, ...games.filter((g) => !labels.has(g.label))].slice(0, PALETTE_MAX);
-  }, [all, query, games]);
+    const uniqueGames = games.filter((g) => !labels.has(g.label));
+    for (const g of uniqueGames) labels.add(g.label);
+    const uniqueSettings = settings.filter((s) => !labels.has(s.label));
+    return [...found, ...uniqueGames, ...uniqueSettings].slice(0, PALETTE_MAX);
+  }, [all, query, games, settings]);
   const safe = Math.min(index, Math.max(0, items.length - 1));
   const active = items[safe];
   const chosen = isGameCommand(active) && !active.tile.wishlist ? active.tile : null;

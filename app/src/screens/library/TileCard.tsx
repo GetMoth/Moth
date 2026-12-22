@@ -1,12 +1,19 @@
 import { TimeSource } from "../../components/TimeSource";
 import { rimOf } from "./rim";
-import { memo } from "react";
+import { memo, useContext } from "react";
+import { useApi } from "../../api";
 import type { LibraryTile } from "../../bindings/LibraryTile";
 import { orderStores } from "../../brand/brands";
 import { BrandLogo } from "../../components/BrandLogo";
 import { Cover } from "../../components/Cover";
 import { Icon } from "../../components/Icon";
 import { StoreBar } from "../../components/StoreBar";
+import { useToast } from "../../components/toast-context";
+import { ShellContext } from "../../shell/context";
+import { useDisplay } from "../../shell/display";
+import { usePlayGame } from "../../shell/usePlayGame";
+import { messageOf } from "../../shell/useUndoable";
+import { VIEW_KEYS, forgetMatching, rememberView } from "../../shell/viewCache";
 import { useWarmCard } from "../card/useWarmCard";
 import { useLongPress } from "./useLongPress";
 import { InstalledBadge } from "./InstalledBadge";
@@ -30,13 +37,62 @@ export function SelectBox({ name, selected, size, onToggle, className }: { name:
   );
 }
 
+function CardQuickActions({ tile }: { tile: LibraryTile }) {
+  const api = useApi();
+  const toast = useToast();
+  const shell = useContext(ShellContext);
+  const playGame = usePlayGame();
+  const queued = tile.up_next !== null;
+
+  const onPlay = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    void playGame(tile.appid, tile.name).catch((err: unknown) => toast(messageOf(err)));
+  };
+
+  const onQueue = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    const next = !queued;
+    void api
+      .setUpNext(tile.appid, next)
+      .then((change) => {
+        rememberView(api, VIEW_KEYS.library, change.library, undefined, (shell?.revision ?? 0) + 1);
+        shell?.bumpRevision();
+        toast(change.toast, {
+          undo: () =>
+            void api.undo(change.undo).then(
+              () => {
+                forgetMatching(api, (k) => k === VIEW_KEYS.library);
+                shell?.bumpRevision();
+              },
+              (err: unknown) => toast(messageOf(err)),
+            ),
+        });
+      })
+      .catch((err: unknown) => toast(messageOf(err)));
+  };
+
+  return (
+    <span className="lb-tile-acts">
+      <button type="button" className="lb-tile-act lb-tile-act-play" aria-label={t("Play {}", tile.name)} title={t("Play")} onClick={onPlay}>
+        <Icon name="play" size={14} fill />
+      </button>
+      <button type="button" className="lb-tile-act" aria-label={queued ? t("Remove {} from queue", tile.name) : t("Add to queue")} aria-pressed={queued} title={queued ? t("Remove from queue") : t("Add to queue")} onClick={onQueue}>
+        <Icon name={queued ? "check" : "list-plus"} size={14} />
+      </button>
+    </span>
+  );
+}
+
 export const TileCard = memo(function TileCard({ tile, selected, anySelected, onOpen, onToggle }: TileProps) {
   const warm = useWarmCard(tile.appid);
+  const { tv } = useDisplay();
+  const shell = useContext(ShellContext);
   const stores = orderStores(tile.stores);
   const press = useLongPress(() => !selected && onToggle(tile.appid));
+  const showQuick = !tv && !anySelected && !tile.wishlist && !tile.not_game && shell !== null;
   return (
     <div className="lb-tile" data-appid={tile.appid} {...warm} {...press.handlers} onClickCapture={press.swallowClick} data-selecting={anySelected || selected} data-dim={tile.status === "never"} data-rim={rimOf(tile)}>
-      <Cover name={tile.name} appid={tile.appid} glow={tile.glow} live={tile.live} hoverLift onClick={() => (anySelected ? onToggle(tile.appid) : onOpen(tile.appid))} liveSwarm="tile" thumb={480} />
+      <Cover name={tile.name} appid={tile.appid} glow={tile.glow} live={tile.live} hoverLift onClick={() => (anySelected ? onToggle(tile.appid) : onOpen(tile.appid))} liveSwarm="tile" thumb={480} overlay={showQuick ? <CardQuickActions tile={tile} /> : undefined} />
       <span className="lb-tile-top">
         {stores.length > 0 && (
           <span className="lb-stores" aria-hidden="true">
