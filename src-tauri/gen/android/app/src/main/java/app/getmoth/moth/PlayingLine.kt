@@ -74,7 +74,7 @@ object PlayingLine {
             from = maxOf(now - lookBack, readFrom)
             for (r in UsageOutbox.query(context, packages, from, now)) events.put(JSONObject().put("package", r.packageName).put("at", r.at).put("kind", r.kind))
         }
-        val plan = MothNative.note(dataDir, if (read) events.toString() else "", from, now)?.let { runCatching { JSONObject(it) }.getOrNull() }
+        val plan = MothNative.note(dataDir, if (read) events.toString() else "", from, now, UsageOutbox.isUnmetered(context))?.let { runCatching { JSONObject(it) }.getOrNull() }
             ?: return "WARN|playing|check skipped reason=no_answer"
         val others = plan.optJSONObject("elsewhere")?.let { elsewhere(context, it, now) } ?: "none"
         val show = plan.optJSONObject("show")

@@ -1677,14 +1677,14 @@ fn phone_background_pass_syncs_folder_and_lan_peers_and_keeps_going_after_a_fail
     choose_folder(&phone, Some(shared.to_str().unwrap())).unwrap();
     crate::lan_sync::set_peers(&phone, &[addr.to_string()]).unwrap();
 
-    let first = phone_pass(&phone, &phone_dir);
+    let first = phone_pass(&phone, &phone_dir, true);
     assert!(first.changed);
     assert_eq!(sessions(&phone), 2);
     assert!(first.log.iter().any(|l| l.starts_with("INFO|sync|") && l.contains("via=folder")));
     assert!(first.log.iter().any(|l| l.starts_with("INFO|sync|") && l.contains("via=network")));
 
     std::fs::remove_dir_all(&shared).unwrap();
-    let second = phone_pass(&phone, &phone_dir);
+    let second = phone_pass(&phone, &phone_dir, true);
     server.join().unwrap();
     assert!(second.changed);
     assert_eq!(sessions(&phone), 3);
@@ -1710,7 +1710,7 @@ fn phone_background_pass_notes_long_silences_only_when_network_sync_is_on() {
     crate::sync_peers::tests::theirs(&phone, "ddesk", 1, two_days_ago_ms);
     crate::sync_peers::note_paired(&phone, "ddesk", "Desk PC").unwrap();
 
-    let _ = phone_pass(&phone, &data_dir);
+    let _ = phone_pass(&phone, &data_dir, true);
     assert!(
         !crate::problems::recent(&logs_dir).iter().any(|p| p.catalog == Some(LanDeviceUnreachable)),
         "no notice when no LAN peer is saved"
@@ -1721,7 +1721,7 @@ fn phone_background_pass_notes_long_silences_only_when_network_sync_is_on() {
     drop(closed);
     crate::lan_sync::set_peers(&phone, &[addr.to_string()]).unwrap();
 
-    let _ = phone_pass(&phone, &data_dir);
+    let _ = phone_pass(&phone, &data_dir, true);
     assert!(
         crate::problems::recent(&logs_dir)
             .iter()
@@ -1730,7 +1730,7 @@ fn phone_background_pass_notes_long_silences_only_when_network_sync_is_on() {
     );
 
     crate::sync_peers::note_reached(&phone, "ddesk", &std::collections::BTreeMap::new());
-    let _ = phone_pass(&phone, &data_dir);
+    let _ = phone_pass(&phone, &data_dir, true);
     assert!(
         crate::problems::recent(&logs_dir)
             .iter()
@@ -1740,6 +1740,36 @@ fn phone_background_pass_notes_long_silences_only_when_network_sync_is_on() {
     );
 
     let _ = std::fs::remove_dir_all(root);
+}
+
+#[test]
+fn phone_background_pass_skips_network_sync_when_metered_while_running_folder_sync() {
+    let phone_dir = folder("bg-metered-phone");
+    let shared = folder("bg-metered-shared");
+    let pc = mem();
+    let phone = mem();
+    let k = key(77);
+    adopt_key(&key_path(&phone_dir), &k.to_code()).unwrap();
+
+    manual(&pc, "steam:1145360", "2026-04-01T10:00:00Z");
+    sync_folder(&pc, &shared, &k).unwrap();
+
+    // Closed peer would fail/record trouble if LAN sync were attempted.
+    let closed = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let addr = closed.local_addr().unwrap();
+    drop(closed);
+    choose_folder(&phone, Some(shared.to_str().unwrap())).unwrap();
+    crate::lan_sync::set_peers(&phone, &[addr.to_string()]).unwrap();
+
+    let out = phone_pass(&phone, &phone_dir, false);
+    assert!(out.changed, "folder sync still imports on a metered network");
+    assert_eq!(sessions(&phone), 1);
+    assert!(out.log.iter().any(|l| l.starts_with("INFO|sync|background pass via=folder")));
+    assert!(out.log.iter().any(|l| l == "INFO|sync|background pass skipped via=network reason=metered_network"), "{:?}", out.log);
+    assert!(crate::sync_problems::load(&phone).failures.is_empty(), "skipping on metered records no failure");
+
+    let _ = std::fs::remove_dir_all(phone_dir);
+    let _ = std::fs::remove_dir_all(shared);
 }
 
 

@@ -4,6 +4,8 @@ import android.app.AppOpsManager
 import android.app.usage.UsageEvents
 import android.app.usage.UsageStatsManager
 import android.content.Context
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.os.Build
 import android.os.Process
 import androidx.work.ExistingPeriodicWorkPolicy
@@ -128,13 +130,24 @@ object UsageOutbox {
         return "INFO|usage|background read scheduled mapped=$mapped consoles=$consoles widgets=$widgets next_run_at_ms=$next"
     }
 
-    // After the usage read: the Rust pass (consoles, snapshot), the widget, and the playing line.
+    // True only when the active network is unmetered (e.g. Wi-Fi, not mobile data).
+    // Background network work (console checks, Drive/LAN sync, LAN playing probes) waits for this,
+    // while offline work (usage reads, local folder sync, widget redraws, local playing line) always runs.
+    fun isUnmetered(context: Context): Boolean = try {
+        val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
+        val caps = cm?.activeNetwork?.let { cm.getNetworkCapabilities(it) }
+        caps?.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED) == true
+    } catch (e: Exception) {
+        false
+    }
+
+    // After the usage read: the Rust pass (consoles, sync, snapshot), the widget, and the playing line.
     fun rustSteps(context: Context) {
         val dir = dataDir(context)
         val widgets = MothWidget.placed(context)
         val consoles = prefs(context).getBoolean(KEY_CONSOLES, false)
         if (dir != null && (widgets || consoles)) {
-            val answer = MothNative.pass(dir, widgets)?.let { runCatching { JSONObject(it) }.getOrNull() }
+            val answer = MothNative.pass(dir, widgets, isUnmetered(context))?.let { runCatching { JSONObject(it) }.getOrNull() }
             if (answer == null) {
                 pending(context, "WARN", "background", "rust pass not run reason=no_answer")
             } else {

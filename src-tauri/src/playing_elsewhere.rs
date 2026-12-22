@@ -22,13 +22,15 @@ pub fn job_wanted(conn: &Connection) -> bool {
     pure::job_wanted(on(conn), crate::lan_sync::peers(conn).map(|p| p.len()).unwrap_or(0))
 }
 
-/// One look: asks the saved peers over the LAN first when nothing was heard from any of them lately, then
-/// plans the lines from what this process has heard.
-pub fn look(conn: &Connection, data_dir: &Path, now_ms: i64) -> ElsewherePlan {
+/// One look: asks the saved peers over the LAN first when on an unmetered network and nothing was
+/// heard from any of them lately, then plans the lines from what this process has heard.
+pub fn look(conn: &Connection, data_dir: &Path, now_ms: i64, unmetered: bool) -> ElsewherePlan {
     let on = on(conn);
-    let peers = crate::lan_sync::peers(conn).unwrap_or_default();
-    if pure::should_ask(on, peers.len(), crate::peer_live::last_heard_age()) {
-        ask(conn, data_dir, &peers);
+    if unmetered {
+        let peers = crate::lan_sync::peers(conn).unwrap_or_default();
+        if pure::should_ask(on, peers.len(), crate::peer_live::last_heard_age()) {
+            ask(conn, data_dir, &peers);
+        }
     }
     plan_now(conn, on, now_ms)
 }
@@ -95,7 +97,7 @@ mod tests {
         let user = crate::repo::current_user(&conn).unwrap();
         crate::repo::set_settings_toggle(&conn, &user, SWITCH_KEY, false).unwrap();
         assert!(!on(&conn));
-        let off = look(&conn, Path::new("/nonexistent"), now);
+        let off = look(&conn, Path::new("/nonexistent"), now, true);
         assert!(off.show.is_empty() && off.gone.len() == pure::SLOTS);
         crate::peer_live::clear();
     }
@@ -157,9 +159,30 @@ mod tests {
         crate::lan_sync::store_peers(&conn, &["127.0.0.1:9".to_string()]).unwrap();
         let dir = std::env::temp_dir().join(format!("moth-elsewhere-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(&dir).unwrap();
-        let p = look(&conn, &dir, chrono::Utc::now().timestamp_millis());
+        let p = look(&conn, &dir, chrono::Utc::now().timestamp_millis(), true);
         assert!(p.show.is_empty());
         assert!(!dir.join("sync_key").exists() && !dir.join("sync_key.sealed").exists(), "a look never makes a key");
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn a_metered_look_does_not_probe_lan_peers_and_still_plans() {
+        let _lock = crate::peer_live::TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        crate::peer_live::clear();
+        let conn = mem();
+        let dir = std::env::temp_dir().join(format!("moth-elsewhere-metered-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let key = moth_core::events::chunk::SyncKey::from_bytes([19; 32]);
+        crate::device_sync::adopt_key(&crate::device_sync::key_path(&dir), &key.to_code()).unwrap();
+
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        listener.set_nonblocking(true).unwrap();
+        let addr = listener.local_addr().unwrap();
+        crate::lan_sync::store_peers(&conn, &[addr.to_string()]).unwrap();
+
+        let p = look(&conn, &dir, chrono::Utc::now().timestamp_millis(), false);
+        assert!(p.show.is_empty());
+        assert!(matches!(listener.accept(), Err(e) if e.kind() == std::io::ErrorKind::WouldBlock), "no TCP probe on metered network");
         std::fs::remove_dir_all(&dir).ok();
     }
 }

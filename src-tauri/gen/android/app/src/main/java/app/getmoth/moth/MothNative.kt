@@ -14,25 +14,26 @@ object MothNative {
         }
     }
 
-    @JvmStatic private external fun backgroundPass(dataDir: String, keystore: MothKeystore, widgets: Boolean): String?
-    @JvmStatic private external fun playingNote(dataDir: String, events: String, readFromMs: Long, nowMs: Long, keystore: MothKeystore): String?
+    @JvmStatic private external fun backgroundPass(dataDir: String, keystore: MothKeystore, widgets: Boolean, unmetered: Boolean): String?
+    @JvmStatic private external fun playingNote(dataDir: String, events: String, readFromMs: Long, nowMs: Long, keystore: MothKeystore, unmetered: Boolean): String?
 
-    // Checks the consoles when the phone's rule says so (G6) and makes the widget snapshot again when it is old.
-    fun pass(dataDir: String, widgets: Boolean): String? {
+    // Checks the consoles and syncs when the phone's rule says so (G6), skipping network work on metered
+    // connections, and makes the widget snapshot again when it is old.
+    fun pass(dataDir: String, widgets: Boolean, unmetered: Boolean): String? {
         if (!loaded) return null
         return try {
-            backgroundPass(dataDir, MothKeystore, widgets)
+            backgroundPass(dataDir, MothKeystore, widgets, unmetered)
         } catch (e: Throwable) {
             null
         }
     }
 
     // The "Playing" line for these usage events (G2), read from readFromMs up to nowMs, and the lines for games the
-    // paired devices are recording, for which Rust may ask them over the LAN with the sync key the keystore opens.
-    fun note(dataDir: String, events: String, readFromMs: Long, nowMs: Long): String? {
+    // paired devices are recording, for which Rust may ask them over the LAN (when unmetered) with the sync key.
+    fun note(dataDir: String, events: String, readFromMs: Long, nowMs: Long, unmetered: Boolean): String? {
         if (!loaded) return null
         return try {
-            playingNote(dataDir, events, readFromMs, nowMs, MothKeystore)
+            playingNote(dataDir, events, readFromMs, nowMs, MothKeystore, unmetered)
         } catch (e: Throwable) {
             null
         }

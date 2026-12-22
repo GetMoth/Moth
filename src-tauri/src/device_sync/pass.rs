@@ -217,7 +217,7 @@ pub fn background_wanted(conn: &Connection, data_dir: &std::path::Path) -> bool 
 }
 
 #[cfg_attr(not(target_os = "android"), allow(dead_code))]
-pub fn phone_pass(conn: &Connection, data_dir: &std::path::Path) -> PhonePassOutcome {
+pub fn phone_pass(conn: &Connection, data_dir: &std::path::Path, unmetered: bool) -> PhonePassOutcome {
     use moth_core::sync_failure::SyncVia;
     let mut changed = false;
     let mut log = Vec::new();
@@ -232,6 +232,14 @@ pub fn phone_pass(conn: &Connection, data_dir: &std::path::Path) -> PhonePassOut
         }
         Ok(None) => {}
         Err(e) => log.push(format!("WARN|sync|background pass failed via=folder reason={}", moth_core::diag_log::value(&format!("{e:#}")))),
+    }
+
+    if !unmetered {
+        let has_network = (crate::drive_sync::ENABLED && crate::drive_sync::connected(data_dir)) || crate::lan_sync::peers(conn).is_ok_and(|p| !p.is_empty());
+        if has_network {
+            log.push("INFO|sync|background pass skipped via=network reason=metered_network".into());
+        }
+        return PhonePassOutcome { changed, log };
     }
 
     let drive = crate::drive_sync::run_if_connected_in(conn, data_dir, &never);

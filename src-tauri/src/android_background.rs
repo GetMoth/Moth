@@ -2,14 +2,17 @@
 //! `UsageOutbox.kt`) runs without Moth's window, so Tauri, its plugins and Moth's loops are not there.
 //! Kotlin loads this library and calls two plain JNI functions:
 //!
-//! - `MothNative.backgroundPass(dataDir, keystore, widgets)`: checks the consoles when the phone's rule
-//!   says so (`moth_core::phone_consoles`), then makes the widget snapshot again when it is old or the
-//!   consoles brought something new. Secrets are opened through `keystore` (`MothKeystore.kt`, the
-//!   same Android Keystore key the app uses), called back over JNI.
-//! - `MothNative.playingNote(dataDir, events, readFromMs, nowMs, keystore)`: the "Playing" line for the latest
-//!   snapshot and the usage events Kotlin just read from `readFromMs` (`moth_core::phone_glance::note`), plus one "Playing <game> on
-//!   <device>" line per paired device recording a game (`playing_elsewhere.rs`), for which it may ask the
-//!   saved LAN peers for their hello first; the sync key is opened through `keystore`.
+//! - `MothNative.backgroundPass(dataDir, keystore, widgets, unmetered)`: checks the consoles and runs
+//!   sync when the phone's rule says so (`moth_core::phone_consoles`, `device_sync::phone_pass`),
+//!   skipping network work (consoles, Drive, LAN) while `unmetered` is false so metered mobile data is
+//!   not spent in the background, then makes the widget snapshot again when it is old or new data arrived.
+//!   Secrets are opened through `keystore` (`MothKeystore.kt`, the same Android Keystore key the app
+//!   uses), called back over JNI.
+//! - `MothNative.playingNote(dataDir, events, readFromMs, nowMs, keystore, unmetered)`: the "Playing"
+//!   line for the latest snapshot and the usage events Kotlin just read from `readFromMs`
+//!   (`moth_core::phone_glance::note`), plus one "Playing <game> on <device>" line per paired device
+//!   recording a game (`playing_elsewhere.rs`), for which it may ask the saved LAN peers for their hello
+//!   first when `unmetered` is true; the sync key is opened through `keystore`.
 //!
 //! Both answer JSON text and never throw into Java: a Rust panic becomes an answer with a log line.
 //! See src-tauri/README.md "Phone widget and playing line" and "Consoles from the phone".
@@ -47,18 +50,18 @@ fn answer(env: &mut JNIEnv, json: String) -> jstring {
 }
 
 #[no_mangle]
-pub extern "system" fn Java_app_getmoth_moth_MothNative_backgroundPass<'local>(mut env: JNIEnv<'local>, _class: JClass<'local>, data_dir: JString<'local>, keystore: JObject<'local>, widgets: jboolean) -> jstring {
+pub extern "system" fn Java_app_getmoth_moth_MothNative_backgroundPass<'local>(mut env: JNIEnv<'local>, _class: JClass<'local>, data_dir: JString<'local>, keystore: JObject<'local>, widgets: jboolean, unmetered: jboolean) -> jstring {
     let out = catch_unwind(AssertUnwindSafe(|| {
         let Some(dir) = text(&mut env, &data_dir) else { return PassAnswer { log: vec!["WARN|background|pass skipped reason=no_data_dir".into()], ..Default::default() } };
         let sealer = env.get_java_vm().ok().zip(env.new_global_ref(&keystore).ok()).map(|(vm, keystore)| JniSealer { vm, keystore });
-        pass(Path::new(&dir), sealer, widgets != JNI_FALSE)
+        pass(Path::new(&dir), sealer, widgets != JNI_FALSE, unmetered != JNI_FALSE)
     }))
     .unwrap_or_else(|_| PassAnswer { log: vec!["WARN|background|pass failed reason=panic".into()], ..Default::default() });
     let json = serde_json::to_string(&out).unwrap_or_else(|_| "{}".into());
     answer(&mut env, json)
 }
 
-fn pass(dir: &Path, sealer: Option<JniSealer>, widgets: bool) -> PassAnswer {
+fn pass(dir: &Path, sealer: Option<JniSealer>, widgets: bool, unmetered: bool) -> PassAnswer {
     let mut out = PassAnswer::default();
     let db = dir.join("moth.sqlite3");
     if !db.is_file() {
@@ -77,12 +80,16 @@ fn pass(dir: &Path, sealer: Option<JniSealer>, widgets: bool) -> PassAnswer {
         if let Some(sealer) = sealer {
             crate::secrets::set_sealer(Box::new(sealer));
         }
-        crate::updates::prime(dir);
-        for (connector, outcome) in crate::unofficial_connectors::phone_pass(&mut conn, dir, now) {
-            new_data |= outcome == "ok";
-            out.log.push(format!("INFO|consoles|background check connector={connector} result={outcome}"));
+        if unmetered {
+            crate::updates::prime(dir);
+            for (connector, outcome) in crate::unofficial_connectors::phone_pass(&mut conn, dir, now) {
+                new_data |= outcome == "ok";
+                out.log.push(format!("INFO|consoles|background check connector={connector} result={outcome}"));
+            }
+        } else if crate::unofficial_connectors::background_wanted(&conn) {
+            out.log.push("INFO|consoles|background check skipped reason=metered_network".into());
         }
-        let sync = crate::device_sync::phone_pass(&conn, dir);
+        let sync = crate::device_sync::phone_pass(&conn, dir, unmetered);
         new_data |= sync.changed;
         out.log.extend(sync.log);
     }
@@ -110,10 +117,11 @@ struct EventRow {
 }
 
 #[no_mangle]
-pub extern "system" fn Java_app_getmoth_moth_MothNative_playingNote<'local>(mut env: JNIEnv<'local>, _class: JClass<'local>, data_dir: JString<'local>, events: JString<'local>, read_from_ms: jlong, now_ms: jlong, keystore: JObject<'local>) -> jstring {
+pub extern "system" fn Java_app_getmoth_moth_MothNative_playingNote<'local>(mut env: JNIEnv<'local>, _class: JClass<'local>, data_dir: JString<'local>, events: JString<'local>, read_from_ms: jlong, now_ms: jlong, keystore: JObject<'local>, unmetered: jboolean) -> jstring {
     let dir = text(&mut env, &data_dir).map(PathBuf::from);
     let events = text(&mut env, &events).unwrap_or_default();
     let was_read = !events.is_empty();
+    let unmetered = unmetered != JNI_FALSE;
     let sealer = if crate::android_bridge::app_running() { None } else { env.get_java_vm().ok().zip(env.new_global_ref(&keystore).ok()).map(|(vm, keystore)| JniSealer { vm, keystore }) };
     let json = catch_unwind(AssertUnwindSafe(|| {
         let rows: Vec<EventRow> = serde_json::from_str(&events).unwrap_or_default();
@@ -122,7 +130,7 @@ pub extern "system" fn Java_app_getmoth_moth_MothNative_playingNote<'local>(mut 
             Some(dir) if was_read => crate::phone_glance::playing_note(dir, &events, read_from_ms, now_ms),
             _ => moth_core::phone_glance::note(dir.as_deref().and_then(crate::phone_glance::read).as_ref(), &events, now_ms),
         };
-        let plan = match dir.as_deref().and_then(|dir| elsewhere(dir, sealer, now_ms)) {
+        let plan = match dir.as_deref().and_then(|dir| elsewhere(dir, sealer, now_ms, unmetered)) {
             Some(other) => moth_core::playing_elsewhere::with_elsewhere(plan, other),
             None => plan,
         };
@@ -134,7 +142,7 @@ pub extern "system" fn Java_app_getmoth_moth_MothNative_playingNote<'local>(mut 
 
 /// The lines for games on the paired devices; `None` (Kotlin leaves those lines alone) when there is no
 /// database yet or it does not open.
-fn elsewhere(dir: &Path, sealer: Option<JniSealer>, now_ms: i64) -> Option<moth_core::playing_elsewhere::ElsewherePlan> {
+fn elsewhere(dir: &Path, sealer: Option<JniSealer>, now_ms: i64, unmetered: bool) -> Option<moth_core::playing_elsewhere::ElsewherePlan> {
     let db = dir.join("moth.sqlite3");
     if !db.is_file() {
         return None;
@@ -143,7 +151,7 @@ fn elsewhere(dir: &Path, sealer: Option<JniSealer>, now_ms: i64) -> Option<moth_
     if let Some(sealer) = sealer {
         crate::secrets::set_sealer(Box::new(sealer));
     }
-    Some(crate::playing_elsewhere::look(&conn, dir, now_ms))
+    Some(crate::playing_elsewhere::look(&conn, dir, now_ms, unmetered))
 }
 
 /// The Android Keystore through `MothKeystore.kt`, for a pass with no Tauri plugin to ask. Each call
