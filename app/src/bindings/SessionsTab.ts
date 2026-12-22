@@ -14,7 +14,7 @@ count_label: string, last_line: string, months: Array<MonthBar>, recent: Array<S
  */
 days: Array<SessionDay>, 
 /**
- * "12 earlier sessions" when more than `days` shows.
+ * "Show 12 earlier sessions" when more than `days` shows.
  */
 more_label: string | null, 
 /**

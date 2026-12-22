@@ -200,13 +200,14 @@ pub enum PairedPhase {
     Done,
 }
 
-/// Paired and waiting until the first games land; syncing while a pass still brings changes; done once it stops, or once a
-/// pass ran and the other device simply had no games.
+/// Paired and waiting until the first games land, or until the other device was heard from at all (games already here are not
+/// its games); syncing while a pass still brings changes; done once it stops, or once a pass ran and the other device simply
+/// had no games.
 pub fn paired_phase(syncing: bool, games: u32, heard: bool) -> PairedPhase {
     match (syncing, games) {
         (true, 0) => PairedPhase::Paired,
         (true, _) => PairedPhase::Syncing,
-        (false, 0) if !heard => PairedPhase::Paired,
+        (false, _) if !heard => PairedPhase::Paired,
         (false, _) => PairedPhase::Done,
     }
 }
@@ -386,6 +387,7 @@ mod tests {
     fn the_paired_block_follows_the_sync_from_paired_to_done() {
         assert_eq!(paired_phase(true, 0, true), PairedPhase::Paired);
         assert_eq!(paired_phase(false, 0, false), PairedPhase::Paired);
+        assert_eq!(paired_phase(false, 1287, false), PairedPhase::Paired, "games already here did not come from a device never heard from");
         assert_eq!(paired_phase(true, 412, true), PairedPhase::Syncing);
         assert_eq!(paired_phase(false, 1287, true), PairedPhase::Done);
         assert_eq!(paired_phase(false, 0, true), PairedPhase::Done, "the other device had no games");

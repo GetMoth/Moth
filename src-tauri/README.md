@@ -3514,10 +3514,10 @@ cover code. The tests named here are the specification.
   login page cannot read cover images. Responses carry `X-Content-Type-Options: nosniff` and
   `Vary: Origin`. The share canvas loads covers with `crossOrigin="anonymous"` from the app origin.
 - **Lookup switch (L6).** `lookup_allowed` fails closed when the setting cannot be read. "Choose
-  from search" is an explicit action and sends the game's name whatever the switch says; its dialog
-  copy says "Searching sent the game's name to lutris.net, and nothing else." The SteamGridDB tab
+  from search" is an explicit action and sends the game's name, or the words typed instead, whatever the switch says; its dialog
+  copy says "Only these words were sent." The SteamGridDB tab
   (`search_sgdb_cover_options`, only with a saved key) has its own try slots (`{key}_sgdbtry{n}`) and uses `choose_cover` with `source`;
-  its copy says the name and key went to steamgriddb.com.
+  its copy says only these words and the key went to steamgriddb.com.
 - **Slugs (L7).** A name with a non-ASCII letter gets `-<8 hex of FNV-1a(lowercase name)>` after its
   ASCII part, so two CJK names are two games; ASCII names keep their plain slug.
 - **Scan (L8).** `read_capped` checks `metadata().is_file()` before opening, so a FIFO or device (or

@@ -104,7 +104,7 @@ pub fn sessions_page(lang: Lang, today: NaiveDate, sessions: &[CardSession], lim
     let beyond = all.len().saturating_sub(shown);
     SessionsPage {
         days: session_days_for(lang, today, &all, shown),
-        more_label: (beyond > 0 && shown < MAX_SESSIONS_PAGE).then(|| tr_plural(lang, beyond as i64, "{} earlier session", "{} earlier sessions")),
+        more_label: (beyond > 0 && shown < MAX_SESSIONS_PAGE).then(|| tr_plural(lang, beyond as i64, "Show {} earlier session", "Show {} earlier sessions")),
         shown: shown as u32,
         total: all.len() as u32,
     }
@@ -153,7 +153,7 @@ pub(super) fn sessions_tab(inp: &CardInput) -> SessionsTab {
     SessionsTab {
         idle_line: inp.idle_minutes.map(|m| tr_with(lang, "A session ends after {} with no input.", &[&tr_with(lang, "{} min", &[&m.to_string()])])),
         days: session_days(inp, &all),
-        more_label: (beyond > 0).then(|| tr_plural(lang, beyond as i64, "{} earlier session", "{} earlier sessions")),
+        more_label: (beyond > 0).then(|| tr_plural(lang, beyond as i64, "Show {} earlier session", "Show {} earlier sessions")),
         busiest_month: months.iter().position(|m| m.tier == MonthTier::Top).map(|i| i as u32),
         count: all.len() as u32,
         count_label: tr_plural(lang, all.len() as i64, "{} session", "{} sessions"),

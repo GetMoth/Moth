@@ -5107,9 +5107,9 @@
   "where": "moth-core/src/tonight_view/picks.rs:118"
  },
  {
-  "key": "No usable cover for “{}”. Try lutris.net, or use Change cover to pick a picture.",
+  "key": "No usable cover for “{}”. Try fewer words or lutris.net, or use Choose picture.",
   "placeholders": 1,
-  "where": "moth-core/src/cover_view.rs:88"
+  "where": "moth-core/src/cover_view.rs:91"
  },
  {
   "key": "No wishlisted games yet.",
@@ -5588,11 +5588,6 @@
   "where": "moth-core/src/unofficial.rs:122"
  },
  {
-  "key": "Open Moth",
-  "placeholders": 0,
-  "where": "src-tauri/src/tray.rs:127"
- },
- {
   "key": "Open Steam",
   "placeholders": 0,
   "where": "moth-core/src/first_run/steam_library.rs:93"
@@ -5975,9 +5970,9 @@
   "where": "moth-core/src/cover_view.rs:84"
  },
  {
-  "key": "Pictures from lutris.net for “{}”. Only the game's name was sent.",
+  "key": "Pictures from lutris.net for “{}”. Only these words were sent.",
   "placeholders": 1,
-  "where": "moth-core/src/cover_view.rs:76"
+  "where": "moth-core/src/cover_view.rs:78"
  },
  {
   "key": "Pine green, cranberry and gold",
@@ -7218,6 +7213,17 @@
   "where": "moth-core/src/pairing/view.rs:153"
  },
  {
+  "key": "Show {} earlier session",
+  "plural_of": "Show {} earlier sessions|other",
+  "placeholders": 1,
+  "where": "moth-core/src/game_card/sessions.rs:107"
+ },
+ {
+  "key": "Show {} earlier sessions|other",
+  "placeholders": 1,
+  "where": "moth-core/src/game_card/sessions.rs:107"
+ },
+ {
   "key": "Showing {} of {} covers",
   "placeholders": 2,
   "where": "moth-core/src/first_run/cases.rs:446"
@@ -7941,11 +7947,6 @@
   "key": "Syncing through {}",
   "placeholders": 1,
   "where": "moth-core/src/first_run/sources.rs:403"
- },
- {
-  "key": "Syncing with {}",
-  "placeholders": 1,
-  "where": "moth-core/src/first_run/phone.rs:276"
  },
  {
   "key": "System",
@@ -9625,11 +9626,6 @@
   "where": "moth-core/src/pairing/view.rs:260"
  },
  {
-  "key": "Waiting for {}",
-  "placeholders": 1,
-  "where": "moth-core/src/pairing/view.rs:195"
- },
- {
   "key": "Waiting for {} sign-in…",
   "placeholders": 1,
   "where": "moth-core/src/connect_copy.rs:265"
@@ -10706,9 +10702,9 @@
   "where": "moth-core/src/prices_view.rs:300"
  },
  {
-  "key": "lutris.net has no cover for “{}”. Use Change cover to pick a picture.",
+  "key": "lutris.net has no cover for “{}”. Try fewer words, or use Choose picture.",
   "placeholders": 1,
-  "where": "moth-core/src/cover_view.rs:77"
+  "where": "moth-core/src/cover_view.rs:79"
  },
  {
   "key": "never",
@@ -11549,9 +11545,9 @@
   "where": "src-tauri/src/undo.rs:78"
  },
  {
-  "key": "{} Searching sent the game's name and your key to steamgriddb.com, and nothing else.",
+  "key": "{} Only these words and your key were sent to steamgriddb.com.",
   "placeholders": 1,
-  "where": "moth-core/src/cover_view.rs:87"
+  "where": "moth-core/src/cover_view.rs:90"
  },
  {
   "key": "{} The change could not be taken back.",

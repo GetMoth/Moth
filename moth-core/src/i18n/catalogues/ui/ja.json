@@ -1201,5 +1201,17 @@
  "Makes a new code for this device so a lost or removed device can no longer sync with it.": "このデバイスの新しいコードを作成し、紛失または削除したデバイスが同期できないようにします。",
  "Change this device's sync code?": "このデバイスの同期コードを変更しますか？",
  "This device will get a new code. Your other devices will stop syncing with it until you enter the new code on them.": "このデバイスに新しいコードが設定されます。他のデバイスに新しいコードを入力するまで同期は停止します。",
- "Done. Enter the new code on your other devices.": "完了しました。他のデバイスに新しいコードを入力してください。"
+ "Done. Enter the new code on your other devices.": "完了しました。他のデバイスに新しいコードを入力してください。",
+ "Syncing with {}": "{} と同期中",
+ "I already use Moth": "Moth をすでに使っています",
+ "Open Moth": "Moth を開く",
+ "Syncing with your other device": "もう一方のデバイスと同期中",
+ "Covers and play come in after the games. You can open Moth now, it keeps syncing.": "カバー画像とプレイ記録はゲームのあとに届きます。今 Moth を開いても同期は続きます。",
+ "Sync didn't finish": "同期が完了しませんでした",
+ "You can open Moth now. It keeps trying.": "今 Moth を開いても大丈夫です。同期は引き続き試みます。",
+ "Waiting for {}": "{} を待っています",
+ "Make sure Moth is open on {}.": "{} で Moth が開いていることを確かめてください。",
+ "{} has no games yet. Import yours here and they show up on both.": "{} にはまだゲームがありません。ここで読み込むと両方に表示されます。",
+ "Session options": "セッションのオプション",
+ "Options for {}": "{}のオプション"
 }

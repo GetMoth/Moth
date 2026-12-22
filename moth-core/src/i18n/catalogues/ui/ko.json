@@ -1201,5 +1201,17 @@
  "Makes a new code for this device so a lost or removed device can no longer sync with it.": "분실하거나 제거한 기기가 더 이상 동기화할 수 없도록 이 기기의 새 코드를 만듭니다.",
  "Change this device's sync code?": "이 기기의 동기화 코드를 변경할까요?",
  "This device will get a new code. Your other devices will stop syncing with it until you enter the new code on them.": "이 기기에 새 코드가 발급됩니다. 다른 기기에 새 코드를 입력할 때까지 동기화가 중단됩니다.",
- "Done. Enter the new code on your other devices.": "완료되었습니다. 다른 기기에 새 코드를 입력하세요."
+ "Done. Enter the new code on your other devices.": "완료되었습니다. 다른 기기에 새 코드를 입력하세요.",
+ "Syncing with {}": "{}와(과) 동기화 중",
+ "I already use Moth": "이미 Moth를 쓰고 있어요",
+ "Open Moth": "Moth 열기",
+ "Syncing with your other device": "다른 기기와 동기화 중",
+ "Covers and play come in after the games. You can open Moth now, it keeps syncing.": "커버와 플레이 기록은 게임 다음에 와요. 지금 Moth를 열어도 동기화는 이어져요.",
+ "Sync didn't finish": "동기화를 끝내지 못했어요",
+ "You can open Moth now. It keeps trying.": "지금 Moth를 열어도 돼요. 계속 다시 시도해요.",
+ "Waiting for {}": "{}을(를) 기다리는 중",
+ "Make sure Moth is open on {}.": "{}에서 Moth가 열려 있는지 봐 주세요.",
+ "{} has no games yet. Import yours here and they show up on both.": "{}에는 아직 게임이 없어요. 여기서 가져오면 두 기기에 모두 나타나요.",
+ "Session options": "세션 옵션",
+ "Options for {}": "{} 옵션"
 }

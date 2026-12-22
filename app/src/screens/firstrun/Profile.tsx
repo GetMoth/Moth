@@ -28,12 +28,13 @@ export type ProfileProps = {
   paired?: FirstRunPaired | null;
   /** The last step of the phone's run: the primary reads Finish. */
   last?: boolean;
+  onCountShown: () => void;
   onBack?: () => void;
   onNext: () => void;
 };
 
 /** Step 2 on desktop, step 4 (the last) on the phone: the display name, the picture and the language (README: First run, Profile). */
-export function Profile({ copy, phone, paired, last, onBack, onNext }: ProfileProps) {
+export function Profile({ copy, phone, paired, last, onCountShown, onBack, onNext }: ProfileProps) {
   const api = useApi();
   const p = copy.profile;
   const [view, setView] = useState<SettingsView | null>(null);
@@ -280,7 +281,7 @@ export function Profile({ copy, phone, paired, last, onBack, onNext }: ProfilePr
             {head}
             {avatarBlock}
             {fields}
-            {last && <CountLine />}
+            {last && <CountLine onShown={onCountShown} />}
             <div className="fr-ps-actions">{actions}</div>
           </div>
         </div>

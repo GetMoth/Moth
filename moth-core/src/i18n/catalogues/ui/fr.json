@@ -1263,5 +1263,17 @@
  "Makes a new code for this device so a lost or removed device can no longer sync with it.": "Crée un nouveau code pour cet appareil afin qu'un appareil perdu ou supprimé ne puisse plus se synchroniser avec lui.",
  "Change this device's sync code?": "Changer le code de synchronisation de cet appareil ?",
  "This device will get a new code. Your other devices will stop syncing with it until you enter the new code on them.": "Cet appareil recevra un nouveau code. Vos autres appareils cesseront de se synchroniser avec lui jusqu'à ce que vous y saisissiez le nouveau code.",
- "Done. Enter the new code on your other devices.": "Terminé. Saisissez le nouveau code sur vos autres appareils."
+ "Done. Enter the new code on your other devices.": "Terminé. Saisissez le nouveau code sur vos autres appareils.",
+ "Syncing with {}": "Synchronisation avec {}",
+ "I already use Moth": "J'utilise déjà Moth",
+ "Open Moth": "Ouvrir Moth",
+ "Syncing with your other device": "Synchronisation avec ton autre appareil",
+ "Covers and play come in after the games. You can open Moth now, it keeps syncing.": "Les jaquettes et le temps de jeu arrivent après les jeux. Tu peux ouvrir Moth maintenant, la synchronisation se poursuit.",
+ "Sync didn't finish": "La synchronisation ne s'est pas terminée",
+ "You can open Moth now. It keeps trying.": "Tu peux ouvrir Moth maintenant. Il continue d'essayer.",
+ "Waiting for {}": "En attente de {}",
+ "Make sure Moth is open on {}.": "Assure-toi que Moth est ouvert sur {}.",
+ "{} has no games yet. Import yours here and they show up on both.": "{} n'a pas encore de jeux. Importe les tiens ici et ils apparaîtront sur les deux.",
+ "Session options": "Options de la session",
+ "Options for {}": "Options : {}"
 }

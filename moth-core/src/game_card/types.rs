@@ -781,7 +781,7 @@ pub struct SessionsTab {
     pub recent: Vec<SessionLine>,
     /// The latest sessions grouped by day, newest first.
     pub days: Vec<SessionDay>,
-    /// "12 earlier sessions" when more than `days` shows.
+    /// "Show 12 earlier sessions" when more than `days` shows.
     pub more_label: Option<String>,
     /// The month with the most hours, if any: index into `months`.
     pub busiest_month: Option<u32>,

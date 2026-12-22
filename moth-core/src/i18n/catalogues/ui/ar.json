@@ -1365,5 +1365,17 @@
  "Makes a new code for this device so a lost or removed device can no longer sync with it.": "ينشئ رمزًا جديدًا لهذا الجهاز حتى لا يتمكن جهاز مفقود أو محذوف من المزامنة معه بعد الآن.",
  "Change this device's sync code?": "تغيير رمز المزامنة لهذا الجهاز؟",
  "This device will get a new code. Your other devices will stop syncing with it until you enter the new code on them.": "سيحصل هذا الجهاز على رمز جديد. ستتوقف أجهزتك الأخرى عن المزامنة معه حتى تُدخل الرمز الجديد عليها.",
- "Done. Enter the new code on your other devices.": "تم. أدخل الرمز الجديد على أجهزتك الأخرى."
+ "Done. Enter the new code on your other devices.": "تم. أدخل الرمز الجديد على أجهزتك الأخرى.",
+ "Syncing with {}": "جارٍ المزامنة مع {}",
+ "I already use Moth": "أستخدم Moth بالفعل",
+ "Open Moth": "فتح Moth",
+ "Syncing with your other device": "جارٍ المزامنة مع جهازك الآخر",
+ "Covers and play come in after the games. You can open Moth now, it keeps syncing.": "تصل الأغلفة ووقت اللعب بعد الألعاب. يمكنك فتح Moth الآن، فالمزامنة مستمرة.",
+ "Sync didn't finish": "لم تكتمل المزامنة",
+ "You can open Moth now. It keeps trying.": "يمكنك فتح Moth الآن، وسيواصل المحاولة.",
+ "Waiting for {}": "بانتظار {}",
+ "Make sure Moth is open on {}.": "تأكد من أن Moth مفتوح على {}.",
+ "{} has no games yet. Import yours here and they show up on both.": "لا توجد ألعاب على {} بعد. استورد ألعابك هنا لتظهر على الجهازين.",
+ "Session options": "خيارات الجلسة",
+ "Options for {}": "خيارات: {}"
 }

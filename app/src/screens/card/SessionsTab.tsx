@@ -51,7 +51,7 @@ function Months({ months, busiest }: { months: Sessions["months"]; busiest: numb
   );
 }
 
-function Entry({ s, day, fixes }: { s: SessionEntry; day: string; fixes: Fixes }) {
+function Entry({ s, day, dayLabel, fixes }: { s: SessionEntry; day: string; dayLabel: string; fixes: Fixes }) {
   const kind = KIND_ICON[s.kind];
   const { tv } = useDisplay();
   const items = [
@@ -82,10 +82,10 @@ function Entry({ s, day, fixes }: { s: SessionEntry; day: string; fixes: Fixes }
       )}
       <span className="cd-session-len">{s.length_label}</span>
       <PopMenu
-        label={t("More")}
+        label={t("Session options")}
         align="end"
         items={items}
-        trigger={(props) => <Button variant="ghost" size="sm" iconOnly icon="dots-three" className="cd-session-more" aria-label={t("More")} {...props} />}
+        trigger={(props) => <Button variant="ghost" size="sm" iconOnly icon="dots-three" className="cd-session-more" aria-label={t("Options for {}", `${dayLabel}, ${s.device} ${s.time}`)} {...props} />}
       />
     </li>
   );
@@ -102,7 +102,7 @@ function Days({ days, fixes }: { days: Sessions["days"]; fixes: Fixes }) {
           </h3>
           <ul className="cd-day-list">
             {d.sessions.map((s) => (
-              <Entry key={s.id} s={s} day={d.day} fixes={fixes} />
+              <Entry key={s.id} s={s} day={d.day} dayLabel={d.day_label} fixes={fixes} />
             ))}
           </ul>
         </section>

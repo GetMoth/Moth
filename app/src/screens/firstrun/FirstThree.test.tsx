@@ -27,7 +27,7 @@ describe("FirstThree", () => {
   it("keeps the game a person swapped to when the picks reload, and never hands the same game to two slots", async () => {
     const { copy, view, wrapper } = await usual();
     const onFinish = vi.fn();
-    const props = { copy, busy: false, onBack: () => undefined, onFinish };
+    const props = { copy, busy: false, onCountShown: () => undefined, onBack: () => undefined, onFinish };
     const { rerender } = render(<FirstThree {...props} view={view} />, { wrapper });
     const user = userEvent.setup();
     const t = view.first_three!;

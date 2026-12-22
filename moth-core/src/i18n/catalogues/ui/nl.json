@@ -1229,5 +1229,17 @@
  "Makes a new code for this device so a lost or removed device can no longer sync with it.": "Maakt een nieuwe code voor dit apparaat zodat een verloren of verwijderd apparaat niet meer kan synchroniseren.",
  "Change this device's sync code?": "Sync-code van dit apparaat wijzigen?",
  "This device will get a new code. Your other devices will stop syncing with it until you enter the new code on them.": "Dit apparaat krijgt een nieuwe code. Je andere apparaten stoppen met synchroniseren totdat je de nieuwe code daar invoert.",
- "Done. Enter the new code on your other devices.": "Klaar. Voer de nieuwe code in op je andere apparaten."
+ "Done. Enter the new code on your other devices.": "Klaar. Voer de nieuwe code in op je andere apparaten.",
+ "Syncing with {}": "Synchroniseren met {}",
+ "I already use Moth": "Ik gebruik Moth al",
+ "Open Moth": "Moth openen",
+ "Syncing with your other device": "Synchroniseren met je andere apparaat",
+ "Covers and play come in after the games. You can open Moth now, it keeps syncing.": "Covers en speeltijd komen na de games. Je kunt Moth nu openen, het synchroniseren gaat door.",
+ "Sync didn't finish": "Synchroniseren is niet afgerond",
+ "You can open Moth now. It keeps trying.": "Je kunt Moth nu openen. Het blijft proberen.",
+ "Waiting for {}": "Wachten op {}",
+ "Make sure Moth is open on {}.": "Zorg dat Moth open is op {}.",
+ "{} has no games yet. Import yours here and they show up on both.": "{} heeft nog geen games. Importeer die van jou hier, dan verschijnen ze op beide.",
+ "Session options": "Sessieopties",
+ "Options for {}": "Opties voor {}"
 }
