@@ -292,6 +292,7 @@ export const unavailableApi: MothApi = {
   syncDevicesNow: fail,
   showSyncCode: fail,
   enterSyncCode: fail,
+  rotateSyncCode: fail,
   pairingOpen: fail,
   pairingStatus: fail,
   pairingJoin: fail,

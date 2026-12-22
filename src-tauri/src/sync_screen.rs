@@ -126,14 +126,26 @@ pub async fn rename_sync_device(app: tauri::AppHandle, id: String, name: String)
     .await
 }
 
-/// Stops syncing with one device and drops it from the list. Its past events stay and the sync code is not
-/// changed, so this is not a revoke: a device that still holds the code can be paired again.
+/// Stops syncing with one device and drops it from the list. Its past events stay. When `rotate` is true,
+/// also generates a fresh sync code, clears this device's old-key folder chunks, and re-announces mDNS so
+/// the forgotten device can no longer connect or decrypt new chunks.
 #[tauri::command]
-pub async fn forget_sync_device(app: tauri::AppHandle, id: String) -> IpcResult<SyncStatusView> {
+pub async fn forget_sync_device(app: tauri::AppHandle, id: String, rotate: Option<bool>) -> IpcResult<SyncStatusView> {
     crate::writer::run(&app, "forget_sync_device", move |app| {
         let state: State<AppState> = tauri::Manager::state(app);
+        let wiping: State<crate::wiping::Wiping> = tauri::Manager::state(app);
+        wiping.check()?;
+        let owner = moth_core::events::sessions::owner_of(&id);
+        if owner.is_empty() || owner == "origin" {
+            return Err("that device is not paired".into());
+        }
         let conn = state.open()?;
-        log::info!("device forgotten peer={}", moth_core::diag_log::short_id(&id));
+        if rotate == Some(true) {
+            crate::device_sync::rotate_key(&crate::device_sync::key_path(&state.data_dir)).map_err(|e| e.to_string())?;
+            crate::device_sync::clear_own_folder_streams(&conn);
+            crate::lan_sync::reannounce(app);
+        }
+        log::info!("device forgotten peer={} rotated={}", moth_core::diag_log::short_id(&id), rotate == Some(true));
         crate::sync_peers::forget(&conn, &id).map_err(|e| e.to_string())?;
         crate::lan_sync::tell_screens_of_peer_game(app, &conn);
         crate::phone_glance::nudge(app);

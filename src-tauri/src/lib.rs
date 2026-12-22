@@ -727,6 +727,7 @@ fn invoke_handler() -> impl Fn(tauri::ipc::Invoke<tauri::Wry>) -> bool + Send + 
     device_sync::sync_now,
     device_sync::sync_show_code,
     device_sync::sync_enter_code,
+    device_sync::sync_rotate_code,
     lan_sync::sync_lan_set,
     pairing_app::pairing_status,
     pairing_app::pairing_open,

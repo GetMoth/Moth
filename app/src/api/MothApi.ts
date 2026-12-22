@@ -778,6 +778,8 @@ export interface MothApi {
   /** The code that gives another device this profile's key. */
   showSyncCode(): Promise<string>;
   enterSyncCode(code: string): Promise<void>;
+  /** Generates a fresh sync code for this device, clearing its old-key folder chunks and re-announcing mDNS. */
+  rotateSyncCode(): Promise<string>;
   /** Opens the pairing dialog's session ("choose", or "show" to start showing a code at once). Every word is Rust's. */
   pairingOpen(mode: "choose" | "show"): Promise<PairingView | null>;
   /** The open session's view; null when there is none or it has ended (the dialog closes). */
@@ -812,8 +814,8 @@ export interface MothApi {
   getSyncStatus(): Promise<SyncStatusView>;
   /** `id` "this" renames this device. */
   renameSyncDevice(id: string, name: string): Promise<SyncStatusView>;
-  /** Stops syncing with that device only and drops it from the list; its past events stay. It is not a revoke. */
-  forgetSyncDevice(id: string): Promise<SyncStatusView>;
+  /** Stops syncing with that device and drops it from the list; when `rotate` is true, also replaces this device's sync code. */
+  forgetSyncDevice(id: string, rotate?: boolean): Promise<SyncStatusView>;
   syncUseDetectedFolder(): Promise<SyncStatusView>;
   syncNetworkToggle(on: boolean): Promise<SyncStatusView>;
 

@@ -231,7 +231,7 @@ export function SyncStatus({ onBack, onPair }: { onBack: () => void; onPair: () 
           </Button>
         </div>
       )}
-      <KeyRows setup={setup} />
+      <KeyRows setup={setup} onKeyChanged={() => void load()} />
       </Section>
       </div>
     </section>

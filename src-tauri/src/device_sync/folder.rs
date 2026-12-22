@@ -55,8 +55,73 @@ fn read_about(conn: &Connection, dir: &Path, key: &SyncKey, device: &DeviceId) -
     }
 }
 
+/// Keeps this device's sealed `moth-held` file (its held-event vector receipt) in its folder, writing it only when
+/// it is missing, unreadable under this key, or its held vector changed. Never fails the pass.
+fn write_held(conn: &Connection, root: &Path, key: &SyncKey, own: &DeviceId) {
+    let written = (|| -> Result<()> {
+        let held = crate::sync_peers::held_for_receipt(conn)?;
+        let dir = ensure_stream_dir(root, own)?;
+        let path = dir.join(sync_compat::HELD_FILE);
+        if read_file(&path).is_ok_and(|bytes| sync_compat::open_held(key, own, &bytes).as_ref() == Some(&held)) {
+            return Ok(());
+        }
+        write_chunk_file(&dir, sync_compat::HELD_FILE, &sync_compat::seal_held(key, random_bytes::<NONCE_LEN>(), own, &held))
+    })();
+    if let Err(e) = written {
+        log::debug!("sync receipt not written reason={}", moth_core::diag_log::value(&format!("{e:#}")));
+    }
+}
+
+/// Reads another device's sealed `moth-held` receipt, when one exists and opens under this key, into the peer ledger.
+fn read_held(conn: &Connection, dir: &Path, key: &SyncKey, device: &DeviceId) {
+    if crate::sync_peers::is_forgotten(conn, device.as_str()) {
+        return;
+    }
+    let path = dir.join(sync_compat::HELD_FILE);
+    let Ok(bytes) = read_file(&path) else { return };
+    let Some(held) = sync_compat::open_held(key, device, &bytes) else { return };
+    let mtime = std::fs::metadata(&path)
+        .ok()
+        .and_then(|m| m.modified().ok())
+        .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
+        .map(|d| d.as_secs() as i64)
+        .unwrap_or_else(|| chrono::Utc::now().timestamp());
+    crate::sync_peers::note_folder_reached(conn, device.as_str(), &held, mtime);
+}
+
+/// Removes this device's own chunks, `moth-about`, and `moth-held` from the chosen shared folder after a sync key
+/// rotation so the revoked key cannot decrypt old files and newly paired devices do not hit stale ciphertext.
+pub(crate) fn clear_own_folder_streams(conn: &Connection) {
+    let Ok(Some(folder)) = chosen_folder(conn) else { return };
+    let Some(devices_root) = shared_devices_dir(&folder) else { return };
+    let mut streams = Vec::new();
+    if let Ok(own) = session_events::device_id(conn) {
+        streams.push(own);
+    }
+    if let Ok(Some(prelog)) = session_events::existing_prelog_stream(conn) {
+        streams.push(prelog);
+    }
+    for stream in streams {
+        let dir = devices_root.join(stream.as_str());
+        if !real_dir(&dir) {
+            continue;
+        }
+        let mut targets: Vec<PathBuf> = chunk_files(&dir).into_iter().map(|(_, _, p)| p).collect();
+        targets.push(dir.join(sync_compat::ABOUT_FILE));
+        targets.push(dir.join(sync_compat::HELD_FILE));
+        for path in targets {
+            if std::fs::symlink_metadata(&path).is_ok_and(|m| m.is_file()) {
+                if let Err(e) = std::fs::remove_file(&path) {
+                    log::warn!("old-key folder file could not be removed reason={}", moth_core::diag_log::value(&e.to_string()));
+                }
+            }
+        }
+    }
+}
+
 fn import_device(conn: &Connection, dir: &Path, key: &SyncKey, device: &DeviceId, report: &mut Report) -> Result<()> {
     let foreign = read_about(conn, dir, key, device);
+    read_held(conn, dir, key, device);
     let from = report.trouble.len();
     let result = import_chunks(conn, key, device, chunk_files(dir), |path| read_capped(path).map_err(|e| e.to_string()), report);
     for t in report.trouble[from..].iter_mut().filter(|t| t.reason == SyncReason::FileDamaged) {
@@ -119,6 +184,7 @@ fn sync_folder_pass(conn: &Connection, root: &Path, key: &SyncKey, stop: &dyn Fn
         }
     }
     at(finish(conn, &report), SyncStep::Merge, SyncReason::NotApplied, None)?;
+    write_held(conn, root, key, &own);
     at(exported, SyncStep::Send, SyncReason::NotWritten, None)?;
     failure.map_or(Ok(report), Err)
 }

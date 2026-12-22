@@ -18,20 +18,35 @@ function Row({ label, sub, children }: { label: string; sub?: ReactNode; childre
   );
 }
 
-export function KeyRows({ setup }: { setup: SyncSetup }) {
+export function KeyRows({ setup, onKeyChanged }: { setup: SyncSetup; onKeyChanged?: () => void }) {
   const { run, busy } = setup;
   const api = useApi();
   const [code, setCode] = useState<string | null>(null);
   const [typed, setTyped] = useState("");
   const [used, setUsed] = useState(false);
+  const [rotated, setRotated] = useState(false);
   const [confirming, setConfirming] = useState(false);
+  const [confirmingRotate, setConfirmingRotate] = useState(false);
   const replaceKey = () => {
     setConfirming(false);
     void run(() => api.enterSyncCode(typed.trim()).then(() => true)).then((ok) => {
       if (ok) {
         setTyped("");
         setUsed(true);
+        setRotated(false);
         setCode(null);
+        onKeyChanged?.();
+      }
+    });
+  };
+  const rotateKey = () => {
+    setConfirmingRotate(false);
+    void run(() => api.rotateSyncCode()).then((next) => {
+      if (next) {
+        setCode(next);
+        setRotated(true);
+        setUsed(false);
+        onKeyChanged?.();
       }
     });
   };
@@ -55,6 +70,11 @@ export function KeyRows({ setup }: { setup: SyncSetup }) {
           </code>
         </div>
       )}
+      <Row label={t("Change sync code")} sub={rotated ? t("Done. Enter the new code on your other devices.") : t("Makes a new code for this device so a lost or removed device can no longer sync with it.")}>
+        <Button size="sm" variant="secondary" icon="arrows-clockwise" disabled={busy} onClick={() => setConfirmingRotate(true)}>
+          {t("New code")}
+        </Button>
+      </Row>
       <Row label={t("Use another device's code")} sub={used ? t("Done. This device now uses that key.") : t("Replaces this device's key. Data written under the old key stays readable only on devices that hold it.")}>
         <span className="st-row-actions">
           <Input aria-label={t("Key code from the other device")} placeholder={t("Key code")} value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" spellCheck={false} />
@@ -84,6 +104,24 @@ export function KeyRows({ setup }: { setup: SyncSetup }) {
           }
         >
           <p>{t("This device will use the other device's key. Data written under the old key stays readable only on devices that hold it.")}</p>
+        </Dialog>
+      )}
+      {confirmingRotate && (
+        <Dialog
+          title={t("Change this device's sync code?")}
+          onClose={() => setConfirmingRotate(false)}
+          actions={
+            <>
+              <Button variant="ghost" autoFocus onClick={() => setConfirmingRotate(false)}>
+                {t("Keep my key")}
+              </Button>
+              <Button variant="primary" onClick={rotateKey}>
+                {t("Change sync code")}
+              </Button>
+            </>
+          }
+        >
+          <p>{t("This device will get a new code. Your other devices will stop syncing with it until you enter the new code on them.")}</p>
         </Dialog>
       )}
     </>

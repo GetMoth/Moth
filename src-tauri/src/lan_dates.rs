@@ -259,4 +259,39 @@ mod tests {
         owner.execute_batch("INSERT INTO shared_games (appid, name) VALUES ('s', 'S'); INSERT INTO owned_games VALUES ('s', 'S');").unwrap();
         assert_eq!(take_kinds(&owner, &sent).unwrap(), 0);
     }
+
+    #[test]
+    fn a_forgotten_device_gets_and_pushes_no_dates() {
+        let pc_dir = std::env::temp_dir().join(format!("moth-lan-dates-forgot-pc-{}", std::process::id()));
+        let phone_dir = std::env::temp_dir().join(format!("moth-lan-dates-forgot-phone-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&pc_dir);
+        let _ = std::fs::remove_dir_all(&phone_dir);
+        std::fs::create_dir_all(&pc_dir).unwrap();
+        std::fs::create_dir_all(&phone_dir).unwrap();
+        crate::json_io::write_json(&pc_dir.join(FILE), &json!({ "10": entry("Jan 1, 2025", "2026-11-19") })).unwrap();
+        crate::json_io::write_json(&phone_dir.join(FILE), &json!({ "20": entry("Feb 1, 2025", "2026-11-20") })).unwrap();
+        let server = crate::db::open(Path::new(":memory:")).unwrap();
+        let phone = crate::db::open(Path::new(":memory:")).unwrap();
+        let phone_id = crate::session_events::device_id(&phone).unwrap();
+        crate::sync_peers::forget(&server, phone_id.as_str()).unwrap();
+
+        let key = SyncKey::from_bytes([7; 32]);
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let addr = listener.local_addr().unwrap();
+        let pc_dir_c = pc_dir.clone();
+        let key_c = key.clone();
+        let handle = std::thread::spawn(move || {
+            let (stream, _) = listener.accept().unwrap();
+            crate::lan_sync::serve_in_with_keys(&server, &key_c, stream, &pc_dir_c.join("art"), &pc_dir_c, &Wiping::default())
+        });
+        let gained = fetch(&phone, &key, addr, phone_id.as_str(), &phone_dir, &Wiping::default()).unwrap();
+        handle.join().unwrap().unwrap();
+        assert_eq!(gained, 0);
+        let pc_dates = crate::json_io::read_json(&pc_dir.join(FILE)).unwrap();
+        let phone_dates = crate::json_io::read_json(&phone_dir.join(FILE)).unwrap();
+        assert!(pc_dates.get("20").is_none(), "forgotten peer cannot push dates");
+        assert!(phone_dates.get("10").is_none(), "forgotten peer receives no dates");
+        let _ = std::fs::remove_dir_all(&pc_dir);
+        let _ = std::fs::remove_dir_all(&phone_dir);
+    }
 }

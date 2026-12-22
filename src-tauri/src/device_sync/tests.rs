@@ -1806,4 +1806,96 @@ fn phone_background_pass_skips_network_sync_when_metered_while_running_folder_sy
     let _ = std::fs::remove_dir_all(shared);
 }
 
+#[test]
+fn folder_sync_exchanges_honest_held_receipts_and_updates_behind_by() {
+    let shared = folder("honest-receipts");
+    let pc = mem();
+    let deck = mem();
+    let k = key(81);
+    choose_folder(&pc, Some(shared.to_str().unwrap())).unwrap();
+    choose_folder(&deck, Some(shared.to_str().unwrap())).unwrap();
 
+    // Both devices write one event and sync so they know each other.
+    manual(&pc, "steam:1145360", "2026-04-01T10:00:00Z");
+    manual(&deck, "steam:730", "2026-04-01T11:00:00Z");
+    sync_folder(&pc, &shared, &k).unwrap();
+    sync_folder(&deck, &shared, &k).unwrap();
+    sync_folder(&pc, &shared, &k).unwrap();
+
+    // After catching up, PC sees Deck with Via::Folder and behind_by == 0.
+    let now = chrono::Utc::now().timestamp();
+    let deck_id = session_events::device_id(&deck).unwrap();
+    let r1 = crate::sync_peers::roster(&pc, now).unwrap();
+    let peer1 = r1.peers.iter().find(|p| p.id == deck_id.as_str()).unwrap();
+    assert_eq!((peer1.via, peer1.behind_by), (moth_core::sync_status::Via::Folder, 0));
+
+    // PC writes two new events and exports; Deck has not synced yet -> behind_by == 2.
+    manual(&pc, "steam:1145360", "2026-04-02T10:00:00Z");
+    manual(&pc, "steam:1145360", "2026-04-03T10:00:00Z");
+    sync_folder(&pc, &shared, &k).unwrap();
+    let r2 = crate::sync_peers::roster(&pc, now + 5).unwrap();
+    let peer2 = r2.peers.iter().find(|p| p.id == deck_id.as_str()).unwrap();
+    assert_eq!(peer2.behind_by, 2);
+
+    // Deck syncs (imports both events and updates its moth-held without writing any chunks of its own).
+    sync_folder(&deck, &shared, &k).unwrap();
+    // PC syncs and reads Deck's updated moth-held receipt -> behind_by drops back to 0.
+    sync_folder(&pc, &shared, &k).unwrap();
+    let r3 = crate::sync_peers::roster(&pc, now + 10).unwrap();
+    let peer3 = r3.peers.iter().find(|p| p.id == deck_id.as_str()).unwrap();
+    assert_eq!((peer3.via, peer3.behind_by), (moth_core::sync_status::Via::Folder, 0));
+
+    let _ = std::fs::remove_dir_all(shared);
+}
+
+#[test]
+fn rotating_key_clears_old_folder_streams_and_reexports_cleanly_under_the_new_key() {
+    let data_dir = folder("rotate-data");
+    let shared = folder("rotate-shared");
+    let pc = mem();
+    let old_peer = mem();
+    let new_peer = mem();
+    choose_folder(&pc, Some(shared.to_str().unwrap())).unwrap();
+
+    let kp = key_path(&data_dir);
+    let old_key = load_or_create_key(&kp).unwrap();
+    let gen_before = key_generation();
+
+    manual(&pc, "steam:1145360", "2026-04-01T10:00:00Z");
+    sync_folder(&pc, &shared, &old_key).unwrap();
+    let pc_id = session_events::device_id(&pc).unwrap();
+    let pc_dir = shared_devices_dir(&shared).unwrap().join(pc_id.as_str());
+    assert!(!chunk_files(&pc_dir).is_empty());
+    assert!(pc_dir.join(moth_core::sync_compat::ABOUT_FILE).is_file());
+    assert!(pc_dir.join(moth_core::sync_compat::HELD_FILE).is_file());
+
+    // Rotate key and sweep own old-key folder files.
+    let new_key = rotate_key(&kp).unwrap();
+    assert_ne!(old_key.fingerprint(), new_key.fingerprint());
+    assert!(key_generation() > gen_before);
+    clear_own_folder_streams(&pc);
+    assert!(chunk_files(&pc_dir).is_empty(), "old-key chunks removed");
+    assert!(!pc_dir.join(moth_core::sync_compat::ABOUT_FILE).exists());
+    assert!(!pc_dir.join(moth_core::sync_compat::HELD_FILE).exists());
+
+    // Next sync re-exports cleanly under the new key.
+    manual(&pc, "steam:1145360", "2026-04-02T10:00:00Z");
+    let rep = sync_folder(&pc, &shared, &new_key).unwrap();
+    assert!(rep.exported >= 2);
+
+    // Device with the new key imports all events cleanly with zero rejections
+    // (proving pc's old-key chunks were removed on rotation).
+    let new_rep = sync_folder(&new_peer, &shared, &new_key).unwrap();
+    assert_eq!(new_rep.imported, rep.exported);
+    assert_eq!(new_rep.rejected, 0);
+    assert_eq!(sessions(&new_peer), 2);
+
+    // Old-key device cannot decrypt anything written under the new key.
+    let old_rep = sync_folder(&old_peer, &shared, &old_key).unwrap();
+    assert_eq!(old_rep.imported, 0);
+    assert!(old_rep.rejected > 0);
+    assert_eq!(sessions(&old_peer), 0);
+
+    let _ = std::fs::remove_dir_all(data_dir);
+    let _ = std::fs::remove_dir_all(shared);
+}

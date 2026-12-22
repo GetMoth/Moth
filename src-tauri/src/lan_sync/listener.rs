@@ -188,7 +188,7 @@ pub(super) fn wake_address(bound: SocketAddr) -> SocketAddr {
     SocketAddr::new(ip, bound.port())
 }
 
-static ANNOUNCED: Mutex<Option<(crate::lan_find::Announcement, crate::pairing_app::MulticastHold)>> = Mutex::new(None);
+static ANNOUNCED: Mutex<Option<(u64, crate::lan_find::Announcement, crate::pairing_app::MulticastHold)>> = Mutex::new(None);
 
 /// Lets the paired devices find this one by its tag if its address changes. Best effort: without it they still use the saved address.
 pub(super) fn announce(app: &tauri::AppHandle) {
@@ -196,16 +196,31 @@ pub(super) fn announce(app: &tauri::AppHandle) {
         return;
     }
     let Some(state) = app.try_state::<AppState>() else { return };
+    let generation = crate::device_sync::key_generation();
     let made = (|| -> Result<_> {
         let conn = state.open().map_err(|e| anyhow::anyhow!(e))?;
         let key = crate::device_sync::load_or_create_key(&state.data_dir.join("sync_key"))?;
         let own = session_events::device_id(&conn)?;
         let hold = crate::pairing_app::hold_multicast();
         let tag = crate::lan_find::tag(&key, moth_core::events::sessions::owner_of(own.as_str()));
-        Ok(crate::lan_find::Announcement::start(PORT, &tag, &crate::pairing_app::lan_ips()).map(|a| (a, hold)))
+        Ok(crate::lan_find::Announcement::start(PORT, &tag, &crate::pairing_app::lan_ips()).map(|a| (generation, a, hold)))
     })();
     if let Ok(Some(held)) = made {
-        *ANNOUNCED.lock().unwrap_or_else(|e| e.into_inner()) = Some(held);
+        let mut slot = ANNOUNCED.lock().unwrap_or_else(|e| e.into_inner());
+        *slot = None;
+        *slot = Some(held);
+    }
+}
+
+/// Re-advertises this device's mDNS tag if the LAN listener is running and the sync key changed.
+pub fn reannounce(app: &tauri::AppHandle) {
+    let slot = LISTENER.lock().unwrap_or_else(|e| e.into_inner());
+    if slot.is_none() {
+        return;
+    }
+    let stale = ANNOUNCED.lock().unwrap_or_else(|e| e.into_inner()).as_ref().is_none_or(|(g, _, _)| *g != crate::device_sync::key_generation());
+    if stale {
+        announce(app);
     }
 }
 
@@ -238,7 +253,8 @@ pub fn bound_address() -> Option<String> {
     LISTENER.lock().unwrap_or_else(|e| e.into_inner()).is_some().then(|| format!("0.0.0.0:{PORT}"))
 }
 
-/// Starts or stops the listener to match the person's choice; a listener already in the wanted state is left alone.
+/// Starts or stops the listener to match the person's choice; a listener already in the wanted state is left alone
+/// (refreshing its mDNS tag if the sync key changed).
 pub fn apply_listening(app: &tauri::AppHandle, on: bool) -> Result<(), String> {
     let mut slot = LISTENER.lock().unwrap_or_else(|e| e.into_inner());
     if !on {
@@ -252,6 +268,10 @@ pub fn apply_listening(app: &tauri::AppHandle, on: bool) -> Result<(), String> {
         return Ok(());
     }
     if slot.is_some() {
+        let stale = ANNOUNCED.lock().unwrap_or_else(|e| e.into_inner()).as_ref().is_none_or(|(g, _, _)| *g != crate::device_sync::key_generation());
+        if stale {
+            announce(app);
+        }
         return Ok(());
     }
     let listener = bind_freed(SocketAddr::from(([0, 0, 0, 0], PORT)), &STOPPING).map_err(|e| {

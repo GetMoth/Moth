@@ -156,6 +156,20 @@ describe("device rows", () => {
     await waitFor(() => expect(screen.queryByText("Phone 2")).toBeNull());
   });
 
+  it("passes rotate: true when Also change sync code is checked in the forget dialog", async () => {
+    const api = fixtureApi();
+    const forget = vi.spyOn(api, "forgetSyncDevice");
+    const user = mount(undefined, api);
+    await user.click(await screen.findByRole("button", { name: /Mira's phone/ }));
+    await user.click(screen.getByRole("button", { name: "Forget this device" }));
+    const checkbox = screen.getByRole("checkbox", { name: /Also change sync code/ });
+    expect(checkbox).not.toBeChecked();
+    await user.click(checkbox);
+    expect(checkbox).toBeChecked();
+    await user.click(screen.getByRole("button", { name: "Forget" }));
+    await waitFor(() => expect(forget).toHaveBeenCalledWith(expect.any(String), true));
+  });
+
   it("a slow rename that completes after a reload shows its own fresh view", async () => {
     const base = fixtureApi();
     const first = await base.getSyncStatus();

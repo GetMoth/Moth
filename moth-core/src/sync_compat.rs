@@ -8,11 +8,14 @@
 //! unapplied, unknown fields pass through; A02, A17), so skew never damages data. It is only told.
 //! Rationale in SYNC_SPEC.md ("Version skew") and src-tauri/README.md ("Sync compatibility").
 
+use std::collections::BTreeMap;
+
 use chacha20poly1305::aead::{Aead, KeyInit, Payload as AeadPayload};
 use chacha20poly1305::{XChaCha20Poly1305, XNonce};
 use serde::{Deserialize, Serialize};
 
 use crate::events::chunk::{SyncKey, NONCE_LEN};
+use crate::events::lan::MAX_DEVICES;
 use crate::events::DeviceId;
 use crate::i18n::{tr, tr_plural, tr_with, Lang};
 
@@ -156,6 +159,52 @@ pub fn open_about(key: &SyncKey, device: &DeviceId, bytes: &[u8]) -> Option<Sync
     serde_json::from_slice::<SyncLevel>(&plain).ok().filter(|l| l.sound())
 }
 
+/// The name of a device's held-vector receipt in its folder of a shared folder. Not a chunk name, so every build's
+/// chunk listing skips it.
+pub const HELD_FILE: &str = "moth-held";
+const HELD_MAGIC: &[u8; 4] = b"MHD1";
+/// A held receipt larger than this is not read.
+pub const MAX_HELD_BYTES: usize = 64 * 1024;
+
+fn held_aad(device: &DeviceId) -> Vec<u8> {
+    format!("moth-held-1|{}", device.as_str()).into_bytes()
+}
+
+#[derive(Serialize, Deserialize)]
+struct HeldBody {
+    held: BTreeMap<String, u64>,
+}
+
+/// Seals the highest sequence numbers `device` holds for its folder under the sync key, like `moth-about`:
+/// storage sees only ciphertext, and the device id is authenticated so a receipt copied into another device's
+/// folder does not open.
+pub fn seal_held(key: &SyncKey, nonce: [u8; NONCE_LEN], device: &DeviceId, held: &BTreeMap<String, u64>) -> Vec<u8> {
+    let plain = serde_json::to_vec(&HeldBody { held: held.clone() }).unwrap_or_default();
+    let cipher = XChaCha20Poly1305::new(key.as_bytes().as_slice().into());
+    let sealed = cipher.encrypt(XNonce::from_slice(&nonce), AeadPayload { msg: &plain, aad: &held_aad(device) }).unwrap_or_default();
+    let mut out = Vec::with_capacity(HELD_MAGIC.len() + NONCE_LEN + sealed.len());
+    out.extend_from_slice(HELD_MAGIC);
+    out.extend_from_slice(&nonce);
+    out.extend_from_slice(&sealed);
+    out
+}
+
+/// Opens a held-vector receipt read from `device`'s folder; anything that is not a valid receipt of that device
+/// under this key is `None`. Unknown fields a newer build adds are ignored.
+pub fn open_held(key: &SyncKey, device: &DeviceId, bytes: &[u8]) -> Option<BTreeMap<String, u64>> {
+    if bytes.len() > MAX_HELD_BYTES || bytes.len() < HELD_MAGIC.len() + NONCE_LEN || &bytes[..HELD_MAGIC.len()] != HELD_MAGIC {
+        return None;
+    }
+    let nonce = &bytes[HELD_MAGIC.len()..HELD_MAGIC.len() + NONCE_LEN];
+    let cipher = XChaCha20Poly1305::new(key.as_bytes().as_slice().into());
+    let plain = cipher.decrypt(XNonce::from_slice(nonce), AeadPayload { msg: &bytes[HELD_MAGIC.len() + NONCE_LEN..], aad: &held_aad(device) }).ok()?;
+    let body: HeldBody = serde_json::from_slice(&plain).ok()?;
+    if body.held.len() > MAX_DEVICES || !body.held.keys().all(|k| DeviceId::new(k).is_ok()) {
+        return None;
+    }
+    Some(body.held)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -258,7 +307,35 @@ mod tests {
     }
 
     #[test]
-    fn the_advert_name_is_never_taken_for_a_chunk() {
+    fn a_held_receipt_opens_only_for_its_own_device_under_the_same_key_and_rejects_bad_keys() {
+        let (key, other) = (SyncKey::from_bytes([3; 32]), SyncKey::from_bytes([4; 32]));
+        let (pc, deck) = (DeviceId::new("pc").unwrap(), DeviceId::new("deck").unwrap());
+        let held = BTreeMap::from([("pc".to_string(), 12u64), ("origin-pc".to_string(), 5)]);
+        let sealed = seal_held(&key, [7; NONCE_LEN], &pc, &held);
+        assert_eq!(open_held(&key, &pc, &sealed), Some(held.clone()));
+        assert_eq!(open_held(&other, &pc, &sealed), None, "another sync code");
+        assert_eq!(open_held(&key, &deck, &sealed), None, "copied into another device's folder");
+        assert_eq!(open_held(&key, &pc, b"MHD1short"), None);
+        assert_eq!(open_held(&key, &pc, &vec![0; MAX_HELD_BYTES + 1]), None);
+        let mut flipped = sealed.clone();
+        *flipped.last_mut().unwrap() ^= 1;
+        assert_eq!(open_held(&key, &pc, &flipped), None);
+        assert!(!sealed.windows(9).any(|w| w == b"origin-pc"), "storage sees only ciphertext");
+
+        let bad = BTreeMap::from([("BAD ID!".to_string(), 1u64)]);
+        let sealed_bad = seal_held(&key, [8; NONCE_LEN], &pc, &bad);
+        assert_eq!(open_held(&key, &pc, &sealed_bad), None, "invalid device id rejected");
+
+        let cipher = XChaCha20Poly1305::new(key.as_bytes().as_slice().into());
+        let newer = br#"{"held":{"pc":12},"extra":true}"#;
+        let body = cipher.encrypt(XNonce::from_slice(&[2; NONCE_LEN]), AeadPayload { msg: newer, aad: &held_aad(&pc) }).unwrap();
+        let file = [HELD_MAGIC.as_slice(), &[2; NONCE_LEN], &body].concat();
+        assert_eq!(open_held(&key, &pc, &file), Some(BTreeMap::from([("pc".to_string(), 12u64)])));
+    }
+
+    #[test]
+    fn the_advert_and_receipt_names_are_never_taken_for_a_chunk() {
         assert!(crate::events::chunk::parse_chunk_name(ABOUT_FILE).is_none());
+        assert!(crate::events::chunk::parse_chunk_name(HELD_FILE).is_none());
     }
 }

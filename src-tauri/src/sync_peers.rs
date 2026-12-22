@@ -38,18 +38,78 @@ fn drop_key(conn: &Connection, key: &str) -> Result<()> {
     Ok(())
 }
 
-/// Records that this device just finished an exchange with `device` over the network. `held` is what this
-/// device holds afterwards, which is also what the other one holds, so "behind by" has a real baseline.
-/// Never fails the pass: the ledger is only for the status screen.
-pub(crate) fn note_reached(conn: &Connection, device: &str, held: &BTreeMap<String, u64>) {
-    let now = chrono::Utc::now().timestamp();
+fn parse_seen(raw: String) -> Option<(i64, Via)> {
+    let (ts, tag) = match raw.split_once('|') {
+        Some((t, v)) => (t, v),
+        None => (raw.as_str(), "lan"),
+    };
+    let at = ts.parse::<i64>().ok()?;
+    let via = match tag {
+        "folder" => Via::Folder,
+        _ => Via::Network,
+    };
+    Some((at, via))
+}
+
+fn via_tag(via: Via) -> &'static str {
+    match via {
+        Via::Folder => "folder",
+        Via::Network | Via::Unknown => "lan",
+    }
+}
+
+/// Records that `device` confirmed holding `held` at `at` (unix seconds) over `via`.
+/// The held vector merges per-stream maxima so an older folder receipt never regresses a newer LAN exchange,
+/// and `SEEN` advances monotonically. Never fails the pass: the ledger is only for the status screen and compaction.
+pub(crate) fn note_reached_at(conn: &Connection, device: &str, held: &BTreeMap<String, u64>, at: i64, via: Via) {
+    let owner = owner_of(device);
     let written = (|| -> Result<()> {
-        put(conn, &format!("{SEEN}{}", owner_of(device)), &format!("{now}|lan"))?;
-        put(conn, &format!("{VECTOR}{}", owner_of(device)), &serde_json::to_string(held)?)
+        let seen_key = format!("{SEEN}{owner}");
+        let prev_seen = get(conn, &seen_key)?.and_then(parse_seen);
+        if prev_seen.is_none_or(|(prev, _)| at > prev || (at == prev && via == Via::Network)) {
+            put(conn, &seen_key, &format!("{at}|{}", via_tag(via)))?;
+        }
+        let vec_key = format!("{VECTOR}{owner}");
+        let mut merged: BTreeMap<String, u64> = get(conn, &vec_key)?.and_then(|t| serde_json::from_str(&t).ok()).unwrap_or_default();
+        for (stream, seq) in held {
+            let entry = merged.entry(stream.clone()).or_insert(0);
+            if *seq > *entry {
+                *entry = *seq;
+            }
+        }
+        put(conn, &vec_key, &serde_json::to_string(&merged)?)
     })();
     if let Err(e) = written {
         log::debug!("peer ledger not written reason={}", moth_core::diag_log::value(&format!("{e:#}")));
     }
+}
+
+/// Records that this device just finished an exchange with `device` over the network. `held` is what this
+/// device holds afterwards, which is also what the other one holds, so "behind by" has a real baseline.
+/// Never fails the pass: the ledger is only for the status screen.
+pub(crate) fn note_reached(conn: &Connection, device: &str, held: &BTreeMap<String, u64>) {
+    note_reached_at(conn, device, held, chrono::Utc::now().timestamp(), Via::Network);
+}
+
+/// Records a sealed `moth-held` receipt read from `device`'s shared folder, capping `seen_at` at local now so
+/// a remote file with a future mtime cannot pin `last_seen` ahead of this clock.
+pub(crate) fn note_folder_reached(conn: &Connection, device: &str, held: &BTreeMap<String, u64>, seen_at: i64) {
+    let capped = seen_at.min(chrono::Utc::now().timestamp());
+    note_reached_at(conn, device, held, capped, Via::Folder);
+}
+
+/// Highest sequence number held per non-forgotten stream (applied or held back for clock skew), for `moth-held`.
+pub(crate) fn held_for_receipt(conn: &Connection) -> Result<BTreeMap<String, u64>> {
+    let mut stmt = conn.prepare("SELECT device, max(seq) FROM (SELECT device, seq FROM event_log UNION ALL SELECT device, seq FROM event_held) GROUP BY device")?;
+    let rows = stmt.query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, i64>(1)? as u64)))?;
+    let mut out = BTreeMap::new();
+    for row in rows {
+        let (device, seq) = row?;
+        if !is_forgotten(conn, &device) {
+            out.insert(device, seq);
+        }
+    }
+    Ok(out)
 }
 
 /// Remembers the newest chunk format a device was seen writing, when it is newer than this Moth reads, and the
@@ -344,29 +404,28 @@ fn newest_event(conn: &Connection, device: &str) -> Result<Option<i64>> {
     Ok(ms.filter(|m| *m > 0).map(|m| m / 1000))
 }
 
-/// The newest word from a device and how it arrived: the network ledger, a chunk it left in the shared
-/// folder, or (for a folder device, which never says when it read ours) the newest change we hold from it.
+/// The newest word from a device and how it arrived: the peer ledger (network exchange or folder receipt),
+/// a chunk it left in the shared folder, or the newest change we hold from it.
 pub(crate) fn heard_from(conn: &Connection, folder: Option<&Path>, device: &str) -> Result<Option<(i64, Via)>> {
-    let lan = get(conn, &format!("{SEEN}{device}"))?.and_then(|t| t.split('|').next()?.parse::<i64>().ok());
+    let seen = get(conn, &format!("{SEEN}{device}"))?.and_then(parse_seen);
     let chunk = folder.and_then(|f| newest_chunk(f, device));
     let event = newest_event(conn, device)?;
-    Ok(match (lan, chunk, event) {
-        (Some(l), Some(c), _) if l >= c => Some((l, Via::Network)),
-        (Some(l), None, _) => Some((l, Via::Network)),
+    Ok(match (seen, chunk, event) {
+        (Some((s, via)), Some(c), _) if s >= c => Some((s, via)),
+        (Some((s, via)), None, _) => Some((s, via)),
         (_, Some(c), _) => Some((c, Via::Folder)),
         (None, None, Some(e)) => Some((e, Via::Unknown)),
         (None, None, None) => None,
     })
 }
 
-fn behind_by(conn: &Connection, device: &str, mine: &BTreeMap<String, u64>, last_seen: Option<i64>, own: &str) -> Result<u32> {
+/// Exact number of changes we hold that `device` has not confirmed holding via a LAN exchange or a sealed
+/// folder `moth-held` receipt. Without a receipt, answers `0` rather than fabricating a guess from file mtime.
+fn behind_by(conn: &Connection, device: &str, mine: &BTreeMap<String, u64>) -> Result<u32> {
     let known: Option<BTreeMap<String, u64>> = get(conn, &format!("{VECTOR}{device}"))?.and_then(|t| serde_json::from_str(&t).ok());
     let count = match known {
         Some(vector) => mine.iter().filter(|(d, _)| owner_of(d) != device).map(|(d, seq)| seq.saturating_sub(vector.get(d).copied().unwrap_or(0))).sum::<u64>(),
-        None => {
-            let since_ms = last_seen.unwrap_or(0).saturating_mul(1000);
-            conn.query_row("SELECT count(*) FROM event_log INDEXED BY event_log_stamp WHERE wall_ms > ?1 AND device = ?2", rusqlite::params![since_ms, own], |r| r.get::<_, i64>(0))? as u64
-        }
+        None => 0,
     };
     Ok(count.min(u32::MAX as u64) as u32)
 }
@@ -390,7 +449,6 @@ pub fn roster(conn: &Connection, now_secs: i64) -> Result<Roster> {
     let folder = crate::device_sync::chosen_folder(conn)?;
     let ids = peer_ids(conn)?;
     let mine = held_by_device(conn)?;
-    let own = session_events::device_id(conn)?;
     let profile = crate::repo::load_profile(conn)?.display_name.unwrap_or_default();
     let kinds: Vec<Kind> = std::iter::once(Ok(this_kind())).chain(ids.iter().map(|d| kind_of(conn, d))).collect::<Result<_>>()?;
     let defaults = moth_core::sync_status::default_names(&profile, &kinds);
@@ -405,7 +463,7 @@ pub fn roster(conn: &Connection, now_secs: i64) -> Result<Roster> {
             kind: kinds[n + 1],
             os: os_of(kinds[n + 1]).into(),
             last_seen_secs: last_seen.map(|at| (now_secs - at).max(0)),
-            behind_by: behind_by(conn, id, &mine, last_seen, own.as_str())?,
+            behind_by: behind_by(conn, id, &mine)?,
             via: heard.map_or(Via::Unknown, |(_, via)| via),
             clock_ahead_secs: clock_ahead(conn, id, now_secs)?,
             syncing: false,
@@ -614,5 +672,45 @@ pub(crate) mod tests {
         note_paired(&conn, "dphone", "Phone").unwrap();
         assert!(!is_forgotten(&conn, "dphone"));
         assert!(is_forgotten(&conn, "dother"));
+    }
+
+    #[test]
+    fn without_a_receipt_behind_by_is_zero_rather_than_fabricated_from_mtime() {
+        let conn = mem();
+        theirs(&conn, "ddeck", 1, 1_000_000);
+        let own = session_events::device_id(&conn).unwrap();
+        theirs(&conn, own.as_str(), 1, 5_000_000);
+        theirs(&conn, own.as_str(), 2, 6_000_000);
+        let r = roster(&conn, 10_000).unwrap();
+        let deck = r.peers.iter().find(|p| p.id == "ddeck").unwrap();
+        assert_eq!(deck.behind_by, 0, "no receipt means we do not fabricate behind_by from timestamps");
+    }
+
+    #[test]
+    fn folder_receipt_sets_via_folder_exact_behind_by_and_never_regresses_a_newer_lan_exchange() {
+        let conn = mem();
+        theirs(&conn, "ddeck", 1, 1_000_000);
+        let own = session_events::device_id(&conn).unwrap();
+        theirs(&conn, own.as_str(), 1, 2_000_000);
+        theirs(&conn, own.as_str(), 2, 3_000_000);
+        let now = chrono::Utc::now().timestamp();
+        note_folder_reached(&conn, "ddeck", &BTreeMap::from([(own.as_str().to_string(), 1)]), now - 120);
+        let r = roster(&conn, now).unwrap();
+        let deck = r.peers.iter().find(|p| p.id == "ddeck").unwrap();
+        assert_eq!((deck.via, deck.behind_by), (Via::Folder, 1));
+        assert!(deck.last_seen_secs.unwrap() >= 120);
+
+        // A newer LAN exchange advances the vector and seen timestamp.
+        note_reached(&conn, "ddeck", &BTreeMap::from([(own.as_str().to_string(), 2)]));
+        // Re-reading an older folder receipt must not regress either `via`, `last_seen`, or `behind_by`.
+        note_folder_reached(&conn, "ddeck", &BTreeMap::from([(own.as_str().to_string(), 1)]), now - 300);
+        let r2 = roster(&conn, now + 5).unwrap();
+        let deck2 = r2.peers.iter().find(|p| p.id == "ddeck").unwrap();
+        assert_eq!((deck2.via, deck2.behind_by), (Via::Network, 0));
+
+        // A future file mtime is capped at local now.
+        note_folder_reached(&conn, "ddeck", &BTreeMap::from([(own.as_str().to_string(), 2)]), now + 86_400);
+        let (seen_at, _) = heard_from(&conn, None, "ddeck").unwrap().unwrap();
+        assert!(seen_at <= chrono::Utc::now().timestamp() + 1);
     }
 }

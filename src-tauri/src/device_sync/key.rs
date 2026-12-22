@@ -48,6 +48,16 @@ pub fn adopt_key(path: &Path, code: &str) -> Result<SyncKey> {
     Ok(key)
 }
 
+/// Replaces this profile's sync key with a fresh random one, revoking access for devices holding the old code.
+pub fn rotate_key(path: &Path) -> Result<SyncKey> {
+    let key = SyncKey::from_bytes(random_bytes());
+    let _one_at_a_time = KEY_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    save_key(path, &key)?;
+    KEY_GENERATION.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+    log::info!("pairing key rotated fingerprint={}", moth_core::diag_log::short_id(&key.fingerprint()));
+    Ok(key)
+}
+
 pub(crate) fn key_path(data_dir: &Path) -> PathBuf {
     data_dir.join("sync_key")
 }

@@ -170,4 +170,19 @@ describe("DeviceSync", () => {
     finish();
     await waitFor(() => expect(screen.getByRole("button", { name: "Show code" })).toBeEnabled());
   });
+
+  it("New code asks first, cancels on Keep my key, and shows the fresh code on confirm", async () => {
+    const api = fixtureApi();
+    const rotate = vi.spyOn(api, "rotateSyncCode");
+    const user = setup(api);
+    await user.click(await screen.findByRole("button", { name: "New code" }));
+    expect(rotate).not.toHaveBeenCalled();
+    await user.click(await screen.findByRole("button", { name: "Keep my key" }));
+    expect(rotate).not.toHaveBeenCalled();
+    await user.click(screen.getByRole("button", { name: "New code" }));
+    await user.click(await screen.findByRole("button", { name: "Change sync code" }));
+    expect(rotate).toHaveBeenCalledTimes(1);
+    expect(await screen.findByTestId("sync-code")).toHaveTextContent("9Z9Z");
+    expect(screen.getByText("Done. Enter the new code on your other devices.")).toBeInTheDocument();
+  });
 });

@@ -337,7 +337,7 @@ export interface Commands {
   get_sync_status: { args: null; result: SyncStatusView };
   ask_sync_resend: { args: { device: string }; result: string };
   rename_sync_device: { args: { id: string; name: string }; result: SyncStatusView };
-  forget_sync_device: { args: { id: string }; result: SyncStatusView };
+  forget_sync_device: { args: { id: string; rotate?: boolean | null }; result: SyncStatusView };
   sync_use_detected_folder: { args: null; result: SyncStatusView };
   sync_network_toggle: { args: { on: boolean }; result: SyncStatusView };
   year_session_edit: { args: { edit: YearSessionEdit; query?: YearQuery | null }; result: YearChange };
@@ -432,6 +432,7 @@ export interface Commands {
   sync_now: { args: null; result: DeviceSyncOutcome };
   sync_show_code: { args: null; result: string };
   sync_enter_code: { args: { code: string }; result: void };
+  sync_rotate_code: { args: null; result: string };
   sync_lan_set: { args: { listen: boolean; peers: Array<string> }; result: SyncView };
   pairing_status: { args: null; result: PairingView | null };
   pairing_open: { args: { mode: string }; result: PairingView | null };

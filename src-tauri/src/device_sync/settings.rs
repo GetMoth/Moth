@@ -175,11 +175,39 @@ pub fn sync_show_code_now(state: State<AppState>, wiping: State<crate::wiping::W
 
 #[tauri::command]
 pub async fn sync_enter_code(app: tauri::AppHandle, code: String) -> IpcResult<()> {
-    crate::writer::run(&app, "sync_enter_code", move |app| sync_enter_code_now(tauri::Manager::state(app), tauri::Manager::state(app), code)).await
+    crate::writer::run(&app, "sync_enter_code", move |app| {
+        sync_enter_code_now(tauri::Manager::state(app), tauri::Manager::state(app), code)?;
+        crate::lan_sync::reannounce(app);
+        Ok(())
+    })
+    .await
 }
 
 pub fn sync_enter_code_now(state: State<AppState>, wiping: State<crate::wiping::Wiping>, code: String) -> Result<(), String> {
     wiping.check()?;
     adopt_key(&key_path(&state.data_dir), &code).map_err(|e| e.to_string())?;
     crate::sync_peers::forget_none(&state.open()?).map_err(|e| e.to_string())
+}
+
+/// Replaces this device's sync code with a fresh one, clears this device's old-key chunks from any chosen
+/// shared folder, and re-announces mDNS under the new code. Returns the new code so the user can enter it on
+/// their remaining devices.
+#[tauri::command]
+pub async fn sync_rotate_code(app: tauri::AppHandle) -> IpcResult<String> {
+    crate::writer::run(&app, "sync_rotate_code", move |app| {
+        let code = sync_rotate_code_now(tauri::Manager::state(app), tauri::Manager::state(app))?;
+        crate::lan_sync::reannounce(app);
+        crate::phone_glance::nudge(app);
+        Ok(code)
+    })
+    .await
+}
+
+pub fn sync_rotate_code_now(state: State<AppState>, wiping: State<crate::wiping::Wiping>) -> Result<String, String> {
+    wiping.check()?;
+    let key = rotate_key(&key_path(&state.data_dir)).map_err(|e| e.to_string())?;
+    if let Ok(conn) = state.open() {
+        clear_own_folder_streams(&conn);
+    }
+    Ok(key.to_code())
 }

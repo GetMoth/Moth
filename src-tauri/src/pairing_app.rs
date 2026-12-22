@@ -105,6 +105,7 @@ impl Effects for AppEffects {
     fn adopt_key(&self, code: &str) -> Result<()> {
         let state = self.state().ok_or_else(|| anyhow::anyhow!("the app is closing"))?;
         crate::device_sync::adopt_key(&crate::device_sync::key_path(&state.data_dir), code)?;
+        crate::lan_sync::reannounce(&self.app);
         Ok(())
     }
 

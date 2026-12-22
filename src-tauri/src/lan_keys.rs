@@ -259,4 +259,24 @@ mod tests {
         assert!(!usable("steam_api_key", "ABCDEF"));
         assert!(usable(igdb_key::FIELD, IGDB));
     }
+
+    #[test]
+    fn a_forgotten_device_gets_and_pushes_no_keys() {
+        let (pc_dir, phone_dir) = (scratch("forgot-pc"), scratch("forgot-phone"));
+        crate::secrets::save(&pc_dir.join(itad_key::FIELD), b"itad-key_1").unwrap();
+        crate::secrets::save(&phone_dir.join(sgdb_key::FIELD), b"phone-sgdb").unwrap();
+        let server = mem();
+        crate::sync_peers::forget(&server, "dphone").unwrap();
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let addr = listener.local_addr().unwrap();
+        let pc_dir_c = pc_dir.clone();
+        let handle = std::thread::spawn(move || {
+            let (stream, _) = listener.accept().unwrap();
+            crate::lan_sync::serve_in_with_keys(&server, &key(1), stream, &pc_dir_c.join("art"), &pc_dir_c, &Wiping::default())
+        });
+        assert_eq!(fetch(&key(1), addr, "dphone", &phone_dir, &Wiping::default()).unwrap(), 0);
+        handle.join().unwrap().unwrap();
+        assert_eq!(text(&phone_dir, itad_key::FIELD), None, "forgotten peer gets no service keys");
+        assert_eq!(text(&pc_dir, sgdb_key::FIELD), None, "forgotten peer cannot push service keys");
+    }
 }

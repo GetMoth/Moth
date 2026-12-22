@@ -18,6 +18,7 @@ export function useDeviceRows({ syncTitle, onOpenSync }: { syncTitle: string; on
   const [error, setError] = useState<string | null>(null);
   const [opened, setOpened] = useState<string | null>(null);
   const [forgetting, setForgetting] = useState<string | null>(null);
+  const [rotateKey, setRotateKey] = useState(false);
   const issued = useRef(0);
   const applied = useRef(0);
   const take = useCallback((id: number, next: SyncStatusView) => {
@@ -68,6 +69,10 @@ export function useDeviceRows({ syncTitle, onOpenSync }: { syncTitle: string; on
   const rename = (device: string, name: string) => api.renameSyncDevice(device, name).then((v) => (take(++issued.current, v), null), (e: unknown) => messageOf(e));
   const open = view?.devices.find((d) => d.id === opened) ?? null;
   const forget = view?.devices.find((d) => d.id === forgetting) ?? null;
+  const closeForget = () => {
+    setForgetting(null);
+    setRotateKey(false);
+  };
   return { view, error: error ?? failedText, rows: view && (
     <>
       {view.devices.map((d) => (
@@ -84,22 +89,23 @@ export function useDeviceRows({ syncTitle, onOpenSync }: { syncTitle: string; on
           </span>
         </button>
       ))}
-      {open && !forgetting && <DeviceSheet key={open.id} device={open} onClose={() => setOpened(null)} onRename={(name) => rename(open.id, name)} onForget={() => setForgetting(open.id)} />}
+      {open && !forgetting && <DeviceSheet key={open.id} device={open} onClose={() => setOpened(null)} onRename={(name) => rename(open.id, name)} onForget={() => { setRotateKey(false); setForgetting(open.id); }} />}
       {forget?.forget && (
         <Dialog
           title={forget.forget.title}
-          onClose={() => setForgetting(null)}
+          onClose={closeForget}
           actions={
             <>
-              <Button variant="ghost" onClick={() => setForgetting(null)}>
+              <Button variant="ghost" onClick={closeForget}>
                 {forget.forget.cancel}
               </Button>
               <Button
                 variant="secondary"
                 onClick={() => {
-                  setForgetting(null);
+                  const shouldRotate = rotateKey;
+                  closeForget();
                   setOpened(null);
-                  api.forgetSyncDevice(forget.id).then(
+                  api.forgetSyncDevice(forget.id, shouldRotate).then(
                     (v) => take(++issued.current, v),
                     (e: unknown) => setError(messageOf(e)),
                   );
@@ -111,6 +117,13 @@ export function useDeviceRows({ syncTitle, onOpenSync }: { syncTitle: string; on
           }
         >
           <p className="rp-intro">{forget.forget.text}</p>
+          <label className="st-forget-rotate">
+            <input type="checkbox" checked={rotateKey} onChange={(e) => setRotateKey(e.target.checked)} />
+            <span className="st-forget-rotate-text">
+              <span className="st-forget-rotate-label">{t("Also change sync code")}</span>
+              <span className="st-forget-rotate-hint">{t("Use this if the device was lost or sold. Your other devices will need the new code.")}</span>
+            </span>
+          </label>
         </Dialog>
       )}
     </>

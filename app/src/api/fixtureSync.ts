@@ -113,7 +113,7 @@ function sampleRows(): DecisionRow[] {
 
 const DECISION_TEXT = { heading: "Needs your decision", intro: "Two devices recorded the same moment. Choose what to keep.", done: "Done. Both devices will get this.", empty: "Nothing needs your decision." };
 
-export function syncFixture(): Pick<MothApi, "getSyncView" | "pickSyncFolder" | "clearSyncFolder" | "setSyncNetwork" | "connectDrive" | "disconnectDrive" | "syncDevicesNow" | "showSyncCode" | "enterSyncCode" | "getSessionTwins" | "resolveSessionTwins" | "mergeIdenticalTwins" | "getSyncStatus" | "renameSyncDevice" | "forgetSyncDevice" | "syncUseDetectedFolder" | "syncNetworkToggle" | "askSyncResend"> {
+export function syncFixture(): Pick<MothApi, "getSyncView" | "pickSyncFolder" | "clearSyncFolder" | "setSyncNetwork" | "connectDrive" | "disconnectDrive" | "syncDevicesNow" | "showSyncCode" | "enterSyncCode" | "rotateSyncCode" | "getSessionTwins" | "resolveSessionTwins" | "mergeIdenticalTwins" | "getSyncStatus" | "renameSyncDevice" | "forgetSyncDevice" | "syncUseDetectedFolder" | "syncNetworkToggle" | "askSyncResend"> {
   const wanted = scene();
   const frameName = wanted?.startsWith("sync-") ? wanted.slice(5) : "ok";
   const base = frameView(frameName);
@@ -124,6 +124,7 @@ export function syncFixture(): Pick<MothApi, "getSyncView" | "pickSyncFolder" | 
   let network = base.ways.network.on;
   let chosen = false;
   let problems = lastSyncProblems();
+  let code = CODE;
   const viewOf = (): DecisionsView => ({ heading: text.heading, intro: text.intro, done: text.done, empty: text.empty, rows: structuredClone(rows), merge_all: null });
   const statusOf = (): SyncStatusView => ({
     ...base,
@@ -145,7 +146,8 @@ export function syncFixture(): Pick<MothApi, "getSyncView" | "pickSyncFolder" | 
       devices = devices.map((d) => (d.id === id || (id === "this" && d.this_device) ? { ...d, name: name.trim() } : d));
       return Promise.resolve(statusOf());
     },
-    forgetSyncDevice: (id) => {
+    forgetSyncDevice: (id, rotate) => {
+      if (rotate) code = `${CODE.slice(0, -4)}9Z9Z`;
       devices = devices.filter((d) => d.id !== id);
       return Promise.resolve(statusOf());
     },
@@ -200,7 +202,11 @@ export function syncFixture(): Pick<MothApi, "getSyncView" | "pickSyncFolder" | 
       const name = devices.find((d) => d.id === device)?.name ?? device;
       return Promise.resolve(`Asked ${name} to send again. Moth syncs when it answers.`);
     },
-    showSyncCode: () => Promise.resolve(CODE),
-    enterSyncCode: (code) => (code.trim().length < 8 ? Promise.reject(new Error("That code is not valid.")) : Promise.resolve()),
+    showSyncCode: () => Promise.resolve(code),
+    enterSyncCode: (next) => (next.trim().length < 8 ? Promise.reject(new Error("That code is not valid.")) : Promise.resolve()),
+    rotateSyncCode: () => {
+      code = `${CODE.slice(0, -4)}9Z9Z`;
+      return Promise.resolve(code);
+    },
   };
 }
