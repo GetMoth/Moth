@@ -128,6 +128,9 @@ pub(crate) fn block_passes() -> std::sync::RwLockWriteGuard<'static, ()> {
 }
 
 fn auto_merge_notices(conn: &Connection) -> Vec<moth_core::data_changed::DataNotice> {
+    if !crate::data_changed::can_notify() {
+        return Vec::new();
+    }
     match crate::session_twins::auto_merge_after_sync(conn) {
         Ok(Some((text, targets))) => {
             log::info!("sync auto-merged identical_pairs={}", targets.len());

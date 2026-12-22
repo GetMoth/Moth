@@ -18,6 +18,11 @@ pub fn app() -> Option<tauri::AppHandle> {
     APP.get().cloned()
 }
 
+/// Whether a notice can reach the person: Android's background job runs without the app.
+pub fn can_notify() -> bool {
+    cfg!(test) || APP.get().is_some()
+}
+
 /// Tells the page which areas a background pass changed. Nothing is sent for an empty list.
 pub fn announce(areas: Vec<DataArea>) {
     announce_with(areas, Vec::new());
