@@ -3,7 +3,7 @@ use std::collections::HashSet;
 use crate::data_io::{name_key, MAX_NAME_CHARS};
 use crate::library_import::bottles::{is_too_large, BottleFile, BottlesFiles};
 use crate::library_import::yaml::{self, Node};
-use crate::library_import::is_launcher;
+use crate::library_import::{is_launcher, MAX_GAMES};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct BottlesGame {
@@ -42,6 +42,12 @@ fn resolve_unix_path(raw: &str, base: &str, bottle_folder: Option<&str>) -> Opti
     let bottle = bottle_folder.filter(|b| !b.is_empty())?;
     let rest = rest.replace('\\', "/");
     let rest = rest.trim_start_matches('/');
+    if rest.is_empty() {
+        return None;
+    }
+    if bottle.starts_with('/') {
+        return Some(format!("{}/drive_c/{rest}", bottle.trim_end_matches('/')));
+    }
     let base = base.trim_end_matches('/');
     Some(format!("{base}/bottles/{bottle}/drive_c/{rest}"))
 }
@@ -70,6 +76,9 @@ struct Reader<'a> {
 
 impl<'a> Reader<'a> {
     fn program(&mut self, bottle: &str, bottle_folder: Option<&str>, program: &Node) {
+        if self.out.len() >= MAX_GAMES {
+            return;
+        }
         let exe_field = path_text(program.get("executable"));
         let path_field = path_text(program.get("path"));
         let folder_field = path_text(program.get("folder"));
@@ -100,7 +109,7 @@ impl<'a> Reader<'a> {
             (Some(dir), Some(exe)) if !exe.is_empty() => Some(format!("{}/{exe}", dir.trim_end_matches('/'))),
             _ => None,
         });
-        let id = raw_id.as_deref().map(slug).filter(|s| !s.is_empty()).unwrap_or_else(|| key);
+        let id = raw_id.as_deref().map(slug).filter(|s| !s.is_empty()).unwrap_or(key);
         self.out.push(BottlesGame { id, name, directory: resolved_dir, executable });
     }
 
@@ -197,6 +206,47 @@ External_Programs:
                     name: "Hades".into(),
                     directory: Some("/home/mira/Games/Hades".into()),
                     executable: Some("/home/mira/Games/Hades/x64/Hades.exe".into()),
+                },
+            ]
+        );
+    }
+
+    #[test]
+    fn resolves_absolute_custom_bottle_paths_and_rejects_bare_drive_root() {
+        let files = BottlesFiles {
+            bottles: vec![BottleFile {
+                folder: "/mnt/games/CustomBottle".into(),
+                text: r#"Name: Custom
+External_Programs:
+    p1:
+        id: hollow-id
+        name: Hollow Knight
+        path: C:\Games\Hollow\hollow.exe
+        executable: hollow.exe
+    p2:
+        id: root-id
+        name: Root Only
+        path: C:\
+"#
+                .into(),
+            }],
+            ..BottlesFiles::default()
+        };
+        let found = games(&files, "/home/mira/.local/share/bottles");
+        assert_eq!(
+            found,
+            vec![
+                BottlesGame {
+                    id: "hollow-id".into(),
+                    name: "Hollow Knight".into(),
+                    directory: Some("/mnt/games/CustomBottle/drive_c/Games/Hollow".into()),
+                    executable: Some("/mnt/games/CustomBottle/drive_c/Games/Hollow/hollow.exe".into()),
+                },
+                BottlesGame {
+                    id: "root-id".into(),
+                    name: "Root Only".into(),
+                    directory: None,
+                    executable: None,
                 },
             ]
         );

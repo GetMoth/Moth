@@ -559,7 +559,7 @@ fn resolve_sibling(base: &Path, relative: &str) -> Option<PathBuf> {
     let parent = base.parent()?;
     let normalized = relative.replace('\\', "/");
     let rel = Path::new(&normalized);
-    if rel.is_absolute() || normalized.starts_with('/') || normalized.contains(':') {
+    if rel.is_absolute() || normalized.starts_with('/') || normalized.as_bytes().get(1) == Some(&b':') {
         return None;
     }
     let mut out = parent.to_path_buf();
@@ -586,25 +586,14 @@ fn ps2_serial_of(file: &Path) -> Option<String> {
     emulation::ps2_serial(&String::from_utf8_lossy(&text))
 }
 
-/// The serial DuckStation keys a PS1 disc by: follows `.m3u` -> `.cue` -> `.bin`/`.iso`, detects cooked 2048 or
-/// raw 2352 CD-ROM sectors from the primary volume descriptor at LBA 16, and reads `BOOT` from `SYSTEM.CNF`.
-fn ps1_serial_of(file: &Path) -> Option<String> {
+fn ps1_disc_serial(disc: &Path) -> Option<String> {
     use crate::bounded::{read_at, read_file_text, LAUNCHER_FILE};
-    let ext = file.extension()?.to_str()?;
-    let target = if ext.eq_ignore_ascii_case("m3u") {
-        let text = read_file_text(file, LAUNCHER_FILE).ok()?;
-        let disc = resolve_sibling(file, emulation::m3u_first_disc(&text)?)?;
-        if disc.extension().is_some_and(|e| e.eq_ignore_ascii_case("cue")) {
-            let cue = read_file_text(&disc, LAUNCHER_FILE).ok()?;
-            resolve_sibling(&disc, emulation::cue_first_file(&cue)?)?
-        } else {
-            disc
-        }
-    } else if ext.eq_ignore_ascii_case("cue") {
-        let cue = read_file_text(file, LAUNCHER_FILE).ok()?;
-        resolve_sibling(file, emulation::cue_first_file(&cue)?)?
+    let ext = disc.extension()?.to_str()?;
+    let target = if ext.eq_ignore_ascii_case("cue") {
+        let cue = read_file_text(disc, LAUNCHER_FILE).ok()?;
+        resolve_sibling(disc, emulation::cue_first_file(&cue)?)?
     } else if ext.eq_ignore_ascii_case("bin") || ext.eq_ignore_ascii_case("iso") {
-        file.to_path_buf()
+        disc.to_path_buf()
     } else {
         return None;
     };
@@ -617,6 +606,36 @@ fn ps1_serial_of(file: &Path) -> Option<String> {
     let cnf = emulation::iso_find(&dir, "SYSTEM.CNF")?;
     let text = read_iso_extent(&target, layout, cnf, emulation::PS2_CNF_CAP)?;
     emulation::ps2_serial(&String::from_utf8_lossy(&text))
+}
+
+/// Every unique serial DuckStation keys a PS1 game by: follows `.m3u` across all discs -> `.cue` -> `.bin`/`.iso`,
+/// detects cooked 2048 or raw 2352 CD-ROM sectors from the primary volume descriptor at LBA 16, and reads `BOOT` from `SYSTEM.CNF`.
+fn ps1_serials_of(file: &Path) -> Vec<String> {
+    use crate::bounded::{read_file_text, LAUNCHER_FILE};
+    let Some(ext) = file.extension().and_then(|e| e.to_str()) else {
+        return Vec::new();
+    };
+    if ext.eq_ignore_ascii_case("m3u") {
+        let Ok(text) = read_file_text(file, LAUNCHER_FILE) else {
+            return Vec::new();
+        };
+        let mut seen = HashSet::new();
+        let mut out = Vec::new();
+        for entry in emulation::m3u_discs(&text) {
+            if let Some(serial) = resolve_sibling(file, entry).and_then(|disc| ps1_disc_serial(&disc)) {
+                if seen.insert(serial.clone()) {
+                    out.push(serial);
+                }
+            }
+        }
+        return out;
+    }
+    ps1_disc_serial(file).into_iter().collect()
+}
+
+#[cfg(test)]
+fn ps1_serial_of(file: &Path) -> Option<String> {
+    ps1_serials_of(file).into_iter().next()
 }
 
 /// The minutes in one `.lrtl` log, when its name is one of `stems`.
@@ -711,7 +730,10 @@ fn played_before(conn: &Connection, dirs: &PlayDirs) -> anyhow::Result<HashMap<S
         }
     }
     if !duckstation.is_empty() {
-        let serials = games.iter().filter(|(appid, _)| emulation::system_of(appid) == Some(System::Ps1)).filter_map(|(appid, file)| Some((ps1_serial_of(Path::new(file))?, appid.clone())));
+        let serials = games
+            .iter()
+            .filter(|(appid, _)| emulation::system_of(appid) == Some(System::Ps1))
+            .flat_map(|(appid, file)| ps1_serials_of(Path::new(file)).into_iter().map(move |serial| (serial, appid.clone())));
         for (serial, appid) in emulation::unique_keys(serials) {
             if let Some(minutes) = duckstation.get(&serial) {
                 *played.entry(appid).or_default() += minutes;
@@ -761,7 +783,7 @@ fn disc_id_played(games: &[(String, String)], (system, folder, key, file): (Syst
     found.into_iter()
 }
 
-fn record_played_before(conn: &Connection) {
+pub(crate) fn record_played_before(conn: &Connection) {
     let today = chrono::Local::now().date_naive().to_string();
     let recorded = played_before(
         conn,
@@ -825,9 +847,22 @@ fn dismiss_folder(conn: &Connection, path: &str) {
 
 fn undismiss_folder(conn: &Connection, path: &str) {
     let mut set = load_dismissed(conn);
-    if set.remove(path) {
+    let before = set.len();
+    set.retain(|p| !same_emu_folder(p, path));
+    if set.len() != before {
         let _ = save_dismissed(conn, &set);
     }
+}
+
+fn canonical_folder_text(path: &str) -> String {
+    std::fs::canonicalize(path)
+        .map(|p| crate::installed_scan::strip_verbatim(&p.to_string_lossy()))
+        .unwrap_or_else(|_| crate::installed_scan::strip_verbatim(path))
+}
+
+fn same_emu_folder(a: &str, b: &str) -> bool {
+    moth_core::installed::folders::same_folder(a, b)
+        || moth_core::installed::folders::same_folder(&canonical_folder_text(a), &canonical_folder_text(b))
 }
 
 fn discover_retroarch_folders(paths: &moth_core::installed::locations::PathEnv) -> Vec<(String, System)> {
@@ -855,13 +890,12 @@ fn discover_retroarch_folders(paths: &moth_core::installed::locations::PathEnv) 
             let stem = file.file_stem().and_then(|s| s.to_str()).unwrap_or("");
             let Ok(text) = crate::bounded::read_file_text(&file, crate::bounded::LIBRARY) else { continue };
             for (folder, system) in emulation::retroarch_playlist_folders(stem, &text) {
-                let p = Path::new(&folder);
-                if !p.is_dir() {
+                let Ok(checked) = crate::installed_scan::check_folder(Path::new(&folder), paths.home.as_deref()) else {
                     continue;
-                }
-                let canon = std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf());
+                };
+                let canon = PathBuf::from(&checked);
                 if seen_folders.insert(canon) {
-                    out.push((crate::installed_scan::strip_verbatim(&folder), system));
+                    out.push((checked, system));
                 }
             }
         }
@@ -869,7 +903,7 @@ fn discover_retroarch_folders(paths: &moth_core::installed::locations::PathEnv) 
     out
 }
 
-fn discover_rom_root_folders(roots: Vec<PathBuf>, seen_folders: &mut HashSet<PathBuf>, out: &mut Vec<(String, System)>) {
+fn discover_rom_root_folders(roots: Vec<PathBuf>, home: Option<&str>, seen_folders: &mut HashSet<PathBuf>, out: &mut Vec<(String, System)>) {
     let mut seen_roots = HashSet::new();
     for root in roots {
         if !root.is_dir() {
@@ -882,22 +916,25 @@ fn discover_rom_root_folders(roots: Vec<PathBuf>, seen_folders: &mut HashSet<Pat
         let Ok(entries) = std::fs::read_dir(&root) else { continue };
         let mut subs: Vec<(String, PathBuf)> = entries
             .flatten()
-            .filter(|e| e.file_type().is_ok_and(|t| t.is_dir()))
+            .filter(|e| e.path().is_dir())
             .map(|e| (e.file_name().to_string_lossy().into_owned(), e.path()))
             .collect();
         subs.sort();
         for (name, sub) in subs {
             let Some(system) = emulation::system_from_folder_name(&name) else { continue };
-            let canon = std::fs::canonicalize(&sub).unwrap_or_else(|_| sub.clone());
+            let Ok(checked) = crate::installed_scan::check_folder(&sub, home) else {
+                continue;
+            };
+            let canon = PathBuf::from(&checked);
             if seen_folders.contains(&canon) {
                 continue;
             }
-            let walked = walk(&sub);
+            let walked = walk(&canon);
             if emulation::games_in(system, &walked.files).is_empty() {
                 continue;
             }
             seen_folders.insert(canon);
-            out.push((crate::installed_scan::strip_verbatim(&sub.to_string_lossy()), system));
+            out.push((checked, system));
         }
     }
 }
@@ -909,7 +946,7 @@ fn discover_emudeck_folders(paths: &moth_core::installed::locations::PathEnv, se
         if let Ok(entries) = std::fs::read_dir("/run/media/deck") {
             let mut extra: Vec<PathBuf> = entries
                 .flatten()
-                .filter(|e| e.file_type().is_ok_and(|t| t.is_dir()))
+                .filter(|e| e.path().is_dir())
                 .map(|e| e.path().join("Emulation/roms"))
                 .collect();
             extra.sort();
@@ -924,7 +961,7 @@ fn discover_emudeck_folders(paths: &moth_core::installed::locations::PathEnv, se
             }
         }
     }
-    discover_rom_root_folders(roots, seen_folders, out);
+    discover_rom_root_folders(roots, paths.home.as_deref(), seen_folders, out);
 }
 
 fn discover_es_de_folders(paths: &moth_core::installed::locations::PathEnv, seen_folders: &mut HashSet<PathBuf>, out: &mut Vec<(String, System)>) {
@@ -938,27 +975,24 @@ fn discover_es_de_folders(paths: &moth_core::installed::locations::PathEnv, seen
             }
         }
     }
-    discover_rom_root_folders(roots, seen_folders, out);
+    discover_rom_root_folders(roots, paths.home.as_deref(), seen_folders, out);
 }
 
 pub fn discover_folders(paths: &moth_core::installed::locations::PathEnv) -> Vec<(String, System)> {
     let mut out = discover_retroarch_folders(paths);
-    let mut seen: HashSet<PathBuf> = out
-        .iter()
-        .map(|(p, _)| std::fs::canonicalize(p).unwrap_or_else(|_| PathBuf::from(p)))
-        .collect();
+    let mut seen: HashSet<PathBuf> = out.iter().map(|(p, _)| PathBuf::from(p)).collect();
     discover_emudeck_folders(paths, &mut seen, &mut out);
     discover_es_de_folders(paths, &mut seen, &mut out);
     out
 }
 
 pub fn sync_discovered_folders(conn: &Connection, paths: &moth_core::installed::locations::PathEnv) -> Result<usize, String> {
-    let existing: HashSet<String> = load_folders(conn).map_err(|e| e.to_string())?.into_iter().map(|(p, _)| p).collect();
-    let dismissed = load_dismissed(conn);
+    let existing: Vec<String> = load_folders(conn).map_err(|e| e.to_string())?.into_iter().map(|(p, _)| p).collect();
+    let dismissed: Vec<String> = load_dismissed(conn).into_iter().collect();
     let now = chrono::Utc::now().to_rfc3339();
     let mut added = 0;
     for (folder, system) in discover_folders(paths) {
-        if existing.contains(&folder) || dismissed.contains(&folder) {
+        if existing.iter().any(|p| same_emu_folder(p, &folder)) || dismissed.iter().any(|p| same_emu_folder(p, &folder)) {
             continue;
         }
         let n = conn
@@ -1704,6 +1738,46 @@ mod tests {
         assert!(game(&conn, "emu:psp:lumines-usa").unwrap().is_some());
 
         std::fs::remove_dir_all(home).ok();
+    }
+
+    #[test]
+    fn resolve_sibling_allows_colons_in_unix_names_and_blocks_drive_prefixes() {
+        let base = Path::new("/roms/ps1/Castlevania.cue");
+        assert_eq!(
+            resolve_sibling(base, "Castlevania: Symphony of the Night.bin"),
+            Some(PathBuf::from("/roms/ps1/Castlevania: Symphony of the Night.bin"))
+        );
+        assert_eq!(resolve_sibling(base, r"C:\secret\disc.bin"), None);
+        assert_eq!(resolve_sibling(base, "C:disc.bin"), None);
+        assert_eq!(resolve_sibling(base, "../escape.bin"), None);
+    }
+
+    #[test]
+    fn duckstation_sums_multi_disc_m3u_playtime_across_all_discs() {
+        let roms = temp("ds-m3u");
+        let ds = temp("ds-data");
+        let discs = roms.join(".discs");
+        std::fs::create_dir_all(&discs).unwrap();
+        std::fs::write(discs.join("FF7 (Disc 1).bin"), to_raw_mode2(&ps2_image("BOOT = cdrom:\\SCUS_941.63;1\r\n"))).unwrap();
+        std::fs::write(discs.join("FF7 (Disc 2).bin"), to_raw_mode2(&ps2_image("BOOT = cdrom:\\SCUS_941.64;1\r\n"))).unwrap();
+        std::fs::write(discs.join("FF7 (Disc 1).cue"), "FILE \"FF7 (Disc 1).bin\" BINARY\n").unwrap();
+        std::fs::write(discs.join("FF7 (Disc 2).cue"), "FILE \"FF7 (Disc 2).bin\" BINARY\n").unwrap();
+        std::fs::write(roms.join("FF7.m3u"), ".discs/FF7 (Disc 1).cue\n.discs/FF7 (Disc 2).cue\n").unwrap();
+        std::fs::write(
+            ds.join("playtime.dat"),
+            format!("{:<32} {:<20} {:<20}\n{:<32} {:<20} {:<20}\n", "SCUS-94163", "3600", "1765500000", "SCUS-94164", "1800", "1765500000"),
+        )
+        .unwrap();
+
+        let conn = crate::db::open(Path::new(":memory:")).unwrap();
+        conn.execute("INSERT INTO emu_folders (path, system, added_at) VALUES (?1, 'ps1', 'x')", [roms.to_string_lossy()]).unwrap();
+        scan(&conn).unwrap();
+        let dirs = PlayDirs { retroarch: vec![], dolphin: vec![], duckstation: vec![ds.clone()], pcsx2: vec![], ppsspp: vec![], rpcs3: vec![] };
+        let played = played_before(&conn, &dirs).unwrap();
+        assert_eq!(played.get("emu:ps1:ff7").copied(), Some(90.0), "both Disc 1 (60m) and Disc 2 (30m) should sum");
+
+        std::fs::remove_dir_all(roms).ok();
+        std::fs::remove_dir_all(ds).ok();
     }
 }
 

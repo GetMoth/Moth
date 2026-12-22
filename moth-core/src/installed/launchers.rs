@@ -1,7 +1,7 @@
-//! "Launchers on this computer" in Settings → Stores (Phase 14a2). Heroic and Lutris are local
-//! launchers, not stores: there is nothing to sign in to, so "connecting" one means Moth finds it,
-//! says so, and uses its games. Pure: the caller says where each launcher was found and how many
-//! games each place holds.
+//! "Launchers on this computer" in Settings → Stores (Phase 14a2). Heroic, Lutris, Bottles and
+//! Faugus Launcher are local launchers, not stores: there is nothing to sign in to, so "connecting"
+//! one means Moth finds it, says so, and uses its games. Pure: the caller says where each launcher
+//! was found and how many games each place holds.
 
 use serde::Serialize;
 

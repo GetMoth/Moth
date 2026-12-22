@@ -177,7 +177,7 @@ impl Run<'_> {
         self.stop.is_some()
     }
 
-    /// What GOG Galaxy's database and Heroic's caches hold (the one with more games per store), read only when GOG or Epic is in scope and has no sign-in.
+    /// What GOG Galaxy's database and Heroic's caches hold (merged per store), read only when GOG or Epic is in scope and has no sign-in.
     fn heroic(&self) -> crate::heroic_library::HeroicLibrary {
         read_heroic(self.pc.as_ref(), self.env.data_dir, &self.conn, self.scope)
     }

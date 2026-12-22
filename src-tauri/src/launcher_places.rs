@@ -1,7 +1,7 @@
-//! Heroic and Lutris for everyone (Phase 14a2): every place either launcher keeps its records,
-//! the person's switch and chosen folder per launcher, and the Settings rows that show them. The
-//! watcher's launcher check and the installed-games scan both read through `discover`, so a
-//! Flatpak, XDG, Windows or macOS install is found by both. See src-tauri/README.md "Launchers on
+//! Local launchers (Heroic, Lutris, Bottles, Faugus Launcher): every place each launcher keeps its
+//! records, the person's switch and chosen folder per launcher, and the Settings rows that show
+//! them. The installed-games scan reads all four through `discover`, while the watcher's launcher
+//! check reads Heroic and Lutris through `enabled_games`. See src-tauri/README.md "Launchers on
 //! this computer".
 
 use crate::ipc::IpcResult;
@@ -143,9 +143,14 @@ pub fn discover(paths: &PathEnv, prefs: &LauncherPrefs, exclude: &[String], all:
         .collect()
 }
 
-/// The games of every launcher that is switched on, for the watcher's launcher check.
+/// The games of Heroic and Lutris when switched on, for the watcher's launcher check.
+/// Bottles and Faugus match existing owned/local games during the installed scan rather than creating `local:*` entries.
 pub fn enabled_games(paths: &PathEnv, prefs: &LauncherPrefs, exclude: &[String]) -> Vec<DiscoveredGame> {
-    discover(paths, prefs, exclude, false).into_iter().flat_map(|f| f.games).collect()
+    discover(paths, prefs, exclude, false)
+        .into_iter()
+        .filter(|f| matches!(f.launcher, Launcher::Heroic | Launcher::Lutris))
+        .flat_map(|f| f.games)
+        .collect()
 }
 
 fn text(p: &Path) -> String {
@@ -325,5 +330,19 @@ mod tests {
         assert!(check_launcher_folder(moth_core::i18n::Lang::English, Launcher::Lutris, &lutris).is_ok());
         assert!(check_launcher_folder(moth_core::i18n::Lang::English, Launcher::Heroic, &lutris).is_err());
         std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn enabled_games_excludes_bottles_and_faugus_while_discover_reads_them() {
+        let home = temp("bf-filter");
+        let faugus = home.join(".config/faugus-launcher");
+        std::fs::create_dir_all(&faugus).unwrap();
+        std::fs::write(faugus.join("games.json"), r#"[{"gameid":"hades","title":"Hades","path":"/games/Hades.exe"}]"#).unwrap();
+        let paths = env(&home, &[]);
+        let prefs = LauncherPrefs::default();
+        assert!(enabled_games(&paths, &prefs, &[]).is_empty(), "Faugus games must not pollute watcher local_games");
+        let found = discover(&paths, &prefs, &[], false);
+        assert!(found.iter().any(|f| f.launcher == Launcher::Faugus && f.games.len() == 1));
+        std::fs::remove_dir_all(home).ok();
     }
 }

@@ -446,7 +446,13 @@ fn xbox(loc: &Locations, scan: &mut Scan) {
 
 fn from_launcher(source: Source, g: DiscoveredGame) -> Found {
     if matches!(source, Source::Bottles | Source::Faugus) {
-        return Found { source, store: None, ids: vec![], name: g.name, path: g.directory, exe: g.executable };
+        let exe = g
+            .executable
+            .as_deref()
+            .and_then(|e| Path::new(e).file_name())
+            .and_then(|n| n.to_str())
+            .map(str::to_string);
+        return Found { source, store: None, ids: vec![], name: g.name, path: g.directory, exe };
     }
     let store = Store::of(&g.appid);
     Found { source, store: Some(store), ids: vec![moth_core::stores::external_id(&g.appid).to_string()], name: g.name, path: g.directory, exe: None }

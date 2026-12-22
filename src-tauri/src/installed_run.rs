@@ -116,12 +116,14 @@ pub fn run_scan(conn: &mut Connection, env: &Env, wiping: &Wiping) -> Result<(Sc
     let previous = store::load_installed(conn).map_err(|e| e.to_string())?;
     let hidden = hidden_appids(conn).map_err(|e| log::warn!("installed scan: could not read game kinds: {e}")).ok();
     let removable = scan.removable();
-    let applied = store::apply_scan_removing(conn, &matching.matched, &now_text(), &removable).map_err(|e| e.to_string())?;
+    let mut applied = store::apply_scan_removing(conn, &matching.matched, &now_text(), &removable).map_err(|e| e.to_string())?;
     store::feed_watcher(conn, &matching.matched, &previous, hidden.as_ref(), removable.epic()).map_err(|e| e.to_string())?;
     match crate::emulators::sync_discovered_folders(conn, &env.paths) {
         Ok(added) if added > 0 => {
-            if let Err(e) = crate::emulators::scan(conn) {
-                log::warn!("emulated scan after folder discovery failed: {e}");
+            applied.changed += added;
+            match crate::emulators::scan(conn) {
+                Ok(_) => crate::emulators::record_played_before(conn),
+                Err(e) => log::warn!("emulated scan after folder discovery failed: {e}"),
             }
         }
         Ok(_) => {}

@@ -63,7 +63,7 @@ pub(super) fn check_wishlist_release_alerts(conn: &Connection, ctx: &WatchCtx, t
     Ok(())
 }
 
-/// Heroic's and Lutris's games, from every place either keeps its records (Phase 14a2).
+/// Heroic's and Lutris's games and playtime, from every place either keeps its records (Bottles and Faugus match existing library games in the installed scan).
 pub(super) fn sync_launchers(conn: &mut Connection, repo_root: &Path) -> anyhow::Result<()> {
     let exclude: Vec<String> = bridge::read_epic_wine_prefix(repo_root)?.into_iter().collect();
     let prefs = crate::launcher_places::load(conn)?;

@@ -817,7 +817,7 @@ pub fn iso_sector_at(layout: IsoLayout, lba: u64) -> Option<u64> {
 /// The first track file named by a `.cue` sheet (`FILE "Disc 1.bin" BINARY` or unquoted `FILE disc.bin BINARY`).
 pub fn cue_first_file(text: &str) -> Option<&str> {
     for raw in text.lines() {
-        let line = raw.trim().trim_start_matches('\u{feff}');
+        let line = raw.trim_start_matches('\u{feff}').trim();
         let Some(rest) = line.get(..4).filter(|h| h.eq_ignore_ascii_case("FILE")).and_then(|_| line.get(4..)) else {
             continue;
         };
@@ -838,11 +838,18 @@ pub fn cue_first_file(text: &str) -> Option<&str> {
     None
 }
 
+/// Every disc entry in a `.m3u` playlist (non-empty, non-comment lines), bounded to 16 discs.
+pub fn m3u_discs(text: &str) -> Vec<&str> {
+    text.lines()
+        .map(|l| l.trim_start_matches('\u{feff}').trim())
+        .filter(|l| !l.is_empty() && !l.starts_with('#'))
+        .take(16)
+        .collect()
+}
+
 /// The first disc entry in a `.m3u` playlist (first non-empty, non-comment line).
 pub fn m3u_first_disc(text: &str) -> Option<&str> {
-    text.lines()
-        .map(|l| l.trim().trim_start_matches('\u{feff}'))
-        .find(|l| !l.is_empty() && !l.starts_with('#'))
+    m3u_discs(text).into_iter().next()
 }
 
 fn le32(b: &[u8], at: usize) -> Option<u32> {
@@ -930,8 +937,22 @@ pub fn system_from_core_path(core_path: &str) -> Option<System> {
     System::ALL.into_iter().find(|s| s.cores().iter().any(|c| c.eq_ignore_ascii_case(core)))
 }
 
+fn strip_retroarch_archive_member(raw_path: &str) -> &str {
+    let mut search_from = 0;
+    while let Some(rel) = raw_path[search_from..].find('#') {
+        let idx = search_from + rel;
+        let before = &raw_path[..idx];
+        let tail = before.rsplit(['/', '\\']).next().unwrap_or(before).to_ascii_lowercase();
+        if tail.ends_with(".zip") || tail.ends_with(".7z") || tail.ends_with(".apk") {
+            return before;
+        }
+        search_from = idx + 1;
+    }
+    raw_path
+}
+
 fn playlist_parent_dir(raw_path: &str) -> Option<String> {
-    let without_archive = raw_path.split('#').next().unwrap_or(raw_path).trim();
+    let without_archive = strip_retroarch_archive_member(raw_path).trim();
     if without_archive.is_empty() {
         return None;
     }
@@ -947,14 +968,15 @@ fn playlist_parent_dir(raw_path: &str) -> Option<String> {
 pub fn retroarch_playlist_folders(playlist_stem: &str, text: &str) -> Vec<(String, System)> {
     let mut out = Vec::new();
     let mut seen = HashSet::new();
+    let from_stem = system_from_libretro_name(playlist_stem);
     let mut push = |raw_path: &str, db_name: Option<&str>, core_path: Option<&str>, default_core: Option<&str>| {
         let db = db_name.map(str::trim).filter(|s| !s.is_empty());
         let from_db = db.and_then(system_from_libretro_name);
-        if from_db.is_none() && db.is_some_and(|s| s.contains(" - ")) {
+        if from_db.is_none() && (db.is_some_and(|s| s.contains(" - ")) || (from_stem.is_none() && playlist_stem.contains(" - "))) {
             return;
         }
         let Some(system) = from_db
-            .or_else(|| system_from_libretro_name(playlist_stem))
+            .or(from_stem)
             .or_else(|| core_path.and_then(system_from_core_path))
             .or_else(|| default_core.and_then(system_from_core_path))
         else {
@@ -1019,7 +1041,7 @@ pub fn expand_home_path(raw: &str, home: Option<&str>) -> Option<String> {
             }
         }
     }
-    if s.starts_with('$') || s.starts_with('%') {
+    if s == "~" || s.starts_with("~/") || s.starts_with("~\\") || s.starts_with('$') || s.starts_with('%') {
         return None;
     }
     Some(s)
@@ -1039,8 +1061,20 @@ pub fn emudeck_roms_path(settings_text: &str, home: Option<&str>) -> Option<Stri
             continue;
         }
         let val = rhs.trim();
-        let unquoted = if (val.starts_with('"') && val.ends_with('"') && val.len() >= 2) || (val.starts_with('\'') && val.ends_with('\'') && val.len() >= 2) {
-            &val[1..val.len() - 1]
+        let unquoted = if let Some(rest) = val.strip_prefix('"') {
+            let Some((inside, after)) = rest.split_once('"') else { continue };
+            let after = after.trim();
+            if !after.is_empty() && !after.starts_with('#') {
+                continue;
+            }
+            inside
+        } else if let Some(rest) = val.strip_prefix('\'') {
+            let Some((inside, after)) = rest.split_once('\'') else { continue };
+            let after = after.trim();
+            if !after.is_empty() && !after.starts_with('#') {
+                continue;
+            }
+            inside
         } else {
             val.split('#').next().unwrap_or(val).trim()
         };
@@ -1052,7 +1086,7 @@ pub fn emudeck_roms_path(settings_text: &str, home: Option<&str>) -> Option<Stri
 }
 
 fn xml_unescape(raw: &str) -> String {
-    raw.replace("&amp;", "&").replace("&quot;", "\"").replace("&apos;", "'").replace("&lt;", "<").replace("&gt;", ">")
+    raw.replace("&quot;", "\"").replace("&apos;", "'").replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&")
 }
 
 fn xml_attr<'a>(tag: &'a str, key: &str) -> Option<&'a str> {
@@ -1441,6 +1475,30 @@ mod tests {
         let win = r#"<string value='%USERPROFILE%\ROMs' name='ROMDirectory' />"#;
         assert_eq!(es_de_rom_directory(win, Some(r"C:\Users\mira")), Some(r"C:\Users\mira\ROMs".into()));
         assert_eq!(es_de_rom_directory("<string name=\"Other\" value=\"/x\" />", Some("/home/deck")), None);
+        assert_eq!(es_de_rom_directory(r#"<string name="ROMDirectory" value="/roms/A &amp;quot; B" />"#, None), Some(r#"/roms/A &quot; B"#.into()));
+        assert_eq!(expand_home_path("~/ROMs", None), None);
+        assert_eq!(emudeck_roms_path("romsPath=\"$HOME/Emulation/roms\" # default\n", Some("/home/deck")), Some("/home/deck/Emulation/roms".into()));
+    }
+
+    #[test]
+    fn retroarch_playlists_preserve_hash_folders_and_skip_unknown_system_playlists() {
+        let json = r#"{
+            "default_core_path": "/usr/lib/libretro/mgba_libretro.so",
+            "items": [
+                {"path": "/home/mira/Games #1/SNES/Chrono.sfc", "db_name": "Nintendo - Super Nintendo Entertainment System.lpl", "core_path": "DETECT"},
+                {"path": "/home/mira/Games #1/GBA/Minish.zip#Minish.gba", "db_name": "Nintendo - Game Boy Advance.lpl", "core_path": "DETECT"}
+            ]
+        }"#;
+        assert_eq!(
+            retroarch_playlist_folders("Favorites", json),
+            vec![
+                ("/home/mira/Games #1/SNES".to_string(), System::Snes),
+                ("/home/mira/Games #1/GBA".to_string(), System::Gba),
+            ]
+        );
+        let gb_json = r#"{"default_core_path": "/usr/lib/libretro/mgba_libretro.so", "items": [{"path": "/roms/gb/Tetris.gb"}]}"#;
+        assert!(retroarch_playlist_folders("Nintendo - Game Boy", gb_json).is_empty());
+        assert_eq!(m3u_discs("\u{feff}  Disc 1.cue\n# comment\nDisc 2.cue\n"), vec!["Disc 1.cue", "Disc 2.cue"]);
     }
 }
 

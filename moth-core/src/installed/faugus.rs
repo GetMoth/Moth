@@ -42,6 +42,9 @@ fn resolve_exe(raw: &str, prefix: Option<&str>) -> Option<String> {
     let prefix = prefix.filter(|p| p.starts_with('/'))?;
     let rest = rest.replace('\\', "/");
     let rest = rest.trim_start_matches('/');
+    if rest.is_empty() {
+        return None;
+    }
     Some(format!("{}/drive_c/{rest}", prefix.trim_end_matches('/')))
 }
 
@@ -131,5 +134,20 @@ mod tests {
         assert_eq!(games("nope"), None);
         assert_eq!(games("{\"games\": []}"), None);
         assert_eq!(games("[]"), Some(vec![]));
+    }
+
+    #[test]
+    fn ignores_bare_drive_root_as_executable() {
+        let json = r#"[{"gameid": "root", "title": "Root Game", "path": "C:\\", "prefix": "/home/mira/Faugus/root"}]"#;
+        let found = games(json).unwrap();
+        assert_eq!(
+            found,
+            vec![FaugusGame {
+                id: "root".into(),
+                name: "Root Game".into(),
+                directory: Some("/home/mira/Faugus/root".into()),
+                executable: None,
+            }]
+        );
     }
 }
