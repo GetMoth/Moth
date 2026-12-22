@@ -6480,8 +6480,10 @@ the overall dot (paused, empty, syncing, waiting, far behind, folder missing, sy
   newest chunk it wrote (its activity, not its last read). Pass progress ("12 of 340") is not tracked yet.
 - **Forget this device** (`forget_sync_device`) stops syncing with that device only: its folder chunks are
   skipped at ingest, the LAN answers its hello with its own hello and ends quietly (nothing is offered or taken), it leaves the list, and its past events
-  stay. It is not a revoke: the sync key does not rotate, so a device that still holds the code can pair again
-  (entering a code clears every forgotten mark). Revoking needs a key change and is not built.
+  stay. Without "Also change sync code" it is not a revoke: a device that still holds the code can pair again
+  (entering a code clears every forgotten mark). Changing the code (`rotate_key`) makes a new key and removes this
+  device's own files from the shared folder; other devices' old-key files, and all old-key files on Drive, stay, so
+  a removed device that still reaches the folder can open what it already had, and nothing newer.
 - **Shared folder** extras: `detected_folder` looks in the home folder for Dropbox, OneDrive, Google Drive,
   Syncthing, Sync, Nextcloud and iCloudDrive (never on Android); `sync_use_detected_folder` adopts it.
   `sync_network_toggle` turns listening on or off and keeps the saved peers.
