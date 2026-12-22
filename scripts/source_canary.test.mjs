@@ -29,6 +29,17 @@ const GOOD = {
   lookup: json([{ gameID: "612" }]),
   prices: json({ 612: { info: { title: "Hades" }, cheapestPriceEver: { price: "9.99" }, deals: [{ storeID: "1", dealID: "a", price: "12.49", retailPrice: "24.99", savings: "50.0" }] } }),
   rates: json({ result: "success", rates: { EUR: 0.9 } }),
+  gamepassPc: json([{ siglId: "cc7fc951", title: "Leaving soon" }, { id: "9NBLGGH4R315" }]),
+  gamepassConsole: json([{ siglId: "393f05bf", title: "Leaving soon" }, { id: "9P4KMR76PLLQ" }]),
+  gamepassProducts: json({
+    Products: [
+      {
+        ProductId: "9NBLGGH4R315",
+        LocalizedProperties: [{ ProductTitle: "Hades" }],
+        DisplaySkuAvailabilities: [{ Availabilities: [{ Conditions: { EndDate: "2026-11-16T09:59:59.9999999Z" } }] }],
+      },
+    ],
+  }),
 };
 
 function routeOf(url) {
@@ -41,6 +52,8 @@ function routeOf(url) {
   if (host === "store.steampowered.com") return "appdetails";
   if (host === "cdn.cloudflare.steamstatic.com") return "cover";
   if (host === "open.er-api.com") return "rates";
+  if (host === "catalog.gamepass.com") return searchParams.get("id")?.startsWith("cc7fc951") ? "gamepassPc" : "gamepassConsole";
+  if (host === "displaycatalog.mp.microsoft.com") return "gamepassProducts";
   if (pathname.endsWith("/stores")) return "stores";
   return searchParams.has("ids") ? "prices" : "lookup";
 }
@@ -60,7 +73,10 @@ test("valid shapes pass, with one request per endpoint", async () => {
   const { outcome, calls } = await run();
   assert.equal(outcome.ok, true, JSON.stringify(outcome.results));
   assert.equal(outcome.results.length, SOURCES.length);
-  assert.deepEqual(calls.map((c) => c.route), ["hltbPage", "hltbScript", "hltbInit", "hltbSearch", "appdetails", "cover", "stores", "lookup", "prices", "rates"]);
+  assert.deepEqual(
+    calls.map((c) => c.route),
+    ["hltbPage", "hltbScript", "hltbInit", "hltbSearch", "appdetails", "cover", "stores", "lookup", "prices", "rates", "gamepassPc", "gamepassProducts"],
+  );
 });
 
 test("the HowLongToBeat search uses the discovered path and the init token", async () => {
@@ -100,6 +116,8 @@ const BROKEN = [
   ["cheapshark-prices", { prices: json({ 612: { info: { title: "Hades" }, cheapestPriceEver: { price: "1" }, deals: [{ storeID: "1" }] } }) }, /dealID/],
   ["exchange-rates", { rates: json({ result: "error" }) }, /success/],
   ["exchange-rates", { rates: html("<html></html>") }, /JSON/],
+  ["gamepass-products", { gamepassProducts: json({ Products: [] }) }, /ProductId/],
+  ["gamepass-products", { gamepassProducts: json({ Products: [{ ProductId: "9NBLGGH4R315", LocalizedProperties: [{}] }] }) }, /ProductTitle/],
 ];
 
 for (const [source, overrides, message] of BROKEN) {
@@ -115,6 +133,37 @@ test("a failed lookup skips the prices request instead of guessing a gameID", as
   const { failed, calls } = await run({ lookup: json([]) });
   assert.deepEqual(failed.map((r) => [r.source, r.kind]), [["cheapshark-lookup", "shape"], ["cheapshark-prices", "skipped"]]);
   assert.equal(calls.some((c) => c.route === "prices"), false);
+});
+
+test("a broken Game Pass list skips the products request", async () => {
+  const { failed, calls } = await run({ gamepassPc: json({ not: "an array" }) });
+  assert.deepEqual(failed.map((r) => [r.source, r.kind]), [["gamepass-leaving", "shape"], ["gamepass-products", "skipped"]]);
+  assert.equal(calls.some((c) => c.route === "gamepassProducts"), false);
+});
+
+test("an empty Game Pass PC list falls back to the console list, and two empty lists still pass", async () => {
+  const fallback = await run({
+    gamepassPc: json([{ siglId: "cc7fc951", title: "Leaving soon" }]),
+    gamepassProducts: json({
+      Products: [
+        {
+          ProductId: "9P4KMR76PLLQ",
+          LocalizedProperties: [{ ProductTitle: "Celeste" }],
+          DisplaySkuAvailabilities: [{ Availabilities: [] }],
+        },
+      ],
+    }),
+  });
+  assert.equal(fallback.outcome.ok, true, JSON.stringify(fallback.outcome.results));
+  assert.ok(fallback.calls.some((c) => c.route === "gamepassConsole"));
+  assert.match(fallback.calls.find((c) => c.route === "gamepassProducts").url, /bigIds=9P4KMR76PLLQ/);
+
+  const bothEmpty = await run({
+    gamepassPc: json([{ siglId: "cc7fc951", title: "Leaving soon" }]),
+    gamepassConsole: json([{ siglId: "393f05bf", title: "Leaving soon" }]),
+  });
+  assert.equal(bothEmpty.outcome.ok, true, JSON.stringify(bothEmpty.outcome.results));
+  assert.equal(bothEmpty.calls.some((c) => c.route === "gamepassProducts"), false);
 });
 
 test("HTTP errors, rate limits and network errors are told apart and never retried", async () => {

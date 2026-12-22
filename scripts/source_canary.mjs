@@ -13,6 +13,11 @@ const STEAM_STORE = "https://store.steampowered.com";
 const STEAM_CDN = "https://cdn.cloudflare.steamstatic.com";
 const CHEAPSHARK = "https://www.cheapshark.com/api/1.0";
 const RATES = "https://open.er-api.com/v6/latest/USD";
+const GAMEPASS_LISTS = "https://catalog.gamepass.com";
+const GAMEPASS_PRODUCTS = "https://displaycatalog.mp.microsoft.com";
+const GAMEPASS_LEAVING_IDS = ["cc7fc951-d00f-410e-9e02-5e4628e04163", "393f05bf-e596-4ef6-9487-6d4fa0eab987"];
+const GAMEPASS_MAX_LIST = 200;
+const GAMEPASS_PRODUCT_ID = /^[A-Za-z0-9]{12}$/;
 
 class Failure extends Error {
   constructor(kind, message) {
@@ -190,6 +195,44 @@ async function checkRates(ctx) {
   expect(isObject(body.rates) && isPositive(body.rates.EUR), "rates.EUR is not a positive number");
 }
 
+function parseGamePassList(body) {
+  expect(Array.isArray(body), "leaving-soon answer is not an array");
+  const ids = [];
+  for (const item of body) {
+    expect(isObject(item), "leaving-soon entry is not an object");
+    if (typeof item.id !== "string") continue;
+    expect(GAMEPASS_PRODUCT_ID.test(item.id), `unexpected product id "${item.id}"`);
+    const upper = item.id.toUpperCase();
+    if (!ids.includes(upper)) {
+      expect(ids.length < GAMEPASS_MAX_LIST, `leaving-soon list has more than ${GAMEPASS_MAX_LIST} products`);
+      ids.push(upper);
+    }
+  }
+  return ids;
+}
+
+async function checkGamePassLeaving(ctx) {
+  let ids = parseGamePassList(await json(ctx, `${GAMEPASS_LISTS}/sigls/v2?id=${GAMEPASS_LEAVING_IDS[0]}&language=en-us&market=US`));
+  if (ids.length === 0) {
+    ids = parseGamePassList(await json(ctx, `${GAMEPASS_LISTS}/sigls/v2?id=${GAMEPASS_LEAVING_IDS[1]}&language=en-us&market=US`));
+  }
+  ctx.shared.gamePassListOk = true;
+  ctx.shared.gamePassId = ids[0] ?? null;
+  return ids.length > 0 ? `${ids.length} title(s)` : "list empty";
+}
+
+async function checkGamePassProducts(ctx) {
+  if (!ctx.shared.gamePassListOk) throw new Failure("skipped", "no product id from the leaving-soon list");
+  const id = ctx.shared.gamePassId;
+  if (!id) return "list empty, products check skipped";
+  const body = await json(ctx, `${GAMEPASS_PRODUCTS}/v7.0/products?bigIds=${encodeURIComponent(id)}&market=US&languages=en-us`);
+  expect(isObject(body) && Array.isArray(body.Products), "answer has no Products array");
+  const product = body.Products.find((p) => typeof p?.ProductId === "string" && p.ProductId.toUpperCase() === id);
+  expect(product, `no entry with ProductId "${id}"`);
+  expect(isText(product.LocalizedProperties?.[0]?.ProductTitle), "LocalizedProperties[0].ProductTitle missing");
+  expect(Array.isArray(product.DisplaySkuAvailabilities) && product.DisplaySkuAvailabilities.some((s) => Array.isArray(s?.Availabilities)), "DisplaySkuAvailabilities[].Availabilities missing");
+}
+
 export const SOURCES = [
   { id: "hltb", run: checkHltb },
   { id: "steam-appdetails", run: checkSteamAppdetails },
@@ -198,6 +241,8 @@ export const SOURCES = [
   { id: "cheapshark-lookup", run: checkCheapSharkLookup, paced: true },
   { id: "cheapshark-prices", run: checkCheapSharkPrices, paced: true },
   { id: "exchange-rates", run: checkRates },
+  { id: "gamepass-leaving", run: checkGamePassLeaving },
+  { id: "gamepass-products", run: checkGamePassProducts, paced: true },
 ];
 
 export async function runCanary({ fetch = globalThis.fetch, timeoutMs = TIMEOUT_MS, paceMs = PACE_MS } = {}) {
