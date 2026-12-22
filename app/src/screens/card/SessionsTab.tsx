@@ -179,6 +179,7 @@ export function SessionsTab({ appid, sessions, mutations }: { appid: string; ses
       (e: unknown) => {
         if (pageSeq.current !== seq) return;
         toast(messageOf(e));
+        setPage((p) => (p?.sessions === sessions ? p : null));
         setFailed({ appid, limit: expandedLimit, attempt: expandedAttempt, sessions });
       },
     );

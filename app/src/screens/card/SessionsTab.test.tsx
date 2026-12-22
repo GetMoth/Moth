@@ -112,4 +112,29 @@ describe("SessionsTab (F6)", () => {
     expect(await screen.findByText("1 Mar")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "5 more sessions" })).toBeNull();
   });
+
+  it("drops earlier sessions read before a change when reading them again fails", async () => {
+    const user = userEvent.setup();
+    const older = { day: "2026-03-01", day_label: "1 Mar", total_label: "45m", sessions: [{ ...ENTRY, id: 41 }] };
+    const getCardSessions = vi
+      .fn<MothApi["getCardSessions"]>()
+      .mockResolvedValueOnce({ days: [...SAMPLE.days, older], more_label: null, shown: 2, total: 2 })
+      .mockRejectedValue(new Error("locked"));
+    const api = { ...fixtureApi(), getCardSessions };
+    const tab = (sessions: Sessions) => (
+      <ApiContext.Provider value={api}>
+        <ToastProvider>
+          <ShellProvider>
+            <SessionsTab appid="1" sessions={sessions} mutations={{} as CardMutations} />
+          </ShellProvider>
+        </ToastProvider>
+      </ApiContext.Provider>
+    );
+    const { rerender } = render(tab(SAMPLE));
+    await user.click(screen.getByRole("button", { name: "5 more sessions" }));
+    expect(await screen.findByText("1 Mar")).toBeTruthy();
+    rerender(tab({ ...SAMPLE }));
+    await waitFor(() => expect(screen.queryByText("1 Mar")).toBeNull());
+    expect(screen.getByText("10 Apr")).toBeTruthy();
+  });
 });
