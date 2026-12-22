@@ -388,7 +388,11 @@ fn advance(app: &tauri::AppHandle, pairing: &mut FolderPairing) {
     let Some(state) = app.try_state::<AppState>() else { return };
     let path = key_path(&state.data_dir);
     let give = || Ok(load_or_create_key(&path)?.to_code());
-    let adopt = |code: &str| adopt_key(&path, code).map(|_| ());
+    let adopt = |code: &str| {
+        adopt_key(&path, code)?;
+        crate::lan_sync::reannounce(app);
+        Ok(())
+    };
     let Some(peer) = pairing.step(now(), &give, &adopt) else { return };
     if let Err(e) = state.open().map_err(|e| anyhow::anyhow!(e)).and_then(|conn| settle(&conn, &peer)) {
         log::warn!("folder pairing could not be saved reason={}", moth_core::diag_log::value(&format!("{e:#}")));

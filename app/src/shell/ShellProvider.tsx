@@ -8,7 +8,7 @@ import { LAYER_ORDER, NON_MODAL_LAYERS, useKeyMap, type KeyCtx, type LayerId, ty
 import { isScreen, type Screen } from "./screens";
 import { Registry } from "./store";
 import { VIEW_KEYS, forgetMatching, forgetViews } from "./viewCache";
-import { peekSection, wantSection } from "../screens/settings/target";
+import { peekDetail, peekSection, wantDetail, wantSection } from "../screens/settings/target";
 import { rememberScroll, savedScroll, scrollWhenReachable } from "./scrollMemory";
 import { PromptRegistry } from "../pad/promptRegistry";
 import { openWhenLoaded } from "./lazyLoad";
@@ -164,7 +164,10 @@ export function ShellProvider({ initialScreen, captureKeys = true, children }: {
     () => () => {
       goTicket.current++;
       stopRestore.current();
-      if (aimRef.current === "settings" && screenRef.current !== "settings") wantSection(null);
+      if (aimRef.current === "settings" && screenRef.current !== "settings") {
+        wantSection(null);
+        wantDetail(null);
+      }
     },
     [],
   );
@@ -180,13 +183,16 @@ export function ShellProvider({ initialScreen, captureKeys = true, children }: {
     setInboxOpen(false);
     setProfileOpen(false);
     if (window.scrollY > 0) window.scrollTo({ top: 0 });
-    stopRestore.current = next !== from && !options?.tab && !peekSection() ? scrollWhenReachable(savedScroll(next), window, document) : () => {};
+    stopRestore.current = next !== from && !options?.tab && !peekSection() && !peekDetail() ? scrollWhenReachable(savedScroll(next), window, document) : () => {};
   }, [initialScreen]);
   const go = useCallback(
     (next: Screen, options?: GoOptions) => {
       const ticket = ++goTicket.current;
       aimRef.current = next;
-      if (next !== "settings") wantSection(null);
+      if (next !== "settings") {
+        wantSection(null);
+        wantDetail(null);
+      }
       openWhenLoaded(screenParts(next), () => {
         if (ticket === goTicket.current) switchTo(next, options);
       });

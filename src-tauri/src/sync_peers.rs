@@ -11,6 +11,7 @@ use crate::session_events;
 
 const SEEN: &str = "peer_seen:";
 const VECTOR: &str = "peer_vec:";
+const HELD_MTIME: &str = "peer_held_mtime:";
 const NAME: &str = "peer_name:";
 const KIND: &str = "peer_kind:";
 const PAIRED_AT: &str = "peer_paired_at:";
@@ -92,22 +93,33 @@ pub(crate) fn note_reached(conn: &Connection, device: &str, held: &BTreeMap<Stri
 }
 
 /// Records a sealed `moth-held` receipt read from `device`'s shared folder, capping `seen_at` at local now so
-/// a remote file with a future mtime cannot pin `last_seen` ahead of this clock.
+/// a remote file with a future mtime cannot pin `last_seen` ahead of this clock, and skipping repeated reads of
+/// an unchanged receipt file so a future mtime does not bump `last_seen` every pass or clobber `Via::Network`.
 pub(crate) fn note_folder_reached(conn: &Connection, device: &str, held: &BTreeMap<String, u64>, seen_at: i64) {
+    let owner = owner_of(device);
+    let mtime_key = format!("{HELD_MTIME}{owner}");
+    let prev_mtime = get(conn, &mtime_key).ok().flatten().and_then(|s| s.parse::<i64>().ok());
+    let prev_vec: BTreeMap<String, u64> = get(conn, &format!("{VECTOR}{owner}")).ok().flatten().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or_default();
+    let vec_grew = held.iter().any(|(k, v)| *v > prev_vec.get(k).copied().unwrap_or(0));
+    let seen_missing = get(conn, &format!("{SEEN}{owner}")).ok().flatten().and_then(parse_seen).is_none();
+    if prev_mtime == Some(seen_at) && !vec_grew && !seen_missing {
+        return;
+    }
+    let _ = put(conn, &mtime_key, &seen_at.to_string());
     let capped = seen_at.min(chrono::Utc::now().timestamp());
     note_reached_at(conn, device, held, capped, Via::Folder);
 }
 
-/// Highest sequence number held per non-forgotten stream (applied or held back for clock skew), for `moth-held`.
+/// Highest sequence number held per stream (applied or held back for clock skew), for `moth-held`.
+/// Forgotten streams are marked `FORGOTTEN` (`u64::MAX`, matching `lan_sync/hello.rs::held_for_hello`) so
+/// remaining peers that still hold historical events from a forgotten device do not count this one as behind.
 pub(crate) fn held_for_receipt(conn: &Connection) -> Result<BTreeMap<String, u64>> {
     let mut stmt = conn.prepare("SELECT device, max(seq) FROM (SELECT device, seq FROM event_log UNION ALL SELECT device, seq FROM event_held) GROUP BY device")?;
     let rows = stmt.query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, i64>(1)? as u64)))?;
-    let mut out = BTreeMap::new();
-    for row in rows {
-        let (device, seq) = row?;
-        if !is_forgotten(conn, &device) {
-            out.insert(device, seq);
-        }
+    let mut out: BTreeMap<String, u64> = rows.collect::<rusqlite::Result<_>>()?;
+    for id in forgotten_ids(conn)? {
+        out.insert(format!("origin-{id}"), moth_core::events::lan::FORGOTTEN);
+        out.insert(id, moth_core::events::lan::FORGOTTEN);
     }
     Ok(out)
 }
@@ -190,7 +202,7 @@ pub fn forget(conn: &Connection, device: &str) -> Result<()> {
     let device = owner_of(device);
     ensure!(!device.is_empty() && device != LEGACY_ORIGIN, "that device is not paired");
     put(conn, &format!("{FORGOTTEN}{device}"), "1")?;
-    for prefix in [SEEN, VECTOR, NAME, KIND, PAIRED_AT, FORMAT, LEVEL] {
+    for prefix in [SEEN, VECTOR, HELD_MTIME, NAME, KIND, PAIRED_AT, FORMAT, LEVEL] {
         drop_key(conn, &format!("{prefix}{device}"))?;
     }
     drop_addresses(conn, device)?;
@@ -424,7 +436,14 @@ pub(crate) fn heard_from(conn: &Connection, folder: Option<&Path>, device: &str)
 fn behind_by(conn: &Connection, device: &str, mine: &BTreeMap<String, u64>) -> Result<u32> {
     let known: Option<BTreeMap<String, u64>> = get(conn, &format!("{VECTOR}{device}"))?.and_then(|t| serde_json::from_str(&t).ok());
     let count = match known {
-        Some(vector) => mine.iter().filter(|(d, _)| owner_of(d) != device).map(|(d, seq)| seq.saturating_sub(vector.get(d).copied().unwrap_or(0))).sum::<u64>(),
+        Some(vector) => mine
+            .iter()
+            .filter(|(d, _)| {
+                let owner = owner_of(d);
+                owner != device && owner != LEGACY_ORIGIN && !is_forgotten(conn, owner)
+            })
+            .map(|(d, seq)| seq.saturating_sub(vector.get(d).copied().unwrap_or(0)))
+            .sum::<u64>(),
         None => 0,
     };
     Ok(count.min(u32::MAX as u64) as u32)
@@ -709,8 +728,39 @@ pub(crate) mod tests {
         assert_eq!((deck2.via, deck2.behind_by), (Via::Network, 0));
 
         // A future file mtime is capped at local now.
-        note_folder_reached(&conn, "ddeck", &BTreeMap::from([(own.as_str().to_string(), 2)]), now + 86_400);
+        let future_mtime = now + 86_400;
+        note_folder_reached(&conn, "ddeck", &BTreeMap::from([(own.as_str().to_string(), 2)]), future_mtime);
         let (seen_at, _) = heard_from(&conn, None, "ddeck").unwrap().unwrap();
         assert!(seen_at <= chrono::Utc::now().timestamp() + 1);
+
+        // Re-reading the same unchanged future-dated receipt after a LAN sync must not clobber Via::Network.
+        note_reached_at(&conn, "ddeck", &BTreeMap::from([(own.as_str().to_string(), 2)]), seen_at + 10, Via::Network);
+        note_folder_reached(&conn, "ddeck", &BTreeMap::from([(own.as_str().to_string(), 2)]), future_mtime);
+        let (seen_after, via_after) = heard_from(&conn, None, "ddeck").unwrap().unwrap();
+        assert_eq!(seen_after, seen_at + 10);
+        assert_eq!(via_after, Via::Network);
+    }
+
+    #[test]
+    fn forgotten_peer_streams_never_cause_permanent_behind_by_lag() {
+        let conn = mem();
+        theirs(&conn, "ddeck", 1, 1_000_000);
+        theirs(&conn, "dlost", 1, 1_500_000);
+        theirs(&conn, "dlost", 2, 1_600_000);
+        let own = session_events::device_id(&conn).unwrap();
+        theirs(&conn, own.as_str(), 1, 2_000_000);
+        forget(&conn, "dlost").unwrap();
+
+        // A new peer holding all of our live events (without `dlost`'s historical stream) is not behind.
+        let now = chrono::Utc::now().timestamp();
+        note_folder_reached(&conn, "ddeck", &BTreeMap::from([(own.as_str().to_string(), 1)]), now);
+        let r = roster(&conn, now).unwrap();
+        let deck = r.peers.iter().find(|p| p.id == "ddeck").unwrap();
+        assert_eq!(deck.behind_by, 0);
+
+        // Our own receipt marks forgotten streams as FORGOTTEN so remaining peers don't count us behind on them.
+        let receipt = held_for_receipt(&conn).unwrap();
+        assert_eq!(receipt.get("dlost"), Some(&moth_core::events::lan::FORGOTTEN));
+        assert_eq!(receipt.get("origin-dlost"), Some(&moth_core::events::lan::FORGOTTEN));
     }
 }

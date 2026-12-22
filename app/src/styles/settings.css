@@ -568,9 +568,10 @@ html[data-style] .st-page .st-section-body > .st-section:not(#_):not(#__):not(#_
 .st-search { display: flex; align-items: center; gap: 6px; margin-inline-start: auto; width: min(280px, 100%); }
 .st-search .field { flex: 1; min-width: 0; }
 .st-search-results { display: flex; flex-direction: column; gap: 6px; }
+.st-search-list { display: flex; flex-direction: column; gap: 6px; }
 .st-search-count { margin: 0; font: 500 12.5px var(--font-mono); color: var(--c-text-3); }
 .st-search-hit { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border: 0; border-radius: 12px; background: color-mix(in srgb, var(--c-text) 2.5%, transparent); box-shadow: inset 0 0 0 1px var(--p-mist-3); color: var(--c-text); text-align: start; cursor: pointer; }
-.st-search-hit:hover, .st-search-hit:focus-visible { background: color-mix(in srgb, var(--c-text) 6%, transparent); box-shadow: inset 0 0 0 1px var(--c-control-ring); }
+.st-search-hit:hover, .st-search-hit:focus-visible, .st-search-hit[data-active="true"] { background: color-mix(in srgb, var(--c-text) 6%, transparent); box-shadow: inset 0 0 0 1px var(--c-control-ring); }
 .st-search-hit > i:first-child { flex: none; color: var(--c-violet); }
 .st-search-hit > i:last-child { flex: none; margin-inline-start: auto; color: var(--c-text-4); }
 .st-forget-rotate { display: flex; align-items: flex-start; gap: 10px; margin-top: 14px; padding: 10px 12px; border-radius: 10px; background: color-mix(in srgb, var(--c-text) 3%, transparent); box-shadow: inset 0 0 0 1px var(--p-mist-3); cursor: pointer; }

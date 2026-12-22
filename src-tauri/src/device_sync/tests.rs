@@ -1608,23 +1608,33 @@ fn identical_sessions_auto_merge_on_sync_with_undo_while_differing_twins_ask() {
 
     // Undo of an auto-merge restores the reverted session and does not re-merge on subsequent syncs.
     let mut e = with_history(&[("730", "2026-09-03T20:00:00+02:00")]);
-    let f = with_history(&[("730", "2026-09-03T20:00:00+02:00")]);
+    let mut f = with_history(&[("730", "2026-09-03T20:00:00+02:00")]);
     let dir3 = folder("prelog-twins-undo");
     sync_folder(&e, &dir3, &key(3)).unwrap();
     sync_folder(&f, &dir3, &key(3)).unwrap();
-    // f imported e's session and auto-merged; restore on f and sync back to e.
-    let reverted_id: String = f.query_row("SELECT target FROM event_log WHERE kind = 'reverted' LIMIT 1", [], |r| r.get(0)).unwrap();
-    let target = crate::session_events::parse_id(&reverted_id).unwrap();
-    let mut f = f;
-    crate::undo::apply(&mut f, crate::undo::UndoEntry::MergedTwins { targets: vec![target] }).unwrap();
-    assert_eq!(sessions(&f), 2, "undo restores the reverted twin");
+    sync_folder(&e, &dir3, &key(3)).unwrap();
+    // Exactly one peer (the deterministic pair.first owner) auto-merged; undo on that peer and sync back.
+    let reverted_on_f: Option<String> = f.query_row("SELECT target FROM event_log WHERE kind = 'reverted' LIMIT 1", [], |r| r.get(0)).optional().unwrap();
+    let reverted_on_e: Option<String> = e.query_row("SELECT target FROM event_log WHERE kind = 'reverted' LIMIT 1", [], |r| r.get(0)).optional().unwrap();
+    if let Some(reverted_id) = reverted_on_f {
+        let target = crate::session_events::parse_id(&reverted_id).unwrap();
+        crate::undo::apply(&mut f, crate::undo::UndoEntry::MergedTwins { targets: vec![target] }).unwrap();
+        assert_eq!(sessions(&f), 2, "undo restores the reverted twin");
+    } else if let Some(reverted_id) = reverted_on_e {
+        let target = crate::session_events::parse_id(&reverted_id).unwrap();
+        crate::undo::apply(&mut e, crate::undo::UndoEntry::MergedTwins { targets: vec![target] }).unwrap();
+        assert_eq!(sessions(&e), 2, "undo restores the reverted twin");
+    } else {
+        panic!("expected one peer to auto-merge the identical twin");
+    }
     for _ in 0..2 {
         sync_folder(&f, &dir3, &key(3)).unwrap();
         sync_folder(&e, &dir3, &key(3)).unwrap();
     }
     assert_eq!((sessions(&e), sessions(&f)), (2, 2), "undone pair stays kept across future syncs");
     assert!(crate::session_twins::pending(&e).unwrap().is_empty());
-    let _ = (&mut c, &mut e);
+    assert!(crate::session_twins::pending(&f).unwrap().is_empty());
+    let _ = &mut c;
     let _ = std::fs::remove_dir_all(dir);
     let _ = std::fs::remove_dir_all(dir2);
     let _ = std::fs::remove_dir_all(dir3);

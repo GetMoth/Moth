@@ -114,7 +114,7 @@
 .lb-tile-act:hover, .lb-tile-act:focus-visible { background: var(--c-surface); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45), inset 0 0 0 1.5px var(--color-accent); }
 .lb-tile-act-play { background: var(--color-accent); color: var(--c-bg); box-shadow: 0 4px 14px color-mix(in srgb, var(--c-amber) 45%, rgba(0, 0, 0, 0.4)); }
 .lb-tile-act-play:hover, .lb-tile-act-play:focus-visible { background: var(--c-amber-light); color: var(--c-bg); }
-.lb-tile-act[aria-pressed="true"] { background: color-mix(in srgb, var(--c-violet) 22%, var(--c-bg)); color: var(--c-violet); box-shadow: inset 0 0 0 1.5px var(--c-violet); }
+.lb-tile-act[data-queued="true"] { background: color-mix(in srgb, var(--c-violet) 22%, var(--c-bg)); color: var(--c-violet); box-shadow: inset 0 0 0 1.5px var(--c-violet); }
 @media (hover: none) { .lb-tile-acts { display: none; } }
 .lb-tile-text { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .lb-tile-name { display: flex; align-items: center; gap: 8px; min-width: 0; }

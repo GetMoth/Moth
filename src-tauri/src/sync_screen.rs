@@ -139,13 +139,20 @@ pub async fn forget_sync_device(app: tauri::AppHandle, id: String, rotate: Optio
         if owner.is_empty() || owner == "origin" {
             return Err("that device is not paired".into());
         }
-        let conn = state.open()?;
         if rotate == Some(true) {
+            let _block = crate::device_sync::block_passes();
+            let conn = state.open()?;
             crate::device_sync::rotate_key(&crate::device_sync::key_path(&state.data_dir)).map_err(|e| e.to_string())?;
             crate::device_sync::clear_own_folder_streams(&conn);
             crate::lan_sync::reannounce(app);
+            log::info!("device forgotten peer={} rotated=true", moth_core::diag_log::short_id(&id));
+            crate::sync_peers::forget(&conn, &id).map_err(|e| e.to_string())?;
+            crate::lan_sync::tell_screens_of_peer_game(app, &conn);
+            crate::phone_glance::nudge(app);
+            return build(&conn, &state.data_dir).map_err(|e| e.to_string());
         }
-        log::info!("device forgotten peer={} rotated={}", moth_core::diag_log::short_id(&id), rotate == Some(true));
+        let conn = state.open()?;
+        log::info!("device forgotten peer={} rotated=false", moth_core::diag_log::short_id(&id));
         crate::sync_peers::forget(&conn, &id).map_err(|e| e.to_string())?;
         crate::lan_sync::tell_screens_of_peer_game(app, &conn);
         crate::phone_glance::nudge(app);

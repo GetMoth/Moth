@@ -4,7 +4,7 @@ use anyhow::Result;
 use moth_core::data_io::{plan_import, GameChange, ImportKind, ImportPlan, ImportRow, ImportStatus, ImportSummary, ImportedGame, KnownGame, PlannedRow, Target};
 use moth_core::i18n::Lang;
 use moth_core::library_import::bottles::BottlesFiles;
-use rusqlite::Connection;
+use rusqlite::{Connection, OptionalExtension};
 
 use crate::imported_hours::{self, ImportedRow};
 use crate::{backup, repo};
@@ -217,6 +217,7 @@ fn apply_status(prefs: &mut crate::prefs::Prefs, wished: &mut HashSet<String>, a
 #[derive(Debug, Clone)]
 pub struct PendingImport {
     pub today: String,
+    pub parent_undo: String,
     pub held: Vec<moth_core::data_io::HeldRow>,
 }
 
@@ -239,11 +240,11 @@ impl PendingCsvImports {
         token
     }
 
-    pub fn get(&self, token: &str, key: &str) -> Option<(String, Vec<moth_core::data_io::HeldRow>)> {
+    pub fn get(&self, token: &str, key: &str) -> Option<(String, String, Vec<moth_core::data_io::HeldRow>)> {
         let guard = self.entries.lock().unwrap_or_else(|e| e.into_inner());
         let (_, pending) = guard.iter().find(|(t, _)| t == token)?;
         let rows: Vec<_> = pending.held.iter().filter(|h| h.key == key).cloned().collect();
-        if rows.is_empty() { None } else { Some((pending.today.clone(), rows)) }
+        if rows.is_empty() { None } else { Some((pending.today.clone(), pending.parent_undo.clone(), rows)) }
     }
 }
 
@@ -284,21 +285,38 @@ pub fn resolve_held_rows(
         return Err(format!("invalid import match choice: {choice}"));
     }
     let scope_allowed = moth_core::choices::process_scope(&format!("csv:{}", first.key));
-    if let Some(scope) = remember.filter(|s| !s.is_empty()) {
+    let remember_scope = remember.filter(|s| !s.is_empty());
+    if let Some(scope) = remember_scope {
         if scope != moth_core::choices::ANY && scope != scope_allowed {
             return Err(format!("invalid remember scope: {scope}"));
         }
     }
     let lang = crate::repo::language(conn);
-    let question_id = format!("{}:{}", moth_core::choices::ChoiceKind::CsvMatch.key(), first.key);
+    let kind_key = moth_core::choices::ChoiceKind::CsvMatch.key();
+    let question_id = format!("{kind_key}:{}", first.key);
     crate::db::write_msg(conn, |tx| {
+        let prev_settled: Option<String> = tx.query_row("SELECT choice FROM csv_settled WHERE key = ?1", [&first.key], |r| r.get(0)).optional().map_err(io_err)?;
+        let rule_undo = if let Some(scope) = remember_scope {
+            let prev_rule: Option<String> = tx.query_row("SELECT choice FROM choice_rules WHERE kind = ?1 AND scope = ?2", [kind_key, scope], |r| r.get(0)).optional().map_err(io_err)?;
+            Some((kind_key.to_string(), scope.to_string(), prev_rule))
+        } else {
+            None
+        };
+        let prev_question: Option<(String, String, String, String, String)> = tx
+            .query_row("SELECT id, kind, question, context, raised_at FROM choice_questions WHERE id = ?1", [&question_id], |r| {
+                Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?))
+            })
+            .optional()
+            .map_err(io_err)?;
+        let decision_undo = UndoEntry::CsvMatchDecision { key: first.key.clone(), prev_settled, rule: rule_undo, prev_question };
+
         tx.execute("INSERT OR REPLACE INTO csv_settled (key, choice) VALUES (?1, ?2)", [&first.key, choice]).map_err(io_err)?;
-        if let Some(scope) = remember.filter(|s| !s.is_empty()) {
+        if let Some(scope) = remember_scope {
             crate::choice::rules::remember(tx, moth_core::choices::ChoiceKind::CsvMatch, scope, choice).map_err(io_err)?;
         }
         tx.execute("DELETE FROM choice_questions WHERE id = ?1", [&question_id]).map_err(io_err)?;
         if choice == moth_core::data_io::SKIP_ROW {
-            return Ok((false, moth_core::i18n::tr(lang, "Skipped"), None));
+            return Ok((false, moth_core::i18n::tr(lang, "Skipped"), Some(decision_undo)));
         }
         let known = known_games(tx).map_err(io_err)?;
         let store_reports = known.iter().find(|g| g.appid == choice).is_some_and(|g| g.store_reports);
@@ -309,12 +327,16 @@ pub fn resolve_held_rows(
         let plan = ImportPlan { items, duplicates: 0, held: Vec::new() };
         let applied = apply_plan(tx, &plan, &known, today)?;
         let target_name = known.iter().find(|g| g.appid == choice).map(|g| g.name.as_str()).unwrap_or(&first.row.name);
+        let no_game_changes = applied.undo.imported_games().is_empty();
         let toast = if applied.summary.hours_imported > 0.0 {
             moth_core::i18n::tr_with(lang, "Added hours to {}.", &[target_name])
+        } else if applied.summary.hours_kept_from_store > 0 && no_game_changes {
+            moth_core::i18n::tr(lang, "Kept the store's hours")
         } else {
             moth_core::i18n::tr(lang, "Added")
         };
-        Ok((true, toast, Some(applied.undo)))
+        let undo = if no_game_changes { decision_undo } else { UndoEntry::Many(vec![decision_undo, applied.undo]) };
+        Ok((!no_game_changes, toast, Some(undo)))
     })
 }
 
@@ -357,32 +379,36 @@ fn drop_hours_already_recorded(conn: &Connection, parsed: &mut moth_core::data_i
     Ok(())
 }
 
-fn import_csv_text_with_held(conn: &mut Connection, text: &str, today: &str) -> Result<(ImportSummary, UndoEntry, Vec<moth_core::data_io::HeldRow>), String> {
+fn import_csv_text_in(conn: &mut Connection, text: &str, today: &str, include_held_in_skipped: bool) -> Result<(ImportSummary, UndoEntry, Vec<moth_core::data_io::HeldRow>), String> {
     let mut parsed = moth_core::data_io::read_import_table_in(crate::repo::language(conn), text)?;
     if parsed.hours_are_totals {
         drop_hours_already_recorded(conn, &mut parsed)?;
     }
     let rows_read = (parsed.rows.len() + parsed.skipped.iter().filter(|s| moth_core::data_io::name_key(&s.name).is_empty()).count()) as u32;
     let (summary, undo, held_skipped, held_rows) = import_rows_held(conn, &parsed.rows, today)?;
-    parsed.skipped.extend(held_skipped);
+    if include_held_in_skipped {
+        parsed.skipped.extend(held_skipped);
+    }
     let mut conflicts = parsed.notes;
     conflicts.extend(summary.conflicts.iter().cloned());
     Ok((ImportSummary { rows_read, skipped: backup::cap_skipped(parsed.skipped), conflicts, ..summary }, undo, held_rows))
 }
 
 pub fn import_csv_text(conn: &mut Connection, text: &str, today: &str) -> Result<(ImportSummary, UndoEntry), String> {
-    let (summary, undo, _) = import_csv_text_with_held(conn, text, today)?;
+    let (summary, undo, _) = import_csv_text_in(conn, text, today, true)?;
     Ok((summary, undo))
 }
 
 /// Rows another program's file gave, through the spreadsheet path: name match, `local:` games,
 /// store hours kept, one undo. The file's own notes go to the report with the conflicts.
-fn import_parsed_with_held(conn: &mut Connection, kind: ImportKind, parsed: moth_core::data_io::ParsedImport, today: &str) -> Result<(ImportSummary, UndoEntry, Vec<moth_core::data_io::HeldRow>), String> {
+fn import_parsed_in(conn: &mut Connection, kind: ImportKind, parsed: moth_core::data_io::ParsedImport, today: &str, include_held_in_skipped: bool) -> Result<(ImportSummary, UndoEntry, Vec<moth_core::data_io::HeldRow>), String> {
     let kept: HashSet<usize> = parsed.rows.iter().map(|r| r.line).filter(|&l| l > 0).collect();
     let rows_read = (parsed.rows.len() + parsed.skipped.iter().filter(|s| s.line == 0 || !kept.contains(&(s.line as usize))).count()) as u32;
     let (summary, undo, held_skipped, held_rows) = import_rows_held(conn, &parsed.rows, today)?;
     let mut skipped = parsed.skipped;
-    skipped.extend(held_skipped);
+    if include_held_in_skipped {
+        skipped.extend(held_skipped);
+    }
     let mut conflicts = parsed.notes;
     conflicts.extend(summary.conflicts.iter().cloned());
     Ok((ImportSummary { kind: Some(kind), rows_read, skipped: backup::cap_skipped(skipped), conflicts, ..summary }, undo, held_rows))
@@ -400,15 +426,15 @@ pub struct ImportFile<'a> {
     pub text: &'a str,
 }
 
-pub fn import_named_with_held(conn: &mut Connection, file: ImportFile, today: &str) -> Result<(ImportSummary, UndoEntry, Vec<moth_core::data_io::HeldRow>), String> {
+fn import_named_in(conn: &mut Connection, file: ImportFile, today: &str, include_held_in_skipped: bool) -> Result<(ImportSummary, UndoEntry, Vec<moth_core::data_io::HeldRow>), String> {
     let ImportFile { kind, lang, name, text } = file;
     match kind {
-        ImportKind::Csv => import_csv_text_with_held(conn, text, today),
-        ImportKind::Playnite => import_parsed_with_held(conn, kind, moth_core::playnite::parse_in(lang, text)?, today),
-        ImportKind::Rawg => import_parsed_with_held(conn, kind, moth_core::library_import::rawg::parse(lang, name, text)?, today),
-        ImportKind::InfiniteBacklog => import_parsed_with_held(conn, kind, moth_core::library_import::infinite_backlog::parse(lang, text)?, today),
-        ImportKind::Bottles => import_bottles_with_held(conn, lang, &crate::launcher_imports::single_bottles_file(text.to_string(), String::new()), today),
-        ImportKind::Faugus => import_parsed_with_held(conn, kind, moth_core::library_import::faugus::parse(lang, text)?, today),
+        ImportKind::Csv => import_csv_text_in(conn, text, today, include_held_in_skipped),
+        ImportKind::Playnite => import_parsed_in(conn, kind, moth_core::playnite::parse_in(lang, text)?, today, include_held_in_skipped),
+        ImportKind::Rawg => import_parsed_in(conn, kind, moth_core::library_import::rawg::parse(lang, name, text)?, today, include_held_in_skipped),
+        ImportKind::InfiniteBacklog => import_parsed_in(conn, kind, moth_core::library_import::infinite_backlog::parse(lang, text)?, today, include_held_in_skipped),
+        ImportKind::Bottles => import_parsed_in(conn, ImportKind::Bottles, moth_core::library_import::bottles::parse(lang, &crate::launcher_imports::single_bottles_file(text.to_string(), String::new()))?, today, include_held_in_skipped),
+        ImportKind::Faugus => import_parsed_in(conn, kind, moth_core::library_import::faugus::parse(lang, text)?, today, include_held_in_skipped),
         ImportKind::MothJson => {
             let doc = backup::parse(text).map_err(|e| e.to_string())?;
             let (summary, undo) = crate::db::write_msg(conn, |conn| backup::restore(conn, &doc, today).map_err(|e| e.to_string()))?;
@@ -417,18 +443,22 @@ pub fn import_named_with_held(conn: &mut Connection, file: ImportFile, today: &s
     }
 }
 
+pub fn import_named_with_held(conn: &mut Connection, file: ImportFile, today: &str) -> Result<(ImportSummary, UndoEntry, Vec<moth_core::data_io::HeldRow>), String> {
+    import_named_in(conn, file, today, false)
+}
+
 pub fn import_named(conn: &mut Connection, file: ImportFile, today: &str) -> Result<(ImportSummary, UndoEntry), String> {
-    let (summary, undo, _) = import_named_with_held(conn, file, today)?;
+    let (summary, undo, _) = import_named_in(conn, file, today, true)?;
     Ok((summary, undo))
 }
 
 /// Bottles' Library, bottles and play time as import rows.
 pub fn import_bottles_with_held(conn: &mut Connection, lang: Lang, files: &BottlesFiles, today: &str) -> Result<(ImportSummary, UndoEntry, Vec<moth_core::data_io::HeldRow>), String> {
-    import_parsed_with_held(conn, ImportKind::Bottles, moth_core::library_import::bottles::parse(lang, files)?, today)
+    import_parsed_in(conn, ImportKind::Bottles, moth_core::library_import::bottles::parse(lang, files)?, today, false)
 }
 
 pub fn import_bottles(conn: &mut Connection, lang: Lang, files: &BottlesFiles, today: &str) -> Result<(ImportSummary, UndoEntry), String> {
-    let (summary, undo, _) = import_bottles_with_held(conn, lang, files, today)?;
+    let (summary, undo, _) = import_parsed_in(conn, ImportKind::Bottles, moth_core::library_import::bottles::parse(lang, files)?, today, true)?;
     Ok((summary, undo))
 }
 
@@ -496,8 +526,9 @@ mod tests {
     fn inline_held_row_resolution_applies_immediately_with_undo_and_clears_inbox_question() {
         let mut conn = db();
         conn.execute("INSERT INTO local_games (appid, name) VALUES ('local:a', 'Hades'), ('local:b', 'HADES')", []).unwrap();
-        let (s, _, held) = import_csv_text_with_held(&mut conn, "Name,Hours\nHades,4\n", today()).unwrap();
+        let (s, _, held) = import_csv_text_in(&mut conn, "Name,Hours\nHades,4\n", today(), false).unwrap();
         assert_eq!(s.held.len(), 1);
+        assert!(s.skipped.is_empty());
         assert_eq!(s.held[0].candidates.len(), 2);
         assert_eq!(crate::choice::questions::pending(&conn).unwrap().items.len(), 1);
 
@@ -506,9 +537,10 @@ mod tests {
         assert_eq!(played(&conn)["local:b"], 4.0);
         assert!(crate::choice::questions::pending(&conn).unwrap().items.is_empty());
 
-        // Undo reverts the inline-applied hours.
+        // Undo reverts the inline-applied hours and restores the pending choice question.
         crate::undo::apply(&mut conn, undo.unwrap()).unwrap();
         assert_eq!(played(&conn).get("local:b").copied().unwrap_or(0.0), 0.0);
+        assert_eq!(crate::choice::questions::pending(&conn).unwrap().items.len(), 1);
     }
 
     #[test]

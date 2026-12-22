@@ -106,7 +106,7 @@ async fn import_file_in(app: AppHandle, kind: ImportKind, pick: Option<bool>) ->
         _ => String::new(),
     };
     let (work_app, work_name, work_today) = (app.clone(), file_name.clone(), today.clone());
-    let (mut summary, (undo, held_rows)) = tauri::async_runtime::spawn_blocking(move || {
+    let (summary, (undo, held_rows)) = tauri::async_runtime::spawn_blocking(move || {
         import_quietly(&work_app, kind, |conn| {
             let (summary, undo, held_rows) = import_source(conn, kind, lang, &work_name, &source, &work_today)?;
             if let (ImportKind::Playnite, true, Some(picked)) = (kind, summary.added_games > 0, &picked) {
@@ -117,17 +117,12 @@ async fn import_file_in(app: AppHandle, kind: ImportKind, pick: Option<bool>) ->
     })
     .await
     .map_err(|e| crate::ipc::IpcError::with_detail(moth_core::ipc_error::ErrorCode::Internal, moth_core::i18n::tr(lang, "The import did not finish."), e.to_string()))??;
-    // Remove held rows from the Skipped list for the interactive report since HeldBlock renders them inline.
-    if !held_rows.is_empty() {
-        let held_lines: std::collections::HashSet<u32> = held_rows.iter().map(|h| h.line as u32).collect();
-        summary.skipped.retain(|s| !held_lines.contains(&s.line));
-    }
     let one_by_one: Vec<String> = undo.imported_games().into_iter().map(str::to_string).collect();
     let token = app.state::<UndoStore>().push(undo);
     let summary = ImportSummary { kind: Some(kind), file_name, ..summary };
     let mut report = import_report(lang, &summary);
     if !held_rows.is_empty() {
-        let held_token = app.state::<PendingCsvImports>().insert(PendingImport { today, held: held_rows });
+        let held_token = app.state::<PendingCsvImports>().insert(PendingImport { today, parent_undo: token.clone(), held: held_rows });
         if let Some(block) = report.held.as_mut() {
             block.token = held_token;
         }
@@ -143,12 +138,17 @@ async fn import_file_in(app: AppHandle, kind: ImportKind, pick: Option<bool>) ->
 pub async fn resolve_csv_import_match(app: AppHandle, token: String, key: String, choice: String, remember: Option<String>) -> IpcResult<ResolveCsvMatchOutcome> {
     crate::writer::run(&app, "resolve_csv_import_match", move |app| {
         app.state::<crate::wiping::Wiping>().check()?;
-        let Some((today, rows)) = app.state::<PendingCsvImports>().get(&token, &key) else {
+        let Some((today, parent_undo, rows)) = app.state::<PendingCsvImports>().get(&token, &key) else {
             return Err("that import row is no longer waiting".to_string());
         };
         let mut conn = app.state::<AppState>().open()?;
         let (applied, toast, undo_entry) = resolve_held_rows(&mut conn, &rows, &choice, remember.as_deref(), &today)?;
-        let undo = undo_entry.map(|u| app.state::<UndoStore>().push(u));
+        let undo = undo_entry.map(|u| {
+            let store = app.state::<UndoStore>();
+            let child = store.push(u);
+            store.link_child(&parent_undo, &child);
+            child
+        });
         if applied {
             crate::data_changed::announce(vec![moth_core::data_changed::DataArea::Sessions, moth_core::data_changed::DataArea::Library]);
         }

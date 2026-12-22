@@ -130,6 +130,11 @@ fn import_device(conn: &Connection, dir: &Path, key: &SyncKey, device: &DeviceId
     result
 }
 
+enum KeySource<'a> {
+    Fixed(&'a SyncKey),
+    FromDir(&'a Path),
+}
+
 /// One pass over a shared folder; see the README.
 pub fn sync_folder(conn: &Connection, root: &Path, key: &SyncKey) -> Result<Report> {
     sync_folder_until(conn, root, key, &|| false)
@@ -137,16 +142,28 @@ pub fn sync_folder(conn: &Connection, root: &Path, key: &SyncKey) -> Result<Repo
 
 /// `sync_folder` whose compaction and packing stop between steps once `stop` answers true (a delete, the exit).
 pub fn sync_folder_until(conn: &Connection, root: &Path, key: &SyncKey, stop: &dyn Fn() -> bool) -> Result<Report> {
+    sync_folder_with_key(conn, root, KeySource::Fixed(key), stop)
+}
+
+fn sync_folder_with_key(conn: &Connection, root: &Path, key_source: KeySource<'_>, stop: &dyn Fn() -> bool) -> Result<Report> {
     let _op = crate::diag::op("sync");
     let started = std::time::Instant::now();
     log::debug!("pass start transport=folder");
-    let result = sync_folder_pass(conn, root, key, stop);
+    let result = sync_folder_pass(conn, root, key_source, stop);
     log_pass("folder", &result, started);
     result
 }
 
-fn sync_folder_pass(conn: &Connection, root: &Path, key: &SyncKey, stop: &dyn Fn() -> bool) -> Result<Report> {
+fn sync_folder_pass(conn: &Connection, root: &Path, key_source: KeySource<'_>, stop: &dyn Fn() -> bool) -> Result<Report> {
     let _pass = begin(conn)?;
+    let loaded;
+    let key = match key_source {
+        KeySource::Fixed(k) => k,
+        KeySource::FromDir(dir) => {
+            loaded = load_or_create_key(&key_path(dir))?;
+            &loaded
+        }
+    };
     let current = session_events::device_id(conn)?;
     let mine = stream_chunks(root, &current);
     let rewrite_own = |first, last, bytes: &[u8]| write_chunk_file(&ensure_stream_dir(root, &current)?, &chunk_name(first, last), bytes);
@@ -184,6 +201,11 @@ fn sync_folder_pass(conn: &Connection, root: &Path, key: &SyncKey, stop: &dyn Fn
         }
     }
     at(finish(conn, &report), SyncStep::Merge, SyncReason::NotApplied, None)?;
+    if exported.is_ok() && report.imported > 0 {
+        if let Ok(extra) = export_all(conn, root, key, &own) {
+            report.exported += extra;
+        }
+    }
     write_held(conn, root, key, &own);
     at(exported, SyncStep::Send, SyncReason::NotWritten, None)?;
     failure.map_or(Ok(report), Err)
@@ -232,8 +254,7 @@ pub fn run_if_chosen(conn: &Connection, data_dir: &Path, stop: &dyn Fn() -> bool
     if !folder.is_dir() {
         return at(Err(anyhow::anyhow!("{} is not a folder", folder.display())), SyncStep::Reach, SyncReason::FolderMissing, None);
     }
-    let key = load_or_create_key(&key_path(data_dir))?;
-    Ok(Some(sync_folder_until(conn, &folder, &key, stop)?))
+    Ok(Some(sync_folder_with_key(conn, &folder, KeySource::FromDir(data_dir), stop)?))
 }
 
 /// With no folder chosen no pass runs, so the tick takes a pass turn of its own for the daily compaction.

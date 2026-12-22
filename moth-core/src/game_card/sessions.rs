@@ -92,16 +92,19 @@ pub(super) fn session_days(inp: &CardInput, all: &[&CardSession]) -> Vec<Session
     session_days_for(inp.lang, inp.today, all, SESSION_DAY_LIMIT)
 }
 
+/// Maximum number of sessions returned in a single card sessions page.
+pub const MAX_SESSIONS_PAGE: usize = 5000;
+
 /// Builds a page of up to `limit` newest sessions grouped by day for a game card.
 pub fn sessions_page(lang: Lang, today: NaiveDate, sessions: &[CardSession], limit: usize) -> SessionsPage {
     let mut all: Vec<&CardSession> = sessions.iter().filter(|s| s.minutes > 0.0).collect();
     all.sort_by(|a, b| b.day.cmp(&a.day).then_with(|| b.clock.cmp(&a.clock)));
-    let take = limit.clamp(1, all.len().max(1));
+    let take = limit.clamp(1, MAX_SESSIONS_PAGE).min(all.len().max(1));
     let shown = all.len().min(take);
     let beyond = all.len().saturating_sub(shown);
     SessionsPage {
         days: session_days_for(lang, today, &all, shown),
-        more_label: (beyond > 0).then(|| tr_plural(lang, beyond as i64, "{} earlier session", "{} earlier sessions")),
+        more_label: (beyond > 0 && shown < MAX_SESSIONS_PAGE).then(|| tr_plural(lang, beyond as i64, "{} earlier session", "{} earlier sessions")),
         shown: shown as u32,
         total: all.len() as u32,
     }

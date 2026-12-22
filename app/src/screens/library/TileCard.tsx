@@ -1,6 +1,6 @@
 import { TimeSource } from "../../components/TimeSource";
 import { rimOf } from "./rim";
-import { memo, useContext } from "react";
+import { memo, useContext, useRef, useState } from "react";
 import { useApi } from "../../api";
 import type { LibraryTile } from "../../bindings/LibraryTile";
 import { orderStores } from "../../brand/brands";
@@ -43,40 +43,68 @@ function CardQuickActions({ tile }: { tile: LibraryTile }) {
   const shell = useContext(ShellContext);
   const playGame = usePlayGame();
   const queued = tile.up_next !== null;
+  const playBusyRef = useRef(false);
+  const queueBusyRef = useRef(false);
+  const [playBusy, setPlayBusy] = useState(false);
+  const [queueBusy, setQueueBusy] = useState(false);
 
   const onPlay = (e: React.MouseEvent) => {
     e.stopPropagation();
-    void playGame(tile.appid, tile.name).catch((err: unknown) => toast(messageOf(err)));
+    if (playBusyRef.current) return;
+    playBusyRef.current = true;
+    setPlayBusy(true);
+    void playGame(tile.appid, tile.name)
+      .catch((err: unknown) => toast(messageOf(err)))
+      .finally(() => {
+        playBusyRef.current = false;
+        setPlayBusy(false);
+      });
   };
 
   const onQueue = (e: React.MouseEvent) => {
     e.stopPropagation();
+    if (queueBusyRef.current) return;
+    queueBusyRef.current = true;
+    setQueueBusy(true);
     const next = !queued;
     void api
       .setUpNext(tile.appid, next)
       .then((change) => {
         rememberView(api, VIEW_KEYS.library, change.library, undefined, (shell?.revision ?? 0) + 1);
+        forgetMatching(api, (k) => k === VIEW_KEYS.tonight);
         shell?.bumpRevision();
         toast(change.toast, {
           undo: () =>
             void api.undo(change.undo).then(
               () => {
-                forgetMatching(api, (k) => k === VIEW_KEYS.library);
+                forgetMatching(api, (k) => k === VIEW_KEYS.library || k === VIEW_KEYS.tonight);
                 shell?.bumpRevision();
               },
               (err: unknown) => toast(messageOf(err)),
             ),
         });
       })
-      .catch((err: unknown) => toast(messageOf(err)));
+      .catch((err: unknown) => toast(messageOf(err)))
+      .finally(() => {
+        queueBusyRef.current = false;
+        setQueueBusy(false);
+      });
   };
 
   return (
     <span className="lb-tile-acts">
-      <button type="button" className="lb-tile-act lb-tile-act-play" aria-label={t("Play {}", tile.name)} title={t("Play")} onClick={onPlay}>
+      <button type="button" className="lb-tile-act lb-tile-act-play" aria-label={t("Play {}", tile.name)} title={t("Play")} disabled={playBusy} onClick={onPlay}>
         <Icon name="play" size={14} fill />
       </button>
-      <button type="button" className="lb-tile-act" aria-label={queued ? t("Remove {} from queue", tile.name) : t("Add to queue")} aria-pressed={queued} title={queued ? t("Remove from queue") : t("Add to queue")} onClick={onQueue}>
+      <button
+        type="button"
+        className="lb-tile-act"
+        aria-label={queued ? t("Remove {} from queue", tile.name) : t("Add {} to queue", tile.name)}
+        data-queued={queued || undefined}
+        title={queued ? t("Remove from queue") : t("Add to queue")}
+        disabled={queueBusy}
+        onClick={onQueue}
+      >
         <Icon name={queued ? "check" : "list-plus"} size={14} />
       </button>
     </span>
@@ -89,7 +117,7 @@ export const TileCard = memo(function TileCard({ tile, selected, anySelected, on
   const shell = useContext(ShellContext);
   const stores = orderStores(tile.stores);
   const press = useLongPress(() => !selected && onToggle(tile.appid));
-  const showQuick = !tv && !anySelected && !tile.wishlist && !tile.not_game && shell !== null;
+  const showQuick = !tv && !anySelected && !selected && !tile.wishlist && !tile.not_game && !tile.hidden && shell !== null;
   return (
     <div className="lb-tile" data-appid={tile.appid} {...warm} {...press.handlers} onClickCapture={press.swallowClick} data-selecting={anySelected || selected} data-dim={tile.status === "never"} data-rim={rimOf(tile)}>
       <Cover name={tile.name} appid={tile.appid} glow={tile.glow} live={tile.live} hoverLift onClick={() => (anySelected ? onToggle(tile.appid) : onOpen(tile.appid))} liveSwarm="tile" thumb={480} overlay={showQuick ? <CardQuickActions tile={tile} /> : undefined} />

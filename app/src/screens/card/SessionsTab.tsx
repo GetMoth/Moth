@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useApi } from "../../api";
 import type { SessionsPage } from "../../bindings/SessionsPage";
 import type { YearSessionEdit } from "../../bindings/YearSessionEdit";
@@ -112,27 +112,40 @@ function Days({ days, fixes }: { days: Sessions["days"]; fixes: Fixes }) {
 }
 
 /** Answers a session action from the card: keep a wrong-clock session's times, edit/split/move via SessionDialog, or delete with Undo. */
-function useFixes() {
+function useFixes(appid: string) {
   const api = useApi();
   const toast = useToast();
   const undoable = useUndoable();
-  const [pending, setPending] = useState<Pending | null>(null);
+  const [pending, setPending] = useState<{ appid: string; value: Pending } | null>(null);
+  const seqRef = useRef(0);
+  useEffect(() => {
+    seqRef.current += 1;
+    return () => {
+      seqRef.current += 1;
+    };
+  }, [appid]);
   const change = async (edit: YearSessionEdit) => (await undoable(() => api.editYearSession(edit))) !== null;
   const fixes: Fixes = {
     keep: (id) => void change({ action: "keep_times", id }),
-    act: (kind, day, id) =>
+    act: (kind, day, id) => {
+      const seq = ++seqRef.current;
       void api.getDaySessions(day).then(
         (d) => {
+          if (seqRef.current !== seq) return;
           const item = d.items.find((i) => i.id === id);
-          if (item) openWhenLoaded([SessionDialog], () => setPending({ kind, item }));
+          if (item) openWhenLoaded([SessionDialog], () => { if (seqRef.current === seq) setPending({ appid, value: { kind, item } }); });
         },
-        (e: unknown) => toast(messageOf(e)),
-      ),
+        (e: unknown) => {
+          if (seqRef.current === seq) toast(messageOf(e));
+        },
+      );
+    },
     remove: (id) => void change({ action: "delete", id }),
   };
-  const dialog = pending && (
+  const activePending = pending && pending.appid === appid ? pending.value : null;
+  const dialog = activePending && (
     <Deferred>
-      <SessionDialog pending={pending} change={change} onClose={() => setPending(null)} />
+      <SessionDialog pending={activePending} change={change} onClose={() => setPending(null)} />
     </Deferred>
   );
   return { fixes, dialog };
@@ -142,26 +155,51 @@ export function SessionsTab({ appid, sessions, mutations }: { appid: string; ses
   const api = useApi();
   const toast = useToast();
   const [fixing, setFixing] = useState(false);
-  const [page, setPage] = useState<{ appid: string; sessions: Sessions; data: SessionsPage } | null>(null);
-  const [loadingMore, setLoadingMore] = useState(false);
-  const { fixes, dialog } = useFixes();
+  const [expanded, setExpanded] = useState<{ appid: string; limit: number; attempt: number } | null>(null);
+  const [page, setPage] = useState<{ appid: string; limit: number; attempt: number; sessions: Sessions; data: SessionsPage } | null>(null);
+  const [failed, setFailed] = useState<{ appid: string; limit: number; attempt: number; sessions: Sessions } | null>(null);
+  const pageSeq = useRef(0);
+  const { fixes, dialog } = useFixes(appid);
 
-  const activePage = page && page.appid === appid && page.sessions === sessions ? page.data : null;
+  const expandedLimit = expanded?.appid === appid ? expanded.limit : null;
+  const expandedAttempt = expanded?.appid === appid ? expanded.attempt : 0;
+  useEffect(() => {
+    const seq = ++pageSeq.current;
+    if (expandedLimit === null) {
+      return () => {
+        pageSeq.current += 1;
+      };
+    }
+    api.getCardSessions(appid, expandedLimit).then(
+      (next) => {
+        if (pageSeq.current !== seq) return;
+        setPage({ appid, limit: expandedLimit, attempt: expandedAttempt, sessions, data: next });
+        setFailed(null);
+      },
+      (e: unknown) => {
+        if (pageSeq.current !== seq) return;
+        toast(messageOf(e));
+        setFailed({ appid, limit: expandedLimit, attempt: expandedAttempt, sessions });
+      },
+    );
+    return () => {
+      pageSeq.current += 1;
+    };
+  }, [api, appid, sessions, expandedLimit, expandedAttempt, toast]);
+
+  const activePage = page && page.appid === appid ? page.data : null;
+  const settled = (page !== null && page.appid === appid && page.limit === expandedLimit && page.attempt === expandedAttempt && page.sessions === sessions)
+    || (failed !== null && failed.appid === appid && failed.limit === expandedLimit && failed.attempt === expandedAttempt && failed.sessions === sessions);
+  const loadingMore = expandedLimit !== null && !settled;
   const days = activePage ? activePage.days : sessions.days;
   const moreLabel = activePage ? activePage.more_label : sessions.more_label;
   const shown = activePage ? activePage.shown : days.reduce((n, d) => n + d.sessions.length, 0);
 
-  const loadMore = async () => {
+  const loadMore = () => {
     if (loadingMore) return;
-    setLoadingMore(true);
-    try {
-      const next = await api.getCardSessions(appid, shown + PAGE_STEP);
-      setPage({ appid, sessions, data: next });
-    } catch (e) {
-      toast(messageOf(e));
-    } finally {
-      setLoadingMore(false);
-    }
+    const nextLimit = shown + PAGE_STEP;
+    setFailed(null);
+    setExpanded((prev) => ({ appid, limit: nextLimit, attempt: (prev?.attempt ?? 0) + 1 }));
   };
 
   return (
@@ -173,7 +211,7 @@ export function SessionsTab({ appid, sessions, mutations }: { appid: string; ses
       <Months months={sessions.months} busiest={sessions.busiest_month} />
       <Days days={days} fixes={fixes} />
       {moreLabel && (
-        <Button variant="ghost" size="sm" icon="caret-down" className="cd-more-sessions" disabled={loadingMore} onClick={() => void loadMore()}>
+        <Button variant="ghost" size="sm" icon="caret-down" className="cd-more-sessions" disabled={loadingMore} aria-busy={loadingMore} onClick={loadMore}>
           {moreLabel}
         </Button>
       )}

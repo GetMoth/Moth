@@ -205,6 +205,7 @@ pub async fn sync_rotate_code(app: tauri::AppHandle) -> IpcResult<String> {
 
 pub fn sync_rotate_code_now(state: State<AppState>, wiping: State<crate::wiping::Wiping>) -> Result<String, String> {
     wiping.check()?;
+    let _block = block_passes();
     let key = rotate_key(&key_path(&state.data_dir)).map_err(|e| e.to_string())?;
     if let Ok(conn) = state.open() {
         clear_own_folder_streams(&conn);

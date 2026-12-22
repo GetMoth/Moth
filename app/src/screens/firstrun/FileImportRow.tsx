@@ -1,4 +1,4 @@
-import { useContext, useEffect, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { useApi } from "../../api";
 import type { DataSection as DataView } from "../../bindings/DataSection";
 import type { ImportKind } from "../../bindings/ImportKind";
@@ -24,6 +24,7 @@ export function FileImportRow({ onChanged }: { onChanged: () => void }) {
   const [summary, setSummary] = useState<Report | null>(null);
   const [undoToken, setUndoToken] = useState<string | null>(null);
   const [importError, setImportError] = useState<{ kind: ImportKind; message: string } | null>(null);
+  const undoingRef = useRef(false);
 
   useEffect(() => {
     let live = true;
@@ -42,13 +43,26 @@ export function FileImportRow({ onChanged }: { onChanged: () => void }) {
 
   const busy = working !== null;
   const fail = (e: unknown) => toast(messageOf(e));
-  const undoImport = (token: string) =>
-    void api.undo(token).then(() => {
-      setSummary(null);
-      setUndoToken(null);
-      bumpRevision();
-      onChanged();
-    }, fail);
+  const undoImport = (token: string) => {
+    if (undoingRef.current) return;
+    undoingRef.current = true;
+    void api
+      .undo(token)
+      .then(() => {
+        setUndoToken((cur) => {
+          if (cur === token) {
+            setSummary(null);
+            return null;
+          }
+          return cur;
+        });
+        bumpRevision();
+        onChanged();
+      }, fail)
+      .finally(() => {
+        undoingRef.current = false;
+      });
+  };
 
   const doImport = async (kind: ImportKind, pick = false) => {
     if (busy) return;
@@ -65,6 +79,8 @@ export function FileImportRow({ onChanged }: { onChanged: () => void }) {
       const undo = token ? () => undoImport(token) : undefined;
       if (out.toast) toast(out.toast, undo ? { undo } : undefined);
     } catch (e) {
+      setSummary(null);
+      setUndoToken(null);
       if (kind !== "csv" && kind !== "moth_json") setImportError({ kind, message: messageOf(e) });
       else fail(e);
     } finally {

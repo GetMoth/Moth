@@ -108,6 +108,10 @@ pub struct LogSession {
     #[serde(default)]
     #[cfg_attr(test, ts(optional))]
     pub overlap_remember: Option<String>,
+    /// Question id returned by an overlap prompt (`log_overlap:{appid}#{start}#{end}`) so resubmitting freezes the exact span.
+    #[serde(default)]
+    #[cfg_attr(test, ts(optional))]
+    pub overlap_id: Option<String>,
 }
 
 /// `span` moved earlier so it ends no later than `now`, keeping its length.
@@ -118,6 +122,21 @@ fn ending_by(span: (String, String), now: chrono::DateTime<chrono::FixedOffset>)
     }
     let start = now - (end - start);
     Ok((start.to_rfc3339(), now.to_rfc3339()))
+}
+
+fn frozen_overlap_span(entry: &LogSession, now: chrono::DateTime<chrono::FixedOffset>) -> Option<(String, String)> {
+    let id = entry.overlap_id.as_deref()?;
+    let prefix = format!("{}:{}#", moth_core::choices::ChoiceKind::LogOverlap.key(), entry.appid);
+    let rest = id.strip_prefix(&prefix)?;
+    let (start_s, end_s) = rest.split_once('#')?;
+    let start = chrono::DateTime::parse_from_rfc3339(start_s).ok()?;
+    let end = chrono::DateTime::parse_from_rfc3339(end_s).ok()?;
+    let secs = (end - start).num_seconds();
+    let expected = (entry.minutes * 60.0).round() as i64;
+    if secs <= 0 || (secs - expected).abs() > 60 || end > now {
+        return None;
+    }
+    Some((start_s.to_string(), end_s.to_string()))
 }
 
 const MIN_LOG_MINUTES: f64 = 5.0;
@@ -141,12 +160,17 @@ fn reject_future(end: &str, now: chrono::DateTime<chrono::FixedOffset>) -> Resul
     Ok(())
 }
 
-fn remember_overlap_scope(conn: &Connection, appid: &str, choice: &str, scope: Option<&str>) -> Result<(), String> {
-    let Some(scope) = scope.filter(|s| !s.is_empty()) else { return Ok(()) };
+fn validate_remember_scope<'a>(appid: &str, scope: Option<&'a str>) -> Result<Option<&'a str>, String> {
+    let Some(scope) = scope.filter(|s| !s.is_empty()) else { return Ok(None) };
     let allowed_game = moth_core::choices::game_scope(appid);
     if scope != moth_core::choices::ANY && scope != allowed_game {
         return Err(format!("invalid overlap remember scope: {scope}"));
     }
+    Ok(Some(scope))
+}
+
+fn remember_overlap_scope(conn: &Connection, appid: &str, choice: &str, scope: Option<&str>) -> Result<(), String> {
+    let Some(scope) = validate_remember_scope(appid, scope)? else { return Ok(()) };
     crate::choice::rules::remember(conn, moth_core::choices::ChoiceKind::LogOverlap, scope, choice).map_err(err)
 }
 
@@ -156,26 +180,56 @@ fn no_write_change(w: &World, appid: &str, toast: String, overlap: Option<moth_c
 
 fn log_session_in(state: &AppState, undo: &UndoStore, entry: LogSession, now: chrono::DateTime<chrono::FixedOffset>) -> Change {
     validate_log(&entry)?;
+    let explicit_choice = match entry.overlap_choice.as_deref() {
+        Some(c) if [crate::choice::overlap::WHOLE, crate::choice::overlap::GAPS, crate::choice::overlap::NONE].contains(&c) => Some(c),
+        Some(other) => return Err(format!("invalid overlap choice: {other}")),
+        None => None,
+    };
+    let remember_scope = validate_remember_scope(&entry.appid, entry.overlap_remember.as_deref())?;
     crate::commands::ensure_game_known(&state.open()?, &entry.appid)?;
-    let mut span = local_span(&entry.day, &entry.from, entry.minutes)?;
-    if entry.ends_now {
-        span = ending_by(span, now)?;
-    }
+    let span = if explicit_choice.is_some() {
+        if let Some(frozen) = frozen_overlap_span(&entry, now) {
+            frozen
+        } else {
+            let mut s = local_span(&entry.day, &entry.from, entry.minutes)?;
+            if entry.ends_now {
+                s = ending_by(s, now)?;
+            }
+            s
+        }
+    } else {
+        let mut s = local_span(&entry.day, &entry.from, entry.minutes)?;
+        if entry.ends_now {
+            s = ending_by(s, now)?;
+        }
+        s
+    };
     reject_future(&span.1, now)?;
     let source = if entry.store == "Manual" { "manual" } else { entry.store.as_str() };
     let (mut conn, w) = load(state)?;
+    if explicit_choice == Some(crate::choice::overlap::NONE) {
+        remember_overlap_scope(&conn, &entry.appid, crate::choice::overlap::NONE, remember_scope)?;
+        return Ok(no_write_change(&w, &entry.appid, moth_core::i18n::tr(w.lang(), "Nothing was added."), None));
+    }
     let start_dt = chrono::DateTime::parse_from_rfc3339(&span.0).map_err(err)?;
     let end_dt = chrono::DateTime::parse_from_rfc3339(&span.1).map_err(err)?;
     let (start_utc, end_utc) = (start_dt.with_timezone(&chrono::Utc), end_dt.with_timezone(&chrono::Utc));
     let covered = crate::choice::overlap::overlaps_any(&conn, &w.members(&entry.appid), start_utc, end_utc).map_err(err)?;
     if covered.is_empty() {
-        return add_session_change(state, undo, Logged { card: &entry.appid, appid: &entry.appid, span, minutes: entry.minutes, source, device: &entry.device, kind: &entry.kind }, |w| {
-            toasts::session_logged(w.lang(), &name_of(w, &entry.appid), entry.minutes)
-        });
+        let id = crate::db::write_msg(&conn, |tx| {
+            if let Some(choice) = explicit_choice {
+                remember_overlap_scope(tx, &entry.appid, choice, remember_scope)?;
+            }
+            let new = repo::NewSession { appid: &entry.appid, start: &span.0, end: &span.1, minutes: moth_core::numeric::round(entry.minutes, 1), source: Some(source), edited: false, kind: &entry.kind, device: Some(&entry.device) };
+            let id = repo::append_session_row(tx, &new, None).map_err(err)?;
+            crate::placement::reduce_placed_or_warn(tx);
+            Ok(id)
+        })?;
+        let toast = toasts::session_logged(w.lang(), &name_of(&w, &entry.appid), entry.minutes);
+        return respond(state, &mut conn, undo, UndoEntry::SessionsById { before: vec![], after_ids: vec![id] }, Some(&entry.appid), toast);
     }
-    let choice = match entry.overlap_choice.as_deref() {
-        Some(c) if [crate::choice::overlap::WHOLE, crate::choice::overlap::GAPS, crate::choice::overlap::NONE].contains(&c) => Some(c.to_string()),
-        Some(other) => return Err(format!("invalid overlap choice: {other}")),
+    let choice = match explicit_choice {
+        Some(c) => Some(c.to_string()),
         None => crate::choice::overlap::rule(&conn, &entry.appid).map_err(err)?,
     };
     let Some(choice) = choice else {
@@ -185,19 +239,28 @@ fn log_session_in(state: &AppState, undo: &UndoStore, entry: LogSession, now: ch
         let question = moth_core::choice_words::overlap(w.lang(), &id, &entry.appid, &name_of(&w, &entry.appid), covered_minutes);
         return Ok(no_write_change(&w, &entry.appid, String::new(), Some(question)));
     };
-    remember_overlap_scope(&conn, &entry.appid, &choice, entry.overlap_remember.as_deref())?;
     match choice.as_str() {
-        crate::choice::overlap::WHOLE => add_session_change(state, undo, Logged { card: &entry.appid, appid: &entry.appid, span, minutes: entry.minutes, source, device: &entry.device, kind: &entry.kind }, |w| {
-            toasts::session_logged(w.lang(), &name_of(w, &entry.appid), entry.minutes)
-        }),
+        crate::choice::overlap::WHOLE => {
+            let id = crate::db::write_msg(&conn, |tx| {
+                remember_overlap_scope(tx, &entry.appid, &choice, remember_scope)?;
+                let new = repo::NewSession { appid: &entry.appid, start: &span.0, end: &span.1, minutes: moth_core::numeric::round(entry.minutes, 1), source: Some(source), edited: false, kind: &entry.kind, device: Some(&entry.device) };
+                let id = repo::append_session_row(tx, &new, None).map_err(err)?;
+                crate::placement::reduce_placed_or_warn(tx);
+                Ok(id)
+            })?;
+            let toast = toasts::session_logged(w.lang(), &name_of(&w, &entry.appid), entry.minutes);
+            respond(state, &mut conn, undo, UndoEntry::SessionsById { before: vec![], after_ids: vec![id] }, Some(&entry.appid), toast)
+        }
         crate::choice::overlap::GAPS => {
             let offset = *start_dt.offset();
             let gaps: Vec<_> = moth_core::year_edit::uncovered(start_utc, end_utc, &covered).into_iter().filter(|(from, to)| (*to - *from).num_seconds() >= 60).collect();
             if gaps.is_empty() {
+                remember_overlap_scope(&conn, &entry.appid, &choice, remember_scope)?;
                 return Ok(no_write_change(&w, &entry.appid, moth_core::i18n::tr(w.lang(), "Nothing was added."), None));
             }
             let mut total_minutes = 0.0;
             let after_ids = crate::db::write_msg(&conn, |tx| {
+                remember_overlap_scope(tx, &entry.appid, &choice, remember_scope)?;
                 let mut ids = Vec::with_capacity(gaps.len());
                 for (from, to) in &gaps {
                     let minutes = moth_core::numeric::round((*to - *from).num_seconds() as f64 / 60.0, 1);
@@ -213,7 +276,10 @@ fn log_session_in(state: &AppState, undo: &UndoStore, entry: LogSession, now: ch
             let toast = toasts::session_logged(w.lang(), &name_of(&w, &entry.appid), total_minutes);
             respond(state, &mut conn, undo, UndoEntry::SessionsById { before: vec![], after_ids }, Some(&entry.appid), toast)
         }
-        _ => Ok(no_write_change(&w, &entry.appid, moth_core::i18n::tr(w.lang(), "Nothing was added."), None)),
+        _ => {
+            remember_overlap_scope(&conn, &entry.appid, &choice, remember_scope)?;
+            Ok(no_write_change(&w, &entry.appid, moth_core::i18n::tr(w.lang(), "Nothing was added."), None))
+        }
     }
 }
 
@@ -233,7 +299,7 @@ mod tests {
     use chrono::TimeZone;
 
     fn sample_log() -> LogSession {
-        LogSession { appid: "1".into(), day: "2026-10-14".into(), from: "20:00".into(), minutes: 60.0, store: "Manual".into(), device: "PC".into(), kind: "manual".into(), ends_now: false, overlap_choice: None, overlap_remember: None }
+        LogSession { appid: "1".into(), day: "2026-10-14".into(), from: "20:00".into(), minutes: 60.0, store: "Manual".into(), device: "PC".into(), kind: "manual".into(), ends_now: false, overlap_id: None, overlap_choice: None, overlap_remember: None }
     }
 
     #[test]

@@ -55,6 +55,8 @@ export function rememberedRow(group: string): string | undefined {
 
 /** Tests start every render on Stores, the group most of them exercise (the rail itself starts on Profile). */
 export function forgetSettingsGroup() {
+  wanted = null;
+  wantedDetail = null;
   lastGroup = "stores";
   rows.clear();
 }

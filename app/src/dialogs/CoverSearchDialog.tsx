@@ -13,24 +13,33 @@ import { useSingleFlight } from "../shell/useSingleFlight";
 import { messageOf, useUndoable } from "../shell/useUndoable";
 
 type Search = { view: CoverSearchView | null; error: string | null };
+type CachedSearch = Search & { query: string };
 
 const SKELETON_SLOTS = [0, 1, 2, 3, 4, 5];
 
 function useCoverSearch(appid: string, source: PickerSource, query: string): Search & { retry: () => void } {
   const api = useApi();
-  const [found, setFound] = useState<Record<string, Search>>({});
+  const [found, setFound] = useState<Record<string, CachedSearch>>({});
   const [round, setRound] = useState(0);
-  const asked = useRef(new Set<string>());
+  const asked = useRef(new Map<string, string>());
   const latest = useRef(new Map<string, number>());
   const trimmed = query.trim();
-  const id = `${appid}:${source}:${trimmed}`;
+  const slotKey = `${appid}:${source}`;
   useEffect(() => {
-    if (asked.current.has(id)) return;
-    asked.current.add(id);
-    const seq = (latest.current.get(id) ?? 0) + 1;
-    latest.current.set(id, seq);
-    const current = () => latest.current.get(id) === seq;
-    setFound((f) => ({ ...f, [id]: { view: null, error: null } }));
+    const seqMap = latest.current;
+    const askedMap = asked.current;
+    return () => {
+      for (const [k, v] of seqMap.entries()) seqMap.set(k, v + 1);
+      askedMap.clear();
+    };
+  }, []);
+  useEffect(() => {
+    if (asked.current.get(slotKey) === trimmed) return;
+    asked.current.set(slotKey, trimmed);
+    const seq = (latest.current.get(slotKey) ?? 0) + 1;
+    latest.current.set(slotKey, seq);
+    const current = () => latest.current.get(slotKey) === seq;
+    setFound((f) => ({ ...f, [slotKey]: { query: trimmed, view: null, error: null } }));
     const req =
       source === "sgdb"
         ? trimmed
@@ -41,23 +50,25 @@ function useCoverSearch(appid: string, source: PickerSource, query: string): Sea
           : api.searchCoverOptions(appid);
     req.then(
       (view) => {
-        if (current()) setFound((f) => ({ ...f, [id]: { view, error: null } }));
+        if (current()) setFound((f) => ({ ...f, [slotKey]: { query: trimmed, view, error: null } }));
       },
       (e: unknown) => {
         if (!current()) return;
-        asked.current.delete(id);
-        setFound((f) => ({ ...f, [id]: { view: null, error: messageOf(e) } }));
+        asked.current.delete(slotKey);
+        setFound((f) => ({ ...f, [slotKey]: { query: trimmed, view: null, error: messageOf(e) } }));
       },
     );
-  }, [api, appid, source, trimmed, id, round]);
+  }, [api, appid, source, trimmed, slotKey, round]);
   const retry = () => {
-    const now = found[id];
-    if (now && !now.view && !now.error) return;
-    asked.current.delete(id);
-    setFound((f) => Object.fromEntries(Object.entries(f).filter(([k]) => k !== id)));
+    const now = found[slotKey];
+    if (now && now.query === trimmed && !now.view && !now.error) return;
+    asked.current.delete(slotKey);
+    setFound((f) => Object.fromEntries(Object.entries(f).filter(([k]) => k !== slotKey)));
     setRound((r) => r + 1);
   };
-  return { ...(found[id] ?? { view: null, error: null }), retry };
+  const entry = found[slotKey];
+  if (entry && entry.query === trimmed) return { view: entry.view, error: entry.error, retry };
+  return { view: null, error: null, retry };
 }
 
 /** The SteamGridDB tab shows only with a saved key; a locked keychain or any error means no tab. */
@@ -82,6 +93,13 @@ export function CoverSearchDialog({ appid, onClose }: { appid: string; onClose: 
   const api = useApi();
   const undoable = useUndoable();
   const hasKey = useHasSgdbKey();
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
   const [source, setSource] = useState<PickerSource>("lutris");
   const [draft, setDraft] = useState("");
   const [edited, setEdited] = useState(false);
@@ -105,13 +123,13 @@ export function CoverSearchDialog({ appid, onClose }: { appid: string; onClose: 
           return await api.chooseCover(appid, source, index);
         } catch (e) {
           if (!(e instanceof MothError && e.code === "picture_gone")) throw e;
-          setPickError({ id: at, message: messageOf(e) });
+          if (mounted.current) setPickError({ id: at, message: messageOf(e) });
           return null;
         }
       });
       if (!done) return;
       await refreshCovers(api);
-      onClose();
+      if (mounted.current) onClose();
     });
 
   const pickLocal = () =>
@@ -120,7 +138,7 @@ export function CoverSearchDialog({ appid, onClose }: { appid: string; onClose: 
       const done = await undoable(() => api.changeCover(appid));
       if (!done) return;
       await refreshCovers(api);
-      onClose();
+      if (mounted.current) onClose();
     });
 
   const submitSearch = (e: React.FormEvent) => {
@@ -141,7 +159,7 @@ export function CoverSearchDialog({ appid, onClose }: { appid: string; onClose: 
           <Button variant={emptyOrError ? "primary" : "secondary"} icon="image" disabled={busy} onClick={() => void pickLocal()}>
             {t("Choose picture…")}
           </Button>
-          <Button variant="ghost" onClick={onClose}>
+          <Button variant="ghost" disabled={busy} onClick={onClose}>
             {t("Close")}
           </Button>
         </>

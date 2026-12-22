@@ -66,7 +66,15 @@ function Form({ view, appid, timer, onClose }: { view: LogSessionView; appid?: s
     submit({ appid: last.appid, day: today, from: nowClock(), minutes: last.minutes, store: "Manual", device: last.device, kind: "manual", ends_now: true });
   const resolveOverlap = (choice: string, remember: string | null) =>
     overlap &&
-    submit({ ...overlap.entry, overlap_choice: choice, ...(remember ? { overlap_remember: remember } : {}) });
+    submit({ ...overlap.entry, overlap_choice: choice, overlap_id: overlap.question.id, ...(remember ? { overlap_remember: remember } : {}) });
+  const stackRef = useRef<HTMLDivElement>(null);
+  const wasOverlap = useRef(false);
+  useEffect(() => {
+    if (wasOverlap.current && !overlap) {
+      stackRef.current?.querySelector<HTMLElement>("button:not(:disabled), input:not(:disabled), select:not(:disabled)")?.focus();
+    }
+    wasOverlap.current = overlap !== null;
+  }, [overlap]);
   const minutes = Number(form.minutes);
   const saveLabel = window.innerWidth < 720 && valid && minutes > 0 && form.device ? t("Save {} on {}", length(minutes), form.device) : view.save_label;
   const hasEarlier = view.whens.some((w) => w.key === "earlier");
@@ -115,10 +123,10 @@ function Form({ view, appid, timer, onClose }: { view: LogSessionView; appid?: s
         )
       }
     >
-      <div className="dg-stack">
+      <div ref={stackRef} className="dg-stack">
         {overlap ? (
           <>
-            <OverlapPrompt question={overlap.question} busy={busy} onChoose={(c, r) => void resolveOverlap(c, r)} onBack={() => setOverlap(null)} />
+            <OverlapPrompt key={overlap.question.id} question={overlap.question} busy={busy} onChoose={(c, r) => void resolveOverlap(c, r)} onBack={() => { setOverlap(null); setFailed(null); }} />
             <DialogError message={failed} />
           </>
         ) : (

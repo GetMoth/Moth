@@ -54,7 +54,39 @@ export function buildSettingsIndex(view: SettingsView): SettingsEntry[] {
         },
         [og.title, ...row.options.map((o) => o.label)],
       );
+      if (row.key === "theme") {
+        const label = t("Have a theme key?");
+        push(
+          {
+            id: "detail:theme-key",
+            label,
+            groupId: nav.id,
+            groupTitle: nav.title,
+            sectionId: og.id,
+            icon: nav.icon,
+            detail: { id: "theme-key", title: label },
+          },
+          [og.title],
+        );
+      }
     }
+  }
+
+  const profileNav = groupFor(view, "profile");
+  if (profileNav) {
+    push(
+      {
+        id: "detail:profile",
+        label: view.profile.head.title,
+        sub: view.profile.head.description,
+        groupId: profileNav.id,
+        groupTitle: profileNav.title,
+        sectionId: "profile",
+        icon: profileNav.icon,
+        detail: { id: "profile", title: view.profile.head.title },
+      },
+      [view.profile.name.label, view.profile.handle_field.label, t("Profile picture")],
+    );
   }
 
   const storesNav = groupFor(view, "stores");
@@ -74,6 +106,67 @@ export function buildSettingsIndex(view: SettingsView): SettingsEntry[] {
         [view.stores.head.title, view.stores.head.description, store.account],
       );
     }
+    if (!view.phone) {
+      const launchersLabel = t("Launchers on this computer");
+      push({
+        id: "detail:launchers",
+        label: launchersLabel,
+        groupId: storesNav.id,
+        groupTitle: storesNav.title,
+        sectionId: "stores",
+        icon: "folder-simple",
+        detail: { id: "launchers", title: launchersLabel },
+      });
+    }
+  }
+
+  const pricesNav = groupFor(view, "prices");
+  if (pricesNav) {
+    const pricesLabel = t("Prices");
+    push(
+      {
+        id: "detail:prices",
+        label: pricesLabel,
+        sub: t("CheapShark and IsThereAnyDeal"),
+        groupId: pricesNav.id,
+        groupTitle: pricesNav.title,
+        sectionId: "prices",
+        icon: pricesNav.icon,
+        detail: { id: "prices", title: pricesLabel },
+      },
+      ["CheapShark", "IsThereAnyDeal"],
+    );
+  }
+
+  const coversNav = groupFor(view, "covers");
+  if (coversNav) {
+    const coversTitle = t("Covers and lengths");
+    push(
+      {
+        id: "detail:sgdb",
+        label: "SteamGridDB",
+        sub: t("Art for games your stores and Lutris have no cover for."),
+        groupId: coversNav.id,
+        groupTitle: coversNav.title,
+        sectionId: "covers",
+        icon: coversNav.icon,
+        detail: { id: "sgdb", title: "SteamGridDB" },
+      },
+      [coversTitle, t("Covers")],
+    );
+    push(
+      {
+        id: "detail:igdb",
+        label: "IGDB",
+        sub: t("Lengths for games HowLongToBeat doesn't know."),
+        groupId: coversNav.id,
+        groupTitle: coversNav.title,
+        sectionId: "covers",
+        icon: coversNav.icon,
+        detail: { id: "igdb", title: "IGDB" },
+      },
+      [coversTitle],
+    );
   }
 
   const sourcesNav = groupFor(view, "game_sources");
@@ -156,6 +249,42 @@ export function buildSettingsIndex(view: SettingsView): SettingsEntry[] {
         detail: { id: "share", title: view.share.head.title },
       },
       view.share.toggles.map((x) => x.label),
+    );
+  }
+
+  const helpNav = groupFor(view, "help");
+  if (helpNav) {
+    for (const row of view.help.rows) {
+      push(
+        {
+          id: `help:${row.id}`,
+          label: row.label,
+          sub: row.sub,
+          groupId: helpNav.id,
+          groupTitle: helpNav.title,
+          sectionId: "help",
+          icon: row.icon,
+        },
+        [view.help.head.title],
+      );
+    }
+  }
+
+  const aboutNav = groupFor(view, "about");
+  if (aboutNav) {
+    const moreLabel = t("Licences and data sources");
+    push(
+      {
+        id: "detail:about-more",
+        label: moreLabel,
+        sub: view.about.head.description,
+        groupId: aboutNav.id,
+        groupTitle: aboutNav.title,
+        sectionId: "about",
+        icon: aboutNav.icon,
+        detail: { id: "about-more", title: moreLabel },
+      },
+      [view.about.head.title, ...view.about.rows.map((r) => r.label)],
     );
   }
 

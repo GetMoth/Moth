@@ -126,7 +126,9 @@ export function CommandPalette() {
     const uniqueGames = games.filter((g) => !labels.has(g.label));
     for (const g of uniqueGames) labels.add(g.label);
     const uniqueSettings = settings.filter((s) => !labels.has(s.label));
-    return [...found, ...uniqueGames, ...uniqueSettings].slice(0, PALETTE_MAX);
+    const reservedSettings = Math.min(3, uniqueSettings.length);
+    const maxGames = Math.max(0, PALETTE_MAX - found.length - reservedSettings);
+    return [...found, ...uniqueGames.slice(0, maxGames), ...uniqueSettings].slice(0, PALETTE_MAX);
   }, [all, query, games, settings]);
   const safe = Math.min(index, Math.max(0, items.length - 1));
   const active = items[safe];
@@ -163,13 +165,14 @@ export function CommandPalette() {
           .setUpNext(chosen.appid, next)
           .then((change) => {
             rememberView(api, VIEW_KEYS.library, change.library, undefined, shell.revision + 1);
+            forgetMatching(api, (k) => k === VIEW_KEYS.tonight);
             shell.bumpRevision();
             toast(change.toast, {
               undo: () =>
                 void api
                   .undo(change.undo)
                   .then(() => {
-                    forgetMatching(api, (k) => k === VIEW_KEYS.library);
+                    forgetMatching(api, (k) => k === VIEW_KEYS.library || k === VIEW_KEYS.tonight);
                     shell.bumpRevision();
                   }, (e: unknown) => toast(messageOf(e))),
             });

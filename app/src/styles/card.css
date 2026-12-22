@@ -229,7 +229,7 @@ button.btn.cd-clear { min-height: 36px; height: 36px; font-size: 14px; }
 .dg-cur .dg-text > :last-child { color: var(--c-text); font: 600 13px var(--font-body); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dg-list { display: flex; flex-direction: column; gap: 4px; }
 .dg-pick { display: flex; align-items: center; gap: 12px; padding: 6px; border: 0; border-radius: var(--radius-control); background: none; cursor: pointer; text-align: start; color: var(--c-text); }
-.dg-pick:hover { background: color-mix(in srgb, var(--c-text) 6%, transparent); }
+.dg-pick:hover, .dg-pick:focus-visible, .dg-pick[data-active="true"] { background: color-mix(in srgb, var(--c-text) 6%, transparent); }
 .dg-pick .dg-text > :first-child { font-weight: 500; }
 .dg-pick .dg-text > :last-child { font: 500 12px var(--font-mono); color: var(--c-text-4); }
 .dg-hit { justify-content: flex-start; }
@@ -263,6 +263,7 @@ button.btn.cd-clear { min-height: 36px; height: 36px; font-size: 14px; }
 .dg-cover-skel { pointer-events: none; }
 .dg-cover-skel .dg-cover-img { animation: dg-skel 1.4s ease-in-out infinite alternate; }
 .dg-cover-skel-line { height: 12px; width: 78%; border-radius: 4px; background: var(--c-surface); animation: dg-skel 1.4s ease-in-out infinite alternate; }
+.dg-cover-skel-short { width: 48%; }
 @keyframes dg-skel { from { opacity: 0.45; } to { opacity: 0.9; } }
 @media (prefers-reduced-motion: reduce) { .dg-cover-skel .dg-cover-img, .dg-cover-skel-line { animation: none; opacity: 0.65; } }
 .cd-session-more { position: relative; flex: none; }

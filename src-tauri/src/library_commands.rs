@@ -129,7 +129,7 @@ pub fn get_game_card(state: State<AppState>, appid: String) -> IpcResult<GameCar
 #[tauri::command(async)]
 pub fn get_card_sessions(state: State<AppState>, appid: String, limit: u32) -> IpcResult<moth_core::game_card::SessionsPage> {
     let (_, w) = load_read(&state)?;
-    let clamped = (limit as usize).clamp(1, 5000);
+    let clamped = (limit as usize).clamp(1, moth_core::game_card::MAX_SESSIONS_PAGE);
     library::card_sessions_page(&w, &appid, clamped).ok_or_else(|| format!("no game {appid}").into())
 }
 

@@ -334,12 +334,14 @@ pub struct FirstRunView {
 pub fn build(lang: Lang, input: &FirstRunInput, sources: &SourcesIn) -> FirstRunView {
     let case = classify(input);
     let mut stores = stores_screen(lang, sources);
-    let imported = input.cards.len() as u32;
-    if imported > stores.total {
-        stores.total = imported;
-        stores.total_text = thousands(lang, i64::from(imported));
-        stores.total_label = crate::i18n::tr_plural(lang, i64::from(imported), "game found", "games found");
-        stores.continue_with = crate::i18n::tr_plural_grouped_with(lang, i64::from(imported), "Continue with {} game", "Continue with {} games", &[]);
+    if sources.paired.is_none() {
+        let imported = input.cards.len() as u32;
+        if imported > stores.total {
+            stores.total = imported;
+            stores.total_text = thousands(lang, i64::from(imported));
+            stores.total_label = crate::i18n::tr_plural(lang, i64::from(imported), "game found", "games found");
+            stores.continue_with = crate::i18n::tr_plural_grouped_with(lang, i64::from(imported), "Continue with {} game", "Continue with {} games", &[]);
+        }
     }
     FirstRunView {
         case,
@@ -502,5 +504,23 @@ mod tests {
         assert_eq!(v.stores.total, 12);
         assert_eq!(v.stores.total_text, "12");
         assert_eq!(v.stores.continue_with, "Continue with 12 games");
+
+        // Detected local Steam games are already in input.cards and found_here: never double-count them.
+        let with_found = SourcesIn {
+            sources: vec![SourceIn { id: "steam".into(), found_here: 20, ..SourceIn::default() }],
+            ..SourcesIn::default()
+        };
+        let steam_only: Vec<CardIn> = (0..20).map(|i| card(&format!("{i}"), 1.0)).collect();
+        let v_steam = build(Lang::English, &input(steam_only, vec![]), &with_found);
+        assert_eq!(v_steam.stores.total, 20);
+        assert_eq!(v_steam.stores.continue_with, "Continue with 20 games");
+
+        // Adding 12 file-imported games on top of those 20 detected Steam games shows 32 total.
+        let mut combined: Vec<CardIn> = (0..20).map(|i| card(&format!("{i}"), 1.0)).collect();
+        combined.extend((0..12).map(|i| card(&format!("local:{i}"), 1.0)));
+        let v2 = build(Lang::English, &input(combined, vec![]), &with_found);
+        assert_eq!(v2.stores.total, 32);
+        assert_eq!(v2.stores.total_text, "32");
+        assert_eq!(v2.stores.continue_with, "Continue with 32 games");
     }
 }

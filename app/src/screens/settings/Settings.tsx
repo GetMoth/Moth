@@ -287,17 +287,20 @@ export function Settings() {
     return () => clearInterval(t);
   }, []);
   const [chosen, setChosen] = useState<string | null>(() => shell.requestedTab("settings"));
-  const [detail, setDetail] = useState<DetailTarget | null>(takeDetail);
+  const [detail, setDetail] = useState<DetailTarget | null>(peekDetail);
   const [search, setSearch] = useState("");
+  const [searchIndex, setSearchIndex] = useState(0);
+  const searchWrapRef = useRef<HTMLDivElement | null>(null);
+  const searchListRef = useRef<HTMLDivElement | null>(null);
   const backRef = useRef<HTMLButtonElement | null>(null);
   useEffect(() => {
     if (detail) backRef.current?.focus({ preventScroll: true });
   }, [detail]);
-  const [opening] = useState(takeSection);
-  const [section, setSection] = useState(opensSync(opening) ? null : opening);
+  const [opening] = useState(peekSection);
+  const [section, setSection] = useState<{ id: string; seq: number } | null>(() => (opening && !opensSync(opening) && !peekDetail() ? { id: opening, seq: 1 } : null));
   const [syncOpen, setSyncOpen] = useState(opensSync(opening));
   const [pairing, setPairing] = useState<false | "network" | "folder">(opening === "pair" ? "network" : false);
-  const scrolled = useRef<string | null>(null);
+  const scrolled = useRef<number | null>(null);
   const { clearTab, requestedTab, navToken } = shell;
   const [seenToken, setSeenToken] = useState(navToken);
   if (seenToken !== navToken) {
@@ -307,24 +310,28 @@ export function Settings() {
     const wantedDetail = peekDetail();
     if (tab || wanted || wantedDetail) {
       setChosen(tab);
-      setSection(opensSync(wanted) ? null : wanted);
+      setSection((prev) => (wantedDetail || !wanted || opensSync(wanted) ? null : { id: wanted, seq: (prev?.seq ?? 0) + 1 }));
       setDetail(wantedDetail);
       setSyncOpen(opensSync(wanted));
       setSearch("");
+      setSearchIndex(0);
       if (wanted === "pair") setPairing("network");
     }
   }
   useEffect(() => {
+    const tab = requestedTab("settings");
+    if (tab) rememberGroup(tab);
     takeSection();
     takeDetail();
     clearTab();
-  }, [navToken, clearTab]);
+  }, [navToken, clearTab, requestedTab]);
   const nav = useMemo(() => (view ? (tv ? [...view.nav, padGroup()] : view.nav) : []), [view, tv]);
   const searchEntries = useMemo(() => (view ? buildSettingsIndex(view) : []), [view]);
   const searchQuery = search.trim();
   const searchHits = useMemo(() => (searchQuery ? filterSettingsIndex(searchEntries, searchQuery) : []), [searchEntries, searchQuery]);
+  const safeSearchIndex = Math.min(searchIndex, Math.max(0, searchHits.length - 1));
   const chosenId = chosen && view ? (view.nav.some((g) => g.id === chosen) ? chosen : groupOf(view.nav, chosen)) : chosen;
-  const wantedId = chosenId ?? (section && view ? groupOf(view.nav, section) : null) ?? rememberedGroup();
+  const wantedId = chosenId ?? (section && view ? groupOf(view.nav, section.id) : null) ?? rememberedGroup();
   const shown = nav.find((g) => g.id === wantedId) ?? nav[0] ?? null;
   const { attach, rows } = useSettingsPad(shown?.id ?? "");
   usePrompts("page", promptsFor("settings", { rows, connectors: shown?.id === "stores" }));
@@ -348,13 +355,23 @@ export function Settings() {
   const choose = (id: string) => {
     rememberGroup(id);
     setChosen(id);
+    setSection(null);
     setDetail(null);
   };
 
   useEffect(() => {
-    if (!view || !section || scrolled.current === section) return;
-    scrolled.current = section;
-    document.getElementById(`st-${section}`)?.scrollIntoView?.({ block: "start" });
+    if (!section) {
+      scrolled.current = null;
+      return;
+    }
+    if (!view || scrolled.current === section.seq) return;
+    scrolled.current = section.seq;
+    const el = document.getElementById(`st-${section.id}`);
+    if (!el) return;
+    el.scrollIntoView?.({ block: "start" });
+    const target = el.querySelector<HTMLElement>("h2") ?? el;
+    if (!target.hasAttribute("tabindex")) target.tabIndex = -1;
+    target.focus({ preventScroll: true });
   }, [view, section]);
 
   const listOnPhone = !!view?.phone && phoneLayout && !chosenId && !section;
@@ -396,48 +413,110 @@ export function Settings() {
   const handlers: Handlers = { auto, pick, act, change, reload, replay: () => void overlays.replaySetup(), goto: choose, openSync: () => setSyncOpen(true), pair: () => setPairing("network"), pairFolder: () => setPairing("folder"), openLink: (url) => void api.openLink(url).catch((e: unknown) => toast(messageOf(e))) };
   const openHit = (entry: SettingsEntry) => {
     setSearch("");
+    setSearchIndex(0);
     rememberGroup(entry.groupId);
     setChosen(entry.groupId);
     setDetail(entry.detail ?? null);
-    scrolled.current = null;
-    setSection(entry.detail ? null : entry.sectionId);
+    setSection((prev) => (entry.detail ? null : { id: entry.sectionId, seq: (prev?.seq ?? 0) + 1 }));
+  };
+  const moveHit = (next: number, focusButton = false) => {
+    if (searchHits.length === 0) return;
+    const clamped = Math.max(0, Math.min(searchHits.length - 1, next));
+    setSearchIndex(clamped);
+    const btn = searchListRef.current?.querySelector<HTMLButtonElement>(`[data-hit-index="${clamped}"]`);
+    btn?.scrollIntoView?.({ block: "nearest" });
+    if (focusButton) btn?.focus();
+  };
+  const clearSearch = () => {
+    setSearch("");
+    setSearchIndex(0);
+    searchWrapRef.current?.querySelector("input")?.focus();
   };
   const searchBox = !tv && (
-    <div className="st-search">
+    <div className="st-search" ref={searchWrapRef}>
       <Input
         type="search"
         value={search}
-        onChange={(e) => setSearch(e.target.value)}
+        onChange={(e) => {
+          setSearch(e.target.value);
+          setSearchIndex(0);
+        }}
         aria-label={t("Search")}
         placeholder={t("Search")}
         onKeyDown={(e) => {
+          if (e.nativeEvent.isComposing || e.keyCode === 229) return;
           if (e.key === "Escape" && search) {
             e.preventDefault();
-            setSearch("");
-          } else if (e.key === "Enter" && searchHits[0]) {
+            clearSearch();
+          } else if (e.key === "ArrowDown" && searchHits.length > 0) {
             e.preventDefault();
-            openHit(searchHits[0]);
+            moveHit(safeSearchIndex + 1);
+          } else if (e.key === "ArrowUp" && searchHits.length > 0) {
+            e.preventDefault();
+            moveHit(safeSearchIndex - 1);
+          } else if (e.key === "Enter" && searchHits[safeSearchIndex]) {
+            e.preventDefault();
+            openHit(searchHits[safeSearchIndex]);
           }
         }}
       />
       {search && (
-        <Button variant="ghost" size="sm" iconOnly icon="x" aria-label={t("Clear search")} onClick={() => setSearch("")} />
+        <Button variant="ghost" size="sm" iconOnly icon="x" aria-label={t("Clear search")} onClick={clearSearch} />
       )}
     </div>
   );
   const searchResults = searchQuery ? (
-    <div className="st-group st-search-results" role="listbox" aria-label={t("Results")}>
-      <p className="st-search-count">{tp(searchHits.length, "{} result", "{} results")}</p>
-      {searchHits.map((entry) => (
-        <button key={entry.id} type="button" role="option" aria-selected={false} className="st-search-hit" onClick={() => openHit(entry)}>
-          <Icon name={entry.icon} size={18} />
-          <span className="st-row-text">
-            <span className="st-row-label">{entry.label}</span>
-            <span className="st-row-sub">{entry.sub ? `${entry.groupTitle} · ${entry.sub}` : entry.groupTitle}</span>
-          </span>
-          <Icon name="caret-right" size={16} />
-        </button>
-      ))}
+    <div className="st-group st-search-results">
+      <p className="st-search-count" aria-live="polite">
+        {tp(searchHits.length, "{} result", "{} results")}
+      </p>
+      {searchHits.length > 0 && (
+        <div
+          id="st-search-list"
+          ref={searchListRef}
+          className="st-search-list"
+          role="listbox"
+          aria-label={t("Results")}
+          onKeyDown={(e) => {
+            if (e.key === "ArrowDown") {
+              e.preventDefault();
+              moveHit(safeSearchIndex + 1, true);
+            } else if (e.key === "ArrowUp") {
+              e.preventDefault();
+              moveHit(safeSearchIndex - 1, true);
+            } else if (e.key === "Home") {
+              e.preventDefault();
+              moveHit(0, true);
+            } else if (e.key === "End") {
+              e.preventDefault();
+              moveHit(searchHits.length - 1, true);
+            }
+          }}
+        >
+          {searchHits.map((entry, i) => (
+            <button
+              key={entry.id}
+              id={`st-search-hit-${i}`}
+              data-hit-index={i}
+              data-active={i === safeSearchIndex || undefined}
+              type="button"
+              role="option"
+              aria-selected={i === safeSearchIndex}
+              className="st-search-hit"
+              onMouseEnter={() => setSearchIndex(i)}
+              onFocus={() => setSearchIndex(i)}
+              onClick={() => openHit(entry)}
+            >
+              <Icon name={entry.icon} size={18} />
+              <span className="st-row-text">
+                <span className="st-row-label">{entry.label}</span>
+                <span className="st-row-sub">{entry.sub ? `${entry.groupTitle} · ${entry.sub}` : entry.groupTitle}</span>
+              </span>
+              <Icon name="caret-right" size={16} />
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   ) : null;
 
@@ -449,9 +528,9 @@ export function Settings() {
             <h1 id="st-title" className="t-page-h1">
               {view.title}
             </h1>
-            {searchBox}
           </div>
         </header>
+        {searchBox}
         {view.banner && <NotificationBanner banner={view.banner} onAllow={() => void overlays.ensureNotifications({ kind: "settings" }).then(reload)} />}
         <SetupCard view={view} onChanged={reload} />
         {searchResults ?? (
@@ -490,13 +569,14 @@ export function Settings() {
           <h1 id="st-title" className="t-page-h1">
             {view.title}
           </h1>
-          {searchBox}
+          {!phone && searchBox}
         </div>
       </header>
+      {phone && searchBox}
       {view.banner && <NotificationBanner banner={view.banner} onAllow={() => void overlays.ensureNotifications({ kind: "settings" }).then(reload)} />}
       {!phone && <SetupCard view={view} onChanged={reload} />}
       <div className="st-layout">
-        {!phone && <SettingsNav nav={nav} active={active.id} onPick={(id) => { setSearch(""); choose(id); }} />}
+        {!phone && <SettingsNav nav={nav} active={active.id} onPick={(id) => { setSearch(""); setSearchIndex(0); choose(id); }} />}
         <DetailContext.Provider value={setDetail}>
           {searchResults ?? (detail ? (
             <div className="st-group st-detail" data-group={active.id} data-detail={detail.id}>

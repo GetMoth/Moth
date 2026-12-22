@@ -31,4 +31,8 @@ overlap_choice?: string,
 /**
  * Optional scope (`game:{appid}` or `*`) to remember `overlap_choice` for future logs.
  */
-overlap_remember?: string, };
+overlap_remember?: string, 
+/**
+ * Question id returned by an overlap prompt (`log_overlap:{appid}#{start}#{end}`) so resubmitting freezes the exact span.
+ */
+overlap_id?: string, };

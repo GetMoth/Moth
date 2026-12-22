@@ -121,29 +121,96 @@ pub fn resolve(conn: &Connection, members: &[String], choice: TwinChoice, remove
     crate::db::write(conn, |conn| apply(conn, &members, choice, remove))
 }
 
-/// Merges every pair that looks identical (same game, place and length) in one transaction, returning
-/// the `EventId` of each reverted duplicate so Undo can emit `Fact::Restored` without clearing `inbox_dismissed`.
-pub fn merge_identical_ids(conn: &Connection) -> Result<Vec<moth_core::events::EventId>> {
+fn identical_groups(pairs: &[twins::Twins]) -> Vec<Vec<String>> {
+    let edges: std::collections::HashSet<(&str, &str)> = pairs.iter().map(|p| (p.first.as_str(), p.second.as_str())).collect();
+    let mut nodes: Vec<&str> = pairs.iter().flat_map(|p| [p.first.as_str(), p.second.as_str()]).collect();
+    nodes.sort();
+    nodes.dedup();
+    let mut used = std::collections::HashSet::new();
+    let mut groups = Vec::new();
+    for &first in &nodes {
+        if used.contains(first) {
+            continue;
+        }
+        let mut members = vec![first];
+        for &cand in &nodes {
+            if cand <= first || used.contains(cand) {
+                continue;
+            }
+            let cand_owner = twins::owner_of_event(cand);
+            let fits = members.iter().all(|&m| twins::owner_of_event(m) != cand_owner && edges.contains(&(m, cand)));
+            if fits {
+                members.push(cand);
+            }
+        }
+        if members.len() > 1 {
+            for &m in &members {
+                used.insert(m);
+            }
+            groups.push(members.into_iter().map(str::to_string).collect());
+        }
+    }
+    groups
+}
+
+fn merge_identical_ids_in(conn: &Connection, only_own_first: bool) -> Result<Vec<moth_core::events::EventId>> {
     let candidates = candidates(conn)?;
-    let pairs: Vec<twins::Twins> = twins::find(&candidates, &decided(conn)?).into_iter().filter(|p| p.suggest_merge && p.same_game).collect();
-    if pairs.is_empty() {
+    let own = if only_own_first { Some(crate::sync_peers::own_ids(conn)?) } else { None };
+    let pairs: Vec<twins::Twins> = twins::find(&candidates, &decided(conn)?)
+        .into_iter()
+        .filter(|p| p.suggest_merge && p.same_game)
+        .collect();
+    let groups: Vec<Vec<String>> = identical_groups(&pairs)
+        .into_iter()
+        .filter(|members| {
+            let Some(first) = members.first() else { return false };
+            let Some(own) = own.as_ref() else { return true };
+            crate::session_events::parse_id(first).ok().is_some_and(|id| own.contains(moth_core::events::sessions::owner_of(id.device.as_str())))
+        })
+        .collect();
+    if groups.is_empty() {
         return Ok(Vec::new());
     }
     crate::db::write(conn, |conn| {
         let present = |id: &str| -> Result<bool> { Ok(conn.query_row("SELECT count(*) > 0 FROM sessions WHERE event_id = ?1", [id], |r| r.get(0))?) };
         let mut keys = vec![];
         let mut removed = vec![];
-        for pair in &pairs {
-            if present(&pair.first)? && present(&pair.second)? {
-                let target = crate::session_events::parse_id(&pair.second)?;
-                remove_session(conn, &pair.second)?;
-                keys.push(twins::pair_key(&pair.first, &pair.second));
-                removed.push(target);
+        let mut removed_ids = std::collections::HashSet::new();
+        for members in &groups {
+            let Some(first) = members.first() else { continue };
+            if !present(first)? {
+                continue;
+            }
+            let mut present_dups = Vec::new();
+            for dup in &members[1..] {
+                if present(dup)? {
+                    present_dups.push(dup.as_str());
+                }
+            }
+            if present_dups.is_empty() {
+                continue;
+            }
+            let present_members: Vec<String> = std::iter::once(first.clone()).chain(present_dups.iter().map(|s| (*s).to_string())).collect();
+            keys.extend(twins::group_keys(&present_members));
+            for dup in present_dups {
+                if removed_ids.insert(dup.to_string()) {
+                    let target = crate::session_events::parse_id(dup)?;
+                    remove_session(conn, dup)?;
+                    removed.push(target);
+                }
             }
         }
-        repo::dismiss_inbox_items(conn, &repo::current_user(conn)?, &keys, &chrono::Local::now().to_rfc3339())?;
+        if !keys.is_empty() {
+            repo::dismiss_inbox_items(conn, &repo::current_user(conn)?, &keys, &chrono::Local::now().to_rfc3339())?;
+        }
         Ok(removed)
     })
+}
+
+/// Merges every pair that looks identical (same game, place and length) in one transaction, returning
+/// the `EventId` of each reverted duplicate so Undo can emit `Fact::Restored` without clearing `inbox_dismissed`.
+pub fn merge_identical_ids(conn: &Connection) -> Result<Vec<moth_core::events::EventId>> {
+    merge_identical_ids_in(conn, false)
 }
 
 /// Merges every pair that looks identical (same game, place and length) in one transaction, and answers
@@ -153,9 +220,10 @@ pub fn merge_identical(conn: &Connection) -> Result<usize> {
 }
 
 /// Auto-merges identical twin sessions after a device sync pass; returns the localized toast sentence
-/// and the reverted `EventId`s for Undo when at least one pair was merged.
+/// and the reverted `EventId`s for Undo when at least one pair was merged. Restricted to pairs where
+/// this install owns the deterministic winning `first` session so two peers cannot race an explicit Undo.
 pub fn auto_merge_after_sync(conn: &Connection) -> Result<Option<(String, Vec<moth_core::events::EventId>)>> {
-    let removed = merge_identical_ids(conn)?;
+    let removed = merge_identical_ids_in(conn, true)?;
     if removed.is_empty() {
         return Ok(None);
     }
@@ -174,8 +242,9 @@ pub fn restore_merged(conn: &Connection, targets: &[moth_core::events::EventId])
                 continue;
             }
             crate::session_events::emit(conn, moth_core::events::Fact::Restored { target: target.clone() }, None)?;
-            crate::session_events::refresh(conn, target, None)?;
-            restored += 1;
+            if crate::session_events::refresh(conn, target, None)?.is_some() {
+                restored += 1;
+            }
         }
         Ok::<_, anyhow::Error>(restored)
     })?;

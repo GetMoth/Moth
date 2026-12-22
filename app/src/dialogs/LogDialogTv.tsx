@@ -58,6 +58,9 @@ export function LogDialogTv({ view, appid, onClose }: { view: LogSessionView; ap
   const { busy, once } = useSingleFlight();
   const [failed, setFailed] = useState<string | null>(null);
   const [overlap, setOverlap] = useState<{ question: ChoiceQuestion; entry: LogSession } | null>(null);
+  useEffect(() => {
+    if (!overlap) plus.current?.focus();
+  }, [overlap]);
   const submit = (req: LogSession) =>
     once(async () => {
       setFailed(null);
@@ -84,7 +87,7 @@ export function LogDialogTv({ view, appid, onClose }: { view: LogSessionView; ap
     submit({ appid: last.appid, day: view.days[0]?.date ?? view.default_day, from: new Date().toTimeString().slice(0, 5), minutes: last.minutes, store: "Manual", device: last.device, kind: "manual", ends_now: true });
   const resolveOverlap = (choice: string, remember: string | null) =>
     overlap &&
-    submit({ ...overlap.entry, overlap_choice: choice, ...(remember ? { overlap_remember: remember } : {}) });
+    submit({ ...overlap.entry, overlap_choice: choice, overlap_id: overlap.question.id, ...(remember ? { overlap_remember: remember } : {}) });
   const gameDevices = view.games.find((g) => g.appid === form.appid)?.devices ?? [];
   const devices = [...view.devices].sort((a, b) => Number(gameDevices.includes(b.value)) - Number(gameDevices.includes(a.value)));
   usePadAction("pad-menu", () => (keyCtx().topLayer === "log" && !overlap ? (save(), true) : false), { overLayers: true });
@@ -129,7 +132,7 @@ export function LogDialogTv({ view, appid, onClose }: { view: LogSessionView; ap
     >
       {overlap ? (
         <div className="dg-stack">
-          <OverlapPrompt question={overlap.question} busy={busy} onChoose={(c, r) => void resolveOverlap(c, r)} onBack={() => setOverlap(null)} />
+          <OverlapPrompt key={overlap.question.id} question={overlap.question} busy={busy} onChoose={(c, r) => void resolveOverlap(c, r)} onBack={() => { setOverlap(null); setFailed(null); }} />
           <DialogError message={failed} />
         </div>
       ) : (

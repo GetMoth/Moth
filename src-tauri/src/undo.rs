@@ -57,6 +57,13 @@ pub enum UndoEntry {
     ImportedGames { uuid: String, games: Vec<crate::data_io::GameUndo> },
     /// Identical twin sessions merged after sync: undo restores each reverted session via `Fact::Restored` while leaving the pair decided so it is not re-merged.
     MergedTwins { targets: Vec<moth_core::events::EventId> },
+    /// An inline CSV match decision: restores previous `csv_settled`, `choice_rules`, and `choice_questions` rows.
+    CsvMatchDecision {
+        key: String,
+        prev_settled: Option<String>,
+        rule: Option<(String, String, Option<String>)>,
+        prev_question: Option<(String, String, String, String, String)>,
+    },
     /// One user action that touched several kinds of storage; undone last-in first-out.
     Many(Vec<UndoEntry>),
 }
@@ -90,6 +97,8 @@ pub struct UndoStore {
     entries: Mutex<VecDeque<(String, UndoEntry)>>,
     /// Tokens Notifications › Recent changes still shows: a full store drops the oldest other entry first.
     kept: Mutex<Vec<String>>,
+    /// Child tokens (e.g., inline CSV match resolutions) that should also be undone when their parent import is undone.
+    linked: Mutex<std::collections::HashMap<String, Vec<String>>>,
 }
 
 /// At most this many tokens are kept from being dropped, however many the page names.
@@ -104,13 +113,24 @@ impl UndoStore {
         token
     }
 
+    /// Associates a child undo token with a parent token so undoing the parent also takes and undoes any
+    /// still-active child entries in reverse order.
+    pub fn link_child(&self, parent: &str, child: &str) {
+        if parent.is_empty() || child.is_empty() || parent == child {
+            return;
+        }
+        self.linked.lock().unwrap_or_else(|e| e.into_inner()).entry(parent.to_string()).or_default().push(child.to_string());
+    }
+
     fn make_room(&self, entries: &mut VecDeque<(String, UndoEntry)>) {
         if entries.len() < CAPACITY {
             return;
         }
         let kept = self.kept.lock().unwrap_or_else(|e| e.into_inner());
         let oldest_free = entries.iter().position(|(t, _)| !kept.contains(t)).unwrap_or(0);
-        entries.remove(oldest_free);
+        if let Some((evicted, _)) = entries.remove(oldest_free) {
+            self.linked.lock().unwrap_or_else(|e| e.into_inner()).remove(&evicted);
+        }
     }
 
     /// Names the tokens the Recent changes list shows, so they stay valid while it shows them.
@@ -123,6 +143,7 @@ impl UndoStore {
     /// Forgets every token; the data they referred to is gone (after Delete all data).
     pub fn clear(&self) {
         self.entries.lock().unwrap_or_else(|e| e.into_inner()).clear();
+        self.linked.lock().unwrap_or_else(|e| e.into_inner()).clear();
     }
 
     #[cfg(test)]
@@ -140,7 +161,20 @@ impl UndoStore {
     pub fn take(&self, token: &str) -> Option<UndoEntry> {
         let mut entries = self.entries.lock().unwrap_or_else(|e| e.into_inner());
         if let Some(i) = entries.iter().position(|(t, _)| t == token) {
-            return entries.remove(i).map(|(_, e)| e);
+            let (_, parent) = entries.remove(i)?;
+            let child_tokens = self.linked.lock().unwrap_or_else(|e| e.into_inner()).remove(token).unwrap_or_default();
+            if child_tokens.is_empty() {
+                return Some(parent);
+            }
+            let mut all = vec![parent];
+            for ct in child_tokens {
+                if let Some(ci) = entries.iter().position(|(t, _)| t == &ct) {
+                    if let Some((_, child)) = entries.remove(ci) {
+                        all.push(child);
+                    }
+                }
+            }
+            return Some(if all.len() == 1 { all.pop()? } else { UndoEntry::Many(all) });
         }
         let (whole, appid) = token.split_once(':')?;
         let i = entries.iter().position(|(t, _)| t == whole)?;
@@ -148,7 +182,14 @@ impl UndoStore {
         let game = games.remove(games.iter().position(|g| g.appid == appid)?);
         let uuid = uuid.clone();
         if games.is_empty() {
-            entries.remove(i);
+            let mut linked = self.linked.lock().unwrap_or_else(|e| e.into_inner());
+            let has_live_children = linked
+                .get(whole)
+                .is_some_and(|children| children.iter().any(|ct| entries.iter().any(|(t, _)| t == ct)));
+            if !has_live_children {
+                linked.remove(whole);
+                entries.remove(i);
+            }
         }
         Some(UndoEntry::ImportedGames { uuid, games: vec![game] })
     }
@@ -260,6 +301,32 @@ fn apply_ref(conn: &mut Connection, entry: &UndoEntry) -> Result<()> {
         UndoEntry::RemovedInstall { appid, removed } => crate::installed_store::restore_removed(conn, appid, removed),
         UndoEntry::SavedRewind { uuid, scope_key, before } => crate::rewind_saved::restore(conn, uuid, scope_key, before.as_deref()),
         UndoEntry::MergedTwins { targets } => crate::session_twins::restore_merged(conn, targets),
+        UndoEntry::CsvMatchDecision { key, prev_settled, rule, prev_question } => crate::db::write(conn, |tx| {
+            match prev_settled {
+                Some(choice) => {
+                    tx.execute("INSERT OR REPLACE INTO csv_settled (key, choice) VALUES (?1, ?2)", [key, choice])?;
+                }
+                None => {
+                    tx.execute("DELETE FROM csv_settled WHERE key = ?1", [key])?;
+                }
+            }
+            if let Some((kind, scope, prev_choice)) = rule {
+                crate::set_events::put(
+                    tx,
+                    "",
+                    "choice_rules",
+                    &[kind.as_str(), scope.as_str()],
+                    prev_choice.as_deref().map(serde_json::Value::from),
+                )?;
+            }
+            if let Some((id, kind, question, context, raised_at)) = prev_question {
+                tx.execute(
+                    "INSERT OR REPLACE INTO choice_questions (id, kind, question, context, raised_at) VALUES (?1, ?2, ?3, ?4, ?5)",
+                    [id, kind, question, context, raised_at],
+                )?;
+            }
+            Ok(())
+        }),
         UndoEntry::Many(entries) => entries.iter().rev().try_for_each(|e| apply_ref(conn, e)),
     }
 }

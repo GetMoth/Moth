@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { useApi } from "../../api";
 import type { HeldBlock } from "../../bindings/HeldBlock";
 import type { HeldBlockItem } from "../../bindings/HeldBlockItem";
@@ -14,31 +14,46 @@ import { messageOf } from "../../shell/useUndoable";
 import { t } from "../../i18n/t";
 
 type Answer = { kind: "merged"; undo: string } | { kind: "kept" };
-type HeldAnswer = { kind: "applied"; label: string; undo: string | null } | { kind: "skipped" };
+type HeldAnswer = { kind: "applied"; prefix: string; label: string; undo: string | null } | { kind: "skipped"; undo: string | null };
 
 function HeldMatches({ block, onChanged }: { block: HeldBlock; onChanged: () => void }) {
   const api = useApi();
   const toast = useToast();
   const [answers, setAnswers] = useState<Record<string, HeldAnswer>>({});
   const [remember, setRemember] = useState<Record<string, boolean>>({});
-  const [busyKey, setBusyKey] = useState<string | null>(null);
+  const [busyKeys, setBusyKeys] = useState<ReadonlySet<string>>(() => new Set());
+  const busyRef = useRef(new Set<string>());
+
+  const setBusy = (key: string, on: boolean) => {
+    if (on) busyRef.current.add(key);
+    else busyRef.current.delete(key);
+    setBusyKeys(new Set(busyRef.current));
+  };
 
   const pick = async (item: HeldBlockItem, choice: string, label: string) => {
-    setBusyKey(item.key);
+    if (busyRef.current.has(item.key)) return;
+    setBusy(item.key, true);
     try {
       const done = await api.resolveCsvImportMatch(block.token, item.key, choice, remember[item.key] ? item.remember_scope : null);
-      setAnswers((prev) => ({ ...prev, [item.key]: done.applied ? { kind: "applied", label, undo: done.undo } : { kind: "skipped" } }));
+      setAnswers((prev) => ({
+        ...prev,
+        [item.key]:
+          choice === "skip"
+            ? { kind: "skipped", undo: done.undo }
+            : { kind: "applied", prefix: done.applied ? block.added : done.toast, label, undo: done.undo },
+      }));
       toast(done.toast);
       onChanged();
     } catch (e) {
       toast(messageOf(e));
     } finally {
-      setBusyKey(null);
+      setBusy(item.key, false);
     }
   };
 
   const undo = async (item: HeldBlockItem, token: string) => {
-    setBusyKey(item.key);
+    if (busyRef.current.has(item.key)) return;
+    setBusy(item.key, true);
     try {
       await api.undo(token);
       setAnswers((prev) => {
@@ -50,7 +65,7 @@ function HeldMatches({ block, onChanged }: { block: HeldBlock; onChanged: () => 
     } catch (e) {
       toast(messageOf(e));
     } finally {
-      setBusyKey(null);
+      setBusy(item.key, false);
     }
   };
 
@@ -62,7 +77,7 @@ function HeldMatches({ block, onChanged }: { block: HeldBlock; onChanged: () => 
       </div>
       {block.items.map((item) => {
         const answer = answers[item.key];
-        const busy = busyKey === item.key;
+        const busy = busyKeys.has(item.key);
         return (
           <div key={item.key} className="st-held-row">
             <div className="st-held-head">
@@ -73,7 +88,7 @@ function HeldMatches({ block, onChanged }: { block: HeldBlock; onChanged: () => 
             </div>
             {answer?.kind === "applied" ? (
               <span className="st-same-done">
-                {block.added} · {answer.label}
+                {answer.prefix} · {answer.label}
                 {answer.undo && (
                   <button type="button" disabled={busy} onClick={() => void undo(item, answer.undo!)}>
                     {block.undo}
@@ -81,7 +96,14 @@ function HeldMatches({ block, onChanged }: { block: HeldBlock; onChanged: () => 
                 )}
               </span>
             ) : answer?.kind === "skipped" ? (
-              <span className="st-same-done">{block.skipped}</span>
+              <span className="st-same-done">
+                {block.skipped}
+                {answer.undo && (
+                  <button type="button" disabled={busy} onClick={() => void undo(item, answer.undo!)}>
+                    {block.undo}
+                  </button>
+                )}
+              </span>
             ) : (
               <>
                 <div className="st-held-choices">
@@ -287,7 +309,7 @@ export function ImportReport({ report, onChanged, onUndo, onDone }: { report: Re
           <Button variant="secondary" size="sm" icon="arrow-counter-clockwise" onClick={onUndo}>{report.undo_label}</Button>
         </span>
       )}
-      {report.held && report.held.token && <HeldMatches block={report.held} onChanged={onChanged} />}
+      {report.held && report.held.token && <HeldMatches key={report.held.token} block={report.held} onChanged={onChanged} />}
       {report.same && <SameGames block={report.same} onChanged={onChanged} />}
       {report.conflicts.length > 0 && (
         <ul className="st-report-list">

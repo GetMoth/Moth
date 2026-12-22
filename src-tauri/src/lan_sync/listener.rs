@@ -195,6 +195,7 @@ pub(super) fn announce(app: &tauri::AppHandle) {
     if cfg!(test) {
         return;
     }
+    *ANNOUNCED.lock().unwrap_or_else(|e| e.into_inner()) = None;
     let Some(state) = app.try_state::<AppState>() else { return };
     let generation = crate::device_sync::key_generation();
     let made = (|| -> Result<_> {
@@ -207,7 +208,6 @@ pub(super) fn announce(app: &tauri::AppHandle) {
     })();
     if let Ok(Some(held)) = made {
         let mut slot = ANNOUNCED.lock().unwrap_or_else(|e| e.into_inner());
-        *slot = None;
         *slot = Some(held);
     }
 }

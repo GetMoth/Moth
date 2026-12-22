@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { TimeField } from "../../components/TimeField";
 import { useApi } from "../../api";
 import type { FixHours } from "../../bindings/FixHours";
@@ -39,6 +39,14 @@ function MissedSession({ appid, view, onSaved }: { appid: string; view: LogSessi
   const devices = [...view.devices].sort((a, b) => Number(gameDevices.includes(b.value)) - Number(gameDevices.includes(a.value)));
   const { busy, once } = useSingleFlight();
   const [overlap, setOverlap] = useState<{ question: ChoiceQuestion; entry: LogSession } | null>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
+  const wasOverlap = useRef(false);
+  useEffect(() => {
+    if (wasOverlap.current && !overlap) {
+      boxRef.current?.querySelector<HTMLElement>("button:not(:disabled), input:not(:disabled), select:not(:disabled)")?.focus();
+    }
+    wasOverlap.current = overlap !== null;
+  }, [overlap]);
   const submit = (req: LogSession) =>
     once(async () => {
       const done = await undoable(async () => {
@@ -57,18 +65,19 @@ function MissedSession({ appid, view, onSaved }: { appid: string; view: LogSessi
   const save = () => submit(entry(tv));
   if (overlap) {
     return (
-      <div className="cd-missed" data-testid="missed-session">
+      <div ref={boxRef} className="cd-missed" data-testid="missed-session">
         <OverlapPrompt
+          key={overlap.question.id}
           question={overlap.question}
           busy={busy}
-          onChoose={(c, r) => void submit({ ...overlap.entry, overlap_choice: c, ...(r ? { overlap_remember: r } : {}) })}
+          onChoose={(c, r) => void submit({ ...overlap.entry, overlap_choice: c, overlap_id: overlap.question.id, ...(r ? { overlap_remember: r } : {}) })}
           onBack={() => setOverlap(null)}
         />
       </div>
     );
   }
   return (
-    <div className="cd-missed" data-testid="missed-session">
+    <div ref={boxRef} className="cd-missed" data-testid="missed-session">
       {tv ? (
         <>
           <DayRow days={view.days} weeks={view.earlier_weeks} value={form.day} onChange={(day) => set({ day })} />

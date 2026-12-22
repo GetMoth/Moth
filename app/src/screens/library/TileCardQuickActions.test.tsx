@@ -28,12 +28,12 @@ describe("TileCard quick Play and Queue actions", () => {
 
     fireEvent.click(screen.getByRole("button", { name: `Play ${tile.name}` }));
     await waitFor(() => expect(play).toHaveBeenCalledWith(tile.appid, undefined));
-    fireEvent.click(screen.getByRole("button", { name: "Add to queue" }));
+    fireEvent.click(screen.getByRole("button", { name: `Add ${tile.name} to queue` }));
     await waitFor(() => expect(setUpNext).toHaveBeenCalledWith(tile.appid, true));
     expect(onOpen).not.toHaveBeenCalled();
   });
 
-  it("hides Play and Queue buttons in selection mode and on wishlist tiles", async () => {
+  it("hides Play and Queue buttons in selection mode and on wishlist or hidden tiles", async () => {
     const api = fixtureApi();
     const view = await api.getLibraryView();
     const tile = view.tiles.find((t) => !t.hidden && !t.not_game && !t.wishlist);
@@ -54,7 +54,29 @@ describe("TileCard quick Play and Queue actions", () => {
       <ApiContext.Provider value={api}>
         <ToastProvider>
           <ShellProvider initialScreen="library" captureKeys={false}>
+            <TileCard tile={tile} selected={true} anySelected={false} onOpen={vi.fn()} onToggle={vi.fn()} />
+          </ShellProvider>
+        </ToastProvider>
+      </ApiContext.Provider>,
+    );
+    expect(screen.queryByRole("button", { name: `Play ${tile.name}` })).toBeNull();
+
+    rerender(
+      <ApiContext.Provider value={api}>
+        <ToastProvider>
+          <ShellProvider initialScreen="library" captureKeys={false}>
             <TileCard tile={{ ...tile, wishlist: true }} selected={false} anySelected={false} onOpen={vi.fn()} onToggle={vi.fn()} />
+          </ShellProvider>
+        </ToastProvider>
+      </ApiContext.Provider>,
+    );
+    expect(screen.queryByRole("button", { name: `Play ${tile.name}` })).toBeNull();
+
+    rerender(
+      <ApiContext.Provider value={api}>
+        <ToastProvider>
+          <ShellProvider initialScreen="library" captureKeys={false}>
+            <TileCard tile={{ ...tile, hidden: true }} selected={false} anySelected={false} onOpen={vi.fn()} onToggle={vi.fn()} />
           </ShellProvider>
         </ToastProvider>
       </ApiContext.Provider>,
