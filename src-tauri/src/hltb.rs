@@ -15,17 +15,7 @@ const STATIC_SEARCH_PATH: &str = "api/s/";
 const CONFIDENCE_FLOOR: f64 = 0.85;
 const MINIMUM_SIMILARITY: f64 = 0.4;
 
-const USER_AGENTS: &[&str] = &[
-    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36",
-    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Safari/605.1.15",
-    "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36",
-];
-
-fn random_user_agent() -> &'static str {
-    use std::time::{SystemTime, UNIX_EPOCH};
-    let nanos = SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.subsec_nanos() as usize).unwrap_or(0);
-    USER_AGENTS[nanos % USER_AGENTS.len()]
-}
+const USER_AGENT: &str = concat!("Moth/", env!("CARGO_PKG_VERSION"), " (+https://getmoth.app)");
 
 /// Ratcliff/Obershelp ratio at Unicode-codepoint granularity, matching
 /// Python's `difflib.SequenceMatcher(None, a, b).ratio()` (verified against
@@ -60,6 +50,7 @@ fn similar(a: &str, b: Option<&str>, numbers: &[String], case_sensitive: bool) -
 }
 
 pub struct HltbEntry {
+    pub game_id: Option<i64>,
     pub game_name: String,
     pub main_story: Option<f64>,
     pub main_extra: Option<f64>,
@@ -67,13 +58,36 @@ pub struct HltbEntry {
     pub similarity: f64,
 }
 
+fn hours(elem: &Value, field: &str) -> Option<f64> {
+    elem.get(field).and_then(Value::as_f64).filter(|s| *s > 0.0).map(|s| crate::numeric::round(s / 3600.0, 2))
+}
+
 fn parse_entry(elem: &Value, query: &str, numbers: &[String]) -> Option<HltbEntry> {
+    let game_id = elem.get("game_id").and_then(Value::as_i64).filter(|id| *id > 0);
     let game_name = elem.get("game_name").and_then(Value::as_str)?.to_string();
     let game_alias = elem.get("game_alias").and_then(Value::as_str);
     let similarity = similar(query, Some(&game_name), numbers, true).max(similar(query, game_alias, numbers, true));
+    Some(HltbEntry { game_id, game_name, main_story: hours(elem, "comp_main"), main_extra: hours(elem, "comp_plus"), completionist: hours(elem, "comp_100"), similarity })
+}
 
-    let hours = |field: &str| elem.get(field).and_then(Value::as_f64).filter(|s| *s > 0.0).map(|s| crate::numeric::round(s / 3600.0, 2));
-    Some(HltbEntry { game_name, main_story: hours("comp_main"), main_extra: hours("comp_plus"), completionist: hours("comp_100"), similarity })
+fn extract_next_data(html: &str) -> Option<Value> {
+    let marker = html.find("id=\"__NEXT_DATA__\"").or_else(|| html.find("id='__NEXT_DATA__'"))?;
+    let open_end = html[marker..].find('>')? + marker + 1;
+    let close = html[open_end..].find("</script>")? + open_end;
+    serde_json::from_str(&html[open_end..close]).ok()
+}
+
+fn parse_game_page(html: &str, hltb_id: i64) -> Option<HltbEntry> {
+    let data = extract_next_data(html)?;
+    let node = data.pointer("/props/pageProps/game/data/game")?;
+    let elem = match node {
+        Value::Array(items) => items.first()?,
+        Value::Object(_) => node,
+        _ => return None,
+    };
+    let game_id = elem.get("game_id").and_then(Value::as_i64).filter(|id| *id > 0).or(Some(hltb_id));
+    let game_name = elem.get("game_name").and_then(Value::as_str).unwrap_or_default().to_string();
+    Some(HltbEntry { game_id, game_name, main_story: hours(elem, "comp_main"), main_extra: hours(elem, "comp_plus"), completionist: hours(elem, "comp_100"), similarity: 1.0 })
 }
 
 fn cached(cell: &'static OnceLock<Option<Regex>>, pattern: &str) -> Option<&'static Regex> {
@@ -106,6 +120,7 @@ struct Discovery<'a> {
     scripts_left: usize,
     bytes_left: u64,
     bot_check: bool,
+    rate_limited: Option<u64>,
 }
 
 /// Scripts tried per session: howlongtobeat.com's page lists about a dozen.
@@ -115,7 +130,7 @@ const MAX_SCRIPT_BYTES: u64 = crate::bounded::LIBRARY;
 
 impl<'a> Discovery<'a> {
     fn new(gate: &'a Gate) -> Self {
-        Discovery { gate, scripts_left: MAX_SCRIPTS, bytes_left: MAX_SCRIPT_BYTES, bot_check: false }
+        Discovery { gate, scripts_left: MAX_SCRIPTS, bytes_left: MAX_SCRIPT_BYTES, bot_check: false, rate_limited: None }
     }
 
     /// Cancel, a wipe or a spent cap: nothing more is fetched.
@@ -124,12 +139,12 @@ impl<'a> Discovery<'a> {
     }
 
     /// The next script's text, `None` when it failed; `Err` once a cap or Cancel ends the discovery.
-    fn script(&mut self, client: &reqwest::blocking::Client, url: &str, base: &str, user_agent: &str) -> Result<Option<String>, ()> {
+    fn script(&mut self, client: &reqwest::blocking::Client, url: &str, base: &str) -> Result<Option<String>, ()> {
         if self.ended() {
             return Err(());
         }
         self.scripts_left -= 1;
-        let Ok(resp) = client.get(url).header("User-Agent", user_agent).header("Referer", base).timeout(Duration::from_secs(60)).send() else { return Ok(None) };
+        let Ok(resp) = client.get(url).header("User-Agent", USER_AGENT).header("Referer", base).timeout(Duration::from_secs(60)).send() else { return Ok(None) };
         if !resp.status().is_success() {
             return Ok(None);
         }
@@ -155,11 +170,15 @@ fn script_url(base: &str, src: &str) -> Option<String> {
 
 /// The page is read once; its `_app-` bundles are tried first, then every other script, and no script
 /// is fetched twice.
-fn discover_search_endpoint(client: &reqwest::blocking::Client, base: &str, user_agent: &str, discovery: &mut Discovery) -> Option<String> {
+fn discover_search_endpoint(client: &reqwest::blocking::Client, base: &str, discovery: &mut Discovery) -> Option<String> {
     if discovery.ended() {
         return None;
     }
-    let resp = client.get(base).header("User-Agent", user_agent).header("Referer", base).timeout(Duration::from_secs(60)).send().ok()?;
+    let resp = client.get(base).header("User-Agent", USER_AGENT).header("Referer", base).timeout(Duration::from_secs(60)).send().ok()?;
+    if resp.status() == reqwest::StatusCode::TOO_MANY_REQUESTS {
+        discovery.rate_limited = Some(crate::fetch::retry_after_secs(resp.headers()).max(MIN_PAUSE_SECS));
+        return None;
+    }
     if !resp.status().is_success() {
         return None;
     }
@@ -175,7 +194,7 @@ fn discover_search_endpoint(client: &reqwest::blocking::Client, base: &str, user
             if !checked.insert(url.clone()) {
                 continue;
             }
-            let Some(script_text) = discovery.script(client, &url, base, user_agent).ok()? else { continue };
+            let Some(script_text) = discovery.script(client, &url, base).ok()? else { continue };
             if let Some(search_url) = extract_search_url(&script_text) {
                 return Some(search_url);
             }
@@ -211,15 +230,24 @@ fn extract_auth_fields(payload: &Value) -> (Option<String>, Option<String>) {
     (key, value)
 }
 
-fn fetch_auth_token(client: &reqwest::blocking::Client, base: &str, user_agent: &str, search_url: Option<&str>) -> Option<AuthToken> {
+fn fetch_auth_token(client: &reqwest::blocking::Client, base: &str, search_url: Option<&str>, discovery: &mut Discovery) -> Option<AuthToken> {
     let path = search_url.unwrap_or("api/s");
     let url = format!("{base}{path}/init");
     let timestamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).ok()?.as_millis().to_string();
-    let resp = client.get(&url).query(&[("t", timestamp.as_str())]).header("User-Agent", user_agent).header("Referer", base).timeout(Duration::from_secs(60)).send().ok()?;
+    let resp = client.get(&url).query(&[("t", timestamp.as_str())]).header("User-Agent", USER_AGENT).header("Referer", base).timeout(Duration::from_secs(60)).send().ok()?;
     if !resp.status().is_success() {
         return None;
     }
-    let payload: Value = crate::bounded::json(resp, crate::bounded::LOOKUP).ok()?;
+    let bytes = crate::bounded::body(resp, crate::bounded::LOOKUP).ok()?;
+    let payload: Value = match serde_json::from_slice(&bytes) {
+        Ok(v) => v,
+        Err(_) => {
+            if bytes.trim_ascii_start().starts_with(b"<") && is_bot_check(&String::from_utf8_lossy(&bytes)) {
+                discovery.bot_check = true;
+            }
+            return None;
+        }
+    };
     let token = payload.get("token").and_then(Value::as_str).map(String::from);
     let (key, value) = extract_auth_fields(&payload);
     Some(AuthToken { token, key, value })
@@ -264,10 +292,10 @@ fn build_search_payload(game_name: &str, auth: Option<&AuthToken>) -> Value {
 /// run, like a browser tab would do it.
 pub struct HltbSession {
     base: String,
-    user_agent: &'static str,
     search_url: String,
     auth: Option<AuthToken>,
     bot_check: bool,
+    rate_limited: Option<u64>,
 }
 
 pub fn establish_session(client: &reqwest::blocking::Client) -> HltbSession {
@@ -282,11 +310,10 @@ pub fn establish_session_at(client: &reqwest::blocking::Client, base: &str, gate
 
 fn establish(client: &reqwest::blocking::Client, base: &str, mut discovery: Discovery) -> HltbSession {
     let gate = discovery.gate;
-    let user_agent = random_user_agent();
-    let search_path = discover_search_endpoint(client, base, user_agent, &mut discovery);
-    let auth = if gate.check().is_ok() && !discovery.bot_check { fetch_auth_token(client, base, user_agent, search_path.as_deref()) } else { None };
+    let search_path = discover_search_endpoint(client, base, &mut discovery);
+    let auth = if gate.check().is_ok() && !discovery.bot_check && discovery.rate_limited.is_none() { fetch_auth_token(client, base, search_path.as_deref(), &mut discovery) } else { None };
     let search_url = format!("{base}{}", search_path.as_deref().unwrap_or(STATIC_SEARCH_PATH));
-    HltbSession { base: base.to_string(), user_agent, search_url, auth, bot_check: discovery.bot_check }
+    HltbSession { base: base.to_string(), search_url, auth, bot_check: discovery.bot_check, rate_limited: discovery.rate_limited }
 }
 
 /// Searches HowLongToBeat for a game by name using an already-established
@@ -300,7 +327,7 @@ pub fn search(client: &reqwest::blocking::Client, session: &HltbSession, game_na
         .timeout(Duration::from_secs(60))
         .header("content-type", "application/json")
         .header("accept", "*/*")
-        .header("User-Agent", session.user_agent)
+        .header("User-Agent", USER_AGENT)
         .header("Referer", &session.base)
         .header("Origin", &session.base);
     if let Some(auth) = &session.auth {
@@ -311,7 +338,7 @@ pub fn search(client: &reqwest::blocking::Client, session: &HltbSession, game_na
     }
     let resp = req.body(payload.to_string()).send()?;
     if resp.status() == reqwest::StatusCode::TOO_MANY_REQUESTS {
-        return Err(Refused(Problem::RateLimited, Some(crate::fetch::retry_after_secs(resp.headers()))).into());
+        return Err(Refused(Problem::RateLimited, Some(crate::fetch::retry_after_secs(resp.headers()).max(MIN_PAUSE_SECS))).into());
     }
     if !resp.status().is_success() {
         return Err(Refused(Problem::from_http(resp.status().as_u16()), None).into());
@@ -332,6 +359,25 @@ pub fn search(client: &reqwest::blocking::Client, session: &HltbSession, game_na
         .filter(|e| e.similarity >= MINIMUM_SIMILARITY)
         .collect();
     Ok(entries)
+}
+
+fn fetch_game_page(client: &reqwest::blocking::Client, base: &str, hltb_id: i64) -> Result<Vec<HltbEntry>> {
+    let url = format!("{base}game/{hltb_id}");
+    let resp = client.get(&url).header("User-Agent", USER_AGENT).header("Referer", base).timeout(Duration::from_secs(60)).send()?;
+    if resp.status() == reqwest::StatusCode::TOO_MANY_REQUESTS {
+        return Err(Refused(Problem::RateLimited, Some(crate::fetch::retry_after_secs(resp.headers()).max(MIN_PAUSE_SECS))).into());
+    }
+    if resp.status() == reqwest::StatusCode::NOT_FOUND {
+        return Ok(Vec::new());
+    }
+    if !resp.status().is_success() {
+        return Err(Refused(Problem::from_http(resp.status().as_u16()), None).into());
+    }
+    let html = crate::bounded::text(resp, crate::bounded::PAGE)?;
+    if is_bot_check(&html) {
+        return Err(BotCheck.into());
+    }
+    Ok(parse_game_page(&html, hltb_id).into_iter().collect())
 }
 
 /// A search answered with a failure status; carries what that means, and for a 429 how long to wait.
@@ -398,10 +444,10 @@ impl FillTimesSummary {
         if self.failed > 0 && !self.stopped_after_errors {
             line.push_str(&format!(", {} failed", self.failed));
         }
-        if let Some(secs) = self.pause_secs {
-            line.push_str(&format!(", rate limited, paused {secs}s"));
-        } else if self.bot_check {
+        if self.bot_check {
             line.push_str(", bot check");
+        } else if let Some(secs) = self.pause_secs {
+            line.push_str(&format!(", rate limited, paused {secs}s"));
         } else if self.stopped_after_errors {
             line.push_str(&format!(", stopped after {MAX_CONSECUTIVE_ERRORS} errors"));
         }
@@ -428,6 +474,49 @@ const LOOKUP_PACE: Duration = Duration::from_millis(1200);
 const MAX_CONSECUTIVE_ERRORS: usize = 5;
 /// A run that found nothing in this many lookups is a search that answers nothing, not a library of unlisted games.
 const MIN_EMPTY_ANSWERS: usize = 25;
+const CACHE_DAYS: i64 = 14;
+const NO_MATCH_WAIT_DAYS: i64 = 7;
+const MIN_PAUSE_SECS: u64 = 60;
+
+struct CacheMeta {
+    hltb_id: Option<i64>,
+    checked_at: Option<chrono::DateTime<chrono::Utc>>,
+}
+
+fn load_cache(conn: &Connection) -> Result<HashMap<String, CacheMeta>> {
+    let mut stmt = conn.prepare("SELECT appid, hltb_id, checked_at FROM hltb_times")?;
+    let mut out = HashMap::new();
+    for row in stmt.query_map([], |r| {
+        let appid: String = r.get(0)?;
+        let hltb_id: Option<i64> = r.get(1)?;
+        let checked_at: Option<String> = r.get(2)?;
+        let parsed = checked_at.and_then(|s| chrono::DateTime::parse_from_rfc3339(&s).ok()).map(|d| d.with_timezone(&chrono::Utc));
+        Ok((appid, CacheMeta { hltb_id, checked_at: parsed }))
+    })? {
+        let (appid, meta) = row?;
+        out.insert(appid, meta);
+    }
+    Ok(out)
+}
+
+fn save_cache_meta(conn: &Connection, appid: &str, hltb_id: Option<i64>, checked_at: Option<chrono::DateTime<chrono::Utc>>) -> Result<()> {
+    let stamped = checked_at.map(|t| t.to_rfc3339());
+    conn.prepare_cached("UPDATE hltb_times SET hltb_id = COALESCE(?2, hltb_id), checked_at = ?3 WHERE appid = ?1")?
+        .execute(rusqlite::params![appid, hltb_id, stamped])?;
+    Ok(())
+}
+
+fn needs_lookup(est: Option<&crate::repo::HltbEstimate>, meta: Option<&CacheMeta>, now: chrono::DateTime<chrono::Utc>) -> bool {
+    let Some(est) = est else { return true };
+    let checked_at = meta.and_then(|m| m.checked_at);
+    if est.source == crate::repo::TimeSource::Hltb && est.main.is_some() {
+        if meta.and_then(|m| m.hltb_id).is_none() {
+            return false;
+        }
+        return checked_at.is_none_or(|at| now - at >= chrono::Duration::days(CACHE_DAYS));
+    }
+    checked_at.is_none_or(|at| now - at >= chrono::Duration::days(NO_MATCH_WAIT_DAYS))
+}
 
 enum Outcome {
     Found { flagged: bool },
@@ -438,12 +527,12 @@ enum Outcome {
 }
 
 /// `from_igdb`: the row holds IGDB's times, which only a confident HowLongToBeat main time replaces.
-fn record_lookup(conn: &Connection, appid: &str, results: Result<Vec<HltbEntry>>, from_igdb: bool) -> Result<Outcome> {
+fn record_lookup(conn: &Connection, appid: &str, results: Result<Vec<HltbEntry>>, from_igdb: bool, now: chrono::DateTime<chrono::Utc>) -> Result<Outcome> {
     let results = match results {
         Ok(r) => r,
         Err(e) => {
             if let Some(Refused(_, Some(secs))) = e.downcast_ref::<Refused>() {
-                return Ok(Outcome::Limited(*secs));
+                return Ok(Outcome::Limited((*secs).max(MIN_PAUSE_SECS)));
             }
             if e.is::<BotCheck>() {
                 return Ok(Outcome::BotCheck);
@@ -452,16 +541,20 @@ fn record_lookup(conn: &Connection, appid: &str, results: Result<Vec<HltbEntry>>
         }
     };
     let Some(best) = results.iter().max_by(|a, b| a.similarity.partial_cmp(&b.similarity).unwrap_or(std::cmp::Ordering::Equal)) else {
+        save_cache_meta(conn, appid, None, Some(now))?;
         return Ok(Outcome::NoMatch);
     };
     if from_igdb && (best.main_story.is_none() || best.similarity < CONFIDENCE_FLOOR) {
+        save_cache_meta(conn, appid, None, Some(now))?;
         return Ok(Outcome::NoMatch);
     }
     if best.main_story.is_none() && best.main_extra.is_none() && best.completionist.is_none() {
+        save_cache_meta(conn, appid, None, Some(now))?;
         return Ok(Outcome::NoMatch);
     }
     let flagged = best.similarity < CONFIDENCE_FLOOR;
     crate::repo::upsert_hltb_time(conn, appid, best.main_story, best.main_extra, best.completionist, flagged)?;
+    save_cache_meta(conn, appid, best.game_id, Some(now))?;
     Ok(Outcome::Found { flagged })
 }
 
@@ -473,7 +566,7 @@ pub(crate) fn lookup_order<'a>(missing: Vec<(&'a String, &'a crate::repo::OwnedG
     missing
 }
 
-/// One pooled client for every run (the lookups send their own browser user agent).
+/// One pooled client for every run (the lookups send Moth's named user agent).
 fn client() -> reqwest::blocking::Client {
     static CLIENT: OnceLock<reqwest::blocking::Client> = OnceLock::new();
     CLIENT.get_or_init(|| reqwest::blocking::Client::builder().connect_timeout(crate::fetch::CONNECT_TIMEOUT).build().unwrap_or_else(|_| reqwest::blocking::Client::new())).clone()
@@ -493,9 +586,14 @@ pub struct FillRun<'a> {
 /// so the app always has something to show. A configured `limit` is honoured; with none the run goes to
 /// the end, unless the site refuses `MAX_CONSECUTIVE_ERRORS` requests in a row or Cancel arrives.
 pub fn fill_times(conn: &Connection, games: &HashMap<String, crate::repo::OwnedGame>, run: &FillRun) -> Result<FillTimesSummary> {
+    fill_times_at(conn, games, run, chrono::Utc::now())
+}
+
+fn fill_times_at(conn: &Connection, games: &HashMap<String, crate::repo::OwnedGame>, run: &FillRun, now: chrono::DateTime<chrono::Utc>) -> Result<FillTimesSummary> {
     let existing = crate::repo::load_hltb_times(conn)?;
+    let cache = load_cache(conn)?;
     let from_igdb = |appid: &str| existing.get(appid).is_some_and(|e| e.source == crate::repo::TimeSource::Igdb);
-    let missing: Vec<_> = games.iter().filter(|(appid, _)| from_igdb(appid) || existing.get(appid.as_str()).map(|e| e.main.is_none()).unwrap_or(true)).collect();
+    let missing: Vec<_> = games.iter().filter(|(appid, _)| needs_lookup(existing.get(appid.as_str()), cache.get(appid.as_str()), now)).collect();
 
     let fresh: Vec<&String> = missing.iter().map(|(appid, _)| *appid).filter(|appid| !existing.contains_key(appid.as_str())).collect();
     if !fresh.is_empty() {
@@ -515,12 +613,8 @@ pub fn fill_times(conn: &Connection, games: &HashMap<String, crate::repo::OwnedG
     }
 
     let client = client();
-    let session = establish_session_at(&client, &run.endpoints.base, run.gate);
-    if session.bot_check {
-        summary.bot_check = true;
-        summary.problem = Some(Problem::Blocked);
-        return Ok(summary);
-    }
+    let mut session: Option<HltbSession> = None;
+    let mut unmatched_appids: Vec<String> = Vec::new();
     let mut in_a_row = 0;
     for (n, (appid, g)) in queue.into_iter().enumerate() {
         if run.gate.check().is_err() {
@@ -529,8 +623,27 @@ pub fn fill_times(conn: &Connection, games: &HashMap<String, crate::repo::OwnedG
         if n > 0 {
             std::thread::sleep(run.endpoints.pace);
         }
+        let stored_id = cache.get(appid.as_str()).and_then(|m| m.hltb_id);
+        let results = if let Some(hltb_id) = stored_id {
+            fetch_game_page(&client, &run.endpoints.base, hltb_id)
+        } else {
+            let s = session.get_or_insert_with(|| establish_session_at(&client, &run.endpoints.base, run.gate));
+            if s.bot_check {
+                summary.bot_check = true;
+                summary.problem = Some(Problem::Blocked);
+                summary.pause_secs = Some(MIN_PAUSE_SECS);
+                break;
+            }
+            if let Some(secs) = s.rate_limited {
+                summary.problem = Some(Problem::RateLimited);
+                summary.pause_secs = Some(secs);
+                summary.stopped_after_errors = true;
+                break;
+            }
+            search(&client, s, &g.name)
+        };
         summary.looked_up += 1;
-        match record_lookup(conn, appid, search(&client, &session, &g.name), from_igdb(appid))? {
+        match record_lookup(conn, appid, results, from_igdb(appid), now)? {
             Outcome::Found { flagged } => {
                 in_a_row = 0;
                 summary.found += 1;
@@ -539,6 +652,7 @@ pub fn fill_times(conn: &Connection, games: &HashMap<String, crate::repo::OwnedG
             Outcome::NoMatch => {
                 in_a_row = 0;
                 summary.unmatched += 1;
+                unmatched_appids.push(appid.clone());
             }
             Outcome::Limited(secs) => {
                 in_a_row += 1;
@@ -552,6 +666,7 @@ pub fn fill_times(conn: &Connection, games: &HashMap<String, crate::repo::OwnedG
                 in_a_row += 1;
                 summary.failed += 1;
                 summary.problem = Some(Problem::Blocked);
+                summary.pause_secs = Some(MIN_PAUSE_SECS);
                 summary.stopped_after_errors = true;
                 summary.bot_check = true;
                 break;
@@ -569,8 +684,16 @@ pub fn fill_times(conn: &Connection, games: &HashMap<String, crate::repo::OwnedG
     }
     if summary.found == 0 && summary.unmatched >= MIN_EMPTY_ANSWERS {
         summary.problem = Some(Problem::NoSearch);
+        if !unmatched_appids.is_empty() {
+            crate::db::write(conn, |tx| {
+                for appid in &unmatched_appids {
+                    save_cache_meta(tx, appid, None, None)?;
+                }
+                anyhow::Ok(())
+            })?;
+        }
     }
-    if !summary.stopped_after_errors && summary.problem != Some(Problem::NoSearch) && (summary.found > 0 || summary.unmatched > 0 || in_a_row == 0) {
+    if !summary.stopped_after_errors && !summary.bot_check && summary.problem != Some(Problem::NoSearch) && (summary.found > 0 || summary.unmatched > 0 || in_a_row == 0) {
         summary.problem = None;
     }
     Ok(summary)
@@ -720,7 +843,7 @@ mod tests {
             _ => (404, "{}".to_string()),
         });
         let client = reqwest::blocking::Client::new();
-        let at = |path: &str| HltbSession { base: format!("{}/", stub.base), user_agent: "test", search_url: format!("{}/api/s/{path}", stub.base), auth: None, bot_check: false };
+        let at = |path: &str| HltbSession { base: format!("{}/", stub.base), search_url: format!("{}/api/s/{path}", stub.base), auth: None, bot_check: false, rate_limited: None };
         assert_eq!(search(&client, &at("ok"), "Alpha").unwrap().len(), 1);
         assert!(search(&client, &at("cut"), "Alpha").is_err(), "a cut-off answer is an error, not no match");
         assert!(search(&client, &at("typed"), "Alpha").unwrap().is_empty(), "a data field of another type has no entries");
@@ -762,7 +885,7 @@ mod tests {
         let client = reqwest::blocking::Client::new();
         let base = format!("{}/", stub.base);
         let gate = Gate::default();
-        let session = establish(&client, &base, Discovery { gate: &gate, scripts_left: 3, bytes_left: 1 << 20, bot_check: false });
+        let session = establish(&client, &base, Discovery { gate: &gate, scripts_left: 3, bytes_left: 1 << 20, bot_check: false, rate_limited: None });
         assert_eq!(scripts_asked(&stub), 3, "three scripts over both passes, not two hundred");
         assert_eq!(stub.requests().iter().filter(|r| *r == "/").count(), 1, "the second pass does not fetch the page once the cap is spent");
         assert!(session.search_url.ends_with(STATIC_SEARCH_PATH));
@@ -771,7 +894,7 @@ mod tests {
             t if t.ends_with(".js") => Answer::bytes(vec![b'x'; 100], "text/javascript"),
             _ => Answer::status(404),
         });
-        establish(&client, &format!("{}/", stub_bytes.base), Discovery { gate: &gate, scripts_left: MAX_SCRIPTS, bytes_left: 250, bot_check: false });
+        establish(&client, &format!("{}/", stub_bytes.base), Discovery { gate: &gate, scripts_left: MAX_SCRIPTS, bytes_left: 250, bot_check: false, rate_limited: None });
         assert_eq!(scripts_asked(&stub_bytes), 3, "two whole scripts, then a third refused past the 250 bytes left");
         assert_eq!(MAX_SCRIPT_BYTES, crate::bounded::LIBRARY);
     }
@@ -1068,8 +1191,172 @@ mod tests {
         let c = conn();
         let summary = fill_times(&c, &many(3), &run(&stub, &Gate::default(), &HashSet::new(), None, &endpoints(&stub))).unwrap();
         assert_eq!(stub.requests(), ["/"]);
-        assert_eq!((summary.problem, summary.bot_check, summary.looked_up), (Some(Problem::Blocked), true, 0));
+        assert_eq!((summary.problem, summary.bot_check, summary.looked_up, summary.pause_secs), (Some(Problem::Blocked), true, 0, Some(MIN_PAUSE_SECS)));
         assert_eq!(summary.log_line(), "hltb: 0 looked up, 0 found, 0 flagged, bot check, problem Blocked");
         assert_eq!(crate::repo::load_hltb_times(&c).unwrap().len(), 3, "every game keeps its placeholder");
+    }
+
+    fn user_agents(stub: &crate::stub_http::Stub) -> Vec<String> {
+        stub.heads()
+            .iter()
+            .filter_map(|h| {
+                h.split("\r\n\r\n").next().unwrap_or_default().lines().find_map(|line| {
+                    let (k, v) = line.split_once(':')?;
+                    k.eq_ignore_ascii_case("user-agent").then(|| v.trim().to_string())
+                })
+            })
+            .collect()
+    }
+
+    fn game_page_html(id: i64, name: &str, comp_main: i64, comp_plus: i64, comp_100: i64) -> Vec<u8> {
+        format!(
+            r#"<!DOCTYPE html><html><body><script id="__NEXT_DATA__" type="application/json">{{"props":{{"pageProps":{{"game":{{"data":{{"game":[{{"game_id":{id},"game_name":"{name}","comp_main":{comp_main},"comp_plus":{comp_plus},"comp_100":{comp_100}}}]}}}}}}}}}}</script></body></html>"#
+        )
+        .into_bytes()
+    }
+
+    fn at_day(day: u32) -> chrono::DateTime<chrono::Utc> {
+        use chrono::TimeZone;
+        chrono::Utc.with_ymd_and_hms(2026, 12, day, 12, 0, 0).unwrap()
+    }
+
+    #[test]
+    fn every_request_sends_the_named_moth_user_agent_and_production_pace_is_at_least_one_second() {
+        use crate::stub_http::Answer;
+        let expected = format!("Moth/{} (+https://getmoth.app)", env!("CARGO_PKG_VERSION"));
+        assert_eq!(USER_AGENT, expected);
+        assert!(HltbEndpoints::production().pace >= Duration::from_secs(1));
+
+        let stub = crate::stub_http::serve_raw(|t| match t {
+            "/" => Answer::bytes(br#"<script src="/_app-1.js"></script>"#.to_vec(), "text/html"),
+            "/_app-1.js" => Answer::bytes(br#"fetch("/api/find/x", {method: "POST"})"#.to_vec(), "text/javascript"),
+            t if t.starts_with("/api/find/init") => Answer::json(r#"{"token":"tok","hpKey":"k","hpVal":"v"}"#),
+            "/api/find" => Answer::json(r#"{"data":[{"game_id":68151,"game_name":"Hades","comp_main":72000}]}"#),
+            "/game/68151" => Answer::bytes(game_page_html(68151, "Hades", 75600, 144000, 324000), "text/html"),
+            _ => Answer::status(404),
+        });
+        let c = conn();
+        let games = library(&[("1", "Hades", 0)]);
+        let ep = endpoints(&stub);
+        let gate = Gate::default();
+        let empty = HashSet::new();
+        fill_times_at(&c, &games, &run(&stub, &gate, &empty, None, &ep), at_day(1)).unwrap();
+        fill_times_at(&c, &games, &run(&stub, &gate, &empty, None, &ep), at_day(16)).unwrap();
+
+        let agents = user_agents(&stub);
+        assert!(agents.len() >= 5, "{agents:?}");
+        assert!(agents.iter().all(|ua| ua == &expected), "{agents:?}");
+    }
+
+    #[test]
+    fn stored_hltb_id_reuses_game_page_without_searching_and_caches_for_14_days() {
+        use crate::stub_http::Answer;
+        let stub = crate::stub_http::serve_raw(|t| match t {
+            t if t.starts_with("/api/s") && !t.contains("init") => Answer::json(r#"{"data":[{"game_id":68151,"game_name":"Hades","comp_main":72000}]}"#),
+            "/game/68151" => Answer::bytes(game_page_html(68151, "Hades", 79200, 144000, 324000), "text/html"),
+            _ => Answer::status(404),
+        });
+        let c = conn();
+        let games = library(&[("1", "Hades", 0)]);
+        let ep = endpoints(&stub);
+        let gate = Gate::default();
+        let empty = HashSet::new();
+
+        let first = fill_times_at(&c, &games, &run(&stub, &gate, &empty, None, &ep), at_day(1)).unwrap();
+        assert_eq!((first.looked_up, first.found), (1, 1));
+        assert_eq!(searched(&stub), ["Hades"]);
+        assert_eq!(crate::repo::load_hltb_times(&c).unwrap()["1"].main, Some(20.0));
+        assert_eq!(load_cache(&c).unwrap()["1"].hltb_id, Some(68151));
+
+        let within_cache = fill_times_at(&c, &games, &run(&stub, &gate, &empty, None, &ep), at_day(14)).unwrap();
+        assert_eq!(within_cache.looked_up, 0, "13 days is inside the 14-day cache");
+        assert_eq!(searched(&stub).len(), 1);
+
+        let after_cache = fill_times_at(&c, &games, &run(&stub, &gate, &empty, None, &ep), at_day(15)).unwrap();
+        assert_eq!((after_cache.looked_up, after_cache.found), (1, 1));
+        assert_eq!(searched(&stub).len(), 1, "no new search once hltb_id is stored");
+        assert!(stub.requests().iter().any(|r| r == "/game/68151"), "{:?}", stub.requests());
+        let row = &crate::repo::load_hltb_times(&c).unwrap()["1"];
+        assert_eq!((row.main, row.extra, row.full, row.needs_review), (Some(22.0), Some(40.0), Some(90.0), false));
+    }
+
+    #[test]
+    fn no_match_waits_seven_days_before_retrying() {
+        let hits = std::sync::Arc::new(std::sync::atomic::AtomicUsize::new(0));
+        let seen = hits.clone();
+        let stub = crate::stub_http::serve(move |t| {
+            if !t.starts_with("/api/s") || t.contains("init") {
+                return (404, "{}".to_string());
+            }
+            if seen.fetch_add(1, std::sync::atomic::Ordering::SeqCst) == 0 {
+                (200, r#"{"data":[]}"#.to_string())
+            } else {
+                (200, r#"{"data":[{"game_id":99,"game_name":"Obscure Indie","comp_main":18000}]}"#.to_string())
+            }
+        });
+        let c = conn();
+        let games = library(&[("1", "Obscure Indie", 0)]);
+        let ep = endpoints(&stub);
+        let gate = Gate::default();
+        let empty = HashSet::new();
+
+        let first = fill_times_at(&c, &games, &run(&stub, &gate, &empty, None, &ep), at_day(1)).unwrap();
+        assert_eq!((first.looked_up, first.unmatched), (1, 1));
+
+        let too_soon = fill_times_at(&c, &games, &run(&stub, &gate, &empty, None, &ep), at_day(7)).unwrap();
+        assert_eq!(too_soon.looked_up, 0, "6 days is still inside the 7-day wait");
+        assert_eq!(searched(&stub).len(), 1);
+
+        let after_wait = fill_times_at(&c, &games, &run(&stub, &gate, &empty, None, &ep), at_day(8)).unwrap();
+        assert_eq!((after_wait.looked_up, after_wait.found), (1, 1));
+        assert_eq!(searched(&stub).len(), 2);
+        assert_eq!(crate::repo::load_hltb_times(&c).unwrap()["1"].main, Some(5.0));
+    }
+
+    #[test]
+    fn a_short_429_or_challenge_stops_the_run_and_waits_at_least_60_seconds() {
+        use crate::stub_http::Answer;
+        let dir = std::env::temp_dir().join(format!("moth-hltb-pause-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir_all(&dir).unwrap();
+
+        let short_429 = crate::stub_http::serve_posted_raw(|t, _| if t.starts_with("/api/s") && !t.contains("init") { (Answer::status(429), vec![("Retry-After", "5".to_string())]) } else { (Answer::status(404), vec![]) });
+        let summary = fill_times_at(&conn(), &many(5), &run(&short_429, &Gate::default(), &HashSet::new(), None, &endpoints(&short_429)), at_day(1)).unwrap();
+        assert_eq!(searched(&short_429).len(), 1);
+        assert_eq!((summary.problem, summary.stopped_after_errors), (Some(Problem::RateLimited), true));
+        assert!(summary.pause_secs.unwrap_or(0) >= 60, "{:?}", summary.pause_secs);
+        crate::hltb_status::record_paused(&dir, summary.problem, at_day(1), summary.pause_secs);
+        assert!(crate::hltb_status::lookups_held(&dir, at_day(1) + chrono::Duration::seconds(59)));
+
+        let challenged_game = crate::stub_http::serve_raw(|t| if t == "/game/42" { Answer::bytes(BOT_CHECK.to_vec(), "text/html") } else { Answer::status(404) });
+        let c = conn();
+        crate::repo::upsert_hltb_time(&c, "1", None, None, None, true).unwrap();
+        save_cache_meta(&c, "1", Some(42), None).unwrap();
+        let games = library(&[("1", "Alpha", 0), ("2", "Bravo", 0)]);
+        let blocked = fill_times_at(&c, &games, &run(&challenged_game, &Gate::default(), &HashSet::new(), None, &endpoints(&challenged_game)), at_day(2)).unwrap();
+        assert_eq!((blocked.problem, blocked.bot_check, blocked.looked_up), (Some(Problem::Blocked), true, 1));
+        assert!(blocked.pause_secs.unwrap_or(0) >= 60, "{:?}", blocked.pause_secs);
+        assert!(searched(&challenged_game).is_empty(), "stopped before searching the second game");
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn igdb_still_fills_lengths_when_hltb_is_blocked_by_a_challenge() {
+        use crate::stub_http::Answer;
+        let challenged = crate::stub_http::serve_raw(|t| if t == "/" { Answer::bytes(BOT_CHECK.to_vec(), "text/html") } else { Answer::status(404) });
+        let c = conn();
+        let games = library(&[("620", "Portal 2", 0)]);
+        let hltb_summary = fill_times_at(&c, &games, &run(&challenged, &Gate::default(), &HashSet::new(), None, &endpoints(&challenged)), at_day(1)).unwrap();
+        assert_eq!((hltb_summary.problem, hltb_summary.bot_check), (Some(Problem::Blocked), true));
+
+        let relay = crate::stub_http::serve(|t| if t.starts_with("/v1/lengths") { (200, r#"{"lengths":{"main":8.5,"extra":12.0,"full":20.0}}"#.to_string()) } else { (404, "{}".to_string()) });
+        static TOKENS: crate::igdb::TokenCache = crate::igdb::TokenCache::new();
+        static WAIT: crate::igdb::RelayWait = crate::igdb::RelayWait::new();
+        let igdb_ep = crate::igdb::IgdbEndpoints { token: String::new(), api: String::new(), relay: format!("{}/v1/lengths", relay.base), pace: Duration::ZERO, tokens: &TOKENS, relay_wait: &WAIT };
+        let empty = HashSet::new();
+        let igdb_run = crate::igdb::FillRun { endpoints: &igdb_ep, gate: &Gate::default(), finished: &empty, limit: None, typed: &empty };
+        let igdb_summary = crate::igdb::fill_times(&c, &games, None, &igdb_run).unwrap();
+        assert_eq!((igdb_summary.looked_up, igdb_summary.found), (1, 1));
+        let row = &crate::repo::load_hltb_times(&c).unwrap()["620"];
+        assert_eq!((row.main, row.source), (Some(8.5), crate::repo::TimeSource::Igdb));
     }
 }
